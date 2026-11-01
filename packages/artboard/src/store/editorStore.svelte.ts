@@ -8,6 +8,7 @@ import type {
   BackgroundImage,
   CanvasElement,
   Fill,
+  GroupElement,
   MasterPage,
   Page,
   ColorScheme,
@@ -1201,11 +1202,16 @@ class EditorStore {
     })
   }
 
-  /** explicit top-level z-order (topmost last), for the layers panel */
-  setElementOrder(ids: string[]) {
+  /** explicit z-order (topmost last) of the page's top level, or of group `parentId`'s
+   *  children, for the layers panel */
+  setElementOrder(ids: string[], parentId?: string) {
+    const page = this.doc.pages[this.pageIndex]
+    if (parentId && findElement(page, parentId)?.type !== 'group') return
     this.#mutate((d) => {
       const page = d.pages[this.pageIndex]
-      const byId = new Map(page.elements.map((e) => [e.id, e]))
+      const parent = parentId ? (findElement(page, parentId) as GroupElement) : null
+      const list = parent ? parent.children : page.elements
+      const byId = new Map(list.map((e) => [e.id, e]))
       const next: CanvasElement[] = []
       for (const id of ids) {
         const el = byId.get(id)
@@ -1215,7 +1221,8 @@ class EditorStore {
         }
       }
       // anything missing from ids keeps its place at the bottom
-      page.elements = [...byId.values(), ...next]
+      if (parent) parent.children = [...byId.values(), ...next]
+      else page.elements = [...byId.values(), ...next]
     })
   }
 

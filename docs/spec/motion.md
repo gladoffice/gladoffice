@@ -2889,7 +2889,7 @@ step may have both.
 | `sheen`           | a light band (`band` 14 %, `angle` 25°) sweeps across once, 900; on a loop, every period; on text it lights the glyphs line by line (9.18)                                             | none    | left out (listed)                           |
 | `hover-lift`      | rises 6 px, its shadow deepening                                                                                                                                                       | none    | left out (listed)                           |
 | `hover-zoom`      | scales 1.05 inside its own frame                                                                                                                                                       | none    | left out (listed)                           |
-| `hover-fill`      | a fill (`color`, a 16 % dark tint by default) comes in from the side the pointer entered by (from the left on focus); the text colour does not invert yet                              | none    | left out (listed)                           |
+| `hover-fill`      | a fill (`color` at `opacity`, a 16 % dark tint by default) comes in from the side the pointer entered by (from the left on focus), under the element's text (9.32); the text colour does not invert yet | none    | left out (listed)                           |
 | `hover-underline` | the runs' underline draws from the left and leaves to the right                                                                                                                        | none    | left out (listed)                           |
 
 Hover effects take 160 ms in and 240 ms out with `settle` (a spring would bounce on the way
@@ -5008,3 +5008,42 @@ only large cards`, `validate rejects a moving hover on a link, a nav item or a b
 the element's unmoved box`, `the hover holds while the pointer moves from the element to its
 stand-in`, `a click on a link's stand-in follows the link`, `a hover that does not move has no
 stand-in`.
+
+### 9.32 Hover fills under the text, and hovers that stay readable (2026-11-01)
+
+The website QA scan (quality.md, Website template QA scan) found the hover fill drawn over the
+letters: the fill layer (`data-motion-part="hover-fill"`, `MotionParts.svelte`) is absolutely
+placed after the element's content with no `z-index`, so it painted over a text's glyphs, and
+an opaque fill (548 websites) hid them. It also ignored the `opacity` that templates set.
+
+- **Under the text.** The fill lies over the element's own surface and under its text, on the
+  canvas, in Present and in every export alike (`ElementNode.svelte`). On a text, the element
+  is its own stacking context (`isolation: isolate`), the text's box colour (`backgroundColor`)
+  is painted by the element's box, and the fill sits at `z-index: -1` between the two. On a
+  group, the fill stays over the group's shapes and pictures and every text inside the group
+  is lifted over it (`z-index: 1`). On a shape or a picture (no text of their own) nothing
+  changes: the fill lies over the element, under the texts placed after it.
+- **`opacity`.** The fill is drawn at `color`'s own alpha times `opacity` (default 1).
+- **Never less readable than at rest.** A hover never lowers a text's contrast below what it
+  had at rest, nor under AA when the text met AA at rest (4.5:1; 3:1 for large text, WCAG):
+  the web export checks each text a hover fill reaches (the text itself, a group's texts, the
+  texts lying on a shape with the fill) in each colour scheme, with the fill over the colour
+  behind the text (`hoverReadable`, `utils/scheme.ts`); a fill that fails moves towards that
+  colour (sRGB mix, the least step that passes) and keeps its alpha. An opaque fill on a
+  picture is all the letters lie on: it is measured alone (the rest taken as readable) and
+  moves towards white or black, whichever reads with the text. A nav state's accent (9.30)
+  is an ink on hover and is held to the same rule; an active link's chip is what its glyphs
+  lie on in either scheme. The designed scheme's colours
+  change only where they fail. A fixed colour clears AA by a margin of 0.25 (anti-aliased
+  letters measure a little lower than their colour).
+- **Underlines stay under the letters.** The scan's other hidden texts were `hover-underline`
+  and `underline-draw` with `width` 1.5 or 2 (meant as px, drawn as 1.5–2 em: a band over the
+  word). `width` is a share of the font size (0.06 em); a value above 0.3 is taken as px, and
+  the stroke is never thicker than 0.15 em (`underlinePx`, `animation/parts.ts`).
+
+Acceptance (`components/canvas/MotionParts.test.ts`, `utils/scheme.test.ts`): `a hover fill
+lies under the text and over the text's box colour`, `a group's hover fill lies under its
+texts`, `a hover fill takes its opacity`, `a hover fill that would lower a text's contrast
+moves towards the colour behind it`, `an opaque hover fill on a picture and an active nav
+chip read too`, `an underline's width above 0.3 is px and never over
+0.15 em`.

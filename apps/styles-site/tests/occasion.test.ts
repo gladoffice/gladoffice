@@ -162,14 +162,15 @@ const LINKS = {
   use: '/new?template=__ID__&lang=en',
   style: '/styles/__ID__',
   calendar: '/styles/calendar',
+  calendarPage: '/styles/calendar',
 }
 
-/** the gear's menu over the page's occasion state (today's, All Saints' Day) */
-async function menu() {
+/** the status's menu over the page's occasion state (today's, All Saints' Day) */
+async function menu(bar = false) {
   await page({ key: '1101' }, '', true)
-  render(OccasionMenu, { lang: 'en', strings: occasionStrings(en), links: LINKS })
+  render(OccasionMenu, { lang: 'en', strings: occasionStrings(en), links: LINKS, bar })
   await waitFor(() => expect(occasion.ready).toBe(true))
-  return screen.getByRole('button', { name: 'Occasion templates' })
+  return screen.getByRole('link', { name: /Occasion templates — open the calendar$/ })
 }
 const itemNames = () =>
   screen.getAllByRole('menuitem', { hidden: true }).map((el) => el.textContent!.trim())
@@ -178,6 +179,10 @@ describe('the menu', () => {
   it('the menu offers the items that apply in each state', async () => {
     await menu()
     expect(screen.getAllByText('Using today’s template “All Saints’ Day”')).toHaveLength(2)
+    // the menu's calendar item carries the calendar icon
+    expect(
+      screen.getByRole('menuitem', { name: /^Calendar/, hidden: true }).querySelector('svg'),
+    ).not.toBeNull()
     expect(itemNames()).toEqual([
       'Use the default look (no occasion)',
       'Calendar: choose another occasion’s template',
@@ -213,14 +218,42 @@ describe('the menu', () => {
     occasion.backToToday()
   })
 
-  it('the menu opens on Enter and the arrow keys, Home and End move between its items, Escape closes it', async () => {
-    const gear = await menu()
-    expect(gear.getAttribute('aria-haspopup')).toBe('menu')
-    expect(gear.getAttribute('aria-expanded')).toBe('false')
-    gear.focus()
-    // Enter on a button is a click without a pointer (detail 0)
-    await fireEvent.click(gear, { detail: 0 })
-    expect(gear.getAttribute('aria-expanded')).toBe('true')
+  it('the status and the calendar icon are one link to the calendar, named for it', async () => {
+    const link = await menu()
+    expect(link.getAttribute('href')).toBe('/styles/calendar')
+    expect(link.getAttribute('title')).toBe('Occasion templates — open the calendar')
+    // its name starts with what it shows: the status, then what it does
+    expect(link.textContent!.replace(/\s+/g, ' ').trim()).toMatch(
+      /^Using today’s template “All Saints’ Day” .*Occasion templates — open the calendar$/,
+    )
+    expect(link.querySelector('svg')!.getAttribute('aria-hidden')).toBe('true')
+    // a click is the link's own: it does not open the menu
+    await fireEvent.click(link, { detail: 1 })
+    expect(link.getAttribute('aria-expanded')).toBe('false')
+    // the default look: the icon alone
+    occasion.useNone()
+    await waitFor(() => expect(document.querySelector('.occasion-status')).toBeNull())
+    expect(link.textContent!.trim()).toBe('Occasion templates — open the calendar')
+    expect(link.classList.contains('icon-only')).toBe(true)
+    occasion.backToToday()
+    cleanup()
+    // in the top bar: the icon alone, the status as the menu's first line
+    const bar = await menu(true)
+    expect(bar.textContent!.trim()).toBe('Occasion templates — open the calendar')
+    expect(document.querySelector('.occasion-head')!.textContent).toBe(
+      'Using today’s template “All Saints’ Day”',
+    )
+  })
+
+  it('the menu opens on keyboard focus and the arrow keys, Home and End move between its items, Escape closes it', async () => {
+    const link = await menu()
+    expect(link.getAttribute('aria-haspopup')).toBe('menu')
+    expect(link.getAttribute('aria-expanded')).toBe('false')
+    // keyboard focus (focus-visible) opens it; ArrowDown moves into it
+    link.matches = ((sel: string) => sel === ':focus-visible') as typeof link.matches
+    link.focus()
+    await waitFor(() => expect(link.getAttribute('aria-expanded')).toBe('true'))
+    await fireEvent.keyDown(link, { key: 'ArrowDown' })
     const items = screen.getAllByRole('menuitem')
     await waitFor(() => expect(document.activeElement).toBe(items[0]))
     await fireEvent.keyDown(items[0]!, { key: 'ArrowDown' })
@@ -233,20 +266,22 @@ describe('the menu', () => {
     expect(document.activeElement).toBe(items.at(-1))
     await fireEvent.keyDown(items.at(-1)!, { key: 'Home' })
     expect(document.activeElement).toBe(items[0])
+    // Escape closes it, the focus back on the link without reopening it
     await fireEvent.keyDown(items[0]!, { key: 'Escape' })
-    expect(gear.getAttribute('aria-expanded')).toBe('false')
-    expect(document.activeElement).toBe(gear)
-    // ArrowUp on the gear opens on the last item; a click outside closes
-    await fireEvent.keyDown(gear, { key: 'ArrowUp' })
+    expect(link.getAttribute('aria-expanded')).toBe('false')
+    expect(document.activeElement).toBe(link)
+    // ArrowUp on the link opens on the last item; a click outside closes
+    await fireEvent.keyDown(link, { key: 'ArrowUp' })
     await waitFor(() => expect(document.activeElement).toBe(screen.getAllByRole('menuitem').at(-1)))
     await fireEvent.pointerDown(document.body)
-    expect(gear.getAttribute('aria-expanded')).toBe('false')
+    expect(link.getAttribute('aria-expanded')).toBe('false')
     // an item used closes the menu and does its work
-    await fireEvent.click(gear, { detail: 1 })
+    await fireEvent.keyDown(link, { key: 'ArrowDown' })
+    await waitFor(() => expect(link.getAttribute('aria-expanded')).toBe('true'))
     await fireEvent.click(
       screen.getByRole('menuitem', { name: 'Use the default look (no occasion)' }),
     )
-    expect(gear.getAttribute('aria-expanded')).toBe('false')
+    expect(link.getAttribute('aria-expanded')).toBe('false')
     expect(localStorage.getItem(CHOICE_KEY)).toBe('none')
   })
 })

@@ -13,6 +13,7 @@ import { effectsOf } from './effects'
 import { effectOf } from './effects/index'
 import { sheenShare } from './effects/sheen'
 import { fnv1a, mulberry32 } from './random'
+import { formatColor, parseColor } from '../utils/color'
 
 type Params = Record<string, number | string | boolean>
 
@@ -133,6 +134,17 @@ export function markerSvg(color: string, opacity: number, skew: number, seed: nu
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 100" preserveAspectRatio="none"><polygon points="${points.join(' ')}" fill="${color}" fill-opacity="${opacity}"/></svg>`
 }
 
+/**
+ * An underline's stroke in px from its `width` (motion.md, 9.32): a share of the font size
+ * (0.06 em); a value above 0.3 is taken as px (no underline is a third of an em thick); never
+ * thicker than 0.15 em, so it stays under the letters; at least 1 px.
+ */
+export function underlinePx(width: number, fontSize: number): number {
+  const w = Number.isFinite(width) && width > 0 ? width : 0.06
+  const px = w > 0.3 ? w : w * fontSize
+  return Math.max(1, Math.round(Math.min(px, 0.15 * fontSize) * 10) / 10)
+}
+
 const MARKS = ['highlighter', 'underline-draw', 'hover-underline'] as const
 
 /**
@@ -151,7 +163,7 @@ export function textMark(el: TextElement): string | null {
       : underlineSvg(
           String(p.style),
           el.color,
-          Math.max(1, Math.round(Number(p.width) * el.fontSize * 10) / 10),
+          underlinePx(Number(p.width), el.fontSize),
           seed,
         )
   return [
@@ -242,6 +254,14 @@ export function withAlpha(color: string, alpha: number): string {
   const full = hex.length === 3 ? [...hex].map((c) => c + c).join('') : hex
   const n = parseInt(full, 16)
   return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${alpha})`
+}
+
+/** a hover fill's colour: `color` at its own alpha times `opacity` (motion.md, 9.32) */
+export function hoverFillColour(color: string, opacity: unknown = 1): string {
+  const o = Number(opacity)
+  const c = parseColor(color)
+  if (!c || !Number.isFinite(o) || o >= 1) return color
+  return formatColor({ ...c, a: c.a * Math.max(0, o) })
 }
 
 /** `color` mixed onto white by `alpha`: an opaque colour that looks like it (PowerPoint's highlight) */

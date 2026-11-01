@@ -18,6 +18,7 @@
     boilId,
     carveId,
     effectParams,
+    hoverFillColour,
     sheenRunCss,
     strokeRoute,
     tapeStrips,
@@ -295,12 +296,15 @@
   </div>
 {/if}
 {#if fill}
+  <!-- under the text (docs/spec/motion.md, 9.32): a text's fill lies under its glyphs, in
+       the element's own stacking context (ElementNode) -->
   <div
     aria-hidden="true"
     data-motion-part="hover-fill"
     style:position="absolute"
     style:inset="0"
-    style:background={solid(fill.color)}
+    style:z-index={el.type === 'text' ? '-1' : undefined}
+    style:background={hoverFillColour(solid(fill.color), fill.opacity)}
     style:clip-path="inset(0 100% 0 0)"
     style:pointer-events="none"
   ></div>

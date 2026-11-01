@@ -550,7 +550,19 @@ export interface ColorScheme {
   dark: SchemeSet
   /** absent: light */
   shown?: SchemeName
+  /**
+   * The other set's colours written out once (`schemeColourMap`, docs/spec/editors.md, Light
+   * and dark colours): per page id, per element id (`''` the page), per kind, each shown
+   * colour (`#rrggbb`) → the other set's. Absent: worked out when exported.
+   */
+  map?: SchemeColourMap
 }
+
+/** per page id, per element id (`''` the page), per kind: shown `#rrggbb` → other `#rrggbb` */
+export type SchemeColourMap = Record<
+  string,
+  Record<string, Partial<Record<'text' | 'fill' | 'panel', Record<string, string>>>>
+>
 
 /**
  * The realistic drawn kinds: real thread, cord and hardware drawn in layers of shading

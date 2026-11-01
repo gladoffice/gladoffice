@@ -1403,6 +1403,20 @@ catalogue's search index has more than 1,000 children`, `the index without CJK w
 answers every other query like the full index`
     (`packages/templates/src/search.multilingual.test.ts`), `fetches the lexicon shards
 while the index builds` (`packages/artboard/src/gallery/catalogSearch.test.ts`).
+  - A finished index looks each query word up once (`memoizeTerms`) and remembers its
+    documents and scores, the most recently used first, up to 200,000 documents over
+    all its words (12 bytes each). Finding a word's typos walks the radix tree of every
+    word in every language, and scoring a common word ("day", "de") reads thousands of
+    documents; together they were nearly all of a search's time, and the same words come
+    back: from each key typed, from the all-but-one-word retries, and from the lexicon's
+    concepts (every language's name for an occasion stands for the same English words).
+    The results are the same, in the same order. A word without CJK also looks for its
+    typos among the words without CJK only: a coded CJK word shares no character with
+    it, so it is at least the word's length away, more than a typo's edits. Over the
+    test catalogue's 10,800 occasion-name searches (2026-11-01, a loaded machine) a
+    search took 8.3 ms instead of 44 ms, with the same ranked list for every query.
+    Acceptance: `looks a query word up once and answers the same`, `looks for typos
+without walking the CJK words` (`packages/artboard/src/search/templateSearch.test.ts`).
 - **Mounting** (`@gladoffice/artboard/mount`): `mountEditor(container, context)` takes the
   shared `EditorContext` plus `theme`, `request`, `templates` (the `templateLibrary` of
   `@gladoffice/templates`), and, when there is no `file`, either `template` (a template id)
@@ -2097,6 +2111,52 @@ phone hides its children there`, `ungrouping scaled art keeps its children's sca
 tablet and phone`, `ungrouping hands the group's effect to its children`, `ungrouping
 gives each child its part of a members effect`, `effects that followed the group follow
 its first child`, `undo restores the group`, `ungrouping real templates moves nothing`.
+
+### Layers panel (Design, Website & App, Slides)
+
+Owner goal, 2026-11-01: elements inside groups are edited without ungrouping. The Layers
+tab (`components/panels/LayersPanel.svelte`, its model in `components/panels/layersTree.ts`)
+shows the open page as a tree, as Figma and Photoshop do.
+
+- **Tree.** One row per element, the topmost first; a group's children follow it, indented
+  one step, also topmost first. A group with children has a chevron that expands or
+  collapses it (all groups start collapsed). Each row shows the element's type icon and its
+  name (its own name, else its text or kind). A group with auto layout is a **layout frame**
+  (owner decision, 2026-11-01; UI only, the model is unchanged): its icon is a stack of
+  rows (column) or columns (row), with the title "Layout frame".
+- **Selecting.** A click on a row selects that element on the canvas at any depth; Ctrl
+  (⌘ on a Mac) adds or removes it; Shift selects the shown rows from the last clicked one to
+  this one. A row picked in the panel scrolls the canvas to the element when it is not in
+  view (the zoom is kept). Selecting on the canvas (or by Find) expands every group around
+  the selection and scrolls the panel to its first row.
+- **Keyboard** (`role="tree"`, one focusable row): ↑/↓ move through the rows, Home/End go
+  to the first and last, → expands a group (then goes to its first child), ← collapses it
+  (then goes to its parent), Enter selects the row (Ctrl/⌘+Enter adds it, Shift+Enter
+  selects the range), Alt+↑/↓ moves the element one place up or down among its siblings.
+  Keys handled by the tree never reach the canvas (the arrows do not nudge).
+- **Rename** by double-click on the name (Enter keeps it, Escape cancels, empty restores the
+  automatic name). **Hide** and **Lock** toggle the element's `hidden` and `locked` per row
+  (shown on hover, always when set or on touch).
+- **Reorder** by dragging rows: a row (or the selected rows when it is one of them and they
+  share a parent) moves above or below another row **of the same parent**, one undo step
+  (`setElementOrder(ids, parentId)`). In a layout frame that is the flow order. Moving an
+  element into or out of a group is not offered: no model op re-parents an element with its
+  place kept yet.
+- **Large pages.** Only the rows in view (and a few around them) are drawn, and collapsed
+  groups are not walked, so a website page with over a thousand elements scrolls and expands
+  smoothly. Rows are 28 px high, 44 px with a coarse pointer (touch). Colours come from the
+  editor's tokens; a focused row shows the focus ring.
+
+Acceptance (`components/panels/layersTree.test.ts`): `the tree lists the topmost element
+first and a group's children under it`, `a collapsed group hides its children`, `revealing
+an element expands every group around it`, `revealing what is already shown keeps the same
+set`, `shift selects the shown rows between the anchor and the row`, `moving rows keeps them
+among their siblings`, `only the rows in view are drawn`, `the panel scrolls only to a row out
+of view`, `the canvas pans only to an element out of view`; (`store/editorStore.test.ts`)
+`setElementOrder orders a group's children`; (`e2e/web/layers-tree.spec.ts`, a website
+template) `the Layers panel reveals a deeply nested text selected on the page`, `a text
+picked in the Layers tree is selected on the canvas`, `dragging a row reorders it among its
+siblings`.
 
 ### Draw tab (Design, Website & App, Slides)
 
@@ -2936,7 +2996,7 @@ kinds (decks, posters, documents) export one scheme, but any document can be tur
 light) in one step in the editor. Pictures are ignored: they are sample content the user
 replaces, and only colours switch.
 
-- **The model.** `doc.colorScheme?: { light, dark, shown? }` (`packages/artboard/src/types.ts`):
+- **The model.** `doc.colorScheme?: { light, dark, shown?, map? }` (`packages/artboard/src/types.ts`):
   each set gives the eight colour roles of stylepick (`ground`, `surface`, `text`, `muted`,
   `primary`, `accent`, `accent2`, `line`, stylepick.md 4.2) as `#rrggbb`; `shown` is the set
   the document's own colours are written in (absent: `light`). A file without it loads and
@@ -2954,15 +3014,53 @@ replaces, and only colours switch.
   same role of the other set; alpha is kept. Where a colour is decides which roles it can
   stand for: a text's ink (its colour, run and bullet colours) text, muted, primary, accent,
   accent2 or ground; a card's or ground's fill (and the page background) ground or surface;
-  any other fill ground, surface, primary, accent, accent2 or line. Two roles with one colour:
+  any other fill ground, surface, primary, accent, accent2 or line (a gradient's stops are
+  its fill's colours, never inks). Two roles with one colour:
   the first in that order wins. So a band filled with the text colour, or a card in an accent
-  colour, is not a role and stays. Every other colour stays as it is: a colour not tied to a
-  role is literal in both schemes. Pictures, clips, QR codes and colours inside a picture
+  colour, is not a role and stays. Pictures, clips, QR codes and colours inside a picture
   never change, and neither does anything that lies on what stays (`keptElements`): an
-  element whose backdrop (the topmost picture, clip or at least half opaque shape painted
-  before it that holds its centre) is a picture, a fill that is not a role colour, a role
-  whose colour is dark (or light) in both sets (white text on an accent that stays dark), or
-  an element that keeps its colours; on the page itself, when the page background stays.
+  element whose backdrop (the topmost picture or clip painted before it that holds it whole,
+  or at least half opaque shape that holds its centre; a cut-out's box is mostly not
+  picture, so a text beside its subject is not on it) is a picture, a fill that is not a
+  role colour (that fill stays too, as does a gradient that stays), a role whose colour is
+  dark (or light) in both sets (white text on an accent that stays dark), or an element
+  that keeps its colours; on the page itself, when the page background stays.
+- **Every other colour** (owner decision, 2026-11-01; the website QA scan found nav hovers,
+  hover fills, borders and greys left as they were, pale on pale in the other scheme): a
+  colour not tied to a role, on what does not keep its colours, follows the scheme's
+  **lightness curve** (`otherColour`, `utils/scheme.ts`). In OKLCH, the roles `ground`,
+  `surface`, `line`, `muted` and `text` give points (L in the shown set, L in the other);
+  those that keep one order (ground to text) make a piecewise linear curve, extended past
+  its ends with the end segments' slope and clamped to 0–1. A colour keeps its hue, chroma
+  (within sRGB) and alpha and takes the curve's L, in proportion to how neutral it is: all
+  of it up to chroma 0.04, none from 0.12 (a vivid colour stays itself, as an accent does).
+  So a pale grey on a dark page becomes a dark grey on the light one, a border keeps its
+  place between ground and text, a translucent dark tint becomes a light tint, and a
+  gradient's stops, shadows, nav-state accents and hover fills move with everything else.
+  A shadow's colour moves only where it darkens (a shadow stays a shadow); the page's own
+  colour is a role's or stays. A role's colour where it stands for no role stays itself. A
+  gradient whose stops were all light (or all dark) and would come out split, because some
+  stops stayed as they were (a role the same in both sets), stays on one side: those stops
+  take the curve all the way, whatever their chroma.
+- **Readable in both** (`readableTexts`, `utils/scheme.ts`): after the swap, every text that
+  does not keep its colours is checked against the colour behind it (its backdrop's fill
+  and texture over what lies under that, as the design critic measures, stylepick.md
+  5.10; on a gradient, every stop; text on a picture is skipped): an ink below AA (4.5:1, 3:1 for large text) in the
+  other set, where it met AA in the shown one, or below its shown contrast where it did not,
+  moves in OKLCH lightness away from that colour, keeping its hue, until it passes. Hover
+  fills and nav-state accents are held to the same (motion.md, 9.32).
+- **Written out** (owner decision, 2026-11-01: like a design tool's variable modes, both
+  values explicit): `colorScheme.map` holds the other set's colours of a document, once:
+  per page id, per element id (`''` the page background), per kind (`text`, `fill`,
+  `panel`), each shown colour (`#rrggbb`) → its colour in the other set, roles, every other
+  colour and the readable fixes alike. `schemeColourMap(doc, scheme)` (`utils/scheme.ts`) works
+  it out as the web export would (each page's hovers made readable, then `pageInScheme`
+  paired with the shown page, `schemePairs`); it is pure and deterministic (keys sorted), for
+  the template batch that writes it into each website and app template. The web export uses
+  a written map when the scheme has one (a page without an entry has no colour of its own
+  that differs) and works the pairs out otherwise. A file keeps it when every key and value
+  is `#rrggbb` (other entries dropped). **Use these colors** and editing a swatch drop it:
+  it is the old sets' map.
 - **Textures** (owner decision, 2026-10-28): a procedural texture (`texture` on the page's
   `backgroundImage` or a shape's `fillImage`) moves with the colour under it, the page
   background or the shape's fill (a gradient's first stop). When that colour u becomes u',
@@ -2998,11 +3096,21 @@ replaces, and only colours switch.
   tile `data-gc-set="<other set>"`, and the scheme CSS hides (`display: none`) the one whose
   set is not in effect, by the same media query and `data-theme`. `:root` holds the light set
   and `color-scheme: light dark`; `@media (prefers-color-scheme: dark)` on
-  `:root:not([data-theme="light"])` and `:root[data-theme="dark"]` hold the dark set. A
-  small round toggle (fixed, bottom left, sun and moon drawn in `currentColor`, its label
-  "Switch between light and dark" in the document's language) sets `data-theme` and keeps
-  the choice in `localStorage['gladoffice-color-scheme']`, every access in try/catch; a
-  script in the head applies a stored choice before the first paint. The script sets one
+  `:root:not([data-theme="light"])` and `:root[data-theme="dark"]` hold the dark set. Every
+  other colour that differs between the schemes (Every other colour, Readable in both) is
+  written per element as `var(--gc-x<n>)`, a variable whose two values are the colour in
+  each set, held in the same places as the roles' (`schemePairs`: the element's colours in
+  the shown page against the same element in the other, `pageInScheme`). A round toggle
+  (sun and moon drawn in `currentColor`, its label "Switch between light and dark" in the
+  document's language) sets `data-theme` and keeps the choice in
+  `localStorage['gladoffice-color-scheme']`, every access in try/catch; a script in the head
+  applies a stored choice before the first paint. The toggle never covers the page (owner
+  decision, 2026-11-01: it was fixed at the bottom left, 36 px, over text at 320 px): it
+  sits in a row of its own after the page, `.gc-scheme-row`, in the colours of the page's
+  footer (the fill of the lowest shape that spans the page's width and reaches its bottom,
+  else the page background; the icon in that footer's text colour, else black or white,
+  whichever reads), so it reads as the end of the footer, at the row's end (right, left in
+  a right-to-left language), a 44 × 44 px tap target with 8 px around it. The script sets one
   attribute and never sizes or lays out anything (exports never use JavaScript for layout).
   Without a scheme (the editor's service could not work one out) the page is written as
   before. Decks, designs and an app's overview page carry no scheme. `exportHtmlFiles(doc,
@@ -3016,11 +3124,17 @@ their colours`, `editing a role of the shown set repaints the document, of the o
 only the record`, `what lies on an accent as light or as dark in both sets keeps its
 colours`, `what lies on a picture or on a colour of its own keeps its colours`, `a texture
 follows the colour under it in the other scheme and the designed tile stays`, `what lies on
-a picture fill keeps its colours`, `a .glad file keeps its scheme, drops a malformed one and opens without one`. (`packages/artboard/src/export/html/scheme.test.ts`): `a website export
+a picture fill keeps its colours`, `the colour map written out is what the export works out,
+the same every time, and is dropped when the sets change`, `a .glad file keeps a colour map
+of #rrggbb pairs and drops the rest`, `a neutral colour outside the roles follows the lightness
+curve and a vivid one stays`, `a text that met AA in the shown set meets it in the other`,
+`a gradient stays on one side and the text on it reads against every stop`, `a .glad file keeps its scheme, drops a malformed one and opens without one`. (`packages/artboard/src/export/html/scheme.test.ts`): `a website export
 writes role colours as variables with both sets`, `the dark set applies by
 prefers-color-scheme and by data-theme, and a light choice wins over a dark system`, `SVG
-paint attributes become styles that use the variables`, `colours not tied to a role stay
-literal`, `a texture is written in both schemes and each shows only in its own`, `the toggle keeps the choice and survives a storage that throws`, `decks and
+paint attributes become styles that use the variables`, `colours not tied to a role follow
+the lightness curve as variables`, `nav-state accents, hover fills and borders take the other
+scheme's colours`, `a written colour map is used in place of the live conversion`, `the toggle is a 44 px button in a row after the page, in the footer's
+colours`, `a texture is written in both schemes and each shows only in its own`, `the toggle keeps the choice and survives a storage that throws`, `decks and
 designs export without a scheme or toggle`. (`DesignPanel.test.ts`): `previewing dark shows
 the dark colours without changing the document`, `a swatch edited while previewing dark
 changes only the dark set in one undo step`, `use these colors rewrites the document in one

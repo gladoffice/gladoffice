@@ -8,6 +8,7 @@ import { readOccasions } from '../../scripts/occasion-names.mjs'
 import { createChineseLunar } from './chinese-lunar'
 import { createHijri } from './hijri-umalqura'
 import { occasionDates } from './occasion-dates'
+import { createSolarTerms } from './solar-terms'
 
 const DIR = join(__dirname, '..', '..', 'occasions', 'calendars')
 const read = (file: string) => JSON.parse(readFileSync(join(DIR, file), 'utf8'))
@@ -40,6 +41,30 @@ describe('calendars 1901-2100', () => {
     }
     expect(hj.toHijri(1937, 3, 13)).toBeNull()
     expect(hj.toHijri(2077, 11, 17)).toBeNull()
+  })
+
+  it('the solar terms match their vectors and no other day is a term day', () => {
+    const st = createSolarTerms(read('solar-terms-1901-2100.json'))
+    const { vectors } = read('vectors/solar-terms.vectors.json') as {
+      vectors: [string, number][]
+    }
+    expect(vectors).toHaveLength(4800)
+    const termDays = new Set<string>()
+    for (const [g, k] of vectors) {
+      const [y, m, d] = g.split('-').map(Number) as [number, number, number]
+      expect([st.termOf(y, m, d), st.termDay(y, k)], g).toEqual([k, d])
+      termDays.add(g)
+    }
+    for (let t = Date.UTC(1901, 0, 1); t <= Date.UTC(2100, 11, 31); t += 86400000) {
+      const g = new Date(t).toISOString().slice(0, 10)
+      if (termDays.has(g)) continue
+      const [y, m, d] = g.split('-').map(Number) as [number, number, number]
+      if (st.termOf(y, m, d) !== -1) expect(g).toBe('not a term day')
+    }
+    // Start of Winter 2026 on 7 November; 1979's Major Cold on its published day (computed 23:59:55 CST the day before)
+    expect(st.termOf(2026, 11, 7)).toBe(20)
+    expect(st.termDay(1979, 1)).toBe(21)
+    expect([st.termDay(1900, 0), st.termDay(2101, 0)]).toEqual([null, null])
   })
 
   it('the movable occasion dates match their vectors and the vocabulary', () => {

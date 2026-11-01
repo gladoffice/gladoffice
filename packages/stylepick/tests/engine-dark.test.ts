@@ -98,8 +98,9 @@ describe('light and dark schemes', () => {
     const failures = schemeContrast(doc, schemeOf(doc))
     const at = (set: string) => failures.filter((f) => f.set === set).map((f) => f.id)
     expect(at('light')).toContain('faint')
-    // a colour not tied to a role stays, and reads badly on the dark ground
-    expect(at('dark')).toContain('literal')
+    // a colour not tied to a role follows the lightness curve and is made readable on the
+    // dark ground (editors.md, Light and dark colours, Every other colour)
+    expect(at('dark')).not.toContain('literal')
     expect(failures.some((f) => f.id === 'on-photo')).toBe(false)
     expect(at('dark')).not.toContain('body')
     expect(at('dark')).not.toContain('cta')

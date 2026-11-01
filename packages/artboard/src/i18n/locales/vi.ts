@@ -409,6 +409,7 @@ export default {
   'Links to any website — edit the link in the toolbar':
     'Liên kết đến bất kỳ trang web nào — chỉnh sửa liên kết trên thanh công cụ',
   'No elements yet': 'Chưa có phần tử nào',
+  'Layout frame': 'Khung bố cục',
   Show: 'Hiện',
   Hide: 'Ẩn',
   'Page {n}': 'Trang {n}',

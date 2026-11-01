@@ -410,6 +410,7 @@ export default {
   'Links to any website — edit the link in the toolbar':
     'Odkazuje na libovolný web — odkaz upravíte na panelu nástrojů',
   'No elements yet': 'Zatím žádné prvky',
+  'Layout frame': 'Rámec rozvržení',
   Show: 'Zobrazit',
   Hide: 'Skrýt',
   'Page {n}': 'Stránka {n}',

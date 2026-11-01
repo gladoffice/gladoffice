@@ -411,6 +411,7 @@ export default {
   'Links to any website — edit the link in the toolbar':
     'Rimanda a qualsiasi sito web — modifica il collegamento nella barra degli strumenti',
   'No elements yet': 'Ancora nessun elemento',
+  'Layout frame': 'Riquadro di layout',
   Show: 'Mostra',
   Hide: 'Nascondi',
   'Page {n}': 'Pagina {n}',

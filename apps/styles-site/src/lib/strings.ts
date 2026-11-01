@@ -2,6 +2,7 @@
 // The site's strings in each language (docs/spec/styles-site.md, Languages).
 /// <reference types="astro/client" />
 import type { Strings } from '../i18n/types'
+import type { DayStrings } from './day-card'
 import type { OccasionStrings } from './occasion.svelte'
 import type { SiteLang } from './types'
 
@@ -42,5 +43,49 @@ export const occasionStrings = (s: Strings): OccasionStrings => ({
   style: s.occasionStyle,
   inUse: s.occasionInUse,
   noneInUse: s.occasionNoneInUse,
+  openCalendar: s.occasionOpenCalendar,
+  showMonth: s.occasionShowMonth,
   newTab: s.newTab,
+})
+
+/** the solar terms' keys, Minor Cold first (The calendar, the day card) */
+const TERMS = [
+  'termXiaohan',
+  'termDahan',
+  'termLichun',
+  'termYushui',
+  'termJingzhe',
+  'termChunfen',
+  'termQingming',
+  'termGuyu',
+  'termLixia',
+  'termXiaoman',
+  'termMangzhong',
+  'termXiazhi',
+  'termXiaoshu',
+  'termDashu',
+  'termLiqiu',
+  'termChushu',
+  'termBailu',
+  'termQiufen',
+  'termHanlu',
+  'termShuangjiang',
+  'termLidong',
+  'termXiaoxue',
+  'termDaxue',
+  'termDongzhi',
+] as const satisfies readonly (keyof Strings)[]
+
+/** the day card's row strings (The calendar) */
+export const dayStrings = (s: Strings): DayStrings => ({
+  chinese: s.dayChinese,
+  lunar: s.dayLunar,
+  lunarLeap: s.dayLunarLeap,
+  solarTerm: s.daySolarTerm,
+  islamic: s.dayIslamic,
+  hebrew: s.dayHebrew,
+  persian: s.dayPersian,
+  indian: s.dayIndian,
+  japanese: s.dayJapanese,
+  terms: TERMS.map((key) => s[key]),
 })

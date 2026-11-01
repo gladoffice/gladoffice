@@ -411,6 +411,7 @@ export default {
   'Links to any website — edit the link in the toolbar':
     '任意のウェブサイトにリンクできます。リンクはツールバーで編集できます',
   'No elements yet': '要素はまだありません',
+  'Layout frame': 'レイアウトフレーム',
   Show: '表示',
   Hide: '非表示',
   'Page {n}': 'ページ{n}',

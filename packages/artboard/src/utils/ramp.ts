@@ -59,7 +59,7 @@ export function maxChroma(l: number, h: number, c = 0.4): number {
 }
 
 /** the OKLCH colour as `#rrggbb`, its chroma lowered (same L and hue) until it fits sRGB */
-function oklchToHex([l, c, h]: Oklch): string {
+export function oklchToHex([l, c, h]: Oklch): string {
   let rgb = oklchToLinear([l, c, h])
   if (!inGamut(rgb)) rgb = oklchToLinear([l, maxChroma(l, h, c), h])
   const hex = (v: number) =>

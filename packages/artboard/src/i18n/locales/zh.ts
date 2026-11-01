@@ -403,6 +403,7 @@ export default {
   'Add a QR code': '添加二维码',
   'Links to any website — edit the link in the toolbar': '可指向任意网址，链接可在工具栏中修改',
   'No elements yet': '暂无元素',
+  'Layout frame': '布局框',
   Show: '显示',
   Hide: '隐藏',
   'Page {n}': '第{n}页',

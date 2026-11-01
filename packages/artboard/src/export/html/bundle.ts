@@ -24,8 +24,25 @@ import { resolveKind } from './kind'
 import { appOverviewHtml, deckHtml, pageHtml } from './shells'
 import { responsiveMarkup } from './responsive/emit'
 import { FLOW_CSS, FLOW_REDUCED_MOTION_CSS, flowMarkup } from './flow'
-import { schemeCss, schemeExport, schemeMarkup, schemeTextures, type SchemeExport } from './scheme'
-import { isPanel, keptElements } from '../../utils/scheme'
+import {
+  SchemeVars,
+  schemeCss,
+  schemeExport,
+  schemeMarkup,
+  schemeRow,
+  schemeRowStyle,
+  schemeTextures,
+  type SchemeExport,
+} from './scheme'
+import {
+  hoverReadable,
+  isPanel,
+  keptElements,
+  pageInScheme,
+  schemePairs,
+  shownSet,
+  storedPairs,
+} from '../../utils/scheme'
 import { documentLanguage } from '../../../../templates/scripts/detect-lang.mjs'
 import { sfxWav } from '@gladoffice/music-core/sfx'
 import { dataUrlBytes, documentSounds, soundKey } from '../../sound/sounds'
@@ -273,29 +290,50 @@ export function buildHtmlFiles(
         isPlainColor(p.background)
           ? fillToCss(p.background)
           : undefined
-      // role colours as variables of both schemes
+      // role colours as variables of both schemes, every other colour that differs as a
+      // variable of its own
       const roles = scheme?.roles
+      const both = scheme?.scheme
+      const kept = both ? keptElements(p, both) : new Set<string>()
+      // the other set's colours as written out in the scheme (`map`), else worked out now
+      const vars = both
+        ? new SchemeVars(
+            both,
+            storedPairs(both.map?.[p.id]) ??
+              (both.map
+                ? new Map()
+                : schemePairs(p, pageInScheme(p, both, shownSet(both) === 'light' ? 'dark' : 'light'))),
+          )
+        : undefined
+      const markup = roles
+        ? schemeTextures(schemeMarkup(markups[i]!, roles, kept, panelIds(p), vars), p, both!)
+        : markups[i]!
+      const ground =
+        roles && background
+          ? schemeCss(background, roles, 'background', 'panel', vars?.lookup(null))
+          : background
+      const row = scheme
+        ? schemeRow(
+            scheme.toggle,
+            schemeRowStyle(p, doc.width, pageHeight(doc, p), scheme, kept, vars),
+          )
+        : ''
       files.set(
         pageFiles[i],
         pageHtml({
           title: title(i),
           ...language,
           fonts: withFonts,
-          css: roles ? schemeCss(css[i]!, roles) : css[i]!,
-          background:
-            roles && background
-              ? schemeCss(background, roles, 'background', 'panel')
-              : background,
+          css: roles
+            ? schemeCss(css[i]!, roles) +
+              vars!.css() +
+              (kind === 'app' && (exact || !p.autoLayout) ? 'body{flex-wrap:wrap}' : '')
+            : css[i]!,
+          background: ground,
           mode: kind,
           width: doc.width,
           height: pageHeight(doc, p),
-          markup: roles
-            ? schemeTextures(
-                schemeMarkup(markups[i]!, roles, keptElements(p, scheme!.scheme), panelIds(p)),
-                p,
-                scheme!.scheme,
-              )
-            : markups[i]!,
+          markup,
           timeline: timelines[i],
           ...(arrivals[i]!.size ? { arrivals: [...arrivals[i]!] } : {}),
           ...(kind === 'site' ? { reveal: revealPlan(p, timelines[i], doc.width) } : {}),
@@ -305,7 +343,7 @@ export function buildHtmlFiles(
           ...(flow || (!exact && (kind === 'site' || kind === 'app') && p.autoLayout)
             ? { responsive: true }
             : {}),
-          ...(scheme ? { scheme } : {}),
+          ...(scheme ? { scheme: { ...scheme, toggle: row } } : {}),
         }),
       )
     })
@@ -403,7 +441,12 @@ export async function exportHtmlFiles(
   { onMissingFonts, uiLang, responsive, exact, scheme }: HtmlExportOptions = {},
 ): Promise<Map<string, string | Uint8Array>> {
   if (doc.pages.some((page) => hasChart(page.elements))) await loadChartRenderer()
-  const ready = await inlineBlobImages(doc)
+  const inlined = await inlineBlobImages(doc)
+  // a website's or app's hovers never make a text less readable (docs/spec/motion.md, 9.32)
+  const ready =
+    kind === 'site' || kind === 'app'
+      ? { ...inlined, pages: inlined.pages.map((p) => hoverReadable(p)) }
+      : inlined
   const embedded = await collectFonts(ready.pages)
   onMissingFonts?.(embedded.missing)
   // the pause toggle speaks the document's language

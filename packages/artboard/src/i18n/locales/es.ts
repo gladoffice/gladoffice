@@ -413,6 +413,7 @@ export default {
   'Links to any website — edit the link in the toolbar':
     'Enlaza a cualquier sitio web — edita el vínculo en la barra de herramientas',
   'No elements yet': 'Aún no hay elementos',
+  'Layout frame': 'Marco de diseño',
   Show: 'Mostrar',
   Hide: 'Ocultar',
   'Page {n}': 'Página {n}',

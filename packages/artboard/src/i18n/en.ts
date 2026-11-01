@@ -680,6 +680,7 @@ export const en = {
   'Links to any website — edit the link in the toolbar':
     'Links to any website — edit the link in the toolbar',
   'No elements yet': 'No elements yet',
+  'Layout frame': 'Layout frame',
   Show: 'Show',
   Hide: 'Hide',
   'Page {n}': 'Page {n}',

@@ -282,9 +282,12 @@ describe('translation fit in real exports', () => {
       title: text([0, 0, 500, 100], [0, 120, 400, 220]),
       caption: text([100, 400, 700, 450]),
     }
-    const found = newCollisions(translated, source, ['title', 'lead', 'caption'])
+    const found = newCollisions(translated, source, ['title', 'lead', 'caption']) as Record<
+      string,
+      { id: string }[]
+    >
     expect(Object.keys(found)).toEqual(['title'])
-    expect(found.title.map((o: { id: string }) => o.id)).toEqual(['lead'])
+    expect(found.title!.map((o) => o.id)).toEqual(['lead'])
   })
 
   it('exported CTA copies report their source text', async () => {

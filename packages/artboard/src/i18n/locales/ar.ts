@@ -408,6 +408,7 @@ export default {
   'Links to any website — edit the link in the toolbar':
     'يرتبط بأي موقع ويب — حرّر الرابط من شريط الأدوات',
   'No elements yet': 'لا توجد عناصر بعد',
+  'Layout frame': 'إطار تخطيط',
   Show: 'إظهار',
   Hide: 'إخفاء',
   'Page {n}': 'الصفحة {n}',

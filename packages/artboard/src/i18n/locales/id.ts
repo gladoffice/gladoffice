@@ -409,6 +409,7 @@ export default {
   'Links to any website — edit the link in the toolbar':
     'Mengarah ke situs web mana pun — edit tautan di bilah alat',
   'No elements yet': 'Belum ada elemen',
+  'Layout frame': 'Bingkai tata letak',
   Show: 'Tampilkan',
   Hide: 'Sembunyikan',
   'Page {n}': 'Halaman {n}',

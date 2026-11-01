@@ -412,6 +412,7 @@ export default {
   'Links to any website — edit the link in the toolbar':
     'Verweist auf eine beliebige Website — den Link in der Symbolleiste bearbeiten',
   'No elements yet': 'Noch keine Elemente',
+  'Layout frame': 'Layout-Rahmen',
   Show: 'Einblenden',
   Hide: 'Ausblenden',
   'Page {n}': 'Seite {n}',

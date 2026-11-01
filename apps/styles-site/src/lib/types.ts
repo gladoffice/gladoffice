@@ -121,6 +121,8 @@ export interface SiteData {
     }[]
     /** `{ id: { year: ["MM-DD", …] } }` */
     movable: Record<string, Record<string, string[]>>
+    /** the conversion tables for the calendar's day card */
+    tables: NonNullable<import('./day-card').CalendarData['c']>
   }
   /** hosted families: slug, CSS stack, `@font-face` rules with `{FONTS}` for the font site */
   fonts: Record<string, { slug: string; stack: string; css: string }>

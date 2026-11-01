@@ -190,6 +190,7 @@ export const occasionLinks = (lang: SiteLang, onCalendar = false) => ({
   preview: previewLink('__ID__', lang),
   use: useLink('__ID__', lang),
   style: pagePath(lang, '__ID__'),
+  calendarPage: calendarPath(lang),
   ...(onCalendar ? {} : { calendar: calendarPath(lang) }),
 })
 export const thumbUrl = (id: string) => `${THUMBS_URL}${id}.webp`
@@ -272,6 +273,8 @@ function todayBuild() {
     const body = `${JSON.stringify({
       ...dates,
       o: occasions.map((o) => [o.id, o.names[lang], o.date ? o.date.replace('-', '') : '']),
+      tb: thumbUrl('__ID__'),
+      c: data.today.tables,
     })}\n`
     files.set(`calendar-${lang}-${hashOf(body)}.json`, body)
   }

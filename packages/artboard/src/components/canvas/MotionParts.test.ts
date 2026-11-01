@@ -116,3 +116,72 @@ describe('sheen on text (docs/spec/motion.md, 9.20)', () => {
     }
   })
 })
+
+describe('hover fill (docs/spec/motion.md, 9.32)', () => {
+  const fill = (params: Record<string, string | number>) =>
+    [{ ...fx('hover-fill', 'hover'), params }] as ElementAnimation[]
+
+  /** the page's markup, as the canvas and every export draw it */
+  async function drawn(elements: unknown[]) {
+    const { createDocument } = await import('../../utils/factory')
+    const { renderPageMarkup } = await import('../../export/html/render')
+    const doc = createDocument({ width: 800, height: 600, name: 'S' })
+    doc.pages[0]!.elements = elements as never
+    const tpl = document.createElement('template')
+    tpl.innerHTML = renderPageMarkup(doc, 0, () => null)
+    return tpl.content
+  }
+  const own = (n: Element | null) => (n as HTMLElement).style
+
+  it("a hover fill lies under the text and over the text's box colour", async () => {
+    const { createText } = await import('../../utils/factory')
+    const text = createText({ id: 'cta', text: 'Book', color: '#111111', backgroundColor: '#ffeeaa' })
+    text.animations = fill({ color: '#222222' })
+    const box = (await drawn([text])).querySelector('[data-el-id="cta"]')!
+    // its own stacking context; its box colour drawn by the box, under the fill (z-index -1)
+    expect(own(box).isolation).toBe('isolate')
+    expect(own(box).backgroundColor).toBe('rgb(255, 238, 170)')
+    expect(box.innerHTML).not.toContain('rgb(255, 238, 170)')
+    expect(box.querySelector('[data-motion-part="hover-fill"]')).not.toBeNull()
+    // the fill's own style (jsdom drops a style holding clip-path: inset(), so read the source)
+    const { default: source } = await import('./MotionParts.svelte?raw')
+    expect(source).toMatch(/data-motion-part="hover-fill"[\s\S]*?style:z-index=\{el\.type === 'text' \? '-1'/)
+  })
+
+  it("a group's hover fill lies under its texts", async () => {
+    const { createShape, createText } = await import('../../utils/factory')
+    const group = {
+      id: 'card', type: 'group', x: 0, y: 0, width: 200, height: 100, rotation: 0, opacity: 1,
+      children: [
+        createShape({ id: 'bg', fill: '#ffffff', width: 200, height: 100 }),
+        createText({ id: 'label', text: 'Read', color: '#111111' }),
+      ],
+      animations: fill({ color: '#000000' }),
+    }
+    const page = await drawn([group])
+    expect(own(page.querySelector('[data-el-id="label"]')).zIndex).toBe('1')
+    expect(own(page.querySelector('[data-el-id="bg"]')).zIndex).toBe('')
+    // a text outside a filled group is not lifted
+    const plain = await drawn([createText({ id: 'alone', text: 'x' })])
+    expect(own(plain.querySelector('[data-el-id="alone"]')).zIndex).toBe('')
+  })
+
+  it('a hover fill takes its opacity', async () => {
+    const { hoverFillColour } = await import('../../animation/parts')
+    expect(hoverFillColour('#FFFFFF', 0.06)).toBe('#ffffff0f')
+    expect(hoverFillColour('rgba(0,0,0,0.5)', 0.5)).toBe('#00000040')
+    expect(hoverFillColour('#123456')).toBe('#123456')
+  })
+})
+
+describe('underlines stay under the letters (docs/spec/motion.md, 9.32)', () => {
+  it("an underline's width above 0.3 is px and never over 0.15 em", async () => {
+    const { underlinePx } = await import('../../animation/parts')
+    expect(underlinePx(0.06, 20)).toBe(1.2)
+    expect(underlinePx(2, 16)).toBe(2)
+    expect(underlinePx(1.5, 16)).toBe(1.5)
+    expect(underlinePx(0.3, 16)).toBe(2.4)
+    expect(underlinePx(8, 16)).toBe(2.4)
+    expect(underlinePx(Number.NaN, 10)).toBe(1)
+  })
+})

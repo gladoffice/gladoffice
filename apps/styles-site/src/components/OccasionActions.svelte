@@ -2,7 +2,10 @@
 <script lang="ts">
   // What the visitor can do with the occasion shown (docs/spec/styles-site.md, Today's style,
   // The occasion menu), the items that apply in three groups: change the template, open it in
-  // GladOffice, its style. The gear's menu (`menu`: menu items) and the calendar's block.
+  // GladOffice, its style. The status's menu (`menu`: menu items) and the calendar's day card,
+  // which puts its own first change item (`extra`) before the others.
+  import type { Snippet } from 'svelte'
+  import CalendarIcon from './CalendarIcon.svelte'
   import {
     linkTo,
     occasion,
@@ -18,8 +21,10 @@
     id?: string
     /** after an item is used (the menu closes) */
     onpick?: () => void
+    /** the day card's own first change item, an <li class="g-change"> */
+    extra?: Snippet
   }
-  const { strings, links, menu = false, id, onpick }: Props = $props()
+  const { strings, links, menu = false, id, onpick, extra }: Props = $props()
 
   const fill = (text: string, name: string) => text.replace('{name}', name)
   const item = $derived(menu ? 'menuitem' : undefined)
@@ -39,6 +44,7 @@
   aria-label={menu ? strings.menu : undefined}
   {id}
 >
+  {@render extra?.()}
   {#if current}
     <li class="g-change" role={menu ? 'none' : undefined}>
       <button
@@ -62,7 +68,9 @@
   {/if}
   {#if links.calendar}
     <li class="g-change" role={menu ? 'none' : undefined}>
-      <a class="occasion-item" role={item} href={links.calendar}>{strings.calendar}</a>
+      <a class="occasion-item with-icon" role={item} href={links.calendar}
+        ><CalendarIcon /><span>{strings.calendar}</span></a
+      >
     </li>
   {/if}
   {#if current}

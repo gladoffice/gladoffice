@@ -413,6 +413,7 @@ export default {
   'Links to any website — edit the link in the toolbar':
     'Verwijst naar elke website — bewerk de link in de werkbalk',
   'No elements yet': 'Nog geen elementen',
+  'Layout frame': 'Lay-outframe',
   Show: 'Tonen',
   Hide: 'Verbergen',
   'Page {n}': 'Pagina {n}',

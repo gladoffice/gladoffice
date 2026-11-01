@@ -6,7 +6,20 @@ import type { ArtboardDocument, ColorScheme, ImageElement, ShapeElement, TextEle
 import { createDocument, createImage, createShape, createText } from './factory'
 import { createIconImage, createQrImage } from './generated'
 import { parseGladOfficeFile, serializeDoc } from '../export/gladoffice-file'
-import { keptElements, roleOfColour, schemeMap, setSchemeColour, swapPage, useScheme } from './scheme'
+import {
+  hoverReadable,
+  keptElements,
+  otherColour,
+  pageInScheme,
+  roleOfColour,
+  schemeColourMap,
+  schemeMap,
+  setSchemeColour,
+  swapPage,
+  useScheme,
+} from './scheme'
+import { contrastRatio, mixColors } from './color'
+import { hexToOklch } from './ramp'
 import { textureFill, textureSrc } from '../textures/procedural'
 import type { TextureSpec } from '../types'
 
@@ -161,7 +174,7 @@ describe('light and dark colours', () => {
       createText({ id: 'on-page', color: '#111111', x: 500, y: 50, width: 100, height: 40 }),
     ]
     const kept = keptElements(doc.pages[0]!, scheme)
-    expect([...kept].sort()).toEqual(['chip', 'on-band', 'on-chip', 'on-photo'])
+    expect([...kept].sort()).toEqual(['band', 'chip', 'on-band', 'on-chip', 'on-photo'])
     const dark = useScheme(doc, 'dark', scheme).pages[0]!.elements as TextElement[]
     expect(dark[1]!.color).toBe('#ffffff')
     expect(dark[3]!.color).toBe('#ffffff')
@@ -249,5 +262,142 @@ describe('light and dark colours', () => {
     // a faint picture over the page is not a backdrop: the page follows its ground
     page.backgroundImage = { ...photo, transparency: 0.7 }
     expect(keptElements(page, scheme).has('on-page')).toBe(false)
+  })
+
+  it('a neutral colour outside the roles follows the lightness curve and a vivid one stays', () => {
+    const curve = otherColour(scheme, 'light', 'dark')
+    // a pale grey between ground and line becomes a dark grey between their dark colours
+    const pale = curve('#eeeeee')
+    expect(hexToOklch(pale)[0]).toBeLessThan(hexToOklch('#333a44')[0])
+    expect(hexToOklch(pale)[0]).toBeGreaterThan(hexToOklch('#101418')[0] - 0.01)
+    // a mid grey keeps its place between ground and text: it reads on the dark ground
+    expect(contrastRatio(curve('#777777'), '#101418')).toBeGreaterThan(3)
+    // alpha is kept; a dark tint becomes a light one
+    expect(curve('rgba(0,0,0,0.16)')).toMatch(/^#[ef][0-9a-f]{5}29$/)
+    // a vivid colour stays itself
+    expect(curve('#e0201b')).toBe('#e0201b')
+    const doc = sample()
+    doc.pages[0]!.elements = [
+      createShape({ id: 'rule', fill: '#e5e5e5', stroke: '#cccccc', strokeWidth: 1, shadow: { x: 0, y: 2, blur: 4, color: 'rgba(0,0,0,0.2)' } } as Partial<ShapeElement>),
+    ]
+    const dark = useScheme(doc, 'dark', scheme).pages[0]!.elements[0] as ShapeElement
+    expect(hexToOklch(dark.fill as string)[0]).toBeLessThan(0.4)
+    expect(hexToOklch(dark.stroke!)[0]).toBeLessThan(0.5)
+    // a shadow stays a shadow: it never lightens
+    expect(dark.shadow!.color).toBe('rgba(0,0,0,0.2)')
+  })
+
+  it('a text that met AA in the shown set meets it in the other', () => {
+    // a dark design whose light set is derived: a pale grey that is no role
+    const night: ColorScheme = { ...scheme, shown: 'dark' }
+    const doc = sample()
+    doc.pages[0]!.background = '#101418'
+    doc.pages[0]!.elements = [
+      createText({ id: 'hours', text: '17:30 - 21:00', color: '#c9d3d6', fontSize: 13, x: 10, y: 10, width: 200, height: 20 }),
+      createText({ id: 'faint', text: 'faint', color: '#3a4048', fontSize: 13, x: 10, y: 60, width: 200, height: 20 }),
+    ]
+    expect(contrastRatio('#c9d3d6', '#101418')).toBeGreaterThan(4.5)
+    const light = pageInScheme(doc.pages[0]!, night, 'light')
+    const [hours, faint] = light.elements as TextElement[]
+    expect(contrastRatio(hours!.color, '#ffffff')).toBeGreaterThanOrEqual(4.5)
+    // it failed in the shown set: never worse than it was
+    expect(contrastRatio(faint!.color, '#ffffff')).toBeGreaterThanOrEqual(
+      contrastRatio('#3a4048', '#101418') - 0.01,
+    )
+  })
+
+  it('a hover fill that would lower a text\'s contrast moves towards the colour behind it', () => {
+    const doc = sample()
+    const text = createText({ id: 'cta', text: 'Book', color: '#111111', fontSize: 16, x: 10, y: 10, width: 200, height: 40 })
+    text.animations = [{ effect: 'hover-fill', trigger: 'hover', duration: 160, delay: 0, order: 0, params: { color: '#222222' } }] as TextElement['animations']
+    const nav = createText({ id: 'nav', text: 'Visit', color: '#111111', fontSize: 16, x: 10, y: 100, width: 200, height: 40 })
+    nav.navState = { style: 'color', color: '#eeeeee' }
+    doc.pages[0]!.elements = [text, nav]
+    const out = hoverReadable(doc.pages[0]!).elements as TextElement[]
+    const fill = out[0]!.animations![0]!.params!.color as string
+    expect(contrastRatio('#111111', fill)).toBeGreaterThanOrEqual(4.5)
+    // the least step: still a visible tint, not the background itself
+    expect(fill).not.toBe('#ffffff')
+    expect(contrastRatio(out[1]!.navState!.color!, '#ffffff')).toBeGreaterThanOrEqual(4.5)
+    // a tint that reads stays as it is
+    text.animations![0]!.params = { color: 'rgba(0,0,0,0.06)' }
+    doc.pages[0]!.elements = [text]
+    expect(hoverReadable(doc.pages[0]!)).toBe(doc.pages[0])
+    void mixColors
+  })
+
+  it('the colour map written out is what the export works out, the same every time, and is dropped when the sets change', () => {
+    const doc = sample()
+    doc.pages[0]!.elements.push(
+      createText({ id: 'grey', text: 'Hours', color: '#bbbbbb', x: 10, y: 500, width: 100, height: 20 }),
+    )
+    const map = schemeColourMap(doc, scheme)
+    const page = map[doc.pages[0]!.id]!
+    // roles and every other colour, per element and kind
+    expect(page['body']!.text!['#111111']).toBe('#eeeeee')
+    expect(page['card']!.fill!['#f2f2f2']).toBe('#1c2128')
+    expect(page['grey']!.text!['#bbbbbb']).toMatch(/^#[0-9a-f]{6}$/)
+    expect(page['']!.panel!['#ffffff']).toBe('#101418')
+    // deterministic
+    expect(JSON.stringify(schemeColourMap(doc, scheme))).toBe(JSON.stringify(map))
+    // dropped when the sets change
+    const withMap = { ...doc, colorScheme: { ...scheme, map } }
+    expect(useScheme(withMap, 'dark').colorScheme!.map).toBeUndefined()
+    expect(setSchemeColour(withMap, 'dark', 'text', '#ffffff').colorScheme!.map).toBeUndefined()
+  })
+
+  it('a .glad file keeps a colour map of #rrggbb pairs and drops the rest', async () => {
+    const doc = sample()
+    doc.colorScheme = {
+      ...scheme,
+      map: {
+        p1: { body: { text: { '#111111': '#EEEEEE', red: '#000000' } as Record<string, string>, fill: 'x' as never } },
+        p2: 'nope' as never,
+      },
+    }
+    const back = await parseGladOfficeFile(await serializeDoc(doc))
+    expect(back.colorScheme!.map).toEqual({ p1: { body: { text: { '#111111': '#eeeeee' } } } })
+  })
+
+  it('a gradient stays on one side and the text on it reads against every stop', () => {
+    // a pink the same in both sets, at the end of a white-to-pink card
+    const pink: ColorScheme = {
+      light: { ...scheme.light, primary: '#f4b6d6', surface: '#ffffff' },
+      dark: { ...scheme.dark, primary: '#f4b6d6', surface: '#2a2126' },
+    }
+    const doc = sample()
+    doc.pages[0]!.elements = [
+      createShape({
+        id: 'card',
+        x: 0, y: 0, width: 400, height: 200,
+        fill: { type: 'linear', angle: 90, stops: [{ offset: 0, color: '#ffffff' }, { offset: 1, color: '#f4b6d6' }] } as ShapeElement['fill'],
+      }),
+      createText({ id: 'price', text: '120 kr', color: '#111111', fontSize: 16, x: 20, y: 80, width: 200, height: 30 }),
+    ]
+    const dark = pageInScheme(doc.pages[0]!, pink, 'dark')
+    const card = dark.elements[0] as ShapeElement
+    const stops = (card.fill as Exclude<ShapeElement['fill'], string>).stops.map((x) => x.color)
+    expect(stops[0]).toBe('#101418')
+    // the pink took the curve: dark, as the white end
+    expect(hexToOklch(stops[1]!)[0]).toBeLessThan(0.5)
+    const ink = (dark.elements[1] as TextElement).color
+    for (const stop of stops) expect(contrastRatio(ink, stop)).toBeGreaterThanOrEqual(4.5)
+  })
+
+  it('an opaque hover fill on a picture and an active nav chip read too', () => {
+    const doc = sample()
+    const photo = createImage({ id: 'photo', src: 'data:image/png;base64,AAAA', x: 0, y: 0, width: 400, height: 300 })
+    const link = createText({ id: 'link', text: 'Read', color: '#ffffff', fontSize: 16, x: 20, y: 20, width: 100, height: 30 })
+    link.animations = [{ effect: 'hover-fill', trigger: 'hover', duration: 160, delay: 0, order: 0, params: { color: '#7fd3f5' } }] as TextElement['animations']
+    doc.pages[0]!.elements = [photo, link]
+    const fill = (hoverReadable(doc.pages[0]!).elements[1] as TextElement).animations![0]!.params!.color as string
+    expect(contrastRatio('#ffffff', fill)).toBeGreaterThanOrEqual(4.5)
+    // the active link's glyphs lie on its chip: in the other set they read on it
+    const nav = createText({ id: 'nav', text: 'Visit', color: '#111111', fontSize: 16, x: 500, y: 20, width: 100, height: 30 })
+    nav.navState = { style: 'pill', active: true, color: '#c9a24a' }
+    doc.pages[0]!.elements = [nav]
+    const gold: ColorScheme = { light: { ...scheme.light, accent: '#c9a24a' }, dark: { ...scheme.dark, accent: '#c9a24a' } }
+    const dark = pageInScheme(doc.pages[0]!, gold, 'dark').elements[0] as TextElement
+    expect(contrastRatio(dark.color, '#c9a24a')).toBeGreaterThanOrEqual(4.5)
   })
 })

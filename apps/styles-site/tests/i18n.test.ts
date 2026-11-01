@@ -82,3 +82,18 @@ it('the occasion strings put the colon and the quotes as each language writes th
         )
   }
 })
+
+/** the Chinese lunar date: the code fills Chinese numerals in Chinese, digits elsewhere */
+const LUNAR: Record<string, [string, string]> = {
+  zh: ['{month}月{day}', '闰{month}月{day}'],
+  'zh-TW': ['{month}月{day}', '閏{month}月{day}'],
+  ja: ['{month}月{day}日', '閏{month}月{day}日'],
+  ko: ['{month}월 {day}일', '윤{month}월 {day}일'],
+}
+
+it('the Chinese lunar date is written as each language writes it', async () => {
+  for (const [lang, [plain, leap]] of Object.entries(LUNAR)) {
+    const dictionary = (await import(`../src/i18n/${lang}.ts`)).default as Record<string, string>
+    expect([dictionary.dayLunar, dictionary.dayLunarLeap], lang).toEqual([plain, leap])
+  }
+})
