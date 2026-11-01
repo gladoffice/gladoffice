@@ -404,8 +404,15 @@ stored box at a breakpoint`, `scaled art scales by its stored width at a breakpo
   unchanged page changes nothing (else each one moved them by the rounding, and the canvas
   redrew and measured forever). Acceptance: `components/responsive/ops.test.ts`, `keeps a
   stretched background still on a second relayout when its height is not whole pixels`.
-- Selection, snapping and drag inside an auto-layout group reorder children (drop index)
-  instead of moving them; that is UI work.
+- A drag inside an auto-layout group reorders children (drop index, with an insertion
+  line) instead of moving them; Ctrl/⌘ at the drop takes the child out of the flow
+  (`absolute`) and a drop outside the group (desktop) moves it to the parent
+  (docs/spec/editors.md, Auto layout and breakpoints › Drag to reorder).
+- **Layout frames.** In the editor a group with `autoLayout` is called a layout frame; its
+  **ground** is the one child that is a shape or a picture, `absolute`, covering the
+  group's stored box and painted behind the flow (the section background the converter
+  makes). The editor shows and edits the ground's fill, corner radius and border as the
+  frame's (docs/spec/editors.md › Layout frames); the data stay as they are.
 
 ## CSS export (`export/html/flow.ts`)
 

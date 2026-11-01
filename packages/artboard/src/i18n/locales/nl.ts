@@ -2345,6 +2345,19 @@ export default {
   Off: 'Uit',
   'Turn auto layout on or off at the design width.':
     'Schakel de automatische indeling in of uit op de ontwerpbreedte.',
+  // ── layout frames (a group with auto layout)
+  'Layout frame': 'Indelingskader',
+  'Remove auto layout': 'Automatische indeling verwijderen',
+  'Add auto layout': 'Automatische indeling toevoegen',
+  'Removes auto layout; every element stays where it is':
+    'Verwijdert de automatische indeling; elk element blijft op zijn plek',
+  'Lays out the group as a row or a column (Shift+A)':
+    'Plaatst de groep in een rij of kolom (Shift+A)',
+  'Ungroup (keeps positions)': 'Groepering opheffen (posities behouden)',
+  'Fixes the laid-out positions first, so nothing moves':
+    'Legt eerst de berekende posities vast, zodat er niets verschuift',
+  'A menu or an accordion keeps its group and auto layout':
+    'Een menu of accordeon behoudt zijn groep en automatische indeling',
   Row: 'Rij',
   Padding: 'Binnenmarge',
   'Per side': 'Per zijde',
@@ -2398,7 +2411,6 @@ export default {
   'Editing the tablet layout: changes apply from 600 px.':
     'Je bewerkt de tabletindeling: wijzigingen gelden vanaf 600 px.',
   'Reset to the phone design': 'Telefoonontwerp herstellen',
-  'Add auto layout': 'Automatische indeling toevoegen',
   'Move earlier or later in auto layout': 'Eerder of later plaatsen in de automatische indeling',
   'Make page responsive': 'Pagina responsief maken',
   'Lay out this page with auto layout so it adapts to tablet and phone':

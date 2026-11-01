@@ -13,6 +13,8 @@ import {
   resetDesignAction,
 } from '../actions'
 import { resolveKind } from '../../export/html/kind'
+import { keepsItsGroup, removeAutoLayout, toggleAutoLayout } from '../responsive/actions'
+import { preview } from '../responsive/preview.svelte'
 import { layoutsOf, nextLayout } from '../../layouts/layouts'
 import { ui } from '../uiState.svelte'
 import { pickAndFillImage } from './placeholders'
@@ -48,6 +50,10 @@ export function openCanvasMenu(
   // PowerPoint's order: clipboard, the element's own commands, arrange, link and picture,
   // format, delete
   const items: MenuItem[] = [
+    // a group's kind: a layout frame or a plain group (Layout frames)
+    ...(single?.type === 'group'
+      ? [{ heading: single.autoLayout ? t('Layout frame') : t('Group') }]
+      : []),
     {
       label: t('Cut'),
       shortcut: `${MOD}X`,
@@ -69,12 +75,31 @@ export function openCanvasMenu(
   items.push('divider')
   if (els.length > 1)
     items.push({ label: t('Group'), shortcut: `${MOD}G`, onClick: () => editor.groupSelection() })
-  if (single?.type === 'group')
+  if (single?.type === 'group') {
+    // a menu or an accordion keeps its group; a layout frame fixes its positions first
+    const kept = keepsItsGroup(single.id)
+    const why = t('A menu or an accordion keeps its group and auto layout')
     items.push({
-      label: t('Ungroup'),
+      label: single.autoLayout ? t('Ungroup (keeps positions)') : t('Ungroup'),
       shortcut: `${MOD}${SHIFT}G`,
+      disabled: kept || locked,
+      ...(kept ? { hint: why } : {}),
       onClick: () => editor.ungroupSelection(),
     })
+    if (single.autoLayout)
+      items.push({
+        label: t('Remove auto layout'),
+        disabled: kept || locked || preview.bp !== 'desktop',
+        hint: kept ? why : t('Removes auto layout; every element stays where it is'),
+        onClick: () => void removeAutoLayout(single.id),
+      })
+    else if (preview.offered && preview.bp === 'desktop' && !locked)
+      items.push({
+        label: t('Add auto layout'),
+        shortcut: `${SHIFT}A`,
+        onClick: () => void toggleAutoLayout(single.id, true),
+      })
+  }
   items.push(
     {
       label: t('Bring to front'),

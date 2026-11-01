@@ -2346,6 +2346,19 @@ export default {
   Off: 'Mati',
   'Turn auto layout on or off at the design width.':
     'Hidupkan atau matikan susun atur automatik pada lebar reka bentuk.',
+  // ── layout frames (a group with auto layout)
+  'Layout frame': 'Bingkai susun atur',
+  'Remove auto layout': 'Buang susun atur automatik',
+  'Add auto layout': 'Tambah susun atur automatik',
+  'Removes auto layout; every element stays where it is':
+    'Membuang susun atur automatik; setiap elemen kekal di tempatnya',
+  'Lays out the group as a row or a column (Shift+A)':
+    'Menyusun kumpulan dalam baris atau lajur (Shift+A)',
+  'Ungroup (keeps positions)': 'Nyahkumpul (kekalkan kedudukan)',
+  'Fixes the laid-out positions first, so nothing moves':
+    'Menetapkan kedudukan hasil susun atur dahulu supaya tiada yang beralih',
+  'A menu or an accordion keeps its group and auto layout':
+    'Menu atau akordion mengekalkan kumpulan dan susun atur automatiknya',
   Row: 'Baris',
   Padding: 'Jarak dalam',
   'Per side': 'Setiap sisi',
@@ -2399,7 +2412,6 @@ export default {
   'Editing the tablet layout: changes apply from 600 px.':
     'Menyunting susun atur tablet: perubahan terpakai mulai lebar 600 px.',
   'Reset to the phone design': 'Tetapkan semula kepada reka bentuk telefon',
-  'Add auto layout': 'Tambah susun atur automatik',
   'Move earlier or later in auto layout':
     'Alih ke urutan sebelum atau selepas dalam susun atur automatik',
   'Make page responsive': 'Jadikan halaman responsif',

@@ -2331,6 +2331,18 @@ export const en = {
   Off: 'Off',
   'Turn auto layout on or off at the design width.':
     'Turn auto layout on or off at the design width.',
+  // ── layout frames (a group with auto layout)
+  'Layout frame': 'Layout frame',
+  'Remove auto layout': 'Remove auto layout',
+  'Removes auto layout; every element stays where it is':
+    'Removes auto layout; every element stays where it is',
+  'Lays out the group as a row or a column (Shift+A)':
+    'Lays out the group as a row or a column (Shift+A)',
+  'Ungroup (keeps positions)': 'Ungroup (keeps positions)',
+  'Fixes the laid-out positions first, so nothing moves':
+    'Fixes the laid-out positions first, so nothing moves',
+  'A menu or an accordion keeps its group and auto layout':
+    'A menu or an accordion keeps its group and auto layout',
   Row: 'Row',
   Padding: 'Padding',
   'Per side': 'Per side',

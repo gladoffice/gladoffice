@@ -21,6 +21,8 @@ interface RenderBridge {
   /** the last selection inside the editing box, as plain-text offsets */
   readonly textSelection: { start: number; end: number } | null
   onTextHeight(id: string, height: number): void
+  /** the text's height is measured while it is edited in place too (a text in auto layout) */
+  measuresWhileEditing?(id: string): boolean
   /** a shrinking text box's new scale (Shrink text on overflow); not an undo step */
   onTextFit?(id: string, fit: { fontScale: number; lnSpcReduction: number }): void
   /** true once for a shrinking box whose scale was computed before it was drawn */

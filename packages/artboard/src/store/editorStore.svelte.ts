@@ -119,7 +119,7 @@ export type PanelId =
   | 'layers'
   | 'comments'
 
-interface UpdateOpts {
+export interface UpdateOpts {
   /** part of an ongoing gesture — no new history entry */
   transient?: boolean
   /** derived data sync (auto-height, natural aspect) — never makes history */
@@ -831,8 +831,7 @@ class EditorStore {
    * Fix positions: the selected groups with auto layout lose it, each child keeping its
    * laid-out box at every width (utils/ungroup.ts `fixPositions`), in one undo step.
    */
-  fixPositionsOfSelection() {
-    const ids = this.selection
+  fixPositionsOfSelection(ids: string[] = this.selection) {
     this.#mutate((d) => {
       for (const id of ids) fixPositions(d, d.pages[this.pageIndex]!, id)
     })

@@ -51,7 +51,8 @@
   import TextControls from './TextControls.svelte'
   import { GHOST_BTN } from './shared'
   import { preview } from '../responsive/preview.svelte'
-  import { writeLayout } from '../responsive/actions'
+  import { keepsItsGroup, writeLayout } from '../responsive/actions'
+  import FrameControls from '../responsive/FrameControls.svelte'
   import { effectiveElement } from '../../layout/breakpoints'
 
   /**
@@ -139,14 +140,23 @@
     {/if}
 
     {#if single && first.type === 'group'}
+      {@const kept = keepsItsGroup(first.id)}
+      <!-- its kind, a layout frame's background, auto layout on or off (Layout frames) -->
+      <FrameControls group={first} />
       <button
         type="button"
-        title={t('Ungroup elements')}
-        class={GHOST_BTN}
+        data-ungroup
+        title={kept
+          ? t('A menu or an accordion keeps its group and auto layout')
+          : first.autoLayout
+            ? t('Fixes the laid-out positions first, so nothing moves')
+            : t('Ungroup elements')}
+        class="{GHOST_BTN} disabled:opacity-50 disabled:hover:bg-transparent"
+        disabled={kept}
         onclick={() => editor.ungroupSelection()}
       >
         <Icon icon={Ungroup} size={14} />
-        {t('Ungroup')}
+        {first.autoLayout ? t('Ungroup (keeps positions)') : t('Ungroup')}
       </button>
     {/if}
     {#if !single}

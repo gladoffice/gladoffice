@@ -2347,6 +2347,19 @@ export default {
   Off: 'Wył.',
   'Turn auto layout on or off at the design width.':
     'Włącz lub wyłącz układ automatyczny przy szerokości projektu.',
+  // ── layout frames (a group with auto layout)
+  'Layout frame': 'Ramka układu',
+  'Remove auto layout': 'Usuń układ automatyczny',
+  'Add auto layout': 'Dodaj układ automatyczny',
+  'Removes auto layout; every element stays where it is':
+    'Usuwa układ automatyczny; każdy element pozostaje na swoim miejscu',
+  'Lays out the group as a row or a column (Shift+A)':
+    'Rozmieszcza grupę w wierszu lub kolumnie (Shift+A)',
+  'Ungroup (keeps positions)': 'Rozgrupuj (zachowaj pozycje)',
+  'Fixes the laid-out positions first, so nothing moves':
+    'Najpierw utrwala pozycje z układu, aby nic się nie przesunęło',
+  'A menu or an accordion keeps its group and auto layout':
+    'Menu lub akordeon zachowuje grupę i układ automatyczny',
   Row: 'Wiersz',
   Padding: 'Margines wewnętrzny',
   'Per side': 'Każda strona osobno',
@@ -2400,7 +2413,6 @@ export default {
   'Editing the tablet layout: changes apply from 600 px.':
     'Edycja układu dla tabletu: zmiany obowiązują od 600 px.',
   'Reset to the phone design': 'Przywróć projekt dla telefonu',
-  'Add auto layout': 'Dodaj układ automatyczny',
   'Move earlier or later in auto layout':
     'Przesuń na wcześniejszą lub późniejszą pozycję w układzie automatycznym',
   'Make page responsive': 'Włącz responsywność strony',

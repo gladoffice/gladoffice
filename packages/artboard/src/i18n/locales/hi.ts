@@ -2316,6 +2316,19 @@ export default {
   Off: 'बंद',
   'Turn auto layout on or off at the design width.':
     'डिज़ाइन की चौड़ाई पर स्वचालित लेआउट चालू या बंद करें।',
+  // ── layout frames (a group with auto layout)
+  'Layout frame': 'लेआउट फ़्रेम',
+  'Remove auto layout': 'स्वचालित लेआउट हटाएँ',
+  'Add auto layout': 'स्वचालित लेआउट जोड़ें',
+  'Removes auto layout; every element stays where it is':
+    'स्वचालित लेआउट हटाता है; हर तत्व अपनी जगह पर रहता है',
+  'Lays out the group as a row or a column (Shift+A)':
+    'ग्रुप को पंक्ति या स्तंभ में व्यवस्थित करता है (Shift+A)',
+  'Ungroup (keeps positions)': 'ग्रुप हटाएँ (स्थितियाँ बनाए रखें)',
+  'Fixes the laid-out positions first, so nothing moves':
+    'पहले लेआउट में तय स्थितियाँ स्थिर करता है, ताकि कुछ भी न खिसके',
+  'A menu or an accordion keeps its group and auto layout':
+    'मेन्यू या अकॉर्डियन में ग्रुप और स्वचालित लेआउट बरकरार रहते हैं',
   Row: 'पंक्ति',
   Padding: 'पैडिंग',
   'Per side': 'हर तरफ़',
@@ -2369,7 +2382,6 @@ export default {
   'Editing the tablet layout: changes apply from 600 px.':
     'टैबलेट का लेआउट संपादित हो रहा है: बदलाव 600 पिक्सेल चौड़ाई से लागू होंगे।',
   'Reset to the phone design': 'फ़ोन डिज़ाइन पर रीसेट करें',
-  'Add auto layout': 'स्वचालित लेआउट जोड़ें',
   'Move earlier or later in auto layout': 'स्वचालित लेआउट में क्रम में पहले या बाद में ले जाएँ',
   'Make page responsive': 'पेज को रिस्पॉन्सिव बनाएँ',
   'Lay out this page with auto layout so it adapts to tablet and phone':

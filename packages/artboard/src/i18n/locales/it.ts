@@ -2355,6 +2355,19 @@ export default {
   Off: 'Disattivato',
   'Turn auto layout on or off at the design width.':
     'Attiva o disattiva il layout automatico alla larghezza del design.',
+  // ── layout frames (a group with auto layout)
+  'Layout frame': 'Cornice di layout',
+  'Remove auto layout': 'Rimuovi layout automatico',
+  'Add auto layout': 'Aggiungi layout automatico',
+  'Removes auto layout; every element stays where it is':
+    'Rimuove il layout automatico; ogni elemento resta al suo posto',
+  'Lays out the group as a row or a column (Shift+A)':
+    'Dispone il gruppo in una riga o una colonna (Shift+A)',
+  'Ungroup (keeps positions)': 'Separa (mantieni le posizioni)',
+  'Fixes the laid-out positions first, so nothing moves':
+    'Fissa prima le posizioni del layout, così nulla si sposta',
+  'A menu or an accordion keeps its group and auto layout':
+    'Un menu o una fisarmonica mantiene il gruppo e il layout automatico',
   Row: 'Riga',
   Padding: 'Margine interno',
   'Per side': 'Per lato',
@@ -2409,7 +2422,6 @@ export default {
   'Editing the tablet layout: changes apply from 600 px.':
     'Modifica del layout per tablet: le modifiche si applicano a partire da 600 px.',
   'Reset to the phone design': 'Ripristina il design per telefono',
-  'Add auto layout': 'Aggiungi layout automatico',
   'Move earlier or later in auto layout': 'Sposta prima o dopo nel layout automatico',
   'Make page responsive': 'Rendi la pagina responsive',
   'Lay out this page with auto layout so it adapts to tablet and phone':

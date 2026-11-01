@@ -213,7 +213,23 @@
       if (range) bridge?.onTextSelection(id, range)
     }
     document.addEventListener('selectionchange', onSelection)
+    // a text laid out by auto layout: its height flows on as you type, so the layout frame
+    // hugging it grows and shrinks with it (docs/spec/editors.md, Layout frames)
+    let measured = 0
+    const live =
+      untrack(() => el.autoHeight !== false) && !!bridge?.measuresWhileEditing?.(id)
+        ? new ResizeObserver(() => {
+            cancelAnimationFrame(measured)
+            measured = requestAnimationFrame(() => {
+              const h = box.getBoundingClientRect().height / zoomCompensation(box)
+              if (Math.abs(h - untrack(() => el.height)) > 0.5) bridge?.onTextHeight(id, h)
+            })
+          })
+        : null
+    live?.observe(box)
     return () => {
+      live?.disconnect()
+      cancelAnimationFrame(measured)
       cancelAnimationFrame(frame)
       document.removeEventListener('selectionchange', onSelection)
       editBox = null

@@ -2276,6 +2276,19 @@ export default {
   Off: 'ปิด',
   'Turn auto layout on or off at the design width.':
     'เปิดหรือปิดเค้าโครงอัตโนมัติที่ความกว้างของดีไซน์',
+  // ── layout frames (a group with auto layout)
+  'Layout frame': 'กรอบเค้าโครง',
+  'Remove auto layout': 'นำเค้าโครงอัตโนมัติออก',
+  'Add auto layout': 'เพิ่มเค้าโครงอัตโนมัติ',
+  'Removes auto layout; every element stays where it is':
+    'นำเค้าโครงอัตโนมัติออก โดยทุกองค์ประกอบยังอยู่ที่เดิม',
+  'Lays out the group as a row or a column (Shift+A)':
+    'จัดองค์ประกอบในกลุ่มเป็นแถวหรือคอลัมน์ (Shift+A)',
+  'Ungroup (keeps positions)': 'ยกเลิกการจัดกลุ่ม (คงตำแหน่งเดิม)',
+  'Fixes the laid-out positions first, so nothing moves':
+    'ตรึงตำแหน่งหลังจัดวางก่อน เพื่อไม่ให้สิ่งใดขยับ',
+  'A menu or an accordion keeps its group and auto layout':
+    'เมนูหรือแถบยุบขยายจะคงกลุ่มและเค้าโครงอัตโนมัติไว้',
   Row: 'แถว',
   Padding: 'ระยะขอบด้านใน',
   'Per side': 'แยกแต่ละด้าน',
@@ -2329,7 +2342,6 @@ export default {
   'Editing the tablet layout: changes apply from 600 px.':
     'กำลังแก้ไขเค้าโครงแท็บเล็ต: มีผลเมื่อความกว้างตั้งแต่ 600 px ขึ้นไป',
   'Reset to the phone design': 'รีเซ็ตเป็นดีไซน์โทรศัพท์',
-  'Add auto layout': 'เพิ่มเค้าโครงอัตโนมัติ',
   'Move earlier or later in auto layout': 'ย้ายไปลำดับก่อนหน้าหรือถัดไปในเค้าโครงอัตโนมัติ',
   'Make page responsive': 'ปรับหน้าให้รองรับทุกหน้าจอ',
   'Lay out this page with auto layout so it adapts to tablet and phone':

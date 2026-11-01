@@ -34,6 +34,8 @@
   import SelectionLayer from './SelectionLayer.svelte'
   import AnnotateLayer from '../../annotate/AnnotateLayer.svelte'
   import { preview } from '../responsive/preview.svelte'
+  import { beginFlowMove, flowMove, reordersOnDrag } from './flowMove.svelte'
+  import { inAutoLayout } from '../responsive/ops'
   import {
     IMAGE_DRAG_MIME,
     fillImageFromFile,
@@ -84,6 +86,7 @@
       preview.active
         ? preview.noteHeight(id, height)
         : editor.updateElements([id], { height }, { noHistory: true }),
+    measuresWhileEditing: (id) => inAutoLayout(editor.page, id, preview.bp),
     onTextFit: (id, fit) =>
       editor.updateElements(
         [id],
@@ -335,21 +338,23 @@
       },
       onEnd: (moved, ev) => {
         editor.endGesture()
-        // a click on an empty placeholder starts typing in it, as in PowerPoint
-        const el = findElement(editor.page, targetId)
-        if (
-          !moved &&
-          ev.type === 'pointerup' &&
-          ids.length === 1 &&
-          el?.type === 'text' &&
-          el.placeholder &&
-          !el.text &&
-          !el.locked &&
-          !el.field
-        )
-          editor.startTextEdit(targetId)
+        if (!moved && ids.length === 1) clickPlaceholder(targetId, ev)
       },
     })
+  }
+
+  /** a click on an empty placeholder starts typing in it, as in PowerPoint */
+  const clickPlaceholder = (id: string, ev: PointerEvent) => {
+    const el = findElement(editor.page, id)
+    if (
+      ev.type === 'pointerup' &&
+      el?.type === 'text' &&
+      el.placeholder &&
+      !el.text &&
+      !el.locked &&
+      !el.field
+    )
+      editor.startTextEdit(id)
   }
 
   const beginMarquee = (e: PointerEvent) => {
@@ -601,8 +606,16 @@
       if (topLevelAncestorId(editor.page, id) === id) enteredGroup = null
     }
     pickCell(e, id)
-    // at a preview width an element's place is the layout's: it is selected, not moved
-    if (!el.locked && editor.editingTextId !== id && !preview.active) beginMove(e, id)
+    if (el.locked || editor.editingTextId === id) return
+    // a child laid out by auto layout is reordered by a drag (Alt still duplicates)
+    if (!e.altKey && reordersOnDrag(id))
+      beginFlowMove(e, id, {
+        toPagePoint,
+        root: node!,
+        onClick: (ev) => clickPlaceholder(id, ev),
+      })
+    // at a preview width any other element's place is the layout's: it is selected, not moved
+    else if (!preview.active) beginMove(e, id)
   }
 
   const onDoubleClick = (e: MouseEvent) => {
@@ -886,6 +899,19 @@
         ></div>
       {/if}
     {/each}
+    {#if flowMove.line}
+      <!-- drag to reorder: where the dragged child will land -->
+      {@const l = flowMove.line}
+      {@const w = 2 / editor.zoom}
+      <div
+        class="artboard-flow-insert"
+        data-flow-insert
+        style:left="{l.x1 === l.x2 ? l.x1 - w / 2 : l.x1}px"
+        style:top="{l.y1 === l.y2 ? l.y1 - w / 2 : l.y1}px"
+        style:width="{l.x1 === l.x2 ? w : l.x2 - l.x1}px"
+        style:height="{l.y1 === l.y2 ? w : l.y2 - l.y1}px"
+      ></div>
+    {/if}
   </div>
 
   {#if hoverPlace}

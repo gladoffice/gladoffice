@@ -152,9 +152,16 @@
     style:top="{menuPos.top}px"
     oncontextmenu={(e) => e.preventDefault()}
   >
-    {#each overlays.menu.items as item, i (item === 'divider' ? `d${i}` : item.label)}
+    {#each overlays.menu.items as item, i (item === 'divider' ? `d${i}` : 'heading' in item ? `h${i}` : item.label)}
       {#if item === 'divider'}
         <div class="my-1 h-px bg-ink-100"></div>
+      {:else if 'heading' in item}
+        <div
+          class="px-3 pb-1 pt-1.5 text-[11px] font-semibold uppercase tracking-wide text-ink-400"
+          data-menu-heading
+        >
+          {item.heading}
+        </div>
       {:else}
         <button
           type="button"
@@ -169,7 +176,14 @@
             ? 'text-danger'
             : 'text-ink-800'}"
         >
-          <span>{item.label}</span>
+          {#if item.hint}
+            <span class="flex flex-col" title={item.hint}>
+              <span>{item.label}</span>
+              <span class="max-w-[240px] text-[11px] text-ink-400">{item.hint}</span>
+            </span>
+          {:else}
+            <span>{item.label}</span>
+          {/if}
           {#if item.shortcut}
             <span class="text-[11px] tabular-nums text-ink-400"
               >{platformShortcuts(item.shortcut, locale.current)}</span

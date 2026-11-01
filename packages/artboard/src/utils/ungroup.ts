@@ -83,7 +83,7 @@ const folds = (el: CanvasElement) =>
  * The group is a menu or an accordion at a breakpoint, or inside one: its children are
  * the menu's links or the accordion's questions and answers, so it keeps its structure.
  */
-function inMenuOrAccordion(page: Page, id: string): boolean {
+export function inMenuOrAccordion(page: Page, id: string): boolean {
   const visit = (els: CanvasElement[], inside: boolean): boolean | null => {
     for (const el of els) {
       const here = inside || folds(el)
@@ -403,7 +403,7 @@ function retarget(page: Page, from: string, to: string) {
 // ───────────────────────── Fix positions (remove auto layout, keep the boxes)
 
 /** a child's flow-only fields (margin, grow, absolute), at every width */
-function stripFlow(c: CanvasElement): CanvasElement {
+export function stripFlow(c: CanvasElement): CanvasElement {
   const clean = <T extends { margin?: unknown; grow?: unknown; absolute?: unknown }>(l: T | undefined): T | undefined => {
     if (!l) return l
     const out = { ...l }

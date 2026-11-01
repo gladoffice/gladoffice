@@ -2227,6 +2227,15 @@ export default {
   On: '开启',
   Off: '关闭',
   'Turn auto layout on or off at the design width.': '请在设计宽度下开启或关闭自动布局。',
+  // ── layout frames (a group with auto layout)
+  'Layout frame': '布局框',
+  'Remove auto layout': '移除自动布局',
+  'Add auto layout': '添加自动布局',
+  'Removes auto layout; every element stays where it is': '移除自动布局，所有元素保持原位',
+  'Lays out the group as a row or a column (Shift+A)': '将组合按横向或纵向排列（Shift+A）',
+  'Ungroup (keeps positions)': '取消组合（保留位置）',
+  'Fixes the laid-out positions first, so nothing moves': '先固定排布后的位置，确保元素不会移动',
+  'A menu or an accordion keeps its group and auto layout': '菜单或折叠面板会保留组合和自动布局',
   Row: '横向排列',
   Padding: '内边距',
   'Per side': '分别设置各边',
@@ -2280,7 +2289,6 @@ export default {
   'Editing the tablet layout: changes apply from 600 px.':
     '正在编辑平板版式：更改适用于宽度为600像素及以上的屏幕。',
   'Reset to the phone design': '恢复手机设计',
-  'Add auto layout': '添加自动布局',
   'Move earlier or later in auto layout': '在自动布局中前移或后移',
   'Make page responsive': '让页面自适应',
   'Lay out this page with auto layout so it adapts to tablet and phone':

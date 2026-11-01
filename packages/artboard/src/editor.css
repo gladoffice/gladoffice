@@ -305,6 +305,15 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* drag to reorder in auto layout: where the dragged child will land */
+.artboard-flow-insert {
+  position: absolute;
+  background: var(--ab-accent);
+  border-radius: 999px;
+  pointer-events: none;
+  z-index: 5;
+}
+
 .artboard-snapline {
   position: absolute;
   border-color: var(--ab-guide);

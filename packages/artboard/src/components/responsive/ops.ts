@@ -16,6 +16,7 @@ import { resolveLayout, type MeasureText } from '../../layout/resolve'
 import { convertGroup } from '../../layout/convert'
 import type { LayoutKind } from '../../layout/breakpoints'
 import { scaleInternals } from '../../utils/resize'
+import { stripFlow } from '../../utils/ungroup'
 
 /** the page itself (`null`) or one of its elements */
 export type TargetId = string | null
@@ -198,20 +199,32 @@ const orderKey = (el: CanvasElement, index: number, bp: Width): number =>
  * absolute there). Desktop: in its group's list. Tablet or phone: `order` written for the
  * siblings whose place changed; an `order` equal to the inherited one is dropped.
  */
+/** a list in its flow order at a width: `order` there, then array order */
+const flowSeq = (list: CanvasElement[], bp: Width) =>
+  list
+    .map((el, i) => ({ el, i, key: orderKey(el, i, bp) }))
+    .sort((a, b) => a.key - b.key || a.i - b.i)
+
+/** shown and not taken out of the flow at a width */
+function flows(el: CanvasElement, bp: Width): boolean {
+  const e = effectiveElement(el, bp)
+  const hidden =
+    bp === 'desktop' ? !!e.hidden : (overrideAt(el.responsive, bp).hidden ?? !!e.hidden)
+  return !hidden && !e.layout?.absolute
+}
+
+/** the children of `parent`'s list laid out at a width, in flow order */
+export const flowChildren = (list: CanvasElement[], bp: Width): CanvasElement[] =>
+  flowSeq(list, bp)
+    .filter((x) => flows(x.el, bp))
+    .map((x) => x.el)
+
 export function reorder(page: Page, id: string, delta: number, bp: Width): Page {
   const hit = parentOf(page, id)
   if (!hit || !delta) return page
   const list = hit.list
-  const seq = list
-    .map((el, i) => ({ el, i, key: orderKey(el, i, bp) }))
-    .sort((a, b) => a.key - b.key || a.i - b.i)
-  const movable = (x: { el: CanvasElement }) => {
-    const e = effectiveElement(x.el, bp)
-    const hidden =
-      bp === 'desktop' ? !!e.hidden : (overrideAt(x.el.responsive, bp).hidden ?? !!e.hidden)
-    return !hidden && !e.layout?.absolute
-  }
-  const visible = seq.filter(movable)
+  const seq = flowSeq(list, bp)
+  const visible = seq.filter((x) => flows(x.el, bp))
   const at = visible.findIndex((x) => x.el.id === id)
   const to = at + delta
   if (at < 0 || to < 0 || to >= visible.length) return page
@@ -234,6 +247,115 @@ export function reorder(page: Page, id: string, delta: number, bp: Width): Page 
     out = writeAt(out, x.el.id, bp, { order: pos === inherited ? undefined : pos })
   })
   return out
+}
+
+// ───────────────────────── drag to reorder (docs/spec/editors.md, Drag to reorder)
+
+/**
+ * Moves an element to place `index` among its other flow siblings at a width (the drop of a
+ * drag): desktop in its group's list, tablet or phone as `order` (`reorder`).
+ */
+export function moveInFlowTo(page: Page, id: string, index: number, bp: Width): Page {
+  const hit = parentOf(page, id)
+  if (!hit) return page
+  const at = flowChildren(hit.list, bp).findIndex((e) => e.id === id)
+  if (at < 0) return page
+  return reorder(page, id, index - at, bp)
+}
+
+/**
+ * Ignore auto layout at the drop point: the element taken out of the flow with its box
+ * (`box`, relative to its parent's box at that width). Desktop: its own fields; tablet or
+ * phone: that breakpoint's override, its size only where it differs from the stored one.
+ */
+export function placeAbsoluteAt(
+  page: Page,
+  id: string,
+  bp: Width,
+  box: { x: number; y: number; width: number; height: number },
+): Page {
+  const hit = parentOf(page, id)
+  const el = hit?.list.find((e) => e.id === id)
+  if (!el) return page
+  const x = r2(box.x)
+  const y = r2(box.y)
+  if (bp === 'desktop')
+    return writeAt(page, id, bp, {
+      layout: { absolute: true },
+      x,
+      y,
+      width: r2(box.width),
+      height: r2(box.height),
+    })
+  const eff = effectiveElement(el, bp)
+  return writeAt(page, id, bp, {
+    layout: { absolute: true },
+    x,
+    y,
+    ...(moved(eff.width, box.width) ? { width: r2(box.width) } : {}),
+    ...(moved(eff.height, box.height) ? { height: r2(box.height) } : {}),
+  })
+}
+
+/** a child's flow-only fields gone: margin, grow, absolute, and its `order` at every breakpoint */
+function withoutFlow(el: CanvasElement): CanvasElement {
+  const out = stripFlow(el)
+  if (!out.responsive) return out
+  const responsive = { ...out.responsive }
+  for (const bp of ['tablet', 'phone'] as const) {
+    if (responsive[bp]?.order === undefined) continue
+    const o = { ...responsive[bp] }
+    delete o.order
+    if (Object.keys(o).length) responsive[bp] = o
+    else delete responsive[bp]
+  }
+  if (Object.keys(responsive).length) out.responsive = responsive
+  else delete out.responsive
+  return out
+}
+
+/**
+ * A drop outside the element's group (desktop): the element leaves the group for the
+ * group's parent, at flow place `index` when that parent lays out its children, else at
+ * `box` (relative to the parent: the page's origin, or the parent group's box), painted
+ * just above the group it left. Its flow fields go.
+ */
+export function moveOutOfFrame(
+  page: Page,
+  id: string,
+  dest: { index: number } | { box: { x: number; y: number; width: number; height: number } },
+): Page {
+  const hit = parentOf(page, id)
+  if (!hit || isPage(hit.parent)) return page
+  const group = hit.parent
+  const outer = parentOf(page, group.id)
+  if (!outer) return page
+  const el = hit.list.find((e) => e.id === id)!
+  let moving = withoutFlow(el)
+  const kids = hit.list.filter((e) => e.id !== id)
+  let list = outer.list.map((e) =>
+    e.id === group.id ? ({ ...group, children: kids } as GroupElement) : e,
+  )
+  if ('index' in dest) {
+    const seq = flowChildren(list, 'desktop')
+    const before = seq[dest.index]
+    const at = before
+      ? list.indexOf(before)
+      : seq.length
+        ? list.indexOf(seq[seq.length - 1]!) + 1
+        : list.length
+    list = [...list.slice(0, at), moving, ...list.slice(at)]
+  } else {
+    const b = dest.box
+    moving = { ...moving, x: r2(b.x), y: r2(b.y), width: r2(b.width), height: r2(b.height) }
+    // a non-flow parent: drawn where it was dropped; in a laid-out one it is taken out of the flow
+    if (autoLayoutOf(outer.parent, 'desktop'))
+      moving = { ...moving, layout: { ...(moving.layout ?? {}), absolute: true } } as CanvasElement
+    const at = list.findIndex((e) => e.id === group.id) + 1
+    list = [...list.slice(0, at), moving, ...list.slice(at)]
+  }
+  if (isPage(outer.parent)) return { ...page, elements: list }
+  return updateIn(page, outer.parent.id, (g) => ({ ...(g as GroupElement), children: list }))
 }
 
 // ───────────────────────── turning auto layout on and off

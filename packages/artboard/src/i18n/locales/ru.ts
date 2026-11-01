@@ -2333,6 +2333,19 @@ export default {
   Off: 'Выкл.',
   'Turn auto layout on or off at the design width.':
     'Включать и выключать автокомпоновку можно при исходной ширине макета.',
+  // ── layout frames (a group with auto layout)
+  'Layout frame': 'Рамка компоновки',
+  'Remove auto layout': 'Удалить автокомпоновку',
+  'Add auto layout': 'Добавить автокомпоновку',
+  'Removes auto layout; every element stays where it is':
+    'Удаляет автокомпоновку; все элементы остаются на своих местах',
+  'Lays out the group as a row or a column (Shift+A)':
+    'Располагает группу в строку или столбец (Shift+A)',
+  'Ungroup (keeps positions)': 'Разгруппировать (сохранить позиции)',
+  'Fixes the laid-out positions first, so nothing moves':
+    'Сначала фиксирует позиции после компоновки, чтобы ничего не сдвинулось',
+  'A menu or an accordion keeps its group and auto layout':
+    'Меню или аккордеон сохраняет группу и автокомпоновку',
   Row: 'Строка',
   Padding: 'Внутренние отступы',
   'Per side': 'По сторонам',
@@ -2386,7 +2399,6 @@ export default {
   'Editing the tablet layout: changes apply from 600 px.':
     'Редактируется макет для планшета: изменения действуют при ширине от 600 px.',
   'Reset to the phone design': 'Вернуть макет для телефона',
-  'Add auto layout': 'Добавить автокомпоновку',
   'Move earlier or later in auto layout': 'Изменить порядок в автокомпоновке',
   'Make page responsive': 'Сделать страницу адаптивной',
   'Lay out this page with auto layout so it adapts to tablet and phone':

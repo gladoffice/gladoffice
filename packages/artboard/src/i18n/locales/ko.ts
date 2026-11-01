@@ -2307,6 +2307,19 @@ export default {
   Off: '끔',
   'Turn auto layout on or off at the design width.':
     '디자인 너비에서 자동 레이아웃을 켜거나 끄세요.',
+  // ── layout frames (a group with auto layout)
+  'Layout frame': '레이아웃 프레임',
+  'Remove auto layout': '자동 레이아웃 제거',
+  'Add auto layout': '자동 레이아웃 추가',
+  'Removes auto layout; every element stays where it is':
+    '자동 레이아웃을 제거하며 모든 요소는 제자리에 유지됩니다',
+  'Lays out the group as a row or a column (Shift+A)':
+    '그룹을 가로 또는 세로로 배치합니다 (Shift+A)',
+  'Ungroup (keeps positions)': '그룹 해제(위치 유지)',
+  'Fixes the laid-out positions first, so nothing moves':
+    '먼저 배치된 위치를 확정하여 요소가 움직이지 않게 합니다',
+  'A menu or an accordion keeps its group and auto layout':
+    '메뉴나 아코디언은 그룹과 자동 레이아웃을 유지합니다',
   Row: '가로',
   Padding: '안쪽 여백',
   'Per side': '방향별 설정',
@@ -2360,7 +2373,6 @@ export default {
   'Editing the tablet layout: changes apply from 600 px.':
     '태블릿 레이아웃 편집 중: 변경 사항은 600 px 이상에서 적용됩니다.',
   'Reset to the phone design': '휴대폰 디자인으로 초기화',
-  'Add auto layout': '자동 레이아웃 추가',
   'Move earlier or later in auto layout': '자동 레이아웃에서 순서를 앞뒤로 이동',
   'Make page responsive': '반응형 페이지로 만들기',
   'Lay out this page with auto layout so it adapts to tablet and phone':

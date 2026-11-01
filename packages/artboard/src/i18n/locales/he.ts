@@ -2258,6 +2258,18 @@ export default {
   Off: 'כבוי',
   'Turn auto layout on or off at the design width.':
     'הפעלה או כיבוי של פריסה אוטומטית ברוחב העיצוב.',
+  // ── layout frames (a group with auto layout)
+  'Layout frame': 'מסגרת פריסה',
+  'Remove auto layout': 'הסרת פריסה אוטומטית',
+  'Add auto layout': 'הוספת פריסה אוטומטית',
+  'Removes auto layout; every element stays where it is':
+    'מסיר את הפריסה האוטומטית; כל אלמנט נשאר במקומו',
+  'Lays out the group as a row or a column (Shift+A)': 'מסדר את הקבוצה בשורה או בעמודה (Shift+A)',
+  'Ungroup (keeps positions)': 'ביטול קיבוץ (שמירת מיקומים)',
+  'Fixes the laid-out positions first, so nothing moves':
+    'מקבע תחילה את מיקומי הפריסה כדי ששום דבר לא יזוז',
+  'A menu or an accordion keeps its group and auto layout':
+    'תפריט או אקורדיון שומרים על הקיבוץ ועל הפריסה האוטומטית שלהם',
   Row: 'שורה',
   Padding: 'ריווח פנימי',
   'Per side': 'לכל צד',
@@ -2311,7 +2323,6 @@ export default {
   'Editing the tablet layout: changes apply from 600 px.':
     'עריכת פריסת הטאבלט: השינויים חלים מרוחב של 600 פיקסלים.',
   'Reset to the phone design': 'איפוס לעיצוב הטלפון',
-  'Add auto layout': 'הוספת פריסה אוטומטית',
   'Move earlier or later in auto layout': 'העברה למיקום מוקדם או מאוחר יותר בפריסה האוטומטית',
   'Make page responsive': 'הפיכת הדף לרספונסיבי',
   'Lay out this page with auto layout so it adapts to tablet and phone':

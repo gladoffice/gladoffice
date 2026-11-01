@@ -2,9 +2,14 @@
 // The Layout popover's, the Position fields' and the auto-layout keys' writes on the open
 // page, each one undo step (docs/spec/editors.md, Auto layout and breakpoints).
 import type { Breakpoint, LayoutOverride, Page } from '../../types'
-import { editor } from '../../store/editorStore.svelte'
+import { editor, findElement, type UpdateOpts } from '../../store/editorStore.svelte'
+import { inMenuOrAccordion } from '../../utils/ungroup'
+import { groundOf, isLayoutFrame, type Ground } from './frame'
 import {
   inAutoLayout,
+  moveInFlowTo,
+  moveOutOfFrame,
+  placeAbsoluteAt,
   reorder,
   focalFromClick,
   resetElement,
@@ -49,14 +54,75 @@ export const hideAt = (id: string, bp: Breakpoint, hidden: boolean) =>
 export const moveInLayout = (id: string, delta: number) =>
   commit((p) => reorder(p, id, delta, preview.bp))
 
-/** a website's or an app's group (an app converts without website breakpoints) */
-export const toggleAutoLayout = (id: string, on: boolean) =>
-  commit((p) =>
+/**
+ * A website's or an app's group: on, the converter (an app converts without website
+ * breakpoints); off, Remove auto layout (Fix positions: every child stays where it is drawn).
+ */
+export function toggleAutoLayout(id: string, on: boolean): boolean {
+  if (!on) return removeAutoLayout(id)
+  return commit((p) =>
     setAutoLayout(p, id, on, storedMeasure, {
       kind: preview.kind === 'app' ? 'app' : 'site',
       designWidth: editor.doc.width,
     }),
   )
+}
+
+// ───────────────────────── layout frames (docs/spec/editors.md › Layout frames)
+
+/** a menu or an accordion at a breakpoint, or inside one: it keeps its group and auto layout */
+export const keepsItsGroup = (id: string): boolean =>
+  !!editor.page && inMenuOrAccordion(editor.page, id)
+
+/** Remove auto layout: the frame becomes a plain group, every child kept in place, one step */
+export function removeAutoLayout(id: string): boolean {
+  if (!isLayoutFrame(findElement(editor.page, id)) || keepsItsGroup(id)) return false
+  const before = editor.doc
+  editor.fixPositionsOfSelection([id])
+  return editor.doc !== before
+}
+
+/** the selected layout frame's ground, if it has a clear one */
+function groundOfFrame(id: string): Ground | null {
+  const el = findElement(editor.page, id)
+  return isLayoutFrame(el) ? groundOf(el) : null
+}
+
+/** an edit of a layout frame's background, written to its ground (one undo step) */
+export function editGround(
+  frameId: string,
+  fn: (g: Ground) => void,
+  opts: UpdateOpts = {},
+): boolean {
+  const g = groundOfFrame(frameId)
+  if (!g) return false
+  editor.updateElements(
+    [g.id],
+    (d) => {
+      if (d.type === 'shape' || d.type === 'image') fn(d)
+    },
+    opts,
+  )
+  return true
+}
+
+// ───────────────────────── drag to reorder (docs/spec/editors.md › Drag to reorder)
+
+/** a drop at flow place `index` among the element's siblings, at the previewed width */
+export const dropInFlow = (id: string, index: number) =>
+  commit((p) => moveInFlowTo(p, id, index, preview.bp))
+
+/** a drop with Ctrl/⌘: out of the flow at `box` (relative to its parent at that width) */
+export const dropAbsolute = (
+  id: string,
+  box: { x: number; y: number; width: number; height: number },
+) => commit((p) => placeAbsoluteAt(p, id, preview.bp, box))
+
+/** a drop outside its group (desktop): into the group's parent */
+export const dropOutOfFrame = (
+  id: string,
+  dest: { index: number } | { box: { x: number; y: number; width: number; height: number } },
+) => preview.bp === 'desktop' && commit((p) => moveOutOfFrame(p, id, dest))
 
 /** the one selected element sits in auto layout at the previewed width (arrow keys reorder) */
 export function selectedInAutoLayout(): string | null {

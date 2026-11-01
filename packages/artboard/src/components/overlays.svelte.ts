@@ -33,7 +33,11 @@ export type MenuItem =
       onClick: () => void
       disabled?: boolean
       danger?: boolean
+      /** why it is disabled, or what it does: a second, quieter line (and its tooltip) */
+      hint?: string
     }
+  /** what the menu is for (a group's kind): a label, not a command */
+  | { heading: string }
   | 'divider'
 
 export const overlays = $state({

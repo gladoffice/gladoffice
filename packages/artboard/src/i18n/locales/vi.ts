@@ -2311,6 +2311,18 @@ export default {
   Off: 'Tắt',
   'Turn auto layout on or off at the design width.':
     'Bật hoặc tắt bố cục tự động ở chiều rộng thiết kế.',
+  // ── layout frames (a group with auto layout)
+  'Layout frame': 'Khung bố cục',
+  'Remove auto layout': 'Xóa bố cục tự động',
+  'Add auto layout': 'Thêm bố cục tự động',
+  'Removes auto layout; every element stays where it is':
+    'Xóa bố cục tự động; mọi phần tử vẫn ở nguyên vị trí',
+  'Lays out the group as a row or a column (Shift+A)': 'Sắp xếp nhóm thành hàng hoặc cột (Shift+A)',
+  'Ungroup (keeps positions)': 'Bỏ nhóm (giữ vị trí)',
+  'Fixes the laid-out positions first, so nothing moves':
+    'Cố định trước các vị trí đã bố trí để không phần tử nào dịch chuyển',
+  'A menu or an accordion keeps its group and auto layout':
+    'Menu hoặc mục thu gọn vẫn giữ nhóm và bố cục tự động',
   Row: 'Hàng',
   Padding: 'Khoảng đệm',
   'Per side': 'Từng cạnh',
@@ -2364,7 +2376,6 @@ export default {
   'Editing the tablet layout: changes apply from 600 px.':
     'Đang sửa bố cục máy tính bảng: thay đổi áp dụng ở chiều rộng từ 600 px trở lên.',
   'Reset to the phone design': 'Đặt lại theo thiết kế điện thoại',
-  'Add auto layout': 'Thêm bố cục tự động',
   'Move earlier or later in auto layout': 'Di chuyển về trước hoặc sau trong bố cục tự động',
   'Make page responsive': 'Chuyển sang bố cục thích ứng',
   'Lay out this page with auto layout so it adapts to tablet and phone':

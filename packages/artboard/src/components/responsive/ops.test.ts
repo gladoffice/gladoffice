@@ -7,6 +7,9 @@ import { effectiveElement, overrideAt } from '../../layout/breakpoints'
 import {
   ctaBarOf,
   focalFromClick,
+  moveInFlowTo,
+  moveOutOfFrame,
+  placeAbsoluteAt,
   overriddenFields,
   setCtaBar,
   pinOf,
@@ -253,7 +256,8 @@ describe('mobile patterns', () => {
 })
 
 describe('relayout of an app and of scaled art', () => {
-  const column = (more: Partial<AutoLayout> = {}): AutoLayout => al({ direction: 'column', gap: 0, ...more })
+  const column = (more: Partial<AutoLayout> = {}): AutoLayout =>
+    al({ direction: 'column', gap: 0, ...more })
   it('an app is relaid out at its own base, never with its tablet overrides', () => {
     const kid = (id: string, y: number) => box(id, 0, y, 390, 50, { layout: { width: 'fill' } })
     const p: Page = {
@@ -301,7 +305,10 @@ describe('switches turned off below desktop', () => {
     expect(overrideAt(g.responsive, 'phone').accordion).toBe(false)
     expect(effectiveElement(find(p, 'a'), 'phone').layout?.absolute).toBe(false)
     // off at desktop is no field at all
-    expect(find(writeAt(p, 'a', 'desktop', { layout: { absolute: switchValue(false, 'desktop') } }), 'a').layout?.absolute).toBeUndefined()
+    expect(
+      find(writeAt(p, 'a', 'desktop', { layout: { absolute: switchValue(false, 'desktop') } }), 'a')
+        .layout?.absolute,
+    ).toBeUndefined()
   })
 })
 
@@ -323,5 +330,80 @@ describe('a page that hugs its content', () => {
     expect(once.height).toBe(100)
     expect(find(once, 'bg').height).toBe(100)
     expect(relayoutChanged(once, 1440, measure)).toBe(once)
+  })
+})
+
+describe('drag to reorder', () => {
+  const ids = (p: Page, id: string) => (find(p, id) as GroupElement).children.map((c) => c.id)
+
+  it('dropping at an index reorders at desktop and writes order at a breakpoint', () => {
+    expect(ids(moveInFlowTo(row(), 'c', 0, 'desktop'), 'g')).toEqual(['c', 'a', 'b'])
+    expect(ids(moveInFlowTo(row(), 'a', 2, 'desktop'), 'g')).toEqual(['b', 'c', 'a'])
+    const p = moveInFlowTo(row(), 'c', 0, 'phone')
+    // the list keeps its order; phone's order puts c first
+    expect(ids(p, 'g')).toEqual(['a', 'b', 'c'])
+    expect(overrideAt(find(p, 'c').responsive, 'phone').order).toBe(0)
+    expect(overrideAt(find(p, 'a').responsive, 'phone').order).toBe(1)
+    expect(overrideAt(find(p, 'b').responsive, 'phone').order).toBe(2)
+  })
+
+  it('a drop on its own place changes nothing', () => {
+    const p = row()
+    expect(moveInFlowTo(p, 'b', 1, 'desktop')).toBe(p)
+    expect(moveInFlowTo(p, 'b', 1, 'tablet')).toBe(p)
+  })
+
+  it('ignoring auto layout places the child absolute at the drop point', () => {
+    const p = placeAbsoluteAt(row(), 'b', 'desktop', { x: 40, y: 30, width: 100, height: 50 })
+    const b = find(p, 'b')
+    expect(b.layout?.absolute).toBe(true)
+    expect([b.x, b.y]).toEqual([40, 30])
+    const q = placeAbsoluteAt(row(), 'b', 'tablet', { x: 5, y: 6, width: 100, height: 70 })
+    const t = find(q, 'b')
+    expect(t.layout).toBeUndefined()
+    expect(t.responsive?.tablet).toEqual({ layout: { absolute: true }, x: 5, y: 6, height: 70 })
+  })
+
+  it("moving out of a frame goes into the parent's flow or absolute at the drop point", () => {
+    // a column page section holding the row g and a box d after it
+    const nested = (outer?: AutoLayout) =>
+      page([
+        group(
+          'o',
+          [
+            group(
+              'g',
+              [
+                box('a', 0, 0, 100, 50, { layout: { grow: 2 } }),
+                box('b', 110, 0),
+                box('c', 220, 0),
+              ],
+              {
+                autoLayout: al(),
+                responsive: { phone: { order: 1 } },
+              },
+            ),
+            box('d', 0, 120),
+          ],
+          { ...(outer ? { autoLayout: outer } : {}), x: 100, y: 100 },
+        ),
+      ])
+    const flow = moveOutOfFrame(nested(al({ direction: 'column' })), 'a', { index: 1 })
+    expect(ids(flow, 'o')).toEqual(['g', 'a', 'd'])
+    expect(ids(flow, 'g')).toEqual(['b', 'c'])
+    expect(find(flow, 'a').layout).toBeUndefined()
+    const end = moveOutOfFrame(nested(al({ direction: 'column' })), 'a', { index: 9 })
+    expect(ids(end, 'o')).toEqual(['g', 'd', 'a'])
+    const free = moveOutOfFrame(nested(), 'b', { box: { x: 300, y: 250, width: 100, height: 50 } })
+    expect(ids(free, 'o')).toEqual(['g', 'b', 'd'])
+    const b = find(free, 'b')
+    expect([b.x, b.y]).toEqual([300, 250])
+    expect(b.layout).toBeUndefined()
+    // out of a page's own group: onto the page, just above the group
+    const top = moveOutOfFrame(row(), 'a', { box: { x: 5, y: 600, width: 100, height: 50 } })
+    expect(top.elements.map((e) => e.id)).toEqual(['g', 'a'])
+    // nothing is above the page
+    const p = row()
+    expect(moveOutOfFrame(p, 'g', { index: 0 })).toBe(p)
   })
 })

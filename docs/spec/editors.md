@@ -4282,7 +4282,8 @@ in documents of kind `site` and `app`. Code: `packages/artboard/src/components/r
 opens inside the window`).
 - **Selection at another width.** Outlines follow the resolved boxes; there are no resize
   or rotate handles and a drag does not move anything (an element's place there is the
-  layout's). Geometry is changed with the Layout and Position fields, which write the
+  layout's), except a drag of an element in auto layout, which reorders it (Drag to
+  reorder, below). Geometry is changed with the Layout and Position fields, which write the
   breakpoint's override (below). Text heights measured by the canvas at a preview width
   feed the preview's layout and never the stored design.
 - **Menus.** A group collapsed into a menu at the preview width (`Resolved.menu`,
@@ -4300,8 +4301,9 @@ opens inside the window`).
   for one selected element. Its parts:
   - **Auto layout** (a group): on/off. Turning it on converts the group with the converter
     (`convertGroup(group, measure, { rtl })`, auto-layout.md › Converter); the stored
-    geometry is then relaid at the document's width, one undo step. Turning it off removes
-    `autoLayout` (the stored desktop boxes stay). On: **Direction** (row, column),
+    geometry is then relaid at the document's width, one undo step. Turning it off is
+    **Remove auto layout** (Layout frames, below): Fix positions, every child kept where it
+    is drawn at every width. On: **Direction** (row, column),
     **Gap**, **Padding** (one value, or per side with the per-side toggle), **Wrap** (rows),
     **Alignment**: a 3 × 3 grid (`role="radiogroup"`, arrows move, the main axis across
     for a row and down for a column) setting `justify` and `align`, and **Space
@@ -4342,6 +4344,66 @@ opens inside the window`).
   siblings whose place changed, and drops an `order` equal to what is inherited (the
   array index, or tablet's for phone). At desktop it moves the element in its group's
   list (layer order).
+- **Drag to reorder** (owner, 2026-11-01; as in Figma). A drag of one selected element
+  that its parent (a group or the page) lays out at the previewed width moves it within
+  the flow instead of moving its box (`components/canvas/flowDrag.ts`):
+  - While dragging, the element is drawn following the pointer (translucent) and an
+    **insertion line** (2 px, the brand colour, `data-flow-insert`) shows where it will
+    land: in a column, a horizontal line across the content box between the two children
+    the pointer falls between (in the middle of their gap); in a row, a vertical line from
+    the top to the bottom of the line of children; in a wrapping row, in the line under the
+    pointer (the nearest line above or below it); before the first or after the last child,
+    half a gap (at least 2 px) outside it. A right-to-left row runs right to left.
+    Children hidden at that width, absolute ones and the dragged one are skipped
+    (`dropTarget`).
+  - **Drop** moves it to that place, one undo step: at desktop in its group's list (the
+    layer order, as Move earlier / Move later), at tablet or phone as that breakpoint's
+    `order` (Order, below). A drop on its own place, or a click without a drag, changes
+    nothing.
+  - **Out of the frame** (desktop only): a drop with the pointer outside its parent
+    group's box takes it out of the group into the group's parent: into that parent's flow
+    at the insertion line when it lays out its children, else as an absolute child at the
+    drop point (its box where it was drawn when dropped). Its flow fields (margin, grow,
+    absolute, the breakpoints' `order`) go; everything else stays. At tablet or phone the
+    line stays inside the frame (a structural change is desktop only, as turning auto
+    layout on and off).
+  - **Ctrl/⌘ held at the drop** (Figma's modifier for "do not drop into auto layout")
+    places it absolute in its frame where it was dropped (**Ignore auto layout** on, its
+    box at the drop point; at tablet or phone written as that breakpoint's override,
+    `layout.absolute` with `x`/`y`); no insertion line is shown while it is held, and
+    snapping is off as for any Ctrl/⌘ drag. Alt still duplicates (the copies move freely).
+    A child already absolute drags freely, as any element (desktop).
+  - Several selected elements move as before (an auto-layout parent puts them back).
+- **Layout frames** (owner, 2026-11-01; UI only, no data change). A group with
+  `autoLayout` is a **Layout frame**; a group without one stays a **Group**.
+  - **Names.** The context toolbar starts with the selected group's kind ("Layout frame"
+    or "Group", `data-selection-kind`), and the canvas context menu of one group starts
+    with it as a heading. (The Layers panel shows the frame's own icon.)
+  - **Background.** A layout frame with a clear **ground** shows its ground's look in the
+    toolbar, after the kind: **Fill** (a shape: colour or gradient, as a shape's fill),
+    **Corner radius** (a rectangle or rounded rectangle: px, written as `rect` at 0 and as
+    `rounded-rect` with its adjust value otherwise; a picture: its `radius`), **Border**
+    (colour and width: a shape's `stroke`/`strokeWidth`, a picture's
+    `borderColor`/`borderWidth`) and, for a picture ground, **Replace picture**. Each edit
+    writes the ground, one undo step (a colour drag as one gesture). The ground
+    (`groundOf`, `components/responsive/frame.ts`) is the frame's child that is a shape or a
+    picture, shown, taken out of the flow (`layout.absolute`), covering the frame's whole
+    stored box (within 1 px) and painted behind every child in the flow; with none, or
+    more than one, the frame has no clear ground and shows no Background controls.
+  - **Remove auto layout** (the toolbar, the context menu and the Layout popover's
+    switch, desktop only): `fixPositions` (Group and ungroup, above): the frame becomes a
+    plain group and every child stays where it is drawn at every width, one undo step.
+  - **Add auto layout** (a plain group in a website or an app, desktop: the toolbar and
+    the context menu, as the Layout popover's switch and Shift+A): the converter turns it
+    into a layout frame, nothing moving.
+  - **Ungroup** on a layout frame is labelled **Ungroup (keeps positions)**, with the
+    tooltip "Fixes the laid-out positions first, so nothing moves". On a menu or an
+    accordion (a group that collapses into a menu or shows as an accordion at a breakpoint,
+    or one inside it), Ungroup and Remove auto layout are disabled with the tooltip "A menu
+    or an accordion keeps its group and auto layout" (they did nothing).
+  - **Editing text in place** inside a layout frame resizes the frame as you type: each
+    measured height of the text is relaid at once (a hugging frame and its parents grow
+    and shrink, the siblings below move), without an undo step of its own.
 - **Keys.** Shift+A adds auto layout to the selection: one group is converted; several
   elements are grouped first, in the same undo step. With one element inside auto layout
   selected, the arrow keys move it earlier (Left, Up) or later (Right, Down) instead of
@@ -4365,7 +4427,22 @@ only`, `a click on a picture sets its focal point`; (`preview.test.ts`)
 sizes and a tablet, whose override starts at 600 px`, `is offered for websites and apps
 only`; E2E (`e2e/web/responsive-editor.spec.ts`, one browser): `the width switch previews
 a website at tablet and phone` (with the burger opening its menu), `an app offers its
-phone sizes and a tablet`.
+phone sizes and a tablet`; (`components/canvas/flowDrag.test.ts`) `a column's insertion
+line sits in the gap between the children the pointer falls between`, `a row's insertion
+line spans the row's height`, `a wrapping row picks the line under the pointer`, `a
+right-to-left row counts from the right`, `hidden, absolute and dragged children are
+skipped`, `before the first and after the last child the line sits half a gap outside`;
+(`components/responsive/ops.test.ts`) `dropping at an index reorders at desktop and writes
+order at a breakpoint`, `a drop on its own place changes nothing`, `ignoring auto layout
+places the child absolute at the drop point`, `moving out of a frame goes into the parent's
+flow or absolute at the drop point`; (`components/responsive/frame.test.ts`) `the ground is
+the one absolute shape or picture covering the frame behind the flow`, `no ground when
+none or two cover the frame`, `corner radius is written as rect or rounded-rect`,
+`editing the ground through the frame writes the ground in one step`; E2E
+(`e2e/web/layout-frames.spec.ts`, Chromium): `dragging a card to the first place in a row
+shows the insertion line and reorders`, `a layout frame's background is edited through the
+frame`, `remove auto layout keeps every child in place`, `editing text in a layout frame
+grows the frame as you type`.
 
 ## Code & Text
 

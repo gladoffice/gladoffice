@@ -2322,6 +2322,19 @@ export default {
   Off: 'Vypnuto',
   'Turn auto layout on or off at the design width.':
     'Automatické rozvržení zapnete nebo vypnete při šířce návrhu.',
+  // ── layout frames (a group with auto layout)
+  'Layout frame': 'Rámeček rozvržení',
+  'Remove auto layout': 'Odebrat automatické rozvržení',
+  'Add auto layout': 'Přidat automatické rozvržení',
+  'Removes auto layout; every element stays where it is':
+    'Odebere automatické rozvržení; všechny prvky zůstanou na místě',
+  'Lays out the group as a row or a column (Shift+A)':
+    'Uspořádá skupinu do řádku nebo sloupce (Shift+A)',
+  'Ungroup (keeps positions)': 'Zrušit seskupení (zachovat pozice)',
+  'Fixes the laid-out positions first, so nothing moves':
+    'Nejprve zafixuje pozice z rozvržení, aby se nic neposunulo',
+  'A menu or an accordion keeps its group and auto layout':
+    'Nabídka nebo rozbalovací sekce si ponechá seskupení i automatické rozvržení',
   Row: 'Řádek',
   Padding: 'Vnitřní odsazení',
   'Per side': 'Po stranách',
@@ -2375,7 +2388,6 @@ export default {
   'Editing the tablet layout: changes apply from 600 px.':
     'Úpravy rozvržení pro tablet: změny platí pro šířky od 600 px.',
   'Reset to the phone design': 'Obnovit návrh pro telefon',
-  'Add auto layout': 'Přidat automatické rozvržení',
   'Move earlier or later in auto layout': 'Posunout v automatickém rozvržení dopředu nebo dozadu',
   'Make page responsive': 'Převést na responzivní stránku',
   'Lay out this page with auto layout so it adapts to tablet and phone':

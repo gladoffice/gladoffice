@@ -2271,6 +2271,18 @@ export default {
   Off: 'معطّل',
   'Turn auto layout on or off at the design width.':
     'فعّل التخطيط التلقائي أو عطّله عند عرض التصميم.',
+  // ── layout frames (a group with auto layout)
+  'Layout frame': 'إطار تخطيط',
+  'Remove auto layout': 'إزالة التخطيط التلقائي',
+  'Add auto layout': 'إضافة التخطيط التلقائي',
+  'Removes auto layout; every element stays where it is':
+    'يزيل التخطيط التلقائي؛ يبقى كل عنصر في موضعه',
+  'Lays out the group as a row or a column (Shift+A)': 'يرتّب المجموعة في صف أو عمود (Shift+A)',
+  'Ungroup (keeps positions)': 'فك التجميع (مع إبقاء المواضع)',
+  'Fixes the laid-out positions first, so nothing moves':
+    'يثبّت المواضع الناتجة عن التخطيط أولًا، فلا يتحرك أي عنصر',
+  'A menu or an accordion keeps its group and auto layout':
+    'تحتفظ القائمة أو الأقسام القابلة للطي بتجميعها وتخطيطها التلقائي',
   Row: 'صف',
   Padding: 'المسافة الداخلية',
   'Per side': 'لكل جانب',
@@ -2324,7 +2336,6 @@ export default {
   'Editing the tablet layout: changes apply from 600 px.':
     'تحرير تخطيط الجهاز اللوحي: تسري التغييرات بدءًا من عرض 600 بكسل.',
   'Reset to the phone design': 'إعادة تعيين إلى تصميم الهاتف',
-  'Add auto layout': 'إضافة تخطيط تلقائي',
   'Move earlier or later in auto layout': 'نقل إلى موضع سابق أو لاحق في التخطيط التلقائي',
   'Make page responsive': 'جعل الصفحة متجاوبة',
   'Lay out this page with auto layout so it adapts to tablet and phone':

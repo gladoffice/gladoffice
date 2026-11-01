@@ -2342,6 +2342,19 @@ export default {
   Off: 'Nonaktif',
   'Turn auto layout on or off at the design width.':
     'Aktifkan atau nonaktifkan tata letak otomatis pada lebar desain.',
+  // ── layout frames (a group with auto layout)
+  'Layout frame': 'Bingkai tata letak',
+  'Remove auto layout': 'Hapus tata letak otomatis',
+  'Add auto layout': 'Tambahkan tata letak otomatis',
+  'Removes auto layout; every element stays where it is':
+    'Menghapus tata letak otomatis; setiap elemen tetap di tempatnya',
+  'Lays out the group as a row or a column (Shift+A)':
+    'Menyusun grup dalam baris atau kolom (Shift+A)',
+  'Ungroup (keeps positions)': 'Pisahkan grup (pertahankan posisi)',
+  'Fixes the laid-out positions first, so nothing moves':
+    'Menetapkan posisi hasil tata letak terlebih dahulu agar tidak ada yang bergeser',
+  'A menu or an accordion keeps its group and auto layout':
+    'Menu atau akordeon mempertahankan grup dan tata letak otomatisnya',
   Row: 'Baris',
   Padding: 'Jarak dalam',
   'Per side': 'Per sisi',
@@ -2395,7 +2408,6 @@ export default {
   'Editing the tablet layout: changes apply from 600 px.':
     'Mengedit tata letak tablet: perubahan berlaku mulai lebar 600 px.',
   'Reset to the phone design': 'Atur ulang ke desain ponsel',
-  'Add auto layout': 'Tambahkan tata letak otomatis',
   'Move earlier or later in auto layout':
     'Pindahkan lebih awal atau lebih akhir dalam tata letak otomatis',
   'Make page responsive': 'Jadikan halaman responsif',
