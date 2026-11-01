@@ -297,6 +297,49 @@ Owner decision, 2026-11-01. Widths are CSS pixels of the viewport.
 - Phone screenshots for UI work include 320 px; site-page work also checks 280 px.
 - `hscroll` findings of the language layout matrix are checked at 320 px as well.
 
+### Website template QA scan
+
+Owner decision, 2026-11-01 (TODO.md, Website template QA scan). `packages/templates/tools/website-qa.mjs`
+exports each website template with the editor's web exporter (the render harness's
+`__exportHtml`, both colour schemes as the Export dialog passes them: the template's own
+`colorScheme`, else stylepick's `schemeOf`) and opens every page in headless Chromium:
+
+- **320 px** against 1280 and 390 px: sideways scrolling; texts, pictures and links shown at
+  1280 px and missing at 320 px (not drawn, zero size, off screen, clipped, more than half
+  covered), `lost-at-320` when they still show at 390 px, `lost-deliberate` (listed, not
+  counted) when the template hides them at phone width or moves them into a menu or an
+  accordion; text clipped by a box; text over text or over a picture where it was not at
+  1280 px; text under 12 px; tap targets under 44 px (`aa: false` also under 24 px; links
+  inside a line of text are exempt). A swipe row's cards count as shown.
+- **Hover and focus** of every link and button (1280 px light and dark, 390 px light; focus
+  at 1280 px light): a screenshot of the target and its texts at rest and in the state, each
+  with and without the texts (`color: transparent`); the difference is the text's ink.
+  `hover-hides-text` when the ink drops below 40 %, `hover-covers-text` when
+  `elementsFromPoint` names what is drawn over the letters, `hover-low-contrast` when the
+  state's contrast fails and is worse than at rest, `hover-stacked` when the hovered box newly
+  runs into another text or four kinds of effect change at once.
+- **Light and dark** (`prefers-color-scheme`) at 1280 and 390 px: every text's contrast with
+  the mean colour drawn behind its letters (full-page shots with and without text, so
+  textures and pictures count, as the critic's `tileColour` does); `low-contrast` under 4.5:1
+  (3:1 for large text), `same-colour` under 1.5:1; `dark-unchanged` when the dark scheme
+  leaves the page as it is.
+
+Pages are settled first: scrolled through so entrances start, finite animations run out (then
+jump to their end) and loops pause; the static passes emulate reduced motion. A finding
+repeated on several pages is listed once with its `pages`.
+
+```bash
+(cd packages/artboard && bunx vite --config dev/vite.config.ts --port 4600 --strictPort --host 127.0.0.1 &)
+cd packages/templates
+GLADOFFICE_RENDER_URL=http://127.0.0.1:4600/ nice -n 10 node tools/website-qa.mjs <id…> \
+  [--ids file] [--workers 3] [--no-hover] --out <dir>
+```
+
+The output is `<dir>/report.json` (per template its findings with page, width, scheme,
+element id, kind and measured values, and the seconds it took), `<dir>/contact.html` (a card
+per finding with cropped screenshots, at rest and in the state for hovers) and the exported
+pages under `<dir>/<id>/site/`. Tests: `src/website-qa.test.ts`.
+
 ## Language layout matrix
 
 A release check (Release process, step 1): every interface language on a desktop

@@ -13,7 +13,7 @@ import { livePieces } from '../../src/animation/pieces'
 import { buildTimeline, groupEnd, pageContext } from '../../src/animation/timeline'
 import { exportHtmlFiles, htmlPageFiles, resolveKind } from '../../src/export/html/bundle'
 import { presentedExport } from '../../src/export/html/present'
-import type { ArtboardDocument, TextElement } from '../../src/types'
+import type { ArtboardDocument, ColorScheme, TextElement } from '../../src/types'
 import { convertPage } from '../../src/layout/convert'
 import { estimateTextHeight } from '../../src/layout/cut'
 import { resolveLayout } from '../../src/layout/resolve'
@@ -64,15 +64,18 @@ declare global {
     __click: () => boolean
     __exportHtml: (
       t: Template,
-      opts?: { responsive?: boolean },
-    ) => Promise<{ kind: string; pages: string[] }>
+      opts?: { responsive?: boolean; scheme?: ColorScheme },
+    ) => Promise<{ kind: string; pages: string[]; names: string[] }>
   }
 }
 
 window.__critique = async (t, opts = {}) => {
   const { designCheck } = await import('../../src/agent/design-check')
   const { docKindFor } = await import('../../src/utils/pages')
-  const doc = { ...t, kind: (t as { kind?: string }).kind ?? docKindFor(t.category) } as unknown as ArtboardDocument
+  const doc = {
+    ...t,
+    kind: (t as { kind?: string }).kind ?? docKindFor(t.category),
+  } as unknown as ArtboardDocument
   const { critiqueInApp } = await import('../../src/agent/design-check')
   const { issues } = await critiqueInApp(doc, opts.pages ?? doc.pages.map((_, i) => i))
   const images = opts.overlay ? ((await designCheck(doc, opts)).images ?? []) : []
@@ -310,7 +313,12 @@ window.__click = () => player?.next() ?? false
 window.__exportHtml = async (t, opts = {}) => {
   const doc = t as unknown as ArtboardDocument
   const kind = resolveKind(doc)
-  const files = await exportHtmlFiles(doc, kind, { responsive: opts.responsive })
+  // a website's two colour schemes as the editor's export passes them (ExportDialog: the
+  // document's own, else the design service's)
+  const files = await exportHtmlFiles(doc, kind, {
+    responsive: opts.responsive,
+    ...(opts.scheme ? { scheme: opts.scheme } : {}),
+  })
   const names = [...new Set(htmlPageFiles(doc, kind))]
   const shown = presentedExport(files, names)
   // the pages first: they make the tokens of the big files
@@ -331,7 +339,7 @@ window.__exportHtml = async (t, opts = {}) => {
     for (const [token, url] of big) html = html.split(token).join(url)
     return html
   }
-  return { kind, pages: html.map(fill) }
+  return { kind, pages: html.map(fill), names }
 }
 
 /** a text's height at a width, measured on the page rendered by __renderPage */
