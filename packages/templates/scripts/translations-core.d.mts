@@ -9,6 +9,8 @@ export interface TemplateTranslation {
   fonts?: Record<string, string>
   /** a smaller font size where the translation does not fit at the original one */
   sizes?: Record<string, number>
+  /** stacked vertical boxes whose Latin translation runs along the column, turned a quarter */
+  turns?: string[]
   /** the template's name: generated (zh-TW), or translated where `i18n` has none (es, ja, ko) */
   name?: string
   /** the template's description and tags in this language: generated (zh-TW), or translated */
@@ -39,6 +41,12 @@ export function textElements(template: TemplateLike): {
   el: { id: string; text: string; fontFamily: string; fontSize: number; [k: string]: unknown }
   page: { id: string }
 }[]
+/** One character per line, one at least CJK, in a box taller than wide. */
+export function isStackedVertical(el: object): boolean
+/** Whether a translation into `lang` may turn the box: Latin text in a stacked vertical box. */
+export function canTurn(el: object, text: string, lang?: string): boolean
+/** Turns the box a quarter about its centre: width and height swapped, rotation + 90°. */
+export function turnQuarter(el: object): void
 export function applyTranslation<T extends TemplateLike>(
   template: T,
   translation: TemplateTranslation,

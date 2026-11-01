@@ -763,8 +763,8 @@ groups included`). `texts` holds every text a reader reads: every text element
   that language, if any), so it is not extracted or counted as untranslated again
   (owner decision, 2026-10-25; the French and Spanish runwell thumbnail is one).
   Acceptance: `a job whose texts all stay is recorded with empty texts and its name`.
-  `fonts` and `sizes` are optional and follow the
-  rules below; `fonts` and `sizes` are written by the tool, never by a translator.
+  `fonts`, `sizes` and `turns` are optional and follow the
+  rules below; they are written by the tool, never by a translator.
   `name` (optional) is the template's name in that language where the template's own
   `i18n` has none (Spanish, Japanese, Korean; templates carry `i18n` names for French
   and Chinese only); opening the template names the document with it. Card titles in
@@ -1024,11 +1024,38 @@ its letters`.
 - **Opening a template** in a language with a translation applies it: the texts
   replace the elements' text (a right-to-left paragraph setting is dropped with the
   text it described), then the fonts and sizes; the document is named with the
-  template's name in that language. Alignment and layout stay as designed. The gallery,
+  template's name in that language. Alignment and layout stay as designed, except for
+  stacked vertical boxes (below). The gallery,
   the Templates panel and their previews draw thumbnails the same way, and draw them
   again in the new language when the UI language changes. The shell's template preview
   can choose another of the template's languages; its Use this template then opens
   the design in that one (shell.md, Home › Templates › Preview language).
+- **Stacked vertical boxes in Latin languages** (2026-11-01): CJK templates often set a
+  vertical line as a narrow box with one character per line, a stacked vertical box (two
+  lines or more, each a single character, one at least Chinese, Japanese or Korean, in a
+  box taller than wide). A Latin translation written as short words, one to a line, may still
+  fit that column (`Old\nCities\nTour`) and keeps it. Where a word is wider than the
+  column, `check --fix-sizes` in en, fr or es turns the box instead of breaking the word:
+  it adds the key to the translation's `turns` (a list of keys, written by the tool, never
+  by a translator, like `sizes`), then shrinks the size as for any text if the turned
+  box still overflows (below). `applyTranslation` turns a listed box a quarter: the same centre, width
+  and height swapped, `rotation` + 90°, the height fixed (`autoHeight: false`) and the
+  lines centred across it (`verticalAlign: 'middle'`), so the translation runs top to
+  bottom along the original column like a book spine, its own line breaks kept. Every
+  renderer and export draws a rotated box, so no new text property is needed, and the
+  template is unchanged. In a turned box no word or line may be longer than the column,
+  and its lines, centred across the column, may be at most twice the column's width
+  thick (half a column of room on each side), never measured against the source's
+  column of characters; past either limit the size shrinks. Whether the lines clear
+  their neighbours is checked by eye in the renders; a text that does not stays out of
+  the translation, as any text that cannot fit. A
+  text re-translated later loses its turn with its sizes, and the next check decides
+  again. Acceptance: (`src/translations.test.ts`) `a Latin translation of a stacked
+vertical box runs along the column, turned a quarter`, `a stacked vertical box stays a
+column unless its translation turns it`, `re-translating a turned text drops its turn,
+other turns stay`, and `shipped translations name existing texts, …` (a turned key is a
+  stacked vertical box with a Latin translation); (`src/translation-fit.test.ts`)
+  `fix-sizes turns a stacked vertical box whose Latin word is wider than the column`.
 - **Making translations** (`tools/translations.mjs`; AUTHORING.md, Translating):
   - `extract <ids…|--batch k/N> --lang en|fr|zh|es|ja|ko --out <dir>` writes one job file per
     template that is not in that language and has no translation yet (`--all` includes

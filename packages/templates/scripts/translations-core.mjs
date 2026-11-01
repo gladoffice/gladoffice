@@ -49,15 +49,58 @@ export function textElements(template) {
 }
 
 /**
+ * A stacked vertical box (template-semantics.md, Stacked vertical boxes in Latin
+ * languages): two lines or more, each a single character, one at least Chinese, Japanese
+ * or Korean, in a box taller than wide.
+ */
+export function isStackedVertical(el) {
+  const lines = String(el.text)
+    .split('\n')
+    .map((line) => line.trim())
+  return (
+    lines.length >= 2 &&
+    el.height > el.width &&
+    lines.every((line) => [...line].length === 1) &&
+    lines.some((line) => CJK.test(line))
+  )
+}
+
+/**
+ * Whether a translation into `lang` may turn the box (check --fix-sizes decides): Latin
+ * text, with no CJK character, in a stacked vertical box.
+ */
+export function canTurn(el, text, lang) {
+  return LATIN_LANGS.includes(lang) && isStackedVertical(el) && !CJK.test(text)
+}
+
+/**
+ * The box turned a quarter about its centre: width and height swapped, rotation + 90°;
+ * its height fixed and its lines centred on the column.
+ */
+export function turnQuarter(el) {
+  const cx = el.x + el.width / 2
+  const cy = el.y + el.height / 2
+  ;[el.width, el.height] = [el.height, el.width]
+  el.x = cx - el.width / 2
+  el.y = cy - el.height / 2
+  el.rotation = ((el.rotation ?? 0) + 90) % 360
+  el.autoHeight = false
+  el.verticalAlign = 'middle'
+}
+
+/**
  * A copy of `template` in the translation's language: texts (a paragraph setting such
- * as right-to-left goes with the text it described), then fonts, then sizes; named
- * with the template's name in that language.
+ * as right-to-left goes with the text it described; a stacked vertical box the
+ * translation `turns` turns a quarter), then fonts, then sizes; named with the
+ * template's name in that language.
  */
 export function applyTranslation(template, translation, lang) {
   const copy = JSON.parse(JSON.stringify(template))
   const { texts = {}, fonts = {}, sizes = {} } = translation
+  const turns = new Set(translation.turns ?? [])
   for (const { key, el } of textElements(copy)) {
     if (typeof texts[key] === 'string') {
+      if (turns.has(key) && isStackedVertical(el)) turnQuarter(el)
       el.text = texts[key]
       delete el.paragraphs
     }

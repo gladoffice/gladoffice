@@ -45,6 +45,7 @@ import {
   TRANSLATED_LANGS,
   applyTranslation,
   fontsFor,
+  canTurn,
   hasLanguage,
   placeholders,
   scaledSize,
@@ -427,6 +428,8 @@ export function translationFromJob(job, template, families, previous = null) {
   for (const [key, size] of Object.entries(previous?.sizes ?? {}))
     if (previous.texts?.[key] === texts[key]) sizes[key] = size
   if (Object.keys(sizes).length) translation.sizes = sizes
+  const turns = (previous?.turns ?? []).filter((key) => previous.texts?.[key] === texts[key])
+  if (turns.length) translation.turns = turns
   // the metadata kept from the stored file keeps the hash it was translated from
   for (const key of META_KEYS)
     if (!(key in source) && translation[key] !== undefined && previous?.source?.[key])
@@ -438,7 +441,7 @@ export function translationFromJob(job, template, families, previous = null) {
 /**
  * A stale job merged into the stored translation: its texts replace or join the stored
  * ones (a text kept as it is leaves `texts`), fonts are chosen again for them only (a
- * stored font that still draws the text stays), their sizes go, and their hashes are
+ * stored font that still draws the text stays), their sizes and turns go, and their hashes are
  * recorded; every other text, font, size and the metadata stay. Keys of elements that
  * are gone are dropped. Texts, fonts and hashes follow the template's order.
  */
@@ -469,6 +472,9 @@ function mergeStale(job, template, families, previous, jobTexts, meta, jobSource
       if (Object.keys(fonts).length) out.fonts = inOrder(fonts)
     } else if (key === 'sizes') {
       if (Object.keys(sizes).length) out.sizes = sizes
+    } else if (key === 'turns') {
+      const turns = previous.turns.filter((k) => !touched.has(k) && order.includes(k))
+      if (turns.length) out.turns = turns
     } else if (key !== 'source') out[key] = key in meta ? meta[key] : previous[key]
   }
   for (const key of META_KEYS) if (key in meta && !(key in out)) out[key] = meta[key]
@@ -782,7 +788,9 @@ export async function checkTemplate(
   { fixSizes, shots, inline, exported },
 ) {
   const sizes = { ...(translation.sizes ?? {}) }
+  const turns = new Set(translation.turns ?? [])
   const byKey = new Map(textElements(template).map((t) => [t.key, t]))
+  const shown = () => ({ ...translation, sizes, turns: [...turns] })
   const remaining = []
   const fixed = []
   let exportedPages = null
@@ -801,16 +809,18 @@ export async function checkTemplate(
     const elementIds = keys.map((k) => byKey.get(k).el.id)
     const keyOf = new Map(keys.map((k) => [byKey.get(k).el.id, k]))
     let original = null
-    const render = async () =>
-      renderAndMeasure(
-        page,
-        inline(applyTranslation(template, { ...translation, sizes }, lang)),
-        index,
-        elementIds,
-      )
+    // a turned box is measured top-aligned: centred text overflowing on both sides would
+    // count only the half below the box
+    const measurable = () => {
+      const translated = applyTranslation(template, shown(), lang)
+      for (const { key, el } of textElements(translated))
+        if (turns.has(key)) delete el.verticalAlign
+      return translated
+    }
+    const render = async () => renderAndMeasure(page, inline(measurable()), index, elementIds)
     const flowRender = async (capture = false) => {
       if (!exportedPages) {
-        const translated = inline(applyTranslation(template, { ...translation, sizes }, lang))
+        const translated = inline(applyTranslation(template, shown(), lang))
         translated.kind = template.category === 'mobile-app' ? 'app' : 'site'
         exportedPages = await page.evaluate(async (t) => {
           const { pages } = await window.__exportHtml(t)
@@ -832,8 +842,14 @@ export async function checkTemplate(
         const key = keyOf.get(id)
         const size = sizes[key] ?? byKey.get(key).el.fontSize
         let problem = overflowOf(m, null, size)
-        if (problem && problem.startsWith('text')) {
-          // an auto-height box may already have grown in the source: compare with it
+        // a turned box's lines spread across the column, centred, up to twice its width
+        if (problem?.startsWith('text') && turns.has(key))
+          problem =
+            m.contentH > 2 * m.boxH + Math.max(2, size * 0.15)
+              ? `text ${Math.round(m.contentH)}px thicker than twice its column ${Math.round(m.boxH)}px`
+              : null
+        // an auto-height box may already have grown in the source: compare with it
+        else if (problem && problem.startsWith('text')) {
           original ??= await renderAndMeasure(page, inline(template), index, elementIds)
           problem = overflowOf(m, original[id], size)
         }
@@ -844,8 +860,20 @@ export async function checkTemplate(
     let over = await problems()
     while (fixSizes && over.size) {
       let stepped = false
-      for (const key of over.keys()) {
+      for (const [key, problem] of over) {
         if (!byKey.has(key)) continue
+        // a Latin word wider than a stacked vertical column: the line runs along it
+        // (template-semantics.md, Stacked vertical boxes in Latin languages)
+        const text = translation.texts?.[key] ?? ''
+        if (
+          problem.startsWith('word') &&
+          !turns.has(key) &&
+          canTurn(byKey.get(key).el, text, lang)
+        ) {
+          turns.add(key)
+          stepped = true
+          continue
+        }
         const own = byKey.get(key).el.fontSize
         const next = smallerSize(own, sizes[key] ?? own)
         if (next === undefined) continue
@@ -865,12 +893,7 @@ export async function checkTemplate(
       })
     if (shots && flow) await flowRender(true)
     else if (shots) {
-      await renderAndMeasure(
-        page,
-        inline(applyTranslation(template, { ...translation, sizes }, lang)),
-        index,
-        [],
-      )
+      await renderAndMeasure(page, inline(applyTranslation(template, shown(), lang)), index, [])
       await page.locator('#artboard-page').screenshot({
         path: join(shots, `${template.id}.${lang}.p${index + 1}.png`),
         scale: 'device',
@@ -879,8 +902,16 @@ export async function checkTemplate(
   }
   for (const [key, size] of Object.entries(sizes))
     if (size !== translation.sizes?.[key]) fixed.push({ key, size })
+  for (const key of turns) if (!translation.turns?.includes(key)) fixed.push({ key, turned: true })
   const out = { ...translation }
   if (Object.keys(sizes).length) out.sizes = sizes
+  if (turns.size) out.turns = [...byKey.keys()].filter((key) => turns.has(key))
+  // the source hashes stay last in the file
+  if (out.source) {
+    const { source } = out
+    delete out.source
+    out.source = source
+  }
   await clearExports()
   return { translation: out, remaining, fixed }
 }
@@ -957,7 +988,10 @@ export async function check({
             translation: undefined,
           })
           const tag = result.remaining.length ? `⚠ ${result.remaining.length} overflow` : '✓'
-          const fix = result.fixed.length ? `, ${result.fixed.length} size(s) set` : ''
+          const turned = result.fixed.filter((f) => f.turned).length
+          const sized = result.fixed.length - turned
+          const fix =
+            (sized ? `, ${sized} size(s) set` : '') + (turned ? `, ${turned} box(es) turned` : '')
           const seconds = ((Date.now() - started) / 1000).toFixed(1)
           console.log(
             `${tag}  ${id} (${lang}, ${changedKeys(translation).length} texts${fix}, ${seconds} s)`,
@@ -1020,9 +1054,10 @@ async function main() {
     })
     if (flags.report) writeFileSync(flags.report, JSON.stringify(results, null, 2))
     const over = results.reduce((n, r) => n + r.remaining.length, 0)
-    const fixed = results.reduce((n, r) => n + r.fixed.length, 0)
+    const turned = results.reduce((n, r) => n + r.fixed.filter((f) => f.turned).length, 0)
+    const fixed = results.reduce((n, r) => n + r.fixed.length, 0) - turned
     console.log(
-      `${results.length} template(s): ${fixed} size(s) set, ${over} text(s) still overflow`,
+      `${results.length} template(s): ${fixed} size(s) set, ${turned} box(es) turned, ${over} text(s) still overflow`,
     )
     if (over) process.exitCode = 1
   } else if (command === 'status') {
