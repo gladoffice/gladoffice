@@ -21,6 +21,17 @@ const RATIO: Record<Exclude<DescriptionLang, 'en'>, [number, number]> = {
   es: [0.8, 1.7],
   pt: [0.8, 1.7],
   it: [0.8, 1.7],
+  ru: [0.62, 1.68],
+  ar: [0.52, 1.41],
+  hi: [0.58, 1.58],
+  id: [0.6, 1.64],
+  vi: [0.58, 1.58],
+  th: [0.5, 1.36],
+  nl: [0.64, 1.74],
+  pl: [0.63, 1.72],
+  cs: [0.61, 1.67],
+  ms: [0.61, 1.67],
+  he: [0.49, 1.33],
 }
 
 /** Problems with one description; an empty list when it passes. */

@@ -34,6 +34,17 @@ const LANG_NAMES: Record<DescriptionLang, string> = {
   ko: 'Korean',
   pt: 'Brazilian Portuguese (pt-BR)',
   it: 'Italian',
+  ru: 'Russian',
+  ar: 'Arabic',
+  hi: 'Hindi',
+  id: 'Indonesian',
+  vi: 'Vietnamese',
+  th: 'Thai',
+  nl: 'Dutch',
+  pl: 'Polish',
+  cs: 'Czech',
+  ms: 'Malay',
+  he: 'Hebrew',
 }
 const MODEL = 'gpt-6.1-sol'
 const EFFORT = 'xhigh'

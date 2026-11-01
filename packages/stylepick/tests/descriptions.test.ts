@@ -17,8 +17,29 @@ const data = (lang: string) =>
   >
 
 describe('style descriptions', () => {
-  it('every style has a description in the nine languages and no unknown id', () => {
-    expect(DESCRIPTION_LANGS).toEqual(['en', 'fr', 'zh', 'de', 'es', 'ja', 'ko', 'pt', 'it'])
+  it('every style has a description in the twenty languages and no unknown id', () => {
+    expect(DESCRIPTION_LANGS).toEqual([
+      'en',
+      'fr',
+      'zh',
+      'de',
+      'es',
+      'ja',
+      'ko',
+      'pt',
+      'it',
+      'ru',
+      'ar',
+      'hi',
+      'id',
+      'vi',
+      'th',
+      'nl',
+      'pl',
+      'cs',
+      'ms',
+      'he',
+    ])
     for (const lang of DESCRIPTION_LANGS) {
       const d = data(lang)
       expect(
@@ -72,10 +93,10 @@ describe('style descriptions', () => {
     ).toContainEqual('French: no non-breaking space before : ; ! ?')
   })
 
-  it('description buckets are written for the nine languages and zh-TW, generated from zh', () => {
+  it('description buckets are written for the twenty languages and zh-TW, generated from zh', () => {
     const files = staticFiles()
     const paths = [...files.keys()].filter((p) => p.includes('/describe/'))
-    expect(paths.length).toBe(10 * 64)
+    expect(paths.length).toBe(21 * 64)
     const read = (id: string, lang: string) =>
       (JSON.parse(files.get(descriptionPath(id, lang)!)!) as Record<string, string>)[id]
     expect(read('bauhaus', 'en')).toBe(data('en').bauhaus)
@@ -84,8 +105,9 @@ describe('style descriptions', () => {
   })
 
   it('a language without descriptions has no description path', () => {
-    expect(descriptionPath('bauhaus', 'ru')).toBeUndefined()
-    expect(descriptionPath('bauhaus', 'ar')).toBeUndefined()
+    expect(descriptionPath('bauhaus', 'xx')).toBeUndefined()
+    expect(descriptionPath('bauhaus', 'pt-PT')).toBeUndefined()
+    expect(descriptionPath('bauhaus', 'ru')).toMatch(/\/describe\/ru\/\d\d\.json$/)
     expect(descriptionPath('bauhaus', 'pt')).toMatch(/\/describe\/pt\/\d\d\.json$/)
     expect(descriptionPath('bauhaus', 'zh-TW')).toMatch(/\/describe\/zh-TW\/\d\d\.json$/)
   })

@@ -22,6 +22,12 @@
   --max: 1360px;
   --soft: color-mix(in srgb, var(--t) 16%, transparent);
   --hair: color-mix(in srgb, var(--l) 70%, transparent);
+  /* form fields under today's style keep the site's neutral surface (Today's style); set
+     here so the top bar's theme overrides of --surface and --text do not reach them */
+  --field-bg: var(--surface);
+  --field-fg: var(--text-primary);
+  --field-muted: var(--text-secondary);
+  --field-hover: var(--hover);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
@@ -2186,6 +2192,37 @@ body:not(.home) > .shell-bar {
 }
 :root[data-today] .today-button {
   border-radius: var(--today-sketch-radius, var(--today-control));
+}
+/* form fields stay neutral: the site's surface and text in light and dark, the theme only on
+   their border and focus ring, so a bright theme never becomes a field's background */
+:root[data-today] :is(.search input, .browse-search input, .browse-field select, .calendar select) {
+  background: var(--field-bg);
+  color: var(--field-fg);
+}
+:root[data-today] :is(.search input, .browse-search input)::placeholder,
+:root[data-today] .search-icon {
+  color: var(--field-muted);
+}
+:root[data-today] .search input:hover {
+  background: var(--field-hover);
+}
+:root[data-today] .search input:focus {
+  background: var(--field-bg);
+}
+/* a phone's folded field is only its magnifier on the theme's bar */
+@media (max-width: 640px) {
+  :root[data-today] .shell-search:not(:focus-within) input:not(:hover) {
+    background: transparent;
+  }
+  :root[data-today] .shell-search:not(:focus-within) input {
+    color: transparent;
+  }
+  :root[data-today] .shell-search:not(:focus-within) input::placeholder {
+    color: transparent;
+  }
+  :root[data-today] .shell-search:not(:focus-within) .search-icon {
+    color: var(--text-secondary);
+  }
 }
 /* links in the shape language's manner */
 :root[data-today] :is(.today-more, .foot a, .calendar-noscript a) {

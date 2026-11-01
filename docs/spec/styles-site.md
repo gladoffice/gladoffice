@@ -441,15 +441,18 @@ occasion and no occasion descriptions; the calendar page (below) lists the occas
   page wears its own style); under `[data-today]` the top bar wears the theme as a style
   page's does, headings take the display face, the family tabs, search box, filter panel,
   buttons, pager and cards take the shape language's radius, border and shadow, links its
-  link style. Style cards keep their own styles' colours.
+  link style. Style cards keep their own styles' colours. Form fields (the search boxes, the
+  filter and calendar selects) keep the site's neutral surface and text in light and dark and
+  take the theme only on their border and focus ring, so a bright theme (Halloween's orange)
+  never becomes a field's background (owner decision, 2026-11-01).
 
 #### The calendar
 
 `/styles/calendar` in every site language, one static page (no page per month): without
 JavaScript a short note (`calendarNoScript`) in the default look. With JavaScript a Svelte
 island (`Calendar.svelte`) draws a month: weekday heads and month names from
-`Intl.DateTimeFormat` in the page language, the week starting on Sunday in English, Japanese,
-Korean, Portuguese and Traditional Chinese and on Monday elsewhere, previous and next month,
+`Intl.DateTimeFormat` in the page language, the week starting on Monday in every
+language (owner decision, 2026-11-01), previous and next month,
 a month and a year select (1901-2100) and **Today**. Each day lists every occasion on it that
 has a template: the fixed-date occasions every year and every date of the movable ones
 (`FIRST_DATE_ONLY` keeps one Easter and one Thanksgiving), each a button. Pressing one applies that occasion's

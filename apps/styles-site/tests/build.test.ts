@@ -240,7 +240,8 @@ describe.skipIf(!full)('the built style site', () => {
       const xml = readFileSync(join(ROOT, `sitemap-styles-${lang}.xml`), 'utf8')
       const root = lang === 'en' ? '' : `${lang}/`
       const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]!)
-      expect(locs.length, lang).toBe(pages + data!.styles.length)
+      // the listing pages, the calendar and one page per style
+      expect(locs.length, lang).toBe(pages + 1 + data!.styles.length)
       expect(locs.length).toBeLessThan(50_000)
       expect(Buffer.byteLength(xml)).toBeLessThan(50 * 1024 * 1024)
       expect(locs).toContain(`${PROD}${root}`)

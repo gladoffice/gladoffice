@@ -26,6 +26,17 @@ import shellJa from '../src/i18n/ja'
 import shellKo from '../src/i18n/ko'
 import shellPt from '../src/i18n/pt'
 import shellIt from '../src/i18n/it'
+import shellRu from '../src/i18n/ru'
+import shellAr from '../src/i18n/ar'
+import shellHi from '../src/i18n/hi'
+import shellId from '../src/i18n/id'
+import shellVi from '../src/i18n/vi'
+import shellTh from '../src/i18n/th'
+import shellNl from '../src/i18n/nl'
+import shellPl from '../src/i18n/pl'
+import shellCs from '../src/i18n/cs'
+import shellMs from '../src/i18n/ms'
+import shellHe from '../src/i18n/he'
 import { sitePagePath, type SitePage } from '../src/site-links'
 
 const SHELL_DICTIONARIES: Partial<Record<Lang, typeof shellEn>> = {
@@ -39,6 +50,17 @@ const SHELL_DICTIONARIES: Partial<Record<Lang, typeof shellEn>> = {
   ko: shellKo,
   pt: shellPt,
   it: shellIt,
+  ru: shellRu,
+  ar: shellAr,
+  hi: shellHi,
+  id: shellId,
+  vi: shellVi,
+  th: shellTh,
+  nl: shellNl,
+  pl: shellPl,
+  cs: shellCs,
+  ms: shellMs,
+  he: shellHe,
 }
 const shellStrings = (lang: Lang) => ({ ...shellEn, ...SHELL_DICTIONARIES[lang] })
 
