@@ -35,8 +35,11 @@
      * (docs/spec/shell.md, Home › Templates › Preview language)
      */
     lang: string
-    /** the template's styles, named in the interface language */
-    styles?: { id: string; name: string }[]
+    /**
+     * the template's styles, named in the interface language; a name is undefined while
+     * the names load, and the row keeps its place without showing ids
+     */
+    styles?: { id: string; name: string | undefined }[]
     /** another of the template's languages was chosen */
     onLang: (lang: string) => void
     /** English category name; translated here */
@@ -251,11 +254,16 @@
               <div class="text-ink-400">{t('Style')}</div>
               <div class="flex flex-wrap gap-x-2 font-medium text-ink-800">
                 {#each styles as style (style.id)}
-                  <a
-                    href={galleryHref({ style: style.id })}
-                    class="cursor-pointer underline-offset-2 transition-colors hover:text-brand-700 hover:underline"
-                    >{style.name}</a
-                  >
+                  {#if style.name}
+                    <a
+                      href={galleryHref({ style: style.id })}
+                      class="cursor-pointer underline-offset-2 transition-colors hover:text-brand-700 hover:underline"
+                      >{style.name}</a
+                    >
+                  {:else}
+                    <!-- the name is on its way: the line keeps its height, with no id -->
+                    <span aria-hidden="true">&nbsp;</span>
+                  {/if}
                 {/each}
               </div>
             </div>

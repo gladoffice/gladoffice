@@ -3,6 +3,7 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/svelte'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import type { TemplateLibrary } from '../components/config'
+import type { StylePickerService } from '../stylepicker/types'
 import type { Template, TemplateMeta } from '../types'
 
 const template: Template = {
@@ -28,6 +29,18 @@ beforeAll(() => {
 afterEach(cleanup)
 
 const { default: TemplateLinkPreview } = await import('./TemplateLinkPreview.svelte')
+
+/**
+ * a style picker whose small names file is `load`; its browse data, the whole picker
+ * dataset, is never what names a preview's styles
+ */
+const pickerNaming = (load: (lang: string) => Promise<Record<string, string>>) =>
+  ({
+    styleNames: load,
+    browse: () => {
+      throw new Error('a preview never loads the browse data')
+    },
+  }) as unknown as StylePickerService
 
 describe('TemplateLinkPreview', () => {
   it('the preview takes focus, keeps Enter usable and returns focus on close', async () => {
@@ -83,12 +96,15 @@ describe('TemplateLinkPreview', () => {
   })
 
   it("the preview names the template's styles as gallery links, with the author in the facts' second column", async () => {
-    const { testPickerService } = await import('../stylepicker/test-picker')
     const styled: Template = { ...template, author: 'Opus 5.5 xhigh', styles: ['woodcut'] }
     render(TemplateLinkPreview, {
       meta: styled,
-      library: { index: [styled], loadCategory: async () => [styled], load: async () => styled },
-      stylePicker: testPickerService(),
+      library: {
+        index: [styled],
+        loadCategory: async () => [styled],
+        load: async () => styled,
+      },
+      stylePicker: pickerNaming(async () => ({ woodcut: 'Woodcut' })),
       onOpen: vi.fn(),
       onClose: vi.fn(),
     })
@@ -105,6 +121,97 @@ describe('TemplateLinkPreview', () => {
     expect(row.lastElementChild!.className).toMatch(/\bcol-start-2\b/)
     expect(row.lastElementChild!.className).not.toMatch(/text-end|ms-auto/)
     expect(row.firstElementChild!.contains(style)).toBe(true)
+  })
+
+  it('the Style row keeps its place and shows names, never ids, while the style names load', async () => {
+    const styled: Template = {
+      ...template,
+      author: 'Opus 5.5 xhigh',
+      styles: ['woodcut', 'ukiyo-e'],
+    }
+    let resolve: (names: Record<string, string>) => void = () => {}
+    const namesFor = vi.fn(
+      (_lang: string) => new Promise<Record<string, string>>((r) => (resolve = r)),
+    )
+    render(TemplateLinkPreview, {
+      meta: styled,
+      // the template never loads: the facts do not wait for it
+      library: {
+        index: [styled],
+        loadCategory: async () => [styled],
+        load: () => new Promise<Template>(() => {}),
+      },
+      stylePicker: pickerNaming(namesFor),
+      onOpen: vi.fn(),
+      onClose: vi.fn(),
+    })
+    expect(namesFor).toHaveBeenCalledWith('en')
+    // before the names: the row and its label are there, with no id and no link
+    const styles = document.querySelector('[data-styles]')!
+    expect(styles).not.toBeNull()
+    expect(styles.textContent).toContain('Style')
+    expect(styles.textContent).not.toMatch(/woodcut|ukiyo-e/)
+    expect(styles.querySelectorAll('a')).toHaveLength(0)
+    expect(screen.getByRole('link', { name: 'Opus 5.5 xhigh' })).toBeTruthy()
+    resolve({ woodcut: 'Woodcut', 'ukiyo-e': 'Ukiyo-e print' })
+    const woodcut = await screen.findByRole('link', { name: 'Woodcut' })
+    expect(woodcut.getAttribute('href')).toBe('#/templates?style=woodcut')
+    expect(screen.getByRole('link', { name: 'Ukiyo-e print' }).getAttribute('href')).toBe(
+      '#/templates?style=ukiyo-e',
+    )
+  })
+
+  it('a style without a name, or names that fail to load, never show an id', async () => {
+    const styled: Template = { ...template, styles: ['woodcut', 'no-such-style'] }
+    render(TemplateLinkPreview, {
+      meta: styled,
+      library: {
+        index: [styled],
+        loadCategory: async () => [styled],
+        load: async () => styled,
+      },
+      stylePicker: pickerNaming(async () => ({ woodcut: 'Woodcut' })),
+      onOpen: vi.fn(),
+      onClose: vi.fn(),
+    })
+    await screen.findByRole('link', { name: 'Woodcut' })
+    expect(document.body.textContent).not.toContain('no-such-style')
+    cleanup()
+    render(TemplateLinkPreview, {
+      meta: styled,
+      library: {
+        index: [styled],
+        loadCategory: async () => [styled],
+        load: async () => styled,
+      },
+      stylePicker: pickerNaming(async () => {
+        throw new Error('HTTP 503')
+      }),
+      onOpen: vi.fn(),
+      onClose: vi.fn(),
+    })
+    await waitFor(() => expect(document.querySelector('[data-styles]')).toBeNull())
+    expect(document.body.textContent).not.toMatch(/woodcut|no-such-style/)
+  })
+
+  it('a preview from a Home card, whose card has no styles, takes them from the template', async () => {
+    // an id of its own: loaded templates are cached by id
+    const full: Template = { ...template, id: 'poster-home-card', styles: ['woodcut'] }
+    const card = { ...full, styles: undefined } as TemplateMeta
+    render(TemplateLinkPreview, {
+      meta: card,
+      library: {
+        index: [card],
+        loadCategory: async () => [card],
+        load: async () => full,
+      },
+      stylePicker: pickerNaming(async () => ({ woodcut: 'Woodcut' })),
+      onOpen: vi.fn(),
+      onClose: vi.fn(),
+    })
+    expect((await screen.findByRole('link', { name: 'Woodcut' })).getAttribute('href')).toBe(
+      '#/templates?style=woodcut',
+    )
   })
 
   it('a template without a style shows no style, and Made with stays in the second column', () => {

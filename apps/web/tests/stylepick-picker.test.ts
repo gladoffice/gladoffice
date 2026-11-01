@@ -3,7 +3,12 @@
 // over its static data, the files the build writes (tools/engine/build-static.ts).
 import { describe, expect, it, vi } from 'vitest'
 import type { Lang } from '@gladoffice/i18n'
-import { browsePath, descriptionPath, searchPath } from '@gladoffice/stylepick/picker'
+import {
+  browsePath,
+  descriptionPath,
+  searchPath,
+  styleNamesPath,
+} from '@gladoffice/stylepick/picker'
 import { staticFiles } from '../../../packages/stylepick/tools/engine/build-static'
 import { categoryId, filterCards } from '../../../packages/artboard/src/stylepicker/filter'
 import { buildStyleSearch } from '../../../packages/artboard/src/stylepicker/search'
@@ -36,6 +41,21 @@ describe('the picker adapter', () => {
     const docs = await picker.searchDocs('ja')
     expect(read).toHaveBeenCalledWith(searchPath('ja'))
     expect(docs.find((d) => d.id === 'woodcut')?.terms.length).toBeGreaterThan(0)
+  })
+
+  // docs/spec/shell.md, Preview facts link to the gallery
+  it("a preview's style names come from their own small file, the browse data's names", async () => {
+    for (const locale of ['en', 'zh', 'zh-TW', 'ar']) {
+      read.mockClear()
+      const names = await createPicker(read).styleNames(locale)
+      expect(read.mock.calls.map(([path]) => path)).toEqual([styleNamesPath(locale)])
+      const cards = (await createPicker(read).browse(locale)).listStyles()
+      expect(names).toEqual(Object.fromEntries(cards.map((card) => [card.id, card.name])))
+    }
+    // a language without its own file reads English
+    expect(await createPicker(read).styleNames('xx')).toEqual(
+      await createPicker(read).styleNames('en'),
+    )
   })
 
   it('every leaf category of the real browse data shows its styles', async () => {

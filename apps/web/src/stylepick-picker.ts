@@ -8,6 +8,7 @@ import {
   descriptionPath,
   searchDocs,
   searchPath,
+  styleNamesPath,
   type BrowseFile,
   type SearchFile,
 } from '@gladoffice/stylepick/picker'
@@ -41,6 +42,7 @@ export function createPicker(read: ReadData): PickerModule {
   return {
     browse: async (locale) =>
       browse(await inLanguage<BrowseFile>(browsePath, locale)) satisfies StyleBrowse,
+    styleNames: (locale) => inLanguage<Record<string, string>>(styleNamesPath, locale),
     searchDocs: async (locale) => searchDocs(await inLanguage<SearchFile>(searchPath, locale)),
     describe: async (style, locale) => {
       const path = descriptionPath(style, locale)

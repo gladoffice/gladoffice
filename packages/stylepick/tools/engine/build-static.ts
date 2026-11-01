@@ -2,7 +2,7 @@
 /**
  * bun tools/engine/build-static.ts — the static style data the app fetches (docs/spec/stylepick.md
  * 5.8.11): `dist/static/<hash>/option/<item>/<id>.json` (each option), the picker's
- * `dist/static/<hash>/picker/{browse,search}-<lang>.json`, `dist/static/files.txt`, and
+ * `dist/static/<hash>/picker/{browse,search,style-names}-<lang>.json`, `dist/static/files.txt`, and
  * `src/engine/data-hash.ts`. The hash covers every file, so new data never meets an old cache.
  */
 import { createHash } from 'node:crypto'
@@ -49,9 +49,15 @@ export function staticFiles(): Map<string, string> {
         JSON.stringify({ id, values: optionValues(item, id) }),
       )
   }
-  // the picker's files, one browse and one search file per interface language (7.1)
+  // the picker's files, one browse and one search file per interface language (7.1), and
+  // the style names alone for a template preview's Style row (style id → name)
   for (const lang of LANGS) {
-    plain.set(`picker/browse-${lang}.json`, JSON.stringify(packBrowse(browseData(lang))))
+    const data = browseData(lang)
+    plain.set(`picker/browse-${lang}.json`, JSON.stringify(packBrowse(data)))
+    plain.set(
+      `picker/style-names-${lang}.json`,
+      JSON.stringify(Object.fromEntries(data.styles.map((s) => [s.id, s.name]))),
+    )
     plain.set(`picker/search-${lang}.json`, JSON.stringify(packSearch(searchData(lang))))
   }
   // style briefs for the AI (8), 64 buckets per language

@@ -534,6 +534,38 @@ for (const width of [1400, 390]) {
   })
 }
 
+// docs/spec/shell.md, Home › Templates › Preview facts link to the gallery: the style names
+// come from their own small file, never the picker's browse data, and show with the facts
+test('the Style row shows its names together with Made with', async ({ page }) => {
+  const picker: string[] = []
+  page.on('request', (request) => {
+    const file = /\/picker\/([\w.-]+\.json)$/.exec(request.url())?.[1]
+    if (file) picker.push(file)
+  })
+  await page.goto('/#/templates/website-lanterns-on-the-lawn-g10720')
+  const preview = page.getByRole('dialog', { name: /Lanterns/ })
+  await expect(preview).toBeVisible({ timeout: 15_000 })
+  // the first moment Made with shows, the Style row is there too
+  const seen = await page.waitForFunction(() =>
+    document.querySelector('[data-made-with]')
+      ? document.querySelector('[data-styles]')
+        ? 'together'
+        : 'alone'
+      : null,
+  )
+  expect(await seen.jsonValue()).toBe('together')
+  const shown = Date.now()
+  const styles = preview.locator('[data-styles]')
+  await expect(styles).toContainText('Style')
+  // its names, links to the gallery, follow at once (never an id)
+  const first = styles.getByRole('link').first()
+  await expect(first).toBeVisible({ timeout: 5_000 })
+  expect(Date.now() - shown).toBeLessThan(1_000)
+  expect(await first.getAttribute('href')).toMatch(/^#\/templates\?style=[a-z0-9-]+$/)
+  expect((await styles.innerText()).replace('Style', '')).not.toMatch(/\b[a-z0-9]+(-[a-z0-9]+)+\b/)
+  expect(picker).toEqual(['style-names-en.json'])
+})
+
 // docs/spec/shell.md, Home › Templates › Preview language
 test("the preview's language list redraws the template and opens it in that language", async ({
   page,

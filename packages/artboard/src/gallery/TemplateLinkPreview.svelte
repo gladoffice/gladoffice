@@ -26,33 +26,49 @@
     /** `lang`: the language chosen in the preview (its code, or the template's own) */
     onOpen: (meta: TemplateMeta, lang: string) => void | Promise<void>
     onClose: () => void
-    /** the style picker's data, which names the template's styles as the Style filter does */
+    /**
+     * names the template's styles as the Style filter does, from its small names file (not
+     * the browse data); the host starts loading it early (shell.md, Preview facts)
+     */
     stylePicker?: StylePickerService
   } = $props()
 
-  /** the template's styles with their names in the interface language (ids without the picker) */
-  let styles = $state.raw<{ id: string; name: string }[]>([])
+  let template = $state.raw<Template | null>(null)
+
+  /**
+   * style id → name in the interface language: null until the names file arrives (or
+   * while the host has no picker yet), false when they cannot be loaded
+   */
+  let styleNames = $state.raw<Map<string, string> | null | false>(null)
   $effect(() => {
-    const ids = meta.styles ?? []
     const lang = locale.current
-    styles = stylePicker ? [] : ids.map((id) => ({ id, name: id }))
-    if (!stylePicker || !ids.length) return
+    styleNames = null
+    if (!stylePicker) return
     let alive = true
-    void stylePicker
-      .browse(lang)
-      .then((browse) => {
-        const names = new Map(browse.listStyles().map((card) => [card.id, card.name]))
-        if (alive) styles = ids.map((id) => ({ id, name: names.get(id) ?? id }))
-      })
-      .catch(() => {
-        if (alive) styles = ids.map((id) => ({ id, name: id }))
-      })
+    stylePicker.styleNames(lang).then(
+      (names) => alive && (styleNames = new Map(Object.entries(names))),
+      () => alive && (styleNames = false),
+    )
     return () => {
       alive = false
     }
   })
+  /**
+   * the template's styles (a Home card carries none: the template's, once loaded). A name
+   * is undefined while the names load, which keeps the row's place; a style without a
+   * name is left out, and no id is ever shown
+   */
+  const styles = $derived.by(() => {
+    const ids = meta.styles ?? template?.styles ?? []
+    const names = styleNames
+    if (names === false) return []
+    if (names === null) return ids.map((id) => ({ id, name: undefined }))
+    return ids.flatMap((id) => {
+      const name = names.get(id)
+      return name ? [{ id, name }] : []
+    })
+  })
 
-  let template = $state.raw<Template | null>(null)
   // opening a template that failed to load says it could not open (docs/spec/shell.md, Cards)
   let failed = $state(false)
   let busy = $state(false)

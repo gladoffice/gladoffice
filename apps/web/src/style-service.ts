@@ -39,6 +39,8 @@ export function lazyDesignService(load: () => Promise<DesignEngine>): DesignServ
 /** The picker module: a locale's browse data and its search data (stylepick.md §7.1). */
 export interface PickerModule {
   browse(locale: string): Promise<StyleBrowse>
+  /** style id → name, the small names file (shell.md, Preview facts) */
+  styleNames(locale: string): Promise<Record<string, string>>
   searchDocs(locale: string): Promise<StyleSearchDoc[]>
   /** a style's description in `locale`, or undefined (stylepick.md 7.2) */
   describe(style: string, locale: string): Promise<string | undefined>
@@ -60,7 +62,7 @@ function once<T>(load: (key: string) => Promise<T>): (key: string) => Promise<T>
 
 /**
  * The picker service around a module loaded on first use: each locale's browse chunk
- * once, its search chunk once and only when a search starts.
+ * once, its style names once, its search chunk once and only when a search starts.
  */
 export function lazyPickerService(
   load: () => Promise<PickerModule>,
@@ -69,6 +71,7 @@ export function lazyPickerService(
   const module = once(() => load())
   return {
     browse: once(async (locale) => (await module('')).browse(locale)),
+    styleNames: once(async (locale) => (await module('')).styleNames(locale)),
     searchDocs: once(async (locale) => (await module('')).searchDocs(locale)),
     description: async (style, locale) => (await module('')).describe(style, locale),
     ...extras,

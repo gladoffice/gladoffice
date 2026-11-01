@@ -117,6 +117,11 @@ export interface StylePickerService {
   ): Promise<string>
   /** the browse data of `locale` (English where there is none) */
   browse(locale: string): Promise<StyleBrowse>
+  /**
+   * style id → name in `locale` (English where there is none): a small file of its own,
+   * for a template preview's Style row, without the browse data (shell.md, Preview facts)
+   */
+  styleNames(locale: string): Promise<Record<string, string>>
   /** the search chunk of `locale`, fetched on the first keystroke */
   searchDocs(locale: string): Promise<StyleSearchDoc[]>
   /**

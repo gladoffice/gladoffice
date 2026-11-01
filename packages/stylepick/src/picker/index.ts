@@ -21,6 +21,8 @@ export {
 
 /** `<hash>/picker/browse-<lang>.json` */
 export const browsePath = (lang: string) => `${DATA_HASH}/picker/browse-${lang}.json`
+/** `<hash>/picker/style-names-<lang>.json`: style id → name, a template preview's Style row */
+export const styleNamesPath = (lang: string) => `${DATA_HASH}/picker/style-names-${lang}.json`
 /** `<hash>/picker/search-<lang>.json` */
 export const searchPath = (lang: string) => `${DATA_HASH}/picker/search-${lang}.json`
 

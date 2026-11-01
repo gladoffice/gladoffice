@@ -41,6 +41,7 @@ const hostedFontFile = /packages\/fonts\/hosted\/(?!manifest\.json(?:$|\?))/
 /** quality.md (Budgets): stylepick's picker data per language and its entry, gzip */
 export const PICKER_BROWSE_GZIP = 80 * 1024
 export const PICKER_SEARCH_GZIP = 120 * 1024
+export const PICKER_NAMES_GZIP = 32 * 1024
 export const PICKER_GZIP = 20 * 1024
 export const PROMPT_GZIP = 20 * 1024
 const promptModule = /packages\/stylepick\/src\/prompt\//
@@ -202,22 +203,29 @@ export function pictureIndexErrors(files) {
 /**
  * The picker's data files (quality.md, Budgets; stylepick.md 7.1), `files` as
  * `{ path, gzip }` below the template files' `stylepick/` folder: each language's
- * `browse-<lang>.json` within 80 KB gzip and `search-<lang>.json` within 120 KB; an error
- * when there are none.
+ * `browse-<lang>.json` within 80 KB gzip, `search-<lang>.json` within 120 KB and
+ * `style-names-<lang>.json` within 32 KB; an error when the English browse or names file is
+ * missing.
  */
 export function pickerDataErrors(files) {
   const errors = []
-  const picker = files.filter(({ path }) =>
-    /(^|\/)picker\/(browse|search)-[\w-]+\.json$/.test(path),
-  )
-  if (!picker.some(({ path }) => /browse-en\.json$/.test(path)))
-    errors.push("Missing stylepick's picker data (picker/browse-en.json)")
-  for (const { path, gzip } of picker) {
-    const search = /search-[\w-]+\.json$/.test(path)
-    const budget = search ? PICKER_SEARCH_GZIP : PICKER_BROWSE_GZIP
+  const budgets = {
+    browse: PICKER_BROWSE_GZIP,
+    search: PICKER_SEARCH_GZIP,
+    'style-names': PICKER_NAMES_GZIP,
+  }
+  const picker = files.flatMap(({ path, gzip }) => {
+    const kind = /(?:^|\/)picker\/(browse|search|style-names)-[\w-]+\.json$/.exec(path)?.[1]
+    return kind ? [{ path, gzip, kind }] : []
+  })
+  for (const kind of ['browse', 'style-names'])
+    if (!picker.some(({ path }) => path.endsWith(`picker/${kind}-en.json`)))
+      errors.push(`Missing stylepick's picker data (picker/${kind}-en.json)`)
+  for (const { path, gzip, kind } of picker) {
+    const budget = budgets[kind]
     if (gzip > budget)
       errors.push(
-        `stylepick/${path} is ${gzip} bytes gzip, over the picker ${search ? 'search' : 'browse'} budget of ${budget / 1024} KB.`,
+        `stylepick/${path} is ${gzip} bytes gzip, over the picker ${kind} budget of ${budget / 1024} KB.`,
       )
   }
   return errors

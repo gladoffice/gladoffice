@@ -79,6 +79,12 @@
   // Keep Home's reserved space until the strip can render in the shell's language.
   const language = $derived(setLang(currentLang()))
   $effect(() => setTheme(theme.effective))
+  // a preview's Style row names its styles from a small file per language: fetch it as Home
+  // shows, so the names are there when a preview opens (shell.md, Preview facts)
+  $effect(() => {
+    const lang = currentLang()
+    void stylePicker?.styleNames(lang).catch(() => undefined)
+  })
 
   // A template link: its preview, the gallery, or a notice when it names nothing.
   $effect(() => {

@@ -259,6 +259,12 @@ export function testPickerService(overrides: Partial<StylePickerService> = {}): 
       return browse
     },
     searchDocs: async (locale) => testSearchDocs(locale),
+    styleNames: async (locale) =>
+      Object.fromEntries(
+        testBrowse(locale)
+          .listStyles()
+          .map((card) => [card.id, card.name]),
+      ),
     pictureUrl: (name, options) => `/pictures/${options?.thumb ? 'thumb/' : ''}${name}.webp`,
     prompt: async (style) => `# ${style}\n`,
     ...overrides,

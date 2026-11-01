@@ -925,6 +925,9 @@ written with the engine's (5.8.11), one pair per interface language (zh-TW gener
 - `browsePath(lang)` → `<hash>/picker/browse-<lang>.json` (≤ 80 KB gzip, checked for every language):
   styles with names, categories, facets and pictures; the category tree; the facet definitions;
   each item's options with names and suits. Packed without repeated keys; `browse` unpacks it.
+- `styleNamesPath(lang)` → `<hash>/picker/style-names-<lang>.json` (≤ 32 KB gzip, checked):
+  style id → name, the browse file's names alone, for a template preview's Style row
+  (shell.md, Preview facts link to the gallery); generated with the rest, never in git.
 - `searchPath(lang)` → `<hash>/picker/search-<lang>.json` (≤ 120 KB gzip; fetched on the first
   keystroke): per style its names in the language, its keywords in their order (where the file would
   pass its budget, each style keeps its first keywords, as many as fit), then the English name

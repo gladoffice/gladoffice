@@ -465,9 +465,11 @@ shards of the query's writing system`.
 - Stylepick picker (stylepick.md §7.1, editors.md › Style picker, Design panel): the picker
   entry is code only, its chunk at most 20 KB gzip; per language its data files, served
   beside the template files (`stylepick/<hash>/picker/`), are at most 80 KB gzip for
-  `browse-<lang>.json` and 120 KB for `search-<lang>.json` (gzip level 9).
+  `browse-<lang>.json`, 120 KB for `search-<lang>.json` and 32 KB for
+  `style-names-<lang>.json`, a template preview's style names (gzip level 9; on 2026-11-01,
+  with 1,106 styles, 15.3 KB for English to 21.6 KB for Thai gzip, 13.3 to 18.8 KB Brotli).
   `tools/check-web-build.mjs` fails a build over any of them, or without the English browse
-  file. Neither stylepick nor the picker dialog (`packages/artboard/src/stylepicker/StylePicker.svelte`
+  or style names file. Neither stylepick nor the picker dialog (`packages/artboard/src/stylepicker/StylePicker.svelte`
   and the modules only it uses: its cards, search, filters, virtual grid and lists) may be
   in the initial JavaScript or in the chunk that holds the template catalogue index.
   Acceptance: `picker chunks stay within their gzip budgets`, `stylepick and the picker

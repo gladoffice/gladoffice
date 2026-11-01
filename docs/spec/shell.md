@@ -761,15 +761,31 @@ from the address and reports changes`, `the tag filter shows as a removable chip
       gallery on that address; Back returns to the preview. The template's styles
       (`styles`) share a row with Made with, laid out on the facts' two-column grid: the
       styles in the first column, under the
-      label Style and named in the interface language as the Style filter names them
-      (the style picker's data, once loaded; the id without it), each a link to
+      label Style and named in the interface language as the Style filter names them,
+      each a link to
       the gallery on that style (`style=<id>`); Made with in the second column, aligned at
       the inline start like every other fact (owner request, 2026-11-01). A template
-      without a style shows no style. Acceptance: `the preview names the template's styles
-as gallery links, with the author in the facts' second column`, `a template without a style shows no
+      without a style shows no style. The names are the Style filter's, from stylepick's
+      data alone, but not its browse data (the whole picker dataset, which made the row
+      3.8 s later than the rest; owner, 2026-11-01): the build writes one small file per
+      interface language beside it, `stylepick/<hash>/picker/style-names-<lang>.json`
+      (`{ "<id>": "name" }`, never in git; stylepick.md 7.1; quality.md, Budgets). Home
+      fetches the reader's file when it shows, and a preview when it opens, once per
+      language and cached (English where a language has none). The row shows with the other facts: until the names arrive it keeps its place with the
+      label Style and an empty line, never an id; a style without a name is left out, and
+      if the data cannot be loaded the row shows no style. A preview opened from a Home
+      card, whose card carries no styles, takes them from the template once it has loaded.
+      Acceptance: `the preview names the template's styles as gallery links, with the author
+in the facts' second column`, `the Style row keeps its place and shows names, never ids,
+while the style names load`, `a style without a name, or names that fail to load, never show
+an id`, `a preview from a Home card, whose card has no styles, takes them from the template`,
+      `a preview's style names come from their own small file, the browse data's names`
+      (`apps/web/tests/stylepick-picker.test.ts`),
+      `a template without a style shows no
 style, and Made with stays in the second column`, `the size, author
 and tags link to the gallery filtered by them` (`packages/artboard/src/gallery/TemplateLinkPreview.test.ts`);
-      `Made with lines up with the facts' second column at 1400 px` and `at 390 px` (`e2e/web/shell.spec.ts`).
+      `Made with lines up with the facts' second column at 1400 px` and `at 390 px`,
+      `the Style row shows its names together with Made with` (`e2e/web/shell.spec.ts`).
 - **Music** (owner, 2026-10-31). Below Templates by default, a section titled "Music"
   with the same Move up, Move down and Hide heading buttons as Recent files and Templates
   (Home choices). The heading row ends, like Templates', with a search box and a link at

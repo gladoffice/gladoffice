@@ -45,6 +45,7 @@ describe('the visual-style service', () => {
         return [{ id: 'woodcut', terms: ['Woodcut'] }]
       }),
       describe: vi.fn(async (style: string, locale: string) => `${style} ${locale}`),
+      styleNames: vi.fn(async (locale: string) => ({ woodcut: `Woodcut ${locale}` })),
     }
     const load = vi.fn(async () => picker)
     const service = lazyPickerService(load, {
@@ -70,6 +71,11 @@ describe('the visual-style service', () => {
     expect(service.pictureUrl('woodcut--still')).toBe('/woodcut--still.webp')
     // descriptions go to the same module
     expect(await service.description?.('woodcut', 'de')).toBe('woodcut de')
+    // style names once per locale, without the browse chunk
+    await Promise.all([service.styleNames('de'), service.styleNames('de')])
+    expect(await service.styleNames('de')).toEqual({ woodcut: 'Woodcut de' })
+    expect(picker.styleNames).toHaveBeenCalledTimes(1)
+    expect(browsed).not.toContain('de')
     expect(load).toHaveBeenCalledTimes(1)
   })
 
