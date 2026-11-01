@@ -39,7 +39,7 @@ export interface Resolved {
 /** a text box's height at a width and font size */
 export type MeasureText = (el: TextElement, width: number, fontSize: number) => number
 
-export interface ResolveOptions {
+interface ResolveOptions {
   /** the design's width (the stored geometry's page width); absent: `width` */
   designWidth?: number
   /** right to left: rows run from the right */
@@ -123,7 +123,7 @@ export function accordionPairs(children: CanvasElement[]): { head: CanvasElement
 }
 
 /** a menu button's size (docs/spec/auto-layout.md, Nav) */
-export const MENU_BUTTON = 44
+const MENU_BUTTON = 44
 
 /**
  * The width an element takes before fill shares: fixed, its stored width; hug, its

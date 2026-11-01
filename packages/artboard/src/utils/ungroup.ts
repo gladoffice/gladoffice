@@ -375,13 +375,7 @@ function retarget(page: Page, from: string, to: string) {
     const next = els.map((el) => {
       let out = el
       const swap = (a: ElementAnimation): ElementAnimation =>
-        a.sync === from || a.anchors?.some((p) => p[0] === from)
-          ? {
-              ...a,
-              ...(a.sync === from ? { sync: to } : {}),
-              ...(a.anchors ? { anchors: a.anchors.map(([id, n]) => [id === from ? to : id, n] as [string, number]) } : {}),
-            }
-          : a
+        a.sync === from ? { ...a, sync: to } : a
       if (el.animation && swap(el.animation) !== el.animation) out = { ...out, animation: swap(el.animation) } as CanvasElement
       if (el.animations?.some((a) => swap(a) !== a)) out = { ...out, animations: el.animations.map(swap) } as CanvasElement
       if (el.link && 'page' in el.link && el.link.element === from) out = { ...out, link: { ...el.link, element: to } } as CanvasElement
