@@ -231,23 +231,28 @@ test('remove auto layout keeps every child in place', async ({ page }) => {
 test('editing text in a layout frame grows the frame as you type', async ({ page }) => {
   test.setTimeout(120_000)
   const frame = await openSite(page)
-  const hero = await rectOf(frame, 'hero')
-  const cards = await rectOf(frame, 'cards')
+  // page px, whatever the zoom (the canvas fits a taller page again): the hero's height and
+  // where the cards start below it
+  const pagePx = async () => {
+    const hero = await rectOf(frame, 'hero')
+    const cards = await rectOf(frame, 'cards')
+    const k = 1440 / hero.width
+    return { height: hero.height * k, gap: (cards.y - hero.y) * k }
+  }
+  const before = await pagePx()
   const sub = await rectOf(frame, 'hero-sub')
   // enter the hero, then edit its subtitle in place
   await page.mouse.dblclick(sub.x + 20, sub.y + sub.height / 2)
   await page.mouse.dblclick(sub.x + 20, sub.y + sub.height / 2)
   await expect(frame.locator('[contenteditable="true"]').first()).toBeVisible()
-  await page.keyboard.press('End')
   await page.keyboard.press('Control+End')
   for (let i = 0; i < 3; i++) {
     await page.keyboard.press('Enter')
     await page.keyboard.type('Another line')
   }
-  // while still typing: the frame hugs its text and the next section moves down
-  await expect
-    .poll(async () => (await rectOf(frame, 'hero')).height)
-    .toBeGreaterThan(hero.height + 40)
-  await expect.poll(async () => (await rectOf(frame, 'cards')).y).toBeGreaterThan(cards.y + 40)
+  // while still typing: the frame hugs its three new lines and the next section moves down
+  await expect.poll(async () => (await pagePx()).height).toBeGreaterThan(before.height + 70)
+  await expect.poll(async () => (await pagePx()).gap).toBeGreaterThan(before.gap + 70)
+  await expect(frame.locator('[contenteditable="true"]').first()).toContainText('Another line')
   await expect(frame.locator('[contenteditable="true"]').first()).toBeVisible()
 })

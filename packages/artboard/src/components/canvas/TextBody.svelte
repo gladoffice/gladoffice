@@ -217,7 +217,8 @@
     // hugging it grows and shrinks with it (docs/spec/editors.md, Layout frames)
     let measured = 0
     const live =
-      untrack(() => el.autoHeight !== false) && !!bridge?.measuresWhileEditing?.(id)
+      // read untracked: the box is set up once per edit, never again as the page changes
+      untrack(() => el.autoHeight !== false && !!bridge?.measuresWhileEditing?.(id))
         ? new ResizeObserver(() => {
             cancelAnimationFrame(measured)
             measured = requestAnimationFrame(() => {
