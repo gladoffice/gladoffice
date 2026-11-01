@@ -4,6 +4,7 @@ import { tick } from 'svelte'
 import { IS_MAC } from '@gladoffice/i18n'
 import { editor } from '../store/editorStore.svelte'
 import { cellId } from '../utils/table'
+import { escapeTarget, firstChild } from '../utils/deep-select'
 import { createLine, createShape, createText } from '../utils/factory'
 import type { EditorConfig } from './config'
 import {
@@ -75,7 +76,8 @@ export function bindShortcuts(
       else if (editor.editingTextId) editor.stopTextEdit()
       else if (editor.croppingId) editor.stopCrop()
       else if (editor.pointsId) editor.stopEditPoints()
-      else editor.clearSelection()
+      // up one level: a text being edited stays selected, a selection selects its group
+      else editor.select(escapeTarget(editor.page, editor.selection))
       return
     }
 
@@ -334,6 +336,17 @@ export function bindShortcuts(
       ui.painter = null
       ui.putToolsDown()
       return
+    }
+
+    // ── Figma: Enter selects a group's first child, Shift+Enter the selection's group
+    if (e.key === 'Enter' && !mod && !e.altKey && editor.selection.length) {
+      const into = e.shiftKey ? null : firstChild(editor.page, editor.selection)
+      const up = e.shiftKey ? escapeTarget(editor.page, editor.selection) : []
+      if (into || up.length) {
+        e.preventDefault()
+        editor.select(into ? [into] : up)
+        return
+      }
     }
 
     // ── a selected text box or table, as PowerPoint: Enter or F2 edits it, and typing

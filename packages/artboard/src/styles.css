@@ -2828,6 +2828,11 @@
   border-radius: 1px;
 }
 
+.gladoffice-artboard .artboard-scope-outline {
+  border: 1px dashed color-mix(in srgb, var(--ab-accent) 45%, transparent);
+  pointer-events: none;
+}
+
 .gladoffice-artboard .artboard-drop-target {
   border: 2.5px solid var(--ab-accent);
   background: color-mix(in srgb, var(--ab-accent) 12%, transparent);

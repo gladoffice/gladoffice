@@ -8,7 +8,9 @@
   import { createImage, createText, cloneElement, createShape } from '../../utils/factory'
   import { elementAabb, rectsIntersect, unionRects, clamp, type Rect } from '../../utils/geometry'
   import { collectSnapCandidates, snapRect } from '../../utils/snapping'
-  import { pagePlacement, deltaToLocal, topLevelAncestorId } from '../../utils/transform'
+  import { pagePlacement, deltaToLocal } from '../../utils/transform'
+  import { clickTarget, doubleClick, enteredGroup } from '../../utils/deep-select'
+  import { IS_MAC } from '@gladoffice/i18n'
   import { cancelAllDrags, startDrag } from '../../utils/drag'
   import { importImageFile } from '../../export/images'
   import type { CanvasElement } from '../../types'
@@ -59,8 +61,9 @@
   let dropTargetId = $state<string | null>(null)
   let spaceDown = $state(false)
   let panning = $state(false)
-  /** the group drilled into by double-click: clicks then select its children */
-  let enteredGroup: string | null = null
+  /** the selection before each of the last two presses: a double-click reads the one before
+   *  its first click (a pointerdown's detail is always 0, so presses are not counted) */
+  let beforePresses: [readonly string[], readonly string[]] = [[], []]
 
   const page = $derived(editor.page)
   const currentHeight = $derived(pageHeight(editor.doc, page))
@@ -228,23 +231,15 @@
 
   // ───────────────────────── selection & movement
 
-  const holds = (el: CanvasElement, id: string): boolean =>
-    el.id === id || (el.type === 'group' && el.children.some((c) => holds(c, id)))
+  /** the group the selection is inside (docs/spec/editors.md, Selecting inside groups) */
+  const scope = $derived(enteredGroup(page, editor.selection)?.id ?? null)
 
-  /** id the click should select: top-level unless we've drilled into a group */
-  const resolveTarget = (rawId: string): string => {
-    const top = topLevelAncestorId(editor.page, rawId)
-    if (!top) return rawId
-    if (enteredGroup === top && rawId !== top) {
-      // inside the entered group: select the direct child that contains rawId
-      const group = findElement(editor.page, top)
-      if (group?.type === 'group') {
-        const containing = group.children.find((c) => holds(c, rawId))
-        if (containing) return containing.id
-      }
-    }
-    return top
-  }
+  /** Ctrl/⌘ picks the deepest element (⌘ on a Mac, where Ctrl+click is the context menu) */
+  const deepKey = (e: MouseEvent | KeyboardEvent) => e.metaKey || (e.ctrlKey && !IS_MAC)
+
+  /** id a click on `rawId` selects at the entered group's level; null: empty space */
+  const resolveTarget = (rawId: string, deep = false): string | null =>
+    clickTarget(editor.page, rawId, scope, deep)
 
   const targetOf = (e: Event) =>
     (e.target as HTMLElement).closest<HTMLElement>('[data-el-id]')?.dataset.elId ?? null
@@ -362,7 +357,6 @@
     const start = { x: e.clientX, y: e.clientY }
     const baseSelection = additive ? editor.selection : []
     if (!additive) editor.clearSelection()
-    enteredGroup = null
 
     startDrag(e, {
       onMove: (_dx, _dy, ev) => {
@@ -577,7 +571,9 @@
       if (raw === null) return
     }
 
-    if (!raw) {
+    beforePresses = [beforePresses[1], editor.selection]
+    const id = raw ? resolveTarget(raw, deepKey(e)) : null
+    if (!id) {
       // on touch screens one finger on empty space pans, like every mobile canvas
       if (e.pointerType === 'touch') {
         editor.clearSelection()
@@ -586,7 +582,6 @@
       return
     }
 
-    const id = resolveTarget(raw)
     const el = findElement(editor.page, id)
     if (!el) return
 
@@ -601,10 +596,7 @@
       editor.select([id], { additive: true })
       return
     }
-    if (!editor.selection.includes(id)) {
-      editor.select([id])
-      if (topLevelAncestorId(editor.page, id) === id) enteredGroup = null
-    }
+    if (!editor.selection.includes(id)) editor.select([id])
     pickCell(e, id)
     if (el.locked || editor.editingTextId === id) return
     // a child laid out by auto layout is reordered by a drag (Alt still duplicates)
@@ -620,8 +612,14 @@
 
   const onDoubleClick = (e: MouseEvent) => {
     const raw = targetOf(e)
-    if (!raw) return
-    const el = findElement(editor.page, resolveTarget(raw))
+    // a double-click in the text being edited selects a word there
+    if (!raw || e.shiftKey || editor.editingTextId) return
+    // the gesture's clicks selected already: the scope is the one they left
+    const action = doubleClick(editor.page, raw, scope, beforePresses[0], deepKey(e))
+    if (!action) return
+    if (action.kind === 'select') return editor.select([action.id])
+    if (action.kind === 'edit') return editor.startTextEdit(action.id)
+    const el = findElement(editor.page, action.id)
     if (!el || el.locked) return
 
     // a slide number shows the page's number: it is styled, not typed into
@@ -641,12 +639,6 @@
       ui.chartData = el.id
     } else if (el.type === 'image' && el.src) editor.startCrop(el.id)
     else if (isImagePlaceholder(el)) void pickAndFillImage(el.id)
-    else if (el.type === 'group' && topLevelAncestorId(editor.page, raw) === el.id) {
-      // drill into the group and select the child under the cursor
-      enteredGroup = el.id
-      const inner = el.children.find((c) => holds(c, raw))
-      if (inner) editor.select([inner.id])
-    }
   }
 
   // ───────────────────────── drop & paste
@@ -789,6 +781,7 @@
       : null,
   )
   const dropPlace = $derived(dropTargetId ? pagePlacement(page, dropTargetId) : null)
+  const scopePlace = $derived(scope && !marquee ? pagePlacement(shownPage, scope) : null)
 </script>
 
 <div
@@ -809,7 +802,8 @@
   ondblclick={onDoubleClick}
   onpointermove={(e) => {
     const raw = targetOf(e)
-    hoverId = raw ? resolveTarget(raw) : null
+    // Ctrl/⌘ held: the deepest element is outlined
+    hoverId = raw ? resolveTarget(raw, deepKey(e)) : null
   }}
   onpointerleave={() => (hoverId = null)}
   ondragover={onDragOver}
@@ -913,6 +907,16 @@
       ></div>
     {/if}
   </div>
+
+  {#if scopePlace}
+    <!-- the entered group: clicks select inside it, Esc leaves it -->
+    <div
+      class="artboard-scope-outline"
+      data-scope-id={scope}
+      style="position:absolute;{screenBox(scopePlace)}"
+      style:transform={scopePlace.rotation ? `rotate(${scopePlace.rotation}deg)` : undefined}
+    ></div>
+  {/if}
 
   {#if hoverPlace}
     <div

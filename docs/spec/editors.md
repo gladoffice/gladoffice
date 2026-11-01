@@ -2050,6 +2050,52 @@ bottom handles whatever its autofit`, `dragging a text box's bottom handle fixes
 height in one undo step`, `a shrinking box stays shrinking when its height is dragged`,
   `double-clicking the bottom handle gives the height back to the text`.
 
+### Selecting inside groups (Design, Website & App, Slides)
+
+Owner goal, 2026-11-01: an element inside groups is edited without ungrouping, at any
+depth (website sections hold text eight groups deep). The canvas selects as Figma does
+(`utils/deep-select.ts`, used by the canvas's pointer and keyboard handlers).
+
+- **The entered group** is the group that holds every selected element (their common
+  parent); with top-level elements, a selection across groups or nothing selected there
+  is none. It is not kept anywhere else: selecting in the Layers panel enters too. While
+  there is one, the canvas draws a subtle dashed outline of its bounds.
+- **Click** selects the element under the pointer at the entered group's level: its
+  child that holds the element under the pointer. A click outside the entered group
+  selects at the level of the closest group that holds both (a top-level element when
+  none does). A click on empty space inside the entered group (its own box, or a box of a
+  group around it) selects nothing and leaves it. With nothing entered a click selects
+  the top-level element, as before.
+- **Double-click** on a group enters it and selects its child under the pointer; each
+  further double-click goes one level deeper, to any depth. Double-click on a text
+  (reached, or Ctrl/⌘ held) edits it in place; on a table, picture, chart, equation or
+  image placeholder it does what it did. When a group was already selected before the
+  double-click and the pointer is over a text anywhere inside it, the double-click
+  edits that text at once ("double-click to edit text"). Menus, accordions and other
+  interactive groups drill like any group.
+- **Ctrl/⌘+click** selects the deepest element under the pointer at once (on a Mac ⌘,
+  since Ctrl+click is the context menu there); Ctrl/⌘+double-click on a text edits it.
+  Hovering with Ctrl/⌘ held outlines that element.
+- **Shift** with a click or a Ctrl/⌘+click adds or removes the element it would select.
+- **Esc** goes up one level: editing a text → the text selected → its group selected →
+  that group's group → … → nothing. Tools, crop, points and annotate keep their Esc
+  first.
+- **Enter** on one selected group selects its first visible child; **Shift+Enter**
+  selects the parent of the selection (nothing changes at the top level). Enter and F2
+  on a text or table still edit it.
+- A double-click answers within 100 ms on a real website template.
+
+Acceptance (`utils/deep-select.test.ts`): `a click selects the top-level element when no
+group is entered`, `a click inside the entered group selects its child under the
+pointer`, `a click outside the entered group selects at the shared level`, `a click on
+the entered group's own box selects nothing`, `double-click enters one level per
+double-click`, `double-click on a text inside a group selected before edits it`,
+`ctrl-click selects the deepest element`, `esc goes up one level at a time`, `enter
+selects the first child and shift-enter the parent`, `a selection across groups enters
+none`. E2E (`e2e/web/deep-select.spec.ts`, Chromium): `double-clicks reach a text deep in
+a website section and edit it in place`, `esc climbs back level by level`, `ctrl-click
+selects a deep text directly`, `a double-click answers within 100 ms`.
+
 ### Group and ungroup (Design, Website & App, Slides)
 
 Owner report, 2026-11-01: our templates hold many groups, and ungrouping one moved its
@@ -2057,8 +2103,8 @@ elements. **Ungroup never moves anything.** Every element is drawn where it was 
 corners, turn, opacity, type size and paint order — at the design width and, for websites
 and apps, at every breakpoint's preview width (`utils/ungroup.ts`).
 
-- **Any depth.** A selected group inside another group (double-click into it, or the
-  Layers panel) ungroups too; Ungroup was offered there and did nothing. Its children take
+- **Any depth.** A selected group inside another group (double-click into it, Ctrl/⌘+click,
+  or the Layers panel) ungroups too; Ungroup was offered there and did nothing. Its children take
   its place in its parent's list (the paint order is kept), and the AI's `ungroupElement`
   takes any group's id.
 - **Place, turn and opacity** are composed into each child: the child's box turns about

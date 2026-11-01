@@ -443,10 +443,18 @@
 {#if single && singleEl}
   {#if editor.editingTextId === single.id}
     <!-- thin frame only while editing text -->
-    <div class="artboard-selection-frame editing" style={frame(single.p, single.p.rotation)}></div>
+    <div
+      class="artboard-selection-frame editing"
+      data-selection-id={single.id}
+      style={frame(single.p, single.p.rotation)}
+    ></div>
   {:else}
     {@const locked = singleEl.locked}
-    <div class="artboard-selection-frame" style={frame(single.p, single.p.rotation)}>
+    <div
+      class="artboard-selection-frame"
+      data-selection-id={single.id}
+      style={frame(single.p, single.p.rotation)}
+    >
       <!-- at a preview width the layout places it: an outline, no handles -->
       {#if !locked && !preview.active}
         {#if singleEl.type === 'table' && !single.p.nested}{@render tableBorders(singleEl)}{/if}
