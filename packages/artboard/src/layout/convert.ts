@@ -3,7 +3,7 @@
 // auto layout, from the cut of layout/cut.ts. Element ids, roles, links and animations are
 // kept; new wrapper groups get ids `<page>-al-<n>`. After converting, the page relayouts
 // at the design width to its design boxes, which `convertPage` checks.
-import type { AutoLayout, CanvasElement, GroupElement, Insets, LayoutChild, Page } from '../types'
+import type { AutoLayout, CanvasElement, GroupElement, Insets, LayoutChild, LayoutOverride, Page } from '../types'
 import { cutChildren, responsiveLayout, tilted, type RBox, type RNode, type RSection } from './cut'
 import {
   APP,
@@ -907,14 +907,103 @@ function collapseNav(ctx: Ctx, section: GroupElement): GroupElement {
   return visit(section)
 }
 
+/**
+ * Where a section's ground picture goes below desktop (docs/spec/auto-layout.md, Converter:
+ * set-in pictures), from its box, the section's and its texts' (one coordinate space). A
+ * picture set in from the section's edges (more than a tenth of it left above, below or
+ * beside it) is a picture beside, above or below the text: it joins the flow, `before` the
+ * content when it lies above every text, else `after` it; with a text over it (more than half
+ * of the text), it is a ground that `cover`s the section. Undefined: a ground as designed.
+ */
+export function setInPicture(pic: RBox, section: RBox, texts: RBox[]): 'before' | 'after' | 'cover' | undefined {
+  const top = pic.y - section.y
+  const below = section.y + section.h - (pic.y + pic.h)
+  const start = pic.x - section.x
+  const end = section.x + section.w - (pic.x + pic.w)
+  if (Math.max(top, below) <= 0.1 * section.h && Math.max(start, end) <= 0.1 * section.w) return undefined
+  // a text over it: more than half of the text on the picture (an edge overlap is not)
+  const over = (t: RBox) => {
+    const w = Math.min(t.x + t.w, pic.x + pic.w) - Math.max(t.x, pic.x)
+    const h = Math.min(t.y + t.h, pic.y + pic.h) - Math.max(t.y, pic.y)
+    return w > 0 && h > 0 && w * h > 0.5 * t.w * t.h
+  }
+  if (texts.some(over)) return 'cover'
+  return texts.every((t) => t.y + t.h / 2 >= pic.y + pic.h) ? 'before' : 'after'
+}
+
+/**
+ * The tablet override (phone inherits it) of a set-in picture, or of a layer of it (a shape
+ * on the same box): in flow at the content's width and the picture's proportions, its
+ * layers hidden; or, covering, the section's whole box (`section`: its design size).
+ */
+export function setInOverride(
+  place: 'before' | 'after' | 'cover',
+  section: { w: number; h: number },
+  layer = false,
+): LayoutOverride {
+  if (place === 'cover') return { x: 0, y: 0, width: section.w, height: section.h }
+  if (layer) return { hidden: true }
+  // a ground comes before the content already; a flex `order` before the ground shapes
+  // would paint it under them
+  return {
+    ...(place === 'after' ? { order: 99 } : {}),
+    layout: {
+      absolute: false,
+      width: 'fill',
+      height: 'ratio',
+      margin: place === 'before' ? { ...NO, b: 24 } : { ...NO, t: 24 },
+    },
+  }
+}
+
+/** the page boxes of the texts in a cut node */
+function textBoxes(ctx: Ctx, node: RNode | null, out: RBox[] = []): RBox[] {
+  if (!node) return out
+  if (node.kind === 'leaf') {
+    if (node.text) out.push(node.box)
+  } else if (node.kind === 'box' || node.kind === 'group') textBoxes(ctx, node.inner, out)
+  else if (node.kind === 'canvas') {
+    for (const id of node.ids) {
+      const p = ctx.els.get(id)
+      if (p?.el.type === 'text') out.push({ x: p.x, y: p.y, w: p.el.width, h: p.el.height })
+    }
+  } else for (const c of node.children) textBoxes(ctx, c, out)
+  return out
+}
+
 function section(ctx: Ctx, s: RSection, page: Page): GroupElement {
   const kids: CanvasElement[] = []
+  const texts = textBoxes(ctx, s.content)
+  // a set-in picture and its place below desktop
+  const setIn = new Map<string, 'before' | 'after' | 'cover'>()
+  for (const id of s.ground) {
+    const p = ctx.els.get(id)
+    if (p?.el.type !== 'image') continue
+    const place = setInPicture({ x: p.x, y: p.y, w: p.el.width, h: p.el.height }, s.box, texts)
+    if (place) setIn.set(id, place)
+  }
   for (const id of s.ground) {
     const e = at(ctx, id)
-    if (e)
-      kids.push(
-        withLayout(e, { absolute: true, constraints: { h: 'left-right', v: 'top-bottom' } }),
-      )
+    if (!e) continue
+    let k = withLayout(e, { absolute: true, constraints: { h: 'left-right', v: 'top-bottom' } })
+    const own = setIn.get(id)
+    // a layer of a set-in picture: a shape on its box
+    const host = own
+      ? undefined
+      : [...setIn].find(([pid]) => {
+          const a = ctx.els.get(pid)!
+          const b = ctx.els.get(id)!
+          return (
+            b.el.type === 'shape' &&
+            Math.abs(a.x - b.x) <= 1 &&
+            Math.abs(a.y - b.y) <= 1 &&
+            Math.abs(a.el.width - b.el.width) <= 1 &&
+            Math.abs(a.el.height - b.el.height) <= 1
+          )
+        })
+    const place = own ?? host?.[1]
+    if (place) k = over(ctx, k, 'tablet', setInOverride(place, { w: s.box.w, h: s.box.h }, !own))
+    kids.push(k)
   }
   for (const b of s.backdrop) {
     const e = at(ctx, b.id)
