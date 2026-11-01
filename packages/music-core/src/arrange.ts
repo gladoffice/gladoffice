@@ -174,6 +174,18 @@ export function timeline(doc: MusicDoc): TimelineBar[] {
 
 const barOf = (t: TimelineBar): Bar => t.section.bars[t.bar - 1]!
 
+/** How many leading items of `list` pass `test`, which holds for a prefix of the list. */
+function prefixLength<T>(list: readonly T[], test: (item: T) => boolean): number {
+  let lo = 0
+  let hi = list.length
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1
+    if (test(list[mid]!)) lo = mid + 1
+    else hi = mid
+  }
+  return lo
+}
+
 /** The index of the timeline bar that holds `beat` (the last bar for a beat past the end). */
 export function barIndexAt(bars: TimelineBar[], beat: number): number {
   let lo = 0
@@ -347,8 +359,18 @@ interface LevelEntry {
   to?: number
 }
 
+/**
+ * Level entries indexed for lookup: `ats` sorted, `latest[i]` the highest entry index
+ * among the first i + 1 of them (a hairpin's entry comes after a later one).
+ */
+interface Levels {
+  entries: LevelEntry[]
+  ats: number[]
+  latest: number[]
+}
+
 /** The track's dynamic level over time from its marks (docs/spec/music.md, Schema 2). */
-function levels(marks: Mark[], end: number): LevelEntry[] {
+function levels(marks: Mark[], end: number): Levels {
   const out: LevelEntry[] = [{ at: -Infinity, level: 1 }]
   let level = 1
   let open: { at: number; from: number; kind: 'cresc' | 'dim' } | undefined
@@ -376,12 +398,19 @@ function levels(marks: Mark[], end: number): LevelEntry[] {
       open = { at, from: level, kind: event.hairpin }
   }
   if (open) close(open, end, undefined)
-  return out
+  const order = out.map((_, i) => i).sort((a, b) => out[a]!.at - out[b]!.at)
+  let latest = 0
+  return {
+    entries: out,
+    ats: order.map((i) => out[i]!.at),
+    latest: order.map((i) => (latest = Math.max(latest, i))),
+  }
 }
 
-function levelAt(entries: LevelEntry[], at: number): number {
-  let found = entries[0]!
-  for (const entry of entries) if (entry.at <= at + EPS) found = entry
+/** The level of the last entry (in entry order) at or before `at`. */
+function levelAt({ entries, ats, latest }: Levels, at: number): number {
+  const count = prefixLength(ats, (a) => a <= at + EPS)
+  const found = entries[count ? latest[count - 1]! : 0]!
   if (found.until === undefined || found.to === undefined) return found.level
   const t = Math.min(1, (at - found.at) / Math.max(EPS, found.until - found.at))
   return found.level + (found.to - found.level) * t
@@ -401,6 +430,21 @@ function pedalSpans(marks: Mark[], end: number): [number, number][] {
   }
   if (down !== null) spans.push([down, end])
   return spans
+}
+
+/**
+ * The first pedal span that holds `stop` inside it. Each span starts at or after the one
+ * before ends, so only the first span ending after `stop` can hold it.
+ */
+function pedalLookup(spans: [number, number][]): (stop: number) => [number, number] | undefined {
+  const ordered = spans.every(
+    ([from, to], i) => from <= to && (i === 0 || from >= spans[i - 1]![1]),
+  )
+  return (stop) => {
+    if (!ordered) return spans.find(([from, to]) => from < stop - EPS && stop < to - EPS)
+    const span = spans[prefixLength(spans, ([, to]) => !(stop < to - EPS))]
+    return span && span[0] < stop - EPS ? span : undefined
+  }
 }
 
 /** Effects of expression words (docs/spec/music.md, Schema 3). */
@@ -504,17 +548,28 @@ function notesEvents(
   /** accent dynamics by onset: they apply to every note of the track starting there */
   const accents = new Map<number, NoteEvent['dyn']>()
   for (const m of marks) if (isAccentDynamic(m.event.dyn)) accents.set(m.at, m.event.dyn)
+  /** the onsets in ascending order, as the marks are sorted */
+  const accentTimes = [...accents.keys()]
   const accentAt = (at: number) => {
-    for (const [time, dyn] of accents) if (Math.abs(time - at) < EPS) return dyn
+    for (
+      let i = prefixLength(accentTimes, (time) => time <= at - 2 * EPS);
+      i < accentTimes.length;
+      i++
+    ) {
+      const time = accentTimes[i]!
+      if (time >= at + 2 * EPS) break
+      if (Math.abs(time - at) < EPS) return accents.get(time)
+    }
     return undefined
   }
   /** pizzicato spans: from a `tech` mark to the next one */
   const techs = marks.filter((m) => m.event.tech)
   const pizzAt = (at: number) => {
-    let pizz = false
-    for (const m of techs) if (m.at <= at + EPS) pizz = m.event.tech === 'pizz'
-    return pizz
+    const count = prefixLength(techs, (m) => m.at <= at + EPS)
+    return count > 0 && techs[count - 1]!.event.tech === 'pizz'
   }
+  /** the pedal span holding a note's end */
+  const heldAt = pedalLookup(pedal)
   const out = notes
     .map((n): Pending => {
       const art = n.event.art
@@ -524,7 +579,7 @@ function notesEvents(
           ? n.dur / 2
           : n.dur
       const stop = n.start + dur
-      const held = pedal.find(([from, to]) => from < stop - EPS && stop < to - EPS)
+      const held = heldAt(stop)
       if (held) dur = held[1] - n.start
       const marcato = inSpan(words.marcato, n.start)
       const accent = art?.includes('marcato')
@@ -555,18 +610,22 @@ function notesEvents(
     })
     .sort((a, b) => a.start - b.start)
   // a slurred note passes its pitch to the next note of its voice
+  /** each voice's top notes, in onset order */
+  const tops = new Map<number, Pending[]>()
+  for (const e of out)
+    if (e.note.top) {
+      const list = tops.get(e.note.voice)
+      if (list) list.push(e)
+      else tops.set(e.note.voice, [e])
+    }
   for (const slur of slurs) {
-    const inside = out.filter(
-      (e) =>
-        e.note.voice === slur.voice &&
-        e.note.top &&
-        e.start >= slur.from - EPS &&
-        e.start <= slur.to + EPS,
-    )
-    for (let i = 1; i < inside.length; i++) {
-      const before = inside[i - 1]!
-      const here = inside[i]!
-      if (here.start > before.start + EPS) here.from = before.pitches[0]!
+    const list = tops.get(slur.voice) ?? []
+    let before: Pending | undefined
+    for (let i = prefixLength(list, (e) => !(e.start >= slur.from - EPS)); i < list.length; i++) {
+      const here = list[i]!
+      if (!(here.start <= slur.to + EPS)) break
+      if (before && here.start > before.start + EPS) here.from = before.pitches[0]!
+      before = here
     }
   }
   return out
@@ -672,6 +731,36 @@ function roll(events: Pending[], tempo: TempoSegment[]): void {
   }
 }
 
+/**
+ * The notes a paired tremolo alternates with: the voice's other non-grace notes that
+ * start where `n` ends, in event order.
+ */
+function tremoloPartners(events: Pending[]): (n: Pending) => Pending[] {
+  /** each voice's non-grace notes by onset, with their index in `events` */
+  let byVoice: Map<number, { e: Pending; i: number }[]> | undefined
+  return (n) => {
+    if (!byVoice) {
+      byVoice = new Map()
+      events.forEach((e, i) => {
+        if (e.note.event.grace) return
+        const list = byVoice!.get(e.note.voice)
+        if (list) list.push({ e, i })
+        else byVoice!.set(e.note.voice, [{ e, i }])
+      })
+      for (const list of byVoice.values()) list.sort((a, b) => a.e.start - b.e.start || a.i - b.i)
+    }
+    const at = n.start + n.note.dur
+    const list = byVoice.get(n.note.voice) ?? []
+    const found: { e: Pending; i: number }[] = []
+    for (let k = prefixLength(list, ({ e }) => e.start <= at - 2 * EPS); k < list.length; k++) {
+      const { e } = list[k]!
+      if (e.start >= at + 2 * EPS) break
+      if (e.note.event !== n.note.event && Math.abs(e.start - at) < EPS) found.push(list[k]!)
+    }
+    return found.sort((a, b) => a.i - b.i).map(({ e }) => e)
+  }
+}
+
 function realise(events: Pending[], tempo: TempoSegment[]): ArrangedEvent[] {
   roll(events, tempo)
   const out: ArrangedEvent[] = []
@@ -688,19 +777,14 @@ function realise(events: Pending[], tempo: TempoSegment[]): ArrangedEvent[] {
       ...(first && from !== undefined ? { from } : {}),
     }
   }
+  const partnersOf = tremoloPartners(events)
   for (const n of events) {
     if (consumed.has(n)) continue
     const event = n.note.event
     if (event.trem && !event.grace) {
       const r = (4 / tremoloValue(event)) * n.note.ratio
       if (event.trem.pair) {
-        const partners = events.filter(
-          (e) =>
-            e.note.voice === n.note.voice &&
-            e.note.event !== event &&
-            !e.note.event.grace &&
-            Math.abs(e.start - (n.start + n.note.dur)) < EPS,
-        )
+        const partners = partnersOf(n)
         if (partners.length) {
           partners.forEach((p) => consumed.add(p))
           const second = partners[0]!
