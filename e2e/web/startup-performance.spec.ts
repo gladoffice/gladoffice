@@ -88,3 +88,30 @@ test('Home draws visible previews and loads the last card when scrolled into vie
   await last.click()
   await expect(page.locator('.template-preview-stage [data-el-id]').first()).toBeVisible()
 })
+
+// docs/spec/auto-layout.md, Canvas rendering: a relayout that changes nothing keeps the
+// document. This template's nav texts measure below their boxes' minimum heights and its
+// page backdrop stretches over a page whose hugged height is not whole pixels; each measured
+// height used to redraw the canvas, which measured again, so the editor never answered.
+test('a website template whose texts sit below their minimum heights opens and settles', async ({
+  page,
+}) => {
+  await fallbackFileApis(page)
+  await page.goto('/#/templates/website-jakarta-play-courtyard-g8634')
+  const use = page.locator('.template-preview').getByRole('button', { name: 'Use this template' })
+  await expect(use).toBeEnabled({ timeout: 30_000 })
+  const start = Date.now()
+  await use.click()
+  const design = await editor(page, 'design')
+  await expect(design.locator('.artboard-page-shell [data-el-id]').first()).toBeVisible()
+  // the editor's frame answers, and still answers later: no measuring loop holds its thread
+  const frame = (await page.locator('iframe[data-editor-kind="design"]').last().elementHandle())!
+  const inside = (await frame.contentFrame())!
+  const answers = () => inside.evaluate(() => new Promise((done) => requestAnimationFrame(done)))
+  await answers()
+  expect(Date.now() - start).toBeLessThan(20_000)
+  await page.waitForTimeout(2_000)
+  const again = Date.now()
+  await answers()
+  expect(Date.now() - again).toBeLessThan(1_000)
+})

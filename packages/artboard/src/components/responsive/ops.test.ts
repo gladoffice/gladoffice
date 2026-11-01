@@ -304,3 +304,24 @@ describe('switches turned off below desktop', () => {
     expect(find(writeAt(p, 'a', 'desktop', { layout: { absolute: switchValue(false, 'desktop') } }), 'a').layout?.absolute).toBeUndefined()
   })
 })
+
+describe('a page that hugs its content', () => {
+  it('keeps a stretched background still on a second relayout when its height is not whole pixels', () => {
+    // 3 boxes of 33.3: the page hugs 99.9 px and stores 100
+    const p: Page = {
+      ...page([
+        box('bg', 0, 0, 1440, 900, {
+          layout: { absolute: true, constraints: { h: 'left-right', v: 'top-bottom' } },
+        }),
+        box('a', 0, 0, 1440, 33.3),
+        box('b', 0, 0, 1440, 33.3),
+        box('c', 0, 0, 1440, 33.3),
+      ]),
+      autoLayout: al({ direction: 'column', gap: 0 }),
+    }
+    const once = relayoutChanged(p, 1440, measure)
+    expect(once.height).toBe(100)
+    expect(find(once, 'bg').height).toBe(100)
+    expect(relayoutChanged(once, 1440, measure)).toBe(once)
+  })
+})

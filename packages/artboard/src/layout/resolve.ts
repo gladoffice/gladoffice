@@ -187,7 +187,9 @@ export function heightOf(el: CanvasElement, width: number, measure: MeasureText)
 
 /**
  * Lays out an auto-layout container's children inside (x, y, w, h); `h` absent: it hugs.
- * Returns its height. With `record` false it only measures.
+ * Returns its height. With `record` false it only measures. `whole`: a hugging height is
+ * whole pixels, as a page stores it, so the absolute children it stretches are placed in
+ * the box the page keeps (else each relayout would move them by the rounding).
  */
 function layoutAuto(
   al: AutoLayout,
@@ -199,6 +201,7 @@ function layoutAuto(
   design: { w: number; h: number },
   ctx: Ctx,
   record: boolean,
+  whole = false,
 ): number {
   // desktop spacing shrinks with the viewport below the design width, to 70 % (docs/spec/auto-layout.md)
   const k = ctx.bp === 'desktop' ? Math.max(0.7, Math.min(1, ctx.width / ctx.designWidth)) : 1
@@ -333,6 +336,7 @@ function layoutAuto(
       cy += ln.tall + lineGap
     }
   }
+  if (whole && h === undefined) height = Math.round(height)
   if (record)
     for (const c of shown.filter((c) => sizing(c).absolute || c.layout?.pin === 'stay'))
       if (c.layout?.pin === 'stay')
@@ -481,7 +485,7 @@ export function resolveLayout(
       const content = layoutAuto(p.autoLayout, page.elements, x0, 0, w, undefined, design, { ...ctx, boxes: new Map() }, false)
       h = Math.max(content, opts.viewportHeight)
     }
-    const height = layoutAuto(p.autoLayout, page.elements, x0, 0, w, h, design, ctx, true)
+    const height = layoutAuto(p.autoLayout, page.elements, x0, 0, w, h, design, ctx, true, true)
     return { boxes: ctx.boxes, height }
   }
   const height = page.height ?? opts.designHeight ?? 0

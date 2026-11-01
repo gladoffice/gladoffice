@@ -89,6 +89,21 @@ function relaidOut(doc: ArtboardDocument, index: number): ArtboardDocument {
   return laid === page ? doc : { ...doc, pages: doc.pages.map((p, i) => (i === index ? laid : p)) }
 }
 
+/**
+ * Structural equality that trusts shared objects: unchanged subtrees (immer's structural
+ * sharing) are the same object, so only the edited path is walked.
+ */
+function sameTree(a: unknown, b: unknown): boolean {
+  if (a === b) return true
+  if (typeof a !== 'object' || typeof b !== 'object' || !a || !b) return false
+  if (Array.isArray(a) !== Array.isArray(b)) return false
+  const ka = Object.keys(a)
+  if (ka.length !== Object.keys(b).length) return false
+  const ra = a as Record<string, unknown>
+  const rb = b as Record<string, unknown>
+  return ka.every((k) => Object.hasOwn(rb, k) && sameTree(ra[k], rb[k]))
+}
+
 export const FIT_MARGIN = 56
 
 export type { AlignOp, ReorderOp }
@@ -243,6 +258,9 @@ class EditorStore {
     // auto layout: the stored geometry is the layout at the document's width, kept in the
     // same step as the change (docs/spec/auto-layout.md, Principles 1)
     next = relaidOut(next, this.pageIndex)
+    // a change the relayout undid (a measured text height below the box's minimum height)
+    // is no change: a new document would redraw the canvas, which measures again, forever
+    if (sameTree(next, this.doc)) return
     if (!opts.noHistory && !opts.transient) this.#checkpoint()
     this.doc = opts.noHistory
       ? next
