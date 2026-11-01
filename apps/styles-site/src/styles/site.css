@@ -2113,9 +2113,10 @@ body:not(.home) > .shell-bar {
   outline-offset: 2px;
 }
 
-/* --- today's style (Today's style): the theme's variables come from the today script; the
-   shape language (data-today-shape) gives borders, shadows and the link style ------------ */
-:root[data-today] {
+/* --- today's style (Today's style): the occasion's theme stylesheet sets the --s-* and
+   --today-* variables (its shape language's borders, shadows and link style); these are the
+   defaults it overrides, of no specificity --------------------------------------------- */
+:where(:root[data-today]) {
   --today-line: var(--s-line-w, 1px);
   --today-border: var(--today-line) solid var(--t);
   --today-shadow: none;
@@ -2124,49 +2125,12 @@ body:not(.home) > .shell-bar {
   --today-link: underline;
   --today-link-thickness: 1px;
   --today-link-style: solid;
-}
-:root[data-today-shape='sharp'] {
-  --today-border: 1px solid var(--l);
-}
-:root[data-today-shape='soft'] {
-  --today-border: 1px solid transparent;
-  --today-shadow: 0 8px 24px var(--soft);
-  --today-link: none;
-}
-:root[data-today-shape='pill'] {
-  --today-border: 1px solid transparent;
-  --today-shadow: 0 2px 6px var(--soft);
-  --today-link: none;
-}
-:root[data-today-shape='ink'] {
-  --today-border: max(2px, var(--today-line)) solid var(--t);
-  --today-link-thickness: 3px;
-}
-:root[data-today-shape='brutal'] {
-  --today-border: 3px solid var(--t);
-  --today-shadow: 4px 4px 0 var(--t);
-  --today-link-thickness: 3px;
-}
-:root[data-today-shape='paper'] {
-  --today-border: 1px solid var(--m);
-  --today-shadow: 0 1px 2px var(--soft);
-}
-:root[data-today-shape='sketchy'] {
-  --today-border: 2px solid var(--t);
-  --today-link-style: wavy;
-  --today-link-thickness: 1.5px;
-}
-:root[data-today-shape='pixel'] {
-  --today-border: 2px solid var(--t);
-  --today-shadow: 2px 2px 0 var(--t);
-  --today-control: 0px;
-  --today-radius: 0px;
-  --today-link-style: dotted;
-  --today-link-thickness: 2px;
-}
-:root[data-today-shape='glass'] {
-  --today-border: 1px solid color-mix(in srgb, var(--t) 18%, transparent);
-  --today-shadow: 0 8px 32px var(--soft);
+  --today-link-color: currentColor;
+  --today-hover-bg: transparent;
+  --today-hover-fg: currentColor;
+  --today-tab-hover-shadow: none;
+  --today-band-bg: var(--p);
+  --today-blur: none;
 }
 
 /* the page in the theme: faces, controls and cards */
@@ -2177,7 +2141,7 @@ body:not(.home) > .shell-bar {
 :root[data-today]
   :is(.family-tab, .browse-search input, .browse-toggle, .browse-clear, .pager a, .pager-step) {
   border: var(--today-border);
-  border-radius: var(--today-control);
+  border-radius: var(--today-sketch-radius, var(--today-control));
 }
 :root[data-today] :is(.browse-field select, .calendar select) {
   border-radius: min(var(--today-control), 12px);
@@ -2189,13 +2153,14 @@ body:not(.home) > .shell-bar {
 :root[data-today] .style-card img {
   border-radius: max(0px, calc(var(--today-radius) - 5px));
 }
-:root[data-today-shape='brutal'] .family-tab:hover,
-:root[data-today-shape='pixel'] .family-tab:hover {
-  box-shadow: var(--today-shadow);
+:root[data-today] .family-tab:hover {
+  box-shadow: var(--today-tab-hover-shadow);
 }
-:root[data-today-shape='sketchy']
-  :is(.today, .today-pic, .today-button, .family-tab, .browse-search input, .calendar-day) {
-  border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px;
+:root[data-today] :is(.today, .calendar-day) {
+  border-radius: var(--today-sketch-radius, var(--today-radius));
+}
+:root[data-today] .today-button {
+  border-radius: var(--today-sketch-radius, var(--today-control));
 }
 /* links in the shape language's manner */
 :root[data-today] :is(.today-more, .foot a, .calendar-noscript a) {
@@ -2207,15 +2172,12 @@ body:not(.home) > .shell-bar {
 :root[data-today] :is(.today-more, .foot a):hover {
   text-decoration-line: underline;
 }
-:root[data-today-shape='brutal'] :is(.today-more, .foot a):hover {
-  background: var(--a2);
-  color: var(--g);
-  font-weight: 750;
+:root[data-today] :is(.today-more, .foot a) {
+  text-decoration-color: var(--today-link-color);
 }
-:root[data-today-shape='glass'] :is(.today-more, .foot a) {
-  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
-}
-:root[data-today-shape='glass'] :is(.today-more, .foot a):hover {
+:root[data-today] :is(.today-more, .foot a):hover {
+  background: var(--today-hover-bg);
+  color: var(--today-hover-fg);
   text-decoration-color: currentColor;
 }
 
@@ -2237,9 +2199,9 @@ body:not(.home) > .shell-bar {
 .today[hidden] {
   display: none;
 }
-:root[data-today-shape='glass'] .today {
-  background: color-mix(in srgb, var(--p) 72%, transparent);
-  backdrop-filter: blur(16px);
+:root[data-today] .today {
+  background: var(--today-band-bg);
+  backdrop-filter: var(--today-blur);
 }
 .today-line {
   margin: 0;

@@ -18,24 +18,25 @@
   /** the languages whose weeks start on Sunday */
   const SUNDAY = ['en', 'ja', 'ko', 'pt', 'zh-TW']
 
-  type Occasion = [string, string, string, number, string, number]
+  /** [id, name in the page language, MMDD of a fixed date or ""] */
+  type Occasion = [string, string, string]
   interface Today {
-    D: { o: Occasion[] }
-    i: number
-    chosen: boolean
-    show: (i: number, chosen: boolean) => void
+    id: string | null
+    show: (id: string, chosen: boolean) => void
   }
+  /** the language's calendar data (`calendarData` and the occasions, lib/data.ts) */
   interface Movable {
     y0: number
     y1: number
     d: Record<string, string[]>
+    o: Occasion[]
   }
 
   let api = $state.raw<Today | undefined>()
   let movable = $state.raw<Movable | undefined>()
   let year = $state(new Date().getFullYear())
   let month = $state(new Date().getMonth())
-  let current = $state(-1)
+  let current = $state<string | null>(null)
 
   const pad = (n: number) => String(n).padStart(2, '0')
   const sundayFirst = SUNDAY.includes(lang)
@@ -60,15 +61,15 @@
 
   /** each day of the month with the occasions on it */
   const days = $derived.by(() => {
-    const occasions = api?.D.o ?? []
+    const occasions = movable?.o ?? []
     const count = new Date(year, month + 1, 0).getDate()
     const out: { day: number; items: number[] }[] = []
     for (let day = 1; day <= count; day++) {
       const key = pad(month + 1) + pad(day)
       const items: number[] = []
       occasions.forEach((o, i) => {
-        if (o[4] === key) items.push(i)
-        else if (!o[4] && movable) {
+        if (o[2] === key) items.push(i)
+        else if (!o[2] && movable) {
           const dates = movable.d[o[0]]?.[year - movable.y0]
           if (dates && dates.split(',').includes(key)) items.push(i)
         }
@@ -97,22 +98,22 @@
     month = clamped % 12
     address()
   }
-  function choose(i: number) {
+  function choose(id: string) {
     if (!api) return
-    api.show(i, true)
-    current = i
-    address(api.D.o[i]![0])
+    api.show(id, true)
+    current = id
+    address(id)
   }
 
   onMount(() => {
     api = (window as unknown as { gladofficeToday?: Today }).gladofficeToday
-    current = api?.i ?? -1
+    current = api?.id ?? null
     const asked = /^(\d{4})-(\d\d)$/.exec(new URLSearchParams(location.search).get('month') ?? '')
     if (asked) goTo(Number(asked[1]), Number(asked[2]) - 1)
     fetch(data)
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
       .then((d: Movable) => (movable = d))
-      .catch(() => (movable = { y0: 0, y1: -1, d: {} }))
+      .catch(() => (movable = { y0: 0, y1: -1, d: {}, o: [] }))
   })
 </script>
 
@@ -177,14 +178,14 @@
           {#if d.items.length}
             <ul class="calendar-items">
               {#each d.items as i (i)}
-                {@const o = api.D.o[i]!}
+                {@const o = movable!.o[i]!}
                 <li>
                   <button
                     type="button"
                     class="calendar-occasion"
-                    aria-pressed={current === i}
+                    aria-pressed={current === o[0]}
                     title={strings.show.replace('{name}', o[1])}
-                    onclick={() => choose(i)}>{o[1]}</button
+                    onclick={() => choose(o[0])}>{o[1]}</button
                   >
                 </li>
               {/each}

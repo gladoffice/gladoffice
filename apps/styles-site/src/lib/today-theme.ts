@@ -10,7 +10,7 @@ import { schemeOf } from '../../../../packages/stylepick/src/engine/dark'
 import { readable } from './readable'
 import type { Design } from './types'
 
-/** stylepick's shape languages, in data order (`SHAPES`, lib/today.mjs) */
+/** stylepick's shape languages, in data order (`SHAPE_VARS`, lib/today.mjs) */
 export type Shape =
   'sharp' | 'soft' | 'pill' | 'ink' | 'brutal' | 'paper' | 'sketchy' | 'pixel' | 'glass'
 

@@ -6,6 +6,7 @@
 import { TODAY_BAND } from '../lib/today.mjs'
 import { stringsFor } from '../lib/strings'
 import { calendarPath } from '../lib/urls'
+import { THUMBS_BASE, previewLink, useLink } from '../lib/data'
 import type { SiteLang } from '../lib/types'
 
 interface Props {
@@ -17,7 +18,16 @@ const { lang, more = false } = Astro.props
 const s = stringsFor(lang)
 ---
 
-<section class="today" hidden data-today-is={s.todayIs} data-showing={s.showingOccasion}>
+<section
+  class="today"
+  hidden
+  data-lang={lang}
+  data-today-is={s.todayIs}
+  data-showing={s.showingOccasion}
+  data-preview={previewLink('ID', lang)}
+  data-use={useLink('ID', lang)}
+  data-thumbs={THUMBS_BASE}
+>
   <div class="today-text">
     <p class="today-line">
       <span class="today-name"></span>

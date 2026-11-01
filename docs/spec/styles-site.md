@@ -62,7 +62,7 @@ tools/check-web-build.mjs` (`bun run build:site` runs the first three). `add-sty
     `dist-styles-preview/` as sites of their own when they exist, failing either above 20,000
     (`a style site without its thumbnail and preview sites counts those folders as their own
 sites`). A deploy build of 2026-10-31, with both sites set, has 13,526 files in `dist`
-    (1,635 of the app, 11,891 of the style site, 384 of them prompt buckets), 10,652 in
+    (1,635 of the app, 11,891 of the style site, 384 of them prompt buckets); today's style adds 776 files to the style site (766 theme sheets, ten calendar files), well within the limit, 10,652 in
     `dist-styles-thumb` and 7,612 in `dist-styles-preview` (237 previews not rendered yet).
     Without the two sites the style site's thumbnails and previews add 18,263 files, which a
     check that counted them with the main site reported as `dist has 31,552 files`.
@@ -402,21 +402,31 @@ occasion and no occasion descriptions; the calendar page (below) lists the occas
   dates), decoded at build time; an occasion they lack keeps `occasions.json`'s `dates`
   (2026-2030) and has no date outside them (Holi, Diwali, Sharad Navratri, Makar Sankranti,
   Vesak, Loy Krathong and Earth Hour, until official lists are added).
-- **Delivery, without a flash.** The build writes, per language, one script
-  `/styles/t/today-<lang>-<hash>.js` (`todayScript`): the themes (deduplicated), each
-  occasion's name in the language (`occasions/i18n`, zh-TW converted from zh, else English),
-  primary template and theme, the fixed dates and the movable dates of the build's year minus
-  one to plus ten, and the code that picks and applies. Home and the calendar load it as a
-  classic script in `<head>` (blocking, same origin, its name changes with its content and
-  `/styles/t/*` is cached as immutable), so it runs before the first paint: it sets
-  `data-today` (the occasion) and `data-today-shape` (the shape language) on `<html>`, a
-  `<style>` with the theme's `--s-*` variables (light and dark sets, as a style page's
-  `styleVars`) and links to the two faces' `/styles/f/<font>.css` (`font-display: swap`, from
-  the font site). The page's head itself carries only that tag. Without JavaScript none of it
+- **Delivery, without a flash** (owner decision, 2026-11-01: a small head, one small sheet
+  per theme). Each occasion's theme is its own stylesheet, `/styles/t/<hash>/<id>.css`, and
+  a fixed-date occasion's also `/styles/t/<hash>/<MMDD>.css` (`themeSheet`; the folder is
+  named by the sheets' content and `/styles/t/*` is cached as immutable): it imports the two
+  faces' `/styles/f/<font>.css` (`font-display: swap`, from the font site), sets the theme's
+  `--s-*` variables (light and dark sets, as a style page's `styleVars`), the shape
+  language's `--today-*` variables, and for the occasion line `--today-id`, `--today-template`,
+  `--today-thumb` and `--today-name-<lang>` in every site language. 766 sheets of about
+  1.6 KB (0.8 KB compressed). Home and the calendar inline one small script in `<head>`
+  (`todayHead`, the same on every page, about 4.3 KB, 1.7 KB compressed): the sheets' folder
+  and the movable occasions of the build's year and the next (`{ year: { MMDD: id } }`), and
+  the code that picks the day's sheet (`pickToday`: a movable occasion's id, else the date's
+  `MMDD`), sets `data-today` on `<html>` and writes the sheet's `<link>` into the head with
+  `document.write`, so it is parser-inserted and render-blocking: the first frame already
+  wears the theme. The line's inline script runs after the sheet (scripts wait for the
+  sheets before them), reads its variables, sets `data-today` to the occasion's id and fills
+  the line; when no sheet answered (an unknown `?occasion=`, a day without a theme) it takes
+  `data-today` away and the page keeps the default look. Without JavaScript none of it
   happens: the default look, and no occasion line. The address `?occasion=<id>` shows that
-  occasion instead of today's (shareable; Home and the calendar both honour it, and Home's
-  browser keeps it when it rewrites the address). `?today=YYYY-MM-DD` picks another day as
-  "today", for checking; it is harmless and left in.
+  occasion's sheet instead of today's (shareable; Home and the calendar both honour it, and
+  Home's browser keeps it when it rewrites the address); the calendar applies an occasion in
+  place by adding its sheet and, once it has loaded, removing the old one.
+  `?today=YYYY-MM-DD` picks another day as "today", for checking; it is harmless and left in.
+  The site is rebuilt with every deploy; a build left a year and more old shows only the
+  fixed-date occasions until the next.
 - **The occasion line.** On Home's first page and the calendar, above the content, a band on
   the theme's surface: "Today is <occasion>" (`todayIs`), or for an occasion chosen by
   address or in the calendar "Currently showing the <occasion> template" (`showingOccasion`);
@@ -446,8 +456,9 @@ has a template: the fixed-date occasions every year and every date of the movabl
 theme to the page in place, as today's is applied, changes the line to "Currently showing
 the <occasion> template" with its Preview and Use, and puts `?occasion=<id>` in the address
 (the month shown is kept as `?month=YYYY-MM`). The movable dates for the whole range are
-fetched on the calendar only, from `/styles/t/calendar-<hash>.json` (`calendarData`: per
-occasion one entry per year, `"MMDD"` or `"MMDD,MMDD"`), never on Home.
+fetched on the calendar only, from `/styles/t/calendar-<lang>-<hash>.json` (`calendarData`:
+per occasion one entry per year, `"MMDD"` or `"MMDD,MMDD"`, and the occasions with their
+names in the language and fixed dates; about 64 KB, 11 KB compressed), never on Home.
 
 ### Live preview
 
@@ -653,7 +664,8 @@ Today's style (`apps/styles-site/tests/today.test.ts`, `today-theme.test.ts`):
 - `the theme maps to the nearest shape language`
 - `the theme's text colours meet contrast in both schemes`
 - `the overrides file corrects a derived theme`
-- `the today script is small on Home and the calendar data is not in it`
+- `an occasion's stylesheet sets the style variables in both schemes and the line's data`
+- `the head script is small and writes the theme stylesheet before the body`
 
 Browser (`e2e/styles-site/styles-site.spec.ts`, Chromium, against the built site served on
 port 4263 at `/styles/`):
@@ -691,5 +703,5 @@ port 4263 at `/styles/`):
 - `the calendar lists the occasions of a month and applies one in place, in the address`
 
 Build, also: `every preview language is copied with the preview bar`, `Home and the calendar
-load their language's today script in the head, and only the calendar its dates` (the script
-of 400 occasions is about 105 KB, 36 KB compressed; the test allows 48 KB compressed).
+carry the small today table inline, each theme is its own stylesheet, and only the calendar
+loads its dates` (the head script under 4 KB compressed, every sheet under 2 KB compressed).

@@ -929,25 +929,32 @@ test("Home wears today's style before the first paint, with the occasion line an
   await guard(page)
   await page.setViewportSize({ width: 1280, height: 800 })
   // what <html> carries when the body starts: the head's script has run by then
+  // what the page wears in the first frame: the first animation frame comes before the first paint
   await page.addInitScript(() => {
     const w = window as unknown as { atBody?: string | null }
-    new MutationObserver((records, observer) => {
-      if (document.body) {
-        w.atBody = document.documentElement.getAttribute('data-today')
-        observer.disconnect()
+    requestAnimationFrame(() => {
+      try {
+        const root = document.documentElement
+        const surface = getComputedStyle(root).getPropertyValue('--s-surface')
+        w.atBody = surface ? root.getAttribute('data-today') : 'no theme'
+      } catch (e) {
+        w.atBody = `error ${e}`
       }
-    }).observe(document, { childList: true, subtree: true })
+    })
   })
   await page.goto('/styles/?today=2027-01-14')
-  expect(await page.evaluate(() => (window as unknown as { atBody?: string }).atBody)).toBe(
-    'world-logic-day',
+  // the day's sheet (by its date) is in place in the first frame
+  expect(await page.evaluate(() => (window as unknown as { atBody?: string }).atBody)).toMatch(
+    /^(0114|world-logic-day)$/,
   )
   const root = page.locator('html')
   await expect(root).toHaveAttribute('data-today', 'world-logic-day')
-  await expect(root).toHaveAttribute(
-    'data-today-shape',
-    /^(sharp|soft|pill|ink|brutal|paper|sketchy|pixel|glass)$/,
-  )
+  expect(
+    await page.evaluate(() =>
+      getComputedStyle(document.documentElement).getPropertyValue('--today-shape').trim(),
+    ),
+  ).toMatch(/^(sharp|soft|pill|ink|brutal|paper|sketchy|pixel|glass)$/)
+
   const band = page.locator('section.today')
   await expect(band).toBeVisible()
   await expect(band.locator('.today-name')).toHaveText('Today is World Logic Day')
@@ -964,6 +971,10 @@ test("Home wears today's style before the first paint, with the occasion line an
   const face = await band.locator('.today-line').evaluate((el) => getComputedStyle(el).fontFamily)
   expect(face).not.toContain('Inter Variable')
   // an occasion in the address: shown instead, said so, kept by the browser's address
+  // an unknown occasion leaves the default look
+  await page.goto('/styles/?occasion=no-such-day')
+  expect(await root.getAttribute('data-today')).toBeNull()
+  await expect(band).toBeHidden()
   await page.goto('/styles/zh/?occasion=halloween')
   await expect(root).toHaveAttribute('data-today', 'halloween')
   await expect(band.locator('.today-name')).toContainText('万圣节')
@@ -1027,6 +1038,8 @@ test('the calendar lists the occasions of a month and applies one in place, in t
   // choosing one shows its template's style here and says so
   const before = await page.locator('html').getAttribute('data-today')
   await page.locator('.calendar-day').nth(0).locator('.calendar-occasion').first().click()
+  // the page switches once the occasion's sheet has loaded
+  await expect(page.locator('html')).not.toHaveAttribute('data-today', before!)
   const chosen = await page.locator('html').getAttribute('data-today')
   expect(chosen).not.toBeNull()
   expect(chosen).not.toBe(before)

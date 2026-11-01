@@ -14,7 +14,7 @@ import {
   absolute,
   fontSlug,
   pagePath,
-  todayScriptUrl,
+  todayHeadScript,
   type SiteLang,
 } from '../lib/data'
 import { hreflangOf, jsonLdHtml, ogLocale } from '../lib/seo'
@@ -80,7 +80,7 @@ const canonical = absolute(pathIn(lang))
   <head>
     <meta charset="utf-8" />
     <script is:inline set:html={CHROME.theme} />
-    {today && <script is:inline src={todayScriptUrl(lang)} />}
+    {today && <script is:inline set:html={todayHeadScript()} />}
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
     <title>{title}</title>

@@ -3,12 +3,12 @@
 
 interface ChineseLunarData {
   firstYear: number
-  firstNewYear: string // ISO date of 正月初一 of firstYear
+  firstNewYear: string // ISO date of the first day of the first month of firstYear
   years: string // 5 hex digits per lunar year
 }
 
 interface ChineseLunarDate {
-  year: number // lunar year, named by the Gregorian year of its 正月初一
+  year: number // lunar year, named by the Gregorian year of its first day
   month: number // 1..12
   leap: boolean
   day: number // 1..30

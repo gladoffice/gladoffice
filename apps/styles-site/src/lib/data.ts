@@ -8,7 +8,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { cardColours, cardPicture, orderStyles, pictureAt, rowOf, type Row } from './browse'
 import { defaultPreviewLang, previewCacheFile, previewSrc } from './preview.mjs'
-import { SHAPES, calendarData, movableDays, todayScript } from './today.mjs'
+import { calendarData, movableDays, themeSheet, todayHead } from './today.mjs'
 import { PAGE_SIZE, pagePath, site } from './urls'
 import {
   SITE_LANGS,
@@ -196,75 +196,67 @@ export const thumbReady = (id: string) => renderedThumbs.has(id)
 
 // --- today's style (Today's style, Delivery) -----------------------------------------------
 
-const ROLE_ORDER = ['ground', 'surface', 'text', 'muted', 'primary', 'accent', 'accent2', 'line']
-const hex6 = (c: string | undefined) => {
-  const h = (c ?? '#888888').replace('#', '').toLowerCase()
-  return h.length === 3 ? h.replace(/(.)/g, '$1$1') : h.slice(0, 6).padEnd(6, '0')
-}
-/** Home's movable days: the build's year minus one to plus ten */
-const TODAY_YEARS: [number, number] = [new Date().getFullYear() - 1, new Date().getFullYear() + 10]
-
-/** the data of a language's today script (`D` in lib/today.mjs) */
-function todayData(lang: SiteLang) {
-  const { themes, occasions, movable } = data.today
-  const fonts: [string, string][] = []
-  const fontIndex = new Map<string, number>()
-  const font = (family: string) => {
-    let i = fontIndex.get(family)
-    if (i === undefined) {
-      fontIndex.set(family, (i = fonts.length))
-      fonts.push([fontStack(family), fontSlug(family) ?? ''])
-    }
-    return i
-  }
-  const ids = occasions.map((o) => o.id)
-  return {
-    l: lang,
-    b: site(),
-    u: THUMBS_URL,
-    p: previewLink('ID', lang),
-    s: useLink('ID', lang),
-    F: fonts,
-    t: themes.map((t) => [
-      ROLE_ORDER.map((r) => hex6(t.light[r])).join(''),
-      ROLE_ORDER.map((r) => hex6(t.dark[r])).join(''),
-      font(t.display.family),
-      t.display.weight,
-      font(t.body.family),
-      t.body.weight,
-      t.radius,
-      t.control,
-      t.line,
-      SHAPES.indexOf(t.shape),
-    ]),
-    o: occasions.map((o) => [
-      o.id,
-      o.names[lang],
-      o.template,
-      o.theme,
-      o.date ? o.date.replace('-', '') : '',
-      thumbReady(o.template) ? 1 : 0,
-    ]),
-    m: movableDays(movable, ids, TODAY_YEARS),
-  }
-}
-
+/** Home's movable days: the build's year and the next */
+const TODAY_YEARS: [number, number] = [new Date().getFullYear(), new Date().getFullYear() + 1]
 const hashOf = (text: string) => createHash('sha256').update(text).digest('hex').slice(0, 10)
-let todayFileMap: Map<string, string> | undefined
-/** the files under /styles/t/: each language's today script and the calendar's dates */
-export function todayFiles(): Map<string, string> {
-  if (!todayFileMap) {
-    todayFileMap = new Map()
-    for (const lang of SITE_LANGS) {
-      const body = todayScript(todayData(lang))
-      todayFileMap.set(`today-${lang}-${hashOf(body)}.js`, body)
-    }
-    const calendar = `${JSON.stringify(calendarData(data.today.movable))}\n`
-    todayFileMap.set(`calendar-${hashOf(calendar)}.json`, calendar)
+
+let todayCache: { head: string; files: Map<string, string> } | undefined
+/**
+ * The inline head script (the same on every page) and the files under /styles/t/: each
+ * occasion's theme stylesheet, in a folder named by their content, and each language's
+ * calendar data.
+ */
+function todayBuild() {
+  if (todayCache) return todayCache
+  const { themes, occasions, movable } = data.today
+  const files = new Map<string, string>()
+  const sheets = new Map<string, string>()
+  for (const o of occasions) {
+    const t = themes[o.theme]!
+    const fonts = [...new Set([t.display.family, t.body.family].map(fontSlug).filter(Boolean))]
+    sheets.set(
+      o.id,
+      themeSheet({
+        id: o.id,
+        theme: t,
+        display: fontStack(t.display.family),
+        body: fontStack(t.body.family),
+        fonts: fonts.map((slug) => site(`f/${slug}.css`)),
+        template: o.template,
+        thumb: thumbReady(o.template),
+        names: o.names,
+      }),
+    )
   }
-  return todayFileMap
+  const folder = hashOf([...sheets].map(([id, css]) => `${id}\n${css}`).join('\n'))
+  for (const [id, css] of sheets) files.set(`${folder}/${id}.css`, css)
+  // a fixed date's sheet under its MMDD too, so the head needs no table of fixed days
+  for (const o of occasions)
+    if (o.date) files.set(`${folder}/${o.date.replace('-', '')}.css`, sheets.get(o.id)!)
+  const head = todayHead({
+    b: site(`t/${folder}/`),
+    m: movableDays(
+      movable,
+      occasions.filter((o) => !o.date).map((o) => o.id),
+      TODAY_YEARS,
+    ),
+  })
+  const dates = calendarData(movable)
+  for (const lang of SITE_LANGS) {
+    const body = `${JSON.stringify({
+      ...dates,
+      o: occasions.map((o) => [o.id, o.names[lang], o.date ? o.date.replace('-', '') : '']),
+    })}\n`
+    files.set(`calendar-${lang}-${hashOf(body)}.json`, body)
+  }
+  return (todayCache = { head, files })
 }
-const todayFile = (prefix: string) =>
-  site(`t/${[...todayFiles().keys()].find((name) => name.startsWith(prefix))!}`)
-export const todayScriptUrl = (lang: SiteLang) => todayFile(`today-${lang}-`)
-export const calendarDataUrl = () => todayFile('calendar-')
+/** the files under /styles/t/ */
+export const todayFiles = () => todayBuild().files
+/** the inline script in the head of Home and the calendar */
+export const todayHeadScript = () => todayBuild().head
+/** a language's calendar data (The calendar) */
+export const calendarDataUrl = (lang: SiteLang) =>
+  site(`t/${[...todayFiles().keys()].find((name) => name.startsWith(`calendar-${lang}-`))!}`)
+/** the thumbnail site's address, for the occasion line's picture */
+export const THUMBS_BASE = THUMBS_URL
