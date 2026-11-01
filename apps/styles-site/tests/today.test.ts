@@ -2,7 +2,10 @@
 // Today's style (docs/spec/styles-site.md, Today's style): which occasion a day shows, the
 // address, the movable dates' adapter, the theme stylesheet and the inline head script. The
 // functions tested are the ones the script carries to the browser.
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { contrast } from '../../../packages/stylepick/src/core/color'
 import {
   FIRST_DATE_ONLY,
   calendarData,
@@ -195,5 +198,42 @@ describe("today's occasion", () => {
       '<link rel="stylesheet" id="today-theme" href="/styles/t/abc/0114.css">',
     ])
     expect((fake.gladofficeToday as { id: string }).id).toBe('0114')
+  })
+})
+
+describe("today's style on form fields", () => {
+  const css = readFileSync(join(__dirname, '..', 'src', 'styles', 'site.css'), 'utf8')
+  const tokens = readFileSync(
+    join(__dirname, '..', '..', '..', 'packages', 'ui', 'src', 'tokens.css'),
+    'utf8',
+  )
+  /** a token's value in the light set (`:root`) or the dark one (`[data-theme='dark']`) */
+  const token = (name: string, dark: boolean) => {
+    const block = dark ? tokens.slice(tokens.indexOf("[data-theme='dark'] {")) : tokens
+    const hex = block.match(new RegExp(`\\s${name}:\\s*#([0-9a-f]{3,6});`))![1]!
+    return '#' + (hex.length === 3 ? [...hex].map((c) => c + c).join('') : hex)
+  }
+
+  it('fields keep the neutral surface and text under a theme, the theme only on the border', () => {
+    expect(css).toContain('--field-bg: var(--surface);')
+    expect(css).toContain('--field-fg: var(--text-primary);')
+    const rule = css.match(
+      /:root\[data-today\] :is\(\.search input, \.browse-search input, \.browse-field select, \.calendar select\) \{([^}]*)\}/,
+    )
+    expect(rule, 'the fields rule').not.toBeNull()
+    expect(rule![1]).toContain('background: var(--field-bg);')
+    expect(rule![1]).toContain('color: var(--field-fg);')
+    expect(rule![1]).not.toContain('border')
+  })
+
+  it('the neutral field text meets WCAG AA in light and dark', () => {
+    for (const dark of [false, true]) {
+      for (const bg of ['--surface', '--hover'])
+        for (const fg of ['--text-primary', '--text-secondary'])
+          expect(
+            contrast(token(fg, dark), token(bg, dark)),
+            `${fg} on ${bg} ${dark ? 'dark' : 'light'}`,
+          ).toBeGreaterThanOrEqual(4.5)
+    }
   })
 })
