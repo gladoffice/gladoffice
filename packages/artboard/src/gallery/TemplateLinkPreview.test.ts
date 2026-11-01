@@ -82,7 +82,7 @@ describe('TemplateLinkPreview', () => {
     expect(onOpen).not.toHaveBeenCalled()
   })
 
-  it("the preview names the template's styles as gallery links, with the author at the end", async () => {
+  it("the preview names the template's styles as gallery links, with the author in the facts' second column", async () => {
     const { testPickerService } = await import('../stylepicker/test-picker')
     const styled: Template = { ...template, author: 'Opus 5.5 xhigh', styles: ['woodcut'] }
     render(TemplateLinkPreview, {
@@ -96,15 +96,18 @@ describe('TemplateLinkPreview', () => {
     expect(style.getAttribute('href')).toBe('#/templates?style=woodcut')
     expect(style.className).toMatch(/cursor-pointer/)
     const row = style.closest('[data-style-row]')!
-    expect(row.className).toMatch(/justify-between/)
+    // the facts' own grid: the style in the first column, Made with in the second,
+    // aligned at the start like every other fact
+    expect(row.className).toBe(document.querySelector('dl')!.className.replace(' gap-y-2', ''))
     const author = screen.getByRole('link', { name: 'Opus 5.5 xhigh' })
-    // the style at the start, Made with at the end of the same row
     expect(row.contains(author)).toBe(true)
     expect(row.lastElementChild!.contains(author)).toBe(true)
+    expect(row.lastElementChild!.className).toMatch(/\bcol-start-2\b/)
+    expect(row.lastElementChild!.className).not.toMatch(/text-end|ms-auto/)
     expect(row.firstElementChild!.contains(style)).toBe(true)
   })
 
-  it('a template without a style shows no style, and Made with stays at the end', () => {
+  it('a template without a style shows no style, and Made with stays in the second column', () => {
     const plain: Template = { ...template, author: 'Opus 5.5 xhigh' }
     render(TemplateLinkPreview, {
       meta: plain,
@@ -117,6 +120,7 @@ describe('TemplateLinkPreview', () => {
     expect(
       row.lastElementChild!.contains(screen.getByRole('link', { name: 'Opus 5.5 xhigh' })),
     ).toBe(true)
+    expect(row.lastElementChild!.className).toMatch(/\bcol-start-2\b/)
   })
 
   it('Use this template opens once on a double click, and again after the host is done', async () => {

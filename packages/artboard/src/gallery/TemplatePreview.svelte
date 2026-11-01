@@ -244,8 +244,8 @@
         {/each}
       </dl>
       {#if styles.length || meta.author}
-        <!-- the styles at the start, Made with at the end of the same row -->
-        <div class="flex items-start justify-between gap-3 text-xs" data-style-row>
+        <!-- the styles in the first column, Made with in the second: the facts' grid -->
+        <div class="grid grid-cols-2 gap-x-3 text-xs" data-style-row>
           {#if styles.length}
             <div class="min-w-0" data-styles>
               <div class="text-ink-400">{t('Style')}</div>
@@ -261,7 +261,7 @@
             </div>
           {/if}
           {#if meta.author}
-            <div class="ms-auto min-w-0 text-end">
+            <div class="col-start-2 min-w-0" data-made-with>
               <div class="text-ink-400">{t('Made with')}</div>
               <a
                 href={galleryHref({ authors: [meta.author] })}
