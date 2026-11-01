@@ -379,6 +379,9 @@
 .gladoffice-artboard .left-\[18px\] {
     left: 18px;
   }
+.gladoffice-artboard .isolate {
+    isolation: isolate;
+  }
 .gladoffice-artboard .z-10 {
     z-index: 10;
   }

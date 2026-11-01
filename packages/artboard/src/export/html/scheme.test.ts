@@ -2,11 +2,12 @@
 // @vitest-environment jsdom
 // Light and dark in the web export (docs/spec/editors.md, Light and dark colours).
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { ArtboardDocument, ColorScheme, DocKind, ShapeElement } from '../../types'
+import type { ArtboardDocument, ColorScheme, DocKind, ShapeElement, TextElement } from '../../types'
 import { createDocument, createShape, createText } from '../../utils/factory'
 import { exportHtmlFiles } from './bundle'
-import { SCHEME_KEY, schemeExport, schemeMarkup } from './scheme'
-import { roleOfColour, useScheme } from '../../utils/scheme'
+import { SCHEME_KEY, SchemeVars, schemeExport, schemeMarkup } from './scheme'
+import { pageInScheme, roleOfColour, schemePairs, useScheme } from '../../utils/scheme'
+import { contrastRatio } from '../../utils/color'
 import { textureFill } from '../../textures/procedural'
 
 const scheme: ColorScheme = {
@@ -45,6 +46,10 @@ function site(kind: DocKind = 'site'): ArtboardDocument {
   ]
   return doc
 }
+
+/** the colours of the document's first page that differ in the other set, as variables */
+const vars = (doc: ArtboardDocument) =>
+  new SchemeVars(scheme, schemePairs(doc.pages[0]!, pageInScheme(doc.pages[0]!, scheme, 'dark')))
 
 const page = async (doc: ArtboardDocument, kind: DocKind = 'site') => {
   const files = await exportHtmlFiles(doc, kind, { scheme })
@@ -91,8 +96,13 @@ describe('web export in light and dark', () => {
     expect(out).toContain('style="color:var(--gc-text);background:#111111"')
   })
 
-  it('colours not tied to a role stay literal', async () => {
-    const html = (await page(site()))!
+  it('colours not tied to a role follow the lightness curve as variables', async () => {
+    const doc = site()
+    doc.pages[0]!.elements.push(
+      createText({ id: 'grey', text: 'Hours', color: '#bbbbbb', x: 500, y: 400, width: 200, height: 40 }),
+    )
+    const html = (await page(doc))!
+    // a vivid colour of its own stays, and so does what lies on it
     expect(html).toMatch(/#7a3e9d|rgb\(122, 62, 157\)/i)
     const at = (id: string) => {
       const tpl = document.createElement('template')
@@ -100,8 +110,58 @@ describe('web export in light and dark', () => {
       return tpl.content.querySelector(`[data-el-id="${id}"]`)!.outerHTML
     }
     expect(at('body')).toContain('var(--gc-text)')
-    // what lies on a colour of its own keeps its colours
     expect(at('on-odd')).not.toContain('var(--gc-')
+    // a pale grey outside the roles: a variable of its own, readable in the dark set
+    const name = /color:\s*var\((--gc-x\d+)\)/.exec(at('grey'))?.[1]
+    expect(name).toBeTruthy()
+    expect(html).toContain(`:root{${name}:#bbbbbb`)
+    const dark = new RegExp(`:root\\[data-theme="dark"\\]\\{[^}]*${name}:(#[0-9a-f]{6})`).exec(html)?.[1]
+    expect(dark).toBeTruthy()
+    expect(contrastRatio(dark!, '#101418')).toBeGreaterThanOrEqual(contrastRatio('#bbbbbb', '#ffffff'))
+  })
+
+  it("nav-state accents, hover fills and borders take the other scheme's colours", async () => {
+    const doc = site()
+    const nav = createText({ id: 'nav', text: 'Visit', color: '#111111', x: 500, y: 20, width: 100, height: 30 })
+    nav.navState = { style: 'color', color: '#666666' }
+    const cta = createText({ id: 'cta', text: 'Book', color: '#111111', x: 500, y: 80, width: 100, height: 30 })
+    cta.animations = [{ effect: 'hover-fill', trigger: 'hover', duration: 160, delay: 0, order: 0, params: { color: '#e8e8e8' } }] as TextElement['animations']
+    const box = createShape({ id: 'box', fill: '#ffffff', stroke: '#c0c0c0', strokeWidth: 1, x: 500, y: 150, width: 100, height: 60 } as Partial<ShapeElement>)
+    doc.pages[0]!.elements.push(nav, cta, box)
+    const html = (await page(doc))!
+    const tpl = document.createElement('template')
+    tpl.innerHTML = html.slice(html.indexOf('<body>') + 6, html.lastIndexOf('</body>'))
+    const at = (id: string) => tpl.content.querySelector(`[data-el-id="${id}"]`)!.outerHTML
+    expect(at('nav')).toMatch(/--nav-c:\s*var\(--gc-x\d+\)/)
+    // jsdom drops a style with clip-path: inset(); the fill's colour is the element's own
+    const fill = schemeMarkup(
+      '<div data-el-id="cta"><div data-motion-part="hover-fill" style="background:#e8e8e8"></div></div>',
+      roleOfColour(scheme),
+      new Set(),
+      new Set(),
+      vars(doc),
+    )
+    expect(fill).toMatch(/background:\s*var\(--gc-x\d+\)/)
+    expect(at('box')).toMatch(/stroke:\s*var\(--gc-x\d+\)/)
+  })
+
+  it('the toggle is a 44 px button in a row after the page, in the footer\'s colours', async () => {
+    const doc = site()
+    doc.pages[0]!.elements.push(
+      createShape({ id: 'foot', fill: '#f2f2f2', x: 0, y: 520, width: 800, height: 80 }),
+      createText({ id: 'foot-text', text: '(c) 2026', color: '#555555', x: 20, y: 540, width: 200, height: 30 }),
+    )
+    const html = (await page(doc))!
+    const { css } = schemeExport(scheme, 'Switch')
+    expect(css).toContain('.gc-scheme{width:44px;height:44px;')
+    expect(css).not.toContain('position:fixed')
+    // after the page's frame, never over it
+    const frameEnd = html.lastIndexOf('<div class="artboard-scale">')
+    const row = html.indexOf('<div class="gc-scheme-row"')
+    expect(row).toBeGreaterThan(frameEnd)
+    expect(html.slice(row, html.indexOf('</div>', row))).toMatch(
+      /style="background:var\(--gc-surface\);color:var\(--gc-muted\)"[^>]*><button[^>]*data-scheme-toggle/,
+    )
   })
 
   it('a texture is written in both schemes and each shows only in its own', async () => {
@@ -187,5 +247,14 @@ describe('web export in light and dark', () => {
     }
     const app = (await page(site('app'), 'app'))!
     expect(app).toContain('data-scheme-toggle')
+  })
+
+  it('a written colour map is used in place of the live conversion', async () => {
+    const doc = site()
+    const map = { [doc.pages[0]!.id]: { body: { text: { '#111111': '#abcdef' } } } }
+    const files = await exportHtmlFiles(doc, 'site', { scheme: { ...scheme, map } })
+    const html = files.get('index.html') as string
+    expect(html).toMatch(/:root\[data-theme="dark"\]\{--gc-x0:#abcdef\}/)
+    expect(html).toContain('var(--gc-x0)')
   })
 })
