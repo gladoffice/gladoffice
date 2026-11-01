@@ -115,9 +115,17 @@ body:not(.home) > .shell-bar {
   top: 0;
   z-index: 20;
 }
+/* the logo, "/" and "Styles": one link, one hover background, one focus ring */
+.brand-section {
+  gap: 7px;
+  text-decoration: none;
+}
+.brand-logo {
+  display: block;
+  flex: none;
+}
 .shell-section-slash {
   flex: none;
-  margin-inline: -16px -14px;
   color: var(--text-secondary);
   font-size: 22px;
   font-weight: 300;
@@ -125,17 +133,12 @@ body:not(.home) > .shell-bar {
 }
 .shell-section {
   flex: none;
-  padding: 5px 8px;
-  border-radius: 8px;
+  /* down to the wordmark's baseline, which sits below the logo's middle */
+  padding-top: 0.15em;
   color: var(--text);
   font-size: 16px;
   font-weight: 650;
-  text-decoration: none;
   white-space: nowrap;
-  transition: background-color 0.15s ease;
-}
-.shell-section:hover {
-  background: var(--hover);
 }
 .shell-search {
   flex: 0 1 360px;
@@ -232,11 +235,8 @@ body:not(.home) > .shell-bar {
 }
 /* a phone: the field folds to its magnifier and spans the bar while focused */
 @media (max-width: 640px) {
-  .shell-section-slash {
-    margin-inline: -8px -6px;
-  }
-  .shell-section {
-    padding-inline: 4px;
+  .brand-section {
+    gap: 5px;
   }
   .shell-search {
     flex: none;
@@ -316,31 +316,29 @@ body:not(.home) > .shell-bar {
 }
 /* the narrowest phones: the logo shows its mark only, so the bar keeps every control */
 @media (max-width: 470px) {
-  .shell-bar:has(.shell-section) .brand {
-    width: 36px;
+  .brand-section .brand-logo {
+    width: 28px;
     overflow: hidden;
   }
-  .shell-bar:has(.shell-section) .gladoffice-logo {
-    flex: none;
+  .brand-section .gladoffice-logo {
+    max-width: none;
   }
 }
 @media (max-width: 380px) {
-  .shell-bar:has(.shell-section) {
-    gap: 8px;
-    padding: 0 8px;
-  }
-  .shell-bar:has(.shell-section) .shell-tools {
-    gap: 0;
+  .brand-section {
+    gap: 3px;
+    margin-inline: -4px;
+    padding-inline: 4px;
   }
 }
-/* best effort below 320 px (quality.md, Narrow screens) */
 @media (max-width: 300px) {
-  .shell-bar:has(.shell-section) {
-    gap: 4px;
-    padding: 0 4px;
+  .brand-section .shell-section {
+    font-size: 14px;
+  }
+  .brand-section .shell-section-slash {
+    font-size: 18px;
   }
 }
-
 /* a style page's top bar wears the style (Top bar, The bar wears the style), and every other
    page's the occasion's (Today's style) */
 .style-page .shell-bar,
@@ -355,8 +353,8 @@ body:not(.home) > .shell-bar {
   --surface: var(--s-ground);
   border-bottom: 2px solid var(--s-primary);
 }
-.style-page .shell-bar :is(.icon-button, .shell-section):active,
-:root[data-today] .shell-bar :is(.icon-button, .shell-section):active {
+.style-page .shell-bar :is(.icon-button, .brand):active,
+:root[data-today] .shell-bar :is(.icon-button, .brand):active {
   background: color-mix(in srgb, var(--s-text) 20%, var(--s-surface));
 }
 .style-page .shell-bar .site-nav a[aria-current='page'],

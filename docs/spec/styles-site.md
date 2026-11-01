@@ -146,7 +146,8 @@ and sharing data of Search engines, below.
 
 - **Top bar** (owner decision, 2026-10-31). Every page opens with the main site's top bar,
   the app's own `TopBar.svelte` with the props the static About and Privacy pages give it
-  (shell.md, Top bar; site-pages.md): the GladOffice logo (to the app), the site links, the
+  (shell.md, Top bar; site-pages.md): the GladOffice logo (here merged with the style site's
+  section, below), the site links, the
   language menu, the theme switch, the About icon and the GitHub icon, identical in look and
   behaviour to `/zh/about`. It is rendered at build time by the static pages' own renderer
   (`siteChrome`, `apps/web/config/site-pages.ts`, run by `scripts/data.ts` into
@@ -171,8 +172,15 @@ and sharing data of Search engines, below.
     `navStyles`, `licences`, `openGladOffice`).
   - _The style site's section and search_ (owner decision, 2026-10-31: the style site's own
     bar is merged into the top bar). After the logo the bar names the section: a slash and
-    **Styles**, a link to the style site's home in the page language (`aria-current="page"`
-    on Home and its list pages), from `TopBar.svelte`'s `section` prop. On every style page
+    **Styles**, from `TopBar.svelte`'s `section` prop. Logo, slash and **Styles** are one
+    compact link (owner decision, 2026-11-01) to the style site's home in the page language
+    (`/styles/<lang>/`, English `/styles/`; `data-file-href` its `index.html`, as the Styles
+    site link), so the brand reads as "GladOffice / Styles": its accessible name is the style
+    site's `siteName` ("GladOffice Styles", in each language), its `title` the version, as the
+    app's logo; `aria-current="page"` on Home and its list pages; one hover background and one
+    focus ring around the whole unit. The way back to the main site is Open GladOffice among
+    the site links (and the About dialog). Only the style site passes `section`: the static
+    pages' logo still links the main site's home. On every style page
     the search box (Search, below) follows it in the bar, from the `search` snippet prop,
     which the renderer leaves as an empty slot (`data-bar-search`) that the page fills with
     the search island. On a style page the top bar sticks to the top of the window as the
@@ -184,9 +192,10 @@ and sharing data of Search engines, below.
     again when focus leaves it (Esc leaves it too). This is CSS (`:focus-within`), so it
     works before the island runs and without JavaScript. With the search in the bar the
     site links fold into their menu at 1200 px (on Home at 1050 px, as on the static
-    pages). The language menu, theme switch and About stay in the bar, and GitHub too
-    above 380 px (below, as in the app, About links the source); at 470 px and narrower the
-    logo shows its mark only. No page scrolls sideways from 320 px.
+    pages). The language menu, theme switch, About and GitHub stay in the bar at every
+    width (shell.md, Top bar; owner decision 2026-11-01); at 470 px and narrower the
+    logo shows its mark only, still followed by "/ Styles" in the same link. No page scrolls
+    sideways from 320 px (280 px best effort).
   - _The bar wears the style_ (owner decision, 2026-10-31). On a style page the top bar
     takes the style's colours in both schemes, by redefining the chrome tokens it reads
     inside `.shell-bar`: its ground the style's `surface`, its text the style's `text`, the
@@ -717,6 +726,7 @@ Build (`apps/styles-site/tests/build.test.ts`, against a built `dist-styles/`):
 - `the CSP allows the inline scripts by hash`
 - `the static home pages list every style once, with prev and next links`
 - `every page wears the main site's top bar with the Styles link current`
+- `the logo, a slash and Styles are one link to the style home in every language`
 - `the sitemaps list every page with its alternates, within the sitemap limits`
 - `every sub-category has a page in every language, listing its styles`
 - `every page has its sharing data and JSON-LD`
@@ -787,6 +797,7 @@ port 4263 at `/styles/`):
 - `the home page opens with the browser, without a hero`
 - `the top bar is the main site's: language menu, theme switch, About in place`
 - `the top bar names the style site and holds its search, folding to an icon on a phone`
+- `the brand link goes to the style site's home in the page language`
 - `a style page's top bar wears the style's colours in both schemes`
 - `the template, prompt and similar-styles sections come in order with headings of one size`
 - `a template card links to its preview and its Use link opens the template`

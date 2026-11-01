@@ -247,14 +247,51 @@ describe.skipIf(!full)('the built style site', () => {
         ).toEqual([`/styles/${lang === 'en' ? '' : `${lang}/`}`])
         // the old header and theme scripts are gone
         expect(html, file).not.toContain('data-theme-toggle')
-        // "/ Styles" after the logo; the style site's own bar is merged into the top bar
-        const header = /<header class="shell-bar">([\s\S]*?)<\/header>/.exec(html)![1]!
-        expect(header, file).toMatch(
-          new RegExp(`<a class="shell-section" href="/styles/${lang === 'en' ? '' : `${lang}/`}"`),
-        )
+        // the style site's own bar is merged into the top bar
         expect(html, file).not.toContain('class="bar"')
-        if (file === pageFile(lang, sample()[0]!.id))
+        if (file === pageFile(lang, sample()[0]!.id)) {
+          const header = /<header class="shell-bar">([\s\S]*?)<\/header>/.exec(html)![1]!
           expect(header, file).toMatch(/<div class="shell-search"[^>]*>[\s\S]*role="combobox"/)
+        }
+      }
+  })
+
+  it('the logo, a slash and Styles are one link to the style home in every language', async () => {
+    const strings = Object.fromEntries(
+      await Promise.all(
+        SITE_LANGS.map(async (lang) => [lang, (await import(`../src/i18n/${lang}.ts`)).default]),
+      ),
+    ) as Record<string, { siteName: string; navStyles: string }>
+    for (const lang of SITE_LANGS)
+      for (const [file, home] of [
+        [pageFile(lang), true],
+        [pageFile(lang, sample()[0]!.id), false],
+        [`${lang === 'en' ? '' : `${lang}/`}404.html`, false],
+      ] as const) {
+        const header = /<header class="shell-bar">([\s\S]*?)<\/header>/.exec(read(file))![1]!
+        // the header's links before its tools: only the brand
+        const start = header.slice(0, header.indexOf('<div class="shell-tools"'))
+        const anchors = [...start.matchAll(/<a\b[^>]*>/g)].map((m) => m[0])
+        expect(anchors, file).toHaveLength(1)
+        const brand = anchors[0]!
+        const href = `/styles/${lang === 'en' ? '' : `${lang}/`}`
+        expect(brand, file).toMatch(/class="brand[ "]/)
+        expect(brand, file).toContain(`href="${href}"`)
+        expect(brand, file).toContain(
+          `data-file-href="${lang === 'en' ? '' : '../'}styles/${lang === 'en' ? '' : `${lang}/`}index.html"`,
+        )
+        expect(brand, file).toContain(`aria-label="${strings[lang]!.siteName}"`)
+        expect(brand, file).toMatch(/title="GladOffice [^"]+"/)
+        expect(brand.includes('aria-current="page"'), file).toBe(home)
+        // logo, slash and "Styles" inside the one link
+        const inner = /<a\b[^>]*class="brand[^>]*>([\s\S]*?)<\/a>/.exec(start)![1]!
+        expect(inner, file).toContain('class="gladoffice-logo"')
+        expect(inner, file).toMatch(
+          /<span class="shell-section-slash" aria-hidden="true">\/<\/span>/,
+        )
+        expect(inner, file).toContain(
+          `<span class="shell-section">${strings[lang]!.navStyles}</span>`,
+        )
       }
   })
 
