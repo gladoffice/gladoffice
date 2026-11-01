@@ -1,0 +1,619 @@
+// SPDX-License-Identifier: MIT
+/**
+ * What the website template QA scan measures inside an exported page (docs/spec/quality.md,
+ * Website template QA scan). Each export is a self-contained function for `page.evaluate`:
+ * it may only use its own arguments and the page's globals.
+ */
+
+/**
+ * Scrolls through the page so scroll-triggered entrances start, jumps them to their end and
+ * pauses the loops, so screenshots of the page are stable.
+ */
+export async function settle() {
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms))
+  const H = () => document.documentElement.scrollHeight
+  for (let y = 0; y < H(); y += innerHeight * 0.7) {
+    scrollTo(0, y)
+    await wait(60)
+  }
+  scrollTo(0, H())
+  await wait(300)
+  scrollTo(0, 0)
+  await document.fonts?.ready
+  // entrances end (2.5 s at most, then jump to their end); loops stop where they are;
+  // hovers wait, idle
+  const finite = (a) => Number.isFinite(a.effect?.getComputedTiming().endTime)
+  const t0 = performance.now()
+  while (
+    performance.now() - t0 < 2500 &&
+    document.getAnimations().some((a) => a.playState === 'running' && finite(a))
+  )
+    await wait(100)
+  for (const a of document.getAnimations())
+    if (a.playState === 'running')
+      try {
+        if (finite(a)) a.finish()
+        else a.pause()
+      } catch {
+        a.pause()
+      }
+  await wait(50)
+}
+
+/** hides every text (`on`), or only the texts of target `t` (`website-qa-page.mjs` `hoverTargets`) */
+export function hideText([on, t]) {
+  let s = document.getElementById('qa-hide-style')
+  if (!s) {
+    s = document.createElement('style')
+    s.id = 'qa-hide-style'
+    s.textContent =
+      'html.qa-hide *,.qa-hide,.qa-hide *{color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important;text-decoration-color:transparent!important;caret-color:transparent!important}'
+    document.head.appendChild(s)
+  }
+  if (t === undefined || t === null) document.documentElement.classList.toggle('qa-hide', on)
+  else
+    for (const n of document.querySelectorAll(`[data-qa-label~="${t}"]`))
+      n.classList.toggle('qa-hide', on)
+}
+
+/**
+ * The page's layout: viewport and scroll width, and for every element (`data-el-id`, the
+ * export's clones left out) whether it is drawn, its box in page px, why it is not drawn,
+ * what clips or covers it; for texts their line boxes (`ink`), font size and weight and
+ * computed colour; and the page's tap targets.
+ */
+export function layoutOf() {
+  const sx = scrollX
+  const sy = scrollY
+  const vw = innerWidth
+  const de = document.documentElement
+  const page = (r) => ({ x: r.left + sx, y: r.top + sy, w: r.width, h: r.height })
+  const alpha = (c) => {
+    const m = /rgba?\(([^)]+)\)/.exec(c)
+    if (!m) return c === 'transparent' ? 0 : 1
+    const p = m[1].split(/[\s,/]+/).filter(Boolean)
+    return p.length > 3 ? parseFloat(p[3]) * (p[3].endsWith('%') ? 0.01 : 1) : 1
+  }
+  const toHex = (c) => {
+    const m = /rgba?\(([^)]+)\)/.exec(c)
+    if (!m) return null
+    const p = m[1]
+      .split(/[\s,/]+/)
+      .filter(Boolean)
+      .slice(0, 3)
+      .map(Number)
+    return '#' + p.map((v) => Math.round(v).toString(16).padStart(2, '0')).join('')
+  }
+  const clones = '.al-cta-bar,.al-acc,.al-menu'
+  const textNodes = (el) => {
+    const out = []
+    const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT)
+    for (let n = w.nextNode(); n; n = w.nextNode()) if (n.data.trim()) out.push(n)
+    return out
+  }
+  const lineBoxes = (nodes) => {
+    const out = []
+    for (const n of nodes) {
+      const r = document.createRange()
+      r.selectNodeContents(n)
+      for (const b of r.getClientRects())
+        if (b.width > 0.5 && b.height > 0.5 && out.length < 80) out.push(page(b))
+    }
+    return out
+  }
+  /** the colour a text is drawn in, and whether that colour alone draws it (`plain`) */
+  const colourOf = (n) => {
+    const cs = getComputedStyle(n)
+    let op = 1
+    for (let a = n; a && a !== de; a = a.parentElement) {
+      const s = getComputedStyle(a)
+      op *= parseFloat(s.opacity)
+      if (s.mixBlendMode !== 'normal' || s.filter !== 'none') op = -1
+      if (op < 0) break
+    }
+    const fill = cs.webkitTextFillColor
+    const plain =
+      op > 0.99 &&
+      alpha(cs.color) > 0.99 &&
+      cs.backgroundClip !== 'text' &&
+      cs.webkitBackgroundClip !== 'text' &&
+      (!fill || fill === cs.color)
+    return { hex: toHex(cs.color), plain }
+  }
+  const cut = (a, b) => {
+    const x = Math.max(a.x, b.x)
+    const y = Math.max(a.y, b.y)
+    return { x, y, w: Math.min(a.x + a.w, b.x + b.w) - x, h: Math.min(a.y + a.h, b.y + b.h) - y }
+  }
+  /** the box an element's clipping ancestors leave it (scroll containers count as open) */
+  const clipOf = (el) => {
+    let box = { x: -1e9, y: -1e9, w: 2e9, h: 2e9 }
+    // what is drawn on screen: swipe rows clip too
+    let paint = box
+    let by = null
+    let scroller = false
+    for (let n = el.parentElement; n && n !== document.body; n = n.parentElement) {
+      const cs = getComputedStyle(n)
+      // a swipe row: what runs past it is a swipe away; what clips the row clips it too,
+      // but only top and bottom
+      if (cs.overflowX === 'auto' || cs.overflowX === 'scroll') scroller = true
+      if (cs.overflowX === 'visible' && cs.overflowY === 'visible' && cs.clipPath === 'none')
+        continue
+      const r = page(n.getBoundingClientRect())
+      paint = cut(paint, r)
+      if (scroller) Object.assign(r, { x: -1e9, w: 2e9 })
+      const nb = cut(box, r)
+      if (nb.w < box.w || nb.h < box.h)
+        by =
+          n.getAttribute('data-el-id') ??
+          n.className?.toString().split(' ')[0] ??
+          n.tagName.toLowerCase()
+      box = nb
+    }
+    return { box, by, scroller, paint }
+  }
+  const shownShare = (rs, clip, swipe) => {
+    let a = 0
+    let s = 0
+    const [l, rr] = swipe ? [-1e9, 1e9] : [sx, sx + vw]
+    for (const r of rs) {
+      a += r.w * r.h
+      const w = Math.min(r.x + r.w, clip.x + clip.w, rr) - Math.max(r.x, clip.x, l)
+      const h = Math.min(r.y + r.h, clip.y + clip.h) - Math.max(r.y, clip.y)
+      if (w > 0 && h > 0) s += w * h
+    }
+    return a ? s / a : 0
+  }
+  const whyHidden = (el) => {
+    for (let n = el; n && n !== document.body; n = n.parentElement) {
+      const cs = getComputedStyle(n)
+      const name =
+        n.getAttribute('data-el-id') ??
+        n.className?.toString().split(' ')[0] ??
+        n.tagName.toLowerCase()
+      if (cs.display === 'none') return `display none on ${name}`
+      if (cs.visibility === 'hidden') return `visibility hidden on ${name}`
+      if (parseFloat(cs.opacity) < 0.05) return `opacity ${cs.opacity} on ${name}`
+      if (cs.contentVisibility === 'hidden') return `content-visibility hidden on ${name}`
+    }
+    return 'not drawn'
+  }
+  const els = []
+  const nodes = []
+  for (const el of document.querySelectorAll('[data-el-id]')) {
+    if (el.closest(clones)) continue
+    const type = el.getAttribute('data-el-type')
+    const vis = el.checkVisibility({
+      opacityProperty: true,
+      visibilityProperty: true,
+      contentVisibilityAuto: true,
+    })
+    const rec = {
+      id: el.getAttribute('data-el-id'),
+      type,
+      ...page(el.getBoundingClientRect()),
+      vis,
+      link: el.matches('a[href]') || !!el.closest('a[href]'),
+    }
+    if (!vis) rec.why = whyHidden(el)
+    const clip = clipOf(el)
+    if (clip.scroller) rec.inScroller = true
+    if (type === 'text') {
+      const tn = textNodes(el)
+      rec.text = tn
+        .map((n) => n.data)
+        .join(' ')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .slice(0, 60)
+      rec.ink = lineBoxes(tn)
+      let fs = 1e9
+      let wt = 400
+      for (const n of tn) {
+        const cs = getComputedStyle(n.parentElement)
+        if (parseFloat(cs.fontSize) < fs) {
+          fs = parseFloat(cs.fontSize)
+          wt = parseFloat(cs.fontWeight)
+        }
+      }
+      rec.fontSize = fs < 1e9 ? fs : 0
+      rec.weight = wt
+      if (tn[0]) rec.colour = colourOf(tn[0].parentElement)
+      if (rec.ink.length) {
+        rec.inkShown = Math.round(shownShare(rec.ink, clip.box, clip.scroller) * 100) / 100
+        // on screen as the page opens (a swipe row's later cards are not)
+        rec.drawn = Math.round(shownShare(rec.ink, clip.paint, false) * 100) / 100
+        // clipped: its letters run past a clipping box by more than 3 px
+        const b = rec.ink.reduce(
+          (a, r) => [
+            Math.min(a[0], r.x),
+            Math.min(a[1], r.y),
+            Math.max(a[2], r.x + r.w),
+            Math.max(a[3], r.y + r.h),
+          ],
+          [1e9, 1e9, -1e9, -1e9],
+        )
+        const c = clip.box
+        if (b[0] < c.x - 3 || b[1] < c.y - 3 || b[2] > c.x + c.w + 3 || b[3] > c.y + c.h + 3)
+          rec.clippedBy = clip.by
+      } else if (rec.text) rec.inkShown = 0
+    } else if (vis)
+      rec.inkShown = Math.round(shownShare([rec], clip.box, clip.scroller) * 100) / 100
+    if (!vis || rec.inkShown === 0) rec.clippedBy ??= clip.by
+    els.push(rec)
+    nodes.push(el)
+  }
+  // covered: what is drawn on top of a text's letters or a picture (not counting things fixed
+  // to the viewport, which cover everything once)
+  const paints = (n) => {
+    if (n.matches('img,svg,video,canvas,picture') || n.closest('svg')) return true
+    const cs = getComputedStyle(n)
+    if (cs.visibility === 'hidden' || parseFloat(cs.opacity) < 0.05) return false
+    if (alpha(cs.backgroundColor) > 0.1 || cs.backgroundImage !== 'none') return true
+    for (const c of n.childNodes) if (c.nodeType === 3 && c.data.trim()) return true
+    return false
+  }
+  const pinned = (n) => {
+    for (let a = n; a && a !== document.body; a = a.parentElement) {
+      const p = getComputedStyle(a).position
+      if (p === 'fixed' || p === 'sticky') return true
+    }
+    return false
+  }
+  const vh = innerHeight
+  for (let i = 0; i < els.length; i++) {
+    const e = els[i]
+    // a swipe row's cards are clipped by the row, not covered
+    if (!e.vis || (e.type !== 'text' && e.type !== 'image') || e.w < 2 || e.h < 2 || e.inScroller)
+      continue
+    const el = nodes[i]
+    const pts =
+      e.type === 'text'
+        ? (e.ink ?? []).slice(0, 4).map((r) => [r.x + r.w / 2, r.y + r.h / 2])
+        : [
+            [e.x + e.w / 2, e.y + e.h / 2],
+            [e.x + e.w * 0.25, e.y + e.h * 0.25],
+            [e.x + e.w * 0.75, e.y + e.h * 0.75],
+          ]
+    let hit = 0
+    let n = 0
+    let by = null
+    for (const [px, py] of pts) {
+      if (px < 0 || px > vw) continue
+      scrollTo(0, Math.max(0, py - vh / 2))
+      const x = px - scrollX
+      const y = py - scrollY
+      if (y < 0 || y > vh) continue
+      n++
+      for (const h of document.elementsFromPoint(x, y)) {
+        if (h === el || el.contains(h) || h.contains(el)) break
+        if (h.closest(clones) || !paints(h) || pinned(h)) continue
+        hit++
+        by =
+          h.getAttribute('data-el-id') ??
+          h.closest('[data-el-id]')?.getAttribute('data-el-id') ??
+          h.tagName.toLowerCase()
+        break
+      }
+    }
+    if (n && hit) {
+      e.covered = Math.round((hit / n) * 100) / 100
+      e.coveredBy = by
+    }
+  }
+  scrollTo(sx, sy)
+  // tap targets: links and buttons; a link inside a line of other text is exempt (WCAG 2.5.8)
+  const targets = []
+  for (const t of document.querySelectorAll('a[href],button,summary,[role=button]')) {
+    if (t.closest('.al-acc')) continue
+    const vis = t.checkVisibility({ opacityProperty: true, visibilityProperty: true })
+    const r = page(t.getBoundingClientRect())
+    const inline = [...(t.parentElement?.childNodes ?? [])].some(
+      (c) => c !== t && c.nodeType === 3 && c.data.trim(),
+    )
+    targets.push({
+      id:
+        t.getAttribute('data-el-id') ??
+        t.closest('[data-el-id]')?.getAttribute('data-el-id') ??
+        t.tagName.toLowerCase(),
+      vis,
+      inline,
+      ...r,
+      text:
+        (t.textContent ?? '').replace(/\s+/g, ' ').trim().slice(0, 40) ||
+        t.getAttribute('aria-label') ||
+        '',
+    })
+  }
+  return {
+    vw,
+    sw: Math.max(de.scrollWidth, document.body.scrollWidth),
+    height: Math.max(de.scrollHeight, document.body.scrollHeight),
+    els,
+    targets,
+  }
+}
+
+/**
+ * The links and buttons to hover, each tagged `data-qa-t` and its texts `data-qa-label`:
+ * its own texts, or for a shape with a link the texts drawn on it. Returns their facts and a
+ * point to hover that is on the target itself (a shape's edge, not its label).
+ */
+export function hoverTargets() {
+  const out = []
+  const toHex = (c) => {
+    const m = /rgba?\(([^)]+)\)/.exec(c)
+    if (!m) return null
+    const p = m[1].split(/[\s,/]+/).filter(Boolean)
+    return (
+      '#' +
+      p
+        .slice(0, 3)
+        .map((v) => Math.round(Number(v)).toString(16).padStart(2, '0'))
+        .join('')
+    )
+  }
+  const texts = [...document.querySelectorAll('[data-el-type="text"]')].filter(
+    (t) => !t.closest('.al-cta-bar,.al-acc'),
+  )
+  let i = 0
+  for (const t of document.querySelectorAll('a[href],button,summary,[role=button]')) {
+    if (t.closest('.al-acc')) continue
+    if (!t.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue
+    const r = t.getBoundingClientRect()
+    if (r.width < 2 || r.height < 2) continue
+    let labels =
+      t.matches('[data-el-type="text"]') || t.querySelector('[data-el-type="text"]') ? [t] : []
+    if (!labels.length && (t.textContent ?? '').trim()) labels = [t]
+    if (!labels.length) {
+      // the texts drawn on this shape: most of their box inside it
+      labels = texts.filter((x) => {
+        if (t.contains(x)) return false
+        const b = x.getBoundingClientRect()
+        const w = Math.min(b.right, r.right) - Math.max(b.left, r.left)
+        const h = Math.min(b.bottom, r.bottom) - Math.max(b.top, r.top)
+        return w > 0 && h > 0 && w * h > 0.6 * b.width * b.height
+      })
+      // its label is a link of its own: hovered as that link
+      if (labels.some((l) => l.matches('a[href]') || l.closest('a[href]'))) continue
+    }
+    const tn = labels[0]
+      ? [...labels[0].querySelectorAll('*'), labels[0]].find((n) =>
+          [...n.childNodes].some((c) => c.nodeType === 3 && c.data.trim()),
+        )
+      : null
+    const cs = tn ? getComputedStyle(tn) : null
+    t.setAttribute('data-qa-t', String(i))
+    for (const l of labels)
+      l.setAttribute('data-qa-label', `${l.getAttribute('data-qa-label') ?? ''} ${i}`.trim())
+    const text =
+      labels
+        .map((l) => l.textContent ?? '')
+        .join(' ')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .slice(0, 40) ||
+      t.getAttribute('aria-label') ||
+      ''
+    out.push({
+      i,
+      id:
+        t.getAttribute('data-el-id') ??
+        t.closest('[data-el-id]')?.getAttribute('data-el-id') ??
+        t.tagName.toLowerCase(),
+      text,
+      labelled: labels.length > 0 && labels[0] !== t,
+      fontSize: cs ? parseFloat(cs.fontSize) : 0,
+      weight: cs ? parseFloat(cs.fontWeight) : 400,
+      // the same link in either scheme (its colours aside)
+      same: [
+        t.tagName,
+        t.getAttribute('href') ?? '',
+        text,
+        Math.round(r.width),
+        Math.round(r.height),
+      ].join('|'),
+      sig: [
+        t.tagName,
+        t.getAttribute('href') ?? '',
+        text,
+        Math.round(r.width),
+        Math.round(r.height),
+        cs?.color,
+        cs?.fontSize,
+        getComputedStyle(t).backgroundColor,
+      ].join('|'),
+      colour: cs ? toHex(cs.color) : null,
+    })
+    i++
+  }
+  return out
+}
+
+/**
+ * Target `i` brought to the middle of the viewport: the box to screenshot (the target and its
+ * texts, viewport px), its texts' line boxes relative to that box, the point to hover, and a
+ * snapshot of the styles a hover changes.
+ */
+export function targetBox(i) {
+  const t = document.querySelector(`[data-qa-t="${i}"]`)
+  t.scrollIntoView({ block: 'center', inline: 'nearest' })
+  const labels = [...document.querySelectorAll(`[data-qa-label~="${i}"]`)]
+  const rects = [t.getBoundingClientRect(), ...labels.map((l) => l.getBoundingClientRect())]
+  const pad = 12
+  const x0 = Math.max(0, Math.min(...rects.map((r) => r.left)) - pad)
+  const y0 = Math.max(0, Math.min(...rects.map((r) => r.top)) - pad)
+  const x1 = Math.min(innerWidth, Math.max(...rects.map((r) => r.right)) + pad)
+  const y1 = Math.min(innerHeight, Math.max(...rects.map((r) => r.bottom)) + pad)
+  const lines = []
+  for (const l of labels) {
+    const w = document.createTreeWalker(l, NodeFilter.SHOW_TEXT)
+    for (let n = w.nextNode(); n; n = w.nextNode()) {
+      if (!n.data.trim()) continue
+      const r = document.createRange()
+      r.selectNodeContents(n)
+      for (const b of r.getClientRects())
+        if (b.width > 0.5 && b.height > 0.5)
+          lines.push({ x: b.left - x0, y: b.top - y0, w: b.width, h: b.height })
+    }
+  }
+  // a point on the target and not on its label (a shape's edge), else its middle
+  const tr = rects[0]
+  const on = (x, y) => {
+    const h = document.elementFromPoint(x, y)
+    return h && (h === t || t.contains(h))
+  }
+  const cands = [
+    [tr.left + tr.width / 2, tr.top + tr.height / 2],
+    [tr.left + 4, tr.top + tr.height / 2],
+    [tr.right - 4, tr.top + tr.height / 2],
+    [tr.left + tr.width / 2, tr.top + 4],
+    [tr.left + 4, tr.top + 4],
+  ]
+  const point = cands.find(([x, y]) => on(x, y)) ?? cands[0]
+  return {
+    clip: { x: x0, y: y0, width: Math.max(1, x1 - x0), height: Math.max(1, y1 - y0) },
+    lines,
+    point,
+  }
+}
+
+/** the styles a hover or focus changes, on the target and on its texts */
+export function styleOf(i) {
+  const t = document.querySelector(`[data-qa-t="${i}"]`)
+  const labels = [...document.querySelectorAll(`[data-qa-label~="${i}"]`)].filter((l) => l !== t)
+  const snap = (n) => {
+    const cs = getComputedStyle(n)
+    const part = (name) => {
+      const p = n.querySelector(`[data-motion-part="${name}"]`)
+      if (!p) return ''
+      const s = getComputedStyle(p)
+      return [s.clipPath, s.opacity, s.backgroundSize, s.backgroundPosition, s.transform].join(' ')
+    }
+    const txt = [...n.querySelectorAll('*'), n].find((c) =>
+      [...c.childNodes].some((x) => x.nodeType === 3 && x.data.trim()),
+    )
+    const tcs = txt ? getComputedStyle(txt) : cs
+    return {
+      color: tcs.color,
+      backgroundColor: cs.backgroundColor,
+      backgroundImage: cs.backgroundImage.slice(0, 120),
+      textDecorationLine: tcs.textDecorationLine,
+      borderBottom: cs.borderBottomWidth + ' ' + cs.borderBottomColor,
+      transform: cs.transform,
+      translate: cs.translate,
+      scale: cs.scale,
+      rotate: cs.rotate,
+      boxShadow: cs.boxShadow,
+      filter: cs.filter,
+      outline:
+        cs.outlineStyle === 'none'
+          ? 'none'
+          : `${cs.outlineStyle} ${cs.outlineWidth} ${cs.outlineColor}`,
+      fillPart: part('hover-fill'),
+      markPart: part('mark'),
+    }
+  }
+  const txt = labels[0] ?? t
+  const tn = [...txt.querySelectorAll('*'), txt].find((c) =>
+    [...c.childNodes].some((x) => x.nodeType === 3 && x.data.trim()),
+  )
+  const m = tn ? /rgba?\(([^)]+)\)/.exec(getComputedStyle(tn).color) : null
+  const p = m ? m[1].split(/[\s,/]+/).filter(Boolean) : null
+  return {
+    snaps: [t, ...labels].map(snap),
+    colour: p
+      ? '#' +
+        p
+          .slice(0, 3)
+          .map((v) => Math.round(Number(v)).toString(16).padStart(2, '0'))
+          .join('')
+      : null,
+    rect: (() => {
+      const r = t.getBoundingClientRect()
+      return { x: r.left, y: r.top, w: r.width, h: r.height }
+    })(),
+  }
+}
+
+/**
+ * In the hover or focus state of target `i`: what is drawn over its texts' letters
+ * (`elementsFromPoint`, things the target's own texts sit in left out), and the texts outside
+ * the target its box newly runs into (`before` its box at rest).
+ */
+export function stateCheck([i, before]) {
+  const t = document.querySelector(`[data-qa-t="${i}"]`)
+  const labels = [...document.querySelectorAll(`[data-qa-label~="${i}"]`)]
+  const alpha = (c) => {
+    const m = /rgba?\(([^)]+)\)/.exec(c)
+    if (!m) return c === 'transparent' ? 0 : 1
+    const p = m[1].split(/[\s,/]+/).filter(Boolean)
+    return p.length > 3 ? parseFloat(p[3]) : 1
+  }
+  const paints = (n) => {
+    if (n.matches('img,svg,video,canvas,picture') || n.closest('svg')) return true
+    const cs = getComputedStyle(n)
+    if (cs.visibility === 'hidden' || parseFloat(cs.opacity) < 0.05) return false
+    return alpha(cs.backgroundColor) > 0.1 || cs.backgroundImage !== 'none'
+  }
+  let cover = null
+  let pts = 0
+  let hits = 0
+  for (const l of labels) {
+    const w = document.createTreeWalker(l, NodeFilter.SHOW_TEXT)
+    for (let n = w.nextNode(); n; n = w.nextNode()) {
+      if (!n.data.trim()) continue
+      const r = document.createRange()
+      r.selectNodeContents(n)
+      for (const b of [...r.getClientRects()].slice(0, 3)) {
+        const own = n.parentElement
+        for (const fx of [0.25, 0.5, 0.75]) {
+          pts++
+          for (const h of document.elementsFromPoint(b.left + b.width * fx, b.top + b.height / 2)) {
+            if (h === own || own.contains(h) || h.contains(own)) break
+            if (!paints(h)) continue
+            hits++
+            cover = h.getAttribute('data-motion-part')
+              ? `${h.closest('[data-el-id]')?.getAttribute('data-el-id')} part ${h.getAttribute('data-motion-part')}`
+              : (h.getAttribute('data-el-id') ??
+                h.closest('[data-el-id]')?.getAttribute('data-el-id') ??
+                h.tagName.toLowerCase())
+            break
+          }
+        }
+      }
+    }
+  }
+  const r = t.getBoundingClientRect()
+  const hit = (a, b) =>
+    Math.min(a.x + a.w, b.right) - Math.max(a.x, b.left) > 1 &&
+    Math.min(a.y + a.h, b.bottom) - Math.max(a.y, b.top) > 1
+  const now = { x: r.left, y: r.top, w: r.width, h: r.height }
+  const bumps = []
+  for (const x of document.querySelectorAll('[data-el-type="text"]')) {
+    if (
+      labels.includes(x) ||
+      t.contains(x) ||
+      x.contains(t) ||
+      x.closest('.al-cta-bar,.al-acc,.al-menu')
+    )
+      continue
+    if (!x.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue
+    const b = x.getBoundingClientRect()
+    if (hit(now, b) && !hit(before, b)) bumps.push(x.getAttribute('data-el-id'))
+  }
+  return { cover: pts && hits / pts > 0.3 ? cover : null, bumps: bumps.slice(0, 5) }
+}
+
+/** a viewport point on no link or button, where the pointer rests between hovers */
+export function restPoint() {
+  const cands = []
+  for (let y = 0.5; y < 1; y += 0.1)
+    for (let x = 0.02; x < 1; x += 0.24)
+      cands.push([Math.round(innerWidth * x), Math.round(innerHeight * y)])
+  for (const [x, y] of cands) {
+    const h = document.elementFromPoint(x, y)
+    if (h && !h.closest('a[href],button,summary,[role=button],[data-qa-t]')) return [x, y]
+  }
+  return [1, innerHeight - 1]
+}

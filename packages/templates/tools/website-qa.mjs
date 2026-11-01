@@ -1,0 +1,501 @@
+#!/usr/bin/env node
+// SPDX-License-Identifier: MIT
+/**
+ * Website template QA scan (docs/spec/quality.md, Website template QA scan). Exports each
+ * template's website with the editor's web exporter (the render harness's `__exportHtml`,
+ * both colour schemes as the editor's export carries them), opens every page in headless
+ * Chromium and reports:
+ *
+ * - A, 320 px against 1280 and 390 px: sideways scrolling, texts, pictures and links shown at
+ *   1280 px and lost at 320 px (deliberate phone hiding listed apart), clipped text, overlaps
+ *   new at 320 px, text under 12 px, tap targets under 44 px;
+ * - B, hover and keyboard focus of every link and button (1280 and 390 px; focus at 1280):
+ *   something drawn over the text, the text's ink gone, low contrast in the state, stacked
+ *   effects that run into other texts;
+ * - C, light and dark (`prefers-color-scheme`) at 1280 and 390 px: every text's contrast with
+ *   the pixels actually drawn behind its letters (texture and picture aware).
+ *
+ * Writes `<out>/report.json`, `<out>/contact.html` (cropped screenshots per finding) and the
+ * exported pages under `<out>/<id>/site/`.
+ *
+ *   node tools/website-qa.mjs <id…> [--ids file] [--out dir] [--workers 3] [--no-hover]
+ *
+ * Set GLADOFFICE_RENDER_URL to a running render harness (packages/artboard dev/render.html);
+ * without it one is started on a free port. Run it niced on a shared machine.
+ */
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { execFileSync } from 'node:child_process'
+import { join, relative, resolve } from 'node:path'
+import { pathToFileURL } from 'node:url'
+import { PNG } from 'pngjs'
+import { TEMPLATES_ROOT, inlineAssetsForRender, withRenderPage } from './lib/browser.mjs'
+import {
+  contactSheet,
+  contrastFinding,
+  counts,
+  deliberatePhone,
+  effectsOf,
+  inkOf,
+  narrowFindings,
+  shown,
+  stateFindings,
+  unionBox,
+} from './website-qa-core.mjs'
+import {
+  hideText,
+  hoverTargets,
+  layoutOf,
+  restPoint,
+  settle,
+  stateCheck,
+  styleOf,
+  targetBox,
+} from './website-qa-page.mjs'
+
+/** the static passes: width, scheme */
+const STATIC = [
+  [1280, 'light'],
+  [1280, 'dark'],
+  [390, 'light'],
+  [390, 'dark'],
+  [320, 'light'],
+]
+/** the hover and focus passes: width, scheme (focus at 1280 px light only) */
+const HOVER = [
+  [1280, 'light'],
+  [1280, 'dark'],
+  [390, 'light'],
+]
+const HEIGHT = (w) => (w < 600 ? 800 : 900)
+/** Chromium's tallest screenshot */
+const MAX_SHOT = 16000
+const wait = (ms) => new Promise((r) => setTimeout(r, ms))
+const decode = (buf) => PNG.sync.read(buf)
+/** two same-size shots differ in more than 0.5 % of their pixels */
+function differs(a, b) {
+  let n = 0
+  for (let i = 0; i < a.data.length; i += 4)
+    if (
+      Math.abs(a.data[i] - b.data[i]) +
+        Math.abs(a.data[i + 1] - b.data[i + 1]) +
+        Math.abs(a.data[i + 2] - b.data[i + 2]) >
+      30
+    )
+      n++
+  return n > 0.005 * (a.data.length / 4)
+}
+
+function crop(img, box, pad = 16, maxH = 900) {
+  if (!box) return null
+  const x = Math.max(0, Math.floor(box.x - pad))
+  const y = Math.max(0, Math.floor(box.y - pad))
+  const w = Math.min(img.width - x, Math.ceil(box.w + 2 * pad))
+  const h = Math.min(img.height - y, Math.ceil(box.h + 2 * pad), maxH)
+  if (w < 1 || h < 1) return null
+  const out = new PNG({ width: w, height: h })
+  PNG.bitblt(img, out, x, y, w, h, 0, 0)
+  return PNG.sync.write(out)
+}
+
+/** a screenshot of the whole page (up to Chromium's limit), decoded */
+async function shot(page, height) {
+  const full = height <= MAX_SHOT
+  const buf = await page.screenshot({
+    type: 'png',
+    fullPage: full,
+    ...(full ? {} : { clip: { x: 0, y: 0, width: page.viewportSize().width, height: MAX_SHOT } }),
+    timeout: 120_000,
+  })
+  return decode(buf)
+}
+
+/**
+ * The findings of one exported page (a file or URL). `deliberate`: `deliberatePhone` of its
+ * template; `seen`: hover signatures already checked in this template (per width); `shots`:
+ * where crops go (none written without it).
+ */
+export async function scanPage(
+  browser,
+  url,
+  {
+    deliberate = new Map(),
+    seen = new Map(),
+    shots = null,
+    hover = true,
+    label = 'page',
+    stats = {},
+  } = {},
+) {
+  const findings = []
+  let n = 0
+  const save = (img, box, tag) => {
+    if (!shots || !img || !box) return null
+    const png = crop(img, box)
+    if (!png) return null
+    const file = join(shots, `${label}-${++n}-${tag}.png`)
+    writeFileSync(file, png)
+    return file
+  }
+  const add = (f, width, scheme, pics) => {
+    const out = { page: label, width, ...(scheme ? { scheme } : {}), ...f }
+    out.shots = pics.filter((p) => p.src)
+    findings.push(out)
+  }
+  const tick = (k, t) =>
+    (stats[k] = Math.round(((stats[k] ?? 0) + (Date.now() - t) / 1000) * 10) / 10)
+  const t0 = Date.now()
+  const layouts = {}
+  const images = {}
+  for (const [w, scheme] of STATIC) {
+    const ctx = await browser.newContext({
+      viewport: { width: w, height: HEIGHT(w) },
+      colorScheme: scheme,
+      reducedMotion: 'reduce',
+      deviceScaleFactor: 1,
+    })
+    const page = await ctx.newPage()
+    page.on('pageerror', () => {})
+    await page.goto(url, { waitUntil: 'load', timeout: 120_000 })
+    await page.evaluate(settle)
+    const lay = await page.evaluate(layoutOf)
+    const vis = await shot(page, lay.height)
+    if (scheme === 'light') layouts[w] = lay
+    images[`${w}-${scheme}`] = vis
+    if (w !== 320) {
+      await page.evaluate(hideText, [true])
+      await wait(30)
+      const hid = await shot(page, lay.height)
+      for (const e of lay.els) {
+        if (e.type !== 'text' || !shown(e, lay.vw) || !e.ink?.length || (e.drawn ?? 1) < 0.9)
+          continue
+        const f = contrastFinding(e, inkOf(vis, hid, e.ink))
+        if (f)
+          add(
+            {
+              ...f,
+              id: e.id,
+              text: e.text,
+              fontSize: Math.round(e.fontSize * 10) / 10,
+              box: unionBox(e.ink),
+            },
+            w,
+            scheme,
+            [],
+          )
+      }
+      stats.texts = (stats.texts ?? 0) + lay.els.filter((e) => e.type === 'text').length
+    }
+    await ctx.close()
+  }
+  // the static findings' crops
+  // the same contrast finding in light and dark (a page the scheme does not change) is one
+  const light = new Map(
+    findings.filter((f) => f.scheme === 'light').map((f) => [`${f.kind}|${f.id}|${f.width}`, f]),
+  )
+  for (let i = findings.length - 1; i >= 0; i--) {
+    const f = findings[i]
+    const l = f.scheme === 'dark' && light.get(`${f.kind}|${f.id}|${f.width}`)
+    if (l && Math.abs(l.ratio - f.ratio) < 0.05) {
+      l.scheme = 'light, dark'
+      findings.splice(i, 1)
+    }
+  }
+  for (const f of findings)
+    f.shots = [
+      {
+        src: save(images[`${f.width}-${f.scheme.split(',')[0]}`], f.box, f.kind),
+        label: `${f.width} px ${f.scheme}`,
+      },
+    ].filter((s) => s.src)
+  // a page the dark scheme leaves as it is: its scheme switch does nothing
+  const [a, b] = [images['1280-light'], images['1280-dark']]
+  if (a && b && a.width === b.width) {
+    let same = 0
+    const n = Math.min(a.data.length, b.data.length)
+    for (let i = 0; i < n; i += 4)
+      if (
+        Math.abs(a.data[i] - b.data[i]) +
+          Math.abs(a.data[i + 1] - b.data[i + 1]) +
+          Math.abs(a.data[i + 2] - b.data[i + 2]) <
+        24
+      )
+        same++
+    const share = same / (n / 4)
+    if (share > 0.97)
+      add(
+        { kind: 'dark-unchanged', id: null, same: Math.round(share * 1000) / 1000 },
+        1280,
+        'dark',
+        [],
+      )
+  }
+  tick('staticSeconds', t0)
+  const t1 = Date.now()
+  for (const f of narrowFindings(layouts[1280], layouts[390], layouts[320], deliberate)) {
+    const pics = [{ src: save(images['320-light'], f.box, f.kind), label: '320 px' }]
+    if (f.box1280)
+      pics.push({ src: save(images['1280-light'], f.box1280, `${f.kind}-1280`), label: '1280 px' })
+    add(f, 320, null, pics)
+  }
+  if (hover)
+    for (const [w, scheme] of HOVER) {
+      const ctx = await browser.newContext({
+        viewport: { width: w, height: HEIGHT(w) },
+        colorScheme: scheme,
+        deviceScaleFactor: 1,
+      })
+      const page = await ctx.newPage()
+      page.on('pageerror', () => {})
+      await page.goto(url, { waitUntil: 'load', timeout: 120_000 })
+      await page.evaluate(settle)
+      const done = seen.get(`${w}-${scheme}`) ?? new Set()
+      seen.set(`${w}-${scheme}`, done)
+      const targets = (await page.evaluate(hoverTargets)).filter((t) => !done.has(t.sig))
+      // keyboard focus shows its ring once a key was pressed
+      await page.keyboard.press('Tab')
+      await page.evaluate(() => document.activeElement?.blur())
+      // a target whose hover changes nothing (at 1280 px light, first) is not hovered again
+      const changed = seen.get('changed') ?? new Map()
+      seen.set('changed', changed)
+      for (const t of targets) {
+        done.add(t.sig)
+        if (changed.get(t.same) === false) continue
+        const box = await page.evaluate(targetBox, t.i)
+        if (!box.lines.length) continue
+        stats[`hovered${w}${scheme}`] = (stats[`hovered${w}${scheme}`] ?? 0) + 1
+        const rest = await page.evaluate(restPoint)
+        await page.mouse.move(rest[0], rest[1])
+        await wait(260)
+        const clip = box.clip
+        const s0 = await page.evaluate(styleOf, t.i)
+        const v0 = decode(await page.screenshot({ clip, type: 'png' }))
+        await page.evaluate(hideText, [true, t.i])
+        const h0 = decode(await page.screenshot({ clip, type: 'png' }))
+        await page.evaluate(hideText, [false, t.i])
+        const m0 = inkOf(v0, h0, box.lines)
+        const states = [['hover', () => page.mouse.move(box.point[0], box.point[1])]]
+        if (w === 1280 && scheme === 'light')
+          states.push([
+            'focus',
+            () =>
+              page.evaluate(
+                (i) => document.querySelector(`[data-qa-t="${i}"]`).focus({ preventScroll: true }),
+                t.i,
+              ),
+          ])
+        for (const [state, enter] of states) {
+          await enter()
+          await wait(360)
+          const s1 = await page.evaluate(styleOf, t.i)
+          const chk = await page.evaluate(stateCheck, [t.i, s0.rect])
+          const v1 = decode(await page.screenshot({ clip, type: 'png' }))
+          await page.evaluate(hideText, [true, t.i])
+          const h1 = decode(await page.screenshot({ clip, type: 'png' }))
+          await page.evaluate(hideText, [false, t.i])
+          const m1 = inkOf(v1, h1, box.lines)
+          const effects = effectsOf(s0.snaps, s1.snaps)
+          if (state === 'hover' && !changed.has(t.same))
+            changed.set(t.same, effects.length > 0 || differs(v0, v1))
+          const fs = stateFindings(
+            state,
+            {
+              ...t,
+              colour: { hex: s0.colour, plain: true },
+              colourAfter: { hex: s1.colour, plain: true },
+            },
+            m0,
+            m1,
+            chk.cover,
+            effects,
+            chk.bumps,
+          )
+          for (const f of fs) {
+            const b = { x: 0, y: 0, w: clip.width, h: clip.height }
+            add(f, w, scheme, [
+              { src: save(v0, b, `${f.kind}-rest`), label: 'at rest' },
+              { src: save(v1, b, `${f.kind}-${state}`), label: state },
+            ])
+          }
+          // the next target rests the pointer first; focus needs the hover gone now
+          if (state === 'hover' && states.length > 1) {
+            await page.mouse.move(rest[0], rest[1])
+            await wait(260)
+          } else if (state === 'focus') await page.evaluate(() => document.activeElement?.blur())
+        }
+      }
+      await ctx.close()
+    }
+  tick('hoverSeconds', t1)
+  // a focus finding that repeats the hover one is folded into it
+  const hovered = new Map(
+    findings
+      .filter((f) => f.state === 'hover')
+      .map((f) => [`${f.kind}|${f.id}|${f.width}|${f.scheme}`, f]),
+  )
+  const out = findings.filter((f) => {
+    const h = f.state === 'focus' && hovered.get(`${f.kind}|${f.id}|${f.width}|${f.scheme}`)
+    if (!h) return true
+    h.state = 'hover, focus'
+    h.shots.push(...f.shots.slice(1))
+    return false
+  })
+  // a text with the same contrast finding at 1280 and 390 px is listed once
+  const key = (f) => `${f.kind}|${f.id}|${f.scheme}|${f.state ?? ''}`
+  const at1280 = new Set(out.filter((f) => f.width === 1280).map(key))
+  return out.filter((f) => f.width !== 390 || !at1280.has(key(f)) || f.kind.startsWith('lost'))
+}
+
+/** the same finding on several pages (the export's own controls, a shared header) listed once */
+function onePerTemplate(findings) {
+  const first = new Map()
+  return findings.filter((f) => {
+    const k = [f.kind, f.id, f.text, f.width, f.scheme, f.state].join('|')
+    const had = first.get(k)
+    if (!had) {
+      first.set(k, f)
+      return true
+    }
+    had.pages = [...(had.pages ?? [had.page]), f.page]
+    return false
+  })
+}
+
+/** one template: export, every page scanned */
+async function scanTemplate(browser, harness, id, scheme, out, hover) {
+  const t0 = Date.now()
+  const template = JSON.parse(readFileSync(join(TEMPLATES_ROOT, 'templates', `${id}.json`), 'utf8'))
+  if (template.category !== 'website')
+    return { id, error: `not a website (${template.category})`, findings: [] }
+  const tin = inlineAssetsForRender(template)
+  tin.kind = 'site'
+  const { pages, names } = await harness.evaluate(
+    ([t, s]) => window.__exportHtml(t, s ? { scheme: s } : {}),
+    [tin, scheme],
+  )
+  const site = join(out, id, 'site')
+  const shots = join(out, id, 'shots')
+  mkdirSync(site, { recursive: true })
+  mkdirSync(shots, { recursive: true })
+  pages.forEach((html, i) => writeFileSync(join(site, names[i]), html))
+  const deliberate = deliberatePhone(template)
+  const seen = new Map()
+  const findings = []
+  const timing = {}
+  const stats = {}
+  for (const name of names) {
+    const p0 = Date.now()
+    findings.push(
+      ...(await scanPage(browser, pathToFileURL(join(site, name)).href, {
+        deliberate,
+        seen,
+        shots,
+        hover,
+        stats,
+        label: name.replace(/\.html$/, ''),
+      })),
+    )
+    timing[name] = Math.round((Date.now() - p0) / 100) / 10
+  }
+  const kept = onePerTemplate(findings)
+  for (const f of kept) for (const s of f.shots) s.src = relative(out, s.src)
+  return {
+    id,
+    pages: names,
+    seconds: Math.round((Date.now() - t0) / 100) / 10,
+    timing,
+    stats,
+    findings: kept,
+  }
+}
+
+async function main() {
+  const args = process.argv.slice(2)
+  const opt = (k, d) => {
+    const i = args.indexOf(k)
+    return i >= 0 ? args.splice(i, 2)[1] : d
+  }
+  const idsFile = opt('--ids')
+  const out = resolve(opt('--out', join(TEMPLATES_ROOT, '.render', 'website-qa')))
+  const workers = Math.max(1, Number(opt('--workers', 1)))
+  const hover = !args.includes('--no-hover')
+  const ids = args
+    .filter((a) => !a.startsWith('--'))
+    .map((a) =>
+      a
+        .split('/')
+        .pop()
+        .replace(/\.json$/, ''),
+    )
+  if (idsFile) ids.push(...readFileSync(idsFile, 'utf8').split(/\s+/).filter(Boolean))
+  if (!ids.length) {
+    console.error('usage: website-qa.mjs <id…> [--ids file] [--out dir] [--workers 3] [--no-hover]')
+    process.exit(2)
+  }
+  mkdirSync(out, { recursive: true })
+  const schemes = {}
+  for (let i = 0; i < ids.length; i += 200)
+    Object.assign(
+      schemes,
+      JSON.parse(
+        execFileSync(
+          'bun',
+          [join(TEMPLATES_ROOT, 'tools', 'lib', 'website-schemes.ts'), ...ids.slice(i, i + 200)],
+          { encoding: 'utf8', maxBuffer: 1 << 26 },
+        ),
+      ),
+    )
+  const results = []
+  const queue = [...ids]
+  const t0 = Date.now()
+  await withRenderPage(async (first) => {
+    const browser = first.context().browser()
+    const url = first.url()
+    const worker = async (k) => {
+      let harness = first
+      if (k) {
+        harness = await browser.newPage()
+        await harness.goto(url)
+        await harness.waitForFunction(() => typeof window.__exportHtml === 'function', null, {
+          timeout: 60_000,
+        })
+      }
+      while (queue.length) {
+        const id = queue.shift()
+        let r
+        try {
+          r = await scanTemplate(browser, harness, id, schemes[id], out, hover)
+        } catch (e) {
+          r = { id, error: String(e?.message ?? e).slice(0, 500), findings: [] }
+        }
+        results.push(r)
+        const c = r.findings.filter(counts).length
+        console.log(
+          `${r.error ? '✗' : c ? '•' : '✓'} ${id}${r.error ? `: ${r.error}` : `: ${c} finding(s), ${r.seconds} s`}`,
+        )
+        writeFileSync(
+          join(out, 'report.json'),
+          JSON.stringify(
+            { seconds: Math.round((Date.now() - t0) / 1000), templates: results },
+            null,
+            1,
+          ),
+        )
+      }
+    }
+    await Promise.all(Array.from({ length: workers }, (_, k) => worker(k)))
+  })
+  results.sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id))
+  const report = { seconds: Math.round((Date.now() - t0) / 1000), templates: results }
+  writeFileSync(join(out, 'report.json'), JSON.stringify(report, null, 1))
+  writeFileSync(join(out, 'contact.html'), contactSheet(report))
+  const tally = {}
+  for (const r of results) for (const f of r.findings) tally[f.kind] = (tally[f.kind] ?? 0) + 1
+  console.log(
+    Object.entries(tally)
+      .map(([k, v]) => `${k} ${v}`)
+      .join(', ') || 'no findings',
+  )
+  console.log(`report: ${join(out, 'report.json')}\ncontact sheet: ${join(out, 'contact.html')}`)
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1]).href) await main()
