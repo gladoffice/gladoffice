@@ -2098,6 +2098,52 @@ tablet and phone`, `ungrouping hands the group's effect to its children`, `ungro
 gives each child its part of a members effect`, `effects that followed the group follow
 its first child`, `undo restores the group`, `ungrouping real templates moves nothing`.
 
+### Layers panel (Design, Website & App, Slides)
+
+Owner goal, 2026-11-01: elements inside groups are edited without ungrouping. The Layers
+tab (`components/panels/LayersPanel.svelte`, its model in `components/panels/layersTree.ts`)
+shows the open page as a tree, as Figma and Photoshop do.
+
+- **Tree.** One row per element, the topmost first; a group's children follow it, indented
+  one step, also topmost first. A group with children has a chevron that expands or
+  collapses it (all groups start collapsed). Each row shows the element's type icon and its
+  name (its own name, else its text or kind). A group with auto layout is a **layout frame**
+  (owner decision, 2026-11-01; UI only, the model is unchanged): its icon is a stack of
+  rows (column) or columns (row), with the title "Layout frame".
+- **Selecting.** A click on a row selects that element on the canvas at any depth; Ctrl
+  (⌘ on a Mac) adds or removes it; Shift selects the shown rows from the last clicked one to
+  this one. A row picked in the panel scrolls the canvas to the element when it is not in
+  view (the zoom is kept). Selecting on the canvas (or by Find) expands every group around
+  the selection and scrolls the panel to its first row.
+- **Keyboard** (`role="tree"`, one focusable row): ↑/↓ move through the rows, Home/End go
+  to the first and last, → expands a group (then goes to its first child), ← collapses it
+  (then goes to its parent), Enter selects the row (Ctrl/⌘+Enter adds it, Shift+Enter
+  selects the range), Alt+↑/↓ moves the element one place up or down among its siblings.
+  Keys handled by the tree never reach the canvas (the arrows do not nudge).
+- **Rename** by double-click on the name (Enter keeps it, Escape cancels, empty restores the
+  automatic name). **Hide** and **Lock** toggle the element's `hidden` and `locked` per row
+  (shown on hover, always when set or on touch).
+- **Reorder** by dragging rows: a row (or the selected rows when it is one of them and they
+  share a parent) moves above or below another row **of the same parent**, one undo step
+  (`setElementOrder(ids, parentId)`). In a layout frame that is the flow order. Moving an
+  element into or out of a group is not offered: no model op re-parents an element with its
+  place kept yet.
+- **Large pages.** Only the rows in view (and a few around them) are drawn, and collapsed
+  groups are not walked, so a website page with over a thousand elements scrolls and expands
+  smoothly. Rows are 28 px high, 44 px with a coarse pointer (touch). Colours come from the
+  editor's tokens; a focused row shows the focus ring.
+
+Acceptance (`components/panels/layersTree.test.ts`): `the tree lists the topmost element
+first and a group's children under it`, `a collapsed group hides its children`, `revealing
+an element expands every group around it`, `revealing what is already shown keeps the same
+set`, `shift selects the shown rows between the anchor and the row`, `moving rows keeps them
+among their siblings`, `only the rows in view are drawn`, `the panel scrolls only to a row out
+of view`, `the canvas pans only to an element out of view`; (`store/editorStore.test.ts`)
+`setElementOrder orders a group's children`; (`e2e/web/layers-tree.spec.ts`, a website
+template) `the Layers panel reveals a deeply nested text selected on the page`, `a text
+picked in the Layers tree is selected on the canvas`, `dragging a row reorders it among its
+siblings`.
+
 ### Draw tab (Design, Website & App, Slides)
 
 The Draw panel arms a pen, a highlighter or the eraser (`ui.pen`); a drag on the canvas

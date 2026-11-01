@@ -406,6 +406,7 @@ export default {
   'Links to any website — edit the link in the toolbar':
     'ลิงก์ไปยังเว็บไซต์ใดก็ได้ — แก้ไขลิงก์ได้ในแถบเครื่องมือ',
   'No elements yet': 'ยังไม่มีองค์ประกอบ',
+  'Layout frame': 'เฟรมเค้าโครง',
   Show: 'แสดง',
   Hide: 'ซ่อน',
   'Page {n}': 'หน้า {n}',
