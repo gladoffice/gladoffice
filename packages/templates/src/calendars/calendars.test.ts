@@ -51,25 +51,47 @@ describe('calendars 1901-2100', () => {
     for (const [id, years] of Object.entries(vectors))
       for (let y = 1901; y <= 2100; y++)
         expect(occasionDates(data, id, y), `${id} ${y}`).toEqual(years[y] ?? [])
-    // every movable occasion has its series but seven that need official lists (TODO.md)
+    // every movable occasion has its series
     const movable = (readOccasions() as { id: string; dates?: object }[]).filter((o) => o.dates)
-    expect(
-      movable
-        .map((o) => o.id)
-        .filter((id) => !data.occasions[id])
-        .sort(),
-    ).toEqual([
-      'diwali',
-      'earth-hour',
-      'holi',
-      'loy-krathong',
-      'makar-sankranti',
-      'sharad-navratri',
-      'vesak',
-    ])
-    for (const o of readOccasions() as { id: string; dates?: Record<string, string[]> }[])
-      if (o.dates && data.occasions[o.id])
-        for (const [y, list] of Object.entries(o.dates))
+    expect(movable.map((o) => o.id).filter((id) => !data.occasions[id])).toEqual([])
+    // the vocabulary's 2026-2030 dates agree with the data up to the occasion's last year
+    // in it; after that (Vesak: the UN publishes its date each spring) they are provisional
+    for (const o of readOccasions() as { id: string; dates?: Record<string, string[]> }[]) {
+      if (!o.dates) continue
+      let last = data.to
+      while (last > data.from && occasionDates(data, o.id, last).length === 0) last--
+      for (const [y, list] of Object.entries(o.dates))
+        if (Number(y) <= last)
           expect(occasionDates(data, o.id, Number(y)), `${o.id} ${y}`).toEqual(list)
+    }
+  })
+
+  it('the seven occasions from official lists start in their first year and leave doubtful years out', () => {
+    const data = read('occasion-dates-1901-2100.json')
+    const has = (id: string, y: number) => occasionDates(data, id, y).length > 0
+    const first = (id: string) => {
+      let y = data.from
+      while (y <= data.to && !has(id, y)) y++
+      return y
+    }
+    // Earth Hour 2007 (Sydney) - 2030 (WWF's published list)
+    expect(first('earth-hour')).toBe(2007)
+    expect(occasionDates(data, 'earth-hour', 2025)).toEqual(['03-22'])
+    expect(has('earth-hour', 2031)).toBe(false)
+    // Vesak: the UN's published dates, 2003-2026, none where the UN date is unknown
+    expect(first('vesak')).toBe(2003)
+    expect(occasionDates(data, 'vesak', 2015)).toEqual(['06-01'])
+    expect(occasionDates(data, 'vesak', 2026)).toEqual(['05-01'])
+    for (const y of [2004, 2005, 2008, 2009, 2011, 2027])
+      expect(has('vesak', y), `vesak ${y}`).toBe(false)
+    // Loy Krathong 1914-2100 without the years whose extra month is in doubt
+    expect(first('loy-krathong')).toBe(1914)
+    for (const y of [1944, 2042, 2061, 2066, 2074, 2077, 2082, 2085, 2096])
+      expect(has('loy-krathong', y), `loy-krathong ${y}`).toBe(false)
+    expect(occasionDates(data, 'loy-krathong', 2015)).toEqual(['11-25'])
+    // the panchang festivals cover the whole range (Government of India: Diwali 2024 on 31 October)
+    for (const id of ['holi', 'diwali', 'sharad-navratri', 'makar-sankranti'])
+      expect([first(id), has(id, 2100)], id).toEqual([1901, true])
+    expect(occasionDates(data, 'diwali', 2024)).toEqual(['10-31'])
   })
 })
