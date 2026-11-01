@@ -4,9 +4,9 @@ import { expect, test, type Page } from '@playwright/test'
 import { resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { SITE_DICTIONARIES } from '../../apps/web/site'
-import { htmlLang, type Lang } from '@gladoffice/i18n'
+import { htmlLang, LANGS, type Lang } from '@gladoffice/i18n'
 
-const siteLanguages: Lang[] = ['en', 'fr', 'zh', 'zh-TW', 'de', 'es', 'ja', 'ko']
+const siteLanguages: Lang[] = [...LANGS]
 
 async function checkExternalAnchors(page: Page): Promise<void> {
   const links = await page
@@ -120,7 +120,7 @@ const pages = siteLanguages.flatMap((lang) =>
   })),
 )
 
-test('About, Privacy and Licences open in every approved page language with no third-party request', async ({
+test('About, Privacy and Licences open in every page language with no third-party request', async ({
   page,
   baseURL,
 }) => {

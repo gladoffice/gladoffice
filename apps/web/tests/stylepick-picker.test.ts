@@ -2,6 +2,7 @@
 // The picker adapter (docs/spec/editors.md, Style picker): stylepick's picker entry
 // over its static data, the files the build writes (tools/engine/build-static.ts).
 import { describe, expect, it, vi } from 'vitest'
+import type { Lang } from '@gladoffice/i18n'
 import { browsePath, descriptionPath, searchPath } from '@gladoffice/stylepick/picker'
 import { staticFiles } from '../../../packages/stylepick/tools/engine/build-static'
 import { categoryId, filterCards } from '../../../packages/artboard/src/stylepicker/filter'
@@ -100,7 +101,7 @@ describe('the picker adapter', () => {
     // zh-TW is served; a language without descriptions reads nothing and shows none
     expect(await picker.describe('bauhaus', 'zh-TW')).toMatch(/[\u4e00-\u9fff]/)
     read.mockClear()
-    expect(await picker.describe('bauhaus', 'ru')).toBeUndefined()
+    expect(await picker.describe('bauhaus', 'xx' as Lang)).toBeUndefined()
     expect(await picker.describe('no-such-style', 'en')).toBeUndefined()
     expect(read).toHaveBeenCalledTimes(1)
   })

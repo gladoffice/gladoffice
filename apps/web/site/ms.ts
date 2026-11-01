@@ -1,0 +1,177 @@
+// SPDX-License-Identifier: Apache-2.0
+import type { SiteStrings } from './en'
+
+export default {
+  // shared
+  openApp: 'Buka GladOffice',
+  navAbout: 'Perihal',
+  navPrivacy: 'Privasi',
+  navLicenses: 'Lesen',
+  navStyles: 'Gaya',
+  opensInNewTab: 'dibuka dalam tab baharu',
+
+  // Not found (404.html)
+  notFoundTitle: 'Halaman tidak ditemukan',
+  notFoundText: 'Tiada apa-apa di alamat ini. Pautan mungkin sudah lapuk atau tersalah taip.',
+
+  // About
+  aboutTitle: 'Perihal GladOffice',
+  aboutDescription:
+    'GladOffice ialah suite pejabat percuma yang berjalan dalam pelayar anda tanpa akaun. Fail anda kekal pada peranti anda.',
+  aboutIntro: 'GladOffice ialah suite pejabat percuma yang berjalan dalam pelayar anda.',
+  aboutApps:
+    'Ia menyediakan dokumen, hamparan, persembahan, PDF, reka bentuk, model contoh laman web dan apl, serta kod dan teks.',
+  aboutNoAccount: 'Akaun tidak diperlukan.',
+  aboutOffline: 'Berfungsi di luar talian.',
+  aboutLocal: 'Fail anda kekal pada peranti anda.',
+  aboutFormats: 'Membuka dan menyimpan fail Word, Excel, PowerPoint dan PDF.',
+  aboutAi: 'AI pilihan dengan penyedia anda sendiri.',
+  versionHeading: 'Versi',
+  version: 'Versi {version}',
+  licensesPointer: 'Kod sumber, lesen dan kebenaran: {licenses}.',
+  connectorPointer:
+    'Alat AI pada komputer anda, seperti Claude Code atau Codex, boleh berfungsi dalam GladOffice melalui {connector}.',
+  licenseLink: 'Lesen',
+  thirdPartyNotices: 'Notis pihak ketiga',
+  noticeLink: 'Notis',
+  converterText:
+    'Penukar pilihan membuka dan menyimpan fail Office dan OpenDocument yang lebih lama (doc, xls, ppt, odt, ods, odp dan rtf) menggunakan LibreOffice, yang dibina untuk WebAssembly dan dilesenkan di bawah Mozilla Public License 2.0. Kod sumbernya: {libreoffice}. Perubahan yang kami buat padanya dan skrip yang membinanya: {buildScripts}.',
+  contactHeading: 'Hubungi kami',
+  contactText: 'Soalan dan cadangan dialu-alukan di {email}.',
+  privacyPointer: 'Cara GladOffice mengendalikan data anda: {privacy}.',
+
+  // Licences & credits
+  licensesTitle: 'Lesen & penghargaan',
+  licensesDescription:
+    'Lesen, kebenaran dan penghargaan untuk GladOffice, pustakanya dan karya yang anda hasilkan dengannya.',
+  openSourceHeading: 'Sumber terbuka',
+  openSourceText:
+    'GladOffice ialah perisian sumber terbuka di bawah lesen Apache-2.0: {license}. Kod sumber: {github}. Komponen pihak ketiga mengekalkan lesen masing-masing.',
+  ownershipHeading: 'Fail anda milik anda',
+  ownershipText:
+    'Dokumen dan karya lain yang anda hasilkan ialah milik anda sendiri. Kami tidak menuntut sebarang hak terhadapnya.',
+  permissionHeading: 'Kebenaran tambahan di samping lesen Apache-2.0',
+  permissionText:
+    'Selain lesen MIT, dokumen, slaid, laman, video, muzik dan karya lain yang anda hasilkan menggunakan templat, gambar, ikon, muzik dan bunyi GladOffice boleh digunakan untuk apa-apa tujuan, termasuk kegunaan komersial, tanpa pengiktirafan dan tanpa menyertakan sebarang notis lesen.',
+  permissionScope:
+    'Kebenaran ini berkaitan dengan karya anda. Fon dan komponen pihak ketiga mengekalkan lesen masing-masing.',
+  templatesHeading: 'Templat',
+  templatesText: 'Templat GladOffice dihasilkan oleh penyumbangnya dengan bantuan AI.',
+  templatesGallery:
+    'Templat laman web dalam koleksi TheGallery diadaptasi daripada TheGallery hasil karya Kyle Provost (lesen MIT, hak cipta 2026 Kyle Provost), yang juga dihasilkan dengan bantuan AI. Semua templat dilesenkan di bawah MIT, dengan kebenaran tambahan di atas untuk karya yang anda hasilkan menggunakannya.',
+  picturesHeading: 'Gambar',
+  picturesText:
+    'Gambar GladOffice dihasilkan oleh penyumbangnya dengan bantuan AI dan diserahkan kepada domain awam di bawah CC0 1.0 Universal.',
+  picturesGallery:
+    'Gambar dalam templat laman web TheGallery diambil daripada kod laman-laman itu sendiri dan dilesenkan di bawah MIT: TheGallery, hak cipta 2026 Kyle Provost. Terima kasih. Butiran penghargaan dan lesen selengkapnya terdapat dalam {notice}.',
+  iconsHeading: 'Ikon',
+  iconsText:
+    'Phosphor Icons ialah pustaka ikon pihak ketiga di bawah lesen MIT. Lesen penuhnya terdapat dalam {notices}.',
+  fontsHeading: 'Fon',
+  fontsText:
+    'Semua keluarga fon yang disertakan dalam GladOffice dilesenkan di bawah SIL Open Font License (OFL) atau Apache 2.0. Fon tersebut dibenarkan untuk dibenamkan dalam dokumen. Nama Fon Terpelihara dan sebarang penamaan semula setempat didokumenkan dalam {notice} dan dalam lesen fon yang terdapat dalam {notices}. Fail fon OFL tidak boleh dijual sebagai produk tersendiri.',
+  musicHeading: 'Muzik dan bunyi',
+  musicIntro:
+    'Muzik dan bunyi dalam GladOffice disimpan sebagai skor atau sebagai parameter sintesis dalam kod, bukan sebagai rakaman.',
+  musicScores:
+    'Fail .gladmusic menyimpan data not: not, irama dan pilihan alat muzik. Fail skor bagi karya asal serta karya klasik berada di bawah CC0 1.0 Universal; lihat {scoreLicense}.',
+  musicSources:
+    'Skor klasik berasal daripada bahan cetak dalam domain awam serta versi berkod di bawah CC0 atau dalam domain awam. Terima kasih kepada OpenScore, PDMX, Mutopia dan sumber lain yang disenaraikan dalam {notice}.',
+  musicSynth:
+    'Bunyi dijana dalam pelayar anda oleh pensintesis GladOffice (kod Apache-2.0). Bunyi alat muzik ialah fail parameter pensintesis itu, sebahagian daripada perisian berlesen Apache-2.0, yang dipadankan dengan rakaman CC0 atau domain awam yang tidak disertakan. Sumber terdapat dalam {notice} dan {assets}.',
+  musicEffects:
+    'Kesan bunyi dijana oleh pensintesis daripada parameter sintesis yang ditakrifkan dalam kod (MIT). Sesetengah parameter ini diperoleh dengan menganalisis rakaman rujukan yang tidak disertakan; lihat “Sound effects analysed from recordings” dalam {assets}.',
+  musicExports:
+    'Muzik dan bunyi yang anda eksport atau masukkan ke dalam persembahan anda ialah karya anda di bawah kebenaran tambahan di atas. Ini termasuk MP3, WAV, FLAC, M4A, skor PDF/PNG/SVG dan video.',
+  builtOnHeading: 'Teknologi asas dan kod sumber',
+  builtOnIntro:
+    'GladOffice terutamanya menggunakan enjin dan pustaka pihak ketiga yang berikut (antara lain):',
+  builtOnSvelte: 'Svelte (hampir seluruh antara muka, kecuali Sheets);',
+  builtOnText:
+    'GenOffice oleh Mainfunc, Inc. (Genspark), Apache-2.0 (penyunting dokumen serta enjin yang membaca, menulis dan menukar fail .docx, .xlsx dan .pptx);',
+  builtOnDocs: 'Tiptap dan ProseMirror (Docs);',
+  builtOnSheets: 'Univer, React, IronCalc dan Calamine (Sheets);',
+  builtOnPdf: 'PDFium, PDF.js, pdf-lib, Tesseract dan QuickJS (PDF);',
+  builtOnCode: 'CodeMirror, marked, KaTeX dan Mermaid (Code & Text);',
+  builtOnMusic: 'VexFlow dan tonal (Music);',
+  builtOnLayout: 'Pretext, opentype.js, HarfBuzz dan Mediabunny (susun atur, fon dan video).',
+  enginesText:
+    'Lesen dan penghargaan bagi enjin dan pustaka tersebut terdapat dalam {notices}; penghargaan lanjut terdapat dalam {notice}.',
+  mtxText:
+    'Penyahkod MicroType Express (MTX) dilesenkan di bawah MPL-2.0. Kod sumbernya terdapat dalam repositori di {mtx}.',
+  trademarksHeading: 'Pernyataan',
+  trademarksText:
+    'GladOffice ialah projek bebas. Ia tidak bersekutu dengan Microsoft, Adobe, Genspark atau mana-mana syarikat atau organisasi lain. Word, Excel, PowerPoint, PDF dan nama lain yang disebut ialah tanda dagangan pemilik masing-masing dan digunakan hanya untuk menerangkan keserasian format fail.',
+  sourceStatementText:
+    'Projek ini tidak pernah menyahhimpun atau melakukan kejuruteraan balikan terhadap mana-mana perisian proprietari yang bersumber tertutup. Semua kod dan pustaka luaran yang digunakannya adalah bebas dan bersumber terbuka, di bawah lesen permisif (seperti MIT, Apache 2.0 dan BSD) atau lesen copyleft lemah (MPL 2.0); ia tidak menggunakan sebarang kod di bawah lesen copyleft kuat seperti GPL, AGPL atau LGPL.',
+  copyrightHeading: 'Isu hak cipta',
+  copyrightText:
+    'Jika anda mempunyai isu hak cipta, sila hubungi {email} dengan menyertakan perkara yang berkenaan dan butirannya supaya kami boleh menyiasat.',
+  scoreLicenseLink: 'Lesen skor (CC0 1.0)',
+  assetModificationsLink: 'Pengubahsuaian aset',
+
+  // Connector (connector.html)
+  connectorTitle: 'Penyambung GladOffice',
+  connectorDescription:
+    'Pasang penyambung GladOffice, program kecil yang membolehkan alat AI pada komputer anda berfungsi dengan GladOffice.',
+  connectorIntro:
+    'Alat AI pada komputer anda, seperti Claude Code, Codex atau Cursor, berfungsi dengan GladOffice melalui program kecil pada komputer yang sama: penyambung GladOffice. Halaman web atau sambungan pelayar tidak boleh menjadi program tersebut, jadi anda memasangnya sekali sahaja di luar pelayar.',
+  connectorInstallHeading: 'Pasang',
+  connectorNode:
+    'Penyambung memerlukan Node.js 22.12 atau yang lebih baharu. Jalankan perintah untuk sistem anda dalam terminal: perintah itu menyambungkan pelayar dan alat AI anda dalam satu langkah.',
+  connectorMacLinux: 'macOS dan Linux',
+  connectorWindows: 'Windows (PowerShell)',
+  connectorDevelopers: 'Pembangun (npm)',
+  connectorAfter:
+    'Kemudian mulakan semula alat AI yang sudah berjalan supaya alat itu dapat menemukan penyambung, dan pilih “Cuba lagi” dalam sambungan pelayar GladOffice.',
+  connectorRemoveHeading: 'Alih keluar',
+  connectorRemove: 'Untuk memutuskan semula sambungan pelayar dan alat AI anda, jalankan:',
+  connectorReleases:
+    'Skrip pemasangan merupakan sebahagian daripada setiap keluaran GladOffice ({releases}). Skrip tersebut menyemak kewujudan Node.js, kemudian menjalankan perintah persediaan di atas.',
+  copy: 'Salin',
+  copied: 'Disalin',
+
+  // Privacy
+  privacyTitle: 'Privasi',
+  privacyDescription:
+    'GladOffice tidak mengumpul apa-apa tentang anda. Dokumen anda tidak pernah meninggalkan peranti anda.',
+  privacyIntro:
+    'GladOffice berjalan dalam pelayar anda. Kami tidak mengumpul apa-apa tentang anda, dan dokumen anda tidak pernah meninggalkan peranti anda.',
+  noneHeading: 'Perkara yang tiada pada kami',
+  noneAnalytics: 'Tiada analitik atau statistik dalam apa-apa bentuk.',
+  noneTracking: 'Tiada pengiklanan, dan tiada penjejakan oleh pemalam media sosial.',
+  noneAccounts: 'Tiada akaun.',
+  noneCookies:
+    'Tiada kuki atau data seumpamanya dihantar ke pelayan. Perkara yang disimpan oleh GladOffice dalam pelayar anda (tetapan seperti bahasa dan tema, fail terkini, salinan pemulihan) hanya bertujuan membolehkan apl berfungsi: semuanya kekal dalam pelayar anda, tidak pernah disegerakkan antara peranti, dan dipadamkan apabila anda mengosongkan data pelayar bagi laman ini. Laman itu sendiri statik; apl berjalan secara setempat dalam pelayar anda.',
+  noneFonts:
+    'Tiada fon luaran. Semua fon dihoskan pada domain kami sendiri; kami tidak menggunakan Google Fonts atau mana-mana perkhidmatan fon lain.',
+  noneResources:
+    'Tiada sumber luaran. Templat dan fail lain dihoskan pada domain kami sendiri; kami tidak memaut terus atau membenamkan kandungan daripada laman lain.',
+  documentsHeading: 'Dokumen anda',
+  documentsText:
+    'Dokumen yang anda buka, cipta dan sunting tidak pernah meninggalkan peranti anda. Storan pelayar anda (IndexedDB) menyimpan senarai fail terkini dan salinan pemulihan yang melindungi kerja yang belum disimpan. Cache luar talian hanya menyimpan apl, templat dan fon, dan tidak pernah menyimpan dokumen anda.',
+  aiHeading: 'AI',
+  aiText:
+    'AI dimatikan secara lalai. Hanya selepas anda mengkonfigurasi penyedia AI anda sendiri dan menekan Hantar, kandungan dihantar terus dari pelayar anda kepada penyedia itu, tertakluk pada dasar privasinya. Tiada pelayan kami sebagai perantara, dan kunci anda kekal pada peranti anda.',
+  externalHeading: 'Kandungan luaran dalam dokumen',
+  externalText:
+    'Gambar yang dipautkan oleh dokumen daripada laman lain tidak dimuatkan: GladOffice memaparkan pemegang tempat atau pautan sebagai gantinya, jadi membuka dokumen tidak pernah menghubungi laman lain.',
+  logsHeading: 'Log pelayan',
+  logsText:
+    'Laman ini terdiri daripada halaman statik yang dihoskan pada Cloudflare; kami tidak mengendalikan pelayan sendiri dan tidak menyimpan log akses. Untuk menghantar halaman dan menyekat serangan, Cloudflare memproses butiran teknikal setiap lawatan (seperti alamat IP dan butiran pelayar, serta kuki keselamatan apabila diperlukan) di bawah {cloudflarePolicy}, bukan di bawah kawalan kami. Kami telah mematikan setiap ciri statistik pilihan Cloudflare (seperti Web Analytics dan cerapan prestasi pelayar), dan halaman kami tidak mengandungi sebarang skrip analitik; papan pemuka hanya menunjukkan jumlah keseluruhan yang disediakan secara terbina dalam oleh platform, dan tidak pernah menunjukkan pelawat individu.',
+  cloudflarePolicy: 'dasar privasinya sendiri',
+  logsOtherSites:
+    'Laman kami yang lain di bawah gladoffice.com (laman templat, tmpl…; laman fon, font…; laman gambar, img…) dan fail penukar dokumen dihoskan dengan cara yang sama.',
+  extensionHeading: 'Sambungan pelayar dan alat AI pada komputer anda',
+  extensionText:
+    'Sambungan pelayar GladOffice adalah pilihan. Ia hanya berjalan pada gladoffice.com, meminta satu kebenaran sahaja (untuk berkomunikasi dengan program pada komputer anda), tidak mengumpul apa-apa dan tidak menghantar apa-apa ke internet. Ia hanya menyampaikan mesej antara halaman GladOffice dengan alat baris perintah GladOffice pada komputer anda, yang membolehkan alat AI yang anda jalankan sendiri membaca dan menyunting dokumen yang terbuka dalam halaman itu. Tiada apa-apa yang bersambung sehingga anda membenarkannya pada halaman itu; semasa alat bersambung, halaman menyatakan perkara itu, dan anda boleh memutuskan sambungan pada bila-bila masa. Apl desktop menerima sambungan yang sama, hanya daripada komputer anda sendiri. Apa yang dihantar seterusnya oleh alat tersebut kepada penyedia AI alat itu bergantung pada alat itu dan penyedia tersebut.',
+  desktopHeading: 'Apl desktop dan mudah alih, baris perintah',
+  desktopText:
+    'Apl desktop dan mudah alih serta alat baris perintah tidak mengumpul apa-apa. Dalam apl, AI berfungsi seperti yang diterangkan di atas, kecuali permintaan dihantar daripada apl dan bukannya pelayar, dan kunci yang anda pilih untuk diingati disimpan dalam storan selamat sistem. Alat baris perintah tidak membuat sebarang permintaan rangkaian sendiri.',
+  changesHeading: 'Perubahan',
+  changesText: 'Apabila halaman ini berubah, kami mengemas kini tarikh di penghujungnya.',
+  questionsHeading: 'Cadangan dan soalan',
+  questionsText:
+    'Cadangan dan soalan dialu-alukan sebagai isu dan perbincangan di GitHub ({github}) atau melalui e-mel kepada {email}.',
+  updated: 'Kemas kini terakhir: {date}',
+} satisfies SiteStrings

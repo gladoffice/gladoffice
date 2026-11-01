@@ -7,7 +7,28 @@ import { DATA_HASH } from '../engine/data-hash'
 import { briefBucket } from './brief'
 
 /** The languages descriptions are written in (English is the source). */
-export const DESCRIPTION_LANGS = ['en', 'fr', 'zh', 'de', 'es', 'ja', 'ko', 'pt', 'it'] as const
+export const DESCRIPTION_LANGS = [
+  'en',
+  'fr',
+  'zh',
+  'de',
+  'es',
+  'ja',
+  'ko',
+  'pt',
+  'it',
+  'ru',
+  'ar',
+  'hi',
+  'id',
+  'vi',
+  'th',
+  'nl',
+  'pl',
+  'cs',
+  'ms',
+  'he',
+] as const
 export type DescriptionLang = (typeof DESCRIPTION_LANGS)[number]
 /** The languages served: the written ones plus zh-TW, generated from zh. */
 export const DESCRIPTION_SERVED = [...DESCRIPTION_LANGS, 'zh-TW'] as const
