@@ -717,6 +717,7 @@ const GROUPS: { name: string; summary: string; ops: DesignOpName[] }[] = [
       'reorderElement',
       'groupElements',
       'ungroupElement',
+      'fixPositions',
       'alignElements',
       'distributeElements',
       'arrange',

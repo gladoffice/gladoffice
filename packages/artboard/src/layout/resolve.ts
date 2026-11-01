@@ -64,6 +64,12 @@ interface Ctx {
   measure: MeasureText
   rtl: boolean
   boxes: Map<string, Resolved>
+  /**
+   * each group's stored (desktop) size: the box its absolute children's constraints are
+   * measured from at every width, as the CSS export does (a size override at a breakpoint
+   * is not their design box)
+   */
+  design?: Map<string, { w: number; h: number }>
 }
 
 const sizing = (el: CanvasElement): Required<Pick<LayoutChild, 'width' | 'height'>> & LayoutChild => ({
@@ -420,7 +426,7 @@ function layoutGroup(
   record: boolean,
 ): number {
   const own = effectiveElement(g, ctx.bp)
-  const stored = { w: g.width, h: g.height }
+  const stored = ctx.design?.get(g.id) ?? { w: g.width, h: g.height }
   if (own.autoLayout) {
     const hugs = sizing(own).height === 'hug'
     const was = closedIds
@@ -434,7 +440,7 @@ function layoutGroup(
   }
   if (!record) return g.height
   if (g.scaleContent) {
-    const k = g.width ? w / g.width : 1
+    const k = stored.w ? w / stored.w : 1
     for (const c of g.children) {
       if (isHidden(c, ctx)) hide(c, ctx)
       else placeByConstraints(c, { x, y, w, h: h ?? g.height }, stored, ctx, k)
@@ -447,6 +453,20 @@ function layoutGroup(
     else placeByConstraints(e, { x, y, w, h: h ?? g.height }, stored, ctx)
   }
   return h ?? g.height
+}
+
+/** every group's stored size, by id */
+function groupSizes(page: Page): Map<string, { w: number; h: number }> {
+  const out = new Map<string, { w: number; h: number }>()
+  const walk = (els: CanvasElement[]) => {
+    for (const el of els)
+      if (el.type === 'group') {
+        out.set(el.id, { w: el.width, h: el.height })
+        walk(el.children)
+      }
+  }
+  walk(page.elements)
+  return out
 }
 
 /**
@@ -474,6 +494,7 @@ export function resolveLayout(
     measure,
     rtl: !!opts.rtl,
     boxes: new Map(),
+    design: groupSizes(page),
   }
   const design = { w: opts.designWidth ?? width, h: page.height ?? opts.designHeight ?? 0 }
   const p = effectivePage(page, ctx.bp)

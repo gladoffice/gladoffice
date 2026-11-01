@@ -350,7 +350,9 @@ export function heightOf(el: CanvasElement, width: number, measure: MeasureText)
   8. Absolute children are placed last, by their constraints against the container's
      resolved box, from their stored (desktop) offsets.
 - **Absolute groups** (no `autoLayout`) resolve their children by constraints against the
-  group's resolved box. `scaleContent` groups resolve their children as their desktop
+  group's resolved box, from their offsets in the group's stored (desktop) box at every
+  width, as the CSS export does: a size override at a breakpoint moves the box, not the
+  design the constraints are measured from (2026-11-01). `scaleContent` groups resolve their children as their desktop
   boxes times `k = resolvedWidth / storedWidth` and pass `scale = k` down.
 - **Text** inside auto layout wraps at its resolved width; its height is `measure` at that
   width and its size at that width (`fontSizeAt`, below).
@@ -373,7 +375,8 @@ content`, `a hug group of only absolute pictures keeps its design proportions`, 
 of only absolute lines keeps its design height`, `a hug group with no shown children hugs its
 padding`, `phone overrides tablet overrides desktop`, `hidden children take no space`,
 `order reorders children`, `rtl rows run right to left`, `relayout at the document width
-keeps a converted page's design boxes`.
+keeps a converted page's design boxes`, `absolute children are measured from the group's
+stored box at a breakpoint`, `scaled art scales by its stored width at a breakpoint`.
 
 ## Canvas rendering
 

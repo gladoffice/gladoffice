@@ -105,7 +105,7 @@ its fields (design: `Usage: … (fields: guide <topic>)`; the CLI: `gladoffice g
   | MCP tool list with music (2026-10-25, +8 tools) |          | 55.0 KB | 56 KiB     |
   | Docs                                            | 57.1 KB  | 32.7 KB | 36,000     |
   | PDF                                             | 35.2 KB  | 23.7 KB | 26,000     |
-  | Design, Website & App, Slides                   | 27.4 KB  | 12.3 KB | 14,500     |
+  | Design, Website & App, Slides                   | 27.4 KB  | 12.3 KB | 14,550     |
   | the same, styled, with a brief                  | —        | 14.9 KB | 15,500     |
   | Sheets                                          | 14.2 KB  | 14.1 KB | 15,500     |
   | Code & Text                                     | 2.8 KB   | 2.8 KB  | none       |
@@ -272,7 +272,7 @@ later ops of the batch use it`).
   shapes follow `packages/pptx-ops` where they fit; px and page refs instead of EMU
   and slide targets). Each runs the editor's own edit, the code the UI command runs:
   - Arrange (`utils/arrange.ts`, the store's commands): `reorderElement {ids, dir}`,
-    `groupElements {ids}`, `ungroupElement {id}`, `alignElements {ids, mode, to?}`,
+    `groupElements {ids}`, `ungroupElement {id}` (any depth), `fixPositions {id}`, `alignElements {ids, mode, to?}`,
     `distributeElements {ids, axis}`, on top-level elements of one page (a group child
     is refused: its group moves it).
   - Layout helper: `arrange {ids, layout, box?, gap?, columns?, fit?}` places elements in
@@ -418,7 +418,8 @@ The assembled manifest still satisfies
 including all template and slide tools. Measured 2026-10-20: the prompt is 2,764 bytes
 (previously 1,987), and the manifest is 13,460 bytes within the unchanged 13,500-byte
 limit. 2026-10-23: `measure_text`, the `arrange` and `renameDocument` ops and the prompt's
-layout line bring it to 14,186 bytes; the limit is 14,500. The picture tools, offered only
+layout line bring it to 14,186 bytes; the limit is 14,500. 2026-11-01: the `fixPositions`
+op (Group and ungroup, editors.md) brings it to 14,527; the limit is 14,550. The picture tools, offered only
 with a picture library, add about 0.8 KB. Prompt assertions are the acceptance for these instructions; no provider
 output or E2E is required.
 
