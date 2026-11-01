@@ -359,8 +359,6 @@ export default {
   Language: '언어',
   'Photos to add': '추가할 사진',
   'None — ready to edit': '없음 — 바로 편집 가능',
-  'Opens as your own copy — the template stays untouched.':
-    '내 사본으로 열립니다 — 템플릿은 그대로 유지됩니다.',
   'See all {templates, plural, one {# template} other {# templates}} ({styles, plural, one {# style} other {# styles}})':
     '{templates, plural, other {템플릿 #개}} 모두 보기 ({styles, plural, other {스타일 #개}})',
   'See all': '모두 보기',

@@ -234,7 +234,7 @@ window` (`e2e/web/layout.spec.ts`).
   and the address can be copied. A plain primary click keeps the in-app behaviour (the
   preview over the gallery, the gallery dialog, a new document): only an unmodified
   primary click is intercepted (`plainClick`, `packages/ui/src/plain-click.ts`). Actions
-  that go nowhere (Hide, Move, Copy link, the format bubbles) stay buttons. Links look like
+  that go nowhere (Hide, Move, the format bubbles) stay buttons. Links look like
   the controls they replace, with a hover state and `cursor: pointer`. On Home and the
   templates side these are links: each create card (to its New link, `#/new/<type>`), the
   template count on Presentation, Design and Website & App (to the gallery on its
@@ -602,7 +602,7 @@ before showing labels` (`apps/web/tests/components/template-shelf.test.ts`),
   - **Cards.** A card in the strip or the gallery is one link to the template's address
     (`#/templates/<id>`), named after the template and marked as opening a dialog; it has no hover caption and no separate
     preview button. A plain click on it, or Enter or Space on it, opens the template's preview
-    (every page, its facts, **Use this template** and **Copy link**); only Use this
+    (every page, its facts and **Use this template**); only Use this
     template opens the template as a new design. The card consumes its activation
     key so the same Enter cannot also choose Use this template in the new preview.
     The preview takes keyboard focus while open and returns it when closed;
@@ -648,7 +648,7 @@ card's preview opens the design` (`e2e/web/shell.spec.ts`).
     description and tags are the ones the catalogue has in that language (names come
     from the loaded translation; tags and descriptions fall back to the catalogue's own,
     as most templates translate only their names). Nothing else changes: the interface
-    language, the address and Copy link stay as they were. **Use this template** opens
+    language and the address stay as they were. **Use this template** opens
     the design in the chosen language: the editor loads the template in that language
     instead of the interface language (`templateLang` in the editor's start message),
     while its interface keeps the interface language. The list is a native select:
@@ -682,14 +682,14 @@ preview's language list redraws the template and opens it in that language`
     is [..., that address, the new design]: the design's tab takes the entry of a preview
     a card opened, and a preview a link opened leaves that address under the design's.
     So Back from the design returns there, never reopens the preview, and is never a
-    step that changes nothing. A preview has **Copy link**, which copies the template's
-    link for this site: the preview's own address. Closing a preview or gallery the link
-    opened leaves `#/home` in the address bar (the gallery's address when the preview
+    step that changes nothing. The preview has no Copy link and no note under Use this
+    template: the address bar holds its link (owner request, 2026-11-01). Closing a
+    preview or gallery the link opened leaves `#/home` in the address bar (the gallery's address when the preview
     was over the gallery); an unknown id shows a notice and an unknown category shows
     the Template library. The
     gallery's own heading names it; the dialog adds only a close button. Tests:
     `template routes name a template or the gallery` (`apps/web/tests/routes.test.ts`);
-    acceptance: `a template link opens its preview, and Copy link gives it back`
+    acceptance: `a template link opens its preview`
     (`e2e/web/shell.spec.ts`).
     - **Gallery addresses** (owner request, 2026-10-29). Every filter of the gallery has a
       fixed query parameter, so every filtered view has a stable address; values are ids

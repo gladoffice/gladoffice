@@ -274,9 +274,6 @@ export default {
   sortByName: 'Nome',
   tabMoved: '{name}: scheda {n} di {count}',
   searchTemplates: 'Cerca modelli',
-  copyTemplateLink: 'Copia link',
-  linkCopied: 'Link copiato.',
-  copyLinkFailed: 'Impossibile copiare il link: {link}',
   templateNotFound:
     'Questo link non porta ad alcun modello. Il modello potrebbe essere stato rimosso.',
   aboutGladOffice: 'Informazioni su GladOffice',

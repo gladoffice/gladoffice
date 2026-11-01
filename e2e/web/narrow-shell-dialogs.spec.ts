@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { expect, test, type Page } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
-import { allowClipboard, clipboardTestOptions, editor } from './helpers'
+import { clipboardTestOptions, editor } from './helpers'
 import {
   clickReachable,
   expectChromeRegion,
@@ -76,10 +76,8 @@ test('Shell phone AI settings apply and forget a custom provider', async ({ page
 
 test('Shell phone template gallery and preview keep filters pages and actions reachable', async ({
   page,
-  context,
 }) => {
-  await allowClipboard(context)
-  await clickReachable(page.getByRole('link', { name: /^See all / }))
+  await clickReachable(page.getByRole('link', { name: /^See all .* templates/ }))
   const gallery = page.locator('#template-gallery')
   await expect(gallery.getByTestId('template-card').first()).toBeVisible()
   await gallery.getByPlaceholder('Search by name, tag or style').fill('Acorn Cloud Storytable')
@@ -90,14 +88,8 @@ test('Shell phone template gallery and preview keep filters pages and actions re
   await expect(preview.getByRole('button', { name: 'Use this template' })).toBeEnabled()
   await inspectPhoneDialog(preview)
   await clickReachable(preview.getByRole('button', { name: 'Page 7', exact: true }))
-  await clickReachable(preview.getByRole('button', { name: 'Copy link' }))
-  await expect(preview.getByRole('button', { name: 'Link copied.' })).toBeVisible()
   await dismissPhoneDialog(preview, 'Close')
   await dismissPhoneDialog(gallery, 'Close')
-  const search = page.locator('#template-search')
-  await search.focus()
-  await search.press('ControlOrMeta+v')
-  await expect(search).toHaveValue(/#\/templates\//)
   await expect(page.locator('.tab')).toHaveCount(0)
   await noPageScroll(page)
 })

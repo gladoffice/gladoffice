@@ -273,9 +273,6 @@ export default {
   sortByName: '名前',
   tabMoved: '{name}：{count}個中{n}番目のタブ',
   searchTemplates: 'テンプレートを検索',
-  copyTemplateLink: 'リンクをコピー',
-  linkCopied: 'リンクをコピーしました。',
-  copyLinkFailed: 'リンクをコピーできませんでした：{link}',
   templateNotFound:
     'このリンク先にテンプレートはありません。テンプレートが削除された可能性があります。',
   aboutGladOffice: 'GladOfficeについて',

@@ -277,9 +277,6 @@ export default {
   sortByName: 'Nombre',
   tabMoved: '{name}: pestaña {n} de {count}',
   searchTemplates: 'Buscar plantillas',
-  copyTemplateLink: 'Copiar enlace',
-  linkCopied: 'Enlace copiado.',
-  copyLinkFailed: 'No se pudo copiar el enlace: {link}',
   templateNotFound:
     'Este enlace no lleva a ninguna plantilla. Puede que la plantilla se haya eliminado.',
   aboutGladOffice: 'Acerca de GladOffice',

@@ -1,6 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import type { Snippet } from 'svelte'
   import type { TemplateLibrary } from '../components/config'
   import { host } from '../components/host.svelte'
   import { ensureDocumentFonts } from '../fonts/loader'
@@ -20,7 +19,6 @@
     library,
     onOpen,
     onClose,
-    actions,
     stylePicker,
   }: {
     meta: TemplateMeta
@@ -28,7 +26,6 @@
     /** `lang`: the language chosen in the preview (its code, or the template's own) */
     onOpen: (meta: TemplateMeta, lang: string) => void | Promise<void>
     onClose: () => void
-    actions?: Snippet<[TemplateMeta]>
     /** the style picker's data, which names the template's styles as the Style filter does */
     stylePicker?: StylePickerService
   } = $props()
@@ -106,6 +103,5 @@
     categoryLabel={library.categoryLabel}
     onUse={() => void use()}
     {onClose}
-    {actions}
   />
 </div>
