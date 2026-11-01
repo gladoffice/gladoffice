@@ -729,8 +729,19 @@ function readableTexts<P extends Page>(shown: P, other: P, kept: Set<string>): P
   b.forEach(({ el }, i) => {
     const was = a[i]!.el
     if (!readable(el) || !readable(was) || kept.has(el.id)) return
-    const bgsA = behindTextAll(a, i, baseA)
-    const bgsB = behindTextAll(b, i, baseB)
+    // an active nav link's chip (motion.md, 9.30) is what its glyphs lie on
+    // (a swash is drawn in a picture at 60 %, which keeps its colour: measured, not recoloured)
+    const chip = (t: TextElement, bgs: string[] | null) => {
+      const n = t.navState
+      if (!n?.active) return bgs
+      const accent = colorKey(n.color ?? t.color) ?? t.color
+      if (n.style === 'pill' || n.style === 'invert') return [accent]
+      const drawn = colorKey(was.navState?.color ?? was.color) ?? accent
+      if (n.style === 'swash' && bgs) return bgs.map((bg) => mixColors(bg, drawn, 0.6))
+      return bgs
+    }
+    const bgsA = chip(was, behindTextAll(a, i, baseA))
+    const bgsB = chip(el, behindTextAll(b, i, baseB))
     if (!bgsA || !bgsB) return
     const need = isLarge(el) ? 3 : 4.5
     const before = inksOf(was)
@@ -842,24 +853,36 @@ export function hoverReadable<P extends Page>(page: P): P {
     // the default tint written out, so each scheme can give it its own colour
     if (fill.color === HOVER_TINT) fills.set(el.id, HOVER_TINT)
     const solid = formatColor({ ...f, a: 1 })
+    // an opaque fill is all the letters lie on: on a picture too, measured against the fill
+    // alone and moved towards white or black, whichever reads with the text
+    const opaque = f.a * fill.opacity >= 1
     const texts = reached(i).flatMap((k) => {
       const text = all[k]!.el
-      const bg = readable(text) ? behindText(all, k, base) : null
-      return bg ? [{ text: text as TextElement, bg }] : []
+      if (!readable(text)) return []
+      const under = behindText(all, k, base)
+      const bg = under ?? (opaque ? solid : null)
+      // on a picture the rest is taken as readable
+      return bg ? [{ text: text as TextElement, bg, known: !!under }] : []
     })
+    const first = texts[0]
+    if (!first) return
     // the fill moves towards the colour behind the first text it reaches
-    const toward = texts[0]?.bg
-    if (!toward) return
+    const toward =
+      first.bg === solid
+        ? contrastRatio(first.text.color, '#ffffff') >= contrastRatio(first.text.color, '#000000')
+          ? '#ffffff'
+          : '#000000'
+        : first.bg
     const passes = (s: number, margin = 0) =>
-      texts.every(({ text, bg }) => {
+      texts.every(({ text, bg, known }) => {
         const need = isLarge(text) ? 3 : 4.5
-        const rest = inkContrast(text.color, bg)
+        const rest = known ? inkContrast(text.color, bg) : 21
         const hovered = over(mixColors(solid, toward, s), bg, f.a * fill.opacity)!
         return hoverInks(text).every(
           (ink) =>
             !ink ||
             inkContrast(ink, hovered) >=
-              Math.min(need + margin, Math.max(rest, inkContrast(ink, bg)) - 0.01),
+              Math.min(need + margin, Math.max(rest, known ? inkContrast(ink, bg) : 21) - 0.01),
         )
       })
     if (passes(0)) return

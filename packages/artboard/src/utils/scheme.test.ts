@@ -383,4 +383,21 @@ describe('light and dark colours', () => {
     const ink = (dark.elements[1] as TextElement).color
     for (const stop of stops) expect(contrastRatio(ink, stop)).toBeGreaterThanOrEqual(4.5)
   })
+
+  it('an opaque hover fill on a picture and an active nav chip read too', () => {
+    const doc = sample()
+    const photo = createImage({ id: 'photo', src: 'data:image/png;base64,AAAA', x: 0, y: 0, width: 400, height: 300 })
+    const link = createText({ id: 'link', text: 'Read', color: '#ffffff', fontSize: 16, x: 20, y: 20, width: 100, height: 30 })
+    link.animations = [{ effect: 'hover-fill', trigger: 'hover', duration: 160, delay: 0, order: 0, params: { color: '#7fd3f5' } }] as TextElement['animations']
+    doc.pages[0]!.elements = [photo, link]
+    const fill = (hoverReadable(doc.pages[0]!).elements[1] as TextElement).animations![0]!.params!.color as string
+    expect(contrastRatio('#ffffff', fill)).toBeGreaterThanOrEqual(4.5)
+    // the active link's glyphs lie on its chip: in the other set they read on it
+    const nav = createText({ id: 'nav', text: 'Visit', color: '#111111', fontSize: 16, x: 500, y: 20, width: 100, height: 30 })
+    nav.navState = { style: 'pill', active: true, color: '#c9a24a' }
+    doc.pages[0]!.elements = [nav]
+    const gold: ColorScheme = { light: { ...scheme.light, accent: '#c9a24a' }, dark: { ...scheme.dark, accent: '#c9a24a' } }
+    const dark = pageInScheme(doc.pages[0]!, gold, 'dark').elements[0] as TextElement
+    expect(contrastRatio(dark.color, '#c9a24a')).toBeGreaterThanOrEqual(4.5)
+  })
 })

@@ -5037,8 +5037,11 @@ an opaque fill (548 websites) hid them. It also ignored the `opacity` that templ
   the web export checks each text a hover fill reaches (the text itself, a group's texts, the
   texts lying on a shape with the fill) in each colour scheme, with the fill over the colour
   behind the text (`hoverReadable`, `utils/scheme.ts`); a fill that fails moves towards that
-  colour (OKLab, the least step that passes) and keeps its alpha. A nav state's accent
-  (9.30) is an ink on hover and is held to the same rule. The designed scheme's colours
+  colour (sRGB mix, the least step that passes) and keeps its alpha. An opaque fill on a
+  picture is all the letters lie on: it is measured alone (the rest taken as readable) and
+  moves towards white or black, whichever reads with the text. A nav state's accent (9.30)
+  is an ink on hover and is held to the same rule; an active link's chip is what its glyphs
+  lie on in either scheme. The designed scheme's colours
   change only where they fail. A fixed colour clears AA by a margin of 0.25 (anti-aliased
   letters measure a little lower than their colour).
 - **Underlines stay under the letters.** The scan's other hidden texts were `hover-underline`
@@ -5049,5 +5052,6 @@ an opaque fill (548 websites) hid them. It also ignored the `opacity` that templ
 Acceptance (`components/canvas/MotionParts.test.ts`, `utils/scheme.test.ts`): `a hover fill
 lies under the text and over the text's box colour`, `a group's hover fill lies under its
 texts`, `a hover fill takes its opacity`, `a hover fill that would lower a text's contrast
-moves towards the colour behind it`, `an underline's width above 0.3 is px and never over
+moves towards the colour behind it`, `an opaque hover fill on a picture and an active nav
+chip read too`, `an underline's width above 0.3 is px and never over
 0.15 em`.
