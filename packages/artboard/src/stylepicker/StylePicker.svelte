@@ -34,7 +34,7 @@
 
   /**
    * The style picker (docs/spec/editors.md, Style picker), the template gallery's Style
-   * filter: Any style, recommendations, search, More like this, the category tree and
+   * filter: Any style, recommendations, search, More styles like this, the category tree and
    * facets, Not sure?, favourites and recently used, over every style (`counts` orders them).
    * Loaded on demand; `onPick(undefined)` is Any style.
    */

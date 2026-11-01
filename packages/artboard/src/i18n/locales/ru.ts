@@ -1522,7 +1522,7 @@ export default {
   'No styles found': 'Стили не найдены',
   '1 style': '1 стиль',
   '{count} styles': 'Стилей: {count}',
-  'More like this': 'Похожие стили',
+  'More styles like this': 'Другие похожие стили',
   'More like {name}': 'Похожие на {name}',
   'Add to favorites': 'Добавить в избранное',
   'Remove from favorites': 'Удалить из избранного',

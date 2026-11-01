@@ -3016,7 +3016,7 @@ English`, `every build has the picker service, its data loaded only when asked`.
   styles, Favourites, Recently used), search over `searchDocs(locale)` (prefix and fuzzy,
   names first as they are typed, the template search's tokenizer), the category tree and
   the facets (era, region, use, complexity, the eight temperament axes), cards with the
-  style's pictures, the magnifier and lightbox, More like this, Not sure?, and the
+  style's pictures, the magnifier and lightbox, More styles like this, Not sure?, and the
   per-viewer favourites and recently used lists (localStorage, every access in try/catch).
   Only the rows near the viewport are in the DOM (`stylepicker/virtual.ts`).
 - **Description.** Below the list, a description bar shows the name and description

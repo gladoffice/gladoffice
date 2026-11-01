@@ -1511,7 +1511,7 @@ export default {
   'No styles found': 'ไม่พบสไตล์',
   '1 style': '1 สไตล์',
   '{count} styles': '{count} สไตล์',
-  'More like this': 'สไตล์ที่คล้ายกัน',
+  'More styles like this': 'สไตล์ที่คล้ายกันเพิ่มเติม',
   'More like {name}': 'สไตล์ที่คล้ายกับ {name}',
   'Add to favorites': 'เพิ่มในรายการโปรด',
   'Remove from favorites': 'นำออกจากรายการโปรด',

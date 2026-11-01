@@ -18,3 +18,32 @@ it('every language has every English key with the same placeholders', async () =
       expect(placeholders(dictionary[key]!), `${lang} ${key}`).toEqual(placeholders(text))
   }
 })
+
+/** "Website template: {name}" with the colon as each language writes it (Style page, The preview bar) */
+const COLON: Record<string, RegExp> = {
+  en: /^[^:：]+: \{name\}$/,
+  fr: /^[^:：\s]+(?: [^:：\s]+)* : \{name\}$/,
+  zh: /^[^:：\s]+：\{name\}$/,
+  'zh-TW': /^[^:：\s]+：\{name\}$/,
+  ja: /^[^:：\s]+：\{name\}$/,
+  de: /^[^:：]*[^\s:：]: \{name\}$/,
+  es: /^[^:：]*[^\s:：]: \{name\}$/,
+  ko: /^[^:：]*[^\s:：]: \{name\}$/,
+  pt: /^[^:：]*[^\s:：]: \{name\}$/,
+  it: /^[^:：]*[^\s:：]: \{name\}$/,
+}
+
+it('the website-template label puts the colon as each language writes it', async () => {
+  for (const lang of SITE_LANGS) {
+    const dictionary = (await import(`../src/i18n/${lang}.ts`)).default as Record<string, string>
+    expect(dictionary.websiteTemplateName, lang).toMatch(COLON[lang]!)
+  }
+})
+
+it('the Use titles name GladOffice untranslated', async () => {
+  for (const lang of SITE_LANGS) {
+    const dictionary = (await import(`../src/i18n/${lang}.ts`)).default as Record<string, string>
+    expect(dictionary.useTemplate, lang).toContain('GladOffice')
+    expect(dictionary.useWebsiteTemplate, lang).toContain('GladOffice')
+  }
+})

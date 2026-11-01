@@ -8,7 +8,7 @@
 
   /**
    * One style in the picker: its pictures (each with a magnifier), its name, a favourite
-   * star, More like this and Copy prompt. The card itself chooses the style.
+   * star, More styles like this and Copy prompt. The card itself chooses the style.
    */
   let {
     card,
@@ -82,7 +82,7 @@
       <button
         type="button"
         class="flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-ink-400 hover:bg-ink-100 hover:text-ink-700"
-        title={t('More like this')}
+        title={t('More styles like this')}
         aria-label={t('More like {name}', { name: label })}
         onclick={() => onSimilar?.(card)}
         data-similar

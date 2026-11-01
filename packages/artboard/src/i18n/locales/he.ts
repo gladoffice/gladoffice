@@ -1510,7 +1510,7 @@ export default {
   'No styles found': 'לא נמצאו סגנונות',
   '1 style': 'סגנון אחד',
   '{count} styles': '{count} סגנונות',
-  'More like this': 'עוד סגנונות דומים',
+  'More styles like this': 'עוד סגנונות דומים',
   'More like {name}': 'עוד סגנונות כמו {name}',
   'Add to favorites': 'הוספה למועדפים',
   'Remove from favorites': 'הסרה מהמועדפים',

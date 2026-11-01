@@ -107,7 +107,7 @@ describe('style picker', () => {
     const { picker } = await openPicker()
     const names = () =>
       [...picker.querySelectorAll<HTMLElement>('[data-style-card]')].map((c) => c.dataset.styleCard)
-    // More like this
+    // More styles like this
     picker.querySelector<HTMLButtonElement>('[data-style-card="woodcut"] [data-similar]')!.click()
     await settle()
     expect(names()).not.toContain('woodcut')

@@ -1524,7 +1524,7 @@ export default {
   'No styles found': 'Geen stijlen gevonden',
   '1 style': '1 stijl',
   '{count} styles': '{count} stijlen',
-  'More like this': 'Meer zoals deze',
+  'More styles like this': 'Meer stijlen zoals deze',
   'More like {name}': 'Meer zoals {name}',
   'Add to favorites': 'Toevoegen aan favorieten',
   'Remove from favorites': 'Verwijderen uit favorieten',

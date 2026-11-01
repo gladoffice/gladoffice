@@ -210,11 +210,12 @@ and sharing data of Search engines, below.
   landscape and person where it has one) shown large, its colours (both sets) and fonts named,
   the live preview (below), then, in this order (owner decision, 2026-10-31), **all**
   templates that list the style (Templates in this style), the prompt (Prompt for an AI)
-  and the similar styles (More like this), three `h2` headings of one size.
+  and the similar styles (More styles like this), three `h2` headings of one size.
   - _Template cards_ (owner decision, 2026-10-31). Each card shows its thumbnail, its name in
     the page's language when it has one, and its category. The whole card is one link to the
     template's preview in the app, `/?lang=<page lang>#/templates/<id>` (title "Go to
-    template preview"); a small **Use** link on the card (title "Use this template") opens
+    template preview"); a small **Use** link on the card (title "Use this template in
+    GladOffice"; owner decision, 2026-11-01) opens
     the template itself, `/new?template=<id>&lang=<page lang>` (shell.md, Deep links; same
     origin), the address of the preview bar's Use. The two links are siblings, never nested:
     the card link covers the card with a stretched `::after`, and Use sits above it. Both
@@ -251,7 +252,8 @@ and sharing data of Search engines, below.
       from the style's prompt data, `/styles/prompt/<lang>/<NN>.json` (the stylepick brief
       buckets, `{ [styleId]: StylePromptData }`, 64 per language, written by the build;
       fetched on the first change and cached), so pages carry one prompt, not 42.
-  - _Similar styles_ (More like this). Eight style cards (Home's card markup) linking to the styles the
+  - _Similar styles_ (More styles like this, the app picker's tooltip on a card's similar
+    button; owner decision, 2026-11-01). Eight style cards (Home's card markup) linking to the styles the
     picker calls similar (`similar(id, n)`, packages/stylepick/src/picker/browse.ts: same
     sub-category, then same family, then the nearest temperament), computed at build time.
   - _Templates note._ Under the template cards a short muted line says each template is
@@ -372,12 +374,16 @@ template has it, else English, else the template's own text (`defaultPreviewLang
 English translation unless the template is written in that language. The iframe's `src` is
 that default, so a page read without JavaScript shows it.
 
-**The preview bar.** Above the frame a bar names the template and holds, from left to right
+**The preview bar.** Above the frame a bar names the template, "Website template: {name}"
+(`websiteTemplateName`, one localized string with a placeholder; the colon as each language
+writes it: a no-break space before it and a space after in French, the full-width "："
+with no spaces in Chinese and Japanese, ": " elsewhere; owner decision, 2026-11-01), and holds, from left to right
 after the name, the language picker, a full-screen button, a colour-scheme button and
 **Use**. The controls are icons (owner decision, 2026-10-31): the picker shows only the
 translate icon (a CJK glyph beside an A) of the main top bar's language button, the full-screen button only its
 icon, each with its words as tooltip (`title`) and accessible name; Use is the one word,
-"Use this template" its tooltip and accessible name. The name truncates and the controls
+"Use this website template in GladOffice" its tooltip and accessible name (owner decision,
+2026-11-01). The name truncates and the controls
 stay, from 320 px wide. The buttons and the picker are added by the page's script, so a
 page read without JavaScript shows only the name and Use.
 
@@ -520,6 +526,8 @@ Unit (`apps/styles-site/tests/*.test.ts`):
 - `every path lives under /styles/`
 - `a style page's prompt is the picker's and its similar styles the picker's`
 - `every language has every English key with the same placeholders`
+- `the website-template label puts the colon as each language writes it`
+- `the Use titles name GladOffice untranslated`
 - `the copied preview hides its own scheme toggle and takes the scheme from its parent`
 - `the preview's languages are its own and its listed translations, original first`
 - `the page shows its own language, else English, else the original`

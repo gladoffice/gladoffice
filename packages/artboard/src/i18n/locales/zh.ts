@@ -1503,7 +1503,7 @@ export default {
   'No styles found': '未找到风格',
   '1 style': '1种风格',
   '{count} styles': '{count}种风格',
-  'More like this': '更多相似风格',
+  'More styles like this': '更多相似风格',
   'More like {name}': '更多类似{name}的风格',
   'Add to favorites': '添加到收藏',
   'Remove from favorites': '取消收藏',

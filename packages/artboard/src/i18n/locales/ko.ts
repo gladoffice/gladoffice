@@ -1520,7 +1520,7 @@ export default {
   'No styles found': '스타일을 찾을 수 없습니다',
   '1 style': '스타일 1개',
   '{count} styles': '스타일 {count}개',
-  'More like this': '비슷한 스타일 더 보기',
+  'More styles like this': '비슷한 스타일 더 보기',
   'More like {name}': '{name} 같은 스타일 더 보기',
   'Add to favorites': '즐겨찾기에 추가',
   'Remove from favorites': '즐겨찾기에서 제거',
