@@ -300,6 +300,20 @@ function memberSteps(
 }
 
 /**
+ * The parts an effect on a group plays on its children (9.13), for handing the effect to
+ * them when the group is ungrouped (utils/ungroup.ts): each child's effect and its start,
+ * ms after the group's. Empty when the effect plays on the group as a whole.
+ */
+export function memberParts(
+  group: CanvasElement,
+  a: ElementAnimation,
+  ctx: TimelineContext,
+): { id: string; a: ElementAnimation; at: number }[] {
+  const step: Step = { id: group.id, effect: a.effect, duration: a.duration, delay: 0 }
+  return memberSteps(group, a, step, ctx).map((m) => ({ id: m.el.id, a: m.a, at: m.step.delay }))
+}
+
+/**
  * A group's steps with the members of effects on groups placed in time: each member
  * `delay` ms (its start) after its group's step, the group re-ordered by start time and
  * the delays chained again.

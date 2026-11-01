@@ -72,7 +72,23 @@ function deck(): ArtboardDocument {
   doc.pages[0]!.layout = layout.id
   doc.pages.push(
     { ...createPage(), id: 'p1', elements: [createText({ text: 'Second', x: 100, y: 100 })] },
-    { ...createPage(), id: 'p2', elements: [createText({ text: 'Third', x: 100, y: 100 })] },
+    {
+      ...createPage(),
+      id: 'p2',
+      elements: [
+        createText({ text: 'Third', x: 100, y: 100 }),
+        // a stack (auto layout) for Fix positions
+        {
+          ...group,
+          id: 'st',
+          x: 100,
+          y: 300,
+          width: 410,
+          autoLayout: { direction: 'row', gap: 10, padding: { t: 0, r: 0, b: 0, l: 0 }, align: 'start', justify: 'start' },
+          children: [shape('st1', 0), shape('st2', 110)],
+        },
+      ],
+    },
   )
   doc.sections = [
     { id: 's1', name: 'One', start: doc.pages[0]!.id },
@@ -150,6 +166,16 @@ const CASES: [string, unknown[], () => void][] = [
       expect(find('g')).toBeUndefined()
       expect(doc().pages[0]!.elements.map((e) => e.id)).toContain('g2')
       expect(el('g2').x).toBe(1400)
+    },
+  ],
+  [
+    'fixPositions',
+    [
+      { op: 'fixPositions', id: 'st' },
+    ],
+    () => {
+      expect('autoLayout' in el('st')).toBe(false)
+      expect(el('st2').x).toBe((find('st1')!.width ?? 0) + 10)
     },
   ],
   [

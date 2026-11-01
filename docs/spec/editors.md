@@ -2036,6 +2036,68 @@ bottom handles whatever its autofit`, `dragging a text box's bottom handle fixes
 height in one undo step`, `a shrinking box stays shrinking when its height is dragged`,
   `double-clicking the bottom handle gives the height back to the text`.
 
+### Group and ungroup (Design, Website & App, Slides)
+
+Owner report, 2026-11-01: our templates hold many groups, and ungrouping one moved its
+elements. **Ungroup never moves anything.** Every element is drawn where it was — its
+corners, turn, opacity, type size and paint order — at the design width and, for websites
+and apps, at every breakpoint's preview width (`utils/ungroup.ts`).
+
+- **Any depth.** A selected group inside another group (double-click into it, or the
+  Layers panel) ungroups too; Ungroup was offered there and did nothing. Its children take
+  its place in its parent's list (the paint order is kept), and the AI's `ungroupElement`
+  takes any group's id.
+- **Place, turn and opacity** are composed into each child: the child's box turns about
+  the group's centre with the group, its rotation adds the group's, its opacity is
+  multiplied by the group's, and a hidden group's children are hidden.
+- **Fix positions** (owner decision, 2026-11-01: groups with auto layout are layout
+  frames, and Ungroup on one first fixes the laid-out positions). `fixPositions` (the
+  editor's `fixPositionsOfSelection`, the AI's `fixPositions {id}`) removes a group's auto
+  layout and keeps every child where it is drawn: the stored design is already the layout at
+  the design width; at tablet and phone each child's laid-out box goes into that
+  breakpoint's override (placed from the top left) and the group's own size with it. Flow
+  fields (margin, grow, absolute) go; ids, effects and the paint order stay; one undo step.
+  A group that is a menu (`collapse`) or an accordion at a breakpoint keeps its auto layout,
+  and Ungroup leaves it a group.
+- **Auto layout around the group.** Ungroup of a group with auto layout runs Fix positions
+  first, then ungroups the plain group. In a parent that lays out its children, a group in
+  the flow keeps its slot with one child, its largest (the anchor): the anchor's margins
+  make its outer box the group's outer box at every width, so the flow, its lines and its
+  alignment place it as they placed the group (in a row, a fill anchor keeps its width; a
+  size the parent would change is written as a fixed size at that width); it also takes the
+  group's order at a breakpoint and its pin. The other children become absolute children of
+  the parent, where they were, with their box at each breakpoint in its override. A group's
+  absolute children stay absolute children of the parent.
+- **Scaled art.** Children of a `scaleContent` group keep its scale: their boxes and type
+  sizes at each width, and an absolute group among them scales its content too.
+- **The engine measures absolute children from the stored box.** At every width, a group's
+  absolute children are placed by their constraints from the group's stored (desktop) size,
+  and `scaleContent` art scales by its resolved width over its stored width, as the CSS
+  export and the canvas do (a size override at a breakpoint is not the design box;
+  docs/spec/auto-layout.md). A relayout after an edit runs until the layout gives the page
+  back unchanged, so a later edit moves nothing it did not touch.
+- **Motion.** The group's effects go to its children that have none of their own, as the
+  PowerPoint export hands them over: the first child takes each effect as it was and the
+  others start with it (delay 0); an effect that plays on the group's members (motion.md
+  9.13) gives each child its own part, at the time it played. Effects that followed the
+  group (`sync`, `anchors`), links to it and a page's call-to-action bar now name its
+  first child. The group's link goes to children without one.
+- **Undo** restores the group exactly, in one step.
+- **The ungroup sweep** (`utils/ungroup-sweep.test.ts`, run with `UNGROUP_SWEEP=<file of
+  template ids>`) ungroups every group of every page of real templates through the
+  editor's command, alone, and compares the drawn pages and the Undo.
+
+Acceptance (`utils/ungroup.test.ts`): `ungrouping a turned group keeps each child where it
+is drawn`, `ungrouping a nested group keeps its children in place and order`,
+`fix positions keeps every child where the layout put it at every width`, `fix positions
+leaves a menu its auto layout`, `ungrouping a section keeps its slot and every child in
+place at every width`, `ungrouping a row inside a column keeps the slot with its largest child`,
+`ungrouping keeps a row's fill children at their width`, `ungrouping a group hidden at
+phone hides its children there`, `ungrouping scaled art keeps its children's scale at
+tablet and phone`, `ungrouping hands the group's effect to its children`, `ungrouping
+gives each child its part of a members effect`, `effects that followed the group follow
+its first child`, `undo restores the group`, `ungrouping real templates moves nothing`.
+
 ### Draw tab (Design, Website & App, Slides)
 
 The Draw panel arms a pen, a highlighter or the eraser (`ui.pen`); a drag on the canvas

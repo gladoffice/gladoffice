@@ -6,7 +6,8 @@
  * commands (store/editorStore.svelte.ts) and the design ops (agent/arrange-ops.ts).
  */
 import type { ArtboardDocument, GroupElement, Page } from '../types'
-import { elementAabb, rectCenter, rotatePoint, unionRects } from './geometry'
+import { elementAabb, unionRects } from './geometry'
+import { ungroupInPlace, type UngroupDoc } from './ungroup'
 import { groupDepth, MAX_GROUP_DEPTH } from './group-depth'
 import { pageHeight } from './pages'
 import { keepSections } from '../sections/sections'
@@ -71,32 +72,10 @@ export function groupElements(page: Page, ids: string[], groupId: string): boole
   return true
 }
 
-/** Ungroup the top-level groups among `ids`: their children take the group's place,
- * rotation and opacity. Returns the freed children's ids. */
-export function ungroupElements(page: Page, ids: string[]): string[] {
-  const freed: string[] = []
-  for (const id of ids) {
-    const idx = page.elements.findIndex((e) => e.id === id)
-    if (idx < 0) continue
-    const el = page.elements[idx]!
-    if (el.type !== 'group') continue
-    const gCenter = rectCenter(el)
-    const children = el.children.map((c) => {
-      const abs = { ...c, x: c.x + el.x, y: c.y + el.y }
-      if (el.rotation) {
-        const cCenter = rectCenter(abs)
-        const moved = rotatePoint(cCenter, gCenter, el.rotation)
-        abs.x += moved.x - cCenter.x
-        abs.y += moved.y - cCenter.y
-        abs.rotation = (abs.rotation + el.rotation) % 360
-      }
-      abs.opacity = abs.opacity * el.opacity
-      return abs
-    })
-    page.elements.splice(idx, 1, ...children)
-    freed.push(...children.map((c) => c.id))
-  }
-  return freed
+/** Ungroup the groups among `ids` (any depth), keeping every element where it is drawn
+ * (utils/ungroup.ts). Returns the freed children's ids. */
+export function ungroupElements(doc: UngroupDoc, page: Page, ids: string[]): string[] {
+  return ungroupInPlace(doc, page, ids)
 }
 
 /**

@@ -72,6 +72,7 @@ import {
   type ReorderOp,
 } from '../utils/arrange'
 import { relayoutChanged } from '../components/responsive/ops'
+import { fixPositions } from '../utils/ungroup'
 import { storedMeasure } from '../components/responsive/measure'
 import { resolveKind } from '../export/html/kind'
 
@@ -803,9 +804,20 @@ class EditorStore {
   ungroupSelection() {
     let freed: string[] = []
     this.#mutate((d) => {
-      freed = ungroupElements(d.pages[this.pageIndex]!, this.selection)
+      freed = ungroupElements(d, d.pages[this.pageIndex]!, this.selection)
     })
     if (freed.length) this.selection = freed
+  }
+
+  /**
+   * Fix positions: the selected groups with auto layout lose it, each child keeping its
+   * laid-out box at every width (utils/ungroup.ts `fixPositions`), in one undo step.
+   */
+  fixPositionsOfSelection() {
+    const ids = this.selection
+    this.#mutate((d) => {
+      for (const id of ids) fixPositions(d, d.pages[this.pageIndex]!, id)
+    })
   }
 
   alignSelection(op: AlignOp) {

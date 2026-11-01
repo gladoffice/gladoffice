@@ -293,6 +293,23 @@ export function relayoutChanged(
   measure: MeasureText,
   opts: { kind?: LayoutKind; designHeight?: number } = {},
 ): Page {
+  // a pass that resizes a group moves the absolute children measured from its stored box on
+  // the next: settle it now, so that a later edit moves nothing it did not touch
+  let out = page
+  for (let i = 0; i < 3; i++) {
+    const next = relayoutOnce(out, width, measure, opts)
+    if (next === out) break
+    out = next
+  }
+  return out
+}
+
+function relayoutOnce(
+  page: Page,
+  width: number,
+  measure: MeasureText,
+  opts: { kind?: LayoutKind; designHeight?: number },
+): Page {
   if (!hasAutoLayout(page)) return page
   // an app's stored design is its base (its phone): resolved as an app, never with a
   // website's breakpoints, whose phone would take the app's tablet overrides

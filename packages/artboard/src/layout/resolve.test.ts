@@ -109,6 +109,29 @@ describe('resolveLayout', () => {
     expect(xywh(b.get('badge'))).toEqual([290, 20, 80, 40])
   })
 
+  it('absolute children are measured from the group\'s stored box at a breakpoint', () => {
+    // a group with its own size at tablet: its ground still spans it (left-right from 0 to 0)
+    const ground = box('bg', 1440, 88, { layout: { absolute: true } })
+    const bar = group('bar', 1440, 88, [ground, box('t', 200, 40)], {
+      autoLayout: al(),
+      layout: { width: 'fixed', height: 'fixed' },
+      responsive: { tablet: { width: 768, height: 87 } },
+    })
+    const b = at(page([bar]), 768)
+    expect(xywh(b.get('bg'))).toEqual([0, 0, 768, 87])
+  })
+
+  it('scaled art scales by its stored width at a breakpoint', () => {
+    const art = group('art', 200, 200, [box('dot', 100, 100)], {
+      scaleContent: true,
+      layout: { width: 'fixed', height: 'ratio' },
+      responsive: { tablet: { width: 150 } },
+    })
+    const b = at(page([art]), 768)
+    expect(b.get('dot')!.scale).toBeCloseTo(0.75)
+    expect(xywh(b.get('dot'))).toEqual([0, 0, 75, 75])
+  })
+
   describe('a hug group with no content in flow (docs/spec/auto-layout.md, Sizing)', () => {
     const ground = (id: string, type: 'image' | 'line', w: number, h: number, more: object = {}) =>
       base(id, 0, 0, w, h, {

@@ -10,6 +10,7 @@ import {
   ungroupElements,
 } from '../utils/arrange'
 import { uid } from '../utils/id'
+import { fixPositions } from '../utils/ungroup'
 import { normalizeLinkUrl } from '../utils/links'
 import { designScaleOf } from '../utils/pages'
 import { presetShadow, SHADOW_PRESETS } from '../utils/shadow'
@@ -60,9 +61,12 @@ export const ARRANGE_OP_SCHEMAS = {
   groupElements: z
     .object({ op: z.literal('groupElements'), ids: z.array(elementId).min(2) })
     .describe('Group two or more top-level elements of one page. Returns the group id'),
+  fixPositions: z
+    .object({ op: z.literal('fixPositions'), id: elementId })
+    .describe("Remove a group's auto layout, keeping every child where it is drawn"),
   ungroupElement: z
     .object({ op: z.literal('ungroupElement'), id: elementId })
-    .describe("Ungroup a top-level group: its children take the group's place. Returns their ids"),
+    .describe("Ungroup a group (any depth): its children take its place. Returns their ids"),
   alignElements: z
     .object({
       op: z.literal('alignElements'),
@@ -184,11 +188,17 @@ export function applyArrangeOp(doc: ArtboardDocument, op: ArrangeOp): OpRecord {
       if (!groupElements(page, op.ids, id)) throw new OpError('give two or more distinct elements')
       return { op: op.op, created: id }
     }
+    case 'fixPositions': {
+      const { el, page } = element(doc, op.id)
+      if (el.type !== 'group' || !el.autoLayout) throw new OpError(`element "${op.id}" is not a group with auto layout`)
+      if (!fixPositions(doc, page, op.id))
+        throw new OpError(`group "${op.id}" is a menu or an accordion at a breakpoint: it keeps its auto layout`)
+      return { op: op.op, page: page.id }
+    }
     case 'ungroupElement': {
-      const page = topLevelPage(doc, [op.id])
-      if (element(doc, op.id).el.type !== 'group')
-        throw new OpError(`element "${op.id}" is not a group`)
-      return { op: op.op, ids: ungroupElements(page, [op.id]) }
+      const { el, page } = element(doc, op.id)
+      if (el.type !== 'group') throw new OpError(`element "${op.id}" is not a group`)
+      return { op: op.op, ids: ungroupElements(doc, page, [op.id]) }
     }
     case 'alignElements': {
       const page = topLevelPage(doc, op.ids)
