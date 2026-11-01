@@ -441,7 +441,10 @@ occasion and no occasion descriptions; the calendar page (below) lists the occas
   page wears its own style); under `[data-today]` the top bar wears the theme as a style
   page's does, headings take the display face, the family tabs, search box, filter panel,
   buttons, pager and cards take the shape language's radius, border and shadow, links its
-  link style. Style cards keep their own styles' colours.
+  link style. Style cards keep their own styles' colours. Form fields (the search boxes, the
+  filter and calendar selects) keep the site's neutral surface and text in light and dark and
+  take the theme only on their border and focus ring, so a bright theme (Halloween's orange)
+  never becomes a field's background (owner decision, 2026-11-01).
 
 #### The calendar
 
