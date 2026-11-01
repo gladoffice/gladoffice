@@ -64,6 +64,8 @@ export default {
   promptKindCard: 'カード',
   filtersButton: 'フィルター',
   subcategoriesLabel: 'サブカテゴリー',
+  showSubcategories: '{family}のサブカテゴリーを表示',
+  hideSubcategories: '{family}のサブカテゴリーを非表示',
   subcategoryDescription:
     '{name}（{family}）の{count}種類のビジュアルスタイル。各スタイルの配色、フォント、サンプル画像と、そのスタイルで作られたGladOfficeテンプレートを紹介します。',
   breadcrumb: 'パンくずリスト',

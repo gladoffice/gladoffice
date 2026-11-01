@@ -123,6 +123,54 @@ export function subcategories(defs: BrowseDefs, categories: Iterable<string>): S
   )
 }
 
+/**
+ * The sidebar's open families (Browsing the styles, Layout): the visitor's own choices by
+ * family id, opened (true) or, for the chosen family, closed (false). No entry is the default:
+ * open when chosen, else closed.
+ */
+export type OpenChoices = Readonly<Record<string, boolean>>
+/** where the choices hold for the browser tab (`sessionStorage`) */
+export const OPEN_KEY = 'gladoffice-styles-open'
+
+export const isOpen = (choices: OpenChoices, family: string, chosen: string | undefined) =>
+  choices[family] ?? family === chosen
+
+/** the choices after a family's chevron: the other state, kept only when not the default */
+export function toggleOpen(choices: OpenChoices, family: string, chosen: string | undefined) {
+  const open = !isOpen(choices, family, chosen)
+  const out = { ...choices }
+  if (open === (family === chosen)) delete out[family]
+  else out[family] = open
+  return out
+}
+
+/** the choices once a family is chosen by its name: open again if it was closed */
+export function chooseOpen(choices: OpenChoices, family: string | undefined): OpenChoices {
+  if (!family || choices[family] !== false) return choices
+  const out = { ...choices }
+  delete out[family]
+  return out
+}
+
+/** the stored choices; none where the storage is blocked or holds something else */
+export function readOpen(storage: () => Storage): OpenChoices {
+  try {
+    const data: unknown = JSON.parse(storage().getItem(OPEN_KEY) ?? '{}')
+    if (!data || typeof data !== 'object' || Array.isArray(data)) return {}
+    return Object.fromEntries(Object.entries(data).filter(([, v]) => typeof v === 'boolean'))
+  } catch {
+    return {}
+  }
+}
+
+export function writeOpen(storage: () => Storage, choices: OpenChoices) {
+  try {
+    storage().setItem(OPEN_KEY, JSON.stringify(choices))
+  } catch {
+    // a blocked storage: the choices last for this page
+  }
+}
+
 /** A state with only the options the page knows (a shared address may be stale). */
 export function known(state: BrowseState, defs: BrowseDefs): BrowseState {
   const out: BrowseState = { ...state }

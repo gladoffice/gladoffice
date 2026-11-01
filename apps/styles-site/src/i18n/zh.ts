@@ -63,6 +63,8 @@ export default {
   promptKindCard: '卡片',
   filtersButton: '筛选',
   subcategoriesLabel: '子类别',
+  showSubcategories: '显示{family}的子类别',
+  hideSubcategories: '隐藏{family}的子类别',
   subcategoryDescription:
     '{name}（{family}）的{count}种视觉风格，配有各自的配色、字体、示例图片及采用相应风格制作的GladOffice模板。',
   breadcrumb: '面包屑导航',

@@ -656,6 +656,88 @@ test("the sidebar opens the chosen family's sub-categories and highlights the cu
   expect(foreign).toEqual([])
 })
 
+test("a family's chevron shows its sub-categories without choosing it", async ({ page }) => {
+  const foreign = await guard(page)
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await browser(page, '/styles/?family=painting')
+  const side = page.locator('.browse-side')
+  const url = page.url()
+  const count = await page.locator('.browse-count').textContent()
+  const first = await cards(page).first().getAttribute('href')
+  // "All styles" has none; a family's is a real button after its count
+  await expect(side.locator('.families > .family-tab')).toHaveCount(1)
+  const show = side.getByRole('button', { name: 'Show the sub-categories of Drawing' })
+  await expect(show).toHaveAttribute('aria-expanded', 'false')
+  await expect(show).toHaveCSS('cursor', 'pointer')
+  const box = (await show.boundingBox())!
+  expect(box.width).toBeGreaterThanOrEqual(24)
+  expect(box.height).toBeGreaterThanOrEqual(24)
+  await show.click()
+  const hide = side.getByRole('button', { name: 'Hide the sub-categories of Drawing' })
+  await expect(hide).toHaveAttribute('aria-expanded', 'true')
+  const list = page.locator(`#${await hide.getAttribute('aria-controls')}`)
+  await expect(list).toBeVisible()
+  expect(await list.locator('.sub-tab').count()).toBeGreaterThan(1)
+  // the address, the chosen family and the styles stay as they were
+  expect(page.url()).toBe(url)
+  await expect(page.locator('.browse-count')).toHaveText(count!)
+  await expect(cards(page).first()).toHaveAttribute('href', first!)
+  await expect(side.locator('.family-tab[aria-current="true"]')).toContainText('Painting')
+  // several open at once: the chosen one and the ones opened
+  await expect(side.locator('.subs')).toHaveCount(2)
+  await side.getByRole('button', { name: 'Show the sub-categories of Photography' }).click()
+  await expect(side.locator('.subs')).toHaveCount(3)
+  // a link in an opened list opens its sub-category's page
+  await list.locator('.sub-tab').first().click()
+  await expect(page).toHaveURL(/\/styles\/c\/drawing\/[a-z-]+$/)
+  // a phone: the row of chips only, no chevrons, no sideways scroll
+  await page.setViewportSize({ width: 320, height: 740 })
+  await expect(page.locator('.sub-toggle:visible')).toHaveCount(0)
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  )
+  expect(overflow).toBeLessThanOrEqual(0)
+  expect(foreign).toEqual([])
+})
+
+test('the chevron opens and closes a family from the keyboard, and the choice holds across pages', async ({
+  page,
+}) => {
+  await guard(page)
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await browser(page)
+  const side = page.locator('.browse-side')
+  const toggle = side.locator('.sub-toggle[aria-controls="subs-drawing"]')
+  // the next stop after the family's link
+  await side.locator('.family-tab', { hasText: 'Drawing' }).focus()
+  await page.keyboard.press('Tab')
+  await expect(toggle).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true')
+  await expect(page.locator('#subs-drawing')).toBeVisible()
+  await page.keyboard.press('Space')
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false')
+  await expect(page.locator('#subs-drawing')).toHaveCount(0)
+  await page.keyboard.press('Enter')
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true')
+  // a sub-category's page: Drawing still open, beside the chosen Painting
+  await page.goto('/styles/c/painting/east-asian-painting')
+  await expect(page.locator('body.browse-live')).toBeVisible()
+  await expect(page.locator('#subs-drawing')).toBeVisible()
+  await expect(page.locator('#subs-painting')).toBeVisible()
+  // the chosen family can be closed, and choosing it by its name opens it again
+  await side.getByRole('button', { name: 'Hide the sub-categories of Painting' }).click()
+  await expect(page.locator('#subs-painting')).toHaveCount(0)
+  await side.locator('.family-tab', { hasText: 'Painting' }).click()
+  await expect(page).toHaveURL(/\/styles\/\?family=painting$/)
+  await expect(page.locator('#subs-painting')).toBeVisible()
+  // and back on Home, Drawing is still open
+  await page.goto('/styles/')
+  await expect(page.locator('body.browse-live')).toBeVisible()
+  await expect(page.locator('#subs-drawing')).toBeVisible()
+  await expect(page.locator('#subs-painting')).toHaveCount(0)
+})
+
 test("on a phone the chosen family's sub-categories are a row of chips", async ({ page }) => {
   await guard(page)
   for (const width of [390, 320, 280]) {

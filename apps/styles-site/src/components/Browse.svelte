@@ -5,12 +5,17 @@
   // static list once its index has loaded; without it the static pages stay. A sub-category
   // has a page of its own: a view of another one (or none, from a sub-category's page) opens
   // that page instead of changing this one (Sub-category page).
-  import { onMount } from 'svelte'
+  import { onMount, untrack } from 'svelte'
   import type { OccasionLinks, OccasionStrings } from '../lib/occasion.svelte'
   import OccasionMenu from './OccasionMenu.svelte'
   import {
+    chooseOpen,
     filterRows,
+    isOpen,
     known,
+    readOpen,
+    toggleOpen,
+    writeOpen,
     pageOf,
     pagerNumbers,
     pictureAt,
@@ -20,6 +25,7 @@
     subcategories,
     swatchOf,
     type BrowseDefs,
+    type OpenChoices,
     type Row,
   } from '../lib/browse'
   import { fold, matches, type Entry } from '../lib/search-core'
@@ -53,6 +59,8 @@
       | 'families'
       | 'filters'
       | 'subcategories'
+      | 'showSubcategories'
+      | 'hideSubcategories'
       | 'results_one'
       | 'results_other'
       | 'pages'
@@ -113,6 +121,24 @@
     return out
   })
   const openSubs = $derived(family ? (subsOf.get(family.id) ?? []) : [])
+  /** the visitor's open and closed families in the sidebar, for the tab (Layout) */
+  let openChoices = $state.raw<OpenChoices>({})
+  const session = () => sessionStorage
+  function toggleFamily(id: string) {
+    openChoices = toggleOpen(openChoices, id, view.family)
+    writeOpen(session, openChoices)
+  }
+  // choosing a family by its name (or arriving on it) opens it again
+  const chosen = $derived(view.family)
+  $effect(() => {
+    const family = chosen
+    untrack(() => {
+      const next = chooseOpen(openChoices, family)
+      if (next === openChoices) return
+      openChoices = next
+      writeOpen(session, next)
+    })
+  })
   const query = $derived(view.q?.trim() ? fold(view.q) : '')
   const matched = $derived.by(() => {
     const filtered = filterRows(rows, view)
@@ -192,6 +218,7 @@
 
   onMount(() => {
     const first = fromAddress()
+    openChoices = chooseOpen(readOpen(session), first.family)
     // an older address with a sub-category in the query: its page
     if (pageKey(first) !== subPage) return location.replace(browseUrl(lang, first))
     // an address with filters opens the panel on a phone, and loses the static page's anchor
@@ -300,21 +327,51 @@
           }}>{strings.all} <span>{num(rows.length)}</span></a
         >
         {#each defs.families.filter((f) => counts.get(f.id)) as f (f.id)}
-          <a
-            class="family-tab"
-            class:open={view.family === f.id && !!view.sub}
-            href={tabHref(f.id)}
-            aria-current={view.family === f.id && !view.sub ? 'true' : undefined}
-            onclick={(e) => {
-              if (!plain(e)) return
-              e.preventDefault()
-              set({ family: f.id, sub: undefined })
-            }}>{f.name} <span>{num(counts.get(f.id) ?? 0)}</span></a
-          >
-          <!-- the accordion: the chosen family's sub-categories under it (a wide screen) -->
-          {#if view.family === f.id && openSubs.length}
-            <ul class="subs" aria-label={strings.subcategories}>
-              {#each openSubs as c (c.id)}
+          {@const subs = subsOf.get(f.id) ?? []}
+          {@const open = subs.length > 0 && isOpen(openChoices, f.id, view.family)}
+          <div class="family-row">
+            <a
+              class="family-tab"
+              class:open={view.family === f.id && !!view.sub}
+              href={tabHref(f.id)}
+              aria-current={view.family === f.id && !view.sub ? 'true' : undefined}
+              onclick={(e) => {
+                if (!plain(e)) return
+                e.preventDefault()
+                set({ family: f.id, sub: undefined })
+              }}>{f.name} <span>{num(counts.get(f.id) ?? 0)}</span></a
+            >
+            <!-- its own show/hide, apart from choosing it (a wide screen) -->
+            {#if subs.length}
+              {@const label = fill(open ? strings.hideSubcategories : strings.showSubcategories, {
+                family: f.name,
+              })}
+              <button
+                type="button"
+                class="sub-toggle"
+                aria-expanded={open}
+                aria-controls="subs-{f.id}"
+                aria-label={label}
+                title={label}
+                onclick={() => toggleFamily(f.id)}
+              >
+                <svg viewBox="0 0 16 16" aria-hidden="true"
+                  ><path
+                    d="M4 6l4 4 4-4"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  ></path></svg
+                >
+              </button>
+            {/if}
+          </div>
+          <!-- the accordion: an open family's sub-categories under it (a wide screen) -->
+          {#if open}
+            <ul class="subs" id="subs-{f.id}" aria-label={strings.subcategories}>
+              {#each subs as c (c.id)}
                 <li>{@render subTab(c)}</li>
               {/each}
             </ul>

@@ -65,6 +65,8 @@ export default {
   promptKindCard: 'Carte',
   filtersButton: 'Filtres',
   subcategoriesLabel: 'Sous-catégories',
+  showSubcategories: 'Afficher les sous-catégories de la famille « {family} »',
+  hideSubcategories: 'Masquer les sous-catégories de la famille « {family} »',
   subcategoryDescription:
     '{name} ({family}) : {count} styles visuels, avec leurs couleurs, polices, images d’exemple et modèles GladOffice créés dans ces styles.',
   breadcrumb: 'Fil d’Ariane',

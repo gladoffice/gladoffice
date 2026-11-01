@@ -5,8 +5,14 @@ import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import {
+  OPEN_KEY,
+  chooseOpen,
   filterRows,
+  isOpen,
   known,
+  readOpen,
+  toggleOpen,
+  writeOpen,
   orderStyles,
   pageOf,
   pagerNumbers,
@@ -303,5 +309,51 @@ describe('the address', () => {
     const sites = ['https://img0.example/', 'https://img1.example/']
     expect(pictureAt(sites, 'a--still.webp', true)).toBe('https://img0.example/thumb/a--still.webp')
     expect(pictureAt(sites, 'img1-b.webp')).toBe('https://img1.example/img1-b.webp')
+  })
+})
+
+describe("the sidebar's open families", () => {
+  it("a family is open when chosen or opened, and the visitor's choices hold in the tab", () => {
+    // by default only the chosen family is open
+    expect(isOpen({}, 'painting', 'painting')).toBe(true)
+    expect(isOpen({}, 'drawing', 'painting')).toBe(false)
+    expect(isOpen({}, 'drawing', undefined)).toBe(false)
+    // a chevron opens another family without choosing it; several may be open
+    let open = toggleOpen({}, 'drawing', 'painting')
+    open = toggleOpen(open, 'crafts-folk', 'painting')
+    expect(open).toEqual({ drawing: true, 'crafts-folk': true })
+    expect(isOpen(open, 'drawing', 'painting')).toBe(true)
+    expect(isOpen(open, 'painting', 'painting')).toBe(true)
+    // closing it again is the default: nothing kept
+    expect(toggleOpen(open, 'drawing', 'painting')).toEqual({ 'crafts-folk': true })
+    // the chosen family can be closed; choosing it by its name opens it again
+    open = toggleOpen(open, 'painting', 'painting')
+    expect(isOpen(open, 'painting', 'painting')).toBe(false)
+    expect(isOpen(chooseOpen(open, 'painting'), 'painting', 'painting')).toBe(true)
+    // an opened family stays open when another is chosen
+    expect(isOpen(chooseOpen(open, 'photography'), 'drawing', 'photography')).toBe(true)
+    expect(chooseOpen(open, undefined)).toBe(open)
+
+    // kept in the tab's session storage, as JSON under one key
+    const store = new Map<string, string>()
+    const storage = {
+      getItem: (k: string) => store.get(k) ?? null,
+      setItem: (k: string, v: string) => void store.set(k, v),
+    } as Storage
+    writeOpen(() => storage, { drawing: true, painting: false })
+    expect(JSON.parse(store.get(OPEN_KEY)!)).toEqual({ drawing: true, painting: false })
+    expect(readOpen(() => storage)).toEqual({ drawing: true, painting: false })
+    // anything else stored there, or no storage at all, is no choice
+    store.set(OPEN_KEY, '{"drawing":"yes","x":true}')
+    expect(readOpen(() => storage)).toEqual({ x: true })
+    store.set(OPEN_KEY, '[1]')
+    expect(readOpen(() => storage)).toEqual({})
+    store.set(OPEN_KEY, '{')
+    expect(readOpen(() => storage)).toEqual({})
+    const blocked = () => {
+      throw new Error('SecurityError')
+    }
+    expect(readOpen(blocked)).toEqual({})
+    expect(() => writeOpen(blocked, { drawing: true })).not.toThrow()
   })
 })

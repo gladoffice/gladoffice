@@ -330,11 +330,26 @@ style picker (editors.md, Style picker), with the same filters and the same name
   sidebar holds the families as a vertical list with their counts (the tabs of a narrow
   screen), then the filters stacked: era, region, use, complexity, the mood sliders and
   Clear filters. The family list is an accordion (owner decision, 2026-11-01): choosing a
-  family filters to it and opens its sub-categories under it (only the chosen family is
-  open), each a link with its count of styles, indented on a quiet rule; choosing one opens
+  family filters to it and opens its sub-categories under it (another family closes again
+  unless the visitor opened it with its chevron, below), each a link with its count of styles, indented on a quiet rule; choosing one opens
   its page (Sub-category page). One item is highlighted, the current one: the family while no
   sub-category is chosen (`aria-current="true"`), else the sub-category
-  (`aria-current="page"`), its family then marked open (bold, unfilled). It sticks below the top of the window
+  (`aria-current="page"`), its family then marked open (bold, unfilled). Each family also has
+  its own show/hide control (owner decision, 2026-11-01): a chevron button at the row's
+  trailing edge, after the count, that only opens or closes the family's list (pointing down
+  when closed, up when open), without choosing it, so the address and the list of styles stay
+  as they are. Several families may be open at once. The chosen family opens by default;
+  choosing a family by its name opens it again if the visitor had closed it. The visitor's own
+  choices (opened, or the chosen one closed) hold for the browser tab, across Home and the
+  sub-category pages (`sessionStorage['gladoffice-styles-open']`, read and written in
+  try/catch; `isOpen`, `toggleOpen` and `chooseOpen`, `browse.ts`). The control is a
+  `<button>` with `aria-expanded`, `aria-controls` (the open list's id) and a name that says
+  what it does ("Show the sub-categories of Painting", "Hide …"); "All styles" has none and
+  keeps its count in line with the others. The chevron is small and quiet, with a visible
+  focus ring and a hover ground; on a touch screen the rows and the button are 44 px high and
+  the button 44 px wide; its turn is not animated under reduced motion. It belongs to the
+  sidebar: a phone keeps its row of chips for the chosen family, and without JavaScript the
+  static page shows the chosen family's links as before. It sticks below the top of the window
   while the results scroll, and scrolls on its own when taller than the window. The search
   box and the result count head the results column, beside the filters they combine with.
   The families moved into the sidebar because, as a row of tabs, eleven families overflow
@@ -721,6 +736,7 @@ Unit (`apps/styles-site/tests/*.test.ts`):
 - `the address holds the filters by id and reads them back`
 - `a sub-category's address is its page, with the other filters in the query`
 - `the sub-categories come in taxonomy order, those with styles, with their counts`
+- `a family is open when chosen or opened, and the visitor's choices hold in the tab`
 - `the static pages split the styles 48 to a page`
 - `site paths all come from one base`
 - `every path lives under /styles/`
@@ -796,6 +812,8 @@ port 4263 at `/styles/`):
 - `on a phone the filters fold behind a button`
 - `a style page's facts link to Home with their filter`
 - `the sidebar opens the chosen family's sub-categories and highlights the current one`
+- `a family's chevron shows its sub-categories without choosing it`
+- `the chevron opens and closes a family from the keyboard, and the choice holds across pages`
 - `on a phone the chosen family's sub-categories are a row of chips`
 - `a sub-category page lists its styles under its breadcrumb and heading`
 - `a style page has a breadcrumb and names its family and sub-category`

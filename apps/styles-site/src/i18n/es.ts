@@ -65,6 +65,8 @@ export default {
   promptKindCard: 'Tarjeta',
   filtersButton: 'Filtros',
   subcategoriesLabel: 'Subcategorías',
+  showSubcategories: 'Mostrar las subcategorías de {family}',
+  hideSubcategories: 'Ocultar las subcategorías de {family}',
   subcategoryDescription:
     '{name} ({family}): {count} estilos visuales, con sus colores, fuentes, imágenes de ejemplo y plantillas de GladOffice creadas en cada estilo.',
   breadcrumb: 'Ruta de navegación',

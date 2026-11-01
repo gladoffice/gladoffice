@@ -597,6 +597,13 @@ body:not(.home) > .shell-bar {
   border-color: var(--t);
   background: var(--t);
 }
+/* a family's own show/hide: the sidebar's alone (a wide screen); a row of tabs has none */
+.family-row {
+  display: contents;
+}
+.sub-toggle {
+  display: none;
+}
 /* a family whose sub-category is current: filled in a row of tabs, open in the sidebar */
 .family-tab.open {
   background: var(--t);
@@ -669,6 +676,47 @@ body:not(.home) > .shell-bar {
   .browse-side .family-tab:hover:not([aria-current='true']) span {
     color: var(--m);
   }
+  /* the family's link, then its chevron after the count; "All styles" keeps the chevron's
+     room so the counts stand in one column */
+  .browse-side {
+    --toggle: 30px;
+  }
+  .browse-side .family-row {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+  }
+  .browse-side .family-row .family-tab {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .browse-side :is(.families > .family-tab, .family-row > .family-tab:last-child) {
+    margin-inline-end: calc(var(--toggle) + 2px);
+  }
+  .browse-side .sub-toggle {
+    flex: none;
+    display: inline-grid;
+    place-items: center;
+    width: var(--toggle);
+    height: var(--toggle);
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: var(--m);
+  }
+  .browse-side .sub-toggle:hover {
+    background: var(--p);
+    color: var(--t);
+  }
+  .browse-side .sub-toggle svg {
+    width: 16px;
+    height: 16px;
+    transition: transform 0.18s ease;
+  }
+  .browse-side .sub-toggle[aria-expanded='true'] svg {
+    transform: rotate(180deg);
+  }
   .browse-side .family-tab.open {
     background: none;
     color: var(--t);
@@ -681,7 +729,7 @@ body:not(.home) > .shell-bar {
     display: flex;
     flex-direction: column;
     gap: 1px;
-    margin: 2px 0 8px 18px;
+    margin: 2px calc(var(--toggle) + 2px) 8px 18px;
     padding: 0 0 0 8px;
     border-left: 1px solid var(--hair);
     list-style: none;
@@ -697,6 +745,23 @@ body:not(.home) > .shell-bar {
   }
   .browse-side .subs-row {
     display: none;
+  }
+  /* a touch screen: rows and chevrons a finger's size */
+  @media (pointer: coarse) {
+    .browse-side {
+      --toggle: 44px;
+    }
+    .browse-side .family-tab {
+      padding-block: 12px;
+    }
+    .browse-side .sub-tab {
+      padding-block: 13px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .browse-side .sub-toggle svg {
+      transition: none;
+    }
   }
   .browse-side .browse-panel {
     display: flex;

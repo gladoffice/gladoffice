@@ -65,6 +65,8 @@ export default {
   promptKindCard: 'Card',
   filtersButton: 'Filters',
   subcategoriesLabel: 'Sub-categories',
+  showSubcategories: 'Show the sub-categories of {family}',
+  hideSubcategories: 'Hide the sub-categories of {family}',
   subcategoryDescription:
     '{count} visual styles of {name} ({family}), each with its colours, fonts, sample pictures and the GladOffice templates made in it.',
   breadcrumb: 'Breadcrumb',

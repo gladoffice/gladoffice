@@ -65,6 +65,8 @@ export default {
   promptKindCard: 'Karte',
   filtersButton: 'Filter',
   subcategoriesLabel: 'Unterkategorien',
+  showSubcategories: 'Unterkategorien der Stilfamilie „{family}“ anzeigen',
+  hideSubcategories: 'Unterkategorien der Stilfamilie „{family}“ ausblenden',
   subcategoryDescription:
     '{name} ({family}): {count} visuelle Stile mit ihren Farben, Schriften, Beispielbildern und GladOffice-Vorlagen im jeweiligen Stil.',
   breadcrumb: 'Brotkrümelnavigation',

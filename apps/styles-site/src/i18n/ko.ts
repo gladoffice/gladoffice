@@ -64,6 +64,8 @@ export default {
   promptKindCard: '카드',
   filtersButton: '필터',
   subcategoriesLabel: '하위 분류',
+  showSubcategories: '{family} 하위 분류 표시',
+  hideSubcategories: '{family} 하위 분류 숨기기',
   subcategoryDescription:
     '{name}({family})의 {count}가지 시각적 스타일과 각 스타일의 색상, 글꼴, 예시 이미지, 해당 스타일로 만든 GladOffice 템플릿을 만나보세요.',
   breadcrumb: '탐색 경로',
