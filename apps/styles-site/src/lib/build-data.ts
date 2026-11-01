@@ -483,7 +483,31 @@ function buildTodayData(hosted: (family: string) => boolean): SiteData['today'] 
       ),
     })
   }
-  return { themes, occasions, movable: movableDates(rows, datasetDates(dir)) }
+  return {
+    themes,
+    occasions,
+    movable: movableDates(rows, datasetDates(dir)),
+    tables: calendarTables(dir),
+  }
+}
+
+/** the Chinese lunisolar, Umm al-Qura and solar-term tables, without their notes, for the
+ * calendar's day card (The calendar) */
+function calendarTables(dir: string): SiteData['today']['tables'] {
+  const read = <T>(file: string) => {
+    const {
+      format: _format,
+      source: _source,
+      ...table
+    } = readJson<T & Record<string, unknown>>(join(dir, 'calendars', file))
+    return table as T
+  }
+  type Tables = SiteData['today']['tables']
+  return {
+    cn: read<Tables['cn']>('chinese-lunar-1901-2100.json'),
+    hj: read<Tables['hj']>('hijri-umalqura-1356-1500.json'),
+    st: read<Tables['st']>('solar-terms-1901-2100.json'),
+  }
 }
 
 /**

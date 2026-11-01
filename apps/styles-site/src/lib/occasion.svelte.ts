@@ -200,6 +200,10 @@ export interface OccasionStrings {
   style: string
   inUse: string
   noneInUse: string
+  /** the calendar icon link's name (status and icon: one link to the calendar) */
+  openCalendar: string
+  /** the day card: move the month to the card's day */
+  showMonth: string
   newTab: string
 }
 
@@ -208,6 +212,8 @@ export interface OccasionLinks {
   preview: string
   use: string
   style: string
-  /** the calendar; none on the calendar itself */
+  /** the calendar item of the menu; none on the calendar itself */
   calendar?: string
+  /** the calendar, where the status and its icon lead (on every page) */
+  calendarPage: string
 }

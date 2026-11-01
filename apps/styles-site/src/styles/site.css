@@ -789,7 +789,7 @@ body:not(.home) > .shell-bar {
 .browse-search input {
   flex: 1 1 0;
   min-width: 0;
-  /* not the full width: the occasion status and its gear sit to its right */
+  /* not the full width: the occasion status and its calendar icon sit to its right */
   max-width: 600px;
   height: 48px;
   padding: 0 18px;
@@ -2396,7 +2396,7 @@ body:not(.home) > .shell-bar {
 :root[data-today] .family-tab:hover {
   box-shadow: var(--today-tab-hover-shadow);
 }
-:root[data-today] :is(.today, .calendar-day) {
+:root[data-today] .calendar-day {
   border-radius: var(--today-sketch-radius, var(--today-radius));
 }
 /* form fields stay neutral: the site's surface and text in light and dark, the theme only on
@@ -2449,7 +2449,7 @@ body:not(.home) > .shell-bar {
   text-decoration-color: currentColor;
 }
 
-/* the occasion status and its gear menu (Today's style, The occasion menu) */
+/* the occasion status, its calendar link and menu (Today's style, The occasion menu) */
 .occasion {
   position: relative;
   display: flex;
@@ -2462,7 +2462,6 @@ body:not(.home) > .shell-bar {
 }
 .occasion-status {
   min-width: 0;
-  margin: 0;
   color: var(--m);
   font-size: 14px;
   line-height: 1.3;
@@ -2471,25 +2470,43 @@ body:not(.home) > .shell-bar {
 .occasion-short {
   display: none;
 }
-.occasion .occasion-gear {
-  flex: 0 0 44px;
-  width: 44px;
-  height: 44px;
+/* the status and the calendar icon: one link to the calendar */
+.occasion-link {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 4px 10px 4px 14px;
   border-radius: 999px;
   color: var(--t);
+  text-decoration: none;
+  cursor: pointer;
 }
-.occasion .occasion-gear:hover,
-.occasion .occasion-gear[aria-expanded='true'] {
+.occasion-link:hover,
+.occasion-link[aria-expanded='true'] {
   background: var(--p);
+}
+.occasion-link:hover .occasion-status,
+.occasion-link[aria-expanded='true'] .occasion-status {
   color: var(--t);
 }
-.occasion-gear svg {
+.occasion-icon {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+}
+.occasion-icon .calendar-icon {
   width: 22px;
   height: 22px;
 }
-.occasion-gear:focus-visible,
-.occasion-item:focus-visible,
-.today-date:focus-visible {
+.occasion-link.icon-only {
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+}
+.occasion-link:focus-visible,
+.occasion-item:focus-visible {
   outline: 2px solid var(--a2);
   outline-offset: 2px;
 }
@@ -2497,19 +2514,19 @@ body:not(.home) > .shell-bar {
 .occasion.in-bar {
   margin: 0;
 }
-.occasion.in-bar .occasion-gear {
-  flex-basis: 32px;
+.occasion.in-bar .occasion-link {
   width: 32px;
   height: 32px;
+  min-height: 0;
   border-radius: 6px;
   color: var(--text-secondary);
 }
-.occasion.in-bar .occasion-gear:hover,
-.occasion.in-bar .occasion-gear[aria-expanded='true'] {
+.occasion.in-bar .occasion-link:hover,
+.occasion.in-bar .occasion-link[aria-expanded='true'] {
   background: var(--hover);
   color: var(--text);
 }
-.occasion.in-bar .occasion-gear svg {
+.occasion.in-bar .occasion-icon .calendar-icon {
   width: 18px;
   height: 18px;
 }
@@ -2582,6 +2599,17 @@ body:not(.home) > .shell-bar {
 .occasion-actions.menu .occasion-item:focus-visible {
   background: var(--p);
 }
+.occasion-item.with-icon {
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+}
+.occasion-item.with-icon .calendar-icon {
+  flex: none;
+  width: 1.15em;
+  height: 1.15em;
+}
 .occasion-label {
   font-weight: 600;
 }
@@ -2600,154 +2628,257 @@ body:not(.home) > .shell-bar {
   }
 }
 
-/* the calendar's block: the template in use, then what can be done with it */
-.today {
-  margin: 0 0 18px;
-  padding: clamp(16px, 2.4vw, 24px);
-  background: var(--p);
+/* the calendar's day card (The calendar): a desk calendar's sheet, bound at the top */
+.day-card {
+  position: relative;
+  padding-top: 10px;
+}
+.day-sheet {
+  position: relative;
+  display: grid;
+  gap: 18px;
+  padding: 26px clamp(16px, 2vw, 22px) 20px;
+  background: var(--g);
   color: var(--t);
   border: var(--today-border, 1px solid var(--hair));
-  border-inline-start: max(4px, calc(var(--today-line, 1px) * 3)) solid var(--a);
-  border-radius: var(--today-radius, 14px);
-  box-shadow: var(--today-shadow, none);
+  border-radius: var(--today-sketch-radius, min(var(--today-radius, 14px), 16px));
+  /* the sheets underneath */
+  box-shadow:
+    0 4px 0 -1px var(--p),
+    0 4px 0 0 var(--hair),
+    var(--today-shadow, 0 10px 28px var(--soft));
 }
-:root[data-today] .today {
-  background: var(--today-band-bg);
-  backdrop-filter: var(--today-blur);
+/* the binding: a band in the accent colour with two rings through it */
+.day-sheet::before {
+  content: '';
+  position: absolute;
+  inset: -1px -1px auto;
+  height: 12px;
+  background: var(--a);
+  border-radius: inherit;
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
 }
-.today-line {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 4px 10px;
-  margin: 0;
-  font-size: 15px;
+.day-card::before,
+.day-card::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  z-index: 1;
+  width: 8px;
+  height: 20px;
+  border: 2px solid var(--m);
+  border-radius: 999px;
+  background: var(--g);
 }
-.today-label {
+.day-card::before {
+  inset-inline-start: 22%;
+}
+.day-card::after {
+  inset-inline-end: 22%;
+}
+.day-sheet > * + * {
+  padding-top: 16px;
+  border-top: 1px dashed var(--hair);
+}
+.day-label {
+  margin: 0 0 4px;
   color: var(--m);
+  font-size: 13px;
 }
-.today-name {
+.day-name {
+  margin: 0;
   font-family: var(--fd);
   font-weight: var(--wd);
-  font-size: clamp(24px, 3vw, 34px);
+  font-size: clamp(24px, 2.4vw, 32px);
   line-height: 1.1;
   overflow-wrap: anywhere;
 }
-.today-date {
-  color: var(--t);
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 0.22em;
+.day-thumb {
+  display: block;
+  width: 100%;
+  height: auto;
+  /* a website's top, as the template cards show it */
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  object-position: top;
+  margin-top: 12px;
+  border: 1px solid var(--hair);
+  border-radius: max(4px, calc(min(var(--today-radius, 14px), 16px) - 6px));
+  background: var(--p);
 }
-.today .occasion-actions {
+.day-none {
+  margin: 0;
+  color: var(--m);
+  font-size: 15px;
+}
+.day-big {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0;
+}
+.day-number {
+  flex: none;
+  min-width: 1.2em;
+  font-family: var(--fd);
+  font-weight: var(--wd);
+  font-size: 60px;
+  line-height: 0.9;
+  text-align: center;
+  color: var(--a);
+  font-variant-numeric: lining-nums;
+}
+.day-words {
+  display: grid;
+  min-width: 0;
+}
+.day-weekday {
+  font-size: 18px;
+  font-weight: 650;
+  line-height: 1.25;
+}
+.day-month {
+  color: var(--m);
+  font-size: 15px;
+}
+.day-rows {
+  display: grid;
+  gap: 5px;
+  margin: 14px 0 0;
+  font-size: 14px;
+  line-height: 1.35;
+}
+.day-row {
+  display: grid;
+  grid-template-columns: minmax(0, 11fr) minmax(0, 13fr);
+  gap: 10px;
+}
+.day-row dt {
+  color: var(--m);
+  font-size: 13px;
+}
+.day-row dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.day-others ul {
   display: flex;
   flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.day-others .calendar-occasion {
+  width: auto;
+  min-height: 36px;
+}
+/* what can be done with the template: the filled Use first, then Preview, the style link,
+   and the quiet change actions */
+.day-card .occasion-actions {
+  display: flex;
+  flex-direction: column;
   align-items: stretch;
   gap: 8px;
-  margin-top: 16px;
 }
-/* each group on its own row */
-.today .occasion-sep {
-  flex-basis: 100%;
-  height: 0;
-  margin: 0;
-  background: none;
+.day-card .occasion-sep {
+  display: none;
 }
-.today .occasion-item {
-  width: auto;
+.day-card .g-open:has(.primary) {
+  order: 1;
+}
+.day-card .g-open {
+  order: 2;
+}
+.day-card .g-style {
+  order: 3;
+}
+.day-card .g-change {
+  order: 4;
+}
+.day-card .occasion-item {
   min-height: 44px;
-  padding: 6px 18px;
+  padding: 8px 16px;
   border: max(1.5px, var(--today-line, 1px)) solid var(--t);
-  border-radius: var(--today-sketch-radius, var(--today-control, 999px));
+  border-radius: min(var(--today-sketch-radius, var(--today-control, 999px)), 16px);
   background: var(--g);
   transition:
     transform 0.15s ease,
     box-shadow 0.15s ease;
 }
-.today .occasion-item:hover {
+.day-card .occasion-item:hover {
   transform: translateY(-1px);
   box-shadow: var(--today-shadow, none);
 }
-.today .occasion-item.two-line {
-  border-radius: min(var(--today-sketch-radius, var(--today-control, 999px)), 18px);
-}
-.today .occasion-item.primary {
+.day-card .occasion-item.primary {
   background: var(--t);
   color: var(--g);
 }
-.today .occasion-item.primary .occasion-sub {
+.day-card .occasion-item.primary .occasion-sub {
   color: inherit;
   opacity: 0.8;
 }
-/* in the block the GladOffice actions come first, then the quiet change actions, then the style */
-.today .g-open {
-  order: 1;
-}
-.today .sep-open {
-  order: 2;
-}
-.today .g-change {
-  order: 3;
-}
-.today .sep-style {
-  display: none;
-}
-/* the style link closes the change actions' row, at its far end */
-.today .g-style {
-  order: 4;
-  margin-inline-start: auto;
-}
-/* the change actions: quiet text buttons, the one filled button the primary action */
-.today .occasion-item:not(.two-line, .primary) {
-  min-height: 44px;
-  padding: 0 4px;
+/* the style link and the change actions: quiet underlined text */
+.day-card .occasion-item:not(.two-line, .primary) {
+  min-height: 36px;
+  padding: 4px 2px;
   border: 0;
   background: none;
+  font-size: 14px;
   font-weight: 600;
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.22em;
 }
-.today .occasion-item:not(.two-line, .primary):hover {
+.day-card .occasion-item:not(.two-line, .primary):hover {
   transform: none;
   box-shadow: none;
   text-decoration-thickness: 2px;
 }
-.today .occasion-style {
-  min-height: 0;
-  padding: 0;
-  border: 0;
-  background: none;
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 0.22em;
+.day-card .g-style {
+  margin-top: 2px;
 }
-.today .occasion-style:hover {
-  transform: none;
-  box-shadow: none;
+/* the change actions are the quietest: smaller, in the muted colour */
+.day-card .g-change .occasion-item:not(.primary) {
+  min-height: 32px;
+  color: var(--m);
+  font-size: 13.5px;
+  font-weight: 500;
+}
+.day-card .g-change .occasion-item:not(.primary):hover {
+  color: var(--t);
+}
+.day-card .g-change {
+  margin-top: -6px;
+}
+.day-card .g-style + .g-change,
+.day-card .g-change:first-child {
+  margin-top: 0;
+}
+.day-card .occasion-item:focus-visible {
+  outline: 2px solid var(--a2);
+  outline-offset: 2px;
 }
 @media (prefers-reduced-motion: reduce) {
   .occasion-pop,
-  .today .occasion-item {
+  .day-card .occasion-item {
     transition: none;
   }
 }
-/* a phone: the top bar has no room for the gear (the calendar's block offers the same) */
+/* a phone: the top bar has no room for the icon (the calendar's day card offers the same) */
 @media (max-width: 640px) {
   .occasion.in-bar {
     display: none;
   }
 }
-/* a phone: the gear and the occasion's name only */
+/* a phone: the icon and the occasion's name only */
 @media (max-width: 640px) {
   .occasion-long {
     display: none;
   }
   .occasion-short {
     display: inline;
-  }
-  .today .g-style {
-    margin-inline-start: 0;
   }
 }
 @media (min-width: 421px) {
@@ -2763,9 +2894,41 @@ body:not(.home) > .shell-bar {
 
 /* --- the calendar (Today's style, The calendar) ------------------------------------------ */
 .calendar-page main {
-  max-width: var(--max);
+  /* the full width: the month and its day card side by side */
   margin: 0 auto;
   padding: 0 var(--gutter) 40px;
+}
+.calendar-layout {
+  display: grid;
+  gap: 24px;
+}
+.calendar-layout > .calendar {
+  min-width: 0;
+}
+/* wide: the month on the left, the day card on the right, in view while the month scrolls */
+@media (min-width: 900px) {
+  .calendar-layout {
+    grid-template-columns: minmax(0, 1fr) clamp(300px, 26vw, 380px);
+    align-items: start;
+    gap: clamp(24px, 2.6vw, 40px);
+  }
+  .calendar-layout > .day-card {
+    grid-column: 2;
+    grid-row: 1;
+    position: sticky;
+    top: calc(var(--shell-bar-height, 64px) + 16px);
+    max-height: calc(100dvh - var(--shell-bar-height, 64px) - 32px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    /* room for the sheets' shadow inside the scroller */
+    padding-bottom: 8px;
+    margin-top: 12px;
+  }
+  .calendar-layout > .calendar {
+    grid-column: 1;
+    grid-row: 1;
+  }
 }
 .calendar-top {
   padding: clamp(20px, 3vw, 36px) 0 8px;
@@ -2796,7 +2959,7 @@ body:not(.home) > .shell-bar {
 }
 .calendar-nav select,
 .calendar-step,
-.calendar-today {
+.calendar-this-month {
   min-height: 40px;
   padding: 0 12px;
   border: 1.5px solid var(--t);
@@ -2814,7 +2977,7 @@ body:not(.home) > .shell-bar {
   opacity: 0.4;
   cursor: default;
 }
-.calendar-today {
+.calendar-this-month {
   font-weight: 650;
 }
 .calendar-weekdays,
@@ -2873,7 +3036,9 @@ body:not(.home) > .shell-bar {
   font-size: 13px;
   line-height: 1.25;
   text-align: start;
-  overflow-wrap: anywhere;
+  /* narrow columns beside the day card: long names hyphenate in the page's language */
+  overflow-wrap: break-word;
+  hyphens: auto;
 }
 .calendar-occasion:hover {
   border-color: var(--t);

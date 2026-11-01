@@ -487,20 +487,25 @@ occasion and no occasion descriptions; the calendar page (below) lists the occas
   wears its own style (Each style page wears its own style) and carries none of it: no head
   script, no sheet, no menu (decided so that a style page shows the style it is about).
 - **The occasion menu** (`OccasionMenu.svelte`): on Home (each page) to the right of the
-  search box, a status line and a gear button; on every other page but a style page, the gear
-  alone among the top bar's icon buttons (before the language menu) from 641 px wide (a phone's
-  bar has no room; on the calendar its block offers the same), the status as the first line of
-  its menu. The status: "Using today's template “<occasion>”" (`occasionUsingToday`),
-  "Using the “<occasion>” template" (`occasionUsing`) for a chosen one, nothing in the default
-  look; under 640 px only the occasion's name (`occasionShort`). The gear is a `<button>`
-  (`aria-label` "Occasion templates", `occasionMenu`, `aria-haspopup`, `aria-expanded`); its
-  menu opens on hover, on keyboard focus, on Enter or Space and on a tap, and closes on Escape
-  (focus back on the gear), a click outside or when focus leaves it; the arrow keys, Home and
-  End move between its items, each a link or a button with a pointer cursor, at least 44 px
-  high on a touch screen, with a visible focus ring; it opens over the page (no layout shift),
-  and without motion when the reader asks for reduced motion. The items, those that apply, in
-  three groups split by quiet rules (`OccasionActions.svelte`, shared with the calendar's
-  block):
+  search box, a status line and a calendar icon; on every other page but a style page, the
+  icon alone among the top bar's icon buttons (before the language menu) from 641 px wide (a
+  phone's bar has no room; on the calendar its day card offers the same), the status as the
+  first line of its menu. The status: "Using today's template “<occasion>”"
+  (`occasionUsingToday`), "Using the “<occasion>” template" (`occasionUsing`) for a chosen one,
+  nothing in the default look; under 640 px only the occasion's name (`occasionShort`). The
+  status and the icon together are one link to the calendar (owner decisions, 2026-11-01;
+  in the default look and in the bar the icon alone), named by its text and
+  "Occasion templates — open the calendar" (`occasionOpenCalendar`, also its tooltip), with
+  `aria-haspopup` and `aria-expanded`: a click, a tap or Enter goes to the calendar; its menu
+  opens on mouse hover and on keyboard focus (so a touch screen, which has no hover, simply
+  goes to the calendar, whose day card has every action), ArrowDown and ArrowUp move into it,
+  and it closes on Escape (focus stays on the link), a click outside or when focus leaves it;
+  the arrow keys, Home and End move between its items, each a link or a button with a pointer
+  cursor, at least 44 px high on a touch screen, with a visible focus ring; it opens over the
+  page (no layout shift), and without motion when the reader asks for reduced motion. The
+  icon is a calendar (`currentColor`, the top bar icons' 1.6 stroke), also before the menu's
+  calendar item. The items, those that apply, in three groups split by quiet rules
+  (`OccasionActions.svelte`, shared with the calendar's day card):
   - _change the template_: "Use the default look (no occasion)" (`occasionUseNone`), when a
     template is shown; "Back to today's template “<occasion>”" (`occasionBackToToday`), when
     the default look or another occasion is shown and today has a template; "Calendar: choose
@@ -529,28 +534,60 @@ occasion and no occasion descriptions; the calendar page (below) lists the occas
 #### The calendar
 
 `/styles/calendar` in every site language, one static page (no page per month): without
-JavaScript a short note (`calendarNoScript`) in the default look. With JavaScript a Svelte
-island (`Calendar.svelte`) draws a month: weekday heads and month names from
-`Intl.DateTimeFormat` in the page language, the week starting on Monday in every
-language (owner decision, 2026-11-01), previous and next month,
-a month and a year select (1901-2100) and **Today**. Each day lists every occasion on it that
-has a template: the fixed-date occasions every year and every date of the movable ones
-(`FIRST_DATE_ONLY` keeps one Easter and one Thanksgiving), each a button (title
-`calendarShow`). Pressing one makes it the site-wide choice with that day's date (The
-visitor's choice) and applies its theme to the page in place; the month shown is kept in the
-address as `?month=YYYY-MM`. The weekday heads are centred over their columns. **Today** moves
-to today's month and restores today's template (the stored choice is cleared). Above the
-month, the block in use (`.today`, owner decisions, 2026-11-01): "Template in use:"
-(`occasionInUse`) with the occasion's name and its date, a link that moves the calendar to that
-date's month (for today's template, today; for a chosen one, the stored day, or when the
-choice came from an address without one, the occasion's first date in the current year);
-under it the same items as the occasion menu but the calendar link (`OccasionActions.svelte`),
-"Use in GladOffice" as the one filled button (in the default look, "Back to today's template").
-In the default look it says so (`occasionNoneInUse`, "The default look is in use (no
-occasion).") and offers "Back to today's template". The movable dates for the whole range are
-fetched on the calendar only, from `/styles/t/calendar-<lang>-<hash>.json` (`calendarData`:
-per occasion one entry per year, `"MMDD"` or `"MMDD,MMDD"`, and the occasions with their
-names in the language and fixed dates; about 64 KB, 11 KB compressed), never on Home.
+JavaScript a short note (`calendarNoScript`) in the default look, and no day card (a static
+card could only show the build's day). With JavaScript a Svelte island (`Calendar.svelte`)
+fills the page's full width (owner decisions, 2026-11-01): the month on the left, the **day
+card** on the right, which stays in view (sticky under the top bar) while the month scrolls;
+under 900 px the card sits above the month. 320 px is required, 280 px best effort
+(quality.md).
+
+- **The month**: weekday heads and month names from `Intl.DateTimeFormat` in the page
+  language, the week starting on Monday in every language (owner decision, 2026-11-01),
+  previous and next month, a month and a year select (1901-2100) and **This month**
+  (`calendarThisMonth`), which only moves the month to today's and never changes the template.
+  Each day lists every occasion on it that has a template: the fixed-date occasions every year
+  and every date of the movable ones (`FIRST_DATE_ONLY` keeps one Easter and one Thanksgiving),
+  each a button (title `calendarShow`). Pressing one makes it the site-wide choice with that
+  day's date (The visitor's choice) and applies its theme to the page in place; the month
+  shown is kept in the address as `?month=YYYY-MM`. The weekday heads are centred over their
+  columns; today's cell is outlined.
+- **The day card** (`.day-card`, `aria-label` `dayCard`), a desk calendar's sheet: a bound top
+  edge, then, top to bottom:
+  1. the template in use: "Template in use:" (`occasionInUse`), the occasion's name in the
+     theme's display face and the template's thumbnail (the site's own, as on the template
+     cards, at the address the calendar data gives, `tb`; none when it has not been
+     rendered); in the default look `occasionNoneInUse` instead, and no picture;
+  2. the card's day: today for today's template and in the default look; for a chosen
+     occasion the day it was chosen from, or, when the choice came from an address without
+     one, the occasion's first date in the current year. The Gregorian date large (the day's
+     number alone, the weekday, the month and year, `Intl.DateTimeFormat` in the page language),
+     then small labelled rows: the Chinese lunisolar date (`dayChinese`; `dayLunar` or
+     `dayLunarLeap`, Chinese numerals in Chinese, the eleventh and twelfth months named dong and
+     la; from the
+     HKO-verified table), the solar term when the day is one (`daySolarTerm`, the term's name
+     `term<Pinyin>`; from the solar-term table), the Umm al-Qura date only within 1937-2077
+     (`dayIslamic`; from the official table, its month named by `Intl`), the Hebrew, Persian
+     (Solar Hijri) and Indian national (Saka) dates from the browser's `Intl` (no data
+     shipped; `dayHebrew`, `dayPersian`, `dayIndian`; the era left out, the label says it),
+     and in Japanese the Japanese era year (`dayJapanese`, Reiwa 8). The tables come with the
+     calendar's data (below);
+  3. the other occasions with templates on that day (`dayAlso`; `dayOn` in the default look,
+     without today's, which "Back to today's template" offers), each a small button that makes
+     it the site-wide choice with that day;
+  4. the same items as the occasion menu but the calendar link (`OccasionActions.svelte`), in
+     the card's order: "Use in GladOffice" (the one filled button, the primary action) and
+     "Preview in GladOffice", each with "“<occasion>” website template" under it; then
+     "Style of this template: <style>" (a link); then, quiet, those that apply: "Show this
+     occasion's month" (`occasionShowMonth`, only when the month shown is not the card's day's;
+     it moves the month there), "Use the default look (no occasion)" and "Back to today's
+     template “<occasion>”" (only when today's template is not the one in use; in the default
+     look the one filled button).
+- **Data.** The movable dates for the whole range and the conversion tables are fetched on the
+  calendar only, from `/styles/t/calendar-<lang>-<hash>.json` (`calendarData`: per occasion
+  one entry per year, `"MMDD"` or `"MMDD,MMDD"`; the occasions with their names in the language
+  and fixed dates; `tb`, the template thumbnails' address; `c`, the Chinese lunisolar, Umm
+  al-Qura and solar-term tables of `packages/templates/occasions/calendars/` without their
+  notes, read by their decoders; about 75 KB, 13 KB compressed), never on Home.
 
 ### Live preview
 
@@ -779,7 +816,19 @@ The occasion menu and choice (`apps/styles-site/tests/occasion.test.ts`):
 - `choosing an occasion stores it with its day and takes it out of the address`
 - `back to today clears the stored choice, and the default look stores none`
 - `the menu offers the items that apply in each state`
-- `the menu opens on Enter and the arrow keys, Home and End move between its items, Escape closes it`
+- `the status and the calendar icon are one link to the calendar, named for it`
+- `the menu opens on keyboard focus and the arrow keys, Home and End move between its items, Escape closes it`
+
+The calendar's day card (`apps/styles-site/tests/day-card.test.ts`):
+
+- `the card's day is today, the chosen occasion's day, or today in the default look`
+- `the card shows the day in the Chinese, Islamic, Hebrew, Persian and Indian calendars`
+- `the solar term and the Japanese era show only where they apply`
+- `the Umm al-Qura date shows only within 1937-2077`
+- `the card lists the other occasions of its day`
+- `the card offers show-month only for a template on another month`
+- `This month moves the month and keeps the choice`
+- `the card offers show-month, the default look and back to today only when they apply`
 
 Browser (`e2e/styles-site/styles-site.spec.ts`, Chromium, against the built site served on
 port 4263 at `/styles/`):
