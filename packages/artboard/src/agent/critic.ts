@@ -8,6 +8,7 @@
  */
 import { cssFont } from '../keep/fit'
 import { SHRINK_STEPS, fitted } from '../text/autofit'
+import { navFill, navInk } from '../text/nav-state'
 import { resolveStyle, textParagraphs, verticalShift } from '../text/runs'
 import type {
   ArtboardDocument,
@@ -340,8 +341,10 @@ function textInfo(item: Item, L: TextLayouter): TextInfo | undefined {
         : x + ins.l
   const colors = laid.colors.map((c) => parse(c)).filter((c) => !!c)
   const runs = new Map<string, RunPaint>()
+  // a nav link on its own page is drawn in its state's colour
+  const ink = navInk(el)
   for (const st of laid.styles) {
-    const p = parse(st.color)
+    const p = parse(ink ?? st.color)
     if (p) runs.set(`${p.rgb}|${p.a}|${st.size}|${st.bold}`, { ...p, size: st.size, bold: st.bold })
   }
   return {
@@ -655,7 +658,8 @@ function groundOf(c: Ctx, t: TextInfo): Ground {
     const a = paint.a * it.opacity
     g = { lo: mix(g.lo, paint.rgb, a), hi: mix(g.hi, paint.rgb, a), picture: a > 0.97 ? undefined : g.picture, through: g.through * (1 - a) }
   }
-  const own = parse(t.el.backgroundColor)
+  // a text's own background, or the chip of a nav link on its own page
+  const own = parse(t.el.backgroundColor ?? navFill(t.el))
   if (own && own.a > 0.5) g = { lo: mix(g.lo, own.rgb, own.a), hi: mix(g.hi, own.rgb, own.a), through: g.through * (1 - own.a) }
   return g
 }

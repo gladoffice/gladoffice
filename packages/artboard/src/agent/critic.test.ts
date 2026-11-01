@@ -118,6 +118,20 @@ describe('design critic', () => {
     expect(only(critique(doc('design', [tilted, loose], [1296, 1728], '#35231d')), 'contrast')).toEqual([])
   })
 
+  it('contrast measures an active nav link in the colour its state draws it in', () => {
+    // pale text on a dark bar; on its own page the link takes the accent
+    const navLink = (id: string, accent: string, y: number) =>
+      text({ id, text: 'Home', color: '#f1ede4', fontSize: 15, y, width: 200, role: 'nav', navState: { style: 'color', color: accent, active: true } })
+    const dark = '#141210'
+    const site = (el: CanvasElement) => only(critique(doc('site', [el], [1440, 900], dark)), 'contrast')
+    // a dim accent fails although the text colour would read
+    expect(site(navLink('dim', '#3a3530', 40)).map((i) => i.message)).toEqual([expect.stringMatching(/#3a3530/)])
+    expect(site(navLink('bright', '#d4e54b', 40))).toEqual([])
+    // a filled chip draws the readable colour on its fill: measured on the chip
+    const chip = text({ id: 'chip', text: 'Home', color: '#f1ede4', fontSize: 15, width: 200, role: 'nav', navState: { style: 'pill', color: '#f1ede4', active: true } })
+    expect(site(chip)).toEqual([])
+  })
+
   it('contrast keeps colour alpha and composites element opacity in sRGB', () => {
     // half-transparent black on white is about 4.0:1: below AA for 16 px text
     const faint = text({ id: 'faint', text: 'Faint body', color: '#00000080', fontSize: 16, width: 400 })

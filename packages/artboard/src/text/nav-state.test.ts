@@ -35,6 +35,24 @@ describe('nav states (docs/spec/motion.md, 9.30)', () => {
     expect(navRunCss(createText({ text: 'Menu' }))).toBeNull()
   })
 
+  it('a transparent text keeps its glyphs transparent in its nav state', () => {
+    // the design critic's ground page: the device stays, the glyphs stay invisible
+    for (const style of ['pill', 'bracket', 'slash', 'weight', 'color'] as const) {
+      const css = decls(navRunCss(link({ style, active: true, color: '#c0392b' }, 'transparent')))
+      expect(css.has('color')).toBe(false)
+    }
+    expect(
+      decls(navRunCss(link({ style: 'pill', active: true, color: '#c0392b' }, 'transparent'))).get(
+        'background-color',
+      ),
+    ).toBe('#c0392b')
+    expect(
+      decls(
+        navRunCss(link({ style: 'bracket', active: true, color: '#c0392b' }, 'transparent')),
+      ).get('--nav-d'),
+    ).toBe('#c0392b')
+  })
+
   it('a filled nav state takes a readable text colour', () => {
     const dark = decls(navRunCss(link({ style: 'invert', active: true, color: '#1b1b1b' })))
     expect(dark.get('color')).toBe('#ffffff')

@@ -4921,6 +4921,8 @@ accent (the text colour when absent), `active` marks the link of the page it is 
   when a page has a nav state, outside the motion runtime and its budget. 160 ms, none under
   reduced motion; keyboard focus (`:focus-visible`) shows the hover.
 - A link with a nav state takes no `hover-underline`: the choreographer skips it.
+- A transparent text (the design critic's ground page) keeps its glyphs transparent: its
+  state draws the device but never recolours the text (2026-11-01).
 - PowerPoint draws the link at rest: the nav state is left out.
 - Files: `navState` is dropped on open when its style is unknown, `active` is not a boolean
   or `color` is not a plain colour.
@@ -4940,7 +4942,7 @@ Visit); a page whose links all lead elsewhere has none (2026-10-23).
 
 Acceptance (`text/nav-state.test.ts`, `export/html/html.test.ts`): `a nav state draws its
 active device centred on the runs and none at rest`, `a filled nav state takes a readable
-text colour`, `the nav-state rules are exported only when a page uses them`, `a nav link
+text colour`, `a transparent text keeps its glyphs transparent in its nav state`, `the nav-state rules are exported only when a page uses them`, `a nav link
 with a nav state takes no hover underline` (`animation/choreograph.test.ts`); templates:
 `validate` rejects a website topbar link without a nav state or with a nav state and an
 underline (`src/nav-state-validate.test.ts`: `every topbar link to a page or a section takes

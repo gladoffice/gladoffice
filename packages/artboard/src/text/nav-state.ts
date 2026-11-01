@@ -35,6 +35,29 @@ function onFill(fill: string, text: string): string {
   return contrastRatio(fill, '#ffffff') >= contrastRatio(fill, '#111111') ? '#ffffff' : '#111111'
 }
 
+/**
+ * The colour a nav link's glyphs are drawn in on its own page (undefined when its state
+ * leaves them in the text colour). A transparent text (the design critic's ground page)
+ * keeps its glyphs transparent.
+ */
+export function navInk(el: TextElement): string | undefined {
+  const n = el.navState
+  if (!n?.active || el.color === 'transparent') return undefined
+  const c = navAccent(el)
+  if (n.style === 'pill' || n.style === 'invert') return onFill(c, el.color)
+  return ['bracket', 'slash', 'weight', 'color'].includes(n.style) ? c : undefined
+}
+
+/** the fill behind a nav link's glyphs on its own page: a pill's or block's chip */
+export function navFill(el: TextElement): string | undefined {
+  const n = el.navState
+  return n?.active && (n.style === 'pill' || n.style === 'invert') ? navAccent(el) : undefined
+}
+
+/** the state's accent: its own colour, else the text colour */
+const navAccent = (el: TextElement) =>
+  el.navState?.color && isPlainColor(el.navState.color) ? el.navState.color : el.color
+
 /** the device's share of the accent on hover, by style */
 const TINT: Record<string, number> = { pill: 0.16, capsule: 0.5, dot: 0.5, bar: 0.5 }
 
@@ -46,14 +69,14 @@ const TINT: Record<string, number> = { pill: 0.16, capsule: 0.5, dot: 0.5, bar: 
 export function navRunCss(el: TextElement): string | null {
   const n = el.navState
   if (!n || !(NAV_STYLES as readonly string[]).includes(n.style)) return null
-  const c = n.color && isPlainColor(n.color) ? n.color : el.color
+  const c = navAccent(el)
   const on = !!n.active
   const css = [`--nav-c:${c}`, `--nav-t:${withAlpha(c, TINT[n.style] ?? 0.55)}`]
   switch (n.style) {
     case 'pill':
     case 'invert':
       css.push(...(n.style === 'pill' ? box('.3em', '.75em', '999px') : box('.2em', '.45em', '0')))
-      if (on) css.push(`background-color:${c}`, `color:${onFill(c, el.color)}`)
+      if (on) css.push(`background-color:${c}`)
       break
     case 'capsule':
       css.push(...box('.28em', '.8em', '999px'))
@@ -82,7 +105,6 @@ export function navRunCss(el: TextElement): string | null {
         'background-position:0 50%,0 8%,0 92%,100% 50%,100% 8%,100% 92%',
         'background-size:.08em 84%,.3em .08em,.3em .08em,.08em 84%,.3em .08em,.3em .08em',
       )
-      if (on) css.push(`color:${c}`)
       break
     case 'slash':
       css.push(
@@ -94,7 +116,6 @@ export function navRunCss(el: TextElement): string | null {
         'background-position:0 55%',
         'background-size:.5em .95em',
       )
-      if (on) css.push(`color:${c}`)
       break
     case 'swash': {
       // a marker stroke behind the word: light on hover (drawing in), stronger when active
@@ -112,12 +133,13 @@ export function navRunCss(el: TextElement): string | null {
       break
     }
     case 'weight':
-      if (on) css.push(`color:${c}`, 'font-weight:bolder')
+      if (on) css.push('font-weight:bolder')
       break
     case 'color':
-      if (on) css.push(`color:${c}`)
       break
   }
+  const ink = navInk(el)
+  if (ink) css.push(`color:${ink}`)
   return css.join(';')
 }
 

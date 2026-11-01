@@ -616,7 +616,10 @@ fix}`, `n` numbered from 1 in severity order (error, warn, info), page px; at mo
     as a card and its text in a tilted group). 4.5 for body text, 3 for large text (24 px,
     or 18.7 px bold, at the reference size below). Below the ratio warn, below 2
     error; a busy ground (luminance spread over 0.12) is warn. Text at under 35 %
-    opacity (watermarks) is skipped. The same finding on several texts of a page (one
+    opacity (watermarks) is skipped. A nav link on its own page (an active nav state,
+    `motion.md` 9.30) is measured in the colour its state draws it in (the accent, or the
+    readable colour on a filled chip), against the ground with its device but without its
+    glyphs (2026-11-01). The same finding on several texts of a page (one
     colour on one ground; `small-text`: one size) is one finding naming them all.
   - `small-text`: below the kind's minimum, scaled by the page (warn; under 75 % of
     it error): slides 24 px at 1920 wide (12 pt; 20 px for captions, footers, dates
@@ -682,6 +685,7 @@ fixture per check):
 - `text-on-picture flags busy pixels without a scrim and passes a scrimmed picture`
 - `contrast flags grey on grey and passes AA-large headings against the real ground`
 - `contrast measures text on a card inside a turned group against the card`
+- `contrast measures an active nav link in the colour its state draws it in`
 - `small-text uses the kind's minimum`
 - `orphan flags a single word or CJK character on the last line`
 - `kinsoku flags closing punctuation at a line start and opening at a line end`
