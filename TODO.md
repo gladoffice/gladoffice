@@ -343,7 +343,6 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 
 - [ ] Templates for every sport: at least 1 presentation and 1 website per sport. First a sport vocabulary (Olympic summer and winter sports plus the big non-Olympic ones: cricket, rugby, American football, esports, chess, yoga, surfing, climbing, …) with names in the lexicon languages, then a coverage count against the catalogue (2026-10-28 keyword count: ~911 sports templates; none for rugby, American football, golf, ultimate, bowling, billiards; 1 for volleyball, ice hockey, figure skating, equestrian, gymnastics), then rows for the gaps in the Codex pool; 2026-10-28 keyword count over 61 sports: 71 templates missing (owner, 2026-10-28; Beta) Made like the other pool rows: the same design prompt (RULES, TASTE.md, same-style reference screenshots), 1-3 `styles`, looks, tags, the occasion (or sport) id with its aliases, and Sol translations. Picture and motif rules as for the occasion websites (owner, 2026-10-30): a style's showcase pictures never as a page's first picture and only further down when they truly fit; every other picture a stand-in with a needs line for the sport, made by Dot together with the translations; the hero shows the sport; each template carries at least one graphic motif of its sport (court or pitch lines, a ball, a lane). — spec: docs/spec/template-semantics.md
 - [ ] Lighthouse mobile performance ≥ 95: split shared UI and editor startup; current three-run medians Home 93, Docs 81, Sheets 70, Slides 92, PDF 94, Design 94, Website 90, Code 92, Music 92; desktop meets 95 (moved to Beta by the owner, 2026-10-26) — spec: docs/spec/quality.md
-- [ ] Site pages (About, Privacy, Licences, 404) in the other 13 languages: pt, it, ru, ar, hi, id, vi, th, nl, pl, cs, ms, he (owner, 2026-10-26) — spec: docs/spec/site-pages.md
 - [ ] TheGallery: make the imported motion easy to edit, then import the other 39 sites (owner, 2026-10-26) — spec: docs/spec/template-semantics.md
 - [ ] QA: the Slides .pptx import still runs on the page thread (only the XML part limit guards it); move `importPptx` into a worker (2026-10-25) — spec: docs/spec/quality.md#malformed-files
 - [ ] QA: AI while offline or the provider unreachable: a clear "no network" message, never a hang (2026-10-25) — spec: docs/spec/ai.md
@@ -395,6 +394,8 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 - [ ] Rewrite `docs/HANDOVER.md`: music, motion, template site, bridge (2026-10-25)
 
 ### In progress
+
+- [ ] Dot's TS translations imported on branch import/dot-ts (2026-11-01): site pages (About, Privacy, Licences & credits, Connector, 404; 116 strings) in pt, it, ru, ar, hi, id, vi, th, nl, pl, cs, ms, he, and the 1,106 style descriptions in ru, ar, hi, id, vi, th, nl, pl, cs, ms, he; mechanical checks pass (ts_pack verify and check, `jobs.ts check`, unit tests, typecheck). Open: the per-language review by Opus/Sonnet subagents (dot-handoff-20261101-ts/IMPORT-NOTES.md, Review), the E2E queue (`e2e/web/site-pages.spec.ts`, `theme.spec.ts` static pages, `style-picker.spec.ts`), and the style site (`apps/styles-site` `SITE_LANGS`) still in ten languages (owner, 2026-10-26) — spec: docs/spec/site-pages.md, docs/spec/stylepick.md
 
 ### Waiting on the owner
 
