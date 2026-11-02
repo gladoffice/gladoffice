@@ -779,6 +779,17 @@ export function structureOf() {
       const nb = box(n)
       const pb = box(p)
       if (overlap(nb, pb) < 0.95 * area(pb)) continue
+      // a ground drawn behind it in the same section (a shape covering the section) is enough
+      const before = []
+      for (let x = n.previousElementSibling; x; x = x.previousElementSibling) before.push(x)
+      const grounded = before.some((x) => {
+        const xb = box(x)
+        return (
+          overlap(xb, pb) >= 0.95 * area(pb) &&
+          (painted(x) || [...x.querySelectorAll('*')].some((d) => d.tagName === 'svg' || painted(d)))
+        )
+      })
+      if (grounded) continue
       let a = p
       while (a && a !== document.body && !painted(a)) a = a.parentElement
       if (!a || a === document.body || a.matches('.artboard-frame,.artboard-scale,[data-artboard-page]') || a === document.documentElement)

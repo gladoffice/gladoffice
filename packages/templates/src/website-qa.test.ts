@@ -125,8 +125,10 @@ describe('website QA scan', () => {
         'fade',
         '.sec{position:relative;width:600px;height:200px}.pic{position:absolute;inset:0;background:#345}',
         '<section><div data-el-id="bare" class="sec"><div data-el-id="p1" data-el-type="image" class="pic"></div></div>' +
-          '<div data-el-id="grounded" class="sec" style="background:#100d10"><div data-el-id="p2" data-el-type="image" class="pic"></div></div></section>' +
-          `<script>var TIMELINE={auto:[],clicks:[],scroll:[${fade('p1')},${fade('p2')}]}</script>`,
+          '<div data-el-id="grounded" class="sec" style="background:#100d10"><div data-el-id="p2" data-el-type="image" class="pic"></div></div>' +
+          // a ground shape drawn behind it in the section
+          '<div data-el-id="shaped" class="sec"><div data-el-id="g3" style="position:absolute;inset:0"><div style="width:100%;height:100%;background:#f2e6cf"></div></div><div data-el-id="p3" data-el-type="image" class="pic"></div></div></section>' +
+          `<script>var TIMELINE={auto:[],clicks:[],scroll:[${fade('p1')},${fade('p2')},${fade('p3')}]}</script>`,
       )
       const f = await structureFindings(browser, url)
       expect(kinds(f, 'fade-reveals-page')).toEqual(['p1'])
