@@ -171,7 +171,8 @@ describe('Sheets workspace control hooks', () => {
     for (const format of ['pdf', 'csv', 'tsv']) {
       const failure = await hooks.exportAs(format).catch((error: unknown) => error)
       expect(failure).toBeInstanceOf(AgentSurfaceError)
-      expect(failure).toMatchObject({ code: 'invalid' })
+      // a PDF can be asked for again once the workbook has loaded (docs/spec/agent-rpc.md)
+      expect(failure).toMatchObject({ code: format === 'pdf' ? 'stale' : 'invalid' })
       expect((failure as Error).message).toMatch(/load/i)
     }
   })

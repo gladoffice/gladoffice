@@ -160,6 +160,11 @@ export default {
   openNamedFailed: '‘{name}’ kan niet worden geopend: {error}',
   openFailed: 'Het bestand kan niet worden geopend: {error}',
   readFailed: '‘{name}’ kan niet worden gelezen: {error}',
+  // English until translated (tools/i18n-untranslated.mjs)
+  convertToPdfUnsupported:
+    '“{name}” cannot be made into a PDF: it is not a Word, Excel or PowerPoint file.',
+  convertToPdfFailed: 'Could not make “{name}” into a PDF: {error}',
+  convertToPdfTimeout: 'Making “{name}” into a PDF took too long.',
   storageUnavailable: 'Browseropslag is niet beschikbaar: {error}',
   languageSaveFailed: 'Deze browser staat niet toe dat de taalkeuze wordt opgeslagen.',
   recoveryAvailable: 'Er is een lokale herstelkopie van ‘{name}’.',

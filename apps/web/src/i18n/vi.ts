@@ -157,6 +157,11 @@ export default {
   openNamedFailed: 'Không mở được “{name}”: {error}',
   openFailed: 'Không mở được tệp: {error}',
   readFailed: 'Không đọc được “{name}”: {error}',
+  // English until translated (tools/i18n-untranslated.mjs)
+  convertToPdfUnsupported:
+    '“{name}” cannot be made into a PDF: it is not a Word, Excel or PowerPoint file.',
+  convertToPdfFailed: 'Could not make “{name}” into a PDF: {error}',
+  convertToPdfTimeout: 'Making “{name}” into a PDF took too long.',
   storageUnavailable: 'Không dùng được bộ nhớ trình duyệt: {error}',
   languageSaveFailed: 'Trình duyệt này không cho phép lưu lựa chọn ngôn ngữ.',
   recoveryAvailable: 'Có bản sao khôi phục cục bộ của “{name}”.',

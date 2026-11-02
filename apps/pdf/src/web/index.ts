@@ -68,6 +68,7 @@ export async function mountEditor(
   const platform = gladofficePlatform(context.platform, {
     openNew: context.openNew,
     exportFile: context.exportFile,
+    convertToPdf: context.convertToPdf,
     isCurrent: () => !disposed && getPlatform() === platform,
   });
   setPlatform(platform);

@@ -161,6 +161,11 @@ export default {
   openNamedFailed: 'No se pudo abrir «{name}»: {error}',
   openFailed: 'No se pudo abrir el archivo: {error}',
   readFailed: 'No se pudo leer «{name}»: {error}',
+  // English until translated (tools/i18n-untranslated.mjs)
+  convertToPdfUnsupported:
+    '“{name}” cannot be made into a PDF: it is not a Word, Excel or PowerPoint file.',
+  convertToPdfFailed: 'Could not make “{name}” into a PDF: {error}',
+  convertToPdfTimeout: 'Making “{name}” into a PDF took too long.',
   storageUnavailable: 'El almacenamiento del navegador no está disponible: {error}',
   languageSaveFailed: 'Este navegador no permite guardar la elección de idioma.',
   recoveryAvailable: 'Hay una copia de recuperación local de «{name}».',

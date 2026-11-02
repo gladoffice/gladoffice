@@ -36,6 +36,8 @@ export type ShellToEditor =
       /** the language the template's preview chose (docs/spec/shell.md, Preview language) */
       templateLang?: string
       blank?: DesignBlank
+      /** a new PDF made from these files (Home's PDF card took a drop) */
+      sources?: OfficeFile[]
       ai: boolean
       /** the outside AIs connected through the browser bridge (docs/spec/ai.md, Annotate for AI) */
       outsideAi?: string[]

@@ -154,6 +154,11 @@ export default {
   openNamedFailed: '“{name}” नहीं खुल सका: {error}',
   openFailed: 'फ़ाइल नहीं खुल सकी: {error}',
   readFailed: '“{name}” पढ़ा नहीं जा सका: {error}',
+  // English until translated (tools/i18n-untranslated.mjs)
+  convertToPdfUnsupported:
+    '“{name}” cannot be made into a PDF: it is not a Word, Excel or PowerPoint file.',
+  convertToPdfFailed: 'Could not make “{name}” into a PDF: {error}',
+  convertToPdfTimeout: 'Making “{name}” into a PDF took too long.',
   storageUnavailable: 'ब्राउज़र स्टोरेज उपलब्ध नहीं है: {error}',
   languageSaveFailed: 'यह ब्राउज़र भाषा का चुनाव सहेजने की अनुमति नहीं देता।',
   recoveryAvailable: '“{name}” की एक लोकल रिकवरी कॉपी उपलब्ध है।',

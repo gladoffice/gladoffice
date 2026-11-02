@@ -36,7 +36,7 @@ import { readHomeLayout } from '../../src/home-layout'
 import { setLanguage, t } from '../../src/i18n/runtime.svelte'
 import { en } from '../../src/i18n/en'
 import { musicLibrary } from '../../src/lib/music-library.svelte'
-import { createTab, openFiles, recent } from '../../src/lib/workspace.svelte'
+import { createTab, openFile, openFiles, recent } from '../../src/lib/workspace.svelte'
 import { install } from '../../src/lib/install.svelte'
 import { ui } from '../../src/lib/ui.svelte'
 
@@ -922,4 +922,43 @@ it("the hidden-items dropdown shares the language menu's pop motion", async () =
   expect(rules.some(([, selector]) => /\.menu-pop\b/.test(selector!) && /reduce/.test(css))).toBe(
     true,
   )
+})
+
+it("Home's PDF card turns dropped files into a new PDF tab's sources", async () => {
+  const tab: { sources?: unknown[] } = {}
+  vi.mocked(createTab).mockReturnValue(tab as never)
+  const target = showHome()
+  const card = target.querySelector<HTMLElement>('.create-card.pdf')!
+  expect(card.hasAttribute('data-file-drop')).toBe(true)
+  // no other card takes files
+  expect(target.querySelectorAll('[data-file-drop]')).toHaveLength(1)
+  const files = [
+    new File(['%PDF-1.7'], 'a.pdf', { type: 'application/pdf', lastModified: 5 }),
+    new File(['png'], 'b.png', { type: 'image/png' }),
+  ]
+  const drag = (type: string) => {
+    const event = new Event(type, { bubbles: true, cancelable: true })
+    Object.defineProperty(event, 'dataTransfer', {
+      value: { types: ['Files'], files, dropEffect: 'none' },
+    })
+    card.dispatchEvent(event)
+    flushSync()
+    return event
+  }
+  expect(drag('dragenter').defaultPrevented).toBe(true)
+  expect(drag('dragover').defaultPrevented).toBe(true)
+  expect(card.classList.contains('drop-target')).toBe(true)
+  const dropped = drag('drop')
+  // the window's drop overlay leaves a handled drop alone
+  expect(dropped.defaultPrevented).toBe(true)
+  expect(card.classList.contains('drop-target')).toBe(false)
+  await vi.waitFor(() => expect(createTab).toHaveBeenCalledOnce())
+  expect(vi.mocked(createTab).mock.calls[0]![0]).toBe('pdf')
+  // the files are the new tab's sources, never opened (or recorded) on their own
+  expect(vi.mocked(createTab).mock.calls[0]![1]).toBeUndefined()
+  expect(openFile).not.toHaveBeenCalled()
+  const sources = tab.sources as { name: string; bytes: Uint8Array; mimeType: string }[]
+  expect(sources.map((file) => file.name)).toEqual(['a.pdf', 'b.png'])
+  expect(new TextDecoder().decode(sources[0]!.bytes)).toBe('%PDF-1.7')
+  expect(sources[1]!.mimeType).toBe('image/png')
 })

@@ -170,8 +170,8 @@ export interface ChromeActions {
   redo(): Promise<boolean>
   /// File › Export PDF, Export CSV and Export TSV of the active sheet as requests for the
   /// bridge to write (the workspace control's export), or why they cannot be made; CSV
-  /// and TSV are null without an active sheet.
-  pdfExportRequest(): Promise<WorkbookExportPdfRequest | string>
+  /// and TSV are null without an active sheet; a workbook still loading gives `{ loading }`.
+  pdfExportRequest(): Promise<WorkbookExportPdfRequest | string | { loading: string }>
   csvExportRequest(format?: 'csv' | 'tsv'): WorkbookExportCsvRequest | string | null
   prepareDelimitedSave(): Promise<boolean>
   toggleStatusBarFunc(func: StatusBarFunc): void

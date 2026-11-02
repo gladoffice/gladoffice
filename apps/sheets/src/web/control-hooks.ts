@@ -49,6 +49,8 @@ export function sheetsControlHooks(
         const request = await actions().pdfExportRequest()
         if (!request) throw opening()
         if (typeof request === 'string') throw new AgentSurfaceError('invalid', request)
+        // still loading: the caller may ask again (docs/spec/agent-rpc.md)
+        if ('loading' in request) throw new AgentSurfaceError('stale', request.loading)
         // a long sheet reports each page, which keeps the control's request alive
         const { bytes } = await writer.renderPdf(request, (done, total) =>
           options?.onProgress?.({ done, total }),
