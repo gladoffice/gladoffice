@@ -840,6 +840,41 @@ and drops the old design items`, `a deck with only empty placeholders takes the 
 whole`, `applying a presentation template keeps a deck's content`
   (E2E).
 
+## Reading order of right-to-left templates
+
+A website or app template in a right-to-left language (Arabic, Hebrew, Persian, Urdu: the
+language its HTML export takes) is exported with `dir="rtl"` and laid out right to left in
+the editor (auto-layout.md, Principles 1). Its auto-layout rows store their children in
+**reading order**: the first child is drawn at the right. So the brand starts a header at
+the right, the navigation and a tab bar run from the home page leftwards, a heading stands
+right of (and on a phone above) its body, numbered steps count up from the right, and a
+screen reader reads the page as it is seen. A translation into a left-to-right language
+(English, French …) reads the same array from the left, so it needs no layout of its own.
+Absolutely placed children keep their drawn places (their constraints are physical).
+
+Some rows had been stored hand-reversed (drawn left to right as they should look, then
+mirrored again by the export). `tools/rtl-reading-order.mjs` finds them from what their
+children say: the brand at one end, links to the template's pages in page order, a heading
+next to its body, numbering (1 2 3, ١ ٢ ٣), a figure before its label, ids the author
+numbered (card0 card1; not the converter's `-al-` ids). A row whose signals all say
+reversed gets its flow children in reverse, their side margins and the row's side padding
+swapped, so the spacing stays as drawn, mirrored (absolute children keep their places in the
+paint order); a footer whose brand starts it but whose links run backwards turns only its
+links round; a row with no signal, signals both ways, or children pulled over each other by a
+negative side margin (a composition, not a sequence) stays. A breakpoint `order` of its own
+keeps its sequence unless that sequence reads reversed too. Run with `--rtl` (every
+right-to-left template) and `--write`; then `settle-geometry.mjs` on the changed templates
+and the translation fit check. On 2026-11-02 it reordered 506 rows in 83 of the 113
+right-to-left templates. By hand: the header of absolutely placed page links of
+website-tel-aviv-balcony-listening was mirrored (home at the right), and the phone header
+brand of website-beirut-walk-and-zine fills what its menu button leaves (a fixed brand had
+pushed the button past the window's edge).
+Acceptance (`src/rtl-reading-order.test.ts`): `right-to-left rows are stored in reading
+order`, `a hand-reversed row is turned into reading order, absolute children kept in place`,
+`a breakpoint's own order keeps its sequence`; E2E (`e2e/web/rtl-reading-order.spec.ts`): `an
+Arabic template's export has the brand at the right and its DOM order is its reading
+order`.
+
 ## Translations
 
 Template text is shown in the reader's language when the template has a translation
