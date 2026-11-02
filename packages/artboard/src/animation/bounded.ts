@@ -5,7 +5,7 @@
 import type { Step, Timeline } from './timeline'
 
 /** how long a loop may move, ms */
-export const LOOP_BUDGET = 5000
+const LOOP_BUDGET = 5000
 /** the most periods a loop plays */
 const MAX_REPS = 3
 

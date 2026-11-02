@@ -22,14 +22,18 @@ const r2 = (n: number) => Math.round(n * 100) / 100
 const pct = (n: number) => `${Math.round(n * 1e6) / 1e4}%`
 const isNone = (c: unknown) => typeof c !== 'string' || /^(transparent|none)$/i.test(c)
 
-/** the corner radius CSS draws a shape's outline with ('' for square corners), or null */
+/**
+ * The corner radius CSS draws a shape's outline with ('' for square corners), or null. A
+ * rounded rectangle's corners are round: 12 % of its shorter side (owner, 2026-11-02), or its
+ * own `radius`.
+ */
 function plainRadius(s: ShapeElement): string | null {
   if (s.path || s.adjust) return null
-  return (
-    ({ rect: '', 'rounded-rect': '12%', pill: '9999px', circle: '50%' } as Record<string, string>)[
-      s.shapeId
-    ] ?? null
-  )
+  if (s.shapeId === 'rounded-rect') {
+    const own = (s as { radius?: unknown }).radius
+    return `${r2(typeof own === 'number' ? own : Math.min(s.width, s.height) * 0.12)}px`
+  }
+  return ({ rect: '', pill: '9999px', circle: '50%' } as Record<string, string>)[s.shapeId] ?? null
 }
 
 /**
@@ -61,7 +65,7 @@ export function gradientCss(f: GradientFill, w: number, h: number): string {
  * tiled texture is allowed (its tiles stay a layer of their own). `alpha`: the shape's opacity
  * written into its colours (a frame's ground, whose frame keeps its own opacity).
  */
-export function plainLook(s: ShapeElement, tiles = false, alpha = 1): Decls | null {
+function plainLook(s: ShapeElement, tiles = false, alpha = 1): Decls | null {
   const radius = plainRadius(s)
   if (radius === null) return null
   if (s.fillPattern || s.bevel || s.strokeKind || s.strokeCompound || s.strokeGradient) return null
@@ -110,7 +114,7 @@ export const LINK_CSS = `
 .al-menu nav a:is(:hover,:focus-visible){text-decoration:underline;text-underline-offset:.2em}
 `
 
-export interface Semantic {
+interface Semantic {
   markup: string
   /** a ground's id → its frame's: the ground's effects play on the frame */
   moved: Map<string, string>
@@ -204,7 +208,11 @@ export function semanticMarkup(page: Page, markup: string, timeline: Timeline): 
     if (isLink(gn) && (isLink(fn) || fn.parentElement?.closest(LINK) || others.length)) return
     // the hover fill it drew for its label: inside the frame, under the content
     const parts = Array.from(gn.querySelectorAll<HTMLElement>('[data-for]'))
-    for (const p of parts.reverse()) fn.insertBefore(p, fn.firstChild)
+    for (const p of parts.reverse()) {
+      // in the frame's own corners
+      p.style.borderRadius = 'inherit'
+      fn.insertBefore(p, fn.firstChild)
+    }
     let frame = fn
     if (isLink(gn)) frame = moveLink(gn, fn)
     gn.remove()

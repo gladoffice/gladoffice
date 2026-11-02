@@ -66,7 +66,8 @@ describe('semantic boxes and links', () => {
     const n = el('card')!
     expect(n.querySelector('svg')).toBeNull()
     const box = n.querySelector<HTMLElement>(':scope > div')!
-    expect(box.style.borderRadius).toBe('12%')
+    // round corners, 12 % of the shorter side
+    expect(box.style.borderRadius).toBe('24px')
     expect(box.style.backgroundColor).toBe('rgb(255, 0, 0)')
     // the border as a ring centred on the outline, then the drop shadow
     expect(box.style.boxShadow).toContain('inset 0 0 0 2px #0000ff, 0 0 0 2px #0000ff')
@@ -98,7 +99,7 @@ describe('semantic boxes and links', () => {
     expect(el('bg')).toBeNull()
     const f = el('btn')!
     expect(f.style.backgroundColor).toBe('rgb(23, 60, 71)')
-    expect(f.style.borderRadius).toBe('12%')
+    expect(f.style.borderRadius).toBe('7.2px')
     expect(f.querySelector('svg')).toBeNull()
   })
 
