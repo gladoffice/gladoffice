@@ -1,0 +1,322 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Adeste fideles O Come All Ye Faithful",
+  "composer": "John Francis Wade",
+  "composerDeath": "1786-08-16",
+  "firstPublicationYear": 1751,
+  "pd": {
+    "owner_death_cutoff": 1955,
+    "owner_publication_cutoff": 1930,
+    "provisional_eligible": true,
+    "verified": true,
+    "reference_urls": [
+      "https://imslp.org/wiki/Adeste_Fideles_(Wade,_John_Francis)",
+      "https://imslp.org/wiki/Category:Wade,_John_Francis"
+    ],
+    "composer_source_url": "https://imslp.org/wiki/Category:Wade,_John_Francis",
+    "composer_death_verified": true,
+    "publication_statement": "1751 (music) in Cantus diversi",
+    "publication_verified": true,
+    "publication_cutoff_inclusive": true,
+    "owner_rule_recheck_2026_10_24": {
+      "publication_year_or_upper_bound": 1751,
+      "publication_pass": true,
+      "composer_death_pass": true,
+      "contributors_require_separate_review": true
+    }
+  },
+  "period": "folk-traditional",
+  "source": {
+    "url": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=367",
+    "license": "public-domain",
+    "edition": "Cantus Diversi, 1751; Mutopia Mutopia-2014/08/05-367; Voice (SATB)"
+  },
+  "credits": [
+    "John Francis Wade",
+    "Cantus Diversi, 1751; Mutopia Mutopia-2014/08/05-367; Voice (SATB)",
+    "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=367"
+  ],
+  "sourceRecord": "Adeste fideles O Come All Ye Faithful\nComposer: John Francis Wade\nComposer dates: 1711 – 1786-08-16\nOwner date rule: death at least70years ago; first publication1930 or earlier (inclusive).\nFirst publication: 1751; documented publication upper bound: None\nPublication statement: 1751 (music) in Cantus diversi\nDate recheck: {\"publication_year_or_upper_bound\": 1751, \"publication_pass\": true, \"composer_death_pass\": true, \"contributors_require_separate_review\": true}\nReferences: https://imslp.org/wiki/Adeste_Fideles_(Wade,_John_Francis), https://imslp.org/wiki/Category:Wade,_John_Francis\n\nSTATUS: needs review — 10 unexplained importer deviations; source/native comparison 0 difference rows; printed-score and human review incomplete.\n\nCHOSEN INPUT\nInput: sources/wade-adeste-fideles/wade-adeste-fideles.mid\nEncoding licence text: Public Domain\nLicence URL: https://www.mutopiaproject.org/legal.html#publicdomain\nSource URL: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=367\nEdition: Cantus Diversi, 1751; Mutopia Mutopia-2014/08/05-367; Voice (SATB)\nSelection: complete individual piece\nNotes originate only from this programmatically converted file. No manual note/bar/tempo correction.\n\nCONVERSION / PLAYBACK\nImported measures: 22\nMain importer report: import-report.jsonl; all 10 entries remain unexplained.\nCategory counts: {\"a\": 6, \"b\": 4, \"total\": 10, \"imported\": true}\nClassification: deviation-classification.json; a=notation-only without pitch/rhythm impact; b=affects/may affect playback. Triage is not human explanation.\nSource/native: conversion-differences.json, 0 difference rows / 214 exact event matches.\nSecond permitted encoding: no verified independent original encoding selected; comparison pending/unavailable.\nFirst/last source XML events above are machine reads, not a completed printed-scan comparison.\nPreview: ../../previews/wade-adeste-fideles.mp3;30seconds stereo; main-checkout music-core; requested compression/loudnorm chain.\nGlobal import result: {\"bpm\": 120, \"key\": \"A major\", \"timeSig\": [4, 4]}\nNative track timbres/mix: [{\"id\": \"midi-2-1\", \"name\": \":1\", \"preset\": \"choir\", \"pan\": -0.55}, {\"id\": \"midi-3-2\", \"name\": \":1\", \"preset\": \"choir\", \"pan\": 0.55}]\n\nCANDIDATES IN REQUIRED ORDER\nTier3 PDMX: https://musescore.com/score/416701\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[21, 21, 21, 21]; parts=Tenor, Tenor, Bass, Bass\nPer-score licence facts: {\"metadata\": \"./metadata/9/416701.json\", \"mxl\": \"./mxl/1/26/QmbjQHNY4u3Qpp7WHmUGwKaMNUhJLPSf8axypqTYFE6g6d.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5886616\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=O Little Town of Bethlehem; measures=[21, 21, 21, 21, 21]; parts=Descant, S, A, T, B\nPer-score licence facts: {\"metadata\": \"./metadata/4/5886616.json\", \"mxl\": \"./mxl/1/43/QmbSFcWw3YcFbm7Bu7bNjFinpXZAPWxYg2hVUtuwc7FxRJ.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/4589584\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Adeste Fideles / O Come All ye Faithful; measures=[21]; parts=\nPer-score licence facts: {\"metadata\": \"./metadata/5/4589584.json\", \"mxl\": \"./mxl/2/25/Qmci4fGDrVuak53KVEkqdL26ZNaiYuE8oYprzVqxKZUcE5.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5730803\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/1/5730803.json\", \"mxl\": \"./mxl/3/46/QmduifC4sMrkyVwEvQy5pbooJJvbant9qq5rDPxJb5ALVv.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/3084456\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Adeste Fideles; measures=[61, 61, 61, 61]; parts=Soprano, Alto, Tenor, Bass\nPer-score licence facts: {\"metadata\": \"./metadata/9/3084456.json\", \"mxl\": \"./mxl/3/42/QmdsHALWjK5jQ1Sy9GV9FEu545t4PGv856bMUr9RkYtgEL.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/444056\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[21, 21, 21, 21]; parts=Soprano, Alto, Tenor, Bass\nPer-score licence facts: {\"metadata\": \"./metadata/1/444056.json\", \"mxl\": \"./mxl/16/25/QmYiHwof2NYZXA3EVt3Ldg2JZezHympEC2wxh1qGhjtLfU.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/4786292\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=O Come, All Ye Faithful; measures=[24, 24]; parts=S\nA, T\nB\nPer-score licence facts: {\"metadata\": \"./metadata/1/4786292.json\", \"mxl\": \"./mxl/10/27/QmSJp7CTDQ1uTwBXyoHxsigtpJveFNGczWaD5KHc3QTt1q.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5927277\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Title; measures=[21]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/9/5927277.json\", \"mxl\": \"./mxl/12/47/QmUUbppRrsfEMyAuj3vhYonjAGqyBddizJJgFWHqxXkNHm.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/1521586\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/9/1521586.json\", \"mxl\": \"./mxl/12/0/QmU1u6EyQtz2wrnSKuyYw5VtiaajNfTJfQiLBYSWLQfXic.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5369639\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Adeste Fideles; measures=[51, 51, 51, 51]; parts=Coro 1, Coro 2, Violoncelo, Piano\nPer-score licence facts: {\"metadata\": \"./metadata/2/5369639.json\", \"mxl\": \"./mxl/12/0/QmU1ok6Gqq8Rk8XbvxqgPQPWNH9hRNgACAxtXHCzzVqEh3.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5879843\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=My sheet music remake but it's an epic orchestral remake; measures=[32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32, 32]; parts=Piccolo, Flute 1, Flute 2, Oboe 1, Oboe 2, English Horn, Bassoon 1, Bassoon 2, E♭ Clarinet, B♭ Clarinet 1, B♭ Clarinet 2, B♭ Clarinet 3, Bass Clarinet, Violin, Violin, Viola, Violoncello, Contrabass, B♭ Trumpet 1, B♭ Trumpet 2, B♭ Trumpet 3, F Horn 1 &amp; 2, F Horn 3 &amp; 4, Trombone 1, Trombone 2, Trombone 3 &amp;\nBass Trombone, Soprano, Alto, Tenor, Timpani, Bass, Percussion 1, Percussion 2\nPer-score licence facts: {\"metadata\": \"./metadata/4/5879843.json\", \"mxl\": \"./mxl/12/2/QmU3D15Qj1QUTXC1g7AHQtKecLxXczPPAvmswirxtydNEE.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5725923\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/7/5725923.json\", \"mxl\": \"./mxl/9/23/QmRhcB8iWuGggixTnRqFwX3KpZqDzGpGcnSopnEdeaaqta.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/3014761\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=O Come, All Ye Faithful; measures=[61, 61]; parts=Piano, Piano\nPer-score licence facts: {\"metadata\": \"./metadata/5/3014761.json\", \"mxl\": \"./mxl/4/13/QmecQWPCnhNjygjZP5AbCk4yPNwdeBvhJgD1vQHWpo6Cwx.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5348772\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/1/5348772.json\", \"mxl\": \"./mxl/4/50/QmewEv5f9hS9V6TK2cfCDm6EPNvareoEhiMT2YqpoDADfz.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5797120\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Medley Nowel; measures=[96, 96, 96, 96]; parts=Violon, Violon, Alto, Violoncelle\nPer-score licence facts: {\"metadata\": \"./metadata/6/5797120.json\", \"mxl\": \"./mxl/0/49/QmaVuXbNxUAjv39rJxoSpAF3e1hK5rpE28yK9VEBZp38x1.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/459166\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[21, 21, 21, 21]; parts=Soprano, Alto, Tenor, Bass\nPer-score licence facts: {\"metadata\": \"./metadata/4/459166.json\", \"mxl\": \"./mxl/8/39/QmQQQ1nnCPuqrtVJrjo55fd4zF9M3yFZoVpTgZZyA1PAbn.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/4980210\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=O Come, All ye Faithful; measures=[21]; parts=\nPer-score licence facts: {\"metadata\": \"./metadata/6/4980210.json\", \"mxl\": \"./mxl/17/37/QmZPmWJN2u7CiZDvAvv89EequykwmJkZ2caVDRAQkw2YNB.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5726365\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/0/5726365.json\", \"mxl\": \"./mxl/17/45/QmZTQPUDaiG3u93797WCWwuSQFvn8NGN3HG1LfPzPP6AMz.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/1717131\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/2/1717131.json\", \"mxl\": \"./mxl/17/49/QmZVuWoQ4oASNyqp7sQCHotsATbcHmDiTZgKwY1pFqUPLg.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5854268\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[21, 21, 21, 21]; parts=Soprano, Alto, Tenor, Bass\nPer-score licence facts: {\"metadata\": \"./metadata/3/5854268.json\", \"mxl\": \"./mxl/11/47/QmTUEGcf6GyPfifQXD14iJiHuT1RcE2Fjd5he57bGE8AF3.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/3104756\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=O Come All Ye Faithful; measures=[46, 46, 46, 46, 46, 46, 46, 46, 46]; parts=Soprano\nAlto, Tenor\nBass, Brass Choir, Baritone Horn, Tuba, Violins, Violoncellos, Contrabasses, Pipe Organ\nPer-score licence facts: {\"metadata\": \"./metadata/6/3104756.json\", \"mxl\": \"./mxl/13/35/QmVoKy7Vir5yLvnpdpB1KpPQeCkaFuRw6cV2NruanAKz6u.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5866460\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Oh, Come, All Ye Faithful; measures=[21, 21, 21, 21]; parts=Flute, Flugelhorn, Tenor Saxophone, Baritone Horn\nPer-score licence facts: {\"metadata\": \"./metadata/6/5866460.json\", \"mxl\": \"./mxl/13/18/QmVEwDSFcRLcy22dBgUXGXzmTpqRzNsSP9AcDDBZBFXTkV.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5820730\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[21, 21]; parts=Violão, Violão\nPer-score licence facts: {\"metadata\": \"./metadata/1/5820730.json\", \"mxl\": \"./mxl/13/52/QmVxQZSdi8th17zBzAPMkpjJDbTgWKpj4dkF9TmCqkHsXi.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5895711\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=O Come All ye Faithful; measures=[61]; parts=Violin\nPer-score licence facts: {\"metadata\": \"./metadata/3/5895711.json\", \"mxl\": \"./mxl/15/11/QmXbHJ21e46KHoCzE4tB2m2xvtKB6sQqxansx5KsGTHvLU.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/6205722\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Adeste Fideles; measures=[21]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/4/6205722.json\", \"mxl\": \"./mxl/15/51/QmXW6FjEDq1GN7ByLzbryVcKEjRzXwJR4J3eWmUmcyJjad.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier4 Mutopia: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=367\nLicence text: Public Domain; licence URL: https://www.mutopiaproject.org/legal.html#publicdomain\nDecision: chosen after higher-priority sources were unavailable: exact Public Domain entry and LilyPond header checked; original work/instrumentation; no manual note edits\nTier4 Mutopia: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1220\nLicence text: Public Domain; licence URL: https://www.mutopiaproject.org/legal.html#publicdomain\nDecision: not chosen: alternate edition for comparison or lower-priority source\n",
+  "encoding": {
+    "batch": "top200",
+    "score": "top200/wade-adeste-fideles.gladmusic",
+    "input": null,
+    "method": "ready machine-readable encoding; no OMR"
+  },
+  "review": {
+    "ownerDecision": "2026-10-26",
+    "batch": "top200",
+    "status": "pending",
+    "scoreIssues": [
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside choir's range 48-84",
+        "value": 45,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 1,
+        "track": "midi-3-2",
+        "section": "score",
+        "bar": 1
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside choir's range 48-84",
+        "value": 45,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 2,
+        "track": "midi-3-2",
+        "section": "score",
+        "bar": 1
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside choir's range 48-84",
+        "value": 45,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 1,
+        "track": "midi-3-2",
+        "section": "score",
+        "bar": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 47 is outside choir's range 48-84",
+        "value": 47,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 1,
+        "track": "midi-3-2",
+        "section": "score",
+        "bar": 6
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 47 is outside choir's range 48-84",
+        "value": 47,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 2,
+        "track": "midi-3-2",
+        "section": "score",
+        "bar": 6
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside choir's range 48-84",
+        "value": 45,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 3,
+        "track": "midi-3-2",
+        "section": "score",
+        "bar": 6
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 44 is outside choir's range 48-84",
+        "value": 44,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 4,
+        "track": "midi-3-2",
+        "section": "score",
+        "bar": 6
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside choir's range 48-84",
+        "value": 45,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 1,
+        "track": "midi-3-2",
+        "section": "score",
+        "bar": 7
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 47 is outside choir's range 48-84",
+        "value": 47,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 2,
+        "track": "midi-3-2",
+        "section": "score",
+        "bar": 7
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 47 is outside choir's range 48-84",
+        "value": 47,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 3,
+        "track": "midi-3-2",
+        "section": "score",
+        "bar": 7
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 47 is outside choir's range 48-84",
+        "value": 47,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 1,
+        "track": "midi-3-2",
+        "section": "score",
+        "bar": 8
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside choir's range 48-84",
+        "value": 45,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 2,
+        "track": "midi-3-2",
+        "section": "score",
+        "bar": 20
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside choir's range 48-84",
+        "value": 45,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 3,
+        "track": "midi-3-2",
+        "section": "score",
+        "bar": 20
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside choir's range 48-84",
+        "value": 45,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 3,
+        "track": "midi-3-2",
+        "section": "score",
+        "bar": 21
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside choir's range 48-84",
+        "value": 45,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 1,
+        "track": "midi-3-2",
+        "section": "score",
+        "bar": 22
+      }
+    ],
+    "deviations": [
+      { "kind": "approximated", "part": ":1", "what": "GM Voice Oohs mapped to choir" },
+      { "kind": "approximated", "part": ":1", "what": "GM Voice Oohs mapped to choir" },
+      {
+        "kind": "dropped",
+        "part": "control track",
+        "measure": 1,
+        "what": "MIDI meta event 0x1 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": ":1",
+        "measure": 1,
+        "what": "MIDI meta event 0x4 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": ":1",
+        "measure": 1,
+        "what": "controllers other than sustain CC64 dropped"
+      },
+      {
+        "kind": "dropped",
+        "part": ":1",
+        "measure": 1,
+        "what": "MIDI meta event 0x4 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": ":1",
+        "measure": 1,
+        "what": "controllers other than sustain CC64 dropped"
+      },
+      {
+        "kind": "dropped",
+        "part": "verbaone:",
+        "measure": 1,
+        "what": "MIDI meta event 0x5 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": "verbatwo:",
+        "measure": 1,
+        "what": "MIDI meta event 0x5 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": "verbathree:",
+        "measure": 1,
+        "what": "MIDI meta event 0x5 is not represented"
+      }
+    ]
+  },
+  "presentation": [
+    {
+      "field": "title",
+      "from": "Adeste fideles O Come All Ye Faithful · NEEDS REVIEW",
+      "to": "O Come, All Ye Faithful (Adeste fideles)"
+    },
+    { "field": "composer", "from": null, "to": "John Francis Wade" },
+    {
+      "track": "midi-2-1",
+      "from": ":1",
+      "to": "Soprano and alto",
+      "date": "2026-11-02",
+      "what": "track named by its part: LilyPond voice ids; the source is a hymn for SATB on two staves; notes, preset and mix unchanged (owner rule, 2026-11-02)"
+    },
+    {
+      "track": "midi-3-2",
+      "from": ":1",
+      "to": "Tenor and bass",
+      "date": "2026-11-02",
+      "what": "track named by its part: LilyPond voice ids; the source is a hymn for SATB on two staves; notes, preset and mix unchanged (owner rule, 2026-11-02)"
+    }
+  ]
+}

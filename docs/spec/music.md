@@ -555,7 +555,7 @@ duration is `{base, dots?}` or the short form `"4"`, `"8."`, `"16"`, `"32"`, `"4
 | clipboard  | `paste`, `delete_notes`, `clear_bars`                                                                                                                                             |
 | harmony    | `set_chord` (validated with tonal; `null` removes), `harmonize`                                                                                                                   |
 | structure  | `set_bar` (key, time, tempo, ramp, repeats, ending), `add_bar`, `delete_bar`, `duplicate_bar`, `add_section`, `rename_section`, `delete_section`, `duplicate_section`, `set_form` |
-| tracks     | `add_track`, `delete_track`, `duplicate_track`, `move_track`, `freeze_track`                                                                                                      |
+| tracks     | `add_track`, `delete_track`, `duplicate_track`, `move_track`, `set_track_name`, `freeze_track`                                                                                    |
 | sound      | `set_track_instrument`, `set_track_mix`, `set_track_pattern`, `set_master`                                                                                                        |
 | song       | `set_global` (bpm, key, time signature), `set_meta`, `transpose_piece`                                                                                                            |
 
@@ -644,6 +644,7 @@ verse?, text}` writes a phrase from text over successive notes of the voice from
 | `delete_track`    | `track`                                                     | remove it with its notes and pattern overrides                   |
 | `duplicate_track` | `track`, `name?`                                            | copy it right after itself: notes, overrides, instrument and mix |
 | `move_track`      | `track`, `to`                                               | move it to 1-based place `to` in the track list                  |
+| `set_track_name`  | `track`, `name`                                             | rename it; its id, notes and sound stay                          |
 | `freeze_track`    | `track`                                                     | turn an auto track into a notes track that sounds the same       |
 
 - **Defaults.** `role` is `melody` (notes tracks only, the default), `pad`, `arp`, `bass`
@@ -658,6 +659,12 @@ verse?, text}` writes a phrase from text over successive notes of the voice from
   track needs a role other than `melody`. A score keeps at most 64 tracks and at least
   one; `add_track` and `duplicate_track` past 64 and `delete_track` of the last track
   are rejected. `duplicate_track`'s copy keeps the name unless `name` is given.
+- **Names** (`set_track_name`, owner, 2026-11-02). `name` is trimmed and then 1 to 80
+  characters; a blank name is rejected. The track keeps its id, so ops that address it
+  and pattern overrides are unaffected. The name is stored exactly as given: exports
+  (MusicXML `part-name`, the MIDI track name, ABC `V:` names) use it, and the editor shows
+  it as typed. Only the names new scores and the library give their tracks are shown
+  translated (Tracks in the panel, Track names).
 - **Freeze** (`freeze_track`). The track becomes a notes track with the same id, name,
   instrument and mix, written from `arrange()`'s events for it: each event takes the
   lowest voice (1 to 8) that is free at its start, is cut at bar lines into notes tied
@@ -2518,6 +2525,25 @@ step (owner, 2026-10-25):
   back), `duplicate_track` and `move_track`. A grip (⠿) drags a track onto another
   one's header to put it there; the buttons are the keyboard way.
 - **Convert to notes** (`freeze_track`) stays on the accompaniment hint (One score).
+- **Rename** (owner, 2026-11-02): double-clicking a track's name in its header, or
+  pressing Enter or F2 on the focused name, turns it into a text field holding the name
+  as shown; the track's settings also have a **Name** field under its buttons. Enter or
+  leaving the field commits `set_track_name` (one undoable step; an unchanged or blank
+  name commits nothing), Escape restores the name and commits nothing.
+- **Track names** shown (`trackName`, `apps/music/src/names.ts`): a stored name is shown
+  as stored, except the default names of new scores (Melody, Low melody, Pad, Arpeggio,
+  Bass, Kick, Snare, Hat) and a curated list of standard part names the library uses
+  (Violin, Viola, Cello, Double bass, Flute, Piccolo, Oboe, English horn, Clarinet,
+  Bass clarinet, Bassoon, Contrabassoon, Horn, Trumpet, Trombone, Bass trombone, Tuba,
+  Timpani, Percussion, Triangle, Cymbals, Bass drum, Snare drum, Harp, Celesta, Piano,
+  Harpsichord, Organ, Guitar, Continuo, Solo violin, Solo cello, Right hand, Left hand,
+  Pedal, Voice, Soprano, Alto, Tenor, Bass on a choir preset, Soprano and alto, Tenor
+  and bass, Chords, Primo right hand, Primo left hand, Secondo right hand, Secondo left
+  hand), which show in the interface language; such a name followed by part numbers
+  ("Violin II", "Horn 3", "Flute 1, 2", "Right hand 2") shows the translated part with
+  the same numbers. A name someone typed is shown as typed when it is not on the list;
+  typing a listed name ("Violin") gives the listed name's translation, as for the
+  default names.
 
 ### Suggest chords
 
@@ -2927,6 +2953,11 @@ Decided by the owner, not built yet:
 - `music ops delete_track removes its notes and overrides and keeps one track`
 - `music ops duplicate_track copies notes, overrides, instrument and mix`
 - `music ops move_track reorders the tracks`
+- `music ops set_track_name renames a track, trims the name and rejects a blank one`
+- `music ops set_track_name is one undoable step and keeps the track's id, notes and sound`
+- `music names translate default and standard part names with their numbers and keep typed names`
+- `music e2e renames a track in its header and its settings, with undo, redo, save and reload`
+- `music e2e a renamed track exports its name to MIDI and MusicXML`
 - `music ops freeze_track writes the arranger's events and renders bit-identically`
 - `music ops freeze_track rejects off-grid events and bars that differ between passes`
 - `music arrange plays a blended chord as one event`

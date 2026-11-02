@@ -1,0 +1,785 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "3 Marches militaires, D.733 — No.1",
+  "composer": "Franz Schubert",
+  "composerDeath": "1828-11-19",
+  "firstPublicationYear": 1826,
+  "pd": {
+    "owner_death_cutoff": 1956,
+    "owner_death_cutoff_date": "1956-10-24",
+    "owner_publication_cutoff": 1930,
+    "provisional_eligible": true,
+    "verified": true,
+    "reference_urls": [
+      "https://imslp.org/wiki/3_Marches_militaires,_D.733_(Schubert,_Franz)",
+      "https://imslp.org/wiki/Category:Schubert,_Franz"
+    ],
+    "composer_source_url": "https://imslp.org/wiki/Category:Schubert,_Franz",
+    "composer_death_verified": true,
+    "publication_statement": "IMSLP work catalogue: 1826.",
+    "publication_verified": true,
+    "publication_date_kind": "first-publication",
+    "publication_cutoff_inclusive": true,
+    "publication_source_url": "https://imslp.org/wiki/3_Marches_militaires,_D.733_(Schubert,_Franz)",
+    "owner_rule_recheck_2026_10_24": {
+      "publication_year_or_upper_bound": 1826,
+      "publication_pass": true,
+      "composer_death_pass": true,
+      "contributors_require_separate_review": true
+    },
+    "verification_scope": "composer death plus musical work/selected historical version publication cutoff; not source edition or encoding approval"
+  },
+  "period": "romantic",
+  "source": {
+    "provider": "Mutopia",
+    "url": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1545",
+    "license": "public-domain",
+    "edition": "Breitkopf & Härtel; Mutopia-2008/09/28-1545; Piano",
+    "encoding_url": "https://www.mutopiaproject.org/ftp/SchubertF/D733/SchubertF-D733-1-TroisMarches/SchubertF-D733-1-TroisMarches.ly",
+    "midi_member": null,
+    "access_date": "2026-10-25"
+  },
+  "credits": [
+    "Franz Schubert",
+    "Breitkopf & Härtel; Mutopia-2008/09/28-1545; Piano",
+    "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1545"
+  ],
+  "sourceRecord": "3 Marches militaires, D.733 — No.1\nFranz Schubert\nStatus: converted; needs review\nReason: Complete permitted encoding imported; 30-second stereo preview rendered and decoded. Importer deviations and independent comparisons retained for review, without AI note fixes.\nAccess / local verification date: 2026-10-25\nComposer death: 1828-11-19; reference: https://imslp.org/wiki/Category:Schubert,_Franz\nFirst musical publication / documented published-by date: 1826; reference: https://imslp.org/wiki/3_Marches_militaires,_D.733_(Schubert,_Franz)\nPublication statement: IMSLP work catalogue: 1826.\n\nNo OMR, AI arrangement, notes from memory or manual note correction. Existing raw downloads and useful conversions reused. Earlier cached downloads may have access date 2026-10-24 in their original metadata; local verification is 2026-10-25.\n\nSELECTED ENCODING\n{\n  \"provider\": \"Mutopia\",\n  \"url\": \"https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1545\",\n  \"license\": \"public-domain\",\n  \"edition\": \"Breitkopf & Härtel; Mutopia-2008/09/28-1545; Piano\",\n  \"encoding_url\": \"https://www.mutopiaproject.org/ftp/SchubertF/D733/SchubertF-D733-1-TroisMarches/SchubertF-D733-1-TroisMarches.ly\",\n  \"midi_member\": null,\n  \"access_date\": \"2026-10-25\"\n}\nExact licence text/label: Public Domain\nLicence URL: https://www.mutopiaproject.org/legal.html#publicdomain\nInput: sources/schubert-military-march/schubert-military-march.mid\nSelection: Complete upstream MIDI generated from the unchanged Public Domain LilyPond score\n\nPRINT CROSS-CHECK (only the stated observations; not a full-note approval)\n{\n  \"pages\": [\n    1,\n    6\n  ],\n  \"key\": \"D major\",\n  \"time\": \"2/4\",\n  \"bars\": \"Four-hand printed layout; upstream MIDI expands repeats and da capo. Native 272 MIDI bars are not the printed bar count.\",\n  \"finding\": \"Original four-hand roles, opening and trio/Marcia da capo form checked; no new piano reduction.\"\n}\n\nREADY-ENCODING SEARCH\n{\n  \"access_date\": \"2026-10-25\",\n  \"openscore\": \"Searched cached complete OpenScore Lieder / StringQuartets trees and Hauptstimme tree; exact song/movement selection required.\",\n  \"pdmx_csv_rows\": 254077,\n  \"pdmx_eligible_metadata_hits\": 0,\n  \"pdmx_files_inspected\": 0,\n  \"pdmx_score_ids\": [],\n  \"mutopia_catalogue_rows\": 2124,\n  \"mutopia_title_catalogue_hits\": [\n    {\n      \"id\": \"1545\",\n      \"title\": \"Trois Marches militaires\",\n      \"licence\": \"Public Domain\"\n    },\n    {\n      \"id\": \"1546\",\n      \"title\": \"Trois Marches militaires\",\n      \"licence\": \"Public Domain\"\n    },\n    {\n      \"id\": \"1547\",\n      \"title\": \"Trois Marches militaires\",\n      \"licence\": \"Public Domain\"\n    }\n  ],\n  \"other_collections\": [\n    \"IMSLP ready encoding attachments in cached work pages\",\n    \"music21 corpus tree: per-score licence required, BSD code licence does not cover every corpus file\",\n    \"KernScores/ Humdrum repositories: CC-BY-NC-SA and unstated encoding licences excluded\",\n    \"SightReader/PianoXML: score-level Public Domain and MIT repository\",\n    \"MuseTrainer library: no qualified additional exact original found\"\n  ],\n  \"scope\": \"Search of the listed collections, not a proof that no other compatible encoding exists. All matching eligible PDMX CSV candidates were inspected, including the earlier extracted candidates.\"\n}\n\nMUTOPIA CANDIDATE 1545\nEntry: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1545\nLilyPond: https://www.mutopiaproject.org/ftp/SchubertF/D733/SchubertF-D733-1-TroisMarches/SchubertF-D733-1-TroisMarches.ly\nMIDI: https://www.mutopiaproject.org/ftp/SchubertF/D733/SchubertF-D733-1-TroisMarches/SchubertF-D733-1-TroisMarches.mid\nExact entry/header licence: Public Domain\nPrint source: Breitkopf & Härtel\nArranger field: \n\nHISTORICAL PRINT / BETA CANDIDATE\n{\n  \"provider\": \"IMSLP\",\n  \"url\": \"https://imslp.org/wiki/3_Marches_militaires,_D.733_(Schubert,_Franz)\",\n  \"file_page_url\": \"https://imslp.org/wiki/File:PMLP23461-Schubert_Werke_Breitkopf_Serie_9_No_63_Op_51.pdf\",\n  \"file_name\": \"PMLP23461-Schubert_Werke_Breitkopf_Serie_9_No_63_Op_51.pdf\",\n  \"description\": \"Complete Score\",\n  \"section_path\": \"Synthesized/MIDI / Complete\",\n  \"licence\": \"Public Domain\",\n  \"publisher_information\": \"{{SchubertComplete|IX|3|63|1888|56-69}}\",\n  \"image_type\": \"Normal Scan\",\n  \"editor\": \"{{LinkEd|Anton|Door|1833|1919}}\",\n  \"arranger\": \"\",\n  \"misc_notes\": \"Originally scanned at about 160pi, [[Image Conversion|converted to 600dpi monochrome]].\",\n  \"access_date\": \"2026-10-24\",\n  \"decision\": \"historical Public Domain printed candidate\",\n  \"eligible_for_reference\": true,\n  \"selection_score\": 22,\n  \"file_index\": \"IMSLP54018\",\n  \"download_url\": \"https://s9.imslp.org/files/imglnks/usimg/3/36/IMSLP54018-PMLP23461-Schubert_Werke_Breitkopf_Serie_9_No_63_Op_51.pdf\",\n  \"local\": \"sources/schubert-military-march/IMSLP54018.pdf\",\n  \"pages\": 14,\n  \"licence_url\": \"https://imslp.org/wiki/3_Marches_militaires,_D.733_(Schubert,_Franz)\",\n  \"licence_text\": \"Public Domain\",\n  \"licence_listing_text\": \"Complete Score (Preview) *#54018 - 1.57MB, 14 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 20024×⇩ - piupianissimo PDF scanned by D-Mbs piupianissimo (2010/1/24) Complete Score (Preview) *#16582 - 0.67MB, 14 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 11011×⇩ - Peter PDF scanned by bh2000 Peter (2008/4/6) Editor Anton Door (1833–1919) Publisher. Info. Franz Schubert's Werke, Serie IX, No.3 (pp.56-69)Leipzig: Breitkopf & Härtel, 1888. Plate F.S. 63. Copyright Public Domain [tag/del/mrg] Misc. Notes Originally scanned at about 160pi, converted to 600dpi monochrome. Purchase Javascript is required for this feature.JGINITsearchbars['54018']={};\",\n  \"work_page_local\": \"sources/catalogues/3_Marches_militaires_D.733_Schubert_Franz_.html\",\n  \"selection_reason\": \"Highest original-scoring/section match among eligible historical prints; complete-section page selection and print comparison remain to be verified.\"\n}\n\nALL PRINT CANDIDATES\n[\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/3_Marches_militaires,_D.733_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP23461-Schubert_Werke_Breitkopf_Serie_9_No_63_Op_51.pdf\",\n    \"file_name\": \"PMLP23461-Schubert_Werke_Breitkopf_Serie_9_No_63_Op_51.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Complete\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{SchubertComplete|IX|3|63|1888|56-69}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Anton|Door|1833|1919}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"Originally scanned at about 160pi, [[Image Conversion|converted to 600dpi monochrome]].\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/3_Marches_militaires,_D.733_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:Schubert_-_D.733.pdf\",\n    \"file_name\": \"Schubert_-_D.733.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Complete\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{SchubertComplete|IX|3|63|1888|56-69}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Anton|Door|1833|1919}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"Originally scanned at about 160pi, [[Image Conversion|converted to 600dpi monochrome]].\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/3_Marches_militaires,_D.733_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP23461-Schubert_3_marches_militaires_Op.51_Pf4H.pdf\",\n    \"file_name\": \"PMLP23461-Schubert_3_marches_militaires_Op.51_Pf4H.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Complete\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Edition Peters|C.F. Peters|Leipzig||||9677}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"{{SibleyProject}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/3_Marches_militaires,_D.733_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:WIMA.4cf0-Schubert_Marsch-op.51.1-Part.pdf\",\n    \"file_name\": \"WIMA.4cf0-Schubert_Marsch-op.51.1-Part.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Allegro vivace in {{K|D}} (No.1)\",\n    \"licence\": \"Creative Commons Attribution Non-commercial Share Alike 3.0\",\n    \"publisher_information\": \"{{knuth}}\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"{{LinkEd|Jürgen|Knuth}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"{{WIMAProject}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/3_Marches_militaires,_D.733_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:WIMA.7727-Schubert_Marsch-op.51.1-Primo.pdf\",\n    \"file_name\": \"WIMA.7727-Schubert_Marsch-op.51.1-Primo.pdf\",\n    \"description\": \"Piano 1\",\n    \"section_path\": \"Allegro vivace in {{K|D}} (No.1)\",\n    \"licence\": \"Creative Commons Attribution Non-commercial Share Alike 3.0\",\n    \"publisher_information\": \"{{knuth}}\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"{{LinkEd|Jürgen|Knuth}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"{{WIMAProject}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/3_Marches_militaires,_D.733_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:WIMA.7fae-Schubert_Marsch-op.51.1-Secundo.pdf\",\n    \"file_name\": \"WIMA.7fae-Schubert_Marsch-op.51.1-Secundo.pdf\",\n    \"description\": \"Piano 2\",\n    \"section_path\": \"Allegro vivace in {{K|D}} (No.1)\",\n    \"licence\": \"Creative Commons Attribution Non-commercial Share Alike 3.0\",\n    \"publisher_information\": \"{{knuth}}\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"{{LinkEd|Jürgen|Knuth}}\",\n    \"arranger\": \"\",\n    \"misc_notes\": \"{{WIMAProject}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/3_Marches_militaires,_D.733_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP23461-militaire_pf_1.pdf\",\n    \"file_name\": \"PMLP23461-militaire_pf_1.pdf\",\n    \"description\": \"Piano 1 (1/2)\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For 2 Pianos 8 Hands (Brunner)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Spina|C.A. Spina|Vienna|n.d.(ca.1870)|||17835}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Christian Traugott|Brunner|1792|1874}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/3_Marches_militaires,_D.733_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP23461-militaire_pf_2.pdf\",\n    \"file_name\": \"PMLP23461-militaire_pf_2.pdf\",\n    \"description\": \"Piano 2 (1/2)\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For 2 Pianos 8 Hands (Brunner)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Spina|C.A. Spina|Vienna|n.d.(ca.1870)|||17835}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Christian Traugott|Brunner|1792|1874}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/3_Marches_militaires,_D.733_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP23461-Schubert_-_Marches_militaires_D.733_op.51_(2H_Jadassohn).pdf\",\n    \"file_name\": \"PMLP23461-Schubert_-_Marches_militaires_D.733_op.51_(2H_Jadassohn).pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Complete / For Piano (Jadassohn)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Edition Peters|C.F. Peters|Leipzig||||5409}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Salomon|Jadassohn|1831|1902}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/3_Marches_militaires,_D.733_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP23461-6911-orTobani.pdf\",\n    \"file_name\": \"PMLP23461-6911-orTobani.pdf\",\n    \"description\": \"Condensed Score and Parts\",\n    \"section_path\": \"Arrangements and Transcriptions / Selections (Nos.1-2) / For Small Orchestra (Tobani)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Carl Fischer||New York|n.d.(ca.1900)||}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Julius|Seredy|1874|1946}}\",\n    \"arranger\": \"{{LinkArr|Theodore Moses|Tobani|1855|1933}}\",\n    \"misc_notes\": \"Orchestra: 1, 1, 2, 1 - 2, 2, 1, 0, perc. strs\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/3_Marches_militaires,_D.733_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP23461-00._SCHUBERT,_F_-_MILITARY_MARCHES_(TOBANI)_-_Piano_Conductor.pdf\",\n    \"file_name\": \"PMLP23461-00._SCHUBERT,_F_-_MILITARY_MARCHES_(TOBANI)_-_Piano_Conductor.pdf\",\n    \"description\": \"Piano-Conductor Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Selections (Nos.1-2) / For Small Orchestra (Tobani)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Carl Fischer||New York|n.d.(ca.1900)|||}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Julius|Seredy|1874|1946}}\",\n    \"arranger\": \"{{LinkArr|Theodore Moses|Tobani|1855|1933}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/3_Marches_militaires,_D.733_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP23461-01._SCHUBERT,_F_-_MILITARY_MARCHES_(TOBANI)_-_Flute_1.pdf\",\n    \"file_name\": \"PMLP23461-01._SCHUBERT,_F_-_MILITARY_MARCHES_(TOBANI)_-_Flute_1.pdf\",\n    \"description\": \"Flute\",\n    \"section_path\": \"Arrangements and Transcriptions / Selections (Nos.1-2) / For Small Orchestra (Tobani)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Carl Fischer||New York|n.d.(ca.1900)|||}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Julius|Seredy|1874|1946}}\",\n    \"arranger\": \"{{LinkArr|Theodore Moses|Tobani|1855|1933}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/3_Marches_militaires,_D.733_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP23461-02._SCHUBERT,_F_-_MILITARY_MARCHES_(TOBANI)_-_Oboe_1.pdf\",\n    \"file_name\": \"PMLP23461-02._SCHUBERT,_F_-_MILITARY_MARCHES_(TOBANI)_-_Oboe_1.pdf\",\n    \"description\": \"Oboe\",\n    \"section_path\": \"Arrangements and Transcriptions / Selections (Nos.1-2) / For Small Orchestra (Tobani)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Carl Fischer||New York|n.d.(ca.1900)|||}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Julius|Seredy|1874|1946}}\",\n    \"arranger\": \"{{LinkArr|Theodore Moses|Tobani|1855|1933}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/3_Marches_militaires,_D.733_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP23461-03._SCHUBERT,_F_-_MILITARY_MARCHES_(TOBANI)_-_Clarinet_1-2.pdf\",\n    \"file_name\": \"PMLP23461-03._SCHUBERT,_F_-_MILITARY_MARCHES_(TOBANI)_-_Clarinet_1-2.pdf\",\n    \"description\": \"Clarinet 1, 2 (A)\",\n    \"section_path\": \"Arrangements and Transcriptions / Selections (Nos.1-2) / For Small Orchestra (Tobani)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Carl Fischer||New York|n.d.(ca.1900)|||}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Julius|Seredy|1874|1946}}\",\n    \"arranger\": \"{{LinkArr|Theodore Moses|Tobani|1855|1933}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/3_Marches_militaires,_D.733_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP23461-04._SCHUBERT,_F_-_MILITARY_MARCHES_(TOBANI)_-_Bassoon_1.pdf\",\n    \"file_name\": \"PMLP23461-04._SCHUBERT,_F_-_MILITARY_MARCHES_(TOBANI)_-_Bassoon_1.pdf\",\n    \"description\": \"Bassoon\",\n    \"section_path\": \"Arrangements and Transcriptions / Selections (Nos.1-2) / For Small Orchestra (Tobani)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Carl Fischer||New York|n.d.(ca.1900)|||}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Julius|Seredy|1874|1946}}\",\n    \"arranger\": \"{{LinkArr|Theodore Moses|Tobani|1855|1933}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/3_Marches_militaires,_D.733_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP23461-05._SCHUBERT,_F_-_MILITARY_MARCHES_(TOBANI)_-_Horn_1-2.pdf\",\n    \"file_name\": \"PMLP23461-05._SCHUBERT,_F_-_MILITARY_MARCHES_(TOBANI)_-_Horn_1-2.pdf\",\n    \"description\": \"Horn 1, 2 (F)\",\n    \"section_path\": \"Arrangements and Transcriptions / Selections (Nos.1-2) / For Small Orchestra (Tobani)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Carl Fischer||New York|n.d.(ca.1900)|||}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Julius|Seredy|1874|1946}}\",\n    \"arranger\": \"{{LinkArr|Theodore Moses|Tobani|1855|1933}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/3_Marches_militaires,_D.733_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP23461-06._SCHUBERT,_F_-_MILITARY_MARCHES_(TOBANI)_-_Cornet_1-2.pdf\",\n    \"file_name\": \"PMLP23461-06._SCHUBERT,_F_-_MILITARY_MARCHES_(TOBANI)_-_Cornet_1-2.pdf\",\n    \"description\": \"Cornet 1, 2 (A)\",\n    \"section_path\": \"Arrangements and Transcriptions / Selections (Nos.1-2) / For Small Orchestra (Tobani)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Carl Fischer||New York|n.d.(ca.1900)|||}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Julius|Seredy|1874|1946}}\",\n    \"arranger\": \"{{LinkArr|Theodore Moses|Tobani|1855|1933}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/3_Marches_militaires,_D.733_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP23461-07._SCHUBERT,_F_-_MILITARY_MARCHES_(TOBANI)_-_Trombone_1.pdf\",\n    \"file_name\": \"PMLP23461-07._SCHUBERT,_F_-_MILITARY_MARCHES_(TOBANI)_-_Trombone_1.pdf\",\n    \"description\": \"Trombone\",\n    \"section_path\": \"Arrangements and Transcriptions / Selections (Nos.1-2) / For Small Orchestra (Tobani)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Carl Fischer||New York|n.d.(ca.1900)|||}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Julius|Seredy|1874|1946}}\",\n    \"arranger\": \"{{LinkArr|Theodore Moses|Tobani|1855|1933}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/3_Marches_militaires,_D.733_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP23461-08._SCHUBERT,_F_-_MILITARY_MARCHES_(TOBANI)_-_Timpani-Bass_Drum-Snare-Triangle.pdf\",\n    \"file_name\": \"PMLP23461-08._SCHUBERT,_F_-_MILITARY_MARCHES_(TOBANI)_-_Timpani-Bass_Drum-Snare-Triangle.pdf\",\n    \"description\": \"Timpani/Bass Drum/Snare Drum/Triangle\",\n    \"section_path\": \"Arrangements and Transcriptions / Selections (Nos.1-2) / For Small Orchestra (Tobani)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Carl Fischer||New York|n.d.(ca.1900)|||}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Julius|Seredy|1874|1946}}\",\n    \"arranger\": \"{{LinkArr|Theodore Moses|Tobani|1855|1933}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/3_Marches_militaires,_D.733_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP23461-09._SCHUBERT,_F_-_MILITARY_MARCHES_(TOBANI)_-_Violins_I.pdf\",\n    \"file_name\": \"PMLP23461-09._SCHUBERT,_F_-_MILITARY_MARCHES_(TOBANI)_-_Violins_I.pdf\",\n    \"description\": \"Violins I\",\n    \"section_path\": \"Arrangements and Transcriptions / Selections (Nos.1-2) / For Small Orchestra (Tobani)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Carl Fischer||New York|n.d.(ca.1900)|||}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Julius|Seredy|1874|1946}}\",\n    \"arranger\": \"{{LinkArr|Theodore Moses|Tobani|1855|1933}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/3_Marches_militaires,_D.733_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP23461-10._SCHUBERT,_F_-_MILITARY_MARCHES_(TOBANI)_-_Violins_II.pdf\",\n    \"file_name\": \"PMLP23461-10._SCHUBERT,_F_-_MILITARY_MARCHES_(TOBANI)_-_Violins_II.pdf\",\n    \"description\": \"Violins II\",\n    \"section_path\": \"Arrangements and Transcriptions / Selections (Nos.1-2) / For Small Orchestra (Tobani)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Carl Fischer||New York|n.d.(ca.1900)|||}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Julius|Seredy|1874|1946}}\",\n    \"arranger\": \"{{LinkArr|Theodore Moses|Tobani|1855|1933}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/3_Marches_militaires,_D.733_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP23461-11._SCHUBERT,_F_-_MILITARY_MARCHES_(TOBANI)_-_Violas.pdf\",\n    \"file_name\": \"PMLP23461-11._SCHUBERT,_F_-_MILITARY_MARCHES_(TOBANI)_-_Violas.pdf\",\n    \"description\": \"Violas\",\n    \"section_path\": \"Arrangements and Transcriptions / Selections (Nos.1-2) / For Small Orchestra (Tobani)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Carl Fischer||New York|n.d.(ca.1900)|||}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Julius|Seredy|1874|1946}}\",\n    \"arranger\": \"{{LinkArr|Theodore Moses|Tobani|1855|1933}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/3_Marches_militaires,_D.733_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP23461-12._SCHUBERT,_F_-_MILITARY_MARCHES_(TOBANI)_-_Cellos.pdf\",\n    \"file_name\": \"PMLP23461-12._SCHUBERT,_F_-_MILITARY_MARCHES_(TOBANI)_-_Cellos.pdf\",\n    \"description\": \"Cellos\",\n    \"section_path\": \"Arrangements and Transcriptions / Selections (Nos.1-2) / For Small Orchestra (Tobani)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Carl Fischer||New York|n.d.(ca.1900)|||}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Julius|Seredy|1874|1946}}\",\n    \"arranger\": \"{{LinkArr|Theodore Moses|Tobani|1855|1933}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/3_Marches_militaires,_D.733_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP23461-13._SCHUBERT,_F_-_MILITARY_MARCHES_(TOBANI)_-_Basses.pdf\",\n    \"file_name\": \"PMLP23461-13._SCHUBERT,_F_-_MILITARY_MARCHES_(TOBANI)_-_Basses.pdf\",\n    \"description\": \"Basses\",\n    \"section_path\": \"Arrangements and Transcriptions / Selections (Nos.1-2) / For Small Orchestra (Tobani)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Carl Fischer||New York|n.d.(ca.1900)|||}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Julius|Seredy|1874|1946}}\",\n    \"arranger\": \"{{LinkArr|Theodore Moses|Tobani|1855|1933}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/3_Marches_militaires,_D.733_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP23461-FSchubert_Marche_Militaire_No.1_LWindsperger_theatreorch.pdf\",\n    \"file_name\": \"PMLP23461-FSchubert_Marche_Militaire_No.1_LWindsperger_theatreorch.pdf\",\n    \"description\": \"Piano-Conductor Score and Parts (small orchestra)\",\n    \"section_path\": \"Arrangements and Transcriptions / Allegro vivace in {{K|D}} (No.1) / For Theatre Orchestra (Windsperger‏)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"''Domesticum'', No.48<br>{{P|Schott||Mainz||1916||30558}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Lothar|Windsperger|1885|1935‏}}, as Leo Artók\",\n    \"misc_notes\": \"{{Cypsub|ca.300dpi color jpg|2960 by 43830}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/3_Marches_militaires,_D.733_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP23461-Marche_Militaire_-_Full_score.pdf\",\n    \"file_name\": \"PMLP23461-Marche_Militaire_-_Full_score.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Allegro vivace in {{K|D}} (No.1) / For Wind Band and Organ (Deutsch)\",\n    \"licence\": \"Creative Commons Zero 1.0\",\n    \"publisher_information\": \"Leslie Joseph Deutsch, 2020.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Leslie Joseph|Deutsch|1955|}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/3_Marches_militaires,_D.733_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP23461-Marche_Militaire_-_Horn_1.pdf\",\n    \"file_name\": \"PMLP23461-Marche_Militaire_-_Horn_1.pdf\",\n    \"description\": \"Horn 1 (F)\",\n    \"section_path\": \"Arrangements and Transcriptions / Allegro vivace in {{K|D}} (No.1) / For Wind Band and Organ (Deutsch)\",\n    \"licence\": \"Creative Commons Zero 1.0\",\n    \"publisher_information\": \"Leslie Joseph Deutsch, 2020.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Leslie Joseph|Deutsch|1955|}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/3_Marches_militaires,_D.733_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP23461-Marche_Militaire_-_Horn_2.pdf\",\n    \"file_name\": \"PMLP23461-Marche_Militaire_-_Horn_2.pdf\",\n    \"description\": \"Horn 2 (F)\",\n    \"section_path\": \"Arrangements and Transcriptions / Allegro vivace in {{K|D}} (No.1) / For Wind Band and Organ (Deutsch)\",\n    \"licence\": \"Creative Commons Zero 1.0\",\n    \"publisher_information\": \"Leslie Joseph Deutsch, 2020.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Leslie Joseph|Deutsch|1955|}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/3_Marches_militaires,_D.733_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP23461-Marche_Militaire_-_Trumpet_1.pdf\",\n    \"file_name\": \"PMLP23461-Marche_Militaire_-_Trumpet_1.pdf\",\n    \"description\": \"Trumpet 1 (B{{flat}})\",\n    \"section_path\": \"Arrangements and Transcriptions / Allegro vivace in {{K|D}} (No.1) / For Wind Band and Organ (Deutsch)\",\n    \"licence\": \"Creative Commons Zero 1.0\",\n    \"publisher_information\": \"Leslie Joseph Deutsch, 2020.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Leslie Joseph|Deutsch|1955|}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/3_Marches_militaires,_D.733_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP23461-Marche_Militaire_-_Trumpet_2.pdf\",\n    \"file_name\": \"PMLP23461-Marche_Militaire_-_Trumpet_2.pdf\",\n    \"description\": \"Trumpet 2 (B{{flat}})\",\n    \"section_path\": \"Arrangements and Transcriptions / Allegro vivace in {{K|D}} (No.1) / For Wind Band and Organ (Deutsch)\",\n    \"licence\": \"Creative Commons Zero 1.0\",\n    \"publisher_information\": \"Leslie Joseph Deutsch, 2020.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Leslie Joseph|Deutsch|1955|}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/3_Marches_militaires,_D.733_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP23461-Marche_Militaire_-_Trumpet_3.pdf\",\n    \"file_name\": \"PMLP23461-Marche_Militaire_-_Trumpet_3.pdf\",\n    \"description\": \"Trumpet 3 (B{{flat}})\",\n    \"section_path\": \"Arrangements and Transcriptions / Allegro vivace in {{K|D}} (No.1) / For Wind Band and Organ (Deutsch)\",\n    \"licence\": \"Creative Commons Zero 1.0\",\n    \"publisher_information\": \"Leslie Joseph Deutsch, 2020.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Leslie Joseph|Deutsch|1955|}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/3_Marches_militaires,_D.733_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP23461-Marche_Militaire_-_Trombone_1.pdf\",\n    \"file_name\": \"PMLP23461-Marche_Militaire_-_Trombone_1.pdf\",\n    \"description\": \"Trombone 1\",\n    \"section_path\": \"Arrangements and Transcriptions / Allegro vivace in {{K|D}} (No.1) / For Wind Band and Organ (Deutsch)\",\n    \"licence\": \"Creative Commons Zero 1.0\",\n    \"publisher_information\": \"Leslie Joseph Deutsch, 2020.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Leslie Joseph|Deutsch|1955|}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/3_Marches_militaires,_D.733_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP23461-Marche_Militaire_-_Trombone_2.pdf\",\n    \"file_name\": \"PMLP23461-Marche_Militaire_-_Trombone_2.pdf\",\n    \"description\": \"Trombone 2\",\n    \"section_path\": \"Arrangements and Transcriptions / Allegro vivace in {{K|D}} (No.1) / For Wind Band and Organ (Deutsch)\",\n    \"licence\": \"Creative Commons Zero 1.0\",\n    \"publisher_information\": \"Leslie Joseph Deutsch, 2020.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Leslie Joseph|Deutsch|1955|}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/3_Marches_militaires,_D.733_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP23461-Marche_Militaire_-_Euphonium.pdf\",\n    \"file_name\": \"PMLP23461-Marche_Militaire_-_Euphonium.pdf\",\n    \"description\": \"Euphonium\",\n    \"section_path\": \"Arrangements and Transcriptions / Allegro vivace in {{K|D}} (No.1) / For Wind Band and Organ (Deutsch)\",\n    \"licence\": \"Creative Commons Zero 1.0\",\n    \"publisher_information\": \"Leslie Joseph Deutsch, 2020.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Leslie Joseph|Deutsch|1955|}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/3_Marches_militaires,_D.733_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP23461-Marche_Militaire_-_Tuba.pdf\",\n    \"file_name\": \"PMLP23461-Marche_Militaire_-_Tuba.pdf\",\n    \"description\": \"Tuba\",\n    \"section_path\": \"Arrangements and Transcriptions / Allegro vivace in {{K|D}} (No.1) / For Wind Band and Organ (Deutsch)\",\n    \"licence\": \"Creative Commons Zero 1.0\",\n    \"publisher_information\": \"Leslie Joseph Deutsch, 2020.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Leslie Joseph|Deutsch|1955|}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/3_Marches_militaires,_D.733_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP23461-Marche_Militaire_-_Timpani.pdf\",\n    \"file_name\": \"PMLP23461-Marche_Militaire_-_Timpani.pdf\",\n    \"description\": \"Timpani\",\n    \"section_path\": \"Arrangements and Transcriptions / Allegro vivace in {{K|D}} (No.1) / For Wind Band and Organ (Deutsch)\",\n    \"licence\": \"Creative Commons Zero 1.0\",\n    \"publisher_information\": \"Leslie Joseph Deutsch, 2020.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Leslie Joseph|Deutsch|1955|}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/3_Marches_militaires,_D.733_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP23461-Marche_Militaire_-_Triangle.pdf\",\n    \"file_name\": \"PMLP23461-Marche_Militaire_-_Triangle.pdf\",\n    \"description\": \"Triangle\",\n    \"section_path\": \"Arrangements and Transcriptions / Allegro vivace in {{K|D}} (No.1) / For Wind Band and Organ (Deutsch)\",\n    \"licence\": \"Creative Commons Zero 1.0\",\n    \"publisher_information\": \"Leslie Joseph Deutsch, 2020.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Leslie Joseph|Deutsch|1955|}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/3_Marches_militaires,_D.733_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP23461-Marche_Militaire_-_Organ.pdf\",\n    \"file_name\": \"PMLP23461-Marche_Militaire_-_Organ.pdf\",\n    \"description\": \"Organ\",\n    \"section_path\": \"Arrangements and Transcriptions / Allegro vivace in {{K|D}} (No.1) / For Wind Band and Organ (Deutsch)\",\n    \"licence\": \"Creative Commons Zero 1.0\",\n    \"publisher_information\": \"Leslie Joseph Deutsch, 2020.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Leslie Joseph|Deutsch|1955|}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/3_Marches_militaires,_D.733_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:WIMA.a379-Shu511Sco.pdf\",\n    \"file_name\": \"WIMA.a379-Shu511Sco.pdf\",\n    \"description\": \"Complete Score and Parts\",\n    \"section_path\": \"Arrangements and Transcriptions / Allegro vivace in {{K|D}} (No.1) / For Wind Band (Rondeau)\",\n    \"licence\": \"Creative Commons Attribution 3.0\",\n    \"publisher_information\": \"Michel Rondeau\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Michel|Rondeau}}\",\n    \"misc_notes\": \"{{WIMAProject}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/3_Marches_militaires,_D.733_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP23461-Marche_Militaire_Op._51_No_1_Compl_Score.pdf\",\n    \"file_name\": \"PMLP23461-Marche_Militaire_Op._51_No_1_Compl_Score.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Allegro vivace in {{K|D}} (No.1) / For 4 Saxophones (Larocque)\",\n    \"licence\": \"Creative Commons Attribution Non-commercial 3.0\",\n    \"publisher_information\": \"Saint-Maurice, QC: Productions du Moliantegok, 2009. Moli 242026\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Jacques|Larocque}}\",\n    \"misc_notes\": \"Those files are part of Moliantegok Catalogue for saxophone\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/3_Marches_militaires,_D.733_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP23461-Marche_Militaire_Op._51_No_1_Sop.pdf\",\n    \"file_name\": \"PMLP23461-Marche_Militaire_Op._51_No_1_Sop.pdf\",\n    \"description\": \"Soprano\",\n    \"section_path\": \"Arrangements and Transcriptions / Allegro vivace in {{K|D}} (No.1) / For 4 Saxophones (Larocque)\",\n    \"licence\": \"Creative Commons Attribution Non-commercial 3.0\",\n    \"publisher_information\": \"Saint-Maurice, QC: Productions du Moliantegok, 2009. Moli 242026\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Jacques|Larocque}}\",\n    \"misc_notes\": \"Those files are part of Moliantegok Catalogue for saxophone\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/3_Marches_militaires,_D.733_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP23461-Marche_Militaire_Op._51_No_1_Alt.pdf\",\n    \"file_name\": \"PMLP23461-Marche_Militaire_Op._51_No_1_Alt.pdf\",\n    \"description\": \"Alto\",\n    \"section_path\": \"Arrangements and Transcriptions / Allegro vivace in {{K|D}} (No.1) / For 4 Saxophones (Larocque)\",\n    \"licence\": \"Creative Commons Attribution Non-commercial 3.0\",\n    \"publisher_information\": \"Saint-Maurice, QC: Productions du Moliantegok, 2009. Moli 242026\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Jacques|Larocque}}\",\n    \"misc_notes\": \"Those files are part of Moliantegok Catalogue for saxophone\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/3_Marches_militaires,_D.733_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP23461-Marche_Militaire_Op._51_No_1_Ten.pdf\",\n    \"file_name\": \"PMLP23461-Marche_Militaire_Op._51_No_1_Ten.pdf\",\n    \"description\": \"Tenor\",\n    \"section_path\": \"Arrangements and Transcriptions / Allegro vivace in {{K|D}} (No.1) / For 4 Saxophones (Larocque)\",\n    \"licence\": \"Creative Commons Attribution Non-commercial 3.0\",\n    \"publisher_information\": \"Saint-Maurice, QC: Productions du Moliantegok, 2009. Moli 242026\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Jacques|Larocque}}\",\n    \"misc_notes\": \"Those files are part of Moliantegok Catalogue for saxophone\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/3_Marches_militaires,_D.733_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP23461-Marche_Militaire_Op._51_No_1_Bar.pdf\",\n    \"file_name\": \"PMLP23461-Marche_Militaire_Op._51_No_1_Bar.pdf\",\n    \"description\": \"Baritone\",\n    \"section_path\": \"Arrangements and Transcriptions / Allegro vivace in {{K|D}} (No.1) / For 4 Saxophones (Larocque)\",\n    \"licence\": \"Creative Commons Attribution Non-commercial 3.0\",\n    \"publisher_information\": \"Saint-Maurice, QC: Productions du Moliantegok, 2009. Moli 242026\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Jacques|Larocque}}\",\n    \"misc_notes\": \"Those files are part of Moliantegok Catalogue for saxophone\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/3_Marches_militaires,_D.733_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP23461-Schubert_Marche_op.51_no1_2Pf8h.pdf\",\n    \"file_name\": \"PMLP23461-Schubert_Marche_op.51_no1_2Pf8h.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Allegro vivace in {{K|D}} (No.1) / For 2 Pianos 8 Hands (Pauer)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Augener||London||||10926}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Ernst|Pauer|1826|1905}}\",\n    \"misc_notes\": \"{{SibleyProject}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/3_Marches_militaires,_D.733_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP23461-Marche_militaire_de_F_Schubert_-...-Decombes.pdf\",\n    \"file_name\": \"PMLP23461-Marche_militaire_de_F_Schubert_-...-Decombes.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Allegro vivace in {{K|D}} (No.1) / For Piano 6 Hands (Decombes)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|A. O'Kelly||Paris|n.d.[1880]|1880||A.O.K. 875}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Émile|Decombes|1829|1912}}\",\n    \"misc_notes\": \"à Madame Clémencet (née Legros)<br />\\n{{BNFref|12148/cb42650943k|BNF notice bibliographique}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/3_Marches_militaires,_D.733_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP23461-AAm_11_Sc_M%EF%BD%83%EF%BD%88%EF%BC%AD%EF%BD%89%EF%BD%8C034.pdf\",\n    \"file_name\": \"PMLP23461-AAm_11_Sc_MｃｈＭｉｌ034.pdf\",\n    \"description\": \"Complete Score and Parts (transposed to {{K|C}})\",\n    \"section_path\": \"Arrangements and Transcriptions / Allegro vivace in {{K|D}} (No.1) / *For Violin, Cello and Piano or 2 Violins and Piano (Hofmann)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"[[Meister für die Jugend (Various)|''Meister für die Jugend, Vol.2, No.11'']]<br>{{P|Edition Peters|C.F. Peters|Leipzig||||9878}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Richard|Hofmann|1844|1918}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/3_Marches_militaires,_D.733_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP23461-Sitt_Trio_Al_vo_1Schu_MM184.pdf\",\n    \"file_name\": \"PMLP23461-Sitt_Trio_Al_vo_1Schu_MM184.pdf\",\n    \"description\": \"Complete Score and Parts\",\n    \"section_path\": \"Arrangements and Transcriptions / Allegro vivace in {{K|D}} (No.1) / For Violin, Cello and Piano (Sitt)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"[[Trio-Album (Various)|''Trio-Album'']]<br>{{P|Edition Peters|C.F. Peters|Leipzig|n.d.(ca.1893)|||7885}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Hans|Sitt|1850|1922}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/3_Marches_militaires,_D.733_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP23461-March_Militaire_2_Horns_in_E_flat_concert.pdf\",\n    \"file_name\": \"PMLP23461-March_Militaire_2_Horns_in_E_flat_concert.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Allegro vivace in {{K|D}} (No.1) / For 2 Horns (Searby)\",\n    \"licence\": \"Creative Commons Attribution-ShareAlike 4.0\",\n    \"publisher_information\": \"Michael Searby, 2026.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Michael|Searby|1960|}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/3_Marches_militaires,_D.733_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP23461-March_Militaire_2_trumpets.pdf\",\n    \"file_name\": \"PMLP23461-March_Militaire_2_trumpets.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Allegro vivace in {{K|D}} (No.1) / For 2 Trumpets (Searby)\",\n    \"licence\": \"Creative Commons Attribution-ShareAlike 4.0\",\n    \"publisher_information\": \"Michael Searby, 2026.\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Michael|Searby|1960|}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/3_Marches_militaires,_D.733_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:SIBLEY1802.10468.a16c-39087012928570score.pdf\",\n    \"file_name\": \"SIBLEY1802.10468.a16c-39087012928570score.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Allegro vivace in {{K|D}} (No.1) / For 2 Pianos (Tausig)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|N. Simrock||Berlin||1901||22439}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkArr|Paul|Stoye}} (1860–1930)\",\n    \"arranger\": \"{{LinkArr|Carl|Tausig|1841|1871}}\",\n    \"misc_notes\": \"{{SibleyProject}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/3_Marches_militaires,_D.733_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP23461-Schubert,_Franz,_3_Marches_militaires,_D.733,_No.1._Arr.Organ_RedAlbum.pdf\",\n    \"file_name\": \"PMLP23461-Schubert,_Franz,_3_Marches_militaires,_D.733,_No.1._Arr.Organ_RedAlbum.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Allegro vivace in {{K|D}} (No.1) / For Organ (Best)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"[[Red Album of 20 Pieces for the Organ (Various)|''Red Album of 20 Pieces for the Organ'' (pp.61-64)]]<br>{{P|Schott||London||1905||S. 3316}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|William Thomas|Best|1826|1897}}\",\n    \"misc_notes\": \"{{SibleyProject}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/3_Marches_militaires,_D.733_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP23461-SCHUBERT_Marche_militaire_n%C2%B0_1_R%C3%A9_M_D_733_(arr._org)_f-s_mod.pdf\",\n    \"file_name\": \"PMLP23461-SCHUBERT_Marche_militaire_n°_1_Ré_M_D_733_(arr._org)_f-s_mod.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Allegro vivace in {{K|D}} (No.1) / For Organ (Best)\",\n    \"licence\": \"Creative Commons Attribution-ShareAlike 4.0\",\n    \"publisher_information\": \"Alex'Not\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|William Thomas|Best|1826|1897}}\",\n    \"misc_notes\": \"fac-simile \\\"moderne\\\" : gravure identique à l'original\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/3_Marches_militaires,_D.733_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP23461-Liszt_-_S426a_Marche_Militaire_(Kunkel).pdf\",\n    \"file_name\": \"PMLP23461-Liszt_-_S426a_Marche_Militaire_(Kunkel).pdf\",\n    \"description\": \"Complete Score (S.426a)\",\n    \"section_path\": \"Arrangements and Transcriptions / Allegro vivace in {{K|D}} (No.1) / For Piano (Liszt)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"''Kunkel's Royal Piano Method, No.15''<br>{{P|Kunkel Brothers||St. Louis||1907||2017}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{FE}}\",\n    \"arranger\": \"{{LinkArr|Franz|Liszt|1811|1886}}\",\n    \"misc_notes\": \"Scan kindly provided by Dr Leslie Howard.\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/3_Marches_militaires,_D.733_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP23461-SchubertOp.51aMarchMilitaire(arr.).pdf\",\n    \"file_name\": \"PMLP23461-SchubertOp.51aMarchMilitaire(arr.).pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Allegro vivace in {{K|D}} (No.1) / For Piano (Sartorio)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Theodore Presser|Theodore Presser Co.|Philadelphia||||12942}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Arnoldo|Sartorio|1853|1936}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/3_Marches_militaires,_D.733_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:SIBLEY1802.20278.04ef-39087012865111score.pdf\",\n    \"file_name\": \"SIBLEY1802.20278.04ef-39087012865111score.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Allegro vivace in {{K|D}} (No.1) / For Piano (Tausig)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Bartholf Senff||Leipzig|n.d.[1869]|||847}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Carl|Tausig|1841|1871}}\",\n    \"misc_notes\": \"Transposed to {{K|Db}}<br>{{SibleyProject}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/3_Marches_militaires,_D.733_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP23461-Schubert-March.pdf\",\n    \"file_name\": \"PMLP23461-Schubert-March.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Allegro vivace in {{K|D}} (No.1) / For Piano (Tausig)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Bartholf Senff||Leipzig|n.d.[1869]|||847}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Carl|Tausig|1841|1871}}\",\n    \"misc_notes\": \"Transposed to {{K|Db}}<br>{{SibleyProject}}\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/3_Marches_militaires,_D.733_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:Tausig_Schubert_Milit%C3%A4rmarsch.pdf\",\n    \"file_name\": \"Tausig Schubert Militärmarsch.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Allegro vivace in {{K|D}} (No.1) / For Piano (Tausig)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Litolff|Henry Litolff's Verlag|Braunschweig|||2296|}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Clemens|Schultze-Biesantz|1876|1935}}\",\n    \"arranger\": \"{{LinkArr|Carl|Tausig|1841|1871}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/3_Marches_militaires,_D.733_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:Schubert-Tausig-Military-March.pdf\",\n    \"file_name\": \"Schubert-Tausig-Military-March.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Allegro vivace in {{K|D}} (No.1) / For Piano (Tausig)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|The University Society||New York||1900||842–12-CB}} / VI\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Ignacy Jan|Paderewski|1860|1941}}\",\n    \"arranger\": \"{{LinkArr|Carl|Tausig|1841|1871}}\",\n    \"misc_notes\": \"from ''The Century Library of Music''\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/3_Marches_militaires,_D.733_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP23461-Shishov_I_-_Marche_Militaire_(Schubert).pdf\",\n    \"file_name\": \"PMLP23461-Shishov_I_-_Marche_Militaire_(Schubert).pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Allegro vivace in {{K|D}} (No.1) / For Piano (Shishov)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|Muzgiz||Moscow||1935||M. 14385 Г}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"{{LinkEd|Ephraim|Gelman|1883|1953}}\",\n    \"arranger\": \"{{LinkArr|Ivan|Shishov|1888|1947}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/3_Marches_militaires,_D.733_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP23461-Schubert_Military_March_violin_piano.pdf\",\n    \"file_name\": \"PMLP23461-Schubert_Military_March_violin_piano.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Allegro moderato in {{K|Eb}} (No.3) / For Violin and Piano (Ivanov)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{P|P. Jurgenson||Moscow||||T. 312}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Sergey|Ivanov}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  },\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/3_Marches_militaires,_D.733_(Schubert,_Franz)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP23461-PMLUS01292-Schubert-Backhaus_Marche_militaire,_D.773_No.3.pdf\",\n    \"file_name\": \"PMLP23461-PMLUS01292-Schubert-Backhaus_Marche_militaire,_D.773_No.3.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / Allegro moderato in {{K|Eb}} (No.3) / For Piano (Backhaus)\",\n    \"licence\": \"Public Domain\",\n    \"publisher_information\": \"{{p|Schott|B. Schott's Söhne|Mainz||1917||30414}}\",\n    \"image_type\": \"Normal Scan\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Wilhelm|Backhaus|1884|1969}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  }\n]\n\nConversion differences only: conversion-differences.json; importer deviations: import-report.jsonl. No differences are silently fixed or marked explained.\n",
+  "encoding": {
+    "batch": "top500",
+    "score": "top500/schubert-military-march.gladmusic",
+    "input": "sources/schubert-military-march/schubert-military-march.mid",
+    "method": "ready machine-readable encoding; no OMR"
+  },
+  "review": {
+    "ownerDecision": "2026-10-26",
+    "batch": "top500",
+    "status": "pending",
+    "scoreIssues": [],
+    "deviations": [
+      {
+        "kind": "approximated",
+        "part": "secUp",
+        "what": "GM Bright Acoustic Piano mapped to piano"
+      },
+      {
+        "kind": "approximated",
+        "part": "secDown",
+        "what": "GM Bright Acoustic Piano mapped to piano"
+      },
+      {
+        "kind": "approximated",
+        "part": "PriUp",
+        "what": "GM Acoustic Grand Piano mapped to piano"
+      },
+      { "kind": "approximated", "part": "PriUp", "measure": 51, "what": "end moved by 2.5 ticks" },
+      { "kind": "approximated", "part": "PriUp", "measure": 51, "what": "end moved by 2.5 ticks" },
+      {
+        "kind": "approximated",
+        "part": "PriUp",
+        "measure": 51,
+        "what": "onset moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "PriUp",
+        "measure": 51,
+        "what": "end moved by 0.125 ticks"
+      },
+      { "kind": "approximated", "part": "PriUp", "measure": 52, "what": "end moved by 2.5 ticks" },
+      { "kind": "approximated", "part": "PriUp", "measure": 52, "what": "end moved by 2.5 ticks" },
+      {
+        "kind": "approximated",
+        "part": "PriUp",
+        "measure": 52,
+        "what": "onset moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "PriUp",
+        "measure": 52,
+        "what": "end moved by 0.125 ticks"
+      },
+      { "kind": "approximated", "part": "PriUp", "measure": 53, "what": "end moved by 2.5 ticks" },
+      { "kind": "approximated", "part": "PriUp", "measure": 53, "what": "end moved by 2.5 ticks" },
+      {
+        "kind": "approximated",
+        "part": "PriUp",
+        "measure": 53,
+        "what": "onset moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "PriUp",
+        "measure": 53,
+        "what": "end moved by 0.125 ticks"
+      },
+      { "kind": "approximated", "part": "PriUp", "measure": 53, "what": "end moved by 2.5 ticks" },
+      { "kind": "approximated", "part": "PriUp", "measure": 53, "what": "end moved by 2.5 ticks" },
+      {
+        "kind": "approximated",
+        "part": "PriUp",
+        "measure": 53,
+        "what": "onset moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "PriUp",
+        "measure": 53,
+        "what": "end moved by 0.125 ticks"
+      },
+      { "kind": "approximated", "part": "PriUp", "measure": 54, "what": "end moved by 2.5 ticks" },
+      { "kind": "approximated", "part": "PriUp", "measure": 54, "what": "end moved by 2.5 ticks" },
+      {
+        "kind": "approximated",
+        "part": "PriUp",
+        "measure": 54,
+        "what": "onset moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "PriUp",
+        "measure": 54,
+        "what": "end moved by 0.125 ticks"
+      },
+      { "kind": "approximated", "part": "PriUp", "measure": 57, "what": "end moved by 2.5 ticks" },
+      {
+        "kind": "approximated",
+        "part": "PriUp",
+        "measure": 57,
+        "what": "onset moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "PriUp",
+        "measure": 57,
+        "what": "end moved by 0.125 ticks"
+      },
+      { "kind": "approximated", "part": "PriUp", "measure": 61, "what": "end moved by 2.5 ticks" },
+      {
+        "kind": "approximated",
+        "part": "PriUp",
+        "measure": 61,
+        "what": "onset moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "PriUp",
+        "measure": 61,
+        "what": "end moved by 0.125 ticks"
+      },
+      { "kind": "approximated", "part": "PriUp", "measure": 65, "what": "end moved by 2.5 ticks" },
+      {
+        "kind": "approximated",
+        "part": "PriUp",
+        "measure": 65,
+        "what": "onset moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "PriUp",
+        "measure": 65,
+        "what": "end moved by 0.125 ticks"
+      },
+      { "kind": "approximated", "part": "PriUp", "measure": 87, "what": "end moved by 2.5 ticks" },
+      { "kind": "approximated", "part": "PriUp", "measure": 87, "what": "end moved by 2.5 ticks" },
+      {
+        "kind": "approximated",
+        "part": "PriUp",
+        "measure": 87,
+        "what": "onset moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "PriUp",
+        "measure": 87,
+        "what": "end moved by 0.125 ticks"
+      },
+      { "kind": "approximated", "part": "PriUp", "measure": 88, "what": "end moved by 2.5 ticks" },
+      { "kind": "approximated", "part": "PriUp", "measure": 88, "what": "end moved by 2.5 ticks" },
+      {
+        "kind": "approximated",
+        "part": "PriUp",
+        "measure": 88,
+        "what": "onset moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "PriUp",
+        "measure": 88,
+        "what": "end moved by 0.125 ticks"
+      },
+      { "kind": "approximated", "part": "PriUp", "measure": 89, "what": "end moved by 2.5 ticks" },
+      { "kind": "approximated", "part": "PriUp", "measure": 89, "what": "end moved by 2.5 ticks" },
+      {
+        "kind": "approximated",
+        "part": "PriUp",
+        "measure": 89,
+        "what": "onset moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "PriUp",
+        "measure": 89,
+        "what": "end moved by 0.125 ticks"
+      },
+      { "kind": "approximated", "part": "PriUp", "measure": 89, "what": "end moved by 2.5 ticks" },
+      { "kind": "approximated", "part": "PriUp", "measure": 89, "what": "end moved by 2.5 ticks" },
+      {
+        "kind": "approximated",
+        "part": "PriUp",
+        "measure": 89,
+        "what": "onset moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "PriUp",
+        "measure": 89,
+        "what": "end moved by 0.125 ticks"
+      },
+      { "kind": "approximated", "part": "PriUp", "measure": 90, "what": "end moved by 2.5 ticks" },
+      { "kind": "approximated", "part": "PriUp", "measure": 90, "what": "end moved by 2.5 ticks" },
+      {
+        "kind": "approximated",
+        "part": "PriUp",
+        "measure": 90,
+        "what": "onset moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "PriUp",
+        "measure": 90,
+        "what": "end moved by 0.125 ticks"
+      },
+      { "kind": "approximated", "part": "PriUp", "measure": 93, "what": "end moved by 2.5 ticks" },
+      {
+        "kind": "approximated",
+        "part": "PriUp",
+        "measure": 93,
+        "what": "onset moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "PriUp",
+        "measure": 93,
+        "what": "end moved by 0.125 ticks"
+      },
+      { "kind": "approximated", "part": "PriUp", "measure": 97, "what": "end moved by 2.5 ticks" },
+      {
+        "kind": "approximated",
+        "part": "PriUp",
+        "measure": 97,
+        "what": "onset moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "PriUp",
+        "measure": 97,
+        "what": "end moved by 0.125 ticks"
+      },
+      { "kind": "approximated", "part": "PriUp", "measure": 101, "what": "end moved by 2.5 ticks" },
+      {
+        "kind": "approximated",
+        "part": "PriUp",
+        "measure": 101,
+        "what": "onset moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "PriUp",
+        "measure": 101,
+        "what": "end moved by 0.125 ticks"
+      },
+      { "kind": "approximated", "part": "PriUp", "measure": 136, "what": "end moved by 2.5 ticks" },
+      {
+        "kind": "approximated",
+        "part": "PriUp",
+        "measure": 136,
+        "what": "onset moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "PriUp",
+        "measure": 136,
+        "what": "end moved by 0.125 ticks"
+      },
+      { "kind": "approximated", "part": "PriUp", "measure": 140, "what": "end moved by 2.5 ticks" },
+      {
+        "kind": "approximated",
+        "part": "PriUp",
+        "measure": 140,
+        "what": "onset moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "PriUp",
+        "measure": 140,
+        "what": "end moved by 0.125 ticks"
+      },
+      { "kind": "approximated", "part": "PriUp", "measure": 154, "what": "end moved by 2.5 ticks" },
+      {
+        "kind": "approximated",
+        "part": "PriUp",
+        "measure": 154,
+        "what": "onset moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "PriUp",
+        "measure": 154,
+        "what": "end moved by 0.125 ticks"
+      },
+      { "kind": "approximated", "part": "PriUp", "measure": 158, "what": "end moved by 2.5 ticks" },
+      {
+        "kind": "approximated",
+        "part": "PriUp",
+        "measure": 158,
+        "what": "onset moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "PriUp",
+        "measure": 158,
+        "what": "end moved by 0.125 ticks"
+      },
+      { "kind": "approximated", "part": "PriUp", "measure": 235, "what": "end moved by 2.5 ticks" },
+      { "kind": "approximated", "part": "PriUp", "measure": 235, "what": "end moved by 2.5 ticks" },
+      {
+        "kind": "approximated",
+        "part": "PriUp",
+        "measure": 235,
+        "what": "onset moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "PriUp",
+        "measure": 235,
+        "what": "end moved by 0.125 ticks"
+      },
+      { "kind": "approximated", "part": "PriUp", "measure": 236, "what": "end moved by 2.5 ticks" },
+      { "kind": "approximated", "part": "PriUp", "measure": 236, "what": "end moved by 2.5 ticks" },
+      {
+        "kind": "approximated",
+        "part": "PriUp",
+        "measure": 236,
+        "what": "onset moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "PriUp",
+        "measure": 236,
+        "what": "end moved by 0.125 ticks"
+      },
+      { "kind": "approximated", "part": "PriUp", "measure": 237, "what": "end moved by 2.5 ticks" },
+      { "kind": "approximated", "part": "PriUp", "measure": 237, "what": "end moved by 2.5 ticks" },
+      {
+        "kind": "approximated",
+        "part": "PriUp",
+        "measure": 237,
+        "what": "onset moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "PriUp",
+        "measure": 237,
+        "what": "end moved by 0.125 ticks"
+      },
+      { "kind": "approximated", "part": "PriUp", "measure": 237, "what": "end moved by 2.5 ticks" },
+      { "kind": "approximated", "part": "PriUp", "measure": 237, "what": "end moved by 2.5 ticks" },
+      {
+        "kind": "approximated",
+        "part": "PriUp",
+        "measure": 237,
+        "what": "onset moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "PriUp",
+        "measure": 237,
+        "what": "end moved by 0.125 ticks"
+      },
+      { "kind": "approximated", "part": "PriUp", "measure": 238, "what": "end moved by 2.5 ticks" },
+      { "kind": "approximated", "part": "PriUp", "measure": 238, "what": "end moved by 2.5 ticks" },
+      {
+        "kind": "approximated",
+        "part": "PriUp",
+        "measure": 238,
+        "what": "onset moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "PriUp",
+        "measure": 238,
+        "what": "end moved by 0.125 ticks"
+      },
+      { "kind": "approximated", "part": "PriUp", "measure": 241, "what": "end moved by 2.5 ticks" },
+      {
+        "kind": "approximated",
+        "part": "PriUp",
+        "measure": 241,
+        "what": "onset moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "PriUp",
+        "measure": 241,
+        "what": "end moved by 0.125 ticks"
+      },
+      { "kind": "approximated", "part": "PriUp", "measure": 245, "what": "end moved by 2.5 ticks" },
+      {
+        "kind": "approximated",
+        "part": "PriUp",
+        "measure": 245,
+        "what": "onset moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "PriUp",
+        "measure": 245,
+        "what": "end moved by 0.125 ticks"
+      },
+      { "kind": "approximated", "part": "PriUp", "measure": 249, "what": "end moved by 2.5 ticks" },
+      {
+        "kind": "approximated",
+        "part": "PriUp",
+        "measure": 249,
+        "what": "onset moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "PriUp",
+        "measure": 249,
+        "what": "end moved by 0.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "PriDown",
+        "what": "GM Acoustic Grand Piano mapped to piano"
+      },
+      {
+        "kind": "approximated",
+        "part": "PriDown",
+        "measure": 57,
+        "what": "end moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "PriDown",
+        "measure": 57,
+        "what": "onset moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "PriDown",
+        "measure": 57,
+        "what": "end moved by 0.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "PriDown",
+        "measure": 65,
+        "what": "end moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "PriDown",
+        "measure": 65,
+        "what": "onset moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "PriDown",
+        "measure": 65,
+        "what": "end moved by 0.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "PriDown",
+        "measure": 93,
+        "what": "end moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "PriDown",
+        "measure": 93,
+        "what": "onset moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "PriDown",
+        "measure": 93,
+        "what": "end moved by 0.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "PriDown",
+        "measure": 101,
+        "what": "end moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "PriDown",
+        "measure": 101,
+        "what": "onset moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "PriDown",
+        "measure": 101,
+        "what": "end moved by 0.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "PriDown",
+        "measure": 136,
+        "what": "end moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "PriDown",
+        "measure": 136,
+        "what": "onset moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "PriDown",
+        "measure": 136,
+        "what": "end moved by 0.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "PriDown",
+        "measure": 140,
+        "what": "end moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "PriDown",
+        "measure": 140,
+        "what": "onset moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "PriDown",
+        "measure": 140,
+        "what": "end moved by 0.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "PriDown",
+        "measure": 154,
+        "what": "end moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "PriDown",
+        "measure": 154,
+        "what": "onset moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "PriDown",
+        "measure": 154,
+        "what": "end moved by 0.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "PriDown",
+        "measure": 158,
+        "what": "end moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "PriDown",
+        "measure": 158,
+        "what": "onset moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "PriDown",
+        "measure": 158,
+        "what": "end moved by 0.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "PriDown",
+        "measure": 241,
+        "what": "end moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "PriDown",
+        "measure": 241,
+        "what": "onset moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "PriDown",
+        "measure": 241,
+        "what": "end moved by 0.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "PriDown",
+        "measure": 249,
+        "what": "end moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "PriDown",
+        "measure": 249,
+        "what": "onset moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "PriDown",
+        "measure": 249,
+        "what": "end moved by 0.125 ticks"
+      },
+      {
+        "kind": "dropped",
+        "part": "control track",
+        "measure": 1,
+        "what": "MIDI meta event 0x1 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": "secUp",
+        "measure": 3,
+        "what": "MIDI meta event 0x4 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": "secUp",
+        "measure": 3,
+        "what": "controllers other than sustain CC64 dropped"
+      },
+      {
+        "kind": "dropped",
+        "part": "secDown",
+        "measure": 3,
+        "what": "MIDI meta event 0x4 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": "secDown",
+        "measure": 3,
+        "what": "controllers other than sustain CC64 dropped"
+      },
+      {
+        "kind": "dropped",
+        "part": "PriUp",
+        "measure": 3,
+        "what": "MIDI meta event 0x4 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": "PriUp",
+        "measure": 3,
+        "what": "controllers other than sustain CC64 dropped"
+      },
+      {
+        "kind": "dropped",
+        "part": "PriDown",
+        "measure": 3,
+        "what": "MIDI meta event 0x4 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": "PriDown",
+        "measure": 3,
+        "what": "controllers other than sustain CC64 dropped"
+      },
+      {
+        "kind": "approximated",
+        "part": "secDown",
+        "measure": 3,
+        "what": "multiple key changes in one bar; last change used"
+      },
+      {
+        "kind": "approximated",
+        "part": "PriUp",
+        "measure": 3,
+        "what": "multiple key changes in one bar; last change used"
+      },
+      {
+        "kind": "approximated",
+        "part": "PriDown",
+        "measure": 3,
+        "what": "multiple key changes in one bar; last change used"
+      },
+      {
+        "kind": "approximated",
+        "part": "secDown",
+        "measure": 125,
+        "what": "multiple key changes in one bar; last change used"
+      },
+      {
+        "kind": "approximated",
+        "part": "PriUp",
+        "measure": 125,
+        "what": "multiple key changes in one bar; last change used"
+      },
+      {
+        "kind": "approximated",
+        "part": "PriDown",
+        "measure": 125,
+        "what": "multiple key changes in one bar; last change used"
+      },
+      {
+        "kind": "approximated",
+        "part": "secDown",
+        "measure": 143,
+        "what": "multiple key changes in one bar; last change used"
+      },
+      {
+        "kind": "approximated",
+        "part": "PriUp",
+        "measure": 143,
+        "what": "multiple key changes in one bar; last change used"
+      },
+      {
+        "kind": "approximated",
+        "part": "PriDown",
+        "measure": 143,
+        "what": "multiple key changes in one bar; last change used"
+      }
+    ]
+  },
+  "presentation": [
+    {
+      "field": "title",
+      "from": "3 Marches militaires, D.733 — No.1 · NEEDS REVIEW",
+      "to": "Marche militaire No. 1, D. 733"
+    },
+    { "field": "composer", "from": null, "to": "Franz Schubert" },
+    {
+      "track": "midi-2-2",
+      "from": "secUp",
+      "to": "Secondo right hand",
+      "date": "2026-11-02",
+      "what": "track named by its part: LilyPond staff ids of the piano duet: secUp, secDown (secondo), PriUp, PriDown (primo); notes, preset and mix unchanged (owner rule, 2026-11-02)"
+    },
+    {
+      "track": "midi-3-3",
+      "from": "secDown",
+      "to": "Secondo left hand",
+      "date": "2026-11-02",
+      "what": "track named by its part: LilyPond staff ids of the piano duet: secUp, secDown (secondo), PriUp, PriDown (primo); notes, preset and mix unchanged (owner rule, 2026-11-02)"
+    },
+    {
+      "track": "midi-4-4",
+      "from": "PriUp",
+      "to": "Primo right hand",
+      "date": "2026-11-02",
+      "what": "track named by its part: LilyPond staff ids of the piano duet: secUp, secDown (secondo), PriUp, PriDown (primo); notes, preset and mix unchanged (owner rule, 2026-11-02)"
+    },
+    {
+      "track": "midi-5-5",
+      "from": "PriDown",
+      "to": "Primo left hand",
+      "date": "2026-11-02",
+      "what": "track named by its part: LilyPond staff ids of the piano duet: secUp, secDown (secondo), PriUp, PriDown (primo); notes, preset and mix unchanged (owner rule, 2026-11-02)"
+    }
+  ]
+}

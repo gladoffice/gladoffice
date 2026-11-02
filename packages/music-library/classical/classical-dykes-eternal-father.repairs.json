@@ -1,0 +1,100 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Eternal Father, Strong to Save (MELITA)",
+  "composer": "John Bacchus Dykes",
+  "composerDeath": "1876-01-22",
+  "firstPublicationYear": 1861,
+  "pd": {
+    "owner_death_cutoff": 1956,
+    "owner_death_cutoff_date": "1956-10-24",
+    "owner_publication_cutoff": 1930,
+    "provisional_eligible": true,
+    "verified": true,
+    "reference_urls": [
+      "https://imslp.org/wiki/Category:Dykes,_John_Bacchus",
+      "https://hymnary.org/tune/melita_dykes"
+    ],
+    "composer_source_url": "https://imslp.org/wiki/Category:Dykes,_John_Bacchus",
+    "composer_death_verified": true,
+    "publication_statement": "MELITA printed in Hymns Ancient and Modern, 1861.",
+    "publication_verified": true,
+    "publication_date_kind": "first-publication",
+    "publication_cutoff_inclusive": true,
+    "publication_source_url": "https://hymnary.org/tune/melita_dykes",
+    "owner_rule_recheck_2026_10_24": {
+      "publication_year_or_upper_bound": 1861,
+      "publication_pass": true,
+      "composer_death_pass": true,
+      "contributors_require_separate_review": true
+    },
+    "verification_scope": "composer death plus musical work/selected historical version publication cutoff; not source edition or encoding approval"
+  },
+  "period": "folk-traditional",
+  "source": {
+    "provider": "Mutopia",
+    "url": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1260",
+    "license": "public-domain",
+    "edition": "www.cyberhymnal.org; Mutopia-2008/01/13-1260; Voice (SATB)",
+    "encoding_url": "https://www.mutopiaproject.org/ftp/DykesJB/melita/melita.ly",
+    "midi_member": null,
+    "access_date": "2026-10-25"
+  },
+  "credits": [
+    "John Bacchus Dykes",
+    "www.cyberhymnal.org; Mutopia-2008/01/13-1260; Voice (SATB)",
+    "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1260"
+  ],
+  "sourceRecord": "Eternal Father, Strong to Save (MELITA)\nJohn Bacchus Dykes\nStatus: converted; needs review\nReason: Complete permitted encoding imported; 30-second stereo preview rendered and decoded. Importer deviations and independent comparisons retained for review, without AI note fixes.\nAccess / local verification date: 2026-10-25\nComposer death: 1876-01-22; reference: https://imslp.org/wiki/Category:Dykes,_John_Bacchus\nFirst musical publication / documented published-by date: 1861; reference: https://hymnary.org/tune/melita_dykes\nPublication statement: MELITA printed in Hymns Ancient and Modern, 1861.\n\nNo OMR, AI arrangement, notes from memory or manual note correction. Existing raw downloads and useful conversions reused. Earlier cached downloads may have access date 2026-10-24 in their original metadata; local verification is 2026-10-25.\n\nSELECTED ENCODING\n{\n  \"provider\": \"Mutopia\",\n  \"url\": \"https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1260\",\n  \"license\": \"public-domain\",\n  \"edition\": \"www.cyberhymnal.org; Mutopia-2008/01/13-1260; Voice (SATB)\",\n  \"encoding_url\": \"https://www.mutopiaproject.org/ftp/DykesJB/melita/melita.ly\",\n  \"midi_member\": null,\n  \"access_date\": \"2026-10-25\"\n}\nExact licence text/label: Public Domain\nLicence URL: https://www.mutopiaproject.org/legal.html#publicdomain\nInput: sources/dykes-eternal-father/dykes-eternal-father.mid\nSelection: Complete upstream MIDI generated from the unchanged Public Domain LilyPond score\n\nREADY-ENCODING SEARCH\n{\n  \"access_date\": \"2026-10-25\",\n  \"openscore\": \"Searched cached complete OpenScore Lieder / StringQuartets trees and Hauptstimme tree; exact song/movement selection required.\",\n  \"pdmx_csv_rows\": 254077,\n  \"pdmx_eligible_metadata_hits\": 5,\n  \"pdmx_files_inspected\": 5,\n  \"pdmx_score_ids\": [\n    \"6108203\",\n    \"4966030\",\n    \"5844385\",\n    \"942811\",\n    \"5786328\"\n  ],\n  \"mutopia_catalogue_rows\": 2124,\n  \"mutopia_title_catalogue_hits\": [\n    {\n      \"id\": \"1260\",\n      \"title\": \"Melita (hymntune)\",\n      \"licence\": \"Public Domain\"\n    }\n  ],\n  \"other_collections\": [\n    \"IMSLP ready encoding attachments in cached work pages\",\n    \"music21 corpus tree: per-score licence required, BSD code licence does not cover every corpus file\",\n    \"KernScores/ Humdrum repositories: CC-BY-NC-SA and unstated encoding licences excluded\",\n    \"SightReader/PianoXML: score-level Public Domain and MIT repository\",\n    \"MuseTrainer library: no qualified additional exact original found\"\n  ],\n  \"scope\": \"Search of the listed collections, not a proof that no other compatible encoding exists. All matching eligible PDMX CSV candidates were inspected, including the earlier extracted candidates.\"\n}\n\nPDMX CANDIDATE\n{\n  \"score_id\": \"6108203\",\n  \"url\": \"https://musescore.com/score/6108203\",\n  \"license\": \"cc-zero\",\n  \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\",\n  \"license_conflict\": false,\n  \"archive_mxl\": \"./mxl/8/20/QmQFz3RPxzK2W2ZzUvD7RRSboNwmMVXiZea3GB1tsmLEvk.mxl\",\n  \"title\": \"Lest We Forget\",\n  \"creators\": [\n    [\n      \"composer\",\n      \"Dykes 1823-70\"\n    ]\n  ],\n  \"parts\": [\n    {\n      \"id\": \"P1\",\n      \"name\": \"Trumpet\",\n      \"instrument\": \"Trumpet\",\n      \"gm\": \"57\"\n    },\n    {\n      \"id\": \"P2\",\n      \"name\": \"Flugelhorn\",\n      \"instrument\": \"Flugelhorn\",\n      \"gm\": \"57\"\n    },\n    {\n      \"id\": \"P3\",\n      \"name\": \"Trombone\",\n      \"instrument\": \"Trombone\",\n      \"gm\": \"58\"\n    },\n    {\n      \"id\": \"P4\",\n      \"name\": \"Tuba\",\n      \"instrument\": \"Tuba\",\n      \"gm\": \"59\"\n    }\n  ],\n  \"staves\": [\n    1,\n    1,\n    1,\n    1\n  ],\n  \"bars\": [\n    13,\n    13,\n    13,\n    13\n  ],\n  \"first_key_time\": [\n    {\n      \"key\": \"0\",\n      \"time\": [\n        \"4\",\n        \"2\"\n      ]\n    },\n    {\n      \"key\": \"0\",\n      \"time\": [\n        \"4\",\n        \"2\"\n      ]\n    },\n    {\n      \"key\": \"-2\",\n      \"time\": [\n        \"4\",\n        \"2\"\n      ]\n    },\n    {\n      \"key\": \"-2\",\n      \"time\": [\n        \"4\",\n        \"2\"\n      ]\n    }\n  ],\n  \"decision\": \"unselected: exact required version / original roles / key / completeness / historical arranger not established or inferior to selected source; no notes changed\"\n}\n\nPDMX CANDIDATE\n{\n  \"score_id\": \"4966030\",\n  \"url\": \"https://musescore.com/score/4966030\",\n  \"license\": \"publicdomain\",\n  \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\",\n  \"license_conflict\": false,\n  \"archive_mxl\": \"./mxl/1/10/QmbAkuVgvtSNHnHgFWeyK2SjKUwpGJL8YEc1hjaV7ML4cs.mxl\",\n  \"title\": \"Eternal Father Strong To Save\",\n  \"creators\": [],\n  \"parts\": [\n    {\n      \"id\": \"P1\",\n      \"name\": \"\",\n      \"instrument\": \"\",\n      \"gm\": \"1\"\n    }\n  ],\n  \"staves\": [\n    1\n  ],\n  \"bars\": [\n    13\n  ],\n  \"first_key_time\": [\n    {\n      \"key\": \"0\",\n      \"time\": [\n        \"4\",\n        \"4\"\n      ]\n    }\n  ],\n  \"decision\": \"unselected: exact required version / original roles / key / completeness / historical arranger not established or inferior to selected source; no notes changed\"\n}\n\nPDMX CANDIDATE\n{\n  \"score_id\": \"5844385\",\n  \"url\": \"https://musescore.com/score/5844385\",\n  \"license\": \"cc-zero\",\n  \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\",\n  \"license_conflict\": false,\n  \"archive_mxl\": \"./mxl/0/43/QmaSALAthnELuJ1dyE4oyEC89AyFic7tJa1gCePqNcotaJ.mxl\",\n  \"title\": \"Eternal Father (Navy Hymm)\",\n  \"creators\": [\n    [\n      \"composer\",\n      \"Arr. Noah Bromberg\"\n    ]\n  ],\n  \"parts\": [\n    {\n      \"id\": \"P1\",\n      \"name\": \"Trombone\",\n      \"instrument\": \"Trombone\",\n      \"gm\": \"58\"\n    },\n    {\n      \"id\": \"P2\",\n      \"name\": \"Trombone\",\n      \"instrument\": \"Trombone\",\n      \"gm\": \"58\"\n    },\n    {\n      \"id\": \"P3\",\n      \"name\": \"Bass Trombone\",\n      \"instrument\": \"Bass Trombone\",\n      \"gm\": \"58\"\n    }\n  ],\n  \"staves\": [\n    1,\n    1,\n    1\n  ],\n  \"bars\": [\n    32,\n    32,\n    32\n  ],\n  \"first_key_time\": [\n    {\n      \"key\": \"-1\",\n      \"time\": [\n        \"4\",\n        \"4\"\n      ]\n    },\n    {\n      \"key\": \"-1\",\n      \"time\": [\n        \"4\",\n        \"4\"\n      ]\n    },\n    {\n      \"key\": \"-1\",\n      \"time\": [\n        \"4\",\n        \"4\"\n      ]\n    }\n  ],\n  \"decision\": \"unselected: exact required version / original roles / key / completeness / historical arranger not established or inferior to selected source; no notes changed\"\n}\n\nPDMX CANDIDATE\n{\n  \"score_id\": \"942811\",\n  \"url\": \"https://musescore.com/score/942811\",\n  \"license\": \"publicdomain\",\n  \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\",\n  \"license_conflict\": false,\n  \"archive_mxl\": \"./mxl/10/38/QmSqc3oPn2CrpegDEhKt2rUV9UeouJ46TCQTkxCNyFxgqX.mxl\",\n  \"title\": \"Eternal Father, Strong to Save\",\n  \"creators\": [],\n  \"parts\": [\n    {\n      \"id\": \"P1\",\n      \"name\": \"Piano\",\n      \"instrument\": \"Piano\",\n      \"gm\": \"1\"\n    },\n    {\n      \"id\": \"P2\",\n      \"name\": \"Piano\",\n      \"instrument\": \"Piano\",\n      \"gm\": \"1\"\n    }\n  ],\n  \"staves\": [\n    1,\n    1\n  ],\n  \"bars\": [\n    13,\n    13\n  ],\n  \"first_key_time\": [\n    {\n      \"key\": \"0\",\n      \"time\": [\n        \"4\",\n        \"4\"\n      ]\n    },\n    {\n      \"key\": \"0\",\n      \"time\": [\n        \"4\",\n        \"4\"\n      ]\n    }\n  ],\n  \"decision\": \"unselected: exact required version / original roles / key / completeness / historical arranger not established or inferior to selected source; no notes changed\"\n}\n\nPDMX CANDIDATE\n{\n  \"score_id\": \"5786328\",\n  \"url\": \"https://musescore.com/score/5786328\",\n  \"license\": \"publicdomain\",\n  \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\",\n  \"license_conflict\": false,\n  \"archive_mxl\": \"./mxl/12/55/QmUYP9whou1rLG1hHM6jcps5gbrGBjmMLgYVBPeNsPy6Hd.mxl\",\n  \"title\": \"Eternal Father Strong to Save - John Bacchus Dykes\",\n  \"creators\": [\n    [\n      \"composer\",\n      \"John Bacchus Dykes [Melita]\"\n    ]\n  ],\n  \"parts\": [\n    {\n      \"id\": \"P1\",\n      \"name\": \"MusicXML Part\",\n      \"instrument\": \"Choir Aahs\",\n      \"gm\": \"53\"\n    },\n    {\n      \"id\": \"P2\",\n      \"name\": \"MusicXML Part\",\n      \"instrument\": \"Choir Aahs\",\n      \"gm\": \"53\"\n    }\n  ],\n  \"staves\": [\n    1,\n    1\n  ],\n  \"bars\": [\n    13,\n    13\n  ],\n  \"first_key_time\": [\n    {\n      \"key\": \"0\",\n      \"time\": [\n        \"4\",\n        \"4\"\n      ]\n    },\n    {\n      \"key\": \"0\",\n      \"time\": [\n        \"4\",\n        \"4\"\n      ]\n    }\n  ],\n  \"decision\": \"unselected: exact required version / original roles / key / completeness / historical arranger not established or inferior to selected source; no notes changed\"\n}\n\nMUTOPIA CANDIDATE 1260\nEntry: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1260\nLilyPond: https://www.mutopiaproject.org/ftp/DykesJB/melita/melita.ly\nMIDI: https://www.mutopiaproject.org/ftp/DykesJB/melita/melita.mid\nExact entry/header licence: Public Domain\nPrint source: www.cyberhymnal.org\nArranger field: \n\nHISTORICAL PRINT / BETA CANDIDATE\nnull\n\nALL PRINT CANDIDATES\n[]\n\nConversion differences only: conversion-differences.json; importer deviations: import-report.jsonl. No differences are silently fixed or marked explained.\n",
+  "encoding": {
+    "batch": "top500",
+    "score": "top500/dykes-eternal-father.gladmusic",
+    "input": "sources/dykes-eternal-father/dykes-eternal-father.mid",
+    "method": "ready machine-readable encoding; no OMR"
+  },
+  "review": {
+    "ownerDecision": "2026-10-26",
+    "batch": "top500",
+    "status": "pending",
+    "scoreIssues": [],
+    "deviations": [
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "what": "GM Acoustic Grand Piano mapped to piano"
+      },
+      {
+        "kind": "approximated",
+        "part": "lower",
+        "what": "GM Acoustic Grand Piano mapped to piano"
+      },
+      {
+        "kind": "dropped",
+        "part": "control track",
+        "measure": 1,
+        "what": "MIDI meta event 0x1 is not represented"
+      }
+    ]
+  },
+  "presentation": [
+    {
+      "field": "title",
+      "from": "Eternal Father, Strong to Save (MELITA) · NEEDS REVIEW",
+      "to": "Eternal Father, Strong to Save (MELITA)"
+    },
+    { "field": "composer", "from": null, "to": "John Bacchus Dykes" },
+    {
+      "track": "midi-2-2",
+      "from": "upper",
+      "to": "Soprano and alto",
+      "date": "2026-11-02",
+      "what": "track named by its part: LilyPond staff ids; the source is a hymn for SATB on two staves; notes, preset and mix unchanged (owner rule, 2026-11-02)"
+    },
+    {
+      "track": "midi-3-3",
+      "from": "lower",
+      "to": "Tenor and bass",
+      "date": "2026-11-02",
+      "what": "track named by its part: LilyPond staff ids; the source is a hymn for SATB on two staves; notes, preset and mix unchanged (owner rule, 2026-11-02)"
+    }
+  ]
+}

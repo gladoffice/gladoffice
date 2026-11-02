@@ -1,0 +1,261 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "O Little Town of Bethlehem (ST. LOUIS)",
+  "composer": "Lewis Redner",
+  "composerDeath": "1908-08-29",
+  "firstPublicationYear": null,
+  "pd": {
+    "owner_death_cutoff": 1955,
+    "owner_publication_cutoff": 1930,
+    "provisional_eligible": true,
+    "verified": true,
+    "reference_urls": [
+      "https://imslp.org/wiki/O_Little_Town_of_Bethlehem_(Redner,_Lewis_H.)",
+      "https://imslp.org/wiki/Category:Redner,_Lewis_H.",
+      "https://hymnary.org/tune/st_louis_redner"
+    ],
+    "composer_source_url": "https://imslp.org/wiki/Category:Redner,_Lewis_H.",
+    "composer_death_verified": true,
+    "publication_statement": "Documented publication no later than 1894; exact first publication year not established in this audit.",
+    "publication_verified": true,
+    "draft_first_publication_year": 1868,
+    "published_by_year": 1894,
+    "publication_evidence": "Hymnary tune history names The Church Porch (1894); used only as an upper bound, not as an assertion of the exact first year.",
+    "other_contributors": [
+      {
+        "name": "Phillips Brooks",
+        "death_year": 1893,
+        "role": "text",
+        "verification": "bibliographic attribution; source-specific role and dates require final human review"
+      }
+    ],
+    "publication_cutoff_inclusive": true,
+    "owner_rule_recheck_2026_10_24": {
+      "publication_year_or_upper_bound": 1894,
+      "publication_pass": true,
+      "composer_death_pass": true,
+      "contributors_require_separate_review": true
+    }
+  },
+  "period": "folk-traditional",
+  "source": {
+    "url": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1292",
+    "license": "public-domain",
+    "edition": "www.cyberhymnal.org; Mutopia Mutopia-2008/02/19-1292; Voice (SATB)"
+  },
+  "credits": [
+    "Lewis Redner",
+    "www.cyberhymnal.org; Mutopia Mutopia-2008/02/19-1292; Voice (SATB)",
+    "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1292"
+  ],
+  "sourceRecord": "O Little Town of Bethlehem (ST. LOUIS)\nComposer: Lewis Redner\nComposer dates: 1831-12-15 – 1908-08-29\nOwner date rule: death at least70years ago; first publication1930 or earlier (inclusive).\nFirst publication: None; documented publication upper bound: 1894\nPublication statement: Documented publication no later than 1894; exact first publication year not established in this audit.\nDate recheck: {\"publication_year_or_upper_bound\": 1894, \"publication_pass\": true, \"composer_death_pass\": true, \"contributors_require_separate_review\": true}\nReferences: https://imslp.org/wiki/O_Little_Town_of_Bethlehem_(Redner,_Lewis_H.), https://imslp.org/wiki/Category:Redner,_Lewis_H., https://hymnary.org/tune/st_louis_redner\n\nSTATUS: needs review — 3 unexplained importer deviations; source/native comparison 0 difference rows; printed-score and human review incomplete.\n\nCHOSEN INPUT\nInput: sources/redner-bethlehem/redner-bethlehem.mid\nEncoding licence text: Public Domain\nLicence URL: https://www.mutopiaproject.org/legal.html#publicdomain\nSource URL: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1292\nEdition: www.cyberhymnal.org; Mutopia Mutopia-2008/02/19-1292; Voice (SATB)\nSelection: complete individual piece\nNotes originate only from this programmatically converted file. No manual note/bar/tempo correction.\n\nCONVERSION / PLAYBACK\nImported measures: 16\nMain importer report: import-report.jsonl; all 3 entries remain unexplained.\nCategory counts: {\"a\": 1, \"b\": 2, \"total\": 3, \"imported\": true}\nClassification: deviation-classification.json; a=notation-only without pitch/rhythm impact; b=affects/may affect playback. Triage is not human explanation.\nSource/native: conversion-differences.json, 0 difference rows / 209 exact event matches.\nSecond permitted encoding: no verified independent original encoding selected; comparison pending/unavailable.\nFirst/last source XML events above are machine reads, not a completed printed-scan comparison.\nPreview: ../../previews/redner-bethlehem.mp3;30seconds stereo; main-checkout music-core; requested compression/loudnorm chain.\nGlobal import result: {\"bpm\": 60, \"key\": \"F major\", \"timeSig\": [4, 4]}\nNative track timbres/mix: [{\"id\": \"midi-2-2\", \"name\": \"upper\", \"preset\": \"choir\", \"pan\": -0.55}, {\"id\": \"midi-3-3\", \"name\": \"lower\", \"preset\": \"choir\", \"pan\": 0.55}]\n\nCANDIDATES IN REQUIRED ORDER\nTier3 PDMX: https://musescore.com/score/5740218\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/1/5740218.json\", \"mxl\": \"./mxl/1/51/QmbWTTQKiQrVYQgMBNLuZp6kLYUuqU5b5t3dXXx7KoD3UF.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5728233\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[16, 16, 16, 16]; parts=Church Organ, Church Organ, French Horn, French Horn, Trombone, Trombone, Tuba, Tuba\nPer-score licence facts: {\"metadata\": \"./metadata/0/5728233.json\", \"mxl\": \"./mxl/1/36/Qmbp8i778M1DyfMr7AdCWk6gfWGn6Bw2PBrACB8Wd4fP32.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5887310\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=O Little Town of Bethlehem; measures=[17, 17, 17, 17]; parts=Soprano, Alto, Tenor, Bass\nPer-score licence facts: {\"metadata\": \"./metadata/3/5887310.json\", \"mxl\": \"./mxl/3/11/Qmdb8kdqSWpxAoW6cuuMPh99BjBUKPYKJiX2nxhhLSvr2d.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/2971906\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/9/2971906.json\", \"mxl\": \"./mxl/16/32/QmYMpuYFkpo3ZLXZcErQBCK8AaqMKXmN6fa5AqNkAH9kQ4.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5787254\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[20, 20]; parts=Midi_74, Midi_74\nPer-score licence facts: {\"metadata\": \"./metadata/7/5787254.json\", \"mxl\": \"./mxl/17/29/QmZKmLaQQE2wmpUP7CheyTxTJbemPrUa8hJVBLrJsYkBkv.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/149807\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[17]; parts=Organ\nPer-score licence facts: {\"metadata\": \"./metadata/7/149807.json\", \"mxl\": \"./mxl/6/48/QmNv7raxB94S6VjJZa5TFg16373WF32CD23JeZNhMo3rx4.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"False\"}\nTier4 Mutopia: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1292\nLicence text: Public Domain; licence URL: https://www.mutopiaproject.org/legal.html#publicdomain\nDecision: chosen after higher-priority sources were unavailable: exact Public Domain entry and LilyPond header checked; original work/instrumentation; no manual note edits\n",
+  "encoding": {
+    "batch": "top200",
+    "score": "top200/redner-bethlehem.gladmusic",
+    "input": null,
+    "method": "ready machine-readable encoding; no OMR"
+  },
+  "review": {
+    "ownerDecision": "2026-10-26",
+    "batch": "top200",
+    "status": "pending",
+    "scoreIssues": [
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 46 is outside choir's range 48-84",
+        "value": 46,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 2,
+        "track": "midi-3-3",
+        "section": "score",
+        "bar": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 46 is outside choir's range 48-84",
+        "value": 46,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 3,
+        "track": "midi-3-3",
+        "section": "score",
+        "bar": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 46 is outside choir's range 48-84",
+        "value": 46,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 4,
+        "track": "midi-3-3",
+        "section": "score",
+        "bar": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 46 is outside choir's range 48-84",
+        "value": 46,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 1,
+        "track": "midi-3-3",
+        "section": "score",
+        "bar": 3
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 43 is outside choir's range 48-84",
+        "value": 43,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 4,
+        "track": "midi-3-3",
+        "section": "score",
+        "bar": 6
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 46 is outside choir's range 48-84",
+        "value": 46,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 1,
+        "track": "midi-3-3",
+        "section": "score",
+        "bar": 7
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside choir's range 48-84",
+        "value": 45,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 1,
+        "track": "midi-3-3",
+        "section": "score",
+        "bar": 11
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 46 is outside choir's range 48-84",
+        "value": 46,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 2,
+        "track": "midi-3-3",
+        "section": "score",
+        "bar": 14
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 46 is outside choir's range 48-84",
+        "value": 46,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 3,
+        "track": "midi-3-3",
+        "section": "score",
+        "bar": 14
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 46 is outside choir's range 48-84",
+        "value": 46,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 4,
+        "track": "midi-3-3",
+        "section": "score",
+        "bar": 14
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 46 is outside choir's range 48-84",
+        "value": 46,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 1,
+        "track": "midi-3-3",
+        "section": "score",
+        "bar": 15
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 41 is outside choir's range 48-84",
+        "value": 41,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 3,
+        "track": "midi-3-3",
+        "section": "score",
+        "bar": 16
+      }
+    ],
+    "deviations": [
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "what": "GM Acoustic Grand Piano mapped to piano"
+      },
+      {
+        "kind": "approximated",
+        "part": "lower",
+        "what": "GM Acoustic Grand Piano mapped to piano"
+      },
+      {
+        "kind": "dropped",
+        "part": "control track",
+        "measure": 1,
+        "what": "MIDI meta event 0x1 is not represented"
+      }
+    ]
+  },
+  "presentation": [
+    {
+      "field": "title",
+      "from": "O Little Town of Bethlehem (ST. LOUIS) · NEEDS REVIEW",
+      "to": "O Little Town of Bethlehem (ST. LOUIS)"
+    },
+    { "field": "composer", "from": null, "to": "Lewis Redner" },
+    {
+      "track": "midi-2-2",
+      "from": "upper",
+      "to": "Soprano and alto",
+      "date": "2026-11-02",
+      "what": "track named by its part: LilyPond staff ids; the source is a hymn for SATB on two staves; notes, preset and mix unchanged (owner rule, 2026-11-02)"
+    },
+    {
+      "track": "midi-3-3",
+      "from": "lower",
+      "to": "Tenor and bass",
+      "date": "2026-11-02",
+      "what": "track named by its part: LilyPond staff ids; the source is a hymn for SATB on two staves; notes, preset and mix unchanged (owner rule, 2026-11-02)"
+    }
+  ]
+}

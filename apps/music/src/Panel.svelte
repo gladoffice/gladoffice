@@ -104,6 +104,23 @@
       say({ key: 'trackDeleted', params: { track: trackName(track, strings) } })
   }
   const moveTrack = (id: string, to: number) => apply([{ op: 'move_track', track: id, to }])
+
+  /** Rename: the header's name edits in place (double-click, Enter or F2); Escape cancels. */
+  let renaming = $state<string | null>(null)
+  function rename(track: Track, value: string): void {
+    const name = value.trim()
+    if (name && name !== trackName(track, strings))
+      apply([{ op: 'set_track_name', track: track.id, name }])
+  }
+  function commitRename(track: Track, input: HTMLInputElement): void {
+    if (renaming !== track.id) return
+    renaming = null
+    rename(track, input.value)
+  }
+  const focusSelect = (input: HTMLInputElement) => {
+    input.focus()
+    input.select()
+  }
   let dragged = $state<string | null>(null)
 
   /** The pickup: the first played section's first bar, shorter than its time signature. */
@@ -182,7 +199,40 @@
               }}
               ondragend={() => (dragged = null)}>⠿</span
             >
-            <strong>{trackName(track, strings)}</strong>
+            {#if renaming === track.id}
+              <input
+                class="music-track-name-input"
+                type="text"
+                maxlength="80"
+                aria-label={t('trackName')}
+                value={trackName(track, strings)}
+                {@attach focusSelect}
+                onkeydown={(event) => {
+                  if (event.key === 'Enter') {
+                    event.preventDefault()
+                    commitRename(track, event.currentTarget)
+                  } else if (event.key === 'Escape') {
+                    event.preventDefault()
+                    event.stopPropagation()
+                    renaming = null
+                  }
+                }}
+                onblur={(event) => commitRename(track, event.currentTarget)}
+              />
+            {:else}
+              <button
+                type="button"
+                class="music-track-name"
+                title={t('renameTrack')}
+                ondblclick={() => (renaming = track.id)}
+                onkeydown={(event) => {
+                  if (event.key === 'Enter' || event.key === 'F2') {
+                    event.preventDefault()
+                    renaming = track.id
+                  }
+                }}>{trackName(track, strings)}</button
+              >
+            {/if}
             <span class="music-track-kind"
               >{track.kind === 'notes' ? t('kindNotes') : roleLabel(track.role!, strings)}</span
             >
@@ -238,6 +288,29 @@
               onclick={() => deleteTrack(track)}>×</button
             >
           </div>
+          <label class="music-field">
+            <span>{t('trackName')}</span>
+            <input
+              class="music-track-name-field"
+              type="text"
+              maxlength="80"
+              value={trackName(track, strings)}
+              onchange={(event) => {
+                rename(track, event.currentTarget.value)
+                event.currentTarget.value = trackName(
+                  doc.tracks.find((other) => other.id === track.id) ?? track,
+                  strings,
+                )
+              }}
+              onkeydown={(event) => {
+                if (event.key === 'Enter') event.currentTarget.blur()
+                else if (event.key === 'Escape') {
+                  event.currentTarget.value = trackName(track, strings)
+                  event.currentTarget.blur()
+                }
+              }}
+            />
+          </label>
           <label class="music-field">
             <span>{t('instrument')}</span>
             <select

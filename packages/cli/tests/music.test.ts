@@ -165,6 +165,7 @@ describe('music command', () => {
       { op: 'add_bar', section: 'a' },
       { op: 'add_track', role: 'bass', name: 'Bass 2' },
       { op: 'freeze_track', track: 'arp' },
+      { op: 'set_track_name', track: 'arp', name: 'Harp' },
       { op: 'set_track_mix', track: 'pad', gainDb: -18 },
       { op: 'set_master', compression: 0.5 },
       { op: 'set_meta', title: 'Twinkle', composer: 'Trad.' },
@@ -174,12 +175,12 @@ describe('music command', () => {
     expect(parseMusicFile(readFileSync(path)).meta.title).not.toBe('Twinkle')
     const r = await cli(['music', 'apply', path, '--ops', ops], dir)
     expect(r.code, r.stdout).toBe(0)
-    expect(r.json().detail).toMatchObject({ ops: 11, check: { errors: 0 } })
-    expect(r.json().detail.records).toHaveLength(11)
+    expect(r.json().detail).toMatchObject({ ops: 12, check: { errors: 0 } })
+    expect(r.json().detail.records).toHaveLength(12)
     const doc = parseMusicFile(readFileSync(path))
     expect(doc.meta).toMatchObject({ title: 'Twinkle', composer: 'Trad.' })
     expect(doc.sections[0]!.bars).toHaveLength(9)
-    expect(doc.tracks.find((t) => t.id === 'arp')!.kind).toBe('notes')
+    expect(doc.tracks.find((t) => t.id === 'arp')).toMatchObject({ kind: 'notes', name: 'Harp' })
     expect(doc.sections[0]!.bars[0]!.notes.melody![0]!.lyric).toEqual([
       { text: 'Twin', syllabic: 'begin' },
     ])
@@ -519,6 +520,7 @@ describe('music command', () => {
       expect(all.stdout).toContain(`${group} (`)
     const tracks = await run(['guide', 'music', 'tracks'], { cwd: dir, env })
     expect(tracks.stdout).toContain('freeze_track {track')
+    expect(tracks.stdout).toContain('set_track_name {track')
     expect(tracks.stdout).not.toContain('set_note')
     const op = await cli(['guide', 'music', 'set_lyrics'], dir)
     expect(op.json().detail.schema.properties.text).toBeDefined()

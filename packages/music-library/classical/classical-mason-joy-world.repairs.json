@@ -1,0 +1,220 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Joy to the World (ANTIOCH, Lowell Mason 1836)",
+  "composer": "Lowell Mason",
+  "composerDeath": "1872-08-11",
+  "firstPublicationYear": 1839,
+  "pd": {
+    "owner_death_cutoff": 1955,
+    "owner_publication_cutoff": 1930,
+    "provisional_eligible": true,
+    "verified": true,
+    "reference_urls": [
+      "https://imslp.org/wiki/Joy_to_the_World_(Mason,_Lowell)",
+      "https://imslp.org/wiki/Category:Mason,_Lowell"
+    ],
+    "composer_source_url": "https://imslp.org/wiki/Category:Mason,_Lowell",
+    "composer_death_verified": true,
+    "publication_statement": "1839 in The Modern Psalmist (p.144)",
+    "publication_verified": true,
+    "other_contributors": [
+      {
+        "name": "Isaac Watts",
+        "death_year": 1748,
+        "role": "text",
+        "verification": "bibliographic attribution; source-specific role and dates require final human review"
+      }
+    ],
+    "publication_cutoff_inclusive": true,
+    "owner_rule_recheck_2026_10_24": {
+      "publication_year_or_upper_bound": 1839,
+      "publication_pass": true,
+      "composer_death_pass": true,
+      "contributors_require_separate_review": true
+    }
+  },
+  "period": "folk-traditional",
+  "source": {
+    "url": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1223",
+    "license": "public-domain",
+    "edition": "www.cyberhymnal.org; Mutopia Mutopia-2008/01/13-1223; Voice (SATB)"
+  },
+  "credits": [
+    "Lowell Mason",
+    "www.cyberhymnal.org; Mutopia Mutopia-2008/01/13-1223; Voice (SATB)",
+    "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1223"
+  ],
+  "sourceRecord": "Joy to the World (ANTIOCH, Lowell Mason 1836)\nComposer: Lowell Mason\nComposer dates: 1792-01-08 – 1872-08-11\nOwner date rule: death at least70years ago; first publication1930 or earlier (inclusive).\nFirst publication: 1839; documented publication upper bound: None\nPublication statement: 1839 in The Modern Psalmist (p.144)\nDate recheck: {\"publication_year_or_upper_bound\": 1839, \"publication_pass\": true, \"composer_death_pass\": true, \"contributors_require_separate_review\": true}\nReferences: https://imslp.org/wiki/Joy_to_the_World_(Mason,_Lowell), https://imslp.org/wiki/Category:Mason,_Lowell\n\nSTATUS: needs review — 3 unexplained importer deviations; source/native comparison 0 difference rows; printed-score and human review incomplete.\n\nCHOSEN INPUT\nInput: sources/mason-joy-world/mason-joy-world.mid\nEncoding licence text: Public Domain\nLicence URL: https://www.mutopiaproject.org/legal.html#publicdomain\nSource URL: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1223\nEdition: www.cyberhymnal.org; Mutopia Mutopia-2008/01/13-1223; Voice (SATB)\nSelection: complete individual piece\nNotes originate only from this programmatically converted file. No manual note/bar/tempo correction.\n\nCONVERSION / PLAYBACK\nImported measures: 19\nMain importer report: import-report.jsonl; all 3 entries remain unexplained.\nCategory counts: {\"a\": 1, \"b\": 2, \"total\": 3, \"imported\": true}\nClassification: deviation-classification.json; a=notation-only without pitch/rhythm impact; b=affects/may affect playback. Triage is not human explanation.\nSource/native: conversion-differences.json, 0 difference rows / 186 exact event matches.\nSecond permitted encoding: no verified independent original encoding selected; comparison pending/unavailable.\nFirst/last source XML events above are machine reads, not a completed printed-scan comparison.\nPreview: ../../previews/mason-joy-world.mp3;30seconds stereo; main-checkout music-core; requested compression/loudnorm chain.\nGlobal import result: {\"bpm\": 60, \"key\": \"D major\", \"timeSig\": [2, 4]}\nNative track timbres/mix: [{\"id\": \"midi-2-2\", \"name\": \"upper\", \"preset\": \"choir\", \"pan\": -0.55}, {\"id\": \"midi-3-3\", \"name\": \"lower\", \"preset\": \"choir\", \"pan\": 0.55}]\n\nCANDIDATES IN REQUIRED ORDER\nTier3 PDMX: https://musescore.com/score/5811770\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/9/5811770.json\", \"mxl\": \"./mxl/1/51/QmbW5v5TmujZ4piXW4ikbA6QVUhNaYcoUJi3QnjMVRZihL.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/6401832\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Joy to the World - Weihnachten naht; measures=[88, 88]; parts=Trompete in B, Posaune\nPer-score licence facts: {\"metadata\": \"./metadata/3/6401832.json\", \"mxl\": \"./mxl/2/30/QmcLHBen93xre45XkfDBPiLjQPoiqpxv72gZfmrbKeaZ9a.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5848971\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/1/5848971.json\", \"mxl\": \"./mxl/2/32/QmcMVpUrFtGdJVS2a3JBjV8YmKaPNuJD3VbUZEbEXvGPwM.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5869145\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Joy to the World; measures=[88, 88]; parts=Piano, Organ\nPer-score licence facts: {\"metadata\": \"./metadata/2/5869145.json\", \"mxl\": \"./mxl/2/54/QmcyjtjantobX2i3JwmaoJivj1r16RNSeeoZrR5FrGzhmD.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/2928521\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Joy To The World; measures=[20, 20]; parts=Ladies, Gents\nPer-score licence facts: {\"metadata\": \"./metadata/0/2928521.json\", \"mxl\": \"./mxl/14/41/QmWRM5JfHRRdXvbMTCyybYdEqoMxQheqSoVM2icXmMW64K.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/4659484\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Joy to the World; measures=[20]; parts=\nPer-score licence facts: {\"metadata\": \"./metadata/8/4659484.json\", \"mxl\": \"./mxl/14/49/QmWV7Zi7MmPd4nhX3TJLLztb5uizL1GGqcojG3vB61zMX4.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/1510421\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/3/1510421.json\", \"mxl\": \"./mxl/7/32/QmPMZi6WMdUYcuduGX8MHRpwxwjhbUbD8JadAr3cQHZjvG.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5887657\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/9/5887657.json\", \"mxl\": \"./mxl/7/38/QmPqkniKWKKMo48tZ8enNX3hmqjtaV96Z6arZc5pWYH7S6.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/4960040\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Joy to the World; measures=[20]; parts=\nPer-score licence facts: {\"metadata\": \"./metadata/7/4960040.json\", \"mxl\": \"./mxl/7/31/QmPmh4crohsLcUDEU8vBQvrHC31Kfgw4XuFmmHHP1kgKPo.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/443546\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[19, 19, 19, 19]; parts=Soprano, Alto, Tenor, Bass\nPer-score licence facts: {\"metadata\": \"./metadata/0/443546.json\", \"mxl\": \"./mxl/7/17/QmPeVH15vebBAorgctGFVWBcFPZ1AcF7vGNJcNMyW8gTEV.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5911300\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Title; measures=[19]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/8/5911300.json\", \"mxl\": \"./mxl/9/27/QmRJ5wJBRDhgrARtSboD5sjbNvJRXmLrFHnwsxQWMXGyDi.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5885175\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Joy to the World; measures=[49, 49, 49, 49, 49]; parts=Violin, Viola, Violoncello I, Violoncello II, Piano\nPer-score licence facts: {\"metadata\": \"./metadata/7/5885175.json\", \"mxl\": \"./mxl/4/11/QmebsF5j8SG7VqVcgykbCxDQQw8WckricGhzN7PMNSH4NQ.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/4834512\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Joy to the World; measures=[20]; parts=\nPer-score licence facts: {\"metadata\": \"./metadata/0/4834512.json\", \"mxl\": \"./mxl/4/42/QmeswDWJUUYoFFusuur9zVCPYwQhyp4PJSNZpco7FDWWo4.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/144013\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[19, 19, 19, 19]; parts=Soprano, Alto, Tenor, Bass\nPer-score licence facts: {\"metadata\": \"./metadata/6/144013.json\", \"mxl\": \"./mxl/4/57/QmeZrA8jEyADeZwSZroxGP6LLGVrGaw2oQpPnxeJbJb7od.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5788741\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[19, 19]; parts=Midi_74, Midi_74\nPer-score licence facts: {\"metadata\": \"./metadata/1/5788741.json\", \"mxl\": \"./mxl/0/15/Qmad7R8dxDNugUQvfjXRq98fJb3jDQxHKMQZZRD64qT2wQ.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/145294\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[151, 151, 151, 151, 151, 151, 151, 151, 151, 151, 151, 151, 151, 151, 151]; parts=Boy Soprano, Soprano, Alto, Tenor, Bass, Tubular Bells, Piccolo, Flute, C Trumpet, Horn, Baritone Horn, Violins 1, Violoncellos, Contrabasses, Timpani\nPer-score licence facts: {\"metadata\": \"./metadata/7/145294.json\", \"mxl\": \"./mxl/0/9/Qmaa5MsDvohPTUHZ2eh36ur8kF6xmdyCsMA7KEwK8shJDm.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/6089026\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[20]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/2/6089026.json\", \"mxl\": \"./mxl/17/51/QmZWh8ttxpYTGVqgNW77cvjjRN5FrFnEXcFB2kXr6LkiJK.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5823579\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Joy To The World; measures=[19, 19, 19, 19, 19, 19, 19, 19]; parts=B♭ Trumpet, B♭ Trumpet, Horn in F, Tenor Trombone, Tuba, Alto Saxophone 1, Alto Saxophone 2, Tenor Saxophone\nPer-score licence facts: {\"metadata\": \"./metadata/1/5823579.json\", \"mxl\": \"./mxl/17/1/QmZ2MQciHe9etbL39SphG8dtPyw6kgzt51zSt8VwDaNqx6.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5728479\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/9/5728479.json\", \"mxl\": \"./mxl/11/12/QmTBDsHtsNB8VdQLMFqJCu6mra7dzYVLCTM7jx47KQBs1T.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5896203\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[73]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/7/5896203.json\", \"mxl\": \"./mxl/13/24/QmVHUd6BTGULkMtqLqby7oXHsTfn7zfvnfL6x8sv6mQ4FS.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/4802784\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=JOY! TO THE WORLD; measures=[19]; parts=\nPer-score licence facts: {\"metadata\": \"./metadata/5/4802784.json\", \"mxl\": \"./mxl/13/7/QmV8kAz8nuWudshFo9FrxHvxahuvKtyroYDsn11bF3L3oG.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/368521\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[151, 151, 151, 151, 151, 151]; parts=Boy Sopranos, Soprano, Alto, Tenor, Bass, Piano/\nOrgan\nPer-score licence facts: {\"metadata\": \"./metadata/2/368521.json\", \"mxl\": \"./mxl/5/51/QmfWm36G5hVzvsKUWsWShrDvpG7UK6CSwtn8F5HZuR8iYy.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5866435\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Joy to the World; measures=[20, 20, 20, 20]; parts=Flute, Flugelhorn, Tenor Saxophone, Baritone Horn\nPer-score licence facts: {\"metadata\": \"./metadata/4/5866435.json\", \"mxl\": \"./mxl/15/44/QmXtkqRc3vtZxmnzhWgcVRwuv1J5ByDkR11cpLzweJUv84.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/6089025\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Joy to the world; measures=[19, 19, 19, 19]; parts=Soprano, Alto, Tenore, Basso\nPer-score licence facts: {\"metadata\": \"./metadata/1/6089025.json\", \"mxl\": \"./mxl/15/35/QmXobw3a8Unnz4fQan6cWVzpeYffPVMmNt26SiYSmdBrSc.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier4 Mutopia: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1223\nLicence text: Public Domain; licence URL: https://www.mutopiaproject.org/legal.html#publicdomain\nDecision: chosen after higher-priority sources were unavailable: exact Public Domain entry and LilyPond header checked; original work/instrumentation; no manual note edits\n",
+  "encoding": {
+    "batch": "top200",
+    "score": "top200/mason-joy-world.gladmusic",
+    "input": null,
+    "method": "ready machine-readable encoding; no OMR"
+  },
+  "review": {
+    "ownerDecision": "2026-10-26",
+    "batch": "top200",
+    "status": "pending",
+    "scoreIssues": [
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 43 is outside choir's range 48-84",
+        "value": 43,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 2,
+        "track": "midi-3-3",
+        "section": "score",
+        "bar": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside choir's range 48-84",
+        "value": 45,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 1,
+        "track": "midi-3-3",
+        "section": "score",
+        "bar": 3
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside choir's range 48-84",
+        "value": 45,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 2,
+        "track": "midi-3-3",
+        "section": "score",
+        "bar": 14,
+        "voice": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside choir's range 48-84",
+        "value": 45,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 3,
+        "track": "midi-3-3",
+        "section": "score",
+        "bar": 15
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside choir's range 48-84",
+        "value": 45,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 4,
+        "track": "midi-3-3",
+        "section": "score",
+        "bar": 15
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside choir's range 48-84",
+        "value": 45,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 1,
+        "track": "midi-3-3",
+        "section": "score",
+        "bar": 15,
+        "voice": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 43 is outside choir's range 48-84",
+        "value": 43,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 2,
+        "track": "midi-3-3",
+        "section": "score",
+        "bar": 17
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside choir's range 48-84",
+        "value": 45,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 1,
+        "track": "midi-3-3",
+        "section": "score",
+        "bar": 18
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside choir's range 48-84",
+        "value": 45,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 2,
+        "track": "midi-3-3",
+        "section": "score",
+        "bar": 18
+      }
+    ],
+    "deviations": [
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "what": "GM Acoustic Grand Piano mapped to piano"
+      },
+      {
+        "kind": "approximated",
+        "part": "lower",
+        "what": "GM Acoustic Grand Piano mapped to piano"
+      },
+      {
+        "kind": "dropped",
+        "part": "control track",
+        "measure": 1,
+        "what": "MIDI meta event 0x1 is not represented"
+      }
+    ]
+  },
+  "presentation": [
+    {
+      "field": "title",
+      "from": "Joy to the World (ANTIOCH, Lowell Mason 1836) · NEEDS REVIEW",
+      "to": "Joy to the World (ANTIOCH)"
+    },
+    { "field": "composer", "from": null, "to": "Lowell Mason" },
+    {
+      "track": "midi-2-2",
+      "from": "upper",
+      "to": "Soprano and alto",
+      "date": "2026-11-02",
+      "what": "track named by its part: LilyPond staff ids; the source is a hymn for SATB on two staves; notes, preset and mix unchanged (owner rule, 2026-11-02)"
+    },
+    {
+      "track": "midi-3-3",
+      "from": "lower",
+      "to": "Tenor and bass",
+      "date": "2026-11-02",
+      "what": "track named by its part: LilyPond staff ids; the source is a hymn for SATB on two staves; notes, preset and mix unchanged (owner rule, 2026-11-02)"
+    }
+  ]
+}

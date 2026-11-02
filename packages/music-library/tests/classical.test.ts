@@ -13,6 +13,7 @@ import {
   renameTracks,
 } from '../scripts/classical'
 import { selectReadyEncodings } from '../scripts/classical-batches'
+import { partNames } from '../scripts/part-names'
 
 const PACKAGE = join(import.meta.dirname, '..')
 const ID = 'classical-pachelbel-canon'
@@ -175,13 +176,13 @@ describe('classical pieces', () => {
     expect(bars).toHaveLength(CADENCE + 1)
     for (let bar = 1; bar < CADENCE; bar++) {
       if (bar > 4)
-        expect(events(bar, 'Violin II'), `II ${bar}`).toEqual(events(bar - 4, 'Piano (Violin I)'))
+        expect(events(bar, 'Violin II'), `II ${bar}`).toEqual(events(bar - 4, 'Violin I'))
       if (bar > 8)
-        expect(events(bar, 'Violin III'), `III ${bar}`).toEqual(events(bar - 8, 'Piano (Violin I)'))
+        expect(events(bar, 'Violin III'), `III ${bar}`).toEqual(events(bar - 8, 'Violin I'))
       expect(events(bar, 'Cello'), `cello ${bar}`).toEqual(events(((bar - 1) % 4) + 1, 'Cello'))
     }
     // the cadence as the manuscript and Seiffert print it: one note, then rests
-    for (const part of ['Piano (Violin I)', 'Violin II', 'Violin III', 'Cello']) {
+    for (const part of ['Violin I', 'Violin II', 'Violin III', 'Cello']) {
       const [first, ...rest] = events(CADENCE, part)
       expect(first![0], part).not.toBeNull()
       expect(
@@ -213,27 +214,27 @@ describe('classical pieces', () => {
     const differ: number[] = []
     for (let bar = 1; bar <= bars.length; bar++)
       for (const tick of [0, 96])
-        if (lowest(bar, 'Continuo LH', tick) !== lowest(bar, 'Cello', tick)) differ.push(bar)
+        if (lowest(bar, 'Continuo left hand', tick) !== lowest(bar, 'Cello', tick)) differ.push(bar)
     expect([...new Set(differ)]).toEqual([...[...muted].sort((a, b) => a - b), 113])
-    expect(lowest(113, 'Continuo LH', 0)).toBe(lowest(113, 'Cello', 0)! - 12)
+    expect(lowest(113, 'Continuo left hand', 0)).toBe(lowest(113, 'Cello', 0)! - 12)
   })
 
-  it('the Canon is Canon in D, its section Canon and its piano track keeps Violin I in its name', () => {
+  it('the Canon is Canon in D, its section Canon and its piano track is named Violin I', () => {
     const doc = canon()
     expect(doc.meta.title).toBe('Canon in D')
+    // a track is named by its part; the piano shows in its instrument (owner, 2026-11-02)
     expect(doc.tracks.map((track) => track.name)).toEqual([
-      'Piano (Violin I)',
+      'Violin I',
       'Violin II',
       'Violin III',
       'Cello',
-      'Continuo RH',
-      'Continuo LH',
+      'Continuo right hand',
+      'Continuo left hand',
     ])
     expect(doc.tracks[0]!.instrument.preset).toBe('piano')
     // a presentation change in the record, not a note change
     const presentation = (record as unknown as { presentation: unknown[] }).presentation
     expect(presentation).toEqual([
-      expect.objectContaining({ track: 'track1', from: 'Violin I', to: 'Piano (Violin I)' }),
       expect.objectContaining({ section: 'score', from: 'Canon in D restored', to: 'Canon' }),
     ])
     expect(doc.sections.map((section) => section.name)).toEqual(['Canon'])
@@ -242,6 +243,128 @@ describe('classical pieces', () => {
     expect(() => renameTracks(canon(), unnamed, record)).toThrow(/presentation/)
     const section = { ...meta, sectionNames: { score: 'Something else' } }
     expect(() => renameTracks(canon(), section, record)).toThrow(/presentation/)
+  })
+
+  it('classical tracks are named by their parts, never by the instrument that plays them', () => {
+    const named = (tracks: [string, string][]) =>
+      partNames(tracks.map(([name, preset]) => ({ name, preset })))
+    expect(named([['Piano (Violin I)', 'piano']])).toEqual(['Violin I'])
+    // a keyboard part's staves: alone, the hands; beside other keyboard parts, owned
+    expect(
+      named([
+        ['Piano 1', 'piano'],
+        ['Piano 2', 'piano'],
+      ]),
+    ).toEqual(['Right hand', 'Left hand'])
+    expect(
+      named([
+        ['鋼琴 1', 'piano'],
+        ['鋼琴 2', 'piano'],
+      ]),
+    ).toEqual(['Right hand', 'Left hand'])
+    expect(
+      named([
+        ['Orgel 1', 'organ'],
+        ['Orgel 2', 'organ'],
+        ['Orgel 3', 'organ'],
+      ]),
+    ).toEqual(['Right hand', 'Left hand', 'Pedal'])
+    expect(
+      named([
+        ['Singstimme', 'choir'],
+        ['Pianoforte 1', 'piano'],
+        ['Pianoforte 2', 'piano'],
+      ]),
+    ).toEqual(['Voice', 'Right hand', 'Left hand'])
+    expect(
+      named([
+        ['Flute', 'flute'],
+        ['Harp 1', 'harp'],
+        ['Harp 2', 'harp'],
+      ]),
+    ).toEqual(['Flute', 'Harp right hand', 'Harp left hand'])
+    // LilyPond ids, languages, keys, plurals, punctuation
+    expect(
+      named([
+        ['up:VA', 'piano'],
+        ['downII:', 'piano'],
+        ['down:', 'piano'],
+      ]),
+    ).toEqual(['Right hand', 'Left hand 2', 'Left hand'])
+    expect(
+      named([
+        ['violiniI:one', 'violin'],
+        ['Violino II.', 'stringSection'],
+        ['Bratsche', 'viola'],
+        ['Violoncelli', 'cello'],
+        ['Kontrabass', 'doubleBass'],
+        ['바이올린, 1st Violins', 'stringSection'],
+        ['Bb Clarinet 1', 'clarinet'],
+        ['Horn in F 3', 'frenchHorn'],
+        ['Timpani in D, A', 'timpani'],
+        ['2 Oboes', 'clarinet'],
+        ['Corni di Bassetto.', 'clarinet'],
+      ]),
+    ).toEqual([
+      'Violin I',
+      'Violin II',
+      'Viola',
+      'Cello',
+      'Double bass',
+      'Violin I',
+      'Clarinet 1',
+      'Horn 3',
+      'Timpani',
+      'Oboe',
+      'Basset horn',
+    ])
+    // parts of one name keep the keys that tell them apart, else are numbered
+    expect(
+      named([
+        ['A Clarinet', 'clarinet'],
+        ['B♭ Clarinet', 'clarinet'],
+      ]),
+    ).toEqual(['Clarinet in A', 'Clarinet in B♭'])
+    expect(
+      named([
+        ['Violin', 'violin'],
+        ['Violin', 'violin'],
+        ['Horn in F', 'frenchHorn'],
+        ['Horn in F', 'frenchHorn'],
+      ]),
+    ).toEqual(['Violin I', 'Violin II', 'Horn I', 'Horn II'])
+    // a bass voice beside other voices; an orchestral Basso stays
+    expect(
+      named([
+        ['Soprano.', 'choir'],
+        ['Basso.', 'choir'],
+      ]),
+    ).toEqual(['Soprano', 'Bass'])
+    expect(
+      named([
+        ['Violino I', 'violin'],
+        ['Basso', 'cello'],
+      ]),
+    ).toEqual(['Violin I', 'Basso'])
+    // a name that says nothing of a part is left for trackNames
+    expect(
+      named([
+        ['Carmen', 'choir'],
+        ['one:', 'flute'],
+      ]),
+    ).toEqual(['Carmen', 'one'])
+  })
+
+  it('every classical track name is a part name, and only names changed (owner, 2026-11-02)', () => {
+    const instruments =
+      /\b(?:acoustic grand|grand piano|pianoforte|pizzicato strings|tinkle bell|track \d)|\(|:|^(?:up|down|upper|lower|rh|lh|one|two|p\d)\b/i
+    for (const meta of classicalMetas()) {
+      const doc = parseMusicFile(
+        readFileSync(join(PACKAGE, 'library', 'pieces', `${meta.id}.gladmusic`)),
+      )
+      for (const track of doc.tracks)
+        expect(instruments.test(track.name), `${meta.id}: ${track.name}`).toBe(false)
+    }
   })
 
   it('classical pieces are in the catalogue with their composer as author', () => {

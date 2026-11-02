@@ -137,13 +137,33 @@ record, the file `meta.source.record` links to. Ids start with `classical-`
 - **Unchanged.** The mix (presets, gain, pan, reverb send, master) is kept as the
   owner approved it; the score is only normalised (title set, `serialize`). Neither
   near-duplicate detection nor renaming applies; a name already taken is an error.
-- **Track and section names.** `trackNames` and `sectionNames` in the meta (id → name)
-  rename tracks and sections for presentation only; notes and mix stay as they are.
-  Every rename is listed in the repair record's `presentation`, with the old and new
-  name, so the record shows it is not a note change. The Canon's first track, Violin I
-  played on piano, shows as "Piano (Violin I)" and its one section, "Canon in D
-  restored" in the restoration, as "Canon" (owner, 2026-10-25); the other parts keep
-  their names.
+- **Track and section names.** A track is named by its part ("Violin I", "Cello",
+  "Flute", "Soprano", "Right hand"), never by the instrument that plays it, which the
+  instrument setting shows (owner rule, 2026-11-02). `partNames`
+  (`scripts/part-names.ts`) derives the names from the source's mechanically: score part
+  names in any language become the standard English part ("Violino I." → "Violin I",
+  "Kontrabass" → "Double bass", "바이올린, 1st Violins" → "Violin I"); LilyPond staff and
+  voice ids name a keyboard part's hands ("up:", "rh", "upper", "treble" → "Right hand",
+  "downII" → "Left hand 2"); a keyboard part's staves ("Piano 1", "Piano 2") are "Right
+  hand" and "Left hand" (an organ's third "Pedal") when it is the piece's only piano,
+  harpsichord or organ part, else they carry the part ("Harp right hand", "Piano II
+  left hand"); transpositions, tunings and counts go ("Bb Clarinet 1" → "Clarinet 1",
+  "Timpani in D, A" → "Timpani", "2 Oboes" → "Oboe") unless two parts of one name differ
+  only by them ("Clarinet in A", "Clarinet in B♭"); other parts of one name are numbered
+  I, II, III; "Bass" is a voice only beside other voices, an orchestral "Basso" stays.
+  `trackNames` and `sectionNames` in the meta (id → name) rename where the source's name
+  says nothing of the part (a General MIDI program name, "one:" to "fourteen:", a hymn's
+  "upper" and "lower" staves: "Soprano and alto", "Tenor and bass"); notes and mix stay
+  as they are. Every such rename is listed in the repair record's `presentation`, with
+  the old and new name and why, so the record shows it is not a note change. The
+  Canon's first track, the Violin I part played on piano, is "Violin I" (it was "Piano
+  (Violin I)" from 2026-10-25 to 2026-11-02), and its one section, "Canon in D
+  restored" in the restoration, is "Canon" (owner, 2026-10-25). The 2026-11-02 pass
+  renamed 924 tracks in 226 pieces; every renamed piece's score and arranged output are
+  identical apart from the names (`classical tracks are named by their parts, never by
+the instrument that plays them`, `every classical track name is a part name, and only
+names changed (owner, 2026-11-02)`). The editor shows the standard part names in the
+  interface language (music.md, Tracks in the panel).
 - **Names (owner, 2026-10-27).** Every classical piece uses its best-known name.
   A famous popular name comes first, followed by an em dash and the formal work:
   "Ode to Joy — Symphony No. 9, Op. 125, IV", "Air on the G String — Orchestral
@@ -649,7 +669,9 @@ Classical pieces (`packages/music-library/tests/classical.test.ts`):
 - `the two ready encoding batches ship 231 scores with work, period and source credits`
 - `the Canon is a strict canon over the ground except its final cadence`
 - `the Canon's harpsichord bass is the ground except its muted bars and the final cadence`
-- `the Canon is Canon in D, its section Canon and its piano track keeps Violin I in its name`
+- `the Canon is Canon in D, its section Canon and its piano track is named Violin I`
+- `classical tracks are named by their parts, never by the instrument that plays them`
+- `every classical track name is a part name, and only names changed (owner, 2026-11-02)`
 
 Composer names (`packages/music-library/tests/composers.test.ts`):
 
