@@ -37,4 +37,42 @@ describe('resolveAssetRefs', () => {
     expect(els[3].children[0].src).toBe('/built/known-abc.webp')
     expect((t.pages[0].elements[0] as unknown as El).src).toBe('asset:known.webp')
   })
+
+  it('resolves page backgrounds and picture or texture fills, dropping one it cannot resolve', () => {
+    const t = {
+      pages: [
+        {
+          id: 'p',
+          background: '#fff',
+          backgroundImage: { src: 'asset:paper.webp', mode: 'tile', tile: { width: 9, height: 9 } },
+          elements: [
+            { id: 'a', type: 'shape', fillImage: { src: 'asset:paper.webp', mode: 'stretch' } },
+            {
+              id: 'g',
+              type: 'group',
+              children: [{ id: 'b', type: 'shape', fillImage: { src: 'asset:gone.webp', mode: 'tile' } }],
+            },
+            { id: 'c', type: 'shape', fillImage: { src: 'data:image/png;base64,AA', mode: 'tile' } },
+          ],
+        },
+        {
+          id: 'q',
+          background: '#fff',
+          backgroundImage: { src: 'asset:gone.webp', mode: 'stretch' },
+          elements: [],
+        },
+      ],
+    } as unknown as { pages: Page[] }
+    const out = resolveAssetRefs(t, (n) => (n === 'paper.webp' ? '/img/paper.webp' : undefined))
+    type Shape = { fillImage?: { src: string }; picture?: string; children: Shape[] }
+    const els = out.pages[0].elements as unknown as Shape[]
+    expect(out.pages[0].backgroundImage?.src).toBe('/img/paper.webp')
+    expect(els[0].fillImage?.src).toBe('/img/paper.webp')
+    // a fill is not a library picture
+    expect(els[0].picture).toBeUndefined()
+    expect(els[1].children[0].fillImage).toBeUndefined()
+    expect(els[2].fillImage?.src).toBe('data:image/png;base64,AA')
+    expect(out.pages[1].backgroundImage).toBeUndefined()
+    expect(t.pages[0].backgroundImage?.src).toBe('asset:paper.webp')
+  })
 })

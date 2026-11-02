@@ -6,6 +6,7 @@
  * APIs: the builder (`build-library.mjs`), the validator and the tests share it.
  */
 import { TEXT_SIDES, subjectSentence } from './picture-measure.mjs'
+import { assetName, forEachPictureSource } from './picture-sources.mjs'
 
 /** `assets/library.json`'s format. */
 export const LIBRARY_VERSION = 1
@@ -31,7 +32,7 @@ export const OTHER_SHARD = 'other'
 const HEX = /^#[0-9A-F]{6}$/
 
 /**
- * How the templates use each `asset:` picture: its roles (`''` for none), decoration
+ * How the templates use each `asset:` picture (images, page backgrounds and fills): its roles (`''` for none), decoration
  * kinds, the templates' `styles` (the picker's styles only: a template's `looks` never
  * reach the library; template-semantics.md, Styles and looks) and the number of templates.
  * @param {Iterable<{ id: string, styles?: string[], pages: { elements: any[] }[] }>} templates
@@ -39,26 +40,22 @@ const HEX = /^#[0-9A-F]{6}$/
  */
 export function pictureUses(templates) {
   const uses = new Map()
-  const visit = (elements, template) => {
-    for (const el of elements ?? []) {
-      if (el.type === 'image' && typeof el.src === 'string' && el.src.startsWith('asset:')) {
-        const name = el.src.slice('asset:'.length)
-        let use = uses.get(name)
-        if (!use)
-          uses.set(
-            name,
-            (use = { roles: new Set(), decos: new Set(), styles: new Set(), templates: new Set() }),
-          )
-        use.roles.add(el.role ?? '')
-        if (el.deco) use.decos.add(el.deco)
-        for (const style of template.styles ?? []) use.styles.add(style)
-        use.templates.add(template.id)
-      }
-      if (el.type === 'group') visit(el.children, template)
-    }
-  }
   for (const template of templates)
-    for (const page of template.pages ?? []) visit(page.elements, template)
+    forEachPictureSource(template, ({ field, holder, element }) => {
+      const name = assetName(holder.src)
+      if (name === undefined) return
+      let use = uses.get(name)
+      if (!use)
+        uses.set(
+          name,
+          (use = { roles: new Set(), decos: new Set(), styles: new Set(), templates: new Set() }),
+        )
+      // a background or fill is no element's picture: it has no role
+      use.roles.add(field === 'image' ? (element.role ?? '') : '')
+      if (element?.deco) use.decos.add(element.deco)
+      for (const style of template.styles ?? []) use.styles.add(style)
+      use.templates.add(template.id)
+    })
   return uses
 }
 

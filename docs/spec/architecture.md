@@ -589,7 +589,8 @@ the build check`), and when a build without the variable has no `dist/templates/
     Failed loads are reported with a retry action and failed requests can be retried;
     changing category or query cannot install an older result.
     `loadTemplate` fetches
-    `<site><id>.json` and points `asset:` pictures at `pictureUrl(name)`: the picture
+    `<site><id>.json` and points `asset:` pictures (images, page backgrounds, picture and
+    texture fills; packages/templates/IMAGES.md, Embedded pictures) at `pictureUrl(name)`: the picture
     site, or `<site>img/<name>` without one (Pictures site, below). Opening a
     template inlines its pictures as data URLs (`inlineTemplateImages`), so documents,
     exports and saves never refer to the template site; gallery previews load pictures

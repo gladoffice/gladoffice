@@ -751,15 +751,23 @@ function checkStyle(errors, style, where) {
   }
 }
 
-function checkPictureFill(errors, picture, where) {
+function checkPictureFill(errors, picture, where, cat) {
+  // a template ships its pictures, `asset:<file>`, like an image's (IMAGES.md, Embedded pictures)
+  const asset =
+    cat?.checkAsset && typeof picture?.src === 'string' && picture.src.startsWith('asset:')
   if (
     !picture ||
     typeof picture.src !== 'string' ||
-    !/^data:image\/(png|jpeg|webp|gif|svg\+xml|bmp);/i.test(picture.src) ||
+    !(asset || /^data:image\/(png|jpeg|webp|gif|svg\+xml|bmp);/i.test(picture.src)) ||
     !['stretch', 'tile'].includes(picture.mode)
   ) {
-    errors.push(`${where}: picture fill needs an embedded image and stretch or tile mode`)
+    errors.push(`${where}: picture fill needs an embedded or shipped image and stretch or tile mode`)
     return
+  }
+  if (asset) {
+    const name = picture.src.slice('asset:'.length)
+    for (const e of cat.checkAsset(name, cat.ASSETS)) errors.push(`${where}: ${e}`)
+    cat.usedAssets?.add(name)
   }
   if (
     picture.transparency !== undefined &&
@@ -1050,7 +1058,7 @@ function checkElement(errors, el, W, H, path, cat) {
       checkFill(errors, el.fill, where)
       if (typeof el.strokeWidth !== 'number') errors.push(`${where}: strokeWidth must be number`)
       if (el.strokeWidth > 0 && el.stroke) checkColor(errors, el.stroke, where)
-      if (el.fillImage !== undefined) checkPictureFill(errors, el.fillImage, where)
+      if (el.fillImage !== undefined) checkPictureFill(errors, el.fillImage, where, cat)
       if (el.fillPattern !== undefined) {
         checkColor(errors, el.fillPattern?.fg, `${where} pattern foreground`)
         checkColor(errors, el.fillPattern?.bg, `${where} pattern background`)
@@ -1562,7 +1570,7 @@ export function validatePages(
       errors.push(`page ${i}: advanceAfter must be a number of ms in 500–60000`)
     checkFill(errors, p.background, `page ${i} background`)
     if (p.backgroundImage !== undefined)
-      checkPictureFill(errors, p.backgroundImage, `page ${i} background`)
+      checkPictureFill(errors, p.backgroundImage, `page ${i} background`, catWithUsage)
     // an auto-layout page counts what its section groups hold
     const count = (els) => els.reduce((a, e) => a + (e?.type === 'group' && e.autoLayout ? count(e.children ?? []) : 1), 0)
     if (!Array.isArray(p.elements) || (p.autoLayout ? count(p.elements) : p.elements.length) < minElements)

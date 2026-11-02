@@ -215,8 +215,9 @@ const MIME: Record<string, string> = {
 
 /**
  * A new document from a template (fresh ids, kind from the category) whose
- * `asset:` images are inlined as data URLs from the template library; an
- * asset that is not there becomes an empty placeholder frame.
+ * `asset:` pictures (images, page backgrounds, picture and texture fills) are inlined as
+ * data URLs from the template library; an image whose asset is not there becomes an
+ * empty placeholder frame, a background or fill without its asset is dropped.
  */
 export function designFromTemplate(t: LoadedTemplate): {
   doc: ArtboardDocument
@@ -225,22 +226,30 @@ export function designFromTemplate(t: LoadedTemplate): {
   const doc = docFromTemplate(t)
   const { assetDir, checkAsset } = t
   const missingAssets: string[] = []
+  const inline = (source: { src: string }): boolean => {
+    if (!source.src.startsWith('asset:')) return true
+    const name = source.src.slice('asset:'.length)
+    const path = assetDir ? join(assetDir, name) : null
+    if (path && /^[a-z0-9][a-z0-9-]*\.(webp|svg|png|jpg)$/.test(name) && existsSync(path)) {
+      checkAsset?.(path)
+      source.src = `data:${MIME[name.split('.').pop()!]};base64,${readFileSync(path).toString('base64')}`
+      return true
+    }
+    missingAssets.push(name)
+    source.src = ''
+    return false
+  }
   const visit = (els: CanvasElement[]) => {
     for (const el of els) {
       if (el.type === 'group') visit(el.children)
-      if (el.type !== 'image' || !el.src.startsWith('asset:')) continue
-      const name = el.src.slice('asset:'.length)
-      const path = assetDir ? join(assetDir, name) : null
-      if (path && /^[a-z0-9][a-z0-9-]*\.(webp|svg|png|jpg)$/.test(name) && existsSync(path)) {
-        checkAsset?.(path)
-        el.src = `data:${MIME[name.split('.').pop()!]};base64,${readFileSync(path).toString('base64')}`
-      } else {
-        missingAssets.push(name)
-        el.src = ''
-      }
+      if (el.type === 'image') inline(el)
+      if (el.type === 'shape' && el.fillImage && !inline(el.fillImage)) delete el.fillImage
     }
   }
-  doc.pages.forEach((p) => visit(p.elements))
+  for (const p of doc.pages) {
+    if (p.backgroundImage && !inline(p.backgroundImage)) delete p.backgroundImage
+    visit(p.elements)
+  }
   return { doc, missingAssets }
 }
 

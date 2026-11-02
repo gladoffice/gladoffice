@@ -149,4 +149,44 @@ describe('inlineTemplateImages', () => {
     expect(els[0].src).toBe('https://cdn.example.com/photo.jpg')
     expect(els[1].src).toBe('')
   })
+
+  it('inlines page backgrounds and picture or texture fills, dropping one that failed', async () => {
+    const fetchImpl = vi.fn(async (url: string) =>
+      url.includes('gone')
+        ? new Response('nope', { status: 404 })
+        : new Response(new Blob([new Uint8Array([1, 2, 3])], { type: 'image/webp' })),
+    )
+    const shape = (id: string, src: string) => ({
+      ...image(id, ''),
+      type: 'shape',
+      fillImage: { src, mode: 'tile', tile: { width: 8, height: 8 } },
+    })
+    const out = await inlineTemplateImages(
+      doc([
+        {
+          id: 'p',
+          background: '#fff',
+          backgroundImage: { src: '/img/paper.webp', mode: 'tile', tile: { width: 8, height: 8 } },
+          elements: [
+            shape('a', '/img/paper.webp'),
+            shape('b', '/img/gone.webp'),
+          ] as unknown as Page['elements'],
+        },
+        {
+          id: 'q',
+          background: '#fff',
+          backgroundImage: { src: '/img/gone.webp', mode: 'stretch' },
+          elements: [],
+        },
+      ]),
+      fetchImpl as unknown as typeof fetch,
+    )
+    type Shape = { fillImage?: { src: string } }
+    const els = out.pages[0].elements as unknown as Shape[]
+    expect(fetchImpl).toHaveBeenCalledTimes(2)
+    expect(out.pages[0].backgroundImage?.src).toBe('data:image/webp;base64,AQID')
+    expect(els[0].fillImage?.src).toBe('data:image/webp;base64,AQID')
+    expect(els[1].fillImage).toBeUndefined()
+    expect(out.pages[1].backgroundImage).toBeUndefined()
+  })
 })

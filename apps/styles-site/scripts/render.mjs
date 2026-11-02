@@ -196,7 +196,8 @@ async function shot(page, id, box, kind) {
  * replaces by the picture and font sites. Only the first page and the files it needs are kept.
  */
 async function preview(page, id, variant) {
-  const t = variant.doc()
+  // backgrounds and fills as the editor holds them: data URLs (the export writes them as files)
+  const t = inlineAssetsForRender(variant.doc(), { fields: ['background', 'fill'] })
   const visit = (els) => {
     for (const el of els) {
       if (el.type === 'group') visit(el.children)

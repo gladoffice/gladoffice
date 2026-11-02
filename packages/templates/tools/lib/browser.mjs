@@ -5,6 +5,7 @@ import { chromium, firefox, webkit } from 'playwright'
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { assetName, forEachPictureSource } from '../../scripts/picture-sources.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 export const TEMPLATES_ROOT = join(here, '..', '..')
@@ -76,23 +77,39 @@ export async function withRenderPage(fn, opts = {}) {
   }
 }
 
-/** asset:<file> → data URL read from disk, so renders need no asset server */
-export function inlineAssetsForRender(t) {
+/**
+ * asset:<file> → data URL read from disk in every picture source (images, page backgrounds,
+ * picture and texture fills), so renders need no asset server. A missing picture leaves an
+ * empty frame, or no background or fill. `fields` limits it to some of them
+ * (`'image'`, `'background'`, `'fill'`).
+ */
+export function inlineAssetsForRender(t, { fields = ['image', 'background', 'fill'] } = {}) {
   const copy = JSON.parse(JSON.stringify(t))
   const mime = { webp: 'image/webp', svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg' }
-  const visit = (els) => {
-    for (const el of els) {
-      if (el.type === 'image' && el.src.startsWith('asset:')) {
-        const name = el.src.slice(6)
-        try {
-          const buf = readFileSync(join(TEMPLATES_ROOT, 'assets', 'img', name))
-          el.src = `data:${mime[name.split('.').pop()]};base64,${buf.toString('base64')}`
-        } catch {
-          el.src = ''
-        }
-      } else if (el.type === 'group') visit(el.children)
+  const files = new Map()
+  const read = (name) => {
+    if (!files.has(name))
+      try {
+        const buf = readFileSync(join(TEMPLATES_ROOT, 'assets', 'img', name))
+        files.set(name, `data:${mime[name.split('.').pop()]};base64,${buf.toString('base64')}`)
+      } catch {
+        files.set(name, '')
+      }
+    return files.get(name)
+  }
+  forEachPictureSource(copy, ({ field, holder }) => {
+    const name = fields.includes(field) ? assetName(holder.src) : undefined
+    if (name !== undefined) holder.src = read(name)
+  })
+  const drop = (els) => {
+    for (const el of els ?? []) {
+      if (el.fillImage && !el.fillImage.src) delete el.fillImage
+      drop(el.children)
     }
   }
-  for (const p of copy.pages) visit(p.elements)
+  for (const p of copy.pages) {
+    if (p.backgroundImage && !p.backgroundImage.src) delete p.backgroundImage
+    drop(p.elements)
+  }
   return copy
 }
