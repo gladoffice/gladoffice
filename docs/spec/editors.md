@@ -2236,8 +2236,18 @@ that editing stays fast, with no change to what is drawn or stored:
   once per layout: a hugging group is measured before it is placed, and placing it no longer
   measures its content again at every depth (`resolveLayout`).
 - **Thumbnails.** A thumbnail draws only the top-level elements that reach into the part it
-  shows (a long web page: its first screen); the editor's pages bar and Templates tiles draw
-  their thumbnails one by one when the page is idle, after the canvas.
+  shows (a long web page: its first screen). The editor's pages bar and Templates tiles draw
+  a thumbnail once it is near the screen, after the canvas, in idle periods, one element
+  after another (a group before its children) for at most 8 ms per idle period: a page in
+  one go took 60–130 ms; it shows once whole, so it never appears half drawn. Each
+  thumbnail's render is a layout boundary (`contain: strict`, a plain block), so drawing it
+  lays out only the thumbnail.
+- **The canvas's fonts.** Before the canvas first draws, the editor declares the faces every
+  page draws with and loads them for the text they draw, waiting at most a second: the
+  canvas then lays out once, in its own fonts, with no swap (it used to draw in fallback
+  fonts and lay out the whole editor again as each face was declared and arrived), and the
+  thumbnails bring no late face either. Face lists asked for together are declared in one
+  stylesheet: a batch waits up to six frames for the face lists still on their way.
 - **Templates tiles' fonts.** In Chromium every font face declared (a new font stylesheet)
   or received (a font file) lays out the whole editor again, 30–130 ms on a heavy page, and
   the Templates tiles draw about twenty fonts of other templates. The tiles near the screen
@@ -2259,7 +2269,13 @@ Acceptance (`components/canvas/boxHeight.test.ts`): `a turned text box measures 
 height, not its bounding box`; (`components/canvas/frameBatch.test.ts`): `heights reported in one task are
 written once, the last value of each box kept`, `every box measures in one frame callback; a
 cancelled one does not`, `idle work runs one function per idle period, in order, skipping a
-cancelled one`; (`components/panels/tileFonts.test.ts`) `the tiles waiting when the editor
+cancelled one`, `sliced idle work goes on in the next idle periods before the work queued
+after it`; (`components/canvas/slices.test.ts`) `a page is drawn a few elements at a time, a
+group before its children, the same objects once whole`, `each idle slice draws one element
+after another while the next fits in its time, at least one, and the last draws all`;
+(`mount-fonts.test.ts`) `the canvas waits for every page's fonts, at most a second`;
+(`packages/fonts`, `tests/package.test.ts`) `families asked for together are declared in one
+stylesheet, their face lists arriving frames apart`; (`components/panels/tileFonts.test.ts`) `the tiles waiting when the editor
 turns idle load their fonts in one batch`, `a tile that asks later waits for the next idle
 batch; a failed load still lets tiles draw`; (`layout/resolve.test.ts`) `a text deep in
 hugging groups is measured once per width`; (`utils/geometry.test.ts`) `a thumbnail leaves out the sections below its first
@@ -2267,7 +2283,8 @@ screen`, `keeps a turned element whose corner reaches into the screen, and the p
 show`; (`e2e/web/editor-performance.spec.ts`, Chromium, budgets several times a quiet
 machine's) `a heavy animated website opens, selects, drags, types and animates within
 budget`, `the Templates tiles load their fonts together, after the canvas: few full
-relayouts`.
+relayouts`, `a heavy website opens to a quiet editor: one canvas layout in its own fonts, no
+long thumbnail task`.
 
 ### Draw tab (Design, Website & App, Slides)
 

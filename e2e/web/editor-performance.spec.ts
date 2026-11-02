@@ -200,3 +200,49 @@ test('the Templates tiles load their fonts together, after the canvas: few full 
   )
   expect(full.length).toBeLessThanOrEqual(10)
 })
+
+test('a heavy website opens to a quiet editor: one canvas layout in its own fonts, no long thumbnail task', async ({
+  page,
+  browser,
+  browserName,
+}) => {
+  test.skip(browserName !== 'chromium', 'tasks are timed in a Chromium trace')
+  test.setTimeout(180_000)
+  // the faces loaded when the canvas first draws (every frame runs this; the editor's counts)
+  await page.addInitScript(() => {
+    const seen = new MutationObserver(() => {
+      if (!document.querySelector('.artboard-page-shell [data-el-id]')) return
+      seen.disconnect()
+      ;(window as Window & { facesAtFirstDraw?: string[] }).facesAtFirstDraw = [...document.fonts]
+        .filter((face) => face.status === 'loaded')
+        .map((face) => face.family.replace(/"/g, ''))
+    })
+    addEventListener('DOMContentLoaded', () =>
+      seen.observe(document.body, { childList: true, subtree: true }),
+    )
+  })
+  const { design, inside } = await open(page, 'website-olive-roots-recife-g33732', () =>
+    browser.startTracing(page, { categories: ['devtools.timeline'] }),
+  )
+  // the canvas drew in the website's own fonts, not in fallbacks swapped out later
+  const faces = await inside.evaluate(
+    () => (window as Window & { facesAtFirstDraw?: string[] }).facesAtFirstDraw ?? [],
+  )
+  expect(faces).toEqual(expect.arrayContaining(['Alegreya Sans', 'Alegreya', 'Caveat']))
+  // every page's thumbnail has drawn, whole
+  await expect(design.locator('[data-page-thumb] [data-artboard-page]')).toHaveCount(3)
+  for (const thumb of await design.locator('[data-page-thumb] [data-artboard-page]').all())
+    await expect(thumb).toBeVisible({ timeout: 30_000 })
+  await settled(inside)
+  const trace = JSON.parse((await browser.stopTracing()).toString()) as {
+    traceEvents: { name: string; ph: string; dur?: number }[]
+  }
+  // the thumbnails draw in idle slices of a few milliseconds, one element after another
+  // (only a drawn outline drawn for the first time takes a few tens): one page in one go
+  // took 60–130 ms, five such tasks here
+  const idle = trace.traceEvents
+    .filter((e) => e.name === 'FireIdleCallback' && e.ph === 'X')
+    .map((e) => (e.dur ?? 0) / 1000)
+  expect(idle.length).toBeGreaterThan(0)
+  expect(idle.filter((ms) => ms >= 50).length).toBeLessThanOrEqual(2)
+})

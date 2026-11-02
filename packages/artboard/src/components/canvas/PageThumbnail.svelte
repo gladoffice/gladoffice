@@ -4,8 +4,10 @@
   import PageRenderer from './PageRenderer.svelte'
   import { provideStillMedia } from '../../media/playing.svelte'
   import { pageAbove } from '../../utils/geometry'
-  import { untrack } from 'svelte'
-  import { whenIdle } from './frameBatch'
+  import { flushSync, untrack } from 'svelte'
+  import { inView } from '@gladoffice/ui/in-view'
+  import { whenIdleSlices } from './frameBatch'
+  import { countElements, firstElements, sliceDrawer } from './slices'
 
   /** Scaled-down, read-only page preview (pages bar, gallery, export preview) */
   let {
@@ -23,16 +25,36 @@
     targetWidth: number
     class?: string
     number?: number
-    /** drawn when the page is idle (the editor's pages bar and template tiles) */
+    /**
+     * drawn once near the screen, a few elements per idle period, and shown when whole (the
+     * editor's pages bar and template tiles; docs/spec/editors.md, Canvas performance)
+     */
     defer?: boolean
   } = $props()
 
   const scale = $derived(targetWidth / width)
   // it clips at `height`: what lies below is never drawn
   const shown = $derived(pageAbove(page, height))
-  let ready = $state(untrack(() => !defer))
+  /** how many elements are drawn so far (`firstElements`); Infinity: the whole page */
+  let drawn = $state(untrack(() => (defer ? 0 : Infinity)))
+  let near = $state(untrack(() => !defer || typeof IntersectionObserver === 'undefined'))
+  const total = $derived(countElements(shown.elements))
+  const drawnPage = $derived(
+    drawn === Infinity || drawn >= total
+      ? shown
+      : { ...shown, elements: firstElements(shown.elements, drawn) },
+  )
   $effect(() => {
-    if (!ready) return whenIdle(() => (ready = true))
+    if (!near || untrack(() => drawn) === Infinity) return
+    return whenIdleSlices(
+      sliceDrawer(
+        () => total,
+        (n) => {
+          drawn = n >= total ? Infinity : n
+          flushSync()
+        },
+      ),
+    )
   })
   // a thumbnail shows a clip's poster, never a second player
   provideStillMedia()
@@ -47,6 +69,7 @@
 <!-- document content: laid out left-to-right whatever the UI direction -->
 <div
   {@attach ltr}
+  {@attach defer && !near ? inView(() => (near = true), { rootMargin: '200px' }) : undefined}
   class={className}
   style:width="{targetWidth}px"
   style:height="{height * scale}px"
@@ -56,7 +79,15 @@
   style:user-select="none"
   aria-hidden="true"
 >
-  <div style:transform="scale({scale})" style:transform-origin="0 0">
-    {#if ready}<PageRenderer page={shown} {width} {height} {number} />{/if}
+  <!-- a layout boundary (a block, not a flex item): drawing it lays out only the thumbnail -->
+  <div
+    style:transform="scale({scale})"
+    style:transform-origin="0 0"
+    style:width="{width}px"
+    style:height="{height}px"
+    style:contain="strict"
+    style:visibility={drawn === Infinity ? undefined : 'hidden'}
+  >
+    {#if drawn > 0}<PageRenderer page={drawnPage} {width} {height} {number} />{/if}
   </div>
 </div>

@@ -79,9 +79,15 @@ export function inRange(range: string): (codePoint: number) => boolean {
 /**
  * Rules that arrive together go into one new stylesheet per frame. Changing an existing
  * style element reparses its rules and replaces its font faces, forcing earlier text
- * through layout again.
+ * through layout again. In Chromium each new stylesheet of faces lays out the whole page
+ * again too, so a batch also waits a few frames for the face lists still on their way
+ * (families asked for together are declared together).
  */
 let pending: { rules: string[]; done: Promise<void> } | null = null
+/** face lists being fetched (`declare`) */
+let fetching = 0
+/** at most this many frames a batch waits for them */
+const WAIT_FRAMES = 6
 
 /** Add @font-face rules without replacing earlier faces (resolves once declared). */
 export function declareFontFaces(rules: string): Promise<void> {
@@ -95,7 +101,13 @@ export function declareFontFaces(rules: string): Promise<void> {
     done: Promise.resolve(),
   }
   batch.done = new Promise((resolve) => {
+    const frames = typeof requestAnimationFrame === 'function'
+    let waited = 0
     const flush = () => {
+      if (frames && fetching > 0 && ++waited < WAIT_FRAMES) {
+        requestAnimationFrame(flush)
+        return
+      }
       pending = null
       const sheet = document.createElement('style')
       sheet.dataset.gladofficeFonts = ''
@@ -103,7 +115,7 @@ export function declareFontFaces(rules: string): Promise<void> {
       document.head.appendChild(sheet)
       resolve()
     }
-    if (typeof requestAnimationFrame === 'function') requestAnimationFrame(flush)
+    if (frames) requestAnimationFrame(flush)
     else queueMicrotask(flush)
   })
   pending = batch
@@ -112,7 +124,13 @@ export function declareFontFaces(rules: string): Promise<void> {
 
 async function declare(family: string): Promise<void> {
   if (typeof document === 'undefined') return
-  const faces = await familyFaces(family)
+  fetching++
+  let faces: HostedFaces | null
+  try {
+    faces = await familyFaces(family)
+  } finally {
+    fetching--
+  }
   if (!faces) throw new Error(`No faces for ${family}`)
   const slug = HOSTED[family]!.slug
   const rules = faces.faces

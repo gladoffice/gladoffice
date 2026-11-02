@@ -148,6 +148,36 @@ describe('the package', () => {
     expect(requested.every((url) => url.includes('/hosted/inter/faces.json'))).toBe(true)
   })
 
+  it('families asked for together are declared in one stylesheet, their face lists arriving frames apart', async () => {
+    const frames: FrameRequestCallback[] = []
+    vi.stubGlobal('requestAnimationFrame', (f: FrameRequestCallback) => frames.push(f))
+    const serve = globalThis.fetch
+    let release!: () => void
+    const late = new Promise<void>((done) => (release = done))
+    vi.stubGlobal('fetch', async (input: RequestInfo | URL) => {
+      if (String(input).includes('/manrope/')) await late
+      return serve(input)
+    })
+    const sheets = () => document.querySelectorAll('style[data-gladoffice-fonts]')
+    const before = sheets().length
+    const frame = async () => {
+      await new Promise((done) => setTimeout(done, 0))
+      frames.splice(0).forEach((f) => f(0))
+    }
+    const both = Promise.all([ensureFont('Karla'), ensureFont('Manrope')])
+    // Karla's list is in; its stylesheet waits for Manrope's
+    await frame()
+    await frame()
+    expect(sheets().length).toBe(before)
+    release()
+    for (let i = 0; i < 3; i++) await frame()
+    await both
+    expect(sheets().length).toBe(before + 1)
+    const css = sheets()[before]!.textContent!
+    expect(css).toContain('font-family:"Karla"')
+    expect(css).toContain('font-family:"Manrope"')
+  })
+
   it('a WOFF2 GladOffice font becomes subset TrueType bytes at the requested weight', async () => {
     const fontkit = await loadFontkit()
     const [bold] = await okFaces(sfntBytes('Inter', 700, 'Hello'))
