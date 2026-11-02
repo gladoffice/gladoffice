@@ -245,7 +245,7 @@
           </div>
         {/if}
         {#if uses.length}
-          <div class="col-span-2 min-w-0" data-uses>
+          <div class="min-w-0" data-uses>
             <dt class="text-ink-400">{t('Use|what a template is for')}</dt>
             <dd class="flex flex-wrap gap-x-2 font-medium text-ink-800">
               {#each uses as use (use.id)}
