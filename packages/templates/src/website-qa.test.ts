@@ -123,7 +123,7 @@ describe('website QA scan', () => {
       const fade = (id: string) => `{id:"${id}",effect:"scroll-fade",duration:1000,delay:0,kind:"scroll",kf:[{o:0,opacity:1},{o:1,opacity:0.2}]}`
       const url = page(
         'fade',
-        '.sec{position:relative;width:600px;height:200px}.pic{position:absolute;inset:0;background:#345}',
+        '.sec{position:relative;width:100%;height:200px}.pic{position:absolute;inset:0;background:#345}',
         '<section><div data-el-id="bare" class="sec"><div data-el-id="p1" data-el-type="image" class="pic"></div></div>' +
           '<div data-el-id="grounded" class="sec" style="background:#100d10"><div data-el-id="p2" data-el-type="image" class="pic"></div></div>' +
           // a ground shape drawn behind it in the section

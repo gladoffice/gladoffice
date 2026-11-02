@@ -343,7 +343,8 @@ opens every page in headless Chromium:
   not listed) and what runs without end; `picture-box-moves` lists a picture whose own box
   changes while it plays (its zoom must move the picture inside its frame, motion.md 2.4).
 - **Fade to the page** (structure): `fade-reveals-page` lists a picture that covers its
-  section, fades with the scroll and has nothing painted behind it up to the page.
+  section (a frame nearly as wide as the window), fades with the scroll and has nothing
+  painted behind it, in the section or up to the page.
 
 Pages are settled first: scrolled through so entrances start, finite animations run out (then
 jump to their end) and loops pause; the static passes emulate reduced motion. A finding

@@ -778,7 +778,8 @@ export function structureOf() {
       if (!p) continue
       const nb = box(n)
       const pb = box(p)
-      if (overlap(nb, pb) < 0.95 * area(pb)) continue
+      // a section's ground: as wide as the window, nearly
+      if (overlap(nb, pb) < 0.95 * area(pb) || pb.w < 0.9 * innerWidth) continue
       // a ground drawn behind it in the same section (a shape covering the section) is enough
       const before = []
       for (let x = n.previousElementSibling; x; x = x.previousElementSibling) before.push(x)
