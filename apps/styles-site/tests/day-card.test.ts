@@ -114,6 +114,21 @@ describe('the card’s calendars', () => {
     ])
   })
 
+  it('the Hebrew, Persian, Indian and Islamic months are named, never numbered', () => {
+    // Chinese, Japanese and Korean number these months in Intl: the English month name instead
+    for (const lang of ['zh', 'zh-TW', 'ja', 'ko', 'en', 'fr', 'de']) {
+      const rows = rowsOf('2026-10-31', lang)
+      // a month name: a word of letters
+      expect(rows.Hebrew, lang).toMatch(/\p{L}{4,}/u)
+      for (const [label, value] of Object.entries(rows))
+        if (label !== 'Chinese calendar' && label !== 'Japanese era')
+          expect(value, `${lang} ${label}`).not.toMatch(/\d\s*[月월]|^\d+[./]\d+[./]\d+$/)
+    }
+    expect(rowsOf('2026-10-31', 'zh').Hebrew).toBe('5787年 Heshvan 20日')
+    expect(rowsOf('2026-10-31', 'ko')['Persian (Solar Hijri)']).toBe('1405년 Aban 9일')
+    expect(rowsOf('2026-10-31', 'ja')['Indian national (Saka)']).toBe('1948年 Kartika 9日')
+  })
+
   it('the solar term and the Japanese era show only where they apply', () => {
     expect(rowsOf('2026-11-07')['Solar term']).toBe('Start of Winter')
     expect(rowsOf('2026-11-06')['Solar term']).toBeUndefined()

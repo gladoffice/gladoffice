@@ -577,7 +577,10 @@ under 900 px the card sits above the month. 320 px is required, 280 px best effo
      `term<Pinyin>`; from the solar-term table), the Umm al-Qura date only within 1937-2077
      (`dayIslamic`; from the official table, its month named by `Intl`), the Hebrew, Persian
      (Solar Hijri) and Indian national (Saka) dates from the browser's `Intl` (no data
-     shipped; `dayHebrew`, `dayPersian`, `dayIndian`; the era left out, the label says it),
+     shipped; `dayHebrew`, `dayPersian`, `dayIndian`; the era left out, the label says it;
+     the month always by name: where a language numbers it, as Chinese, Japanese and Korean
+     do for these calendars (year 5787, month 02, day 20), the English month name takes its
+     place, with the year and day words of the language around it: Heshvan),
      and in Japanese the Japanese era year (`dayJapanese`, Reiwa 8). The tables come with the
      calendar's data (below);
   3. the other occasions with templates on that day (`dayAlso`; `dayOn` in the default look,
@@ -833,6 +836,7 @@ The calendar's day card (`apps/styles-site/tests/day-card.test.ts`):
 
 - `the card's day is today, the chosen occasion's day, or today in the default look`
 - `the card shows the day in the Chinese, Islamic, Hebrew, Persian and Indian calendars`
+- `the Hebrew, Persian, Indian and Islamic months are named, never numbered`
 - `the solar term and the Japanese era show only where they apply`
 - `the Umm al-Qura date shows only within 1937-2077`
 - `the card lists the other occasions of its day`

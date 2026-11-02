@@ -127,17 +127,35 @@ function lunarText(
   return text
 }
 
-/** a date in an Intl calendar, without its era (the row's label names the calendar) */
+/**
+ * a date in an Intl calendar, without its era (the row's label names the calendar), its month
+ * by name: where the language numbers the month (Chinese, Japanese and Korean do for the
+ * Hebrew, Persian and Indian calendars), the English month name stands in its place
+ */
 function intlDate(lang: string, calendar: string, date: Date): string {
   try {
-    return new Intl.DateTimeFormat(`${lang}-u-ca-${calendar}`, {
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric',
-      timeZone: 'UTC',
-    })
+    const opts = { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' } as const
+    const parts = new Intl.DateTimeFormat(`${lang}-u-ca-${calendar}`, opts)
       .formatToParts(date)
       .filter((p) => p.type !== 'era')
+    const month = parts.find((p) => p.type === 'month')
+    if (month && /\d/.test(month.value)) {
+      const name = new Intl.DateTimeFormat(`en-u-ca-${calendar}`, {
+        month: 'long',
+        timeZone: 'UTC',
+      })
+        .formatToParts(date)
+        .find((p) => p.type === 'month')?.value
+      if (name && !/\d/.test(name)) {
+        const at = parts.indexOf(month)
+        parts[at] = { type: 'month', value: ` ${name} ` }
+        // the month's own counter word (Chinese and Japanese yue, Korean wol) goes with its number
+        const next = parts[at + 1]
+        if (next?.type === 'literal' && /^[月월]/.test(next.value))
+          parts[at + 1] = { ...next, value: next.value.slice(1) }
+      }
+    }
+    return parts
       .map((p) => p.value)
       .join('')
       .replace(/\s{2,}/g, ' ')
