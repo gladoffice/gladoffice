@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { fireEvent } from '@testing-library/dom';
 import { renderSvelte, cleanupSvelte } from './svelte-render';
-import { createComponentProps } from '@gladoffice/ui/svelte/component-props';
 import { watch } from '@/web-svelte/reactive';
 import { afterEach, expect, it, vi } from 'vitest';
 import { flushSync } from 'svelte';
@@ -9,6 +8,9 @@ import SidebarResize from '@/web-svelte/SidebarResize.svelte';
 import { i18next, initI18n } from '@/app/i18n';
 import { viewStore } from '@/app/stores/viewStore';
 import { loadViewPreferences } from '@/app/preferences/view-preferences';
+import { documentStore } from '@/app/stores/documentStore';
+import '../engine/helpers/pdfium';
+import { makeFixture } from '../engine/helpers/fixtures';
 
 afterEach(async () => {
   await cleanupSvelte();
@@ -70,26 +72,25 @@ it('PDF sidebar pointer cancellation restores width and releases its capture', a
 
 it('PDF facing display updates live without replacing the focused control', async () => {
   await initI18n();
-  const { default: ViewControls } = await import('@/web-svelte/ViewControls.svelte');
-  const onFacing = vi.fn();
-  const props = createComponentProps({
-    lang: 'en',
-    night: false,
-    facing: false,
-    disabled: false,
-    onNight: vi.fn(),
-    onFacing,
-  });
-  const view = renderSvelte(ViewControls, props);
+  const { default: StatusBar } = await import('@/app/components/StatusBar.svelte');
+  await documentStore
+    .getState()
+    .openBytes({ name: 'two.pdf', bytes: await makeFixture('two-pages') });
+  viewStore.setState({ facing: false, currentPage: 0 });
+  const view = renderSvelte(StatusBar, {});
   const button = view.getByRole('button', { name: i18next.t('view.facingPages') });
   button.focus();
   fireEvent.click(button);
-  expect(onFacing).toHaveBeenCalledWith(true);
-  flushSync(() => {
-    props.facing = true;
-  });
+  flushSync();
+  expect(viewStore.getState().facing).toBe(true);
   expect(button).toHaveAttribute('aria-pressed', 'true');
   expect(button).toHaveFocus();
+  // the status bar also moves between pages
+  fireEvent.click(view.getByRole('button', { name: i18next.t('status.nextPage') }));
+  flushSync();
+  expect(viewStore.getState().currentPage).toBe(1);
+  expect(view.getByRole('button', { name: i18next.t('status.nextPage') })).toBeDisabled();
+  documentStore.getState().close();
 });
 
 it('PDF sidebar keeps the stored width while its frame has no layout width', async () => {

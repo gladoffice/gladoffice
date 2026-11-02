@@ -16,7 +16,7 @@ import { openFile } from '@/app/hooks/fileActions';
 import { PdfDocument } from '@/engine/pdfium/document';
 import { readAnnotations, ANNOT } from '@/engine/pdfium/annots';
 import { createSelfSignedId } from '@/engine/sign';
-import InsertPagesDialog from '@/app/components/dialogs/InsertPagesDialog.svelte';
+import AddFilesDialog from '@/app/add-files/AddFilesDialog.svelte';
 import CompareDialog from '@/app/components/dialogs/CompareDialog.svelte';
 import MeasureDialog from '@/app/components/dialogs/MeasureDialog.svelte';
 import BatchDialog from '@/app/components/dialogs/BatchDialog.svelte';
@@ -70,26 +70,38 @@ function select(element: HTMLElement, value: string) {
   flushSync(() => fireEvent.change(element, { target: { value } }));
 }
 
-it('PDF insert dialog inserts blank pages and selected file pages with undo', async () => {
-  const close = setup(InsertPagesDialog);
-  input(screen.getByTestId('insert-count'), '2.4');
-  expect(screen.getByTestId('insert-count')).toHaveValue(2);
-  select(screen.getByRole('combobox'), 'letter');
-  click(screen.getByTestId('insert-submit'));
+it('PDF Add files dialog inserts blank pages and chosen file pages with undo', async () => {
+  let close = setup(AddFilesDialog);
+  expect(screen.getByTestId('add-files-empty')).toBeInTheDocument();
+  expect(screen.getByTestId('add-files-submit')).toBeDisabled();
+  click(screen.getByTestId('add-files-blank'));
+  input(screen.getByTestId('add-files-blank-count'), '2.4');
+  expect(screen.getByTestId('add-files-blank-count')).toHaveValue(2);
+  select(screen.getAllByRole('combobox')[0]!, 'letter');
+  click(screen.getByTestId('add-files-submit'));
   await waitFor(() => expect(close).toHaveBeenCalledOnce());
+  // after page 1, the current page, by default
   expect(documentStore.getState().pages).toHaveLength(4);
   expect(documentStore.getState().pages[1]).toMatchObject({ width: 612, height: 792 });
   expect(await undoDocumentOp()).toBe(true);
   expect(documentStore.getState().pages).toHaveLength(2);
-  click(screen.getByRole('radio', { name: i18next.t('dialogs.insert.fromFile') }));
-  expect(screen.getByTestId('insert-submit')).toBeDisabled();
-  openFiles.mockResolvedValue([{ name: 'more.pdf', bytes: await makeFixture('two-pages') }]);
-  click(screen.getByRole('button', { name: 'Browse…' }));
-  await waitFor(() => expect(screen.getByDisplayValue('more.pdf')).toBeInTheDocument());
-  input(screen.getByPlaceholderText(i18next.t('dialogs.insert.allPages')), '2');
-  click(screen.getByText(i18next.t('dialogs.insert.atStart')));
-  click(screen.getByTestId('insert-submit'));
-  await waitFor(() => expect(close).toHaveBeenCalledTimes(2));
+
+  for (const component of mounted.splice(0)) await unmount(component);
+  close = setup(AddFilesDialog);
+  openFiles.mockResolvedValue([
+    { name: 'more.pdf', bytes: await makeFixture('two-pages') },
+    { name: 'notes.zip', bytes: new Uint8Array([1]) },
+  ]);
+  click(screen.getByTestId('add-files-choose'));
+  await waitFor(() => expect(screen.getByText('PDF · 2 pages')).toBeInTheDocument());
+  expect(screen.getByTestId('add-files-skipped')).toHaveTextContent('notes.zip');
+  input(screen.getByTestId('add-files-range'), '5');
+  expect(screen.getByRole('alert')).toHaveTextContent(i18next.t('addFiles.rangeOutside', { count: 2 }));
+  expect(screen.getByTestId('add-files-submit')).toBeDisabled();
+  input(screen.getByTestId('add-files-range'), '2');
+  click(screen.getByTestId('add-files-start'));
+  click(screen.getByTestId('add-files-submit'));
+  await waitFor(() => expect(close).toHaveBeenCalledOnce());
   expect(documentStore.getState().pages).toHaveLength(3);
   expect(documentStore.getState().pages[0]!.width).toBe(842);
   expect(await undoDocumentOp()).toBe(true);

@@ -1,0 +1,93 @@
+// SPDX-License-Identifier: Apache-2.0
+import { afterEach, beforeAll, expect, it, vi } from 'vitest';
+import '../engine/helpers/pdfium';
+import { encryptFixture, makeFixture } from '../engine/helpers/fixtures';
+import { initI18n } from '@/app/i18n';
+import { addFilesActions } from '@/app/add-files/actions';
+import { buildPdf, preparePieces } from '@/app/add-files/build';
+import { addBlank, addFiles, DEFAULT_OPTIONS, updateEntry, type FileEntry } from '@/app/add-files/model';
+import { documentStore } from '@/app/stores/documentStore';
+import { historyStore } from '@/app/stores/historyStore';
+import { uiStore } from '@/app/stores/uiStore';
+import { PdfDocument } from '@/engine/pdfium/document';
+import { isEncrypted } from '@/engine/pdfium/security';
+import { setPlatform, type Platform } from '@/platform';
+
+beforeAll(() => initI18n());
+afterEach(() => documentStore.getState().close());
+
+const platform = (extra: Partial<Platform> = {}): Platform => ({
+  openFiles: async () => [],
+  saveAs: async () => ({ ok: true }),
+  openExternal: async () => {},
+  ...extra,
+});
+
+it('PDF add-files build keeps the list order, ranges and blank pages in a new PDF', async () => {
+  let entries = addFiles(
+    [],
+    [
+      { name: 'two.pdf', bytes: await makeFixture('two-pages') },
+      { name: 'text.pdf', bytes: await makeFixture('text') },
+    ],
+  ).entries;
+  entries = updateEntry<FileEntry>(entries, entries[0]!.id, { range: '2' });
+  entries = addBlank(entries, 2, 'letter');
+  const bytes = await buildPdf(await preparePieces(entries, DEFAULT_OPTIONS));
+  const doc = await PdfDocument.open(bytes);
+  try {
+    expect(doc.pageCount).toBe(4);
+    // page 2 of two.pdf is landscape, then text.pdf, then two Letter pages
+    expect(doc.pageInfo(0).width).toBe(842);
+    expect(doc.pageInfo(1).width).toBe(595);
+    expect(doc.pageInfo(2).width).toBe(612);
+    expect(doc.pageInfo(3).height).toBe(792);
+  } finally {
+    doc.dispose();
+  }
+});
+
+it('PDF add-files build names the file that fails and sends Office files to the shell', async () => {
+  const convertToPdf = vi.fn(async () => makeFixture('two-pages'));
+  setPlatform(platform({ convertToPdf }));
+  const entries = addFiles([], [{ name: 'report.docx', bytes: new Uint8Array([1, 2]) }]).entries;
+  const pieces = await preparePieces(entries, DEFAULT_OPTIONS);
+  expect(convertToPdf).toHaveBeenCalledWith(
+    { name: 'report.docx', bytes: new Uint8Array([1, 2]) },
+    {},
+  );
+  expect(pieces).toEqual([expect.objectContaining({ type: 'pdf', name: 'report.docx' })]);
+
+  setPlatform(platform());
+  await expect(preparePieces(entries, DEFAULT_OPTIONS)).rejects.toThrow(/report\.docx/);
+  const broken = addFiles([], [{ name: 'broken.pdf', bytes: new Uint8Array([1, 2, 3]) }]).entries;
+  await expect(preparePieces(broken, DEFAULT_OPTIONS)).rejects.toThrow(/broken\.pdf/);
+  const locked = addFiles(
+    [],
+    [{ name: 'locked.pdf', bytes: await encryptFixture(await makeFixture('blank'), 'u', 'o') }],
+  ).entries;
+  await expect(preparePieces(locked, DEFAULT_OPTIONS)).rejects.toThrow(/locked\.pdf/);
+  const opened = updateEntry<FileEntry>(locked, locked[0]!.id, { password: 'u' });
+  expect(await preparePieces(opened, DEFAULT_OPTIONS)).toHaveLength(1);
+});
+
+it("PDF Insert adds other files' pages to a password-protected document and keeps its password", async () => {
+  setPlatform(platform());
+  const bytes = await encryptFixture(await makeFixture('two-pages'), 'reader', 'owner');
+  await documentStore.getState().openBytes({ name: 'protected.pdf', bytes }, 'reader');
+  const entries = addBlank(
+    addFiles([], [{ name: 'more.pdf', bytes: await makeFixture('text') }]).entries,
+    1,
+    'current',
+  );
+  expect(await addFilesActions.insert(entries, DEFAULT_OPTIONS, { at: 'after', page: 1 })).toBe(
+    true,
+  );
+  const state = documentStore.getState();
+  expect(state.doc!.pageCount).toBe(4);
+  // the new pages follow page 1; the blank one has the current page's size
+  expect(state.pages.map((page) => page.width)).toEqual([595, 595, 595, 842]);
+  expect(isEncrypted(state.doc!)).toBe(true);
+  expect(historyStore.getState().past).toHaveLength(1);
+  expect(uiStore.getState().busy).toBeNull();
+});

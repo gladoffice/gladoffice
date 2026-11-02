@@ -1,6 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script module lang="ts">
-  import type { IconNode } from 'lucide';
   export function positionPopover(
     panel: HTMLElement,
     at: HTMLElement | { x: number; y: number },
@@ -17,19 +16,13 @@
     panel.style.top = `${Math.max(0, Math.min(at.y, window.innerHeight - panel.offsetHeight))}px`;
   }
 
-  export type ActionMenuEntry =
-    | {
-        label: string;
-        onSelect: () => void;
-        disabled?: boolean;
-        testId?: string;
-        icon?: IconNode;
-      }
-    | 'separator';
+  export type { ActionMenuEntry } from './action-menu-entry';
 </script>
 
 <script lang="ts">
   import { untrack } from 'svelte';
+  import { Check } from 'lucide';
+  import type { ActionMenuEntry } from './action-menu-entry';
   import Icon from './Icon.svelte';
 
   let {
@@ -118,7 +111,8 @@
         {:else}
           <button
             type="button"
-            role="menuitem"
+            role={entry.checked === undefined ? 'menuitem' : 'menuitemcheckbox'}
+            aria-checked={entry.checked}
             tabindex="-1"
             disabled={entry.disabled}
             aria-disabled={entry.disabled || undefined}
@@ -130,8 +124,11 @@
               menu!.hidePopover();
               entry.onSelect();
             }}
-            class="flex w-full cursor-default select-none items-center gap-2 rounded px-2.5 py-1.5 text-left text-[13px] outline-none disabled:text-slate-400 focus:bg-blue-600 focus:text-white"
+            class="flex w-full cursor-pointer select-none items-center gap-2 rounded px-2.5 py-1.5 text-left text-[13px] outline-none disabled:cursor-default disabled:text-slate-400 focus:bg-blue-600 focus:text-white"
           >
+            {#if entry.checked !== undefined}
+              <Icon icon={Check} size={14} class={entry.checked ? '' : 'invisible'} />
+            {/if}
             {#if entry.icon}<Icon icon={entry.icon} size={16} />{/if}
             {entry.label}
           </button>

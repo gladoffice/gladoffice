@@ -51,7 +51,7 @@ unchanged.
 - `PDF narrow bookmark toolbar retains every action without changing the outline`
 - `PDF night display leaves saved bytes and printed page pixels unchanged`
 - `PDF active-tab click collapses and restores the ribbon without losing its command state`
-- `PDF ribbon isolates scrolling tabs from File and collapse controls`
+- `PDF ribbon isolates its tabs from File and collapse controls`
 - `PDF phone tabs and command groups remain reachable before and after resize`
 - `PDF phone ribbon keeps every tab and top-level control reachable without page scroll`
 - `pdf fits a phone and its File menu opens inside the window`

@@ -14,6 +14,7 @@ import { createPdfAgentSurface } from '@/app/ai/agent-surface';
 import { installPdfAgentEntry } from '@/app/components/ai/pdf-agent-entry';
 import { changeLanguage, i18next, initI18n } from '@/app/i18n';
 import { canCreateNewPdf, newBlank, openFile } from '@/app/hooks/fileActions';
+import { addFilesActions } from '@/app/add-files/actions';
 import { documentStore } from '@/app/stores/documentStore';
 import { viewStore } from '@/app/stores/viewStore';
 import { copyReadingPosition, flushReadingPositions } from '@/app/view/reading-position';
@@ -81,12 +82,18 @@ export async function mountEditor(
   const root = mount(App, { target: container });
   // Give the fixed workspace chrome its own task before document initialization.
   await new Promise<void>((resolve) => setTimeout(resolve, 0));
+  let made: { name: string; bytes: Uint8Array } | null = null;
   if (context.file) {
     context.onTitle(context.file.name);
     await openFile({ name: context.file.name, bytes: context.file.bytes.slice() });
   } else {
-    // New PDF from the shell: a blank page to write on (PDF-030)
-    await openFile({ name: i18next.t('app.untitled'), bytes: await createBlankDocument() });
+    // Files dropped on Home's PDF card make the new PDF; otherwise a blank page (PDF-030)
+    const sources = (context as EditorContext & { sources?: OfficeFile[] }).sources;
+    made = sources?.length ? await addFilesActions.fromFiles(sources) : null;
+    if (made) context.onTitle(made.name);
+    await openFile(
+      made ?? { name: i18next.t('app.untitled'), bytes: await createBlankDocument() },
+    );
   }
 
   const onNewShortcut = (event: KeyboardEvent) => {
@@ -150,6 +157,8 @@ export async function mountEditor(
     if (state.file && state.file.name !== previous.file?.name && !adopting)
       context.onTitle(state.file.name);
   });
+  // a PDF made from dropped files exists nowhere yet: closing it asks to save
+  if (made) changed();
   let editorPages = '';
   const stopEditor = editorStore.subscribe((state) => {
     warning.sync();

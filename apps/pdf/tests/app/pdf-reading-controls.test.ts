@@ -5,6 +5,7 @@ import '../engine/helpers/pdfium';
 import { fireEvent, waitFor, within } from '@testing-library/dom';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import Ribbon from '@/app/components/ribbon/Ribbon.svelte';
+import StatusBar from '@/app/components/StatusBar.svelte';
 import PageStage from '@/app/components/stage/PageStage.svelte';
 import { viewStore } from '@/app/stores/viewStore';
 import { documentStore } from '@/app/stores/documentStore';
@@ -42,7 +43,7 @@ it('PDF night display leaves saved bytes and printed page pixels unchanged', asy
   const bytes = doc.save();
   const pixels = renderPage(doc, 0, { scale: 0.2 }).data;
   const history = historyStore.getState().past;
-  renderSvelte(Ribbon, {});
+  renderSvelte(StatusBar, {});
   renderSvelte(PageStage, {});
   const view = within(document.body);
   fireEvent.click(view.getByRole('button', { name: i18next.t('view.night') }));
@@ -59,7 +60,7 @@ it('PDF night display leaves saved bytes and printed page pixels unchanged', asy
 
 it('PDF active-tab click collapses and restores the ribbon without losing its command state', async () => {
   const view = renderSvelte(Ribbon, {});
-  const command = view.getByTestId('zoom-in');
+  const command = view.getByTestId('tool-hand');
   const home = view.getByRole('tab', { name: 'Home' });
   fireEvent.click(home);
   flushSync();
@@ -69,11 +70,11 @@ it('PDF active-tab click collapses and restores the ribbon without losing its co
   fireEvent.click(view.getByRole('button', { name: i18next.t('view.expandRibbon') }));
   flushSync();
   await waitFor(() => expect(view.getByRole('tabpanel')).toBeVisible());
-  expect(view.getByTestId('zoom-in')).toBe(command);
+  expect(view.getByTestId('tool-hand')).toBe(command);
   fireEvent.click(home);
   flushSync();
   fireEvent.click(view.getByRole('tab', { name: 'Review' }));
   flushSync();
   expect(view.getByRole('tabpanel')).toBeVisible();
-  expect(view.getByText('Sticky note')).toBeVisible();
+  expect(view.getByText('Comment')).toBeVisible();
 });

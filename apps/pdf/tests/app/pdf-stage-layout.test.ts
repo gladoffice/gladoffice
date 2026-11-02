@@ -6,7 +6,7 @@ import { fireEvent, waitFor, within } from '@testing-library/dom';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import PageStage from '@/app/components/stage/PageStage.svelte';
 import CommentedPageStage from '@/app/components/stage/CommentedPageStage.svelte';
-import Ribbon from '@/app/components/ribbon/Ribbon.svelte';
+import StatusBar from '@/app/components/StatusBar.svelte';
 import StatusBar from '@/app/components/StatusBar.svelte';
 import { documentStore } from '@/app/stores/documentStore';
 import { viewStore } from '@/app/stores/viewStore';
@@ -73,7 +73,7 @@ afterEach(async () => {
 });
 
 it('PDF facing controls keep second-page rectangle tools and navigation on their own page', async () => {
-  renderSvelte(Ribbon, {});
+  renderSvelte(StatusBar, {});
   renderSvelte(PageStage, {});
   const view = within(document.body);
   fireEvent.click(view.getByRole('button', { name: i18next.t('view.facingPages') }));

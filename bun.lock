@@ -191,6 +191,7 @@
         "html2canvas": "1.4.1",
         "i18next": "^26.4.2",
         "lucide": "^1.48.0",
+        "marked": "^17.0.6",
         "node-forge": "^1.4.0",
         "pkijs": "3.4.1",
         "quickjs-emscripten-core": "0.32.0",
