@@ -3196,6 +3196,36 @@ loads the engine once, on first use`. End to end (`e2e/web/design-panel.spec.ts`
 template's design restores it in one undo step`, `change layout from the Design panel opens
 the templates`.
 
+### Start blank in a style (Design and Slides)
+
+Owner decision, 2026-11-02: the one place a whole style still dresses a document (Changing
+design items above retired it for documents being edited). A blank document the app starts
+from the style site's Start blank in this style (shell.md, Deep links: `?format=&style=`)
+opens already in the style, as its starting state: nothing to undo, and the first save asks
+where, as for any new document.
+
+- **The blank.** The editor's own blank of the format's size and kind (`DesignBlank` with
+  `style`), its first page on the Title Slide layout as a new presentation's is, whatever the
+  kind: the empty title and subtitle placeholders show the style's fonts and colours.
+- **The style.** The host's design service dresses it (`DesignService.startBlank(doc, style)`,
+  `packages/artboard/src/restyle/service.ts`; artboard never imports stylepick): the engine
+  adapter (`apps/web/src/stylepick-engine.ts`, `styleBlank`) reads the style's own option of
+  every item from its bucket (`stylePath`, stylepick.md 5.8.13), each option's values
+  (`optionPath`), and calls the engine's `styleBlank`: places for the style's ornaments, then
+  the whole style written as `applyStyle` writes it (the page's ground, the texture, the
+  ornaments, the placeholders' fonts and colours, the design record of its eight design items,
+  the colour scheme, and a deck's theme). The Design panel then shows those items as the
+  document's own.
+- **Failure.** A style the data does not know, or data that cannot be read, leaves the plain
+  blank (no notice).
+- **Acceptance**: `a blank document takes the whole style: ground, texture, ornaments, fonts
+and colours`, `the ornaments go where the style has pieces: corners first, then a frame, an
+edge or a divider`, `a style's bucket names its own option of every item`
+  (`packages/stylepick/tests/engine-blank.test.ts`); end to end
+  `/new?format=poster&style= opens a blank poster in the style` (`e2e/web/deep-links.spec.ts`)
+  and the style site's `Start blank → poster opens a blank poster in the style's palette and
+fonts` (`e2e/styles-site/styles-site.spec.ts`).
+
 ### Design panel (Design and Slides)
 
 The left rail's **Design** panel (after Templates; a bottom tab on phones), shown when the

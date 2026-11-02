@@ -62,7 +62,7 @@ const startupShowcase = showcaseRoute(startupRoute)
 const startupMusicLibrary = musicLibraryParams(location.hash) !== undefined
 // a new link makes a document once the session is back (shell.md, New links)
 // a deep link's template wins over a new link's kind: one document, never two
-const startupNew = deepLink.template ? undefined : newRoute(startupRoute)
+const startupNew = deepLink.template || deepLink.format ? undefined : newRoute(startupRoute)
 // Strings load before anything renders; English needs no extra request.
 applyDocumentLanguage(await setLanguage(deepLink.lang ?? resolveLanguage()))
 mount(App, { target: document.querySelector('#app')! })
@@ -150,13 +150,18 @@ void restoreSession(
     startupShowcase ||
     startupMusicLibrary ||
     startupNew ||
-    deepLink.template
+    deepLink.template ||
+    deepLink.format
     ? 'home'
     : startupRoute,
 ).then(() => {
   if (startupNew) void import('./lib/new-link.svelte').then((m) => m.openNewLink(startupNew.target))
   const template = deepLink.template
   if (template) void import('./lib/new-link.svelte').then((m) => m.openTemplateLink(template))
+  // a blank format (in a style), unless a template was named: one document, never two
+  const { format, style } = deepLink
+  if (format && !template)
+    void import('./lib/new-link.svelte').then((m) => m.openFormatLink(format, style))
   if (startupShowcase)
     void import('./lib/showcase').then((m) => m.openMotionShowcase(startupShowcase.key))
 })

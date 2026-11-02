@@ -33,6 +33,11 @@ export function lazyDesignService(load: () => Promise<DesignEngine>): DesignServ
       if (!engine.scheme) throw new Error('the design engine has no colour schemes')
       return engine.scheme(doc)
     },
+    startBlank: async (doc, style) => {
+      const engine = await get()
+      if (!engine.styleBlank) throw new Error('the design engine has no whole styles')
+      return engine.styleBlank(doc, style)
+    },
   }
 }
 

@@ -106,6 +106,8 @@ export interface DesignBlank {
   height: number
   name?: string
   kind?: 'deck' | 'site' | 'app' | 'design'
+  /** a visual style the blank starts in (shell.md, Deep links: Start blank in a style) */
+  style?: string
 }
 
 export interface EditorSaveOptions {

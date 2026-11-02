@@ -138,7 +138,8 @@ export interface ArtboardEditorContext extends EditorContext {
    */
   template?: string
   /** When `file` and `template` are absent: size, name and kind of the blank design */
-  blank?: { width: number; height: number; name?: string; kind?: DocKind }
+  /** a new blank's size, name and kind, and the style it starts in (editors.md, Start blank in a style) */
+  blank?: { width: number; height: number; name?: string; kind?: DocKind; style?: string }
 }
 
 export interface ArtboardEditorHandle extends EditorHandle {
@@ -313,13 +314,19 @@ async function openDesign(context: ArtboardEditorContext): Promise<ArtboardDocum
   const blank = context.blank ?? DEFAULT_BLANK
   const doc = createDocument(blank)
   if (blank.kind) doc.kind = blank.kind
-  // a new presentation starts on a Title Slide, as PowerPoint's does
-  if (blank.kind === 'deck') {
+  // a new presentation starts on a Title Slide, as PowerPoint's does; so does a blank in a
+  // style, whose title and subtitle show its fonts (docs/spec/editors.md, Start blank in a style)
+  if (blank.kind === 'deck' || blank.style) {
     const title = layoutsOf(doc).find((l) => l.id === 'title-slide')
     if (title) {
       doc.pages[0]!.elements = layoutElements(title)
       doc.pages[0]!.layout = title.id
     }
+  }
+  if (blank.style && context.design?.startBlank) {
+    // a style that cannot be applied leaves the plain blank
+    const styled = await context.design.startBlank(doc, blank.style).catch(() => undefined)
+    if (styled) return styled.doc
   }
   return doc
 }

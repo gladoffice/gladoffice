@@ -35,3 +35,27 @@ it('the address loses lang and template and keeps its route and other parameters
   expect(addressWithoutDeepLink('https://gladoffice.com/?a=1')).toBeUndefined()
   expect(addressWithoutDeepLink('https://gladoffice.com/#/home')).toBeUndefined()
 })
+
+it('a format parameter names a blank format, and a style the style it starts in', () => {
+  expect(readDeepLink('?format=poster&style=art-deco&lang=fr')).toEqual({
+    format: 'poster',
+    style: 'art-deco',
+    lang: 'fr',
+  })
+  expect(readDeepLink('?format=Social-Post')).toEqual({ format: 'social-post' })
+  // an unknown format is ignored, and so is a style without a format
+  expect(readDeepLink('?format=sculpture&style=art-deco')).toEqual({})
+  expect(readDeepLink('?style=art-deco')).toEqual({})
+  // a style that is not a style id is left out; the blank stays
+  for (const style of ['', 'Art Deco', '../x', 'a--b', '-a'])
+    expect(readDeepLink(`?format=doc&style=${encodeURIComponent(style)}`), style).toEqual({
+      format: 'doc',
+    })
+  expect(readDeepLink('?format=toString')).toEqual({})
+})
+
+it('the address loses format and style too', () => {
+  expect(
+    addressWithoutDeepLink('https://gladoffice.com/?format=poster&style=art-deco&a=1#/home'),
+  ).toBe('/?a=1#/home')
+})
