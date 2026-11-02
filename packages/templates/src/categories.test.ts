@@ -27,4 +27,10 @@ describe('template categories', () => {
     expect(TEMPLATE_INDEX.filter((t) => !ids.has(t.category))).toEqual([])
     expect(categoryLabel('poster')).toBe('Poster')
   })
+
+  it('the quote category has its own key, apart from the quotation-mark shape', () => {
+    expect(categoryLabel('quote')).toBe('Quote|template category')
+    expect(en[categoryLabel('quote') as keyof typeof en]).toBeDefined()
+    expect(en.Quote).toBe('Quote')
+  })
 })

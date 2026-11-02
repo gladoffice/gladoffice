@@ -1,0 +1,62 @@
+---
+// SPDX-License-Identifier: Apache-2.0
+// One template card of In GladOffice (TemplateGrid.astro; docs/spec/styles-site.md, Template
+// cards): the card links the template's preview, its Use link (a sibling) the template itself.
+import {
+  categoryLabel,
+  previewLink,
+  templateName,
+  thumbReady,
+  thumbUrl,
+  useLink,
+  type SiteLang,
+} from '../lib/data'
+import type { TemplateCard } from '../lib/types'
+import { fill, stringsFor } from '../lib/strings'
+
+interface Props {
+  lang: SiteLang
+  t: TemplateCard
+}
+const { lang, t } = Astro.props
+const s = stringsFor(lang)
+const name = templateName(t, lang)
+const category = categoryLabel(t.category, lang)
+const tall = t.height > t.width * 1.15
+---
+
+<li class={tall ? 'tall' : 'wide'}>
+  <article class="template-card">
+    <a
+      class="template-link"
+      href={previewLink(t.id, lang)}
+      target="_blank"
+      rel="noopener noreferrer"
+      title={s.templatePreview}
+      aria-label={`${fill(s.templateCardPreview, { name, category })} (${s.newTab})`}
+    >
+      <span class="template-thumb">
+        {thumbReady(t.id) ? (
+          <img src={thumbUrl(t.id)} alt="" loading="lazy" decoding="async" width={t.width} height={t.height} />
+        ) : (
+          <span class="template-blank" aria-hidden="true">{name}</span>
+        )}
+      </span>
+      <span class="template-name">{name}</span>
+    </a>
+    <p class="template-meta">
+      <span class="template-category">{category}</span>
+      <a
+        class="template-use"
+        href={useLink(t.id, lang)}
+        target="_blank"
+        rel="noopener noreferrer"
+        title={s.useTemplate}
+        aria-label={`${fill(s.useTemplateNamed, { name })} (${s.newTab})`}
+        data-template={t.id}
+      >
+        {s.useShort}
+      </a>
+    </p>
+  </article>
+</li>

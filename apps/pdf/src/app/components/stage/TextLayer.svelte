@@ -11,6 +11,11 @@
   import { protectActions } from '@/app/protect/protectActions';
   import { capturePdfAgentSelection } from '../ai/pdf-agent-entry';
   import PdfSelectionAiHost from '../ai/PdfSelectionAiHost.svelte';
+  import ActionMenu from '@/web-svelte/ActionMenu.svelte';
+  import { t } from '@/web-svelte/reactive';
+  import { imagePlacements } from '@/engine/convert/extractImages';
+  import { hitImage } from '@/app/view/image-selection';
+  import { convertActions } from '@/app/convert/convertActions';
 
   const MARKUP_SUBTYPE: Record<string, 9 | 10 | 11 | 12> = {
     highlight: ANNOT.HIGHLIGHT,
@@ -79,11 +84,58 @@
     annotationStore.getState().setTextSelection({ pageIndex, start, count });
   };
 
+  /** The Select tool picks the image under the pointer when there is no text there. */
+  const pickImage = (e: MouseEvent & { currentTarget: HTMLDivElement }): boolean => {
+    const doc = displayedDocument;
+    if (tool !== 'select' || !doc || doc.isDisposed) return false;
+    const r = e.currentTarget.getBoundingClientRect();
+    const p = deviceToPage(doc, pageIndex, e.clientX - r.left, e.clientY - r.top, zoom);
+    const hit = hitImage(imagePlacements(doc, pageIndex), p);
+    annotationStore
+      .getState()
+      .setImageSelection(
+        hit ? { pageIndex, objectIndex: hit.objectIndex, bounds: hit.bounds, revision } : null,
+      );
+    return hit !== null;
+  };
+  let imageMenu = $state<ActionMenu>();
+  const onContextMenu = (e: MouseEvent & { currentTarget: HTMLDivElement }) => {
+    if (!pickImage(e)) return;
+    e.preventDefault();
+    annotationStore.getState().setTextSelection(null);
+    rects = [];
+    const at = { x: e.clientX, y: e.clientY };
+    // Where the menu comes on press, the release would light-dismiss it at once.
+    if (e.buttons)
+      window.addEventListener('pointerup', () => setTimeout(() => imageMenu?.open(at)), {
+        once: true,
+      });
+    else imageMenu?.open(at);
+  };
+  const imageSelection = $derived(annotation.current.imageSelection);
+  const imageRect = $derived(
+    imageSelection?.pageIndex === pageIndex &&
+      imageSelection.revision === revision &&
+      displayedDocument &&
+      !displayedDocument.isDisposed
+      ? rectToDevice(displayedDocument, pageIndex, imageSelection.bounds, zoom)
+      : null,
+  );
+
   const onPointerDown = (e: PointerEvent & { currentTarget: HTMLDivElement }) => {
     if (e.button !== 0) return;
     gesture = { document: displayedDocument, sourceGeneration, revision, pageRevision };
     if (!currentDocument()) return;
     const i = indexAt(e);
+    if (i < 0 && pickImage(e)) {
+      // an image is only chosen, never dragged
+      gesture = null;
+      anchor = null;
+      rects = [];
+      annotationStore.getState().setTextSelection(null);
+      return;
+    }
+    annotationStore.getState().setImageSelection(null);
     // A press beside the text still starts a drag: the anchor becomes the
     // first character the pointer reaches.
     anchor = i;
@@ -153,6 +205,7 @@
   onpointerdown={onPointerDown}
   onpointermove={onPointerMove}
   onpointerup={onPointerUp}
+  oncontextmenu={onContextMenu}
   onpointercancel={() => {
     anchor = null;
     gesture = null;
@@ -162,6 +215,41 @@
 >
   {#if tool === 'select'}
     <PdfSelectionAiHost {pageIndex} rects={showRects} {zoom} />
+  {/if}
+  {#if imageRect && imageSelection}
+    <div
+      class="pointer-events-none absolute"
+      data-testid={`image-selection-${pageIndex}`}
+      style:left={`${imageRect.left}px`}
+      style:top={`${imageRect.top}px`}
+      style:width={`${imageRect.width}px`}
+      style:height={`${imageRect.height}px`}
+      style:outline="2px solid var(--pdf-selection-outline)"
+      style:background="color-mix(in srgb, var(--pdf-selection-outline) 12%, transparent)"
+    ></div>
+  {/if}
+  {#if tool === 'select'}
+    <ActionMenu
+      bind:this={imageMenu}
+      entries={[
+        {
+          label: t('view.copyImage'),
+          testId: 'image-copy',
+          onSelect: () => {
+            const image = annotationStore.getState().imageSelection;
+            if (image) void convertActions.copyImage(image.pageIndex, image.objectIndex);
+          },
+        },
+        {
+          label: t('view.saveImageAs'),
+          testId: 'image-save-as',
+          onSelect: () => {
+            const image = annotationStore.getState().imageSelection;
+            if (image) void convertActions.saveImage(image.pageIndex, image.objectIndex);
+          },
+        },
+      ]}
+    />
   {/if}
   {#each showRects as r, i (i)}
     <div

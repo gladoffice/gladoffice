@@ -158,10 +158,14 @@ describe('the batch 1 effects', () => {
     // colour in: from grey
     expect(at('colour-in', 0).gray).toBe(1)
     expect(at('colour-in', 0, { params: { from: 'sepia' } }).sepia).toBe(1)
-    // Ken Burns: pushed in half way, back at the end, its box kept
-    const kb = at('ken-burns', 7000)
+    // Ken Burns: pushed in half way, back at the end; the picture moves inside its frame, its
+    // box stays where it is (docs/spec/motion.md, 2.4)
+    const kbBox = at('ken-burns', 7000)
+    expect(kbBox.scale ?? 1).toBe(1)
+    const { el: kbEl, p: kbPage } = one('ken-burns')
+    const kb = samplePage(kbPage, 7000, CTX).get(`${kbEl.id}@picture`)!
     expect(kb.scale).toBeCloseTo(1.08, 3)
-    expect(Math.min(...kb.inset!)).toBeGreaterThanOrEqual(0)
+    expect(kb.inset).toBeUndefined()
     // block slam: from beyond the nearer page edge
     expect(at('block-slam', 0).x).toBe(-1000)
     // grid slide: one twelfth of the page, clipped to its box

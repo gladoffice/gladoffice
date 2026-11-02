@@ -20,6 +20,7 @@ import { composerNames } from '../src/composers'
 import { readRegistry } from './composers'
 import { readIndex, writeIndex } from './library-files'
 import { PACKAGE } from './names'
+import { partNames } from './part-names'
 
 export const CLASSICAL_SOURCE = '../music-library/classical'
 
@@ -29,7 +30,12 @@ export interface ClassicalMeta extends PieceMeta {
   composer?: string
   /** the `.gladmusic` path under the classical source folder */
   from: string
-  /** track id → the name the library shows (presentation only; Classical pieces, Track names) */
+  /**
+   * track id → the name the library shows where the source's name says nothing of the part
+   * (presentation only; Classical pieces, Track names), or a name chosen on purpose that the
+   * part-name rules never rewrite (the Canon's "Piano (Violin I)"); every other track is
+   * named by `partNames`
+   */
   trackNames?: Record<string, string>
   /** section id → the name the library shows (presentation only, as `trackNames`) */
   sectionNames?: Record<string, string>
@@ -63,9 +69,9 @@ interface Presentation {
 }
 
 /**
- * The score with `trackNames`, `sectionNames` and `key` applied; each must be in the
- * record's `presentation` with the source's old name (and a key with why), so the record
- * shows it is not a note change.
+ * The score with its tracks named by their parts (`partNames`), `trackNames`, `sectionNames`
+ * and `key` applied; each of the last three must be in the record's `presentation` with
+ * the source's old name (and a key with why), so the record shows it is not a note change.
  */
 export function renameTracks(doc: MusicDoc, meta: ClassicalMeta, record: unknown): MusicDoc {
   const listed = (record as { presentation?: Presentation[] }).presentation ?? []
@@ -89,13 +95,19 @@ export function renameTracks(doc: MusicDoc, meta: ClassicalMeta, record: unknown
         `${meta.id}: the record's presentation does not list key ${doc.global.key} → "${meta.key}" with why`,
       )
   }
-  if (!meta.trackNames && !meta.sectionNames && meta.key === undefined) return doc
+  // a trackNames override is chosen on purpose: the part-name rules never rewrite it
+  const parts = partNames(
+    doc.tracks.map((track) => {
+      const fixed = meta.trackNames?.[track.id]
+      return fixed !== undefined
+        ? { name: fixed, preset: track.instrument.preset, fixed: true }
+        : { name: track.name, preset: track.instrument.preset }
+    }),
+  )
   return {
     ...doc,
     ...(meta.key !== undefined ? { global: { ...doc.global, key: meta.key } } : {}),
-    tracks: doc.tracks.map((track) =>
-      meta.trackNames?.[track.id] ? { ...track, name: meta.trackNames[track.id]! } : track,
-    ),
+    tracks: doc.tracks.map((track, i) => ({ ...track, name: parts[i]! })),
     sections: doc.sections.map((section) =>
       meta.sectionNames?.[section.id]
         ? { ...section, name: meta.sectionNames[section.id]! }

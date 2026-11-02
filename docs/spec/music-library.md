@@ -137,13 +137,36 @@ record, the file `meta.source.record` links to. Ids start with `classical-`
 - **Unchanged.** The mix (presets, gain, pan, reverb send, master) is kept as the
   owner approved it; the score is only normalised (title set, `serialize`). Neither
   near-duplicate detection nor renaming applies; a name already taken is an error.
-- **Track and section names.** `trackNames` and `sectionNames` in the meta (id → name)
-  rename tracks and sections for presentation only; notes and mix stay as they are.
-  Every rename is listed in the repair record's `presentation`, with the old and new
-  name, so the record shows it is not a note change. The Canon's first track, Violin I
-  played on piano, shows as "Piano (Violin I)" and its one section, "Canon in D
-  restored" in the restoration, as "Canon" (owner, 2026-10-25); the other parts keep
-  their names.
+- **Track and section names.** A track is named by its part ("Violin I", "Cello",
+  "Flute", "Soprano", "Right hand"), never by the instrument that plays it, which the
+  instrument setting shows (owner rule, 2026-11-02). `partNames`
+  (`scripts/part-names.ts`) derives the names from the source's mechanically: score part
+  names in any language become the standard English part ("Violino I." → "Violin I",
+  "Kontrabass" → "Double bass", "바이올린, 1st Violins" → "Violin I"); LilyPond staff and
+  voice ids name a keyboard part's hands ("up:", "rh", "upper", "treble" → "Right hand",
+  "downII" → "Left hand 2"); a keyboard part's staves ("Piano 1", "Piano 2") are "Right
+  hand" and "Left hand" (an organ's third "Pedal") when it is the piece's only piano,
+  harpsichord or organ part, else they carry the part ("Harp right hand", "Piano II
+  left hand"); transpositions, tunings and counts go ("Bb Clarinet 1" → "Clarinet 1",
+  "Timpani in D, A" → "Timpani", "2 Oboes" → "Oboe") unless two parts of one name differ
+  only by them ("Clarinet in A", "Clarinet in B♭"); other parts of one name are numbered
+  I, II, III; "Bass" is a voice only beside other voices, an orchestral "Basso" stays.
+  `trackNames` and `sectionNames` in the meta (id → name) rename where the source's name
+  says nothing of the part (a General MIDI program name, "one:" to "fourteen:", a hymn's
+  "upper" and "lower" staves: "Soprano and alto", "Tenor and bass"); notes and mix stay
+  as they are. Every such rename is listed in the repair record's `presentation`, with
+  the old and new name and why, so the record shows it is not a note change. A
+  `trackNames` override is also how a name is chosen on purpose, and the part-name rules
+  never rewrite or number it (`partNames` keeps a track marked `fixed` as it is, and a
+  name of the form "Piano (Violin I)", a part played on another instrument, stays). The
+  Canon's first track, the Violin I part played on piano, is "Piano (Violin I)" and its
+  one section, "Canon in D restored" in the restoration, is "Canon" (owner, 2026-10-25;
+  the 2026-11-02 pass had wrongly made it "Violin I", restored the same day). The 2026-11-02 pass
+  renamed 924 tracks in 226 pieces; every renamed piece's score and arranged output are
+  identical apart from the names (`classical tracks are named by their parts, never by
+the instrument that plays them`, `every classical track name is a part name, and only
+names changed (owner, 2026-11-02)`). The editor shows the standard part names in the
+  interface language (music.md, Tracks in the panel).
 - **Names (owner, 2026-10-27).** Every classical piece uses its best-known name.
   A famous popular name comes first, followed by an em dash and the formal work:
   "Ode to Joy — Symphony No. 9, Op. 125, IV", "Air on the G String — Orchestral
@@ -603,6 +626,44 @@ Acceptance (`packages/music-library/tests/reorchestrate.test.ts`):
 - `re-orchestration balances transient-heavy solo piano using only track gains`
 - `the catalogue matches every score and re-orchestrated tracks fit their ranges`
 
+### Track names after re-orchestration
+
+Owner decision, 2026-11-02: the generator named its tracks for the eleven synth
+stand-ins, and re-orchestration gave many of them a real instrument, so 8 tracks named
+"Low strings" play finger bass and 11 named "Felt kick" a cajón. A track whose name
+mentions an instrument or sound its preset is not is renamed;
+`nameTracksByInstrument` (`scripts/instrument-names.ts`) decides it from the name and
+the preset alone. Each instrument word ("strings", "kick", "electric piano", "bell",
+"organ", "reed", "synth", a regional instrument the registry lacks such as "bouzouki"
+or "bodhrán") lists the presets that play it: "strings" are bowed, plucked or struck
+strings, never an electric or synth bass, a choir or a wind; "bell" is a bell, a
+glockenspiel, a celesta, a music box, a vibraphone, a triangle or a gong, never a
+wooden marimba; a regional instrument fits the presets that stand in for it
+(re-orchestration's approximations). A word with "-like" or "-style" names an
+approximation and always fits; a stand-in's track keeps its name. A name that means
+more than its instrument keeps it whatever plays it (owner, 2026-11-02): a named part
+of an mbira or gamelan piece ("Kushaura — warm electric tines", "Kendang pulse / kick",
+"Middle bell / balungan"), a rhythm pattern ("Son clave"), a clap ("Palm clap",
+"Handclap snare"); and another track named as context ("Fiddle beside the whistle",
+"joining the duet") is not the track's own instrument. The new name is
+short and one the editor translates (music.md, Tracks in the panel): "Bass" for a bass
+instrument or a part the name calls a bass, else the preset's own label ("Cajón",
+"Congas", "Shaker", "Choir", "Marimba", "Electric piano", "String section"), "Guitar"
+for the guitars, "Kick", "Snare" and "Hat" for the acoustic kit. Tracks renamed alike in
+one piece are numbered in track order ("Piano 1", "Piano 2"), from 2 when a kept track
+already has the name. Notes, instruments, mix and every other name stay; a second pass
+changes nothing. The re-orchestration runner applies it to every piece it writes, so a
+new run keeps the names consistent; `bun scripts/track-names.ts --write` applies it
+to the library and writes `packages/music-library/TRACK-NAMES.md`, every rename with its
+old and new name and the words its preset does not play. The 2026-11-02 pass renamed
+1,088 tracks in 657 pieces; each renamed piece's score and arranged output are
+identical apart from the names.
+
+Acceptance (`packages/music-library/tests/instrument-names.test.ts`):
+
+- `a track is renamed when its name mentions an instrument its preset is not`
+- `every re-orchestrated library track name fits its instrument, and only names changed (owner, 2026-11-02)`
+
 ## Re-balance for the compressed master
 
 Owner decision, 2026-10-25: the master's gentle compressor ([music.md](music.md) → Master
@@ -650,6 +711,9 @@ Classical pieces (`packages/music-library/tests/classical.test.ts`):
 - `the Canon is a strict canon over the ground except its final cadence`
 - `the Canon's harpsichord bass is the ground except its muted bars and the final cadence`
 - `the Canon is Canon in D, its section Canon and its piano track keeps Violin I in its name`
+- `a deliberate trackNames override survives the part-name rules`
+- `classical tracks are named by their parts, never by the instrument that plays them`
+- `every classical track name is a part name, and only names changed (owner, 2026-11-02)`
 
 Composer names (`packages/music-library/tests/composers.test.ts`):
 

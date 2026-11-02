@@ -14,25 +14,106 @@ import { viewStore } from '@/app/stores/viewStore';
 describe('Ribbon', () => {
   beforeAll(() => initI18n());
 
-  it('renders the Nitro-style tabs and switches on click', () => {
+  it('PDF ribbon tabs are Home, Pages, Convert, Edit, Review, Forms and Protect', () => {
+    viewStore.setState({ tab: 'home', tool: 'hand', ribbonCollapsed: false });
     renderSvelte(Ribbon, {});
-    for (const label of ['Home', 'Convert', 'Review', 'Forms', 'Protect', 'Page Layout']) {
-      expect(screen.getByRole('tab', { name: label })).toBeInTheDocument();
-    }
+    expect(screen.getAllByRole('tab').map((tab) => tab.textContent)).toEqual([
+      'Home',
+      'Pages',
+      'Convert',
+      'Edit',
+      'Review',
+      'Forms',
+      'Protect',
+    ]);
     expect(screen.getByRole('button', { name: 'File' })).toHaveClass(
       'gladoffice-file-menu-trigger',
     );
     fireEvent.click(screen.getByRole('tab', { name: 'Review' }));
     flushSync();
     expect(viewStore.getState().tab).toBe('review');
-    expect(screen.getByText('Sticky note')).toBeInTheDocument();
+    expect(screen.getByText('Comment')).toBeInTheDocument();
+    // the panel never scrolls vertically; groups collapse instead
+    expect(screen.getByTestId('ribbon-panel')).toHaveClass('overflow-y-hidden');
   });
 
-  it('PDF ribbon isolates scrolling tabs from File and collapse controls', () => {
+  it('PDF Home groups are Browse with Search, Pages, Create, Export, Edit, Markup and Fill & sign', () => {
+    viewStore.setState({ tab: 'home', tool: 'hand', ribbonCollapsed: false });
+    renderSvelte(Ribbon, {});
+    const panel = screen.getByTestId('ribbon-panel');
+    const labels = [...panel.querySelectorAll('button')].map((b) => b.textContent?.trim());
+    expect(labels).not.toContain('Type Text');
+    expect(labels).not.toContain('Find');
+    for (const label of ['Hand', 'Select', 'Zoom', 'Highlight', 'Comment', 'Pen', 'Fill', 'Sign'])
+      expect(labels).toContain(label);
+    for (const label of ['Insert', 'Rotate', 'Delete', 'Combine files', 'Compress', 'To Word'])
+      expect(labels).toContain(label);
+    expect(screen.getByTestId('home-find')).toHaveTextContent('Search');
+    // Search is Browse's last button
+    expect(
+      [...panel.querySelector('[data-ribbon-group="Browse"]')!.querySelectorAll('button')]
+        .map((b) => b.textContent?.trim())
+        .at(-1),
+    ).toBe('Search');
+    expect(screen.getByTestId('home-edit')).toHaveTextContent('Edit');
+    const groups = [...panel.querySelectorAll('[data-ribbon-group]')].map(
+      (g) => (g as HTMLElement).dataset.ribbonGroup,
+    );
+    expect(groups).toEqual([
+      'Browse',
+      'Pages',
+      'Create',
+      'Export',
+      'Edit',
+      'Markup',
+      'Fill & sign',
+    ]);
+    // every large button is the same width and shows its full name as a tip
+    for (const button of panel.querySelectorAll<HTMLElement>('[data-ribbon-group] button')) {
+      expect(button).toHaveClass('w-16');
+      expect(button.dataset.tip).toBe(button.textContent?.trim());
+    }
+    // Home › Edit opens the Edit tab, as choosing the tab does
+    fireEvent.click(screen.getByTestId('home-edit'));
+    flushSync();
+    expect(viewStore.getState().tab).toBe('edit');
+  });
+
+  it('PDF Pages tab groups add, adjust and lay out pages', () => {
+    viewStore.setState({ tab: 'pages', tool: 'hand', ribbonCollapsed: false });
+    renderSvelte(Ribbon, {});
+    const groups = [...screen.getByTestId('ribbon-panel').querySelectorAll('[data-ribbon-group]')];
+    expect(groups.map((g) => (g as HTMLElement).dataset.ribbonGroup)).toEqual([
+      'Add & remove',
+      'Adjust',
+      'Layout',
+      'Header, footer & watermark',
+      'Navigation',
+      'Optimize',
+    ]);
+    expect(groups[0]).toHaveTextContent(/Insert.*Delete.*Extract.*Replace/);
+    expect(groups[1]).toHaveTextContent(/Rotate.*Crop.*Split.*Reverse/);
+    expect(groups[2]).toHaveTextContent(/Page size.*N-up.*Split into grid/);
+  });
+
+  it('PDF Convert tab keeps only PDF to other formats, OCR and Extract', () => {
+    viewStore.setState({ tab: 'convert', tool: 'hand', ribbonCollapsed: false });
+    renderSvelte(Ribbon, {});
+    const panel = screen.getByTestId('ribbon-panel');
+    expect(screen.queryByTestId('convert-html')).toBeNull();
+    expect(screen.queryByTestId('convert-from-images')).toBeNull();
+    expect(
+      [...panel.querySelectorAll('[data-ribbon-group]')].map(
+        (g) => (g as HTMLElement).dataset.ribbonGroup,
+      ),
+    ).toEqual(['From PDF', 'OCR', 'Extract']);
+  });
+
+  it('PDF ribbon isolates its tabs from File and collapse controls', () => {
     viewStore.setState({ tab: 'home', tool: 'edit', ribbonCollapsed: false });
     renderSvelte(Ribbon, {});
     const strip = screen.getByRole('tablist');
-    expect(strip).toHaveClass('min-w-0', 'overflow-x-auto');
+    expect(strip).toHaveClass('min-w-0', 'overflow-hidden');
     for (const tab of screen.getAllByRole('tab')) {
       expect(strip).toContainElement(tab);
       expect(tab).toHaveClass('shrink-0', 'whitespace-nowrap');
@@ -45,9 +126,9 @@ describe('Ribbon', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Collapse ribbon' }));
     flushSync();
     expect(viewStore.getState().ribbonCollapsed).toBe(true);
-    fireEvent.click(screen.getByRole('tab', { name: 'Page Layout' }));
+    fireEvent.click(screen.getByRole('tab', { name: 'Pages' }));
     flushSync();
-    expect(viewStore.getState().tab).toBe('layout');
+    expect(viewStore.getState().tab).toBe('pages');
     expect(viewStore.getState().ribbonCollapsed).toBe(false);
   });
 

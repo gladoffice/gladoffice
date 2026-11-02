@@ -437,6 +437,13 @@ a.create-card:focus-visible {
   outline: 2px solid var(--gladoffice-focus);
   outline-offset: 3px;
 }
+/* files dragged over the PDF card (docs/spec/shell.md, Home › PDF card drop) */
+a.create-card.drop-target {
+  border-color: var(--file-color);
+  outline: 2px dashed var(--accent);
+  outline-offset: 3px;
+  background: var(--accent-soft);
+}
 .card-heading {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
@@ -920,20 +927,10 @@ a.card-templates {
 .recent-file-date {
   text-align: end;
 }
-.home-footer {
-  display: flex;
-  justify-content: center;
-  gap: 20px;
+/* the site footer (src/site-footer.css) at Home's end */
+#home-panel > .site-footer {
   margin-top: 28px;
-  font-size: 12px;
-}
-.home-footer a {
-  color: var(--text-secondary);
-  text-decoration: none;
-}
-.home-footer a:hover {
-  color: var(--text);
-  text-decoration: underline;
+  padding-bottom: 8px;
 }
 .editor-panel,
 .editor-frame,

@@ -45,6 +45,10 @@ it('the Use titles name GladOffice untranslated', async () => {
     const dictionary = (await import(`../src/i18n/${lang}.ts`)).default as Record<string, string>
     expect(dictionary.useTemplate, lang).toContain('GladOffice')
     expect(dictionary.useWebsiteTemplate, lang).toContain('GladOffice')
+    // Start blank in this style: every format's full name, and the section's heading
+    for (const [key, text] of Object.entries(dictionary).filter(([k]) => /^start[A-Z]/.test(k)))
+      if (key !== 'startBlankHeading') expect(text, `${lang} ${key}`).toContain('GladOffice')
+    expect(dictionary.inGladOffice, lang).toContain('GladOffice')
   }
 })
 
@@ -70,8 +74,11 @@ it('the occasion strings put the colon and the quotes as each language writes th
     expect(dictionary.occasionStyle, lang).toMatch(COLON[lang]!)
     expect(dictionary.occasionInUse, lang).toMatch(END_COLON[lang] ?? /[^\s:：]:$/)
     if (QUOTED[lang]) expect(dictionary.occasionShort, lang).toBe(QUOTED[lang])
-    for (const key of ['occasionPreview', 'occasionUse'])
+    expect(dictionary.occasionTemplateIn, lang).toMatch(END_COLON[lang] ?? /[^\s:：]:$/)
+    for (const key of ['occasionTemplateIn', 'occasionPreviewNamed', 'occasionUseNamed']) {
       expect(dictionary[key], `${lang} ${key}`).toContain('GladOffice')
+      expect(dictionary[key], `${lang} ${key}`).toContain('{name}')
+    }
     // CJK: no space beside the full-width punctuation or the name
     if (['zh', 'zh-TW', 'ja'].includes(lang))
       for (const [key, text] of Object.entries(dictionary).filter(([k]) =>

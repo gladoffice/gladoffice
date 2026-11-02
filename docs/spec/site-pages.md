@@ -50,7 +50,9 @@ dialog in the page language and open it in place on a plain click`.
   in docs/spec/shell.md.
   The bar fits phones and both text directions. Content follows the bar directly,
   with the Privacy update date (`PRIVACY_UPDATED`, never the build date) formatted
-  for the page language. There is no site navigation footer.
+  for the page language. After the content every page, 404 included, ends with the site
+  footer (shell.md, Site footer): the logo, Styles, About, Privacy, Licenses and GitHub,
+  with the current page's link marked `aria-current="page"` (owner decision, 2026-11-02).
 - **Links.** Inside the site, links are relative. External links lead to
   Cloudflare's privacy policy, the GitHub repository (and its source folders),
   the LibreOffice source we built from, `mailto:contact@gladoffice.com` and, on
@@ -62,7 +64,8 @@ dialog in the page language and open it in place on a plain click`.
   and `rel="noopener noreferrer"`, including the GitHub control, translated
   placeholders and the Licences name-to-URL map. Only text links in page content
   have a small inline SVG external-link icon after their content (`currentColor`,
-  `aria-hidden="true"`); top-bar icon links keep their single existing icon. Every
+  `aria-hidden="true"`); top-bar icon links keep their single existing icon, and the
+  footer's GitHub link stays text. Every
   external link has the localized accessible description "opens in a new tab". Link colours
   inherit the page's theme tokens. Same-origin and `mailto:` links keep their
   existing navigation. This also applies to every localized 404 page.
@@ -186,8 +189,8 @@ recipes were analysed from references kept outside the repository. Thank the sco
 sources (OpenScore, PDMX, Mutopia and those in NOTICE). Exported MP3, WAV, FLAC, M4A,
 PDF/PNG/SVG scores and videos fall under the additional permission.
 
-Credits name GenOffice (Apache-2.0, Genspark), PDFium, PDF.js, HarfBuzz, QuickJS and
-Tesseract. The PDF and design editors are GladOffice code (Apache-2.0), with no separate
+Credits name GenOffice (Apache-2.0, Genspark), PDFium, PDF.js, HarfBuzz, QuickJS,
+Tesseract, and ONNX Runtime and U²-Net (Remove Background, editors.md). The PDF and design editors are GladOffice code (Apache-2.0), with no separate
 internal-project attribution in public notices, READMEs or generated licence files. Links
 lead to `licenses/LICENSE`, `licenses/NOTICE` and `licenses/THIRD-PARTY-NOTICES.txt`.
 Source offers link to the MPL-2.0 MTX decoder's `packages/pptx-engine/src/vendor/mtx`
@@ -267,7 +270,9 @@ Unit (`apps/web/tests/site-pages.test.ts`):
 - `the site CSP allows the exact theme and language scripts without arbitrary inline scripts`
 - `static pages share Home's top bar, icons and translated theme controls`
 - `the static top bar markup equals the shared component server render`
-- `static pages put current-page navigation before the language button without an AI control or footer`
+- `static pages put current-page navigation before the language button without an AI control`
+- `static pages end with the site footer in the page language with the current page marked`
+- `the static pages and the style site share one footer with the same links in every language`
 - `the head script applies the saved or system theme before the body and toggles persistently`
 - `the theme toggle works when storage is unavailable`
 - `all static page external links open safely in a new tab`

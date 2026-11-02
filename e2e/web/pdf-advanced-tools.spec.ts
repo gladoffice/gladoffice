@@ -9,6 +9,9 @@ import { renderPage } from '../../apps/pdf/src/engine/pdfium/render'
 import { editor, fallbackFileApis, saveDownload } from './helpers'
 import { inspectPdf, openPdf, samplePdf } from './pdf-helpers'
 
+// The ribbon shows every group at this width; narrower, groups fold into menus.
+test.use({ viewport: { width: 1920, height: 1080 } })
+
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
   await page.goto('/')
@@ -18,7 +21,7 @@ test('pdf Bates numbering and comparison expose saved and original differences',
   page,
 }, info) => {
   const frame = await openPdf(page)
-  await frame.getByTestId('tab-layout').click()
+  await frame.getByTestId('tab-pages').click()
   await frame.getByTestId('layout-bates').click()
   await frame.getByLabel('Prefix', { exact: true }).fill('CASE-')
   await frame.getByTestId('bates-submit').click()
@@ -64,7 +67,7 @@ test('pdf calibrated measurements save annotations and labels', async ({ page },
 
 test('pdf batch exports sequential Bates files and a report', async ({ page }) => {
   const frame = await openPdf(page)
-  await frame.getByTestId('tab-convert').click()
+  await frame.getByTestId('tab-pages').click()
   await frame.getByTestId('convert-batch').click()
   const chooser = page.waitForEvent('filechooser')
   await frame.getByTestId('batch-choose').click()
@@ -96,16 +99,24 @@ test('pdf HTML conversion paginates without executing scripts or requesting exte
     if (r.url().includes('html-test.invalid')) external.push(r.url())
   })
   const frame = await openPdf(page)
-  await frame.getByTestId('tab-convert').click()
-  await frame.getByTestId('convert-html').click()
-  await frame
-    .getByTestId('html-source')
-    .fill(
+  // HTML comes in through Home › Combine files, as a new PDF of its own
+  await frame.getByTestId('home-combine').click()
+  const dialog = frame.getByTestId('add-files-dialog')
+  await dialog.getByTestId('add-files-remove').click()
+  const chooser = page.waitForEvent('filechooser')
+  await dialog.getByTestId('add-files-choose').click()
+  await (
+    await chooser
+  ).setFiles({
+    name: 'page.html',
+    mimeType: 'text/html',
+    buffer: Buffer.from(
       '<style>h1{color:rgb(200,0,0)} .next{break-before:page}</style><h1>FIRST PAGE</h1><p>Offline document</p><div class="next"><h1>SECOND PAGE</h1></div><script>parent.htmlExecutedForTest=true</script><img src="https://html-test.invalid/a.png"><p style="background-image:url(https://html-test.invalid/b.png)">END</p>',
-    )
-  await frame.getByTestId('html-convert').click()
+    ),
+  })
+  await dialog.getByTestId('add-files-submit').click()
   await expect(page.locator('.tab')).toHaveCount(2)
-  await expect(frame.getByTestId('html-dialog')).toHaveCount(0)
+  await expect(frame.getByTestId('add-files-dialog')).toHaveCount(0)
   expect(
     await frame
       .locator('body')

@@ -20,6 +20,8 @@ export interface LensPlan {
   d: number
   /** 1: the lens drifts by itself (the loop trigger); else it follows the pointer */
   loop?: 1
+  /** the periods the drift plays (a bounded loop, docs/spec/motion.md, 1.5); absent: endless */
+  n?: number
 }
 
 export interface LensRuntime {
@@ -188,7 +190,7 @@ export function artboardLens(
         typeof mark.animate === 'function'
           ? mark.animate([{ opacity: 1 }, { opacity: 1 }], {
               duration: plan.d,
-              iterations: Infinity,
+              iterations: plan.n || Infinity,
               delay: -local,
             })
           : null

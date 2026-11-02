@@ -18,6 +18,8 @@ export interface ShaderPlan {
   st: number
   /** the period, ms */
   d: number
+  /** the periods it plays (a bounded loop, docs/spec/motion.md, 1.5); absent: endless */
+  r?: number
   /** the noise domain's offset from the element's id */
   sd: [number, number]
   /** the outline the canvas is clipped to (px), when the shape is not a rectangle */
@@ -163,7 +165,7 @@ export function artboardShader(): ShaderRuntime {
       // the clock: an animation that changes nothing, timed as the step
       const clock = canvas.animate([{ opacity: 1 }, { opacity: 1 }], {
         duration: plan.d,
-        iterations: Infinity,
+        iterations: plan.r || Infinity,
         delay: -local,
       })
       if (paused) clock.pause()
@@ -206,7 +208,7 @@ export function artboardShader(): ShaderRuntime {
         raf = 0
         if (dead) return
         const t = clock.currentTime
-        if (t === null || clock.playState === 'idle') return stop()
+        if (t === null || clock.playState === 'idle' || clock.playState === 'finished') return stop()
         const n = local + Number(t)
         // at most 30 frames a second, none off screen or in a hidden tab
         const hidden = typeof document !== 'undefined' && document.hidden

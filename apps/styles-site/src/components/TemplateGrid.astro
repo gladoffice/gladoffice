@@ -1,20 +1,18 @@
 ---
 // SPDX-License-Identifier: Apache-2.0
-// Every template that lists the style (docs/spec/styles-site.md, Style page): the same
-// place and behaviour on every page. A card opens the template's preview in the app; its Use
-// link, a sibling above the card's stretched link, opens the template itself.
-import {
-  TEMPLATES_BY_ID,
-  categoryLabel,
-  previewLink,
-  templateName,
-  thumbReady,
-  thumbUrl,
-  useLink,
-  type SiteLang,
-  type Style,
-} from '../lib/data'
-import { fill, plural, stringsFor } from '../lib/strings'
+// In GladOffice (docs/spec/styles-site.md, Style page): every template that lists the style,
+// then the formats a blank document starts in, in this style. The same place and behaviour on
+// every page. A card opens the template's preview in the app; its Use link, a sibling above the
+// card's stretched link, opens the template itself; a format opens a blank in the style. The
+// templates come in groups by category, in a fixed order, ten at most for presentation and
+// website and five for the rest, the categories with one template in a last group, Other.
+import { TEMPLATES_BY_ID, categoryLabel, templateName, type SiteLang, type Style } from '../lib/data'
+import { encodeGalleryFilters } from '../../../../packages/artboard/src/gallery/galleryUrl'
+import { FORMATS, startBlankLink } from '../lib/formats'
+import { fill, formatStrings, plural, stringsFor } from '../lib/strings'
+import { templateGroups } from '../lib/template-groups'
+import GladMark from './GladMark.svelte'
+import TemplateCardItem from './TemplateCardItem.astro'
 
 interface Props {
   lang: SiteLang
@@ -22,6 +20,12 @@ interface Props {
 }
 const { lang, style } = Astro.props
 const s = stringsFor(lang)
+const styleName = style.names[lang]
+const formats = FORMATS.map((id) => ({
+  id,
+  href: startBlankLink(id, style.id, lang),
+  ...formatStrings(s, id),
+}))
 const cards = style.templates
   .map((id) => TEMPLATES_BY_ID.get(id))
   .filter((t) => t !== undefined)
@@ -31,59 +35,75 @@ const cards = style.templates
       a.category.localeCompare(b.category) ||
       templateName(a, lang).localeCompare(templateName(b, lang), lang),
   )
+/** by category, singles in Other, each group in the gallery's order (Templates in this style) */
+const groups = templateGroups(cards, lang)
+/** the app gallery with the style, and a category if any (shell.md, Gallery addresses) */
+const galleryLink = (category?: string) =>
+  `/?lang=${lang}#/templates?${encodeGalleryFilters({ category, style: style.id })}`
 ---
 
-<section class="templates" aria-labelledby="templates-heading">
+<section class="templates" aria-labelledby="in-gladoffice">
+  <h2 id="in-gladoffice"><GladMark />{s.inGladOffice}</h2>
   <header class="templates-head">
-    <h2 id="templates-heading">{s.templatesHeading}</h2>
+    <h3 id="templates">{s.templatesInStyle}</h3>
     <p class="templates-count">{plural(s, lang, 'templates', cards.length)}</p>
   </header>
   {cards.length === 0 && <p class="templates-none">{s.noTemplates}</p>}
-  <ul class="template-cards">
-    {
-      cards.map((t) => {
-        const name = templateName(t, lang)
-        const category = categoryLabel(t.category, lang)
-        const tall = t.height > t.width * 1.15
+  {
+    groups ? (
+      groups.map((g) => {
+        const name = g.category ? categoryLabel(g.category, lang) : s.templateGroupOther
+        const id = `tg-${g.category ?? 'other'}`
         return (
-          <li class={tall ? 'tall' : 'wide'}>
-            <article class="template-card">
-              <a
-                class="template-link"
-                href={previewLink(t.id, lang)}
-                target="_blank"
-                rel="noopener noreferrer"
-                title={s.templatePreview}
-                aria-label={`${fill(s.templateCardPreview, { name, category })} (${s.newTab})`}
-              >
-                <span class="template-thumb">
-                  {thumbReady(t.id) ? (
-                    <img src={thumbUrl(t.id)} alt="" loading="lazy" decoding="async" width={t.width} height={t.height} />
-                  ) : (
-                    <span class="template-blank" aria-hidden="true">{name}</span>
-                  )}
-                </span>
-                <span class="template-name">{name}</span>
+          <section class="template-group" aria-labelledby={id}>
+            <h4 class="template-group-head" id={id}>
+              {name} <span class="template-group-count">{g.count.toLocaleString(lang)}</span>
+            </h4>
+            <ul class="template-cards">
+              {g.cards.map((t) => (
+                <TemplateCardItem lang={lang} t={t} />
+              ))}
+            </ul>
+            {g.count > g.cards.length && (
+              <a class="template-all" href={galleryLink(g.category)}>
+                {g.category
+                  ? fill(s.seeAllTemplates, { count: g.count.toLocaleString(lang), category: name })
+                  : fill(s.seeAllStyleTemplates, { count: cards.length.toLocaleString(lang) })}
               </a>
-              <p class="template-meta">
-                <span class="template-category">{category}</span>
-                <a
-                  class="template-use"
-                  href={useLink(t.id, lang)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  title={s.useTemplate}
-                  aria-label={`${fill(s.useTemplateNamed, { name })} (${s.newTab})`}
-                  data-template={t.id}
-                >
-                  {s.useShort}
-                </a>
-              </p>
-            </article>
+            )}
+          </section>
+        )
+      })
+    ) : (
+      <ul class="template-cards">
+        {cards.map((t) => (
+          <TemplateCardItem lang={lang} t={t} />
+        ))}
+      </ul>
+    )
+  }
+  {cards.length > 0 && <p class="note templates-note">{s.templatesNote}</p>}
+  <h3 id="start-blank" class="blank-heading">{s.startBlankHeading}</h3>
+  <ul class="blank-formats" aria-labelledby="start-blank">
+    {
+      formats.map((f) => {
+        const named = fill(f.named, { style: styleName })
+        return (
+          <li>
+            <a
+              class="blank-format"
+              href={f.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              title={named}
+              aria-label={`${named} (${s.newTab})`}
+              data-format={f.id}
+            >
+              {f.label}
+            </a>
           </li>
         )
       })
     }
   </ul>
-  {cards.length > 0 && <p class="note templates-note">{s.templatesNote}</p>}
 </section>

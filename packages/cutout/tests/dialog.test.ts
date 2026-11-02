@@ -1,0 +1,148 @@
+// SPDX-License-Identifier: Apache-2.0
+// @vitest-environment jsdom
+// Remove Background's shared dialog (docs/spec/editors.md, Remove Background).
+import { fireEvent, render } from '@testing-library/svelte'
+import { flushSync, tick } from 'svelte'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+
+const subject = vi.hoisted(() => ({
+  findSubject: vi.fn(),
+  isStored: vi.fn(async () => false),
+}))
+vi.mock('../src/client', () => subject)
+
+import RemoveBackgroundDialog from '../src/RemoveBackgroundDialog.svelte'
+
+/** pictures load when the test says so; each is 4 × 2, white on the left, red on the right */
+let loading: { onload: (() => void) | null; onerror: (() => void) | null; src: string }[] = []
+const pixels = () => {
+  const data = new Uint8ClampedArray(4 * 2 * 4).fill(255)
+  for (const p of [2, 3, 6, 7]) data.set([255, 0, 0, 255], p * 4)
+  return data
+}
+let read: ReturnType<typeof vi.fn>
+
+beforeEach(() => {
+  loading = []
+  vi.stubGlobal(
+    'Image',
+    class {
+      naturalWidth = 4
+      naturalHeight = 2
+      onload: (() => void) | null = null
+      onerror: (() => void) | null = null
+      crossOrigin = ''
+      src = ''
+      constructor() {
+        loading.push(this)
+      }
+    },
+  )
+  vi.stubGlobal(
+    'ImageData',
+    class {
+      constructor(
+        public data: Uint8ClampedArray,
+        public width: number,
+        public height: number,
+      ) {}
+    },
+  )
+  read = vi.fn(() => ({ data: pixels() }))
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({
+    drawImage() {},
+    getImageData: read,
+    putImageData() {},
+  } as never)
+  vi.spyOn(HTMLCanvasElement.prototype, 'toDataURL').mockReturnValue('data:image/png;base64,CUT')
+})
+
+afterEach(() => {
+  vi.unstubAllGlobals()
+  vi.restoreAllMocks()
+  subject.findSubject.mockReset()
+  document.body.replaceChildren()
+})
+
+function open() {
+  const onDone = vi.fn()
+  const view = render(RemoveBackgroundDialog, {
+    src: 'data:image/png;base64,AA==',
+    lang: () => 'en',
+    onDone,
+  })
+  flushSync()
+  return { onDone, view }
+}
+
+it('a picture that loads after the dialog closed is not read', () => {
+  const { view } = open()
+  expect(loading).toHaveLength(1)
+  view.unmount()
+  loading[0]!.onload?.()
+  expect(read).not.toHaveBeenCalled()
+})
+
+it('one-click remove is the default and starts at once, then Apply hands back the cut-out', async () => {
+  let progress: (loaded: number, total: number) => void = () => {}
+  let found: (mask: Uint8ClampedArray) => void = () => {}
+  subject.findSubject.mockImplementation((_pixels, onProgress) => {
+    progress = onProgress
+    return new Promise((resolve) => (found = resolve))
+  })
+  const { onDone } = open()
+  const one = document.querySelector('[data-cutout-method="subject"]')!
+  expect(one.getAttribute('aria-checked')).toBe('true')
+  expect(one.textContent).toBe('One-click remove')
+  loading[0]!.onload?.()
+  flushSync()
+  expect(subject.findSubject).toHaveBeenCalledTimes(1)
+  const apply = document.querySelector<HTMLButtonElement>('[data-cutout-apply]')!
+  expect(apply.disabled).toBe(true)
+  // the first use downloads the model, with its size and progress
+  progress(40, 100)
+  await tick()
+  expect(document.querySelector('[data-cutout-first-use]')?.textContent).toMatch(
+    /^Downloads about 5 MB, once$/,
+  )
+  expect(document.body.textContent).toContain('Downloading… 40%')
+  progress(100, 100)
+  found(new Uint8ClampedArray([0, 0, 255, 255, 0, 0, 255, 255]))
+  await tick()
+  await tick()
+  expect(apply.disabled).toBe(false)
+  await fireEvent.click(apply)
+  expect(onDone).toHaveBeenCalledTimes(1)
+  const result = onDone.mock.calls[0]![0]
+  expect(result.dataUrl).toBe('data:image/png;base64,CUT')
+  // the white left half is gone, the red right half kept
+  expect([...result.pixels.data].filter((_, i) => i % 4 === 3)).toEqual([
+    0, 0, 255, 255, 0, 0, 255, 255,
+  ])
+})
+
+it('By color removes the corner colour without the model, and Cancel gives nothing', async () => {
+  subject.findSubject.mockReturnValue(new Promise(() => {}))
+  const { onDone } = open()
+  await fireEvent.click(document.querySelector('[data-cutout-method="colour"]')!)
+  loading[0]!.onload?.()
+  flushSync()
+  expect(subject.findSubject).not.toHaveBeenCalled()
+  expect(document.querySelector('[data-cutout-tolerance]')).not.toBeNull()
+  const apply = document.querySelector<HTMLButtonElement>('[data-cutout-apply]')!
+  expect(apply.disabled).toBe(false)
+  await fireEvent.click(document.querySelector('[data-close]')!)
+  expect(onDone).toHaveBeenCalledWith(null)
+})
+
+it('says so when one-click remove cannot run', async () => {
+  subject.findSubject.mockRejectedValue(new Error('no WebAssembly'))
+  open()
+  loading[0]!.onload?.()
+  flushSync()
+  await tick()
+  await tick()
+  expect(document.querySelector('[data-cutout-status]')?.getAttribute('data-cutout-status')).toBe(
+    'failed',
+  )
+})

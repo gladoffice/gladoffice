@@ -26,18 +26,12 @@
       "review": "Controleren",
       "forms": "Formulieren",
       "protect": "Beveiligen",
-      "layout": "Pagina-indeling",
+      "pages": "Pagina’s",
       "edit": "Bewerken"
     },
     "groups": {
-      "tools": "Hulpmiddelen",
-      "zoom": "Zoomen",
-      "edit": "Bewerken",
-      "sign": "Ondertekenen",
       "create": "Maken",
       "markup": "Markering",
-      "find": "Zoeken",
-      "toPdf": "Naar PDF",
       "fromPdf": "Uit PDF",
       "ocr": "OCR",
       "extract": "Extraheren",
@@ -54,34 +48,39 @@
       "decorate": "Koptekst, voettekst en watermerk",
       "navigation": "Navigatie",
       "optimize": "Optimaliseren",
-      "formScripts": "Scripts"
+      "formScripts": "Scripts",
+      "browse": "Bladeren",
+      "fillSign": "Invullen en ondertekenen",
+      "export": "Exporteren",
+      "addRemove": "Toevoegen en verwijderen",
+      "adjust": "Aanpassen",
+      "layout": "Indeling"
     },
     "home": {
       "hand": "Hand",
       "select": "Selecteren",
+      "zoom": "Zoom",
       "zoomIn": "Inzoomen",
       "zoomOut": "Uitzoomen",
       "fitWidth": "Paginabreedte",
       "fitPage": "Hele pagina",
       "actualSize": "Werkelijke grootte",
-      "edit": "Bewerken",
-      "editHint": "Tekst en afbeeldingen rechtstreeks bewerken",
-      "typeText": "Tekst typen",
-      "quickSign": "QuickSign",
-      "combine": "Samenvoegen",
-      "toWord": "Naar Word",
       "highlight": "Markeren",
-      "note": "Notitie",
-      "find": "Zoeken"
+      "comment": "Opmerking",
+      "pen": "Pen",
+      "fill": "Invullen",
+      "sign": "Ondertekenen",
+      "combine": "Combineren",
+      "toWord": "Naar Word",
+      "search": "Zoeken"
     },
     "convert": {
-      "fromImages": "Uit afbeeldingen",
       "toWord": "Naar Word",
       "toExcel": "Naar Excel",
       "toPowerPoint": "Naar PowerPoint",
       "toImages": "Naar afbeeldingen",
       "toText": "Naar tekst",
-      "ocr": "OCR",
+      "ocr": "Recognize text",
       "extractImages": "Afbeeldingen extraheren",
       "extractText": "Tekst extraheren"
     },
@@ -90,7 +89,7 @@
       "underline": "Onderstrepen",
       "strikeout": "Doorhalen",
       "squiggly": "Golflijn",
-      "note": "Plaknotitie",
+      "note": "Opmerking",
       "textBox": "Tekstvak",
       "callout": "Tekstballon",
       "rectangle": "Rechthoek",
@@ -99,10 +98,10 @@
       "arrow": "Pijl",
       "polygon": "Veelhoek",
       "polyline": "Polylijn",
-      "pencil": "Potlood",
+      "pencil": "Pen",
       "eraser": "Gum",
       "stamp": "Stempel",
-      "comments": "Opmerkingen",
+      "comments": "Alle opmerkingen",
       "stamps": {
         "approved": "Goedgekeurd",
         "notApproved": "Niet goedgekeurd",
@@ -158,10 +157,40 @@
       "links": "Koppelingen",
       "attachments": "Bijlagen",
       "compress": "Comprimeren",
-      "reverse": "Paginavolgorde omkeren",
-      "pageSize": "Aan papierformaat aanpassen",
+      "reverse": "Omkeren",
+      "pageSize": "Paginaformaat",
       "nup": "Pagina’s per vel",
-      "splitGrid": "In raster splitsen"
+      "splitGrid": "In raster splitsen",
+      "batch": "Batch"
+    },
+    "more": "Meer tabbladen",
+    "hints": {
+      "hand": "Verplaats u door de pagina’s.",
+      "select": "Selecteer tekst en afbeeldingen om te kopiëren.",
+      "zoom": "Zoom in of uit of pas de pagina aan het venster aan.",
+      "highlight": "Markeer tekst.",
+      "comment": "Plaats een opmerking op de pagina.",
+      "pen": "Teken uit de vrije hand op de pagina.",
+      "fill": "Typ in de formuliervelden of ergens op de pagina.",
+      "sign": "Plaats uw handtekening op de pagina.",
+      "insert": "Voeg pagina’s uit bestanden of lege pagina’s in.",
+      "combine": "Maak een nieuwe PDF van PDF’s, afbeeldingen, Office-documenten en meer.",
+      "compress": "Verklein het bestand.",
+      "toWord": "Sla een kopie op als bewerkbaar Word-document.",
+      "search": "Zoek tekst in deze PDF.",
+      "edit": "Bewerk tekst en afbeeldingen op de pagina.",
+      "reverse": "Keer de paginavolgorde om.",
+      "pageSize": "Schaal de pagina’s naar een papierformaat.",
+      "nup": "Druk meerdere pagina’s per vel af.",
+      "splitGrid": "Verdeel elke pagina in een raster van kleinere pagina’s.",
+      "batch": "Pas paginagereedschappen op meerdere PDF’s tegelijk toe.",
+      "ocr": "Maak tekst op gescande pagina’s doorzoekbaar en kopieerbaar.",
+      "delete": "Verwijder de geselecteerde pagina’s.",
+      "extract": "Sla de geselecteerde pagina’s op als nieuwe PDF.",
+      "replace": "Vervang pagina’s door pagina’s uit een andere PDF.",
+      "crop": "Snijd de paginaranden bij.",
+      "split": "Splits het document in meerdere PDF’s.",
+      "rotate": "Draai de geselecteerde pagina’s."
     }
   },
   "panels": {
@@ -193,7 +222,9 @@
     "working": "Bezig…",
     "loadingTextFont": "Tekstlettertype laden…",
     "signed": "Ondertekend",
-    "encrypted": "Beveiligd"
+    "encrypted": "Beveiligd",
+    "previousPage": "Vorige pagina",
+    "nextPage": "Volgende pagina"
   },
   "dialogs": {
     "password": {
@@ -231,23 +262,10 @@
       "color": "Kleur"
     },
     "insert": {
-      "title": "Pagina’s invoegen",
-      "blank": "Lege pagina’s",
-      "fromFile": "Uit een PDF-bestand",
-      "count": "Aantal pagina’s",
       "size": "Paginaformaat",
-      "sizeCurrent": "Zelfde als huidige pagina",
-      "file": "Bestand",
       "noFile": "Geen bestand gekozen",
       "sourcePages": "In te voegen pagina’s",
-      "allPages": "Alle pagina’s",
-      "position": "Positie",
-      "atStart": "Aan het begin",
-      "beforeCurrent": "Vóór pagina {{page}}",
-      "afterCurrent": "Na pagina {{page}}",
-      "atEnd": "Aan het einde",
-      "beforePage": "Vóór pagina",
-      "submit": "Invoegen"
+      "allPages": "Alle pagina’s"
     },
     "delete": {
       "title": "Pagina’s verwijderen",
@@ -470,6 +488,15 @@
       "save": "Opslaan als .txt…",
       "copied": "Tekst naar het klembord gekopieerd."
     },
+    "extractImages": {
+      "title": "Afbeeldingen extraheren",
+      "skipSmall": "Zeer kleine afbeeldingen overslaan (pictogrammen en versieringen)",
+      "dedupe": "Slechts één exemplaar van identieke afbeeldingen behouden",
+      "format": "Formaat",
+      "original": "Oorspronkelijk formaat behouden",
+      "png": "Alles naar PNG converteren",
+      "submit": "Extraheren"
+    },
     "print": {
       "title": "Afdrukken",
       "quality": "Kwaliteit",
@@ -586,7 +613,8 @@
       "height": "Hoogte",
       "lines": "Regels",
       "locked": "Vergrendeld"
-    }
+    },
+    "addText": "Tekst toevoegen"
   },
   "pdfTextEditor": {
     "annotations": {
@@ -607,7 +635,7 @@
       "rotateAllLeft": "Alle pagina’s naar links draaien",
       "insertBefore": "Lege pagina ervoor invoegen",
       "insertAfter": "Lege pagina erna invoegen",
-      "insertFile": "Pagina’s uit bestand invoegen…",
+      "insertFile": "Pagina’s invoegen…",
       "duplicate": "Dupliceren",
       "extract": "Extraheren…",
       "delete": "Verwijderen"
@@ -640,7 +668,7 @@
     "unnamedThread": "Deze geïmporteerde opmerking heeft geen blijvende ID. U kunt deze hier lezen."
   },
   "find": {
-    "placeholder": "Zoeken in document…",
+    "placeholder": "Zoeken in deze PDF…",
     "count": "{{current}} van {{total}}",
     "none": "Geen resultaten",
     "prev": "Vorig resultaat",
@@ -845,14 +873,7 @@
     "download": "ZIP en rapport downloaden"
   },
   "html": {
-    "title": "HTML naar PDF",
-    "help": "Converteer een UTF-8 HTML-bestand of geplakte opmaakcode naar afbeeldingspagina’s, met behoud van de basisindeling, tekststijlen, tabellen en ingesloten PNG/JPEG-afbeeldingen. Scripts en externe bronnen worden weggelaten. De tekst in het resultaat is niet selecteerbaar; voer indien nodig daarna OCR uit. Maximaal 5 MB en 100 pagina’s.",
-    "choose": "HTML-bestand kiezen…",
-    "source": "HTML-bron",
-    "pageSize": "Paginaformaat",
-    "margin": "Marge (pt)",
-    "convert": "PDF maken",
-    "tooLarge": "HTML-invoer mag maximaal 5 MB groot zijn"
+    "tooLarge": "Het bestand is groter dan 5 MB."
   },
   "convert": {
     "pageProgress": "Pagina {{page}} van {{total}}",
@@ -903,6 +924,89 @@
     "facingPages": "Pagina’s naast elkaar",
     "headingOutline": "Koppen",
     "subheadings": "Subkoppen",
-    "pageLabel": "Pagina {{page}}"
+    "pageLabel": "Pagina {{page}}",
+    "copyImage": "Afbeelding kopiëren",
+    "saveImageAs": "Afbeelding opslaan als…",
+    "imageCopied": "Afbeelding naar het klembord gekopieerd."
+  },
+  "ocrBar": {
+    "text": "Deze PDF lijkt gescand, waardoor de tekst nog niet doorzoekbaar of kopieerbaar is.",
+    "action": "Tekst herkennen"
+  },
+  "addFiles": {
+    "titleCreate": "Bestanden combineren tot een PDF",
+    "titleInsert": "Pagina’s invoegen",
+    "addFiles": "Bestanden toevoegen…",
+    "addBlank": "Lege pagina’s toevoegen",
+    "emptyTitle": "Zet hier bestanden neer",
+    "emptyText": "of kies Bestanden toevoegen. U kunt deze typen combineren:",
+    "kinds": {
+      "pdf": "PDF",
+      "image": "Afbeeldingen",
+      "word": "Word",
+      "excel": "Excel",
+      "powerpoint": "PowerPoint",
+      "html": "HTML",
+      "markdown": "Markdown",
+      "blank": "Lege pagina’s"
+    },
+    "pages_one": "{{count}} pagina",
+    "pages_other": "{{count}} pagina’s",
+    "pages_zero": "{{count}} pagina’s",
+    "pages_two": "{{count}} pagina’s",
+    "pages_few": "{{count}} pagina’s",
+    "pages_many": "{{count}} pagina’s",
+    "pagesLater": "Pagina’s worden na de conversie geteld",
+    "range": "Pagina’s",
+    "rangePlaceholder": "Alle pagina’s",
+    "rangeInvalid": "Voer paginanummers en bereiken in, zoals 1-3, 5",
+    "rangeOutside_one": "Dit bestand heeft {{count}} pagina",
+    "rangeOutside_other": "Dit bestand heeft {{count}} pagina’s",
+    "rangeOutside_zero": "Dit bestand heeft {{count}} pagina’s",
+    "rangeOutside_two": "Dit bestand heeft {{count}} pagina’s",
+    "rangeOutside_few": "Dit bestand heeft {{count}} pagina’s",
+    "rangeOutside_many": "Dit bestand heeft {{count}} pagina’s",
+    "password": "Wachtwoord",
+    "passwordNeeded": "Deze PDF is beveiligd. Voer het wachtwoord in.",
+    "passwordWrong": "Onjuist wachtwoord. Probeer het opnieuw.",
+    "thisDocument": "Dit document",
+    "remove": "{{name}} verwijderen",
+    "reorder": "Sleep om de volgorde te wijzigen of druk op Alt+Pijl-omhoog of Alt+Pijl-omlaag",
+    "blankCount": "Aantal pagina’s",
+    "blankSize": "Paginaformaat",
+    "sizeCurrent": "Gelijk aan de huidige pagina",
+    "sizeA4": "A4",
+    "sizeLetter": "Letter",
+    "pictures": "Afbeeldingen",
+    "imagePage": "Paginaformaat",
+    "imageFit": "Aan afbeelding aanpassen",
+    "margin": "Marge (mm)",
+    "webPages": "HTML en Markdown",
+    "paper": "Papier",
+    "position": "Positie",
+    "atStart": "Aan het begin",
+    "atEnd": "Aan het einde",
+    "before": "Vóór pagina",
+    "after": "Na pagina",
+    "total_one": "{{count}} pagina in totaal",
+    "total_other": "{{count}} pagina’s in totaal",
+    "total_zero": "{{count}} pagina’s in totaal",
+    "total_two": "{{count}} pagina’s in totaal",
+    "total_few": "{{count}} pagina’s in totaal",
+    "total_many": "{{count}} pagina’s in totaal",
+    "create": "PDF maken",
+    "insert": "Invoegen",
+    "skipped": "Niet toegevoegd, bestandstype wordt niet ondersteund: {{names}}",
+    "converting": "{{name}} converteren ({{index}} van {{total}})",
+    "combinedName": "Gecombineerd",
+    "insertHere": "Hier pagina’s invoegen",
+    "error": {
+      "file": "Kan {{name}} niet toevoegen. {{reason}}",
+      "noOffice": "Word-, Excel- en PowerPoint-bestanden kunnen hier niet worden geconverteerd.",
+      "outside": "Het paginabereik gaat voorbij de laatste pagina.",
+      "unreadable": "Het bestand is beschadigd of is geen PDF.",
+      "password": "Het bestand is met een wachtwoord beveiligd: voeg het toe via Invoegen en voer daar het wachtwoord in.",
+      "empty": "Er zijn geen pagina’s om toe te voegen."
+    }
   }
 }

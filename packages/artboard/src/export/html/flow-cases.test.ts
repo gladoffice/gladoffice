@@ -123,4 +123,14 @@ describe('the menu button speaks the document’s language', () => {
     const files = await exportHtmlFiles(doc, 'site')
     expect(files.get('index.html') as string).toContain('aria-label="菜单"')
   })
+  it('names the site’s navigation, not a restaurant’s menu (the Menu template category)', async () => {
+    const doc = site([])
+    const text = 'Willkommen in unserem Garten, die Blumen blühen gerade so schön im Frühling.'
+    const link = (id: string) => ({ ...createText({ id, text, role: 'nav' }), link: { page: doc.pages[0]!.id } })
+    const nav = setOverride(group('nav', [link('Home'), link('About')], { autoLayout: al() }), 'tablet', { collapse: true })
+    doc.pages[0]!.elements = [nav, createText({ text })]
+    const html = (await exportHtmlFiles(doc, 'site', { uiLang: 'de' })).get('index.html') as string
+    expect(html).toMatch(/aria-label="[^"]+"/)
+    expect(html).not.toContain('Speisekarte')
+  })
 })

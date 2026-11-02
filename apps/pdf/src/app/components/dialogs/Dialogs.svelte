@@ -5,7 +5,7 @@
   import type { VisualSignatureTarget } from '@/app/forms/signature-placement';
   import ImageToolsHost from './ImageToolsHost.svelte';
   import PageToolsHost from './PageToolsHost.svelte';
-  import InsertPagesDialog from './InsertPagesDialog.svelte';
+  import AddFilesDialog from '@/app/add-files/AddFilesDialog.svelte';
   import DeletePagesDialog from './DeletePagesDialog.svelte';
   import ExtractPagesDialog from './ExtractPagesDialog.svelte';
   import ReplacePagesDialog from './ReplacePagesDialog.svelte';
@@ -27,8 +27,8 @@
   import ToImagesDialog from './ToImagesDialog.svelte';
   import OcrDialog from './OcrDialog.svelte';
   import ExtractTextDialog from './ExtractTextDialog.svelte';
+  import ExtractImagesDialog from './ExtractImagesDialog.svelte';
   import BatesDialog from './BatesDialog.svelte';
-  import HtmlDialog from './HtmlDialog.svelte';
   import BatchDialog from './BatchDialog.svelte';
   import MeasureDialog from './MeasureDialog.svelte';
   import CompareDialog from './CompareDialog.svelte';
@@ -39,12 +39,11 @@
   const close = () => uiStore.getState().closeDialog();
   const dialogs = {
     bates: BatesDialog,
-    html: HtmlDialog,
     batch: BatchDialog,
     measure: MeasureDialog,
     compare: CompareDialog,
     trust: TrustDialog,
-    insertPages: InsertPagesDialog,
+    addFiles: AddFilesDialog,
     deletePages: DeletePagesDialog,
     extractPages: ExtractPagesDialog,
     replacePages: ReplacePagesDialog,
@@ -65,6 +64,7 @@
     toImages: ToImagesDialog,
     ocr: OcrDialog,
     extractText: ExtractTextDialog,
+    extractImages: ExtractImagesDialog,
     print: PrintDialog,
   };
 </script>
@@ -81,7 +81,7 @@
       onClose={close}
       target={dialog.payload?.target as VisualSignatureTarget | undefined}
     />
-  {:else if dialog.kind !== 'combine'}
+  {:else}
     {@const Dialog = dialogs[dialog.kind]}
     <Dialog onClose={close} payload={dialog.payload} />
   {/if}

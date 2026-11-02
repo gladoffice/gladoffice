@@ -89,6 +89,7 @@
     {hint}
   />
 {/snippet}
+<RibbonGroup label={t('forms.fill.group')} icon={TextCursorInput}>
 <FormFillControls
   {...progress}
   canNavigate={progress.allowed}
@@ -118,6 +119,7 @@
       uiStore.getState().toast(result.status === 'complete' ? 'success' : 'info', message);
     })}
 />
+</RibbonGroup>
 <RibbonGroup label={t('ribbon.groups.fields')}>
   {@render btn('field-text', TextCursorInput, t('ribbon.forms.textField'), 'field-text')}
   {@render btn('field-checkbox', SquareCheck, t('ribbon.forms.checkbox'), 'field-checkbox')}

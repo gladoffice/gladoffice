@@ -48,12 +48,25 @@ export function registerAsset(name, file, entry, { force = false, root = ASSETS_
   const manifestPath = join(root, 'manifest.json')
   const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'))
   const full = { ...entry, width: size.width, height: size.height, bytes: file.length }
-  manifest.assets[name] = full
-  manifest.assets = Object.fromEntries(
-    Object.entries(manifest.assets).sort(([a], [b]) => a.localeCompare(b)),
-  )
+  manifest.assets = withRecord(manifest.assets, name, full)
   writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`)
   return full
+}
+
+/**
+ * `assets` with `name` set to `record`, every other record in its place: a name already there
+ * keeps its place; a new one goes before the first name that sorts after it (else at the end),
+ * so writing one record never reorders the manifest.
+ * @param {Record<string, unknown>} assets
+ * @param {string} name
+ * @param {unknown} record
+ */
+export function withRecord(assets, name, record) {
+  if (Object.hasOwn(assets, name)) return { ...assets, [name]: record }
+  const entries = Object.entries(assets)
+  const at = entries.findIndex(([k]) => k.localeCompare(name) > 0)
+  entries.splice(at < 0 ? entries.length : at, 0, [name, record])
+  return Object.fromEntries(entries)
 }
 
 /**

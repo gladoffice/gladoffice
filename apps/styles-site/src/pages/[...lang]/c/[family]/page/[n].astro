@@ -1,0 +1,21 @@
+---
+// SPDX-License-Identifier: Apache-2.0
+// A family's further pages, `/c/<family>/page/<n>` (docs/spec/styles-site.md, Family page).
+import Home from '../../../../../components/Home.astro'
+import { SITE_LANGS, familiesIn, type SiteLang } from '../../../../../lib/data'
+import { pageCount } from '../../../../../lib/urls'
+
+export const getStaticPaths = () =>
+  SITE_LANGS.flatMap((lang) =>
+    familiesIn().flatMap(({ id, count }) =>
+      Array.from({ length: pageCount(count) - 1 }, (_, i) => ({
+        params: { lang: lang === 'en' ? undefined : lang, family: id, n: String(i + 2) },
+        props: { lang, family: id, page: i + 2 },
+      })),
+    ),
+  )
+
+const { lang, family, page } = Astro.props as { lang: SiteLang; family: string; page: number }
+---
+
+<Home lang={lang} page={page} familyId={family} />

@@ -31,6 +31,7 @@ import { PRESETS } from '@gladoffice/music-core'
 import type { Balanced } from './reorchestrate-render'
 import { loadDataFor, setDataSource } from '@gladoffice/music-core/data'
 import { renderScore, secondsAt } from '@gladoffice/music-core'
+import { nameTracksByInstrument } from './instrument-names'
 import { PACKAGE } from './names'
 
 interface Piece {
@@ -130,7 +131,9 @@ for (const failure of failures) console.error(`FAIL ${failure}`)
 if (failures.length) process.exit(1)
 if (!args.includes('--write')) process.exit(0)
 
-function writePiece(piece: Piece, doc: MusicDoc) {
+function writePiece(piece: Piece, mixed: MusicDoc) {
+  // a track whose name mentions an instrument it no longer plays is renamed (Track names after re-orchestration)
+  const doc = nameTracksByInstrument(mixed).doc
   const bytes = serialize(doc)
   writeFileSync(join(output, `pieces/${piece.entry.id}.gladmusic`), bytes)
   piece.entry.bytes = bytes.length

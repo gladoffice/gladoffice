@@ -1,11 +1,13 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   // Home's browser (docs/spec/styles-site.md, Browsing the styles): search, the picker's
-  // filters and pages over `browse-<lang>.json`, the view in the address. It replaces the
-  // static list once its index has loaded; without it the static pages stay. A sub-category
-  // has a page of its own: a view of another one (or none, from a sub-category's page) opens
-  // that page instead of changing this one (Sub-category page).
-  import { onMount, untrack } from 'svelte'
+  // filters and pages over `browse-<lang>.json`, the view in the address. It is drawn on the
+  // server in its final layout, with the page's static list (`children`) as its results, so the
+  // first paint is the page's final layout; once its index has loaded it draws the results of
+  // any other view itself. A family and a
+  // sub-category have a page of their own: a view of another one (or none, from such a page)
+  // opens that page instead of changing this one (Family page, Sub-category page).
+  import { onMount, untrack, type Snippet } from 'svelte'
   import type { OccasionLinks, OccasionStrings } from '../lib/occasion.svelte'
   import OccasionMenu from './OccasionMenu.svelte'
   import {
@@ -19,9 +21,7 @@
     pageOf,
     pagerNumbers,
     pictureAt,
-    rowFamily,
     rowPicture,
-    runs,
     subcategories,
     swatchOf,
     type BrowseDefs,
@@ -47,8 +47,16 @@
     index: string
     search: string
     pictureSites: string[]
-    /** the sub-category this page is (`<family>/<sub>`), or '' for Home */
+    /** the family or sub-category this page is (`<family>`, `<family>/<sub>`), or '' for Home */
     subPage: string
+    /** Home's or the family's page this is (1 on a sub-category's page) */
+    page: number
+    /** each `<family>/<sub>`'s count of styles: the sidebar before the index has loaded */
+    tally: Record<string, number>
+    /** the page's static list and pager: the results while the view is this page's own */
+    children?: Snippet
+    /** the page's heading, over the results column (Layout) */
+    heading?: Snippet
     /** the occasion status and menu beside the search box (Today's style, The occasion menu) */
     occasionStrings: OccasionStrings
     occasionLinks: OccasionLinks
@@ -86,6 +94,10 @@
     search,
     pictureSites,
     subPage,
+    page: staticPage,
+    tally,
+    children,
+    heading,
     occasionStrings,
     occasionLinks,
     strings,
@@ -98,25 +110,38 @@
   let rows = $state.raw<Row[]>([])
   let entries = $state.raw<Entry[] | undefined>(undefined)
   let ready = $state(false)
-  let view = $state<BrowseState>({ page: 1 })
+  /** the view of this static page, as the server drew it */
+  const own = untrack((): BrowseState => {
+    const [family, sub] = subPage.split('/')
+    if (family && sub) return { family, sub, page: 1 }
+    return family ? { family, page: staticPage } : { page: staticPage }
+  })
+  let view = $state<BrowseState>({ ...own })
   let panelOpen = $state(false)
   let top: HTMLElement | undefined = $state()
   let side: HTMLElement | undefined = $state()
 
-  const familyNames = $derived(new Map(defs.families.map((f) => [f.id, f.name])))
   const family = $derived(defs.families.find((f) => f.id === view.family))
+  /** each `<family>/<sub>`'s count: the index's once loaded, else the page's own (the same) */
+  const tallied = $derived.by(() => {
+    if (!ready) return new Map(Object.entries(tally))
+    const out = new Map<string, number>()
+    for (const r of rows) out.set(r[2], (out.get(r[2]) ?? 0) + 1)
+    return out
+  })
+  const total = $derived([...tallied.values()].reduce((a, n) => a + n, 0))
   const counts = $derived.by(() => {
     const out = new Map<string, number>()
-    for (const r of rows) out.set(rowFamily(r), (out.get(rowFamily(r)) ?? 0) + 1)
+    for (const [c, n] of tallied) out.set(c.split('/')[0]!, (out.get(c.split('/')[0]!) ?? 0) + n)
     return out
   })
   /** each family's sub-categories that have styles, with their counts */
   const subsOf = $derived.by(() => {
     const out = new Map<string, ReturnType<typeof subcategories>>()
-    for (const c of subcategories(
-      defs,
-      rows.map((r) => r[2]),
-    ))
+    const each = function* () {
+      for (const [c, n] of tallied) for (let i = 0; i < n; i++) yield c
+    }
+    for (const c of subcategories(defs, each()))
       out.set(c.family, [...(out.get(c.family) ?? []), c])
     return out
   })
@@ -151,21 +176,29 @@
       .map((e) => byId.get(e[0])!)
   })
   const shown = $derived(pageOf(matched, view.page))
-  // a sub-category's page names it: no family heading over its styles
-  const groups = $derived(
-    query || view.sub ? [{ family: '', items: shown.items }] : runs(shown.items, rowFamily),
-  )
+  /** this page's own view: its static list stays (the same styles, nothing redrawn) */
+  const atStatic = $derived(!ready || browseUrl(lang, view) === browseUrl(lang, own))
   /** the filters of the panel: the number on the Filters button */
   const active = $derived(
     [view.era, view.region, view.use, view.complexity].filter((v) => v !== undefined && v !== '')
       .length + AXES.filter((a) => view.mood?.[a]).length,
   )
+  /** before the index has loaded: the static list's count */
+  const listed = $derived(
+    ready
+      ? matched.length
+      : subPage.includes('/')
+        ? (tallied.get(subPage) ?? 0)
+        : subPage
+          ? (counts.get(subPage) ?? 0)
+          : total,
+  )
   const resultCount = $derived(
     fill(
-      new Intl.PluralRules(lang).select(matched.length) === 'one'
+      new Intl.PluralRules(lang).select(listed) === 'one'
         ? strings.results_one
         : strings.results_other,
-      { count: num(matched.length) },
+      { count: num(listed) },
     ),
   )
 
@@ -187,7 +220,7 @@
   /** a new view: page 1 unless only the page changed; one history entry per change */
   function go(next: BrowseState, options: { push?: boolean; scroll?: boolean } = {}) {
     const url = browseUrl(lang, next)
-    // another sub-category, or none from a sub-category's page: that page
+    // another family or sub-category, or none from such a page: that page
     if (pageKey(next) !== subPage) return location.assign(url)
     view = next
     if (next.q) loadSearch()
@@ -219,7 +252,7 @@
   onMount(() => {
     const first = fromAddress()
     openChoices = chooseOpen(readOpen(session), first.family)
-    // an older address with a sub-category in the query: its page
+    // an older address with a family or a sub-category in the query: its page
     if (pageKey(first) !== subPage) return location.replace(browseUrl(lang, first))
     // an address with filters opens the panel on a phone, and loses the static page's anchor
     panelOpen = active > 0
@@ -257,6 +290,7 @@
     }
   })
 
+  // a family links its page (`familyLink`)
   const tabHref = (id?: string) => browseUrl(lang, { family: id, page: 1 })
   const subHref = (family: string, sub: string) =>
     browseUrl(lang, { ...view, family, sub, page: 1 })
@@ -264,10 +298,22 @@
   const cardHref = (id: string) => `${langRoot(lang)}${id}`
 </script>
 
-{#if ready}
-  <div class="browse" bind:this={top}>
-    <div class="browse-search">
-      <label class="sr" for="browse-q">{strings.searchLabel}</label>
+<div class="browse" bind:this={top}>
+  {@render heading?.()}
+  <div class="browse-search">
+    <label class="sr" for="browse-q">{strings.searchLabel}</label>
+    <span class="browse-q">
+      <!-- decorative: the search runs as the visitor types -->
+      <svg class="browse-q-icon" viewBox="0 0 24 24" aria-hidden="true"
+        ><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"
+        ></circle><path
+          d="M16 16l4.5 4.5"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+        ></path></svg
+      >
       <input
         id="browse-q"
         type="search"
@@ -278,205 +324,192 @@
         oninput={(e) => onQuery(e.currentTarget.value)}
         onblur={() => (typing = false)}
       />
-      <button
-        type="button"
-        class="browse-toggle"
-        aria-expanded={panelOpen}
-        aria-controls="browse-panel"
-        onclick={() => (panelOpen = !panelOpen)}
+    </span>
+    <button
+      type="button"
+      class="browse-toggle"
+      aria-expanded={panelOpen}
+      aria-controls="browse-panel"
+      onclick={() => (panelOpen = !panelOpen)}
+    >
+      <svg viewBox="0 0 24 24" aria-hidden="true"
+        ><path
+          d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+        ></path><circle cx="16" cy="6" r="2" fill="none" stroke="currentColor" stroke-width="1.8"
+        ></circle><circle cx="10" cy="12" r="2" fill="none" stroke="currentColor" stroke-width="1.8"
+        ></circle><circle cx="18" cy="18" r="2" fill="none" stroke="currentColor" stroke-width="1.8"
+        ></circle></svg
       >
-        <svg viewBox="0 0 24 24" aria-hidden="true"
-          ><path
-            d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.8"
-            stroke-linecap="round"
-          ></path><circle cx="16" cy="6" r="2" fill="none" stroke="currentColor" stroke-width="1.8"
-          ></circle><circle
-            cx="10"
-            cy="12"
-            r="2"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.8"
-          ></circle><circle
-            cx="18"
-            cy="18"
-            r="2"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.8"
-          ></circle></svg
-        >
-        {strings.filters}{#if active}<span class="browse-badge">{num(active)}</span>{/if}
-      </button>
-      <OccasionMenu {lang} strings={occasionStrings} links={occasionLinks} />
-    </div>
+      {strings.filters}{#if active}<span class="browse-badge">{num(active)}</span>{/if}
+    </button>
+    <OccasionMenu {lang} strings={occasionStrings} links={occasionLinks} />
+  </div>
 
-    <aside class="browse-side" aria-label={strings.filters} bind:this={side}>
-      <nav class="families" aria-label={strings.families}>
-        <a
-          class="family-tab"
-          href={tabHref()}
-          aria-current={!view.family ? 'true' : undefined}
-          onclick={(e) => {
-            if (!plain(e)) return
-            e.preventDefault()
-            set({ family: undefined, sub: undefined })
-          }}>{strings.all} <span>{num(rows.length)}</span></a
-        >
-        {#each defs.families.filter((f) => counts.get(f.id)) as f (f.id)}
-          {@const subs = subsOf.get(f.id) ?? []}
-          {@const open = subs.length > 0 && isOpen(openChoices, f.id, view.family)}
-          <div class="family-row">
-            <a
-              class="family-tab"
-              class:open={view.family === f.id && !!view.sub}
-              href={tabHref(f.id)}
-              aria-current={view.family === f.id && !view.sub ? 'true' : undefined}
-              onclick={(e) => {
-                if (!plain(e)) return
-                e.preventDefault()
-                set({ family: f.id, sub: undefined })
-              }}>{f.name} <span>{num(counts.get(f.id) ?? 0)}</span></a
+  <aside class="browse-side" aria-label={strings.filters} bind:this={side}>
+    <nav class="families" aria-label={strings.families}>
+      <a
+        class="family-tab"
+        href={tabHref()}
+        aria-current={!view.family ? 'true' : undefined}
+        onclick={(e) => {
+          if (!plain(e)) return
+          e.preventDefault()
+          set({ family: undefined, sub: undefined })
+        }}>{strings.all} <span>{num(total)}</span></a
+      >
+      {#each defs.families.filter((f) => counts.get(f.id)) as f (f.id)}
+        {@const subs = subsOf.get(f.id) ?? []}
+        {@const open = subs.length > 0 && isOpen(openChoices, f.id, view.family)}
+        <div class="family-row">
+          <a
+            class="family-tab"
+            class:open={view.family === f.id && !!view.sub}
+            href={tabHref(f.id)}
+            aria-current={view.family === f.id && !view.sub ? 'true' : undefined}
+            onclick={(e) => {
+              if (!plain(e)) return
+              e.preventDefault()
+              set({ family: f.id, sub: undefined })
+            }}>{f.name} <span>{num(counts.get(f.id) ?? 0)}</span></a
+          >
+          <!-- its own show/hide, apart from choosing it (a wide screen) -->
+          {#if subs.length}
+            {@const label = fill(open ? strings.hideSubcategories : strings.showSubcategories, {
+              family: f.name,
+            })}
+            <button
+              type="button"
+              class="sub-toggle"
+              aria-expanded={open}
+              aria-controls="subs-{f.id}"
+              aria-label={label}
+              title={label}
+              onclick={() => toggleFamily(f.id)}
             >
-            <!-- its own show/hide, apart from choosing it (a wide screen) -->
-            {#if subs.length}
-              {@const label = fill(open ? strings.hideSubcategories : strings.showSubcategories, {
-                family: f.name,
-              })}
-              <button
-                type="button"
-                class="sub-toggle"
-                aria-expanded={open}
-                aria-controls="subs-{f.id}"
-                aria-label={label}
-                title={label}
-                onclick={() => toggleFamily(f.id)}
+              <svg viewBox="0 0 16 16" aria-hidden="true"
+                ><path
+                  d="M4 6l4 4 4-4"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.8"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                ></path></svg
               >
-                <svg viewBox="0 0 16 16" aria-hidden="true"
-                  ><path
-                    d="M4 6l4 4 4-4"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="1.8"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  ></path></svg
-                >
-              </button>
-            {/if}
-          </div>
-          <!-- the accordion: an open family's sub-categories under it (a wide screen) -->
-          {#if open}
-            <ul class="subs" id="subs-{f.id}" aria-label={strings.subcategories}>
-              {#each subs as c (c.id)}
-                <li>{@render subTab(c)}</li>
-              {/each}
-            </ul>
+            </button>
           {/if}
+        </div>
+        <!-- the accordion: an open family's sub-categories under it (a wide screen) -->
+        {#if open}
+          <ul class="subs" id="subs-{f.id}" aria-label={strings.subcategories}>
+            {#each subs as c (c.id)}
+              <li>{@render subTab(c)}</li>
+            {/each}
+          </ul>
+        {/if}
+      {/each}
+    </nav>
+    <!-- the same sub-categories as a row of chips (a phone) -->
+    {#if openSubs.length}
+      <nav class="subs-row" aria-label={strings.subcategories}>
+        {#each openSubs as c (c.id)}
+          {@render subTab(c)}
         {/each}
       </nav>
-      <!-- the same sub-categories as a row of chips (a phone) -->
-      {#if openSubs.length}
-        <nav class="subs-row" aria-label={strings.subcategories}>
-          {#each openSubs as c (c.id)}
-            {@render subTab(c)}
+    {/if}
+
+    <div class="browse-panel" id="browse-panel" class:open={panelOpen}>
+      {@render select(strings.era, 'era', view.era, defs.era)}
+      {@render select(strings.region, 'region', view.region, defs.regions)}
+      {@render select(strings.use, 'use', view.use, defs.uses)}
+      <label class="browse-field">
+        <span>{strings.complexity}</span>
+        <select
+          data-filter="complexity"
+          value={view.complexity === undefined ? '' : String(view.complexity)}
+          onchange={(e) =>
+            set({
+              complexity: e.currentTarget.value ? Number(e.currentTarget.value) : undefined,
+            })}
+        >
+          <option value="">{strings.any}</option>
+          {#each [1, 2, 3, 4, 5] as n (n)}
+            <option value={String(n)}>{fill(strings.upTo, { n: num(n) })}</option>
           {/each}
-        </nav>
-      {/if}
-
-      <div class="browse-panel" id="browse-panel" class:open={panelOpen}>
-        {@render select(strings.era, 'era', view.era, defs.era)}
-        {@render select(strings.region, 'region', view.region, defs.regions)}
-        {@render select(strings.use, 'use', view.use, defs.uses)}
-        <label class="browse-field">
-          <span>{strings.complexity}</span>
-          <select
-            data-filter="complexity"
-            value={view.complexity === undefined ? '' : String(view.complexity)}
-            onchange={(e) =>
-              set({
-                complexity: e.currentTarget.value ? Number(e.currentTarget.value) : undefined,
-              })}
-          >
-            <option value="">{strings.any}</option>
-            {#each [1, 2, 3, 4, 5] as n (n)}
-              <option value={String(n)}>{fill(strings.upTo, { n: num(n) })}</option>
-            {/each}
-          </select>
-        </label>
-        <fieldset class="browse-mood">
-          <legend>{strings.mood}</legend>
-          {#each defs.axes as axis (axis.id)}
-            {@const value = view.mood?.[axis.id] ?? 0}
-            <label class="browse-axis" data-axis={axis.id}>
-              <span class="sr">{axis.low} – {axis.high}</span>
-              <input
-                type="range"
-                min="-2"
-                max="2"
-                step="1"
-                {value}
-                aria-valuetext={value === 0
-                  ? strings.any
-                  : `${value < 0 ? axis.low : axis.high} ${Math.abs(value)}`}
-                onchange={(e) => setMood(axis.id, Number(e.currentTarget.value))}
-              />
-              <span class="browse-poles" aria-hidden="true">
-                <span class:on={value < 0}>{axis.low}</span>
-                <span class:on={value > 0}>{axis.high}</span>
-              </span>
-            </label>
-          {/each}
-        </fieldset>
-        {#if isFiltering(view)}
-          <button type="button" class="browse-clear" onclick={() => go({ page: 1 })}>
-            {strings.clear}
-          </button>
-        {/if}
-      </div>
-    </aside>
-
-    <div class="browse-results">
-      <p class="browse-count" aria-live="polite">{resultCount}</p>
-
-      {#if matched.length === 0 && (!query || entries)}
-        <div class="browse-none">
-          <p>{strings.none}</p>
-          <button type="button" class="browse-clear" onclick={() => go({ page: 1 })}>
-            {strings.clear}
-          </button>
-        </div>
-      {/if}
-
-      <div class="catalogue">
-        {#each groups as g, i (`${g.family}-${i}`)}
-          <section class="family">
-            {#if g.family}<h2>{familyNames.get(g.family) ?? g.family}</h2>{/if}
-            <ul class="style-cards">
-              {#each g.items as row (row[0])}
-                <li>
-                  <a class="style-card" href={cardHref(row[0])} style={swatchOf(row[9])}>
-                    {#if row[8]}
-                      <img
-                        src={pictureAt(pictureSites, rowPicture(row), true)}
-                        alt=""
-                        width="600"
-                        height="400"
-                        loading="lazy"
-                        decoding="async"
-                        crossorigin="anonymous"
-                      />
-                    {/if}
-                    <span class="style-card-name">{row[1]}</span>
-                  </a>
-                </li>
-              {/each}
-            </ul>
-          </section>
+        </select>
+      </label>
+      <fieldset class="browse-mood">
+        <legend>{strings.mood}</legend>
+        {#each defs.axes as axis (axis.id)}
+          {@const value = view.mood?.[axis.id] ?? 0}
+          <label class="browse-axis" data-axis={axis.id}>
+            <span class="sr">{axis.low} – {axis.high}</span>
+            <input
+              type="range"
+              min="-2"
+              max="2"
+              step="1"
+              {value}
+              aria-valuetext={value === 0
+                ? strings.any
+                : `${value < 0 ? axis.low : axis.high} ${Math.abs(value)}`}
+              onchange={(e) => setMood(axis.id, Number(e.currentTarget.value))}
+            />
+            <span class="browse-poles" aria-hidden="true">
+              <span class:on={value < 0}>{axis.low}</span>
+              <span class:on={value > 0}>{axis.high}</span>
+            </span>
+          </label>
         {/each}
+      </fieldset>
+      {#if isFiltering(view)}
+        <button type="button" class="browse-clear" onclick={() => go({ page: 1 })}>
+          {strings.clear}
+        </button>
+      {/if}
+    </div>
+  </aside>
+
+  <div class="browse-results">
+    <p class="browse-count" aria-live="polite">{resultCount}</p>
+
+    {#if ready && matched.length === 0 && (!query || entries)}
+      <div class="browse-none">
+        <p>{strings.none}</p>
+        <button type="button" class="browse-clear" onclick={() => go({ page: 1 })}>
+          {strings.clear}
+        </button>
+      </div>
+    {/if}
+
+    {#if atStatic}
+      {@render children?.()}
+    {:else}
+      <div class="catalogue">
+        <ul class="style-cards">
+          {#each shown.items as row (row[0])}
+            <li>
+              <a class="style-card" href={cardHref(row[0])} style={swatchOf(row[9])}>
+                {#if row[8]}
+                  <img
+                    src={pictureAt(pictureSites, rowPicture(row), true)}
+                    alt=""
+                    width="600"
+                    height="400"
+                    loading="lazy"
+                    decoding="async"
+                    crossorigin="anonymous"
+                  />
+                {/if}
+                <span class="style-card-name">{row[1]}</span>
+              </a>
+            </li>
+          {/each}
+        </ul>
       </div>
 
       {#if shown.pages > 1}
@@ -530,9 +563,9 @@
           {/if}
         </nav>
       {/if}
-    </div>
+    {/if}
   </div>
-{/if}
+</div>
 
 {#snippet subTab(c: { family: string; id: string; name: string; count: number })}
   <a

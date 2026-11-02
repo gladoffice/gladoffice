@@ -89,6 +89,7 @@ export default {
   builtOnCode: 'CodeMirror و marked و KaTeX و Mermaid (Code & Text)؛',
   builtOnMusic: 'VexFlow و tonal (Music)؛',
   builtOnLayout: 'Pretext و opentype.js و HarfBuzz و Mediabunny (التخطيط والخطوط والفيديو).',
+  builtOnPictures: 'ONNX Runtime و U²-Net (إزالة خلفيات الصور).',
   enginesText:
     'ترد تراخيصها وبيانات نسب الأعمال في {notices}؛ وترد عبارات شكر وتقدير إضافية في {notice}.',
   mtxText:

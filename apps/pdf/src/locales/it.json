@@ -26,18 +26,12 @@
       "review": "Revisione",
       "forms": "Moduli",
       "protect": "Proteggi",
-      "layout": "Layout di pagina",
+      "pages": "Pagine",
       "edit": "Modifica"
     },
     "groups": {
-      "tools": "Strumenti",
-      "zoom": "Zoom",
-      "edit": "Modifica",
-      "sign": "Firma",
       "create": "Crea",
       "markup": "Annotazioni",
-      "find": "Trova",
-      "toPdf": "In PDF",
       "fromPdf": "Da PDF",
       "ocr": "OCR",
       "extract": "Estrai",
@@ -54,34 +48,39 @@
       "decorate": "Intestazione, piè di pagina e filigrana",
       "navigation": "Navigazione",
       "optimize": "Ottimizza",
-      "formScripts": "Script"
+      "formScripts": "Script",
+      "browse": "Sfoglia",
+      "fillSign": "Compila e firma",
+      "export": "Esporta",
+      "addRemove": "Aggiungi e rimuovi",
+      "adjust": "Regola",
+      "layout": "Layout"
     },
     "home": {
       "hand": "Mano",
       "select": "Seleziona",
+      "zoom": "Zoom",
       "zoomIn": "Ingrandisci",
       "zoomOut": "Riduci",
       "fitWidth": "Adatta alla larghezza",
       "fitPage": "Adatta alla pagina",
       "actualSize": "Dimensioni reali",
-      "edit": "Modifica",
-      "editHint": "Modifica testo e immagini direttamente",
-      "typeText": "Digita testo",
-      "quickSign": "QuickSign",
-      "combine": "Unisci",
-      "toWord": "In Word",
       "highlight": "Evidenzia",
-      "note": "Nota",
-      "find": "Trova"
+      "comment": "Commento",
+      "pen": "Matita",
+      "fill": "Compila",
+      "sign": "Firma",
+      "combine": "Combina",
+      "toWord": "In Word",
+      "search": "Cerca"
     },
     "convert": {
-      "fromImages": "Da immagini",
       "toWord": "In Word",
       "toExcel": "In Excel",
       "toPowerPoint": "In PowerPoint",
       "toImages": "In immagini",
       "toText": "In testo",
-      "ocr": "OCR",
+      "ocr": "Recognize text",
       "extractImages": "Estrai immagini",
       "extractText": "Estrai testo"
     },
@@ -90,7 +89,7 @@
       "underline": "Sottolinea",
       "strikeout": "Barra",
       "squiggly": "Sottolineatura ondulata",
-      "note": "Nota adesiva",
+      "note": "Commento",
       "textBox": "Casella di testo",
       "callout": "Richiamo",
       "rectangle": "Rettangolo",
@@ -102,7 +101,7 @@
       "pencil": "Matita",
       "eraser": "Gomma",
       "stamp": "Timbro",
-      "comments": "Commenti",
+      "comments": "Tutti i commenti",
       "stamps": {
         "approved": "Approvato",
         "notApproved": "Non approvato",
@@ -158,10 +157,40 @@
       "links": "Collegamenti",
       "attachments": "Allegati",
       "compress": "Comprimi",
-      "reverse": "Inverti pagine",
-      "pageSize": "Adatta al formato carta",
+      "reverse": "Inverti",
+      "pageSize": "Formato pagina",
       "nup": "Più pagine per foglio",
-      "splitGrid": "Dividi in griglia"
+      "splitGrid": "Dividi in griglia",
+      "batch": "In batch"
+    },
+    "more": "Altre schede",
+    "hints": {
+      "hand": "Spostati tra le pagine.",
+      "select": "Seleziona testo e immagini da copiare.",
+      "zoom": "Ingrandisci, riduci o adatta la pagina alla finestra.",
+      "highlight": "Evidenzia il testo.",
+      "comment": "Aggiungi un commento alla pagina.",
+      "pen": "Disegna a mano libera sulla pagina.",
+      "fill": "Scrivi nei campi del modulo o in qualsiasi punto della pagina.",
+      "sign": "Inserisci la tua firma sulla pagina.",
+      "insert": "Inserisci pagine da file o pagine vuote.",
+      "combine": "Crea un PDF da PDF, immagini, documenti Office e altri file.",
+      "compress": "Riduci le dimensioni del file.",
+      "toWord": "Salva una copia come documento Word modificabile.",
+      "search": "Cerca del testo in questo PDF.",
+      "edit": "Modifica testo e immagini nella pagina.",
+      "reverse": "Inverti l’ordine delle pagine.",
+      "pageSize": "Ridimensiona le pagine in base a un formato carta.",
+      "nup": "Stampa più pagine su ogni foglio.",
+      "splitGrid": "Suddividi ogni pagina in una griglia di pagine più piccole.",
+      "batch": "Applica gli strumenti pagina a più PDF contemporaneamente.",
+      "ocr": "Rendi ricercabile e copiabile il testo delle pagine scansionate.",
+      "delete": "Elimina le pagine selezionate.",
+      "extract": "Salva le pagine selezionate come nuovo PDF.",
+      "replace": "Sostituisci le pagine con quelle di un altro PDF.",
+      "crop": "Ritaglia i bordi delle pagine.",
+      "split": "Dividi il documento in più PDF.",
+      "rotate": "Ruota le pagine selezionate."
     }
   },
   "panels": {
@@ -193,7 +222,9 @@
     "working": "Elaborazione…",
     "loadingTextFont": "Caricamento del tipo di carattere…",
     "signed": "Firmato",
-    "encrypted": "Protetto"
+    "encrypted": "Protetto",
+    "previousPage": "Pagina precedente",
+    "nextPage": "Pagina successiva"
   },
   "dialogs": {
     "password": {
@@ -231,23 +262,10 @@
       "color": "Colore"
     },
     "insert": {
-      "title": "Inserisci pagine",
-      "blank": "Pagine vuote",
-      "fromFile": "Da un file PDF",
-      "count": "Numero di pagine",
       "size": "Dimensioni pagina",
-      "sizeCurrent": "Uguali alla pagina corrente",
-      "file": "File",
       "noFile": "Nessun file selezionato",
       "sourcePages": "Pagine da inserire",
-      "allPages": "Tutte le pagine",
-      "position": "Posizione",
-      "atStart": "All'inizio",
-      "beforeCurrent": "Prima della pagina {{page}}",
-      "afterCurrent": "Dopo la pagina {{page}}",
-      "atEnd": "Alla fine",
-      "beforePage": "Prima della pagina",
-      "submit": "Inserisci"
+      "allPages": "Tutte le pagine"
     },
     "delete": {
       "title": "Elimina pagine",
@@ -470,6 +488,15 @@
       "save": "Salva come .txt…",
       "copied": "Testo copiato negli appunti."
     },
+    "extractImages": {
+      "title": "Estrai immagini",
+      "skipSmall": "Ignora le immagini molto piccole (icone e decorazioni)",
+      "dedupe": "Conserva una sola copia delle immagini identiche",
+      "format": "Formato",
+      "original": "Mantieni il formato originale",
+      "png": "Converti tutto in PNG",
+      "submit": "Estrai"
+    },
     "print": {
       "title": "Stampa",
       "quality": "Qualità",
@@ -586,7 +613,8 @@
       "height": "Altezza",
       "lines": "Righe",
       "locked": "Bloccato"
-    }
+    },
+    "addText": "Aggiungi testo"
   },
   "pdfTextEditor": {
     "annotations": {
@@ -607,7 +635,7 @@
       "rotateAllLeft": "Ruota tutte le pagine a sinistra",
       "insertBefore": "Inserisci pagina vuota prima",
       "insertAfter": "Inserisci pagina vuota dopo",
-      "insertFile": "Inserisci pagine da file…",
+      "insertFile": "Inserisci pagine…",
       "duplicate": "Duplica",
       "extract": "Estrai…",
       "delete": "Elimina"
@@ -640,7 +668,7 @@
     "unnamedThread": "Questo commento importato non ha un ID persistente. Puoi leggerlo qui."
   },
   "find": {
-    "placeholder": "Trova nel documento…",
+    "placeholder": "Cerca in questo PDF…",
     "count": "{{current}} di {{total}}",
     "none": "Nessuna corrispondenza",
     "prev": "Corrispondenza precedente",
@@ -845,14 +873,7 @@
     "download": "Scarica ZIP e report"
   },
   "html": {
-    "title": "Da HTML a PDF",
-    "help": "Converti un file HTML UTF-8 o del markup incollato in pagine di immagini, mantenendo il layout di base, gli stili del testo, le tabelle e le immagini PNG/JPEG incorporate. Script e risorse esterne vengono omessi. Il testo non è selezionabile nel risultato; esegui l'OCR in seguito se necessario. Fino a 5 MB e 100 pagine.",
-    "choose": "Scegli file HTML…",
-    "source": "Sorgente HTML",
-    "pageSize": "Dimensioni pagina",
-    "margin": "Margine (pt)",
-    "convert": "Crea PDF",
-    "tooLarge": "L'input HTML deve essere di 5 MB al massimo"
+    "tooLarge": "Supera i 5 MB."
   },
   "convert": {
     "pageProgress": "Pagina {{page}} di {{total}}",
@@ -903,6 +924,89 @@
     "facingPages": "Pagine affiancate",
     "headingOutline": "Titoli",
     "subheadings": "Sottotitoli",
-    "pageLabel": "Pagina {{page}}"
+    "pageLabel": "Pagina {{page}}",
+    "copyImage": "Copia immagine",
+    "saveImageAs": "Salva immagine come…",
+    "imageCopied": "Immagine copiata negli appunti."
+  },
+  "ocrBar": {
+    "text": "Questo PDF sembra scansionato, quindi il testo non può ancora essere cercato o copiato.",
+    "action": "Riconosci testo"
+  },
+  "addFiles": {
+    "titleCreate": "Combina file in un PDF",
+    "titleInsert": "Inserisci pagine",
+    "addFiles": "Aggiungi file…",
+    "addBlank": "Aggiungi pagine vuote",
+    "emptyTitle": "Trascina qui i file",
+    "emptyText": "oppure scegli Aggiungi file. Puoi combinare questi tipi:",
+    "kinds": {
+      "pdf": "PDF",
+      "image": "Immagini",
+      "word": "Word",
+      "excel": "Excel",
+      "powerpoint": "PowerPoint",
+      "html": "HTML",
+      "markdown": "Markdown",
+      "blank": "Pagine vuote"
+    },
+    "pages_one": "{{count}} pagina",
+    "pages_other": "{{count}} pagine",
+    "pages_zero": "{{count}} pagine",
+    "pages_two": "{{count}} pagine",
+    "pages_few": "{{count}} pagine",
+    "pages_many": "{{count}} pagine",
+    "pagesLater": "Pagine conteggiate dopo la conversione",
+    "range": "Pagine",
+    "rangePlaceholder": "Tutte le pagine",
+    "rangeInvalid": "Inserisci numeri e intervalli di pagine, ad esempio 1-3, 5",
+    "rangeOutside_one": "Questo file ha {{count}} pagina",
+    "rangeOutside_other": "Questo file ha {{count}} pagine",
+    "rangeOutside_zero": "Questo file ha {{count}} pagine",
+    "rangeOutside_two": "Questo file ha {{count}} pagine",
+    "rangeOutside_few": "Questo file ha {{count}} pagine",
+    "rangeOutside_many": "Questo file ha {{count}} pagine",
+    "password": "Password",
+    "passwordNeeded": "Questo PDF è protetto. Inserisci la password.",
+    "passwordWrong": "Password errata. Riprova.",
+    "thisDocument": "Questo documento",
+    "remove": "Rimuovi {{name}}",
+    "reorder": "Trascina per riordinare o premi Alt+Freccia su o Alt+Freccia giù",
+    "blankCount": "Numero di pagine",
+    "blankSize": "Formato pagina",
+    "sizeCurrent": "Come la pagina corrente",
+    "sizeA4": "A4",
+    "sizeLetter": "Lettera",
+    "pictures": "Immagini",
+    "imagePage": "Formato pagina",
+    "imageFit": "Adatta all’immagine",
+    "margin": "Margine (mm)",
+    "webPages": "HTML e Markdown",
+    "paper": "Carta",
+    "position": "Posizione",
+    "atStart": "All’inizio",
+    "atEnd": "Alla fine",
+    "before": "Prima della pagina",
+    "after": "Dopo la pagina",
+    "total_one": "{{count}} pagina in totale",
+    "total_other": "{{count}} pagine in totale",
+    "total_zero": "{{count}} pagine in totale",
+    "total_two": "{{count}} pagine in totale",
+    "total_few": "{{count}} pagine in totale",
+    "total_many": "{{count}} pagine in totale",
+    "create": "Crea PDF",
+    "insert": "Inserisci",
+    "skipped": "Non aggiunti perché il tipo di file non è supportato: {{names}}",
+    "converting": "Conversione di {{name}} ({{index}} di {{total}})",
+    "combinedName": "Combinato",
+    "insertHere": "Inserisci pagine qui",
+    "error": {
+      "file": "Impossibile aggiungere {{name}}. {{reason}}",
+      "noOffice": "Qui non è possibile convertire file Word, Excel e PowerPoint.",
+      "outside": "L’intervallo di pagine supera l’ultima pagina.",
+      "unreadable": "Il file è danneggiato o non è un PDF.",
+      "password": "Il file è protetto da password: aggiungilo con Inserisci e digita lì la password.",
+      "empty": "Non ci sono pagine da aggiungere."
+    }
   }
 }

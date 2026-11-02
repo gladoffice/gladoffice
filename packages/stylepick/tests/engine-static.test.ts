@@ -25,8 +25,16 @@ describe('static style data', () => {
     }
   })
 
-  it('has a file for every option, under the data hash, and no whole-style files', () => {
-    expect([...files.keys()].some((p) => p.includes('/style/'))).toBe(false)
+  it('has a file for every option, under the data hash, and whole styles only as option ids', () => {
+    // Start blank's buckets (5.8.13) name each style's options; no file holds a style's values
+    for (const path of [...files.keys()].filter((p) => p.includes('/style/'))) {
+      const bucket = JSON.parse(files.get(path)!) as Record<string, Record<string, string>>
+      for (const items of Object.values(bucket))
+        for (const [item, id] of Object.entries(items))
+          expect(files.has(optionPath(item as (typeof ITEMS)[number], id)), `${item} ${id}`).toBe(
+            true,
+          )
+    }
     expect(DATA_HASH).toBe(dataHash(files))
     const options = [...files.keys()].filter((p) => p.includes('/option/'))
     for (const item of ITEMS) expect(options.some((p) => p.includes(`/option/${item}/`))).toBe(true)

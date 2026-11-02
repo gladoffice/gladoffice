@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 // The validator knows every element type the editor makes, and lets a saved document
 // keep fonts that are not GladOffice fonts, which templates may not (docs/spec/agent-editors.md).
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { loadCatalog, validateDocument, validateTemplate } from '../scripts/validate-core.mjs'
 
@@ -379,6 +380,26 @@ describe('validator: fonts that are not GladOffice fonts', () => {
     expect(check('cafe')).toMatch(/array of 0-3 use ids/)
     // the real vocabulary knows a café
     expect(cat.USES.has('cafe')).toBe(true)
+  })
+
+  it('a template without a use case is a no-uses warning', () => {
+    const template = JSON.parse(
+      readFileSync(new URL('../templates/card-holiday-nordic-5x7.json', import.meta.url), 'utf8'),
+    )
+    const notesOf = (uses: unknown) => {
+      const notes: string[] = []
+      const errors = validateTemplate(
+        { ...template, uses },
+        'card-holiday-nordic-5x7.json',
+        cat,
+        notes,
+      )
+      return { errors, notes: notes.filter((n) => n.startsWith('no-uses')) }
+    }
+    // every template has at least one use (owner, 2026-11-02): [] is valid but warned about
+    expect(notesOf([]).notes).toHaveLength(1)
+    expect(notesOf([]).errors.join('\n')).not.toMatch(/uses/)
+    expect(notesOf(['holiday-greetings']).notes).toEqual([])
   })
 
   it('a self-hosted font in a deck still has to cover the text', () => {

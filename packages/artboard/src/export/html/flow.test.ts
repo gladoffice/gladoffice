@@ -50,6 +50,12 @@ describe('flow export (docs/spec/auto-layout.md, CSS export)', () => {
     expect(html).toMatch(/<div[^>]*data-el-id="b"[^>]*max-width: ?100%/)
   })
 
+  it('a ratio box takes its height from its ratio alone, never from its content', () => {
+    const a = { ...createShape({ id: 'a', width: 1440, height: 32 }), layout: { width: 'fill' as const, height: 'ratio' as const } }
+    const html = page(site([group('col', [a], { autoLayout: al({ direction: 'column' }) })]))
+    expect(html).toMatch(/<div[^>]*data-el-id="a"[^>]*aspect-ratio: ?1440 \/ 32;[^>]*min-height: ?0px/)
+  })
+
   it('breakpoint overrides become media rules', () => {
     const row = setOverride(group('row', [createShape({ id: 'a' })], { autoLayout: al() }), 'phone', {
       autoLayout: { direction: 'column' },
@@ -223,5 +229,73 @@ describe('flow export, pictures cut to a shape (docs/spec/auto-layout.md, CSS ex
     const clip = d.querySelector<HTMLElement>('[data-el-id="pic"] [data-image-clip]')!
     expect(clip.style.clipPath).not.toContain('path(')
     expect(maskSvg(clip.style.getPropertyValue('mask'))).toContain('viewBox="0 0 600 400"')
+  })
+
+  it('a section that hugs past its minimum height keeps room below its last line', () => {
+    const text = { ...createText({ id: 'last', x: 0, y: 30, width: 1440, height: 970 }), layout: { width: 'fill' as const } }
+    const sec = group('sec', [text], {
+      height: 1240,
+      autoLayout: al({ direction: 'column', gap: 0, padding: { t: 30, r: 0, b: 0, l: 0 } }),
+      layout: { width: 'fill', height: 'hug', minHeight: 1240 },
+    })
+    const html = page(site([sec]))
+    // the top padding again below (30 of the 240 designed), on desktop only
+    expect(html).toMatch(/data-el-id="sec"[^>]*>\s*<div style="[^"]*padding:calc\(30 \* var\(--s, 1px\)\) 0px calc\(30 \* var\(--s, 1px\)\) 0px/)
+  })
+
+  it('wider than designed, a section spans the window and its content stays centred at the design width', () => {
+    const ground = { ...createShape({ id: 'gr', x: 0, y: 0, width: 1440, height: 300 }), layout: { absolute: true, constraints: { h: 'left-right' as const, v: 'top-bottom' as const } } }
+    const badge = { ...createShape({ id: 'badge', x: 100, y: 20, width: 80, height: 80 }), layout: { absolute: true, constraints: { h: 'left' as const, v: 'top' as const } } }
+    const text = { ...createText({ id: 'copy', x: 80, y: 40, width: 600, height: 40 }) }
+    const sec = group('sec', [ground, badge, text], {
+      height: 300,
+      autoLayout: al({ direction: 'column', gap: 0, padding: { t: 40, r: 80, b: 40, l: 80 } }),
+      layout: { width: 'fill', height: 'hug' },
+    })
+    const html = page(site([sec]))
+    // the sides: the design padding and half of what the window adds to the design width
+    expect(html).toContain('calc(calc(80 * var(--s, 1px)) + max(0px, calc(50% - 720px)))')
+    // a child placed from the left moves with the centred box
+    // (its desktop value, calc(100px + max(0px, calc(50% - 720px))), is set as a browser reads it;
+    // below the desktop range it is back at its design place)
+    expect(html).toContain('[data-el-id="badge"]{left:100px!important}')
+    // the ground, drawn by the section itself, spans the window with it
+    expect(html).toMatch(/data-el-id="sec"[^>]*background-color/)
+  })
+
+  it('wider than designed, a column set against an open edge grows to it and keeps its content in place', () => {
+    const scrim = { ...createShape({ id: 'scrim', x: 0, y: 0, width: 980, height: 500 }), layout: { absolute: true, constraints: { h: 'left-right' as const, v: 'top-bottom' as const } } }
+    const copy = createText({ id: 'copy2', x: 100, y: 100, width: 600, height: 40 })
+    const col = group('col', [scrim, copy], {
+      width: 980,
+      height: 500,
+      autoLayout: al({ direction: 'column', gap: 0, padding: { t: 100, r: 0, b: 100, l: 100 } }),
+      layout: { width: 'fixed', height: 'hug' },
+    })
+    const hero = group('hero', [col], {
+      height: 500,
+      autoLayout: al({ direction: 'column', gap: 0, padding: { t: 0, r: 460, b: 0, l: 0 } }),
+      layout: { width: 'fill', height: 'hug' },
+    })
+    const html = page(site([hero]))
+    // the open left edge stays; the right padding widens; the column grows to the left edge and
+    // its content moves in by what it grew
+    expect(html).toContain('calc(calc(460 * var(--s, 1px)) + max(0px, calc(50% - 720px)))')
+    expect(html).toContain('calc(980px + max(0px, calc(100% + calc(460 * var(--s, 1px)) - 1440px)))')
+    expect(html).toContain('calc(calc(100 * var(--s, 1px)) + max(0px, calc(100% - 980px)))')
+  })
+
+  it('wider than designed, a narrower child of a section with no side padding moves in with the centred content', () => {
+    const band = { ...createShape({ id: 'band', x: 0, y: 0, width: 1440, height: 200 }), layout: { width: 'fill' as const } }
+    const title = { ...createText({ id: 'title2', x: 120, y: 200, width: 600, height: 60 }), layout: { margin: { t: 0, r: 0, b: 0, l: 120 } } }
+    const sec = group('open', [band, title], {
+      height: 260,
+      autoLayout: al({ direction: 'column', gap: 0, padding: { t: 0, r: 0, b: 0, l: 0 } }),
+      layout: { width: 'fill', height: 'hug' },
+    })
+    const html = page(site([sec]))
+    // the band still spans; the title's left margin takes half of what the window adds
+    expect(html).toContain('calc(calc(120 * var(--s, 1px)) + max(0px, calc(50% - 720px)))')
+    expect(html).toContain('[data-el-id="title2"]{margin:0px 0px 0px calc(120 * var(--s, 1px))!important')
   })
 })

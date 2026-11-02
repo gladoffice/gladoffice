@@ -159,6 +159,10 @@ export default {
   openNamedFailed: 'Tidak dapat membuka “{name}”: {error}',
   openFailed: 'Tidak dapat membuka fail: {error}',
   readFailed: 'Tidak dapat membaca “{name}”: {error}',
+  convertToPdfUnsupported:
+    '“{name}” tidak dapat ditukar kepada PDF kerana fail ini bukan fail Word, Excel atau PowerPoint.',
+  convertToPdfFailed: 'Gagal menukar “{name}” kepada PDF: {error}',
+  convertToPdfTimeout: 'Penukaran “{name}” kepada PDF mengambil masa terlalu lama.',
   storageUnavailable: 'Storan pelayar tidak tersedia: {error}',
   languageSaveFailed: 'Pelayar ini tidak membenarkan pilihan bahasa disimpan.',
   recoveryAvailable: 'Salinan pemulihan setempat untuk “{name}” tersedia.',
@@ -290,7 +294,9 @@ export default {
   footerAbout: 'Perihal',
   footerLicenses: 'Lesen',
   footerStyles: 'Gaya',
-  offlineFiles: 'Fail luar talian untuk format lama dan pengecaman teks: {size}',
+  opensInNewTab: 'dibuka dalam tab baharu',
+  offlineFiles:
+    'Fail luar talian untuk format lama, pengecaman teks dan pengalihan keluar latar belakang: {size}',
   removeOfflineFiles: 'Alih keluar',
   installApp: 'Pasang apl',
   installTitle: 'Pasang GladOffice',

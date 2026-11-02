@@ -33,7 +33,7 @@ export interface BrowseDefs {
 }
 
 const list = (s: string) => (s ? s.split(',') : [])
-export const rowFamily = (row: Row) => row[2].split('/')[0]!
+const rowFamily = (row: Row) => row[2].split('/')[0]!
 export const temperamentOf = (row: Row) =>
   Object.fromEntries(AXES.map((a, i) => [a, Number(row[7][i] ?? 2) - 2])) as Record<Axis, number>
 export const packTemperament = (t: Partial<Record<string, number>>) =>
@@ -70,18 +70,6 @@ export function pageOf<T>(items: readonly T[], page: number): { items: T[]; page
   const pages = Math.max(1, Math.ceil(items.length / PAGE_SIZE))
   const at = Math.min(Math.max(1, page), pages)
   return { items: items.slice((at - 1) * PAGE_SIZE, at * PAGE_SIZE), pages }
-}
-
-/** consecutive items of one family, for the family headings */
-export function runs<T>(items: readonly T[], familyOf: (item: T) => string) {
-  const out: { family: string; items: T[] }[] = []
-  for (const item of items) {
-    const family = familyOf(item)
-    const last = out.at(-1)
-    if (last?.family === family) last.items.push(item)
-    else out.push({ family, items: [item] })
-  }
-  return out
 }
 
 /** the page numbers a pager shows: the first, the last and two around the current, with gaps (0) */
@@ -121,6 +109,21 @@ export function subcategories(defs: BrowseDefs, categories: Iterable<string>): S
         count: counts.get(`${f.id}/${c.id}`)!,
       })),
   )
+}
+
+/** the families that have styles, in the taxonomy's order, with their counts (Family page) */
+export function familiesWithStyles(
+  defs: BrowseDefs,
+  categories: Iterable<string>,
+): { id: string; count: number }[] {
+  const counts = new Map<string, number>()
+  for (const c of categories) {
+    const family = c.split('/')[0]!
+    counts.set(family, (counts.get(family) ?? 0) + 1)
+  }
+  return defs.families
+    .filter((f) => counts.has(f.id))
+    .map((f) => ({ id: f.id, count: counts.get(f.id)! }))
 }
 
 /**
@@ -198,17 +201,7 @@ export function swatchOf(colours: string): string {
   return `--cl-g:${lg};--cl-t:${lt};--cl-a:${la};--cd-g:${dg};--cd-t:${dt};--cd-a:${da}`
 }
 
-/** Home's order: families in taxonomy order, then styles by their name in the language. */
-export function orderStyles(styles: readonly Style[], families: readonly string[], lang: string) {
-  const at = new Map(families.map((f, i) => [f, i]))
-  const name = (s: Style) => s.names[lang as keyof Style['names']]
-  return [...styles].sort(
-    (a, b) =>
-      (at.get(a.family) ?? families.length) - (at.get(b.family) ?? families.length) ||
-      name(a).localeCompare(name(b), lang) ||
-      (a.id < b.id ? -1 : 1),
-  )
-}
+export { orderStyles } from './order'
 
 /** a card's still-life picture */
 export const cardPicture = (st: Style) =>

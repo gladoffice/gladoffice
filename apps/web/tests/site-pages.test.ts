@@ -22,6 +22,7 @@ import {
   PRIVACY_UPDATED,
   SITE_PAGES,
   siteLangs,
+  siteChrome,
   sitePageFiles,
 } from '../config/site-pages'
 import { SITE_DICTIONARIES, type SiteStrings } from '../site'
@@ -50,7 +51,7 @@ import shellCs from '../src/i18n/cs'
 import shellMs from '../src/i18n/ms'
 import shellHe from '../src/i18n/he'
 import { gladofficeLogo } from '../src/logo'
-import { sitePagePath } from '../src/site-links'
+import { sitePagePath, STYLE_SITE_LANGS } from '../src/site-links'
 
 function mockScheme(window: DOMWindow): void {
   window.matchMedia = () => ({ matches: false, addEventListener() {} }) as unknown as MediaQueryList
@@ -129,6 +130,8 @@ const creditDestinations = [
   ['opentype.js', 'https://github.com/opentypejs/opentype.js'],
   ['HarfBuzz', 'https://harfbuzz.github.io/'],
   ['Mediabunny', 'https://mediabunny.dev/'],
+  ['ONNX Runtime', 'https://onnxruntime.ai/'],
+  ['U²-Net', 'https://github.com/xuebinqin/U-2-Net'],
   ['LibreOffice', 'https://www.libreoffice.org/'],
   ['MicroType Express', 'https://github.com/umanwizard/libeot'],
   ['Phosphor Icons', 'https://phosphoricons.com/'],
@@ -222,7 +225,7 @@ describe('site pages', () => {
     }
   })
 
-  it('static pages put current-page navigation before the language button without an AI control or footer', () => {
+  it('static pages put current-page navigation before the language button without an AI control', () => {
     for (const [file, html] of Object.entries({ ...files, ...notFound })) {
       const dom = new JSDOM(html, { url: `https://gladoffice.com/${file}` })
       const doc = dom.window.document
@@ -256,9 +259,122 @@ describe('site pages', () => {
       expect(bar.querySelector('.site-navigation')!.nextElementSibling).toBe(nav)
       expect(nav.nextElementSibling).toBe(bar.querySelector('.language-menu'))
       expect(bar.querySelector('#ai-button')).toBeNull()
-      expect(doc.querySelector('footer')).toBeNull()
       expect(bar.nextElementSibling?.tagName).toBe('MAIN')
       dom.window.close()
+    }
+  })
+
+  it('static pages end with the site footer in the page language with the current page marked', () => {
+    for (const [file, html] of Object.entries({ ...files, ...notFound })) {
+      const dom = new JSDOM(html, { url: `https://gladoffice.com/${file}` })
+      const doc = dom.window.document
+      const footers = doc.querySelectorAll('footer')
+      expect(footers, file).toHaveLength(1)
+      const footer = footers[0]!
+      expect(footer.classList.contains('site-footer')).toBe(true)
+      expect(footer.previousElementSibling?.tagName, file).toBe('MAIN')
+      const lang = fileLang(file)
+      const strings = SITE_DICTIONARIES[lang]!
+      const [logo, ...links] = [...footer.querySelectorAll<HTMLAnchorElement>('a')]
+      expect(logo!.getAttribute('aria-label')).toBe(shellStrings[lang].brandHome)
+      expect(logo!.querySelector('.gladoffice-logo-word'), file).not.toBeNull()
+      expect(new URL(logo!.href).pathname).toBe('/')
+      expect(logo!.dataset.fileHref).toBe(`${lang === 'en' ? '' : '../'}index.html`)
+      expect(links.map((a) => a.textContent)).toEqual([
+        strings.navStyles,
+        strings.navAbout,
+        strings.navPrivacy,
+        strings.navLicenses,
+        'GitHub',
+      ])
+      expect(links.map((a) => new URL(a.href).pathname)).toEqual([
+        `/styles/${lang === 'en' ? '' : `${lang}/`}`,
+        ...NAV_PAGES.map((page) => `/${sitePagePath(page, lang, siteLangs())}`),
+        '/gladoffice/gladoffice',
+      ])
+      const depth = file.split('/').length - 1
+      expect(links.slice(0, -1).map((a) => a.dataset.fileHref)).toEqual([
+        `${'../'.repeat(depth)}styles/${lang === 'en' ? '' : `${lang}/`}index.html`,
+        ...NAV_PAGES.map(
+          (page) => `${'../'.repeat(depth)}${sitePagePath(page, lang, siteLangs())}.html`,
+        ),
+      ])
+      const current = [...footer.querySelectorAll<HTMLAnchorElement>('[aria-current="page"]')]
+      if (file.endsWith('404.html') || file.endsWith('connector.html'))
+        expect(current, file).toEqual([])
+      else
+        expect(current.map((a) => new URL(a.href).pathname)).toEqual([
+          `/${file.replace(/\.html$/, '')}`,
+        ])
+      const github = links.at(-1)!
+      expect(github.href).toBe(GITHUB)
+      expect(github.target).toBe('_blank')
+      expect(github.rel).toBe('noopener noreferrer')
+      const hint = doc.getElementById(github.getAttribute('aria-describedby')!)!
+      expect(hint.textContent).toBe(strings.opensInNewTab)
+      for (const a of [logo!, ...links.slice(0, -1)]) expect(a.hasAttribute('target')).toBe(false)
+      dom.window.close()
+    }
+  })
+
+  it('the static pages and the style site share one footer with the same links in every language', async () => {
+    const chrome = await siteChrome({
+      version: options.version,
+      langs: STYLE_SITE_LANGS as Lang[],
+      labels: () => {
+        throw new Error('every style-site language has static pages')
+      },
+      sectionName: () => 'GladOffice Styles',
+    })
+    /** a footer's links as absolute paths, labels, current marks and new-tab targets */
+    const summary = (footer: Element, url: string) =>
+      [...footer.querySelectorAll<HTMLAnchorElement>('a')].map((a) => [
+        new URL(a.getAttribute('href')!, url).href,
+        a.textContent,
+        a.getAttribute('aria-label'),
+        a.getAttribute('target'),
+        a.getAttribute('rel'),
+        !!a.querySelector('.gladoffice-logo-word'),
+      ])
+    for (const lang of STYLE_SITE_LANGS as Lang[]) {
+      const prefix = lang === 'en' ? '' : `${lang}/`
+      const page = new JSDOM(files[`${prefix}about.html`]!).window.document
+      const styles = JSDOM.fragment(chrome.bars[lang]!.footer).querySelector('footer')!
+      const footer = page.querySelector('footer')!
+      expect(summary(styles, `https://gladoffice.com/styles/${prefix}x`), lang).toEqual(
+        summary(footer, `https://gladoffice.com/${prefix}about`),
+      )
+      expect(styles.className).toBe(footer.className)
+      // the style site marks Styles current, About marks About
+      const current = styles.querySelectorAll<HTMLAnchorElement>('[aria-current="page"]')
+      expect(
+        [...current].map((a) => a.getAttribute('href')),
+        lang,
+      ).toEqual([`/styles/${prefix}`])
+      expect(styles.querySelector('.site-footer-hint')!.textContent).toBe(
+        SITE_DICTIONARIES[lang]!.opensInNewTab,
+      )
+    }
+    // Home's footer (the app's strings) says the same in every language
+    for (const lang of siteLangs()) {
+      const site = SITE_DICTIONARIES[lang]!
+      const shell = { ...shellEn, ...shellStrings[lang] }
+      expect(
+        [
+          shell.footerStyles,
+          shell.footerAbout,
+          shell.privacyLink,
+          shell.footerLicenses,
+          shell.opensInNewTab,
+        ],
+        lang,
+      ).toEqual([
+        site.navStyles,
+        site.navAbout,
+        site.navPrivacy,
+        site.navLicenses,
+        site.opensInNewTab,
+      ])
     }
   })
 
@@ -482,12 +598,16 @@ describe('site pages', () => {
           expect(svg.getAttribute('stroke'), a.href).toBe('currentColor')
         } else {
           expect(a.querySelector('.site-external-icon'), a.href).toBeNull()
-          // the top bar's GitHub mark; the About dialog's links are text, as in the app
-          expect(a.querySelectorAll('svg'), a.href).toHaveLength(a.closest('dialog') ? 0 : 1)
+          // the top bar's GitHub mark; the About dialog's and the footer's links are text
+          expect(a.querySelectorAll('svg'), a.href).toHaveLength(
+            a.closest('dialog, footer') ? 0 : 1,
+          )
         }
         const hint = doc.getElementById(a.getAttribute('aria-describedby')!)!
         expect(hint.textContent, a.href).toBe(SITE_DICTIONARIES[lang]!.opensInNewTab)
-        expect(hint.classList.contains('site-link-hint')).toBe(true)
+        expect(
+          hint.classList.contains(a.closest('footer') ? 'site-footer-hint' : 'site-link-hint'),
+        ).toBe(true)
       }
       dom.window.close()
     }

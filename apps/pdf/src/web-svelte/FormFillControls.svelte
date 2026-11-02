@@ -82,19 +82,20 @@
 </div>
 
 <style>
+  /* Two rows that fit the ribbon's fixed height: previous, progress, next; finish and marks. */
   .form-controls {
-    display: flex;
+    display: grid;
+    grid-template-columns: repeat(3, auto);
     align-items: center;
-    justify-content: center;
-    gap: var(--space-2);
-    flex-wrap: wrap;
-    padding: var(--space-2);
+    justify-items: stretch;
+    gap: 4px;
+    padding-top: 2px;
     color: var(--text);
-    background: var(--surface);
-    font: var(--text-sm) var(--font-ui);
+    font: 12px var(--font-ui);
   }
   button {
-    min-height: var(--control-height);
+    height: 26px;
+    white-space: nowrap;
     border: 1px solid var(--border);
     border-radius: var(--radius-sm);
     padding: var(--space-1) var(--space-2);
@@ -115,6 +116,7 @@
     cursor: default;
   }
   [role='status'] {
+    text-align: center;
     white-space: nowrap;
     font-variant-numeric: tabular-nums;
   }

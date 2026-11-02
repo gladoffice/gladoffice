@@ -1,0 +1,438 @@
+// SPDX-License-Identifier: Apache-2.0
+// Semantic boxes and links in the web export (docs/spec/editors.md, Website & App design,
+// Semantic boxes and links). The editor keeps a layout frame, its ground shape and its texts;
+// the export of a page laid out by CSS writes them as the web writes buttons and cards: plain
+// shapes and straight lines are CSS on a `div`, a frame draws its own ground, a button is one
+// `<a>` whose hover effects listen on it, and every link has a hover of its own or its kind's.
+import type { CanvasElement, GradientFill, GroupElement, Page, ShapeElement } from '../../types'
+import type { Step, Timeline } from '../../animation/timeline'
+import { groundOf } from '../../components/responsive/frame'
+import { roundedRectRadius } from '../../data/adjust'
+import { overrideAt } from '../../layout/breakpoints'
+import { isGradient } from '../../utils/fills'
+import { strokeDash } from '../../utils/outline'
+import { isPlainShadow } from '../../utils/shadow'
+import { shaderLook } from '../../animation/shader-still'
+
+type Decls = Record<string, string>
+
+/** what a visitor can follow: an anchor, or a link around links (motion.md, 9.21) */
+const LINK = 'a[href],[data-href]'
+
+const r2 = (n: number) => Math.round(n * 100) / 100
+const pct = (n: number) => `${Math.round(n * 1e6) / 1e4}%`
+const isNone = (c: unknown) => typeof c !== 'string' || /^(transparent|none)$/i.test(c)
+
+/**
+ * The corner radius CSS draws a shape's outline with ('' for square corners), or null. A
+ * rounded rectangle's corners are round: 12 % of its shorter side (owner, 2026-11-02), or what
+ * its handle sets (`roundedRectRadius`).
+ */
+function plainRadius(s: ShapeElement): string | null {
+  if (s.path) return null
+  // round corners in px whatever the box's proportions (its handle moved or not)
+  if (s.shapeId === 'rounded-rect') return `${r2(roundedRectRadius(s.width, s.height, s))}px`
+  if (s.adjust) return null
+  return ({ rect: '', pill: '9999px', circle: '50%' } as Record<string, string>)[s.shapeId] ?? null
+}
+
+/**
+ * A gradient as CSS over a `w` × `h` box, as the canvas draws it: the SVG gradient is set in
+ * the box's unit square and stretched with it, so its direction and length change with the
+ * box's proportions; a radial one is an ellipse reaching the box's edges.
+ */
+export function gradientCss(f: GradientFill, w: number, h: number): string {
+  // the canvas rounds the offsets to whole percents (gradientSvgStops)
+  const stops = f.stops
+    .slice()
+    .sort((a, b) => a.offset - b.offset)
+    .map((s) => ({ c: s.color, t: Math.round(s.offset * 100) / 100 }))
+  if (f.type === 'radial')
+    return `radial-gradient(50% 50% at 50% 50%, ${stops.map((s) => `${s.c} ${r2(s.t * 100)}%`).join(', ')})`
+  const rad = ((f.angle - 90) * Math.PI) / 180
+  const gx = Math.cos(rad) / Math.max(1, w)
+  const gy = Math.sin(rad) / Math.max(1, h)
+  const th = Math.atan2(gx, -gy)
+  const k = (Math.abs(w * Math.sin(th)) + Math.abs(h * Math.cos(th))) * Math.hypot(gx, gy) || 1
+  return `linear-gradient(${r2((th * 180) / Math.PI)}deg, ${stops
+    .map((s) => `${s.c} ${r2((0.5 + (s.t - 0.5) / k) * 100)}%`)
+    .join(', ')})`
+}
+
+/**
+ * The CSS that draws a plain shape as the canvas does (fill, corners, border as a ring centred
+ * on the outline, a plain drop shadow), or null when CSS cannot draw it as well. `tiles`: a
+ * tiled texture is allowed (its tiles stay a layer of their own). `alpha`: the shape's opacity
+ * written into its colours (a frame's ground, whose frame keeps its own opacity).
+ */
+function plainLook(s: ShapeElement, tiles = false, alpha = 1): Decls | null {
+  const radius = plainRadius(s)
+  if (radius === null) return null
+  if (s.fillPattern || s.bevel || s.strokeKind || s.strokeCompound || s.strokeGradient) return null
+  if (s.strokeWidth > 0 && strokeDash(s)) return null
+  if (s.shadow && !isPlainShadow(s.shadow)) return null
+  if (shaderLook(s)) return null
+  if (s.fillImage && !(tiles && s.fillImage.mode === 'tile' && s.fillImage.tile && !(s.strokeWidth > 0)))
+    return null
+  if (alpha < 1 && (isGradient(s.fill) || s.shadow || s.fillImage)) return null
+  const tint = (c: string) =>
+    alpha < 1 ? `color-mix(in srgb, ${c} ${r2(alpha * 100)}%, transparent)` : c
+  const d: Decls = {}
+  if (radius) d['border-radius'] = radius
+  if (!s.fillImage) {
+    if (isGradient(s.fill)) d['background-image'] = gradientCss(s.fill, s.width, s.height)
+    else if (!isNone(s.fill)) d['background-color'] = tint(s.fill)
+  }
+  const shadows: string[] = []
+  if (s.strokeWidth > 0 && !isNone(s.stroke ?? '#000')) {
+    // the canvas strokes the outline's middle: half inside, half outside
+    const half = `${r2(s.strokeWidth / 2)}px`
+    const c = tint(s.stroke ?? '#000')
+    shadows.push(`inset 0 0 0 ${half} ${c}`, `0 0 0 ${half} ${c}`)
+  }
+  if (s.shadow) shadows.push(`${s.shadow.x}px ${s.shadow.y}px ${s.shadow.blur}px ${s.shadow.color}`)
+  if (shadows.length) d['box-shadow'] = shadows.join(', ')
+  return d
+}
+
+const css = (d: Decls) =>
+  Object.entries(d)
+    .map(([k, v]) => `${k}:${v}`)
+    .join(';')
+
+/**
+ * The default hovers (`gl-ht` text links, `gl-hr` links on a run of text, `gl-hb` buttons,
+ * `gl-hc` pictures and cards) and a
+ * collapsed menu's links. A button's fill moves away from its label's lightness (a light label
+ * darkens it, a dark one lightens it), so its contrast only grows, in both schemes.
+ */
+export const LINK_CSS = `
+.gl-ht:is(:hover,:focus-visible) [style*="text-decoration"]{text-decoration-line:underline!important;text-decoration-thickness:.07em!important;text-underline-offset:.2em!important}
+.gl-hr:is(:hover,:focus-visible),.gl-hr:is(:hover,:focus-visible) *{text-decoration-line:underline!important;text-decoration-thickness:.07em!important;text-underline-offset:.2em!important}
+.gl-hb::before{content:"";position:absolute;inset:0;border-radius:inherit;background:oklch(from var(--gl-ink,currentColor) calc(1 - l) 0 h);opacity:0;transition:opacity .16s;pointer-events:none}
+.gl-hb:is(:hover,:focus-visible)::before{opacity:.12}
+.gl-hc{transition:translate .2s cubic-bezier(.2,.7,.3,1)}
+.gl-hc:is(:hover,:focus-visible){translate:0 -3px}
+@media (prefers-reduced-motion:reduce){.gl-hb::before,.gl-hc{transition:none}.gl-hc:is(:hover,:focus-visible){translate:none;filter:brightness(1.08)}}
+.al-menu nav a:is(:hover,:focus-visible){text-decoration:underline;text-underline-offset:.2em}
+`
+
+interface Semantic {
+  markup: string
+  /** a ground's id → its frame's: the ground's effects play on the frame */
+  moved: Map<string, string>
+  /** an element's id → the link its hover effects listen on */
+  listen: Map<string, string>
+}
+
+const walk = (els: CanvasElement[], fn: (el: CanvasElement) => void) => {
+  for (const el of els) {
+    fn(el)
+    if (el.type === 'group') walk(el.children, fn)
+  }
+}
+
+const allSteps = (t: Timeline): Step[] => [
+  ...t.auto,
+  ...t.clicks.flat(),
+  ...(t.camera ?? []),
+  ...(t.loops ?? []),
+  ...(t.hover ?? []),
+  ...(t.scroll ?? []),
+  ...(t.scrub ?? []),
+]
+
+/** a node again with another tag: its attributes and children kept */
+function retag(n: HTMLElement, tag: string): HTMLElement {
+  const out = n.ownerDocument.createElement(tag)
+  for (const a of Array.from(n.attributes)) out.setAttribute(a.name, a.value)
+  while (n.firstChild) out.appendChild(n.firstChild)
+  n.replaceWith(out)
+  return out
+}
+
+const LINK_ATTRS = ['href', 'target', 'rel']
+
+/** turns `to` into the link `from` was; `from` stays as a plain element */
+function moveLink(from: HTMLElement, to: HTMLElement): HTMLElement {
+  const a = to.tagName === 'A' ? to : retag(to, 'a')
+  for (const k of LINK_ATTRS) {
+    const v = from.getAttribute(k)
+    if (v !== null) a.setAttribute(k, v)
+  }
+  return a
+}
+
+/** a frame that turns into a menu or an accordion at a breakpoint */
+const reshaped = (f: CanvasElement) =>
+  (['tablet', 'phone'] as const).some((bp) => {
+    const o = overrideAt(f.responsive, bp)
+    return !!o.collapse || !!o.accordion
+  })
+
+/**
+ * The rendered page (`renderPageMarkup`) of a page laid out by CSS made semantic, before the
+ * flow restyling: plain shapes and lines as CSS, frames drawing their plain grounds
+ * (`data-ground`, painted by `paintGrounds` once the colour schemes are written), buttons as
+ * one link, the default hover classes. `timeline` is the page's (bounded) timeline.
+ */
+export function semanticMarkup(page: Page, markup: string, timeline: Timeline): Semantic {
+  const tpl = document.createElement('template')
+  tpl.innerHTML = markup
+  const root = tpl.content
+  const nodes = new Map<string, HTMLElement>()
+  for (const n of Array.from(root.querySelectorAll<HTMLElement>('[data-el-id]'))) {
+    const id = n.getAttribute('data-el-id')!
+    if (!nodes.has(id)) nodes.set(id, n)
+  }
+  const byId = new Map<string, CanvasElement>()
+  walk(page.elements, (el) => byId.set(el.id, el))
+  const steps = allSteps(timeline)
+  /** a step moves the element's drawing (a stroke drawn on, an outline morphing, a shader) */
+  const drawingMoves = (id: string) =>
+    steps.some(
+      (s) => s.id === id && (!!s.gl || (s.parts ?? []).some((p) => p.part !== 'hover-fill')),
+    )
+  const isLink = (n: Element) => n.matches(LINK)
+  const moved = new Map<string, string>()
+  const listen = new Map<string, string>()
+
+  // a frame draws its plain ground
+  walk(page.elements, (f) => {
+    if (f.type !== 'group' || !f.autoLayout || reshaped(f)) return
+    const g = groundOf(f)
+    const fn = nodes.get(f.id)
+    const gn = g && nodes.get(g.id)
+    if (!g || g.type !== 'shape' || !fn || !gn || g.responsive || g.rotation) return
+    if (!plainLook(g, false, g.opacity ?? 1) || drawingMoves(g.id)) return
+    if (gn.querySelector('[data-reflection],[data-motion-part]:not([data-for])')) return
+    const others = Array.from(fn.querySelectorAll(LINK)).filter((x) => x !== gn)
+    // a link on the ground is the frame's, when nothing else in the frame links elsewhere (a
+    // label linking to the same place makes the frame the link below)
+    const same = others.every((x) => x.tagName === 'A' && x.getAttribute('href') === gn.getAttribute('href'))
+    if (isLink(gn) && (isLink(fn) || fn.parentElement?.closest(LINK) || !same)) return
+    // the hover fill it drew for its label: inside the frame, under the content
+    const parts = Array.from(gn.querySelectorAll<HTMLElement>('[data-for]'))
+    for (const p of parts.reverse()) {
+      // in the frame's own corners
+      p.style.borderRadius = 'inherit'
+      // its colours stay the ground's in the other scheme (schemeMarkup)
+      p.setAttribute('data-scheme-owner', g.id)
+      fn.insertBefore(p, fn.firstChild)
+    }
+    let frame = fn
+    if (isLink(gn) && !others.length) frame = moveLink(gn, fn)
+    gn.remove()
+    nodes.delete(g.id)
+    nodes.set(f.id, frame)
+    frame.setAttribute('data-ground', g.id)
+    moved.set(g.id, f.id)
+  })
+
+  // a section's ground picture that fades with the scroll fades to the colour designed behind
+  // it, the page's, in either scheme (docs/spec/motion.md, 2.4); a frame drawing its own
+  // ground already has one
+  const fades = (id: string) =>
+    [...(timeline.scroll ?? []), ...(timeline.scrub ?? [])].some(
+      (s) => s.id === id && (s.kf ?? []).some((f) => f.opacity !== undefined && f.opacity < 1),
+    )
+  const behind = typeof page.background === 'string' && !isNone(page.background) ? page.background : null
+  if (behind)
+    walk(page.elements, (f) => {
+      if (f.type !== 'group' || !f.autoLayout) return
+      const fn = nodes.get(f.id)
+      if (!fn || fn.hasAttribute('data-ground')) return
+      // the frame's covering children behind its flow (its ground, a scrim over it): a fading
+      // picture among them with no shape painted behind it
+      const near = (a: number, b: number) => Math.abs(a - b) <= 1
+      const covers = (c: CanvasElement) =>
+        !c.hidden && !!c.layout?.absolute && near(c.x, 0) && near(c.y, 0) && near(c.width, f.width) && near(c.height, f.height)
+      const firstFlow = f.children.findIndex((c) => !c.layout?.absolute)
+      const back = (firstFlow < 0 ? f.children : f.children.slice(0, firstFlow)).filter(covers)
+      const at = back.findIndex((c) => c.type === 'image' && fades(c.id))
+      if (at >= 0 && !back.slice(0, at).some((c) => c.type === 'shape'))
+        fn.setAttribute('data-fade-ground', behind)
+    })
+
+  // a button is one link: a frame with a ground whose only text is its one link's
+  walk(page.elements, (f) => {
+    if (f.type !== 'group' || !f.autoLayout || reshaped(f)) return
+    const fn = nodes.get(f.id)
+    if (!fn || isLink(fn) || fn.parentElement?.closest(LINK)) return
+    if (!fn.hasAttribute('data-ground') && !groundOf(f)) return
+    // a button's or a small card's size, never a section's
+    if (f.height > 160) return
+    // its links all go to one place (a label and its ground may both link)
+    const links = Array.from(fn.querySelectorAll<HTMLElement>(LINK))
+    if (!links.length || links.some((x) => x.tagName !== 'A' || x.hasAttribute('data-run'))) return
+    if (new Set(links.map((x) => x.getAttribute('href'))).size !== 1) return
+    const l = links[0]!
+    const inside = new Set(
+      links.flatMap((x) => [x, ...Array.from(x.querySelectorAll('[data-el-id]'))]).map((n) => n.getAttribute('data-el-id')),
+    )
+    const texts: string[] = []
+    walk((f as GroupElement).children, (c) => {
+      const shown =
+        !c.hidden ||
+        overrideAt(c.responsive, 'tablet').hidden === false ||
+        overrideAt(c.responsive, 'phone').hidden === false
+      if (c.type === 'text' && shown && c.text.trim()) texts.push(c.id)
+    })
+    if (!texts.length || texts.some((t) => !inside.has(t))) return
+    const a = moveLink(l, fn)
+    nodes.set(f.id, a)
+    for (const x of links) {
+      const label = retag(x, 'div')
+      for (const k of [...LINK_ATTRS, 'data-link-page', 'data-link-url']) label.removeAttribute(k)
+      nodes.set(label.getAttribute('data-el-id')!, label)
+    }
+    a.setAttribute('data-gl-ink', texts[0]!)
+  })
+
+  // a link around links is not a stop of its own (no nested interactive elements)
+  for (const n of Array.from(root.querySelectorAll('[data-href]'))) {
+    n.removeAttribute('role')
+    n.removeAttribute('tabindex')
+  }
+
+  // hover effects listen on the link they lie in
+  const to = (id: string) => moved.get(id) ?? id
+  const linkOf = (id: string) => {
+    const l = nodes.get(to(id))?.closest(LINK)
+    return l?.getAttribute('data-el-id') ?? null
+  }
+  for (const s of timeline.hover ?? [])
+    for (const id of s.on ?? [s.id]) {
+      const l = linkOf(id)
+      if (l && l !== to(id)) listen.set(to(id), l)
+    }
+
+  // every link without a hover of its own gets its kind's
+  const hovered = (timeline.hover ?? []).flatMap((s) => [s.id, ...(s.on ?? [])].map(to))
+  for (const a of Array.from(root.querySelectorAll<HTMLElement>(LINK))) {
+    // a link on a run of text (a mail or phone address in a sentence): underlined, unless its
+    // text has a hover of its own
+    if (a.hasAttribute('data-run')) {
+      const t = a.closest('[data-el-id]')
+      const tid = t?.getAttribute('data-el-id') ?? ''
+      if (!hovered.includes(tid)) a.classList.add('gl-hr')
+      continue
+    }
+    const id = a.getAttribute('data-el-id')
+    if (!id) continue
+    const own =
+      // a nav state's hover (the active page's link has none)
+      a.querySelector('[data-nav]:not([data-nav-on])') ||
+      hovered.some((h) => {
+        const n = nodes.get(h)
+        return !!n && (n === a || a.contains(n) || listen.get(h) === id)
+      })
+    if (own) continue
+    const el = byId.get(id)
+    let leaves = 0
+    let words = 0
+    if (el) walk([el], (c) => {
+      if (c.type === 'group') return
+      leaves++
+      if (c.type === 'text') words++
+    })
+    a.classList.add(
+      a.hasAttribute('data-ground') ? 'gl-hb' : leaves && words === leaves ? 'gl-ht' : 'gl-hc',
+    )
+  }
+
+  // plain shapes and straight lines are CSS
+  walk(page.elements, (el) => {
+    const n = nodes.get(el.id)
+    if (!n || drawingMoves(el.id) || n.querySelector('[data-reflection]')) return
+    if (el.type === 'shape') {
+      const look = plainLook(el, true)
+      const svg = n.querySelector<SVGElement>(':scope > div > svg[viewBox="0 0 100 100"]')
+      const box = svg?.parentElement
+      if (!look || !svg || !box || box.querySelectorAll(':scope > svg').length !== 1) return
+      svg.remove()
+      if (box.querySelector('[data-fill-tile]'))
+        Object.assign(look, { position: 'relative', overflow: 'hidden' })
+      box.setAttribute('style', `${box.getAttribute('style') ?? ''};${css(look)}`)
+    }
+    if (el.type === 'line') {
+      const sw = el.strokeWidth
+      if (el.connector || el.strokeKind || el.strokeCompound || (el.strokeStyle ?? 'solid') !== 'solid') return
+      if (el.startCap !== 'none' || el.endCap !== 'none' || !(sw > 0) || isNone(el.stroke)) return
+      const svg = n.querySelector(':scope > svg')
+      if (!svg || svg.querySelectorAll('line').length !== 1 || svg.children.length !== 1) return
+      // where the canvas draws the stroke: across the box's middle, its width of the box's height
+      const h = Math.max(el.height, sw + 2)
+      const bar = n.ownerDocument.createElement('div')
+      bar.setAttribute('data-line', '')
+      // a stroke under a pixel (a box lower than the stroke) is a pixel of that share's opacity,
+      // as the canvas's anti-aliasing draws it
+      const thin = (sw * el.height) / h
+      bar.setAttribute(
+        'style',
+        thin < 1
+          ? `position:absolute;left:0;width:100%;top:calc(50% - 0.5px);height:1px;opacity:${r2(thin)};background:${el.stroke}`
+          : `position:absolute;left:0;width:100%;top:${pct((h - sw) / 2 / h)};height:${pct(sw / h)};background:${el.stroke}`,
+      )
+      svg.replaceWith(bar)
+    }
+  })
+
+  return { markup: tpl.innerHTML, moved, listen }
+}
+
+/**
+ * The frames' grounds and the buttons' hover tint painted (after the colour schemes are
+ * written: `paint` writes a declaration's colours as the element `id`'s, as `schemeMarkup`
+ * does), on every node that carries them, the copies a menu or the call-to-action bar made
+ * included.
+ */
+export function paintGrounds(
+  markup: string,
+  page: Page,
+  paint: (css: string, id: string) => string = (c) => c,
+): string {
+  if (!/data-(ground|gl-ink|fade-ground)=/.test(markup)) return markup
+  const byId = new Map<string, CanvasElement>()
+  walk(page.elements, (el) => byId.set(el.id, el))
+  const tpl = document.createElement('template')
+  tpl.innerHTML = markup
+  for (const n of Array.from(tpl.content.querySelectorAll<HTMLElement>('[data-ground]'))) {
+    const g = byId.get(n.getAttribute('data-ground')!)
+    const look = g?.type === 'shape' ? plainLook(g, false, g.opacity ?? 1) : null
+    if (g && look) n.setAttribute('style', `${n.getAttribute('style') ?? ''};${paint(css(look), g.id)}`)
+  }
+  // as designed in both schemes, as the picture over it is
+  for (const n of Array.from(tpl.content.querySelectorAll<HTMLElement>('[data-fade-ground]')))
+    n.style.setProperty('background-color', n.getAttribute('data-fade-ground')!)
+  for (const n of Array.from(tpl.content.querySelectorAll<HTMLElement>('[data-gl-ink]'))) {
+    const t = byId.get(n.getAttribute('data-gl-ink')!)
+    n.removeAttribute('data-gl-ink')
+    if (t?.type !== 'text' || typeof t.color !== 'string' || isNone(t.color)) continue
+    const ink = /^color:(.*)$/.exec(paint(`color:${t.color}`, t.id))?.[1]
+    if (ink) n.style.setProperty('--gl-ink', ink)
+  }
+  return tpl.innerHTML
+}
+
+/**
+ * The timeline after `semanticMarkup`: a ground's steps play on its frame (dropped when the
+ * frame has steps of its own), and hover effects listen on the link they lie in.
+ */
+export function retargetTimeline(t: Timeline, moved: Map<string, string>, listen: Map<string, string>): Timeline {
+  if (!moved.size && !listen.size) return t
+  const own = new Set(allSteps(t).map((s) => s.id))
+  const drop = new Set([...moved].filter(([, f]) => own.has(f)).map(([g]) => g))
+  const to = (id: string) => moved.get(id) ?? id
+  const map = (s: Step): Step[] => (drop.has(s.id) ? [] : [moved.has(s.id) ? { ...s, id: to(s.id) } : s])
+  const list = (l?: Step[]) => l?.flatMap(map)
+  const out: Timeline = { ...t, auto: t.auto.flatMap(map), clicks: t.clicks.map((c) => c.flatMap(map)) }
+  for (const k of ['camera', 'loops', 'scroll', 'scrub'] as const) if (t[k]) out[k] = list(t[k])
+  if (t.hover)
+    out.hover = t.hover.flatMap(map).map((s) => {
+      const on = [...new Set((s.on ?? [s.id]).filter((x) => !drop.has(x)).map(to).map((x) => listen.get(x) ?? x))]
+      return on.length === 1 && on[0] === s.id && !s.on ? s : { ...s, on }
+    })
+  if (t.pins) out.pins = t.pins.filter((p) => !drop.has(p.id)).map((p) => ({ ...p, id: to(p.id) }))
+  return out
+}

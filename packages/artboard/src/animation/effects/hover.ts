@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The hover vocabulary (docs/spec/motion.md, 6.2): each plays forwards while the pointer or
 // keyboard focus is on its element and back when it leaves (hooks.ts); 0 is at rest.
+import type { MotionKeyframe } from '../frame'
 import type { MotionEffect } from '../registry'
 import { num } from './kit'
 import { pageUnit, r3 } from './units'
@@ -41,12 +42,25 @@ export const hoverLift = hover('hover-lift', {
 /** the inside of the frame needed to keep a scale of `s` within the frame, each side in % */
 const keep = (s: number) => r3(50 * (1 - 1 / s))
 
-/** a picture scales 1.05 inside its own frame */
+/** a picture scales 1.05 inside its own frame, which clips it (its box never moves); any
+ * other element scales clipped to its own box */
 export const hoverZoom = hover('hover-zoom', {
-  keyframes: () => [
-    { o: 0, scale: 1, inset: [0, 0, 0, 0] },
-    { o: 1, scale: 1.05, inset: [keep(1.05), keep(1.05), keep(1.05), keep(1.05)] },
-  ],
+  keyframes: (ctx) =>
+    ctx.type === 'image'
+      ? []
+      : [
+          { o: 0, scale: 1, inset: [0, 0, 0, 0] },
+          { o: 1, scale: 1.05, inset: [keep(1.05), keep(1.05), keep(1.05), keep(1.05)] },
+        ],
+  parts: (ctx): Record<string, MotionKeyframe[]> =>
+    ctx.type === 'image'
+      ? {
+          picture: [
+            { o: 0, scale: 1 },
+            { o: 1, scale: 1.05 },
+          ],
+        }
+      : {},
 })
 
 /** a fill comes in from the side the pointer entered by (hooks.ts turns it) */

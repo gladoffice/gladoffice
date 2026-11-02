@@ -1,6 +1,5 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script module lang="ts">
-  import type { IconNode } from 'lucide';
   export function positionPopover(
     panel: HTMLElement,
     at: HTMLElement | { x: number; y: number },
@@ -17,19 +16,13 @@
     panel.style.top = `${Math.max(0, Math.min(at.y, window.innerHeight - panel.offsetHeight))}px`;
   }
 
-  export type ActionMenuEntry =
-    | {
-        label: string;
-        onSelect: () => void;
-        disabled?: boolean;
-        testId?: string;
-        icon?: IconNode;
-      }
-    | 'separator';
+  export type { ActionMenuEntry } from './action-menu-entry';
 </script>
 
 <script lang="ts">
   import { untrack } from 'svelte';
+  import { Check } from 'lucide';
+  import type { ActionMenuEntry } from './action-menu-entry';
   import Icon from './Icon.svelte';
 
   let {
@@ -62,6 +55,15 @@
     onOpenChange?.(true);
     element.addEventListener('keydown', keyboard);
     return () => element.removeEventListener('keydown', keyboard);
+  }
+
+  /**
+   * The popover sits in the top layer but stays a DOM child of what opened it: a press on
+   * an item must not reach that element (a page's Select tool would take it for a press on
+   * the paper beneath and clear the chosen image before the item runs).
+   */
+  function stop(event: Event) {
+    event.stopPropagation();
   }
 
   function keyboard(event: KeyboardEvent) {
@@ -98,6 +100,8 @@
 
 {#if at}
   {#key at}
+    <!-- its items take the focus; the handlers only keep presses from the page beneath -->
+    <!-- svelte-ignore a11y_interactive_supports_focus -->
     <div
       {id}
       bind:this={menu}
@@ -110,6 +114,9 @@
         launcher?.focus();
       }}
       {@attach show}
+      onpointerdown={stop}
+      onpointerup={stop}
+      oncontextmenu={stop}
       class="fixed inset-auto z-50 m-0 h-auto w-auto min-w-[200px] max-w-[100vw] max-h-[100vh] overflow-auto rounded-md border border-slate-200 bg-white p-1 text-inherit shadow-xl"
     >
       {#each entries as entry}
@@ -118,7 +125,8 @@
         {:else}
           <button
             type="button"
-            role="menuitem"
+            role={entry.checked === undefined ? 'menuitem' : 'menuitemcheckbox'}
+            aria-checked={entry.checked}
             tabindex="-1"
             disabled={entry.disabled}
             aria-disabled={entry.disabled || undefined}
@@ -130,8 +138,11 @@
               menu!.hidePopover();
               entry.onSelect();
             }}
-            class="flex w-full cursor-default select-none items-center gap-2 rounded px-2.5 py-1.5 text-left text-[13px] outline-none disabled:text-slate-400 focus:bg-blue-600 focus:text-white"
+            class="flex w-full cursor-pointer select-none items-center gap-2 rounded px-2.5 py-1.5 text-left text-[13px] outline-none disabled:cursor-default disabled:text-slate-400 focus:bg-blue-600 focus:text-white"
           >
+            {#if entry.checked !== undefined}
+              <Icon icon={Check} size={14} class={entry.checked ? '' : 'invisible'} />
+            {/if}
             {#if entry.icon}<Icon icon={entry.icon} size={16} />{/if}
             {entry.label}
           </button>

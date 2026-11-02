@@ -70,6 +70,18 @@ License 2.0), used to read embedded EOT fonts in .pptx files. Its licence is in
 that folder's LICENSE and in licenses/THIRD-PARTY-NOTICES.txt. The Source Code Form of
 the port is in the GladOffice repository at that path (https://github.com/gladoffice/gladoffice).
 
+Remove Background model and runtime
+
+Remove Background's One-click remove (packages/cutout) runs U²-Net small (u2netp)
+in the browser. The weights are from U-2-Net by Xuebin Qin et al.
+(https://github.com/xuebinqin/U-2-Net, Apache License 2.0); the ONNX export is the
+one published with rembg (https://github.com/danielgatis/rembg, MIT, Copyright (c)
+2020 Daniel Gatis), converted by GladOffice to fp16 weights (ASSET-MODIFICATIONS.md).
+Both licences are in packages/cutout/assets. It runs with onnxruntime-web 1.31.1
+(https://github.com/microsoft/onnxruntime, MIT, Copyright (c) Microsoft Corporation),
+served unmodified from our own origin on first use. All three are listed with their full
+licences in licenses/THIRD-PARTY-NOTICES.txt.
+
 Optional LibreOffice converter
 
 The optional WebAssembly converter uses LibreOffice under the Mozilla Public

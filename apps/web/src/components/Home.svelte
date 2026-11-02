@@ -9,6 +9,8 @@
     type HomeSection,
   } from '../home-layout'
   import HiddenHomeItems from './HiddenHomeItems.svelte'
+  import SiteFooter from './SiteFooter.svelte'
+  import { siteFooterLinks } from '../site-footer'
   import HomeSectionTools from './HomeSectionTools.svelte'
   import { moveHomeItem } from '../home-motion'
   import { cardMove, expectCardMove } from '../home-card-move'
@@ -46,7 +48,7 @@
   } from '../lib/workspace.svelte'
   import FormatBubble from './FormatBubble.svelte'
   import { newLibraryFiles, openMusicLibrary } from '../lib/music-library.svelte'
-  import { createNew } from '../lib/new-link.svelte'
+  import { createNew, createNewFrom } from '../lib/new-link.svelte'
   import { install, installHintShown } from '../lib/install.svelte'
   import { ui } from '../lib/ui.svelte'
 
@@ -251,17 +253,60 @@
     layout.sections[next] = id
     writeHomeLayout(layout)
   }
-  const footerLinks = () => [
-    { id: 'about', href: sitePagePath('about', currentLang()), label: t('footerAbout') },
-    { id: 'privacy', href: sitePagePath('privacy', currentLang()), label: t('privacyLink') },
-    { id: 'licenses', href: sitePagePath('licenses', currentLang()), label: t('footerLicenses') },
-    { id: 'styles', href: stylesSitePath(currentLang()), label: t('footerStyles') },
-  ]
+  // the site footer (docs/spec/shell.md, Site footer): pages in the interface language, each
+  // in a new tab so open documents stay
+  const footerLinks = () =>
+    siteFooterLinks({
+      labels: {
+        styles: t('footerStyles'),
+        about: t('footerAbout'),
+        privacy: t('privacyLink'),
+        licenses: t('footerLicenses'),
+      },
+      link: (target) => ({
+        href:
+          target === 'styles' ? stylesSitePath(currentLang()) : sitePagePath(target, currentLang()),
+      }),
+      newTab: true,
+    })
+  /** the footer's logo is Home's own: a plain click goes back to the top */
+  function footerHome(event: MouseEvent): void {
+    event.preventDefault()
+    ;(event.currentTarget as HTMLElement).closest('#home-panel')?.scrollTo({ top: 0 })
+  }
   /** a link's plain click stays in the app; a modified one is the browser's (a new tab) */
   function follow(event: MouseEvent, action: () => void): void {
     if (!plainClick(event)) return
     event.preventDefault()
     action()
+  }
+  // Files dragged over the PDF card make a new PDF from them (docs/spec/shell.md, Home ›
+  // PDF card drop); the drop overlay lets the drag through to a `data-file-drop` zone.
+  let dropDepth = $state(0)
+  const isFileDrag = (event: DragEvent) => !!event.dataTransfer?.types.includes('Files')
+  const dropZone = {
+    ondragenter(event: DragEvent) {
+      if (!isFileDrag(event)) return
+      event.preventDefault()
+      dropDepth += 1
+    },
+    ondragover(event: DragEvent) {
+      if (!isFileDrag(event)) return
+      event.preventDefault()
+      if (event.dataTransfer) event.dataTransfer.dropEffect = 'copy'
+    },
+    ondragleave() {
+      dropDepth = Math.max(0, dropDepth - 1)
+    },
+    ondrop(event: DragEvent) {
+      if (!isFileDrag(event)) return
+      // handled here: the window's drop handler leaves it alone
+      event.preventDefault()
+      dropDepth = 0
+      const category = homeCategories.find((entry) => entry.id === 'pdf')
+      const files = [...(event.dataTransfer?.files ?? [])]
+      if (category && files.length) void createNewFrom(category, files)
+    },
   }
   /** the gallery a card's template count leads to */
   const libraryRoute = (id: HomeCard) =>
@@ -345,8 +390,11 @@
           <div class="create-surface">
             <a
               class="create-card {id}"
+              class:drop-target={id === 'pdf' && dropDepth > 0}
               href={newCardRoute(id)}
               data-kind={id}
+              data-file-drop={id === 'pdf' ? '' : undefined}
+              {...id === 'pdf' ? dropZone : {}}
               aria-label={t(`action_${id}`)}
               onclick={(event) => follow(event, () => createNew(category))}
               onpointerenter={() => prefetchEditor(kind, true)}
@@ -588,13 +636,10 @@
       >
     </div>
   {/if}
-  <!-- the static site's top-bar links, in its order (docs/spec/shell.md, Home › Footer);
-       a new tab keeps the open documents -->
-  <footer class="home-footer">
-    {#each footerLinks() as link (link.id)}
-      <a id="home-{link.id}-link" href={link.href} target="_blank" rel="noopener noreferrer"
-        >{link.label}</a
-      >
-    {/each}
-  </footer>
+  <SiteFooter
+    home={{ label: t('brandHome'), href: './', current: true }}
+    links={footerLinks()}
+    newTabHint={t('opensInNewTab')}
+    onHome={footerHome}
+  />
 </section>

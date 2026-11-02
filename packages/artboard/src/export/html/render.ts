@@ -174,9 +174,10 @@ export function renderPageMarkup(
     a.setAttribute('href', href)
     if (url) {
       a.setAttribute('target', '_blank')
-      a.setAttribute('rel', 'noopener')
+      a.setAttribute('rel', 'noopener noreferrer')
     }
-    a.style.display = 'block'
+    // a run's anchor stays in its line; an element's is the element's box
+    a.style.display = el.hasAttribute('data-run') ? 'inline' : 'block'
     a.style.color = 'inherit'
     a.style.textDecoration = 'none'
     while (el.firstChild) a.appendChild(el.firstChild)

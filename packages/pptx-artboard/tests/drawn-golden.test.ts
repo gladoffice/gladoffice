@@ -3,6 +3,8 @@
 // the layered kinds came: one freeform `p:sp` each (docs/spec/editors.md, Drawn and
 // compound lines). The hashes in fixtures/drawn-golden.json were taken from the code
 // before that change; regenerate them only for an intended change: GOLDEN_UPDATE=1.
+// Updated 2026-11-02: the rounded rectangle saves as roundRect adj 12000 with circular
+// corners (docs/spec/editors.md, Rounded corners stay circular), so its outline changed.
 import { createHash } from 'node:crypto'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'

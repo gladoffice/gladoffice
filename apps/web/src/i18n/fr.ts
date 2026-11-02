@@ -163,6 +163,10 @@ export default {
   openNamedFailed: 'Impossible d’ouvrir « {name} » : {error}',
   openFailed: 'Impossible d’ouvrir le fichier : {error}',
   readFailed: 'Impossible de lire « {name} » : {error}',
+  convertToPdfUnsupported:
+    'Impossible de convertir « {name} » en PDF : ce n’est pas un fichier Word, Excel ou PowerPoint.',
+  convertToPdfFailed: 'Impossible de convertir « {name} » en PDF : {error}',
+  convertToPdfTimeout: 'La conversion de « {name} » en PDF a pris trop de temps.',
   storageUnavailable: 'Le stockage du navigateur n’est pas disponible : {error}',
   languageSaveFailed: 'Ce navigateur ne permet pas d’enregistrer le choix de langue.',
   recoveryAvailable: 'Une copie de récupération locale de « {name} » est disponible.',
@@ -293,8 +297,9 @@ export default {
   footerAbout: 'À propos',
   footerLicenses: 'Licences',
   footerStyles: 'Styles',
+  opensInNewTab: 's’ouvre dans un nouvel onglet',
   offlineFiles:
-    'Fichiers hors ligne pour les anciens formats et la reconnaissance de texte : {size}',
+    'Fichiers hors ligne pour les anciens formats, la reconnaissance de texte et la suppression d’arrière-plan : {size}',
   removeOfflineFiles: 'Supprimer',
   installApp: 'Installer l’application',
   installTitle: 'Installer GladOffice',

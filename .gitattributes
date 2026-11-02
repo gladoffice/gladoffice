@@ -15,6 +15,7 @@
 *.otf binary
 *.woff binary
 *.woff2 binary
+*.onnx binary
 # SPDX-License-Identifier: Apache-2.0
 # Modified by GladOffice. Preserve original line endings inside generated legal notices.
 THIRD-PARTY-NOTICES.txt -text

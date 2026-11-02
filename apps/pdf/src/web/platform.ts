@@ -7,6 +7,7 @@ import {
   type Platform as GladOfficePlatform,
 } from '@gladoffice/platform';
 import { PDF_FILTER, type OpenedFile, type Platform } from '@/platform';
+import { UserFacingError } from '@/app/error-message';
 
 export function gladofficePlatform(
   host: GladOfficePlatform,
@@ -14,9 +15,10 @@ export function gladofficePlatform(
     openNew?: EditorContext['openNew'];
     isCurrent?: () => boolean;
     exportFile: EditorContext['exportFile'];
+    convertToPdf?: EditorContext['convertToPdf'];
   },
 ): Platform {
-  return {
+  const platform: Platform = {
     // the desktop app sends outside requests itself (docs/spec/desktop-network.md)
     ...(host.network ? { fetch: host.network.fetch } : {}),
     // The shell's own New route, as Home and Docs use: an "Untitled PDF" tab that starts clean.
@@ -25,6 +27,27 @@ export function gladofficePlatform(
       window.dispatchEvent(new CustomEvent('gladoffice-new-request', { detail: { kind: 'pdf' } }));
       return true;
     },
+    // Word, Excel and PowerPoint become PDF in their own editor, through the shell
+    ...(options.convertToPdf
+      ? {
+          async convertToPdf(
+            file: OpenedFile,
+            convert?: Parameters<NonNullable<Platform['convertToPdf']>>[1],
+          ) {
+            const pdf = await options.convertToPdf!(
+              {
+                id: crypto.randomUUID(),
+                name: file.name,
+                bytes: file.bytes,
+                mimeType: mimeTypeForName(file.name),
+                lastModified: Date.now(),
+              },
+              convert,
+            );
+            return pdf.bytes;
+          },
+        }
+      : {}),
     ...(options.openNew
       ? {
           openNew(file: OpenedFile) {
@@ -70,7 +93,8 @@ export function gladofficePlatform(
         return { ok: true, name: file.name };
       } catch (error) {
         if (isPlatformCancellation(error)) return { ok: false, cancelled: true };
-        throw error;
+        // the shell words its export failures in the UI language (exportFromEditor)
+        throw error instanceof Error ? new UserFacingError(error.message, { cause: error }) : error;
       }
     },
     // A link in a PDF is untrusted: only web and mail addresses leave the editor.
@@ -78,4 +102,12 @@ export function gladofficePlatform(
       if (/^(https?|mailto):/i.test(url)) window.open(url, '_blank', 'noopener,noreferrer');
     },
   };
+  // the end-to-end tests' hook, only when they ask for debug hooks (e2e/web/helpers.ts)
+  const debug = window as Window & {
+    __gladofficeDebugHooks?: boolean;
+    __gladofficeDebug?: Record<string, unknown>;
+  };
+  if (debug.__gladofficeDebugHooks === true && platform.convertToPdf)
+    debug.__gladofficeDebug = { ...debug.__gladofficeDebug, convertToPdf: platform.convertToPdf };
+  return platform;
 }

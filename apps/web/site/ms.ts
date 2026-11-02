@@ -91,6 +91,7 @@ export default {
   builtOnCode: 'CodeMirror, marked, KaTeX dan Mermaid (Code & Text);',
   builtOnMusic: 'VexFlow dan tonal (Music);',
   builtOnLayout: 'Pretext, opentype.js, HarfBuzz dan Mediabunny (susun atur, fon dan video).',
+  builtOnPictures: 'ONNX Runtime dan U²-Net (pengalihan keluar latar belakang imej).',
   enginesText:
     'Lesen dan penghargaan bagi enjin dan pustaka tersebut terdapat dalam {notices}; penghargaan lanjut terdapat dalam {notice}.',
   mtxText:

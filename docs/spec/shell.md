@@ -210,6 +210,50 @@ in a circle`, `with reduced motion the theme switches without a transition`
     (`e2e/web/theme.spec.ts`); `the reveal circle reaches the farthest corner`
     (`apps/web/tests/theme-reveal.test.ts`).
 
+## Site footer
+
+One footer (owner decision, 2026-11-02) ends the app's Home panel, every static site page
+(About, Privacy, Licences & credits, Connector, 404; site-pages.md) and every style-site page
+(styles-site.md). It is one component, `SiteFooter.svelte`, with its links built by one
+function (`siteFooterLinks`, `apps/web/src/site-footer.ts`) and its CSS in one file
+(`apps/web/src/site-footer.css`). Home renders it in the app; the static pages and the style
+site take its server render from the static pages' renderer (`apps/web/config/site-pages.ts`;
+the style site through `siteChrome`, like its top bar).
+
+- **Content, in this order:** the GladOffice logo with its wordmark, a link to the main
+  site's home (`/`; the main site's home has no per-language address), named by the shell's
+  `brandHome` ("GladOffice home"); then **Styles** (the style site's home in the page
+  language, `/styles/<lang>/`), **About**, **Privacy**, **Licenses** (the short label of the
+  top bar, the page itself keeps its title Licences & credits) and last **GitHub**
+  (`https://github.com/gladoffice/gladoffice`, never translated).
+- **Labels** are the top bar's: the static pages' `navStyles`, `navAbout`, `navPrivacy` and
+  `navLicenses` in the page language; in the app the shell's `footerStyles`, `footerAbout`,
+  `privacyLink` and `footerLicenses`, which equal them in every language.
+- **Addresses** follow the top bar's: relative on the static pages (with `data-file-href` for
+  `file://` previews), from the site root on 404 and on the style site, and in the app the
+  page in the interface language, or the English page when the site has none in it.
+- **New tabs.** GitHub is external: `target="_blank" rel="noopener noreferrer"`, described
+  by the footer's own visually hidden "opens in a new tab" (`opensInNewTab`; the static
+  pages' label, the shell's key of the same name). In the app every footer link opens in a
+  new tab (so open documents stay) and carries the same hint; the logo stays in the app.
+- **Current page.** The link to the page shown has `aria-current="page"`: the logo on Home,
+  About, Privacy or Licenses on their page, Styles on every style-site page; none on
+  Connector and 404.
+- **Look.** Theme tokens only, in both themes; a centred row that wraps, the logo first
+  (mirrored order in right-to-left languages); links in the secondary text colour, the
+  current one in the text colour, an underline on hover; the logo's smile redraws on hover
+  as in the top bar; a focus ring on every link; a pointer cursor; tap targets at least
+  44 px on touch screens (`pointer: coarse`); no sideways scroll at 320 px (280 px best
+  effort). On the style site it reads the page's colours (the style's on a style page, the
+  occasion's under Today's style; styles-site.md).
+- Acceptance: `the site footer lists the logo, Styles, About, Privacy, Licenses and GitHub
+in that order` (`apps/web/tests/site-footer.test.ts`),
+  `Home's footer is the site footer with every link in a new tab`
+  (`apps/web/tests/components/home.test.ts`), `the static pages and the style site share
+one footer with the same links in every language` (`apps/web/tests/site-pages.test.ts`),
+  `the site footer is the same on Home, About and a style page, and GitHub opens in a new
+tab` (`e2e/web/site-pages.spec.ts`).
+
 ## Home
 
 - **Layout.** Content keeps to a centred column (at most 1372 px wide). The create cards
@@ -258,6 +302,14 @@ chip is a link to its category's address` (`apps/web/tests/components/template-s
   `#/new/design`, `#/new/site`, `#/new/pdf`, `#/new/text`, `#/new/music`); a plain click
   makes the document in place. The card's Hide and Move buttons, format bubbles and count
   are its siblings, never inside the link.
+  - **PDF card drop** (owner decision, 2026-11-02; editors.md, PDF ribbon and adding
+    pages). Files dropped on the PDF card open one new PDF tab made from them: the tab's
+    `initialize` message and its `EditorContext.sources` carry them as `OfficeFile`s. They
+    are read without being stored, so they never become recent files, and they do not
+    open in tabs of their own. The card is marked `data-file-drop` and shows a dashed
+    accent outline (theme tokens) while files are over it. Acceptance:
+    `Home's PDF card turns dropped files into a new PDF tab's sources`
+    (`apps/web/tests/components/home.test.ts`).
   - **Format bubbles** (owner decision, 2026-10-26). Two rounded rectangles sit on each
     card's bottom edge, one at the inline start and one at the inline end. Each bubble's
     vertical centre sits on the bottom border line, half above and half below, at every
@@ -758,6 +810,24 @@ from the address and reports changes`, `the tag filter shows as a removable chip
       `the gallery category lists are links to their filtered addresses`
       (`packages/artboard/src/gallery/filters.test.ts`).
 
+    - **Preview facts** (owner decision, 2026-11-02). A preview's facts are Size, Pages,
+      Language (when the template has one) and **Uses**: the template's use cases (`uses`,
+      template-semantics.md, Uses), at most four in the template's own order, under the Use
+      filter's label (`Use|what a template is for`, "Use" in English) and named in the
+      interface language as the Use filter names them (the same `search/uses.<lang>.json`
+      names, English where a language has none). The facts' grid runs Size, Pages;
+      Language, Made with; Style, Uses — one cell each (owner, 2026-11-02); the text
+      column is 22.5rem wide from the md breakpoint; each name is a link to the gallery on that use (`use=<id>`), like the other
+      facts' links. Until the names arrive the row keeps its place with an empty line,
+      never an id; a use the vocabulary does not name is left out; a template without uses,
+      or names that fail to load, show no row. There is no "Photos to add" fact (removed:
+      nine in ten templates said "None"). Acceptance
+      (`packages/artboard/src/gallery/TemplateLinkPreview.test.ts`): `the preview lists the
+template's uses as gallery links, at most four, in its order`, `the Uses row keeps its place
+and shows names, never ids, while the use names load`, `a template without uses, or use names
+that fail to load, shows no Uses row`, `the preview has no Photos to add fact`; browser
+      (`e2e/web/shell.spec.ts`): `the preview's Uses row links to the gallery filtered by
+that use`.
     - **Preview facts link to the gallery** (owner request, 2026-10-29). In a preview the
       size ("525 × 300 px"), the author ("GPT 6 Astra xhigh") and every tag chip are links
       to the gallery filtered by that value: the exact size, the model, the tag (the tag
@@ -998,11 +1068,11 @@ for two seconds`, `Home format bubbles share their hovered card border colour`.
   reserves space for its library button (owner, 2026-10-26). Acceptance:
   `Home descriptions use the full card content width below the title row`
   (`e2e/web/home-layout.spec.ts`).
-- **Footer** (owner, 2026-10-31). Home ends with the static site's top-bar links, in its
-  order and with its labels: About, Privacy, Licenses and Styles (site-pages.md; the style
-  site's home, styles-site.md). Each opens the page in the interface language, or in
-  English when the site has none in it, in a new tab so open documents stay. Acceptance:
-  `Home's footer links About, Privacy, Licenses and Styles like the site's top bar`
+- **Footer** (owner, 2026-10-31; one footer for every site, 2026-11-02). Home ends with
+  the site footer (Site footer, above): the logo, Styles, About, Privacy, Licenses and
+  GitHub. Each page opens in the interface language, or in English when the site has none
+  in it, in a new tab so open documents stay. Acceptance:
+  `Home's footer is the site footer with every link in a new tab`
   (`apps/web/tests/components/home.test.ts`), `the app links the style site in the
 interface language or else in English` (`apps/web/tests/site-links.test.ts`), `the Home panel's footer links all four pages
 in the interface language` (`e2e/web/site-pages.spec.ts`).
@@ -1020,6 +1090,17 @@ in the interface language` (`e2e/web/site-pages.spec.ts`).
 
   Any other text file opens in Code & Text. Binary files that no editor supports are
   rejected with a message.
+
+- **File drop zones.** An element marked `data-file-drop`, in the shell page or inside
+  the active editor's frame, takes the files dropped on it itself. While such a zone
+  exists, the full-window drop overlay lets drags through to the page below it
+  (`pointer-events: none`) and hides itself while the pointer is over a zone; a drop the
+  zone handled (`defaultPrevented`) is not opened again by the window. The island
+  runtime does not forward a drop whose target is inside a zone. With no zone the
+  overlay behaves as before, and drops anywhere else still open the files. Acceptance:
+  `shell drop overlay lets a drop reach a file drop zone`
+  (`apps/web/tests/components/drop-overlay.test.ts`), `the island runtime leaves a drop
+on a file drop zone to the zone` (`apps/web/tests/editor-runtime-drop-zone.test.ts`).
 
 - After the first paint, the shell prefetches the editors' code (or on hover, for the
   one about to open), with same-origin fetches it reads to the end: each file is
@@ -1153,25 +1234,45 @@ of New links); the static site pages (About, Privacy, …) do not read them.
   New link's route as well (`/new/doc?template=…`), the template wins and no other document is
   made. `?template=` and `?lang=` combine: `?template=<id>&lang=fr` opens the template in a
   French interface.
+- **`?format=<format>&style=<id>`: Start blank in a style** (owner decision, 2026-11-02; the
+  style site's Start blank in this style, styles-site.md, Style page). A new, unsaved blank
+  document of that format, opened over Home once the session is back, as a New link's is, and
+  dressed in the style as its editor opens it (editors.md, Start blank in a style). The
+  formats (`BLANK_FORMATS`, `apps/web/src/blank-formats.ts`), each the size most of the
+  catalogue's templates of that kind have: `presentation` (Slides, 1920 × 1080),
+  `website` (a website, 1440 × 1024, as Home's card), `poster` (1296 × 1728), `social-post`
+  (1080 × 1080), `doc` (816 × 1056), `flyer` (794 × 1123), `social-story` (1080 × 1920),
+  `invitation` (1000 × 1400), `mobile-app` (an app, 390 × 844), and since 2026-11-02
+  `resume` (816 × 1056), `infographic` (800 × 2000), `business-card` (525 × 300) and
+  `certificate` (1123 × 794), the sizes of their template categories; a design is named "Untitled
+  design", a website or an app "Untitled website", a presentation "Untitled presentation".
+  The format is matched without regard to case; an unknown one is ignored (the usual start),
+  and so is a style without a format. A style that is not a style id (lower-case words joined
+  by hyphens) is left out and the blank stays plain; so is one the style data does not know
+  (no notice). `?template=` wins over `?format=`: one document, never two; a New link's route
+  with it (`/new/doc?format=…`) makes only the format's document. Like `template`, `format` and
+  `style` leave the address before the first render. `/new?format=poster&style=<id>&lang=fr` is
+  the shareable form (the host keeps the query, below).
 - **`/new?template=<id>`** is the shareable form. The host keeps the query when it redirects a
   New link (`/new?template=<id>&lang=fr` → `/?template=<id>&lang=fr`; Cloudflare Pages'
   `_redirects` keeps it, `vite dev` and `vite preview` do in `config/new-links.ts`, and so does
   `tools/serve-static.mjs`, which follows the build's `_redirects`; nginx needs
   `$is_args$args`; `apps/web/STATIC-HOSTING.md`). The service worker answers the same redirect
   offline and serves the cached shell for a navigation to the app's own address with a query.
-- **Used once.** Before the first render the app removes `lang` and `template` from the address
+- **Used once.** Before the first render the app removes `lang`, `template`, `format` and `style` from the address
   with `history.replaceState`, keeping the hash route and any other parameter, so a reload or
   Back never switches the language again or makes a second document; the new document's tab then
   takes the address as a New link's does.
 - Tests (`apps/web/tests/deep-links.test.ts`): `a lang parameter names a supported interface
 language in any case`, `an unsupported or malformed lang is ignored`, `the address loses lang and
 template and keeps its route and other parameters`, `a template parameter names the template
-to create`; `the dev and preview servers keep a new link's query`
+to create`, `a format parameter names a blank format, and a style the style it starts in`,
+  `the address loses format and style too`; `the dev and preview servers keep a new link's query`
   (`apps/web/tests/new-link-redirect.test.ts`); `redirects /new links to the shell, offline too`,
   `serves the shell for the app's address with a query, offline too`
   (`apps/web/tests/service-worker-cache.test.ts`); acceptance (`e2e/web/deep-links.spec.ts`,
   Chromium): `lang overrides a stored choice and leaves the address`, `/new?template= opens a
-document from the template`, `an unknown template opens Home with a notice`.
+document from the template`, `an unknown template opens Home with a notice`, `/new?format=poster&style= opens a blank poster in the style`.
 
 ## Files
 
@@ -1312,6 +1413,22 @@ file is written`, `Save As preselects the format the editor's title names`. Save
     never clears its unsaved state.
   - Exceptions, which are not exports: PDF's "edit image in another app" keeps a live
     file handle to watch the user's edits (Chromium only).
+- **Office files to PDF** (`EditorContext.convertToPdf`; editors.md, PDF ribbon and
+  adding pages). An island editor asks for a Word, Excel or PowerPoint file (any format
+  Docs, Sheets or Slides opens) as a PDF. The island runtime loads `office-pdf.ts` on
+  first use; it adds an `editor.html` frame inside the asking frame, laid out at a real
+  size but transparent, inert and behind the editor, initializes it like a tab (the
+  file's editor kind, the light theme so the export never depends on the theme, the
+  current language, a new agent session id, no AI) and, once it has mounted, asks for
+  the agent RPC export `exportAs({ format: 'pdf' })` (the same export as File › Export
+  PDF), asking again while the editor answers that it is not ready or busy. Export
+  progress reaches `onProgress(done, total)`. The frame is disposed and removed when the
+  export arrives, fails, times out or the signal aborts. That editor talks only to the
+  asking frame, never to the shell: it opens no tab and leaves no recent file or
+  recovery copy. Failures reject with an `Error` already in the user's language; an
+  abort rejects with an `AbortError`. Acceptance: `shell converts an Office file to PDF
+in a hidden editor` (`apps/web/tests/components/office-pdf.test.ts`), `a Word document becomes a
+PDF through the PDF editor's platform` (`e2e/web/pdf-office-convert.spec.ts`).
 - **Capture timeout.** A capture fails after 120 s without an answer. An editor whose
   save step is slow but moving (a format conversion downloading, starting or running)
   reports `capture-progress` (`EditorSaveOptions.onProgress`), and each report restarts
@@ -1435,11 +1552,12 @@ name, "Alpha" or "Beta", as a small badge after the version, never translated
 (`e2e/web/shell-basics.spec.ts`), `the About dialog links both pages in the interface
 language`, `the header's About button opens the About dialog` (`e2e/web/site-pages.spec.ts`).
 
-**Offline files.** When the converter or OCR caches hold anything (architecture.md, Heavy
-files on use), the About dialog shows "Offline files for older formats and text
-recognition: {size}" and a **Remove** button that deletes both caches
+**Offline files.** When the converter, OCR or Remove Background caches hold anything
+(architecture.md, Heavy files on use), the About dialog shows "Offline files for older
+formats, text recognition and background removal: {size}" and a **Remove** button that
+deletes the three caches
 (`apps/web/src/lib/offline-files.ts`); the size is what the cached responses hold.
-GladOffice has no settings page, so the line sits with the version. Acceptance: `measures and removes the converter and OCR caches`
+GladOffice has no settings page, so the line sits with the version. Acceptance: `measures and removes the converter, OCR and cutout caches`
 (`apps/web/tests/offline-files.test.ts`).
 
 ## Install

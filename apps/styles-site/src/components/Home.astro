@@ -1,69 +1,84 @@
 ---
 // SPDX-License-Identifier: Apache-2.0
-// Home, its further pages and the sub-category pages (docs/spec/styles-site.md, Pages,
-// Browsing the styles): the static list, 48 styles to a page grouped by family (a
-// sub-category's styles all on its page), and the browser island over it. No hero: the first
-// page opens with the browser, its heading for screen readers only.
+// Home, its further pages, the family pages and the sub-category pages (docs/spec/styles-site.md,
+// Pages, Browsing the styles): the static list in the default order (most templates first), 48
+// styles to a page (a sub-category's styles all on its page), and the browser island over it. No hero: the first
+// page opens with the browser, its heading for screen readers only. The browser is drawn here
+// in its final layout around the static list, so the first paint is the page's final layout
+// and the browser's start changes nothing (Browsing the styles, Layout).
 import Page from '../layouts/Page.astro'
 import Browse from './Browse.svelte'
 import Pager from './Pager.astro'
 import StyleCard from './StyleCard.astro'
 import {
-  FAMILIES,
   PICTURE_SITE_LIST,
   STYLES,
   browseDefs,
   familyName,
   absolute,
-  familyStartPage,
   homeOrder,
   occasionLinks,
   pickerLabels,
-  pictureUrl,
-  subcategoriesIn,
+  shareImage,
   type SiteLang,
 } from '../lib/data'
-import { pageOf, runs, type Subcategory } from '../lib/browse'
+import { pageOf, type Subcategory } from '../lib/browse'
 import { fill, occasionStrings, plural, stringsFor } from '../lib/strings'
 import { breadcrumbJsonLd, collectionJsonLd } from '../lib/seo'
-import { familyLink, langRoot, listPath, pageCount, pagePath, site, subPath } from '../lib/urls'
+import { listCard } from '../lib/share.mjs'
+import { familyLink, familyPath, listPath, pagePath, site, subPath } from '../lib/urls'
 
 interface Props {
   lang: SiteLang
   page: number
+  /** a family's page (Family page): its styles, 48 to a page */
+  familyId?: string
   /** a sub-category's page (Sub-category page): its styles, all on one page */
   sub?: Subcategory
 }
-const { lang, page, sub } = Astro.props
+const { lang, page, familyId, sub } = Astro.props
 const s = stringsFor(lang)
 const p = pickerLabels(lang)
 const count = STYLES.length.toLocaleString(lang)
-const order = homeOrder(lang)
-const { items, pages } = sub
-  ? { items: order.filter((st) => st.category === `${sub.family}/${sub.id}`), pages: 1 }
-  : pageOf(order, page)
-const groups = runs(items, (st) => st.family)
-const familyCount = (id: string) => STYLES.filter((st) => st.family === id).length
+const order = homeOrder()
+/** the page's own styles, all pages together */
+const listed = sub
+  ? order.filter((st) => st.category === `${sub.family}/${sub.id}`)
+  : familyId
+    ? order.filter((st) => st.family === familyId)
+    : order
+const { items, pages } = sub ? { items: listed, pages: 1 } : pageOf(listed, page)
+/** each `<family>/<sub>`'s count of styles: the browser's sidebar before its index loads */
+const tally: Record<string, number> = {}
+for (const st of STYLES) tally[st.category] = (tally[st.category] ?? 0) + 1
 const pageLabel = fill(s.pageOf, { n: page.toLocaleString(lang), total: pages.toLocaleString(lang) })
-const starts = Object.fromEntries(FAMILIES.map((f) => [f.id, familyStartPage(lang, f.id)]))
-/** the sub-category's family and its sub-categories (the static row of links) */
-const family = sub && { id: sub.family, name: familyName(sub.family, lang) }
-const siblings = sub ? subcategoriesIn(lang).filter((c) => c.family === sub.family) : []
-const pathIn = (l: SiteLang) => (sub ? subPath(l, sub.family, sub.id) : listPath(l, page))
+/** the page's family: a sub-category's, or the family page's own */
+const familyOf = sub?.family ?? familyId
+const family = familyOf && { id: familyOf, name: familyName(familyOf, lang) }
+/** the page the static list belongs to, for the browser: `<family>/<sub>`, `<family>` or '' */
+const ownPage = sub ? `${sub.family}/${sub.id}` : (familyId ?? '')
+const pathIn = (l: SiteLang) =>
+  sub ? subPath(l, sub.family, sub.id) : familyId ? familyPath(l, familyId, page) : listPath(l, page)
+const at = (n: number) => (familyId ? familyPath(lang, familyId, n) : listPath(lang, n))
 
 const title = sub
   ? `${sub.name} · ${family!.name} · GladOffice`
-  : page > 1
-    ? `${s.homeTitle} · ${pageLabel} · GladOffice`
-    : `${s.homeTitle} · GladOffice`
+  : familyId
+    ? `${family!.name}${page > 1 ? ` · ${pageLabel}` : ''} · GladOffice`
+    : page > 1
+      ? `${s.homeTitle} · ${pageLabel} · GladOffice`
+      : `${s.homeTitle} · GladOffice`
 const description = sub
   ? fill(s.subcategoryDescription, {
       count: items.length.toLocaleString(lang),
       name: sub.name,
       family: family!.name,
     })
-  : fill(s.homeDescription, { count }) + (page > 1 ? ` ${pageLabel}.` : '')
-const familyHref = family && familyLink(lang, family.id, starts[family.id]!)
+  : familyId
+    ? fill(s.familyDescription, { count: listed.length.toLocaleString(lang), name: family!.name }) +
+      (page > 1 ? ` ${pageLabel}.` : '')
+    : fill(s.homeDescription, { count }) + (page > 1 ? ` ${pageLabel}.` : '')
+const familyHref = family && familyLink(lang, family.id)
 const jsonLd = [
   ...collectionJsonLd({
     name: title,
@@ -73,20 +88,25 @@ const jsonLd = [
     site: absolute('/'),
     items: items.map((st) => ({ name: st.names[lang], url: absolute(pagePath(lang, st.id)) })),
   }),
-  ...(sub
+  ...(family
     ? [
         breadcrumbJsonLd([
           { name: s.siteName, url: absolute(pagePath(lang)) },
-          { name: family!.name, url: absolute(familyHref!) },
-          { name: sub.name, url: absolute(pathIn(lang)) },
+          { name: family.name, url: absolute(familyHref!) },
+          ...(sub ? [{ name: sub.name, url: absolute(pathIn(lang)) }] : []),
         ]),
       ]
     : []),
 ]
-/** the sharing picture: the still life of the first style listed that has one */
-const firstStill = (sub ? items : order)
-  .flatMap((st) => st.pictures)
-  .find((pic) => pic.theme === 'still')
+/** the sharing picture: the page's title beside its first styles (a list's first page's for its further pages) */
+const shared = listed
+const shareTitle = sub ? shared[0]!.subcategory[lang] : familyId ? family!.name : s.homeTitle
+const firstStill = shared.flatMap((st) => st.pictures).find((pic) => pic.theme === 'still')
+const share = shareImage(
+  listCard(lang, shareTitle, shared),
+  fill(s.shareListAlt, { title: shareTitle }),
+  firstStill?.name,
+)
 ---
 
 <Page
@@ -96,34 +116,11 @@ const firstStill = (sub ? items : order)
   description={description}
   bodyClass="home"
   home
-  image={firstStill && absolute(pictureUrl(firstStill.name))}
+  image={share}
   jsonLd={jsonLd}
-  prev={page > 1 ? listPath(lang, page - 1) : undefined}
-  next={page < pages ? listPath(lang, page + 1) : undefined}
+  prev={page > 1 ? at(page - 1) : undefined}
+  next={page < pages ? at(page + 1) : undefined}
 >
-  {
-    sub ? (
-      <section class="home-top sub-top">
-        <nav class="crumbs" aria-label={s.breadcrumb}>
-          <ol>
-            <li>
-              <a href={familyHref}>{family!.name}</a>
-            </li>
-            <li class="sr" aria-current="page">{sub.name}</li>
-          </ol>
-        </nav>
-        <h1 class="sub-title">{sub.name}</h1>
-      </section>
-    ) : page === 1 ? (
-      <h1 class="sr">{s.homeTitle}</h1>
-    ) : (
-      <section class="home-top home-top-page">
-        <h1 class="home-title home-title-page">{s.allFamilies}</h1>
-        <p class="home-intro">{pageLabel} · {plural(s, lang, 'searchResults', STYLES.length)}</p>
-      </section>
-    )
-  }
-
   <Browse
     client:load
     lang={lang}
@@ -131,7 +128,9 @@ const firstStill = (sub ? items : order)
     index={site(`browse-${lang}.json`)}
     search={site(`search-${lang}.json`)}
     pictureSites={PICTURE_SITE_LIST}
-    subPage={sub ? `${sub.family}/${sub.id}` : ''}
+    subPage={ownPage}
+    page={sub ? 1 : page}
+    tally={tally}
     occasionStrings={occasionStrings(s)}
     occasionLinks={occasionLinks(lang)}
     strings={{
@@ -159,62 +158,50 @@ const firstStill = (sub ? items : order)
       clear: p['Clear filters'],
       none: p['No styles found'],
     }}
-  />
-
-  <div class="browse-static">
-    <nav class="families" aria-label={s.familiesLabel}>
-      <a class="family-tab" href={langRoot(lang)}>{s.allFamilies} <span>{count}</span></a>
-      {
-        FAMILIES.map((f) => (
-          <a
-            class:list={['family-tab', { open: f.id === sub?.family }]}
-            href={familyLink(lang, f.id, starts[f.id]!)}
-          >
-            {f.name[lang]} <span>{familyCount(f.id).toLocaleString(lang)}</span>
-          </a>
-        ))
-      }
-    </nav>
-    {
-      sub && (
-        <nav class="subs-row" aria-label={s.subcategoriesLabel}>
-          {siblings.map((c) => (
-            <a
-              class="sub-tab"
-              aria-current={c.id === sub.id ? 'page' : undefined}
-              href={subPath(lang, c.family, c.id)}
-            >
-              {c.name} <span>{c.count.toLocaleString(lang)}</span>
-            </a>
-          ))}
-        </nav>
-      )
-    }
-
-    <div class="catalogue">
+  >
+    <!-- the page's heading heads the results column: nothing above the sidebar -->
+    <Fragment slot="heading">
       {
         sub ? (
-          <ul class="style-cards">
-            {items.map((st) => (
-              <li>
-                <StyleCard lang={lang} style={st} />
-              </li>
-            ))}
-          </ul>
-        ) : groups.map((g) => (
-          <section class="family" id={`f-${g.family}`} aria-labelledby={`h-${g.family}`}>
-            <h2 id={`h-${g.family}`}>{familyName(g.family, lang)}</h2>
-            <ul class="style-cards">
-              {g.items.map((st) => (
+          <section class="home-top sub-top">
+            <nav class="crumbs" aria-label={s.breadcrumb}>
+              <ol>
                 <li>
-                  <StyleCard lang={lang} style={st} />
+                  <a href={familyHref}>{family!.name}</a>
                 </li>
-              ))}
-            </ul>
+                <li class="sr" aria-current="page">{sub.name}</li>
+              </ol>
+            </nav>
+            <h1 class="sub-title">{sub.name}</h1>
           </section>
-        ))
+        ) : familyId ? (
+          <section class="home-top sub-top">
+            <h1 class="sub-title">{family!.name}</h1>
+            {page > 1 && <p class="home-intro">{pageLabel}</p>}
+          </section>
+        ) : page === 1 ? (
+          <h1 class="sr">{s.homeTitle}</h1>
+        ) : (
+          <section class="home-top home-top-page">
+            <h1 class="home-title home-title-page">{s.allFamilies}</h1>
+            <p class="home-intro">{pageLabel} · {plural(s, lang, 'searchResults', STYLES.length)}</p>
+          </section>
+        )
       }
+    </Fragment>
+    <div class="browse-static">
+      <div class="catalogue">
+        <ul class="style-cards">
+          {items.map((st) => (
+            <li>
+              <StyleCard lang={lang} style={st} />
+            </li>
+          ))}
+        </ul>
+      </div>
+      {!sub && <Pager lang={lang} page={page} pages={pages} family={familyId} />}
     </div>
-    {!sub && <Pager lang={lang} page={page} pages={pageCount(STYLES.length)} />}
-  </div>
+  </Browse>
+  <!-- without JavaScript: the static list and the family links, no search or filters -->
+  <noscript><style is:inline>.browse .browse-search,.browse-side .browse-panel,.browse-side .sub-toggle{display:none}</style></noscript>
 </Page>

@@ -2,8 +2,6 @@
 <script lang="ts">
   import { t, watch } from '@/web-svelte/reactive';
   import {
-    CodeXml,
-    Files,
     FileImage,
     FileOutput,
     FileSpreadsheet,
@@ -17,38 +15,19 @@
   import RibbonButton from '../RibbonButton.svelte';
   import { documentStore } from '@/app/stores/documentStore';
   import { uiStore } from '@/app/stores/uiStore';
-  import { fileActions } from '@/app/hooks/fileActions';
   import { convertActions } from '@/app/convert/convertActions';
 
   const document = watch(documentStore);
   const hasDoc = $derived(document.current.doc !== null);
   const openDialog = uiStore.getState().openDialog;
-  const { openGeneratedFile } = fileActions();
   const d = $derived(!hasDoc);
-  const openResult = async (p: Promise<{ name: string; bytes: Uint8Array } | null>) => {
-    const file = await p;
-    if (file) openGeneratedFile(file);
-  };
 </script>
 
-<RibbonGroup label={t('ribbon.groups.toPdf')}>
-  <RibbonButton
-    icon={CodeXml}
-    label={t('html.title')}
-    onclick={() => openDialog('html')}
-    testId="convert-html"
-  />
-  <RibbonButton
-    icon={Images}
-    label={t('ribbon.convert.fromImages')}
-    onclick={() => void openResult(convertActions.fromImages())}
-    testId="convert-from-images"
-  />
-</RibbonGroup>
-<RibbonGroup label={t('ribbon.groups.fromPdf')}>
+<RibbonGroup label={t('ribbon.groups.fromPdf')} icon={FileOutput}>
   <RibbonButton
     icon={FileText}
     label={t('ribbon.convert.toWord')}
+    hint={t('ribbon.hints.toWord')}
     disabled={d}
     onclick={() => void convertActions.toOffice('docx')}
     testId="convert-to-word"
@@ -82,29 +61,22 @@
     testId="convert-to-text"
   />
 </RibbonGroup>
-<RibbonGroup label={t('ribbon.groups.ocr')}>
+<RibbonGroup label={t('ribbon.groups.ocr')} icon={ScanText}>
   <RibbonButton
     icon={ScanText}
     label={t('ribbon.convert.ocr')}
+    hint={t('ribbon.hints.ocr')}
     disabled={d}
     onclick={() => openDialog('ocr')}
     testId="convert-ocr"
   />
 </RibbonGroup>
-<RibbonGroup label={t('batch.title')}>
+<RibbonGroup label={t('ribbon.groups.extract')} icon={Images}>
   <RibbonButton
-    icon={Files}
-    label={t('batch.title')}
-    onclick={() => openDialog('batch')}
-    testId="convert-batch"
-  />
-</RibbonGroup>
-<RibbonGroup label={t('ribbon.groups.extract')}>
-  <RibbonButton
-    icon={FileOutput}
+    icon={Images}
     label={t('ribbon.convert.extractImages')}
     disabled={d}
-    onclick={() => void convertActions.extractImages()}
+    onclick={() => openDialog('extractImages')}
     testId="convert-extract-images"
   />
   <RibbonButton

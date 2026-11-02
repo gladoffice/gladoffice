@@ -15,6 +15,9 @@ import {
   independentlyReadPdfText,
 } from './pdf-helpers'
 
+// The ribbon shows every group at this width; narrower, groups fold into menus.
+test.use({ viewport: { width: 1920, height: 1080 } })
+
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
   await page.goto('/')
@@ -22,7 +25,7 @@ test.beforeEach(async ({ page }) => {
 
 test('pdf edits existing text in place and saves', async ({ page }, info) => {
   const frame = await openPdf(page, subsetPdf)
-  await frame.getByTestId('home-edit').click()
+  await frame.getByTestId('tab-edit').click()
   const run = frame.locator('[data-testid^="pdf-editor-run-"]').first()
   await expect(run).toContainText('quick brown fox')
   await run.click()
@@ -41,7 +44,7 @@ test('pdf edits existing text in place and saves', async ({ page }, info) => {
       expect(font.embedded).toBe(true)
     }
   })
-  await saved.frame.getByTestId('home-edit').click()
+  await saved.frame.getByTestId('tab-edit').click()
   await expect(saved.frame.locator('[data-testid^="pdf-editor-run-"]').first()).toContainText(
     'the fox',
   )
@@ -50,7 +53,7 @@ test('pdf edits existing text in place and saves', async ({ page }, info) => {
 // docs/spec/fonts.md, PDF editor: the shared picker, and a subset of the GladOffice face.
 test('pdf font picker sets a GladOffice font and embeds a subset of it', async ({ page }, info) => {
   const frame = await openPdf(page, subsetPdf)
-  await frame.getByTestId('home-edit').click()
+  await frame.getByTestId('tab-edit').click()
   const run = frame.locator('[data-testid^="pdf-editor-run-"]').first()
   await expect(run).toContainText('quick brown fox')
   await run.click()
@@ -98,7 +101,7 @@ test('redaction removes content', async ({ page }, info) => {
 
 test('pdf selection replaces a word without substituting its font', async ({ page }, info) => {
   const frame = await openPdf(page, chromiumPdf)
-  await frame.getByTestId('home-edit').click()
+  await frame.getByTestId('tab-edit').click()
   const run = frame.locator('[data-testid^="pdf-editor-run-"]', { hasText: 'We propose' }).first()
   await run.click({ position: { x: 4, y: 4 } })
   const word = await run.evaluate((el) => {

@@ -7,7 +7,6 @@ import {
   categoryLabel,
   defaultPreviewLang,
   familyName,
-  familyStartPage,
   heroReady,
   langName,
   previewLangsReady,
@@ -51,8 +50,7 @@ const sets = (['light', 'dark'] as const).map((set) => ({
   colours: ROLES.map((role) => ({ role, hex: style.design[set][role]! })),
 }))
 /** the facts as links to Home with their filter (Style page, Facts are filters) */
-const start = familyStartPage(lang, style.family)
-const familyHref = familyLink(lang, style.family, start)
+const familyHref = familyLink(lang, style.family)
 const subHref = subPath(lang, style.family, style.category.split('/')[1]!)
 const eraLinks = style.facets.era.map((id, i) => ({ href: facetLink(lang, 'era', id), name: style.eras[lang][i] ?? id }))
 const useLinks = style.facets.uses.map((id, i) => ({ href: facetLink(lang, 'use', id), name: style.uses[lang][i] ?? id }))
@@ -99,26 +97,36 @@ const words = name.split(/\s+/)
             {
               previewLangs.length > 1 && (
                 <span class="frame-lang-wrap" hidden>
-                <Fragment set:html={icon('language')} />
-                <select
-                  class="frame-lang"
-                  data-preview-lang
-                  aria-label={s.previewLanguage}
-                  title={s.previewLanguage}
-                  autocomplete="off"
-                >
-                  {previewLangs.map((l) => (
-                    <option
-                      value={l}
-                      lang={l}
-                      selected={l === shownLang}
-                      data-src={previewUrl(hero.id, l)}
-                      data-use={useFor(l)}
-                    >
-                      {langName(l)}
-                    </option>
-                  ))}
-                </select>
+                  <button
+                    class="frame-btn frame-lang"
+                    type="button"
+                    data-preview-lang
+                    aria-haspopup="menu"
+                    aria-expanded="false"
+                    aria-controls="frame-lang-list"
+                    aria-label={s.previewLanguage}
+                    title={s.previewLanguage}
+                  >
+                    <Fragment set:html={icon('language')} />
+                  </button>
+                  <ul class="frame-lang-list" id="frame-lang-list" role="menu" aria-label={s.previewLanguage} hidden>
+                    {previewLangs.map((l) => (
+                      <li role="none">
+                        <button
+                          type="button"
+                          role="menuitemradio"
+                          aria-checked={l === shownLang ? 'true' : 'false'}
+                          tabindex="-1"
+                          lang={l}
+                          data-lang={l}
+                          data-src={previewUrl(hero.id, l)}
+                          data-use={useFor(l)}
+                        >
+                          {langName(l)}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
                 </span>
               )
             }

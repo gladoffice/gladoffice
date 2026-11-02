@@ -26,18 +26,12 @@
       "review": "Révision",
       "forms": "Formulaires",
       "protect": "Protéger",
-      "layout": "Mise en page",
+      "pages": "Pages",
       "edit": "Édition"
     },
     "groups": {
-      "tools": "Outils",
-      "zoom": "Zoom",
-      "edit": "Édition",
-      "sign": "Signature",
       "create": "Créer",
       "markup": "Annotation",
-      "find": "Recherche",
-      "toPdf": "Vers PDF",
       "fromPdf": "Depuis PDF",
       "ocr": "OCR",
       "extract": "Extraction",
@@ -54,34 +48,39 @@
       "decorate": "En-tête, pied de page et filigrane",
       "navigation": "Navigation",
       "optimize": "Optimisation",
-      "formScripts": "Scripts"
+      "formScripts": "Scripts",
+      "browse": "Parcourir",
+      "fillSign": "Remplir et signer",
+      "export": "Exporter",
+      "addRemove": "Ajout et retrait",
+      "adjust": "Ajuster",
+      "layout": "Mise en page"
     },
     "home": {
       "hand": "Main",
       "select": "Sélection",
+      "zoom": "Zoom",
       "zoomIn": "Zoom avant",
       "zoomOut": "Zoom arrière",
       "fitWidth": "Pleine largeur",
       "fitPage": "Page entière",
       "actualSize": "Taille réelle",
-      "edit": "Modifier",
-      "editHint": "Modifier directement le texte et les images",
-      "typeText": "Saisir du texte",
-      "quickSign": "Signature rapide",
+      "highlight": "Surligner",
+      "comment": "Commentaire",
+      "pen": "Crayon",
+      "fill": "Remplir",
+      "sign": "Signer",
       "combine": "Combiner",
       "toWord": "Vers Word",
-      "highlight": "Surligner",
-      "note": "Note",
-      "find": "Rechercher"
+      "search": "Rechercher"
     },
     "convert": {
-      "fromImages": "Depuis des images",
       "toWord": "Vers Word",
       "toExcel": "Vers Excel",
       "toPowerPoint": "Vers PowerPoint",
       "toImages": "Vers images",
       "toText": "Vers texte",
-      "ocr": "OCR",
+      "ocr": "Recognize text",
       "extractImages": "Extraire les images",
       "extractText": "Extraire le texte"
     },
@@ -90,7 +89,7 @@
       "underline": "Souligner",
       "strikeout": "Barrer",
       "squiggly": "Soulignement ondulé",
-      "note": "Note",
+      "note": "Commentaire",
       "textBox": "Zone de texte",
       "callout": "Légende",
       "rectangle": "Rectangle",
@@ -102,7 +101,7 @@
       "pencil": "Crayon",
       "eraser": "Gomme",
       "stamp": "Tampon",
-      "comments": "Commentaires",
+      "comments": "Tous les commentaires",
       "stamps": {
         "approved": "Approuvé",
         "notApproved": "Non approuvé",
@@ -158,10 +157,40 @@
       "links": "Liens",
       "attachments": "Pièces jointes",
       "compress": "Compresser",
-      "reverse": "Inverser les pages",
-      "pageSize": "Adapter au format papier",
+      "reverse": "Inverser",
+      "pageSize": "Format de page",
       "nup": "Plusieurs pages par feuille",
-      "splitGrid": "Diviser en grille"
+      "splitGrid": "Diviser en grille",
+      "batch": "Par lots"
+    },
+    "more": "Autres onglets",
+    "hints": {
+      "hand": "Déplacez-vous dans les pages.",
+      "select": "Sélectionnez du texte et des images à copier.",
+      "zoom": "Zoomez ou adaptez la page à la fenêtre.",
+      "highlight": "Surlignez du texte.",
+      "comment": "Ajoutez un commentaire sur la page.",
+      "pen": "Dessinez à main levée sur la page.",
+      "fill": "Saisissez du texte dans les champs du formulaire ou ailleurs sur la page.",
+      "sign": "Placez votre signature sur la page.",
+      "insert": "Insérez des pages de fichiers ou des pages vierges.",
+      "combine": "Créez un PDF à partir de PDF, d’images, de documents Office et d’autres fichiers.",
+      "compress": "Réduisez la taille du fichier.",
+      "toWord": "Enregistrez une copie au format Word modifiable.",
+      "search": "Recherchez du texte dans ce PDF.",
+      "edit": "Modifiez le texte et les images de la page.",
+      "reverse": "Inversez l’ordre des pages.",
+      "pageSize": "Redimensionnez les pages selon un format de papier.",
+      "nup": "Imprimez plusieurs pages par feuille.",
+      "splitGrid": "Découpez chaque page en une grille de pages plus petites.",
+      "batch": "Appliquez les outils de page à plusieurs PDF à la fois.",
+      "ocr": "Activez la recherche et la copie du texte des pages numérisées.",
+      "delete": "Supprimez les pages sélectionnées.",
+      "extract": "Enregistrez les pages sélectionnées dans un nouveau PDF.",
+      "replace": "Remplacez des pages par celles d’un autre PDF.",
+      "crop": "Rognez les bords des pages.",
+      "split": "Divisez le document en plusieurs PDF.",
+      "rotate": "Faites pivoter les pages sélectionnées."
     }
   },
   "panels": {
@@ -193,7 +222,9 @@
     "working": "Traitement…",
     "loadingTextFont": "Chargement de la police…",
     "signed": "Signé",
-    "encrypted": "Protégé"
+    "encrypted": "Protégé",
+    "previousPage": "Page précédente",
+    "nextPage": "Page suivante"
   },
   "dialogs": {
     "password": {
@@ -231,23 +262,10 @@
       "color": "Couleur"
     },
     "insert": {
-      "title": "Insérer des pages",
-      "blank": "Pages vierges",
-      "fromFile": "À partir d'un fichier PDF",
-      "count": "Nombre de pages",
       "size": "Format de page",
-      "sizeCurrent": "Identique à la page active",
-      "file": "Fichier",
       "noFile": "Aucun fichier choisi",
       "sourcePages": "Pages à insérer",
-      "allPages": "Toutes les pages",
-      "position": "Position",
-      "atStart": "Au début",
-      "beforeCurrent": "Avant la page {{page}}",
-      "afterCurrent": "Après la page {{page}}",
-      "atEnd": "À la fin",
-      "beforePage": "Avant la page",
-      "submit": "Insérer"
+      "allPages": "Toutes les pages"
     },
     "delete": {
       "title": "Supprimer des pages",
@@ -470,6 +488,15 @@
       "save": "Enregistrer en .txt…",
       "copied": "Texte copié dans le presse-papiers."
     },
+    "extractImages": {
+      "title": "Extraire les images",
+      "skipSmall": "Ignorer les très petites images (icônes et décorations)",
+      "dedupe": "Ne conserver qu’un exemplaire des images identiques",
+      "format": "Format",
+      "original": "Conserver le format d’origine",
+      "png": "Tout convertir en PNG",
+      "submit": "Extraire"
+    },
     "print": {
       "title": "Imprimer",
       "quality": "Qualité",
@@ -586,7 +613,8 @@
       "height": "Hauteur",
       "lines": "Lignes",
       "locked": "Verrouillé"
-    }
+    },
+    "addText": "Ajouter du texte"
   },
   "pdfTextEditor": {
     "annotations": {
@@ -607,7 +635,7 @@
       "rotateAllLeft": "Pivoter toutes les pages à gauche",
       "insertBefore": "Insérer une page vierge avant",
       "insertAfter": "Insérer une page vierge après",
-      "insertFile": "Insérer des pages depuis un fichier…",
+      "insertFile": "Insérer des pages…",
       "duplicate": "Dupliquer",
       "extract": "Extraire…",
       "delete": "Supprimer"
@@ -640,7 +668,7 @@
     "unnamedThread": "Ce commentaire importé n’a pas d’identifiant persistant. Vous pouvez le lire ici."
   },
   "find": {
-    "placeholder": "Rechercher dans le document…",
+    "placeholder": "Rechercher dans ce PDF…",
     "count": "{{current}} sur {{total}}",
     "none": "Aucun résultat",
     "prev": "Résultat précédent",
@@ -845,14 +873,7 @@
     "download": "Télécharger ZIP et rapport"
   },
   "html": {
-    "title": "HTML vers PDF",
-    "help": "Convertissez un fichier HTML UTF-8 ou du code collé en pages images, avec mise en page simple, styles de texte, tableaux et images PNG/JPEG intégrées. Les scripts et ressources externes sont omis. Le texte du résultat n’est pas sélectionnable ; lancez l’OCR si nécessaire. Maximum 5 Mo et 100 pages.",
-    "choose": "Choisir un fichier HTML…",
-    "source": "Code HTML",
-    "pageSize": "Format de page",
-    "margin": "Marge (pt)",
-    "convert": "Créer le PDF",
-    "tooLarge": "Le fichier HTML ne doit pas dépasser 5 Mo"
+    "tooLarge": "La taille dépasse 5 Mo."
   },
   "convert": {
     "pageProgress": "Page {{page}} sur {{total}}",
@@ -903,6 +924,89 @@
     "facingPages": "Pages en vis-à-vis",
     "headingOutline": "Titres",
     "subheadings": "Sous-titres",
-    "pageLabel": "Page {{page}}"
+    "pageLabel": "Page {{page}}",
+    "copyImage": "Copier l’image",
+    "saveImageAs": "Enregistrer l’image sous…",
+    "imageCopied": "Image copiée dans le presse-papiers."
+  },
+  "ocrBar": {
+    "text": "Ce PDF semble numérisé ; son texte ne peut pas encore être recherché ni copié.",
+    "action": "Reconnaître le texte"
+  },
+  "addFiles": {
+    "titleCreate": "Combiner des fichiers en un PDF",
+    "titleInsert": "Insérer des pages",
+    "addFiles": "Ajouter des fichiers…",
+    "addBlank": "Ajouter des pages vierges",
+    "emptyTitle": "Déposez des fichiers ici",
+    "emptyText": "ou choisissez Ajouter des fichiers. Vous pouvez mélanger les types suivants :",
+    "kinds": {
+      "pdf": "PDF",
+      "image": "Images",
+      "word": "Word",
+      "excel": "Excel",
+      "powerpoint": "PowerPoint",
+      "html": "HTML",
+      "markdown": "Markdown",
+      "blank": "Pages vierges"
+    },
+    "pages_one": "{{count}} page",
+    "pages_other": "{{count}} pages",
+    "pages_zero": "{{count}} pages",
+    "pages_two": "{{count}} pages",
+    "pages_few": "{{count}} pages",
+    "pages_many": "{{count}} pages",
+    "pagesLater": "Pages comptées après conversion",
+    "range": "Pages",
+    "rangePlaceholder": "Toutes les pages",
+    "rangeInvalid": "Saisissez des numéros et des plages de pages, par exemple 1-3, 5",
+    "rangeOutside_one": "Ce fichier contient {{count}} page",
+    "rangeOutside_other": "Ce fichier contient {{count}} pages",
+    "rangeOutside_zero": "Ce fichier contient {{count}} pages",
+    "rangeOutside_two": "Ce fichier contient {{count}} pages",
+    "rangeOutside_few": "Ce fichier contient {{count}} pages",
+    "rangeOutside_many": "Ce fichier contient {{count}} pages",
+    "password": "Mot de passe",
+    "passwordNeeded": "Ce PDF est protégé. Saisissez son mot de passe.",
+    "passwordWrong": "Mot de passe incorrect. Réessayez.",
+    "thisDocument": "Ce document",
+    "remove": "Retirer {{name}}",
+    "reorder": "Faites glisser pour réordonner, ou appuyez sur Alt+Haut ou Alt+Bas",
+    "blankCount": "Nombre de pages",
+    "blankSize": "Format de page",
+    "sizeCurrent": "Identique à la page actuelle",
+    "sizeA4": "A4",
+    "sizeLetter": "Lettre",
+    "pictures": "Images",
+    "imagePage": "Format de page",
+    "imageFit": "Adapter à l’image",
+    "margin": "Marge (mm)",
+    "webPages": "HTML et Markdown",
+    "paper": "Papier",
+    "position": "Emplacement",
+    "atStart": "Au début",
+    "atEnd": "À la fin",
+    "before": "Avant la page",
+    "after": "Après la page",
+    "total_one": "{{count}} page au total",
+    "total_other": "{{count}} pages au total",
+    "total_zero": "{{count}} pages au total",
+    "total_two": "{{count}} pages au total",
+    "total_few": "{{count}} pages au total",
+    "total_many": "{{count}} pages au total",
+    "create": "Créer le PDF",
+    "insert": "Insérer",
+    "skipped": "Non ajoutés, type de fichier non pris en charge : {{names}}",
+    "converting": "Conversion de {{name}} ({{index}} sur {{total}})",
+    "combinedName": "Document combiné",
+    "insertHere": "Insérer des pages ici",
+    "error": {
+      "file": "Impossible d’ajouter {{name}}. {{reason}}",
+      "noOffice": "Les fichiers Word, Excel et PowerPoint ne peuvent pas être convertis ici.",
+      "outside": "La plage de pages dépasse la dernière page.",
+      "unreadable": "Le fichier est endommagé ou n’est pas un PDF.",
+      "password": "Ce fichier est protégé par un mot de passe : ajoutez-le avec Insérer et saisissez-y le mot de passe.",
+      "empty": "Il n’y a aucune page à ajouter."
+    }
   }
 }

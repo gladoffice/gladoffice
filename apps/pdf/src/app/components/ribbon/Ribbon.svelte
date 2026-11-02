@@ -1,49 +1,132 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
+  import { tick, untrack } from 'svelte';
+  import { Ellipsis } from 'lucide';
   import { isLang } from '@gladoffice/i18n';
   import { t, lang, watch } from '@/web-svelte/reactive';
   import { viewStore, type RibbonTab } from '@/app/stores/viewStore';
   import { documentStore } from '@/app/stores/documentStore';
   import { uiStore } from '@/app/stores/uiStore';
   import { canCreateNewPdf, fileActions } from '@/app/hooks/fileActions';
+  import { openEditTab } from '@/app/editor/editorSession';
   import { getCjkPreferences } from '@/app/preferences/cjk-region';
   import PdfFileMenu from '@/web-svelte/PdfFileMenu.svelte';
   import RibbonToggle from '@/web-svelte/RibbonToggle.svelte';
+  import ActionMenu from '@/web-svelte/ActionMenu.svelte';
+  import Icon from '@/web-svelte/Icon.svelte';
   import PdfRibbonAiHost from '../ai/PdfRibbonAiHost.svelte';
   import HomeTab from './tabs/HomeTab.svelte';
   import ConvertTab from './tabs/ConvertTab.svelte';
   import ReviewTab from './tabs/ReviewTab.svelte';
   import FormsTab from './tabs/FormsTab.svelte';
   import ProtectTab from './tabs/ProtectTab.svelte';
-  import LayoutTab from './tabs/LayoutTab.svelte';
+  import PagesTab from './tabs/PagesTab.svelte';
   import EditTab from './tabs/EditTab.svelte';
+  import { collapseGroups, fitTabs } from './ribbon-layout';
+  import { provideCollapsedGroups } from './ribbon-collapse';
 
-  const TABS: RibbonTab[] = ['home', 'convert', 'review', 'forms', 'protect', 'layout'];
-  const CONTEXTUAL: RibbonTab[] = ['edit'];
+  /** docs/spec/editors.md, PDF ribbon and adding pages */
+  const TABS: RibbonTab[] = ['home', 'pages', 'convert', 'edit', 'review', 'forms', 'protect'];
   const CONTENT = {
     home: HomeTab,
+    pages: PagesTab,
     convert: ConvertTab,
+    edit: EditTab,
     review: ReviewTab,
     forms: FormsTab,
     protect: ProtectTab,
-    layout: LayoutTab,
-    edit: EditTab,
   };
+  /** A collapsed group: its 64 px menu button, padding and border. */
+  const COLLAPSED_GROUP = 77;
+  const MORE_BUTTON = 36;
   const view = watch(viewStore);
   const documentState = watch(documentStore);
   const { setTab, setRibbonCollapsed: setCollapsed } = viewStore.getState();
   const tab = $derived(view.current.tab);
   const collapsed = $derived(view.current.ribbonCollapsed);
   const tool = $derived(view.current.tool);
-  const visibleTabs = $derived(
-    tool === 'edit' || tool === 'addText' ? [...TABS, ...CONTEXTUAL] : TABS,
-  );
   const Content = $derived(CONTENT[tab] ?? HomeTab);
   const actions = fileActions();
   const preferences = getCjkPreferences();
   const preference = watch({ getState: preferences.getSnapshot, subscribe: preferences.subscribe });
   const language = $derived(lang());
   const openDialog = uiStore.getState().openDialog;
+  const folded = provideCollapsedGroups();
+
+  let strip = $state<HTMLDivElement>();
+  let panel = $state<HTMLDivElement>();
+  let moreMenu = $state<ActionMenu>();
+  let moreOpen = $state(false);
+  /** Tab widths measured with every tab shown, per language. */
+  let tabWidths = $state.raw<number[] | null>(null);
+  let stripWidth = $state(0);
+  const fitted = $derived(
+    tabWidths && stripWidth
+      ? fitTabs(tabWidths, stripWidth, MORE_BUTTON, TABS.indexOf(tab))
+      : { visible: TABS.map((_, i) => i), hidden: [] },
+  );
+  const visibleTabs = $derived(fitted.visible.map((i) => TABS[i]!));
+  const hiddenTabs = $derived(fitted.hidden.map((i) => TABS[i]!));
+
+  function choose(id: RibbonTab) {
+    // the Edit tab is always there; opening it starts editing (it was Home › Edit)
+    const startEditing =
+      id === 'edit' && tool !== 'edit' && tool !== 'addText' && !!documentState.current.doc;
+    if (id === tab && !startEditing) return setCollapsed(!collapsed);
+    if (id === 'edit') openEditTab();
+    else setTab(id);
+  }
+
+  // Re-measure the tabs when their labels change.
+  $effect(() => {
+    void language;
+    tabWidths = null;
+    void tick().then(() => {
+      if (!strip) return;
+      const buttons = [...strip.querySelectorAll<HTMLElement>('[role="tab"]')];
+      if (buttons.length === TABS.length) tabWidths = buttons.map((b) => b.offsetWidth + 2);
+    });
+  });
+
+  /** Group widths measured expanded, for the current tab and language. */
+  let groupWidths: number[] | null = null;
+  let groupLabels: string[] = [];
+  function layoutGroups() {
+    if (!panel || !groupWidths) return;
+    const flags = collapseGroups(groupWidths, COLLAPSED_GROUP, panel.clientWidth - 8);
+    const next = new Set(groupLabels.filter((_, i) => flags[i]));
+    for (const label of [...folded]) if (!next.has(label)) folded.delete(label);
+    for (const label of next) folded.add(label);
+  }
+  async function measureGroups() {
+    folded.clear();
+    groupWidths = null;
+    await tick();
+    if (!panel) return;
+    const groups = [...panel.querySelectorAll<HTMLElement>(':scope > [data-ribbon-group]')];
+    groupLabels = groups.map((g) => g.dataset.ribbonGroup ?? '');
+    groupWidths = groups.map((g) => g.offsetWidth);
+    layoutGroups();
+  }
+  // Measure again when the tab, its labels or the document's commands change.
+  $effect(() => {
+    void tab;
+    void language;
+    void collapsed;
+    void documentState.current.doc;
+    untrack(() => void measureGroups());
+  });
+  $effect(() => {
+    if (typeof ResizeObserver === 'undefined') return;
+    if (strip) stripWidth = strip.clientWidth;
+    const observer = new ResizeObserver(() => {
+      if (strip) stripWidth = strip.clientWidth;
+      layoutGroups();
+    });
+    if (strip) observer.observe(strip);
+    if (panel) observer.observe(panel);
+    return () => observer.disconnect();
+  });
 
   // Browsers leave a partly visible focused control in place. Only keyboard focus
   // scrolls it into view: moving it under a pressed mouse button loses the click.
@@ -77,25 +160,51 @@
       />
     </div>
     <div
-      class="flex h-full min-w-0 flex-1 items-end gap-0.5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      bind:this={strip}
+      class="flex h-full min-w-0 flex-1 items-end gap-0.5 overflow-hidden"
       role="tablist"
     >
-      {#each visibleTabs as id (id)}
+      {#each tabWidths ? visibleTabs : TABS as id (id)}
         <button
           role="tab"
           type="button"
           aria-selected={tab === id}
           data-testid={`tab-${id}`}
-          onclick={() => (id === tab ? setCollapsed(!collapsed) : setTab(id))}
+          onclick={() => choose(id)}
           class={[
-            'h-7 shrink-0 whitespace-nowrap rounded-t px-3 text-[13px] outline-none focus-visible:ring-2 focus-visible:ring-blue-500',
+            'h-7 shrink-0 cursor-pointer whitespace-nowrap rounded-t px-3 text-[13px] outline-none focus-visible:ring-2 focus-visible:ring-blue-500',
             tab === id
               ? 'border border-b-0 border-slate-300 bg-slate-50 font-medium text-slate-900'
               : 'text-slate-700 hover:bg-slate-200',
-            CONTEXTUAL.includes(id) && (tab === id ? 'text-blue-700' : 'bg-blue-50 text-blue-700'),
           ]}>{t(`ribbon.tabs.${id}`)}</button
         >
       {/each}
+      {#if tabWidths && hiddenTabs.length}
+        <button
+          type="button"
+          aria-label={t('ribbon.more')}
+          data-tip={t('ribbon.more')}
+          aria-haspopup="menu"
+          aria-expanded={moreOpen}
+          data-testid="tab-more"
+          onclick={(event) => {
+            if (moreOpen) moreMenu?.close();
+            else moreMenu?.open(event.currentTarget);
+          }}
+          class="flex h-7 w-8 shrink-0 cursor-pointer items-center justify-center rounded-t text-slate-700 outline-none hover:bg-slate-200 focus-visible:ring-2 focus-visible:ring-blue-500"
+        >
+          <Icon icon={Ellipsis} size={16} />
+        </button>
+        <ActionMenu
+          bind:this={moreMenu}
+          onOpenChange={(open) => (moreOpen = open)}
+          entries={hiddenTabs.map((id) => ({
+            label: t(`ribbon.tabs.${id}`),
+            testId: `tab-more-${id}`,
+            onSelect: () => choose(id),
+          }))}
+        />
+      {/if}
     </div>
     <div class="shrink-0"><PdfRibbonAiHost /></div>
     <div class="shrink-0">
@@ -104,10 +213,12 @@
   </div>
   <div
     id="pdf-ribbon-panel"
+    bind:this={panel}
     hidden={collapsed}
     style:display={collapsed ? 'none' : undefined}
-    class="flex h-[92px] items-stretch overflow-x-auto bg-slate-50 px-1"
+    class="flex h-[92px] items-stretch overflow-x-auto overflow-y-hidden bg-slate-50 px-1 [scrollbar-width:thin]"
     role="tabpanel"
+    data-testid="ribbon-panel"
   >
     <Content />
   </div>

@@ -16,7 +16,7 @@ test('pdf page layout operations survive save and reopen', async ({ page }, info
   const frame = await openPdf(page)
   await expect(frame.getByTestId('page-0')).toBeVisible()
 
-  await frame.getByTestId('tab-layout').click()
+  await frame.getByTestId('tab-pages').click()
   // Rotate page 1 (current page) to the right.
   await frame.getByTestId('layout-rotate').click()
   await frame.getByTestId('rotate-right').click()
@@ -31,8 +31,9 @@ test('pdf page layout operations survive save and reopen', async ({ page }, info
 
   // Insert one blank page at the end.
   await frame.getByTestId('layout-insert').click()
+  await frame.getByTestId('add-files-blank').click()
   await frame.getByText('At the end').click()
-  await frame.getByTestId('insert-submit').click()
+  await frame.getByTestId('add-files-submit').click()
   await expect(frame.getByTestId('page-count')).toHaveText(/2/)
 
   // Watermark on all pages.

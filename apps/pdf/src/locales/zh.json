@@ -26,18 +26,12 @@
       "review": "审阅",
       "forms": "表单",
       "protect": "保护",
-      "layout": "页面布局",
+      "pages": "页面",
       "edit": "编辑"
     },
     "groups": {
-      "tools": "工具",
-      "zoom": "缩放",
-      "edit": "编辑",
-      "sign": "签名",
       "create": "创建",
       "markup": "标记",
-      "find": "查找",
-      "toPdf": "转为PDF",
       "fromPdf": "从PDF转出",
       "ocr": "文字识别",
       "extract": "提取",
@@ -54,34 +48,39 @@
       "decorate": "页眉、页脚和水印",
       "navigation": "导航",
       "optimize": "优化",
-      "formScripts": "脚本"
+      "formScripts": "脚本",
+      "browse": "浏览",
+      "fillSign": "填写和签名",
+      "export": "导出",
+      "addRemove": "添加和删除",
+      "adjust": "调整",
+      "layout": "版式"
     },
     "home": {
       "hand": "抓手",
       "select": "选择",
+      "zoom": "缩放",
       "zoomIn": "放大",
       "zoomOut": "缩小",
       "fitWidth": "适合宽度",
       "fitPage": "适合页面",
       "actualSize": "实际大小",
-      "edit": "编辑",
-      "editHint": "直接编辑页面上的文字和图像",
-      "typeText": "添加文字",
-      "quickSign": "快速签名",
-      "combine": "合并",
-      "toWord": "转Word",
       "highlight": "高亮",
-      "note": "便笺",
-      "find": "查找"
+      "comment": "批注",
+      "pen": "画笔",
+      "fill": "填写",
+      "sign": "签名",
+      "combine": "合并文件",
+      "toWord": "转Word",
+      "search": "搜索"
     },
     "convert": {
-      "fromImages": "从图像",
       "toWord": "转Word",
       "toExcel": "转Excel",
       "toPowerPoint": "转PowerPoint",
       "toImages": "转图像",
       "toText": "转文本",
-      "ocr": "文字识别",
+      "ocr": "识别文本",
       "extractImages": "提取图像",
       "extractText": "提取文本"
     },
@@ -90,7 +89,7 @@
       "underline": "下划线",
       "strikeout": "删除线",
       "squiggly": "波浪线",
-      "note": "便笺",
+      "note": "批注",
       "textBox": "文本框",
       "callout": "标注",
       "rectangle": "矩形",
@@ -99,10 +98,10 @@
       "arrow": "箭头",
       "polygon": "多边形",
       "polyline": "折线",
-      "pencil": "手绘",
+      "pencil": "画笔",
       "eraser": "橡皮擦",
       "stamp": "图章",
-      "comments": "批注",
+      "comments": "所有批注",
       "stamps": {
         "approved": "已批准",
         "notApproved": "未批准",
@@ -158,10 +157,40 @@
       "links": "链接",
       "attachments": "附件",
       "compress": "压缩",
-      "reverse": "逆序排列页面",
-      "pageSize": "按纸张缩放",
+      "reverse": "倒序",
+      "pageSize": "页面大小",
       "nup": "多页合一",
-      "splitGrid": "网格拆分"
+      "splitGrid": "网格拆分",
+      "batch": "批量处理"
+    },
+    "more": "更多选项卡",
+    "hints": {
+      "hand": "拖动浏览页面。",
+      "select": "选择要复制的文本和图片。",
+      "zoom": "放大、缩小或使页面适合窗口。",
+      "highlight": "高亮文本。",
+      "comment": "在页面上添加批注。",
+      "pen": "在页面上自由绘制。",
+      "fill": "在表单字段或页面任意位置输入文字。",
+      "sign": "在页面上添加签名。",
+      "insert": "从文件插入页面或插入空白页。",
+      "combine": "将PDF、图片、Office文档等合并为新PDF。",
+      "compress": "减小文件大小。",
+      "toWord": "另存一份可编辑的Word文档。",
+      "search": "在此PDF中搜索文字。",
+      "edit": "编辑页面上的文本和图片。",
+      "reverse": "将页面顺序颠倒。",
+      "pageSize": "将页面缩放为指定纸张大小。",
+      "nup": "在每张纸上打印多页。",
+      "splitGrid": "将每页按网格拆分为多个小页面。",
+      "batch": "对多个PDF同时应用页面工具。",
+      "ocr": "使扫描页面中的文字可搜索和复制。",
+      "delete": "删除所选页面。",
+      "extract": "将所选页面另存为新PDF。",
+      "replace": "用其他PDF中的页面替换页面。",
+      "crop": "裁剪页面边缘。",
+      "split": "拆分为多个PDF。",
+      "rotate": "旋转所选页面。"
     }
   },
   "panels": {
@@ -193,7 +222,9 @@
     "working": "处理中…",
     "loadingTextFont": "正在加载文字字体…",
     "signed": "已签名",
-    "encrypted": "已保护"
+    "encrypted": "已保护",
+    "previousPage": "上一页",
+    "nextPage": "下一页"
   },
   "dialogs": {
     "password": {
@@ -231,23 +262,10 @@
       "color": "颜色"
     },
     "insert": {
-      "title": "插入页面",
-      "blank": "空白页",
-      "fromFile": "从PDF文件",
-      "count": "页数",
       "size": "页面大小",
-      "sizeCurrent": "与当前页相同",
-      "file": "文件",
       "noFile": "未选择文件",
       "sourcePages": "要插入的页面",
-      "allPages": "所有页面",
-      "position": "位置",
-      "atStart": "在开头",
-      "beforeCurrent": "在第{{page}}页之前",
-      "afterCurrent": "在第{{page}}页之后",
-      "atEnd": "在末尾",
-      "beforePage": "在指定页之前",
-      "submit": "插入"
+      "allPages": "所有页面"
     },
     "delete": {
       "title": "删除页面",
@@ -470,6 +488,15 @@
       "save": "保存为.txt…",
       "copied": "文本已复制到剪贴板。"
     },
+    "extractImages": {
+      "title": "提取图像",
+      "skipSmall": "跳过微小图像（图标和装饰）",
+      "dedupe": "相同图像只保留一份",
+      "format": "格式",
+      "original": "保留原始格式",
+      "png": "全部转为PNG",
+      "submit": "提取"
+    },
     "print": {
       "title": "打印",
       "quality": "质量",
@@ -586,7 +613,8 @@
       "height": "高度",
       "lines": "行数",
       "locked": "已锁定"
-    }
+    },
+    "addText": "添加文本"
   },
   "pdfTextEditor": {
     "annotations": {
@@ -607,7 +635,7 @@
       "rotateAllLeft": "所有页面向左旋转",
       "insertBefore": "在此页前插入空白页",
       "insertAfter": "在此页后插入空白页",
-      "insertFile": "从文件插入页面…",
+      "insertFile": "插入页面…",
       "duplicate": "创建副本",
       "extract": "提取…",
       "delete": "删除"
@@ -640,7 +668,7 @@
     "unnamedThread": "这条导入的批注没有持久标识符。你可以在这里阅读。"
   },
   "find": {
-    "placeholder": "在文档中查找…",
+    "placeholder": "搜索此PDF…",
     "count": "第{{current}}项，共{{total}}项",
     "none": "无匹配项",
     "prev": "上一个匹配项",
@@ -845,14 +873,7 @@
     "download": "下载ZIP和报告"
   },
   "html": {
-    "title": "HTML转PDF",
-    "help": "将UTF-8 HTML文件或粘贴的代码转换为图片页面，保留基本布局、文字样式、表格和内嵌PNG/JPEG图片。脚本及外部资源会被忽略，输出中的文字不可选中；如有需要，可随后运行OCR。最多5 MB、100页。",
-    "choose": "选择HTML文件…",
-    "source": "HTML源码",
-    "pageSize": "纸张大小",
-    "margin": "页边距（pt）",
-    "convert": "生成PDF",
-    "tooLarge": "HTML文件不得超过5 MB"
+    "tooLarge": "文件大于5MB。"
   },
   "convert": {
     "pageProgress": "第{{page}}页，共{{total}}页",
@@ -903,6 +924,89 @@
     "facingPages": "对页",
     "headingOutline": "标题",
     "subheadings": "子标题",
-    "pageLabel": "第{{page}}页"
+    "pageLabel": "第{{page}}页",
+    "copyImage": "复制图像",
+    "saveImageAs": "图像另存为…",
+    "imageCopied": "图像已复制到剪贴板。"
+  },
+  "ocrBar": {
+    "text": "此PDF似乎是扫描件，其中的文字暂时无法搜索或复制。",
+    "action": "识别文本"
+  },
+  "addFiles": {
+    "titleCreate": "将文件合并为PDF",
+    "titleInsert": "插入页面",
+    "addFiles": "添加文件…",
+    "addBlank": "添加空白页",
+    "emptyTitle": "将文件拖放到此处",
+    "emptyText": "或选择“添加文件”。可混合添加以下类型：",
+    "kinds": {
+      "pdf": "PDF",
+      "image": "图片",
+      "word": "Word",
+      "excel": "Excel",
+      "powerpoint": "PowerPoint",
+      "html": "HTML",
+      "markdown": "Markdown",
+      "blank": "空白页"
+    },
+    "pages_one": "{{count}}页",
+    "pages_other": "{{count}}页",
+    "pages_zero": "{{count}}页",
+    "pages_two": "{{count}}页",
+    "pages_few": "{{count}}页",
+    "pages_many": "{{count}}页",
+    "pagesLater": "转换后统计页数",
+    "range": "页面",
+    "rangePlaceholder": "所有页面",
+    "rangeInvalid": "请输入页码或范围，如1-3, 5",
+    "rangeOutside_one": "此文件有{{count}}页",
+    "rangeOutside_other": "此文件有{{count}}页",
+    "rangeOutside_zero": "此文件有{{count}}页",
+    "rangeOutside_two": "此文件有{{count}}页",
+    "rangeOutside_few": "此文件有{{count}}页",
+    "rangeOutside_many": "此文件有{{count}}页",
+    "password": "密码",
+    "passwordNeeded": "此PDF受密码保护，请输入密码。",
+    "passwordWrong": "密码错误，请重试。",
+    "thisDocument": "此文档",
+    "remove": "移除{{name}}",
+    "reorder": "拖动以调整顺序，或按Alt+向上键或Alt+向下键",
+    "blankCount": "页数",
+    "blankSize": "页面大小",
+    "sizeCurrent": "与当前页面相同",
+    "sizeA4": "A4",
+    "sizeLetter": "信纸",
+    "pictures": "图片",
+    "imagePage": "页面大小",
+    "imageFit": "匹配图片大小",
+    "margin": "页边距（毫米）",
+    "webPages": "HTML和Markdown",
+    "paper": "纸张",
+    "position": "插入位置",
+    "atStart": "开头",
+    "atEnd": "末尾",
+    "before": "指定页之前",
+    "after": "指定页之后",
+    "total_one": "共{{count}}页",
+    "total_other": "共{{count}}页",
+    "total_zero": "共{{count}}页",
+    "total_two": "共{{count}}页",
+    "total_few": "共{{count}}页",
+    "total_many": "共{{count}}页",
+    "create": "创建PDF",
+    "insert": "插入",
+    "skipped": "未添加，文件类型不受支持：{{names}}",
+    "converting": "正在转换{{name}}（第{{index}}个，共{{total}}个）",
+    "combinedName": "合并文档",
+    "insertHere": "在此处插入页面",
+    "error": {
+      "file": "无法添加{{name}}。{{reason}}",
+      "noOffice": "此处无法转换Word、Excel和PowerPoint文件。",
+      "outside": "页面范围超出了最后一页。",
+      "unreadable": "文件已损坏或不是PDF文件。",
+      "password": "文件受密码保护：请通过“插入”添加文件，并在那里输入密码。",
+      "empty": "没有可添加的页面。"
+    }
   }
 }

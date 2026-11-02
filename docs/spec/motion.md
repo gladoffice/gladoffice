@@ -170,11 +170,33 @@ Squash and stretch (`squash-pop`) derives scale from the spring's velocity:
   option's `reduced` set (docs/spec/stylepick.md, Motion) is this rule.
 - **Off:** the page appears in its final state; clicks still reveal click steps (a
   presentation's builds are content, not decoration).
-- Exported HTML carries the same rule as CSS and runtime checks; an exported website,
-  page or deck with any continuous motion (loop, marquee, scrub) also gets a small "Pause
-  motion" toggle, keyboard reachable, remembered per site (WCAG 2.2.2). While paused, an
-  endless animation that starts later (a later slide's loop, a loop played again) waits
-  too (2026-10-22 review; decks had no toggle before).
+- **Loops are bounded** (owner decision, 2026-11-02): entrances, scroll effects and hovers
+  play, but once a page is still nothing keeps moving. An effect with the `loop` trigger
+  plays the whole periods that fit in 5 s, at least one and at most three (a 600 ms wiggle
+  three times, a 2.4 s twinkle twice, a 5 s float or a 14 s Ken Burns once, at its full
+  length), then rests at its element's designed state; a loop with its own `stop` keeps it. The shader background's
+  and the lens's clocks and the typing caret (four blinks) follow the same rule
+  (`boundLoops`, `animation/bounded.ts`). This holds for every live player of a document: the
+  HTML export of every kind, website and app Present and the slide show. A video or GIF is
+  a recording of a set length and keeps playing its loops through it. On a website a loop
+  starts when its element first comes into view, not at load. The data model is unchanged:
+  `trigger: 'loop'` means "a few periods". Measured 2026-11-02: 1,966 of 10,775 templates
+  (2,837 effects; websites 265 of 2,413, decks 653 of 2,819) have loops, most of them Ken
+  Burns (1,007), falling sprites (350), float (330), twinkle (242) and wiggle (221).
+  PowerPoint export writes no loop effects (Exports, below); clips keep their own loop.
+- Exported HTML carries the same rule as CSS and runtime checks. A small "Pause motion"
+  toggle (a 44 px tap target, keyboard reachable, remembered per site; WCAG 2.2.2) is written
+  only where motion never ends (an endless animation, as a step with no bound: none in the
+  exports of templates once loops are bounded). A single bounded pass, however long (a 14 s
+  Ken Burns plays once and rests), gets no toggle (owner decision, 2026-11-02); reduced
+  motion still stops it. While paused, an endless animation that starts later (a later
+  slide's loop) waits too (2026-10-22 review; decks had no toggle before). Acceptance
+  (`animation/bounded.test.ts`): `a loop plays the periods that fit in five seconds, one to
+  three`, `a loop with its own stop keeps it`, `the shader and the lens rest with their
+  loop`, `endless motion is found, a long single pass is not`; (`export/html/html.test.ts`):
+  `a website whose loops are short has no pause toggle`, `a twelve-second loop plays once
+  with no pause toggle`. QA: `idle-motion` (docs/spec/quality.md, Website template QA scan)
+  lists what moves without end, not a bounded pass still playing.
 - No effect flashes more than three times in any second (WCAG 2.3.1): `flicker` patterns,
   blink and the livestream flash are generated within that bound, and a test checks every
   seed's luminance curve.
@@ -423,6 +445,25 @@ order (the first word is the rightmost).
 | `crash-zoom` · H             | camera           | A fast 3-step zoom onto a face or object, with motion blur, hold, release                                                    | `target` element or focus, `to` 2.2, `on-threes`, 450 + hold 800                          | Memes, reaction pictures, livestream                | page transform + blur · M                               | zoom (static at end)                                                | exact                                   |
 | `deep-fry` · H               | loop             | Saturation and contrast pulse, JPEG-ish block jitter at 8 fps                                                                | `pulse` 2 Hz, `jitter` 2 px                                                               | Deep-fried memes                                    | filter + transform steps · M                            | static                                                              | exact                                   |
 
+**Inside the frame** (owner decision, 2026-11-02): a zoom or pan of a picture (`ken-burns`,
+`hover-zoom`) moves the picture inside its own frame, which clips it; the picture's box never
+scales or moves, so it never reaches past its section or shows its edges while the page
+scrolls. The picture is `[data-motion-part="picture"]` inside the frame's `[data-image-clip]`
+(`ImageBody`, the same on the canvas, in Present and in every export); the effect's frames
+are that part's (`parts.picture`). On any other element the effect scales the element,
+clipped to its own box, as before. Acceptance (`animation/batch1b.test.ts`, `batch1.test.ts`):
+`masks and pictures sample their look` (Ken Burns on the picture part, its box at rest),
+`hover effects are at rest until hovered` (the picture part zooms, its box stays).
+
+**A fading picture fades to its section's colour** (owner decision, 2026-11-02): in the web
+export a picture that is a section's ground and fades with the scroll (`scroll-fade`, or any
+scroll or scrub step that lowers its opacity) fades towards the colour designed behind it,
+never to whatever the page shows in the other scheme: the section (its frame) takes that
+colour as its background, unchanged in both schemes, as the picture is (`data-fade-ground`,
+`export/html/semantic.ts`): the section's own plain ground under the picture, else the page's
+designed background. Acceptance (`export/html/semantic.test.ts`): `a fading picture that is
+a section's ground fades to the colour designed behind it`.
+
 ### 2.5 Lines, shapes and data
 
 | Id · batch            | Kind                 | Looks like                                                                                                                                                                                                                            | Params (defaults)                                                                                                                                                                      | Suits                                                             | Browser · cost                                                             | PPTX                                                         | Video                        |
@@ -518,7 +559,8 @@ wipe`.
 ### 2.9 Loops
 
 Loops start after the page's automatic sequence, are periodic (1.7), pause off screen, are
-off under reduced motion and count toward the three-per-page limit.
+off under reduced motion and count toward the three-per-page limit. A loop plays a few
+periods and rests (1.5, Loops are bounded); "continuous" below describes one period.
 
 | Id · batch           | Looks like                                                                                                                                                                                                                    | Params (defaults)                                                                                                              | Suits                                                 | Cost       | PPTX                             |
 | -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------- | ---------- | -------------------------------- |

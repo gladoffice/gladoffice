@@ -19,8 +19,6 @@ import {
   pictureAt,
   rowOf,
   rowPicture,
-  runs,
-  rowFamily,
   subcategories,
   temperamentOf,
   type BrowseDefs,
@@ -34,6 +32,8 @@ import {
   browseUrl,
   facetLink,
   familyLink,
+  familyPath,
+  pageKey,
   langRoot,
   listPath,
   pageCount,
@@ -44,10 +44,17 @@ import {
   type BrowseState,
 } from '../src/lib/urls'
 
-const style = (id: string, family: string, name: string, facets: Partial<Style['facets']> = {}) =>
+const style = (
+  id: string,
+  family: string,
+  name: string,
+  facets: Partial<Style['facets']> = {},
+  templates = 0,
+) =>
   ({
     id,
     family,
+    templates: Array.from({ length: templates }, (_, i) => `t${i}`),
     category: `${family}/${facets.era?.[0] === 'x' ? 'x' : 'sub'}`,
     names: { en: name, fr: name },
     pictures: [{ theme: 'still', name: `${id}--still.webp` }],
@@ -74,11 +81,11 @@ const row = (id: string, category: string, more: Partial<Record<number, unknown>
 describe('the browse index', () => {
   it('the browse index holds every style in the static order with its facets', () => {
     const styles = [
-      style('b', 'painting', 'Beta', { era: ['1920s'], uses: ['business', 'personal'] }),
-      style('a', 'art-movements', 'Zeta'),
-      style('c', 'art-movements', 'Alpha', { complexity: 5, temperament: '01234012' }),
+      style('b', 'painting', 'Beta', { era: ['1920s'], uses: ['business', 'personal'] }, 1),
+      style('a', 'art-movements', 'Zeta', {}, 1),
+      style('c', 'art-movements', 'Alpha', { complexity: 5, temperament: '01234012' }, 4),
     ]
-    const order = orderStyles(styles, ['art-movements', 'painting'], 'en')
+    const order = orderStyles(styles)
     expect(order.map((s) => s.id)).toEqual(['c', 'a', 'b'])
     const rows = order.map((s) => rowOf(s, 'en'))
     expect(rows[0]).toEqual([
@@ -100,19 +107,24 @@ describe('the browse index', () => {
     expect(temperamentOf(rows[0]!).sweetness).toBe(-1)
   })
 
+  it('the default order is by number of templates, most first, ties by id A to Z', () => {
+    const styles = [
+      style('zebra', 'painting', 'A', {}, 2),
+      style('alpha', 'photography', 'Z', {}, 2),
+      style('mid', 'art-movements', 'M', {}, 7),
+      style('none', 'art-movements', 'B'),
+    ]
+    expect(orderStyles(styles).map((s) => s.id)).toEqual(['mid', 'alpha', 'zebra', 'none'])
+    // the input is left as it was
+    expect(styles[0]!.id).toBe('zebra')
+  })
+
   const DATA = join(CACHE, 'site-data.json')
   it.skipIf(!existsSync(DATA))('the built data gives every style a row in every language', () => {
     const data = JSON.parse(readFileSync(DATA, 'utf8')) as SiteData
     for (const lang of SITE_LANGS) {
-      const rows = orderStyles(
-        data.styles,
-        data.families.map((f) => f.id),
-        lang,
-      ).map((s) => rowOf(s, lang))
+      const rows = orderStyles(data.styles).map((s) => rowOf(s, lang))
       expect(new Set(rows.map((r) => r[0])).size).toBe(data.styles.length)
-      // families stay together, in the taxonomy's order
-      const seen = runs(rows, rowFamily).map((r) => r.family)
-      expect(seen).toEqual(data.families.map((f) => f.id).filter((f) => seen.includes(f)))
       expect(rows.every((r) => /^[0-4]{8}$/.test(r[7]))).toBe(true)
       // every facet id is one of the browser's options
       const defs = data.browse[lang]
@@ -228,7 +240,7 @@ describe('the address', () => {
     }
     const url = browseUrl('zh', state)
     expect(url).toBe(
-      '/styles/zh/?q=ink+wash&family=painting&era=1920s&region=030&use=culture-arts&complexity=3&mood=luminance:-1,boldness:2&page=2',
+      '/styles/zh/c/painting?q=ink+wash&era=1920s&region=030&use=culture-arts&complexity=3&mood=luminance:-1,boldness:2&page=2',
     )
     const [path, search] = url.split('?')
     expect(readBrowse(path!, `?${search}`)).toEqual({
@@ -249,6 +261,27 @@ describe('the address', () => {
     expect(readBrowse('/styles/', '?complexity=9&mood=boldness:7,nope:1&page=x&sub=oil')).toEqual({
       page: 1,
     })
+  })
+
+  it("a family's address is its page, its further pages under it, the other filters in the query", () => {
+    expect(familyPath('en', 'painting')).toBe('/styles/c/painting')
+    expect(familyPath('zh', 'painting', 3)).toBe('/styles/zh/c/painting/page/3')
+    expect(browseUrl('en', { family: 'painting', page: 1 })).toBe('/styles/c/painting')
+    expect(browseUrl('en', { family: 'painting', page: 2 })).toBe('/styles/c/painting/page/2')
+    expect(readBrowse('/styles/c/painting', '')).toEqual({ family: 'painting', page: 1 })
+    expect(readBrowse('/styles/ja/c/painting/page/2', '')).toEqual({ family: 'painting', page: 2 })
+    // a page segment is never read as a sub-category
+    expect(readBrowse('/styles/c/painting/page/2', '').sub).toBeUndefined()
+    const state: BrowseState = { family: 'painting', era: '1920s', page: 2 }
+    const url = browseUrl('fr', state)
+    expect(url).toBe('/styles/fr/c/painting?era=1920s&page=2')
+    const [path, search] = url.split('?')
+    expect(readBrowse(path!, `?${search}`)).toEqual(state)
+    // an older address with the family in the query reads the same (the browser opens its page)
+    expect(readBrowse('/styles/', '?family=painting')).toEqual({ family: 'painting', page: 1 })
+    expect(pageKey({ family: 'painting', page: 3 })).toBe('painting')
+    expect(pageKey({ family: 'painting', sub: 'oil', page: 1 })).toBe('painting/oil')
+    expect(pageKey({ era: '1920s', page: 1 })).toBe('')
   })
 
   it("a sub-category's address is its page, with the other filters in the query", () => {
@@ -296,8 +329,8 @@ describe('the address', () => {
     expect(langRoot('en')).toBe('/styles/')
     expect(pagePath('ja', 'woodcut')).toBe('/styles/ja/woodcut')
     expect(listPath('ko', 2)).toBe('/styles/ko/page/2')
-    expect(familyLink('en', 'painting', 3)).toBe('/styles/page/3?family=painting#f-painting')
-    expect(familyLink('zh', 'painting', 1)).toBe('/styles/zh/?family=painting#f-painting')
+    expect(familyLink('en', 'painting')).toBe('/styles/c/painting')
+    expect(familyLink('zh', 'painting')).toBe('/styles/zh/c/painting')
     expect(subPath('ja', 'painting', 'oil')).toBe('/styles/ja/c/painting/oil')
     expect(facetLink('zh', 'use', 'culture-arts')).toBe('/styles/zh/?use=culture-arts')
     expect(facetLink('en', 'era', '1920s')).toBe('/styles/?era=1920s')

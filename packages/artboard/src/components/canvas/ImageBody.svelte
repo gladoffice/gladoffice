@@ -112,27 +112,31 @@
       </svg>
     {/if}
     {#if el.src}
-      <img
-        src={el.src}
-        alt=""
-        draggable="false"
-        crossorigin="anonymous"
-        onload={(e) => {
-          const img = e.currentTarget as HTMLImageElement
-          const aspect = img.naturalWidth / img.naturalHeight
-          if (aspect && Math.abs((el.naturalAspect ?? 0) - aspect) > 0.001) {
-            bridge?.onImageAspect(el.id, aspect)
-          }
-        }}
-        style:position="absolute"
-        style:width="{crop.imgW}px"
-        style:height="{crop.imgH}px"
-        style:left="{crop.left}px"
-        style:top="{crop.top}px"
-        style:max-width="none"
-        style:filter
-        style:transform="scale({el.flipH ? -1 : 1}, {el.flipV ? -1 : 1})"
-      />
+      <!-- the picture inside its frame: zooms and pans move this, the frame clips it
+           (docs/spec/motion.md, 2.4, Inside the frame) -->
+      <div data-motion-part="picture" style:position="absolute" style:inset="0">
+        <img
+          src={el.src}
+          alt=""
+          draggable="false"
+          crossorigin="anonymous"
+          onload={(e) => {
+            const img = e.currentTarget as HTMLImageElement
+            const aspect = img.naturalWidth / img.naturalHeight
+            if (aspect && Math.abs((el.naturalAspect ?? 0) - aspect) > 0.001) {
+              bridge?.onImageAspect(el.id, aspect)
+            }
+          }}
+          style:position="absolute"
+          style:width="{crop.imgW}px"
+          style:height="{crop.imgH}px"
+          style:left="{crop.left}px"
+          style:top="{crop.top}px"
+          style:max-width="none"
+          style:filter
+          style:transform="scale({el.flipH ? -1 : 1}, {el.flipV ? -1 : 1})"
+        />
+      </div>
     {:else}
       <svg
         viewBox="0 0 24 24"

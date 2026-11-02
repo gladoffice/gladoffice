@@ -1,26 +1,26 @@
 ---
 // SPDX-License-Identifier: Apache-2.0
 // Every page of the style site (docs/spec/styles-site.md, Pages): head, the main site's top
-// bar with the style site's section and search, footer.
+// bar with the style site's section and search, the main site's footer.
 import '../styles/site.css'
 // the main site's chrome, after the site's own rules (docs/spec/styles-site.md, Top bar)
 import '../../../web/src/topbar.css'
 import '../../../web/src/dialog.css'
 import '../../../web/site/chrome.css'
+import '../../../web/src/site-footer.css'
 import Search from '../components/Search.svelte'
-import OccasionMenu from '../components/OccasionMenu.svelte'
 import {
   CHROME,
   SITE_LANGS,
   absolute,
   fontSlug,
-  occasionLinks,
   pagePath,
   todayHeadScript,
+  type PageImage,
   type SiteLang,
 } from '../lib/data'
 import { hreflangOf, jsonLdHtml, ogLocale } from '../lib/seo'
-import { occasionStrings, stringsFor } from '../lib/strings'
+import { stringsFor } from '../lib/strings'
 import { site } from '../lib/urls'
 
 interface Props {
@@ -37,16 +37,14 @@ interface Props {
   /** the previous and next page of a paged list (Browsing the styles) */
   prev?: string
   next?: string
-  /** the sharing picture, an absolute address (Search engines) */
-  image?: string
+  /** the sharing picture, at an absolute address (Search engines) */
+  image?: PageImage
   /** the page's JSON-LD (Search engines) */
   jsonLd?: object[]
   /** Home has its own search box: its bar has none, and "/ Styles" is current */
   home?: boolean
   /** a style page: its own style, without the visitor's occasion (Today's style) */
   ownStyle?: boolean
-  /** the calendar: the bar's occasion menu links no calendar */
-  calendar?: boolean
 }
 const {
   lang,
@@ -63,7 +61,6 @@ const {
   jsonLd = [],
   home: isHome = false,
   ownStyle = false,
-  calendar = false,
 } = Astro.props
 const s = stringsFor(lang)
 const htmlLang = hreflangOf(lang)
@@ -77,9 +74,6 @@ const topbar = SITE_LANGS.reduce(
 )
 /** around the search box's place in a style page's bar (Top bar, The style site's section) */
 const [barStart, barEnd] = isHome ? [topbar, ''] : topbar.split(CHROME.searchSlot)
-/** the bar's occasion gear goes first among its icon buttons (Today's style, The occasion menu) */
-const TOOLS = '<details class="language-menu">'
-const [toolsStart, toolsEnd] = ownStyle ? [barEnd, ''] : barEnd.split(TOOLS)
 const canonical = absolute(pathIn(lang))
 ---
 
@@ -113,11 +107,23 @@ const canonical = absolute(pathIn(lang))
           <meta property="og:description" content={description} />
           <meta property="og:url" content={canonical} />
           <meta property="og:locale" content={ogLocale(lang)} />
-          {image && <meta property="og:image" content={image} />}
+          {SITE_LANGS.filter((l) => l !== lang).map((l) => (
+            <meta property="og:locale:alternate" content={ogLocale(l)} />
+          ))}
+          {image && (
+            <>
+              <meta property="og:image" content={image.url} />
+              <meta property="og:image:type" content={image.type} />
+              {image.width && <meta property="og:image:width" content={String(image.width)} />}
+              {image.height && <meta property="og:image:height" content={String(image.height)} />}
+              <meta property="og:image:alt" content={image.alt} />
+            </>
+          )}
           <meta name="twitter:card" content={image ? 'summary_large_image' : 'summary'} />
           <meta name="twitter:title" content={title} />
           <meta name="twitter:description" content={description} />
-          {image && <meta name="twitter:image" content={image} />}
+          {image && <meta name="twitter:image" content={image.url} />}
+          {image && <meta name="twitter:image:alt" content={image.alt} />}
         </>
       )
     }
@@ -147,28 +153,22 @@ const canonical = absolute(pathIn(lang))
               }}
             />
           </form>
-          <Fragment set:html={toolsStart} />
-          {!ownStyle && (
-            <>
-              <OccasionMenu
-                client:idle
-                bar
-                lang={lang}
-                strings={occasionStrings(s)}
-                links={occasionLinks(lang, calendar)}
-              />
-              <Fragment set:html={TOOLS + toolsEnd} />
-            </>
-          )}
+          <Fragment set:html={barEnd} />
         </>
       )
     }
+    {/* the theme switch shown before the first paint, not at DOMContentLoaded, so the bar's
+       tools never move (the main site's theme.js shows it again and labels it) */}
+    <script is:inline>
+      ;(function () {
+        var button = document.getElementById('theme-button')
+        if (button) button.hidden = false
+      })()
+    </script>
     <main id="content">
       <slot />
     </main>
-    <footer class="foot">
-      <p>{s.footerNote}</p>
-    </footer>
+    <Fragment set:html={chrome.footer} />
     <Fragment set:html={chrome.about} />
     <Fragment set:html={chrome.hint} />
     <script is:inline set:html={CHROME.script} />

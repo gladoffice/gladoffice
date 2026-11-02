@@ -26,18 +26,12 @@
       "review": "Review",
       "forms": "Forms",
       "protect": "Protect",
-      "layout": "Page Layout",
+      "pages": "Pages",
       "edit": "Edit"
     },
     "groups": {
-      "tools": "Tools",
-      "zoom": "Zoom",
-      "edit": "Edit",
-      "sign": "Sign",
       "create": "Create",
       "markup": "Markup",
-      "find": "Find",
-      "toPdf": "To PDF",
       "fromPdf": "From PDF",
       "ocr": "OCR",
       "extract": "Extract",
@@ -54,34 +48,39 @@
       "decorate": "Header, footer & watermark",
       "navigation": "Navigation",
       "optimize": "Optimize",
-      "formScripts": "Scripts"
+      "formScripts": "Scripts",
+      "browse": "Browse",
+      "fillSign": "Fill & sign",
+      "export": "Export",
+      "addRemove": "Add & remove",
+      "adjust": "Adjust",
+      "layout": "Layout"
     },
     "home": {
       "hand": "Hand",
       "select": "Select",
+      "zoom": "Zoom",
       "zoomIn": "Zoom in",
       "zoomOut": "Zoom out",
       "fitWidth": "Fit width",
       "fitPage": "Fit page",
       "actualSize": "Actual size",
-      "edit": "Edit",
-      "editHint": "Edit text and images in place",
-      "typeText": "Type Text",
-      "quickSign": "QuickSign",
-      "combine": "Combine",
-      "toWord": "To Word",
       "highlight": "Highlight",
-      "note": "Note",
-      "find": "Find"
+      "comment": "Comment",
+      "pen": "Pen",
+      "fill": "Fill",
+      "sign": "Sign",
+      "combine": "Combine files",
+      "toWord": "To Word",
+      "search": "Search"
     },
     "convert": {
-      "fromImages": "From images",
       "toWord": "To Word",
       "toExcel": "To Excel",
       "toPowerPoint": "To PowerPoint",
       "toImages": "To images",
       "toText": "To text",
-      "ocr": "OCR",
+      "ocr": "Recognize text",
       "extractImages": "Extract images",
       "extractText": "Extract text"
     },
@@ -90,7 +89,7 @@
       "underline": "Underline",
       "strikeout": "Strikeout",
       "squiggly": "Squiggly",
-      "note": "Sticky note",
+      "note": "Comment",
       "textBox": "Text box",
       "callout": "Callout",
       "rectangle": "Rectangle",
@@ -99,10 +98,10 @@
       "arrow": "Arrow",
       "polygon": "Polygon",
       "polyline": "Polyline",
-      "pencil": "Pencil",
+      "pencil": "Pen",
       "eraser": "Eraser",
       "stamp": "Stamp",
-      "comments": "Comments",
+      "comments": "All comments",
       "stamps": {
         "approved": "Approved",
         "notApproved": "Not approved",
@@ -158,10 +157,40 @@
       "links": "Links",
       "attachments": "Attachments",
       "compress": "Compress",
-      "reverse": "Reverse pages",
-      "pageSize": "Scale to paper",
+      "reverse": "Reverse",
+      "pageSize": "Page size",
       "nup": "N-up",
-      "splitGrid": "Split into grid"
+      "splitGrid": "Split into grid",
+      "batch": "Batch"
+    },
+    "more": "More tabs",
+    "hints": {
+      "hand": "Move around the pages",
+      "select": "Select text and pictures to copy",
+      "zoom": "Zoom in or out, or fit the page to the window",
+      "highlight": "Highlight text",
+      "comment": "Pin a comment to the page",
+      "pen": "Draw freehand on the page",
+      "fill": "Type into the form fields, or anywhere on the page",
+      "sign": "Place your signature on the page",
+      "insert": "Insert pages from files, or blank pages",
+      "combine": "Make a new PDF from PDFs, pictures, Office documents and more",
+      "compress": "Make the file smaller",
+      "toWord": "Save a copy as an editable Word document",
+      "search": "Find words in this PDF",
+      "edit": "Edit text and pictures on the page",
+      "reverse": "Put the pages in reverse order",
+      "pageSize": "Scale the pages to a paper size",
+      "nup": "Print several pages on each sheet",
+      "splitGrid": "Cut each page into a grid of smaller pages",
+      "batch": "Apply page tools to many PDFs at once",
+      "ocr": "Make scanned pages searchable and copyable",
+      "delete": "Delete the chosen pages",
+      "extract": "Save the chosen pages as a new PDF",
+      "replace": "Replace pages with pages from another PDF",
+      "crop": "Trim the page edges",
+      "split": "Split into several PDFs",
+      "rotate": "Turn the chosen pages"
     }
   },
   "panels": {
@@ -193,7 +222,9 @@
     "working": "Working…",
     "loadingTextFont": "Loading text font…",
     "signed": "Signed",
-    "encrypted": "Protected"
+    "encrypted": "Protected",
+    "previousPage": "Previous page",
+    "nextPage": "Next page"
   },
   "dialogs": {
     "password": {
@@ -231,23 +262,10 @@
       "color": "Colour"
     },
     "insert": {
-      "title": "Insert pages",
-      "blank": "Blank pages",
-      "fromFile": "From a PDF file",
-      "count": "Number of pages",
       "size": "Page size",
-      "sizeCurrent": "Same as current page",
-      "file": "File",
       "noFile": "No file chosen",
       "sourcePages": "Pages to insert",
-      "allPages": "All pages",
-      "position": "Position",
-      "atStart": "At the beginning",
-      "beforeCurrent": "Before page {{page}}",
-      "afterCurrent": "After page {{page}}",
-      "atEnd": "At the end",
-      "beforePage": "Before page",
-      "submit": "Insert"
+      "allPages": "All pages"
     },
     "delete": {
       "title": "Delete pages",
@@ -470,6 +488,15 @@
       "save": "Save as .txt…",
       "copied": "Text copied to the clipboard."
     },
+    "extractImages": {
+      "title": "Extract images",
+      "skipSmall": "Skip tiny images (icons and decorations)",
+      "dedupe": "Keep only one of identical images",
+      "format": "Format",
+      "original": "Keep original",
+      "png": "Convert all to PNG",
+      "submit": "Extract"
+    },
     "print": {
       "title": "Print",
       "quality": "Quality",
@@ -586,7 +613,8 @@
       "height": "Height",
       "lines": "Lines",
       "locked": "Locked"
-    }
+    },
+    "addText": "Add text"
   },
   "pdfTextEditor": {
     "annotations": {
@@ -607,7 +635,7 @@
       "rotateAllLeft": "Rotate all pages left",
       "insertBefore": "Insert blank page before",
       "insertAfter": "Insert blank page after",
-      "insertFile": "Insert pages from file…",
+      "insertFile": "Insert pages…",
       "duplicate": "Duplicate",
       "extract": "Extract…",
       "delete": "Delete"
@@ -640,7 +668,7 @@
     "unnamedThread": "This imported comment has no persistent ID. You can read it here."
   },
   "find": {
-    "placeholder": "Find in document…",
+    "placeholder": "Search this PDF…",
     "count": "{{current}} of {{total}}",
     "none": "No matches",
     "prev": "Previous match",
@@ -845,14 +873,7 @@
     "download": "Download ZIP and report"
   },
   "html": {
-    "title": "HTML to PDF",
-    "help": "Convert a UTF-8 HTML file or pasted markup into image pages, keeping basic layout, text styles, tables and embedded PNG/JPEG images. Scripts and external resources are omitted. Text is not selectable in the result; run OCR afterwards if needed. Up to 5 MB and 100 pages.",
-    "choose": "Choose HTML file…",
-    "source": "HTML source",
-    "pageSize": "Page size",
-    "margin": "Margin (pt)",
-    "convert": "Create PDF",
-    "tooLarge": "HTML input must be at most 5 MB"
+    "tooLarge": "It is larger than 5 MB."
   },
   "convert": {
     "pageProgress": "Page {{page}} of {{total}}",
@@ -903,6 +924,89 @@
     "facingPages": "Facing pages",
     "headingOutline": "Headings",
     "subheadings": "Subheadings",
-    "pageLabel": "Page {{page}}"
+    "pageLabel": "Page {{page}}",
+    "copyImage": "Copy image",
+    "saveImageAs": "Save image as…",
+    "imageCopied": "Image copied to the clipboard."
+  },
+  "ocrBar": {
+    "text": "This PDF looks scanned, so its text can't be searched or copied yet.",
+    "action": "Recognize text"
+  },
+  "addFiles": {
+    "titleCreate": "Combine files into a PDF",
+    "titleInsert": "Insert pages",
+    "addFiles": "Add files…",
+    "addBlank": "Add blank pages",
+    "emptyTitle": "Drop files here",
+    "emptyText": "or choose Add files. You can mix these kinds:",
+    "kinds": {
+      "pdf": "PDF",
+      "image": "Pictures",
+      "word": "Word",
+      "excel": "Excel",
+      "powerpoint": "PowerPoint",
+      "html": "HTML",
+      "markdown": "Markdown",
+      "blank": "Blank pages"
+    },
+    "pages_one": "{{count}} page",
+    "pages_other": "{{count}} pages",
+    "pages_zero": "{{count}} pages",
+    "pages_two": "{{count}} pages",
+    "pages_few": "{{count}} pages",
+    "pages_many": "{{count}} pages",
+    "pagesLater": "Pages counted after converting",
+    "range": "Pages",
+    "rangePlaceholder": "All pages",
+    "rangeInvalid": "Use page numbers and ranges, like 1-3, 5",
+    "rangeOutside_one": "This file has {{count}} page",
+    "rangeOutside_other": "This file has {{count}} pages",
+    "rangeOutside_zero": "This file has {{count}} pages",
+    "rangeOutside_two": "This file has {{count}} pages",
+    "rangeOutside_few": "This file has {{count}} pages",
+    "rangeOutside_many": "This file has {{count}} pages",
+    "password": "Password",
+    "passwordNeeded": "This PDF is protected. Type its password.",
+    "passwordWrong": "Wrong password. Try again.",
+    "thisDocument": "This document",
+    "remove": "Remove {{name}}",
+    "reorder": "Drag to reorder, or press Alt+Up or Alt+Down",
+    "blankCount": "Number of pages",
+    "blankSize": "Page size",
+    "sizeCurrent": "Same as the current page",
+    "sizeA4": "A4",
+    "sizeLetter": "Letter",
+    "pictures": "Pictures",
+    "imagePage": "Page size",
+    "imageFit": "Fit the picture",
+    "margin": "Margin (mm)",
+    "webPages": "HTML and Markdown",
+    "paper": "Paper",
+    "position": "Where",
+    "atStart": "At the beginning",
+    "atEnd": "At the end",
+    "before": "Before page",
+    "after": "After page",
+    "total_one": "{{count}} page in all",
+    "total_other": "{{count}} pages in all",
+    "total_zero": "{{count}} pages in all",
+    "total_two": "{{count}} pages in all",
+    "total_few": "{{count}} pages in all",
+    "total_many": "{{count}} pages in all",
+    "create": "Create PDF",
+    "insert": "Insert",
+    "skipped": "Not added, not a supported file type: {{names}}",
+    "converting": "Converting {{name}} ({{index}} of {{total}})",
+    "combinedName": "Combined",
+    "insertHere": "Insert pages here",
+    "error": {
+      "file": "Couldn't add {{name}}. {{reason}}",
+      "noOffice": "Word, Excel and PowerPoint files can't be converted here.",
+      "outside": "The page range goes past the last page.",
+      "unreadable": "The file is damaged, or it isn't a PDF.",
+      "password": "It is protected with a password: add it with Insert and type the password there.",
+      "empty": "There are no pages to add."
+    }
   }
 }

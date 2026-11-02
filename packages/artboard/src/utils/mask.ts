@@ -3,6 +3,7 @@
 // outline every renderer draws a picture with, so the canvas, the SVG export and
 // PowerPoint agree on which of `mask` and `radius` wins.
 import type { ImageElement } from '../types'
+import { roundedRectRadius } from '../data/adjust'
 import { isShapeId, shapeGeometry } from '../data/shapes'
 import { scalePath } from './pathCommands'
 
@@ -35,7 +36,7 @@ export const MASKS = [
 
 /** The rounded rectangle of the menu: a corner radius of 12 % of the shorter side. */
 export const roundedRadius = (el: { width: number; height: number }) =>
-  Math.round(Math.min(el.width, el.height) * 0.12)
+  Math.round(roundedRectRadius(el.width, el.height))
 
 /** The shape a picture is cut to: its mask when the library knows it, else none. */
 export function imageMask(el: Pick<ImageElement, 'mask'>): string | undefined {

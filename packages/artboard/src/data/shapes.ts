@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // From artboard (same author as GladOffice); see NOTICE.
 // Modified by GladOffice.
-import { ADJUSTABLE, adjustableFor } from './adjust'
+import { ADJUSTABLE, adjustableFor, ROUNDED_RECT_ADJ } from './adjust'
 import { presetDrawing, type PresetDrawing, type PresetShade } from './ooxml-geometry'
 import { OOXML_SHAPES } from './ooxml-shapes'
 /**
@@ -120,6 +120,51 @@ export function capsule(width: number, height: number): string {
   return `M0,${ry}A50,${ry} 0 0,1 100,${ry}V${y2}A50,${ry} 0 0,1 0,${y2}Z`
 }
 
+/** a rounded rectangle whose corners stay circular: PowerPoint's roundRect at adj 12000 */
+function roundedRect(width: number, height: number): string {
+  if (!(width > 0 && height > 0)) return roundedRect(1, 1)
+  return ADJUSTABLE['rounded-rect']!.path({ adj: ROUNDED_RECT_ADJ }, width, height)
+}
+
+/**
+ * The corners' radii in the 0–100 view box for a corner of `share` of the shorter side,
+ * so a corner drawn with them stays circular at width × height.
+ */
+function cornerRadii(share: number, width: number, height: number): [number, number] {
+  if (!(width > 0 && height > 0)) return [share, share]
+  const r = Math.min(width, height) * (share / 100)
+  return [round2((r / width) * 100), round2((r / height) * 100)]
+}
+
+/** a speech bubble (body 76 % of the height, tail below) with circular corners */
+function speechBubble(width: number, height: number): string {
+  const [rx, ry] = cornerRadii(14, width, height)
+  const x2 = round2(100 - rx)
+  const y1 = round2(76 - ry)
+  return `M${rx},0H${x2}Q100,0 100,${ry}V${y1}Q100,76 ${x2},76H42L18,100L22,76H${rx}Q0,76 0,${y1}V${ry}Q0,0 ${rx},0Z`
+}
+
+/** a ticket (4 %–96 % tall) with circular corners and notches */
+function ticket(width: number, height: number): string {
+  const [rx, ry] = cornerRadii(8, width, height)
+  const [nx, ny] = cornerRadii(12, width, height)
+  const x2 = round2(100 - rx)
+  const top = round2(4 + ry)
+  const bottom = round2(96 - ry)
+  const n1 = round2(50 - ny)
+  const n2 = round2(50 + ny)
+  return (
+    `M0,${top}Q0,4 ${rx},4H${x2}Q100,4 100,${top}V${n1}A${nx},${ny} 0 0,0 100,${n2}` +
+    `V${bottom}Q100,96 ${x2},96H${rx}Q0,96 0,${bottom}V${n2}A${nx},${ny} 0 0,0 0,${n1}Z`
+  )
+}
+
+/** a bookmark (8 %–92 % wide) with circular top corners */
+function bookmark(width: number, height: number): string {
+  const [rx, ry] = cornerRadii(6, width, height)
+  return `M${round2(8 + rx)},0H${round2(92 - rx)}Q92,0 92,${ry}V100L50,76L8,100V${ry}Q8,0 ${round2(8 + rx)},0Z`
+}
+
 /** an arch (a round-topped window) whose top stays a half circle at any box aspect ratio */
 function arch(width: number, height: number): string {
   if (!(width > 0 && height > 0)) return arch(1, 1)
@@ -155,7 +200,8 @@ const LIBRARY: ShapeDef[] = [
     name: 'Rounded rectangle',
     group: 'rectangles',
     tags: ['box', 'card'],
-    path: 'M12,0H88Q100,0 100,12V88Q100,100 88,100H12Q0,100 0,88V12Q0,0 12,0Z',
+    path: roundedRect(1, 1),
+    pathFor: roundedRect,
   },
   {
     id: 'pill',
@@ -394,6 +440,7 @@ const LIBRARY: ShapeDef[] = [
     group: 'banners',
     tags: ['chat', 'talk', 'quote'],
     path: 'M14,0H86Q100,0 100,14V62Q100,76 86,76H42L18,100L22,76H14Q0,76 0,62V14Q0,0 14,0Z',
+    pathFor: speechBubble,
   },
   {
     id: 'speech-round',
@@ -430,6 +477,7 @@ const LIBRARY: ShapeDef[] = [
     tags: ['coupon', 'event'],
     fillRule: 'evenodd',
     path: 'M0,12Q0,4 8,4H92Q100,4 100,12V38A12,12 0 0,0 100,62V88Q100,96 92,96H8Q0,96 0,88V62A12,12 0 0,0 0,38Z',
+    pathFor: ticket,
   },
   {
     id: 'tag',
@@ -445,6 +493,7 @@ const LIBRARY: ShapeDef[] = [
     group: 'banners',
     tags: ['save', 'marker'],
     path: 'M14,0H86Q92,0 92,6V100L50,76L8,100V6Q8,0 14,0Z',
+    pathFor: bookmark,
   },
 
   // ───────────────────────────── organic

@@ -4,11 +4,13 @@
  * Builds the style site, gladoffice.com/styles (docs/spec/styles-site.md, Build and hosting):
  *   1. renders what is missing or stale (scripts/render.mjs; `--no-render` skips it),
  *   2. gathers the site data and the main site's top bar (scripts/data.ts, under Bun),
- *   3. `astro build` into dist-styles/styles/ and the sitemaps into dist-styles/,
+ *   3. draws the share pictures not drawn yet (scripts/share.mjs; `--no-render` skips it),
+ *      then `astro build` into dist-styles/styles/ and the sitemaps into dist-styles/,
  *   4. adds the live previews in each of their languages (with the preview bar's scheme
  *      listener; into dist-styles-preview/ when GLADOFFICE_STYLES_PREVIEWS_URL is set), the
  *      fallback heroes and the template thumbnails (into dist-styles-thumb/ when
- *      GLADOFFICE_STYLES_THUMBS_URL is set), and the _headers files.
+ *      GLADOFFICE_STYLES_THUMBS_URL is set), the share pictures beside the previews, and the
+ *      _headers files.
  * dist-styles/ is laid out like the main site's dist/, into which tools/add-styles-site.mjs
  * merges it for a deploy. `--local-assets` (local review and tests only, never a deploy): the
  * pictures and fonts come from the repository through links in dist-styles/styles/_img and
@@ -30,6 +32,8 @@ import {
 } from 'node:fs'
 import { dirname, join, relative } from 'node:path'
 import { CACHE, REPO, SITE_ROOT, readCatalog } from '../src/lib/paths.mjs'
+import { shareCacheFile, shareOutFile } from '../src/lib/share.mjs'
+import { renderShares, shareCards } from './share.mjs'
 import {
   PREVIEW_SITE_DIR,
   migratePreviewCache,
@@ -85,6 +89,10 @@ if (!args.includes('--no-render')) run(process.execPath, [join(SITE_ROOT, 'scrip
     writeFileSync(manifestPath, JSON.stringify(manifest))
 }
 run('bun', [join(SITE_ROOT, 'scripts', 'data.ts')], { cwd: SITE_ROOT })
+// the share pictures every page names (Search engines): drawn before the pages, which name
+// only those that exist
+const shares = await shareCards(JSON.parse(readFileSync(join(CACHE, 'site-data.json'), 'utf8')))
+if (!args.includes('--no-render')) await renderShares(shares)
 rmSync(ROOT, { recursive: true, force: true })
 run('npx', ['astro', 'build', '--silent'], { cwd: SITE_ROOT, env: childEnv })
 run('bun', [join(SITE_ROOT, 'scripts', 'sitemaps.ts')], { cwd: SITE_ROOT })
@@ -138,6 +146,21 @@ for (const id of new Set(styles.filter((s) => s.hero?.kind === 'render').map((s)
   }
   copyFileSync(source, join(OUT, 'hero', `${id}.webp`))
   heroBytes += statSync(source).size
+}
+// share pictures, beside the previews (on the preview site when it is set)
+let shareCount = 0
+let shareBytes = 0
+for (const name of shares.keys()) {
+  const source = shareCacheFile(CACHE, name)
+  if (!existsSync(source)) {
+    missing.push(`share ${name}`)
+    continue
+  }
+  const out = shareOutFile(REPO, PREVIEWS_SITE, name)
+  mkdirSync(dirname(out), { recursive: true })
+  copyFileSync(source, out)
+  shareCount++
+  shareBytes += statSync(source).size
 }
 // thumbnails of every template a page lists, and of every occasion's (Today's style)
 const thumbDir = THUMBS_SITE ? THUMB_OUT : join(OUT, 'thumb')
@@ -289,7 +312,7 @@ const counts = sites.map(([dir]) => count(dir))
 console.log(
   `${relative(REPO, ROOT)}: ${counts[0]} files (counted with the main site's, check-web-build); ${previews} previews (${mb(previewBytes)}) in ` +
     `${PREVIEWS_SITE ? relative(REPO, PREVIEW_OUT) : `${relative(REPO, OUT)}/preview`}, ` +
-    `heroes ${mb(heroBytes)}; ${thumbs} thumbnails (${mb(thumbBytes)}) in ${relative(REPO, thumbDir)}` +
+    `heroes ${mb(heroBytes)}; ${shareCount} share pictures (${mb(shareBytes)}); ${thumbs} thumbnails (${mb(thumbBytes)}) in ${relative(REPO, thumbDir)}` +
     (THUMBS_SITE ? `; ${relative(REPO, THUMB_OUT)}: ${counts[1]} files` : '') +
     (PREVIEWS_SITE ? `; ${relative(REPO, PREVIEW_OUT)}: ${counts[2]} files` : ''),
 )

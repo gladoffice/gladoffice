@@ -26,18 +26,12 @@
       "review": "ตรวจทาน",
       "forms": "แบบฟอร์ม",
       "protect": "ป้องกัน",
-      "layout": "เค้าโครงหน้ากระดาษ",
+      "pages": "หน้า",
       "edit": "แก้ไข"
     },
     "groups": {
-      "tools": "เครื่องมือ",
-      "zoom": "ซูม",
-      "edit": "แก้ไข",
-      "sign": "ลงนาม",
       "create": "สร้าง",
       "markup": "มาร์กอัป",
-      "find": "ค้นหา",
-      "toPdf": "เป็น PDF",
       "fromPdf": "จาก PDF",
       "ocr": "OCR",
       "extract": "แยก",
@@ -54,34 +48,39 @@
       "decorate": "ส่วนหัว ส่วนท้าย และลายน้ำ",
       "navigation": "การนำทาง",
       "optimize": "ปรับให้เหมาะสม",
-      "formScripts": "สคริปต์"
+      "formScripts": "สคริปต์",
+      "browse": "เรียกดู",
+      "fillSign": "กรอกและเซ็น",
+      "export": "ส่งออก",
+      "addRemove": "เพิ่มและลบ",
+      "adjust": "ปรับ",
+      "layout": "เค้าโครง"
     },
     "home": {
       "hand": "มือ",
       "select": "เลือก",
+      "zoom": "ย่อ/ขยาย",
       "zoomIn": "ซูมเข้า",
       "zoomOut": "ซูมออก",
       "fitWidth": "พอดีความกว้าง",
       "fitPage": "พอดีหน้า",
       "actualSize": "ขนาดจริง",
-      "edit": "แก้ไข",
-      "editHint": "แก้ไขข้อความและรูปภาพได้ทันที",
-      "typeText": "พิมพ์ข้อความ",
-      "quickSign": "QuickSign",
-      "combine": "รวม",
-      "toWord": "เป็น Word",
       "highlight": "ไฮไลต์",
-      "note": "บันทึกย่อ",
-      "find": "ค้นหา"
+      "comment": "ข้อคิดเห็น",
+      "pen": "ปากกา",
+      "fill": "กรอก",
+      "sign": "เซ็นชื่อ",
+      "combine": "รวมไฟล์",
+      "toWord": "เป็น Word",
+      "search": "ค้นหา"
     },
     "convert": {
-      "fromImages": "จากรูปภาพ",
       "toWord": "เป็น Word",
       "toExcel": "เป็น Excel",
       "toPowerPoint": "เป็น PowerPoint",
       "toImages": "เป็นรูปภาพ",
       "toText": "เป็นข้อความ",
-      "ocr": "OCR",
+      "ocr": "Recognize text",
       "extractImages": "แยกรูปภาพ",
       "extractText": "แยกข้อความ"
     },
@@ -90,7 +89,7 @@
       "underline": "ขีดเส้นใต้",
       "strikeout": "ขีดทับ",
       "squiggly": "เส้นหยัก",
-      "note": "บันทึกย่อ",
+      "note": "ข้อคิดเห็น",
       "textBox": "กล่องข้อความ",
       "callout": "กล่องคำอธิบาย",
       "rectangle": "สี่เหลี่ยมผืนผ้า",
@@ -99,10 +98,10 @@
       "arrow": "ลูกศร",
       "polygon": "รูปหลายเหลี่ยม",
       "polyline": "เส้นหลายช่วง",
-      "pencil": "ดินสอ",
+      "pencil": "ปากกา",
       "eraser": "ยางลบ",
       "stamp": "ตราประทับ",
-      "comments": "ข้อคิดเห็น",
+      "comments": "ข้อคิดเห็นทั้งหมด",
       "stamps": {
         "approved": "อนุมัติแล้ว",
         "notApproved": "ไม่อนุมัติ",
@@ -158,10 +157,40 @@
       "links": "ลิงก์",
       "attachments": "ไฟล์แนบ",
       "compress": "บีบอัด",
-      "reverse": "กลับลำดับหน้า",
-      "pageSize": "ปรับขนาดให้พอดีกระดาษ",
+      "reverse": "กลับลำดับ",
+      "pageSize": "ขนาดหน้า",
       "nup": "หลายหน้าต่อแผ่น",
-      "splitGrid": "แบ่งเป็นตาราง"
+      "splitGrid": "แบ่งเป็นตาราง",
+      "batch": "แบบชุด"
+    },
+    "more": "แท็บเพิ่มเติม",
+    "hints": {
+      "hand": "เลื่อนไปตามหน้าต่าง ๆ",
+      "select": "เลือกข้อความและรูปภาพเพื่อคัดลอก",
+      "zoom": "ย่อ ขยาย หรือปรับหน้าให้พอดีกับหน้าต่าง",
+      "highlight": "เน้นข้อความ",
+      "comment": "เพิ่มข้อคิดเห็นบนหน้า",
+      "pen": "วาดด้วยมือเปล่าบนหน้า",
+      "fill": "พิมพ์ในช่องแบบฟอร์มหรือที่ใดก็ได้บนหน้า",
+      "sign": "ใส่ลายเซ็นบนหน้า",
+      "insert": "แทรกหน้าจากไฟล์หรือหน้าว่าง",
+      "combine": "สร้าง PDF ใหม่จาก PDF รูปภาพ เอกสาร Office และไฟล์อื่น ๆ",
+      "compress": "ลดขนาดไฟล์",
+      "toWord": "บันทึกสำเนาเป็นเอกสาร Word ที่แก้ไขได้",
+      "search": "ค้นหาข้อความใน PDF นี้",
+      "edit": "แก้ไขข้อความและรูปภาพบนหน้า",
+      "reverse": "เรียงหน้าในลำดับย้อนกลับ",
+      "pageSize": "ปรับขนาดหน้าให้ตรงกับขนาดกระดาษ",
+      "nup": "พิมพ์หลายหน้าในกระดาษแต่ละแผ่น",
+      "splitGrid": "แบ่งแต่ละหน้าเป็นตารางของหน้าที่เล็กลง",
+      "batch": "ใช้เครื่องมือจัดการหน้ากับ PDF หลายไฟล์พร้อมกัน",
+      "ocr": "ทำให้ค้นหาและคัดลอกข้อความในหน้าที่สแกนได้",
+      "delete": "ลบหน้าที่เลือก",
+      "extract": "บันทึกหน้าที่เลือกเป็น PDF ใหม่",
+      "replace": "แทนที่หน้าด้วยหน้าจาก PDF อื่น",
+      "crop": "ตัดขอบหน้า",
+      "split": "แยกเอกสารเป็น PDF หลายไฟล์",
+      "rotate": "หมุนหน้าที่เลือก"
     }
   },
   "panels": {
@@ -193,7 +222,9 @@
     "working": "กำลังทำงาน…",
     "loadingTextFont": "กำลังโหลดแบบอักษรข้อความ…",
     "signed": "ลงนามแล้ว",
-    "encrypted": "ป้องกันอยู่"
+    "encrypted": "ป้องกันอยู่",
+    "previousPage": "หน้าก่อนหน้า",
+    "nextPage": "หน้าถัดไป"
   },
   "dialogs": {
     "password": {
@@ -231,23 +262,10 @@
       "color": "สี"
     },
     "insert": {
-      "title": "แทรกหน้า",
-      "blank": "หน้าเปล่า",
-      "fromFile": "จากไฟล์ PDF",
-      "count": "จำนวนหน้า",
       "size": "ขนาดหน้า",
-      "sizeCurrent": "เท่ากับหน้าปัจจุบัน",
-      "file": "ไฟล์",
       "noFile": "ไม่ได้เลือกไฟล์",
       "sourcePages": "หน้าที่จะแทรก",
-      "allPages": "ทุกหน้า",
-      "position": "ตำแหน่ง",
-      "atStart": "ที่จุดเริ่มต้น",
-      "beforeCurrent": "ก่อนหน้า {{page}}",
-      "afterCurrent": "หลังหน้า {{page}}",
-      "atEnd": "ที่จุดสิ้นสุด",
-      "beforePage": "ก่อนหน้า",
-      "submit": "แทรก"
+      "allPages": "ทุกหน้า"
     },
     "delete": {
       "title": "ลบหน้า",
@@ -470,6 +488,15 @@
       "save": "บันทึกเป็น .txt…",
       "copied": "คัดลอกข้อความไปยังคลิปบอร์ดแล้ว"
     },
+    "extractImages": {
+      "title": "แยกรูปภาพ",
+      "skipSmall": "ข้ามรูปภาพขนาดเล็กมาก (ไอคอนและองค์ประกอบตกแต่ง)",
+      "dedupe": "เก็บรูปภาพที่เหมือนกันไว้เพียงรูปเดียว",
+      "format": "รูปแบบ",
+      "original": "คงรูปแบบเดิม",
+      "png": "แปลงทั้งหมดเป็น PNG",
+      "submit": "แยก"
+    },
     "print": {
       "title": "พิมพ์",
       "quality": "คุณภาพ",
@@ -586,7 +613,8 @@
       "height": "ความสูง",
       "lines": "บรรทัด",
       "locked": "ล็อกอยู่"
-    }
+    },
+    "addText": "เพิ่มข้อความ"
   },
   "pdfTextEditor": {
     "annotations": {
@@ -607,7 +635,7 @@
       "rotateAllLeft": "หมุนทุกหน้าไปทางซ้าย",
       "insertBefore": "แทรกหน้าเปล่าก่อนหน้านี้",
       "insertAfter": "แทรกหน้าเปล่าหลังหน้านี้",
-      "insertFile": "แทรกหน้าจากไฟล์…",
+      "insertFile": "แทรกหน้า…",
       "duplicate": "ทำสำเนา",
       "extract": "แยก…",
       "delete": "ลบ"
@@ -640,7 +668,7 @@
     "unnamedThread": "ข้อคิดเห็นที่นำเข้านี้ไม่มี ID ถาวร คุณสามารถอ่านได้ที่นี่"
   },
   "find": {
-    "placeholder": "ค้นหาในเอกสาร…",
+    "placeholder": "ค้นหาใน PDF นี้…",
     "count": "{{current}} จาก {{total}}",
     "none": "ไม่พบรายการที่ตรงกัน",
     "prev": "รายการที่ตรงกันก่อนหน้า",
@@ -845,14 +873,7 @@
     "download": "ดาวน์โหลด ZIP และรายงาน"
   },
   "html": {
-    "title": "HTML เป็น PDF",
-    "help": "แปลงไฟล์ HTML แบบ UTF-8 หรือมาร์กอัปที่วางลงไปเป็นหน้ารูปภาพ โดยคงเค้าโครงพื้นฐาน รูปแบบข้อความ ตาราง และรูปภาพ PNG/JPEG ที่ฝังไว้ สคริปต์และทรัพยากรภายนอกจะถูกละเว้น ข้อความในผลลัพธ์เลือกไม่ได้ ให้เรียกใช้ OCR ภายหลังหากจำเป็น สูงสุด 5 MB และ 100 หน้า",
-    "choose": "เลือกไฟล์ HTML…",
-    "source": "ซอร์ส HTML",
-    "pageSize": "ขนาดหน้า",
-    "margin": "ระยะขอบ (pt)",
-    "convert": "สร้าง PDF",
-    "tooLarge": "ข้อมูล HTML ต้องมีขนาดไม่เกิน 5 MB"
+    "tooLarge": "มีขนาดเกิน 5 MB"
   },
   "convert": {
     "pageProgress": "หน้า {{page}} จาก {{total}}",
@@ -903,6 +924,89 @@
     "facingPages": "หน้าคู่",
     "headingOutline": "หัวข้อ",
     "subheadings": "หัวข้อย่อย",
-    "pageLabel": "หน้า {{page}}"
+    "pageLabel": "หน้า {{page}}",
+    "copyImage": "คัดลอกรูปภาพ",
+    "saveImageAs": "บันทึกรูปภาพเป็น…",
+    "imageCopied": "คัดลอกรูปภาพไปยังคลิปบอร์ดแล้ว"
+  },
+  "ocrBar": {
+    "text": "PDF นี้ดูเหมือนเป็นเอกสารที่สแกน จึงยังค้นหาหรือคัดลอกข้อความไม่ได้",
+    "action": "รู้จำข้อความ"
+  },
+  "addFiles": {
+    "titleCreate": "รวมไฟล์เป็น PDF",
+    "titleInsert": "แทรกหน้า",
+    "addFiles": "เพิ่มไฟล์…",
+    "addBlank": "เพิ่มหน้าว่าง",
+    "emptyTitle": "วางไฟล์ที่นี่",
+    "emptyText": "หรือเลือก เพิ่มไฟล์ คุณสามารถรวมไฟล์ประเภทต่อไปนี้ได้:",
+    "kinds": {
+      "pdf": "PDF",
+      "image": "รูปภาพ",
+      "word": "Word",
+      "excel": "Excel",
+      "powerpoint": "PowerPoint",
+      "html": "HTML",
+      "markdown": "Markdown",
+      "blank": "หน้าว่าง"
+    },
+    "pages_one": "{{count}} หน้า",
+    "pages_other": "{{count}} หน้า",
+    "pages_zero": "{{count}} หน้า",
+    "pages_two": "{{count}} หน้า",
+    "pages_few": "{{count}} หน้า",
+    "pages_many": "{{count}} หน้า",
+    "pagesLater": "นับหน้าหลังแปลงไฟล์",
+    "range": "หน้า",
+    "rangePlaceholder": "ทุกหน้า",
+    "rangeInvalid": "ระบุหมายเลขหน้าและช่วงหน้า เช่น 1-3, 5",
+    "rangeOutside_one": "ไฟล์นี้มี {{count}} หน้า",
+    "rangeOutside_other": "ไฟล์นี้มี {{count}} หน้า",
+    "rangeOutside_zero": "ไฟล์นี้มี {{count}} หน้า",
+    "rangeOutside_two": "ไฟล์นี้มี {{count}} หน้า",
+    "rangeOutside_few": "ไฟล์นี้มี {{count}} หน้า",
+    "rangeOutside_many": "ไฟล์นี้มี {{count}} หน้า",
+    "password": "รหัสผ่าน",
+    "passwordNeeded": "PDF นี้มีการป้องกัน โปรดป้อนรหัสผ่าน",
+    "passwordWrong": "รหัสผ่านไม่ถูกต้อง โปรดลองอีกครั้ง",
+    "thisDocument": "เอกสารนี้",
+    "remove": "นำ {{name}} ออก",
+    "reorder": "ลากเพื่อจัดลำดับใหม่ หรือกด Alt+ลูกศรขึ้น หรือ Alt+ลูกศรลง",
+    "blankCount": "จำนวนหน้า",
+    "blankSize": "ขนาดหน้า",
+    "sizeCurrent": "เท่ากับหน้าปัจจุบัน",
+    "sizeA4": "A4",
+    "sizeLetter": "Letter",
+    "pictures": "รูปภาพ",
+    "imagePage": "ขนาดหน้า",
+    "imageFit": "พอดีกับรูปภาพ",
+    "margin": "ระยะขอบ (มม.)",
+    "webPages": "HTML และ Markdown",
+    "paper": "กระดาษ",
+    "position": "ตำแหน่ง",
+    "atStart": "ที่จุดเริ่มต้น",
+    "atEnd": "ที่จุดสิ้นสุด",
+    "before": "ก่อนหน้า",
+    "after": "หลังหน้า",
+    "total_one": "ทั้งหมด {{count}} หน้า",
+    "total_other": "ทั้งหมด {{count}} หน้า",
+    "total_zero": "ทั้งหมด {{count}} หน้า",
+    "total_two": "ทั้งหมด {{count}} หน้า",
+    "total_few": "ทั้งหมด {{count}} หน้า",
+    "total_many": "ทั้งหมด {{count}} หน้า",
+    "create": "สร้าง PDF",
+    "insert": "แทรก",
+    "skipped": "ไม่ได้เพิ่ม เนื่องจากไม่รองรับประเภทไฟล์: {{names}}",
+    "converting": "กำลังแปลง {{name}} ({{index}} จาก {{total}})",
+    "combinedName": "รวมแล้ว",
+    "insertHere": "แทรกหน้าที่นี่",
+    "error": {
+      "file": "เพิ่ม {{name}} ไม่ได้ {{reason}}",
+      "noOffice": "ไม่สามารถแปลงไฟล์ Word, Excel และ PowerPoint ที่นี่ได้",
+      "outside": "ช่วงหน้าเกินหน้าสุดท้าย",
+      "unreadable": "ไฟล์เสียหายหรือไม่ใช่ PDF",
+      "password": "ไฟล์มีรหัสผ่านป้องกัน ให้เพิ่มด้วย แทรก แล้วป้อนรหัสผ่านที่นั่น",
+      "empty": "ไม่มีหน้าที่จะเพิ่ม"
+    }
   }
 }

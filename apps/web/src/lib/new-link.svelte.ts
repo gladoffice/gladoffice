@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // New documents: Home's New buttons and the new links (docs/spec/shell.md, New links).
 import type { OfficeFile } from '@gladoffice/platform'
-import { homeCategories } from '../file-kind'
+import { BLANK_FORMATS, type BlankFormatId } from '../blank-formats'
+import { homeCategories, messageForError } from '../file-kind'
 import { t } from '../i18n/runtime.svelte'
 import type { NewFormat, NewTarget } from '../new-links'
 import { notify } from './notices.svelte'
@@ -14,6 +15,31 @@ export function createNew({ id, kind, blank }: Category): void {
   if (blank)
     createTab(kind, undefined, undefined, true, undefined, { ...blank, name: t(`untitled_${id}`) })
   else createTab(kind)
+}
+
+/**
+ * A new document made from dropped files (Home's PDF card; docs/spec/shell.md, PDF card
+ * drop): the files are read, never stored, so they never become recent files, and the
+ * new tab's editor gets them as `EditorContext.sources`.
+ */
+export async function createNewFrom({ kind }: Category, dropped: File[]): Promise<void> {
+  const sources: OfficeFile[] = []
+  for (const file of dropped) {
+    try {
+      sources.push({
+        id: crypto.randomUUID(),
+        name: file.name,
+        bytes: new Uint8Array(await file.arrayBuffer()),
+        mimeType: file.type,
+        lastModified: file.lastModified,
+      })
+    } catch (error) {
+      notify(() => t('readFailed', { name: file.name, error: messageForError(error) }), true)
+      return
+    }
+  }
+  if (!sources.length) return
+  createTab(kind).sources = sources
 }
 
 /**
@@ -79,4 +105,19 @@ export async function openTemplateLink(id: string): Promise<void> {
     return activate('home', false)
   }
   createTab('design', undefined, undefined, true, id)
+}
+
+/**
+ * A deep link's blank format, in a style when it names one (docs/spec/shell.md, Deep links:
+ * Start blank in a style): a new, unsaved document of that format over Home; its editor
+ * dresses it in the style as it opens (editors.md, Start blank in a style).
+ */
+export function openFormatLink(format: BlankFormatId, style?: string): void {
+  history.replaceState(null, '', `${location.pathname}${location.search}#/home`)
+  const { kind, blank, untitled } = BLANK_FORMATS[format]
+  createTab(kind, undefined, undefined, true, undefined, {
+    ...blank,
+    name: t(untitled),
+    ...(style ? { style } : {}),
+  })
 }

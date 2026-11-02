@@ -4,6 +4,7 @@
 import type { Strings } from '../i18n/types'
 import type { DayStrings } from './day-card'
 import type { OccasionStrings } from './occasion.svelte'
+import type { SiteFormatId } from './formats'
 import type { SiteLang } from './types'
 
 const dictionaries = import.meta.glob<{ default: Strings }>('../i18n/*.ts', { eager: true })
@@ -37,9 +38,11 @@ export const occasionStrings = (s: Strings): OccasionStrings => ({
   useNone: s.occasionUseNone,
   backToToday: s.occasionBackToToday,
   calendar: s.occasionCalendar,
-  preview: s.occasionPreview,
-  use: s.occasionUse,
-  template: s.occasionTemplate,
+  templateIn: s.occasionTemplateIn,
+  preview: s.occasionPreviewShort,
+  use: s.useShort,
+  previewNamed: s.occasionPreviewNamed,
+  useNamed: s.occasionUseNamed,
   style: s.occasionStyle,
   inUse: s.occasionInUse,
   noneInUse: s.occasionNoneInUse,
@@ -89,3 +92,27 @@ export const dayStrings = (s: Strings): DayStrings => ({
   japanese: s.dayJapanese,
   terms: TERMS.map((key) => s[key]),
 })
+
+const FORMAT_KEYS: Record<SiteFormatId, string> = {
+  presentation: 'Presentation',
+  website: 'Website',
+  'mobile-app': 'MobileApp',
+  flyer: 'Flyer',
+  resume: 'Resume',
+  invitation: 'Invitation',
+  infographic: 'Infographic',
+  poster: 'Poster',
+  'business-card': 'BusinessCard',
+  certificate: 'Certificate',
+  'social-post': 'SocialPost',
+  'social-story': 'SocialStory',
+}
+
+/** a blank format's button label and its full name, `{style}` to fill (Style page) */
+export function formatStrings(s: Strings, id: SiteFormatId): { label: string; named: string } {
+  const key = FORMAT_KEYS[id]
+  return {
+    label: s[`format${key}` as keyof Strings],
+    named: s[`start${key}` as keyof Strings],
+  }
+}

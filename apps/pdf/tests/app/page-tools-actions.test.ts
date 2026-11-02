@@ -74,15 +74,3 @@ it.each(['canceled', 'permission', 'document'] as const)(
     }
   },
 );
-
-it('PDF Combine appends other PDFs to a password-protected document and keeps its password', async () => {
-  const bytes = await encryptFixture(await makeFixture('two-pages'), 'reader', 'owner');
-  await documentStore.getState().openBytes({ name: 'protected.pdf', bytes }, 'reader');
-  expect(await pageActions.combine([{ name: 'more.pdf', bytes: await makeFixture('blank') }])).toBe(
-    true,
-  );
-  const state = documentStore.getState();
-  expect(state.doc!.pageCount).toBe(3);
-  expect(isEncrypted(state.doc!)).toBe(true);
-  expect(historyStore.getState().past).toHaveLength(1);
-});

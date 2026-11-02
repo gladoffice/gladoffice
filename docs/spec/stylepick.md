@@ -658,12 +658,32 @@ until it is rebuilt). The template site serves them at `templates/stylepick/`.
 `DATA_HASH`, `optionPath`, `styleRoleOf` and their types (`ColourValues`, `OptionFile`, …). The app
 fetches the chosen options and, when the document records a colour, that option, which it passes as
 `applyItems(…, { previousColour })` for rule 1 of 5.8.3. There are no whole-style files
-(`style/<id>.json`), no `stylePath` and no `composeStyle`:
+(`style/<id>.json`; the `style/<NN>.json` buckets of 5.8.13 hold option ids only, for Start
+blank) and no `composeStyle`:
+
 - `applyStyle` and `resolveStyle` remain inside the package for tools and tests. They exercise the
   write maps, and `applyItems` with all eight items is tested against `applyStyle`.
 - `applyStyle` writes the same record as `applyItems` (`doc.design`, the design items of the style).
 - `ArtboardDocument.style` and `DocStyle` are gone. `.glad` load still turns an older file's `style`
   into `design`.
+
+#### 5.8.13 Start blank in a style
+
+Owner decision, 2026-11-02 (editors.md, Start blank in a style): a new blank document from the
+style site starts in a whole style, texture and ornaments included. Whole styles stay retired
+for documents being edited (5.8.11); this is their one use.
+
+- **Static data.** `build-static.ts` also writes `<hash>/style/<NN>.json`, 64 buckets
+  (`fnv1a(id) % 64`, as the briefs) of `{ [styleId]: { [item]: optionId } }`: each style's own
+  option of all eleven items (`defaults.json`'s first), no values. `stylePath(id)` names a
+  style's bucket. Every option a bucket names has its `option/` file.
+- **`styleBlank(doc, id, items, values)`** (`src/engine/blank.ts`, in the entry): each page gets
+  empty ornament boxes (`ornamentSlots`) under its other elements for the first kind the style's
+  ornaments have, in this order: four corners (16 % of the shorter side, inset 4 %), a frame
+  inset 4 %, an edge band at the top and the bottom, or a divider under the title (at two thirds
+  of the page without one); stickers are never placed. Then `applyStyle` with a `ResolvedStyle`
+  of those items and values writes the whole style (5.8), the record's version from
+  `version.json`.
 
 #### 5.8.12 Determinism and the round trip
 
@@ -816,11 +836,11 @@ schemeContrast(doc, scheme) → failures                          // body text b
   `packages/templates/reports/color-scheme-check.json` (per template: the scheme and the
   failures, light and dark) and prints the counts. It changes no template.
 - **Acceptance** (`packages/stylepick/tests/engine-dark.test.ts`): `a document's roles come
-  from its own colours by role`, `a dark document's shown set is dark and its light set is
-  derived`, `the derived dark set reads at AA`, `a colour option is the document's scheme`,
+from its own colours by role`, `a dark document's shown set is dark and its light set is
+derived`, `the derived dark set reads at AA`, `a colour option is the document's scheme`,
   `applying a colour option records both sets`, `the contrast check lists text below AA in
-  either scheme and skips text on pictures`, `the contrast check reads a texture as part of
-  its backdrop in both schemes`.
+either scheme and skips text on pictures`, `the contrast check reads a texture as part of
+its backdrop in both schemes`.
 
 ## 6. Picture library
 

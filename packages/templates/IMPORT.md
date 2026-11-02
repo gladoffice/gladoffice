@@ -118,8 +118,8 @@ and rebuilds the index. Steps that change nothing never fail a rerun.
 Total without tests: 30 s for the dry run; about 6–10 minutes for 1,400 templates, mostly
 moving gigabytes.
 
-**Uses.** Every template carries `uses`, 0-3 ids of `uses/uses.json` (`[]` when none fits;
-template-semantics.md, Uses); Dot's workers write it with `styles` and `looks`, and the
+**Uses.** Every template carries `uses`, 1-3 ids of `uses/uses.json` (`[]` is a `no-uses`
+warning; template-semantics.md, Uses); Dot's workers write it with `styles` and `looks`, and the
 validate step rejects a template without it (`uses required`). For a delivery that lacks
 them, label the new templates before going on, then rerun the import:
 
@@ -223,6 +223,16 @@ templates (23 websites and 57 presentations, so that every style has a website a
 Dot does not cut out: the "cut-outs for Tom" section of its report lists each cut-out original, to be cut here
 (`cutout.mjs --place`). Every template's first style is its row's style and every template is complete (five
 translations, fr and zh catalogue entries without `EN: `), so `translations/pending-meta.json` needs no entries for it.
+
+### Package N
+
+Series N (`N01` … `N30`, package of 2026-11-02) has the same format as series E and G: 438 new design templates
+(no websites, apps or presentations), one per row of the use-case plan (`reports/dot-n-rows.json` maps each suffix
+`n001` … `n438` to its row). Later deliveries correct earlier ones (same file names). English only: the zh and fr
+catalogue entries are `EN: ` placeholders, so run `node scripts/pending-meta.mjs add <new ids>` between `copy` and
+`validate`; the translation job replaces them later. No animation (added later with `tools/auto-animate.mjs`), no
+`colorScheme` (not websites), so `nav`, `schemes` and settle-geometry do not apply. Dot could not start a browser
+for this package: render, fonts, measure, roles/deco overlays and critique run here after the import.
 
 ### Package C
 

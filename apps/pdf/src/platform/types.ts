@@ -35,6 +35,11 @@ export interface Platform {
   newDocument?(): boolean;
   /** Save a derived file (export, extracted pages, a converted copy) where the user chooses. */
   saveAs(suggestedName: string, bytes: Uint8Array, filters?: FileFilter[]): Promise<SaveResult>;
+  /** Word, Excel or PowerPoint to PDF through the shell (EditorContext.convertToPdf). */
+  convertToPdf?(
+    file: OpenedFile,
+    options?: { signal?: AbortSignal; onProgress?(done: number, total: number): void },
+  ): Promise<Uint8Array>;
   /** Open a link from the document in a new browser tab. */
   openExternal(url: string): Promise<void>;
   /**

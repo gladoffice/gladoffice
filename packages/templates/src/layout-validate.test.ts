@@ -56,6 +56,14 @@ describe('auto layout in the validator', () => {
     )
   })
 
+  it('warns about a full-width section fixed at the design width in an auto-layout column', () => {
+    const column = { ...autoLayout, direction: 'column', gap: 0 }
+    const band = (width: string) => shape('band', { width: 1440, layout: { width } })
+    const warnings = (d: unknown) => validateDocument(d, cat).warnings.map((w: { code: string }) => w.code)
+    expect(warnings(doc('site', [band('fixed')], { autoLayout: column }))).toContain('full-width-fixed')
+    expect(warnings(doc('site', [band('fill')], { autoLayout: column }))).not.toContain('full-width-fixed')
+  })
+
   it('flags reading text in scaled art in a template', () => {
     const text = (id: string, role: string, extra: Record<string, unknown> = {}) => ({ ...shape(id, { type: 'text', role, src: undefined, text: 'Hello', fontSize: 16 }), ...extra })
     const art = (children: unknown[]) => ({ ...shape('art', { type: 'group', role: undefined, src: undefined, children }), scaleContent: true })

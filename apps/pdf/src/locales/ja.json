@@ -26,18 +26,12 @@
       "review": "校閲",
       "forms": "フォーム",
       "protect": "保護",
-      "layout": "ページレイアウト",
+      "pages": "ページ",
       "edit": "編集"
     },
     "groups": {
-      "tools": "ツール",
-      "zoom": "ズーム",
-      "edit": "編集",
-      "sign": "署名",
       "create": "作成",
       "markup": "マークアップ",
-      "find": "検索",
-      "toPdf": "PDFに変換",
       "fromPdf": "PDFから変換",
       "ocr": "OCR",
       "extract": "抽出",
@@ -54,34 +48,39 @@
       "decorate": "ヘッダー、フッター、透かし",
       "navigation": "ナビゲーション",
       "optimize": "最適化",
-      "formScripts": "スクリプト"
+      "formScripts": "スクリプト",
+      "browse": "閲覧",
+      "fillSign": "入力と署名",
+      "export": "書き出し",
+      "addRemove": "追加と削除",
+      "adjust": "調整",
+      "layout": "レイアウト"
     },
     "home": {
       "hand": "手のひら",
       "select": "選択",
+      "zoom": "ズーム",
       "zoomIn": "拡大",
       "zoomOut": "縮小",
       "fitWidth": "幅に合わせる",
       "fitPage": "ページに合わせる",
       "actualSize": "実際のサイズ",
-      "edit": "編集",
-      "editHint": "テキストや画像をその場で編集",
-      "typeText": "テキストを入力",
-      "quickSign": "QuickSign",
-      "combine": "結合",
-      "toWord": "Wordに変換",
       "highlight": "ハイライト",
-      "note": "付箋",
-      "find": "検索"
+      "comment": "コメント",
+      "pen": "ペン",
+      "fill": "入力",
+      "sign": "署名",
+      "combine": "ファイル結合",
+      "toWord": "Wordに変換",
+      "search": "検索"
     },
     "convert": {
-      "fromImages": "画像から",
       "toWord": "Wordに変換",
       "toExcel": "Excelに変換",
       "toPowerPoint": "PowerPointに変換",
       "toImages": "画像に変換",
       "toText": "テキストに変換",
-      "ocr": "OCR",
+      "ocr": "Recognize text",
       "extractImages": "画像を抽出",
       "extractText": "テキストを抽出"
     },
@@ -90,7 +89,7 @@
       "underline": "下線",
       "strikeout": "取り消し線",
       "squiggly": "波線",
-      "note": "付箋",
+      "note": "コメント",
       "textBox": "テキストボックス",
       "callout": "吹き出し",
       "rectangle": "四角形",
@@ -99,10 +98,10 @@
       "arrow": "矢印",
       "polygon": "多角形",
       "polyline": "折れ線",
-      "pencil": "鉛筆",
+      "pencil": "ペン",
       "eraser": "消しゴム",
       "stamp": "スタンプ",
-      "comments": "コメント",
+      "comments": "すべてのコメント",
       "stamps": {
         "approved": "承認済み",
         "notApproved": "未承認",
@@ -158,10 +157,40 @@
       "links": "リンク",
       "attachments": "添付ファイル",
       "compress": "圧縮",
-      "reverse": "ページ順を逆転",
-      "pageSize": "用紙サイズに合わせる",
+      "reverse": "逆順",
+      "pageSize": "ページサイズ",
       "nup": "集約",
-      "splitGrid": "グリッドで分割"
+      "splitGrid": "グリッドで分割",
+      "batch": "一括処理"
+    },
+    "more": "その他のタブ",
+    "hints": {
+      "hand": "ページをドラッグして移動します。",
+      "select": "コピーするテキストや画像を選択します。",
+      "zoom": "拡大・縮小するか、ページをウィンドウに合わせます。",
+      "highlight": "テキストをハイライトします。",
+      "comment": "ページにコメントを付けます。",
+      "pen": "ページにフリーハンドで描画します。",
+      "fill": "フォームの欄やページの任意の場所に入力します。",
+      "sign": "ページに署名を配置します。",
+      "insert": "ファイルからページを挿入するか、空白ページを挿入します。",
+      "combine": "PDF、画像、Office文書などを結合して新しいPDFを作成します。",
+      "compress": "ファイルサイズを縮小します。",
+      "toWord": "編集可能なWord文書としてコピーを保存します。",
+      "search": "このPDF内の文字を検索します。",
+      "edit": "ページ上のテキストと画像を編集します。",
+      "reverse": "ページを逆順に並べ替えます。",
+      "pageSize": "用紙サイズに合わせてページを拡大・縮小します。",
+      "nup": "1枚の用紙に複数ページを印刷します。",
+      "splitGrid": "各ページを格子状に分割します。",
+      "batch": "複数のPDFにページツールを一括適用します。",
+      "ocr": "スキャンしたページの文字を検索・コピーできるようにします。",
+      "delete": "選択したページを削除します。",
+      "extract": "選択したページを新しいPDFとして保存します。",
+      "replace": "別のPDFのページで置き換えます。",
+      "crop": "ページの端をトリミングします。",
+      "split": "複数のPDFに分割します。",
+      "rotate": "選択したページを回転します。"
     }
   },
   "panels": {
@@ -193,7 +222,9 @@
     "working": "処理中…",
     "loadingTextFont": "テキスト フォントを読み込んでいます…",
     "signed": "署名済み",
-    "encrypted": "保護されています"
+    "encrypted": "保護されています",
+    "previousPage": "前のページ",
+    "nextPage": "次のページ"
   },
   "dialogs": {
     "password": {
@@ -231,23 +262,10 @@
       "color": "色"
     },
     "insert": {
-      "title": "ページを挿入",
-      "blank": "空白ページ",
-      "fromFile": "PDFファイルから",
-      "count": "ページ数",
       "size": "ページサイズ",
-      "sizeCurrent": "現在のページと同じ",
-      "file": "ファイル",
       "noFile": "ファイルが選択されていません",
       "sourcePages": "挿入するページ",
-      "allPages": "すべてのページ",
-      "position": "位置",
-      "atStart": "先頭",
-      "beforeCurrent": "{{page}}ページの前",
-      "afterCurrent": "{{page}}ページの後",
-      "atEnd": "末尾",
-      "beforePage": "次のページの前",
-      "submit": "挿入"
+      "allPages": "すべてのページ"
     },
     "delete": {
       "title": "ページを削除",
@@ -470,6 +488,15 @@
       "save": ".txtとして保存…",
       "copied": "テキストをクリップボードにコピーしました。"
     },
+    "extractImages": {
+      "title": "画像を抽出",
+      "skipSmall": "ごく小さな画像（アイコンや装飾）を除外",
+      "dedupe": "同じ画像は1つだけ残す",
+      "format": "形式",
+      "original": "元の形式を保持",
+      "png": "すべてPNGに変換",
+      "submit": "抽出"
+    },
     "print": {
       "title": "印刷",
       "quality": "品質",
@@ -586,7 +613,8 @@
       "height": "高さ",
       "lines": "行数",
       "locked": "ロック済み"
-    }
+    },
+    "addText": "テキスト追加"
   },
   "pdfTextEditor": {
     "annotations": {
@@ -607,7 +635,7 @@
       "rotateAllLeft": "すべてのページを左に回転",
       "insertBefore": "前に空白ページを挿入",
       "insertAfter": "後に空白ページを挿入",
-      "insertFile": "ファイルからページを挿入…",
+      "insertFile": "ページを挿入…",
       "duplicate": "複製",
       "extract": "抽出…",
       "delete": "削除"
@@ -640,7 +668,7 @@
     "unnamedThread": "このインポートされたコメントには永続的なIDがありません。ここで読むことができます。"
   },
   "find": {
-    "placeholder": "ドキュメント内を検索…",
+    "placeholder": "このPDFを検索…",
     "count": "{{current}} / {{total}}",
     "none": "一致する項目なし",
     "prev": "前の検索結果",
@@ -845,14 +873,7 @@
     "download": "ZIPとレポートをダウンロード"
   },
   "html": {
-    "title": "HTMLからPDF",
-    "help": "UTF-8のHTMLファイルまたは貼り付けたマークアップを、基本的なレイアウト、テキスト スタイル、表、埋め込みのPNG/JPEG画像を保持したまま画像ページに変換します。スクリプトと外部リソースは除外されます。結果のテキストは選択できません。必要に応じて、後からOCRを実行してください。最大5 MB、100ページまで。",
-    "choose": "HTMLファイルを選択…",
-    "source": "HTMLソース",
-    "pageSize": "ページサイズ",
-    "margin": "余白（pt）",
-    "convert": "PDFを作成",
-    "tooLarge": "HTMLの入力は5 MB以下にしてください"
+    "tooLarge": "サイズが5MBを超えています。"
   },
   "convert": {
     "pageProgress": "{{page}} / {{total}}ページ",
@@ -903,6 +924,89 @@
     "facingPages": "見開き",
     "headingOutline": "見出し",
     "subheadings": "小見出し",
-    "pageLabel": "{{page}}ページ"
+    "pageLabel": "{{page}}ページ",
+    "copyImage": "画像をコピー",
+    "saveImageAs": "名前を付けて画像を保存…",
+    "imageCopied": "画像をクリップボードにコピーしました。"
+  },
+  "ocrBar": {
+    "text": "このPDFはスキャンされたもののようです。文字はまだ検索・コピーできません。",
+    "action": "テキストを認識"
+  },
+  "addFiles": {
+    "titleCreate": "ファイルを結合してPDFを作成",
+    "titleInsert": "ページを挿入",
+    "addFiles": "ファイルを追加…",
+    "addBlank": "空白ページを追加",
+    "emptyTitle": "ここにファイルをドロップ",
+    "emptyText": "または「ファイルを追加」を選択してください。次の種類を組み合わせられます：",
+    "kinds": {
+      "pdf": "PDF",
+      "image": "画像",
+      "word": "Word",
+      "excel": "Excel",
+      "powerpoint": "PowerPoint",
+      "html": "HTML",
+      "markdown": "Markdown",
+      "blank": "空白ページ"
+    },
+    "pages_one": "{{count}}ページ",
+    "pages_other": "{{count}}ページ",
+    "pages_zero": "{{count}}ページ",
+    "pages_two": "{{count}}ページ",
+    "pages_few": "{{count}}ページ",
+    "pages_many": "{{count}}ページ",
+    "pagesLater": "変換後にページ数を集計",
+    "range": "ページ",
+    "rangePlaceholder": "すべてのページ",
+    "rangeInvalid": "1-3, 5のようにページ番号や範囲を入力してください",
+    "rangeOutside_one": "このファイルは{{count}}ページです",
+    "rangeOutside_other": "このファイルは{{count}}ページです",
+    "rangeOutside_zero": "このファイルは{{count}}ページです",
+    "rangeOutside_two": "このファイルは{{count}}ページです",
+    "rangeOutside_few": "このファイルは{{count}}ページです",
+    "rangeOutside_many": "このファイルは{{count}}ページです",
+    "password": "パスワード",
+    "passwordNeeded": "このPDFは保護されています。パスワードを入力してください。",
+    "passwordWrong": "パスワードが違います。もう一度お試しください。",
+    "thisDocument": "この文書",
+    "remove": "{{name}}を削除",
+    "reorder": "ドラッグして並べ替えるか、Alt+上方向キーまたはAlt+下方向キーを押します",
+    "blankCount": "ページ数",
+    "blankSize": "ページサイズ",
+    "sizeCurrent": "現在のページと同じ",
+    "sizeA4": "A4",
+    "sizeLetter": "レター",
+    "pictures": "画像",
+    "imagePage": "ページサイズ",
+    "imageFit": "画像に合わせる",
+    "margin": "余白（mm）",
+    "webPages": "HTMLとMarkdown",
+    "paper": "用紙",
+    "position": "挿入位置",
+    "atStart": "先頭",
+    "atEnd": "末尾",
+    "before": "指定ページの前",
+    "after": "指定ページの後",
+    "total_one": "合計{{count}}ページ",
+    "total_other": "合計{{count}}ページ",
+    "total_zero": "合計{{count}}ページ",
+    "total_two": "合計{{count}}ページ",
+    "total_few": "合計{{count}}ページ",
+    "total_many": "合計{{count}}ページ",
+    "create": "PDFを作成",
+    "insert": "挿入",
+    "skipped": "未対応のファイル形式のため追加できませんでした：{{names}}",
+    "converting": "{{name}}を変換中（{{index}}/{{total}}）",
+    "combinedName": "結合文書",
+    "insertHere": "ここにページを挿入",
+    "error": {
+      "file": "{{name}}を追加できませんでした。{{reason}}",
+      "noOffice": "ここではWord、Excel、PowerPointファイルを変換できません。",
+      "outside": "ページ範囲が最終ページを超えています。",
+      "unreadable": "ファイルが破損しているか、PDFではありません。",
+      "password": "パスワードで保護されています。「挿入」で追加し、パスワードを入力してください。",
+      "empty": "追加するページがありません。"
+    }
   }
 }

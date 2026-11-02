@@ -89,11 +89,53 @@ export function turnQuarter(el) {
   el.verticalAlign = 'middle'
 }
 
+/** the linked runs of a text element, in order: `{ text, href }` */
+function runLinks(el) {
+  return (el.paragraphs ?? []).flatMap((p) =>
+    (p.runs ?? []).filter((r) => r.href && r.text).map((r) => ({ text: r.text, href: r.href })),
+  )
+}
+
+/**
+ * Paragraphs for a translated `text` in which each link's text, where the translation
+ * carries it unchanged (an address or a number), is a run with that link; undefined when
+ * no link's text appears (template-semantics.md, Contact details are links).
+ */
+function linkedParagraphs(text, links) {
+  const spans = []
+  let from = 0
+  for (const link of links) {
+    let at = text.indexOf(link.text, from)
+    if (at < 0) at = text.indexOf(link.text)
+    if (at < 0 || spans.some(([a, b]) => at < b && at + link.text.length > a)) continue
+    spans.push([at, at + link.text.length, link.href])
+    from = at + link.text.length
+  }
+  if (!spans.length) return undefined
+  spans.sort((a, b) => a[0] - b[0])
+  let offset = 0
+  return text.split('\n').map((line) => {
+    const start = offset
+    const end = start + line.length
+    offset = end + 1
+    const runs = []
+    let at = start
+    for (const [a, b, href] of spans) {
+      if (a < start || b > end) continue
+      if (a > at) runs.push({ text: text.slice(at, a) })
+      runs.push({ text: text.slice(a, b), href })
+      at = b
+    }
+    if (at < end || !runs.length) runs.push({ text: text.slice(at, end) })
+    return { runs }
+  })
+}
+
 /**
  * A copy of `template` in the translation's language: texts (a paragraph setting such
- * as right-to-left goes with the text it described; a stacked vertical box the
- * translation `turns` turns a quarter), then fonts, then sizes; named with the
- * template's name in that language.
+ * as right-to-left goes with the text it described, a run's link with its own words where
+ * the translation keeps them; a stacked vertical box the translation `turns` turns a
+ * quarter), then fonts, then sizes; named with the template's name in that language.
  */
 export function applyTranslation(template, translation, lang) {
   const copy = JSON.parse(JSON.stringify(template))
@@ -102,8 +144,11 @@ export function applyTranslation(template, translation, lang) {
   for (const { key, el } of textElements(copy)) {
     if (typeof texts[key] === 'string') {
       if (turns.has(key) && isStackedVertical(el)) turnQuarter(el)
+      const links = runLinks(el)
       el.text = texts[key]
       delete el.paragraphs
+      const paragraphs = linkedParagraphs(el.text, links)
+      if (paragraphs) el.paragraphs = paragraphs
     }
     if (typeof fonts[key] === 'string') el.fontFamily = fonts[key]
     if (typeof sizes[key] === 'number') el.fontSize = sizes[key]

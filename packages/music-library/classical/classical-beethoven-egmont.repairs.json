@@ -1,0 +1,2661 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Egmont, Op.84 — Overture",
+  "composer": "Ludwig van Beethoven",
+  "composerDeath": "1827-03-26",
+  "firstPublicationYear": 1811,
+  "pd": {
+    "owner_death_cutoff": 1955,
+    "owner_publication_cutoff": 1930,
+    "provisional_eligible": true,
+    "verified": true,
+    "reference_urls": [
+      "https://imslp.org/wiki/Egmont,_Op.84_(Beethoven,_Ludwig_van)",
+      "https://imslp.org/wiki/Category:Beethoven,_Ludwig_van"
+    ],
+    "composer_source_url": "https://imslp.org/wiki/Category:Beethoven,_Ludwig_van",
+    "composer_death_verified": true,
+    "publication_statement": "1811 (Overture); 1812 - Leipzig: Breitkopf & Härtel",
+    "publication_verified": true,
+    "publication_cutoff_inclusive": true,
+    "owner_rule_recheck_2026_10_24": {
+      "publication_year_or_upper_bound": 1811,
+      "publication_pass": true,
+      "composer_death_pass": true,
+      "contributors_require_separate_review": true
+    }
+  },
+  "period": "classical-era",
+  "source": {
+    "url": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=547",
+    "license": "public-domain",
+    "edition": "Breitkopf and Hartel; Mutopia Mutopia-2015/09/03-547; Orchestra: Flutes, Oboe, Clarinet, Bassoon, Horns, Trumpets, Timpani, Violins, Viola, 'Cello, Bass"
+  },
+  "credits": [
+    "Ludwig van Beethoven",
+    "Breitkopf and Hartel; Mutopia Mutopia-2015/09/03-547; Orchestra: Flutes, Oboe, Clarinet, Bassoon, Horns, Trumpets, Timpani, Violins, Viola, 'Cello, Bass",
+    "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=547"
+  ],
+  "sourceRecord": "Egmont, Op.84 — Overture\nComposer: Ludwig van Beethoven\nComposer dates: 1770-12-16 – 1827-03-26\nOwner date rule: death at least70years ago; first publication1930 or earlier (inclusive).\nFirst publication: 1811; documented publication upper bound: None\nPublication statement: 1811 (Overture); 1812 - Leipzig: Breitkopf & Härtel\nDate recheck: {\"publication_year_or_upper_bound\": 1811, \"publication_pass\": true, \"composer_death_pass\": true, \"contributors_require_separate_review\": true}\nReferences: https://imslp.org/wiki/Egmont,_Op.84_(Beethoven,_Ludwig_van), https://imslp.org/wiki/Category:Beethoven,_Ludwig_van\n\nSTATUS: needs review — 107 unexplained importer deviations; source/native comparison 0 difference rows; printed-score and human review incomplete.\n\nCHOSEN INPUT\nInput: sources/beethoven-egmont/beethoven-egmont.mid\nEncoding licence text: Public Domain\nLicence URL: https://www.mutopiaproject.org/legal.html#publicdomain\nSource URL: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=547\nEdition: Breitkopf and Hartel; Mutopia Mutopia-2015/09/03-547; Orchestra: Flutes, Oboe, Clarinet, Bassoon, Horns, Trumpets, Timpani, Violins, Viola, 'Cello, Bass\nSelection: complete individual piece\nNotes originate only from this programmatically converted file. No manual note/bar/tempo correction.\n\nCONVERSION / PLAYBACK\nImported measures: 347\nMain importer report: import-report.jsonl; all 107 entries remain unexplained.\nCategory counts: {\"a\": 24, \"b\": 83, \"total\": 107, \"imported\": true}\nClassification: deviation-classification.json; a=notation-only without pitch/rhythm impact; b=affects/may affect playback. Triage is not human explanation.\nSource/native: conversion-differences.json, 0 difference rows / 10681 exact event matches.\nSecond permitted encoding: no verified independent original encoding selected; comparison pending/unavailable.\nFirst/last source XML events above are machine reads, not a completed printed-scan comparison.\nPreview: ../../previews/beethoven-egmont.mp3;30seconds stereo; main-checkout music-core; requested compression/loudnorm chain.\nGlobal import result: {\"bpm\": 84.000084, \"key\": \"F minor\", \"timeSig\": [3, 2]}\nNative track timbres/mix: [{\"id\": \"midi-2-1\", \"name\": \"one:\", \"preset\": \"flute\", \"pan\": -0.55}, {\"id\": \"midi-3-2\", \"name\": \"two:\", \"preset\": \"flute\", \"pan\": -0.465385}, {\"id\": \"midi-4-3\", \"name\": \"three:\", \"preset\": \"clarinet\", \"pan\": -0.380769}, {\"id\": \"midi-5-4\", \"name\": \"four:\", \"preset\": \"clarinet\", \"pan\": -0.296154}, {\"id\": \"midi-6-5\", \"name\": \"five:\", \"preset\": \"clarinet\", \"pan\": -0.211538}, {\"id\": \"midi-7-6\", \"name\": \"six:\", \"preset\": \"frenchHorn\", \"pan\": -0.126923}, {\"id\": \"midi-8-7\", \"name\": \"seven:\", \"preset\": \"frenchHorn\", \"pan\": -0.042308}, {\"id\": \"midi-9-8\", \"name\": \"eight:\", \"preset\": \"frenchHorn\", \"pan\": 0.042308}, {\"id\": \"midi-10-9\", \"name\": \"nine:\", \"preset\": \"timpani\", \"pan\": 0.126923}, {\"id\": \"midi-11-11\", \"name\": \"ten:\", \"preset\": \"violin\", \"pan\": 0.211538}, {\"id\": \"midi-12-12\", \"name\": \"eleven:\", \"preset\": \"violin\", \"pan\": 0.296154}, {\"id\": \"midi-13-13\", \"name\": \"twelve:\", \"preset\": \"viola\", \"pan\": 0.380769}, {\"id\": \"midi-14-14\", \"name\": \"thirteen:\", \"preset\": \"cello\", \"pan\": 0.465385}, {\"id\": \"midi-15-15\", \"name\": \"fourteen:\", \"preset\": \"doubleBass\", \"pan\": 0.55}]\n\nPRINTED REFERENCE\nFile: IMSLP57937\nExact listing licence: Public Domain\nListing URL: https://imslp.org/wiki/Egmont,_Op.84_(Beethoven,_Ludwig_van)\nLocal scan: sources/beethoven-egmont/scan.pdf\nScan download: None\nBibliographic listing: Complete Score (grayscale) *#57937 - 33.64MB, 88 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 23666×⇩ - CBo PDF scanned by D-Mbs CBo (2010/3/3) Complete Score (black and white) *#312962 - 11.62MB, 82 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 9700×⇩ - Cypressdome PDF scanned by PL-LZu Cypressdome (2014/1/22) Publisher. Info. Ludwig van Beethovens Werke, Serie 2, No.12 Leipzig: Breitkopf und Härtel, n.d.[1864]. Plate B.12. Copyright Public Domain [tag/del/mrg] Misc. Notes ca.150dpi grayscale images (file #57937)Original images: 300dpi, grayscale djvu files approx. 2900 by 3780 pixels. Editing: re-sampled to 600dpi, converted to black and white tif files, de-skewed, and set uniform margins. (file #312962) Purchase Javascript is required for this feature.JGINITsearchbars['57937']={};\n\nCANDIDATES IN REQUIRED ORDER\nTier3 PDMX: https://musescore.com/score/5925491\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[445, 445, 445, 445, 445, 445, 445, 445, 445, 445, 445, 445, 445, 445]; parts=Flöte, 2 Flauti, Holzblasinstrumente, FL-Picc., Oboe, 2 Oboi, Klarinette in B, 2 Clarinetti in B, Fagott, 2 Fagotti, Wiener Horn, 2 Corni in F, Horn in F, 2 Corni in Es, Trompete in B, 2 Trombe in F, Pauke, Timpani in F-C, Violinen, Violino I, Violinen, Vilino II, Bratschen, Viola, Violoncellos, Violoncello, Streichinstrumente, Contrabasso\nPer-score licence facts: {\"metadata\": \"./metadata/0/5925491.json\", \"mxl\": \"./mxl/3/52/QmdxVSFG7sagyF5cvFEKfhm18oz1wwS9bmsAkfXjKu2gVc.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5941371\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Egmont Overture; measures=[348, 348, 348, 348, 348, 348, 348, 348, 348, 348, 348, 348, 348]; parts=E♭ Clarinet (Flute), B♭ Clarinet (Piccolo), B♭ Clarinet (Oboe), B♭ Clarinet (Clarinet), B♭ Clarinet (Trumpet), B♭ Clarinet (Violin 1), B♭ Clarinet (Violin 2), Alto Clarinet (Viola), Bass Clarinet (Horn 3 &amp; 4), Bass Clarinet (Cello), Bassoon (Bassoon), Bassoon / Contrabassoon (Horn 1 &amp; 2), Contrabassoon (Double Bass)\nPer-score licence facts: {\"metadata\": \"./metadata/2/5941371.json\", \"mxl\": \"./mxl/12/12/QmUBDNFVakA9V7aPj5vmD4ngi7oAbUy8hDkRvzqoxamdVQ.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier4 Mutopia: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=547\nLicence text: Public Domain; licence URL: https://www.mutopiaproject.org/legal.html#publicdomain\nDecision: chosen after higher-priority sources were unavailable: exact Public Domain entry and LilyPond header checked; original work/instrumentation; no manual note edits\nTier5 IMSLP printed scan / OMR: https://imslp.org/wiki/Egmont,_Op.84_(Beethoven,_Ludwig_van)\nLicence text: Public Domain; licence URL: https://imslp.org/wiki/Egmont,_Op.84_(Beethoven,_Ludwig_van)\nDecision: selected as printed reference; musical section and note comparison remain to be completed\n",
+  "encoding": {
+    "batch": "top200",
+    "score": "top200/beethoven-egmont.gladmusic",
+    "input": null,
+    "method": "ready machine-readable encoding; no OMR"
+  },
+  "review": {
+    "ownerDecision": "2026-10-26",
+    "batch": "top200",
+    "status": "pending",
+    "scoreIssues": [
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 41 is outside clarinet's range 50-94",
+        "value": 41,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 1
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 41 is outside clarinet's range 50-94",
+        "value": 41,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 9
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 41 is outside clarinet's range 50-94",
+        "value": 41,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 10
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 41 is outside clarinet's range 50-94",
+        "value": 41,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 10
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 41 is outside clarinet's range 50-94",
+        "value": 41,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 4,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 10
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 39 is outside clarinet's range 50-94",
+        "value": 39,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 11
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 44 is outside clarinet's range 50-94",
+        "value": 44,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 11
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 41 is outside clarinet's range 50-94",
+        "value": 41,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 36
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 29 is outside frenchHorn's range 34-77",
+        "value": 29,
+        "min": 34,
+        "max": 77,
+        "preset": "frenchHorn",
+        "note": 2,
+        "track": "midi-7-6",
+        "section": "score",
+        "bar": 36
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 46 is outside clarinet's range 50-94",
+        "value": 46,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 37
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 29 is outside frenchHorn's range 34-77",
+        "value": 29,
+        "min": 34,
+        "max": 77,
+        "preset": "frenchHorn",
+        "note": 1,
+        "track": "midi-7-6",
+        "section": "score",
+        "bar": 37
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 41 is outside clarinet's range 50-94",
+        "value": 41,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 38
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 41 is outside clarinet's range 50-94",
+        "value": 41,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 3,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 38
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 29 is outside frenchHorn's range 34-77",
+        "value": 29,
+        "min": 34,
+        "max": 77,
+        "preset": "frenchHorn",
+        "note": 1,
+        "track": "midi-7-6",
+        "section": "score",
+        "bar": 38
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 29 is outside frenchHorn's range 34-77",
+        "value": 29,
+        "min": 34,
+        "max": 77,
+        "preset": "frenchHorn",
+        "note": 3,
+        "track": "midi-7-6",
+        "section": "score",
+        "bar": 38
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 46 is outside clarinet's range 50-94",
+        "value": 46,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 39
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 29 is outside frenchHorn's range 34-77",
+        "value": 29,
+        "min": 34,
+        "max": 77,
+        "preset": "frenchHorn",
+        "note": 1,
+        "track": "midi-7-6",
+        "section": "score",
+        "bar": 39
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 41 is outside clarinet's range 50-94",
+        "value": 41,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 40
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 41 is outside clarinet's range 50-94",
+        "value": 41,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 3,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 40
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 29 is outside frenchHorn's range 34-77",
+        "value": 29,
+        "min": 34,
+        "max": 77,
+        "preset": "frenchHorn",
+        "note": 1,
+        "track": "midi-7-6",
+        "section": "score",
+        "bar": 40
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 29 is outside frenchHorn's range 34-77",
+        "value": 29,
+        "min": 34,
+        "max": 77,
+        "preset": "frenchHorn",
+        "note": 3,
+        "track": "midi-7-6",
+        "section": "score",
+        "bar": 40
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 46 is outside clarinet's range 50-94",
+        "value": 46,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 41
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 29 is outside frenchHorn's range 34-77",
+        "value": 29,
+        "min": 34,
+        "max": 77,
+        "preset": "frenchHorn",
+        "note": 1,
+        "track": "midi-7-6",
+        "section": "score",
+        "bar": 41
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 41 is outside clarinet's range 50-94",
+        "value": 41,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 42
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 29 is outside frenchHorn's range 34-77",
+        "value": 29,
+        "min": 34,
+        "max": 77,
+        "preset": "frenchHorn",
+        "note": 1,
+        "track": "midi-7-6",
+        "section": "score",
+        "bar": 42
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 41 is outside clarinet's range 50-94",
+        "value": 41,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 3,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 58
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 41 is outside clarinet's range 50-94",
+        "value": 41,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 59
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 41 is outside clarinet's range 50-94",
+        "value": 41,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 60
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 41 is outside clarinet's range 50-94",
+        "value": 41,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 61
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 41 is outside clarinet's range 50-94",
+        "value": 41,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 61
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 44 is outside clarinet's range 50-94",
+        "value": 44,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 3,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 61
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 62
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 36 is outside clarinet's range 50-94",
+        "value": 36,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 3,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 62
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 36 is outside clarinet's range 50-94",
+        "value": 36,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 63
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 36 is outside clarinet's range 50-94",
+        "value": 36,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 64
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 36 is outside clarinet's range 50-94",
+        "value": 36,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 65
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 36 is outside clarinet's range 50-94",
+        "value": 36,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 65
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 36 is outside clarinet's range 50-94",
+        "value": 36,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 3,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 65
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 41 is outside clarinet's range 50-94",
+        "value": 41,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 66
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 49 is outside clarinet's range 50-94",
+        "value": 49,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 92
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 49 is outside clarinet's range 50-94",
+        "value": 49,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 94
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 49 is outside clarinet's range 50-94",
+        "value": 49,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 96
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 44 is outside clarinet's range 50-94",
+        "value": 44,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 116
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 44 is outside clarinet's range 50-94",
+        "value": 44,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 117
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 44 is outside clarinet's range 50-94",
+        "value": 44,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 118
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 44 is outside clarinet's range 50-94",
+        "value": 44,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 119
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 43 is outside clarinet's range 50-94",
+        "value": 43,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 120
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 43 is outside clarinet's range 50-94",
+        "value": 43,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 121
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 43 is outside clarinet's range 50-94",
+        "value": 43,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 122
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 43 is outside clarinet's range 50-94",
+        "value": 43,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 123
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 44 is outside clarinet's range 50-94",
+        "value": 44,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 124
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 44 is outside clarinet's range 50-94",
+        "value": 44,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 125
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 44 is outside clarinet's range 50-94",
+        "value": 44,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 126
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 44 is outside clarinet's range 50-94",
+        "value": 44,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 127
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside clarinet's range 50-94",
+        "value": 45,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 128
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside clarinet's range 50-94",
+        "value": 45,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 129
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside clarinet's range 50-94",
+        "value": 45,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 130
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside clarinet's range 50-94",
+        "value": 45,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 131
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 41 is outside clarinet's range 50-94",
+        "value": 41,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 131
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 46 is outside clarinet's range 50-94",
+        "value": 46,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 132
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 46 is outside clarinet's range 50-94",
+        "value": 46,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 133
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 46 is outside clarinet's range 50-94",
+        "value": 46,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 134
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 46 is outside clarinet's range 50-94",
+        "value": 46,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 135
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside clarinet's range 50-94",
+        "value": 45,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 136
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside clarinet's range 50-94",
+        "value": 45,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 137
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside clarinet's range 50-94",
+        "value": 45,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 138
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside clarinet's range 50-94",
+        "value": 45,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 139
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 41 is outside clarinet's range 50-94",
+        "value": 41,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 139
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 46 is outside clarinet's range 50-94",
+        "value": 46,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 140
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 46 is outside clarinet's range 50-94",
+        "value": 46,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 141
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 46 is outside clarinet's range 50-94",
+        "value": 46,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 142
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 46 is outside clarinet's range 50-94",
+        "value": 46,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 143
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 47 is outside clarinet's range 50-94",
+        "value": 47,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 143
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 47 is outside clarinet's range 50-94",
+        "value": 47,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 144
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 47 is outside clarinet's range 50-94",
+        "value": 47,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 145
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 36 is outside clarinet's range 50-94",
+        "value": 36,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 157
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 36 is outside clarinet's range 50-94",
+        "value": 36,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 158
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 36 is outside clarinet's range 50-94",
+        "value": 36,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 159
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 36 is outside clarinet's range 50-94",
+        "value": 36,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 160
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 36 is outside clarinet's range 50-94",
+        "value": 36,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 161
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 36 is outside clarinet's range 50-94",
+        "value": 36,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 162
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 41 is outside clarinet's range 50-94",
+        "value": 41,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 162
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 41 is outside clarinet's range 50-94",
+        "value": 41,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 163
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 41 is outside clarinet's range 50-94",
+        "value": 41,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 163
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 41 is outside clarinet's range 50-94",
+        "value": 41,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 164
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 41 is outside clarinet's range 50-94",
+        "value": 41,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 165
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 29 is outside frenchHorn's range 34-77",
+        "value": 29,
+        "min": 34,
+        "max": 77,
+        "preset": "frenchHorn",
+        "note": 2,
+        "track": "midi-7-6",
+        "section": "score",
+        "bar": 170
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 29 is outside frenchHorn's range 34-77",
+        "value": 29,
+        "min": 34,
+        "max": 77,
+        "preset": "frenchHorn",
+        "note": 1,
+        "track": "midi-7-6",
+        "section": "score",
+        "bar": 171
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 29 is outside frenchHorn's range 34-77",
+        "value": 29,
+        "min": 34,
+        "max": 77,
+        "preset": "frenchHorn",
+        "note": 1,
+        "track": "midi-7-6",
+        "section": "score",
+        "bar": 172
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 29 is outside frenchHorn's range 34-77",
+        "value": 29,
+        "min": 34,
+        "max": 77,
+        "preset": "frenchHorn",
+        "note": 2,
+        "track": "midi-7-6",
+        "section": "score",
+        "bar": 174
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 29 is outside frenchHorn's range 34-77",
+        "value": 29,
+        "min": 34,
+        "max": 77,
+        "preset": "frenchHorn",
+        "note": 1,
+        "track": "midi-7-6",
+        "section": "score",
+        "bar": 175
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 41 is outside clarinet's range 50-94",
+        "value": 41,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 176
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 29 is outside frenchHorn's range 34-77",
+        "value": 29,
+        "min": 34,
+        "max": 77,
+        "preset": "frenchHorn",
+        "note": 1,
+        "track": "midi-7-6",
+        "section": "score",
+        "bar": 176
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 41 is outside clarinet's range 50-94",
+        "value": 41,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 3,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 192
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 41 is outside clarinet's range 50-94",
+        "value": 41,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 193
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 41 is outside clarinet's range 50-94",
+        "value": 41,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 194
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 41 is outside clarinet's range 50-94",
+        "value": 41,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 195
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 41 is outside clarinet's range 50-94",
+        "value": 41,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 195
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 44 is outside clarinet's range 50-94",
+        "value": 44,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 3,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 195
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 196
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 36 is outside clarinet's range 50-94",
+        "value": 36,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 3,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 196
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 36 is outside clarinet's range 50-94",
+        "value": 36,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 197
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 36 is outside clarinet's range 50-94",
+        "value": 36,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 198
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 36 is outside clarinet's range 50-94",
+        "value": 36,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 199
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 36 is outside clarinet's range 50-94",
+        "value": 36,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 199
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 36 is outside clarinet's range 50-94",
+        "value": 36,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 3,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 199
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 41 is outside clarinet's range 50-94",
+        "value": 41,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 200
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 41 is outside clarinet's range 50-94",
+        "value": 41,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 3,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 200
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 46 is outside clarinet's range 50-94",
+        "value": 46,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 201
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 46 is outside clarinet's range 50-94",
+        "value": 46,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 201
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 41 is outside clarinet's range 50-94",
+        "value": 41,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 202
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 41 is outside clarinet's range 50-94",
+        "value": 41,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 3,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 204
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 46 is outside clarinet's range 50-94",
+        "value": 46,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 205
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 46 is outside clarinet's range 50-94",
+        "value": 46,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 205
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 41 is outside clarinet's range 50-94",
+        "value": 41,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 206
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 49 is outside clarinet's range 50-94",
+        "value": 49,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 3,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 206
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 49 is outside clarinet's range 50-94",
+        "value": 49,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 207
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 49 is outside clarinet's range 50-94",
+        "value": 49,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 208
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 49 is outside clarinet's range 50-94",
+        "value": 49,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 209
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 49 is outside clarinet's range 50-94",
+        "value": 49,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 211
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 49 is outside clarinet's range 50-94",
+        "value": 49,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 212
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 49 is outside clarinet's range 50-94",
+        "value": 49,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 213
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 49 is outside clarinet's range 50-94",
+        "value": 49,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 222
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 49 is outside clarinet's range 50-94",
+        "value": 49,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 247
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 49 is outside clarinet's range 50-94",
+        "value": 49,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 248
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 49 is outside clarinet's range 50-94",
+        "value": 49,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 249
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 49 is outside clarinet's range 50-94",
+        "value": 49,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 250
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 49 is outside clarinet's range 50-94",
+        "value": 49,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 251
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 49 is outside clarinet's range 50-94",
+        "value": 49,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 252
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 49 is outside clarinet's range 50-94",
+        "value": 49,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 281,
+        "voice": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 49 is outside clarinet's range 50-94",
+        "value": 49,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 282,
+        "voice": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 46 is outside clarinet's range 50-94",
+        "value": 46,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 283,
+        "voice": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 46 is outside clarinet's range 50-94",
+        "value": 46,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 284,
+        "voice": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 285
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 286
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 46 is outside clarinet's range 50-94",
+        "value": 46,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 300
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 43 is outside clarinet's range 50-94",
+        "value": 43,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 300
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 3,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 300
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 4,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 300
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 46 is outside clarinet's range 50-94",
+        "value": 46,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 306
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 43 is outside clarinet's range 50-94",
+        "value": 43,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 306
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 3,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 306
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 4,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 306
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 338
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 339
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 2,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 340
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 41 is outside clarinet's range 50-94",
+        "value": 41,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 3,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 346
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 41 is outside clarinet's range 50-94",
+        "value": 41,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "midi-6-5",
+        "section": "score",
+        "bar": 347
+      }
+    ],
+    "deviations": [
+      { "kind": "approximated", "part": "one:", "what": "GM Flute mapped to flute" },
+      { "kind": "approximated", "part": "two:", "what": "GM Flute mapped to flute" },
+      { "kind": "approximated", "part": "three:", "what": "GM Oboe mapped to clarinet" },
+      { "kind": "approximated", "part": "four:", "what": "GM Clarinet mapped to clarinet" },
+      {
+        "kind": "approximated",
+        "part": "four:",
+        "measure": 13,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "four:",
+        "measure": 13,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "four:",
+        "measure": 13,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "four:",
+        "measure": 13,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "four:",
+        "measure": 123,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "four:",
+        "measure": 124,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "four:",
+        "measure": 202,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "four:",
+        "measure": 204,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      { "kind": "approximated", "part": "five:", "what": "GM Bassoon mapped to clarinet" },
+      {
+        "kind": "approximated",
+        "part": "five:",
+        "measure": 13,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "five:",
+        "measure": 13,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "five:",
+        "measure": 131,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "five:",
+        "measure": 316,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "five:",
+        "measure": 316,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      { "kind": "approximated", "part": "six:", "what": "GM English Horn mapped to frenchHorn" },
+      {
+        "kind": "approximated",
+        "part": "six:",
+        "measure": 38,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      { "kind": "approximated", "part": "seven:", "what": "GM English Horn mapped to frenchHorn" },
+      {
+        "kind": "approximated",
+        "part": "seven:",
+        "measure": 199,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      { "kind": "approximated", "part": "eight:", "what": "GM English Horn mapped to frenchHorn" },
+      {
+        "kind": "approximated",
+        "part": "eight:",
+        "measure": 295,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "eight:",
+        "measure": 296,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "eight:",
+        "measure": 297,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "eight:",
+        "measure": 297,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "eight:",
+        "measure": 298,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "eight:",
+        "measure": 298,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "eight:",
+        "measure": 301,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "eight:",
+        "measure": 302,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "eight:",
+        "measure": 303,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "eight:",
+        "measure": 303,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "eight:",
+        "measure": 304,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "eight:",
+        "measure": 304,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      { "kind": "approximated", "part": "nine:", "what": "GM Timpani mapped to timpani" },
+      { "kind": "approximated", "part": "ten:", "what": "GM Violin mapped to violin" },
+      { "kind": "approximated", "part": "eleven:", "what": "GM Violin mapped to violin" },
+      { "kind": "approximated", "part": "twelve:", "what": "GM Viola mapped to viola" },
+      {
+        "kind": "approximated",
+        "part": "twelve:",
+        "measure": 247,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "twelve:",
+        "measure": 247,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "twelve:",
+        "measure": 247,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "twelve:",
+        "measure": 247,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "twelve:",
+        "measure": 247,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "twelve:",
+        "measure": 247,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "twelve:",
+        "measure": 247,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "twelve:",
+        "measure": 248,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "twelve:",
+        "measure": 248,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "twelve:",
+        "measure": 248,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "twelve:",
+        "measure": 248,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "twelve:",
+        "measure": 248,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "twelve:",
+        "measure": 248,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "twelve:",
+        "measure": 248,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "twelve:",
+        "measure": 249,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "twelve:",
+        "measure": 249,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "twelve:",
+        "measure": 250,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "twelve:",
+        "measure": 251,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "twelve:",
+        "measure": 252,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "twelve:",
+        "measure": 253,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "twelve:",
+        "measure": 253,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "twelve:",
+        "measure": 254,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "twelve:",
+        "measure": 255,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "twelve:",
+        "measure": 256,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "twelve:",
+        "measure": 257,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "twelve:",
+        "measure": 257,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "twelve:",
+        "measure": 258,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "twelve:",
+        "measure": 259,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      { "kind": "approximated", "part": "thirteen:", "what": "GM Cello mapped to cello" },
+      { "kind": "approximated", "part": "fourteen:", "what": "GM Contrabass mapped to doubleBass" },
+      {
+        "kind": "dropped",
+        "part": "control track",
+        "measure": 1,
+        "what": "MIDI meta event 0x1 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": "one:",
+        "measure": 1,
+        "what": "MIDI meta event 0x4 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": "one:",
+        "measure": 1,
+        "what": "controllers other than sustain CC64 dropped"
+      },
+      {
+        "kind": "dropped",
+        "part": "two:",
+        "measure": 1,
+        "what": "MIDI meta event 0x4 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": "two:",
+        "measure": 1,
+        "what": "controllers other than sustain CC64 dropped"
+      },
+      {
+        "kind": "dropped",
+        "part": "three:",
+        "measure": 1,
+        "what": "MIDI meta event 0x4 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": "three:",
+        "measure": 1,
+        "what": "controllers other than sustain CC64 dropped"
+      },
+      {
+        "kind": "dropped",
+        "part": "four:",
+        "measure": 1,
+        "what": "MIDI meta event 0x4 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": "four:",
+        "measure": 1,
+        "what": "controllers other than sustain CC64 dropped"
+      },
+      {
+        "kind": "dropped",
+        "part": "five:",
+        "measure": 1,
+        "what": "MIDI meta event 0x4 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": "five:",
+        "measure": 1,
+        "what": "controllers other than sustain CC64 dropped"
+      },
+      {
+        "kind": "dropped",
+        "part": "six:",
+        "measure": 1,
+        "what": "MIDI meta event 0x4 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": "six:",
+        "measure": 1,
+        "what": "controllers other than sustain CC64 dropped"
+      },
+      {
+        "kind": "dropped",
+        "part": "seven:",
+        "measure": 1,
+        "what": "MIDI meta event 0x4 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": "seven:",
+        "measure": 1,
+        "what": "controllers other than sustain CC64 dropped"
+      },
+      {
+        "kind": "dropped",
+        "part": "eight:",
+        "measure": 1,
+        "what": "MIDI meta event 0x4 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": "eight:",
+        "measure": 1,
+        "what": "controllers other than sustain CC64 dropped"
+      },
+      {
+        "kind": "dropped",
+        "part": "nine:",
+        "measure": 1,
+        "what": "MIDI meta event 0x4 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": "nine:",
+        "measure": 1,
+        "what": "controllers other than sustain CC64 dropped"
+      },
+      {
+        "kind": "dropped",
+        "part": "ten:",
+        "measure": 1,
+        "what": "MIDI meta event 0x4 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": "ten:",
+        "measure": 1,
+        "what": "controllers other than sustain CC64 dropped"
+      },
+      {
+        "kind": "dropped",
+        "part": "eleven:",
+        "measure": 1,
+        "what": "MIDI meta event 0x4 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": "eleven:",
+        "measure": 1,
+        "what": "controllers other than sustain CC64 dropped"
+      },
+      {
+        "kind": "dropped",
+        "part": "twelve:",
+        "measure": 1,
+        "what": "MIDI meta event 0x4 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": "twelve:",
+        "measure": 1,
+        "what": "controllers other than sustain CC64 dropped"
+      },
+      {
+        "kind": "dropped",
+        "part": "thirteen:",
+        "measure": 1,
+        "what": "MIDI meta event 0x4 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": "thirteen:",
+        "measure": 1,
+        "what": "controllers other than sustain CC64 dropped"
+      },
+      {
+        "kind": "dropped",
+        "part": "fourteen:",
+        "measure": 1,
+        "what": "MIDI meta event 0x4 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": "fourteen:",
+        "measure": 1,
+        "what": "controllers other than sustain CC64 dropped"
+      },
+      {
+        "kind": "approximated",
+        "part": "two:",
+        "measure": 287,
+        "what": "multiple key changes in one bar; last change used"
+      },
+      {
+        "kind": "approximated",
+        "part": "three:",
+        "measure": 287,
+        "what": "multiple key changes in one bar; last change used"
+      },
+      {
+        "kind": "approximated",
+        "part": "four:",
+        "measure": 287,
+        "what": "multiple key changes in one bar; last change used"
+      },
+      {
+        "kind": "approximated",
+        "part": "five:",
+        "measure": 287,
+        "what": "multiple key changes in one bar; last change used"
+      },
+      {
+        "kind": "approximated",
+        "part": "ten:",
+        "measure": 287,
+        "what": "multiple key changes in one bar; last change used"
+      },
+      {
+        "kind": "approximated",
+        "part": "eleven:",
+        "measure": 287,
+        "what": "multiple key changes in one bar; last change used"
+      },
+      {
+        "kind": "approximated",
+        "part": "twelve:",
+        "measure": 287,
+        "what": "multiple key changes in one bar; last change used"
+      },
+      {
+        "kind": "approximated",
+        "part": "thirteen:",
+        "measure": 287,
+        "what": "multiple key changes in one bar; last change used"
+      },
+      {
+        "kind": "approximated",
+        "part": "fourteen:",
+        "measure": 287,
+        "what": "multiple key changes in one bar; last change used"
+      }
+    ]
+  },
+  "presentation": [
+    {
+      "field": "title",
+      "from": "Egmont, Op.84 — Overture · NEEDS REVIEW",
+      "to": "Egmont Overture, Op. 84"
+    },
+    { "field": "composer", "from": null, "to": "Ludwig van Beethoven" },
+    {
+      "track": "midi-2-1",
+      "from": "one:",
+      "to": "Flute I",
+      "date": "2026-11-02",
+      "what": "track named by its part: the LilyPond staves are ids (\"one\" to \"fourteen\") with no instrument name; the parts follow the score order of the same source's part names (Flauto I, Flauto II, Oboi, Clarinetti, Faggotti, Corni in F, Corni in Es, Trombe in F, Timpani, Violino I, Violino II, Viola, Violoncello, Basso); notes, preset and mix unchanged (owner rule, 2026-11-02)"
+    },
+    {
+      "track": "midi-3-2",
+      "from": "two:",
+      "to": "Flute II",
+      "date": "2026-11-02",
+      "what": "track named by its part: the LilyPond staves are ids (\"one\" to \"fourteen\") with no instrument name; the parts follow the score order of the same source's part names (Flauto I, Flauto II, Oboi, Clarinetti, Faggotti, Corni in F, Corni in Es, Trombe in F, Timpani, Violino I, Violino II, Viola, Violoncello, Basso); notes, preset and mix unchanged (owner rule, 2026-11-02)"
+    },
+    {
+      "track": "midi-4-3",
+      "from": "three:",
+      "to": "Oboe",
+      "date": "2026-11-02",
+      "what": "track named by its part: the LilyPond staves are ids (\"one\" to \"fourteen\") with no instrument name; the parts follow the score order of the same source's part names (Flauto I, Flauto II, Oboi, Clarinetti, Faggotti, Corni in F, Corni in Es, Trombe in F, Timpani, Violino I, Violino II, Viola, Violoncello, Basso); notes, preset and mix unchanged (owner rule, 2026-11-02)"
+    },
+    {
+      "track": "midi-5-4",
+      "from": "four:",
+      "to": "Clarinet",
+      "date": "2026-11-02",
+      "what": "track named by its part: the LilyPond staves are ids (\"one\" to \"fourteen\") with no instrument name; the parts follow the score order of the same source's part names (Flauto I, Flauto II, Oboi, Clarinetti, Faggotti, Corni in F, Corni in Es, Trombe in F, Timpani, Violino I, Violino II, Viola, Violoncello, Basso); notes, preset and mix unchanged (owner rule, 2026-11-02)"
+    },
+    {
+      "track": "midi-6-5",
+      "from": "five:",
+      "to": "Bassoon",
+      "date": "2026-11-02",
+      "what": "track named by its part: the LilyPond staves are ids (\"one\" to \"fourteen\") with no instrument name; the parts follow the score order of the same source's part names (Flauto I, Flauto II, Oboi, Clarinetti, Faggotti, Corni in F, Corni in Es, Trombe in F, Timpani, Violino I, Violino II, Viola, Violoncello, Basso); notes, preset and mix unchanged (owner rule, 2026-11-02)"
+    },
+    {
+      "track": "midi-7-6",
+      "from": "six:",
+      "to": "Horn in F",
+      "date": "2026-11-02",
+      "what": "track named by its part: the LilyPond staves are ids (\"one\" to \"fourteen\") with no instrument name; the parts follow the score order of the same source's part names (Flauto I, Flauto II, Oboi, Clarinetti, Faggotti, Corni in F, Corni in Es, Trombe in F, Timpani, Violino I, Violino II, Viola, Violoncello, Basso); notes, preset and mix unchanged (owner rule, 2026-11-02)"
+    },
+    {
+      "track": "midi-8-7",
+      "from": "seven:",
+      "to": "Horn in E♭",
+      "date": "2026-11-02",
+      "what": "track named by its part: the LilyPond staves are ids (\"one\" to \"fourteen\") with no instrument name; the parts follow the score order of the same source's part names (Flauto I, Flauto II, Oboi, Clarinetti, Faggotti, Corni in F, Corni in Es, Trombe in F, Timpani, Violino I, Violino II, Viola, Violoncello, Basso); notes, preset and mix unchanged (owner rule, 2026-11-02)"
+    },
+    {
+      "track": "midi-9-8",
+      "from": "eight:",
+      "to": "Trumpet",
+      "date": "2026-11-02",
+      "what": "track named by its part: the LilyPond staves are ids (\"one\" to \"fourteen\") with no instrument name; the parts follow the score order of the same source's part names (Flauto I, Flauto II, Oboi, Clarinetti, Faggotti, Corni in F, Corni in Es, Trombe in F, Timpani, Violino I, Violino II, Viola, Violoncello, Basso); notes, preset and mix unchanged (owner rule, 2026-11-02)"
+    },
+    {
+      "track": "midi-10-9",
+      "from": "nine:",
+      "to": "Timpani",
+      "date": "2026-11-02",
+      "what": "track named by its part: the LilyPond staves are ids (\"one\" to \"fourteen\") with no instrument name; the parts follow the score order of the same source's part names (Flauto I, Flauto II, Oboi, Clarinetti, Faggotti, Corni in F, Corni in Es, Trombe in F, Timpani, Violino I, Violino II, Viola, Violoncello, Basso); notes, preset and mix unchanged (owner rule, 2026-11-02)"
+    },
+    {
+      "track": "midi-11-11",
+      "from": "ten:",
+      "to": "Violin I",
+      "date": "2026-11-02",
+      "what": "track named by its part: the LilyPond staves are ids (\"one\" to \"fourteen\") with no instrument name; the parts follow the score order of the same source's part names (Flauto I, Flauto II, Oboi, Clarinetti, Faggotti, Corni in F, Corni in Es, Trombe in F, Timpani, Violino I, Violino II, Viola, Violoncello, Basso); notes, preset and mix unchanged (owner rule, 2026-11-02)"
+    },
+    {
+      "track": "midi-12-12",
+      "from": "eleven:",
+      "to": "Violin II",
+      "date": "2026-11-02",
+      "what": "track named by its part: the LilyPond staves are ids (\"one\" to \"fourteen\") with no instrument name; the parts follow the score order of the same source's part names (Flauto I, Flauto II, Oboi, Clarinetti, Faggotti, Corni in F, Corni in Es, Trombe in F, Timpani, Violino I, Violino II, Viola, Violoncello, Basso); notes, preset and mix unchanged (owner rule, 2026-11-02)"
+    },
+    {
+      "track": "midi-13-13",
+      "from": "twelve:",
+      "to": "Viola",
+      "date": "2026-11-02",
+      "what": "track named by its part: the LilyPond staves are ids (\"one\" to \"fourteen\") with no instrument name; the parts follow the score order of the same source's part names (Flauto I, Flauto II, Oboi, Clarinetti, Faggotti, Corni in F, Corni in Es, Trombe in F, Timpani, Violino I, Violino II, Viola, Violoncello, Basso); notes, preset and mix unchanged (owner rule, 2026-11-02)"
+    },
+    {
+      "track": "midi-14-14",
+      "from": "thirteen:",
+      "to": "Cello",
+      "date": "2026-11-02",
+      "what": "track named by its part: the LilyPond staves are ids (\"one\" to \"fourteen\") with no instrument name; the parts follow the score order of the same source's part names (Flauto I, Flauto II, Oboi, Clarinetti, Faggotti, Corni in F, Corni in Es, Trombe in F, Timpani, Violino I, Violino II, Viola, Violoncello, Basso); notes, preset and mix unchanged (owner rule, 2026-11-02)"
+    },
+    {
+      "track": "midi-15-15",
+      "from": "fourteen:",
+      "to": "Basso",
+      "date": "2026-11-02",
+      "what": "track named by its part: the LilyPond staves are ids (\"one\" to \"fourteen\") with no instrument name; the parts follow the score order of the same source's part names (Flauto I, Flauto II, Oboi, Clarinetti, Faggotti, Corni in F, Corni in Es, Trombe in F, Timpani, Violino I, Violino II, Viola, Violoncello, Basso); notes, preset and mix unchanged (owner rule, 2026-11-02)"
+    }
+  ]
+}

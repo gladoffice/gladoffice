@@ -116,7 +116,7 @@ describe('renderPageMarkup', () => {
     expect(a?.getAttribute('href')).toBe('about.html')
     const ext = box.querySelector('a[data-el-id="to-url"]')
     expect(ext?.getAttribute('href')).toBe('https://example.com')
-    expect(ext?.getAttribute('rel')).toBe('noopener')
+    expect(ext?.getAttribute('rel')).toBe('noopener noreferrer')
     expect(ext?.getAttribute('target')).toBe('_blank')
     expect(box.querySelector('[data-el-id="dead"]')?.tagName).toBe('DIV')
     expect(box.querySelector('[data-artboard-page]')).not.toBeNull()
@@ -238,6 +238,19 @@ describe('renderPageMarkup', () => {
     // the marker stays outside the runs; plain text has no run spans
     expect(box.querySelector('[data-el-id="r"]')!.textContent).toContain('•')
     expect(box.querySelector('[data-el-id="p"] [data-run]')).toBeNull()
+  })
+
+  it('a run link is an inline anchor around its own words', () => {
+    const d = doc()
+    const el = createText({ id: 'c', text: 'Call +31 10 465 3995 today.' })
+    styleRange(el, 5, 20, { href: 'tel:+31104653995' })
+    d.pages[0].elements = [el]
+    const box = document.createElement('div')
+    box.innerHTML = renderPageMarkup(d, 0, () => null)
+    const a = box.querySelector<HTMLElement>('[data-el-id="c"] a[href="tel:+31104653995"]')!
+    expect(a.textContent).toBe('+31 10 465 3995')
+    // the words stay in the line: a block anchor would break it around them
+    expect(a.style.display).toBe('inline')
   })
 
   it('never writes a script link', () => {
@@ -596,15 +609,33 @@ describe('motion in the HTML export (docs/spec/motion.md, 9.7)', () => {
     expect(page).toMatch(/data-motion-part="sheen"[^>]*translate: 100% 0/)
   })
 
-  it('continuous motion on an exported website has a pause toggle', () => {
+  it('a twelve-second loop plays once with no pause toggle', () => {
     const d = doc()
     d.kind = 'site'
     d.pages[0].elements = [
+      createShape({ animation: fx('float', { trigger: 'loop', duration: 12000 }) }),
+    ]
+    const page = html(buildHtmlFiles(d))
+    expect(page).toContain('var PAUSE = null')
+    expect(page).not.toContain('function artboardPause')
+    const timeline = JSON.parse(/var TIMELINE = (.*);\n/.exec(page)![1]!)
+    expect(timeline.loops[0].reps).toBe(1)
+  })
+
+  it('a website whose loops are short has no pause toggle', () => {
+    const d = doc()
+    d.kind = 'site'
+    d.pages[0].elements = [
+      createShape({ animation: fx('wiggle', { trigger: 'loop', duration: 600 }) }),
       createShape({ animation: fx('float', { trigger: 'loop', duration: 5000 }) }),
     ]
-    const files = buildHtmlFiles(d)
-    expect(html(files)).toContain('var PAUSE = "Pause"')
-    expect(html(files)).toContain('artboard-pause')
+    const page = html(buildHtmlFiles(d))
+    expect(page).toContain('var PAUSE = null')
+    expect(page).not.toContain('artboard-pause')
+    expect(page).not.toContain('function artboardPause')
+    // the loops play a few periods and rest
+    const timeline = JSON.parse(/var TIMELINE = (.*);\n/.exec(page)![1]!)
+    expect(timeline.loops.map((l: { reps: number }) => l.reps)).toEqual([3, 1])
   })
 
   it('the exported page carries the shader runtime only when a page uses it', () => {
@@ -630,15 +661,15 @@ describe('motion in the HTML export (docs/spec/motion.md, 9.7)', () => {
     expect(html(files, second)).not.toContain('artboardShader')
   })
 
-  it("the pause toggle speaks the document's language", { timeout: 60_000 }, async () => {
+  it('a document whose motion all ends exports no pause toggle', { timeout: 60_000 }, async () => {
     const d = doc()
     d.kind = 'site'
     d.pages[0].elements = [
       createText({ text: '欢迎来到我们的花园，春天的花开得正好。' }),
-      createShape({ animation: fx('float', { trigger: 'loop', duration: 5000 }) }),
+      createShape({ animation: fx('float', { trigger: 'loop', duration: 12000 }) }),
     ]
     const files = await exportHtmlFiles(d)
-    expect(html(files)).toContain('var PAUSE = "暂停"')
+    expect(html(files)).toContain('var PAUSE = null')
   })
 })
 

@@ -533,6 +533,27 @@
   gap: var(--space-2);
   margin-bottom: var(--space-2);
 }
+.music-track-name {
+  min-width: 0;
+  overflow: hidden;
+  padding: 0 var(--space-1);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--text);
+  font: 600 var(--text-sm) var(--font-ui);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.music-track-name:hover {
+  border-color: var(--border);
+}
+.music-track-name-input {
+  min-width: 0;
+  flex: 1 1 8em;
+  font: 600 var(--text-sm) var(--font-ui);
+}
 .music-track-kind {
   flex: 1;
   color: var(--text-secondary);
@@ -567,7 +588,8 @@
   white-space: nowrap;
 }
 .music-field select,
-.music-field input[type='number'] {
+.music-field input[type='number'],
+.music-field input[type='text'] {
   grid-column: span 2;
   min-width: 0;
 }

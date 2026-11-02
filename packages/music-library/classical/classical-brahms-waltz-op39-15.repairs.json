@@ -1,0 +1,318 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "16 Waltzes, Op.39 — No.15",
+  "composer": "Johannes Brahms",
+  "composerDeath": "1897-04-03",
+  "firstPublicationYear": 1866,
+  "pd": {
+    "owner_death_cutoff": 1955,
+    "owner_publication_cutoff": 1930,
+    "provisional_eligible": true,
+    "verified": true,
+    "reference_urls": [
+      "https://imslp.org/wiki/16_Waltzes,_Op.39_(Brahms,_Johannes)",
+      "https://imslp.org/wiki/Category:Brahms,_Johannes"
+    ],
+    "composer_source_url": "https://imslp.org/wiki/Category:Brahms,_Johannes",
+    "composer_death_verified": true,
+    "publication_statement": "1866 Winterthur & Leipzig: J. Rieter-Biedermann Piano 4-hands, Plate 470, 33 pages Piano solo, Plates 524-525, 18 and 16 pages (concert and simplified) 2 Pianos (5 selections) 1897, Plate 2148, 16 pages",
+    "publication_verified": true,
+    "publication_cutoff_inclusive": true,
+    "owner_rule_recheck_2026_10_24": {
+      "publication_year_or_upper_bound": 1866,
+      "publication_pass": true,
+      "composer_death_pass": true,
+      "contributors_require_separate_review": true
+    }
+  },
+  "period": "romantic",
+  "source": {
+    "url": "https://imslp.org/wiki/16_Waltzes,_Op.39_(Brahms,_Johannes)",
+    "license": "public-domain",
+    "edition": "IMSLP147080; Breitkopf&Härtel1926–27 J.B.46, ed.Mandyczewski(d1929); original four-hand version, completeNo15"
+  },
+  "credits": [
+    "Johannes Brahms",
+    "IMSLP147080; Breitkopf&Härtel1926–27 J.B.46, ed.Mandyczewski(d1929); original four-hand version, completeNo15",
+    "https://imslp.org/wiki/16_Waltzes,_Op.39_(Brahms,_Johannes)"
+  ],
+  "sourceRecord": "16 Waltzes, Op.39 — No.15\nComposer: Johannes Brahms\nComposer dates: 1833-05-07 – 1897-04-03\nOwner date rule: death at least70years ago; first publication1930 or earlier (inclusive).\nFirst publication: 1866; documented publication upper bound: None\nPublication statement: 1866 Winterthur & Leipzig: J. Rieter-Biedermann Piano 4-hands, Plate 470, 33 pages Piano solo, Plates 524-525, 18 and 16 pages (concert and simplified) 2 Pianos (5 selections) 1897, Plate 2148, 16 pages\nDate recheck: {\"publication_year_or_upper_bound\": 1866, \"publication_pass\": true, \"composer_death_pass\": true, \"contributors_require_separate_review\": true}\nReferences: https://imslp.org/wiki/16_Waltzes,_Op.39_(Brahms,_Johannes), https://imslp.org/wiki/Category:Brahms,_Johannes\n\nSTATUS: needs review — Unverified OMR; 38 unexplained importer deviations; source/native comparison 684 difference rows; printed-score and human review incomplete.\n\nCHOSEN INPUT\nInput: sources/brahms-waltz-op39-15/brahms-waltz-op39-15.musicxml\nEncoding licence text: Public Domain\nLicence URL: https://imslp.org/wiki/16_Waltzes,_Op.39_(Brahms,_Johannes)\nSource URL: https://imslp.org/wiki/16_Waltzes,_Op.39_(Brahms,_Johannes)\nEdition: IMSLP147080; Breitkopf&Härtel1926–27 J.B.46, ed.Mandyczewski(d1929); original four-hand version, completeNo15\nSelection: OriginalPDFpages21(secondo)/22(primo), top four complete No15 systems on each page. Poppler3600px full-page render, whole-movement pixel crop y0–55.5%; No16 excluded. Intact one-part OMR files merged only after equal bar-count assertion; raw note XML retained byte-for-byte after XML parsing.\nNotes originate only from this programmatically converted file. No manual note/bar/tempo correction.\nKnown, unrepaired source differences: [\"This is the original A-major four-hand version; the familiar A-flat solo-piano version is a different authorized version, not substituted. RawOMR errors and repeats are retained; no alignment, note additions, transposition or bar repair.\"]\n\nCONVERSION / PLAYBACK\nImported measures: 37\nMain importer report: import-report.jsonl; all 38 entries remain unexplained.\nCategory counts: {\"a\": 0, \"b\": 38, \"total\": 38, \"imported\": true}\nClassification: deviation-classification.json; a=notation-only without pitch/rhythm impact; b=affects/may affect playback. Triage is not human explanation.\nSource/native: conversion-differences.json, 684 difference rows / 312 exact event matches.\nSecond permitted encoding: no verified independent original encoding selected; comparison pending/unavailable.\nFirst/last source XML events above are machine reads, not a completed printed-scan comparison.\nPreview: ../../previews/brahms-waltz-op39-15.mp3;30seconds stereo; main-checkout music-core; requested compression/loudnorm chain.\nGlobal import result: {\"bpm\": 100, \"key\": \"A major\", \"timeSig\": [3, 4]}\nNative track timbres/mix: [{\"id\": \"track1\", \"name\": \"15 1\", \"preset\": \"piano\", \"pan\": 0}, {\"id\": \"track2\", \"name\": \"15 2\", \"preset\": \"piano\", \"pan\": 0}, {\"id\": \"track3\", \"name\": \"Piano 1\", \"preset\": \"piano\", \"pan\": 0}, {\"id\": \"track4\", \"name\": \"Piano 2\", \"preset\": \"piano\", \"pan\": 0}]\n\nPRINTED REFERENCE\nFile: IMSLP147080\nExact listing licence: Public Domain\nListing URL: https://imslp.org/wiki/16_Waltzes,_Op.39_(Brahms,_Johannes)\nLocal scan: sources/brahms-waltz-op39-15/scan.pdf\nScan download: None\nBibliographic listing: Complete Score *#147080 - 2.79MB, 22 pp. - 0.0/10 2 4 6 8 10 (-) - V/V*/V - 19685×⇩ - piupianissimo PDF scanned by piupianissimo piupianissimo (2011/11/6) Editor Eusebius Mandyczewski (1857-1929) Publisher. Info. Sämtliche Werke, Band 12:Werke für Klavier zu vier Händen (pp.26-47)Leipzig: Breitkopf & Härtel, 1926-27. Plate J.B. 46. Copyright Public Domain [tag/del] Purchase Javascript is required for this feature.JGINITsearchbars['147080']={\"isbn\":{\"isbnarr\":[{\"text\":\"Dover vol. (reprint)\",\"isbn\":\"ASIN:0486232719\"}]}};\n\nOMR SCAN RECORD\nComplete Score *#147080 - 2.79MB, 22 pp. - 0.0/10 2 4 6 8 10 (-) - V/V*/V - 19685×⇩ - piupianissimo PDF scanned by piupianissimo piupianissimo (2011/11/6) Editor Eusebius Mandyczewski (1857-1929) Publisher. Info. Sämtliche Werke, Band 12:Werke für Klavier zu vier Händen (pp.26-47)Leipzig: Breitkopf & Härtel, 1926-27. Plate J.B. 46. Copyright Public Domain [tag/del] Purchase Javascript is required for this feature.JGINITsearchbars['147080']={\"isbn\":{\"isbnarr\":[{\"text\":\"Dover vol. (reprint)\",\"isbn\":\"ASIN:0486232719\"}]}};\nSource work page: https://imslp.org/wiki/16_Waltzes,_Op.39_(Brahms,_Johannes)\nLicence: Public Domain\nFile: IMSLP147080\nDownload: https://s9.imslp.org/files/imglnks/usimg/4/42/IMSLP147080-PMLP06507-Brahms_Werke_Band_12_Breitkopf_JB_46_Op_39_scan.pdf\n\n\nCANDIDATES IN REQUIRED ORDER\nTier3 PDMX: https://musescore.com/score/675591\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/7/675591.json\", \"mxl\": \"./mxl/1/15/QmbdhTT7oHL9H9umVxoKgDJiCRCqGk7VmuS5eqpeURHxrU.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/2769666\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/6/2769666.json\", \"mxl\": \"./mxl/2/46/QmcutT5jFNk5sA9Fn7PrWG5DJrSknN1rgtphoNbmAzJPnc.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/6344963\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: source title identifiesNo9 and actual4-staff XML begins key-1, not the requested originalfour-hand No15 inAmajor(3sharps).\nPer-score licence facts: {\"metadata\": \"./metadata/5/6344963.json\", \"mxl\": \"./mxl/7/6/QmP72hCMtEN3AhRVvLodL3zak9gsktuiLJptYcwuv8p88p.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5074759\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/3/5074759.json\", \"mxl\": \"./mxl/3/1/Qmd2eysotTFN8hAwzktvTf15hwWXxEwRXUTC5CeifKc9go.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/3290476\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/4/3290476.json\", \"mxl\": \"./mxl/16/22/QmYGyXrZr23KUSiWzFpzbmwbRQdk6Y35dpjVQU7PD5yg56.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5894936\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Waltz; measures=[49, 49]; parts=Flute, Horn in F\nPer-score licence facts: {\"metadata\": \"./metadata/6/5894936.json\", \"mxl\": \"./mxl/12/47/QmUU8XkritseMXdhCcTa3idWPqZs6ee3RyxbSSnKDWS1Hq.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5074549\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/2/5074549.json\", \"mxl\": \"./mxl/6/51/QmNWF14RRp8RsT2DF9jk8iwVGedn3oFJVagc98LmCBnuon.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/2769781\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/7/2769781.json\", \"mxl\": \"./mxl/15/3/QmX4JybjJvt1LuA7HA613C37rmxFTT7YbjZPHacTYYVLYy.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier4 Mutopia: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=794\nLicence text: Public Domain; licence URL: https://www.mutopiaproject.org/legal.html#publicdomain\nDecision: not chosen: piano-solo version; requested original four-hands texture not established\nTier5 IMSLP printed scan / OMR: https://imslp.org/wiki/16_Waltzes,_Op.39_(Brahms,_Johannes)\nLicence text: Public Domain; licence URL: https://imslp.org/wiki/16_Waltzes,_Op.39_(Brahms,_Johannes)\nDecision: selected as printed reference; musical section and note comparison remain to be completed\n",
+  "encoding": {
+    "batch": "top200",
+    "score": "top200/brahms-waltz-op39-15.gladmusic",
+    "input": null,
+    "method": "ready machine-readable encoding; no OMR"
+  },
+  "review": {
+    "ownerDecision": "2026-10-26",
+    "batch": "top200",
+    "status": "pending",
+    "scoreIssues": [],
+    "deviations": [
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 0,
+        "what": "conflicting timeSig; first part's value used"
+      },
+      {
+        "kind": "approximated",
+        "part": "15",
+        "measure": 9,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "15",
+        "measure": 12,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "15",
+        "measure": 12,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "15",
+        "measure": 12,
+        "what": "overlapping events in one voice moved after the preceding event"
+      },
+      {
+        "kind": "approximated",
+        "part": "15",
+        "measure": 12,
+        "what": "event timing rounded or clipped to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 3,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 3,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 6,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 10,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 10,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 11,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 11,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 15,
+        "what": "event timing rounded or clipped to notation grid"
+      },
+      {
+        "kind": "dropped",
+        "part": "Piano",
+        "measure": 15,
+        "what": "event with no duration remaining in the bar"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 17,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 17,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 21,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 22,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 22,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 22,
+        "what": "event timing rounded or clipped to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 23,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 24,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 25,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 25,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 31,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 31,
+        "what": "event timing rounded or clipped to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 31,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 32,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 32,
+        "what": "event timing rounded or clipped to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 33,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 33,
+        "what": "unsupported or incomplete tuplet flattened to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 33,
+        "what": "event timing rounded or clipped to notation grid"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 33,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 34,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 34,
+        "what": "voice gap filled with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 35,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Piano",
+        "measure": 35,
+        "what": "voice gap filled with rests"
+      }
+    ]
+  },
+  "presentation": [
+    {
+      "field": "title",
+      "from": "16 Waltzes, Op.39 — No.15 · NEEDS REVIEW",
+      "to": "Waltz, Op. 39 No. 15"
+    },
+    { "field": "composer", "from": null, "to": "Johannes Brahms" },
+    {
+      "track": "track1",
+      "from": "15 1",
+      "to": "Secondo right hand",
+      "date": "2026-11-02",
+      "what": "track named by its part: the piano duet's two parts are named 15 and Piano; the first is the lower part (secondo), the second the upper (primo); notes, preset and mix unchanged (owner rule, 2026-11-02)"
+    },
+    {
+      "track": "track2",
+      "from": "15 2",
+      "to": "Secondo left hand",
+      "date": "2026-11-02",
+      "what": "track named by its part: the piano duet's two parts are named 15 and Piano; the first is the lower part (secondo), the second the upper (primo); notes, preset and mix unchanged (owner rule, 2026-11-02)"
+    },
+    {
+      "track": "track3",
+      "from": "Piano 1",
+      "to": "Primo right hand",
+      "date": "2026-11-02",
+      "what": "track named by its part: the piano duet's two parts are named 15 and Piano; the first is the lower part (secondo), the second the upper (primo); notes, preset and mix unchanged (owner rule, 2026-11-02)"
+    },
+    {
+      "track": "track4",
+      "from": "Piano 2",
+      "to": "Primo left hand",
+      "date": "2026-11-02",
+      "what": "track named by its part: the piano duet's two parts are named 15 and Piano; the first is the lower part (secondo), the second the upper (primo); notes, preset and mix unchanged (owner rule, 2026-11-02)"
+    }
+  ]
+}

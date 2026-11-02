@@ -35,9 +35,13 @@ test.beforeEach(async ({ page }) => {
 
 test('pdf images convert to a new file, export and print', async ({ page }) => {
   const original = await openPdf(page)
-  await original.getByTestId('tab-convert').click()
+  // Home › Combine files starts from the open document; this PDF is the pictures only
+  await original.getByTestId('home-combine').click()
+  const dialog = original.getByTestId('add-files-dialog')
+  await expect(dialog.getByTestId('add-files-row')).toHaveCount(1)
+  await dialog.getByTestId('add-files-remove').click()
   const chooser = page.waitForEvent('filechooser')
-  await original.getByTestId('convert-from-images').click()
+  await dialog.getByTestId('add-files-choose').click()
   await (
     await chooser
   ).setFiles([
@@ -52,6 +56,8 @@ test('pdf images convert to a new file, export and print', async ({ page }) => {
       buffer: Buffer.from(await solidPng(100, 300, [0, 0, 255])),
     },
   ])
+  await expect(dialog.getByTestId('add-files-row')).toHaveCount(2)
+  await dialog.getByTestId('add-files-submit').click()
   // The new PDF opens in its own tab; the original tab stays as it was.
   await expect(page.locator('.tab')).toHaveCount(2)
   await expect(page.getByRole('tab', { name: /sample\.pdf/ })).not.toHaveClass(/dirty/)
@@ -62,11 +68,12 @@ test('pdf images convert to a new file, export and print', async ({ page }) => {
   await frame.getByTestId('convert-to-images').click()
   await frame.getByTestId('to-images-submit').click()
   const zip = unzipSync(readFileSync(await (await zipDownload).path()))
-  expect(Object.keys(zip).sort()).toEqual(['images-1.png', 'images-2.png'])
-  expect(Array.from(zip['images-1.png']!.subarray(0, 4))).toEqual([0x89, 0x50, 0x4e, 0x47])
+  expect(Object.keys(zip).sort()).toEqual(['Combined-1.png', 'Combined-2.png'])
+  expect(Array.from(zip['Combined-1.png']!.subarray(0, 4))).toEqual([0x89, 0x50, 0x4e, 0x47])
 
   // Return to the original document to extract text and print both pages.
   await page.getByRole('tab', { name: /sample\.pdf/ }).click()
+  await original.getByTestId('tab-convert').click()
   await original.getByTestId('convert-extract-text').click()
   await original.getByTestId('extract-text-submit').click()
   await expect(original.getByTestId('extract-text-output')).toHaveValue(

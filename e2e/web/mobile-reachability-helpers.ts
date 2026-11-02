@@ -93,7 +93,28 @@ export async function expectChromeRegion(region: Locator, horizontalScroller = f
     .toEqual([])
 }
 
+/**
+ * A PDF ribbon command in a group collapsed for lack of room is reached through that
+ * group's menu button (docs/spec/editors.md, PDF ribbon and adding pages): open it first.
+ */
+async function openCollapsedGroup(control: Locator) {
+  if ((await control.count()) !== 1 || (await control.isVisible())) return
+  const menu = await control.evaluate((element) => {
+    const popover = element.closest('[popover]')
+    const group = element.closest('[data-ribbon-group]')
+    return !!popover && !!group && !popover.matches(':popover-open')
+  })
+  if (!menu) return
+  await control.evaluate((element) =>
+    element
+      .closest('[data-ribbon-group]')!
+      .querySelector<HTMLElement>('[data-testid^="group-menu-"]')!
+      .click(),
+  )
+}
+
 export async function expectReachable(control: Locator) {
+  await openCollapsedGroup(control)
   await expect(control).toBeVisible()
   // scrollIntoView is permitted inside real scroll containers. It must not manufacture
   // reachability by programmatically scrolling a clipped/overflow-hidden ancestor.

@@ -61,6 +61,18 @@ export interface EditorContext {
    * the desktop dialog. True once written; false if the user closed the dialog.
    */
   exportFile(file: OfficeFile): Promise<boolean>
+  /**
+   * Lay out a Word, Excel or PowerPoint file (any format Docs, Sheets or Slides opens) in its
+   * own editor, out of sight, and hand back that editor's PDF export (docs/spec/editors.md,
+   * PDF ribbon and adding pages). Rejects with an Error whose message is already in the
+   * user's language; an aborted signal rejects with a DOMException named AbortError.
+   */
+  convertToPdf?(
+    file: OfficeFile,
+    options?: { signal?: AbortSignal; onProgress?(done: number, total: number): void },
+  ): Promise<OfficeFile>
+  /** A new PDF tab made from these files: Home's PDF card took a drop. */
+  sources?: OfficeFile[]
   /** Without a file or template: the canvas of a new design (Home's Website & App card). */
   blank?: DesignBlank
   /** What a `.pptx` import found, for the shell's strip above the editor. */
@@ -94,6 +106,8 @@ export interface DesignBlank {
   height: number
   name?: string
   kind?: 'deck' | 'site' | 'app' | 'design'
+  /** a visual style the blank starts in (shell.md, Deep links: Start blank in a style) */
+  style?: string
 }
 
 export interface EditorSaveOptions {

@@ -125,6 +125,15 @@ const config: KnipConfig = {
       // build-css.mjs runs the Tailwind CLI from node_modules by path.
       ignoreDependencies: ['@tailwindcss/cli', 'tailwindcss'],
     },
+    'packages/cutout': {
+      entry: [
+        // Loaded with import.meta.glob (src/i18n.ts) and new Worker(new URL(…)) (src/client.ts).
+        'src/locales/*.ts',
+        'src/worker.ts',
+        // the build's file plugin, imported by apps/web/vite.config.ts
+        'files.ts',
+      ],
+    },
     'packages/cli': {
       entry: [
         // The bundle's entry: bin/gladoffice calls its main, build.mjs its computeTypedSchemas.

@@ -57,6 +57,10 @@ button:focus-visible {
   outline-offset: 2px;
   border-radius: 2px;
 }
+/* the site footer (src/site-footer.css) at the window's foot on a short page */
+body > .site-footer {
+  margin-top: auto;
+}
 main {
   max-width: 44rem;
   margin: 0 auto;

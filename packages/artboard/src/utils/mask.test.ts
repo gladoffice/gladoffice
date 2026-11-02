@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest'
 import { isShapeId } from '../data/shapes'
 import { createImage } from './factory'
-import { imageMask, MASKS, maskChoice, maskClipPath, maskOutline } from './mask'
+import { imageMask, MASKS, maskChoice, maskClipPath, maskOutline, roundedRadius } from './mask'
 
 describe('pictures cut to a shape', () => {
   it("a mask shape is drawn at the picture's pixel size, with the aspect-aware outline", () => {
@@ -20,6 +20,17 @@ describe('pictures cut to a shape', () => {
     expect(maskOutline({ mask: 'diamond', width: 300, height: 100 })!.d).toMatch(/^M150 0L300 50/)
     expect(maskClipPath({ d: 'M0 0H1Z' })).toBe('path("M0 0H1Z")')
     expect(maskClipPath({ d: 'M0 0H1Z', fillRule: 'evenodd' })).toBe('path(evenodd, "M0 0H1Z")')
+  })
+
+  it('a picture cut to a rounded rectangle has circular corners', () => {
+    // 600 × 100: 12 px corners both ways, not 72 × 12 px ellipses
+    expect(maskOutline({ mask: 'rounded-rect', width: 600, height: 100 })!.d).toBe(
+      'M12 0H588A12 12 0 0 1 600 12V88A12 12 0 0 1 588 100H12A12 12 0 0 1 0 88V12A12 12 0 0 1 12 0Z',
+    )
+    expect(maskOutline({ mask: 'rounded-rect', width: 100, height: 600 })!.d).toMatch(/A12 12 /)
+    // the menu's radius is the same corner
+    expect(roundedRadius({ width: 600, height: 100 })).toBe(12)
+    expect(roundedRadius({ width: 250, height: 250 })).toBe(30)
   })
 
   it('a known mask wins over the radius and an unknown one is ignored', () => {

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
-import { cornerColor, removeBackground, type Pixels } from './cutout'
+import { cornerColor, removeBackground, type Pixels } from '../src/colour'
 
 /** a 5 × 5 white picture with a red ring and white inside it */
 function picture(): Pixels {

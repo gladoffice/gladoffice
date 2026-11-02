@@ -99,6 +99,39 @@ status bar above its header without changing content or layout`, `keeps unrelate
 status badges and reserved templates untouched`, `dry run leaves the template on
 disk unchanged and write fixes the rendered order`.
 
+## Contact details are links
+
+In website and mobile-app templates an email address or a phone number the page shows is a
+link (owner decision, 2026-11-02): an address to `mailto:<address>`, a number to
+`tel:<digits>` (its digits from the visible text, a leading `+` kept, an international
+`(0)` dropped). A text that is essentially the contact (the address or number, with at most
+a short label of two words, on one line) links as an element (`link.url`: the exporter's
+`<a>` with its default hover); a contact inside a longer text links only the address or
+number, as a run (`href` on the run, the only run link a template carries). A text inside a
+linked group, a form field's sample value (`you@example.com` in a field, an id such as
+`field-v-1` or `fld-4-ph`, a field box beside it) and a number with an extension or a range
+are left alone. A number without a country code needs a cue (`call`, `Tel`, `WhatsApp`…),
+a line of its own, or a separator before it at the end of its line, so postcodes, tax
+numbers and dates are not dialled.
+
+Translations keep the link: the run's words (an address or a number stays the same in
+every language) are found in the translated text and linked there; a translation that
+changes them keeps its text without that link (Translations, Opening a template). A
+link-only change leaves every translation current: the source hashes cover the text, not
+its runs.
+
+`node tools/link-contacts.mjs [ids…] [--list <tsv>] [--write] [--report <tsv>]` applies the
+rules, keeping every other byte, and a second run changes nothing. Acceptance
+(`packages/templates/tools/link-contacts.test.mjs`): `an email in a sentence links only the
+address, as a run`, `a text that is the address, or a short label and the address, links as
+an element`, `phones with spaces, dashes, brackets and a country code normalise to digits`,
+`a number without a country code needs a cue, its own line, or a phone id`, `a range or an
+extension is left alone and listed`, `a form field’s sample value is not a contact to link`,
+`already-linked text is untouched, and a second run changes nothing`; in
+`src/translations.test.ts`, `a translated text keeps the links of its runs where their text
+appears in it`; in `packages/artboard/src/export/html/html.test.ts`, `a run link is an inline
+anchor around its own words`.
+
 ## Creation time
 
 Owner decisions, 2026-10-29: every template has a creation time, and the Template library
@@ -334,11 +367,17 @@ filters) and search find the template by its purpose in any language.
 
 - **The vocabulary** is `packages/templates/uses/uses.json`, one row per use case:
   `{ id, group, en, zh, definition }` (`definition` = one English sentence saying what it
-  covers; 291 use cases on 2026-11-02). `group` is one of the 15 groups of stylepick's style
+  covers; 293 use cases on 2026-11-02). `group` is one of the 15 groups of stylepick's style
   `uses` (`packages/stylepick/data/taxonomy.json` › `uses`: business, education, children…),
   in that file's order; the group names come from there in every interface language
   (Traditional Chinese generated). Holidays and other days of the year are `occasions`, not
-  uses. **Sports** (owner decision, 2026-11-02) is the 15th group, in the vocabulary and in
+  uses, but greeting someone for one is a use (owner decision, 2026-11-02):
+  `holiday-greetings` (group `festival-holiday`) is a card or post sent to family, friends or
+  customers for a holiday or festival; the day stays the template's occasion (a Diwali card is
+  `occasions: ["diwali"]`, `uses: ["holiday-greetings"]`). `fun-and-memes` (group `personal`,
+  beside the other things people post for themselves, such as `motivational-quote`) is jokes,
+  memes and light-hearted social posts; `comedy-show` (culture-arts) stays the live
+  performance. **Sports** (owner decision, 2026-11-02) is the 15th group, in the vocabulary and in
   stylepick's style `uses` alike: sports club or team, match day and fixtures, league or
   tournament, run/ride/swim race, sports camp and coaching, fans and supporters, season stats
   and rosters, fitness challenge, sports awards, sports day, and `gym-fitness` and
@@ -354,9 +393,10 @@ filters) and search find the template by its purpose in any language.
   templates' first use case falls in a group their styles list (2026-11-01), so the one is
   never derived from the other.
 - **Templates.** `uses` (after `occasions`, else after `looks`, else after `styles`) lists 0-3
-  use-case ids, the most fitting first, and is required: `[]` says that no use case fits (a
-  Christmas card that is only a Christmas card). The validator rejects a missing `uses`, more
-  than three ids, repeats and ids outside the vocabulary. Label the purpose, not the subject
+  use-case ids, the most fitting first, and is required. Every template has at least one use
+  (owner decision, 2026-11-02; all 10,775 since that day): `[]` is valid but the validator
+  warns about it (`no-uses`), so a new import cannot bring the gaps back. The validator
+  rejects a missing `uses`, more than three ids, repeats and ids outside the vocabulary. Label the purpose, not the subject
   or the look: a café website is `cafe`, a chef's résumé is `resume`, a jazz-night poster is
   `concert-gig`. Sports use cases apply when the template is for a sports purpose (a club's
   site, a match-day poster, a race sign-up), not when a sport is only in a picture.
@@ -369,7 +409,9 @@ apply <output.jsonl>…` checks every line (known template, known ids, at most t
   writes `uses` into each template in the file's own formatting, changing nothing else. The
   library was labelled this way on 2026-11-01 (Codex `gpt-6-astra` xhigh, 27 shards). A
   shard row carries the template's current `uses` as `x` when it is relabelled, so correct
-  labels are kept (the sport templates were relabelled this way on 2026-11-02).
+  labels are kept (the sport templates were relabelled this way on 2026-11-02). The last 67
+  templates without a use were labelled on 2026-11-02 once `holiday-greetings` and
+  `fun-and-memes` existed (Codex `gpt-6-astra` xhigh, with page text and thumbnails).
 - **Search.** As for occasions: the catalogue build adds every use case to the search lexicon
   as a concept (its English name lowercased) with its names and search terms in every
   language, and a template's search data carries the English names of its use cases with
@@ -380,8 +422,8 @@ apply <output.jsonl>…` checks every line (known template, known ids, at most t
   (`{ "groups": { "<group>": "name" }, "uses": { "<id>": ["name", "<group>"] } }`, English
   where a language has no name), fetched when the Use filter first opens or an address names
   a use.
-- Tests: `template uses come from the use vocabulary, 0-3 and required`
-  (`packages/templates/src/elements-validate.test.ts`), `every use case has a group of the
+- Tests: `template uses come from the use vocabulary, 0-3 and required`, `a template without
+a use case is a no-uses warning` (`packages/templates/src/elements-validate.test.ts`), `every use case has a group of the
 style taxonomy, a definition and names in every lexicon language`, `a relabelling shard sees the uses a template carries now`, `writes uses after the
 last of occasions, looks and styles in the file's own formatting`, `apply rejects unknown
 templates and ids and more than three uses` (`packages/templates/src/uses.test.ts`), `a use
@@ -684,6 +726,29 @@ Website & App share it.
 
   The document keeps its size: the template is laid out to fit it, as "Add as new
   pages" does (a website's long pages keep their proportion to the window height).
+
+- **The template's language** (owner request, 2026-11-02): the choices that bring the
+  template's own text in ("Replace the current page", "Add as new pages", "Replace the
+  whole design", and in a deck "Add as new pages" and "Use the template's sample
+  content") come with a Language list right above them, grouped with them under a
+  divider. It is the preview's list (shell.md, Preview language; `templateLanguages`):
+  the template's own language marked "(original)" (both Chinese scripts for a Chinese
+  template), then its translations; it starts where the preview does
+  (`defaultTemplateLanguage`: the interface language when the template has it, else
+  its own). The chosen language decides the text those choices bring in: the template
+  is loaded in it (`fetchTemplate`, cached like the tiles') before it is applied. The
+  choices that keep the user's content ("Apply to every page/slide", "Apply to this
+  page/slide") take only the design, so no language control sits with them, and none
+  is drawn above them: nobody should think it changes their own text. A template in one
+  language shows that language as plain text in the same place; a template whose
+  language is unknown (`und`) with no translations shows nothing. An empty document,
+  which takes the template whole without asking, takes it in the panel's language, as
+  the tile shows it. Tests: `the Use this template dialog offers the template's
+languages above the choices that bring its text in`, `a template in one language
+names it without a list`, `applies the template in the chosen language`
+  (`packages/artboard/src/components/panels/templates.test.ts`), `Replace the whole
+design brings the template's text in the chosen language` (E2E,
+  `e2e/web/apply-template-language.spec.ts`).
 
 - **The template's style** (owner decision, 2026-10-25): applying to every page (or
   slide) keeping content makes the template the document's design, the same way as the
@@ -1197,7 +1262,8 @@ its letters`.
   left out of the translation, in every language, so that box shows the original.
 - **Opening a template** in a language with a translation applies it: the texts
   replace the elements' text (a right-to-left paragraph setting is dropped with the
-  text it described), then the fonts and sizes; the document is named with the
+  text it described; a run's link stays on its words where the translation carries them:
+  Contact details are links), then the fonts and sizes; the document is named with the
   template's name in that language. Alignment and layout stay as designed, except for
   stacked vertical boxes (below). The gallery,
   the Templates panel and their previews draw thumbnails the same way, and draw them

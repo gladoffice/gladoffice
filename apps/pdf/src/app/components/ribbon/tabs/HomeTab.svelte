@@ -1,59 +1,61 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import { t, lang, watch } from '@/web-svelte/reactive';
+  import { t, watch } from '@/web-svelte/reactive';
   import {
     Combine,
     FileText,
+    FormInput,
     Hand,
     Highlighter,
-    Maximize,
+    Minimize2,
     MousePointer2,
+    PenLine,
+    Plus,
+    RotateCw,
     Search,
     Signature,
     SquarePen,
     StickyNote,
-    StretchHorizontal,
-    Type,
+    Trash2,
     ZoomIn,
-    ZoomOut,
   } from 'lucide';
   import RibbonGroup from '../RibbonGroup.svelte';
-  import RibbonStack from '../RibbonStack.svelte';
   import RibbonButton from '../RibbonButton.svelte';
-  import { viewStore } from '@/app/stores/viewStore';
+  import RibbonMenuButton from '../RibbonMenuButton.svelte';
+  import { viewStore, ZOOM_STEPS, type Tool } from '@/app/stores/viewStore';
   import { documentStore } from '@/app/stores/documentStore';
-  import { enterEditMode, exitEditMode } from '@/app/editor/editorSession';
-  import { pageActions } from '@/app/document/pageActions';
   import { annotationStore } from '@/app/stores/annotationStore';
   import { uiStore } from '@/app/stores/uiStore';
   import { convertActions } from '@/app/convert/convertActions';
-  import ViewControls from '@/web-svelte/ViewControls.svelte';
+  import { formActions } from '@/app/forms/formActions';
+  import { rotateEntries } from '@/app/document/pageActions';
+  import { openEditTab } from '@/app/editor/editorSession';
 
   const view = watch(viewStore);
   const document = watch(documentStore);
   const annotation = watch(annotationStore);
-  const facing = $derived(view.current.facing);
-  const setFacing = viewStore.getState().setFacing;
-  const night = $derived(view.current.night);
-  const setNight = viewStore.getState().setNight;
   const tool = $derived(view.current.tool);
-  const setTool = viewStore.getState().setTool;
-  const zoomIn = viewStore.getState().zoomIn;
-  const zoomOut = viewStore.getState().zoomOut;
+  const zoom = $derived(view.current.zoom);
   const zoomMode = $derived(view.current.zoomMode);
-  const setZoomMode = viewStore.getState().setZoomMode;
-  const setZoom = viewStore.getState().setZoom;
+  const { setTool, zoomIn, zoomOut, setZoomMode, setZoom } = viewStore.getState();
   const hasDoc = $derived(document.current.doc !== null);
-  const editing = $derived(tool === 'edit' || tool === 'addText');
+  const pageCount = $derived(document.current.pages.length);
+  const d = $derived(!hasDoc);
   const setFindOpen = annotationStore.getState().setFindOpen;
   const findOpen = $derived(annotation.current.findOpen);
   const openDialog = uiStore.getState().openDialog;
+  const toggle = (next: Tool) => setTool(tool === next ? 'hand' : next);
+  // Fill: the form's fields when it has any, else type anywhere on the page.
+  const fill = async () => {
+    if (!(await formActions.nextField())) setTool('textbox');
+  };
 </script>
 
-<RibbonGroup label={t('ribbon.groups.tools')}>
+<RibbonGroup label={t('ribbon.groups.browse')} icon={Hand}>
   <RibbonButton
     icon={Hand}
     label={t('ribbon.home.hand')}
+    hint={t('ribbon.hints.hand')}
     active={tool === 'hand'}
     onclick={() => setTool('hand')}
     testId="tool-hand"
@@ -61,134 +63,159 @@
   <RibbonButton
     icon={MousePointer2}
     label={t('ribbon.home.select')}
+    hint={t('ribbon.hints.select')}
     active={tool === 'select'}
     onclick={() => setTool('select')}
     testId="tool-select"
   />
-</RibbonGroup>
-<RibbonGroup label={t('ribbon.groups.zoom')}>
-  <RibbonButton
+  <RibbonMenuButton
     icon={ZoomIn}
-    label={t('ribbon.home.zoomIn')}
-    onclick={zoomIn}
-    disabled={!hasDoc}
-    testId="zoom-in"
+    label={t('ribbon.home.zoom')}
+    hint={`${t('ribbon.hints.zoom')} (${Math.round(zoom * 100)}%)`}
+    disabled={d}
+    testId="home-zoom"
+    entries={[
+      { label: t('ribbon.home.zoomIn'), onSelect: zoomIn, testId: 'zoom-in' },
+      { label: t('ribbon.home.zoomOut'), onSelect: zoomOut, testId: 'zoom-out' },
+      'separator',
+      {
+        label: t('ribbon.home.fitWidth'),
+        checked: zoomMode === 'fit-width',
+        onSelect: () => setZoomMode('fit-width'),
+        testId: 'zoom-fit-width',
+      },
+      {
+        label: t('ribbon.home.fitPage'),
+        checked: zoomMode === 'fit-page',
+        onSelect: () => setZoomMode('fit-page'),
+        testId: 'zoom-fit-page',
+      },
+      { label: t('ribbon.home.actualSize'), onSelect: () => setZoom(1), testId: 'zoom-actual' },
+      'separator',
+      ...ZOOM_STEPS.map((step) => ({
+        label: `${Math.round(step * 100)}%`,
+        checked: zoomMode !== 'fit-width' && zoomMode !== 'fit-page' && step === zoom,
+        onSelect: () => setZoom(step),
+      })),
+    ]}
   />
   <RibbonButton
-    icon={ZoomOut}
-    label={t('ribbon.home.zoomOut')}
-    onclick={zoomOut}
-    disabled={!hasDoc}
-    testId="zoom-out"
+    icon={Search}
+    label={t('ribbon.home.search')}
+    hint={t('ribbon.hints.search')}
+    disabled={d}
+    active={findOpen}
+    onclick={() => setFindOpen(!findOpen)}
+    testId="home-find"
   />
-  <RibbonStack>
-    <RibbonButton
-      size="small"
-      icon={StretchHorizontal}
-      label={t('ribbon.home.fitWidth')}
-      active={zoomMode === 'fit-width'}
-      onclick={() => setZoomMode('fit-width')}
-      disabled={!hasDoc}
-    />
-    <RibbonButton
-      size="small"
-      icon={Maximize}
-      label={t('ribbon.home.fitPage')}
-      active={zoomMode === 'fit-page'}
-      onclick={() => setZoomMode('fit-page')}
-      disabled={!hasDoc}
-    />
-    <RibbonButton
-      size="small"
-      icon={Search}
-      label={t('ribbon.home.actualSize')}
-      onclick={() => setZoom(1)}
-      disabled={!hasDoc}
-    />
-  </RibbonStack>
 </RibbonGroup>
-<RibbonGroup label={t('ribbon.groups.edit')}>
+<RibbonGroup label={t('ribbon.groups.pages')} icon={Plus}>
   <RibbonButton
-    icon={SquarePen}
-    label={t('ribbon.home.edit')}
-    hint={t('ribbon.home.editHint')}
-    active={editing}
-    disabled={!hasDoc}
-    onclick={() => (editing ? exitEditMode() : void enterEditMode())}
-    testId="home-edit"
+    icon={Plus}
+    label={t('ribbon.layout.insert')}
+    hint={t('ribbon.hints.insert')}
+    disabled={d}
+    onclick={() => openDialog('addFiles', { mode: 'insert' })}
+    testId="home-insert"
+  />
+  <RibbonMenuButton
+    icon={RotateCw}
+    label={t('ribbon.layout.rotate')}
+    hint={t('ribbon.hints.rotate')}
+    disabled={d}
+    testId="home-rotate"
+    entries={rotateEntries()}
   />
   <RibbonButton
-    icon={Type}
-    label={t('ribbon.home.typeText')}
-    active={tool === 'addText'}
-    disabled={!hasDoc}
-    onclick={() => {
-      if (tool === 'addText') setTool('edit');
-      else void enterEditMode().then(() => setTool('addText'));
-    }}
-    testId="home-type-text"
+    icon={Trash2}
+    label={t('ribbon.layout.delete')}
+    hint={t('ribbon.hints.delete')}
+    disabled={d || pageCount <= 1}
+    onclick={() => openDialog('deletePages')}
+    testId="home-delete"
   />
 </RibbonGroup>
-<RibbonGroup label={t('ribbon.groups.navigation')}>
-  <ViewControls
-    {...{
-      lang: lang(),
-      night,
-      facing,
-      disabled: !hasDoc,
-      onNight: setNight,
-      onFacing: setFacing,
-    }}
-  />
-</RibbonGroup>
-<RibbonGroup label={t('ribbon.groups.sign')}>
-  <RibbonButton
-    icon={Signature}
-    label={t('ribbon.home.quickSign')}
-    disabled={!hasDoc}
-    onclick={() => openDialog('quickSign')}
-    testId="home-quicksign"
-  />
-</RibbonGroup>
-<RibbonGroup label={t('ribbon.groups.create')}>
+<RibbonGroup label={t('ribbon.groups.create')} icon={Combine}>
   <RibbonButton
     icon={Combine}
     label={t('ribbon.home.combine')}
-    disabled={!hasDoc}
-    onclick={() => void pageActions.combine()}
+    hint={t('ribbon.hints.combine')}
+    onclick={() => openDialog('addFiles', { mode: 'create' })}
+    testId="home-combine"
+  />
+</RibbonGroup>
+<RibbonGroup label={t('ribbon.groups.export')} icon={FileText}>
+  <RibbonButton
+    icon={Minimize2}
+    label={t('ribbon.layout.compress')}
+    hint={t('ribbon.hints.compress')}
+    disabled={d}
+    onclick={() => openDialog('compress')}
+    testId="home-compress"
   />
   <RibbonButton
     icon={FileText}
     label={t('ribbon.home.toWord')}
-    disabled={!hasDoc}
+    hint={t('ribbon.hints.toWord')}
+    disabled={d}
     onclick={() => void convertActions.toOffice('docx')}
+    testId="home-to-word"
   />
 </RibbonGroup>
-<RibbonGroup label={t('ribbon.groups.markup')}>
+<RibbonGroup label={t('ribbon.tabs.edit')} icon={SquarePen}>
+  <RibbonButton
+    icon={SquarePen}
+    label={t('ribbon.tabs.edit')}
+    hint={t('ribbon.hints.edit')}
+    onclick={openEditTab}
+    testId="home-edit"
+  />
+</RibbonGroup>
+<RibbonGroup label={t('ribbon.groups.markup')} icon={Highlighter}>
   <RibbonButton
     icon={Highlighter}
     label={t('ribbon.home.highlight')}
-    disabled={!hasDoc}
+    hint={t('ribbon.hints.highlight')}
+    disabled={d}
     active={tool === 'highlight'}
-    onclick={() => setTool(tool === 'highlight' ? 'hand' : 'highlight')}
+    onclick={() => toggle('highlight')}
     testId="home-highlight"
   />
   <RibbonButton
     icon={StickyNote}
-    label={t('ribbon.home.note')}
-    disabled={!hasDoc}
+    label={t('ribbon.home.comment')}
+    hint={t('ribbon.hints.comment')}
+    disabled={d}
     active={tool === 'note'}
-    onclick={() => setTool(tool === 'note' ? 'hand' : 'note')}
+    onclick={() => toggle('note')}
     testId="home-note"
   />
-</RibbonGroup>
-<RibbonGroup label={t('ribbon.groups.find')}>
   <RibbonButton
-    icon={Search}
-    label={t('ribbon.home.find')}
-    disabled={!hasDoc}
-    active={findOpen}
-    onclick={() => setFindOpen(!findOpen)}
-    testId="home-find"
+    icon={PenLine}
+    label={t('ribbon.home.pen')}
+    hint={t('ribbon.hints.pen')}
+    disabled={d}
+    active={tool === 'ink'}
+    onclick={() => toggle('ink')}
+    testId="home-pen"
+  />
+</RibbonGroup>
+<RibbonGroup label={t('ribbon.groups.fillSign')} icon={Signature}>
+  <RibbonButton
+    icon={FormInput}
+    label={t('ribbon.home.fill')}
+    hint={t('ribbon.hints.fill')}
+    disabled={d}
+    active={tool === 'textbox'}
+    onclick={() => void fill()}
+    testId="home-fill"
+  />
+  <RibbonButton
+    icon={Signature}
+    label={t('ribbon.home.sign')}
+    hint={t('ribbon.hints.sign')}
+    disabled={d}
+    onclick={() => openDialog('quickSign')}
+    testId="home-quicksign"
   />
 </RibbonGroup>

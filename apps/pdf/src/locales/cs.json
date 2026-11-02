@@ -26,18 +26,12 @@
       "review": "Revize",
       "forms": "Formuláře",
       "protect": "Ochrana",
-      "layout": "Rozložení stránky",
+      "pages": "Stránky",
       "edit": "Úpravy"
     },
     "groups": {
-      "tools": "Nástroje",
-      "zoom": "Přiblížení",
-      "edit": "Úpravy",
-      "sign": "Podpis",
       "create": "Vytvořit",
       "markup": "Poznámky",
-      "find": "Hledání",
-      "toPdf": "Do PDF",
       "fromPdf": "Z PDF",
       "ocr": "OCR",
       "extract": "Extrahovat",
@@ -54,34 +48,39 @@
       "decorate": "Záhlaví, zápatí a vodoznak",
       "navigation": "Navigace",
       "optimize": "Optimalizace",
-      "formScripts": "Skripty"
+      "formScripts": "Skripty",
+      "browse": "Procházet",
+      "fillSign": "Vyplnit a podepsat",
+      "export": "Exportovat",
+      "addRemove": "Přidat a odebrat",
+      "adjust": "Upravit",
+      "layout": "Rozložení"
     },
     "home": {
       "hand": "Ruka",
       "select": "Výběr",
+      "zoom": "Lupa",
       "zoomIn": "Přiblížit",
       "zoomOut": "Oddálit",
       "fitWidth": "Přizpůsobit šířce",
       "fitPage": "Přizpůsobit stránce",
       "actualSize": "Skutečná velikost",
-      "edit": "Úpravy",
-      "editHint": "Upravovat text a obrázky přímo na stránce",
-      "typeText": "Psát text",
-      "quickSign": "QuickSign",
-      "combine": "Sloučit",
-      "toWord": "Do Wordu",
       "highlight": "Zvýraznit",
-      "note": "Poznámka",
-      "find": "Najít"
+      "comment": "Komentář",
+      "pen": "Pero",
+      "fill": "Vyplnit",
+      "sign": "Podepsat",
+      "combine": "Sloučit soubory",
+      "toWord": "Do Wordu",
+      "search": "Hledat"
     },
     "convert": {
-      "fromImages": "Z obrázků",
       "toWord": "Do Wordu",
       "toExcel": "Do Excelu",
       "toPowerPoint": "Do PowerPointu",
       "toImages": "Do obrázků",
       "toText": "Do textu",
-      "ocr": "OCR",
+      "ocr": "Recognize text",
       "extractImages": "Extrahovat obrázky",
       "extractText": "Extrahovat text"
     },
@@ -90,7 +89,7 @@
       "underline": "Podtrhnout",
       "strikeout": "Přeškrtnout",
       "squiggly": "Vlnovka",
-      "note": "Lepicí poznámka",
+      "note": "Komentář",
       "textBox": "Textové pole",
       "callout": "Bublina",
       "rectangle": "Obdélník",
@@ -99,10 +98,10 @@
       "arrow": "Šipka",
       "polygon": "Mnohoúhelník",
       "polyline": "Lomená čára",
-      "pencil": "Tužka",
+      "pencil": "Pero",
       "eraser": "Guma",
       "stamp": "Razítko",
-      "comments": "Komentáře",
+      "comments": "Všechny komentáře",
       "stamps": {
         "approved": "Schváleno",
         "notApproved": "Neschváleno",
@@ -158,10 +157,40 @@
       "links": "Odkazy",
       "attachments": "Přílohy",
       "compress": "Komprimovat",
-      "reverse": "Obrátit pořadí stránek",
-      "pageSize": "Přizpůsobit papíru",
+      "reverse": "Obrátit",
+      "pageSize": "Velikost stránky",
       "nup": "Více stránek na list",
-      "splitGrid": "Rozdělit do mřížky"
+      "splitGrid": "Rozdělit do mřížky",
+      "batch": "Dávkově"
+    },
+    "more": "Další karty",
+    "hints": {
+      "hand": "Pohybujte se po stránkách.",
+      "select": "Vyberte text a obrázky ke kopírování.",
+      "zoom": "Přibližte, oddalte nebo přizpůsobte stránku oknu.",
+      "highlight": "Zvýrazněte text.",
+      "comment": "Přidejte na stránku komentář.",
+      "pen": "Kreslete na stránce od ruky.",
+      "fill": "Pište do polí formuláře nebo kamkoli na stránku.",
+      "sign": "Umístěte na stránku svůj podpis.",
+      "insert": "Vložte stránky ze souborů nebo prázdné stránky.",
+      "combine": "Vytvořte nový soubor PDF ze souborů PDF, obrázků, dokumentů Office a dalších souborů.",
+      "compress": "Zmenšete velikost souboru.",
+      "toWord": "Uložte kopii jako upravitelný dokument Word.",
+      "search": "Hledejte text v tomto PDF.",
+      "edit": "Upravte text a obrázky na stránce.",
+      "reverse": "Obraťte pořadí stránek.",
+      "pageSize": "Změňte měřítko stránek podle formátu papíru.",
+      "nup": "Vytiskněte několik stránek na jeden list.",
+      "splitGrid": "Rozdělte každou stránku na mřížku menších stránek.",
+      "batch": "Použijte nástroje stránek na více PDF najednou.",
+      "ocr": "Umožněte hledání a kopírování textu naskenovaných stránek.",
+      "delete": "Odstraňte vybrané stránky.",
+      "extract": "Uložte vybrané stránky jako nový soubor PDF.",
+      "replace": "Nahraďte stránky stránkami z jiného PDF.",
+      "crop": "Ořízněte okraje stránek.",
+      "split": "Rozdělte dokument do několika PDF.",
+      "rotate": "Otočte vybrané stránky."
     }
   },
   "panels": {
@@ -193,7 +222,9 @@
     "working": "Zpracovává se…",
     "loadingTextFont": "Načítání písma textu…",
     "signed": "Podepsáno",
-    "encrypted": "Chráněno"
+    "encrypted": "Chráněno",
+    "previousPage": "Předchozí stránka",
+    "nextPage": "Další stránka"
   },
   "dialogs": {
     "password": {
@@ -231,23 +262,10 @@
       "color": "Barva"
     },
     "insert": {
-      "title": "Vložit stránky",
-      "blank": "Prázdné stránky",
-      "fromFile": "Ze souboru PDF",
-      "count": "Počet stránek",
       "size": "Velikost stránky",
-      "sizeCurrent": "Stejná jako aktuální stránka",
-      "file": "Soubor",
       "noFile": "Nebyl vybrán žádný soubor",
       "sourcePages": "Stránky k vložení",
-      "allPages": "Všechny stránky",
-      "position": "Umístění",
-      "atStart": "Na začátek",
-      "beforeCurrent": "Před stránku {{page}}",
-      "afterCurrent": "Za stránku {{page}}",
-      "atEnd": "Na konec",
-      "beforePage": "Před stránku",
-      "submit": "Vložit"
+      "allPages": "Všechny stránky"
     },
     "delete": {
       "title": "Odstranit stránky",
@@ -470,6 +488,15 @@
       "save": "Uložit jako .txt…",
       "copied": "Text byl zkopírován do schránky."
     },
+    "extractImages": {
+      "title": "Extrahovat obrázky",
+      "skipSmall": "Vynechat drobné obrázky (ikony a dekorace)",
+      "dedupe": "Ponechat jen jeden z totožných obrázků",
+      "format": "Formát",
+      "original": "Ponechat původní formát",
+      "png": "Převést vše do PNG",
+      "submit": "Extrahovat"
+    },
     "print": {
       "title": "Tisk",
       "quality": "Kvalita",
@@ -586,7 +613,8 @@
       "height": "Výška",
       "lines": "Řádky",
       "locked": "Zamknuto"
-    }
+    },
+    "addText": "Přidat text"
   },
   "pdfTextEditor": {
     "annotations": {
@@ -607,7 +635,7 @@
       "rotateAllLeft": "Otočit všechny stránky doleva",
       "insertBefore": "Vložit prázdnou stránku před",
       "insertAfter": "Vložit prázdnou stránku za",
-      "insertFile": "Vložit stránky ze souboru…",
+      "insertFile": "Vložit stránky…",
       "duplicate": "Duplikovat",
       "extract": "Extrahovat…",
       "delete": "Odstranit"
@@ -640,7 +668,7 @@
     "unnamedThread": "Tento importovaný komentář nemá trvalé ID. Můžete si ho přečíst zde."
   },
   "find": {
-    "placeholder": "Hledat v dokumentu…",
+    "placeholder": "Hledat v tomto PDF…",
     "count": "{{current}} z {{total}}",
     "none": "Žádné shody",
     "prev": "Předchozí shoda",
@@ -845,14 +873,7 @@
     "download": "Stáhnout ZIP a zprávu"
   },
   "html": {
-    "title": "HTML do PDF",
-    "help": "Převede soubor HTML v kódování UTF-8 nebo vložený kód na stránky s obrázky se zachováním základního rozložení, stylů textu, tabulek a vložených obrázků PNG/JPEG. Skripty a externí zdroje se vynechají. Text ve výsledku nelze vybrat; v případě potřeby poté spusťte OCR. Nejvýše 5 MB a 100 stran.",
-    "choose": "Vybrat soubor HTML…",
-    "source": "Zdroj HTML",
-    "pageSize": "Velikost stránky",
-    "margin": "Okraj (pt)",
-    "convert": "Vytvořit PDF",
-    "tooLarge": "Vstup HTML může mít nejvýše 5 MB"
+    "tooLarge": "Velikost přesahuje 5 MB."
   },
   "convert": {
     "pageProgress": "Stránka {{page}} z {{total}}",
@@ -903,6 +924,89 @@
     "facingPages": "Protilehlé stránky",
     "headingOutline": "Nadpisy",
     "subheadings": "Podnadpisy",
-    "pageLabel": "Stránka {{page}}"
+    "pageLabel": "Stránka {{page}}",
+    "copyImage": "Kopírovat obrázek",
+    "saveImageAs": "Uložit obrázek jako…",
+    "imageCopied": "Obrázek byl zkopírován do schránky."
+  },
+  "ocrBar": {
+    "text": "Tento soubor PDF vypadá jako naskenovaný, jeho text zatím nelze prohledávat ani kopírovat.",
+    "action": "Rozpoznat text"
+  },
+  "addFiles": {
+    "titleCreate": "Sloučit soubory do PDF",
+    "titleInsert": "Vložit stránky",
+    "addFiles": "Přidat soubory…",
+    "addBlank": "Přidat prázdné stránky",
+    "emptyTitle": "Přetáhněte soubory sem",
+    "emptyText": "nebo zvolte Přidat soubory. Můžete kombinovat tyto typy:",
+    "kinds": {
+      "pdf": "PDF",
+      "image": "Obrázky",
+      "word": "Word",
+      "excel": "Excel",
+      "powerpoint": "PowerPoint",
+      "html": "HTML",
+      "markdown": "Markdown",
+      "blank": "Prázdné stránky"
+    },
+    "pages_one": "{{count}} stránka",
+    "pages_other": "{{count}} stránek",
+    "pages_zero": "{{count}} stránek",
+    "pages_two": "{{count}} stránek",
+    "pages_few": "{{count}} stránky",
+    "pages_many": "{{count}} stránky",
+    "pagesLater": "Počet stránek bude určen po převodu",
+    "range": "Stránky",
+    "rangePlaceholder": "Všechny stránky",
+    "rangeInvalid": "Zadejte čísla a rozsahy stránek, například 1-3, 5",
+    "rangeOutside_one": "Tento soubor má {{count}} stránku",
+    "rangeOutside_other": "Tento soubor má {{count}} stránek",
+    "rangeOutside_zero": "Tento soubor má {{count}} stránek",
+    "rangeOutside_two": "Tento soubor má {{count}} stránek",
+    "rangeOutside_few": "Tento soubor má {{count}} stránky",
+    "rangeOutside_many": "Tento soubor má {{count}} stránky",
+    "password": "Heslo",
+    "passwordNeeded": "Tento soubor PDF je chráněný. Zadejte jeho heslo.",
+    "passwordWrong": "Nesprávné heslo. Zkuste to znovu.",
+    "thisDocument": "Tento dokument",
+    "remove": "Odebrat {{name}}",
+    "reorder": "Přetažením změňte pořadí nebo stiskněte Alt+Šipka nahoru či Alt+Šipka dolů",
+    "blankCount": "Počet stránek",
+    "blankSize": "Velikost stránky",
+    "sizeCurrent": "Stejná jako aktuální stránka",
+    "sizeA4": "A4",
+    "sizeLetter": "Letter",
+    "pictures": "Obrázky",
+    "imagePage": "Velikost stránky",
+    "imageFit": "Přizpůsobit obrázku",
+    "margin": "Okraj (mm)",
+    "webPages": "HTML a Markdown",
+    "paper": "Papír",
+    "position": "Umístění",
+    "atStart": "Na začátku",
+    "atEnd": "Na konci",
+    "before": "Před stránkou",
+    "after": "Za stránkou",
+    "total_one": "Celkem {{count}} stránka",
+    "total_other": "Celkem {{count}} stránek",
+    "total_zero": "Celkem {{count}} stránek",
+    "total_two": "Celkem {{count}} stránek",
+    "total_few": "Celkem {{count}} stránky",
+    "total_many": "Celkem {{count}} stránky",
+    "create": "Vytvořit PDF",
+    "insert": "Vložit",
+    "skipped": "Nepřidáno kvůli nepodporovanému typu souboru: {{names}}",
+    "converting": "Převádění {{name}} ({{index}} z {{total}})",
+    "combinedName": "Sloučeno",
+    "insertHere": "Vložit stránky sem",
+    "error": {
+      "file": "Soubor {{name}} se nepodařilo přidat. {{reason}}",
+      "noOffice": "Soubory Word, Excel a PowerPoint zde nelze převádět.",
+      "outside": "Rozsah stránek přesahuje poslední stránku.",
+      "unreadable": "Soubor je poškozený nebo není ve formátu PDF.",
+      "password": "Soubor je chráněný heslem: přidejte jej pomocí volby Vložit a zadejte tam heslo.",
+      "empty": "Nejsou žádné stránky k přidání."
+    }
   }
 }

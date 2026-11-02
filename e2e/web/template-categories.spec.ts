@@ -17,7 +17,7 @@ for (const meta of summary) counts.set(meta.category, (counts.get(meta.category)
 const ordered = (categories: readonly string[]) =>
   [...categories].sort((a, b) => (counts.get(b) ?? 0) - (counts.get(a) ?? 0))
 const labels = (categories: readonly string[]) =>
-  categories.map((id) => TEMPLATE_CATEGORIES.find((category) => category.id === id)!.label)
+  categories.map((id) => TEMPLATE_CATEGORIES.find((category) => category.id === id)!.label.split('|')[0])
 
 test('category lists follow catalogue counts on Home, in the gallery and in Design', async ({
   page,

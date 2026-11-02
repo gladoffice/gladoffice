@@ -20,7 +20,7 @@ function storage(contents: Record<string, Record<string, Response>>) {
 }
 
 describe('offline files', () => {
-  it('measures and removes the converter and OCR caches', async () => {
+  it('measures and removes the converter, OCR and cutout caches', async () => {
     const store = storage({
       'gladoffice-convert': {
         'https://gladoffice.test/convert/writer.a/wasm.0.b.gz': new Response('x', {
@@ -34,6 +34,11 @@ describe('offline files', () => {
           headers: { 'Content-Length': '2000000' },
         }),
       },
+      'gladoffice-cutout': {
+        'https://gladoffice.test/cutout/d/u2netp_fp16.onnx': new Response('x', {
+          headers: { 'Content-Length': '2400000' },
+        }),
+      },
       // other caches are not ours to count or remove here
       'gladoffice-fonts': {
         'https://gladoffice.test/fonts/a.woff2': new Response('x', {
@@ -42,10 +47,11 @@ describe('offline files', () => {
       },
     })
     const caches = store as unknown as CacheStorage
-    expect(await offlineFilesSize(caches)).toBe(7_000_000 + 14 + 2_000_000)
+    expect(await offlineFilesSize(caches)).toBe(7_000_000 + 14 + 2_000_000 + 2_400_000)
     await removeOfflineFiles(caches)
     expect(store.has('gladoffice-convert')).toBe(false)
     expect(store.has('gladoffice-ocr')).toBe(false)
+    expect(store.has('gladoffice-cutout')).toBe(false)
     expect(store.has('gladoffice-fonts')).toBe(true)
     expect(await offlineFilesSize(caches)).toBe(0)
     // without the Cache API there is nothing to show or remove

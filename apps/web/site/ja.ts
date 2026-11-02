@@ -92,6 +92,7 @@ export default {
   builtOnCode: 'CodeMirror、marked、KaTeX、Mermaid（Code & Text）；',
   builtOnMusic: 'VexFlowとtonal（Music）；',
   builtOnLayout: 'Pretext、opentype.js、HarfBuzz、Mediabunny（レイアウト、フォント、動画）；',
+  builtOnPictures: 'ONNX RuntimeとU²-Net（画像の背景削除）；',
   enginesText: '各ライセンスとクレジットは{notices}に、その他の謝辞は{notice}に記載されています。',
   mtxText:
     'MicroType Express（MTX）デコーダーはMPL-2.0で提供されます。ソースコードはリポジトリ内の{mtx}にあります。',

@@ -1116,9 +1116,10 @@ original deck`, `a changed element keeps its place in the stacking order`.
   - One PDFium WASM file, shared with `pdf2docx`.
 - **One document per editor.** The shell owns tabs, recent files and New, Open and Save.
   A PDF made from the open one (from images, from HTML) opens in a new tab through the
-  shell's `openNew`; it never replaces the open document. Combine appends other PDFs' pages to the open
-  document as one undoable edit, through the same pipeline as every other page
-  operation, so a password-protected document keeps its password.
+  shell's `openNew`; it never replaces the open document. Insert (the Add files dialog,
+  below) adds other files' pages to the open document as one undoable edit, through the
+  same pipeline as every other page operation, so a password-protected document keeps
+  its password.
 - **Conversion in the browser** runs in a worker. It cannot read system fonts, so the
   converter skips line fitting and assumes the common Windows/macOS families. Word
   and PowerPoint automatically recognize image-only pages on a temporary copy, using
@@ -1178,7 +1179,7 @@ original deck`, `a changed element keeps its place in the stacking order`.
   - `pdf password protection survives save and rejects a wrong password`
   - `pdf digital signatures survive save and validate against a trusted certificate`
   - `pdf page layout operations survive save and reopen`
-  - `PDF Combine appends other PDFs to a password-protected document and keeps its password`
+  - `PDF Insert adds other files' pages to a password-protected document and keeps its password`
   - `pdf CJK edits load self-hosted fonts and reuse their cache`
   - `pdf failed CJK font download keeps the original text`
   - `PDF font storage reuses validated programs across editor instances`
@@ -1211,6 +1212,151 @@ original deck`, `a changed element keeps its place in the stacking order`.
   - `PDF chrome defines its semantic colours for light, dark and system themes`
   - `the last requested language wins when an earlier locale loads more slowly`
   - `switching back to the current language cancels a pending locale load`
+
+### PDF ribbon and adding pages (owner decisions, 2026-11-02)
+
+**Tabs**, in this order: Home, Pages, Convert, Edit, Review, Forms, Protect. There is no
+New tab (File › New and Home's card make a new PDF). Pages was "Page Layout" (id
+`pages`, `tab-pages`). Edit is always shown, like the others: choosing it starts editing
+text and images (as Home › Edit does); choosing a tool
+outside it (Hand, Select, Highlight…) ends editing as before. Tabs that do not fit the
+strip go, from the end, into a "…" button at the strip's end whose menu lists them; the
+current tab always stays in the strip (it takes the last visible place). The model is
+`fitTabs` (`apps/pdf/src/app/components/ribbon/ribbon-layout.ts`).
+
+**Panel.** The command panel has one fixed height and never scrolls vertically. Every
+large button is 64 px wide; its label wraps to at most two lines and is cut with an
+ellipsis after that, and its tooltip and accessible name carry the full label. When the
+groups do not fit the panel's width, groups collapse from the last one back: a collapsed
+group is one 64 px button with the group's icon and name that opens its commands in a
+menu panel (`collapseGroups` in the same module). Only when every group is collapsed and
+they still do not fit does the panel scroll sideways.
+
+**Home** holds the most common actions:
+
+| Group       | Commands                                                                                                                                     |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Browse      | Hand, Select, Zoom (one menu: Zoom in, Zoom out, Fit width, Fit page, Actual size, then the zoom steps), Search (was "Find": the search bar) |
+| Pages       | Insert (the Add files dialog), Rotate (menu), Delete                                                                                         |
+| Create      | Combine files (the Add files dialog making a new PDF)                                                                                        |
+| Export      | Compress, To Word                                                                                                                            |
+| Edit        | Edit (opens the Edit tab and starts editing, exactly as choosing that tab does)                                                              |
+| Markup      | Highlight, Comment (a comment pinned to the page; was "Note"), Pen (freehand drawing)                                                        |
+| Fill & sign | Fill (the first form field when the PDF has fields, else a text box to type on the page), Sign (the quick signature)                         |
+
+The groups come in this order (owner decision, 2026-11-02); there is no separate Search
+group. Type Text is not on Home (it is on the Edit tab). Facing pages and night
+display move to the status bar, next to zoom; the status bar also has previous page,
+the page number field and next page.
+
+**Pages** groups: Add & remove (Insert, Delete, Extract, Replace), Adjust (Rotate, Crop,
+Split, Reverse), Layout (Page size, N-up, Split into grid), Decorate (Header & footer,
+Bates numbering, Page numbers, Watermark, Background), Navigation (Bookmarks, Links,
+Attachments), Optimize (Compress, Batch). **Convert** keeps only PDF to other formats
+(Word, Excel, PowerPoint, Images, Text), OCR and Extract (images, text); making a PDF
+from other files is the Add files dialog.
+
+**Extract images** (Convert › Extract) opens a dialog like Extract text: the pages (All
+(N), Current page, Selected when pages are selected, Range), then Skip tiny images (on
+by default: images under 64 px on both sides, such as icons and decorations), Keep only
+one of identical images (on by default: the same content, by hash, is saved once) and the
+format (Keep original, the default: JPEGs as they are, other images as PNG; or Convert
+all to PNG). The result is as before: one image is saved as itself, several as a ZIP.
+The filtering is in the engine (`extractImages(doc, pages, onProgress, options)`).
+
+**Select picks images too** (owner decision, 2026-11-02). With the Select tool and not
+editing, a click on an image where there is no text chooses that image and outlines its
+bounds (the engine's `imagePlacements`, topmost image first); it is never moved or
+changed (that stays in Edit). Its context menu has Copy image (PNG on the clipboard) and
+Save image as… (its own format); Ctrl/⌘+C copies it as PNG. A press on the menu belongs
+to the menu, never to the page under it: an item over empty paper does not clear the choice
+before it runs (the cause of a Save image as… that did nothing, 2026-11-02). Save image as…
+goes through the shell's export, so a picker that needs a fresh click after a slow
+extraction gets the shell's "file is ready" prompt; a save that fails for any reason other
+than the user closing the picker shows an error toast, never nothing (Extract images too).
+Escape, a click elsewhere or any edit of the document clears it. Select's tooltip says "Select text and pictures to
+copy".
+
+**Scanned PDFs.** When none of the first pages (up to five) has text and at least one
+has a picture, a bar above the pages says the PDF looks scanned and offers Recognize
+text (the OCR dialog). Its close button hides it for that document until it is opened
+again.
+
+**Add files dialog** (`apps/pdf/src/app/add-files/`): one dialog for every way pages
+come in. It takes any number of files of these kinds, mixed: PDF; pictures (PNG, JPEG,
+GIF, BMP, WebP); Word (`docx`, `docm`, `doc`, `odt`, `rtf`); Excel (`xlsx`, `xlsm`,
+`xls`, `ods`, `csv`); PowerPoint (`pptx`, `pptm`, `ppsx`, `ppt`, `odp`); HTML (`html`,
+`htm`); Markdown (`md`, `markdown`); and blank pages (a count and a size: the current
+page's size when inserting, A4 or Letter). Other files are listed as skipped, by name.
+
+- Each entry shows a thumbnail (a PDF's first page, the picture itself, or the kind's
+  icon), its name, kind and page count (unknown for files that are converted first),
+  and a page range for anything that can have several pages ("1-3, 5"; empty is every
+  page; a range outside a known page count is an error on that row). Entries reorder by
+  dragging or with Alt+↑/↓ on the focused row, and each has Remove.
+- Options show only for kinds in the list: pictures choose the page size (fit the
+  picture, A4 or Letter) and a margin (mm, on A4/Letter); HTML and Markdown choose the
+  paper (A4 or Letter).
+- Empty, it shows the supported kinds with their icons and a drop zone. Files dragged
+  anywhere onto the dialog are added.
+- **Create** mode (Home › Create › Combine files) builds a new PDF from the list and
+  opens it in a new tab through the shell's `openNew`; it never replaces the open
+  document. The open document is the list's first entry, which can be removed.
+- **Insert** mode (Pages › Insert, Home › Pages › Insert) adds the pages to the open
+  document as one undoable edit, at the start, the end, or before or after page N
+  (after the current page by default).
+- A "+" between page thumbnails opens Insert mode at that place; files dropped between
+  thumbnails are inserted there at once with the default options. Files dropped on
+  Home's PDF card open a new PDF tab made from them (`EditorContext.sources`).
+- Conversion happens first, behind a busy bar with Cancel and "Converting name (2 of
+  5)"; the document changes only once everything converted. A file that fails stops
+  the whole action and says which file and why; nothing is added. PDFs use their pages;
+  pictures go through `imagesToPdf`; HTML through the HTML converter; Markdown is made
+  HTML (`marked`) and then converted the same way; Word, Excel and PowerPoint go to the
+  shell's `EditorContext.convertToPdf`, which opens the file in its own editor, out of
+  sight, in a frame inside the asking editor's frame, and returns that editor's PDF
+  export (the same export as File › Export PDF). Each converter loads on first use, so
+  the PDF editor's first download does not grow.
+- The dialog's list model (`add-files/model.ts`) holds the entries, their order,
+  ranges, blank pages, the options and the insert position, without the DOM.
+
+**Shell drops.** The shell's full-window drop overlay lets a drag through to an
+element marked `data-file-drop` (in the shell page or the active editor's frame) and
+does not open those files; the island runtime does not forward a drop that such an
+element took.
+
+- **Acceptance:**
+  - `PDF add-files model mixes kinds, skips unsupported files and keeps the order` (unit)
+  - `PDF add-files model reorders, removes and validates page ranges` (unit)
+  - `PDF add-files model adds blank pages with their size` (unit)
+  - `PDF add-files model resolves insert positions` (unit)
+  - `PDF add-files build keeps the list order, ranges and blank pages in a new PDF` (unit)
+  - `PDF add-files build names the file that fails and sends Office files to the shell` (unit)
+  - `PDF Add files dialog inserts blank pages and chosen file pages with undo` (unit)
+  - `PDF ribbon layout keeps the current tab and moves the rest into the overflow menu` (unit)
+  - `PDF ribbon layout collapses groups from the end until they fit` (unit)
+  - `PDF ribbon tabs are Home, Pages, Convert, Edit, Review, Forms and Protect` (unit)
+  - `PDF Home groups are Browse with Search, Pages, Create, Export, Edit, Markup and Fill & sign` (unit)
+  - `PDF Pages tab groups add, adjust and lay out pages` (unit)
+  - `PDF Convert tab keeps only PDF to other formats, OCR and Extract` (unit)
+  - `PDF creates a two-page PDF from two pictures in a new tab` (E2E)
+  - `PDF inserts a Word document's pages after page 1` (E2E)
+  - `PDF ribbon has no vertical scrollbar at 1280, 1024 and 768 px` (E2E)
+  - `PDF tabs that do not fit go into the overflow menu at 390 px` (E2E)
+  - `PDF Edit tab is shown on open` (E2E)
+  - `PDF Home Edit button opens the Edit tab and starts editing` (E2E)
+  - `PDF extract images skips tiny images, keeps one of identical images and converts to PNG` (unit)
+  - `PDF extract images reads only the chosen pages and objects` (unit)
+  - `PDF image hit-test picks the topmost image under the point` (unit)
+  - `PDF extracts images from the current page only` (E2E)
+  - `PDF Select chooses an image and saves it with Save image as` (E2E)
+  - `PDF Save image as saves a picture whose menu item lies over empty paper` (E2E)
+  - `PDF action menu keeps its presses from the page under it` (unit)
+  - `PDF Save image as shows an error toast when the save fails` (unit)
+  - `PDF scanned document offers OCR in a bar that can be closed` (unit)
+  - `PDF with text or without pictures shows no scanned bar` (unit)
+  - `shell converts an Office file to PDF in a hidden editor` (apps/web unit)
+  - `shell drop overlay lets a drop reach a file drop zone` (apps/web unit)
 
 ## Design (`.glad`)
 
@@ -1308,7 +1454,9 @@ cannot tell` (`html.test.ts`), `a deck exported as HTML declares its text's lang
 it`. A template applied to a document with content keeps the content when the
   template is of the document's kind: a presentation template on a deck, a design
   template on a design, a website template on a website, an app template on an app
-  ([template-semantics.md](template-semantics.md), Keeping content). Its Templates panel
+  ([template-semantics.md](template-semantics.md), Keeping content). The choices that
+  bring the template's own text in come with the template's Language list, as its
+  preview has (template-semantics.md, The template's language). Its Templates panel
   then offers a "Preview: Template | My content" switch that draws those tiles with the
   current page's own content; tiles show the template as it is until the user switches
   (template-semantics.md, Preview).
@@ -1473,9 +1621,11 @@ text model of Design, Website & App and Slides (PPTX text runs map onto it).
   (`serializeDoc` writes it, `parseGladOfficeFile` reads nothing else: Schema 3 below).
   Malformed run overrides are dropped. If the runs do not join to `text` (an outside tool
   rewrote `text`), the runs are discarded and `text` wins. Template runs set at most a
-  font family, weight and width (a display face for the digits, a bolder word), and template
-  paragraphs at most an alignment and a right-to-left direction (`rtl`, which also
-  reaches PowerPoint exports); a translation replaces the whole text and drops its runs;
+  font family, weight and width (a display face for the digits, a bolder word) and a
+  contact link (`mailto:`/`tel:`, template-semantics.md, Contact details are links), and
+  template paragraphs at most an alignment and a right-to-left direction (`rtl`, which also
+  reaches PowerPoint exports); a translation replaces the whole text and drops its runs,
+  except a link on words the translation carries unchanged;
   `docFromTemplate` makes a schema 3 document. The template validator accepts templates
   at schema 1 (plain) and 2 (with runs) and checks run fonts, colours, sizes and script
   coverage, and that the runs join to `text`.
@@ -1793,6 +1943,24 @@ it past either end`.
   and no fill. Acceptance: `has a library shape for every OOXML preset shape`, `every
 library preset round-trips as itself, not as a freeform`, `the shape gallery offers
 PowerPoint's groups and inserts a cube`.
+- **Rounded corners stay circular** (owner decision, 2026-11-02): the library's rounded
+  rectangle (`rounded-rect`) with no `adjust` draws circular corners whose radius is 12 % of
+  the box's shorter side (`roundedRectRadius(width, height, el)` in `data/adjust.ts`, exported from the model, which
+  also reads an `adjust` when there is one), so a 600×100 bar has 12 px corners, not
+  72×12 px ellipses. It is PowerPoint's `roundRect` with `adj = 12000`
+  (`ROUNDED_RECT_ADJ`): the yellow handle starts there, PowerPoint export writes that
+  preset and adj, and import brings it back as the same corners. Resizing redraws the
+  corners at the new size, so they stay circular; masks, thumbnails, layout frames'
+  Corner radius, hover fills and the HTML export read the same radius. The speech
+  bubble, ticket and bookmark keep their corners (and the ticket its notches) circular
+  the same way, at their square-box share of the shorter side. Stored documents and
+  templates are unchanged. Acceptance (`shapes.test.ts`, `adjust.test.ts`, `mask.test.ts`,
+  `frame.test.ts`, pptx-artboard `export.test.ts`): `a plain rounded rectangle draws
+circular corners at 12 % of the shorter side`, `rounded corners stay circular after a
+resize`, `a plain rounded rectangle's handle starts at adj 12000`, `a picture cut to a
+rounded rectangle has circular corners`, `a plain rounded rectangle saves as roundRect
+with adj 12000 and comes back the same`, `bubble, ticket and bookmark corners stay
+circular`.
 - **Transitions:** Apply to all pages copies the page's transition to every page.
 - **Charts:** Switch Row/Column swaps categories and series.
 - **Acceptance:** `superscript and subscript`, `slide number field`, `a text box takes
@@ -2154,7 +2322,7 @@ and apps, at every breakpoint's preview width (`utils/ungroup.ts`).
   first child. The group's link goes to children without one.
 - **Undo** restores the group exactly, in one step.
 - **The ungroup sweep** (`utils/ungroup-sweep.test.ts`, run with `UNGROUP_SWEEP=<file of
-  template ids>`) ungroups every group of every page of real templates through the
+template ids>`) ungroups every group of every page of real templates through the
   editor's command, alone, and compares the drawn pages and the Undo.
 
 Acceptance (`utils/ungroup.test.ts`): `ungrouping a turned group keeps each child where it
@@ -2285,6 +2453,41 @@ machine's) `a heavy animated website opens, selects, drags, types and animates w
 budget`, `the Templates tiles load their fonts together, after the canvas: few full
 relayouts`, `a heavy website opens to a quiet editor: one canvas layout in its own fonts, no
 long thumbnail task`.
+
+### The canvas stays where it is (Design, Website & App, Slides)
+
+Owner report, 2026-11-02: after scrolling down a page, resizing or moving an element, or
+typing a few characters, threw the canvas back to the top. The canvas fits the page (zoom and
+scroll) only when another document, another page or another document size comes up, or when
+the user asks (Fit, the Resize dialog); never because of an edit. Every edit makes a new
+document object, and a hugging website page changes its height as it is edited: neither
+re-fits. The canvas has no autoscroll while dragging.
+
+**Acceptance** (`e2e/web/canvas-keeps-scroll.spec.ts`, Chromium): `Website: edits after
+scrolling down leave the canvas where it is`, `Design: edits after zooming in and scrolling
+down leave the canvas where it is`, `Slides: edits after zooming in and scrolling down leave
+the canvas where it is`.
+
+### Canvas navigation: a middle-button drag pans and never pastes (Design, Website & App, Slides, Whiteboard)
+
+Owner report, 2026-11-02 (Linux): a middle-button drag pans the canvas (as do Space+drag
+and, on touch, one finger on empty canvas), but Linux browsers also paste the X11/Wayland
+primary selection on a middle click, so every pan dropped a new text box onto the canvas.
+A middle press on the canvas pans and never pastes: the press, its `mouseup` and its
+`auxclick` have their default prevented (which also stops Windows autoscroll there), and a
+`paste` event that arrives while the middle button is down, or within 600 ms of its release,
+is cancelled before any editor sees it (`packages/artboard/src/components/canvas/middlePaste.ts`).
+A keyboard paste (Ctrl/⌘+V, Shift+Insert) is never cancelled. A middle click inside text
+being edited, or in any input, is left to the browser: there it pastes as usual and does not
+pan. Of the other editors only the artboard canvas pans with the middle button; Docs, Sheets,
+PDF and Music keep the browser's middle click.
+
+**Acceptance**: unit (`middlePaste.test.ts`): `a paste while the middle button is down is
+cancelled`, `a paste just after a middle release is cancelled`, `a paste after the window
+is not cancelled`, `a keyboard paste right after a middle release is not cancelled`, `a
+middle press inside an editable is not guarded`; E2E (`e2e/web/middle-paste.spec.ts`,
+Chromium): `Design: a middle-button drag pans and the paste it triggers adds nothing`,
+`Design: Ctrl+V after a middle-button pan still pastes text`.
 
 ### Draw tab (Design, Website & App, Slides)
 
@@ -3067,6 +3270,36 @@ loads the engine once, on first use`. End to end (`e2e/web/design-panel.spec.ts`
 template's design restores it in one undo step`, `change layout from the Design panel opens
 the templates`.
 
+### Start blank in a style (Design and Slides)
+
+Owner decision, 2026-11-02: the one place a whole style still dresses a document (Changing
+design items above retired it for documents being edited). A blank document the app starts
+from the style site's Start blank in this style (shell.md, Deep links: `?format=&style=`)
+opens already in the style, as its starting state: nothing to undo, and the first save asks
+where, as for any new document.
+
+- **The blank.** The editor's own blank of the format's size and kind (`DesignBlank` with
+  `style`), its first page on the Title Slide layout as a new presentation's is, whatever the
+  kind: the empty title and subtitle placeholders show the style's fonts and colours.
+- **The style.** The host's design service dresses it (`DesignService.startBlank(doc, style)`,
+  `packages/artboard/src/restyle/service.ts`; artboard never imports stylepick): the engine
+  adapter (`apps/web/src/stylepick-engine.ts`, `styleBlank`) reads the style's own option of
+  every item from its bucket (`stylePath`, stylepick.md 5.8.13), each option's values
+  (`optionPath`), and calls the engine's `styleBlank`: places for the style's ornaments, then
+  the whole style written as `applyStyle` writes it (the page's ground, the texture, the
+  ornaments, the placeholders' fonts and colours, the design record of its eight design items,
+  the colour scheme, and a deck's theme). The Design panel then shows those items as the
+  document's own.
+- **Failure.** A style the data does not know, or data that cannot be read, leaves the plain
+  blank (no notice).
+- **Acceptance**: `a blank in a style starts dressed by the design service, and a plain blank when it fails` (`packages/artboard/src/mount.test.ts`), `a blank document takes the whole style: ground, texture, ornaments, fonts
+and colours`, `the ornaments go where the style has pieces: corners first, then a frame, an
+edge or a divider`, `a style's bucket names its own option of every item`
+  (`packages/stylepick/tests/engine-blank.test.ts`); end to end
+  `/new?format=poster&style= opens a blank poster in the style` (`e2e/web/deep-links.spec.ts`)
+  and the style site's `Start blank → poster opens a blank poster in the style's palette and
+fonts` (`e2e/styles-site/styles-site.spec.ts`).
+
 ### Design panel (Design and Slides)
 
 The left rail's **Design** panel (after Templates; a bottom tab on phones), shown when the
@@ -3259,7 +3492,7 @@ a picture fill keeps its colours`, `the colour map written out is what the expor
 the same every time, and is dropped when the sets change`, `a .glad file keeps a colour map
 of #rrggbb pairs and drops the rest`, `a neutral colour outside the roles follows the lightness
 curve and a vivid one stays`, `a text that met AA in the shown set meets it in the other`,
-`a gradient stays on one side and the text on it reads against every stop`, `a .glad file keeps its scheme, drops a malformed one and opens without one`. (`packages/artboard/src/export/html/scheme.test.ts`): `a website export
+  `a gradient stays on one side and the text on it reads against every stop`, `a .glad file keeps its scheme, drops a malformed one and opens without one`. (`packages/artboard/src/export/html/scheme.test.ts`): `a website export
 writes role colours as variables with both sets`, `the dark set applies by
 prefers-color-scheme and by data-theme, and a light choice wins over a dark system`, `SVG
 paint attributes become styles that use the variables`, `colours not tied to a role follow
@@ -3637,21 +3870,61 @@ round-trip through PowerPoint`.
 
 ### Remove Background (Slides P3)
 
-- **Picture Tools › Remove Background** (the picture toolbar and its menu): a dialog with
-  the picture on a checkerboard, the colour to remove (its corners' to start with; a click
-  on the picture picks another), a tolerance, and Only Where It Touches The Edges (on: a
-  subject in the background colour keeps its inside). Pixels just past the tolerance
-  beside removed ones fade, so the cut is not jagged. Apply replaces the picture with a
-  transparent PNG (one undo step); pictures from other sites that the browser will not
-  let us read say so. The dialog works on, and Apply saves, the picture at most 2048 px
-  on its longer side (a larger one is scaled down, as PowerPoint compresses pictures),
-  so every change previews at once. Its pixels are kept only while the dialog is open;
-  a picture that arrives after it closed is dropped.
+- **One dialog for every editor** (owner decision, 2026-11-02): `@gladoffice/cutout`
+  (`packages/cutout`). An editor calls `openRemoveBackground({ src, lang, signal })` with
+  the picture (a URL or its bytes) and a getter for the UI language; it resolves with
+  `{ dataUrl, pixels }` (a transparent PNG and its `ImageData`) on Apply and `null` on
+  Cancel, Escape, a click outside or the editor's abort. The editor applies the result
+  through its own undoable change. The dialog, its strings (21 languages, its own
+  dictionaries) and both methods load on first use. This branch wires the artboard
+  editors (Design, Slides and the others that share it); Docs, PDF and Sheets follow
+  (TODO.md).
+- **Opening it:** Picture Tools › Remove Background (the picture toolbar and its menu)
+  and the picture's right-click menu.
+- **The dialog:** a segmented choice at the top, **One-click remove** (the default) and
+  **By color**; the original picture on the left and the result on a checkerboard on the
+  right; Apply and Cancel. Apply replaces the picture with the transparent PNG (one undo
+  step); pictures from other sites that the browser will not let us read say so. The
+  dialog works on, and Apply saves, the picture at most 2048 px on its longer side (a
+  larger one is scaled down, as PowerPoint compresses pictures), so every change
+  previews at once. Its pixels are kept only while the dialog is open; a picture or a
+  result that arrives after it closed is dropped.
+- **One-click remove** starts by itself when the dialog opens: U²-Net small (`u2netp`,
+  fp16 weights, 2.4 MB) finds the subject and everything else becomes transparent. It
+  runs in a Web Worker with onnxruntime-web (1.31.1), on WebGPU when the device has a
+  hardware adapter, else WebAssembly (also when WebGPU fails). The model and the runtime
+  download on first use from our own origin (architecture.md, Heavy files on use); the
+  first time the dialog says "Downloads about 5 MB, once" (7 MB once the worker reports the
+  WebGPU runtime, which is bigger) with a progress bar, then "Finding the subject…". Offline after
+  that. Processing: the picture is resized to 320 × 320 (area-averaged), divided by its
+  largest value and normalised with ImageNet's mean and deviation (rembg's
+  preprocessing); the first output is stretched to 0–1, scaled back to the picture with
+  bilinear sampling, feathered by a pixel per 640 px of the longer side, snapped below 2 %
+  and above 98 %, and multiplies the picture's alpha. A device where it cannot run says
+  so and points to By color.
+- **By color:** the colour to remove (the corners' to start with; a click on either
+  picture picks another), a tolerance, and Only Where It Touches The Edges (on: a subject
+  in the background colour keeps its inside). Pixels just past the tolerance beside
+  removed ones fade, so the cut is not jagged.
 - **PowerPoint:** the cut-out picture saves as that PNG (PowerPoint's own background
   removal is not written).
-- **Acceptance:** `clears the background from the edges, keeping the subject and its
-inside`, `a cut-out picture saves as its transparent PNG`, `remove background makes a
-transparent picture` (E2E), `a picture that loads after the dialog closed is not read`.
+- **Acceptance:** (`packages/cutout/tests`) `clears the background from the edges, keeping
+the subject and its inside`, `everywhere clears every close pixel`, `resamples by area when
+shrinking and bilinearly when growing`, `feeds the model a 320 × 320 planar tensor
+normalised as U²-Net expects`, `turns the saliency map into a mask the size of the
+picture, clear background and solid subject`, `feathers by a box blur and leaves a flat
+mask alone`, `applies the mask to the picture alpha, keeping colours`, `reports the
+download, then answers with a mask the size of the picture`, `reports a failure and opens
+again on the next request`, `downloads a file in pieces and joins them, counting bytes`,
+  `never takes the host fallback page or an error for a file`, `a picture that loads after
+the dialog closed is not read`, `one-click remove is the default and starts at once, then
+Apply hands back the cut-out`, `By color removes the corner colour without the model, and
+Cancel gives nothing`, `says so when one-click remove cannot run`;
+  (`packages/artboard`) `applies the cut-out picture as one undoable change`, `a cancelled
+dialog changes nothing, and one the editor closes is aborted`; (`packages/pptx-artboard`) `a
+cut-out picture saves as its transparent PNG`; (E2E, `e2e/web/remove-background.spec.ts`, Chromium) `one-click
+remove makes the background transparent and undo restores the picture`, `remove background
+by color makes a transparent picture` (`e2e/web/slides-editing.spec.ts`).
 
 ### SmartArt (Slides P3)
 
@@ -4422,6 +4695,73 @@ pins' scroll length in CSS`, `the runtime reads the scale back from the laid-out
   - **Light and dark** (owner decision, 2026-10-28): a website's and an app's pages carry
     both colour schemes, follow the visitor's system and have a small toggle (Light and dark
     colours, above).
+  - **Semantic boxes and links** (owner decision, 2026-11-02;
+    `packages/artboard/src/export/html/semantic.ts`). The editor keeps editing a layout frame,
+    its ground shape and its texts (Layout frames, below; no template or data change); the
+    export of a page laid out by CSS (auto layout, without Exact layout) writes them as the
+    web writes buttons and cards. SVG is kept for what CSS cannot draw as well.
+    - **Plain shapes are CSS.** A shape whose outline CSS draws as the canvas does — a
+      rectangle, a rounded rectangle (round corners in px, `roundedRectRadius`: 12 % of its shorter side, or what its handle sets; never stretched with the box), a pill, a
+      circle or ellipse — with a solid colour, a linear or radial gradient (its direction and
+      length as the canvas stretches it over the box) or a tiled texture, a solid border of any
+      width and a plain outer shadow, is a `div` with `background`, `border-radius` and
+      `box-shadow`: the border is a ring of two box shadows centred on the outline, as the
+      canvas strokes it (half inside, half outside, no change to the layout); the shadow is the
+      canvas's drop shadow (same offset, blur and colour). Its parts (a hover fill, tiles) stay
+      inside it. A straight line (at any angle: its element turns it), solid, with plain ends
+      and no arrowheads, is a `div` of the line's colour placed where the canvas draws the
+      stroke.
+      **Kept as SVG:** freeform and preset outlines (stars, blobs, tickets, arrows…), dashed or
+      dotted, hand-drawn, compound or gradient borders, bevels, patterns, inner and
+      perspective shadows, a stretched picture fill, a shape or line that morphs or draws on
+      (its stroke is what moves), arrowheads, connectors, and every picture cut to a shape.
+    - **A frame draws its own ground.** A layout frame whose ground (`groundOf`) is such a
+      plain shape carries the ground's look as CSS on its own element (fill, corner radius,
+      border, shadow; the ground's opacity as the colours' alpha); the ground's element is
+      left out. The ground's effects play on the frame (unless the frame has effects of its
+      own, which win), and the hover fill it drew for its label is drawn inside the frame,
+      under the label, in the frame's corners. Not for a frame that collapses into a menu or
+      shows as an accordion at a breakpoint, a ground with breakpoint overrides, links, a
+      texture or a rotation, or with opacity under 1 and a gradient or a shadow; those keep
+      the ground as its own element (a `div` when it is plain).
+    - **A button is one link.** A layout frame with a ground, at most 160 px tall, whose only
+      text is a link's (a label, or an icon, with the link; a link on the ground; or both, to the same place) is the
+      `<a>` itself: its whole
+      box is clickable, it is the one stop for the keyboard, and its label inside is a plain
+      element. A frame holding more texts (a card with a title and a "Read more" link) keeps
+      its link where it is. An external link opens in a new tab with `rel="noopener
+      noreferrer"`. A link around links (motion.md, 9.21) keeps the inner links and is not
+      keyboard focusable itself (no nested interactive elements); it follows a click outside
+      the inner links.
+    - **Every link shows hover and focus, on itself.** A hover effect of a button, of its label
+      or of its ground listens on the button's `<a>` (its pointer and focus events), so the
+      whole button answers. A link with no hover effect and no nav state of its own gets a
+      default by kind (`gl-ht`, `gl-hb`, `gl-hc`; `LINK_CSS`), shown on `:hover` and
+      `:focus-visible`, never lowering a text's contrast in either scheme: a text link (and a
+      mail or phone link) is underlined (0.07 em, 0.2 em below the baseline), and so is a link
+      on a run of text inside a sentence (`a[data-run]`, `gl-hr`, inline) unless its text has a
+      hover of its own; a button's fill
+      takes 12 % of the lightness opposite its label's (`oklch(from <label> calc(1 - l) 0 h)`:
+      a light label darkens the fill, a dark one lightens it), under the label; a picture or a card lifts 3 px (under reduced motion it brightens instead, without
+      moving). A collapsed menu's links are underlined too. The browser's own focus ring stays.
+    - Acceptance (`packages/artboard/src/export/html/semantic.test.ts`): `a plain rounded
+rectangle exports as a div with CSS and no SVG`, `a freeform shape keeps its SVG`, `a
+straight line exports as a div where the canvas draws it`, `a frame's plain ground is CSS on
+the frame and its element is left out`, `a gradient ground keeps the canvas's direction on a
+wide box`, `the ground's entrance plays on the frame`, `a button's label link becomes the
+frame's link`, `the button's hover effects listen on its link`, `a card with several texts
+keeps its inner link`, `a link without a hover of its own gets its kind's default`, `a link
+on a run of text gets the text-link hover, inline in its sentence`, `a link
+with a hover of its own gets no default`, `an external link opens a new tab without the
+referrer`; E2E (`e2e/web/semantic-export.spec.ts`, Chromium): `editing a button's label and
+ground colour exports one link that carries both, with no SVG`.
+  - **Still when idle** (owner decision, 2026-11-02; docs/spec/motion.md, 1.5): entrances,
+    scroll effects and hovers play; once the page is still nothing keeps moving. A loop plays
+    a few periods and rests (motion.md, 1.5, Loops are bounded); on a website a loop starts
+    when its element first comes into view. A long single pass (a 14 s Ken Burns) plays once
+    and rests, with no pause toggle; the toggle is only written for motion that never ends.
+    A picture's zoom moves the picture inside its frame, and a section's fading ground
+    picture fades to the colour designed behind it (motion.md, 2.4).
 - **Present** (owner request, 2026-10-21; motion.md §6.9). Present (the top bar,
   Ctrl/⌘+Alt+P, the command palette, the canvas menu) on a website shows its HTML
   export full screen, and it behaves as the exported files do in a browser: it scrolls,
@@ -4677,14 +5017,14 @@ line sits in the gap between the children the pointer falls between`, `a row's i
 line spans the row's height`, `a wrapping row picks the line under the pointer`, `a
 right-to-left row counts from the right`, `hidden, absolute and dragged children are
 skipped`, `before the first and after the last child the line sits half a gap outside`;
-(`components/responsive/ops.test.ts`) `dropping at an index reorders at desktop and writes
+  (`components/responsive/ops.test.ts`) `dropping at an index reorders at desktop and writes
 order at a breakpoint`, `a drop on its own place changes nothing`, `ignoring auto layout
 places the child absolute at the drop point`, `moving out of a frame goes into the parent's
 flow or absolute at the drop point`; (`components/responsive/frame.test.ts`) `the ground is
 the one absolute shape or picture covering the frame behind the flow`, `no ground when
 none or two cover the frame`, `corner radius is written as rect or rounded-rect`,
-`editing the ground through the frame writes the ground in one step`; E2E
-(`e2e/web/layout-frames.spec.ts`, Chromium): `dragging a card to the first place in a row
+  `editing the ground through the frame writes the ground in one step`; E2E
+  (`e2e/web/layout-frames.spec.ts`, Chromium): `dragging a card to the first place in a row
 shows the insertion line and reorders`, `a layout frame's background is edited through the
 frame`, `remove auto layout keeps every child in place`, `editing text in a layout frame
 grows the frame as you type`.

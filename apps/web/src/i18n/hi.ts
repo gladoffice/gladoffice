@@ -154,6 +154,10 @@ export default {
   openNamedFailed: '“{name}” नहीं खुल सका: {error}',
   openFailed: 'फ़ाइल नहीं खुल सकी: {error}',
   readFailed: '“{name}” पढ़ा नहीं जा सका: {error}',
+  convertToPdfUnsupported:
+    '“{name}” को PDF में नहीं बदला जा सकता: यह Word, Excel या PowerPoint फ़ाइल नहीं है।',
+  convertToPdfFailed: '“{name}” को PDF में नहीं बदला जा सका: {error}',
+  convertToPdfTimeout: '“{name}” को PDF में बदलने में बहुत ज़्यादा समय लगा।',
   storageUnavailable: 'ब्राउज़र स्टोरेज उपलब्ध नहीं है: {error}',
   languageSaveFailed: 'यह ब्राउज़र भाषा का चुनाव सहेजने की अनुमति नहीं देता।',
   recoveryAvailable: '“{name}” की एक लोकल रिकवरी कॉपी उपलब्ध है।',
@@ -283,7 +287,9 @@ export default {
   footerAbout: 'परिचय',
   footerLicenses: 'लाइसेंस',
   footerStyles: 'स्टाइल',
-  offlineFiles: 'पुराने फ़ॉर्मेट और टेक्स्ट की पहचान के लिए ऑफ़लाइन फ़ाइलें: {size}',
+  opensInNewTab: 'नए टैब में खुलता है',
+  offlineFiles:
+    'पुराने फ़ॉर्मेट, टेक्स्ट की पहचान और बैकग्राउंड हटाने के लिए ऑफ़लाइन फ़ाइलें: {size}',
   removeOfflineFiles: 'हटाएँ',
   installApp: 'ऐप इंस्टॉल करें',
   installTitle: 'GladOffice इंस्टॉल करें',

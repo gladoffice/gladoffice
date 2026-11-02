@@ -166,14 +166,16 @@ const LINKS = {
 }
 
 /** the status's menu over the page's occasion state (today's, All Saints' Day) */
-async function menu(bar = false) {
+async function menu() {
   await page({ key: '1101' }, '', true)
-  render(OccasionMenu, { lang: 'en', strings: occasionStrings(en), links: LINKS, bar })
+  render(OccasionMenu, { lang: 'en', strings: occasionStrings(en), links: LINKS })
   await waitFor(() => expect(occasion.ready).toBe(true))
   return screen.getByRole('link', { name: /Occasion templates — open the calendar$/ })
 }
 const itemNames = () =>
-  screen.getAllByRole('menuitem', { hidden: true }).map((el) => el.textContent!.trim())
+  screen
+    .getAllByRole('menuitem', { hidden: true })
+    .map((el) => el.getAttribute('aria-label') ?? el.textContent!.trim())
 
 describe('the menu', () => {
   it('the menu offers the items that apply in each state', async () => {
@@ -186,8 +188,8 @@ describe('the menu', () => {
     expect(itemNames()).toEqual([
       'Use the default look (no occasion)',
       'Calendar: choose another occasion’s template',
-      expect.stringMatching(/^Preview in GladOffice\s+“All Saints’ Day” website template/),
-      expect.stringMatching(/^Use in GladOffice\s+“All Saints’ Day” website template/),
+      'Preview the “All Saints’ Day” website template in GladOffice (opens in a new tab)',
+      'Use the “All Saints’ Day” website template in GladOffice (opens in a new tab)',
       'Style of this template: Adire',
     ])
     const items = screen.getAllByRole('menuitem', { hidden: true })
@@ -236,13 +238,6 @@ describe('the menu', () => {
     expect(link.textContent!.trim()).toBe('Occasion templates — open the calendar')
     expect(link.classList.contains('icon-only')).toBe(true)
     occasion.backToToday()
-    cleanup()
-    // in the top bar: the icon alone, the status as the menu's first line
-    const bar = await menu(true)
-    expect(bar.textContent!.trim()).toBe('Occasion templates — open the calendar')
-    expect(document.querySelector('.occasion-head')!.textContent).toBe(
-      'Using today’s template “All Saints’ Day”',
-    )
   })
 
   it('the menu opens on keyboard focus and the arrow keys, Home and End move between its items, Escape closes it', async () => {

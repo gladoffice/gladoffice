@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * What the editor shows for names the app stores in English (docs/spec/i18n.md,
- * Dictionaries): presets, parameters, roles, keys, and the default track names.
+ * Dictionaries): presets, parameters, roles, keys, the default track names and the
+ * standard part names of library pieces.
  */
 import type {
   InstrumentPreset,
@@ -12,7 +13,7 @@ import type {
   TrackRole,
 } from '@gladoffice/music-core'
 import type { Params } from '@gladoffice/i18n'
-import { translate, type MusicKey, type MusicStrings } from './strings'
+import { en, translate, type MusicKey, type MusicStrings } from './strings'
 
 /** Major keys around the circle of fifths, then minor keys. */
 const TONICS_MAJOR = ['C', 'G', 'D', 'A', 'E', 'B', 'F#', 'Db', 'Ab', 'Eb', 'Bb', 'F']
@@ -51,9 +52,147 @@ const DEFAULT_NAMES: Record<string, MusicKey> = {
   Snare: 'track_snare',
   Hat: 'track_hat',
 }
+/** The standard part names library pieces give their tracks (music.md, Tracks in the panel). */
+const PART_NAMES: Record<string, MusicKey> = {
+  Violin: 'part_violin',
+  Viola: 'part_viola',
+  Cello: 'part_cello',
+  'Double bass': 'part_doubleBass',
+  Flute: 'part_flute',
+  Piccolo: 'part_piccolo',
+  Oboe: 'part_oboe',
+  'English horn': 'part_englishHorn',
+  Clarinet: 'part_clarinet',
+  'Bass clarinet': 'part_bassClarinet',
+  'Basset horn': 'part_bassetHorn',
+  Bassoon: 'part_bassoon',
+  Contrabassoon: 'part_contrabassoon',
+  Horn: 'part_horn',
+  Trumpet: 'part_trumpet',
+  Trombone: 'part_trombone',
+  'Alto trombone': 'part_altoTrombone',
+  'Tenor trombone': 'part_tenorTrombone',
+  'Bass trombone': 'part_bassTrombone',
+  Tuba: 'part_tuba',
+  Timpani: 'part_timpani',
+  Percussion: 'part_percussion',
+  Triangle: 'part_triangle',
+  Cymbals: 'part_cymbals',
+  'Bass drum': 'part_bassDrum',
+  'Snare drum': 'part_snareDrum',
+  Tambourine: 'part_tambourine',
+  Castanets: 'part_castanets',
+  'Tom-toms': 'part_tomToms',
+  Xylophone: 'part_xylophone',
+  Glockenspiel: 'part_glockenspiel',
+  Celesta: 'part_celesta',
+  Harp: 'part_harp',
+  Piano: 'part_piano',
+  Harpsichord: 'part_harpsichord',
+  Organ: 'part_organ',
+  Guitar: 'part_guitar',
+  Continuo: 'part_continuo',
+  'Solo violin': 'part_soloViolin',
+  'Solo cello': 'part_soloCello',
+  Voice: 'part_voice',
+  Soprano: 'part_soprano',
+  Alto: 'part_alto',
+  Tenor: 'part_tenor',
+  'Soprano and alto': 'part_sopranoAlto',
+  'Tenor and bass': 'part_tenorBass',
+  Chords: 'part_chords',
+  Primo: 'part_primo',
+  Secondo: 'part_secondo',
+  'Right hand': 'part_rightHand',
+  'Left hand': 'part_leftHand',
+  Pedal: 'part_pedal',
+}
+/**
+ * The instrument names library tracks are renamed to after re-orchestration (music-library.md,
+ * Track names after re-orchestration): each is its preset's English label, shown as that label.
+ */
+const INSTRUMENT_NAMES: Record<string, MusicKey> = Object.fromEntries(
+  (
+    [
+      'epiano',
+      'musicBox',
+      'vibraphone',
+      'marimba',
+      'steelpan',
+      'accordion',
+      'bandoneon',
+      'banjo',
+      'mandolin',
+      'ukulele',
+      'oud',
+      'kora',
+      'charango',
+      'sitar',
+      'koto',
+      'guzheng',
+      'pipa',
+      'stringSection',
+      'erhu',
+      'fiddle',
+      'dizi',
+      'shakuhachi',
+      'quena',
+      'ney',
+      'saxophone',
+      'harmonica',
+      'brassSection',
+      'bagpipe',
+      'sawLead',
+      'supersaw',
+      'choir',
+      'clap',
+      'shaker',
+      'toms',
+      'crash',
+      'ride',
+      'cowbell',
+      'woodblock',
+      'congas',
+      'bongos',
+      'djembe',
+      'cajon',
+      'tabla',
+      'taiko',
+      'gong',
+    ] as const
+  ).map((preset) => [en[`preset_${preset}`], `preset_${preset}` as MusicKey]),
+)
+/** A part's staff: "Harp right hand", "Primo left hand", "Organ pedal". */
+const STAVES: Record<string, MusicKey> = {
+  'right hand': 'part_ofRightHand',
+  'left hand': 'part_ofLeftHand',
+  pedal: 'part_ofPedal',
+}
+const NUMBERED = /^(.+?)((?: (?:[IVX]+|\d+))(?:, (?:[IVX]+|\d+))*)$/
+
+/** A listed name, translated, with its part numbers ("Violin II", "Right hand 2"); else undefined. */
+function partName(name: string, track: Track, strings: MusicStrings): string | undefined {
+  // "Bass" is the bass line of a new score, or a bass voice on a choir
+  if (name === 'Bass')
+    return translate(strings, track.instrument.preset === 'choir' ? 'part_bassVoice' : 'track_bass')
+  const key = DEFAULT_NAMES[name] ?? PART_NAMES[name] ?? INSTRUMENT_NAMES[name]
+  if (key) return translate(strings, key)
+  const numbered = NUMBERED.exec(name)
+  if (numbered) {
+    const base = partName(numbered[1]!, track, strings)
+    return base && base + numbered[2]
+  }
+  const staff = /^(.+) (right hand|left hand|pedal)$/.exec(name)
+  if (staff) {
+    const part = partName(staff[1]!, track, strings)
+    return part && translate(strings, STAVES[staff[2]!]!, { part })
+  }
+  return undefined
+}
+
+/** What the editor shows for a track: listed names translated, any other name as stored. */
 export function trackName(track: Track, strings: MusicStrings): string {
-  const key = DEFAULT_NAMES[track.name]
-  return key ? translate(strings, key) : track.name
+  return partName(track.name, track, strings) ?? track.name
 }
 
 /** The same localized check explanation for the issue count and the affected bar. */

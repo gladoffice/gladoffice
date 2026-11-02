@@ -1,0 +1,222 @@
+// SPDX-License-Identifier: Apache-2.0
+// @vitest-environment jsdom
+// Semantic boxes and links (docs/spec/editors.md, Website & App design, Semantic boxes and links)
+import { describe, expect, it } from 'vitest'
+import type { ArtboardDocument, AutoLayout, CanvasElement, ElementAnimation } from '../../types'
+import { createDocument, createImage, createLine, createShape, createText } from '../../utils/factory'
+import { buildHtmlFiles } from './bundle'
+import { gradientCss } from './semantic'
+
+const al = (more: Partial<AutoLayout> = {}): AutoLayout => ({
+  direction: 'column',
+  gap: 0,
+  padding: { t: 20, r: 16, b: 20, l: 16 },
+  align: 'start',
+  justify: 'start',
+  ...more,
+})
+
+function site(elements: CanvasElement[]): ArtboardDocument {
+  const doc = createDocument({ name: 'Site', width: 1440, height: 900 })
+  doc.kind = 'site'
+  doc.pages.push({ ...doc.pages[0]!, id: 'two', elements: [] })
+  doc.pages[0]!.elements = elements
+  doc.pages[0]!.autoLayout = al({ padding: { t: 0, r: 0, b: 0, l: 0 } })
+  return doc
+}
+
+const fx = (effect: string, trigger: ElementAnimation['trigger'] = 'auto'): ElementAnimation =>
+  ({ effect, duration: 500, delay: 0, trigger, order: 0 }) as ElementAnimation
+
+const frame = (children: CanvasElement[], more: object = {}): CanvasElement =>
+  ({
+    id: 'btn',
+    type: 'group',
+    x: 0,
+    y: 0,
+    width: 300,
+    height: 60,
+    rotation: 0,
+    opacity: 1,
+    autoLayout: al(),
+    children,
+    ...more,
+  }) as never
+
+const ground = (more: object = {}) => ({
+  ...createShape({ id: 'bg', x: 0, y: 0, width: 300, height: 60, shapeId: 'rounded-rect', fill: '#173c47' }),
+  layout: { absolute: true, constraints: { h: 'left-right' as const, v: 'top-bottom' as const } },
+  ...more,
+})
+
+const label = (more: object = {}) =>
+  createText({ id: 'label', x: 16, y: 20, width: 268, height: 20, text: 'Discover', color: '#ffffff', link: { page: 'two' }, ...more })
+
+function exported(doc: ArtboardDocument) {
+  const html = buildHtmlFiles(doc, 'site').get('index.html') as string
+  const dom = new DOMParser().parseFromString(html, 'text/html')
+  const timeline = JSON.parse(/var TIMELINE = (.*);\n/.exec(html)![1]!)
+  return { html, dom, timeline, el: (id: string) => dom.querySelector<HTMLElement>(`[data-el-id="${id}"]`) }
+}
+
+describe('semantic boxes and links', () => {
+  it('a plain rounded rectangle exports as a div with CSS and no SVG', () => {
+    const shape = createShape({ id: 'card', shapeId: 'rounded-rect', fill: '#ff0000', stroke: '#0000ff', strokeWidth: 4, shadow: { x: 0, y: 4, blur: 12, color: 'rgba(0,0,0,0.3)' } })
+    const { el } = exported(site([shape]))
+    const n = el('card')!
+    expect(n.querySelector('svg')).toBeNull()
+    const box = n.querySelector<HTMLElement>(':scope > div')!
+    // round corners, 12 % of the shorter side
+    expect(box.style.borderRadius).toBe('24px')
+    expect(box.style.backgroundColor).toBe('rgb(255, 0, 0)')
+    // the border as a ring centred on the outline, then the drop shadow
+    expect(box.style.boxShadow).toContain('inset 0 0 0 2px #0000ff, 0 0 0 2px #0000ff')
+    expect(box.style.boxShadow).toContain('0px 4px 12px rgba(0,0,0,0.3)')
+  })
+
+  it('a freeform shape keeps its SVG', () => {
+    const star = createShape({ id: 'star', shapeId: 'star-5' })
+    const dashed = createShape({ id: 'dash', shapeId: 'rect', strokeWidth: 2, stroke: '#000', strokeStyle: 'dashed' })
+    const { el } = exported(site([star, dashed]))
+    expect(el('star')!.querySelector('svg')).not.toBeNull()
+    expect(el('dash')!.querySelector('svg')).not.toBeNull()
+  })
+
+  it('a straight line exports as a div where the canvas draws it', () => {
+    const rule = createLine({ id: 'rule', width: 400, height: 2, strokeWidth: 4, stroke: '#f2ba66' })
+    const { el } = exported(site([rule]))
+    const n = el('rule')!
+    expect(n.querySelector('svg')).toBeNull()
+    const bar = n.querySelector<HTMLElement>('[data-line]')!
+    // the box is 6 px tall as drawn (the stroke and a pixel each side): the stroke its middle 4
+    expect(bar.style.top).toBe('16.6667%')
+    expect(bar.style.height).toBe('66.6667%')
+    expect(bar.style.background).toBe('rgb(242, 186, 102)')
+  })
+
+  it("a frame's plain ground is CSS on the frame and its element is left out", () => {
+    const { el } = exported(site([frame([ground(), label()])]))
+    expect(el('bg')).toBeNull()
+    const f = el('btn')!
+    expect(f.style.backgroundColor).toBe('rgb(23, 60, 71)')
+    expect(f.style.borderRadius).toBe('7.2px')
+    expect(f.querySelector('svg')).toBeNull()
+  })
+
+  it("a gradient ground keeps the canvas's direction on a wide box", () => {
+    // 90°: left to right whatever the box
+    expect(gradientCss({ type: 'linear', angle: 90, stops: [{ offset: 0, color: '#000' }, { offset: 1, color: '#fff' }] }, 400, 100)).toBe(
+      'linear-gradient(90deg, #000 0%, #fff 100%)',
+    )
+    // 45° on a 400 × 100 box: the canvas sets it in the unit square (one unit long, the square's
+    // diagonal √2) and stretches it, so the CSS angle is steeper and the stops lie inside
+    const css = gradientCss({ type: 'linear', angle: 45, stops: [{ offset: 0, color: '#000' }, { offset: 1, color: '#fff' }] }, 400, 100)
+    expect(css).toBe('linear-gradient(14.04deg, #000 14.64%, #fff 85.36%)')
+    expect(gradientCss({ type: 'radial', angle: 0, stops: [{ offset: 0, color: '#000' }, { offset: 1, color: '#fff' }] }, 400, 100)).toBe(
+      'radial-gradient(50% 50% at 50% 50%, #000 0%, #fff 100%)',
+    )
+  })
+
+  it("the ground's entrance plays on the frame", () => {
+    const { timeline } = exported(site([frame([ground({ animation: fx('fade') }), label()])]))
+    expect(timeline.auto.map((s: { id: string }) => s.id)).toEqual(['btn'])
+    // a frame with an entrance of its own keeps it; the ground's is left out
+    const own = exported(site([frame([ground({ animation: fx('fade') }), label()], { animation: fx('rise') })]))
+    expect(own.timeline.auto.map((s: { id: string; effect: string }) => `${s.id}:${s.effect}`)).toEqual(['btn:rise'])
+  })
+
+  it("a button's label link becomes the frame's link", () => {
+    const { el, dom } = exported(site([frame([ground(), label()])]))
+    const a = el('btn')!
+    expect(a.tagName).toBe('A')
+    expect(a.getAttribute('href')).toBe('page-2.html')
+    expect(el('label')!.tagName).toBe('DIV')
+    expect(el('label')!.hasAttribute('href')).toBe(false)
+    expect(dom.querySelectorAll('a[href]')).toHaveLength(1)
+    // a link on the ground is the frame's too
+    const onGround = exported(site([frame([ground({ link: { page: 'two' } }), label({ link: undefined })])]))
+    expect(onGround.el('btn')!.tagName).toBe('A')
+    // and with the label linking to the same place: one link, no link inside it
+    const both = exported(site([frame([ground({ link: { page: 'two' } }), label()])]))
+    expect(both.el('btn')!.tagName).toBe('A')
+    expect(both.el('btn')!.querySelectorAll('a')).toHaveLength(0)
+    expect(both.el('bg')).toBeNull()
+  })
+
+  it("the button's hover effects listen on its link", () => {
+    const { timeline, el } = exported(site([frame([ground(), label({ animations: [fx('hover-fill', 'hover')] })])]))
+    expect(timeline.hover[0].id).toBe('label')
+    expect(timeline.hover[0].on).toEqual(['btn'])
+    // the fill it slides in is drawn inside the frame, under its content
+    const part = el('btn')!.firstElementChild as HTMLElement
+    expect(part.getAttribute('data-motion-part')).toBe('hover-fill')
+    expect(part.getAttribute('data-for')).toBe('label')
+    // in the ground's colours in either scheme
+    expect(part.getAttribute('data-scheme-owner')).toBe('bg')
+    // the button has a hover of its own: no default
+    expect(el('btn')!.className).not.toMatch(/gl-h/)
+  })
+
+  it('a card with several texts keeps its inner link', () => {
+    const title = createText({ id: 'title', x: 16, y: 0, width: 268, height: 20, text: 'Our rooms' })
+    const { el } = exported(site([frame([ground(), title, label()], { height: 120 })]))
+    expect(el('btn')!.tagName).toBe('DIV')
+    expect(el('label')!.tagName).toBe('A')
+  })
+
+  it("a link without a hover of its own gets its kind's default", () => {
+    const text = createText({ id: 'nav', text: 'About', link: { page: 'two' } })
+    const pic = createShape({ id: 'pic', shapeId: 'star-5', link: { page: 'two' } })
+    const { el, html } = exported(site([text, pic, frame([ground(), label()])]))
+    expect(el('nav')!.classList.contains('gl-ht')).toBe(true)
+    expect(el('pic')!.classList.contains('gl-hc')).toBe(true)
+    expect(el('btn')!.classList.contains('gl-hb')).toBe(true)
+    // the button's tint is its label's colour
+    expect(el('btn')!.style.getPropertyValue('--gl-ink')).toBe('#ffffff')
+    expect(html).toContain('.gl-ht:is(:hover,:focus-visible)')
+  })
+
+  it('a link with a hover of its own gets no default', () => {
+    const text = createText({ id: 'nav', text: 'About', link: { page: 'two' }, animations: [fx('hover-lift', 'hover')] })
+    const { el } = exported(site([text]))
+    expect(el('nav')!.className).not.toMatch(/gl-h/)
+  })
+
+  it('an external link opens a new tab without the referrer', () => {
+    const text = createText({ id: 'out', text: 'Shop', link: { url: 'https://example.com' } })
+    const { el } = exported(site([text]))
+    expect(el('out')!.getAttribute('target')).toBe('_blank')
+    expect(el('out')!.getAttribute('rel')).toBe('noopener noreferrer')
+  })
+
+  it('a fading picture that is a section\'s ground fades to the colour designed behind it', () => {
+    const photo = {
+      ...createImage({ id: 'photo', x: 0, y: 0, width: 1440, height: 600 }),
+      layout: { absolute: true, constraints: { h: 'left-right' as const, v: 'top-bottom' as const } },
+      animation: { effect: 'scroll-fade', duration: 1000, delay: 0, trigger: 'scroll', order: 0 } as ElementAnimation,
+    }
+    const title = createText({ id: 'title', x: 80, y: 80, width: 600, height: 60, text: 'One night' })
+    const doc = site([frame([photo, title], { id: 'hero', width: 1440, height: 600 })])
+    doc.pages[0]!.background = '#100d10'
+    const { el } = exported(doc)
+    expect(el('hero')!.style.backgroundColor).toBe('rgb(16, 13, 16)')
+    // with a scrim over the picture, the same
+    const scrim = { ...createShape({ id: 'scrim', x: 0, y: 0, width: 1440, height: 600 }), layout: photo.layout }
+    const doc2 = site([frame([photo, scrim, title], { id: 'hero', width: 1440, height: 600 })])
+    doc2.pages[0]!.background = '#100d10'
+    expect(exported(doc2).el('hero')!.style.backgroundColor).toBe('rgb(16, 13, 16)')
+  })
+
+  it('a link on a run of text gets the text-link hover, inline in its sentence', () => {
+    const text = createText({ id: 'contact', text: 'Write to hello@example.com today' })
+    ;(text as unknown as Record<string, unknown>).paragraphs = [
+      { runs: [{ text: 'Write to ' }, { text: 'hello@example.com', href: 'mailto:hello@example.com' }, { text: ' today' }] },
+    ]
+    const { el, html } = exported(site([text]))
+    const run = el('contact')!.querySelector<HTMLElement>('a[data-run]')!
+    expect(run.getAttribute('href')).toBe('mailto:hello@example.com')
+    expect(run.style.display).toBe('inline')
+    expect(run.classList.contains('gl-hr')).toBe(true)
+    expect(html).toContain('.gl-hr:is(:hover,:focus-visible)')
+  })
+})

@@ -287,6 +287,33 @@ check`) on the templates whose text boxes changed size.
 Acceptance: the first-edit sweep (`utils/edit-sweep.test.ts`, run with `EDIT_SWEEP=<file of
 template ids>`): `a colour-only edit moves nothing` on every page of real templates.
 
+### Full-width sections fill (`packages/templates/tools/fill-full-width.mjs`)
+
+A full-width section fills its parent (owner, 2026-11-02). In a website, an in-flow child of an auto-layout
+column that is exactly as wide as the design (`width === doc.width`) is `layout.width: 'fill'`,
+not `fixed`: a fixed one stops at the design width on a wider screen (a band, a picture, a
+ground) while its fill siblings span it. Below the design width the two are the same (a fixed
+box is capped at its parent's content box), so the change only shows above it.
+
+The tool changes `fixed` to `fill` only where that cannot move anything at the design width:
+the parent is a column, not wrapping and not hugging, its content box (width minus side padding)
+is the element's width, the element has no side margins and is not pinned `stay`, and at every
+website breakpoint that inherits the width the margins stay zero and the parent stays a
+column. A breakpoint that gave the element its own `width` while inheriting `fixed` gets
+`layout.width: 'fixed'` of its own. Apps are left alone (owner, 2026-11-02): an app shows in
+a centred phone-width column, and filling that wider column moved its content off centre.
+Everything else is listed with a reason (`parent-row`, `parent-padded`, `margins`, …) and left
+alone. It edits only those fields in the JSON text; every other byte stays.
+
+The validator warns (`full-width-fixed`) about every element the tool would change, so new
+templates do not bring the problem back. Acceptance (`tools/fill-full-width.test.mjs`): `a
+full-width fixed section in an unpadded column becomes fill, nothing else changes`, `skips a
+full-width section whose parent pads it`, `skips a full-width section with side margins, on the
+design or at a breakpoint`, `skips a full-width child of a row`, `an app is left alone: it shows in a phone-width
+column, centred (owner, 2026-11-02)`, `is idempotent: a second run finds nothing and changes
+nothing`; `src/layout-validate.test.ts`: `warns about a full-width section fixed at the design
+width in an auto-layout column`.
+
 ### PPTX, PDF, PNG, thumbnails
 
 They read the stored geometry: the desktop design. They ignore `autoLayout`, `layout` and
@@ -467,7 +494,9 @@ flex-wrap; align-items; justify-content` (`start`/`end` as `flex-start`/`flex-en
     instead of overflowing); fill on the main axis
     `flex:grow 1 0; min-width:0`; hug `flex:none; width:auto` (text: `width:auto` in a
     row, its content box); cross fill `align-self:stretch`; `ratio` `height:auto;
-aspect-ratio:W/H`; text heights are `auto`; `margin`; `order`; a hug group with no
+aspect-ratio:W/H; min-height:0` (the ratio alone sets the height: without the zero floor a
+    stretched box grew to its content's automatic minimum, a 1,440 px square for a wave shape
+    whose drawing is a square view box, 2026-11-02); text heights are `auto`; `margin`; `order`; a hug group with no
     content in flow `height:auto; aspect-ratio:W/H` of its stored size (all lines:
     `height:Hpx`), its `min-height` a floor, as the engine (Sizing);
   - absolute child: `position:absolute` with `left`/`right`/`width` or percentages
@@ -496,10 +525,45 @@ designWidth), 1px)` for desktop display type and `breakpointSize/size px` below.
   block.
 - **QA rules** (QA run on feat/responsive-qa, 2026-10-23): on a phone every link is at least
   44 px tall (`:where(a.artboard-el, [data-href])`, weaker than any element's own rule, so a
-  link hidden on a phone stays hidden); a designed `minHeight` shrinks with the desktop
+  link hidden on a phone stays hidden; a button that is one link, a layout frame, is at least
+  44 px tall through its content box, `a.artboard-el>.al-in`, so its label needs no height of
+  its own and a taller design stays as tall); a designed `minHeight` shrinks with the desktop
   range's spacing (no empty bands at 1024); a fixed-width text in a row may shrink to its
   longest word before the row overflows (`flex: 0 1 auto; min-width: min-content`); text
   paints above the art it was set on (`z-index: 1`).
+- **Wider than designed** (owner, 2026-11-02): above the design width a page-level section's
+  ground and background span the window while its content keeps the design width, centred
+  (the standard full-bleed pattern). The frame that holds the content (the section, or the
+  first full-width frame inside it with side padding; frames without side padding are
+  full-bleed bands and pass this on to theirs) adds to each padded side half of what it is
+  wider than the design (`calc(padding + max(0px, calc(50% - half the design width)))`). A
+  side designed with no padding (a column set against the window's edge, as a hero's text
+  panel with its scrim) stays at the edge: the frame's flow children, which must all touch
+  that edge, grow towards it by the same amount and move their own content in by it, so their
+  grounds reach the edge and their content lines up with the other sections. A frame with no side
+  padding passes this on: its full-width children (bands) centre their own content, and a
+  narrower child placed from the start (or end) of the column takes the amount as extra
+  margin, so it lines up too. Absolute
+  children placed from a widened side move with the content; a ground covering its whole
+  frame spans it. Every amount is `max(0px, …)` of a box's own width, so at and below the
+  design width nothing moves (pixel-identical). Apps use the same rule in their desktop column
+  (their design width is the phone's). Acceptance (`flow.test.ts`): `wider than designed, a
+  section spans the window and its content stays centred at the design width`, `wider than
+  designed, a column set against an open edge grows to it and keeps its content in place`, `wider
+  than designed, a narrower child of a section with no side padding moves in with the centred
+  content`.
+- **Room below a growing section** (owner, 2026-11-02): a hugging group with a minimum height
+  and no bottom padding, whose design left room below its content, gets on desktop a bottom
+  padding of its top padding (at least 24 px, at most the room it was designed with), so when
+  a wide window grows its content past the minimum its last line keeps clear of the next
+  section; at the design width nothing moves (the minimum height still wins). Acceptance
+  (`flow.test.ts`): `a section that hugs past its minimum height keeps room below its last
+  line`.
+- **Grounds, plain shapes and buttons**: a frame's plain ground is CSS on the frame, plain
+  shapes and straight lines are `div`s with CSS, and a button is one `<a>` (docs/spec/editors.md,
+  Website & App design, Semantic boxes and links); this runs on the rendered page before the
+  flow restyling, so the copies a menu, an accordion or the call-to-action bar make are
+  semantic too.
 - **Pictures** in flow cover whatever box they get (`object-fit: cover`, the crop pan as
   `object-position`); a crop zoom and PowerPoint crops are not kept.
 - **Pictures cut to a shape** (`mask`, docs/spec/editors.md, Pictures cut to a shape)

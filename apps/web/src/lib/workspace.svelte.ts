@@ -127,6 +127,8 @@ export class Tab {
   autosaveTimer?: number
   loadingTimer?: number
   lastAutosaveError?: string
+  /** A new PDF made from these files (Home's PDF card took a drop); never recent files. */
+  sources?: OfficeFile[]
   /** A new document starts from this template (editors with a template library). */
   template?: string
   /** the language its preview chose (docs/spec/shell.md, Home › Templates › Preview language) */
@@ -1019,6 +1021,7 @@ function initialize(tab: Tab, port: MessagePort): void {
       ...(tab.template && !tab.file ? { template: tab.template } : {}),
       ...(tab.template && tab.templateLang && !tab.file ? { templateLang: tab.templateLang } : {}),
       ...(tab.blank && !tab.file && !tab.template ? { blank: tab.blank } : {}),
+      ...(tab.sources?.length && !tab.file ? { sources: tab.sources } : {}),
       ai: ai.available,
       outsideAi: [...pageBridge.clients],
     } satisfies ShellToEditor,

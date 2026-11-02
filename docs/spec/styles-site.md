@@ -99,13 +99,15 @@ same-site`, `Cache-Control: no-cache`): the pages leave no room under the 20,000
 - **URLs.** Everything under `/styles/`: English at its root, every other language under
   its code: `/styles/` and `/styles/<style-id>` (`index.html`, `<style-id>.html`),
   `/styles/zh/`, `/styles/zh/<style-id>`, `/styles/zh-TW/…`; the home's further pages are
-  `/styles/page/<n>`, `/styles/zh/page/<n>`… (Home, below); a sub-category's page
+  `/styles/page/<n>`, `/styles/zh/page/<n>`… (Home, below); a family's page
+  `/styles/c/<family>` and its further pages `/styles/c/<family>/page/<n>` (Family page,
+  below; `c/<family>.html`, so it is served without a redirect); a sub-category's page
   `/styles/c/<family>/<sub>`, `/styles/zh/c/<family>/<sub>`… (Sub-category page, below), `c/`
   so no style id can take the name; the browser's and search's
   indexes `/styles/browse-<lang>.json` and `/styles/search-<lang>.json`, the style sheets
   `/styles/_astro/…` and `/styles/f/<font>.css`. Every path the site builds comes from one
   module, `apps/styles-site/src/lib/urls.ts` (`SITE_BASE = '/styles/'`, `site`, `langRoot`,
-  `pagePath`, `listPath`, `subPath`, `browseUrl`, `familyLink`, `facetLink`) and Astro's `base`.
+  `pagePath`, `listPath`, `familyPath`, `subPath`, `browseUrl`, `familyLink`, `facetLink`) and Astro's `base`.
   Cloudflare Pages serves `<id>.html` at `/<id>`; elsewhere add the extension
   (`apps/styles-site/STATIC-HOSTING.md`). A `404.html` per language (`/styles/404.html`,
   `/styles/zh/404.html`…) answers a missing path under `/styles/`.
@@ -176,8 +178,8 @@ and sharing data of Search engines, below.
     compact link (owner decision, 2026-11-01) to the style site's home in the page language
     (`/styles/<lang>/`, English `/styles/`; `data-file-href` its `index.html`, as the Styles
     site link), so the brand reads as "GladOffice / Styles": its accessible name is the style
-    site's `siteName` ("GladOffice Styles", in each language), its `title` the version, as the
-    app's logo; `aria-current="page"` on Home and its list pages; one hover background and one
+    site's `siteName` ("GladOffice Styles", in each language), with no `title` (no version
+    tooltip, owner decision, 2026-11-02); `aria-current="page"` on Home and its list pages; one hover background and one
     focus ring around the whole unit. The way back to the main site is Open GladOffice among
     the site links (and the About dialog). Only the style site passes `section`: the static
     pages' logo still links the main site's home. On every style page
@@ -206,6 +208,16 @@ and sharing data of Search engines, below.
     language list, search results) on the style's `ground` with its `text`. Every other page
     keeps the neutral GladOffice bar without JavaScript and wears the occasion's style with it
     (Today's style).
+- **Footer** (owner decision, 2026-11-02). Every page, 404 included, ends with the main
+  site's footer (shell.md, Site footer): the GladOffice logo with its wordmark (to the main
+  site's home, `/`), Styles (`aria-current="page"` on every page of the style site), About,
+  Privacy, Licenses and GitHub, with the same labels and addresses as the static pages in
+  the page language (Portuguese and Italian take the link labels as the top bar does). It
+  is rendered with the top bar by `siteChrome` into `.cache/chrome.json` and placed by
+  `src/layouts/Page.astro` after `<main>`; its CSS is the app's `site-footer.css`. It
+  wears the page's colours as the top bar does: the style's text and muted colours on a
+  style page, the occasion's under Today's style (its links in the shape language's link
+  manner), the neutral GladOffice look otherwise. The style site has no footer of its own.
 - **Home** (`/styles/`, `/styles/zh/`…), full width (no max-width; the side gutters only).
   Read without JavaScript it wears the neutral GladOffice look (`packages/ui/src/tokens.css`);
   with JavaScript it wears today's style (Today's style, below). There is
@@ -214,7 +226,22 @@ and sharing data of Search engines, below.
   on the left and the results on the right, the search box (not the full width) on top of the
   results with the occasion status and its menu to its right (Today's style, The occasion
   menu), its heading (`homeTitle`) for screen readers and search engines only; the
-  further pages (`/styles/page/<n>`) keep a compact heading with "page n of m" above it.
+  further pages (`/styles/page/<n>`) keep a compact heading with "page n of m" at the top of
+  the results column. The search box has a magnifier at its start (its end in a
+  right-to-left language), decorative only (`aria-hidden`, no pointer events; the search runs
+  as the visitor types), in the field's muted colour.
+- **Family page** (owner decision, 2026-11-02; `/styles/c/<family>`, one per family of the
+  taxonomy that has styles, 13, in every language). Home's browser and layout opened on that
+  family: the family current in the sidebar with its sub-categories expanded (the accordion),
+  its styles in the default order, 48 to a page, its further pages
+  `/styles/c/<family>/page/<n>` with their own pager. Above the browser a compact head, the
+  family's name as the page's `h1` ("page n of m" under it from page 2). Title "<family> ·
+  GladOffice" ("<family> · page n of m · GladOffice" from page 2), description
+  `familyDescription`. Its other filters narrow it in place (`/styles/c/<family>?era=…`);
+  choosing a sub-category, another family or All styles opens that page. Every family link
+  (the sidebar's tabs, the breadcrumbs of style and sub-category pages, the Family field) is
+  `familyLink`, this page, so it lists the family's styles without JavaScript too; an older
+  address with `family=` in the query opens it.
 - **Sub-category page** (owner decision, 2026-11-01; `/styles/c/<family>/<sub>`, one per
   sub-category of `packages/stylepick/data/taxonomy.json` that has styles, 83, in every
   language). Home's browser and layout (Browsing the styles) opened on that sub-category: its
@@ -224,7 +251,7 @@ and sharing data of Search engines, below.
   style page), then the sub-category's name as the page's `h1`. Title "<sub-category> · <family> · GladOffice", description
   `subcategoryDescription`. Its other filters (era, use…) narrow it in place with the
   address `/styles/c/<family>/<sub>?era=…`; choosing another sub-category opens that one's
-  page, and another family or Clear filters opens Home with it (a page per sub-category,
+  page, another family its page and Clear filters Home (a page per sub-category,
   so its heading, title and canonical are always its own). Read without JavaScript: the
   family tabs, the family's sub-categories as a row of links, the sub-category's styles.
 - **Calendar** (`/styles/calendar`, `/styles/zh/calendar`…; Today's style, The calendar).
@@ -236,13 +263,65 @@ and sharing data of Search engines, below.
 - **Style page** (`/styles/<style-id>`): a breadcrumb (family › sub-category › the style),
   the style's name, its other names (the i18n terms), family and sub-category, era and uses, the description, its showcase pictures (still life,
   landscape and person where it has one) shown large, its colours (both sets) and fonts named,
-  the live preview (below), then, in this order (owner decision, 2026-10-31), **all**
-  templates that list the style (Templates in this style), the prompt (Prompt for an AI)
+  the live preview (below), then, in this order (owner decision, 2026-10-31), the style in
+  GladOffice (In GladOffice, below), the prompt (Prompt for an AI)
   and the similar styles (More styles like this), three `h2` headings of one size.
+  - _In GladOffice_ (owner decision, 2026-11-02). An `h2` "In GladOffice" after the GladOffice
+    mark (`GladMark.svelte`, the top bar logo's ring and smile, `aria-hidden`), then two `h3`s:
+    **Templates in this style** (`templatesInStyle`), with the count beside it, **all** templates
+    that list the style (Template cards, below) and the templates note; then **Start blank in
+    this style** (`startBlankHeading`).
+  - _Start blank in this style_ (owner decision, 2026-11-02). A row of format buttons, each a
+    link that opens GladOffice in a new tab (`target="_blank" rel="noopener noreferrer"`)
+    with a new, unsaved blank document of that format dressed in the style: its palette,
+    fonts, texture and ornaments, no AI (shell.md, Deep links:
+    `/new?format=<format>&style=<id>&lang=<page lang>`, same origin; editors.md, Start blank
+    in a style). Twelve formats, the same in the same order on every style page (owner
+    decision, 2026-11-02; `FORMATS`, `apps/styles-site/src/lib/formats.ts`, ids of the app's
+    `BLANK_FORMATS` and the categories of Home's strip): presentation, website, mobile app,
+    flyer, résumé, invitation, infographic, poster, business card, certificate, social post
+    and story, each labelled by its name (`formatPresentation`…; the app's own names of its
+    template categories). Each button's accessible name and tooltip say it in full, "Start a new poster in
+    <style> in GladOffice" (`startPoster`…, `{style}` the style's name in the page language),
+    with "(opens in a new tab)" for screen readers. The buttons wrap, take the style's colours
+    and radius, and fill with the text colour on hover.
+    
+    
+
+  - _Anchors_ (owner decision, 2026-11-02). The section headings carry short ids, without a
+    `-heading` suffix, so a link can point at them: `#in-gladoffice`, `#templates`,
+    `#start-blank`, `#prompt`, `#similar` (each `aria-labelledby` names them); no id repeats on
+    a page.
+  - _Grouped by category_ (owner decisions, 2026-11-02). A style's templates always come in
+    groups, whatever their count (`templateGroups`, `apps/styles-site/src/lib/template-groups.ts`):
+    one per category with two or more templates in the style, each under an `h4` with the
+    category's name (as the app's gallery names it) and its count. The groups come in a fixed
+    category order, `CATEGORY_ORDER`, whatever their counts. The owner set the first twelve
+    (2026-11-02): presentation, website, mobile-app, flyer, resume, invitation, infographic,
+    poster, business-card, certificate, social-post, social-story. The rest follow, related ones
+    together: other social and video formats (youtube-thumbnail, mobile-video, video, banner,
+    quote, announcement, photo-collage, email), then print and office (doc, letterhead,
+    newsletter, brochure, menu, card, calendar, planner, worksheet, whiteboard), then logo. A
+    category not in the list comes after them, by id. A category with one template in the style
+    has no group of its own: those templates make one last group, "Other"
+    (`templateGroupOther`) with their count. A presentation or website group shows ten
+    templates at most, any other group, Other too, five (`groupSize`; owner, 2026-11-02), in the
+    app gallery's default order for the page's
+    language (`rankByLanguage`, `packages/artboard/src/utils/lang.ts`): templates whose own
+    language is the page's (its base subtag: zh-TW reads zh) first, then language-neutral ones
+    (no language or `und`), then the rest, each tier in the catalogue's order (newest first,
+    ties by file name; template-semantics.md, Creation time, Order). A group with more ends
+    with a link "See all <n> <category> templates" (`seeAllTemplates`) to the app's gallery
+    with the style and the category, `/?lang=<page lang>#/templates?category=<id>&style=<id>`
+    (`encodeGalleryFilters`, shell.md, Gallery addresses), a plain link in the same tab; Other's
+    says "See all <n> templates in this style" (`seeAllStyleTemplates`, n the style's count)
+    and goes to the gallery with the style alone, `/?lang=<page lang>#/templates?style=<id>`.
+    A style where no category has two templates shows them all as one list with no heading (no
+    Other), by category and name. The thumbnails load lazily.
   - _Template cards_ (owner decision, 2026-10-31). Each card shows its thumbnail, its name in
     the page's language when it has one, and its category. The whole card is one link to the
-    template's preview in the app, `/?lang=<page lang>#/templates/<id>` (title "Go to
-    template preview"); a small **Use** link on the card (title "Use this template in
+    template's preview in the app, `/?lang=<page lang>#/templates/<id>` (title "Preview this
+    template in GladOffice"); a small **Use** link on the card (title "Use this template in
     GladOffice"; owner decision, 2026-11-01) opens
     the template itself, `/new?template=<id>&lang=<page lang>` (shell.md, Deep links; same
     origin), the address of the preview bar's Use. The two links are siblings, never nested:
@@ -253,12 +332,17 @@ and sharing data of Search engines, below.
     (`aria-current="page"`), split by "›". The last item is for screen readers only: the
     style's name is the heading right under the trail, so it is not shown twice. The JSON-LD's `BreadcrumbList` says the same with
     the styles home first (Search engines).
+    The trail sits above the name (a huge name's glyphs, set tighter than their line, never
+    cover its links, which stay clickable at every width) and both its links read alike. Where
+    the name stands on a picture or a coloured band (the poster, panels and collage
+    compositions) the trail is on a small plate of the page's ground in its text colour, so it
+    reads at 4.5:1 or more whatever is behind it (owner, 2026-11-02).
   - _Facts are filters_ (owner decision, 2026-10-31). The family, the sub-category, each era
     and each use the page names is a link to Home in the page's language with that filter
-    in the address (`familyLink`, `facetLink`: `/styles/?era=1920s`, `/styles/zh/?use=culture-arts`); a
-    list (two uses) has one link per value. A family link goes to the static page where the
-    family starts (`/styles/page/3?family=painting#f-painting`), so it lands on that family
-    without JavaScript too; a sub-category link goes to its page (`/styles/c/painting/oil`).
+    in the address (`facetLink`: `/styles/?era=1920s`, `/styles/zh/?use=culture-arts`); a
+    list (two uses) has one link per value. A family link goes to the family's page
+    (`familyLink`, `/styles/c/painting`; Family page, owner decision 2026-11-02); a
+    sub-category link goes to its page (`/styles/c/painting/oil`).
     The Family field (owner decision, 2026-11-01) names "family › sub-category", both links, for
     every place the style has in the taxonomy; each style has exactly one (stylepick.md,
     Taxonomy), so it names one pair.
@@ -312,16 +396,20 @@ style picker (editors.md, Style picker), with the same filters and the same name
 - **Search.** The search box filters the same list by the header search's matching
   (`matches`, `search-core.ts`, over `search-<lang>.json`, fetched on the first keystroke or
   when the address holds a query); hits come best first, without family headings.
-- **Pages.** 48 styles to a page, in the static order (families in taxonomy order, styles by
-  their name in the page's language); without a query the results keep their family
-  headings, but for a sub-category, which its page's own heading names. A pager (Previous, page numbers, Next) under the list; changing a filter or the
-  query goes back to page 1.
+- **Pages.** 48 styles to a page, in the default order (owner decision, 2026-11-02): by the
+  number of templates in the style, most first; ties by id, A to Z (`orderStyles`,
+  `apps/styles-site/src/lib/order.ts`), the same in every language. Home, the family pages
+  and the sub-category pages list them so, the static (no-JS)
+  pages as the browser; the list has no family headings (the families mix in this order).
+  A pager (Previous, page numbers, Next) under the list; changing a filter or the query goes
+  back to page 1.
 - **The address.** Every filter has its own query parameter, by stable id, never a label:
-  `q`, `family`, `era`, `region`, `use`, `complexity`
-  (1–5), `mood` (`boldness:2,luminance:-1`) and `page` (from 2); a sub-category is its page's
-  path (`/c/<family>/<sub>?era=…`). Unfiltered, page n's
-  address is the static page itself (`/page/<n>`). An older address with `family=…&sub=…` in
-  the query opens that sub-category's page. Each change pushes a history entry, Back
+  `q`, `era`, `region`, `use`, `complexity`
+  (1–5), `mood` (`boldness:2,luminance:-1`) and `page` (from 2); a family and a sub-category
+  are their page's path (`/c/<family>?era=…`, `/c/<family>/<sub>?era=…`). With nothing else
+  chosen, page n's address is the static page itself (`/page/<n>`, `/c/<family>/page/<n>`).
+  An older address with `family=…` (and `sub=…`) in the query opens that family's (or
+  sub-category's) page. Each change pushes a history entry, Back
   and Forward restore the state, and an address opened directly or shared opens with its
   filters selected (on a phone, with the filter panel open).
 - **Index.** The browser reads `browse-<lang>.json` (one row per style in the static order:
@@ -331,8 +419,9 @@ style picker (editors.md, Style picker), with the same filters and the same name
 - **Without JavaScript** (and for search engines): the same list as static pages, `/`,
   `/page/2` … `/page/<last>` in every language, each with its own title and description
   ("page n of m"), a self-canonical link, `hreflang` alternates of the same page number and
-  `rel="prev"`/`rel="next"`; together they link every style page. The filter panel is not
-  shown; the family tabs link the static page where each family starts.
+  `rel="prev"`/`rel="next"`; together they link every style page. The page has the browser's
+  layout (Layout) without the search box, the filter panel and the chevrons; the family tabs
+  link Home with their filter, as with JavaScript.
 - **Layout** (owner decision, 2026-10-31). Wider than 900 px the browser is two columns:
   a sidebar of 260 to 300 px on the left and the results filling the rest, the style cards
   in as many columns as fit (about 220 px each: four at 1,440 px, six at 1,920 px). The
@@ -358,9 +447,17 @@ style picker (editors.md, Style picker), with the same filters and the same name
   focus ring and a hover ground; on a touch screen the rows and the button are 44 px high and
   the button 44 px wide; its turn is not animated under reduced motion. It belongs to the
   sidebar: a phone keeps its row of chips for the chosen family, and without JavaScript the
-  static page shows the chosen family's links as before. It sticks below the top of the window
-  while the results scroll, and scrolls on its own when taller than the window. The search
+  static page shows the chosen family's links as before. Nothing is above it in its column
+  (a page's heading heads the results column): it starts under the top bar and sticks there
+  while the results scroll, so at any scroll its foot is in the window, and it scrolls on its
+  own when taller than the window. The search
   box and the result count head the results column, beside the filters they combine with.
+  The browser is drawn on the server in this final layout (owner bug, 2026-11-02: the static
+  list used to show first, the sidebar appearing once the index had loaded): the sidebar
+  from the page's own counts, and the page's static list and pager as the results while the
+  view is the page's own, so the first paint is the final layout and the browser's start
+  moves nothing (no layout shift); it draws the results itself for any other view. The top
+  bar's theme switch is shown before the first paint for the same reason.
   The families moved into the sidebar because, as a row of tabs, eleven families overflow
   even a wide results column, and as a list they sit right above the sub-category they
   narrow.
@@ -435,6 +532,8 @@ occasion and no occasion descriptions; the calendar page (below) lists the occas
     (`strokeKind` hand-drawn, chalk, brush) make it sketchy, stitched or cut ones (stitch,
     sashiko, woodcut, cotton-cord) paper, a pixel face pixel, translucent cards glass. The
     shape language gives what the measures do not: shadows, borders and the link style.
+    Soft and pill draw no borders (transparent), but the calendar's day card, a sheet on the
+    page's own ground, keeps a hairline edge on all four sides (`--today-sheet-border`).
   - _link style_ per shape language: sharp and paper a thin underline, soft and pill none until
     hover, ink a thick underline, brutal a bold underline and a highlight on hover, sketchy a
     wavy underline, pixel a dotted one, glass a faint one that firms on hover.
@@ -495,15 +594,19 @@ occasion and no occasion descriptions; the calendar page (below) lists the occas
   wears the choice (Home and its further pages, the calendar, 404) except a style page, which
   wears its own style (Each style page wears its own style) and carries none of it: no head
   script, no sheet, no menu (decided so that a style page shows the style it is about).
-- **The occasion menu** (`OccasionMenu.svelte`): on Home (each page) to the right of the
-  search box, a status line and a calendar icon; on every other page but a style page, the
-  icon alone among the top bar's icon buttons (before the language menu) from 641 px wide (a
-  phone's bar has no room; on the calendar its day card offers the same), the status as the
-  first line of its menu. The status: "Using today's template “<occasion>”"
+- **The occasion menu** (`OccasionMenu.svelte`): on Home (each page, and the sub-category
+  pages) to the right of the search box, a status line and a calendar icon. The top bar has
+  none, on any page (owner decision, 2026-11-02; the calendar's day card offers the same). The
+  status: "Using today's template “<occasion>”"
   (`occasionUsingToday`), "Using the “<occasion>” template" (`occasionUsing`) for a chosen one,
-  nothing in the default look; under 640 px only the occasion's name (`occasionShort`). The
+  nothing in the default look. The search box is the primary control and keeps at least
+  240 px (a phone's row, narrower than 520 px, shares its room with the Filters button and the
+  icon); the status takes the room left, on one line cut with an ellipsis, and by the search
+  row's width (a container query, not the window's): only the occasion's name
+  (`occasionShort`) at 860 px and narrower, the icon alone at 420 px and narrower (the status
+  then the menu's first line). The
   status and the icon together are one link to the calendar (owner decisions, 2026-11-01;
-  in the default look and in the bar the icon alone), named by its text and
+  in the default look the icon alone), named by its text and
   "Occasion templates — open the calendar" (`occasionOpenCalendar`, also its tooltip), with
   `aria-haspopup` and `aria-expanded`: a click, a tap or Enter goes to the calendar; its menu
   opens on mouse hover and on keyboard focus (so a touch screen, which has no hover, simply
@@ -520,17 +623,23 @@ occasion and no occasion descriptions; the calendar page (below) lists the occas
     the default look or another occasion is shown and today has a template; "Calendar: choose
     another occasion's template" (`occasionCalendar`), to the calendar (not on the calendar
     itself);
-  - _open it in GladOffice_, when a template is shown, each on two lines, the action and
-    under it "“<occasion>” website template" (`occasionTemplate`): "Preview in GladOffice"
-    (`occasionPreview`, to `/?lang=<lang>#/templates/<id>`) and "Use in GladOffice"
-    (`occasionUse`, to `/new?template=<id>&lang=<lang>`, the primary action), opening in a new
-    tab as the template cards' links do;
+  - _open it in GladOffice_, when a template is shown, one row (owner decision, 2026-11-02):
+    the GladOffice mark (the top bar logo's ring and smile, `aria-hidden`) and "“<occasion>”
+    website template in GladOffice:" (`occasionTemplateIn`), then two compact buttons,
+    "Preview" (`occasionPreviewShort`, to `/?lang=<lang>#/templates/<id>`) and the filled "Use"
+    (`useShort`, to `/new?template=<id>&lang=<lang>`, the primary action), opening in a new
+    tab as the template cards' links do; each button is named in full, also its tooltip:
+    "Preview the “<occasion>” website template in GladOffice" (`occasionPreviewNamed`), "Use
+    the “<occasion>” website template in GladOffice" (`occasionUseNamed`), with "(opens in a
+    new tab)". In the menu both are menu items in a `role="none"` row whose label is hidden
+    from screen readers (the names say it); the row wraps, the label above the buttons, where
+    it does not fit;
   - _its style_ (owner request, 2026-11-01): "Style of this template: <style>"
     (`occasionStyle`, the style's name in the page language) to the style page of the
     template's first style, when that style has a page; the theme sheet carries the style's id
     and names (`--today-style`, `--today-style-name-<lang>`).
-    The menu's first line, in the bar (and in the default look on Home), says what is in use
-    (the status, or `occasionNoneInUse`).
+    The menu's first line, when the status is not shown beside the icon (and in the default
+    look), says what is in use (the status, or `occasionNoneInUse`).
 - **The whole page wears it.** All site CSS already reads the `--s-*` variables (Each style
   page wears its own style); under `[data-today]` the top bar wears the theme as a style
   page's does, headings take the display face, the family tabs, search box, filter panel,
@@ -548,12 +657,27 @@ card could only show the build's day). With JavaScript a Svelte island (`Calenda
 fills the page's full width (owner decisions, 2026-11-01): the month on the left, the **day
 card** on the right, which stays in view (sticky under the top bar) while the month scrolls;
 under 900 px the card sits above the month. 320 px is required, 280 px best effort
-(quality.md).
+(quality.md). The page's heading (`calendarTitle`) is for screen readers and search engines
+only (owner decision, 2026-11-02): it takes no room, and the month and its card start right
+under the top bar. Wider than 900 px the card is sticky where it starts, so at any scroll its
+foot is in the window, and compact (a short thumbnail, the other calendars in two columns,
+the day's first few other occasions) so that it needs no scrolling of its own in a window
+700 px high or more. The island draws the month and the card once the theme and the dates are in,
+all at once, in a page at least the window's height (the footer below the fold), so nothing
+in view moves.
 
 - **The month**: weekday heads and month names from `Intl.DateTimeFormat` in the page
   language, the week starting on Monday in every language (owner decision, 2026-11-01),
-  previous and next month, a month and a year select (1901-2100) and **This month**
-  (`calendarThisMonth`), which only moves the month to today's and never changes the template.
+  and its header (owner decisions, 2026-11-02): previous month, the month's title ("November
+  2026", in the language's own order from `formatToParts`, in the theme's face), next month,
+  then **This month** (`calendarThisMonth`) to the right of next (owner decision, 2026-11-02;
+  it was first), which only moves the month to today's and never changes the template; the
+  whole row mirrored in a right-to-left language. The title's month and
+  its year are each a native select transparent over its text (named `calendarMonth`,
+  `calendarYear`; the year 1901-2100, opening on the year shown), with a pointer cursor, a
+  small caret, a dotted underline on hover and a focus ring; the title also is announced when
+  it changes. Where the month is narrower than 520 px, This month takes a line of its own
+  under the others, at its end.
   Each day lists every occasion on it that has a template: the fixed-date occasions every year
   and every date of the movable ones (`FIRST_DATE_ONLY` keeps one Easter and one Thanksgiving),
   each a button (title `calendarShow`). Pressing one makes it the site-wide choice with that
@@ -562,15 +686,23 @@ under 900 px the card sits above the month. 320 px is required, 280 px best effo
   columns; today's cell is outlined.
 - **The day card** (`.day-card`, `aria-label` `dayCard`), a desk calendar's sheet: a bound top
   edge, then, top to bottom:
-  1. the template in use: "Template in use:" (`occasionInUse`), the occasion's name in the
-     theme's display face and the template's thumbnail (the site's own, as on the template
-     cards, at the address the calendar data gives, `tb`; none when it has not been
-     rendered); in the default look `occasionNoneInUse` instead, and no picture;
+  1. the template in use: "Template in use:" (`occasionInUse`) and the occasion's name, with
+     the change actions that apply to their right in the same row, quiet text buttons (owner
+     decision, 2026-11-02): "Use the default look (no occasion)" and "Back to today's template
+     “<occasion>”" (only when today's template is not the one in use); where the card is too
+     narrow for both, the actions take a line above "Template in use" (`flex-wrap:
+wrap-reverse`). The occasion's name in the
+     theme's display face and the template's thumbnail, a short band of the website's top
+     (the site's own, as on the template cards, at the address the calendar data gives, `tb`;
+     none when it has not been rendered); in the default look `occasionNoneInUse` instead, and no picture,
+     with "Back to today's template “<occasion>”" (the one filled button) under it, before the
+     date;
   2. the card's day: today for today's template and in the default look; for a chosen
      occasion the day it was chosen from, or, when the choice came from an address without
      one, the occasion's first date in the current year. The Gregorian date large (the day's
      number alone, the weekday, the month and year, `Intl.DateTimeFormat` in the page language),
-     then small labelled rows: the Chinese lunisolar date (`dayChinese`; `dayLunar` or
+     then small labelled rows in two columns, each its label over its date: the Chinese
+     lunisolar date (`dayChinese`; `dayLunar` or
      `dayLunarLeap`, Chinese numerals in Chinese, the eleventh and twelfth months named dong and
      la; from the
      HKO-verified table), the solar term when the day is one (`daySolarTerm`, the term's name
@@ -585,15 +717,13 @@ under 900 px the card sits above the month. 320 px is required, 280 px best effo
      calendar's data (below);
   3. the other occasions with templates on that day (`dayAlso`; `dayOn` in the default look,
      without today's, which "Back to today's template" offers), each a small button that makes
-     it the site-wide choice with that day;
+     it the site-wide choice with that day; the first three, then "+n" (named `dayShowAll`),
+     which shows the rest;
   4. the same items as the occasion menu but the calendar link (`OccasionActions.svelte`), in
-     the card's order: "Use in GladOffice" (the one filled button, the primary action) and
-     "Preview in GladOffice", each with "“<occasion>” website template" under it; then
+     the card's order: the template's row (Preview, the filled Use); then
      "Style of this template: <style>" (a link); then, quiet, those that apply: "Show this
      occasion's month" (`occasionShowMonth`, only when the month shown is not the card's day's;
-     it moves the month there), "Use the default look (no occasion)" and "Back to today's
-     template “<occasion>”" (only when today's template is not the one in use; in the default
-     look the one filled button).
+     it moves the month there). The default look and Back to today are in item 1.
 - **Data.** The movable dates for the whole range and the conversion tables are fetched on the
   calendar only, from `/styles/t/calendar-<lang>-<hash>.json` (`calendarData`: per occasion
   one entry per year, `"MMDD"` or `"MMDD,MMDD"`; the occasions with their names in the language
@@ -652,11 +782,14 @@ page read without JavaScript shows only the name and Use.
   sent by its parent. The renders in `.cache/` stay as exported, so `build.mjs --no-render`
   is enough to change it. The button shows the scheme the preview is in (a sun or a moon),
   says what a press does and carries `aria-pressed` (pressed: dark).
-- _Language._ A native `<select>` after the name lists the languages the preview exists
-  in, each named in its own language and script (`lang` on each option), the shown one
-  selected. It is drawn as the translate icon: the select itself is transparent over the
-  icon, the same size, so a click, a tap or the keyboard opens the system's own list of
-  language names. Choosing one loads that language's copy into the frame; the frame keeps the
+- _Language._ The translate icon after the name, a `<button>` (`aria-haspopup="menu"`,
+  `aria-expanded`, named `previewLanguage`), opens a menu of the languages the preview exists
+  in, each named in its own language and script (`lang` on each item, `menuitemradio`), the
+  shown one checked. As the occasion menu (owner request, 2026-11-02) it opens on mouse hover
+  (closing a moment after the pointer leaves, so the pointer can move into it), on keyboard
+  focus and on Enter, Space or ArrowDown (into it, on the language shown), and a tap toggles
+  it; the arrow keys, Home and End move between the languages; Escape closes it and gives the
+  focus back to the button, as do a click outside and the focus leaving it. Choosing one loads that language's copy into the frame; the frame keeps the
   scheme the bar shows (the page sends it again when the frame loads). It is hidden
   without JavaScript and when the template has one language only. On a narrow bar the name
   truncates first. Use follows the choice: a
@@ -720,22 +853,44 @@ Owner decision, 2026-10-31 (architecture.md, Site metadata):
 - **Sitemaps.** `/sitemap.xml` is a sitemap index: `sitemap-app.xml` (the app, About,
   Privacy, Licences & credits and the connector page in every page language) and one
   sitemap per style-site language, `sitemap-styles-<lang>.xml`: that language's home, its
-  static list pages, the calendar, its sub-category pages and every style page, each URL with its `hreflang` alternates in the
+  static list pages, the calendar, its family pages (each of their pages), its sub-category pages and every style page, each URL with its `hreflang` alternates in the
   ten languages and `x-default` (English). One file per language keeps each one small and
   easy to read (about 1,210 URLs; the limits are 50,000 URLs and 50 MB a file, which the
   build tests check). `robots.txt` names only `/sitemap.xml` and disallows nothing under
   `/styles/`. The old subdomain's own robots and sitemap are gone (it had none of its own
   files besides the pages).
 - **Head data.** Every page has `og:type`, `og:title`, `og:description`, `og:url` (the
-  canonical address), `og:locale`, `og:site_name` (GladOffice) and `og:image`, and a
-  Twitter `summary_large_image` card; a style page's image is its still-life picture (from
-  the picture site), Home's the still life of the first style in Home's order that has one; the calendar's
-  Home's.
+  canonical address), `og:locale` and `og:locale:alternate` for each other site language,
+  `og:site_name` (GladOffice) and `og:image` with `og:image:type`, `og:image:width`,
+  `og:image:height` and `og:image:alt`, and a Twitter `summary_large_image` card with
+  `twitter:image` and `twitter:image:alt`. The image is the page's share picture (below), the
+  calendar's included (owner decision, 2026-11-02); a page whose picture is not drawn yet
+  names its first still life from the picture site instead (`image/webp`, no size), as before.
+- **Share pictures** (owner decision, 2026-11-02). One 1200 × 630 JPEG per page and language,
+  drawn at build time without AI (`scripts/share.mjs`, Chromium through Playwright, as the
+  renders; cards and names in `src/lib/share.mjs`): a style page's shows the style's landscape
+  (else its first picture) on the right and, on its light ground at the left, the GladOffice
+  logo and the style's name in its display face and text colour over a rule in its primary
+  colour; Home's (its further pages name it too), a family's (the same), a sub-category's and
+  the calendar's show their title (`homeTitle`, the family's or the sub-category's name, `calendarTitle`) with the logo on the
+  brand's paper beside a mosaic of the still lifes of their first six styles in the default
+  order. Text a face lacks falls back to Noto Sans, or its SC, TC, JP or KR cut for those
+  languages, from the repository's font files; the colours of the logo and the lists are the
+  brand tokens of `tokens.css`. A card's file is named by a hash of what it shows
+  (`<hash>.jpg`), so languages that name a style alike share one file (10,953 files for
+  11,060 style pages, 830 sub-category pages, ten homes and ten calendars) and a picture is
+  drawn once, kept in `.cache/share/` (`--no-render` draws none). The files go beside the
+  previews: `share/` on the preview site (`<previews>share/<hash>.jpg`), else
+  `/styles/preview/share/`; the page names them by their absolute address. Alternative text:
+  `shareStyleAlt` for a style, `shareListAlt` for the others. A deploy build of 2026-11-02 has 18,894 files in
+  `dist-styles-preview` (7,940 previews, 10,953 share pictures of 1.1 GB), under the 20,000
+  limit.
 - **JSON-LD** (`<script type="application/ld+json">`, data the browser never runs, so the
   policy's `script-src` is unchanged). A style page: a `DefinedTerm` (the style as a term of
   the GladOffice styles set: `name` in the page language, `alternateName` the other names,
   `description`, `url`, `inLanguage`, `image` the still life, `inDefinedTermSet` the styles
-  home) and a `BreadcrumbList` Styles › family › sub-category › style. A sub-category page: a
+  home) and a `BreadcrumbList` Styles › family › sub-category › style. A family page: a
+  `CollectionPage` of that page's styles and a `BreadcrumbList` Styles › family. A sub-category page: a
   `CollectionPage` of its styles and a `BreadcrumbList` Styles › family › sub-category. Home and each list page: a
   `CollectionPage` (`isPartOf` the GladOffice web site) whose `mainEntity` is an `ItemList`
   of that page's styles in order, each with its `url`. `<` is escaped in the JSON so no
@@ -765,11 +920,15 @@ Build (`apps/styles-site/tests/build.test.ts`, against a built `dist-styles/`):
 - `a style page carries its own colours and fonts and one of the compositions`
 - `the CSP allows the inline scripts by hash`
 - `the static home pages list every style once, with prev and next links`
+- `Home, its pages, the sub-category pages and the browse index list the styles by number of templates, most first, ties by id`
 - `every page wears the main site's top bar with the Styles link current`
 - `the logo, a slash and Styles are one link to the style home in every language`
+- `every page ends with the main site's footer with the Styles link current`
 - `the sitemaps list every page with its alternates, within the sitemap limits`
 - `every sub-category has a page in every language, listing its styles`
 - `every page has its sharing data and JSON-LD`
+- `every page names its share picture, 1200 × 630 JPEG, at an absolute address beside the previews`
+- `a style page offers a blank in its style in every format, ordered by its uses, under In GladOffice`
 - `the header rules keep the app's policy and give /styles/ its own`
 - `the prompt data buckets hold every style's prompt data in the six prompt languages`
 
@@ -782,6 +941,9 @@ Unit (`apps/styles-site/tests/*.test.ts`):
 - `style text colours meet contrast in both schemes`
 - `search finds a style by any of its names, folded`
 - `the browse index holds every style in the static order with its facets`
+- `the default order is by number of templates, most first, ties by id A to Z`
+- `a style's formats come in the order its uses need them, the app's order for ties`
+- `a format links the app with the format, the style and the page language`
 - `filters narrow the rows as the picker's do`
 - `the address holds the filters by id and reads them back`
 - `a sub-category's address is its page, with the other filters in the query`
@@ -858,6 +1020,10 @@ port 4263 at `/styles/`):
 - `the preview bar shows icons with their words as tooltips`
 - `the lightbox zooms with the wheel, pans by dragging and fits again`
 - `on a wide screen the filters sit in a sidebar beside the results`
+- `Home paints its final layout first: the sidebar in the first frame and no layout shift`
+- `the search box keeps its width beside the longest occasion status`
+- `the sticky sidebar and day card show their last item when scrolled to their end`
+- `the day card's sheet shows all four sides in every shape language`
 
 - `search finds a style and opens its page`
 - `a style page reads without JavaScript and switches language`
@@ -880,8 +1046,14 @@ port 4263 at `/styles/`):
 - `the chevron opens and closes a family from the keyboard, and the choice holds across pages`
 - `on a phone the chosen family's sub-categories are a row of chips`
 - `a sub-category page lists its styles under its breadcrumb and heading`
+- `a family page lists its styles without JavaScript, and the style page's family crumb opens it`
+- `the crumbs over a style page's hero are on top at their centre and read at 4.5:1`
 - `a style page has a breadcrumb and names its family and sub-category`
 - `a style page notes that its defaults and its templates can be changed`
+- `Start blank → business card opens a blank business card in the style`
+- `templates come by category in a fixed order, ten or five at most each, singles under Other, with See all in the gallery`
+- Build: `the headings have short anchors, and no id repeats on a page`
+- `Start blank → poster opens a blank poster in the style's palette and fonts`
 - `a style page shows its prompt, copies it, and links similar styles`
 - `Home wears today's style before the first paint, with the occasion status and its menu`
 - `a choice in the menu holds on every page but a style page`

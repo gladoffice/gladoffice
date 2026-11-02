@@ -93,6 +93,7 @@ export default {
   builtOnCode: 'CodeMirror, marked, KaTeX và Mermaid (Code & Text);',
   builtOnMusic: 'VexFlow và tonal (Music);',
   builtOnLayout: 'Pretext, opentype.js, HarfBuzz và Mediabunny (bố cục, phông chữ và video).',
+  builtOnPictures: 'ONNX Runtime và U²-Net (xóa nền ảnh).',
   enginesText:
     'Giấy phép và thông tin ghi công của các thành phần này có trong {notices}; các lời cảm ơn bổ sung có trong {notice}.',
   mtxText:

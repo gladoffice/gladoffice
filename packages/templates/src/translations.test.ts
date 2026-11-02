@@ -139,6 +139,60 @@ describe('applying a translation', () => {
     expect(textElements(t)[0]!.el.text).toBe('Spring Fair')
   })
 
+  it('a translated text keeps the links of its runs where their text appears in it', () => {
+    const t = {
+      ...fixture(),
+      pages: [
+        {
+          id: 'p1',
+          background: '#fff',
+          elements: [
+            text('c', 'Write to hi@leaf.example or call +1 212 555 0100.', {
+              paragraphs: [
+                {
+                  runs: [
+                    { text: 'Write to ' },
+                    { text: 'hi@leaf.example', href: 'mailto:hi@leaf.example' },
+                    { text: ' or call ', fontWeight: 700 },
+                    { text: '+1 212 555 0100', href: 'tel:+12125550100' },
+                    { text: '.' },
+                  ],
+                },
+              ],
+            }),
+          ],
+        },
+      ],
+    }
+    const out = applyTranslation(
+      t,
+      { texts: { 'p1/c': 'Écrivez à hi@leaf.example\nou appelez le +1 212 555 0100.' } },
+      'fr',
+    )
+    const el = elOf(out, 'p1/c') as { text: string; paragraphs?: { runs: object[] }[] }
+    expect(el.text).toBe('Écrivez à hi@leaf.example\nou appelez le +1 212 555 0100.')
+    // only the links go with the text; the other run settings described the source wording
+    expect(el.paragraphs).toEqual([
+      {
+        runs: [{ text: 'Écrivez à ' }, { text: 'hi@leaf.example', href: 'mailto:hi@leaf.example' }],
+      },
+      {
+        runs: [
+          { text: 'ou appelez le ' },
+          { text: '+1 212 555 0100', href: 'tel:+12125550100' },
+          { text: '.' },
+        ],
+      },
+    ])
+    // a translation that changed the address keeps the text and drops that link
+    const changed = applyTranslation(
+      t,
+      { texts: { 'p1/c': 'Écrivez à salut@leaf.example.' } },
+      'fr',
+    )
+    expect(elOf(changed, 'p1/c')).not.toHaveProperty('paragraphs')
+  })
+
   /** a template whose page holds one stacked vertical box (one character per line) */
   const stacked = (extra: Record<string, unknown> = {}) => ({
     ...fixture(),

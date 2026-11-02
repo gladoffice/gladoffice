@@ -49,7 +49,7 @@ test('built site pages keep every external link safe and describe the new tab', 
               .join(' ')
               .trim(),
             inMain: Boolean(a.closest('main')),
-            inDialog: Boolean(a.closest('dialog')),
+            text: Boolean(a.closest('dialog, footer')),
             icon: icon && [icon.getAttribute('aria-hidden'), icon.getAttribute('stroke')],
             svgs: a.querySelectorAll('svg').length,
           }
@@ -60,8 +60,8 @@ test('built site pages keep every external link safe and describe the new tab', 
         if (a.inMain) expect(a.icon, a.href!).toEqual(['true', 'currentColor'])
         else {
           expect(a.icon, a.href!).toBeNull()
-          // the top bar's GitHub mark; the About dialog's links are text, as in the app
-          expect(a.svgs, a.href!).toBe(a.inDialog ? 0 : 1)
+          // the top bar's GitHub mark; the About dialog's and the footer's links are text
+          expect(a.svgs, a.href!).toBe(a.text ? 0 : 1)
         }
       }
     }
@@ -216,28 +216,30 @@ test("the Home panel's footer links all four pages in the interface language", a
   })
   await page.goto('/')
   const home = page.locator('#home-panel')
-  await expect(home.locator('#home-about-link')).toHaveAttribute('href', 'zh/about')
-  await expect(home.locator('#home-privacy-link')).toHaveAttribute('href', 'zh/privacy')
-  await expect(home.locator('#home-licenses-link')).toHaveAttribute('href', 'zh/licenses')
-  await expect(home.locator('#home-styles-link')).toHaveAttribute('href', 'styles/zh/')
+  await expect(home.locator('#footer-about-link')).toHaveAttribute('href', 'zh/about')
+  await expect(home.locator('#footer-privacy-link')).toHaveAttribute('href', 'zh/privacy')
+  await expect(home.locator('#footer-licenses-link')).toHaveAttribute('href', 'zh/licenses')
+  await expect(home.locator('#footer-styles-link')).toHaveAttribute('href', 'styles/zh/')
   await page.evaluate(() => localStorage.setItem('gladoffice-lang', 'ko'))
   await page.reload()
-  await expect(home.locator('#home-about-link')).toHaveAttribute('href', 'ko/about')
-  await expect(home.locator('#home-privacy-link')).toHaveAttribute('href', 'ko/privacy')
-  await expect(home.locator('#home-licenses-link')).toHaveAttribute('href', 'ko/licenses')
-  await expect(home.locator('#home-styles-link')).toHaveAttribute('href', 'styles/ko/')
+  await expect(home.locator('#footer-about-link')).toHaveAttribute('href', 'ko/about')
+  await expect(home.locator('#footer-privacy-link')).toHaveAttribute('href', 'ko/privacy')
+  await expect(home.locator('#footer-licenses-link')).toHaveAttribute('href', 'ko/licenses')
+  await expect(home.locator('#footer-styles-link')).toHaveAttribute('href', 'styles/ko/')
   await page.evaluate(() => localStorage.setItem('gladoffice-lang', 'pt'))
   await page.reload()
   // every interface language has pages of its own (site-pages.md: all 21 languages)
-  await expect(home.locator('#home-about-link')).toHaveAttribute('href', 'pt/about')
-  await expect(home.locator('#home-privacy-link')).toHaveAttribute('href', 'pt/privacy')
-  await expect(home.locator('#home-licenses-link')).toHaveAttribute('href', 'pt/licenses')
+  await expect(home.locator('#footer-about-link')).toHaveAttribute('href', 'pt/about')
+  await expect(home.locator('#footer-privacy-link')).toHaveAttribute('href', 'pt/privacy')
+  await expect(home.locator('#footer-licenses-link')).toHaveAttribute('href', 'pt/licenses')
   // the style site has Portuguese
-  await expect(home.locator('#home-styles-link')).toHaveAttribute('href', 'styles/pt/')
+  await expect(home.locator('#footer-styles-link')).toHaveAttribute('href', 'styles/pt/')
   const opened = page.waitForEvent('popup')
-  await home.locator('#home-licenses-link').click()
+  await home.locator('#footer-licenses-link').click()
   const credits = await opened
-  await expect(credits.getByRole('heading', { level: 1 })).toHaveText(SITE_DICTIONARIES.pt!.licensesTitle)
+  await expect(credits.getByRole('heading', { level: 1 })).toHaveText(
+    SITE_DICTIONARIES.pt!.licensesTitle,
+  )
   await credits.close()
 })
 
@@ -741,7 +743,10 @@ test('the GitHub link stays in the top bar at every width, with touch-size targe
 // address is missing, or `vite preview` answers it with the app's own page.
 test('the style site wears the static top bar and shares the theme choice', async ({ page }) => {
   const home = await page.request.get('/styles/zh/')
-  test.skip(!home.ok() || (await home.text()).includes('id="app"'), 'the style site is not merged in')
+  test.skip(
+    !home.ok() || (await home.text()).includes('id="app"'),
+    'the style site is not merged in',
+  )
   await page.setViewportSize({ width: 1280, height: 800 })
   await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' })
   const bar = async (path: string) => {
@@ -796,4 +801,77 @@ test('the style site wears the static top bar and shares the theme choice', asyn
   await page.locator('#about-button').click()
   await expect(page.locator('#about-dialog')).toBeVisible()
   await expect(page.locator('#about-dialog h2')).toHaveText('关于GladOffice')
+})
+
+// docs/spec/shell.md, Site footer: one footer on Home, the static pages and the style site
+test('the site footer is the same on Home, About and a style page, and GitHub opens in a new tab', async ({
+  page,
+  context,
+}) => {
+  await page.addInitScript(() => {
+    if (!localStorage.getItem('gladoffice-lang')) localStorage.setItem('gladoffice-lang', 'zh')
+  })
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' })
+  const read = async (path: string, scope: string) => {
+    await page.goto(path)
+    const footer = page.locator(`${scope} footer.site-footer`)
+    await footer.scrollIntoViewIfNeeded()
+    await expect(footer).toBeVisible()
+    return footer.evaluate((el) => {
+      const links = [...el.querySelectorAll<HTMLAnchorElement>('a')]
+      return {
+        links: links.map((a) => [
+          a.origin === location.origin ? new URL(a.href).pathname : a.href,
+          a.textContent,
+          a.getAttribute('aria-label'),
+        ]),
+        current: links.filter((a) => a.getAttribute('aria-current') === 'page').map((a) => a.id),
+        logo: !!el.querySelector('.site-footer-brand .gladoffice-logo-word'),
+        // the footer's own row: one line at desktop width, nothing scrolls sideways
+        row: el.scrollWidth <= el.clientWidth,
+        cursor: links.map((a) => getComputedStyle(a).cursor),
+      }
+    })
+  }
+  const home = await read('/', '#home-panel')
+  const about = await read('/zh/about', 'body >')
+  const expected = [
+    ['/', null, about.links[0]![2]],
+    ['/styles/zh/', SITE_DICTIONARIES.zh!.navStyles, null],
+    ['/zh/about', SITE_DICTIONARIES.zh!.navAbout, null],
+    ['/zh/privacy', SITE_DICTIONARIES.zh!.navPrivacy, null],
+    ['/zh/licenses', SITE_DICTIONARIES.zh!.navLicenses, null],
+    ['https://github.com/gladoffice/gladoffice', 'GitHub', null],
+  ]
+  for (const footer of [home, about]) {
+    expect(footer.links.map(([path, text, label]) => [path, text || null, label])).toEqual(expected)
+    expect(footer.logo).toBe(true)
+    expect(footer.row).toBe(true)
+    expect(new Set(footer.cursor)).toEqual(new Set(['pointer']))
+  }
+  expect(home.current).toEqual([''])
+  expect(about.current).toEqual(['footer-about-link'])
+  const styles = await page.request.get('/styles/zh/')
+  if (styles.ok() && !(await styles.text()).includes('id="app"')) {
+    const style = await read('/styles/zh/woodcut', 'body >')
+    expect(style.links.map(([path, text, label]) => [path, text || null, label])).toEqual(expected)
+    expect(style.current).toEqual(['footer-styles-link'])
+  }
+  // GitHub opens in a new tab and the page stays
+  await page.goto('/zh/about')
+  await context.route('https://github.com/**', (route) =>
+    route.fulfill({ status: 200, contentType: 'text/html', body: '<title>GitHub</title>' }),
+  )
+  const github = page.locator('footer.site-footer #footer-github-link')
+  await expect(github).toHaveAttribute('target', '_blank')
+  await expect(github).toHaveAttribute('rel', 'noopener noreferrer')
+  await expect(github).toHaveAccessibleDescription(SITE_DICTIONARIES.zh!.opensInNewTab)
+  const opened = context.waitForEvent('page')
+  await github.click()
+  const tab = await opened
+  await tab.waitForLoadState()
+  expect(tab.url()).toBe('https://github.com/gladoffice/gladoffice')
+  expect(new URL(page.url()).pathname).toBe('/zh/about')
+  await tab.close()
 })

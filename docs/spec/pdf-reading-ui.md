@@ -27,14 +27,15 @@ Night display inverts and hue-rotates the page canvas independently of the shell
 theme. It does not modify PDF objects, export pixels, print pixels or form data.
 The ribbon has a separate collapse control, and clicking the active tab toggles
 its body. The body stays mounted while collapsed so command state survives;
-choosing another tab expands it, including contextual Edit commands.
+choosing another tab expands it, including the Edit commands.
 
-The tab strip scrolls horizontally inside its own bounded viewport on narrow
-screens. Every regular/contextual tab retains its complete label and is reachable
-by scrolling and keyboard focus. File, provider-gated agent controls and the
-collapse toggle remain outside that strip, so tab overflow cannot clip their
-menus or remove the exit controls. The command band's existing horizontal scroll
-and document canvas panning remain independent.
+On narrow screens the tabs that do not fit go into the strip's "…" menu
+(docs/spec/editors.md, PDF ribbon and adding pages); every tab keeps its complete
+label and stays reachable by pointer and keyboard. File, provider-gated agent
+controls and the collapse toggle remain outside that strip, so tab overflow cannot
+clip their menus or remove the exit controls. The command band collapses groups
+into group menus before it scrolls sideways; it never scrolls vertically. Document
+canvas panning remains independent.
 
 No tab adds page-level horizontal scroll. Off-screen helpers inside the command
 band, such as the visually hidden native colour input of a colour button, are
@@ -50,7 +51,7 @@ unchanged.
 - `PDF narrow bookmark toolbar retains every action without changing the outline`
 - `PDF night display leaves saved bytes and printed page pixels unchanged`
 - `PDF active-tab click collapses and restores the ribbon without losing its command state`
-- `PDF ribbon isolates scrolling tabs from File and collapse controls`
+- `PDF ribbon isolates its tabs from File and collapse controls`
 - `PDF phone tabs and command groups remain reachable before and after resize`
 - `PDF phone ribbon keeps every tab and top-level control reachable without page scroll`
 - `pdf fits a phone and its File menu opens inside the window`

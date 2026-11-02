@@ -1,17 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
-/** Convert tab actions: images ↔ PDF, text, image extraction, Office export, OCR. */
+/** Convert tab actions: PDF to images, text and Office files, image extraction, OCR. */
 import { zipSync } from 'fflate';
 import {
   documentText,
   extractImages,
-  imagesToPdf,
-  jpegSize,
   renderPages,
   encodeRgbaAsPng,
-  type ImageInput,
+  type ExtractImagesOptions,
 } from '@/engine/convert';
-import { decodeImageForEmbed } from '@/engine/text/util/imagePicking';
-import { getPlatform, IMAGE_FILTER, type OpenedFile, type Platform } from '@/platform';
+import { getPlatform, type Platform } from '@/platform';
 import { encodeJpegInBrowser } from '@/app/document/jpegEncoder';
 import { captureCopySource } from '@/app/document/exportActions';
 import {
@@ -38,34 +35,26 @@ type ExportProgress = (done: number, total: number) => void;
 const saveAs: Deliver = (name, bytes, filters) => getPlatform().saveAs(name, bytes, filters);
 const TEXT_FILTER = { name: 'Text', extensions: ['txt'] };
 
-function mimeFor(name: string): string {
-  const ext = name.split('.').pop()?.toLowerCase() ?? '';
-  return ext === 'jpg' || ext === 'jpeg'
-    ? 'image/jpeg'
-    : ext === 'png'
-      ? 'image/png'
-      : ext === 'gif'
-        ? 'image/gif'
-        : ext === 'webp'
-          ? 'image/webp'
-          : ext === 'bmp'
-            ? 'image/bmp'
-            : 'application/octet-stream';
+/**
+ * An image save or copy that did not happen for a reason other than the user closing
+ * the picker: an error toast, never silence (docs/spec/editors.md, Select picks images).
+ */
+function saveFailed(error?: unknown): false {
+  const message = error === undefined ? t('dialogs.error.unexpected') : errorMessage(error);
+  uiStore.getState().toast('error', message);
+  return false;
 }
 
-/** Decode a picked image file into an engine image (JPEGs pass through). */
-async function decodeImageInput(file: OpenedFile): Promise<ImageInput> {
-  const size = jpegSize(file.bytes);
-  const f = new File([file.bytes as BlobPart], file.name, { type: mimeFor(file.name) });
-  const { decoded, jpegBytes } = await decodeImageForEmbed(f);
-  return {
-    name: file.name,
-    width: decoded.width,
-    height: decoded.height,
-    rgba: decoded.rgba,
-    jpeg: jpegBytes,
-    dpi: size?.dpi,
-  };
+/** true when written; a closed picker is quiet, any other failure says so. */
+function saved(result: Awaited<ReturnType<Platform['saveAs']>>): boolean {
+  return result.ok || result.cancelled ? result.ok : saveFailed();
+}
+
+function saveImageFile(img: { name: string; bytes: Uint8Array; kind: 'jpeg' | 'png' }) {
+  const ext = img.kind === 'jpeg' ? 'jpg' : 'png';
+  return getPlatform()
+    .saveAs(img.name, img.bytes, [{ name: ext.toUpperCase(), extensions: [ext] }])
+    .then(saved);
 }
 
 async function withBusy<T>(label: string, fn: () => Promise<T>): Promise<T | null> {
@@ -106,19 +95,6 @@ async function withCancellableBusy<T>(
 }
 
 export const convertActions = {
-  /** Pick images and build a PDF from them (returned as a file to open). */
-  async fromImages(): Promise<OpenedFile | null> {
-    const files = await getPlatform().openFiles({ multiple: true, filters: [IMAGE_FILTER] });
-    if (!files.length) return null;
-    return withBusy('fromImages', async () => {
-      const images: ImageInput[] = [];
-      for (const f of files) images.push(await decodeImageInput(f));
-      const bytes = await imagesToPdf(images, { pageSize: 'fit' });
-      const name = files.length === 1 ? files[0]!.name.replace(/\.[^.]+$/, '') : 'images';
-      return { name: `${name}.pdf`, bytes };
-    });
-  },
-
   /** Rebuild the document as an editable Word, PowerPoint or Excel file, in the browser. */
   async toOffice(
     target: OfficeTarget,
@@ -213,32 +189,66 @@ export const convertActions = {
     return (await deliver(`${source.name}.txt`, new TextEncoder().encode(text), [TEXT_FILTER])).ok;
   },
 
-  async extractImages(pages?: number[]): Promise<boolean> {
-    const source = captureCopySource();
-    if (!source) return false;
-    const images = await readDocument('extractImages', (doc) =>
-      extractImages(doc, pages, (done, total) =>
-        uiStore.getState().setBusyDetail(`${done} / ${total}`),
-      ),
-    );
-    if (!images || !source.isCurrent()) return false;
-    if (!images.length) {
-      uiStore.getState().toast('info', t('convert.noImages'));
-      return false;
+  async extractImages(pages?: number[], options?: ExtractImagesOptions): Promise<boolean> {
+    try {
+      const source = captureCopySource();
+      if (!source) return saveFailed();
+      const images = await readDocument('extractImages', (doc) =>
+        extractImages(
+          doc,
+          pages,
+          (done, total) => uiStore.getState().setBusyDetail(`${done} / ${total}`),
+          options,
+        ),
+      );
+      if (!images || !source.isCurrent()) return saveFailed();
+      if (!images.length) {
+        uiStore.getState().toast('info', t('convert.noImages'));
+        return false;
+      }
+      if (images.length === 1) return await saveImageFile(images[0]!);
+      const files: Record<string, Uint8Array> = {};
+      for (const img of images) files[img.name] = img.bytes;
+      const zip = zipSync(files, { level: 0 });
+      return saved(await getPlatform().saveAs(`${source.name}-images.zip`, zip, [ZIP_FILTER]));
+    } catch (error) {
+      return saveFailed(error);
     }
-    if (images.length === 1) {
-      const img = images[0]!;
-      const ext = img.kind === 'jpeg' ? 'jpg' : 'png';
-      return (
-        await getPlatform().saveAs(img.name, img.bytes, [
-          { name: ext.toUpperCase(), extensions: [ext] },
-        ])
-      ).ok;
+  },
+
+  /** Save one image object (Select tool › Save image as…), in its own format. */
+  async saveImage(pageIndex: number, objectIndex: number): Promise<boolean> {
+    try {
+      const source = captureCopySource();
+      if (!source) return saveFailed();
+      const [img] =
+        (await readDocument('extractImages', (doc) =>
+          extractImages(doc, [pageIndex], undefined, { objects: [objectIndex] }),
+        )) ?? [];
+      if (!img || !source.isCurrent()) return saveFailed();
+      return await saveImageFile(img);
+    } catch (error) {
+      return saveFailed(error);
     }
-    const files: Record<string, Uint8Array> = {};
-    for (const img of images) files[img.name] = img.bytes;
-    const zip = zipSync(files, { level: 0 });
-    return (await getPlatform().saveAs(`${source.name}-images.zip`, zip, [ZIP_FILTER])).ok;
+  },
+
+  /** Copy one image object to the clipboard as PNG (Select tool › Copy image, Ctrl/⌘+C). */
+  async copyImage(pageIndex: number, objectIndex: number): Promise<boolean> {
+    // The clipboard takes a promise, so the write starts inside the user's gesture.
+    const png = readDocument('extractImages', (doc) =>
+      extractImages(doc, [pageIndex], undefined, { objects: [objectIndex], format: 'png' }),
+    ).then((images) => {
+      const img = images?.[0];
+      if (!img) throw new Error('no image');
+      return new Blob([img.bytes as Uint8Array<ArrayBuffer>], { type: 'image/png' });
+    });
+    try {
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': png })]);
+      uiStore.getState().toast('success', t('view.imageCopied'));
+      return true;
+    } catch (error) {
+      return saveFailed(error);
+    }
   },
 
   /**
