@@ -3,6 +3,9 @@
    site, after the tokens and the top bar (whose logo colours and smile animation it reuses).
    Theme tokens only; each site sets its own margins around it. */
 .site-footer {
+  /* the visually hidden hint's containing block: without it the hint sits outside Home's
+     scrolling panel and makes the document scroll too */
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: center;

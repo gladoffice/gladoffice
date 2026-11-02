@@ -555,3 +555,32 @@ test('Home See all uses a decorative SVG arrow that mirrors in RTL', async ({ pa
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
   await expect(page.locator('.templates-section [data-see-all] svg')).toHaveCSS('scale', '-1 1')
 })
+
+test('Home scrolls only in its panel and ends with the footer', async ({ page }) => {
+  for (const viewport of [
+    { width: 1440, height: 900 },
+    { width: 390, height: 844 },
+  ]) {
+    await page.setViewportSize(viewport)
+    await page.goto('/')
+    await expect(page.locator('#home-panel .site-footer')).toBeVisible()
+    const m = await page.evaluate(() => {
+      const panel = document.querySelector<HTMLElement>('#home-panel')!
+      panel.scrollTo({ top: panel.scrollHeight })
+      const footer = panel.querySelector<HTMLElement>('.site-footer')!
+      const visible = [...panel.children].filter((el) => el.getClientRects().length > 0)
+      return {
+        doc: document.documentElement.scrollHeight,
+        inner: window.innerHeight,
+        last: visible.at(-1) === footer,
+        gap:
+          panel.getBoundingClientRect().bottom -
+          footer.getBoundingClientRect().bottom -
+          parseFloat(getComputedStyle(panel).paddingBottom),
+      }
+    })
+    expect(m.doc).toBeLessThanOrEqual(m.inner)
+    expect(m.last).toBe(true)
+    expect(Math.abs(m.gap)).toBeLessThanOrEqual(1)
+  }
+})

@@ -1073,7 +1073,10 @@ for two seconds`, `Home format bubbles share their hovered card border colour`.
   GitHub. Each page opens in the interface language, or in English when the site has none
   in it, in a new tab so open documents stay. Acceptance:
   `Home's footer is the site footer with every link in a new tab`
-  (`apps/web/tests/components/home.test.ts`), `the app links the style site in the
+  (`apps/web/tests/components/home.test.ts`). Home scrolls once, in its panel: the
+  document never scrolls and nothing follows the footer. Acceptance:
+  `Home scrolls only in its panel and ends with the footer` (`e2e/web/home-layout.spec.ts`),
+  `the app links the style site in the
 interface language or else in English` (`apps/web/tests/site-links.test.ts`), `the Home panel's footer links all four pages
 in the interface language` (`e2e/web/site-pages.spec.ts`).
 - Dropping files anywhere opens them. Supported types and the editor that opens each:
