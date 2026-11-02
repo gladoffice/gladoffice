@@ -357,8 +357,6 @@ export default {
   'Try a different keyword or category.': '다른 키워드나 카테고리를 시도해 보세요.',
   Size: '크기',
   Language: '언어',
-  'Photos to add': '추가할 사진',
-  'None — ready to edit': '없음 — 바로 편집 가능',
   'See all {templates, plural, one {# template} other {# templates}} ({styles, plural, one {# style} other {# styles}})':
     '{templates, plural, other {템플릿 #개}} 모두 보기 ({styles, plural, other {스타일 #개}})',
   'See all': '모두 보기',

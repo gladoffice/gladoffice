@@ -4,7 +4,7 @@
   import { host } from '../components/host.svelte'
   import { ensureDocumentFonts } from '../fonts/loader'
   import { locale } from '../i18n'
-  import type { Template, TemplateMeta } from '../types'
+  import type { Template, TemplateMeta, UseNames } from '../types'
   import type { StylePickerService } from '../stylepicker/types'
   import { fetchTemplate, templateLang } from './templateCache'
   import { defaultTemplateLanguage } from './templateLangs'
@@ -69,6 +69,43 @@
     })
   })
 
+  /**
+   * use id → name in the interface language, as the Use filter names them: null while
+   * they load, false when they cannot be loaded (docs/spec/shell.md, Preview facts)
+   */
+  let useNames = $state.raw<UseNames | null | false>(null)
+  const wantsUses = $derived(!!(meta.uses ?? template?.uses)?.length)
+  $effect(() => {
+    const load = library.loadUseNames
+    const lang = locale.current
+    useNames = null
+    if (!load || !wantsUses) return
+    let alive = true
+    load(lang).then(
+      (names) => alive && (useNames = names),
+      () => alive && (useNames = false),
+    )
+    return () => {
+      alive = false
+    }
+  })
+  /**
+   * the template's first four named uses, in its order; a name is undefined while the
+   * names load; a use without a name is left out, and no id is ever shown
+   */
+  const uses = $derived.by(() => {
+    const ids = meta.uses ?? template?.uses ?? []
+    const names = useNames
+    if (!library.loadUseNames || names === false) return []
+    if (names === null) return ids.slice(0, 4).map((id) => ({ id, name: undefined }))
+    return ids
+      .flatMap((id) => {
+        const name = names.uses[id]?.[0]
+        return name ? [{ id, name }] : []
+      })
+      .slice(0, 4)
+  })
+
   // opening a template that failed to load says it could not open (docs/spec/shell.md, Cards)
   let failed = $state(false)
   let busy = $state(false)
@@ -115,6 +152,7 @@
     {busy}
     {lang}
     {styles}
+    {uses}
     onLang={(code) => (picked = code)}
     categoryLabel={library.categoryLabel}
     onUse={() => void use()}

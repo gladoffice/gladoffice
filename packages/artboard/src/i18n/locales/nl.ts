@@ -361,8 +361,6 @@ export default {
   'Try a different keyword or category.': 'Probeer een ander trefwoord of een andere categorie.',
   Size: 'Formaat',
   Language: 'Taal',
-  'Photos to add': 'Toe te voegen foto’s',
-  'None — ready to edit': 'Geen — direct te bewerken',
   'See all {templates, plural, one {# template} other {# templates}} ({styles, plural, one {# style} other {# styles}})':
     '{templates, plural, one {# sjabloon} other {Alle # sjablonen}} bekijken ({styles, plural, one {# stijl} other {# stijlen}})',
   'See all': 'Alles bekijken',

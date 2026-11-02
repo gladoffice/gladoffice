@@ -356,8 +356,6 @@ export default {
   'Try a different keyword or category.': 'جرّب كلمة مفتاحية أو فئة مختلفة.',
   Size: 'الحجم',
   Language: 'اللغة',
-  'Photos to add': 'الصور المطلوب إضافتها',
-  'None — ready to edit': 'لا شيء — جاهز للتحرير',
   'See all {templates, plural, one {# template} other {# templates}} ({styles, plural, one {# style} other {# styles}})':
     'عرض الكل: {templates, plural, zero {# قوالب} one {قالب واحد} two {قالبان} few {# قوالب} many {# قالبًا} other {# قالب}} ({styles, plural, zero {# أنماط} one {نمط واحد} two {نمطان} few {# أنماط} many {# نمطًا} other {# نمط}})',
   'See all': 'عرض الكل',

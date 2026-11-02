@@ -566,6 +566,22 @@ test('the Style row shows its names together with Made with', async ({ page }) =
   expect(picker).toEqual(['style-names-en.json'])
 })
 
+// docs/spec/shell.md, Home › Templates › Preview facts
+test("the preview's Uses row links to the gallery filtered by that use", async ({ page }) => {
+  await page.goto('/#/templates/poster-local1000-tech-startup-liquid-blob-g20702')
+  const preview = page.locator('.template-preview')
+  await expect(preview).toBeVisible({ timeout: 15_000 })
+  const uses = preview.locator('[data-uses]')
+  await expect(uses.locator('dt')).toHaveText('Use')
+  await expect(uses.getByRole('link')).toHaveText(['AI product', 'Product launch'])
+  await expect(preview).not.toContainText('Photos to add')
+  await uses.getByRole('link', { name: 'Product launch' }).click()
+  await expect(page).toHaveURL(/#\/templates\?use=product-launch$/)
+  await expect(preview).toHaveCount(0)
+  // the gallery shows the use as its chosen filter
+  await expect(page.locator('[data-filter-chip="use"]')).toContainText('Product launch')
+})
+
 // docs/spec/shell.md, Home › Templates › Preview language
 test("the preview's language list redraws the template and opens it in that language", async ({
   page,

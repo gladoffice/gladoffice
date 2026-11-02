@@ -356,8 +356,6 @@ export default {
   'Try a different keyword or category.': 'Cuba kata kunci atau kategori lain.',
   Size: 'Saiz',
   Language: 'Bahasa',
-  'Photos to add': 'Foto untuk ditambah',
-  'None — ready to edit': 'Tiada — sedia untuk diedit',
   'See all {templates, plural, one {# template} other {# templates}} ({styles, plural, one {# style} other {# styles}})':
     'Lihat semua {templates, plural, other {# templat}} ({styles, plural, other {# gaya}})',
   'See all': 'Lihat semua',

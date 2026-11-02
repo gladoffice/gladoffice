@@ -360,8 +360,6 @@ export default {
   'Try a different keyword or category.': 'Попробуйте другое ключевое слово или категорию.',
   Size: 'Размер',
   Language: 'Язык',
-  'Photos to add': 'Фото для добавления',
-  'None — ready to edit': 'Нет — готово к редактированию',
   'See all {templates, plural, one {# template} other {# templates}} ({styles, plural, one {# style} other {# styles}})':
     'Показать все: {templates, plural, one {# шаблон} few {# шаблона} many {# шаблонов} other {# шаблона}} ({styles, plural, one {# стиль} few {# стиля} many {# стилей} other {# стиля}})',
   'See all': 'Показать все',

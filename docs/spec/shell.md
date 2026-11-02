@@ -766,6 +766,23 @@ from the address and reports changes`, `the tag filter shows as a removable chip
       `the gallery category lists are links to their filtered addresses`
       (`packages/artboard/src/gallery/filters.test.ts`).
 
+    - **Preview facts** (owner decision, 2026-11-02). A preview's facts are Size, Pages,
+      Language (when the template has one) and **Uses**: the template's use cases (`uses`,
+      template-semantics.md, Uses), at most four in the template's own order, under the Use
+      filter's label (`Use|what a template is for`, "Use" in English) and named in the
+      interface language as the Use filter names them (the same `search/uses.<lang>.json`
+      names, English where a language has none). The row spans both columns of the facts'
+      grid; each name is a link to the gallery on that use (`use=<id>`), like the other
+      facts' links. Until the names arrive the row keeps its place with an empty line,
+      never an id; a use the vocabulary does not name is left out; a template without uses,
+      or names that fail to load, show no row. There is no "Photos to add" fact (removed:
+      nine in ten templates said "None"). Acceptance
+      (`packages/artboard/src/gallery/TemplateLinkPreview.test.ts`): `the preview lists the
+template's uses as gallery links, at most four, in its order`, `the Uses row keeps its place
+and shows names, never ids, while the use names load`, `a template without uses, or use names
+that fail to load, shows no Uses row`, `the preview has no Photos to add fact`; browser
+      (`e2e/web/shell.spec.ts`): `the preview's Uses row links to the gallery filtered by
+that use`.
     - **Preview facts link to the gallery** (owner request, 2026-10-29). In a preview the
       size ("525 × 300 px"), the author ("GPT 6 Astra xhigh") and every tag chip are links
       to the gallery filtered by that value: the exact size, the model, the tag (the tag

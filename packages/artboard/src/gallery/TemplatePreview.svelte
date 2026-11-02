@@ -9,9 +9,9 @@
 
   /**
    * Look before you leap: a large preview of every page with the facts that
-   * matter (size, pages, language, how many photos you'll need to add). The size, the author
-   * and the tags link to the gallery filtered by them (docs/spec/shell.md, Home › Templates ›
-   * Links).
+   * matter (size, pages, language, uses; docs/spec/shell.md, Home › Templates › Preview
+   * facts). The size, the uses, the styles, the author and the tags link to the gallery
+   * filtered by them (Preview facts link to the gallery).
    */
   let {
     meta,
@@ -20,6 +20,7 @@
     busy,
     lang,
     styles = [],
+    uses = [],
     onLang,
     categoryLabel = (id) => id,
     onUse,
@@ -40,6 +41,11 @@
      * the names load, and the row keeps its place without showing ids
      */
     styles?: { id: string; name: string | undefined }[]
+    /**
+     * the template's uses (at most four), named in the interface language; a name is
+     * undefined while the names load, and the row keeps its place without showing ids
+     */
+    uses?: { id: string; name: string | undefined }[]
     /** another of the template's languages was chosen */
     onLang: (lang: string) => void
     /** English category name; translated here */
@@ -67,19 +73,15 @@
     stageW && stageH ? Math.min(stageW, (stageH * meta.width) / meta.height) : 0,
   )
 
-  /** each fact: its label, its value and, for the size and the author, the gallery on it */
-  const facts = $derived.by(() => {
-    const list: [string, string, string?][] = [
-      [
-        t('Size'),
-        `${meta.width} × ${meta.height} px`,
-        galleryHref({ size: `s:${meta.width}x${meta.height}` }),
-      ],
-      [t('Pages'), String(meta.pageCount ?? pages.length ?? 1)],
-    ]
-    list.push([t('Photos to add'), meta.photos ? String(meta.photos) : t('None — ready to edit')])
-    return list
-  })
+  /** each fact: its label, its value and, for the size, the gallery on it */
+  const facts = $derived<[string, string, string?][]>([
+    [
+      t('Size'),
+      `${meta.width} × ${meta.height} px`,
+      galleryHref({ size: `s:${meta.width}x${meta.height}` }),
+    ],
+    [t('Pages'), String(meta.pageCount ?? pages.length ?? 1)],
+  ])
 
   $effect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -211,7 +213,7 @@
         <p class="text-sm leading-relaxed text-ink-500">{loc.description}</p>
       {/if}
       <dl class="grid grid-cols-2 gap-x-3 gap-y-2 text-xs">
-        {#each facts.slice(0, 2) as fact (fact[0])}
+        {#each facts as fact (fact[0])}
           {@render factRow(fact)}
         {/each}
         {#if languages.length > 1}
@@ -242,9 +244,25 @@
             <dd class="font-medium text-ink-800">{languageLabel(lang, false)}</dd>
           </div>
         {/if}
-        {#each facts.slice(2) as fact (fact[0])}
-          {@render factRow(fact)}
-        {/each}
+        {#if uses.length}
+          <div class="col-span-2 min-w-0" data-uses>
+            <dt class="text-ink-400">{t('Use|what a template is for')}</dt>
+            <dd class="flex flex-wrap gap-x-2 font-medium text-ink-800">
+              {#each uses as use (use.id)}
+                {#if use.name}
+                  <a
+                    href={galleryHref({ uses: [use.id] })}
+                    class="cursor-pointer underline-offset-2 transition-colors hover:text-brand-700 hover:underline"
+                    >{use.name}</a
+                  >
+                {:else}
+                  <!-- the name is on its way: the line keeps its height, with no id -->
+                  <span aria-hidden="true">&nbsp;</span>
+                {/if}
+              {/each}
+            </dd>
+          </div>
+        {/if}
       </dl>
       {#if styles.length || meta.author}
         <!-- the styles in the first column, Made with in the second: the facts' grid -->
