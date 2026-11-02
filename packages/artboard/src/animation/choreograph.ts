@@ -2366,11 +2366,14 @@ export function choreograph(t: ChoreoInput, opts: ChoreoOptions): ChoreoPlan {
               }
             }
           } else if (id === 'infinite-zoom') {
+            // infinite-zoom suits only a picture that contains itself, and no picture says
+            // so: the slot pushes in on the ground picture with ken-burns instead (7.12)
             carrier = largest(
               images.filter(
                 (p) => !looping(p) && (p.el.deco === 'ground' || area(p.box) >= pageArea * 0.6),
               ),
             )
+            spec = 'ken-burns'
             ms = 12000
           } else if (id === 'turntable-3d') {
             carrier =
