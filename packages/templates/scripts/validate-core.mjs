@@ -193,6 +193,9 @@ export function validateTemplate(t, fname, cat, notes = []) {
           errors.push(`unknown occasion "${id}": use an id from occasions/occasions.json`)
   }
   errors.push(...usesProblems(t.uses, cat.USES))
+  // every template has at least one use (owner decision, 2026-11-02); [] stays valid but is a warning
+  if (Array.isArray(t.uses) && !t.uses.length)
+    notes.push('no-uses: uses is empty; give it at least one id from uses/uses.json')
   if (typeof t.width !== 'number' || typeof t.height !== 'number' || t.width < 50 || t.height < 50)
     errors.push('bad dimensions')
   if (!Array.isArray(t.palette) || t.palette.length < 2)

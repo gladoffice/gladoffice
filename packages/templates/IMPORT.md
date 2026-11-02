@@ -118,8 +118,8 @@ and rebuilds the index. Steps that change nothing never fail a rerun.
 Total without tests: 30 s for the dry run; about 6–10 minutes for 1,400 templates, mostly
 moving gigabytes.
 
-**Uses.** Every template carries `uses`, 0-3 ids of `uses/uses.json` (`[]` when none fits;
-template-semantics.md, Uses); Dot's workers write it with `styles` and `looks`, and the
+**Uses.** Every template carries `uses`, 1-3 ids of `uses/uses.json` (`[]` is a `no-uses`
+warning; template-semantics.md, Uses); Dot's workers write it with `styles` and `looks`, and the
 validate step rejects a template without it (`uses required`). For a delivery that lacks
 them, label the new templates before going on, then rerun the import:
 
