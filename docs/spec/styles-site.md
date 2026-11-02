@@ -296,7 +296,7 @@ and sharing data of Search engines, below.
     shows them in groups, one per category (`templateGroups`,
     `apps/styles-site/src/lib/template-groups.ts`): an `h4` with the category's name (as the
     app's gallery names it) and its count, the groups by count, most first, ties by category
-    id. A group shows ten templates at most, in the app gallery's default order for the page's
+    id. A group shows five templates at most (owner, 2026-11-02), in the app gallery's default order for the page's
     language (`rankByLanguage`, `packages/artboard/src/utils/lang.ts`): templates whose own
     language is the page's (its base subtag: zh-TW reads zh) first, then language-neutral ones
     (no language or `und`), then the rest, each tier in the catalogue's order (newest first,
@@ -1038,7 +1038,7 @@ port 4263 at `/styles/`):
 - `a style page has a breadcrumb and names its family and sub-category`
 - `a style page notes that its defaults and its templates can be changed`
 - `Start blank → business card opens a blank business card in the style`
-- `more than ten templates come by category, ten at most each, with See all in the gallery`
+- `more than ten templates come by category, five at most each, with See all in the gallery`
 - Build: `the headings have short anchors, and no id repeats on a page`
 - `Start blank → poster opens a blank poster in the style's palette and fonts`
 - `a style page shows its prompt, copies it, and links similar styles`

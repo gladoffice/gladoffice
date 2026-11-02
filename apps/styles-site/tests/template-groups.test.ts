@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Templates in this style, grouped by category (docs/spec/styles-site.md, Style page).
 import { describe, expect, it } from 'vitest'
-import { GROUP_SIZE, galleryOrder, templateGroups } from '../src/lib/template-groups'
+import { GROUP_SIZE, GROUPED_ABOVE, galleryOrder, templateGroups } from '../src/lib/template-groups'
 
 const card = (id: string, category: string, at: number, lang?: string) => ({
   id,
@@ -12,11 +12,11 @@ const card = (id: string, category: string, at: number, lang?: string) => ({
 
 describe('templates in this style', () => {
   it('a style with ten templates or fewer keeps one list', () => {
-    const cards = Array.from({ length: GROUP_SIZE }, (_, i) => card(`t${i}`, 'poster', i, 'en'))
+    const cards = Array.from({ length: GROUPED_ABOVE }, (_, i) => card(`t${i}`, 'poster', i, 'en'))
     expect(templateGroups(cards, 'en')).toBeUndefined()
   })
 
-  it('more than ten: one group per category, the largest first, ties by id, ten at most each', () => {
+  it('more than ten: one group per category, the largest first, ties by id, five at most each', () => {
     const cards = [
       ...Array.from({ length: 14 }, (_, i) => card(`p${i}`, 'presentation', i, 'en')),
       ...Array.from({ length: 3 }, (_, i) => card(`s${i}`, 'social-post', 20 + i, 'en')),
@@ -24,7 +24,7 @@ describe('templates in this style', () => {
     ]
     const groups = templateGroups(cards, 'en')!
     expect(groups.map((g) => [g.category, g.count, g.cards.length])).toEqual([
-      ['presentation', 14, 10],
+      ['presentation', 14, 5],
       ['flyer', 3, 3],
       ['social-post', 3, 3],
     ])

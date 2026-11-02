@@ -3,8 +3,10 @@
 // than ten templates shows them by category, each group in the app gallery's default order.
 import { rankByLanguage } from '../../../../packages/artboard/src/utils/lang'
 
-/** a group shows this many templates at most; a style with no more keeps one list */
-export const GROUP_SIZE = 10
+/** a style with no more templates than this keeps one list */
+export const GROUPED_ABOVE = 10
+/** a group shows this many templates at most (owner, 2026-11-02) */
+export const GROUP_SIZE = 5
 
 interface Card {
   id: string
@@ -35,7 +37,7 @@ export const galleryOrder = <T extends Card>(cards: readonly T[], lang: string):
   )
 
 /**
- * The groups of a style with more than `GROUP_SIZE` templates, one per category, the
+ * The groups of a style with more than `GROUPED_ABOVE` templates, one per category, the
  * largest first (ties by category id), each with its first `GROUP_SIZE` in the gallery's
  * order; undefined for a style with no more (it keeps one list).
  */
@@ -43,7 +45,7 @@ export function templateGroups<T extends Card>(
   cards: readonly T[],
   lang: string,
 ): TemplateGroup<T>[] | undefined {
-  if (cards.length <= GROUP_SIZE) return undefined
+  if (cards.length <= GROUPED_ABOVE) return undefined
   const by = new Map<string, T[]>()
   for (const card of galleryOrder(cards, lang)) {
     let list = by.get(card.category)

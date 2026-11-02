@@ -1031,14 +1031,14 @@ test('Start blank → business card opens a blank business card in the style', a
   expect(doc.design?.items.fonts).toBe(style.items.fonts)
 })
 
-test('more than ten templates come by category, ten at most each, with See all in the gallery', async ({
+test('more than ten templates come by category, five at most each, with See all in the gallery', async ({
   page,
 }) => {
   await guard(page)
   await page.goto('/styles/photo-editorial')
   const groups = page.locator('section.templates .template-group')
   expect(await groups.count()).toBeGreaterThan(5)
-  // the largest category first; each group holds ten cards at most
+  // the largest category first; each group holds five cards at most
   const first = groups.first()
   await expect(first.getByRole('heading', { level: 4 })).toHaveText(/^Presentation \d+$/)
   const counts: number[] = []
@@ -1048,9 +1048,9 @@ test('more than ten templates come by category, ten at most each, with See all i
     )
     counts.push(n)
     const shown = await group.locator('.template-cards > li').count()
-    expect(shown).toBe(Math.min(n, 10))
+    expect(shown).toBe(Math.min(n, 5))
     const all = group.locator('a.template-all')
-    if (n > 10) {
+    if (n > 5) {
       await expect(all).toHaveText(new RegExp(`^See all ${n} .+ templates$`))
       await expect(all).toHaveAttribute(
         'href',
