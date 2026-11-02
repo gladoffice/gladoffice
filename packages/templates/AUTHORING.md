@@ -115,14 +115,15 @@ that day: a winter design is not a Christmas template.
 
 ### Uses
 
-`uses` (after `occasions`, else after `looks`) is **required**: 0-3 ids of
+`uses` (after `occasions`, else after `looks`) is **required**: 1-3 ids of
 [`uses/uses.json`](uses/uses.json), the use cases the template is made for, the most fitting
 first (docs/spec/template-semantics.md, Uses). Each line there has an id, its group, an English
 name and a one-sentence definition. Label the purpose, not the subject or the look: a café
 website is `cafe`, a chef's résumé is `resume` (not `restaurant`), a jazz-night poster is
 `concert-gig`, a small shop's logo is that kind of shop (else `small-business-generic`).
-Holidays stay in `occasions`; write `[]` when nothing fits (a Christmas card that is only a
-Christmas card). A template for a sports purpose (a club, a match, a race, a gym…) takes the
+Holidays stay in `occasions`; a card or post that greets someone for one is `holiday-greetings`,
+a joke or meme is `fun-and-memes`. Every template has at least one use: the validator warns
+(`no-uses`) about `[]`. A template for a sports purpose (a club, a match, a race, a gym…) takes the
 `sports` use cases; the sport itself (football, chess, esports…) is a tag. The gallery's Use filter and search in every
 language find the template by these ids; the validator rejects a missing `uses` and unknown ids.
 

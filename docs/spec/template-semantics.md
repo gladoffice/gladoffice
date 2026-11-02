@@ -367,11 +367,17 @@ filters) and search find the template by its purpose in any language.
 
 - **The vocabulary** is `packages/templates/uses/uses.json`, one row per use case:
   `{ id, group, en, zh, definition }` (`definition` = one English sentence saying what it
-  covers; 291 use cases on 2026-11-02). `group` is one of the 15 groups of stylepick's style
+  covers; 293 use cases on 2026-11-02). `group` is one of the 15 groups of stylepick's style
   `uses` (`packages/stylepick/data/taxonomy.json` › `uses`: business, education, children…),
   in that file's order; the group names come from there in every interface language
   (Traditional Chinese generated). Holidays and other days of the year are `occasions`, not
-  uses. **Sports** (owner decision, 2026-11-02) is the 15th group, in the vocabulary and in
+  uses, but greeting someone for one is a use (owner decision, 2026-11-02):
+  `holiday-greetings` (group `festival-holiday`) is a card or post sent to family, friends or
+  customers for a holiday or festival; the day stays the template's occasion (a Diwali card is
+  `occasions: ["diwali"]`, `uses: ["holiday-greetings"]`). `fun-and-memes` (group `personal`,
+  beside the other things people post for themselves, such as `motivational-quote`) is jokes,
+  memes and light-hearted social posts; `comedy-show` (culture-arts) stays the live
+  performance. **Sports** (owner decision, 2026-11-02) is the 15th group, in the vocabulary and in
   stylepick's style `uses` alike: sports club or team, match day and fixtures, league or
   tournament, run/ride/swim race, sports camp and coaching, fans and supporters, season stats
   and rosters, fitness challenge, sports awards, sports day, and `gym-fitness` and
@@ -387,9 +393,10 @@ filters) and search find the template by its purpose in any language.
   templates' first use case falls in a group their styles list (2026-11-01), so the one is
   never derived from the other.
 - **Templates.** `uses` (after `occasions`, else after `looks`, else after `styles`) lists 0-3
-  use-case ids, the most fitting first, and is required: `[]` says that no use case fits (a
-  Christmas card that is only a Christmas card). The validator rejects a missing `uses`, more
-  than three ids, repeats and ids outside the vocabulary. Label the purpose, not the subject
+  use-case ids, the most fitting first, and is required. Every template has at least one use
+  (owner decision, 2026-11-02; all 10,775 since that day): `[]` is valid but the validator
+  warns about it (`no-uses`), so a new import cannot bring the gaps back. The validator
+  rejects a missing `uses`, more than three ids, repeats and ids outside the vocabulary. Label the purpose, not the subject
   or the look: a café website is `cafe`, a chef's résumé is `resume`, a jazz-night poster is
   `concert-gig`. Sports use cases apply when the template is for a sports purpose (a club's
   site, a match-day poster, a race sign-up), not when a sport is only in a picture.
@@ -402,7 +409,9 @@ apply <output.jsonl>…` checks every line (known template, known ids, at most t
   writes `uses` into each template in the file's own formatting, changing nothing else. The
   library was labelled this way on 2026-11-01 (Codex `gpt-6-astra` xhigh, 27 shards). A
   shard row carries the template's current `uses` as `x` when it is relabelled, so correct
-  labels are kept (the sport templates were relabelled this way on 2026-11-02).
+  labels are kept (the sport templates were relabelled this way on 2026-11-02). The last 67
+  templates without a use were labelled on 2026-11-02 once `holiday-greetings` and
+  `fun-and-memes` existed (Codex `gpt-6-astra` xhigh, with page text and thumbnails).
 - **Search.** As for occasions: the catalogue build adds every use case to the search lexicon
   as a concept (its English name lowercased) with its names and search terms in every
   language, and a template's search data carries the English names of its use cases with
@@ -413,8 +422,8 @@ apply <output.jsonl>…` checks every line (known template, known ids, at most t
   (`{ "groups": { "<group>": "name" }, "uses": { "<id>": ["name", "<group>"] } }`, English
   where a language has no name), fetched when the Use filter first opens or an address names
   a use.
-- Tests: `template uses come from the use vocabulary, 0-3 and required`
-  (`packages/templates/src/elements-validate.test.ts`), `every use case has a group of the
+- Tests: `template uses come from the use vocabulary, 0-3 and required`, `a template without
+a use case is a no-uses warning` (`packages/templates/src/elements-validate.test.ts`), `every use case has a group of the
 style taxonomy, a definition and names in every lexicon language`, `a relabelling shard sees the uses a template carries now`, `writes uses after the
 last of occasions, looks and styles in the file's own formatting`, `apply rejects unknown
 templates and ids and more than three uses` (`packages/templates/src/uses.test.ts`), `a use

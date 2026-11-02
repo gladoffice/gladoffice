@@ -64,7 +64,7 @@ const template = (category: string, page: Record<string, unknown>, elements: unk
     : {}),
   id: `${category}-roles`,
   created: '2026-10-08T14:03:22Z',
-  uses: [],
+  uses: ['concert-gig'],
   name: 'Roles',
   category,
   tags: ['a', 'b', 'c'],
