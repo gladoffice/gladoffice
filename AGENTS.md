@@ -138,6 +138,8 @@ GLADOFFICE_TEST_URL=http://127.0.0.1:4174 bunx playwright test -c e2e/web/playwr
   `pkill -f`.
 - macOS and Windows run in CI only (`.github/workflows`); keep tests portable
   (no hard-coded `/`, no Linux-only binaries).
+- Temporary job files (renders, scans, extracts, comparisons) go under `../tmp/<job>/`
+  next to the checkout, never in new top-level folders; remove them when the job is merged.
 
 ## UI rules
 
