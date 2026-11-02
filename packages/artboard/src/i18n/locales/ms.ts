@@ -600,6 +600,7 @@ export default {
     'Palet menukar warna aksen dan mengekalkan warna neutral cerah dan gelap supaya mudah dibaca.',
   Width: 'Lebar',
   Style: 'Gaya',
+  'Style|design style': 'Gaya',
   'Decrease font size': 'Kecilkan saiz fon',
   'Font size': 'Saiz fon',
   'Increase font size': 'Besarkan saiz fon',

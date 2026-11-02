@@ -599,6 +599,7 @@ export default {
     'تستبدل لوحات الألوان ألوان التمييز وتحافظ على الدرجات المحايدة الفاتحة والداكنة لضمان الوضوح.',
   Width: 'العرض',
   Style: 'النمط',
+  'Style|design style': 'النمط',
   'Decrease font size': 'تصغير حجم الخط',
   'Font size': 'حجم الخط',
   'Increase font size': 'تكبير حجم الخط',

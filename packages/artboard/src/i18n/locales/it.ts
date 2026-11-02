@@ -603,6 +603,7 @@ export default {
     'Le tavolozze sostituiscono i colori di accento e mantengono i neutri chiari e scuri per la leggibilità.',
   Width: 'Larghezza',
   Style: 'Stile',
+  'Style|design style': 'Stile',
   'Decrease font size': 'Riduci dimensione carattere',
   'Font size': 'Dimensione carattere',
   'Increase font size': 'Aumenta dimensione carattere',

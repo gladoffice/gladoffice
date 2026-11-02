@@ -493,7 +493,7 @@
               : 'border-ink-200 text-ink-700 hover:bg-ink-50'}"
             data-style-filter
           >
-            {t('Style')}
+            {t('Style|design style')}
             <svg
               viewBox="0 0 24 24"
               class="h-3.5 w-3.5"

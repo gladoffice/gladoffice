@@ -601,6 +601,7 @@ export default {
     '팔레트는 강조 색상을 바꾸고, 가독성을 위해 밝은 중립색과 어두운 중립색은 유지합니다.',
   Width: '너비',
   Style: '스타일',
+  'Style|design style': '스타일',
   'Decrease font size': '글꼴 크기 줄이기',
   'Font size': '글꼴 크기',
   'Increase font size': '글꼴 크기 키우기',

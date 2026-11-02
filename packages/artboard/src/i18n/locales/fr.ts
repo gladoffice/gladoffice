@@ -603,6 +603,7 @@ export default {
     'Les palettes remplacent les couleurs d’accent et gardent les neutres clairs et foncés pour la lisibilité.',
   Width: 'Épaisseur',
   Style: 'Style',
+  'Style|design style': 'Style',
   'Decrease font size': 'Réduire la taille du texte',
   'Font size': 'Taille du texte',
   'Increase font size': 'Augmenter la taille du texte',

@@ -994,6 +994,7 @@ export const en = {
     'Palettes swap the accent colors and keep light and dark neutrals for legibility.',
   Width: 'Width',
   Style: 'Style',
+  'Style|design style': 'Style|design style',
   'Decrease font size': 'Decrease font size',
   'Font size': 'Font size',
   'Increase font size': 'Increase font size',

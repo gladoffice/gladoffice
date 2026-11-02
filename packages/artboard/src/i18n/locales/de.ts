@@ -603,6 +603,7 @@ export default {
     'Paletten tauschen die Akzentfarben aus und behalten helle und dunkle Neutraltöne für die Lesbarkeit bei.',
   Width: 'Breite',
   Style: 'Stil',
+  'Style|design style': 'Stil',
   'Decrease font size': 'Schriftgröße verringern',
   'Font size': 'Schriftgröße',
   'Increase font size': 'Schriftgröße erhöhen',

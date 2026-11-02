@@ -594,6 +594,7 @@ export default {
     '配色方案只替换强调色，深浅中性色保持不变，以保证文字清晰可读。',
   Width: '宽度',
   Style: '样式',
+  'Style|design style': '风格',
   'Decrease font size': '减小字号',
   'Font size': '字号',
   'Increase font size': '增大字号',

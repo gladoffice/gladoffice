@@ -600,6 +600,7 @@ export default {
     'Bảng màu thay các màu nhấn và giữ các màu trung tính sáng và tối để dễ đọc.',
   Width: 'Chiều rộng',
   Style: 'Kiểu',
+  'Style|design style': 'Phong cách',
   'Decrease font size': 'Giảm cỡ chữ',
   'Font size': 'Cỡ chữ',
   'Increase font size': 'Tăng cỡ chữ',

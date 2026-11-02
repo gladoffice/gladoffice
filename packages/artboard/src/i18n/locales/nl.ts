@@ -605,6 +605,7 @@ export default {
     'Paletten vervangen de accentkleuren en behouden lichte en donkere neutrale tinten voor de leesbaarheid.',
   Width: 'Breedte',
   Style: 'Stijl',
+  'Style|design style': 'Stijl',
   'Decrease font size': 'Lettergrootte verkleinen',
   'Font size': 'Lettergrootte',
   'Increase font size': 'Lettergrootte vergroten',

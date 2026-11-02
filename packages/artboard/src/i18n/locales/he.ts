@@ -598,6 +598,7 @@ export default {
     'הפלטות מחליפות את צבעי הדגש ושומרות על גוני ניטרל בהירים וכהים לקריאות.',
   Width: 'רוחב',
   Style: 'סגנון',
+  'Style|design style': 'סגנון',
   'Decrease font size': 'הקטנת גודל הגופן',
   'Font size': 'גודל הגופן',
   'Increase font size': 'הגדלת גודל הגופן',

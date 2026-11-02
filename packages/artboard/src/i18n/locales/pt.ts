@@ -606,6 +606,7 @@ export default {
     'As paletas trocam as cores de destaque e mantêm os neutros claros e escuros para garantir a legibilidade.',
   Width: 'Largura',
   Style: 'Estilo',
+  'Style|design style': 'Estilo',
   'Decrease font size': 'Diminuir tamanho da fonte',
   'Font size': 'Tamanho da fonte',
   'Increase font size': 'Aumentar tamanho da fonte',

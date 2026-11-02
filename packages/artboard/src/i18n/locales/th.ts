@@ -596,6 +596,7 @@ export default {
     'ชุดสีจะสลับสีเน้นและคงสีกลางอ่อนและเข้มไว้เพื่อให้อ่านง่าย',
   Width: 'ความกว้าง',
   Style: 'สไตล์',
+  'Style|design style': 'สไตล์',
   'Decrease font size': 'ลดขนาดฟอนต์',
   'Font size': 'ขนาดฟอนต์',
   'Increase font size': 'เพิ่มขนาดฟอนต์',

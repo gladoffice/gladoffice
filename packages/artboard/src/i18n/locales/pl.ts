@@ -605,6 +605,7 @@ export default {
     'Palety zmieniają kolory akcentu i zachowują jasne oraz ciemne barwy neutralne dla czytelności.',
   Width: 'Szerokość',
   Style: 'Styl',
+  'Style|design style': 'Styl',
   'Decrease font size': 'Zmniejsz rozmiar czcionki',
   'Font size': 'Rozmiar czcionki',
   'Increase font size': 'Zwiększ rozmiar czcionki',

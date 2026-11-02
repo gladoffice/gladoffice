@@ -602,6 +602,7 @@ export default {
     'पैलेट एक्सेंट रंग बदलते हैं और पठनीयता के लिए हल्के व गहरे न्यूट्रल रंग बनाए रखते हैं।',
   Width: 'चौड़ाई',
   Style: 'स्टाइल',
+  'Style|design style': 'स्टाइल',
   'Decrease font size': 'फ़ॉन्ट आकार घटाएँ',
   'Font size': 'फ़ॉन्ट आकार',
   'Increase font size': 'फ़ॉन्ट आकार बढ़ाएँ',

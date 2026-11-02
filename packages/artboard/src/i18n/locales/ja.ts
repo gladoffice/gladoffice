@@ -603,6 +603,7 @@ export default {
     'パレットはアクセントカラーだけを入れ替え、読みやすさのため明るい色と暗い色のニュートラルカラーはそのままにします。',
   Width: '幅',
   Style: 'スタイル',
+  'Style|design style': 'スタイル',
   'Decrease font size': 'フォントサイズを小さくする',
   'Font size': 'フォントサイズ',
   'Increase font size': 'フォントサイズを大きくする',

@@ -606,6 +606,7 @@ export default {
     'Las paletas cambian los colores de énfasis y conservan los neutros claros y oscuros para mantener la legibilidad.',
   Width: 'Ancho',
   Style: 'Estilo',
+  'Style|design style': 'Estilo',
   'Decrease font size': 'Reducir tamaño de fuente',
   'Font size': 'Tamaño de fuente',
   'Increase font size': 'Aumentar tamaño de fuente',

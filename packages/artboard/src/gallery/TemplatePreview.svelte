@@ -251,7 +251,7 @@
         <div class="grid grid-cols-2 gap-x-3 text-xs" data-style-row>
           {#if styles.length}
             <div class="min-w-0" data-styles>
-              <div class="text-ink-400">{t('Style')}</div>
+              <div class="text-ink-400">{t('Style|design style')}</div>
               <div class="flex flex-wrap gap-x-2 font-medium text-ink-800">
                 {#each styles as style (style.id)}
                   {#if style.name}

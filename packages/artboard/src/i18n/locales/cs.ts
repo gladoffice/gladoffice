@@ -601,6 +601,7 @@ export default {
     'Palety vymění zvýrazňovací barvy a kvůli čitelnosti ponechají světlé a tmavé neutrální odstíny.',
   Width: 'Šířka',
   Style: 'Styl',
+  'Style|design style': 'Styl',
   'Decrease font size': 'Zmenšit písmo',
   'Font size': 'Velikost písma',
   'Increase font size': 'Zvětšit písmo',
