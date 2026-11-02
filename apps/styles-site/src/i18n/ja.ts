@@ -161,8 +161,6 @@ export default {
   themeToDark: 'ダークテーマに切り替える',
   skipToContent: '本文へ移動',
   newTab: '新しいタブで開きます',
-  footerNote:
-    '画像は自由に使えます（CC0）。テンプレートと、それを使って作成したすべての作品は、どのような目的でも利用できます。',
   licences: 'ライセンス',
   notFoundTitle: 'スタイルが見つかりません',
   notFoundText: 'このページは存在しません。スタイルの名前が変わった可能性があります。',

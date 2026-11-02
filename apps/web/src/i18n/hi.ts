@@ -287,6 +287,7 @@ export default {
   footerAbout: 'परिचय',
   footerLicenses: 'लाइसेंस',
   footerStyles: 'स्टाइल',
+  opensInNewTab: 'नए टैब में खुलता है',
   offlineFiles: 'पुराने फ़ॉर्मेट और टेक्स्ट की पहचान के लिए ऑफ़लाइन फ़ाइलें: {size}',
   removeOfflineFiles: 'हटाएँ',
   installApp: 'ऐप इंस्टॉल करें',

@@ -286,6 +286,7 @@ export const en = {
   footerAbout: 'About',
   footerLicenses: 'Licenses',
   footerStyles: 'Styles',
+  opensInNewTab: 'opens in a new tab',
   offlineFiles: 'Offline files for older formats and text recognition: {size}',
   removeOfflineFiles: 'Remove',
   installApp: 'Install app',

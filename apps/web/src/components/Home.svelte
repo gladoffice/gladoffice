@@ -9,6 +9,8 @@
     type HomeSection,
   } from '../home-layout'
   import HiddenHomeItems from './HiddenHomeItems.svelte'
+  import SiteFooter from './SiteFooter.svelte'
+  import { siteFooterLinks } from '../site-footer'
   import HomeSectionTools from './HomeSectionTools.svelte'
   import { moveHomeItem } from '../home-motion'
   import { cardMove, expectCardMove } from '../home-card-move'
@@ -251,12 +253,27 @@
     layout.sections[next] = id
     writeHomeLayout(layout)
   }
-  const footerLinks = () => [
-    { id: 'about', href: sitePagePath('about', currentLang()), label: t('footerAbout') },
-    { id: 'privacy', href: sitePagePath('privacy', currentLang()), label: t('privacyLink') },
-    { id: 'licenses', href: sitePagePath('licenses', currentLang()), label: t('footerLicenses') },
-    { id: 'styles', href: stylesSitePath(currentLang()), label: t('footerStyles') },
-  ]
+  // the site footer (docs/spec/shell.md, Site footer): pages in the interface language, each
+  // in a new tab so open documents stay
+  const footerLinks = () =>
+    siteFooterLinks({
+      labels: {
+        styles: t('footerStyles'),
+        about: t('footerAbout'),
+        privacy: t('privacyLink'),
+        licenses: t('footerLicenses'),
+      },
+      link: (target) => ({
+        href:
+          target === 'styles' ? stylesSitePath(currentLang()) : sitePagePath(target, currentLang()),
+      }),
+      newTab: true,
+    })
+  /** the footer's logo is Home's own: a plain click goes back to the top */
+  function footerHome(event: MouseEvent): void {
+    event.preventDefault()
+    ;(event.currentTarget as HTMLElement).closest('#home-panel')?.scrollTo({ top: 0 })
+  }
   /** a link's plain click stays in the app; a modified one is the browser's (a new tab) */
   function follow(event: MouseEvent, action: () => void): void {
     if (!plainClick(event)) return
@@ -619,13 +636,10 @@
       >
     </div>
   {/if}
-  <!-- the static site's top-bar links, in its order (docs/spec/shell.md, Home › Footer);
-       a new tab keeps the open documents -->
-  <footer class="home-footer">
-    {#each footerLinks() as link (link.id)}
-      <a id="home-{link.id}-link" href={link.href} target="_blank" rel="noopener noreferrer"
-        >{link.label}</a
-      >
-    {/each}
-  </footer>
+  <SiteFooter
+    home={{ label: t('brandHome'), href: './', current: true }}
+    links={footerLinks()}
+    newTabHint={t('opensInNewTab')}
+    onHome={footerHome}
+  />
 </section>

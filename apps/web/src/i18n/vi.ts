@@ -289,6 +289,7 @@ export default {
   footerAbout: 'Giới thiệu',
   footerLicenses: 'Giấy phép',
   footerStyles: 'Phong cách',
+  opensInNewTab: 'mở trong thẻ mới',
   offlineFiles: 'Tệp ngoại tuyến cho định dạng cũ và nhận dạng văn bản: {size}',
   removeOfflineFiles: 'Xóa',
   installApp: 'Cài đặt ứng dụng',

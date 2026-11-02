@@ -161,8 +161,6 @@ export default {
   themeToDark: '다크 테마로 전환',
   skipToContent: '본문으로 건너뛰기',
   newTab: '새 탭에서 열립니다',
-  footerNote:
-    '이미지는 무료로 사용할 수 있습니다(CC0). 템플릿과 이를 이용해 만든 모든 작업물은 어떤 목적으로든 자유롭게 사용할 수 있습니다.',
   licences: '라이선스',
   notFoundTitle: '스타일을 찾을 수 없습니다',
   notFoundText: '이 페이지는 존재하지 않습니다. 스타일의 이름이 바뀌었을 수 있습니다.',

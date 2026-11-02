@@ -38,6 +38,7 @@ import shellCs from '../src/i18n/cs'
 import shellMs from '../src/i18n/ms'
 import shellHe from '../src/i18n/he'
 import { sitePagePath, type SitePage } from '../src/site-links'
+import { GITHUB_REPO, siteFooterLinks, type FooterTarget } from '../src/site-footer'
 
 const SHELL_DICTIONARIES: Partial<Record<Lang, typeof shellEn>> = {
   en: shellEn,
@@ -87,7 +88,7 @@ export const CONNECTOR_COMMANDS = {
 /** the day the privacy text last changed; update it with the text, never per build */
 export const PRIVACY_UPDATED = '2026-10-26'
 export const CONTACT = 'contact@gladoffice.com'
-export const GITHUB = 'https://github.com/gladoffice/gladoffice'
+export const GITHUB = GITHUB_REPO
 export const CLOUDFLARE_PRIVACY = 'https://www.cloudflare.com/privacypolicy/'
 /**
  * The LibreOffice core commit the converter is built from (tools/lo-wasm/README.md, each
@@ -106,6 +107,7 @@ const style = () =>
     readFileSync(resolve(appRoot, '../../packages/ui/src/tokens.css'), 'utf8'),
     readFileSync(resolve(appRoot, 'src/topbar.css'), 'utf8'),
     readFileSync(resolve(appRoot, 'src/dialog.css'), 'utf8'),
+    readFileSync(resolve(appRoot, 'src/site-footer.css'), 'utf8'),
     readFileSync(resolve(appRoot, 'site/chrome.css'), 'utf8'),
     readFileSync(resolve(appRoot, 'site/site.css'), 'utf8'),
   ].join('\n')
@@ -441,6 +443,54 @@ function topbar(component: Component<TopBarProps>, options: BarOptions): string 
   }).body
 }
 
+/**
+ * The site footer (docs/spec/shell.md, Site footer) for a page outside the app, its links
+ * resolved as the top bar's: relative to the page, or from the site root (404, style site).
+ */
+function footer(
+  component: ShellComponents['SiteFooter'],
+  options: { page: BarPage; lang: Lang; langs: Lang[]; links: NavLabels },
+): string {
+  const { page, lang, langs, links } = options
+  const root = lang === 'en' ? '' : '../'
+  const absolute = page === '404' || page === 'styles'
+  const base = absolute ? '/' : root
+  const current: FooterTarget | undefined =
+    page === 'styles'
+      ? 'styles'
+      : (NAV_PAGES as string[]).includes(page)
+        ? (page as FooterTarget)
+        : undefined
+  return render(component, {
+    props: {
+      home: {
+        label: shellStrings(lang).brandHome,
+        href: absolute ? '/' : root || './',
+        fileHref: `${root}index.html`,
+      },
+      links: siteFooterLinks({
+        labels: {
+          styles: links.navStyles,
+          about: links.navAbout,
+          privacy: links.navPrivacy,
+          licenses: links.navLicenses,
+        },
+        link: (target) => {
+          if (target === 'styles')
+            return {
+              href: `${base}${stylesPath(lang)}`,
+              fileHref: `${root}${stylesPath(lang)}index.html`,
+            }
+          const path = sitePagePath(target, lang, langs)
+          return { href: `${base}${path}`, fileHref: `${root}${path}.html` }
+        },
+        current,
+      }),
+      newTabHint: links.opensInNewTab,
+    },
+  }).body
+}
+
 /** a static page's language links: the same page in every page language */
 function pageLanguages(page: SitePage | '404', lang: Lang, langs: Lang[]) {
   const root = lang === 'en' ? '' : '../'
@@ -669,6 +719,7 @@ ${topbar(components.TopBar, { page, lang, langs, version: options.version, links
 <main>
 ${page === 'licenses' ? linkCredits(body.join('\n')) : body.join('\n')}
 </main>
+${footer(components.SiteFooter, { page, lang, langs, links: strings })}
 ${aboutDialog(components.AboutDialog, page, lang, langs, options.version)}
 ${script}
 </body>
@@ -714,6 +765,7 @@ ${topbar(components.TopBar, { page: '404', lang, langs, version, links: strings,
 <p class="site-lead">${escape(strings.notFoundText)}</p>
 <p>${home}</p>
 </main>
+${footer(components.SiteFooter, { page: '404', lang, langs, links: strings })}
 ${aboutDialog(components.AboutDialog, '404', lang, langs, version)}
 ${script}
 </body>
@@ -780,9 +832,12 @@ interface SiteChrome {
    * (`searchSlot`) for the page to fill, and of the style site's home (its section
    * current, no search), whose language links are `#gladoffice-lang-<code>` for the page
    * to fill in; the About dialog rendered closed; and the new-tab hint the bar's GitHub
-   * link names
+   * link names; and the site footer, its Styles link current
    */
-  bars: Record<string, { topbar: string; home: string; about: string; hint: string }>
+  bars: Record<
+    string,
+    { topbar: string; home: string; about: string; hint: string; footer: string }
+  >
   /** the markup in a style page's top bar that the page replaces with its search box */
   searchSlot: string
 }
@@ -833,6 +888,7 @@ export async function siteChrome(options: {
       home: bar(true),
       about: aboutDialog(components.AboutDialog, 'styles', lang, pageLangs, options.version),
       hint: `<span class="site-link-hint" id="site-external-link-hint">${escape(links.opensInNewTab)}</span>`,
+      footer: footer(components.SiteFooter, { page: 'styles', lang, langs: pageLangs, links }),
     }
   }
   return { theme: await themeScript(), script: await pageScript(), bars, searchSlot: SEARCH_SLOT }

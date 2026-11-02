@@ -6,7 +6,7 @@
 
 /** the transition name the moving item shares with the pill */
 const ITEM_NAME = 'home-item'
-const MOVERS = '.create-slot, [data-home-section], #install-hint, .home-footer'
+const MOVERS = '.create-slot, [data-home-section], #install-hint, .site-footer'
 const PILL = '.hidden-items-trigger'
 
 let named: HTMLElement[] = []

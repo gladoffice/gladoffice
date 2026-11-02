@@ -366,26 +366,27 @@ body:not(.home) > .shell-bar {
   color: var(--s-text);
 }
 
-/* --- footer -------------------------------------------------------------------------- */
-.foot {
-  max-width: var(--max);
-  margin: 0 auto;
-  padding: 40px var(--gutter) 56px;
-  color: var(--m);
-  font-size: 14px;
+/* --- footer: the main site's (Pages, Footer; apps/web/src/site-footer.css) in the page's
+   colours: the style's on a style page, the occasion's under today's style; `body >` to
+   outrank the shared rules, which load after this file -------------------------------- */
+body > .site-footer {
+  --text: var(--t);
+  --text-secondary: var(--m);
+  --hover: color-mix(in srgb, var(--t) 12%, transparent);
+  margin-top: 40px;
+  padding: 28px var(--gutter) 40px;
   border-top: 1px solid var(--hair);
 }
-.foot p {
-  margin: 0 0 6px;
+.style-page .site-footer,
+:root[data-today] .site-footer {
+  --brand-wordmark: var(--s-text);
+  --color-border-brand: var(--s-text);
 }
 
 /* --- home ---------------------------------------------------------------------------- */
 /* full width, the side gutters only (Browsing the styles, Layout) */
 .home main {
   padding: 0 var(--gutter);
-}
-.home .foot {
-  max-width: none;
 }
 .home-top {
   padding: clamp(28px, 6vw, 80px) 0 clamp(20px, 4vw, 48px);
@@ -2507,19 +2508,19 @@ body:not(.home) > .shell-bar {
   }
 }
 /* links in the shape language's manner */
-:root[data-today] :is(.foot a, .calendar-noscript a) {
+:root[data-today] :is(.site-footer-links a, .calendar-noscript a) {
   text-decoration-line: var(--today-link);
   text-decoration-thickness: var(--today-link-thickness);
   text-decoration-style: var(--today-link-style);
   text-underline-offset: 0.22em;
 }
-:root[data-today] .foot a:hover {
+:root[data-today] .site-footer-links a:hover {
   text-decoration-line: underline;
 }
-:root[data-today] .foot a {
+:root[data-today] .site-footer-links a {
   text-decoration-color: var(--today-link-color);
 }
-:root[data-today] .foot a:hover {
+:root[data-today] .site-footer-links a:hover {
   background: var(--today-hover-bg);
   color: var(--today-hover-fg);
   text-decoration-color: currentColor;

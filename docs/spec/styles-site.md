@@ -206,6 +206,16 @@ and sharing data of Search engines, below.
     language list, search results) on the style's `ground` with its `text`. Every other page
     keeps the neutral GladOffice bar without JavaScript and wears the occasion's style with it
     (Today's style).
+- **Footer** (owner decision, 2026-11-02). Every page, 404 included, ends with the main
+  site's footer (shell.md, Site footer): the GladOffice logo with its wordmark (to the main
+  site's home, `/`), Styles (`aria-current="page"` on every page of the style site), About,
+  Privacy, Licenses and GitHub, with the same labels and addresses as the static pages in
+  the page language (Portuguese and Italian take the link labels as the top bar does). It
+  is rendered with the top bar by `siteChrome` into `.cache/chrome.json` and placed by
+  `src/layouts/Page.astro` after `<main>`; its CSS is the app's `site-footer.css`. It
+  wears the page's colours as the top bar does: the style's text and muted colours on a
+  style page, the occasion's under Today's style (its links in the shape language's link
+  manner), the neutral GladOffice look otherwise. The style site has no footer of its own.
 - **Home** (`/styles/`, `/styles/zh/`…), full width (no max-width; the side gutters only).
   Read without JavaScript it wears the neutral GladOffice look (`packages/ui/src/tokens.css`);
   with JavaScript it wears today's style (Today's style, below). There is
@@ -810,6 +820,7 @@ Build (`apps/styles-site/tests/build.test.ts`, against a built `dist-styles/`):
 - `the static home pages list every style once, with prev and next links`
 - `every page wears the main site's top bar with the Styles link current`
 - `the logo, a slash and Styles are one link to the style home in every language`
+- `every page ends with the main site's footer with the Styles link current`
 - `the sitemaps list every page with its alternates, within the sitemap limits`
 - `every sub-category has a page in every language, listing its styles`
 - `every page has its sharing data and JSON-LD`

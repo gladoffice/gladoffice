@@ -162,8 +162,6 @@ export default {
   themeToDark: 'Passa al tema scuro',
   skipToContent: 'Vai al contenuto',
   newTab: 'si apre in una nuova scheda',
-  footerNote:
-    'Le immagini sono di libero utilizzo (CC0). Puoi usare i modelli e tutto ciò che crei con essi per qualsiasi scopo.',
   licences: 'Licenze',
   notFoundTitle: 'Stile non trovato',
   notFoundText: 'Questa pagina non esiste. Lo stile potrebbe aver cambiato nome.',

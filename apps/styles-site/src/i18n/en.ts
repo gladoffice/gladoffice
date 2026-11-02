@@ -162,8 +162,6 @@ export default {
   themeToDark: 'Switch to the dark theme',
   skipToContent: 'Skip to content',
   newTab: 'opens in a new tab',
-  footerNote:
-    'The pictures are free to use (CC0). Templates and everything you make with them are yours to use for any purpose.',
   licences: 'Licenses',
   notFoundTitle: 'Style not found',
   notFoundText: 'This page does not exist. The style may have a new name.',
