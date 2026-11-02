@@ -88,7 +88,7 @@ function skipReason(el, parent, parentWidth) {
  */
 export function fullWidthFindings(t) {
   const kind = t?.kind ?? KIND_OF_CATEGORY[t?.category]
-  if (kind !== 'site' && kind !== 'app') return []
+  if (kind !== 'site') return []
   const out = []
   const walk = (parent, parentWidth, els, base, page) => {
     if (!Array.isArray(els)) return

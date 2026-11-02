@@ -99,41 +99,15 @@ test('skips a full-width child of a row', () => {
   assert.equal(fullWidthFindings(t)[0].reason, 'parent-row')
 })
 
-test('an app keeps its tablet layout: the tablet override says fixed', () => {
+test('an app is left alone: it shows in a phone-width column, centred (owner, 2026-11-02)', () => {
   const t = {
     id: 'mobile-app-fixture-g2',
     category: 'mobile-app',
     width: 390,
     height: 844,
-    pages: [
-      {
-        id: 'home',
-        autoLayout: column(),
-        elements: [
-          { ...section('card', {}), width: 390 },
-          {
-            ...section('list', {}, { responsive: { tablet: { layout: { minHeight: 0 } } } }),
-            width: 390,
-          },
-          { ...section('menu', {}, { responsive: { tablet: { layout: { width: 'fill' } } } }), width: 390 },
-        ],
-      },
-    ],
+    pages: [{ id: 'home', autoLayout: column(), elements: [{ ...section('card', {}), width: 390 }] }],
   }
-  const findings = fullWidthFindings(t)
-  assert.deepEqual(
-    findings.map((f) => [f.id, f.action, f.pin]),
-    [
-      ['card', 'fill', 'tablet'],
-      ['list', 'fill', 'tablet'],
-      ['menu', 'fill', undefined],
-    ],
-  )
-  const out = JSON.parse(applyFullWidth(stored(t), findings))
-  const [card, list, menu] = out.pages[0].elements
-  assert.deepEqual([card.layout.width, card.responsive], ['fill', { tablet: { layout: { width: 'fixed' } } }])
-  assert.deepEqual([list.layout.width, list.responsive.tablet.layout], ['fill', { minHeight: 0, width: 'fixed' }])
-  assert.deepEqual([menu.layout.width, menu.responsive.tablet.layout], ['fill', { width: 'fill' }])
+  assert.deepEqual(fullWidthFindings(t), [])
 })
 
 test('is idempotent: a second run finds nothing and changes nothing', () => {
