@@ -4695,6 +4695,73 @@ pins' scroll length in CSS`, `the runtime reads the scale back from the laid-out
   - **Light and dark** (owner decision, 2026-10-28): a website's and an app's pages carry
     both colour schemes, follow the visitor's system and have a small toggle (Light and dark
     colours, above).
+  - **Semantic boxes and links** (owner decision, 2026-11-02;
+    `packages/artboard/src/export/html/semantic.ts`). The editor keeps editing a layout frame,
+    its ground shape and its texts (Layout frames, below; no template or data change); the
+    export of a page laid out by CSS (auto layout, without Exact layout) writes them as the
+    web writes buttons and cards. SVG is kept for what CSS cannot draw as well.
+    - **Plain shapes are CSS.** A shape whose outline CSS draws as the canvas does — a
+      rectangle, a rounded rectangle (round corners in px, `roundedRectRadius`: 12 % of its shorter side, or what its handle sets; never stretched with the box), a pill, a
+      circle or ellipse — with a solid colour, a linear or radial gradient (its direction and
+      length as the canvas stretches it over the box) or a tiled texture, a solid border of any
+      width and a plain outer shadow, is a `div` with `background`, `border-radius` and
+      `box-shadow`: the border is a ring of two box shadows centred on the outline, as the
+      canvas strokes it (half inside, half outside, no change to the layout); the shadow is the
+      canvas's drop shadow (same offset, blur and colour). Its parts (a hover fill, tiles) stay
+      inside it. A straight line (at any angle: its element turns it), solid, with plain ends
+      and no arrowheads, is a `div` of the line's colour placed where the canvas draws the
+      stroke.
+      **Kept as SVG:** freeform and preset outlines (stars, blobs, tickets, arrows…), dashed or
+      dotted, hand-drawn, compound or gradient borders, bevels, patterns, inner and
+      perspective shadows, a stretched picture fill, a shape or line that morphs or draws on
+      (its stroke is what moves), arrowheads, connectors, and every picture cut to a shape.
+    - **A frame draws its own ground.** A layout frame whose ground (`groundOf`) is such a
+      plain shape carries the ground's look as CSS on its own element (fill, corner radius,
+      border, shadow; the ground's opacity as the colours' alpha); the ground's element is
+      left out. The ground's effects play on the frame (unless the frame has effects of its
+      own, which win), and the hover fill it drew for its label is drawn inside the frame,
+      under the label, in the frame's corners. Not for a frame that collapses into a menu or
+      shows as an accordion at a breakpoint, a ground with breakpoint overrides, links, a
+      texture or a rotation, or with opacity under 1 and a gradient or a shadow; those keep
+      the ground as its own element (a `div` when it is plain).
+    - **A button is one link.** A layout frame with a ground, at most 160 px tall, whose only
+      text is a link's (a label, or an icon, with the link; a link on the ground; or both, to the same place) is the
+      `<a>` itself: its whole
+      box is clickable, it is the one stop for the keyboard, and its label inside is a plain
+      element. A frame holding more texts (a card with a title and a "Read more" link) keeps
+      its link where it is. An external link opens in a new tab with `rel="noopener
+      noreferrer"`. A link around links (motion.md, 9.21) keeps the inner links and is not
+      keyboard focusable itself (no nested interactive elements); it follows a click outside
+      the inner links.
+    - **Every link shows hover and focus, on itself.** A hover effect of a button, of its label
+      or of its ground listens on the button's `<a>` (its pointer and focus events), so the
+      whole button answers. A link with no hover effect and no nav state of its own gets a
+      default by kind (`gl-ht`, `gl-hb`, `gl-hc`; `LINK_CSS`), shown on `:hover` and
+      `:focus-visible`, never lowering a text's contrast in either scheme: a text link (and a
+      mail or phone link) is underlined (0.07 em, 0.2 em below the baseline), and so is a link
+      on a run of text inside a sentence (`a[data-run]`, `gl-hr`, inline) unless its text has a
+      hover of its own; a button's fill
+      takes 12 % of the lightness opposite its label's (`oklch(from <label> calc(1 - l) 0 h)`:
+      a light label darkens the fill, a dark one lightens it), under the label; a picture or a card lifts 3 px (under reduced motion it brightens instead, without
+      moving). A collapsed menu's links are underlined too. The browser's own focus ring stays.
+    - Acceptance (`packages/artboard/src/export/html/semantic.test.ts`): `a plain rounded
+rectangle exports as a div with CSS and no SVG`, `a freeform shape keeps its SVG`, `a
+straight line exports as a div where the canvas draws it`, `a frame's plain ground is CSS on
+the frame and its element is left out`, `a gradient ground keeps the canvas's direction on a
+wide box`, `the ground's entrance plays on the frame`, `a button's label link becomes the
+frame's link`, `the button's hover effects listen on its link`, `a card with several texts
+keeps its inner link`, `a link without a hover of its own gets its kind's default`, `a link
+on a run of text gets the text-link hover, inline in its sentence`, `a link
+with a hover of its own gets no default`, `an external link opens a new tab without the
+referrer`; E2E (`e2e/web/semantic-export.spec.ts`, Chromium): `editing a button's label and
+ground colour exports one link that carries both, with no SVG`.
+  - **Still when idle** (owner decision, 2026-11-02; docs/spec/motion.md, 1.5): entrances,
+    scroll effects and hovers play; once the page is still nothing keeps moving. A loop plays
+    a few periods and rests (motion.md, 1.5, Loops are bounded); on a website a loop starts
+    when its element first comes into view. A long single pass (a 14 s Ken Burns) plays once
+    and rests, with no pause toggle; the toggle is only written for motion that never ends.
+    A picture's zoom moves the picture inside its frame, and a section's fading ground
+    picture fades to the colour designed behind it (motion.md, 2.4).
 - **Present** (owner request, 2026-10-21; motion.md §6.9). Present (the top bar,
   Ctrl/⌘+Alt+P, the command palette, the canvas menu) on a website shows its HTML
   export full screen, and it behaves as the exported files do in a browser: it scrolls,

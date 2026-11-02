@@ -325,6 +325,27 @@ opens every page in headless Chromium:
   (3:1 for large text), `same-colour` under 1.5:1; `dark-unchanged` when the dark scheme
   leaves the page as it is.
 
+- **Structure** (1280 px light; owner decision, 2026-11-02; docs/spec/editors.md, Semantic
+  boxes and links): `svg-simple-shape` (an element's SVG that draws only a rectangle, a
+  rounded rectangle, a circle or ellipse, or one straight line, solid: CSS draws it);
+  `link-smaller-than-button` (a link whose box is under 60 % of the button drawn around it:
+  its parent element painted as a button, or a sibling shape covering that parent);
+  `hover-off-link` (a hover effect of the page's timeline that listens on an element outside
+  every link while that element holds a link or half its box is a link's, or that moves
+  something outside the link it listens on); `nested-interactive` (a link, button or
+  `[role=link]`/`[tabindex]` element inside another); `link-without-hover` (a link, a run link
+  inside a text included, whose own and descendants' computed style, pseudo-elements and the parts its hover moves are the same
+  with the pointer on it as at rest).
+- **Idle motion** (1280 px light, full motion; owner decision, 2026-11-02): the page is
+  scrolled through and back, entrances get up to 8 s to run out, then every element's box,
+  transform and opacity are sampled six times over 3 s; `idle-motion` lists what still moves
+  with no running bounded animation of its own (a single long pass, a 14 s Ken Burns, is
+  not listed) and what runs without end; `picture-box-moves` lists a picture whose own box
+  changes while it plays (its zoom must move the picture inside its frame, motion.md 2.4).
+- **Fade to the page** (structure): `fade-reveals-page` lists a picture that covers its
+  section (a frame nearly as wide as the window), fades with the scroll and has nothing
+  painted behind it, in the section or up to the page.
+
 Pages are settled first: scrolled through so entrances start, finite animations run out (then
 jump to their end) and loops pause; the static passes emulate reduced motion. A finding
 repeated on several pages is listed once with its `pages`.

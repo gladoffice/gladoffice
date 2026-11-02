@@ -21,7 +21,7 @@ function artboardLinks(): void {
     a.href = own.getAttribute('data-href')!
     if (own.hasAttribute('data-blank')) {
       a.target = '_blank'
-      a.rel = 'noopener'
+      a.rel = 'noopener noreferrer'
     }
     a.style.display = 'none'
     own.appendChild(a)

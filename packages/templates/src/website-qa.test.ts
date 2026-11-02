@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { chromium, type Browser } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { scanPage } from '../tools/website-qa.mjs'
+import { idleFindings, scanPage, structureFindings } from '../tools/website-qa.mjs'
 
 type Finding = { kind: string; id: string; width: number; scheme?: string; state?: string }
 
@@ -73,4 +73,82 @@ describe('website QA scan', () => {
     expect(f.find((x) => x.id === 'hero-pic')?.kind).toBe('lost-at-320')
     expect(f.find((x) => x.id === 'deco-pic')?.kind).toBe('lost-deliberate')
   }, 120_000)
+
+  describe('structure and idle motion (docs/spec/quality.md, Structure, Idle motion)', () => {
+    const kinds = (fs: { kind: string; id: string | null }[], kind: string) =>
+      fs.filter((f) => f.kind === kind).map((f) => f.id)
+
+    it('finds an SVG that only draws a rectangle, not a star', async () => {
+      const url = page(
+        'svg',
+        '',
+        '<section><div data-el-id="box" style="width:200px;height:80px"><div style="width:100%;height:100%"><svg viewBox="0 0 100 100" preserveAspectRatio="none" style="width:100%;height:100%"><path d="M12,0H88Q100,0 100,12V88Q100,100 88,100H12Q0,100 0,88V12Q0,0 12,0Z" fill="#f00"/></svg></div></div>' +
+          '<div data-el-id="star" style="width:80px;height:80px"><svg viewBox="0 0 100 100" style="width:100%;height:100%"><path d="M50,0L61,35L98,35L68,57L79,91L50,70L21,91L32,57L2,35L39,35Z" fill="#00f"/></svg></div></section>',
+      )
+      const f = await structureFindings(browser, url)
+      expect(kinds(f, 'svg-simple-shape')).toEqual(['box'])
+    }, 120_000)
+
+    it('finds a link smaller than its button and a hover off the link, not a button that is the link', async () => {
+      const url = page(
+        'button',
+        'a:hover{text-decoration:underline}.btn{position:relative;width:300px;height:60px;padding:20px;box-sizing:border-box}',
+        '<section><div data-el-id="btn" class="btn"><div data-el-id="bg" style="position:absolute;inset:0;background:#123"><div data-motion-part="hover-fill" data-for="label"></div></div><a data-el-id="label" href="#x" style="position:relative;color:#fff">Go</a></div>' +
+          '<a data-el-id="whole" href="#y" class="btn" style="display:block;background:#123;color:#fff;margin-top:20px">Book</a></section>' +
+          '<script>var TIMELINE={auto:[],clicks:[],hover:[{id:"label",effect:"hover-fill",duration:160,delay:0,kind:"hover"}]}</script>',
+      )
+      const f = await structureFindings(browser, url)
+      expect(kinds(f, 'link-smaller-than-button')).toEqual(['label'])
+      expect(kinds(f, 'hover-off-link')).toEqual(['label'])
+    }, 120_000)
+
+    it('finds nested interactive elements and links whose hover changes nothing', async () => {
+      const url = page(
+        'nested',
+        '.u{text-decoration:none}.u:hover{text-decoration:underline}',
+        '<section><a data-el-id="card" href="#a">Card <button data-el-id="buy">Buy</button></a>' +
+          '<p><a data-el-id="plain" href="#b" style="text-decoration:none;color:#111">Plain</a></p>' +
+          '<p><a data-el-id="under" class="u" href="#c" style="color:#111">Underlined</a></p>' +
+          // a link on a run of text in a sentence
+          '<p data-el-id="contact" data-el-type="text">Write to <a data-run href="mailto:a@b.example" style="text-decoration:none;color:#111">a@b.example</a> today</p></section>',
+      )
+      const f = await structureFindings(browser, url)
+      expect(kinds(f, 'nested-interactive')).toEqual(['buy'])
+      expect(kinds(f, 'link-without-hover')).toContain('plain')
+      expect(kinds(f, 'link-without-hover')).not.toContain('under')
+      expect(kinds(f, 'link-without-hover')).toContain('contact@run')
+    }, 120_000)
+
+    it('finds a section picture that fades to the page, not one with its section colour behind', async () => {
+      const fade = (id: string) => `{id:"${id}",effect:"scroll-fade",duration:1000,delay:0,kind:"scroll",kf:[{o:0,opacity:1},{o:1,opacity:0.2}]}`
+      const url = page(
+        'fade',
+        '.sec{position:relative;width:100%;height:200px}.pic{position:absolute;inset:0;background:#345}',
+        '<section><div data-el-id="bare" class="sec"><div data-el-id="p1" data-el-type="image" class="pic"></div></div>' +
+          '<div data-el-id="grounded" class="sec" style="background:#100d10"><div data-el-id="p2" data-el-type="image" class="pic"></div></div>' +
+          // a ground shape drawn behind it in the section
+          '<div data-el-id="shaped" class="sec"><div data-el-id="g3" style="position:absolute;inset:0"><div style="width:100%;height:100%;background:#f2e6cf"></div></div><div data-el-id="p3" data-el-type="image" class="pic"></div></div></section>' +
+          `<script>var TIMELINE={auto:[],clicks:[],scroll:[${fade('p1')},${fade('p2')},${fade('p3')}]}</script>`,
+      )
+      const f = await structureFindings(browser, url)
+      expect(kinds(f, 'fade-reveals-page')).toEqual(['p1'])
+    }, 120_000)
+
+    it('finds what keeps moving once the page is still', async () => {
+      const url = page(
+        'idle',
+        '@keyframes w{from{rotate:-3deg}to{rotate:3deg}}@keyframes once{from{opacity:0}to{opacity:1}}@keyframes kb{from{scale:1}to{scale:1.1}}',
+        '<section><div data-el-id="wobble" style="width:80px;height:40px;background:#123;animation:w .6s infinite alternate">x</div>' +
+          '<div data-el-id="fade" style="width:80px;height:40px;background:#321;animation:once .3s both">y</div>' +
+          // a single long pass (a Ken Burns) on a picture's own box: still playing, so not idle
+          // motion, but the box itself moves
+          '<div data-el-id="photo" data-el-type="image" style="width:200px;height:100px;background:#456;animation:kb 20s linear both"></div>' +
+          // the same pass inside the picture's frame: nothing to list
+          '<div data-el-id="framed" data-el-type="image" style="width:200px;height:100px;overflow:hidden"><div style="width:100%;height:100%;background:#654;animation:kb 20s linear both"></div></div></section>',
+      )
+      const f = await idleFindings(browser, url, { settleMs: 1500, sampleMs: 1000 })
+      expect(kinds(f, 'idle-motion')).toEqual(['wobble'])
+      expect(kinds(f, 'picture-box-moves')).toEqual(['photo'])
+    }, 120_000)
+  })
 })

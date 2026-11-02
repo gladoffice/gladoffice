@@ -37,6 +37,7 @@ img[src=""]{visibility:hidden}
 .al-cta-bar{display:none}
 @media (max-width:639.98px){
 :where(a.artboard-el,[data-href]){min-height:44px;display:flex!important;flex-direction:column;justify-content:center}
+a.artboard-el>.al-in{min-height:44px}
 }
 @media (max-width:639.98px){
 .al-cta-bar{display:block;position:sticky;bottom:0;z-index:15;padding:12px 20px calc(12px + env(safe-area-inset-bottom, 0px));background:var(--menu-bg,#fff);box-shadow:0 -8px 24px -16px rgba(0,0,0,.35);align-self:stretch;margin-top:auto}
@@ -218,8 +219,15 @@ function childDecls(
     if (order !== undefined) d.order = String(order)
     // an app's bars stay at the viewport's edge, clear of the device's own (safe areas)
     if (l.pin === 'top') Object.assign(d, { position: 'sticky', top: '0px', 'z-index': '10', 'padding-top': 'env(safe-area-inset-top, 0px)' })
+    // (the top margin in the shorthand: a longhand beside a shorthand holding var() empties it)
     if (l.pin === 'bottom')
-      Object.assign(d, { position: 'sticky', bottom: '0px', 'margin-top': 'auto', 'z-index': '10', 'padding-bottom': 'env(safe-area-inset-bottom, 0px)' })
+      Object.assign(d, {
+        position: 'sticky',
+        bottom: '0px',
+        margin: m ? `auto ${sp(m.r)} ${sp(m.b)} ${sp(m.l)}` : 'auto 0px 0px 0px',
+        'z-index': '10',
+        'padding-bottom': 'env(safe-area-inset-bottom, 0px)',
+      })
     return d
   }
   // by constraints, from the stored offsets in the parent's design box
@@ -348,7 +356,7 @@ export function flowMarkup(
   const BPS: Width[] = ['desktop', 'tablet', 'phone']
   const rules: Rule[] = []
   const inner = (n: HTMLElement) =>
-    Array.from(n.children).find((c) => c.tagName === 'DIV' && !c.hasAttribute('data-reflection') && !c.hasAttribute('data-el-id')) as HTMLElement | undefined
+    Array.from(n.children).find((c) => c.tagName === 'DIV' && !c.hasAttribute('data-reflection') && !c.hasAttribute('data-el-id') && !c.hasAttribute('data-motion-part')) as HTMLElement | undefined
   let menus = 0
 
   // the page: the root container
@@ -372,7 +380,55 @@ export function flowMarkup(
   if (opts.rtl) root.setAttribute('dir', 'rtl')
   rules.push({ sel: '.al-page', decls: rootDecls })
 
-  const visit = (els: CanvasElement[], parent: (bp: Width) => AutoLayout | null, design: { w: number; h: number }, scaled: boolean) => {
+  // wider than designed (owner, 2026-11-02): a section's ground spans the window while its
+  // content keeps the design width, centred. The frame that holds the content (a page-level
+  // section, or the first full-width frame inside it with side padding) widens its padded
+  // sides by half of what the window adds to the design width; a side designed with no padding
+  // stays at the window's edge and the child set against that edge grows towards it by as
+  // much (its ground with it) while its own content moves in by as much. Absolute children
+  // placed from a widened side move with the content. Every amount is max(0, …) of the box's
+  // own width, so at and below the design width nothing moves.
+  const D = designWidth
+  /** half of what a frame `100%` wide adds to the design width */
+  const half = `max(0px, calc(50% - ${D / 2}px))`
+  const plus = (v: string, by: string) => `calc(${v} + ${by})`
+  /** frame id → its widened sides; child id → the edge it grows towards and by how much */
+  const centred = new Map<string, { l: boolean; r: boolean }>()
+  const grows = new Map<string, { edge: 'l' | 'r'; other: number }>()
+  /** child id → the side its margin grows on (a narrower child of a frame with no side padding) */
+  const moves = new Map<string, 'l' | 'r'>()
+  const centre = (g: CanvasElement, w: number) => {
+    if (g.type !== 'group' || !g.autoLayout || g.hidden) return
+    if ((g.layout?.width ?? 'fixed') !== 'fill' && g.width < w - 1) return
+    const { l, r } = g.autoLayout.padding
+    const flow = g.children.filter((c) => !c.hidden && !c.layout?.absolute && c.layout?.pin !== 'stay')
+    if (l > 0 && r > 0) centred.set(g.id, { l: true, r: true })
+    else if (l > 0 || r > 0) {
+      // one side open to the edge: only a column whose children all touch that edge
+      const edge: 'l' | 'r' = l > 0 ? 'r' : 'l'
+      const touches = (c: CanvasElement) => (edge === 'l' ? c.x <= 1 : c.x + c.width >= g.width - 1)
+      if (g.autoLayout.direction !== 'column' || !flow.length || !flow.every(touches)) return
+      centred.set(g.id, { l: l > 0, r: r > 0 })
+      for (const c of flow) grows.set(c.id, { edge, other: l + r })
+    } else
+      for (const c of flow) {
+        // no side padding: a full-width child is a band (its own content is centred inside it);
+        // a narrower one placed from the start or the end of a column moves in with the rest
+        if ((c.layout?.width ?? 'fixed') === 'fill' || c.width >= g.width - 1) centre(c, g.width)
+        else if (g.autoLayout.direction === 'column' && (g.autoLayout.align === 'start' || g.autoLayout.align === 'end'))
+          moves.set(c.id, g.autoLayout.align === 'start' ? 'l' : 'r')
+      }
+  }
+  for (const el of page.elements) centre(el, D)
+  /** how far a grown child's content moves in: its width beyond its design width */
+  const grownBy = (el: CanvasElement) => {
+    const gr = grows.get(el.id)!
+    return (el.layout?.width ?? 'fixed') === 'fill'
+      ? `max(0px, calc(100% + ${sp(gr.other)} - ${D}px))`
+      : `max(0px, calc(100% - ${px(el.width)}))`
+  }
+
+  const visit = (els: CanvasElement[], parent: (bp: Width) => AutoLayout | null, design: { w: number; h: number }, scaled: boolean, wideBox?: { l: boolean; r: boolean; by: string }) => {
     // a reorder at a breakpoint: every sibling gets its place there (its index by default),
     // as the engine sorts them; CSS would put an unordered sibling first
     const ordered = BPS.map((bp) => bp !== 'desktop' && els.some((e) => overrideAt(e.responsive, bp).order !== undefined))
@@ -395,6 +451,26 @@ export function flowMarkup(
           // an auto-layout group's box is a column its container fills, so a min-height on the
           // group reaches the container and the absolute children (a ground) placed in it
           if (!hidden && el.type === 'group' && el.autoLayout) Object.assign(d, { display: 'flex', 'flex-direction': 'column' })
+          // placed from a widened side of a frame whose content is centred when wide: from that box
+          if (i === 0 && wideBox && d.position === 'absolute') {
+            const full = d.left === '0px' && d.right === '0px'
+            if (!full)
+              for (const [k, side] of [['left', 'l'], ['right', 'r']] as const)
+                if (wideBox[side] && d[k]?.endsWith('px')) d[k] = plus(d[k]!, wideBox.by)
+          }
+          // a narrower child of a frame with no side padding moves in with the centred content
+          // (in the margin shorthand: a longhand beside a shorthand holding var() would empty it)
+          const mv = moves.get(el.id)
+          if (i === 0 && mv && d.position === 'relative') {
+            const m = eff[i]!.layout?.margin ?? { t: 0, r: 0, b: 0, l: 0 }
+            const side = (n: number, k: 'l' | 'r') => (k === mv ? plus(sp(n), half) : sp(n))
+            d.margin = `${sp(m.t)} ${side(m.r, 'r')} ${sp(m.b)} ${side(m.l, 'l')}`
+          }
+          // a child set against a side open to the edge grows towards it (wide windows): by half
+          // of what its frame's content box adds beyond the design width less the other padding
+          const gr = grows.get(el.id)
+          if (i === 0 && gr && d.position === 'relative' && d.width?.endsWith('px'))
+            d.width = plus(d.width, `max(0px, calc(100% + ${sp(gr.other)} - ${D}px))`)
           // a hug group with no content in flow keeps its design proportions (a rule: its
           // height), its min-height a floor, as the engine (docs/spec/auto-layout.md, Sizing)
           const e = eff[i]!
@@ -475,12 +551,34 @@ export function flowMarkup(
         // the chrome's band is left out of the padding above the content: the device's own bar
         // (its safe area) takes that place
         const band = Math.max(0, ...g.children.filter((c) => c.chrome).map((c) => c.y + c.height))
+        // a section whose room at the bottom came from its minimum height keeps some of it once
+        // its content grows past the minimum (a wide window): as much as its top padding, at
+        // most the room it was designed with, so its last line never meets the next section
+        const roomBelow = (() => {
+          const l = g.layout
+          if ((l?.height ?? 'fixed') !== 'hug' || !l?.minHeight || g.autoLayout!.padding.b > 0) return 0
+          const flow = g.children.filter((c) => !c.hidden && !c.layout?.absolute && c.layout?.pin !== 'stay')
+          if (!flow.length) return 0
+          const spare = g.height - Math.max(...flow.map((c) => c.y + c.height))
+          return spare > 1 ? Math.min(spare, Math.max(g.autoLayout!.padding.t, 24)) : 0
+        })()
         const al0 = (i: number) => {
-          const a = (eff[i] as GroupElement).autoLayout ?? g.autoLayout!
+          let a = (eff[i] as GroupElement).autoLayout ?? g.autoLayout!
+          if (i === 0 && roomBelow) a = { ...a, padding: { ...a.padding, b: roomBelow } }
           return band ? { ...a, padding: { ...a.padding, t: Math.max(0, a.padding.t - band) } } : a
         }
         const cd = BPS.map((_, i) => ({
           ...containerDecls(al0(i)),
+          ...(i === 0 && (centred.has(g.id) || grows.has(g.id))
+            ? (() => {
+                const p = al0(0).padding
+                const c = centred.get(g.id)
+                const gr = grows.get(g.id)
+                const side = (n: number, k: 'l' | 'r') =>
+                  c?.[k] ? plus(sp(n), half) : gr?.edge === k ? plus(sp(n), grownBy(g)) : sp(n)
+                return { padding: `${sp(p.t)} ${side(p.r, 'r')} ${sp(p.b)} ${side(p.l, 'l')}` }
+              })()
+            : {}),
           position: 'relative',
           width: '100%',
           height: 'auto',
@@ -528,7 +626,7 @@ export function flowMarkup(
             rules.push({ sel, decls: collapse.map((c) => (c ? { display: 'flex', 'justify-content': 'flex-end', 'align-items': 'center', overflow: 'visible', 'min-height': '44px' } : {})) as [Decls, Decls, Decls] })
           }
         }
-        visit(g.children, (bp) => (effectiveElement(g, bp) as GroupElement).autoLayout ?? g.autoLayout!, { w: g.width, h: g.height }, false)
+        visit(g.children, (bp) => (effectiveElement(g, bp) as GroupElement).autoLayout ?? g.autoLayout!, { w: g.width, h: g.height }, false, centred.has(g.id) ? { ...centred.get(g.id)!, by: half } : grows.has(g.id) ? { l: grows.get(g.id)!.edge === 'l', r: grows.get(g.id)!.edge === 'r', by: grownBy(g) } : undefined)
         // a swipe row's children: a share of the row each, snapping
         const swipe = BPS.map((_, i) => !!((eff[i] as GroupElement).autoLayout ?? g.autoLayout)?.swipe)
         if (swipe.some(Boolean))

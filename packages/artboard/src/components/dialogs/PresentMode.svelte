@@ -18,6 +18,7 @@
   import { artboardPlayer } from '../../animation/player'
   import { livePieces } from '../../animation/pieces'
   import { buildTimeline, pageContext, type Step, type Timeline } from '../../animation/timeline'
+  import { boundLoops } from '../../animation/bounded'
   import { policyMotionLevel, reduceTimeline } from '../../animation/reduce'
   import { documentSeed } from '../../animation/random'
   import { morphPairs, playMorph } from '../../animation/morph'
@@ -289,7 +290,7 @@
     return untrack(() => {
       // a new page starts at its top (the previous one may have been scrolled)
       root.scrollTop = 0
-      const timeline = reduceTimeline(buildTimeline(page, pageContext(doc, page)), motion)
+      const timeline = reduceTimeline(boundLoops(buildTimeline(page, pageContext(doc, page))), motion)
       const p = artboardPlayer(node, timeline, livePieces)
       player = p
       quiet()

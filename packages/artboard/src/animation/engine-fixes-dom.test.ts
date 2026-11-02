@@ -93,7 +93,8 @@ describe('a clip entrance and a loop or the camera on the same picture', () => {
       const kf = stack(camera)
       const clips = kf.filter((k) => k.clipPath)
       expect(String(clips.at(-1)!.clipPath)).toMatch(/^circle/)
-      expect(clips.length).toBe(camera ? 3 : 2)
+      // the loop (Ken Burns) moves the picture inside its frame: no clip of its own on the box
+      expect(clips.length).toBe(camera ? 2 : 1)
       if (camera) expect(kf.at(-1)!.translate).toBeDefined()
     }
   })
