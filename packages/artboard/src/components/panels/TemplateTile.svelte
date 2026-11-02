@@ -12,6 +12,7 @@
   import { chooseAndApply, previewPage } from './templates'
   import { BADGE_CLASS, cardBadges } from '../../gallery/facets'
   import { cachedTemplate, fetchTemplate, templateLang } from '../../gallery/templateCache'
+  import { tileFontsReady } from './tileFonts'
 
   /**
    * A template in the panel: its palette as a placeholder, a live render of its first page
@@ -20,6 +21,8 @@
    * Switched to the user's content (`withContent`), where applying it would keep the
    * document's content, the render is the current page's own content in the template's
    * design (docs/spec/template-semantics.md, Preview); otherwise none is computed.
+   * The render waits for its fonts, which every tile near the screen loads in one batch
+   * once the canvas is done (tileFonts.ts; docs/spec/editors.md, Canvas performance).
    */
   let {
     meta,
@@ -85,6 +88,20 @@
         : null,
   )
 
+  // the fonts of the first page shown, loaded with the other tiles' (see tileFonts.ts)
+  let fontsIn = $state(false)
+  $effect(() => {
+    const page = shown?.page
+    if (fontsIn || !page || !near) return
+    let alive = true
+    void tileFontsReady(page).then(() => {
+      if (alive) fontsIn = true
+    })
+    return () => {
+      alive = false
+    }
+  })
+
   // the UI language changed: show the template in the new one
   $effect(() => {
     const now = lang
@@ -125,21 +142,23 @@
   class="group flex min-w-0 flex-col text-left"
 >
   <div
-    class="relative flex w-full items-center justify-center overflow-hidden rounded-lg border border-ink-100 bg-ink-50 transition-shadow group-hover:shadow-[0_4px_16px_-4px_rgba(31,35,45,0.25)] group-hover:ring-1 group-hover:ring-brand-300"
+    class="relative w-full overflow-hidden rounded-lg border border-ink-100 bg-ink-50 transition-shadow group-hover:shadow-[0_4px_16px_-4px_rgba(31,35,45,0.25)] group-hover:ring-1 group-hover:ring-brand-300"
     style:aspect-ratio="{shown?.width ?? meta.width} / {shown?.height ?? meta.height}"
     style:max-height="220px"
   >
-    {#if shown && near}
-      <PageThumbnail
-        page={shown.page}
-        width={shown.width}
-        height={shown.height}
-        targetWidth={132}
-        defer
-      />
-    {:else}
-      <div class="h-full w-full" style:background={placeholder}></div>
-    {/if}
+    <div class="tile-render flex h-full w-full items-center justify-center">
+      {#if shown && near && fontsIn}
+        <PageThumbnail
+          page={shown.page}
+          width={shown.width}
+          height={shown.height}
+          targetWidth={132}
+          defer
+        />
+      {:else}
+        <div class="h-full w-full" style:background={placeholder}></div>
+      {/if}
+    </div>
     <!-- the gallery card's page badges -->
     <span class="absolute bottom-1 right-1 flex gap-1">
       {#each cardBadges(meta, ['pages']) as badge (badge.text)}
@@ -149,3 +168,13 @@
   </div>
   <div class="mt-1 truncate text-[11px] text-ink-500">{loc.name}</div>
 </button>
+
+<style>
+  /* a tile's render lays out on its own: drawing it never lays out the editor around it
+     (docs/spec/editors.md, Canvas performance). Its size is its box's (the aspect ratio);
+     Chromium makes it a layout boundary only as the child of a plain block, not of a flex
+     box, hence the block box around it */
+  .tile-render {
+    contain: strict;
+  }
+</style>

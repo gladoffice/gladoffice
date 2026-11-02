@@ -2221,6 +2221,16 @@ that editing stays fast, with no change to what is drawn or stored:
 - **Thumbnails.** A thumbnail draws only the top-level elements that reach into the part it
   shows (a long web page: its first screen); the editor's pages bar and Templates tiles draw
   their thumbnails one by one when the page is idle, after the canvas.
+- **Templates tiles' fonts.** In Chromium every font face declared (a new font stylesheet)
+  or received (a font file) lays out the whole editor again, 30–130 ms on a heavy page, and
+  the Templates tiles draw about twenty fonts of other templates. The tiles near the screen
+  therefore wait, showing their palette placeholder, until the canvas's own fonts are in and
+  the editor is idle; then every face they draw with is declared and loaded in one batch, and
+  only then do they draw, in their real fonts (no swap, no change to how they look, the tile
+  grid does not move). A tile that comes near later joins the next batch. Each tile's render
+  is a layout boundary (`contain: strict`, inside a plain block: Chromium does not make a flex
+  item a boundary), so drawing it lays out only the tile. The tiles stay live renders of the
+  template: the template library has no thumbnail pictures to show instead.
 - **Moving.** While a move (or a drag to reorder) is under way, the moved elements are on
   their own compositor layers (`will-change`), so the page under them is not redrawn at every
   pointer step; the hint is removed when the pointer is released.
@@ -2231,12 +2241,15 @@ that editing stays fast, with no change to what is drawn or stored:
 Acceptance (`components/canvas/frameBatch.test.ts`): `heights reported in one task are
 written once, the last value of each box kept`, `every box measures in one frame callback; a
 cancelled one does not`, `idle work runs one function per idle period, in order, skipping a
-cancelled one`; (`layout/resolve.test.ts`) `a text deep in hugging groups is measured once
-per width`; (`utils/geometry.test.ts`) `a thumbnail leaves out the sections below its first
+cancelled one`; (`components/panels/tileFonts.test.ts`) `the tiles waiting when the editor
+turns idle load their fonts in one batch`, `a tile that asks later waits for the next idle
+batch; a failed load still lets tiles draw`; (`layout/resolve.test.ts`) `a text deep in
+hugging groups is measured once per width`; (`utils/geometry.test.ts`) `a thumbnail leaves out the sections below its first
 screen`, `keeps a turned element whose corner reaches into the screen, and the page when all
 show`; (`e2e/web/editor-performance.spec.ts`, Chromium, budgets several times a quiet
 machine's) `a heavy animated website opens, selects, drags, types and animates within
-budget`.
+budget`, `the Templates tiles load their fonts together, after the canvas: few full
+relayouts`.
 
 ### Draw tab (Design, Website & App, Slides)
 

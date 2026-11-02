@@ -28,11 +28,12 @@ async function settled(inside: Frame) {
   expect(ok).toBe(3)
 }
 
-async function open(page: Page) {
+async function open(page: Page, template = TEMPLATE, beforeUse?: () => Promise<void>) {
   await fallbackFileApis(page)
-  await page.goto(`/#/templates/${TEMPLATE}`)
+  await page.goto(`/#/templates/${template}`)
   const use = page.locator('.template-preview').getByRole('button', { name: 'Use this template' })
   await expect(use).toBeEnabled({ timeout: 30_000 })
+  await beforeUse?.()
   const start = Date.now()
   await use.click()
   const design = await editor(page, 'design')
@@ -161,4 +162,41 @@ test('a heavy animated website opens, selects, drags, types and animates within 
   await animate.click()
   await expect(design.locator('[data-animate-selection], [data-pick-effect]').first()).toBeVisible()
   expect(Date.now() - start).toBeLessThan(2_000)
+})
+
+test('the Templates tiles load their fonts together, after the canvas: few full relayouts', async ({
+  page,
+  browser,
+  browserName,
+}) => {
+  test.skip(browserName !== 'chromium', 'layouts are counted in a Chromium trace')
+  test.setTimeout(180_000)
+  // a website whose Templates tiles draw about twenty other fonts
+  const { design, inside } = await open(page, 'website-olive-roots-recife-g33732', () =>
+    browser.startTracing(page, { categories: ['devtools.timeline'] }),
+  )
+  // the tiles near the screen have drawn, in their own fonts
+  await expect(design.locator('.tile-render [aria-hidden="true"]').first()).toBeAttached({
+    timeout: 30_000,
+  })
+  await settled(inside)
+  const trace = JSON.parse((await browser.stopTracing()).toString()) as {
+    traceEvents: {
+      name: string
+      ph: string
+      args?: { beginData?: { dirtyObjects: number; totalObjects: number } }
+    }[]
+  }
+  // layouts of most of a large document: the editor laid out again as a whole. Each
+  // font a tile declared or received used to cost one (about twenty here); together
+  // they cost one or two
+  const full = trace.traceEvents.filter(
+    (e) =>
+      e.name === 'Layout' &&
+      e.ph === 'X' &&
+      e.args?.beginData &&
+      e.args.beginData.totalObjects > 1000 &&
+      e.args.beginData.dirtyObjects > e.args.beginData.totalObjects / 2,
+  )
+  expect(full.length).toBeLessThanOrEqual(10)
 })
