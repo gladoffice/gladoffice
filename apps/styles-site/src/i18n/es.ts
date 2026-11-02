@@ -42,7 +42,7 @@ export default {
   lightboxClose: 'Cerrar',
   lightboxFit: 'Ajustar a la pantalla',
   fallbackPreview: 'Una plantilla en este estilo',
-  templatesHeading: 'Plantillas en este estilo',
+  templatesHeading: 'Plantillas de GladOffice en este estilo',
   templates_one: '{count} plantilla',
   templates_other: '{count} plantillas',
   noTemplates: 'Aún no hay plantillas en este estilo.',
@@ -79,7 +79,7 @@ export default {
   useWebsiteTemplate: 'Usar esta plantilla web en GladOffice',
   useShort: 'Usar',
   useTemplateNamed: 'Usar la plantilla {name}',
-  templatePreview: 'Ir a la vista previa de la plantilla',
+  templatePreview: 'Ver la vista previa de esta plantilla en GladOffice',
   // the occasion menu and the calendar's block (Today's style, The occasion menu)
   occasionMenu: 'Plantillas para celebraciones',
   occasionOpenCalendar: 'Plantillas para celebraciones: abrir el calendario',
@@ -89,9 +89,12 @@ export default {
   occasionUseNone: 'Usar el aspecto predeterminado (sin celebración)',
   occasionBackToToday: 'Volver a la plantilla de hoy «{name}»',
   occasionCalendar: 'Calendario: elegir la plantilla de otra celebración',
-  occasionPreview: 'Vista previa en GladOffice',
-  occasionUse: 'Usar en GladOffice',
-  occasionTemplate: 'Plantilla web «{name}»',
+  // the template in GladOffice: one row, its label then two buttons (Preview, `useShort`), each
+  // button named in full for screen readers and its tooltip
+  occasionTemplateIn: 'Plantilla web «{name}» en GladOffice:',
+  occasionPreviewShort: 'Vista previa',
+  occasionPreviewNamed: 'Ver la vista previa de la plantilla web «{name}» en GladOffice',
+  occasionUseNamed: 'Usar la plantilla web «{name}» en GladOffice',
   occasionStyle: 'Estilo de esta plantilla: {name}',
   occasionInUse: 'Plantilla en uso:',
   occasionNoneInUse: 'Se está usando el aspecto predeterminado (sin celebración).',
@@ -112,6 +115,8 @@ export default {
   dayCard: 'Fecha de la plantilla en uso',
   dayAlso: 'También en esta fecha',
   dayOn: 'Plantillas para esta fecha',
+  // after the first few of the day's other occasions, the "+n" button's name
+  dayShowAll: 'Mostrar todas las celebraciones de esta fecha',
   dayChinese: 'Calendario chino',
   // a date of the Chinese lunisolar calendar; {month} 1-12, {day} 1-30 (Chinese numerals in Chinese)
   dayLunar: 'Mes {month}, día {day}',
@@ -147,7 +152,7 @@ export default {
   termXiaoxue: 'Pequeña nevada',
   termDaxue: 'Gran nevada',
   termDongzhi: 'Solsticio de invierno',
-  templateCardPreview: '{name}, {category}: ir a la vista previa de la plantilla',
+  templateCardPreview: '{name}, {category}: ver la vista previa de esta plantilla en GladOffice',
   openGladOffice: 'Abrir GladOffice',
   navAbout: 'Acerca de',
   navPrivacy: 'Privacidad',

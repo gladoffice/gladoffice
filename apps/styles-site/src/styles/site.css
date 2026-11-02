@@ -19,6 +19,10 @@
   --r: var(--s-radius, 14px);
   --rule: var(--s-rule, 1px solid);
   --gutter: clamp(16px, 4vw, 56px);
+  /* the top bar's height on a wide screen (apps/web/src/topbar.css), and where the sticky
+     panes (Home's sidebar, the calendar's day card) start and stick, under it */
+  --bar-height: 64px;
+  --pane-top: calc(var(--bar-height) + 8px);
   --max: 1360px;
   --soft: color-mix(in srgb, var(--t) 16%, transparent);
   --hair: color-mix(in srgb, var(--l) 70%, transparent);
@@ -380,11 +384,6 @@ body:not(.home) > .shell-bar {
 .home main {
   padding: 0 var(--gutter);
 }
-@media (min-width: 901px) {
-  .browse-static .style-cards {
-    grid-template-columns: repeat(auto-fill, minmax(212px, 1fr));
-  }
-}
 .home .foot {
   max-width: none;
 }
@@ -610,10 +609,6 @@ body:not(.home) > .shell-bar {
 .family-tab.open span {
   color: inherit;
 }
-/* once the browser runs it owns the list */
-.browse-live .browse-static {
-  display: none;
-}
 .browse {
   font-family: var(--font-ui);
 }
@@ -622,12 +617,17 @@ body:not(.home) > .shell-bar {
   .browse {
     display: grid;
     grid-template-columns: clamp(260px, 18vw, 300px) minmax(0, 1fr);
-    grid-template-rows: auto 1fr;
+    grid-template-rows: auto auto 1fr;
     grid-template-areas:
+      'side head'
       'side search'
       'side results';
     column-gap: clamp(28px, 3vw, 48px);
     align-items: start;
+  }
+  /* the page's heading (a sub-category's, a further page's) heads the results column */
+  .browse :is(.home-top, h1) {
+    grid-area: head;
   }
   .browse-search {
     grid-area: search;
@@ -639,11 +639,13 @@ body:not(.home) > .shell-bar {
     grid-area: results;
     min-width: 0;
   }
+  /* sticky where it starts, under the top bar, so its foot is in the window at any scroll and
+     its last item can be scrolled to */
   .browse-side {
     grid-area: side;
     position: sticky;
-    top: 16px;
-    max-height: calc(100dvh - 32px);
+    top: var(--pane-top);
+    max-height: calc(100dvh - var(--pane-top) - 16px);
     overflow-y: auto;
     overscroll-behavior: contain;
     margin: 8px 0 24px;
@@ -779,18 +781,41 @@ body:not(.home) > .shell-bar {
   }
 }
 .browse-search {
+  /* the occasion status takes its long or short form, or none, by this row's width */
+  container-type: inline-size;
+  /* over the phone's sticky family tabs when the occasion menu opens */
+  position: relative;
+  z-index: 5;
   display: flex;
   gap: 10px;
   align-items: center;
   margin: 8px 0 4px;
 }
-.browse-search input {
+/* the search box, the primary control: never narrower than its minimum, the status beside it
+   giving way first */
+.browse-q {
+  position: relative;
   flex: 1 1 0;
-  min-width: 0;
-  /* not the full width: the occasion status and its calendar icon sit to its right */
+  /* not the full width: the occasion status and its calendar icon sit to its right; at least
+     240 px but on a phone's row (below), beside the Filters button and the icon */
+  min-width: 240px;
   max-width: 600px;
+}
+.browse-q-icon {
+  position: absolute;
+  inset-inline-start: 18px;
+  top: 50%;
+  width: 20px;
+  height: 20px;
+  transform: translateY(-50%);
+  color: var(--m);
+  pointer-events: none;
+}
+.browse-search input {
+  width: 100%;
   height: 48px;
   padding: 0 18px;
+  padding-inline-start: 48px;
   border: 1.5px solid var(--t);
   border-radius: 999px;
   background: var(--p);
@@ -1281,42 +1306,95 @@ body:not(.home) > .shell-bar {
 .frame-btn + .frame-use {
   margin-left: 2px;
 }
-/* the preview's language (Languages of the preview): the translate icon, the native select
-   transparent over it, so the system's own list of language names opens */
+/* the preview's language (Languages of the preview): the translate icon, a button whose menu
+   of languages drops under it, over the preview */
 .frame-lang-wrap {
   position: relative;
   flex: none;
-  display: inline-grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 999px;
+  display: inline-flex;
 }
 .frame-lang-wrap[hidden] {
   display: none;
 }
-.frame-lang-wrap:hover {
+.frame-lang {
+  justify-content: center;
+  padding: 0;
+  cursor: pointer;
+}
+.frame-lang[aria-expanded='true'] {
   background: color-mix(in srgb, var(--g) 20%, transparent);
 }
-.frame-lang-wrap:has(select:focus-visible) {
+.frame-lang:focus-visible {
   outline: 3px solid var(--a2);
   outline-offset: 2px;
 }
-.frame-lang {
+.frame-lang-list {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  top: calc(100% + 6px);
+  inset-inline-end: 0;
+  z-index: 5;
+  min-width: 170px;
+  max-height: min(360px, 60vh);
+  overflow-y: auto;
   margin: 0;
-  padding: 0;
-  border: 0;
-  opacity: 0;
-  font: inherit;
-  cursor: pointer;
-}
-.frame-lang option {
+  padding: 6px;
+  list-style: none;
+  border: 1px solid var(--hair);
+  border-radius: 12px;
   background: var(--g);
   color: var(--t);
+  box-shadow: 0 10px 28px var(--soft);
+}
+.frame-lang-list[hidden] {
+  display: none;
+}
+/* the hover bridge across the gap */
+.frame-lang-list::before {
+  content: '';
+  position: absolute;
+  inset: -8px 0 auto;
+  height: 8px;
+}
+.frame-lang-list button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.frame-lang-list button:hover,
+.frame-lang-list button:focus-visible {
+  background: var(--p);
+}
+.frame-lang-list button:focus-visible {
+  outline: 2px solid var(--a2);
+  outline-offset: -2px;
+}
+/* the language shown: a check before it */
+.frame-lang-list button::before {
+  content: '';
+  flex: none;
+  width: 0.9em;
+  text-align: center;
+}
+.frame-lang-list button[aria-checked='true']::before {
+  content: '✓';
+}
+.frame-lang-list button[aria-checked='true'] {
+  font-weight: 700;
+}
+@media (pointer: coarse) {
+  .frame-lang-list button {
+    min-height: 44px;
+  }
 }
 .frame-full {
   justify-content: center;
@@ -2369,7 +2447,7 @@ body:not(.home) > .shell-bar {
 }
 
 /* the page in the theme: faces, controls and cards */
-:root[data-today] :is(.family h2, .calendar-title, .home-title) {
+:root[data-today] :is(.family h2, .home-title) {
   font-family: var(--fd);
   font-weight: var(--wd);
 }
@@ -2404,7 +2482,7 @@ body:not(.home) > .shell-bar {
   color: var(--field-fg);
 }
 :root[data-today] :is(.search input, .browse-search input)::placeholder,
-:root[data-today] .search-icon {
+:root[data-today] :is(.search-icon, .browse-q-icon) {
   color: var(--field-muted);
 }
 :root[data-today] .search input:hover {
@@ -2460,10 +2538,14 @@ body:not(.home) > .shell-bar {
 }
 .occasion-status {
   min-width: 0;
+  overflow: hidden;
   color: var(--m);
   font-size: 14px;
   line-height: 1.3;
   text-align: end;
+  /* one line, cut with an ellipsis: the link's name and the menu's head say it in full */
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 .occasion-short {
   display: none;
@@ -2473,6 +2555,7 @@ body:not(.home) > .shell-bar {
   display: flex;
   align-items: center;
   gap: 8px;
+  min-width: 0;
   min-height: 44px;
   padding: 4px 10px 4px 14px;
   border-radius: 999px;
@@ -2507,26 +2590,6 @@ body:not(.home) > .shell-bar {
 .occasion-item:focus-visible {
   outline: 2px solid var(--a2);
   outline-offset: 2px;
-}
-/* in the top bar: an icon button among the others */
-.occasion.in-bar {
-  margin: 0;
-}
-.occasion.in-bar .occasion-link {
-  width: 32px;
-  height: 32px;
-  min-height: 0;
-  border-radius: 6px;
-  color: var(--text-secondary);
-}
-.occasion.in-bar .occasion-link:hover,
-.occasion.in-bar .occasion-link[aria-expanded='true'] {
-  background: var(--hover);
-  color: var(--text);
-}
-.occasion.in-bar .occasion-icon .calendar-icon {
-  width: 18px;
-  height: 18px;
 }
 .occasion-pop {
   position: absolute;
@@ -2608,12 +2671,60 @@ body:not(.home) > .shell-bar {
   width: 1.15em;
   height: 1.15em;
 }
-.occasion-label {
-  font-weight: 600;
+/* the template in GladOffice: its label, then Preview and the filled Use, wrapping under it */
+.g-open {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
 }
-.occasion-sub {
-  color: var(--m);
-  font-size: 13px;
+.occasion-actions.menu .g-open {
+  padding: 6px 12px 8px;
+}
+.occasion-open-label {
+  flex: 1 1 auto;
+  font-size: 14px;
+  line-height: 1.35;
+}
+.glad-mark {
+  display: inline-block;
+  width: 1.1em;
+  height: 1.1em;
+  margin-inline-end: 0.4em;
+  vertical-align: -0.2em;
+}
+.occasion-open-links {
+  display: flex;
+  flex: none;
+  gap: 8px;
+}
+.occasion-button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 0 14px;
+  border: 1.5px solid var(--t);
+  border-radius: min(var(--today-sketch-radius, var(--today-control, 999px)), 999px);
+  background: var(--g);
+  color: var(--t);
+  font-size: 14px;
+  font-weight: 650;
+  text-decoration: none;
+  cursor: pointer;
+}
+.occasion-button:hover {
+  background: var(--p);
+}
+.occasion-button.primary {
+  background: var(--t);
+  color: var(--g);
+}
+.occasion-button.primary:hover {
+  background: color-mix(in srgb, var(--t) 85%, var(--g));
+}
+.occasion-button:focus-visible {
+  outline: 2px solid var(--a2);
+  outline-offset: 2px;
 }
 .occasion-sep {
   height: 1px;
@@ -2621,7 +2732,8 @@ body:not(.home) > .shell-bar {
   background: var(--hair);
 }
 @media (pointer: coarse) {
-  .occasion-item {
+  .occasion-item,
+  .occasion-button {
     min-height: 44px;
   }
 }
@@ -2634,11 +2746,12 @@ body:not(.home) > .shell-bar {
 .day-sheet {
   position: relative;
   display: grid;
-  gap: 18px;
-  padding: 26px clamp(16px, 2vw, 22px) 20px;
+  gap: 14px;
+  padding: 24px clamp(16px, 2vw, 20px) 18px;
   background: var(--g);
   color: var(--t);
-  border: var(--today-border, 1px solid var(--hair));
+  /* every side drawn in every theme: a borderless shape language gives the sheet its own edge */
+  border: var(--today-sheet-border, var(--today-border, 1px solid var(--hair)));
   border-radius: var(--today-sketch-radius, min(var(--today-radius, 14px), 16px));
   /* the sheets underneath */
   box-shadow:
@@ -2676,7 +2789,7 @@ body:not(.home) > .shell-bar {
   inset-inline-end: 22%;
 }
 .day-sheet > * + * {
-  padding-top: 16px;
+  padding-top: 14px;
   border-top: 1px dashed var(--hair);
 }
 .day-label {
@@ -2696,11 +2809,11 @@ body:not(.home) > .shell-bar {
   display: block;
   width: 100%;
   height: auto;
-  /* a website's top, as the template cards show it */
-  aspect-ratio: 16 / 10;
+  /* a website's top, a short band of it: the card fits a window without scrolling */
+  aspect-ratio: 16 / 7;
   object-fit: cover;
   object-position: top;
-  margin-top: 12px;
+  margin-top: 10px;
   border: 1px solid var(--hair);
   border-radius: max(4px, calc(min(var(--today-radius, 14px), 16px) - 6px));
   background: var(--p);
@@ -2721,7 +2834,7 @@ body:not(.home) > .shell-bar {
   min-width: 1.2em;
   font-family: var(--fd);
   font-weight: var(--wd);
-  font-size: 60px;
+  font-size: 52px;
   line-height: 0.9;
   text-align: center;
   color: var(--a);
@@ -2740,21 +2853,18 @@ body:not(.home) > .shell-bar {
   color: var(--m);
   font-size: 15px;
 }
+/* the other calendars: two columns of small rows, each its label over its date */
 .day-rows {
   display: grid;
-  gap: 5px;
-  margin: 14px 0 0;
-  font-size: 14px;
-  line-height: 1.35;
-}
-.day-row {
-  display: grid;
-  grid-template-columns: minmax(0, 11fr) minmax(0, 13fr);
-  gap: 10px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8px 14px;
+  margin: 12px 0 0;
+  font-size: 13.5px;
+  line-height: 1.3;
 }
 .day-row dt {
   color: var(--m);
-  font-size: 13px;
+  font-size: 12px;
 }
 .day-row dd {
   margin: 0;
@@ -2770,9 +2880,12 @@ body:not(.home) > .shell-bar {
 }
 .day-others .calendar-occasion {
   width: auto;
-  min-height: 36px;
+  min-height: 32px;
 }
-/* what can be done with the template: the filled Use first, then Preview, the style link,
+.day-others .day-more {
+  font-weight: 650;
+}
+/* what can be done with the template: its row (Preview, the filled Use) first, the style link,
    and the quiet change actions */
 .day-card .occasion-actions {
   display: flex;
@@ -2783,11 +2896,8 @@ body:not(.home) > .shell-bar {
 .day-card .occasion-sep {
   display: none;
 }
-.day-card .g-open:has(.primary) {
-  order: 1;
-}
 .day-card .g-open {
-  order: 2;
+  order: 1;
 }
 .day-card .g-style {
   order: 3;
@@ -2813,12 +2923,18 @@ body:not(.home) > .shell-bar {
   background: var(--t);
   color: var(--g);
 }
-.day-card .occasion-item.primary .occasion-sub {
-  color: inherit;
-  opacity: 0.8;
+/* the template's buttons a finger's size, in the theme's border */
+.day-card .occasion-button {
+  min-height: 40px;
+  padding: 0 18px;
+  border: max(1.5px, var(--today-line, 1px)) solid var(--t);
+  border-radius: min(var(--today-sketch-radius, var(--today-control, 999px)), 16px);
+}
+.day-card .occasion-button.primary {
+  background: var(--t);
 }
 /* the style link and the change actions: quiet underlined text */
-.day-card .occasion-item:not(.two-line, .primary) {
+.day-card .occasion-item:not(.primary) {
   min-height: 36px;
   padding: 4px 2px;
   border: 0;
@@ -2829,7 +2945,7 @@ body:not(.home) > .shell-bar {
   text-decoration-thickness: 1px;
   text-underline-offset: 0.22em;
 }
-.day-card .occasion-item:not(.two-line, .primary):hover {
+.day-card .occasion-item:not(.primary):hover {
   transform: none;
   box-shadow: none;
   text-decoration-thickness: 2px;
@@ -2864,14 +2980,9 @@ body:not(.home) > .shell-bar {
     transition: none;
   }
 }
-/* a phone: the top bar has no room for the icon (the calendar's day card offers the same) */
-@media (max-width: 640px) {
-  .occasion.in-bar {
-    display: none;
-  }
-}
-/* a phone: the icon and the occasion's name only */
-@media (max-width: 640px) {
+/* by the search row's width: the long status, the occasion's name only, or the icon alone (the
+   menu's head then says the status) */
+@container (max-width: 860px) {
   .occasion-long {
     display: none;
   }
@@ -2879,14 +2990,19 @@ body:not(.home) > .shell-bar {
     display: inline;
   }
 }
-@media (min-width: 421px) {
+@container (min-width: 421px) {
   .occasion-head.beside {
     display: none;
   }
 }
-@media (max-width: 420px) {
+@container (max-width: 420px) {
   .occasion-status {
     display: none;
+  }
+}
+@container (max-width: 520px) {
+  .browse-q {
+    min-width: 0;
   }
 }
 
@@ -2895,6 +3011,9 @@ body:not(.home) > .shell-bar {
   /* the full width: the month and its day card side by side */
   margin: 0 auto;
   padding: 0 var(--gutter) 40px;
+  /* the window's height before the island draws the month: the footer starts below the
+     fold, so the month arriving moves nothing in view */
+  min-height: calc(100dvh - var(--bar-height));
 }
 .calendar-layout {
   display: grid;
@@ -2902,6 +3021,8 @@ body:not(.home) > .shell-bar {
 }
 .calendar-layout > .calendar {
   min-width: 0;
+  /* its header folds by the month's own width */
+  container: calendar / inline-size;
 }
 /* wide: the month on the left, the day card on the right, in view while the month scrolls */
 @media (min-width: 900px) {
@@ -2910,52 +3031,104 @@ body:not(.home) > .shell-bar {
     align-items: start;
     gap: clamp(24px, 2.6vw, 40px);
   }
+  /* sticky where it starts (as Home's sidebar) */
   .calendar-layout > .day-card {
+    --pane-top: calc(var(--bar-height) + 12px);
     grid-column: 2;
     grid-row: 1;
     position: sticky;
-    top: calc(var(--shell-bar-height, 64px) + 16px);
-    max-height: calc(100dvh - var(--shell-bar-height, 64px) - 32px);
+    top: var(--pane-top);
+    max-height: calc(100dvh - var(--pane-top) - 16px);
     overflow-y: auto;
     overscroll-behavior: contain;
     scrollbar-width: thin;
-    /* room for the sheets' shadow inside the scroller */
+    /* room for the sheet's sides, its sketched curves and the sheets' shadow inside the
+       scroller, which clips them (its overflow), the sheet still in the column's line */
+    padding-inline: 14px;
     padding-bottom: 8px;
-    margin-top: 12px;
+    margin: 12px -14px 0;
   }
   .calendar-layout > .calendar {
     grid-column: 1;
     grid-row: 1;
   }
 }
-.calendar-top {
-  padding: clamp(20px, 3vw, 36px) 0 8px;
-}
-.calendar-title {
-  font-size: clamp(32px, 5vw, 64px);
-}
+/* the page's heading is for screen readers only: nothing above the month but the top bar */
 .calendar-noscript {
   max-width: 60ch;
+  margin: clamp(20px, 3vw, 36px) 0;
   color: var(--m);
 }
 .calendar-bar {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  gap: 8px 12px;
   margin: 12px 0;
 }
+/* the title centred between previous and next, This month first */
 .calendar-heading {
+  margin: 0;
   font-size: clamp(24px, 3vw, 36px);
+  text-align: center;
+  overflow-wrap: anywhere;
 }
-.calendar-nav {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
+/* a narrow month: This month on its own line, previous, the title and next under it */
+@container calendar (max-width: 520px) {
+  .calendar-bar {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+  .calendar-this-month {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
 }
-.calendar-nav select,
+/* the month and the year of the title: each a native select, transparent over its text */
+.calendar-part {
+  position: relative;
+  display: inline-block;
+  border-radius: 6px;
+  cursor: pointer;
+  text-decoration-line: underline;
+  text-decoration-style: dotted;
+  text-decoration-thickness: 2px;
+  text-decoration-color: transparent;
+  text-underline-offset: 0.18em;
+}
+.calendar-part:hover,
+.calendar-part:has(select:focus-visible) {
+  text-decoration-color: var(--m);
+}
+.calendar-part:has(select:focus-visible) {
+  outline: 3px solid var(--a2);
+  outline-offset: 2px;
+}
+/* a small caret after each part: it opens a list */
+.calendar-part::after {
+  content: '';
+  display: inline-block;
+  margin-inline-start: 0.12em;
+  vertical-align: 0.2em;
+  border-top: 0.22em solid var(--m);
+  border-inline: 0.16em solid transparent;
+}
+.calendar-pick {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  font: inherit;
+  font-size: 16px;
+  cursor: pointer;
+}
+.calendar-pick option {
+  background: var(--g);
+  color: var(--t);
+}
 .calendar-step,
 .calendar-this-month {
   min-height: 40px;
@@ -2970,6 +3143,10 @@ body:not(.home) > .shell-bar {
   min-width: 40px;
   font-size: 22px;
   line-height: 1;
+}
+/* previous and next point the way the month runs */
+:dir(rtl) .calendar-step {
+  transform: scaleX(-1);
 }
 .calendar-step:disabled {
   opacity: 0.4;

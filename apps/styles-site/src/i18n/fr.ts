@@ -42,7 +42,7 @@ export default {
   lightboxClose: 'Fermer',
   lightboxFit: 'Ajuster à l’écran',
   fallbackPreview: 'Un modèle dans ce style',
-  templatesHeading: 'Modèles dans ce style',
+  templatesHeading: 'Modèles de GladOffice dans ce style',
   templates_one: '{count} modèle',
   templates_other: '{count} modèles',
   noTemplates: 'Aucun modèle dans ce style pour le moment.',
@@ -79,7 +79,7 @@ export default {
   useWebsiteTemplate: 'Utiliser ce modèle de site web dans GladOffice',
   useShort: 'Utiliser',
   useTemplateNamed: 'Utiliser le modèle {name}',
-  templatePreview: 'Aller à l’aperçu du modèle',
+  templatePreview: 'Afficher l’aperçu de ce modèle dans GladOffice',
   // the occasion menu and the calendar's block (Today's style, The occasion menu)
   occasionMenu: 'Modèles par occasion',
   occasionOpenCalendar: 'Modèles par occasion : ouvrir le calendrier',
@@ -89,9 +89,12 @@ export default {
   occasionUseNone: 'Utiliser l’apparence par défaut (aucune occasion)',
   occasionBackToToday: 'Revenir au modèle du jour « {name} »',
   occasionCalendar: 'Calendrier : choisir le modèle d’une autre occasion',
-  occasionPreview: 'Aperçu dans GladOffice',
-  occasionUse: 'Utiliser dans GladOffice',
-  occasionTemplate: 'Modèle de site web « {name} »',
+  // the template in GladOffice: one row, its label then two buttons (Preview, `useShort`), each
+  // button named in full for screen readers and its tooltip
+  occasionTemplateIn: 'Modèle de site web « {name} » dans GladOffice :',
+  occasionPreviewShort: 'Aperçu',
+  occasionPreviewNamed: 'Afficher l’aperçu du modèle de site web « {name} » dans GladOffice',
+  occasionUseNamed: 'Utiliser le modèle de site web « {name} » dans GladOffice',
   occasionStyle: 'Style de ce modèle : {name}',
   occasionInUse: 'Modèle utilisé :',
   occasionNoneInUse: 'L’apparence par défaut est utilisée (aucune occasion).',
@@ -112,6 +115,8 @@ export default {
   dayCard: 'Date du modèle utilisé',
   dayAlso: 'Également ce jour-là',
   dayOn: 'Modèles pour cette date',
+  // after the first few of the day's other occasions, the "+n" button's name
+  dayShowAll: 'Afficher toutes les occasions de cette date',
   dayChinese: 'Calendrier chinois',
   // a date of the Chinese lunisolar calendar; {month} 1-12, {day} 1-30 (Chinese numerals in Chinese)
   dayLunar: 'Mois {month}, jour {day}',
@@ -147,7 +152,7 @@ export default {
   termXiaoxue: 'Petite neige',
   termDaxue: 'Grande neige',
   termDongzhi: 'Solstice d’hiver',
-  templateCardPreview: '{name}, {category} : aller à l’aperçu du modèle',
+  templateCardPreview: '{name}, {category} : afficher l’aperçu de ce modèle dans GladOffice',
   openGladOffice: 'Ouvrir GladOffice',
   navAbout: 'À propos',
   navPrivacy: 'Confidentialité',

@@ -42,7 +42,7 @@ export default {
   lightboxClose: 'Fechar',
   lightboxFit: 'Ajustar à tela',
   fallbackPreview: 'Um modelo neste estilo',
-  templatesHeading: 'Modelos neste estilo',
+  templatesHeading: 'Modelos do GladOffice neste estilo',
   templates_one: '{count} modelo',
   templates_other: '{count} modelos',
   noTemplates: 'Ainda não há modelos neste estilo.',
@@ -79,7 +79,7 @@ export default {
   useWebsiteTemplate: 'Usar este modelo de site no GladOffice',
   useShort: 'Usar',
   useTemplateNamed: 'Usar o modelo {name}',
-  templatePreview: 'Ir para a prévia do modelo',
+  templatePreview: 'Ver a prévia deste modelo no GladOffice',
   // the occasion menu and the calendar's block (Today's style, The occasion menu)
   occasionMenu: 'Modelos para celebrações',
   occasionOpenCalendar: 'Modelos para celebrações: abrir o calendário',
@@ -89,9 +89,12 @@ export default {
   occasionUseNone: 'Usar o visual padrão (sem celebração)',
   occasionBackToToday: 'Voltar ao modelo de hoje “{name}”',
   occasionCalendar: 'Calendário: escolher o modelo de outra celebração',
-  occasionPreview: 'Prévia no GladOffice',
-  occasionUse: 'Usar no GladOffice',
-  occasionTemplate: 'Modelo de site “{name}”',
+  // the template in GladOffice: one row, its label then two buttons (Preview, `useShort`), each
+  // button named in full for screen readers and its tooltip
+  occasionTemplateIn: 'Modelo de site “{name}” no GladOffice:',
+  occasionPreviewShort: 'Prévia',
+  occasionPreviewNamed: 'Ver a prévia do modelo de site “{name}” no GladOffice',
+  occasionUseNamed: 'Usar o modelo de site “{name}” no GladOffice',
   occasionStyle: 'Estilo deste modelo: {name}',
   occasionInUse: 'Modelo em uso:',
   occasionNoneInUse: 'O visual padrão está em uso (sem celebração).',
@@ -112,6 +115,8 @@ export default {
   dayCard: 'Data do modelo em uso',
   dayAlso: 'Também nesta data',
   dayOn: 'Modelos para esta data',
+  // after the first few of the day's other occasions, the "+n" button's name
+  dayShowAll: 'Mostrar todas as celebrações desta data',
   dayChinese: 'Calendário chinês',
   // a date of the Chinese lunisolar calendar; {month} 1-12, {day} 1-30 (Chinese numerals in Chinese)
   dayLunar: 'Mês {month}, dia {day}',
@@ -147,7 +152,7 @@ export default {
   termXiaoxue: 'Pequena neve',
   termDaxue: 'Grande neve',
   termDongzhi: 'Solstício de inverno',
-  templateCardPreview: '{name}, {category}: ir para a prévia do modelo',
+  templateCardPreview: '{name}, {category}: ver a prévia deste modelo no GladOffice',
   openGladOffice: 'Abrir GladOffice',
   navAbout: 'Sobre',
   navPrivacy: 'Privacidade',

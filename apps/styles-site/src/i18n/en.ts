@@ -42,7 +42,7 @@ export default {
   lightboxClose: 'Close',
   lightboxFit: 'Fit to screen',
   fallbackPreview: 'A template in this style',
-  templatesHeading: 'Templates in this style',
+  templatesHeading: 'GladOffice templates in this style',
   templates_one: '{count} template',
   templates_other: '{count} templates',
   noTemplates: 'No templates in this style yet.',
@@ -79,7 +79,7 @@ export default {
   useWebsiteTemplate: 'Use this website template in GladOffice',
   useShort: 'Use',
   useTemplateNamed: 'Use the template {name}',
-  templatePreview: 'Go to template preview',
+  templatePreview: 'Preview this template in GladOffice',
   // the occasion menu and the calendar's block (Today's style, The occasion menu)
   occasionMenu: 'Occasion templates',
   occasionOpenCalendar: 'Occasion templates — open the calendar',
@@ -89,9 +89,12 @@ export default {
   occasionUseNone: 'Use the default look (no occasion)',
   occasionBackToToday: 'Back to today’s template “{name}”',
   occasionCalendar: 'Calendar: choose another occasion’s template',
-  occasionPreview: 'Preview in GladOffice',
-  occasionUse: 'Use in GladOffice',
-  occasionTemplate: '“{name}” website template',
+  // the template in GladOffice: one row, its label then two buttons (Preview, `useShort`), each
+  // button named in full for screen readers and its tooltip
+  occasionTemplateIn: '“{name}” website template in GladOffice:',
+  occasionPreviewShort: 'Preview',
+  occasionPreviewNamed: 'Preview the “{name}” website template in GladOffice',
+  occasionUseNamed: 'Use the “{name}” website template in GladOffice',
   occasionStyle: 'Style of this template: {name}',
   occasionInUse: 'Template in use:',
   occasionNoneInUse: 'The default look is in use (no occasion).',
@@ -111,6 +114,8 @@ export default {
   dayCard: 'Day of the template in use',
   dayAlso: 'Also on this day',
   dayOn: 'Templates on this day',
+  // after the first few of the day's other occasions, the "+n" button's name
+  dayShowAll: 'Show all the occasions of this day',
   dayChinese: 'Chinese calendar',
   // a date of the Chinese lunisolar calendar; {month} 1-12, {day} 1-30 (Chinese numerals in Chinese)
   dayLunar: 'Month {month}, day {day}',
@@ -146,7 +151,7 @@ export default {
   termXiaoxue: 'Minor Snow',
   termDaxue: 'Major Snow',
   termDongzhi: 'Winter Solstice',
-  templateCardPreview: '{name}, {category}: go to the template preview',
+  templateCardPreview: '{name}, {category}: preview this template in GladOffice',
   openGladOffice: 'Open GladOffice',
   // the main site's top bar links, for languages without the app's static pages (pt, it)
   navAbout: 'About',

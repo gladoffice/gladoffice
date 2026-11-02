@@ -22,7 +22,7 @@
     /** the month shown (0-11) and its year */
     year: number
     month: number
-    strings: { card: string; also: string; on: string; show: string }
+    strings: { card: string; also: string; on: string; show: string; showAll: string }
     dayStrings: DayStrings
     occasionStrings: OccasionStrings
     links: OccasionLinks
@@ -68,6 +68,10 @@
       .filter((o) => o[0] !== (occasion.current ?? occasion.today)?.id),
   )
   const moveMonth = $derived(showMonth(occasion, day, year, month))
+  /** the first few of them, "+n" showing the rest (for the card's day only) */
+  const FEW = 3
+  let allOn = $state('')
+  const shownOthers = $derived(allOn === day ? others : others.slice(0, FEW))
 </script>
 
 <aside class="day-card" aria-label={strings.card}>
@@ -116,7 +120,7 @@
       <div class="day-others">
         <p class="day-label">{occasion.current ? strings.also : strings.on}</p>
         <ul>
-          {#each others as o (o[0])}
+          {#each shownOthers as o (o[0])}
             <li>
               <button
                 type="button"
@@ -126,6 +130,17 @@
               >
             </li>
           {/each}
+          {#if shownOthers.length < others.length}
+            <li>
+              <button
+                type="button"
+                class="calendar-occasion day-more"
+                aria-label={strings.showAll}
+                title={strings.showAll}
+                onclick={() => (allOn = day)}>+{(others.length - FEW).toLocaleString(lang)}</button
+              >
+            </li>
+          {/if}
         </ul>
       </div>
     {/if}

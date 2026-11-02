@@ -176,8 +176,8 @@ and sharing data of Search engines, below.
     compact link (owner decision, 2026-11-01) to the style site's home in the page language
     (`/styles/<lang>/`, English `/styles/`; `data-file-href` its `index.html`, as the Styles
     site link), so the brand reads as "GladOffice / Styles": its accessible name is the style
-    site's `siteName` ("GladOffice Styles", in each language), its `title` the version, as the
-    app's logo; `aria-current="page"` on Home and its list pages; one hover background and one
+    site's `siteName` ("GladOffice Styles", in each language), with no `title` (no version
+    tooltip, owner decision, 2026-11-02); `aria-current="page"` on Home and its list pages; one hover background and one
     focus ring around the whole unit. The way back to the main site is Open GladOffice among
     the site links (and the About dialog). Only the style site passes `section`: the static
     pages' logo still links the main site's home. On every style page
@@ -214,7 +214,10 @@ and sharing data of Search engines, below.
   on the left and the results on the right, the search box (not the full width) on top of the
   results with the occasion status and its menu to its right (Today's style, The occasion
   menu), its heading (`homeTitle`) for screen readers and search engines only; the
-  further pages (`/styles/page/<n>`) keep a compact heading with "page n of m" above it.
+  further pages (`/styles/page/<n>`) keep a compact heading with "page n of m" at the top of
+  the results column. The search box has a magnifier at its start (its end in a
+  right-to-left language), decorative only (`aria-hidden`, no pointer events; the search runs
+  as the visitor types), in the field's muted colour.
 - **Sub-category page** (owner decision, 2026-11-01; `/styles/c/<family>/<sub>`, one per
   sub-category of `packages/stylepick/data/taxonomy.json` that has styles, 83, in every
   language). Home's browser and layout (Browsing the styles) opened on that sub-category: its
@@ -237,12 +240,13 @@ and sharing data of Search engines, below.
   the style's name, its other names (the i18n terms), family and sub-category, era and uses, the description, its showcase pictures (still life,
   landscape and person where it has one) shown large, its colours (both sets) and fonts named,
   the live preview (below), then, in this order (owner decision, 2026-10-31), **all**
-  templates that list the style (Templates in this style), the prompt (Prompt for an AI)
+  templates that list the style (GladOffice templates in this style, after the GladOffice
+  mark, owner decision, 2026-11-02), the prompt (Prompt for an AI)
   and the similar styles (More styles like this), three `h2` headings of one size.
   - _Template cards_ (owner decision, 2026-10-31). Each card shows its thumbnail, its name in
     the page's language when it has one, and its category. The whole card is one link to the
-    template's preview in the app, `/?lang=<page lang>#/templates/<id>` (title "Go to
-    template preview"); a small **Use** link on the card (title "Use this template in
+    template's preview in the app, `/?lang=<page lang>#/templates/<id>` (title "Preview this
+    template in GladOffice"); a small **Use** link on the card (title "Use this template in
     GladOffice"; owner decision, 2026-11-01) opens
     the template itself, `/new?template=<id>&lang=<page lang>` (shell.md, Deep links; same
     origin), the address of the preview bar's Use. The two links are siblings, never nested:
@@ -331,8 +335,9 @@ style picker (editors.md, Style picker), with the same filters and the same name
 - **Without JavaScript** (and for search engines): the same list as static pages, `/`,
   `/page/2` … `/page/<last>` in every language, each with its own title and description
   ("page n of m"), a self-canonical link, `hreflang` alternates of the same page number and
-  `rel="prev"`/`rel="next"`; together they link every style page. The filter panel is not
-  shown; the family tabs link the static page where each family starts.
+  `rel="prev"`/`rel="next"`; together they link every style page. The page has the browser's
+  layout (Layout) without the search box, the filter panel and the chevrons; the family tabs
+  link the static page where each family starts.
 - **Layout** (owner decision, 2026-10-31). Wider than 900 px the browser is two columns:
   a sidebar of 260 to 300 px on the left and the results filling the rest, the style cards
   in as many columns as fit (about 220 px each: four at 1,440 px, six at 1,920 px). The
@@ -358,9 +363,17 @@ style picker (editors.md, Style picker), with the same filters and the same name
   focus ring and a hover ground; on a touch screen the rows and the button are 44 px high and
   the button 44 px wide; its turn is not animated under reduced motion. It belongs to the
   sidebar: a phone keeps its row of chips for the chosen family, and without JavaScript the
-  static page shows the chosen family's links as before. It sticks below the top of the window
-  while the results scroll, and scrolls on its own when taller than the window. The search
+  static page shows the chosen family's links as before. Nothing is above it in its column
+  (a page's heading heads the results column): it starts under the top bar and sticks there
+  while the results scroll, so at any scroll its foot is in the window, and it scrolls on its
+  own when taller than the window. The search
   box and the result count head the results column, beside the filters they combine with.
+  The browser is drawn on the server in this final layout (owner bug, 2026-11-02: the static
+  list used to show first, the sidebar appearing once the index had loaded): the sidebar
+  from the page's own counts, and the page's static list and pager as the results while the
+  view is the page's own, so the first paint is the final layout and the browser's start
+  moves nothing (no layout shift); it draws the results itself for any other view. The top
+  bar's theme switch is shown before the first paint for the same reason.
   The families moved into the sidebar because, as a row of tabs, eleven families overflow
   even a wide results column, and as a list they sit right above the sub-category they
   narrow.
@@ -435,6 +448,8 @@ occasion and no occasion descriptions; the calendar page (below) lists the occas
     (`strokeKind` hand-drawn, chalk, brush) make it sketchy, stitched or cut ones (stitch,
     sashiko, woodcut, cotton-cord) paper, a pixel face pixel, translucent cards glass. The
     shape language gives what the measures do not: shadows, borders and the link style.
+    Soft and pill draw no borders (transparent), but the calendar's day card, a sheet on the
+    page's own ground, keeps a hairline edge on all four sides (`--today-sheet-border`).
   - _link style_ per shape language: sharp and paper a thin underline, soft and pill none until
     hover, ink a thick underline, brutal a bold underline and a highlight on hover, sketchy a
     wavy underline, pixel a dotted one, glass a faint one that firms on hover.
@@ -495,15 +510,19 @@ occasion and no occasion descriptions; the calendar page (below) lists the occas
   wears the choice (Home and its further pages, the calendar, 404) except a style page, which
   wears its own style (Each style page wears its own style) and carries none of it: no head
   script, no sheet, no menu (decided so that a style page shows the style it is about).
-- **The occasion menu** (`OccasionMenu.svelte`): on Home (each page) to the right of the
-  search box, a status line and a calendar icon; on every other page but a style page, the
-  icon alone among the top bar's icon buttons (before the language menu) from 641 px wide (a
-  phone's bar has no room; on the calendar its day card offers the same), the status as the
-  first line of its menu. The status: "Using today's template “<occasion>”"
+- **The occasion menu** (`OccasionMenu.svelte`): on Home (each page, and the sub-category
+  pages) to the right of the search box, a status line and a calendar icon. The top bar has
+  none, on any page (owner decision, 2026-11-02; the calendar's day card offers the same). The
+  status: "Using today's template “<occasion>”"
   (`occasionUsingToday`), "Using the “<occasion>” template" (`occasionUsing`) for a chosen one,
-  nothing in the default look; under 640 px only the occasion's name (`occasionShort`). The
+  nothing in the default look. The search box is the primary control and keeps at least
+  240 px (a phone's row, narrower than 520 px, shares its room with the Filters button and the
+  icon); the status takes the room left, on one line cut with an ellipsis, and by the search
+  row's width (a container query, not the window's): only the occasion's name
+  (`occasionShort`) at 860 px and narrower, the icon alone at 420 px and narrower (the status
+  then the menu's first line). The
   status and the icon together are one link to the calendar (owner decisions, 2026-11-01;
-  in the default look and in the bar the icon alone), named by its text and
+  in the default look the icon alone), named by its text and
   "Occasion templates — open the calendar" (`occasionOpenCalendar`, also its tooltip), with
   `aria-haspopup` and `aria-expanded`: a click, a tap or Enter goes to the calendar; its menu
   opens on mouse hover and on keyboard focus (so a touch screen, which has no hover, simply
@@ -520,17 +539,23 @@ occasion and no occasion descriptions; the calendar page (below) lists the occas
     the default look or another occasion is shown and today has a template; "Calendar: choose
     another occasion's template" (`occasionCalendar`), to the calendar (not on the calendar
     itself);
-  - _open it in GladOffice_, when a template is shown, each on two lines, the action and
-    under it "“<occasion>” website template" (`occasionTemplate`): "Preview in GladOffice"
-    (`occasionPreview`, to `/?lang=<lang>#/templates/<id>`) and "Use in GladOffice"
-    (`occasionUse`, to `/new?template=<id>&lang=<lang>`, the primary action), opening in a new
-    tab as the template cards' links do;
+  - _open it in GladOffice_, when a template is shown, one row (owner decision, 2026-11-02):
+    the GladOffice mark (the top bar logo's ring and smile, `aria-hidden`) and "“<occasion>”
+    website template in GladOffice:" (`occasionTemplateIn`), then two compact buttons,
+    "Preview" (`occasionPreviewShort`, to `/?lang=<lang>#/templates/<id>`) and the filled "Use"
+    (`useShort`, to `/new?template=<id>&lang=<lang>`, the primary action), opening in a new
+    tab as the template cards' links do; each button is named in full, also its tooltip:
+    "Preview the “<occasion>” website template in GladOffice" (`occasionPreviewNamed`), "Use
+    the “<occasion>” website template in GladOffice" (`occasionUseNamed`), with "(opens in a
+    new tab)". In the menu both are menu items in a `role="none"` row whose label is hidden
+    from screen readers (the names say it); the row wraps, the label above the buttons, where
+    it does not fit;
   - _its style_ (owner request, 2026-11-01): "Style of this template: <style>"
     (`occasionStyle`, the style's name in the page language) to the style page of the
     template's first style, when that style has a page; the theme sheet carries the style's id
     and names (`--today-style`, `--today-style-name-<lang>`).
-    The menu's first line, in the bar (and in the default look on Home), says what is in use
-    (the status, or `occasionNoneInUse`).
+    The menu's first line, when the status is not shown beside the icon (and in the default
+    look), says what is in use (the status, or `occasionNoneInUse`).
 - **The whole page wears it.** All site CSS already reads the `--s-*` variables (Each style
   page wears its own style); under `[data-today]` the top bar wears the theme as a style
   page's does, headings take the display face, the family tabs, search box, filter panel,
@@ -548,12 +573,26 @@ card could only show the build's day). With JavaScript a Svelte island (`Calenda
 fills the page's full width (owner decisions, 2026-11-01): the month on the left, the **day
 card** on the right, which stays in view (sticky under the top bar) while the month scrolls;
 under 900 px the card sits above the month. 320 px is required, 280 px best effort
-(quality.md).
+(quality.md). The page's heading (`calendarTitle`) is for screen readers and search engines
+only (owner decision, 2026-11-02): it takes no room, and the month and its card start right
+under the top bar. Wider than 900 px the card is sticky where it starts, so at any scroll its
+foot is in the window, and compact (a short thumbnail, the other calendars in two columns,
+the day's first few other occasions) so that it needs no scrolling of its own in a window
+700 px high or more. The island draws the month and the card once the theme and the dates are in,
+all at once, in a page at least the window's height (the footer below the fold), so nothing
+in view moves.
 
 - **The month**: weekday heads and month names from `Intl.DateTimeFormat` in the page
   language, the week starting on Monday in every language (owner decision, 2026-11-01),
-  previous and next month, a month and a year select (1901-2100) and **This month**
-  (`calendarThisMonth`), which only moves the month to today's and never changes the template.
+  and its header (owner decisions, 2026-11-02): **This month** (`calendarThisMonth`), which
+  only moves the month to today's and never changes the template, previous month, the month's
+  title centred ("November 2026", in the language's own order from `formatToParts`, in the
+  theme's face), then next month (mirrored in a right-to-left language). The title's month and
+  its year are each a native select transparent over its text (named `calendarMonth`,
+  `calendarYear`; the year 1901-2100, opening on the year shown), with a pointer cursor, a
+  small caret, a dotted underline on hover and a focus ring; the title also is announced when
+  it changes. Where the month is narrower than 520 px, This month takes a line of its own
+  above the others.
   Each day lists every occasion on it that has a template: the fixed-date occasions every year
   and every date of the movable ones (`FIRST_DATE_ONLY` keeps one Easter and one Thanksgiving),
   each a button (title `calendarShow`). Pressing one makes it the site-wide choice with that
@@ -563,14 +602,15 @@ under 900 px the card sits above the month. 320 px is required, 280 px best effo
 - **The day card** (`.day-card`, `aria-label` `dayCard`), a desk calendar's sheet: a bound top
   edge, then, top to bottom:
   1. the template in use: "Template in use:" (`occasionInUse`), the occasion's name in the
-     theme's display face and the template's thumbnail (the site's own, as on the template
-     cards, at the address the calendar data gives, `tb`; none when it has not been
-     rendered); in the default look `occasionNoneInUse` instead, and no picture;
+     theme's display face and the template's thumbnail, a short band of the website's top
+     (the site's own, as on the template cards, at the address the calendar data gives, `tb`;
+     none when it has not been rendered); in the default look `occasionNoneInUse` instead, and no picture;
   2. the card's day: today for today's template and in the default look; for a chosen
      occasion the day it was chosen from, or, when the choice came from an address without
      one, the occasion's first date in the current year. The Gregorian date large (the day's
      number alone, the weekday, the month and year, `Intl.DateTimeFormat` in the page language),
-     then small labelled rows: the Chinese lunisolar date (`dayChinese`; `dayLunar` or
+     then small labelled rows in two columns, each its label over its date: the Chinese
+     lunisolar date (`dayChinese`; `dayLunar` or
      `dayLunarLeap`, Chinese numerals in Chinese, the eleventh and twelfth months named dong and
      la; from the
      HKO-verified table), the solar term when the day is one (`daySolarTerm`, the term's name
@@ -585,10 +625,10 @@ under 900 px the card sits above the month. 320 px is required, 280 px best effo
      calendar's data (below);
   3. the other occasions with templates on that day (`dayAlso`; `dayOn` in the default look,
      without today's, which "Back to today's template" offers), each a small button that makes
-     it the site-wide choice with that day;
+     it the site-wide choice with that day; the first three, then "+n" (named `dayShowAll`),
+     which shows the rest;
   4. the same items as the occasion menu but the calendar link (`OccasionActions.svelte`), in
-     the card's order: "Use in GladOffice" (the one filled button, the primary action) and
-     "Preview in GladOffice", each with "“<occasion>” website template" under it; then
+     the card's order: the template's row (Preview, the filled Use); then
      "Style of this template: <style>" (a link); then, quiet, those that apply: "Show this
      occasion's month" (`occasionShowMonth`, only when the month shown is not the card's day's;
      it moves the month there), "Use the default look (no occasion)" and "Back to today's
@@ -652,11 +692,14 @@ page read without JavaScript shows only the name and Use.
   sent by its parent. The renders in `.cache/` stay as exported, so `build.mjs --no-render`
   is enough to change it. The button shows the scheme the preview is in (a sun or a moon),
   says what a press does and carries `aria-pressed` (pressed: dark).
-- _Language._ A native `<select>` after the name lists the languages the preview exists
-  in, each named in its own language and script (`lang` on each option), the shown one
-  selected. It is drawn as the translate icon: the select itself is transparent over the
-  icon, the same size, so a click, a tap or the keyboard opens the system's own list of
-  language names. Choosing one loads that language's copy into the frame; the frame keeps the
+- _Language._ The translate icon after the name, a `<button>` (`aria-haspopup="menu"`,
+  `aria-expanded`, named `previewLanguage`), opens a menu of the languages the preview exists
+  in, each named in its own language and script (`lang` on each item, `menuitemradio`), the
+  shown one checked. As the occasion menu (owner request, 2026-11-02) it opens on mouse hover
+  (closing a moment after the pointer leaves, so the pointer can move into it), on keyboard
+  focus and on Enter, Space or ArrowDown (into it, on the language shown), and a tap toggles
+  it; the arrow keys, Home and End move between the languages; Escape closes it and gives the
+  focus back to the button, as do a click outside and the focus leaving it. Choosing one loads that language's copy into the frame; the frame keeps the
   scheme the bar shows (the page sends it again when the frame loads). It is hidden
   without JavaScript and when the template has one language only. On a narrow bar the name
   truncates first. Use follows the choice: a
@@ -858,6 +901,10 @@ port 4263 at `/styles/`):
 - `the preview bar shows icons with their words as tooltips`
 - `the lightbox zooms with the wheel, pans by dragging and fits again`
 - `on a wide screen the filters sit in a sidebar beside the results`
+- `Home paints its final layout first: the sidebar in the first frame and no layout shift`
+- `the search box keeps its width beside the longest occasion status`
+- `the sticky sidebar and day card show their last item when scrolled to their end`
+- `the day card's sheet shows all four sides in every shape language`
 
 - `search finds a style and opens its page`
 - `a style page reads without JavaScript and switches language`

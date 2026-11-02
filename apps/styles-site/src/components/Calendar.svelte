@@ -20,7 +20,16 @@
     /** `/styles/t/calendar-<lang>-<hash>.json`: the movable dates and tables (`calendarData`, lib/data.ts) */
     data: string
     strings: Record<
-      'previous' | 'next' | 'thisMonth' | 'month' | 'year' | 'show' | 'card' | 'also' | 'on',
+      | 'previous'
+      | 'next'
+      | 'thisMonth'
+      | 'month'
+      | 'year'
+      | 'show'
+      | 'card'
+      | 'also'
+      | 'on'
+      | 'showAll',
       string
     >
     dayStrings: DayStrings
@@ -43,11 +52,11 @@
   const weekdays = Array.from({ length: 7 }, (_, d) =>
     new Intl.DateTimeFormat(lang, { weekday: 'short' }).format(new Date(2001, 0, 1 + d)),
   )
-  const heading = $derived(
-    new Intl.DateTimeFormat(lang, { month: 'long', year: 'numeric' }).format(
-      new Date(year, month, 1),
-    ),
-  )
+  const headingFormat = new Intl.DateTimeFormat(lang, { month: 'long', year: 'numeric' })
+  const heading = $derived(headingFormat.format(new Date(year, month, 1)))
+  /** the title's parts in the language's order ("November 2026", "2026年11月"): the month and
+   * the year each a native select over its text, the rest plain */
+  const headingParts = $derived(headingFormat.formatToParts(new Date(year, month, 1)))
   const dayLabel = (d: number) =>
     new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'long', weekday: 'long' }).format(
       new Date(year, month, d),
@@ -114,7 +123,8 @@
   })
 </script>
 
-{#if occasion.ready}
+<!-- drawn once the theme and the dates are in, all at once: nothing moves after -->
+{#if occasion.ready && movable}
   <div class="calendar-layout">
     <DayCard
       {lang}
@@ -122,54 +132,74 @@
       data={movable}
       {year}
       {month}
-      strings={{ card: strings.card, also: strings.also, on: strings.on, show: strings.show }}
+      strings={{
+        card: strings.card,
+        also: strings.also,
+        on: strings.on,
+        show: strings.show,
+        showAll: strings.showAll,
+      }}
       {dayStrings}
       occasionStrings={os}
       {links}
       onshowmonth={() => toDay(day)}
     />
     <div class="calendar">
+      <!-- This month, previous, the title, next; the title's month and year open their lists -->
       <div class="calendar-bar">
-        <h2 class="calendar-heading" aria-live="polite">{heading}</h2>
-        <div class="calendar-nav">
-          <button
-            type="button"
-            class="calendar-step"
-            aria-label={strings.previous}
-            title={strings.previous}
-            disabled={year === FIRST && month === 0}
-            onclick={() => goTo(year, month - 1)}>‹</button
-          >
-          <label class="sr" for="calendar-month">{strings.month}</label>
-          <select
-            id="calendar-month"
-            value={month}
-            onchange={(e) => goTo(year, Number(e.currentTarget.value))}
-          >
-            {#each monthNames as name, m (m)}<option value={m}>{name}</option>{/each}
-          </select>
-          <label class="sr" for="calendar-year">{strings.year}</label>
-          <select
-            id="calendar-year"
-            value={year}
-            onchange={(e) => goTo(Number(e.currentTarget.value), month)}
-          >
-            {#each { length: LAST - FIRST + 1 } as _, k (k)}<option value={FIRST + k}
-                >{(FIRST + k).toString()}</option
-              >{/each}
-          </select>
-          <button
-            type="button"
-            class="calendar-step"
-            aria-label={strings.next}
-            title={strings.next}
-            disabled={year === LAST && month === 11}
-            onclick={() => goTo(year, month + 1)}>›</button
-          >
-          <button type="button" class="calendar-this-month" onclick={() => toDay(today)}
-            >{strings.thisMonth}</button
-          >
-        </div>
+        <button type="button" class="calendar-this-month" onclick={() => toDay(today)}
+          >{strings.thisMonth}</button
+        >
+        <button
+          type="button"
+          class="calendar-step calendar-previous"
+          aria-label={strings.previous}
+          title={strings.previous}
+          disabled={year === FIRST && month === 0}
+          onclick={() => goTo(year, month - 1)}>‹</button
+        >
+        <h2 class="calendar-heading">
+          {#each headingParts as part, k (k)}
+            {#if part.type === 'month'}
+              <span class="calendar-part"
+                ><span aria-hidden="true">{part.value}</span><select
+                  id="calendar-month"
+                  class="calendar-pick"
+                  aria-label={strings.month}
+                  title={strings.month}
+                  value={month}
+                  onchange={(e) => goTo(year, Number(e.currentTarget.value))}
+                >
+                  {#each monthNames as name, m (m)}<option value={m}>{name}</option>{/each}
+                </select></span
+              >
+            {:else if part.type === 'year'}
+              <span class="calendar-part"
+                ><span aria-hidden="true">{part.value}</span><select
+                  id="calendar-year"
+                  class="calendar-pick"
+                  aria-label={strings.year}
+                  title={strings.year}
+                  value={year}
+                  onchange={(e) => goTo(Number(e.currentTarget.value), month)}
+                >
+                  {#each { length: LAST - FIRST + 1 } as _, y (y)}<option value={FIRST + y}
+                      >{(FIRST + y).toString()}</option
+                    >{/each}
+                </select></span
+              >
+            {:else}<span aria-hidden="true">{part.value}</span>{/if}
+          {/each}
+        </h2>
+        <button
+          type="button"
+          class="calendar-step calendar-next"
+          aria-label={strings.next}
+          title={strings.next}
+          disabled={year === LAST && month === 11}
+          onclick={() => goTo(year, month + 1)}>›</button
+        >
+        <span class="sr calendar-live" aria-live="polite">{heading}</span>
       </div>
       <ol class="calendar-weekdays" aria-hidden="true">
         {#each weekdays as name (name)}<li>{name}</li>{/each}

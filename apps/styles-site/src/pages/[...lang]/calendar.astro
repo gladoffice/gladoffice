@@ -23,7 +23,6 @@ const title = `${s.calendarTitle} · GladOffice`
   title={title}
   description={s.calendarDescription}
   bodyClass="calendar-page"
-  calendar
   jsonLd={[
     {
       '@context': 'https://schema.org',
@@ -35,8 +34,9 @@ const title = `${s.calendarTitle} · GladOffice`
     },
   ]}
 >
-  <section class="calendar-top">
-    <h1 class="calendar-title">{s.calendarTitle}</h1>
+  <section>
+    <!-- for search engines and screen readers; the month and its day card open the page -->
+    <h1 class="sr">{s.calendarTitle}</h1>
     <noscript><p class="calendar-noscript">{s.calendarNoScript}</p></noscript>
   </section>
   <Calendar
@@ -53,6 +53,7 @@ const title = `${s.calendarTitle} · GladOffice`
       card: s.dayCard,
       also: s.dayAlso,
       on: s.dayOn,
+      showAll: s.dayShowAll,
     }}
     dayStrings={dayStrings(s)}
     occasionStrings={occasionStrings(s)}
