@@ -284,4 +284,17 @@ describe('flow export, pictures cut to a shape (docs/spec/auto-layout.md, CSS ex
     expect(html).toContain('calc(980px + max(0px, calc(100% + calc(460 * var(--s, 1px)) - 1440px)))')
     expect(html).toContain('calc(calc(100 * var(--s, 1px)) + max(0px, calc(100% - 980px)))')
   })
+
+  it('wider than designed, a narrower child of a section with no side padding moves in with the centred content', () => {
+    const band = { ...createShape({ id: 'band', x: 0, y: 0, width: 1440, height: 200 }), layout: { width: 'fill' as const } }
+    const title = { ...createText({ id: 'title2', x: 120, y: 200, width: 600, height: 60 }), layout: { margin: { t: 0, r: 0, b: 0, l: 120 } } }
+    const sec = group('open', [band, title], {
+      height: 260,
+      autoLayout: al({ direction: 'column', gap: 0, padding: { t: 0, r: 0, b: 0, l: 0 } }),
+      layout: { width: 'fill', height: 'hug' },
+    })
+    const html = page(site([sec]))
+    // the band still spans; the title's left margin takes half of what the window adds
+    expect(html).toContain('[data-el-id="title2"]{margin-left:calc(120 * var(--s, 1px))!important')
+  })
 })

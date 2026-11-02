@@ -540,13 +540,18 @@ designWidth), 1px)` for desktop display type and `breakpointSize/size px` below.
   side designed with no padding (a column set against the window's edge, as a hero's text
   panel with its scrim) stays at the edge: the frame's flow children, which must all touch
   that edge, grow towards it by the same amount and move their own content in by it, so their
-  grounds reach the edge and their content lines up with the other sections. Absolute
+  grounds reach the edge and their content lines up with the other sections. A frame with no side
+  padding passes this on: its full-width children (bands) centre their own content, and a
+  narrower child placed from the start (or end) of the column takes the amount as extra
+  margin, so it lines up too. Absolute
   children placed from a widened side move with the content; a ground covering its whole
   frame spans it. Every amount is `max(0px, …)` of a box's own width, so at and below the
   design width nothing moves (pixel-identical). Apps use the same rule in their desktop column
   (their design width is the phone's). Acceptance (`flow.test.ts`): `wider than designed, a
   section spans the window and its content stays centred at the design width`, `wider than
-  designed, a column set against an open edge grows to it and keeps its content in place`.
+  designed, a column set against an open edge grows to it and keeps its content in place`, `wider
+  than designed, a narrower child of a section with no side padding moves in with the centred
+  content`.
 - **Room below a growing section** (owner, 2026-11-02): a hugging group with a minimum height
   and no bottom padding, whose design left room below its content, gets on desktop a bottom
   padding of its top padding (at least 24 px, at most the room it was designed with), so when

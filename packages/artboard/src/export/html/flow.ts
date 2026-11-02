@@ -388,6 +388,8 @@ export function flowMarkup(
   /** frame id → its widened sides; child id → the edge it grows towards and by how much */
   const centred = new Map<string, { l: boolean; r: boolean }>()
   const grows = new Map<string, { edge: 'l' | 'r'; other: number }>()
+  /** child id → the side its margin grows on (a narrower child of a frame with no side padding) */
+  const moves = new Map<string, 'l' | 'r'>()
   const centre = (g: CanvasElement, w: number) => {
     if (g.type !== 'group' || !g.autoLayout || g.hidden) return
     if ((g.layout?.width ?? 'fixed') !== 'fill' && g.width < w - 1) return
@@ -401,7 +403,14 @@ export function flowMarkup(
       if (g.autoLayout.direction !== 'column' || !flow.length || !flow.every(touches)) return
       centred.set(g.id, { l: l > 0, r: r > 0 })
       for (const c of flow) grows.set(c.id, { edge, other: l + r })
-    } else for (const c of flow) centre(c, g.width)
+    } else
+      for (const c of flow) {
+        // no side padding: a full-width child is a band (its own content is centred inside it);
+        // a narrower one placed from the start or the end of a column moves in with the rest
+        if ((c.layout?.width ?? 'fixed') === 'fill' || c.width >= g.width - 1) centre(c, g.width)
+        else if (g.autoLayout.direction === 'column' && (g.autoLayout.align === 'start' || g.autoLayout.align === 'end'))
+          moves.set(c.id, g.autoLayout.align === 'start' ? 'l' : 'r')
+      }
   }
   for (const el of page.elements) centre(el, D)
   /** how far a grown child's content moves in: its width beyond its design width */
@@ -441,6 +450,14 @@ export function flowMarkup(
             if (!full)
               for (const [k, side] of [['left', 'l'], ['right', 'r']] as const)
                 if (wideBox[side] && d[k]?.endsWith('px')) d[k] = plus(d[k]!, wideBox.by)
+          }
+          // a narrower child of a frame with no side padding moves in with the centred content
+          const mv = moves.get(el.id)
+          if (mv && d.position === 'relative') {
+            const m = eff[i]!.layout?.margin
+            const k = mv === 'l' ? 'margin-left' : 'margin-right'
+            const own = sp(m ? (mv === 'l' ? m.l : m.r) : 0)
+            d[k] = i === 0 ? plus(own, half) : own
           }
           // a child set against a side open to the edge grows towards it (wide windows): by half
           // of what its frame's content box adds beyond the design width less the other padding
