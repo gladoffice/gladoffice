@@ -1,0 +1,96 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Blessed Assurance",
+  "composer": "Phoebe Knapp",
+  "composerDeath": "1908-07-10",
+  "firstPublicationYear": 1873,
+  "pd": {
+    "owner_death_cutoff": 1956,
+    "owner_death_cutoff_date": "1956-10-24",
+    "owner_publication_cutoff": 1930,
+    "provisional_eligible": true,
+    "verified": true,
+    "reference_urls": [
+      "https://imslp.org/wiki/Blessed_Assurance_(Knapp,_Phoebe_Palmer)",
+      "https://imslp.org/wiki/Category:Knapp,_Phoebe_Palmer"
+    ],
+    "composer_source_url": "https://imslp.org/wiki/Category:Knapp,_Phoebe_Palmer",
+    "composer_death_verified": true,
+    "publication_statement": "Knapp tune published with Blessed Assurance in 1873.",
+    "publication_verified": true,
+    "publication_date_kind": "first-publication",
+    "publication_cutoff_inclusive": true,
+    "publication_source_url": "https://imslp.org/wiki/Blessed_Assurance_(Knapp,_Phoebe_Palmer)",
+    "owner_rule_recheck_2026_10_24": {
+      "publication_year_or_upper_bound": 1873,
+      "publication_pass": true,
+      "composer_death_pass": true,
+      "contributors_require_separate_review": true
+    },
+    "verification_scope": "composer death plus musical work/selected historical version publication cutoff; not source edition or encoding approval"
+  },
+  "period": "folk-traditional",
+  "source": {
+    "provider": "Mutopia",
+    "url": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1225",
+    "license": "public-domain",
+    "edition": "www.cyberhymnal.org; Mutopia-2008/01/13-1225; Voice (SATB)",
+    "encoding_url": "https://www.mutopiaproject.org/ftp/KnappPP/blessed_assurance/blessed_assurance.ly",
+    "midi_member": null,
+    "access_date": "2026-10-25"
+  },
+  "credits": [
+    "Phoebe Knapp",
+    "www.cyberhymnal.org; Mutopia-2008/01/13-1225; Voice (SATB)",
+    "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1225"
+  ],
+  "sourceRecord": "Blessed Assurance\nPhoebe Knapp\nStatus: converted; needs review\nReason: Complete permitted encoding imported; 30-second stereo preview rendered and decoded. Importer deviations and independent comparisons retained for review, without AI note fixes.\nAccess / local verification date: 2026-10-25\nComposer death: 1908-07-10; reference: https://imslp.org/wiki/Category:Knapp,_Phoebe_Palmer\nFirst musical publication / documented published-by date: 1873; reference: https://imslp.org/wiki/Blessed_Assurance_(Knapp,_Phoebe_Palmer)\nPublication statement: Knapp tune published with Blessed Assurance in 1873.\n\nNo OMR, AI arrangement, notes from memory or manual note correction. Existing raw downloads and useful conversions reused. Earlier cached downloads may have access date 2026-10-24 in their original metadata; local verification is 2026-10-25.\n\nSELECTED ENCODING\n{\n  \"provider\": \"Mutopia\",\n  \"url\": \"https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1225\",\n  \"license\": \"public-domain\",\n  \"edition\": \"www.cyberhymnal.org; Mutopia-2008/01/13-1225; Voice (SATB)\",\n  \"encoding_url\": \"https://www.mutopiaproject.org/ftp/KnappPP/blessed_assurance/blessed_assurance.ly\",\n  \"midi_member\": null,\n  \"access_date\": \"2026-10-25\"\n}\nExact licence text/label: Public Domain\nLicence URL: https://www.mutopiaproject.org/legal.html#publicdomain\nInput: sources/crosby-knapp-assurance/crosby-knapp-assurance.mid\nSelection: Complete upstream MIDI generated from the unchanged Public Domain LilyPond score\n\nREADY-ENCODING SEARCH\n{\n  \"access_date\": \"2026-10-25\",\n  \"openscore\": \"Searched cached complete OpenScore Lieder / StringQuartets trees and Hauptstimme tree; exact song/movement selection required.\",\n  \"pdmx_csv_rows\": 254077,\n  \"pdmx_eligible_metadata_hits\": 2,\n  \"pdmx_files_inspected\": 2,\n  \"pdmx_score_ids\": [\n    \"570531\",\n    \"5288171\"\n  ],\n  \"mutopia_catalogue_rows\": 2124,\n  \"mutopia_title_catalogue_hits\": [\n    {\n      \"id\": \"1225\",\n      \"title\": \"Blessed Assurance (hymntune)\",\n      \"licence\": \"Public Domain\"\n    }\n  ],\n  \"other_collections\": [\n    \"IMSLP ready encoding attachments in cached work pages\",\n    \"music21 corpus tree: per-score licence required, BSD code licence does not cover every corpus file\",\n    \"KernScores/ Humdrum repositories: CC-BY-NC-SA and unstated encoding licences excluded\",\n    \"SightReader/PianoXML: score-level Public Domain and MIT repository\",\n    \"MuseTrainer library: no qualified additional exact original found\"\n  ],\n  \"scope\": \"Search of the listed collections, not a proof that no other compatible encoding exists. All matching eligible PDMX CSV candidates were inspected, including the earlier extracted candidates.\"\n}\n\nPDMX CANDIDATE\n{\n  \"score_id\": \"570531\",\n  \"url\": \"https://musescore.com/score/570531\",\n  \"license\": \"publicdomain\",\n  \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\",\n  \"license_conflict\": false,\n  \"archive_mxl\": \"./mxl/8/37/QmQPoozMq7zfh6vR9aJYwMDxa6CAgLnb19bCC8BrrzcXDf.mxl\",\n  \"title\": \"Blessed Assurance\",\n  \"creators\": [],\n  \"parts\": [\n    {\n      \"id\": \"P1\",\n      \"name\": \"Piano\",\n      \"instrument\": \"Piano\",\n      \"gm\": \"1\"\n    },\n    {\n      \"id\": \"P2\",\n      \"name\": \"Piano\",\n      \"instrument\": \"Piano\",\n      \"gm\": \"1\"\n    }\n  ],\n  \"staves\": [\n    1,\n    1\n  ],\n  \"bars\": [\n    22,\n    22\n  ],\n  \"first_key_time\": [\n    {\n      \"key\": \"2\",\n      \"time\": [\n        \"9\",\n        \"8\"\n      ]\n    },\n    {\n      \"key\": \"2\",\n      \"time\": [\n        \"9\",\n        \"8\"\n      ]\n    }\n  ],\n  \"decision\": \"unselected: exact required version / original roles / key / completeness / historical arranger not established or inferior to selected source; no notes changed\"\n}\n\nPDMX CANDIDATE\n{\n  \"score_id\": \"5288171\",\n  \"url\": \"https://musescore.com/score/5288171\",\n  \"license\": \"cc-zero\",\n  \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\",\n  \"license_conflict\": false,\n  \"archive_mxl\": \"./mxl/11/35/QmTonofyYt4cNDyyvYPPJvRGbPd8qiqX3efGg25hvaHVaQ.mxl\",\n  \"title\": \"Blessed Assurance Jesus Is Mine Soul Train style - Violin Guitars Trumpet Piano and Drums\",\n  \"creators\": [],\n  \"parts\": [\n    {\n      \"id\": \"P1\",\n      \"name\": \"Violin\",\n      \"instrument\": \"Violin\",\n      \"gm\": \"41\"\n    },\n    {\n      \"id\": \"P2\",\n      \"name\": \"Flute\",\n      \"instrument\": \"Flute\",\n      \"gm\": \"74\"\n    },\n    {\n      \"id\": \"P3\",\n      \"name\": \"Electric Guitar, Clean Guitar\",\n      \"instrument\": \"Electric Guitar\",\n      \"gm\": \"28\"\n    },\n    {\n      \"id\": \"P4\",\n      \"name\": \"B♭ Cornet, Trumpet\",\n      \"instrument\": \"B♭ Cornet\",\n      \"gm\": \"57\"\n    },\n    {\n      \"id\": \"P5\",\n      \"name\": \"Electric Guitar, Clean Guitar Bright\",\n      \"instrument\": \"Electric Guitar\",\n      \"gm\": \"28\"\n    },\n    {\n      \"id\": \"P6\",\n      \"name\": \"Electric Guitar, Clean Guitar Bright\",\n      \"instrument\": \"Electric Guitar\",\n      \"gm\": \"28\"\n    },\n    {\n      \"id\": \"P7\",\n      \"name\": \"Electric Piano, E-Piano Rhodes\",\n      \"instrument\": \"Electric Piano\",\n      \"gm\": \"6\"\n    },\n    {\n      \"id\": \"P8\",\n      \"name\": \"Bass Guitar, E-Bass Pick\",\n      \"instrument\": \"Bass Guitar\",\n      \"gm\": \"35\"\n    },\n    {\n      \"id\": \"P9\",\n      \"name\": \"Drumset, Standard Drum Kit\",\n      \"instrument\": \"Acoustic Bass Drum\",\n      \"gm\": \"1\"\n    }\n  ],\n  \"staves\": [\n    1,\n    1,\n    1,\n    1,\n    1,\n    1,\n    1,\n    1,\n    1\n  ],\n  \"bars\": [\n    70,\n    70,\n    70,\n    70,\n    70,\n    70,\n    70,\n    70,\n    70\n  ],\n  \"first_key_time\": [\n    {\n      \"key\": \"-1\",\n      \"time\": [\n        \"9\",\n        \"8\"\n      ]\n    },\n    {\n      \"key\": \"2\",\n      \"time\": [\n        \"9\",\n        \"8\"\n      ]\n    },\n    {\n      \"key\": \"2\",\n      \"time\": [\n        \"9\",\n        \"8\"\n      ]\n    },\n    {\n      \"key\": \"2\",\n      \"time\": [\n        \"9\",\n        \"8\"\n      ]\n    },\n    {\n      \"key\": \"2\",\n      \"time\": [\n        \"9\",\n        \"8\"\n      ]\n    },\n    {\n      \"key\": \"2\",\n      \"time\": [\n        \"9\",\n        \"8\"\n      ]\n    },\n    {\n      \"key\": \"2\",\n      \"time\": [\n        \"9\",\n        \"8\"\n      ]\n    },\n    {\n      \"key\": \"2\",\n      \"time\": [\n        \"9\",\n        \"8\"\n      ]\n    },\n    {\n      \"key\": \"2\",\n      \"time\": [\n        \"9\",\n        \"8\"\n      ]\n    }\n  ],\n  \"decision\": \"unselected: exact required version / original roles / key / completeness / historical arranger not established or inferior to selected source; no notes changed\"\n}\n\nMUTOPIA CANDIDATE 1225\nEntry: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1225\nLilyPond: https://www.mutopiaproject.org/ftp/KnappPP/blessed_assurance/blessed_assurance.ly\nMIDI: https://www.mutopiaproject.org/ftp/KnappPP/blessed_assurance/blessed_assurance.mid\nExact entry/header licence: Public Domain\nPrint source: www.cyberhymnal.org\nArranger field: \n\nHISTORICAL PRINT / BETA CANDIDATE\n{\n  \"provider\": \"IMSLP\",\n  \"url\": \"https://imslp.org/wiki/Blessed_Assurance_(Knapp,_Phoebe_Palmer)\",\n  \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1114552-Blessed_Assurance.pdf\",\n  \"file_name\": \"PMLP1114552-Blessed_Assurance.pdf\",\n  \"description\": \"Complete Score\",\n  \"section_path\": \"Arrangements and Transcriptions / For Voice and Keyboard (Knapicius)\",\n  \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 4.0\",\n  \"publisher_information\": \"Joseph Knapicius\",\n  \"image_type\": \"Typeset\",\n  \"editor\": \"\",\n  \"arranger\": \"{{LinkArr|Joseph|Knapicius|1957|}}\",\n  \"misc_notes\": \"\",\n  \"access_date\": \"2026-10-24\"\n}\n\nALL PRINT CANDIDATES\n[\n  {\n    \"provider\": \"IMSLP\",\n    \"url\": \"https://imslp.org/wiki/Blessed_Assurance_(Knapp,_Phoebe_Palmer)\",\n    \"file_page_url\": \"https://imslp.org/wiki/File:PMLP1114552-Blessed_Assurance.pdf\",\n    \"file_name\": \"PMLP1114552-Blessed_Assurance.pdf\",\n    \"description\": \"Complete Score\",\n    \"section_path\": \"Arrangements and Transcriptions / For Voice and Keyboard (Knapicius)\",\n    \"licence\": \"Creative Commons Attribution-NonCommercial-ShareAlike 4.0\",\n    \"publisher_information\": \"Joseph Knapicius\",\n    \"image_type\": \"Typeset\",\n    \"editor\": \"\",\n    \"arranger\": \"{{LinkArr|Joseph|Knapicius|1957|}}\",\n    \"misc_notes\": \"\",\n    \"access_date\": \"2026-10-24\"\n  }\n]\n\nConversion differences only: conversion-differences.json; importer deviations: import-report.jsonl. No differences are silently fixed or marked explained.\n",
+  "encoding": {
+    "batch": "top500",
+    "score": "top500/crosby-knapp-assurance.gladmusic",
+    "input": "sources/crosby-knapp-assurance/crosby-knapp-assurance.mid",
+    "method": "ready machine-readable encoding; no OMR"
+  },
+  "review": {
+    "ownerDecision": "2026-10-26",
+    "batch": "top500",
+    "status": "pending",
+    "scoreIssues": [],
+    "deviations": [
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "what": "GM Acoustic Grand Piano mapped to piano"
+      },
+      {
+        "kind": "approximated",
+        "part": "lower",
+        "what": "GM Acoustic Grand Piano mapped to piano"
+      },
+      {
+        "kind": "dropped",
+        "part": "control track",
+        "measure": 1,
+        "what": "MIDI meta event 0x1 is not represented"
+      }
+    ]
+  },
+  "presentation": [
+    { "field": "title", "from": "Blessed Assurance · NEEDS REVIEW", "to": "Blessed Assurance" },
+    { "field": "composer", "from": null, "to": "Phoebe Knapp" },
+    {
+      "track": "midi-2-2",
+      "from": "upper",
+      "to": "Soprano and alto",
+      "date": "2026-11-02",
+      "what": "track named by its part: LilyPond staff ids; the source is a hymn for SATB on two staves; notes, preset and mix unchanged (owner rule, 2026-11-02)"
+    },
+    {
+      "track": "midi-3-3",
+      "from": "lower",
+      "to": "Tenor and bass",
+      "date": "2026-11-02",
+      "what": "track named by its part: LilyPond staff ids; the source is a hymn for SATB on two staves; notes, preset and mix unchanged (owner rule, 2026-11-02)"
+    }
+  ]
+}

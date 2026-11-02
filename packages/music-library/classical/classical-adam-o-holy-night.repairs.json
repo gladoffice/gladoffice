@@ -1,0 +1,265 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Cantique de Noël O Holy Night",
+  "composer": "Adolphe Adam",
+  "composerDeath": "1856-05-03",
+  "firstPublicationYear": null,
+  "pd": {
+    "owner_death_cutoff": 1955,
+    "owner_publication_cutoff": 1930,
+    "provisional_eligible": true,
+    "verified": true,
+    "reference_urls": [
+      "https://imslp.org/wiki/Cantique_de_No%C3%ABl_(Adam,_Adolphe)",
+      "https://imslp.org/wiki/Category:Adam,_Adolphe"
+    ],
+    "composer_source_url": "https://imslp.org/wiki/Category:Adam,_Adolphe",
+    "composer_death_verified": true,
+    "publication_statement": "Documented publication no later than 1852; exact first publication year not established in this audit.",
+    "publication_verified": true,
+    "draft_first_publication_year": 1847,
+    "published_by_year": 1852,
+    "publication_evidence": "Complete Score (C major, medium voice) *#416408 - 1.44MB, 3 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 4118×⇩ - Massenetique PDF scanned by E-Mn Massenetique (2016/3/23) Editor 6th edition Language French Publisher. Info. Paris: Léon Grus, n.d.[1852]. Plate L.G.1365bis. Copyright Public Domain [tag/del] Purchase Javascript is required for this feature.JGINITsearchbars['416408']={};",
+    "other_contributors": [
+      {
+        "name": "Placide Cappeau",
+        "death_year": 1877,
+        "role": "French text",
+        "verification": "bibliographic attribution; source-specific role and dates require final human review"
+      }
+    ],
+    "publication_cutoff_inclusive": true,
+    "owner_rule_recheck_2026_10_24": {
+      "publication_year_or_upper_bound": 1852,
+      "publication_pass": true,
+      "composer_death_pass": true,
+      "contributors_require_separate_review": true
+    }
+  },
+  "period": "romantic",
+  "source": {
+    "url": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=640",
+    "license": "public-domain",
+    "edition": "Ed. Léon Grus; Mutopia Mutopia-2005/12/09-640; Voice and Piano"
+  },
+  "credits": [
+    "Adolphe Adam",
+    "Ed. Léon Grus; Mutopia Mutopia-2005/12/09-640; Voice and Piano",
+    "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=640"
+  ],
+  "sourceRecord": "Cantique de Noël O Holy Night\nComposer: Adolphe Adam\nComposer dates: 1803-07-24 – 1856-05-03\nOwner date rule: death at least70years ago; first publication1930 or earlier (inclusive).\nFirst publication: None; documented publication upper bound: 1852\nPublication statement: Documented publication no later than 1852; exact first publication year not established in this audit.\nDate recheck: {\"publication_year_or_upper_bound\": 1852, \"publication_pass\": true, \"composer_death_pass\": true, \"contributors_require_separate_review\": true}\nReferences: https://imslp.org/wiki/Cantique_de_No%C3%ABl_(Adam,_Adolphe), https://imslp.org/wiki/Category:Adam,_Adolphe\n\nSTATUS: needs review — 33 unexplained importer deviations; source/native comparison 33 difference rows; printed-score and human review incomplete.\n\nCHOSEN INPUT\nInput: sources/adam-o-holy-night/adam-o-holy-night.mid\nEncoding licence text: Public Domain\nLicence URL: https://www.mutopiaproject.org/legal.html#publicdomain\nSource URL: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=640\nEdition: Ed. Léon Grus; Mutopia Mutopia-2005/12/09-640; Voice and Piano\nSelection: complete individual piece\nNotes originate only from this programmatically converted file. No manual note/bar/tempo correction.\n\nCONVERSION / PLAYBACK\nImported measures: 32\nMain importer report: import-report.jsonl; all 33 entries remain unexplained.\nCategory counts: {\"a\": 1, \"b\": 32, \"total\": 33, \"imported\": true}\nClassification: deviation-classification.json; a=notation-only without pitch/rhythm impact; b=affects/may affect playback. Triage is not human explanation.\nSource/native: conversion-differences.json, 33 difference rows / 599 exact event matches.\nSecond permitted encoding: no verified independent original encoding selected; comparison pending/unavailable.\nFirst/last source XML events above are machine reads, not a completed printed-scan comparison.\nPreview: ../../previews/adam-o-holy-night.mp3;30seconds stereo; main-checkout music-core; requested compression/loudnorm chain.\nGlobal import result: {\"bpm\": 112.00006, \"key\": \"C major\", \"timeSig\": [4, 4]}\nNative track timbres/mix: [{\"id\": \"midi-3-2\", \"name\": \"Acoustic Grand Piano\", \"preset\": \"piano\", \"pan\": 0}, {\"id\": \"midi-4-3\", \"name\": \"dessus\", \"preset\": \"piano\", \"pan\": 0}, {\"id\": \"midi-5-4\", \"name\": \"basse\", \"preset\": \"piano\", \"pan\": 0}]\n\nPRINTED REFERENCE\nFile: IMSLP416408\nExact listing licence: Public Domain\nListing URL: https://imslp.org/wiki/Cantique_de_No%C3%ABl_(Adam,_Adolphe)\nLocal scan: sources/adam-o-holy-night/scan.pdf\nScan download: https://s9.imslp.org/files/imglnks/usimg/4/43/IMSLP416408-PMLP07252-Adam_-_Cantique_de_No%C3%ABl_-_vpf-6ed-BDH.pdf\nBibliographic listing: Complete Score (C major, medium voice) *#416408 - 1.44MB, 3 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 4118×⇩ - Massenetique PDF scanned by E-Mn Massenetique (2016/3/23) Editor 6th edition Language French Publisher. Info. Paris: Léon Grus, n.d.[1852]. Plate L.G.1365bis. Copyright Public Domain [tag/del] Purchase Javascript is required for this feature.JGINITsearchbars['416408']={};\n\nCANDIDATES IN REQUIRED ORDER\nTier3 PDMX: https://musescore.com/score/5342138\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Title; measures=[31]; parts=Violin\nPer-score licence facts: {\"metadata\": \"./metadata/3/5342138.json\", \"mxl\": \"./mxl/1/6/Qmb7r4RkDUeCL7ypdUJUMWPYQCBsh8WpDr67ZUWN4gCB6f.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5785809\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/4/5785809.json\", \"mxl\": \"./mxl/1/8/Qmb9UBiNfjKnMepAx5GGBy5LjFnjMsgfeNhLAhHVphXHaA.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/4883504\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/9/4883504.json\", \"mxl\": \"./mxl/1/39/QmbQ8Uo1j89KBvoT1m3Ax96LCcNF82zYxADRs3bHUeu5R8.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5740312\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/7/5740312.json\", \"mxl\": \"./mxl/2/31/QmcmaCYsba9zTsE64Q5ufijiQUsk98Ar2axNXrFRhWeism.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5817203\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/9/5817203.json\", \"mxl\": \"./mxl/14/43/QmWSNJUipTesnKruUFx7KhTPirSKwgFHN6op9dx1BJEnfT.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5270809\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/7/5270809.json\", \"mxl\": \"./mxl/7/24/QmPHuh9bzd9C4MRDLgyHezVUMifPs7VNN6DJoWmdMZCDEt.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5897630\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Natal! Natal!; measures=[27, 27]; parts=P1, P2\nPer-score licence facts: {\"metadata\": \"./metadata/5/5897630.json\", \"mxl\": \"./mxl/7/50/QmPwUpX1K6G2Zbwnp6Rq5JYJXNeto2yRoB89UmwQMJ3k3E.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/2746521\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/1/2746521.json\", \"mxl\": \"./mxl/7/0/QmP19yCgBXaPzZXMtRRA9fvnnR1cC6QYZSBoGBArbXjfHD.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/1609416\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=O Holy Night; measures=[60, 60]; parts=Voice, Piano\nPer-score licence facts: {\"metadata\": \"./metadata/9/1609416.json\", \"mxl\": \"./mxl/3/46/QmdugSTyTmTXBZVyeSSRmixBFkQ1KNiYty5BYkb7XZARxZ.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5835049\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/3/5835049.json\", \"mxl\": \"./mxl/3/0/Qmd14BjmziySxQ9PkEafuGgBWMmw7F8zKTHqb6o6X44vRU.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/4862822\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=O Holy Night   [D]; measures=[50]; parts=\nPer-score licence facts: {\"metadata\": \"./metadata/0/4862822.json\", \"mxl\": \"./mxl/16/11/QmYbPBkcTTsQ4ULTMJAMjdttKsit2x9QKJ4pCUDVs19dkY.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5874706\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=O Holy Night; measures=[58, 58]; parts=Alto Saxophone, Piano\nPer-score licence facts: {\"metadata\": \"./metadata/8/5874706.json\", \"mxl\": \"./mxl/16/17/QmYeuvcGisinXGLrodh6xHnU7cMoMV6HJBygdcXBBw6fje.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/4598366\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=O Holy Night; measures=[50]; parts=\nPer-score licence facts: {\"metadata\": \"./metadata/1/4598366.json\", \"mxl\": \"./mxl/16/39/QmYQaSQ1qfK2gGYztT1xJ353ibiZE9D2Z9W1LNQDitVp7p.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/6308683\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/6/6308683.json\", \"mxl\": \"./mxl/16/53/QmYXTh98fnXgBnG8HcvZVDWyparY3sv8WACjVjiEpv3AT6.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5110096\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=O Holy Night   [D}; measures=[50]; parts=\nPer-score licence facts: {\"metadata\": \"./metadata/3/5110096.json\", \"mxl\": \"./mxl/12/43/QmUSMJvz2tVLk1EFoMdE9DTMV7wXi53ZxqBheuekAKN2WF.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5851818\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=O Holly Night; measures=[54]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/1/5851818.json\", \"mxl\": \"./mxl/12/34/QmUNjEGGj6WnWX1ghCEKVZdhvSA4skUjCZZkUZVvDgtsFb.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/516106\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=O Holy Night; measures=[25]; parts=\nPer-score licence facts: {\"metadata\": \"./metadata/9/516106.json\", \"mxl\": \"./mxl/9/21/QmRgeB57QYbWTvKFfctHiaNEUhRa3g9Yuo3PpRZBVpEAgd.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/2930551\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/6/2930551.json\", \"mxl\": \"./mxl/9/34/QmRNbFCmcoCVQFLvpwHc7dFLTbfoootPYaRPuhtc9j8Pmn.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/459696\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[56, 56, 56, 56, 56, 56, 56, 56, 56]; parts=BaccidentalFlat Trumpet, Alto Saxophone, BaccidentalFlat Trumpet, Alto Saxophone, Trombone, Tenor Saxophone, Euphonium, Baritone Saxophone, BaccidentalFlat Tuba\nPer-score licence facts: {\"metadata\": \"./metadata/4/459696.json\", \"mxl\": \"./mxl/8/19/QmQf2W8P1LNnLCywY38NBR7HxVnMTtAN7R73T7knXFrp2A.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5857798\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=O Holy Night; measures=[128]; parts=Euphonium\nPer-score licence facts: {\"metadata\": \"./metadata/0/5857798.json\", \"mxl\": \"./mxl/17/41/QmZRjcfS9BqLwSWX7XpqAnFHz6FaBbmHZa8iMbuDQNWUQZ.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5915679\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=O Holy Night; measures=[60, 60, 60, 60, 60, 60]; parts=Voice, Piano, Drumset, Concert Snare Drum, Concert Bass Drum, Stamp\nPer-score licence facts: {\"metadata\": \"./metadata/7/5915679.json\", \"mxl\": \"./mxl/11/17/QmTeTtZfsW8uiBZtFUDGxaqviPgrFwbY7PaHw7hV2T8Zoz.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5895804\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=O Helga Natt; measures=[32, 32]; parts=Röst, Piano\nPer-score licence facts: {\"metadata\": \"./metadata/5/5895804.json\", \"mxl\": \"./mxl/11/39/QmTQV9qGtjUVYadoownpF64tD7CKzdEyHgZhdhWFHwocr1.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/4670523\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=O Holy Night   [G]; measures=[50]; parts=\nPer-score licence facts: {\"metadata\": \"./metadata/2/4670523.json\", \"mxl\": \"./mxl/13/44/QmVtonTtPr4HSYYYT2WyAahH7VGFXC4auCoUZKQwVYSPAi.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5887806\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=O Holy Night; measures=[30, 30, 30, 30]; parts=Violin, Violin, Viola, Violoncello\nPer-score licence facts: {\"metadata\": \"./metadata/9/5887806.json\", \"mxl\": \"./mxl/13/47/QmVUoVYhnucvmeku1UMRUZJVykPDuy4b1DMUqt1DoYyBGK.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5316035\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=o holy nite; measures=[49, 49, 49, 49]; parts=B♭ Clarinet, B♭ Clarinet, B♭ Clarinet, B♭ Clarinet\nPer-score licence facts: {\"metadata\": \"./metadata/4/5316035.json\", \"mxl\": \"./mxl/5/3/Qmf451G9AnVEZuUAp88esqTmnH4EsfLEcEQxdM9d4Z37Eb.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5882337\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=O Holy Nigh; measures=[60, 60]; parts=B♭ Clarinet, Piano\nPer-score licence facts: {\"metadata\": \"./metadata/6/5882337.json\", \"mxl\": \"./mxl/6/33/QmNn9zirFXbaZy1mLEdtZ6922j2xFtY1w7Zg9m3TAYunrx.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier4 Mutopia: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=640\nLicence text: Public Domain; licence URL: https://www.mutopiaproject.org/legal.html#publicdomain\nDecision: chosen after higher-priority sources were unavailable: exact Public Domain entry and LilyPond header checked; original work/instrumentation; no manual note edits\nTier5 IMSLP printed scan / OMR: https://imslp.org/wiki/Cantique_de_No%C3%ABl_(Adam,_Adolphe)\nLicence text: Public Domain; licence URL: https://imslp.org/wiki/Cantique_de_No%C3%ABl_(Adam,_Adolphe)\nDecision: selected as printed reference; musical section and note comparison remain to be completed\n",
+  "encoding": {
+    "batch": "top200",
+    "score": "top200/adam-o-holy-night.gladmusic",
+    "input": null,
+    "method": "ready machine-readable encoding; no OMR"
+  },
+  "review": {
+    "ownerDecision": "2026-10-26",
+    "batch": "top200",
+    "status": "pending",
+    "scoreIssues": [],
+    "deviations": [
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "what": "GM Acoustic Grand Piano mapped to piano"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 10,
+        "what": "onset moved by 1.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 10,
+        "what": "end moved by 5.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 22,
+        "what": "onset moved by 5.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 22,
+        "what": "end moved by 5.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "dessus",
+        "what": "GM Acoustic Grand Piano mapped to piano"
+      },
+      { "kind": "approximated", "part": "dessus", "measure": 9, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "dessus", "measure": 10, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "dessus",
+        "measure": 30,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "dessus",
+        "measure": 30,
+        "what": "end moved by 2.625 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "dessus",
+        "measure": 30,
+        "what": "onset moved by 1.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "dessus",
+        "measure": 30,
+        "what": "end moved by 5.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "dessus",
+        "measure": 30,
+        "what": "onset moved by 3.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "dessus",
+        "measure": 30,
+        "what": "end moved by 3.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "basse",
+        "what": "GM Acoustic Grand Piano mapped to piano"
+      },
+      {
+        "kind": "approximated",
+        "part": "basse",
+        "measure": 15,
+        "what": "onset moved by 1.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "basse",
+        "measure": 15,
+        "what": "onset moved by 3.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "basse",
+        "measure": 15,
+        "what": "end moved by 0.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "basse",
+        "measure": 16,
+        "what": "onset moved by 1.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "basse",
+        "measure": 16,
+        "what": "onset moved by 3.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "basse",
+        "measure": 16,
+        "what": "end moved by 0.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "basse",
+        "measure": 17,
+        "what": "onset moved by 1.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "basse",
+        "measure": 17,
+        "what": "onset moved by 3.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "basse",
+        "measure": 17,
+        "what": "end moved by 0.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "basse",
+        "measure": 18,
+        "what": "onset moved by 1.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "basse",
+        "measure": 18,
+        "what": "onset moved by 3.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "basse",
+        "measure": 18,
+        "what": "end moved by 0.875 ticks"
+      },
+      {
+        "kind": "dropped",
+        "part": "basse",
+        "measure": 16,
+        "what": "more than four voices; shortest overlap dropped (pitches 57)"
+      },
+      {
+        "kind": "dropped",
+        "part": "basse",
+        "measure": 17,
+        "what": "more than four voices; shortest overlap dropped (pitches 55)"
+      },
+      {
+        "kind": "dropped",
+        "part": "basse",
+        "measure": 18,
+        "what": "more than four voices; shortest overlap dropped (pitches 57)"
+      },
+      {
+        "kind": "dropped",
+        "part": "Track 0",
+        "measure": 1,
+        "what": "MIDI meta event 0x1 is not represented"
+      },
+      {
+        "kind": "approximated",
+        "part": "dessus",
+        "measure": 1,
+        "what": "multiple tempo changes in one bar; last change used"
+      },
+      {
+        "kind": "approximated",
+        "part": "basse",
+        "measure": 1,
+        "what": "multiple tempo changes in one bar; last change used"
+      }
+    ]
+  },
+  "presentation": [
+    {
+      "field": "title",
+      "from": "Cantique de Noël O Holy Night · NEEDS REVIEW",
+      "to": "O Holy Night (Cantique de Noël)"
+    },
+    { "field": "composer", "from": null, "to": "Adolphe Adam" },
+    {
+      "track": "midi-3-2",
+      "from": "Acoustic Grand Piano",
+      "to": "Voice",
+      "date": "2026-11-02",
+      "what": "track named by its part: the MIDI track carries the General MIDI program name; it is the voice part (CHANT.) of the song for voice and piano; notes, preset and mix unchanged (owner rule, 2026-11-02)"
+    }
+  ]
+}

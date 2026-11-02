@@ -1,0 +1,514 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Hunting Cantata, BWV 208 — IX Schafe können sicher weiden",
+  "composer": "Johann Sebastian Bach",
+  "composerDeath": "1750-07-28",
+  "firstPublicationYear": 1881,
+  "pd": {
+    "owner_death_cutoff": 1955,
+    "owner_publication_cutoff": 1930,
+    "provisional_eligible": true,
+    "verified": true,
+    "reference_urls": [
+      "https://imslp.org/wiki/Was_mir_behagt,_ist_nur_die_muntre_Jagd,_BWV_208_(Bach,_Johann_Sebastian)",
+      "https://imslp.org/wiki/Category:Bach,_Johann_Sebastian"
+    ],
+    "composer_source_url": "https://imslp.org/wiki/Category:Bach,_Johann_Sebastian",
+    "composer_death_verified": true,
+    "publication_statement": "1881 (BGA)",
+    "publication_verified": true,
+    "publication_cutoff_inclusive": true,
+    "owner_rule_recheck_2026_10_24": {
+      "publication_year_or_upper_bound": 1881,
+      "publication_pass": true,
+      "composer_death_pass": true,
+      "contributors_require_separate_review": true
+    }
+  },
+  "period": "baroque",
+  "source": {
+    "url": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1794",
+    "license": "public-domain",
+    "edition": "Breitkopf & Härtel, 1881; Mutopia Mutopia-2011/10/25-1794; Two flutes, soprano, and basso continuo"
+  },
+  "credits": [
+    "Johann Sebastian Bach",
+    "Breitkopf & Härtel, 1881; Mutopia Mutopia-2011/10/25-1794; Two flutes, soprano, and basso continuo",
+    "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1794"
+  ],
+  "sourceRecord": "Hunting Cantata, BWV 208 — IX Schafe können sicher weiden\nComposer: Johann Sebastian Bach\nComposer dates: 1685-03-21 – 1750-07-28\nOwner date rule: death at least70years ago; first publication1930 or earlier (inclusive).\nFirst publication: 1881; documented publication upper bound: None\nPublication statement: 1881 (BGA)\nDate recheck: {\"publication_year_or_upper_bound\": 1881, \"publication_pass\": true, \"composer_death_pass\": true, \"contributors_require_separate_review\": true}\nReferences: https://imslp.org/wiki/Was_mir_behagt,_ist_nur_die_muntre_Jagd,_BWV_208_(Bach,_Johann_Sebastian), https://imslp.org/wiki/Category:Bach,_Johann_Sebastian\n\nSTATUS: needs review — 128 unexplained importer deviations; source/native comparison 120 difference rows; printed-score and human review incomplete.\n\nCHOSEN INPUT\nInput: sources/bach-sheep-safely-graze/bach-sheep-safely-graze.mid\nEncoding licence text: Public Domain\nLicence URL: https://www.mutopiaproject.org/legal.html#publicdomain\nSource URL: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1794\nEdition: Breitkopf & Härtel, 1881; Mutopia Mutopia-2011/10/25-1794; Two flutes, soprano, and basso continuo\nSelection: Complete source MIDI of BWV208 No.9, two flutes/soprano/continuo; no notes or repeats manually changed.\nNotes originate only from this programmatically converted file. No manual note/bar/tempo correction.\nDocumented source timbres for staff order: [\"flute\", \"flute\", \"choir\", \"harpsichord\"]\nKnown, unrepaired source differences: [\"LilyPond staff order isFlute1,Flute2,Pales(soprano),Continuo. MIDI omitted instruments and defaulted tofour pianos; preview timbres now follow those named parts, with the unchanged single continuo line onharpsichord, no realized chords added.\"]\n\nCONVERSION / PLAYBACK\nImported measures: 40\nMain importer report: import-report.jsonl; all 128 entries remain unexplained.\nCategory counts: {\"a\": 2, \"b\": 126, \"total\": 128, \"imported\": true}\nClassification: deviation-classification.json; a=notation-only without pitch/rhythm impact; b=affects/may affect playback. Triage is not human explanation.\nSource/native: conversion-differences.json, 120 difference rows / 985 exact event matches.\nSecond permitted encoding: no verified independent original encoding selected; comparison pending/unavailable.\nFirst/last source XML events above are machine reads, not a completed printed-scan comparison.\nPreview: ../../previews/bach-sheep-safely-graze.mp3;30seconds stereo; main-checkout music-core; requested compression/loudnorm chain.\nGlobal import result: {\"bpm\": 60, \"key\": \"Bb major\", \"timeSig\": [4, 4]}\nNative track timbres/mix: [{\"id\": \"midi-2-1\", \"name\": \"Acoustic Grand Piano\", \"preset\": \"flute\", \"pan\": -0.55}, {\"id\": \"midi-3-2\", \"name\": \"Acoustic Grand Piano\", \"preset\": \"flute\", \"pan\": 0.25}, {\"id\": \"midi-4-3\", \"name\": \"Acoustic Grand Piano\", \"preset\": \"choir\", \"pan\": 0.55}, {\"id\": \"midi-5-4\", \"name\": \"Acoustic Grand Piano\", \"preset\": \"harpsichord\", \"pan\": -0.2}]\n\nPRINTED REFERENCE\nFile: IMSLP03352\nExact listing licence: Public Domain\nListing URL: https://imslp.org/wiki/Was_mir_behagt,_ist_nur_die_muntre_Jagd,_BWV_208_(Bach,_Johann_Sebastian)\nLocal scan: sources/bach-sheep-safely-graze/scan.pdf\nScan download: None\nBibliographic listing: Complete Score (Preview) *#03352 - 2.24MB, 42 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 31773×⇩ - Peter PDF scanned by Unknown Peter (2007/1/19) Complete Score (Preview) *#733155 - 2.89MB, 42 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 442×⇩ - Sallen112 PDF scanned by Unknown Sallen112 (2021/9/20) Editor Paul Waldersee (1831–1906)First edition (reprint) Publisher. Info. Bach-Gesellschaft Ausgabe, Band 29 (pp.1-42)Leipzig: Breitkopf und Härtel, 1881. Plate B.W. XXIX. Reprinted Miami: E.F. Kalmus, n.d.(1971-87). Catalog A5456. (#733155) Copyright Public Domain [tag/del/mrg] Purchase Javascript is required for this feature.JGINITsearchbars['3352']={};\n\nCANDIDATES IN REQUIRED ORDER\nTier3 PDMX: https://musescore.com/score/5736586\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/2/5736586.json\", \"mxl\": \"./mxl/1/16/QmbDGBzZJGpQQxA9QgMpvo4oLyEJgLZP18m9Qyz4qKznNz.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5724972\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Schafe können sicher weiden; measures=[40, 40]; parts=Voice, Piano\nPer-score licence facts: {\"metadata\": \"./metadata/5/5724972.json\", \"mxl\": \"./mxl/2/15/QmcdmAcyQKZueLxoXjgZCUFomCSSJtrJEdCcyFi8pUwnKd.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5894652\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Schafe Können sicher weiden; measures=[40]; parts=Violonchelo\nPer-score licence facts: {\"metadata\": \"./metadata/5/5894652.json\", \"mxl\": \"./mxl/8/37/QmQPBL4Ckb5jQ9K2Cqmt1TxAq6KSW4mDjUCTEhffq8KPd5.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier4 Mutopia: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1794\nLicence text: Public Domain; licence URL: https://www.mutopiaproject.org/legal.html#publicdomain\nDecision: not chosen: alternate edition for comparison or lower-priority source\nTier5 IMSLP printed scan / OMR: https://imslp.org/wiki/Was_mir_behagt,_ist_nur_die_muntre_Jagd,_BWV_208_(Bach,_Johann_Sebastian)\nLicence text: Public Domain; licence URL: https://imslp.org/wiki/Was_mir_behagt,_ist_nur_die_muntre_Jagd,_BWV_208_(Bach,_Johann_Sebastian)\nDecision: selected as printed reference; musical section and note comparison remain to be completed\n",
+  "encoding": {
+    "batch": "top200",
+    "score": "top200/bach-sheep-safely-graze.gladmusic",
+    "input": null,
+    "method": "ready machine-readable encoding; no OMR"
+  },
+  "review": {
+    "ownerDecision": "2026-10-26",
+    "batch": "top200",
+    "status": "pending",
+    "scoreIssues": [],
+    "deviations": [
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "what": "GM Acoustic Grand Piano mapped to piano"
+      },
+      { "kind": "approximated", "part": "Track 2", "measure": 3, "what": "end moved by 6 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 3,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      { "kind": "approximated", "part": "Track 2", "measure": 3, "what": "onset moved by 6 ticks" },
+      { "kind": "approximated", "part": "Track 2", "measure": 3, "what": "end moved by 12 ticks" },
+      { "kind": "approximated", "part": "Track 2", "measure": 3, "what": "end moved by 6 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 3,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      { "kind": "approximated", "part": "Track 2", "measure": 3, "what": "onset moved by 6 ticks" },
+      { "kind": "approximated", "part": "Track 2", "measure": 3, "what": "end moved by 12 ticks" },
+      { "kind": "approximated", "part": "Track 2", "measure": 4, "what": "end moved by 6 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 4,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      { "kind": "approximated", "part": "Track 2", "measure": 4, "what": "onset moved by 6 ticks" },
+      { "kind": "approximated", "part": "Track 2", "measure": 4, "what": "end moved by 12 ticks" },
+      { "kind": "approximated", "part": "Track 2", "measure": 4, "what": "end moved by 6 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 4,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      { "kind": "approximated", "part": "Track 2", "measure": 4, "what": "onset moved by 6 ticks" },
+      { "kind": "approximated", "part": "Track 2", "measure": 4, "what": "end moved by 12 ticks" },
+      { "kind": "approximated", "part": "Track 2", "measure": 11, "what": "end moved by 6 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 11,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 11,
+        "what": "onset moved by 6 ticks"
+      },
+      { "kind": "approximated", "part": "Track 2", "measure": 11, "what": "end moved by 12 ticks" },
+      { "kind": "approximated", "part": "Track 2", "measure": 12, "what": "end moved by 6 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 12,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 12,
+        "what": "onset moved by 6 ticks"
+      },
+      { "kind": "approximated", "part": "Track 2", "measure": 12, "what": "end moved by 12 ticks" },
+      { "kind": "approximated", "part": "Track 2", "measure": 16, "what": "end moved by 6 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 16,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 16,
+        "what": "onset moved by 6 ticks"
+      },
+      { "kind": "approximated", "part": "Track 2", "measure": 16, "what": "end moved by 12 ticks" },
+      { "kind": "approximated", "part": "Track 2", "measure": 19, "what": "end moved by 6 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 19,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 19,
+        "what": "onset moved by 6 ticks"
+      },
+      { "kind": "approximated", "part": "Track 2", "measure": 19, "what": "end moved by 12 ticks" },
+      { "kind": "approximated", "part": "Track 2", "measure": 19, "what": "end moved by 6 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 19,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 19,
+        "what": "onset moved by 6 ticks"
+      },
+      { "kind": "approximated", "part": "Track 2", "measure": 19, "what": "end moved by 12 ticks" },
+      { "kind": "approximated", "part": "Track 2", "measure": 20, "what": "end moved by 6 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 20,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 20,
+        "what": "onset moved by 6 ticks"
+      },
+      { "kind": "approximated", "part": "Track 2", "measure": 20, "what": "end moved by 12 ticks" },
+      { "kind": "approximated", "part": "Track 2", "measure": 20, "what": "end moved by 6 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 20,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 20,
+        "what": "onset moved by 6 ticks"
+      },
+      { "kind": "approximated", "part": "Track 2", "measure": 20, "what": "end moved by 12 ticks" },
+      { "kind": "approximated", "part": "Track 2", "measure": 28, "what": "end moved by 6 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 28,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 28,
+        "what": "onset moved by 6 ticks"
+      },
+      { "kind": "approximated", "part": "Track 2", "measure": 28, "what": "end moved by 12 ticks" },
+      { "kind": "approximated", "part": "Track 2", "measure": 29, "what": "end moved by 6 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 29,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 29,
+        "what": "onset moved by 6 ticks"
+      },
+      { "kind": "approximated", "part": "Track 2", "measure": 29, "what": "end moved by 12 ticks" },
+      { "kind": "approximated", "part": "Track 2", "measure": 29, "what": "end moved by 6 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 29,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 29,
+        "what": "onset moved by 6 ticks"
+      },
+      { "kind": "approximated", "part": "Track 2", "measure": 29, "what": "end moved by 12 ticks" },
+      { "kind": "approximated", "part": "Track 2", "measure": 30, "what": "end moved by 6 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 30,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 30,
+        "what": "onset moved by 6 ticks"
+      },
+      { "kind": "approximated", "part": "Track 2", "measure": 30, "what": "end moved by 12 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "what": "GM Acoustic Grand Piano mapped to piano"
+      },
+      { "kind": "approximated", "part": "Track 3", "measure": 3, "what": "end moved by 6 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 3,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      { "kind": "approximated", "part": "Track 3", "measure": 3, "what": "onset moved by 6 ticks" },
+      { "kind": "approximated", "part": "Track 3", "measure": 3, "what": "end moved by 12 ticks" },
+      { "kind": "approximated", "part": "Track 3", "measure": 3, "what": "end moved by 6 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 3,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      { "kind": "approximated", "part": "Track 3", "measure": 3, "what": "onset moved by 6 ticks" },
+      { "kind": "approximated", "part": "Track 3", "measure": 3, "what": "end moved by 12 ticks" },
+      { "kind": "approximated", "part": "Track 3", "measure": 4, "what": "end moved by 6 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 4,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      { "kind": "approximated", "part": "Track 3", "measure": 4, "what": "onset moved by 6 ticks" },
+      { "kind": "approximated", "part": "Track 3", "measure": 4, "what": "end moved by 12 ticks" },
+      { "kind": "approximated", "part": "Track 3", "measure": 4, "what": "end moved by 6 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 4,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      { "kind": "approximated", "part": "Track 3", "measure": 4, "what": "onset moved by 6 ticks" },
+      { "kind": "approximated", "part": "Track 3", "measure": 4, "what": "end moved by 12 ticks" },
+      { "kind": "approximated", "part": "Track 3", "measure": 11, "what": "end moved by 6 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 11,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 11,
+        "what": "onset moved by 6 ticks"
+      },
+      { "kind": "approximated", "part": "Track 3", "measure": 11, "what": "end moved by 12 ticks" },
+      { "kind": "approximated", "part": "Track 3", "measure": 12, "what": "end moved by 6 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 12,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 12,
+        "what": "onset moved by 6 ticks"
+      },
+      { "kind": "approximated", "part": "Track 3", "measure": 12, "what": "end moved by 12 ticks" },
+      { "kind": "approximated", "part": "Track 3", "measure": 16, "what": "end moved by 6 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 16,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 16,
+        "what": "onset moved by 6 ticks"
+      },
+      { "kind": "approximated", "part": "Track 3", "measure": 16, "what": "end moved by 12 ticks" },
+      { "kind": "approximated", "part": "Track 3", "measure": 19, "what": "end moved by 6 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 19,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 19,
+        "what": "onset moved by 6 ticks"
+      },
+      { "kind": "approximated", "part": "Track 3", "measure": 19, "what": "end moved by 12 ticks" },
+      { "kind": "approximated", "part": "Track 3", "measure": 19, "what": "end moved by 6 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 19,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 19,
+        "what": "onset moved by 6 ticks"
+      },
+      { "kind": "approximated", "part": "Track 3", "measure": 19, "what": "end moved by 12 ticks" },
+      { "kind": "approximated", "part": "Track 3", "measure": 20, "what": "end moved by 6 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 20,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 20,
+        "what": "onset moved by 6 ticks"
+      },
+      { "kind": "approximated", "part": "Track 3", "measure": 20, "what": "end moved by 12 ticks" },
+      { "kind": "approximated", "part": "Track 3", "measure": 20, "what": "end moved by 6 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 20,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 20,
+        "what": "onset moved by 6 ticks"
+      },
+      { "kind": "approximated", "part": "Track 3", "measure": 20, "what": "end moved by 12 ticks" },
+      { "kind": "approximated", "part": "Track 3", "measure": 28, "what": "end moved by 6 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 28,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 28,
+        "what": "onset moved by 6 ticks"
+      },
+      { "kind": "approximated", "part": "Track 3", "measure": 28, "what": "end moved by 12 ticks" },
+      { "kind": "approximated", "part": "Track 3", "measure": 29, "what": "end moved by 6 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 29,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 29,
+        "what": "onset moved by 6 ticks"
+      },
+      { "kind": "approximated", "part": "Track 3", "measure": 29, "what": "end moved by 12 ticks" },
+      { "kind": "approximated", "part": "Track 3", "measure": 29, "what": "end moved by 6 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 29,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 29,
+        "what": "onset moved by 6 ticks"
+      },
+      { "kind": "approximated", "part": "Track 3", "measure": 29, "what": "end moved by 12 ticks" },
+      { "kind": "approximated", "part": "Track 3", "measure": 30, "what": "end moved by 6 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 30,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 30,
+        "what": "onset moved by 6 ticks"
+      },
+      { "kind": "approximated", "part": "Track 3", "measure": 30, "what": "end moved by 12 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 4",
+        "what": "GM Acoustic Grand Piano mapped to piano"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 5",
+        "what": "GM Acoustic Grand Piano mapped to piano"
+      },
+      {
+        "kind": "dropped",
+        "part": "control track",
+        "measure": 1,
+        "what": "MIDI meta event 0x1 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": "Track 2",
+        "measure": 3,
+        "what": "controllers other than sustain CC64 dropped"
+      },
+      {
+        "kind": "dropped",
+        "part": "Track 3",
+        "measure": 3,
+        "what": "controllers other than sustain CC64 dropped"
+      },
+      {
+        "kind": "dropped",
+        "part": "Track 6",
+        "measure": 5,
+        "what": "MIDI meta event 0x5 is not represented"
+      }
+    ]
+  },
+  "presentation": [
+    {
+      "field": "title",
+      "from": "Hunting Cantata, BWV 208 — IX Schafe können sicher weiden · NEEDS REVIEW",
+      "to": "Sheep May Safely Graze — Cantata BWV 208, IX"
+    },
+    { "field": "composer", "from": null, "to": "Johann Sebastian Bach" },
+    {
+      "track": "midi-2-1",
+      "from": "Acoustic Grand Piano",
+      "to": "Flute 1",
+      "date": "2026-11-02",
+      "what": "track named by its part: the MIDI tracks carry the General MIDI program name; the parts are the same source's part names in score order (Flute 1, Flute 2, Pales Vocal, Continuo); notes, preset and mix unchanged (owner rule, 2026-11-02)"
+    },
+    {
+      "track": "midi-3-2",
+      "from": "Acoustic Grand Piano",
+      "to": "Flute 2",
+      "date": "2026-11-02",
+      "what": "track named by its part: the MIDI tracks carry the General MIDI program name; the parts are the same source's part names in score order (Flute 1, Flute 2, Pales Vocal, Continuo); notes, preset and mix unchanged (owner rule, 2026-11-02)"
+    },
+    {
+      "track": "midi-4-3",
+      "from": "Acoustic Grand Piano",
+      "to": "Pales",
+      "date": "2026-11-02",
+      "what": "track named by its part: the MIDI tracks carry the General MIDI program name; the parts are the same source's part names in score order (Flute 1, Flute 2, Pales Vocal, Continuo); notes, preset and mix unchanged (owner rule, 2026-11-02)"
+    },
+    {
+      "track": "midi-5-4",
+      "from": "Acoustic Grand Piano",
+      "to": "Continuo",
+      "date": "2026-11-02",
+      "what": "track named by its part: the MIDI tracks carry the General MIDI program name; the parts are the same source's part names in score order (Flute 1, Flute 2, Pales Vocal, Continuo); notes, preset and mix unchanged (owner rule, 2026-11-02)"
+    }
+  ]
+}

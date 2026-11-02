@@ -1,0 +1,1422 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Die Zauberflöte, K.620 — Der Hölle Rache",
+  "composer": "Wolfgang Amadeus Mozart",
+  "composerDeath": "1791-12-05",
+  "firstPublicationYear": 1791,
+  "pd": {
+    "owner_death_cutoff": 1955,
+    "owner_publication_cutoff": 1930,
+    "provisional_eligible": true,
+    "verified": true,
+    "reference_urls": [
+      "https://imslp.org/wiki/Die_Zauberfl%C3%B6te,_K.620_(Mozart,_Wolfgang_Amadeus)",
+      "https://imslp.org/wiki/Category:Mozart,_Wolfgang_Amadeus"
+    ],
+    "composer_source_url": "https://imslp.org/wiki/Category:Mozart,_Wolfgang_Amadeus",
+    "composer_death_verified": true,
+    "publication_statement": "1793, 1814 – Bonn: N. Simrock Vocal score – Plate 4, 145 pages* Full score – Plate 1092, 364 pages *a vocal score was issued by Kozeluch of Vienna as a periodical in segments from late 1791 through 1793.",
+    "publication_verified": true,
+    "publication_cutoff_inclusive": true,
+    "owner_rule_recheck_2026_10_24": {
+      "publication_year_or_upper_bound": 1791,
+      "publication_pass": true,
+      "composer_death_pass": true,
+      "contributors_require_separate_review": true
+    }
+  },
+  "period": "classical-era",
+  "source": {
+    "url": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=266",
+    "license": "public-domain",
+    "edition": "J. L. Peters 1875, C. F. Peters 18??, Lee & Walker 1870, North & Co. 1879; Mutopia Mutopia-2013/03/24-266; Orchestra: Flute, Bassoon, French Horn, Violins, Viola, Cello, Double Bass, Voice (Soprano); MIDI member MF14-ArieScore.mid"
+  },
+  "credits": [
+    "Wolfgang Amadeus Mozart",
+    "J. L. Peters 1875, C. F. Peters 18??, Lee & Walker 1870, North & Co. 1879; Mutopia Mutopia-2013/03/24-266; Orchestra: Flute, Bassoon, French Horn, Violins, Viola, Cello, Double Bass, Voice (Soprano); MIDI member MF14-ArieScore.mid",
+    "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=266"
+  ],
+  "sourceRecord": "Die Zauberflöte, K.620 — Der Hölle Rache\nComposer: Wolfgang Amadeus Mozart\nComposer dates: 1756-01-27 – 1791-12-05\nOwner date rule: death at least70years ago; first publication1930 or earlier (inclusive).\nFirst publication: 1791; documented publication upper bound: None\nPublication statement: 1793, 1814 – Bonn: N. Simrock Vocal score – Plate 4, 145 pages* Full score – Plate 1092, 364 pages *a vocal score was issued by Kozeluch of Vienna as a periodical in segments from late 1791 through 1793.\nDate recheck: {\"publication_year_or_upper_bound\": 1791, \"publication_pass\": true, \"composer_death_pass\": true, \"contributors_require_separate_review\": true}\nReferences: https://imslp.org/wiki/Die_Zauberfl%C3%B6te,_K.620_(Mozart,_Wolfgang_Amadeus), https://imslp.org/wiki/Category:Mozart,_Wolfgang_Amadeus\n\nSTATUS: needs review — 107 unexplained importer deviations; source/native comparison 68 difference rows; printed-score and human review incomplete.\n\nCHOSEN INPUT\nInput: sources/mozart-magic-flute-queen/mozart-magic-flute-queen.mid\nEncoding licence text: Public Domain\nLicence URL: https://www.mutopiaproject.org/legal.html#publicdomain\nSource URL: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=266\nEdition: J. L. Peters 1875, C. F. Peters 18??, Lee & Walker 1870, North & Co. 1879; Mutopia Mutopia-2013/03/24-266; Orchestra: Flute, Bassoon, French Horn, Violins, Viola, Cello, Double Bass, Voice (Soprano); MIDI member MF14-ArieScore.mid\nSelection: MF14-ArieScore.mid\nNotes originate only from this programmatically converted file. No manual note/bar/tempo correction.\n\nCONVERSION / PLAYBACK\nImported measures: 99\nMain importer report: import-report.jsonl; all 107 entries remain unexplained.\nCategory counts: {\"a\": 13, \"b\": 94, \"total\": 107, \"imported\": true}\nClassification: deviation-classification.json; a=notation-only without pitch/rhythm impact; b=affects/may affect playback. Triage is not human explanation.\nSource/native: conversion-differences.json, 68 difference rows / 4014 exact event matches.\nSecond permitted encoding: no verified independent original encoding selected; comparison pending/unavailable.\nFirst/last source XML events above are machine reads, not a completed printed-scan comparison.\nPreview: ../../previews/mozart-magic-flute-queen.mp3;30seconds stereo; main-checkout music-core; requested compression/loudnorm chain.\nGlobal import result: {\"bpm\": 120, \"key\": \"F major\", \"timeSig\": [4, 4]}\nNative track timbres/mix: [{\"id\": \"midi-2-1\", \"name\": \"flauti:\", \"preset\": \"flute\", \"pan\": -0.55}, {\"id\": \"midi-3-2\", \"name\": \"oboi:\", \"preset\": \"clarinet\", \"pan\": -0.45}, {\"id\": \"midi-4-3\", \"name\": \"fagotti:\", \"preset\": \"clarinet\", \"pan\": -0.35}, {\"id\": \"midi-5-4\", \"name\": \"violino1:\", \"preset\": \"violin\", \"pan\": -0.25}, {\"id\": \"midi-6-5\", \"name\": \"violino2:\", \"preset\": \"violin\", \"pan\": -0.15}, {\"id\": \"midi-7-6\", \"name\": \"Acoustic Grand Piano\", \"preset\": \"piano\", \"pan\": -0.05}, {\"id\": \"midi-8-7\", \"name\": \"violoncello:\", \"preset\": \"cello\", \"pan\": 0.05}, {\"id\": \"midi-9-8\", \"name\": \"contrabasso:\", \"preset\": \"doubleBass\", \"pan\": 0.15}, {\"id\": \"midi-10-9\", \"name\": \"konigindernacht:\", \"preset\": \"choir\", \"pan\": 0.25}, {\"id\": \"midi-11-11\", \"name\": \"corni:shared\", \"preset\": \"frenchHorn\", \"pan\": 0.35}, {\"id\": \"midi-12-12\", \"name\": \"trombe:shared\", \"preset\": \"trumpet\", \"pan\": 0.45}, {\"id\": \"midi-13-13\", \"name\": \"timpani:\", \"preset\": \"timpani\", \"pan\": 0.55}]\n\nPRINTED REFERENCE\nFile: IMSLP25092\nExact listing licence: Public Domain\nListing URL: https://imslp.org/wiki/Die_Zauberfl%C3%B6te,_K.620_(Mozart,_Wolfgang_Amadeus)\nLocal scan: sources/mozart-magic-flute-queen/scan.pdf\nScan download: None\nBibliographic listing: Complete Score *#25092 - 29.38MB, 229 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 19200×⇩ - homerdundas PDF scanned by UME homerdundas (2008/12/3) Editor Julius Rietz (1812–1877)Franz Wüllner (1832–1902) Publisher. Info. Mozarts Werke, Serie V, Bd.11, No.20 (pp.fm, 1-224)Leipzig: Breitkopf & Härtel, 1879. Plate W.A.M. 620. Copyright Public Domain [tag/del] Purchase Javascript is required for this feature.JGINITsearchbars['25092']={};\n\nCANDIDATES IN REQUIRED ORDER\nTier3 PDMX: https://musescore.com/score/5746592\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[55, 55, 55, 55]; parts=Sarastro, Tenor, Bass, Piano\nPer-score licence facts: {\"metadata\": \"./metadata/2/5746592.json\", \"mxl\": \"./mxl/14/26/QmWjaSLZqbQbxnEwDjMCcCGJaXjNrNR44KwNNRb36vFMR1.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/825076\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Arie des Papageno; measures=[23]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/6/825076.json\", \"mxl\": \"./mxl/7/53/QmPXeDX6QxMNPHCNDoUGUkTYf5ZnHaBELsYHu1YyLfEk9Z.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5892365\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[226, 226, 226, 226, 226, 226, 226, 226, 226, 226, 226, 226, 226, 226, 226]; parts=Flute, Oboe, BaccidentalFlat Clarinet, Bassoon, EaccidentalFlat Horn, EaccidentalFlat Cornet, Timpani, Trombone, Trombone, Bass Trombone, Violins 1, Violins 2, Viola, Violoncello, Double Bass\nPer-score licence facts: {\"metadata\": \"./metadata/5/5892365.json\", \"mxl\": \"./mxl/3/11/Qmdb3H4vHJ8PTEEPa8A41H3ces65ssZWyK9rvzBoyqQZDZ.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5946841\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[99, 99]; parts=Flauta de bisel Soprano, Piano\nPer-score licence facts: {\"metadata\": \"./metadata/0/5946841.json\", \"mxl\": \"./mxl/16/55/QmYYcgMJ7E4LrvrzEn8L4t4DnapKkdMfSRQfCA72ySgzWW.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5987717\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Zwanzigster Auftritt; measures=[42, 42, 42, 42, 42]; parts=Ob., Ob., Clarini, Trombone, Piano\nPer-score licence facts: {\"metadata\": \"./metadata/3/5987717.json\", \"mxl\": \"./mxl/9/11/QmRbEbRwAXF641dR27gD871cJ2GTjPL1zhnfbVn97tfhwd.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/3477351\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[30, 30]; parts=Bass, Piano\nPer-score licence facts: {\"metadata\": \"./metadata/6/3477351.json\", \"mxl\": \"./mxl/4/46/QmeuceHeeiHYaGAZ77agYJYrb5bEz3zfAhnr7ATSaoc4t7.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5907530\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[99, 99, 99, 99]; parts=Soprano, Alto, Tenor, Bass\nPer-score licence facts: {\"metadata\": \"./metadata/1/5907530.json\", \"mxl\": \"./mxl/4/14/QmeCRdJuPmhENQaQrtk7hGmdX5QYZs9mdK8g7Mz2vBrtL3.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5964736\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/9/5964736.json\", \"mxl\": \"./mxl/0/11/QmabLjHva4T1qjU7odJatQqK5M6rMgEo6U2zkmv1oS8hMK.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5824429\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[129, 129, 129]; parts=Papagena, Papageno, Piano\nPer-score licence facts: {\"metadata\": \"./metadata/9/5824429.json\", \"mxl\": \"./mxl/11/15/QmTdCuqgEKJDHdWqVd1xaEREFaXQDntwwJ76qbXAmkMLp7.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/872226\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/5/872226.json\", \"mxl\": \"./mxl/15/50/QmXwyza3wyaSgAVb5ULfCHqzbZYX8hLrPJ9kBvQv1KwHjM.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/6396352\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=The magic flute; measures=[99, 99, 99]; parts=Violoncello, Piano, Contrabbassi\nPer-score licence facts: {\"metadata\": \"./metadata/7/6396352.json\", \"mxl\": \"./mxl/15/2/QmX3YnvXKSahqGw2fjBgBxGCA2gXNjEW4tW5nKNTwqSptM.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier4 Mutopia: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=266\nLicence text: Public Domain; licence URL: https://www.mutopiaproject.org/legal.html#publicdomain\nDecision: chosen after higher-priority sources were unavailable: exact Public Domain entry and LilyPond header checked; original work/instrumentation; no manual note edits\nTier5 IMSLP printed scan / OMR: https://imslp.org/wiki/Die_Zauberfl%C3%B6te,_K.620_(Mozart,_Wolfgang_Amadeus)\nLicence text: Public Domain; licence URL: https://imslp.org/wiki/Die_Zauberfl%C3%B6te,_K.620_(Mozart,_Wolfgang_Amadeus)\nDecision: selected as printed reference; musical section and note comparison remain to be completed\n",
+  "encoding": {
+    "batch": "top200",
+    "score": "top200/mozart-magic-flute-queen.gladmusic",
+    "input": null,
+    "method": "ready machine-readable encoding; no OMR"
+  },
+  "review": {
+    "ownerDecision": "2026-10-26",
+    "batch": "top200",
+    "status": "pending",
+    "scoreIssues": [
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 81 is outside frenchHorn's range 34-77",
+        "value": 81,
+        "min": 34,
+        "max": 77,
+        "preset": "frenchHorn",
+        "note": 1,
+        "track": "midi-11-11",
+        "section": "score",
+        "bar": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 79 is outside frenchHorn's range 34-77",
+        "value": 79,
+        "min": 34,
+        "max": 77,
+        "preset": "frenchHorn",
+        "note": 2,
+        "track": "midi-11-11",
+        "section": "score",
+        "bar": 5
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 81 is outside frenchHorn's range 34-77",
+        "value": 81,
+        "min": 34,
+        "max": 77,
+        "preset": "frenchHorn",
+        "note": 2,
+        "track": "midi-11-11",
+        "section": "score",
+        "bar": 6
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 89 is outside choir's range 48-84",
+        "value": 89,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 5,
+        "track": "midi-10-9",
+        "section": "score",
+        "bar": 30
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 86 is outside choir's range 48-84",
+        "value": 86,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 7,
+        "track": "midi-10-9",
+        "section": "score",
+        "bar": 30
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 89 is outside choir's range 48-84",
+        "value": 89,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 5,
+        "track": "midi-10-9",
+        "section": "score",
+        "bar": 31
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 86 is outside choir's range 48-84",
+        "value": 86,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 7,
+        "track": "midi-10-9",
+        "section": "score",
+        "bar": 31
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 89 is outside choir's range 48-84",
+        "value": 89,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 5,
+        "track": "midi-10-9",
+        "section": "score",
+        "bar": 41
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 86 is outside choir's range 48-84",
+        "value": 86,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 7,
+        "track": "midi-10-9",
+        "section": "score",
+        "bar": 41
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 89 is outside choir's range 48-84",
+        "value": 89,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 5,
+        "track": "midi-10-9",
+        "section": "score",
+        "bar": 42
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 86 is outside choir's range 48-84",
+        "value": 86,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 7,
+        "track": "midi-10-9",
+        "section": "score",
+        "bar": 42
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 81 is outside frenchHorn's range 34-77",
+        "value": 81,
+        "min": 34,
+        "max": 77,
+        "preset": "frenchHorn",
+        "note": 1,
+        "track": "midi-11-11",
+        "section": "score",
+        "bar": 45
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 4,
+        "track": "midi-4-3",
+        "section": "score",
+        "bar": 46
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 5,
+        "track": "midi-4-3",
+        "section": "score",
+        "bar": 46
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 6,
+        "track": "midi-4-3",
+        "section": "score",
+        "bar": 46
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 81 is outside frenchHorn's range 34-77",
+        "value": 81,
+        "min": 34,
+        "max": 77,
+        "preset": "frenchHorn",
+        "note": 1,
+        "track": "midi-11-11",
+        "section": "score",
+        "bar": 46
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 81 is outside frenchHorn's range 34-77",
+        "value": 81,
+        "min": 34,
+        "max": 77,
+        "preset": "frenchHorn",
+        "note": 2,
+        "track": "midi-11-11",
+        "section": "score",
+        "bar": 46
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 81 is outside frenchHorn's range 34-77",
+        "value": 81,
+        "min": 34,
+        "max": 77,
+        "preset": "frenchHorn",
+        "note": 3,
+        "track": "midi-11-11",
+        "section": "score",
+        "bar": 46
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 79 is outside frenchHorn's range 34-77",
+        "value": 79,
+        "min": 34,
+        "max": 77,
+        "preset": "frenchHorn",
+        "note": 4,
+        "track": "midi-11-11",
+        "section": "score",
+        "bar": 46
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 79 is outside frenchHorn's range 34-77",
+        "value": 79,
+        "min": 34,
+        "max": 77,
+        "preset": "frenchHorn",
+        "note": 5,
+        "track": "midi-11-11",
+        "section": "score",
+        "bar": 46
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 79 is outside frenchHorn's range 34-77",
+        "value": 79,
+        "min": 34,
+        "max": 77,
+        "preset": "frenchHorn",
+        "note": 6,
+        "track": "midi-11-11",
+        "section": "score",
+        "bar": 46
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 3,
+        "track": "midi-4-3",
+        "section": "score",
+        "bar": 47
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 79 is outside frenchHorn's range 34-77",
+        "value": 79,
+        "min": 34,
+        "max": 77,
+        "preset": "frenchHorn",
+        "note": 3,
+        "track": "midi-11-11",
+        "section": "score",
+        "bar": 47
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 3,
+        "track": "midi-4-3",
+        "section": "score",
+        "bar": 48
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 81 is outside frenchHorn's range 34-77",
+        "value": 81,
+        "min": 34,
+        "max": 77,
+        "preset": "frenchHorn",
+        "note": 1,
+        "track": "midi-11-11",
+        "section": "score",
+        "bar": 48
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 79 is outside frenchHorn's range 34-77",
+        "value": 79,
+        "min": 34,
+        "max": 77,
+        "preset": "frenchHorn",
+        "note": 3,
+        "track": "midi-11-11",
+        "section": "score",
+        "bar": 48
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 81 is outside frenchHorn's range 34-77",
+        "value": 81,
+        "min": 34,
+        "max": 77,
+        "preset": "frenchHorn",
+        "note": 1,
+        "track": "midi-11-11",
+        "section": "score",
+        "bar": 49
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 46 is outside clarinet's range 50-94",
+        "value": 46,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 3,
+        "track": "midi-4-3",
+        "section": "score",
+        "bar": 50
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 48 is outside clarinet's range 50-94",
+        "value": 48,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 4,
+        "track": "midi-4-3",
+        "section": "score",
+        "bar": 50
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 81 is outside frenchHorn's range 34-77",
+        "value": 81,
+        "min": 34,
+        "max": 77,
+        "preset": "frenchHorn",
+        "note": 2,
+        "track": "midi-11-11",
+        "section": "score",
+        "bar": 50
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 79 is outside frenchHorn's range 34-77",
+        "value": 79,
+        "min": 34,
+        "max": 77,
+        "preset": "frenchHorn",
+        "note": 3,
+        "track": "midi-11-11",
+        "section": "score",
+        "bar": 50
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 79 is outside frenchHorn's range 34-77",
+        "value": 79,
+        "min": 34,
+        "max": 77,
+        "preset": "frenchHorn",
+        "note": 4,
+        "track": "midi-11-11",
+        "section": "score",
+        "bar": 50
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 41 is outside clarinet's range 50-94",
+        "value": 41,
+        "min": 50,
+        "max": 94,
+        "preset": "clarinet",
+        "note": 1,
+        "track": "midi-4-3",
+        "section": "score",
+        "bar": 51
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 79 is outside frenchHorn's range 34-77",
+        "value": 79,
+        "min": 34,
+        "max": 77,
+        "preset": "frenchHorn",
+        "note": 1,
+        "track": "midi-11-11",
+        "section": "score",
+        "bar": 62
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 79 is outside frenchHorn's range 34-77",
+        "value": 79,
+        "min": 34,
+        "max": 77,
+        "preset": "frenchHorn",
+        "note": 1,
+        "track": "midi-11-11",
+        "section": "score",
+        "bar": 64
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 81 is outside frenchHorn's range 34-77",
+        "value": 81,
+        "min": 34,
+        "max": 77,
+        "preset": "frenchHorn",
+        "note": 2,
+        "track": "midi-11-11",
+        "section": "score",
+        "bar": 67
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 81 is outside frenchHorn's range 34-77",
+        "value": 81,
+        "min": 34,
+        "max": 77,
+        "preset": "frenchHorn",
+        "note": 3,
+        "track": "midi-11-11",
+        "section": "score",
+        "bar": 67
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 86 is outside choir's range 48-84",
+        "value": 86,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 5,
+        "track": "midi-10-9",
+        "section": "score",
+        "bar": 74
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 86 is outside choir's range 48-84",
+        "value": 86,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 5,
+        "track": "midi-10-9",
+        "section": "score",
+        "bar": 76
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 86 is outside choir's range 48-84",
+        "value": 86,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 5,
+        "track": "midi-10-9",
+        "section": "score",
+        "bar": 77
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 86 is outside choir's range 48-84",
+        "value": 86,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 7,
+        "track": "midi-10-9",
+        "section": "score",
+        "bar": 77
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 81 is outside frenchHorn's range 34-77",
+        "value": 81,
+        "min": 34,
+        "max": 77,
+        "preset": "frenchHorn",
+        "note": 2,
+        "track": "midi-11-11",
+        "section": "score",
+        "bar": 82
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 81 is outside frenchHorn's range 34-77",
+        "value": 81,
+        "min": 34,
+        "max": 77,
+        "preset": "frenchHorn",
+        "note": 3,
+        "track": "midi-11-11",
+        "section": "score",
+        "bar": 82
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 81 is outside frenchHorn's range 34-77",
+        "value": 81,
+        "min": 34,
+        "max": 77,
+        "preset": "frenchHorn",
+        "note": 2,
+        "track": "midi-11-11",
+        "section": "score",
+        "bar": 83
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 81 is outside frenchHorn's range 34-77",
+        "value": 81,
+        "min": 34,
+        "max": 77,
+        "preset": "frenchHorn",
+        "note": 3,
+        "track": "midi-11-11",
+        "section": "score",
+        "bar": 83
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 81 is outside frenchHorn's range 34-77",
+        "value": 81,
+        "min": 34,
+        "max": 77,
+        "preset": "frenchHorn",
+        "note": 2,
+        "track": "midi-11-11",
+        "section": "score",
+        "bar": 84
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 81 is outside frenchHorn's range 34-77",
+        "value": 81,
+        "min": 34,
+        "max": 77,
+        "preset": "frenchHorn",
+        "note": 3,
+        "track": "midi-11-11",
+        "section": "score",
+        "bar": 84
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 79 is outside frenchHorn's range 34-77",
+        "value": 79,
+        "min": 34,
+        "max": 77,
+        "preset": "frenchHorn",
+        "note": 2,
+        "track": "midi-11-11",
+        "section": "score",
+        "bar": 86
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 79 is outside frenchHorn's range 34-77",
+        "value": 79,
+        "min": 34,
+        "max": 77,
+        "preset": "frenchHorn",
+        "note": 3,
+        "track": "midi-11-11",
+        "section": "score",
+        "bar": 86
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 79 is outside frenchHorn's range 34-77",
+        "value": 79,
+        "min": 34,
+        "max": 77,
+        "preset": "frenchHorn",
+        "note": 1,
+        "track": "midi-11-11",
+        "section": "score",
+        "bar": 87
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 79 is outside frenchHorn's range 34-77",
+        "value": 79,
+        "min": 34,
+        "max": 77,
+        "preset": "frenchHorn",
+        "note": 1,
+        "track": "midi-11-11",
+        "section": "score",
+        "bar": 91
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 79 is outside frenchHorn's range 34-77",
+        "value": 79,
+        "min": 34,
+        "max": 77,
+        "preset": "frenchHorn",
+        "note": 3,
+        "track": "midi-11-11",
+        "section": "score",
+        "bar": 91
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 79 is outside frenchHorn's range 34-77",
+        "value": 79,
+        "min": 34,
+        "max": 77,
+        "preset": "frenchHorn",
+        "note": 1,
+        "track": "midi-11-11",
+        "section": "score",
+        "bar": 92
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 79 is outside frenchHorn's range 34-77",
+        "value": 79,
+        "min": 34,
+        "max": 77,
+        "preset": "frenchHorn",
+        "note": 3,
+        "track": "midi-11-11",
+        "section": "score",
+        "bar": 93
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 79 is outside frenchHorn's range 34-77",
+        "value": 79,
+        "min": 34,
+        "max": 77,
+        "preset": "frenchHorn",
+        "note": 4,
+        "track": "midi-11-11",
+        "section": "score",
+        "bar": 93
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 81 is outside frenchHorn's range 34-77",
+        "value": 81,
+        "min": 34,
+        "max": 77,
+        "preset": "frenchHorn",
+        "note": 2,
+        "track": "midi-11-11",
+        "section": "score",
+        "bar": 96
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 81 is outside frenchHorn's range 34-77",
+        "value": 81,
+        "min": 34,
+        "max": 77,
+        "preset": "frenchHorn",
+        "note": 3,
+        "track": "midi-11-11",
+        "section": "score",
+        "bar": 98
+      }
+    ],
+    "deviations": [
+      { "kind": "approximated", "part": "flauti:", "what": "GM Flute mapped to flute" },
+      {
+        "kind": "approximated",
+        "part": "flauti:",
+        "measure": 82,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      { "kind": "approximated", "part": "oboi:", "what": "GM Oboe mapped to clarinet" },
+      { "kind": "approximated", "part": "fagotti:", "what": "GM Bassoon mapped to clarinet" },
+      { "kind": "approximated", "part": "violino1:", "what": "GM Violin mapped to violin" },
+      {
+        "kind": "approximated",
+        "part": "violino1:",
+        "measure": 21,
+        "what": "end moved by 3.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "violino1:",
+        "measure": 21,
+        "what": "onset moved by 3.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "violino1:",
+        "measure": 21,
+        "what": "end moved by 2.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "violino1:",
+        "measure": 21,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "violino1:",
+        "measure": 21,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "violino1:",
+        "measure": 21,
+        "what": "end moved by 9.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "violino1:",
+        "measure": 21,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "violino1:",
+        "measure": 21,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "violino1:",
+        "measure": 21,
+        "what": "end moved by 8.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "violino1:",
+        "measure": 21,
+        "what": "end moved by 3.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "violino1:",
+        "measure": 21,
+        "what": "onset moved by 3.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "violino1:",
+        "measure": 21,
+        "what": "end moved by 2.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "violino1:",
+        "measure": 21,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "violino1:",
+        "measure": 21,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "violino1:",
+        "measure": 21,
+        "what": "end moved by 9.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "violino1:",
+        "measure": 21,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "violino1:",
+        "measure": 21,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "violino1:",
+        "measure": 21,
+        "what": "end moved by 8.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "violino1:",
+        "measure": 23,
+        "what": "end moved by 3.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "violino1:",
+        "measure": 23,
+        "what": "onset moved by 3.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "violino1:",
+        "measure": 23,
+        "what": "end moved by 2.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "violino1:",
+        "measure": 23,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "violino1:",
+        "measure": 23,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "violino1:",
+        "measure": 23,
+        "what": "end moved by 9.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "violino1:",
+        "measure": 23,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "violino1:",
+        "measure": 23,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "violino1:",
+        "measure": 23,
+        "what": "end moved by 8.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "violino1:",
+        "measure": 23,
+        "what": "end moved by 3.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "violino1:",
+        "measure": 23,
+        "what": "onset moved by 3.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "violino1:",
+        "measure": 23,
+        "what": "end moved by 2.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "violino1:",
+        "measure": 23,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "violino1:",
+        "measure": 23,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "violino1:",
+        "measure": 23,
+        "what": "end moved by 9.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "violino1:",
+        "measure": 23,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "violino1:",
+        "measure": 23,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "violino1:",
+        "measure": 23,
+        "what": "end moved by 8.125 ticks"
+      },
+      { "kind": "approximated", "part": "violino2:", "what": "GM Violin mapped to violin" },
+      {
+        "kind": "approximated",
+        "part": "Track 7",
+        "what": "GM Acoustic Grand Piano mapped to piano"
+      },
+      { "kind": "approximated", "part": "violoncello:", "what": "GM Cello mapped to cello" },
+      {
+        "kind": "approximated",
+        "part": "violoncello:",
+        "measure": 1,
+        "what": "onset moved by 3.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "violoncello:",
+        "measure": 1,
+        "what": "end moved by 2.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "violoncello:",
+        "measure": 1,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "violoncello:",
+        "measure": 1,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "violoncello:",
+        "measure": 1,
+        "what": "end moved by 13.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "violoncello:",
+        "measure": 1,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "violoncello:",
+        "measure": 1,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "violoncello:",
+        "measure": 1,
+        "what": "end moved by 12.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "contrabasso:",
+        "what": "GM Contrabass mapped to doubleBass"
+      },
+      {
+        "kind": "approximated",
+        "part": "contrabasso:",
+        "measure": 1,
+        "what": "onset moved by 3.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "contrabasso:",
+        "measure": 1,
+        "what": "end moved by 2.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "contrabasso:",
+        "measure": 1,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "contrabasso:",
+        "measure": 1,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "contrabasso:",
+        "measure": 1,
+        "what": "end moved by 13.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "contrabasso:",
+        "measure": 1,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "contrabasso:",
+        "measure": 1,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "contrabasso:",
+        "measure": 1,
+        "what": "end moved by 12.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "konigindernacht:",
+        "what": "GM Synth Voice mapped to choir"
+      },
+      {
+        "kind": "approximated",
+        "part": "konigindernacht:",
+        "measure": 24,
+        "what": "end moved by 5.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "konigindernacht:",
+        "measure": 24,
+        "what": "onset moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "konigindernacht:",
+        "measure": 24,
+        "what": "end moved by 0.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "konigindernacht:",
+        "measure": 26,
+        "what": "end moved by 5.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "konigindernacht:",
+        "measure": 26,
+        "what": "onset moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "konigindernacht:",
+        "measure": 26,
+        "what": "end moved by 0.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "konigindernacht:",
+        "measure": 28,
+        "what": "end moved by 5.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "konigindernacht:",
+        "measure": 28,
+        "what": "onset moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "konigindernacht:",
+        "measure": 28,
+        "what": "end moved by 0.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "konigindernacht:",
+        "measure": 35,
+        "what": "end moved by 5.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "konigindernacht:",
+        "measure": 35,
+        "what": "onset moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "konigindernacht:",
+        "measure": 35,
+        "what": "end moved by 0.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "konigindernacht:",
+        "measure": 37,
+        "what": "end moved by 5.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "konigindernacht:",
+        "measure": 37,
+        "what": "onset moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "konigindernacht:",
+        "measure": 37,
+        "what": "end moved by 0.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "konigindernacht:",
+        "measure": 39,
+        "what": "end moved by 5.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "konigindernacht:",
+        "measure": 39,
+        "what": "onset moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "konigindernacht:",
+        "measure": 39,
+        "what": "end moved by 0.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "corni:shared",
+        "what": "GM French Horn mapped to frenchHorn"
+      },
+      { "kind": "approximated", "part": "trombe:shared", "what": "GM Trumpet mapped to trumpet" },
+      { "kind": "approximated", "part": "timpani:", "what": "GM Timpani mapped to timpani" },
+      {
+        "kind": "dropped",
+        "part": "control track",
+        "measure": 1,
+        "what": "MIDI meta event 0x1 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": "flauti:",
+        "measure": 1,
+        "what": "MIDI meta event 0x4 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": "oboi:",
+        "measure": 1,
+        "what": "MIDI meta event 0x4 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": "fagotti:",
+        "measure": 1,
+        "what": "MIDI meta event 0x4 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": "violino1:",
+        "measure": 1,
+        "what": "MIDI meta event 0x4 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": "violino1:",
+        "measure": 1,
+        "what": "controllers other than sustain CC64 dropped"
+      },
+      {
+        "kind": "dropped",
+        "part": "violino2:",
+        "measure": 1,
+        "what": "MIDI meta event 0x4 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": "violino2:",
+        "measure": 1,
+        "what": "controllers other than sustain CC64 dropped"
+      },
+      {
+        "kind": "dropped",
+        "part": "Track 7",
+        "measure": 1,
+        "what": "controllers other than sustain CC64 dropped"
+      },
+      {
+        "kind": "dropped",
+        "part": "violoncello:",
+        "measure": 1,
+        "what": "MIDI meta event 0x4 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": "contrabasso:",
+        "measure": 1,
+        "what": "MIDI meta event 0x4 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": "konigindernacht:",
+        "measure": 1,
+        "what": "MIDI meta event 0x4 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": "flauti:",
+        "measure": 2,
+        "what": "controllers other than sustain CC64 dropped"
+      },
+      {
+        "kind": "dropped",
+        "part": "oboi:",
+        "measure": 2,
+        "what": "controllers other than sustain CC64 dropped"
+      },
+      {
+        "kind": "dropped",
+        "part": "fagotti:",
+        "measure": 2,
+        "what": "controllers other than sustain CC64 dropped"
+      },
+      {
+        "kind": "dropped",
+        "part": "violoncello:",
+        "measure": 2,
+        "what": "controllers other than sustain CC64 dropped"
+      },
+      {
+        "kind": "dropped",
+        "part": "contrabasso:",
+        "measure": 2,
+        "what": "controllers other than sustain CC64 dropped"
+      },
+      {
+        "kind": "dropped",
+        "part": "corni:shared",
+        "measure": 2,
+        "what": "MIDI meta event 0x4 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": "corni:shared",
+        "measure": 2,
+        "what": "controllers other than sustain CC64 dropped"
+      },
+      {
+        "kind": "dropped",
+        "part": "trombe:shared",
+        "measure": 2,
+        "what": "MIDI meta event 0x4 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": "trombe:shared",
+        "measure": 2,
+        "what": "controllers other than sustain CC64 dropped"
+      },
+      {
+        "kind": "dropped",
+        "part": "timpani:",
+        "measure": 2,
+        "what": "MIDI meta event 0x4 is not represented"
+      },
+      {
+        "kind": "dropped",
+        "part": "timpani:",
+        "measure": 2,
+        "what": "controllers other than sustain CC64 dropped"
+      },
+      {
+        "kind": "dropped",
+        "part": "Track 14",
+        "measure": 2,
+        "what": "MIDI meta event 0x5 is not represented"
+      }
+    ]
+  },
+  "presentation": [
+    {
+      "field": "title",
+      "from": "Die Zauberflöte, K.620 — Der Hölle Rache · NEEDS REVIEW",
+      "to": "Queen of the Night Aria — The Magic Flute, K. 620"
+    },
+    { "field": "composer", "from": null, "to": "Wolfgang Amadeus Mozart" },
+    {
+      "field": "key",
+      "from": "F major",
+      "to": "D minor",
+      "why": "the Queen of the Night's aria Der Hölle Rache is in D minor"
+    },
+    {
+      "track": "midi-7-6",
+      "from": "Acoustic Grand Piano",
+      "to": "Viola",
+      "date": "2026-11-02",
+      "what": "track named by its part: a General MIDI program name and a LilyPond id; the same source names these parts Staff 9 (the viola staff, between Violino II and Violoncello) and Königin der Nacht; notes, preset and mix unchanged (owner rule, 2026-11-02)"
+    },
+    {
+      "track": "midi-10-9",
+      "from": "konigindernacht:",
+      "to": "Königin der Nacht",
+      "date": "2026-11-02",
+      "what": "track named by its part: a General MIDI program name and a LilyPond id; the same source names these parts Staff 9 (the viola staff, between Violino II and Violoncello) and Königin der Nacht; notes, preset and mix unchanged (owner rule, 2026-11-02)"
+    }
+  ]
+}

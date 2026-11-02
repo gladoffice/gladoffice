@@ -1,0 +1,4939 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "Piano Sonata No.11, K.331 — III Rondo alla turca",
+  "composer": "Wolfgang Amadeus Mozart",
+  "composerDeath": "1791-12-05",
+  "firstPublicationYear": 1784,
+  "pd": {
+    "owner_death_cutoff": 1955,
+    "owner_publication_cutoff": 1930,
+    "provisional_eligible": true,
+    "verified": true,
+    "reference_urls": [
+      "https://imslp.org/wiki/Piano_Sonata_No.11_in_A_major,_K.331%2F300i_(Mozart,_Wolfgang_Amadeus)",
+      "https://imslp.org/wiki/Category:Mozart,_Wolfgang_Amadeus"
+    ],
+    "composer_source_url": "https://imslp.org/wiki/Category:Mozart,_Wolfgang_Amadeus",
+    "composer_death_verified": true,
+    "publication_statement": "1784 (ca.?)",
+    "publication_verified": true,
+    "publication_cutoff_inclusive": true,
+    "owner_rule_recheck_2026_10_24": {
+      "publication_year_or_upper_bound": 1784,
+      "publication_pass": true,
+      "composer_death_pass": true,
+      "contributors_require_separate_review": true
+    }
+  },
+  "period": "classical-era",
+  "source": {
+    "url": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=108",
+    "license": "public-domain",
+    "edition": "IMSLP; Mutopia Mutopia-2015/08/13-108; Piano; conversion: prefix each score music expression with \\unfoldRepeats; no source note text changed"
+  },
+  "credits": [
+    "Wolfgang Amadeus Mozart",
+    "IMSLP; Mutopia Mutopia-2015/08/13-108; Piano; conversion: prefix each score music expression with \\unfoldRepeats; no source note text changed",
+    "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=108"
+  ],
+  "sourceRecord": "Piano Sonata No.11, K.331 — III Rondo alla turca\nComposer: Wolfgang Amadeus Mozart\nComposer dates: 1756-01-27 – 1791-12-05\nOwner date rule: death at least70years ago; first publication1930 or earlier (inclusive).\nFirst publication: 1784; documented publication upper bound: None\nPublication statement: 1784 (ca.?)\nDate recheck: {\"publication_year_or_upper_bound\": 1784, \"publication_pass\": true, \"composer_death_pass\": true, \"contributors_require_separate_review\": true}\nReferences: https://imslp.org/wiki/Piano_Sonata_No.11_in_A_major,_K.331%2F300i_(Mozart,_Wolfgang_Amadeus), https://imslp.org/wiki/Category:Mozart,_Wolfgang_Amadeus\n\nSTATUS: needs review — 970 unexplained importer deviations; source/native comparison 932 difference rows; printed-score and human review incomplete.\n\nCHOSEN INPUT\nInput: sources/mozart-rondo-alla-turca/mozart-rondo-alla-turca.mid\nEncoding licence text: Public Domain\nLicence URL: https://www.mutopiaproject.org/legal.html#publicdomain\nSource URL: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=108\nEdition: IMSLP; Mutopia Mutopia-2015/08/13-108; Piano; conversion: prefix each score music expression with \\unfoldRepeats; no source note text changed\nSelection: complete individual piece\nNotes originate only from this programmatically converted file. No manual note/bar/tempo correction.\nProgrammatic LilyPond repeat conversion: {\"tool\": \"LilyPond 2.24.4\", \"method\": \"prefix each score music expression with \\\\unfoldRepeats; no source note text changed\", \"source\": \"sources/mozart-rondo-alla-turca/mutopia/108/KV331_3_RondoAllaTurca-lys.zip\", \"derived_lilypond\": \"sources/mozart-rondo-alla-turca/lilypond-unfolded/KV331_3_RondoAllaTurca-lys/KV331_3_RondoAllaTurca.ly\", \"midi\": \"sources/mozart-rondo-alla-turca/lilypond-unfolded/rendered.midi\", \"log\": \"sources/mozart-rondo-alla-turca/lilypond-unfolded/process.log\", \"documentation\": \"https://lilypond.org/doc/v2.24/Documentation/notation/using-repeats-with-midi\"}\n\nCONVERSION / PLAYBACK\nImported measures: 216\nMain importer report: import-report.jsonl; all 970 entries remain unexplained.\nCategory counts: {\"a\": 4, \"b\": 966, \"total\": 970, \"imported\": true}\nClassification: deviation-classification.json; a=notation-only without pitch/rhythm impact; b=affects/may affect playback. Triage is not human explanation.\nSource/native: conversion-differences.json, 932 difference rows / 2234 exact event matches.\nSecond permitted encoding: no verified independent original encoding selected; comparison pending/unavailable.\nFirst/last source XML events above are machine reads, not a completed printed-scan comparison.\nPreview: ../../previews/mozart-rondo-alla-turca.mp3;30seconds stereo; main-checkout music-core; requested compression/loudnorm chain.\nGlobal import result: {\"bpm\": 60, \"key\": \"A minor\", \"timeSig\": [2, 4]}\nNative track timbres/mix: [{\"id\": \"midi-2-1\", \"name\": \"Acoustic Grand Piano\", \"preset\": \"piano\", \"pan\": 0}, {\"id\": \"midi-3-2\", \"name\": \"Acoustic Grand Piano\", \"preset\": \"piano\", \"pan\": 0}]\n\nPRINTED REFERENCE\nFile: IMSLP56321\nExact listing licence: Public Domain\nListing URL: https://imslp.org/wiki/Piano_Sonata_No.11_in_A_major,_K.331%2F300i_(Mozart,_Wolfgang_Amadeus)\nLocal scan: sources/mozart-rondo-alla-turca/scan.pdf\nScan download: None\nBibliographic listing: Complete Score (Preview) *#56321 - 1.79MB, 12 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 120017×⇩ - piupianissimo PDF scanned by PL-LZu piupianissimo (2010/2/17) Editor Series XX editors (exact editor not specified) Otto Goldschmidt (1829-1907)Joseph Joachim (1831-1907)Carl Reinecke (1824-1910)Ernst Rudorff (1840-1916)Paul Waldersee (1831-1906) Publisher. Info. Mozarts Werke, Serie XX:Sonaten und phantasien für das pianoforte, No.11 (pp.2-13 (118-129))Leipzig: Breitkopf & Härtel, 1878. Plate W.A.M. 331. Copyright Public Domain [tag/del] Misc. Notes Originally scanned at 300dpi grayscale, converted to 600dpi monochrome. Purchase Javascript is required for this feature.JGINITsearchbars['56321']={\"isbn\":{\"isbnarr\":[{\"text\":\"Dover vol. (reprint)\",\"isbn\":\"ASIN:0486292223\"}]}};\n\nCANDIDATES IN REQUIRED ORDER\nTier3 PDMX: https://musescore.com/score/445346\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[18]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/9/445346.json\", \"mxl\": \"./mxl/1/37/QmbPit26hQ7TsjCqYvdibaGZJ3rBBf4TWk1uxWLguWpvW5.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/3632791\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Rondo Alla Turca; measures=[156, 156]; parts=Flute, Piano\nPer-score licence facts: {\"metadata\": \"./metadata/9/3632791.json\", \"mxl\": \"./mxl/1/34/QmbNiSieLunq2WkNVvQu7LzPBBqN7dVheBAMWmVcB35AVR.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5301966\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[35]; parts=no name\nPer-score licence facts: {\"metadata\": \"./metadata/2/5301966.json\", \"mxl\": \"./mxl/7/39/QmPQMitaGzGvcaVjepEB42qdeo7ntvxkSt2Va2opYZrkU7.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5612913\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=ронда моцарта; measures=[65]; parts=Фортепиано\nPer-score licence facts: {\"metadata\": \"./metadata/8/5612913.json\", \"mxl\": \"./mxl/3/47/QmdUCBWVQcxH6VevEpQb7rLFVzz1o5SftcqZ2ZkwHzfTBq.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5892479\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Rondo Alla Christmas; measures=[129]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/8/5892479.json\", \"mxl\": \"./mxl/3/14/QmdC9xKhvGW15wyFLShASJARBVu5ion57jxek52Un9aSQQ.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5973877\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Rondo alla Turca; measures=[224, 224, 224, 224, 224, 224]; parts=B♭ Trumpet 1, B♭ Trumpet 2, Horn in F, Trombone, Euphonium, Tuba\nPer-score licence facts: {\"metadata\": \"./metadata/2/5973877.json\", \"mxl\": \"./mxl/3/33/QmdngFtShRs9bzJeTmc17Xw5DTVyjnoqkDMquP9qR9ZYVR.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5856885\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[99, 99, 99, 99]; parts=Alto Saxophone, Tenor Saxophone, Acoustic Bass, Drumset\nPer-score licence facts: {\"metadata\": \"./metadata/2/5856885.json\", \"mxl\": \"./mxl/12/8/QmU9iJus43X2qhWAtra8Rxy47VGpfNnkYG29ys7YXF6HBU.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5903705\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Rondo Alla Soviet; measures=[128]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/0/5903705.json\", \"mxl\": \"./mxl/12/27/QmUJqWdxB8pDAfXAYuwYx7Qz7g5d7nJBbKNsNP9sxA75P7.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/6007082\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[26]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/1/6007082.json\", \"mxl\": \"./mxl/9/13/QmRc72qvsdoJZcp9zVjKXy7qskvXtMCpxjhp59DreLwzv4.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/1064706\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Rondo; measures=[137, 137, 137, 137, 137, 137, 137, 137, 137, 137, 137, 137, 137, 137, 137]; parts=Flûte, Hautbois, Clarinette\nen La, Basson, Cor en Fa, Cymbale, Triangle, Tambourin, Caisse claire \npiccolo, Glockenspiel , Violons\nI, Violons\nII, Altos, Violoncelles, Contrebasses\nPer-score licence facts: {\"metadata\": \"./metadata/4/1064706.json\", \"mxl\": \"./mxl/4/51/QmeW7N3mCGaC417Xnf6jPLQKZebM9tdWxLWkGFmk2Bkw6B.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5744456\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Thème du 1er mouvement de la sonate K.331; measures=[16]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/4/5744456.json\", \"mxl\": \"./mxl/4/42/QmeswnMFsq7kKrfJU2KHcucQ55D1psa3djU7BiYUptXPPR.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5890181\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Turkish March ; measures=[103]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/7/5890181.json\", \"mxl\": \"./mxl/0/16/QmaDy1wZKQJisDP2X19NeopgNQMuxN4BbDg9zXxoWQJmUd.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5035364\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Alla Turca; measures=[102]; parts=Armonica\nPer-score licence facts: {\"metadata\": \"./metadata/2/5035364.json\", \"mxl\": \"./mxl/0/53/QmaXuF2UAsK9tVi2c4V6MDZLyUSjxUz8Bem5CLWXEFiPU6.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5882762\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Rondo Alla Chinese; measures=[137]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/7/5882762.json\", \"mxl\": \"./mxl/13/30/QmVLZ2Jnvo1tsruUusYHUhS6ntbVzJvZ1NhnaA2WMNtQTh.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/3095591\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/7/3095591.json\", \"mxl\": \"./mxl/13/30/QmVLEmudjUKepEMLLjydxRSBd5NiVDUVHEqkV6pcdmtvLq.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/1656921\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Rondo Alla Turca; measures=[145, 145]; parts=2 B♭ Cornets, Piano\nPer-score licence facts: {\"metadata\": \"./metadata/3/1656921.json\", \"mxl\": \"./mxl/6/40/QmNr84aLxPSZygBMaQfybtr7BfdUjsKhXs4sjwChMGPhsF.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/1050521\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=g; measures=[223]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/2/1050521.json\", \"mxl\": \"./mxl/6/21/QmNg5rJJQgdSBGEoDjricmzdDa5vtRdhXRYeAjJwMJi1RM.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5892493\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=Rondo Alla Christmas; measures=[129]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/9/5892493.json\", \"mxl\": \"./mxl/15/38/QmXqhLp2Jiu33snkhnm7EaH4g4cd1AqqMAH9d3jqsoXjEg.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier4 Mutopia: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=108\nLicence text: Public Domain; licence URL: https://www.mutopiaproject.org/legal.html#publicdomain\nDecision: chosen after higher-priority sources were unavailable: exact Public Domain entry and LilyPond header checked; original work/instrumentation; no manual note edits\nTier5 IMSLP printed scan / OMR: https://imslp.org/wiki/Piano_Sonata_No.11_in_A_major,_K.331%2F300i_(Mozart,_Wolfgang_Amadeus)\nLicence text: Public Domain; licence URL: https://imslp.org/wiki/Piano_Sonata_No.11_in_A_major,_K.331%2F300i_(Mozart,_Wolfgang_Amadeus)\nDecision: selected as printed reference; musical section and note comparison remain to be completed\n",
+  "encoding": {
+    "batch": "top200",
+    "score": "top200/mozart-rondo-alla-turca.gladmusic",
+    "input": null,
+    "method": "ready machine-readable encoding; no OMR"
+  },
+  "review": {
+    "ownerDecision": "2026-10-26",
+    "batch": "top200",
+    "status": "pending",
+    "scoreIssues": [],
+    "deviations": [
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "what": "GM Acoustic Grand Piano mapped to piano"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 5,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 5,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 5,
+        "what": "end moved by 13.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 5,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 5,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 5,
+        "what": "end moved by 12.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 5,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 6,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 6,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 6,
+        "what": "end moved by 13.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 6,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 6,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 6,
+        "what": "end moved by 12.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 6,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 7,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 7,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 7,
+        "what": "end moved by 13.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 7,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 7,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 7,
+        "what": "end moved by 12.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 7,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 13,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 13,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 13,
+        "what": "end moved by 13.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 13,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 13,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 13,
+        "what": "end moved by 12.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 13,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 14,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 14,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 14,
+        "what": "end moved by 13.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 14,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 14,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 14,
+        "what": "end moved by 12.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 14,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 15,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 15,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 15,
+        "what": "end moved by 13.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 15,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 15,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 15,
+        "what": "end moved by 12.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 15,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      { "kind": "approximated", "part": "Track 2", "measure": 32, "what": "end moved by 6 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 32,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 32,
+        "what": "onset moved by 6 ticks"
+      },
+      { "kind": "approximated", "part": "Track 2", "measure": 32, "what": "end moved by 12 ticks" },
+      { "kind": "approximated", "part": "Track 2", "measure": 48, "what": "end moved by 6 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 48,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 48,
+        "what": "onset moved by 6 ticks"
+      },
+      { "kind": "approximated", "part": "Track 2", "measure": 48, "what": "end moved by 12 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 133,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 133,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 133,
+        "what": "end moved by 13.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 133,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 133,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 133,
+        "what": "end moved by 12.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 133,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 134,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 134,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 134,
+        "what": "end moved by 13.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 134,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 134,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 134,
+        "what": "end moved by 12.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 134,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 135,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 135,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 135,
+        "what": "end moved by 13.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 135,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 135,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 135,
+        "what": "end moved by 12.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 135,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 141,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 141,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 141,
+        "what": "end moved by 13.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 141,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 141,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 141,
+        "what": "end moved by 12.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 141,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 142,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 142,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 142,
+        "what": "end moved by 13.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 142,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 142,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 142,
+        "what": "end moved by 12.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 142,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 143,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 143,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 143,
+        "what": "end moved by 13.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 143,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 143,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 143,
+        "what": "end moved by 12.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 143,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      { "kind": "approximated", "part": "Track 2", "measure": 160, "what": "end moved by 6 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 160,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 160,
+        "what": "onset moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 160,
+        "what": "end moved by 12 ticks"
+      },
+      { "kind": "approximated", "part": "Track 2", "measure": 176, "what": "end moved by 6 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 176,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 176,
+        "what": "onset moved by 6 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 176,
+        "what": "end moved by 12 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 184,
+        "what": "end moved by 3.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 184,
+        "what": "end moved by 3.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 184,
+        "what": "onset moved by 3.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 184,
+        "what": "end moved by 0.125 ticks"
+      },
+      { "kind": "approximated", "part": "Track 2", "measure": 188, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "Track 2", "measure": 188, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "Track 2", "measure": 188, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "Track 2", "measure": 188, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "Track 2", "measure": 188, "what": "end moved by 6 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 189,
+        "what": "end moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 189,
+        "what": "end moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 189,
+        "what": "end moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 189,
+        "what": "onset moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 189,
+        "what": "end moved by 0.125 ticks"
+      },
+      { "kind": "approximated", "part": "Track 2", "measure": 190, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "Track 2", "measure": 190, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "Track 2", "measure": 190, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 190,
+        "what": "onset moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 190,
+        "what": "end moved by 0.125 ticks"
+      },
+      { "kind": "approximated", "part": "Track 2", "measure": 190, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "Track 2", "measure": 190, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "Track 2", "measure": 190, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 190,
+        "what": "onset moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 190,
+        "what": "end moved by 0.125 ticks"
+      },
+      { "kind": "approximated", "part": "Track 2", "measure": 190, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "Track 2", "measure": 190, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "Track 2", "measure": 190, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 190,
+        "what": "onset moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 190,
+        "what": "end moved by 0.125 ticks"
+      },
+      { "kind": "approximated", "part": "Track 2", "measure": 190, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "Track 2", "measure": 190, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "Track 2", "measure": 190, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "Track 2", "measure": 194, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "Track 2", "measure": 194, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "Track 2", "measure": 194, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "Track 2", "measure": 194, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "Track 2", "measure": 194, "what": "end moved by 6 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 195,
+        "what": "end moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 195,
+        "what": "end moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 195,
+        "what": "end moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 195,
+        "what": "onset moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 195,
+        "what": "end moved by 0.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 196,
+        "what": "onset moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 196,
+        "what": "end moved by 0.125 ticks"
+      },
+      { "kind": "approximated", "part": "Track 2", "measure": 197, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "Track 2", "measure": 197, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "Track 2", "measure": 197, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 197,
+        "what": "onset moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 197,
+        "what": "end moved by 0.125 ticks"
+      },
+      { "kind": "approximated", "part": "Track 2", "measure": 197, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "Track 2", "measure": 197, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "Track 2", "measure": 197, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 197,
+        "what": "onset moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 197,
+        "what": "end moved by 0.125 ticks"
+      },
+      { "kind": "approximated", "part": "Track 2", "measure": 197, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "Track 2", "measure": 197, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "Track 2", "measure": 197, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 197,
+        "what": "onset moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 197,
+        "what": "end moved by 0.125 ticks"
+      },
+      { "kind": "approximated", "part": "Track 2", "measure": 197, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "Track 2", "measure": 197, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "Track 2", "measure": 197, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 198,
+        "what": "end moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 198,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 198,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 198,
+        "what": "end moved by 13.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 198,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 198,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 198,
+        "what": "end moved by 12.125 ticks"
+      },
+      { "kind": "approximated", "part": "Track 2", "measure": 198, "what": "end moved by 6 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 198,
+        "what": "end moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 198,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 198,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 198,
+        "what": "end moved by 13.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 198,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 198,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 198,
+        "what": "end moved by 12.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 199,
+        "what": "end moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 199,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 199,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 199,
+        "what": "end moved by 13.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 199,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 199,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 199,
+        "what": "end moved by 12.125 ticks"
+      },
+      { "kind": "approximated", "part": "Track 2", "measure": 201, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "Track 2", "measure": 201, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "Track 2", "measure": 201, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "Track 2", "measure": 201, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "Track 2", "measure": 201, "what": "end moved by 6 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 202,
+        "what": "end moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 202,
+        "what": "onset moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 202,
+        "what": "end moved by 0.125 ticks"
+      },
+      { "kind": "approximated", "part": "Track 2", "measure": 203, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 203,
+        "what": "onset moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 203,
+        "what": "end moved by 0.125 ticks"
+      },
+      { "kind": "approximated", "part": "Track 2", "measure": 203, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 203,
+        "what": "onset moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 203,
+        "what": "end moved by 0.125 ticks"
+      },
+      { "kind": "approximated", "part": "Track 2", "measure": 203, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 203,
+        "what": "onset moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 203,
+        "what": "end moved by 0.125 ticks"
+      },
+      { "kind": "approximated", "part": "Track 2", "measure": 203, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "Track 2", "measure": 207, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "Track 2", "measure": 207, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "Track 2", "measure": 207, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "Track 2", "measure": 207, "what": "end moved by 6 ticks" },
+      { "kind": "approximated", "part": "Track 2", "measure": 207, "what": "end moved by 6 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 208,
+        "what": "end moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 208,
+        "what": "end moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 208,
+        "what": "end moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 208,
+        "what": "onset moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 208,
+        "what": "end moved by 0.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 209,
+        "what": "onset moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 209,
+        "what": "end moved by 0.125 ticks"
+      },
+      { "kind": "approximated", "part": "Track 2", "measure": 210, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "Track 2", "measure": 210, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "Track 2", "measure": 210, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 210,
+        "what": "onset moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 210,
+        "what": "end moved by 0.125 ticks"
+      },
+      { "kind": "approximated", "part": "Track 2", "measure": 210, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "Track 2", "measure": 210, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "Track 2", "measure": 210, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 210,
+        "what": "onset moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 210,
+        "what": "end moved by 0.125 ticks"
+      },
+      { "kind": "approximated", "part": "Track 2", "measure": 210, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "Track 2", "measure": 210, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "Track 2", "measure": 210, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 210,
+        "what": "onset moved by 2.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 2",
+        "measure": 210,
+        "what": "end moved by 0.125 ticks"
+      },
+      { "kind": "approximated", "part": "Track 2", "measure": 210, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "Track 2", "measure": 210, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "Track 2", "measure": 210, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "what": "GM Acoustic Grand Piano mapped to piano"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 49,
+        "what": "onset moved by 3.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 49,
+        "what": "end moved by 2.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 49,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 49,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 49,
+        "what": "end moved by 13.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 49,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 49,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 49,
+        "what": "end moved by 12.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 49,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      { "kind": "approximated", "part": "Track 3", "measure": 50, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "Track 3", "measure": 50, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 50,
+        "what": "onset moved by 3.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 50,
+        "what": "end moved by 2.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 50,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 50,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 50,
+        "what": "end moved by 13.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 50,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 50,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 50,
+        "what": "end moved by 12.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 50,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      { "kind": "approximated", "part": "Track 3", "measure": 51, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "Track 3", "measure": 51, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 51,
+        "what": "onset moved by 3.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 51,
+        "what": "end moved by 2.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 51,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 51,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 51,
+        "what": "end moved by 9.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 51,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 51,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 51,
+        "what": "end moved by 8.125 ticks"
+      },
+      { "kind": "approximated", "part": "Track 3", "measure": 51, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "Track 3", "measure": 51, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 51,
+        "what": "onset moved by 3.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 51,
+        "what": "end moved by 2.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 51,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 51,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 51,
+        "what": "end moved by 9.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 51,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 51,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 51,
+        "what": "end moved by 8.125 ticks"
+      },
+      { "kind": "approximated", "part": "Track 3", "measure": 52, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "Track 3", "measure": 52, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 52,
+        "what": "onset moved by 3.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 52,
+        "what": "end moved by 2.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 52,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 52,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 52,
+        "what": "end moved by 13.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 52,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 52,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 52,
+        "what": "end moved by 12.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 52,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      { "kind": "approximated", "part": "Track 3", "measure": 53, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "Track 3", "measure": 53, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 53,
+        "what": "onset moved by 3.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 53,
+        "what": "end moved by 2.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 53,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 53,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 53,
+        "what": "end moved by 13.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 53,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 53,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 53,
+        "what": "end moved by 12.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 53,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      { "kind": "approximated", "part": "Track 3", "measure": 54, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "Track 3", "measure": 54, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 54,
+        "what": "onset moved by 3.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 54,
+        "what": "end moved by 2.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 54,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 54,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 54,
+        "what": "end moved by 13.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 54,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 54,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 54,
+        "what": "end moved by 12.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 54,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      { "kind": "approximated", "part": "Track 3", "measure": 55, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "Track 3", "measure": 55, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 55,
+        "what": "onset moved by 3.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 55,
+        "what": "end moved by 2.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 55,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 55,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 55,
+        "what": "end moved by 9.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 55,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 55,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 55,
+        "what": "end moved by 8.125 ticks"
+      },
+      { "kind": "approximated", "part": "Track 3", "measure": 55, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "Track 3", "measure": 55, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 55,
+        "what": "onset moved by 3.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 55,
+        "what": "end moved by 2.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 55,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 55,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 55,
+        "what": "end moved by 13.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 55,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 55,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 55,
+        "what": "end moved by 12.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 56,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 57,
+        "what": "onset moved by 3.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 57,
+        "what": "end moved by 2.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 57,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 57,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 57,
+        "what": "end moved by 13.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 57,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 57,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 57,
+        "what": "end moved by 12.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 57,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      { "kind": "approximated", "part": "Track 3", "measure": 58, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "Track 3", "measure": 58, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 58,
+        "what": "onset moved by 3.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 58,
+        "what": "end moved by 2.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 58,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 58,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 58,
+        "what": "end moved by 13.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 58,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 58,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 58,
+        "what": "end moved by 12.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 58,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      { "kind": "approximated", "part": "Track 3", "measure": 59, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "Track 3", "measure": 59, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 59,
+        "what": "onset moved by 3.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 59,
+        "what": "end moved by 2.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 59,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 59,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 59,
+        "what": "end moved by 9.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 59,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 59,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 59,
+        "what": "end moved by 8.125 ticks"
+      },
+      { "kind": "approximated", "part": "Track 3", "measure": 59, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "Track 3", "measure": 59, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 59,
+        "what": "onset moved by 3.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 59,
+        "what": "end moved by 2.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 59,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 59,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 59,
+        "what": "end moved by 9.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 59,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 59,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 59,
+        "what": "end moved by 8.125 ticks"
+      },
+      { "kind": "approximated", "part": "Track 3", "measure": 60, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "Track 3", "measure": 60, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 60,
+        "what": "onset moved by 3.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 60,
+        "what": "end moved by 2.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 60,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 60,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 60,
+        "what": "end moved by 13.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 60,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 60,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 60,
+        "what": "end moved by 12.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 60,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      { "kind": "approximated", "part": "Track 3", "measure": 61, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "Track 3", "measure": 61, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 61,
+        "what": "onset moved by 3.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 61,
+        "what": "end moved by 2.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 61,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 61,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 61,
+        "what": "end moved by 13.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 61,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 61,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 61,
+        "what": "end moved by 12.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 61,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      { "kind": "approximated", "part": "Track 3", "measure": 62, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "Track 3", "measure": 62, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 62,
+        "what": "onset moved by 3.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 62,
+        "what": "end moved by 2.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 62,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 62,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 62,
+        "what": "end moved by 13.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 62,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 62,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 62,
+        "what": "end moved by 12.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 62,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      { "kind": "approximated", "part": "Track 3", "measure": 63, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "Track 3", "measure": 63, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 63,
+        "what": "onset moved by 3.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 63,
+        "what": "end moved by 2.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 63,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 63,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 63,
+        "what": "end moved by 9.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 63,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 63,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 63,
+        "what": "end moved by 8.125 ticks"
+      },
+      { "kind": "approximated", "part": "Track 3", "measure": 63, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "Track 3", "measure": 63, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 63,
+        "what": "onset moved by 3.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 63,
+        "what": "end moved by 2.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 63,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 63,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 63,
+        "what": "end moved by 13.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 63,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 63,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 63,
+        "what": "end moved by 12.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 64,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 113,
+        "what": "onset moved by 3.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 113,
+        "what": "end moved by 2.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 113,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 113,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 113,
+        "what": "end moved by 13.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 113,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 113,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 113,
+        "what": "end moved by 12.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 113,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      { "kind": "approximated", "part": "Track 3", "measure": 114, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "Track 3", "measure": 114, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 114,
+        "what": "onset moved by 3.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 114,
+        "what": "end moved by 2.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 114,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 114,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 114,
+        "what": "end moved by 13.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 114,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 114,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 114,
+        "what": "end moved by 12.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 114,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      { "kind": "approximated", "part": "Track 3", "measure": 115, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "Track 3", "measure": 115, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 115,
+        "what": "onset moved by 3.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 115,
+        "what": "end moved by 2.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 115,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 115,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 115,
+        "what": "end moved by 9.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 115,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 115,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 115,
+        "what": "end moved by 8.125 ticks"
+      },
+      { "kind": "approximated", "part": "Track 3", "measure": 115, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "Track 3", "measure": 115, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 115,
+        "what": "onset moved by 3.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 115,
+        "what": "end moved by 2.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 115,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 115,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 115,
+        "what": "end moved by 9.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 115,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 115,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 115,
+        "what": "end moved by 8.125 ticks"
+      },
+      { "kind": "approximated", "part": "Track 3", "measure": 116, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "Track 3", "measure": 116, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 116,
+        "what": "onset moved by 3.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 116,
+        "what": "end moved by 2.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 116,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 116,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 116,
+        "what": "end moved by 13.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 116,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 116,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 116,
+        "what": "end moved by 12.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 116,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      { "kind": "approximated", "part": "Track 3", "measure": 117, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "Track 3", "measure": 117, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 117,
+        "what": "onset moved by 3.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 117,
+        "what": "end moved by 2.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 117,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 117,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 117,
+        "what": "end moved by 13.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 117,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 117,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 117,
+        "what": "end moved by 12.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 117,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      { "kind": "approximated", "part": "Track 3", "measure": 118, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "Track 3", "measure": 118, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 118,
+        "what": "onset moved by 3.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 118,
+        "what": "end moved by 2.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 118,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 118,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 118,
+        "what": "end moved by 13.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 118,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 118,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 118,
+        "what": "end moved by 12.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 118,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      { "kind": "approximated", "part": "Track 3", "measure": 119, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "Track 3", "measure": 119, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 119,
+        "what": "onset moved by 3.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 119,
+        "what": "end moved by 2.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 119,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 119,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 119,
+        "what": "end moved by 9.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 119,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 119,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 119,
+        "what": "end moved by 8.125 ticks"
+      },
+      { "kind": "approximated", "part": "Track 3", "measure": 119, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "Track 3", "measure": 119, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 119,
+        "what": "onset moved by 3.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 119,
+        "what": "end moved by 2.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 119,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 119,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 119,
+        "what": "end moved by 13.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 119,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 119,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 119,
+        "what": "end moved by 12.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 120,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 121,
+        "what": "onset moved by 3.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 121,
+        "what": "end moved by 2.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 121,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 121,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 121,
+        "what": "end moved by 13.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 121,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 121,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 121,
+        "what": "end moved by 12.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 121,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      { "kind": "approximated", "part": "Track 3", "measure": 122, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "Track 3", "measure": 122, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 122,
+        "what": "onset moved by 3.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 122,
+        "what": "end moved by 2.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 122,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 122,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 122,
+        "what": "end moved by 13.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 122,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 122,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 122,
+        "what": "end moved by 12.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 122,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      { "kind": "approximated", "part": "Track 3", "measure": 123, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "Track 3", "measure": 123, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 123,
+        "what": "onset moved by 3.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 123,
+        "what": "end moved by 2.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 123,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 123,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 123,
+        "what": "end moved by 9.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 123,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 123,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 123,
+        "what": "end moved by 8.125 ticks"
+      },
+      { "kind": "approximated", "part": "Track 3", "measure": 123, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "Track 3", "measure": 123, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 123,
+        "what": "onset moved by 3.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 123,
+        "what": "end moved by 2.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 123,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 123,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 123,
+        "what": "end moved by 9.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 123,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 123,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 123,
+        "what": "end moved by 8.125 ticks"
+      },
+      { "kind": "approximated", "part": "Track 3", "measure": 124, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "Track 3", "measure": 124, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 124,
+        "what": "onset moved by 3.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 124,
+        "what": "end moved by 2.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 124,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 124,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 124,
+        "what": "end moved by 13.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 124,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 124,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 124,
+        "what": "end moved by 12.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 124,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      { "kind": "approximated", "part": "Track 3", "measure": 125, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "Track 3", "measure": 125, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 125,
+        "what": "onset moved by 3.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 125,
+        "what": "end moved by 2.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 125,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 125,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 125,
+        "what": "end moved by 13.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 125,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 125,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 125,
+        "what": "end moved by 12.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 125,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      { "kind": "approximated", "part": "Track 3", "measure": 126, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "Track 3", "measure": 126, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 126,
+        "what": "onset moved by 3.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 126,
+        "what": "end moved by 2.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 126,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 126,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 126,
+        "what": "end moved by 13.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 126,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 126,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 126,
+        "what": "end moved by 12.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 126,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      { "kind": "approximated", "part": "Track 3", "measure": 127, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "Track 3", "measure": 127, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 127,
+        "what": "onset moved by 3.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 127,
+        "what": "end moved by 2.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 127,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 127,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 127,
+        "what": "end moved by 9.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 127,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 127,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 127,
+        "what": "end moved by 8.125 ticks"
+      },
+      { "kind": "approximated", "part": "Track 3", "measure": 127, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "Track 3", "measure": 127, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 127,
+        "what": "onset moved by 3.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 127,
+        "what": "end moved by 2.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 127,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 127,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 127,
+        "what": "end moved by 13.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 127,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 127,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 127,
+        "what": "end moved by 12.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 128,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 177,
+        "what": "onset moved by 3.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 177,
+        "what": "end moved by 2.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 177,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 177,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 177,
+        "what": "end moved by 13.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 177,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 177,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 177,
+        "what": "end moved by 12.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 177,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      { "kind": "approximated", "part": "Track 3", "measure": 178, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "Track 3", "measure": 178, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 178,
+        "what": "onset moved by 3.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 178,
+        "what": "end moved by 2.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 178,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 178,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 178,
+        "what": "end moved by 13.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 178,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 178,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 178,
+        "what": "end moved by 12.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 178,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      { "kind": "approximated", "part": "Track 3", "measure": 179, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "Track 3", "measure": 179, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 179,
+        "what": "onset moved by 3.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 179,
+        "what": "end moved by 2.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 179,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 179,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 179,
+        "what": "end moved by 9.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 179,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 179,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 179,
+        "what": "end moved by 8.125 ticks"
+      },
+      { "kind": "approximated", "part": "Track 3", "measure": 179, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "Track 3", "measure": 179, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 179,
+        "what": "onset moved by 3.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 179,
+        "what": "end moved by 2.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 179,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 179,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 179,
+        "what": "end moved by 9.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 179,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 179,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 179,
+        "what": "end moved by 8.125 ticks"
+      },
+      { "kind": "approximated", "part": "Track 3", "measure": 180, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "Track 3", "measure": 180, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 180,
+        "what": "onset moved by 3.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 180,
+        "what": "end moved by 2.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 180,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 180,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 180,
+        "what": "end moved by 13.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 180,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 180,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 180,
+        "what": "end moved by 12.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 180,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      { "kind": "approximated", "part": "Track 3", "measure": 181, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "Track 3", "measure": 181, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 181,
+        "what": "onset moved by 3.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 181,
+        "what": "end moved by 2.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 181,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 181,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 181,
+        "what": "end moved by 13.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 181,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 181,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 181,
+        "what": "end moved by 12.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 181,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      { "kind": "approximated", "part": "Track 3", "measure": 182, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "Track 3", "measure": 182, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 182,
+        "what": "onset moved by 3.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 182,
+        "what": "end moved by 2.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 182,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 182,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 182,
+        "what": "end moved by 13.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 182,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 182,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 182,
+        "what": "end moved by 12.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 182,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      { "kind": "approximated", "part": "Track 3", "measure": 183, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "Track 3", "measure": 183, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 183,
+        "what": "onset moved by 3.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 183,
+        "what": "end moved by 2.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 183,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 183,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 183,
+        "what": "end moved by 9.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 183,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 183,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 183,
+        "what": "end moved by 8.125 ticks"
+      },
+      { "kind": "approximated", "part": "Track 3", "measure": 183, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "Track 3", "measure": 183, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 183,
+        "what": "onset moved by 3.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 183,
+        "what": "end moved by 2.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 183,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 183,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 183,
+        "what": "end moved by 13.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 183,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 183,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 183,
+        "what": "end moved by 12.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 184,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 184,
+        "what": "end moved by 3.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 184,
+        "what": "onset moved by 3.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 184,
+        "what": "end moved by 2.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 184,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 184,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 184,
+        "what": "end moved by 13.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 184,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 184,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 184,
+        "what": "end moved by 12.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 185,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      { "kind": "approximated", "part": "Track 3", "measure": 185, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "Track 3", "measure": 185, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 185,
+        "what": "onset moved by 3.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 185,
+        "what": "end moved by 2.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 185,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 185,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 185,
+        "what": "end moved by 13.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 185,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 185,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 185,
+        "what": "end moved by 12.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 186,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      { "kind": "approximated", "part": "Track 3", "measure": 186, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "Track 3", "measure": 186, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 186,
+        "what": "onset moved by 3.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 186,
+        "what": "end moved by 2.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 186,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 186,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 186,
+        "what": "end moved by 13.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 186,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 186,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 186,
+        "what": "end moved by 12.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 187,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      { "kind": "approximated", "part": "Track 3", "measure": 187, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "Track 3", "measure": 187, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 187,
+        "what": "onset moved by 3.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 187,
+        "what": "end moved by 2.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 187,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 187,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 187,
+        "what": "end moved by 13.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 187,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 187,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 187,
+        "what": "end moved by 12.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 188,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      { "kind": "approximated", "part": "Track 3", "measure": 188, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "Track 3", "measure": 188, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 188,
+        "what": "onset moved by 3.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 188,
+        "what": "end moved by 2.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 188,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 188,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 188,
+        "what": "end moved by 13.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 188,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 188,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 188,
+        "what": "end moved by 12.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 189,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      { "kind": "approximated", "part": "Track 3", "measure": 189, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "Track 3", "measure": 189, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 189,
+        "what": "onset moved by 3.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 189,
+        "what": "end moved by 2.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 189,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 189,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 189,
+        "what": "end moved by 13.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 189,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 189,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 189,
+        "what": "end moved by 12.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 190,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      { "kind": "approximated", "part": "Track 3", "measure": 190, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "Track 3", "measure": 190, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 190,
+        "what": "onset moved by 3.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 190,
+        "what": "end moved by 2.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 190,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 190,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 190,
+        "what": "end moved by 13.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 190,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 190,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 190,
+        "what": "end moved by 12.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 191,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      { "kind": "approximated", "part": "Track 3", "measure": 191, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "Track 3", "measure": 191, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 191,
+        "what": "onset moved by 3.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 191,
+        "what": "end moved by 2.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 191,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 191,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 191,
+        "what": "end moved by 13.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 191,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 191,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 191,
+        "what": "end moved by 12.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 192,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      { "kind": "approximated", "part": "Track 3", "measure": 192, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "Track 3", "measure": 192, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 192,
+        "what": "onset moved by 3.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 192,
+        "what": "end moved by 2.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 192,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 192,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 192,
+        "what": "end moved by 13.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 192,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 192,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 192,
+        "what": "end moved by 12.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 193,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      { "kind": "approximated", "part": "Track 3", "measure": 193, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "Track 3", "measure": 193, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 193,
+        "what": "onset moved by 3.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 193,
+        "what": "end moved by 2.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 193,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 193,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 193,
+        "what": "end moved by 13.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 193,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 193,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 193,
+        "what": "end moved by 12.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 194,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      { "kind": "approximated", "part": "Track 3", "measure": 194, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "Track 3", "measure": 194, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 194,
+        "what": "onset moved by 3.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 194,
+        "what": "end moved by 2.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 194,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 194,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 194,
+        "what": "end moved by 13.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 194,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 194,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 194,
+        "what": "end moved by 12.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 195,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      { "kind": "approximated", "part": "Track 3", "measure": 195, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "Track 3", "measure": 195, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 195,
+        "what": "onset moved by 3.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 195,
+        "what": "end moved by 2.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 195,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 195,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 195,
+        "what": "end moved by 13.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 195,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 195,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 195,
+        "what": "end moved by 12.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 196,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      { "kind": "approximated", "part": "Track 3", "measure": 196, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "Track 3", "measure": 196, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 196,
+        "what": "onset moved by 3.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 196,
+        "what": "end moved by 2.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 196,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 196,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 196,
+        "what": "end moved by 13.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 196,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 196,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 196,
+        "what": "end moved by 12.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 197,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 204,
+        "what": "end moved by 4.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 204,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 204,
+        "what": "onset moved by 4.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 204,
+        "what": "end moved by 14.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 204,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 204,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 204,
+        "what": "end moved by 13.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 204,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 204,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 204,
+        "what": "end moved by 12.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 205,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      { "kind": "approximated", "part": "Track 3", "measure": 205, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "Track 3", "measure": 205, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 205,
+        "what": "onset moved by 3.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 205,
+        "what": "end moved by 2.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 205,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 205,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 205,
+        "what": "end moved by 13.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 205,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 205,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 205,
+        "what": "end moved by 12.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 206,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      { "kind": "approximated", "part": "Track 3", "measure": 206, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "Track 3", "measure": 206, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 206,
+        "what": "onset moved by 3.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 206,
+        "what": "end moved by 2.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 206,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 206,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 206,
+        "what": "end moved by 13.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 206,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 206,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 206,
+        "what": "end moved by 12.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 207,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      { "kind": "approximated", "part": "Track 3", "measure": 207, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "Track 3", "measure": 207, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 207,
+        "what": "onset moved by 3.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 207,
+        "what": "end moved by 2.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 207,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 207,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 207,
+        "what": "end moved by 13.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 207,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 207,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 207,
+        "what": "end moved by 12.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 208,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      { "kind": "approximated", "part": "Track 3", "measure": 208, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "Track 3", "measure": 208, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 208,
+        "what": "onset moved by 3.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 208,
+        "what": "end moved by 2.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 208,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 208,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 208,
+        "what": "end moved by 13.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 208,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 208,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 208,
+        "what": "end moved by 12.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 209,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      { "kind": "approximated", "part": "Track 3", "measure": 209, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "Track 3", "measure": 209, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 209,
+        "what": "onset moved by 3.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 209,
+        "what": "end moved by 2.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 209,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 209,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 209,
+        "what": "end moved by 13.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 209,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 209,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 209,
+        "what": "end moved by 12.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 210,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      { "kind": "approximated", "part": "Track 3", "measure": 210, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "Track 3", "measure": 210, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 210,
+        "what": "onset moved by 3.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 210,
+        "what": "end moved by 2.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 210,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 210,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 210,
+        "what": "end moved by 13.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 210,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 210,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 210,
+        "what": "end moved by 12.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 211,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      { "kind": "approximated", "part": "Track 3", "measure": 211, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "Track 3", "measure": 211, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 211,
+        "what": "onset moved by 3.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 211,
+        "what": "end moved by 2.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 211,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 211,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 211,
+        "what": "end moved by 13.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 211,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 211,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 211,
+        "what": "end moved by 12.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 212,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      { "kind": "approximated", "part": "Track 3", "measure": 212, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "Track 3", "measure": 212, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 212,
+        "what": "onset moved by 3.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 212,
+        "what": "end moved by 2.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 212,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 212,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 212,
+        "what": "end moved by 13.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 212,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 212,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 212,
+        "what": "end moved by 12.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 213,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      { "kind": "approximated", "part": "Track 3", "measure": 213, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "Track 3", "measure": 213, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 213,
+        "what": "onset moved by 3.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 213,
+        "what": "end moved by 2.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 213,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 213,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 213,
+        "what": "end moved by 9.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 213,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 213,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 213,
+        "what": "end moved by 8.125 ticks"
+      },
+      { "kind": "approximated", "part": "Track 3", "measure": 214, "what": "end moved by 4 ticks" },
+      { "kind": "approximated", "part": "Track 3", "measure": 214, "what": "end moved by 4 ticks" },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 214,
+        "what": "onset moved by 3.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 214,
+        "what": "end moved by 2.875 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 214,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 214,
+        "what": "onset moved by 2.75 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 214,
+        "what": "end moved by 13.5 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 214,
+        "what": "collapsed note duration extended to one grid step"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 214,
+        "what": "onset moved by 1.375 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 214,
+        "what": "end moved by 12.125 ticks"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 214,
+        "what": "chord velocities differ; highest velocity used for the stem"
+      },
+      {
+        "kind": "dropped",
+        "part": "Rondo Alla Turca",
+        "measure": 1,
+        "what": "MIDI meta event 0x1 is not represented"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 49,
+        "what": "multiple key changes in one bar; last change used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 129,
+        "what": "multiple key changes in one bar; last change used"
+      },
+      {
+        "kind": "approximated",
+        "part": "Track 3",
+        "measure": 177,
+        "what": "multiple key changes in one bar; last change used"
+      }
+    ]
+  },
+  "presentation": [
+    {
+      "field": "title",
+      "from": "Piano Sonata No.11, K.331 — III Rondo alla turca · NEEDS REVIEW",
+      "to": "Rondo alla turca — Piano Sonata No. 11, K. 331, III"
+    },
+    { "field": "composer", "from": null, "to": "Wolfgang Amadeus Mozart" },
+    {
+      "track": "midi-2-1",
+      "from": "Acoustic Grand Piano",
+      "to": "Right hand",
+      "date": "2026-11-02",
+      "what": "track named by its part: the MIDI tracks carry the General MIDI program name; they are the two staves of the piano part; notes, preset and mix unchanged (owner rule, 2026-11-02)"
+    },
+    {
+      "track": "midi-3-2",
+      "from": "Acoustic Grand Piano",
+      "to": "Left hand",
+      "date": "2026-11-02",
+      "what": "track named by its part: the MIDI tracks carry the General MIDI program name; they are the two staves of the piano part; notes, preset and mix unchanged (owner rule, 2026-11-02)"
+    }
+  ]
+}

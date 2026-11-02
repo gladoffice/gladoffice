@@ -1,0 +1,494 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "It Came upon the Midnight Clear (CAROL)",
+  "composer": "Richard Storrs Willis",
+  "composerDeath": "1900-05-10",
+  "firstPublicationYear": null,
+  "pd": {
+    "owner_death_cutoff": 1955,
+    "owner_publication_cutoff": 1930,
+    "provisional_eligible": true,
+    "verified": true,
+    "reference_urls": [
+      "https://imslp.org/wiki/It_Came_Upon_a_Midnight_Clear_(Willis,_Richard_Storrs)",
+      "https://imslp.org/wiki/Category:Willis,_Richard_Storrs",
+      "https://www.loc.gov/collections/american-sheet-music-1820-to-1860/articles-and-essays/greatest-hits-1820-60-variety-music-cavalcade/1850-to-1860/"
+    ],
+    "composer_source_url": "https://imslp.org/wiki/Category:Willis,_Richard_Storrs",
+    "composer_death_verified": true,
+    "publication_statement": "Library of Congress includes this carol in its 1850–1860 historical sheet-music catalogue. The 1860 upper bound is an inference from that dated catalogue section; exact first publication year remains unverified.",
+    "publication_verified": true,
+    "other_contributors": [
+      {
+        "name": "Edmund Hamilton Sears",
+        "death_year": 1876,
+        "role": "text",
+        "verification": "bibliographic attribution; source-specific role and dates require final human review"
+      }
+    ],
+    "draft_first_publication_year": 1850,
+    "published_by_year": 1860,
+    "publication_cutoff_inclusive": true,
+    "owner_rule_recheck_2026_10_24": {
+      "publication_year_or_upper_bound": 1860,
+      "publication_pass": true,
+      "composer_death_pass": true,
+      "contributors_require_separate_review": true
+    }
+  },
+  "period": "folk-traditional",
+  "source": {
+    "url": "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1231",
+    "license": "public-domain",
+    "edition": "www.cyberhymnal.org; Mutopia Mutopia-2008/01/13-1231; Voice (SATB)"
+  },
+  "credits": [
+    "Richard Storrs Willis",
+    "www.cyberhymnal.org; Mutopia Mutopia-2008/01/13-1231; Voice (SATB)",
+    "https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1231"
+  ],
+  "sourceRecord": "It Came upon the Midnight Clear (CAROL)\nComposer: Richard Storrs Willis\nComposer dates: 1819-02-10 – 1900-05-10\nOwner date rule: death at least70years ago; first publication1930 or earlier (inclusive).\nFirst publication: None; documented publication upper bound: 1860\nPublication statement: Library of Congress includes this carol in its 1850–1860 historical sheet-music catalogue. The 1860 upper bound is an inference from that dated catalogue section; exact first publication year remains unverified.\nDate recheck: {\"publication_year_or_upper_bound\": 1860, \"publication_pass\": true, \"composer_death_pass\": true, \"contributors_require_separate_review\": true}\nReferences: https://imslp.org/wiki/It_Came_Upon_a_Midnight_Clear_(Willis,_Richard_Storrs), https://imslp.org/wiki/Category:Willis,_Richard_Storrs, https://www.loc.gov/collections/american-sheet-music-1820-to-1860/articles-and-essays/greatest-hits-1820-60-variety-music-cavalcade/1850-to-1860/\n\nSTATUS: needs review — 3 unexplained importer deviations; source/native comparison 0 difference rows; printed-score and human review incomplete.\n\nCHOSEN INPUT\nInput: sources/willis-midnight-clear/willis-midnight-clear.mid\nEncoding licence text: Public Domain\nLicence URL: https://www.mutopiaproject.org/legal.html#publicdomain\nSource URL: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1231\nEdition: www.cyberhymnal.org; Mutopia Mutopia-2008/01/13-1231; Voice (SATB)\nSelection: complete individual piece\nNotes originate only from this programmatically converted file. No manual note/bar/tempo correction.\n\nCONVERSION / PLAYBACK\nImported measures: 16\nMain importer report: import-report.jsonl; all 3 entries remain unexplained.\nCategory counts: {\"a\": 1, \"b\": 2, \"total\": 3, \"imported\": true}\nClassification: deviation-classification.json; a=notation-only without pitch/rhythm impact; b=affects/may affect playback. Triage is not human explanation.\nSource/native: conversion-differences.json, 0 difference rows / 250 exact event matches.\nSecond permitted encoding: no verified independent original encoding selected; comparison pending/unavailable.\nFirst/last source XML events above are machine reads, not a completed printed-scan comparison.\nPreview: ../../previews/willis-midnight-clear.mp3;30seconds stereo; main-checkout music-core; requested compression/loudnorm chain.\nGlobal import result: {\"bpm\": 60, \"key\": \"Bb major\", \"timeSig\": [6, 8]}\nNative track timbres/mix: [{\"id\": \"midi-2-2\", \"name\": \"upper\", \"preset\": \"choir\", \"pan\": -0.55}, {\"id\": \"midi-3-3\", \"name\": \"lower\", \"preset\": \"choir\", \"pan\": 0.55}]\n\nCANDIDATES IN REQUIRED ORDER\nTier3 PDMX: https://musescore.com/score/5740345\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/0/5740345.json\", \"mxl\": \"./mxl/1/0/Qmb1H1TreGRhnm7m91Ti56eKmp7cRTg8RWaARP26GVuVuj.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/5887716\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=It Came Upon the Midnight Clear; measures=[17, 17, 17, 17, 17, 17]; parts=Trumpet 1, Trumpet 2, Trombone, Tuba, Horn in F, Organ\nPer-score licence facts: {\"metadata\": \"./metadata/2/5887716.json\", \"mxl\": \"./mxl/10/46/QmSuBxww7jQzad9op9inEQ8DBrSwCynSqRGejyCfueNdRN.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/444071\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[17, 17, 17, 17]; parts=Soprano, Alto, Tenor, Bass\nPer-score licence facts: {\"metadata\": \"./metadata/2/444071.json\", \"mxl\": \"./mxl/0/32/QmaMQSfT2CCimyp8U2aGTdCuRCs7N52LhbGeUBYw4T1nfz.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5849097\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=It Came Upon The Midnight Clear; measures=[33]; parts=Piano\nPer-score licence facts: {\"metadata\": \"./metadata/1/5849097.json\", \"mxl\": \"./mxl/11/13/QmTcyUryUdRkvzpVbxL79Enx3HsN7bkJTJyv1g6nphMy7x.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5782804\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=None; measures=[20, 20]; parts=Midi_74, Midi_74\nPer-score licence facts: {\"metadata\": \"./metadata/8/5782804.json\", \"mxl\": \"./mxl/11/53/QmTX8u1PzWNHRouH1w7vtqH713eCELPoDbmWFyeoKhFmsP.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5727892\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/3/5727892.json\", \"mxl\": \"./mxl/13/36/QmVpYFJweTivCAS65jHBciTWbSM7TSHNEjTyvDPscagzFs.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"True\"}\nTier4 Mutopia: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1231\nLicence text: Public Domain; licence URL: https://www.mutopiaproject.org/legal.html#publicdomain\nDecision: chosen after higher-priority sources were unavailable: exact Public Domain entry and LilyPond header checked; original work/instrumentation; no manual note edits\n",
+  "encoding": {
+    "batch": "top200",
+    "score": "top200/willis-midnight-clear.gladmusic",
+    "input": null,
+    "method": "ready machine-readable encoding; no OMR"
+  },
+  "review": {
+    "ownerDecision": "2026-10-26",
+    "batch": "top200",
+    "status": "pending",
+    "scoreIssues": [
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 46 is outside choir's range 48-84",
+        "value": 46,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 1,
+        "track": "midi-3-3",
+        "section": "score",
+        "bar": 1
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 46 is outside choir's range 48-84",
+        "value": 46,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 2,
+        "track": "midi-3-3",
+        "section": "score",
+        "bar": 1
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 46 is outside choir's range 48-84",
+        "value": 46,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 3,
+        "track": "midi-3-3",
+        "section": "score",
+        "bar": 1
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 46 is outside choir's range 48-84",
+        "value": 46,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 4,
+        "track": "midi-3-3",
+        "section": "score",
+        "bar": 1
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 46 is outside choir's range 48-84",
+        "value": 46,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 1,
+        "track": "midi-3-3",
+        "section": "score",
+        "bar": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 46 is outside choir's range 48-84",
+        "value": 46,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 2,
+        "track": "midi-3-3",
+        "section": "score",
+        "bar": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside choir's range 48-84",
+        "value": 45,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 3,
+        "track": "midi-3-3",
+        "section": "score",
+        "bar": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 46 is outside choir's range 48-84",
+        "value": 46,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 4,
+        "track": "midi-3-3",
+        "section": "score",
+        "bar": 2
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 46 is outside choir's range 48-84",
+        "value": 46,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 1,
+        "track": "midi-3-3",
+        "section": "score",
+        "bar": 3
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 46 is outside choir's range 48-84",
+        "value": 46,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 1,
+        "track": "midi-3-3",
+        "section": "score",
+        "bar": 5
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 46 is outside choir's range 48-84",
+        "value": 46,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 2,
+        "track": "midi-3-3",
+        "section": "score",
+        "bar": 5
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 46 is outside choir's range 48-84",
+        "value": 46,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 3,
+        "track": "midi-3-3",
+        "section": "score",
+        "bar": 5
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 46 is outside choir's range 48-84",
+        "value": 46,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 4,
+        "track": "midi-3-3",
+        "section": "score",
+        "bar": 5
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 46 is outside choir's range 48-84",
+        "value": 46,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 1,
+        "track": "midi-3-3",
+        "section": "score",
+        "bar": 6
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 46 is outside choir's range 48-84",
+        "value": 46,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 2,
+        "track": "midi-3-3",
+        "section": "score",
+        "bar": 6
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside choir's range 48-84",
+        "value": 45,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 3,
+        "track": "midi-3-3",
+        "section": "score",
+        "bar": 6
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 46 is outside choir's range 48-84",
+        "value": 46,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 4,
+        "track": "midi-3-3",
+        "section": "score",
+        "bar": 6
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 46 is outside choir's range 48-84",
+        "value": 46,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 2,
+        "track": "midi-3-3",
+        "section": "score",
+        "bar": 8
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 46 is outside choir's range 48-84",
+        "value": 46,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 3,
+        "track": "midi-3-3",
+        "section": "score",
+        "bar": 8
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 46 is outside choir's range 48-84",
+        "value": 46,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 2,
+        "track": "midi-3-3",
+        "section": "score",
+        "bar": 10
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 46 is outside choir's range 48-84",
+        "value": 46,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 1,
+        "track": "midi-3-3",
+        "section": "score",
+        "bar": 11
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 46 is outside choir's range 48-84",
+        "value": 46,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 2,
+        "track": "midi-3-3",
+        "section": "score",
+        "bar": 13
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 46 is outside choir's range 48-84",
+        "value": 46,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 3,
+        "track": "midi-3-3",
+        "section": "score",
+        "bar": 13
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 46 is outside choir's range 48-84",
+        "value": 46,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 4,
+        "track": "midi-3-3",
+        "section": "score",
+        "bar": 13
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 46 is outside choir's range 48-84",
+        "value": 46,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 1,
+        "track": "midi-3-3",
+        "section": "score",
+        "bar": 14
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 46 is outside choir's range 48-84",
+        "value": 46,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 2,
+        "track": "midi-3-3",
+        "section": "score",
+        "bar": 14
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 45 is outside choir's range 48-84",
+        "value": 45,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 3,
+        "track": "midi-3-3",
+        "section": "score",
+        "bar": 14
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 46 is outside choir's range 48-84",
+        "value": 46,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 4,
+        "track": "midi-3-3",
+        "section": "score",
+        "bar": 14
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 46 is outside choir's range 48-84",
+        "value": 46,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 2,
+        "track": "midi-3-3",
+        "section": "score",
+        "bar": 16
+      },
+      {
+        "severity": "warning",
+        "code": "out-of-range",
+        "message": "pitch 46 is outside choir's range 48-84",
+        "value": 46,
+        "min": 48,
+        "max": 84,
+        "preset": "choir",
+        "note": 3,
+        "track": "midi-3-3",
+        "section": "score",
+        "bar": 16
+      }
+    ],
+    "deviations": [
+      {
+        "kind": "approximated",
+        "part": "upper",
+        "what": "GM Acoustic Grand Piano mapped to piano"
+      },
+      {
+        "kind": "approximated",
+        "part": "lower",
+        "what": "GM Acoustic Grand Piano mapped to piano"
+      },
+      {
+        "kind": "dropped",
+        "part": "control track",
+        "measure": 1,
+        "what": "MIDI meta event 0x1 is not represented"
+      }
+    ]
+  },
+  "presentation": [
+    {
+      "field": "title",
+      "from": "It Came upon the Midnight Clear (CAROL) · NEEDS REVIEW",
+      "to": "It Came upon the Midnight Clear (CAROL)"
+    },
+    { "field": "composer", "from": null, "to": "Richard Storrs Willis" },
+    {
+      "track": "midi-2-2",
+      "from": "upper",
+      "to": "Soprano and alto",
+      "date": "2026-11-02",
+      "what": "track named by its part: LilyPond staff ids; the source is a hymn for SATB on two staves; notes, preset and mix unchanged (owner rule, 2026-11-02)"
+    },
+    {
+      "track": "midi-3-3",
+      "from": "lower",
+      "to": "Tenor and bass",
+      "date": "2026-11-02",
+      "what": "track named by its part: LilyPond staff ids; the source is a hymn for SATB on two staves; notes, preset and mix unchanged (owner rule, 2026-11-02)"
+    }
+  ]
+}
