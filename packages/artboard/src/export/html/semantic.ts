@@ -101,12 +101,14 @@ const css = (d: Decls) =>
     .join(';')
 
 /**
- * The default hovers (`gl-ht` text links, `gl-hb` buttons, `gl-hc` pictures and cards) and a
+ * The default hovers (`gl-ht` text links, `gl-hr` links on a run of text, `gl-hb` buttons,
+ * `gl-hc` pictures and cards) and a
  * collapsed menu's links. A button's fill moves away from its label's lightness (a light label
  * darkens it, a dark one lightens it), so its contrast only grows, in both schemes.
  */
 export const LINK_CSS = `
 .gl-ht:is(:hover,:focus-visible) [style*="text-decoration"]{text-decoration-line:underline!important;text-decoration-thickness:.07em!important;text-underline-offset:.2em!important}
+.gl-hr:is(:hover,:focus-visible),.gl-hr:is(:hover,:focus-visible) *{text-decoration-line:underline!important;text-decoration-thickness:.07em!important;text-underline-offset:.2em!important}
 .gl-hb::before{content:"";position:absolute;inset:0;border-radius:inherit;background:oklch(from var(--gl-ink,currentColor) calc(1 - l) 0 h);opacity:0;transition:opacity .16s;pointer-events:none}
 .gl-hb:is(:hover,:focus-visible)::before{opacity:.12}
 .gl-hc{transition:translate .2s cubic-bezier(.2,.7,.3,1)}
@@ -294,6 +296,14 @@ export function semanticMarkup(page: Page, markup: string, timeline: Timeline): 
   // every link without a hover of its own gets its kind's
   const hovered = (timeline.hover ?? []).flatMap((s) => [s.id, ...(s.on ?? [])].map(to))
   for (const a of Array.from(root.querySelectorAll<HTMLElement>(LINK))) {
+    // a link on a run of text (a mail or phone address in a sentence): underlined, unless its
+    // text has a hover of its own
+    if (a.hasAttribute('data-run')) {
+      const t = a.closest('[data-el-id]')
+      const tid = t?.getAttribute('data-el-id') ?? ''
+      if (!hovered.includes(tid)) a.classList.add('gl-hr')
+      continue
+    }
     const id = a.getAttribute('data-el-id')
     if (!id) continue
     const own =

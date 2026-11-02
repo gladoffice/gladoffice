@@ -108,12 +108,15 @@ describe('website QA scan', () => {
         '.u{text-decoration:none}.u:hover{text-decoration:underline}',
         '<section><a data-el-id="card" href="#a">Card <button data-el-id="buy">Buy</button></a>' +
           '<p><a data-el-id="plain" href="#b" style="text-decoration:none;color:#111">Plain</a></p>' +
-          '<p><a data-el-id="under" class="u" href="#c" style="color:#111">Underlined</a></p></section>',
+          '<p><a data-el-id="under" class="u" href="#c" style="color:#111">Underlined</a></p>' +
+          // a link on a run of text in a sentence
+          '<p data-el-id="contact" data-el-type="text">Write to <a data-run href="mailto:a@b.example" style="text-decoration:none;color:#111">a@b.example</a> today</p></section>',
       )
       const f = await structureFindings(browser, url)
       expect(kinds(f, 'nested-interactive')).toEqual(['buy'])
       expect(kinds(f, 'link-without-hover')).toContain('plain')
       expect(kinds(f, 'link-without-hover')).not.toContain('under')
+      expect(kinds(f, 'link-without-hover')).toContain('contact@run')
     }, 120_000)
 
     it('finds a section picture that fades to the page, not one with its section colour behind', async () => {

@@ -333,8 +333,8 @@ opens every page in headless Chromium:
   `hover-off-link` (a hover effect of the page's timeline that listens on an element outside
   every link while that element holds a link or half its box is a link's, or that moves
   something outside the link it listens on); `nested-interactive` (a link, button or
-  `[role=link]`/`[tabindex]` element inside another); `link-without-hover` (a link whose own
-  and descendants' computed style, pseudo-elements and the parts its hover moves are the same
+  `[role=link]`/`[tabindex]` element inside another); `link-without-hover` (a link, a run link
+  inside a text included, whose own and descendants' computed style, pseudo-elements and the parts its hover moves are the same
   with the pointer on it as at rest).
 - **Idle motion** (1280 px light, full motion; owner decision, 2026-11-02): the page is
   scrolled through and back, entrances get up to 8 s to run out, then every element's box,

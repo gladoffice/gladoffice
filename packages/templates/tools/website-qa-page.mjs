@@ -687,8 +687,12 @@ export function structureOf() {
   }
 
   // links
+  // element links, and links on a run of text (`a[data-run]` inside a text)
   const links = [...document.querySelectorAll(LINK)].filter(
-    (l) => l.getAttribute('data-el-id') && !l.closest('.al-cta-bar,.al-menu,.al-acc') && shown(l),
+    (l) =>
+      (l.getAttribute('data-el-id') || l.hasAttribute('data-run')) &&
+      !l.closest('.al-cta-bar,.al-menu,.al-acc') &&
+      shown(l),
   )
   const paints = (n) => {
     const c = getComputedStyle(n)
@@ -701,6 +705,7 @@ export function structureOf() {
   }
   links.forEach((l, i) => {
     l.setAttribute('data-qa-l', String(i))
+    if (!l.getAttribute('data-el-id')) return
     const id = l.getAttribute('data-el-id')
     const lb = box(l)
     const cx = lb.x + lb.w / 2
@@ -819,7 +824,7 @@ export function linkState([i, on]) {
     'clip-path',
     'font-weight',
   ]
-  const id = l.getAttribute('data-el-id')
+  const id = l.getAttribute('data-el-id') ?? `${l.closest('[data-el-id]')?.getAttribute('data-el-id')}@run`
   const T = (typeof TIMELINE === 'object' && TIMELINE) || {}
   const parts = [...document.querySelectorAll('[data-for]')].filter((p) =>
     (T.hover || []).some((s) => p.getAttribute('data-for') === s.id && (s.on || [s.id]).includes(id)),

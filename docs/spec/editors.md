@@ -4698,7 +4698,9 @@ pins' scroll length in CSS`, `the runtime reads the scale back from the laid-out
       whole button answers. A link with no hover effect and no nav state of its own gets a
       default by kind (`gl-ht`, `gl-hb`, `gl-hc`; `LINK_CSS`), shown on `:hover` and
       `:focus-visible`, never lowering a text's contrast in either scheme: a text link (and a
-      mail or phone link) is underlined (0.07 em, 0.2 em below the baseline); a button's fill
+      mail or phone link) is underlined (0.07 em, 0.2 em below the baseline), and so is a link
+      on a run of text inside a sentence (`a[data-run]`, `gl-hr`, inline) unless its text has a
+      hover of its own; a button's fill
       takes 12 % of the lightness opposite its label's (`oklch(from <label> calc(1 - l) 0 h)`:
       a light label darkens the fill, a dark one lightens it), under the label; a picture or a card lifts 3 px (under reduced motion it brightens instead, without
       moving). A collapsed menu's links are underlined too. The browser's own focus ring stays.
@@ -4709,6 +4711,7 @@ the frame and its element is left out`, `a gradient ground keeps the canvas's di
 wide box`, `the ground's entrance plays on the frame`, `a button's label link becomes the
 frame's link`, `the button's hover effects listen on its link`, `a card with several texts
 keeps its inner link`, `a link without a hover of its own gets its kind's default`, `a link
+on a run of text gets the text-link hover, inline in its sentence`, `a link
 with a hover of its own gets no default`, `an external link opens a new tab without the
 referrer`; E2E (`e2e/web/semantic-export.spec.ts`, Chromium): `editing a button's label and
 ground colour exports one link that carries both, with no SVG`.

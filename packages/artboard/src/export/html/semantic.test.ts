@@ -196,4 +196,17 @@ describe('semantic boxes and links', () => {
     const { el } = exported(doc)
     expect(el('hero')!.style.backgroundColor).toBe('rgb(16, 13, 16)')
   })
+
+  it('a link on a run of text gets the text-link hover, inline in its sentence', () => {
+    const text = createText({ id: 'contact', text: 'Write to hello@example.com today' })
+    ;(text as unknown as Record<string, unknown>).paragraphs = [
+      { runs: [{ text: 'Write to ' }, { text: 'hello@example.com', href: 'mailto:hello@example.com' }, { text: ' today' }] },
+    ]
+    const { el, html } = exported(site([text]))
+    const run = el('contact')!.querySelector<HTMLElement>('a[data-run]')!
+    expect(run.getAttribute('href')).toBe('mailto:hello@example.com')
+    expect(run.style.display).toBe('inline')
+    expect(run.classList.contains('gl-hr')).toBe(true)
+    expect(html).toContain('.gl-hr:is(:hover,:focus-visible)')
+  })
 })
