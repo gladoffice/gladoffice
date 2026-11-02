@@ -9,6 +9,7 @@ import {
 } from '@gladoffice/music-core'
 import { trackName } from '../src/names'
 import { en } from '../src/strings'
+import { INSTRUMENT_NAMES } from '../../../packages/music-library/scripts/instrument-names'
 
 describe('music names', () => {
   it('every preset, preset family and parameter has an English label', () => {
@@ -61,5 +62,25 @@ describe('music track names', () => {
     // every listed name has an English label
     for (const key of Object.keys(en).filter((k) => k.startsWith('part_')))
       expect(en[key as keyof typeof en].length).toBeGreaterThan(0)
+  })
+
+  it('music names translate the instrument names of renamed library tracks', () => {
+    const upper = Object.fromEntries(
+      Object.entries(en).map(([key, value]) => [key, `«${value}»`]),
+    ) as typeof en
+    const shown = (name: string, preset = 'piano') =>
+      trackName(
+        { ...newScore().tracks[0]!, name, instrument: { preset, params: {} } } as Track,
+        upper,
+      )
+    expect(shown('Cajón', 'cajon')).toBe('«Cajón»')
+    expect(shown('Choir 2', 'choir')).toBe('«Choir» 2')
+    expect(shown('Electric piano')).toBe('«Electric piano»')
+    expect(shown('Hat', 'shaker')).toBe(`«${en.track_hat}»`)
+    // every name the library renames a track to shows translated
+    for (const name of INSTRUMENT_NAMES) {
+      const text = shown(name)
+      expect(Object.values(upper), name).toContain(text)
+    }
   })
 })

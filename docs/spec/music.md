@@ -2539,7 +2539,10 @@ step (owner, 2026-10-25):
   Harpsichord, Organ, Guitar, Continuo, Solo violin, Solo cello, Right hand, Left hand,
   Pedal, Voice, Soprano, Alto, Tenor, Bass on a choir preset, Soprano and alto, Tenor
   and bass, Chords, Primo right hand, Primo left hand, Secondo right hand, Secondo left
-  hand), which show in the interface language; such a name followed by part numbers
+  hand) and the instrument names library tracks are renamed to after re-orchestration
+  (music-library.md, Track names after re-orchestration: a preset's own label, such as
+  Electric piano, Marimba, Choir, Cajón, Congas, Shaker, String section, shown as that
+  preset's label), which show in the interface language; such a name followed by part numbers
   ("Violin II", "Horn 3", "Flute 1, 2", "Right hand 2") shows the translated part with
   the same numbers. A name someone typed is shown as typed when it is not on the list;
   typing a listed name ("Violin") gives the listed name's translation, as for the
@@ -2956,6 +2959,7 @@ Decided by the owner, not built yet:
 - `music ops set_track_name renames a track, trims the name and rejects a blank one`
 - `music ops set_track_name is one undoable step and keeps the track's id, notes and sound`
 - `music names translate default and standard part names with their numbers and keep typed names`
+- `music names translate the instrument names of renamed library tracks`
 - `music e2e renames a track in its header and its settings, with undo, redo, save and reload`
 - `music e2e a renamed track exports its name to MIDI and MusicXML`
 - `music ops freeze_track writes the arranger's events and renders bit-identically`
