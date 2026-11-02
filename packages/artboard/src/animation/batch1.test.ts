@@ -311,10 +311,11 @@ describe('loops and hover', () => {
     expect(at(p, 0, `${button.id}@hover-fill`)!.inset).toEqual([0, 100, 0, 0])
     const on = { hover: [card.id, pic.id, button.id] }
     expect(at(p, 0, card.id, on)).toMatchObject({ y: -6, lift: 10 })
-    // the picture grows inside its own frame: clipped by as much as it grows
-    const z = at(p, 0, pic.id, on)!
+    // the picture grows inside its own frame, which clips it; its box stays
+    expect(isRest(at(p, 0, pic.id, on)!)).toBe(true)
+    const z = at(p, 0, `${pic.id}@picture`, on)!
     expect(z.scale).toBe(1.05)
-    expect(z.inset![0]! / 100).toBeCloseTo(0.5 * (1 - 1 / 1.05), 4)
+    expect(z.inset).toBeUndefined()
     expect(at(p, 0, `${button.id}@hover-fill`, on)!.inset).toEqual([0, 0, 0, 0])
   })
 

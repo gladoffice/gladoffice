@@ -756,6 +756,30 @@ export function structureOf() {
       }
   }
 
+  // a section's ground picture that fades with the scroll with nothing painted behind it
+  const painted = (n) => {
+    const c = getComputedStyle(n)
+    return !/rgba?\(0, 0, 0, 0\)|transparent/.test(c.backgroundColor) || c.backgroundImage !== 'none'
+  }
+  const fadeIds = new Set(
+    [...(T.scroll || []), ...(T.scrub || [])]
+      .filter((s) => (s.kf || []).some((f) => f.opacity !== undefined && f.opacity < 1))
+      .map((s) => s.id),
+  )
+  for (const id of fadeIds)
+    for (const n of nodesOf(id)) {
+      if (n.getAttribute('data-el-type') !== 'image' || !shown(n)) continue
+      const p = n.parentElement?.closest('[data-el-id]')
+      if (!p) continue
+      const nb = box(n)
+      const pb = box(p)
+      if (overlap(nb, pb) < 0.95 * area(pb)) continue
+      let a = p
+      while (a && a !== document.body && !painted(a)) a = a.parentElement
+      if (!a || a === document.body || a.matches('.artboard-frame,.artboard-scale,[data-artboard-page]') || a === document.documentElement)
+        out.push({ kind: 'fade-reveals-page', id, box: pb })
+    }
+
   // interactive elements inside interactive elements
   const INTERACTIVE = 'a[href],button,[role=link],[role=button],summary,[tabindex]:not([tabindex="-1"])'
   for (const n of document.querySelectorAll(INTERACTIVE)) {
@@ -813,7 +837,8 @@ export function linkState([i, on]) {
 
 /**
  * Every element's box, transform and opacity (and the motion parts'), page px, for
- * `idle-motion`; and the animations still running without end.
+ * `idle-motion`; the animations still running without end, the elements a bounded animation
+ * still moves (`busy`), and each picture's own box (`picture-box-moves`).
  */
 export function motionSample() {
   const out = {}
@@ -825,9 +850,21 @@ export function motionSample() {
     const c = getComputedStyle(n)
     out[id] = [r2(b.left + scrollX), r2(b.top + scrollY), r2(b.width), r2(b.height), c.transform, c.translate, c.rotate, c.scale, Math.round(parseFloat(c.opacity) * 100), c.clipPath].join('|')
   }
+  // what a bounded animation still moves (a long single pass is not idle motion)
+  const busy = document
+    .getAnimations()
+    .filter((a) => a.playState === 'running' && Number.isFinite(a.effect?.getComputedTiming().endTime))
+    .map((a) => a.effect?.target?.closest?.('[data-el-id]')?.getAttribute('data-el-id') ?? '?')
+  const boxes = {}
+  for (const n of document.querySelectorAll('[data-el-type="image"]')) {
+    const id = n.getAttribute('data-el-id')
+    if (boxes[id] !== undefined) continue
+    const b = n.getBoundingClientRect()
+    boxes[id] = [Math.round(b.left), Math.round(b.top + scrollY), Math.round(b.width), Math.round(b.height)].join('|')
+  }
   const endless = document
     .getAnimations()
     .filter((a) => a.playState === 'running' && a.effect?.getTiming().iterations === Infinity)
     .map((a) => a.effect?.target?.closest?.('[data-el-id]')?.getAttribute('data-el-id') ?? '?')
-  return { els: out, endless }
+  return { els: out, endless, busy, boxes }
 }

@@ -3,7 +3,7 @@
 // Semantic boxes and links (docs/spec/editors.md, Website & App design, Semantic boxes and links)
 import { describe, expect, it } from 'vitest'
 import type { ArtboardDocument, AutoLayout, CanvasElement, ElementAnimation } from '../../types'
-import { createDocument, createLine, createShape, createText } from '../../utils/factory'
+import { createDocument, createImage, createLine, createShape, createText } from '../../utils/factory'
 import { buildHtmlFiles } from './bundle'
 import { gradientCss } from './semantic'
 
@@ -182,5 +182,18 @@ describe('semantic boxes and links', () => {
     const { el } = exported(site([text]))
     expect(el('out')!.getAttribute('target')).toBe('_blank')
     expect(el('out')!.getAttribute('rel')).toBe('noopener noreferrer')
+  })
+
+  it('a fading picture that is a section\'s ground fades to the colour designed behind it', () => {
+    const photo = {
+      ...createImage({ id: 'photo', x: 0, y: 0, width: 1440, height: 600 }),
+      layout: { absolute: true, constraints: { h: 'left-right' as const, v: 'top-bottom' as const } },
+      animation: { effect: 'scroll-fade', duration: 1000, delay: 0, trigger: 'scroll', order: 0 } as ElementAnimation,
+    }
+    const title = createText({ id: 'title', x: 80, y: 80, width: 600, height: 60, text: 'One night' })
+    const doc = site([frame([photo, title], { id: 'hero', width: 1440, height: 600 })])
+    doc.pages[0]!.background = '#100d10'
+    const { el } = exported(doc)
+    expect(el('hero')!.style.backgroundColor).toBe('rgb(16, 13, 16)')
   })
 })

@@ -396,7 +396,9 @@ export async function structureFindings(browser, url) {
 /**
  * What still moves once a page is still (docs/spec/quality.md, Website template QA scan, Idle
  * motion): full motion at 1280 px, scrolled through and back, entrances given up to 8 s, then
- * six samples over 3 s; `idle-motion` per element that changed, or that runs without end.
+ * six samples over 3 s; `idle-motion` per element that changed with no bounded animation of
+ * its own still running, or that runs without end; `picture-box-moves` per picture whose own
+ * box changed.
  */
 export async function idleFindings(browser, url, { settleMs = 8000, sampleMs = 3000 } = {}) {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1 })
@@ -430,10 +432,17 @@ export async function idleFindings(browser, url, { settleMs = 8000, sampleMs = 3
   await ctx.close()
   const out = []
   const first = samples[0].els
+  const busy = new Set(samples.flatMap((s) => s.busy))
   for (const id of Object.keys(first)) {
+    const base = id.split(':')[0]
     const changed = samples.some((s) => s.els[id] !== undefined && s.els[id] !== first[id])
-    if (changed) out.push({ kind: 'idle-motion', id, why: 'changes' })
+    // a bounded pass still playing (a 14 s Ken Burns) will rest: not idle motion
+    if (changed && !busy.has(base)) out.push({ kind: 'idle-motion', id, why: 'changes' })
   }
+  // a picture's zoom moves the picture inside its frame, never its own box (motion.md, 2.4)
+  for (const id of Object.keys(samples[0].boxes))
+    if (samples.some((s) => s.boxes[id] !== undefined && s.boxes[id] !== samples[0].boxes[id]))
+      out.push({ kind: 'picture-box-moves', id })
   for (const id of new Set(samples.flatMap((s) => s.endless)))
     if (!out.some((f) => f.id === id)) out.push({ kind: 'idle-motion', id, why: 'endless' })
   return out

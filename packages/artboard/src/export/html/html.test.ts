@@ -596,15 +596,17 @@ describe('motion in the HTML export (docs/spec/motion.md, 9.7)', () => {
     expect(page).toMatch(/data-motion-part="sheen"[^>]*translate: 100% 0/)
   })
 
-  it('a page with a twelve-second loop keeps the pause toggle', () => {
+  it('a twelve-second loop plays once with no pause toggle', () => {
     const d = doc()
     d.kind = 'site'
     d.pages[0].elements = [
       createShape({ animation: fx('float', { trigger: 'loop', duration: 12000 }) }),
     ]
-    const files = buildHtmlFiles(d)
-    expect(html(files)).toContain('var PAUSE = "Pause"')
-    expect(html(files)).toContain('artboard-pause')
+    const page = html(buildHtmlFiles(d))
+    expect(page).toContain('var PAUSE = null')
+    expect(page).not.toContain('function artboardPause')
+    const timeline = JSON.parse(/var TIMELINE = (.*);\n/.exec(page)![1]!)
+    expect(timeline.loops[0].reps).toBe(1)
   })
 
   it('a website whose loops are short has no pause toggle', () => {
@@ -646,7 +648,7 @@ describe('motion in the HTML export (docs/spec/motion.md, 9.7)', () => {
     expect(html(files, second)).not.toContain('artboardShader')
   })
 
-  it("the pause toggle speaks the document's language", { timeout: 60_000 }, async () => {
+  it('a document whose motion all ends exports no pause toggle', { timeout: 60_000 }, async () => {
     const d = doc()
     d.kind = 'site'
     d.pages[0].elements = [
@@ -654,7 +656,7 @@ describe('motion in the HTML export (docs/spec/motion.md, 9.7)', () => {
       createShape({ animation: fx('float', { trigger: 'loop', duration: 12000 }) }),
     ]
     const files = await exportHtmlFiles(d)
-    expect(html(files)).toContain('var PAUSE = "暂停"')
+    expect(html(files)).toContain('var PAUSE = null')
   })
 })
 

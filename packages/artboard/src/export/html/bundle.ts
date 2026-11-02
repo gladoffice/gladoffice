@@ -7,7 +7,7 @@ import { strToU8, zipSync } from 'fflate'
 import { transitionAnimation } from '../../animation/keyframes'
 import { arrivalQuery } from '../../animation/arrive'
 import { buildTimeline, pageContext } from '../../animation/timeline'
-import { boundLoops, longMotion } from '../../animation/bounded'
+import { boundLoops, endlessMotion } from '../../animation/bounded'
 import { documentSeed } from '../../animation/random'
 import { revealPlan } from '../../animation/reveal'
 import { textIn } from '../../i18n'
@@ -454,9 +454,9 @@ export async function exportHtmlFiles(
       : inlined
   const embedded = await collectFonts(ready.pages)
   onMissingFonts?.(embedded.missing)
-  // the pause toggle speaks the document's language; only motion longer than 5 s needs it
+  // the pause toggle speaks the document's language; only motion that never ends needs it
   // (docs/spec/motion.md, 1.5)
-  const long = ready.pages.some((p) => longMotion(boundLoops(buildTimeline(p, pageContext(ready, p)))))
+  const long = ready.pages.some((p) => endlessMotion(boundLoops(buildTimeline(p, pageContext(ready, p)))))
   const lang = documentLanguage(documentText(ready), uiLang ?? 'en').lang
   const pause = long ? await textIn(lang, 'Pause') : undefined
   // the menu button of any page laid out by CSS (an auto-layout site or app, the prototype)

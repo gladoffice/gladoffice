@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Loops are bounded (docs/spec/motion.md, 1.5): once a page is still nothing keeps moving. A
-// loop plays the whole periods that fit in five seconds (one to three) and rests; the pause
-// toggle is only needed where motion still lasts longer than five seconds (WCAG 2.2.2).
+// loop plays the whole periods that fit in five seconds (one to three, a longer period once)
+// and rests; the pause toggle is only needed where motion never ends (WCAG 2.2.2).
 import type { Step, Timeline } from './timeline'
 
 /** how long a loop may move, ms */
@@ -34,13 +34,10 @@ export function boundLoops(t: Timeline): Timeline {
   return out
 }
 
-/** how long a step moves, ms (a loop: its periods; an endless one: Infinity) */
-const span = (s: Step) =>
-  s.kind === 'loop' ? (s.reps ? s.reps * s.duration : Infinity) : s.duration
-
-/** does the timeline still move for longer than five seconds at a time */
-export function longMotion(t: Timeline): boolean {
-  return [...t.auto, ...t.clicks.flat(), ...(t.loops ?? [])].some(
-    (s) => s.kind !== 'media' && span(s) > LOOP_BUDGET,
-  )
+/**
+ * does the timeline hold motion that never ends (a loop with no bound): the only motion that
+ * needs the pause toggle (owner decision, 2026-11-02; a long single pass does not)
+ */
+export function endlessMotion(t: Timeline): boolean {
+  return [...t.auto, ...t.clicks.flat(), ...(t.loops ?? [])].some((s) => s.kind === 'loop' && !s.reps)
 }

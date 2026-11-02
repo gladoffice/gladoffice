@@ -4705,8 +4705,10 @@ ground colour exports one link that carries both, with no SVG`.
   - **Still when idle** (owner decision, 2026-11-02; docs/spec/motion.md, 1.5): entrances,
     scroll effects and hovers play; once the page is still nothing keeps moving. A loop plays
     a few periods and rests (motion.md, 1.5, Loops are bounded); on a website a loop starts
-    when its element first comes into view. The pause toggle is only written when the export
-    still holds motion longer than 5 s.
+    when its element first comes into view. A long single pass (a 14 s Ken Burns) plays once
+    and rests, with no pause toggle; the toggle is only written for motion that never ends.
+    A picture's zoom moves the picture inside its frame, and a section's fading ground
+    picture fades to the colour designed behind it (motion.md, 2.4).
 - **Present** (owner request, 2026-10-21; motion.md §6.9). Present (the top bar,
   Ctrl/⌘+Alt+P, the command palette, the canvas menu) on a website shows its HTML
   export full screen, and it behaves as the exported files do in a browser: it scrolls,

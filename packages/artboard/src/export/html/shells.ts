@@ -9,7 +9,7 @@ import { HOOKS_SOURCE } from '../../animation/hooks'
 import { TRAIL_SOURCE, trailNeeded } from '../../animation/trail'
 import { HIT_SOURCE, hitNeeded } from '../../animation/hit'
 import type { Timeline } from '../../animation/timeline'
-import { longMotion } from '../../animation/bounded'
+import { endlessMotion } from '../../animation/bounded'
 import type { MotionPolicy } from '../../types'
 import type { RevealItem } from '../../animation/reveal'
 import { PIECES_SOURCE, piecesNeeded } from '../../animation/pieces'
@@ -309,8 +309,8 @@ export function deckHtml(
   // a deck that never moves carries only what its final states need (9.26)
   const timelines =
     opts.policy === 'never' ? opts.timelines.map((t) => reduceTimeline(t, 'off')) : opts.timelines
-  // only motion longer than 5 s needs the pause toggle (docs/spec/motion.md, 1.5)
-  const loops = opts.pause && timelines.some(longMotion)
+  // only motion that never ends needs the pause toggle (docs/spec/motion.md, 1.5)
+  const loops = opts.pause && timelines.some(endlessMotion)
   const sections = opts.slides
     .map(
       (s, i) =>
@@ -543,17 +543,15 @@ const PAGE_RUNTIME = `
 `
 
 /**
- * The pause toggle for motion longer than 5 s (docs/spec/motion.md, 1.5), on the websites,
- * app screens and decks that still have such motion: it pauses every animation longer than
- * 5 s, and one that starts while paused (a later slide's loop, a loop played again) waits
- * too. Remembered per site.
+ * The pause toggle for motion that never ends (docs/spec/motion.md, 1.5), on the websites,
+ * app screens and decks that still have such motion: it pauses every endless animation, and
+ * one that starts while paused (a later slide's loop) waits too. Remembered per site.
  */
 const PAUSE_RUNTIME = `
 function artboardPause(label) {
   if (!document.getAnimations) return;
   var KEY = 'gladoffice-motion-paused', paused = false, animate = Element.prototype.animate;
-  // what moves for longer than 5 s (an endless animation, a long loop or entrance)
-  var endless = function (a) { var t = a.effect && a.effect.getTiming(); return t && (t.iterations === Infinity || t.duration * t.iterations > 5e3); };
+  var endless = function (a) { var t = a.effect && a.effect.getTiming(); return t && t.iterations === Infinity; };
   if (animate) Element.prototype.animate = function () {
     var a = animate.apply(this, arguments);
     if (paused && endless(a)) a.pause();
@@ -639,8 +637,8 @@ export function pageHtml(
     opts.responsive && opts.mode === 'app'
       ? html.replace('initial-scale=1"', 'initial-scale=1,viewport-fit=cover"')
       : html
-  // only motion longer than 5 s needs the pause toggle (docs/spec/motion.md, 1.5)
-  const pause = opts.pause && longMotion(timeline) ? opts.pause : null
+  // only motion that never ends needs the pause toggle (docs/spec/motion.md, 1.5)
+  const pause = opts.pause && endlessMotion(timeline) ? opts.pause : null
   const css = opts.responsive
     ? RESPONSIVE_CSS
     : PAGE_CSS[opts.mode] +

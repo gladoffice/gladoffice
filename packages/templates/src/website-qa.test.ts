@@ -116,15 +116,34 @@ describe('website QA scan', () => {
       expect(kinds(f, 'link-without-hover')).not.toContain('under')
     }, 120_000)
 
+    it('finds a section picture that fades to the page, not one with its section colour behind', async () => {
+      const fade = (id: string) => `{id:"${id}",effect:"scroll-fade",duration:1000,delay:0,kind:"scroll",kf:[{o:0,opacity:1},{o:1,opacity:0.2}]}`
+      const url = page(
+        'fade',
+        '.sec{position:relative;width:600px;height:200px}.pic{position:absolute;inset:0;background:#345}',
+        '<section><div data-el-id="bare" class="sec"><div data-el-id="p1" data-el-type="image" class="pic"></div></div>' +
+          '<div data-el-id="grounded" class="sec" style="background:#100d10"><div data-el-id="p2" data-el-type="image" class="pic"></div></div></section>' +
+          `<script>var TIMELINE={auto:[],clicks:[],scroll:[${fade('p1')},${fade('p2')}]}</script>`,
+      )
+      const f = await structureFindings(browser, url)
+      expect(kinds(f, 'fade-reveals-page')).toEqual(['p1'])
+    }, 120_000)
+
     it('finds what keeps moving once the page is still', async () => {
       const url = page(
         'idle',
-        '@keyframes w{from{rotate:-3deg}to{rotate:3deg}}@keyframes once{from{opacity:0}to{opacity:1}}',
+        '@keyframes w{from{rotate:-3deg}to{rotate:3deg}}@keyframes once{from{opacity:0}to{opacity:1}}@keyframes kb{from{scale:1}to{scale:1.1}}',
         '<section><div data-el-id="wobble" style="width:80px;height:40px;background:#123;animation:w .6s infinite alternate">x</div>' +
-          '<div data-el-id="fade" style="width:80px;height:40px;background:#321;animation:once .3s both">y</div></section>',
+          '<div data-el-id="fade" style="width:80px;height:40px;background:#321;animation:once .3s both">y</div>' +
+          // a single long pass (a Ken Burns) on a picture's own box: still playing, so not idle
+          // motion, but the box itself moves
+          '<div data-el-id="photo" data-el-type="image" style="width:200px;height:100px;background:#456;animation:kb 20s linear both"></div>' +
+          // the same pass inside the picture's frame: nothing to list
+          '<div data-el-id="framed" data-el-type="image" style="width:200px;height:100px;overflow:hidden"><div style="width:100%;height:100%;background:#654;animation:kb 20s linear both"></div></div></section>',
       )
       const f = await idleFindings(browser, url, { settleMs: 1500, sampleMs: 1000 })
       expect(kinds(f, 'idle-motion')).toEqual(['wobble'])
+      expect(kinds(f, 'picture-box-moves')).toEqual(['photo'])
     }, 120_000)
   })
 })

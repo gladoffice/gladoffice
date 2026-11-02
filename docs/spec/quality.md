@@ -338,7 +338,12 @@ opens every page in headless Chromium:
   with the pointer on it as at rest).
 - **Idle motion** (1280 px light, full motion; owner decision, 2026-11-02): the page is
   scrolled through and back, entrances get up to 8 s to run out, then every element's box,
-  transform and opacity are sampled six times over 3 s; `idle-motion` lists what still moves.
+  transform and opacity are sampled six times over 3 s; `idle-motion` lists what still moves
+  with no running bounded animation of its own (a single long pass, a 14 s Ken Burns, is
+  not listed) and what runs without end; `picture-box-moves` lists a picture whose own box
+  changes while it plays (its zoom must move the picture inside its frame, motion.md 2.4).
+- **Fade to the page** (structure): `fade-reveals-page` lists a picture that covers its
+  section, fades with the scroll and has nothing painted behind it up to the page.
 
 Pages are settled first: scrolled through so entrances start, finite animations run out (then
 jump to their end) and loops pause; the static passes emulate reduced motion. A finding

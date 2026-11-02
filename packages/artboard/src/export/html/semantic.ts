@@ -225,6 +225,23 @@ export function semanticMarkup(page: Page, markup: string, timeline: Timeline): 
     moved.set(g.id, f.id)
   })
 
+  // a section's ground picture that fades with the scroll fades to the colour designed behind
+  // it, the page's, in either scheme (docs/spec/motion.md, 2.4); a frame drawing its own
+  // ground already has one
+  const fades = (id: string) =>
+    [...(timeline.scroll ?? []), ...(timeline.scrub ?? [])].some(
+      (s) => s.id === id && (s.kf ?? []).some((f) => f.opacity !== undefined && f.opacity < 1),
+    )
+  const behind = typeof page.background === 'string' && !isNone(page.background) ? page.background : null
+  if (behind)
+    walk(page.elements, (f) => {
+      if (f.type !== 'group' || !f.autoLayout) return
+      const g = groundOf(f)
+      const fn = nodes.get(f.id)
+      if (g?.type === 'image' && fn && !fn.hasAttribute('data-ground') && fades(g.id))
+        fn.setAttribute('data-fade-ground', behind)
+    })
+
   // a button is one link: a frame with a ground whose only text is its one link's
   walk(page.elements, (f) => {
     if (f.type !== 'group' || !f.autoLayout || reshaped(f)) return
@@ -351,7 +368,7 @@ export function paintGrounds(
   page: Page,
   paint: (css: string, id: string) => string = (c) => c,
 ): string {
-  if (!markup.includes('data-ground=') && !markup.includes('data-gl-ink=')) return markup
+  if (!/data-(ground|gl-ink|fade-ground)=/.test(markup)) return markup
   const byId = new Map<string, CanvasElement>()
   walk(page.elements, (el) => byId.set(el.id, el))
   const tpl = document.createElement('template')
@@ -361,6 +378,9 @@ export function paintGrounds(
     const look = g?.type === 'shape' ? plainLook(g, false, g.opacity ?? 1) : null
     if (g && look) n.setAttribute('style', `${n.getAttribute('style') ?? ''};${paint(css(look), g.id)}`)
   }
+  // as designed in both schemes, as the picture over it is
+  for (const n of Array.from(tpl.content.querySelectorAll<HTMLElement>('[data-fade-ground]')))
+    n.style.setProperty('background-color', n.getAttribute('data-fade-ground')!)
   for (const n of Array.from(tpl.content.querySelectorAll<HTMLElement>('[data-gl-ink]'))) {
     const t = byId.get(n.getAttribute('data-gl-ink')!)
     n.removeAttribute('data-gl-ink')

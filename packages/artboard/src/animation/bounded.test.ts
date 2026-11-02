@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Loops are bounded (docs/spec/motion.md, 1.5)
 import { describe, expect, it } from 'vitest'
-import { boundLoops, longMotion, loopReps } from './bounded'
+import { boundLoops, endlessMotion, loopReps } from './bounded'
 import type { Step, Timeline } from './timeline'
 
 const loop = (id: string, duration: number, more: Partial<Step> = {}): Step =>
@@ -29,12 +29,11 @@ describe('bounded loops', () => {
     expect(t.loops![1]!.lens!.r).toBe(0.2)
   })
 
-  it('motion longer than five seconds is found', () => {
+  it('endless motion is found, a long single pass is not', () => {
     const short: Timeline = boundLoops({ auto: [], clicks: [], loops: [loop('a', 600), loop('b', 5000)] })
-    expect(longMotion(short)).toBe(false)
-    expect(longMotion(boundLoops({ auto: [], clicks: [], loops: [loop('a', 12000)] }))).toBe(true)
-    // an endless loop, and a long entrance, too
-    expect(longMotion({ auto: [], clicks: [], loops: [loop('a', 600)] })).toBe(true)
-    expect(longMotion({ auto: [{ ...loop('a', 8000), kind: 'entrance' }], clicks: [] })).toBe(true)
+    expect(endlessMotion(short)).toBe(false)
+    expect(endlessMotion(boundLoops({ auto: [], clicks: [], loops: [loop('a', 14000)] }))).toBe(false)
+    expect(endlessMotion({ auto: [{ ...loop('a', 8000), kind: 'entrance' }], clicks: [] })).toBe(false)
+    expect(endlessMotion({ auto: [], clicks: [], loops: [loop('a', 600)] })).toBe(true)
   })
 })
