@@ -50,6 +50,27 @@ describe('flow export (docs/spec/auto-layout.md, CSS export)', () => {
     expect(html).toMatch(/<div[^>]*data-el-id="b"[^>]*max-width: ?100%/)
   })
 
+  it('right-to-left pages mirror every inline-direction spacing', () => {
+    // a padding's and a margin's `l` is the start side: the right of an Arabic page
+    const t = { ...createText({ id: 't', text: 'مرحبا بكم في معرض الكتاب السنوي', width: 400 }), layout: { width: 'fixed' as const, margin: { t: 0, r: 0, b: 0, l: 30 } } }
+    const row = setOverride(group('row', [t], { autoLayout: al({ padding: { t: 10, r: 20, b: 10, l: 80 } }) }), 'phone', {
+      autoLayout: { padding: { t: 10, r: 0, b: 10, l: 16 } },
+    })
+    const html = page(site([row]))
+    expect(html).toContain('dir="rtl"')
+    const s = (n: number) => `calc(${n} * var(--s, 1px))`
+    expect(html).toContain(`padding:${s(10)} ${s(80)} ${s(10)} ${s(20)}`)
+    expect(html).toMatch(/<div[^>]*data-el-id="t"[^>]*margin: ?0px calc\(30 \* var\(--s, 1px\)\) 0px 0px/)
+    expect(html).toContain(`[data-el-id="row"]>.al-in{padding:${s(10)} ${s(16)} ${s(10)} 0px!important}`)
+  })
+
+  it('a narrower child at the start of a right-to-left column moves in from the right on a wide window', () => {
+    const t = { ...createText({ id: 't', text: 'مرحبا بكم في معرض الكتاب السنوي', width: 1200 }), layout: { width: 'fixed' as const, margin: { t: 0, r: 0, b: 0, l: 80 } } }
+    const html = page(site([group('col', [t], { autoLayout: al({ direction: 'column', padding: { t: 0, r: 0, b: 0, l: 0 } }), layout: { width: 'fill' } })]))
+    // the start margin (right) widens with the window; the left stays
+    expect(html).toMatch(/<div[^>]*data-el-id="t"[^>]*margin: ?0px calc\(calc\(80 \* var\(--s, 1px\)\) \+ max\(0px, calc\(50% - 720px\)\)\) 0px 0px/)
+  })
+
   it('a ratio box takes its height from its ratio alone, never from its content', () => {
     const a = { ...createShape({ id: 'a', width: 1440, height: 32 }), layout: { width: 'fill' as const, height: 'ratio' as const } }
     const html = page(site([group('col', [a], { autoLayout: al({ direction: 'column' }) })]))

@@ -16,7 +16,8 @@
  *   the pixels actually drawn behind its letters (texture and picture aware);
  * - D, structure (1280 px): SVGs CSS would draw, links smaller than their buttons, hovers off
  *   their link, nested interactive elements, links whose hover changes nothing;
- * - E, idle motion (1280 px, full motion): what still moves once the page has settled.
+ * - E, idle motion (1280 px, full motion): what still moves once the page has settled;
+ * - F, right to left (1280 and 390 px): a text flush to a side of the window (`rtl-edge`).
  *
  * Writes `<out>/report.json`, `<out>/contact.html` (cropped screenshots per finding) and the
  * exported pages under `<out>/<id>/site/`.
@@ -41,6 +42,7 @@ import {
   effectsOf,
   inkOf,
   narrowFindings,
+  rtlEdgeFindings,
   shown,
   stateFindings,
   unionBox,
@@ -246,6 +248,9 @@ export async function scanPage(
       pics.push({ src: save(images['1280-light'], f.box1280, `${f.kind}-1280`), label: '1280 px' })
     add(f, 320, null, pics)
   }
+  for (const w of [1280, 390])
+    for (const f of rtlEdgeFindings(layouts[w]))
+      add(f, w, null, [{ src: save(images[`${w}-light`], f.box, f.kind), label: `${w} px` }])
   if (hover)
     for (const [w, scheme] of HOVER) {
       const ctx = await browser.newContext({
@@ -358,7 +363,7 @@ export async function scanPage(
     h.shots.push(...f.shots.slice(1))
     return false
   })
-  // a text with the same contrast finding at 1280 and 390 px is listed once
+  // a text with the same finding at 1280 and 390 px is listed once
   const key = (f) => `${f.kind}|${f.id}|${f.scheme}|${f.state ?? ''}`
   const at1280 = new Set(out.filter((f) => f.width === 1280).map(key))
   return out.filter((f) => f.width !== 390 || !at1280.has(key(f)) || f.kind.startsWith('lost'))

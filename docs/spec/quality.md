@@ -347,6 +347,12 @@ opens every page in headless Chromium:
   with no running bounded animation of its own (a single long pass, a 14 s Ken Burns, is
   not listed) and what runs without end; `picture-box-moves` lists a picture whose own box
   changes while it plays (its zoom must move the picture inside its frame, motion.md 2.4).
+- **Right to left** (1280 and 390 px; owner, 2026-11-02): on a page laid out right to left,
+  `rtl-edge` lists a text narrower than 90 % of the window whose letters touch one of its
+  sides (within 2 px) while at least 16 px stays on the other (`side`: `start`, the right, or
+  `end`): a padding or margin left on the side a left-to-right page has it
+  (auto-layout.md, Right-to-left pages mirror every inline-direction spacing). Acceptance:
+  `finds a text flush to a side of a right-to-left page (rtl-edge)`.
 - **Fade to the page** (structure): `fade-reveals-page` lists a picture that covers its
   section (a frame nearly as wide as the window), fades with the scroll and has nothing
   painted behind it, in the section or up to the page.

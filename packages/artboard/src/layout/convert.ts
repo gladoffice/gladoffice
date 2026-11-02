@@ -14,6 +14,7 @@ import {
   type LayoutKind,
 } from './breakpoints'
 import { accordionPairs, heightOf, relayoutPage, resolveLayout, type MeasureText } from './resolve'
+import { physicalSides } from './direction'
 
 const NO: Insets = { t: 0, r: 0, b: 0, l: 0 }
 const r1 = (n: number) => Math.round(n * 10) / 10
@@ -88,6 +89,37 @@ function placedById(page: Page): Map<string, Placed> {
   }
   walk(page.elements, 0, 0)
   return out
+}
+
+/**
+ * The converter measures insets as drawn (left, right); stored ones are logical, an rtl
+ * page's start on its right (`physicalSides`): every padding and margin it set, turned
+ * round. What an element already had (a kept auto-layout group) stays as stored.
+ */
+function logical(els: CanvasElement[], before: Map<string, Placed>): CanvasElement[] {
+  return els.map((e) => {
+    const o = before.get(e.id)?.el
+    const out = { ...e } as CanvasElement
+    if (out.layout?.margin && out.layout.margin !== o?.layout?.margin)
+      out.layout = { ...out.layout, margin: physicalSides(out.layout.margin, true) }
+    if (out.type === 'group' && out.autoLayout && out.autoLayout !== (o as GroupElement | undefined)?.autoLayout)
+      out.autoLayout = { ...out.autoLayout, padding: physicalSides(out.autoLayout.padding, true) }
+    if (e.responsive)
+      out.responsive = Object.fromEntries(
+        Object.entries(e.responsive).map(([bp, v]) => {
+          const was = o?.responsive?.[bp as keyof typeof e.responsive]
+          if (!v || v === was) return [bp, v]
+          const w = { ...v }
+          if (v.layout?.margin && v.layout.margin !== was?.layout?.margin)
+            w.layout = { ...v.layout, margin: physicalSides(v.layout.margin, true) }
+          if (v.autoLayout?.padding && v.autoLayout.padding !== was?.autoLayout?.padding)
+            w.autoLayout = { ...v.autoLayout, padding: physicalSides(v.autoLayout.padding, true) }
+          return [bp, w]
+        }),
+      )
+    if (out.type === 'group') out.children = logical(out.children, before)
+    return out
+  })
 }
 
 function wrapper(
@@ -1192,7 +1224,8 @@ export function convertGroup(
     ...built,
     x: 0,
     y: 0,
-    children: relative(built.children, built.x, built.y),
+    ...(ctx.rtl && built.autoLayout ? { autoLayout: { ...built.autoLayout, padding: physicalSides(built.autoLayout.padding, true) } } : {}),
+    children: ctx.rtl ? logical(relative(built.children, built.x, built.y), ctx.els) : relative(built.children, built.x, built.y),
     layout: { width: 'fixed' as const, height: 'hug' as const },
   }
   const laid = relayoutPage({ ...page, elements: [draft], autoLayout: auto({}) }, width, measure, {
@@ -1324,7 +1357,7 @@ export function convertPage(
     })
   let draft: Page = {
     ...page,
-    elements: relative([...strips, ...sections], 0, 0),
+    elements: ctx.rtl ? logical(relative([...strips, ...sections], 0, 0), ctx.els) : relative([...strips, ...sections], 0, 0),
     autoLayout: auto({}),
   }
   // an app screen's tablet layout centres its content column

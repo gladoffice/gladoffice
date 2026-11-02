@@ -352,6 +352,28 @@ export function stateFindings(state, t, m0, m1, cover, effects, bumps) {
   return out
 }
 
+/**
+ * Right-to-left gutters (docs/spec/quality.md): on a page laid out right to left, a text whose
+ * letters touch a side of the window (within 2 px) while it keeps at least 16 px on the other:
+ * its frame's padding or its margin stayed on the side a left-to-right page has it.
+ * `side` is `start` (the right) or `end` (the left).
+ */
+export function rtlEdgeFindings(lay) {
+  if (lay?.dir !== 'rtl') return []
+  const out = []
+  for (const e of lay.els) {
+    if (e.type !== 'text' || !e.vis || e.inScroller || !e.ink?.length || (e.inkShown ?? 1) < 0.9) continue
+    const b = unionBox(e.ink)
+    if (b.w >= 0.9 * lay.vw) continue
+    const left = b.x
+    const right = lay.vw - (b.x + b.w)
+    const side = right <= 2 && left >= 16 ? 'start' : left <= 2 && right >= 16 ? 'end' : null
+    if (side)
+      out.push({ kind: 'rtl-edge', id: e.id, text: e.text, side, gap: Math.round(side === 'start' ? left : right), box: b })
+  }
+  return out
+}
+
 /** the findings that count as problems (deliberate hiding and buttons with no link yet are
  * listed but not counted) */
 export const counts = (f) => f.kind !== 'lost-deliberate' && f.kind !== 'button-without-link'

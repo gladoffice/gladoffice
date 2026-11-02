@@ -22,6 +22,7 @@ import {
   type LayoutKind,
   type Width,
 } from './breakpoints'
+import { physicalSides } from './direction'
 
 export interface Resolved {
   /** page px at this width */
@@ -238,7 +239,8 @@ function layoutAuto(
   const ins = (i: Insets): Insets => (k === 1 ? i : { t: i.t * k, r: i.r * k, b: i.b * k, l: i.l * k })
   if (k !== 1)
     al = { ...al, gap: al.gap * k, ...(al.lineGap !== undefined ? { lineGap: al.lineGap * k } : {}), padding: ins(al.padding ?? NO) }
-  const pad = al.padding ?? NO
+  // padding and margins are logical (start, end): on a right-to-left page `l` is the right side
+  const pad = physicalSides(al.padding ?? NO, ctx.rtl)
   const cw = Math.max(0, w - pad.l - pad.r)
   const all = children.map((c) => effectiveElement(c, ctx.bp))
   // an accordion shows its headings, closed
@@ -257,7 +259,7 @@ function layoutAuto(
     .filter((x) => !sizing(x.c).absolute && x.c.layout?.pin !== 'stay')
     .sort((a, b) => a.order - b.order || a.i - b.i)
     .map((x) => x.c)
-  const m = (c: CanvasElement) => ins(c.layout?.margin ?? NO)
+  const m = (c: CanvasElement) => physicalSides(ins(c.layout?.margin ?? NO), ctx.rtl)
   let height: number
   if (al.direction === 'column') {
     // cross sizes first, then heights, stacked
@@ -285,7 +287,8 @@ function layoutAuto(
         const left = x + pad.l + it.mm.l
         const room = cw - it.mm.l - it.mm.r
         const off = al.align === 'center' ? (room - it.w) / 2 : al.align === 'end' ? room - it.w : 0
-        if (record) place(it.c, left + off, cy + it.mm.t, it.w, it.h, ctx)
+        const cx = ctx.rtl && al.align !== 'center' ? left + room - it.w - off : left + off
+        if (record) place(it.c, cx, cy + it.mm.t, it.w, it.h, ctx)
         cy += it.mm.t + it.h + it.mm.b + al.gap
       }
     } else if (al.justify === 'center') cy += free / 2
@@ -356,7 +359,7 @@ function layoutAuto(
       for (const it of ln.sized) {
         const room = ln.tall - it.mm.t - it.mm.b
         const off = al.align === 'center' ? (room - it.h) / 2 : al.align === 'end' ? room - it.h : 0
-        // margins are physical, as in CSS: in rtl the right margin is the leading one
+        // `mm` is physical here: in rtl the right margin is the leading one
         const lead = ctx.rtl ? it.mm.r : it.mm.l
         const from = cx + lead
         const px = ctx.rtl ? x + pad.l + cw - from - it.w : x + pad.l + from

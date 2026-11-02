@@ -58,6 +58,18 @@ describe('website QA scan', () => {
     expect(same.map((x) => x.scheme)).toEqual(['dark'])
   }, 120_000)
 
+  it('finds a text flush to a side of a right-to-left page (rtl-edge)', async () => {
+    const url = page(
+      'rtl-edge',
+      'body{direction:rtl}section{padding:40px 0 40px 80px}.ok{padding:0 40px}',
+      '<section><div data-el-id="brand" data-el-type="text"><span>ساحة اللعب</span></div><div class="ok" data-el-id="body" data-el-type="text"><span>نادٍ خيالي للألعاب</span></div></section>',
+    )
+    const f = (await scan(url, { hover: false, structure: false, idle: false })).filter((x) => x.kind === 'rtl-edge')
+    // the same at 390 px is listed once
+    expect(f.map((x) => [x.id, x.width])).toEqual([['brand', 1280]])
+    expect((f[0] as Finding & { side?: string }).side).toBe('start')
+  }, 120_000)
+
   it('finds a picture lost at 320 px, and lists deliberate phone hiding apart', async () => {
     const png =
       'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='

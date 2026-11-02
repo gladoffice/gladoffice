@@ -5,7 +5,7 @@
 import { editor } from '../../store/editorStore.svelte'
 import { resolveKind } from '../../export/html/kind'
 import { resolveLayout, type Resolved } from '../../layout/resolve'
-import { isRtlDocument } from '../../layout/direction'
+import { isRtlDocument, physicalSides } from '../../layout/direction'
 import type { GroupElement, Page } from '../../types'
 import { startDrag } from '../../utils/drag'
 import { autoLayoutOf, flowChildren, inAutoLayout, parentOf } from '../responsive/ops'
@@ -41,7 +41,7 @@ export function flowOf(
   const al = autoLayoutOf(owner, preview.bp)
   const box: Rect = 'elements' in owner ? pageBox : (boxes.get(owner.id) ?? pageBox)
   if (!al) return { box, spec: null, kids: [] as FlowBox[] }
-  const pad = al.padding
+  const pad = physicalSides(al.padding, rtl)
   const spec: FlowSpec = {
     direction: al.direction,
     wrap: al.wrap,
