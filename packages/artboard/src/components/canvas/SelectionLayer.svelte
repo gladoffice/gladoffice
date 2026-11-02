@@ -156,12 +156,12 @@
         const x = dx + box.w / 2
         const y = dy + box.h / 2
         const values = def.move
-          ? def.move(name, x, y, box.w, box.h, { ...def.defaults, ...el.adjust })
+          ? def.move(name, x, y, box.w, box.h, adjustmentsOf(el.shapeId, el.adjust)!)
           : { [name]: Math.round(def.set!(name, x, y, box.w, box.h)) }
         editor.updateElements(
           [el.id],
           (d) => {
-            if (d.type === 'shape') d.adjust = { ...def.defaults, ...d.adjust, ...values }
+            if (d.type === 'shape') d.adjust = { ...adjustmentsOf(d.shapeId, d.adjust), ...values }
           },
           { transient: true },
         )

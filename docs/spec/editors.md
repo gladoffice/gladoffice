@@ -1931,6 +1931,24 @@ it past either end`.
   and no fill. Acceptance: `has a library shape for every OOXML preset shape`, `every
 library preset round-trips as itself, not as a freeform`, `the shape gallery offers
 PowerPoint's groups and inserts a cube`.
+- **Rounded corners stay circular** (owner decision, 2026-11-02): the library's rounded
+  rectangle (`rounded-rect`) with no `adjust` draws circular corners whose radius is 12 % of
+  the box's shorter side (`roundedRectRadius(width, height, el)` in `data/adjust.ts`, exported from the model, which
+  also reads an `adjust` when there is one), so a 600×100 bar has 12 px corners, not
+  72×12 px ellipses. It is PowerPoint's `roundRect` with `adj = 12000`
+  (`ROUNDED_RECT_ADJ`): the yellow handle starts there, PowerPoint export writes that
+  preset and adj, and import brings it back as the same corners. Resizing redraws the
+  corners at the new size, so they stay circular; masks, thumbnails, layout frames'
+  Corner radius, hover fills and the HTML export read the same radius. The speech
+  bubble, ticket and bookmark keep their corners (and the ticket its notches) circular
+  the same way, at their square-box share of the shorter side. Stored documents and
+  templates are unchanged. Acceptance (`shapes.test.ts`, `adjust.test.ts`, `mask.test.ts`,
+  `frame.test.ts`, pptx-artboard `export.test.ts`): `a plain rounded rectangle draws
+circular corners at 12 % of the shorter side`, `rounded corners stay circular after a
+resize`, `a plain rounded rectangle's handle starts at adj 12000`, `a picture cut to a
+rounded rectangle has circular corners`, `a plain rounded rectangle saves as roundRect
+with adj 12000 and comes back the same`, `bubble, ticket and bookmark corners stay
+circular`.
 - **Transitions:** Apply to all pages copies the page's transition to every page.
 - **Charts:** Switch Row/Column swaps categories and series.
 - **Acceptance:** `superscript and subscript`, `slide number field`, `a text box takes

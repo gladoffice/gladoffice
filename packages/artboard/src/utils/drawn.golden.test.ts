@@ -4,6 +4,8 @@
 // kinds came (docs/spec/editors.md, Drawn and compound lines). The hashes in
 // fixtures/drawn-golden.json were taken from the code before that change; regenerate
 // them only for an intended change to those kinds: GOLDEN_UPDATE=1.
+// Updated 2026-11-02: the rounded rectangle case draws circular corners now (12 % of the
+// shorter side; docs/spec/editors.md, Rounded corners stay circular).
 import { createHash } from 'node:crypto'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'

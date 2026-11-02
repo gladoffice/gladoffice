@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // From artboard (MIT, same author as GladOffice); see NOTICE.
 import { describe, expect, it } from 'vitest'
-import { capsule, SHAPES, shapeById } from './shapes'
+import { roundedRectRadius } from './adjust'
+import { capsule, SHAPES, shapeById, shapeGeometry } from './shapes'
 
 describe('shape geometry', () => {
   it('pill keeps circular ends when stretched', () => {
@@ -89,5 +90,79 @@ describe('shape arcs', () => {
   it('no arc radius is shorter than half its chord', () => {
     const broken = SHAPES.flatMap((s) => tooShortArcs(s.path).map((a) => `${s.id}: ${a}`))
     expect(broken).toEqual([])
+  })
+})
+
+describe('rounded corners stay circular', () => {
+  /** every elliptical arc's radii in px at width × height: [rx, ry] pairs */
+  const arcs = (d: string, w: number, h: number) =>
+    [...d.matchAll(/A\s*([\d.]+)[ ,]([\d.]+)/g)].map((m) => [
+      Math.round((Number(m[1]) * w) / 100),
+      Math.round((Number(m[2]) * h) / 100),
+    ])
+  /** every quadratic corner's run in px: [dx, dy] from its start to its end, absolute */
+  const corners = (d: string, w: number, h: number) => {
+    const pts = [...d.matchAll(/([MHVLQ])([-\d.]+)(?:,([-\d.]+))?(?: ([-\d.]+),([-\d.]+))?/g)]
+    const out: number[][] = []
+    let x = 0
+    let y = 0
+    for (const m of pts) {
+      const [, op, a, b, c, e] = m
+      if (op === 'M' || op === 'L') [x, y] = [Number(a), Number(b)]
+      else if (op === 'H') x = Number(a)
+      else if (op === 'V') y = Number(a)
+      else if (op === 'Q') {
+        out.push([
+          Math.round((Math.abs(Number(c) - x) * w) / 100),
+          Math.round((Math.abs(Number(e) - y) * h) / 100),
+        ])
+        ;[x, y] = [Number(c), Number(e)]
+      }
+    }
+    return out
+  }
+  const geometry = (shapeId: string, width: number, height: number) =>
+    shapeGeometry({ shapeId, width, height }).d
+
+  it('a plain rounded rectangle draws circular corners at 12 % of the shorter side', () => {
+    expect(arcs(geometry('rounded-rect', 600, 100), 600, 100)).toEqual(Array(4).fill([12, 12]))
+    expect(arcs(geometry('rounded-rect', 100, 600), 100, 600)).toEqual(Array(4).fill([12, 12]))
+    expect(arcs(geometry('rounded-rect', 200, 200), 200, 200)).toEqual(Array(4).fill([24, 24]))
+    expect(geometry('rounded-rect', 600, 100)).toBe(
+      'M2 0H98A2 12 0 0 1 100 12V88A2 12 0 0 1 98 100H2A2 12 0 0 1 0 88V12A2 12 0 0 1 2 0Z',
+    )
+    expect(roundedRectRadius(600, 100)).toBe(12)
+    expect(roundedRectRadius(100, 600)).toBe(12)
+    expect(roundedRectRadius(200, 200)).toBe(24)
+    // with yellow-handle values it is PowerPoint's adj
+    expect(roundedRectRadius(600, 100, { adjust: { adj: 50000 } })).toBe(50)
+    expect(roundedRectRadius(600, 100, { adjust: { adj: 90000 } })).toBe(50)
+  })
+
+  it('rounded corners stay circular after a resize', () => {
+    const el = { shapeId: 'rounded-rect', width: 300, height: 300 }
+    expect(arcs(shapeGeometry(el).d, 300, 300)[0]).toEqual([36, 36])
+    el.width = 900
+    expect(arcs(shapeGeometry(el).d, 900, 300)[0]).toEqual([36, 36])
+    el.height = 60
+    expect(arcs(shapeGeometry(el).d, 900, 60)[0]).toEqual([7, 7])
+  })
+
+  it('bubble, ticket and bookmark corners stay circular', () => {
+    // a square box draws the library's own outline
+    for (const id of ['speech-bubble', 'ticket', 'bookmark'])
+      expect(geometry(id, 100, 100)).toBe(shapeById(id).path)
+    // wide and tall: every corner as wide as it is high
+    for (const [w, h] of [
+      [600, 100],
+      [100, 600],
+    ] as const) {
+      for (const id of ['speech-bubble', 'ticket', 'bookmark']) {
+        const d = geometry(id, w, h)
+        for (const [dx, dy] of corners(d, w, h)) expect(dx).toBe(dy)
+      }
+      for (const [rx, ry] of arcs(geometry('ticket', w, h), w, h)) expect(rx).toBe(ry)
+    }
+    expect(corners(geometry('speech-bubble', 600, 100), 600, 100)[0]).toEqual([14, 14])
   })
 })
