@@ -219,8 +219,15 @@ function childDecls(
     if (order !== undefined) d.order = String(order)
     // an app's bars stay at the viewport's edge, clear of the device's own (safe areas)
     if (l.pin === 'top') Object.assign(d, { position: 'sticky', top: '0px', 'z-index': '10', 'padding-top': 'env(safe-area-inset-top, 0px)' })
+    // (the top margin in the shorthand: a longhand beside a shorthand holding var() empties it)
     if (l.pin === 'bottom')
-      Object.assign(d, { position: 'sticky', bottom: '0px', 'margin-top': 'auto', 'z-index': '10', 'padding-bottom': 'env(safe-area-inset-bottom, 0px)' })
+      Object.assign(d, {
+        position: 'sticky',
+        bottom: '0px',
+        margin: m ? `auto ${sp(m.r)} ${sp(m.b)} ${sp(m.l)}` : 'auto 0px 0px 0px',
+        'z-index': '10',
+        'padding-bottom': 'env(safe-area-inset-bottom, 0px)',
+      })
     return d
   }
   // by constraints, from the stored offsets in the parent's design box
@@ -452,12 +459,12 @@ export function flowMarkup(
                 if (wideBox[side] && d[k]?.endsWith('px')) d[k] = plus(d[k]!, wideBox.by)
           }
           // a narrower child of a frame with no side padding moves in with the centred content
+          // (in the margin shorthand: a longhand beside a shorthand holding var() would empty it)
           const mv = moves.get(el.id)
-          if (mv && d.position === 'relative') {
-            const m = eff[i]!.layout?.margin
-            const k = mv === 'l' ? 'margin-left' : 'margin-right'
-            const own = sp(m ? (mv === 'l' ? m.l : m.r) : 0)
-            d[k] = i === 0 ? plus(own, half) : own
+          if (i === 0 && mv && d.position === 'relative') {
+            const m = eff[i]!.layout?.margin ?? { t: 0, r: 0, b: 0, l: 0 }
+            const side = (n: number, k: 'l' | 'r') => (k === mv ? plus(sp(n), half) : sp(n))
+            d.margin = `${sp(m.t)} ${side(m.r, 'r')} ${sp(m.b)} ${side(m.l, 'l')}`
           }
           // a child set against a side open to the edge grows towards it (wide windows): by half
           // of what its frame's content box adds beyond the design width less the other padding

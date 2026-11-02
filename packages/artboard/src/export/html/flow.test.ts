@@ -295,6 +295,7 @@ describe('flow export, pictures cut to a shape (docs/spec/auto-layout.md, CSS ex
     })
     const html = page(site([sec]))
     // the band still spans; the title's left margin takes half of what the window adds
-    expect(html).toContain('[data-el-id="title2"]{margin-left:calc(120 * var(--s, 1px))!important')
+    expect(html).toContain('calc(calc(120 * var(--s, 1px)) + max(0px, calc(50% - 720px)))')
+    expect(html).toContain('[data-el-id="title2"]{margin:0px 0px 0px calc(120 * var(--s, 1px))!important')
   })
 })
