@@ -240,3 +240,19 @@ test('interface words leave template text alone', () => {
     assert.equal(toTraditional(zh), s2twp(zh), zh)
   }
 })
+
+test('the template category Menu is a restaurant menu in Taiwan, other menus stay program menus', () => {
+  const board = 'packages/artboard/src/i18n/locales/zh.ts'
+  assert.equal(toTraditional('菜单', board, 'Menu'), '菜單')
+  assert.equal(toTraditional('菜单', board, 'Menu|site navigation'), s2twp('菜单'))
+  assert.equal(toTraditional('菜单', board), s2twp('菜单'))
+})
+
+test('a key value fix also applies inside a dictionary file', () => {
+  const out = convertModule(
+    "export const zh = {\n  Menu: '菜单',\n  Open: '菜单',\n}\n",
+    'packages/artboard/src/i18n/locales/zh.ts',
+  )
+  assert.match(out, /Menu: '菜單'/)
+  assert.match(out, /Open: '選單'/)
+})

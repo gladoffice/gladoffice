@@ -59,6 +59,15 @@ const UI = { test: (path) => SOURCES.includes(path) }
  * Keys whose word for a slide names the whole presentation, which Taiwan calls by another
  * word: Simplified Chinese uses one word for both (docs/spec/i18n.md, Traditional Chinese).
  */
+/**
+ * Whole values of single dictionary keys that Taiwan says differently from what the
+ * converter gives: `{ [path]: { [key]: { [zh value]: zh-TW value } } }`. The template
+ * category Menu is a restaurant menu (菜單), not a program menu (選單) (owner, 2026-11-02).
+ */
+export const KEY_VALUES = {
+  'packages/artboard/src/i18n/locales/zh.ts': { Menu: { 菜单: '菜單' } },
+}
+
 export const PRESENTATION_KEYS = {
   'apps/web/site/zh.ts': ['aboutApps', 'permissionText', 'musicExports'],
   'apps/web/src/i18n/zh.ts': [
@@ -324,6 +333,10 @@ function overridesFor(path, presentation) {
  * dictionary key the text belongs to, for PRESENTATION_KEYS.
  */
 export function toTraditional(text, path = '', key = '') {
+  // a string literal arrives with its quotes
+  const quoted = /^(['"`])([^]*)\1$/.exec(text)
+  const fixed = key ? KEY_VALUES[path]?.[key]?.[quoted ? quoted[2] : text] : undefined
+  if (fixed !== undefined) return quoted ? quoted[1] + fixed + quoted[1] : fixed
   const presentation = !!key && !!PRESENTATION_KEYS[path]?.includes(key)
   const { table, pattern } = overridesFor(path, presentation)
   let out = ''
