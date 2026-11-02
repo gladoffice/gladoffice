@@ -7,6 +7,7 @@ import {
   type Platform as GladOfficePlatform,
 } from '@gladoffice/platform';
 import { PDF_FILTER, type OpenedFile, type Platform } from '@/platform';
+import { UserFacingError } from '@/app/error-message';
 
 export function gladofficePlatform(
   host: GladOfficePlatform,
@@ -92,7 +93,8 @@ export function gladofficePlatform(
         return { ok: true, name: file.name };
       } catch (error) {
         if (isPlatformCancellation(error)) return { ok: false, cancelled: true };
-        throw error;
+        // the shell words its export failures in the UI language (exportFromEditor)
+        throw error instanceof Error ? new UserFacingError(error.message, { cause: error }) : error;
       }
     },
     // A link in a PDF is untrusted: only web and mail addresses leave the editor.
