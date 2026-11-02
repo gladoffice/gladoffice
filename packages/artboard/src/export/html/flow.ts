@@ -373,7 +373,27 @@ export function flowMarkup(
   if (opts.rtl) root.setAttribute('dir', 'rtl')
   rules.push({ sel: '.al-page', decls: rootDecls })
 
-  const visit = (els: CanvasElement[], parent: (bp: Width) => AutoLayout | null, design: { w: number; h: number }, scaled: boolean) => {
+  // wider than designed (owner, 2026-11-02): a section's ground spans the window while its
+  // content keeps the design width, centred. The frame that holds the content (a page-level
+  // section, or the first full-width frame inside it with side padding) pads its sides by
+  // max(its padding, half of what the window adds), and its absolute children placed from a
+  // side move with that box; below the design width the padding wins, so nothing changes
+  const half = designWidth / 2
+  const wide = (n: number) => `max(${sp(n)}, calc(50% - ${half}px + ${sp(n)}))`
+  const shift = (v: string) => `calc(max(0px, 50% - ${half}px) + ${v})`
+  const centred = new Set<string>()
+  const centre = (g: CanvasElement, w: number) => {
+    if (g.type !== 'group' || !g.autoLayout || g.hidden) return
+    if ((g.layout?.width ?? 'fixed') !== 'fill' && g.width < w - 1) return
+    if (g.autoLayout.padding.l > 0 || g.autoLayout.padding.r > 0) {
+      centred.add(g.id)
+      return
+    }
+    for (const c of g.children) if (!c.layout?.absolute) centre(c, g.width)
+  }
+  for (const el of page.elements) centre(el, designWidth)
+
+  const visit = (els: CanvasElement[], parent: (bp: Width) => AutoLayout | null, design: { w: number; h: number }, scaled: boolean, wideBox = false) => {
     // a reorder at a breakpoint: every sibling gets its place there (its index by default),
     // as the engine sorts them; CSS would put an unordered sibling first
     const ordered = BPS.map((bp) => bp !== 'desktop' && els.some((e) => overrideAt(e.responsive, bp).order !== undefined))
@@ -396,6 +416,11 @@ export function flowMarkup(
           // an auto-layout group's box is a column its container fills, so a min-height on the
           // group reaches the container and the absolute children (a ground) placed in it
           if (!hidden && el.type === 'group' && el.autoLayout) Object.assign(d, { display: 'flex', 'flex-direction': 'column' })
+          // placed from a side of a frame whose content is centred when wide: from that box
+          if (i === 0 && wideBox && d.position === 'absolute') {
+            const full = d.left === '0px' && d.right === '0px'
+            for (const k of ['left', 'right'] as const) if (!full && d[k]?.endsWith('px')) d[k] = shift(d[k]!)
+          }
           // a hug group with no content in flow keeps its design proportions (a rule: its
           // height), its min-height a floor, as the engine (docs/spec/auto-layout.md, Sizing)
           const e = eff[i]!
@@ -494,6 +519,12 @@ export function flowMarkup(
         }
         const cd = BPS.map((_, i) => ({
           ...containerDecls(al0(i)),
+          ...(i === 0 && centred.has(g.id)
+            ? (() => {
+                const p = al0(0).padding
+                return { padding: `${sp(p.t)} ${wide(p.r)} ${sp(p.b)} ${wide(p.l)}` }
+              })()
+            : {}),
           position: 'relative',
           width: '100%',
           height: 'auto',
@@ -541,7 +572,7 @@ export function flowMarkup(
             rules.push({ sel, decls: collapse.map((c) => (c ? { display: 'flex', 'justify-content': 'flex-end', 'align-items': 'center', overflow: 'visible', 'min-height': '44px' } : {})) as [Decls, Decls, Decls] })
           }
         }
-        visit(g.children, (bp) => (effectiveElement(g, bp) as GroupElement).autoLayout ?? g.autoLayout!, { w: g.width, h: g.height }, false)
+        visit(g.children, (bp) => (effectiveElement(g, bp) as GroupElement).autoLayout ?? g.autoLayout!, { w: g.width, h: g.height }, false, centred.has(g.id))
         // a swipe row's children: a share of the row each, snapping
         const swipe = BPS.map((_, i) => !!((eff[i] as GroupElement).autoLayout ?? g.autoLayout)?.swipe)
         if (swipe.some(Boolean))

@@ -242,4 +242,24 @@ describe('flow export, pictures cut to a shape (docs/spec/auto-layout.md, CSS ex
     // the top padding again below (30 of the 240 designed), on desktop only
     expect(html).toMatch(/data-el-id="sec"[^>]*>\s*<div style="[^"]*padding:calc\(30 \* var\(--s, 1px\)\) 0px calc\(30 \* var\(--s, 1px\)\) 0px/)
   })
+
+  it('wider than designed, a section spans the window and its content stays centred at the design width', () => {
+    const ground = { ...createShape({ id: 'gr', x: 0, y: 0, width: 1440, height: 300 }), layout: { absolute: true, constraints: { h: 'left-right' as const, v: 'top-bottom' as const } } }
+    const badge = { ...createShape({ id: 'badge', x: 100, y: 20, width: 80, height: 80 }), layout: { absolute: true, constraints: { h: 'left' as const, v: 'top' as const } } }
+    const text = { ...createText({ id: 'copy', x: 80, y: 40, width: 600, height: 40 }) }
+    const sec = group('sec', [ground, badge, text], {
+      height: 300,
+      autoLayout: al({ direction: 'column', gap: 0, padding: { t: 40, r: 80, b: 40, l: 80 } }),
+      layout: { width: 'fill', height: 'hug' },
+    })
+    const html = page(site([sec]))
+    // the sides: the design padding, or half of what the window adds to the design width
+    expect(html).toContain('max(calc(80 * var(--s, 1px)), calc(50% - 720px + calc(80 * var(--s, 1px))))')
+    // a child placed from the left moves with the centred box
+    // (its desktop value, calc(max(0px, 50% - 720px) + 100px), is set as a browser reads it;
+    // below the desktop range it is back at its design place)
+    expect(html).toContain('[data-el-id="badge"]{left:100px!important}')
+    // the ground, drawn by the section itself, spans the window with it
+    expect(html).toMatch(/data-el-id="sec"[^>]*background-color/)
+  })
 })
