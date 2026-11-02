@@ -136,6 +136,11 @@ describe('semantic boxes and links', () => {
     // a link on the ground is the frame's too
     const onGround = exported(site([frame([ground({ link: { page: 'two' } }), label({ link: undefined })])]))
     expect(onGround.el('btn')!.tagName).toBe('A')
+    // and with the label linking to the same place: one link, no link inside it
+    const both = exported(site([frame([ground({ link: { page: 'two' } }), label()])]))
+    expect(both.el('btn')!.tagName).toBe('A')
+    expect(both.el('btn')!.querySelectorAll('a')).toHaveLength(0)
+    expect(both.el('bg')).toBeNull()
   })
 
   it("the button's hover effects listen on its link", () => {

@@ -207,8 +207,10 @@ export function semanticMarkup(page: Page, markup: string, timeline: Timeline): 
     if (!plainLook(g, false, g.opacity ?? 1) || drawingMoves(g.id)) return
     if (gn.querySelector('[data-reflection],[data-motion-part]:not([data-for])')) return
     const others = Array.from(fn.querySelectorAll(LINK)).filter((x) => x !== gn)
-    // a link on the ground is the frame's, when nothing else in the frame links
-    if (isLink(gn) && (isLink(fn) || fn.parentElement?.closest(LINK) || others.length)) return
+    // a link on the ground is the frame's, when nothing else in the frame links elsewhere (a
+    // label linking to the same place makes the frame the link below)
+    const same = others.every((x) => x.tagName === 'A' && x.getAttribute('href') === gn.getAttribute('href'))
+    if (isLink(gn) && (isLink(fn) || fn.parentElement?.closest(LINK) || !same)) return
     // the hover fill it drew for its label: inside the frame, under the content
     const parts = Array.from(gn.querySelectorAll<HTMLElement>('[data-for]'))
     for (const p of parts.reverse()) {
@@ -219,7 +221,7 @@ export function semanticMarkup(page: Page, markup: string, timeline: Timeline): 
       fn.insertBefore(p, fn.firstChild)
     }
     let frame = fn
-    if (isLink(gn)) frame = moveLink(gn, fn)
+    if (isLink(gn) && !others.length) frame = moveLink(gn, fn)
     gn.remove()
     nodes.delete(g.id)
     nodes.set(f.id, frame)
@@ -252,11 +254,13 @@ export function semanticMarkup(page: Page, markup: string, timeline: Timeline): 
     if (!fn.hasAttribute('data-ground') && !groundOf(f)) return
     // a button's or a small card's size, never a section's
     if (f.height > 160) return
+    // its links all go to one place (a label and its ground may both link)
     const links = Array.from(fn.querySelectorAll<HTMLElement>(LINK))
-    if (links.length !== 1 || links[0]!.tagName !== 'A') return
+    if (!links.length || links.some((x) => x.tagName !== 'A' || x.hasAttribute('data-run'))) return
+    if (new Set(links.map((x) => x.getAttribute('href'))).size !== 1) return
     const l = links[0]!
     const inside = new Set(
-      [l, ...Array.from(l.querySelectorAll('[data-el-id]'))].map((n) => n.getAttribute('data-el-id')),
+      links.flatMap((x) => [x, ...Array.from(x.querySelectorAll('[data-el-id]'))]).map((n) => n.getAttribute('data-el-id')),
     )
     const texts: string[] = []
     walk((f as GroupElement).children, (c) => {
@@ -269,9 +273,11 @@ export function semanticMarkup(page: Page, markup: string, timeline: Timeline): 
     if (!texts.length || texts.some((t) => !inside.has(t))) return
     const a = moveLink(l, fn)
     nodes.set(f.id, a)
-    const label = retag(l, 'div')
-    for (const k of [...LINK_ATTRS, 'data-link-page', 'data-link-url']) label.removeAttribute(k)
-    nodes.set(label.getAttribute('data-el-id')!, label)
+    for (const x of links) {
+      const label = retag(x, 'div')
+      for (const k of [...LINK_ATTRS, 'data-link-page', 'data-link-url']) label.removeAttribute(k)
+      nodes.set(label.getAttribute('data-el-id')!, label)
+    }
     a.setAttribute('data-gl-ink', texts[0]!)
   })
 
