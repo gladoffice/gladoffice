@@ -174,7 +174,7 @@ export function renderPageMarkup(
     a.setAttribute('href', href)
     if (url) {
       a.setAttribute('target', '_blank')
-      a.setAttribute('rel', 'noopener')
+      a.setAttribute('rel', 'noopener noreferrer')
     }
     a.style.display = 'block'
     a.style.color = 'inherit'

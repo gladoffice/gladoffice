@@ -37,6 +37,7 @@ img[src=""]{visibility:hidden}
 .al-cta-bar{display:none}
 @media (max-width:639.98px){
 :where(a.artboard-el,[data-href]){min-height:44px;display:flex!important;flex-direction:column;justify-content:center}
+a.artboard-el>.al-in{min-height:44px}
 }
 @media (max-width:639.98px){
 .al-cta-bar{display:block;position:sticky;bottom:0;z-index:15;padding:12px 20px calc(12px + env(safe-area-inset-bottom, 0px));background:var(--menu-bg,#fff);box-shadow:0 -8px 24px -16px rgba(0,0,0,.35);align-self:stretch;margin-top:auto}
@@ -345,7 +346,7 @@ export function flowMarkup(
   const BPS: Width[] = ['desktop', 'tablet', 'phone']
   const rules: Rule[] = []
   const inner = (n: HTMLElement) =>
-    Array.from(n.children).find((c) => c.tagName === 'DIV' && !c.hasAttribute('data-reflection') && !c.hasAttribute('data-el-id')) as HTMLElement | undefined
+    Array.from(n.children).find((c) => c.tagName === 'DIV' && !c.hasAttribute('data-reflection') && !c.hasAttribute('data-el-id') && !c.hasAttribute('data-motion-part')) as HTMLElement | undefined
   let menus = 0
 
   // the page: the root container

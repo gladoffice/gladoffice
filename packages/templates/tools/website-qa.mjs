@@ -13,12 +13,16 @@
  *   something drawn over the text, the text's ink gone, low contrast in the state, stacked
  *   effects that run into other texts;
  * - C, light and dark (`prefers-color-scheme`) at 1280 and 390 px: every text's contrast with
- *   the pixels actually drawn behind its letters (texture and picture aware).
+ *   the pixels actually drawn behind its letters (texture and picture aware);
+ * - D, structure (1280 px): SVGs CSS would draw, links smaller than their buttons, hovers off
+ *   their link, nested interactive elements, links whose hover changes nothing;
+ * - E, idle motion (1280 px, full motion): what still moves once the page has settled.
  *
  * Writes `<out>/report.json`, `<out>/contact.html` (cropped screenshots per finding) and the
  * exported pages under `<out>/<id>/site/`.
  *
  *   node tools/website-qa.mjs <id…> [--ids file] [--out dir] [--workers 3] [--no-hover]
+ *     [--no-structure] [--no-idle]
  *
  * Set GLADOFFICE_RENDER_URL to a running render harness (packages/artboard dev/render.html);
  * without it one is started on a free port. Run it niced on a shared machine.
@@ -45,9 +49,12 @@ import {
   hideText,
   hoverTargets,
   layoutOf,
+  linkState,
+  motionSample,
   restPoint,
   settle,
   stateCheck,
+  structureOf,
   styleOf,
   targetBox,
 } from './website-qa-page.mjs'
@@ -124,6 +131,8 @@ export async function scanPage(
     hover = true,
     label = 'page',
     stats = {},
+    structure = true,
+    idle = true,
   } = {},
 ) {
   const findings = []
@@ -326,6 +335,16 @@ export async function scanPage(
       await ctx.close()
     }
   tick('hoverSeconds', t1)
+  if (structure) {
+    const t2 = Date.now()
+    for (const f of await structureFindings(browser, url)) add(f, 1280, 'light', [])
+    tick('structureSeconds', t2)
+  }
+  if (idle) {
+    const t3 = Date.now()
+    for (const f of await idleFindings(browser, url)) add(f, 1280, 'light', [])
+    tick('idleSeconds', t3)
+  }
   // a focus finding that repeats the hover one is folded into it
   const hovered = new Map(
     findings
@@ -345,6 +364,81 @@ export async function scanPage(
   return out.filter((f) => f.width !== 390 || !at1280.has(key(f)) || f.kind.startsWith('lost'))
 }
 
+/**
+ * The structure findings of a page (docs/spec/quality.md, Website template QA scan, Structure)
+ * at 1280 px, light: `structureOf`'s, and `link-without-hover` for each link whose state with
+ * the pointer on it is the same as at rest.
+ */
+export async function structureFindings(browser, url) {
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1 })
+  const page = await ctx.newPage()
+  page.on('pageerror', () => {})
+  await page.goto(url, { waitUntil: 'load', timeout: 120_000 })
+  await page.evaluate(settle)
+  const { findings, links } = await page.evaluate(structureOf)
+  for (let i = 0; i < links; i++) {
+    const rest = await page.evaluate(restPoint)
+    await page.mouse.move(rest[0], rest[1])
+    const before = await page.evaluate(linkState, [i, true])
+    if (!before) continue
+    await wait(260)
+    const s0 = await page.evaluate(linkState, [i, false])
+    await page.mouse.move(before.point[0], before.point[1])
+    await wait(360)
+    const s1 = await page.evaluate(linkState, [i, false])
+    if (s0.snap.join('\n') === s1.snap.join('\n'))
+      findings.push({ kind: 'link-without-hover', id: s0.id })
+  }
+  await ctx.close()
+  return findings
+}
+
+/**
+ * What still moves once a page is still (docs/spec/quality.md, Website template QA scan, Idle
+ * motion): full motion at 1280 px, scrolled through and back, entrances given up to 8 s, then
+ * six samples over 3 s; `idle-motion` per element that changed, or that runs without end.
+ */
+export async function idleFindings(browser, url, { settleMs = 8000, sampleMs = 3000 } = {}) {
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1 })
+  const page = await ctx.newPage()
+  page.on('pageerror', () => {})
+  await page.goto(url, { waitUntil: 'load', timeout: 120_000 })
+  await page.mouse.move(1, 899)
+  const height = await page.evaluate(() => document.documentElement.scrollHeight)
+  for (let y = 0; y < height; y += 600) {
+    await page.evaluate((v) => scrollTo(0, v), y)
+    await wait(120)
+  }
+  await page.evaluate(() => scrollTo(0, 0))
+  const t0 = Date.now()
+  while (Date.now() - t0 < settleMs) {
+    const busy = await page.evaluate(() =>
+      document.getAnimations().some((a) => {
+        const t = a.effect?.getComputedTiming()
+        return a.playState === 'running' && Number.isFinite(t?.endTime)
+      }),
+    )
+    if (!busy) break
+    await wait(200)
+  }
+  await wait(300)
+  const samples = []
+  for (let k = 0; k < 6; k++) {
+    samples.push(await page.evaluate(motionSample))
+    if (k < 5) await wait(sampleMs / 5)
+  }
+  await ctx.close()
+  const out = []
+  const first = samples[0].els
+  for (const id of Object.keys(first)) {
+    const changed = samples.some((s) => s.els[id] !== undefined && s.els[id] !== first[id])
+    if (changed) out.push({ kind: 'idle-motion', id, why: 'changes' })
+  }
+  for (const id of new Set(samples.flatMap((s) => s.endless)))
+    if (!out.some((f) => f.id === id)) out.push({ kind: 'idle-motion', id, why: 'endless' })
+  return out
+}
+
 /** the same finding on several pages (the export's own controls, a shared header) listed once */
 function onePerTemplate(findings) {
   const first = new Map()
@@ -361,7 +455,7 @@ function onePerTemplate(findings) {
 }
 
 /** one template: export, every page scanned */
-async function scanTemplate(browser, harness, id, scheme, out, hover) {
+async function scanTemplate(browser, harness, id, scheme, out, hover, more = {}) {
   const t0 = Date.now()
   const template = JSON.parse(readFileSync(join(TEMPLATES_ROOT, 'templates', `${id}.json`), 'utf8'))
   if (template.category !== 'website' && template.category !== 'mobile-app')
@@ -391,6 +485,7 @@ async function scanTemplate(browser, harness, id, scheme, out, hover) {
         shots,
         hover,
         stats,
+        ...more,
         label: name.replace(/\.html$/, ''),
       })),
     )
@@ -418,6 +513,8 @@ async function main() {
   const out = resolve(opt('--out', join(TEMPLATES_ROOT, '.render', 'website-qa')))
   const workers = Math.max(1, Number(opt('--workers', 1)))
   const hover = !args.includes('--no-hover')
+  const structure = !args.includes('--no-structure')
+  const idle = !args.includes('--no-idle')
   const ids = args
     .filter((a) => !a.startsWith('--'))
     .map((a) =>
@@ -428,7 +525,7 @@ async function main() {
     )
   if (idsFile) ids.push(...readFileSync(idsFile, 'utf8').split(/\s+/).filter(Boolean))
   if (!ids.length) {
-    console.error('usage: website-qa.mjs <id…> [--ids file] [--out dir] [--workers 3] [--no-hover]')
+    console.error('usage: website-qa.mjs <id…> [--ids file] [--out dir] [--workers 3] [--no-hover] [--no-structure] [--no-idle]')
     process.exit(2)
   }
   mkdirSync(out, { recursive: true })
@@ -463,7 +560,7 @@ async function main() {
         const id = queue.shift()
         let r
         try {
-          r = await scanTemplate(browser, harness, id, schemes[id], out, hover)
+          r = await scanTemplate(browser, harness, id, schemes[id], out, hover, { structure, idle })
         } catch (e) {
           r = { id, error: String(e?.message ?? e).slice(0, 500), findings: [] }
         }

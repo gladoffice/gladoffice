@@ -9,6 +9,7 @@ import { HOOKS_SOURCE } from '../../animation/hooks'
 import { TRAIL_SOURCE, trailNeeded } from '../../animation/trail'
 import { HIT_SOURCE, hitNeeded } from '../../animation/hit'
 import type { Timeline } from '../../animation/timeline'
+import { longMotion } from '../../animation/bounded'
 import type { MotionPolicy } from '../../types'
 import type { RevealItem } from '../../animation/reveal'
 import { PIECES_SOURCE, piecesNeeded } from '../../animation/pieces'
@@ -308,7 +309,8 @@ export function deckHtml(
   // a deck that never moves carries only what its final states need (9.26)
   const timelines =
     opts.policy === 'never' ? opts.timelines.map((t) => reduceTimeline(t, 'off')) : opts.timelines
-  const loops = opts.pause && timelines.some((t) => t.loops?.length)
+  // only motion longer than 5 s needs the pause toggle (docs/spec/motion.md, 1.5)
+  const loops = opts.pause && timelines.some(longMotion)
   const sections = opts.slides
     .map(
       (s, i) =>
@@ -477,7 +479,7 @@ const PAGE_RUNTIME = `
     all.reset();
     all.playAuto();
   } else {
-    if (T.loops) artboardPlayer(inner, { auto: [], clicks: [], loops: T.loops }).playAuto();
+    if (T.loops && T.loops.length) artboardLoops(inner, T.loops);
     // reduced motion shows everything
     if (MOTION === 'full') {
       var started = {}, line = 1;
@@ -536,20 +538,22 @@ const PAGE_RUNTIME = `
   });
   var anchor = document.getElementById(document.documentElement.getAttribute('data-anchor') || location.hash.slice(1));
   if (anchor) go(anchor, false);
-  if (PAUSE && T.loops && T.loops.length) artboardPause(PAUSE);
+  if (PAUSE) artboardPause(PAUSE);
 })();
 `
 
 /**
- * The pause toggle for continuous motion (docs/spec/motion.md, 1.5), on websites, app
- * screens and decks with loops: it pauses every endless animation, and one that starts
- * while paused (a later slide's loop, a loop played again) waits too. Remembered per site.
+ * The pause toggle for motion longer than 5 s (docs/spec/motion.md, 1.5), on the websites,
+ * app screens and decks that still have such motion: it pauses every animation longer than
+ * 5 s, and one that starts while paused (a later slide's loop, a loop played again) waits
+ * too. Remembered per site.
  */
 const PAUSE_RUNTIME = `
 function artboardPause(label) {
   if (!document.getAnimations) return;
   var KEY = 'gladoffice-motion-paused', paused = false, animate = Element.prototype.animate;
-  var endless = function (a) { var t = a.effect && a.effect.getTiming(); return t && t.iterations === Infinity; };
+  // what moves for longer than 5 s (an endless animation, a long loop or entrance)
+  var endless = function (a) { var t = a.effect && a.effect.getTiming(); return t && (t.iterations === Infinity || t.duration * t.iterations > 5e3); };
   if (animate) Element.prototype.animate = function () {
     var a = animate.apply(this, arguments);
     if (paused && endless(a)) a.pause();
@@ -572,6 +576,24 @@ function artboardPause(label) {
   b.addEventListener('click', function () { set(!paused); });
   document.body.appendChild(b);
   try { if (localStorage.getItem(KEY) === '1') set(true); } catch (e) {}
+}
+`
+
+/**
+ * A website's loops, each started when its element first comes into view (docs/spec/motion.md,
+ * 1.5), only in a page that has loops.
+ */
+const LOOPS_RUNTIME = `
+function artboardLoops(inner, loops) {
+  loops.forEach(function (s) {
+    var p = artboardPlayer(inner, { auto: [], clicks: [], loops: [s] });
+    var n = [].filter.call(inner.querySelectorAll('[data-el-id]'), function (e) { return e.getAttribute('data-el-id') === s.id; })[0];
+    if (!n || typeof IntersectionObserver !== 'function') return p.playAuto();
+    var io = new IntersectionObserver(function (e) {
+      if (e.some(function (x) { return x.isIntersecting; })) { io.disconnect(); p.playAuto(); }
+    });
+    io.observe(n);
+  });
 }
 `
 
@@ -617,11 +639,13 @@ export function pageHtml(
     opts.responsive && opts.mode === 'app'
       ? html.replace('initial-scale=1"', 'initial-scale=1,viewport-fit=cover"')
       : html
+  // only motion longer than 5 s needs the pause toggle (docs/spec/motion.md, 1.5)
+  const pause = opts.pause && longMotion(timeline) ? opts.pause : null
   const css = opts.responsive
     ? RESPONSIVE_CSS
     : PAGE_CSS[opts.mode] +
       scaleCss(opts.mode, opts.width, opts.height, timeline.pins ?? [], opts.policy === 'always')
-  return cover(`${head({ ...opts, css: css + PAUSE_CSS + (opts.background ? `body{background:${opts.background}}` : '') + arrivalCss(opts.arrivals ?? []) + navCss(opts.markup) + opts.css + (opts.scheme?.css ?? ''), ...(opts.scheme ? { script: opts.scheme.script } : {}) })}
+  return cover(`${head({ ...opts, css: css + (pause ? PAUSE_CSS : '') + (opts.background ? `body{background:${opts.background}}` : '') + arrivalCss(opts.arrivals ?? []) + navCss(opts.markup) + opts.css + (opts.scheme?.css ?? ''), ...(opts.scheme ? { script: opts.scheme.script } : {}) })}
 <body>
 ${frame}
 <div class="artboard-scale">${opts.markup}</div>
@@ -629,7 +653,7 @@ ${frame}
 <script>
 var TIMELINE = ${json(timeline)};
 var REVEAL = ${json(never ? [] : (opts.reveal ?? []))};
-var PAUSE = ${json(opts.pause ?? null)};
+var PAUSE = ${json(pause)};
 ${motionRuntime(opts.policy)}
 ${piecesRuntime([timeline])}
 ${opts.responsive ? (flowScrollNeeded(timeline) ? FLOW_SCROLL_SOURCE : '') : scrollNeeded(timeline) ? SCROLL_SOURCE : ''}
@@ -638,7 +662,8 @@ ${linksNeeded(opts.markup) ? LINKS_SOURCE : ''}
 ${trailNeeded(timeline) ? TRAIL_SOURCE : ''}
 ${hitNeeded(timeline) ? HIT_SOURCE : ''}
 var artboardHooks = ${HOOKS_SOURCE};
-${PAUSE_RUNTIME}
+${pause ? PAUSE_RUNTIME : ''}
+${opts.mode === 'site' && timeline.loops?.length ? LOOPS_RUNTIME : ''}
 ${PAGE_RUNTIME}
 ${MEDIA_RUNTIME}
 </script>

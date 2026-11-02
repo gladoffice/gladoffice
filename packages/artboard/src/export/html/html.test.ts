@@ -116,7 +116,7 @@ describe('renderPageMarkup', () => {
     expect(a?.getAttribute('href')).toBe('about.html')
     const ext = box.querySelector('a[data-el-id="to-url"]')
     expect(ext?.getAttribute('href')).toBe('https://example.com')
-    expect(ext?.getAttribute('rel')).toBe('noopener')
+    expect(ext?.getAttribute('rel')).toBe('noopener noreferrer')
     expect(ext?.getAttribute('target')).toBe('_blank')
     expect(box.querySelector('[data-el-id="dead"]')?.tagName).toBe('DIV')
     expect(box.querySelector('[data-artboard-page]')).not.toBeNull()
@@ -596,15 +596,31 @@ describe('motion in the HTML export (docs/spec/motion.md, 9.7)', () => {
     expect(page).toMatch(/data-motion-part="sheen"[^>]*translate: 100% 0/)
   })
 
-  it('continuous motion on an exported website has a pause toggle', () => {
+  it('a page with a twelve-second loop keeps the pause toggle', () => {
     const d = doc()
     d.kind = 'site'
     d.pages[0].elements = [
-      createShape({ animation: fx('float', { trigger: 'loop', duration: 5000 }) }),
+      createShape({ animation: fx('float', { trigger: 'loop', duration: 12000 }) }),
     ]
     const files = buildHtmlFiles(d)
     expect(html(files)).toContain('var PAUSE = "Pause"')
     expect(html(files)).toContain('artboard-pause')
+  })
+
+  it('a website whose loops are short has no pause toggle', () => {
+    const d = doc()
+    d.kind = 'site'
+    d.pages[0].elements = [
+      createShape({ animation: fx('wiggle', { trigger: 'loop', duration: 600 }) }),
+      createShape({ animation: fx('float', { trigger: 'loop', duration: 5000 }) }),
+    ]
+    const page = html(buildHtmlFiles(d))
+    expect(page).toContain('var PAUSE = null')
+    expect(page).not.toContain('artboard-pause')
+    expect(page).not.toContain('function artboardPause')
+    // the loops play a few periods and rest
+    const timeline = JSON.parse(/var TIMELINE = (.*);\n/.exec(page)![1]!)
+    expect(timeline.loops.map((l: { reps: number }) => l.reps)).toEqual([3, 1])
   })
 
   it('the exported page carries the shader runtime only when a page uses it', () => {
@@ -635,7 +651,7 @@ describe('motion in the HTML export (docs/spec/motion.md, 9.7)', () => {
     d.kind = 'site'
     d.pages[0].elements = [
       createText({ text: '欢迎来到我们的花园，春天的花开得正好。' }),
-      createShape({ animation: fx('float', { trigger: 'loop', duration: 5000 }) }),
+      createShape({ animation: fx('float', { trigger: 'loop', duration: 12000 }) }),
     ]
     const files = await exportHtmlFiles(d)
     expect(html(files)).toContain('var PAUSE = "暂停"')

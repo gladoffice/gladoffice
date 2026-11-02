@@ -7,6 +7,7 @@ import { strToU8, zipSync } from 'fflate'
 import { transitionAnimation } from '../../animation/keyframes'
 import { arrivalQuery } from '../../animation/arrive'
 import { buildTimeline, pageContext } from '../../animation/timeline'
+import { boundLoops, longMotion } from '../../animation/bounded'
 import { documentSeed } from '../../animation/random'
 import { revealPlan } from '../../animation/reveal'
 import { textIn } from '../../i18n'
@@ -24,6 +25,7 @@ import { resolveKind } from './kind'
 import { appOverviewHtml, deckHtml, pageHtml } from './shells'
 import { responsiveMarkup } from './responsive/emit'
 import { FLOW_CSS, FLOW_REDUCED_MOTION_CSS, flowMarkup } from './flow'
+import { LINK_CSS, paintGrounds, retargetTimeline, semanticMarkup } from './semantic'
 import {
   SchemeVars,
   schemeCss,
@@ -173,7 +175,8 @@ export function buildHtmlFiles(
   const withFonts = embedded.fonts.length > 0
   const language = documentLanguage(documentText(doc), uiLang)
   const colors = designPalette(doc)
-  const timelines = doc.pages.map((p) => buildTimeline(p, pageContext(doc, p)))
+  // loops play a few periods and rest (docs/spec/motion.md, 1.5)
+  const timelines = doc.pages.map((p) => boundLoops(buildTimeline(p, pageContext(doc, p))))
   const title = (i: number) => {
     const name = doc.pages[i].name
     return name && kind !== 'deck' ? `${name} · ${doc.name}` : doc.name
@@ -254,6 +257,11 @@ export function buildHtmlFiles(
     doc.pages.forEach((p, i) => {
       // auto layout exports as flexbox; other pages, behind the flag, through the prototype
       if (!exact && (kind === 'site' || kind === 'app') && p.autoLayout) {
+        // grounds, plain shapes and buttons as the web writes them (docs/spec/editors.md,
+        // Semantic boxes and links); the ground's effects play on its frame
+        const sem = semanticMarkup(p, markups[i]!, timelines[i]!)
+        markups[i] = sem.markup
+        timelines[i] = retargetTimeline(timelines[i]!, sem.moved, sem.listen)
         const t = timelines[i]!
         const f = flowMarkup(p, doc.width, markups[i]!, {
           rtl: language.dir === 'rtl',
@@ -267,7 +275,7 @@ export function buildHtmlFiles(
           },
         })
         markups[i] = f.markup
-        css[i] = FLOW_CSS + (doc.motion?.policy === 'always' ? '' : FLOW_REDUCED_MOTION_CSS) + f.css
+        css[i] = FLOW_CSS + (doc.motion?.policy === 'always' ? '' : FLOW_REDUCED_MOTION_CSS) + f.css + LINK_CSS
       } else if (flow)
         markups[i] = responsiveMarkup(p, doc.width, pageHeight(doc, p), markups[i]!, {
           rtl: language.dir === 'rtl',
@@ -294,9 +302,17 @@ export function buildHtmlFiles(
             ),
           )
         : undefined
-      const markup = roles
-        ? schemeTextures(schemeMarkup(markups[i]!, roles, kept, panelIds(p), vars), p, both!)
+      const panels = panelIds(p)
+      const schemed = roles
+        ? schemeTextures(schemeMarkup(markups[i]!, roles, kept, panels, vars), p, both!)
         : markups[i]!
+      // a frame's ground and a button's hover tint in the element's own colours (as
+      // `schemeMarkup` writes them)
+      const markup = paintGrounds(schemed, p, (text, id) =>
+        roles && !kept.has(id)
+          ? schemeCss(text, roles, undefined, panels.has(id) ? 'panel' : 'fill', vars?.lookup(id))
+          : text,
+      )
       const ground =
         roles && background
           ? schemeCss(background, roles, 'background', 'panel', vars?.lookup(null))
@@ -438,10 +454,11 @@ export async function exportHtmlFiles(
       : inlined
   const embedded = await collectFonts(ready.pages)
   onMissingFonts?.(embedded.missing)
-  // the pause toggle speaks the document's language
-  const loops = ready.pages.some((p) => buildTimeline(p, pageContext(ready, p)).loops?.length)
+  // the pause toggle speaks the document's language; only motion longer than 5 s needs it
+  // (docs/spec/motion.md, 1.5)
+  const long = ready.pages.some((p) => longMotion(boundLoops(buildTimeline(p, pageContext(ready, p)))))
   const lang = documentLanguage(documentText(ready), uiLang ?? 'en').lang
-  const pause = loops ? await textIn(lang, 'Pause') : undefined
+  const pause = long ? await textIn(lang, 'Pause') : undefined
   // the menu button of any page laid out by CSS (an auto-layout site or app, the prototype)
   const css = (kind === 'site' || kind === 'app') && (responsive || (!exact && ready.pages.some((p) => p.autoLayout)))
   const menu = css ? await textIn(lang, 'Menu') : undefined

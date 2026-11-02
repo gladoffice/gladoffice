@@ -617,3 +617,217 @@ export function restPoint() {
   }
   return [1, innerHeight - 1]
 }
+
+/**
+ * The page's structure findings (docs/spec/quality.md, Website template QA scan, Structure):
+ * `svg-simple-shape`, `link-smaller-than-button`, `hover-off-link`, `nested-interactive`. The
+ * page's links are marked `data-qa-l` for `linkState`; their count is returned.
+ */
+export function structureOf() {
+  const out = []
+  const LINK = 'a[href],[data-href]'
+  const box = (n) => {
+    const r = n.getBoundingClientRect()
+    return { x: r.left + scrollX, y: r.top + scrollY, w: r.width, h: r.height }
+  }
+  const area = (b) => Math.max(0, b.w) * Math.max(0, b.h)
+  const overlap = (a, b) =>
+    Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) *
+    Math.max(0, Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y))
+  const idOf = (n) => n.closest('[data-el-id]')?.getAttribute('data-el-id') ?? null
+  const shown = (n) => {
+    const r = n.getBoundingClientRect()
+    return r.width > 1 && r.height > 1 && n.checkVisibility({ visibilityProperty: true })
+  }
+  const nodesOf = (id) =>
+    [...document.querySelectorAll('[data-el-id]')].filter((n) => n.getAttribute('data-el-id') === id)
+  const T = (typeof TIMELINE === 'object' && TIMELINE) || {}
+  const steps = [
+    ...(T.auto || []),
+    ...(T.clicks || []).flat(),
+    ...(T.loops || []),
+    ...(T.hover || []),
+    ...(T.scroll || []),
+    ...(T.scrub || []),
+  ]
+  // what an effect draws on (a stroke drawn on, an outline morphing) keeps its SVG
+  const drawing = new Set(
+    steps.filter((s) => s.gl || (s.parts || []).some((p) => p.part !== 'hover-fill')).map((s) => s.id),
+  )
+
+  // an SVG that draws only what CSS draws
+  const simple = (s) => {
+    const tag = s.tagName.toLowerCase()
+    if (tag === 'rect' || tag === 'circle' || tag === 'ellipse' || tag === 'line') return tag
+    if (tag !== 'path') return null
+    const letters = (s.getAttribute('d') || '').replace(/[^a-z]/gi, '').toUpperCase()
+    if (/^M[HVZ]{1,4}$/.test(letters) && letters.length >= 4) return 'rect'
+    if (/^M(L|H|V)$/.test(letters)) return 'line'
+    if (letters === 'MHQVQHQVQZ') return 'rounded-rect'
+    if (letters === 'MHAHAZ' || letters === 'MAVAZ') return 'pill'
+    if (/^MA{1,2}Z$/.test(letters)) return 'circle'
+    return null
+  }
+  const seenSvg = new Set()
+  for (const svg of document.querySelectorAll('[data-el-id] svg')) {
+    const id = idOf(svg)
+    if (!id || drawing.has(id) || seenSvg.has(id) || svg.closest('[data-motion-part],.gc-scheme')) continue
+    if (svg.querySelector('image,marker,mask,pattern,[data-drawn],[data-bevel]')) continue
+    const drawn = [...svg.querySelectorAll('path,rect,circle,ellipse,line,polyline,polygon')].filter(
+      (n) => !n.closest('defs,mask,clipPath,pattern,marker,filter'),
+    )
+    if (drawn.length !== 1) continue
+    const s = drawn[0]
+    const dash = s.getAttribute('stroke-dasharray')
+    if ((dash && dash !== 'none') || getComputedStyle(s).strokeDasharray !== 'none') continue
+    const kind = simple(s)
+    if (!kind || !shown(svg)) continue
+    seenSvg.add(id)
+    out.push({ kind: 'svg-simple-shape', id, shape: kind, box: box(svg) })
+  }
+
+  // links
+  const links = [...document.querySelectorAll(LINK)].filter(
+    (l) => l.getAttribute('data-el-id') && !l.closest('.al-cta-bar,.al-menu,.al-acc') && shown(l),
+  )
+  const paints = (n) => {
+    const c = getComputedStyle(n)
+    return (
+      !/rgba?\(0, 0, 0, 0\)|transparent/.test(c.backgroundColor) ||
+      c.backgroundImage !== 'none' ||
+      c.boxShadow !== 'none' ||
+      !!n.querySelector(':scope > div > svg, :scope > svg')
+    )
+  }
+  links.forEach((l, i) => {
+    l.setAttribute('data-qa-l', String(i))
+    const id = l.getAttribute('data-el-id')
+    const lb = box(l)
+    const cx = lb.x + lb.w / 2
+    const cy = lb.y + lb.h / 2
+    const inside = (b) => cx >= b.x && cx <= b.x + b.w && cy >= b.y && cy <= b.y + b.h
+    // the button drawn around it: its parent element painted, or a shape covering that parent
+    const p = l.parentElement?.closest('[data-el-id]')
+    if (!p) return
+    const pb = box(p)
+    let v = null
+    if (paints(p) && !p.matches('[data-artboard-page]')) v = pb
+    else
+      for (const s of p.querySelectorAll('[data-el-id]')) {
+        if (s === l || s.contains(l) || l.contains(s) || !paints(s) || !shown(s)) continue
+        const sb = box(s)
+        if (inside(sb) && area(sb) >= 0.8 * area(pb)) {
+          v = sb
+          break
+        }
+      }
+    // a button's size, not a section's or a card's
+    if (v && inside(v) && v.h <= 140 && v.w <= 720 && area(lb) < 0.6 * area(v))
+      out.push({ kind: 'link-smaller-than-button', id, share: Math.round((area(lb) / area(v)) * 100) / 100, box: v })
+  })
+
+  // hover effects listen on the link and move nothing outside it
+  const seenHover = new Set()
+  for (const s of T.hover || []) {
+    const moved = [...nodesOf(s.id), ...document.querySelectorAll(`[data-for="${CSS.escape(s.id)}"]`)].filter(
+      (m) => !m.closest('.al-cta-bar,.al-menu,.al-acc'),
+    )
+    for (const bid of s.on || [s.id])
+      for (const n of nodesOf(bid)) {
+        if (n.closest('.al-cta-bar,.al-menu,.al-acc') || !shown(n)) continue
+        const link = n.closest(LINK)
+        let why = null
+        if (link) {
+          if (moved.some((m) => !link.contains(m))) why = 'moves-outside-link'
+        } else {
+          const nb = box(n)
+          const near = links.find((l) => {
+            const lb = box(l)
+            const o = overlap(nb, lb)
+            return n.contains(l) || o >= 0.5 * area(nb) || o >= 0.5 * area(lb)
+          })
+          if (near) why = 'not-on-link'
+        }
+        const key = `${s.id}|${bid}|${why}`
+        if (why && !seenHover.has(key)) {
+          seenHover.add(key)
+          out.push({ kind: 'hover-off-link', id: s.id, on: bid, effect: s.effect, why, box: box(n) })
+        }
+      }
+  }
+
+  // interactive elements inside interactive elements
+  const INTERACTIVE = 'a[href],button,[role=link],[role=button],summary,[tabindex]:not([tabindex="-1"])'
+  for (const n of document.querySelectorAll(INTERACTIVE)) {
+    const outer = n.parentElement?.closest(INTERACTIVE)
+    if (!outer || (outer.tagName === 'SUMMARY' && n.tagName === 'DETAILS')) continue
+    out.push({ kind: 'nested-interactive', id: idOf(n), outer: idOf(outer) ?? outer.tagName.toLowerCase(), box: box(n) })
+  }
+  return { findings: out, links: links.length }
+}
+
+/**
+ * Link `i` (`data-qa-l`, from `structureOf`): with `on`, brought into view and the point to
+ * hover returned; always a snapshot of what a hover may change on it, inside it, on its
+ * pseudo-elements and on the parts its hover effects move.
+ */
+export function linkState([i, on]) {
+  const l = document.querySelector(`[data-qa-l="${i}"]`)
+  if (!l) return null
+  if (on) l.scrollIntoView({ block: 'center', inline: 'nearest' })
+  const P = [
+    'color',
+    'background-color',
+    'background-image',
+    'background-size',
+    'text-decoration-line',
+    'text-decoration-thickness',
+    'text-underline-offset',
+    'box-shadow',
+    'outline-style',
+    'transform',
+    'translate',
+    'scale',
+    'rotate',
+    'filter',
+    'opacity',
+    'border-color',
+    'clip-path',
+    'font-weight',
+  ]
+  const id = l.getAttribute('data-el-id')
+  const T = (typeof TIMELINE === 'object' && TIMELINE) || {}
+  const parts = [...document.querySelectorAll('[data-for]')].filter((p) =>
+    (T.hover || []).some((s) => p.getAttribute('data-for') === s.id && (s.on || [s.id]).includes(id)),
+  )
+  const snap = []
+  for (const n of [l, ...l.querySelectorAll('*'), ...parts]) {
+    for (const pseudo of n === l ? [null, '::before', '::after'] : [null]) {
+      const c = getComputedStyle(n, pseudo)
+      snap.push(P.map((p) => c.getPropertyValue(p)).join('|'))
+    }
+  }
+  const r = l.getBoundingClientRect()
+  return { snap, point: [r.left + r.width / 2, r.top + Math.min(r.height / 2, 20)], id }
+}
+
+/**
+ * Every element's box, transform and opacity (and the motion parts'), page px, for
+ * `idle-motion`; and the animations still running without end.
+ */
+export function motionSample() {
+  const out = {}
+  const r2 = (n) => Math.round(n * 2) / 2
+  for (const n of document.querySelectorAll('[data-el-id],[data-motion-part]')) {
+    const id = n.getAttribute('data-el-id') ?? `${n.closest('[data-el-id]')?.getAttribute('data-el-id')}:${n.getAttribute('data-motion-part')}`
+    if (out[id]) continue
+    const b = n.getBoundingClientRect()
+    const c = getComputedStyle(n)
+    out[id] = [r2(b.left + scrollX), r2(b.top + scrollY), r2(b.width), r2(b.height), c.transform, c.translate, c.rotate, c.scale, Math.round(parseFloat(c.opacity) * 100), c.clipPath].join('|')
+  }
+  const endless = document
+    .getAnimations()
+    .filter((a) => a.playState === 'running' && a.effect?.getTiming().iterations === Infinity)
+    .map((a) => a.effect?.target?.closest?.('[data-el-id]')?.getAttribute('data-el-id') ?? '?')
+  return { els: out, endless }
+}

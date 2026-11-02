@@ -530,7 +530,7 @@ export function artboardPieces(
             ],
             1000,
             0,
-            Infinity,
+            4,
           )
         }
       }

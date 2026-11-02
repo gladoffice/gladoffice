@@ -170,11 +170,31 @@ Squash and stretch (`squash-pop`) derives scale from the spring's velocity:
   option's `reduced` set (docs/spec/stylepick.md, Motion) is this rule.
 - **Off:** the page appears in its final state; clicks still reveal click steps (a
   presentation's builds are content, not decoration).
-- Exported HTML carries the same rule as CSS and runtime checks; an exported website,
-  page or deck with any continuous motion (loop, marquee, scrub) also gets a small "Pause
-  motion" toggle, keyboard reachable, remembered per site (WCAG 2.2.2). While paused, an
-  endless animation that starts later (a later slide's loop, a loop played again) waits
-  too (2026-10-22 review; decks had no toggle before).
+- **Loops are bounded** (owner decision, 2026-11-02): entrances, scroll effects and hovers
+  play, but once a page is still nothing keeps moving. An effect with the `loop` trigger
+  plays the whole periods that fit in 5 s, at least one and at most three (a 600 ms wiggle
+  three times, a 2.4 s twinkle twice, a 5 s float or a 12 s Ken Burns once), then rests at
+  its element's designed state; a loop with its own `stop` keeps it. The shader background's
+  and the lens's clocks and the typing caret (four blinks) follow the same rule
+  (`boundLoops`, `animation/bounded.ts`). This holds for every live player of a document: the
+  HTML export of every kind, website and app Present and the slide show. A video or GIF is
+  a recording of a set length and keeps playing its loops through it. On a website a loop
+  starts when its element first comes into view, not at load. The data model is unchanged:
+  `trigger: 'loop'` means "a few periods". Measured 2026-11-02: 1,966 of 10,775 templates
+  (2,837 effects; websites 265 of 2,413, decks 653 of 2,819) have loops, most of them Ken
+  Burns (1,007), falling sprites (350), float (330), twinkle (242) and wiggle (221).
+  PowerPoint export writes no loop effects (Exports, below); clips keep their own loop.
+- Exported HTML carries the same rule as CSS and runtime checks; an exported website, app
+  screen or deck whose motion still lasts longer than 5 s (a single period over 5 s, a long
+  entrance or creative animation, a marquee) also gets a small "Pause motion" toggle,
+  keyboard reachable, remembered per site (WCAG 2.2.2); every other page has none. While
+  paused, an animation longer than 5 s that starts later (a later slide's loop, a loop
+  played again) waits too (2026-10-22 review; decks had no toggle before). Acceptance
+  (`animation/bounded.test.ts`): `a loop plays the periods that fit in five seconds, one to
+  three`, `a loop with its own stop keeps it`, `the shader and the lens rest with their
+  loop`, `motion longer than five seconds is found`; (`export/html/html.test.ts`): `a
+  website whose loops are short has no pause toggle`, `a page with a twelve-second loop keeps
+  the pause toggle`. QA: `idle-motion` (docs/spec/quality.md, Website template QA scan).
 - No effect flashes more than three times in any second (WCAG 2.3.1): `flicker` patterns,
   blink and the livestream flash are generated within that bound, and a test checks every
   seed's luminance curve.
@@ -518,7 +538,8 @@ wipe`.
 ### 2.9 Loops
 
 Loops start after the page's automatic sequence, are periodic (1.7), pause off screen, are
-off under reduced motion and count toward the three-per-page limit.
+off under reduced motion and count toward the three-per-page limit. A loop plays a few
+periods and rests (1.5, Loops are bounded); "continuous" below describes one period.
 
 | Id · batch           | Looks like                                                                                                                                                                                                                    | Params (defaults)                                                                                                              | Suits                                                 | Cost       | PPTX                             |
 | -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------- | ---------- | -------------------------------- |
