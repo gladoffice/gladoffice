@@ -4628,7 +4628,7 @@ pins' scroll length in CSS`, `the runtime reads the scale back from the laid-out
     export of a page laid out by CSS (auto layout, without Exact layout) writes them as the
     web writes buttons and cards. SVG is kept for what CSS cannot draw as well.
     - **Plain shapes are CSS.** A shape whose outline CSS draws as the canvas does — a
-      rectangle, a rounded rectangle (round corners, 12 % of its shorter side, owner 2026-11-02, or its own radius), a pill, a
+      rectangle, a rounded rectangle (round corners in px, `roundedRectRadius`: 12 % of its shorter side, or what its handle sets; never stretched with the box), a pill, a
       circle or ellipse — with a solid colour, a linear or radial gradient (its direction and
       length as the canvas stretches it over the box) or a tiled texture, a solid border of any
       width and a plain outer shadow, is a `div` with `background`, `border-radius` and

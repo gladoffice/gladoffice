@@ -7,6 +7,7 @@
 import type { CanvasElement, GradientFill, GroupElement, Page, ShapeElement } from '../../types'
 import type { Step, Timeline } from '../../animation/timeline'
 import { groundOf } from '../../components/responsive/frame'
+import { roundedRectRadius } from '../../data/adjust'
 import { overrideAt } from '../../layout/breakpoints'
 import { isGradient } from '../../utils/fills'
 import { strokeDash } from '../../utils/outline'
@@ -24,15 +25,14 @@ const isNone = (c: unknown) => typeof c !== 'string' || /^(transparent|none)$/i.
 
 /**
  * The corner radius CSS draws a shape's outline with ('' for square corners), or null. A
- * rounded rectangle's corners are round: 12 % of its shorter side (owner, 2026-11-02), or its
- * own `radius`.
+ * rounded rectangle's corners are round: 12 % of its shorter side (owner, 2026-11-02), or what
+ * its handle sets (`roundedRectRadius`).
  */
 function plainRadius(s: ShapeElement): string | null {
-  if (s.path || s.adjust) return null
-  if (s.shapeId === 'rounded-rect') {
-    const own = (s as { radius?: unknown }).radius
-    return `${r2(typeof own === 'number' ? own : Math.min(s.width, s.height) * 0.12)}px`
-  }
+  if (s.path) return null
+  // round corners in px whatever the box's proportions (its handle moved or not)
+  if (s.shapeId === 'rounded-rect') return `${r2(roundedRectRadius(s.width, s.height, s))}px`
+  if (s.adjust) return null
   return ({ rect: '', pill: '9999px', circle: '50%' } as Record<string, string>)[s.shapeId] ?? null
 }
 
