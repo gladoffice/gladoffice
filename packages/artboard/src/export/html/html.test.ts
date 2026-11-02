@@ -240,6 +240,19 @@ describe('renderPageMarkup', () => {
     expect(box.querySelector('[data-el-id="p"] [data-run]')).toBeNull()
   })
 
+  it('a run link is an inline anchor around its own words', () => {
+    const d = doc()
+    const el = createText({ id: 'c', text: 'Call +31 10 465 3995 today.' })
+    styleRange(el, 5, 20, { href: 'tel:+31104653995' })
+    d.pages[0].elements = [el]
+    const box = document.createElement('div')
+    box.innerHTML = renderPageMarkup(d, 0, () => null)
+    const a = box.querySelector<HTMLElement>('[data-el-id="c"] a[href="tel:+31104653995"]')!
+    expect(a.textContent).toBe('+31 10 465 3995')
+    // the words stay in the line: a block anchor would break it around them
+    expect(a.style.display).toBe('inline')
+  })
+
   it('never writes a script link', () => {
     const d = doc()
     d.pages[0].elements = [createText({ id: 'js', link: { url: 'javascript:alert(1)' } })]

@@ -85,19 +85,24 @@ describe('validator: text runs (schema 2)', () => {
 })
 
 describe('templates and text runs', () => {
-  it('template runs set only fonts, weights and widths, paragraphs only alignment and direction', () => {
-    // templates may style part of a text (a display face for the digits, a bolder word);
-    // a translation replaces the whole text and drops the runs (docs/spec/editors.md,
-    // Reading files)
+  it('template runs set only fonts, weights, widths and contact links, paragraphs only alignment and direction', () => {
+    // templates may style part of a text (a display face for the digits, a bolder word) and
+    // link an address or a number inside it (template-semantics.md, Contact details are
+    // links); a translation replaces the whole text, keeping only the links whose words it
+    // carries (docs/spec/editors.md, Reading files)
     const dir = fileURLToPath(new URL('../templates', import.meta.url))
     const odd: string[] = []
     type Paragraph = { runs: Record<string, unknown>[] } & Record<string, unknown>
     type El = { id?: string; type: string; paragraphs?: Paragraph[]; children?: El[] }
     const RUN_KEYS = new Set(['text', 'fontFamily', 'fontWeight', 'fontStretch'])
     const PARAGRAPH_KEYS = new Set(['runs', 'rtl', 'align'])
+    const contactLink = (run: Record<string, unknown>) =>
+      typeof run.href === 'string' && /^(mailto:\S+@\S+|tel:\+?\d{7,15})$/.test(run.href)
     const allowed = (p: Paragraph) =>
       Object.keys(p).every((key) => PARAGRAPH_KEYS.has(key)) &&
-      p.runs.every((run) => Object.keys(run).every((key) => RUN_KEYS.has(key)))
+      p.runs.every((run) =>
+        Object.keys(run).every((key) => RUN_KEYS.has(key) || (key === 'href' && contactLink(run))),
+      )
     const visit = (file: string, els: El[]) => {
       for (const el of els) {
         if (el.type === 'text' && el.paragraphs && !el.paragraphs.every(allowed))
