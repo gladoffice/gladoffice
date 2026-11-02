@@ -3,6 +3,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { fireEvent, within } from '@testing-library/dom';
 import { flushSync, mount, unmount } from 'svelte';
 import ActionMenu from '@/web-svelte/ActionMenu.svelte';
+import ActionMenuOnPage from './fixtures/ActionMenuOnPage.svelte';
 
 const mounted: ReturnType<typeof mount>[] = [];
 afterEach(async () => {
@@ -82,4 +83,33 @@ it('PDF action menu closes on Escape and returns focus to its launcher', () => {
   } finally {
     document.body.removeEventListener('keydown', outsideKey);
   }
+});
+
+it('PDF action menu keeps its presses from the page under it', () => {
+  vi.spyOn(HTMLElement.prototype, 'showPopover').mockImplementation(function (this: HTMLElement) {
+    this.style.display = 'block';
+  });
+  vi.spyOn(HTMLElement.prototype, 'hidePopover').mockImplementation(function (this: HTMLElement) {
+    this.dispatchEvent(Object.assign(new Event('beforetoggle'), { newState: 'closed' }));
+  });
+  const target = document.createElement('div');
+  document.body.append(target);
+  const chosen = vi.fn();
+  const onPagePress = vi.fn();
+  const component = mount(ActionMenuOnPage, {
+    target,
+    props: { entries: [{ label: 'Save image as…', onSelect: chosen }], onPagePress },
+  });
+  mounted.push(component);
+  flushSync(() => component.open({ x: 10, y: 20 }));
+  const item = within(target).getByRole('menuitem', { name: 'Save image as…' });
+  fireEvent.pointerDown(item, { button: 0 });
+  fireEvent.pointerUp(item, { button: 0 });
+  fireEvent.contextMenu(item);
+  fireEvent.click(item);
+  expect(onPagePress).not.toHaveBeenCalled();
+  expect(chosen).toHaveBeenCalledOnce();
+  // the page itself still hears its own presses
+  fireEvent.pointerDown(within(target).getByTestId('page-under-menu'), { button: 0 });
+  expect(onPagePress).toHaveBeenCalledWith('pointerdown');
 });

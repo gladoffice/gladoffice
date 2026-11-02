@@ -57,6 +57,15 @@
     return () => element.removeEventListener('keydown', keyboard);
   }
 
+  /**
+   * The popover sits in the top layer but stays a DOM child of what opened it: a press on
+   * an item must not reach that element (a page's Select tool would take it for a press on
+   * the paper beneath and clear the chosen image before the item runs).
+   */
+  function stop(event: Event) {
+    event.stopPropagation();
+  }
+
   function keyboard(event: KeyboardEvent) {
     const items = enabled();
     const index = items.indexOf(document.activeElement as HTMLButtonElement);
@@ -91,6 +100,8 @@
 
 {#if at}
   {#key at}
+    <!-- its items take the focus; the handlers only keep presses from the page beneath -->
+    <!-- svelte-ignore a11y_interactive_supports_focus -->
     <div
       {id}
       bind:this={menu}
@@ -103,6 +114,9 @@
         launcher?.focus();
       }}
       {@attach show}
+      onpointerdown={stop}
+      onpointerup={stop}
+      oncontextmenu={stop}
       class="fixed inset-auto z-50 m-0 h-auto w-auto min-w-[200px] max-w-[100vw] max-h-[100vh] overflow-auto rounded-md border border-slate-200 bg-white p-1 text-inherit shadow-xl"
     >
       {#each entries as entry}

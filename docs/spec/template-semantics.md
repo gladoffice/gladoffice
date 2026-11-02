@@ -99,6 +99,39 @@ status bar above its header without changing content or layout`, `keeps unrelate
 status badges and reserved templates untouched`, `dry run leaves the template on
 disk unchanged and write fixes the rendered order`.
 
+## Contact details are links
+
+In website and mobile-app templates an email address or a phone number the page shows is a
+link (owner decision, 2026-11-02): an address to `mailto:<address>`, a number to
+`tel:<digits>` (its digits from the visible text, a leading `+` kept, an international
+`(0)` dropped). A text that is essentially the contact (the address or number, with at most
+a short label of two words, on one line) links as an element (`link.url`: the exporter's
+`<a>` with its default hover); a contact inside a longer text links only the address or
+number, as a run (`href` on the run, the only run link a template carries). A text inside a
+linked group, a form field's sample value (`you@example.com` in a field, an id such as
+`field-v-1` or `fld-4-ph`, a field box beside it) and a number with an extension or a range
+are left alone. A number without a country code needs a cue (`call`, `Tel`, `WhatsApp`…),
+a line of its own, or a separator before it at the end of its line, so postcodes, tax
+numbers and dates are not dialled.
+
+Translations keep the link: the run's words (an address or a number stays the same in
+every language) are found in the translated text and linked there; a translation that
+changes them keeps its text without that link (Translations, Opening a template). A
+link-only change leaves every translation current: the source hashes cover the text, not
+its runs.
+
+`node tools/link-contacts.mjs [ids…] [--list <tsv>] [--write] [--report <tsv>]` applies the
+rules, keeping every other byte, and a second run changes nothing. Acceptance
+(`packages/templates/tools/link-contacts.test.mjs`): `an email in a sentence links only the
+address, as a run`, `a text that is the address, or a short label and the address, links as
+an element`, `phones with spaces, dashes, brackets and a country code normalise to digits`,
+`a number without a country code needs a cue, its own line, or a phone id`, `a range or an
+extension is left alone and listed`, `a form field’s sample value is not a contact to link`,
+`already-linked text is untouched, and a second run changes nothing`; in
+`src/translations.test.ts`, `a translated text keeps the links of its runs where their text
+appears in it`; in `packages/artboard/src/export/html/html.test.ts`, `a run link is an inline
+anchor around its own words`.
+
 ## Creation time
 
 Owner decisions, 2026-10-29: every template has a creation time, and the Template library
@@ -1220,7 +1253,8 @@ its letters`.
   left out of the translation, in every language, so that box shows the original.
 - **Opening a template** in a language with a translation applies it: the texts
   replace the elements' text (a right-to-left paragraph setting is dropped with the
-  text it described), then the fonts and sizes; the document is named with the
+  text it described; a run's link stays on its words where the translation carries them:
+  Contact details are links), then the fonts and sizes; the document is named with the
   template's name in that language. Alignment and layout stay as designed, except for
   stacked vertical boxes (below). The gallery,
   the Templates panel and their previews draw thumbnails the same way, and draw them

@@ -1268,8 +1268,13 @@ The filtering is in the engine (`extractImages(doc, pages, onProgress, options)`
 editing, a click on an image where there is no text chooses that image and outlines its
 bounds (the engine's `imagePlacements`, topmost image first); it is never moved or
 changed (that stays in Edit). Its context menu has Copy image (PNG on the clipboard) and
-Save image as… (its own format); Ctrl/⌘+C copies it as PNG. Escape, a click elsewhere or
-any edit of the document clears it. Select's tooltip says "Select text and pictures to
+Save image as… (its own format); Ctrl/⌘+C copies it as PNG. A press on the menu belongs
+to the menu, never to the page under it: an item over empty paper does not clear the choice
+before it runs (the cause of a Save image as… that did nothing, 2026-11-02). Save image as…
+goes through the shell's export, so a picker that needs a fresh click after a slow
+extraction gets the shell's "file is ready" prompt; a save that fails for any reason other
+than the user closing the picker shows an error toast, never nothing (Extract images too).
+Escape, a click elsewhere or any edit of the document clears it. Select's tooltip says "Select text and pictures to
 copy".
 
 **Scanned PDFs.** When none of the first pages (up to five) has text and at least one
@@ -1345,6 +1350,9 @@ element took.
   - `PDF image hit-test picks the topmost image under the point` (unit)
   - `PDF extracts images from the current page only` (E2E)
   - `PDF Select chooses an image and saves it with Save image as` (E2E)
+  - `PDF Save image as saves a picture whose menu item lies over empty paper` (E2E)
+  - `PDF action menu keeps its presses from the page under it` (unit)
+  - `PDF Save image as shows an error toast when the save fails` (unit)
   - `PDF scanned document offers OCR in a bar that can be closed` (unit)
   - `PDF with text or without pictures shows no scanned bar` (unit)
   - `shell converts an Office file to PDF in a hidden editor` (apps/web unit)
@@ -1613,9 +1621,11 @@ text model of Design, Website & App and Slides (PPTX text runs map onto it).
   (`serializeDoc` writes it, `parseGladOfficeFile` reads nothing else: Schema 3 below).
   Malformed run overrides are dropped. If the runs do not join to `text` (an outside tool
   rewrote `text`), the runs are discarded and `text` wins. Template runs set at most a
-  font family, weight and width (a display face for the digits, a bolder word), and template
-  paragraphs at most an alignment and a right-to-left direction (`rtl`, which also
-  reaches PowerPoint exports); a translation replaces the whole text and drops its runs;
+  font family, weight and width (a display face for the digits, a bolder word) and a
+  contact link (`mailto:`/`tel:`, template-semantics.md, Contact details are links), and
+  template paragraphs at most an alignment and a right-to-left direction (`rtl`, which also
+  reaches PowerPoint exports); a translation replaces the whole text and drops its runs,
+  except a link on words the translation carries unchanged;
   `docFromTemplate` makes a schema 3 document. The template validator accepts templates
   at schema 1 (plain) and 2 (with runs) and checks run fonts, colours, sizes and script
   coverage, and that the runs join to `text`.
