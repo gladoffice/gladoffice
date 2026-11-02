@@ -524,6 +524,7 @@ export default {
   Whiteboard: '白板',
   'Worksheet & Sheet': '工作表',
   'Mobile App': '手机App',
+  'Quote|template category': '摘录',
   // ── toolbar
   'Locked — unlock to edit': '已锁定，解锁后可编辑',
   'Ungroup elements': '取消组合元素',
@@ -680,6 +681,7 @@ export default {
   '3-D': '三维',
   'Color single values': '单独为每个值着色',
   Pause: '暂停',
+  'Menu|site navigation': '菜单',
   'Switch Row/Column': '切换行/列',
   'Apply to all pages': '应用到所有页面',
   Subscript: '下标',

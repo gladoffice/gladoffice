@@ -194,7 +194,8 @@ export async function buildSiteData(): Promise<SiteData> {
             await import(join(REPO, 'packages', 'artboard', 'src', 'i18n', 'locales', `${lang}.ts`))
           ).default as Record<string, string>)
     categoryLabels[lang] = Object.fromEntries(
-      TEMPLATE_CATEGORIES.map((c) => [c.id, dictionary[c.label] ?? c.label]),
+      // a label with a context after `|` shows the part before it in English (i18n.md)
+      TEMPLATE_CATEGORIES.map((c) => [c.id, dictionary[c.label] ?? c.label.split('|')[0]!]),
     )
   }
 

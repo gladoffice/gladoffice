@@ -527,6 +527,7 @@ export default {
   Whiteboard: 'ไวต์บอร์ด',
   'Worksheet & Sheet': 'ใบงานและชีต',
   'Mobile App': 'แอปมือถือ',
+  'Quote|template category': 'คำคม',
   // ── toolbar
   'Locked — unlock to edit': 'ล็อกอยู่ — ปลดล็อกเพื่อแก้ไข',
   'Ungroup elements': 'ยกเลิกการจัดกลุ่มองค์ประกอบ',
@@ -684,6 +685,7 @@ export default {
   '3-D': '3 มิติ',
   'Color single values': 'ใส่สีให้แต่ละค่า',
   Pause: 'หยุดชั่วคราว',
+  'Menu|site navigation': 'เมนู',
   'Switch Row/Column': 'สลับแถว/คอลัมน์',
   'Apply to all pages': 'ใช้กับทุกหน้า',
   Subscript: 'ตัวห้อย',

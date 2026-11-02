@@ -531,6 +531,7 @@ export default {
   Whiteboard: '화이트보드',
   'Worksheet & Sheet': '워크시트 및 시트',
   'Mobile App': '모바일 앱',
+  'Quote|template category': '명언',
   // ── toolbar
   'Locked — unlock to edit': '잠김 — 편집하려면 잠금을 해제하세요',
   'Ungroup elements': '요소 그룹 해제',
@@ -688,6 +689,7 @@ export default {
   '3-D': '3차원',
   'Color single values': '개별 값에 색 지정',
   Pause: '일시 중지',
+  'Menu|site navigation': '메뉴',
   'Switch Row/Column': '행/열 전환',
   'Apply to all pages': '모든 페이지에 적용',
   Subscript: '아래 첨자',

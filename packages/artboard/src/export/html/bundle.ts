@@ -444,7 +444,7 @@ export async function exportHtmlFiles(
   const pause = loops ? await textIn(lang, 'Pause') : undefined
   // the menu button of any page laid out by CSS (an auto-layout site or app, the prototype)
   const css = (kind === 'site' || kind === 'app') && (responsive || (!exact && ready.pages.some((p) => p.autoLayout)))
-  const menu = css ? await textIn(lang, 'Menu') : undefined
+  const menu = css ? await textIn(lang, 'Menu|site navigation') : undefined
   const flow = responsive && kind === 'site' ? { menu: menu! } : undefined
   // websites and apps carry both colour schemes
   const both = kind === 'site' || kind === 'app' ? (scheme ?? ready.colorScheme) : undefined

@@ -533,6 +533,7 @@ export default {
   Whiteboard: 'ホワイトボード',
   'Worksheet & Sheet': 'ワークシート',
   'Mobile App': 'モバイルアプリ',
+  'Quote|template category': '名言',
   // ── toolbar
   'Locked — unlock to edit': 'ロック中：編集するにはロックを解除してください',
   'Ungroup elements': '要素のグループを解除',
@@ -689,6 +690,7 @@ export default {
   '3-D': '3-D',
   'Color single values': '個別の値に色を付ける',
   Pause: '一時停止',
+  'Menu|site navigation': 'メニュー',
   'Switch Row/Column': '行/列の切り替え',
   'Apply to all pages': 'すべてのページに適用',
   Subscript: '下付き',

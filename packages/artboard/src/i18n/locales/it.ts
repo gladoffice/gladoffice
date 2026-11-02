@@ -533,6 +533,7 @@ export default {
   Whiteboard: 'Lavagna',
   'Worksheet & Sheet': 'Schede e fogli di lavoro',
   'Mobile App': 'App mobile',
+  'Quote|template category': 'Citazione',
   // ── toolbar
   'Locked — unlock to edit': 'Bloccato — sblocca per modificare',
   'Ungroup elements': 'Separa elementi',
@@ -691,6 +692,7 @@ export default {
   '3-D': '3D',
   'Color single values': 'Colora singoli valori',
   Pause: 'Metti in pausa',
+  'Menu|site navigation': 'Menu',
   'Switch Row/Column': 'Scambia righe/colonne',
   'Apply to all pages': 'Applica a tutte le pagine',
   Subscript: 'Pedice',
