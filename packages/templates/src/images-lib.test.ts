@@ -9,6 +9,7 @@ import {
   assertNewSource,
   generationCacheKey,
   registerAsset,
+  withRecord,
 } from '../tools/images/lib.mjs'
 
 const WEBP_1x1 = Buffer.from(
@@ -32,12 +33,22 @@ const base = {
 }
 
 describe('registerAsset', () => {
-  it('writes the file and a sorted manifest entry with measured size/bytes, UTF-8 intact', () => {
+  it('writes the file and a manifest entry with measured size/bytes, UTF-8 intact', () => {
     const r = root()
     const e = registerAsset('dot.webp', WEBP_1x1, base, { root: r })
     expect(e).toMatchObject({ width: 1, height: 1, bytes: WEBP_1x1.length })
     const m = JSON.parse(readFileSync(join(r, 'manifest.json'), 'utf8'))
     expect(m.assets['dot.webp'].prompt).toBe('潮汐 · 夜明け')
+  })
+  it('keeps every other manifest record in its place, unsorted ones too', () => {
+    const r = root()
+    writeFileSync(
+      join(r, 'manifest.json'),
+      JSON.stringify({ version: 1, assets: { 'm.webp': {}, 'c.webp': {}, 'x.webp': {} } }),
+    )
+    registerAsset('d.webp', WEBP_1x1, base, { root: r })
+    const m = JSON.parse(readFileSync(join(r, 'manifest.json'), 'utf8'))
+    expect(Object.keys(m.assets)).toEqual(['d.webp', 'm.webp', 'c.webp', 'x.webp'])
   })
   it('refuses to overwrite without force, and rejects bad names', () => {
     const r = root()
@@ -45,6 +56,19 @@ describe('registerAsset', () => {
     expect(() => assertNewName('dot.webp', { root: r })).toThrow(/exists/)
     expect(() => assertNewName('Bad Name.webp', { root: r })).toThrow(/name/)
     expect(() => assertNewName('dot.webp', { root: r, force: true })).not.toThrow()
+  })
+})
+
+describe('withRecord', () => {
+  it('replaces a record in its place and puts a new one before the first name after it', () => {
+    const a = { 'b.webp': 1, 'z.webp': 2, 'c.webp': 3 }
+    expect(Object.entries(withRecord(a, 'z.webp', 9))).toEqual([
+      ['b.webp', 1],
+      ['z.webp', 9],
+      ['c.webp', 3],
+    ])
+    expect(Object.keys(withRecord(a, 'd.webp', 0))).toEqual(['b.webp', 'd.webp', 'z.webp', 'c.webp'])
+    expect(Object.keys(withRecord(a, 'zz.webp', 0))).toEqual(['b.webp', 'z.webp', 'c.webp', 'zz.webp'])
   })
 })
 
