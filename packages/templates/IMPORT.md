@@ -224,6 +224,16 @@ Dot does not cut out: the "cut-outs for Tom" section of its report lists each cu
 (`cutout.mjs --place`). Every template's first style is its row's style and every template is complete (five
 translations, fr and zh catalogue entries without `EN: `), so `translations/pending-meta.json` needs no entries for it.
 
+### Package N
+
+Series N (`N01` … `N30`, package of 2026-11-02) has the same format as series E and G: 438 new design templates
+(no websites, apps or presentations), one per row of the use-case plan (`reports/dot-n-rows.json` maps each suffix
+`n001` … `n438` to its row). Later deliveries correct earlier ones (same file names). English only: the zh and fr
+catalogue entries are `EN: ` placeholders, so run `node scripts/pending-meta.mjs add <new ids>` between `copy` and
+`validate`; the translation job replaces them later. No animation (added later with `tools/auto-animate.mjs`), no
+`colorScheme` (not websites), so `nav`, `schemes` and settle-geometry do not apply. Dot could not start a browser
+for this package: render, fonts, measure, roles/deco overlays and critique run here after the import.
+
 ### Package C
 
 Series C (`C01`, `C02` …) delivers new templates like series B, for rows 1–1116 of package
