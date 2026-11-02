@@ -2,7 +2,7 @@
 // A style page's table of contents (docs/spec/styles-site.md, Style page, Contents): its
 // `h2`–`h4` headings, read from the page's rendered HTML so the list never drifts from them.
 
-export interface TocEntry {
+interface TocEntry {
   /** the heading's id, the link's target */
   id: string
   /** its text, as the reader sees it */

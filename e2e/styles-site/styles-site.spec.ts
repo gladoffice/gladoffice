@@ -1230,7 +1230,7 @@ test('the template, prompt and similar-styles sections come in order with headin
   await guard(page)
   await page.goto('/styles/rubberhose')
   const order = await page
-    .locator('main > section')
+    .locator('main > .style-body > section')
     .evaluateAll((list) => list.map((el) => el.className.split(' ')[0]))
   expect(order.slice(-3)).toEqual(['templates', 'prompt', 'similar'])
   const sizes = await page
@@ -1410,7 +1410,8 @@ test("the top bar is the main site's: language menu, theme switch, About in plac
   const bar = page.locator('header.shell-bar')
   // the site links, Styles current
   const nav = bar.locator('nav.site-nav')
-  await expect(nav.locator('a')).toHaveText([
+  // the site links (on a phone About and the theme switch follow them)
+  await expect(nav.locator('a:not(.site-nav-tool)')).toHaveText([
     zhSite.navAbout,
     zhSite.navPrivacy,
     zhSite.navLicenses,
