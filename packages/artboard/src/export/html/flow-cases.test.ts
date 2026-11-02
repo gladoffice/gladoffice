@@ -57,7 +57,7 @@ describe('flow export, hostile ids', () => {
 describe('flow export, visibility', () => {
   it('a link hidden on a phone is not shown again by the tap-target rule', () => {
     // the tap target rule is weaker than any element's own rule
-    expect(FLOW_CSS).toContain(':where(a.artboard-el,[data-href]){min-height:44px;display:flex!important')
+    expect(FLOW_CSS).toContain(':where(a.artboard-el,button.artboard-el,[data-href]){min-height:44px;display:flex!important')
   })
 
   it('an element hidden on desktop and shown on a phone is in the export', () => {

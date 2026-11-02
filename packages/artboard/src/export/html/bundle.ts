@@ -263,7 +263,8 @@ export function buildHtmlFiles(
         markups[i] = sem.markup
         timelines[i] = retargetTimeline(timelines[i]!, sem.moved, sem.listen)
         const t = timelines[i]!
-        const f = flowMarkup(p, doc.width, markups[i]!, {
+        // laid out with its buttons' labels centred
+        const f = flowMarkup(sem.page, doc.width, markups[i]!, {
           rtl: language.dir === 'rtl',
           menu,
           app: kind === 'app',

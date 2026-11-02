@@ -4733,6 +4733,34 @@ pins' scroll length in CSS`, `the runtime reads the scale back from the laid-out
       noreferrer"`. A link around links (motion.md, 9.21) keeps the inner links and is not
       keyboard focusable itself (no nested interactive elements); it follows a click outside
       the inner links.
+    - **A button's label is centred in it** (owner decision, 2026-11-02). In a one-link
+      button (and a button with no link, below) the label sits in the middle of the button's
+      height: the frame's top and bottom padding become their mean (so the button keeps its
+      height; at each breakpoint that sets padding too) and its content is centred down it
+      (`justify-content` of a column, `align-items` of a row). Across, the label is centred
+      when its text is centred (`text-align`) or its box sits in the middle of the design.
+      Converted templates often put the label at the top of a taller ground (top padding, none
+      below, the height from `minHeight`); the canvas still shows them so, the export centres
+      them.
+    - **A button with no link is a `<button>`** (owner decision, 2026-11-02). A frame drawn as
+      a button (a ground, at most 160 px tall) whose one flow child is a short call-to-action
+      label (role `cta`, one line, at most 40 characters) and that holds no link is
+      `<button type="button">`: focusable, with the button hover (`gl-hb`) and its label's
+      hover effects listening on it, looking as designed. A site's owner wires it up later.
+      Badges, chips and figures (other roles) stay plain elements.
+    - **A card with one destination is clickable as a whole** (owner decision, 2026-11-02).
+      A frame of a card's size (at most 720 × 900 px) with a picture (80 px or taller) or a
+      ground, whose text and picture links all lead to one place (a title and a picture
+      linking to the same page are one destination), keeps one `<a>`, the title (the picture
+      when no text links), and stretches it over the card: the card is `position:relative`
+      (`data-gl-card`), the link's `::after` covers it (`gl-stretch`, `position:absolute;
+      inset:0`), the frames between them leave their positioning to the card (`gl-thru`).
+      The other links to that place become plain elements; a button, a run link or any other
+      control inside stays above the stretched link (`gl-above`, `position:relative;
+      z-index`) and works on its own, so nothing interactive is nested. Hover effects inside
+      the card listen on its link; the card lifts as a whole (`gl-hc`, also while its link
+      has keyboard focus) unless it or what it holds has a hover of its own. Not for a frame
+      whose frames between the card and the link hold pieces placed on them (absolute).
     - **Every link shows hover and focus, on itself.** A hover effect of a button, of its label
       or of its ground listens on the button's `<a>` (its pointer and focus events), so the
       whole button answers. A link with no hover effect and no nav state of its own gets a
@@ -4750,7 +4778,9 @@ straight line exports as a div where the canvas draws it`, `a frame's plain grou
 the frame and its element is left out`, `a gradient ground keeps the canvas's direction on a
 wide box`, `the ground's entrance plays on the frame`, `a button's label link becomes the
 frame's link`, `the button's hover effects listen on its link`, `a card with several texts
-keeps its inner link`, `a link without a hover of its own gets its kind's default`, `a link
+keeps its inner link`, `a button's label is centred in it`, `a button with no link is a
+button element with the button hover`, `a card with one destination is clickable as a
+whole`, `a link without a hover of its own gets its kind's default`, `a link
 on a run of text gets the text-link hover, inline in its sentence`, `a link
 with a hover of its own gets no default`, `an external link opens a new tab without the
 referrer`; E2E (`e2e/web/semantic-export.spec.ts`, Chromium): `editing a button's label and

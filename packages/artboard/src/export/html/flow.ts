@@ -36,8 +36,8 @@ img[src=""]{visibility:hidden}
 .al-acc details>:not(summary){margin-top:10px!important}
 .al-cta-bar{display:none}
 @media (max-width:639.98px){
-:where(a.artboard-el,[data-href]){min-height:44px;display:flex!important;flex-direction:column;justify-content:center}
-a.artboard-el>.al-in{min-height:44px}
+:where(a.artboard-el,button.artboard-el,[data-href]){min-height:44px;display:flex!important;flex-direction:column;justify-content:center}
+:is(a,button).artboard-el>.al-in{min-height:44px}
 }
 @media (max-width:639.98px){
 .al-cta-bar{display:block;position:sticky;bottom:0;z-index:15;padding:12px 20px calc(12px + env(safe-area-inset-bottom, 0px));background:var(--menu-bg,#fff);box-shadow:0 -8px 24px -16px rgba(0,0,0,.35);align-self:stretch;margin-top:auto}

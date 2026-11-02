@@ -4,7 +4,7 @@
 // the export of a page laid out by CSS writes them as the web writes buttons and cards: plain
 // shapes and straight lines are CSS on a `div`, a frame draws its own ground, a button is one
 // `<a>` whose hover effects listen on it, and every link has a hover of its own or its kind's.
-import type { CanvasElement, GradientFill, GroupElement, Page, ShapeElement } from '../../types'
+import type { AutoLayout, CanvasElement, GradientFill, GroupElement, LayoutOverride, Page, ShapeElement } from '../../types'
 import type { Step, Timeline } from '../../animation/timeline'
 import { groundOf } from '../../components/responsive/frame'
 import { roundedRectRadius } from '../../data/adjust'
@@ -18,6 +18,8 @@ type Decls = Record<string, string>
 
 /** what a visitor can follow: an anchor, or a link around links (motion.md, 9.21) */
 const LINK = 'a[href],[data-href]'
+/** what a visitor can press: a link, or a button with no link yet */
+const ACTIVE = `${LINK},button`
 
 const r2 = (n: number) => Math.round(n * 100) / 100
 const pct = (n: number) => `${Math.round(n * 1e6) / 1e4}%`
@@ -112,13 +114,20 @@ export const LINK_CSS = `
 .gl-hb::before{content:"";position:absolute;inset:0;border-radius:inherit;background:oklch(from var(--gl-ink,currentColor) calc(1 - l) 0 h);opacity:0;transition:opacity .16s;pointer-events:none}
 .gl-hb:is(:hover,:focus-visible)::before{opacity:.12}
 .gl-hc{transition:translate .2s cubic-bezier(.2,.7,.3,1)}
-.gl-hc:is(:hover,:focus-visible){translate:0 -3px}
-@media (prefers-reduced-motion:reduce){.gl-hb::before,.gl-hc{transition:none}.gl-hc:is(:hover,:focus-visible){translate:none;filter:brightness(1.08)}}
+.gl-hc:is(:hover,:focus-visible,:has(.gl-stretch:focus-visible)){translate:0 -3px}
+@media (prefers-reduced-motion:reduce){.gl-hb::before,.gl-hc{transition:none}.gl-hc:is(:hover,:focus-visible,:has(.gl-stretch:focus-visible)){translate:none;filter:brightness(1.08)}}
+button.gl-btn{appearance:none;border:0;margin:0;padding:0;background:none;font:inherit;color:inherit;text-align:inherit;cursor:pointer}
+[data-gl-card]{position:relative!important;isolation:isolate}
+:is(.gl-stretch,.gl-thru,.gl-thru>.al-in,[data-gl-card]>.al-in){position:static!important}
+.gl-stretch::after{content:"";position:absolute;inset:0;z-index:5}
+.gl-above{position:relative!important;z-index:6!important}
 .al-menu nav a:is(:hover,:focus-visible){text-decoration:underline;text-underline-offset:.2em}
 `
 
 interface Semantic {
   markup: string
+  /** the page with its buttons' labels centred (flowMarkup lays it out) */
+  page: Page
   /** a ground's id → its frame's: the ground's effects play on the frame */
   moved: Map<string, string>
   /** an element's id → the link its hover effects listen on */
@@ -255,6 +264,7 @@ export function semanticMarkup(page: Page, markup: string, timeline: Timeline): 
     })
 
   // a button is one link: a frame with a ground whose only text is its one link's
+  const buttons = new Set<string>()
   walk(page.elements, (f) => {
     if (f.type !== 'group' || !f.autoLayout || reshaped(f)) return
     const fn = nodes.get(f.id)
@@ -287,6 +297,76 @@ export function semanticMarkup(page: Page, markup: string, timeline: Timeline): 
       nodes.set(label.getAttribute('data-el-id')!, label)
     }
     a.setAttribute('data-gl-ink', texts[0]!)
+    buttons.add(f.id)
+  })
+
+  // a button with no link yet is a <button>: a frame drawn as a button (a ground, at most
+  // 160 px tall) whose one flow child is a short call-to-action label; focusable, with the
+  // button hover, for the site's owner to wire up
+  walk(page.elements, (f) => {
+    if (f.type !== 'group' || !f.autoLayout || reshaped(f) || f.height > 160) return
+    const fn = nodes.get(f.id)
+    if (!fn || fn.tagName !== 'DIV' || fn.closest(ACTIVE) || fn.querySelector(ACTIVE)) return
+    if (!fn.hasAttribute('data-ground') && !groundOf(f)) return
+    const flow = f.children.filter((c) => !c.layout?.absolute && shownSomewhere(c))
+    const t = flow[0]
+    if (flow.length !== 1 || t?.type !== 'text' || t.role !== 'cta') return
+    const words = t.text.trim()
+    if (!words || words.length > 40 || words.includes('\n')) return
+    const b = retag(fn, 'button')
+    b.setAttribute('type', 'button')
+    b.classList.add('gl-btn')
+    b.setAttribute('data-gl-ink', t.id)
+    nodes.set(f.id, b)
+    buttons.add(f.id)
+  })
+
+  // a card with one destination is clickable as a whole: a frame with a picture (or a
+  // ground) whose title or picture links lead to one place keeps one of them, the title,
+  // as the link, stretched over the card (its ::after); a second link or a button inside
+  // stays above it and works on its own
+  const cards = new Map<string, string>()
+  walk(page.elements, (f) => {
+    if (f.type !== 'group' || !f.autoLayout || reshaped(f) || buttons.has(f.id)) return
+    if (f.width > 720 || f.height > 900) return
+    const fn = nodes.get(f.id)
+    if (!fn || fn.closest(ACTIVE) || fn.parentElement?.closest('[data-gl-card]')) return
+    let picture = !!(fn.hasAttribute('data-ground') || groundOf(f))
+    walk(f.children, (c) => {
+      if (c.type === 'image' && !c.hidden && c.height >= 80) picture = true
+    })
+    if (!picture) return
+    const active = Array.from(fn.querySelectorAll<HTMLElement>(ACTIVE))
+    const own = (x: HTMLElement) => buttons.has(x.getAttribute('data-el-id') ?? '')
+    // its destinations: element links on a text or a picture (not a button, not a run)
+    const dest = active.filter((x) => {
+      const el = byId.get(x.getAttribute('data-el-id') ?? '')
+      return x.tagName === 'A' && !x.hasAttribute('data-run') && !own(x) && (el?.type === 'text' || el?.type === 'image')
+    })
+    if (!dest.length || new Set(dest.map((x) => x.getAttribute('href'))).size !== 1) return
+    if (active.some((x) => x.matches('[data-href]'))) return
+    const main = dest.find((x) => byId.get(x.getAttribute('data-el-id')!)?.type === 'text') ?? dest[0]!
+    // what lies between the link and the card leaves the card as the stretched link's box: no
+    // frame on the way holds pieces placed on it
+    const between: HTMLElement[] = []
+    for (let n = main.parentElement?.closest<HTMLElement>('[data-el-id]'); n && n !== fn; n = n.parentElement?.closest<HTMLElement>('[data-el-id]') ?? null) {
+      const g = byId.get(n.getAttribute('data-el-id')!)
+      if (g?.type !== 'group' || g.children.some((c) => c.layout?.absolute)) return
+      between.push(n)
+    }
+    if (f.children.some((c) => c.layout?.absolute && c.type !== 'shape' && c.type !== 'image')) return
+    fn.setAttribute('data-gl-card', '')
+    main.classList.add('gl-stretch')
+    for (const n of between) n.classList.add('gl-thru')
+    // the same destination once: the others are plain elements under the stretched link
+    for (const x of dest)
+      if (x !== main) {
+        const plain = retag(x, 'div')
+        for (const k of [...LINK_ATTRS, 'data-link-page', 'data-link-url']) plain.removeAttribute(k)
+        nodes.set(plain.getAttribute('data-el-id')!, plain)
+      }
+    for (const x of active) if (!dest.includes(x)) x.classList.add('gl-above')
+    cards.set(f.id, main.getAttribute('data-el-id')!)
   })
 
   // a link around links is not a stop of its own (no nested interactive elements)
@@ -295,11 +375,14 @@ export function semanticMarkup(page: Page, markup: string, timeline: Timeline): 
     n.removeAttribute('tabindex')
   }
 
-  // hover effects listen on the link they lie in
+  // hover effects listen on the link they lie in (a card's, on its stretched link)
   const to = (id: string) => moved.get(id) ?? id
   const linkOf = (id: string) => {
-    const l = nodes.get(to(id))?.closest(LINK)
-    return l?.getAttribute('data-el-id') ?? null
+    const n = nodes.get(to(id))
+    const l = n?.closest(ACTIVE)
+    if (l) return l.getAttribute('data-el-id')
+    const card = n?.closest('[data-gl-card]')
+    return card ? (cards.get(card.getAttribute('data-el-id')!) ?? null) : null
   }
   for (const s of timeline.hover ?? [])
     for (const id of s.on ?? [s.id]) {
@@ -309,7 +392,7 @@ export function semanticMarkup(page: Page, markup: string, timeline: Timeline): 
 
   // every link without a hover of its own gets its kind's
   const hovered = (timeline.hover ?? []).flatMap((s) => [s.id, ...(s.on ?? [])].map(to))
-  for (const a of Array.from(root.querySelectorAll<HTMLElement>(LINK))) {
+  for (const a of Array.from(root.querySelectorAll<HTMLElement>(ACTIVE))) {
     // a link on a run of text (a mail or phone address in a sentence): underlined, unless its
     // text has a hover of its own
     if (a.hasAttribute('data-run')) {
@@ -328,6 +411,10 @@ export function semanticMarkup(page: Page, markup: string, timeline: Timeline): 
         return !!n && (n === a || a.contains(n) || listen.get(h) === id)
       })
     if (own) continue
+    if (a.tagName === 'BUTTON') {
+      a.classList.add('gl-hb')
+      continue
+    }
     const el = byId.get(id)
     let leaves = 0
     let words = 0
@@ -378,7 +465,82 @@ export function semanticMarkup(page: Page, markup: string, timeline: Timeline): 
     }
   })
 
-  return { markup: tpl.innerHTML, moved, listen }
+  // a card lifts as a whole, unless it or what it holds has a hover of its own
+  for (const [cid, lid] of cards) {
+    const card = nodes.get(cid)
+    const link = nodes.get(lid)
+    if (!card || !link) continue
+    const mine = hovered.some((h) => h === cid || card.contains(nodes.get(h) ?? null))
+    if (!mine) card.classList.add('gl-hc')
+    // the stretched link's own default stays a text's underline; a picture's lift is the card's
+    link.classList.remove('gl-hc')
+  }
+
+  return { markup: tpl.innerHTML, moved, listen, page: buttons.size ? centreLabels(page, buttons) : page }
+}
+
+/** shown at some width (hidden on desktop and shown below it counts) */
+const shownSomewhere = (c: CanvasElement) =>
+  !c.hidden ||
+  overrideAt(c.responsive, 'tablet').hidden === false ||
+  overrideAt(c.responsive, 'phone').hidden === false
+
+/**
+ * A button's label is centred in it (docs/spec/editors.md, Semantic boxes and links): the top
+ * and bottom padding even (their mean, so the button's height is kept), the label centred
+ * across the frame's height, and along its width where the text is centred or its box sits
+ * in the middle of the design.
+ */
+function centreLabel(f: GroupElement): GroupElement {
+  const flow = f.children.filter((c) => !c.layout?.absolute)
+  const one = flow.length === 1 ? flow[0]! : null
+  const across =
+    !!one && one.layout?.width !== 'fill' && (
+      (one.type === 'text' && one.align === 'center') ||
+      Math.abs(one.x - (f.width - one.x - one.width)) <= 2
+    )
+  const fix = <T extends Partial<AutoLayout>>(al: T, dir: AutoLayout['direction'], all: boolean): T => {
+    const out: Partial<AutoLayout> = { ...al }
+    if (al.padding) {
+      const v = (al.padding.t + al.padding.b) / 2
+      const h = (al.padding.l + al.padding.r) / 2
+      out.padding = { ...al.padding, t: v, b: v, ...(across ? { l: h, r: h } : {}) }
+    }
+    if (all || al.direction || al.justify || al.align) {
+      if (dir === 'column') {
+        out.justify = 'center'
+        if (across) out.align = 'center'
+      } else {
+        out.align = 'center'
+        if (across) out.justify = 'center'
+      }
+    }
+    return out as T
+  }
+  const base = f.autoLayout!
+  const out: GroupElement = { ...f, autoLayout: fix(base, base.direction, true) }
+  if (f.responsive) {
+    const r: Partial<Record<'tablet' | 'phone', LayoutOverride>> = { ...f.responsive }
+    let dir = base.direction
+    for (const bp of ['tablet', 'phone'] as const) {
+      const o = r[bp]
+      dir = o?.autoLayout?.direction ?? dir
+      if (o?.autoLayout) r[bp] = { ...o, autoLayout: fix(o.autoLayout, dir, false) }
+    }
+    out.responsive = r
+  }
+  return out
+}
+
+/** the page with the labels of these buttons centred */
+function centreLabels(page: Page, ids: Set<string>): Page {
+  const map = (els: CanvasElement[]): CanvasElement[] =>
+    els.map((el) => {
+      if (el.type !== 'group') return el
+      const g = { ...el, children: map(el.children) }
+      return ids.has(el.id) && g.autoLayout ? centreLabel(g) : g
+    })
+  return { ...page, elements: map(page.elements) }
 }
 
 /**

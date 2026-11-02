@@ -352,8 +352,9 @@ export function stateFindings(state, t, m0, m1, cover, effects, bumps) {
   return out
 }
 
-/** the findings that count as problems (deliberate hiding is listed but not counted) */
-export const counts = (f) => f.kind !== 'lost-deliberate'
+/** the findings that count as problems (deliberate hiding and buttons with no link yet are
+ * listed but not counted) */
+export const counts = (f) => f.kind !== 'lost-deliberate' && f.kind !== 'button-without-link'
 
 const esc = (s) =>
   String(s ?? '').replace(
@@ -390,7 +391,7 @@ export function contactSheet(report) {
         .map(([k, v]) => `<b>${esc(k)}</b> ${esc(typeof v === 'object' ? JSON.stringify(v) : v)}`)
         .join(' · ')
       cards.push(
-        `<section class="card ${f.kind === 'lost-deliberate' ? 'quiet' : ''}" data-kind="${esc(f.kind)}"><h3>${esc(f.kind)}${f.verdict ? ` <i>${esc(f.verdict)}</i>` : ''}</h3><p class="where">${esc(t.id)} · ${esc(f.page)} · ${esc(f.width)} px${f.scheme ? ` · ${esc(f.scheme)}` : ''}</p><p>${facts}</p><div class="shots">${shots}</div></section>`,
+        `<section class="card ${counts(f) ? '' : 'quiet'}" data-kind="${esc(f.kind)}"><h3>${esc(f.kind)}${f.verdict ? ` <i>${esc(f.verdict)}</i>` : ''}</h3><p class="where">${esc(t.id)} · ${esc(f.page)} · ${esc(f.width)} px${f.scheme ? ` · ${esc(f.scheme)}` : ''}</p><p>${facts}</p><div class="shots">${shots}</div></section>`,
       )
     }
   const kinds = [...new Set(report.templates.flatMap((t) => t.findings.map((f) => f.kind)))].sort()
