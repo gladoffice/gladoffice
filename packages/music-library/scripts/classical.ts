@@ -32,7 +32,9 @@ export interface ClassicalMeta extends PieceMeta {
   from: string
   /**
    * track id → the name the library shows where the source's name says nothing of the part
-   * (presentation only; Classical pieces, Track names); every other track is named by `partNames`
+   * (presentation only; Classical pieces, Track names), or a name chosen on purpose that the
+   * part-name rules never rewrite (the Canon's "Piano (Violin I)"); every other track is
+   * named by `partNames`
    */
   trackNames?: Record<string, string>
   /** section id → the name the library shows (presentation only, as `trackNames`) */
@@ -93,16 +95,19 @@ export function renameTracks(doc: MusicDoc, meta: ClassicalMeta, record: unknown
         `${meta.id}: the record's presentation does not list key ${doc.global.key} → "${meta.key}" with why`,
       )
   }
+  // a trackNames override is chosen on purpose: the part-name rules never rewrite it
   const parts = partNames(
-    doc.tracks.map((track) => ({ name: track.name, preset: track.instrument.preset })),
+    doc.tracks.map((track) => {
+      const fixed = meta.trackNames?.[track.id]
+      return fixed !== undefined
+        ? { name: fixed, preset: track.instrument.preset, fixed: true }
+        : { name: track.name, preset: track.instrument.preset }
+    }),
   )
   return {
     ...doc,
     ...(meta.key !== undefined ? { global: { ...doc.global, key: meta.key } } : {}),
-    tracks: doc.tracks.map((track, i) => ({
-      ...track,
-      name: meta.trackNames?.[track.id] ?? parts[i]!,
-    })),
+    tracks: doc.tracks.map((track, i) => ({ ...track, name: parts[i]! })),
     sections: doc.sections.map((section) =>
       meta.sectionNames?.[section.id]
         ? { ...section, name: meta.sectionNames[section.id]! }

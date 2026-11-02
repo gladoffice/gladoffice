@@ -458,7 +458,7 @@ test.describe('music score and lossless exports', () => {
     await expect(music.locator('.music-system svg').first()).toBeVisible({ timeout: 60_000 })
     await ready(music)
     if (demos) {
-      await expect(music.locator('.music-staff-name').first()).toHaveText('Violin I')
+      await expect(music.locator('.music-staff-name').first()).toHaveText('Piano (Violin I)')
       await music.locator('.music-paper').screenshot({ path: `${demos}/score-editor.png` })
       await music.locator('.gladoffice-file-menu-trigger').click()
       await expect(music.getByRole('menuitem', { name: /^Score image \(PNG\)/ })).toBeVisible()

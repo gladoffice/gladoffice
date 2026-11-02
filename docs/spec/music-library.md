@@ -155,10 +155,13 @@ record, the file `meta.source.record` links to. Ids start with `classical-`
   says nothing of the part (a General MIDI program name, "one:" to "fourteen:", a hymn's
   "upper" and "lower" staves: "Soprano and alto", "Tenor and bass"); notes and mix stay
   as they are. Every such rename is listed in the repair record's `presentation`, with
-  the old and new name and why, so the record shows it is not a note change. The
-  Canon's first track, the Violin I part played on piano, is "Violin I" (it was "Piano
-  (Violin I)" from 2026-10-25 to 2026-11-02), and its one section, "Canon in D
-  restored" in the restoration, is "Canon" (owner, 2026-10-25). The 2026-11-02 pass
+  the old and new name and why, so the record shows it is not a note change. A
+  `trackNames` override is also how a name is chosen on purpose, and the part-name rules
+  never rewrite or number it (`partNames` keeps a track marked `fixed` as it is, and a
+  name of the form "Piano (Violin I)", a part played on another instrument, stays). The
+  Canon's first track, the Violin I part played on piano, is "Piano (Violin I)" and its
+  one section, "Canon in D restored" in the restoration, is "Canon" (owner, 2026-10-25;
+  the 2026-11-02 pass had wrongly made it "Violin I", restored the same day). The 2026-11-02 pass
   renamed 924 tracks in 226 pieces; every renamed piece's score and arranged output are
   identical apart from the names (`classical tracks are named by their parts, never by
 the instrument that plays them`, `every classical track name is a part name, and only
@@ -669,7 +672,8 @@ Classical pieces (`packages/music-library/tests/classical.test.ts`):
 - `the two ready encoding batches ship 231 scores with work, period and source credits`
 - `the Canon is a strict canon over the ground except its final cadence`
 - `the Canon's harpsichord bass is the ground except its muted bars and the final cadence`
-- `the Canon is Canon in D, its section Canon and its piano track is named Violin I`
+- `the Canon is Canon in D, its section Canon and its piano track keeps Violin I in its name`
+- `a deliberate trackNames override survives the part-name rules`
 - `classical tracks are named by their parts, never by the instrument that plays them`
 - `every classical track name is a part name, and only names changed (owner, 2026-11-02)`
 

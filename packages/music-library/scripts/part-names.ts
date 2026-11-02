@@ -107,6 +107,8 @@ interface Cleaned {
   name: string
   /** the key the source named with the part ("in A"), kept only to tell two parts apart */
   key?: string
+  /** a name chosen on purpose: no rule rewrites or numbers it */
+  fixed?: boolean
 }
 
 /** One source name, cleaned: entities, scripts, ids, keys and punctuation. */
@@ -131,9 +133,10 @@ function clean(raw: string): Cleaned {
     .join(' ')
   // "Continuo RH": a keyboard part's hands
   name = name.replace(/^(.+) RH$/, '$1 right hand').replace(/^(.+) LH$/, '$1 left hand')
-  // "Piano (Violin I)": the part, played on an instrument
+  // "Piano (Violin I)": a part played on another instrument, named so on purpose (the
+  // Canon, owner 2026-10-25); it already names the part and stays as it is
   const played = /^\S+ \((.+)\)$/.exec(name)
-  if (played && standard(played[1]!)) return { name: played[1]! }
+  if (played && standard(played[1]!)) return { name, fixed: true }
   name = name
     .replace(/\((I{1,3}|IV|V|\d)\)/g, '$1') // "Violins (I)"
     .replace(/\s*\([^)]*\)/g, '') // tunings and remarks: "(D. A. G.)", "(basso)"
@@ -186,9 +189,16 @@ function standard(name: string, voices = false): string | undefined {
 
 const sentence = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)
 
-/** The track names of one imported score, in track order. */
-export function partNames(tracks: readonly { name: string; preset: string }[]): string[] {
-  const cleaned = tracks.map((track) => clean(track.name))
+/**
+ * The track names of one imported score, in track order. A track marked `fixed` (a
+ * `trackNames` override the piece's record lists) keeps its name: no rule rewrites it.
+ */
+export function partNames(
+  tracks: readonly { name: string; preset: string; fixed?: boolean }[],
+): string[] {
+  const cleaned = tracks.map((track) =>
+    track.fixed ? { name: track.name, fixed: true } : clean(track.name),
+  )
   // a ditto mark repeats the part above: FLAUTO 1o, " 2o
   cleaned.forEach((entry, i) => {
     if (entry.name.startsWith('"') && i > 0)
@@ -259,7 +269,9 @@ export function partNames(tracks: readonly { name: string; preset: string }[]): 
   // parts of one name: the keys the source gave them when these tell them apart, else I, II, III
   const groups = () => {
     const map = new Map<string, number[]>()
-    names.forEach((name, i) => map.set(name, [...(map.get(name) ?? []), i]))
+    names.forEach((name, i) => {
+      if (!cleaned[i]!.fixed) map.set(name, [...(map.get(name) ?? []), i])
+    })
     return [...map.values()].filter((members) => members.length > 1)
   }
   for (const members of groups()) {
@@ -271,5 +283,5 @@ export function partNames(tracks: readonly { name: string; preset: string }[]): 
     if (new RegExp(` ${NUMBER}$`).test(names[members[0]!]!)) continue
     members.forEach((i, n) => (names[i] = `${names[i]} ${ROMAN[n + 1]}`))
   }
-  return names
+  return names.map((name, i) => (cleaned[i]!.fixed ? cleaned[i]!.name : name))
 }
