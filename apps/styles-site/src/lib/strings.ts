@@ -4,7 +4,7 @@
 import type { Strings } from '../i18n/types'
 import type { DayStrings } from './day-card'
 import type { OccasionStrings } from './occasion.svelte'
-import type { BlankFormatId } from './formats'
+import type { SiteFormatId } from './formats'
 import type { SiteLang } from './types'
 
 const dictionaries = import.meta.glob<{ default: Strings }>('../i18n/*.ts', { eager: true })
@@ -93,20 +93,23 @@ export const dayStrings = (s: Strings): DayStrings => ({
   terms: TERMS.map((key) => s[key]),
 })
 
-const FORMAT_KEYS: Record<BlankFormatId, string> = {
+const FORMAT_KEYS: Record<SiteFormatId, string> = {
   presentation: 'Presentation',
   website: 'Website',
-  poster: 'Poster',
-  'social-post': 'SocialPost',
-  doc: 'Doc',
-  flyer: 'Flyer',
-  'social-story': 'SocialStory',
-  invitation: 'Invitation',
   'mobile-app': 'MobileApp',
+  flyer: 'Flyer',
+  resume: 'Resume',
+  invitation: 'Invitation',
+  infographic: 'Infographic',
+  poster: 'Poster',
+  'business-card': 'BusinessCard',
+  certificate: 'Certificate',
+  'social-post': 'SocialPost',
+  'social-story': 'SocialStory',
 }
 
 /** a blank format's button label and its full name, `{style}` to fill (Style page) */
-export function formatStrings(s: Strings, id: BlankFormatId): { label: string; named: string } {
+export function formatStrings(s: Strings, id: SiteFormatId): { label: string; named: string } {
   const key = FORMAT_KEYS[id]
   return {
     label: s[`format${key}` as keyof Strings],

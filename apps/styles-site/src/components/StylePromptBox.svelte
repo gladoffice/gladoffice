@@ -137,7 +137,7 @@
   lang={promptLang}
   rows="16"
   spellcheck="false"
-  aria-labelledby="prompt-heading"
+  aria-labelledby="prompt"
   bind:this={area}
   bind:value></textarea>
 <p class="prompt-status sr" aria-live="polite">{status}</p>

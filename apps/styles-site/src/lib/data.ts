@@ -13,6 +13,7 @@ import {
   pictureAt,
   rowOf,
   subcategories,
+  familiesWithStyles,
   type Row,
   type Subcategory,
 } from './browse'
@@ -135,6 +136,13 @@ export { cardColours, cardPicture }
 export const subcategoriesIn = (lang: SiteLang): Subcategory[] =>
   subcategories(
     browseDefs(lang),
+    STYLES.map((s) => s.category),
+  )
+
+/** the families that have styles, in the taxonomy's order, with their counts */
+export const familiesIn = () =>
+  familiesWithStyles(
+    browseDefs('en'),
     STYLES.map((s) => s.category),
   )
 

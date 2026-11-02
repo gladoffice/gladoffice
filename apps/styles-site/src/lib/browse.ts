@@ -111,6 +111,21 @@ export function subcategories(defs: BrowseDefs, categories: Iterable<string>): S
   )
 }
 
+/** the families that have styles, in the taxonomy's order, with their counts (Family page) */
+export function familiesWithStyles(
+  defs: BrowseDefs,
+  categories: Iterable<string>,
+): { id: string; count: number }[] {
+  const counts = new Map<string, number>()
+  for (const c of categories) {
+    const family = c.split('/')[0]!
+    counts.set(family, (counts.get(family) ?? 0) + 1)
+  }
+  return defs.families
+    .filter((f) => counts.has(f.id))
+    .map((f) => ({ id: f.id, count: counts.get(f.id)! }))
+}
+
 /**
  * The sidebar's open families (Browsing the styles, Layout): the visitor's own choices by
  * family id, opened (true) or, for the chosen family, closed (false). No entry is the default:

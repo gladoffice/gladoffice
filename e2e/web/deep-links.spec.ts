@@ -74,3 +74,23 @@ test('/new?format=poster&style= opens a blank poster in the style', async ({ pag
   expect(title).toMatchObject({ fontFamily: style.values.fonts.heading.family })
   expect(doc.pages[0]!.background).not.toBe('#ffffff')
 })
+
+test('/new?format=business-card&style= opens a blank business card in the style', async ({
+  page,
+}, testInfo) => {
+  test.setTimeout(120_000)
+  await fallbackFileApis(page)
+  await page.goto('/new?format=business-card&style=bauhaus&lang=en')
+  const frame = await editor(page, 'design')
+  await expect(page.locator('.tab')).toHaveCount(1)
+  const next = page.waitForEvent('download')
+  await frame.locator('.artboard-root').press('Control+s')
+  const download = await next
+  const path = testInfo.outputPath(download.suggestedFilename())
+  await download.saveAs(path)
+  const doc = parseGladOfficeFile(await readFile(path, 'utf8'))
+  const style = resolveStyle('bauhaus')
+  expect([doc.width, doc.height]).toEqual([525, 300])
+  expect(doc.design?.items.colour).toBe(style.items.colour)
+  expect(doc.design?.items.fonts).toBe(style.items.fonts)
+})
