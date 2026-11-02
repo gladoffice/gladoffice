@@ -207,6 +207,74 @@ describe('semantic boxes and links', () => {
     expect(exported(doc2).el('hero')!.style.backgroundColor).toBe('rgb(16, 13, 16)')
   })
 
+  it("a button's label is centred in it", () => {
+    // as converted templates have it: the label at the top of a taller ground, no padding below
+    const b = frame([ground(), label({ align: 'center' })], {
+      autoLayout: al({ padding: { t: 20, r: 16, b: 0, l: 16 } }),
+      layout: { width: 'fixed', height: 'hug', minHeight: 60 },
+      responsive: { tablet: { autoLayout: { padding: { t: 12, r: 16, b: 4, l: 16 } } } },
+    })
+    const { html, el } = exported(site([b]))
+    const box = el('btn')!.querySelector<HTMLElement>(':scope > .al-in')!
+    // the padding even, its mean, so the button keeps its height; the label centred down it
+    expect(box.style.padding).toBe('calc(10 * var(--s, 1px)) calc(16 * var(--s, 1px)) calc(10 * var(--s, 1px)) calc(16 * var(--s, 1px))')
+    expect(box.style.justifyContent).toBe('center')
+    // at a breakpoint too
+    expect(html).toMatch(/\[data-el-id="btn"\]>\.al-in\{padding:calc\(8 \* var\(--s, 1px\)\) calc\(16 \* var\(--s, 1px\)\) calc\(8 /)
+    // a row button: centred across
+    const row = exported(site([frame([ground(), label()], { autoLayout: al({ direction: 'row', padding: { t: 20, r: 16, b: 0, l: 16 } }) })]))
+    expect(row.el('btn')!.querySelector<HTMLElement>(':scope > .al-in')!.style.alignItems).toBe('center')
+    // a frame that is not a button keeps its layout
+    const title = createText({ id: 'title', x: 16, y: 0, width: 268, height: 20, text: 'Our rooms' })
+    const card = exported(site([frame([ground(), title, label()], { height: 120, autoLayout: al({ padding: { t: 20, r: 16, b: 0, l: 16 } }) })]))
+    expect(card.el('btn')!.querySelector<HTMLElement>(':scope > .al-in')!.style.justifyContent).toBe('flex-start')
+  })
+
+  it('a button with no link is a button element with the button hover', () => {
+    const b = frame([ground(), label({ link: undefined, role: 'cta', text: 'Add to cart', animations: [fx('hover-fill', 'hover')] })])
+    const { el, timeline, dom } = exported(site([b]))
+    const n = el('btn')!
+    expect(n.tagName).toBe('BUTTON')
+    expect(n.getAttribute('type')).toBe('button')
+    // its label's hover listens on it
+    expect(timeline.hover[0].on).toEqual(['btn'])
+    expect(dom.querySelectorAll('a[href]')).toHaveLength(0)
+    // with no hover of its own: the button default
+    const plain = exported(site([frame([ground(), label({ link: undefined, role: 'cta' })])]))
+    expect(plain.el('btn')!.classList.contains('gl-hb')).toBe(true)
+    // a badge (a label that is not a call to action) stays a plain element
+    const badge = exported(site([frame([ground(), label({ link: undefined, role: 'label', text: 'New' })])]))
+    expect(badge.el('btn')!.tagName).toBe('DIV')
+  })
+
+  it('a card with one destination is clickable as a whole', () => {
+    const pic = createImage({ id: 'pic', x: 0, y: 0, width: 300, height: 300, link: { page: 'two' } })
+    const name = createText({ id: 'name', x: 0, y: 0, width: 200, height: 24, text: 'Linen Tea Towel', link: { page: 'two' } })
+    const price = createText({ id: 'price', x: 0, y: 0, width: 60, height: 24, text: '$18' })
+    const row = frame([name, price], { id: 'row', height: 24, autoLayout: al({ direction: 'row', padding: { t: 0, r: 0, b: 0, l: 0 } }) })
+    const buy = frame([ground(), label({ link: undefined, role: 'cta', text: 'Add to cart' })], { id: 'buy' })
+    const card = frame([pic, row, buy], { id: 'card', height: 420, autoLayout: al({ padding: { t: 0, r: 0, b: 0, l: 0 } }) })
+    const { el, dom, html } = exported(site([card]))
+    expect(el('card')!.hasAttribute('data-gl-card')).toBe(true)
+    // one link, the title, stretched over the card; the picture's same link folded into it
+    const links = el('card')!.querySelectorAll('a[href]')
+    expect(links).toHaveLength(1)
+    expect(el('name')!.classList.contains('gl-stretch')).toBe(true)
+    expect(el('pic')!.tagName).toBe('DIV')
+    expect(el('row')!.classList.contains('gl-thru')).toBe(true)
+    expect(html).toContain('.gl-stretch::after{content:"";position:absolute;inset:0')
+    // the button inside stays above it, its own control; nothing interactive nested
+    expect(el('buy')!.tagName).toBe('BUTTON')
+    expect(el('buy')!.classList.contains('gl-above')).toBe(true)
+    expect(dom.querySelector('a button, button a, a a')).toBeNull()
+    // the card lifts as a whole
+    expect(el('card')!.classList.contains('gl-hc')).toBe(true)
+    // two destinations: no card
+    const other = createText({ id: 'other', x: 0, y: 0, width: 200, height: 24, text: 'Care', link: { url: 'https://example.com' } })
+    const two = exported(site([frame([pic, name, other], { id: 'card', height: 420 })]))
+    expect(two.el('card')!.hasAttribute('data-gl-card')).toBe(false)
+  })
+
   it('a link on a run of text gets the text-link hover, inline in its sentence', () => {
     const text = createText({ id: 'contact', text: 'Write to hello@example.com today' })
     ;(text as unknown as Record<string, unknown>).paragraphs = [

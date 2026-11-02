@@ -119,6 +119,30 @@ describe('website QA scan', () => {
       expect(kinds(f, 'link-without-hover')).toContain('contact@run')
     }, 120_000)
 
+    it('finds a button label off the centre of its button and counts buttons with no link', async () => {
+      const btn = 'display:flex;flex-direction:column;width:240px;height:68px;box-sizing:border-box;background:#183d48;color:#fff;margin:10px;text-decoration:none'
+      const url = page(
+        'centre',
+        '',
+        // the label at the top of the button (padding above it only), and one centred
+        `<section><a data-el-id="top" href="#a" style="${btn};padding:8px 14px 0"><div data-el-id="t1" data-el-type="text"><div style="text-align:center">Reserve</div></div></a>` +
+          `<a data-el-id="mid" href="#b" style="${btn};justify-content:center;padding:0 14px"><div data-el-id="t2" data-el-type="text"><div style="text-align:center">Reserve</div></div></a>` +
+          `<button type="button" data-el-id="cart" style="${btn};justify-content:center;border:0;font:inherit"><div data-el-id="t3" data-el-type="text"><div style="text-align:center">Add to cart</div></div></button></section>`,
+      )
+      const f = await structureFindings(browser, url)
+      expect(kinds(f, 'button-label-off-centre')).toEqual(['top'])
+      expect(kinds(f, 'button-without-link')).toEqual(['cart'])
+    }, 120_000)
+
+    it('finds a card that answers on its title only, not one whose link is stretched over it', async () => {
+      const card = (id: string, stretch: boolean) =>
+        `<div data-el-id="${id}" data-el-type="group" style="position:relative;width:300px;margin:10px"><div data-el-type="image" data-el-id="${id}-pic" style="width:300px;height:300px;background:#a96"></div>` +
+        `<a data-el-id="${id}-name" data-el-type="text" href="#${id}" ${stretch ? 'class="s"' : ''} style="color:#111">Linen Tea Towel</a><div data-el-type="text" data-el-id="${id}-note">Washed linen</div></div>`
+      const url = page('card', '.s::after{content:"";position:absolute;inset:0}', `<section style="display:flex">${card('title-only', false)}${card('whole', true)}</section>`)
+      const f = await structureFindings(browser, url)
+      expect(kinds(f, 'card-partly-linked')).toEqual(['title-only'])
+    }, 120_000)
+
     it('finds a section picture that fades to the page, not one with its section colour behind', async () => {
       const fade = (id: string) => `{id:"${id}",effect:"scroll-fade",duration:1000,delay:0,kind:"scroll",kf:[{o:0,opacity:1},{o:1,opacity:0.2}]}`
       const url = page(

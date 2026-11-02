@@ -740,10 +740,12 @@ export function structureOf() {
     for (const bid of s.on || [s.id])
       for (const n of nodesOf(bid)) {
         if (n.closest('.al-cta-bar,.al-menu,.al-acc') || !shown(n)) continue
-        const link = n.closest(LINK)
+        const link = n.closest(LINK) ?? n.closest('[data-gl-card]')?.querySelector('.gl-stretch')
         let why = null
         if (link) {
-          if (moved.some((m) => !link.contains(m))) why = 'moves-outside-link'
+          // a card's stretched link answers for the whole card
+          const scope = link.classList.contains('gl-stretch') ? link.closest('[data-gl-card]') : link
+          if (moved.some((m) => !scope.contains(m))) why = 'moves-outside-link'
         } else {
           const nb = box(n)
           const near = links.find((l) => {
@@ -796,6 +798,69 @@ export function structureOf() {
       if (!a || a === document.body || a.matches('.artboard-frame,.artboard-scale,[data-artboard-page]') || a === document.documentElement)
         out.push({ kind: 'fade-reveals-page', id, box: pb })
     }
+
+  // buttons: the label centred in its button; a button with no link yet (counted, not a problem)
+  const textBox = (t) => {
+    const r = document.createRange()
+    r.selectNodeContents(t)
+    const rs = [...r.getClientRects()].filter((q) => q.width > 0 && q.height > 0)
+    if (!rs.length) return null
+    const x = Math.min(...rs.map((q) => q.left))
+    const y = Math.min(...rs.map((q) => q.top))
+    return { x: x + scrollX, y: y + scrollY, w: Math.max(...rs.map((q) => q.right)) - x, h: Math.max(...rs.map((q) => q.bottom)) - y }
+  }
+  for (const b of document.querySelectorAll('a[href][data-el-id],button[data-el-id]')) {
+    if (b.closest('.al-cta-bar,.al-menu,.al-acc') || !shown(b)) continue
+    const id = b.getAttribute('data-el-id')
+    if (b.tagName === 'BUTTON') out.push({ kind: 'button-without-link', id, text: b.textContent.trim().slice(0, 60), box: box(b) })
+    const bb = box(b)
+    if (bb.h > 160 || !paints(b)) continue
+    const texts = [...b.querySelectorAll('[data-el-type="text"]')].filter(shown)
+    if (texts.length !== 1) continue
+    const tb = textBox(texts[0])
+    if (!tb) continue
+    const dy = tb.y + tb.h / 2 - (bb.y + bb.h / 2)
+    const centred = getComputedStyle(texts[0].querySelector('[style*="text-align"]') ?? texts[0]).textAlign === 'center'
+    const dx = centred ? tb.x + tb.w / 2 - (bb.x + bb.w / 2) : 0
+    if (Math.abs(dy) > 3 || Math.abs(dx) > 3)
+      out.push({ kind: 'button-label-off-centre', id, dy: Math.round(dy), dx: Math.round(dx), box: bb })
+  }
+
+  // a card (a frame of a picture and texts, a card's size) whose links all lead to one place
+  // that answers on less than 60 % of it
+  for (const c of document.querySelectorAll('[data-el-type="group"]')) {
+    if (c.closest(LINK) || c.closest('.al-cta-bar,.al-menu,.al-acc') || !shown(c)) continue
+    const cb = box(c)
+    if (cb.w > 720 || cb.h > 900 || cb.w < 80 || cb.h < 80) continue
+    const pics = [...c.querySelectorAll('[data-el-type="image"]')].filter((p) => shown(p) && box(p).h >= 80)
+    if (!pics.length || !c.querySelector('[data-el-type="text"]')) continue
+    const dest = [...c.querySelectorAll('a[href]')].filter((a) => !a.hasAttribute('data-run') && !paints(a) && shown(a))
+    if (!dest.length || new Set(dest.map((a) => a.href)).size !== 1) continue
+    // only the outermost such frame
+    const outer = c.parentElement?.closest('[data-el-type="group"]')
+    if (outer && !outer.closest(LINK)) {
+      const od = [...outer.querySelectorAll('a[href]')].filter((a) => !a.hasAttribute('data-run') && !paints(a) && shown(a))
+      const ob = box(outer)
+      if (ob.w <= 720 && ob.h <= 900 && od.length && new Set(od.map((a) => a.href)).size === 1) continue
+    }
+    c.scrollIntoView({ block: 'center' })
+    const href = dest[0].href
+    let hit = 0
+    let all = 0
+    const r = c.getBoundingClientRect()
+    for (let i = 0; i < 10; i++)
+      for (let j = 0; j < 10; j++) {
+        const x = r.left + ((i + 0.5) * r.width) / 10
+        const y = r.top + ((j + 0.5) * r.height) / 10
+        if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) continue
+        all++
+        const a = document.elementFromPoint(x, y)?.closest('a[href]')
+        if (a && a.href === href) hit++
+      }
+    if (all && hit / all < 0.6)
+      out.push({ kind: 'card-partly-linked', id: idOf(c), share: Math.round((hit / all) * 100) / 100, box: cb })
+  }
+  scrollTo(0, 0)
 
   // interactive elements inside interactive elements
   const INTERACTIVE = 'a[href],button,[role=link],[role=button],summary,[tabindex]:not([tabindex="-1"])'

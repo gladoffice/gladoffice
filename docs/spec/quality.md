@@ -335,7 +335,12 @@ opens every page in headless Chromium:
   something outside the link it listens on); `nested-interactive` (a link, button or
   `[role=link]`/`[tabindex]` element inside another); `link-without-hover` (a link, a run link
   inside a text included, whose own and descendants' computed style, pseudo-elements and the parts its hover moves are the same
-  with the pointer on it as at rest).
+  with the pointer on it as at rest); `button-label-off-centre` (a painted link or button up
+  to 160 px tall with one text whose glyphs' centre is more than 3 px from the button's,
+  down, or across when the text is centred); `button-without-link` (a `<button>` the export
+  wrote for a button with no link: listed, not counted); `card-partly-linked` (a frame of a
+  card's size with a picture and texts whose links all lead to one place, and that place
+  answers on less than 60 % of the card: sampled on a 10 × 10 grid).
 - **Idle motion** (1280 px light, full motion; owner decision, 2026-11-02): the page is
   scrolled through and back, entrances get up to 8 s to run out, then every element's box,
   transform and opacity are sampled six times over 3 s; `idle-motion` lists what still moves
