@@ -43,6 +43,11 @@ it('a format parameter names a blank format, and a style the style it starts in'
     lang: 'fr',
   })
   expect(readDeepLink('?format=Social-Post')).toEqual({ format: 'social-post' })
+  for (const format of ['resume', 'infographic', 'business-card', 'certificate'])
+    expect(readDeepLink(`?format=${format}&style=art-deco`), format).toEqual({
+      format,
+      style: 'art-deco',
+    })
   // an unknown format is ignored, and so is a style without a format
   expect(readDeepLink('?format=sculpture&style=art-deco')).toEqual({})
   expect(readDeepLink('?style=art-deco')).toEqual({})

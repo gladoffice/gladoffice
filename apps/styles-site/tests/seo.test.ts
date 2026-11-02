@@ -4,15 +4,25 @@ import { describe, expect, it } from 'vitest'
 import { SITEMAP_BYTES, SITEMAP_URLS, jsonLdHtml, styleJsonLd, styleSitemap } from '../src/lib/seo'
 
 describe('search engines', () => {
-  it('a language sitemap lists its home, list pages, calendar and styles with every alternate', () => {
+  it('a language sitemap lists its home, list pages, calendar, families, sub-categories and styles with every alternate', () => {
     const ids = Array.from({ length: 1200 }, (_, i) => `style-${i}`)
     const subs: [string, string][] = [
       ['painting', 'oil'],
       ['painting', 'ink'],
     ]
-    const xml = styleSitemap('zh', 'https://gladoffice.com/', ids, undefined, subs)
+    const families: [string, number][] = [
+      ['painting', 2],
+      ['printmaking', 1],
+    ]
+    const xml = styleSitemap('zh', 'https://gladoffice.com/', ids, undefined, subs, families)
     const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1])
-    expect(locs.length).toBe(25 + 1 + 2 + 1200)
+    expect(locs.length).toBe(25 + 1 + 3 + 2 + 1200)
+    expect(locs).toContain('https://gladoffice.com/styles/zh/c/painting')
+    expect(locs).toContain('https://gladoffice.com/styles/zh/c/painting/page/2')
+    expect(locs).toContain('https://gladoffice.com/styles/zh/c/printmaking')
+    expect(xml).toContain(
+      '<xhtml:link rel="alternate" hreflang="ja" href="https://gladoffice.com/styles/ja/c/painting"/>',
+    )
     expect(locs).toContain('https://gladoffice.com/styles/zh/c/painting/ink')
     expect(xml).toContain(
       '<xhtml:link rel="alternate" hreflang="x-default" href="https://gladoffice.com/styles/c/painting/oil"/>',

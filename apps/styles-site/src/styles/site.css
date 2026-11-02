@@ -1091,6 +1091,9 @@ body:not(.home) > .shell-bar {
   gap: clamp(12px, 2vw, 24px);
 }
 .top-family {
+  /* above the name: a huge name's glyph boxes (line-height under 1) reach up over the trail */
+  position: relative;
+  z-index: 1;
   margin: 0 0 14px;
   font-size: 15px;
   color: var(--m);
@@ -1531,6 +1534,27 @@ body:not(.home) > .shell-bar {
   padding: 0;
   list-style: none;
 }
+/* more than ten templates: a group per category, ten at most, then See all (Style page) */
+.template-group + .template-group {
+  margin-top: 34px;
+}
+.template-group-head {
+  margin: 0 0 14px;
+  font-size: 18px;
+}
+.template-group-count {
+  margin-left: 6px;
+  color: var(--m);
+  font-weight: 400;
+}
+.template-all {
+  display: inline-block;
+  margin-top: 14px;
+  color: var(--a);
+  font-weight: 650;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+}
 .template-card {
   position: relative;
   display: flex;
@@ -1751,8 +1775,6 @@ body:not(.home) > .shell-bar {
   color: transparent;
   -webkit-text-stroke: clamp(2px, 0.35vw, 5px) var(--g);
 }
-.v-poster .top-family,
-.v-poster .top-family a,
 .v-poster .top-also,
 .v-poster .top-also .label {
   color: var(--g);
@@ -1831,8 +1853,6 @@ body:not(.home) > .shell-bar {
 }
 .v-panels .top-title h1,
 .v-panels .top-title h1 .last,
-.v-panels .top-family,
-.v-panels .top-family a,
 .v-panels .top-also,
 .v-panels .top-also .label {
   color: var(--g);
@@ -1980,8 +2000,6 @@ body:not(.home) > .shell-bar {
 }
 .v-collage .top-title h1,
 .v-collage .top-title h1 .last,
-.v-collage .top-family,
-.v-collage .top-family a,
 .v-collage .top-also,
 .v-collage .top-also .label {
   color: var(--g);
@@ -2317,6 +2335,22 @@ body:not(.home) > .shell-bar {
 .top-family a.top-sub {
   color: var(--m);
   font-weight: 400;
+}
+/* over a picture or a coloured band (poster, panels, collage) the trail sits on a plate of
+   the page's ground, so both its links read (AA) whatever is behind them */
+.v-poster .top-family,
+.v-panels .top-family,
+.v-collage .top-family {
+  width: fit-content;
+  max-width: 100%;
+  padding: 2px 10px;
+  border-radius: calc(var(--r) / 2);
+  background: var(--g);
+}
+.v-poster .top-family a,
+.v-panels .top-family a,
+.v-collage .top-family a {
+  color: var(--t);
 }
 /* a breadcrumb (Style page, Breadcrumb; Sub-category page): its items split by "›" */
 .crumbs ol {

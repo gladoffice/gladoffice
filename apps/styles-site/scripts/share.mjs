@@ -41,7 +41,8 @@ const SCRIPT_FACE = {
 
 /**
  * Every page's card, by its file's name: each style page (all, or `GLADOFFICE_STYLES_ONLY`),
- * and Home (its further pages share it), each sub-category and the calendar, in every language.
+ * and Home (its further pages share it), each family (the same), each sub-category and the
+ * calendar, in every language.
  * @param {import('../src/lib/types').SiteData} data
  */
 export async function shareCards(data) {
@@ -56,6 +57,10 @@ export async function shareCards(data) {
     const s = (await import(`../src/i18n/${lang}.ts`)).default
     add(listCard(lang, s.homeTitle, order))
     add(listCard(lang, s.calendarTitle, order))
+    for (const family of data.browse[lang].families) {
+      const styles = order.filter((st) => st.family === family.id)
+      if (styles.length) add(listCard(lang, family.name, styles))
+    }
     for (const sub of subs) {
       const styles = order.filter((st) => st.category === sub)
       add(listCard(lang, styles[0].subcategory[lang], styles))

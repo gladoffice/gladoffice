@@ -1180,7 +1180,9 @@ of New links); the static site pages (About, Privacy, …) do not read them.
   catalogue's templates of that kind have: `presentation` (Slides, 1920 × 1080),
   `website` (a website, 1440 × 1024, as Home's card), `poster` (1296 × 1728), `social-post`
   (1080 × 1080), `doc` (816 × 1056), `flyer` (794 × 1123), `social-story` (1080 × 1920),
-  `invitation` (1000 × 1400) and `mobile-app` (an app, 390 × 844); a design is named "Untitled
+  `invitation` (1000 × 1400), `mobile-app` (an app, 390 × 844), and since 2026-11-02
+  `resume` (816 × 1056), `infographic` (800 × 2000), `business-card` (525 × 300) and
+  `certificate` (1123 × 794), the sizes of their template categories; a design is named "Untitled
   design", a website or an app "Untitled website", a presentation "Untitled presentation".
   The format is matched without regard to case; an unknown one is ignored (the usual start),
   and so is a style without a format. A style that is not a style id (lower-case words joined

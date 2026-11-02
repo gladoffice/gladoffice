@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // The formats a blank document can start in from a link (docs/spec/shell.md, Deep links:
 // Start blank in a style): `?format=<id>`, each a Design or Slides document of the size most
-// of the catalogue's templates of that kind have. The style site lists them in this order
-// before it orders them by a style's uses (apps/styles-site/src/lib/formats.ts).
+// of the catalogue's templates of that kind have (packages/templates/src/categories.ts). The
+// style site lists all but `doc` in its own fixed order (apps/styles-site/src/lib/formats.ts).
 import type { DesignBlank } from '@gladoffice/platform'
 import type { ShellKey } from './i18n/en'
 
@@ -37,6 +37,10 @@ export const BLANK_FORMATS = {
   flyer: design(794, 1123),
   'social-story': design(1080, 1920),
   invitation: design(1000, 1400),
+  resume: design(816, 1056),
+  infographic: design(800, 2000),
+  'business-card': design(525, 300),
+  certificate: design(1123, 794),
   'mobile-app': {
     kind: 'design',
     blank: { width: 390, height: 844, kind: 'app' },

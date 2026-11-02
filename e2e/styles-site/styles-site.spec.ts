@@ -439,8 +439,10 @@ test('a filter narrows the styles and Back restores them', async ({ page }) => {
   await expect(cards(page)).toHaveCount(48)
   // Home's bar has no search box: the browser's own is the one
   await expect(page.locator('header.shell-bar .search')).toHaveCount(0)
+  // a family opens its page
   await page.locator('.browse .family-tab', { hasText: 'Painting' }).click()
-  await expect(page).toHaveURL(/\/\?family=painting$/)
+  await expect(page).toHaveURL(/\/styles\/c\/painting$/)
+  await expect(page.locator('body.browse-live')).toBeVisible()
   await expect(page.locator('.browse .family-tab', { hasText: 'Painting' })).toHaveAttribute(
     'aria-current',
     'true',
@@ -458,21 +460,20 @@ test('a filter narrows the styles and Back restores them', async ({ page }) => {
   await page.locator('select[data-filter="complexity"]').selectOption('1')
   await expect(page).toHaveURL(/\/c\/painting\/east-asian-painting\?complexity=1$/)
   expect(await cards(page).count()).toBeLessThanOrEqual(sub)
-  // a mood axis
-  await page.goto('/styles/?family=painting')
-  await expect(page.locator('.browse')).toBeVisible()
+  // a mood axis narrows the family's page in place
+  await browser(page, '/styles/c/painting')
   const before = await cards(page).count()
   await page.locator('[data-axis="luminance"] input').fill('2')
   await expect(page).toHaveURL(/mood=luminance:2/)
   expect(await cards(page).count()).toBeLessThan(before)
   // Back, Back: the filters come off in order
   await page.goBack()
-  await expect(page).toHaveURL(/\/\?family=painting$/)
+  await expect(page).toHaveURL(/\/c\/painting$/)
   await expect(page.locator('[data-axis="luminance"] input')).toHaveValue('0')
   await expect(cards(page)).toHaveCount(before)
-  // clearing goes back to the static page's address
+  // clearing goes back to Home
   await page.getByRole('button', { name: 'Clear filters' }).first().click()
-  await expect(page).toHaveURL(/\/$/)
+  await expect(page).toHaveURL(/\/styles\/$/)
   await expect(cards(page)).toHaveCount(48)
   // every control has a pointer cursor
   for (const control of [
@@ -516,22 +517,19 @@ test('the pager moves through the pages', async ({ page }) => {
   // a static page opened directly is the same page in the browser
   await browser(page, '/styles/page/3')
   await expect(page.locator('.browse .pager [aria-current="page"]')).toHaveText('3')
-  // a filtered list pages in the query
-  await browser(page, '/styles/?family=crafts-folk')
+  // a family's page has its own static pages; a filtered list pages in the query
+  await browser(page, '/styles/c/crafts-folk')
   await page.locator('.browse .pager').getByRole('link', { name: 'Page 2', exact: true }).click()
-  await expect(page).toHaveURL(/\?family=crafts-folk&page=2$/)
+  await expect(page).toHaveURL(/\/c\/crafts-folk\/page\/2$/)
   await expect(cards(page)).toHaveCount(48)
   // changing a filter goes back to page 1
   await page.locator('select[data-filter="complexity"]').selectOption('5')
-  await expect(page).toHaveURL(/\?family=crafts-folk&complexity=5$/)
+  await expect(page).toHaveURL(/\/c\/crafts-folk\?complexity=5$/)
 })
 
 test('a shared address opens with its filters selected', async ({ page }) => {
   await guard(page)
-  await browser(
-    page,
-    '/styles/zh/?family=art-movements&era=1920s-1930s&complexity=4&mood=boldness:1',
-  )
+  await browser(page, '/styles/zh/c/art-movements?era=1920s-1930s&complexity=4&mood=boldness:1')
   await expect(page.locator('html')).toHaveAttribute('lang', 'zh-Hans')
   await expect(page.locator('.browse .family-tab[aria-current="true"]')).toContainText('艺术流派')
   await expect(page.locator('select[data-filter="era"]')).toHaveValue('1920s-1930s')
@@ -542,9 +540,9 @@ test('a shared address opens with its filters selected', async ({ page }) => {
     page.locator('.browse-field', { has: page.locator('[data-filter="era"]') }),
   ).toContainText('年代')
   expect(await cards(page).count()).toBeGreaterThan(0)
-  // a stale value is dropped; a family link with the static page's anchor lands filtered
+  // a stale value is dropped; an older family link in the query opens the family's page
   await browser(page, '/styles/page/2?family=painting&era=nope#f-painting')
-  await expect(page).toHaveURL(/\/\?family=painting$/)
+  await expect(page).toHaveURL(/\/styles\/c\/painting$/)
   // on a phone the panel is open when the address holds filters
   await page.setViewportSize({ width: 360, height: 740 })
   await browser(page, '/styles/?use=business&complexity=2')
@@ -580,10 +578,10 @@ test('without JavaScript the static pages link every style', async ({ browser: b
   expect(pages).toBe(Math.ceil(all / 48))
   expect(seen.size).toBe(all)
   expect([...seen].every((h) => h.startsWith('/styles/zh/'))).toBe(true)
-  // the family tabs link Home with their filter, as with JavaScript
+  // the family tabs link their pages, as with JavaScript
   await page.goto('/styles/')
   const tab = page.locator('.families .family-tab', { hasText: 'Photography' })
-  await expect(tab).toHaveAttribute('href', '/styles/?family=photography')
+  await expect(tab).toHaveAttribute('href', '/styles/c/photography')
   await context.close()
 })
 
@@ -603,7 +601,7 @@ test('on a phone the filters fold behind a button', async ({ page }) => {
     '/styles/',
     '/styles/?use=business',
     '/styles/page/2',
-    '/styles/ja/?family=painting',
+    '/styles/ja/c/painting',
   ]) {
     await page.goto(path)
     await expect(page.locator('.browse')).toBeVisible()
@@ -626,7 +624,7 @@ test("a style page's facts link to Home with their filter", async ({ page }) => 
   expect(hrefs).toContain('/styles/zh/?era=1920s-1930s')
   for (const use of ['culture-arts', 'business', 'education'])
     expect(hrefs).toContain(`/styles/zh/?use=${use}`)
-  expect(hrefs).toContain('/styles/zh/?family=graphic-design')
+  expect(hrefs).toContain('/styles/zh/c/graphic-design')
   await expect(page.locator('.top-family a.top-sub')).toHaveAttribute(
     'href',
     '/styles/zh/c/graphic-design/modernist-graphic',
@@ -636,11 +634,11 @@ test("a style page's facts link to Home with their filter", async ({ page }) => 
   await expect(page.locator('.browse')).toBeVisible()
   await expect(page).toHaveURL(/\/zh\/\?use=business$/)
   await expect(page.locator('select[data-filter="use"]')).toHaveValue('business')
-  // the family, from the static page where it starts
+  // the family opens its page
   await page.goBack()
   await page.locator('.facts a.fact').first().click()
   await expect(page.locator('.browse')).toBeVisible()
-  await expect(page).toHaveURL(/\/zh\/\?family=graphic-design$/)
+  await expect(page).toHaveURL(/\/zh\/c\/graphic-design$/)
 })
 
 test("the sidebar opens the chosen family's sub-categories and highlights the current one", async ({
@@ -653,7 +651,8 @@ test("the sidebar opens the chosen family's sub-categories and highlights the cu
   // closed until a family is chosen
   await expect(side.locator('.sub-tab')).toHaveCount(0)
   await side.locator('.family-tab', { hasText: 'Painting' }).click()
-  await expect(page).toHaveURL(/\/\?family=painting$/)
+  await expect(page).toHaveURL(/\/c\/painting$/)
+  await expect(page.locator('body.browse-live')).toBeVisible()
   const subs = side.locator('.subs .sub-tab')
   await expect(subs).toHaveCount(5)
   await expect(subs.first()).toContainText('East Asian painting')
@@ -663,6 +662,7 @@ test("the sidebar opens the chosen family's sub-categories and highlights the cu
   expect(counts.reduce((a, b) => a + b, 0)).toBe(family)
   // only the chosen family is open
   await side.locator('.family-tab', { hasText: 'Drawing' }).click()
+  await expect(page).toHaveURL(/\/c\/drawing$/)
   await expect(side.locator('.subs')).toHaveCount(1)
   await expect(side.locator('.subs .sub-tab', { hasText: 'East Asian painting' })).toHaveCount(0)
   // a sub-category: its page, the one item highlighted, its family open but not current
@@ -676,9 +676,9 @@ test("the sidebar opens the chosen family's sub-categories and highlights the cu
   // its styles only, without a family heading (the page's own heading names it)
   await expect(page.locator('.browse-count')).toHaveText(`${counts[0]} styles`)
   await expect(page.locator('.browse .family h2')).toHaveCount(0)
-  // a family from a sub-category's page goes back to Home with that family
+  // a family from a sub-category's page opens that family's page
   await side.locator('.family-tab', { hasText: 'Photography' }).click()
-  await expect(page).toHaveURL(/\/styles\/\?family=photography$/)
+  await expect(page).toHaveURL(/\/styles\/c\/photography$/)
   await expect(page.locator('.browse')).toBeVisible()
   // an older address with the sub-category in the query opens its page
   await page.goto('/styles/zh/?family=painting&sub=east-asian-painting')
@@ -690,7 +690,7 @@ test("the sidebar opens the chosen family's sub-categories and highlights the cu
 test("a family's chevron shows its sub-categories without choosing it", async ({ page }) => {
   const foreign = await guard(page)
   await page.setViewportSize({ width: 1280, height: 800 })
-  await browser(page, '/styles/?family=painting')
+  await browser(page, '/styles/c/painting')
   const side = page.locator('.browse-side')
   const url = page.url()
   const count = await page.locator('.browse-count').textContent()
@@ -760,7 +760,7 @@ test('the chevron opens and closes a family from the keyboard, and the choice ho
   await side.getByRole('button', { name: 'Hide the sub-categories of Painting' }).click()
   await expect(page.locator('#subs-painting')).toHaveCount(0)
   await side.locator('.family-tab', { hasText: 'Painting' }).click()
-  await expect(page).toHaveURL(/\/styles\/\?family=painting$/)
+  await expect(page).toHaveURL(/\/styles\/c\/painting$/)
   await expect(page.locator('#subs-painting')).toBeVisible()
   // and back on Home, Drawing is still open
   await page.goto('/styles/')
@@ -813,10 +813,7 @@ test('a sub-category page lists its styles under its breadcrumb and heading', as
   await expect(page).toHaveTitle(/^东方绘画 · /)
   const crumbs = page.getByRole('navigation', { name: /./ }).filter({ has: page.locator('ol') })
   await expect(crumbs.first().locator('li')).toHaveText(['绘画', '东方绘画'])
-  await expect(crumbs.first().locator('a').first()).toHaveAttribute(
-    'href',
-    '/styles/zh/?family=painting',
-  )
+  await expect(crumbs.first().locator('a').first()).toHaveAttribute('href', '/styles/zh/c/painting')
   const cardsHere = page.locator('.browse-static .style-card')
   expect(await cardsHere.count()).toBeGreaterThan(5)
   // the family's sub-categories as links, this one current
@@ -824,6 +821,92 @@ test('a sub-category page lists its styles under its breadcrumb and heading', as
   await expect(row.locator('[aria-current="page"]')).toContainText('东方绘画')
   await expect(row.locator('.sub-tab')).toHaveCount(5)
   await context.close()
+})
+
+test("a family page lists its styles without JavaScript, and the style page's family crumb opens it", async ({
+  browser: b,
+}) => {
+  const context = await b.newContext({ javaScriptEnabled: false })
+  const page = await context.newPage()
+  await guard(page)
+  await page.goto('/styles/zh/ukiyo-e')
+  await page.locator('nav.top-family a').first().click()
+  await expect(page).toHaveURL(/\/styles\/zh\/c\/printmaking$/)
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('版画与印刷')
+  await expect(page).toHaveTitle(/^版画与印刷 · GladOffice$/)
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    'href',
+    /\/styles\/zh\/c\/printmaking$/,
+  )
+  // its styles only, in the default order, 48 to a page, and its family current with its
+  // sub-categories open
+  const rows = (await (await page.request.get('/styles/browse-zh.json')).json()) as string[][]
+  const own = rows.filter((r) => r[2]!.startsWith('printmaking/')).map((r) => `/styles/zh/${r[0]}`)
+  const hrefs = await page
+    .locator('.browse-static .style-card')
+    .evaluateAll((list) => list.map((a) => a.getAttribute('href')))
+  expect(hrefs).toEqual(own.slice(0, 48))
+  await expect(page.locator('.families .family-tab[aria-current="true"]')).toContainText(
+    '版画与印刷',
+  )
+  expect(await page.locator('.browse-side .subs-row .sub-tab').count()).toBeGreaterThan(1)
+  // a family with more than a page: its own further pages
+  await page.goto('/styles/c/crafts-folk')
+  const next = page.locator('.browse-static .pager').getByRole('link', { name: 'Next page' })
+  await expect(next).toHaveAttribute('href', '/styles/c/crafts-folk/page/2')
+  await next.click()
+  await expect(page).toHaveTitle(/^Crafts and folk art · Page 2 of \d+ · GladOffice$/)
+  await context.close()
+})
+
+test("the crumbs over a style page's hero are on top at their centre and read at 4.5:1", async ({
+  page,
+}) => {
+  await guard(page)
+  // ukiyo-e: the poster composition, a huge name over the landscape
+  for (const scheme of ['light', 'dark'] as const)
+    for (const width of [1280, 390]) {
+      await page.emulateMedia({ colorScheme: scheme })
+      await page.setViewportSize({ width, height: 700 })
+      await page.goto('/styles/zh/ukiyo-e')
+      const links = page.locator('nav.top-family a')
+      await expect(links).toHaveCount(2)
+      for (const link of await links.all()) {
+        const topmost = await link.evaluate((a) => {
+          const r = a.getBoundingClientRect()
+          const hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)
+          return !!hit && a.contains(hit)
+        })
+        expect(topmost, `${scheme} ${width}`).toBe(true)
+      }
+      // the sub crumb against what is right behind it: the trail's own plate
+      const ratio = await page.locator('a.top-sub').evaluate((a) => {
+        const rgb = (c: string) =>
+          c
+            .match(/[\d.]+/g)!
+            .slice(0, 3)
+            .map(Number)
+        const lum = (c: string) => {
+          const [r, g, b] = rgb(c).map((v) => {
+            const s = v / 255
+            return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4
+          })
+          return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!
+        }
+        let back: Element | null = a
+        while (back && getComputedStyle(back).backgroundColor.match(/[\d.]+/g)?.[3] === '0')
+          back = back.parentElement
+        const [l1, l2] = [
+          lum(getComputedStyle(a).color),
+          lum(getComputedStyle(back!).backgroundColor),
+        ]
+        return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05)
+      })
+      expect(ratio, `${scheme} ${width}`).toBeGreaterThanOrEqual(4.5)
+      // both crumbs alike
+      const colours = await links.evaluateAll((list) => list.map((a) => getComputedStyle(a).color))
+      expect(colours[1]).toBe(colours[0])
+    }
 })
 
 test('a style page has a breadcrumb and names its family and sub-category', async ({ page }) => {
@@ -862,8 +945,21 @@ test("Start blank → poster opens a blank poster in the style's palette and fon
     'Templates in this style',
     'Start blank in this style',
   ])
-  const formats = section.locator('a.blank-format')
-  expect(await formats.count()).toBe(9)
+  // the same twelve formats in the same order on every style page
+  await expect(section.locator('a.blank-format')).toHaveText([
+    'Presentation',
+    'Website',
+    'Mobile app',
+    'Flyer',
+    'Résumé',
+    'Invitation',
+    'Infographic',
+    'Poster',
+    'Business card',
+    'Certificate',
+    'Social post',
+    'Story',
+  ])
   const poster = section.getByRole('link', {
     name: 'Start a new poster in Ukiyo-e in GladOffice (opens in a new tab)',
   })
@@ -901,6 +997,78 @@ test("Start blank → poster opens a blank poster in the style's palette and fon
     (el) => el.type === 'text' && el.placeholder === 'title',
   )
   expect(title).toMatchObject({ fontFamily: style.values.fonts.heading.family })
+})
+
+test('Start blank → business card opens a blank business card in the style', async ({
+  page,
+  context,
+}) => {
+  test.setTimeout(120_000)
+  await page.goto('/styles/bauhaus')
+  const card = page.getByRole('link', {
+    name: 'Start a new business card in Bauhaus in GladOffice (opens in a new tab)',
+  })
+  await expect(card).toHaveAttribute('href', '/new?format=business-card&style=bauhaus&lang=en')
+  const home = await page.request.get('/')
+  test.skip(!home.ok() || !(await home.text()).includes('id="app"'), 'no app on this origin')
+  await context.addInitScript(() => {
+    Object.defineProperty(window, 'showSaveFilePicker', { value: undefined, configurable: true })
+  })
+  const [tab] = await Promise.all([context.waitForEvent('page'), card.click()])
+  const frame = tab.frameLocator('iframe[data-editor-kind="design"]')
+  await expect(frame.locator('.artboard-viewport [data-artboard-page]').first()).toBeVisible({
+    timeout: 60_000,
+  })
+  await expect(tab.locator('.editor-panel:not([hidden]) .editor-loading')).toHaveCount(0)
+  const next = tab.waitForEvent('download')
+  await frame.locator('.artboard-root').press('Control+s')
+  const doc = parseGladOfficeFile(await readFile((await (await next).path())!, 'utf8'))
+  const style = resolveStyle('bauhaus')
+  expect([doc.width, doc.height]).toEqual([525, 300])
+  expect(doc.design?.items.colour).toBe(style.items.colour)
+  expect(doc.design?.items.fonts).toBe(style.items.fonts)
+})
+
+test('more than ten templates come by category, ten at most each, with See all in the gallery', async ({
+  page,
+}) => {
+  await guard(page)
+  await page.goto('/styles/photo-editorial')
+  const groups = page.locator('section.templates .template-group')
+  expect(await groups.count()).toBeGreaterThan(5)
+  // the largest category first; each group holds ten cards at most
+  const first = groups.first()
+  await expect(first.getByRole('heading', { level: 4 })).toHaveText(/^Presentation \d+$/)
+  const counts: number[] = []
+  for (const group of await groups.all()) {
+    const n = Number(
+      (await group.locator('.template-group-count').textContent())!.replace(/\D/g, ''),
+    )
+    counts.push(n)
+    const shown = await group.locator('.template-cards > li').count()
+    expect(shown).toBe(Math.min(n, 10))
+    const all = group.locator('a.template-all')
+    if (n > 10) {
+      await expect(all).toHaveText(new RegExp(`^See all ${n} .+ templates$`))
+      await expect(all).toHaveAttribute(
+        'href',
+        /^\/\?lang=en#\/templates\?category=[a-z-]+&style=photo-editorial$/,
+      )
+      await expect(all).not.toHaveAttribute('target', /./)
+    } else await expect(all).toHaveCount(0)
+  }
+  expect(counts).toEqual([...counts].sort((a, b) => b - a))
+  await expect(first.locator('a.template-all')).toHaveAttribute(
+    'href',
+    '/?lang=en#/templates?category=presentation&style=photo-editorial',
+  )
+  // the thumbnails stay lazy
+  for (const img of await page.locator('.template-thumb img').all())
+    await expect(img).toHaveAttribute('loading', 'lazy')
+  // a style with ten templates or fewer keeps one list
+  await page.goto('/styles/ukiyo-e')
+  await expect(page.locator('section.templates .template-group')).toHaveCount(0)
+  await expect(page.locator('section.templates .template-cards > li')).toHaveCount(4)
 })
 
 test('a style page notes that its defaults and its templates can be changed', async ({ page }) => {
