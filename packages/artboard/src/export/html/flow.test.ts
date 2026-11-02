@@ -50,6 +50,12 @@ describe('flow export (docs/spec/auto-layout.md, CSS export)', () => {
     expect(html).toMatch(/<div[^>]*data-el-id="b"[^>]*max-width: ?100%/)
   })
 
+  it('a ratio box takes its height from its ratio alone, never from its content', () => {
+    const a = { ...createShape({ id: 'a', width: 1440, height: 32 }), layout: { width: 'fill' as const, height: 'ratio' as const } }
+    const html = page(site([group('col', [a], { autoLayout: al({ direction: 'column' }) })]))
+    expect(html).toMatch(/<div[^>]*data-el-id="a"[^>]*aspect-ratio: ?1440 \/ 32;[^>]*min-height: ?0px/)
+  })
+
   it('breakpoint overrides become media rules', () => {
     const row = setOverride(group('row', [createShape({ id: 'a' })], { autoLayout: al() }), 'phone', {
       autoLayout: { direction: 'column' },
