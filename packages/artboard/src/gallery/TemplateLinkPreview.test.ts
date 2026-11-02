@@ -111,16 +111,16 @@ describe('TemplateLinkPreview', () => {
     const style = await screen.findByRole('link', { name: 'Woodcut' })
     expect(style.getAttribute('href')).toBe('#/templates?style=woodcut')
     expect(style.className).toMatch(/cursor-pointer/)
-    const row = style.closest('[data-style-row]')!
-    // the facts' own grid: the style in the first column, Made with in the second,
-    // aligned at the start like every other fact
-    expect(row.className).toBe(document.querySelector('dl')!.className.replace(' gap-y-2', ''))
+    // the facts' own grid: Made with right after Language (one row), then Style
+    // (owner, 2026-11-02), aligned at the start like every other fact
+    const dl = document.querySelector('dl')!
     const author = screen.getByRole('link', { name: 'Opus 5.5 xhigh' })
-    expect(row.contains(author)).toBe(true)
-    expect(row.lastElementChild!.contains(author)).toBe(true)
-    expect(row.lastElementChild!.className).toMatch(/\bcol-start-2\b/)
-    expect(row.lastElementChild!.className).not.toMatch(/text-end|ms-auto/)
-    expect(row.firstElementChild!.contains(style)).toBe(true)
+    const made = author.closest('[data-made-with]')!
+    expect(made.parentElement).toBe(dl)
+    expect(made.className).not.toMatch(/text-end|ms-auto/)
+    const styles = style.closest('[data-styles]')!
+    expect(styles.parentElement).toBe(dl)
+    expect(styles.previousElementSibling).toBe(made)
   })
 
   it('the Style row keeps its place and shows names, never ids, while the style names load', async () => {
@@ -214,7 +214,7 @@ describe('TemplateLinkPreview', () => {
     )
   })
 
-  it('a template without a style shows no style, and Made with stays in the second column', () => {
+  it('a template without a style shows no style, and Made with stays among the facts', () => {
     const plain: Template = { ...template, author: 'Opus 5.5 xhigh' }
     render(TemplateLinkPreview, {
       meta: plain,
@@ -222,12 +222,9 @@ describe('TemplateLinkPreview', () => {
       onOpen: vi.fn(),
       onClose: vi.fn(),
     })
-    const row = document.querySelector('[data-style-row]')!
-    expect(row.querySelector('[data-styles]')).toBeNull()
-    expect(
-      row.lastElementChild!.contains(screen.getByRole('link', { name: 'Opus 5.5 xhigh' })),
-    ).toBe(true)
-    expect(row.lastElementChild!.className).toMatch(/\bcol-start-2\b/)
+    expect(document.querySelector('[data-styles]')).toBeNull()
+    const made = screen.getByRole('link', { name: 'Opus 5.5 xhigh' }).closest('[data-made-with]')!
+    expect(made.parentElement).toBe(document.querySelector('dl'))
   })
 
   // docs/spec/shell.md, Home › Templates › Preview facts
@@ -266,7 +263,7 @@ describe('TemplateLinkPreview', () => {
     await screen.findByRole('link', { name: 'Product launch' })
     const row = document.querySelector('[data-uses]')!
     expect(row.querySelector('dt')!.textContent).toBe('Use')
-    expect(row.className).toMatch(/\bcol-span-2\b/)
+    expect(row.className).not.toMatch(/\bcol-span-2\b/)
     const links = [...row.querySelectorAll('a')]
     // the unnamed id is left out; four at most, in the template's order
     expect(links.map((a) => a.textContent)).toEqual([

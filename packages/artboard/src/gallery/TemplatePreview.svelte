@@ -192,7 +192,7 @@
     </div>
 
     <!-- facts -->
-    <div class="flex w-full shrink-0 flex-col gap-4 p-5 md:w-80">
+    <div class="flex w-full shrink-0 flex-col gap-4 p-5 md:w-[22.5rem]">
       <div class="flex items-start justify-between gap-3">
         <div>
           <p class="text-xs font-semibold uppercase tracking-wide text-brand-600">
@@ -244,6 +244,37 @@
             <dd class="font-medium text-ink-800">{languageLabel(lang, false)}</dd>
           </div>
         {/if}
+        {#if meta.author}
+          <div class="min-w-0" data-made-with>
+            <dt class="text-ink-400">{t('Made with')}</dt>
+            <dd>
+              <a
+                href={galleryHref({ authors: [meta.author] })}
+                class="cursor-pointer font-medium text-ink-800 underline-offset-2 transition-colors hover:text-brand-700 hover:underline"
+                >{meta.author}</a
+              >
+            </dd>
+          </div>
+        {/if}
+        {#if styles.length}
+          <div class="min-w-0" data-styles>
+            <dt class="text-ink-400">{t('Style|design style')}</dt>
+            <dd class="flex flex-wrap gap-x-2 font-medium text-ink-800">
+              {#each styles as style (style.id)}
+                {#if style.name}
+                  <a
+                    href={galleryHref({ style: style.id })}
+                    class="cursor-pointer underline-offset-2 transition-colors hover:text-brand-700 hover:underline"
+                    >{style.name}</a
+                  >
+                {:else}
+                  <!-- the name is on its way: the line keeps its height, with no id -->
+                  <span aria-hidden="true">&nbsp;</span>
+                {/if}
+              {/each}
+            </dd>
+          </div>
+        {/if}
         {#if uses.length}
           <div class="min-w-0" data-uses>
             <dt class="text-ink-400">{t('Use|what a template is for')}</dt>
@@ -264,40 +295,6 @@
           </div>
         {/if}
       </dl>
-      {#if styles.length || meta.author}
-        <!-- the styles in the first column, Made with in the second: the facts' grid -->
-        <div class="grid grid-cols-2 gap-x-3 text-xs" data-style-row>
-          {#if styles.length}
-            <div class="min-w-0" data-styles>
-              <div class="text-ink-400">{t('Style|design style')}</div>
-              <div class="flex flex-wrap gap-x-2 font-medium text-ink-800">
-                {#each styles as style (style.id)}
-                  {#if style.name}
-                    <a
-                      href={galleryHref({ style: style.id })}
-                      class="cursor-pointer underline-offset-2 transition-colors hover:text-brand-700 hover:underline"
-                      >{style.name}</a
-                    >
-                  {:else}
-                    <!-- the name is on its way: the line keeps its height, with no id -->
-                    <span aria-hidden="true">&nbsp;</span>
-                  {/if}
-                {/each}
-              </div>
-            </div>
-          {/if}
-          {#if meta.author}
-            <div class="col-start-2 min-w-0" data-made-with>
-              <div class="text-ink-400">{t('Made with')}</div>
-              <a
-                href={galleryHref({ authors: [meta.author] })}
-                class="cursor-pointer font-medium text-ink-800 underline-offset-2 transition-colors hover:text-brand-700 hover:underline"
-                >{meta.author}</a
-              >
-            </div>
-          {/if}
-        </div>
-      {/if}
       {#if loc.tags.length > 0}
         <div class="flex flex-wrap gap-1">
           {#each loc.tags.slice(0, 8) as tag, i (i)}

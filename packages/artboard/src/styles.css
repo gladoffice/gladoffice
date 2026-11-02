@@ -427,9 +427,6 @@
 .gladoffice-artboard .col-span-2 {
     grid-column: span 2 / span 2;
   }
-.gladoffice-artboard .col-start-2 {
-    grid-column-start: 2;
-  }
 .gladoffice-artboard .container {
     width: 100%;
     @media (width >= 40rem) {
@@ -2484,8 +2481,8 @@
     .gladoffice-artboard .md\:min-h-\[520px\] {
       min-height: 520px;
     }
-    .gladoffice-artboard .md\:w-80 {
-      width: calc(var(--spacing) * 80);
+    .gladoffice-artboard .md\:w-\[22\.5rem\] {
+      width: 22.5rem;
     }
     .gladoffice-artboard .md\:flex-row {
       flex-direction: row;

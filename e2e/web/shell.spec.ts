@@ -526,8 +526,8 @@ for (const width of [1400, 390]) {
         align: getComputedStyle(e).textAlign,
       }))
     const secondFact = await box('dl > div:nth-child(2) dt')
-    const label = await box('[data-made-with] > div')
-    const value = await box('[data-made-with] > a')
+    const label = await box('[data-made-with] > dt')
+    const value = await box('[data-made-with] > dd > a')
     expect(label).toEqual(secondFact)
     expect(value.left).toBe(secondFact.left)
     expect(value.align).toBe(secondFact.align)
