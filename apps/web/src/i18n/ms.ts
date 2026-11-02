@@ -159,6 +159,10 @@ export default {
   openNamedFailed: 'Tidak dapat membuka “{name}”: {error}',
   openFailed: 'Tidak dapat membuka fail: {error}',
   readFailed: 'Tidak dapat membaca “{name}”: {error}',
+  convertToPdfUnsupported:
+    '“{name}” tidak dapat ditukar kepada PDF kerana fail ini bukan fail Word, Excel atau PowerPoint.',
+  convertToPdfFailed: 'Gagal menukar “{name}” kepada PDF: {error}',
+  convertToPdfTimeout: 'Penukaran “{name}” kepada PDF mengambil masa terlalu lama.',
   storageUnavailable: 'Storan pelayar tidak tersedia: {error}',
   languageSaveFailed: 'Pelayar ini tidak membenarkan pilihan bahasa disimpan.',
   recoveryAvailable: 'Salinan pemulihan setempat untuk “{name}” tersedia.',

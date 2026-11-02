@@ -258,6 +258,14 @@ chip is a link to its category's address` (`apps/web/tests/components/template-s
   `#/new/design`, `#/new/site`, `#/new/pdf`, `#/new/text`, `#/new/music`); a plain click
   makes the document in place. The card's Hide and Move buttons, format bubbles and count
   are its siblings, never inside the link.
+  - **PDF card drop** (owner decision, 2026-11-02; editors.md, PDF ribbon and adding
+    pages). Files dropped on the PDF card open one new PDF tab made from them: the tab's
+    `initialize` message and its `EditorContext.sources` carry them as `OfficeFile`s. They
+    are read without being stored, so they never become recent files, and they do not
+    open in tabs of their own. The card is marked `data-file-drop` and shows a dashed
+    accent outline (theme tokens) while files are over it. Acceptance:
+    `Home's PDF card turns dropped files into a new PDF tab's sources`
+    (`apps/web/tests/components/home.test.ts`).
   - **Format bubbles** (owner decision, 2026-10-26). Two rounded rectangles sit on each
     card's bottom edge, one at the inline start and one at the inline end. Each bubble's
     vertical centre sits on the bottom border line, half above and half below, at every
@@ -1021,6 +1029,17 @@ in the interface language` (`e2e/web/site-pages.spec.ts`).
   Any other text file opens in Code & Text. Binary files that no editor supports are
   rejected with a message.
 
+- **File drop zones.** An element marked `data-file-drop`, in the shell page or inside
+  the active editor's frame, takes the files dropped on it itself. While such a zone
+  exists, the full-window drop overlay lets drags through to the page below it
+  (`pointer-events: none`) and hides itself while the pointer is over a zone; a drop the
+  zone handled (`defaultPrevented`) is not opened again by the window. The island
+  runtime does not forward a drop whose target is inside a zone. With no zone the
+  overlay behaves as before, and drops anywhere else still open the files. Acceptance:
+  `shell drop overlay lets a drop reach a file drop zone`
+  (`apps/web/tests/components/drop-overlay.test.ts`), `the island runtime leaves a drop
+on a file drop zone to the zone` (`apps/web/tests/editor-runtime-drop-zone.test.ts`).
+
 - After the first paint, the shell prefetches the editors' code (or on hover, for the
   one about to open), with same-origin fetches it reads to the end: each file is
   fetched once per page, by the prefetch or by an opening tab's download (Files,
@@ -1312,6 +1331,22 @@ file is written`, `Save As preselects the format the editor's title names`. Save
     never clears its unsaved state.
   - Exceptions, which are not exports: PDF's "edit image in another app" keeps a live
     file handle to watch the user's edits (Chromium only).
+- **Office files to PDF** (`EditorContext.convertToPdf`; editors.md, PDF ribbon and
+  adding pages). An island editor asks for a Word, Excel or PowerPoint file (any format
+  Docs, Sheets or Slides opens) as a PDF. The island runtime loads `office-pdf.ts` on
+  first use; it adds an `editor.html` frame inside the asking frame, laid out at a real
+  size but transparent, inert and behind the editor, initializes it like a tab (the
+  file's editor kind, the light theme so the export never depends on the theme, the
+  current language, a new agent session id, no AI) and, once it has mounted, asks for
+  the agent RPC export `exportAs({ format: 'pdf' })` (the same export as File › Export
+  PDF), asking again while the editor answers that it is not ready or busy. Export
+  progress reaches `onProgress(done, total)`. The frame is disposed and removed when the
+  export arrives, fails, times out or the signal aborts. That editor talks only to the
+  asking frame, never to the shell: it opens no tab and leaves no recent file or
+  recovery copy. Failures reject with an `Error` already in the user's language; an
+  abort rejects with an `AbortError`. Acceptance: `shell converts an Office file to PDF
+in a hidden editor` (`apps/web/tests/components/office-pdf.test.ts`), `a Word document becomes a
+PDF through the PDF editor's platform` (`e2e/web/pdf-office-convert.spec.ts`).
 - **Capture timeout.** A capture fails after 120 s without an answer. An editor whose
   save step is slow but moving (a format conversion downloading, starting or running)
   reports `capture-progress` (`EditorSaveOptions.onProgress`), and each report restarts

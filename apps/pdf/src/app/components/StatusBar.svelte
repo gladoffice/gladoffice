@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import { Lock, Minus, Plus, ShieldCheck } from 'lucide';
+  import { ChevronDown, ChevronUp, Columns2, Lock, Minus, Moon, Plus, ShieldCheck } from 'lucide';
   import { isSigned } from '@/app/document/saveDocument';
   import { isEncrypted } from '@/engine/pdfium/security';
   import { documentStore } from '@/app/stores/documentStore';
@@ -13,6 +13,14 @@
   const pageCount = $derived(document.current.pages.length);
   const currentPage = $derived(view.current.currentPage);
   const zoom = $derived(view.current.zoom);
+  const facing = $derived(view.current.facing);
+  const night = $derived(view.current.night);
+  const iconButton =
+    'flex h-5 w-5 cursor-pointer items-center justify-center rounded outline-none hover:bg-slate-200 focus-visible:ring-2 focus-visible:ring-blue-500 disabled:cursor-default disabled:opacity-40 disabled:hover:bg-transparent';
+  const toggleButton = (on: boolean) => [
+    iconButton,
+    on && 'bg-blue-100 text-blue-900 hover:bg-blue-100',
+  ];
   const badges = $derived.by(() => {
     const { doc, revision } = document.current;
     void revision;
@@ -35,11 +43,21 @@
 
 <div
   data-testid="status-bar"
-  class="flex h-7 shrink-0 items-center gap-3 border-t border-slate-300 bg-slate-100 px-3 text-[12px] text-slate-700"
+  class="flex h-7 shrink-0 items-center gap-2 overflow-hidden border-t border-slate-300 bg-slate-100 px-2 text-[12px] text-slate-700 sm:gap-3 sm:px-3"
 >
   {#if pageCount > 0}
-    <span class="flex items-center gap-1">
-      {t('status.page')}
+    <span class="flex shrink-0 items-center gap-1">
+      <button
+        type="button"
+        aria-label={t('status.previousPage')}
+        data-tip={t('status.previousPage')}
+        data-testid="page-previous"
+        class={iconButton}
+        disabled={currentPage <= 0}
+        onclick={() => viewStore.getState().goToPage(currentPage - 1)}
+        ><Icon icon={ChevronUp} size={14} /></button
+      >
+      <span class="hidden min-[420px]:inline">{t('status.page')}</span>
       <input
         aria-label={t('status.page')}
         data-testid="page-input"
@@ -49,9 +67,21 @@
         onblur={() => commitPage()}
         onkeydown={(e) => e.key === 'Enter' && commitPage(true)}
       />
-      <span data-testid="page-count">{t('status.of')} {pageCount}</span>
+      <span data-testid="page-count" class="whitespace-nowrap">{t('status.of')} {pageCount}</span>
+      <button
+        type="button"
+        aria-label={t('status.nextPage')}
+        data-tip={t('status.nextPage')}
+        data-testid="page-next"
+        class={iconButton}
+        disabled={currentPage >= pageCount - 1}
+        onclick={() => viewStore.getState().goToPage(currentPage + 1)}
+        ><Icon icon={ChevronDown} size={14} /></button
+      >
     </span>
-    {#if document.current.dirty}<span class="text-amber-700">{t('status.modified')}</span>{/if}
+    {#if document.current.dirty}<span class="hidden truncate text-amber-700 sm:inline"
+        >{t('status.modified')}</span
+      >{/if}
     {#if badges.signed}
       <button
         type="button"
@@ -70,12 +100,34 @@
       </span>
     {/if}
     <span class="flex-1"></span>
-    <span class="flex items-center gap-1">
+    <span class="flex shrink-0 items-center gap-1">
+      <button
+        type="button"
+        aria-label={t('view.facingPages')}
+        data-tip={t('view.facingPages')}
+        aria-pressed={facing}
+        data-testid="view-facing-pages"
+        class={toggleButton(facing)}
+        onclick={() => viewStore.getState().setFacing(!facing)}
+        ><Icon icon={Columns2} size={14} /></button
+      >
+      <button
+        type="button"
+        aria-label={t('view.night')}
+        data-tip={t('view.night')}
+        aria-pressed={night}
+        data-testid="view-night"
+        class={toggleButton(night)}
+        onclick={() => viewStore.getState().setNight(!night)}
+        ><Icon icon={Moon} size={14} /></button
+      >
+    </span>
+    <span class="flex shrink-0 items-center gap-1">
       <button
         type="button"
         aria-label={t('ribbon.home.zoomOut')}
         onclick={() => viewStore.getState().zoomOut()}
-        class="rounded p-0.5 hover:bg-slate-200"><Icon icon={Minus} size={14} /></button
+        class={iconButton}><Icon icon={Minus} size={14} /></button
       >
       <select
         aria-label={t('status.zoom')}
@@ -97,7 +149,7 @@
         type="button"
         aria-label={t('ribbon.home.zoomIn')}
         onclick={() => viewStore.getState().zoomIn()}
-        class="rounded p-0.5 hover:bg-slate-200"><Icon icon={Plus} size={14} /></button
+        class={iconButton}><Icon icon={Plus} size={14} /></button
       >
     </span>
   {/if}

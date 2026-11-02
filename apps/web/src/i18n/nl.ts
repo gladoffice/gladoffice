@@ -160,6 +160,10 @@ export default {
   openNamedFailed: '‘{name}’ kan niet worden geopend: {error}',
   openFailed: 'Het bestand kan niet worden geopend: {error}',
   readFailed: '‘{name}’ kan niet worden gelezen: {error}',
+  convertToPdfUnsupported:
+    '“{name}” kan niet naar PDF worden omgezet: het is geen Word-, Excel- of PowerPoint-bestand.',
+  convertToPdfFailed: '“{name}” kon niet naar PDF worden omgezet: {error}',
+  convertToPdfTimeout: 'Het omzetten van “{name}” naar PDF duurde te lang.',
   storageUnavailable: 'Browseropslag is niet beschikbaar: {error}',
   languageSaveFailed: 'Deze browser staat niet toe dat de taalkeuze wordt opgeslagen.',
   recoveryAvailable: 'Er is een lokale herstelkopie van ‘{name}’.',

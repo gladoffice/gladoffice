@@ -161,6 +161,10 @@ export default {
   openNamedFailed: 'No se pudo abrir «{name}»: {error}',
   openFailed: 'No se pudo abrir el archivo: {error}',
   readFailed: 'No se pudo leer «{name}»: {error}',
+  convertToPdfUnsupported:
+    'No se puede convertir «{name}» a PDF: no es un archivo de Word, Excel o PowerPoint.',
+  convertToPdfFailed: 'No se pudo convertir «{name}» a PDF: {error}',
+  convertToPdfTimeout: 'La conversión de «{name}» a PDF tardó demasiado.',
   storageUnavailable: 'El almacenamiento del navegador no está disponible: {error}',
   languageSaveFailed: 'Este navegador no permite guardar la elección de idioma.',
   recoveryAvailable: 'Hay una copia de recuperación local de «{name}».',

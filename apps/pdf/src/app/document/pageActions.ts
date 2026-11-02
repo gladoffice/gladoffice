@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
-/** Page Layout actions shared by the ribbon, the Pages pane context menu and dialogs. */
+/** Pages tab actions shared by the ribbon, the Pages pane context menu and dialogs. */
 import { zipSync } from 'fflate';
+import { t } from 'i18next';
+import type { ActionMenuEntry } from '@/web-svelte/action-menu-entry';
 import { A4 } from '@/engine/pdfium/create';
 import {
   chunkRanges,
@@ -30,13 +32,41 @@ import { captureCopySource } from './exportActions';
 import { readDocument, runBytesOp, runDocumentOp, type DocumentOpGuard } from './runDocumentOp';
 
 /** The pages an operation applies to: the explicit selection, else the current page. */
-export function targetPages(): number[] {
+function targetPages(): number[] {
   const { selectedPages, currentPage } = viewStore.getState();
   return selectedPages.length ? selectedPages : [currentPage];
 }
 
-export function allPages(): number[] {
+function allPages(): number[] {
   return documentStore.getState().pages.map((p) => p.index);
+}
+
+/** The Rotate menu, shared by Home and Pages. */
+export function rotateEntries(): ActionMenuEntry[] {
+  return [
+    {
+      label: t('layout.menu.rotateRight'),
+      onSelect: () => void pageActions.rotate(targetPages(), 1),
+      testId: 'rotate-right',
+    },
+    {
+      label: t('layout.menu.rotateLeft'),
+      onSelect: () => void pageActions.rotate(targetPages(), -1),
+    },
+    {
+      label: t('layout.menu.rotate180'),
+      onSelect: () => void pageActions.rotate(targetPages(), 2),
+    },
+    'separator',
+    {
+      label: t('layout.menu.rotateAllRight'),
+      onSelect: () => void pageActions.rotate(allPages(), 1),
+    },
+    {
+      label: t('layout.menu.rotateAllLeft'),
+      onSelect: () => void pageActions.rotate(allPages(), -1),
+    },
+  ];
 }
 
 type SourcePageGuard = PageToolGuard & DocumentOpGuard;
@@ -245,16 +275,5 @@ export const pageActions = {
     return (
       await getPlatform().saveAs(`${name}-split.zip`, zip, [{ name: 'ZIP', extensions: ['zip'] }])
     ).ok;
-  },
-
-  /** Append other PDFs to the current document. */
-  async combine(files?: OpenedFile[]) {
-    const picked =
-      files ?? (await getPlatform().openFiles({ filters: [PDF_FILTER], multiple: true }));
-    if (!picked.length) return false;
-    // The open document, already unlocked with its password, takes the other files' pages.
-    return runDocumentOp('combine', async (doc) => {
-      for (const file of picked) await importPages(doc, file.bytes, doc.pageCount);
-    });
   },
 };

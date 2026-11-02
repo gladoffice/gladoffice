@@ -1,17 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
-/** Convert tab actions: images ↔ PDF, text, image extraction, Office export, OCR. */
+/** Convert tab actions: PDF to images, text and Office files, image extraction, OCR. */
 import { zipSync } from 'fflate';
-import {
-  documentText,
-  extractImages,
-  imagesToPdf,
-  jpegSize,
-  renderPages,
-  encodeRgbaAsPng,
-  type ImageInput,
-} from '@/engine/convert';
-import { decodeImageForEmbed } from '@/engine/text/util/imagePicking';
-import { getPlatform, IMAGE_FILTER, type OpenedFile, type Platform } from '@/platform';
+import { documentText, extractImages, renderPages, encodeRgbaAsPng } from '@/engine/convert';
+import { getPlatform, type Platform } from '@/platform';
 import { encodeJpegInBrowser } from '@/app/document/jpegEncoder';
 import { captureCopySource } from '@/app/document/exportActions';
 import {
@@ -37,36 +28,6 @@ export type Deliver = Platform['saveAs'];
 type ExportProgress = (done: number, total: number) => void;
 const saveAs: Deliver = (name, bytes, filters) => getPlatform().saveAs(name, bytes, filters);
 const TEXT_FILTER = { name: 'Text', extensions: ['txt'] };
-
-function mimeFor(name: string): string {
-  const ext = name.split('.').pop()?.toLowerCase() ?? '';
-  return ext === 'jpg' || ext === 'jpeg'
-    ? 'image/jpeg'
-    : ext === 'png'
-      ? 'image/png'
-      : ext === 'gif'
-        ? 'image/gif'
-        : ext === 'webp'
-          ? 'image/webp'
-          : ext === 'bmp'
-            ? 'image/bmp'
-            : 'application/octet-stream';
-}
-
-/** Decode a picked image file into an engine image (JPEGs pass through). */
-async function decodeImageInput(file: OpenedFile): Promise<ImageInput> {
-  const size = jpegSize(file.bytes);
-  const f = new File([file.bytes as BlobPart], file.name, { type: mimeFor(file.name) });
-  const { decoded, jpegBytes } = await decodeImageForEmbed(f);
-  return {
-    name: file.name,
-    width: decoded.width,
-    height: decoded.height,
-    rgba: decoded.rgba,
-    jpeg: jpegBytes,
-    dpi: size?.dpi,
-  };
-}
 
 async function withBusy<T>(label: string, fn: () => Promise<T>): Promise<T | null> {
   const ui = uiStore.getState();
@@ -106,19 +67,6 @@ async function withCancellableBusy<T>(
 }
 
 export const convertActions = {
-  /** Pick images and build a PDF from them (returned as a file to open). */
-  async fromImages(): Promise<OpenedFile | null> {
-    const files = await getPlatform().openFiles({ multiple: true, filters: [IMAGE_FILTER] });
-    if (!files.length) return null;
-    return withBusy('fromImages', async () => {
-      const images: ImageInput[] = [];
-      for (const f of files) images.push(await decodeImageInput(f));
-      const bytes = await imagesToPdf(images, { pageSize: 'fit' });
-      const name = files.length === 1 ? files[0]!.name.replace(/\.[^.]+$/, '') : 'images';
-      return { name: `${name}.pdf`, bytes };
-    });
-  },
-
   /** Rebuild the document as an editable Word, PowerPoint or Excel file, in the browser. */
   async toOffice(
     target: OfficeTarget,

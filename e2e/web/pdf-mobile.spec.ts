@@ -68,6 +68,11 @@ async function openFixture(page: Page, comment = false) {
 
 async function selectTab(frame: FrameLocator, id: string) {
   const control = frame.getByTestId(`tab-${id}`)
+  // a narrow strip moves the tabs that do not fit into its "…" menu
+  if (!(await control.isVisible())) {
+    await clickReachable(frame.getByTestId('tab-more'))
+    await clickReachable(frame.getByTestId(`tab-more-${id}`))
+  }
   await expectReachable(control)
   if ((await control.getAttribute('aria-selected')) !== 'true') await control.click()
   await expect(control).toHaveAttribute('aria-selected', 'true')
@@ -179,7 +184,7 @@ for (const profile of mobileProfiles) {
       await startMobile(page, profile.lang)
       const { frame, bytes } = await openFixture(page)
       const walk = async () => {
-        for (const id of ['home', 'convert', 'review', 'forms', 'protect', 'layout']) {
+        for (const id of ['home', 'pages', 'edit', 'review', 'forms', 'protect', 'convert']) {
           await selectTab(frame, id)
           const band = frame.locator('#pdf-ribbon-panel')
           await expectChromeRegion(band, true)
@@ -202,12 +207,10 @@ for (const profile of mobileProfiles) {
       await cjk.locator('select').press('Escape')
       await expect(cjk).toHaveCount(0)
       await expect(frame.locator('.gladoffice-file-menu-trigger')).toBeFocused()
-      await selectTab(frame, 'home')
-      await clickReachable(frame.getByTestId('home-edit'))
       await selectTab(frame, 'edit')
       await inspectControls(frame.locator('#pdf-ribbon-panel'))
       await selectTab(frame, 'home')
-      await clickReachable(frame.getByTestId('home-edit'))
+      await clickReachable(frame.getByTestId('tool-hand'))
       const toggle = frame.locator('.pdf-ribbon-toggle')
       await clickReachable(toggle)
       await expect(frame.locator('#pdf-ribbon-panel')).toBeHidden()
@@ -234,8 +237,7 @@ for (const profile of mobileProfiles) {
         await selectPanel(frame, id)
       await selectPanel(frame, 'pages')
       await inspectStageViewport(frame)
-      await selectTab(frame, 'home')
-      await clickReachable(frame.getByTestId('home-edit'))
+      await selectTab(frame, 'edit')
       const properties = frame.getByTestId('properties-panel')
       await expectChromeRegion(properties)
       await inspectStageViewport(frame)
@@ -252,7 +254,7 @@ for (const profile of mobileProfiles) {
       await expect(page.locator('.tab.is-dirty')).toHaveCount(0)
       await inspectControls(properties)
       await selectTab(frame, 'home')
-      await clickReachable(frame.getByTestId('home-edit'))
+      await clickReachable(frame.getByTestId('tool-hand'))
 
       // Select the existing note via its production sidebar row, without creating a new annotation.
       await selectPanel(frame, 'comments')
@@ -314,17 +316,14 @@ for (const profile of mobileProfiles) {
 
       await test.step('synthetic pointercancel after a real mouse drag, not true touch evidence', async () => {
         for (const [tab, tool] of [
-          ['layout', 'link'],
+          ['pages', 'link'],
           ['protect', 'sign'],
           ['protect', 'redact-area'],
         ] as const) {
           await selectTab(frame, tab)
           const control =
             tool === 'link'
-              ? frame.getByRole('button', {
-                  name: labels[profile.lang].ribbon.layout.links,
-                  exact: true,
-                })
+              ? frame.getByTestId('layout-links')
               : frame.getByTestId(tool === 'sign' ? 'protect-sign' : 'protect-redact-area')
           await clickReachable(control)
           const count = await frame.locator(`[data-subtype="${ANNOT.REDACT}"]`).count()
@@ -354,8 +353,7 @@ for (const profile of mobileProfiles) {
     }, info) => {
       await startMobile(page, profile.lang)
       const { frame } = await openFixture(page)
-      await selectTab(frame, 'home')
-      await clickReachable(frame.getByTestId('home-edit'))
+      await selectTab(frame, 'edit')
       // Fit-width text can be entirely inside the run's move-frame hit zone.
       // Use the real zoom control before typing, retaining the narrow app layout.
       const zoom = frame.getByTestId('zoom-select')

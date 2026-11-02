@@ -157,6 +157,10 @@ export default {
   openNamedFailed: 'Không mở được “{name}”: {error}',
   openFailed: 'Không mở được tệp: {error}',
   readFailed: 'Không đọc được “{name}”: {error}',
+  convertToPdfUnsupported:
+    'Không thể chuyển đổi “{name}” sang PDF: đây không phải là tệp Word, Excel hoặc PowerPoint.',
+  convertToPdfFailed: 'Không thể chuyển đổi “{name}” sang PDF: {error}',
+  convertToPdfTimeout: 'Quá trình chuyển đổi “{name}” sang PDF mất quá nhiều thời gian.',
   storageUnavailable: 'Không dùng được bộ nhớ trình duyệt: {error}',
   languageSaveFailed: 'Trình duyệt này không cho phép lưu lựa chọn ngôn ngữ.',
   recoveryAvailable: 'Có bản sao khôi phục cục bộ của “{name}”.',

@@ -398,6 +398,12 @@ Hooks:
   Docs' Markdown, text, RTF, ODT, DOC and Word variants, and Sheets' xls and ods, are
   their Save As conversions (`via: "convert"`).
 
+  A PDF export asked for while the editor is still opening (Docs before its document is
+  ready, Sheets before its workbook has fully loaded) answers `stale` with the editor's
+  reason, so a caller can ask again (the shell's Office-to-PDF conversion does,
+  shell.md). Acceptance: `the workspace control says why a workbook still loading cannot
+export` (`apps/sheets/tests/control-hooks.test.ts`).
+
 An editor control request has the RPC's deadline: 30 seconds, restarted by each
 progress report, at most 10 minutes.
 

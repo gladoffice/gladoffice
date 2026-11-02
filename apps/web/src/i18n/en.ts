@@ -172,6 +172,10 @@ export const en = {
   openNamedFailed: 'Could not open “{name}”: {error}',
   openFailed: 'Could not open the file: {error}',
   readFailed: 'Could not read “{name}”: {error}',
+  convertToPdfUnsupported:
+    '“{name}” cannot be made into a PDF: it is not a Word, Excel or PowerPoint file.',
+  convertToPdfFailed: 'Could not make “{name}” into a PDF: {error}',
+  convertToPdfTimeout: 'Making “{name}” into a PDF took too long.',
   storageUnavailable: 'Browser storage is unavailable: {error}',
   errorPermissionDenied:
     'The browser denied permission. Your document is still open; allow access or use Save As.',

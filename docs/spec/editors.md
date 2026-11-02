@@ -1116,9 +1116,10 @@ original deck`, `a changed element keeps its place in the stacking order`.
   - One PDFium WASM file, shared with `pdf2docx`.
 - **One document per editor.** The shell owns tabs, recent files and New, Open and Save.
   A PDF made from the open one (from images, from HTML) opens in a new tab through the
-  shell's `openNew`; it never replaces the open document. Combine appends other PDFs' pages to the open
-  document as one undoable edit, through the same pipeline as every other page
-  operation, so a password-protected document keeps its password.
+  shell's `openNew`; it never replaces the open document. Insert (the Add files dialog,
+  below) adds other files' pages to the open document as one undoable edit, through the
+  same pipeline as every other page operation, so a password-protected document keeps
+  its password.
 - **Conversion in the browser** runs in a worker. It cannot read system fonts, so the
   converter skips line fitting and assumes the common Windows/macOS families. Word
   and PowerPoint automatically recognize image-only pages on a temporary copy, using
@@ -1178,7 +1179,7 @@ original deck`, `a changed element keeps its place in the stacking order`.
   - `pdf password protection survives save and rejects a wrong password`
   - `pdf digital signatures survive save and validate against a trusted certificate`
   - `pdf page layout operations survive save and reopen`
-  - `PDF Combine appends other PDFs to a password-protected document and keeps its password`
+  - `PDF Insert adds other files' pages to a password-protected document and keeps its password`
   - `pdf CJK edits load self-hosted fonts and reuse their cache`
   - `pdf failed CJK font download keeps the original text`
   - `PDF font storage reuses validated programs across editor instances`
@@ -1211,6 +1212,120 @@ original deck`, `a changed element keeps its place in the stacking order`.
   - `PDF chrome defines its semantic colours for light, dark and system themes`
   - `the last requested language wins when an earlier locale loads more slowly`
   - `switching back to the current language cancels a pending locale load`
+
+### PDF ribbon and adding pages (owner decisions, 2026-11-02)
+
+**Tabs**, in this order: Home, Pages, Edit, Review, Forms, Protect, Convert. There is no
+New tab (File › New and Home's card make a new PDF). Pages was "Page Layout" (id
+`pages`, `tab-pages`). Edit is always shown, like the others: choosing it starts editing
+text and images (the same session the old Home › Edit button started); choosing a tool
+outside it (Hand, Select, Highlight…) ends editing as before. Tabs that do not fit the
+strip go, from the end, into a "…" button at the strip's end whose menu lists them; the
+current tab always stays in the strip (it takes the last visible place). The model is
+`fitTabs` (`apps/pdf/src/app/components/ribbon/ribbon-layout.ts`).
+
+**Panel.** The command panel has one fixed height and never scrolls vertically. Every
+large button is 64 px wide; its label wraps to at most two lines and is cut with an
+ellipsis after that, and its tooltip and accessible name carry the full label. When the
+groups do not fit the panel's width, groups collapse from the last one back: a collapsed
+group is one 64 px button with the group's icon and name that opens its commands in a
+menu panel (`collapseGroups` in the same module). Only when every group is collapsed and
+they still do not fit does the panel scroll sideways.
+
+**Home** holds the most common actions:
+
+| Group       | Commands                                                                                                             |
+| ----------- | -------------------------------------------------------------------------------------------------------------------- |
+| Browse      | Hand, Select, Zoom (one menu: Zoom in, Zoom out, Fit width, Fit page, Actual size, then the zoom steps)              |
+| Markup      | Highlight, Comment (a comment pinned to the page; was "Note"), Pen (freehand drawing)                                |
+| Fill & sign | Fill (the first form field when the PDF has fields, else a text box to type on the page), Sign (the quick signature) |
+| Pages       | Insert (the Add files dialog), Rotate (menu), Delete                                                                 |
+| Create      | Combine files (the Add files dialog making a new PDF)                                                                |
+| Export      | Compress, To Word                                                                                                    |
+| Search      | Search (was "Find": the search bar)                                                                                  |
+
+Edit and Type Text are not on Home (both are on the Edit tab). Facing pages and night
+display move to the status bar, next to zoom; the status bar also has previous page,
+the page number field and next page.
+
+**Pages** groups: Add & remove (Insert, Delete, Extract, Replace), Adjust (Rotate, Crop,
+Split, Reverse), Layout (Page size, N-up, Split into grid), Decorate (Header & footer,
+Bates numbering, Page numbers, Watermark, Background), Navigation (Bookmarks, Links,
+Attachments), Optimize (Compress, Batch). **Convert** keeps only PDF to other formats
+(Word, Excel, PowerPoint, Images, Text), OCR and Extract (images, text); making a PDF
+from other files is the Add files dialog.
+
+**Scanned PDFs.** When none of the first pages (up to five) has text and at least one
+has a picture, a bar above the pages says the PDF looks scanned and offers Recognize
+text (the OCR dialog). Its close button hides it for that document until it is opened
+again.
+
+**Add files dialog** (`apps/pdf/src/app/add-files/`): one dialog for every way pages
+come in. It takes any number of files of these kinds, mixed: PDF; pictures (PNG, JPEG,
+GIF, BMP, WebP); Word (`docx`, `docm`, `doc`, `odt`, `rtf`); Excel (`xlsx`, `xlsm`,
+`xls`, `ods`, `csv`); PowerPoint (`pptx`, `pptm`, `ppsx`, `ppt`, `odp`); HTML (`html`,
+`htm`); Markdown (`md`, `markdown`); and blank pages (a count and a size: the current
+page's size when inserting, A4 or Letter). Other files are listed as skipped, by name.
+
+- Each entry shows a thumbnail (a PDF's first page, the picture itself, or the kind's
+  icon), its name, kind and page count (unknown for files that are converted first),
+  and a page range for anything that can have several pages ("1-3, 5"; empty is every
+  page; a range outside a known page count is an error on that row). Entries reorder by
+  dragging or with Alt+↑/↓ on the focused row, and each has Remove.
+- Options show only for kinds in the list: pictures choose the page size (fit the
+  picture, A4 or Letter) and a margin (mm, on A4/Letter); HTML and Markdown choose the
+  paper (A4 or Letter).
+- Empty, it shows the supported kinds with their icons and a drop zone. Files dragged
+  anywhere onto the dialog are added.
+- **Create** mode (Home › Create › Combine files) builds a new PDF from the list and
+  opens it in a new tab through the shell's `openNew`; it never replaces the open
+  document. The open document is the list's first entry, which can be removed.
+- **Insert** mode (Pages › Insert, Home › Pages › Insert) adds the pages to the open
+  document as one undoable edit, at the start, the end, or before or after page N
+  (after the current page by default).
+- A "+" between page thumbnails opens Insert mode at that place; files dropped between
+  thumbnails are inserted there at once with the default options. Files dropped on
+  Home's PDF card open a new PDF tab made from them (`EditorContext.sources`).
+- Conversion happens first, behind a busy bar with Cancel and "Converting name (2 of
+  5)"; the document changes only once everything converted. A file that fails stops
+  the whole action and says which file and why; nothing is added. PDFs use their pages;
+  pictures go through `imagesToPdf`; HTML through the HTML converter; Markdown is made
+  HTML (`marked`) and then converted the same way; Word, Excel and PowerPoint go to the
+  shell's `EditorContext.convertToPdf`, which opens the file in its own editor, out of
+  sight, in a frame inside the asking editor's frame, and returns that editor's PDF
+  export (the same export as File › Export PDF). Each converter loads on first use, so
+  the PDF editor's first download does not grow.
+- The dialog's list model (`add-files/model.ts`) holds the entries, their order,
+  ranges, blank pages, the options and the insert position, without the DOM.
+
+**Shell drops.** The shell's full-window drop overlay lets a drag through to an
+element marked `data-file-drop` (in the shell page or the active editor's frame) and
+does not open those files; the island runtime does not forward a drop that such an
+element took.
+
+- **Acceptance:**
+  - `PDF add-files model mixes kinds, skips unsupported files and keeps the order` (unit)
+  - `PDF add-files model reorders, removes and validates page ranges` (unit)
+  - `PDF add-files model adds blank pages with their size` (unit)
+  - `PDF add-files model resolves insert positions` (unit)
+  - `PDF add-files build keeps the list order, ranges and blank pages in a new PDF` (unit)
+  - `PDF add-files build names the file that fails and sends Office files to the shell` (unit)
+  - `PDF Add files dialog inserts blank pages and chosen file pages with undo` (unit)
+  - `PDF ribbon layout keeps the current tab and moves the rest into the overflow menu` (unit)
+  - `PDF ribbon layout collapses groups from the end until they fit` (unit)
+  - `PDF ribbon tabs are Home, Pages, Edit, Review, Forms, Protect and Convert` (unit)
+  - `PDF Home has no Edit or Type Text and names Search` (unit)
+  - `PDF Pages tab groups add, adjust and lay out pages` (unit)
+  - `PDF Convert tab keeps only PDF to other formats, OCR and Extract` (unit)
+  - `PDF creates a two-page PDF from two pictures in a new tab` (E2E)
+  - `PDF inserts a Word document's pages after page 1` (E2E)
+  - `PDF ribbon has no vertical scrollbar at 1280, 1024 and 768 px` (E2E)
+  - `PDF tabs that do not fit go into the overflow menu at 390 px` (E2E)
+  - `PDF Edit tab is shown on open` (E2E)
+  - `PDF scanned document offers OCR in a bar that can be closed` (unit)
+  - `PDF with text or without pictures shows no scanned bar` (unit)
+  - `shell converts an Office file to PDF in a hidden editor` (apps/web unit)
+  - `shell drop overlay lets a drop reach a file drop zone` (apps/web unit)
 
 ## Design (`.glad`)
 
@@ -2154,7 +2269,7 @@ and apps, at every breakpoint's preview width (`utils/ungroup.ts`).
   first child. The group's link goes to children without one.
 - **Undo** restores the group exactly, in one step.
 - **The ungroup sweep** (`utils/ungroup-sweep.test.ts`, run with `UNGROUP_SWEEP=<file of
-  template ids>`) ungroups every group of every page of real templates through the
+template ids>`) ungroups every group of every page of real templates through the
   editor's command, alone, and compares the drawn pages and the Undo.
 
 Acceptance (`utils/ungroup.test.ts`): `ungrouping a turned group keeps each child where it
@@ -3273,7 +3388,7 @@ a picture fill keeps its colours`, `the colour map written out is what the expor
 the same every time, and is dropped when the sets change`, `a .glad file keeps a colour map
 of #rrggbb pairs and drops the rest`, `a neutral colour outside the roles follows the lightness
 curve and a vivid one stays`, `a text that met AA in the shown set meets it in the other`,
-`a gradient stays on one side and the text on it reads against every stop`, `a .glad file keeps its scheme, drops a malformed one and opens without one`. (`packages/artboard/src/export/html/scheme.test.ts`): `a website export
+  `a gradient stays on one side and the text on it reads against every stop`, `a .glad file keeps its scheme, drops a malformed one and opens without one`. (`packages/artboard/src/export/html/scheme.test.ts`): `a website export
 writes role colours as variables with both sets`, `the dark set applies by
 prefers-color-scheme and by data-theme, and a light choice wins over a dark system`, `SVG
 paint attributes become styles that use the variables`, `colours not tied to a role follow
@@ -4691,14 +4806,14 @@ line sits in the gap between the children the pointer falls between`, `a row's i
 line spans the row's height`, `a wrapping row picks the line under the pointer`, `a
 right-to-left row counts from the right`, `hidden, absolute and dragged children are
 skipped`, `before the first and after the last child the line sits half a gap outside`;
-(`components/responsive/ops.test.ts`) `dropping at an index reorders at desktop and writes
+  (`components/responsive/ops.test.ts`) `dropping at an index reorders at desktop and writes
 order at a breakpoint`, `a drop on its own place changes nothing`, `ignoring auto layout
 places the child absolute at the drop point`, `moving out of a frame goes into the parent's
 flow or absolute at the drop point`; (`components/responsive/frame.test.ts`) `the ground is
 the one absolute shape or picture covering the frame behind the flow`, `no ground when
 none or two cover the frame`, `corner radius is written as rect or rounded-rect`,
-`editing the ground through the frame writes the ground in one step`; E2E
-(`e2e/web/layout-frames.spec.ts`, Chromium): `dragging a card to the first place in a row
+  `editing the ground through the frame writes the ground in one step`; E2E
+  (`e2e/web/layout-frames.spec.ts`, Chromium): `dragging a card to the first place in a row
 shows the insertion line and reorders`, `a layout frame's background is edited through the
 frame`, `remove auto layout keeps every child in place`, `editing text in a layout frame
 grows the frame as you type`.

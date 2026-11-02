@@ -160,6 +160,10 @@ export default {
   openNamedFailed: 'Не удалось открыть «{name}»: {error}',
   openFailed: 'Не удалось открыть файл: {error}',
   readFailed: 'Не удалось прочитать «{name}»: {error}',
+  convertToPdfUnsupported:
+    'Невозможно преобразовать «{name}» в PDF: это не файл Word, Excel или PowerPoint.',
+  convertToPdfFailed: 'Не удалось преобразовать «{name}» в PDF: {error}',
+  convertToPdfTimeout: 'Преобразование «{name}» в PDF заняло слишком много времени.',
   storageUnavailable: 'Хранилище браузера недоступно: {error}',
   languageSaveFailed: 'Этот браузер не позволяет сохранить выбор языка.',
   recoveryAvailable: 'Есть локальная копия «{name}» для восстановления.',

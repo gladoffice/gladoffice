@@ -226,7 +226,7 @@
 <RibbonGroup label={t('edit.groups.insert')}>
   <RibbonButton
     icon={Type}
-    label={t('ribbon.home.typeText')}
+    label={t('edit.addText')}
     active={tool === 'addText'}
     onclick={() => setTool(tool === 'addText' ? 'edit' : 'addText')}
     testId="edit-type-text"

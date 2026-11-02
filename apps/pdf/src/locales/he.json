@@ -26,18 +26,12 @@
       "review": "סקירה",
       "forms": "טפסים",
       "protect": "הגנה",
-      "layout": "פריסת עמוד",
+      "pages": "עמודים",
       "edit": "עריכה"
     },
     "groups": {
-      "tools": "כלים",
-      "zoom": "זום",
-      "edit": "עריכה",
-      "sign": "חתימה",
       "create": "יצירה",
       "markup": "סימון",
-      "find": "חיפוש",
-      "toPdf": "אל PDF",
       "fromPdf": "מ-PDF",
       "ocr": "OCR",
       "extract": "חילוץ",
@@ -54,34 +48,40 @@
       "decorate": "כותרת עליונה ותחתונה וסימן מים",
       "navigation": "ניווט",
       "optimize": "אופטימיזציה",
-      "formScripts": "סקריפטים"
+      "formScripts": "סקריפטים",
+      "browse": "עיון",
+      "fillSign": "מילוי וחתימה",
+      "export": "ייצוא",
+      "search": "חיפוש",
+      "addRemove": "הוספה והסרה",
+      "adjust": "התאמה",
+      "layout": "פריסה"
     },
     "home": {
       "hand": "יד",
       "select": "בחירה",
+      "zoom": "מרחק מתצוגה",
       "zoomIn": "הגדלה",
       "zoomOut": "הקטנה",
       "fitWidth": "התאם לרוחב",
       "fitPage": "התאם לעמוד",
       "actualSize": "גודל בפועל",
-      "edit": "עריכה",
-      "editHint": "עריכת טקסט ותמונות במקומם",
-      "typeText": "הקלדת טקסט",
-      "quickSign": "QuickSign",
-      "combine": "שילוב",
-      "toWord": "אל Word",
       "highlight": "הדגשה",
-      "note": "הערה",
-      "find": "חיפוש"
+      "comment": "הערה",
+      "pen": "עט",
+      "fill": "מילוי",
+      "sign": "חתימה",
+      "combine": "שילוב קבצים",
+      "toWord": "אל Word",
+      "search": "חיפוש"
     },
     "convert": {
-      "fromImages": "מתמונות",
       "toWord": "אל Word",
       "toExcel": "אל Excel",
       "toPowerPoint": "אל PowerPoint",
       "toImages": "אל תמונות",
       "toText": "אל טקסט",
-      "ocr": "OCR",
+      "ocr": "Recognize text",
       "extractImages": "חילוץ תמונות",
       "extractText": "חילוץ טקסט"
     },
@@ -90,7 +90,7 @@
       "underline": "קו תחתון",
       "strikeout": "קו חוצה",
       "squiggly": "קו גלי",
-      "note": "פתק דביק",
+      "note": "הערה",
       "textBox": "תיבת טקסט",
       "callout": "תיבת הסבר",
       "rectangle": "מלבן",
@@ -99,10 +99,10 @@
       "arrow": "חץ",
       "polygon": "מצולע",
       "polyline": "קו שבור",
-      "pencil": "עיפרון",
+      "pencil": "עט",
       "eraser": "מחק",
       "stamp": "חותמת",
-      "comments": "הערות",
+      "comments": "כל ההערות",
       "stamps": {
         "approved": "אושר",
         "notApproved": "לא אושר",
@@ -158,10 +158,39 @@
       "links": "קישורים",
       "attachments": "קבצים מצורפים",
       "compress": "דחיסה",
-      "reverse": "היפוך סדר העמודים",
-      "pageSize": "התאמה לגודל הנייר",
+      "reverse": "היפוך סדר",
+      "pageSize": "גודל עמוד",
       "nup": "מספר עמודים בגיליון",
-      "splitGrid": "פיצול לרשת"
+      "splitGrid": "פיצול לרשת",
+      "batch": "עיבוד באצווה"
+    },
+    "more": "כרטיסיות נוספות",
+    "hints": {
+      "hand": "נווט בין העמודים.",
+      "select": "בחר טקסט ואובייקטים.",
+      "zoom": "הגדל, הקטן או התאם את העמוד לחלון.",
+      "highlight": "סמן טקסט במדגש.",
+      "comment": "הוסף הערה לעמוד.",
+      "pen": "צייר בחופשיות על העמוד.",
+      "fill": "הקלד בשדות הטופס או בכל מקום בעמוד.",
+      "sign": "הוסף את חתימתך לעמוד.",
+      "insert": "הוסף עמודים מקבצים או עמודים ריקים.",
+      "combine": "צור PDF חדש מקובצי PDF, תמונות, מסמכי Office ועוד.",
+      "compress": "הקטן את גודל הקובץ.",
+      "toWord": "שמור עותק כמסמך Word הניתן לעריכה.",
+      "search": "חפש טקסט ב-PDF זה.",
+      "reverse": "הפוך את סדר העמודים.",
+      "pageSize": "התאם את גודל העמודים לגודל הנייר.",
+      "nup": "הדפס כמה עמודים בכל גיליון.",
+      "splitGrid": "חלק כל עמוד לרשת של עמודים קטנים יותר.",
+      "batch": "הפעל את כלי העמודים על כמה קובצי PDF בבת אחת.",
+      "ocr": "אפשר לחפש ולהעתיק את הטקסט בעמודים סרוקים.",
+      "delete": "מחק את העמודים שנבחרו.",
+      "extract": "שמור את העמודים שנבחרו כ-PDF חדש.",
+      "replace": "החלף עמודים בעמודים מקובץ PDF אחר.",
+      "crop": "חתוך את שולי העמודים.",
+      "split": "פצל את המסמך לכמה קובצי PDF.",
+      "rotate": "סובב את העמודים שנבחרו."
     }
   },
   "panels": {
@@ -193,7 +222,9 @@
     "working": "מעבד…",
     "loadingTextFont": "טוען גופן טקסט…",
     "signed": "חתום",
-    "encrypted": "מוגן"
+    "encrypted": "מוגן",
+    "previousPage": "העמוד הקודם",
+    "nextPage": "העמוד הבא"
   },
   "dialogs": {
     "password": {
@@ -231,23 +262,10 @@
       "color": "צבע"
     },
     "insert": {
-      "title": "הוספת עמודים",
-      "blank": "עמודים ריקים",
-      "fromFile": "מקובץ PDF",
-      "count": "מספר עמודים",
       "size": "גודל עמוד",
-      "sizeCurrent": "כמו העמוד הנוכחי",
-      "file": "קובץ",
       "noFile": "לא נבחר קובץ",
       "sourcePages": "עמודים להוספה",
-      "allPages": "כל העמודים",
-      "position": "מיקום",
-      "atStart": "בהתחלה",
-      "beforeCurrent": "לפני עמוד {{page}}",
-      "afterCurrent": "אחרי עמוד {{page}}",
-      "atEnd": "בסוף",
-      "beforePage": "לפני עמוד",
-      "submit": "הוסף"
+      "allPages": "כל העמודים"
     },
     "delete": {
       "title": "מחיקת עמודים",
@@ -586,7 +604,8 @@
       "height": "גובה",
       "lines": "שורות",
       "locked": "נעול"
-    }
+    },
+    "addText": "הוספת טקסט"
   },
   "pdfTextEditor": {
     "annotations": {
@@ -607,7 +626,7 @@
       "rotateAllLeft": "סיבוב כל העמודים שמאלה",
       "insertBefore": "הוספת עמוד ריק לפני",
       "insertAfter": "הוספת עמוד ריק אחרי",
-      "insertFile": "הוספת עמודים מקובץ…",
+      "insertFile": "הוספת עמודים…",
       "duplicate": "שכפול",
       "extract": "חילוץ…",
       "delete": "מחיקה"
@@ -640,7 +659,7 @@
     "unnamedThread": "להערה המיובאת הזו אין מזהה קבוע. ניתן לקרוא אותה כאן."
   },
   "find": {
-    "placeholder": "חיפוש במסמך…",
+    "placeholder": "חיפוש ב-PDF זה…",
     "count": "{{current}} מתוך {{total}}",
     "none": "אין תוצאות",
     "prev": "התוצאה הקודמת",
@@ -845,14 +864,7 @@
     "download": "הורד ZIP ודוח"
   },
   "html": {
-    "title": "HTML ל-PDF",
-    "help": "המר קובץ HTML בקידוד UTF-8 או קוד שהודבק לעמודי תמונה, תוך שמירה על פריסה בסיסית, סגנונות טקסט, טבלאות ותמונות PNG/JPEG מוטמעות. סקריפטים ומשאבים חיצוניים מושמטים. לא ניתן לבחור טקסט בתוצאה; הרץ OCR לאחר מכן בעת הצורך. עד 5 MB ו-100 עמודים.",
-    "choose": "בחר קובץ HTML…",
-    "source": "מקור HTML",
-    "pageSize": "גודל עמוד",
-    "margin": "שוליים (pt)",
-    "convert": "צור PDF",
-    "tooLarge": "קלט ה-HTML יכול להגיע לכל היותר ל-5 MB"
+    "tooLarge": "הגודל עולה על 5 MB."
   },
   "convert": {
     "pageProgress": "עמוד {{page}} מתוך {{total}}",
@@ -904,5 +916,85 @@
     "headingOutline": "כותרות",
     "subheadings": "כותרות משנה",
     "pageLabel": "עמוד {{page}}"
+  },
+  "ocrBar": {
+    "text": "נראה ש-PDF זה נסרק, ולכן עדיין אי אפשר לחפש בטקסט שלו או להעתיק אותו.",
+    "action": "זיהוי טקסט"
+  },
+  "addFiles": {
+    "titleCreate": "שילוב קבצים ל-PDF",
+    "titleInsert": "הוספת עמודים",
+    "addFiles": "הוספת קבצים…",
+    "addBlank": "הוספת עמודים ריקים",
+    "emptyTitle": "יש לשחרר קבצים כאן",
+    "emptyText": "או לבחור בהוספת קבצים. אפשר לשלב את הסוגים הבאים:",
+    "kinds": {
+      "pdf": "PDF",
+      "image": "תמונות",
+      "word": "Word",
+      "excel": "Excel",
+      "powerpoint": "PowerPoint",
+      "html": "HTML",
+      "markdown": "Markdown",
+      "blank": "עמודים ריקים"
+    },
+    "pages_one": "{{count}} עמוד",
+    "pages_other": "{{count}} עמודים",
+    "pages_zero": "{{count}} עמודים",
+    "pages_two": "{{count}} עמודים",
+    "pages_few": "{{count}} עמודים",
+    "pages_many": "{{count}} עמודים",
+    "pagesLater": "העמודים ייספרו לאחר ההמרה",
+    "range": "עמודים",
+    "rangePlaceholder": "כל העמודים",
+    "rangeInvalid": "יש להזין מספרי עמודים וטווחים, למשל 1-3, 5",
+    "rangeOutside_one": "בקובץ זה יש {{count}} עמוד",
+    "rangeOutside_other": "בקובץ זה יש {{count}} עמודים",
+    "rangeOutside_zero": "בקובץ זה יש {{count}} עמודים",
+    "rangeOutside_two": "בקובץ זה יש {{count}} עמודים",
+    "rangeOutside_few": "בקובץ זה יש {{count}} עמודים",
+    "rangeOutside_many": "בקובץ זה יש {{count}} עמודים",
+    "password": "סיסמה",
+    "passwordNeeded": "PDF זה מוגן. יש להזין את הסיסמה שלו.",
+    "passwordWrong": "הסיסמה שגויה. יש לנסות שוב.",
+    "thisDocument": "מסמך זה",
+    "remove": "הסרת {{name}}",
+    "reorder": "יש לגרור לשינוי הסדר או ללחוץ על Alt+חץ למעלה או Alt+חץ למטה",
+    "blankCount": "מספר עמודים",
+    "blankSize": "גודל עמוד",
+    "sizeCurrent": "כמו העמוד הנוכחי",
+    "sizeA4": "A4",
+    "sizeLetter": "Letter",
+    "pictures": "תמונות",
+    "imagePage": "גודל עמוד",
+    "imageFit": "התאמה לתמונה",
+    "margin": "שוליים (מ״מ)",
+    "webPages": "HTML ו-Markdown",
+    "paper": "נייר",
+    "position": "מיקום",
+    "atStart": "בהתחלה",
+    "atEnd": "בסוף",
+    "before": "לפני עמוד",
+    "after": "אחרי עמוד",
+    "total_one": "{{count}} עמוד בסך הכול",
+    "total_other": "{{count}} עמודים בסך הכול",
+    "total_zero": "{{count}} עמודים בסך הכול",
+    "total_two": "{{count}} עמודים בסך הכול",
+    "total_few": "{{count}} עמודים בסך הכול",
+    "total_many": "{{count}} עמודים בסך הכול",
+    "create": "יצירת PDF",
+    "insert": "הוספה",
+    "skipped": "לא נוספו עקב סוג קובץ שאינו נתמך: {{names}}",
+    "converting": "המרת {{name}} ({{index}} מתוך {{total}})",
+    "combinedName": "משולב",
+    "insertHere": "הוספת עמודים כאן",
+    "error": {
+      "file": "לא ניתן להוסיף את {{name}}. {{reason}}",
+      "noOffice": "אי אפשר להמיר כאן קובצי Word, Excel ו-PowerPoint.",
+      "outside": "טווח העמודים חורג מהעמוד האחרון.",
+      "unreadable": "הקובץ פגום או שאינו PDF.",
+      "password": "הקובץ מוגן בסיסמה: יש להוסיף אותו דרך הוספה ולהזין שם את הסיסמה.",
+      "empty": "אין עמודים להוספה."
+    }
   }
 }

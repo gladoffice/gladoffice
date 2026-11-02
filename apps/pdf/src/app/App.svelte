@@ -10,6 +10,7 @@
   import ErrorDialog from './components/dialogs/ErrorDialog.svelte';
   import Dialogs from './components/dialogs/Dialogs.svelte';
   import FindBar from './components/FindBar.svelte';
+  import ScannedBar from './components/ScannedBar.svelte';
   import Toasts from './components/Toasts.svelte';
   import Busy from './components/Busy.svelte';
   import PropertiesPanel from './components/panels/PropertiesPanel.svelte';
@@ -58,7 +59,7 @@
     <div class="flex min-h-0 min-w-0 flex-1">
       {#if hasDoc || document.current.loading}<LeftPanel />{/if}
       <main class="relative flex min-w-0 flex-1 flex-col">
-        {#if hasDoc}<FindBar />{/if}
+        {#if hasDoc}<ScannedBar /><FindBar />{/if}
         <div class="relative min-h-0 flex-1">
           {#if hasDoc}<CommentedPageStage />{:else if !document.current.loading}<WelcomeScreen />{/if}
         </div>

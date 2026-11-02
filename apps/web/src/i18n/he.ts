@@ -151,6 +151,10 @@ export default {
   openNamedFailed: 'לא ניתן לפתוח את “{name}”: {error}',
   openFailed: 'לא ניתן לפתוח את הקובץ: {error}',
   readFailed: 'לא ניתן לקרוא את “{name}”: {error}',
+  convertToPdfUnsupported:
+    'לא ניתן להמיר את “{name}” ל-PDF: זה אינו קובץ Word, Excel או PowerPoint.',
+  convertToPdfFailed: 'המרת “{name}” ל-PDF נכשלה: {error}',
+  convertToPdfTimeout: 'המרת “{name}” ל-PDF ארכה זמן רב מדי.',
   storageUnavailable: 'אחסון הדפדפן אינו זמין: {error}',
   languageSaveFailed: 'הדפדפן הזה אינו מאפשר לשמור את בחירת השפה.',
   recoveryAvailable: 'קיים עותק שחזור מקומי של “{name}”.',

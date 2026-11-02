@@ -66,7 +66,7 @@ export const MARKUP_TOOLS: readonly AnnotTool[] = [
 export function isAnnotTool(t: Tool): t is AnnotTool {
   return (ANNOT_TOOLS as readonly string[]).includes(t);
 }
-export type RibbonTab = 'home' | 'convert' | 'review' | 'forms' | 'protect' | 'layout' | 'edit';
+export type RibbonTab = 'home' | 'pages' | 'edit' | 'review' | 'forms' | 'protect' | 'convert';
 export type LeftPanel = 'pages' | 'bookmarks' | 'attachments' | 'signatures' | 'comments';
 export type ZoomMode = 'custom' | 'fit-width' | 'fit-page';
 

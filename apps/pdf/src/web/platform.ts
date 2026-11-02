@@ -14,9 +14,10 @@ export function gladofficePlatform(
     openNew?: EditorContext['openNew'];
     isCurrent?: () => boolean;
     exportFile: EditorContext['exportFile'];
+    convertToPdf?: EditorContext['convertToPdf'];
   },
 ): Platform {
-  return {
+  const platform: Platform = {
     // the desktop app sends outside requests itself (docs/spec/desktop-network.md)
     ...(host.network ? { fetch: host.network.fetch } : {}),
     // The shell's own New route, as Home and Docs use: an "Untitled PDF" tab that starts clean.
@@ -25,6 +26,27 @@ export function gladofficePlatform(
       window.dispatchEvent(new CustomEvent('gladoffice-new-request', { detail: { kind: 'pdf' } }));
       return true;
     },
+    // Word, Excel and PowerPoint become PDF in their own editor, through the shell
+    ...(options.convertToPdf
+      ? {
+          async convertToPdf(
+            file: OpenedFile,
+            convert?: Parameters<NonNullable<Platform['convertToPdf']>>[1],
+          ) {
+            const pdf = await options.convertToPdf!(
+              {
+                id: crypto.randomUUID(),
+                name: file.name,
+                bytes: file.bytes,
+                mimeType: mimeTypeForName(file.name),
+                lastModified: Date.now(),
+              },
+              convert,
+            );
+            return pdf.bytes;
+          },
+        }
+      : {}),
     ...(options.openNew
       ? {
           openNew(file: OpenedFile) {
@@ -78,4 +100,12 @@ export function gladofficePlatform(
       if (/^(https?|mailto):/i.test(url)) window.open(url, '_blank', 'noopener,noreferrer');
     },
   };
+  // the end-to-end tests' hook, only when they ask for debug hooks (e2e/web/helpers.ts)
+  const debug = window as Window & {
+    __gladofficeDebugHooks?: boolean;
+    __gladofficeDebug?: Record<string, unknown>;
+  };
+  if (debug.__gladofficeDebugHooks === true && platform.convertToPdf)
+    debug.__gladofficeDebug = { ...debug.__gladofficeDebug, convertToPdf: platform.convertToPdf };
+  return platform;
 }

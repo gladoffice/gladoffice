@@ -23,7 +23,7 @@ test('pdf tabs preserve edits and ask before discarding them', async ({ page }) 
   const tabs = page.locator('.tab')
   await expect(tabs).toHaveCount(2)
   expect(await preventsUnload(page)).toBe(false)
-  await second.getByTestId('tab-layout').click()
+  await second.getByTestId('tab-pages').click()
   await second.getByTestId('layout-rotate').click()
   await second.getByTestId('rotate-right').click()
   await expect(tabs.nth(1)).toHaveClass(/dirty/)
@@ -62,7 +62,7 @@ test('pdf recent files reopen after reload without native file handles', async (
 
 test('pdf language switches live without losing an edit', async ({ page }) => {
   const frame = await openPdf(page, subsetPdf)
-  await frame.getByTestId('home-edit').click()
+  await frame.getByTestId('tab-edit').click()
   const run = frame.locator('[data-testid^="pdf-editor-run-"]').first()
   await run.click()
   await page.keyboard.press('End')

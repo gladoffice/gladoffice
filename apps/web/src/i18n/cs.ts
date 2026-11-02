@@ -159,6 +159,10 @@ export default {
   openNamedFailed: '„{name}“ se nepodařilo otevřít: {error}',
   openFailed: 'Soubor se nepodařilo otevřít: {error}',
   readFailed: '„{name}“ se nepodařilo přečíst: {error}',
+  convertToPdfUnsupported:
+    'Soubor „{name}“ nelze převést do PDF: nejde o soubor aplikace Word, Excel nebo PowerPoint.',
+  convertToPdfFailed: 'Soubor „{name}“ se nepodařilo převést do PDF: {error}',
+  convertToPdfTimeout: 'Převod souboru „{name}“ do PDF trval příliš dlouho.',
   storageUnavailable: 'Úložiště prohlížeče není k dispozici: {error}',
   languageSaveFailed: 'Tento prohlížeč nedovoluje uložit volbu jazyka.',
   recoveryAvailable: 'K dispozici je místní kopie pro obnovení „{name}“.',

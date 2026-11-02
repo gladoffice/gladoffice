@@ -26,18 +26,12 @@
       "review": "مراجعة",
       "forms": "النماذج",
       "protect": "حماية",
-      "layout": "تخطيط الصفحة",
+      "pages": "الصفحات",
       "edit": "تحرير"
     },
     "groups": {
-      "tools": "أدوات",
-      "zoom": "تكبير/تصغير",
-      "edit": "تحرير",
-      "sign": "توقيع",
       "create": "إنشاء",
       "markup": "التعليقات التوضيحية",
-      "find": "بحث",
-      "toPdf": "إلى PDF",
       "fromPdf": "من PDF",
       "ocr": "OCR",
       "extract": "استخراج",
@@ -54,34 +48,40 @@
       "decorate": "رأس وتذييل وعلامة مائية",
       "navigation": "التنقل",
       "optimize": "تحسين",
-      "formScripts": "البرامج النصية"
+      "formScripts": "البرامج النصية",
+      "browse": "تصفح",
+      "fillSign": "تعبئة وتوقيع",
+      "export": "تصدير",
+      "search": "بحث",
+      "addRemove": "إضافة وإزالة",
+      "adjust": "ضبط",
+      "layout": "تخطيط"
     },
     "home": {
       "hand": "يد",
       "select": "تحديد",
+      "zoom": "تكبير/تصغير",
       "zoomIn": "تكبير",
       "zoomOut": "تصغير",
       "fitWidth": "ملاءمة العرض",
       "fitPage": "ملاءمة الصفحة",
       "actualSize": "الحجم الفعلي",
-      "edit": "تحرير",
-      "editHint": "تحرير النصوص والصور في مكانها",
-      "typeText": "كتابة نص",
-      "quickSign": "QuickSign",
-      "combine": "دمج",
-      "toWord": "إلى Word",
       "highlight": "تمييز",
-      "note": "ملاحظة",
-      "find": "بحث"
+      "comment": "تعليق",
+      "pen": "قلم",
+      "fill": "تعبئة",
+      "sign": "توقيع",
+      "combine": "دمج الملفات",
+      "toWord": "إلى Word",
+      "search": "بحث"
     },
     "convert": {
-      "fromImages": "من صور",
       "toWord": "إلى Word",
       "toExcel": "إلى Excel",
       "toPowerPoint": "إلى PowerPoint",
       "toImages": "إلى صور",
       "toText": "إلى نص",
-      "ocr": "OCR",
+      "ocr": "Recognize text",
       "extractImages": "استخراج الصور",
       "extractText": "استخراج النص"
     },
@@ -90,7 +90,7 @@
       "underline": "تسطير",
       "strikeout": "يتوسطه خط",
       "squiggly": "خط متعرج",
-      "note": "ملاحظة لاصقة",
+      "note": "تعليق",
       "textBox": "مربع نص",
       "callout": "وسيلة شرح",
       "rectangle": "مستطيل",
@@ -99,10 +99,10 @@
       "arrow": "سهم",
       "polygon": "مضلع",
       "polyline": "خط متعدد القطع",
-      "pencil": "قلم رصاص",
+      "pencil": "قلم",
       "eraser": "ممحاة",
       "stamp": "ختم",
-      "comments": "التعليقات",
+      "comments": "كل التعليقات",
       "stamps": {
         "approved": "معتمد",
         "notApproved": "غير معتمد",
@@ -158,10 +158,39 @@
       "links": "الروابط",
       "attachments": "المرفقات",
       "compress": "ضغط",
-      "reverse": "عكس ترتيب الصفحات",
-      "pageSize": "تحجيم إلى حجم الورق",
+      "reverse": "عكس الترتيب",
+      "pageSize": "حجم الصفحة",
       "nup": "عدة صفحات في الورقة",
-      "splitGrid": "تقسيم إلى شبكة"
+      "splitGrid": "تقسيم إلى شبكة",
+      "batch": "معالجة دفعية"
+    },
+    "more": "علامات تبويب أخرى",
+    "hints": {
+      "hand": "تنقل بين الصفحات.",
+      "select": "حدد النص والكائنات.",
+      "zoom": "كبّر أو صغّر العرض أو لائم الصفحة مع النافذة.",
+      "highlight": "ميّز النص.",
+      "comment": "أضف تعليقًا إلى الصفحة.",
+      "pen": "ارسم بحرية على الصفحة.",
+      "fill": "اكتب في حقول النموذج أو في أي مكان على الصفحة.",
+      "sign": "ضع توقيعك على الصفحة.",
+      "insert": "أدرج صفحات من ملفات أو صفحات فارغة.",
+      "combine": "أنشئ PDF جديدًا من ملفات PDF وصور ومستندات Office وغيرها.",
+      "compress": "قلّل حجم الملف.",
+      "toWord": "احفظ نسخة كمستند Word قابل للتحرير.",
+      "search": "ابحث عن نص في ملف PDF هذا.",
+      "reverse": "اعكس ترتيب الصفحات.",
+      "pageSize": "غيّر مقياس الصفحات ليناسب حجم الورق.",
+      "nup": "اطبع عدة صفحات على كل ورقة.",
+      "splitGrid": "قسّم كل صفحة إلى شبكة من صفحات أصغر.",
+      "batch": "طبّق أدوات الصفحات على عدة ملفات PDF دفعة واحدة.",
+      "ocr": "اجعل نص الصفحات الممسوحة ضوئيًا قابلًا للبحث والنسخ.",
+      "delete": "احذف الصفحات المحددة.",
+      "extract": "احفظ الصفحات المحددة كملف PDF جديد.",
+      "replace": "استبدل الصفحات بصفحات من ملف PDF آخر.",
+      "crop": "اقتصّ حواف الصفحات.",
+      "split": "قسّم المستند إلى عدة ملفات PDF.",
+      "rotate": "دوّر الصفحات المحددة."
     }
   },
   "panels": {
@@ -193,7 +222,9 @@
     "working": "جارٍ العمل…",
     "loadingTextFont": "جارٍ تحميل خط النص…",
     "signed": "موقّع",
-    "encrypted": "محمي"
+    "encrypted": "محمي",
+    "previousPage": "الصفحة السابقة",
+    "nextPage": "الصفحة التالية"
   },
   "dialogs": {
     "password": {
@@ -231,23 +262,10 @@
       "color": "اللون"
     },
     "insert": {
-      "title": "إدراج صفحات",
-      "blank": "صفحات فارغة",
-      "fromFile": "من ملف PDF",
-      "count": "عدد الصفحات",
       "size": "حجم الصفحة",
-      "sizeCurrent": "مثل الصفحة الحالية",
-      "file": "الملف",
       "noFile": "لم يتم اختيار ملف",
       "sourcePages": "الصفحات المراد إدراجها",
-      "allPages": "كل الصفحات",
-      "position": "الموضع",
-      "atStart": "في البداية",
-      "beforeCurrent": "قبل الصفحة {{page}}",
-      "afterCurrent": "بعد الصفحة {{page}}",
-      "atEnd": "في النهاية",
-      "beforePage": "قبل الصفحة",
-      "submit": "إدراج"
+      "allPages": "كل الصفحات"
     },
     "delete": {
       "title": "حذف صفحات",
@@ -586,7 +604,8 @@
       "height": "الارتفاع",
       "lines": "الأسطر",
       "locked": "مقفل"
-    }
+    },
+    "addText": "إضافة نص"
   },
   "pdfTextEditor": {
     "annotations": {
@@ -607,7 +626,7 @@
       "rotateAllLeft": "تدوير كل الصفحات لليسار",
       "insertBefore": "إدراج صفحة فارغة قبل",
       "insertAfter": "إدراج صفحة فارغة بعد",
-      "insertFile": "إدراج صفحات من ملف…",
+      "insertFile": "إدراج صفحات…",
       "duplicate": "تكرار",
       "extract": "استخراج…",
       "delete": "حذف"
@@ -640,7 +659,7 @@
     "unnamedThread": "ليس لهذا التعليق المستورد معرّف دائم. يمكنك قراءته هنا."
   },
   "find": {
-    "placeholder": "بحث في المستند…",
+    "placeholder": "بحث في ملف PDF هذا…",
     "count": "{{current}} من {{total}}",
     "none": "لا توجد نتائج مطابقة",
     "prev": "النتيجة السابقة",
@@ -845,14 +864,7 @@
     "download": "تنزيل ZIP والتقرير"
   },
   "html": {
-    "title": "HTML إلى PDF",
-    "help": "حوّل ملف HTML بترميز UTF-8 أو شيفرة ملصقة إلى صفحات صور مع الحفاظ على التخطيط الأساسي وأنماط النص والجداول وصور PNG/JPEG المضمّنة. تُستبعد البرامج النصية والموارد الخارجية. لا يمكن تحديد النص في النتيجة؛ شغّل OCR بعد ذلك عند الحاجة. حتى 5 ميغابايت و100 صفحة.",
-    "choose": "اختيار ملف HTML…",
-    "source": "مصدر HTML",
-    "pageSize": "حجم الصفحة",
-    "margin": "الهامش (pt)",
-    "convert": "إنشاء PDF",
-    "tooLarge": "يجب ألا يتجاوز حجم مدخلات HTML ‏5 ميغابايت"
+    "tooLarge": "حجمه أكبر من 5 ميغابايت."
   },
   "convert": {
     "pageProgress": "الصفحة {{page}} من {{total}}",
@@ -904,5 +916,85 @@
     "headingOutline": "العناوين",
     "subheadings": "العناوين الفرعية",
     "pageLabel": "صفحة {{page}}"
+  },
+  "ocrBar": {
+    "text": "يبدو أن ملف PDF هذا ممسوح ضوئيًا، لذا لا يمكن البحث في نصه أو نسخه بعد.",
+    "action": "التعرف على النص"
+  },
+  "addFiles": {
+    "titleCreate": "دمج الملفات في PDF",
+    "titleInsert": "إدراج صفحات",
+    "addFiles": "إضافة ملفات…",
+    "addBlank": "إضافة صفحات فارغة",
+    "emptyTitle": "أفلت الملفات هنا",
+    "emptyText": "أو اختر إضافة ملفات. يمكنك الجمع بين الأنواع التالية:",
+    "kinds": {
+      "pdf": "PDF",
+      "image": "صور",
+      "word": "Word",
+      "excel": "Excel",
+      "powerpoint": "PowerPoint",
+      "html": "HTML",
+      "markdown": "Markdown",
+      "blank": "صفحات فارغة"
+    },
+    "pages_one": "{{count}} صفحة",
+    "pages_other": "{{count}} صفحة",
+    "pages_zero": "{{count}} صفحة",
+    "pages_two": "صفحتان ({{count}})",
+    "pages_few": "{{count}} صفحات",
+    "pages_many": "{{count}} صفحة",
+    "pagesLater": "تُحسب الصفحات بعد التحويل",
+    "range": "الصفحات",
+    "rangePlaceholder": "كل الصفحات",
+    "rangeInvalid": "أدخل أرقام الصفحات ونطاقاتها، مثل 1-3, 5",
+    "rangeOutside_one": "يحتوي هذا الملف على {{count}} صفحة",
+    "rangeOutside_other": "يحتوي هذا الملف على {{count}} صفحة",
+    "rangeOutside_zero": "يحتوي هذا الملف على {{count}} صفحة",
+    "rangeOutside_two": "يحتوي هذا الملف على صفحتين ({{count}})",
+    "rangeOutside_few": "يحتوي هذا الملف على {{count}} صفحات",
+    "rangeOutside_many": "يحتوي هذا الملف على {{count}} صفحة",
+    "password": "كلمة المرور",
+    "passwordNeeded": "ملف PDF هذا محمي. أدخل كلمة المرور.",
+    "passwordWrong": "كلمة المرور غير صحيحة. حاول مجددًا.",
+    "thisDocument": "هذا المستند",
+    "remove": "إزالة {{name}}",
+    "reorder": "اسحب لتغيير الترتيب، أو اضغط Alt+سهم لأعلى أو Alt+سهم لأسفل",
+    "blankCount": "عدد الصفحات",
+    "blankSize": "حجم الصفحة",
+    "sizeCurrent": "مثل الصفحة الحالية",
+    "sizeA4": "A4",
+    "sizeLetter": "Letter",
+    "pictures": "صور",
+    "imagePage": "حجم الصفحة",
+    "imageFit": "ملاءمة الصورة",
+    "margin": "الهامش (مم)",
+    "webPages": "HTML وMarkdown",
+    "paper": "الورق",
+    "position": "الموضع",
+    "atStart": "في البداية",
+    "atEnd": "في النهاية",
+    "before": "قبل الصفحة",
+    "after": "بعد الصفحة",
+    "total_one": "{{count}} صفحة إجمالًا",
+    "total_other": "{{count}} صفحة إجمالًا",
+    "total_zero": "{{count}} صفحة إجمالًا",
+    "total_two": "صفحتان إجمالًا ({{count}})",
+    "total_few": "{{count}} صفحات إجمالًا",
+    "total_many": "{{count}} صفحة إجمالًا",
+    "create": "إنشاء PDF",
+    "insert": "إدراج",
+    "skipped": "لم تتم الإضافة لأن نوع الملف غير مدعوم: {{names}}",
+    "converting": "جارٍ تحويل {{name}} ({{index}} من {{total}})",
+    "combinedName": "مدمج",
+    "insertHere": "إدراج صفحات هنا",
+    "error": {
+      "file": "تعذرت إضافة {{name}}. {{reason}}",
+      "noOffice": "لا يمكن تحويل ملفات Word وExcel وPowerPoint هنا.",
+      "outside": "نطاق الصفحات يتجاوز الصفحة الأخيرة.",
+      "unreadable": "الملف تالف أو ليس ملف PDF.",
+      "password": "الملف محمي بكلمة مرور: أضفه باستخدام إدراج وأدخل كلمة المرور هناك.",
+      "empty": "لا توجد صفحات لإضافتها."
+    }
   }
 }

@@ -70,7 +70,7 @@ test('PDF check mark undoes, redoes, saves, and after reopening moves and delete
 
 test('PDF paper size undoes to the original page size after Save As', async ({ page }, info) => {
   const frame = await openPdf(page)
-  await frame.getByTestId('tab-layout').click()
+  await frame.getByTestId('tab-pages').click()
   await frame.getByTestId('layout-page-size').click()
   const dialog = frame.getByTestId('page-tools-dialog')
   await dialog.getByTestId('page-tools-paper').selectOption('A5')
@@ -94,7 +94,7 @@ test('PDF decoration removal undoes back to the removed group and reopens', asyn
   page,
 }, info) => {
   const frame = await openPdf(page)
-  await frame.getByTestId('tab-layout').click()
+  await frame.getByTestId('tab-pages').click()
   await frame.getByRole('button', { name: 'Watermark', exact: true }).click()
   await frame.getByTestId('watermark-text').fill('Undo marker')
   await frame.getByTestId('watermark-submit').click()
@@ -120,7 +120,7 @@ test('PDF decoration removal undoes back to the removed group and reopens', asyn
   )
   await closeActive(page)
   const reopened = await openPdf(page, restored.path)
-  await reopened.getByTestId('tab-layout').click()
+  await reopened.getByTestId('tab-pages').click()
   await expect(reopened.locator(`[data-decoration-id="${group!.id}"]`).first()).toBeAttached()
 })
 
@@ -128,7 +128,7 @@ test('PDF text edit undoes after Save and the next Save writes the original text
   page,
 }, info) => {
   const frame = await openPdf(page, subsetPdf)
-  await frame.getByTestId('home-edit').click()
+  await frame.getByTestId('tab-edit').click()
   const run = frame.locator('[data-testid^="pdf-editor-run-"]').first()
   await expect(run).toContainText('quick brown fox')
   await run.click()

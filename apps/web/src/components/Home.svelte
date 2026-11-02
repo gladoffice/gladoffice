@@ -46,7 +46,7 @@
   } from '../lib/workspace.svelte'
   import FormatBubble from './FormatBubble.svelte'
   import { newLibraryFiles, openMusicLibrary } from '../lib/music-library.svelte'
-  import { createNew } from '../lib/new-link.svelte'
+  import { createNew, createNewFrom } from '../lib/new-link.svelte'
   import { install, installHintShown } from '../lib/install.svelte'
   import { ui } from '../lib/ui.svelte'
 
@@ -263,6 +263,34 @@
     event.preventDefault()
     action()
   }
+  // Files dragged over the PDF card make a new PDF from them (docs/spec/shell.md, Home ›
+  // PDF card drop); the drop overlay lets the drag through to a `data-file-drop` zone.
+  let dropDepth = $state(0)
+  const isFileDrag = (event: DragEvent) => !!event.dataTransfer?.types.includes('Files')
+  const dropZone = {
+    ondragenter(event: DragEvent) {
+      if (!isFileDrag(event)) return
+      event.preventDefault()
+      dropDepth += 1
+    },
+    ondragover(event: DragEvent) {
+      if (!isFileDrag(event)) return
+      event.preventDefault()
+      if (event.dataTransfer) event.dataTransfer.dropEffect = 'copy'
+    },
+    ondragleave() {
+      dropDepth = Math.max(0, dropDepth - 1)
+    },
+    ondrop(event: DragEvent) {
+      if (!isFileDrag(event)) return
+      // handled here: the window's drop handler leaves it alone
+      event.preventDefault()
+      dropDepth = 0
+      const category = homeCategories.find((entry) => entry.id === 'pdf')
+      const files = [...(event.dataTransfer?.files ?? [])]
+      if (category && files.length) void createNewFrom(category, files)
+    },
+  }
   /** the gallery a card's template count leads to */
   const libraryRoute = (id: HomeCard) =>
     galleryRoute(id === 'slides' ? 'presentation' : id === 'web' ? 'website' : undefined)
@@ -345,8 +373,11 @@
           <div class="create-surface">
             <a
               class="create-card {id}"
+              class:drop-target={id === 'pdf' && dropDepth > 0}
               href={newCardRoute(id)}
               data-kind={id}
+              data-file-drop={id === 'pdf' ? '' : undefined}
+              {...id === 'pdf' ? dropZone : {}}
               aria-label={t(`action_${id}`)}
               onclick={(event) => follow(event, () => createNew(category))}
               onpointerenter={() => prefetchEditor(kind, true)}

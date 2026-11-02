@@ -26,18 +26,12 @@
       "review": "Tinjau",
       "forms": "Formulir",
       "protect": "Lindungi",
-      "layout": "Tata Letak Halaman",
+      "pages": "Halaman",
       "edit": "Edit"
     },
     "groups": {
-      "tools": "Alat",
-      "zoom": "Zoom",
-      "edit": "Edit",
-      "sign": "Tanda Tangan",
       "create": "Buat",
       "markup": "Penandaan",
-      "find": "Cari",
-      "toPdf": "Ke PDF",
       "fromPdf": "Dari PDF",
       "ocr": "OCR",
       "extract": "Ekstrak",
@@ -54,34 +48,40 @@
       "decorate": "Header, footer & tanda air",
       "navigation": "Navigasi",
       "optimize": "Optimalkan",
-      "formScripts": "Skrip"
+      "formScripts": "Skrip",
+      "browse": "Telusuri",
+      "fillSign": "Isi dan tanda tangan",
+      "export": "Ekspor",
+      "search": "Cari",
+      "addRemove": "Tambah dan hapus",
+      "adjust": "Sesuaikan",
+      "layout": "Tata letak"
     },
     "home": {
       "hand": "Tangan",
       "select": "Pilih",
+      "zoom": "Zoom",
       "zoomIn": "Perbesar",
       "zoomOut": "Perkecil",
       "fitWidth": "Sesuaikan lebar",
       "fitPage": "Sesuaikan halaman",
       "actualSize": "Ukuran sebenarnya",
-      "edit": "Edit",
-      "editHint": "Edit teks dan gambar langsung di tempat",
-      "typeText": "Ketik Teks",
-      "quickSign": "QuickSign",
-      "combine": "Gabungkan",
-      "toWord": "Ke Word",
       "highlight": "Sorot",
-      "note": "Catatan",
-      "find": "Cari"
+      "comment": "Komentar",
+      "pen": "Pena",
+      "fill": "Isi",
+      "sign": "Tanda tangan",
+      "combine": "Gabung file",
+      "toWord": "Ke Word",
+      "search": "Cari"
     },
     "convert": {
-      "fromImages": "Dari gambar",
       "toWord": "Ke Word",
       "toExcel": "Ke Excel",
       "toPowerPoint": "Ke PowerPoint",
       "toImages": "Ke gambar",
       "toText": "Ke teks",
-      "ocr": "OCR",
+      "ocr": "Recognize text",
       "extractImages": "Ekstrak gambar",
       "extractText": "Ekstrak teks"
     },
@@ -90,7 +90,7 @@
       "underline": "Garis bawah",
       "strikeout": "Coret",
       "squiggly": "Garis bergelombang",
-      "note": "Catatan tempel",
+      "note": "Komentar",
       "textBox": "Kotak teks",
       "callout": "Balon teks",
       "rectangle": "Persegi panjang",
@@ -99,10 +99,10 @@
       "arrow": "Panah",
       "polygon": "Poligon",
       "polyline": "Garis bersambung",
-      "pencil": "Pensil",
+      "pencil": "Pena",
       "eraser": "Penghapus",
       "stamp": "Stempel",
-      "comments": "Komentar",
+      "comments": "Semua komentar",
       "stamps": {
         "approved": "Disetujui",
         "notApproved": "Tidak disetujui",
@@ -158,10 +158,39 @@
       "links": "Tautan",
       "attachments": "Lampiran",
       "compress": "Kompres",
-      "reverse": "Balik urutan halaman",
-      "pageSize": "Sesuaikan ke ukuran kertas",
+      "reverse": "Balik urutan",
+      "pageSize": "Ukuran halaman",
       "nup": "Halaman per lembar",
-      "splitGrid": "Pisahkan menjadi kisi"
+      "splitGrid": "Pisahkan menjadi kisi",
+      "batch": "Batch"
+    },
+    "more": "Tab lainnya",
+    "hints": {
+      "hand": "Jelajahi halaman.",
+      "select": "Pilih teks dan objek.",
+      "zoom": "Perbesar, perkecil, atau paskan halaman ke jendela.",
+      "highlight": "Sorot teks.",
+      "comment": "Tambahkan komentar pada halaman.",
+      "pen": "Gambar bebas pada halaman.",
+      "fill": "Ketik di kolom formulir atau di mana saja pada halaman.",
+      "sign": "Letakkan tanda tangan Anda pada halaman.",
+      "insert": "Sisipkan halaman dari file atau halaman kosong.",
+      "combine": "Buat PDF baru dari PDF, gambar, dokumen Office, dan file lainnya.",
+      "compress": "Perkecil ukuran file.",
+      "toWord": "Simpan salinan sebagai dokumen Word yang dapat diedit.",
+      "search": "Cari teks di PDF ini.",
+      "reverse": "Balik urutan halaman.",
+      "pageSize": "Sesuaikan skala halaman dengan ukuran kertas.",
+      "nup": "Cetak beberapa halaman pada setiap lembar.",
+      "splitGrid": "Bagi setiap halaman menjadi kisi halaman yang lebih kecil.",
+      "batch": "Terapkan alat halaman ke banyak PDF sekaligus.",
+      "ocr": "Buat teks pada halaman hasil pindai dapat dicari dan disalin.",
+      "delete": "Hapus halaman yang dipilih.",
+      "extract": "Simpan halaman yang dipilih sebagai PDF baru.",
+      "replace": "Ganti halaman dengan halaman dari PDF lain.",
+      "crop": "Pangkas tepi halaman.",
+      "split": "Pisahkan menjadi beberapa PDF.",
+      "rotate": "Putar halaman yang dipilih."
     }
   },
   "panels": {
@@ -193,7 +222,9 @@
     "working": "Memproses…",
     "loadingTextFont": "Memuat font teks…",
     "signed": "Ditandatangani",
-    "encrypted": "Dilindungi"
+    "encrypted": "Dilindungi",
+    "previousPage": "Halaman sebelumnya",
+    "nextPage": "Halaman berikutnya"
   },
   "dialogs": {
     "password": {
@@ -231,23 +262,10 @@
       "color": "Warna"
     },
     "insert": {
-      "title": "Sisipkan halaman",
-      "blank": "Halaman kosong",
-      "fromFile": "Dari file PDF",
-      "count": "Jumlah halaman",
       "size": "Ukuran halaman",
-      "sizeCurrent": "Sama dengan halaman saat ini",
-      "file": "File",
       "noFile": "Belum ada file dipilih",
       "sourcePages": "Halaman yang disisipkan",
-      "allPages": "Semua halaman",
-      "position": "Posisi",
-      "atStart": "Di awal",
-      "beforeCurrent": "Sebelum halaman {{page}}",
-      "afterCurrent": "Setelah halaman {{page}}",
-      "atEnd": "Di akhir",
-      "beforePage": "Sebelum halaman",
-      "submit": "Sisipkan"
+      "allPages": "Semua halaman"
     },
     "delete": {
       "title": "Hapus halaman",
@@ -586,7 +604,8 @@
       "height": "Tinggi",
       "lines": "Baris",
       "locked": "Terkunci"
-    }
+    },
+    "addText": "Tambah teks"
   },
   "pdfTextEditor": {
     "annotations": {
@@ -607,7 +626,7 @@
       "rotateAllLeft": "Putar semua halaman ke kiri",
       "insertBefore": "Sisipkan halaman kosong sebelumnya",
       "insertAfter": "Sisipkan halaman kosong sesudahnya",
-      "insertFile": "Sisipkan halaman dari file…",
+      "insertFile": "Sisipkan halaman…",
       "duplicate": "Duplikat",
       "extract": "Ekstrak…",
       "delete": "Hapus"
@@ -640,7 +659,7 @@
     "unnamedThread": "Komentar yang diimpor ini tidak memiliki ID permanen. Anda dapat membacanya di sini."
   },
   "find": {
-    "placeholder": "Cari di dokumen…",
+    "placeholder": "Cari di PDF ini…",
     "count": "{{current}} dari {{total}}",
     "none": "Tidak ada yang cocok",
     "prev": "Kecocokan sebelumnya",
@@ -845,14 +864,7 @@
     "download": "Unduh ZIP dan laporan"
   },
   "html": {
-    "title": "HTML ke PDF",
-    "help": "Konversi file HTML UTF-8 atau markup yang ditempel menjadi halaman gambar, dengan tata letak dasar, gaya teks, tabel, dan gambar PNG/JPEG tersemat tetap dipertahankan. Skrip dan sumber daya eksternal diabaikan. Teks pada hasil tidak dapat dipilih; jalankan OCR setelahnya jika perlu. Maksimal 5 MB dan 100 halaman.",
-    "choose": "Pilih file HTML…",
-    "source": "Sumber HTML",
-    "pageSize": "Ukuran halaman",
-    "margin": "Margin (pt)",
-    "convert": "Buat PDF",
-    "tooLarge": "Input HTML maksimal 5 MB"
+    "tooLarge": "Ukurannya melebihi 5 MB."
   },
   "convert": {
     "pageProgress": "Halaman {{page}} dari {{total}}",
@@ -904,5 +916,85 @@
     "headingOutline": "Judul",
     "subheadings": "Subjudul",
     "pageLabel": "Halaman {{page}}"
+  },
+  "ocrBar": {
+    "text": "PDF ini tampaknya hasil pindai, jadi teksnya belum dapat dicari atau disalin.",
+    "action": "Kenali teks"
+  },
+  "addFiles": {
+    "titleCreate": "Gabungkan file menjadi PDF",
+    "titleInsert": "Sisipkan halaman",
+    "addFiles": "Tambah file…",
+    "addBlank": "Tambah halaman kosong",
+    "emptyTitle": "Letakkan file di sini",
+    "emptyText": "atau pilih Tambah file. Anda dapat menggabungkan jenis berikut:",
+    "kinds": {
+      "pdf": "PDF",
+      "image": "Gambar",
+      "word": "Word",
+      "excel": "Excel",
+      "powerpoint": "PowerPoint",
+      "html": "HTML",
+      "markdown": "Markdown",
+      "blank": "Halaman kosong"
+    },
+    "pages_one": "{{count}} halaman",
+    "pages_other": "{{count}} halaman",
+    "pages_zero": "{{count}} halaman",
+    "pages_two": "{{count}} halaman",
+    "pages_few": "{{count}} halaman",
+    "pages_many": "{{count}} halaman",
+    "pagesLater": "Halaman dihitung setelah konversi",
+    "range": "Halaman",
+    "rangePlaceholder": "Semua halaman",
+    "rangeInvalid": "Masukkan nomor dan rentang halaman, seperti 1-3, 5",
+    "rangeOutside_one": "File ini memiliki {{count}} halaman",
+    "rangeOutside_other": "File ini memiliki {{count}} halaman",
+    "rangeOutside_zero": "File ini memiliki {{count}} halaman",
+    "rangeOutside_two": "File ini memiliki {{count}} halaman",
+    "rangeOutside_few": "File ini memiliki {{count}} halaman",
+    "rangeOutside_many": "File ini memiliki {{count}} halaman",
+    "password": "Kata sandi",
+    "passwordNeeded": "PDF ini dilindungi. Masukkan kata sandinya.",
+    "passwordWrong": "Kata sandi salah. Coba lagi.",
+    "thisDocument": "Dokumen ini",
+    "remove": "Hapus {{name}}",
+    "reorder": "Seret untuk mengubah urutan, atau tekan Alt+Panah atas atau Alt+Panah bawah",
+    "blankCount": "Jumlah halaman",
+    "blankSize": "Ukuran halaman",
+    "sizeCurrent": "Sama dengan halaman saat ini",
+    "sizeA4": "A4",
+    "sizeLetter": "Letter",
+    "pictures": "Gambar",
+    "imagePage": "Ukuran halaman",
+    "imageFit": "Sesuaikan dengan gambar",
+    "margin": "Margin (mm)",
+    "webPages": "HTML dan Markdown",
+    "paper": "Kertas",
+    "position": "Posisi",
+    "atStart": "Di awal",
+    "atEnd": "Di akhir",
+    "before": "Sebelum halaman",
+    "after": "Setelah halaman",
+    "total_one": "Total {{count}} halaman",
+    "total_other": "Total {{count}} halaman",
+    "total_zero": "Total {{count}} halaman",
+    "total_two": "Total {{count}} halaman",
+    "total_few": "Total {{count}} halaman",
+    "total_many": "Total {{count}} halaman",
+    "create": "Buat PDF",
+    "insert": "Sisipkan",
+    "skipped": "Tidak ditambahkan karena jenis file tidak didukung: {{names}}",
+    "converting": "Mengonversi {{name}} ({{index}} dari {{total}})",
+    "combinedName": "Gabungan",
+    "insertHere": "Sisipkan halaman di sini",
+    "error": {
+      "file": "Tidak dapat menambahkan {{name}}. {{reason}}",
+      "noOffice": "File Word, Excel, dan PowerPoint tidak dapat dikonversi di sini.",
+      "outside": "Rentang halaman melewati halaman terakhir.",
+      "unreadable": "File rusak atau bukan PDF.",
+      "password": "File dilindungi kata sandi: tambahkan melalui Sisipkan dan masukkan kata sandinya di sana.",
+      "empty": "Tidak ada halaman untuk ditambahkan."
+    }
   }
 }

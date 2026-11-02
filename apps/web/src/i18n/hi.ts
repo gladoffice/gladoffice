@@ -154,6 +154,10 @@ export default {
   openNamedFailed: '“{name}” नहीं खुल सका: {error}',
   openFailed: 'फ़ाइल नहीं खुल सकी: {error}',
   readFailed: '“{name}” पढ़ा नहीं जा सका: {error}',
+  convertToPdfUnsupported:
+    '“{name}” को PDF में नहीं बदला जा सकता: यह Word, Excel या PowerPoint फ़ाइल नहीं है।',
+  convertToPdfFailed: '“{name}” को PDF में नहीं बदला जा सका: {error}',
+  convertToPdfTimeout: '“{name}” को PDF में बदलने में बहुत ज़्यादा समय लगा।',
   storageUnavailable: 'ब्राउज़र स्टोरेज उपलब्ध नहीं है: {error}',
   languageSaveFailed: 'यह ब्राउज़र भाषा का चुनाव सहेजने की अनुमति नहीं देता।',
   recoveryAvailable: '“{name}” की एक लोकल रिकवरी कॉपी उपलब्ध है।',

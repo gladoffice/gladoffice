@@ -69,7 +69,10 @@ export async function independentlyReadPdfText(bytes: Uint8Array): Promise<strin
 
 /** PDF-space coordinates mapped into the outer page, including the island offset. */
 export async function pageCoordinates(frame: FrameLocator) {
-  await frame.getByRole('button', { name: 'Fit page', exact: true }).click()
+  const home = frame.getByTestId('tab-home')
+  if ((await home.getAttribute('aria-selected')) !== 'true') await home.click()
+  await frame.getByTestId('home-zoom').click()
+  await frame.getByTestId('zoom-fit-page').click()
   const box = (await frame.getByTestId('page-0').boundingBox())!
   const scale = box.width / 595
   return { x: (x: number) => box.x + x * scale, y: (y: number) => box.y + (842 - y) * scale }

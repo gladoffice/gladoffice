@@ -3,7 +3,7 @@ import '../engine/helpers/pdfium';
 import { fireEvent, screen, waitFor } from '@testing-library/dom';
 import { flushSync, mount, unmount } from 'svelte';
 import { afterEach, beforeEach, expect, it } from 'vitest';
-import LayoutTab from '@/app/components/ribbon/tabs/LayoutTab.svelte';
+import PagesTab from '@/app/components/ribbon/tabs/PagesTab.svelte';
 import Dialogs from '@/app/components/dialogs/Dialogs.svelte';
 import { documentStore } from '@/app/stores/documentStore';
 import { uiStore } from '@/app/stores/uiStore';
@@ -11,7 +11,7 @@ import { createBlankDocument } from '@/engine/pdfium/create';
 import { initI18n, changeLanguage } from '@/app/i18n';
 const mounted: ReturnType<typeof mount>[] = [];
 function setup() {
-  mounted.push(mount(LayoutTab, { target: document.body }));
+  mounted.push(mount(PagesTab, { target: document.body }));
   mounted.push(mount(Dialogs, { target: document.body }));
   flushSync();
 }

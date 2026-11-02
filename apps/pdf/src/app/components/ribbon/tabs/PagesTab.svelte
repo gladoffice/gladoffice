@@ -2,20 +2,26 @@
 <script lang="ts">
   import { t, watch } from '@/web-svelte/reactive';
   import {
+    ArrowDownUp,
     Bookmark,
     Crop,
     Droplets,
     FileOutput,
-    Hash,
+    Files,
+    Grid2x2,
     Heading,
+    LayoutGrid,
     Link,
+    ListOrdered,
     Minimize2,
     PaintBucket,
     Paperclip,
     Plus,
     Replace,
     RotateCw,
+    Scaling,
     Scissors,
+    Stamp,
     Trash2,
   } from 'lucide';
   import RibbonGroup from '../RibbonGroup.svelte';
@@ -25,7 +31,7 @@
   import { uiStore } from '@/app/stores/uiStore';
   import { viewStore } from '@/app/stores/viewStore';
   import { isOwnerUnlocked, readPermissions } from '@/engine/pdfium/security';
-  import { allPages, pageActions, targetPages } from '@/app/document/pageActions';
+  import { pageActions, rotateEntries } from '@/app/document/pageActions';
 
   const document = watch(documentStore);
   const ui = watch(uiStore);
@@ -46,17 +52,19 @@
   const d = $derived(!hasDoc);
 </script>
 
-<RibbonGroup label={t('ribbon.groups.pages')}>
+<RibbonGroup label={t('ribbon.groups.addRemove')} icon={Plus}>
   <RibbonButton
     icon={Plus}
     label={t('ribbon.layout.insert')}
+    hint={t('ribbon.hints.insert')}
     disabled={d}
-    onclick={() => openDialog('insertPages')}
+    onclick={() => openDialog('addFiles', { mode: 'insert' })}
     testId="layout-insert"
   />
   <RibbonButton
     icon={Trash2}
     label={t('ribbon.layout.delete')}
+    hint={t('ribbon.hints.delete')}
     disabled={d || pageCount <= 1}
     onclick={() => openDialog('deletePages')}
     testId="layout-delete"
@@ -64,48 +72,31 @@
   <RibbonButton
     icon={FileOutput}
     label={t('ribbon.layout.extract')}
+    hint={t('ribbon.hints.extract')}
     disabled={d}
     onclick={() => openDialog('extractPages')}
   />
   <RibbonButton
     icon={Replace}
     label={t('ribbon.layout.replace')}
+    hint={t('ribbon.hints.replace')}
     disabled={d}
     onclick={() => openDialog('replacePages')}
   />
+</RibbonGroup>
+<RibbonGroup label={t('ribbon.groups.adjust')} icon={RotateCw}>
   <RibbonMenuButton
     icon={RotateCw}
     label={t('ribbon.layout.rotate')}
+    hint={t('ribbon.hints.rotate')}
     disabled={d}
     testId="layout-rotate"
-    entries={[
-      {
-        label: t('layout.menu.rotateRight'),
-        onSelect: () => void pageActions.rotate(targetPages(), 1),
-        testId: 'rotate-right',
-      },
-      {
-        label: t('layout.menu.rotateLeft'),
-        onSelect: () => void pageActions.rotate(targetPages(), -1),
-      },
-      {
-        label: t('layout.menu.rotate180'),
-        onSelect: () => void pageActions.rotate(targetPages(), 2),
-      },
-      'separator',
-      {
-        label: t('layout.menu.rotateAllRight'),
-        onSelect: () => void pageActions.rotate(allPages(), 1),
-      },
-      {
-        label: t('layout.menu.rotateAllLeft'),
-        onSelect: () => void pageActions.rotate(allPages(), -1),
-      },
-    ]}
+    entries={rotateEntries()}
   />
   <RibbonButton
     icon={Crop}
     label={t('ribbon.layout.crop')}
+    hint={t('ribbon.hints.crop')}
     disabled={d}
     active={tool === 'crop'}
     onclick={() => openDialog('crop')}
@@ -113,41 +104,46 @@
   <RibbonButton
     icon={Scissors}
     label={t('ribbon.layout.split')}
+    hint={t('ribbon.hints.split')}
     disabled={d || pageCount <= 1}
     onclick={() => openDialog('split')}
   />
-</RibbonGroup>
-<RibbonGroup label={t('ribbon.groups.pages')}>
   <RibbonButton
-    icon={RotateCw}
+    icon={ArrowDownUp}
     label={t('ribbon.layout.reverse')}
+    hint={t('ribbon.hints.reverse')}
     disabled={!canModify || pageCount < 2}
     onclick={() => void pageActions.reverse()}
     testId="layout-reverse"
   />
+</RibbonGroup>
+<RibbonGroup label={t('ribbon.groups.layout')} icon={LayoutGrid}>
   <RibbonButton
-    icon={Crop}
+    icon={Scaling}
     label={t('ribbon.layout.pageSize')}
+    hint={t('ribbon.hints.pageSize')}
     disabled={!canModify}
     onclick={() => openDialog('pageSize')}
     testId="layout-page-size"
   />
   <RibbonButton
-    icon={FileOutput}
+    icon={LayoutGrid}
     label={t('ribbon.layout.nup')}
+    hint={t('ribbon.hints.nup')}
     disabled={!canCopy}
     onclick={() => openDialog('nup')}
     testId="layout-nup"
   />
   <RibbonButton
-    icon={Scissors}
+    icon={Grid2x2}
     label={t('ribbon.layout.splitGrid')}
+    hint={t('ribbon.hints.splitGrid')}
     disabled={!canCopy}
     onclick={() => openDialog('splitGrid')}
     testId="layout-split-grid"
   />
 </RibbonGroup>
-<RibbonGroup label={t('ribbon.groups.decorate')}>
+<RibbonGroup label={t('ribbon.groups.decorate')} icon={Heading}>
   <RibbonButton
     icon={Heading}
     label={t('ribbon.layout.headerFooter')}
@@ -155,14 +151,14 @@
     onclick={() => openDialog('headerFooter')}
   />
   <RibbonButton
-    icon={Hash}
+    icon={Stamp}
     label={t('bates.title')}
     disabled={d}
     onclick={() => openDialog('bates')}
     testId="layout-bates"
   />
   <RibbonButton
-    icon={Hash}
+    icon={ListOrdered}
     label={t('ribbon.layout.pageNumbers')}
     disabled={d}
     onclick={() => openDialog('pageNumbers')}
@@ -180,7 +176,7 @@
     onclick={() => openDialog('background')}
   />
 </RibbonGroup>
-<RibbonGroup label={t('ribbon.groups.navigation')}>
+<RibbonGroup label={t('ribbon.groups.navigation')} icon={Bookmark}>
   <RibbonButton
     icon={Bookmark}
     label={t('ribbon.layout.bookmarks')}
@@ -192,6 +188,7 @@
     icon={Link}
     label={t('ribbon.layout.links')}
     hint={t('layout.linkHint')}
+    testId="layout-links"
     disabled={d}
     active={tool === 'link'}
     onclick={() => setTool(tool === 'link' ? 'hand' : 'link')}
@@ -204,11 +201,19 @@
     onclick={() => setLeftPanel('attachments')}
   />
 </RibbonGroup>
-<RibbonGroup label={t('ribbon.groups.optimize')}>
+<RibbonGroup label={t('ribbon.groups.optimize')} icon={Minimize2}>
   <RibbonButton
     icon={Minimize2}
     label={t('ribbon.layout.compress')}
+    hint={t('ribbon.hints.compress')}
     disabled={d}
     onclick={() => openDialog('compress')}
+  />
+  <RibbonButton
+    icon={Files}
+    label={t('ribbon.layout.batch')}
+    hint={t('ribbon.hints.batch')}
+    onclick={() => openDialog('batch')}
+    testId="convert-batch"
   />
 </RibbonGroup>
