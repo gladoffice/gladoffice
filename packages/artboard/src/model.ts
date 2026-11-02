@@ -25,7 +25,7 @@ export {
 export { createMedia, mediaExtension, MEDIA_TYPES } from './media/media'
 export { withPageNumber } from './text/field'
 export { connectionSites, connectorBox, connectorEnds } from './utils/connectors'
-export { ADJUSTABLE } from './data/adjust'
+export { ADJUSTABLE, adjustmentsOf, ROUNDED_RECT_ADJ, roundedRectRadius } from './data/adjust'
 export { masterGraphicsFor, propagateMasters } from './masters/masters'
 export { sectionRanges } from './sections/sections'
 export { NUMBER_STYLES } from './text/list'

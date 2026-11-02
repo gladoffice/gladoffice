@@ -3,6 +3,7 @@
 // with auto layout, and its ground, the shape or picture behind it whose look the editor
 // shows as the frame's. Pure.
 import type { CanvasElement, GroupElement, ImageElement, ShapeElement } from '../../types'
+import { roundedRectRadius } from '../../data/adjust'
 
 export type Ground = ShapeElement | ImageElement
 
@@ -35,8 +36,6 @@ export function groundOf(frame: GroupElement): Ground | null {
 }
 
 const ROUNDED = 'rounded-rect'
-/** the rounded rectangle's default corner (PowerPoint's roundRect `adj`) */
-const DEFAULT_ADJ = 16667
 
 /** the ground's corner radius in px; null where it is not a plain or rounded rectangle */
 export function cornerRadiusOf(g: Ground): number | null {
@@ -44,8 +43,7 @@ export function cornerRadiusOf(g: Ground): number | null {
   if (g.path) return null
   if (g.shapeId === 'rect') return 0
   if (g.shapeId !== ROUNDED) return null
-  const adj = g.adjust?.adj ?? DEFAULT_ADJ
-  return Math.round((Math.min(g.width, g.height) * adj) / 100000)
+  return Math.round(roundedRectRadius(g.width, g.height, g))
 }
 
 /** sets the ground's corner radius (px) on a draft: a rectangle at 0, else a rounded one */

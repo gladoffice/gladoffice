@@ -5,6 +5,7 @@
 // notes. Anything it cannot write is named in the notice.
 import {
   ADJUSTABLE,
+  adjustmentsOf,
   connectorEnds,
   drawnToneColor,
   cropGeometry,
@@ -282,9 +283,10 @@ function presetFor(
   shapeId: string,
   adjust?: Record<string, number>,
 ): { kind: string; adjustments?: Record<string, number> } | undefined {
-  const adjustable = adjust ? ADJUSTABLE[shapeId] : undefined
-  return adjustable
-    ? { kind: adjustable.preset, adjustments: { ...adjustable.defaults, ...adjust } }
+  // a plain rounded rectangle saves as the corners it draws (adjust.ts, `plain`)
+  const adjustable = ADJUSTABLE[shapeId]
+  return adjustable && (adjust || adjustable.plain)
+    ? { kind: adjustable.preset, adjustments: adjustmentsOf(shapeId, adjust)! }
     : (PRESETS[shapeId] ?? presetOf(shapeId))
 }
 

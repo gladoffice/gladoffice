@@ -3,6 +3,7 @@
 // marks on the runs, tape strips, a route's follower, a sheen band, a hover fill and the
 // hand-drawn boil's filters. Each is drawn in its final state, so static exports show it;
 // the player moves it as a part of its step.
+import { roundedRectRadius } from '../data/adjust'
 import { shapeGeometry } from '../data/shapes'
 import type { CanvasElement, ElementAnimation, ShapeElement, TextElement, TextParagraph } from '../types'
 import { connectorPath } from '../utils/connectors'
@@ -310,7 +311,7 @@ function shapeOutline(s: ShapeElement): FillOutline | null {
     if (s.shapeId === 'rect') return {}
     if (s.shapeId === 'pill') return { radius: '9999px' }
     if (s.shapeId === 'circle') return { radius: '50%' }
-    if (s.shapeId === 'rounded-rect') return { radius: '12%' }
+    if (s.shapeId === 'rounded-rect') return { radius: `${Math.round(roundedRectRadius(s.width, s.height) * 100) / 100}px` }
   }
   // a flipped outline that is not symmetric would need the flip: the box, as before
   if (s.flipH || s.flipV) return {}
