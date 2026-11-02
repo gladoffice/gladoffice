@@ -378,6 +378,7 @@
       "dependencies": {
         "@chenglou/pretext": "1.0.0",
         "@gladoffice/ai-web": "*",
+        "@gladoffice/cutout": "*",
         "@gladoffice/docs": "*",
         "@gladoffice/docx-engine": "*",
         "@gladoffice/fonts": "*",
