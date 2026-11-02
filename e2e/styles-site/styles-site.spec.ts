@@ -1605,11 +1605,11 @@ test("the calendar lists the occasions of a month and makes one the site's choic
     .locator('.calendar-layout')
     .evaluate((el) => el.getBoundingClientRect().top)
   expect(layoutTop - barBottom).toBeLessThan(4)
-  // the month's header: This month, previous, the title centred, next
+  // the month's header: previous, the title, next, then This month (owner, 2026-11-02)
   const monthBar = page.locator('.calendar-bar')
-  await expect(monthBar.locator(':scope > button').first()).toHaveText('This month')
+  await expect(monthBar.locator(':scope > button').last()).toHaveText('This month')
   const xs = await Promise.all(
-    ['.calendar-this-month', '.calendar-previous', '.calendar-heading', '.calendar-next'].map(
+    ['.calendar-previous', '.calendar-heading', '.calendar-next', '.calendar-this-month'].map(
       async (sel) => (await monthBar.locator(sel).boundingBox())!.x,
     ),
   )
@@ -1683,6 +1683,14 @@ test("the calendar lists the occasions of a month and makes one the site's choic
   await expect(
     block.getByRole('button', { name: /^Back to today’s template “Easter”/ }),
   ).toBeVisible()
+  // the change actions in the row of Template in use: to its right, or on a line above it
+  // when the card is too narrow for both
+  const label = await block.locator('.day-in-use .day-label').boundingBox()
+  for (const action of await block.locator('.day-in-use .day-changes button').all()) {
+    const box = (await action.boundingBox())!
+    expect(box.x >= label!.x + label!.width - 1 || box.y + box.height <= label!.y + 1).toBe(true)
+  }
+  await expect(block.locator('.day-in-use .day-changes button')).toHaveCount(2)
   // the choice holds on Home
   await page.goto('/styles/?today=2026-04-05')
   await expect(page.locator('html')).toHaveAttribute('data-today', chosen!)
