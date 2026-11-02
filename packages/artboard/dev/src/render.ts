@@ -54,6 +54,12 @@ declare global {
       opts?: { roles?: boolean; deco?: boolean },
     ) => Promise<void>
     __measure: () => MeasureItem[]
+    /**
+     * every text's drawn box ([x, y, width, height]) and the ink of each of its lines (the
+     * glyphs' own outlines: [top, bottom, left, right]), page px, on the page rendered by
+     * __renderPage (tools/no-negative-text-gap.mjs)
+     */
+    __inkBoxes: () => Record<string, { box: [number, number, number, number]; lines: [number, number, number, number][] }>
     /** the in-app design_check on a template (docs/spec/agent-editors.md, Design critic) */
     __critique: (
       t: Template,
@@ -273,6 +279,77 @@ window.__measure = () => {
       r.top > pageBox.bottom
     )
       out.push({ id: node.dataset.elId!, kind: 'offpage', detail: 'entirely outside the page' })
+  }
+  return out
+}
+
+window.__inkBoxes = () => {
+  type Ink = [number, number, number, number]
+  const out: Record<string, { box: Ink; lines: Ink[] }> = {}
+  const pageBox = document.getElementById('artboard-page')!.getBoundingClientRect()
+  const ctx = document.createElement('canvas').getContext('2d')!
+  const fonts = new Map<Element, { font: string; upper: boolean; lower: boolean; ascent: number }>()
+  const fontOf = (holder: Element) => {
+    let f = fonts.get(holder)
+    if (!f) {
+      const cs = getComputedStyle(holder)
+      const font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`
+      ctx.font = font
+      f = {
+        font,
+        upper: cs.textTransform === 'uppercase',
+        lower: cs.textTransform === 'lowercase',
+        // a character's inline box starts the font's ascent above its baseline
+        ascent: ctx.measureText('x').fontBoundingBoxAscent,
+      }
+      fonts.set(holder, f)
+    }
+    return f
+  }
+  for (const node of document.querySelectorAll<HTMLElement>('#artboard-page [data-el-type="text"]')) {
+    const r = node.getBoundingClientRect()
+    // a line: the characters that share a baseline (inline boxes of lines set tighter than
+    // their font overlap, baselines do not)
+    const lines: { baseline: number; ink: Ink }[] = []
+    const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT)
+    const range = document.createRange()
+    for (let t = walker.nextNode() as Text | null; t; t = walker.nextNode() as Text | null) {
+      const f = fontOf(t.parentElement!)
+      ctx.font = f.font
+      let at = 0
+      for (const ch of Array.from(t.data)) {
+        const len = ch.length
+        if (ch.trim()) {
+          range.setStart(t, at)
+          range.setEnd(t, at + len)
+          const cr = range.getBoundingClientRect()
+          if (cr.height > 0) {
+            const m = ctx.measureText(f.upper ? ch.toUpperCase() : f.lower ? ch.toLowerCase() : ch)
+            const baseline = cr.top + f.ascent
+            const ink: Ink = [
+              baseline - m.actualBoundingBoxAscent - pageBox.top,
+              baseline + m.actualBoundingBoxDescent - pageBox.top,
+              cr.left - m.actualBoundingBoxLeft - pageBox.left,
+              cr.left + m.actualBoundingBoxRight - pageBox.left,
+            ]
+            const line = lines.find((l) => Math.abs(l.baseline - baseline) < 0.3 * cr.height)
+            if (!line) lines.push({ baseline, ink })
+            else
+              line.ink = [
+                Math.min(line.ink[0], ink[0]),
+                Math.max(line.ink[1], ink[1]),
+                Math.min(line.ink[2], ink[2]),
+                Math.max(line.ink[3], ink[3]),
+              ]
+          }
+        }
+        at += len
+      }
+    }
+    out[node.dataset.elId!] = {
+      box: [r.left - pageBox.left, r.top - pageBox.top, r.width, r.height],
+      lines: lines.map((l) => l.ink),
+    }
   }
   return out
 }

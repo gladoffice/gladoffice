@@ -15,6 +15,7 @@ import type {
 import { arrivalQuery } from './arrive'
 import { EFFECTS } from './effects/index'
 import { carveFrame } from './effects/carve'
+import { zoomCopies } from './effects/infinite-zoom'
 import { TRANSITIONS } from './effects/transitions'
 import { BATCH3_TRANSITIONS, CT_BOX, formOf } from './effects/transitions-b3'
 import { frameAt, isRest, withEnds } from './frame'
@@ -247,20 +248,23 @@ describe('infinite-zoom', () => {
     const t = buildTimeline(page([el()]), CTX)
     const s = t.loops![0]!
     expect(s.kind).toBe('loop')
-    // copies until they are under 2 % of the box: ratio 3 gives 4
-    expect(s.pieces!.length).toBe(4)
-    for (const p of s.pieces!)
-      expect([p.look, p.x, p.y, p.w, p.h]).toEqual(['ghost', 0, 0, 800, 600])
-    const f = withEnds(s.kf!)
-    // scales by ratio^p: halfway √3, at the end 3, clipped to its own box
+    // a picture zooms inside its frame (2.4, Inside the frame): its box never scales
+    expect(s.kf ?? []).toEqual([])
+    expect(s.pieces ?? []).toEqual([])
+    const part = (name: string) => withEnds(s.parts!.find((p) => p.part === name)!.kf)
+    // copies until they are under 2 % of the box: ratio 3 gives 4, drawn in the frame
+    expect(s.parts!.map((p) => p.part)).toEqual(['picture', 'copy-1', 'copy-2', 'copy-3', 'copy-4'])
+    expect(zoomCopies({ ratio: 3 })).toBe(4)
+    const f = part('picture')
+    // scales by ratio^p: halfway √3, at the end 3; the frame clips it, no clip of its own
     expect(r2(frameAt(f, 0.5).scale)).toBe(1.73)
     expect(r2(f.at(-1)!.scale)).toBe(3)
+    expect(f.every((k) => k.inset === undefined)).toBe(true)
     // the focus stays put: translate = (focus − centre)(1 − scale) in % of the box
     expect(r2(f.at(-1)!.yp)).toBe(r2((40 - 50) * (1 - 3)))
-    expect(f.at(-1)!.inset!.map(r2)).toEqual([26.67, 33.33, 40, 33.33])
-    // the first copy ends exactly where the element started; the next copy where the first did
-    const first = withEnds(s.pieces![0]!.kf)
-    const second = withEnds(s.pieces![1]!.kf)
+    // the first copy ends exactly where the picture started; the next copy where the first did
+    const first = part('copy-1')
+    const second = part('copy-2')
     expect(r2(first.at(-1)!.scale)).toBe(1)
     expect(r2(first.at(-1)!.xp)).toBe(0)
     expect(r2(first.at(-1)!.yp)).toBe(0)
@@ -269,9 +273,26 @@ describe('infinite-zoom', () => {
     // a loop: at rest at its start, the same frame each period
     expect(isRest(f[0]!)).toBe(true)
     const loopStart = 0
-    expect(at(el(), loopStart + 2000)).toEqual(at(el(), loopStart + 10000))
+    const partAt = (ms: number) => samplePage(page([el()]), ms, CTX).get('p@picture')
+    expect(partAt(loopStart + 2000)).toEqual(partAt(loopStart + 10000))
+    expect(at(el(), 2000).scale ?? 1).toBe(1)
     expect(EFFECTS['infinite-zoom']!.reduced).toBe('none')
     expect(EFFECTS['infinite-zoom']!.pptx).toBeNull()
+  })
+
+  it('on anything but a picture the element zooms, clipped to its box, through ghost copies', () => {
+    const group = picture(
+      { effect: 'infinite-zoom', trigger: 'loop', duration: 8000, params: { fy: 40 } },
+      { type: 'shape' } as Partial<CanvasElement>,
+    )
+    const s = buildTimeline(page([group]), CTX).loops![0]!
+    expect(s.parts ?? []).toEqual([])
+    expect(s.pieces!.length).toBe(4)
+    for (const p of s.pieces!)
+      expect([p.look, p.x, p.y, p.w, p.h]).toEqual(['ghost', 0, 0, 800, 600])
+    const f = withEnds(s.kf!)
+    expect(r2(f.at(-1)!.scale)).toBe(3)
+    expect(f.at(-1)!.inset!.map(r2)).toEqual([26.67, 33.33, 40, 33.33])
   })
 })
 
@@ -369,7 +390,9 @@ describe('mesh-drift', () => {
   it('mesh-drift is at rest at the start of each period and never shows an edge', () => {
     const el = picture({ effect: 'mesh-drift', trigger: 'loop', duration: 18000 })
     const s = buildTimeline(page([el]), CTX).loops![0]!
-    const f = withEnds(s.kf!)
+    // on a picture it is the picture inside its frame that drifts (2.4, Inside the frame)
+    expect(s.kf ?? []).toEqual([])
+    const f = withEnds(s.parts!.find((p) => p.part === 'picture')!.kf)
     expect(isRest(f[0]!)).toBe(true)
     expect(isRest(f.at(-1)!)).toBe(true)
     for (let i = 0; i <= 36; i++) {
@@ -377,14 +400,20 @@ describe('mesh-drift', () => {
       const sc = k.scale ?? 1
       expect(sc).toBeLessThanOrEqual(1.12 + 1e-9)
       expect(Math.abs(k.hue ?? 0)).toBeLessThanOrEqual(8 + 1e-9)
-      // the scaled picture still covers its box: the pan within what the zoom adds
+      // the scaled picture still covers its frame: the pan within what the zoom adds
       const most = ((sc - 1) / 2) * 100 + 1e-6
       expect(Math.abs(k.xp ?? 0)).toBeLessThanOrEqual(most)
       expect(Math.abs(k.yp ?? 0)).toBeLessThanOrEqual(most)
-      for (const n of k.inset ?? [0, 0, 0, 0]) expect(n).toBeGreaterThanOrEqual(-1e-6)
+      expect(k.inset).toBeUndefined()
     }
     // halfway it has drifted
     expect(frameAt(f, 0.5).scale).toBeGreaterThan(1.1)
+    // on a shape the element drifts, clipped to its own box
+    const shape = picture({ effect: 'mesh-drift', trigger: 'loop', duration: 18000 }, {
+      type: 'shape',
+    } as Partial<CanvasElement>)
+    const g = withEnds(buildTimeline(page([shape]), CTX).loops![0]!.kf!)
+    for (const n of frameAt(g, 0.5).inset!) expect(n).toBeGreaterThanOrEqual(-1e-6)
     expect(EFFECTS['mesh-drift']!.reduced).toBe('none')
   })
 })

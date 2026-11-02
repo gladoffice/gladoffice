@@ -369,7 +369,7 @@ describe("parallax never shows a picture's edge", () => {
     }
   })
 
-  it('scroll parallax moves by depth over the section and keeps far pictures in their frame', () => {
+  it('scroll parallax moves by depth over the section and pans far pictures inside their frame', () => {
     const W = 1440
     const ground = {
       ...createImage({ x: 0, y: 0, width: W, height: 800 }),
@@ -380,23 +380,31 @@ describe("parallax never shows a picture's edge", () => {
       role: 'section' as const,
     }
     const p = page([section, ground])
-    const at = (progress: number) =>
-      samplePage(p, 0, { width: W, height: 3000, scroll: () => progress }).get(ground.id)!
+    const sample = (progress: number) =>
+      samplePage(p, 0, { width: W, height: 3000, scroll: () => progress })
+    // the picture pans inside its frame (2.4, Inside the frame): its box never moves or scales
+    const at = (progress: number) => sample(progress).get(`${ground.id}@picture`)!
+    for (const q of [0, 0.5, 1]) {
+      const box = sample(q).get(ground.id)!
+      expect([box.x ?? 0, box.y ?? 0, box.scale ?? 1, box.inset]).toEqual([0, 0, 1, undefined])
+    }
     // a ground picture (depth −1, × 0.3) moves 36 px over its section's passage, lagging
-    expect(at(0).y).toBeCloseTo(-18, 6)
-    expect(at(0.5).y).toBeCloseTo(0, 6)
-    expect(at(1).y).toBeCloseTo(18, 6)
+    const px = (f: { yp?: number }) => ((f.yp ?? 0) / 100) * 800
+    expect(px(at(0))).toBeCloseTo(-18, 6)
+    expect(px(at(0.5))).toBeCloseTo(0, 6)
+    expect(px(at(1))).toBeCloseTo(18, 6)
     expect(buildTimeline(p, { width: W, height: 3000, seed: '' }).scroll![0]!.range).toEqual({
       top: 0,
       height: 800,
     })
     for (let i = 0; i <= 20; i++) {
       const f = at(i / 20)
-      const v = visible(ground, f)
-      expect(Math.min(...f.inset!)).toBeGreaterThanOrEqual(0)
-      // the visible part is the frame within a pixel
-      expect(Math.abs(v.top)).toBeLessThan(1)
-      expect(Math.abs(v.bottom - 800)).toBeLessThan(1)
+      expect(f.inset).toBeUndefined()
+      // scaled about its centre and moved, the picture still covers its whole frame
+      const s = f.scale ?? 1
+      const y = px(f)
+      expect(400 + y - (s * 800) / 2).toBeLessThanOrEqual(1e-6)
+      expect(400 + y + (s * 800) / 2).toBeGreaterThanOrEqual(800 - 1e-6)
     }
   })
 })

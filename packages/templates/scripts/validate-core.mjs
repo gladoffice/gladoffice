@@ -12,7 +12,7 @@
  * validate-rules.mjs (no Node APIs, shared with the browser); this module adds the
  * catalog read from the sources and the template-asset checks.
  */
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
 import { ASSET_LIMITS, checkAsset, loadAssets } from './assets-core.mjs'
@@ -81,7 +81,15 @@ export function loadCatalog() {
     // what it is made for (template-semantics.md, Uses)
     USES: new Set(readUses().map((u) => u.id)),
     ASSETS: loadAssets(),
+    // the pulled-up texts measured apart (tools/no-negative-text-gap.mjs)
+    TEXT_GAPS_MEASURED: readTextGaps(),
   }
+}
+
+function readTextGaps() {
+  const file = join(here, '..', 'reports', 'text-gaps-measured.json')
+  const record = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : {}
+  return new Map(Object.entries(record).map(([id, keys]) => [id, new Set(keys)]))
 }
 
 /**

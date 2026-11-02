@@ -10,6 +10,7 @@
  */
 import { SCRIPTS, scriptRuns } from '../../fonts/src/scripts.mjs'
 import { fullWidthFindings } from '../tools/fill-full-width-core.mjs'
+import { textOverlapFindings } from '../tools/no-negative-text-gap-core.mjs'
 
 const COLOR_RE = /^(#[0-9a-fA-F]{3,8}|rgba?\([\d.,\s%]+\)|transparent)$/
 const CAPS = new Set(['none', 'arrow', 'triangle', 'circle', 'square', 'bar'])
@@ -1599,6 +1600,14 @@ export function validatePages(
       warnings.push({
         code: 'full-width-fixed',
         message: `page ${f.page}#${f.id}: as wide as the design but fixed in an auto-layout column, so it stops short on a wide screen; make it fill (tools/fill-full-width.mjs)`,
+      })
+  // a text never covers the text above it (docs/spec/auto-layout.md, No negative text gaps):
+  // templates only, where the measured record is in the catalogue
+  if (cat.TEXT_GAPS_MEASURED && (t.category === 'website' || t.category === 'mobile-app'))
+    for (const f of textOverlapFindings(t, cat.TEXT_GAPS_MEASURED.get(t.id)))
+      warnings.push({
+        code: 'text-overlaps-previous',
+        message: `page ${f.page}#${f.id}: pulled ${-f.margin} px up into the text above it (${f.prev}), its ink may cover that text; run node tools/no-negative-text-gap.mjs ${t.id} --write`,
       })
   return { errors, warnings }
 }

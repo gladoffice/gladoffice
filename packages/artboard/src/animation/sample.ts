@@ -161,8 +161,8 @@ export function sampleTimeline(
       push(s, stepFrame({ ...s, kf: p.kf, ease: p.ease, curve: p.curve }, local), key)
     }
   }
-  // a part waits at its first frame until its step plays
-  const started = new Set(runs.map((r) => r.s))
+  // a part waits at its first frame until its step plays (a scroll step's follows the scroll)
+  const started = new Set([...runs.map((r) => r.s), ...(timeline.scroll ?? [])])
   for (const s of all) if (!started.has(s)) parts(s, -1)
   for (const { s, at } of runs) {
     if (s.kind === 'media') continue
@@ -208,7 +208,9 @@ export function sampleTimeline(
   }
   for (const s of timeline.scroll ?? []) {
     const p = Math.min(1, Math.max(0, opts.scroll && s.range ? opts.scroll(s.range) : 0.5))
-    push(s, stepFrame(s, p * s.duration))
+    if (s.kf) push(s, stepFrame(s, p * s.duration))
+    // a far picture's parallax pans its picture part (2.4, Inside the frame)
+    parts(s, p * s.duration)
   }
   // the scroll module's steps and pins (docs/spec/motion.md, 9.11): moves add to the rest
   const view = opts.view

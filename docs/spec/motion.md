@@ -445,15 +445,33 @@ order (the first word is the rightmost).
 | `crash-zoom` · H             | camera           | A fast 3-step zoom onto a face or object, with motion blur, hold, release                                                    | `target` element or focus, `to` 2.2, `on-threes`, 450 + hold 800                          | Memes, reaction pictures, livestream                | page transform + blur · M                               | zoom (static at end)                                                | exact                                   |
 | `deep-fry` · H               | loop             | Saturation and contrast pulse, JPEG-ish block jitter at 8 fps                                                                | `pulse` 2 Hz, `jitter` 2 px                                                               | Deep-fried memes                                    | filter + transform steps · M                            | static                                                              | exact                                   |
 
-**Inside the frame** (owner decision, 2026-11-02): a zoom or pan of a picture (`ken-burns`,
-`hover-zoom`) moves the picture inside its own frame, which clips it; the picture's box never
-scales or moves, so it never reaches past its section or shows its edges while the page
-scrolls. The picture is `[data-motion-part="picture"]` inside the frame's `[data-image-clip]`
-(`ImageBody`, the same on the canvas, in Present and in every export); the effect's frames
-are that part's (`parts.picture`). On any other element the effect scales the element,
-clipped to its own box, as before. Acceptance (`animation/batch1b.test.ts`, `batch1.test.ts`):
+**Inside the frame** (owner decisions, 2026-11-02): a zoom or pan of a picture (`ken-burns`,
+`hover-zoom`, `infinite-zoom`, `mesh-drift`, and `scroll-parallax` on a far picture) moves the
+picture inside its own frame, which clips it; the picture's box never scales or moves, so it
+never reaches past its section, covers its neighbours or shows its edges while the page
+scrolls, and two such effects on one picture (an infinite zoom and a parallax on a hero) can
+no longer undo each other's clip. The picture is `[data-motion-part="picture"]` inside the
+frame's `[data-image-clip]` (`ImageBody`, the same on the canvas, in Present and in every
+export); the effect's frames are that part's (`parts.picture`), with no clip of their own. An
+infinite zoom's nested copies of a picture are parts in the same frame (`copy-1` … `copy-n`,
+drawn by `ImageBody` at opacity 0 until the loop plays), not copies of the element beside it,
+so they follow the frame at every width. A far picture's parallax pans the part by the
+offset in % of its box, scaled about its centre by `1 + 2 × |offset| / height` so the frame
+stays covered (`depth.ts` `panInFrame`); it adds to whatever else moves the part. On any other
+element the effect scales or moves the element, clipped to its own box, as before (an infinite
+zoom on a group of nested pictures keeps its `ghost` copies). The page camera's moves
+(`drift`, `push-in`, `pull-out`, the `parallax-push` transition) and `crash-zoom` move the
+page's layers, not a picture in its frame, and stay as they are (owner, 2026-11-02, for
+`crash-zoom`). Acceptance (`animation/batch1b.test.ts`, `batch1.test.ts`,
+`batch3-app.test.ts`, `motion.test.ts`, `review2.test.ts`, `export/html/flow.test.ts`):
 `masks and pictures sample their look` (Ken Burns on the picture part, its box at rest),
-`hover effects are at rest until hovered` (the picture part zooms, its box stays).
+`hover effects are at rest until hovered` (the picture part zooms, its box stays),
+`infinite-zoom loops seamlessly through nested copies` (the picture and its copies are
+parts, the box never scales), `on anything but a picture the element zooms, clipped to its box,
+through ghost copies`, `mesh-drift is at rest at the start of each period and never shows an
+edge`, `scroll parallax moves by depth over the section and pans far pictures inside their
+frame`, `adds to the entrance instead of being replaced by it (or replacing it)`, `an infinite
+zoom's copies are drawn inside the picture's frame, hidden until it plays`.
 
 **A fading picture fades to its section's colour** (owner decision, 2026-11-02): in the web
 export a picture that is a section's ground and fades with the scroll (`scroll-fade`, or any
@@ -1397,7 +1415,8 @@ the depths are 5.2's, times `strength` 0.3 (ground −1 → −0.3, large pictur
 −0.15, cut-out +0.4 → +0.12, ornament ±0.2 → ±0.06). Progress runs from 0 when the band
 (the `role: section` element holding the element's centre, else its own box) enters at
 the viewport's bottom to 1 when it leaves at the top. Far pictures pan inside their frame
-(5.2, "Frames stay full") instead of being 1.1 × their frame. In exported HTML, a fine
+(5.2, "Frames stay full"; their picture part moves, the box stays: 2.4, Inside the frame)
+instead of being 1.1 × their frame. In exported HTML, a fine
 pointer and scroll-driven animations get a `ViewTimeline` on an unscaled, hidden
 stand-in for the band (the page itself is scaled to the window); elsewhere one scroll
 read a frame sets the animations' time (touch: half the move). Reduced motion: off.
@@ -3491,11 +3510,11 @@ fade. Websites have no arrivals (9.5, 5).
 | Id              | Kind     | Params (defaults)                                                                                                                           | Built as                                                                                                                                                                                                                                                                                                                                                                                                                                                             | Reduced | PPTX (listed)          |
 | --------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- | ---------------------- |
 | `tap-press`     | hover    | `scale` 0.97, 120                                                                                                                           | an interaction on the `hover` trigger that plays on press: pointer down, or Enter or Space while focused, scales the element to `scale` (emphasized easing); release, cancel or leaving plays it back at 2/3 speed. Not on hover or focus                                                                                                                                                                                                                            | none    | left out               |
-| `infinite-zoom` | loop     | `ratio` 3, `fx` 50, `fy` 50 (% of the box), 8000 a period, linear                                                                           | the element scales by `ratio^p` about its focus over each period (a constant speed into it), clipped to its own box; copies of it (`ghost` pieces, 9.8), each `ratio` times smaller than the one before, sit nested at the focus and zoom with it, so at the end of a period the first copy fills the box exactly as the element did at its start and the loop is seamless. On a group of nested pictures the copies are of the group. As `auto` it plays one period | none    | left out               |
+| `infinite-zoom` | loop     | `ratio` 3, `fx` 50, `fy` 50 (% of the box), 8000 a period, linear                                                                           | the element scales by `ratio^p` about its focus over each period (a constant speed into it), clipped to its own box (a picture: its picture inside the frame, 2.4); copies of it (a picture's: parts `copy-1` … in its frame; anything else's: `ghost` pieces, 9.8), each `ratio` times smaller than the one before, sit nested at the focus and zoom with it, so at the end of a period the first copy fills the box exactly as the element did at its start and the loop is seamless. On a group of nested pictures the copies are of the group. As `auto` it plays one period | none    | left out               |
 | `carve`         | entrance | `angle` 35 (°), `depth` 4, 1400                                                                                                             | fades in over the first 15 % while a raking light comes down from overhead to `angle` above the surface and an emboss of the element's own luminance deepens to `depth`, holds, and then the light goes back up and the relief flattens into the element as designed. Twelve SVG lighting filters per element (`gc-<id>-<frame>`, drawn by MotionParts as the boil's are), stepped through by the frame field `carve`                                                | fade    | fade                   |
 | `drip`          | entrance | `drips` 8, `length` 18 (% of the height), 1400                                                                                              | a clip polygon whose top edge flows down the element (a seeded wavy front) with `drips` seeded fingers of seeded widths running up to `length` ahead of it, `ink` easing, the whole element shown at the end                                                                                                                                                                                                                                                         | fade    | wipe from the top      |
 | `build-up`      | entrance | `stagger` 120, 600 (a course runs 600; a group needs 600 + 120 a further course, else its staggers shrink to fit: auto-animate writes 1000) | the element rises out of its own bottom edge (clipped there) into place, `settle`; on a group, its children are laid in courses: bands by their bottom edges, lowest first, `stagger` apart, each part rising the same way. `courses(boxes)` (`orders.ts`) gives separate elements the same order for whoever writes their delays                                                                                                                                    | fade    | fly in from the bottom |
-| `mesh-drift`    | loop     | `amount` 0.12, `hue` 8 (°), 18000 a period                                                                                                  | the element breathes in to `1 + amount` and back while its centre circles a seeded way round at most as far as the zoom keeps covered, clipped to its own box, and its hue swings ±`hue`; at rest at the start of each period. A gradient mesh, an aurora or a soft ground reads as its colours drifting (the gradient's own stops do not move)                                                                                                                      | none    | left out               |
+| `mesh-drift`    | loop     | `amount` 0.12, `hue` 8 (°), 18000 a period                                                                                                  | the element (a picture: its picture inside the frame, 2.4) breathes in to `1 + amount` and back while its centre circles a seeded way round at most as far as the zoom keeps covered, clipped to its own box, and its hue swings ±`hue`; at rest at the start of each period. A gradient mesh, an aurora or a soft ground reads as its colours drifting (the gradient's own stops do not move)                                                                                                                      | none    | left out               |
 | `film-burn`     | entrance | 1200                                                                                                                                        | the element comes from overexposed and warm to its own colours, fading in over the first 30 %, while a warm light leak (an overlay, screen-blended, from a seeded side) blooms over it and fades                                                                                                                                                                                                                                                                     | fade    | fade                   |
 
 `tap-press`, `infinite-zoom`, `carve`, `drip`, `build-up`, `mesh-drift` and `film-burn`

@@ -314,6 +314,46 @@ column, centred (owner, 2026-11-02)`, `is idempotent: a second run finds nothing
 nothing`; `src/layout-validate.test.ts`: `warns about a full-width section fixed at the design
 width in an auto-layout column`.
 
+### No negative text gaps (`packages/templates/tools/no-negative-text-gap.mjs`)
+
+A text never covers the text above it (owner report, 2026-11-02: the hero subtitle of
+`website-wetland-day-guadalajara-g33790` under its two-line title). In an auto-layout column a
+text's top margin is its distance from the box of the text above; a negative one pulls it up
+into that box. That is harmless where the box above has room below its ink (a big number's
+line height, a label tucked beside it), but where the two inks meet, the lower text is drawn
+over the upper one, on the canvas, in Present and in the export alike (all three lay out the
+same margins). The catalogue had 173 texts with a top margin below −5 px right after a text,
+in 106 templates; most came from designs whose absolute boxes already collided (the converter
+keeps the designed distance as a negative margin) or from margins written against a stored
+text height taller than the measured one.
+
+The tool draws each website and app template with such a margin in the artboard harness
+(`packages/artboard/dev/render.html`, `__inkBoxes`: every text's lines with their ink, the
+glyphs' own outlines, real fonts, design width). A pair is left as it is when no line of the
+lower text shares width with a line of the upper one (side by side), when their ink stays at
+least 1 px apart, or when it is drawn one over the other on purpose: a shadow (the same words)
+or a backdrop glyph (at most four characters at three times the other's size or more, or
+faded below 0.5 opacity, with the text set at least 0.4 of the glyph's height into it).
+Otherwise the lower text's `layout.margin.t` becomes the one that puts the designer's own gap
+between the two inks: the median ink gap of the template's other pairs of the same two roles
+that no negative margin pulls together, kept between half and twice a gap from the type sizes
+(half the smaller size plus 0.15 of the larger), or that type gap where the template has none.
+A tablet or phone override that carried the old margin follows (capped at 64 and 40 px, as
+the converter caps them). Only those margins change; run `tools/settle-geometry.mjs` on the
+changed templates afterwards. The pairs left as they are go, with their margins, into
+`reports/text-gaps-measured.json`; the validator warns (`text-overlaps-previous`, an error for
+a template) about every pulled-up text in a website or app template that is not in it, so a
+new or changed negative margin is measured before it ships.
+
+Acceptance (`tools/no-negative-text-gap.test.mjs`): `the ink gap counts only lines that share
+some width`, `a text whose ink meets the text above gets the template own gap between the two
+inks`, `without a gap of its own the template takes one from the type sizes`, `leaves a
+pulled-up text whose ink stays apart, side by side, a shadow or a backdrop glyph`, `a shallow
+touch of a big short number is fixed, not taken for a backdrop`, `a breakpoint that carried
+the old margin follows, capped as the converter caps it`, `the validator flags a pulled-up text
+until it is measured with that margin`; `src/layout-validate.test.ts`: `warns about a text
+pulled up into the text above that no measurement left apart`.
+
 ### PPTX, PDF, PNG, thumbnails
 
 They read the stored geometry: the desktop design. They ignore `autoLayout`, `layout` and

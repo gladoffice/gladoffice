@@ -59,6 +59,29 @@ export function cover(
 }
 
 /**
+ * A far picture's pan by (x, y) page px inside its own frame (docs/spec/motion.md, 2.4,
+ * Inside the frame): the frame part (`picture`) moves by that much in % of the box and is
+ * scaled about its centre just enough to keep the frame covered; the frame clips it, so the
+ * box never moves or scales. Null for anything but a far picture.
+ */
+export function panInFrame(
+  el: { type: string; width: number; height: number },
+  depth: number | null,
+  x: number,
+  y: number,
+): { xp: number; yp: number; scale: number } | null {
+  if (el.type !== 'image' || depth === null || depth >= 0) return null
+  const w = Math.max(1, el.width)
+  const h = Math.max(1, el.height)
+  const r = (n: number) => Math.round(n * 1e5) / 1e5 || 0
+  return {
+    xp: r((100 * x) / w),
+    yp: r((100 * y) / h),
+    scale: r(1 + 2 * Math.max(Math.abs(x) / w, Math.abs(y) / h)),
+  }
+}
+
+/**
  * The page camera's focus (docs/spec/motion.md, 5.1): the centre of its largest cut-out (a
  * picture nearer than the page plane), else of its largest picture, else the page's centre.
  */
