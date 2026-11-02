@@ -3,7 +3,7 @@
 // Template validator).
 import { describe, expect, it } from 'vitest'
 import { loadCatalog, validateDocument } from '../scripts/validate-core.mjs'
-import { scaledTextProblems } from '../scripts/validate-rules.mjs'
+import { scaledTextProblems, validatePages } from '../scripts/validate-rules.mjs'
 
 const cat = loadCatalog()
 
@@ -62,6 +62,18 @@ describe('auto layout in the validator', () => {
     const warnings = (d: unknown) => validateDocument(d, cat).warnings.map((w: { code: string }) => w.code)
     expect(warnings(doc('site', [band('fixed')], { autoLayout: column }))).toContain('full-width-fixed')
     expect(warnings(doc('site', [band('fill')], { autoLayout: column }))).not.toContain('full-width-fixed')
+  })
+
+  it('warns about a text pulled up into the text above that no measurement left apart', () => {
+    const text = (id: string, role: string, t: number) => ({ ...shape(id, { type: 'text', role, src: undefined, text: id, fontSize: 20, lineHeight: 1.2, layout: { width: 'fixed', height: 'hug', margin: { t, r: 0, b: 0, l: 0 } } }) })
+    const hero = { ...shape('hero', { type: 'group', role: undefined, src: undefined, children: [text('title', 'title', 0), text('sub', 'subtitle', -27.1)] }), autoLayout: { ...autoLayout, direction: 'column', gap: 0 } }
+    const tpl = { id: 'website-fixture-g1', category: 'website', width: 1440, height: 900, pages: [{ id: 'home', elements: [hero] }] }
+    const codes = (measured: string[]) =>
+      validatePages(tpl, { ...cat, TEXT_GAPS_MEASURED: new Map([[tpl.id, new Set(measured)]]) }, { minElements: 0 }).warnings.map((w: { code: string }) => w.code)
+    expect(codes([])).toContain('text-overlaps-previous')
+    expect(codes(['home/title>sub@-27.1'])).not.toContain('text-overlaps-previous')
+    // a saved document has no record: the check is the templates'
+    expect(validateDocument(doc('site', [hero]), cat).warnings.map((w: { code: string }) => w.code)).not.toContain('text-overlaps-previous')
   })
 
   it('flags reading text in scaled art in a template', () => {
