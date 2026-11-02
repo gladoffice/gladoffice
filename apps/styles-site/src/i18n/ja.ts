@@ -70,6 +70,8 @@ export default {
   startBusinessCard: 'GladOfficeで「{style}」スタイルの名刺を新規作成',
   startCertificate: 'GladOfficeで「{style}」スタイルの証明書を新規作成',
   seeAllTemplates: '「{category}」のテンプレート全{count}件を見る',
+  templateGroupOther: 'その他',
+  seeAllStyleTemplates: 'このスタイルのテンプレート全{count}件を見る',
   templates_one: '{count}件のテンプレート',
   templates_other: '{count}件のテンプレート',
   noTemplates: 'このスタイルのテンプレートはまだありません。',

@@ -70,6 +70,8 @@ export default {
   startBusinessCard: 'Crea in GladOffice un nuovo biglietto da visita in stile {style}',
   startCertificate: 'Crea in GladOffice un nuovo attestato in stile {style}',
   seeAllTemplates: 'Vedi tutti i {count} modelli della categoria «{category}»',
+  templateGroupOther: 'Altro',
+  seeAllStyleTemplates: 'Vedi tutti i {count} modelli in questo stile',
   templates_one: '{count} modello',
   templates_other: '{count} modelli',
   noTemplates: 'Non ci sono ancora modelli in questo stile.',

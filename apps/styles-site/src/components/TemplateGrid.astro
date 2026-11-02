@@ -3,8 +3,9 @@
 // In GladOffice (docs/spec/styles-site.md, Style page): every template that lists the style,
 // then the formats a blank document starts in, in this style. The same place and behaviour on
 // every page. A card opens the template's preview in the app; its Use link, a sibling above the
-// card's stretched link, opens the template itself; a format opens a blank in the style. More
-// than ten templates come in groups by category, ten at most each, with a link to the rest.
+// card's stretched link, opens the template itself; a format opens a blank in the style. The
+// templates come in groups by category, in a fixed order, ten at most for presentation and
+// website and five for the rest, the categories with one template in a last group, Other.
 import { TEMPLATES_BY_ID, categoryLabel, templateName, type SiteLang, type Style } from '../lib/data'
 import { encodeGalleryFilters } from '../../../../packages/artboard/src/gallery/galleryUrl'
 import { FORMATS, startBlankLink } from '../lib/formats'
@@ -34,10 +35,10 @@ const cards = style.templates
       a.category.localeCompare(b.category) ||
       templateName(a, lang).localeCompare(templateName(b, lang), lang),
   )
-/** more than ten: by category, each group in the gallery's order (Templates in this style) */
+/** by category, singles in Other, each group in the gallery's order (Templates in this style) */
 const groups = templateGroups(cards, lang)
-/** the app gallery with the style and a category (shell.md, Gallery addresses) */
-const galleryLink = (category: string) =>
+/** the app gallery with the style, and a category if any (shell.md, Gallery addresses) */
+const galleryLink = (category?: string) =>
   `/?lang=${lang}#/templates?${encodeGalleryFilters({ category, style: style.id })}`
 ---
 
@@ -51,10 +52,11 @@ const galleryLink = (category: string) =>
   {
     groups ? (
       groups.map((g) => {
-        const name = categoryLabel(g.category, lang)
+        const name = g.category ? categoryLabel(g.category, lang) : s.templateGroupOther
+        const id = `tg-${g.category ?? 'other'}`
         return (
-          <section class="template-group" aria-labelledby={`tg-${g.category}`}>
-            <h4 class="template-group-head" id={`tg-${g.category}`}>
+          <section class="template-group" aria-labelledby={id}>
+            <h4 class="template-group-head" id={id}>
               {name} <span class="template-group-count">{g.count.toLocaleString(lang)}</span>
             </h4>
             <ul class="template-cards">
@@ -64,7 +66,9 @@ const galleryLink = (category: string) =>
             </ul>
             {g.count > g.cards.length && (
               <a class="template-all" href={galleryLink(g.category)}>
-                {fill(s.seeAllTemplates, { count: g.count.toLocaleString(lang), category: name })}
+                {g.category
+                  ? fill(s.seeAllTemplates, { count: g.count.toLocaleString(lang), category: name })
+                  : fill(s.seeAllStyleTemplates, { count: cards.length.toLocaleString(lang) })}
               </a>
             )}
           </section>

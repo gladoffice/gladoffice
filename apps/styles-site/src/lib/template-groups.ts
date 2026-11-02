@@ -1,12 +1,66 @@
 // SPDX-License-Identifier: Apache-2.0
-// Templates in this style, grouped (docs/spec/styles-site.md, Style page): a style with more
-// than ten templates shows them by category, each group in the app gallery's default order.
+// Templates in this style, grouped (docs/spec/styles-site.md, Style page): by category, in a
+// fixed category order, the categories with one template together in a last group, each group
+// in the app gallery's default order.
 import { rankByLanguage } from '../../../../packages/artboard/src/utils/lang'
 
-/** a style with no more templates than this keeps one list */
-export const GROUPED_ABOVE = 10
-/** a group shows this many templates at most (owner, 2026-11-02) */
+/** a group shows this many templates at most (owner, 2026-11-02)... */
 export const GROUP_SIZE = 5
+/** ...but presentation and website show this many (owner, 2026-11-02) */
+export const WIDE_GROUP_SIZE = 10
+const WIDE_GROUPS: ReadonlySet<string> = new Set(['presentation', 'website'])
+
+/** the most templates the group of `category` shows */
+export const groupSize = (category: string) =>
+  WIDE_GROUPS.has(category) ? WIDE_GROUP_SIZE : GROUP_SIZE
+
+/**
+ * The order of the groups, by category id (docs/spec/styles-site.md, Style page). A category
+ * not listed comes after these, by id.
+ */
+export const CATEGORY_ORDER: readonly string[] = [
+  // the owner's order (2026-11-02)
+  'presentation',
+  'website',
+  'mobile-app',
+  'flyer',
+  'resume',
+  'invitation',
+  'infographic',
+  'poster',
+  'business-card',
+  'certificate',
+  'social-post',
+  'social-story',
+  // then other social and video formats
+  'youtube-thumbnail',
+  'mobile-video',
+  'video',
+  'banner',
+  'quote',
+  'announcement',
+  'photo-collage',
+  'email',
+  // then print and office
+  'doc',
+  'letterhead',
+  'newsletter',
+  'brochure',
+  'menu',
+  'card',
+  'calendar',
+  'planner',
+  'worksheet',
+  'whiteboard',
+  // then brand
+  'logo',
+]
+
+/** a category's place in `CATEGORY_ORDER`; unlisted ones after them all */
+const rank = (category: string) => {
+  const at = CATEGORY_ORDER.indexOf(category)
+  return at < 0 ? CATEGORY_ORDER.length : at
+}
 
 interface Card {
   id: string
@@ -18,10 +72,11 @@ interface Card {
 }
 
 interface TemplateGroup<T extends Card> {
-  category: string
-  /** all of the category's templates in the style */
+  /** the category; undefined for the last group, "Other": the categories with one template */
+  category?: string
+  /** all of the group's templates in the style */
   count: number
-  /** the first `GROUP_SIZE` of them */
+  /** the first `groupSize(category)` of them (`GROUP_SIZE` for Other) */
   cards: T[]
 }
 
@@ -37,29 +92,37 @@ export const galleryOrder = <T extends Card>(cards: readonly T[], lang: string):
   )
 
 /**
- * The groups of a style with more than `GROUPED_ABOVE` templates, one per category, the
- * largest first (ties by category id), each with its first `GROUP_SIZE` in the gallery's
- * order; undefined for a style with no more (it keeps one list).
+ * The groups of a style's templates (owner, 2026-11-02): one per category with two or more, in
+ * `CATEGORY_ORDER` (unlisted categories last, by id), then one group, Other, of the templates
+ * whose category has only that one; each with its first `groupSize` (Other `GROUP_SIZE`) in
+ * the gallery's order. Undefined when no category has two: the style keeps one list.
  */
 export function templateGroups<T extends Card>(
   cards: readonly T[],
   lang: string,
 ): TemplateGroup<T>[] | undefined {
-  if (cards.length <= GROUPED_ABOVE) return undefined
   const by = new Map<string, T[]>()
-  for (const card of galleryOrder(cards, lang)) {
+  const ordered = galleryOrder(cards, lang)
+  for (const card of ordered) {
     let list = by.get(card.category)
     if (!list) by.set(card.category, (list = []))
     list.push(card)
   }
-  return [...by]
+  const groups: TemplateGroup<T>[] = [...by]
+    .filter(([, list]) => list.length > 1)
     .map(([category, list]) => ({
       category,
       count: list.length,
-      cards: list.slice(0, GROUP_SIZE),
+      cards: list.slice(0, groupSize(category)),
     }))
     .sort(
       (a, b) =>
-        b.count - a.count || (a.category < b.category ? -1 : a.category > b.category ? 1 : 0),
+        rank(a.category!) - rank(b.category!) ||
+        (a.category! < b.category! ? -1 : a.category! > b.category! ? 1 : 0),
     )
+  if (groups.length === 0) return undefined
+  const singles = ordered.filter((card) => by.get(card.category)!.length === 1)
+  if (singles.length > 0)
+    groups.push({ count: singles.length, cards: singles.slice(0, GROUP_SIZE) })
+  return groups
 }

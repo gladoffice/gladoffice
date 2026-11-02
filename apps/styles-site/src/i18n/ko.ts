@@ -70,6 +70,8 @@ export default {
   startBusinessCard: 'GladOffice에서 {style} 스타일로 새 명함 만들기',
   startCertificate: 'GladOffice에서 {style} 스타일로 새 증명서 만들기',
   seeAllTemplates: '“{category}” 템플릿 {count}개 모두 보기',
+  templateGroupOther: '기타',
+  seeAllStyleTemplates: '이 스타일의 템플릿 {count}개 모두 보기',
   templates_one: '템플릿 {count}개',
   templates_other: '템플릿 {count}개',
   noTemplates: '아직 이 스타일의 템플릿이 없습니다.',
