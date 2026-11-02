@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { PROMPT_EN } from '../src/prompt/strings'
 import { PROMPT_ZH } from '../src/prompt/strings-zh'
 import { composePrompt } from '../src/prompt/style-prompt'
-import { promptData } from '../tools/prompts/data'
+import { faceDownloads, promptData } from '../tools/prompts/data'
 import { promptPath, stylePrompt, withExamples } from '../src/prompt'
 import { staticFiles } from '../tools/engine/build-static'
 import { readJson } from '../tools/lib/data'
@@ -185,16 +185,35 @@ describe('style prompts', () => {
     expect(mixed).toMatch(/never to another named font\./)
   })
 
-  it('give each font its zip, folder and relative link to download', () => {
+  it('give each font the zips of the faces it uses, its folder and their relative links', () => {
     const p = composePrompt(promptData('pixel-8bit', 'en'), PROMPT_EN, {
       purpose: 'user',
       fonts: { source: 'download' },
     })
-    expect(p).toContain('  Zip: https://font0.gladoffice.com/pressstart2p/pressstart2p.zip')
+    expect(p).toContain('  Zip: https://font0.gladoffice.com/pressstart2p/pressstart2p-400.zip')
     expect(p).toContain('  Folder: fonts/pressstart2p/')
-    expect(p).toContain('`<link rel="stylesheet" href="fonts/pressstart2p/font.css">`')
+    expect(p).toContain('`<link rel="stylesheet" href="fonts/pressstart2p/font-400.css">`')
+    // Inter's 400 and 700 are one variable face: one zip, and not its italic
+    expect(p).toContain('  Zip: https://font0.gladoffice.com/inter/inter-100-900.zip')
+    expect(p).toContain('`<link rel="stylesheet" href="fonts/inter/font-100-900.css">`')
+    expect(p).not.toContain('italic')
+    expect(p).not.toMatch(/\/(pressstart2p|inter)\.zip/)
     expect(p).toContain('keep the licence file')
     expect(p).toMatch(/never to another named font\./)
+  })
+
+  it("pick the faces a font's weights need, upright, else the nearest", () => {
+    const face = (lo: number, hi = lo, italic = false) => ({ weight: [lo, hi], italic })
+    const statics = [face(400), face(400, 400, true), face(700), face(700, 700, true)]
+    expect(faceDownloads(statics as never, [400, 700])).toEqual(['400', '700'])
+    expect(faceDownloads(statics as never, [400])).toEqual(['400'])
+    // a weight the family lacks takes its nearest face
+    expect(faceDownloads(statics as never, [500, 900])).toEqual(['400', '700'])
+    expect(faceDownloads([face(100, 900), face(100, 900, true)] as never, [400, 700])).toEqual([
+      '100-900',
+    ])
+    // a family with italics only
+    expect(faceDownloads([face(400, 400, true)] as never, [400])).toEqual(['400-italic'])
   })
 
   it("name the CJK faces of a user prompt's own language, and all three elsewhere", () => {

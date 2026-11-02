@@ -41,11 +41,16 @@ export type PromptFontRole =
 export interface PromptFont {
   /** the family name, the same on the font site, in its font.css and on Google Fonts */
   family: string
-  /** its folder on the font site: `<slug>/font.css`, `<slug>/<slug>.zip` */
+  /** its folder on the font site: `<slug>/font.css`, `<slug>/<slug>-<face>.zip` */
   slug: string
   roles: PromptFontRole[]
   /** the weights its roles use */
   weights: number[]
+  /**
+   * the faces those weights need, by name (`400`, `100-900`, `400-italic`): one zip each on
+   * the font site, holding a `font-<face>.css`
+   */
+  downloads: string[]
   /** the generic family to fall back to */
   generic: 'serif' | 'sans-serif' | 'monospace' | 'cursive'
   /** the weights Google Fonts serves; absent for a family not on Google Fonts */
@@ -194,8 +199,9 @@ const FONT_SITE = 'https://font0.gladoffice.com/'
 
 /** a family's stylesheet on the font site */
 const fontCssUrl = (slug: string, base = FONT_SITE) => `${base}${slug}/font.css`
-/** a family's files, licence and relative stylesheet, as one zip on the font site */
-const fontZipUrl = (slug: string, base = FONT_SITE) => `${base}${slug}/${slug}.zip`
+/** one face of a family: its files, licence and relative stylesheet, as a zip on the font site */
+const fontZipUrl = (slug: string, face: string, base = FONT_SITE) =>
+  `${base}${slug}/${slug}-${face}.zip`
 
 /** the weights to ask Google for: each one used, else the nearest Google serves */
 function googleWeights(f: PromptFont): number[] {
@@ -270,9 +276,9 @@ function fontLines(
     for (const f of wanted)
       lines.push(
         `- ${roles(f)}${colon}${f.family}`,
-        `  ${t.zip}${colon}${fontZipUrl(f.slug, base)}`,
+        ...f.downloads.map((face) => `  ${t.zip}${colon}${fontZipUrl(f.slug, face, base)}`),
         `  ${t.folder}${colon}fonts/${f.slug}/`,
-        `  ${link(`fonts/${f.slug}/font.css`)}`,
+        ...f.downloads.map((face) => `  ${link(`fonts/${f.slug}/font-${face}.css`)}`),
         `  ${fontFamily(f)}`,
       )
   } else {

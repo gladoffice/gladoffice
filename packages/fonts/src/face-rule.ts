@@ -18,3 +18,12 @@ export function fontFaceRule(
   return `@font-face{font-family:${JSON.stringify(family)};font-style:${face.italic ? 'italic' : 'normal'};font-weight:${lo === hi ? lo : `${lo} ${hi}`};${stretch}font-display:swap;src:url(${JSON.stringify(src)}) format("woff2");${range}}`
 }
 
+/**
+ * A face's name in a font site download (Fonts site, Stylesheets and downloads): its weight
+ * or weight range, then `-italic` for an italic face: `400`, `100-900`, `400-italic`. Every
+ * slice of a face has the same key; the download `<slug>-<key>.zip` holds them.
+ */
+export function faceKey(face: Pick<HostedFace, 'weight' | 'italic'>): string {
+  const [lo, hi] = face.weight
+  return `${lo === hi ? lo : `${lo}-${hi}`}${face.italic ? '-italic' : ''}`
+}

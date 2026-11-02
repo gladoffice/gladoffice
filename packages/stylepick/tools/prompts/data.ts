@@ -13,6 +13,8 @@ import type {
   PromptLayout,
   StylePromptData,
 } from '../../src/prompt/style-prompt'
+import { faceKey } from '../../../fonts/src/face-rule'
+import type { HostedFace, HostedFaces } from '../../../fonts/src/hosted'
 import { ROOT, readJson } from '../lib/data'
 import { loadFragments } from '../lib/fragments'
 import { GOOGLE_FONTS_FILE, PROMPT_SCRIPTS } from './google-fonts'
@@ -87,13 +89,32 @@ const hosted = () =>
         families: Record<string, { slug: string; category: string; weights: number[] }>
       }>('../fonts/hosted/manifest.json').families,
   )
+const facesOf = (slug: string) =>
+  once(`faces-${slug}`, () => readJson<HostedFaces>(`../fonts/hosted/${slug}/faces.json`).faces)
+
+/**
+ * The faces of a family that `weights` need, by `faceKey` (one zip each on the font site):
+ * per weight the upright face that covers it, else the nearest upright face (italics only
+ * in a family without upright faces). In the order of the family's faces.
+ */
+export function faceDownloads(faces: readonly HostedFace[], weights: readonly number[]): string[] {
+  const upright = faces.filter((f) => !f.italic)
+  const pool = upright.length ? upright : faces
+  const distance = (f: HostedFace, w: number) => Math.max(f.weight[0] - w, w - f.weight[1], 0)
+  const keys = new Set(
+    weights.map((w) => faceKey(pool.reduce((a, b) => (distance(b, w) < distance(a, w) ? b : a)))),
+  )
+  return [...new Set(pool.map(faceKey))].filter((key) => keys.has(key))
+}
+
 const google = () =>
   once('google', () => readJson<Record<string, number[] | null>>(GOOGLE_FONTS_FILE))
 
 /**
  * The fonts a prompt names, one entry per family with every role it plays and the weights
  * those roles use (body text adds 700 for emphasis where the family has it), its folder
- * on the font site, its generic fallback and its Google Fonts weights (8.1, Fonts).
+ * on the font site and the face downloads those weights need, its generic fallback and its
+ * Google Fonts weights (8.1, Fonts).
  */
 function promptFonts(fonts: FontValues): PromptFont[] {
   const out = new Map<string, PromptFont>()
@@ -108,6 +129,7 @@ function promptFonts(fonts: FontValues): PromptFont[] {
       slug: info.slug,
       roles: [],
       weights: [],
+      downloads: [],
       generic: GENERIC[info.category] ?? 'sans-serif',
       ...(g ? { google: g } : {}),
     }
@@ -115,6 +137,7 @@ function promptFonts(fonts: FontValues): PromptFont[] {
       role.endsWith('body') && info.weights.includes(700) ? [face.weight, 700] : [face.weight]
     font.roles.push(role)
     font.weights = [...new Set([...font.weights, ...weights])].sort((a, b) => a - b)
+    font.downloads = faceDownloads(facesOf(info.slug), font.weights)
     out.set(face.family, font)
   }
   add('heading', fonts.heading)

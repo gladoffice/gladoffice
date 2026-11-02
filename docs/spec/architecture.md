@@ -512,20 +512,28 @@ max-age=31536000, immutable`; the JSON, CSS and zip files `no-cache` (revalidate
     every family's folder a `font.css`: one `@font-face` per hosted file from `faces.json`
     (`fontFaceRule`, `packages/fonts/src/face-rule.ts`, the loader's own rules: family
     name, weight or weight range, style, stretch, `unicode-range`, `font-display: swap`),
-    with absolute URLs on the font site (`GLADOFFICE_FONTS_URL`); and a `<slug>.zip`
-    holding the WOFF2 files, the licence and a `font.css` with relative URLs (stored, not
-    compressed: WOFF2 is compressed already; fixed dates, so a zip is the same every
-    build). Without a font site, `dist/fonts/` gets the relative `font.css` only, no zips.
-    That is 816 more files (16,872 on the font site for 408 families on 2026-11-02, under
-    the 20,000 limit); the largest zip, GladOffice WenKai GB, is 25,470,419 bytes, under the
-    25 MiB file limit. `check-web-build` checks every family's `font.css` and zip and
-    their URLs (`fontStylesheetErrors`; `tools/tests/check-web-build.test.mjs`: `every
-family's font.css and zip are on the font site, with URLs under it`). Unit:
+    with absolute URLs on the font site (`GLADOFFICE_FONTS_URL`); and a download per face
+    (owner decision, 2026-11-03), `<slug>-<face>.zip`, the face named by its weight or
+    weight range and `-italic` for an italic face (`faceKey`, `face-rule.ts`: `400`,
+    `100-900`, `400-italic`), holding that face's WOFF2 slices, the licence and a
+    `font-<face>.css` with relative URLs (stored, not compressed: WOFF2 is compressed
+    already; fixed dates, so a zip is the same every build). The zips of one family unzip
+    into the same folder: each face's stylesheet has its own name, and the licence is the
+    same file in each. Until 2026-11-03 a family had one `<slug>.zip`; GladOffice WenKai GB
+    (2 weights × 608 slices) made 25,470,419 bytes, 0.7 MB under the 25 MiB file limit,
+    so the downloads are per face. Without a font site, `dist/fonts/` gets the relative
+    `font.css` only, no zips. On 2026-11-03 that is 17,151 files on the font site for 408
+    families (687 zips; under the 20,000 limit); the largest zip, Chiron Hei HK 200–900,
+    is 17,971,848 bytes. `check-web-build` checks every family's `font.css`, a zip for
+    every face of its `faces.json` and no family zip, and their URLs
+    (`fontStylesheetErrors`; `tools/tests/check-web-build.test.mjs`: `every family's
+font.css and face zips are on the font site, with URLs under it`). Unit:
     `apps/web/tests/font-site.test.ts` (`writes a family's font.css from its faces,
-absolute on the font site or relative`, `zips a family's files, licence and a relative
-font.css, the same every time`). Chromium (`e2e/web/font-css.spec.ts`, its own servers on
+absolute on the font site or relative`, `zips each face's files, licence and a relative
+font-<face>.css, the same every time`, `names a face by its weight or weight range and
+style`). Chromium (`e2e/web/font-css.spec.ts`, its own servers on
     4651 and 4652, no app): `a page linking the font site's font.css draws in the font`,
-    `a page serving a family's unzipped download draws in the font`.
+    `a page serving a family's unzipped face downloads draws in the font`.
   - Browsers load a cross-origin `@font-face` source only with CORS (Chromium and
     Firefox refuse it without `Access-Control-Allow-Origin`; tested 2026-10-15 in all
     three engines), and `fetch()` of font bytes (PDF subsets, export embedding,

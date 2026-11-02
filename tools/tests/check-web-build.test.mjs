@@ -576,25 +576,36 @@ test('the style site keeps the app policy and brings its own under /styles/', ()
   )
 })
 
-test("every family's font.css and zip are on the font site, with URLs under it", async () => {
+test("every family's font.css and face zips are on the font site, with URLs under it", async () => {
   const { mkdirSync, mkdtempSync, writeFileSync } = await import('node:fs')
   const { tmpdir } = await import('node:os')
   const { join } = await import('node:path')
   const root = mkdtempSync(join(tmpdir(), 'gladoffice-font-css-'))
-  /** a fonts folder with Inter's stylesheet, its files under `base`, and its zip or not */
-  const folder = (name, base, zip) => {
+  /** a fonts folder with Inter's stylesheet, its files under `base`, and these zips */
+  const folder = (name, base, zips = []) => {
     const dir = join(root, name)
     mkdirSync(join(dir, 'inter'), { recursive: true })
     writeFileSync(join(dir, 'manifest.json'), '{"families":{"Inter":{"slug":"inter"}}}')
     writeFileSync(
+      join(dir, 'inter', 'faces.json'),
+      JSON.stringify({
+        ranges: [],
+        faces: [
+          { weight: [100, 900], file: 'a.woff2' },
+          { weight: [400, 400], italic: true, file: 'b.woff2' },
+        ],
+      }),
+    )
+    writeFileSync(
       join(dir, 'inter', 'font.css'),
       `@font-face{font-family:"Inter";src:url("${base}0123456789abcdef.woff2") format("woff2");}`,
     )
-    if (zip) writeFileSync(join(dir, 'inter', 'inter.zip'), 'PK')
+    for (const zip of zips) writeFileSync(join(dir, 'inter', zip), 'PK')
     return dir
   }
   const base = 'https://font0.gladoffice.com/'
-  const site = folder('dist-font', `${base}inter/`, true)
+  const both = ['inter-100-900.zip', 'inter-400-italic.zip']
+  const site = folder('dist-font', `${base}inter/`, both)
   assert.deepEqual(fontStylesheetErrors('dist-font', site, base), [])
   // a font site built for another address, or without its downloads
   assert.match(
@@ -602,10 +613,23 @@ test("every family's font.css and zip are on the font site, with URLs under it",
     /is not under https:\/\/font1/,
   )
   assert.match(
-    fontStylesheetErrors('dist-font', folder('bare', `${base}inter/`, false), base).join(),
-    /zip is missing/,
+    fontStylesheetErrors('dist-font', folder('bare', `${base}inter/`), base).join(),
+    /inter-100-900\.zip is missing/,
+  )
+  assert.deepEqual(
+    fontStylesheetErrors('dist-font', folder('one', `${base}inter/`, both.slice(0, 1)), base),
+    ['dist-font/inter/inter-400-italic.zip is missing (Inter)'],
+  )
+  // one zip for the whole family is too big for a CJK family
+  assert.match(
+    fontStylesheetErrors(
+      'dist-font',
+      folder('family', `${base}inter/`, [...both, 'inter.zip']),
+      base,
+    ).join(),
+    /inter\.zip: downloads are per face/,
   )
   // the main site's folder: relative URLs only
-  assert.deepEqual(fontStylesheetErrors('dist/fonts', folder('fonts', '', false)), [])
+  assert.deepEqual(fontStylesheetErrors('dist/fonts', folder('fonts', '')), [])
   assert.match(fontStylesheetErrors('dist/fonts', site).join(), /not relative/)
 })

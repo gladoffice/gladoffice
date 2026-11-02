@@ -408,8 +408,9 @@ export function fontsInSiteErrors(files, hosted) {
 /**
  * Each family's stylesheet and download in a fonts folder `site` (docs/spec/architecture.md,
  * Fonts site, Stylesheets and downloads), `name` in messages: `<slug>/font.css` for every family of its
- * manifest, each file's URL under `base` on the font site (and `<slug>/<slug>.zip` beside
- * it), or relative without one.
+ * manifest, each file's URL under `base` on the font site (and beside it a
+ * `<slug>-<face>.zip` for every face of its `faces.json`, no `<slug>.zip`), or relative
+ * without one.
  */
 export function fontStylesheetErrors(name, site, base) {
   const manifest = JSON.parse(readFileSync(resolve(site, 'manifest.json'), 'utf8'))
@@ -429,11 +430,20 @@ export function fontStylesheetErrors(name, site, base) {
         )
         break
       }
-    if (base && !existsSync(resolve(site, slug, `${slug}.zip`)))
-      errors.push(`${name}/${slug}/${slug}.zip is missing (${family})`)
+    if (!base) continue
+    if (existsSync(resolve(site, slug, `${slug}.zip`)))
+      errors.push(`${name}/${slug}/${slug}.zip: downloads are per face`)
+    const faces = JSON.parse(readFileSync(resolve(site, slug, 'faces.json'), 'utf8')).faces
+    for (const key of new Set(faces.map(faceKey)))
+      if (!existsSync(resolve(site, slug, `${slug}-${key}.zip`)))
+        errors.push(`${name}/${slug}/${slug}-${key}.zip is missing (${family})`)
   }
   return errors
 }
+
+/** a face's name in a download, as `faceKey` (packages/fonts/src/face-rule.ts) gives it */
+const faceKey = ({ weight: [lo, hi], italic }) =>
+  `${lo === hi ? lo : `${lo}-${hi}`}${italic ? '-italic' : ''}`
 
 function siteFiles(root) {
   const walk = (directory) =>

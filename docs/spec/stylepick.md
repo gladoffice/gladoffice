@@ -1113,10 +1113,15 @@ where a language has no labels`.
     one Google lacks replaced by its nearest; none for 400 alone), then each role's
     `font-family`; a family Google Fonts lacks gets the GladOffice line, after a sentence
     saying so.
-  - `download`: three steps (download the zip and unzip it into the family's folder next
-    to the page, keeping the licence; link its stylesheet; set its `font-family`), then per
-    family its zip (`<base><slug>/<slug>.zip`), its folder `fonts/<slug>/`, the relative
-    link line and its `font-family`.
+  - `download`: three steps (download each of the family's zips and unzip them all into
+    its folder next to the page, keeping the licence; link its stylesheets; set its
+    `font-family`), then per family the zip of each face its weights use
+    (`<base><slug>/<slug>-<face>.zip`, one per face since 2026-11-03, architecture.md, Fonts
+    site; `PromptFont.downloads`: per weight the upright face that covers it, else the
+    nearest upright face, italics only for a family without upright ones, so body 400
+    with 700 for emphasis is `-400` and `-700`, or the one `-100-900` of a variable
+    family), its folder `fonts/<slug>/`, a relative link line per face
+    (`fonts/<slug>/font-<face>.css`) and its `font-family`.
     Every source ends with: if a font fails to load, fall back to the nearest generic family,
     never another named font. The Google names come from `data/google-fonts.json` (family →
     Google's weights, or null), written by `bun tools/prompts/google-fonts.ts` from Google's
@@ -1126,8 +1131,9 @@ where a language has no labels`.
     runtime. `PromptStrings.fonts` is optional; a language without it uses the English lines
     with an English colon. Acceptance (`packages/stylepick/tests/prompt.test.ts`): `give a
 Fonts section that links the GladOffice fonts, one line per family`, `give one Google Fonts
-link with the weights used, and the GladOffice link for the rest`, `give each font its zip,
-folder and relative link to download`, `name the CJK faces of a user prompt's own language,
+link with the weights used, and the GladOffice link for the rest`, `give each font the zips
+of the faces it uses, its folder and their relative links`, `pick the faces a font's weights
+need, upright, else the nearest`, `name the CJK faces of a user prompt's own language,
 and all three elsewhere`, `know every prompt font on Google Fonts by its exact name, from
 the catalogue in the repo`.
 - **`ai`**: the in-app AI. It has no picture prompts.

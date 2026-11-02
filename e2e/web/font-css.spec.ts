@@ -1,11 +1,19 @@
 // SPDX-License-Identifier: Apache-2.0
 // A style prompt's fonts (docs/spec/stylepick.md 8.1, Fonts; docs/spec/architecture.md, Fonts
 // site, Stylesheets and downloads): a page that links a family's font.css on the font site,
-// and a page that serves the unzipped download beside itself, both draw in the font. Two
+// and a page that serves the unzipped per-face downloads beside itself, both draw in the font. Two
 // local servers stand in for the font site and the page's own site; no app is needed.
 import { expect, test, type Page } from '@playwright/test'
 import { spawn, type ChildProcess } from 'node:child_process'
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import {
+  cpSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { unzipSync } from 'fflate'
@@ -16,8 +24,11 @@ const FONT_PORT = 4651
 const PAGE_PORT = 4652
 const fontSite = `http://127.0.0.1:${FONT_PORT}/`
 const pageSite = `http://127.0.0.1:${PAGE_PORT}/`
-/** a Latin display face that no system has, and a CJK family with its many slices */
-const FAMILIES = { 'Press Start 2P': 'ABC', 'Noto Sans SC': '中文字体' }
+/**
+ * a Latin display face that no system has, a CJK family with its many slices, and a family
+ * with two faces (upright and italic), so two zips unzip into one folder
+ */
+const FAMILIES = { 'Press Start 2P': 'ABC', 'Noto Sans SC': '中文字体', Inter: 'Abc' }
 
 const hosted = resolve(repoRoot, 'packages/fonts/hosted')
 const manifest = JSON.parse(readFileSync(join(hosted, 'manifest.json'), 'utf8')) as {
@@ -64,7 +75,7 @@ test.beforeAll(async () => {
   for (const f of Object.keys(FAMILIES))
     cpSync(join(hosted, slug(f)), join(mini, slug(f)), { recursive: true })
   writeFontSite(mini, join(root, 'font-site'), fontSite)
-  // the page's own site: linked, and downloaded (each zip unzipped into fonts/<slug>/)
+  // the page's own site: linked, and downloaded (every face's zip unzipped into fonts/<slug>/)
   const site = join(root, 'page-site')
   mkdirSync(site)
   writeFileSync(join(site, '_headers'), '')
@@ -72,17 +83,26 @@ test.beforeAll(async () => {
     join(site, 'linked.html'),
     page(Object.keys(FAMILIES).map((f) => `${fontSite}${slug(f)}/font.css`)),
   )
+  const sheets: string[] = []
   for (const f of Object.keys(FAMILIES)) {
     const s = slug(f)
-    const files = unzipSync(readFileSync(join(root, 'font-site', s, `${s}.zip`)))
+    const zips = readdirSync(join(root, 'font-site', s)).filter((name) => name.endsWith('.zip'))
+    expect(zips.length, f).toBeGreaterThan(0)
     mkdirSync(join(site, 'fonts', s), { recursive: true })
-    for (const [name, bytes] of Object.entries(files))
-      writeFileSync(join(site, 'fonts', s, name), bytes)
+    for (const zip of zips) {
+      const files = unzipSync(readFileSync(join(root, 'font-site', s, zip)))
+      for (const [name, bytes] of Object.entries(files)) {
+        if (name.endsWith('.css')) sheets.push(`fonts/${s}/${name}`)
+        writeFileSync(join(site, 'fonts', s, name), bytes)
+      }
+    }
   }
-  writeFileSync(
-    join(site, 'downloaded.html'),
-    page(Object.keys(FAMILIES).map((f) => `fonts/${slug(f)}/font.css`)),
-  )
+  // each face its own stylesheet: no zip's overwrites another's
+  expect(sheets.filter((sheet) => sheet.startsWith(`fonts/${slug('Inter')}/`)).sort()).toEqual([
+    `fonts/${slug('Inter')}/font-100-900-italic.css`,
+    `fonts/${slug('Inter')}/font-100-900.css`,
+  ])
+  writeFileSync(join(site, 'downloaded.html'), page(sheets))
   await serve(join(root, 'font-site'), FONT_PORT)
   await serve(site, PAGE_PORT)
 })
@@ -118,7 +138,9 @@ test.describe('font stylesheets for prompts', () => {
     await expectFonts(p, 'linked.html')
   })
 
-  test("a page serving a family's unzipped download draws in the font", async ({ page: p }) => {
+  test("a page serving a family's unzipped face downloads draws in the font", async ({
+    page: p,
+  }) => {
     await expectFonts(p, 'downloaded.html')
   })
 })

@@ -2,7 +2,7 @@
 import { cpSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { zipSync, type Zippable } from 'fflate'
-import { fontFaceRule } from '../../../packages/fonts/src/face-rule'
+import { faceKey, fontFaceRule } from '../../../packages/fonts/src/face-rule'
 import type { HostedFaces } from '../../../packages/fonts/src/hosted'
 
 /**
@@ -12,7 +12,7 @@ import type { HostedFaces } from '../../../packages/fonts/src/hosted'
  * `@font-face` and `fetch()` of font bytes need), and the main site's COEP accepts it
  * (CORP cross-origin: a style prompt's `font.css` is linked from any site, and a
  * stylesheet link is a no-cors request that CORP same-site would refuse). The WOFF2 files are named by their content hash and never change;
- * the face lists can, and so can each family's `font.css` and `<slug>.zip`, whose names
+ * the face lists can, and so can each family's `font.css` and `<slug>-<face>.zip`, whose names
  * are fixed so a prompt can name them: those are revalidated (`no-cache`, by ETag). No two
  * rules set `Cache-Control` for the same path: a host may join their values.
  */
@@ -49,19 +49,40 @@ export function familyCss(family: string, faces: HostedFaces, base = ''): string
   )
 }
 
-/** A family's download: its WOFF2 files, its licence and a `font.css` with relative URLs. */
-export function familyZip(dir: string, family: string, faces: HostedFaces): Uint8Array {
-  const files: Zippable = { 'font.css': new TextEncoder().encode(familyCss(family, faces)) }
+/**
+ * A family's downloads, one zip per face (by `faceKey`: `400`, `100-900`, `400-italic`), so
+ * a large CJK family stays under the host's file limit: the face's WOFF2 slices, the
+ * licence and a `font-<face>.css` with relative URLs, which other faces' zips unzipped into
+ * the same folder do not overwrite. In the order of `faces.json`.
+ */
+export function faceZips(dir: string, family: string, faces: HostedFaces): Map<string, Uint8Array> {
+  const licence: Zippable = {}
   for (const name of readdirSync(dir).sort())
-    if (name !== 'faces.json' && name !== 'font.css' && !name.endsWith('.zip'))
-      files[name] = readFileSync(join(dir, name))
-  // WOFF2 is already compressed: stored, the zip is no bigger and builds at once
-  return zipSync(files, { level: 0, mtime: ZIP_DATE })
+    if (!/\.(woff2|css|zip)$/.test(name) && name !== 'faces.json')
+      licence[name] = readFileSync(join(dir, name))
+  const byKey = new Map<string, HostedFaces['faces']>()
+  for (const face of faces.faces) {
+    const key = faceKey(face)
+    byKey.set(key, [...(byKey.get(key) ?? []), face])
+  }
+  const zips = new Map<string, Uint8Array>()
+  for (const [key, list] of byKey) {
+    const files: Zippable = {
+      [`font-${key}.css`]: new TextEncoder().encode(
+        familyCss(family, { ranges: faces.ranges, faces: list }),
+      ),
+      ...licence,
+    }
+    for (const face of list) files[face.file] = readFileSync(join(dir, face.file))
+    // WOFF2 is already compressed: stored, the zip is no bigger and builds at once
+    zips.set(key, zipSync(files, { level: 0, mtime: ZIP_DATE }))
+  }
+  return zips
 }
 
 /**
  * Writes `<slug>/font.css` for every family in `outDir` (URLs under `base`, else relative)
- * and, with `zips`, `<slug>/<slug>.zip`. Returns the number of files written.
+ * and, with `zips`, `<slug>/<slug>-<face>.zip` per face. Returns the number of files written.
  */
 function writeFamilyFiles(outDir: string, base: string | undefined, zips: boolean): number {
   const manifest = JSON.parse(readFileSync(join(outDir, 'manifest.json'), 'utf8')) as {
@@ -71,11 +92,11 @@ function writeFamilyFiles(outDir: string, base: string | undefined, zips: boolea
   for (const [family, { slug }] of Object.entries(manifest.families)) {
     const dir = join(outDir, slug)
     const faces = JSON.parse(readFileSync(join(dir, 'faces.json'), 'utf8')) as HostedFaces
-    const zip = zips ? familyZip(dir, family, faces) : undefined
+    const downloads = zips ? faceZips(dir, family, faces) : new Map<string, Uint8Array>()
     writeFileSync(join(dir, 'font.css'), familyCss(family, faces, base && `${base}${slug}/`))
     count++
-    if (zip) {
-      writeFileSync(join(dir, `${slug}.zip`), zip)
+    for (const [key, zip] of downloads) {
+      writeFileSync(join(dir, `${slug}-${key}.zip`), zip)
       count++
     }
   }
@@ -101,7 +122,7 @@ export function writeFontFiles(hosted: string, outDir: string): number {
 
 /**
  * The font site at `base`: the font files, each family's `font.css` with absolute URLs on
- * the site and its `<slug>.zip`, and public headers. Returns the number of files.
+ * the site and a `<slug>-<face>.zip` per face, and public headers. Returns the number of files.
  */
 export function writeFontSite(hosted: string, outDir: string, base: string): number {
   const files = copyFontFiles(hosted, outDir) + writeFamilyFiles(outDir, base, true)

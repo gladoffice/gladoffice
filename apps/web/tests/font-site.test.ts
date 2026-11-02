@@ -8,10 +8,11 @@ import { describe, expect, it } from 'vitest'
 import {
   allowFontSite,
   familyCss,
-  familyZip,
+  faceZips,
   writeFontFiles,
   writeFontSite,
 } from '../config/font-site'
+import { faceKey } from '../../../packages/fonts/src/face-rule'
 import { parseStaticHeaders, headersForPath } from '../config/static-headers'
 
 /** Two slices of a variable family, one with a width range, and an italic face. */
@@ -39,8 +40,8 @@ describe('font site build', () => {
   it('writes the font site with public headers', () => {
     const root = mkdtempSync(join(tmpdir(), 'gladoffice-font-site-'))
     const out = join(root, 'dist-font')
-    // 3 slices, faces, licence, manifest; font.css, the zip and _headers
-    expect(writeFontSite(hosted(root), out, 'https://font0.gladoffice.com/')).toBe(9)
+    // 3 slices, faces, licence, manifest; font.css, a zip per face and _headers
+    expect(writeFontSite(hosted(root), out, 'https://font0.gladoffice.com/')).toBe(10)
     expect(readdirSync(out).sort()).toEqual(['_headers', 'inter', 'manifest.json'])
     expect(readdirSync(join(out, 'inter')).sort()).toEqual([
       '0123456789abcdef.woff2',
@@ -49,7 +50,8 @@ describe('font site build', () => {
       'OFL.txt',
       'faces.json',
       'font.css',
-      'inter.zip',
+      'inter-100-900.zip',
+      'inter-400-italic.zip',
     ])
     expect(readFileSync(join(out, 'inter', 'font.css'), 'utf8')).toContain(
       'src:url("https://font0.gladoffice.com/inter/0123456789abcdef.woff2")',
@@ -61,7 +63,7 @@ describe('font site build', () => {
       '/inter/0123456789abcdef.woff2',
       '/inter/faces.json',
       '/inter/font.css',
-      '/inter/inter.zip',
+      '/inter/inter-100-900.zip',
       '/inter/OFL.txt',
       '/manifest.json',
     ]) {
@@ -79,7 +81,7 @@ describe('font site build', () => {
     expect(at('/inter/faces.json')['Cache-Control']).toBe('no-cache')
     // fixed names a prompt gives: revalidated, never cached for good
     expect(at('/inter/font.css')['Cache-Control']).toBe('no-cache')
-    expect(at('/inter/inter.zip')['Cache-Control']).toBe('no-cache')
+    expect(at('/inter/inter-100-900.zip')['Cache-Control']).toBe('no-cache')
     expect(at('/manifest.json')['Cache-Control']).toBe('no-cache')
   })
 
@@ -92,7 +94,7 @@ describe('font site build', () => {
     expect(readFileSync(join(out, 'inter', 'font.css'), 'utf8')).toContain(
       'src:url("0123456789abcdef.woff2")',
     )
-    expect(readdirSync(join(out, 'inter'))).not.toContain('inter.zip')
+    expect(readdirSync(join(out, 'inter')).filter((name) => name.endsWith('.zip'))).toEqual([])
   })
 
   it("writes a family's font.css from its faces, absolute on the font site or relative", () => {
@@ -106,21 +108,42 @@ describe('font site build', () => {
     expect(familyCss('Inter', FACES as never)).toContain('src:url("1123456789abcdef.woff2")')
   })
 
-  it("zips a family's files, licence and a relative font.css, the same every time", () => {
+  it("zips each face's files, licence and a relative font-<face>.css, the same every time", () => {
     const root = mkdtempSync(join(tmpdir(), 'gladoffice-font-site-'))
     const dir = join(hosted(root), 'inter')
-    const zip = familyZip(dir, 'Inter', FACES as never)
-    const files = unzipSync(zip)
-    expect(Object.keys(files).sort()).toEqual([
+    const zips = faceZips(dir, 'Inter', FACES as never)
+    expect([...zips.keys()]).toEqual(['100-900', '400-italic'])
+    const upright = unzipSync(zips.get('100-900')!)
+    expect(Object.keys(upright).sort()).toEqual([
       '0123456789abcdef.woff2',
       '1123456789abcdef.woff2',
+      'OFL.txt',
+      'font-100-900.css',
+    ])
+    const only = (key: string) => ({
+      ranges: FACES.ranges,
+      faces: FACES.faces.filter((face) => faceKey(face as never) === key),
+    })
+    expect(new TextDecoder().decode(upright['font-100-900.css'])).toBe(
+      familyCss('Inter', only('100-900') as never),
+    )
+    expect(new TextDecoder().decode(upright['OFL.txt'])).toBe('license')
+    const italic = unzipSync(zips.get('400-italic')!)
+    expect(Object.keys(italic).sort()).toEqual([
       '2123456789abcdef.woff2',
       'OFL.txt',
-      'font.css',
+      'font-400-italic.css',
     ])
-    expect(new TextDecoder().decode(files['font.css'])).toBe(familyCss('Inter', FACES as never))
-    expect(new TextDecoder().decode(files['OFL.txt'])).toBe('license')
-    expect(familyZip(dir, 'Inter', FACES as never)).toEqual(zip)
+    expect(new TextDecoder().decode(italic['font-400-italic.css'])).toContain(
+      'font-style:italic;font-weight:400;',
+    )
+    expect(faceZips(dir, 'Inter', FACES as never)).toEqual(zips)
+  })
+
+  it('names a face by its weight or weight range and style', () => {
+    expect(faceKey({ weight: [400, 400] })).toBe('400')
+    expect(faceKey({ weight: [100, 900] })).toBe('100-900')
+    expect(faceKey({ weight: [700, 700], italic: true })).toBe('700-italic')
   })
 
   it("allows the font site in the main site's CSP", () => {
