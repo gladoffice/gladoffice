@@ -287,6 +287,33 @@ check`) on the templates whose text boxes changed size.
 Acceptance: the first-edit sweep (`utils/edit-sweep.test.ts`, run with `EDIT_SWEEP=<file of
 template ids>`): `a colour-only edit moves nothing` on every page of real templates.
 
+### Full-width sections fill (`packages/templates/tools/fill-full-width.mjs`)
+
+A full-width section fills its parent (owner, 2026-11-02). An in-flow child of an auto-layout
+column that is exactly as wide as the design (`width === doc.width`) is `layout.width: 'fill'`,
+not `fixed`: a fixed one stops at the design width on a wider screen (a band, a picture, a
+ground) while its fill siblings span it. Below the design width the two are the same (a fixed
+box is capped at its parent's content box), so the change only shows above it.
+
+The tool changes `fixed` to `fill` only where that cannot move anything at the design width:
+the parent is a column, not wrapping and not hugging, its content box (width minus side padding)
+is the element's width, the element has no side margins and is not pinned `stay`, and at every
+website breakpoint that inherits the width the margins stay zero and the parent stays a
+column. A breakpoint that gave the element its own `width` while inheriting `fixed` gets
+`layout.width: 'fixed'` of its own; so does an app's tablet override (600–1023 px is wider
+than the app's 390 px design, where fixed and fill differ), which keeps the tablet as it was.
+Everything else is listed with a reason (`parent-row`, `parent-padded`, `margins`, …) and left
+alone. It edits only those fields in the JSON text; every other byte stays.
+
+The validator warns (`full-width-fixed`) about every element the tool would change, so new
+templates do not bring the problem back. Acceptance (`tools/fill-full-width.test.mjs`): `a
+full-width fixed section in an unpadded column becomes fill, nothing else changes`, `skips a
+full-width section whose parent pads it`, `skips a full-width section with side margins, on the
+design or at a breakpoint`, `skips a full-width child of a row`, `an app keeps its tablet
+layout: the tablet override says fixed`, `is idempotent: a second run finds nothing and changes
+nothing`; `src/layout-validate.test.ts`: `warns about a full-width section fixed at the design
+width in an auto-layout column`.
+
 ### PPTX, PDF, PNG, thumbnails
 
 They read the stored geometry: the desktop design. They ignore `autoLayout`, `layout` and
@@ -467,7 +494,9 @@ flex-wrap; align-items; justify-content` (`start`/`end` as `flex-start`/`flex-en
     instead of overflowing); fill on the main axis
     `flex:grow 1 0; min-width:0`; hug `flex:none; width:auto` (text: `width:auto` in a
     row, its content box); cross fill `align-self:stretch`; `ratio` `height:auto;
-aspect-ratio:W/H`; text heights are `auto`; `margin`; `order`; a hug group with no
+aspect-ratio:W/H; min-height:0` (the ratio alone sets the height: without the zero floor a
+    stretched box grew to its content's automatic minimum, a 1,440 px square for a wave shape
+    whose drawing is a square view box, 2026-11-02); text heights are `auto`; `margin`; `order`; a hug group with no
     content in flow `height:auto; aspect-ratio:W/H` of its stored size (all lines:
     `height:Hpx`), its `min-height` a floor, as the engine (Sizing);
   - absolute child: `position:absolute` with `left`/`right`/`width` or percentages

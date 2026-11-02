@@ -202,6 +202,9 @@ function childDecls(
     if (h === 'ratio') {
       d['aspect-ratio'] = l.ratio ? String(l.ratio) : `${el.width} / ${el.height}`
       d.height = 'auto'
+      // the ratio alone sets the height: a stretched box would otherwise grow to its
+      // content's automatic minimum (a square drawing's view box)
+      d['min-height'] = '0px'
     } else if (h === 'fixed') d.height = px(el.height)
     else if (h === 'fill') {
       if (row) d['align-self'] = 'stretch'

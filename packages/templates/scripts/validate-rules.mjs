@@ -9,6 +9,7 @@
  * `checkAsset`, an `asset:` image is reported as unavailable.
  */
 import { SCRIPTS, scriptRuns } from '../../fonts/src/scripts.mjs'
+import { fullWidthFindings } from '../tools/fill-full-width-core.mjs'
 
 const COLOR_RE = /^(#[0-9a-fA-F]{3,8}|rgba?\([\d.,\s%]+\)|transparent)$/
 const CAPS = new Set(['none', 'arrow', 'triangle', 'circle', 'square', 'bar'])
@@ -1592,6 +1593,13 @@ export function validatePages(
       }
     }
   }
+  // a full-width section fills its parent (docs/spec/auto-layout.md, Full-width sections fill)
+  for (const f of fullWidthFindings({ ...t, kind }))
+    if (f.action === 'fill')
+      warnings.push({
+        code: 'full-width-fixed',
+        message: `page ${f.page}#${f.id}: as wide as the design but fixed in an auto-layout column, so it stops short on a wide screen; make it fill (tools/fill-full-width.mjs)`,
+      })
   return { errors, warnings }
 }
 
