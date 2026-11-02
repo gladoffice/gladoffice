@@ -359,8 +359,6 @@ export default {
   'Try a different keyword or category.': 'Essayez un autre mot-clé ou une autre catégorie.',
   Size: 'Format',
   Language: 'Langue',
-  'Photos to add': 'Photos à ajouter',
-  'None — ready to edit': 'Aucune — prêt à modifier',
   'See all {templates, plural, one {# template} other {# templates}} ({styles, plural, one {# style} other {# styles}})':
     'Voir {templates, plural, one {# modèle} many {tous les # modèles} other {tous les # modèles}} ({styles, plural, one {# style} many {# styles} other {# styles}})',
   'See all': 'Tout voir',

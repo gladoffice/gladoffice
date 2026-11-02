@@ -4,7 +4,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/sv
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import type { TemplateLibrary } from '../components/config'
 import type { StylePickerService } from '../stylepicker/types'
-import type { Template, TemplateMeta } from '../types'
+import type { Template, TemplateMeta, UseNames } from '../types'
 
 const template: Template = {
   id: 'poster-link',
@@ -228,6 +228,97 @@ describe('TemplateLinkPreview', () => {
       row.lastElementChild!.contains(screen.getByRole('link', { name: 'Opus 5.5 xhigh' })),
     ).toBe(true)
     expect(row.lastElementChild!.className).toMatch(/\bcol-start-2\b/)
+  })
+
+  // docs/spec/shell.md, Home › Templates › Preview facts
+  const useNames: UseNames = {
+    groups: { business: 'Business' },
+    uses: {
+      'ai-product': ['AI product', 'business'],
+      'product-launch': ['Product launch', 'business'],
+      'pitch-deck': ['Pitch deck', 'business'],
+      'annual-report': ['Annual report', 'business'],
+      'team-intro': ['Team introduction', 'business'],
+    },
+  }
+  const withUses = (uses: string[] | undefined, loadUseNames?: TemplateLibrary['loadUseNames']) => {
+    const used: Template = { ...template, id: `poster-uses-${uses?.join('-')}`, uses }
+    render(TemplateLinkPreview, {
+      meta: used,
+      library: {
+        index: [used],
+        loadCategory: async () => [used],
+        load: async () => used,
+        loadUseNames,
+      },
+      onOpen: vi.fn(),
+      onClose: vi.fn(),
+    })
+  }
+
+  it("the preview lists the template's uses as gallery links, at most four, in its order", async () => {
+    const load = vi.fn(async () => useNames)
+    withUses(
+      ['product-launch', 'no-such-use', 'ai-product', 'team-intro', 'pitch-deck', 'annual-report'],
+      load,
+    )
+    expect(load).toHaveBeenCalledWith('en')
+    await screen.findByRole('link', { name: 'Product launch' })
+    const row = document.querySelector('[data-uses]')!
+    expect(row.querySelector('dt')!.textContent).toBe('Use')
+    expect(row.className).toMatch(/\bcol-span-2\b/)
+    const links = [...row.querySelectorAll('a')]
+    // the unnamed id is left out; four at most, in the template's order
+    expect(links.map((a) => a.textContent)).toEqual([
+      'Product launch',
+      'AI product',
+      'Team introduction',
+      'Pitch deck',
+    ])
+    expect(links.map((a) => a.getAttribute('href'))).toEqual([
+      '#/templates?use=product-launch',
+      '#/templates?use=ai-product',
+      '#/templates?use=team-intro',
+      '#/templates?use=pitch-deck',
+    ])
+    for (const a of links) expect(a.className).toMatch(/cursor-pointer/)
+    expect(row.textContent).not.toContain('no-such-use')
+  })
+
+  it('the Uses row keeps its place and shows names, never ids, while the use names load', async () => {
+    let resolve: (names: UseNames) => void = () => {}
+    withUses(['ai-product'], () => new Promise<UseNames>((r) => (resolve = r)))
+    const row = document.querySelector('[data-uses]')!
+    expect(row).not.toBeNull()
+    expect(row.textContent).toContain('Use')
+    expect(row.textContent).not.toContain('ai-product')
+    expect(row.querySelectorAll('a')).toHaveLength(0)
+    resolve(useNames)
+    expect((await screen.findByRole('link', { name: 'AI product' })).getAttribute('href')).toBe(
+      '#/templates?use=ai-product',
+    )
+  })
+
+  it('a template without uses, or use names that fail to load, shows no Uses row', async () => {
+    withUses(undefined, async () => useNames)
+    expect(document.querySelector('[data-uses]')).toBeNull()
+    cleanup()
+    withUses(['ai-product'], async () => {
+      throw new Error('HTTP 503')
+    })
+    await waitFor(() => expect(document.querySelector('[data-uses]')).toBeNull())
+    expect(document.body.textContent).not.toContain('ai-product')
+    cleanup()
+    // a library that cannot name uses shows none
+    withUses(['ai-product'])
+    expect(document.querySelector('[data-uses]')).toBeNull()
+  })
+
+  it('the preview has no Photos to add fact', () => {
+    withUses(undefined)
+    const text = document.body.textContent ?? ''
+    expect(text).not.toContain('Photos to add')
+    expect(text).not.toContain('ready to edit')
   })
 
   it('Use this template opens once on a double click, and again after the host is done', async () => {

@@ -354,8 +354,6 @@ export default {
   'Try a different keyword or category.': 'ลองใช้คำค้นหาหรือหมวดหมู่อื่น',
   Size: 'ขนาด',
   Language: 'ภาษา',
-  'Photos to add': 'รูปภาพที่ต้องเพิ่ม',
-  'None — ready to edit': 'ไม่มี — พร้อมแก้ไข',
   'See all {templates, plural, one {# template} other {# templates}} ({styles, plural, one {# style} other {# styles}})':
     'ดู{templates, plural, other {เทมเพลตทั้งหมด # แบบ}} ({styles, plural, other {# สไตล์}})',
   'See all': 'ดูทั้งหมด',

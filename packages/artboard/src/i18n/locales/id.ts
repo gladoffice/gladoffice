@@ -357,8 +357,6 @@ export default {
   'Try a different keyword or category.': 'Coba kata kunci atau kategori lain.',
   Size: 'Ukuran',
   Language: 'Bahasa',
-  'Photos to add': 'Foto yang perlu ditambahkan',
-  'None — ready to edit': 'Tidak ada — siap diedit',
   'See all {templates, plural, one {# template} other {# templates}} ({styles, plural, one {# style} other {# styles}})':
     'Lihat semua {templates, plural, other {# template}} ({styles, plural, other {# gaya}})',
   'See all': 'Lihat semua',

@@ -359,8 +359,6 @@ export default {
   'Try a different keyword or category.': '別のキーワードやカテゴリをお試しください。',
   Size: 'サイズ',
   Language: '言語',
-  'Photos to add': '追加する写真',
-  'None — ready to edit': 'なし（そのまま編集できます）',
   'See all {templates, plural, one {# template} other {# templates}} ({styles, plural, one {# style} other {# styles}})':
     '{templates, plural, other {#件のテンプレート}}をすべて表示（{styles, plural, other {#種類のスタイル}}）',
   'See all': 'すべて表示',

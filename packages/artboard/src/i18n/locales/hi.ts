@@ -358,8 +358,6 @@ export default {
   'Try a different keyword or category.': 'कोई दूसरा कीवर्ड या श्रेणी आज़माएँ।',
   Size: 'आकार',
   Language: 'भाषा',
-  'Photos to add': 'जोड़ने के लिए फ़ोटो',
-  'None — ready to edit': 'कोई नहीं — संपादन के लिए तैयार',
   'See all {templates, plural, one {# template} other {# templates}} ({styles, plural, one {# style} other {# styles}})':
     '{templates, plural, one {# टेम्पलेट} other {सभी # टेम्पलेट}} देखें ({styles, plural, one {# स्टाइल} other {# स्टाइल}})',
   'See all': 'सभी देखें',

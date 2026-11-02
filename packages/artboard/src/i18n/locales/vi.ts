@@ -357,8 +357,6 @@ export default {
   'Try a different keyword or category.': 'Hãy thử từ khóa hoặc danh mục khác.',
   Size: 'Kích thước',
   Language: 'Ngôn ngữ',
-  'Photos to add': 'Ảnh cần thêm',
-  'None — ready to edit': 'Không — sẵn sàng chỉnh sửa',
   'See all {templates, plural, one {# template} other {# templates}} ({styles, plural, one {# style} other {# styles}})':
     'Xem tất cả {templates, plural, other {# mẫu}} ({styles, plural, other {# phong cách}})',
   'See all': 'Xem tất cả',
