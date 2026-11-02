@@ -181,9 +181,12 @@
     return () => ro.disconnect()
   })
 
-  // fit whenever another document, size or page height comes up
+  // fit whenever another document, page or document size comes up. Only these values: the
+  // doc object is new after every edit, and a page that grows or shrinks as it is edited (a
+  // hugging website page) keeps its zoom and scroll, so no edit moves the canvas
+  const fitKey = $derived(`${editor.doc.id} ${editor.doc.width} ${editor.doc.height} ${page?.id}`)
   $effect(() => {
-    void [editor.doc.id, editor.doc.width, editor.doc.height, currentHeight]
+    void fitKey
     // a preview width keeps its own fit (the stored height is the desktop's)
     untrack(() => !preview.active && editor.fit())
   })
