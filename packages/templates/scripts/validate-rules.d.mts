@@ -11,6 +11,8 @@ export interface ValidationCatalog {
   ASSETS: { root: string; manifest: Record<string, unknown>; files: Map<string, unknown> }
   /** Template-asset checks (Node only); without it an `asset:` image is reported. */
   checkAsset?: (name: string, assets: ValidationCatalog['ASSETS']) => string[]
+  /** pulled-up texts measured apart per template (tools/no-negative-text-gap.mjs); templates only */
+  TEXT_GAPS_MEASURED?: Map<string, Set<string>>
 }
 
 /** Families left to the system on purpose (valid without a self-hosted file). */
