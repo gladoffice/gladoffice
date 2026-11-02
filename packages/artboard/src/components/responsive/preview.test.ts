@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 import { afterEach, describe, expect, it } from 'vitest'
 import { editor } from '../../store/editorStore.svelte'
-import { createDocument } from '../../utils/factory'
-import { clampPreview, presetsFor, preview } from './preview.svelte'
+import { createDocument, createText } from '../../utils/factory'
+import type { GroupElement } from '../../types'
+import { storedMeasure } from './measure'
+import { clampPreview, presetsFor, preview, previewLayout } from './preview.svelte'
 
 const site = () => ({ ...createDocument({ width: 1440, height: 1024 }), kind: 'site' as const })
 
@@ -41,5 +43,35 @@ describe('preview width', () => {
     expect(preview.offered).toBe(false)
     expect(preview.active).toBe(false)
     expect(preview.bp).toBe('desktop')
+  })
+})
+
+describe('a right-to-left page at a preview width', () => {
+  it('the preview lays out a right-to-left row right to left', () => {
+    const doc = site()
+    const say = (id: string, text: string) =>
+      createText({ id, x: 0, y: 0, width: 200, height: 40, text, autoHeight: false, layout: { width: 'fixed', height: 'fixed' } })
+    const row: GroupElement = {
+      id: 'row',
+      type: 'group',
+      x: 0,
+      y: 0,
+      width: 1440,
+      height: 40,
+      rotation: 0,
+      opacity: 1,
+      children: [say('a', 'مرحبا بكم في موقعنا'), say('b', 'نحن نخبز الخبز كل صباح')],
+      autoLayout: { direction: 'row', gap: 10, padding: { t: 0, r: 0, b: 0, l: 0 }, align: 'start', justify: 'start' },
+      layout: { width: 'fill', height: 'hug' },
+    }
+    const page = {
+      ...doc.pages[0]!,
+      autoLayout: { direction: 'column' as const, gap: 0, padding: { t: 0, r: 0, b: 0, l: 0 }, align: 'start' as const, justify: 'start' as const },
+      elements: [row],
+    }
+    const { boxes } = previewLayout({ ...doc, pages: [page] }, page, 768, storedMeasure, 'site')
+    // the first child starts at the right edge, the second follows to its left
+    expect(boxes.get('a')!.x).toBe(768 - 200)
+    expect(boxes.get('b')!.x).toBe(768 - 200 - 10 - 200)
   })
 })

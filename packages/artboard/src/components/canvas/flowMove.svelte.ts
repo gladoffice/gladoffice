@@ -5,6 +5,7 @@
 import { editor } from '../../store/editorStore.svelte'
 import { resolveKind } from '../../export/html/kind'
 import { resolveLayout, type Resolved } from '../../layout/resolve'
+import { isRtlDocument } from '../../layout/direction'
 import type { GroupElement, Page } from '../../types'
 import { startDrag } from '../../utils/drag'
 import { autoLayoutOf, flowChildren, inAutoLayout, parentOf } from '../responsive/ops'
@@ -25,13 +26,17 @@ export const reordersOnDrag = (id: string): boolean =>
   editor.selection[0] === id &&
   inAutoLayout(editor.page, id, preview.bp)
 
-/** a parent's flow (a group or the page) as laid out at the previewed width */
-function flowOf(
+/**
+ * A parent's flow (a group or the page) as laid out at the previewed width; `rtl`: its rows
+ * run right to left (a right-to-left document)
+ */
+export function flowOf(
   page: Page,
   owner: GroupElement | Page,
   list: GroupElement['children'],
   boxes: Map<string, Resolved>,
   pageBox: Rect,
+  rtl = false,
 ) {
   const al = autoLayoutOf(owner, preview.bp)
   const box: Rect = 'elements' in owner ? pageBox : (boxes.get(owner.id) ?? pageBox)
@@ -40,6 +45,7 @@ function flowOf(
   const spec: FlowSpec = {
     direction: al.direction,
     wrap: al.wrap,
+    ...(rtl ? { rtl: true } : {}),
     gap: al.gap,
     content: {
       x: box.x + pad.l,
@@ -72,12 +78,14 @@ export function beginFlowMove(
   const hit = parentOf(page, id)
   if (!hit) return
   const kind = resolveKind(editor.doc)
+  const rtl = isRtlDocument(editor.doc)
   const boxes =
     preview.layout?.boxes ??
     resolveLayout(page, editor.doc.width, storedMeasure, {
       designWidth: editor.doc.width,
       designHeight: editor.doc.height,
       kind: kind === 'app' ? 'app' : 'site',
+      rtl,
     }).boxes
   const pageBox: Rect = {
     x: 0,
@@ -87,11 +95,11 @@ export function beginFlowMove(
   }
   const own = boxes.get(id)
   if (!own) return
-  const here = flowOf(page, hit.parent, hit.list, boxes, pageBox)
+  const here = flowOf(page, hit.parent, hit.list, boxes, pageBox, rtl)
   // out of the frame, into the frame's parent: desktop only
   const outer =
     preview.bp === 'desktop' && !('elements' in hit.parent) ? parentOf(page, hit.parent.id) : null
-  const there = outer ? flowOf(page, outer.parent, outer.list, boxes, pageBox) : null
+  const there = outer ? flowOf(page, outer.parent, outer.list, boxes, pageBox, rtl) : null
   let node: HTMLElement | null = null
 
   /** where a drop at `p` goes, and the line that shows it */

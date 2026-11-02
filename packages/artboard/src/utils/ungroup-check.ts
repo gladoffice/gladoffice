@@ -108,6 +108,7 @@ export function drawnAt(doc: ArtboardDocument, page: Page, width: number): Map<s
     designWidth: doc.width,
     designHeight: doc.height,
     kind,
+    rtl: isRtlDocument(doc),
   })
   return drawnLeaves(resolvedPage(page, boxes, width, doc.width, kind))
 }

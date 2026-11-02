@@ -20,7 +20,11 @@ built against this spec.
    them back after every change (one undoable operation). A document whose text is in a
    right-to-left language (the language its HTML export takes, `layout/direction.ts`) is laid
    out right to left there too, so an edit never mirrors its rows (`an edit on a right-to-left
-   page keeps its rows running right to left`, `store/editorStore.test.ts`). So everything that reads
+   page keeps its rows running right to left`, `store/editorStore.test.ts`); so are the canvas
+   preview at a tablet or phone width, drag to reorder and Ungroup with its checks (`the
+   preview lays out a right-to-left row right to left`, `a drop in a right-to-left row lands
+   by reading order`, `ungrouping a row on a right-to-left page keeps every child in place at
+   every width`). So everything that reads
    geometry today (PPTX, PDF, PNG, thumbnails, the template gallery, the AI's operations,
    older builds of GladOffice) sees the desktop design and keeps working.
 2. **Auto layout is optional per group.** A group without `autoLayout` places its children
@@ -80,6 +84,9 @@ export interface AutoLayout {
   the sections.
 - `start` and `end` are logical: in a right-to-left document (`dir="rtl"`, the HTML export
   language) a row's `start` is the right edge and children run right to left, as in CSS.
+  A row's array order is therefore its reading order in every language: the first child of
+  an Arabic row is its rightmost, and the same row read in English starts at the left
+  (template-semantics.md, Reading order of right-to-left templates).
 - `GroupElement.scaleContent?: true` — an absolute group (no `autoLayout`) whose content
   scales as one picture with the group's width: positions, sizes, font sizes, strokes and
   radii are multiplied by `width / designWidth` (`designWidth` = the stored desktop

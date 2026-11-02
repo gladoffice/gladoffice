@@ -43,6 +43,7 @@ import { storedMeasure } from '../components/responsive/measure'
 import { rotatePoint } from './geometry'
 import { effectsOf } from '../animation/effects'
 import { checkWidths, compareDrawn, drawnAt, relaid } from './ungroup-check'
+import { isRtlDocument } from '../layout/direction'
 import { memberParts, pageContext } from '../animation/timeline'
 
 export type UngroupDoc = Pick<ArtboardDocument, 'id' | 'template' | 'motion' | 'width' | 'height' | 'kind' | 'pages'>
@@ -242,6 +243,7 @@ function resolvedView(
     designWidth: doc.width,
     designHeight: doc.height,
     kind,
+    rtl: isRtlDocument(doc),
   })
   const at = (id: string): Box => {
     const b = boxes.get(id)
@@ -456,7 +458,12 @@ export function fixPositions(doc: UngroupDoc, target: Page, id: string, measure:
   if (inMenuOrAccordion(page, id)) return false
   const widths = breakpointWidths(doc)
   const resolveAt = (p: Page, w: number) =>
-    resolveLayout(p, w, measure, { designWidth: doc.width, designHeight: doc.height, kind: layoutKind(doc) }).boxes
+    resolveLayout(p, w, measure, {
+      designWidth: doc.width,
+      designHeight: doc.height,
+      kind: layoutKind(doc),
+      rtl: isRtlDocument(doc),
+    }).boxes
   const before = widths.map(([, w]) => resolveAt(page, w))
   let out = { ...g, children: g.children.map(stripFlow) } as GroupElement
   delete out.autoLayout
@@ -772,7 +779,12 @@ function ungroupFixed(doc: UngroupDoc, target: Page, id: string, measure: Measur
     if (v.bp === 'desktop' && !flowIds.length) continue
     const width = v.bp === 'desktop' ? doc.width : widths.find(([bp]) => bp === v.bp)![1]
     const kind = resolveKind(doc as ArtboardDocument) === 'app' ? 'app' : 'site'
-    const { boxes, height } = resolveLayout(spliced(), width, measure, { designWidth: doc.width, designHeight: doc.height, kind })
+    const { boxes, height } = resolveLayout(spliced(), width, measure, {
+      designWidth: doc.width,
+      designHeight: doc.height,
+      kind,
+      rtl: isRtlDocument(doc),
+    })
     const p0 = parent ? boxes.get(parent.id) : { x: 0, y: 0, width, height }
     if (!p0) continue
     for (const c0 of group.children) {

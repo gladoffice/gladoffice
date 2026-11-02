@@ -6,7 +6,8 @@ import { breakpointAt, BREAKPOINTS, type Width } from '../../layout/breakpoints'
 import { resolvedPage } from '../../layout/render'
 import { resolveLayout, type MeasureText } from '../../layout/resolve'
 import { editor, findElement } from '../../store/editorStore.svelte'
-import type { Page } from '../../types'
+import { isRtlDocument } from '../../layout/direction'
+import type { ArtboardDocument, Page } from '../../types'
 import { estimateTextHeight } from './measure'
 
 export const MIN_PREVIEW = 320
@@ -156,19 +157,40 @@ class Preview {
     if (!this.active) return null
     const page = editor.page
     if (!page) return null
-    const width = this.width
-    const kind = this.kind ?? 'site'
-    const { boxes, height } = resolveLayout(page, width, this.measure, {
-      designWidth: editor.doc.width,
-      designHeight: editor.doc.height,
-      kind,
-      viewportHeight: this.height ?? undefined,
-    })
-    return { boxes, height, page: resolvedPage(page, boxes, width, editor.doc.width, kind) }
+    return previewLayout(
+      editor.doc,
+      page,
+      this.width,
+      this.measure,
+      this.kind ?? 'site',
+      this.height ?? undefined,
+    )
   })
   get layout(): PreviewLayout | null {
     return this.#layout
   }
+}
+
+/**
+ * A page laid out at a preview width: in the document's direction, so a right-to-left page
+ * runs its rows right to left as its export does (docs/spec/auto-layout.md, Principles 1)
+ */
+export function previewLayout(
+  doc: Pick<ArtboardDocument, 'width' | 'height' | 'pages'>,
+  page: Page,
+  width: number,
+  measure: MeasureText,
+  kind: 'site' | 'app',
+  viewportHeight?: number,
+): PreviewLayout {
+  const { boxes, height } = resolveLayout(page, width, measure, {
+    designWidth: doc.width,
+    designHeight: doc.height,
+    kind,
+    viewportHeight,
+    rtl: isRtlDocument(doc),
+  })
+  return { boxes, height, page: resolvedPage(page, boxes, width, doc.width, kind) }
 }
 
 export const preview = new Preview()

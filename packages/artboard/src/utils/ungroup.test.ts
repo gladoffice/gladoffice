@@ -157,6 +157,27 @@ describe('ungroup keeps the design', () => {
     expect(findElement(after, 'b')!.layout?.absolute).toBe(true)
   })
 
+  it('ungrouping a row on a right-to-left page keeps every child in place at every width', () => {
+    const say = (id: string, text: string, w: number) =>
+      createText({ id, x: 0, y: 0, width: w, height: 40, fontSize: 20, text, autoHeight: false, layout: { width: 'fixed', height: 'fixed' } })
+    const head = say('head', 'عنوان القسم', 300)
+    const body = say('body', 'نص قصير تحت العنوان', 500)
+    const row = group('row', [head, body], {
+      autoLayout: stack('row', { gap: 40, padding: { t: 10, r: 60, b: 10, l: 20 } }),
+      layout: { width: 'fill', height: 'hug' },
+      responsive: { phone: { autoLayout: { direction: 'column', gap: 12 } } },
+    })
+    const below = createShape({ id: 'below', x: 0, y: 0, width: 400, height: 50 })
+    const doc = docOf({ autoLayout: stack('column', { gap: 30 }), elements: [row, below] }, 'site', 1440, 900)
+    // laid out right to left: the heading is the rightmost child
+    expect(findElement(doc.pages[0]!, 'head')!.x).toBeGreaterThan(findElement(doc.pages[0]!, 'body')!.x)
+    const tablet = drawnAt(doc, doc.pages[0]!, 768)
+    expect(tablet.get('head')!.corners[0]![0]).toBeGreaterThan(tablet.get('body')!.corners[0]![0])
+    const { diffs, undo } = ungroup(doc, 'row')
+    expect(diffs).toEqual([])
+    expect(undo).toBe(true)
+  })
+
   it('ungrouping keeps a row\'s fill children at their width', () => {
     const a = createShape({ id: 'a', x: 0, y: 0, width: 100, height: 80, layout: { width: 'fill' } })
     const b = createShape({ id: 'b', x: 0, y: 0, width: 100, height: 80, layout: { width: 'fill', grow: 2 } })
