@@ -14,17 +14,17 @@ import { viewStore } from '@/app/stores/viewStore';
 describe('Ribbon', () => {
   beforeAll(() => initI18n());
 
-  it('PDF ribbon tabs are Home, Pages, Edit, Review, Forms, Protect and Convert', () => {
+  it('PDF ribbon tabs are Home, Pages, Convert, Edit, Review, Forms and Protect', () => {
     viewStore.setState({ tab: 'home', tool: 'hand', ribbonCollapsed: false });
     renderSvelte(Ribbon, {});
     expect(screen.getAllByRole('tab').map((tab) => tab.textContent)).toEqual([
       'Home',
       'Pages',
+      'Convert',
       'Edit',
       'Review',
       'Forms',
       'Protect',
-      'Convert',
     ]);
     expect(screen.getByRole('button', { name: 'File' })).toHaveClass(
       'gladoffice-file-menu-trigger',
@@ -37,12 +37,11 @@ describe('Ribbon', () => {
     expect(screen.getByTestId('ribbon-panel')).toHaveClass('overflow-y-hidden');
   });
 
-  it('PDF Home has no Edit or Type Text and names Search', () => {
+  it('PDF Home groups are Browse with Search, Pages, Create, Export, Edit, Markup and Fill & sign', () => {
     viewStore.setState({ tab: 'home', tool: 'hand', ribbonCollapsed: false });
     renderSvelte(Ribbon, {});
     const panel = screen.getByTestId('ribbon-panel');
     const labels = [...panel.querySelectorAll('button')].map((b) => b.textContent?.trim());
-    expect(labels).not.toContain('Edit');
     expect(labels).not.toContain('Type Text');
     expect(labels).not.toContain('Find');
     for (const label of ['Hand', 'Select', 'Zoom', 'Highlight', 'Comment', 'Pen', 'Fill', 'Sign'])
@@ -50,23 +49,34 @@ describe('Ribbon', () => {
     for (const label of ['Insert', 'Rotate', 'Delete', 'Combine files', 'Compress', 'To Word'])
       expect(labels).toContain(label);
     expect(screen.getByTestId('home-find')).toHaveTextContent('Search');
+    // Search is Browse's last button
+    expect(
+      [...panel.querySelector('[data-ribbon-group="Browse"]')!.querySelectorAll('button')]
+        .map((b) => b.textContent?.trim())
+        .at(-1),
+    ).toBe('Search');
+    expect(screen.getByTestId('home-edit')).toHaveTextContent('Edit');
     const groups = [...panel.querySelectorAll('[data-ribbon-group]')].map(
       (g) => (g as HTMLElement).dataset.ribbonGroup,
     );
     expect(groups).toEqual([
       'Browse',
-      'Markup',
-      'Fill & sign',
       'Pages',
       'Create',
       'Export',
-      'Search',
+      'Edit',
+      'Markup',
+      'Fill & sign',
     ]);
     // every large button is the same width and shows its full name as a tip
     for (const button of panel.querySelectorAll<HTMLElement>('[data-ribbon-group] button')) {
       expect(button).toHaveClass('w-16');
       expect(button.dataset.tip).toBe(button.textContent?.trim());
     }
+    // Home › Edit opens the Edit tab, as choosing the tab does
+    fireEvent.click(screen.getByTestId('home-edit'));
+    flushSync();
+    expect(viewStore.getState().tab).toBe('edit');
   });
 
   it('PDF Pages tab groups add, adjust and lay out pages', () => {

@@ -8,7 +8,7 @@
   import { documentStore } from '@/app/stores/documentStore';
   import { uiStore } from '@/app/stores/uiStore';
   import { canCreateNewPdf, fileActions } from '@/app/hooks/fileActions';
-  import { enterEditMode } from '@/app/editor/editorSession';
+  import { openEditTab } from '@/app/editor/editorSession';
   import { getCjkPreferences } from '@/app/preferences/cjk-region';
   import PdfFileMenu from '@/web-svelte/PdfFileMenu.svelte';
   import RibbonToggle from '@/web-svelte/RibbonToggle.svelte';
@@ -26,15 +26,15 @@
   import { provideCollapsedGroups } from './ribbon-collapse';
 
   /** docs/spec/editors.md, PDF ribbon and adding pages */
-  const TABS: RibbonTab[] = ['home', 'pages', 'edit', 'review', 'forms', 'protect', 'convert'];
+  const TABS: RibbonTab[] = ['home', 'pages', 'convert', 'edit', 'review', 'forms', 'protect'];
   const CONTENT = {
     home: HomeTab,
     pages: PagesTab,
+    convert: ConvertTab,
     edit: EditTab,
     review: ReviewTab,
     forms: FormsTab,
     protect: ProtectTab,
-    convert: ConvertTab,
   };
   /** A collapsed group: its 64 px menu button, padding and border. */
   const COLLAPSED_GROUP = 77;
@@ -73,8 +73,8 @@
     const startEditing =
       id === 'edit' && tool !== 'edit' && tool !== 'addText' && !!documentState.current.doc;
     if (id === tab && !startEditing) return setCollapsed(!collapsed);
-    setTab(id);
-    if (startEditing) void enterEditMode();
+    if (id === 'edit') openEditTab();
+    else setTab(id);
   }
 
   // Re-measure the tabs when their labels change.

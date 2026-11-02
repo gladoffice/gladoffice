@@ -1,7 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 /** Convert tab actions: PDF to images, text and Office files, image extraction, OCR. */
 import { zipSync } from 'fflate';
-import { documentText, extractImages, renderPages, encodeRgbaAsPng } from '@/engine/convert';
+import {
+  documentText,
+  extractImages,
+  renderPages,
+  encodeRgbaAsPng,
+  type ExtractImagesOptions,
+} from '@/engine/convert';
 import { getPlatform, type Platform } from '@/platform';
 import { encodeJpegInBrowser } from '@/app/document/jpegEncoder';
 import { captureCopySource } from '@/app/document/exportActions';
@@ -161,12 +167,15 @@ export const convertActions = {
     return (await deliver(`${source.name}.txt`, new TextEncoder().encode(text), [TEXT_FILTER])).ok;
   },
 
-  async extractImages(pages?: number[]): Promise<boolean> {
+  async extractImages(pages?: number[], options?: ExtractImagesOptions): Promise<boolean> {
     const source = captureCopySource();
     if (!source) return false;
     const images = await readDocument('extractImages', (doc) =>
-      extractImages(doc, pages, (done, total) =>
-        uiStore.getState().setBusyDetail(`${done} / ${total}`),
+      extractImages(
+        doc,
+        pages,
+        (done, total) => uiStore.getState().setBusyDetail(`${done} / ${total}`),
+        options,
       ),
     );
     if (!images || !source.isCurrent()) return false;
@@ -187,6 +196,42 @@ export const convertActions = {
     for (const img of images) files[img.name] = img.bytes;
     const zip = zipSync(files, { level: 0 });
     return (await getPlatform().saveAs(`${source.name}-images.zip`, zip, [ZIP_FILTER])).ok;
+  },
+
+  /** Save one image object (Select tool › Save image as…), in its own format. */
+  async saveImage(pageIndex: number, objectIndex: number): Promise<boolean> {
+    const source = captureCopySource();
+    if (!source) return false;
+    const [img] =
+      (await readDocument('extractImages', (doc) =>
+        extractImages(doc, [pageIndex], undefined, { objects: [objectIndex] }),
+      )) ?? [];
+    if (!img || !source.isCurrent()) return false;
+    const ext = img.kind === 'jpeg' ? 'jpg' : 'png';
+    return (
+      await getPlatform().saveAs(img.name, img.bytes, [
+        { name: ext.toUpperCase(), extensions: [ext] },
+      ])
+    ).ok;
+  },
+
+  /** Copy one image object to the clipboard as PNG (Select tool › Copy image, Ctrl/⌘+C). */
+  async copyImage(pageIndex: number, objectIndex: number): Promise<boolean> {
+    // The clipboard takes a promise, so the write starts inside the user's gesture.
+    const png = readDocument('extractImages', (doc) =>
+      extractImages(doc, [pageIndex], undefined, { objects: [objectIndex], format: 'png' }),
+    ).then((images) => {
+      const img = images?.[0];
+      if (!img) throw new Error('no image');
+      return new Blob([img.bytes as Uint8Array<ArrayBuffer>], { type: 'image/png' });
+    });
+    try {
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': png })]);
+      uiStore.getState().toast('success', t('view.imageCopied'));
+      return true;
+    } catch {
+      return false;
+    }
   },
 
   /**

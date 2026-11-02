@@ -52,7 +52,6 @@
       "browse": "Blättern",
       "fillSign": "Ausfüllen & signieren",
       "export": "Exportieren",
-      "search": "Suchen",
       "addRemove": "Hinzufügen & entfernen",
       "adjust": "Anpassen",
       "layout": "Layout"
@@ -167,7 +166,7 @@
     "more": "Weitere Registerkarten",
     "hints": {
       "hand": "Bewegen Sie sich durch die Seiten.",
-      "select": "Wählen Sie Text und Objekte aus.",
+      "select": "Wählen Sie Text und Bilder zum Kopieren aus.",
       "zoom": "Vergrößern oder verkleinern Sie die Ansicht oder passen Sie die Seite ans Fenster an.",
       "highlight": "Heben Sie Text hervor.",
       "comment": "Fügen Sie einen Kommentar auf der Seite hinzu.",
@@ -179,6 +178,7 @@
       "compress": "Verkleinern Sie die Datei.",
       "toWord": "Speichern Sie eine Kopie als bearbeitbares Word-Dokument.",
       "search": "Suchen Sie Text in dieser PDF.",
+      "edit": "Bearbeiten Sie Text und Bilder auf der Seite.",
       "reverse": "Kehren Sie die Seitenreihenfolge um.",
       "pageSize": "Skalieren Sie die Seiten auf ein Papierformat.",
       "nup": "Drucken Sie mehrere Seiten auf ein Blatt.",
@@ -487,6 +487,15 @@
       "copy": "Kopieren",
       "save": "Als .txt speichern…",
       "copied": "Text in die Zwischenablage kopiert."
+    },
+    "extractImages": {
+      "title": "Bilder extrahieren",
+      "skipSmall": "Sehr kleine Bilder überspringen (Symbole und Verzierungen)",
+      "dedupe": "Von identischen Bildern nur eines behalten",
+      "format": "Format",
+      "original": "Originalformat beibehalten",
+      "png": "Alle in PNG konvertieren",
+      "submit": "Extrahieren"
     },
     "print": {
       "title": "Drucken",
@@ -915,7 +924,10 @@
     "facingPages": "Gegenüberliegende Seiten",
     "headingOutline": "Überschriften",
     "subheadings": "Unterüberschriften",
-    "pageLabel": "Seite {{page}}"
+    "pageLabel": "Seite {{page}}",
+    "copyImage": "Bild kopieren",
+    "saveImageAs": "Bild speichern unter…",
+    "imageCopied": "Bild in die Zwischenablage kopiert."
   },
   "ocrBar": {
     "text": "Diese PDF scheint gescannt zu sein. Ihr Text lässt sich noch nicht durchsuchen oder kopieren.",

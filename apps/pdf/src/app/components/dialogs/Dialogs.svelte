@@ -27,6 +27,7 @@
   import ToImagesDialog from './ToImagesDialog.svelte';
   import OcrDialog from './OcrDialog.svelte';
   import ExtractTextDialog from './ExtractTextDialog.svelte';
+  import ExtractImagesDialog from './ExtractImagesDialog.svelte';
   import BatesDialog from './BatesDialog.svelte';
   import BatchDialog from './BatchDialog.svelte';
   import MeasureDialog from './MeasureDialog.svelte';
@@ -63,6 +64,7 @@
     toImages: ToImagesDialog,
     ocr: OcrDialog,
     extractText: ExtractTextDialog,
+    extractImages: ExtractImagesDialog,
     print: PrintDialog,
   };
 </script>

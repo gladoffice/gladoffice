@@ -52,7 +52,6 @@
       "browse": "Duyệt",
       "fillSign": "Điền và ký",
       "export": "Xuất",
-      "search": "Tìm kiếm",
       "addRemove": "Thêm và xóa",
       "adjust": "Điều chỉnh",
       "layout": "Bố trí"
@@ -167,7 +166,7 @@
     "more": "Thẻ khác",
     "hints": {
       "hand": "Di chuyển quanh các trang.",
-      "select": "Chọn văn bản và đối tượng.",
+      "select": "Chọn văn bản và hình ảnh để sao chép.",
       "zoom": "Phóng to, thu nhỏ hoặc vừa trang với cửa sổ.",
       "highlight": "Tô sáng văn bản.",
       "comment": "Gắn chú thích lên trang.",
@@ -179,6 +178,7 @@
       "compress": "Giảm kích thước tệp.",
       "toWord": "Lưu bản sao dưới dạng tài liệu Word có thể chỉnh sửa.",
       "search": "Tìm kiếm văn bản trong PDF này.",
+      "edit": "Chỉnh sửa văn bản và hình ảnh trên trang.",
       "reverse": "Đảo ngược thứ tự các trang.",
       "pageSize": "Co giãn các trang theo khổ giấy.",
       "nup": "In nhiều trang trên mỗi tờ giấy.",
@@ -487,6 +487,15 @@
       "copy": "Sao chép",
       "save": "Lưu dưới dạng .txt…",
       "copied": "Đã sao chép văn bản vào bảng nhớ tạm."
+    },
+    "extractImages": {
+      "title": "Trích xuất hình ảnh",
+      "skipSmall": "Bỏ qua hình ảnh rất nhỏ (biểu tượng và họa tiết trang trí)",
+      "dedupe": "Chỉ giữ một bản của các hình ảnh giống hệt nhau",
+      "format": "Định dạng",
+      "original": "Giữ định dạng gốc",
+      "png": "Chuyển tất cả sang PNG",
+      "submit": "Trích xuất"
     },
     "print": {
       "title": "In",
@@ -915,7 +924,10 @@
     "facingPages": "Trang đối diện",
     "headingOutline": "Tiêu đề",
     "subheadings": "Tiêu đề phụ",
-    "pageLabel": "Trang {{page}}"
+    "pageLabel": "Trang {{page}}",
+    "copyImage": "Sao chép hình ảnh",
+    "saveImageAs": "Lưu hình ảnh dưới dạng…",
+    "imageCopied": "Đã sao chép hình ảnh vào bảng nhớ tạm."
   },
   "ocrBar": {
     "text": "PDF này có vẻ là bản quét nên chưa thể tìm kiếm hoặc sao chép văn bản.",

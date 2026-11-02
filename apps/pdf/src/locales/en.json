@@ -52,7 +52,6 @@
       "browse": "Browse",
       "fillSign": "Fill & sign",
       "export": "Export",
-      "search": "Search",
       "addRemove": "Add & remove",
       "adjust": "Adjust",
       "layout": "Layout"
@@ -167,7 +166,7 @@
     "more": "More tabs",
     "hints": {
       "hand": "Move around the pages",
-      "select": "Select text and objects",
+      "select": "Select text and pictures to copy",
       "zoom": "Zoom in or out, or fit the page to the window",
       "highlight": "Highlight text",
       "comment": "Pin a comment to the page",
@@ -179,6 +178,7 @@
       "compress": "Make the file smaller",
       "toWord": "Save a copy as an editable Word document",
       "search": "Find words in this PDF",
+      "edit": "Edit text and pictures on the page",
       "reverse": "Put the pages in reverse order",
       "pageSize": "Scale the pages to a paper size",
       "nup": "Print several pages on each sheet",
@@ -487,6 +487,15 @@
       "copy": "Copy",
       "save": "Save as .txt…",
       "copied": "Text copied to the clipboard."
+    },
+    "extractImages": {
+      "title": "Extract images",
+      "skipSmall": "Skip tiny images (icons and decorations)",
+      "dedupe": "Keep only one of identical images",
+      "format": "Format",
+      "original": "Keep original",
+      "png": "Convert all to PNG",
+      "submit": "Extract"
     },
     "print": {
       "title": "Print",
@@ -915,7 +924,10 @@
     "facingPages": "Facing pages",
     "headingOutline": "Headings",
     "subheadings": "Subheadings",
-    "pageLabel": "Page {{page}}"
+    "pageLabel": "Page {{page}}",
+    "copyImage": "Copy image",
+    "saveImageAs": "Save image as…",
+    "imageCopied": "Image copied to the clipboard."
   },
   "ocrBar": {
     "text": "This PDF looks scanned, so its text can't be searched or copied yet.",

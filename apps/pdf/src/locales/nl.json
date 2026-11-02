@@ -52,7 +52,6 @@
       "browse": "Bladeren",
       "fillSign": "Invullen en ondertekenen",
       "export": "Exporteren",
-      "search": "Zoeken",
       "addRemove": "Toevoegen en verwijderen",
       "adjust": "Aanpassen",
       "layout": "Indeling"
@@ -167,7 +166,7 @@
     "more": "Meer tabbladen",
     "hints": {
       "hand": "Verplaats u door de pagina’s.",
-      "select": "Selecteer tekst en objecten.",
+      "select": "Selecteer tekst en afbeeldingen om te kopiëren.",
       "zoom": "Zoom in of uit of pas de pagina aan het venster aan.",
       "highlight": "Markeer tekst.",
       "comment": "Plaats een opmerking op de pagina.",
@@ -179,6 +178,7 @@
       "compress": "Verklein het bestand.",
       "toWord": "Sla een kopie op als bewerkbaar Word-document.",
       "search": "Zoek tekst in deze PDF.",
+      "edit": "Bewerk tekst en afbeeldingen op de pagina.",
       "reverse": "Keer de paginavolgorde om.",
       "pageSize": "Schaal de pagina’s naar een papierformaat.",
       "nup": "Druk meerdere pagina’s per vel af.",
@@ -487,6 +487,15 @@
       "copy": "Kopiëren",
       "save": "Opslaan als .txt…",
       "copied": "Tekst naar het klembord gekopieerd."
+    },
+    "extractImages": {
+      "title": "Afbeeldingen extraheren",
+      "skipSmall": "Zeer kleine afbeeldingen overslaan (pictogrammen en versieringen)",
+      "dedupe": "Slechts één exemplaar van identieke afbeeldingen behouden",
+      "format": "Formaat",
+      "original": "Oorspronkelijk formaat behouden",
+      "png": "Alles naar PNG converteren",
+      "submit": "Extraheren"
     },
     "print": {
       "title": "Afdrukken",
@@ -915,7 +924,10 @@
     "facingPages": "Pagina’s naast elkaar",
     "headingOutline": "Koppen",
     "subheadings": "Subkoppen",
-    "pageLabel": "Pagina {{page}}"
+    "pageLabel": "Pagina {{page}}",
+    "copyImage": "Afbeelding kopiëren",
+    "saveImageAs": "Afbeelding opslaan als…",
+    "imageCopied": "Afbeelding naar het klembord gekopieerd."
   },
   "ocrBar": {
     "text": "Deze PDF lijkt gescand, waardoor de tekst nog niet doorzoekbaar of kopieerbaar is.",

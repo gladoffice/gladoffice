@@ -52,7 +52,6 @@
       "browse": "Semak imbas",
       "fillSign": "Isi dan tandatangan",
       "export": "Eksport",
-      "search": "Cari",
       "addRemove": "Tambah dan alih keluar",
       "adjust": "Laraskan",
       "layout": "Tataletak"
@@ -167,7 +166,7 @@
     "more": "Tab lain",
     "hints": {
       "hand": "Bergerak pada halaman.",
-      "select": "Pilih teks dan objek.",
+      "select": "Pilih teks dan gambar untuk disalin.",
       "zoom": "Zum masuk, zum keluar atau muatkan halaman pada tetingkap.",
       "highlight": "Serlahkan teks.",
       "comment": "Tambahkan komen pada halaman.",
@@ -179,6 +178,7 @@
       "compress": "Kecilkan saiz fail.",
       "toWord": "Simpan salinan sebagai dokumen Word yang boleh diedit.",
       "search": "Cari teks dalam PDF ini.",
+      "edit": "Sunting teks dan gambar pada halaman.",
       "reverse": "Songsangkan susunan halaman.",
       "pageSize": "Skalakan halaman mengikut saiz kertas.",
       "nup": "Cetak beberapa halaman pada setiap helaian.",
@@ -487,6 +487,15 @@
       "copy": "Salin",
       "save": "Simpan sebagai .txt…",
       "copied": "Teks disalin ke papan keratan."
+    },
+    "extractImages": {
+      "title": "Ekstrak imej",
+      "skipSmall": "Langkau imej yang sangat kecil (ikon dan hiasan)",
+      "dedupe": "Kekalkan satu salinan sahaja bagi imej yang sama",
+      "format": "Format",
+      "original": "Kekalkan format asal",
+      "png": "Tukar semua kepada PNG",
+      "submit": "Ekstrak"
     },
     "print": {
       "title": "Cetak",
@@ -915,7 +924,10 @@
     "facingPages": "Halaman berhadapan",
     "headingOutline": "Tajuk",
     "subheadings": "Subtajuk",
-    "pageLabel": "Halaman {{page}}"
+    "pageLabel": "Halaman {{page}}",
+    "copyImage": "Salin imej",
+    "saveImageAs": "Simpan imej sebagai…",
+    "imageCopied": "Imej disalin ke papan keratan."
   },
   "ocrBar": {
     "text": "PDF ini kelihatan seperti hasil imbasan, jadi teksnya belum boleh dicari atau disalin.",

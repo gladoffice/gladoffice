@@ -1215,10 +1215,10 @@ original deck`, `a changed element keeps its place in the stacking order`.
 
 ### PDF ribbon and adding pages (owner decisions, 2026-11-02)
 
-**Tabs**, in this order: Home, Pages, Edit, Review, Forms, Protect, Convert. There is no
+**Tabs**, in this order: Home, Pages, Convert, Edit, Review, Forms, Protect. There is no
 New tab (File › New and Home's card make a new PDF). Pages was "Page Layout" (id
 `pages`, `tab-pages`). Edit is always shown, like the others: choosing it starts editing
-text and images (the same session the old Home › Edit button started); choosing a tool
+text and images (as Home › Edit does); choosing a tool
 outside it (Hand, Select, Highlight…) ends editing as before. Tabs that do not fit the
 strip go, from the end, into a "…" button at the strip's end whose menu lists them; the
 current tab always stays in the strip (it takes the last visible place). The model is
@@ -1234,17 +1234,18 @@ they still do not fit does the panel scroll sideways.
 
 **Home** holds the most common actions:
 
-| Group       | Commands                                                                                                             |
-| ----------- | -------------------------------------------------------------------------------------------------------------------- |
-| Browse      | Hand, Select, Zoom (one menu: Zoom in, Zoom out, Fit width, Fit page, Actual size, then the zoom steps)              |
-| Markup      | Highlight, Comment (a comment pinned to the page; was "Note"), Pen (freehand drawing)                                |
-| Fill & sign | Fill (the first form field when the PDF has fields, else a text box to type on the page), Sign (the quick signature) |
-| Pages       | Insert (the Add files dialog), Rotate (menu), Delete                                                                 |
-| Create      | Combine files (the Add files dialog making a new PDF)                                                                |
-| Export      | Compress, To Word                                                                                                    |
-| Search      | Search (was "Find": the search bar)                                                                                  |
+| Group       | Commands                                                                                                                                     |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Browse      | Hand, Select, Zoom (one menu: Zoom in, Zoom out, Fit width, Fit page, Actual size, then the zoom steps), Search (was "Find": the search bar) |
+| Pages       | Insert (the Add files dialog), Rotate (menu), Delete                                                                                         |
+| Create      | Combine files (the Add files dialog making a new PDF)                                                                                        |
+| Export      | Compress, To Word                                                                                                                            |
+| Edit        | Edit (opens the Edit tab and starts editing, exactly as choosing that tab does)                                                              |
+| Markup      | Highlight, Comment (a comment pinned to the page; was "Note"), Pen (freehand drawing)                                                        |
+| Fill & sign | Fill (the first form field when the PDF has fields, else a text box to type on the page), Sign (the quick signature)                         |
 
-Edit and Type Text are not on Home (both are on the Edit tab). Facing pages and night
+The groups come in this order (owner decision, 2026-11-02); there is no separate Search
+group. Type Text is not on Home (it is on the Edit tab). Facing pages and night
 display move to the status bar, next to zoom; the status bar also has previous page,
 the page number field and next page.
 
@@ -1254,6 +1255,22 @@ Bates numbering, Page numbers, Watermark, Background), Navigation (Bookmarks, Li
 Attachments), Optimize (Compress, Batch). **Convert** keeps only PDF to other formats
 (Word, Excel, PowerPoint, Images, Text), OCR and Extract (images, text); making a PDF
 from other files is the Add files dialog.
+
+**Extract images** (Convert › Extract) opens a dialog like Extract text: the pages (All
+(N), Current page, Selected when pages are selected, Range), then Skip tiny images (on
+by default: images under 64 px on both sides, such as icons and decorations), Keep only
+one of identical images (on by default: the same content, by hash, is saved once) and the
+format (Keep original, the default: JPEGs as they are, other images as PNG; or Convert
+all to PNG). The result is as before: one image is saved as itself, several as a ZIP.
+The filtering is in the engine (`extractImages(doc, pages, onProgress, options)`).
+
+**Select picks images too** (owner decision, 2026-11-02). With the Select tool and not
+editing, a click on an image where there is no text chooses that image and outlines its
+bounds (the engine's `imagePlacements`, topmost image first); it is never moved or
+changed (that stays in Edit). Its context menu has Copy image (PNG on the clipboard) and
+Save image as… (its own format); Ctrl/⌘+C copies it as PNG. Escape, a click elsewhere or
+any edit of the document clears it. Select's tooltip says "Select text and pictures to
+copy".
 
 **Scanned PDFs.** When none of the first pages (up to five) has text and at least one
 has a picture, a bar above the pages says the PDF looks scanned and offers Recognize
@@ -1313,8 +1330,8 @@ element took.
   - `PDF Add files dialog inserts blank pages and chosen file pages with undo` (unit)
   - `PDF ribbon layout keeps the current tab and moves the rest into the overflow menu` (unit)
   - `PDF ribbon layout collapses groups from the end until they fit` (unit)
-  - `PDF ribbon tabs are Home, Pages, Edit, Review, Forms, Protect and Convert` (unit)
-  - `PDF Home has no Edit or Type Text and names Search` (unit)
+  - `PDF ribbon tabs are Home, Pages, Convert, Edit, Review, Forms and Protect` (unit)
+  - `PDF Home groups are Browse with Search, Pages, Create, Export, Edit, Markup and Fill & sign` (unit)
   - `PDF Pages tab groups add, adjust and lay out pages` (unit)
   - `PDF Convert tab keeps only PDF to other formats, OCR and Extract` (unit)
   - `PDF creates a two-page PDF from two pictures in a new tab` (E2E)
@@ -1322,6 +1339,12 @@ element took.
   - `PDF ribbon has no vertical scrollbar at 1280, 1024 and 768 px` (E2E)
   - `PDF tabs that do not fit go into the overflow menu at 390 px` (E2E)
   - `PDF Edit tab is shown on open` (E2E)
+  - `PDF Home Edit button opens the Edit tab and starts editing` (E2E)
+  - `PDF extract images skips tiny images, keeps one of identical images and converts to PNG` (unit)
+  - `PDF extract images reads only the chosen pages and objects` (unit)
+  - `PDF image hit-test picks the topmost image under the point` (unit)
+  - `PDF extracts images from the current page only` (E2E)
+  - `PDF Select chooses an image and saves it with Save image as` (E2E)
   - `PDF scanned document offers OCR in a bar that can be closed` (unit)
   - `PDF with text or without pictures shows no scanned bar` (unit)
   - `shell converts an Office file to PDF in a hidden editor` (apps/web unit)

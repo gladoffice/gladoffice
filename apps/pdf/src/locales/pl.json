@@ -52,7 +52,6 @@
       "browse": "Przeglądaj",
       "fillSign": "Wypełnij i podpisz",
       "export": "Eksportuj",
-      "search": "Szukaj",
       "addRemove": "Dodaj i usuń",
       "adjust": "Dostosuj",
       "layout": "Układ"
@@ -167,7 +166,7 @@
     "more": "Więcej kart",
     "hints": {
       "hand": "Przemieszczaj się po stronach.",
-      "select": "Zaznacz tekst i obiekty.",
+      "select": "Zaznacz tekst i obrazy do skopiowania.",
       "zoom": "Powiększ, pomniejsz lub dopasuj stronę do okna.",
       "highlight": "Wyróżnij tekst.",
       "comment": "Dodaj komentarz do strony.",
@@ -179,6 +178,7 @@
       "compress": "Zmniejsz rozmiar pliku.",
       "toWord": "Zapisz kopię jako edytowalny dokument Word.",
       "search": "Szukaj tekstu w tym PDF.",
+      "edit": "Edytuj tekst i obrazy na stronie.",
       "reverse": "Odwróć kolejność stron.",
       "pageSize": "Przeskaluj strony do rozmiaru papieru.",
       "nup": "Wydrukuj kilka stron na jednym arkuszu.",
@@ -487,6 +487,15 @@
       "copy": "Kopiuj",
       "save": "Zapisz jako .txt…",
       "copied": "Skopiowano tekst do schowka."
+    },
+    "extractImages": {
+      "title": "Wyodrębnij obrazy",
+      "skipSmall": "Pomijaj bardzo małe obrazy (ikony i ozdobniki)",
+      "dedupe": "Zachowaj tylko jedną kopię identycznych obrazów",
+      "format": "Format",
+      "original": "Zachowaj oryginalny format",
+      "png": "Konwertuj wszystko na PNG",
+      "submit": "Wyodrębnij"
     },
     "print": {
       "title": "Drukuj",
@@ -915,7 +924,10 @@
     "facingPages": "Sąsiadujące strony",
     "headingOutline": "Nagłówki",
     "subheadings": "Podnagłówki",
-    "pageLabel": "Strona {{page}}"
+    "pageLabel": "Strona {{page}}",
+    "copyImage": "Kopiuj obraz",
+    "saveImageAs": "Zapisz obraz jako…",
+    "imageCopied": "Skopiowano obraz do schowka."
   },
   "ocrBar": {
     "text": "Ten PDF wygląda na zeskanowany, więc nie można jeszcze wyszukiwać ani kopiować jego tekstu.",
