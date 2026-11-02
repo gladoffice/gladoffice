@@ -1613,9 +1613,11 @@ text model of Design, Website & App and Slides (PPTX text runs map onto it).
   (`serializeDoc` writes it, `parseGladOfficeFile` reads nothing else: Schema 3 below).
   Malformed run overrides are dropped. If the runs do not join to `text` (an outside tool
   rewrote `text`), the runs are discarded and `text` wins. Template runs set at most a
-  font family, weight and width (a display face for the digits, a bolder word), and template
-  paragraphs at most an alignment and a right-to-left direction (`rtl`, which also
-  reaches PowerPoint exports); a translation replaces the whole text and drops its runs;
+  font family, weight and width (a display face for the digits, a bolder word) and a
+  contact link (`mailto:`/`tel:`, template-semantics.md, Contact details are links), and
+  template paragraphs at most an alignment and a right-to-left direction (`rtl`, which also
+  reaches PowerPoint exports); a translation replaces the whole text and drops its runs,
+  except a link on words the translation carries unchanged;
   `docFromTemplate` makes a schema 3 document. The template validator accepts templates
   at schema 1 (plain) and 2 (with runs) and checks run fonts, colours, sizes and script
   coverage, and that the runs join to `text`.
