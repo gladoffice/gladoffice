@@ -4580,8 +4580,9 @@ pins' scroll length in CSS`, `the runtime reads the scale back from the laid-out
       shows as an accordion at a breakpoint, a ground with breakpoint overrides, links, a
       texture or a rotation, or with opacity under 1 and a gradient or a shadow; those keep
       the ground as its own element (a `div` when it is plain).
-    - **A button is one link.** A layout frame with a ground whose only text is a link's (a
-      label, or an icon, with the link; or a link on the ground) is the `<a>` itself: its whole
+    - **A button is one link.** A layout frame with a ground, at most 160 px tall, whose only
+      text is a link's (a label, or an icon, with the link; or a link on the ground) is the
+      `<a>` itself: its whole
       box is clickable, it is the one stop for the keyboard, and its label inside is a plain
       element. A frame holding more texts (a card with a title and a "Read more" link) keeps
       its link where it is. An external link opens in a new tab with `rel="noopener

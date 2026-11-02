@@ -228,6 +228,8 @@ export function semanticMarkup(page: Page, markup: string, timeline: Timeline): 
     const fn = nodes.get(f.id)
     if (!fn || isLink(fn) || fn.parentElement?.closest(LINK)) return
     if (!fn.hasAttribute('data-ground') && !groundOf(f)) return
+    // a button's or a small card's size, never a section's
+    if (f.height > 160) return
     const links = Array.from(fn.querySelectorAll<HTMLElement>(LINK))
     if (links.length !== 1 || links[0]!.tagName !== 'A') return
     const l = links[0]!
