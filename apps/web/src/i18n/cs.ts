@@ -159,6 +159,11 @@ export default {
   openNamedFailed: '„{name}“ se nepodařilo otevřít: {error}',
   openFailed: 'Soubor se nepodařilo otevřít: {error}',
   readFailed: '„{name}“ se nepodařilo přečíst: {error}',
+  // English until translated (tools/i18n-untranslated.mjs)
+  convertToPdfUnsupported:
+    '“{name}” cannot be made into a PDF: it is not a Word, Excel or PowerPoint file.',
+  convertToPdfFailed: 'Could not make “{name}” into a PDF: {error}',
+  convertToPdfTimeout: 'Making “{name}” into a PDF took too long.',
   storageUnavailable: 'Úložiště prohlížeče není k dispozici: {error}',
   languageSaveFailed: 'Tento prohlížeč nedovoluje uložit volbu jazyka.',
   recoveryAvailable: 'K dispozici je místní kopie pro obnovení „{name}“.',

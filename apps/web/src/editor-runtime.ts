@@ -284,6 +284,7 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
       ...(message.template ? { template: message.template } : {}),
       ...(message.template && message.templateLang ? { templateLang: message.templateLang } : {}),
       ...(blank ? { blank } : {}),
+      ...(message.sources?.length ? { sources: message.sources } : {}),
       ...(design ? { design } : {}),
       ...(stylePicker ? { stylePicker } : {}),
       ...(slides ? { onImportReport: (summary) => send({ type: 'import-report', summary }) } : {}),
@@ -296,6 +297,11 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
       request: (command) => send({ type: 'command', command }),
       openNew: files.openNew,
       exportFile: files.exportFile,
+      // Word, Excel or PowerPoint to PDF in a nested editor; its code loads on first use
+      convertToPdf: (file, options) =>
+        import('./office-pdf').then(({ convertOfficeToPdf }) =>
+          convertOfficeToPdf(file, options, { lang: currentLang }),
+        ),
     }
     const { mountEditor } = await loaders[message.kind]()
     if (disposed) return
@@ -415,6 +421,10 @@ window.addEventListener(
   'drop',
   (event) => {
     if (!event.dataTransfer?.types.includes('Files')) return
+    // an element marked as a file drop zone takes the files itself (docs/spec/shell.md)
+    const target = event.target instanceof Node ? event.target : null
+    const element = target instanceof Element ? target : target?.parentElement
+    if (element?.closest('[data-file-drop]')) return
     event.preventDefault()
     event.stopImmediatePropagation()
     send({ type: 'dropped-files', files: [...event.dataTransfer.files] })

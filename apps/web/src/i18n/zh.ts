@@ -147,6 +147,11 @@ export default {
   openNamedFailed: '无法打开“{name}”：{error}',
   openFailed: '无法打开文件：{error}',
   readFailed: '无法读取“{name}”：{error}',
+  // English until translated (tools/i18n-untranslated.mjs)
+  convertToPdfUnsupported:
+    '“{name}” cannot be made into a PDF: it is not a Word, Excel or PowerPoint file.',
+  convertToPdfFailed: 'Could not make “{name}” into a PDF: {error}',
+  convertToPdfTimeout: 'Making “{name}” into a PDF took too long.',
   storageUnavailable: '浏览器存储不可用：{error}',
   languageSaveFailed: '此浏览器不允许保存语言选择。',
   recoveryAvailable: '“{name}”有一个本地恢复副本。',

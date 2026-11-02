@@ -437,6 +437,13 @@ a.create-card:focus-visible {
   outline: 2px solid var(--gladoffice-focus);
   outline-offset: 3px;
 }
+/* files dragged over the PDF card (docs/spec/shell.md, Home › PDF card drop) */
+a.create-card.drop-target {
+  border-color: var(--file-color);
+  outline: 2px dashed var(--accent);
+  outline-offset: 3px;
+  background: var(--accent-soft);
+}
 .card-heading {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
