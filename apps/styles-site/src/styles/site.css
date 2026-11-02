@@ -2883,21 +2883,19 @@ body:not(.home) > .shell-bar {
 .day-changes {
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
+  align-items: flex-start;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 .day-in-use .day-changes {
   flex: 0 1 auto;
-  text-align: end;
 }
-.day-changes:empty {
-  display: none;
+.day-changes .occasion-item {
+  text-align: start;
 }
 /* in the default look, back to today under its line, before the date */
 .day-none + .day-changes {
-  align-items: flex-start;
   margin-top: 10px;
 }
 .day-card .day-changes .g-change {
