@@ -4,6 +4,7 @@
  * Website template QA scan). Each export is a self-contained function for `page.evaluate`:
  * it may only use its own arguments and the page's globals.
  */
+/* global TIMELINE -- the exported page's animation timeline, when it has one */
 
 /**
  * Scrolls through the page so scroll-triggered entrances start, jumps them to their end and
