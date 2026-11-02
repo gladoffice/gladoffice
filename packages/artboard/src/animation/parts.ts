@@ -4,7 +4,7 @@
 // hand-drawn boil's filters. Each is drawn in its final state, so static exports show it;
 // the player moves it as a part of its step.
 import { shapeGeometry } from '../data/shapes'
-import type { CanvasElement, ElementAnimation, TextElement, TextParagraph } from '../types'
+import type { CanvasElement, ElementAnimation, ShapeElement, TextElement, TextParagraph } from '../types'
 import { connectorPath } from '../utils/connectors'
 import { maskClipPath, maskOutline } from '../utils/mask'
 import { scalePath } from '../utils/pathCommands'
@@ -293,4 +293,94 @@ export function marksAsRuns(el: TextElement): TextElement {
     }))
   }
   return out
+}
+
+/** the outline a hover fill follows (docs/spec/motion.md, 9.33): CSS of the fill's own box */
+interface FillOutline {
+  radius?: string
+  /** a stretched SVG mask for any other outline */
+  mask?: string
+}
+
+const near = (a: number, b: number) => Math.abs(a - b) <= 1
+
+/** a shape's outline as a hover fill's radius, or a mask for any other outline (`{}`: square) */
+function shapeOutline(s: ShapeElement): FillOutline | null {
+  if (!s.path && !s.adjust) {
+    if (s.shapeId === 'rect') return {}
+    if (s.shapeId === 'pill') return { radius: '9999px' }
+    if (s.shapeId === 'circle') return { radius: '50%' }
+    if (s.shapeId === 'rounded-rect') return { radius: '12%' }
+  }
+  // a flipped outline that is not symmetric would need the flip: the box, as before
+  if (s.flipH || s.flipV) return {}
+  const { d, fillRule } = shapeGeometry(s)
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'><path d='${d}'${fillRule ? ` fill-rule='${fillRule}'` : ''}/></svg>`
+  return { mask: `url("data:image/svg+xml,${encodeURIComponent(svg)}")` }
+}
+
+const holds = (g: CanvasElement, e: CanvasElement) =>
+  g.x <= e.x + 1 && g.y <= e.y + 1 && g.x + g.width >= e.x + e.width - 1 && g.y + g.height >= e.y + e.height - 1
+
+/**
+ * The button `el` lies on: the topmost shape before it in `siblings` that holds it whole and
+ * holds no other text, picture or group (a card or a band holding more is not its button).
+ */
+function groundOf(el: CanvasElement, siblings: readonly CanvasElement[]): ShapeElement | null {
+  const i = siblings.indexOf(el)
+  for (let k = i - 1; k >= 0; k--) {
+    const s = siblings[k]!
+    if (s.hidden || !holds(s, el)) continue
+    if (s.type !== 'shape' || s.rotation || el.rotation) return null
+    const centre = (e: CanvasElement) => [e.x + e.width / 2, e.y + e.height / 2] as const
+    const crowded = siblings.some((o, j) => {
+      if (j === i || o.hidden || (o.type !== 'text' && o.type !== 'image' && o.type !== 'group')) return false
+      const [cx, cy] = centre(o)
+      return cx >= s.x && cx <= s.x + s.width && cy >= s.y && cy <= s.y + s.height
+    })
+    return crowded ? null : s
+  }
+  return null
+}
+
+/**
+ * The button a text's hover fill covers (docs/spec/motion.md, 9.33): the shape it lies on
+ * among `siblings` (holding it whole and no other text, picture or group). A text with a box
+ * colour of its own keeps its fill (it lies over that colour).
+ */
+export function fillGround(el: CanvasElement, siblings: readonly CanvasElement[]): ShapeElement | null {
+  if (el.type !== 'text' || el.backgroundColor || !effectParams(el, 'hover-fill')) return null
+  return groundOf(el, siblings)
+}
+
+/** the text whose hover fill the shape `ground` draws (its button), if any */
+export function groundFillOf(ground: CanvasElement, siblings: readonly CanvasElement[]): TextElement | null {
+  if (ground.type !== 'shape') return null
+  for (const t of siblings)
+    if (t.type === 'text' && holds(ground, t) && fillGround(t, siblings) === ground) return t
+  return null
+}
+
+/**
+ * The outline a hover fill follows (docs/spec/motion.md, 9.33): a shape's own (pill, rounded
+ * corners, circle, any other as a mask; a button's fill drawn for its text too), a picture's
+ * corner radius, a group's ground that covers it. Null: the element's own square box.
+ */
+export function hoverFillOutline(el: CanvasElement): FillOutline | null {
+  const some = (o: FillOutline | null) => (o && Object.keys(o).length ? o : null)
+  if (el.type === 'shape') return some(shapeOutline(el))
+  if (el.type === 'image') {
+    if (el.mask) return null
+    if (el.radius === 'circle') return { radius: '50%' }
+    return el.radius > 0 ? { radius: `${el.radius}px` } : null
+  }
+  if (el.type === 'group') {
+    const g = el.children.find(
+      (c): c is ShapeElement =>
+        c.type === 'shape' && !c.hidden && !c.rotation && near(c.x, 0) && near(c.y, 0) &&
+        near(c.width, el.width) && near(c.height, el.height),
+    )
+    return g ? some(shapeOutline(g)) : null
+  }
+  return null
 }

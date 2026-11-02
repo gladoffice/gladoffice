@@ -5047,3 +5047,35 @@ texts`, `a hover fill takes its opacity`, `a hover fill that would lower a text'
 moves towards the colour behind it`, `an opaque hover fill on a picture and an active nav
 chip read too`, `an underline's width above 0.3 is px and never over
 0.15 em`.
+
+### 9.33 Hover fills follow the rounded shape (2026-11-02)
+
+The fill of 9.32 was a plain rectangle band: on a text that lies on a pill (a button: the
+text's box is a strip across the pill, website-moonwater-lakeside-night-g32027 "Explore the
+evening"), a square-cornered band showed inside the pill, and on a pill, a rounded rectangle
+or a circle of its own the fill's square corners stood outside the shape.
+
+- **Its own shape.** The fill (`MotionParts.svelte`, `hoverFillOutline` in
+  `animation/parts.ts`) takes the element's outline: a pill rounds its ends (`border-radius:
+  9999px`), a rounded rectangle its corners (12 %), a circle is an ellipse (50 %), any other
+  library shape or own path is a mask of its outline stretched over the box (a flipped one
+  keeps the box), a picture its corner radius (`radius`, `circle`; a masked picture keeps the
+  box), a group the outline of its ground (a shape that covers the group's box). A plain
+  rectangle stays a rectangle.
+- **A text on a button.** A text with `hover-fill` that lies on a button, the topmost shape
+  drawn before it among its siblings that holds its box whole and holds no other text,
+  picture or group (`fillGround`), has its fill drawn by that shape (`groundFillOf`): the
+  fill covers the button and takes its outline, over the button's fill and under the text
+  drawn after it, so it follows the button wherever CSS lays the page out. The fill element
+  keeps `data-motion-part="hover-fill"` and says whose it is (`data-for="<text id>"`);
+  the player finds a text's fill there when the text has none of its own (`player.ts`,
+  `partNodes`; the runtime stays within its 14 KB, 14,334 bytes with this). A text with a
+  box colour of its own (`backgroundColor`) keeps its own fill (it lies over that colour,
+  9.32).
+- **The slide stays.** The fill still comes in by its clip (`clip-path: inset(…)`) from the
+  side the pointer entered the text by (`hooks.ts`); the outline is the box's own radius or
+  mask, so the moving edge is straight and the corners stay round.
+
+Acceptance (`components/canvas/MotionParts.test.ts`): `a hover fill follows its element's
+rounded corners and pills`, `a text on a button has its hover fill drawn by the button, in its
+shape`, `the text's hover plays the fill its button draws`.

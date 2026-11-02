@@ -130,19 +130,16 @@ export function artboardHooks(frame: HTMLElement, player: Player, timeline: Time
         // a fill comes in from the side the pointer entered by
         if (p === 'hover-fill' && on) {
           const hidden =
-            side === 'right'
-              ? '0 0 0 100%'
-              : side === 'top'
-                ? '0 0 100% 0'
-                : side === 'bottom'
-                  ? '100% 0 0 0'
-                  : '0 100% 0 0'
+            (
+              { right: '0 0 0 100%', top: '0 0 100% 0', bottom: '100% 0 0 0' } as Record<string, string>
+            )[side!] ||
+            '0 100% 0 0'
           const frames = (a.effect as KeyframeEffect).getKeyframes()
           // only from rest: coming back mid-way keeps the side it left by
           if (!a.currentTime)
             (a.effect as KeyframeEffect).setKeyframes([
               { ...frames[0], clipPath: 'inset(' + hidden + ')' },
-              { ...frames[frames.length - 1], clipPath: 'inset(0 0 0 0)' },
+              { ...frames[frames.length - 1], clipPath: 'inset(0)' },
             ])
         }
         a.playbackRate = on ? 1 : -(2 / 3)

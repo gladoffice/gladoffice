@@ -117,20 +117,21 @@ describe('sheen on text (docs/spec/motion.md, 9.20)', () => {
   })
 })
 
+/** the page's markup, as the canvas and every export draw it */
+async function drawn(elements: unknown[]) {
+  const { createDocument } = await import('../../utils/factory')
+  const { renderPageMarkup } = await import('../../export/html/render')
+  const doc = createDocument({ width: 800, height: 600, name: 'S' })
+  doc.pages[0]!.elements = elements as never
+  const tpl = document.createElement('template')
+  tpl.innerHTML = renderPageMarkup(doc, 0, () => null)
+  return tpl.content
+}
+
 describe('hover fill (docs/spec/motion.md, 9.32)', () => {
   const fill = (params: Record<string, string | number>) =>
     [{ ...fx('hover-fill', 'hover'), params }] as ElementAnimation[]
 
-  /** the page's markup, as the canvas and every export draw it */
-  async function drawn(elements: unknown[]) {
-    const { createDocument } = await import('../../utils/factory')
-    const { renderPageMarkup } = await import('../../export/html/render')
-    const doc = createDocument({ width: 800, height: 600, name: 'S' })
-    doc.pages[0]!.elements = elements as never
-    const tpl = document.createElement('template')
-    tpl.innerHTML = renderPageMarkup(doc, 0, () => null)
-    return tpl.content
-  }
   const own = (n: Element | null) => (n as HTMLElement).style
 
   it("a hover fill lies under the text and over the text's box colour", async () => {
@@ -171,6 +172,55 @@ describe('hover fill (docs/spec/motion.md, 9.32)', () => {
     expect(hoverFillColour('#FFFFFF', 0.06)).toBe('#ffffff0f')
     expect(hoverFillColour('rgba(0,0,0,0.5)', 0.5)).toBe('#00000040')
     expect(hoverFillColour('#123456')).toBe('#123456')
+  })
+})
+
+describe('hover fills follow the rounded shape (docs/spec/motion.md, 9.33)', () => {
+  const hover = (color: string) =>
+    [{ effect: 'hover-fill', trigger: 'hover', duration: 220, delay: 0, order: 0, params: { color } }] as ElementAnimation[]
+
+  it("a hover fill follows its element's rounded corners and pills", async () => {
+    const { hoverFillOutline } = await import('../../animation/parts')
+    const { createImage, createShape } = await import('../../utils/factory')
+    const pill = createShape({ id: 'pill', shapeId: 'pill', fill: '#f1ede4', x: 0, y: 0, width: 440, height: 56 })
+    expect(hoverFillOutline(pill)).toEqual({ radius: '9999px' })
+    expect(hoverFillOutline({ ...pill, shapeId: 'rounded-rect' })).toEqual({ radius: '12%' })
+    expect(hoverFillOutline({ ...pill, shapeId: 'circle' })).toEqual({ radius: '50%' })
+    expect(hoverFillOutline({ ...pill, shapeId: 'rect' })).toBeNull()
+    expect(hoverFillOutline({ ...pill, shapeId: 'ticket' })!.mask).toMatch(/^url\("data:image\/svg\+xml,/)
+    // a group follows the ground that covers it
+    const group = { id: 'g', type: 'group', x: 100, y: 100, width: 440, height: 56, rotation: 0, opacity: 1, children: [pill] }
+    expect(hoverFillOutline(group as never)).toEqual({ radius: '9999px' })
+    // a picture follows its corner radius
+    expect(hoverFillOutline({ ...createImage({ id: 'p' }), radius: 24 })).toEqual({ radius: '24px' })
+    expect(hoverFillOutline({ ...createImage({ id: 'p' }), radius: 'circle' })).toEqual({ radius: '50%' })
+  })
+
+  it('a text on a button has its hover fill drawn by the button, in its shape', async () => {
+    const { fillGround, groundFillOf } = await import('../../animation/parts')
+    const { createShape, createText } = await import('../../utils/factory')
+    const pill = createShape({ id: 'pill', shapeId: 'pill', fill: '#f1ede4', x: 0, y: 0, width: 440, height: 56 })
+    const label = createText({ id: 'cta', text: 'Explore the evening', x: 0, y: 18, width: 440, height: 20 })
+    label.animations = hover('#c9d3d6')
+    expect(fillGround(label, [pill, label])).toBe(pill)
+    expect(groundFillOf(pill, [pill, label])).toBe(label)
+    // a ground drawn after it, a card holding more texts, a text with a box colour: its own
+    expect(fillGround(label, [label, pill])).toBeNull()
+    const other = createText({ id: 'more', text: 'Hours', x: 10, y: 40, width: 100, height: 10 })
+    expect(fillGround(label, [pill, label, other])).toBeNull()
+    expect(fillGround({ ...label, backgroundColor: '#ffffff' }, [pill, label])).toBeNull()
+    // drawn: the button carries the fill for its text, in the pill's shape; the text none
+    const page = await drawn([pill, label])
+    const part = page.querySelector('[data-el-id="pill"] [data-for="cta"]')
+    expect(part?.getAttribute('data-motion-part')).toBe('hover-fill')
+    expect(page.querySelector('[data-el-id="cta"] [data-motion-part="hover-fill"]')).toBeNull()
+    const { default: source } = await import('./MotionParts.svelte?raw')
+    expect(source).toMatch(/data-for=\{carried\.id\}[\s\S]*?style:border-radius=\{outline\?\.radius\}[\s\S]*?style:clip-path="inset\(0 100% 0 0\)"/)
+  })
+
+  it("the text's hover plays the fill its button draws", async () => {
+    const { PLAYER_SOURCE } = await import('../../animation/player')
+    expect(PLAYER_SOURCE).toMatch(/root\.querySelectorAll\(\s*["']\[data-for="["']/)
   })
 })
 

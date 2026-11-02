@@ -103,13 +103,16 @@ export function artboardPlayer(
   /** a part of a target: its SVG geometry (`stroke`, `fill`) or what the renderer marked */
   function partNodes(el: HTMLElement, part: string): HTMLElement[] {
     const geometry = part === 'stroke' || part === 'fill'
-    const found = el.querySelectorAll(
+    let found = el.querySelectorAll(
       geometry
         ? 'path,line,polyline,polygon,rect,circle,ellipse'
         : part === 'outline'
           ? '[data-shape-d]'
           : '[data-motion-part="' + part + '"]',
     )
+    // a text's hover fill drawn by the button it lies on (docs/spec/motion.md, 9.33)
+    if (part === 'hover-fill' && !found.length)
+      found = root.querySelectorAll('[data-for="' + el.getAttribute('data-el-id') + '"]')
     return Array.prototype.filter.call(
       found,
       (n: HTMLElement) =>
@@ -125,8 +128,10 @@ export function artboardPlayer(
   ): Keyframe {
     const out: Keyframe = { offset: f.o, easing: s.ease || 'linear' }
     const r = (n: number) => Math.round(n * 1e4) / 1e4
+    /** a factor, 1 when unset */
+    const one = (v?: number) => (v === undefined ? 1 : v)
     if (f.opacity !== undefined)
-      out.opacity = String(r(f.opacity * (s.base === undefined ? 1 : s.base)))
+      out.opacity = String(r(f.opacity * one(s.base)))
     const len = (px?: number, pct?: number) =>
       pct ? (px ? 'calc(' + r(pct) + '% + ' + r(px) + 'px)' : r(pct) + '%') : r(px || 0) + 'px'
     if (f.x !== undefined || f.y !== undefined || f.xp !== undefined || f.yp !== undefined)
@@ -137,10 +142,10 @@ export function artboardPlayer(
       f.sy !== undefined ||
       f.sx !== undefined
     ) {
-      const k = f.scale === undefined ? 1 : f.scale
-      const q = f.squash === undefined ? 1 : f.squash
-      const h = f.sy === undefined ? 1 : f.sy
-      const w = f.sx === undefined ? 1 : f.sx
+      const k = one(f.scale)
+      const q = one(f.squash)
+      const h = one(f.sy)
+      const w = one(f.sx)
       out.scale =
         f.squash === undefined && f.sy === undefined && f.sx === undefined
           ? String(r(k))
@@ -195,7 +200,7 @@ export function artboardPlayer(
     if (f.bright !== undefined || f.gray !== undefined || f.sepia !== undefined)
       filter.push(
         'brightness(' +
-          r(f.bright === undefined ? 1 : f.bright) +
+          r(one(f.bright)) +
           ') grayscale(' +
           r(f.gray || 0) +
           ') sepia(' +
@@ -212,9 +217,9 @@ export function artboardPlayer(
         'blur(' +
           r(f.blur || 0) +
           'px) saturate(' +
-          r(f.saturate === undefined ? 1 : f.saturate) +
+          r(one(f.saturate)) +
           ') contrast(' +
-          r(f.contrast === undefined ? 1 : f.contrast) +
+          r(one(f.contrast)) +
           ') hue-rotate(' +
           r(f.hue || 0) +
           'deg)',

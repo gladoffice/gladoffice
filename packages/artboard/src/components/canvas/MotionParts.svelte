@@ -18,7 +18,10 @@
     boilId,
     carveId,
     effectParams,
+    fillGround,
+    groundFillOf,
     hoverFillColour,
+    hoverFillOutline,
     sheenRunCss,
     strokeRoute,
     tapeStrips,
@@ -26,7 +29,7 @@
     withAlpha,
   } from '../../animation/parts'
 
-  let { el }: { el: CanvasElement } = $props()
+  let { el, siblings = [] }: { el: CanvasElement; siblings?: readonly CanvasElement[] } = $props()
 
   const tape = $derived(effectParams(el, 'tape'))
   const strips = $derived(tape ? tapeStrips(el) : [])
@@ -50,7 +53,13 @@
     (glyphSheen ? null : effectParams(el, 'sheen')) ??
       (tilt?.sheen ? { angle: 25, band: 0.5 } : null),
   )
-  const fill = $derived(effectParams(el, 'hover-fill'))
+  /** a text on a button has its hover fill drawn by the button (9.33) */
+  const fill = $derived(fillGround(el, siblings) ? null : effectParams(el, 'hover-fill'))
+  /** the text whose hover fill this button draws */
+  const carried = $derived(groundFillOf(el, siblings))
+  const carriedFill = $derived(carried ? effectParams(carried, 'hover-fill') : null)
+  /** the rounded shape the fill follows: the element's own (9.33) */
+  const outline = $derived(fill || carriedFill ? hoverFillOutline(el) : null)
   const turntable = $derived(effectParams(el, 'turntable-3d'))
   const glint = $derived(turntable && turntable.glint !== false && turntable.glint !== 'false')
   /** the glint's band: a soft white diagonal that sweeps across the turning card */
@@ -297,7 +306,8 @@
 {/if}
 {#if fill}
   <!-- under the text (docs/spec/motion.md, 9.32): a text's fill lies under its glyphs, in
-       the element's own stacking context (ElementNode) -->
+       the element's own stacking context (ElementNode); it follows the element's rounded
+       shape (9.33) and slides in by its clip (hooks.ts) -->
   <div
     aria-hidden="true"
     data-motion-part="hover-fill"
@@ -305,6 +315,30 @@
     style:inset="0"
     style:z-index={el.type === 'text' ? '-1' : undefined}
     style:background={hoverFillColour(solid(fill.color), fill.opacity)}
+    style:border-radius={outline?.radius}
+    style:mask-image={outline?.mask}
+    style:mask-size={outline?.mask ? '100% 100%' : undefined}
+    style:-webkit-mask-image={outline?.mask}
+    style:-webkit-mask-size={outline?.mask ? '100% 100%' : undefined}
+    style:clip-path="inset(0 100% 0 0)"
+    style:pointer-events="none"
+  ></div>
+{/if}
+{#if carried && carriedFill}
+  <!-- the hover fill of the text this button holds (9.33): over the button, under the text
+       drawn after it, in the button's own shape; the text's hover plays it (player.ts) -->
+  <div
+    aria-hidden="true"
+    data-motion-part="hover-fill"
+    data-for={carried.id}
+    style:position="absolute"
+    style:inset="0"
+    style:background={hoverFillColour(solid(carriedFill.color), carriedFill.opacity)}
+    style:border-radius={outline?.radius}
+    style:mask-image={outline?.mask}
+    style:mask-size={outline?.mask ? '100% 100%' : undefined}
+    style:-webkit-mask-image={outline?.mask}
+    style:-webkit-mask-size={outline?.mask ? '100% 100%' : undefined}
     style:clip-path="inset(0 100% 0 0)"
     style:pointer-events="none"
   ></div>

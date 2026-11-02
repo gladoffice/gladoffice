@@ -10,7 +10,7 @@
   import MediaBody from './MediaBody.svelte'
   import TextBody from './TextBody.svelte'
   import MotionParts from './MotionParts.svelte'
-  import { effectParams, hasParts } from '../../animation/parts'
+  import { effectParams, groundFillOf, hasParts } from '../../animation/parts'
   import { getContext, setContext } from 'svelte'
   import { pageNumber } from './pageNumber'
   import { withPageNumber } from '../../text/field'
@@ -18,7 +18,8 @@
   import { PROMPTS } from '../../layouts/layouts'
   import { t } from '../../i18n'
 
-  let { el }: { el: CanvasElement } = $props()
+  /** `siblings`: the list `el` is drawn in (a hover fill follows the button it lies on) */
+  let { el, siblings }: { el: CanvasElement; siblings?: readonly CanvasElement[] } = $props()
   const number = pageNumber()
   const prompts = promptsShown()
 
@@ -130,10 +131,10 @@
         style:transform-origin={el.drawScale ? '0 0' : undefined}
       >
         {#each el.children as child (child.id)}
-          <ElementNode el={child} />
+          <ElementNode el={child} siblings={el.children} />
         {/each}
       </div>
     {/if}
-    {#if hasParts(el)}<MotionParts {el} />{/if}
+    {#if hasParts(el) || (siblings && groundFillOf(el, siblings))}<MotionParts {el} {siblings} />{/if}
   </div>
 {/if}

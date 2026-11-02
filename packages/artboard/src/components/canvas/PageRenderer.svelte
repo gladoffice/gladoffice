@@ -55,6 +55,6 @@
 >
   {#if page.backgroundImage}<BackgroundImageLayer image={page.backgroundImage} />{/if}
   {#each shown.elements as el (el.id)}
-    <ElementNode {el} />
+    <ElementNode {el} siblings={shown.elements} />
   {/each}
 </div>
