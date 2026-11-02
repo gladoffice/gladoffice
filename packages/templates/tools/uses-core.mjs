@@ -68,12 +68,13 @@ export function labelProblems(rows, ids, known) {
   return errors
 }
 
-/** One template as a labelling shard reads it: id, category, name, description, tags, occasions */
+/** One template as a labelling shard reads it: id, category, name, description, tags, occasions, its uses now */
 export function labelInput(t) {
   let d = t.description ?? ''
   if (d.length > 220) d = `${d.slice(0, 220)}…`
   const row = { id: t.id, c: t.category, n: t.name, d, t: (t.tags ?? []).slice(0, 16) }
   if (t.occasions?.length) row.o = t.occasions
+  if (t.uses?.length) row.x = t.uses
   return row
 }
 

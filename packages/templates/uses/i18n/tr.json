@@ -112,7 +112,7 @@
 "design-studio":["Tasarım stüdyosu ve kreatif ajans", "marka ajansı", "tasarım ofisi"],
 "public-lecture":["Halka açık konuşma", "söyleşi", "panel"],
 "heritage-culture":["Kültür ve miras tanıtımı", "gelenekler", "yerel kültür"],
-"hobby-club":["Hobi kulübü", "satranç kulübü", "koleksiyon grubu"],
+"hobby-club":["Hobi kulübü", "koleksiyon grubu"],
 "board-game-night":["Oyun gecesi", "kutu oyunları", "bilgi yarışması gecesi"],
 "video-game":["Video oyunu", "bilgisayar oyunu", "bağımsız oyun"],
 "tattoo-studio":["Dövme ve piercing stüdyosu", "dövmeci", "vücut sanatı"],
@@ -279,5 +279,15 @@
 "seasonal-market":["Gece pazarı ve mevsimlik pazar", "sezonluk panayır", "pop-up pazar"],
 "holiday-party":["Bayram ve yıl sonu partisi", "yılbaşı partisi", "yıl sonu kutlaması"],
 "event-tickets":["Etkinlik bileti ve giriş kartı", "katılımcı rozeti", "etkinlik bilekliği", "giriş izni"],
-"event-programme":["Etkinlik programı ve takvimi", "etkinlik akışı", "gösteri sıralaması"]
+"event-programme":["Etkinlik programı ve takvimi", "etkinlik akışı", "gösteri sıralaması"],
+"sports-club":["Spor kulübü veya takımı", "spor takımı", "futbol kulübü", "atletizm kulübü", "espor takımı", "satranç kulübü"],
+"match-fixtures":["Maç günü ve fikstür", "maç günü", "maç takvimi", "fikstür", "maç sonucu", "maç skoru"],
+"league-tournament":["Lig veya turnuva", "turnuva şeması", "kupa", "şampiyona", "puan durumu", "takım başvurusu"],
+"race-event":["Koşu, bisiklet veya yüzme yarışı", "maraton", "halk koşusu", "bisiklet yarışı", "triatlon", "yüzme yarışı"],
+"sports-camp-coaching":["Spor kampı ve eğitimi", "spor dersleri", "antrenör", "antrenman kampı", "spor okulu", "yüzme kursu"],
+"fans-supporters":["Taraftarlar ve destekçiler", "taraftar kulübü", "taraftar grubu", "toplu maç izleme", "taraftar sayfası"],
+"season-stats":["Sezon istatistikleri ve kadrolar", "takım kadrosu", "oyuncu istatistikleri", "müsabaka cetveli", "maç raporu", "sezon değerlendirmesi"],
+"fitness-challenge":["Fitness meydan okuması", "30 gün challenge", "adım yarışması", "egzersiz challenge"],
+"sports-awards":["Spor ödülleri", "maçın oyuncusu", "yılın oyuncusu", "ödül kupası", "spor ödül töreni", "madalya"],
+"sports-day":["Spor günü", "okul spor şenliği", "şirket spor günü", "spor şenliği"]
 }

@@ -3129,6 +3129,31 @@
     "ms": "Peribadi",
     "he": "אישי"
    }
+  },
+  {
+   "id": "sports",
+   "name": {
+    "en": "Sports",
+    "zh": "体育",
+    "fr": "Sport",
+    "de": "Sport",
+    "es": "Deportes",
+    "ja": "スポーツ",
+    "ko": "스포츠",
+    "pt": "Esportes",
+    "it": "Sport",
+    "ru": "Спорт",
+    "ar": "الرياضة",
+    "hi": "खेल",
+    "id": "Olahraga",
+    "vi": "Thể thao",
+    "th": "กีฬา",
+    "pl": "Sport",
+    "cs": "Sport",
+    "nl": "Sport",
+    "ms": "Sukan",
+    "he": "ספורט"
+   }
   }
  ]
 }

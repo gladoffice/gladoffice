@@ -112,7 +112,7 @@
 "design-studio":["Studio thiết kế và công ty sáng tạo", "công ty thiết kế", "agency sáng tạo", "thiết kế thương hiệu"],
 "public-lecture":["Nói chuyện chuyên đề", "diễn thuyết", "tọa đàm", "chuỗi bài nói chuyện"],
 "heritage-culture":["Giới thiệu văn hóa và di sản", "truyền thống", "văn hóa ẩm thực", "nghề thủ công truyền thống"],
-"hobby-club":["Câu lạc bộ sở thích", "nhóm cùng sở thích", "câu lạc bộ cờ", "hội sưu tầm"],
+"hobby-club":["Câu lạc bộ sở thích", "nhóm cùng sở thích", "hội sưu tầm"],
 "board-game-night":["Đêm trò chơi", "đêm board game", "đố vui kiến thức", "gặp gỡ chơi cờ"],
 "video-game":["Trò chơi điện tử", "game indie", "livestream game", "cộng đồng game"],
 "tattoo-studio":["Tiệm xăm", "studio xăm hình", "nghệ sĩ xăm", "dịch vụ xỏ khuyên"],
@@ -279,5 +279,15 @@
 "seasonal-market":["Chợ đêm và chợ theo mùa", "hội chợ theo mùa", "chợ phiên", "chợ pop-up"],
 "holiday-party":["Tiệc lễ và cuối năm", "tiệc tất niên", "tiệc cuối năm công ty", "gặp mặt dịp lễ"],
 "event-tickets":["Vé và thẻ sự kiện", "vé vào cửa", "vòng tay sự kiện", "thẻ tham dự"],
-"event-programme":["Chương trình và lịch sự kiện", "lịch trình sự kiện", "thứ tự tiết mục", "kịch bản chương trình"]
+"event-programme":["Chương trình và lịch sự kiện", "lịch trình sự kiện", "thứ tự tiết mục", "kịch bản chương trình"],
+"sports-club":["Câu lạc bộ hoặc đội thể thao", "đội thể thao", "câu lạc bộ bóng đá", "câu lạc bộ điền kinh", "đội thể thao điện tử", "câu lạc bộ cờ"],
+"match-fixtures":["Ngày thi đấu và lịch đấu", "ngày thi đấu", "lịch thi đấu", "lịch trận đấu", "kết quả trận đấu", "tỷ số chung cuộc"],
+"league-tournament":["Giải đấu hoặc giải vô địch", "sơ đồ đấu loại", "cúp", "giải vô địch", "bảng xếp hạng", "đăng ký đội"],
+"race-event":["Giải chạy, đua xe đạp hoặc bơi", "marathon", "giải chạy bộ", "đua xe đạp", "ba môn phối hợp", "giải bơi lội"],
+"sports-camp-coaching":["Trại và huấn luyện thể thao", "lớp thể thao", "huấn luyện viên thể thao", "trại huấn luyện", "học viện thể thao", "lớp học bơi"],
+"fans-supporters":["Người hâm mộ và cổ động viên", "hội người hâm mộ", "hội cổ động viên", "xem bóng đá tập thể", "trang người hâm mộ"],
+"season-stats":["Thống kê mùa giải và danh sách đội", "danh sách cầu thủ", "thống kê cầu thủ", "phiếu ghi điểm", "báo cáo trận đấu", "tổng kết mùa giải"],
+"fitness-challenge":["Thử thách thể lực", "thử thách 30 ngày", "thử thách bước chân", "thử thách tập luyện"],
+"sports-awards":["Giải thưởng thể thao", "cầu thủ xuất sắc nhất trận", "cầu thủ xuất sắc nhất năm", "cúp vô địch", "lễ trao giải thể thao", "huy chương"],
+"sports-day":["Ngày hội thể thao", "hội khỏe học đường", "ngày hội thể thao công ty", "ngày hội thể thao cộng đồng"]
 }

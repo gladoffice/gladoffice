@@ -6,6 +6,7 @@ import {
   type Taxonomy,
   type TaxonomyStyle,
 } from '../tools/lib/taxonomy'
+import { readJson } from '../tools/lib/data'
 
 const n = (id: string) => ({ id, name: { en: id, zh: id } })
 const tax: Taxonomy = {
@@ -84,5 +85,15 @@ describe('applying assignments', () => {
       'a: unknown use space',
       'b: no assignment',
     ])
+  })
+})
+
+describe('the catalogue', () => {
+  test('every use group of the taxonomy has styles, sports among them', () => {
+    const { uses } = readJson<Taxonomy>('data/taxonomy.json')
+    const styles = readJson<TaxonomyStyle[]>('data/styles.json')
+    expect(uses.map((u) => u.id)).toContain('sports')
+    for (const u of uses)
+      expect(styles.filter((s) => s.uses?.includes(u.id)).length, u.id).toBeGreaterThanOrEqual(20)
   })
 })

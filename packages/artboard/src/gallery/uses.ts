@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // The gallery's Use filter (docs/spec/shell.md, Home › Templates › Gallery filters › Use): a
-// template's `uses` are the use cases it is made for, each in one of 14 groups
+// template's `uses` are the use cases it is made for, each in one of 15 groups
 // (template-semantics.md, Uses). A chosen id is a use case or a whole group.
 import { foldDiacritics } from '../search/templateSearch'
 import type { TemplateMeta, UseNames } from '../types'

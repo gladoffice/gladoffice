@@ -13,7 +13,8 @@ export function labelInput(t: {
   description?: string
   tags?: string[]
   occasions?: string[]
-}): { id: string; c: string; n: string; d: string; t: string[]; o?: string[] }
+  uses?: string[]
+}): { id: string; c: string; n: string; d: string; t: string[]; o?: string[]; x?: string[] }
 export function vocabularyText(
   rows: { id: string; group: string; en: string; definition: string }[],
 ): string
