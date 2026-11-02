@@ -1446,7 +1446,9 @@ cannot tell` (`html.test.ts`), `a deck exported as HTML declares its text's lang
 it`. A template applied to a document with content keeps the content when the
   template is of the document's kind: a presentation template on a deck, a design
   template on a design, a website template on a website, an app template on an app
-  ([template-semantics.md](template-semantics.md), Keeping content). Its Templates panel
+  ([template-semantics.md](template-semantics.md), Keeping content). The choices that
+  bring the template's own text in come with the template's Language list, as its
+  preview has (template-semantics.md, The template's language). Its Templates panel
   then offers a "Preview: Template | My content" switch that draws those tiles with the
   current page's own content; tiles show the template as it is until the user switches
   (template-semantics.md, Preview).

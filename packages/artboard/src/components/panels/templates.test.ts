@@ -5,8 +5,8 @@ import { afterEach, expect, it } from 'vitest'
 import { editor } from '../../store/editorStore.svelte'
 import type { ArtboardDocument, Template } from '../../types'
 import { createDocument, createPage, createShape, createText } from '../../utils/factory'
-import { finishDialog, overlays } from '../overlays.svelte'
-import { chooseAndApply, previewPage } from './templates'
+import { finishDialog, overlays, pickInDialog } from '../overlays.svelte'
+import { chooseAndApply, previewPage, type TemplateLanguages } from './templates'
 import { parseGladOfficeFile, serializeDoc } from '../../export/gladoffice-file'
 
 afterEach(() => {
@@ -317,4 +317,102 @@ it("a tile draws the template with the page's own content", async () => {
     'My title',
     'My point',
   ])
+})
+
+// The template's language (docs/spec/template-semantics.md)
+const frenchPoster = (): Template => ({
+  ...posterTemplate(),
+  lang: 'fr',
+  pages: [{ ...createPage('#fdf6e3'), elements: [createText({ text: 'Soirée jazz' })] }],
+})
+
+/** an English template translated into French and German; `loads` records each load */
+const translated = (
+  loads: string[],
+  meta: TemplateLanguages['meta'] = { lang: 'en', tr: ['fr', 'de'] },
+): TemplateLanguages => ({
+  meta,
+  loaded: '',
+  load: async (code) => {
+    loads.push(code)
+    return code === 'fr' ? frenchPoster() : posterTemplate()
+  },
+})
+
+it("the Use this template dialog offers the template's languages above the choices that bring its text in", async () => {
+  designWithContent(2)
+  let applying = chooseAndApply(posterTemplate(), translated([]))
+  const picker = overlays.dialog?.picker
+  // right above Replace the current page: nothing over the choices keeping the content
+  expect(picker?.before).toBe('page')
+  expect(picker?.label).toBe('Language')
+  expect(picker?.value).toBe('en')
+  expect(picker?.options[0]).toEqual({ value: 'en', label: 'English (original)' })
+  expect(picker?.options.map((o) => o.value).sort()).toEqual(['de', 'en', 'fr'])
+  expect(picker?.options.find((o) => o.value === 'fr')?.label).toBe('French')
+  finishDialog(null)
+  await applying
+
+  // a Chinese template: both scripts are originals
+  applying = chooseAndApply(posterTemplate(), translated([], { lang: 'zh', tr: ['zh-TW', 'en'] }))
+  expect(overlays.dialog?.picker?.options.map((o) => o.label)).toEqual([
+    'Simplified Chinese (original)',
+    'Traditional Chinese (original)',
+    'English',
+  ])
+  // the interface language when the template has it
+  expect(overlays.dialog?.picker?.value).toBe('en')
+  finishDialog(null)
+  await applying
+
+  // a deck: above Add as new pages
+  deckWithContent()
+  applying = chooseAndApply(presentation(), translated([]))
+  expect(overlays.dialog?.picker?.before).toBe('add')
+  finishDialog(null)
+  await applying
+})
+
+it('a template in one language names it without a list', async () => {
+  designWithContent()
+  let applying = chooseAndApply(posterTemplate(), translated([], { lang: 'de' }))
+  expect(overlays.dialog?.picker?.options).toEqual([{ value: 'de', label: 'German' }])
+  finishDialog(null)
+  await applying
+  // an unknown language and nothing else: no language at all
+  applying = chooseAndApply(posterTemplate(), translated([], {}))
+  expect(overlays.dialog?.picker).toBeUndefined()
+  finishDialog(null)
+  await applying
+})
+
+it('applies the template in the chosen language', async () => {
+  designWithContent()
+  const loads: string[] = []
+  let applying = chooseAndApply(posterTemplate(), translated(loads))
+  pickInDialog('fr')
+  finishDialog('design')
+  await applying
+  expect(loads).toEqual(['fr'])
+  expect(editor.doc.pages[0]!.elements.map((e) => (e.type === 'text' ? e.text : ''))).toEqual([
+    'Soirée jazz',
+  ])
+
+  // keeping the content takes only the design: nothing is loaded
+  designWithContent()
+  applying = chooseAndApply(posterTemplate(), translated(loads))
+  pickInDialog('fr')
+  finishDialog('keep-page')
+  await applying
+  expect(loads).toEqual(['fr'])
+  expect(
+    editor.doc.pages[0]!.elements.some((e) => e.type === 'text' && e.text === 'Jazz night'),
+  ).toBe(true)
+
+  // the language the tile loaded needs no second load
+  designWithContent()
+  applying = chooseAndApply(posterTemplate(), translated(loads))
+  finishDialog('add')
+  await applying
+  expect(loads).toEqual(['fr'])
 })

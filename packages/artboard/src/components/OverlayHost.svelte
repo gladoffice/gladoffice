@@ -1,10 +1,11 @@
-<!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. -->
+<!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. Modified by GladOffice. -->
 <script lang="ts">
   import { platformShortcuts } from '@gladoffice/i18n'
   import { t, locale } from '../i18n'
-  import { closeContextMenu, finishDialog, overlays } from './overlays.svelte'
+  import { closeContextMenu, finishDialog, overlays, pickInDialog } from './overlays.svelte'
 
   let menuNode = $state<HTMLElement>()
+  const pickerId = $props.id()
   let menuPos = $state({ left: 0, top: 0 })
 
   const stacked = $derived(
@@ -103,7 +104,32 @@
         </p>
       {/if}
       <div class="mt-5 flex gap-2 {stacked ? 'flex-col' : 'justify-end'}">
-        {#each dialog.choices as c (c.id)}
+        {#each dialog.choices as c, i (c.id)}
+          {#if dialog.picker && dialog.picker.before === c.id}
+            {@const picker = dialog.picker}
+            {#if i > 0}
+              <div class="my-1 h-px bg-ink-100" role="separator"></div>
+            {/if}
+            <div class="flex items-center justify-between gap-3 text-sm" data-dialog-picker>
+              {#if picker.options.length > 1}
+                <label for={pickerId} class="text-ink-500">{picker.label}</label>
+                <!-- its keys are the list's own: Escape still closes the dialog -->
+                <select
+                  id={pickerId}
+                  value={picker.value}
+                  onchange={(e) => pickInDialog(e.currentTarget.value)}
+                  class="min-w-0 max-w-[60%] cursor-pointer rounded-md border border-ink-200 bg-surface px-1.5 py-1 font-medium text-ink-800 outline-none focus:border-brand-400 focus-visible:ring-2 focus-visible:ring-brand-500"
+                >
+                  {#each picker.options as option (option.value)}
+                    <option value={option.value}>{option.label}</option>
+                  {/each}
+                </select>
+              {:else}
+                <span class="text-ink-500">{picker.label}</span>
+                <span class="font-medium text-ink-800">{picker.options[0]?.label}</span>
+              {/if}
+            </div>
+          {/if}
           <button
             type="button"
             {@attach c.primary && ((node) => node.focus())}
