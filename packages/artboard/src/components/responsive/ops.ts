@@ -413,7 +413,7 @@ export function relayoutChanged(
   page: Page,
   width: number,
   measure: MeasureText,
-  opts: { kind?: LayoutKind; designHeight?: number } = {},
+  opts: { kind?: LayoutKind; designHeight?: number; rtl?: boolean } = {},
 ): Page {
   // a pass that resizes a group moves the absolute children measured from its stored box on
   // the next: settle it now, so that a later edit moves nothing it did not touch
@@ -430,7 +430,7 @@ function relayoutOnce(
   page: Page,
   width: number,
   measure: MeasureText,
-  opts: { kind?: LayoutKind; designHeight?: number },
+  opts: { kind?: LayoutKind; designHeight?: number; rtl?: boolean },
 ): Page {
   if (!hasAutoLayout(page)) return page
   // an app's stored design is its base (its phone): resolved as an app, never with a
@@ -439,6 +439,7 @@ function relayoutOnce(
     designWidth: width,
     ...(opts.kind ? { kind: opts.kind } : {}),
     ...(opts.designHeight !== undefined ? { designHeight: opts.designHeight } : {}),
+    ...(opts.rtl ? { rtl: true } : {}),
   })
   const visit = (els: CanvasElement[], ox: number, oy: number): CanvasElement[] => {
     let out: CanvasElement[] | null = null

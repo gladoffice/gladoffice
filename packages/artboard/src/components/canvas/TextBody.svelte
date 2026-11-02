@@ -24,6 +24,7 @@
   import { SHEEN_COPY, textMark } from '../../animation/parts'
   import { navRunCss } from '../../text/nav-state'
   import { nextFrame } from './frameBatch'
+  import { boxHeight } from './boxHeight'
 
   /**
    * `sheen`: this is the sheen's copy of the text (MotionParts, docs/spec/motion.md, 9.20),
@@ -99,7 +100,7 @@
     if (!bridge || editing || sheen || !node || !autoHeight) return
     const [box, id, h0] = [node, untrack(() => el.id), height]
     const sync = () => {
-      const h = box.getBoundingClientRect().height / zoomCompensation(box)
+      const h = boxHeight(box)
       if (Math.abs(h - h0) > 0.5) bridge.onTextHeight(id, h)
     }
     sync()
@@ -162,17 +163,10 @@
     const box = node
     const id = untrack(() => el.id)
     const current = untrack(() => ({ ...el, fontScale: scale }))
-    const content = box.getBoundingClientRect().height / zoomCompensation(box)
+    const content = boxHeight(box)
     const next = nextShrinkStep(current, content, current.height)
     if (next) bridge.onTextFit(id, next)
   })
-
-  /** measured rect is in screen px; divide out the page zoom (CSS transform scale) */
-  function zoomCompensation(n: HTMLElement): number {
-    const page = n.closest<HTMLElement>('[data-artboard-page]')
-    if (!page) return 1
-    return page.getBoundingClientRect().width / page.offsetWidth || 1
-  }
 
   // ───────────────────────── in-place editing (docs/spec/editors.md, Rich text)
 
@@ -224,7 +218,7 @@
         ? new ResizeObserver(() => {
             measured()
             measured = nextFrame(() => {
-              const h = box.getBoundingClientRect().height / zoomCompensation(box)
+              const h = boxHeight(box)
               if (Math.abs(h - untrack(() => el.height)) > 0.5) bridge?.onTextHeight(id, h)
             })
           })

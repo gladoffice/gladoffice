@@ -45,6 +45,7 @@ import {
   withStoredPairs,
 } from '../../utils/scheme'
 import { documentLanguage } from '../../../../templates/scripts/detect-lang.mjs'
+import { documentText } from '../../layout/direction'
 import { sfxWav } from '@gladoffice/music-core/sfx'
 import { dataUrlBytes, documentSounds, soundKey } from '../../sound/sounds'
 import type { EffectSound } from '../../types'
@@ -68,20 +69,6 @@ function usedFonts(doc: ArtboardDocument): { family: string; weights: number[] }
   return [...byFamily]
     .map(([family, w]) => ({ family, weights: [...w].sort((a, b) => a - b) }))
     .sort((a, b) => a.family.localeCompare(b.family))
-}
-
-/** the document's text, page by page, for its language */
-function documentText(doc: ArtboardDocument): string {
-  const out: string[] = []
-  const visit = (els: CanvasElement[]) => {
-    for (const el of els) {
-      if (el.type === 'text') out.push(el.text)
-      if (el.type === 'group') visit(el.children)
-      if (el.type === 'table') visit(tableTexts(el))
-    }
-  }
-  for (const p of doc.pages) visit(p.elements)
-  return out.join('\n')
 }
 
 function tokensCss(doc: ArtboardDocument, colors: string[], fonts: { family: string }[]): string {

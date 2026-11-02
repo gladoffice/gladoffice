@@ -42,6 +42,7 @@ import {
 import { storedMeasure } from '../components/responsive/measure'
 import { rotatePoint } from './geometry'
 import { effectsOf } from '../animation/effects'
+import { checkWidths, compareDrawn, drawnAt, relaid } from './ungroup-check'
 import { memberParts, pageContext } from '../animation/timeline'
 
 export type UngroupDoc = Pick<ArtboardDocument, 'id' | 'template' | 'motion' | 'width' | 'height' | 'kind' | 'pages'>
@@ -530,14 +531,59 @@ export function fixPositions(doc: UngroupDoc, target: Page, id: string, measure:
 
 /**
  * Ungroup one group of `page` (any depth; an immer draft or a plain object) in place.
- * Returns its children's ids, or null when `id` is not a group.
+ * Returns its children's ids, or null when `id` is not a group or must stay one.
  */
 function ungroupOne(doc: UngroupDoc, target: Page, id: string, measure: MeasureText): string[] | null {
+  // tried on a plain copy and kept only when every element is drawn where it was at every
+  // checked width: a case the steps below do not foresee leaves the group as it is
+  const before = isDraft(target) ? (current(target) as Page) : target
+  const trial = JSON.parse(JSON.stringify(before)) as Page
+  const freed = ungroupTrial(doc, trial, id, measure)
+  if (!freed || movesAnything(doc as ArtboardDocument, before, trial)) return null
+  target.elements = trial.elements
+  if (JSON.stringify(trial.responsive) !== JSON.stringify(before.responsive)) target.responsive = trial.responsive
+  return freed
+}
+
+/** whether the page drawn after an edit differs from before it, at any checked width */
+function movesAnything(doc: ArtboardDocument, before: Page, after: Page): boolean {
+  const a = relaid(doc, before)
+  const b = relaid(doc, after)
+  return checkWidths(doc).some((w) => compareDrawn(drawnAt(doc, a, w), drawnAt(doc, b, w), w).length > 0)
+}
+
+/** Ungroup on a plain page in place (Fix positions first); null when the group must stay */
+function ungroupTrial(doc: UngroupDoc, target: Page, id: string, measure: MeasureText): string[] | null {
   const found = locate(target, id)
   const g0 = found?.list[found.index]
   if (!g0 || g0.type !== 'group' || inMenuOrAccordion(target, id)) return null
   // a stack first gives its children their laid-out boxes (Fix positions)
   if (g0.autoLayout && !fixPositions(doc, target, id, measure)) return null
+  return ungroupFixed(doc, target, id, measure)
+}
+
+/**
+ * A child can keep the group's slot in its parent's flow at a width when its drawn box fits
+ * the parent's line there: a fixed box is never drawn wider than its parent (the CSS export's
+ * `max-width: 100%`; a column's also less the box's own side insets), and a swipe row draws
+ * each of its children at the swipe width.
+ */
+function fitsSlot(v: View, c: CanvasElement): boolean {
+  const t = v.targets.get(c.id)
+  const m = slotMargins(v, c.id)
+  if (!t || !m || !v.al) return true
+  const pad = v.al.padding ?? NO
+  const line = v.parent.w - pad.l - pad.r
+  // a swipe row draws every child at the swipe width: only a child as wide as the group fits
+  if (v.al.direction === 'row' && v.al.swipe) return Math.abs(t.w - v.group.w) < 0.5
+  // a minimum width wins over the parent's (CSS min-width over max-width)
+  if ((effectiveElement(c, v.bp).layout?.minWidth ?? 0) >= t.w - 0.5) return true
+  const room = v.al.direction === 'row' ? line : line - Math.max(0, m.l) - Math.max(0, m.r)
+  return t.w <= room + 0.5
+}
+
+/** Ungroup a group without auto layout (Fix positions has run); null when it must stay */
+function ungroupFixed(doc: UngroupDoc, target: Page, id: string, measure: MeasureText): string[] | null {
   // the layout is read from a plain copy (an immer draft is slow to read through)
   const page = isDraft(target) ? (current(target) as Page) : target
   const at = locate(page, id)
@@ -577,8 +623,20 @@ function ungroupOne(doc: UngroupDoc, target: Page, id: string, measure: MeasureT
     // shown wherever the group is, if any is; then the largest
     const seen = (c: CanvasElement) => views.filter((v) => v.groupShown && v.shown.has(c.id)).length
     const area = (c: CanvasElement) => (c.hidden ? -1 : c.width * c.height)
-    const anchor = [...group.children].sort((a, b) => seen(b) - seen(a) || area(b) - area(a))[0]
+    // and that fits the slot at every width the group flows at (scaled art blown up at a
+    // breakpoint can be far wider than its parent)
+    const live = views.filter((v) => !v.scaled && v.groupShown && flowsAt(v))
+    // a wrapping row breaks its lines at a fill child's minimum width: only a child that spans
+    // the group at every width can stay fill and break where the group did
+    const wraps = live.some((v) => v.al!.direction === 'row' && v.al!.wrap && effectiveElement(group, v.bp).layout?.width === 'fill')
+    const spansAt = (v: View, c: CanvasElement) => {
+      const t = v.targets.get(c.id)
+      return !v.shown.has(c.id) || (!!t && Math.abs(t.x - v.group.x) < 0.5 && Math.abs(t.w - v.group.w) < 0.5)
+    }
+    const fits = (c: CanvasElement) => live.every((v) => fitsSlot(v, c) && (!wraps || spansAt(v, c)))
+    const anchor = [...group.children].sort((a, b) => seen(b) - seen(a) || area(b) - area(a)).find(fits)
     if (anchor) flowIds.push(anchor.id)
+    else if (group.children.length) return null
   }
   const flowSet = new Set(flowIds)
   children = children.map((c) => {
@@ -616,6 +674,17 @@ function ungroupOne(doc: UngroupDoc, target: Page, id: string, measure: MeasureT
       for (const bp of ['tablet', 'phone'] as const) {
         const order = group.responsive?.[bp]?.order
         if (order !== undefined) out = setOverride(out, bp, { order })
+        // a fill anchor that spans the group there takes its share and its limits too
+        const own = group.responsive?.[bp]?.layout
+        const v = views.find((x) => x.bp === bp)
+        const tb = v?.targets.get(c.id)
+        const spans = !!v && !!tb && Math.abs(tb.x - v.group.x) < 0.5 && Math.abs(tb.w - v.group.w) < 0.5
+        if (layout.width === 'fill' && own && spans) {
+          const share = Object.fromEntries(
+            (['width', 'grow', 'minWidth', 'maxWidth'] as const).flatMap((k) => (own[k] === undefined ? [] : [[k, own[k]]])),
+          )
+          if (Object.keys(share).length) out = setOverride(out, bp, { layout: share })
+        }
         // in the flow, or placed, as the group was at each width
         const want = !!effectiveElement(group, bp).layout?.absolute
         if (!!effectiveElement(out, bp).layout?.absolute !== want) out = setOverride(out, bp, { layout: { absolute: want } })
@@ -660,7 +729,8 @@ function ungroupOne(doc: UngroupDoc, target: Page, id: string, measure: MeasureT
     if (v.bp !== 'desktop') {
       // hidden with the group at this width
       for (const c of group.children) {
-        const hidden = !v.groupShown || isHiddenAt(c, v.bp)
+        // scaled art's children never showed their own overrides
+        const hidden = !v.groupShown || (group.scaleContent ? !!c.hidden : isHiddenAt(c, v.bp))
         const now = byId().get(c.id)!
         if (isHiddenAt(now, v.bp) !== hidden) set(write(now, v.bp, { hidden }))
       }
@@ -670,13 +740,30 @@ function ungroupOne(doc: UngroupDoc, target: Page, id: string, measure: MeasureT
       const m = slotMargins(v, flowIds[0]!)
       if (m) {
         let c = write(byId().get(flowIds[0]!)!, v.bp, { layout: { margin: m } })
-        // a row shares its free space among fill children: the anchor keeps its width
-        if (v.al!.direction === 'row' && (effectiveElement(c, v.bp).layout?.width ?? 'fixed') === 'fill')
-          c = write(c, v.bp, { width: r2(v.targets.get(c.id)!.w), layout: { width: 'fixed' } })
+        // a row shares its free space among fill children: an anchor narrower than the group
+        // keeps its width (one that spans it takes the group's share, its limits and its wrap)
+        const t = v.targets.get(c.id)!
+        const spans = Math.abs(t.x - v.group.x) < 0.5 && Math.abs(t.w - v.group.w) < 0.5
+        if (v.al!.direction === 'row' && !spans && (effectiveElement(c, v.bp).layout?.width ?? 'fixed') === 'fill')
+          c = write(c, v.bp, { width: r2(t.w), layout: { width: 'fixed' } })
         set(c)
       }
     }
   }
+
+  // the anchor's width limits hold the width it is drawn at (limits taken from the group
+  // may not fit a breakpoint where it does not span the group)
+  if (flowIds.length)
+    for (const v of views) {
+      const t = v.targets.get(flowIds[0]!)
+      if (v.bp === 'desktop' || v.scaled || !v.groupShown || !flowsAt(v) || !t || !v.shown.has(flowIds[0]!)) continue
+      const c = byId().get(flowIds[0]!)!
+      const l = effectiveElement(c, v.bp).layout
+      const limits: Partial<LayoutChild> = {}
+      if (l?.minWidth !== undefined && l.minWidth > t.w + 0.05) limits.minWidth = r2(t.w)
+      if (l?.maxWidth !== undefined && l.maxWidth < t.w - 0.05) limits.maxWidth = r2(t.w)
+      if (Object.keys(limits).length) set(write(c, v.bp, { layout: limits }))
+    }
 
   // sizes and absolute boxes: checked against the layout once the children are in place
   for (const v of views) {

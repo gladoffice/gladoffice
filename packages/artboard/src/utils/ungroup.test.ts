@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { editor, findElement } from '../store/editorStore.svelte'
-import { createDocument, createShape, createText, docFromTemplate } from './factory'
+import { createDocument, createLine, createShape, createText, docFromTemplate } from './factory'
 import type { ArtboardDocument, AutoLayout, CanvasElement, GroupElement, Page, Template } from '../types'
 import { checkWidths, compareDrawn, drawnAt, relaid, type Difference } from './ungroup-check'
 import { effectsOf } from '../animation/effects'
@@ -191,6 +191,149 @@ describe('ungroup keeps the design', () => {
     const { diffs, undo } = ungroup(doc, 'art')
     expect(diffs).toEqual([])
     expect(undo).toBe(true)
+  })
+
+  it('ungrouping scaled art in a row keeps its slot with a child that fits it at tablet and phone', () => {
+    // a thin ornament blown up at tablet: its turned lines are far wider than the row there,
+    // and a fixed box is never drawn wider than its parent (max-width: 100 %)
+    const l0 = createLine({ id: 'l0', x: -230, y: 248, width: 500, height: 4, rotation: 90 })
+    const l1 = createLine({ id: 'l1', x: -210, y: 248, width: 500, height: 4, rotation: 86 })
+    const dot = createShape({ id: 'dot', x: 10, y: 230, width: 20, height: 40 })
+    const art = group('art', [l0, l1, dot], {
+      width: 40,
+      height: 500,
+      scaleContent: true,
+      layout: { width: 'fill', height: 'ratio', grow: 1 },
+      responsive: { tablet: { layout: { minWidth: 342 } } },
+    })
+    const other = createShape({ id: 'o', x: 40, y: 0, width: 300, height: 200 })
+    const row = group('row', [art, other], {
+      width: 1440,
+      height: 500,
+      autoLayout: stack('row'),
+      layout: { width: 'fill', height: 'hug' },
+      responsive: { phone: { autoLayout: { direction: 'column', gap: 0 } } },
+    })
+    const after0 = createShape({ id: 'z', x: 0, y: 500, width: 100, height: 80 })
+    const doc = docOf({ autoLayout: stack('column'), elements: [row, after0] }, 'site', 1440, 900)
+    const { diffs, undo, after } = ungroup(doc, 'art')
+    expect(diffs).toEqual([])
+    expect(undo).toBe(true)
+    // the small dot keeps the slot; the lines are placed
+    expect(findElement(after, 'dot')!.layout?.absolute).toBeFalsy()
+    expect(findElement(after, 'l0')!.layout?.absolute).toBe(true)
+  })
+
+  it('ungrouping a fill card keeps its width limits at tablet and phone', () => {
+    const inner = group('inner', [createShape({ id: 's', x: 0, y: 0, width: 400, height: 196 })], {
+      width: 400,
+      height: 196,
+      layout: { width: 'fill', height: 'fixed' },
+    })
+    const card = group('card', [inner], {
+      width: 400,
+      height: 196,
+      rotation: -0.8,
+      autoLayout: stack('column'),
+      layout: { width: 'fill', height: 'hug', grow: 400, minWidth: 400, maxWidth: 400 },
+      responsive: { tablet: { layout: { minWidth: 300, maxWidth: 400 } }, phone: { layout: { minWidth: 0, maxWidth: 320 } } },
+    })
+    const twin = group('twin', [createShape({ id: 't', x: 0, y: 0, width: 400, height: 196 })], {
+      x: 424,
+      width: 400,
+      height: 196,
+      layout: { width: 'fill', height: 'fixed', grow: 400, minWidth: 400, maxWidth: 400 },
+      responsive: { tablet: { layout: { minWidth: 300, maxWidth: 400 } }, phone: { layout: { minWidth: 0, maxWidth: 320 } } },
+    })
+    const row = group('row', [card, twin], {
+      width: 1248,
+      height: 196,
+      autoLayout: stack('row', { gap: 24, lineGap: 24, wrap: true }),
+      layout: { width: 'fill', height: 'hug' },
+    })
+    const doc = docOf({ autoLayout: stack('column', { padding: { t: 0, r: 96, b: 0, l: 96 } }), elements: [row] }, 'site', 1440, 900)
+    const { diffs, undo } = ungroup(doc, 'card')
+    expect(diffs).toEqual([])
+    expect(undo).toBe(true)
+  })
+
+  it('ungrouping a card in a swipe row keeps its slot with a child as wide as the card', () => {
+    const bar = createShape({ id: 'bar', x: 0, y: 120, width: 300, height: 8, layout: { width: 'fill', height: 'fixed' } })
+    const icon = createShape({ id: 'icon', x: 0, y: 0, width: 120, height: 120, layout: { width: 'fixed', height: 'fixed' } })
+    const card = group('card', [icon, bar], {
+      width: 300,
+      height: 150,
+      autoLayout: stack('column'),
+      layout: { width: 'fill', height: 'hug' },
+    })
+    const other = group('other', [createShape({ id: 'o', x: 0, y: 0, width: 300, height: 150 })], {
+      x: 320,
+      width: 300,
+      height: 150,
+      layout: { width: 'fill', height: 'fixed' },
+    })
+    const row = group('row', [card, other], {
+      width: 1440,
+      height: 150,
+      autoLayout: stack('row', { gap: 20 }),
+      layout: { width: 'fill', height: 'hug' },
+      responsive: { phone: { autoLayout: { swipe: true, gap: 16 } } },
+    })
+    const doc = docOf({ autoLayout: stack('column'), elements: [row] }, 'site', 1440, 900)
+    const { diffs, undo, after } = ungroup(doc, 'card')
+    expect(diffs).toEqual([])
+    expect(undo).toBe(true)
+    expect(findElement(after, 'bar')!.layout?.absolute).toBeFalsy()
+  })
+
+  it('ungrouping leaves a group as it is when its children cannot keep every element in place', () => {
+    // a fill card held by its maximum width: its share of the row is larger than the width it
+    // is drawn at, and no child can take that share and keep its own width
+    const card = group('card', [createShape({ id: 'c', x: 0, y: 0, width: 100, height: 50 })], {
+      width: 200,
+      height: 50,
+      layout: { width: 'fill', height: 'fixed', grow: 1, maxWidth: 200 },
+    })
+    const other = group('other', [createShape({ id: 'o', x: 0, y: 0, width: 500, height: 50, layout: { width: 'fill', height: 'fixed' } })], {
+      x: 200,
+      width: 500,
+      height: 50,
+      autoLayout: stack('row'),
+      layout: { width: 'fill', height: 'hug', grow: 1 },
+    })
+    const row = group('row', [card, other], { width: 1000, height: 50, autoLayout: stack('row'), layout: { width: 'fixed', height: 'hug' } })
+    const doc = docOf({ autoLayout: stack('column'), elements: [row] }, 'site', 1440, 900)
+    const page = doc.pages[0]!
+    editor.loadDoc(doc)
+    editor.select(['card'])
+    editor.ungroupSelection()
+    expect(editor.doc.pages[0]).toBe(page)
+  })
+
+  it('ungrouping scaled art leaves it a group when no child fits its slot', () => {
+    const l0 = createLine({ id: 'l0', x: -230, y: 248, width: 500, height: 4, rotation: 90 })
+    const l1 = createLine({ id: 'l1', x: -210, y: 248, width: 500, height: 4, rotation: 86 })
+    const art = group('art', [l0, l1], {
+      width: 40,
+      height: 500,
+      scaleContent: true,
+      layout: { width: 'fill', height: 'ratio', grow: 1 },
+      responsive: { tablet: { layout: { minWidth: 342 } } },
+    })
+    const other = createShape({ id: 'o', x: 40, y: 0, width: 300, height: 200 })
+    const row = group('row', [art, other], {
+      width: 1440,
+      height: 500,
+      autoLayout: stack('row'),
+      layout: { width: 'fill', height: 'hug' },
+      responsive: { tablet: { autoLayout: { wrap: true } } },
+    })
+    const doc = docOf({ autoLayout: stack('column'), elements: [row] }, 'site', 1440, 900)
+    const page = doc.pages[0]!
+    editor.loadDoc(doc)
+    editor.select(['art'])
+    editor.ungroupSelection()
+    expect(editor.doc.pages[0]).toBe(page)
   })
 
   it('ungrouping hands the group\'s effect to its children', () => {

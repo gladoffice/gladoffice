@@ -449,6 +449,38 @@ describe('guides', () => {
 })
 
 describe('auto layout', () => {
+  it('an edit on a right-to-left page keeps its rows running right to left', () => {
+    const doc = createDocument({ width: 1440, height: 900 })
+    doc.kind = 'site'
+    const say = (id: string, x: number, text: string) =>
+      createText({ id, x, y: 0, width: 200, height: 40, text, autoHeight: false, layout: { width: 'fixed', height: 'fixed' } })
+    // a row laid out right to left: its first child at the right edge
+    const row: GroupElement = {
+      id: 'row',
+      type: 'group',
+      x: 0,
+      y: 0,
+      width: 1440,
+      height: 40,
+      rotation: 0,
+      opacity: 1,
+      children: [say('a', 1240, 'مرحبا بكم في موقعنا'), say('b', 1030, 'نحن نخبز الخبز كل صباح')],
+      autoLayout: { direction: 'row', gap: 10, padding: { t: 0, r: 0, b: 0, l: 0 }, align: 'start', justify: 'start' },
+      layout: { width: 'fill', height: 'hug' },
+    }
+    doc.pages[0] = {
+      ...doc.pages[0]!,
+      height: 900,
+      autoLayout: { direction: 'column', gap: 0, padding: { t: 0, r: 0, b: 0, l: 0 }, align: 'start', justify: 'start' },
+      elements: [row],
+    }
+    store().loadDoc(doc)
+    store().updateElements(['a'], { color: '#cc0000' })
+    const page = store().doc.pages[0]!
+    expect(findElement(page, 'a')!.x).toBe(1240)
+    expect(findElement(page, 'b')!.x).toBe(1030)
+  })
+
   it("a text height the layout's minimum height overrides leaves the document as it was", () => {
     const text = createText({
       x: 0,

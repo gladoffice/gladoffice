@@ -2127,7 +2127,17 @@ and apps, at every breakpoint's preview width (`utils/ungroup.ts`).
   size the parent would change is written as a fixed size at that width); it also takes the
   group's order at a breakpoint and its pin. The other children become absolute children of
   the parent, where they were, with their box at each breakpoint in its override. A group's
-  absolute children stay absolute children of the parent.
+  absolute children stay absolute children of the parent. The anchor must be able to hold the
+  slot at every width the group flows at: a box in a flow is never drawn wider than its
+  parent's line (the export's `max-width: 100%`), and a swipe row draws each child at the swipe
+  width, so there only a child as wide as the group fits. A fill anchor takes the group's share
+  and width limits at each breakpoint too. When no child can hold the slot (scaled art blown up
+  far wider than its row at tablet, a card with inner padding in a swipe row), Ungroup leaves the
+  group as it is: ungrouping it would move things.
+- **Checked before it is kept.** Every ungroup is tried on a copy of the page and kept only when
+  every element is drawn where it was at the design width and at each breakpoint's preview
+  width, after the relayout the edit runs; otherwise the group stays as it is (a fill card held
+  by its maximum width, whose share of the row no child can take).
 - **Scaled art.** Children of a `scaleContent` group keep its scale: their boxes and type
   sizes at each width, and an absolute group among them scales its content too.
 - **The engine measures absolute children from the stored box.** At every width, a group's
@@ -2154,7 +2164,11 @@ leaves a menu its auto layout`, `ungrouping a section keeps its slot and every c
 place at every width`, `ungrouping a row inside a column keeps the slot with its largest child`,
 `ungrouping keeps a row's fill children at their width`, `ungrouping a group hidden at
 phone hides its children there`, `ungrouping scaled art keeps its children's scale at
-tablet and phone`, `ungrouping hands the group's effect to its children`, `ungrouping
+tablet and phone`, `ungrouping scaled art in a row keeps its slot with a child that fits it at
+tablet and phone`, `ungrouping a fill card keeps its width limits at tablet and phone`,
+`ungrouping a card in a swipe row keeps its slot with a child as wide as the card`,
+`ungrouping scaled art leaves it a group when no child fits its slot`, `ungrouping leaves a
+group as it is when its children cannot keep every element in place`, `ungrouping hands the group's effect to its children`, `ungrouping
 gives each child its part of a members effect`, `effects that followed the group follow
 its first child`, `undo restores the group`, `ungrouping real templates moves nothing`.
 
@@ -2214,7 +2228,10 @@ that editing stays fast, with no change to what is drawn or stored:
   frame measure in one frame callback (reads before any write), and the heights measured in
   one render or one frame are written as **one** document change (one relayout), not one per
   box. Pictures that load in the same frame write their natural aspects as one change too. A
-  preview width collects its measured heights the same way.
+  preview width collects its measured heights the same way. A box's height is its laid-out height in the
+  page's own pixels (`components/canvas/boxHeight.ts`), never its bounding box on the screen,
+  which the zoom and a turn of the box or of a group around it change: a 760 px eyebrow turned
+  by 6° once stored 99 px and pushed its section down.
 - **One layout pass per box.** The layout engine works out each element's height at a width
   once per layout: a hugging group is measured before it is placed, and placing it no longer
   measures its content again at every depth (`resolveLayout`).
@@ -2238,7 +2255,8 @@ that editing stays fast, with no change to what is drawn or stored:
   made, never again on later updates: re-writing it made Chromium restyle every element of
   the page at every keystroke.
 
-Acceptance (`components/canvas/frameBatch.test.ts`): `heights reported in one task are
+Acceptance (`components/canvas/boxHeight.test.ts`): `a turned text box measures its own
+height, not its bounding box`; (`components/canvas/frameBatch.test.ts`): `heights reported in one task are
 written once, the last value of each box kept`, `every box measures in one frame callback; a
 cancelled one does not`, `idle work runs one function per idle period, in order, skipping a
 cancelled one`; (`components/panels/tileFonts.test.ts`) `the tiles waiting when the editor

@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
-// Test support (docs/spec/editors.md, Group and ungroup): every element of a page as the
-// canvas draws it — its four corners on the page, its opacity, its font size and its place in
-// the paint order — at the design width and, for websites and apps, at the preview widths.
-// The ungroup tests and the template sweep compare these before and after an edit.
+// What Ungroup checks before it keeps a change (docs/spec/editors.md, Group and ungroup): every
+// element of a page as the canvas draws it — its four corners on the page, its opacity, its
+// font size and its place in the paint order — at the design width and, for websites and apps,
+// at the preview widths. Ungroup, its tests and the template sweeps compare these before and
+// after an edit.
 import type { ArtboardDocument, CanvasElement, Page } from '../types'
 import { resolveKind } from '../export/html/kind'
 import { resolveLayout } from '../layout/resolve'
@@ -10,6 +11,7 @@ import { resolvedPage } from '../layout/render'
 import { relayoutChanged } from '../components/responsive/ops'
 import { storedMeasure } from '../components/responsive/measure'
 import { BREAKPOINTS } from '../layout/breakpoints'
+import { isRtlDocument } from '../layout/direction'
 
 type Pt = [number, number]
 /** a 2-D affine map: [a, b, c, d, e, f] maps (x, y) to (a x + c y + e, b x + d y + f) */
@@ -122,6 +124,7 @@ export function relaid(doc: ArtboardDocument, page: Page): Page {
     const next = relayoutChanged(out, doc.width, storedMeasure, {
       kind: kind === 'app' ? 'app' : 'site',
       designHeight: doc.height,
+      rtl: isRtlDocument(doc),
     })
     if (next === out) break
     out = next

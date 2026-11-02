@@ -17,7 +17,10 @@ built against this spec.
 1. **The desktop design is stored geometry.** Every element keeps its `x`, `y`, `width`,
    `height` as today. For an element inside auto layout they are the layout engine's
    result at the document's width (`doc.width`, 1440 for websites) and the editor writes
-   them back after every change (one undoable operation). So everything that reads
+   them back after every change (one undoable operation). A document whose text is in a
+   right-to-left language (the language its HTML export takes, `layout/direction.ts`) is laid
+   out right to left there too, so an edit never mirrors its rows (`an edit on a right-to-left
+   page keeps its rows running right to left`, `store/editorStore.test.ts`). So everything that reads
    geometry today (PPTX, PDF, PNG, thumbnails, the template gallery, the AI's operations,
    older builds of GladOffice) sees the desktop design and keeps working.
 2. **Auto layout is optional per group.** A group without `autoLayout` places its children
@@ -260,6 +263,23 @@ boxes that differ from the resolved desktop layout`; `src/elements-validate.test
 (templates): `a paragraph may wrap inside its box; a word wider than the box, or a fixed box
 too short, fails` (a hugging text passes).
 
+### Settled geometry (`packages/templates/tools/settle-geometry.mjs`)
+
+Owner report, 2026-11-02: pages whose stored geometry contradicts their own layout (a 1,210 px
+child in a 1,200 px frame, a text box taller than its lines) moved untouched elements on the
+first edit, when the editor writes the layout back. The tool opens each website and app
+template in the real editor (`packages/artboard/dev/settle.html`, headless Chromium), draws
+every page until the measured text heights, the pictures' aspects and the relayout every edit
+runs change nothing more, and writes the settled `x`, `y`, `width` and `height` (and a laid-out
+page's `height`) back where they differ by more than 0.5 px; every other byte of the file stays.
+The breakpoints follow: their boxes are resolved from the stored design. Run it after a change
+to the layout engine or to text measuring, over the catalogue (`--all --write`, at most two
+browsers), then `bun run validate` and the translation fit check (`tools/translations.mjs
+check`) on the templates whose text boxes changed size.
+
+Acceptance: the first-edit sweep (`utils/edit-sweep.test.ts`, run with `EDIT_SWEEP=<file of
+template ids>`): `a colour-only edit moves nothing` on every page of real templates.
+
 ### PPTX, PDF, PNG, thumbnails
 
 They read the stored geometry: the desktop design. They ignore `autoLayout`, `layout` and
@@ -359,7 +379,9 @@ export function heightOf(el: CanvasElement, width: number, measure: MeasureText)
   group's resolved box, from their offsets in the group's stored (desktop) box at every
   width, as the CSS export does: a size override at a breakpoint moves the box, not the
   design the constraints are measured from (2026-11-01). `scaleContent` groups resolve their children as their desktop
-  boxes times `k = resolvedWidth / storedWidth` and pass `scale = k` down.
+  boxes times `k = resolvedWidth / storedWidth` and pass `scale = k` down; their content is
+  drawn as designed, so a child's own breakpoint overrides (`hidden` too) do not apply there,
+  as on the canvas and in the export.
 - **Text** inside auto layout wraps at its resolved width; its height is `measure` at that
   width and its size at that width (`fontSizeAt`, below).
 - **The desktop range** (1024 px up to the design width) shrinks with the viewport so that a
@@ -377,7 +399,7 @@ Acceptance (`layout/resolve.test.ts`): `a column stacks children with gap and pa
 `fill children share free space by grow`, `hug groups take their content size`, `wrap moves
 children to the next line`, `justify space-between spreads children`, `align stretch fills
 the cross axis`, `absolute children follow their constraints`, `scaleContent scales its
-content`, `a hug group of only absolute pictures keeps its design proportions`, `a hug group
+content`, `scaled art's children keep their design visibility at a breakpoint`, `a hug group of only absolute pictures keeps its design proportions`, `a hug group
 of only absolute lines keeps its design height`, `a hug group with no shown children hugs its
 padding`, `phone overrides tablet overrides desktop`, `hidden children take no space`,
 `order reorders children`, `rtl rows run right to left`, `relayout at the document width

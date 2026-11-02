@@ -7,6 +7,10 @@ import { SITE_DICTIONARIES } from '../../apps/web/site'
 import { htmlLang, LANGS, type Lang } from '@gladoffice/i18n'
 
 const siteLanguages: Lang[] = [...LANGS]
+// the language menu's order: two long names trade places so both land in the last column
+// (apps/web/src/components/LanguageMenu.svelte, owner 2026-10-26)
+const swap: Partial<Record<Lang, Lang>> = { id: 'vi', vi: 'id', ms: 'he', he: 'ms' }
+const menuOrder = siteLanguages.map((lang) => swap[lang] ?? lang)
 
 async function checkExternalAnchors(page: Page): Promise<void> {
   const links = await page
@@ -31,19 +35,33 @@ test('built site pages keep every external link safe and describe the new tab', 
       await checkExternalAnchors(page)
       const links = page.locator('a[href^="https:"], a[href^="http:"], a[href^="//"]')
       expect(await links.count()).toBeGreaterThan(0)
-      for (const a of await links.all()) {
-        await expect(a).toHaveAccessibleDescription(SITE_DICTIONARIES[lang as Lang]!.opensInNewTab)
-        if (await a.evaluate((link) => Boolean(link.closest('main')))) {
-          await expect(a.locator('svg.site-external-icon')).toHaveAttribute('aria-hidden', 'true')
-          await expect(a.locator('svg.site-external-icon')).toHaveAttribute(
-            'stroke',
-            'currentColor',
-          )
-        } else {
-          await expect(a.locator('svg.site-external-icon')).toHaveCount(0)
+      const hint = SITE_DICTIONARIES[lang as Lang]!.opensInNewTab
+      // the browser's own accessible description, once a page; every link read in one go
+      await expect(links.first()).toHaveAccessibleDescription(hint)
+      const all = await links.evaluateAll((anchors) =>
+        anchors.map((a) => {
+          const icon = a.querySelector('svg.site-external-icon')
+          return {
+            href: a.getAttribute('href'),
+            description: (a.getAttribute('aria-describedby') ?? '')
+              .split(/\s+/)
+              .map((id) => document.getElementById(id)?.textContent?.trim() ?? '')
+              .join(' ')
+              .trim(),
+            inMain: Boolean(a.closest('main')),
+            inDialog: Boolean(a.closest('dialog')),
+            icon: icon && [icon.getAttribute('aria-hidden'), icon.getAttribute('stroke')],
+            svgs: a.querySelectorAll('svg').length,
+          }
+        }),
+      )
+      for (const a of all) {
+        expect(a.description, a.href!).toBe(hint)
+        if (a.inMain) expect(a.icon, a.href!).toEqual(['true', 'currentColor'])
+        else {
+          expect(a.icon, a.href!).toBeNull()
           // the top bar's GitHub mark; the About dialog's links are text, as in the app
-          const inDialog = await a.evaluate((link) => Boolean(link.closest('dialog')))
-          await expect(a.locator('svg')).toHaveCount(inDialog ? 0 : 1)
+          expect(a.svgs, a.href!).toBe(a.inDialog ? 0 : 1)
         }
       }
     }
@@ -183,13 +201,13 @@ test('the About dialog links all three pages in the interface language', async (
   await expect(page.locator('#about-page-link')).toHaveAttribute('href', 'fr/about')
   await expect(page.locator('#privacy-page-link')).toHaveAttribute('href', 'fr/privacy')
   await expect(page.locator('#licenses-page-link')).toHaveAttribute('href', 'fr/licenses')
-  // a language without pages links the English ones
+  // every interface language has pages of its own (site-pages.md: all 21 languages)
   await page.evaluate(() => localStorage.setItem('gladoffice-lang', 'pt'))
   await page.reload()
   await page.locator('#about-button').click()
-  await expect(page.locator('#about-page-link')).toHaveAttribute('href', 'about')
-  await expect(page.locator('#privacy-page-link')).toHaveAttribute('href', 'privacy')
-  await expect(page.locator('#licenses-page-link')).toHaveAttribute('href', 'licenses')
+  await expect(page.locator('#about-page-link')).toHaveAttribute('href', 'pt/about')
+  await expect(page.locator('#privacy-page-link')).toHaveAttribute('href', 'pt/privacy')
+  await expect(page.locator('#licenses-page-link')).toHaveAttribute('href', 'pt/licenses')
 })
 
 test("the Home panel's footer links all four pages in the interface language", async ({ page }) => {
@@ -210,15 +228,16 @@ test("the Home panel's footer links all four pages in the interface language", a
   await expect(home.locator('#home-styles-link')).toHaveAttribute('href', 'styles/ko/')
   await page.evaluate(() => localStorage.setItem('gladoffice-lang', 'pt'))
   await page.reload()
-  await expect(home.locator('#home-about-link')).toHaveAttribute('href', 'about')
-  await expect(home.locator('#home-privacy-link')).toHaveAttribute('href', 'privacy')
-  await expect(home.locator('#home-licenses-link')).toHaveAttribute('href', 'licenses')
+  // every interface language has pages of its own (site-pages.md: all 21 languages)
+  await expect(home.locator('#home-about-link')).toHaveAttribute('href', 'pt/about')
+  await expect(home.locator('#home-privacy-link')).toHaveAttribute('href', 'pt/privacy')
+  await expect(home.locator('#home-licenses-link')).toHaveAttribute('href', 'pt/licenses')
   // the style site has Portuguese
   await expect(home.locator('#home-styles-link')).toHaveAttribute('href', 'styles/pt/')
   const opened = page.waitForEvent('popup')
   await home.locator('#home-licenses-link').click()
   const credits = await opened
-  await expect(credits.getByRole('heading', { level: 1 })).toHaveText('Licences & credits')
+  await expect(credits.getByRole('heading', { level: 1 })).toHaveText(SITE_DICTIONARIES.pt!.licensesTitle)
   await credits.close()
 })
 
@@ -304,7 +323,7 @@ test('the site language dropdown navigates the same page with and without JavaSc
           await page
             .locator('.language-list a')
             .evaluateAll((links) => links.map((a) => a.getAttribute('hreflang'))),
-        ).toEqual(siteLanguages.map((code) => (code === 'zh' ? 'zh-CN' : code)))
+        ).toEqual(menuOrder.map((code) => (code === 'zh' ? 'zh-CN' : code)))
         await page.locator(`.language-list a[hreflang="${lang === 'zh' ? 'zh-CN' : lang}"]`).click()
         await expect(page).toHaveURL(new RegExp(`/${lang}/${name}(?:\\.html)?$`))
         await expect(page.locator('html')).toHaveAttribute('lang', htmlLang(lang))
@@ -718,9 +737,11 @@ test('the GitHub link stays in the top bar at every width, with touch-size targe
 })
 
 // The style site under /styles/ wears this top bar (docs/spec/styles-site.md, Top bar); a
-// preview without the style site merged in (tools/add-styles-site.mjs) skips this.
+// preview without the style site merged in (tools/add-styles-site.mjs) skips this: there the
+// address is missing, or `vite preview` answers it with the app's own page.
 test('the style site wears the static top bar and shares the theme choice', async ({ page }) => {
-  test.skip(!(await page.request.get('/styles/zh/')).ok(), 'the style site is not merged in')
+  const home = await page.request.get('/styles/zh/')
+  test.skip(!home.ok() || (await home.text()).includes('id="app"'), 'the style site is not merged in')
   await page.setViewportSize({ width: 1280, height: 800 })
   await page.emulateMedia({ colorScheme: 'light', reducedMotion: 'reduce' })
   const bar = async (path: string) => {
