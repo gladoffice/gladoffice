@@ -17,7 +17,10 @@ built against this spec.
 1. **The desktop design is stored geometry.** Every element keeps its `x`, `y`, `width`,
    `height` as today. For an element inside auto layout they are the layout engine's
    result at the document's width (`doc.width`, 1440 for websites) and the editor writes
-   them back after every change (one undoable operation). So everything that reads
+   them back after every change (one undoable operation). A document whose text is in a
+   right-to-left language (the language its HTML export takes, `layout/direction.ts`) is laid
+   out right to left there too, so an edit never mirrors its rows (`an edit on a right-to-left
+   page keeps its rows running right to left`, `store/editorStore.test.ts`). So everything that reads
    geometry today (PPTX, PDF, PNG, thumbnails, the template gallery, the AI's operations,
    older builds of GladOffice) sees the desktop design and keeps working.
 2. **Auto layout is optional per group.** A group without `autoLayout` places its children

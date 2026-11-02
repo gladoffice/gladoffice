@@ -76,17 +76,20 @@ import { relayoutChanged } from '../components/responsive/ops'
 import { fixPositions } from '../utils/ungroup'
 import { storedMeasure } from '../components/responsive/measure'
 import { resolveKind } from '../export/html/kind'
+import { isRtlDocument } from '../layout/direction'
 
 const HISTORY_LIMIT = 100
 /** room (screen px) kept around the page when fitting it to the viewport */
-/** the page at `index` relaid at the document's width, when it has auto layout */
-function relaidOut(doc: ArtboardDocument, index: number): ArtboardDocument {
+/** the page at `index` relaid at the document's width, when it has auto layout (every edit) */
+export function relaidOut(doc: ArtboardDocument, index: number): ArtboardDocument {
   const page = doc.pages[index]
   if (!page) return doc
   const kind = resolveKind(doc)
   const laid = relayoutChanged(page, doc.width, storedMeasure, {
     kind: kind === 'app' ? 'app' : 'site',
     designHeight: doc.height,
+    // a right-to-left document runs its rows right to left, as its export does
+    rtl: isRtlDocument(doc),
   })
   return laid === page ? doc : { ...doc, pages: doc.pages.map((p, i) => (i === index ? laid : p)) }
 }

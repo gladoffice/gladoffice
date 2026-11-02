@@ -2214,7 +2214,10 @@ that editing stays fast, with no change to what is drawn or stored:
   frame measure in one frame callback (reads before any write), and the heights measured in
   one render or one frame are written as **one** document change (one relayout), not one per
   box. Pictures that load in the same frame write their natural aspects as one change too. A
-  preview width collects its measured heights the same way.
+  preview width collects its measured heights the same way. A box's height is its laid-out height in the
+  page's own pixels (`components/canvas/boxHeight.ts`), never its bounding box on the screen,
+  which the zoom and a turn of the box or of a group around it change: a 760 px eyebrow turned
+  by 6° once stored 99 px and pushed its section down.
 - **One layout pass per box.** The layout engine works out each element's height at a width
   once per layout: a hugging group is measured before it is placed, and placing it no longer
   measures its content again at every depth (`resolveLayout`).
@@ -2228,7 +2231,8 @@ that editing stays fast, with no change to what is drawn or stored:
   made, never again on later updates: re-writing it made Chromium restyle every element of
   the page at every keystroke.
 
-Acceptance (`components/canvas/frameBatch.test.ts`): `heights reported in one task are
+Acceptance (`components/canvas/boxHeight.test.ts`): `a turned text box measures its own
+height, not its bounding box`; (`components/canvas/frameBatch.test.ts`): `heights reported in one task are
 written once, the last value of each box kept`, `every box measures in one frame callback; a
 cancelled one does not`, `idle work runs one function per idle period, in order, skipping a
 cancelled one`; (`layout/resolve.test.ts`) `a text deep in hugging groups is measured once

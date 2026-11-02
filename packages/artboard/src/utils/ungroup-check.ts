@@ -11,6 +11,7 @@ import { relayoutChanged } from '../components/responsive/ops'
 import { storedMeasure } from '../components/responsive/measure'
 import { BREAKPOINTS } from '../layout/breakpoints'
 
+import { isRtlDocument } from '../layout/direction'
 type Pt = [number, number]
 /** a 2-D affine map: [a, b, c, d, e, f] maps (x, y) to (a x + c y + e, b x + d y + f) */
 type M = [number, number, number, number, number, number]
@@ -123,6 +124,7 @@ export function relaid(doc: ArtboardDocument, page: Page): Page {
       kind: kind === 'app' ? 'app' : 'site',
       designHeight: doc.height,
     })
+      rtl: isRtlDocument(doc),
     if (next === out) break
     out = next
   }
