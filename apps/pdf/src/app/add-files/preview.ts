@@ -4,7 +4,7 @@ import { PdfDocument } from '@/engine/pdfium/document';
 import { renderPage } from '@/engine/pdfium/render';
 import { isPdfError } from '@/engine/errors';
 
-export interface PdfPreview {
+interface PdfPreview {
   pageCount: number | null;
   locked: boolean;
   /** A data URL of the first page, when the browser can draw one. */

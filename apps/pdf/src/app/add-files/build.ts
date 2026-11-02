@@ -38,7 +38,7 @@ function mimeFor(name: string): string {
 }
 
 /** Decode a picture file into an engine image (JPEGs pass through). */
-export async function decodeImageInput(file: { name: string; bytes: Uint8Array }): Promise<ImageInput> {
+async function decodeImageInput(file: { name: string; bytes: Uint8Array }): Promise<ImageInput> {
   const size = jpegSize(file.bytes);
   const blob = new File([file.bytes as BlobPart], file.name, { type: mimeFor(file.name) });
   const { decoded, jpegBytes } = await decodeImageForEmbed(blob);
@@ -100,7 +100,7 @@ async function toPdf(
 }
 
 /** Page size of a blank entry; `current` is the open document's current page. */
-export function blankSize(
+function blankSize(
   size: BlankSize,
   current?: { width: number; height: number },
 ): { width: number; height: number } {
@@ -108,7 +108,7 @@ export function blankSize(
 }
 
 /** Read a PDF entry's page count; `locked` when it needs a (different) password. */
-export async function readPageCount(
+async function readPageCount(
   bytes: Uint8Array,
   password?: string,
 ): Promise<{ pageCount: number | null; locked: boolean }> {

@@ -104,7 +104,10 @@ test('PDF ribbon has no vertical scrollbar at 1280, 1024 and 768 px', async ({ p
       const widths = await frame
         .getByTestId('ribbon-panel')
         .locator('[data-ribbon-group] > div > button[data-tip]')
-        .evaluateAll((buttons) => [...new Set(buttons.map((b) => b.getBoundingClientRect().width))])
+        .evaluateAll((buttons) => [
+          // buttons inside a closed group menu have no box
+          ...new Set(buttons.map((b) => b.getBoundingClientRect().width).filter((w) => w > 0)),
+        ])
       for (const w of widths) expect([64]).toContain(Math.round(w))
     }
     await frame.getByTestId('tab-home').click()

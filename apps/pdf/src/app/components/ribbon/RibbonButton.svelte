@@ -60,7 +60,7 @@
 >
   <Icon {icon} size={size === 'large' ? 24 : 16} strokeWidth={1.75} class="shrink-0" /><span
     class={size === 'large'
-      ? 'line-clamp-2 w-full whitespace-normal break-words text-center text-[11px] [hyphens:auto] [text-wrap:balance]'
+      ? 'line-clamp-2 w-full whitespace-normal break-words text-center text-[11px] tracking-tight [hyphens:auto] [text-wrap:balance]'
       : 'whitespace-nowrap'}
   >
     {label}{#if menu}<Icon

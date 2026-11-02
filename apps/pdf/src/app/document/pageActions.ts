@@ -32,12 +32,12 @@ import { captureCopySource } from './exportActions';
 import { readDocument, runBytesOp, runDocumentOp, type DocumentOpGuard } from './runDocumentOp';
 
 /** The pages an operation applies to: the explicit selection, else the current page. */
-export function targetPages(): number[] {
+function targetPages(): number[] {
   const { selectedPages, currentPage } = viewStore.getState();
   return selectedPages.length ? selectedPages : [currentPage];
 }
 
-export function allPages(): number[] {
+function allPages(): number[] {
   return documentStore.getState().pages.map((p) => p.index);
 }
 
