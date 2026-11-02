@@ -6,7 +6,8 @@
  * headless Chromium), every page is drawn until the measured text heights, the pictures'
  * aspects and the relayout an edit runs change nothing more, and the settled boxes are written
  * back where they differ from the stored ones by more than 0.5 px. Only x, y, width and height
- * (and a laid-out page's height) change; every other byte of the file stays.
+ * (and a laid-out page's height) change; every other byte of the file stays. A child hidden at
+ * desktop that a shrinking stack leaves below it moves inside it (its stored box draws nothing).
  *
  *   node tools/settle-geometry.mjs [ids file | id…] [--all] [--write] [--report out.jsonl]
  *        [--shard i/n]
@@ -70,10 +71,14 @@ function edits(t, settled) {
       out.push([['pages', pi, 'height'], Math.round(after.height)])
       worst = Math.max(worst, Math.abs(after.height - (page.height ?? 0)))
     }
-    const walk = (els, now, path) =>
+    const walk = (els, now, path, frame) =>
       els.forEach((el, i) => {
         const s = now[i]
         if (!s || s.id !== el.id) throw new Error(`${t.id}: page ${pi} changed shape at ${el.id}`)
+        // a child hidden here takes no room in its stack: when the stack shrinks, its stored
+        // box (which draws nothing here) moves inside it
+        if (frame?.autoLayout && s.hidden && !s.layout?.absolute && s.y + s.height > frame.height + TOL)
+          s.y = r2(Math.max(0, frame.height - s.height))
         let moved = false
         for (const k of KEYS) {
           const d = Math.abs(s[k] - el[k])
@@ -88,7 +93,7 @@ function edits(t, settled) {
           if (el.type === 'text' && (Math.abs(s.width - el.width) > TOL || Math.abs(s.height - el.height) > TOL))
             texts.push(el.id)
         }
-        if (el.type === 'group') walk(el.children, s.children ?? [], [...path, i, 'children'])
+        if (el.type === 'group') walk(el.children, s.children ?? [], [...path, i, 'children'], s)
       })
     walk(page.elements, after.elements, ['pages', pi, 'elements'])
   })
