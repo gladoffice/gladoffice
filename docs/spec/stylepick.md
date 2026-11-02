@@ -1074,7 +1074,7 @@ style, never a rigid spec. It has three audiences, and each prompt is worded for
   copies it.
   It ends with the **design guide** (owner decision, 2026-11-02): "How to work" (decide the
   piece and its signature move before layout, avoid the version anyone would make, real
-  content, one bounded self-review) and "Craft" (type, space, colour, copy, pictures, the
+  content without invented facts or visible blanks, one bounded self-review) and "Craft" (type, space, colour, copy, pictures, the
   usual AI tells, variety, attaching the style's example pictures), then, for a kind with
   `plan`, that kind's block (website, slide deck, poster, social post, document, card). It is
   about design only, never GladOffice's template format, so any AI can follow it. The guide

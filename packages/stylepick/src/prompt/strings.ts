@@ -103,7 +103,7 @@ export const PROMPT_EN: PromptStrings = {
     processLines: [
       '1. Before any layout, note what this is, who uses it where, what they must grasp in three seconds, and the one signature move from this style that people will remember.',
       '2. Picture the version anyone would make, then make a different one: let the style shape the composition, not just recolour a stock layout.',
-      '3. Build all of it with real, specific content (names, places, dates, prices). No lorem ipsum, Acme or Jane Doe, no invented testimonials, awards or statistics; show an unknown fact as a visible blank.',
+      '3. Use real, specific content (names, places, dates, prices). No lorem ipsum, Acme or Jane Doe, no invented testimonials, awards or statistics. Leave out a fact you were not given rather than invent it; no blanks or "to be confirmed" notes.',
       '4. Review once before you answer. Blurred, does the main element still read first? Would it fit another subject unchanged? Does every element have a job? Has the style been toned down? Fix it all in one pass, then stop.',
     ],
     craft: 'Craft',
@@ -122,12 +122,12 @@ export const PROMPT_EN: PromptStrings = {
         title: 'For a website',
         lines: [
           '- A working responsive page in HTML and CSS: 320 px wide to large screens with no sideways scrolling, one column on phones; body 16 to 18 px, nothing under 14 px; section headings at least 32 px on desktop.',
-          '- The first screen says what this is and offers one main action. Not the reflex hero, three features, testimonials, call to action: each section has its own composition and a reason to exist.',
+          '- The first screen says what this is and offers one main action. Not the reflex hero, three features, testimonials, call to action: each section has its own composition and reason.',
           '- Whatever goes to an address is an <a href> link, even styled as a button; links to other sites open in a new tab (rel="noopener noreferrer"). Every link and button has visible hover and focus states that neither move it nor hide its text, a pointer cursor and a 44 px target.',
           '- With light and dark palette sets, follow prefers-color-scheme and check contrast in both.',
           '- Motion: short (150 to 500 ms, transform and opacity), entrances once, nothing moving endlessly; honour prefers-reduced-motion; content visible without JavaScript.',
-          '- Rules, dots, blocks and frames in CSS, not SVG or images; icons from one set, one stroke weight; semantic HTML, alt text, labels above inputs.',
-          '- Before finishing, check it at 320, 390, 768 and 1280 px.',
+          '- Rules, dots, blocks, frames in CSS, not SVG or images; icons from one set, one stroke weight; semantic HTML, alt text, labels above inputs.',
+          '- Check it at 320, 390, 768 and 1280 px.',
         ],
       },
       deck: {
