@@ -5,11 +5,13 @@ import {
   aabbOf,
   angleFrom,
   normalizeDeg,
+  pageAbove,
   rectCorners,
   resizeRotatedRect,
   rotatePoint,
   unionRects,
 } from './geometry'
+import type { CanvasElement, Page } from '../types'
 
 describe('rotatePoint', () => {
   it('rotates 90° clockwise around a center', () => {
@@ -97,5 +99,33 @@ describe('unionRects', () => {
       { x: 50, y: 20, width: 10, height: 5 },
     ])
     expect(u).toEqual({ x: 0, y: 0, width: 60, height: 25 })
+  })
+})
+
+describe('pageAbove', () => {
+  const el = (id: string, y: number, rotation = 0) =>
+    ({ id, type: 'shape', x: 0, y, width: 400, height: 100, rotation, opacity: 1 }) as CanvasElement
+  const page = (elements: CanvasElement[]) => ({ id: 'p', background: '#fff', elements }) as Page
+
+  it('a thumbnail leaves out the sections below its first screen', () => {
+    const p = page([el('top', 0), el('edge', 950), el('below', 1200)])
+    expect(pageAbove(p, 900).elements.map((e) => e.id)).toEqual(['top', 'edge'])
+  })
+
+  it('looks into groups, keeping the lists that lose nothing', () => {
+    const inner = [el('a', 0), el('b', 2000)]
+    const kept = [el('c', 0)]
+    const g = { ...el('g', 100), type: 'group', height: 3000, children: inner } as unknown as CanvasElement
+    const h = { ...el('h', 0), type: 'group', children: kept } as unknown as CanvasElement
+    const out = pageAbove(page([g, h]), 900)
+    const [g2, h2] = out.elements as { children: CanvasElement[] }[]
+    expect(g2!.children.map((e) => e.id)).toEqual(['a'])
+    expect(h2).toBe(h)
+  })
+
+  it('keeps a turned element whose corner reaches into the screen, and the page when all show', () => {
+    const p = page([el('turned', 1060, 45), el('top', 0)])
+    expect(pageAbove(p, 900).elements.map((e) => e.id)).toEqual(['turned', 'top'])
+    expect(pageAbove(p, 900)).toBe(p)
   })
 })

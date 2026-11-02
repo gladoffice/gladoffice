@@ -208,6 +208,24 @@ describe('relayout', () => {
     expect(find(laid, 'a')).toBe(find(wider, 'a'))
     expect(laid.elements[1]).toBe(other)
   })
+
+  it('relayout settles boxes that keep their stored proportions at a fill width', () => {
+    // seven tall fill bars share 100 px (14.2857… each, stored rounded to the hundredth); a
+    // proportion read back from the rounded width moved the height on every pass, without end
+    const bars = [1, 2, 3, 4, 5, 6, 7].map((i) =>
+      box(`bar${i}`, 0, 0, 14.29, 500, { layout: { width: 'fill', height: 'ratio' } }),
+    )
+    const p = page([
+      group('g', bars, {
+        width: 100,
+        autoLayout: al({ gap: 0 }),
+        layout: { width: 'fixed', height: 'hug' },
+      }),
+    ])
+    const once = relayoutChanged(p, 1440, measure)
+    expect(relayoutChanged(once, 1440, measure)).toBe(once)
+    expect(find(once, 'bar1').height).toBeCloseTo(500, 1)
+  })
 })
 
 describe('fixed when scrolling', () => {

@@ -23,6 +23,7 @@
   import { effectsOf } from '../../animation/effects'
   import { SHEEN_COPY, textMark } from '../../animation/parts'
   import { navRunCss } from '../../text/nav-state'
+  import { nextFrame } from './frameBatch'
 
   /**
    * `sheen`: this is the sheen's copy of the text (MotionParts, docs/spec/motion.md, 9.20),
@@ -104,16 +105,17 @@
     sync()
     // re-measure when the webfont arrives
     document.fonts?.ready.then(sync).catch(() => undefined)
-    // Writing the model can resize this box again. Leave the observer delivery first.
-    let frame = 0
+    // Writing the model can resize this box again. Leave the observer delivery first; every
+    // box measures in the same frame callback, so the heights land as one change
+    let cancel = () => {}
     const ro = new ResizeObserver(() => {
-      cancelAnimationFrame(frame)
-      frame = requestAnimationFrame(sync)
+      cancel()
+      cancel = nextFrame(sync)
     })
     ro.observe(box)
     return () => {
       ro.disconnect()
-      cancelAnimationFrame(frame)
+      cancel()
     }
   })
 
@@ -215,13 +217,13 @@
     document.addEventListener('selectionchange', onSelection)
     // a text laid out by auto layout: its height flows on as you type, so the layout frame
     // hugging it grows and shrinks with it (docs/spec/editors.md, Layout frames)
-    let measured = 0
+    let measured = () => {}
     const live =
       // read untracked: the box is set up once per edit, never again as the page changes
       untrack(() => el.autoHeight !== false && !!bridge?.measuresWhileEditing?.(id))
         ? new ResizeObserver(() => {
-            cancelAnimationFrame(measured)
-            measured = requestAnimationFrame(() => {
+            measured()
+            measured = nextFrame(() => {
               const h = box.getBoundingClientRect().height / zoomCompensation(box)
               if (Math.abs(h - untrack(() => el.height)) > 0.5) bridge?.onTextHeight(id, h)
             })
@@ -230,7 +232,7 @@
     live?.observe(box)
     return () => {
       live?.disconnect()
-      cancelAnimationFrame(measured)
+      measured()
       cancelAnimationFrame(frame)
       document.removeEventListener('selectionchange', onSelection)
       editBox = null

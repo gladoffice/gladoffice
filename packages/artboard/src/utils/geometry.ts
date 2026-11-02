@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // From artboard (same author as GladOffice); see NOTICE.
-import type { CanvasElement } from '../types'
+import type { CanvasElement, Page } from '../types'
 
 interface Point {
   x: number
@@ -72,6 +72,36 @@ export function rectsIntersect(a: Rect, b: Rect): boolean {
 
 export function elementAabb(el: CanvasElement): Rect {
   return aabbOf({ x: el.x, y: el.y, width: el.width, height: el.height, rotation: el.rotation })
+}
+
+/** room for what an element draws outside its box (shadows, glows) */
+const OVERHANG = 100
+
+/**
+ * The page with only the elements that can show above `height` (docs/spec/editors.md, Canvas
+ * performance): a thumbnail of a long web page clips at its first screen, and the sections
+ * below it would cost their whole drawing for nothing. Groups are looked into (their children
+ * are placed from the group's corner), except turned or scaled ones, which are kept whole.
+ * Unchanged lists keep their identity; the same page when nothing is left out.
+ */
+export function pageAbove(page: Page, height: number): Page {
+  const limit = height + OVERHANG
+  const keep = (els: CanvasElement[], oy: number): CanvasElement[] => {
+    let out: CanvasElement[] | null = null
+    els.forEach((el, i) => {
+      let next: CanvasElement | null = el
+      if (elementAabb(el).y + oy >= limit) next = null
+      else if (el.type === 'group' && !el.rotation && !el.drawScale) {
+        const children = keep(el.children, oy + el.y)
+        if (children !== el.children) next = { ...el, children }
+      }
+      if (next !== el) out ??= els.slice(0, i)
+      if (out && next) out.push(next)
+    })
+    return out ?? els
+  }
+  const elements = keep(page.elements, 0)
+  return elements === page.elements ? page : { ...page, elements }
 }
 
 export function clamp(v: number, min: number, max: number): number {
