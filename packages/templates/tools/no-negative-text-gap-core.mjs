@@ -176,7 +176,10 @@ export function fixEdits(fix) {
   for (const bp of ['tablet', 'phone']) {
     const t = pair.el.responsive?.[bp]?.layout?.margin?.t
     if (t !== undefined && t < 0 && t >= from - 0.05)
-      out.push([[...pair.elPath, 'responsive', bp, 'layout', 'margin', 't'], Math.min(to, bp === 'phone' ? 40 : 64)])
+      out.push([
+        [...pair.elPath, 'responsive', bp, 'layout', 'margin', 't'],
+        Math.min(to, bp === 'phone' ? 40 : 64),
+      ])
   }
   return out
 }

@@ -77,7 +77,8 @@ await withRenderPage(async (page) => {
       files++
       if (write) {
         let out = text
-        for (const f of plan.fixes) for (const [path, value] of fixEdits(f)) out = setAt(out, path, value)
+        for (const f of plan.fixes)
+          for (const [path, value] of fixEdits(f)) out = setAt(out, path, value)
         writeFileSync(file, out)
       }
     }
@@ -93,10 +94,20 @@ await withRenderPage(async (page) => {
         to: f.to,
         source: f.source,
       })),
-      kept: plan.kept.map((k) => ({ page: k.pair.page, prev: k.pair.prev.id, id: k.pair.el.id, margin: k.pair.margin, inkGap: k.inkGap, why: k.why })),
+      kept: plan.kept.map((k) => ({
+        page: k.pair.page,
+        prev: k.pair.prev.id,
+        id: k.pair.el.id,
+        margin: k.pair.margin,
+        inkGap: k.inkGap,
+        why: k.why,
+      })),
     }
     if (report) appendFileSync(report, `${JSON.stringify(row)}\n`)
-    if (row.fixes.length) console.log(JSON.stringify(row.fixes.map((f) => [id, f.prev, f.id, f.inkGap, f.from, f.to, f.source])))
+    if (row.fixes.length)
+      console.log(
+        JSON.stringify(row.fixes.map((f) => [id, f.prev, f.id, f.inkGap, f.from, f.to, f.source])),
+      )
   }
 })
 if (write)
@@ -104,4 +115,6 @@ if (write)
     RECORD,
     `${JSON.stringify(Object.fromEntries(Object.entries(record).sort(([a], [b]) => a.localeCompare(b))), null, 2)}\n`,
   )
-console.error(`${fixed} texts ${write ? 'fixed' : 'to fix'} in ${files} templates; ${kept} negative margins left (ink apart, side by side, a shadow or a backdrop glyph)`)
+console.error(
+  `${fixed} texts ${write ? 'fixed' : 'to fix'} in ${files} templates; ${kept} negative margins left (ink apart, side by side, a shadow or a backdrop glyph)`,
+)
