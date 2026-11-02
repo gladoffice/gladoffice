@@ -157,11 +157,10 @@ export default {
   openNamedFailed: '“{name}”을(를) 열 수 없습니다: {error}',
   openFailed: '파일을 열 수 없습니다: {error}',
   readFailed: '“{name}”을(를) 읽을 수 없습니다: {error}',
-  // English until translated (tools/i18n-untranslated.mjs)
   convertToPdfUnsupported:
-    '“{name}” cannot be made into a PDF: it is not a Word, Excel or PowerPoint file.',
-  convertToPdfFailed: 'Could not make “{name}” into a PDF: {error}',
-  convertToPdfTimeout: 'Making “{name}” into a PDF took too long.',
+    '“{name}” 파일을 PDF로 변환할 수 없습니다. Word, Excel 또는 PowerPoint 파일이 아닙니다.',
+  convertToPdfFailed: '“{name}” 파일을 PDF로 변환하지 못했습니다: {error}',
+  convertToPdfTimeout: '“{name}” 파일을 PDF로 변환하는 데 너무 오래 걸렸습니다.',
   storageUnavailable: '브라우저 저장소를 사용할 수 없습니다: {error}',
   languageSaveFailed: '이 브라우저에서는 언어 선택을 저장할 수 없습니다.',
   recoveryAvailable: '“{name}”의 로컬 복구 사본이 있습니다.',

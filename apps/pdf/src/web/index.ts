@@ -89,7 +89,7 @@ export async function mountEditor(
     await openFile({ name: context.file.name, bytes: context.file.bytes.slice() });
   } else {
     // Files dropped on Home's PDF card make the new PDF; otherwise a blank page (PDF-030)
-    const sources = (context as EditorContext & { sources?: OfficeFile[] }).sources;
+    const sources = context.sources;
     made = sources?.length ? await addFilesActions.fromFiles(sources) : null;
     if (made) context.onTitle(made.name);
     await openFile(

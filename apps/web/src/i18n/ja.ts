@@ -159,11 +159,10 @@ export default {
   openNamedFailed: '「{name}」を開けませんでした: {error}',
   openFailed: 'ファイルを開けませんでした: {error}',
   readFailed: '「{name}」を読み込めませんでした: {error}',
-  // English until translated (tools/i18n-untranslated.mjs)
   convertToPdfUnsupported:
-    '“{name}” cannot be made into a PDF: it is not a Word, Excel or PowerPoint file.',
-  convertToPdfFailed: 'Could not make “{name}” into a PDF: {error}',
-  convertToPdfTimeout: 'Making “{name}” into a PDF took too long.',
+    '「{name}」はWord、Excel、PowerPointのファイルではないため、PDFに変換できません。',
+  convertToPdfFailed: '「{name}」をPDFに変換できませんでした：{error}',
+  convertToPdfTimeout: '「{name}」のPDFへの変換に時間がかかりすぎました。',
   storageUnavailable: 'ブラウザーのストレージを利用できません: {error}',
   languageSaveFailed: 'このブラウザーでは言語の選択を保存できません。',
   recoveryAvailable: '「{name}」のローカル復元用コピーがあります。',

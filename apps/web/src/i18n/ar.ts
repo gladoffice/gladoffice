@@ -150,11 +150,10 @@ export default {
   openNamedFailed: 'تعذّر فتح «{name}»: {error}',
   openFailed: 'تعذّر فتح الملف: {error}',
   readFailed: 'تعذّرت قراءة «{name}»: {error}',
-  // English until translated (tools/i18n-untranslated.mjs)
   convertToPdfUnsupported:
-    '“{name}” cannot be made into a PDF: it is not a Word, Excel or PowerPoint file.',
-  convertToPdfFailed: 'Could not make “{name}” into a PDF: {error}',
-  convertToPdfTimeout: 'Making “{name}” into a PDF took too long.',
+    'لا يمكن تحويل «{name}» إلى PDF: فهو ليس ملف Word أو Excel أو PowerPoint.',
+  convertToPdfFailed: 'تعذّر تحويل «{name}» إلى PDF: {error}',
+  convertToPdfTimeout: 'استغرق تحويل «{name}» إلى PDF وقتًا أطول من اللازم.',
   storageUnavailable: 'تخزين المتصفح غير متاح: {error}',
   languageSaveFailed: 'لا يسمح هذا المتصفح بحفظ اختيار اللغة.',
   recoveryAvailable: 'تتوفر نسخة استرداد محلية من «{name}».',

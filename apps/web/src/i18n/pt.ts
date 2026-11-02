@@ -160,11 +160,10 @@ export default {
   openNamedFailed: 'Não foi possível abrir “{name}”: {error}',
   openFailed: 'Não foi possível abrir o arquivo: {error}',
   readFailed: 'Não foi possível ler “{name}”: {error}',
-  // English until translated (tools/i18n-untranslated.mjs)
   convertToPdfUnsupported:
-    '“{name}” cannot be made into a PDF: it is not a Word, Excel or PowerPoint file.',
-  convertToPdfFailed: 'Could not make “{name}” into a PDF: {error}',
-  convertToPdfTimeout: 'Making “{name}” into a PDF took too long.',
+    'Não é possível converter “{name}” para PDF: não é um arquivo do Word, Excel ou PowerPoint.',
+  convertToPdfFailed: 'Não foi possível converter “{name}” para PDF: {error}',
+  convertToPdfTimeout: 'A conversão de “{name}” para PDF demorou demais.',
   storageUnavailable: 'O armazenamento do navegador não está disponível: {error}',
   languageSaveFailed: 'Este navegador não permite salvar a escolha de idioma.',
   recoveryAvailable: 'Há uma cópia de recuperação local de “{name}”.',

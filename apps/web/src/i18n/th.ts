@@ -154,11 +154,10 @@ export default {
   openNamedFailed: 'เปิด “{name}” ไม่ได้: {error}',
   openFailed: 'เปิดไฟล์ไม่ได้: {error}',
   readFailed: 'อ่าน “{name}” ไม่ได้: {error}',
-  // English until translated (tools/i18n-untranslated.mjs)
   convertToPdfUnsupported:
-    '“{name}” cannot be made into a PDF: it is not a Word, Excel or PowerPoint file.',
-  convertToPdfFailed: 'Could not make “{name}” into a PDF: {error}',
-  convertToPdfTimeout: 'Making “{name}” into a PDF took too long.',
+    'ไม่สามารถแปลง “{name}” เป็น PDF ได้ เนื่องจากไม่ใช่ไฟล์ Word, Excel หรือ PowerPoint',
+  convertToPdfFailed: 'ไม่สามารถแปลง “{name}” เป็น PDF ได้: {error}',
+  convertToPdfTimeout: 'การแปลง “{name}” เป็น PDF ใช้เวลานานเกินไป',
   storageUnavailable: 'ไม่สามารถใช้พื้นที่จัดเก็บของเบราว์เซอร์ได้: {error}',
   languageSaveFailed: 'เบราว์เซอร์นี้ไม่อนุญาตให้บันทึกภาษาที่เลือก',
   recoveryAvailable: 'มีสำเนากู้คืนในเครื่องของ “{name}”',

@@ -160,11 +160,10 @@ export default {
   openNamedFailed: 'Не удалось открыть «{name}»: {error}',
   openFailed: 'Не удалось открыть файл: {error}',
   readFailed: 'Не удалось прочитать «{name}»: {error}',
-  // English until translated (tools/i18n-untranslated.mjs)
   convertToPdfUnsupported:
-    '“{name}” cannot be made into a PDF: it is not a Word, Excel or PowerPoint file.',
-  convertToPdfFailed: 'Could not make “{name}” into a PDF: {error}',
-  convertToPdfTimeout: 'Making “{name}” into a PDF took too long.',
+    'Невозможно преобразовать «{name}» в PDF: это не файл Word, Excel или PowerPoint.',
+  convertToPdfFailed: 'Не удалось преобразовать «{name}» в PDF: {error}',
+  convertToPdfTimeout: 'Преобразование «{name}» в PDF заняло слишком много времени.',
   storageUnavailable: 'Хранилище браузера недоступно: {error}',
   languageSaveFailed: 'Этот браузер не позволяет сохранить выбор языка.',
   recoveryAvailable: 'Есть локальная копия «{name}» для восстановления.',

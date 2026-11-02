@@ -7,7 +7,6 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import PageStage from '@/app/components/stage/PageStage.svelte';
 import CommentedPageStage from '@/app/components/stage/CommentedPageStage.svelte';
 import StatusBar from '@/app/components/StatusBar.svelte';
-import StatusBar from '@/app/components/StatusBar.svelte';
 import { documentStore } from '@/app/stores/documentStore';
 import { viewStore } from '@/app/stores/viewStore';
 import { uiStore } from '@/app/stores/uiStore';

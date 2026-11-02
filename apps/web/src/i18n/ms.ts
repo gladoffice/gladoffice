@@ -159,11 +159,10 @@ export default {
   openNamedFailed: 'Tidak dapat membuka “{name}”: {error}',
   openFailed: 'Tidak dapat membuka fail: {error}',
   readFailed: 'Tidak dapat membaca “{name}”: {error}',
-  // English until translated (tools/i18n-untranslated.mjs)
   convertToPdfUnsupported:
-    '“{name}” cannot be made into a PDF: it is not a Word, Excel or PowerPoint file.',
-  convertToPdfFailed: 'Could not make “{name}” into a PDF: {error}',
-  convertToPdfTimeout: 'Making “{name}” into a PDF took too long.',
+    '“{name}” tidak dapat ditukar kepada PDF kerana fail ini bukan fail Word, Excel atau PowerPoint.',
+  convertToPdfFailed: 'Gagal menukar “{name}” kepada PDF: {error}',
+  convertToPdfTimeout: 'Penukaran “{name}” kepada PDF mengambil masa terlalu lama.',
   storageUnavailable: 'Storan pelayar tidak tersedia: {error}',
   languageSaveFailed: 'Pelayar ini tidak membenarkan pilihan bahasa disimpan.',
   recoveryAvailable: 'Salinan pemulihan setempat untuk “{name}” tersedia.',
