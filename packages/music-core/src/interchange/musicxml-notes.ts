@@ -41,6 +41,10 @@ export interface RawNote {
   tremStop?: boolean
   /** the velocities of the chord members merged into this note, by pitch */
   memberVels?: Map<number, number>
+  /** drawn without a notehead: maybe only a mark's placeholder (MusicXML › Mark placeholders) */
+  placeholder?: boolean
+  /** a rest the source does not print */
+  hidden?: boolean
 }
 /** An ornament as read: its auxiliaries before an accidental written as words (import only). */
 export type ReadOrnament = Ornament & { upperNatural?: number; lowerNatural?: number }
@@ -317,6 +321,52 @@ export function readNote(
     tied: tie && midi !== null && !grace ? [midi] : [],
     ...(wavyStop ? { wavyStop } : {}),
     ...(tremStop ? { tremStop } : {}),
+    ...(midi !== null && !grace && value(node, 'notehead') === 'none' ? { placeholder: true } : {}),
+    ...(rest && node.attrs['print-object'] === 'no' ? { hidden: true } : {}),
+  }
+}
+
+const DELAYED: Partial<Record<OrnamentType, OrnamentType>> = {
+  turn: 'delayedTurn',
+  invertedTurn: 'delayedInvertedTurn',
+}
+/**
+ * Silence the notehead-less notes of a measure's staff that only place a mark over a pitch
+ * another voice already sounds, and give their ornament to that note (docs/spec/music.md,
+ * MusicXML › Mark placeholders). A voice left with nothing but such notes, hidden rests and
+ * gaps is removed.
+ */
+export function silencePlaceholders(voices: Map<number, RawNote[]>, report: Report): void {
+  for (const [v, raw] of [...voices]) {
+    let silenced = false
+    for (const p of raw) {
+      if (!p.placeholder) continue
+      const pitch = p.event.pitch!
+      const under = [...voices]
+        .filter(([w]) => w !== v)
+        .flatMap(([, notes]) => notes)
+        .find(
+          (o) =>
+            !o.event.grace &&
+            !o.placeholder &&
+            (o.event.pitch === pitch || !!o.event.chord?.includes(pitch)) &&
+            o.start <= p.start + 1e-6 &&
+            p.start < o.start + o.ticks - 1e-6,
+        )
+      if (!under) continue
+      const orn = p.event.orn
+      if (orn && !under.event.orn) under.event.orn = { ...orn, type: DELAYED[orn.type] ?? orn.type }
+      p.event = { pitch: null, dur: p.event.dur }
+      p.tied = []
+      p.placeholder = false
+      p.hidden = true
+      silenced = true
+      report(
+        'approximated',
+        'placeholder note without a notehead silenced; its ornament moved to the sounding note',
+      )
+    }
+    if (silenced && v !== 1 && raw.every((n) => n.hidden)) voices.delete(v)
   }
 }
 

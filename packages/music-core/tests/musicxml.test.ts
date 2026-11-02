@@ -692,6 +692,71 @@ describe('MusicXML import fidelity (schema 4)', () => {
     await roundTrip(doc)
   })
 
+  it('musicxml silences a notehead-less placeholder and gives its turn to the sounding note', async () => {
+    // As OpenScore writes Haydn's turn between two notes (Op. 76 No. 3, II, bar 3).
+    const q = (step: string, octave: number, type = 'quarter', duration = 12) =>
+      `<note>${pitch(step, octave)}<duration>${duration}</duration><voice>1</voice><type>${type}</type></note>`
+    const hiddenRest = (duration: number, type: string) =>
+      `<note print-object="no"><rest/><duration>${duration}</duration><voice>2</voice><type>${type}</type></note>`
+    const placeholder = (step: string, octave: number, orn: string) =>
+      `<note>${pitch(step, octave)}<duration>6</duration><voice>2</voice><type>eighth</type><stem>none</stem><notehead>none</notehead><notations><ornaments><${orn}/></ornaments></notations></note>`
+    const measure = (orn: string) =>
+      `${q('C', 5)}${q('B', 4)}${q('A', 4)}${q('B', 4, 'eighth', 6)}${q('G', 4, 'eighth', 6)}${back(48)}${hiddenRest(24, 'half')}${hiddenRest(6, 'eighth')}${placeholder('A', 4, orn)}<forward><duration>12</duration></forward>`
+    // nothing sounds under the last one, so it still plays
+    const alone = `<note><rest/><duration>48</duration><voice>1</voice><type>whole</type></note>${back(48)}${hiddenRest(24, 'half')}${placeholder('E', 5, 'turn')}<forward><duration>18</duration></forward>`
+    const { doc, report } = await importMusicXml(
+      score(
+        `<measure number="1">${attrs}${measure('turn')}</measure><measure number="2">${measure('inverted-turn')}</measure><measure number="3">${alone}</measure>`,
+      ),
+    )
+    const silenced =
+      'placeholder note without a notehead silenced; its ornament moved to the sounding note'
+    expect(report).toEqual([
+      { kind: 'approximated', part: 'Piano', measure: 1, what: silenced },
+      { kind: 'approximated', part: 'Piano', measure: 2, what: silenced },
+      {
+        kind: 'approximated',
+        part: 'Piano',
+        measure: 3,
+        what: 'underfull voice padded with rests',
+      },
+    ])
+    const bar1 = track(doc, 0, 0)
+    expect(bar1.map((e) => e.pitch)).toEqual([72, 71, 69, 71, 67])
+    expect(bar1.some((e) => e.voice)).toBe(false)
+    expect(bar1[2]!.orn).toEqual({ type: 'delayedTurn', upper: 71, lower: 67 })
+    expect(track(doc, 0, 1)[2]!.orn).toEqual({ type: 'delayedInvertedTurn', upper: 71, lower: 67 })
+    const bar3 = track(doc, 0, 2)
+    expect(bar3.filter((e) => e.pitch !== null)).toEqual([
+      { pitch: 76, dur: { base: 8 }, voice: 2, orn: { type: 'turn', upper: 77, lower: 74 } },
+    ])
+    full(doc)
+  })
+
+  it('musicxml keeps a measure that ends early in every part short', async () => {
+    const two = (second: string, other: string) =>
+      `<?xml version="1.0"?><score-partwise version="4.0"><part-list><score-part id="P1"><part-name>A</part-name></score-part><score-part id="P2"><part-name>B</part-name></score-part></part-list><part id="P1"><measure number="1">${attrs}${note()}${note()}${note()}${note()}</measure><measure number="2">${second}</measure><measure number="X1" implicit="yes">${note()}${note()}</measure><measure number="3">${note()}${note()}${note()}${note()}</measure></part><part id="P2"><measure number="1">${attrs}${note()}${note()}${note()}${note()}</measure><measure number="2">${other}</measure><measure number="X1" implicit="yes">${note()}${note()}</measure><measure number="3">${note()}${note()}${note()}${note()}</measure></part></score-partwise>`
+    const short = await importMusicXml(two(note() + note(), note() + note()))
+    expect(short.report).toEqual([])
+    expect(short.doc.sections[0]!.bars.map((b) => b.partial)).toEqual([
+      undefined,
+      96,
+      96,
+      undefined,
+    ])
+    full(short.doc)
+    await roundTrip(short.doc)
+    // one part that fills the measure keeps it whole; the other is padded with rests
+    const filled = await importMusicXml(
+      two(note() + note(), note() + note() + '<forward><duration>24</duration></forward>'),
+    )
+    expect(filled.doc.sections[0]!.bars[1]!.partial).toBeUndefined()
+    expect(filled.report).toEqual([
+      { kind: 'approximated', part: 'A', measure: 2, what: 'underfull voice padded with rests' },
+      { kind: 'approximated', part: 'B', measure: 2, what: 'underfull voice padded with rests' },
+    ])
+  })
+
   it('musicxml completes cross-staff tuplets with rests', async () => {
     const sext = (step: string, octave: number, staff: number, mark = '') =>
       `<note>${pitch(step, octave)}<duration>2</duration><voice>1</voice><type>16th</type><time-modification><actual-notes>6</actual-notes><normal-notes>4</normal-notes></time-modification><staff>${staff}</staff>${mark ? `<notations><tuplet type="${mark}"/></notations>` : ''}</note>`
