@@ -70,6 +70,8 @@ export default {
   startBusinessCard: 'In GladOffice eine neue Visitenkarte im Stil {style} erstellen',
   startCertificate: 'In GladOffice ein neues Zertifikat im Stil {style} erstellen',
   seeAllTemplates: 'Alle {count} Vorlagen der Kategorie „{category}“ ansehen',
+  templateGroupOther: 'Sonstige',
+  seeAllStyleTemplates: 'Alle {count} Vorlagen in diesem Stil ansehen',
   templates_one: '{count} Vorlage',
   templates_other: '{count} Vorlagen',
   noTemplates: 'Noch keine Vorlagen in diesem Stil.',

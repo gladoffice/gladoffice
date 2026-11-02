@@ -73,6 +73,10 @@ export default {
   startBusinessCard: 'Start a new business card in {style} in GladOffice',
   startCertificate: 'Start a new certificate in {style} in GladOffice',
   seeAllTemplates: 'See all {count} {category} templates',
+  // the last group's heading: the templates whose category has only that one in the style
+  templateGroupOther: 'Other',
+  // the Other group's link to the gallery with every template in the style
+  seeAllStyleTemplates: 'See all {count} templates in this style',
   templates_one: '{count} template',
   templates_other: '{count} templates',
   noTemplates: 'No templates in this style yet.',

@@ -162,7 +162,13 @@ describe.skipIf(!full)('the built style site', () => {
     }
   })
 
-  it('a style page lists its templates, ten at most a category, with links to the app in the page language', async () => {
+  it('the quote category reads as quote cards, not quotation marks', () => {
+    expect(data!.categoryLabels.en.quote).toBe('Quote')
+    expect(data!.categoryLabels.zh.quote).toBe('摘录')
+    expect(data!.categoryLabels['zh-TW'].quote).toBe('摘錄')
+  })
+
+  it('a style page lists its templates by category, ten or five at most a group, with links to the app in the page language', async () => {
     const { templateGroups } = await import('../src/lib/template-groups')
     const style = [...data!.styles].sort((a, b) => b.templates.length - a.templates.length)[3]!
     for (const lang of ['en', 'ja', 'pt'] as const) {

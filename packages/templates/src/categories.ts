@@ -59,7 +59,7 @@ export const TEMPLATE_CATEGORIES = [
     height: 2000,
   },
   { id: 'logo', label: 'Logo', width: 500, height: 500 },
-  { id: 'quote', label: 'Quote', width: 1080, height: 1080 },
+  { id: 'quote', label: 'Quote|template category', width: 1080, height: 1080 },
   {
     id: 'announcement',
     label: 'Announcement',
@@ -117,7 +117,11 @@ export const TEMPLATE_CATEGORIES = [
 
 export type TemplateCategoryId = (typeof TEMPLATE_CATEGORIES)[number]['id']
 
-/** English category name (a UI string: the gallery translates it with the artboard i18n) */
+/**
+ * The category's name as an artboard UI key: the gallery translates it with the artboard i18n,
+ * and English shows the part before a `|` (a context, docs/spec/i18n.md: `Quote|template
+ * category`, apart from the quotation-mark shape's `Quote`)
+ */
 export function categoryLabel(id: string): string {
   return TEMPLATE_CATEGORIES.find((c) => c.id === id)?.label ?? id
 }

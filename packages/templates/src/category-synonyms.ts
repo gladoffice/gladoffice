@@ -1042,6 +1042,8 @@ export const CATEGORY_SYNONYMS: Record<TemplateCategoryId, string[]> = {
     '语录',
     '金句',
     '語錄',
+    '摘录',
+    '摘錄',
     'คำคม',
     'ข้อความสร้างแรงบันดาลใจ',
     'trích dẫn',

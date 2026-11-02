@@ -535,6 +535,7 @@ export default {
   Whiteboard: 'Tablica',
   'Worksheet & Sheet': 'Karty pracy i arkusze',
   'Mobile App': 'Aplikacja mobilna',
+  'Quote|template category': 'Cytat',
   // ── toolbar
   'Locked — unlock to edit': 'Zablokowane — odblokuj, aby edytować',
   'Ungroup elements': 'Rozgrupuj elementy',
@@ -693,6 +694,7 @@ export default {
   '3-D': '3D',
   'Color single values': 'Koloruj pojedyncze wartości',
   Pause: 'Wstrzymaj',
+  'Menu|site navigation': 'Menu',
   'Switch Row/Column': 'Przełącz wiersz/kolumnę',
   'Apply to all pages': 'Zastosuj do wszystkich stron',
   Subscript: 'Indeks dolny',

@@ -8,6 +8,7 @@ import { parseGladOfficeFile } from '../../packages/artboard/src/export/gladoffi
 import { resolveStyle } from '../../packages/stylepick/src/engine/resolve'
 import zhStyles from '../../apps/styles-site/src/i18n/zh'
 import zhSite from '../../apps/web/site/zh'
+import { CATEGORY_ORDER } from '../../apps/styles-site/src/lib/template-groups'
 
 const OURS = /^https:\/\/(?:[a-z0-9-]+\.)?gladoffice\.com\//
 
@@ -1031,45 +1032,66 @@ test('Start blank → business card opens a blank business card in the style', a
   expect(doc.design?.items.fonts).toBe(style.items.fonts)
 })
 
-test('more than ten templates come by category, five at most each, with See all in the gallery', async ({
+test('templates come by category in a fixed order, ten or five at most each, singles under Other, with See all in the gallery', async ({
   page,
 }) => {
   await guard(page)
   await page.goto('/styles/photo-editorial')
   const groups = page.locator('section.templates .template-group')
   expect(await groups.count()).toBeGreaterThan(5)
-  // the largest category first; each group holds five cards at most
+  // presentation first; presentation and website hold ten cards at most, the others five
   const first = groups.first()
   await expect(first.getByRole('heading', { level: 4 })).toHaveText(/^Presentation \d+$/)
-  const counts: number[] = []
+  const order: number[] = []
   for (const group of await groups.all()) {
+    const category = (await group.getAttribute('aria-labelledby'))!.replace(/^tg-/, '')
+    if (category === 'other') continue
+    order.push(CATEGORY_ORDER.indexOf(category))
     const n = Number(
       (await group.locator('.template-group-count').textContent())!.replace(/\D/g, ''),
     )
-    counts.push(n)
+    expect(n).toBeGreaterThan(1)
+    const size = category === 'presentation' || category === 'website' ? 10 : 5
     const shown = await group.locator('.template-cards > li').count()
-    expect(shown).toBe(Math.min(n, 5))
+    expect(shown).toBe(Math.min(n, size))
     const all = group.locator('a.template-all')
-    if (n > 5) {
+    if (n > size) {
       await expect(all).toHaveText(new RegExp(`^See all ${n} .+ templates$`))
       await expect(all).toHaveAttribute(
         'href',
-        /^\/\?lang=en#\/templates\?category=[a-z-]+&style=photo-editorial$/,
+        `/?lang=en#/templates?category=${category}&style=photo-editorial`,
       )
       await expect(all).not.toHaveAttribute('target', /./)
     } else await expect(all).toHaveCount(0)
   }
-  expect(counts).toEqual([...counts].sort((a, b) => b - a))
-  await expect(first.locator('a.template-all')).toHaveAttribute(
-    'href',
-    '/?lang=en#/templates?category=presentation&style=photo-editorial',
-  )
+  expect(order).not.toContain(-1)
+  expect(order).toEqual([...order].sort((a, b) => a - b))
+  // its one brochure is under Other, the last group
+  const other = groups.last()
+  await expect(other).toHaveAttribute('aria-labelledby', 'tg-other')
+  await expect(other.getByRole('heading', { level: 4 })).toHaveText('Other 1')
+  await expect(other.locator('.template-cards > li')).toHaveCount(1)
+  await expect(other.locator('a.template-all')).toHaveCount(0)
   // the thumbnails stay lazy
   for (const img of await page.locator('.template-thumb img').all())
     await expect(img).toHaveAttribute('loading', 'lazy')
-  // a style with ten templates or fewer keeps one list
+  // a style with more than five singles: Other shows five, then the gallery with the style alone
+  await page.goto('/styles/art-deco')
+  const deco = page.locator('section.templates .template-group').last()
+  await expect(deco.getByRole('heading', { level: 4 })).toHaveText(/^Other \d+$/)
+  await expect(deco.locator('.template-cards > li')).toHaveCount(5)
+  const total = (await page.locator('.templates-count').textContent())!.replace(/\D/g, '')
+  await expect(deco.locator('a.template-all')).toHaveText(
+    `See all ${total} templates in this style`,
+  )
+  await expect(deco.locator('a.template-all')).toHaveAttribute(
+    'href',
+    '/?lang=en#/templates?style=art-deco',
+  )
+  // no category with two templates: one list, no heading
   await page.goto('/styles/ukiyo-e')
   await expect(page.locator('section.templates .template-group')).toHaveCount(0)
+  await expect(page.locator('section.templates h4')).toHaveCount(0)
   await expect(page.locator('section.templates .template-cards > li')).toHaveCount(4)
 })
 

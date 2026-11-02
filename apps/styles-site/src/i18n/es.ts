@@ -72,6 +72,8 @@ export default {
   startBusinessCard: 'Crear una nueva tarjeta de presentación con el estilo {style} en GladOffice',
   startCertificate: 'Crear un nuevo certificado con el estilo {style} en GladOffice',
   seeAllTemplates: 'Ver las {count} plantillas de la categoría «{category}»',
+  templateGroupOther: 'Otras',
+  seeAllStyleTemplates: 'Ver las {count} plantillas en este estilo',
   templates_one: '{count} plantilla',
   templates_other: '{count} plantillas',
   noTemplates: 'Aún no hay plantillas en este estilo.',

@@ -1535,7 +1535,7 @@ body > .site-footer {
   padding: 0;
   list-style: none;
 }
-/* more than ten templates: a group per category, ten at most, then See all (Style page) */
+/* a group per category, singles under Other, ten or five at most, then See all (Style page) */
 .template-group + .template-group {
   margin-top: 34px;
 }

@@ -72,6 +72,8 @@ export default {
   startBusinessCard: 'Créer dans GladOffice une nouvelle carte de visite dans le style {style}',
   startCertificate: 'Créer dans GladOffice un nouveau certificat dans le style {style}',
   seeAllTemplates: 'Voir les {count} modèles « {category} »',
+  templateGroupOther: 'Autres',
+  seeAllStyleTemplates: 'Voir les {count} modèles dans ce style',
   templates_one: '{count} modèle',
   templates_other: '{count} modèles',
   noTemplates: 'Aucun modèle dans ce style pour le moment.',

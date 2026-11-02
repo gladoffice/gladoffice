@@ -917,6 +917,7 @@ export const en = {
   Whiteboard: 'Whiteboard',
   'Worksheet & Sheet': 'Worksheet & Sheet',
   'Mobile App': 'Mobile App',
+  'Quote|template category': 'Quote|template category',
   // ── toolbar
   'Locked — unlock to edit': 'Locked — unlock to edit',
   'Ungroup elements': 'Ungroup elements',
@@ -1082,6 +1083,7 @@ export const en = {
   '3-D': '3-D',
   'Color single values': 'Color single values',
   Pause: 'Pause',
+  'Menu|site navigation': 'Menu|site navigation',
   'Switch Row/Column': 'Switch Row/Column',
   'Apply to all pages': 'Apply to all pages',
   Subscript: 'Subscript',

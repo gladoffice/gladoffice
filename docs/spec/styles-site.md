@@ -292,19 +292,32 @@ and sharing data of Search engines, below.
     `-heading` suffix, so a link can point at them: `#in-gladoffice`, `#templates`,
     `#start-blank`, `#prompt`, `#similar` (each `aria-labelledby` names them); no id repeats on
     a page.
-  - _Grouped by category_ (owner decision, 2026-11-02). A style with more than ten templates
-    shows them in groups, one per category (`templateGroups`,
-    `apps/styles-site/src/lib/template-groups.ts`): an `h4` with the category's name (as the
-    app's gallery names it) and its count, the groups by count, most first, ties by category
-    id. A group shows five templates at most (owner, 2026-11-02), in the app gallery's default order for the page's
+  - _Grouped by category_ (owner decisions, 2026-11-02). A style's templates always come in
+    groups, whatever their count (`templateGroups`, `apps/styles-site/src/lib/template-groups.ts`):
+    one per category with two or more templates in the style, each under an `h4` with the
+    category's name (as the app's gallery names it) and its count. The groups come in a fixed
+    category order, `CATEGORY_ORDER`, whatever their counts. The owner set the first twelve
+    (2026-11-02): presentation, website, mobile-app, flyer, resume, invitation, infographic,
+    poster, business-card, certificate, social-post, social-story. The rest follow, related ones
+    together: other social and video formats (youtube-thumbnail, mobile-video, video, banner,
+    quote, announcement, photo-collage, email), then print and office (doc, letterhead,
+    newsletter, brochure, menu, card, calendar, planner, worksheet, whiteboard), then logo. A
+    category not in the list comes after them, by id. A category with one template in the style
+    has no group of its own: those templates make one last group, "Other"
+    (`templateGroupOther`) with their count. A presentation or website group shows ten
+    templates at most, any other group, Other too, five (`groupSize`; owner, 2026-11-02), in the
+    app gallery's default order for the page's
     language (`rankByLanguage`, `packages/artboard/src/utils/lang.ts`): templates whose own
     language is the page's (its base subtag: zh-TW reads zh) first, then language-neutral ones
     (no language or `und`), then the rest, each tier in the catalogue's order (newest first,
     ties by file name; template-semantics.md, Creation time, Order). A group with more ends
     with a link "See all <n> <category> templates" (`seeAllTemplates`) to the app's gallery
     with the style and the category, `/?lang=<page lang>#/templates?category=<id>&style=<id>`
-    (`encodeGalleryFilters`, shell.md, Gallery addresses), a plain link in the same tab. A
-    style with ten or fewer keeps one list, by category and name. The thumbnails load lazily.
+    (`encodeGalleryFilters`, shell.md, Gallery addresses), a plain link in the same tab; Other's
+    says "See all <n> templates in this style" (`seeAllStyleTemplates`, n the style's count)
+    and goes to the gallery with the style alone, `/?lang=<page lang>#/templates?style=<id>`.
+    A style where no category has two templates shows them all as one list with no heading (no
+    Other), by category and name. The thumbnails load lazily.
   - _Template cards_ (owner decision, 2026-10-31). Each card shows its thumbnail, its name in
     the page's language when it has one, and its category. The whole card is one link to the
     template's preview in the app, `/?lang=<page lang>#/templates/<id>` (title "Preview this
@@ -1038,7 +1051,7 @@ port 4263 at `/styles/`):
 - `a style page has a breadcrumb and names its family and sub-category`
 - `a style page notes that its defaults and its templates can be changed`
 - `Start blank → business card opens a blank business card in the style`
-- `more than ten templates come by category, five at most each, with See all in the gallery`
+- `templates come by category in a fixed order, ten or five at most each, singles under Other, with See all in the gallery`
 - Build: `the headings have short anchors, and no id repeats on a page`
 - `Start blank → poster opens a blank poster in the style's palette and fonts`
 - `a style page shows its prompt, copies it, and links similar styles`

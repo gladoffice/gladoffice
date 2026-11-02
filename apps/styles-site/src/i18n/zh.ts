@@ -70,6 +70,8 @@ export default {
   startBusinessCard: '在GladOffice中新建{style}风格的名片',
   startCertificate: '在GladOffice中新建{style}风格的证书',
   seeAllTemplates: '查看“{category}”分类的全部{count}个模板',
+  templateGroupOther: '其他',
+  seeAllStyleTemplates: '查看此风格的全部{count}个模板',
   templates_one: '{count}个模板',
   templates_other: '{count}个模板',
   noTemplates: '此风格暂无模板。',
