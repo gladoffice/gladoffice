@@ -307,10 +307,22 @@ function mentions(name: string): { words: string; presets: ReadonlySet<Preset> }
   return found
 }
 
+/**
+ * Names that keep their meaning whatever plays them (owner, 2026-11-02): a named part of
+ * an mbira or gamelan piece ("Kushaura — warm electric tines", "Kendang pulse / kick",
+ * "Middle bell / balungan"), a rhythm pattern ("Son clave") and a clap ("Palm clap",
+ * "Handclap snare", "Dry handclap-like snare").
+ */
+const KEPT =
+  /\b(?:kushaura|kutsinhira|kendang|balungan|saron|bonang|kenong|kempul|peking|slenthem|clave|(?:hand|palm )?claps?|palmas)\b/i
+/** Another track named as context: "Fiddle beside the whistle", "Low horn joining the duet". */
+const CONTEXT =
+  /\b(?:beside|alongside|behind|under|over|against|after|before|joining|doubling|following|with) the [\p{L}-]+(?: [\p{L}-]+)?/giu
+
 /** The words of a track name that its preset does not play, or none. */
 export function mismatchedWords(name: string, preset: Preset): string[] {
-  if (STAND_INS.has(preset)) return []
-  return mentions(name)
+  if (STAND_INS.has(preset) || KEPT.test(name)) return []
+  return mentions(name.replace(CONTEXT, ' '))
     .filter(({ presets }) => !presets.has(preset))
     .map(({ words }) => words)
 }

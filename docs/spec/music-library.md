@@ -640,7 +640,12 @@ strings, never an electric or synth bass, a choir or a wind; "bell" is a bell, a
 glockenspiel, a celesta, a music box, a vibraphone, a triangle or a gong, never a
 wooden marimba; a regional instrument fits the presets that stand in for it
 (re-orchestration's approximations). A word with "-like" or "-style" names an
-approximation and always fits; a stand-in's track keeps its name. The new name is
+approximation and always fits; a stand-in's track keeps its name. A name that means
+more than its instrument keeps it whatever plays it (owner, 2026-11-02): a named part
+of an mbira or gamelan piece ("Kushaura — warm electric tines", "Kendang pulse / kick",
+"Middle bell / balungan"), a rhythm pattern ("Son clave"), a clap ("Palm clap",
+"Handclap snare"); and another track named as context ("Fiddle beside the whistle",
+"joining the duet") is not the track's own instrument. The new name is
 short and one the editor translates (music.md, Tracks in the panel): "Bass" for a bass
 instrument or a part the name calls a bass, else the preset's own label ("Cajón",
 "Congas", "Shaker", "Choir", "Marimba", "Electric piano", "String section"), "Guitar"
@@ -651,7 +656,7 @@ changes nothing. The re-orchestration runner applies it to every piece it writes
 new run keeps the names consistent; `bun scripts/track-names.ts --write` applies it
 to the library and writes `packages/music-library/TRACK-NAMES.md`, every rename with its
 old and new name and the words its preset does not play. The 2026-11-02 pass renamed
-1,151 tracks in 687 pieces; each renamed piece's score and arranged output are
+1,088 tracks in 657 pieces; each renamed piece's score and arranged output are
 identical apart from the names.
 
 Acceptance (`packages/music-library/tests/instrument-names.test.ts`):

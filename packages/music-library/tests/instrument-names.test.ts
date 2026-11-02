@@ -45,6 +45,20 @@ describe('track names after re-orchestration', () => {
       ['Soft kick', 'kickDrum'],
     ] as [string, InstrumentPreset][])
       expect(mismatchedWords(name, preset), `${name} on ${preset}`).toEqual([])
+    // a named part, a rhythm pattern, a clap and another track named as context keep the name
+    for (const [name, preset] of [
+      ['Kushaura — warm electric tines', 'piano'],
+      ['Kutsinhira — low wood plucks', 'marimba'],
+      ['Kendang pulse / kick', 'gong'],
+      ['Middle bell / balungan', 'marimba'],
+      ['Son clave', 'bongos'],
+      ['Palm clap', 'snareDrum'],
+      ['Handclap snare', 'snareDrum'],
+      ['Dry handclap-like snare', 'congas'],
+      ['Fiddle beside the whistle', 'fiddle'],
+    ] as [string, InstrumentPreset][])
+      expect(mismatchedWords(name, preset), `${name} on ${preset}`).toEqual([])
+    expect(mismatchedWords('Low horn joining the duet', 'flute')).toEqual(['horn'])
     // a stand-in keeps the generator's name
     expect(mismatchedWords('Low strings', 'bass')).toEqual([])
     expect(mismatchedWords('Bell answers', 'marimba')).toEqual(['bell'])
@@ -105,10 +119,10 @@ describe('track names after re-orchestration', () => {
       .split('\n')
       .filter((line) => /^\| [a-z0-9-]+-\d+ +\|/.test(line))
       .map((line) => line.split(/(?<!\\)\|/).map((cell) => cell.trim().replace(/\\\|/g, '|')))
-    expect(rows).toHaveLength(1151)
+    expect(rows).toHaveLength(1088)
     const byPiece = new Map<string, string[][]>()
     for (const row of rows) byPiece.set(row[1]!, [...(byPiece.get(row[1]!) ?? []), row])
-    expect(byPiece.size).toBe(687)
+    expect(byPiece.size).toBe(657)
     for (const [id, renamed] of byPiece) {
       const text = readFileSync(join(PACKAGE, 'library', 'pieces', `${id}.gladmusic`), 'utf8')
       const old = renameInFile(

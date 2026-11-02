@@ -7,9 +7,11 @@ rules in docs/spec/music-library.md → Track names after re-orchestration. A tr
 mentions an instrument or sound its preset is not gets a short name the editor translates.
 Only names changed: notes, instruments and mix are as they were. A name marked as an
 approximation ("sitar-like") and a regional instrument the registry lacks played by its
-stand-in (a bodhrán on a cajón, a bouzouki on a mandolin) fit and keep their names.
+stand-in (a bodhrán on a cajón, a bouzouki on a mandolin) fit and keep their names, and so
+do named parts ("Kushaura —", "Kendang pulse / kick"), rhythm patterns ("Son clave"), claps
+("Palm clap", "Handclap snare") and another track named as context ("Fiddle beside the whistle").
 
-1151 tracks renamed in 687 pieces.
+1088 tracks renamed in 657 pieces.
 
 | Piece                   | Track       | Old name                          | New name       | Preset        | Words the preset does not play |
 | ----------------------- | ----------- | --------------------------------- | -------------- | ------------- | ------------------------------ |
@@ -285,7 +287,6 @@ stand-in (a bodhrán on a cajón, a bouzouki on a mandolin) fit and keep their n
 | corporate-01            | hat         | Close hat                         | Shaker         | shaker        | hat                            |
 | corporate-02            | strings     | Ribbon strings                    | Choir          | choir         | strings                        |
 | corporate-03            | lead        | Skipping reed synth               | Flute          | flute         | reed, synth                    |
-| corporate-03            | snare       | Tight clap snare                  | Snare          | snareDrum     | clap                           |
 | corporate-03            | hat         | Ticking hats                      | Shaker         | shaker        | hats                           |
 | corporate-04            | lead        | Glasshouse guitar                 | Harp           | harp          | guitar                         |
 | corporate-04            | counter     | Breathing flute organ             | Flute          | flute         | flute organ                    |
@@ -346,19 +347,9 @@ stand-in (a bodhrán on a cajón, a bouzouki on a mandolin) fit and keep their n
 | country-bluegrass-09    | chopHigh    | Guitar upper string               | Banjo          | banjo         | guitar                         |
 | country-bluegrass-10    | finger      | Fingerpicked guitar               | Banjo          | banjo         | guitar                         |
 | country-bluegrass-10    | chopHigh    | Guitar upper string               | Mandolin       | mandolin      | guitar                         |
-| cuban-salsa-01          | clave       | Son clave · dry wood              | Bongos         | bongos        | clave                          |
-| cuban-salsa-02          | clave       | Son clave · dry wood              | Bongos         | bongos        | clave                          |
-| cuban-salsa-03          | clave       | Son clave · dry wood              | Bongos         | bongos        | clave                          |
-| cuban-salsa-04          | clave       | Son clave · dry wood              | Bongos         | bongos        | clave                          |
-| cuban-salsa-05          | clave       | Son clave · dry wood              | Bongos         | bongos        | clave                          |
 | cuban-salsa-06          | answer      | Muted horn answers                | Flute          | flute         | horn                           |
-| cuban-salsa-06          | clave       | Son clave                         | Bongos         | bongos        | clave                          |
-| cuban-salsa-07          | clave       | Son clave                         | Bongos         | bongos        | clave                          |
 | cuban-salsa-08          | lead        | Flute-like organ                  | Flute          | flute         | organ                          |
-| cuban-salsa-08          | clave       | Son clave                         | Bongos         | bongos        | clave                          |
-| cuban-salsa-09          | clave       | Son clave                         | Bongos         | bongos        | clave                          |
 | cuban-salsa-10          | lead        | Electric piano caller             | Piano          | piano         | electric piano                 |
-| cuban-salsa-10          | clave       | Son clave                         | Bongos         | bongos        | clave                          |
 | cumbia-01               | lead        | Accordion-like reed               | Piano          | piano         | reed                           |
 | cumbia-02               | lead        | Rounded electric piano            | Piano 1        | piano         | electric piano                 |
 | cumbia-02               | answer      | Soft flute-like reeds             | Flute          | flute         | reeds                          |
@@ -386,28 +377,20 @@ stand-in (a bodhrán on a cajón, a bouzouki on a mandolin) fit and keep their n
 | dancehall-10            | lead        | Mellow drawbar melody             | Choir          | choir         | drawbar                        |
 | desert-blues-01         | guitar      | Low circling guitar               | Kora           | kora          | guitar                         |
 | desert-blues-01         | low         | Round low strings                 | Bass           | fingerBass    | strings                        |
-| desert-blues-01         | clap        | Dry handclap                      | Congas         | congas        | handclap                       |
 | desert-blues-01         | shaker      | Light brush                       | Shaker         | shaker        | brush                          |
 | desert-blues-02         | lead        | Felt electric piano               | Piano          | piano         | electric piano                 |
 | desert-blues-02         | reply       | Muted guitar answer               | Kora           | kora          | guitar                         |
-| desert-blues-02         | clap        | Distant handclap                  | Congas         | congas        | handclap                       |
 | desert-blues-02         | shaker      | Sand brush                        | Shaker         | shaker        | brush                          |
 | desert-blues-03         | call        | Rounded bell call                 | Marimba        | marimba       | bell                           |
 | desert-blues-03         | guitar      | Low interlocking guitar           | Kora           | kora          | guitar                         |
-| desert-blues-03         | clap        | Gentle palm clap                  | Congas         | congas        | clap                           |
 | desert-blues-04         | lead        | Warm electric organ               | Kora           | kora          | organ                          |
 | desert-blues-04         | brush       | Fine brush                        | Shaker         | shaker        | brush                          |
 | desert-blues-05         | brush       | Small brush accents               | Shaker         | shaker        | brush                          |
 | desert-blues-06         | answer      | Answering strings                 | Marimba        | marimba       | strings                        |
-| desert-blues-06         | clap        | Dry handclap-like snare           | Congas         | congas        | snare                          |
 | desert-blues-06         | grain       | Soft brush pulse                  | Shaker         | shaker        | brush                          |
-| desert-blues-07         | clap        | Dry handclap-like snare           | Congas         | congas        | snare                          |
 | desert-blues-07         | grain       | Soft brush pulse                  | Shaker         | shaker        | brush                          |
-| desert-blues-08         | clap        | Dry handclap-like snare           | Congas         | congas        | snare                          |
 | desert-blues-08         | grain       | Soft brush pulse                  | Shaker         | shaker        | brush                          |
-| desert-blues-09         | clap        | Dry handclap-like snare           | Congas         | congas        | snare                          |
 | desert-blues-09         | grain       | Soft brush pulse                  | Shaker         | shaker        | brush                          |
-| desert-blues-10         | clap        | Dry handclap-like snare           | Congas         | congas        | snare                          |
 | desert-blues-10         | grain       | Soft brush pulse                  | Shaker         | shaker        | brush                          |
 | east-asian-02           | bell        | Clay chimes                       | Marimba        | marimba       | chimes                         |
 | east-asian-04           | bell        | Sunlit wind bells                 | Marimba        | marimba       | bells                          |
@@ -535,7 +518,6 @@ stand-in (a bodhrán on a cajón, a bouzouki on a mandolin) fit and keep their n
 | game-jingles-03         | kick        | Small felt kick                   | Cajón          | cajon         | kick                           |
 | game-jingles-05         | lead        | Bright pocket organ               | Accordion      | accordion     | organ                          |
 | game-jingles-05         | kick        | Bouncy shoe kick                  | Cajón          | cajon         | kick                           |
-| game-jingles-05         | snare       | Short handclap snare              | Snare          | snareDrum     | handclap                       |
 | game-jingles-09         | harmony     | Cartridge organ                   | Accordion      | accordion     | organ                          |
 | game-menu-01            | lead        | Submerged glass bell              | Marimba        | marimba       | bell                           |
 | game-menu-02            | lead        | Velvet electric piano             | Piano          | piano         | electric piano                 |
@@ -559,30 +541,17 @@ stand-in (a bodhrán on a cajón, a bouzouki on a mandolin) fit and keep their n
 | game-puzzle-09          | kick        | Soft kick                         | Cajón          | cajon         | kick                           |
 | game-puzzle-10          | kick        | Soft kick                         | Cajón          | cajon         | kick                           |
 | gamelan-01              | gong        | Cycle marker — low bell           | Marimba        | marimba       | bell                           |
-| gamelan-01              | kendang     | Kendang gesture — kick            | Gong           | gong          | kendang, kick                  |
-| gamelan-02              | kendang     | Kendang gesture — kick            | Gong           | gong          | kendang, kick                  |
-| gamelan-03              | core        | Balungan — slower bell line       | Marimba 1      | marimba       | bell                           |
-| gamelan-03              | interlock_a | Interlock — bell                  | Marimba 2      | marimba       | bell                           |
-| gamelan-03              | kendang     | Kendang gesture — kick            | Gong           | gong          | kendang, kick                  |
-| gamelan-04              | kendang     | Kendang gesture — kick            | Gong           | gong          | kendang, kick                  |
+| gamelan-03              | interlock_a | Interlock — bell                  | Marimba        | marimba       | bell                           |
 | gamelan-05              | interlock_a | Interlock — bell                  | Marimba 1      | marimba       | bell                           |
 | gamelan-05              | gong        | Cycle marker — low bell           | Marimba 2      | marimba       | bell                           |
-| gamelan-05              | kendang     | Kendang gesture — kick            | Gong           | gong          | kendang, kick                  |
 | gamelan-06              | polos       | Upper bell / interlock I          | Marimba 1      | marimba       | bell                           |
 | gamelan-06              | gong        | Cycle bell                        | Marimba 2      | marimba       | bell                           |
-| gamelan-06              | kendang     | Kendang pulse / kick              | Gong           | gong          | kendang, kick                  |
 | gamelan-07              | answer      | Bell glint                        | Marimba        | marimba       | bell                           |
-| gamelan-07              | kendang     | Kendang pulse / kick              | Gong           | gong          | kendang, kick                  |
 | gamelan-08              | lead        | Dry FM mallet / lead              | Piano          | piano         | mallet, fm                     |
-| gamelan-08              | core        | Middle bell / balungan            | Marimba        | marimba       | bell                           |
-| gamelan-08              | kendang     | Kendang pulse / kick              | Gong           | gong          | kendang, kick                  |
 | gamelan-09              | lead        | Flute-like organ / singing line   | Flute          | flute         | organ                          |
-| gamelan-09              | core        | Warm bell / balungan              | Marimba        | marimba       | bell                           |
-| gamelan-09              | kendang     | Kendang pulse / kick              | Gong           | gong          | kendang, kick                  |
 | gamelan-10              | lead        | Soft pulse reed / playful lead    | Flute          | flute         | reed                           |
 | gamelan-10              | polos       | Tiny bell / interlock I           | Marimba 1      | marimba       | bell                           |
 | gamelan-10              | gong        | Short cycle bell                  | Marimba 2      | marimba       | bell                           |
-| gamelan-10              | kendang     | Kendang pulse / kick              | Gong           | gong          | kendang, kick                  |
 | german-oompah-01        | third       | Soft brass in thirds              | Accordion      | accordion     | brass                          |
 | german-oompah-04        | reply       | Mellow brass reply                | Clarinet       | clarinet      | brass                          |
 | german-oompah-05        | horn        | Brass melody and answers          | Clarinet       | clarinet      | brass                          |
@@ -592,29 +561,9 @@ stand-in (a bodhrán on a cajón, a bouzouki on a mandolin) fit and keep their n
 | german-oompah-08        | third       | Answering flugelhorn              | Clarinet       | clarinet      | flugelhorn                     |
 | german-oompah-09        | third       | Answering flugelhorn              | Accordion      | accordion     | flugelhorn                     |
 | german-oompah-10        | third       | Answering flugelhorn              | Accordion      | accordion     | flugelhorn                     |
-| gospel-organ-01         | clap        | Handclap snare                    | Snare          | snareDrum     | handclap                       |
-| gospel-organ-02         | clap        | Handclap snare                    | Snare          | snareDrum     | handclap                       |
-| gospel-organ-03         | clap        | Handclap snare                    | Snare          | snareDrum     | handclap                       |
-| gospel-organ-04         | clap        | Handclap snare                    | Snare          | snareDrum     | handclap                       |
-| gospel-organ-05         | clap        | Handclap snare                    | Snare          | snareDrum     | handclap                       |
-| gospel-organ-06         | clap        | Handclap snare                    | Snare          | snareDrum     | handclap                       |
 | gospel-organ-07         | lead        | Rounded festival bells            | Marimba        | marimba       | bells                          |
-| gospel-organ-07         | clap        | Handclap snare                    | Snare          | snareDrum     | handclap                       |
-| gospel-organ-08         | clap        | Handclap snare                    | Snare          | snareDrum     | handclap                       |
 | gospel-organ-09         | lead        | Low reed pulse melody             | Trumpet        | trumpet       | reed                           |
-| gospel-organ-09         | clap        | Handclap snare                    | Snare          | snareDrum     | handclap                       |
-| gospel-organ-10         | clap        | Handclap snare                    | Snare          | snareDrum     | handclap                       |
-| gospel-organ-11         | clap        | Palm clap                         | Snare          | snareDrum     | clap                           |
-| gospel-organ-12         | clap        | Palm clap                         | Snare          | snareDrum     | clap                           |
 | gospel-organ-13         | lead        | Muted brass pulse                 | Clarinet       | clarinet      | brass                          |
-| gospel-organ-13         | clap        | Palm clap                         | Snare          | snareDrum     | clap                           |
-| gospel-organ-14         | clap        | Palm clap                         | Snare          | snareDrum     | clap                           |
-| gospel-organ-15         | clap        | Palm clap                         | Snare          | snareDrum     | clap                           |
-| gospel-organ-16         | clap        | Palm clap                         | Snare          | snareDrum     | clap                           |
-| gospel-organ-17         | clap        | Palm clap                         | Snare          | snareDrum     | clap                           |
-| gospel-organ-18         | clap        | Palm clap                         | Snare          | snareDrum     | clap                           |
-| gospel-organ-19         | clap        | Palm clap                         | Snare          | snareDrum     | clap                           |
-| gospel-organ-20         | clap        | Palm clap                         | Snare          | snareDrum     | clap                           |
 | greek-03                | wind        | Soft reed-shaped melody           | Violin         | violin        | reed                           |
 | greek-04                | lead        | Felt-like electric piano          | Piano          | piano         | electric piano                 |
 | greek-05                | lead        | Soft harmonic bell                | Mandolin       | mandolin      | bell                           |
@@ -684,7 +633,6 @@ stand-in (a bodhrán on a cajón, a bouzouki on a mandolin) fit and keep their n
 | holiday-04              | answer      | Ascending strings                 | Choir          | choir         | strings                        |
 | holiday-07              | lead        | Ribbon brass                      | Violin         | violin        | brass                          |
 | holiday-07              | kick        | March kick                        | Cajón          | cajon         | kick                           |
-| holiday-08              | snare       | Paper clap                        | Snare          | snareDrum     | clap                           |
 | holiday-09              | lead        | Postcard organ                    | Piano          | piano         | organ                          |
 | holiday-09              | warm        | Velour strings                    | Choir          | choir         | strings                        |
 | holiday-09              | kick        | Dancehall kick                    | Cajón          | cajon         | kick                           |
@@ -716,8 +664,7 @@ stand-in (a bodhrán on a cajón, a bouzouki on a mandolin) fit and keep their n
 | irish-folk-05           | wind        | Tin whistle — B section           | Fiddle         | fiddle        | whistle                        |
 | irish-folk-05           | low         | Low bouzouki strings              | Double bass    | doubleBass    | bouzouki                       |
 | irish-folk-06           | bass        | Low string                        | Bass           | fingerBass    | string                         |
-| irish-folk-07           | whistle     | Low whistle                       | Fiddle 1       | fiddle        | whistle                        |
-| irish-folk-07           | fiddle      | Fiddle beside the whistle         | Fiddle 2       | fiddle        | whistle                        |
+| irish-folk-07           | whistle     | Low whistle                       | Fiddle         | fiddle        | whistle                        |
 | irish-folk-08           | whistle     | Soft answering whistle            | Bagpipe        | bagpipe       | whistle                        |
 | irish-folk-09           | whistle     | Whistle response                  | Accordion      | accordion     | whistle                        |
 | irish-folk-09           | bass        | Low string                        | Bass           | fingerBass    | string                         |
@@ -832,17 +779,10 @@ stand-in (a bodhrán on a cajón, a bouzouki on a mandolin) fit and keep their n
 | mariachi-09             | violin      | Bowed violin                      | Trumpet        | trumpet       | bowed, violin                  |
 | mariachi-09             | strings     | Violin cushion                    | Guitar         | nylonGuitar   | violin                         |
 | mariachi-10             | strings     | Violin cushion                    | Guitar         | nylonGuitar   | violin                         |
-| mbira-01                | kutsinhira  | Kutsinhira — answering bells      | Marimba        | marimba       | bells                          |
-| mbira-02                | lead        | Kushaura — soft moon bells        | Marimba        | marimba       | bells                          |
-| mbira-03                | lead        | Kushaura — warm electric tines    | Piano          | piano         | electric tines                 |
-| mbira-03                | kutsinhira  | Kutsinhira — low wood plucks      | Marimba        | marimba       | plucks                         |
 | mbira-04                | lead        | Hollow pulse keys — lead          | Flute          | flute         | keys                           |
-| mbira-05                | lead        | Rounded organ — singing line      | Marimba 1      | marimba       | organ                          |
-| mbira-05                | kushaura    | Kushaura — lower plucked tines    | Marimba 2      | marimba       | plucked                        |
-| mbira-05                | kutsinhira  | Kutsinhira — shaded bell tines    | Marimba 3      | marimba       | bell                           |
+| mbira-05                | lead        | Rounded organ — singing line      | Marimba        | marimba       | organ                          |
 | mbira-06                | melody      | Soft electric tines               | Piano          | piano         | electric tines                 |
 | mbira-08                | melody      | Clear bell tines                  | Marimba        | marimba       | bell                           |
-| mbira-08                | kutsinhira  | Kutsinhira - answering tines      | Piano          | piano         | tines                          |
 | mbira-09                | melody      | Warm hollow organ                 | Marimba 1      | marimba       | organ                          |
 | mbira-09                | answer      | Bell afterimage                   | Marimba 2      | marimba       | bell                           |
 | meditation-02           | lead        | Felt electric piano               | Piano 1        | piano         | electric piano                 |
@@ -889,7 +829,6 @@ stand-in (a bodhrán on a cajón, a bouzouki on a mandolin) fit and keep their n
 | okinawan-06             | hand        | Low hand drum                     | Woodblock      | woodblock     | hand drum                      |
 | okinawan-06             | air         | Soft time brush                   | Shaker         | shaker        | brush                          |
 | okinawan-07             | lead        | Pearled electric keys             | Koto           | koto          | electric keys                  |
-| okinawan-07             | click       | Small wooden claps                | Woodblock      | woodblock     | claps                          |
 | okinawan-08             | lead        | Bright struck-string lead         | Shakuhachi 1   | shakuhachi    | string, struck                 |
 | okinawan-08             | reply       | Agile picked answers              | Shakuhachi 2   | shakuhachi    | picked                         |
 | okinawan-10             | lead        | Crisp drawbar melody              | Koto           | koto          | drawbar                        |
