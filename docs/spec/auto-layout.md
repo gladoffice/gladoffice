@@ -263,6 +263,23 @@ boxes that differ from the resolved desktop layout`; `src/elements-validate.test
 (templates): `a paragraph may wrap inside its box; a word wider than the box, or a fixed box
 too short, fails` (a hugging text passes).
 
+### Settled geometry (`packages/templates/tools/settle-geometry.mjs`)
+
+Owner report, 2026-11-02: pages whose stored geometry contradicts their own layout (a 1,210 px
+child in a 1,200 px frame, a text box taller than its lines) moved untouched elements on the
+first edit, when the editor writes the layout back. The tool opens each website and app
+template in the real editor (`packages/artboard/dev/settle.html`, headless Chromium), draws
+every page until the measured text heights, the pictures' aspects and the relayout every edit
+runs change nothing more, and writes the settled `x`, `y`, `width` and `height` (and a laid-out
+page's `height`) back where they differ by more than 0.5 px; every other byte of the file stays.
+The breakpoints follow: their boxes are resolved from the stored design. Run it after a change
+to the layout engine or to text measuring, over the catalogue (`--all --write`, at most two
+browsers), then `bun run validate` and the translation fit check (`tools/translations.mjs
+check`) on the templates whose text boxes changed size.
+
+Acceptance: the first-edit sweep (`utils/edit-sweep.test.ts`, run with `EDIT_SWEEP=<file of
+template ids>`): `a colour-only edit moves nothing` on every page of real templates.
+
 ### PPTX, PDF, PNG, thumbnails
 
 They read the stored geometry: the desktop design. They ignore `autoLayout`, `layout` and

@@ -51,8 +51,12 @@ export const viewportOf = (t, index) => ({
   height: Math.ceil(t.pages[index].height ?? t.height),
 })
 
-/** Boot (or reuse via GLADOFFICE_RENDER_URL) the artboard dev server and open render.html */
+/**
+ * Boot (or reuse via GLADOFFICE_RENDER_URL) the artboard dev server and open render.html, or
+ * another of its pages (`opts.page`, ready once `window[opts.ready]` is a function)
+ */
 export async function withRenderPage(fn, opts = {}) {
+  const { page: path = 'render.html', ready = '__renderPage', ...browserOpts } = opts
   let server = null
   let base = process.env.GLADOFFICE_RENDER_URL
   if (!base) {
@@ -66,12 +70,12 @@ export async function withRenderPage(fn, opts = {}) {
   }
   try {
     return await withBrowser(async (page) => {
-      await page.goto(new URL('render.html', base).href)
-      await page.waitForFunction(() => typeof window.__renderPage === 'function', null, {
+      await page.goto(new URL(path, base).href)
+      await page.waitForFunction((name) => typeof window[name] === 'function', ready, {
         timeout: 60_000,
       })
       return fn(page)
-    }, opts)
+    }, browserOpts)
   } finally {
     await server?.close()
   }
