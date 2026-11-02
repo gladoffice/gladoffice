@@ -35,6 +35,28 @@ type ExportProgress = (done: number, total: number) => void;
 const saveAs: Deliver = (name, bytes, filters) => getPlatform().saveAs(name, bytes, filters);
 const TEXT_FILTER = { name: 'Text', extensions: ['txt'] };
 
+/**
+ * An image save or copy that did not happen for a reason other than the user closing
+ * the picker: an error toast, never silence (docs/spec/editors.md, Select picks images).
+ */
+function saveFailed(error?: unknown): false {
+  const message = error === undefined ? t('dialogs.error.unexpected') : errorMessage(error);
+  uiStore.getState().toast('error', message);
+  return false;
+}
+
+/** true when written; a closed picker is quiet, any other failure says so. */
+function saved(result: Awaited<ReturnType<Platform['saveAs']>>): boolean {
+  return result.ok || result.cancelled ? result.ok : saveFailed();
+}
+
+function saveImageFile(img: { name: string; bytes: Uint8Array; kind: 'jpeg' | 'png' }) {
+  const ext = img.kind === 'jpeg' ? 'jpg' : 'png';
+  return getPlatform()
+    .saveAs(img.name, img.bytes, [{ name: ext.toUpperCase(), extensions: [ext] }])
+    .then(saved);
+}
+
 async function withBusy<T>(label: string, fn: () => Promise<T>): Promise<T | null> {
   const ui = uiStore.getState();
   // never under another operation's overlay, which this one's end would clear
@@ -168,51 +190,46 @@ export const convertActions = {
   },
 
   async extractImages(pages?: number[], options?: ExtractImagesOptions): Promise<boolean> {
-    const source = captureCopySource();
-    if (!source) return false;
-    const images = await readDocument('extractImages', (doc) =>
-      extractImages(
-        doc,
-        pages,
-        (done, total) => uiStore.getState().setBusyDetail(`${done} / ${total}`),
-        options,
-      ),
-    );
-    if (!images || !source.isCurrent()) return false;
-    if (!images.length) {
-      uiStore.getState().toast('info', t('convert.noImages'));
-      return false;
+    try {
+      const source = captureCopySource();
+      if (!source) return saveFailed();
+      const images = await readDocument('extractImages', (doc) =>
+        extractImages(
+          doc,
+          pages,
+          (done, total) => uiStore.getState().setBusyDetail(`${done} / ${total}`),
+          options,
+        ),
+      );
+      if (!images || !source.isCurrent()) return saveFailed();
+      if (!images.length) {
+        uiStore.getState().toast('info', t('convert.noImages'));
+        return false;
+      }
+      if (images.length === 1) return await saveImageFile(images[0]!);
+      const files: Record<string, Uint8Array> = {};
+      for (const img of images) files[img.name] = img.bytes;
+      const zip = zipSync(files, { level: 0 });
+      return saved(await getPlatform().saveAs(`${source.name}-images.zip`, zip, [ZIP_FILTER]));
+    } catch (error) {
+      return saveFailed(error);
     }
-    if (images.length === 1) {
-      const img = images[0]!;
-      const ext = img.kind === 'jpeg' ? 'jpg' : 'png';
-      return (
-        await getPlatform().saveAs(img.name, img.bytes, [
-          { name: ext.toUpperCase(), extensions: [ext] },
-        ])
-      ).ok;
-    }
-    const files: Record<string, Uint8Array> = {};
-    for (const img of images) files[img.name] = img.bytes;
-    const zip = zipSync(files, { level: 0 });
-    return (await getPlatform().saveAs(`${source.name}-images.zip`, zip, [ZIP_FILTER])).ok;
   },
 
   /** Save one image object (Select tool › Save image as…), in its own format. */
   async saveImage(pageIndex: number, objectIndex: number): Promise<boolean> {
-    const source = captureCopySource();
-    if (!source) return false;
-    const [img] =
-      (await readDocument('extractImages', (doc) =>
-        extractImages(doc, [pageIndex], undefined, { objects: [objectIndex] }),
-      )) ?? [];
-    if (!img || !source.isCurrent()) return false;
-    const ext = img.kind === 'jpeg' ? 'jpg' : 'png';
-    return (
-      await getPlatform().saveAs(img.name, img.bytes, [
-        { name: ext.toUpperCase(), extensions: [ext] },
-      ])
-    ).ok;
+    try {
+      const source = captureCopySource();
+      if (!source) return saveFailed();
+      const [img] =
+        (await readDocument('extractImages', (doc) =>
+          extractImages(doc, [pageIndex], undefined, { objects: [objectIndex] }),
+        )) ?? [];
+      if (!img || !source.isCurrent()) return saveFailed();
+      return await saveImageFile(img);
+    } catch (error) {
+      return saveFailed(error);
+    }
   },
 
   /** Copy one image object to the clipboard as PNG (Select tool › Copy image, Ctrl/⌘+C). */
@@ -229,8 +246,8 @@ export const convertActions = {
       await navigator.clipboard.write([new ClipboardItem({ 'image/png': png })]);
       uiStore.getState().toast('success', t('view.imageCopied'));
       return true;
-    } catch {
-      return false;
+    } catch (error) {
+      return saveFailed(error);
     }
   },
 
