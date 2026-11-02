@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * bun tools/prompts/style-prompt.ts <style id> [--purpose template|user|ai] [--kind deck|poster|site|doc|social|card] [--lang en] [--short]
+ * bun tools/prompts/style-prompt.ts <style id> [--purpose template|user|ai] [--kind deck|poster|site|doc|social|card] [--lang en] [--short] [--plan]
  * Prints a style prompt (docs/spec/stylepick.md 8.1).
  */
 import { parseArgs } from 'node:util'
@@ -16,6 +16,7 @@ const { values, positionals } = parseArgs({
     kind: { type: 'string', default: 'deck' },
     lang: { type: 'string', default: 'en' },
     short: { type: 'boolean', default: false },
+    plan: { type: 'boolean', default: false },
   },
 })
 const id = positionals[0]
@@ -28,5 +29,6 @@ process.stdout.write(
     purpose: values.purpose as PromptPurpose,
     kind: values.kind as PromptKind,
     length: values.short ? 'short' : 'full',
+    plan: values.plan,
   }),
 )

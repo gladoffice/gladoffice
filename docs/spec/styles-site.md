@@ -352,9 +352,10 @@ and sharing data of Search engines, below.
       prompt strings keeps the "answer in the user's language" line.
     - _Made for_: Any (the default, the style-only prompt above) or one of the prompt kinds
       (`PromptKind`: slide deck, website, poster, document, social media post, card). A kind
-      gives the user prompt that kind's opening line and page plan (`stylePrompt` with
-      `kind` and `plan: true`; stylepick.md 8.1), still without the template maker's CJK and
-      picture-subject notes.
+      gives the user prompt that kind's opening line, page plan and the kind's block of the
+      design guide (`stylePrompt` with `kind` and `plan: true`; stylepick.md 8.1), still
+      without the template maker's CJK and picture-subject notes. Any gives the design
+      guide's common part only.
     - A new choice replaces the text, edits included. The island composes it in the browser
       from the style's prompt data, `/styles/prompt/<lang>/<NN>.json` (the stylepick brief
       buckets, `{ [styleId]: StylePromptData }`, 64 per language, written by the build;

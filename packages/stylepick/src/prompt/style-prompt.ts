@@ -91,6 +91,19 @@ export interface PromptStrings {
   subject: string
   reference: string
   answerIn?: string
+  /** a user prompt made for a kind opens with this line; absent, with `forKind` */
+  forUserKind?: (name: string, kind: PromptKind) => string
+  /**
+   * The design guide a user prompt ends with (8.1): how to work and the craft rules for any
+   * piece, then the chosen kind's own block. Absent in a language not yet translated.
+   */
+  guide?: {
+    process: string
+    processLines: string[]
+    craft: string
+    craftLines: string[]
+    kind: Record<PromptKind, { title: string; lines: string[] }>
+  }
 }
 
 interface PromptOptions {
@@ -128,7 +141,7 @@ export function composePrompt(d: StylePromptData, s: PromptStrings, o: PromptOpt
   const item = (label: string, value: string, detail?: string) =>
     `- ${label}${colon}${value}${detail ? `${open}${detail}${close}` : ''}`
   const intro = planned
-    ? s.forKind(d.name, kind)
+    ? (o.purpose === 'user' && s.forUserKind ? s.forUserKind : s.forKind)(d.name, kind)
     : o.purpose === 'user'
       ? s.forUser(d.name)
       : s.forAi(d.name)
@@ -164,6 +177,12 @@ export function composePrompt(d: StylePromptData, s: PromptStrings, o: PromptOpt
     section(s.pictures, '`' + d.image + '`', o.purpose === 'template' && s.subject)
   section(s.avoid, d.avoid)
   if (full && o.purpose === 'user') section(s.accentOnly, d.accent)
+  if (full && o.purpose === 'user' && s.guide) {
+    const g = s.guide
+    section(g.process, ...g.processLines)
+    section(g.craft, ...g.craftLines)
+    if (planned) section(g.kind[kind].title, ...g.kind[kind].lines)
+  }
   if (s.answerIn) out.push(s.answerIn, '')
   return out.join('\n').trim() + '\n'
 }

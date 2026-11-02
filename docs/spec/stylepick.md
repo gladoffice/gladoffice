@@ -1069,16 +1069,33 @@ style, never a rigid spec. It has three audiences, and each prompt is worded for
 - **`user`**: someone who copies the prompt into their own AI. It has no internal plans or CJK
   notes, and ends with the style's "as a light touch". With `plan: true` and a `kind` (the
   style site's Made for choice, styles-site.md, Prompt; owner decision 2026-10-31) it opens
-  with that kind's line ("Make a website template in the … style.") and gains the kind's page
+  with that kind's line ("Design a website in the … style.") and gains the kind's page
   plan under Composition; without `plan` the kind changes nothing, as the app's picker
   copies it.
+  It ends with the **design guide** (owner decision, 2026-11-02): "How to work" (decide the
+  piece and its signature move before layout, avoid the version anyone would make, real
+  content, one bounded self-review) and "Craft" (type, space, colour, copy, pictures, the
+  usual AI tells, variety, attaching the style's example pictures), then, for a kind with
+  `plan`, that kind's block (website, slide deck, poster, social post, document, card). It is
+  about design only, never GladOffice's template format, so any AI can follow it. The guide
+  plus one kind's block stays within about 3.6 KB of English. Sources and the research behind
+  it: taste-skill, Impeccable, Hallmark, oil-ui, ai-design-skills, ppt-studio, qiaomu-design
+  and huashu-design (all MIT except Impeccable, Apache-2.0); the wording is GladOffice's own.
+  `PromptStrings.guide` is optional: a language without it (today all but English, until the
+  owner has seen the English results and Sol translates it) gets no guide. Short prompts
+  (`length: 'short'`) leave it out. A user prompt for a kind opens with `forUserKind`, not the
+  template maker's `forKind`.
+  Acceptance (`packages/stylepick/tests/prompt.test.ts`): `end a user prompt with the design
+guide, and add only the chosen kind's block`, `keep the design guide and any one kind's
+block within about 3.6 KB of English`, `leave the design guide out of template and AI
+prompts and of untranslated languages`.
 - **`ai`**: the in-app AI. It has no picture prompts.
 
 ```ts
 // @gladoffice/stylepick/prompt
 promptPath(id, lang)   // <hash>/prompt/<lang>/<NN>.json: { [styleId]: StylePromptData }, the brief buckets
 stylePrompt(file, id, { lang, purpose: 'template' | 'user' | 'ai', kind?: 'deck' | 'poster' | 'site' | 'doc' | 'social' | 'card', plan?: boolean, length?: 'short' | 'full' }) → string
-// bun tools/prompts/style-prompt.ts <id> --purpose template --kind deck [--lang zh] [--short]
+// bun tools/prompts/style-prompt.ts <id> --purpose template --kind deck [--lang zh] [--short] [--plan]
 ```
 
 **Content.** `tools/prompts/data.ts` builds a prompt from the data below; `composePrompt`
