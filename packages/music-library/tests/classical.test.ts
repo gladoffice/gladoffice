@@ -176,13 +176,13 @@ describe('classical pieces', () => {
     expect(bars).toHaveLength(CADENCE + 1)
     for (let bar = 1; bar < CADENCE; bar++) {
       if (bar > 4)
-        expect(events(bar, 'Violin II'), `II ${bar}`).toEqual(events(bar - 4, 'Violin I'))
+        expect(events(bar, 'Violin II'), `II ${bar}`).toEqual(events(bar - 4, 'Piano (Violin I)'))
       if (bar > 8)
-        expect(events(bar, 'Violin III'), `III ${bar}`).toEqual(events(bar - 8, 'Violin I'))
+        expect(events(bar, 'Violin III'), `III ${bar}`).toEqual(events(bar - 8, 'Piano (Violin I)'))
       expect(events(bar, 'Cello'), `cello ${bar}`).toEqual(events(((bar - 1) % 4) + 1, 'Cello'))
     }
     // the cadence as the manuscript and Seiffert print it: one note, then rests
-    for (const part of ['Violin I', 'Violin II', 'Violin III', 'Cello']) {
+    for (const part of ['Piano (Violin I)', 'Violin II', 'Violin III', 'Cello']) {
       const [first, ...rest] = events(CADENCE, part)
       expect(first![0], part).not.toBeNull()
       expect(
@@ -219,12 +219,12 @@ describe('classical pieces', () => {
     expect(lowest(113, 'Continuo left hand', 0)).toBe(lowest(113, 'Cello', 0)! - 12)
   })
 
-  it('the Canon is Canon in D, its section Canon and its piano track is named Violin I', () => {
+  it('the Canon is Canon in D, its section Canon and its piano track keeps Violin I in its name', () => {
     const doc = canon()
     expect(doc.meta.title).toBe('Canon in D')
-    // a track is named by its part; the piano shows in its instrument (owner, 2026-11-02)
+    // the Violin I part plays on piano, named so on purpose (owner, 2026-10-25)
     expect(doc.tracks.map((track) => track.name)).toEqual([
-      'Violin I',
+      'Piano (Violin I)',
       'Violin II',
       'Violin III',
       'Cello',
@@ -235,6 +235,7 @@ describe('classical pieces', () => {
     // a presentation change in the record, not a note change
     const presentation = (record as unknown as { presentation: unknown[] }).presentation
     expect(presentation).toEqual([
+      expect.objectContaining({ track: 'track1', from: 'Violin I', to: 'Piano (Violin I)' }),
       expect.objectContaining({ section: 'score', from: 'Canon in D restored', to: 'Canon' }),
     ])
     expect(doc.sections.map((section) => section.name)).toEqual(['Canon'])
@@ -248,7 +249,8 @@ describe('classical pieces', () => {
   it('classical tracks are named by their parts, never by the instrument that plays them', () => {
     const named = (tracks: [string, string][]) =>
       partNames(tracks.map(([name, preset]) => ({ name, preset })))
-    expect(named([['Piano (Violin I)', 'piano']])).toEqual(['Violin I'])
+    // a part played on another instrument, named so on purpose, stays as it is
+    expect(named([['Piano (Violin I)', 'piano']])).toEqual(['Piano (Violin I)'])
     // a keyboard part's staves: alone, the hands; beside other keyboard parts, owned
     expect(
       named([
@@ -355,6 +357,29 @@ describe('classical pieces', () => {
     ).toEqual(['Carmen', 'one'])
   })
 
+  it('a deliberate trackNames override survives the part-name rules', () => {
+    // the record's override is kept verbatim, even where a rule would rewrite or number it
+    expect(
+      partNames([
+        { name: 'Piano (Violin I)', preset: 'piano', fixed: true },
+        { name: 'Violino II.', preset: 'violin' },
+        { name: 'Continuo RH', preset: 'harpsichord', fixed: true },
+        { name: 'Violin', preset: 'violin', fixed: true },
+        { name: 'Violin', preset: 'violin' },
+      ]),
+    ).toEqual(['Piano (Violin I)', 'Violin II', 'Continuo RH', 'Violin', 'Violin'])
+    // the import applies every trackNames override over the part names
+    for (const meta of classicalMetas()) {
+      if (!meta.trackNames) continue
+      const doc = parseMusicFile(
+        readFileSync(join(PACKAGE, 'library', 'pieces', `${meta.id}.gladmusic`)),
+      )
+      for (const [id, name] of Object.entries(meta.trackNames))
+        expect(doc.tracks.find((track) => track.id === id)?.name, `${meta.id}/${id}`).toBe(name)
+    }
+    expect(canon().tracks[0]!.name).toBe('Piano (Violin I)')
+  })
+
   it('every classical track name is a part name, and only names changed (owner, 2026-11-02)', () => {
     const instruments =
       /\b(?:acoustic grand|grand piano|pianoforte|pizzicato strings|tinkle bell|track \d)|\(|:|^(?:up|down|upper|lower|rh|lh|one|two|p\d)\b/i
@@ -363,7 +388,9 @@ describe('classical pieces', () => {
         readFileSync(join(PACKAGE, 'library', 'pieces', `${meta.id}.gladmusic`)),
       )
       for (const track of doc.tracks)
-        expect(instruments.test(track.name), `${meta.id}: ${track.name}`).toBe(false)
+        // a trackNames override in the record is chosen on purpose ("Piano (Violin I)")
+        if (meta.trackNames?.[track.id] !== track.name)
+          expect(instruments.test(track.name), `${meta.id}: ${track.name}`).toBe(false)
     }
   })
 
