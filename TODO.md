@@ -77,6 +77,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 ### In progress
 
 ### Waiting on the owner
+- [ ] Use-case websites and slides, the most needed first (owner, 2026-11-02; start only when the owner says so): after the use-vocabulary update (sports group) and the coverage recount with the rule "every use case has at least 1 website and 1 presentation", pick about 20–25 websites and 20–25 presentations for priority-1 use cases with none (e.g. corporate website, admissions, preschool, tech startup, law firm, marketing agency, freelancer portfolio; OKR/strategy, quarterly review, performance review, project proposal, lecture slides, product launch; the most common sports use cases), show the list to the owner, then make them with Codex `gpt-6.1-sol` high in the template pipeline (pictures by Codex, ≤5 at a time), QA scan, translations later; the rest of the website/presentation gaps stay in Beta
 
 - [ ] Give the owner a checklist of every request of 2026-10-31 and 2026-11-01 (status, commit, where to see it) once he says the current round is finished (owner, 2026-11-01)
 
