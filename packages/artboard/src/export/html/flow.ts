@@ -476,8 +476,20 @@ export function flowMarkup(
         // the chrome's band is left out of the padding above the content: the device's own bar
         // (its safe area) takes that place
         const band = Math.max(0, ...g.children.filter((c) => c.chrome).map((c) => c.y + c.height))
+        // a section whose room at the bottom came from its minimum height keeps some of it once
+        // its content grows past the minimum (a wide window): as much as its top padding, at
+        // most the room it was designed with, so its last line never meets the next section
+        const roomBelow = (() => {
+          const l = g.layout
+          if ((l?.height ?? 'fixed') !== 'hug' || !l?.minHeight || g.autoLayout!.padding.b > 0) return 0
+          const flow = g.children.filter((c) => !c.hidden && !c.layout?.absolute && c.layout?.pin !== 'stay')
+          if (!flow.length) return 0
+          const spare = g.height - Math.max(...flow.map((c) => c.y + c.height))
+          return spare > 1 ? Math.min(spare, Math.max(g.autoLayout!.padding.t, 24)) : 0
+        })()
         const al0 = (i: number) => {
-          const a = (eff[i] as GroupElement).autoLayout ?? g.autoLayout!
+          let a = (eff[i] as GroupElement).autoLayout ?? g.autoLayout!
+          if (i === 0 && roomBelow) a = { ...a, padding: { ...a.padding, b: roomBelow } }
           return band ? { ...a, padding: { ...a.padding, t: Math.max(0, a.padding.t - band) } } : a
         }
         const cd = BPS.map((_, i) => ({

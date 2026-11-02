@@ -531,6 +531,13 @@ designWidth), 1px)` for desktop display type and `breakpointSize/size px` below.
   range's spacing (no empty bands at 1024); a fixed-width text in a row may shrink to its
   longest word before the row overflows (`flex: 0 1 auto; min-width: min-content`); text
   paints above the art it was set on (`z-index: 1`).
+- **Room below a growing section** (owner, 2026-11-02): a hugging group with a minimum height
+  and no bottom padding, whose design left room below its content, gets on desktop a bottom
+  padding of its top padding (at least 24 px, at most the room it was designed with), so when
+  a wide window grows its content past the minimum its last line keeps clear of the next
+  section; at the design width nothing moves (the minimum height still wins). Acceptance
+  (`flow.test.ts`): `a section that hugs past its minimum height keeps room below its last
+  line`.
 - **Grounds, plain shapes and buttons**: a frame's plain ground is CSS on the frame, plain
   shapes and straight lines are `div`s with CSS, and a button is one `<a>` (docs/spec/editors.md,
   Website & App design, Semantic boxes and links); this runs on the rendered page before the

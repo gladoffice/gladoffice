@@ -230,4 +230,16 @@ describe('flow export, pictures cut to a shape (docs/spec/auto-layout.md, CSS ex
     expect(clip.style.clipPath).not.toContain('path(')
     expect(maskSvg(clip.style.getPropertyValue('mask'))).toContain('viewBox="0 0 600 400"')
   })
+
+  it('a section that hugs past its minimum height keeps room below its last line', () => {
+    const text = { ...createText({ id: 'last', x: 0, y: 30, width: 1440, height: 970 }), layout: { width: 'fill' as const } }
+    const sec = group('sec', [text], {
+      height: 1240,
+      autoLayout: al({ direction: 'column', gap: 0, padding: { t: 30, r: 0, b: 0, l: 0 } }),
+      layout: { width: 'fill', height: 'hug', minHeight: 1240 },
+    })
+    const html = page(site([sec]))
+    // the top padding again below (30 of the 240 designed), on desktop only
+    expect(html).toMatch(/data-el-id="sec"[^>]*>\s*<div style="[^"]*padding:calc\(30 \* var\(--s, 1px\)\) 0px calc\(30 \* var\(--s, 1px\)\) 0px/)
+  })
 })
