@@ -872,11 +872,13 @@ test("the crumbs over a style page's hero are on top at their centre and read at
       const links = page.locator('nav.top-family a')
       await expect(links).toHaveCount(2)
       for (const link of await links.all()) {
-        const topmost = await link.evaluate((a) => {
-          const r = a.getBoundingClientRect()
-          const hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)
-          return !!hit && a.contains(hit)
-        })
+        // the centre of each of its lines (a long name wraps)
+        const topmost = await link.evaluate((a) =>
+          [...a.getClientRects()].every((r) => {
+            const hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)
+            return !!hit && a.contains(hit)
+          }),
+        )
         expect(topmost, `${scheme} ${width}`).toBe(true)
       }
       // the sub crumb against what is right behind it: the trail's own plate
