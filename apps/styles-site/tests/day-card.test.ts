@@ -317,6 +317,40 @@ describe('the calendar page', () => {
     expect(card().querySelector('.day-thumb')).toBeNull()
   })
 
+  it('the change actions sit beside Template in use, and back to today under the default look', async () => {
+    await calendarPage()
+    // the header: previous, the title, next, then This month
+    const bar = document.querySelector('.calendar-bar')!
+    expect(
+      [...bar.querySelectorAll('button, h2')].map((el) => el.className.split(' ').at(-1)),
+    ).toEqual(['calendar-previous', 'calendar-heading', 'calendar-next', 'calendar-this-month'])
+    // a chosen occasion: both change actions in the row of Template in use, after its name
+    await fireEvent.click(screen.getByRole('button', { name: 'Previous month' }))
+    await fireEvent.click(screen.getByRole('button', { name: 'Halloween' }))
+    await waitFor(() => expect(occasion.current?.id).toBe('halloween'))
+    const row = card().querySelector('.day-template .day-in-use')!
+    expect(row.querySelector('.day-in-use-text .day-name')!.textContent).toBe('Halloween')
+    expect([...row.querySelectorAll('.day-changes button')].map((b) => b.textContent)).toEqual([
+      'Use the default look (no occasion)',
+      'Back to today’s template “All Saints’ Day”',
+    ])
+    // neither is repeated in the actions under the date
+    expect(card().querySelectorAll('.occasion-actions .g-change button')).toHaveLength(0)
+    // the default look: back to today between its line and the date
+    await fireEvent.click(
+      screen.getByRole('button', { name: 'Use the default look (no occasion)' }),
+    )
+    await waitFor(() => expect(card().querySelector('.day-none')).not.toBeNull())
+    const none = card().querySelector('.day-none')!
+    const back = none.nextElementSibling!
+    expect(back.matches('.day-changes')).toBe(true)
+    expect(back.textContent!.trim()).toBe('Back to today’s template “All Saints’ Day”')
+    expect(
+      back.compareDocumentPosition(card().querySelector('.day-date')!) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
+  })
+
   it('This month moves the month and keeps the choice', async () => {
     await calendarPage()
     await fireEvent.click(screen.getByRole('button', { name: 'Previous month' }))

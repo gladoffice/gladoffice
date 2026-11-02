@@ -2867,6 +2867,42 @@ body:not(.home) > .shell-bar {
   color: var(--m);
   font-size: 15px;
 }
+/* "Template in use" and its name, the change actions to their right; on a card too narrow for
+   both, the actions wrap onto a line above (wrap-reverse) */
+.day-in-use {
+  display: flex;
+  flex-wrap: wrap-reverse;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 4px 16px;
+}
+.day-in-use-text {
+  flex: 1 1 12em;
+  min-width: 0;
+}
+.day-changes {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.day-in-use .day-changes {
+  flex: 0 1 auto;
+  text-align: end;
+}
+.day-changes:empty {
+  display: none;
+}
+/* in the default look, back to today under its line, before the date */
+.day-none + .day-changes {
+  align-items: flex-start;
+  margin-top: 10px;
+}
+.day-card .day-changes .g-change {
+  margin-top: 0;
+}
 .day-big {
   display: flex;
   align-items: center;
@@ -3105,26 +3141,26 @@ body:not(.home) > .shell-bar {
 }
 .calendar-bar {
   display: grid;
-  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
   align-items: center;
   gap: 8px 12px;
   margin: 12px 0;
 }
-/* the title centred between previous and next, This month first */
+/* the title centred between previous and next, This month after next (owner, 2026-11-02) */
 .calendar-heading {
   margin: 0;
   font-size: clamp(24px, 3vw, 36px);
   text-align: center;
   overflow-wrap: anywhere;
 }
-/* a narrow month: This month on its own line, previous, the title and next under it */
+/* a narrow month: previous, the title and next, This month on its own line under them */
 @container calendar (max-width: 520px) {
   .calendar-bar {
     grid-template-columns: auto minmax(0, 1fr) auto;
   }
   .calendar-this-month {
     grid-column: 1 / -1;
-    justify-self: start;
+    justify-self: end;
   }
 }
 /* the month and the year of the title: each a native select, transparent over its text */

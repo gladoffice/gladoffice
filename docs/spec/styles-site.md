@@ -262,6 +262,8 @@ and sharing data of Search engines, below.
     <style> in GladOffice" (`startPoster`…, `{style}` the style's name in the page language),
     with "(opens in a new tab)" for screen readers. The buttons wrap, take the style's colours
     and radius, and fill with the text colour on hover.
+    
+    
 
   - _Template cards_ (owner decision, 2026-10-31). Each card shows its thumbnail, its name in
     the page's language when it has one, and its category. The whole card is one link to the
@@ -608,15 +610,16 @@ in view moves.
 
 - **The month**: weekday heads and month names from `Intl.DateTimeFormat` in the page
   language, the week starting on Monday in every language (owner decision, 2026-11-01),
-  and its header (owner decisions, 2026-11-02): **This month** (`calendarThisMonth`), which
-  only moves the month to today's and never changes the template, previous month, the month's
-  title centred ("November 2026", in the language's own order from `formatToParts`, in the
-  theme's face), then next month (mirrored in a right-to-left language). The title's month and
+  and its header (owner decisions, 2026-11-02): previous month, the month's title ("November
+  2026", in the language's own order from `formatToParts`, in the theme's face), next month,
+  then **This month** (`calendarThisMonth`) to the right of next (owner decision, 2026-11-02;
+  it was first), which only moves the month to today's and never changes the template; the
+  whole row mirrored in a right-to-left language. The title's month and
   its year are each a native select transparent over its text (named `calendarMonth`,
   `calendarYear`; the year 1901-2100, opening on the year shown), with a pointer cursor, a
   small caret, a dotted underline on hover and a focus ring; the title also is announced when
   it changes. Where the month is narrower than 520 px, This month takes a line of its own
-  above the others.
+  under the others, at its end.
   Each day lists every occasion on it that has a template: the fixed-date occasions every year
   and every date of the movable ones (`FIRST_DATE_ONLY` keeps one Easter and one Thanksgiving),
   each a button (title `calendarShow`). Pressing one makes it the site-wide choice with that
@@ -625,10 +628,17 @@ in view moves.
   columns; today's cell is outlined.
 - **The day card** (`.day-card`, `aria-label` `dayCard`), a desk calendar's sheet: a bound top
   edge, then, top to bottom:
-  1. the template in use: "Template in use:" (`occasionInUse`), the occasion's name in the
+  1. the template in use: "Template in use:" (`occasionInUse`) and the occasion's name, with
+     the change actions that apply to their right in the same row, quiet text buttons (owner
+     decision, 2026-11-02): "Use the default look (no occasion)" and "Back to today's template
+     “<occasion>”" (only when today's template is not the one in use); where the card is too
+     narrow for both, the actions take a line above "Template in use" (`flex-wrap:
+wrap-reverse`). The occasion's name in the
      theme's display face and the template's thumbnail, a short band of the website's top
      (the site's own, as on the template cards, at the address the calendar data gives, `tb`;
-     none when it has not been rendered); in the default look `occasionNoneInUse` instead, and no picture;
+     none when it has not been rendered); in the default look `occasionNoneInUse` instead, and no picture,
+     with "Back to today's template “<occasion>”" (the one filled button) under it, before the
+     date;
   2. the card's day: today for today's template and in the default look; for a chosen
      occasion the day it was chosen from, or, when the choice came from an address without
      one, the occasion's first date in the current year. The Gregorian date large (the day's
@@ -655,9 +665,7 @@ in view moves.
      the card's order: the template's row (Preview, the filled Use); then
      "Style of this template: <style>" (a link); then, quiet, those that apply: "Show this
      occasion's month" (`occasionShowMonth`, only when the month shown is not the card's day's;
-     it moves the month there), "Use the default look (no occasion)" and "Back to today's
-     template “<occasion>”" (only when today's template is not the one in use; in the default
-     look the one filled button).
+     it moves the month there). The default look and Back to today are in item 1.
 - **Data.** The movable dates for the whole range and the conversion tables are fetched on the
   calendar only, from `/styles/t/calendar-<lang>-<hash>.json` (`calendarData`: per occasion
   one entry per year, `"MMDD"` or `"MMDD,MMDD"`; the occasions with their names in the language
@@ -816,8 +824,9 @@ Owner decision, 2026-10-31 (architecture.md, Site metadata):
   drawn once, kept in `.cache/share/` (`--no-render` draws none). The files go beside the
   previews: `share/` on the preview site (`<previews>share/<hash>.jpg`), else
   `/styles/preview/share/`; the page names them by their absolute address. Alternative text:
-  `shareStyleAlt` for a style, `shareListAlt` for the others. They raise the preview site to
-  about 18,700 files with every preview rendered (7,754), under the 20,000 limit.
+  `shareStyleAlt` for a style, `shareListAlt` for the others. A deploy build of 2026-11-02 has 18,894 files in
+  `dist-styles-preview` (7,940 previews, 10,953 share pictures of 1.1 GB), under the 20,000
+  limit.
 - **JSON-LD** (`<script type="application/ld+json">`, data the browser never runs, so the
   policy's `script-src` is unchanged). A style page: a `DefinedTerm` (the style as a term of
   the GladOffice styles set: `name` in the page language, `alternateName` the other names,

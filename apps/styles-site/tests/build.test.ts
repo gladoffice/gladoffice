@@ -187,7 +187,7 @@ describe.skipIf(!full)('the built style site', () => {
       const html = read(pageFile(lang, style.id))
       const section = /<section class="templates"[\s\S]*?<\/section>/.exec(html)![0]
       // one h2 after the GladOffice mark, then its two h3s
-      expect(section).toMatch(/<h2 id="glad-heading"><svg class="glad-mark"/)
+      expect(section).toMatch(/<h2 id="glad-heading">(?:<!--\[-->)?<svg class="glad-mark"/)
       expect([...section.matchAll(/<h3 /g)]).toHaveLength(2)
       const links = [...section.matchAll(/<a class="blank-format" href="([^"]+)"([^>]*)>/g)]
       expect(links.map((m) => /format=([a-z-]+)/.exec(m[1]!)![1])).toEqual(
