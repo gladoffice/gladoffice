@@ -283,7 +283,7 @@ export default {
   footerLicenses: 'רישיונות',
   footerStyles: 'סגנונות',
   opensInNewTab: 'נפתח בכרטיסייה חדשה',
-  offlineFiles: 'קבצים לא מקוונים לפורמטים ישנים ולזיהוי טקסט: {size}',
+  offlineFiles: 'קבצים לא מקוונים לפורמטים ישנים, לזיהוי טקסט ולהסרת רקע: {size}',
   removeOfflineFiles: 'הסרה',
   installApp: 'התקנת אפליקציה',
   installTitle: 'התקנת GladOffice',

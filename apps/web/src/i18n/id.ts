@@ -292,7 +292,8 @@ export default {
   footerLicenses: 'Lisensi',
   footerStyles: 'Gaya',
   opensInNewTab: 'terbuka di tab baru',
-  offlineFiles: 'File offline untuk format lama dan pengenalan teks: {size}',
+  offlineFiles:
+    'File offline untuk format lama, pengenalan teks, dan penghapusan latar belakang: {size}',
   removeOfflineFiles: 'Hapus',
   installApp: 'Instal aplikasi',
   installTitle: 'Instal GladOffice',

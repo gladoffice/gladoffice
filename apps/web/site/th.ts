@@ -90,6 +90,7 @@ export default {
   builtOnCode: 'CodeMirror, marked, KaTeX และ Mermaid (Code & Text);',
   builtOnMusic: 'VexFlow และ tonal (Music);',
   builtOnLayout: 'Pretext, opentype.js, HarfBuzz และ Mediabunny (การจัดวาง แบบอักษร และวิดีโอ).',
+  builtOnPictures: 'ONNX Runtime และ U²-Net (การเอาพื้นหลังรูปภาพออก).',
   enginesText:
     'สัญญาอนุญาตและเครดิตของส่วนประกอบเหล่านี้อยู่ใน{notices} ส่วนคำขอบคุณเพิ่มเติมอยู่ใน{notice}',
   mtxText:

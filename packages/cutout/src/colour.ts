@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
-// Picture Tools › Remove Background (docs/spec/editors.md, Remove Background): pixels
-// close to a colour become transparent, those connected to the picture's edges or all.
+// Remove Background › By color (docs/spec/editors.md, Remove Background): pixels close to
+// a colour become transparent, those connected to the picture's edges or all.
 
 export interface Pixels {
   width: number

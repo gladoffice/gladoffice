@@ -290,7 +290,7 @@ export default {
   footerLicenses: '라이선스',
   footerStyles: '스타일',
   opensInNewTab: '새 탭에서 열립니다',
-  offlineFiles: '이전 파일 형식과 텍스트 인식용 오프라인 파일: {size}',
+  offlineFiles: '이전 파일 형식, 텍스트 인식 및 배경 제거용 오프라인 파일: {size}',
   removeOfflineFiles: '삭제',
   installApp: '앱 설치',
   installTitle: 'GladOffice 설치',

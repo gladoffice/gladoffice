@@ -1552,11 +1552,12 @@ name, "Alpha" or "Beta", as a small badge after the version, never translated
 (`e2e/web/shell-basics.spec.ts`), `the About dialog links both pages in the interface
 language`, `the header's About button opens the About dialog` (`e2e/web/site-pages.spec.ts`).
 
-**Offline files.** When the converter or OCR caches hold anything (architecture.md, Heavy
-files on use), the About dialog shows "Offline files for older formats and text
-recognition: {size}" and a **Remove** button that deletes both caches
+**Offline files.** When the converter, OCR or Remove Background caches hold anything
+(architecture.md, Heavy files on use), the About dialog shows "Offline files for older
+formats, text recognition and background removal: {size}" and a **Remove** button that
+deletes the three caches
 (`apps/web/src/lib/offline-files.ts`); the size is what the cached responses hold.
-GladOffice has no settings page, so the line sits with the version. Acceptance: `measures and removes the converter and OCR caches`
+GladOffice has no settings page, so the line sits with the version. Acceptance: `measures and removes the converter, OCR and cutout caches`
 (`apps/web/tests/offline-files.test.ts`).
 
 ## Install

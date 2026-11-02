@@ -91,6 +91,7 @@ export default {
   builtOnCode: 'CodeMirror, marked, KaTeX a Mermaid (Code & Text);',
   builtOnMusic: 'VexFlow a tonal (Music);',
   builtOnLayout: 'Pretext, opentype.js, HarfBuzz a Mediabunny (rozvržení, písma a video).',
+  builtOnPictures: 'ONNX Runtime a U²-Net (odstraňování pozadí obrázků).',
   enginesText:
     'Jejich licence a autorské údaje jsou v dokumentu {notices}; další poděkování jsou v dokumentu {notice}.',
   mtxText:

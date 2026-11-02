@@ -294,7 +294,7 @@ export default {
   footerLicenses: 'ライセンス',
   footerStyles: 'スタイル',
   opensInNewTab: '新しいタブで開きます',
-  offlineFiles: '旧形式とテキスト認識用のオフラインファイル：{size}',
+  offlineFiles: '旧形式、テキスト認識、背景の削除用のオフラインファイル：{size}',
   removeOfflineFiles: '削除',
   installApp: 'アプリをインストール',
   installTitle: 'GladOfficeをインストール',

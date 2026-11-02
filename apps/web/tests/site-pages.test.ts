@@ -130,6 +130,8 @@ const creditDestinations = [
   ['opentype.js', 'https://github.com/opentypejs/opentype.js'],
   ['HarfBuzz', 'https://harfbuzz.github.io/'],
   ['Mediabunny', 'https://mediabunny.dev/'],
+  ['ONNX Runtime', 'https://onnxruntime.ai/'],
+  ['U²-Net', 'https://github.com/xuebinqin/U-2-Net'],
   ['LibreOffice', 'https://www.libreoffice.org/'],
   ['MicroType Express', 'https://github.com/umanwizard/libeot'],
   ['Phosphor Icons', 'https://phosphoricons.com/'],

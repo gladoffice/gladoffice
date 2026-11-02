@@ -3870,21 +3870,61 @@ round-trip through PowerPoint`.
 
 ### Remove Background (Slides P3)
 
-- **Picture Tools › Remove Background** (the picture toolbar and its menu): a dialog with
-  the picture on a checkerboard, the colour to remove (its corners' to start with; a click
-  on the picture picks another), a tolerance, and Only Where It Touches The Edges (on: a
-  subject in the background colour keeps its inside). Pixels just past the tolerance
-  beside removed ones fade, so the cut is not jagged. Apply replaces the picture with a
-  transparent PNG (one undo step); pictures from other sites that the browser will not
-  let us read say so. The dialog works on, and Apply saves, the picture at most 2048 px
-  on its longer side (a larger one is scaled down, as PowerPoint compresses pictures),
-  so every change previews at once. Its pixels are kept only while the dialog is open;
-  a picture that arrives after it closed is dropped.
+- **One dialog for every editor** (owner decision, 2026-11-02): `@gladoffice/cutout`
+  (`packages/cutout`). An editor calls `openRemoveBackground({ src, lang, signal })` with
+  the picture (a URL or its bytes) and a getter for the UI language; it resolves with
+  `{ dataUrl, pixels }` (a transparent PNG and its `ImageData`) on Apply and `null` on
+  Cancel, Escape, a click outside or the editor's abort. The editor applies the result
+  through its own undoable change. The dialog, its strings (21 languages, its own
+  dictionaries) and both methods load on first use. This branch wires the artboard
+  editors (Design, Slides and the others that share it); Docs, PDF and Sheets follow
+  (TODO.md).
+- **Opening it:** Picture Tools › Remove Background (the picture toolbar and its menu)
+  and the picture's right-click menu.
+- **The dialog:** a segmented choice at the top, **One-click remove** (the default) and
+  **By color**; the original picture on the left and the result on a checkerboard on the
+  right; Apply and Cancel. Apply replaces the picture with the transparent PNG (one undo
+  step); pictures from other sites that the browser will not let us read say so. The
+  dialog works on, and Apply saves, the picture at most 2048 px on its longer side (a
+  larger one is scaled down, as PowerPoint compresses pictures), so every change
+  previews at once. Its pixels are kept only while the dialog is open; a picture or a
+  result that arrives after it closed is dropped.
+- **One-click remove** starts by itself when the dialog opens: U²-Net small (`u2netp`,
+  fp16 weights, 2.4 MB) finds the subject and everything else becomes transparent. It
+  runs in a Web Worker with onnxruntime-web (1.31.1), on WebGPU when the device has a
+  hardware adapter, else WebAssembly (also when WebGPU fails). The model and the runtime
+  download on first use from our own origin (architecture.md, Heavy files on use); the
+  first time the dialog says "Downloads about 5 MB, once" (7 MB once the worker reports the
+  WebGPU runtime, which is bigger) with a progress bar, then "Finding the subject…". Offline after
+  that. Processing: the picture is resized to 320 × 320 (area-averaged), divided by its
+  largest value and normalised with ImageNet's mean and deviation (rembg's
+  preprocessing); the first output is stretched to 0–1, scaled back to the picture with
+  bilinear sampling, feathered by a pixel per 640 px of the longer side, snapped below 2 %
+  and above 98 %, and multiplies the picture's alpha. A device where it cannot run says
+  so and points to By color.
+- **By color:** the colour to remove (the corners' to start with; a click on either
+  picture picks another), a tolerance, and Only Where It Touches The Edges (on: a subject
+  in the background colour keeps its inside). Pixels just past the tolerance beside
+  removed ones fade, so the cut is not jagged.
 - **PowerPoint:** the cut-out picture saves as that PNG (PowerPoint's own background
   removal is not written).
-- **Acceptance:** `clears the background from the edges, keeping the subject and its
-inside`, `a cut-out picture saves as its transparent PNG`, `remove background makes a
-transparent picture` (E2E), `a picture that loads after the dialog closed is not read`.
+- **Acceptance:** (`packages/cutout/tests`) `clears the background from the edges, keeping
+the subject and its inside`, `everywhere clears every close pixel`, `resamples by area when
+shrinking and bilinearly when growing`, `feeds the model a 320 × 320 planar tensor
+normalised as U²-Net expects`, `turns the saliency map into a mask the size of the
+picture, clear background and solid subject`, `feathers by a box blur and leaves a flat
+mask alone`, `applies the mask to the picture alpha, keeping colours`, `reports the
+download, then answers with a mask the size of the picture`, `reports a failure and opens
+again on the next request`, `downloads a file in pieces and joins them, counting bytes`,
+  `never takes the host fallback page or an error for a file`, `a picture that loads after
+the dialog closed is not read`, `one-click remove is the default and starts at once, then
+Apply hands back the cut-out`, `By color removes the corner colour without the model, and
+Cancel gives nothing`, `says so when one-click remove cannot run`;
+  (`packages/artboard`) `applies the cut-out picture as one undoable change`, `a cancelled
+dialog changes nothing, and one the editor closes is aborted`; (`packages/pptx-artboard`) `a
+cut-out picture saves as its transparent PNG`; (E2E, `e2e/web/remove-background.spec.ts`, Chromium) `one-click
+remove makes the background transparent and undo restores the picture`, `remove background
+by color makes a transparent picture` (`e2e/web/slides-editing.spec.ts`).
 
 ### SmartArt (Slides P3)
 

@@ -430,7 +430,7 @@ test('SmartArt inserts a group of shapes with text', async ({ page }) => {
   await expect(group.locator('[data-el-type="shape"]')).toHaveCount(5)
 })
 
-test('remove background makes a transparent picture', async ({ page }) => {
+test('remove background by color makes a transparent picture', async ({ page }) => {
   const frame = await editor(page, 'slides')
   await frame.getByRole('button', { name: 'Uploads', exact: true }).first().click()
   const uploads = frame.locator('[aria-label="Uploads"]')
@@ -442,6 +442,7 @@ test('remove background makes a transparent picture', async ({ page }) => {
   await expect(picture).toHaveCount(1)
   const before = await picture.getAttribute('src')
   await frame.locator('[data-remove-background-open]').click()
+  await frame.locator('[data-cutout-method="colour"]').click()
   const apply = frame.locator('[data-cutout-apply]')
   await expect(apply).toBeEnabled()
   await apply.click()

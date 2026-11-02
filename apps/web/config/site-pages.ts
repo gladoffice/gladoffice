@@ -220,6 +220,8 @@ const CREDIT_LINKS: Record<string, string> = {
   'opentype.js': 'https://github.com/opentypejs/opentype.js',
   HarfBuzz: 'https://harfbuzz.github.io/',
   Mediabunny: 'https://mediabunny.dev/',
+  'ONNX Runtime': 'https://onnxruntime.ai/',
+  'U²-Net': 'https://github.com/xuebinqin/U-2-Net',
   LibreOffice: 'https://www.libreoffice.org/',
   'MicroType Express': 'https://github.com/umanwizard/libeot',
   MTX: 'https://github.com/umanwizard/libeot',
@@ -667,6 +669,7 @@ function renderPage(
                 text('builtOnCode'),
                 text('builtOnMusic'),
                 text('builtOnLayout'),
+                text('builtOnPictures'),
                 text('mtxText', { mtx: link(MTX_SOURCE, 'packages/pptx-engine/src/vendor/mtx') }),
                 text('converterText', {
                   libreoffice: link(

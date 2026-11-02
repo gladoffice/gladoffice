@@ -295,7 +295,8 @@ export default {
   footerLicenses: 'Licenze',
   footerStyles: 'Stili',
   opensInNewTab: 'si apre in una nuova scheda',
-  offlineFiles: 'File offline per i formati meno recenti e il riconoscimento del testo: {size}',
+  offlineFiles:
+    'File offline per i formati meno recenti, il riconoscimento del testo e la rimozione dello sfondo: {size}',
   removeOfflineFiles: 'Rimuovi',
   installApp: 'Installa app',
   installTitle: 'Installa GladOffice',

@@ -84,6 +84,7 @@ export default {
   builtOnCode: 'CodeMirror、marked、KaTeX和Mermaid（代码与文本）；',
   builtOnMusic: 'VexFlow和tonal（音乐）；',
   builtOnLayout: 'Pretext、opentype.js、HarfBuzz和Mediabunny（排版、字体和视频）；',
+  builtOnPictures: 'ONNX Runtime和U²-Net（删除图片背景）；',
   enginesText: '其许可证和署名见{notices}，其他致谢见{notice}。',
   mtxText: 'MicroType Express（MTX）解码器采用MPL-2.0许可证，源代码位于仓库的{mtx}目录。',
   trademarksHeading: '声明',

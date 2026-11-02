@@ -92,6 +92,7 @@ export default {
   builtOnCode: 'CodeMirror, marked, KaTeX et Mermaid (Code & Text) ;',
   builtOnMusic: 'VexFlow et tonal (Music) ;',
   builtOnLayout: 'Pretext, opentype.js, HarfBuzz et Mediabunny (mise en page, polices et vidéo) ;',
+  builtOnPictures: 'ONNX Runtime et U²-Net (suppression de l’arrière-plan des images) ;',
   enginesText:
     'Leurs licences et crédits figurent dans {notices} ; d’autres remerciements figurent dans {notice}.',
   mtxText:

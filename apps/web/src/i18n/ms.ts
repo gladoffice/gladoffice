@@ -295,7 +295,8 @@ export default {
   footerLicenses: 'Lesen',
   footerStyles: 'Gaya',
   opensInNewTab: 'dibuka dalam tab baharu',
-  offlineFiles: 'Fail luar talian untuk format lama dan pengecaman teks: {size}',
+  offlineFiles:
+    'Fail luar talian untuk format lama, pengecaman teks dan pengalihan keluar latar belakang: {size}',
   removeOfflineFiles: 'Alih keluar',
   installApp: 'Pasang apl',
   installTitle: 'Pasang GladOffice',

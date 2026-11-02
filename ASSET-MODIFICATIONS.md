@@ -233,6 +233,27 @@ tool (`tools/images/import-style-pictures.mjs`) checked every file against it.
 - `fonts/NotoSans-Regular.ttf`: Noto Sans (OFL-1.1), unmodified. The formerly bundled Noto Sans CJK SC/TC/JP programs were removed: the CJK fallback is the GladOffice Noto families (`docs/spec/fonts.md`).
 - `tessdata/*.traineddata.gz`: tesseract-ocr/tessdata_fast models (Apache-2.0), unmodified apart from gzip compression; English was already bundled, and the other 20 languages were added.
 
+## Remove Background model (packages/cutout/assets)
+
+- `u2netp_fp16.onnx` (2,373,690 bytes, sha256
+  `fba1be32d377adf1eff4192d1c83e150e11d009b79a622b8f2a47812065267cf`): U²-Net small,
+  the U-2-Net weights by Xuebin Qin et al. (https://github.com/xuebinqin/U-2-Net,
+  Apache-2.0, `LICENSE-U-2-Net`) in the ONNX export published with rembg
+  (`u2netp.onnx` from https://github.com/danielgatis/rembg/releases/download/v0.0.0/u2netp.onnx,
+  4,574,861 bytes, sha256 `309c8469258dda742793dce0ebea8e6dd393174f89934733ecc8b14c76f4ddd8`;
+  rembg is MIT, `LICENSE-rembg.txt`). Modified by GladOffice: the weights converted to
+  float16 with onnxconverter-common's `float16.convert_float_to_float16(model,
+keep_io_types=True)`, so inputs and outputs stay float32 (2026-11-02). Compared on
+  thirteen pictures with the float32 model it changed no mask visibly; int8
+  quantisation was rejected because it broke the masks.
+- `LICENSE-U-2-Net` from https://github.com/xuebinqin/U-2-Net/blob/master/LICENSE and
+  `LICENSE-rembg.txt` from https://github.com/danielgatis/rembg/blob/main/LICENSE.txt,
+  unmodified.
+- onnxruntime-web 1.31.1 (MIT) is an npm dependency; the build copies its
+  `ort.wasm.min.mjs`, `ort.webgpu.min.mjs` and their WebAssembly glue and binaries
+  unmodified into `cutout/<hash>/`, the WebGPU binary cut into two pieces under the
+  host's file limit (docs/spec/architecture.md, Heavy files on use).
+
 ## PDF browser fixtures
 
 `e2e/web/fixtures/pdf/sample.pdf` and `form-scripts.pdf` are unchanged MIT test fixtures

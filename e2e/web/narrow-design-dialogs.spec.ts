@@ -119,6 +119,7 @@ test('Design phone image cutout and bulk creation edit real content', async ({ p
   const before = await picture.getAttribute('src')
   await clickReachable(frame.locator('[data-remove-background-open]'))
   const cutout = frame.getByRole('dialog', { name: 'Remove background', exact: true })
+  await clickReachable(cutout.locator('[data-cutout-method="colour"]'))
   await expect(cutout.locator('[data-cutout-apply]')).toBeEnabled()
   await inspectPhoneDialog(cutout)
   await cutout.locator('[data-cutout-tolerance]').fill('20')
