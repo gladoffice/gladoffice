@@ -289,6 +289,7 @@ export default {
   footerAbout: '소개',
   footerLicenses: '라이선스',
   footerStyles: '스타일',
+  opensInNewTab: '새 탭에서 열립니다',
   offlineFiles: '이전 파일 형식과 텍스트 인식용 오프라인 파일: {size}',
   removeOfflineFiles: '삭제',
   installApp: '앱 설치',

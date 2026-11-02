@@ -361,8 +361,6 @@ export default {
   'Try a different keyword or category.': 'Spróbuj innego słowa kluczowego lub kategorii.',
   Size: 'Rozmiar',
   Language: 'Język',
-  'Photos to add': 'Zdjęcia do dodania',
-  'None — ready to edit': 'Brak — gotowe do edycji',
   'See all {templates, plural, one {# template} other {# templates}} ({styles, plural, one {# style} other {# styles}})':
     'Zobacz wszystkie: {templates, plural, one {# szablon} few {# szablony} many {# szablonów} other {# szablonu}} ({styles, plural, one {# styl} few {# style} many {# stylów} other {# stylu}})',
   'See all': 'Zobacz wszystkie',
@@ -605,6 +603,7 @@ export default {
     'Palety zmieniają kolory akcentu i zachowują jasne oraz ciemne barwy neutralne dla czytelności.',
   Width: 'Szerokość',
   Style: 'Styl',
+  'Style|design style': 'Styl',
   'Decrease font size': 'Zmniejsz rozmiar czcionki',
   'Font size': 'Rozmiar czcionki',
   'Increase font size': 'Zwiększ rozmiar czcionki',

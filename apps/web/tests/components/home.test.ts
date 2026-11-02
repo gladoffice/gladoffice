@@ -677,24 +677,42 @@ it('Restore all appears with two or more hidden items and restores them all', ()
   expect(JSON.parse(localStorage.getItem('gladoffice-home-layout')!).hidden).toEqual([])
 })
 
-it("Home's footer links About, Privacy, Licenses and Styles like the site's top bar", async () => {
+it("Home's footer is the site footer with every link in a new tab", async () => {
   const target = showHome()
-  const footer = target.querySelector('footer')!
-  const links = [...footer.querySelectorAll('a')]
-  expect(links.map((link) => link.textContent)).toEqual(['About', 'Privacy', 'Licenses', 'Styles'])
+  const footer = target.querySelector('footer.site-footer')!
+  const [logo, ...links] = [...footer.querySelectorAll('a')]
+  // the logo with its wordmark, Home's own page
+  expect(logo!.getAttribute('aria-label')).toBe('GladOffice home')
+  expect(logo!.querySelector('.gladoffice-logo-word')).not.toBeNull()
+  expect(logo!.getAttribute('aria-current')).toBe('page')
+  expect(logo!.hasAttribute('target')).toBe(false)
+  expect(links.map((link) => link.textContent)).toEqual([
+    'Styles',
+    'About',
+    'Privacy',
+    'Licenses',
+    'GitHub',
+  ])
   expect(links.map((link) => link.getAttribute('href'))).toEqual([
+    'styles/',
     'about',
     'privacy',
     'licenses',
-    'styles/',
+    'https://github.com/gladoffice/gladoffice',
   ])
+  const hint = footer.querySelector('.site-footer-hint')!
+  expect(hint.textContent).toBe('opens in a new tab')
   for (const link of links) {
     expect(link.target).toBe('_blank')
     expect(link.rel).toBe('noopener noreferrer')
+    expect(link.getAttribute('aria-describedby')).toBe(hint.id)
   }
   await setLanguage('fr')
   flushSync()
-  expect(footer.querySelectorAll('a')).toHaveLength(4)
+  expect(footer.querySelectorAll('a')).toHaveLength(6)
+  expect(footer.querySelector('.site-footer-hint')!.textContent).toBe(
+    's’ouvre dans un nouvel onglet',
+  )
 })
 
 it('a hidden Home Music section is listed among the hidden items and restores', () => {

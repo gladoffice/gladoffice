@@ -155,6 +155,10 @@ export async function buildSiteData(): Promise<SiteData> {
     }
     return names
   }
+  // the catalogue's order: src/index.json lists the templates newest first
+  const catalogueAt = new Map(
+    (readIf<{ id: string }[]>(join(TEMPLATES, 'src', 'index.json')) ?? []).map((t, i) => [t.id, i]),
+  )
   const templates: SiteData['templates'] = {}
   for (const t of catalog) {
     const names: Partial<Record<SiteLang, string>> = {}
@@ -175,6 +179,8 @@ export async function buildSiteData(): Promise<SiteData> {
       names,
       width: t.width,
       height: t.height,
+      ...(t.lang ? { lang: t.lang } : {}),
+      at: catalogueAt.get(t.id) ?? catalogueAt.size,
     }
   }
 

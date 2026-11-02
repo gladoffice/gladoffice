@@ -30,6 +30,7 @@ import {
   close,
   normalizeVoice,
   readNote,
+  silencePlaceholders,
   type RawNote,
   type ReadOrnament,
   type Report,
@@ -324,6 +325,8 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
   const changes: Change[] = []
   const rawParts: MeasureData[][] = []
   const partials = new Map<number, { ticks: number; report: Report }>()
+  // measures that end early in every part (null: a part fills it) (MusicXML, Implicit)
+  const early = new Map<number, { ticks: number; report: Report } | null>()
   /** measures whose notes run past the time signature: the longest part's length */
   const overfull = new Map<number, { ticks: number; report: Report; declared: boolean }>()
   const ramps: {
@@ -680,6 +683,13 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
           r('approximated', 'conflicting pickup length; longest part used')
         if (!old || old.ticks < ticks) partials.set(mi, { ticks, report: r })
       }
+      if (measure.attrs.implicit !== 'yes' && maxTime > 0) {
+        const old = early.get(mi)
+        if (maxTime < barTicks(meter) - 1e-6 && old !== null) {
+          const ticks = Math.max(3, Math.round(maxTime / 3) * 3)
+          if (!old || old.ticks < ticks) early.set(mi, { ticks, report: r })
+        } else early.set(mi, null)
+      }
       // A measure whose notes run past its time signature lasts as long as they do; less
       // than a 64th over is the rounding of the source's divisions (as in tuplets).
       if (noteEnd >= barTicks(meter) + 3 - 1e-6) {
@@ -694,6 +704,7 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
     }
     rawParts.push(measures)
   }
+  for (const [i, e] of early) if (e && !partials.has(i)) partials.set(i, e)
   const applied = new Set<string>()
   for (const change of changes) {
     const key = `${change.index}:${change.field}`
@@ -896,6 +907,7 @@ export function importScore(root: Xml, options: ImportOptions): ImportResult {
       const length = contexts[mi]!.ticks
       for (const [lane, track] of part.tracks) {
         const voices = data.notes.get(lane) ?? new Map<number, RawNote[]>()
+        silencePlaceholders(voices, data.report)
         const events = [1, ...[...voices.keys()].filter((v) => v !== 1).sort()].flatMap((v) =>
           normalizeVoice(voices.get(v) ?? [], length, v, data.report),
         )

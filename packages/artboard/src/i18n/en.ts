@@ -558,8 +558,6 @@ export const en = {
   'Try a different keyword or category.': 'Try a different keyword or category.',
   Size: 'Size',
   Language: 'Language',
-  'Photos to add': 'Photos to add',
-  'None — ready to edit': 'None — ready to edit',
   'See all {templates, plural, one {# template} other {# templates}} ({styles, plural, one {# style} other {# styles}})':
     'See all {templates, plural, one {# template} other {# templates}} ({styles, plural, one {# style} other {# styles}})',
   'See all': 'See all',
@@ -994,6 +992,7 @@ export const en = {
     'Palettes swap the accent colors and keep light and dark neutrals for legibility.',
   Width: 'Width',
   Style: 'Style',
+  'Style|design style': 'Style|design style',
   'Decrease font size': 'Decrease font size',
   'Font size': 'Font size',
   'Increase font size': 'Increase font size',

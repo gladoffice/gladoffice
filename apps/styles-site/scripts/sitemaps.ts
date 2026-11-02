@@ -5,7 +5,7 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { CACHE, REPO } from '../src/lib/paths.mjs'
-import { subcategories } from '../src/lib/browse'
+import { familiesWithStyles, subcategories } from '../src/lib/browse'
 import { styleSitemap } from '../src/lib/seo'
 import { SITE_LANGS, type SiteData } from '../src/lib/types'
 import { pageCount } from '../src/lib/urls'
@@ -18,6 +18,10 @@ const subs = subcategories(
   data.browse.en,
   data.styles.map((s) => s.category),
 ).map((c) => [c.family, c.id] as const)
+const families = familiesWithStyles(
+  data.browse.en,
+  data.styles.map((s) => s.category),
+).map((f) => [f.id, pageCount(f.count)] as const)
 for (const lang of SITE_LANGS)
   writeFileSync(
     join(REPO, 'dist-styles', `sitemap-styles-${lang}.xml`),
@@ -27,8 +31,9 @@ for (const lang of SITE_LANGS)
       ids,
       pageCount(data.styles.length),
       subs,
+      families,
     ),
   )
 console.log(
-  `sitemaps: ${SITE_LANGS.length} languages, ${ids.length} styles and ${subs.length} sub-categories each`,
+  `sitemaps: ${SITE_LANGS.length} languages, ${ids.length} styles, ${families.length} families and ${subs.length} sub-categories each`,
 )

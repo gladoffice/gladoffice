@@ -293,6 +293,7 @@ export default {
   footerAbout: '概要',
   footerLicenses: 'ライセンス',
   footerStyles: 'スタイル',
+  opensInNewTab: '新しいタブで開きます',
   offlineFiles: '旧形式とテキスト認識用のオフラインファイル：{size}',
   removeOfflineFiles: '削除',
   installApp: 'アプリをインストール',

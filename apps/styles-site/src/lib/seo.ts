@@ -2,7 +2,7 @@
 // What search engines and link previews read (docs/spec/styles-site.md, Search engines): the
 // sitemaps, the JSON-LD and the sharing data. Pure: the pages and scripts/sitemaps.ts use it.
 import { SITE_LANGS, type SiteLang } from './types'
-import { calendarPath, listPath, pageCount, pagePath, subPath } from './urls'
+import { calendarPath, familyPath, listPath, pageCount, pagePath, subPath } from './urls'
 
 /** the `hreflang` of a page language (the pages' and the sitemaps' alike) */
 export const hreflangOf = (lang: SiteLang) =>
@@ -110,9 +110,10 @@ const xml = (text: string) =>
 
 /**
  * The sitemap of one language (`sitemap-styles-<lang>.xml`): its home, its list pages, the
- * calendar, the sub-category pages and every style page, each with its alternates in every
- * language and `x-default` (English). `site` is the main site's origin with a trailing slash;
- * `listPages`, Home's pages; `subs`, the sub-categories as `[family, sub]`.
+ * calendar, the family pages, the sub-category pages and every style page, each with its
+ * alternates in every language and `x-default` (English). `site` is the main site's origin
+ * with a trailing slash; `listPages`, Home's pages; `subs`, the sub-categories as
+ * `[family, sub]`; `families`, the families as `[family, pages]`.
  */
 export function styleSitemap(
   lang: SiteLang,
@@ -120,6 +121,7 @@ export function styleSitemap(
   styleIds: readonly string[],
   listPages = pageCount(styleIds.length),
   subs: readonly (readonly [string, string])[] = [],
+  families: readonly (readonly [string, number])[] = [],
 ): string {
   const url = (path: string) => new URL(path, site).href
   const entry = (pathIn: (l: SiteLang) => string) =>
@@ -136,6 +138,9 @@ export function styleSitemap(
 ${[
   ...pages.map((n) => entry((l) => listPath(l, n))),
   entry((l) => calendarPath(l)),
+  ...families.flatMap(([family, n]) =>
+    Array.from({ length: n }, (_, i) => entry((l) => familyPath(l, family, i + 1))),
+  ),
   ...subs.map(([family, sub]) => entry((l) => subPath(l, family, sub))),
   ...styleIds.map((id) => entry((l) => pagePath(l, id))),
 ].join('')}</urlset>

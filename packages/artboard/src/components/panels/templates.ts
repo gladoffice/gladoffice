@@ -1,11 +1,18 @@
 // SPDX-License-Identifier: Apache-2.0
 // From artboard (same author as GladOffice); see NOTICE.
-import type { ArtboardDocument, Page, Template } from '../../types'
+// Modified by GladOffice.
+import type { ArtboardDocument, Page, Template, TemplateMeta } from '../../types'
 import { editor } from '../../store/editorStore.svelte'
 import { locale, t } from '../../i18n'
 import { inlineTemplateImages } from '../../utils/inlineImages'
 import type { TemplateLibrary } from '../config'
-import { choiceDialog, missingPictures, toast } from '../overlays.svelte'
+import { choiceDialog, errorToast, missingPictures, toast } from '../overlays.svelte'
+import { templateLang } from '../../gallery/templateCache'
+import {
+  defaultTemplateLanguage,
+  templateLanguageName,
+  templateLanguages,
+} from '../../gallery/templateLangs'
 import { copyPages } from '../../utils/resize'
 import { resolveKind } from '../../export/html/kind'
 import { holdsContent, keepInTemplate, keepsContent, takeTemplate } from '../../utils/take-template'
@@ -109,12 +116,70 @@ function appliedMessage(moved: number, placed: number, added: number): string {
   return t('Template applied')
 }
 
+/**
+ * The template's languages, for the choices that bring its text in (template-semantics.md,
+ * The template's language).
+ */
+export interface TemplateLanguages {
+  meta: Pick<TemplateMeta, 'lang' | 'tr'>
+  /** the language the given template was loaded in (`templateLang`: its own is '') */
+  loaded: string
+  /** the template in a language of `templateLanguages(meta)`, its pictures inlined */
+  load: (code: string) => Promise<Template>
+}
+
+/**
+ * The Language list that goes with the choices bringing the template's text in, drawn
+ * above `before`, and what the dialog's choice brings in: the template in the language
+ * chosen (loaded on demand), or the one given.
+ */
+function languagePicker(
+  template: Template,
+  languages: TemplateLanguages | undefined,
+  before: string,
+) {
+  const offered = languages ? templateLanguages(languages.meta) : []
+  let chosen = languages ? defaultTemplateLanguage(languages.meta, locale.current) : ''
+  const options = offered
+    .filter((l) => l.code !== 'und' || offered.length > 1)
+    .map(({ code, original }) => {
+      const name = templateLanguageName(code, offered, locale.current)
+      return {
+        value: code,
+        label:
+          original && offered.length > 1 ? t('{language} (original)', { language: name }) : name,
+      }
+    })
+  const picker = options.length
+    ? {
+        label: t('Language'),
+        options,
+        value: chosen,
+        before,
+        onChange: (value: string) => (chosen = value),
+      }
+    : undefined
+  /** the template the choice brings in; null when it could not be loaded */
+  const inChosen = async (): Promise<Template | null> => {
+    if (!languages || templateLang(languages.meta, chosen) === languages.loaded) return template
+    try {
+      return await languages.load(chosen)
+    } catch (error) {
+      errorToast(t('Could not load template'), error)
+      return null
+    }
+  }
+  return { picker, inChosen }
+}
+
 /** A deck with content: keep it in the template's design, or take the template's pages. */
-async function chooseForDeck(template: Template) {
+async function chooseForDeck(template: Template, languages?: TemplateLanguages) {
   const { doc } = editor
   const differs = template.width !== doc.width || template.height !== doc.height
+  const { picker, inChosen } = languagePicker(template, languages, 'add')
   const mode = await choiceDialog<KeepMode | 'add' | 'design'>({
     title: t('Use this template'),
+    picker,
     choices: [
       {
         id: 'keep',
@@ -140,14 +205,21 @@ async function chooseForDeck(template: Template) {
       },
     ],
   })
-  await applyMode(template, mode)
+  await applyMode(template, mode, inChosen)
 }
 
 /** Apply in the chosen way: keeping the content, or with the template's sample content. */
-async function applyMode(template: Template, mode: KeepMode | ApplyMode | null) {
+async function applyMode(
+  template: Template,
+  mode: KeepMode | ApplyMode | null,
+  inChosen: () => Promise<Template | null>,
+) {
   if (!mode || editor.masterView) return
   if (mode !== 'keep' && mode !== 'keep-page') {
-    applyTemplate(template, mode)
+    // the template's text comes in: in the language chosen
+    const chosen = await inChosen()
+    if (!chosen || editor.masterView) return
+    applyTemplate(chosen, mode)
     toast(t('Template applied'), { action: { label: t('Undo'), onClick: () => editor.undo() } })
     return
   }
@@ -192,8 +264,11 @@ export async function previewPage(
   return keepContent(doc, template, { only: index, spill }).pages[0] ?? null
 }
 
-/** Ask how to use the template when the design already has content. */
-export async function chooseAndApply(template: Template) {
+/**
+ * Ask how to use the template when the design already has content. `languages` adds the
+ * template's Language list to the choices that bring its text in.
+ */
+export async function chooseAndApply(template: Template, languages?: TemplateLanguages) {
   if (editor.masterView) return
   const { doc } = editor
   if (!doc.pages.some((p) => p.elements.length > 0)) {
@@ -203,7 +278,7 @@ export async function chooseAndApply(template: Template) {
   const keep = keepsContent(doc, template.category)
   if (resolveKind(doc) === 'deck' && template.category === 'presentation') {
     // a deck of empty placeholders has nothing to keep: it takes the template whole
-    if (keep) await chooseForDeck(template)
+    if (keep) await chooseForDeck(template, languages)
     else applyTemplate(template, 'design')
     return
   }
@@ -232,9 +307,11 @@ export async function chooseAndApply(template: Template) {
         },
       ]
     : []
+  const { picker, inChosen } = languagePicker(template, languages, 'page')
   const mode = await choiceDialog<KeepMode | ApplyMode>({
     title: t('Use this template'),
     message: n > 1 ? t('This template has {count} pages.', { count: n }) : undefined,
+    picker,
     choices: [
       ...keeping,
       { id: 'page', label: t('Replace the current page'), primary: !keep, hint: fitted },
@@ -251,5 +328,5 @@ export async function chooseAndApply(template: Template) {
       },
     ],
   })
-  await applyMode(template, mode)
+  await applyMode(template, mode, inChosen)
 }

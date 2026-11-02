@@ -26,6 +26,20 @@ interface DialogChoice<T extends string = string> {
   hint?: string
 }
 
+/**
+ * A list that goes with some of a dialog's choices: drawn right above the first of them
+ * (`before`), under a divider when other choices come first. With one option it is
+ * plain text.
+ */
+interface DialogPicker {
+  label: string
+  options: { value: string; label: string }[]
+  value: string
+  /** the id of the first choice it goes with */
+  before: string
+  onChange: (value: string) => void
+}
+
 export type MenuItem =
   | {
       label: string
@@ -46,6 +60,7 @@ export const overlays = $state({
     title: string
     message?: string
     choices: DialogChoice[]
+    picker?: DialogPicker
     resolve: (id: string | null) => void
   } | null,
   menu: null as { x: number; y: number; items: MenuItem[] } | null,
@@ -98,6 +113,7 @@ export function choiceDialog<T extends string>(opts: {
   title: string
   message?: string
   choices: DialogChoice<T>[]
+  picker?: DialogPicker
 }): Promise<T | null> {
   return new Promise((resolve) => {
     // a still-open dialog is dismissed by the new one
@@ -111,6 +127,14 @@ export function finishDialog(id: string | null) {
   const d = overlays.dialog
   overlays.dialog = null
   d?.resolve(id)
+}
+
+/** Choose a value in the open dialog's list. */
+export function pickInDialog(value: string) {
+  const picker = overlays.dialog?.picker
+  if (!picker || !picker.options.some((o) => o.value === value)) return
+  picker.value = value
+  picker.onChange(value)
 }
 
 export function showContextMenu(x: number, y: number, items: MenuItem[]) {

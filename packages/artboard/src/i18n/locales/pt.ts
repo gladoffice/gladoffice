@@ -361,8 +361,6 @@ export default {
   'Try a different keyword or category.': 'Tente outra palavra-chave ou categoria.',
   Size: 'Tamanho',
   Language: 'Idioma',
-  'Photos to add': 'Fotos a adicionar',
-  'None — ready to edit': 'Nenhuma — pronto para editar',
   'See all {templates, plural, one {# template} other {# templates}} ({styles, plural, one {# style} other {# styles}})':
     'Ver {templates, plural, one {# modelo} many {todos os # modelos} other {todos os # modelos}} ({styles, plural, one {# estilo} many {# estilos} other {# estilos}})',
   'See all': 'Ver tudo',
@@ -606,6 +604,7 @@ export default {
     'As paletas trocam as cores de destaque e mantêm os neutros claros e escuros para garantir a legibilidade.',
   Width: 'Largura',
   Style: 'Estilo',
+  'Style|design style': 'Estilo',
   'Decrease font size': 'Diminuir tamanho da fonte',
   'Font size': 'Tamanho da fonte',
   'Increase font size': 'Aumentar tamanho da fonte',

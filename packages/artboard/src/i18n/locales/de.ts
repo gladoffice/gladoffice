@@ -359,8 +359,6 @@ export default {
     'Versuchen Sie es mit einem anderen Suchbegriff oder einer anderen Kategorie.',
   Size: 'Größe',
   Language: 'Sprache',
-  'Photos to add': 'Hinzuzufügende Fotos',
-  'None — ready to edit': 'Keine — sofort bearbeitbar',
   'See all {templates, plural, one {# template} other {# templates}} ({styles, plural, one {# style} other {# styles}})':
     '{templates, plural, one {# Vorlage} other {Alle # Vorlagen}} anzeigen ({styles, plural, one {# Stil} other {# Stile}})',
   'See all': 'Alle anzeigen',
@@ -603,6 +601,7 @@ export default {
     'Paletten tauschen die Akzentfarben aus und behalten helle und dunkle Neutraltöne für die Lesbarkeit bei.',
   Width: 'Breite',
   Style: 'Stil',
+  'Style|design style': 'Stil',
   'Decrease font size': 'Schriftgröße verringern',
   'Font size': 'Schriftgröße',
   'Increase font size': 'Schriftgröße erhöhen',

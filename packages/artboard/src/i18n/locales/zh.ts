@@ -352,8 +352,6 @@ export default {
   'Try a different keyword or category.': '试试其他关键词或类别。',
   Size: '尺寸',
   Language: '语言',
-  'Photos to add': '需添加的照片',
-  'None — ready to edit': '无，可直接编辑',
   'See all {templates, plural, one {# template} other {# templates}} ({styles, plural, one {# style} other {# styles}})':
     '查看全部{templates, plural, other {#个模板}}（{styles, plural, other {#种风格}}）',
   'See all': '查看全部',
@@ -594,6 +592,7 @@ export default {
     '配色方案只替换强调色，深浅中性色保持不变，以保证文字清晰可读。',
   Width: '宽度',
   Style: '样式',
+  'Style|design style': '风格',
   'Decrease font size': '减小字号',
   'Font size': '字号',
   'Increase font size': '增大字号',

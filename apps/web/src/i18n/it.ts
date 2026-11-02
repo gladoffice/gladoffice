@@ -294,6 +294,7 @@ export default {
   footerAbout: 'Informazioni',
   footerLicenses: 'Licenze',
   footerStyles: 'Stili',
+  opensInNewTab: 'si apre in una nuova scheda',
   offlineFiles: 'File offline per i formati meno recenti e il riconoscimento del testo: {size}',
   removeOfflineFiles: 'Rimuovi',
   installApp: 'Installa app',

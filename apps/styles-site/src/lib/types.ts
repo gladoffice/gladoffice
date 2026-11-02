@@ -96,6 +96,10 @@ export interface TemplateCard {
   names: Partial<Record<SiteLang, string>>
   width: number
   height: number
+  /** its own language ('und' or none: language-neutral) */
+  lang?: string
+  /** its place in the catalogue's order, newest first (template-semantics.md, Creation time) */
+  at: number
 }
 
 export interface SiteData {

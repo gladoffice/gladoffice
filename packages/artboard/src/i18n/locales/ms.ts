@@ -356,8 +356,6 @@ export default {
   'Try a different keyword or category.': 'Cuba kata kunci atau kategori lain.',
   Size: 'Saiz',
   Language: 'Bahasa',
-  'Photos to add': 'Foto untuk ditambah',
-  'None — ready to edit': 'Tiada — sedia untuk diedit',
   'See all {templates, plural, one {# template} other {# templates}} ({styles, plural, one {# style} other {# styles}})':
     'Lihat semua {templates, plural, other {# templat}} ({styles, plural, other {# gaya}})',
   'See all': 'Lihat semua',
@@ -600,6 +598,7 @@ export default {
     'Palet menukar warna aksen dan mengekalkan warna neutral cerah dan gelap supaya mudah dibaca.',
   Width: 'Lebar',
   Style: 'Gaya',
+  'Style|design style': 'Gaya',
   'Decrease font size': 'Kecilkan saiz fon',
   'Font size': 'Saiz fon',
   'Increase font size': 'Besarkan saiz fon',

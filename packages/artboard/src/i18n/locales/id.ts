@@ -357,8 +357,6 @@ export default {
   'Try a different keyword or category.': 'Coba kata kunci atau kategori lain.',
   Size: 'Ukuran',
   Language: 'Bahasa',
-  'Photos to add': 'Foto yang perlu ditambahkan',
-  'None — ready to edit': 'Tidak ada — siap diedit',
   'See all {templates, plural, one {# template} other {# templates}} ({styles, plural, one {# style} other {# styles}})':
     'Lihat semua {templates, plural, other {# template}} ({styles, plural, other {# gaya}})',
   'See all': 'Lihat semua',
@@ -601,6 +599,7 @@ export default {
     'Palet mengganti warna aksen dan mempertahankan warna netral terang dan gelap agar tetap terbaca.',
   Width: 'Lebar',
   Style: 'Gaya',
+  'Style|design style': 'Gaya',
   'Decrease font size': 'Perkecil ukuran font',
   'Font size': 'Ukuran font',
   'Increase font size': 'Perbesar ukuran font',

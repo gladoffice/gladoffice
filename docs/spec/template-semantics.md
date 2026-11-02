@@ -685,6 +685,29 @@ Website & App share it.
   The document keeps its size: the template is laid out to fit it, as "Add as new
   pages" does (a website's long pages keep their proportion to the window height).
 
+- **The template's language** (owner request, 2026-11-02): the choices that bring the
+  template's own text in ("Replace the current page", "Add as new pages", "Replace the
+  whole design", and in a deck "Add as new pages" and "Use the template's sample
+  content") come with a Language list right above them, grouped with them under a
+  divider. It is the preview's list (shell.md, Preview language; `templateLanguages`):
+  the template's own language marked "(original)" (both Chinese scripts for a Chinese
+  template), then its translations; it starts where the preview does
+  (`defaultTemplateLanguage`: the interface language when the template has it, else
+  its own). The chosen language decides the text those choices bring in: the template
+  is loaded in it (`fetchTemplate`, cached like the tiles') before it is applied. The
+  choices that keep the user's content ("Apply to every page/slide", "Apply to this
+  page/slide") take only the design, so no language control sits with them, and none
+  is drawn above them: nobody should think it changes their own text. A template in one
+  language shows that language as plain text in the same place; a template whose
+  language is unknown (`und`) with no translations shows nothing. An empty document,
+  which takes the template whole without asking, takes it in the panel's language, as
+  the tile shows it. Tests: `the Use this template dialog offers the template's
+languages above the choices that bring its text in`, `a template in one language
+names it without a list`, `applies the template in the chosen language`
+  (`packages/artboard/src/components/panels/templates.test.ts`), `Replace the whole
+design brings the template's text in the chosen language` (E2E,
+  `e2e/web/apply-template-language.spec.ts`).
+
 - **The template's style** (owner decision, 2026-10-25): applying to every page (or
   slide) keeping content makes the template the document's design, the same way as the
   AI tool `apply_template` and the CLI's `design apply-template` ([ai.md](ai.md),

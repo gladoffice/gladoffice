@@ -1473,6 +1473,17 @@ inflation. Internal DTD declarations and nonstandard XML entities are refused.
   `overfull measure lengthened …`), as MuseScore plays its irregular measures, so no
   note is cut or dropped. Cue notes become ordinary notes (reported). Multiple-rest
   layout is ignored when underlying measures exist; absent measures are reported.
+- **Mark placeholders** (owner report, 2026-11-02: the Emperor Quartet's turns sounded
+  as extra notes). A pitched note drawn without a notehead (`<notehead>none</notehead>`)
+  whose pitch already sounds in another voice of its staff at its onset only places a
+  mark there, as OpenScore writes a turn between two notes: it is silent (a rest of its
+  voice) and its ornament goes to the sounding note, a turn as a delayed turn and an
+  inverted turn as a delayed inverted turn (other ornaments as they are, unless the
+  note has one), reported as `placeholder note without a notehead silenced; its
+  ornament moved to the sounding note`. A voice other than 1 that held such a
+  placeholder and otherwise only rests the source does not print (`print-object="no"`)
+  and gaps is left out of that bar. A notehead-less note with nothing sounding under it
+  still plays.
 - **Percussion.** Each unpitched instrument written on a staff becomes its own notes
   track (named `<staff track> <instrument-name>` when the staff has several), as the
   kit's drums are separate tracks: its notes take the instrument's General MIDI key
@@ -1486,7 +1497,11 @@ inflation. Internal DTD declarations and nonstandard XML entities are refused.
 - First key/time/tempo establishes global values. Later changes are bar fields;
   a mid-bar tempo becomes `tempoAt` at its tick (rounded to a whole tick, reported
   only when it moves); mid-bar key and time changes move to the next bar (reported). Conflicting part-local changes
-  use the first part's value (reported). Implicit short measures become partial bars.
+  use the first part's value (reported). Implicit short measures become partial bars,
+  and so does a measure that ends early in every part (each part's notes, rests and
+  forwards stop before its time signature: MuseScore writes the end of a theme whose
+  next variation starts with a pickup so, and plays it short), at the longest part's
+  length, without a report.
 - Words containing "cresc." / "crescendo" or "dim." / "dimin." / "decresc." (as in
   "molto cresc.", "[dim.]") become `hairpin` cresc/dim with `hairpinText` keeping the
   words; dashes that start with them set `dashes`, and their stop is a hairpin `end`
@@ -3040,6 +3055,8 @@ Decided by the owner, not built yet:
 - `musicxml keeps more than four voices per staff and numbers voices per measure`
 - `musicxml imports unpitched percussion as drum tracks with General MIDI keys`
 - `musicxml lengthens an overfull measure instead of dropping notes`
+- `musicxml silences a notehead-less placeholder and gives its turn to the sounding note`
+- `musicxml keeps a measure that ends early in every part short`
 - `musicxml completes cross-staff tuplets with rests`
 - `musicxml keeps arpeggios, staccatissimo, marcato and chord-member velocities`
 - `musicxml applies the pedal to every staff at its exact time and merges stop-start into change`

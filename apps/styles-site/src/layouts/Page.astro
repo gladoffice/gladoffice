@@ -1,12 +1,13 @@
 ---
 // SPDX-License-Identifier: Apache-2.0
 // Every page of the style site (docs/spec/styles-site.md, Pages): head, the main site's top
-// bar with the style site's section and search, footer.
+// bar with the style site's section and search, the main site's footer.
 import '../styles/site.css'
 // the main site's chrome, after the site's own rules (docs/spec/styles-site.md, Top bar)
 import '../../../web/src/topbar.css'
 import '../../../web/src/dialog.css'
 import '../../../web/site/chrome.css'
+import '../../../web/src/site-footer.css'
 import Search from '../components/Search.svelte'
 import {
   CHROME,
@@ -167,9 +168,7 @@ const canonical = absolute(pathIn(lang))
     <main id="content">
       <slot />
     </main>
-    <footer class="foot">
-      <p>{s.footerNote}</p>
-    </footer>
+    <Fragment set:html={chrome.footer} />
     <Fragment set:html={chrome.about} />
     <Fragment set:html={chrome.hint} />
     <script is:inline set:html={CHROME.script} />

@@ -355,8 +355,6 @@ export default {
   'Try a different keyword or category.': 'נסה מילת מפתח או קטגוריה אחרת.',
   Size: 'גודל',
   Language: 'שפה',
-  'Photos to add': 'תמונות להוספה',
-  'None — ready to edit': 'אין — מוכן לעריכה',
   'See all {templates, plural, one {# template} other {# templates}} ({styles, plural, one {# style} other {# styles}})':
     'הצג הכול: {templates, plural, one {# תבנית} two {# תבניות} other {# תבניות}} ({styles, plural, one {# סגנון} two {# סגנונות} other {# סגנונות}})',
   'See all': 'הצג הכול',
@@ -598,6 +596,7 @@ export default {
     'הפלטות מחליפות את צבעי הדגש ושומרות על גוני ניטרל בהירים וכהים לקריאות.',
   Width: 'רוחב',
   Style: 'סגנון',
+  'Style|design style': 'סגנון',
   'Decrease font size': 'הקטנת גודל הגופן',
   'Font size': 'גודל הגופן',
   'Increase font size': 'הגדלת גודל הגופן',

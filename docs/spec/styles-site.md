@@ -99,13 +99,15 @@ same-site`, `Cache-Control: no-cache`): the pages leave no room under the 20,000
 - **URLs.** Everything under `/styles/`: English at its root, every other language under
   its code: `/styles/` and `/styles/<style-id>` (`index.html`, `<style-id>.html`),
   `/styles/zh/`, `/styles/zh/<style-id>`, `/styles/zh-TW/…`; the home's further pages are
-  `/styles/page/<n>`, `/styles/zh/page/<n>`… (Home, below); a sub-category's page
+  `/styles/page/<n>`, `/styles/zh/page/<n>`… (Home, below); a family's page
+  `/styles/c/<family>` and its further pages `/styles/c/<family>/page/<n>` (Family page,
+  below; `c/<family>.html`, so it is served without a redirect); a sub-category's page
   `/styles/c/<family>/<sub>`, `/styles/zh/c/<family>/<sub>`… (Sub-category page, below), `c/`
   so no style id can take the name; the browser's and search's
   indexes `/styles/browse-<lang>.json` and `/styles/search-<lang>.json`, the style sheets
   `/styles/_astro/…` and `/styles/f/<font>.css`. Every path the site builds comes from one
   module, `apps/styles-site/src/lib/urls.ts` (`SITE_BASE = '/styles/'`, `site`, `langRoot`,
-  `pagePath`, `listPath`, `subPath`, `browseUrl`, `familyLink`, `facetLink`) and Astro's `base`.
+  `pagePath`, `listPath`, `familyPath`, `subPath`, `browseUrl`, `familyLink`, `facetLink`) and Astro's `base`.
   Cloudflare Pages serves `<id>.html` at `/<id>`; elsewhere add the extension
   (`apps/styles-site/STATIC-HOSTING.md`). A `404.html` per language (`/styles/404.html`,
   `/styles/zh/404.html`…) answers a missing path under `/styles/`.
@@ -206,6 +208,16 @@ and sharing data of Search engines, below.
     language list, search results) on the style's `ground` with its `text`. Every other page
     keeps the neutral GladOffice bar without JavaScript and wears the occasion's style with it
     (Today's style).
+- **Footer** (owner decision, 2026-11-02). Every page, 404 included, ends with the main
+  site's footer (shell.md, Site footer): the GladOffice logo with its wordmark (to the main
+  site's home, `/`), Styles (`aria-current="page"` on every page of the style site), About,
+  Privacy, Licenses and GitHub, with the same labels and addresses as the static pages in
+  the page language (Portuguese and Italian take the link labels as the top bar does). It
+  is rendered with the top bar by `siteChrome` into `.cache/chrome.json` and placed by
+  `src/layouts/Page.astro` after `<main>`; its CSS is the app's `site-footer.css`. It
+  wears the page's colours as the top bar does: the style's text and muted colours on a
+  style page, the occasion's under Today's style (its links in the shape language's link
+  manner), the neutral GladOffice look otherwise. The style site has no footer of its own.
 - **Home** (`/styles/`, `/styles/zh/`…), full width (no max-width; the side gutters only).
   Read without JavaScript it wears the neutral GladOffice look (`packages/ui/src/tokens.css`);
   with JavaScript it wears today's style (Today's style, below). There is
@@ -218,6 +230,18 @@ and sharing data of Search engines, below.
   the results column. The search box has a magnifier at its start (its end in a
   right-to-left language), decorative only (`aria-hidden`, no pointer events; the search runs
   as the visitor types), in the field's muted colour.
+- **Family page** (owner decision, 2026-11-02; `/styles/c/<family>`, one per family of the
+  taxonomy that has styles, 13, in every language). Home's browser and layout opened on that
+  family: the family current in the sidebar with its sub-categories expanded (the accordion),
+  its styles in the default order, 48 to a page, its further pages
+  `/styles/c/<family>/page/<n>` with their own pager. Above the browser a compact head, the
+  family's name as the page's `h1` ("page n of m" under it from page 2). Title "<family> ·
+  GladOffice" ("<family> · page n of m · GladOffice" from page 2), description
+  `familyDescription`. Its other filters narrow it in place (`/styles/c/<family>?era=…`);
+  choosing a sub-category, another family or All styles opens that page. Every family link
+  (the sidebar's tabs, the breadcrumbs of style and sub-category pages, the Family field) is
+  `familyLink`, this page, so it lists the family's styles without JavaScript too; an older
+  address with `family=` in the query opens it.
 - **Sub-category page** (owner decision, 2026-11-01; `/styles/c/<family>/<sub>`, one per
   sub-category of `packages/stylepick/data/taxonomy.json` that has styles, 83, in every
   language). Home's browser and layout (Browsing the styles) opened on that sub-category: its
@@ -227,7 +251,7 @@ and sharing data of Search engines, below.
   style page), then the sub-category's name as the page's `h1`. Title "<sub-category> · <family> · GladOffice", description
   `subcategoryDescription`. Its other filters (era, use…) narrow it in place with the
   address `/styles/c/<family>/<sub>?era=…`; choosing another sub-category opens that one's
-  page, and another family or Clear filters opens Home with it (a page per sub-category,
+  page, another family its page and Clear filters Home (a page per sub-category,
   so its heading, title and canonical are always its own). Read without JavaScript: the
   family tabs, the family's sub-categories as a row of links, the sub-category's styles.
 - **Calendar** (`/styles/calendar`, `/styles/zh/calendar`…; Today's style, The calendar).
@@ -252,19 +276,35 @@ and sharing data of Search engines, below.
     with a new, unsaved blank document of that format dressed in the style: its palette,
     fonts, texture and ornaments, no AI (shell.md, Deep links:
     `/new?format=<format>&style=<id>&lang=<page lang>`, same origin; editors.md, Start blank
-    in a style). The formats are those the app can start blank (`BLANK_FORMATS`,
-    `apps/web/src/blank-formats.ts`): presentation, website, poster, social post, document,
-    flyer, story, invitation and mobile app, each labelled by its name (`formatPresentation`…),
-    ordered by the style's uses (`formatsFor`, `apps/styles-site/src/lib/formats.ts`: each use
-    ranks the nine formats, `FORMATS_BY_USE`; a format scores its rank's points in each of the
-    style's uses, the first use weighing most; ties and a style without uses keep the app's
-    order). Each button's accessible name and tooltip say it in full, "Start a new poster in
+    in a style). Twelve formats, the same in the same order on every style page (owner
+    decision, 2026-11-02; `FORMATS`, `apps/styles-site/src/lib/formats.ts`, ids of the app's
+    `BLANK_FORMATS` and the categories of Home's strip): presentation, website, mobile app,
+    flyer, résumé, invitation, infographic, poster, business card, certificate, social post
+    and story, each labelled by its name (`formatPresentation`…; the app's own names of its
+    template categories). Each button's accessible name and tooltip say it in full, "Start a new poster in
     <style> in GladOffice" (`startPoster`…, `{style}` the style's name in the page language),
     with "(opens in a new tab)" for screen readers. The buttons wrap, take the style's colours
     and radius, and fill with the text colour on hover.
     
     
 
+  - _Anchors_ (owner decision, 2026-11-02). The section headings carry short ids, without a
+    `-heading` suffix, so a link can point at them: `#in-gladoffice`, `#templates`,
+    `#start-blank`, `#prompt`, `#similar` (each `aria-labelledby` names them); no id repeats on
+    a page.
+  - _Grouped by category_ (owner decision, 2026-11-02). A style with more than ten templates
+    shows them in groups, one per category (`templateGroups`,
+    `apps/styles-site/src/lib/template-groups.ts`): an `h4` with the category's name (as the
+    app's gallery names it) and its count, the groups by count, most first, ties by category
+    id. A group shows ten templates at most, in the app gallery's default order for the page's
+    language (`rankByLanguage`, `packages/artboard/src/utils/lang.ts`): templates whose own
+    language is the page's (its base subtag: zh-TW reads zh) first, then language-neutral ones
+    (no language or `und`), then the rest, each tier in the catalogue's order (newest first,
+    ties by file name; template-semantics.md, Creation time, Order). A group with more ends
+    with a link "See all <n> <category> templates" (`seeAllTemplates`) to the app's gallery
+    with the style and the category, `/?lang=<page lang>#/templates?category=<id>&style=<id>`
+    (`encodeGalleryFilters`, shell.md, Gallery addresses), a plain link in the same tab. A
+    style with ten or fewer keeps one list, by category and name. The thumbnails load lazily.
   - _Template cards_ (owner decision, 2026-10-31). Each card shows its thumbnail, its name in
     the page's language when it has one, and its category. The whole card is one link to the
     template's preview in the app, `/?lang=<page lang>#/templates/<id>` (title "Preview this
@@ -279,13 +319,17 @@ and sharing data of Search engines, below.
     (`aria-current="page"`), split by "›". The last item is for screen readers only: the
     style's name is the heading right under the trail, so it is not shown twice. The JSON-LD's `BreadcrumbList` says the same with
     the styles home first (Search engines).
+    The trail sits above the name (a huge name's glyphs, set tighter than their line, never
+    cover its links, which stay clickable at every width) and both its links read alike. Where
+    the name stands on a picture or a coloured band (the poster, panels and collage
+    compositions) the trail is on a small plate of the page's ground in its text colour, so it
+    reads at 4.5:1 or more whatever is behind it (owner, 2026-11-02).
   - _Facts are filters_ (owner decision, 2026-10-31). The family, the sub-category, each era
     and each use the page names is a link to Home in the page's language with that filter
-    in the address (`familyLink`, `facetLink`: `/styles/?era=1920s`, `/styles/zh/?use=culture-arts`); a
-    list (two uses) has one link per value. A family link goes to Home with the family's
-    filter (`/styles/?family=painting`; the families mix in the default order, so no static
-    page holds one family, and without JavaScript it shows Home); a sub-category link goes to
-    its page (`/styles/c/painting/oil`).
+    in the address (`facetLink`: `/styles/?era=1920s`, `/styles/zh/?use=culture-arts`); a
+    list (two uses) has one link per value. A family link goes to the family's page
+    (`familyLink`, `/styles/c/painting`; Family page, owner decision 2026-11-02); a
+    sub-category link goes to its page (`/styles/c/painting/oil`).
     The Family field (owner decision, 2026-11-01) names "family › sub-category", both links, for
     every place the style has in the taxonomy; each style has exactly one (stylepick.md,
     Taxonomy), so it names one pair.
@@ -341,17 +385,18 @@ style picker (editors.md, Style picker), with the same filters and the same name
   when the address holds a query); hits come best first, without family headings.
 - **Pages.** 48 styles to a page, in the default order (owner decision, 2026-11-02): by the
   number of templates in the style, most first; ties by id, A to Z (`orderStyles`,
-  `apps/styles-site/src/lib/order.ts`), the same in every language. Home, its family view
-  (Home with a family chosen) and the sub-category pages list them so, the static (no-JS)
+  `apps/styles-site/src/lib/order.ts`), the same in every language. Home, the family pages
+  and the sub-category pages list them so, the static (no-JS)
   pages as the browser; the list has no family headings (the families mix in this order).
   A pager (Previous, page numbers, Next) under the list; changing a filter or the query goes
   back to page 1.
 - **The address.** Every filter has its own query parameter, by stable id, never a label:
-  `q`, `family`, `era`, `region`, `use`, `complexity`
-  (1–5), `mood` (`boldness:2,luminance:-1`) and `page` (from 2); a sub-category is its page's
-  path (`/c/<family>/<sub>?era=…`). Unfiltered, page n's
-  address is the static page itself (`/page/<n>`). An older address with `family=…&sub=…` in
-  the query opens that sub-category's page. Each change pushes a history entry, Back
+  `q`, `era`, `region`, `use`, `complexity`
+  (1–5), `mood` (`boldness:2,luminance:-1`) and `page` (from 2); a family and a sub-category
+  are their page's path (`/c/<family>?era=…`, `/c/<family>/<sub>?era=…`). With nothing else
+  chosen, page n's address is the static page itself (`/page/<n>`, `/c/<family>/page/<n>`).
+  An older address with `family=…` (and `sub=…`) in the query opens that family's (or
+  sub-category's) page. Each change pushes a history entry, Back
   and Forward restore the state, and an address opened directly or shared opens with its
   filters selected (on a phone, with the filter panel open).
 - **Index.** The browser reads `browse-<lang>.json` (one row per style in the static order:
@@ -795,7 +840,7 @@ Owner decision, 2026-10-31 (architecture.md, Site metadata):
 - **Sitemaps.** `/sitemap.xml` is a sitemap index: `sitemap-app.xml` (the app, About,
   Privacy, Licences & credits and the connector page in every page language) and one
   sitemap per style-site language, `sitemap-styles-<lang>.xml`: that language's home, its
-  static list pages, the calendar, its sub-category pages and every style page, each URL with its `hreflang` alternates in the
+  static list pages, the calendar, its family pages (each of their pages), its sub-category pages and every style page, each URL with its `hreflang` alternates in the
   ten languages and `x-default` (English). One file per language keeps each one small and
   easy to read (about 1,210 URLs; the limits are 50,000 URLs and 50 MB a file, which the
   build tests check). `robots.txt` names only `/sitemap.xml` and disallows nothing under
@@ -813,8 +858,8 @@ Owner decision, 2026-10-31 (architecture.md, Site metadata):
   renders; cards and names in `src/lib/share.mjs`): a style page's shows the style's landscape
   (else its first picture) on the right and, on its light ground at the left, the GladOffice
   logo and the style's name in its display face and text colour over a rule in its primary
-  colour; Home's (its further pages name it too), a sub-category's and the calendar's show
-  their title (`homeTitle`, the sub-category's name, `calendarTitle`) with the logo on the
+  colour; Home's (its further pages name it too), a family's (the same), a sub-category's and
+  the calendar's show their title (`homeTitle`, the family's or the sub-category's name, `calendarTitle`) with the logo on the
   brand's paper beside a mosaic of the still lifes of their first six styles in the default
   order. Text a face lacks falls back to Noto Sans, or its SC, TC, JP or KR cut for those
   languages, from the repository's font files; the colours of the logo and the lists are the
@@ -831,7 +876,8 @@ Owner decision, 2026-10-31 (architecture.md, Site metadata):
   policy's `script-src` is unchanged). A style page: a `DefinedTerm` (the style as a term of
   the GladOffice styles set: `name` in the page language, `alternateName` the other names,
   `description`, `url`, `inLanguage`, `image` the still life, `inDefinedTermSet` the styles
-  home) and a `BreadcrumbList` Styles › family › sub-category › style. A sub-category page: a
+  home) and a `BreadcrumbList` Styles › family › sub-category › style. A family page: a
+  `CollectionPage` of that page's styles and a `BreadcrumbList` Styles › family. A sub-category page: a
   `CollectionPage` of its styles and a `BreadcrumbList` Styles › family › sub-category. Home and each list page: a
   `CollectionPage` (`isPartOf` the GladOffice web site) whose `mainEntity` is an `ItemList`
   of that page's styles in order, each with its `url`. `<` is escaped in the JSON so no
@@ -864,6 +910,7 @@ Build (`apps/styles-site/tests/build.test.ts`, against a built `dist-styles/`):
 - `Home, its pages, the sub-category pages and the browse index list the styles by number of templates, most first, ties by id`
 - `every page wears the main site's top bar with the Styles link current`
 - `the logo, a slash and Styles are one link to the style home in every language`
+- `every page ends with the main site's footer with the Styles link current`
 - `the sitemaps list every page with its alternates, within the sitemap limits`
 - `every sub-category has a page in every language, listing its styles`
 - `every page has its sharing data and JSON-LD`
@@ -986,8 +1033,13 @@ port 4263 at `/styles/`):
 - `the chevron opens and closes a family from the keyboard, and the choice holds across pages`
 - `on a phone the chosen family's sub-categories are a row of chips`
 - `a sub-category page lists its styles under its breadcrumb and heading`
+- `a family page lists its styles without JavaScript, and the style page's family crumb opens it`
+- `the crumbs over a style page's hero are on top at their centre and read at 4.5:1`
 - `a style page has a breadcrumb and names its family and sub-category`
 - `a style page notes that its defaults and its templates can be changed`
+- `Start blank → business card opens a blank business card in the style`
+- `more than ten templates come by category, ten at most each, with See all in the gallery`
+- Build: `the headings have short anchors, and no id repeats on a page`
 - `Start blank → poster opens a blank poster in the style's palette and fonts`
 - `a style page shows its prompt, copies it, and links similar styles`
 - `Home wears today's style before the first paint, with the occasion status and its menu`

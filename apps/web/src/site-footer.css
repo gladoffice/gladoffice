@@ -1,0 +1,100 @@
+/* SPDX-License-Identifier: Apache-2.0 */
+/* The site footer (docs/spec/shell.md, Site footer) on Home, the static pages and the style
+   site, after the tokens and the top bar (whose logo colours and smile animation it reuses).
+   Theme tokens only; each site sets its own margins around it. */
+.site-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 20px;
+  padding: 24px 16px;
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--text-secondary);
+  text-align: center;
+}
+.site-footer-brand {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+  border-radius: 8px;
+  color: var(--text);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+.site-footer-brand:hover {
+  background: var(--hover);
+}
+.site-footer-brand .gladoffice-logo {
+  display: block;
+  height: 22px;
+  width: auto;
+}
+.site-footer-brand:hover .gladoffice-logo-smile {
+  stroke-dasharray: 1;
+  animation: gladoffice-smile-draw 0.55s cubic-bezier(0.3, 0.7, 0.3, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-footer-brand:hover .gladoffice-logo-smile {
+    animation: none;
+  }
+}
+.site-footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.site-footer-links li,
+.site-footer-links li + li {
+  margin: 0;
+}
+.site-footer-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 8px;
+  border-radius: 6px;
+  color: var(--text-secondary);
+  text-decoration: none;
+  cursor: pointer;
+}
+.site-footer-links a:hover {
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.site-footer-links a[aria-current='page'] {
+  color: var(--text);
+  font-weight: 600;
+}
+.site-footer a:focus-visible {
+  outline: 2px solid var(--color-border-brand);
+  outline-offset: 2px;
+}
+/* touch screens: every link a 44 px target */
+@media (pointer: coarse) {
+  .site-footer-brand,
+  .site-footer-links a {
+    min-width: 44px;
+    min-height: 44px;
+    justify-content: center;
+  }
+}
+.site-footer-hint {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

@@ -357,8 +357,6 @@ export default {
   'Try a different keyword or category.': 'Hãy thử từ khóa hoặc danh mục khác.',
   Size: 'Kích thước',
   Language: 'Ngôn ngữ',
-  'Photos to add': 'Ảnh cần thêm',
-  'None — ready to edit': 'Không — sẵn sàng chỉnh sửa',
   'See all {templates, plural, one {# template} other {# templates}} ({styles, plural, one {# style} other {# styles}})':
     'Xem tất cả {templates, plural, other {# mẫu}} ({styles, plural, other {# phong cách}})',
   'See all': 'Xem tất cả',
@@ -600,6 +598,7 @@ export default {
     'Bảng màu thay các màu nhấn và giữ các màu trung tính sáng và tối để dễ đọc.',
   Width: 'Chiều rộng',
   Style: 'Kiểu',
+  'Style|design style': 'Phong cách',
   'Decrease font size': 'Giảm cỡ chữ',
   'Font size': 'Cỡ chữ',
   'Increase font size': 'Tăng cỡ chữ',

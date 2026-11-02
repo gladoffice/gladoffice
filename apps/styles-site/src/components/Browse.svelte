@@ -4,9 +4,9 @@
   // filters and pages over `browse-<lang>.json`, the view in the address. It is drawn on the
   // server in its final layout, with the page's static list (`children`) as its results, so the
   // first paint is the page's final layout; once its index has loaded it draws the results of
-  // any other view itself. A sub-category
-  // has a page of its own: a view of another one (or none, from a sub-category's page) opens
-  // that page instead of changing this one (Sub-category page).
+  // any other view itself. A family and a
+  // sub-category have a page of their own: a view of another one (or none, from such a page)
+  // opens that page instead of changing this one (Family page, Sub-category page).
   import { onMount, untrack, type Snippet } from 'svelte'
   import type { OccasionLinks, OccasionStrings } from '../lib/occasion.svelte'
   import OccasionMenu from './OccasionMenu.svelte'
@@ -47,9 +47,9 @@
     index: string
     search: string
     pictureSites: string[]
-    /** the sub-category this page is (`<family>/<sub>`), or '' for Home */
+    /** the family or sub-category this page is (`<family>`, `<family>/<sub>`), or '' for Home */
     subPage: string
-    /** Home's page this is (1 on a sub-category's page) */
+    /** Home's or the family's page this is (1 on a sub-category's page) */
     page: number
     /** each `<family>/<sub>`'s count of styles: the sidebar before the index has loaded */
     tally: Record<string, number>
@@ -113,7 +113,8 @@
   /** the view of this static page, as the server drew it */
   const own = untrack((): BrowseState => {
     const [family, sub] = subPage.split('/')
-    return family && sub ? { family, sub, page: 1 } : { page: staticPage }
+    if (family && sub) return { family, sub, page: 1 }
+    return family ? { family, page: staticPage } : { page: staticPage }
   })
   let view = $state<BrowseState>({ ...own })
   let panelOpen = $state(false)
@@ -183,7 +184,15 @@
       .length + AXES.filter((a) => view.mood?.[a]).length,
   )
   /** before the index has loaded: the static list's count */
-  const listed = $derived(ready ? matched.length : subPage ? (tallied.get(subPage) ?? 0) : total)
+  const listed = $derived(
+    ready
+      ? matched.length
+      : subPage.includes('/')
+        ? (tallied.get(subPage) ?? 0)
+        : subPage
+          ? (counts.get(subPage) ?? 0)
+          : total,
+  )
   const resultCount = $derived(
     fill(
       new Intl.PluralRules(lang).select(listed) === 'one'
@@ -211,7 +220,7 @@
   /** a new view: page 1 unless only the page changed; one history entry per change */
   function go(next: BrowseState, options: { push?: boolean; scroll?: boolean } = {}) {
     const url = browseUrl(lang, next)
-    // another sub-category, or none from a sub-category's page: that page
+    // another family or sub-category, or none from such a page: that page
     if (pageKey(next) !== subPage) return location.assign(url)
     view = next
     if (next.q) loadSearch()
@@ -243,7 +252,7 @@
   onMount(() => {
     const first = fromAddress()
     openChoices = chooseOpen(readOpen(session), first.family)
-    // an older address with a sub-category in the query: its page
+    // an older address with a family or a sub-category in the query: its page
     if (pageKey(first) !== subPage) return location.replace(browseUrl(lang, first))
     // an address with filters opens the panel on a phone, and loses the static page's anchor
     panelOpen = active > 0
@@ -281,7 +290,7 @@
     }
   })
 
-  // a family links Home with its filter (`familyLink`)
+  // a family links its page (`familyLink`)
   const tabHref = (id?: string) => browseUrl(lang, { family: id, page: 1 })
   const subHref = (family: string, sub: string) =>
     browseUrl(lang, { ...view, family, sub, page: 1 })

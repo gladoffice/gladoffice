@@ -358,8 +358,6 @@ export default {
   'Try a different keyword or category.': 'Zkuste jiné klíčové slovo nebo kategorii.',
   Size: 'Velikost',
   Language: 'Jazyk',
-  'Photos to add': 'Fotografie k přidání',
-  'None — ready to edit': 'Žádné — připraveno k úpravám',
   'See all {templates, plural, one {# template} other {# templates}} ({styles, plural, one {# style} other {# styles}})':
     'Zobrazit vše: {templates, plural, one {# šablona} few {# šablony} many {# šablony} other {# šablon}} ({styles, plural, one {# styl} few {# styly} many {# stylu} other {# stylů}})',
   'See all': 'Zobrazit vše',
@@ -601,6 +599,7 @@ export default {
     'Palety vymění zvýrazňovací barvy a kvůli čitelnosti ponechají světlé a tmavé neutrální odstíny.',
   Width: 'Šířka',
   Style: 'Styl',
+  'Style|design style': 'Styl',
   'Decrease font size': 'Zmenšit písmo',
   'Font size': 'Velikost písma',
   'Increase font size': 'Zvětšit písmo',

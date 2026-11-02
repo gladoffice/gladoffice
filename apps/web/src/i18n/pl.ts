@@ -292,6 +292,7 @@ export default {
   footerAbout: 'O aplikacji',
   footerLicenses: 'Licencje',
   footerStyles: 'Style',
+  opensInNewTab: 'otwiera się w nowej karcie',
   offlineFiles: 'Pliki offline do obsługi starszych formatów i rozpoznawania tekstu: {size}',
   removeOfflineFiles: 'Usuń',
   installApp: 'Zainstaluj aplikację',

@@ -32,6 +32,8 @@ import {
   browseUrl,
   facetLink,
   familyLink,
+  familyPath,
+  pageKey,
   langRoot,
   listPath,
   pageCount,
@@ -238,7 +240,7 @@ describe('the address', () => {
     }
     const url = browseUrl('zh', state)
     expect(url).toBe(
-      '/styles/zh/?q=ink+wash&family=painting&era=1920s&region=030&use=culture-arts&complexity=3&mood=luminance:-1,boldness:2&page=2',
+      '/styles/zh/c/painting?q=ink+wash&era=1920s&region=030&use=culture-arts&complexity=3&mood=luminance:-1,boldness:2&page=2',
     )
     const [path, search] = url.split('?')
     expect(readBrowse(path!, `?${search}`)).toEqual({
@@ -259,6 +261,27 @@ describe('the address', () => {
     expect(readBrowse('/styles/', '?complexity=9&mood=boldness:7,nope:1&page=x&sub=oil')).toEqual({
       page: 1,
     })
+  })
+
+  it("a family's address is its page, its further pages under it, the other filters in the query", () => {
+    expect(familyPath('en', 'painting')).toBe('/styles/c/painting')
+    expect(familyPath('zh', 'painting', 3)).toBe('/styles/zh/c/painting/page/3')
+    expect(browseUrl('en', { family: 'painting', page: 1 })).toBe('/styles/c/painting')
+    expect(browseUrl('en', { family: 'painting', page: 2 })).toBe('/styles/c/painting/page/2')
+    expect(readBrowse('/styles/c/painting', '')).toEqual({ family: 'painting', page: 1 })
+    expect(readBrowse('/styles/ja/c/painting/page/2', '')).toEqual({ family: 'painting', page: 2 })
+    // a page segment is never read as a sub-category
+    expect(readBrowse('/styles/c/painting/page/2', '').sub).toBeUndefined()
+    const state: BrowseState = { family: 'painting', era: '1920s', page: 2 }
+    const url = browseUrl('fr', state)
+    expect(url).toBe('/styles/fr/c/painting?era=1920s&page=2')
+    const [path, search] = url.split('?')
+    expect(readBrowse(path!, `?${search}`)).toEqual(state)
+    // an older address with the family in the query reads the same (the browser opens its page)
+    expect(readBrowse('/styles/', '?family=painting')).toEqual({ family: 'painting', page: 1 })
+    expect(pageKey({ family: 'painting', page: 3 })).toBe('painting')
+    expect(pageKey({ family: 'painting', sub: 'oil', page: 1 })).toBe('painting/oil')
+    expect(pageKey({ era: '1920s', page: 1 })).toBe('')
   })
 
   it("a sub-category's address is its page, with the other filters in the query", () => {
@@ -306,8 +329,8 @@ describe('the address', () => {
     expect(langRoot('en')).toBe('/styles/')
     expect(pagePath('ja', 'woodcut')).toBe('/styles/ja/woodcut')
     expect(listPath('ko', 2)).toBe('/styles/ko/page/2')
-    expect(familyLink('en', 'painting')).toBe('/styles/?family=painting')
-    expect(familyLink('zh', 'painting')).toBe('/styles/zh/?family=painting')
+    expect(familyLink('en', 'painting')).toBe('/styles/c/painting')
+    expect(familyLink('zh', 'painting')).toBe('/styles/zh/c/painting')
     expect(subPath('ja', 'painting', 'oil')).toBe('/styles/ja/c/painting/oil')
     expect(facetLink('zh', 'use', 'culture-arts')).toBe('/styles/zh/?use=culture-arts')
     expect(facetLink('en', 'era', '1920s')).toBe('/styles/?era=1920s')

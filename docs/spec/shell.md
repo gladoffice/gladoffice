@@ -210,6 +210,50 @@ in a circle`, `with reduced motion the theme switches without a transition`
     (`e2e/web/theme.spec.ts`); `the reveal circle reaches the farthest corner`
     (`apps/web/tests/theme-reveal.test.ts`).
 
+## Site footer
+
+One footer (owner decision, 2026-11-02) ends the app's Home panel, every static site page
+(About, Privacy, Licences & credits, Connector, 404; site-pages.md) and every style-site page
+(styles-site.md). It is one component, `SiteFooter.svelte`, with its links built by one
+function (`siteFooterLinks`, `apps/web/src/site-footer.ts`) and its CSS in one file
+(`apps/web/src/site-footer.css`). Home renders it in the app; the static pages and the style
+site take its server render from the static pages' renderer (`apps/web/config/site-pages.ts`;
+the style site through `siteChrome`, like its top bar).
+
+- **Content, in this order:** the GladOffice logo with its wordmark, a link to the main
+  site's home (`/`; the main site's home has no per-language address), named by the shell's
+  `brandHome` ("GladOffice home"); then **Styles** (the style site's home in the page
+  language, `/styles/<lang>/`), **About**, **Privacy**, **Licenses** (the short label of the
+  top bar, the page itself keeps its title Licences & credits) and last **GitHub**
+  (`https://github.com/gladoffice/gladoffice`, never translated).
+- **Labels** are the top bar's: the static pages' `navStyles`, `navAbout`, `navPrivacy` and
+  `navLicenses` in the page language; in the app the shell's `footerStyles`, `footerAbout`,
+  `privacyLink` and `footerLicenses`, which equal them in every language.
+- **Addresses** follow the top bar's: relative on the static pages (with `data-file-href` for
+  `file://` previews), from the site root on 404 and on the style site, and in the app the
+  page in the interface language, or the English page when the site has none in it.
+- **New tabs.** GitHub is external: `target="_blank" rel="noopener noreferrer"`, described
+  by the footer's own visually hidden "opens in a new tab" (`opensInNewTab`; the static
+  pages' label, the shell's key of the same name). In the app every footer link opens in a
+  new tab (so open documents stay) and carries the same hint; the logo stays in the app.
+- **Current page.** The link to the page shown has `aria-current="page"`: the logo on Home,
+  About, Privacy or Licenses on their page, Styles on every style-site page; none on
+  Connector and 404.
+- **Look.** Theme tokens only, in both themes; a centred row that wraps, the logo first
+  (mirrored order in right-to-left languages); links in the secondary text colour, the
+  current one in the text colour, an underline on hover; the logo's smile redraws on hover
+  as in the top bar; a focus ring on every link; a pointer cursor; tap targets at least
+  44 px on touch screens (`pointer: coarse`); no sideways scroll at 320 px (280 px best
+  effort). On the style site it reads the page's colours (the style's on a style page, the
+  occasion's under Today's style; styles-site.md).
+- Acceptance: `the site footer lists the logo, Styles, About, Privacy, Licenses and GitHub
+in that order` (`apps/web/tests/site-footer.test.ts`),
+  `Home's footer is the site footer with every link in a new tab`
+  (`apps/web/tests/components/home.test.ts`), `the static pages and the style site share
+one footer with the same links in every language` (`apps/web/tests/site-pages.test.ts`),
+  `the site footer is the same on Home, About and a style page, and GitHub opens in a new
+tab` (`e2e/web/site-pages.spec.ts`).
+
 ## Home
 
 - **Layout.** Content keeps to a centred column (at most 1372 px wide). The create cards
@@ -766,6 +810,24 @@ from the address and reports changes`, `the tag filter shows as a removable chip
       `the gallery category lists are links to their filtered addresses`
       (`packages/artboard/src/gallery/filters.test.ts`).
 
+    - **Preview facts** (owner decision, 2026-11-02). A preview's facts are Size, Pages,
+      Language (when the template has one) and **Uses**: the template's use cases (`uses`,
+      template-semantics.md, Uses), at most four in the template's own order, under the Use
+      filter's label (`Use|what a template is for`, "Use" in English) and named in the
+      interface language as the Use filter names them (the same `search/uses.<lang>.json`
+      names, English where a language has none). The facts' grid runs Size, Pages;
+      Language, Made with; Style, Uses — one cell each (owner, 2026-11-02); the text
+      column is 22.5rem wide from the md breakpoint; each name is a link to the gallery on that use (`use=<id>`), like the other
+      facts' links. Until the names arrive the row keeps its place with an empty line,
+      never an id; a use the vocabulary does not name is left out; a template without uses,
+      or names that fail to load, show no row. There is no "Photos to add" fact (removed:
+      nine in ten templates said "None"). Acceptance
+      (`packages/artboard/src/gallery/TemplateLinkPreview.test.ts`): `the preview lists the
+template's uses as gallery links, at most four, in its order`, `the Uses row keeps its place
+and shows names, never ids, while the use names load`, `a template without uses, or use names
+that fail to load, shows no Uses row`, `the preview has no Photos to add fact`; browser
+      (`e2e/web/shell.spec.ts`): `the preview's Uses row links to the gallery filtered by
+that use`.
     - **Preview facts link to the gallery** (owner request, 2026-10-29). In a preview the
       size ("525 × 300 px"), the author ("GPT 6 Astra xhigh") and every tag chip are links
       to the gallery filtered by that value: the exact size, the model, the tag (the tag
@@ -1006,11 +1068,11 @@ for two seconds`, `Home format bubbles share their hovered card border colour`.
   reserves space for its library button (owner, 2026-10-26). Acceptance:
   `Home descriptions use the full card content width below the title row`
   (`e2e/web/home-layout.spec.ts`).
-- **Footer** (owner, 2026-10-31). Home ends with the static site's top-bar links, in its
-  order and with its labels: About, Privacy, Licenses and Styles (site-pages.md; the style
-  site's home, styles-site.md). Each opens the page in the interface language, or in
-  English when the site has none in it, in a new tab so open documents stay. Acceptance:
-  `Home's footer links About, Privacy, Licenses and Styles like the site's top bar`
+- **Footer** (owner, 2026-10-31; one footer for every site, 2026-11-02). Home ends with
+  the site footer (Site footer, above): the logo, Styles, About, Privacy, Licenses and
+  GitHub. Each page opens in the interface language, or in English when the site has none
+  in it, in a new tab so open documents stay. Acceptance:
+  `Home's footer is the site footer with every link in a new tab`
   (`apps/web/tests/components/home.test.ts`), `the app links the style site in the
 interface language or else in English` (`apps/web/tests/site-links.test.ts`), `the Home panel's footer links all four pages
 in the interface language` (`e2e/web/site-pages.spec.ts`).
@@ -1180,7 +1242,9 @@ of New links); the static site pages (About, Privacy, …) do not read them.
   catalogue's templates of that kind have: `presentation` (Slides, 1920 × 1080),
   `website` (a website, 1440 × 1024, as Home's card), `poster` (1296 × 1728), `social-post`
   (1080 × 1080), `doc` (816 × 1056), `flyer` (794 × 1123), `social-story` (1080 × 1920),
-  `invitation` (1000 × 1400) and `mobile-app` (an app, 390 × 844); a design is named "Untitled
+  `invitation` (1000 × 1400), `mobile-app` (an app, 390 × 844), and since 2026-11-02
+  `resume` (816 × 1056), `infographic` (800 × 2000), `business-card` (525 × 300) and
+  `certificate` (1123 × 794), the sizes of their template categories; a design is named "Untitled
   design", a website or an app "Untitled website", a presentation "Untitled presentation".
   The format is matched without regard to case; an unknown one is ignored (the usual start),
   and so is a style without a format. A style that is not a style id (lower-case words joined

@@ -358,8 +358,6 @@ export default {
   'Try a different keyword or category.': 'कोई दूसरा कीवर्ड या श्रेणी आज़माएँ।',
   Size: 'आकार',
   Language: 'भाषा',
-  'Photos to add': 'जोड़ने के लिए फ़ोटो',
-  'None — ready to edit': 'कोई नहीं — संपादन के लिए तैयार',
   'See all {templates, plural, one {# template} other {# templates}} ({styles, plural, one {# style} other {# styles}})':
     '{templates, plural, one {# टेम्पलेट} other {सभी # टेम्पलेट}} देखें ({styles, plural, one {# स्टाइल} other {# स्टाइल}})',
   'See all': 'सभी देखें',
@@ -602,6 +600,7 @@ export default {
     'पैलेट एक्सेंट रंग बदलते हैं और पठनीयता के लिए हल्के व गहरे न्यूट्रल रंग बनाए रखते हैं।',
   Width: 'चौड़ाई',
   Style: 'स्टाइल',
+  'Style|design style': 'स्टाइल',
   'Decrease font size': 'फ़ॉन्ट आकार घटाएँ',
   'Font size': 'फ़ॉन्ट आकार',
   'Increase font size': 'फ़ॉन्ट आकार बढ़ाएँ',

@@ -13,6 +13,7 @@ import {
   pictureAt,
   rowOf,
   subcategories,
+  familiesWithStyles,
   type Row,
   type Subcategory,
 } from './browse'
@@ -94,8 +95,11 @@ export const CHROME = JSON.parse(
 ) as {
   theme: string
   script: string
-  /** a style page's bar and Home's (its "/ Styles" current, no search) */
-  bars: Record<string, { topbar: string; home: string; about: string; hint: string }>
+  /** a style page's bar and Home's (its "/ Styles" current, no search), and the footer */
+  bars: Record<
+    string,
+    { topbar: string; home: string; about: string; hint: string; footer: string }
+  >
   /** the markup in a style page's bar where the search box goes */
   searchSlot: string
 }
@@ -132,6 +136,13 @@ export { cardColours, cardPicture }
 export const subcategoriesIn = (lang: SiteLang): Subcategory[] =>
   subcategories(
     browseDefs(lang),
+    STYLES.map((s) => s.category),
+  )
+
+/** the families that have styles, in the taxonomy's order, with their counts */
+export const familiesIn = () =>
+  familiesWithStyles(
+    browseDefs('en'),
     STYLES.map((s) => s.category),
   )
 

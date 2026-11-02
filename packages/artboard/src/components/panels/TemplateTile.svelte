@@ -123,7 +123,18 @@
       errorToast(t('Could not load template'), error)
       return
     }
-    await chooseAndApply(await inlineTemplateImages(full, fetch, missingPictures))
+    const load = loadTemplate
+    await chooseAndApply(await inlineTemplateImages(full, fetch, missingPictures), {
+      meta,
+      loaded: lang,
+      // another of the template's languages, chosen in the dialog
+      load: async (code) =>
+        inlineTemplateImages(
+          await fetchTemplate(meta.id, templateLang(meta, code), load),
+          fetch,
+          missingPictures,
+        ),
+    })
   }
 </script>
 

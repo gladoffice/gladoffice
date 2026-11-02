@@ -1,0 +1,188 @@
+{
+  "license": "SPDX-License-Identifier: CC0-1.0",
+  "work": "String Quartet, Op.76 No.3 Emperor — II",
+  "composer": "Joseph Haydn",
+  "composerDeath": "1809-05-31",
+  "firstPublicationYear": 1799,
+  "pd": {
+    "owner_death_cutoff": 1955,
+    "owner_publication_cutoff": 1930,
+    "provisional_eligible": true,
+    "verified": true,
+    "reference_urls": [
+      "https://imslp.org/wiki/String_Quartets,_Op.76_(Haydn,_Joseph)",
+      "https://imslp.org/wiki/Category:Haydn,_Joseph"
+    ],
+    "composer_source_url": "https://imslp.org/wiki/Category:Haydn,_Joseph",
+    "composer_death_verified": true,
+    "publication_statement": "1799-1800 - London: Longman, Clementi & Co.",
+    "publication_verified": true,
+    "publication_cutoff_inclusive": true,
+    "owner_rule_recheck_2026_10_24": {
+      "publication_year_or_upper_bound": 1799,
+      "publication_pass": true,
+      "composer_death_pass": true,
+      "contributors_require_separate_review": true
+    }
+  },
+  "period": "classical-era",
+  "source": {
+    "url": "https://github.com/OpenScore/StringQuartets/blob/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Haydn,_Joseph/String_Quartet_in_C_major,_Hob.III77,_Op.76_No.3/sq20428156.mxl",
+    "license": "CC0",
+    "edition": "OpenScore StringQuartets; scores/Haydn,_Joseph/String_Quartet_in_C_major,_Hob.III77,_Op.76_No.3/sq20428156.mxl; source measure ordinals 129-237 of 531"
+  },
+  "credits": [
+    "Joseph Haydn",
+    "OpenScore StringQuartets; scores/Haydn,_Joseph/String_Quartet_in_C_major,_Hob.III77,_Op.76_No.3/sq20428156.mxl; source measure ordinals 129-237 of 531",
+    "https://github.com/OpenScore/StringQuartets/blob/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Haydn,_Joseph/String_Quartet_in_C_major,_Hob.III77,_Op.76_No.3/sq20428156.mxl"
+  ],
+  "sourceRecord": "String Quartet, Op.76 No.3 Emperor — II\nComposer: Joseph Haydn\nComposer dates: 1732-03-31 – 1809-05-31\nOwner date rule: death at least70years ago; first publication1930 or earlier (inclusive).\nFirst publication: 1799; documented publication upper bound: None\nPublication statement: 1799-1800 - London: Longman, Clementi & Co.\nDate recheck: {\"publication_year_or_upper_bound\": 1799, \"publication_pass\": true, \"composer_death_pass\": true, \"contributors_require_separate_review\": true}\nReferences: https://imslp.org/wiki/String_Quartets,_Op.76_(Haydn,_Joseph), https://imslp.org/wiki/Category:Haydn,_Joseph\n\nSTATUS: needs review — 31 unexplained importer deviations; source/native comparison 0 difference rows; printed-score and human review incomplete.\n\nCHOSEN INPUT\nInput: sources/haydn-emperor-2/haydn-emperor-2.musicxml\nEncoding licence text: CC0 1.0 Universal\nLicence URL: https://github.com/OpenScore/StringQuartets/blob/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/LICENSE.txt\nSource URL: https://github.com/OpenScore/StringQuartets/blob/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Haydn,_Joseph/String_Quartet_in_C_major,_Hob.III77,_Op.76_No.3/sq20428156.mxl\nEdition: OpenScore StringQuartets; scores/Haydn,_Joseph/String_Quartet_in_C_major,_Hob.III77,_Op.76_No.3/sq20428156.mxl; source measure ordinals 129-237 of 531\nSelection: source measure ordinals 129-237 of 531; retained measure XML verified unchanged\nNotes originate only from this programmatically converted file. No manual note/bar/tempo correction.\n\nCONVERSION / PLAYBACK\nImported measures: 109\nMain importer report: import-report.jsonl; all 31 entries remain unexplained.\nCategory counts: {\"a\": 0, \"b\": 31, \"total\": 31, \"imported\": true}\nClassification: deviation-classification.json; a=notation-only without pitch/rhythm impact; b=affects/may affect playback. Triage is not human explanation.\nSource/native: conversion-differences.json, 0 difference rows / 1839 exact event matches.\nSecond permitted encoding: no verified independent original encoding selected; comparison pending/unavailable.\nFirst/last source XML events above are machine reads, not a completed printed-scan comparison.\nPreview: ../../previews/haydn-emperor-2.mp3;30seconds stereo; main-checkout music-core; requested compression/loudnorm chain.\nGlobal import result: {\"bpm\": 80, \"key\": \"G major\", \"timeSig\": [2, 2]}\nNative track timbres/mix: [{\"id\": \"track1\", \"name\": \"Violin 1\", \"preset\": \"violin\", \"pan\": -0.55}, {\"id\": \"track2\", \"name\": \"Violin 2\", \"preset\": \"violin\", \"pan\": 0.25}, {\"id\": \"track3\", \"name\": \"Viola\", \"preset\": \"viola\", \"pan\": 0.55}, {\"id\": \"track4\", \"name\": \"Violoncello\", \"preset\": \"cello\", \"pan\": -0.2}]\n\nPRINTED REFERENCE\nFile: IMSLP892429\nExact listing licence: Public Domain\nListing URL: https://imslp.org/wiki/String_Quartets,_Op.76_(Haydn,_Joseph)\nLocal scan: sources/haydn-emperor-2/scan.pdf\nScan download: None\nBibliographic listing: Complete Score *#892429 - 52.42MB, 240 pp. - 0.0/10 2 4 6 8 10 (-) - V/V/V - 247×⇩ - Royal College o... PDF scanned by GB-Lcm Royal College o... (2024/1/4) Publisher. Info. Mannheim: K. Ferd. Heckel, n.d.[1855]. Plate 757. Copyright Public Domain [tag/del] Misc. Notes Extracted from Joseph Haydn's Quartetten (Haydn, Joseph). From Royal College of Music Library, London (GB-Lcm): A50 Purchase Javascript is required for this feature.JGINITsearchbars['892429']={};\n\nCANDIDATES IN REQUIRED ORDER\nTier1 OpenScore StringQuartets: https://github.com/OpenScore/StringQuartets/blob/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Haydn,_Joseph/String_Quartet_in_B-flat_major,_Hob.III78,_Op.76_No.4/sq17317312.mxl\nLicence text: CC0 1.0 Universal; licence URL: https://github.com/OpenScore/StringQuartets/blob/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/LICENSE.txt\nDecision: rejected for this selection: different work/song/quartet number, or not the required movement; bibliographic string match only\nTier1 OpenScore StringQuartets: https://github.com/OpenScore/StringQuartets/blob/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Haydn,_Joseph/String_Quartet_in_C_major,_Hob.III77,_Op.76_No.3/sq20428156.mxl\nLicence text: CC0 1.0 Universal; licence URL: https://github.com/OpenScore/StringQuartets/blob/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/LICENSE.txt\nDecision: chosen: CC0 at the exact repository licence; correct original work/section; retained measure XML verified unchanged\nTier1 OpenScore StringQuartets: https://github.com/OpenScore/StringQuartets/blob/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Haydn,_Joseph/String_Quartet_in_D_major,_Hob.III79,_Op.76_No.5/sq22641487.mxl\nLicence text: CC0 1.0 Universal; licence URL: https://github.com/OpenScore/StringQuartets/blob/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/LICENSE.txt\nDecision: rejected for this selection: different work/song/quartet number, or not the required movement; bibliographic string match only\nTier1 OpenScore StringQuartets: https://github.com/OpenScore/StringQuartets/blob/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Haydn,_Joseph/String_Quartet_in_D_minor,_Hob.III76,_Op.76_No.2/sq12772795.mxl\nLicence text: CC0 1.0 Universal; licence URL: https://github.com/OpenScore/StringQuartets/blob/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/LICENSE.txt\nDecision: rejected for this selection: different work/song/quartet number, or not the required movement; bibliographic string match only\nTier1 OpenScore StringQuartets: https://github.com/OpenScore/StringQuartets/blob/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Haydn,_Joseph/String_Quartet_in_E-flat_major,_Hob.III80,_Op.76_No.6/sq22779031.mxl\nLicence text: CC0 1.0 Universal; licence URL: https://github.com/OpenScore/StringQuartets/blob/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/LICENSE.txt\nDecision: rejected for this selection: different work/song/quartet number, or not the required movement; bibliographic string match only\nTier1 OpenScore StringQuartets: https://github.com/OpenScore/StringQuartets/blob/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/Haydn,_Joseph/String_Quartet_in_G_major,_Hob.III75,_Op.76_No.1/sq15049456.mxl\nLicence text: CC0 1.0 Universal; licence URL: https://github.com/OpenScore/StringQuartets/blob/2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/LICENSE.txt\nDecision: rejected for this selection: different work/song/quartet number, or not the required movement; bibliographic string match only\nTier3 PDMX: https://musescore.com/score/5931990\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=1441; measures=[292, 292, 292, 292]; parts=Descant Recorder, Treble Recorder, Tenor Recorder, Bass Recorder\nPer-score licence facts: {\"metadata\": \"./metadata/8/5931990.json\", \"mxl\": \"./mxl/1/54/QmbyrhsLd2ybnMU8KwRPAomcbxEAFQZjTkRwf1ucBL7msx.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/86443\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=1121; measures=[128, 128, 128, 128]; parts=, , , \nPer-score licence facts: {\"metadata\": \"./metadata/9/86443.json\", \"mxl\": \"./mxl/2/39/QmcQDD6PV2KCFJBaUVjoTFQekazbwYCWs494TnWEFAhVrY.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5090164\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=GOD PRESERVE THE EMPEROR; measures=[21, 21, 21]; parts=, , \nPer-score licence facts: {\"metadata\": \"./metadata/9/5090164.json\", \"mxl\": \"./mxl/7/5/QmP6x4PNcaRfBhnizjEatFpGXVBEr7yZCAQnBFWu6H9ecc.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/4665110\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=GOD PRESERVE THE EMPEROR; measures=[18]; parts=\nPer-score licence facts: {\"metadata\": \"./metadata/2/4665110.json\", \"mxl\": \"./mxl/3/44/QmdtpLDRLBFFUSHsJEs4yXXXm1DQLnE7A1Vzy4ufWJHThC.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/86450\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=1441; measures=[292, 292, 292, 292]; parts=, , , \nPer-score licence facts: {\"metadata\": \"./metadata/2/86450.json\", \"mxl\": \"./mxl/9/23/QmRhPHmFEGKHTiqwXufxiBKYUMEid8NG4YpfWg91xo7d7A.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5041865\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=GOD PRESERVE THE EMPEROR.; measures=[14]; parts=\nPer-score licence facts: {\"metadata\": \"./metadata/3/5041865.json\", \"mxl\": \"./mxl/0/31/Qmam15QTuZPKvgx89dX8QuQw1XViRTiC1i78wC5aZS7ndw.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/4941400\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=GOD PRESERVE THE EMPEROR.; measures=[14]; parts=\nPer-score licence facts: {\"metadata\": \"./metadata/7/4941400.json\", \"mxl\": \"./mxl/8/42/QmQsKiaHgUiuHzfHXhLG9W6DWdZaJLj57gZLBjqX5F9ywf.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/86448\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=331; measures=[66, 66, 66, 66]; parts=, , , \nPer-score licence facts: {\"metadata\": \"./metadata/1/86448.json\", \"mxl\": \"./mxl/5/16/QmfDdhSTBRt8qgNhg5FRHXivkxUwaaV88kQNJ9UdeZnVUo.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/5960757\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Rejected: disallowed per-score licence or official internal/public licence conflict.\nPer-score licence facts: {\"metadata\": \"./metadata/1/5960757.json\", \"mxl\": \"./mxl/5/14/QmfCk8WijAA6RyyNda5nNV5oj5owHWPtAxHUGMdXLveeNC.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"True\"}\nTier3 PDMX: https://musescore.com/score/4884902\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=GOD PRESERVE THE EMPEROR; measures=[21, 21, 21]; parts=, , \nPer-score licence facts: {\"metadata\": \"./metadata/2/4884902.json\", \"mxl\": \"./mxl/6/11/QmNbeNcw1mC2Nm7FZXKsTupUVp4L2GyJPCAEwstQNiXfDC.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/120966\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=1121; measures=[128, 128, 128, 128]; parts=, , , \nPer-score licence facts: {\"metadata\": \"./metadata/0/120966.json\", \"mxl\": \"./mxl/6/43/QmNSXuxifm6BdJyKCqrorC3Bb1xCCxNgMA6Gv4Ye6iQ3ex.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/86444\nLicence text: cc-zero; licence URL: https://creativecommons.org/publicdomain/zero/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=621; measures=[98, 98, 98, 98]; parts=, , , \nPer-score licence facts: {\"metadata\": \"./metadata/0/86444.json\", \"mxl\": \"./mxl/15/26/QmXjkpv37Q1WHzyy1VfyMaPBpuyG2wvhcEccPwj2MrqV1Q.mxl\", \"license\": \"cc-zero\", \"license_url\": \"https://creativecommons.org/publicdomain/zero/1.0/\", \"license_conflict\": \"False\"}\nTier3 PDMX: https://musescore.com/score/4708750\nLicence text: publicdomain; licence URL: https://creativecommons.org/publicdomain/mark/1.0/\nDecision: Inspected in archive, not selected: identity/instrumentation/completeness is not established for this requested section, or a higher-ranked whole source is retained. Observed title=GOD PRESERVE THE EMPEROR; measures=[21, 21, 21]; parts=, , \nPer-score licence facts: {\"metadata\": \"./metadata/7/4708750.json\", \"mxl\": \"./mxl/15/23/QmXhpSycZYGeE5XLy8jMk7DUrEzbo5BRuLyGND4xYjAe7w.mxl\", \"license\": \"publicdomain\", \"license_url\": \"https://creativecommons.org/publicdomain/mark/1.0/\", \"license_conflict\": \"False\"}\nTier5 IMSLP printed scan / OMR: https://imslp.org/wiki/String_Quartets,_Op.76_(Haydn,_Joseph)\nLicence text: Public Domain; licence URL: https://imslp.org/wiki/String_Quartets,_Op.76_(Haydn,_Joseph)\nDecision: selected as printed reference; musical section and note comparison remain to be completed\n",
+  "encoding": {
+    "batch": "top200",
+    "score": "top200/haydn-emperor-2.gladmusic",
+    "input": null,
+    "method": "ready machine-readable encoding; no OMR"
+  },
+  "review": {
+    "ownerDecision": "2026-10-26",
+    "batch": "top200",
+    "status": "pending",
+    "scoreIssues": [
+      {
+        "severity": "warning",
+        "code": "hairpin-open",
+        "message": "the diminuendo has no end (a \"end\" hairpin or a dynamic)",
+        "track": "track1",
+        "note": 1,
+        "section": "score",
+        "bar": 109
+      },
+      {
+        "severity": "warning",
+        "code": "hairpin-open",
+        "message": "the diminuendo has no end (a \"end\" hairpin or a dynamic)",
+        "track": "track2",
+        "note": 1,
+        "section": "score",
+        "bar": 109
+      },
+      {
+        "severity": "warning",
+        "code": "hairpin-open",
+        "message": "the diminuendo has no end (a \"end\" hairpin or a dynamic)",
+        "track": "track3",
+        "note": 1,
+        "section": "score",
+        "bar": 109
+      },
+      {
+        "severity": "warning",
+        "code": "hairpin-open",
+        "message": "the diminuendo has no end (a \"end\" hairpin or a dynamic)",
+        "track": "track4",
+        "note": 1,
+        "section": "score",
+        "bar": 109
+      }
+    ],
+    "deviations": [
+      {
+        "kind": "approximated",
+        "part": "Violin 1",
+        "measure": 3,
+        "what": "placeholder note without a notehead silenced; its ornament moved to the sounding note"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violin 1",
+        "measure": 7,
+        "what": "placeholder note without a notehead silenced; its ornament moved to the sounding note"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violin 1",
+        "measure": 83,
+        "what": "placeholder note without a notehead silenced; its ornament moved to the sounding note"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violin 1",
+        "measure": 87,
+        "what": "placeholder note without a notehead silenced; its ornament moved to the sounding note"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violin 2",
+        "measure": 23,
+        "what": "placeholder note without a notehead silenced; its ornament moved to the sounding note"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violin 2",
+        "measure": 27,
+        "what": "placeholder note without a notehead silenced; its ornament moved to the sounding note"
+      },
+      {
+        "kind": "approximated",
+        "part": "Viola",
+        "measure": 63,
+        "what": "placeholder note without a notehead silenced; its ornament moved to the sounding note"
+      },
+      {
+        "kind": "approximated",
+        "part": "Viola",
+        "measure": 67,
+        "what": "placeholder note without a notehead silenced; its ornament moved to the sounding note"
+      },
+      {
+        "kind": "approximated",
+        "part": "Viola",
+        "measure": 100,
+        "what": "underfull voice padded with rests"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violoncello",
+        "measure": 43,
+        "what": "placeholder note without a notehead silenced; its ornament moved to the sounding note"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violoncello",
+        "measure": 47,
+        "what": "placeholder note without a notehead silenced; its ornament moved to the sounding note"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violin 1",
+        "measure": 103,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violin 2",
+        "measure": 103,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Viola",
+        "measure": 103,
+        "what": "direction moved to nearest following voice event"
+      },
+      {
+        "kind": "approximated",
+        "part": "Violoncello",
+        "measure": 103,
+        "what": "direction moved to nearest following voice event"
+      }
+    ]
+  },
+  "presentation": [
+    {
+      "field": "title",
+      "from": "String Quartet, Op.76 No.3 Emperor — II · NEEDS REVIEW",
+      "to": "Emperor Quartet — String Quartet, Op. 76 No. 3, II"
+    }
+  ]
+}

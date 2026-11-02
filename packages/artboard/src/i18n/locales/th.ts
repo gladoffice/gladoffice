@@ -354,8 +354,6 @@ export default {
   'Try a different keyword or category.': 'ลองใช้คำค้นหาหรือหมวดหมู่อื่น',
   Size: 'ขนาด',
   Language: 'ภาษา',
-  'Photos to add': 'รูปภาพที่ต้องเพิ่ม',
-  'None — ready to edit': 'ไม่มี — พร้อมแก้ไข',
   'See all {templates, plural, one {# template} other {# templates}} ({styles, plural, one {# style} other {# styles}})':
     'ดู{templates, plural, other {เทมเพลตทั้งหมด # แบบ}} ({styles, plural, other {# สไตล์}})',
   'See all': 'ดูทั้งหมด',
@@ -596,6 +594,7 @@ export default {
     'ชุดสีจะสลับสีเน้นและคงสีกลางอ่อนและเข้มไว้เพื่อให้อ่านง่าย',
   Width: 'ความกว้าง',
   Style: 'สไตล์',
+  'Style|design style': 'สไตล์',
   'Decrease font size': 'ลดขนาดฟอนต์',
   'Font size': 'ขนาดฟอนต์',
   'Increase font size': 'เพิ่มขนาดฟอนต์',

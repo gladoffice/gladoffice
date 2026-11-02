@@ -284,6 +284,7 @@ export default {
   footerAbout: 'เกี่ยวกับ',
   footerLicenses: 'สัญญาอนุญาต',
   footerStyles: 'สไตล์',
+  opensInNewTab: 'เปิดในแท็บใหม่',
   offlineFiles: 'ไฟล์ออฟไลน์สำหรับรูปแบบเก่าและการรู้จำข้อความ: {size}',
   removeOfflineFiles: 'ลบ',
   installApp: 'ติดตั้งแอป',

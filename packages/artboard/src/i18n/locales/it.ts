@@ -359,8 +359,6 @@ export default {
   'Try a different keyword or category.': 'Prova con un’altra parola chiave o categoria.',
   Size: 'Dimensioni',
   Language: 'Lingua',
-  'Photos to add': 'Foto da aggiungere',
-  'None — ready to edit': 'Nessuna — pronto da modificare',
   'See all {templates, plural, one {# template} other {# templates}} ({styles, plural, one {# style} other {# styles}})':
     'Vedi {templates, plural, one {# modello} many {tutti i # modelli} other {tutti i # modelli}} ({styles, plural, one {# stile} many {# stili} other {# stili}})',
   'See all': 'Vedi tutti',
@@ -603,6 +601,7 @@ export default {
     'Le tavolozze sostituiscono i colori di accento e mantengono i neutri chiari e scuri per la leggibilità.',
   Width: 'Larghezza',
   Style: 'Stile',
+  'Style|design style': 'Stile',
   'Decrease font size': 'Riduci dimensione carattere',
   'Font size': 'Dimensione carattere',
   'Increase font size': 'Aumenta dimensione carattere',
