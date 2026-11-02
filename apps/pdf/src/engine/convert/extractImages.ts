@@ -5,7 +5,7 @@ import { readBytes, readF32, readI32, readU32, readUtf8, withAlloc } from '../pd
 import { FPDF_PAGEOBJ_IMAGE } from '../pdfium/text';
 import { encodeRgbaAsPng } from './png';
 
-export interface ExtractedImage {
+interface ExtractedImage {
   pageIndex: number;
   /** Object index on the page. */
   objectIndex: number;
@@ -81,7 +81,7 @@ export interface ExtractImagesOptions {
 }
 
 /** Images narrower and shorter than this (in pixels) count as tiny. */
-export const TINY_IMAGE = 64;
+const TINY_IMAGE = 64;
 
 /** An image object's place on its page, in page space. */
 export interface ImagePlacement {
