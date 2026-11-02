@@ -49,21 +49,26 @@ export function batcher<T>(
   }
 }
 
-const idle: (() => void)[] = []
+/** a piece of idle work: true while it has more to do in a later idle period */
+type IdleStep = (deadline?: IdleDeadline) => boolean
+const idle: IdleStep[] = []
 let idleQueued = false
 
 /**
- * Runs `fn` when the page is idle, one queued function per idle period, in order (at the
- * latest after a second): the editor's thumbnails draw after the canvas, one by one, without
- * holding the canvas up. Returns a cancel.
+ * Runs `step` in idle periods until it answers false, before any idle work queued after it:
+ * long work done in short slices (a thumbnail drawn a few elements at a time). Each call
+ * gets the period's deadline (none where the browser has no idle callbacks). Returns a
+ * cancel.
  */
-export function whenIdle(fn: () => void): () => void {
-  idle.push(fn)
+export function whenIdleSlices(step: IdleStep): () => void {
+  idle.push(step)
   const schedule = () => {
     idleQueued = true
-    const run = () => {
+    const run = (deadline?: IdleDeadline) => {
       idleQueued = false
-      idle.shift()?.()
+      const step = idle[0]
+      // a step with more to do stays first: it goes on in the next idle period
+      if (step && !step(deadline) && idle[0] === step) idle.shift()
       if (idle.length) schedule()
     }
     if (typeof requestIdleCallback === 'function') requestIdleCallback(run, { timeout: 1000 })
@@ -71,7 +76,19 @@ export function whenIdle(fn: () => void): () => void {
   }
   if (!idleQueued) schedule()
   return () => {
-    const at = idle.indexOf(fn)
+    const at = idle.indexOf(step)
     if (at >= 0) idle.splice(at, 1)
   }
+}
+
+/**
+ * Runs `fn` when the page is idle, one queued function per idle period, in order (at the
+ * latest after a second): the editor's thumbnails draw after the canvas, one by one, without
+ * holding the canvas up. Returns a cancel.
+ */
+export function whenIdle(fn: () => void): () => void {
+  return whenIdleSlices(() => {
+    fn()
+    return false
+  })
 }

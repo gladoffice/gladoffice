@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { batcher, nextFrame, whenIdle } from './frameBatch'
+import { batcher, nextFrame, whenIdle, whenIdleSlices } from './frameBatch'
 
 describe('frame batching (docs/spec/editors.md, Canvas performance)', () => {
   afterEach(() => vi.unstubAllGlobals())
@@ -51,5 +51,19 @@ describe('frame batching (docs/spec/editors.md, Canvas performance)', () => {
     slots.shift()!()
     expect(ran).toEqual(['a', 'c'])
     expect(slots).toHaveLength(0)
+  })
+
+  it('sliced idle work goes on in the next idle periods before the work queued after it', () => {
+    const slots: (() => void)[] = []
+    vi.stubGlobal('requestIdleCallback', (f: () => void) => slots.push(f))
+    const ran: string[] = []
+    let left = 3
+    whenIdleSlices(() => {
+      ran.push(`slice ${left}`)
+      return --left > 0
+    })
+    whenIdle(() => ran.push('after'))
+    while (slots.length) slots.shift()!()
+    expect(ran).toEqual(['slice 3', 'slice 2', 'slice 1', 'after'])
   })
 })

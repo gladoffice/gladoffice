@@ -34,6 +34,8 @@ import { inlineTemplateImages } from './utils/inlineImages'
 import { createLazyArtboardAgentSurface } from './agent/lazy'
 import { showConversionProgress, type ConversionProgress } from './pptx/conversionProgress'
 import { watchSound } from './media/audible'
+import { ensureDocumentFonts } from './fonts/loader'
+import { loadTextFonts } from './keep/measure'
 
 /** Media type of `.glad` files (a JSON snapshot of the design). */
 export const GLADOFFICE_MIME = 'application/vnd.gladoffice+json'
@@ -159,6 +161,27 @@ export function gladofficeFileName(title: string): string {
 
 /** a plain copy of the store's document (no state proxies) */
 const plain = (doc: ArtboardDocument): ArtboardDocument => JSON.parse(JSON.stringify(doc))
+
+/** how long the editor waits for its document's fonts before it draws without them */
+const FONT_WAIT_MS = 1000
+
+/**
+ * Declare and load the faces the document draws with before the canvas draws: in Chromium
+ * every face declared or received lays out the whole editor again, so the canvas then lays
+ * out once, in its own fonts (docs/spec/editors.md, Canvas performance). Every page's, so
+ * the thumbnails bring no late face either. Waits at most `FONT_WAIT_MS`; later faces swap
+ * in as before.
+ */
+export function documentFontsLoaded(doc: ArtboardDocument): Promise<void> {
+  let timer: ReturnType<typeof setTimeout> | undefined
+  return Promise.race([
+    Promise.all([ensureDocumentFonts(doc), loadTextFonts(doc.pages)]).then(
+      () => undefined,
+      () => undefined,
+    ),
+    new Promise<void>((done) => (timer = setTimeout(done, FONT_WAIT_MS))),
+  ]).finally(() => clearTimeout(timer))
+}
 
 async function openDocument(
   context: ArtboardEditorContext,
@@ -315,6 +338,7 @@ export async function mountEditor(
     openDocument(context, container, language),
     language,
   ])
+  await documentFontsLoaded(doc)
 
   active?.dispose()
   editor.untitledName =
