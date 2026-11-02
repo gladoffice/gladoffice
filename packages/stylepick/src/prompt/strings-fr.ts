@@ -126,8 +126,8 @@ export const PROMPT_FR: PromptStrings = {
       'Ces polices ne sont pas sur Google Fonts : chargez-les depuis le site de polices de GladOffice, avec une ligne par police dans le <head> :',
     download: 'Hébergez les fichiers de polices avec la page. Pour chaque police ci-dessous :',
     steps: [
-      '1. Téléchargez son zip et décompressez-le dans son dossier à côté de la page ; conservez-y le fichier de licence.',
-      '2. Placez sa ligne dans le <head> de la page.',
+      '1. Téléchargez chacun de ses zips et décompressez-les tous dans son dossier à côté de la page ; conservez-y le fichier de licence (chaque zip contient le même fichier de licence).',
+      '2. Placez ses lignes dans le <head> de la page.',
       '3. Définissez sa propriété font-family en CSS.',
     ],
     zip: 'Zip',

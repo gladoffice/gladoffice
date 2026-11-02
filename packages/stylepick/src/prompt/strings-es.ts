@@ -122,8 +122,8 @@ export const PROMPT_ES: PromptStrings = {
       'Estas fuentes no están en Google Fonts, así que cárgalas desde el sitio de fuentes de GladOffice, cada una con su propia línea en el <head>:',
     download: 'Sirve los archivos de fuentes junto con la página. Para cada fuente de la lista:',
     steps: [
-      '1. Descarga su zip y descomprímelo en su carpeta junto a la página; conserva dentro el archivo de licencia.',
-      '2. Añade su línea al <head> de la página.',
+      '1. Descarga cada uno de sus zips y descomprímelos todos en su carpeta junto a la página; conserva dentro el archivo de licencia (todos los zips incluyen el mismo archivo de licencia).',
+      '2. Añade sus líneas al <head> de la página.',
       '3. Define su font-family en CSS.',
     ],
     zip: 'Zip',
