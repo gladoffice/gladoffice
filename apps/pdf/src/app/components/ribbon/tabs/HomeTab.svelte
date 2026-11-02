@@ -14,6 +14,7 @@
     RotateCw,
     Search,
     Signature,
+    SquarePen,
     StickyNote,
     Trash2,
     ZoomIn,
@@ -28,6 +29,7 @@
   import { convertActions } from '@/app/convert/convertActions';
   import { formActions } from '@/app/forms/formActions';
   import { rotateEntries } from '@/app/document/pageActions';
+  import { openEditTab } from '@/app/editor/editorSession';
 
   const view = watch(viewStore);
   const document = watch(documentStore);
@@ -97,53 +99,14 @@
       })),
     ]}
   />
-</RibbonGroup>
-<RibbonGroup label={t('ribbon.groups.markup')} icon={Highlighter}>
   <RibbonButton
-    icon={Highlighter}
-    label={t('ribbon.home.highlight')}
-    hint={t('ribbon.hints.highlight')}
+    icon={Search}
+    label={t('ribbon.home.search')}
+    hint={t('ribbon.hints.search')}
     disabled={d}
-    active={tool === 'highlight'}
-    onclick={() => toggle('highlight')}
-    testId="home-highlight"
-  />
-  <RibbonButton
-    icon={StickyNote}
-    label={t('ribbon.home.comment')}
-    hint={t('ribbon.hints.comment')}
-    disabled={d}
-    active={tool === 'note'}
-    onclick={() => toggle('note')}
-    testId="home-note"
-  />
-  <RibbonButton
-    icon={PenLine}
-    label={t('ribbon.home.pen')}
-    hint={t('ribbon.hints.pen')}
-    disabled={d}
-    active={tool === 'ink'}
-    onclick={() => toggle('ink')}
-    testId="home-pen"
-  />
-</RibbonGroup>
-<RibbonGroup label={t('ribbon.groups.fillSign')} icon={Signature}>
-  <RibbonButton
-    icon={FormInput}
-    label={t('ribbon.home.fill')}
-    hint={t('ribbon.hints.fill')}
-    disabled={d}
-    active={tool === 'textbox'}
-    onclick={() => void fill()}
-    testId="home-fill"
-  />
-  <RibbonButton
-    icon={Signature}
-    label={t('ribbon.home.sign')}
-    hint={t('ribbon.hints.sign')}
-    disabled={d}
-    onclick={() => openDialog('quickSign')}
-    testId="home-quicksign"
+    active={findOpen}
+    onclick={() => setFindOpen(!findOpen)}
+    testId="home-find"
   />
 </RibbonGroup>
 <RibbonGroup label={t('ribbon.groups.pages')} icon={Plus}>
@@ -199,14 +162,60 @@
     testId="home-to-word"
   />
 </RibbonGroup>
-<RibbonGroup label={t('ribbon.groups.search')} icon={Search}>
+<RibbonGroup label={t('ribbon.tabs.edit')} icon={SquarePen}>
   <RibbonButton
-    icon={Search}
-    label={t('ribbon.home.search')}
-    hint={t('ribbon.hints.search')}
+    icon={SquarePen}
+    label={t('ribbon.tabs.edit')}
+    hint={t('ribbon.hints.edit')}
+    onclick={openEditTab}
+    testId="home-edit"
+  />
+</RibbonGroup>
+<RibbonGroup label={t('ribbon.groups.markup')} icon={Highlighter}>
+  <RibbonButton
+    icon={Highlighter}
+    label={t('ribbon.home.highlight')}
+    hint={t('ribbon.hints.highlight')}
     disabled={d}
-    active={findOpen}
-    onclick={() => setFindOpen(!findOpen)}
-    testId="home-find"
+    active={tool === 'highlight'}
+    onclick={() => toggle('highlight')}
+    testId="home-highlight"
+  />
+  <RibbonButton
+    icon={StickyNote}
+    label={t('ribbon.home.comment')}
+    hint={t('ribbon.hints.comment')}
+    disabled={d}
+    active={tool === 'note'}
+    onclick={() => toggle('note')}
+    testId="home-note"
+  />
+  <RibbonButton
+    icon={PenLine}
+    label={t('ribbon.home.pen')}
+    hint={t('ribbon.hints.pen')}
+    disabled={d}
+    active={tool === 'ink'}
+    onclick={() => toggle('ink')}
+    testId="home-pen"
+  />
+</RibbonGroup>
+<RibbonGroup label={t('ribbon.groups.fillSign')} icon={Signature}>
+  <RibbonButton
+    icon={FormInput}
+    label={t('ribbon.home.fill')}
+    hint={t('ribbon.hints.fill')}
+    disabled={d}
+    active={tool === 'textbox'}
+    onclick={() => void fill()}
+    testId="home-fill"
+  />
+  <RibbonButton
+    icon={Signature}
+    label={t('ribbon.home.sign')}
+    hint={t('ribbon.hints.sign')}
+    disabled={d}
+    onclick={() => openDialog('quickSign')}
+    testId="home-quicksign"
   />
 </RibbonGroup>

@@ -52,7 +52,6 @@
       "browse": "Navegar",
       "fillSign": "Preencher e assinar",
       "export": "Exportar",
-      "search": "Pesquisar",
       "addRemove": "Adicionar e remover",
       "adjust": "Ajustar",
       "layout": "Layout"
@@ -167,7 +166,7 @@
     "more": "Mais guias",
     "hints": {
       "hand": "Navegue pelas páginas.",
-      "select": "Selecione texto e objetos.",
+      "select": "Selecione texto e imagens para copiar.",
       "zoom": "Amplie, reduza ou ajuste a página à janela.",
       "highlight": "Realce o texto.",
       "comment": "Adicione um comentário à página.",
@@ -179,6 +178,7 @@
       "compress": "Reduza o tamanho do arquivo.",
       "toWord": "Salve uma cópia como documento editável do Word.",
       "search": "Pesquise texto neste PDF.",
+      "edit": "Edite o texto e as imagens da página.",
       "reverse": "Inverta a ordem das páginas.",
       "pageSize": "Ajuste as páginas a um tamanho de papel.",
       "nup": "Imprima várias páginas em cada folha.",
@@ -487,6 +487,15 @@
       "copy": "Copiar",
       "save": "Salvar como .txt…",
       "copied": "Texto copiado para a área de transferência."
+    },
+    "extractImages": {
+      "title": "Extrair imagens",
+      "skipSmall": "Ignorar imagens muito pequenas (ícones e decorações)",
+      "dedupe": "Manter apenas uma cópia das imagens idênticas",
+      "format": "Formato",
+      "original": "Manter o formato original",
+      "png": "Converter tudo para PNG",
+      "submit": "Extrair"
     },
     "print": {
       "title": "Imprimir",
@@ -915,7 +924,10 @@
     "facingPages": "Páginas opostas",
     "headingOutline": "Títulos",
     "subheadings": "Subtítulos",
-    "pageLabel": "Página {{page}}"
+    "pageLabel": "Página {{page}}",
+    "copyImage": "Copiar imagem",
+    "saveImageAs": "Salvar imagem como…",
+    "imageCopied": "Imagem copiada para a área de transferência."
   },
   "ocrBar": {
     "text": "Este PDF parece digitalizado, por isso ainda não é possível pesquisar ou copiar seu texto.",

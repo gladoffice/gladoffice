@@ -52,7 +52,6 @@
       "browse": "Parcourir",
       "fillSign": "Remplir et signer",
       "export": "Exporter",
-      "search": "Rechercher",
       "addRemove": "Ajout et retrait",
       "adjust": "Ajuster",
       "layout": "Mise en page"
@@ -167,7 +166,7 @@
     "more": "Autres onglets",
     "hints": {
       "hand": "Déplacez-vous dans les pages.",
-      "select": "Sélectionnez du texte et des objets.",
+      "select": "Sélectionnez du texte et des images à copier.",
       "zoom": "Zoomez ou adaptez la page à la fenêtre.",
       "highlight": "Surlignez du texte.",
       "comment": "Ajoutez un commentaire sur la page.",
@@ -179,6 +178,7 @@
       "compress": "Réduisez la taille du fichier.",
       "toWord": "Enregistrez une copie au format Word modifiable.",
       "search": "Recherchez du texte dans ce PDF.",
+      "edit": "Modifiez le texte et les images de la page.",
       "reverse": "Inversez l’ordre des pages.",
       "pageSize": "Redimensionnez les pages selon un format de papier.",
       "nup": "Imprimez plusieurs pages par feuille.",
@@ -487,6 +487,15 @@
       "copy": "Copier",
       "save": "Enregistrer en .txt…",
       "copied": "Texte copié dans le presse-papiers."
+    },
+    "extractImages": {
+      "title": "Extraire les images",
+      "skipSmall": "Ignorer les très petites images (icônes et décorations)",
+      "dedupe": "Ne conserver qu’un exemplaire des images identiques",
+      "format": "Format",
+      "original": "Conserver le format d’origine",
+      "png": "Tout convertir en PNG",
+      "submit": "Extraire"
     },
     "print": {
       "title": "Imprimer",
@@ -915,7 +924,10 @@
     "facingPages": "Pages en vis-à-vis",
     "headingOutline": "Titres",
     "subheadings": "Sous-titres",
-    "pageLabel": "Page {{page}}"
+    "pageLabel": "Page {{page}}",
+    "copyImage": "Copier l’image",
+    "saveImageAs": "Enregistrer l’image sous…",
+    "imageCopied": "Image copiée dans le presse-papiers."
   },
   "ocrBar": {
     "text": "Ce PDF semble numérisé ; son texte ne peut pas encore être recherché ni copié.",

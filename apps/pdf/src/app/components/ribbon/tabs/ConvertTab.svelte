@@ -76,7 +76,7 @@
     icon={Images}
     label={t('ribbon.convert.extractImages')}
     disabled={d}
-    onclick={() => void convertActions.extractImages()}
+    onclick={() => openDialog('extractImages')}
     testId="convert-extract-images"
   />
   <RibbonButton

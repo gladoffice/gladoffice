@@ -52,7 +52,6 @@
       "browse": "Telusuri",
       "fillSign": "Isi dan tanda tangan",
       "export": "Ekspor",
-      "search": "Cari",
       "addRemove": "Tambah dan hapus",
       "adjust": "Sesuaikan",
       "layout": "Tata letak"
@@ -167,7 +166,7 @@
     "more": "Tab lainnya",
     "hints": {
       "hand": "Jelajahi halaman.",
-      "select": "Pilih teks dan objek.",
+      "select": "Pilih teks dan gambar untuk disalin.",
       "zoom": "Perbesar, perkecil, atau paskan halaman ke jendela.",
       "highlight": "Sorot teks.",
       "comment": "Tambahkan komentar pada halaman.",
@@ -179,6 +178,7 @@
       "compress": "Perkecil ukuran file.",
       "toWord": "Simpan salinan sebagai dokumen Word yang dapat diedit.",
       "search": "Cari teks di PDF ini.",
+      "edit": "Edit teks dan gambar pada halaman.",
       "reverse": "Balik urutan halaman.",
       "pageSize": "Sesuaikan skala halaman dengan ukuran kertas.",
       "nup": "Cetak beberapa halaman pada setiap lembar.",
@@ -487,6 +487,15 @@
       "copy": "Salin",
       "save": "Simpan sebagai .txt…",
       "copied": "Teks disalin ke papan klip."
+    },
+    "extractImages": {
+      "title": "Ekstrak gambar",
+      "skipSmall": "Lewati gambar sangat kecil (ikon dan dekorasi)",
+      "dedupe": "Simpan hanya satu salinan gambar yang identik",
+      "format": "Format",
+      "original": "Pertahankan format asli",
+      "png": "Konversi semua ke PNG",
+      "submit": "Ekstrak"
     },
     "print": {
       "title": "Cetak",
@@ -915,7 +924,10 @@
     "facingPages": "Halaman berhadapan",
     "headingOutline": "Judul",
     "subheadings": "Subjudul",
-    "pageLabel": "Halaman {{page}}"
+    "pageLabel": "Halaman {{page}}",
+    "copyImage": "Salin gambar",
+    "saveImageAs": "Simpan gambar sebagai…",
+    "imageCopied": "Gambar disalin ke papan klip."
   },
   "ocrBar": {
     "text": "PDF ini tampaknya hasil pindai, jadi teksnya belum dapat dicari atau disalin.",

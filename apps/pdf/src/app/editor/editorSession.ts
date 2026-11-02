@@ -184,6 +184,14 @@ export async function enterEditMode(): Promise<void> {
   viewStore.getState().setTab('edit');
 }
 
+/** Choosing the Edit tab, or Home › Edit: show the tab and start editing when a document is open. */
+export function openEditTab(): void {
+  const view = viewStore.getState();
+  const editing = view.tool === 'edit' || view.tool === 'addText';
+  view.setTab('edit');
+  if (!editing && documentStore.getState().doc) void enterEditMode();
+}
+
 export function exitEditMode(): void {
   editorStore.selection.clear();
   const view = viewStore.getState();

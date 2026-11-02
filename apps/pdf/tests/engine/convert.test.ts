@@ -6,6 +6,7 @@ import { PdfDocument } from '@/engine/pdfium/document';
 import {
   documentText,
   extractImages,
+  imagePlacements,
   imagesToPdf,
   jpegSize,
   renderPagesToPng,
@@ -128,5 +129,63 @@ describe('extract images', () => {
       }
       d2.dispose();
     }
+  });
+
+  // an 80 x 80 red JPEG
+  const RED_JPEG = Uint8Array.from(
+    atob(
+      '/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABALDA4MChAODQ4SERATGCgaGBYWGDEjJR0oOjM9PDkzODdASFxOQERXRTc4UG1RV19iZ2hnPk1xeXBkeFxlZ2P/2wBDARESEhgVGC8aGi9jQjhCY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2NjY2P/wAARCABQAFADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDLoooriPpgooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigD/9k=',
+    ),
+    (c) => c.charCodeAt(0),
+  );
+
+  async function mixedDoc() {
+    // page 1: a tiny icon; pages 2 and 3: the same picture; page 4: a JPEG
+    const bytes = await imagesToPdf([
+      { width: 20, height: 20, rgba: solidRgba(20, 20, [0, 0, 0]) },
+      { width: 100, height: 70, rgba: solidRgba(100, 70, [0, 128, 0]) },
+      { width: 100, height: 70, rgba: solidRgba(100, 70, [0, 128, 0]) },
+      { width: 80, height: 80, jpeg: RED_JPEG },
+    ]);
+    return PdfDocument.open(bytes);
+  }
+
+  it('PDF extract images skips tiny images, keeps one of identical images and converts to PNG', async () => {
+    const doc = await mixedDoc();
+    const all = await extractImages(doc);
+    expect(all.map((i) => [i.pageIndex, i.kind])).toEqual([
+      [0, 'png'],
+      [1, 'png'],
+      [2, 'png'],
+      [3, 'jpeg'],
+    ]);
+    const filtered = await extractImages(doc, undefined, undefined, {
+      skipSmall: true,
+      dedupe: true,
+    });
+    expect(filtered.map((i) => [i.pageIndex, i.kind])).toEqual([
+      [1, 'png'],
+      [3, 'jpeg'],
+    ]);
+    const png = await extractImages(doc, [3], undefined, { format: 'png' });
+    expect(png).toHaveLength(1);
+    expect(png[0]).toMatchObject({ kind: 'png', name: 'page4-image1.png', width: 80, height: 80 });
+    expect(Array.from(png[0]!.bytes.subarray(0, 4))).toEqual(PNG_SIG);
+    doc.dispose();
+  });
+
+  it('PDF extract images reads only the chosen pages and objects', async () => {
+    const doc = await mixedDoc();
+    const pages = await extractImages(doc, [1, 3]);
+    expect(pages.map((i) => i.pageIndex)).toEqual([1, 3]);
+    const [placement] = imagePlacements(doc, 2);
+    expect(placement!.bounds.right - placement!.bounds.left).toBeCloseTo(75, 0);
+    expect(placement!.bounds.top - placement!.bounds.bottom).toBeCloseTo(52.5, 0);
+    const one = await extractImages(doc, [2], undefined, { objects: [placement!.objectIndex] });
+    expect(one.map((i) => i.name)).toEqual(['page3-image1.png']);
+    expect(
+      await extractImages(doc, [2], undefined, { objects: [placement!.objectIndex + 1] }),
+    ).toEqual([]);
+    doc.dispose();
   });
 });
