@@ -3,7 +3,7 @@
 import { readdirSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { readUseGroups, readUseNames, readUses } from '../scripts/use-names.mjs'
-import { labelProblems, setUsesText } from '../tools/uses-core.mjs'
+import { labelInput, labelProblems, setUsesText } from '../tools/uses-core.mjs'
 
 interface Use {
   id: string
@@ -23,7 +23,11 @@ describe('uses (template-semantics.md, Uses)', () => {
   const groups = readUseGroups() as { id: string; name: Record<string, string> }[]
 
   it('every use case has a group of the style taxonomy, a definition and names in every lexicon language', () => {
-    expect(groups).toHaveLength(14)
+    expect(groups).toHaveLength(15)
+    // sports is a group of its own (owner, 2026-11-02); gyms and workout plans moved there
+    const groupOf = new Map(rows.map((r) => [r.id, r.group]))
+    for (const id of ['sports-club', 'match-fixtures', 'race-event', 'gym-fitness', 'workout-plan'])
+      expect(groupOf.get(id), id).toBe('sports')
     const groupIds = new Set(groups.map((g) => g.id))
     expect(new Set(rows.map((r) => r.id)).size).toBe(rows.length)
     expect(rows.length).toBeGreaterThan(250)
@@ -75,6 +79,12 @@ describe('uses (template-semantics.md, Uses)', () => {
     const has = '{"id":"a","uses":["cafe"],"styles":["x"]}'
     expect(setUsesText(has, ['bakery'])).toBe('{"id":"a","uses":["bakery"],"styles":["x"]}')
     expect(setUsesText(has, ['cafe'])).toBe(has)
+  })
+
+  it('a relabelling shard sees the uses a template carries now', () => {
+    const t = { id: 'a', category: 'poster', name: 'Cup final', tags: ['football'] }
+    expect(labelInput(t)).toEqual({ id: 'a', c: 'poster', n: 'Cup final', d: '', t: ['football'] })
+    expect(labelInput({ ...t, uses: ['concert-gig'] }).x).toEqual(['concert-gig'])
   })
 
   it('apply rejects unknown templates and ids and more than three uses', () => {

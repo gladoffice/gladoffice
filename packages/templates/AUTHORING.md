@@ -121,8 +121,9 @@ first (docs/spec/template-semantics.md, Uses). Each line there has an id, its gr
 name and a one-sentence definition. Label the purpose, not the subject or the look: a café
 website is `cafe`, a chef's résumé is `resume` (not `restaurant`), a jazz-night poster is
 `concert-gig`, a small shop's logo is that kind of shop (else `small-business-generic`).
-Holidays stay in `occasions` and sports are out of scope: write `[]` when nothing fits (a
-Christmas card that is only a Christmas card). The gallery's Use filter and search in every
+Holidays stay in `occasions`; write `[]` when nothing fits (a Christmas card that is only a
+Christmas card). A template for a sports purpose (a club, a match, a race, a gym…) takes the
+`sports` use cases; the sport itself (football, chess, esports…) is a tag. The gallery's Use filter and search in every
 language find the template by these ids; the validator rejects a missing `uses` and unknown ids.
 
 ## Fill / colors

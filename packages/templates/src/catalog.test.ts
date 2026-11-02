@@ -308,7 +308,7 @@ it("the catalogue carries uses and the gallery's use names per language", () => 
       expect(en.uses[id], id).toBeDefined()
       expect(en.groups[en.uses[id]![1]], id).toBeDefined()
     }
-  expect(Object.keys(en.groups)).toHaveLength(14)
+  expect(Object.keys(en.groups)).toHaveLength(15)
   // every interface language has its names, Traditional Chinese generated
   for (const lang of ['zh', 'zh-TW', 'fr', 'ja', 'ar', 'he', 'hi', 'ms']) {
     const table = names(lang)

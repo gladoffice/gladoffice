@@ -6,7 +6,7 @@ making it for; docs/spec/template-semantics.md, Uses).
 Files in this directory:
 
 - `vocab.txt`: the use-case vocabulary, one per line: `id [group] Name: definition`. ONLY these ids are valid.
-- `input.jsonl`: one template per line: `id`, `c` (category: website, presentation, poster, social-post, card, resume …), `n` (English name), `d` (description), `t` (tags), optionally `o` (dated occasions/holidays it was made for).
+- `input.jsonl`: one template per line: `id`, `c` (category: website, presentation, poster, social-post, card, resume …), `n` (English name), `d` (description), `t` (tags), optionally `o` (dated occasions/holidays it was made for) and `x` (the uses it carries now, when it is being relabelled).
 
 Write `output.jsonl`: exactly one line per input line, same order, compact JSON:
 `{"id":"<template id>","u":["use-case-id", ...]}`
@@ -18,7 +18,8 @@ Rules:
 - Label the PURPOSE the template is for, not its subject or visual style: a café website -> `cafe`; a poster for a jazz night -> `concert-gig`; a résumé for a chef -> `resume` (not `restaurant`); a quarterly sales deck -> `quarterly-review`. A small-business logo/business card -> that business type, else `small-business-generic`.
 - Holidays and dated occasions are out of scope (they have their own `o` field): a Christmas card gets [] unless it is also e.g. a `holiday-party` invitation or a `sale-promotion`. A Mother's Day brunch menu at a restaurant -> `restaurant`.
 - `holiday-party` is only for generic end-of-year, office or seasonal parties; a page about a named holiday or awareness day gets the use case of what it actually does (e.g. `awareness-campaign`, `neighbourhood-event`) or [].
-- Sports clubs, matches and races are out of scope ([] unless another use case fits; gyms and yoga studios ARE in scope).
+- Sports use cases (group `sports`) apply when the template is for a sports PURPOSE: a club or team, a match, a league or tournament, a race, a camp or coaching, fans, stats and rosters, awards, a sports day, a gym, a workout plan or a fitness challenge (esports and chess count as sport). Individual sports are tags, not use cases. A sport merely shown in a picture does not make a template a sports one; yoga and pilates studios stay `yoga-studio`.
+- When a line has `x` (the uses it carries now), keep the ones that are still right and replace the wrong ones.
 - Event-type use cases (concert-gig, fundraising-event, craft-workshop …) apply to posters/flyers/posts/sites promoting that event.
 - Generic content templates (motivational quote, photo collage of a trip, planner page) use the generic ids (`motivational-quote`, `travel-journal`, `personal-planner` …).
 - Prefer the more specific id over the generic one; add the generic one second only if it really also applies.

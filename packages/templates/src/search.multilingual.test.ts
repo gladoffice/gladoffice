@@ -340,6 +340,8 @@ describe('uses (real catalog)', () => {
     .sort((a, b) => b[1] - a[1])
     .slice(0, 4)
     .map(([id]) => id)
+  // and a use case of the sports group (owner, 2026-11-02)
+  common.push('sports-club')
 
   it("a use case's name in any language finds its templates", { timeout: 120_000 }, () => {
     for (const lang of Object.keys(names))

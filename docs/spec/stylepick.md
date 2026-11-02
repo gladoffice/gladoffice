@@ -58,7 +58,7 @@ keywords in 20 languages) with:
   timeless), `regions` (ISO codes, grouped into world regions for filtering), the eight
   temperament scores, `uses` (one or more of a fixed list such as business, education,
   children, food and drink, wedding, festival, technology, culture, wellness, fashion,
-  real estate, travel, nonprofit, personal), `complexity` (1 minimal … 5 ornate).
+  real estate, travel, nonprofit, personal, sports), `complexity` (1 minimal … 5 ornate).
 - `defaults`: for each of the eleven items, one option id plus two to five alternatives,
   ordered by fit.
 - `similar`: the ten nearest styles, computed from category, temperament, palette and

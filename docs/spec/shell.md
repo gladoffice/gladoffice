@@ -508,7 +508,7 @@ counts on Home, in the gallery and in Design` (`e2e/web/template-categories.spec
       ✕. The names (`loadLookNames`) load when the popover first opens.
     - **Use** (owner decision, 2026-11-01; template-semantics.md, Uses): a "Use" button (with
       the number chosen) opens the same popover as Looks (`ChoiceFilter.svelte`): a search box,
-      then the 14 groups of the use vocabulary, each a checkbox row in bold with its use cases
+      then the 15 groups of the use vocabulary, each a checkbox row in bold with its use cases
       indented below it as checkbox rows, each row with its number of templates. Groups and
       the use cases within a group are ordered most templates first, then by name; a group
       or use case without templates in scope is hidden unless chosen. A group's count is its
