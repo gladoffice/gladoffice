@@ -2448,6 +2448,17 @@ body > .site-footer {
 .prompt-field select:hover {
   border-color: var(--t);
 }
+.prompt-links {
+  min-height: 38px;
+  cursor: pointer;
+}
+.prompt-links input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--t);
+  cursor: pointer;
+}
 .prompt-actions {
   display: inline-flex;
   flex-wrap: wrap;

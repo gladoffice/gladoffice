@@ -88,6 +88,15 @@ export const PROMPT_EN: PromptStrings = {
     social: (l) => `One layout per post, ${l[0]}; across a series, rotate ${list(l)}.`,
     card: (l) => `The front as ${l[0]}; the back quieter, as ${l[1] ?? l[0]}.`,
   },
+  examples: {
+    title: 'Examples to study',
+    intro:
+      'If you can open web links, study these first: they show this style in use. Match the look (colour, type, lines, texture, composition); never copy their content, words or pictures. Without web access, skip them.',
+    page: 'A live web page in this style',
+    picture: 'A picture in this style',
+    preview: 'A design in this style',
+    colon: ': ',
+  },
   forUserKind: (name, kind) => `Design a ${KIND_EN[kind]} in the ${name} style.`,
   guide: {
     process: 'How to work',

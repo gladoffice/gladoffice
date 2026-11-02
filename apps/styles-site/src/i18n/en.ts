@@ -93,6 +93,7 @@ export default {
   promptKindDoc: 'Document',
   promptKindSocial: 'Social media post',
   promptKindCard: 'Card',
+  promptExamples: 'Include example links for the AI to study',
   filtersButton: 'Filters',
   subcategoriesLabel: 'Sub-categories',
   showSubcategories: 'Show the sub-categories of {family}',

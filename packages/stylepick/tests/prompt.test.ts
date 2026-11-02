@@ -5,7 +5,7 @@ import { PROMPT_EN } from '../src/prompt/strings'
 import { PROMPT_ZH } from '../src/prompt/strings-zh'
 import { composePrompt } from '../src/prompt/style-prompt'
 import { promptData } from '../tools/prompts/data'
-import { promptPath, stylePrompt } from '../src/prompt'
+import { promptPath, stylePrompt, withExamples } from '../src/prompt'
 import { staticFiles } from '../tools/engine/build-static'
 import { readJson } from '../tools/lib/data'
 
@@ -93,6 +93,37 @@ describe('style prompts', () => {
     expect(prompt('memphis', 'ai')).not.toContain('## How to work')
     const zh = composePrompt(promptData('memphis', 'zh'), PROMPT_ZH, { purpose: 'user' })
     expect(zh).not.toContain('## How to work')
+  })
+
+  it('end a user prompt with example links when given, in English where a language has no labels', () => {
+    const file = { memphis: promptData('memphis', 'en') }
+    const examples = [
+      { kind: 'page', url: 'https://preview0.gladoffice.com/en/website-x.html' },
+      { kind: 'picture', url: 'https://img0.gladoffice.com/memphis--still.webp' },
+      { kind: 'preview', url: 'https://thumb0.gladoffice.com/poster-y.webp' },
+    ] as const
+    const plain = stylePrompt(file, 'memphis', { lang: 'en', purpose: 'user' })
+    const linked = stylePrompt(file, 'memphis', {
+      lang: 'en',
+      purpose: 'user',
+      examples: [...examples],
+    })
+    expect(linked).toContain('## Examples to study')
+    expect(linked).toContain('If you can open web links')
+    expect(linked).toContain(
+      '- A live web page in this style: https://preview0.gladoffice.com/en/website-x.html',
+    )
+    expect(linked).toBe(withExamples(plain, 'en', examples))
+    expect(
+      stylePrompt(file, 'memphis', { lang: 'en', purpose: 'template', examples: [...examples] }),
+    ).not.toContain('Examples to study')
+    const de = stylePrompt(file, 'memphis', {
+      lang: 'de',
+      purpose: 'user',
+      examples: [...examples],
+    })
+    expect(de).toContain('## Examples to study')
+    expect(withExamples(plain, 'en', [])).toBe(plain)
   })
 
   it('build for every style', () => {

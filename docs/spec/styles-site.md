@@ -356,6 +356,21 @@ and sharing data of Search engines, below.
       design guide (`stylePrompt` with `kind` and `plan: true`; stylepick.md 8.1), still
       without the template maker's CJK and picture-subject notes. Any gives the design
       guide's common part only.
+    - _Include example links for the AI to study_ (owner decision, 2026-11-02): a checkbox,
+      on by default (the page's own text has the links too). It ends the prompt with
+      "Examples to study" (stylepick.md 8.1): one line telling an AI that can open web links
+      to study them for the look and never copy their content (an AI without web access skips
+      them), then at most seven absolute addresses on our own sites
+      (`src/lib/prompt-examples.ts`): the style's live web page (its website hero's web
+      export on the preview site, in the page's language, Live preview), its showcase
+      pictures (picture site) and its templates' thumbnails (thumbnail site). For a kind, up
+      to four previews of that kind's categories come first (a website: the live page before
+      them); for Any, the pictures and the live page, then a mix of categories, one of each
+      before a second. Only websites have a web page to study; other kinds are pictures.
+      The label is English until Sol translates it with the guide (`PENDING_KEYS`,
+      `src/i18n/types.ts`). Acceptance (`tests/prompt-examples.test.ts`): `lists a style's
+      live web page, pictures and previews, the chosen kind's first, within eight lines`,
+      `lists no live web page for a style without a website hero`.
     - A new choice replaces the text, edits included. The island composes it in the browser
       from the style's prompt data, `/styles/prompt/<lang>/<NN>.json` (the stylepick brief
       buckets, `{ [styleId]: StylePromptData }`, 64 per language, written by the build;
@@ -941,7 +956,7 @@ Unit (`apps/styles-site/tests/*.test.ts`):
 - `site paths all come from one base`
 - `every path lives under /styles/`
 - `a style page's prompt is the picker's and its similar styles the picker's`
-- `every language has every English key with the same placeholders`
+- `every language has every English key with the same placeholders, the pending ones aside`
 - `the website-template label puts the colon as each language writes it`
 - `the Use titles name GladOffice untranslated`
 - `the occasion strings put the colon and the quotes as each language writes them`

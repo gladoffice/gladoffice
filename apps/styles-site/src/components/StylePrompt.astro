@@ -4,7 +4,21 @@
 // app's picker copies, editable and readable without JavaScript; the island adds Copy,
 // Restore and the language and kind choices.
 import StylePromptBox from './StylePromptBox.svelte'
-import { langName, pickerLabels, promptOf, type SiteLang, type Style } from '../lib/data'
+import { withExamples } from '../../../../packages/stylepick/src/prompt/index'
+import {
+  TEMPLATES_BY_ID,
+  absolute,
+  defaultPreviewLang,
+  langName,
+  pickerLabels,
+  pictureUrl,
+  previewUrl,
+  promptOf,
+  thumbUrl,
+  type SiteLang,
+  type Style,
+} from '../lib/data'
+import { promptExamples } from '../lib/prompt-examples'
 import { PROMPT_LANGS } from '../lib/types'
 import { stringsFor } from '../lib/strings'
 import { site } from '../lib/urls'
@@ -15,11 +29,19 @@ interface Props {
 }
 const { lang, style } = Astro.props
 const s = stringsFor(lang)
-const text = promptOf(lang, style.id)
+// the example links, on by default: the style's live web page in the page's language, its
+// pictures and its templates' previews, as production addresses on our own sites
+const examples = promptExamples(style, TEMPLATES_BY_ID, {
+  page: (id) => absolute(previewUrl(id, defaultPreviewLang(style.hero?.langs ?? [], lang))),
+  picture: (name) => absolute(pictureUrl(name)),
+  preview: (id) => absolute(thumbUrl(id)),
+})
+const plain = promptOf(lang, style.id)
+const text = withExamples(plain, lang, examples.any)
 ---
 
 {
-  text && (
+  plain && (
     <section class="prompt" aria-labelledby="prompt">
       <header class="prompt-head">
         <h2 id="prompt">{s.promptHeading}</h2>
@@ -30,6 +52,7 @@ const text = promptOf(lang, style.id)
         id={style.id}
         text={text}
         base={site('prompt/')}
+        examples={examples}
         langNames={Object.fromEntries(PROMPT_LANGS.map((l) => [l, langName(l)]))}
         strings={{
           copy: pickerLabels(lang)['Copy prompt'],
@@ -39,6 +62,7 @@ const text = promptOf(lang, style.id)
           language: s.promptLanguage,
           madeFor: s.promptMadeFor,
           any: s.promptAny,
+          examples: s.promptExamples ?? stringsFor('en').promptExamples!,
           kinds: {
             deck: s.promptKindDeck,
             site: s.promptKindSite,

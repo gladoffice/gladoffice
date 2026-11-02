@@ -91,6 +91,20 @@ export interface PromptStrings {
   subject: string
   reference: string
   answerIn?: string
+  /**
+   * The example links a user prompt may end with (8.1): a heading, a line on how to use them
+   * (an AI without web access skips them), and labels for a live web page, a style picture
+   * and a template preview. A language without them uses English (`stylePrompt`).
+   */
+  examples?: {
+    title: string
+    intro: string
+    page: string
+    picture: string
+    preview: string
+    /** the colon after a label, when it is not the language's own (English labels elsewhere) */
+    colon?: string
+  }
   /** a user prompt made for a kind opens with this line; absent, with `forKind` */
   forUserKind?: (name: string, kind: PromptKind) => string
   /**
@@ -112,6 +126,27 @@ interface PromptOptions {
   /** a `user` prompt made for `kind`: the kind's opening line and page plan (8.1) */
   plan?: boolean
   length?: 'short' | 'full'
+  /** absolute addresses of examples of the style in use, for a `user` prompt (8.1) */
+  examples?: PromptExample[]
+}
+
+/** an example of the style in use: a live web page, a style picture or a template preview */
+export interface PromptExample {
+  kind: 'page' | 'picture' | 'preview'
+  url: string
+}
+
+/** The example links section (8.1), '' without links or strings. */
+export function examplesSection(s: PromptStrings, examples: readonly PromptExample[]): string {
+  const e = s.examples
+  if (!e || !examples.length) return ''
+  const colon = e.colon ?? s.punct.colon
+  return [
+    `## ${e.title}`,
+    e.intro,
+    ...examples.map((x) => `- ${e[x.kind]}${colon}${x.url}`),
+    '',
+  ].join('\n')
 }
 
 const ROLE_ORDER = ['ground', 'surface', 'text', 'muted', 'primary', 'accent', 'accent2', 'line']
@@ -184,5 +219,6 @@ export function composePrompt(d: StylePromptData, s: PromptStrings, o: PromptOpt
     if (planned) section(g.kind[kind].title, ...g.kind[kind].lines)
   }
   if (s.answerIn) out.push(s.answerIn, '')
-  return out.join('\n').trim() + '\n'
+  const links = o.purpose === 'user' ? examplesSection(s, o.examples ?? []) : ''
+  return out.join('\n').trim() + '\n' + (links ? `\n${links}` : '')
 }
