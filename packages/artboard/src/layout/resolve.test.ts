@@ -186,6 +186,14 @@ describe('resolveLayout', () => {
     expect(b.get('p')!.scale).toBe(0.5)
   })
 
+  it("scaled art's children keep their design visibility at a breakpoint", () => {
+    // the canvas and the export draw scaled art as designed: a child's own override never shows
+    const tape = setOverride(base('t', 0, 0, 100, 20, { type: 'shape', shapeId: 'rect' }) as CanvasElement, 'tablet', { hidden: true })
+    const art = group('art', 600, 300, [tape], { scaleContent: true, layout: { width: 'fill', height: 'ratio' } })
+    expect(at(page([art]), 800).get('t')!.hidden).toBe(false)
+    expect(at(page([art]), 390).get('t')!.hidden).toBe(false)
+  })
+
   it('phone overrides tablet overrides desktop', () => {
     let row = group('r', 1000, 0, [box('a', 100, 50), box('b', 100, 50)], {
       autoLayout: al({ direction: 'row', gap: 10 }),

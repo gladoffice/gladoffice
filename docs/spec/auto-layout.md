@@ -362,7 +362,9 @@ export function heightOf(el: CanvasElement, width: number, measure: MeasureText)
   group's resolved box, from their offsets in the group's stored (desktop) box at every
   width, as the CSS export does: a size override at a breakpoint moves the box, not the
   design the constraints are measured from (2026-11-01). `scaleContent` groups resolve their children as their desktop
-  boxes times `k = resolvedWidth / storedWidth` and pass `scale = k` down.
+  boxes times `k = resolvedWidth / storedWidth` and pass `scale = k` down; their content is
+  drawn as designed, so a child's own breakpoint overrides (`hidden` too) do not apply there,
+  as on the canvas and in the export.
 - **Text** inside auto layout wraps at its resolved width; its height is `measure` at that
   width and its size at that width (`fontSizeAt`, below).
 - **The desktop range** (1024 px up to the design width) shrinks with the viewport so that a
@@ -380,7 +382,7 @@ Acceptance (`layout/resolve.test.ts`): `a column stacks children with gap and pa
 `fill children share free space by grow`, `hug groups take their content size`, `wrap moves
 children to the next line`, `justify space-between spreads children`, `align stretch fills
 the cross axis`, `absolute children follow their constraints`, `scaleContent scales its
-content`, `a hug group of only absolute pictures keeps its design proportions`, `a hug group
+content`, `scaled art's children keep their design visibility at a breakpoint`, `a hug group of only absolute pictures keeps its design proportions`, `a hug group
 of only absolute lines keeps its design height`, `a hug group with no shown children hugs its
 padding`, `phone overrides tablet overrides desktop`, `hidden children take no space`,
 `order reorders children`, `rtl rows run right to left`, `relayout at the document width

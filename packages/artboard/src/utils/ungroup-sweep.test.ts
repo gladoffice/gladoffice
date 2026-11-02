@@ -2,7 +2,8 @@
 // The ungroup sweep over real templates (docs/spec/editors.md, Group and ungroup): every
 // group of every page is ungrouped through the editor's own command, alone, and every
 // element must be drawn where it was at every checked width; Undo must restore the page.
-// Runs only with UNGROUP_SWEEP=<file of template ids> (UNGROUP_OUT: where the report goes).
+// Runs only with UNGROUP_SWEEP=<file of template ids> (UNGROUP_OUT: where the report goes;
+// UNGROUP_TEMPLATES: a folder of template files to read instead of the catalogue's).
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -13,7 +14,7 @@ import type { ArtboardDocument, CanvasElement, GroupElement, Page } from '../typ
 import { baseWidths, checkWidths, compareDrawn, drawnAt, relaid, type Difference } from './ungroup-check'
 
 const list = process.env.UNGROUP_SWEEP
-const TEMPLATES = join(__dirname, '../../../templates/templates')
+const TEMPLATES = process.env.UNGROUP_TEMPLATES ?? join(__dirname, '../../../templates/templates')
 
 function templateDoc(id: string): ArtboardDocument {
   const t = JSON.parse(readFileSync(join(TEMPLATES, `${id}.json`), 'utf8'))

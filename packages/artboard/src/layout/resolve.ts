@@ -431,8 +431,9 @@ function place(el: CanvasElement, x: number, y: number, w: number, h: number, ct
     return
   }
   if (scale !== 1) {
+    // scaled art draws its content as designed: its children's breakpoint overrides never show
     for (const c of el.children) {
-      if (isHidden(c, ctx)) hide(c, ctx)
+      if (c.hidden) hide(c, ctx)
       else placeByConstraints(c, { x, y, w, h }, { w: el.width, h: el.height }, ctx, scale)
     }
     return
@@ -466,7 +467,7 @@ function layoutGroup(
   if (g.scaleContent) {
     const k = stored.w ? w / stored.w : 1
     for (const c of g.children) {
-      if (isHidden(c, ctx)) hide(c, ctx)
+      if (c.hidden) hide(c, ctx)
       else placeByConstraints(c, { x, y, w, h: h ?? g.height }, stored, ctx, k)
     }
     return h ?? g.height
