@@ -146,6 +146,8 @@ describe('semantic boxes and links', () => {
     const part = el('btn')!.firstElementChild as HTMLElement
     expect(part.getAttribute('data-motion-part')).toBe('hover-fill')
     expect(part.getAttribute('data-for')).toBe('label')
+    // in the ground's colours in either scheme
+    expect(part.getAttribute('data-scheme-owner')).toBe('bg')
     // the button has a hover of its own: no default
     expect(el('btn')!.className).not.toMatch(/gl-h/)
   })

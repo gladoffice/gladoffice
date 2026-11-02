@@ -148,7 +148,12 @@ export function schemeMarkup(
 ): string {
   const tpl = document.createElement('template')
   tpl.innerHTML = html
-  const owner = (el: Element) => el.closest('[data-el-id]')?.getAttribute('data-el-id') ?? ''
+  // a part moved out of its element (a ground's hover fill drawn by its frame, semantic.ts)
+  // keeps its element's colours
+  const owner = (el: Element) => {
+    const o = el.closest('[data-scheme-owner],[data-el-id]')
+    return o?.getAttribute('data-scheme-owner') ?? o?.getAttribute('data-el-id') ?? ''
+  }
   const fillOf = (el: Element) => (panels.has(owner(el)) ? 'panel' : 'fill')
   const lookup = (el: Element) => vars?.lookup(owner(el) || null)
   for (const style of Array.from(tpl.content.querySelectorAll('style')))

@@ -212,6 +212,8 @@ export function semanticMarkup(page: Page, markup: string, timeline: Timeline): 
     for (const p of parts.reverse()) {
       // in the frame's own corners
       p.style.borderRadius = 'inherit'
+      // its colours stay the ground's in the other scheme (schemeMarkup)
+      p.setAttribute('data-scheme-owner', g.id)
       fn.insertBefore(p, fn.firstChild)
     }
     let frame = fn
