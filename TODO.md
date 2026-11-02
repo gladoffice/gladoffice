@@ -79,7 +79,6 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 ### In progress
 
 ### Waiting on the owner
-- [ ] Use-case websites and slides, the most needed first (owner, 2026-11-02; start only when the owner says so): after the use-vocabulary update (sports group) and the coverage recount with the rule "every use case has at least 1 website and 1 presentation", pick about 20–25 websites and 20–25 presentations for priority-1 use cases with none (e.g. corporate website, admissions, preschool, tech startup, law firm, marketing agency, freelancer portfolio; OKR/strategy, quarterly review, performance review, project proposal, lecture slides, product launch; the most common sports use cases), show the list to the owner, then make them with Codex `gpt-6.1-sol` high in the template pipeline (pictures by Codex, ≤5 at a time), QA scan, translations later; the rest of the website/presentation gaps stay in Beta
 
 - [ ] Give the owner a checklist of every request of 2026-10-31 and 2026-11-01 (status, commit, where to see it) once he says the current round is finished (owner, 2026-11-01)
 
@@ -365,6 +364,7 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 ## Beta release
 
 ### Not started
+- [ ] Use-case websites and slides, the most needed first (owner, 2026-11-02; moved to Beta 2026-11-02; start only when the owner says so): after the use-vocabulary update (sports group) and the coverage recount with the rule "every use case has at least 1 website and 1 presentation", pick about 20–25 websites and 20–25 presentations for priority-1 use cases with none (e.g. corporate website, admissions, preschool, tech startup, law firm, marketing agency, freelancer portfolio; OKR/strategy, quarterly review, performance review, project proposal, lecture slides, product launch; the most common sports use cases), show the list to the owner, then make them with Codex `gpt-6.1-sol` high in the template pipeline (pictures by Codex, ≤5 at a time), QA scan, translations later; the rest of the website/presentation gaps follow
 - [ ] Style site in all 21 interface languages (owner, 2026-11-02, Beta): add the 11 missing site languages (ru, ar, hi, id, vi, th, nl, pl, cs, ms, he); translate the site's own ~151 UI strings (≈1,700, Sol or Dot); style descriptions, names, categories, uses and occasions already exist; prompts stay in their 6 languages (English with a note elsewhere); templates show English where they have no translation. Page count grows to ~23,000+, over Cloudflare Pages' 20,000 files per project — decide then: (1) a separate Pages project for the style site behind a small Worker on gladoffice.com/styles/* (URL unchanged), or (2) a paid plan with a higher file limit (check Cloudflare's current limits)
 - [ ] Frames as their own element type, like Figma (owner, 2026-11-01): split "group" (a bundle with no box or coordinates) from "frame" (box, own coordinates, fill, clip, auto layout, responsive rules); migrate the groups with `autoLayout`; editor, the four exporters, AI ops and guides. Only if the Alpha light version (layout frames in the UI) is not enough
 
