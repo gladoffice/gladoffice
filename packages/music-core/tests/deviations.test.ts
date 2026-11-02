@@ -51,10 +51,24 @@ const PAIRS: Record<string, () => Promise<[ImportResult, ImportResult]>> = {
     await importMusicXml(xml(q('C', '', ' dynamics="150"') + q('D') + q('E') + q('F'))),
     await importMusicXml(xml(q('C') + q('D') + q('E') + q('F'))),
   ],
-  'underfull-voice': async () => [
-    await importMusicXml(xml(q('C') + q('D') + q('E'))),
-    await importMusicXml(xml(q('C') + q('D') + q('E') + rest())),
-  ],
+  // a second voice ends early under a full first one (a measure that ends early in every
+  // part is a short bar instead: MusicXML, Implicit)
+  'underfull-voice': async () => {
+    const two = (tail: string) =>
+      q('C') +
+      q('D') +
+      q('E') +
+      q('F') +
+      '<backup><duration>48</duration></backup>' +
+      q('E', '<voice>2</voice>') +
+      q('F', '<voice>2</voice>') +
+      q('G', '<voice>2</voice>') +
+      tail
+    return [
+      await importMusicXml(xml(two(''))),
+      await importMusicXml(xml(two('<note><rest/><duration>12</duration><voice>2</voice></note>'))),
+    ]
+  },
   'voice-gap': async () => [
     await importMusicXml(
       xml(q('C') + '<forward><duration>12</duration></forward>' + q('E') + q('F')),
