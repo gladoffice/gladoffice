@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The site's strings in each language (docs/spec/styles-site.md, Languages).
 /// <reference types="astro/client" />
-import type { Strings } from '../i18n/types'
+import type { PendingKey, Strings } from '../i18n/types'
 import type { DayStrings } from './day-card'
 import type { OccasionStrings } from './occasion.svelte'
 import type { SiteFormatId } from './formats'
@@ -112,7 +112,7 @@ const FORMAT_KEYS: Record<SiteFormatId, string> = {
 export function formatStrings(s: Strings, id: SiteFormatId): { label: string; named: string } {
   const key = FORMAT_KEYS[id]
   return {
-    label: s[`format${key}` as keyof Strings],
-    named: s[`start${key}` as keyof Strings],
+    label: s[`format${key}` as Exclude<keyof Strings, PendingKey>],
+    named: s[`start${key}` as Exclude<keyof Strings, PendingKey>],
   }
 }

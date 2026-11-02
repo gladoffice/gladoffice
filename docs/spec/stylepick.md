@@ -1069,16 +1069,74 @@ style, never a rigid spec. It has three audiences, and each prompt is worded for
 - **`user`**: someone who copies the prompt into their own AI. It has no internal plans or CJK
   notes, and ends with the style's "as a light touch". With `plan: true` and a `kind` (the
   style site's Made for choice, styles-site.md, Prompt; owner decision 2026-10-31) it opens
-  with that kind's line ("Make a website template in the … style.") and gains the kind's page
+  with that kind's line ("Design a website in the … style.") and gains the kind's page
   plan under Composition; without `plan` the kind changes nothing, as the app's picker
   copies it.
+  It ends with the **design guide** (owner decision, 2026-11-02): "How to work" (decide the
+  piece and its signature move before layout, avoid the version anyone would make, real
+  content without invented facts or visible blanks, one bounded self-review) and "Craft" (type, space, colour, copy, pictures, the
+  usual AI tells, variety, attaching the style's example pictures), then, for a kind with
+  `plan`, that kind's block (website, slide deck, poster, social post, document, card). It is
+  about design only, never GladOffice's template format, so any AI can follow it. The guide
+  plus one kind's block stays within about 3.6 KB of English. Sources and the research behind
+  it: taste-skill, Impeccable, Hallmark, oil-ui, ai-design-skills, ppt-studio, qiaomu-design
+  and huashu-design (all MIT except Impeccable, Apache-2.0); the wording is GladOffice's own.
+  `PromptStrings.guide` is optional: a language without it gets no guide (all six prompt
+  languages have it since 2026-11-03, translated by Sol after the owner approved the
+  English). With `examples`
+  (absolute addresses: a live web page, style pictures, template previews; the style site's
+  choice, styles-site.md, Prompt) a user prompt ends with "Examples to study"; a language
+  without its own `examples` strings uses the English ones, with an English colon
+  (`withExamples` adds the section to a prompt made without it). Short prompts
+  (`length: 'short'`) leave it out. A user prompt for a kind opens with `forUserKind`, not the
+  template maker's `forKind`.
+  Acceptance (`packages/stylepick/tests/prompt.test.ts`): `end a user prompt with the design
+guide, and add only the chosen kind's block`, `keep the design guide and any one kind's
+block within about 3.6 KB of English`, `leave the design guide out of template and AI
+prompts and of untranslated languages`, `end a user prompt with example links when given, in English
+where a language has no labels`.
+  **Fonts** (owner decision, 2026-11-02). With `fonts: { source, base? }` a prompt gains a
+  "Fonts" section after Type that tells the AI how to load each family it names (the style
+  site's Fonts choice, styles-site.md, Prompt; the app's picker passes none). The data
+  (`fonts.faces`, `PromptFont`) holds one entry per family with every role it plays
+  (headings, body text, quotes, and the zh, ja and ko headings and body text), the weights
+  those roles use (body text adds 700 for emphasis where the family has it), its folder on
+  the font site, its generic family (serif, sans-serif for sans and display faces,
+  monospace, cursive for handwriting) and the weights Google Fonts serves for it. A user
+  prompt names the CJK faces of its own language only (none in English, French and
+  Spanish); template and AI prompts name all three. The sources:
+  - `gladoffice` (the default choice): per family its roles, one
+    `<link rel="stylesheet" href="https://font0.gladoffice.com/<slug>/font.css">` line and its
+    `font-family` with the generic fallback.
+  - `google`: one `https://fonts.googleapis.com/css2?family=…&display=swap` link for every
+    family Google Fonts has (the exact family name; `:wght@…` with the weights used, each
+    one Google lacks replaced by its nearest; none for 400 alone), then each role's
+    `font-family`; a family Google Fonts lacks gets the GladOffice line, after a sentence
+    saying so.
+  - `download`: three steps (download the zip and unzip it into the family's folder next
+    to the page, keeping the licence; link its stylesheet; set its `font-family`), then per
+    family its zip (`<base><slug>/<slug>.zip`), its folder `fonts/<slug>/`, the relative
+    link line and its `font-family`.
+    Every source ends with: if a font fails to load, fall back to the nearest generic family,
+    never another named font. The Google names come from `data/google-fonts.json` (family →
+    Google's weights, or null), written by `bun tools/prompts/google-fonts.ts` from Google's
+    catalogue kept in the repo (`packages/templates/tools/fonts/catalog.json`); `--live`
+    checks the names against fonts.google.com once (2026-11-02: every one matched; only
+    Xiaolai SC of the prompt families is not on Google Fonts). Nothing reads Google at
+    runtime. `PromptStrings.fonts` is optional; a language without it uses the English lines
+    with an English colon. Acceptance (`packages/stylepick/tests/prompt.test.ts`): `give a
+Fonts section that links the GladOffice fonts, one line per family`, `give one Google Fonts
+link with the weights used, and the GladOffice link for the rest`, `give each font its zip,
+folder and relative link to download`, `name the CJK faces of a user prompt's own language,
+and all three elsewhere`, `know every prompt font on Google Fonts by its exact name, from
+the catalogue in the repo`.
 - **`ai`**: the in-app AI. It has no picture prompts.
 
 ```ts
 // @gladoffice/stylepick/prompt
 promptPath(id, lang)   // <hash>/prompt/<lang>/<NN>.json: { [styleId]: StylePromptData }, the brief buckets
 stylePrompt(file, id, { lang, purpose: 'template' | 'user' | 'ai', kind?: 'deck' | 'poster' | 'site' | 'doc' | 'social' | 'card', plan?: boolean, length?: 'short' | 'full' }) → string
-// bun tools/prompts/style-prompt.ts <id> --purpose template --kind deck [--lang zh] [--short]
+// bun tools/prompts/style-prompt.ts <id> --purpose template --kind deck [--lang zh] [--short] [--plan]
 ```
 
 **Content.** `tools/prompts/data.ts` builds a prompt from the data below; `composePrompt`

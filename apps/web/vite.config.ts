@@ -481,7 +481,7 @@ function staticOutput(): Plugin {
       if (fontsUrl) {
         const headers = resolve(outDir, '_headers')
         writeFileSync(headers, allowFontSite(readFileSync(headers, 'utf8'), fontsUrl))
-        const count = writeFontSite(hostedFonts, fontSiteDir)
+        const count = writeFontSite(hostedFonts, fontSiteDir, fontsUrl)
         console.log(`\nFont site for ${fontsUrl}: ${count} files in ${fontSiteDir}`)
       }
       const pdfRoot = resolve(repoRoot, 'node_modules/pdfjs-dist')

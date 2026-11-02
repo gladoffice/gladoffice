@@ -5,6 +5,7 @@ import test from 'node:test'
 import {
   checkModuleGraph,
   converterErrors,
+  fontStylesheetErrors,
   fontsInSiteErrors,
   hostLimitErrors,
   picturesInSiteErrors,
@@ -573,4 +574,38 @@ test('the style site keeps the app policy and brings its own under /styles/', ()
     styleSiteHeaderErrors(merged.replace('require-corp', 'unsafe-none'), true).join(),
     /app/,
   )
+})
+
+test("every family's font.css and zip are on the font site, with URLs under it", async () => {
+  const { mkdirSync, mkdtempSync, writeFileSync } = await import('node:fs')
+  const { tmpdir } = await import('node:os')
+  const { join } = await import('node:path')
+  const root = mkdtempSync(join(tmpdir(), 'gladoffice-font-css-'))
+  /** a fonts folder with Inter's stylesheet, its files under `base`, and its zip or not */
+  const folder = (name, base, zip) => {
+    const dir = join(root, name)
+    mkdirSync(join(dir, 'inter'), { recursive: true })
+    writeFileSync(join(dir, 'manifest.json'), '{"families":{"Inter":{"slug":"inter"}}}')
+    writeFileSync(
+      join(dir, 'inter', 'font.css'),
+      `@font-face{font-family:"Inter";src:url("${base}0123456789abcdef.woff2") format("woff2");}`,
+    )
+    if (zip) writeFileSync(join(dir, 'inter', 'inter.zip'), 'PK')
+    return dir
+  }
+  const base = 'https://font0.gladoffice.com/'
+  const site = folder('dist-font', `${base}inter/`, true)
+  assert.deepEqual(fontStylesheetErrors('dist-font', site, base), [])
+  // a font site built for another address, or without its downloads
+  assert.match(
+    fontStylesheetErrors('dist-font', site, 'https://font1.gladoffice.com/').join(),
+    /is not under https:\/\/font1/,
+  )
+  assert.match(
+    fontStylesheetErrors('dist-font', folder('bare', `${base}inter/`, false), base).join(),
+    /zip is missing/,
+  )
+  // the main site's folder: relative URLs only
+  assert.deepEqual(fontStylesheetErrors('dist/fonts', folder('fonts', '', false)), [])
+  assert.match(fontStylesheetErrors('dist/fonts', site).join(), /not relative/)
 })

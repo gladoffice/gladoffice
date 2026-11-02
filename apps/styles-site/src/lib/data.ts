@@ -84,6 +84,8 @@ const PICTURE_SITES = env(
   .split(',')
   .map((s) => slash(s.trim()))
 const FONTS_URL = slash(env('GLADOFFICE_FONTS_URL', 'https://font0.gladoffice.com/'))
+/** the font site as a prompt names it: absolute (Style page, Prompt) */
+export const PROMPT_FONTS_URL = absolute(FONTS_URL)
 /** the preview site (Build and hosting), or none: the site's own `preview/` */
 const PREVIEWS_SITE = process.env.GLADOFFICE_STYLES_PREVIEWS_URL?.trim() || undefined
 /** the thumbnail site, or the site's own folder */
@@ -149,11 +151,13 @@ export const familiesIn = () =>
 /** the rows of `browse-<lang>.json`, in Home's order */
 export const browseRows = (lang: SiteLang): Row[] => homeOrder().map((st) => rowOf(st, lang))
 
+/** where the font site goes in the built prompts (build-data.ts, buildPrompts) */
+const FONTS_TOKEN = '{FONTS}'
 let prompts: Record<SiteLang, Record<string, string>> | undefined
 /** a style's prompt in a language (Style page, Prompt) */
 export function promptOf(lang: SiteLang, id: string): string {
   prompts ??= JSON.parse(readFileSync(join(process.cwd(), '.cache', 'prompts.json'), 'utf8'))
-  return prompts![lang][id] ?? ''
+  return (prompts![lang][id] ?? '').replaceAll(FONTS_TOKEN, PROMPT_FONTS_URL)
 }
 
 let buckets: Record<string, Record<string, unknown>> | undefined

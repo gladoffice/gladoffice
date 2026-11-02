@@ -8,6 +8,8 @@
   import { briefBucket } from '../../../../packages/stylepick/src/picker/brief'
   import {
     stylePrompt,
+    type FontSource,
+    type PromptExample,
     type PromptKind,
     type StylePromptData,
   } from '../../../../packages/stylepick/src/prompt/index'
@@ -21,6 +23,10 @@
     text: string
     /** where the prompt data buckets are, `<base><lang>/<NN>.json` */
     base: string
+    /** the example links for each Made for choice (lib/prompt-examples.ts) */
+    examples: Record<PromptKind | 'any', PromptExample[]>
+    /** the font site, absolute, for the prompt's Fonts section */
+    fontBase: string
     /** each prompt language in its own name */
     langNames: Record<string, string>
     strings: {
@@ -31,12 +37,16 @@
       language: string
       madeFor: string
       any: string
+      examples: string
+      fonts: string
+      fontSources: Record<FontSource, string>
       kinds: Record<PromptKind, string>
     }
   }
-  let { lang, id, text, base, langNames, strings }: Props = $props()
+  let { lang, id, text, base, examples, fontBase, langNames, strings }: Props = $props()
 
   const KINDS: PromptKind[] = ['deck', 'site', 'poster', 'doc', 'social', 'card']
+  const FONT_SOURCES: FontSource[] = ['gladoffice', 'google', 'download']
   let ready = $state(false)
   // the page's own prompt until the reader chooses another
   // svelte-ignore state_referenced_locally
@@ -46,6 +56,8 @@
   // svelte-ignore state_referenced_locally
   let promptLang = $state<string>(isPromptLang(lang) ? lang : 'en')
   let kind = $state<PromptKind | 'any'>('any')
+  let fontSource = $state<FontSource>('gladoffice')
+  let withLinks = $state(true)
   let status = $state('')
   let area: HTMLTextAreaElement | undefined = $state()
   const edited = $derived(value !== original)
@@ -71,6 +83,8 @@
       lang: asked,
       purpose: 'user',
       ...(kind === 'any' ? {} : { kind, plan: true }),
+      ...(withLinks ? { examples: examples[kind] } : {}),
+      fonts: { source: fontSource, base: fontBase },
     })
     if (mine !== request || !next) return
     original = next
@@ -120,6 +134,24 @@
         <option value={k}>{strings.kinds[k]}</option>
       {/each}
     </select>
+  </label>
+  <label class="prompt-field">
+    <span class="sr">{strings.fonts}</span>
+    <select
+      class="prompt-fonts"
+      title={strings.fonts}
+      bind:value={fontSource}
+      onchange={compose}
+      autocomplete="off"
+    >
+      {#each FONT_SOURCES as f (f)}
+        <option value={f}>{strings.fontSources[f]}</option>
+      {/each}
+    </select>
+  </label>
+  <label class="prompt-field prompt-links">
+    <input type="checkbox" bind:checked={withLinks} onchange={compose} />
+    <span>{strings.examples}</span>
   </label>
   <span class="prompt-actions">
     {#if edited}

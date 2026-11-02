@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // From artboard (same author as GladOffice); see NOTICE. Moved from the artboard.
+import { fontFaceRule } from './face-rule'
 import { HOSTED, type HostedFace, type HostedFaces } from './hosted'
 import { fontFileUrl } from './urls'
 
@@ -14,6 +15,8 @@ import { fontFileUrl } from './urls'
  * never blob URLs (the desktop CSP has no `blob:` in `font-src`).
  */
 
+export { fontFaceRule }
+
 /** Face list of a GladOffice family. */
 export async function familyFaces(family: string): Promise<HostedFaces | null> {
   const info = HOSTED[family]
@@ -24,19 +27,6 @@ export async function familyFaces(family: string): Promise<HostedFaces | null> {
   } catch {
     return null
   }
-}
-
-/** One @font-face rule; `src` is the file's URL in the place the rule is used. */
-export function fontFaceRule(
-  family: string,
-  face: HostedFace,
-  ranges: string[],
-  src: string,
-): string {
-  const [lo, hi] = face.weight
-  const range = face.r === undefined ? '' : `unicode-range:${ranges[face.r]};`
-  const stretch = face.stretch ? `font-stretch:${face.stretch[0]}% ${face.stretch[1]}%;` : ''
-  return `@font-face{font-family:${JSON.stringify(family)};font-style:${face.italic ? 'italic' : 'normal'};font-weight:${lo === hi ? lo : `${lo} ${hi}`};${stretch}font-display:swap;src:url(${JSON.stringify(src)}) format("woff2");${range}}`
 }
 
 /**
