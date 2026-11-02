@@ -13,6 +13,9 @@ import {
   writeImagePdf,
 } from './pdf-acceptance-helpers'
 
+// The ribbon shows every group at this width; narrower, groups fold into menus.
+test.use({ viewport: { width: 1920, height: 1080 } })
+
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
   await stubPrint(page)
@@ -22,13 +25,10 @@ test.beforeEach(async ({ page }) => {
 const image = (frame: FrameLocator) => frame.locator('[data-testid^="pdf-editor-image-"]').first()
 
 async function openImageTool(page: Page, frame: FrameLocator, mode: 'crop' | 'cutout' | 'opacity') {
-  // The contextual Edit tab exists only while editing.
-  if ((await frame.getByTestId('tab-edit').count()) === 0)
-    await frame.getByTestId('tab-edit').click()
-  await image(frame).click()
-  // Clicking the already active tab would collapse the ribbon (PDF-064).
+  // Choosing the Edit tab starts editing; clicking it again would collapse the ribbon (PDF-064).
   if ((await frame.getByTestId('tab-edit').getAttribute('aria-selected')) !== 'true')
     await frame.getByTestId('tab-edit').click()
+  await image(frame).click()
   await frame.getByTestId(`edit-image-${mode}`).click()
   const dialog = frame.getByRole('dialog')
   await expect(dialog).toBeVisible()

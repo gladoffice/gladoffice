@@ -188,6 +188,7 @@
     icon={Link}
     label={t('ribbon.layout.links')}
     hint={t('layout.linkHint')}
+    testId="layout-links"
     disabled={d}
     active={tool === 'link'}
     onclick={() => setTool(tool === 'link' ? 'hand' : 'link')}

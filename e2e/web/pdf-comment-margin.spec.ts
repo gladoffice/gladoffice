@@ -6,7 +6,7 @@ import { openPdf, samplePdf } from './pdf-helpers'
 import { PdfDocument } from '../../apps/pdf/src/engine/pdfium/document'
 import { ANNOT, createAnnotation, readAnnotations } from '../../apps/pdf/src/engine/pdfium/annots'
 
-test.use({ viewport: { width: 1600, height: 1000 } })
+test.use({ viewport: { width: 1920, height: 1000 } })
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
   await page.goto('/')
@@ -36,7 +36,8 @@ async function openCommentFixture(page: Page, info: TestInfo) {
     document.dispose()
   }
   const frame = await openPdf(page, path)
-  await frame.getByRole('button', { name: 'Fit page', exact: true }).click()
+  await frame.getByTestId('home-zoom').click()
+  await frame.getByTestId('zoom-fit-page').click()
   await expect(frame.locator('[data-thread-id="0:margin-0"]')).toBeVisible()
   return frame
 }

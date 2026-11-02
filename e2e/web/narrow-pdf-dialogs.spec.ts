@@ -36,9 +36,14 @@ async function tab(frame: FrameLocator, name: string) {
 }
 
 async function command(frame: FrameLocator, name: string) {
-  await clickReachable(
-    frame.locator('#pdf-ribbon-panel').getByRole('button', { name, exact: true }),
-  )
+  const control = frame.locator('#pdf-ribbon-panel').getByRole('button', { name, exact: true })
+  // a command of a group collapsed for lack of room is in that group's menu
+  const menus = frame.locator('#pdf-ribbon-panel [data-testid^="group-menu-"]')
+  for (let i = 0; !(await control.isVisible()) && i < (await menus.count()); i++) {
+    await menus.nth(i).click()
+    if (!(await control.isVisible())) await frame.locator('body').press('Escape')
+  }
+  await clickReachable(control)
 }
 
 test('PDF phone dialogs keep page tools and export settings reachable', async ({ page }) => {

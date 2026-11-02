@@ -9,6 +9,9 @@ import { renderPage } from '../../apps/pdf/src/engine/pdfium/render'
 import { editor, fallbackFileApis, saveDownload } from './helpers'
 import { inspectPdf, openPdf, samplePdf } from './pdf-helpers'
 
+// The ribbon shows every group at this width; narrower, groups fold into menus.
+test.use({ viewport: { width: 1920, height: 1080 } })
+
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
   await page.goto('/')

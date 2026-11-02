@@ -10,7 +10,8 @@ import { dragPdf, inspectPdf, openPdf, pageCoordinates } from './pdf-helpers'
 import { configureProvider, mockMessages, textReply, toolReply } from './agent-helpers'
 
 // Provider requests must reach the route mock instead of the service worker.
-test.use({ serviceWorkers: 'block' })
+// The ribbon shows every group at this width; narrower, groups fold into menus.
+test.use({ serviceWorkers: 'block', viewport: { width: 1920, height: 1080 } })
 
 const dock = (page: Page) => page.locator('#agent-dock')
 const composer = (page: Page) => dock(page).getByRole('textbox', { name: 'Your message' })

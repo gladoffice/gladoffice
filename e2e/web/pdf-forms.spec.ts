@@ -9,6 +9,9 @@ import { PdfDocument } from '../../apps/pdf/src/engine/pdfium/document'
 import { FIELD, readFields } from '../../apps/pdf/src/engine/pdfium/forms'
 import { extractPageText } from '../../apps/pdf/src/engine/pdfium/text'
 
+// The ribbon shows every group at this width; narrower, groups fold into menus.
+test.use({ viewport: { width: 1920, height: 1080 } })
+
 test.beforeEach(async ({ page }) => {
   await fallbackFileApis(page)
   await page.goto('/')
@@ -17,7 +20,8 @@ test.beforeEach(async ({ page }) => {
 test('pdf forms fill, export and flatten without losing their values', async ({ page }, info) => {
   const frame = await openPdf(page)
   await expect(frame.getByTestId('page-0')).toBeVisible()
-  await frame.getByRole('button', { name: 'Fit page' }).click()
+  await frame.getByTestId('home-zoom').click()
+  await frame.getByTestId('zoom-fit-page').click()
   await frame.getByTestId('tab-forms').click()
   const box = (await frame.getByTestId('page-0').boundingBox())!
   const s = box.width / 595

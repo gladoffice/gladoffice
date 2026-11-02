@@ -323,10 +323,7 @@ for (const profile of mobileProfiles) {
           await selectTab(frame, tab)
           const control =
             tool === 'link'
-              ? frame.getByRole('button', {
-                  name: labels[profile.lang].ribbon.layout.links,
-                  exact: true,
-                })
+              ? frame.getByTestId('layout-links')
               : frame.getByTestId(tool === 'sign' ? 'protect-sign' : 'protect-redact-area')
           await clickReachable(control)
           const count = await frame.locator(`[data-subtype="${ANNOT.REDACT}"]`).count()
