@@ -92,8 +92,8 @@ describe('delivery files', () => {
   })
 })
 
-describe('delivery labels (packages A, B, C, D and E)', () => {
-  it('reads series labels A01, B01, C01, D01, E01 and G01 beside the numbered form and orders by series, then number', () => {
+describe('delivery labels (packages A to E, G and N)', () => {
+  it('reads series labels A01, B01, C01, D01, E01, G01 and N01 beside the numbered form and orders by series, then number', () => {
     const groups = groupDeliveryFiles([
       'gladoffice-templates-delta-B01-20261028-100000.zip',
       'gladoffice-templates-delta-A10-20261024-100000.zip',
@@ -107,6 +107,7 @@ describe('delivery labels (packages A, B, C, D and E)', () => {
       'gladoffice-templates-delta-E01-20261031-120000.zip',
       'gladoffice-templates-delta-E02-20261101-120000.zip',
       'gladoffice-templates-delta-F01-x.zip',
+      'gladoffice-templates-delta-N01-20261102-081639.zip',
       'gladoffice-templates-delta-G01-20261102-120000.zip',
     ])
     expect(groups.map((g) => g.label)).toEqual([
@@ -120,8 +121,9 @@ describe('delivery labels (packages A, B, C, D and E)', () => {
       'E01',
       'E02',
       'G01',
+      'N01',
     ])
-    expect(groups.map((g) => g.series)).toEqual(['', 'A', 'A', 'B', 'C', 'C', 'D', 'E', 'E', 'G'])
+    expect(groups.map((g) => g.series)).toEqual(['', 'A', 'A', 'B', 'C', 'C', 'D', 'E', 'E', 'G', 'N'])
     expect(groups[1].parts).toHaveLength(1)
     expect(groups[1].note).toMatch(/合并说明/)
     expect(['E01', 'D01', 'C01', 'B01', 'A02', '019', 'A01'].sort(compareLabels)).toEqual([
