@@ -200,6 +200,11 @@ describe('semantic boxes and links', () => {
     doc.pages[0]!.background = '#100d10'
     const { el } = exported(doc)
     expect(el('hero')!.style.backgroundColor).toBe('rgb(16, 13, 16)')
+    // with a scrim over the picture, the same
+    const scrim = { ...createShape({ id: 'scrim', x: 0, y: 0, width: 1440, height: 600 }), layout: photo.layout }
+    const doc2 = site([frame([photo, scrim, title], { id: 'hero', width: 1440, height: 600 })])
+    doc2.pages[0]!.background = '#100d10'
+    expect(exported(doc2).el('hero')!.style.backgroundColor).toBe('rgb(16, 13, 16)')
   })
 
   it('a link on a run of text gets the text-link hover, inline in its sentence', () => {

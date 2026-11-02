@@ -240,9 +240,17 @@ export function semanticMarkup(page: Page, markup: string, timeline: Timeline): 
   if (behind)
     walk(page.elements, (f) => {
       if (f.type !== 'group' || !f.autoLayout) return
-      const g = groundOf(f)
       const fn = nodes.get(f.id)
-      if (g?.type === 'image' && fn && !fn.hasAttribute('data-ground') && fades(g.id))
+      if (!fn || fn.hasAttribute('data-ground')) return
+      // the frame's covering children behind its flow (its ground, a scrim over it): a fading
+      // picture among them with no shape painted behind it
+      const near = (a: number, b: number) => Math.abs(a - b) <= 1
+      const covers = (c: CanvasElement) =>
+        !c.hidden && !!c.layout?.absolute && near(c.x, 0) && near(c.y, 0) && near(c.width, f.width) && near(c.height, f.height)
+      const firstFlow = f.children.findIndex((c) => !c.layout?.absolute)
+      const back = (firstFlow < 0 ? f.children : f.children.slice(0, firstFlow)).filter(covers)
+      const at = back.findIndex((c) => c.type === 'image' && fades(c.id))
+      if (at >= 0 && !back.slice(0, at).some((c) => c.type === 'shape'))
         fn.setAttribute('data-fade-ground', behind)
     })
 
