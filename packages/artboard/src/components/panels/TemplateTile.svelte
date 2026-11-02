@@ -135,6 +135,7 @@
         width={shown.width}
         height={shown.height}
         targetWidth={132}
+        defer
       />
     {:else}
       <div class="h-full w-full" style:background={placeholder}></div>

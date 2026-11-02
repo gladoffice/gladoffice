@@ -3,6 +3,9 @@
   import type { Page } from '../../types'
   import PageRenderer from './PageRenderer.svelte'
   import { provideStillMedia } from '../../media/playing.svelte'
+  import { pageAbove } from '../../utils/geometry'
+  import { untrack } from 'svelte'
+  import { whenIdle } from './frameBatch'
 
   /** Scaled-down, read-only page preview (pages bar, gallery, export preview) */
   let {
@@ -12,6 +15,7 @@
     targetWidth,
     class: className,
     number,
+    defer = false,
   }: {
     page: Page
     width: number
@@ -19,16 +23,30 @@
     targetWidth: number
     class?: string
     number?: number
+    /** drawn when the page is idle (the editor's pages bar and template tiles) */
+    defer?: boolean
   } = $props()
 
   const scale = $derived(targetWidth / width)
+  // it clips at `height`: what lies below is never drawn
+  const shown = $derived(pageAbove(page, height))
+  let ready = $state(untrack(() => !defer))
+  $effect(() => {
+    if (!ready) return whenIdle(() => (ready = true))
+  })
   // a thumbnail shows a clip's poster, never a second player
   provideStillMedia()
+  // set once: a `dir` attribute would be written again at every update of this box's style,
+  // and Chromium then restyles every element of the page (docs/spec/editors.md, Canvas
+  // performance)
+  const ltr = (node: HTMLElement) => {
+    node.dir = 'ltr'
+  }
 </script>
 
 <!-- document content: laid out left-to-right whatever the UI direction -->
 <div
-  dir="ltr"
+  {@attach ltr}
   class={className}
   style:width="{targetWidth}px"
   style:height="{height * scale}px"
@@ -39,6 +57,6 @@
   aria-hidden="true"
 >
   <div style:transform="scale({scale})" style:transform-origin="0 0">
-    <PageRenderer {page} {width} {height} {number} />
+    {#if ready}<PageRenderer page={shown} {width} {height} {number} />{/if}
   </div>
 </div>

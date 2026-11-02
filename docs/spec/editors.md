@@ -2204,6 +2204,40 @@ template) `the Layers panel reveals a deeply nested text selected on the page`, 
 picked in the Layers tree is selected on the canvas`, `dragging a row reorders it among its
 siblings`.
 
+### Canvas performance (Design, Website & App, Slides)
+
+Owner report, 2026-11-02: heavy, animated website templates (e.g.
+`website-tamarind-hill-cacao-g30832`) were slow to open and to edit. What the canvas does so
+that editing stays fast, with no change to what is drawn or stored:
+
+- **Measuring texts.** Every text box measures its drawn height; the boxes that resize in one
+  frame measure in one frame callback (reads before any write), and the heights measured in
+  one render or one frame are written as **one** document change (one relayout), not one per
+  box. Pictures that load in the same frame write their natural aspects as one change too. A
+  preview width collects its measured heights the same way.
+- **One layout pass per box.** The layout engine works out each element's height at a width
+  once per layout: a hugging group is measured before it is placed, and placing it no longer
+  measures its content again at every depth (`resolveLayout`).
+- **Thumbnails.** A thumbnail draws only the top-level elements that reach into the part it
+  shows (a long web page: its first screen); the editor's pages bar and Templates tiles draw
+  their thumbnails one by one when the page is idle, after the canvas.
+- **Moving.** While a move (or a drag to reorder) is under way, the moved elements are on
+  their own compositor layers (`will-change`), so the page under them is not redrawn at every
+  pointer step; the hint is removed when the pointer is released.
+- **Restyling.** The page's left-to-right direction (`dir`) is set once when the page box is
+  made, never again on later updates: re-writing it made Chromium restyle every element of
+  the page at every keystroke.
+
+Acceptance (`components/canvas/frameBatch.test.ts`): `heights reported in one task are
+written once, the last value of each box kept`, `every box measures in one frame callback; a
+cancelled one does not`, `idle work runs one function per idle period, in order, skipping a
+cancelled one`; (`layout/resolve.test.ts`) `a text deep in hugging groups is measured once
+per width`; (`utils/geometry.test.ts`) `a thumbnail leaves out the sections below its first
+screen`, `keeps a turned element whose corner reaches into the screen, and the page when all
+show`; (`e2e/web/editor-performance.spec.ts`, Chromium, budgets several times a quiet
+machine's) `a heavy animated website opens, selects, drags, types and animates within
+budget`.
+
 ### Draw tab (Design, Website & App, Slides)
 
 The Draw panel arms a pen, a highlighter or the eraser (`ui.pen`); a drag on the canvas

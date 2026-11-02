@@ -484,7 +484,8 @@ class EditorStore {
 
   updateElements(
     ids: string[],
-    patch: Partial<CanvasElement> | ((el: CanvasElement) => void),
+    /** an object for every element, or a function (given the id asked for: a cell's id for a cell) */
+    patch: Partial<CanvasElement> | ((el: CanvasElement, id: string) => void),
     opts: UpdateOpts = {},
   ) {
     this.#mutate((d) => {
@@ -493,7 +494,7 @@ class EditorStore {
         const el = findElement(page, id)
         if (el) {
           const apply = (e: CanvasElement) =>
-            typeof patch === 'function' ? patch(e) : Object.assign(e, patch)
+            typeof patch === 'function' ? patch(e, id) : Object.assign(e, patch)
           // the look a user sets by hand is theirs: design items leave it (utils/custom.ts)
           if (opts.noHistory) apply(el)
           else recordHandEdit(el, apply)
@@ -504,7 +505,7 @@ class EditorStore {
         const table = cell && findElement(page, cell.tableId)
         const format = (t: CanvasElement) =>
           editCellText(t as TableElement, cell!.row, cell!.col, (text) => {
-            if (typeof patch === 'function') patch(text)
+            if (typeof patch === 'function') patch(text, id)
             else Object.assign(text, patch)
           })
         // a cell's look set by hand marks the table's `rows` (utils/custom.ts)

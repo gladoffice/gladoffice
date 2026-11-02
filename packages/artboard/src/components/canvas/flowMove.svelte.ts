@@ -123,6 +123,7 @@ export function beginFlowMove(
     flowMove.line = null
     if (!node) return
     node.style.translate = ''
+    node.style.willChange = ''
     node.style.opacity = ''
     node.style.pointerEvents = ''
     node = null
@@ -132,6 +133,8 @@ export function beginFlowMove(
     onStart: () => {
       node = ctx.root.querySelector<HTMLElement>(`[data-el-id="${CSS.escape(id)}"]`)
       if (node) {
+        // on its own compositor layer, the page under it is not redrawn at every step
+        node.style.willChange = 'translate'
         node.style.opacity = '0.6'
         node.style.pointerEvents = 'none'
       }

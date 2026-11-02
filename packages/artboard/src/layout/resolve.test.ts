@@ -259,6 +259,18 @@ describe('resolveLayout', () => {
     expect(b.get('c')!.y).toBe(50)
   })
 
+  it('a text deep in hugging groups is measured once per width', () => {
+    // each hugging level used to measure its content before placing it, and again inside
+    let calls = 0
+    const counted: MeasureText = (el, w, f) => (calls++, measure(el, w, f))
+    let inner: CanvasElement = text('t', 300)
+    for (let i = 0; i < 6; i++)
+      inner = group(`g${i}`, 400, 0, [inner], { autoLayout: al(), layout: { width: 'fill', height: 'hug' } })
+    const b = resolveLayout(page([inner]), 1440, counted, { designWidth: 1440 }).boxes
+    expect(calls).toBe(1)
+    expect(xywh(b.get('g5'))?.[3]).toBe(300)
+  })
+
   it('a page without a height takes the document height', () => {
     const p = { ...page([box('a', 100, 50, { y: 800, layout: { absolute: true, constraints: { h: 'left', v: 'bottom' } } })]), height: undefined, autoLayout: undefined } as unknown as Page
     const { boxes } = resolveLayout(p, 1440, measure, { designWidth: 1440, designHeight: 900 })

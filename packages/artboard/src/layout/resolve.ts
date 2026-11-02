@@ -70,6 +70,11 @@ interface Ctx {
    * is not their design box)
    */
   design?: Map<string, { w: number; h: number }>
+  /**
+   * heights already worked out in this layout, by id and width: a hugging group is measured
+   * before it is placed, and placing it measures its children again, at every depth
+   */
+  heights?: Map<string, number>
 }
 
 const sizing = (el: CanvasElement): Required<Pick<LayoutChild, 'width' | 'height'>> & LayoutChild => ({
@@ -158,16 +163,35 @@ export function contentless(g: GroupElement, bp: Width): 'ratio' | 'rule' | unde
   return shown.every((c) => c.type === 'line') ? 'rule' : 'ratio'
 }
 
+/**
+ * The height that keeps an element's stored proportions at width `w`. At its stored width
+ * (to the hundredth of a pixel the stored geometry is rounded to) it is its stored height:
+ * a proportion read back from rounded geometry would otherwise grow or shrink the box a
+ * little on every relayout, and everything below it with it.
+ */
+function storedAspectHeight(el: CanvasElement, w: number): number {
+  if (!el.width) return el.height
+  return Math.abs(w - el.width) < 0.01 ? el.height : (w * el.height) / el.width
+}
+
 /** the height a group with no content in flow keeps at width `w` (0: it hugs as usual) */
 function contentlessHeight(g: GroupElement, w: number, bp: Width): number {
   const kind = contentless(g, bp)
-  return kind === 'rule' ? g.height : kind === 'ratio' ? (w * g.height) / g.width : 0
+  return kind === 'rule' ? g.height : kind === 'ratio' ? storedAspectHeight(g, w) : 0
 }
 
 /** the height an element takes at a width, laying out its content when it hugs */
 function heightAt(el: CanvasElement, w: number, ctx: Ctx): number {
+  if (!ctx.heights) return heightOfAt(el, w, ctx)
+  const key = `${el.id}@${w}`
+  let h = ctx.heights.get(key)
+  if (h === undefined) ctx.heights.set(key, (h = heightOfAt(el, w, ctx)))
+  return h
+}
+
+function heightOfAt(el: CanvasElement, w: number, ctx: Ctx): number {
   const s = sizing(el)
-  if (s.height === 'ratio') return s.ratio ? w / s.ratio : el.width ? (w * el.height) / el.width : el.height
+  if (s.height === 'ratio') return s.ratio ? w / s.ratio : storedAspectHeight(el, w)
   if (el.type === 'group' && ctx.bp !== 'desktop' && overrideAt(el.responsive, ctx.bp).collapse)
     return Math.max(MENU_BUTTON, s.minHeight ?? 0)
   if (s.height === 'hug') {
@@ -495,6 +519,7 @@ export function resolveLayout(
     rtl: !!opts.rtl,
     boxes: new Map(),
     design: groupSizes(page),
+    heights: new Map(),
   }
   const design = { w: opts.designWidth ?? width, h: page.height ?? opts.designHeight ?? 0 }
   const p = effectivePage(page, ctx.bp)

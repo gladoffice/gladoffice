@@ -415,6 +415,7 @@
               height={Math.min(pageHeight(doc, page), doc.height)}
               {targetWidth}
               number={i + 1}
+              defer
             />
           </div>
           <div

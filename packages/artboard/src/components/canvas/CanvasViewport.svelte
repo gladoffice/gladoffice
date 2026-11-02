@@ -32,6 +32,7 @@
   import GuidesLayer from './GuidesLayer.svelte'
   import CommentBadges from './CommentBadges.svelte'
   import PageRenderer from './PageRenderer.svelte'
+  import { batcher, nextFrame } from './frameBatch'
   import PlaceholderUpload from './PlaceholderUpload.svelte'
   import SelectionLayer from './SelectionLayer.svelte'
   import AnnotateLayer from '../../annotate/AnnotateLayer.svelte'
@@ -66,6 +67,29 @@
   let beforePresses: [readonly string[], readonly string[]] = [[], []]
 
   const page = $derived(editor.page)
+  /** the heights the text boxes measured in one render or frame, written as one change */
+  const storeHeight = batcher<number>((heights) =>
+    editor.updateElements(
+      [...heights.keys()],
+      (el, id) => {
+        el.height = heights.get(id)!
+      },
+      { noHistory: true },
+    ),
+  )
+  const previewHeight = batcher<number>((heights) => preview.noteHeights(heights))
+  /** the pictures that loaded in one task, their natural aspects written as one change */
+  const storeAspect = batcher<number>(
+    (aspects) =>
+      editor.updateElements(
+        [...aspects.keys()],
+        (el, id) => {
+          if (el.type === 'image') el.naturalAspect = aspects.get(id)!
+        },
+        { noHistory: true },
+      ),
+    nextFrame,
+  )
   const currentHeight = $derived(pageHeight(editor.doc, page))
 
   // empty placeholders show their prompt here, except the one being typed into
@@ -86,9 +110,7 @@
     },
     // at a preview width the measured height is the preview's, never the stored design's
     onTextHeight: (id, height) =>
-      preview.active
-        ? preview.noteHeight(id, height)
-        : editor.updateElements([id], { height }, { noHistory: true }),
+      preview.active ? previewHeight(id, height) : storeHeight(id, height),
     measuresWhileEditing: (id) => inAutoLayout(editor.page, id, preview.bp),
     onTextFit: (id, fit) =>
       editor.updateElements(
@@ -103,10 +125,7 @@
         { noHistory: true },
       ),
     takeTextFitCheck: (id) => editor.takeTextFitCheck(id),
-    onImageAspect: (id, aspect) =>
-      editor.updateElements([id], { naturalAspect: aspect } as Partial<CanvasElement>, {
-        noHistory: true,
-      }),
+    onImageAspect: (id, aspect) => storeAspect(id, aspect),
     onTextInput: (id, paragraphs) => editor.setEditedText(id, paragraphs),
     onTextSelection: (id, range) => {
       const s = editor.textSelection
@@ -244,9 +263,27 @@
   const targetOf = (e: Event) =>
     (e.target as HTMLElement).closest<HTMLElement>('[data-el-id]')?.dataset.elId ?? null
 
+  /**
+   * The elements a move drags, each on its own compositor layer while it moves: the page
+   * around them is then not redrawn at every step (docs/spec/editors.md, Canvas performance).
+   * Returns the undo.
+   */
+  const liftForMove = (ids: Iterable<string>): (() => void) => {
+    const nodes = [...ids].flatMap((id) => [
+      ...(node?.querySelectorAll<HTMLElement>(
+        `.artboard-page-shell [data-el-id="${CSS.escape(id)}"]`,
+      ) ?? []),
+    ])
+    for (const n of nodes) n.style.willChange = 'transform'
+    return () => {
+      for (const n of nodes) n.style.willChange = ''
+    }
+  }
+
   const beginMove = (e: PointerEvent, targetId: string) => {
     let ids = editor.selection.includes(targetId) ? editor.selection : [targetId]
     const startPositions = new Map<string, { x: number; y: number }>()
+    let drop = () => {}
     let snapCandidates: ReturnType<typeof collectSnapCandidates> | null = null
     let startBox: Rect | null = null
     let ancestorRotation = 0
@@ -278,6 +315,7 @@
           }
         }
         if (rects.length) startBox = unionRects(rects)
+        drop = liftForMove(startPositions.keys())
         // a connector moved without the elements it joins lets go of them (PowerPoint)
         const moving = new Set(ids)
         const lets = (end?: { id: string }) => !!end && !moving.has(end.id)
@@ -332,6 +370,7 @@
         )
       },
       onEnd: (moved, ev) => {
+        drop()
         editor.endGesture()
         if (!moved && ids.length === 1) clickPlaceholder(targetId, ev)
       },

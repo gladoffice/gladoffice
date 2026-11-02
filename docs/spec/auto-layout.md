@@ -131,7 +131,13 @@ export type VConstraint = 'top' | 'bottom' | 'top-bottom' | 'center' | 'scale'
   column: the widest) plus padding, a collapsed group its 44 px menu button; a text its
   stored width (an approximation of CSS max-content), capped at the available width.
 - **ratio** (height): `width × storedHeight / storedWidth`, for pictures, shapes and
-  `scaleContent` groups.
+  `scaleContent` groups. At its stored width (within the hundredth of a pixel stored
+  geometry is rounded to) a box keeps its stored height, as does a group with no content in
+  flow: a proportion read back from rounded geometry grew or shrank the box a little on
+  every relayout, and every edit then moved everything below it (bars of `ratio` height in a
+  fill row of `website-atelier-bouge-kinetic-club-g31142`, 2026-11-02;
+  `relayout settles boxes that keep their stored proportions at a fill width`,
+  `components/responsive/ops.test.ts`).
 - **Pins** (`layout.pin`, websites and apps): `top` and `bottom` keep a child of the page at
   the viewport's edge as the page scrolls (`position: sticky`; a bottom one takes the free
   space above it); `stay` keeps a floating child (a floating button) where it was designed on

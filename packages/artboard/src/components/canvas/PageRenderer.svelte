@@ -40,12 +40,18 @@
   } = $props()
   const shown = $derived(boxes ? resolvedPage(page, boxes, width, designWidth ?? width, layoutKind) : page)
   providePageNumber(() => number)
+  // set once: a `dir` attribute would be written again at every update of this box's style,
+  // and Chromium then restyles every element of the page (docs/spec/editors.md, Canvas
+  // performance)
+  const ltr = (node: HTMLElement) => {
+    node.dir = 'ltr'
+  }
 </script>
 
 <!-- document content: always left-to-right, whatever the UI language -->
 <div
   data-artboard-page
-  dir="ltr"
+  {@attach ltr}
   class={className}
   style:position="relative"
   style:width="{width}px"

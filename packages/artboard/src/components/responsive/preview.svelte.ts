@@ -135,17 +135,21 @@ class Preview {
     this.#heights.get(`${el.id}@${Math.round(width)}@${fontSize}`) ??
     estimateTextHeight(el, width, fontSize)
 
-  /** the canvas measured a text box drawn at the preview width */
-  noteHeight(id: string, height: number) {
-    const box = this.layout?.boxes.get(id)
-    const el = box && this.layout?.page && findElement(this.layout.page, id)
-    if (!box || !el || el.type !== 'text') return
-    const key = `${id}@${Math.round(box.width)}@${el.fontSize}`
-    const had = this.#heights.get(key)
-    if (had !== undefined && Math.abs(had - height) <= 0.5) return
-    const next = new Map(this.#heights)
-    next.set(key, height)
-    this.#heights = next
+  /** the canvas measured text boxes drawn at the preview width (id → height), all at once */
+  noteHeights(heights: Map<string, number>) {
+    const layout = this.layout
+    let next: Map<string, number> | null = null
+    for (const [id, height] of heights) {
+      const box = layout?.boxes.get(id)
+      const el = box && layout?.page && findElement(layout.page, id)
+      if (!box || !el || el.type !== 'text') continue
+      const key = `${id}@${Math.round(box.width)}@${el.fontSize}`
+      const had = this.#heights.get(key)
+      if (had !== undefined && Math.abs(had - height) <= 0.5) continue
+      next ??= new Map(this.#heights)
+      next.set(key, height)
+    }
+    if (next) this.#heights = next
   }
 
   #layout = $derived.by((): PreviewLayout | null => {
