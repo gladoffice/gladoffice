@@ -62,7 +62,7 @@ const UI = { test: (path) => SOURCES.includes(path) }
 /**
  * Whole values of single dictionary keys that Taiwan says differently from what the
  * converter gives: `{ [path]: { [key]: { [zh value]: zh-TW value } } }`. The template
- * category Menu is a restaurant menu (菜單), not a program menu (選單) (owner, 2026-11-02).
+ * category Menu is a restaurant menu (Taiwan: cai dan), not a program menu (xuan dan) (owner, 2026-11-02).
  */
 export const KEY_VALUES = {
   'packages/artboard/src/i18n/locales/zh.ts': { Menu: { 菜单: '菜單' } },
