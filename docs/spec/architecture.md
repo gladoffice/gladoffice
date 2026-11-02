@@ -499,11 +499,33 @@ site's files`), and the app's service worker leaves `/styles/` alone. A static p
   - `bun run build:web` with `GLADOFFICE_FONTS_URL` set writes `packages/fonts/hosted/`
     as it is to `dist-font/` (`<slug>/<file>`, `manifest.json`) with a `_headers` file:
     every file `Access-Control-Allow-Origin: *` and `Cross-Origin-Resource-Policy:
-same-site`; the WOFF2 files, named by their content hash, `Cache-Control: public,
-max-age=31536000, immutable`; the JSON files `no-cache`. The rules for
+cross-origin`; the WOFF2 files, named by their content hash, `Cache-Control: public,
+max-age=31536000, immutable`; the JSON, CSS and zip files `no-cache` (revalidated by ETag:
+    their names are fixed). CORP was `same-site` until 2026-11-02; a style prompt's
+    `font.css` is linked from any site, and a stylesheet link is a no-cors request that
+    `same-site` refuses (Chromium: `ERR_BLOCKED_BY_RESPONSE.NotSameSite`). The fonts were
+    already public through CORS, so nothing else changes. The rules for
     `Cache-Control` do not overlap, because a host that joins the values of rules
     matching the same path would join them. Font files are public data. The fonts are
     then not in `dist` at all: no `fonts/` folder and no hosted file under `assets/`.
+  - Stylesheets and downloads (2026-11-02; stylepick.md 8.1, Fonts). The build adds to
+    every family's folder a `font.css`: one `@font-face` per hosted file from `faces.json`
+    (`fontFaceRule`, `packages/fonts/src/face-rule.ts`, the loader's own rules: family
+    name, weight or weight range, style, stretch, `unicode-range`, `font-display: swap`),
+    with absolute URLs on the font site (`GLADOFFICE_FONTS_URL`); and a `<slug>.zip`
+    holding the WOFF2 files, the licence and a `font.css` with relative URLs (stored, not
+    compressed: WOFF2 is compressed already; fixed dates, so a zip is the same every
+    build). Without a font site, `dist/fonts/` gets the relative `font.css` only, no zips.
+    That is 816 more files (16,872 on the font site for 408 families on 2026-11-02, under
+    the 20,000 limit); the largest zip, GladOffice WenKai GB, is 25,470,419 bytes, under the
+    25 MiB file limit. `check-web-build` checks every family's `font.css` and zip and
+    their URLs (`fontStylesheetErrors`; `tools/tests/check-web-build.test.mjs`: `every
+family's font.css and zip are on the font site, with URLs under it`). Unit:
+    `apps/web/tests/font-site.test.ts` (`writes a family's font.css from its faces,
+absolute on the font site or relative`, `zips a family's files, licence and a relative
+font.css, the same every time`). Chromium (`e2e/web/font-css.spec.ts`, its own servers on
+    4651 and 4652, no app): `a page linking the font site's font.css draws in the font`,
+    `a page serving a family's unzipped download draws in the font`.
   - Browsers load a cross-origin `@font-face` source only with CORS (Chromium and
     Firefox refuse it without `Access-Control-Allow-Origin`; tested 2026-10-15 in all
     three engines), and `fetch()` of font bytes (PDF subsets, export embedding,

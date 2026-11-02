@@ -97,6 +97,37 @@ export const PROMPT_EN: PromptStrings = {
     preview: 'A design in this style',
     colon: ': ',
   },
+  fonts: {
+    title: 'Fonts',
+    roles: {
+      heading: 'Headings',
+      body: 'Body text',
+      accent: 'Quotes and highlights',
+      'zh-heading': 'Chinese headings',
+      'zh-body': 'Chinese body text',
+      'ja-heading': 'Japanese headings',
+      'ja-body': 'Japanese body text',
+      'ko-heading': 'Korean headings',
+      'ko-body': 'Korean body text',
+    },
+    gladoffice:
+      "Load each font from the GladOffice font site: put its line in the page's <head>, then set its font-family in CSS.",
+    google:
+      "Load the fonts from Google Fonts: put this line in the page's <head>, then set each font-family in CSS.",
+    googleMissing:
+      'Not on Google Fonts, so load these from the GladOffice font site instead, each with its own line in the <head>:',
+    download: 'Serve the font files with the page. For each font below:',
+    steps: [
+      '1. Download its zip and unzip it into its folder next to the page; keep the licence file in it.',
+      "2. Put its line in the page's <head>.",
+      '3. Set its font-family in CSS.',
+    ],
+    zip: 'Zip',
+    folder: 'Folder',
+    fallback:
+      'If a font fails to load, fall back to the nearest generic family (serif, sans-serif, monospace or cursive, as fits), never to another named font.',
+    colon: ': ',
+  },
   forUserKind: (name, kind) => `Design a ${KIND_EN[kind]} in the ${name} style.`,
   guide: {
     process: 'How to work',

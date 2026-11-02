@@ -8,6 +8,10 @@ import { promptData } from '../tools/prompts/data'
 import { promptPath, stylePrompt, withExamples } from '../src/prompt'
 import { staticFiles } from '../tools/engine/build-static'
 import { readJson } from '../tools/lib/data'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { formatGoogleFonts, googleFonts, GOOGLE_FONTS_FILE } from '../tools/prompts/google-fonts'
+import { ROOT } from '../tools/lib/data'
 
 const prompt = (id: string, purpose: 'template' | 'user' | 'ai', kind = 'deck' as const) =>
   composePrompt(promptData(id, 'en'), PROMPT_EN, { purpose, kind })
@@ -124,6 +128,106 @@ describe('style prompts', () => {
     })
     expect(de).toContain('## Examples to study')
     expect(withExamples(plain, 'en', [])).toBe(plain)
+  })
+
+  it('give a Fonts section that links the GladOffice fonts, one line per family', () => {
+    const file = { 'pixel-8bit': promptData('pixel-8bit', 'en') }
+    const p = stylePrompt(file, 'pixel-8bit', {
+      lang: 'en',
+      purpose: 'user',
+      fonts: { source: 'gladoffice' },
+    })
+    const fonts = p.slice(p.indexOf('## Fonts'), p.indexOf('\n\n', p.indexOf('## Fonts')))
+    expect(fonts).toContain('- Headings: Press Start 2P')
+    expect(fonts).toContain(
+      '`<link rel="stylesheet" href="https://font0.gladoffice.com/pressstart2p/font.css">`',
+    )
+    expect(fonts).toContain("`font-family: 'Press Start 2P', sans-serif;`")
+    expect(fonts).toMatch(/never to another named font\.$/)
+    // the section sits after Type; without `fonts` there is none
+    expect(p.indexOf('## Fonts')).toBeGreaterThan(p.indexOf('## Type'))
+    expect(stylePrompt(file, 'pixel-8bit', { lang: 'en', purpose: 'user' })).not.toContain(
+      '## Fonts',
+    )
+    // another font site, as a local build names it
+    expect(
+      stylePrompt(file, 'pixel-8bit', {
+        lang: 'en',
+        purpose: 'user',
+        fonts: { source: 'gladoffice', base: 'http://127.0.0.1:4176/' },
+      }),
+    ).toContain('href="http://127.0.0.1:4176/pressstart2p/font.css"')
+  })
+
+  it('give one Google Fonts link with the weights used, and the GladOffice link for the rest', () => {
+    const data = promptData('pixel-8bit', 'en')
+    const p = composePrompt(data, PROMPT_EN, { purpose: 'user', fonts: { source: 'google' } })
+    expect(p).toContain(
+      '`<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Inter:wght@400;700&display=swap">`',
+    )
+    expect(p).toContain("- Body text: `font-family: 'Inter', sans-serif;`")
+    expect(p).not.toContain('Not on Google Fonts')
+    // a family Google Fonts does not have is linked from the font site, and said so
+    const faces = data.fonts.faces!.map((f) =>
+      f.roles.includes('body') ? { ...f, google: undefined } : f,
+    )
+    const mixed = composePrompt({ ...data, fonts: { ...data.fonts, faces } }, PROMPT_EN, {
+      purpose: 'user',
+      fonts: { source: 'google' },
+    })
+    expect(mixed).toContain('family=Press+Start+2P&display=swap')
+    expect(mixed).toContain('Not on Google Fonts')
+    expect(mixed).toContain('https://font0.gladoffice.com/inter/font.css')
+    expect(mixed).toMatch(/never to another named font\./)
+  })
+
+  it('give each font its zip, folder and relative link to download', () => {
+    const p = composePrompt(promptData('pixel-8bit', 'en'), PROMPT_EN, {
+      purpose: 'user',
+      fonts: { source: 'download' },
+    })
+    expect(p).toContain('  Zip: https://font0.gladoffice.com/pressstart2p/pressstart2p.zip')
+    expect(p).toContain('  Folder: fonts/pressstart2p/')
+    expect(p).toContain('`<link rel="stylesheet" href="fonts/pressstart2p/font.css">`')
+    expect(p).toContain('keep the licence file')
+    expect(p).toMatch(/never to another named font\./)
+  })
+
+  it("name the CJK faces of a user prompt's own language, and all three elsewhere", () => {
+    const fonts = { source: 'gladoffice' } as const
+    const zh = stylePrompt({ 'ink-wash': promptData('ink-wash', 'zh') }, 'ink-wash', {
+      lang: 'zh',
+      purpose: 'user',
+      fonts,
+    })
+    const zhFaces = promptData('ink-wash', 'zh').fonts.faces!
+    const sc = zhFaces.find((f) => f.roles.includes('zh-body'))!
+    expect(zh).toContain(`https://font0.gladoffice.com/${sc.slug}/font.css`)
+    expect(zh).toContain('Chinese body text')
+    expect(zh).not.toContain('Japanese')
+    const en = stylePrompt({ 'ink-wash': promptData('ink-wash', 'en') }, 'ink-wash', {
+      lang: 'en',
+      purpose: 'user',
+      fonts,
+    })
+    expect(en).not.toContain('Chinese body text')
+    const template = stylePrompt({ 'ink-wash': promptData('ink-wash', 'en') }, 'ink-wash', {
+      lang: 'en',
+      purpose: 'template',
+      fonts,
+    })
+    for (const r of ['Chinese body text', 'Japanese body text', 'Korean body text'])
+      expect(template).toContain(r)
+  })
+
+  it('know every prompt font on Google Fonts by its exact name, from the catalogue in the repo', () => {
+    const map = googleFonts()
+    expect(readFileSync(join(ROOT, GOOGLE_FONTS_FILE), 'utf8')).toBe(formatGoogleFonts(map))
+    expect(map['Press Start 2P']).toEqual([400])
+    expect(map['Noto Sans SC']).toContain(700)
+    for (const { id } of readJson<{ id: string }[]>('data/styles.json'))
+      for (const f of promptData(id, 'en').fonts.faces!)
+        expect(f.google === undefined, `${id} ${f.family}`).toBe(map[f.family] === null)
   })
 
   it('build for every style', () => {

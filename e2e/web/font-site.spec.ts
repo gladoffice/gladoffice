@@ -116,7 +116,7 @@ test('the font site serves fonts to the main site', async ({ request }) => {
   const slice = await request.get(new URL(`${lora}/${loraFaces.faces[0]!.file}`, site).href)
   expect(slice.status()).toBe(200)
   expect(slice.headers()['access-control-allow-origin']).toBe('*')
-  expect(slice.headers()['cross-origin-resource-policy']).toBe('same-site')
+  expect(slice.headers()['cross-origin-resource-policy']).toBe('cross-origin')
   expect(slice.headers()['cache-control']).toBe('public, max-age=31536000, immutable')
   const faces = await request.get(new URL(`${lora}/faces.json`, site).href)
   expect(faces.status()).toBe(200)

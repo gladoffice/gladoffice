@@ -12,6 +12,7 @@ import {
   langName,
   pickerLabels,
   pictureUrl,
+  PROMPT_FONTS_URL,
   previewUrl,
   promptOf,
   thumbUrl,
@@ -53,6 +54,7 @@ const text = withExamples(plain, lang, examples.any)
         text={text}
         base={site('prompt/')}
         examples={examples}
+        fontBase={PROMPT_FONTS_URL}
         langNames={Object.fromEntries(PROMPT_LANGS.map((l) => [l, langName(l)]))}
         strings={{
           copy: pickerLabels(lang)['Copy prompt'],
@@ -63,6 +65,12 @@ const text = withExamples(plain, lang, examples.any)
           madeFor: s.promptMadeFor,
           any: s.promptAny,
           examples: s.promptExamples ?? stringsFor('en').promptExamples!,
+          fonts: s.promptFonts ?? stringsFor('en').promptFonts!,
+          fontSources: {
+            gladoffice: s.promptFontsGladoffice ?? stringsFor('en').promptFontsGladoffice!,
+            google: s.promptFontsGoogle ?? stringsFor('en').promptFontsGoogle!,
+            download: s.promptFontsDownload ?? stringsFor('en').promptFontsDownload!,
+          },
           kinds: {
             deck: s.promptKindDeck,
             site: s.promptKindSite,

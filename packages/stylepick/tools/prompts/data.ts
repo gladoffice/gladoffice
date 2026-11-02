@@ -7,9 +7,15 @@ import { section } from '../../src/core/fragments'
 import type { PromptLang } from '../../src/core/i18n'
 import type { ColourValues } from '../../src/items/colour'
 import type { FontValues, Item, LineValues, ShapeValues, IconValues } from '../../src/items/types'
-import type { PromptLayout, StylePromptData } from '../../src/prompt/style-prompt'
+import type {
+  PromptFont,
+  PromptFontRole,
+  PromptLayout,
+  StylePromptData,
+} from '../../src/prompt/style-prompt'
 import { ROOT, readJson } from '../lib/data'
 import { loadFragments } from '../lib/fragments'
+import { GOOGLE_FONTS_FILE, PROMPT_SCRIPTS } from './google-fonts'
 
 type Named = { id: string; name: Record<string, string>; values: unknown }
 const cache = new Map<string, unknown>()
@@ -64,6 +70,62 @@ const SCRIPT = { 'zh-Hans': 'zh', ja: 'ja', ko: 'ko' } as const
 const COVER = ['bleed', 'editorial', 'center']
 /** Added in this order when a style's own options give fewer than three layouts. */
 const CONTRAST = ['bleed', 'center', 'editorial', 'gallery']
+
+/** the generic CSS family each font category falls back to (Fonts) */
+const GENERIC: Record<string, PromptFont['generic']> = {
+  serif: 'serif',
+  sans: 'sans-serif',
+  display: 'sans-serif',
+  handwriting: 'cursive',
+  mono: 'monospace',
+}
+const hosted = () =>
+  once(
+    'hosted',
+    () =>
+      readJson<{
+        families: Record<string, { slug: string; category: string; weights: number[] }>
+      }>('../fonts/hosted/manifest.json').families,
+  )
+const google = () =>
+  once('google', () => readJson<Record<string, number[] | null>>(GOOGLE_FONTS_FILE))
+
+/**
+ * The fonts a prompt names, one entry per family with every role it plays and the weights
+ * those roles use (body text adds 700 for emphasis where the family has it), its folder
+ * on the font site, its generic fallback and its Google Fonts weights (8.1, Fonts).
+ */
+function promptFonts(fonts: FontValues): PromptFont[] {
+  const out = new Map<string, PromptFont>()
+  const add = (role: PromptFontRole, face: { family: string; weight: number } | undefined) => {
+    if (!face) return
+    const info = hosted()[face.family]
+    if (!info) throw new Error(`${face.family} is not a GladOffice font`)
+    const g = google()[face.family]
+    if (g === undefined) throw new Error(`${face.family} missing from ${GOOGLE_FONTS_FILE}`)
+    const font = out.get(face.family) ?? {
+      family: face.family,
+      slug: info.slug,
+      roles: [],
+      weights: [],
+      generic: GENERIC[info.category] ?? 'sans-serif',
+      ...(g ? { google: g } : {}),
+    }
+    const weights =
+      role.endsWith('body') && info.weights.includes(700) ? [face.weight, 700] : [face.weight]
+    font.roles.push(role)
+    font.weights = [...new Set([...font.weights, ...weights])].sort((a, b) => a - b)
+    out.set(face.family, font)
+  }
+  add('heading', fonts.heading)
+  add('body', fonts.body)
+  add('accent', fonts.accent)
+  for (const [key, script] of Object.entries(PROMPT_SCRIPTS)) {
+    add(`${key}-heading` as PromptFontRole, fonts.scripts[script].heading)
+    add(`${key}-body` as PromptFontRole, fonts.scripts[script].body)
+  }
+  return [...out.values()]
+}
 
 const strip = (s: string | null) => (s ?? '').replace(/^`|`$/g, '').trim()
 
@@ -134,6 +196,7 @@ export function promptData(id: string, lang: PromptLang): StylePromptData {
       body: face(fonts.body),
       ...(fonts.accent ? { accent: face(fonts.accent) } : {}),
       cjk,
+      faces: promptFonts(fonts),
     },
     lines: {
       name: nameOf(line),

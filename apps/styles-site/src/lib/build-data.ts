@@ -544,7 +544,7 @@ function perLangList(ids: string[], name: (id: string, lang: SiteLang) => string
 /**
  * Each style's prompt in each language, as the picker's Copy prompt makes it (Style page,
  * Prompt): `stylePrompt` over `promptData` in the page's language, the English data for a
- * language without prompt strings.
+ * language without prompt strings, with the Fonts section linking the GladOffice fonts.
  */
 export function buildPrompts(ids: readonly string[]): Record<SiteLang, Record<string, string>> {
   const out = {} as Record<SiteLang, Record<string, string>>
@@ -553,7 +553,12 @@ export function buildPrompts(ids: readonly string[]): Record<SiteLang, Record<st
     out[lang] = Object.fromEntries(
       ids.map((id) => [
         id,
-        stylePrompt({ [id]: promptData(id, data) }, id, { lang, purpose: 'user' }),
+        // the Fonts section as the box's default; `promptOf` puts in the font site
+        stylePrompt({ [id]: promptData(id, data) }, id, {
+          lang,
+          purpose: 'user',
+          fonts: { source: 'gladoffice', base: '{FONTS}' },
+        }),
       ]),
     )
   }

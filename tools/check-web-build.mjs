@@ -405,6 +405,36 @@ export function fontsInSiteErrors(files, hosted) {
   return errors
 }
 
+/**
+ * Each family's stylesheet and download in a fonts folder `site` (docs/spec/architecture.md,
+ * Fonts site, Stylesheets and downloads), `name` in messages: `<slug>/font.css` for every family of its
+ * manifest, each file's URL under `base` on the font site (and `<slug>/<slug>.zip` beside
+ * it), or relative without one.
+ */
+export function fontStylesheetErrors(name, site, base) {
+  const manifest = JSON.parse(readFileSync(resolve(site, 'manifest.json'), 'utf8'))
+  const errors = []
+  for (const [family, { slug }] of Object.entries(manifest.families)) {
+    const css = resolve(site, slug, 'font.css')
+    if (!existsSync(css)) {
+      errors.push(`${name}/${slug}/font.css is missing (${family})`)
+      continue
+    }
+    const urls = [...readFileSync(css, 'utf8').matchAll(/url\("([^"]+)"\)/g)].map((m) => m[1])
+    if (!urls.length) errors.push(`${name}/${slug}/font.css has no font files`)
+    for (const url of urls)
+      if (base ? !url.startsWith(`${base}${slug}/`) : /^[a-z]+:|^\//i.test(url)) {
+        errors.push(
+          `${name}/${slug}/font.css: ${url} is not ${base ? `under ${base}` : 'relative'}`,
+        )
+        break
+      }
+    if (base && !existsSync(resolve(site, slug, `${slug}.zip`)))
+      errors.push(`${name}/${slug}/${slug}.zip is missing (${family})`)
+  }
+  return errors
+}
+
 function siteFiles(root) {
   const walk = (directory) =>
     readdirSync(directory, { withFileTypes: true }).flatMap((entry) =>
@@ -623,7 +653,11 @@ async function main() {
   if (report.fontSite) {
     const site = resolve(dist, '..', 'dist-font')
     if (!existsSync(resolve(site, '_headers'))) errors.push('Missing font site dist-font/_headers')
-    else errors.push(...hostLimitErrors('dist-font', siteFiles(site)))
+    else
+      errors.push(
+        ...hostLimitErrors('dist-font', siteFiles(site)),
+        ...fontStylesheetErrors('dist-font', site, report.fontSite),
+      )
     const hosted = new Set(
       siteFiles(resolve(root, 'packages/fonts/hosted'))
         .map((file) => file.path.split('/').pop())
@@ -632,6 +666,7 @@ async function main() {
     errors.push(...fontsInSiteErrors(distFiles, hosted))
   } else if (!existsSync(resolve(dist, 'fonts', 'manifest.json')))
     errors.push('Missing the font files in dist/fonts/')
+  else errors.push(...fontStylesheetErrors('dist/fonts', resolve(dist, 'fonts')))
   const templateRoot = report.templateSite
     ? resolve(dist, '..', 'dist-tmpl')
     : resolve(dist, 'templates')

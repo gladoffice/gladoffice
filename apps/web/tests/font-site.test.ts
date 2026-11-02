@@ -3,17 +3,34 @@
 import { mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { unzipSync } from 'fflate'
 import { describe, expect, it } from 'vitest'
-import { allowFontSite, writeFontFiles, writeFontSite } from '../config/font-site'
+import {
+  allowFontSite,
+  familyCss,
+  familyZip,
+  writeFontFiles,
+  writeFontSite,
+} from '../config/font-site'
 import { parseStaticHeaders, headersForPath } from '../config/static-headers'
 
-/** A hosted font folder: the manifest and one family with a slice, its faces and license. */
+/** Two slices of a variable family, one with a width range, and an italic face. */
+const FACES = {
+  ranges: ['U+0000-00FF', 'U+0100-024F'],
+  faces: [
+    { weight: [100, 900], stretch: [75, 100], file: '0123456789abcdef.woff2', sha256: 'x', r: 0 },
+    { weight: [100, 900], file: '1123456789abcdef.woff2', sha256: 'x', r: 1 },
+    { weight: [400, 400], italic: true, file: '2123456789abcdef.woff2', sha256: 'x', r: 0 },
+  ],
+}
+
+/** A hosted font folder: the manifest and one family with its slices, faces and license. */
 function hosted(root: string): string {
   const dir = join(root, 'hosted')
   mkdirSync(join(dir, 'inter'), { recursive: true })
-  writeFileSync(join(dir, 'manifest.json'), '{"version":1,"families":{}}')
-  writeFileSync(join(dir, 'inter', 'faces.json'), '{"ranges":[],"faces":[]}')
-  writeFileSync(join(dir, 'inter', '0123456789abcdef.woff2'), 'wOF2')
+  writeFileSync(join(dir, 'manifest.json'), '{"version":1,"families":{"Inter":{"slug":"inter"}}}')
+  writeFileSync(join(dir, 'inter', 'faces.json'), JSON.stringify(FACES))
+  for (const face of FACES.faces) writeFileSync(join(dir, 'inter', face.file), 'wOF2')
   writeFileSync(join(dir, 'inter', 'OFL.txt'), 'license')
   return dir
 }
@@ -22,24 +39,34 @@ describe('font site build', () => {
   it('writes the font site with public headers', () => {
     const root = mkdtempSync(join(tmpdir(), 'gladoffice-font-site-'))
     const out = join(root, 'dist-font')
-    expect(writeFontSite(hosted(root), out)).toBe(5)
+    // 3 slices, faces, licence, manifest; font.css, the zip and _headers
+    expect(writeFontSite(hosted(root), out, 'https://font0.gladoffice.com/')).toBe(9)
     expect(readdirSync(out).sort()).toEqual(['_headers', 'inter', 'manifest.json'])
     expect(readdirSync(join(out, 'inter')).sort()).toEqual([
       '0123456789abcdef.woff2',
+      '1123456789abcdef.woff2',
+      '2123456789abcdef.woff2',
       'OFL.txt',
       'faces.json',
+      'font.css',
+      'inter.zip',
     ])
+    expect(readFileSync(join(out, 'inter', 'font.css'), 'utf8')).toContain(
+      'src:url("https://font0.gladoffice.com/inter/0123456789abcdef.woff2")',
+    )
     const source = readFileSync(join(out, '_headers'), 'utf8')
     const rules = parseStaticHeaders(source)
     const at = (path: string) => headersForPath(rules, path)
     for (const path of [
       '/inter/0123456789abcdef.woff2',
       '/inter/faces.json',
+      '/inter/font.css',
+      '/inter/inter.zip',
       '/inter/OFL.txt',
       '/manifest.json',
     ]) {
       expect(at(path)['Access-Control-Allow-Origin'], path).toBe('*')
-      expect(at(path)['Cross-Origin-Resource-Policy'], path).toBe('same-site')
+      expect(at(path)['Cross-Origin-Resource-Policy'], path).toBe('cross-origin')
       // a host joins the values of rules matching the same path: one rule per path sets it
       expect(
         rules.filter((rule) => rule.path.test(path) && 'Cache-Control' in rule.headers).length,
@@ -50,14 +77,50 @@ describe('font site build', () => {
       'public, max-age=31536000, immutable',
     )
     expect(at('/inter/faces.json')['Cache-Control']).toBe('no-cache')
+    // fixed names a prompt gives: revalidated, never cached for good
+    expect(at('/inter/font.css')['Cache-Control']).toBe('no-cache')
+    expect(at('/inter/inter.zip')['Cache-Control']).toBe('no-cache')
     expect(at('/manifest.json')['Cache-Control']).toBe('no-cache')
   })
 
   it("writes the main site's fonts folder without headers of its own", () => {
     const root = mkdtempSync(join(tmpdir(), 'gladoffice-font-site-'))
     const out = join(root, 'dist', 'fonts')
-    expect(writeFontFiles(hosted(root), out)).toBe(4)
+    expect(writeFontFiles(hosted(root), out)).toBe(7)
     expect(readdirSync(out).sort()).toEqual(['inter', 'manifest.json'])
+    // a stylesheet beside the files, and no download
+    expect(readFileSync(join(out, 'inter', 'font.css'), 'utf8')).toContain(
+      'src:url("0123456789abcdef.woff2")',
+    )
+    expect(readdirSync(join(out, 'inter'))).not.toContain('inter.zip')
+  })
+
+  it("writes a family's font.css from its faces, absolute on the font site or relative", () => {
+    const css = familyCss('Inter', FACES as never, 'https://font0.gladoffice.com/inter/')
+    const rules = css.split('\n').filter((l) => l.startsWith('@font-face'))
+    expect(rules).toEqual([
+      '@font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-stretch:75% 100%;font-display:swap;src:url("https://font0.gladoffice.com/inter/0123456789abcdef.woff2") format("woff2");unicode-range:U+0000-00FF;}',
+      '@font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url("https://font0.gladoffice.com/inter/1123456789abcdef.woff2") format("woff2");unicode-range:U+0100-024F;}',
+      '@font-face{font-family:"Inter";font-style:italic;font-weight:400;font-display:swap;src:url("https://font0.gladoffice.com/inter/2123456789abcdef.woff2") format("woff2");unicode-range:U+0000-00FF;}',
+    ])
+    expect(familyCss('Inter', FACES as never)).toContain('src:url("1123456789abcdef.woff2")')
+  })
+
+  it("zips a family's files, licence and a relative font.css, the same every time", () => {
+    const root = mkdtempSync(join(tmpdir(), 'gladoffice-font-site-'))
+    const dir = join(hosted(root), 'inter')
+    const zip = familyZip(dir, 'Inter', FACES as never)
+    const files = unzipSync(zip)
+    expect(Object.keys(files).sort()).toEqual([
+      '0123456789abcdef.woff2',
+      '1123456789abcdef.woff2',
+      '2123456789abcdef.woff2',
+      'OFL.txt',
+      'font.css',
+    ])
+    expect(new TextDecoder().decode(files['font.css'])).toBe(familyCss('Inter', FACES as never))
+    expect(new TextDecoder().decode(files['OFL.txt'])).toBe('license')
+    expect(familyZip(dir, 'Inter', FACES as never)).toEqual(zip)
   })
 
   it("allows the font site in the main site's CSP", () => {

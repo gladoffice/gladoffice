@@ -331,6 +331,7 @@
         "ajv": "8.20.0",
         "buffer": "^6.0.3",
         "cjk-regex": "^3.4.0",
+        "fflate": "^0.8.3",
         "jsdom": "^28.1.0",
         "rollup": "^4.62.2",
         "svelte-check": "^4.7.6",
@@ -378,6 +379,7 @@
       "dependencies": {
         "@chenglou/pretext": "1.0.0",
         "@gladoffice/ai-web": "*",
+        "@gladoffice/cutout": "*",
         "@gladoffice/docs": "*",
         "@gladoffice/docx-engine": "*",
         "@gladoffice/fonts": "*",
