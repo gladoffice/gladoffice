@@ -936,6 +936,22 @@ export function storedPairs(map: SchemeColourMap[string] | undefined): ColourPai
 }
 
 /**
+ * A written page's pairs over the live ones: the written colour wins where it holds one, and a
+ * colour it does not hold (an element added or recoloured after it was written) is the live
+ * conversion's.
+ */
+export function withStoredPairs(stored: ColourPairs | null, live: ColourPairs): ColourPairs {
+  if (!stored) return live
+  const out: ColourPairs = new Map()
+  for (const id of new Set([...live.keys(), ...stored.keys()])) {
+    const a = live.get(id)
+    const b = stored.get(id)
+    out.set(id, byKind((k) => new Map([...(a?.[k] ?? []), ...(b?.[k] ?? [])])))
+  }
+  return out
+}
+
+/**
  * The other set's colours of every page, written out once (Light and dark colours, Written
  * out): roles, every other colour and the readable fixes, per page, element and kind, as the
  * web export would work them out (hovers made readable first). Pure and deterministic, for

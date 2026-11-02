@@ -6,6 +6,7 @@ import type {
   ImageElement,
   LineElement,
   Page,
+  SchemeColourMap,
   ShapeElement,
   TextElement,
   Template,
@@ -68,6 +69,27 @@ export function docFromTemplate(t: Template): ArtboardDocument {
   doc.pages = pages
   doc.kind = docKindFor(t.category)
   doc.template = t.id
+  // both colour schemes (docs/spec/editors.md, Light and dark colours): the written map
+  // under the new page and element ids
+  if (t.colorScheme) {
+    const { map, ...scheme } = t.colorScheme
+    doc.colorScheme = scheme
+    if (map) {
+      const moved: SchemeColourMap = {}
+      for (const [page, els] of Object.entries(map)) {
+        const id = idMap.get(page)
+        if (!id) continue
+        const ids = elementIds.get(page)!
+        moved[id] = Object.fromEntries(
+          Object.entries(els).flatMap(([el, kinds]) => {
+            const to = el === '' ? '' : ids.get(el)
+            return to === undefined ? [] : [[to, JSON.parse(JSON.stringify(kinds))]]
+          }),
+        )
+      }
+      doc.colorScheme.map = moved
+    }
+  }
   return doc
 }
 

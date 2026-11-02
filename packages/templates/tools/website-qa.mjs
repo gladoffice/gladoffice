@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 /**
  * Website template QA scan (docs/spec/quality.md, Website template QA scan). Exports each
- * template's website with the editor's web exporter (the render harness's `__exportHtml`,
+ * website or app template with the editor's web exporter (the render harness's `__exportHtml`,
  * both colour schemes as the editor's export carries them), opens every page in headless
  * Chromium and reports:
  *
@@ -364,10 +364,10 @@ function onePerTemplate(findings) {
 async function scanTemplate(browser, harness, id, scheme, out, hover) {
   const t0 = Date.now()
   const template = JSON.parse(readFileSync(join(TEMPLATES_ROOT, 'templates', `${id}.json`), 'utf8'))
-  if (template.category !== 'website')
-    return { id, error: `not a website (${template.category})`, findings: [] }
+  if (template.category !== 'website' && template.category !== 'mobile-app')
+    return { id, error: `not a website or app (${template.category})`, findings: [] }
   const tin = inlineAssetsForRender(template)
-  tin.kind = 'site'
+  tin.kind = template.category === 'mobile-app' ? 'app' : 'site'
   const { pages, names } = await harness.evaluate(
     ([t, s]) => window.__exportHtml(t, s ? { scheme: s } : {}),
     [tin, scheme],

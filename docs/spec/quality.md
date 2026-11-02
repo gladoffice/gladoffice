@@ -300,9 +300,10 @@ Owner decision, 2026-11-01. Widths are CSS pixels of the viewport.
 ### Website template QA scan
 
 Owner decision, 2026-11-01 (TODO.md, Website template QA scan). `packages/templates/tools/website-qa.mjs`
-exports each website template with the editor's web exporter (the render harness's
-`__exportHtml`, both colour schemes as the Export dialog passes them: the template's own
-`colorScheme`, else stylepick's `schemeOf`) and opens every page in headless Chromium:
+exports each website or mobile-app template with the editor's web exporter (the render
+harness's `__exportHtml`, both colour schemes as the Export dialog passes them: the
+template's own `colorScheme` with its written colour map, else stylepick's `schemeOf`) and
+opens every page in headless Chromium:
 
 - **320 px** against 1280 and 390 px: sideways scrolling; texts, pictures and links shown at
   1280 px and missing at 320 px (not drawn, zero size, off screen, clipped, more than half

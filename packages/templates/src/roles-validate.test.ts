@@ -45,7 +45,23 @@ const group = (id: string, children: unknown[], extra: Record<string, unknown> =
   ...extra,
 })
 
+/** both colour schemes, which a website or app template stores (template-semantics.md) */
+const schemeSet = {
+  ground: '#ffffff',
+  surface: '#f4efe6',
+  text: '#111111',
+  muted: '#222222',
+  primary: '#000000',
+  accent: '#000000',
+  accent2: '#000000',
+  line: '#222222',
+}
+const scheme = { light: schemeSet, dark: { ...schemeSet, ground: '#000000', text: '#ffffff' } }
+
 const template = (category: string, page: Record<string, unknown>, elements: unknown[]) => ({
+  ...(category === 'website' || category === 'mobile-app'
+    ? { colorScheme: JSON.parse(JSON.stringify(scheme)) }
+    : {}),
   id: `${category}-roles`,
   created: '2026-10-08T14:03:22Z',
   uses: [],

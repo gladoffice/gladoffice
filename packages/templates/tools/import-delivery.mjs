@@ -124,6 +124,7 @@ const STEPS = [
   ['validate', 'the validator on the new templates'],
   ['roles', 'infer-roles --write on the new templates'],
   ['deco', 'infer-deco --write, unsure kinds to deco-unsure.jsonl'],
+  ['schemes', 'both colour schemes stored in website and app templates (store-schemes.ts)'],
   ['revalidate', 'the validator on the annotated templates'],
   ['lang', 'language detection; und listed for a model'],
   [
@@ -743,16 +744,20 @@ const steps = {
   validate(state) {
     if (!processedIds(state).length) return 'no new or relaid templates'
     const r = tool(state, ['scripts/validate.mjs', ...templateFiles(state)], { allowFail: true })
-    // a page without roles is filled by the next step; anything else stops the import
+    // a page without roles is filled by the roles step, a missing colour scheme by the
+    // schemes step; anything else stops the import
     const errors = r.out.split('\n').filter((l) => l.startsWith('  - '))
     const others = errors.filter(
-      (l) => !/no element has a text or media role|needs role "section"/.test(l),
+      (l) =>
+        !/no element has a text or media role|needs role "section"|colorScheme missing/.test(l),
     )
     if (r.code !== 0 && (others.length || !errors.length))
       stop(
         `the validator rejects ${others.length} thing(s) in the new templates:\n${others.slice(0, 40).join('\n') || tail(r.out, 40)}`,
       )
-    return r.code === 0 ? tail(r.out, 1) : 'only missing roles; the roles step adds them'
+    return r.code === 0
+      ? tail(r.out, 1)
+      : 'only missing roles or schemes; the roles and schemes steps add them'
   },
 
   roles(state) {
@@ -779,6 +784,24 @@ const steps = {
       unsure,
     ])
     return r.out.trim().split('\n').slice(-2).join('; ')
+  },
+
+  schemes(state) {
+    // template-semantics.md, Light and dark: after roles and deco, which decide the map
+    const ids = processedIds(state)
+    if (!ids.length) return 'no new or relaid templates'
+    const res = spawnSync('bun', ['tools/store-schemes.ts', ...ids], {
+      cwd: PKG,
+      encoding: 'utf8',
+      maxBuffer: 64 * 1024 * 1024,
+    })
+    const out = `${res.stdout ?? ''}${res.stderr ?? ''}`
+    writeFileSync(join(state.work, 'tools.log'), `\n$ bun tools/store-schemes.ts …\n${out}`, {
+      flag: 'a',
+    })
+    if (res.status !== 0)
+      stop(`bun tools/store-schemes.ts failed (exit ${res.status}):\n${tail(out, 40)}`)
+    return tail(out, 1)
   },
 
   revalidate(state) {

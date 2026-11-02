@@ -2,8 +2,8 @@
 // Light and dark colours (docs/spec/editors.md, Light and dark colours): swapping a document's
 // role colours and editing a role.
 import { describe, expect, it } from 'vitest'
-import type { ArtboardDocument, ColorScheme, ImageElement, ShapeElement, TextElement } from '../types'
-import { createDocument, createImage, createShape, createText } from './factory'
+import type { ArtboardDocument, ColorScheme, ImageElement, ShapeElement, Template, TextElement } from '../types'
+import { createDocument, createImage, createShape, createText, docFromTemplate } from './factory'
 import { createIconImage, createQrImage } from './generated'
 import { parseGladOfficeFile, serializeDoc } from '../export/gladoffice-file'
 import {
@@ -344,6 +344,33 @@ describe('light and dark colours', () => {
     const withMap = { ...doc, colorScheme: { ...scheme, map } }
     expect(useScheme(withMap, 'dark').colorScheme!.map).toBeUndefined()
     expect(setSchemeColour(withMap, 'dark', 'text', '#ffffff').colorScheme!.map).toBeUndefined()
+  })
+
+  it('a document made from a template keeps its colour scheme, the map under the new page and element ids', () => {
+    const doc = sample()
+    const page = doc.pages[0]!
+    const map = schemeColourMap(doc, scheme)
+    const t = {
+      id: 'website-x',
+      name: 'X',
+      category: 'website',
+      tags: [],
+      width: doc.width,
+      height: doc.height,
+      pages: doc.pages,
+      colorScheme: { ...scheme, map },
+    } as unknown as Template
+    const made = docFromTemplate(t)
+    const p = made.pages[0]!
+    expect(p.id).not.toBe(page.id)
+    expect(made.colorScheme!.light).toEqual(scheme.light)
+    const body = (p.elements as TextElement[]).find((e) => e.text === (page.elements.find((x) => x.id === 'body') as TextElement).text)!
+    expect(made.colorScheme!.map![p.id]![body.id]).toEqual(map[page.id]!['body'])
+    expect(made.colorScheme!.map![p.id]!['']).toEqual(map[page.id]!['']) 
+    // the same as working it out on the new document
+    expect(made.colorScheme!.map).toEqual(schemeColourMap(made, scheme))
+    // a template without one gives a document without one
+    expect(docFromTemplate({ ...t, colorScheme: undefined }).colorScheme).toBeUndefined()
   })
 
   it('a .glad file keeps a colour map of #rrggbb pairs and drops the rest', async () => {

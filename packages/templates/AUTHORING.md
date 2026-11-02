@@ -5,6 +5,11 @@ Authoritative reference for writing design templates. Every rule here is enforce
 to validate just your files) or by the design-quality bar. A template ships only when the
 validator prints `✓ … templates valid` for it.
 
+A website or mobile-app template also stores both colour schemes (`colorScheme`, the last
+key; ../../docs/spec/template-semantics.md, Light and dark): once its colours, roles and
+decoration are final, run `bun tools/store-schemes.ts <slug> [<slug>…]` (and again after any
+later change to them). Never write or edit `colorScheme.map` by hand.
+
 ## File & identity
 
 - One JSON file per template: `templates/<slug>.json`. `"id"` MUST equal the filename slug.

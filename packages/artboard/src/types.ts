@@ -1596,6 +1596,11 @@ export interface Template extends TemplateMeta {
    */
   created?: string
   pages: Page[]
+  /**
+   * a website's or app's two colour schemes with the other set's colours written out
+   * (docs/spec/template-semantics.md, Light and dark)
+   */
+  colorScheme?: ColorScheme
 }
 
 export type SizePreset = {

@@ -523,14 +523,50 @@ transitions from PowerPoint count as set by hand`
   `compound lines and style fields round-trip through PowerPoint`
   (`packages/pptx-artboard/tests/lines.test.ts`).
 
-### Light and dark (owner decision, 2026-10-28)
+### Light and dark (owner decisions, 2026-10-28 and 2026-11-01)
 
 Website and mobile-app templates export a light and a dark scheme (editors.md, Light and dark
-colours). A template stores no scheme: the engine reads its roles from the colours its
-elements use by role and decoration (stylepick.md 5.10), so a text's `role` and a panel's
-`deco` decide which colour of the other set it takes. A text that fails AA in either scheme
-(`packages/templates/reports/color-scheme-check.json`) is fixed in the template's own colours
-or roles, never by storing a scheme in the template.
+colours). The engine reads a template's roles from the colours its elements use by role and
+decoration (stylepick.md 5.10), so a text's `role` and a panel's `deco` decide which colour
+of the other set it takes. Since 2026-11-01 every website and app template stores both
+schemes, written out like a design tool's variable modes:
+
+- **`colorScheme`** (top level, last key): `light` and `dark` (the eight roles, lowercase
+  `#rrggbb`), `shown: "dark"` for a template designed dark, and `map`, the other set's colour
+  of every page, element and kind (`schemeColourMap`, editors.md, Written out). The sets are
+  the template's own when it stores them, else stylepick's `schemeOf` (what the editor's
+  design service works out for a template without one); the map is always worked out from
+  the template as it stands. A template whose every colour keeps its place has no `map`.
+- **Written by a tool.** `bun tools/store-schemes.ts [ids…]` (`tools/schemes-core.ts`) writes
+  it after the last key, the sets on one line each and the map one line per element, every
+  other byte kept; it is deterministic and idempotent (a fresh template is not rewritten).
+  `--check` writes nothing and lists the templates whose stored scheme is missing or differs
+  from a fresh computation (exit 1). A change to a template's colours, roles or decoration
+  runs it again; the delivery import does (`tools/import-delivery.mjs`, step `schemes`, after
+  `deco`). The map is never edited by hand: a scheme that reads badly is fixed in the
+  template's own colours, roles or decoration, or in its stored sets, and the tool run again.
+- **Validator** (`validate-core.mjs`, `colorSchemeProblems`): an **error** when a website or
+  app template has no `colorScheme`, or any template's is malformed (a role missing or not
+  lowercase `#rrggbb`, `shown` other than `"dark"`, a map key that is not one of the
+  template's page or element ids, a kind other than `text`, `fill` and `panel`, a pair that is
+  not `#rrggbb` to `#rrggbb`). An error, not a warning, as every other field a template must
+  carry (`created`, roles): the tool writes it in a second, so nothing waits on a person.
+  Whether the map is fresh is the tool's `--check` and the test suite's
+  (`packages/templates/src/schemes.test.ts`), not the validator's: it needs the engine.
+- **Translations** are untouched: they carry texts, fonts and sizes by element id, never
+  colours, and the source hashes cover texts only.
+- **Readable in both.** A text that fails AA in a scheme (the website QA scan, quality.md) is
+  fixed per template later; the batch fixes nothing by hand.
+
+Acceptance (`packages/templates/src/schemes.test.ts`): `the tool writes the scheme and its
+map after the last key, keeps every other byte and is idempotent`, `a template that stores
+its sets keeps them; only the map is worked out again`, `the validator requires a
+well-formed stored scheme on website and app templates`, `every website and app template
+stores a well-formed scheme`, `every stored colour map is what the tool works out now`;
+`a document made from a template keeps its colour scheme, the map under the new page and
+element ids` (`packages/artboard/src/utils/scheme.test.ts`); `a colour the written map does
+not hold is worked out as before (an element added after it was written)`
+(`packages/artboard/src/export/html/scheme.test.ts`).
 
 ## Decoration inference
 

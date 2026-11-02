@@ -42,6 +42,7 @@ import {
   schemePairs,
   shownSet,
   storedPairs,
+  withStoredPairs,
 } from '../../utils/scheme'
 import { documentLanguage } from '../../../../templates/scripts/detect-lang.mjs'
 import { sfxWav } from '@gladoffice/music-core/sfx'
@@ -295,14 +296,15 @@ export function buildHtmlFiles(
       const roles = scheme?.roles
       const both = scheme?.scheme
       const kept = both ? keptElements(p, both) : new Set<string>()
-      // the other set's colours as written out in the scheme (`map`), else worked out now
+      // the other set's colours as written out in the scheme (`map`), over those worked out
+      // now (a colour the map does not hold: an element added or recoloured since)
       const vars = both
         ? new SchemeVars(
             both,
-            storedPairs(both.map?.[p.id]) ??
-              (both.map
-                ? new Map()
-                : schemePairs(p, pageInScheme(p, both, shownSet(both) === 'light' ? 'dark' : 'light'))),
+            withStoredPairs(
+              storedPairs(both.map?.[p.id]),
+              schemePairs(p, pageInScheme(p, both, shownSet(both) === 'light' ? 'dark' : 'light')),
+            ),
           )
         : undefined
       const markup = roles

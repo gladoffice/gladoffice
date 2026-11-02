@@ -246,12 +246,93 @@ export function validateTemplate(t, fname, cat, notes = []) {
   )
   notes.push(...pages.warnings.filter((w) => w.code === 'ignored').map(({ message }) => message))
   if (!Array.isArray(t.pages) || !t.pages.length) return errors
+  errors.push(...colorSchemeProblems(t))
   errors.push(...embeddedPictureProblems(t))
   let assetBytes = 0
   for (const name of usedAssets) assetBytes += cat.ASSETS?.files.get(name)?.bytes ?? 0
   if (assetBytes > ASSET_LIMITS.templateBytes)
     errors.push(`template assets total ${assetBytes} bytes > ${ASSET_LIMITS.templateBytes}`)
   return errors
+}
+
+const SCHEME_ROLES = ['ground', 'surface', 'text', 'muted', 'primary', 'accent', 'accent2', 'line']
+const HEX = /^#[0-9a-f]{6}$/
+const isObject = (v) => !!v && typeof v === 'object' && !Array.isArray(v)
+
+/**
+ * Both colour schemes (template-semantics.md, Light and dark): a website or app template
+ * stores `colorScheme` with its two sets and the other set's colour map, written by
+ * `tools/store-schemes.ts`; any template that has one has it well formed (every role of both
+ * sets and every map colour lowercase `#rrggbb`, map keys the template's own page and element
+ * ids, kinds `text`, `fill` and `panel`). Whether the map is fresh is the tool's `--check`.
+ */
+export function colorSchemeProblems(t) {
+  const cs = t.colorScheme
+  const fix = `bun tools/store-schemes.ts ${t.id}`
+  if (cs === undefined)
+    return t.category === 'website' || t.category === 'mobile-app'
+      ? [`colorScheme missing: website and app templates store both colour schemes (${fix})`]
+      : []
+  if (!isObject(cs)) return [`colorScheme must be an object (${fix})`]
+  const out = []
+  for (const key of Object.keys(cs))
+    if (!['light', 'dark', 'shown', 'map'].includes(key))
+      out.push(`colorScheme.${key} is not a field`)
+  for (const set of ['light', 'dark']) {
+    const roles = cs[set]
+    if (!isObject(roles)) {
+      out.push(`colorScheme.${set} must give the eight roles`)
+      continue
+    }
+    for (const r of SCHEME_ROLES)
+      if (typeof roles[r] !== 'string' || !HEX.test(roles[r]))
+        out.push(`colorScheme.${set}.${r} must be a lowercase #rrggbb`)
+    for (const r of Object.keys(roles))
+      if (!SCHEME_ROLES.includes(r)) out.push(`colorScheme.${set}.${r} is not a role`)
+  }
+  if (cs.shown !== undefined && cs.shown !== 'dark')
+    out.push('colorScheme.shown is "dark" or absent (light)')
+  if (cs.map !== undefined) {
+    if (!isObject(cs.map)) out.push(`colorScheme.map must be an object (${fix})`)
+    else
+      for (const [pageId, els] of Object.entries(cs.map)) {
+        const page = t.pages.find((p) => p.id === pageId)
+        if (!page) {
+          out.push(`colorScheme.map: no page "${pageId}" (${fix})`)
+          continue
+        }
+        const ids = new Set([''])
+        const walk = (list) => {
+          for (const el of list ?? []) {
+            ids.add(el.id)
+            if (el.type === 'group') walk(el.children)
+          }
+        }
+        walk(page.elements)
+        if (!isObject(els)) {
+          out.push(`colorScheme.map.${pageId} must be an object`)
+          continue
+        }
+        for (const [id, kinds] of Object.entries(els)) {
+          const at = `colorScheme.map.${pageId}["${id}"]`
+          if (!ids.has(id)) out.push(`${at}: no such element (${fix})`)
+          if (!isObject(kinds) || !Object.keys(kinds).length) {
+            out.push(`${at} must give colours by kind`)
+            continue
+          }
+          for (const [kind, pairs] of Object.entries(kinds)) {
+            if (!['text', 'fill', 'panel'].includes(kind)) out.push(`${at}.${kind} is not a kind`)
+            else if (!isObject(pairs) || !Object.keys(pairs).length)
+              out.push(`${at}.${kind} must map colours`)
+            else
+              for (const [a, b] of Object.entries(pairs))
+                if (!HEX.test(a) || typeof b !== 'string' || !HEX.test(b))
+                  out.push(`${at}.${kind}: "${a}" → "${b}" is not lowercase #rrggbb to #rrggbb`)
+          }
+        }
+      }
+  }
+  return out
 }
 
 /**

@@ -257,4 +257,26 @@ describe('web export in light and dark', () => {
     expect(html).toMatch(/:root\[data-theme="dark"\]\{--gc-x0:#abcdef\}/)
     expect(html).toContain('var(--gc-x0)')
   })
+
+  it('a colour the written map does not hold is worked out as before (an element added after it was written)', async () => {
+    const doc = site()
+    const map = { [doc.pages[0]!.id]: { body: { text: { '#111111': '#abcdef' } } } }
+    doc.pages[0]!.elements.push(
+      createText({ id: 'grey', text: 'Hours', color: '#bbbbbb', x: 500, y: 400, width: 100, height: 20 }),
+    )
+    const live = (await exportHtmlFiles(doc, 'site', { scheme })).get('index.html') as string
+    const html = (await exportHtmlFiles(doc, 'site', { scheme: { ...scheme, map } })).get('index.html') as string
+    // the map wins where it holds a colour
+    expect(html).toMatch(/--gc-x\d+:#abcdef/)
+    // the added grey takes the colour the live conversion gives it
+    const grey = (s: string) => {
+      const el = s.slice(s.indexOf('data-el-id="grey"'), s.indexOf('>Hours'))
+      const v = /var\(--gc-(x\d+)\)/.exec(el)?.[1]
+      return v
+        ? new RegExp(`:root\\[data-theme="dark"\\]\\{[^}]*--gc-${v}:(#[0-9a-f]{6})`).exec(s)?.[1]
+        : undefined
+    }
+    expect(grey(live)).toMatch(/^#[0-9a-f]{6}$/)
+    expect(grey(html)).toBe(grey(live))
+  })
 })

@@ -3102,11 +3102,14 @@ replaces, and only colours switch.
   colour and the readable fixes alike. `schemeColourMap(doc, scheme)` (`utils/scheme.ts`) works
   it out as the web export would (each page's hovers made readable, then `pageInScheme`
   paired with the shown page, `schemePairs`); it is pure and deterministic (keys sorted), for
-  the template batch that writes it into each website and app template. The web export uses
-  a written map when the scheme has one (a page without an entry has no colour of its own
-  that differs) and works the pairs out otherwise. A file keeps it when every key and value
-  is `#rrggbb` (other entries dropped). **Use these colors** and editing a swatch drop it:
-  it is the old sets' map.
+  the template batch that writes it into each website and app template (template-semantics.md,
+  Light and dark). The web export works the pairs out and lays a written map over them
+  (`withStoredPairs`): the map's colour wins where it holds one, and a colour it does not hold
+  (an element added or recoloured since it was written) is the live conversion's; for a
+  document as it was written the two are the same. A document made from a template takes
+  the template's scheme with the map under the document's new page and element ids
+  (`docFromTemplate`). A file keeps it when every key and value is `#rrggbb` (other entries
+  dropped). **Use these colors** and editing a swatch drop it: it is the old sets' map.
 - **Textures** (owner decision, 2026-10-28): a procedural texture (`texture` on the page's
   `backgroundImage` or a shape's `fillImage`) moves with the colour under it, the page
   background or the shape's fill (a gradient's first stop). When that colour u becomes u',

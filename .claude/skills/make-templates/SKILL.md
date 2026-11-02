@@ -39,7 +39,9 @@ All commands run from `packages/templates/` (workspace `@gladoffice/templates`).
    (`--pages 1,3` renders a subset; `--scale 0.5` makes lighter PNGs for quick passes.)
    Judge: hierarchy, contrast on images, text fit, consistency across pages, does the art sing.
    Long web pages render at full height; also check the first 900 px alone (the gallery card).
-5. **Check** — `node scripts/validate.mjs <slug>` and `node tools/audit.mjs <slug>` both clean.
+5. **Check** — websites and mobile apps first: `bun tools/store-schemes.ts <slug>` (both colour
+   schemes; again after any colour, role or deco change). Then `node scripts/validate.mjs <slug>`
+   and `node tools/audit.mjs <slug>` both clean.
    Fonts must be self-hosted: a family outside `packages/fonts/hosted/manifest.json` fails
    validation. To add one, run `bun run --filter @gladoffice/templates fonts:fetch` once the template
    uses it (it downloads from Google Fonts at authoring time only; the app never does).
