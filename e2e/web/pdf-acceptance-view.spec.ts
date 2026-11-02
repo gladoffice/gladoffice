@@ -34,7 +34,7 @@ test('PDF File New opens a blank tab beside a dirty PDF and its saved page reope
   page,
 }, info) => {
   const source = await openPdf(page)
-  await source.getByTestId('tab-layout').click()
+  await source.getByTestId('tab-pages').click()
   await source.getByTestId('layout-reverse').click()
   await expect(source.getByTestId('busy')).toHaveCount(0)
   await expect(page.locator('.tab.is-dirty')).toHaveCount(1)
@@ -76,7 +76,7 @@ test('PDF explicit Japanese glyph forms win over a Chinese UI and survive a relo
   // Automatic choice would pick Simplified Chinese for a Chinese UI.
   await chooseLanguage(page, '简体中文')
   await expect(frame.locator('html')).toHaveAttribute('lang', /^zh/)
-  await frame.getByTestId('home-edit').click()
+  await frame.getByTestId('tab-edit').click()
   const run = frame.locator('[data-testid^="pdf-editor-run-"]').first()
   await run.click()
   await page.keyboard.press('End')

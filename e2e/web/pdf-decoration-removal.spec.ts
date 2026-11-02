@@ -14,7 +14,7 @@ test('PDF inserted watermark remains selectable after saving and reopening', asy
   await fallbackFileApis(page)
   await page.goto('/')
   const frame = await openPdf(page)
-  await frame.getByTestId('tab-layout').click()
+  await frame.getByTestId('tab-pages').click()
   await frame.getByRole('button', { name: 'Watermark', exact: true }).click()
   await frame.getByTestId('watermark-text').fill('Session marker')
   await frame.getByTestId('watermark-submit').click()
@@ -23,7 +23,7 @@ test('PDF inserted watermark remains selectable after saving and reopening', asy
   const groups = await inspectPdf(saved.bytes, readDecorationGroups)
   expect(groups).toHaveLength(1)
   expect(groups[0]!.kind).toBe('watermark')
-  await saved.frame.getByTestId('tab-layout').click()
+  await saved.frame.getByTestId('tab-pages').click()
   await saved.frame.locator(`[data-decoration-id="${groups[0]!.id}"]`).first().click()
   await saved.frame
     .getByTestId('decoration-selection')
@@ -70,7 +70,7 @@ for (const kind of ['watermark', 'header-footer'] as const) {
     await fallbackFileApis(page)
     await page.goto('/')
     const frame = await openPdf(page, info.outputPath('decorated-source.pdf'))
-    await frame.getByTestId('tab-layout').click()
+    await frame.getByTestId('tab-pages').click()
     await frame.locator(`[data-decoration-id="${selectedId}"]`).first().click()
     await frame
       .getByTestId('decoration-selection')

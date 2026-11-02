@@ -24,7 +24,7 @@ const image = (frame: FrameLocator) => frame.locator('[data-testid^="pdf-editor-
 async function openImageTool(page: Page, frame: FrameLocator, mode: 'crop' | 'cutout' | 'opacity') {
   // The contextual Edit tab exists only while editing.
   if ((await frame.getByTestId('tab-edit').count()) === 0)
-    await frame.getByTestId('home-edit').click()
+    await frame.getByTestId('tab-edit').click()
   await image(frame).click()
   // Clicking the already active tab would collapse the ribbon (PDF-064).
   if ((await frame.getByTestId('tab-edit').getAttribute('aria-selected')) !== 'true')
@@ -112,7 +112,7 @@ test('PDF image crop by keyboard keeps the region in place, Escape cancels and U
   // Reopening the cropped file shows the cropped image as one selectable object.
   await closeActive(page)
   const reopened = await openPdf(page, cropped.path)
-  await reopened.getByTestId('home-edit').click()
+  await reopened.getByTestId('tab-edit').click()
   await expect(image(reopened)).toHaveCount(1)
   const pageBox = (await reopened.getByTestId('page-0').boundingBox())!
   const handle = (await image(reopened).boundingBox())!
@@ -139,7 +139,7 @@ test('PDF background cutout removes only the edge-connected paper and survives r
 
   await closeActive(page)
   const reopened = await openPdf(page, cut.path)
-  await reopened.getByTestId('home-edit').click()
+  await reopened.getByTestId('tab-edit').click()
   await expect(image(reopened)).toHaveCount(1)
 })
 
@@ -182,6 +182,6 @@ test('PDF image opacity saves partial alpha, prints faded and undoes to opaque',
 
   await closeActive(page)
   const reopened = await openPdf(page, faded.path)
-  await reopened.getByTestId('home-edit').click()
+  await reopened.getByTestId('tab-edit').click()
   await expect(image(reopened)).toHaveCount(1)
 })

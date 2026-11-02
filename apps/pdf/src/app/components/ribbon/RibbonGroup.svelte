@@ -55,7 +55,7 @@
         if (button && !button.hasAttribute('aria-haspopup') && panel?.contains(button))
           panel.hidePopover();
       }}
-      class="fixed inset-auto z-50 m-0 flex h-auto max-w-[100vw] flex-wrap items-start gap-0.5 rounded-md border border-slate-200 bg-slate-50 p-1 text-inherit shadow-xl"
+      class="fixed inset-auto z-50 m-0 hidden h-auto max-w-[100vw] flex-wrap items-start [&:popover-open]:flex gap-0.5 rounded-md border border-slate-200 bg-slate-50 p-1 text-inherit shadow-xl"
     >
       {@render children()}
     </div>

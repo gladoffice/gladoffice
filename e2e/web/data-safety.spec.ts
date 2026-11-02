@@ -172,7 +172,7 @@ const cases: Case[] = [
     title: 'subset-fonts.pdf',
     async edit(page) {
       const frame = await openPdf(page, subsetPdf)
-      await frame.getByTestId('home-edit').click()
+      await frame.getByTestId('tab-edit').click()
       const run = frame.locator('[data-testid^="pdf-editor-run-"]').first()
       await run.click()
       await page.keyboard.press('End')

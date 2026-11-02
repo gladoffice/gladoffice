@@ -47,7 +47,7 @@
     'group flex select-none items-center rounded-md border border-transparent text-[12px] leading-tight text-slate-800 outline-none transition-colors',
     'focus-visible:ring-2 focus-visible:ring-blue-500',
     size === 'large'
-      ? 'h-[66px] w-16 shrink-0 flex-col justify-start gap-1 px-0.5 pt-1.5'
+      ? 'h-[66px] w-16 shrink-0 flex-col justify-start gap-1 px-0 pt-1.5'
       : 'h-[24px] gap-1.5 px-1.5',
     disabled
       ? 'cursor-default text-slate-400'
@@ -60,7 +60,7 @@
 >
   <Icon {icon} size={size === 'large' ? 24 : 16} strokeWidth={1.75} class="shrink-0" /><span
     class={size === 'large'
-      ? 'line-clamp-2 w-full whitespace-normal break-words text-center [hyphens:auto] [text-wrap:balance]'
+      ? 'line-clamp-2 w-full whitespace-normal break-words text-center text-[11px] [hyphens:auto] [text-wrap:balance]'
       : 'whitespace-nowrap'}
   >
     {label}{#if menu}<Icon

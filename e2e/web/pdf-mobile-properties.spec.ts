@@ -29,7 +29,7 @@ for (const viewport of [
       const preference = await frame
         .locator('html')
         .evaluate(() => localStorage.getItem('gladoffice-pdf-view-preferences'))
-      const edit = frame.getByTestId('home-edit')
+      const edit = frame.getByTestId('tab-edit')
       await expectReachable(edit)
       await edit.tap()
       const properties = frame.getByTestId('properties-panel')

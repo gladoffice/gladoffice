@@ -25,6 +25,11 @@ async function openPdf(page: Page) {
 
 async function tab(frame: FrameLocator, name: string) {
   const control = frame.getByTestId(`tab-${name}`)
+  // a narrow strip moves the tabs that do not fit into its "…" menu
+  if (!(await control.isVisible())) {
+    await clickReachable(frame.getByTestId('tab-more'))
+    await clickReachable(frame.getByTestId(`tab-more-${name}`))
+  }
   if ((await control.getAttribute('aria-selected')) !== 'true') await clickReachable(control)
   if (await frame.locator('#pdf-ribbon-panel').isHidden())
     await clickReachable(frame.locator('.pdf-ribbon-toggle'))
@@ -51,7 +56,7 @@ test('PDF phone dialogs keep page tools and export settings reachable', async ({
     'compress',
   ] as const) {
     await test.step(name, async () => {
-      await tab(frame, 'layout')
+      await tab(frame, 'pages')
       await command(frame, en.ribbon.layout[name])
       const dialog = frame.getByRole('dialog')
       await inspectPhoneDialog(dialog)
@@ -85,7 +90,7 @@ test('PDF phone dialogs keep page tools and export settings reachable', async ({
 
 test('PDF phone decoration dialogs apply and undo changes', async ({ page }, info) => {
   const { frame } = await openPdf(page)
-  await tab(frame, 'layout')
+  await tab(frame, 'pages')
   for (const name of ['pageNumbers', 'watermark', 'background'] as const) {
     await command(frame, en.ribbon.layout[name])
     const dialog = frame.getByRole('dialog')
@@ -174,12 +179,13 @@ test('PDF phone signing keeps a long loaded identity and its actions inside the 
 
 test('PDF phone creation comparison and measurement dialogs cancel cleanly', async ({ page }) => {
   const { frame, bytes } = await openPdf(page)
-  await tab(frame, 'convert')
-  await clickReachable(frame.getByTestId('convert-html'))
+  await tab(frame, 'home')
+  await clickReachable(frame.getByTestId('home-combine'))
   let dialog = frame.getByRole('dialog')
-  await dialog.getByTestId('html-source').fill('<h1>Phone draft</h1>')
+  await expect(dialog.getByTestId('add-files-row')).toHaveCount(1)
   await inspectPhoneDialog(dialog)
   await dismissPhoneDialog(dialog)
+  await tab(frame, 'pages')
   await clickReachable(frame.getByTestId('convert-batch'))
   dialog = frame.getByRole('dialog')
   const chooser = page.waitForEvent('filechooser')
@@ -267,7 +273,7 @@ test('PDF phone password prompts unlock and remove protection', async ({ page },
 
 test('PDF phone link and redaction dialogs cancel without changing pages', async ({ page }) => {
   const { frame } = await openPdf(page)
-  await tab(frame, 'layout')
+  await tab(frame, 'pages')
   await command(frame, en.ribbon.layout.links)
   const canvas = frame.locator('canvas[data-page="0"]')
   await canvas.scrollIntoViewIfNeeded()
@@ -297,7 +303,7 @@ test('PDF phone image tools keep crop cutout and opacity controls reachable', as
   await dropFile(page, 'Phone image.pdf', Buffer.from(bytes), 'application/pdf')
   const frame = await editor(page, 'pdf')
   await expect(frame.getByTestId('page-0').locator('canvas').first()).toBeVisible()
-  await clickReachable(frame.getByTestId('home-edit'))
+  await tab(frame, 'edit')
   const image = frame.locator('[data-testid^="pdf-editor-image-"]').first()
   for (const mode of ['crop', 'cutout', 'opacity']) {
     await image.click()

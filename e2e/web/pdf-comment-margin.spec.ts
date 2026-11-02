@@ -168,7 +168,7 @@ test('PDF comment drafts and leader lines survive zoom, facing view and live lan
   await page.keyboard.press('ControlOrMeta+=')
   await expect(editor).toBeFocused()
   await assertPinEndpoint(frame, 'left')
-  await frame.getByTestId('tab-layout').click()
+  await frame.getByTestId('tab-pages').click()
   await frame.getByTestId('layout-rotate').click()
   await frame.getByTestId('rotate-right').click()
   await expect(frame.getByTestId('busy')).toHaveCount(0)

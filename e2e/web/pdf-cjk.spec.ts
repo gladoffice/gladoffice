@@ -10,7 +10,7 @@ test.use({ serviceWorkers: 'block' })
 
 async function openForEditing(page: Page) {
   const frame = await openPdf(page, subsetPdf)
-  await frame.getByTestId('home-edit').click()
+  await frame.getByTestId('tab-edit').click()
   const run = frame.locator('[data-testid^="pdf-editor-run-"]').first()
   await expect(run).toContainText('quick brown fox')
   await run.click()

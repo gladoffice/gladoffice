@@ -1179,7 +1179,7 @@ original deck`, `a changed element keeps its place in the stacking order`.
   - `pdf password protection survives save and rejects a wrong password`
   - `pdf digital signatures survive save and validate against a trusted certificate`
   - `pdf page layout operations survive save and reopen`
-  - `PDF Combine appends other PDFs to a password-protected document and keeps its password`
+  - `PDF Insert adds other files' pages to a password-protected document and keeps its password`
   - `pdf CJK edits load self-hosted fonts and reuse their cache`
   - `pdf failed CJK font download keeps the original text`
   - `PDF font storage reuses validated programs across editor instances`
@@ -1236,7 +1236,7 @@ they still do not fit does the panel scroll sideways.
 
 | Group       | Commands                                                                                                                           |
 | ----------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| Browse      | Hand, Select, Zoom (one menu: Zoom in, Zoom out, Fit width, Fit page, Actual size, then 50–400 %)                                   |
+| Browse      | Hand, Select, Zoom (one menu: Zoom in, Zoom out, Fit width, Fit page, Actual size, then the zoom steps)                                 |
 | Markup      | Highlight, Comment (a comment pinned to the page; was "Note"), Pen (freehand drawing)                                              |
 | Fill & sign | Fill (the first form field when the PDF has fields, else a text box to type on the page), Sign (the quick signature)                |
 | Pages       | Insert (the Add files dialog), Rotate (menu), Delete                                                                               |
@@ -1308,16 +1308,22 @@ element took.
   - `PDF add-files model reorders, removes and validates page ranges` (unit)
   - `PDF add-files model adds blank pages with their size` (unit)
   - `PDF add-files model resolves insert positions` (unit)
+  - `PDF add-files build keeps the list order, ranges and blank pages in a new PDF` (unit)
+  - `PDF add-files build names the file that fails and sends Office files to the shell` (unit)
+  - `PDF Add files dialog inserts blank pages and chosen file pages with undo` (unit)
   - `PDF ribbon layout keeps the current tab and moves the rest into the overflow menu` (unit)
   - `PDF ribbon layout collapses groups from the end until they fit` (unit)
   - `PDF ribbon tabs are Home, Pages, Edit, Review, Forms, Protect and Convert` (unit)
   - `PDF Home has no Edit or Type Text and names Search` (unit)
+  - `PDF Pages tab groups add, adjust and lay out pages` (unit)
+  - `PDF Convert tab keeps only PDF to other formats, OCR and Extract` (unit)
   - `PDF creates a two-page PDF from two pictures in a new tab` (E2E)
   - `PDF inserts a Word document's pages after page 1` (E2E)
   - `PDF ribbon has no vertical scrollbar at 1280, 1024 and 768 px` (E2E)
   - `PDF tabs that do not fit go into the overflow menu at 390 px` (E2E)
   - `PDF Edit tab is shown on open` (E2E)
   - `PDF scanned document offers OCR in a bar that can be closed` (unit)
+  - `PDF with text or without pictures shows no scanned bar` (unit)
   - `shell converts an Office file to PDF in a hidden editor` (apps/web unit)
   - `shell drop overlay lets a drop reach a file drop zone` (apps/web unit)
 

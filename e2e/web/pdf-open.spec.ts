@@ -24,6 +24,8 @@ test('pdf opens, paints pages, navigates and zooms', async ({ page }) => {
   await frame.getByTestId('thumb-1').click()
   await expect(frame.getByTestId('page-input')).toHaveValue('2')
   const zoom = await frame.getByTestId('zoom-select').inputValue()
+  // Home's Zoom menu holds zoom in and out, fit and the percentages
+  await frame.getByTestId('home-zoom').click()
   await frame.getByTestId('zoom-in').click()
   await expect(frame.getByTestId('zoom-select')).not.toHaveValue(zoom)
   await frame.getByRole('tab', { name: 'Protect' }).click()
