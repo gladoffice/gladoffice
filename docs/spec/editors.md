@@ -2286,6 +2286,20 @@ budget`, `the Templates tiles load their fonts together, after the canvas: few f
 relayouts`, `a heavy website opens to a quiet editor: one canvas layout in its own fonts, no
 long thumbnail task`.
 
+### The canvas stays where it is (Design, Website & App, Slides)
+
+Owner report, 2026-11-02: after scrolling down a page, resizing or moving an element, or
+typing a few characters, threw the canvas back to the top. The canvas fits the page (zoom and
+scroll) only when another document, another page or another document size comes up, or when
+the user asks (Fit, the Resize dialog); never because of an edit. Every edit makes a new
+document object, and a hugging website page changes its height as it is edited: neither
+re-fits. The canvas has no autoscroll while dragging.
+
+**Acceptance** (`e2e/web/canvas-keeps-scroll.spec.ts`, Chromium): `Website: edits after
+scrolling down leave the canvas where it is`, `Design: edits after zooming in and scrolling
+down leave the canvas where it is`, `Slides: edits after zooming in and scrolling down leave
+the canvas where it is`.
+
 ### Draw tab (Design, Website & App, Slides)
 
 The Draw panel arms a pen, a highlighter or the eraser (`ui.pen`); a drag on the canvas
