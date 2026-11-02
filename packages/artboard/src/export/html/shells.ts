@@ -599,7 +599,7 @@ function artboardLoops(inner, loops) {
 
 /** the pause toggle's look (docs/spec/motion.md, 1.5) */
 const PAUSE_CSS = `
-.artboard-pause{position:fixed;right:12px;bottom:12px;z-index:5;width:32px;height:32px;padding:0;border:0;border-radius:16px;background:rgba(0,0,0,.55);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.artboard-pause{position:fixed;right:12px;bottom:12px;z-index:5;width:44px;height:44px;padding:0;border:0;border-radius:22px;background:rgba(0,0,0,.55);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
 .artboard-pause:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .artboard-pause path{fill:currentColor}
 .artboard-pause .r,.artboard-pause[aria-pressed=true] .p{display:none}

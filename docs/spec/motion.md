@@ -186,8 +186,8 @@ Squash and stretch (`squash-pop`) derives scale from the spring's velocity:
   PowerPoint export writes no loop effects (Exports, below); clips keep their own loop.
 - Exported HTML carries the same rule as CSS and runtime checks; an exported website, app
   screen or deck whose motion still lasts longer than 5 s (a single period over 5 s, a long
-  entrance or creative animation, a marquee) also gets a small "Pause motion" toggle,
-  keyboard reachable, remembered per site (WCAG 2.2.2); every other page has none. While
+  entrance or creative animation, a marquee) also gets a small "Pause motion" toggle
+  (a 44 px tap target), keyboard reachable, remembered per site (WCAG 2.2.2); every other page has none. While
   paused, an animation longer than 5 s that starts later (a later slide's loop, a loop
   played again) waits too (2026-10-22 review; decks had no toggle before). Acceptance
   (`animation/bounded.test.ts`): `a loop plays the periods that fit in five seconds, one to
