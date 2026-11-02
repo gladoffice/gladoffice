@@ -1155,7 +1155,8 @@ of New links); the static site pages (About, Privacy, …) do not read them.
   French interface.
 - **`/new?template=<id>`** is the shareable form. The host keeps the query when it redirects a
   New link (`/new?template=<id>&lang=fr` → `/?template=<id>&lang=fr`; Cloudflare Pages'
-  `_redirects` keeps it, `vite dev` and `vite preview` do in `config/new-links.ts`, nginx needs
+  `_redirects` keeps it, `vite dev` and `vite preview` do in `config/new-links.ts`, and so does
+  `tools/serve-static.mjs`, which follows the build's `_redirects`; nginx needs
   `$is_args$args`; `apps/web/STATIC-HOSTING.md`). The service worker answers the same redirect
   offline and serves the cached shell for a navigation to the app's own address with a query.
 - **Used once.** Before the first render the app removes `lang` and `template` from the address
