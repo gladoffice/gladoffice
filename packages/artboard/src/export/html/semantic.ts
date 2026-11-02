@@ -102,12 +102,13 @@ const css = (d: Decls) =>
 
 /**
  * The default hovers (`gl-ht` text links, `gl-hb` buttons, `gl-hc` pictures and cards) and a
- * collapsed menu's links. No colour changes, so contrast stays as designed in both schemes.
+ * collapsed menu's links. A button's fill moves away from its label's lightness (a light label
+ * darkens it, a dark one lightens it), so its contrast only grows, in both schemes.
  */
 export const LINK_CSS = `
 .gl-ht:is(:hover,:focus-visible) [style*="text-decoration"]{text-decoration-line:underline!important;text-decoration-thickness:.07em!important;text-underline-offset:.2em!important}
-.gl-hb::before{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--gl-ink,currentColor);opacity:0;transition:opacity .16s;pointer-events:none}
-.gl-hb:is(:hover,:focus-visible)::before{opacity:.1}
+.gl-hb::before{content:"";position:absolute;inset:0;border-radius:inherit;background:oklch(from var(--gl-ink,currentColor) calc(1 - l) 0 h);opacity:0;transition:opacity .16s;pointer-events:none}
+.gl-hb:is(:hover,:focus-visible)::before{opacity:.12}
 .gl-hc{transition:translate .2s cubic-bezier(.2,.7,.3,1)}
 .gl-hc:is(:hover,:focus-visible){translate:0 -3px}
 @media (prefers-reduced-motion:reduce){.gl-hb::before,.gl-hc{transition:none}.gl-hc:is(:hover,:focus-visible){translate:none;filter:brightness(1.08)}}

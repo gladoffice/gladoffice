@@ -4664,10 +4664,10 @@ pins' scroll length in CSS`, `the runtime reads the scale back from the laid-out
       or of its ground listens on the button's `<a>` (its pointer and focus events), so the
       whole button answers. A link with no hover effect and no nav state of its own gets a
       default by kind (`gl-ht`, `gl-hb`, `gl-hc`; `LINK_CSS`), shown on `:hover` and
-      `:focus-visible`, never changing a colour, so contrast stays as designed in both schemes:
-      a text link (and a mail or phone link) is underlined (0.07 em, 0.2 em below the
-      baseline); a button gets a 10 % tint of its label's colour over its fill, under the
-      label; a picture or a card lifts 3 px (under reduced motion it brightens instead, without
+      `:focus-visible`, never lowering a text's contrast in either scheme: a text link (and a
+      mail or phone link) is underlined (0.07 em, 0.2 em below the baseline); a button's fill
+      takes 12 % of the lightness opposite its label's (`oklch(from <label> calc(1 - l) 0 h)`:
+      a light label darkens the fill, a dark one lightens it), under the label; a picture or a card lifts 3 px (under reduced motion it brightens instead, without
       moving). A collapsed menu's links are underlined too. The browser's own focus ring stays.
     - Acceptance (`packages/artboard/src/export/html/semantic.test.ts`): `a plain rounded
 rectangle exports as a div with CSS and no SVG`, `a freeform shape keeps its SVG`, `a
