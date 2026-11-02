@@ -832,6 +832,9 @@
 .gladoffice-artboard .max-w-\[44rem\] {
     max-width: 44rem;
   }
+.gladoffice-artboard .max-w-\[60\%\] {
+    max-width: 60%;
+  }
 .gladoffice-artboard .max-w-\[80ch\] {
     max-width: 80ch;
   }
