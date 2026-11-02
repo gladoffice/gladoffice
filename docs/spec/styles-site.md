@@ -288,6 +288,7 @@ and sharing data of Search engines, below.
     
     
     
+    
 
   - _Anchors_ (owner decision, 2026-11-02). The section headings carry short ids, without a
     `-heading` suffix, so a link can point at them: `#in-gladoffice`, `#templates`,
@@ -368,8 +369,7 @@ and sharing data of Search engines, below.
       to four previews of that kind's categories come first (a website: the live page before
       them); for Any, the pictures and the live page, then a mix of categories, one of each
       before a second. Only websites have a web page to study; other kinds are pictures.
-      The label is English until Sol translates it with the guide (`PENDING_KEYS`,
-      `src/i18n/types.ts`). Acceptance (`tests/prompt-examples.test.ts`): `lists a style's
+      The label is translated by Sol with the guide (2026-11-03). Acceptance (`tests/prompt-examples.test.ts`): `lists a style's
 live web page, pictures and previews, the chosen kind's first, within eight lines`,
       `lists no live web page for a style without a website hero`.
     - _Fonts_ (owner decision, 2026-11-02): a select beside Made for, "Link GladOffice fonts"
@@ -377,8 +377,8 @@ live web page, pictures and previews, the chosen kind's first, within eight line
       files". It adds the prompt's Fonts section (stylepick.md 8.1, Fonts) after Type, with
       the font site as an absolute address (`PROMPT_FONTS_URL`, `src/lib/data.ts`:
       `GLADOFFICE_FONTS_URL`, else `https://font0.gladoffice.com/`; the built prompts hold
-      `{FONTS}` until `promptOf` puts it in). The labels are English until Sol translates them
-      (`PENDING_KEYS`). Acceptance (`tests/style-extras.test.ts`): `a style page's prompt is
+      `{FONTS}` until `promptOf` puts it in). The labels are translated by Sol (2026-11-03).
+      Acceptance (`tests/style-extras.test.ts`): `a style page's prompt is
 the picker's and its similar styles the picker's` (with the default Fonts section).
     - A new choice replaces the text, edits included. The island composes it in the browser
       from the style's prompt data, `/styles/prompt/<lang>/<NN>.json` (the stylepick brief

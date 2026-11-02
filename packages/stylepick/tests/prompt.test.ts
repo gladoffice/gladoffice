@@ -95,8 +95,12 @@ describe('style prompts', () => {
   it('leave the design guide out of template and AI prompts and of untranslated languages', () => {
     expect(prompt('memphis', 'template')).not.toContain('## How to work')
     expect(prompt('memphis', 'ai')).not.toContain('## How to work')
-    const zh = composePrompt(promptData('memphis', 'zh'), PROMPT_ZH, { purpose: 'user' })
-    expect(zh).not.toContain('## How to work')
+    const data = promptData('memphis', 'zh')
+    const zh = composePrompt(data, PROMPT_ZH, { purpose: 'user' })
+    expect(zh).toContain(`## ${PROMPT_ZH.guide!.process}`)
+    // a language without its guide, as a new one starts
+    const bare = composePrompt(data, { ...PROMPT_ZH, guide: undefined }, { purpose: 'user' })
+    expect(bare).not.toContain(`## ${PROMPT_ZH.guide!.process}`)
   })
 
   it('end a user prompt with example links when given, in English where a language has no labels', () => {
@@ -203,7 +207,7 @@ describe('style prompts', () => {
     const zhFaces = promptData('ink-wash', 'zh').fonts.faces!
     const sc = zhFaces.find((f) => f.roles.includes('zh-body'))!
     expect(zh).toContain(`https://font0.gladoffice.com/${sc.slug}/font.css`)
-    expect(zh).toContain('Chinese body text')
+    expect(zh).toContain(PROMPT_ZH.fonts!.roles['zh-body'])
     expect(zh).not.toContain('Japanese')
     const en = stylePrompt({ 'ink-wash': promptData('ink-wash', 'en') }, 'ink-wash', {
       lang: 'en',

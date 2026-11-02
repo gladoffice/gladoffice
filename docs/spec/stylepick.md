@@ -1081,8 +1081,9 @@ style, never a rigid spec. It has three audiences, and each prompt is worded for
   plus one kind's block stays within about 3.6 KB of English. Sources and the research behind
   it: taste-skill, Impeccable, Hallmark, oil-ui, ai-design-skills, ppt-studio, qiaomu-design
   and huashu-design (all MIT except Impeccable, Apache-2.0); the wording is GladOffice's own.
-  `PromptStrings.guide` is optional: a language without it (today all but English, until the
-  owner has seen the English results and Sol translates it) gets no guide. With `examples`
+  `PromptStrings.guide` is optional: a language without it gets no guide (all six prompt
+  languages have it since 2026-11-03, translated by Sol after the owner approved the
+  English). With `examples`
   (absolute addresses: a live web page, style pictures, template previews; the style site's
   choice, styles-site.md, Prompt) a user prompt ends with "Examples to study"; a language
   without its own `examples` strings uses the English ones, with an English colon
