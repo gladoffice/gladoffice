@@ -253,13 +253,35 @@ describe('flow export, pictures cut to a shape (docs/spec/auto-layout.md, CSS ex
       layout: { width: 'fill', height: 'hug' },
     })
     const html = page(site([sec]))
-    // the sides: the design padding, or half of what the window adds to the design width
-    expect(html).toContain('max(calc(80 * var(--s, 1px)), calc(50% - 720px + calc(80 * var(--s, 1px))))')
+    // the sides: the design padding and half of what the window adds to the design width
+    expect(html).toContain('calc(calc(80 * var(--s, 1px)) + max(0px, calc(50% - 720px)))')
     // a child placed from the left moves with the centred box
-    // (its desktop value, calc(max(0px, 50% - 720px) + 100px), is set as a browser reads it;
+    // (its desktop value, calc(100px + max(0px, calc(50% - 720px))), is set as a browser reads it;
     // below the desktop range it is back at its design place)
     expect(html).toContain('[data-el-id="badge"]{left:100px!important}')
     // the ground, drawn by the section itself, spans the window with it
     expect(html).toMatch(/data-el-id="sec"[^>]*background-color/)
+  })
+
+  it('wider than designed, a column set against an open edge grows to it and keeps its content in place', () => {
+    const scrim = { ...createShape({ id: 'scrim', x: 0, y: 0, width: 980, height: 500 }), layout: { absolute: true, constraints: { h: 'left-right' as const, v: 'top-bottom' as const } } }
+    const copy = createText({ id: 'copy2', x: 100, y: 100, width: 600, height: 40 })
+    const col = group('col', [scrim, copy], {
+      width: 980,
+      height: 500,
+      autoLayout: al({ direction: 'column', gap: 0, padding: { t: 100, r: 0, b: 100, l: 100 } }),
+      layout: { width: 'fixed', height: 'hug' },
+    })
+    const hero = group('hero', [col], {
+      height: 500,
+      autoLayout: al({ direction: 'column', gap: 0, padding: { t: 0, r: 460, b: 0, l: 0 } }),
+      layout: { width: 'fill', height: 'hug' },
+    })
+    const html = page(site([hero]))
+    // the open left edge stays; the right padding widens; the column grows to the left edge and
+    // its content moves in by what it grew
+    expect(html).toContain('calc(calc(460 * var(--s, 1px)) + max(0px, calc(50% - 720px)))')
+    expect(html).toContain('calc(980px + max(0px, calc(100% + calc(460 * var(--s, 1px)) - 1440px)))')
+    expect(html).toContain('calc(calc(100 * var(--s, 1px)) + max(0px, calc(100% - 980px)))')
   })
 })

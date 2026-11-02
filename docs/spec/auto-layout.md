@@ -535,13 +535,18 @@ designWidth), 1px)` for desktop display type and `breakpointSize/size px` below.
   ground and background span the window while its content keeps the design width, centred
   (the standard full-bleed pattern). The frame that holds the content (the section, or the
   first full-width frame inside it with side padding; frames without side padding are
-  full-bleed bands and pass this on to theirs) pads its sides by `max(padding, 50% − half the
-  design width + padding)`, and its absolute children placed from a side (`left`, `right`, an
-  inset `left-right`) move with that box (`calc(max(0px, 50% − half) + offset)`); a ground
-  covering the whole frame still spans it. At and below the design width the design padding
-  wins, so nothing moves. Apps use the same rule in their desktop column (their design width
-  is the phone's). Acceptance (`flow.test.ts`): `wider than designed, a section spans the
-  window and its content stays centred at the design width`.
+  full-bleed bands and pass this on to theirs) adds to each padded side half of what it is
+  wider than the design (`calc(padding + max(0px, calc(50% - half the design width)))`). A
+  side designed with no padding (a column set against the window's edge, as a hero's text
+  panel with its scrim) stays at the edge: the frame's flow children, which must all touch
+  that edge, grow towards it by the same amount and move their own content in by it, so their
+  grounds reach the edge and their content lines up with the other sections. Absolute
+  children placed from a widened side move with the content; a ground covering its whole
+  frame spans it. Every amount is `max(0px, …)` of a box's own width, so at and below the
+  design width nothing moves (pixel-identical). Apps use the same rule in their desktop column
+  (their design width is the phone's). Acceptance (`flow.test.ts`): `wider than designed, a
+  section spans the window and its content stays centred at the design width`, `wider than
+  designed, a column set against an open edge grows to it and keeps its content in place`.
 - **Room below a growing section** (owner, 2026-11-02): a hugging group with a minimum height
   and no bottom padding, whose design left room below its content, gets on desktop a bottom
   padding of its top padding (at least 24 px, at most the room it was designed with), so when
