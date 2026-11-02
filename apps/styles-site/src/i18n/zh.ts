@@ -189,6 +189,8 @@ export default {
   themeToLight: '切换到浅色主题',
   themeToDark: '切换到深色主题',
   skipToContent: '跳转到正文',
+  tocLabel: '本页目录',
+  tocIntro: '简介',
   newTab: '在新标签页中打开',
   licences: '许可证',
   shareStyleAlt: '{name}：一张此风格的示例图片，附有风格名称',

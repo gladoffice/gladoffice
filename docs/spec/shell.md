@@ -53,14 +53,30 @@ belong to the app and are left out. The icon stays an `<a href>` to `#/about`, s
 modified click (Ctrl, ⌘, Shift, middle) and a page without JavaScript still enter the
 app, where Home activates and opens the dialog on initial load or hash navigation.
 Ordinary app actions stay unchanged.
+On a phone (650 px and narrower, where the bar itself narrows) a bar with the site links'
+menu (the static pages and the style site) hides its About icon and theme toggle and shows
+them at the end of that menu instead, after a rule, as icon and text items (owner
+decision, 2026-11-03): **About GladOffice** with its info icon, which opens the same About
+dialog (an `<a href>` to `#/about`, as the icon), and the theme item, a button with the moon
+and "Switch to dark theme" in the light theme or the sun and "Switch to light theme" in the
+dark one (the toggle's own `switchToDark` and `switchToLight` strings; CSS shows the one
+that fits, so it never flashes), which switches the theme as the toggle does. The menu stays
+open behind the dialog and after a switch; its arrow keys reach these items too. Items are
+at least 44 px tall. Wider, the items are hidden and the bar keeps its controls. The app's
+own Home passes no site links, so its bar has no such menu and keeps every control at
+every width.
 Two optional props serve the style site (styles-site.md, Top bar; owner decision
 2026-10-31): `section`, which turns the logo into one link to the style site's home drawn
 as "logo / Styles" (its own `href`, `fileHref` and accessible `name`, owner decision
-2026-11-01), and `search`, a snippet placed after it for the style site's search box. Home and the static pages pass
-neither and render as before.
+2026-11-01), and `search`, a snippet placed after it for the style site's search box; a
+third, `tools`, places a page's own buttons between the site links' menu and the language
+menu (a style page's contents button, styles-site.md, Style page, Contents; owner decision
+2026-11-03). Home and the static pages pass none and render as before.
 Acceptance (`e2e/web/site-pages.spec.ts`): `static top bars share Home controls without AI and open About in place`,
 `static top bar navigation works on desktop and folds into a keyboard and touch menu on phones`,
-`static site links have no underline, the current page is bold without shifting and body link underlines slide in on hover`.
+`static site links have no underline, the current page is bold without shifting and body link underlines slide in on hover`,
+`the shared top bar fits desktop and phone widths in both themes and text directions`,
+`on a phone About and the theme switch are in the site links' menu`.
 
 Every HTTP or HTTPS link to another origin in app chrome, dialogs, help text,
 AI settings, installation instructions and error reports uses `target="_blank"`

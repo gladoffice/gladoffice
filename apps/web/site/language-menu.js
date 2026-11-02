@@ -34,7 +34,9 @@
   const navigation = document.querySelector('.site-navigation')
   const navigationButton = navigation.querySelector('summary')
   const navigationList = document.getElementById('site-navigation-list')
-  const navigationLinks = [...navigationList.querySelectorAll('a')]
+  // the links, then (on a phone) the bar's About and theme switch, whichever are shown
+  const navigationLinks = () =>
+    [...navigationList.querySelectorAll('a, button')].filter((item) => item.getClientRects().length)
   const inNavigation = (node) => navigation.contains(node) || navigationList.contains(node)
   navigationButton.setAttribute('aria-expanded', 'false')
   navigation.addEventListener('toggle', () => {
@@ -54,20 +56,20 @@
     if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return
     event.preventDefault()
     navigation.open = true
-    const index = navigationLinks.indexOf(document.activeElement)
+    const items = navigationLinks()
+    const index = items.indexOf(document.activeElement)
     const next =
       event.key === 'Home'
         ? 0
         : event.key === 'End'
-          ? navigationLinks.length - 1
+          ? items.length - 1
           : index === -1
             ? Math.max(
                 0,
-                navigationLinks.findIndex((link) => link.hasAttribute('aria-current')),
+                items.findIndex((link) => link.hasAttribute('aria-current')),
               )
-            : (index + (event.key === 'ArrowDown' ? 1 : -1) + navigationLinks.length) %
-              navigationLinks.length
-    navigationLinks[next].focus()
+            : (index + (event.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length
+    items[next].focus()
   }
   navigation.addEventListener('keydown', navigationKeys)
   navigationList.addEventListener('keydown', navigationKeys)

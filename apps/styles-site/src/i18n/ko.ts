@@ -191,6 +191,8 @@ export default {
   themeToLight: '라이트 테마로 전환',
   themeToDark: '다크 테마로 전환',
   skipToContent: '본문으로 건너뛰기',
+  tocLabel: '이 페이지의 내용',
+  tocIntro: '개요',
   newTab: '새 탭에서 열립니다',
   licences: '라이선스',
   shareStyleAlt: '{name}: 이 스타일의 예시 이미지와 스타일 이름',

@@ -36,3 +36,33 @@ if(fit)fit.addEventListener('click',reset);
 var go=function(n){i=(n+links.length)%links.length;var a=links[i],p=a.querySelector('img'),alt=p?p.alt:'';reset();img.src=a.href;img.alt=alt;cap.textContent=alt;if(num)num.textContent=(i+1)+' / '+links.length};links.forEach(function(a,k){a.addEventListener('click',function(e){if(e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;e.preventDefault();from=a;go(k);g.showModal()})});var on=function(sel,fn){var b=g.querySelector(sel);if(b)b.addEventListener('click',fn)};on('.lb-prev',function(){go(i-1)});on('.lb-next',function(){go(i+1)});on('.lb-close',function(){g.close()});g.addEventListener('keydown',function(e){if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();go(i+(e.key==='ArrowLeft'?-1:1))}});
 // a drag never closes it; a click outside the picture does
 g.addEventListener('click',function(e){if(moved){moved=false;return}if(e.target===g||e.target.classList.contains('lb-stage')||e.target.classList.contains('lb-bar'))g.close()});g.addEventListener('close',function(){reset();if(from)from.focus()})}})()`
+
+/**
+ * A style page's contents (Style page, Contents; StyleContents.astro): the section in view is
+ * the current entry (`aria-current`), found when a heading crosses a line just under the top
+ * bar, where a contents link puts it (an IntersectionObserver), and kept in view inside the
+ * list when the list scrolls; Intro is current above the first heading, and at the foot of
+ * the page the last heading in the window. After a jump the section is held under the bar
+ * while the thumbnails above it load and grow. The bar's button (narrower than the side column) opens
+ * the list as a popover: its `aria-expanded` follows it, a link closes it, and Esc and a click
+ * outside close it natively, giving the focus back to the button.
+ */
+export const TOC_SCRIPT = `(function(){var d=document,nav=d.getElementById('toc');if(!nav)return;
+var button=d.querySelector('[popovertarget=toc]'),links=[].slice.call(nav.querySelectorAll('a'));
+var heads=links.slice(1).map(function(a){return d.getElementById(decodeURIComponent(a.hash.slice(1)))});
+var current=null,open=function(){try{return nav.matches(':popover-open')}catch(e){return false}};
+var reveal=function(a){var r=a.getBoundingClientRect(),n=nav.getBoundingClientRect();if(nav.scrollHeight<=nav.clientHeight||!n.height)return;if(r.top<n.top+28||r.bottom>n.bottom-8)nav.scrollTop+=r.top-n.top-(n.height-r.height)/2};
+var mark=function(a){if(a===current)return;if(current)current.removeAttribute('aria-current');a.setAttribute('aria-current','true');current=a;reveal(a)};
+var bar=d.querySelector('.shell-bar'),edge=function(){return Math.round((bar?bar.getBoundingClientRect().bottom:0)+48)};
+var pick=function(){var line=edge(),k=-1,i;for(i=0;i<heads.length;i++)if(heads[i]&&heads[i].getBoundingClientRect().top<=line)k=i;
+if(innerHeight+scrollY>=d.documentElement.scrollHeight-2)for(i=heads.length-1;i>k;i--)if(heads[i]&&heads[i].getBoundingClientRect().top<innerHeight){k=i;break}
+mark(k<0?links[0]:links[k+1])};
+if('IntersectionObserver' in window){var io=new IntersectionObserver(pick,{rootMargin:'0px 0px '+(edge()-innerHeight)+'px 0px'});heads.forEach(function(h){if(h)io.observe(h)});var foot=d.querySelector('.site-footer');if(foot)new IntersectionObserver(pick).observe(foot)}
+pick();
+// the thumbnails above a section load as it comes into view and push it down: after a jump,
+// the section is put back under the bar until they settle or the reader scrolls
+var body=d.querySelector('.style-body'),hold=null,let_go=function(){if(hold){hold.disconnect();hold=null}};
+var keep=function(t){let_go();if(!t||!body||!('ResizeObserver' in window))return;var until=Date.now()+3000;hold=new ResizeObserver(function(){if(Date.now()>until)return let_go();t.scrollIntoView();pick()});hold.observe(body)};
+['wheel','touchstart','keydown','pointerdown'].forEach(function(e){addEventListener(e,let_go,{passive:true})});
+links.forEach(function(a,i){a.addEventListener('click',function(){if(open())nav.hidePopover();keep(i?heads[i-1]:null)})});
+if(button){button.setAttribute('aria-expanded','false');nav.addEventListener('toggle',function(e){var on=e.newState==='open';button.setAttribute('aria-expanded',String(on));if(on&&current)reveal(current)})}})()`

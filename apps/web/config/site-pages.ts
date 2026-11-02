@@ -390,6 +390,8 @@ interface BarOptions {
   /** the style site's "/ Styles" and search slot (docs/spec/styles-site.md, Top bar) */
   section?: TopBarProps['section']
   search?: TopBarProps['search']
+  /** a style page's own buttons, before the language menu */
+  tools?: TopBarProps['tools']
 }
 
 /**
@@ -441,6 +443,7 @@ function topbar(component: Component<TopBarProps>, options: BarOptions): string 
       languages: options.languages,
       section: options.section,
       search: options.search,
+      tools: options.tools,
     },
   }).body
 }
@@ -843,6 +846,11 @@ interface SiteChrome {
   >
   /** the markup in a style page's top bar that the page replaces with its search box */
   searchSlot: string
+  /**
+   * the markup in a style page's top bar, between the site links' menu and the language
+   * menu, that the page replaces with its own buttons (the table of contents)
+   */
+  toolsSlot: string
 }
 
 /** the language-link placeholder of `siteChrome`'s top bars */
@@ -850,6 +858,9 @@ const languagePlaceholder = (code: string) => `#gladoffice-lang-${code}`
 /** where a style page's top bar takes the style site's search island */
 const SEARCH_SLOT = '<span data-bar-search></span>'
 const searchSlot = createRawSnippet(() => ({ render: () => SEARCH_SLOT }))
+/** where a style page's top bar takes the page's own buttons */
+const TOOLS_SLOT = '<span data-bar-tools></span>'
+const toolsSlot = createRawSnippet(() => ({ render: () => TOOLS_SLOT }))
 
 /**
  * The main site's chrome for the style site (docs/spec/styles-site.md, Top bar): the same
@@ -885,6 +896,7 @@ export async function siteChrome(options: {
           current: home,
         },
         search: home ? undefined : searchSlot,
+        tools: home ? undefined : toolsSlot,
       })
     bars[lang] = {
       topbar: bar(false),
@@ -894,7 +906,13 @@ export async function siteChrome(options: {
       footer: footer(components.SiteFooter, { page: 'styles', lang, langs: pageLangs, links }),
     }
   }
-  return { theme: await themeScript(), script: await pageScript(), bars, searchSlot: SEARCH_SLOT }
+  return {
+    theme: await themeScript(),
+    script: await pageScript(),
+    bars,
+    searchSlot: SEARCH_SLOT,
+    toolsSlot: TOOLS_SLOT,
+  }
 }
 
 /** Emits the pages into the build and serves them from the dev server. */

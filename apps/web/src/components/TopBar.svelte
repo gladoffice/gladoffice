@@ -18,6 +18,7 @@
     siteLinks,
     section,
     search,
+    tools,
     homeHref,
     homeFileHref,
     aiHref,
@@ -107,8 +108,23 @@
             aria-current={link.current ? 'page' : undefined}>{link.label}</a
           >
         {/each}
+        <!-- on a phone the bar's About and theme switch move into this menu (shell.md, Top
+             bar); the bar's own controls are hidden there by CSS -->
+        <a
+          class="site-nav-tool"
+          href={aboutHref}
+          data-file-href={aboutFileHref}
+          data-about
+          aria-haspopup="dialog">{@html icon('info')}<span>{labels.aboutGladOffice}</span></a
+        >
+        <button class="site-nav-tool" type="button" data-theme-toggle hidden={staticPage}
+          >{@html icon('moon', 'theme-to-dark')}{@html icon('sun', 'theme-to-light')}<span
+            class="theme-to-dark">{labels.switchToDark}</span
+          ><span class="theme-to-light">{labels.switchToLight}</span></button
+        >
       </nav>
     {/if}
+    {@render tools?.()}
     <LanguageMenu {lang} {languages} label={labels.language} onChoose={onLanguage} />
     <button
       class="icon-button"

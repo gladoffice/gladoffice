@@ -1054,6 +1054,159 @@ body > .site-footer {
   margin: 0 auto;
   padding: 0 var(--gutter);
 }
+/* the page's contents (Style page, Contents): a narrow sticky column in the right-hand space
+   from 1280 px, the content keeping its width and place wherever that space holds it (1728 px
+   and wider) and giving up only the column's width below; narrower, a popover under the bar's
+   contents button. Headings land under the sticky bar. */
+.style-page :is(h2, h3, h4)[id] {
+  scroll-margin-top: calc(var(--bar-height) + 16px);
+}
+.toc ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.toc-title {
+  /* the list scrolls under its title */
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--g);
+  margin: 0;
+  padding-block: 0 6px;
+  padding-inline-start: 12px;
+  color: var(--m);
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+}
+.toc a {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  padding: 4px 8px 4px 12px;
+  border-inline-start: 2px solid var(--hair);
+  color: var(--m);
+  font-size: 13px;
+  line-height: 1.35;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.toc .toc-l3 a {
+  padding-inline-start: 22px;
+}
+.toc .toc-l4 a {
+  padding-inline-start: 32px;
+  font-size: 12.5px;
+}
+.toc-count {
+  margin-inline-start: 0.35em;
+  color: var(--m);
+  font-size: 0.92em;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+.toc a:hover {
+  color: var(--t);
+}
+.toc a[aria-current='true'] {
+  border-inline-start-color: var(--a);
+  color: var(--t);
+  font-weight: 650;
+}
+@media (pointer: coarse) {
+  .toc a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
+.toc {
+  font-family: var(--font-ui);
+}
+@media (min-width: 1280px) {
+  .style-page main {
+    --toc-width: 184px;
+    --toc-gap: 28px;
+    display: grid;
+    grid-template-columns:
+      minmax(var(--gutter), 1fr)
+      minmax(0, calc(var(--max) - 2 * var(--gutter)))
+      minmax(calc(var(--toc-width) + var(--toc-gap) + 16px), 1fr);
+    max-width: none;
+    padding: 0;
+  }
+  .style-body {
+    grid-column: 2;
+    min-width: 0;
+  }
+  /* the popover's own placement undone: in the page's flow, beside the content */
+  .toc[popover] {
+    grid-column: 3;
+    grid-row: 1;
+    align-self: start;
+    position: sticky;
+    inset: auto;
+    top: calc(var(--bar-height) + 24px);
+    display: block;
+    width: var(--toc-width);
+    height: auto;
+    max-height: calc(100vh - var(--bar-height) - 48px);
+    margin: 24px 0 0;
+    margin-inline-start: var(--toc-gap);
+    padding: 0 0 8px;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    border: 0;
+    background: transparent;
+    color: var(--t);
+  }
+  .shell-bar .toc-button {
+    display: none;
+  }
+}
+/* narrower: the bar's button opens the list as a menu under the bar, at its end */
+@media (max-width: 1279.98px) {
+  .toc[popover] {
+    position: fixed;
+    inset: auto;
+    top: calc(var(--bar-height) + 4px);
+    inset-inline-end: 12px;
+    width: min(300px, calc(100vw - 24px));
+    max-height: calc(100dvh - var(--bar-height) - 16px);
+    margin: 0;
+    padding: 10px 6px 6px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border: 1px solid color-mix(in srgb, var(--t) 22%, var(--g));
+    border-radius: 10px;
+    background: var(--g);
+    color: var(--t);
+    box-shadow: var(--shadow-menu);
+  }
+  .toc[popover] a {
+    border-inline-start-color: transparent;
+    border-radius: 6px;
+  }
+  .toc[popover] a[aria-current='true'] {
+    border-inline-start-color: var(--a);
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+  }
+  .toc[popover] a:hover,
+  .toc[popover] a:focus-visible {
+    background: color-mix(in srgb, var(--t) 12%, var(--g));
+  }
+}
+@media (max-width: 650px) {
+  .style-page {
+    --bar-height: 56px;
+  }
+}
 .top {
   display: grid;
   grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);

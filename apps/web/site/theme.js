@@ -18,12 +18,14 @@
       button.setAttribute('aria-label', button.dataset[dark ? 'darkLabel' : 'lightLabel'])
       button.title = button.dataset[dark ? 'darkTitle' : 'lightTitle']
     }
+    // its twin in the site links' menu on a phone, labelled by CSS
+    for (const item of document.querySelectorAll('[data-theme-toggle]')) item.hidden = false
   }
   apply()
   scheme.addEventListener('change', apply)
   document.addEventListener('DOMContentLoaded', () => {
     apply()
-    document.getElementById('theme-button').addEventListener('click', (event) => {
+    const toggle = (event) => {
       const next = root.dataset.theme === 'dark' ? 'light' : 'dark'
       revealTheme(
         next,
@@ -38,6 +40,11 @@
         },
         event.currentTarget,
       )
-    })
+    }
+    for (const control of [
+      document.getElementById('theme-button'),
+      ...document.querySelectorAll('[data-theme-toggle]'),
+    ])
+      control.addEventListener('click', toggle)
   })
 })()

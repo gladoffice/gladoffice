@@ -1,0 +1,39 @@
+---
+// SPDX-License-Identifier: Apache-2.0
+// A style page's body with its contents (docs/spec/styles-site.md, Style page, Contents): the
+// page's h2–h4 headings, read from the rendered body, after "Intro" (the top of the page). On
+// a wide screen a narrow sticky column on the right; narrower, the same list is a popover that
+// the bar's contents button opens (the style page's `bar-tools`). Plain anchor links without
+// JavaScript; the script marks the section in view and keeps it in view inside the list.
+import { TOC_SCRIPT } from '../lib/scripts'
+import { stringsFor } from '../lib/strings'
+import { tocFromHtml } from '../lib/toc'
+import type { SiteLang } from '../lib/types'
+
+interface Props {
+  lang: SiteLang
+}
+const { lang } = Astro.props
+const s = stringsFor(lang)
+const body = await Astro.slots.render('default')
+const entries = tocFromHtml(body)
+---
+
+<div class="style-body"><Fragment set:html={body} /></div>
+<nav class="toc" id="toc" popover aria-labelledby="toc-title">
+  <p class="toc-title" id="toc-title">{s.tocLabel}</p>
+  <ol>
+    <li class="toc-l1"><a href="#top">{s.tocIntro}</a></li>
+    {
+      entries.map((e) => (
+        <li class={`toc-l${e.level}`}>
+          <a href={`#${e.id}`} title={e.count ? `${e.label} (${e.count})` : e.label}>
+            {e.label}
+            {e.count && <span class="toc-count">{e.count}</span>}
+          </a>
+        </li>
+      ))
+    }
+  </ol>
+</nav>
+<script is:inline set:html={TOC_SCRIPT} />

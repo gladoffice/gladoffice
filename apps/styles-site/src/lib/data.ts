@@ -102,6 +102,8 @@ export const CHROME = JSON.parse(
   >
   /** the markup in a style page's bar where the search box goes */
   searchSlot: string
+  /** the markup in a style page's bar where the page's own buttons go (the contents) */
+  toolsSlot: string
 }
 
 export const STYLES = data.styles
