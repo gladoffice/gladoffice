@@ -125,6 +125,46 @@ describe('music track ops', () => {
     expect(ids(doc)).toEqual(['hat', 'pad', 'arp', 'bass', 'kick', 'snare', 'melody'])
     expect(rejected(doc, [{ op: 'move_track', track: 'hat', to: 8 }]).reason).toBe('out_of_range')
   })
+
+  it('music ops set_track_name renames a track, trims the name and rejects a blank one', () => {
+    const doc = undoable(newScore(), [
+      { op: 'set_track_name', track: 'melody', name: '  Violin I  ' },
+      { op: 'set_track_name', track: 'kick', name: 'Grosse Caisse — 低音鼓' },
+    ])
+    expect(track(doc, 'melody').name).toBe('Violin I')
+    expect(track(doc, 'kick').name).toBe('Grosse Caisse — 低音鼓')
+    expect(rejected(doc, [{ op: 'set_track_name', track: 'melody', name: '   ' }]).reason).toBe(
+      'op_rejected',
+    )
+    expect(rejected(doc, [{ op: 'set_track_name', track: 'melody', name: '' }]).reason).toBe(
+      'op_rejected',
+    )
+    expect(
+      rejected(doc, [{ op: 'set_track_name', track: 'melody', name: 'x'.repeat(81) }]).reason,
+    ).toBe('op_rejected')
+    expect(
+      track(
+        undoable(doc, [{ op: 'set_track_name', track: 'melody', name: 'x'.repeat(80) }]),
+        'melody',
+      ).name,
+    ).toHaveLength(80)
+    expect(rejected(doc, [{ op: 'set_track_name', track: 'nope', name: 'A' }]).reason).toBe(
+      'target_not_found',
+    )
+  })
+
+  it("music ops set_track_name is one undoable step and keeps the track's id, notes and sound", () => {
+    const before = sample()
+    const doc = undoable(before, [{ op: 'set_track_name', track: 'melody', name: 'Lead voice' }])
+    expect(ids(doc)).toEqual(ids(before))
+    const renamed = (d: MusicDoc) => ({ ...d, tracks: d.tracks.map((t) => ({ ...t, name: '' })) })
+    expect(renamed(doc)).toEqual(renamed(before))
+    expect(track(doc, 'melody').name).toBe('Lead voice')
+    // it is a tracks op in the agent's catalog
+    const entry = musicOpCatalogBody().ops.find((o) => o.op === 'set_track_name')!
+    expect(entry.group).toBe('tracks')
+    expect(entry.examples?.length).toBeGreaterThan(0)
+  })
 })
 
 describe('music freeze', () => {

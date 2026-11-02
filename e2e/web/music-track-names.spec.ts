@@ -1,0 +1,97 @@
+// SPDX-License-Identifier: Apache-2.0
+// Music track names (docs/spec/music.md, Tracks › Names; Tracks in the panel › Rename): a
+// track is renamed in its header or its settings, one undoable step, saved and exported.
+import { expect, test } from '@playwright/test'
+import { readFile } from 'node:fs/promises'
+import { editor, fallbackFileApis, fileMenuItem, openFile, saveDownload } from './helpers'
+
+const sample = 'fixtures/music/morning-light.gladmusic'
+
+test.beforeEach(async ({ page }) => {
+  await fallbackFileApis(page)
+  await page.goto('/')
+})
+
+test('music e2e renames a track in its header and its settings, with undo, redo, save and reload', async ({
+  page,
+}, testInfo) => {
+  test.setTimeout(180_000)
+  await openFile(page, sample)
+  const music = await editor(page, 'music')
+  await expect(music.locator('.music-system svg').first()).toBeVisible({ timeout: 60_000 })
+  const melody = music.locator('.music-track[data-track="melody"]')
+  const name = melody.locator('.music-track-name')
+  await expect(name).toHaveText('Melody')
+
+  // double-click: the name becomes a field; Enter commits
+  await name.dblclick()
+  const field = melody.locator('.music-track-name-input')
+  await expect(field).toBeFocused()
+  await field.fill('Violin I')
+  await field.press('Enter')
+  await expect(name).toHaveText('Violin I')
+  await expect(music.locator('.music-staff-name').first()).toHaveText('Violin I')
+
+  // F2 on the focused name, then Escape: nothing changes
+  await name.focus()
+  await page.keyboard.press('F2')
+  await melody.locator('.music-track-name-input').fill('Something else')
+  await page.keyboard.press('Escape')
+  await expect(name).toHaveText('Violin I')
+
+  // one undoable step each way
+  await music.getByRole('button', { name: /^Undo/ }).click()
+  await expect(name).toHaveText('Melody')
+  await music.getByRole('button', { name: /^Redo/ }).click()
+  await expect(name).toHaveText('Violin I')
+
+  // the settings' Name field; blur commits, the text is kept as typed
+  const low = music.locator('.music-track[data-track="low"]')
+  const lowField = low.getByLabel('Name', { exact: true })
+  await lowField.fill('  Bratsche — 中提琴 ')
+  await lowField.blur()
+  await expect(low.locator('.music-track-name')).toHaveText('Bratsche — 中提琴')
+
+  // saved and opened again
+  const { path, bytes } = await saveDownload(page, testInfo, 'renamed.gladmusic')
+  const saved = JSON.parse(bytes.toString('utf8')) as { tracks: { id: string; name: string }[] }
+  expect(saved.tracks.find((t) => t.id === 'melody')!.name).toBe('Violin I')
+  expect(saved.tracks.find((t) => t.id === 'low')!.name).toBe('Bratsche — 中提琴')
+  await openFile(page, path)
+  const reopened = await editor(page, 'music')
+  await expect(reopened.locator('.music-track[data-track="melody"] .music-track-name')).toHaveText(
+    'Violin I',
+  )
+  await expect(reopened.locator('.music-track[data-track="low"] .music-track-name')).toHaveText(
+    'Bratsche — 中提琴',
+  )
+})
+
+test('music e2e a renamed track exports its name to MIDI and MusicXML', async ({
+  page,
+}, testInfo) => {
+  test.setTimeout(180_000)
+  await openFile(page, sample)
+  const music = await editor(page, 'music')
+  await expect(music.locator('.music-system svg').first()).toBeVisible({ timeout: 60_000 })
+  const melody = music.locator('.music-track[data-track="melody"]')
+  const field = melody.getByLabel('Name', { exact: true })
+  await field.fill('Violin I')
+  await field.press('Enter')
+  await expect(melody.locator('.music-track-name')).toHaveText('Violin I')
+
+  const exported = async (item: RegExp, file: string) => {
+    const next = page.waitForEvent('download')
+    await fileMenuItem(page, item)
+    const download = await next
+    const path = testInfo.outputPath(file)
+    await download.saveAs(path)
+    return readFile(path)
+  }
+  const xml = (await exported(/^MusicXML/, 'renamed.musicxml')).toString('utf8')
+  expect(xml).toContain('<part-name>Violin I</part-name>')
+  const midi = await exported(/^MIDI/, 'renamed.mid')
+  // the track name meta event (FF 03 len "Violin I")
+  const meta = Buffer.from([0xff, 0x03, 8, ...Buffer.from('Violin I')])
+  expect(midi.includes(meta)).toBe(true)
+})

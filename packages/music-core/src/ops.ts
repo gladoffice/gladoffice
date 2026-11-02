@@ -553,6 +553,13 @@ const OP_SCHEMAS = {
       to: z.number().int().min(1).describe('1-based place in the track list'),
     })
     .describe('Move a track to another place in the track list'),
+  set_track_name: z
+    .strictObject({
+      op: z.literal('set_track_name'),
+      track: z.string().min(1),
+      name: z.string().trim().min(1).max(80).describe('trimmed; stored and exported as given'),
+    })
+    .describe('Rename a track; its id, notes and sound stay'),
   freeze_track: z
     .strictObject({ op: z.literal('freeze_track'), track: z.string().min(1) })
     .describe(
@@ -753,8 +760,16 @@ const GROUPS: { name: string; summary: string; ops: MusicOpName[] }[] = [
   },
   {
     name: 'tracks',
-    summary: 'adding, deleting, copying, ordering tracks; freezing an auto track into notes',
-    ops: ['add_track', 'delete_track', 'duplicate_track', 'move_track', 'freeze_track'],
+    summary:
+      'adding, deleting, copying, ordering and renaming tracks; freezing an auto track into notes',
+    ops: [
+      'add_track',
+      'delete_track',
+      'duplicate_track',
+      'move_track',
+      'set_track_name',
+      'freeze_track',
+    ],
   },
   {
     name: 'sound',
@@ -785,6 +800,7 @@ const EXAMPLES: Partial<Record<MusicOpName, string[]>> = {
     '{"op":"add_track","role":"bass","name":"Bass line"}',
     '{"op":"add_track","kind":"auto","role":"drums","drum":"snare"}',
   ],
+  set_track_name: ['{"op":"set_track_name","track":"melody","name":"Violin I"}'],
   freeze_track: ['{"op":"freeze_track","track":"arp"}'],
   move_notes: [
     '{"op":"move_notes","section":"a","notes":[{"bar":1,"note":2},{"bar":1,"note":3}],"steps":1}',
@@ -970,12 +986,7 @@ function inGroup(
 }
 
 /** Give event `index` a new duration, keeping the bar full (docs/spec/music.md, Bar integrity). */
-function setDuration(
-  events: NoteEvent[],
-  index: number,
-  next: Duration,
-  barLength: number,
-): void {
+function setDuration(events: NoteEvent[], index: number, next: Duration, barLength: number): void {
   const event = events[index]!
   if (event.grace) {
     event.dur = { ...next }
@@ -1923,6 +1934,12 @@ function applyOne(doc: MusicDoc, op: MusicOp): string {
       doc.tracks.splice(op.to - 1, 0, track)
       return `track "${track.name}" moved to ${op.to}`
     }
+    case 'set_track_name': {
+      const track = findTrack(doc, op.track)
+      const before = track.name
+      track.name = op.name
+      return `track "${before}" (${track.id}) renamed "${op.name}"`
+    }
     case 'freeze_track': {
       const track = findTrack(doc, op.track)
       try {
@@ -2222,4 +2239,3 @@ export function applyMusicOps(doc: MusicDoc, rawOps: unknown[]): MusicOpsResult 
   }
   return { doc: copy, summary }
 }
-
