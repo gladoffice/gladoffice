@@ -3218,7 +3218,7 @@ where, as for any new document.
   document's own.
 - **Failure.** A style the data does not know, or data that cannot be read, leaves the plain
   blank (no notice).
-- **Acceptance**: `a blank document takes the whole style: ground, texture, ornaments, fonts
+- **Acceptance**: `a blank in a style starts dressed by the design service, and a plain blank when it fails` (`packages/artboard/src/mount.test.ts`), `a blank document takes the whole style: ground, texture, ornaments, fonts
 and colours`, `the ornaments go where the style has pieces: corners first, then a frame, an
 edge or a divider`, `a style's bucket names its own option of every item`
   (`packages/stylepick/tests/engine-blank.test.ts`); end to end

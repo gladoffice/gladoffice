@@ -305,6 +305,38 @@ describe('mountEditor', () => {
     }
   })
 
+  it('a blank in a style starts dressed by the design service, and a plain blank when it fails', async () => {
+    const startBlank = vi.fn(async (doc: import('./types').ArtboardDocument, style: string) => ({
+      doc: { ...doc, pages: doc.pages.map((p) => ({ ...p, background: '#123456' })), name: style },
+      refit: [],
+      reicon: [],
+    }))
+    const blank = {
+      width: 1296,
+      height: 1728,
+      kind: 'design' as const,
+      name: 'Poster',
+      style: 'ukiyo-e',
+    }
+    const design = { apply: vi.fn(), startBlank }
+    let handle = await mountEditor(container(), context({ blank, design }))
+    // the service gets the editor's blank on the Title Slide layout: its placeholders show the fonts
+    const given = startBlank.mock.calls[0]![0]
+    expect(startBlank.mock.calls[0]![1]).toBe('ukiyo-e')
+    expect(given.pages[0]!.elements.map((el) => el.type === 'text' && el.placeholder)).toEqual([
+      'title',
+      'subtitle',
+    ])
+    expect([editor.doc.width, editor.doc.height]).toEqual([1296, 1728])
+    expect(editor.doc.pages[0]!.background).toBe('#123456')
+    handle.dispose()
+    startBlank.mockRejectedValueOnce(new Error('unknown style ukiyo-e'))
+    handle = await mountEditor(container(), context({ blank, design }))
+    expect(editor.doc.pages[0]!.background).not.toBe('#123456')
+    expect(editor.doc.pages[0]!.elements).toHaveLength(2)
+    handle.dispose()
+  })
+
   it('sends Ctrl+S to the host and leaves other pages’ keys alone', async () => {
     const el = container()
     const ctx = context()
