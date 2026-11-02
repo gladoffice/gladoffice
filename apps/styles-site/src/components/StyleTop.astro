@@ -99,26 +99,36 @@ const words = name.split(/\s+/)
             {
               previewLangs.length > 1 && (
                 <span class="frame-lang-wrap" hidden>
-                <Fragment set:html={icon('language')} />
-                <select
-                  class="frame-lang"
-                  data-preview-lang
-                  aria-label={s.previewLanguage}
-                  title={s.previewLanguage}
-                  autocomplete="off"
-                >
-                  {previewLangs.map((l) => (
-                    <option
-                      value={l}
-                      lang={l}
-                      selected={l === shownLang}
-                      data-src={previewUrl(hero.id, l)}
-                      data-use={useFor(l)}
-                    >
-                      {langName(l)}
-                    </option>
-                  ))}
-                </select>
+                  <button
+                    class="frame-btn frame-lang"
+                    type="button"
+                    data-preview-lang
+                    aria-haspopup="menu"
+                    aria-expanded="false"
+                    aria-controls="frame-lang-list"
+                    aria-label={s.previewLanguage}
+                    title={s.previewLanguage}
+                  >
+                    <Fragment set:html={icon('language')} />
+                  </button>
+                  <ul class="frame-lang-list" id="frame-lang-list" role="menu" aria-label={s.previewLanguage} hidden>
+                    {previewLangs.map((l) => (
+                      <li role="none">
+                        <button
+                          type="button"
+                          role="menuitemradio"
+                          aria-checked={l === shownLang ? 'true' : 'false'}
+                          tabindex="-1"
+                          lang={l}
+                          data-lang={l}
+                          data-src={previewUrl(hero.id, l)}
+                          data-use={useFor(l)}
+                        >
+                          {langName(l)}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
                 </span>
               )
             }

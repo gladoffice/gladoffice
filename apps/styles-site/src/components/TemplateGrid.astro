@@ -15,6 +15,7 @@ import {
   type Style,
 } from '../lib/data'
 import { fill, plural, stringsFor } from '../lib/strings'
+import GladMark from './GladMark.svelte'
 
 interface Props {
   lang: SiteLang
@@ -35,7 +36,7 @@ const cards = style.templates
 
 <section class="templates" aria-labelledby="templates-heading">
   <header class="templates-head">
-    <h2 id="templates-heading">{s.templatesHeading}</h2>
+    <h2 id="templates-heading"><GladMark />{s.templatesHeading}</h2>
     <p class="templates-count">{plural(s, lang, 'templates', cards.length)}</p>
   </header>
   {cards.length === 0 && <p class="templates-none">{s.noTemplates}</p>}

@@ -42,7 +42,7 @@ export default {
   lightboxClose: '閉じる',
   lightboxFit: '画面に合わせる',
   fallbackPreview: 'このスタイルのテンプレート',
-  templatesHeading: 'このスタイルのテンプレート',
+  templatesHeading: 'このスタイルのGladOfficeテンプレート',
   templates_one: '{count}件のテンプレート',
   templates_other: '{count}件のテンプレート',
   noTemplates: 'このスタイルのテンプレートはまだありません。',
@@ -78,7 +78,7 @@ export default {
   useWebsiteTemplate: 'このWebサイトテンプレートをGladOfficeで使う',
   useShort: '使う',
   useTemplateNamed: 'テンプレート{name}を使う',
-  templatePreview: 'テンプレートのプレビューへ移動',
+  templatePreview: 'このテンプレートをGladOfficeでプレビュー',
   // the occasion menu and the calendar's block (Today's style, The occasion menu)
   occasionMenu: '記念日のテンプレート',
   occasionOpenCalendar: '記念日のテンプレート：カレンダーを開く',
@@ -88,9 +88,12 @@ export default {
   occasionUseNone: '初期設定のスタイルを使う（記念日なし）',
   occasionBackToToday: '今日のテンプレート「{name}」に戻す',
   occasionCalendar: 'カレンダー：ほかの記念日のテンプレートを選ぶ',
-  occasionPreview: 'GladOfficeでプレビュー',
-  occasionUse: 'GladOfficeで使う',
-  occasionTemplate: '「{name}」のWebサイトテンプレート',
+  // the template in GladOffice: one row, its label then two buttons (Preview, `useShort`), each
+  // button named in full for screen readers and its tooltip
+  occasionTemplateIn: 'GladOfficeのWebサイトテンプレート「{name}」：',
+  occasionPreviewShort: 'プレビュー',
+  occasionPreviewNamed: '「{name}」のWebサイトテンプレートをGladOfficeでプレビュー',
+  occasionUseNamed: '「{name}」のWebサイトテンプレートをGladOfficeで使う',
   occasionStyle: 'このテンプレートのスタイル：{name}',
   occasionInUse: '使用中のテンプレート：',
   occasionNoneInUse: '初期設定のスタイルを使っています（記念日なし）。',
@@ -111,6 +114,8 @@ export default {
   dayCard: '使用中のテンプレートの日付',
   dayAlso: '同じ日のほかの記念日',
   dayOn: 'この日のテンプレート',
+  // after the first few of the day's other occasions, the "+n" button's name
+  dayShowAll: 'この日の記念日をすべて表示',
   dayChinese: '中国暦',
   // a date of the Chinese lunisolar calendar; {month} 1-12, {day} 1-30 (Chinese numerals in Chinese)
   dayLunar: '{month}月{day}日',
@@ -146,7 +151,7 @@ export default {
   termXiaoxue: '小雪',
   termDaxue: '大雪',
   termDongzhi: '冬至',
-  templateCardPreview: '{name}、{category}：テンプレートのプレビューへ移動',
+  templateCardPreview: '{name}、{category}：このテンプレートをGladOfficeでプレビュー',
   openGladOffice: 'GladOfficeを開く',
   navAbout: '概要',
   navPrivacy: 'プライバシー',

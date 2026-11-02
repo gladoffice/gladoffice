@@ -85,7 +85,8 @@ describe.skipIf(!full)('the built style site', () => {
           `hreflang="${hreflang(other)}" href="${PROD}${other === 'en' ? '' : `${other}/`}c/${sub}"`,
         )
       expect(html).toMatch(/<nav class="crumbs[^"]*" aria-label="[^"]+">/)
-      expect(html).toContain(`aria-current="page" href="/styles/${root}c/${sub}"`)
+      // the sidebar's link to this page, current
+      expect(html).toContain(`href="/styles/${root}c/${sub}" aria-current="page"`)
       const listed = [
         ...html.matchAll(/class="style-card" href="\/styles\/(?:[a-zA-Z-]+\/)?([^"/]+)"/g),
       ].map((m) => m[1])
@@ -281,7 +282,8 @@ describe.skipIf(!full)('the built style site', () => {
           `data-file-href="${lang === 'en' ? '' : '../'}styles/${lang === 'en' ? '' : `${lang}/`}index.html"`,
         )
         expect(brand, file).toContain(`aria-label="${strings[lang]!.siteName}"`)
-        expect(brand, file).toMatch(/title="GladOffice [^"]+"/)
+        // no version tooltip on the style site's brand
+        expect(brand, file).not.toContain('title=')
         expect(brand.includes('aria-current="page"'), file).toBe(home)
         // logo, slash and "Styles" inside the one link
         const inner = /<a\b[^>]*class="brand[^>]*>([\s\S]*?)<\/a>/.exec(start)![1]!

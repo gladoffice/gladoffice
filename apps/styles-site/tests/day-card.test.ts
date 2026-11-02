@@ -209,6 +209,7 @@ async function calendarPage(pick: Record<string, unknown> = { key: '1101' }, sea
       card: en.dayCard,
       also: en.dayAlso,
       on: en.dayOn,
+      showAll: en.dayShowAll,
     },
     dayStrings: S,
     occasionStrings: occasionStrings(en),
@@ -218,11 +219,13 @@ async function calendarPage(pick: Record<string, unknown> = { key: '1101' }, sea
   // the data loaded: the lunar row is drawn
   await waitFor(() => expect(screen.getByText('Chinese calendar')).toBeTruthy())
 }
-const heading = () => document.querySelector('.calendar-heading')!.textContent
+const heading = () => document.querySelector('.calendar-live')!.textContent
 const card = () => screen.getByRole('complementary', { name: 'Day of the template in use' })
 /** the card's actions, in order, without their hidden "(opens in a new tab)" */
 const actions = () =>
-  [...card().querySelectorAll('.occasion-item')].map((el) => {
+  [...card().querySelectorAll<HTMLElement>('.occasion-item, .occasion-button')].map((el) => {
+    // the template's buttons by their full names (their tooltips)
+    if (el.classList.contains('occasion-button')) return el.title
     const copy = el.cloneNode(true) as HTMLElement
     copy.querySelectorAll('.sr').forEach((sr) => sr.remove())
     return copy.textContent!.replace(/\s+/g, ' ').trim()
@@ -254,9 +257,20 @@ describe('the calendar page', () => {
     expect(card().querySelector('.day-number')!.textContent).toBe('1')
     expect(actions()).toEqual([
       'Use the default look (no occasion)',
-      'Preview in GladOffice “All Saints’ Day” website template',
-      'Use in GladOffice “All Saints’ Day” website template',
+      'Preview the “All Saints’ Day” website template in GladOffice',
+      'Use the “All Saints’ Day” website template in GladOffice',
     ])
+    // one row: its label after the GladOffice mark, then Preview and the filled Use
+    const row = card().querySelector('.g-open')!
+    expect(row.querySelector('.occasion-open-label')!.textContent).toBe(
+      '“All Saints’ Day” website template in GladOffice:',
+    )
+    expect(row.querySelector('.glad-mark')!.getAttribute('aria-hidden')).toBe('true')
+    expect([...row.querySelectorAll('.occasion-button')].map((b) => b.textContent)).toEqual([
+      'Preview',
+      'Use',
+    ])
+    expect(row.querySelector('.occasion-button.primary')!.textContent).toBe('Use')
     // the other occasion of the day, a button that chooses it with this day
     expect(screen.getByText('Also on this day')).toBeTruthy()
     const others = card().querySelectorAll('.day-others button')
@@ -274,8 +288,8 @@ describe('the calendar page', () => {
     expect(actions()).toEqual([
       'Use the default look (no occasion)',
       'Back to today’s template “All Saints’ Day”',
-      'Preview in GladOffice “Halloween” website template',
-      'Use in GladOffice “Halloween” website template',
+      'Preview the “Halloween” website template in GladOffice',
+      'Use the “Halloween” website template in GladOffice',
     ])
     await fireEvent.click(screen.getByRole('button', { name: 'Next month' }))
     expect(heading()).toBe('November 2026')

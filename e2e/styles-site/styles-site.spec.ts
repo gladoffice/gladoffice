@@ -51,7 +51,7 @@ test('a template card links to its preview and its Use link opens the template',
   const id = await use.getAttribute('data-template')
   // the app is on the same origin (docs/spec/styles-site.md, Addresses)
   await expect(card).toHaveAttribute('href', `/?lang=en#/templates/${id}`)
-  await expect(card).toHaveAttribute('title', 'Go to template preview')
+  await expect(card).toHaveAttribute('title', 'Preview this template in GladOffice')
   await expect(use).toHaveAttribute('href', `/new?template=${id}&lang=en`)
   await expect(use).toHaveAttribute('title', 'Use this template in GladOffice')
   await expect(use).toHaveText('Use')
@@ -238,16 +238,23 @@ test('the preview language selector swaps the preview and keeps its scheme', asy
   await page.emulateMedia({ colorScheme: 'light' })
   // a French template on a German page: English is shown first
   const { frame, content } = await livePreview(page, '/styles/de/art-nouveau')
-  const select = frame.locator('[data-preview-lang]')
-  await expect(select).toBeVisible()
-  await expect(select).toHaveCSS('cursor', 'pointer')
-  await expect(select).toHaveAccessibleName('Sprache der Vorschau')
-  await expect(select).toHaveValue('en')
+  const button = frame.locator('[data-preview-lang]')
+  const menu = frame.locator('.frame-lang-list')
+  await expect(menu).toHaveAttribute('role', 'menu')
+  await expect(menu).toHaveAttribute('aria-label', 'Sprache der Vorschau')
+  const item = (lang: string) => menu.locator(`[data-lang="${lang}"]`)
+  await expect(button).toBeVisible()
+  await expect(button).toHaveCSS('cursor', 'pointer')
+  await expect(button).toHaveAccessibleName('Sprache der Vorschau')
+  await expect(button).toHaveAttribute('aria-haspopup', 'menu')
+  await expect(item('en')).toHaveAttribute('aria-checked', 'true')
   await expect(content.locator('html')).toHaveAttribute('lang', 'en')
   // the template's own language first, every language in its own name and script
-  const options = await select
-    .locator('option')
-    .evaluateAll((list) => list.map((o) => [(o as HTMLOptionElement).value, o.lang, o.textContent]))
+  const options = await menu
+    .locator('[role="menuitemradio"]')
+    .evaluateAll((list) =>
+      list.map((o) => [(o as HTMLElement).dataset.lang, o.lang, o.textContent!.trim()]),
+    )
   expect(options[0]).toEqual(['fr', 'fr', 'Français'])
   expect(options).toContainEqual(['ja', 'ja', '日本語'])
   expect(options).toContainEqual(['zh-TW', 'zh-TW', '繁體中文'])
@@ -256,17 +263,44 @@ test('the preview language selector swaps the preview and keeps its scheme', asy
   await expect(content.locator('html')).toHaveAttribute('data-theme', 'dark')
   const use = frame.locator('.frame-use')
   await expect(use).toHaveAttribute('href', /lang=de$/)
-  await select.selectOption('ja')
+  // hovering opens the menu; a click picks a language and closes it
+  await button.hover()
+  await expect(menu).toBeVisible()
+  await expect(button).toHaveAttribute('aria-expanded', 'true')
+  await item('ja').click()
+  await expect(menu).toBeHidden()
   await expect(content.locator('html')).toHaveAttribute('lang', 'ja')
   await expect(content.locator('html')).toHaveAttribute('data-theme', 'dark')
+  await expect(item('ja')).toHaveAttribute('aria-checked', 'true')
   // "Use this template" opens the app in the chosen translation; the original keeps the page's
   await expect(use).toHaveAttribute('href', /lang=ja$/)
-  await select.selectOption('fr')
+  // the pointer leaving closes it, after a moment
+  await page.mouse.move(0, 0)
+  await expect(menu).toBeHidden()
+  // the keyboard: focus opens it, ArrowDown moves into it on the language shown, Enter picks
+  await button.focus()
+  await page.keyboard.press('Shift+Tab')
+  await page.keyboard.press('Tab')
+  await expect(button).toBeFocused()
+  await expect(menu).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(menu).toBeHidden()
+  await expect(button).toBeFocused()
+  await page.keyboard.press('ArrowDown')
+  await expect(item('ja')).toBeFocused()
+  await page.keyboard.press('Home')
+  await expect(item('fr')).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(menu).toBeHidden()
+  await expect(button).toBeFocused()
   await expect(content.locator('html')).toHaveAttribute('lang', 'fr')
   await expect(use).toHaveAttribute('href', /lang=de$/)
   // a page in a language the template has shows that language first
   await page.goto('/styles/ja/art-nouveau')
-  await expect(page.locator('[data-preview-lang]')).toHaveValue('ja')
+  await expect(page.locator('.frame-lang-list [data-lang="ja"]')).toHaveAttribute(
+    'aria-checked',
+    'true',
+  )
   // on a phone the name truncates first; the selector and the buttons stay in the bar
   await page.setViewportSize({ width: 320, height: 640 })
   await page.goto('/styles/de/art-nouveau')
@@ -388,8 +422,7 @@ test('a top picture opens the lightbox; next, previous, Esc, ✕ and a click out
 /** Home with its browser running */
 async function browser(page: Page, path = '/styles/') {
   await page.goto(path)
-  await expect(page.locator('.browse')).toBeVisible()
-  await expect(page.locator('.browse-static')).toBeHidden()
+  await expect(page.locator('body.browse-live')).toBeVisible()
 }
 const cards = (page: Page) => page.locator('.browse .style-card')
 const total = async (page: Page) =>
@@ -526,7 +559,9 @@ test('without JavaScript the static pages link every style', async ({ browser: b
   while (path) {
     await page.goto(path)
     pages++
-    await expect(page.locator('.browse')).toHaveCount(0)
+    // the browser's layout with the static list, without its search and filters
+    await expect(page.locator('.browse-search')).toBeHidden()
+    await expect(page.locator('.browse-panel')).toBeHidden()
     await expect(page.locator('.browse-static .catalogue')).toBeVisible()
     for (const href of await page
       .locator('.browse-static .style-card')
@@ -790,7 +825,7 @@ test('a sub-category page lists its styles under its breadcrumb and heading', as
   const cardsHere = page.locator('.browse-static .style-card')
   expect(await cardsHere.count()).toBeGreaterThan(5)
   // the family's sub-categories as links, this one current
-  const row = page.locator('.browse-static .subs-row')
+  const row = page.locator('.browse-side .subs-row')
   await expect(row.locator('[aria-current="page"]')).toContainText('东方绘画')
   await expect(row.locator('.sub-tab')).toHaveCount(5)
   await context.close()
@@ -964,6 +999,140 @@ test('the template, prompt and similar-styles sections come in order with headin
   await expect(page.locator('section.similar h2')).toHaveText('More styles like this')
 })
 
+test('Home paints its final layout first: the sidebar in the first frame and no layout shift', async ({
+  page,
+}) => {
+  await guard(page)
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.addInitScript(() => {
+    const w = window as unknown as { shift: number }
+    w.shift = 0
+    new PerformanceObserver((list) => {
+      for (const e of list.getEntries() as (PerformanceEntry & {
+        value: number
+        hadRecentInput: boolean
+      })[])
+        if (!e.hadRecentInput) w.shift += e.value
+    }).observe({ type: 'layout-shift', buffered: true })
+  })
+  // the browser's index held back: what shows first is the page as drawn on the server
+  let release = () => {}
+  const held = new Promise<void>((resolve) => (release = resolve))
+  await page.route('**/styles/browse-en.json', async (route) => {
+    await held
+    await route.continue()
+  })
+  await page.goto('/styles/', { waitUntil: 'domcontentloaded' })
+  await expect(page.locator('body.browse-live')).toHaveCount(0)
+  // the first look, before the browser has its index: the sidebar beside the list
+  const side = await page.locator('.browse-side').boundingBox()
+  const first = await page.locator('.browse-results .style-card').first().boundingBox()
+  expect(side && side.width).toBeGreaterThan(200)
+  expect(first!.x).toBeGreaterThan(side!.x + side!.width)
+  await page.screenshot()
+  await expect(page.locator('.browse-side .family-tab').first()).toBeInViewport()
+  release()
+  await expect(page.locator('body.browse-live')).toBeVisible()
+  await page.waitForLoadState('networkidle')
+  await page.waitForTimeout(500)
+  // the browser's start moved nothing
+  const after = (await page.locator('.browse-results .style-card').first().boundingBox())!
+  expect(after.x).toBe(first!.x)
+  expect(after.y).toBe(first!.y)
+  expect(await page.evaluate(() => (window as unknown as { shift: number }).shift)).toBeLessThan(
+    0.01,
+  )
+})
+
+test('the search box keeps its width beside the longest occasion status', async ({ page }) => {
+  await guard(page)
+  const longest = {
+    en: 'engagement-in-science-for-sustainable-development-day',
+    fr: 'engagement-in-science-for-sustainable-development-day',
+    de: 'engagement-in-science-for-sustainable-development-day',
+    es: 'international-day-against-drug-abuse-and-illicit-trafficking',
+  }
+  for (const [lang, id] of Object.entries(longest))
+    for (const width of [1440, 1280, 1024, 900, 768]) {
+      await page.setViewportSize({ width, height: 800 })
+      await page.goto(`/styles/${lang === 'en' ? '' : `${lang}/`}?occasion=${id}`)
+      const status = page.locator('.browse-search .occasion-link')
+      await expect(status).toBeVisible()
+      const box = (await page.locator('#browse-q').boundingBox())!
+      expect(box.width, `${lang} ${width}`).toBeGreaterThanOrEqual(239)
+      // the status in one line, inside the row
+      const link = (await status.boundingBox())!
+      expect(link.height, `${lang} ${width}`).toBeLessThanOrEqual(48)
+      const row = (await page.locator('.browse-search').boundingBox())!
+      expect(link.x + link.width, `${lang} ${width}`).toBeLessThanOrEqual(row.x + row.width + 1)
+      // the magnifier sits inside the box, before the text
+      const icon = (await page.locator('.browse-q-icon').boundingBox())!
+      expect(icon.x).toBeGreaterThan(box.x)
+      expect(icon.x + icon.width).toBeLessThan(
+        box.x +
+          parseFloat(
+            await page.locator('#browse-q').evaluate((el) => getComputedStyle(el).paddingLeft),
+          ),
+      )
+    }
+})
+
+test('the sticky sidebar and day card show their last item when scrolled to their end', async ({
+  page,
+}) => {
+  await guard(page)
+  for (const [width, height] of [
+    [1440, 800],
+    [1280, 700],
+  ] as const) {
+    await page.setViewportSize({ width, height })
+    for (const [path, pane, last] of [
+      ['/styles/', '.browse-side', '.browse-panel > :last-child'],
+      ['/styles/calendar?occasion=all-saints-day', '.day-card', '.day-sheet > :last-child'],
+    ] as const) {
+      await page.goto(path)
+      await expect(page.locator(last)).toBeVisible()
+      // at the page's top, the pane scrolled to its end
+      const bottom = await page.locator(pane).evaluate((el, item) => {
+        window.scrollTo(0, 0)
+        el.scrollTop = el.scrollHeight
+        const box = el.getBoundingClientRect()
+        const end = el.querySelector(item)!.getBoundingClientRect()
+        return { pane: box.bottom, item: end.bottom, top: box.top, view: innerHeight }
+      }, last)
+      expect(bottom.pane, `${path} ${width}x${height}`).toBeLessThanOrEqual(bottom.view)
+      expect(bottom.item, `${path} ${width}x${height}`).toBeLessThanOrEqual(bottom.view)
+    }
+  }
+})
+
+test("the day card's sheet shows all four sides in every shape language", async ({ page }) => {
+  await guard(page)
+  await page.setViewportSize({ width: 1280, height: 900 })
+  // pill (borderless controls), sketchy, paper and the default look
+  for (const id of ['all-saints-day', 'chinese-new-year', 'bloomsday', 'none']) {
+    await page.goto(`/styles/calendar?occasion=${id}`)
+    const sheet = page.locator('.day-sheet')
+    await expect(sheet).toBeVisible()
+    const sides = await sheet.evaluate((el) => {
+      const cs = getComputedStyle(el)
+      return ['Top', 'Right', 'Bottom', 'Left'].map((side) => ({
+        width: parseFloat(cs.getPropertyValue(`border-${side.toLowerCase()}-width`)),
+        colour: cs.getPropertyValue(`border-${side.toLowerCase()}-color`),
+      }))
+    })
+    for (const side of sides) {
+      expect(side.width, id).toBeGreaterThan(0)
+      expect(side.colour, id).not.toMatch(/^(transparent|rgba\(0, 0, 0, 0\))$/)
+    }
+    // the card's scroller leaves room around the sheet's sides
+    const card = (await page.locator('.day-card').boundingBox())!
+    const box = (await sheet.boundingBox())!
+    expect(box.x - card.x, id).toBeGreaterThanOrEqual(8)
+    expect(card.x + card.width - (box.x + box.width), id).toBeGreaterThanOrEqual(8)
+  }
+})
+
 test('the home page opens with the browser, without a hero', async ({ page }) => {
   await guard(page)
   await page.setViewportSize({ width: 1280, height: 800 })
@@ -1134,7 +1303,8 @@ test("the brand link goes to the style site's home in the page language", async 
     await page.setViewportSize({ width, height: 700 })
     await page.goto(path)
     const brand = page.locator('header.shell-bar').getByRole('link', { name, exact: true })
-    await expect(brand, path).toHaveAttribute('title', /^GladOffice /)
+    // no version tooltip on the style site (owner decision, 2026-11-02)
+    await expect(brand, path).not.toHaveAttribute('title', /./)
     await expect(brand, path).not.toHaveAttribute('aria-current', 'page')
     // one unit: the logo's mark, the slash and "Styles" all show, side by side
     for (const part of ['.brand-logo', '.shell-section-slash', '.shell-section'])
@@ -1247,13 +1417,31 @@ test("Home wears today's style before the first paint, with the occasion status 
     'href',
     '/styles/calendar',
   )
-  const use = menu.getByRole('menuitem', { name: /^Use in GladOffice/ })
+  // the template in GladOffice: one row, Preview and Use, each named in full
+  const use = menu.getByRole('menuitem', {
+    name: 'Use the “World Logic Day” website template in GladOffice (opens in a new tab)',
+  })
+  await expect(use).toHaveText('Use')
   await expect(use).toHaveAttribute('href', /^\/new\?template=website-[a-z0-9-]+&lang=en$/)
   await expect(use).toHaveAttribute('target', '_blank')
-  await expect(menu.getByRole('menuitem', { name: /^Preview in GladOffice/ })).toHaveAttribute(
-    'href',
-    /^\/\?lang=en#\/templates\/website-[a-z0-9-]+$/,
+  await expect(use).toHaveAttribute('rel', 'noopener noreferrer')
+  const preview = menu.getByRole('menuitem', {
+    name: /^Preview the “World Logic Day” website template in GladOffice/,
+  })
+  await expect(preview).toHaveText('Preview')
+  await expect(preview).toHaveAttribute(
+    'title',
+    'Preview the “World Logic Day” website template in GladOffice',
   )
+  await expect(preview).toHaveAttribute('href', /^\/\?lang=en#\/templates\/website-[a-z0-9-]+$/)
+  await expect(menu.locator('.g-open .occasion-open-label')).toHaveText(
+    '“World Logic Day” website template in GladOffice:',
+  )
+  await expect(menu.locator('.g-open .glad-mark')).toHaveCount(1)
+  // the arrow keys reach both buttons of the row
+  await preview.focus()
+  await page.keyboard.press('ArrowDown')
+  await expect(use).toBeFocused()
   // Escape closes it, even opened by hovering
   await page.keyboard.press('Escape')
   await expect(gear).toHaveAttribute('aria-expanded', 'false')
@@ -1312,17 +1500,14 @@ test('a choice in the menu holds on every page but a style page', async ({ page 
   await page.goto('/styles/?occasion=halloween&today=2027-01-14')
   const root = page.locator('html')
   await expect(root).toHaveAttribute('data-today', 'halloween')
-  // the calendar and a missing page wear it, the bar's calendar icon says it
+  // the calendar and a missing page wear it; the top bar has no occasion icon on any page
   for (const path of ['/styles/calendar?today=2027-01-14', '/styles/no-such-style']) {
     await page.goto(path)
     await expect(root).toHaveAttribute('data-today', 'halloween')
-    const gear = page
-      .locator('header.shell-bar')
-      .getByRole('link', { name: /Occasion templates — open the calendar$/ })
-    await expect(gear).toHaveAttribute('href', '/styles/calendar')
-    await gear.hover()
-    await expect(page.locator('.occasion-head')).toHaveText('Using the “Halloween” template')
+    await expect(page.locator('header.shell-bar .occasion')).toHaveCount(0)
   }
+  await page.goto('/styles/calendar?today=2027-01-14')
+  await expect(page.locator('.day-card .day-name')).toHaveText('Halloween')
   // a style page wears its own style, without the occasion
   await page.goto('/styles/woodcut')
   await expect(root).not.toHaveAttribute('data-today')
@@ -1357,7 +1542,40 @@ test("the calendar lists the occasions of a month and makes one the site's choic
   await guard(page)
   await page.setViewportSize({ width: 1280, height: 900 })
   await page.goto('/styles/calendar?month=2026-04&today=2026-04-05')
-  await expect(page.locator('.calendar-heading')).toHaveText('April 2026')
+  await expect(page.locator('.calendar-live')).toHaveText('April 2026')
+  // the page's heading for screen readers and search engines only, taking no room: the month
+  // and its day card start right under the top bar
+  const h1 = page.getByRole('heading', { level: 1 })
+  await expect(h1).toHaveText('Calendar of occasions')
+  expect((await h1.boundingBox())!.height).toBeLessThanOrEqual(1)
+  const barBottom = await page
+    .locator('header.shell-bar')
+    .evaluate((el) => el.getBoundingClientRect().bottom)
+  const layoutTop = await page
+    .locator('.calendar-layout')
+    .evaluate((el) => el.getBoundingClientRect().top)
+  expect(layoutTop - barBottom).toBeLessThan(4)
+  // the month's header: This month, previous, the title centred, next
+  const monthBar = page.locator('.calendar-bar')
+  await expect(monthBar.locator(':scope > button').first()).toHaveText('This month')
+  const xs = await Promise.all(
+    ['.calendar-this-month', '.calendar-previous', '.calendar-heading', '.calendar-next'].map(
+      async (sel) => (await monthBar.locator(sel).boundingBox())!.x,
+    ),
+  )
+  expect(xs).toEqual([...xs].sort((a, b) => a - b))
+  await expect(page.locator('#calendar-month, #calendar-year')).toHaveCount(2)
+  // the title's month and year are its own lists: the keyboard reaches and changes the month
+  const monthPick = page.getByRole('combobox', { name: 'Month' })
+  await monthPick.focus()
+  await expect(monthPick).toHaveValue('3')
+  await monthPick.selectOption('4')
+  await expect(page.locator('.calendar-live')).toHaveText('May 2026')
+  await expect(page.locator('.calendar-heading')).toHaveAccessibleName('May 2026')
+  await page.getByRole('button', { name: 'Previous month' }).click()
+  await expect(page.locator('.calendar-live')).toHaveText('April 2026')
+  // the year opens on the year shown
+  await expect(page.getByRole('combobox', { name: 'Year' })).toHaveValue('2026')
   // the weekday heads centred over their columns
   expect(
     await page
@@ -1387,7 +1605,7 @@ test("the calendar lists the occasions of a month and makes one the site's choic
   await page.mouse.move(400, 400)
   await page.mouse.wheel(0, 200)
   const bar = (await page.locator('header.shell-bar').boundingBox())!
-  await expect.poll(async () => Math.round((await block.boundingBox())!.y - bar.height)).toBe(16)
+  await expect.poll(async () => Math.round((await block.boundingBox())!.y - bar.height)).toBe(12)
   await page.mouse.wheel(0, -200)
   await page.setViewportSize({ width: 1280, height: 900 })
   // a year far from the vocabulary's 2026-2030: Chinese New Year 1950 on 17 February
@@ -1422,15 +1640,15 @@ test("the calendar lists the occasions of a month and makes one the site's choic
   // "Show this occasion's month" moves the calendar to the card's day
   await page.goto('/styles/calendar?month=1950-05&today=2026-04-05')
   await block.getByRole('link', { name: 'Show this occasion’s month' }).click()
-  await expect(page.locator('.calendar-heading')).toHaveText('April 2026')
+  await expect(page.locator('.calendar-live')).toHaveText('April 2026')
   await expect(block.getByRole('link', { name: 'Show this occasion’s month' })).toHaveCount(0)
   // the next month, the year select and This month, which keeps the choice
   await page.getByRole('button', { name: 'Next month' }).click()
-  await expect(page.locator('.calendar-heading')).toHaveText('May 2026')
+  await expect(page.locator('.calendar-live')).toHaveText('May 2026')
   await page.locator('#calendar-year').selectOption('1950')
-  await expect(page.locator('.calendar-heading')).toHaveText('May 1950')
+  await expect(page.locator('.calendar-live')).toHaveText('May 1950')
   await page.getByRole('button', { name: 'This month', exact: true }).click()
-  await expect(page.locator('.calendar-heading')).toHaveText('April 2026')
+  await expect(page.locator('.calendar-live')).toHaveText('April 2026')
   await expect(page.locator('html')).toHaveAttribute('data-today', chosen!)
   await expect(block.locator('.day-name')).toHaveText(name)
   // back to today's template, from the card
@@ -1473,14 +1691,14 @@ test('the preview bar shows icons with their words as tooltips', async ({ page }
   await expect(use).toHaveAccessibleName(/^Use this website template in GladOffice/)
   // the name says what the preview is (owner decision, 2026-11-01)
   await expect(frame.locator('.frame-name')).toHaveText(/^Website template: \S/)
-  // the language picker is the translate icon over a native select of language names
+  // the language picker is the translate icon, a button with a menu of language names
   const picker = frame.locator('.frame-lang-wrap')
   await expect(picker.locator('svg')).toBeVisible()
-  const select = picker.locator('select')
-  await expect(select).toHaveAttribute('title', 'Language of the preview')
-  const pick = (await picker.boundingBox())!
+  const button = picker.locator('[data-preview-lang]')
+  await expect(button).toHaveAttribute('title', 'Language of the preview')
+  const pick = (await button.boundingBox())!
   expect(pick.width).toBeLessThanOrEqual(40)
-  expect(await select.locator('option').first().textContent()).toMatch(/\p{L}{3,}/u)
+  expect(await picker.locator('[role="menuitemradio"]').first().textContent()).toMatch(/\p{L}{3,}/u)
 })
 
 test('the lightbox zooms with the wheel, pans by dragging and fits again', async ({ page }) => {

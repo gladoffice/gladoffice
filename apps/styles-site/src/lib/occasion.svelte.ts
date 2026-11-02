@@ -194,9 +194,12 @@ export interface OccasionStrings {
   useNone: string
   backToToday: string
   calendar: string
+  /** the row of the template in GladOffice: its label, its buttons and their full names */
+  templateIn: string
   preview: string
   use: string
-  template: string
+  previewNamed: string
+  useNamed: string
   style: string
   inUse: string
   noneInUse: string

@@ -152,8 +152,19 @@ const ROLES = ['ground', 'surface', 'text', 'muted', 'primary', 'accent', 'accen
  */
 const SHAPE_VARS = {
   sharp: { border: '1px solid var(--l)' },
-  soft: { border: '1px solid transparent', shadow: '0 8px 24px var(--soft)', link: 'none' },
-  pill: { border: '1px solid transparent', shadow: '0 2px 6px var(--soft)', link: 'none' },
+  // borderless controls; the calendar's day card, a sheet on the page's own ground, keeps an edge
+  soft: {
+    border: '1px solid transparent',
+    'sheet-border': '1px solid var(--hair)',
+    shadow: '0 8px 24px var(--soft)',
+    link: 'none',
+  },
+  pill: {
+    border: '1px solid transparent',
+    'sheet-border': '1px solid var(--hair)',
+    shadow: '0 2px 6px var(--soft)',
+    link: 'none',
+  },
   ink: { border: 'max(2px, var(--today-line)) solid var(--t)', 'link-thickness': '3px' },
   brutal: {
     border: '3px solid var(--t)',

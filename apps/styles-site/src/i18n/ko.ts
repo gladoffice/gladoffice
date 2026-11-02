@@ -42,7 +42,7 @@ export default {
   lightboxClose: '닫기',
   lightboxFit: '화면에 맞추기',
   fallbackPreview: '이 스타일의 템플릿',
-  templatesHeading: '이 스타일의 템플릿',
+  templatesHeading: '이 스타일의 GladOffice 템플릿',
   templates_one: '템플릿 {count}개',
   templates_other: '템플릿 {count}개',
   noTemplates: '아직 이 스타일의 템플릿이 없습니다.',
@@ -78,7 +78,7 @@ export default {
   useWebsiteTemplate: 'GladOffice에서 이 웹사이트 템플릿 사용',
   useShort: '사용',
   useTemplateNamed: '{name} 템플릿 사용',
-  templatePreview: '템플릿 미리 보기로 이동',
+  templatePreview: 'GladOffice에서 이 템플릿 미리 보기',
   // the occasion menu and the calendar's block (Today's style, The occasion menu)
   occasionMenu: '기념일 템플릿',
   occasionOpenCalendar: '기념일 템플릿: 달력 열기',
@@ -88,9 +88,12 @@ export default {
   occasionUseNone: '기본 스타일 사용(기념일 없음)',
   occasionBackToToday: '오늘의 “{name}” 템플릿으로 돌아가기',
   occasionCalendar: '달력: 다른 기념일의 템플릿 선택',
-  occasionPreview: 'GladOffice에서 미리 보기',
-  occasionUse: 'GladOffice에서 사용',
-  occasionTemplate: '“{name}” 웹사이트 템플릿',
+  // the template in GladOffice: one row, its label then two buttons (Preview, `useShort`), each
+  // button named in full for screen readers and its tooltip
+  occasionTemplateIn: 'GladOffice의 “{name}” 웹사이트 템플릿:',
+  occasionPreviewShort: '미리 보기',
+  occasionPreviewNamed: 'GladOffice에서 “{name}” 웹사이트 템플릿 미리 보기',
+  occasionUseNamed: 'GladOffice에서 “{name}” 웹사이트 템플릿 사용',
   occasionStyle: '이 템플릿의 스타일: {name}',
   occasionInUse: '사용 중인 템플릿:',
   occasionNoneInUse: '기본 스타일을 사용 중입니다(기념일 없음).',
@@ -111,6 +114,8 @@ export default {
   dayCard: '사용 중인 템플릿의 날짜',
   dayAlso: '같은 날의 다른 기념일',
   dayOn: '이날의 템플릿',
+  // after the first few of the day's other occasions, the "+n" button's name
+  dayShowAll: '이날의 모든 기념일 보기',
   dayChinese: '중국 음력',
   // a date of the Chinese lunisolar calendar; {month} 1-12, {day} 1-30 (Chinese numerals in Chinese)
   dayLunar: '{month}월 {day}일',
@@ -146,7 +151,7 @@ export default {
   termXiaoxue: '소설',
   termDaxue: '대설',
   termDongzhi: '동지',
-  templateCardPreview: '{name}, {category}: 템플릿 미리 보기로 이동',
+  templateCardPreview: '{name}, {category}: GladOffice에서 이 템플릿 미리 보기',
   openGladOffice: 'GladOffice 열기',
   navAbout: '소개',
   navPrivacy: '개인정보 보호',

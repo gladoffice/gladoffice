@@ -1,8 +1,8 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   // The occasion status and its menu (docs/spec/styles-site.md, Today's style, The occasion
-  // menu): beside Home's search box, or the calendar icon alone in the top bar (`bar`), the
-  // status then the menu's first line. The status and the icon are one link to the calendar;
+  // menu): beside Home's search box (the top bar has none), the status then the menu's first
+  // line. The status and the icon are one link to the calendar;
   // the menu opens on mouse hover and keyboard focus, the arrow keys move into it, Escape, a
   // click outside and focus leaving close it. A tap simply follows the link. Nothing without
   // JavaScript.
@@ -15,10 +15,8 @@
     lang: string
     strings: OccasionStrings
     links: OccasionLinks
-    /** the top bar's icon: no status beside it */
-    bar?: boolean
   }
-  const { lang, strings, links, bar = false }: Props = $props()
+  const { lang, strings, links }: Props = $props()
 
   const uid = `occasion-${Math.random().toString(36).slice(2, 8)}`
   let open = $state(false)
@@ -89,7 +87,6 @@
 {#if occasion.ready}
   <div
     class="occasion"
-    class:in-bar={bar}
     bind:this={root}
     role="presentation"
     onpointerenter={(e) => e.pointerType === 'mouse' && show()}
@@ -101,7 +98,7 @@
   >
     <a
       class="occasion-link"
-      class:icon-only={bar || !status}
+      class:icon-only={!status}
       bind:this={link}
       href={links.calendarPage}
       title={strings.openCalendar}
@@ -110,7 +107,7 @@
       aria-controls={uid}
       onfocus={() => !refocusing && link?.matches(':focus-visible') && show()}
     >
-      {#if !bar && status}
+      {#if status}
         <span class="occasion-status">
           <span class="occasion-long">{status}</span>
           <span class="occasion-short">{fill(strings.short, occasion.current!.name)}</span>
@@ -121,7 +118,7 @@
     </a>
     <div class="occasion-pop" hidden={!open}>
       <!-- beside the icon the status says it already, but a phone hides it there -->
-      <p class="occasion-head" class:beside={!bar && !!status}>{status || strings.noneInUse}</p>
+      <p class="occasion-head" class:beside={!!status}>{status || strings.noneInUse}</p>
       <OccasionActions {strings} {links} menu id={uid} onpick={() => close()} />
     </div>
   </div>

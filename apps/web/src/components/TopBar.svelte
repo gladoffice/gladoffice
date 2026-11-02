@@ -38,13 +38,13 @@
 
 <header class="shell-bar">
   {#if section}
-    <!-- the style site: logo, slash and section are one link to the section's home -->
+    <!-- the style site: logo, slash and section are one link to the section's home, without
+         the app's version tooltip -->
     <a
       class="brand brand-section"
       href={section.href}
       data-file-href={section.fileHref}
       aria-label={section.name}
-      title="GladOffice {version}"
       aria-current={section.current ? 'page' : undefined}
       ><span class="brand-logo">{@html gladofficeLogo}</span><span
         class="shell-section-slash"

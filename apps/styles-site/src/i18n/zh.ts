@@ -42,7 +42,7 @@ export default {
   lightboxClose: '关闭',
   lightboxFit: '适应屏幕',
   fallbackPreview: '此风格的模板',
-  templatesHeading: '此风格的模板',
+  templatesHeading: '此风格的GladOffice模板',
   templates_one: '{count}个模板',
   templates_other: '{count}个模板',
   noTemplates: '此风格暂无模板。',
@@ -77,7 +77,7 @@ export default {
   useWebsiteTemplate: '在GladOffice中使用此网站模板',
   useShort: '使用',
   useTemplateNamed: '使用模板{name}',
-  templatePreview: '前往模板预览',
+  templatePreview: '在GladOffice中预览此模板',
   // the occasion menu and the calendar's block (Today's style, The occasion menu)
   occasionMenu: '节日与纪念日模板',
   occasionOpenCalendar: '节日与纪念日模板：打开日历',
@@ -87,9 +87,12 @@ export default {
   occasionUseNone: '使用默认外观（无节日或纪念日）',
   occasionBackToToday: '恢复今日模板“{name}”',
   occasionCalendar: '日历：选择其他节日或纪念日的模板',
-  occasionPreview: '在GladOffice中预览',
-  occasionUse: '在GladOffice中使用',
-  occasionTemplate: '“{name}”网站模板',
+  // the template in GladOffice: one row, its label then two buttons (Preview, `useShort`), each
+  // button named in full for screen readers and its tooltip
+  occasionTemplateIn: 'GladOffice中的“{name}”网站模板：',
+  occasionPreviewShort: '预览',
+  occasionPreviewNamed: '在GladOffice中预览“{name}”网站模板',
+  occasionUseNamed: '在GladOffice中使用“{name}”网站模板',
   occasionStyle: '此模板的风格：{name}',
   occasionInUse: '当前使用的模板：',
   occasionNoneInUse: '正在使用默认外观（无节日或纪念日）。',
@@ -109,6 +112,8 @@ export default {
   dayCard: '当前模板对应的日期',
   dayAlso: '同日还有',
   dayOn: '当日模板',
+  // after the first few of the day's other occasions, the "+n" button's name
+  dayShowAll: '显示当日所有节日与纪念日',
   dayChinese: '农历',
   // a date of the Chinese lunisolar calendar; {month} 1-12, {day} 1-30 (Chinese numerals in Chinese)
   dayLunar: '{month}月{day}',
@@ -144,7 +149,7 @@ export default {
   termXiaoxue: '小雪',
   termDaxue: '大雪',
   termDongzhi: '冬至',
-  templateCardPreview: '{name}，{category}：前往模板预览',
+  templateCardPreview: '{name}，{category}：在GladOffice中预览此模板',
   openGladOffice: '打开GladOffice',
   navAbout: '关于',
   navPrivacy: '隐私',

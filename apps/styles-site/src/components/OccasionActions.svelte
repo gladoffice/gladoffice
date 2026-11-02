@@ -6,6 +6,7 @@
   // which puts its own first change item (`extra`) before the others.
   import type { Snippet } from 'svelte'
   import CalendarIcon from './CalendarIcon.svelte'
+  import GladMark from './GladMark.svelte'
   import {
     linkTo,
     occasion,
@@ -75,33 +76,16 @@
   {/if}
   {#if current}
     {#if change}<li class="occasion-sep sep-open" role="separator"></li>{/if}
+    <!-- the template in GladOffice: one row, its label, then Preview and the filled Use; each
+         button's name says it in full, so a menu's row hides its label from screen readers -->
     <li class="g-open" role={menu ? 'none' : undefined}>
-      <a
-        class="occasion-item two-line"
-        role={item}
-        href={linkTo(links.preview, current.template)}
-        target="_blank"
-        rel="noopener noreferrer"
-        onclick={onpick}
-        ><span class="occasion-label">{strings.preview}</span>
-        <span class="occasion-sub">{fill(strings.template, current.name)}</span><span class="sr">
-          ({strings.newTab})</span
-        ></a
+      <span class="occasion-open-label" aria-hidden={menu ? 'true' : undefined}
+        ><GladMark />{fill(strings.templateIn, current.name)}</span
       >
-    </li>
-    <li class="g-open" role={menu ? 'none' : undefined}>
-      <a
-        class="occasion-item two-line primary"
-        role={item}
-        href={linkTo(links.use, current.template)}
-        target="_blank"
-        rel="noopener noreferrer"
-        onclick={onpick}
-        ><span class="occasion-label">{strings.use}</span>
-        <span class="occasion-sub">{fill(strings.template, current.name)}</span><span class="sr">
-          ({strings.newTab})</span
-        ></a
-      >
+      <span class="occasion-open-links">
+        {@render open(links.preview, strings.preview, strings.previewNamed, false)}
+        {@render open(links.use, strings.use, strings.useNamed, true)}
+      </span>
     </li>
     {#if current.style}
       <li class="occasion-sep sep-style" role="separator"></li>
@@ -115,3 +99,18 @@
     {/if}
   {/if}
 </ul>
+
+{#snippet open(pattern: string, label: string, named: string, primary: boolean)}
+  {@const name = fill(named, current!.name)}
+  <a
+    class="occasion-button"
+    class:primary
+    role={item}
+    href={linkTo(pattern, current!.template)}
+    target="_blank"
+    rel="noopener noreferrer"
+    title={name}
+    aria-label="{name} ({strings.newTab})"
+    onclick={onpick}>{label}</a
+  >
+{/snippet}

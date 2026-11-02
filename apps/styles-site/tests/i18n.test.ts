@@ -70,8 +70,11 @@ it('the occasion strings put the colon and the quotes as each language writes th
     expect(dictionary.occasionStyle, lang).toMatch(COLON[lang]!)
     expect(dictionary.occasionInUse, lang).toMatch(END_COLON[lang] ?? /[^\s:：]:$/)
     if (QUOTED[lang]) expect(dictionary.occasionShort, lang).toBe(QUOTED[lang])
-    for (const key of ['occasionPreview', 'occasionUse'])
+    expect(dictionary.occasionTemplateIn, lang).toMatch(END_COLON[lang] ?? /[^\s:：]:$/)
+    for (const key of ['occasionTemplateIn', 'occasionPreviewNamed', 'occasionUseNamed']) {
       expect(dictionary[key], `${lang} ${key}`).toContain('GladOffice')
+      expect(dictionary[key], `${lang} ${key}`).toContain('{name}')
+    }
     // CJK: no space beside the full-width punctuation or the name
     if (['zh', 'zh-TW', 'ja'].includes(lang))
       for (const [key, text] of Object.entries(dictionary).filter(([k]) =>
