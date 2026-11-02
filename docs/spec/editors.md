@@ -2458,6 +2458,27 @@ scrolling down leave the canvas where it is`, `Design: edits after zooming in an
 down leave the canvas where it is`, `Slides: edits after zooming in and scrolling down leave
 the canvas where it is`.
 
+### Canvas navigation: a middle-button drag pans and never pastes (Design, Website & App, Slides, Whiteboard)
+
+Owner report, 2026-11-02 (Linux): a middle-button drag pans the canvas (as do Space+drag
+and, on touch, one finger on empty canvas), but Linux browsers also paste the X11/Wayland
+primary selection on a middle click, so every pan dropped a new text box onto the canvas.
+A middle press on the canvas pans and never pastes: the press, its `mouseup` and its
+`auxclick` have their default prevented (which also stops Windows autoscroll there), and a
+`paste` event that arrives while the middle button is down, or within 600 ms of its release,
+is cancelled before any editor sees it (`packages/artboard/src/components/canvas/middlePaste.ts`).
+A keyboard paste (Ctrl/⌘+V, Shift+Insert) is never cancelled. A middle click inside text
+being edited, or in any input, is left to the browser: there it pastes as usual and does not
+pan. Of the other editors only the artboard canvas pans with the middle button; Docs, Sheets,
+PDF and Music keep the browser's middle click.
+
+**Acceptance**: unit (`middlePaste.test.ts`): `a paste while the middle button is down is
+cancelled`, `a paste just after a middle release is cancelled`, `a paste after the window
+is not cancelled`, `a keyboard paste right after a middle release is not cancelled`, `a
+middle press inside an editable is not guarded`; E2E (`e2e/web/middle-paste.spec.ts`,
+Chromium): `Design: a middle-button drag pans and the paste it triggers adds nothing`,
+`Design: Ctrl+V after a middle-button pan still pastes text`.
+
 ### Draw tab (Design, Website & App, Slides)
 
 The Draw panel arms a pen, a highlighter or the eraser (`ui.pen`); a drag on the canvas
