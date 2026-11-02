@@ -6,7 +6,8 @@
  * likewise for the font files (the font site, or `fonts/`); `pictures` the picture
  * sites, when the template pictures are not with the template files. `onUse` names the
  * heavy files kept on first use (Heavy files on use): the converter's module folders
- * (`convert/<module>.<hash>/`) and the OCR language folder (`pdf/tessdata/<hash>/`).
+ * (`convert/<module>.<hash>/`), the OCR language folder (`pdf/tessdata/<hash>/`) and
+ * Remove Background's model and runtime (`cutout/<hash>/`).
  */
 export function serviceWorkerSource(
   version: string,
@@ -15,7 +16,7 @@ export function serviceWorkerSource(
   templates = '',
   fonts = '',
   pictures: string[] = [],
-  onUse: { converter: string[]; ocr: string } = { converter: [], ocr: '' },
+  onUse: { converter: string[]; ocr: string; cutout?: string } = { converter: [], ocr: '' },
 ): string {
   return `// SPDX-License-Identifier: Apache-2.0
 // Generated from the exact build graph. No user documents, API requests, tokens,
@@ -29,10 +30,12 @@ const ASSET_CACHE = 'gladoffice-assets-' + VERSION;
 const TEMPLATE_CACHE = 'gladoffice-templates';
 // Not versioned either: a font used once draws again offline across releases.
 const FONT_CACHE = 'gladoffice-fonts';
-// Not versioned: the converter and the OCR language data, stored on first use
+// Not versioned: the converter, the OCR language data and Remove Background's model and
+// runtime, stored on first use
 // (docs/spec/architecture.md, Heavy files on use); the About dialog measures and removes them.
 const CONVERT_CACHE = 'gladoffice-convert';
 const OCR_CACHE = 'gladoffice-ocr';
+const CUTOUT_CACHE = 'gladoffice-cutout';
 const SCOPE = new URL(self.registration.scope);
 // the template site, or the build's own templates/ folder
 const TEMPLATES = ${JSON.stringify(templates)} && new URL(${JSON.stringify(templates)}, SCOPE).href;
@@ -47,6 +50,9 @@ const CONVERT = new URL('convert/', SCOPE).href;
 const CONVERTER = ${JSON.stringify(onUse.converter)}.map(folder => new URL(folder, SCOPE).href);
 const OCR = new URL('pdf/tessdata/', SCOPE).href;
 const OCR_FOLDER = ${JSON.stringify(onUse.ocr)} && new URL(${JSON.stringify(onUse.ocr)}, SCOPE).href;
+// Remove Background's model and runtime (cutout/) and this release's folder of them
+const CUTOUT = new URL('cutout/', SCOPE).href;
+const CUTOUT_FOLDER = ${JSON.stringify(onUse.cutout ?? '')} && new URL(${JSON.stringify(onUse.cutout ?? '')}, SCOPE).href;
 const SHELL = ${JSON.stringify(shellFiles)}.map(path => new URL(path, SCOPE).href);
 const ALLOWED = new Set(${JSON.stringify(assets)}.map(path => new URL(path, SCOPE).href));
 // the style site deployed beside the app (docs/spec/styles-site.md): always the network's
@@ -139,11 +145,12 @@ self.addEventListener('activate', event => event.waitUntil((async () => {
   const versions = [...new Set(names.filter(name => /^gladoffice-(?:shell|assets)-/.test(name)).map(name => name.replace(/^gladoffice-(?:shell|assets)-/, '')))];
   const previous = versions.filter(version => version !== VERSION).at(-1);
   await Promise.all(names.filter(name => /^gladoffice-(?:shell|assets)-/.test(name) && !name.endsWith(VERSION) && (!previous || !name.endsWith(previous))).map(name => caches.delete(name)));
-  // The converter modules and OCR data of another release are gone from the server;
+  // The converter modules, OCR data and cutout files of another release are gone from the server;
   // whatever this release still uses stays.
   if (!SITES_ONLY) {
     await prune(names, CONVERT_CACHE, (url, cache) => url === CONVERT + 'manifest.json' ? currentModules(cache, url) : !url.slice(CONVERT.length).includes('/') || CONVERTER.some(folder => url.startsWith(folder)));
     await prune(names, OCR_CACHE, url => Boolean(OCR_FOLDER) && url.startsWith(OCR_FOLDER));
+    await prune(names, CUTOUT_CACHE, url => Boolean(CUTOUT_FOLDER) && url.startsWith(CUTOUT_FOLDER));
   }
 })()));
 // Serve the shell version installed with this worker immediately. Mixing a
@@ -208,7 +215,7 @@ self.addEventListener('fetch', event => {
     }
   }
   if (SITES_ONLY || request.method !== 'GET' || url.origin !== SCOPE.origin || url.search || request.headers.has('authorization') || request.headers.has('x-api-key')) return;
-  // The converter and the OCR language data, kept once used: a packed converter piece
+  // The converter, the OCR language data and Remove Background's files, kept once used: a packed converter piece
   // and an OCR file are named by their content, so a kept one answers without a request;
   // the converter's other files come from the network first, and from the cache offline.
   if (url.href.startsWith(CONVERT)) {
@@ -217,6 +224,11 @@ self.addEventListener('fetch', event => {
   }
   if (url.href.startsWith(OCR)) {
     fromFileSite(event, OCR_CACHE, 'cache-first');
+    return;
+  }
+  // Remove Background's files: a folder named by their content, so cache first too
+  if (url.href.startsWith(CUTOUT)) {
+    fromFileSite(event, CUTOUT_CACHE, 'cache-first');
     return;
   }
   if (request.mode === 'navigate' && (url.href === SCOPE.href || url.pathname.endsWith('/index.html') || url.pathname.endsWith('/editor.html'))) {

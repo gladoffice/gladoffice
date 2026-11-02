@@ -346,12 +346,14 @@ when the page finished loading before the call`). The desktop app registers none
   registers it as `sw.js?sites`, which keeps only the template, picture and font sites'
   files (mobile.md, Templates, pictures and fonts). The PWA manifest makes GladOffice
   installable and registers file handlers for its formats.
-- **Heavy files on use: the converter and OCR** (decided 2026-10-23). The converter's
-  files (`convert/`, about 35 MB per module) and the OCR language files
-  (`pdf/tessdata/`, 26 MB for all 21) are never precached and never in the asset list:
-  the worker stores each one the first time a page uses it, in a cache that is not
-  versioned and so survives releases, `gladoffice-convert` and `gladoffice-ocr`, and
-  serves it from there offline too. A new release re-downloads nothing that did not
+- **Heavy files on use: the converter, OCR and Remove Background** (decided 2026-10-23;
+  Remove Background 2026-11-02). The converter's files (`convert/`, about 35 MB per
+  module), the OCR language files (`pdf/tessdata/`, 26 MB for all 21) and Remove
+  Background's model and runtime (`cutout/<hash>/`, editors.md, Remove Background) are
+  never precached and never in the asset list: the worker stores each one the first time
+  a page uses it, in a cache that is not versioned and so survives releases,
+  `gladoffice-convert`, `gladoffice-ocr` and `gladoffice-cutout`, and serves it from
+  there offline too. A new release re-downloads nothing that did not
   change:
   - Files whose name carries their content's hash, the converter's packed pieces
     (`convert/<module>/*.gz`) and the OCR files (`pdf/tessdata/<hash>/<lang>.traineddata.gz`,
@@ -366,26 +368,40 @@ when the page finished loading before the call`). The desktop app registers none
     activation it deletes the cached files of any other (a new converter package or
     new OCR data), and keeps the rest. A cached `convert/manifest.json` that names a
     deleted module goes with it, so offline a format is never offered without its files.
+  - Remove Background's folder, `cutout/<hash>/` (named by the hash of everything in it,
+    `packages/cutout/files.ts`), holds U²-Net small (`u2netp_fp16.onnx`, 2.4 MB) and
+    onnxruntime-web 1.31.1's two builds, each a script, its WebAssembly glue and binary:
+    WebAssembly (`ort.wasm.min.mjs`, 15 MB raw, about 2.5 MB compressed on the way) and
+    WebGPU (`ort.webgpu.min.mjs` with the asyncify binary, 29 MB raw, about 4.3 MB). A file
+    above 20 MiB is cut into pieces (`name.0.wasm`, `name.1.wasm`) because the host serves
+    at most 25 MiB a file; `files.json` lists each file's pieces and sizes, and the worker
+    joins them and counts the bytes for its progress bar. A page downloads only the build
+    it uses. The worker hands the binary to onnxruntime itself (`env.wasm.wasmBinary`) and
+    the model is read only by onnxruntime, as data. The files are written after the build
+    is measured, like the converter; the dev server answers `cutout/<any>/<file>` from the
+    sources. Answers cache first, and activation drops another release's folder.
   - tesseract.js keeps no copy of its own (`cacheMethod: 'none'`), so the language data
     is stored once, packed.
-  - The About dialog shows how much these caches hold ("Offline files for older formats
-    and text recognition: 84 MB") with **Remove**, which deletes both caches; the next
+  - The About dialog shows how much these caches hold ("Offline files for older formats,
+    text recognition and background removal: 84 MB") with **Remove**, which deletes the
+    three caches; the next
     use downloads again. The line is absent while both are empty. The browser's own
     site settings also clear them.
   - `_headers` gives the hashed files `Cache-Control: public, max-age=31536000,
-immutable` (`/convert/*.gz`, `/pdf/tessdata/*`), detaching the site-wide `no-cache`
+immutable` (`/convert/*.gz`, `/pdf/tessdata/*`, `/cutout/*`), detaching the site-wide `no-cache`
     first (`! Cache-Control`), as for `/assets/*` and `/pdfjs/*`: Cloudflare Pages joins
     the values of every rule that matches a path.
   - Acceptance (`apps/web/tests/service-worker-cache.test.ts`): `keeps the converter's
 pieces on first use and serves them offline without a request`, `serves the converter's
 other files from the network first and from the cache offline`, `keeps OCR language
-files across releases and drops another release's OCR folder and converter modules`,
+files across releases and drops another release's OCR folder and converter modules`, `keeps Remove
+Background's files across releases and drops another release's folder`,
     `never caches the host's fallback page in place of a converter piece`, `answers the
 converter's other files from the cache when the host answers with an error`, `never
 caches the host's fallback page in place of the converter frame`;
-    (`apps/web/tests/offline-files.test.ts`) `measures and removes the converter and OCR
-caches`; (`apps/web/tests/static-headers.test.ts`) `hashed converter pieces and OCR
-files are cached for a year`; (E2E, `e2e/web/convert-offline.spec.ts`, Chromium) `a doc
+    (`apps/web/tests/offline-files.test.ts`) `measures and removes the converter, OCR and
+cutout caches`; (`apps/web/tests/static-headers.test.ts`) `hashed converter pieces, OCR and
+cutout files are cached for a year`; (E2E, `e2e/web/convert-offline.spec.ts`, Chromium) `a doc
 opens offline after the converter was used once`.
 - **A release removes the previous release's lazy chunks.** A window opened before the
   release still asks for its own hashed files; one it never loaded is gone from the

@@ -39,7 +39,7 @@ function worker(
   fonts = '',
   pictures: string[] = [],
   script = 'sw.js',
-  onUse = { converter: [] as string[], ocr: '' },
+  onUse: { converter: string[]; ocr: string; cutout?: string } = { converter: [], ocr: '' },
 ) {
   const listeners = new Map<string, (event: unknown) => void>()
   const network = vi.fn(async (request: Request | string) => {
@@ -464,10 +464,15 @@ describe('service worker across a release', () => {
   describe('heavy files on use (docs/spec/architecture.md, Heavy files on use)', () => {
     const writer = 'convert/writer.0123456789ab/'
     const ocr = 'pdf/tessdata/abcdef012345/'
+    const cutout = 'cutout/0a1b2c3d4e5f/'
     const release = (
       version: string,
       stores: Map<string, MemoryCache>,
-      onUse = { converter: [writer], ocr },
+      onUse: { converter: string[]; ocr: string; cutout?: string } = {
+        converter: [writer],
+        ocr,
+        cutout,
+      },
     ) =>
       worker(version, ['assets/sheets-NEW2.js'], stores, 'templates/', 'fonts/', [], 'sw.js', onUse)
 
@@ -540,6 +545,28 @@ describe('service worker across a release', () => {
       }).activate()
       expect(stores.get('gladoffice-ocr')?.entries.size).toBe(0)
       expect(stores.get('gladoffice-convert')?.entries.size).toBe(0)
+    })
+
+    it("keeps Remove Background's files across releases and drops another release's folder", async () => {
+      const stores = new Map<string, MemoryCache>()
+      const next = release('v2', stores)
+      await next.activate()
+      const model = `${SCOPE}${cutout}u2netp_fp16.onnx`
+      expect(await next.get(`${cutout}u2netp_fp16.onnx`)).toBe(`network ${model}`)
+      expect(stores.get('gladoffice-cutout')?.entries.has(model)).toBe(true)
+      // stored once: offline it answers without a request
+      next.network.mockClear()
+      expect(await next.get(`${cutout}u2netp_fp16.onnx`)).toBe(`network ${model}`)
+      expect(next.network).not.toHaveBeenCalled()
+      // the same files in a new release stay; a new folder drops the old one
+      await release('v3', stores).activate()
+      expect(stores.get('gladoffice-cutout')?.entries.has(model)).toBe(true)
+      await release('v4', stores, {
+        converter: [writer],
+        ocr,
+        cutout: 'cutout/ffffffffffff/',
+      }).activate()
+      expect(stores.get('gladoffice-cutout')?.entries.size).toBe(0)
     })
 
     it("answers the converter's other files from the cache when the host answers with an error", async () => {

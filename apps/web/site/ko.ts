@@ -90,6 +90,7 @@ export default {
   builtOnCode: 'CodeMirror, marked, KaTeX 및 Mermaid(Code & Text);',
   builtOnMusic: 'VexFlow 및 tonal(Music);',
   builtOnLayout: 'Pretext, opentype.js, HarfBuzz 및 Mediabunny(레이아웃, 글꼴, 동영상);',
+  builtOnPictures: 'ONNX Runtime 및 U²-Net(이미지 배경 제거);',
   enginesText: '각 라이선스와 크레딧은 {notices}에 있으며, 기타 감사의 글은 {notice}에 있습니다.',
   mtxText:
     'MicroType Express(MTX) 디코더는 MPL-2.0을 따릅니다. 소스 코드는 저장소의 {mtx}에 있습니다.',

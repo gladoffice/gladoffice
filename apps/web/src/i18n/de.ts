@@ -299,7 +299,8 @@ export default {
   footerLicenses: 'Lizenzen',
   footerStyles: 'Stile',
   opensInNewTab: 'öffnet sich in einem neuen Tab',
-  offlineFiles: 'Offline-Dateien für ältere Formate und Texterkennung: {size}',
+  offlineFiles:
+    'Offline-Dateien für ältere Formate, Texterkennung und Hintergrundentfernung: {size}',
   removeOfflineFiles: 'Entfernen',
   installApp: 'App installieren',
   installTitle: 'GladOffice installieren',

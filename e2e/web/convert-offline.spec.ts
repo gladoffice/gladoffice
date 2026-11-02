@@ -86,7 +86,7 @@ test('a doc opens offline after the converter was used once', async ({
   await page.keyboard.press('Enter')
   const about = page.getByRole('dialog', { name: 'About GladOffice' })
   await expect(about.locator('#about-offline')).toContainText(
-    /^Offline files for older formats and text recognition: [\d.,]+\s?MB/,
+    /^Offline files for older formats, text recognition and background removal: [\d.,]+\s?MB/,
   )
   await about.getByRole('button', { name: 'Remove' }).click()
   await expect(about.locator('#about-offline')).toHaveCount(0)

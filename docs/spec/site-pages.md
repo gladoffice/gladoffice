@@ -189,8 +189,8 @@ recipes were analysed from references kept outside the repository. Thank the sco
 sources (OpenScore, PDMX, Mutopia and those in NOTICE). Exported MP3, WAV, FLAC, M4A,
 PDF/PNG/SVG scores and videos fall under the additional permission.
 
-Credits name GenOffice (Apache-2.0, Genspark), PDFium, PDF.js, HarfBuzz, QuickJS and
-Tesseract. The PDF and design editors are GladOffice code (Apache-2.0), with no separate
+Credits name GenOffice (Apache-2.0, Genspark), PDFium, PDF.js, HarfBuzz, QuickJS,
+Tesseract, and ONNX Runtime and U²-Net (Remove Background, editors.md). The PDF and design editors are GladOffice code (Apache-2.0), with no separate
 internal-project attribution in public notices, READMEs or generated licence files. Links
 lead to `licenses/LICENSE`, `licenses/NOTICE` and `licenses/THIRD-PARTY-NOTICES.txt`.
 Source offers link to the MPL-2.0 MTX decoder's `packages/pptx-engine/src/vendor/mtx`

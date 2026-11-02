@@ -8,6 +8,18 @@
         "sha256": "69bc45dc42b9acb96a69823adbc6ae538374e3c0bde169b855b32c48eaaef52f"
       }
     ],
+    "onnxruntime-web@1.31.1": [
+      {
+        "file": "licenses/onnxruntime-LICENSE.txt",
+        "source": "https://github.com/microsoft/onnxruntime/blob/v1.31.1/LICENSE (commit 6af1a932e2286d5c58166085d24c68783033edee)",
+        "sha256": "2f07c72751aed99790b8a4869cf2311df85a860b22ded05fa22803587a48922c"
+      },
+      {
+        "file": "licenses/onnxruntime-ThirdPartyNotices.txt",
+        "source": "https://github.com/microsoft/onnxruntime/blob/v1.31.1/ThirdPartyNotices.txt (commit 6af1a932e2286d5c58166085d24c68783033edee)",
+        "sha256": "143764b952fdb1a7c69ce653bfba74a7744d6a8a573bfb73e235fba356c83de3"
+      }
+    ],
     "harfbuzzjs@1.5.0": [
       {
         "file": "licenses/harfbuzz-COPYING.txt",

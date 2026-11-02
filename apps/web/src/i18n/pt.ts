@@ -296,7 +296,8 @@ export default {
   footerLicenses: 'Licenças',
   footerStyles: 'Estilos',
   opensInNewTab: 'abre em uma nova aba',
-  offlineFiles: 'Arquivos offline para formatos antigos e reconhecimento de texto: {size}',
+  offlineFiles:
+    'Arquivos offline para formatos antigos, reconhecimento de texto e remoção de plano de fundo: {size}',
   removeOfflineFiles: 'Remover',
   installApp: 'Instalar aplicativo',
   installTitle: 'Instalar GladOffice',

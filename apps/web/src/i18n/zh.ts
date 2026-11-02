@@ -269,7 +269,7 @@ export default {
   footerLicenses: '许可证',
   footerStyles: '风格',
   opensInNewTab: '在新标签页中打开',
-  offlineFiles: '旧版格式和文字识别所需的离线文件：{size}',
+  offlineFiles: '旧版格式、文字识别和删除背景所需的离线文件：{size}',
   removeOfflineFiles: '删除',
   installApp: '安装应用',
   installTitle: '安装GladOffice',

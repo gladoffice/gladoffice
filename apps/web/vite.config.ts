@@ -41,6 +41,7 @@ import { siteMeta } from './config/site-meta'
 import { translationsPlugin } from '../../packages/templates/scripts/build-translations.mjs'
 // The PDF editor brings its own Tailwind and engine resolution.
 import { gladofficePdf, pdfResolve, tessdataFolder } from '../pdf/vite.gladoffice'
+import { cutoutDevFiles, cutoutFolder, writeCutoutFiles } from '../../packages/cutout/files'
 
 const require = createRequire(import.meta.url)
 const browserBuffer = require.resolve('buffer/')
@@ -553,6 +554,7 @@ function staticOutput(): Plugin {
           output: string
           dist: string
           fonts?: string
+          cutout?: boolean
         }): unknown
       }
       const noticeGraphPath = resolve(outDir, '.gladoffice-notice-graph.json')
@@ -567,6 +569,8 @@ function staticOutput(): Plugin {
         dist: outDir,
         // every hosted font is served, from the font site or dist/fonts/
         fonts: hostedFonts,
+        // Remove Background's runtime and model, written after the notices
+        cutout: true,
       })
       rmSync(noticeGraphPath)
       const styleSite = resolve(outDir, 'styles') + sep
@@ -615,6 +619,7 @@ function staticOutput(): Plugin {
           {
             converter: converterFolders(process.env.GLADOFFICE_CONVERT_DIR),
             ocr: tessdataFolder(),
+            cutout: cutoutFolder(),
           },
         ),
       )
@@ -682,6 +687,9 @@ function staticOutput(): Plugin {
         const count = writeFontFiles(hostedFonts, resolve(outDir, ownFonts))
         console.log(`Fonts: ${count} files in ${resolve(outDir, ownFonts)}`)
       }
+      // Remove Background's model and runtime, loaded on first use: written last for the
+      // same reasons (packages/cutout/files.ts; docs/spec/architecture.md, Heavy files on use).
+      console.log(`Cutout: ${writeCutoutFiles(outDir)} files in ${resolve(outDir, cutoutFolder())}`)
       // The office-format converter (tools/lo-wasm/package.mjs output), when given: written
       // last, in packed pieces under the host's file limit (config/convert-files.ts), so
       // it is not precached, not hashed into the build version and not measured (hundreds
@@ -709,6 +717,7 @@ export default defineConfig(({ command }) => ({
     translationsPlugin(),
     svelte(),
     ...gladofficePdf(),
+    cutoutDevFiles(),
     mediabunnyWithoutNode(),
     webBoundary(),
     precomputedCjkRegex(),
@@ -752,6 +761,8 @@ export default defineConfig(({ command }) => ({
     'import.meta.env.GLADOFFICE_VERSION': JSON.stringify(buildVersion(repoRoot)),
     // the OCR language files' content-named folder (apps/pdf/vite.gladoffice.ts)
     'import.meta.env.GLADOFFICE_TESSDATA': JSON.stringify(tessdataFolder()),
+    // Remove Background's model and runtime folder (packages/cutout/files.ts)
+    'import.meta.env.GLADOFFICE_CUTOUT': JSON.stringify(cutoutFolder()),
     'import.meta.env.GLADOFFICE_SITE_LANGS': JSON.stringify(siteLangs()),
   },
   esbuild: { jsx: 'automatic' },

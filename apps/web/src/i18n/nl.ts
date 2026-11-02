@@ -296,7 +296,8 @@ export default {
   footerLicenses: 'Licenties',
   footerStyles: 'Stijlen',
   opensInNewTab: 'opent in een nieuw tabblad',
-  offlineFiles: 'Offlinebestanden voor oudere indelingen en tekstherkenning: {size}',
+  offlineFiles:
+    'Offlinebestanden voor oudere indelingen, tekstherkenning en het verwijderen van achtergronden: {size}',
   removeOfflineFiles: 'Verwijderen',
   installApp: 'App installeren',
   installTitle: 'GladOffice installeren',

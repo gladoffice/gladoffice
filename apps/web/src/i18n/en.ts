@@ -287,7 +287,7 @@ export const en = {
   footerLicenses: 'Licenses',
   footerStyles: 'Styles',
   opensInNewTab: 'opens in a new tab',
-  offlineFiles: 'Offline files for older formats and text recognition: {size}',
+  offlineFiles: 'Offline files for older formats, text recognition and background removal: {size}',
   removeOfflineFiles: 'Remove',
   installApp: 'Install app',
   installTitle: 'Install GladOffice',

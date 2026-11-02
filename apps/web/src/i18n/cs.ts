@@ -293,7 +293,8 @@ export default {
   footerLicenses: 'Licence',
   footerStyles: 'Styly',
   opensInNewTab: 'otevře se na nové kartě',
-  offlineFiles: 'Offline soubory pro starší formáty a rozpoznávání textu: {size}',
+  offlineFiles:
+    'Offline soubory pro starší formáty, rozpoznávání textu a odstraňování pozadí: {size}',
   removeOfflineFiles: 'Odstranit',
   installApp: 'Nainstalovat aplikaci',
   installTitle: 'Nainstalovat GladOffice',

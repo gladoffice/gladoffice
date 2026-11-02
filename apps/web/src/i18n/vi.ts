@@ -290,7 +290,7 @@ export default {
   footerLicenses: 'Giấy phép',
   footerStyles: 'Phong cách',
   opensInNewTab: 'mở trong thẻ mới',
-  offlineFiles: 'Tệp ngoại tuyến cho định dạng cũ và nhận dạng văn bản: {size}',
+  offlineFiles: 'Tệp ngoại tuyến cho định dạng cũ, nhận dạng văn bản và xóa nền: {size}',
   removeOfflineFiles: 'Xóa',
   installApp: 'Cài đặt ứng dụng',
   installTitle: 'Cài đặt GladOffice',

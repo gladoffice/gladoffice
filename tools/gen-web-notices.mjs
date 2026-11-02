@@ -267,6 +267,9 @@ export function generateWebNotices({
   // the GladOffice font files the build serves outside dist (the font site, or the
   // dist/fonts/ folder written after the notices; docs/spec/architecture.md, Fonts site)
   fonts,
+  // Remove Background's runtime and model, written into cutout/ after the notices
+  // (packages/cutout/files.ts; docs/spec/architecture.md, Heavy files on use)
+  cutout = false,
 }) {
   root = resolve(root)
   dist = resolve(dist)
@@ -292,6 +295,10 @@ export function generateWebNotices({
     const directory = join(root, 'node_modules/harfbuzzjs')
     packages.push({ directory, pkg: json(join(directory, 'package.json')) })
   }
+  if (cutout && !packages.some(({ pkg }) => pkg.name === 'onnxruntime-web')) {
+    const directory = join(root, 'node_modules/onnxruntime-web')
+    packages.push({ directory, pkg: json(join(directory, 'package.json')) })
+  }
   for (const { directory, pkg } of packages) {
     const supplements = versionedSupplement(pkg.name, pkg.version)
     // A nested dependency's LICENSE cannot stand in for the containing npm
@@ -299,6 +306,17 @@ export function generateWebNotices({
     requireLicense(`npm: ${pkg.name}@${pkg.version}`, [...textsAt(directory), ...supplements])
     const texts = [...textsAt(directory, true), ...supplements]
     add(`npm: ${pkg.name}@${pkg.version}`, spdx(pkg), repository(pkg), texts)
+  }
+
+  if (cutout) {
+    const assets = join(root, 'packages/cutout/assets')
+    add(
+      'Model: U²-Net small (u2netp), fp16 (Remove Background)',
+      'Apache-2.0 (weights); MIT (ONNX export, rembg)',
+      'https://github.com/xuebinqin/U-2-Net',
+      textsAt(assets),
+      'U-2-Net weights by Xuebin Qin et al. (Apache-2.0), in the ONNX export published with rembg (MIT); converted to fp16 weights by GladOffice (ASSET-MODIFICATIONS.md).',
+    )
   }
 
   // PDF.js copies CMaps, standard fonts and codec binaries, each with its own

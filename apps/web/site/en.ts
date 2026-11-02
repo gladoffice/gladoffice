@@ -91,6 +91,7 @@ export const en = {
   builtOnCode: 'CodeMirror, marked, KaTeX and Mermaid (Code & Text);',
   builtOnMusic: 'VexFlow and tonal (Music);',
   builtOnLayout: 'Pretext, opentype.js, HarfBuzz and Mediabunny (layout, fonts and video);',
+  builtOnPictures: 'ONNX Runtime and U²-Net (removing picture backgrounds);',
   enginesText:
     'Their licences and credits are in {notices}; further acknowledgements are in {notice}.',
   mtxText:

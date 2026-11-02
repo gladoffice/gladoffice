@@ -299,7 +299,7 @@ export default {
   footerStyles: 'Styles',
   opensInNewTab: 's’ouvre dans un nouvel onglet',
   offlineFiles:
-    'Fichiers hors ligne pour les anciens formats et la reconnaissance de texte : {size}',
+    'Fichiers hors ligne pour les anciens formats, la reconnaissance de texte et la suppression d’arrière-plan : {size}',
   removeOfflineFiles: 'Supprimer',
   installApp: 'Installer l’application',
   installTitle: 'Installer GladOffice',
