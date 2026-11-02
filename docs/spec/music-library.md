@@ -626,6 +626,39 @@ Acceptance (`packages/music-library/tests/reorchestrate.test.ts`):
 - `re-orchestration balances transient-heavy solo piano using only track gains`
 - `the catalogue matches every score and re-orchestrated tracks fit their ranges`
 
+### Track names after re-orchestration
+
+Owner decision, 2026-11-02: the generator named its tracks for the eleven synth
+stand-ins, and re-orchestration gave many of them a real instrument, so 8 tracks named
+"Low strings" play finger bass and 11 named "Felt kick" a cajón. A track whose name
+mentions an instrument or sound its preset is not is renamed;
+`nameTracksByInstrument` (`scripts/instrument-names.ts`) decides it from the name and
+the preset alone. Each instrument word ("strings", "kick", "electric piano", "bell",
+"organ", "reed", "synth", a regional instrument the registry lacks such as "bouzouki"
+or "bodhrán") lists the presets that play it: "strings" are bowed, plucked or struck
+strings, never an electric or synth bass, a choir or a wind; "bell" is a bell, a
+glockenspiel, a celesta, a music box, a vibraphone, a triangle or a gong, never a
+wooden marimba; a regional instrument fits the presets that stand in for it
+(re-orchestration's approximations). A word with "-like" or "-style" names an
+approximation and always fits; a stand-in's track keeps its name. The new name is
+short and one the editor translates (music.md, Tracks in the panel): "Bass" for a bass
+instrument or a part the name calls a bass, else the preset's own label ("Cajón",
+"Congas", "Shaker", "Choir", "Marimba", "Electric piano", "String section"), "Guitar"
+for the guitars, "Kick", "Snare" and "Hat" for the acoustic kit. Tracks renamed alike in
+one piece are numbered in track order ("Piano 1", "Piano 2"), from 2 when a kept track
+already has the name. Notes, instruments, mix and every other name stay; a second pass
+changes nothing. The re-orchestration runner applies it to every piece it writes, so a
+new run keeps the names consistent; `bun scripts/track-names.ts --write` applies it
+to the library and writes `packages/music-library/TRACK-NAMES.md`, every rename with its
+old and new name and the words its preset does not play. The 2026-11-02 pass renamed
+1,151 tracks in 687 pieces; each renamed piece's score and arranged output are
+identical apart from the names.
+
+Acceptance (`packages/music-library/tests/instrument-names.test.ts`):
+
+- `a track is renamed when its name mentions an instrument its preset is not`
+- `every re-orchestrated library track name fits its instrument, and only names changed (owner, 2026-11-02)`
+
 ## Re-balance for the compressed master
 
 Owner decision, 2026-10-25: the master's gentle compressor ([music.md](music.md) → Master

@@ -13,7 +13,7 @@ import type {
   TrackRole,
 } from '@gladoffice/music-core'
 import type { Params } from '@gladoffice/i18n'
-import { translate, type MusicKey, type MusicStrings } from './strings'
+import { en, translate, type MusicKey, type MusicStrings } from './strings'
 
 /** Major keys around the circle of fifths, then minor keys. */
 const TONICS_MAJOR = ['C', 'G', 'D', 'A', 'E', 'B', 'F#', 'Db', 'Ab', 'Eb', 'Bb', 'F']
@@ -107,6 +107,61 @@ const PART_NAMES: Record<string, MusicKey> = {
   'Left hand': 'part_leftHand',
   Pedal: 'part_pedal',
 }
+/**
+ * The instrument names library tracks are renamed to after re-orchestration (music-library.md,
+ * Track names after re-orchestration): each is its preset's English label, shown as that label.
+ */
+const INSTRUMENT_NAMES: Record<string, MusicKey> = Object.fromEntries(
+  (
+    [
+      'epiano',
+      'musicBox',
+      'vibraphone',
+      'marimba',
+      'steelpan',
+      'accordion',
+      'bandoneon',
+      'banjo',
+      'mandolin',
+      'ukulele',
+      'oud',
+      'kora',
+      'charango',
+      'sitar',
+      'koto',
+      'guzheng',
+      'pipa',
+      'stringSection',
+      'erhu',
+      'fiddle',
+      'dizi',
+      'shakuhachi',
+      'quena',
+      'ney',
+      'saxophone',
+      'harmonica',
+      'brassSection',
+      'bagpipe',
+      'sawLead',
+      'supersaw',
+      'choir',
+      'clap',
+      'shaker',
+      'toms',
+      'crash',
+      'ride',
+      'cowbell',
+      'woodblock',
+      'congas',
+      'bongos',
+      'djembe',
+      'cajon',
+      'tabla',
+      'taiko',
+      'gong',
+    ] as const
+  ).map((preset) => [en[`preset_${preset}`], `preset_${preset}` as MusicKey]),
+)
 /** A part's staff: "Harp right hand", "Primo left hand", "Organ pedal". */
 const STAVES: Record<string, MusicKey> = {
   'right hand': 'part_ofRightHand',
@@ -120,7 +175,7 @@ function partName(name: string, track: Track, strings: MusicStrings): string | u
   // "Bass" is the bass line of a new score, or a bass voice on a choir
   if (name === 'Bass')
     return translate(strings, track.instrument.preset === 'choir' ? 'part_bassVoice' : 'track_bass')
-  const key = DEFAULT_NAMES[name] ?? PART_NAMES[name]
+  const key = DEFAULT_NAMES[name] ?? PART_NAMES[name] ?? INSTRUMENT_NAMES[name]
   if (key) return translate(strings, key)
   const numbered = NUMBERED.exec(name)
   if (numbered) {
