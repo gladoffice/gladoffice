@@ -1234,15 +1234,15 @@ they still do not fit does the panel scroll sideways.
 
 **Home** holds the most common actions:
 
-| Group       | Commands                                                                                                                           |
-| ----------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| Browse      | Hand, Select, Zoom (one menu: Zoom in, Zoom out, Fit width, Fit page, Actual size, then the zoom steps)                                 |
-| Markup      | Highlight, Comment (a comment pinned to the page; was "Note"), Pen (freehand drawing)                                              |
-| Fill & sign | Fill (the first form field when the PDF has fields, else a text box to type on the page), Sign (the quick signature)                |
-| Pages       | Insert (the Add files dialog), Rotate (menu), Delete                                                                               |
-| Create      | Combine files (the Add files dialog making a new PDF)                                                                              |
-| Export      | Compress, To Word                                                                                                                  |
-| Search      | Search (was "Find": the search bar)                                                                                                |
+| Group       | Commands                                                                                                             |
+| ----------- | -------------------------------------------------------------------------------------------------------------------- |
+| Browse      | Hand, Select, Zoom (one menu: Zoom in, Zoom out, Fit width, Fit page, Actual size, then the zoom steps)              |
+| Markup      | Highlight, Comment (a comment pinned to the page; was "Note"), Pen (freehand drawing)                                |
+| Fill & sign | Fill (the first form field when the PDF has fields, else a text box to type on the page), Sign (the quick signature) |
+| Pages       | Insert (the Add files dialog), Rotate (menu), Delete                                                                 |
+| Create      | Combine files (the Add files dialog making a new PDF)                                                                |
+| Export      | Compress, To Word                                                                                                    |
+| Search      | Search (was "Find": the search bar)                                                                                  |
 
 Edit and Type Text are not on Home (both are on the Edit tab). Facing pages and night
 display move to the status bar, next to zoom; the status bar also has previous page,
@@ -2269,7 +2269,7 @@ and apps, at every breakpoint's preview width (`utils/ungroup.ts`).
   first child. The group's link goes to children without one.
 - **Undo** restores the group exactly, in one step.
 - **The ungroup sweep** (`utils/ungroup-sweep.test.ts`, run with `UNGROUP_SWEEP=<file of
-  template ids>`) ungroups every group of every page of real templates through the
+template ids>`) ungroups every group of every page of real templates through the
   editor's command, alone, and compares the drawn pages and the Undo.
 
 Acceptance (`utils/ungroup.test.ts`): `ungrouping a turned group keeps each child where it
@@ -3374,7 +3374,7 @@ a picture fill keeps its colours`, `the colour map written out is what the expor
 the same every time, and is dropped when the sets change`, `a .glad file keeps a colour map
 of #rrggbb pairs and drops the rest`, `a neutral colour outside the roles follows the lightness
 curve and a vivid one stays`, `a text that met AA in the shown set meets it in the other`,
-`a gradient stays on one side and the text on it reads against every stop`, `a .glad file keeps its scheme, drops a malformed one and opens without one`. (`packages/artboard/src/export/html/scheme.test.ts`): `a website export
+  `a gradient stays on one side and the text on it reads against every stop`, `a .glad file keeps its scheme, drops a malformed one and opens without one`. (`packages/artboard/src/export/html/scheme.test.ts`): `a website export
 writes role colours as variables with both sets`, `the dark set applies by
 prefers-color-scheme and by data-theme, and a light choice wins over a dark system`, `SVG
 paint attributes become styles that use the variables`, `colours not tied to a role follow
@@ -4792,14 +4792,14 @@ line sits in the gap between the children the pointer falls between`, `a row's i
 line spans the row's height`, `a wrapping row picks the line under the pointer`, `a
 right-to-left row counts from the right`, `hidden, absolute and dragged children are
 skipped`, `before the first and after the last child the line sits half a gap outside`;
-(`components/responsive/ops.test.ts`) `dropping at an index reorders at desktop and writes
+  (`components/responsive/ops.test.ts`) `dropping at an index reorders at desktop and writes
 order at a breakpoint`, `a drop on its own place changes nothing`, `ignoring auto layout
 places the child absolute at the drop point`, `moving out of a frame goes into the parent's
 flow or absolute at the drop point`; (`components/responsive/frame.test.ts`) `the ground is
 the one absolute shape or picture covering the frame behind the flow`, `no ground when
 none or two cover the frame`, `corner radius is written as rect or rounded-rect`,
-`editing the ground through the frame writes the ground in one step`; E2E
-(`e2e/web/layout-frames.spec.ts`, Chromium): `dragging a card to the first place in a row
+  `editing the ground through the frame writes the ground in one step`; E2E
+  (`e2e/web/layout-frames.spec.ts`, Chromium): `dragging a card to the first place in a row
 shows the insertion line and reorders`, `a layout frame's background is edited through the
 frame`, `remove auto layout keeps every child in place`, `editing text in a layout frame
 grows the frame as you type`.

@@ -92,9 +92,7 @@ export async function mountEditor(
     const sources = context.sources;
     made = sources?.length ? await addFilesActions.fromFiles(sources) : null;
     if (made) context.onTitle(made.name);
-    await openFile(
-      made ?? { name: i18next.t('app.untitled'), bytes: await createBlankDocument() },
-    );
+    await openFile(made ?? { name: i18next.t('app.untitled'), bytes: await createBlankDocument() });
   }
 
   const onNewShortcut = (event: KeyboardEvent) => {
@@ -246,8 +244,7 @@ export async function mountEditor(
         const now = documentStore.getState();
         now.setFile({ name: file.name, bytes: receipt.bytes });
         now.setDirty(false);
-        if (dropsEditorHistory)
-          uiStore.getState().toast('info', i18next.t('app.signedSaveUndo'));
+        if (dropsEditorHistory) uiStore.getState().toast('info', i18next.t('app.signedSaveUndo'));
       })
       .catch(() => {
         // The external save succeeded; stale local adoption must preserve current edits.

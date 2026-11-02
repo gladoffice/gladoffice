@@ -49,8 +49,14 @@ export function rotateEntries(): ActionMenuEntry[] {
       onSelect: () => void pageActions.rotate(targetPages(), 1),
       testId: 'rotate-right',
     },
-    { label: t('layout.menu.rotateLeft'), onSelect: () => void pageActions.rotate(targetPages(), -1) },
-    { label: t('layout.menu.rotate180'), onSelect: () => void pageActions.rotate(targetPages(), 2) },
+    {
+      label: t('layout.menu.rotateLeft'),
+      onSelect: () => void pageActions.rotate(targetPages(), -1),
+    },
+    {
+      label: t('layout.menu.rotate180'),
+      onSelect: () => void pageActions.rotate(targetPages(), 2),
+    },
     'separator',
     {
       label: t('layout.menu.rotateAllRight'),

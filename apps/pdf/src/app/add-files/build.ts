@@ -145,7 +145,11 @@ export async function preparePieces(
   for (const entry of entries) {
     run.signal?.throwIfAborted();
     if (entry.type === 'blank') {
-      pieces.push({ type: 'blank', count: entry.count, size: blankSize(entry.size, run.currentPage) });
+      pieces.push({
+        type: 'blank',
+        count: entry.count,
+        size: blankSize(entry.size, run.currentPage),
+      });
       continue;
     }
     run.onFile?.(entry.name, files.indexOf(entry) + 1, files.length);
@@ -187,7 +191,11 @@ export async function preparePieces(
 }
 
 /** Put the pieces into `doc` from page `at` on; returns the number of pages added. */
-export async function insertPieces(doc: PdfDocument, pieces: readonly Piece[], at: number): Promise<number> {
+export async function insertPieces(
+  doc: PdfDocument,
+  pieces: readonly Piece[],
+  at: number,
+): Promise<number> {
   let index = at;
   for (const piece of pieces) {
     if (piece.type === 'blank') {

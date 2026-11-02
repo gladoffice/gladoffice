@@ -39,7 +39,9 @@ it('PDF scanned document offers OCR in a bar that can be closed', async () => {
 it('PDF with text or without pictures shows no scanned bar', async () => {
   renderSvelte(ScannedBar, {});
   for (const kind of ['text', 'blank'] as const) {
-    await documentStore.getState().openBytes({ name: `${kind}.pdf`, bytes: await makeFixture(kind) });
+    await documentStore
+      .getState()
+      .openBytes({ name: `${kind}.pdf`, bytes: await makeFixture(kind) });
     flushSync();
     expect(screen.queryByTestId('scanned-bar')).toBeNull();
   }

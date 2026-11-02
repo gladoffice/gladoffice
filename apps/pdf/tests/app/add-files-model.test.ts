@@ -116,7 +116,9 @@ describe('PDF add-files model', () => {
     expect(totalPages(entries)).toBe(5);
     expect(totalPages(addFiles(entries, [file('x.docx')]).entries)).toBeNull();
     const pdf = addFiles([], [file('a.pdf')]).entries;
-    expect(totalPages(updateEntry<FileEntry>(pdf, pdf[0]!.id, { pageCount: 6, range: '2-4' }))).toBe(3);
+    expect(
+      totalPages(updateEntry<FileEntry>(pdf, pdf[0]!.id, { pageCount: 6, range: '2-4' })),
+    ).toBe(3);
   });
 
   it('PDF add-files model resolves insert positions', () => {

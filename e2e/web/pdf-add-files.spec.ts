@@ -32,8 +32,16 @@ test('PDF creates a two-page PDF from two pictures in a new tab', async ({ page 
   await (
     await chooser
   ).setFiles([
-    { name: 'wide.png', mimeType: 'image/png', buffer: Buffer.from(await solidPng(200, 100, [255, 0, 0])) },
-    { name: 'tall.png', mimeType: 'image/png', buffer: Buffer.from(await solidPng(100, 300, [0, 0, 255])) },
+    {
+      name: 'wide.png',
+      mimeType: 'image/png',
+      buffer: Buffer.from(await solidPng(200, 100, [255, 0, 0])),
+    },
+    {
+      name: 'tall.png',
+      mimeType: 'image/png',
+      buffer: Buffer.from(await solidPng(100, 300, [0, 0, 255])),
+    },
   ])
   await expect(dialog.getByTestId('add-files-row')).toHaveCount(2)
   await expect(dialog.getByTestId('add-files-total')).toHaveText('2 pages in all')
@@ -79,12 +87,10 @@ test("PDF inserts a Word document's pages after page 1", async ({ page }, info) 
 })
 
 async function verticalOverflow(frame: FrameLocator) {
-  return frame
-    .getByTestId('ribbon-panel')
-    .evaluate((panel) => ({
-      overflowY: getComputedStyle(panel).overflowY,
-      fits: panel.scrollHeight <= panel.clientHeight,
-    }))
+  return frame.getByTestId('ribbon-panel').evaluate((panel) => ({
+    overflowY: getComputedStyle(panel).overflowY,
+    fits: panel.scrollHeight <= panel.clientHeight,
+  }))
 }
 
 test('PDF ribbon has no vertical scrollbar at 1280, 1024 and 768 px', async ({ page }) => {
@@ -128,9 +134,9 @@ test('PDF tabs that do not fit go into the overflow menu at 390 px', async ({ pa
   const overflow = await verticalOverflow(frame)
   expect(overflow).toEqual({ overflowY: 'hidden', fits: true })
   // the page itself never scrolls sideways
-  expect(
-    await frame.locator('html').evaluate((html) => html.scrollWidth <= html.clientWidth),
-  ).toBe(true)
+  expect(await frame.locator('html').evaluate((html) => html.scrollWidth <= html.clientWidth)).toBe(
+    true,
+  )
 })
 
 test('PDF Edit tab is shown on open', async ({ page }) => {

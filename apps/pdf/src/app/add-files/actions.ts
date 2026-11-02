@@ -23,7 +23,10 @@ import {
 } from './model';
 
 /** Convert under the busy bar, with Cancel and "Converting name (2 of 5)". */
-async function prepare(entries: readonly Entry[], options: AddFilesOptions): Promise<Piece[] | null> {
+async function prepare(
+  entries: readonly Entry[],
+  options: AddFilesOptions,
+): Promise<Piece[] | null> {
   const ui = uiStore.getState();
   if (ui.busy) return null;
   const controller = new AbortController();
@@ -75,7 +78,9 @@ export const addFilesActions = {
   },
 
   /** Files dropped on Home's PDF card: the new tab's document, with the default options. */
-  async fromFiles(files: readonly OpenedFile[]): Promise<{ name: string; bytes: Uint8Array } | null> {
+  async fromFiles(
+    files: readonly OpenedFile[],
+  ): Promise<{ name: string; bytes: Uint8Array } | null> {
     const { entries, skipped } = addFiles([], files);
     if (skipped.length)
       uiStore.getState().toast('error', t('addFiles.skipped', { names: skipped.join(', ') }));

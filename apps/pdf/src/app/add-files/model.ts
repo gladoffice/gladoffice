@@ -104,11 +104,7 @@ export function addFiles(
   return { entries: [...entries, ...added], skipped };
 }
 
-export function addBlank(
-  entries: readonly Entry[],
-  count = 1,
-  size: BlankSize = 'a4',
-): Entry[] {
+export function addBlank(entries: readonly Entry[], count = 1, size: BlankSize = 'a4'): Entry[] {
   return [...entries, { id: nextId(), type: 'blank', count: clampCount(count), size }];
 }
 
@@ -177,9 +173,7 @@ export function kindsIn(entries: readonly Entry[]): Set<SourceKind> {
 export function canSubmit(entries: readonly Entry[]): boolean {
   return (
     entries.length > 0 &&
-    entries.every(
-      (entry) => rangeError(entry) === null && !(entry.type === 'file' && entry.locked),
-    )
+    entries.every((entry) => rangeError(entry) === null && !(entry.type === 'file' && entry.locked))
   );
 }
 

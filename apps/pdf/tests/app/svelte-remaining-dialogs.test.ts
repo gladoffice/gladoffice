@@ -96,7 +96,9 @@ it('PDF Add files dialog inserts blank pages and chosen file pages with undo', a
   await waitFor(() => expect(screen.getByText('PDF · 2 pages')).toBeInTheDocument());
   expect(screen.getByTestId('add-files-skipped')).toHaveTextContent('notes.zip');
   input(screen.getByTestId('add-files-range'), '5');
-  expect(screen.getByRole('alert')).toHaveTextContent(i18next.t('addFiles.rangeOutside', { count: 2 }));
+  expect(screen.getByRole('alert')).toHaveTextContent(
+    i18next.t('addFiles.rangeOutside', { count: 2 }),
+  );
   expect(screen.getByTestId('add-files-submit')).toBeDisabled();
   input(screen.getByTestId('add-files-range'), '2');
   click(screen.getByTestId('add-files-start'));
@@ -109,9 +111,7 @@ it('PDF Add files dialog inserts blank pages and chosen file pages with undo', a
 });
 
 it('PDF compare dialog reports real page differences and switches previews', async () => {
-  await documentStore
-    .getState()
-    .openBytes({ name: 'text.pdf', bytes: await makeFixture('text') });
+  await documentStore.getState().openBytes({ name: 'text.pdf', bytes: await makeFixture('text') });
   openFiles.mockResolvedValue([{ name: 'blank.pdf', bytes: await makeFixture('blank') }]);
   const close = setup(CompareDialog);
   click(screen.getByRole('button', { name: i18next.t('compare.choose') }));

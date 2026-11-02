@@ -5,7 +5,13 @@ import { encryptFixture, makeFixture } from '../engine/helpers/fixtures';
 import { initI18n } from '@/app/i18n';
 import { addFilesActions } from '@/app/add-files/actions';
 import { buildPdf, preparePieces } from '@/app/add-files/build';
-import { addBlank, addFiles, DEFAULT_OPTIONS, updateEntry, type FileEntry } from '@/app/add-files/model';
+import {
+  addBlank,
+  addFiles,
+  DEFAULT_OPTIONS,
+  updateEntry,
+  type FileEntry,
+} from '@/app/add-files/model';
 import { documentStore } from '@/app/stores/documentStore';
 import { historyStore } from '@/app/stores/historyStore';
 import { uiStore } from '@/app/stores/uiStore';
