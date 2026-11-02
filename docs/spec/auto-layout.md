@@ -90,7 +90,7 @@ export interface AutoLayout {
 - **Right-to-left pages mirror every inline-direction spacing** (owner, 2026-11-02): a
   padding's and a margin's `l` is its inline start and `r` its inline end, so on a
   right-to-left page `l` is the right side, everywhere the layout is drawn: the engine
-  (`resolveLayout`), the CSS export, the canvas's drop targets, the converter (which measures
+  (`resolveLayout`), the CSS export, the canvas's drop targets, Ungroup (the margins that keep the children in the group's slot), the converter (which measures
   insets as drawn and stores them as start and end) and the layout panel (whose Left and Right
   fields edit the sides as seen). A website designed left to right therefore reads as its
   mirror image in Arabic or Hebrew: the start gutter the design gives its brand and headings
