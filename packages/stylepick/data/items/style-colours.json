@@ -2798,14 +2798,14 @@
   "suits": {},
   "values": {
    "light": {
-    "ground": "#33FF66",
-    "surface": "#33EE60",
+    "ground": "#EFFAF0",
+    "surface": "#DFF1E0",
     "text": "#0C0F0C",
-    "muted": "#2B6F32",
+    "muted": "#5E6E5F",
     "primary": "#1E8F3E",
     "accent": "#FFB000",
     "accent2": "#AF7A1A",
-    "line": "#33CE55"
+    "line": "#C1D9C2"
    },
    "dark": {
     "ground": "#0C0F0C",
@@ -2948,14 +2948,14 @@
   "suits": {},
   "values": {
    "light": {
-    "ground": "#39FF88",
-    "surface": "#37EE7F",
+    "ground": "#EFFBF1",
+    "surface": "#DDF1E1",
     "text": "#05080A",
-    "muted": "#006387",
+    "muted": "#5D6E60",
     "primary": "#1C7A4A",
     "accent": "#0E2A1E",
     "accent2": "#0C1F17",
-    "line": "#33CC6E"
+    "line": "#BFD9C4"
    },
    "dark": {
     "ground": "#05080A",
@@ -6038,14 +6038,14 @@
   "suits": {},
   "values": {
    "light": {
-    "ground": "#39FF14",
-    "surface": "#38EE18",
+    "ground": "#F0FAEF",
+    "surface": "#E1F1DE",
     "text": "#0B0B12",
-    "muted": "#564DA5",
+    "muted": "#606E5D",
     "primary": "#DE00B9",
     "accent": "#FF2BD6",
     "accent2": "#FF7A00",
-    "line": "#34CD1D"
+    "line": "#C3D8C0"
    },
    "dark": {
     "ground": "#0B0B12",
@@ -27008,14 +27008,14 @@
   "suits": {},
   "values": {
    "light": {
-    "ground": "#FFB800",
-    "surface": "#EBA900",
+    "ground": "#FDF6EA",
+    "surface": "#F6EAD5",
     "text": "#000000",
-    "muted": "#602D3F",
+    "muted": "#726756",
     "primary": "#D80007",
     "accent": "#FF3B30",
     "accent2": "#34C759",
-    "line": "#C48C00"
+    "line": "#DFCFB4"
    },
    "dark": {
     "ground": "#000000",
@@ -30458,14 +30458,14 @@
   "suits": {},
   "values": {
    "light": {
-    "ground": "#7CFF6B",
-    "surface": "#79F269",
+    "ground": "#F0FAEF",
+    "surface": "#E1F1DE",
     "text": "#3A3F3A",
-    "muted": "#4F8B52",
+    "muted": "#606E5D",
     "primary": "#B06E00",
     "accent": "#F2A33A",
     "accent2": "#B98341",
-    "line": "#72DA64"
+    "line": "#C3D8C0"
    },
    "dark": {
     "ground": "#432700",
@@ -31628,14 +31628,14 @@
   "suits": {},
   "values": {
    "light": {
-    "ground": "#00FF00",
-    "surface": "#00EB00",
+    "ground": "#F0FAEF",
+    "surface": "#E0F1DE",
     "text": "#000000",
-    "muted": "#791A42",
+    "muted": "#5F6E5E",
     "primary": "#0000EE",
     "accent": "#551A8B",
     "accent2": "#310C54",
-    "line": "#00C400"
+    "line": "#C3D8C0"
    },
    "dark": {
     "ground": "#000000",
