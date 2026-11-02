@@ -39,6 +39,7 @@
   import { preview } from '../responsive/preview.svelte'
   import { beginFlowMove, flowMove, reordersOnDrag } from './flowMove.svelte'
   import { inAutoLayout } from '../responsive/ops'
+  import { guardMiddlePaste, isEditableTarget } from './middlePaste'
   import {
     IMAGE_DRAG_MIME,
     fillImageFromFile,
@@ -588,6 +589,8 @@
     }
     if (trackTouch(e)) return
     if (e.button === 2) return // context menu handles right clicks
+    // a middle click in text being edited is the browser's (Linux pastes there)
+    if (e.button === 1 && isEditableTarget(e.target)) return
     if (e.button === 1 || (e.button === 0 && spaceDown)) {
       e.preventDefault()
       beginPan(e)
@@ -829,6 +832,7 @@
 <div
   bind:this={node}
   {@attach wheel}
+  {@attach guardMiddlePaste}
   role="application"
   tabindex="-1"
   class="artboard-viewport"
