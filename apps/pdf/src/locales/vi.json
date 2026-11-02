@@ -26,18 +26,12 @@
       "review": "Xem lại",
       "forms": "Biểu mẫu",
       "protect": "Bảo vệ",
-      "layout": "Bố cục trang",
+      "pages": "Trang",
       "edit": "Chỉnh sửa"
     },
     "groups": {
-      "tools": "Công cụ",
-      "zoom": "Thu phóng",
-      "edit": "Chỉnh sửa",
-      "sign": "Ký",
       "create": "Tạo",
       "markup": "Đánh dấu",
-      "find": "Tìm",
-      "toPdf": "Sang PDF",
       "fromPdf": "Từ PDF",
       "ocr": "OCR",
       "extract": "Trích xuất",
@@ -54,34 +48,40 @@
       "decorate": "Đầu trang, chân trang và hình mờ",
       "navigation": "Điều hướng",
       "optimize": "Tối ưu hóa",
-      "formScripts": "Tập lệnh"
+      "formScripts": "Tập lệnh",
+      "browse": "Duyệt",
+      "fillSign": "Điền và ký",
+      "export": "Xuất",
+      "search": "Tìm kiếm",
+      "addRemove": "Thêm và xóa",
+      "adjust": "Điều chỉnh",
+      "layout": "Bố trí"
     },
     "home": {
       "hand": "Bàn tay",
       "select": "Chọn",
+      "zoom": "Thu phóng",
       "zoomIn": "Phóng to",
       "zoomOut": "Thu nhỏ",
       "fitWidth": "Vừa chiều rộng",
       "fitPage": "Vừa trang",
       "actualSize": "Kích thước thực",
-      "edit": "Chỉnh sửa",
-      "editHint": "Chỉnh sửa văn bản và hình ảnh trực tiếp",
-      "typeText": "Nhập văn bản",
-      "quickSign": "QuickSign",
-      "combine": "Kết hợp",
-      "toWord": "Sang Word",
       "highlight": "Đánh dấu nổi bật",
-      "note": "Ghi chú",
-      "find": "Tìm"
+      "comment": "Chú thích",
+      "pen": "Bút",
+      "fill": "Điền",
+      "sign": "Ký",
+      "combine": "Gộp tệp",
+      "toWord": "Sang Word",
+      "search": "Tìm kiếm"
     },
     "convert": {
-      "fromImages": "Từ hình ảnh",
       "toWord": "Sang Word",
       "toExcel": "Sang Excel",
       "toPowerPoint": "Sang PowerPoint",
       "toImages": "Sang hình ảnh",
       "toText": "Sang văn bản",
-      "ocr": "OCR",
+      "ocr": "Recognize text",
       "extractImages": "Trích xuất hình ảnh",
       "extractText": "Trích xuất văn bản"
     },
@@ -90,7 +90,7 @@
       "underline": "Gạch chân",
       "strikeout": "Gạch ngang",
       "squiggly": "Gạch lượn sóng",
-      "note": "Ghi chú dán",
+      "note": "Chú thích",
       "textBox": "Hộp văn bản",
       "callout": "Chú thích",
       "rectangle": "Hình chữ nhật",
@@ -99,10 +99,10 @@
       "arrow": "Mũi tên",
       "polygon": "Đa giác",
       "polyline": "Đường gấp khúc",
-      "pencil": "Bút chì",
+      "pencil": "Bút",
       "eraser": "Tẩy",
       "stamp": "Con dấu",
-      "comments": "Nhận xét",
+      "comments": "Mọi chú thích",
       "stamps": {
         "approved": "Đã phê duyệt",
         "notApproved": "Chưa phê duyệt",
@@ -158,10 +158,39 @@
       "links": "Liên kết",
       "attachments": "Tệp đính kèm",
       "compress": "Nén",
-      "reverse": "Đảo thứ tự trang",
-      "pageSize": "Co giãn theo khổ giấy",
+      "reverse": "Đảo thứ tự",
+      "pageSize": "Cỡ trang",
       "nup": "Nhiều trang trên một tờ",
-      "splitGrid": "Chia theo lưới"
+      "splitGrid": "Chia theo lưới",
+      "batch": "Hàng loạt"
+    },
+    "more": "Thẻ khác",
+    "hints": {
+      "hand": "Di chuyển quanh các trang.",
+      "select": "Chọn văn bản và đối tượng.",
+      "zoom": "Phóng to, thu nhỏ hoặc vừa trang với cửa sổ.",
+      "highlight": "Tô sáng văn bản.",
+      "comment": "Gắn chú thích lên trang.",
+      "pen": "Vẽ tự do trên trang.",
+      "fill": "Nhập vào các trường biểu mẫu hoặc bất kỳ đâu trên trang.",
+      "sign": "Đặt chữ ký lên trang.",
+      "insert": "Chèn các trang từ tệp hoặc trang trống.",
+      "combine": "Tạo PDF mới từ PDF, hình ảnh, tài liệu Office và các tệp khác.",
+      "compress": "Giảm kích thước tệp.",
+      "toWord": "Lưu bản sao dưới dạng tài liệu Word có thể chỉnh sửa.",
+      "search": "Tìm kiếm văn bản trong PDF này.",
+      "reverse": "Đảo ngược thứ tự các trang.",
+      "pageSize": "Co giãn các trang theo khổ giấy.",
+      "nup": "In nhiều trang trên mỗi tờ giấy.",
+      "splitGrid": "Chia mỗi trang thành lưới các trang nhỏ hơn.",
+      "batch": "Áp dụng công cụ trang cho nhiều PDF cùng lúc.",
+      "ocr": "Cho phép tìm kiếm và sao chép văn bản trên các trang đã quét.",
+      "delete": "Xóa các trang đã chọn.",
+      "extract": "Lưu các trang đã chọn thành PDF mới.",
+      "replace": "Thay các trang bằng trang từ PDF khác.",
+      "crop": "Cắt mép trang.",
+      "split": "Tách thành nhiều PDF.",
+      "rotate": "Xoay các trang đã chọn."
     }
   },
   "panels": {
@@ -193,7 +222,9 @@
     "working": "Đang xử lý…",
     "loadingTextFont": "Đang tải phông chữ văn bản…",
     "signed": "Đã ký",
-    "encrypted": "Được bảo vệ"
+    "encrypted": "Được bảo vệ",
+    "previousPage": "Trang trước",
+    "nextPage": "Trang sau"
   },
   "dialogs": {
     "password": {
@@ -231,23 +262,10 @@
       "color": "Màu"
     },
     "insert": {
-      "title": "Chèn trang",
-      "blank": "Trang trống",
-      "fromFile": "Từ tệp PDF",
-      "count": "Số trang",
       "size": "Kích thước trang",
-      "sizeCurrent": "Giống trang hiện tại",
-      "file": "Tệp",
       "noFile": "Chưa chọn tệp",
       "sourcePages": "Trang cần chèn",
-      "allPages": "Tất cả các trang",
-      "position": "Vị trí",
-      "atStart": "Ở đầu",
-      "beforeCurrent": "Trước trang {{page}}",
-      "afterCurrent": "Sau trang {{page}}",
-      "atEnd": "Ở cuối",
-      "beforePage": "Trước trang",
-      "submit": "Chèn"
+      "allPages": "Tất cả các trang"
     },
     "delete": {
       "title": "Xóa trang",
@@ -586,7 +604,8 @@
       "height": "Chiều cao",
       "lines": "Dòng",
       "locked": "Đã khóa"
-    }
+    },
+    "addText": "Thêm văn bản"
   },
   "pdfTextEditor": {
     "annotations": {
@@ -607,7 +626,7 @@
       "rotateAllLeft": "Xoay trái tất cả các trang",
       "insertBefore": "Chèn trang trống phía trước",
       "insertAfter": "Chèn trang trống phía sau",
-      "insertFile": "Chèn trang từ tệp…",
+      "insertFile": "Chèn trang…",
       "duplicate": "Nhân đôi",
       "extract": "Trích xuất…",
       "delete": "Xóa"
@@ -640,7 +659,7 @@
     "unnamedThread": "Nhận xét được nhập này không có ID cố định. Bạn có thể đọc tại đây."
   },
   "find": {
-    "placeholder": "Tìm trong tài liệu…",
+    "placeholder": "Tìm kiếm trong PDF này…",
     "count": "{{current}} / {{total}}",
     "none": "Không có kết quả khớp",
     "prev": "Kết quả khớp trước",
@@ -845,14 +864,7 @@
     "download": "Tải xuống ZIP và báo cáo"
   },
   "html": {
-    "title": "HTML sang PDF",
-    "help": "Chuyển một tệp HTML UTF-8 hoặc mã đánh dấu đã dán thành các trang hình ảnh, giữ lại bố cục cơ bản, kiểu văn bản, bảng và hình ảnh PNG/JPEG nhúng. Tập lệnh và tài nguyên bên ngoài sẽ bị bỏ qua. Văn bản trong kết quả không thể chọn; hãy chạy OCR sau đó nếu cần. Tối đa 5 MB và 100 trang.",
-    "choose": "Chọn tệp HTML…",
-    "source": "Nguồn HTML",
-    "pageSize": "Kích thước trang",
-    "margin": "Lề (pt)",
-    "convert": "Tạo PDF",
-    "tooLarge": "Dữ liệu HTML nhập vào tối đa là 5 MB"
+    "tooLarge": "Kích thước vượt quá 5 MB."
   },
   "convert": {
     "pageProgress": "Trang {{page}} / {{total}}",
@@ -904,5 +916,85 @@
     "headingOutline": "Tiêu đề",
     "subheadings": "Tiêu đề phụ",
     "pageLabel": "Trang {{page}}"
+  },
+  "ocrBar": {
+    "text": "PDF này có vẻ là bản quét nên chưa thể tìm kiếm hoặc sao chép văn bản.",
+    "action": "Nhận dạng văn bản"
+  },
+  "addFiles": {
+    "titleCreate": "Gộp các tệp thành PDF",
+    "titleInsert": "Chèn trang",
+    "addFiles": "Thêm tệp…",
+    "addBlank": "Thêm trang trống",
+    "emptyTitle": "Thả tệp vào đây",
+    "emptyText": "hoặc chọn Thêm tệp. Bạn có thể kết hợp các loại sau:",
+    "kinds": {
+      "pdf": "PDF",
+      "image": "Hình ảnh",
+      "word": "Word",
+      "excel": "Excel",
+      "powerpoint": "PowerPoint",
+      "html": "HTML",
+      "markdown": "Markdown",
+      "blank": "Trang trống"
+    },
+    "pages_one": "{{count}} trang",
+    "pages_other": "{{count}} trang",
+    "pages_zero": "{{count}} trang",
+    "pages_two": "{{count}} trang",
+    "pages_few": "{{count}} trang",
+    "pages_many": "{{count}} trang",
+    "pagesLater": "Đếm trang sau khi chuyển đổi",
+    "range": "Trang",
+    "rangePlaceholder": "Tất cả các trang",
+    "rangeInvalid": "Nhập số trang và khoảng trang, ví dụ 1-3, 5",
+    "rangeOutside_one": "Tệp này có {{count}} trang",
+    "rangeOutside_other": "Tệp này có {{count}} trang",
+    "rangeOutside_zero": "Tệp này có {{count}} trang",
+    "rangeOutside_two": "Tệp này có {{count}} trang",
+    "rangeOutside_few": "Tệp này có {{count}} trang",
+    "rangeOutside_many": "Tệp này có {{count}} trang",
+    "password": "Mật khẩu",
+    "passwordNeeded": "PDF này được bảo vệ. Hãy nhập mật khẩu.",
+    "passwordWrong": "Sai mật khẩu. Hãy thử lại.",
+    "thisDocument": "Tài liệu này",
+    "remove": "Xóa {{name}}",
+    "reorder": "Kéo để đổi thứ tự hoặc nhấn Alt+Mũi tên lên hay Alt+Mũi tên xuống",
+    "blankCount": "Số trang",
+    "blankSize": "Cỡ trang",
+    "sizeCurrent": "Giống trang hiện tại",
+    "sizeA4": "A4",
+    "sizeLetter": "Letter",
+    "pictures": "Hình ảnh",
+    "imagePage": "Cỡ trang",
+    "imageFit": "Vừa với hình ảnh",
+    "margin": "Lề (mm)",
+    "webPages": "HTML và Markdown",
+    "paper": "Giấy",
+    "position": "Vị trí",
+    "atStart": "Ở đầu",
+    "atEnd": "Ở cuối",
+    "before": "Trước trang",
+    "after": "Sau trang",
+    "total_one": "Tổng cộng {{count}} trang",
+    "total_other": "Tổng cộng {{count}} trang",
+    "total_zero": "Tổng cộng {{count}} trang",
+    "total_two": "Tổng cộng {{count}} trang",
+    "total_few": "Tổng cộng {{count}} trang",
+    "total_many": "Tổng cộng {{count}} trang",
+    "create": "Tạo PDF",
+    "insert": "Chèn",
+    "skipped": "Chưa thêm do loại tệp không được hỗ trợ: {{names}}",
+    "converting": "Đang chuyển đổi {{name}} ({{index}} trên {{total}})",
+    "combinedName": "Đã gộp",
+    "insertHere": "Chèn trang tại đây",
+    "error": {
+      "file": "Không thể thêm {{name}}. {{reason}}",
+      "noOffice": "Không thể chuyển đổi các tệp Word, Excel và PowerPoint tại đây.",
+      "outside": "Khoảng trang vượt quá trang cuối.",
+      "unreadable": "Tệp bị hỏng hoặc không phải là PDF.",
+      "password": "Tệp được bảo vệ bằng mật khẩu: hãy thêm bằng Chèn và nhập mật khẩu tại đó.",
+      "empty": "Không có trang nào để thêm."
+    }
   }
 }

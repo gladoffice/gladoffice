@@ -26,18 +26,12 @@
       "review": "Recenzja",
       "forms": "Formularze",
       "protect": "Zabezpieczenia",
-      "layout": "Układ strony",
+      "pages": "Strony",
       "edit": "Edycja"
     },
     "groups": {
-      "tools": "Narzędzia",
-      "zoom": "Powiększenie",
-      "edit": "Edycja",
-      "sign": "Podpis",
       "create": "Utwórz",
       "markup": "Adnotacje",
-      "find": "Znajdź",
-      "toPdf": "Do PDF",
       "fromPdf": "Z PDF",
       "ocr": "OCR",
       "extract": "Wyodrębnij",
@@ -54,34 +48,40 @@
       "decorate": "Nagłówek, stopka i znak wodny",
       "navigation": "Nawigacja",
       "optimize": "Optymalizuj",
-      "formScripts": "Skrypty"
+      "formScripts": "Skrypty",
+      "browse": "Przeglądaj",
+      "fillSign": "Wypełnij i podpisz",
+      "export": "Eksportuj",
+      "search": "Szukaj",
+      "addRemove": "Dodaj i usuń",
+      "adjust": "Dostosuj",
+      "layout": "Układ"
     },
     "home": {
       "hand": "Rączka",
       "select": "Zaznacz",
+      "zoom": "Powiększenie",
       "zoomIn": "Powiększ",
       "zoomOut": "Pomniejsz",
       "fitWidth": "Dopasuj szerokość",
       "fitPage": "Dopasuj stronę",
       "actualSize": "Rozmiar rzeczywisty",
-      "edit": "Edycja",
-      "editHint": "Edytuj tekst i obrazy bezpośrednio na stronie",
-      "typeText": "Wpisz tekst",
-      "quickSign": "QuickSign",
-      "combine": "Połącz",
-      "toWord": "Do Word",
       "highlight": "Zakreślacz",
-      "note": "Notatka",
-      "find": "Znajdź"
+      "comment": "Komentarz",
+      "pen": "Pióro",
+      "fill": "Wypełnij",
+      "sign": "Podpisz",
+      "combine": "Połącz pliki",
+      "toWord": "Do Word",
+      "search": "Szukaj"
     },
     "convert": {
-      "fromImages": "Z obrazów",
       "toWord": "Do Word",
       "toExcel": "Do Excel",
       "toPowerPoint": "Do PowerPoint",
       "toImages": "Do obrazów",
       "toText": "Do tekstu",
-      "ocr": "OCR",
+      "ocr": "Recognize text",
       "extractImages": "Wyodrębnij obrazy",
       "extractText": "Wyodrębnij tekst"
     },
@@ -90,7 +90,7 @@
       "underline": "Podkreślenie",
       "strikeout": "Przekreślenie",
       "squiggly": "Linia falista",
-      "note": "Notatka przypięta",
+      "note": "Komentarz",
       "textBox": "Pole tekstowe",
       "callout": "Objaśnienie",
       "rectangle": "Prostokąt",
@@ -99,10 +99,10 @@
       "arrow": "Strzałka",
       "polygon": "Wielokąt",
       "polyline": "Łamana",
-      "pencil": "Ołówek",
+      "pencil": "Pióro",
       "eraser": "Gumka",
       "stamp": "Pieczątka",
-      "comments": "Komentarze",
+      "comments": "Wszystkie komentarze",
       "stamps": {
         "approved": "Zatwierdzono",
         "notApproved": "Nie zatwierdzono",
@@ -158,10 +158,39 @@
       "links": "Łącza",
       "attachments": "Załączniki",
       "compress": "Kompresuj",
-      "reverse": "Odwróć kolejność stron",
-      "pageSize": "Dopasuj do papieru",
+      "reverse": "Odwróć",
+      "pageSize": "Rozmiar strony",
       "nup": "Wiele stron na arkuszu",
-      "splitGrid": "Podziel na siatkę"
+      "splitGrid": "Podziel na siatkę",
+      "batch": "Wsadowo"
+    },
+    "more": "Więcej kart",
+    "hints": {
+      "hand": "Przemieszczaj się po stronach.",
+      "select": "Zaznacz tekst i obiekty.",
+      "zoom": "Powiększ, pomniejsz lub dopasuj stronę do okna.",
+      "highlight": "Wyróżnij tekst.",
+      "comment": "Dodaj komentarz do strony.",
+      "pen": "Rysuj odręcznie na stronie.",
+      "fill": "Wpisuj tekst w polach formularza lub w dowolnym miejscu strony.",
+      "sign": "Umieść swój podpis na stronie.",
+      "insert": "Wstaw strony z plików lub puste strony.",
+      "combine": "Utwórz nowy PDF z plików PDF, obrazów, dokumentów Office i innych plików.",
+      "compress": "Zmniejsz rozmiar pliku.",
+      "toWord": "Zapisz kopię jako edytowalny dokument Word.",
+      "search": "Szukaj tekstu w tym PDF.",
+      "reverse": "Odwróć kolejność stron.",
+      "pageSize": "Przeskaluj strony do rozmiaru papieru.",
+      "nup": "Wydrukuj kilka stron na jednym arkuszu.",
+      "splitGrid": "Podziel każdą stronę na siatkę mniejszych stron.",
+      "batch": "Zastosuj narzędzia stron do wielu plików PDF jednocześnie.",
+      "ocr": "Umożliw wyszukiwanie i kopiowanie tekstu zeskanowanych stron.",
+      "delete": "Usuń zaznaczone strony.",
+      "extract": "Zapisz zaznaczone strony jako nowy PDF.",
+      "replace": "Zastąp strony stronami z innego pliku PDF.",
+      "crop": "Przytnij krawędzie stron.",
+      "split": "Podziel dokument na kilka plików PDF.",
+      "rotate": "Obróć zaznaczone strony."
     }
   },
   "panels": {
@@ -193,7 +222,9 @@
     "working": "Trwa przetwarzanie…",
     "loadingTextFont": "Ładowanie czcionki tekstu…",
     "signed": "Podpisano",
-    "encrypted": "Chroniony"
+    "encrypted": "Chroniony",
+    "previousPage": "Poprzednia strona",
+    "nextPage": "Następna strona"
   },
   "dialogs": {
     "password": {
@@ -231,23 +262,10 @@
       "color": "Kolor"
     },
     "insert": {
-      "title": "Wstaw strony",
-      "blank": "Puste strony",
-      "fromFile": "Z pliku PDF",
-      "count": "Liczba stron",
       "size": "Rozmiar strony",
-      "sizeCurrent": "Taki sam jak bieżącej strony",
-      "file": "Plik",
       "noFile": "Nie wybrano pliku",
       "sourcePages": "Strony do wstawienia",
-      "allPages": "Wszystkie strony",
-      "position": "Położenie",
-      "atStart": "Na początku",
-      "beforeCurrent": "Przed stroną {{page}}",
-      "afterCurrent": "Po stronie {{page}}",
-      "atEnd": "Na końcu",
-      "beforePage": "Przed stroną",
-      "submit": "Wstaw"
+      "allPages": "Wszystkie strony"
     },
     "delete": {
       "title": "Usuń strony",
@@ -586,7 +604,8 @@
       "height": "Wysokość",
       "lines": "Wiersze",
       "locked": "Zablokowany"
-    }
+    },
+    "addText": "Dodaj tekst"
   },
   "pdfTextEditor": {
     "annotations": {
@@ -607,7 +626,7 @@
       "rotateAllLeft": "Obróć wszystkie strony w lewo",
       "insertBefore": "Wstaw pustą stronę przed",
       "insertAfter": "Wstaw pustą stronę po",
-      "insertFile": "Wstaw strony z pliku…",
+      "insertFile": "Wstaw strony…",
       "duplicate": "Duplikuj",
       "extract": "Wyodrębnij…",
       "delete": "Usuń"
@@ -640,7 +659,7 @@
     "unnamedThread": "Ten zaimportowany komentarz nie ma trwałego identyfikatora. Możesz go tutaj przeczytać."
   },
   "find": {
-    "placeholder": "Znajdź w dokumencie…",
+    "placeholder": "Szukaj w tym PDF…",
     "count": "{{current}} z {{total}}",
     "none": "Brak dopasowań",
     "prev": "Poprzednie dopasowanie",
@@ -845,14 +864,7 @@
     "download": "Pobierz ZIP i raport"
   },
   "html": {
-    "title": "HTML na PDF",
-    "help": "Konwertuj plik HTML w UTF-8 lub wklejony kod znaczników na strony z obrazami, zachowując podstawowy układ, style tekstu, tabele i osadzone obrazy PNG/JPEG. Skrypty i zasoby zewnętrzne są pomijane. Tekst w wyniku nie jest zaznaczalny; w razie potrzeby uruchom potem OCR. Do 5 MB i 100 stron.",
-    "choose": "Wybierz plik HTML…",
-    "source": "Źródło HTML",
-    "pageSize": "Rozmiar strony",
-    "margin": "Margines (pt)",
-    "convert": "Utwórz PDF",
-    "tooLarge": "Dane wejściowe HTML mogą mieć maksymalnie 5 MB"
+    "tooLarge": "Rozmiar przekracza 5 MB."
   },
   "convert": {
     "pageProgress": "Strona {{page}} z {{total}}",
@@ -904,5 +916,85 @@
     "headingOutline": "Nagłówki",
     "subheadings": "Podnagłówki",
     "pageLabel": "Strona {{page}}"
+  },
+  "ocrBar": {
+    "text": "Ten PDF wygląda na zeskanowany, więc nie można jeszcze wyszukiwać ani kopiować jego tekstu.",
+    "action": "Rozpoznaj tekst"
+  },
+  "addFiles": {
+    "titleCreate": "Połącz pliki w PDF",
+    "titleInsert": "Wstaw strony",
+    "addFiles": "Dodaj pliki…",
+    "addBlank": "Dodaj puste strony",
+    "emptyTitle": "Upuść pliki tutaj",
+    "emptyText": "lub wybierz Dodaj pliki. Możesz łączyć następujące typy:",
+    "kinds": {
+      "pdf": "PDF",
+      "image": "Obrazy",
+      "word": "Word",
+      "excel": "Excel",
+      "powerpoint": "PowerPoint",
+      "html": "HTML",
+      "markdown": "Markdown",
+      "blank": "Puste strony"
+    },
+    "pages_one": "{{count}} strona",
+    "pages_other": "{{count}} strony",
+    "pages_zero": "{{count}} strony",
+    "pages_two": "{{count}} strony",
+    "pages_few": "{{count}} strony",
+    "pages_many": "{{count}} stron",
+    "pagesLater": "Liczba stron zostanie ustalona po konwersji",
+    "range": "Strony",
+    "rangePlaceholder": "Wszystkie strony",
+    "rangeInvalid": "Wpisz numery i zakresy stron, np. 1-3, 5",
+    "rangeOutside_one": "Ten plik ma {{count}} stronę",
+    "rangeOutside_other": "Ten plik ma {{count}} strony",
+    "rangeOutside_zero": "Ten plik ma {{count}} strony",
+    "rangeOutside_two": "Ten plik ma {{count}} strony",
+    "rangeOutside_few": "Ten plik ma {{count}} strony",
+    "rangeOutside_many": "Ten plik ma {{count}} stron",
+    "password": "Hasło",
+    "passwordNeeded": "Ten PDF jest chroniony. Wpisz jego hasło.",
+    "passwordWrong": "Nieprawidłowe hasło. Spróbuj ponownie.",
+    "thisDocument": "Ten dokument",
+    "remove": "Usuń {{name}}",
+    "reorder": "Przeciągnij, aby zmienić kolejność, lub naciśnij Alt+Strzałka w górę albo Alt+Strzałka w dół",
+    "blankCount": "Liczba stron",
+    "blankSize": "Rozmiar strony",
+    "sizeCurrent": "Jak bieżąca strona",
+    "sizeA4": "A4",
+    "sizeLetter": "Letter",
+    "pictures": "Obrazy",
+    "imagePage": "Rozmiar strony",
+    "imageFit": "Dopasuj do obrazu",
+    "margin": "Margines (mm)",
+    "webPages": "HTML i Markdown",
+    "paper": "Papier",
+    "position": "Położenie",
+    "atStart": "Na początku",
+    "atEnd": "Na końcu",
+    "before": "Przed stroną",
+    "after": "Po stronie",
+    "total_one": "Łącznie {{count}} strona",
+    "total_other": "Łącznie {{count}} strony",
+    "total_zero": "Łącznie {{count}} strony",
+    "total_two": "Łącznie {{count}} strony",
+    "total_few": "Łącznie {{count}} strony",
+    "total_many": "Łącznie {{count}} stron",
+    "create": "Utwórz PDF",
+    "insert": "Wstaw",
+    "skipped": "Nie dodano z powodu nieobsługiwanego typu pliku: {{names}}",
+    "converting": "Konwertowanie {{name}} ({{index}} z {{total}})",
+    "combinedName": "Połączone",
+    "insertHere": "Wstaw strony tutaj",
+    "error": {
+      "file": "Nie udało się dodać {{name}}. {{reason}}",
+      "noOffice": "Nie można tutaj konwertować plików Word, Excel i PowerPoint.",
+      "outside": "Zakres stron wykracza poza ostatnią stronę.",
+      "unreadable": "Plik jest uszkodzony lub nie jest plikiem PDF.",
+      "password": "Plik jest chroniony hasłem: dodaj go za pomocą opcji Wstaw i wpisz tam hasło.",
+      "empty": "Brak stron do dodania."
+    }
   }
 }

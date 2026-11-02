@@ -26,18 +26,12 @@
       "review": "검토",
       "forms": "양식",
       "protect": "보호",
-      "layout": "페이지 레이아웃",
+      "pages": "페이지",
       "edit": "편집"
     },
     "groups": {
-      "tools": "도구",
-      "zoom": "확대/축소",
-      "edit": "편집",
-      "sign": "서명",
       "create": "만들기",
       "markup": "마크업",
-      "find": "찾기",
-      "toPdf": "PDF로 변환",
       "fromPdf": "PDF에서 변환",
       "ocr": "OCR",
       "extract": "추출",
@@ -54,34 +48,40 @@
       "decorate": "머리글, 바닥글 및 워터마크",
       "navigation": "탐색",
       "optimize": "최적화",
-      "formScripts": "스크립트"
+      "formScripts": "스크립트",
+      "browse": "탐색",
+      "fillSign": "채우기 및 서명",
+      "export": "내보내기",
+      "search": "검색",
+      "addRemove": "추가 및 삭제",
+      "adjust": "조정",
+      "layout": "레이아웃"
     },
     "home": {
       "hand": "손 도구",
       "select": "선택",
+      "zoom": "확대/축소",
       "zoomIn": "확대",
       "zoomOut": "축소",
       "fitWidth": "너비에 맞춤",
       "fitPage": "페이지에 맞춤",
       "actualSize": "실제 크기",
-      "edit": "편집",
-      "editHint": "텍스트와 이미지를 제자리에서 편집",
-      "typeText": "텍스트 입력",
-      "quickSign": "QuickSign",
-      "combine": "결합",
-      "toWord": "Word로 변환",
       "highlight": "형광펜",
-      "note": "메모",
-      "find": "찾기"
+      "comment": "주석",
+      "pen": "펜",
+      "fill": "채우기",
+      "sign": "서명",
+      "combine": "파일 결합",
+      "toWord": "Word로 변환",
+      "search": "검색"
     },
     "convert": {
-      "fromImages": "이미지에서",
       "toWord": "Word로 변환",
       "toExcel": "Excel로 변환",
       "toPowerPoint": "PowerPoint로 변환",
       "toImages": "이미지로 변환",
       "toText": "텍스트로 변환",
-      "ocr": "OCR",
+      "ocr": "Recognize text",
       "extractImages": "이미지 추출",
       "extractText": "텍스트 추출"
     },
@@ -90,7 +90,7 @@
       "underline": "밑줄",
       "strikeout": "취소선",
       "squiggly": "물결 밑줄",
-      "note": "스티커 메모",
+      "note": "주석",
       "textBox": "텍스트 상자",
       "callout": "설명선",
       "rectangle": "사각형",
@@ -99,10 +99,10 @@
       "arrow": "화살표",
       "polygon": "다각형",
       "polyline": "폴리라인",
-      "pencil": "연필",
+      "pencil": "펜",
       "eraser": "지우개",
       "stamp": "스탬프",
-      "comments": "주석",
+      "comments": "모든 주석",
       "stamps": {
         "approved": "승인됨",
         "notApproved": "승인되지 않음",
@@ -158,10 +158,39 @@
       "links": "링크",
       "attachments": "첨부 파일",
       "compress": "압축",
-      "reverse": "페이지 순서 뒤집기",
-      "pageSize": "용지에 맞게 크기 조정",
+      "reverse": "역순",
+      "pageSize": "페이지 크기",
       "nup": "모아찍기",
-      "splitGrid": "격자로 분할"
+      "splitGrid": "격자로 분할",
+      "batch": "일괄 처리"
+    },
+    "more": "탭 더 보기",
+    "hints": {
+      "hand": "페이지를 끌어 이동합니다.",
+      "select": "텍스트와 개체를 선택합니다.",
+      "zoom": "확대 또는 축소하거나 페이지를 창에 맞춥니다.",
+      "highlight": "텍스트를 강조 표시합니다.",
+      "comment": "페이지에 주석을 답니다.",
+      "pen": "페이지에 자유롭게 그립니다.",
+      "fill": "양식 필드나 페이지의 원하는 위치에 입력합니다.",
+      "sign": "페이지에 서명을 넣습니다.",
+      "insert": "파일의 페이지나 빈 페이지를 삽입합니다.",
+      "combine": "PDF, 그림, Office 문서 등을 결합해 새 PDF를 만듭니다.",
+      "compress": "파일 크기를 줄입니다.",
+      "toWord": "편집 가능한 Word 문서로 사본을 저장합니다.",
+      "search": "이 PDF에서 텍스트를 검색합니다.",
+      "reverse": "페이지 순서를 거꾸로 바꿉니다.",
+      "pageSize": "페이지를 용지 크기에 맞춥니다.",
+      "nup": "용지 한 장에 여러 페이지를 인쇄합니다.",
+      "splitGrid": "각 페이지를 격자 모양의 작은 페이지로 나눕니다.",
+      "batch": "여러 PDF에 페이지 도구를 한 번에 적용합니다.",
+      "ocr": "스캔한 페이지의 텍스트를 검색하고 복사할 수 있게 합니다.",
+      "delete": "선택한 페이지를 삭제합니다.",
+      "extract": "선택한 페이지를 새 PDF로 저장합니다.",
+      "replace": "다른 PDF의 페이지로 바꿉니다.",
+      "crop": "페이지 가장자리를 자릅니다.",
+      "split": "여러 PDF로 분할합니다.",
+      "rotate": "선택한 페이지를 회전합니다."
     }
   },
   "panels": {
@@ -193,7 +222,9 @@
     "working": "작업 중…",
     "loadingTextFont": "텍스트 글꼴 로드 중…",
     "signed": "서명됨",
-    "encrypted": "보호됨"
+    "encrypted": "보호됨",
+    "previousPage": "이전 페이지",
+    "nextPage": "다음 페이지"
   },
   "dialogs": {
     "password": {
@@ -231,23 +262,10 @@
       "color": "색"
     },
     "insert": {
-      "title": "페이지 삽입",
-      "blank": "빈 페이지",
-      "fromFile": "PDF 파일에서",
-      "count": "페이지 수",
       "size": "페이지 크기",
-      "sizeCurrent": "현재 페이지와 같게",
-      "file": "파일",
       "noFile": "선택한 파일 없음",
       "sourcePages": "삽입할 페이지",
-      "allPages": "모든 페이지",
-      "position": "위치",
-      "atStart": "맨 앞",
-      "beforeCurrent": "{{page}}페이지 앞",
-      "afterCurrent": "{{page}}페이지 뒤",
-      "atEnd": "맨 뒤",
-      "beforePage": "다음 페이지 앞",
-      "submit": "삽입"
+      "allPages": "모든 페이지"
     },
     "delete": {
       "title": "페이지 삭제",
@@ -586,7 +604,8 @@
       "height": "높이",
       "lines": "줄 수",
       "locked": "잠김"
-    }
+    },
+    "addText": "텍스트 추가"
   },
   "pdfTextEditor": {
     "annotations": {
@@ -607,7 +626,7 @@
       "rotateAllLeft": "모든 페이지를 왼쪽으로 회전",
       "insertBefore": "앞에 빈 페이지 삽입",
       "insertAfter": "뒤에 빈 페이지 삽입",
-      "insertFile": "파일에서 페이지 삽입…",
+      "insertFile": "페이지 삽입…",
       "duplicate": "복제",
       "extract": "추출…",
       "delete": "삭제"
@@ -640,7 +659,7 @@
     "unnamedThread": "가져온 이 주석에는 영구 ID가 없습니다. 여기에서 읽을 수 있습니다."
   },
   "find": {
-    "placeholder": "문서에서 찾기…",
+    "placeholder": "이 PDF 검색…",
     "count": "{{current}} / {{total}}",
     "none": "일치하는 항목 없음",
     "prev": "이전 일치 항목",
@@ -845,14 +864,7 @@
     "download": "ZIP 및 보고서 다운로드"
   },
   "html": {
-    "title": "HTML을 PDF로",
-    "help": "UTF-8 HTML 파일 또는 붙여넣은 마크업을 기본 레이아웃, 텍스트 스타일, 표, 포함된 PNG/JPEG 이미지를 유지한 채 이미지 페이지로 변환합니다. 스크립트와 외부 리소스는 제외됩니다. 결과의 텍스트는 선택할 수 없으며, 필요하면 이후에 OCR을 실행하세요. 최대 5 MB, 100페이지.",
-    "choose": "HTML 파일 선택…",
-    "source": "HTML 소스",
-    "pageSize": "페이지 크기",
-    "margin": "여백(pt)",
-    "convert": "PDF 만들기",
-    "tooLarge": "HTML 입력은 5 MB 이하여야 합니다"
+    "tooLarge": "크기가 5MB를 초과합니다."
   },
   "convert": {
     "pageProgress": "{{page}} / {{total}}페이지",
@@ -904,5 +916,85 @@
     "headingOutline": "제목",
     "subheadings": "하위 제목",
     "pageLabel": "{{page}}페이지"
+  },
+  "ocrBar": {
+    "text": "이 PDF는 스캔한 문서로 보이며, 아직 텍스트를 검색하거나 복사할 수 없습니다.",
+    "action": "텍스트 인식"
+  },
+  "addFiles": {
+    "titleCreate": "파일을 PDF로 결합",
+    "titleInsert": "페이지 삽입",
+    "addFiles": "파일 추가…",
+    "addBlank": "빈 페이지 추가",
+    "emptyTitle": "여기에 파일 놓기",
+    "emptyText": "또는 ‘파일 추가’를 선택하세요. 다음 유형을 함께 추가할 수 있습니다:",
+    "kinds": {
+      "pdf": "PDF",
+      "image": "그림",
+      "word": "Word",
+      "excel": "Excel",
+      "powerpoint": "PowerPoint",
+      "html": "HTML",
+      "markdown": "Markdown",
+      "blank": "빈 페이지"
+    },
+    "pages_one": "{{count}}페이지",
+    "pages_other": "{{count}}페이지",
+    "pages_zero": "{{count}}페이지",
+    "pages_two": "{{count}}페이지",
+    "pages_few": "{{count}}페이지",
+    "pages_many": "{{count}}페이지",
+    "pagesLater": "변환 후 페이지 수 계산",
+    "range": "페이지",
+    "rangePlaceholder": "모든 페이지",
+    "rangeInvalid": "1-3, 5와 같이 페이지 번호와 범위를 입력하세요",
+    "rangeOutside_one": "이 파일은 {{count}}페이지입니다",
+    "rangeOutside_other": "이 파일은 {{count}}페이지입니다",
+    "rangeOutside_zero": "이 파일은 {{count}}페이지입니다",
+    "rangeOutside_two": "이 파일은 {{count}}페이지입니다",
+    "rangeOutside_few": "이 파일은 {{count}}페이지입니다",
+    "rangeOutside_many": "이 파일은 {{count}}페이지입니다",
+    "password": "암호",
+    "passwordNeeded": "암호로 보호된 PDF입니다. 암호를 입력하세요.",
+    "passwordWrong": "암호가 틀립니다. 다시 시도하세요.",
+    "thisDocument": "이 문서",
+    "remove": "{{name}} 제거",
+    "reorder": "끌어서 순서를 바꾸거나 Alt+위쪽 화살표 또는 Alt+아래쪽 화살표를 누르세요",
+    "blankCount": "페이지 수",
+    "blankSize": "페이지 크기",
+    "sizeCurrent": "현재 페이지와 동일",
+    "sizeA4": "A4",
+    "sizeLetter": "레터",
+    "pictures": "그림",
+    "imagePage": "페이지 크기",
+    "imageFit": "그림에 맞춤",
+    "margin": "여백(mm)",
+    "webPages": "HTML 및 Markdown",
+    "paper": "용지",
+    "position": "삽입 위치",
+    "atStart": "맨 앞",
+    "atEnd": "맨 뒤",
+    "before": "지정 페이지 앞",
+    "after": "지정 페이지 뒤",
+    "total_one": "총 {{count}}페이지",
+    "total_other": "총 {{count}}페이지",
+    "total_zero": "총 {{count}}페이지",
+    "total_two": "총 {{count}}페이지",
+    "total_few": "총 {{count}}페이지",
+    "total_many": "총 {{count}}페이지",
+    "create": "PDF 만들기",
+    "insert": "삽입",
+    "skipped": "지원되지 않는 파일 형식으로 추가하지 못했습니다: {{names}}",
+    "converting": "{{name}} 변환 중({{total}}개 중 {{index}}개)",
+    "combinedName": "결합 문서",
+    "insertHere": "여기에 페이지 삽입",
+    "error": {
+      "file": "{{name}}을(를) 추가하지 못했습니다. {{reason}}",
+      "noOffice": "여기서는 Word, Excel 및 PowerPoint 파일을 변환할 수 없습니다.",
+      "outside": "페이지 범위가 마지막 페이지를 초과합니다.",
+      "unreadable": "파일이 손상되었거나 PDF가 아닙니다.",
+      "password": "암호로 보호되어 있습니다. ‘삽입’으로 추가한 뒤 암호를 입력하세요.",
+      "empty": "추가할 페이지가 없습니다."
+    }
   }
 }

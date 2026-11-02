@@ -26,18 +26,12 @@
       "review": "Überprüfen",
       "forms": "Formulare",
       "protect": "Schützen",
-      "layout": "Seitenlayout",
+      "pages": "Seiten",
       "edit": "Bearbeiten"
     },
     "groups": {
-      "tools": "Werkzeuge",
-      "zoom": "Zoom",
-      "edit": "Bearbeiten",
-      "sign": "Signieren",
       "create": "Erstellen",
       "markup": "Markierung",
-      "find": "Suchen",
-      "toPdf": "In PDF",
       "fromPdf": "Aus PDF",
       "ocr": "OCR",
       "extract": "Extrahieren",
@@ -54,34 +48,40 @@
       "decorate": "Kopfzeile, Fußzeile und Wasserzeichen",
       "navigation": "Navigation",
       "optimize": "Optimieren",
-      "formScripts": "Skripte"
+      "formScripts": "Skripte",
+      "browse": "Blättern",
+      "fillSign": "Ausfüllen & signieren",
+      "export": "Exportieren",
+      "search": "Suchen",
+      "addRemove": "Hinzufügen & entfernen",
+      "adjust": "Anpassen",
+      "layout": "Layout"
     },
     "home": {
       "hand": "Hand",
       "select": "Auswählen",
+      "zoom": "Zoom",
       "zoomIn": "Vergrößern",
       "zoomOut": "Verkleinern",
       "fitWidth": "Breite anpassen",
       "fitPage": "Seite anpassen",
       "actualSize": "Originalgröße",
-      "edit": "Bearbeiten",
-      "editHint": "Text und Bilder direkt bearbeiten",
-      "typeText": "Text eingeben",
-      "quickSign": "QuickSign",
-      "combine": "Zusammenführen",
-      "toWord": "In Word",
       "highlight": "Hervorheben",
-      "note": "Notiz",
-      "find": "Suchen"
+      "comment": "Kommentar",
+      "pen": "Stift",
+      "fill": "Ausfüllen",
+      "sign": "Signieren",
+      "combine": "Kombinieren",
+      "toWord": "In Word",
+      "search": "Suchen"
     },
     "convert": {
-      "fromImages": "Aus Bildern",
       "toWord": "In Word",
       "toExcel": "In Excel",
       "toPowerPoint": "In PowerPoint",
       "toImages": "In Bilder",
       "toText": "In Text",
-      "ocr": "OCR",
+      "ocr": "Recognize text",
       "extractImages": "Bilder extrahieren",
       "extractText": "Text extrahieren"
     },
@@ -90,7 +90,7 @@
       "underline": "Unterstreichen",
       "strikeout": "Durchstreichen",
       "squiggly": "Wellenlinie",
-      "note": "Haftnotiz",
+      "note": "Kommentar",
       "textBox": "Textfeld",
       "callout": "Legende",
       "rectangle": "Rechteck",
@@ -102,7 +102,7 @@
       "pencil": "Stift",
       "eraser": "Radierer",
       "stamp": "Stempel",
-      "comments": "Kommentare",
+      "comments": "Alle Kommentare",
       "stamps": {
         "approved": "Genehmigt",
         "notApproved": "Nicht genehmigt",
@@ -158,10 +158,39 @@
       "links": "Links",
       "attachments": "Anhänge",
       "compress": "Komprimieren",
-      "reverse": "Seitenreihenfolge umkehren",
-      "pageSize": "Auf Papierformat skalieren",
+      "reverse": "Umkehren",
+      "pageSize": "Seitengröße",
       "nup": "Mehrere Seiten pro Blatt",
-      "splitGrid": "In Raster aufteilen"
+      "splitGrid": "In Raster aufteilen",
+      "batch": "Stapel"
+    },
+    "more": "Weitere Registerkarten",
+    "hints": {
+      "hand": "Bewegen Sie sich durch die Seiten.",
+      "select": "Wählen Sie Text und Objekte aus.",
+      "zoom": "Vergrößern oder verkleinern Sie die Ansicht oder passen Sie die Seite ans Fenster an.",
+      "highlight": "Heben Sie Text hervor.",
+      "comment": "Fügen Sie einen Kommentar auf der Seite hinzu.",
+      "pen": "Zeichnen Sie freihändig auf der Seite.",
+      "fill": "Geben Sie Text in Formularfelder oder an einer beliebigen Stelle der Seite ein.",
+      "sign": "Platzieren Sie Ihre Unterschrift auf der Seite.",
+      "insert": "Fügen Sie Seiten aus Dateien oder leere Seiten ein.",
+      "combine": "Erstellen Sie eine neue PDF aus PDFs, Bildern, Office-Dokumenten und weiteren Dateien.",
+      "compress": "Verkleinern Sie die Datei.",
+      "toWord": "Speichern Sie eine Kopie als bearbeitbares Word-Dokument.",
+      "search": "Suchen Sie Text in dieser PDF.",
+      "reverse": "Kehren Sie die Seitenreihenfolge um.",
+      "pageSize": "Skalieren Sie die Seiten auf ein Papierformat.",
+      "nup": "Drucken Sie mehrere Seiten auf ein Blatt.",
+      "splitGrid": "Zerteilen Sie jede Seite in ein Raster kleinerer Seiten.",
+      "batch": "Wenden Sie Seitenwerkzeuge auf mehrere PDFs gleichzeitig an.",
+      "ocr": "Machen Sie den Text gescannter Seiten durchsuchbar und kopierbar.",
+      "delete": "Löschen Sie die ausgewählten Seiten.",
+      "extract": "Speichern Sie die ausgewählten Seiten als neue PDF.",
+      "replace": "Ersetzen Sie Seiten durch Seiten aus einer anderen PDF.",
+      "crop": "Beschneiden Sie die Seitenränder.",
+      "split": "Teilen Sie das Dokument in mehrere PDFs auf.",
+      "rotate": "Drehen Sie die ausgewählten Seiten."
     }
   },
   "panels": {
@@ -193,7 +222,9 @@
     "working": "Wird verarbeitet…",
     "loadingTextFont": "Textschriftart wird geladen…",
     "signed": "Signiert",
-    "encrypted": "Geschützt"
+    "encrypted": "Geschützt",
+    "previousPage": "Vorherige Seite",
+    "nextPage": "Nächste Seite"
   },
   "dialogs": {
     "password": {
@@ -231,23 +262,10 @@
       "color": "Farbe"
     },
     "insert": {
-      "title": "Seiten einfügen",
-      "blank": "Leere Seiten",
-      "fromFile": "Aus einer PDF-Datei",
-      "count": "Anzahl der Seiten",
       "size": "Seitengröße",
-      "sizeCurrent": "Wie aktuelle Seite",
-      "file": "Datei",
       "noFile": "Keine Datei ausgewählt",
       "sourcePages": "Einzufügende Seiten",
-      "allPages": "Alle Seiten",
-      "position": "Position",
-      "atStart": "Am Anfang",
-      "beforeCurrent": "Vor Seite {{page}}",
-      "afterCurrent": "Nach Seite {{page}}",
-      "atEnd": "Am Ende",
-      "beforePage": "Vor Seite",
-      "submit": "Einfügen"
+      "allPages": "Alle Seiten"
     },
     "delete": {
       "title": "Seiten löschen",
@@ -586,7 +604,8 @@
       "height": "Höhe",
       "lines": "Zeilen",
       "locked": "Gesperrt"
-    }
+    },
+    "addText": "Text einfügen"
   },
   "pdfTextEditor": {
     "annotations": {
@@ -607,7 +626,7 @@
       "rotateAllLeft": "Alle Seiten nach links drehen",
       "insertBefore": "Leere Seite davor einfügen",
       "insertAfter": "Leere Seite danach einfügen",
-      "insertFile": "Seiten aus Datei einfügen…",
+      "insertFile": "Seiten einfügen…",
       "duplicate": "Duplizieren",
       "extract": "Extrahieren…",
       "delete": "Löschen"
@@ -640,7 +659,7 @@
     "unnamedThread": "Dieser importierte Kommentar hat keine dauerhafte ID. Sie können ihn hier lesen."
   },
   "find": {
-    "placeholder": "Im Dokument suchen…",
+    "placeholder": "In dieser PDF suchen…",
     "count": "{{current}} von {{total}}",
     "none": "Keine Treffer",
     "prev": "Vorheriger Treffer",
@@ -845,14 +864,7 @@
     "download": "ZIP und Bericht herunterladen"
   },
   "html": {
-    "title": "HTML in PDF",
-    "help": "Konvertiert eine UTF-8-HTML-Datei oder eingefügten Markup-Code in Bildseiten und behält dabei das einfache Layout, Textformate, Tabellen und eingebettete PNG/JPEG-Bilder bei. Skripte und externe Ressourcen werden weggelassen. Der Text im Ergebnis ist nicht auswählbar; führen Sie bei Bedarf anschließend OCR aus. Bis zu 5 MB und 100 Seiten.",
-    "choose": "HTML-Datei auswählen…",
-    "source": "HTML-Quelltext",
-    "pageSize": "Seitengröße",
-    "margin": "Rand (pt)",
-    "convert": "PDF erstellen",
-    "tooLarge": "Die HTML-Eingabe darf höchstens 5 MB groß sein"
+    "tooLarge": "Die Datei ist größer als 5 MB."
   },
   "convert": {
     "pageProgress": "Seite {{page}} von {{total}}",
@@ -904,5 +916,85 @@
     "headingOutline": "Überschriften",
     "subheadings": "Unterüberschriften",
     "pageLabel": "Seite {{page}}"
+  },
+  "ocrBar": {
+    "text": "Diese PDF scheint gescannt zu sein. Ihr Text lässt sich noch nicht durchsuchen oder kopieren.",
+    "action": "Text erkennen"
+  },
+  "addFiles": {
+    "titleCreate": "Dateien zu einer PDF kombinieren",
+    "titleInsert": "Seiten einfügen",
+    "addFiles": "Dateien hinzufügen…",
+    "addBlank": "Leere Seiten hinzufügen",
+    "emptyTitle": "Dateien hier ablegen",
+    "emptyText": "oder wählen Sie Dateien hinzufügen. Diese Dateitypen lassen sich kombinieren:",
+    "kinds": {
+      "pdf": "PDF",
+      "image": "Bilder",
+      "word": "Word",
+      "excel": "Excel",
+      "powerpoint": "PowerPoint",
+      "html": "HTML",
+      "markdown": "Markdown",
+      "blank": "Leere Seiten"
+    },
+    "pages_one": "{{count}} Seite",
+    "pages_other": "{{count}} Seiten",
+    "pages_zero": "{{count}} Seiten",
+    "pages_two": "{{count}} Seiten",
+    "pages_few": "{{count}} Seiten",
+    "pages_many": "{{count}} Seiten",
+    "pagesLater": "Seitenzählung nach Konvertierung",
+    "range": "Seiten",
+    "rangePlaceholder": "Alle Seiten",
+    "rangeInvalid": "Geben Sie Seitennummern und Bereiche ein, z. B. 1-3, 5",
+    "rangeOutside_one": "Diese Datei hat {{count}} Seite",
+    "rangeOutside_other": "Diese Datei hat {{count}} Seiten",
+    "rangeOutside_zero": "Diese Datei hat {{count}} Seiten",
+    "rangeOutside_two": "Diese Datei hat {{count}} Seiten",
+    "rangeOutside_few": "Diese Datei hat {{count}} Seiten",
+    "rangeOutside_many": "Diese Datei hat {{count}} Seiten",
+    "password": "Kennwort",
+    "passwordNeeded": "Diese PDF ist geschützt. Geben Sie das Kennwort ein.",
+    "passwordWrong": "Falsches Kennwort. Versuchen Sie es erneut.",
+    "thisDocument": "Dieses Dokument",
+    "remove": "{{name}} entfernen",
+    "reorder": "Zum Umsortieren ziehen oder Alt+Pfeil nach oben bzw. Alt+Pfeil nach unten drücken",
+    "blankCount": "Seitenanzahl",
+    "blankSize": "Seitengröße",
+    "sizeCurrent": "Wie die aktuelle Seite",
+    "sizeA4": "A4",
+    "sizeLetter": "Letter",
+    "pictures": "Bilder",
+    "imagePage": "Seitengröße",
+    "imageFit": "An Bild anpassen",
+    "margin": "Rand (mm)",
+    "webPages": "HTML und Markdown",
+    "paper": "Papier",
+    "position": "Position",
+    "atStart": "Am Anfang",
+    "atEnd": "Am Ende",
+    "before": "Vor Seite",
+    "after": "Nach Seite",
+    "total_one": "Insgesamt {{count}} Seite",
+    "total_other": "Insgesamt {{count}} Seiten",
+    "total_zero": "Insgesamt {{count}} Seiten",
+    "total_two": "Insgesamt {{count}} Seiten",
+    "total_few": "Insgesamt {{count}} Seiten",
+    "total_many": "Insgesamt {{count}} Seiten",
+    "create": "PDF erstellen",
+    "insert": "Einfügen",
+    "skipped": "Nicht hinzugefügt, Dateityp nicht unterstützt: {{names}}",
+    "converting": "{{name}} wird konvertiert ({{index}} von {{total}})",
+    "combinedName": "Kombiniert",
+    "insertHere": "Seiten hier einfügen",
+    "error": {
+      "file": "{{name}} konnte nicht hinzugefügt werden. {{reason}}",
+      "noOffice": "Word-, Excel- und PowerPoint-Dateien können hier nicht konvertiert werden.",
+      "outside": "Der Seitenbereich geht über die letzte Seite hinaus.",
+      "unreadable": "Die Datei ist beschädigt oder keine PDF.",
+      "password": "Die Datei ist kennwortgeschützt: Fügen Sie sie über Einfügen hinzu und geben Sie dort das Kennwort ein.",
+      "empty": "Es sind keine Seiten zum Hinzufügen vorhanden."
+    }
   }
 }
