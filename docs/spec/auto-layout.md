@@ -87,6 +87,21 @@ export interface AutoLayout {
   A row's array order is therefore its reading order in every language: the first child of
   an Arabic row is its rightmost, and the same row read in English starts at the left
   (template-semantics.md, Reading order of right-to-left templates).
+- **Right-to-left pages mirror every inline-direction spacing** (owner, 2026-11-02): a
+  padding's and a margin's `l` is its inline start and `r` its inline end, so on a
+  right-to-left page `l` is the right side, everywhere the layout is drawn: the engine
+  (`resolveLayout`), the CSS export, the canvas's drop targets, Ungroup (the margins that keep the children in the group's slot), the converter (which measures
+  insets as drawn and stores them as start and end) and the layout panel (whose Left and Right
+  fields edit the sides as seen). A website designed left to right therefore reads as its
+  mirror image in Arabic or Hebrew: the start gutter the design gives its brand and headings
+  is on the right. The wide-window centring (CSS export) widens the same sides, and a narrower
+  child at a column's start moves in from the right. Absolutely placed children are not
+  mirrored: their constraints and stored places stay physical, as drawn. Acceptance:
+  `right-to-left pages mirror every inline-direction spacing` (`layout/resolve.test.ts`,
+  `export/html/flow.test.ts`), `a bottom bar of a right-to-left column starts at the right`,
+  `a narrower child at the start of a right-to-left column moves in from the right on a wide
+  window`, `a group turned to auto layout on a right-to-left page stores the mirror of its
+  left-to-right twin` (`layout/convert-group.test.ts`).
 - `GroupElement.scaleContent?: true` — an absolute group (no `autoLayout`) whose content
   scales as one picture with the group's width: positions, sizes, font sizes, strokes and
   radii are multiplied by `width / designWidth` (`designWidth` = the stored desktop
@@ -528,7 +543,8 @@ layout) exports every page fixed. No script lays out or scales anything. Accepta
   the root is `.al-page`, a group's flex container is its inner `div.al-in`:
   - container: `display:flex; flex-direction; gap; row-gap (lineGap); padding;
 flex-wrap; align-items; justify-content` (`start`/`end` as `flex-start`/`flex-end`, which
-    follow `dir`);
+    follow `dir`; padding and margins as physical sides, `l` and `r` turned round on a
+    right-to-left page);
   - child: fixed `flex:none; width:Wpx; max-width:100%` (in a column, `max-width:calc(100% -
     side margins)`, as the engine caps it, so a box set in from the edge shrinks under 1440
     instead of overflowing); fill on the main axis

@@ -43,7 +43,7 @@ import { storedMeasure } from '../components/responsive/measure'
 import { rotatePoint } from './geometry'
 import { effectsOf } from '../animation/effects'
 import { checkWidths, compareDrawn, drawnAt, relaid } from './ungroup-check'
-import { isRtlDocument } from '../layout/direction'
+import { isRtlDocument, physicalSides } from '../layout/direction'
 import { memberParts, pageContext } from '../animation/timeline'
 
 export type UngroupDoc = Pick<ArtboardDocument, 'id' | 'template' | 'motion' | 'width' | 'height' | 'kind' | 'pages'>
@@ -196,6 +196,8 @@ interface View {
   scaled: boolean
   /** the parent is a group (else the page) */
   inGroup: boolean
+  /** a right-to-left page: margins' `l` is the right side (`physicalSides`) */
+  rtl: boolean
 }
 
 function storedView(page: Page, parent: GroupElement | null, g: GroupElement, doc: UngroupDoc): View {
@@ -221,6 +223,7 @@ function storedView(page: Page, parent: GroupElement | null, g: GroupElement, do
     group: gbox,
     groupMargin: g.layout?.margin ?? NO,
     groupShown: !g.hidden,
+    rtl: isRtlDocument(doc),
     targets,
     shown,
     flow,
@@ -273,6 +276,7 @@ function resolvedView(
     ...(al ? { al } : {}),
     group: gbox,
     groupMargin: effectiveElement(g, bp).layout?.margin ?? NO,
+    rtl: isRtlDocument(doc),
     groupShown: !!gb && !gb.hidden,
     targets,
     shown,
@@ -290,13 +294,14 @@ function slotMargins(v: View, id: string): Insets | null {
   if (!v.shown.has(id)) return null
   const t = v.targets.get(id)!
   const g = v.group
-  const gm = v.groupMargin
-  return {
+  const gm = physicalSides(v.groupMargin, v.rtl)
+  const drawn = {
     t: r2(t.y - g.y + gm.t),
     l: r2(t.x - g.x + gm.l),
     b: r2(g.y + g.h + gm.b - (t.y + t.h)),
     r: r2(g.x + g.w + gm.r - (t.x + t.w)),
   }
+  return physicalSides(drawn, v.rtl)
 }
 
 const zero = (m: Insets) => !m.t && !m.r && !m.b && !m.l

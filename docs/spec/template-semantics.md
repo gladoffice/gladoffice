@@ -943,6 +943,23 @@ right-to-left templates. By hand: the header of absolutely placed page links of
 website-tel-aviv-balcony-listening was mirrored (home at the right), and the phone header
 brand of website-beirut-walk-and-zine fills what its menu button leaves (a fixed brand had
 pushed the button past the window's edge).
+
+Side insets are start and end (auto-layout.md, Right-to-left pages mirror every
+inline-direction spacing; owner, 2026-11-02): a padding's or margin's `l` is the right of a
+right-to-left page. Until then they were physical, and the converter had stored the insets of
+the templates it turned to auto layout on a right-to-left page as drawn. So on 2026-11-02 the
+`l` and `r` of every padding and margin (and their breakpoint overrides) of 105 of the 113
+right-to-left templates were turned round (2,483 insets in 103 files), which leaves each of
+them laid out exactly as before at 1440, 768 and 390 px. The other 8 had been written left to
+right (their brand or headings touched the window's right edge, the start gutter on the left),
+so they were left as stored, settled again, and now read as the mirror of their left-to-right
+design: website-beirut-play-yard, website-between-shade-and-square,
+website-cairo-three-session-anchors,
+website-courtyard-measure-notes, website-haifa-frame-context-site,
+website-marrakech-pattern-prompts, website-marrakech-shared-table-planning,
+website-muscat-outdoor-palm-notebook; in website-beirut-play-yard the call to action's
+absolutely placed ground moved to the right with its label. `website-qa.mjs` lists a text
+left flush to the window as `rtl-edge` (quality.md).
 Acceptance (`src/rtl-reading-order.test.ts`): `right-to-left rows are stored in reading
 order`, `a hand-reversed row is turned into reading order, absolute children kept in place`,
 `a breakpoint's own order keeps its sequence`; E2E (`e2e/web/rtl-reading-order.spec.ts`): `an

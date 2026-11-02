@@ -40,6 +40,20 @@ const numbers = (o: unknown): number[] =>
       : []
 
 describe('convertGroup', () => {
+  it('a group turned to auto layout on a right-to-left page stores the mirror of its left-to-right twin', () => {
+    // the same texts drawn mirrored: their insets from the start edge are the same numbers
+    const ltr = convertGroup(group('g', [text('a', 20, 20, { width: 260 }), text('b', 0, 80, { width: 200 })]), measure)
+    const rtl = convertGroup(group('g', [text('a', 60, 20, { width: 260, align: 'right' }), text('b', 140, 80, { width: 200, align: 'right' })]), measure, { rtl: true })
+    const spacing = (g: GroupElement): unknown[] => [
+      g.autoLayout?.padding,
+      ...g.children.flatMap((c) => [c.layout?.margin, ...(c.type === 'group' ? spacing(c) : [])]),
+    ]
+    expect(spacing(rtl)).toEqual(spacing(ltr))
+    const xs = (g: GroupElement, w: number): number[] =>
+      g.children.flatMap((c) => [Math.round(w === 0 ? c.x : w - c.x - c.width), ...(c.type === 'group' ? xs(c, w && c.width) : [])])
+    expect(xs(rtl, 340)).toEqual(xs(ltr, 0))
+  })
+
   it('keeps hidden children, out of the flow where they were drawn', () => {
     const out = convertGroup(group('g', [text('shown', 20, 20), text('ghost', 20, 80, { hidden: true })]), measure)
     expect(ids(out.children)).toContain('ghost')

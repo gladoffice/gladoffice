@@ -20,6 +20,7 @@
     VConstraint,
   } from '../../types'
   import { effectiveElement, overrideAt } from '../../layout/breakpoints'
+  import { isRtlDocument } from '../../layout/direction'
   import { editor } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
   import Icon from '../ui/Icon.svelte'
@@ -135,6 +136,11 @@
   const focusCell = $derived(cells.find((x) => isOn(x.main, x.cross)) ?? cells[0]!)
 
   const padAll = (v: number) => setAl({ padding: { t: v, r: v, b: v, l: v } })
+  // the fields name the sides as seen; the stored sides are start and end (an rtl page's start
+  // is its right, docs/spec/auto-layout.md)
+  const rtl = $derived(isRtlDocument(editor.doc))
+  const left = $derived<'l' | 'r'>(rtl ? 'r' : 'l')
+  const right = $derived<'l' | 'r'>(rtl ? 'l' : 'r')
   const padSide = (side: keyof Insets, v: number) =>
     al && setAl({ padding: { ...al.padding, [side]: v } })
 
@@ -269,10 +275,10 @@
           />
           <NumberField
             label={t('Right')}
-            value={al.padding.r}
+            value={al.padding[right]}
             min={0}
             width={40}
-            onCommit={(v) => padSide('r', v)}
+            onCommit={(v) => padSide(right, v)}
           />
           <NumberField
             label={t('Bottom')}
@@ -283,10 +289,10 @@
           />
           <NumberField
             label={t('Left')}
-            value={al.padding.l}
+            value={al.padding[left]}
             min={0}
             width={40}
-            onCommit={(v) => padSide('l', v)}
+            onCommit={(v) => padSide(left, v)}
           />
         </div>
       {/if}

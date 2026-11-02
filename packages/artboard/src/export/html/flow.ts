@@ -17,6 +17,7 @@ import {
   type Width,
 } from '../../layout/breakpoints'
 import { accordionPairs, contentless, defaultConstraints } from '../../layout/resolve'
+import { physicalSpacing } from '../../layout/direction'
 
 type Decls = Record<string, string>
 
@@ -350,6 +351,9 @@ export function flowMarkup(
   const doc = tpl.content.ownerDocument
   const root = tpl.content.querySelector<HTMLElement>('[data-artboard-page]')
   if (!root || !page.autoLayout) return { markup, css: '' }
+  // paddings and margins are start and end (docs/spec/auto-layout.md): written below as
+  // physical sides, so on a right-to-left page `l` becomes the right
+  if (opts.rtl) page = physicalSpacing(page)
   const nodes = new Map<string, HTMLElement>()
   for (const n of Array.from(root.querySelectorAll<HTMLElement>('[data-el-id]')))
     if (!nodes.has(n.getAttribute('data-el-id')!)) nodes.set(n.getAttribute('data-el-id')!, n)
@@ -416,7 +420,7 @@ export function flowMarkup(
         // a narrower one placed from the start or the end of a column moves in with the rest
         if ((c.layout?.width ?? 'fixed') === 'fill' || c.width >= g.width - 1) centre(c, g.width)
         else if (g.autoLayout.direction === 'column' && (g.autoLayout.align === 'start' || g.autoLayout.align === 'end'))
-          moves.set(c.id, g.autoLayout.align === 'start' ? 'l' : 'r')
+          moves.set(c.id, (g.autoLayout.align === 'start') !== !!opts.rtl ? 'l' : 'r')
       }
   }
   for (const el of page.elements) centre(el, D)

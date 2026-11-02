@@ -228,6 +228,37 @@ describe('resolveLayout', () => {
     expect(b.get('b')!.x).toBe(1240)
   })
 
+  it('right-to-left pages mirror every inline-direction spacing', () => {
+    // the start padding and margins (`l`) are on the right of an rtl page
+    const row = group('r', 1440, 50, [box('a', 100, 50, { layout: { margin: { t: 0, r: 0, b: 0, l: 30 } } }), box('b', 100, 50, { layout: { margin: { t: 0, r: 0, b: 0, l: 10 } } })], {
+      autoLayout: al({ direction: 'row', padding: { t: 0, r: 20, b: 0, l: 80 } }),
+      layout: { width: 'fill' },
+    })
+    const col = group('c', 1440, 100, [box('x', 300, 50, { layout: { margin: { t: 0, r: 0, b: 0, l: 40 } } })], {
+      autoLayout: al({ padding: { t: 0, r: 0, b: 0, l: 80 } }),
+      layout: { width: 'fill' },
+    })
+    const ltr = at(page([row, col]), 1440)
+    const rtl = at(page([row, col]), 1440, true)
+    for (const id of ['a', 'b', 'x']) {
+      const l = ltr.get(id)!
+      expect(rtl.get(id)!.x).toBe(1440 - l.x - l.width)
+    }
+    expect(rtl.get('a')!.x).toBe(1440 - 80 - 30 - 100)
+    expect(rtl.get('x')!.x).toBe(1440 - 80 - 40 - 300)
+  })
+
+  it('a bottom bar of a right-to-left column starts at the right', () => {
+    const col = group('c', 400, 800, [box('t', 100, 50), box('bar', 200, 50, { layout: { pin: 'bottom' } })], {
+      autoLayout: al({ padding: { t: 0, r: 0, b: 0, l: 10 } }),
+      layout: { height: 'fixed' },
+    })
+    const b = at(page([col]), 1440, true)
+    const c = b.get('c')!
+    expect(b.get('bar')!.x).toBe(c.x + 400 - 10 - 200)
+    expect(b.get('t')!.x).toBe(c.x + 400 - 10 - 100)
+  })
+
   it('relayout at the document width keeps a converted page\'s design boxes', () => {
     const row = group('r', 1440, 0, [box('a', 1, 200, { layout: { width: 'fill', grow: 560, height: 'fixed' } }), box('b', 1, 200, { layout: { width: 'fill', grow: 560 } })], {
       autoLayout: al({ direction: 'row', gap: 80, padding: { t: 40, r: 120, b: 40, l: 120 } }),

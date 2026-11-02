@@ -328,6 +328,7 @@ export function layoutOf() {
   }
   return {
     vw,
+    dir: getComputedStyle(document.querySelector('.al-page') ?? document.body).direction,
     sw: Math.max(de.scrollWidth, document.body.scrollWidth),
     height: Math.max(de.scrollHeight, document.body.scrollHeight),
     els,
