@@ -117,12 +117,15 @@ describe('scroll parallax with an entrance', () => {
     const t = buildTimeline(p, SIZE)
     expect(t.scroll!.map((s) => s.add)).toEqual([true])
     const opts = { ...SIZE, scroll: () => 0 }
-    const parallax = samplePage(p, 5000, opts).get(pic.id)!.y!
-    const rest = samplePage(p, 5000, SIZE).get(pic.id)!.y ?? 0
-    expect(parallax).not.toBeCloseTo(rest, 3)
-    // a third into the rise: its own offset plus the parallax's
+    // a far picture pans inside its frame (2.4, Inside the frame): the parallax moves the
+    // picture part, the entrance the box, and neither replaces the other
+    const pan = (o: typeof opts | typeof SIZE, ms: number) =>
+      samplePage(p, ms, o).get(`${pic.id}@picture`)?.yp ?? 0
+    expect(pan(opts, 5000)).not.toBeCloseTo(0, 3)
+    expect(pan(opts, 200)).toBeCloseTo(pan(opts, 5000), 6)
     const rising = samplePage(p, 200, { ...SIZE }).get(pic.id)!.y!
-    expect(samplePage(p, 200, opts).get(pic.id)!.y).toBeCloseTo(rising + parallax - rest, 6)
+    expect(rising).not.toBeCloseTo(0, 3)
+    expect(samplePage(p, 200, opts).get(pic.id)!.y).toBeCloseTo(rising, 6)
   })
 })
 

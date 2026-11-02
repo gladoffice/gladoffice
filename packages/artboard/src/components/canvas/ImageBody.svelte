@@ -7,6 +7,8 @@
   import { isPlainShadow, shadowMatrix } from '../../utils/shadow'
   import { recolorFilter } from '../../utils/recolor-filter'
   import { maskClipPath, maskOutline } from '../../utils/mask'
+  import { effectParams } from '../../animation/parts'
+  import { zoomCopies } from '../../animation/effects/infinite-zoom'
 
   let { el }: { el: ImageElement } = $props()
 
@@ -19,6 +21,10 @@
    * (docs/spec/editors.md, Pictures cut to a shape) */
   const outline = $derived(maskOutline(el))
   const border = $derived(el.borderWidth && el.borderColor ? el.borderWidth : 0)
+  /** an infinite zoom's copies of the picture, nested in its frame and hidden until it plays
+   * (docs/spec/motion.md, 9.12) */
+  const zoom = $derived(effectParams(el, 'infinite-zoom'))
+  const copies = $derived(zoom ? Array.from({ length: zoomCopies(zoom) }, (_, j) => j + 1) : [])
   /** how far an inner shadow's surround reaches past the box */
   const pad = $derived(
     special ? special.blur * 2 + Math.abs(special.x) + Math.abs(special.y) + 4 : 0,
@@ -46,6 +52,32 @@
     return parts.length ? parts.join(' ') : undefined
   })
 </script>
+
+{#snippet picture(own: boolean)}
+  <img
+    src={el.src}
+    alt=""
+    draggable="false"
+    crossorigin="anonymous"
+    onload={own
+      ? (e) => {
+          const img = e.currentTarget as HTMLImageElement
+          const aspect = img.naturalWidth / img.naturalHeight
+          if (aspect && Math.abs((el.naturalAspect ?? 0) - aspect) > 0.001) {
+            bridge?.onImageAspect(el.id, aspect)
+          }
+        }
+      : undefined}
+    style:position="absolute"
+    style:width="{crop.imgW}px"
+    style:height="{crop.imgH}px"
+    style:left="{crop.left}px"
+    style:top="{crop.top}px"
+    style:max-width="none"
+    style:filter
+    style:transform="scale({el.flipH ? -1 : 1}, {el.flipV ? -1 : 1})"
+  />
+{/snippet}
 
 <div
   style:width="100%"
@@ -115,28 +147,19 @@
       <!-- the picture inside its frame: zooms and pans move this, the frame clips it
            (docs/spec/motion.md, 2.4, Inside the frame) -->
       <div data-motion-part="picture" style:position="absolute" style:inset="0">
-        <img
-          src={el.src}
-          alt=""
-          draggable="false"
-          crossorigin="anonymous"
-          onload={(e) => {
-            const img = e.currentTarget as HTMLImageElement
-            const aspect = img.naturalWidth / img.naturalHeight
-            if (aspect && Math.abs((el.naturalAspect ?? 0) - aspect) > 0.001) {
-              bridge?.onImageAspect(el.id, aspect)
-            }
-          }}
-          style:position="absolute"
-          style:width="{crop.imgW}px"
-          style:height="{crop.imgH}px"
-          style:left="{crop.left}px"
-          style:top="{crop.top}px"
-          style:max-width="none"
-          style:filter
-          style:transform="scale({el.flipH ? -1 : 1}, {el.flipV ? -1 : 1})"
-        />
+        {@render picture(true)}
       </div>
+      {#each copies as k (k)}
+        <div
+          aria-hidden="true"
+          data-motion-part="copy-{k}"
+          style:position="absolute"
+          style:inset="0"
+          style:opacity="0"
+        >
+          {@render picture(false)}
+        </div>
+      {/each}
     {:else}
       <svg
         viewBox="0 0 24 24"

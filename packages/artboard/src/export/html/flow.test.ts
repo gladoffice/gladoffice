@@ -177,6 +177,30 @@ describe('flow export (docs/spec/auto-layout.md, CSS export)', () => {
   })
 })
 
+describe('flow export, a zooming picture stays inside its frame (docs/spec/motion.md, 2.4)', () => {
+  const PNG = 'data:image/png;base64,iVBORw0KGgo='
+  it("an infinite zoom's copies are drawn inside the picture's frame, hidden until it plays", () => {
+    const pic = createImage({
+      id: 'pic',
+      width: 1440,
+      height: 790,
+      src: PNG,
+      animations: [{ effect: 'infinite-zoom', duration: 12000, delay: 0, trigger: 'loop', order: 0 }],
+    })
+    const d = new DOMParser().parseFromString(page(site([pic])), 'text/html')
+    const clip = d.querySelector<HTMLElement>('[data-el-id="pic"] [data-image-clip]')!
+    expect(clip.style.overflow).toBe('hidden')
+    const parts = Array.from(clip.querySelectorAll<HTMLElement>(':scope > [data-motion-part]'))
+    expect(parts.map((n) => n.getAttribute('data-motion-part'))).toEqual(['picture', 'copy-1', 'copy-2', 'copy-3', 'copy-4'])
+    for (const n of parts.slice(1)) {
+      expect(n.style.opacity).toBe('0')
+      expect(n.querySelector('img')).not.toBeNull()
+    }
+    // no copy of the whole element beside it: the copies are parts, not ghost pieces
+    expect(page(site([pic]))).not.toContain('"look":"ghost"')
+  })
+})
+
 describe('flow export, pictures cut to a shape (docs/spec/auto-layout.md, CSS export)', () => {
   const PNG = 'data:image/png;base64,iVBORw0KGgo='
   const pic = (more: object = {}) =>
