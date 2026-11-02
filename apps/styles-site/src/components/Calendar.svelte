@@ -145,11 +145,8 @@
       onshowmonth={() => toDay(day)}
     />
     <div class="calendar">
-      <!-- This month, previous, the title, next; the title's month and year open their lists -->
+      <!-- previous, the title, next, then This month; the title's month and year open their lists -->
       <div class="calendar-bar">
-        <button type="button" class="calendar-this-month" onclick={() => toDay(today)}
-          >{strings.thisMonth}</button
-        >
         <button
           type="button"
           class="calendar-step calendar-previous"
@@ -198,6 +195,9 @@
           title={strings.next}
           disabled={year === LAST && month === 11}
           onclick={() => goTo(year, month + 1)}>›</button
+        >
+        <button type="button" class="calendar-this-month" onclick={() => toDay(today)}
+          >{strings.thisMonth}</button
         >
         <span class="sr calendar-live" aria-live="polite">{heading}</span>
       </div>

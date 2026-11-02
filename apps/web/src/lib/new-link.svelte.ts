@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // New documents: Home's New buttons and the new links (docs/spec/shell.md, New links).
 import type { OfficeFile } from '@gladoffice/platform'
+import { BLANK_FORMATS, type BlankFormatId } from '../blank-formats'
 import { homeCategories, messageForError } from '../file-kind'
 import { t } from '../i18n/runtime.svelte'
 import type { NewFormat, NewTarget } from '../new-links'
@@ -104,4 +105,19 @@ export async function openTemplateLink(id: string): Promise<void> {
     return activate('home', false)
   }
   createTab('design', undefined, undefined, true, id)
+}
+
+/**
+ * A deep link's blank format, in a style when it names one (docs/spec/shell.md, Deep links:
+ * Start blank in a style): a new, unsaved document of that format over Home; its editor
+ * dresses it in the style as it opens (editors.md, Start blank in a style).
+ */
+export function openFormatLink(format: BlankFormatId, style?: string): void {
+  history.replaceState(null, '', `${location.pathname}${location.search}#/home`)
+  const { kind, blank, untitled } = BLANK_FORMATS[format]
+  createTab(kind, undefined, undefined, true, undefined, {
+    ...blank,
+    name: t(untitled),
+    ...(style ? { style } : {}),
+  })
 }

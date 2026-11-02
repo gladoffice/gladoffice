@@ -39,6 +39,16 @@ export interface TextSelection {
   count: number;
 }
 
+/** An image chosen with the Select tool, for Copy image and Save image as… only. */
+export interface ImageSelection {
+  pageIndex: number;
+  objectIndex: number;
+  /** Page-space bounds, for the highlight. */
+  bounds: { left: number; bottom: number; right: number; top: number };
+  /** The document revision it was read at; a later edit makes it stale. */
+  revision: number;
+}
+
 // The stamp text stays English: it is drawn in a standard PDF font (Latin only)
 export const BUILTIN_STAMPS: StampChoice[] = [
   { kind: 'text', text: 'APPROVED', color: '#0a8a2a', labelKey: 'ribbon.review.stamps.approved' },
@@ -75,6 +85,7 @@ interface AnnotationState {
   /** Annotation being edited inline (FreeText contents). */
   editing: SelectedAnnot | null;
   textSelection: TextSelection | null;
+  imageSelection: ImageSelection | null;
   author: string;
   findOpen: boolean;
   findQuery: string;
@@ -88,6 +99,7 @@ interface AnnotationState {
   select(sel: SelectedAnnot | null): void;
   setEditing(sel: SelectedAnnot | null): void;
   setTextSelection(sel: TextSelection | null): void;
+  setImageSelection(sel: ImageSelection | null): void;
   setAuthor(author: string): void;
   setFindOpen(open: boolean): void;
   setFindQuery(q: string): void;
@@ -118,6 +130,7 @@ export const annotationStore = createStore<AnnotationState>((set, get) => ({
   selected: null,
   editing: null,
   textSelection: null,
+  imageSelection: null,
   author: loadAuthor(),
   findOpen: false,
   findQuery: '',
@@ -140,6 +153,9 @@ export const annotationStore = createStore<AnnotationState>((set, get) => ({
   },
   setTextSelection(textSelection) {
     set({ textSelection });
+  },
+  setImageSelection(imageSelection) {
+    set({ imageSelection });
   },
   setAuthor(author) {
     set({ author });

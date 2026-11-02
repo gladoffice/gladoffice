@@ -12,6 +12,8 @@ import { annotationStore } from '@/app/stores/annotationStore';
 import { annotationActions } from '@/app/annotations/annotationActions';
 import { textRange } from '@/engine/pdfium/textsel';
 import { formActions, formStore } from '@/app/forms/formActions';
+import { convertActions } from '@/app/convert/convertActions';
+import { selectedImage } from '@/app/view/image-selection';
 
 export function listenKeyboardShortcuts() {
   // Open, Save and Save As belong to the host shell, which catches their shortcuts first.
@@ -96,10 +98,14 @@ export function listenKeyboardShortcuts() {
       view.tool !== 'edit'
     ) {
       const sel = annotationStore.getState().textSelection;
+      const image = selectedImage();
       const doc = documentStore.getState().doc;
       if (sel && doc && sel.count > 0) {
         e.preventDefault();
         void navigator.clipboard?.writeText(textRange(doc, sel.pageIndex, sel.start, sel.count));
+      } else if (image && view.tool === 'select') {
+        e.preventDefault();
+        void convertActions.copyImage(image.pageIndex, image.objectIndex);
       }
     } else if (
       !mod &&
@@ -124,6 +130,7 @@ export function listenKeyboardShortcuts() {
         if (annot.findOpen) annot.setFindOpen(false);
         else if (annot.selected) annot.select(null);
         else if (annot.textSelection) annot.setTextSelection(null);
+        else if (annot.imageSelection) annot.setImageSelection(null);
         else if (view.tool !== 'hand') view.setTool('hand');
       } else if (e.key === 'h') view.setTool('hand');
       else if (e.key === 'v') view.setTool('select');

@@ -4,9 +4,18 @@
 // per language, the month drawn by an island over the today script's data.
 import Calendar from '../../components/Calendar.svelte'
 import Page from '../../layouts/Page.astro'
-import { SITE_LANGS, absolute, calendarDataUrl, occasionLinks, type SiteLang } from '../../lib/data'
+import {
+  SITE_LANGS,
+  absolute,
+  calendarDataUrl,
+  homeOrder,
+  occasionLinks,
+  shareImage,
+  type SiteLang,
+} from '../../lib/data'
+import { listCard } from '../../lib/share.mjs'
 import { hreflangOf } from '../../lib/seo'
-import { dayStrings, occasionStrings, stringsFor } from '../../lib/strings'
+import { dayStrings, fill, occasionStrings, stringsFor } from '../../lib/strings'
 import { calendarPath } from '../../lib/urls'
 
 export const getStaticPaths = () =>
@@ -15,6 +24,15 @@ export const getStaticPaths = () =>
 const { lang } = Astro.props as { lang: SiteLang }
 const s = stringsFor(lang)
 const title = `${s.calendarTitle} · GladOffice`
+/** the sharing picture: the calendar's title beside Home's first styles */
+const firstStill = homeOrder()
+  .flatMap((st) => st.pictures)
+  .find((pic) => pic.theme === 'still')
+const share = shareImage(
+  listCard(lang, s.calendarTitle, homeOrder()),
+  fill(s.shareListAlt, { title: s.calendarTitle }),
+  firstStill?.name,
+)
 ---
 
 <Page
@@ -23,6 +41,7 @@ const title = `${s.calendarTitle} · GladOffice`
   title={title}
   description={s.calendarDescription}
   bodyClass="calendar-page"
+  image={share}
   jsonLd={[
     {
       '@context': 'https://schema.org',

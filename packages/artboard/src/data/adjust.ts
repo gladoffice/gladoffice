@@ -24,6 +24,9 @@ interface Adjustable {
   preset: string
   /** each adjustment's default */
   defaults: Record<string, number>
+  /** what the library shape draws with no `adjust` at all, where that is not the preset's
+   * default (the rounded rectangle: 12 % of the shorter side, not PowerPoint's 16.667 %) */
+  plain?: Record<string, number>
   path(a: Record<string, number>, w: number, h: number): string
   handles(a: Record<string, number>, w: number, h: number): AdjustHandle[]
   /** the value an adjustment takes with its handle dragged to (x, y) px */
@@ -56,12 +59,19 @@ const at = (name: string, x: number, y: number, w: number, h: number): AdjustHan
   y: (y / h) * 100,
 })
 
+/**
+ * A plain rounded rectangle's corner (docs/spec/editors.md, Rounded corners stay circular):
+ * PowerPoint's roundRect `adj`, a circular radius of 12 % of the shorter side.
+ */
+export const ROUNDED_RECT_ADJ = 12000
+
 export const ADJUSTABLE: Record<string, Adjustable> = {
   'rounded-rect': {
     preset: 'roundRect',
     defaults: { adj: 16667 },
+    plain: { adj: ROUNDED_RECT_ADJ },
     path(a, w, h) {
-      const r = (Math.min(w, h) * a.adj!) / 100000
+      const r = (Math.min(w, h) * clamp(a.adj!, 0, 50000)) / 100000
       const rx = r2((r / w) * 100)
       const ry = r2((r / h) * 100)
       const x2 = r2(100 - rx)
@@ -250,7 +260,22 @@ export function adjustmentsOf(
   adjust: Record<string, number> | undefined,
 ): Record<string, number> | null {
   const def = ADJUSTABLE[shapeId]
-  return def ? { ...def.defaults, ...adjust } : null
+  if (!def) return null
+  return adjust ? { ...def.defaults, ...adjust } : { ...def.defaults, ...def.plain }
+}
+
+/**
+ * The circular corner radius in px a `rounded-rect` draws at width × height: its `adjust`
+ * when it has one, else 12 % of the shorter side. The one radius every renderer and
+ * export uses (canvas, masks, layout frames, hover fills, PowerPoint, HTML).
+ */
+export function roundedRectRadius(
+  width: number,
+  height: number,
+  el?: { adjust?: Record<string, number> },
+): number {
+  const adj = adjustmentsOf('rounded-rect', el?.adjust)!.adj!
+  return (Math.max(0, Math.min(width, height)) * clamp(adj, 0, 50000)) / 100000
 }
 
 /** The library shape for an OOXML preset that has adjustment handles here. */

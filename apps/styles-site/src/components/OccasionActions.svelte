@@ -24,14 +24,26 @@
     onpick?: () => void
     /** the day card's own first change item, an <li class="g-change"> */
     extra?: Snippet
+    /** the default look and back to today; the day card shows them beside its template */
+    changes?: boolean
   }
-  const { strings, links, menu = false, id, onpick, extra }: Props = $props()
+  const {
+    strings,
+    links,
+    menu = false,
+    id,
+    onpick,
+    extra,
+    changes: withChanges = true,
+  }: Props = $props()
 
   const fill = (text: string, name: string) => text.replace('{name}', name)
   const item = $derived(menu ? 'menuitem' : undefined)
   const current = $derived(occasion.current)
-  const back = $derived(occasion.mode !== 'today' && occasion.today ? occasion.today : null)
-  const change = $derived(!!current || !!back || !!links.calendar)
+  const back = $derived(
+    withChanges && occasion.mode !== 'today' && occasion.today ? occasion.today : null,
+  )
+  const change = $derived((withChanges && !!current) || !!back || !!links.calendar)
   const pick = (action: () => void) => () => {
     action()
     onpick?.()
@@ -46,7 +58,7 @@
   {id}
 >
   {@render extra?.()}
-  {#if current}
+  {#if current && withChanges}
     <li class="g-change" role={menu ? 'none' : undefined}>
       <button
         type="button"

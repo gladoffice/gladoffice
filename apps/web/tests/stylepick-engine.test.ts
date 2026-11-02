@@ -120,3 +120,26 @@ describe('the engine adapter', () => {
     expect(styled.colorScheme).toEqual(scheme)
   })
 })
+
+describe('start blank in a style (editors.md, Start blank in a style)', () => {
+  it("a blank in a style reads the style's bucket and its options, and an unknown style is an error naming it", async () => {
+    const { staticFiles } = await import('../../../packages/stylepick/tools/engine/build-static')
+    const files = staticFiles()
+    const read: ReadData = async (path) => {
+      const file = files.get(path)
+      if (!file) throw new Error(`${path}: HTTP 404`)
+      return JSON.parse(file)
+    }
+    const engine = createEngine(read)
+    const style = resolveStyle('ukiyo-e')
+    const { doc: dressed } = await engine.styleBlank!(doc(), 'ukiyo-e')
+    expect(dressed.design?.items.colour).toBe(style.items.colour)
+    expect(dressed.design?.items.fonts).toBe(style.items.fonts)
+    const els = dressed.pages[0]!.elements
+    expect(els.some((el) => el.deco === 'texture')).toBe(true)
+    expect(els.some((el) => el.deco === 'ornament')).toBe(true)
+    await expect(engine.styleBlank!(doc(), 'no-such-style')).rejects.toThrow(
+      'unknown style no-such-style',
+    )
+  }, 60_000)
+})

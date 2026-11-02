@@ -11,15 +11,20 @@ import {
   designOf,
   schemeOf,
   optionPath,
+  styleBlank,
+  stylePath,
   type ColourValues,
   type DesignItem,
   type ItemChoice,
   type ItemOptions,
   type OptionFile,
+  type StyleOptionIds,
 } from '@gladoffice/stylepick/engine'
 import { fetchData, type ReadData } from './stylepick-data'
 
 type Item = DesignItem
+/** every style item, the design items and texture, ornaments and layout */
+type StyleItem = Parameters<typeof optionPath>[0]
 
 // the preview worker reads the data with the same reader
 export { fetchData, type ReadData }
@@ -40,7 +45,7 @@ export function createEngine(read: ReadData): DesignEngine {
     return pending as Promise<T>
   }
   /** an option's values; an unknown option is an Error naming it */
-  const values = async (item: Item, id: string) =>
+  const values = async (item: StyleItem, id: string) =>
     (
       await get<OptionFile>(optionPath(item, id)).catch(() => {
         throw new Error(`unknown ${item} option ${id}`)
@@ -72,6 +77,25 @@ export function createEngine(read: ReadData): DesignEngine {
         ...(previous ? { previousColour: previous } : {}),
         ...(current && Object.keys(current).length ? { current } : {}),
       })
+    },
+    // a blank in a whole style (editors.md, Start blank in a style): the style's own option
+    // of every item from its bucket, each option's values, then the engine; an unknown style
+    // is an Error naming it
+    async styleBlank(doc, style) {
+      const bucket = await get<Record<string, StyleOptionIds>>(stylePath(style)).catch(() => ({}))
+      const items = (bucket as Record<string, StyleOptionIds>)[style]
+      if (!items) throw new Error(`unknown style ${style}`)
+      const entries = await Promise.all(
+        Object.entries(items).map(
+          async ([item, id]) => [item, await values(item as StyleItem, id)] as const,
+        ),
+      )
+      return styleBlank(
+        doc,
+        style,
+        items,
+        Object.fromEntries(entries) as Parameters<typeof styleBlank>[3],
+      )
     },
     // the recorded colour option's two sets, else worked out from the document's own
     // colours (stylepick.md 5.10); a recorded file that cannot be read counts as none

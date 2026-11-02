@@ -1466,6 +1466,50 @@ body:not(.home) > .shell-bar {
   padding: clamp(28px, 4vw, 56px) 0 24px;
   border-top: var(--rule) var(--l);
 }
+/* In GladOffice: its h2, then the templates' and the blank formats' h3s (Style page) */
+.templates > h2 {
+  margin-bottom: 18px;
+}
+.templates h3 {
+  margin: 0;
+  font-family: var(--fd);
+  font-weight: var(--wd);
+  font-size: clamp(20px, 2vw, 26px);
+  line-height: 1.15;
+  overflow-wrap: break-word;
+}
+.templates h3.blank-heading {
+  margin: 36px 0 14px;
+}
+.blank-formats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.blank-format {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1.5px solid var(--t);
+  border-radius: min(var(--r), 999px);
+  background: var(--g);
+  color: var(--t);
+  font-weight: 650;
+  text-decoration: none;
+  cursor: pointer;
+}
+.blank-format:hover {
+  background: var(--t);
+  color: var(--g);
+}
+.blank-format:focus-visible {
+  outline: 2px solid var(--a);
+  outline-offset: 2px;
+}
 .templates-head {
   display: flex;
   flex-wrap: wrap;
@@ -2330,7 +2374,7 @@ body:not(.home) > .shell-bar {
   margin-bottom: 16px;
 }
 /* the three sections' headings are one size (Style page) */
-.templates-head h2,
+.templates > h2,
 .prompt-head h2,
 .similar h2 {
   font-size: clamp(26px, 3vw, 40px);
@@ -2823,6 +2867,40 @@ body:not(.home) > .shell-bar {
   color: var(--m);
   font-size: 15px;
 }
+/* "Template in use" and its name, the change actions to their right; on a card too narrow for
+   both, the actions wrap onto a line above (wrap-reverse) */
+.day-in-use {
+  display: flex;
+  flex-wrap: wrap-reverse;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 4px 16px;
+}
+.day-in-use-text {
+  flex: 1 1 12em;
+  min-width: 0;
+}
+.day-changes {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.day-in-use .day-changes {
+  flex: 0 1 auto;
+}
+.day-changes .occasion-item {
+  text-align: start;
+}
+/* in the default look, back to today under its line, before the date */
+.day-none + .day-changes {
+  margin-top: 10px;
+}
+.day-card .day-changes .g-change {
+  margin-top: 0;
+}
 .day-big {
   display: flex;
   align-items: center;
@@ -3061,26 +3139,26 @@ body:not(.home) > .shell-bar {
 }
 .calendar-bar {
   display: grid;
-  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
   align-items: center;
   gap: 8px 12px;
   margin: 12px 0;
 }
-/* the title centred between previous and next, This month first */
+/* the title centred between previous and next, This month after next (owner, 2026-11-02) */
 .calendar-heading {
   margin: 0;
   font-size: clamp(24px, 3vw, 36px);
   text-align: center;
   overflow-wrap: anywhere;
 }
-/* a narrow month: This month on its own line, previous, the title and next under it */
+/* a narrow month: previous, the title and next, This month on its own line under them */
 @container calendar (max-width: 520px) {
   .calendar-bar {
     grid-template-columns: auto minmax(0, 1fr) auto;
   }
   .calendar-this-month {
     grid-column: 1 / -1;
-    justify-self: start;
+    justify-self: end;
   }
 }
 /* the month and the year of the title: each a native select, transparent over its text */

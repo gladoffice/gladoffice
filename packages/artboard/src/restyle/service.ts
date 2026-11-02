@@ -34,6 +34,11 @@ export interface DesignService {
    * colour option's, else worked out from its own colours
    */
   scheme?(doc: ArtboardDocument): Promise<ColorScheme>
+  /**
+   * a new blank document dressed in a whole visual style, texture and ornaments included
+   * (docs/spec/editors.md, Start blank in a style); rejects for a style it does not know
+   */
+  startBlank?(doc: ArtboardDocument, style: string): Promise<DesignApplied>
 }
 
 /**
@@ -48,4 +53,6 @@ export interface DesignEngine {
   ): DesignApplied | Promise<DesignApplied>
   /** the document's two colour schemes */
   scheme?(doc: ArtboardDocument): Promise<ColorScheme>
+  /** a blank document in a whole style (`DesignService.startBlank`) */
+  styleBlank?(doc: ArtboardDocument, style: string): Promise<DesignApplied>
 }

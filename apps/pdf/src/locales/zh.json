@@ -52,7 +52,6 @@
       "browse": "浏览",
       "fillSign": "填写和签名",
       "export": "导出",
-      "search": "搜索",
       "addRemove": "添加和删除",
       "adjust": "调整",
       "layout": "版式"
@@ -167,7 +166,7 @@
     "more": "更多选项卡",
     "hints": {
       "hand": "拖动浏览页面。",
-      "select": "选择文本和对象。",
+      "select": "选择要复制的文本和图片。",
       "zoom": "放大、缩小或使页面适合窗口。",
       "highlight": "高亮文本。",
       "comment": "在页面上添加批注。",
@@ -179,6 +178,7 @@
       "compress": "减小文件大小。",
       "toWord": "另存一份可编辑的Word文档。",
       "search": "在此PDF中搜索文字。",
+      "edit": "编辑页面上的文本和图片。",
       "reverse": "将页面顺序颠倒。",
       "pageSize": "将页面缩放为指定纸张大小。",
       "nup": "在每张纸上打印多页。",
@@ -487,6 +487,15 @@
       "copy": "复制",
       "save": "保存为.txt…",
       "copied": "文本已复制到剪贴板。"
+    },
+    "extractImages": {
+      "title": "提取图像",
+      "skipSmall": "跳过微小图像（图标和装饰）",
+      "dedupe": "相同图像只保留一份",
+      "format": "格式",
+      "original": "保留原始格式",
+      "png": "全部转为PNG",
+      "submit": "提取"
     },
     "print": {
       "title": "打印",
@@ -915,7 +924,10 @@
     "facingPages": "对页",
     "headingOutline": "标题",
     "subheadings": "子标题",
-    "pageLabel": "第{{page}}页"
+    "pageLabel": "第{{page}}页",
+    "copyImage": "复制图像",
+    "saveImageAs": "图像另存为…",
+    "imageCopied": "图像已复制到剪贴板。"
   },
   "ocrBar": {
     "text": "此PDF似乎是扫描件，其中的文字暂时无法搜索或复制。",

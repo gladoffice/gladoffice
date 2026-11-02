@@ -10,6 +10,7 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node
 import { dirname, join } from 'node:path'
 import { defaultsOf } from '../../src/engine/data'
 import { optionValues } from '../../src/engine/resolve'
+import { stylePath } from '../../src/engine/paths'
 import { LANGS } from '@gladoffice/i18n'
 import { ITEMS } from '../../src/items/types'
 import { packBrowse, packSearch } from '../../src/picker/pack'
@@ -48,6 +49,19 @@ export function staticFiles(): Map<string, string> {
         `option/${item}/${fileName(id)}.json`,
         JSON.stringify({ id, values: optionValues(item, id) }),
       )
+  }
+  // each style's own option of every item, for Start blank (5.8.13), in 64 buckets
+  {
+    const buckets = new Map<string, Record<string, Record<string, string>>>()
+    for (const { id } of readJson<{ id: string }[]>('data/styles.json')) {
+      const defaults = defaultsOf(id)
+      if (!defaults) continue
+      const path = stylePath(id).slice(stylePath(id).indexOf('/') + 1)
+      const items = Object.fromEntries(ITEMS.map((item) => [item, defaults[item][0]!]))
+      buckets.set(path, { ...(buckets.get(path) ?? {}), [id]: items })
+    }
+    for (const [path, styles] of [...buckets].sort(([a], [b]) => a.localeCompare(b)))
+      plain.set(path, JSON.stringify(styles))
   }
   // the picker's files, one browse and one search file per interface language (7.1), and
   // the style names alone for a template preview's Style row (style id → name)

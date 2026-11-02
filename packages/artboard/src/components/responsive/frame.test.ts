@@ -67,6 +67,16 @@ describe('ground', () => {
     expect(groundOf(frame([ground(), tint, text()]))).toBeNull()
   })
 
+  it("a plain rounded ground's corner radius is the one it draws", () => {
+    // no adjust: 12 % of the shorter side, the corners the canvas draws
+    expect(cornerRadiusOf(ground({ shapeId: 'rounded-rect', width: 600, height: 100 }))).toBe(12)
+    expect(
+      cornerRadiusOf(
+        ground({ shapeId: 'rounded-rect', width: 600, height: 100, adjust: { adj: 25000 } }),
+      ),
+    ).toBe(25)
+  })
+
   it('corner radius is written as rect or rounded-rect', () => {
     const g = ground()
     expect(cornerRadiusOf(g)).toBe(0)

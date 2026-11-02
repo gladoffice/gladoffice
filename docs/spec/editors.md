@@ -1215,10 +1215,10 @@ original deck`, `a changed element keeps its place in the stacking order`.
 
 ### PDF ribbon and adding pages (owner decisions, 2026-11-02)
 
-**Tabs**, in this order: Home, Pages, Edit, Review, Forms, Protect, Convert. There is no
+**Tabs**, in this order: Home, Pages, Convert, Edit, Review, Forms, Protect. There is no
 New tab (File › New and Home's card make a new PDF). Pages was "Page Layout" (id
 `pages`, `tab-pages`). Edit is always shown, like the others: choosing it starts editing
-text and images (the same session the old Home › Edit button started); choosing a tool
+text and images (as Home › Edit does); choosing a tool
 outside it (Hand, Select, Highlight…) ends editing as before. Tabs that do not fit the
 strip go, from the end, into a "…" button at the strip's end whose menu lists them; the
 current tab always stays in the strip (it takes the last visible place). The model is
@@ -1234,17 +1234,18 @@ they still do not fit does the panel scroll sideways.
 
 **Home** holds the most common actions:
 
-| Group       | Commands                                                                                                             |
-| ----------- | -------------------------------------------------------------------------------------------------------------------- |
-| Browse      | Hand, Select, Zoom (one menu: Zoom in, Zoom out, Fit width, Fit page, Actual size, then the zoom steps)              |
-| Markup      | Highlight, Comment (a comment pinned to the page; was "Note"), Pen (freehand drawing)                                |
-| Fill & sign | Fill (the first form field when the PDF has fields, else a text box to type on the page), Sign (the quick signature) |
-| Pages       | Insert (the Add files dialog), Rotate (menu), Delete                                                                 |
-| Create      | Combine files (the Add files dialog making a new PDF)                                                                |
-| Export      | Compress, To Word                                                                                                    |
-| Search      | Search (was "Find": the search bar)                                                                                  |
+| Group       | Commands                                                                                                                                     |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Browse      | Hand, Select, Zoom (one menu: Zoom in, Zoom out, Fit width, Fit page, Actual size, then the zoom steps), Search (was "Find": the search bar) |
+| Pages       | Insert (the Add files dialog), Rotate (menu), Delete                                                                                         |
+| Create      | Combine files (the Add files dialog making a new PDF)                                                                                        |
+| Export      | Compress, To Word                                                                                                                            |
+| Edit        | Edit (opens the Edit tab and starts editing, exactly as choosing that tab does)                                                              |
+| Markup      | Highlight, Comment (a comment pinned to the page; was "Note"), Pen (freehand drawing)                                                        |
+| Fill & sign | Fill (the first form field when the PDF has fields, else a text box to type on the page), Sign (the quick signature)                         |
 
-Edit and Type Text are not on Home (both are on the Edit tab). Facing pages and night
+The groups come in this order (owner decision, 2026-11-02); there is no separate Search
+group. Type Text is not on Home (it is on the Edit tab). Facing pages and night
 display move to the status bar, next to zoom; the status bar also has previous page,
 the page number field and next page.
 
@@ -1254,6 +1255,22 @@ Bates numbering, Page numbers, Watermark, Background), Navigation (Bookmarks, Li
 Attachments), Optimize (Compress, Batch). **Convert** keeps only PDF to other formats
 (Word, Excel, PowerPoint, Images, Text), OCR and Extract (images, text); making a PDF
 from other files is the Add files dialog.
+
+**Extract images** (Convert › Extract) opens a dialog like Extract text: the pages (All
+(N), Current page, Selected when pages are selected, Range), then Skip tiny images (on
+by default: images under 64 px on both sides, such as icons and decorations), Keep only
+one of identical images (on by default: the same content, by hash, is saved once) and the
+format (Keep original, the default: JPEGs as they are, other images as PNG; or Convert
+all to PNG). The result is as before: one image is saved as itself, several as a ZIP.
+The filtering is in the engine (`extractImages(doc, pages, onProgress, options)`).
+
+**Select picks images too** (owner decision, 2026-11-02). With the Select tool and not
+editing, a click on an image where there is no text chooses that image and outlines its
+bounds (the engine's `imagePlacements`, topmost image first); it is never moved or
+changed (that stays in Edit). Its context menu has Copy image (PNG on the clipboard) and
+Save image as… (its own format); Ctrl/⌘+C copies it as PNG. Escape, a click elsewhere or
+any edit of the document clears it. Select's tooltip says "Select text and pictures to
+copy".
 
 **Scanned PDFs.** When none of the first pages (up to five) has text and at least one
 has a picture, a bar above the pages says the PDF looks scanned and offers Recognize
@@ -1313,8 +1330,8 @@ element took.
   - `PDF Add files dialog inserts blank pages and chosen file pages with undo` (unit)
   - `PDF ribbon layout keeps the current tab and moves the rest into the overflow menu` (unit)
   - `PDF ribbon layout collapses groups from the end until they fit` (unit)
-  - `PDF ribbon tabs are Home, Pages, Edit, Review, Forms, Protect and Convert` (unit)
-  - `PDF Home has no Edit or Type Text and names Search` (unit)
+  - `PDF ribbon tabs are Home, Pages, Convert, Edit, Review, Forms and Protect` (unit)
+  - `PDF Home groups are Browse with Search, Pages, Create, Export, Edit, Markup and Fill & sign` (unit)
   - `PDF Pages tab groups add, adjust and lay out pages` (unit)
   - `PDF Convert tab keeps only PDF to other formats, OCR and Extract` (unit)
   - `PDF creates a two-page PDF from two pictures in a new tab` (E2E)
@@ -1322,6 +1339,12 @@ element took.
   - `PDF ribbon has no vertical scrollbar at 1280, 1024 and 768 px` (E2E)
   - `PDF tabs that do not fit go into the overflow menu at 390 px` (E2E)
   - `PDF Edit tab is shown on open` (E2E)
+  - `PDF Home Edit button opens the Edit tab and starts editing` (E2E)
+  - `PDF extract images skips tiny images, keeps one of identical images and converts to PNG` (unit)
+  - `PDF extract images reads only the chosen pages and objects` (unit)
+  - `PDF image hit-test picks the topmost image under the point` (unit)
+  - `PDF extracts images from the current page only` (E2E)
+  - `PDF Select chooses an image and saves it with Save image as` (E2E)
   - `PDF scanned document offers OCR in a bar that can be closed` (unit)
   - `PDF with text or without pictures shows no scanned bar` (unit)
   - `shell converts an Office file to PDF in a hidden editor` (apps/web unit)
@@ -1908,6 +1931,24 @@ it past either end`.
   and no fill. Acceptance: `has a library shape for every OOXML preset shape`, `every
 library preset round-trips as itself, not as a freeform`, `the shape gallery offers
 PowerPoint's groups and inserts a cube`.
+- **Rounded corners stay circular** (owner decision, 2026-11-02): the library's rounded
+  rectangle (`rounded-rect`) with no `adjust` draws circular corners whose radius is 12 % of
+  the box's shorter side (`roundedRectRadius(width, height, el)` in `data/adjust.ts`, exported from the model, which
+  also reads an `adjust` when there is one), so a 600×100 bar has 12 px corners, not
+  72×12 px ellipses. It is PowerPoint's `roundRect` with `adj = 12000`
+  (`ROUNDED_RECT_ADJ`): the yellow handle starts there, PowerPoint export writes that
+  preset and adj, and import brings it back as the same corners. Resizing redraws the
+  corners at the new size, so they stay circular; masks, thumbnails, layout frames'
+  Corner radius, hover fills and the HTML export read the same radius. The speech
+  bubble, ticket and bookmark keep their corners (and the ticket its notches) circular
+  the same way, at their square-box share of the shorter side. Stored documents and
+  templates are unchanged. Acceptance (`shapes.test.ts`, `adjust.test.ts`, `mask.test.ts`,
+  `frame.test.ts`, pptx-artboard `export.test.ts`): `a plain rounded rectangle draws
+circular corners at 12 % of the shorter side`, `rounded corners stay circular after a
+resize`, `a plain rounded rectangle's handle starts at adj 12000`, `a picture cut to a
+rounded rectangle has circular corners`, `a plain rounded rectangle saves as roundRect
+with adj 12000 and comes back the same`, `bubble, ticket and bookmark corners stay
+circular`.
 - **Transitions:** Apply to all pages copies the page's transition to every page.
 - **Charts:** Switch Row/Column swaps categories and series.
 - **Acceptance:** `superscript and subscript`, `slide number field`, `a text box takes
@@ -3195,6 +3236,36 @@ loads the engine once, on first use`. End to end (`e2e/web/design-panel.spec.ts`
   data): `colour, then fonts, then lines change a template one undo step each`, `back to the
 template's design restores it in one undo step`, `change layout from the Design panel opens
 the templates`.
+
+### Start blank in a style (Design and Slides)
+
+Owner decision, 2026-11-02: the one place a whole style still dresses a document (Changing
+design items above retired it for documents being edited). A blank document the app starts
+from the style site's Start blank in this style (shell.md, Deep links: `?format=&style=`)
+opens already in the style, as its starting state: nothing to undo, and the first save asks
+where, as for any new document.
+
+- **The blank.** The editor's own blank of the format's size and kind (`DesignBlank` with
+  `style`), its first page on the Title Slide layout as a new presentation's is, whatever the
+  kind: the empty title and subtitle placeholders show the style's fonts and colours.
+- **The style.** The host's design service dresses it (`DesignService.startBlank(doc, style)`,
+  `packages/artboard/src/restyle/service.ts`; artboard never imports stylepick): the engine
+  adapter (`apps/web/src/stylepick-engine.ts`, `styleBlank`) reads the style's own option of
+  every item from its bucket (`stylePath`, stylepick.md 5.8.13), each option's values
+  (`optionPath`), and calls the engine's `styleBlank`: places for the style's ornaments, then
+  the whole style written as `applyStyle` writes it (the page's ground, the texture, the
+  ornaments, the placeholders' fonts and colours, the design record of its eight design items,
+  the colour scheme, and a deck's theme). The Design panel then shows those items as the
+  document's own.
+- **Failure.** A style the data does not know, or data that cannot be read, leaves the plain
+  blank (no notice).
+- **Acceptance**: `a blank in a style starts dressed by the design service, and a plain blank when it fails` (`packages/artboard/src/mount.test.ts`), `a blank document takes the whole style: ground, texture, ornaments, fonts
+and colours`, `the ornaments go where the style has pieces: corners first, then a frame, an
+edge or a divider`, `a style's bucket names its own option of every item`
+  (`packages/stylepick/tests/engine-blank.test.ts`); end to end
+  `/new?format=poster&style= opens a blank poster in the style` (`e2e/web/deep-links.spec.ts`)
+  and the style site's `Start blank → poster opens a blank poster in the style's palette and
+fonts` (`e2e/styles-site/styles-site.spec.ts`).
 
 ### Design panel (Design and Slides)
 

@@ -1172,25 +1172,43 @@ of New links); the static site pages (About, Privacy, …) do not read them.
   New link's route as well (`/new/doc?template=…`), the template wins and no other document is
   made. `?template=` and `?lang=` combine: `?template=<id>&lang=fr` opens the template in a
   French interface.
+- **`?format=<format>&style=<id>`: Start blank in a style** (owner decision, 2026-11-02; the
+  style site's Start blank in this style, styles-site.md, Style page). A new, unsaved blank
+  document of that format, opened over Home once the session is back, as a New link's is, and
+  dressed in the style as its editor opens it (editors.md, Start blank in a style). The
+  formats (`BLANK_FORMATS`, `apps/web/src/blank-formats.ts`), each the size most of the
+  catalogue's templates of that kind have: `presentation` (Slides, 1920 × 1080),
+  `website` (a website, 1440 × 1024, as Home's card), `poster` (1296 × 1728), `social-post`
+  (1080 × 1080), `doc` (816 × 1056), `flyer` (794 × 1123), `social-story` (1080 × 1920),
+  `invitation` (1000 × 1400) and `mobile-app` (an app, 390 × 844); a design is named "Untitled
+  design", a website or an app "Untitled website", a presentation "Untitled presentation".
+  The format is matched without regard to case; an unknown one is ignored (the usual start),
+  and so is a style without a format. A style that is not a style id (lower-case words joined
+  by hyphens) is left out and the blank stays plain; so is one the style data does not know
+  (no notice). `?template=` wins over `?format=`: one document, never two; a New link's route
+  with it (`/new/doc?format=…`) makes only the format's document. Like `template`, `format` and
+  `style` leave the address before the first render. `/new?format=poster&style=<id>&lang=fr` is
+  the shareable form (the host keeps the query, below).
 - **`/new?template=<id>`** is the shareable form. The host keeps the query when it redirects a
   New link (`/new?template=<id>&lang=fr` → `/?template=<id>&lang=fr`; Cloudflare Pages'
   `_redirects` keeps it, `vite dev` and `vite preview` do in `config/new-links.ts`, and so does
   `tools/serve-static.mjs`, which follows the build's `_redirects`; nginx needs
   `$is_args$args`; `apps/web/STATIC-HOSTING.md`). The service worker answers the same redirect
   offline and serves the cached shell for a navigation to the app's own address with a query.
-- **Used once.** Before the first render the app removes `lang` and `template` from the address
+- **Used once.** Before the first render the app removes `lang`, `template`, `format` and `style` from the address
   with `history.replaceState`, keeping the hash route and any other parameter, so a reload or
   Back never switches the language again or makes a second document; the new document's tab then
   takes the address as a New link's does.
 - Tests (`apps/web/tests/deep-links.test.ts`): `a lang parameter names a supported interface
 language in any case`, `an unsupported or malformed lang is ignored`, `the address loses lang and
 template and keeps its route and other parameters`, `a template parameter names the template
-to create`; `the dev and preview servers keep a new link's query`
+to create`, `a format parameter names a blank format, and a style the style it starts in`,
+  `the address loses format and style too`; `the dev and preview servers keep a new link's query`
   (`apps/web/tests/new-link-redirect.test.ts`); `redirects /new links to the shell, offline too`,
   `serves the shell for the app's address with a query, offline too`
   (`apps/web/tests/service-worker-cache.test.ts`); acceptance (`e2e/web/deep-links.spec.ts`,
   Chromium): `lang overrides a stored choice and leaves the address`, `/new?template= opens a
-document from the template`, `an unknown template opens Home with a notice`.
+document from the template`, `an unknown template opens Home with a notice`, `/new?format=poster&style= opens a blank poster in the style`.
 
 ## Files
 

@@ -72,14 +72,46 @@
   const FEW = 3
   let allOn = $state('')
   const shownOthers = $derived(allOn === day ? others : others.slice(0, FEW))
+  /** today's template, offered when another occasion or the default look is in use */
+  const back = $derived(occasion.mode !== 'today' && occasion.today ? occasion.today : null)
 </script>
+
+<!-- the change actions, quiet text buttons: beside "Template in use" (above it when the card is
+     narrow), or under the default look's line -->
+{#snippet changes(none: boolean)}
+  <ul class="day-changes">
+    {#if none}
+      <li class="g-change">
+        <button type="button" class="occasion-item" onclick={() => occasion.useNone()}
+          >{os.useNone}</button
+        >
+      </li>
+    {/if}
+    {#if back}
+      <li class="g-change">
+        <button
+          type="button"
+          class="occasion-item"
+          class:primary={!occasion.current}
+          onclick={() => occasion.backToToday()}
+          >{os.backToToday.replace('{name}', back.name)}</button
+        >
+      </li>
+    {/if}
+  </ul>
+{/snippet}
 
 <aside class="day-card" aria-label={strings.card}>
   <div class="day-sheet">
     <div class="day-template" aria-live="polite">
       {#if occasion.current}
-        <p class="day-label">{os.inUse}</p>
-        <h2 class="day-name">{occasion.current.name}</h2>
+        <div class="day-in-use">
+          <div class="day-in-use-text">
+            <p class="day-label">{os.inUse}</p>
+            <h2 class="day-name">{occasion.current.name}</h2>
+          </div>
+          {@render changes(true)}
+        </div>
         {#if thumb && missing !== thumb}
           <img
             class="day-thumb"
@@ -93,6 +125,7 @@
         {/if}
       {:else}
         <p class="day-none">{os.noneInUse}</p>
+        {#if back}{@render changes(false)}{/if}
       {/if}
     </div>
 
@@ -145,7 +178,7 @@
       </div>
     {/if}
 
-    <OccasionActions strings={os} {links}>
+    <OccasionActions strings={os} {links} changes={false}>
       {#snippet extra()}
         {#if moveMonth}
           <li class="g-change">

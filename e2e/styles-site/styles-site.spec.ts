@@ -3,6 +3,9 @@
 // thumbnail sites are other origins: their requests are answered empty here, and any request
 // to an origin that is not ours fails the test.
 import { expect, test, type Page } from '@playwright/test'
+import { readFile } from 'node:fs/promises'
+import { parseGladOfficeFile } from '../../packages/artboard/src/export/gladoffice-file'
+import { resolveStyle } from '../../packages/stylepick/src/engine/resolve'
 import zhStyles from '../../apps/styles-site/src/i18n/zh'
 import zhSite from '../../apps/web/site/zh'
 
@@ -444,7 +447,8 @@ test('a filter narrows the styles and Back restores them', async ({ page }) => {
   )
   const painting = Number((await page.locator('.browse-count').textContent())!.match(/\d+/)![0])
   expect(painting).toBeLessThan(all)
-  await expect(page.locator('.browse .family h2')).toHaveText(['Painting'])
+  // the default order mixes the families: no family headings, the most templates first
+  await expect(page.locator('.browse .family h2')).toHaveCount(0)
   // a sub-category opens its page, where another filter narrows it in place
   await page.locator('.browse-side .subs .sub-tab', { hasText: 'East Asian painting' }).click()
   await expect(page).toHaveURL(/\/styles\/c\/painting\/east-asian-painting$/)
@@ -576,15 +580,10 @@ test('without JavaScript the static pages link every style', async ({ browser: b
   expect(pages).toBe(Math.ceil(all / 48))
   expect(seen.size).toBe(all)
   expect([...seen].every((h) => h.startsWith('/styles/zh/'))).toBe(true)
-  // the family tabs land on the page where the family starts
+  // the family tabs link Home with their filter, as with JavaScript
   await page.goto('/styles/')
   const tab = page.locator('.families .family-tab', { hasText: 'Photography' })
-  await expect(tab).toHaveAttribute(
-    'href',
-    /^\/styles\/(page\/\d+)?\?family=photography#f-photography$/,
-  )
-  await tab.click()
-  await expect(page.locator('#f-photography')).toBeVisible()
+  await expect(tab).toHaveAttribute('href', '/styles/?family=photography')
   await context.close()
 })
 
@@ -627,11 +626,7 @@ test("a style page's facts link to Home with their filter", async ({ page }) => 
   expect(hrefs).toContain('/styles/zh/?era=1920s-1930s')
   for (const use of ['culture-arts', 'business', 'education'])
     expect(hrefs).toContain(`/styles/zh/?use=${use}`)
-  expect(
-    hrefs.some((h) =>
-      /^\/styles\/zh\/(page\/\d+)?\?family=graphic-design#f-graphic-design$/.test(h!),
-    ),
-  ).toBe(true)
+  expect(hrefs).toContain('/styles/zh/?family=graphic-design')
   await expect(page.locator('.top-family a.top-sub')).toHaveAttribute(
     'href',
     '/styles/zh/c/graphic-design/modernist-graphic',
@@ -820,7 +815,7 @@ test('a sub-category page lists its styles under its breadcrumb and heading', as
   await expect(crumbs.first().locator('li')).toHaveText(['绘画', '东方绘画'])
   await expect(crumbs.first().locator('a').first()).toHaveAttribute(
     'href',
-    /^\/styles\/zh\/(page\/\d+)?\?family=painting#f-painting$/,
+    '/styles/zh/?family=painting',
   )
   const cardsHere = page.locator('.browse-static .style-card')
   expect(await cardsHere.count()).toBeGreaterThan(5)
@@ -851,6 +846,61 @@ test('a style page has a breadcrumb and names its family and sub-category', asyn
   await expect(page.locator('.browse-side .subs .sub-tab[aria-current="page"]')).toContainText(
     '各地现代主义',
   )
+})
+
+test("Start blank → poster opens a blank poster in the style's palette and fonts", async ({
+  page,
+  context,
+}) => {
+  test.setTimeout(120_000)
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.goto('/styles/ukiyo-e')
+  const section = page.locator('section.templates')
+  await expect(section.getByRole('heading', { level: 2 })).toHaveText('In GladOffice')
+  await expect(section.locator('h2 svg.glad-mark')).toHaveAttribute('aria-hidden', 'true')
+  await expect(section.getByRole('heading', { level: 3 })).toHaveText([
+    'Templates in this style',
+    'Start blank in this style',
+  ])
+  const formats = section.locator('a.blank-format')
+  expect(await formats.count()).toBe(9)
+  const poster = section.getByRole('link', {
+    name: 'Start a new poster in Ukiyo-e in GladOffice (opens in a new tab)',
+  })
+  await expect(poster).toHaveText('Poster')
+  await expect(poster).toHaveAttribute('title', 'Start a new poster in Ukiyo-e in GladOffice')
+  await expect(poster).toHaveAttribute('href', '/new?format=poster&style=ukiyo-e&lang=en')
+  await expect(poster).toHaveAttribute('target', '_blank')
+  await expect(poster).toHaveAttribute('rel', 'noopener noreferrer')
+  // the rest needs the app on this origin, as on gladoffice.com: the app's own preview server
+  // answers /styles/ from dist-styles (Local review); the style site served alone has no app
+  const home = await page.request.get('/')
+  test.skip(!home.ok() || !(await home.text()).includes('id="app"'), 'no app on this origin')
+  await context.addInitScript(() => {
+    Object.defineProperty(window, 'showSaveFilePicker', { value: undefined, configurable: true })
+  })
+  const [tab] = await Promise.all([context.waitForEvent('page'), poster.click()])
+  const frame = tab.frameLocator('iframe[data-editor-kind="design"]')
+  await expect(frame.locator('.artboard-viewport [data-artboard-page]').first()).toBeVisible({
+    timeout: 60_000,
+  })
+  await expect(tab.locator('.editor-panel:not([hidden]) .editor-loading')).toHaveCount(0)
+  const next = tab.waitForEvent('download')
+  await frame.locator('.artboard-root').press('Control+s')
+  const doc = parseGladOfficeFile(await readFile((await (await next).path())!, 'utf8'))
+  const style = resolveStyle('ukiyo-e')
+  expect([doc.width, doc.height]).toEqual([1296, 1728])
+  // the palette: the style's colour option, its ground on the page; the fonts: its pairing
+  expect(doc.design?.items.colour).toBe(style.items.colour)
+  expect(doc.design?.items.fonts).toBe(style.items.fonts)
+  const grounds = [doc.colorScheme?.light.ground, doc.colorScheme?.dark.ground]
+  expect(grounds.map((g) => g?.toLowerCase())).toContain(
+    String(doc.pages[0]!.background).toLowerCase(),
+  )
+  const title = doc.pages[0]!.elements.find(
+    (el) => el.type === 'text' && el.placeholder === 'title',
+  )
+  expect(title).toMatchObject({ fontFamily: style.values.fonts.heading.family })
 })
 
 test('a style page notes that its defaults and its templates can be changed', async ({ page }) => {
@@ -1555,11 +1605,11 @@ test("the calendar lists the occasions of a month and makes one the site's choic
     .locator('.calendar-layout')
     .evaluate((el) => el.getBoundingClientRect().top)
   expect(layoutTop - barBottom).toBeLessThan(4)
-  // the month's header: This month, previous, the title centred, next
+  // the month's header: previous, the title, next, then This month (owner, 2026-11-02)
   const monthBar = page.locator('.calendar-bar')
-  await expect(monthBar.locator(':scope > button').first()).toHaveText('This month')
+  await expect(monthBar.locator(':scope > button').last()).toHaveText('This month')
   const xs = await Promise.all(
-    ['.calendar-this-month', '.calendar-previous', '.calendar-heading', '.calendar-next'].map(
+    ['.calendar-previous', '.calendar-heading', '.calendar-next', '.calendar-this-month'].map(
       async (sel) => (await monthBar.locator(sel).boundingBox())!.x,
     ),
   )
@@ -1633,6 +1683,14 @@ test("the calendar lists the occasions of a month and makes one the site's choic
   await expect(
     block.getByRole('button', { name: /^Back to today’s template “Easter”/ }),
   ).toBeVisible()
+  // the change actions in the row of Template in use: to its right, or on a line above it
+  // when the card is too narrow for both
+  const label = await block.locator('.day-in-use .day-label').boundingBox()
+  for (const action of await block.locator('.day-in-use .day-changes button').all()) {
+    const box = (await action.boundingBox())!
+    expect(box.x >= label!.x + label!.width - 1 || box.y + box.height <= label!.y + 1).toBe(true)
+  }
+  await expect(block.locator('.day-in-use .day-changes button')).toHaveCount(2)
   // the choice holds on Home
   await page.goto('/styles/?today=2026-04-05')
   await expect(page.locator('html')).toHaveAttribute('data-today', chosen!)

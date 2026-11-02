@@ -52,7 +52,6 @@
       "browse": "Sfoglia",
       "fillSign": "Compila e firma",
       "export": "Esporta",
-      "search": "Cerca",
       "addRemove": "Aggiungi e rimuovi",
       "adjust": "Regola",
       "layout": "Layout"
@@ -167,7 +166,7 @@
     "more": "Altre schede",
     "hints": {
       "hand": "Spostati tra le pagine.",
-      "select": "Seleziona testo e oggetti.",
+      "select": "Seleziona testo e immagini da copiare.",
       "zoom": "Ingrandisci, riduci o adatta la pagina alla finestra.",
       "highlight": "Evidenzia il testo.",
       "comment": "Aggiungi un commento alla pagina.",
@@ -179,6 +178,7 @@
       "compress": "Riduci le dimensioni del file.",
       "toWord": "Salva una copia come documento Word modificabile.",
       "search": "Cerca del testo in questo PDF.",
+      "edit": "Modifica testo e immagini nella pagina.",
       "reverse": "Inverti l’ordine delle pagine.",
       "pageSize": "Ridimensiona le pagine in base a un formato carta.",
       "nup": "Stampa più pagine su ogni foglio.",
@@ -487,6 +487,15 @@
       "copy": "Copia",
       "save": "Salva come .txt…",
       "copied": "Testo copiato negli appunti."
+    },
+    "extractImages": {
+      "title": "Estrai immagini",
+      "skipSmall": "Ignora le immagini molto piccole (icone e decorazioni)",
+      "dedupe": "Conserva una sola copia delle immagini identiche",
+      "format": "Formato",
+      "original": "Mantieni il formato originale",
+      "png": "Converti tutto in PNG",
+      "submit": "Estrai"
     },
     "print": {
       "title": "Stampa",
@@ -915,7 +924,10 @@
     "facingPages": "Pagine affiancate",
     "headingOutline": "Titoli",
     "subheadings": "Sottotitoli",
-    "pageLabel": "Pagina {{page}}"
+    "pageLabel": "Pagina {{page}}",
+    "copyImage": "Copia immagine",
+    "saveImageAs": "Salva immagine come…",
+    "imageCopied": "Immagine copiata negli appunti."
   },
   "ocrBar": {
     "text": "Questo PDF sembra scansionato, quindi il testo non può ancora essere cercato o copiato.",

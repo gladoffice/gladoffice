@@ -45,6 +45,10 @@ it('the Use titles name GladOffice untranslated', async () => {
     const dictionary = (await import(`../src/i18n/${lang}.ts`)).default as Record<string, string>
     expect(dictionary.useTemplate, lang).toContain('GladOffice')
     expect(dictionary.useWebsiteTemplate, lang).toContain('GladOffice')
+    // Start blank in this style: every format's full name, and the section's heading
+    for (const [key, text] of Object.entries(dictionary).filter(([k]) => /^start[A-Z]/.test(k)))
+      if (key !== 'startBlankHeading') expect(text, `${lang} ${key}`).toContain('GladOffice')
+    expect(dictionary.inGladOffice, lang).toContain('GladOffice')
   }
 })
 

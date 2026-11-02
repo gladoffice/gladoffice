@@ -42,7 +42,30 @@ export default {
   lightboxClose: 'Close',
   lightboxFit: 'Fit to screen',
   fallbackPreview: 'A template in this style',
-  templatesHeading: 'GladOffice templates in this style',
+  // the style page's section on GladOffice (Style page): an h2 after the GladOffice mark, then
+  // two h3s, its templates and the formats to start a blank document in
+  inGladOffice: 'In GladOffice',
+  templatesInStyle: 'Templates in this style',
+  startBlankHeading: 'Start blank in this style',
+  // the formats' button labels, then each button's full name ({style}: the style's name)
+  formatPresentation: 'Presentation',
+  formatWebsite: 'Website',
+  formatPoster: 'Poster',
+  formatSocialPost: 'Social post',
+  formatDoc: 'Document',
+  formatFlyer: 'Flyer',
+  formatSocialStory: 'Story',
+  formatInvitation: 'Invitation',
+  formatMobileApp: 'Mobile app',
+  startPresentation: 'Start a new presentation in {style} in GladOffice',
+  startWebsite: 'Start a new website in {style} in GladOffice',
+  startPoster: 'Start a new poster in {style} in GladOffice',
+  startSocialPost: 'Start a new social media post in {style} in GladOffice',
+  startDoc: 'Start a new document in {style} in GladOffice',
+  startFlyer: 'Start a new flyer in {style} in GladOffice',
+  startSocialStory: 'Start a new social media story in {style} in GladOffice',
+  startInvitation: 'Start a new invitation in {style} in GladOffice',
+  startMobileApp: 'Start a new mobile app in {style} in GladOffice',
   templates_one: '{count} template',
   templates_other: '{count} templates',
   noTemplates: 'No templates in this style yet.',
@@ -165,6 +188,10 @@ export default {
   footerNote:
     'The pictures are free to use (CC0). Templates and everything you make with them are yours to use for any purpose.',
   licences: 'Licenses',
+  // the share pictures' text alternatives (Search engines): a style page's, and the others'
+  // ({title}: the words the picture shows)
+  shareStyleAlt: '{name}: a sample picture in this style, with its name',
+  shareListAlt: '{title}: sample pictures of visual styles',
   notFoundTitle: 'Style not found',
   notFoundText: 'This page does not exist. The style may have a new name.',
 } as const

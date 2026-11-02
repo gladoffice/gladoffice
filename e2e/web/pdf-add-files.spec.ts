@@ -97,7 +97,7 @@ test('PDF ribbon has no vertical scrollbar at 1280, 1024 and 768 px', async ({ p
   const frame = await openPdf(page)
   for (const width of [1280, 1024, 768]) {
     await page.setViewportSize({ width, height: 800 })
-    for (const id of ['home', 'pages', 'edit', 'review', 'forms', 'protect', 'convert']) {
+    for (const id of ['home', 'pages', 'convert', 'edit', 'review', 'forms', 'protect']) {
       const tab = frame.getByTestId(`tab-${id}`)
       if (!(await tab.isVisible())) {
         await frame.getByTestId('tab-more').click()
@@ -126,11 +126,11 @@ test('PDF tabs that do not fit go into the overflow menu at 390 px', async ({ pa
   await expect(frame.getByTestId('tab-home')).toBeVisible()
   await expect(frame.getByTestId('tab-more')).toBeVisible()
   await frame.getByTestId('tab-more').click()
-  await expect(frame.getByTestId('tab-more-convert')).toBeVisible()
-  await frame.getByTestId('tab-more-convert').click()
+  await expect(frame.getByTestId('tab-more-protect')).toBeVisible()
+  await frame.getByTestId('tab-more-protect').click()
   // the chosen tab takes a place in the strip
-  await expect(frame.getByTestId('tab-convert')).toBeVisible()
-  await expect(frame.getByTestId('tab-convert')).toHaveAttribute('aria-selected', 'true')
+  await expect(frame.getByTestId('tab-protect')).toBeVisible()
+  await expect(frame.getByTestId('tab-protect')).toHaveAttribute('aria-selected', 'true')
   const overflow = await verticalOverflow(frame)
   expect(overflow).toEqual({ overflowY: 'hidden', fits: true })
   // the page itself never scrolls sideways
@@ -143,9 +143,15 @@ test('PDF Edit tab is shown on open', async ({ page }) => {
   const frame = await openPdf(page)
   await expect(frame.getByTestId('tab-edit')).toBeVisible()
   await expect(frame.getByTestId('home-find')).toHaveText('Search')
-  await expect(frame.getByTestId('home-edit')).toHaveCount(0)
   await expect(frame.getByTestId('home-type-text')).toHaveCount(0)
   // choosing it starts editing text and images
   await frame.getByTestId('tab-edit').click()
+  await expect(frame.locator('[data-testid^="pdf-editor-run-"]').first()).toBeVisible()
+})
+
+test('PDF Home Edit button opens the Edit tab and starts editing', async ({ page }) => {
+  const frame = await openPdf(page)
+  await frame.getByTestId('home-edit').click()
+  await expect(frame.getByTestId('tab-edit')).toHaveAttribute('aria-selected', 'true')
   await expect(frame.locator('[data-testid^="pdf-editor-run-"]').first()).toBeVisible()
 })

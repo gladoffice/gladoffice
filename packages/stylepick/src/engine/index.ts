@@ -15,12 +15,7 @@ export {
   type ItemValues,
 } from './items'
 export type { ColourValues } from '../items/colour'
-export { DATA_HASH, optionPath, type OptionFile } from './paths'
+export { DATA_HASH, optionPath, stylePath, type OptionFile } from './paths'
+export { styleBlank, type StyleOptionIds } from './blank'
 export { styleRoleOf, type StyleRole } from './roles'
-export {
-  otherSet,
-  rolesOfDocument,
-  schemeContrast,
-  schemeOf,
-  type ContrastFailure,
-} from './dark'
+export { otherSet, rolesOfDocument, schemeContrast, schemeOf, type ContrastFailure } from './dark'

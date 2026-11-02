@@ -14,6 +14,22 @@ describe('adjustment handles', () => {
     expect(def.set!('adj', -5, 0, 400, 200)).toBe(0)
   })
 
+  it("a plain rounded rectangle's handle starts at adj 12000", () => {
+    expect(adjustmentsOf('rounded-rect', undefined)).toEqual({ adj: 12000 })
+    // PowerPoint's own default once the shape has values (a roundRect without avLst)
+    expect(adjustmentsOf('rounded-rect', {})).toEqual({ adj: 16667 })
+    expect(adjustmentsOf('rounded-rect', { adj: 30000 })).toEqual({ adj: 30000 })
+    const def = ADJUSTABLE['rounded-rect']!
+    // 600 × 100: the handle sits 12 px in, 2 % of the width
+    expect(def.handles(adjustmentsOf('rounded-rect', undefined)!, 600, 100)).toEqual([
+      { name: 'adj', x: 2, y: 0 },
+    ])
+    // a plain rounded rectangle draws what adj 12000 draws
+    expect(shapeGeometry({ shapeId: 'rounded-rect', width: 600, height: 100 }).d).toBe(
+      shapeGeometry({ shapeId: 'rounded-rect', width: 600, height: 100, adjust: { adj: 12000 } }).d,
+    )
+  })
+
   it("a right arrow's shaft and head have their own handles", () => {
     const def = ADJUSTABLE['arrow-right']!
     const [shaft, head] = def.handles({ adj1: 50000, adj2: 50000 }, 400, 200)

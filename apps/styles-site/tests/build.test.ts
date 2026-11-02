@@ -180,6 +180,30 @@ describe.skipIf(!full)('the built style site', () => {
     }
   })
 
+  it('a style page offers a blank in its style in every format, ordered by its uses, under In GladOffice', async () => {
+    const { formatsFor } = await import('../src/lib/formats')
+    const style = sample()[2]!
+    for (const lang of ['en', 'fr', 'zh'] as const) {
+      const html = read(pageFile(lang, style.id))
+      const section = /<section class="templates"[\s\S]*?<\/section>/.exec(html)![0]
+      // one h2 after the GladOffice mark, then its two h3s
+      expect(section).toMatch(/<h2 id="glad-heading">(?:<!--\[-->)?<svg class="glad-mark"/)
+      expect([...section.matchAll(/<h3 /g)]).toHaveLength(2)
+      const links = [...section.matchAll(/<a class="blank-format" href="([^"]+)"([^>]*)>/g)]
+      expect(links.map((m) => /format=([a-z-]+)/.exec(m[1]!)![1])).toEqual(
+        formatsFor(style.facets.uses),
+      )
+      for (const [, href, rest] of links) {
+        expect(href).toMatch(
+          new RegExp(`^/new\\?format=[a-z-]+&amp;style=${style.id}&amp;lang=${lang}$`),
+        )
+        expect(rest).toContain('target="_blank" rel="noopener noreferrer"')
+        expect(rest).toContain(style.names[lang].replace(/&/g, '&amp;'))
+        expect(rest).toMatch(/aria-label="[^"]*GladOffice[^"]*\([^)]+\)"/)
+      }
+    }
+  })
+
   it('a style page carries its own colours and fonts and one of the compositions', () => {
     for (const s of sample()) {
       const html = read(pageFile('en', s.id))
@@ -362,6 +386,51 @@ describe.skipIf(!full)('the built style site', () => {
     }
   })
 
+  it('every page names its share picture, 1200 × 630 JPEG, at an absolute address beside the previews', () => {
+    const previews = process.env.GLADOFFICE_STYLES_PREVIEWS_URL?.trim() || undefined
+    const base = previews
+      ? `${previews.endsWith('/') ? previews : `${previews}/`}share/`
+      : `${PROD}preview/share/`
+    const meta = (html: string, property: string) =>
+      new RegExp(`<meta property="${property}" content="([^"]*)"`).exec(html)?.[1]
+    const style = sample()[1]!
+    const sub = subs()[0]!
+    for (const [lang, file] of [
+      ['en', pageFile('en', style.id)],
+      ['zh', pageFile('zh', style.id)],
+      ['en', pageFile('en')],
+      ['fr', 'fr/calendar.html'],
+      ['ja', `ja/c/${sub}.html`],
+      ['ko', 'ko/page/2.html'],
+    ] as const) {
+      const html = read(file)
+      const url = meta(html, 'og:image')!
+      expect(url, file).toMatch(
+        new RegExp(`^${base.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')}[0-9a-f]{16}\\.jpg$`),
+      )
+      expect(meta(html, 'og:image:type'), file).toBe('image/jpeg')
+      expect(meta(html, 'og:image:width'), file).toBe('1200')
+      expect(meta(html, 'og:image:height'), file).toBe('630')
+      expect(meta(html, 'og:image:alt'), file).toBeTruthy()
+      expect(html, file).toContain(`<meta name="twitter:image" content="${url}"`)
+      expect(html, file).toContain('<meta name="twitter:card" content="summary_large_image"')
+      // every other language as an alternate locale
+      expect([
+        ...html.matchAll(/<meta property="og:locale:alternate" content="([a-z]{2}_[A-Z]{2})"/g),
+      ]).toHaveLength(SITE_LANGS.length - 1)
+      // the file is there, beside the previews, 1200 × 630
+      const name = url.slice(url.lastIndexOf('/') + 1)
+      const out = previews
+        ? join(REPO, 'dist-styles-preview', 'share', name)
+        : join(OUT, 'preview', 'share', name)
+      expect(existsSync(out), out).toBe(true)
+      expect(jpegSize(readFileSync(out)), out).toEqual([1200, 630])
+      if (lang !== 'en') expect(html).toContain(`<html lang="${hreflang(lang)}"`)
+    }
+    // Home's further pages name Home's picture
+    expect(meta(read('ko/page/2.html'), 'og:image')).toBe(meta(read('ko/index.html'), 'og:image'))
+  })
+
   it("the header rules keep the app's policy and give /styles/ its own", () => {
     const headers = readFileSync(join(ROOT, '_headers'), 'utf8')
     const paths = [...headers.matchAll(/^(\/\S*)$/gm)].map((m) => m[1]!)
@@ -388,8 +457,57 @@ describe.skipIf(!full)('the built style site', () => {
   })
 })
 
+/** a JPEG's width and height, from its first start-of-frame marker */
+function jpegSize(bytes: Buffer): [number, number] | undefined {
+  let at = 2
+  while (at < bytes.length) {
+    const marker = bytes[at + 1]!
+    const length = bytes.readUInt16BE(at + 2)
+    if (marker >= 0xc0 && marker <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marker))
+      return [bytes.readUInt16BE(at + 7), bytes.readUInt16BE(at + 5)]
+    at += 2 + length
+  }
+  return undefined
+}
+
+/** the default order (owner decision, 2026-11-02): most templates first, ties by id A to Z */
+const defaultOrder = () =>
+  [...data!.styles]
+    .sort(
+      (a, b) => b.templates.length - a.templates.length || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0),
+    )
+    .map((s) => s.id)
+const cardIds = (html: string) =>
+  [...html.matchAll(/class="style-card" href="\/styles\/(?:[a-zA-Z-]+\/)?([a-z0-9-]+)"/g)].map(
+    (m) => m[1]!,
+  )
+
 // Home's static pages are built in full even in a quick build (GLADOFFICE_STYLES_ONLY)
 describe.skipIf(!built)("the built home's static pages", () => {
+  it('Home, its pages, the sub-category pages and the browse index list the styles by number of templates, most first, ties by id', () => {
+    const order = defaultOrder()
+    const pages = Math.ceil(order.length / 48)
+    for (const lang of ['en', 'zh', 'ko'] as const) {
+      const root = lang === 'en' ? '' : `${lang}/`
+      const seen = Array.from({ length: pages }, (_, i) =>
+        cardIds(read(i === 0 ? `${root}index.html` : `${root}page/${i + 1}.html`)),
+      ).flat()
+      expect(seen, lang).toEqual(order)
+      // no family headings break the list
+      expect(read(`${root}index.html`)).not.toMatch(/<section class="family"/)
+      for (const sub of subs().slice(0, 12)) {
+        const want = order.filter((id) => data!.styles.find((s) => s.id === id)!.category === sub)
+        expect(cardIds(read(`${root}c/${sub}.html`)), `${lang} ${sub}`).toEqual(want)
+      }
+      const rows = JSON.parse(read(`browse-${lang}.json`)) as { rows: unknown[][] } | unknown[][]
+      const list = Array.isArray(rows) ? rows : rows.rows
+      expect(
+        list.map((r) => r[0]),
+        lang,
+      ).toEqual(order)
+    }
+  })
+
   it('the static home pages list every style once, with prev and next links', () => {
     const size = 48
     const pages = Math.ceil(data!.styles.length / size)

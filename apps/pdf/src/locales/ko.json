@@ -52,7 +52,6 @@
       "browse": "탐색",
       "fillSign": "채우기 및 서명",
       "export": "내보내기",
-      "search": "검색",
       "addRemove": "추가 및 삭제",
       "adjust": "조정",
       "layout": "레이아웃"
@@ -167,7 +166,7 @@
     "more": "탭 더 보기",
     "hints": {
       "hand": "페이지를 끌어 이동합니다.",
-      "select": "텍스트와 개체를 선택합니다.",
+      "select": "복사할 텍스트와 그림을 선택합니다.",
       "zoom": "확대 또는 축소하거나 페이지를 창에 맞춥니다.",
       "highlight": "텍스트를 강조 표시합니다.",
       "comment": "페이지에 주석을 답니다.",
@@ -179,6 +178,7 @@
       "compress": "파일 크기를 줄입니다.",
       "toWord": "편집 가능한 Word 문서로 사본을 저장합니다.",
       "search": "이 PDF에서 텍스트를 검색합니다.",
+      "edit": "페이지의 텍스트와 그림을 편집합니다.",
       "reverse": "페이지 순서를 거꾸로 바꿉니다.",
       "pageSize": "페이지를 용지 크기에 맞춥니다.",
       "nup": "용지 한 장에 여러 페이지를 인쇄합니다.",
@@ -487,6 +487,15 @@
       "copy": "복사",
       "save": ".txt로 저장…",
       "copied": "텍스트를 클립보드에 복사했습니다."
+    },
+    "extractImages": {
+      "title": "이미지 추출",
+      "skipSmall": "아주 작은 이미지 건너뛰기 (아이콘 및 장식)",
+      "dedupe": "동일한 이미지는 하나만 유지",
+      "format": "형식",
+      "original": "원본 형식 유지",
+      "png": "모두 PNG로 변환",
+      "submit": "추출"
     },
     "print": {
       "title": "인쇄",
@@ -915,7 +924,10 @@
     "facingPages": "마주 보는 페이지",
     "headingOutline": "제목",
     "subheadings": "하위 제목",
-    "pageLabel": "{{page}}페이지"
+    "pageLabel": "{{page}}페이지",
+    "copyImage": "이미지 복사",
+    "saveImageAs": "이미지를 다른 이름으로 저장…",
+    "imageCopied": "이미지를 클립보드에 복사했습니다."
   },
   "ocrBar": {
     "text": "이 PDF는 스캔한 문서로 보이며, 아직 텍스트를 검색하거나 복사할 수 없습니다.",

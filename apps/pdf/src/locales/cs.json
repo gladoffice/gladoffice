@@ -52,7 +52,6 @@
       "browse": "Procházet",
       "fillSign": "Vyplnit a podepsat",
       "export": "Exportovat",
-      "search": "Hledat",
       "addRemove": "Přidat a odebrat",
       "adjust": "Upravit",
       "layout": "Rozložení"
@@ -167,7 +166,7 @@
     "more": "Další karty",
     "hints": {
       "hand": "Pohybujte se po stránkách.",
-      "select": "Vyberte text a objekty.",
+      "select": "Vyberte text a obrázky ke kopírování.",
       "zoom": "Přibližte, oddalte nebo přizpůsobte stránku oknu.",
       "highlight": "Zvýrazněte text.",
       "comment": "Přidejte na stránku komentář.",
@@ -179,6 +178,7 @@
       "compress": "Zmenšete velikost souboru.",
       "toWord": "Uložte kopii jako upravitelný dokument Word.",
       "search": "Hledejte text v tomto PDF.",
+      "edit": "Upravte text a obrázky na stránce.",
       "reverse": "Obraťte pořadí stránek.",
       "pageSize": "Změňte měřítko stránek podle formátu papíru.",
       "nup": "Vytiskněte několik stránek na jeden list.",
@@ -487,6 +487,15 @@
       "copy": "Kopírovat",
       "save": "Uložit jako .txt…",
       "copied": "Text byl zkopírován do schránky."
+    },
+    "extractImages": {
+      "title": "Extrahovat obrázky",
+      "skipSmall": "Vynechat drobné obrázky (ikony a dekorace)",
+      "dedupe": "Ponechat jen jeden z totožných obrázků",
+      "format": "Formát",
+      "original": "Ponechat původní formát",
+      "png": "Převést vše do PNG",
+      "submit": "Extrahovat"
     },
     "print": {
       "title": "Tisk",
@@ -915,7 +924,10 @@
     "facingPages": "Protilehlé stránky",
     "headingOutline": "Nadpisy",
     "subheadings": "Podnadpisy",
-    "pageLabel": "Stránka {{page}}"
+    "pageLabel": "Stránka {{page}}",
+    "copyImage": "Kopírovat obrázek",
+    "saveImageAs": "Uložit obrázek jako…",
+    "imageCopied": "Obrázek byl zkopírován do schránky."
   },
   "ocrBar": {
     "text": "Tento soubor PDF vypadá jako naskenovaný, jeho text zatím nelze prohledávat ani kopírovat.",

@@ -1,8 +1,8 @@
 ---
 // SPDX-License-Identifier: Apache-2.0
 // Home, its further pages and the sub-category pages (docs/spec/styles-site.md, Pages,
-// Browsing the styles): the static list, 48 styles to a page grouped by family (a
-// sub-category's styles all on its page), and the browser island over it. No hero: the first
+// Browsing the styles): the static list in the default order (most templates first), 48
+// styles to a page (a sub-category's styles all on its page), and the browser island over it. No hero: the first
 // page opens with the browser, its heading for screen readers only. The browser is drawn here
 // in its final layout around the static list, so the first paint is the page's final layout
 // and the browser's start changes nothing (Browsing the styles, Layout).
@@ -11,22 +11,21 @@ import Browse from './Browse.svelte'
 import Pager from './Pager.astro'
 import StyleCard from './StyleCard.astro'
 import {
-  FAMILIES,
   PICTURE_SITE_LIST,
   STYLES,
   browseDefs,
   familyName,
   absolute,
-  familyStartPage,
   homeOrder,
   occasionLinks,
   pickerLabels,
-  pictureUrl,
+  shareImage,
   type SiteLang,
 } from '../lib/data'
-import { pageOf, runs, type Subcategory } from '../lib/browse'
+import { pageOf, type Subcategory } from '../lib/browse'
 import { fill, occasionStrings, plural, stringsFor } from '../lib/strings'
 import { breadcrumbJsonLd, collectionJsonLd } from '../lib/seo'
+import { listCard } from '../lib/share.mjs'
 import { familyLink, listPath, pageCount, pagePath, site, subPath } from '../lib/urls'
 
 interface Props {
@@ -39,16 +38,14 @@ const { lang, page, sub } = Astro.props
 const s = stringsFor(lang)
 const p = pickerLabels(lang)
 const count = STYLES.length.toLocaleString(lang)
-const order = homeOrder(lang)
+const order = homeOrder()
 const { items, pages } = sub
   ? { items: order.filter((st) => st.category === `${sub.family}/${sub.id}`), pages: 1 }
   : pageOf(order, page)
-const groups = runs(items, (st) => st.family)
 /** each `<family>/<sub>`'s count of styles: the browser's sidebar before its index loads */
 const tally: Record<string, number> = {}
 for (const st of STYLES) tally[st.category] = (tally[st.category] ?? 0) + 1
 const pageLabel = fill(s.pageOf, { n: page.toLocaleString(lang), total: pages.toLocaleString(lang) })
-const starts = Object.fromEntries(FAMILIES.map((f) => [f.id, familyStartPage(lang, f.id)]))
 /** the sub-category's family and its sub-categories (the static row of links) */
 const family = sub && { id: sub.family, name: familyName(sub.family, lang) }
 const pathIn = (l: SiteLang) => (sub ? subPath(l, sub.family, sub.id) : listPath(l, page))
@@ -65,7 +62,7 @@ const description = sub
       family: family!.name,
     })
   : fill(s.homeDescription, { count }) + (page > 1 ? ` ${pageLabel}.` : '')
-const familyHref = family && familyLink(lang, family.id, starts[family.id]!)
+const familyHref = family && familyLink(lang, family.id)
 const jsonLd = [
   ...collectionJsonLd({
     name: title,
@@ -85,10 +82,15 @@ const jsonLd = [
       ]
     : []),
 ]
-/** the sharing picture: the still life of the first style listed that has one */
-const firstStill = (sub ? items : order)
-  .flatMap((st) => st.pictures)
-  .find((pic) => pic.theme === 'still')
+/** the sharing picture: the page's title beside its first styles (Home's for its further pages) */
+const shared = sub ? order.filter((st) => st.category === `${sub.family}/${sub.id}`) : order
+const shareTitle = sub ? shared[0]!.subcategory[lang] : s.homeTitle
+const firstStill = shared.flatMap((st) => st.pictures).find((pic) => pic.theme === 'still')
+const share = shareImage(
+  listCard(lang, shareTitle, shared),
+  fill(s.shareListAlt, { title: shareTitle }),
+  firstStill?.name,
+)
 ---
 
 <Page
@@ -98,7 +100,7 @@ const firstStill = (sub ? items : order)
   description={description}
   bodyClass="home"
   home
-  image={firstStill && absolute(pictureUrl(firstStill.name))}
+  image={share}
   jsonLd={jsonLd}
   prev={page > 1 ? listPath(lang, page - 1) : undefined}
   next={page < pages ? listPath(lang, page + 1) : undefined}
@@ -113,9 +115,6 @@ const firstStill = (sub ? items : order)
     subPage={sub ? `${sub.family}/${sub.id}` : ''}
     page={sub ? 1 : page}
     tally={tally}
-    familyHrefs={Object.fromEntries(
-      FAMILIES.map((f) => [f.id, familyLink(lang, f.id, starts[f.id]!)]),
-    )}
     occasionStrings={occasionStrings(s)}
     occasionLinks={occasionLinks(lang)}
     strings={{
@@ -171,28 +170,13 @@ const firstStill = (sub ? items : order)
     </Fragment>
     <div class="browse-static">
       <div class="catalogue">
-        {
-          sub ? (
-            <ul class="style-cards">
-              {items.map((st) => (
-                <li>
-                  <StyleCard lang={lang} style={st} />
-                </li>
-              ))}
-            </ul>
-          ) : groups.map((g) => (
-            <section class="family" id={`f-${g.family}`} aria-labelledby={`h-${g.family}`}>
-              <h2 id={`h-${g.family}`}>{familyName(g.family, lang)}</h2>
-              <ul class="style-cards">
-                {g.items.map((st) => (
-                  <li>
-                    <StyleCard lang={lang} style={st} />
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ))
-        }
+        <ul class="style-cards">
+          {items.map((st) => (
+            <li>
+              <StyleCard lang={lang} style={st} />
+            </li>
+          ))}
+        </ul>
       </div>
       {!sub && <Pager lang={lang} page={page} pages={pageCount(STYLES.length)} />}
     </div>

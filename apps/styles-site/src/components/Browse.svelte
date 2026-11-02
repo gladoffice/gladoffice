@@ -21,9 +21,7 @@
     pageOf,
     pagerNumbers,
     pictureAt,
-    rowFamily,
     rowPicture,
-    runs,
     subcategories,
     swatchOf,
     type BrowseDefs,
@@ -55,8 +53,6 @@
     page: number
     /** each `<family>/<sub>`'s count of styles: the sidebar before the index has loaded */
     tally: Record<string, number>
-    /** each family's link to the static page where it starts (without JavaScript) */
-    familyHrefs: Record<string, string>
     /** the page's static list and pager: the results while the view is this page's own */
     children?: Snippet
     /** the page's heading, over the results column (Layout) */
@@ -100,7 +96,6 @@
     subPage,
     page: staticPage,
     tally,
-    familyHrefs,
     children,
     heading,
     occasionStrings,
@@ -125,7 +120,6 @@
   let top: HTMLElement | undefined = $state()
   let side: HTMLElement | undefined = $state()
 
-  const familyNames = $derived(new Map(defs.families.map((f) => [f.id, f.name])))
   const family = $derived(defs.families.find((f) => f.id === view.family))
   /** each `<family>/<sub>`'s count: the index's once loaded, else the page's own (the same) */
   const tallied = $derived.by(() => {
@@ -183,10 +177,6 @@
   const shown = $derived(pageOf(matched, view.page))
   /** this page's own view: its static list stays (the same styles, nothing redrawn) */
   const atStatic = $derived(!ready || browseUrl(lang, view) === browseUrl(lang, own))
-  // a sub-category's page names it: no family heading over its styles
-  const groups = $derived(
-    query || view.sub ? [{ family: '', items: shown.items }] : runs(shown.items, rowFamily),
-  )
   /** the filters of the panel: the number on the Filters button */
   const active = $derived(
     [view.era, view.region, view.use, view.complexity].filter((v) => v !== undefined && v !== '')
@@ -291,9 +281,8 @@
     }
   })
 
-  // before the browser runs (and without JavaScript) a family links the static page where it starts
-  const tabHref = (id?: string) =>
-    !ready && id ? familyHrefs[id]! : browseUrl(lang, { family: id, page: 1 })
+  // a family links Home with its filter (`familyLink`)
+  const tabHref = (id?: string) => browseUrl(lang, { family: id, page: 1 })
   const subHref = (family: string, sub: string) =>
     browseUrl(lang, { ...view, family, sub, page: 1 })
   const pageHref = (n: number) => browseUrl(lang, { ...view, page: n })
@@ -492,31 +481,26 @@
       {@render children?.()}
     {:else}
       <div class="catalogue">
-        {#each groups as g, i (`${g.family}-${i}`)}
-          <section class="family">
-            {#if g.family}<h2>{familyNames.get(g.family) ?? g.family}</h2>{/if}
-            <ul class="style-cards">
-              {#each g.items as row (row[0])}
-                <li>
-                  <a class="style-card" href={cardHref(row[0])} style={swatchOf(row[9])}>
-                    {#if row[8]}
-                      <img
-                        src={pictureAt(pictureSites, rowPicture(row), true)}
-                        alt=""
-                        width="600"
-                        height="400"
-                        loading="lazy"
-                        decoding="async"
-                        crossorigin="anonymous"
-                      />
-                    {/if}
-                    <span class="style-card-name">{row[1]}</span>
-                  </a>
-                </li>
-              {/each}
-            </ul>
-          </section>
-        {/each}
+        <ul class="style-cards">
+          {#each shown.items as row (row[0])}
+            <li>
+              <a class="style-card" href={cardHref(row[0])} style={swatchOf(row[9])}>
+                {#if row[8]}
+                  <img
+                    src={pictureAt(pictureSites, rowPicture(row), true)}
+                    alt=""
+                    width="600"
+                    height="400"
+                    loading="lazy"
+                    decoding="async"
+                    crossorigin="anonymous"
+                  />
+                {/if}
+                <span class="style-card-name">{row[1]}</span>
+              </a>
+            </li>
+          {/each}
+        </ul>
       </div>
 
       {#if shown.pages > 1}
