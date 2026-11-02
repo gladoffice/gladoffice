@@ -17,8 +17,16 @@ import {
   type Subcategory,
 } from './browse'
 import { defaultPreviewLang, previewCacheFile, previewSrc } from './preview.mjs'
+import {
+  SHARE_HEIGHT,
+  SHARE_WIDTH,
+  shareCacheFile,
+  shareName,
+  shareUrl,
+  type ShareCard,
+} from './share.mjs'
 import { calendarData, movableDays, themeSheet, todayHead } from './today.mjs'
-import { PAGE_SIZE, calendarPath, pagePath, site } from './urls'
+import { calendarPath, pagePath, site } from './urls'
 import {
   SITE_LANGS,
   type Hero,
@@ -93,7 +101,7 @@ export const CHROME = JSON.parse(
 }
 
 export const STYLES = data.styles
-export const FAMILIES = data.families
+const FAMILIES = data.families
 export const TEMPLATES_BY_ID = new Map(Object.entries(data.templates))
 
 /** the styles that get pages: all, or `GLADOFFICE_STYLES_ONLY` (ids, for quick local builds) */
@@ -114,30 +122,9 @@ export { pagePath }
 export const browseDefs = (lang: SiteLang) => data.browse[lang]
 export const pickerLabels = (lang: SiteLang) => data.pickerLabels[lang]
 
-/** Home's order (`orderStyles`), per language */
-const orders = new Map<SiteLang, Style[]>()
-export function homeOrder(lang: SiteLang): Style[] {
-  let order = orders.get(lang)
-  if (!order)
-    orders.set(
-      lang,
-      (order = orderStyles(
-        STYLES,
-        FAMILIES.map((f) => f.id),
-        lang,
-      )),
-    )
-  return order
-}
-
-/** the static page of Home where a family's first style is */
-export const familyStartPage = (lang: SiteLang, family: string) =>
-  Math.floor(
-    Math.max(
-      0,
-      homeOrder(lang).findIndex((s) => s.family === family),
-    ) / PAGE_SIZE,
-  ) + 1
+/** Home's order (`orderStyles`), the same in every language */
+let order: Style[] | undefined
+export const homeOrder = (): Style[] => (order ??= orderStyles(STYLES))
 
 export { cardColours, cardPicture }
 
@@ -149,7 +136,7 @@ export const subcategoriesIn = (lang: SiteLang): Subcategory[] =>
   )
 
 /** the rows of `browse-<lang>.json`, in Home's order */
-export const browseRows = (lang: SiteLang): Row[] => homeOrder(lang).map((st) => rowOf(st, lang))
+export const browseRows = (lang: SiteLang): Row[] => homeOrder().map((st) => rowOf(st, lang))
 
 let prompts: Record<SiteLang, Record<string, string>> | undefined
 /** a style's prompt in a language (Style page, Prompt) */
@@ -203,6 +190,32 @@ export const previewLangsReady = (hero: Hero) =>
 /** the address of a preview in one language (Live preview) */
 export const previewUrl = (id: string, lang: string) => previewSrc(PREVIEWS_SITE, lang, id)
 export { defaultPreviewLang }
+
+/** A page's sharing picture (Search engines): its address, words and size. */
+export interface PageImage {
+  url: string
+  alt: string
+  type: string
+  width?: number
+  height?: number
+}
+
+/**
+ * The share picture of a card (Search engines), once the build has drawn it; else the
+ * still life `fallback` from the picture site, as a page had before share pictures.
+ */
+export function shareImage(card: ShareCard, alt: string, fallback?: string): PageImage | undefined {
+  const name = shareName(card)
+  if (existsSync(shareCacheFile(join(process.cwd(), '.cache'), name)))
+    return {
+      url: shareUrl(PREVIEWS_SITE, absolute, name),
+      alt,
+      type: 'image/jpeg',
+      width: SHARE_WIDTH,
+      height: SHARE_HEIGHT,
+    }
+  return fallback ? { url: absolute(pictureUrl(fallback)), alt, type: 'image/webp' } : undefined
+}
 
 /** whether the render script made this hero's preview or picture (a page never links a missing one) */
 export const heroReady = (hero: Hero) =>

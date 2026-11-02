@@ -7,7 +7,6 @@ import {
   categoryLabel,
   defaultPreviewLang,
   familyName,
-  familyStartPage,
   heroReady,
   langName,
   previewLangsReady,
@@ -51,8 +50,7 @@ const sets = (['light', 'dark'] as const).map((set) => ({
   colours: ROLES.map((role) => ({ role, hex: style.design[set][role]! })),
 }))
 /** the facts as links to Home with their filter (Style page, Facts are filters) */
-const start = familyStartPage(lang, style.family)
-const familyHref = familyLink(lang, style.family, start)
+const familyHref = familyLink(lang, style.family)
 const subHref = subPath(lang, style.family, style.category.split('/')[1]!)
 const eraLinks = style.facets.era.map((id, i) => ({ href: facetLink(lang, 'era', id), name: style.eras[lang][i] ?? id }))
 const useLinks = style.facets.uses.map((id, i) => ({ href: facetLink(lang, 'use', id), name: style.uses[lang][i] ?? id }))

@@ -239,10 +239,30 @@ and sharing data of Search engines, below.
 - **Style page** (`/styles/<style-id>`): a breadcrumb (family › sub-category › the style),
   the style's name, its other names (the i18n terms), family and sub-category, era and uses, the description, its showcase pictures (still life,
   landscape and person where it has one) shown large, its colours (both sets) and fonts named,
-  the live preview (below), then, in this order (owner decision, 2026-10-31), **all**
-  templates that list the style (GladOffice templates in this style, after the GladOffice
-  mark, owner decision, 2026-11-02), the prompt (Prompt for an AI)
+  the live preview (below), then, in this order (owner decision, 2026-10-31), the style in
+  GladOffice (In GladOffice, below), the prompt (Prompt for an AI)
   and the similar styles (More styles like this), three `h2` headings of one size.
+  - _In GladOffice_ (owner decision, 2026-11-02). An `h2` "In GladOffice" after the GladOffice
+    mark (`GladMark.svelte`, the top bar logo's ring and smile, `aria-hidden`), then two `h3`s:
+    **Templates in this style** (`templatesInStyle`), with the count beside it, **all** templates
+    that list the style (Template cards, below) and the templates note; then **Start blank in
+    this style** (`startBlankHeading`).
+  - _Start blank in this style_ (owner decision, 2026-11-02). A row of format buttons, each a
+    link that opens GladOffice in a new tab (`target="_blank" rel="noopener noreferrer"`)
+    with a new, unsaved blank document of that format dressed in the style: its palette,
+    fonts, texture and ornaments, no AI (shell.md, Deep links:
+    `/new?format=<format>&style=<id>&lang=<page lang>`, same origin; editors.md, Start blank
+    in a style). The formats are those the app can start blank (`BLANK_FORMATS`,
+    `apps/web/src/blank-formats.ts`): presentation, website, poster, social post, document,
+    flyer, story, invitation and mobile app, each labelled by its name (`formatPresentation`…),
+    ordered by the style's uses (`formatsFor`, `apps/styles-site/src/lib/formats.ts`: each use
+    ranks the nine formats, `FORMATS_BY_USE`; a format scores its rank's points in each of the
+    style's uses, the first use weighing most; ties and a style without uses keep the app's
+    order). Each button's accessible name and tooltip say it in full, "Start a new poster in
+    <style> in GladOffice" (`startPoster`…, `{style}` the style's name in the page language),
+    with "(opens in a new tab)" for screen readers. The buttons wrap, take the style's colours
+    and radius, and fill with the text colour on hover.
+
   - _Template cards_ (owner decision, 2026-10-31). Each card shows its thumbnail, its name in
     the page's language when it has one, and its category. The whole card is one link to the
     template's preview in the app, `/?lang=<page lang>#/templates/<id>` (title "Preview this
@@ -260,9 +280,10 @@ and sharing data of Search engines, below.
   - _Facts are filters_ (owner decision, 2026-10-31). The family, the sub-category, each era
     and each use the page names is a link to Home in the page's language with that filter
     in the address (`familyLink`, `facetLink`: `/styles/?era=1920s`, `/styles/zh/?use=culture-arts`); a
-    list (two uses) has one link per value. A family link goes to the static page where the
-    family starts (`/styles/page/3?family=painting#f-painting`), so it lands on that family
-    without JavaScript too; a sub-category link goes to its page (`/styles/c/painting/oil`).
+    list (two uses) has one link per value. A family link goes to Home with the family's
+    filter (`/styles/?family=painting`; the families mix in the default order, so no static
+    page holds one family, and without JavaScript it shows Home); a sub-category link goes to
+    its page (`/styles/c/painting/oil`).
     The Family field (owner decision, 2026-11-01) names "family › sub-category", both links, for
     every place the style has in the taxonomy; each style has exactly one (stylepick.md,
     Taxonomy), so it names one pair.
@@ -316,10 +337,13 @@ style picker (editors.md, Style picker), with the same filters and the same name
 - **Search.** The search box filters the same list by the header search's matching
   (`matches`, `search-core.ts`, over `search-<lang>.json`, fetched on the first keystroke or
   when the address holds a query); hits come best first, without family headings.
-- **Pages.** 48 styles to a page, in the static order (families in taxonomy order, styles by
-  their name in the page's language); without a query the results keep their family
-  headings, but for a sub-category, which its page's own heading names. A pager (Previous, page numbers, Next) under the list; changing a filter or the
-  query goes back to page 1.
+- **Pages.** 48 styles to a page, in the default order (owner decision, 2026-11-02): by the
+  number of templates in the style, most first; ties by id, A to Z (`orderStyles`,
+  `apps/styles-site/src/lib/order.ts`), the same in every language. Home, its family view
+  (Home with a family chosen) and the sub-category pages list them so, the static (no-JS)
+  pages as the browser; the list has no family headings (the families mix in this order).
+  A pager (Previous, page numbers, Next) under the list; changing a filter or the query goes
+  back to page 1.
 - **The address.** Every filter has its own query parameter, by stable id, never a label:
   `q`, `family`, `era`, `region`, `use`, `complexity`
   (1–5), `mood` (`boldness:2,luminance:-1`) and `page` (from 2); a sub-category is its page's
@@ -337,7 +361,7 @@ style picker (editors.md, Style picker), with the same filters and the same name
   ("page n of m"), a self-canonical link, `hreflang` alternates of the same page number and
   `rel="prev"`/`rel="next"`; together they link every style page. The page has the browser's
   layout (Layout) without the search box, the filter panel and the chevrons; the family tabs
-  link the static page where each family starts.
+  link Home with their filter, as with JavaScript.
 - **Layout** (owner decision, 2026-10-31). Wider than 900 px the browser is two columns:
   a sidebar of 260 to 300 px on the left and the results filling the rest, the style cards
   in as many columns as fit (about 220 px each: four at 1,440 px, six at 1,920 px). The
@@ -770,10 +794,30 @@ Owner decision, 2026-10-31 (architecture.md, Site metadata):
   `/styles/`. The old subdomain's own robots and sitemap are gone (it had none of its own
   files besides the pages).
 - **Head data.** Every page has `og:type`, `og:title`, `og:description`, `og:url` (the
-  canonical address), `og:locale`, `og:site_name` (GladOffice) and `og:image`, and a
-  Twitter `summary_large_image` card; a style page's image is its still-life picture (from
-  the picture site), Home's the still life of the first style in Home's order that has one; the calendar's
-  Home's.
+  canonical address), `og:locale` and `og:locale:alternate` for each other site language,
+  `og:site_name` (GladOffice) and `og:image` with `og:image:type`, `og:image:width`,
+  `og:image:height` and `og:image:alt`, and a Twitter `summary_large_image` card with
+  `twitter:image` and `twitter:image:alt`. The image is the page's share picture (below), the
+  calendar's included (owner decision, 2026-11-02); a page whose picture is not drawn yet
+  names its first still life from the picture site instead (`image/webp`, no size), as before.
+- **Share pictures** (owner decision, 2026-11-02). One 1200 × 630 JPEG per page and language,
+  drawn at build time without AI (`scripts/share.mjs`, Chromium through Playwright, as the
+  renders; cards and names in `src/lib/share.mjs`): a style page's shows the style's landscape
+  (else its first picture) on the right and, on its light ground at the left, the GladOffice
+  logo and the style's name in its display face and text colour over a rule in its primary
+  colour; Home's (its further pages name it too), a sub-category's and the calendar's show
+  their title (`homeTitle`, the sub-category's name, `calendarTitle`) with the logo on the
+  brand's paper beside a mosaic of the still lifes of their first six styles in the default
+  order. Text a face lacks falls back to Noto Sans, or its SC, TC, JP or KR cut for those
+  languages, from the repository's font files; the colours of the logo and the lists are the
+  brand tokens of `tokens.css`. A card's file is named by a hash of what it shows
+  (`<hash>.jpg`), so languages that name a style alike share one file (10,953 files for
+  11,060 style pages, 830 sub-category pages, ten homes and ten calendars) and a picture is
+  drawn once, kept in `.cache/share/` (`--no-render` draws none). The files go beside the
+  previews: `share/` on the preview site (`<previews>share/<hash>.jpg`), else
+  `/styles/preview/share/`; the page names them by their absolute address. Alternative text:
+  `shareStyleAlt` for a style, `shareListAlt` for the others. They raise the preview site to
+  about 18,700 files with every preview rendered (7,754), under the 20,000 limit.
 - **JSON-LD** (`<script type="application/ld+json">`, data the browser never runs, so the
   policy's `script-src` is unchanged). A style page: a `DefinedTerm` (the style as a term of
   the GladOffice styles set: `name` in the page language, `alternateName` the other names,
@@ -808,11 +852,14 @@ Build (`apps/styles-site/tests/build.test.ts`, against a built `dist-styles/`):
 - `a style page carries its own colours and fonts and one of the compositions`
 - `the CSP allows the inline scripts by hash`
 - `the static home pages list every style once, with prev and next links`
+- `Home, its pages, the sub-category pages and the browse index list the styles by number of templates, most first, ties by id`
 - `every page wears the main site's top bar with the Styles link current`
 - `the logo, a slash and Styles are one link to the style home in every language`
 - `the sitemaps list every page with its alternates, within the sitemap limits`
 - `every sub-category has a page in every language, listing its styles`
 - `every page has its sharing data and JSON-LD`
+- `every page names its share picture, 1200 × 630 JPEG, at an absolute address beside the previews`
+- `a style page offers a blank in its style in every format, ordered by its uses, under In GladOffice`
 - `the header rules keep the app's policy and give /styles/ its own`
 - `the prompt data buckets hold every style's prompt data in the six prompt languages`
 
@@ -825,6 +872,9 @@ Unit (`apps/styles-site/tests/*.test.ts`):
 - `style text colours meet contrast in both schemes`
 - `search finds a style by any of its names, folded`
 - `the browse index holds every style in the static order with its facets`
+- `the default order is by number of templates, most first, ties by id A to Z`
+- `a style's formats come in the order its uses need them, the app's order for ties`
+- `a format links the app with the format, the style and the page language`
 - `filters narrow the rows as the picker's do`
 - `the address holds the filters by id and reads them back`
 - `a sub-category's address is its page, with the other filters in the query`
@@ -929,6 +979,7 @@ port 4263 at `/styles/`):
 - `a sub-category page lists its styles under its breadcrumb and heading`
 - `a style page has a breadcrumb and names its family and sub-category`
 - `a style page notes that its defaults and its templates can be changed`
+- `Start blank → poster opens a blank poster in the style's palette and fonts`
 - `a style page shows its prompt, copies it, and links similar styles`
 - `Home wears today's style before the first paint, with the occasion status and its menu`
 - `a choice in the menu holds on every page but a style page`

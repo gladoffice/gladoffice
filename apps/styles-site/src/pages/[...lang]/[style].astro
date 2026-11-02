@@ -11,13 +11,14 @@ import {
   SITE_LANGS,
   absolute,
   familyName,
-  familyStartPage,
   pagePath,
   pictureUrl,
+  shareImage,
   type SiteLang,
   type Style,
 } from '../../lib/data'
 import { styleJsonLd } from '../../lib/seo'
+import { styleCard } from '../../lib/share.mjs'
 import { familyLink, subPath } from '../../lib/urls'
 import { fill, stringsFor } from '../../lib/strings'
 import { styleVars } from '../../lib/style-vars'
@@ -40,6 +41,7 @@ const wide = style.pictures.find((p) => p.theme === 'scene') ?? style.pictures[0
 const vars = `${styleVars(style.design)}${wide ? `\n:root{--poster-picture:url(${JSON.stringify(pictureUrl(wide.name))})}` : ''}`
 const still = style.pictures.find((p) => p.theme === 'still') ?? style.pictures[0]
 const image = still && absolute(pictureUrl(still.name))
+const share = shareImage(styleCard(style, lang), fill(s.shareStyleAlt, { name }), still?.name)
 const jsonLd = styleJsonLd({
   name,
   alternateName: style.terms[lang].filter((t) => t !== name).slice(0, 8),
@@ -50,7 +52,7 @@ const jsonLd = styleJsonLd({
   home: { name: s.siteName, url: absolute(pagePath(lang)) },
   family: {
     name: familyName(style.family, lang),
-    url: absolute(familyLink(lang, style.family, familyStartPage(lang, style.family))),
+    url: absolute(familyLink(lang, style.family)),
   },
   sub: {
     name: style.subcategory[lang],
@@ -78,7 +80,7 @@ const classes = [
   ownStyle
   fonts={[style.design.display.family, style.design.body.family]}
   bodyClass={classes}
-  image={image}
+  image={share}
   jsonLd={jsonLd}
 >
   <StyleTop lang={lang} style={style} />

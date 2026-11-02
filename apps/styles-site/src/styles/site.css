@@ -1466,6 +1466,50 @@ body:not(.home) > .shell-bar {
   padding: clamp(28px, 4vw, 56px) 0 24px;
   border-top: var(--rule) var(--l);
 }
+/* In GladOffice: its h2, then the templates' and the blank formats' h3s (Style page) */
+.templates > h2 {
+  margin-bottom: 18px;
+}
+.templates h3 {
+  margin: 0;
+  font-family: var(--fd);
+  font-weight: var(--wd);
+  font-size: clamp(20px, 2vw, 26px);
+  line-height: 1.15;
+  overflow-wrap: break-word;
+}
+.templates h3.blank-heading {
+  margin: 36px 0 14px;
+}
+.blank-formats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.blank-format {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1.5px solid var(--t);
+  border-radius: min(var(--r), 999px);
+  background: var(--g);
+  color: var(--t);
+  font-weight: 650;
+  text-decoration: none;
+  cursor: pointer;
+}
+.blank-format:hover {
+  background: var(--t);
+  color: var(--g);
+}
+.blank-format:focus-visible {
+  outline: 2px solid var(--a);
+  outline-offset: 2px;
+}
 .templates-head {
   display: flex;
   flex-wrap: wrap;
@@ -2330,7 +2374,7 @@ body:not(.home) > .shell-bar {
   margin-bottom: 16px;
 }
 /* the three sections' headings are one size (Style page) */
-.templates-head h2,
+.templates > h2,
 .prompt-head h2,
 .similar h2 {
   font-size: clamp(26px, 3vw, 40px);

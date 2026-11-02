@@ -15,6 +15,7 @@ import {
   fontSlug,
   pagePath,
   todayHeadScript,
+  type PageImage,
   type SiteLang,
 } from '../lib/data'
 import { hreflangOf, jsonLdHtml, ogLocale } from '../lib/seo'
@@ -35,8 +36,8 @@ interface Props {
   /** the previous and next page of a paged list (Browsing the styles) */
   prev?: string
   next?: string
-  /** the sharing picture, an absolute address (Search engines) */
-  image?: string
+  /** the sharing picture, at an absolute address (Search engines) */
+  image?: PageImage
   /** the page's JSON-LD (Search engines) */
   jsonLd?: object[]
   /** Home has its own search box: its bar has none, and "/ Styles" is current */
@@ -105,11 +106,23 @@ const canonical = absolute(pathIn(lang))
           <meta property="og:description" content={description} />
           <meta property="og:url" content={canonical} />
           <meta property="og:locale" content={ogLocale(lang)} />
-          {image && <meta property="og:image" content={image} />}
+          {SITE_LANGS.filter((l) => l !== lang).map((l) => (
+            <meta property="og:locale:alternate" content={ogLocale(l)} />
+          ))}
+          {image && (
+            <>
+              <meta property="og:image" content={image.url} />
+              <meta property="og:image:type" content={image.type} />
+              {image.width && <meta property="og:image:width" content={String(image.width)} />}
+              {image.height && <meta property="og:image:height" content={String(image.height)} />}
+              <meta property="og:image:alt" content={image.alt} />
+            </>
+          )}
           <meta name="twitter:card" content={image ? 'summary_large_image' : 'summary'} />
           <meta name="twitter:title" content={title} />
           <meta name="twitter:description" content={description} />
-          {image && <meta name="twitter:image" content={image} />}
+          {image && <meta name="twitter:image" content={image.url} />}
+          {image && <meta name="twitter:image:alt" content={image.alt} />}
         </>
       )
     }

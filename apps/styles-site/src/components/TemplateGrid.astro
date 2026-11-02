@@ -1,8 +1,9 @@
 ---
 // SPDX-License-Identifier: Apache-2.0
-// Every template that lists the style (docs/spec/styles-site.md, Style page): the same
-// place and behaviour on every page. A card opens the template's preview in the app; its Use
-// link, a sibling above the card's stretched link, opens the template itself.
+// In GladOffice (docs/spec/styles-site.md, Style page): every template that lists the style,
+// then the formats a blank document starts in, in this style. The same place and behaviour on
+// every page. A card opens the template's preview in the app; its Use link, a sibling above the
+// card's stretched link, opens the template itself; a format opens a blank in the style.
 import {
   TEMPLATES_BY_ID,
   categoryLabel,
@@ -14,7 +15,8 @@ import {
   type SiteLang,
   type Style,
 } from '../lib/data'
-import { fill, plural, stringsFor } from '../lib/strings'
+import { formatsFor, startBlankLink } from '../lib/formats'
+import { fill, formatStrings, plural, stringsFor } from '../lib/strings'
 import GladMark from './GladMark.svelte'
 
 interface Props {
@@ -23,6 +25,12 @@ interface Props {
 }
 const { lang, style } = Astro.props
 const s = stringsFor(lang)
+const styleName = style.names[lang]
+const formats = formatsFor(style.facets.uses).map((id) => ({
+  id,
+  href: startBlankLink(id, style.id, lang),
+  ...formatStrings(s, id),
+}))
 const cards = style.templates
   .map((id) => TEMPLATES_BY_ID.get(id))
   .filter((t) => t !== undefined)
@@ -34,9 +42,10 @@ const cards = style.templates
   )
 ---
 
-<section class="templates" aria-labelledby="templates-heading">
+<section class="templates" aria-labelledby="glad-heading">
+  <h2 id="glad-heading"><GladMark />{s.inGladOffice}</h2>
   <header class="templates-head">
-    <h2 id="templates-heading"><GladMark />{s.templatesHeading}</h2>
+    <h3 id="templates-heading">{s.templatesInStyle}</h3>
     <p class="templates-count">{plural(s, lang, 'templates', cards.length)}</p>
   </header>
   {cards.length === 0 && <p class="templates-none">{s.noTemplates}</p>}
@@ -87,4 +96,27 @@ const cards = style.templates
     }
   </ul>
   {cards.length > 0 && <p class="note templates-note">{s.templatesNote}</p>}
+  <h3 id="blank-heading" class="blank-heading">{s.startBlankHeading}</h3>
+  <ul class="blank-formats" aria-labelledby="blank-heading">
+    {
+      formats.map((f) => {
+        const named = fill(f.named, { style: styleName })
+        return (
+          <li>
+            <a
+              class="blank-format"
+              href={f.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              title={named}
+              aria-label={`${named} (${s.newTab})`}
+              data-format={f.id}
+            >
+              {f.label}
+            </a>
+          </li>
+        )
+      })
+    }
+  </ul>
 </section>

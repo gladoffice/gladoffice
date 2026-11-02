@@ -151,12 +151,8 @@ export function readBrowse(pathname: string, search: string): BrowseState {
   return state
 }
 
-/**
- * A family's link from a style page or a tab: the static page where the family starts, with
- * the filter for the browser and the family's anchor for a reader without JavaScript.
- */
-export const familyLink = (lang: string, family: string, startPage: number) =>
-  `${listPath(lang, startPage)}?${browseQuery({ family, page: 1 })}#f-${family}`
+/** A family's link from a style page or a tab: Home with the family's filter. */
+export const familyLink = (lang: string, family: string) => browseUrl(lang, { family, page: 1 })
 
 /** a facet's link from a style page: Home with that one filter */
 export const facetLink = (lang: string, facet: 'era' | 'region' | 'use', id: string) =>
