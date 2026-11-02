@@ -181,8 +181,6 @@ export default {
   themeToDark: 'ダークテーマに切り替える',
   skipToContent: '本文へ移動',
   newTab: '新しいタブで開きます',
-  footerNote:
-    '画像は自由に使えます（CC0）。テンプレートと、それを使って作成したすべての作品は、どのような目的でも利用できます。',
   licences: 'ライセンス',
   shareStyleAlt: '{name}：このスタイルのサンプル画像とスタイル名',
   shareListAlt: '{title}：ビジュアルスタイルのサンプル画像',

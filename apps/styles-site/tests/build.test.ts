@@ -281,6 +281,39 @@ describe.skipIf(!full)('the built style site', () => {
       }
   })
 
+  it("every page ends with the main site's footer with the Styles link current", () => {
+    for (const lang of SITE_LANGS)
+      for (const file of [
+        pageFile(lang),
+        pageFile(lang, sample()[0]!.id),
+        `${lang === 'en' ? '' : `${lang}/`}404.html`,
+      ]) {
+        const html = read(file)
+        const footers = [...html.matchAll(/<footer\b[^>]*>([\s\S]*?)<\/footer>/g)]
+        expect(footers, file).toHaveLength(1)
+        expect(footers[0]![0], file).toMatch(/^<footer class="site-footer"/)
+        // after the page's content
+        expect(html.indexOf('</main>'), file).toBeLessThan(footers[0]!.index!)
+        const links = [...footers[0]![1]!.matchAll(/<a\b([^>]*)>/g)].map((m) => m[1]!)
+        const href = (attrs: string) => /\shref="([^"]+)"/.exec(attrs)![1]
+        const prefix = lang === 'en' ? '' : `${lang}/`
+        expect(links.map(href), file).toEqual([
+          '/',
+          `/styles/${prefix}`,
+          expect.stringMatching(/^\/(?:[a-zA-Z-]+\/)?about$/),
+          expect.stringMatching(/^\/(?:[a-zA-Z-]+\/)?privacy$/),
+          expect.stringMatching(/^\/(?:[a-zA-Z-]+\/)?licenses$/),
+          'https://github.com/gladoffice/gladoffice',
+        ])
+        expect(links.filter((a) => a.includes('aria-current="page"')).map(href), file).toEqual([
+          `/styles/${prefix}`,
+        ])
+        expect(links.at(-1), file).toContain('target="_blank" rel="noopener noreferrer"')
+        // the style site's own footer is gone
+        expect(html, file).not.toContain('class="foot"')
+      }
+  })
+
   it('the logo, a slash and Styles are one link to the style home in every language', async () => {
     const strings = Object.fromEntries(
       await Promise.all(

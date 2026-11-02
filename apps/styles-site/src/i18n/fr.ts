@@ -182,8 +182,6 @@ export default {
   themeToDark: 'Passer au thème sombre',
   skipToContent: 'Aller au contenu',
   newTab: 's’ouvre dans un nouvel onglet',
-  footerNote:
-    'Les images sont libres d’utilisation (CC0). Vous pouvez utiliser les modèles et tout ce que vous créez avec à toutes fins.',
   licences: 'Licences',
   shareStyleAlt: '{name} : une image d’exemple dans ce style, avec le nom du style',
   shareListAlt: '{title} : des images d’exemple de styles visuels',

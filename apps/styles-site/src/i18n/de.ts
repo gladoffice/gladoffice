@@ -182,8 +182,6 @@ export default {
   themeToDark: 'Zum dunklen Design wechseln',
   skipToContent: 'Zum Inhalt springen',
   newTab: 'öffnet sich in einem neuen Tab',
-  footerNote:
-    'Die Bilder sind frei nutzbar (CC0). Die Vorlagen und alles, was Sie damit erstellen, dürfen Sie für jeden Zweck verwenden.',
   licences: 'Lizenzen',
   shareStyleAlt: '{name}: ein Beispielbild in diesem Stil mit dem Namen des Stils',
   shareListAlt: '{title}: Beispielbilder visueller Stile',

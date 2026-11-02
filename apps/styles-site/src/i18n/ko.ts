@@ -181,8 +181,6 @@ export default {
   themeToDark: '다크 테마로 전환',
   skipToContent: '본문으로 건너뛰기',
   newTab: '새 탭에서 열립니다',
-  footerNote:
-    '이미지는 무료로 사용할 수 있습니다(CC0). 템플릿과 이를 이용해 만든 모든 작업물은 어떤 목적으로든 자유롭게 사용할 수 있습니다.',
   licences: '라이선스',
   shareStyleAlt: '{name}: 이 스타일의 예시 이미지와 스타일 이름',
   shareListAlt: '{title}: 시각적 스타일의 예시 이미지',

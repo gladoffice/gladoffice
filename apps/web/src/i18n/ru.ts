@@ -293,6 +293,7 @@ export default {
   footerAbout: 'О программе',
   footerLicenses: 'Лицензии',
   footerStyles: 'Стили',
+  opensInNewTab: 'откроется в новой вкладке',
   offlineFiles: 'Файлы для старых форматов и распознавания текста без интернета: {size}',
   removeOfflineFiles: 'Удалить',
   installApp: 'Установить приложение',

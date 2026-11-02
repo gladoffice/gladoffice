@@ -280,6 +280,7 @@ export default {
   footerAbout: 'حول',
   footerLicenses: 'التراخيص',
   footerStyles: 'الأنماط',
+  opensInNewTab: 'يفتح في علامة تبويب جديدة',
   offlineFiles: 'ملفات دون اتصال للتنسيقات القديمة والتعرّف على النص: {size}',
   removeOfflineFiles: 'إزالة',
   installApp: 'تثبيت التطبيق',

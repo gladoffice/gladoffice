@@ -282,6 +282,7 @@ export default {
   footerAbout: 'אודות',
   footerLicenses: 'רישיונות',
   footerStyles: 'סגנונות',
+  opensInNewTab: 'נפתח בכרטיסייה חדשה',
   offlineFiles: 'קבצים לא מקוונים לפורמטים ישנים ולזיהוי טקסט: {size}',
   removeOfflineFiles: 'הסרה',
   installApp: 'התקנת אפליקציה',

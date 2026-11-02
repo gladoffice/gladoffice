@@ -927,20 +927,10 @@ a.card-templates {
 .recent-file-date {
   text-align: end;
 }
-.home-footer {
-  display: flex;
-  justify-content: center;
-  gap: 20px;
+/* the site footer (src/site-footer.css) at Home's end */
+#home-panel > .site-footer {
   margin-top: 28px;
-  font-size: 12px;
-}
-.home-footer a {
-  color: var(--text-secondary);
-  text-decoration: none;
-}
-.home-footer a:hover {
-  color: var(--text);
-  text-decoration: underline;
+  padding-bottom: 8px;
 }
 .editor-panel,
 .editor-frame,

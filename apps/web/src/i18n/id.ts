@@ -291,6 +291,7 @@ export default {
   footerAbout: 'Tentang',
   footerLicenses: 'Lisensi',
   footerStyles: 'Gaya',
+  opensInNewTab: 'terbuka di tab baru',
   offlineFiles: 'File offline untuk format lama dan pengenalan teks: {size}',
   removeOfflineFiles: 'Hapus',
   installApp: 'Instal aplikasi',

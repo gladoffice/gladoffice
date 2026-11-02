@@ -294,6 +294,7 @@ export default {
   footerAbout: 'Perihal',
   footerLicenses: 'Lesen',
   footerStyles: 'Gaya',
+  opensInNewTab: 'dibuka dalam tab baharu',
   offlineFiles: 'Fail luar talian untuk format lama dan pengecaman teks: {size}',
   removeOfflineFiles: 'Alih keluar',
   installApp: 'Pasang apl',

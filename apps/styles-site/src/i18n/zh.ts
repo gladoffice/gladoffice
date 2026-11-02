@@ -179,7 +179,6 @@ export default {
   themeToDark: '切换到深色主题',
   skipToContent: '跳转到正文',
   newTab: '在新标签页中打开',
-  footerNote: '图片可免费使用（CC0）。模板及您用模板创作的一切作品，都可用于任何用途。',
   licences: '许可证',
   shareStyleAlt: '{name}：一张此风格的示例图片，附有风格名称',
   shareListAlt: '{title}：各种视觉风格的示例图片',

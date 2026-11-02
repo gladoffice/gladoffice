@@ -185,8 +185,6 @@ export default {
   themeToDark: 'Switch to the dark theme',
   skipToContent: 'Skip to content',
   newTab: 'opens in a new tab',
-  footerNote:
-    'The pictures are free to use (CC0). Templates and everything you make with them are yours to use for any purpose.',
   licences: 'Licenses',
   // the share pictures' text alternatives (Search engines): a style page's, and the others'
   // ({title}: the words the picture shows)
