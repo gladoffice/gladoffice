@@ -5,7 +5,7 @@
 import type { PromptExample, PromptKind } from '../../../../packages/stylepick/src/prompt/index'
 import type { Style, TemplateCard } from './types'
 
-export type ExampleChoice = PromptKind | 'any'
+type ExampleChoice = PromptKind | 'any'
 
 /** the template categories that show a prompt kind in use */
 const KIND_CATEGORIES: Record<PromptKind, readonly string[]> = {
@@ -22,7 +22,7 @@ const KINDS = Object.keys(KIND_CATEGORIES) as PromptKind[]
 export const MAX_EXAMPLES = 7
 const MAX_PICTURES = 2
 
-export interface ExampleUrls {
+interface ExampleUrls {
   /** a template's live web page in the page's language, or none */
   page: (id: string) => string | undefined
   picture: (name: string) => string

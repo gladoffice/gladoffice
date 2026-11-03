@@ -17,7 +17,7 @@ const worker = vi.hoisted(() => ({
   calamine: [] as Uint8Array[],
   csv: [] as { text: string; skeleton: Uint8Array; name: string; delimiter?: string }[],
   /** what the editor's save plan writes */
-  planned: new Uint8Array([9, 9]),
+  planned: new Uint8Array([9, 9]) as Uint8Array,
 }))
 
 vi.mock('@gladoffice/xlsx-wasm', () => ({
