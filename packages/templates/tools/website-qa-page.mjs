@@ -57,6 +57,21 @@ export function hideText([on, t]) {
       n.classList.toggle('qa-hide', on)
 }
 
+/** hides (`on`) or shows again every fixed and sticky box: what the page scrolls under them */
+export function hidePinned(on) {
+  let s = document.getElementById('qa-pin-style')
+  if (!s) {
+    s = document.createElement('style')
+    s.id = 'qa-pin-style'
+    s.textContent = '.qa-pin-hide{visibility:hidden!important}'
+    document.head.appendChild(s)
+  }
+  for (const n of document.body.querySelectorAll('*')) {
+    const p = getComputedStyle(n).position
+    if (p === 'fixed' || p === 'sticky') n.classList.toggle('qa-pin-hide', on)
+  }
+}
+
 /**
  * The page's layout: viewport and scroll width, and for every element (`data-el-id`, the
  * export's clones left out) whether it is drawn, its box in page px, why it is not drawn,
@@ -179,6 +194,46 @@ export function layoutOf() {
     }
     return 'not drawn'
   }
+  /** inside a fixed or sticky box: it moves with the window, not with the page */
+  const pinned = (n) => {
+    for (let a = n; a && a !== document.body; a = a.parentElement) {
+      const p = getComputedStyle(a).position
+      if (p === 'fixed' || p === 'sticky') return true
+    }
+    return false
+  }
+  // the glyphs' ink: a line box spans the font's ascent and descent, the letters less (a
+  // display numeral's line box runs past a tight box its digits fit in)
+  const measure = document.createElement('canvas').getContext('2d')
+  const glyphBoxes = (nodes) => {
+    const out = []
+    for (const n of nodes) {
+      const cs = getComputedStyle(n.parentElement)
+      const r = document.createRange()
+      r.selectNodeContents(n)
+      const rects = [...r.getClientRects()].filter((b) => b.width > 0.5 && b.height > 0.5)
+      measure.font = cs.font || `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`
+      const t = cs.textTransform === 'uppercase' ? n.data.toUpperCase() : n.data
+      const m = measure.measureText(t.trim())
+      const fa = m.fontBoundingBoxAscent
+      const fd = m.fontBoundingBoxDescent
+      const ok =
+        cs.writingMode.startsWith('horizontal') && Number.isFinite(fa) && fa + fd > 0
+      for (const b of rects) {
+        if (out.length >= 80) break
+        const box = page(b)
+        // a line box of the measured font: its baseline is the ascent below its top
+        if (ok && Math.abs(b.height - (fa + fd)) <= 0.25 * b.height) {
+          const base = box.y + fa
+          const y = base - m.actualBoundingBoxAscent
+          box.h = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent
+          box.y = y
+        }
+        out.push(box)
+      }
+    }
+    return out
+  }
   const els = []
   const nodes = []
   for (const el of document.querySelectorAll('[data-el-id]')) {
@@ -196,6 +251,7 @@ export function layoutOf() {
       vis,
       link: el.matches('a[href]') || !!el.closest('a[href]'),
     }
+    if (pinned(el)) rec.pinned = true
     if (!vis) rec.why = whyHidden(el)
     const clip = clipOf(el)
     if (clip.scroller) rec.inScroller = true
@@ -224,8 +280,8 @@ export function layoutOf() {
         rec.inkShown = Math.round(shownShare(rec.ink, clip.box, clip.scroller) * 100) / 100
         // on screen as the page opens (a swipe row's later cards are not)
         rec.drawn = Math.round(shownShare(rec.ink, clip.paint, false) * 100) / 100
-        // clipped: its letters run past a clipping box by more than 3 px
-        const b = rec.ink.reduce(
+        // clipped: its letters' ink runs past a clipping box by more than 3 px
+        const b = glyphBoxes(tn).reduce(
           (a, r) => [
             Math.min(a[0], r.x),
             Math.min(a[1], r.y),
@@ -245,20 +301,15 @@ export function layoutOf() {
     nodes.push(el)
   }
   // covered: what is drawn on top of a text's letters or a picture (not counting things fixed
-  // to the viewport, which cover everything once)
+  // to the viewport, which cover everything once). An element in a fixed or sticky box is
+  // checked where it is drawn now, without scrolling: its page position holds at this scroll
+  // only.
   const paints = (n) => {
     if (n.matches('img,svg,video,canvas,picture') || n.closest('svg')) return true
     const cs = getComputedStyle(n)
     if (cs.visibility === 'hidden' || parseFloat(cs.opacity) < 0.05) return false
     if (alpha(cs.backgroundColor) > 0.1 || cs.backgroundImage !== 'none') return true
     for (const c of n.childNodes) if (c.nodeType === 3 && c.data.trim()) return true
-    return false
-  }
-  const pinned = (n) => {
-    for (let a = n; a && a !== document.body; a = a.parentElement) {
-      const p = getComputedStyle(a).position
-      if (p === 'fixed' || p === 'sticky') return true
-    }
     return false
   }
   const vh = innerHeight
@@ -281,14 +332,15 @@ export function layoutOf() {
     let by = null
     for (const [px, py] of pts) {
       if (px < 0 || px > vw) continue
-      scrollTo(0, Math.max(0, py - vh / 2))
+      if (e.pinned) scrollTo(sx, sy)
+      else scrollTo(0, Math.max(0, py - vh / 2))
       const x = px - scrollX
       const y = py - scrollY
       if (y < 0 || y > vh) continue
       n++
       for (const h of document.elementsFromPoint(x, y)) {
         if (h === el || el.contains(h) || h.contains(el)) break
-        if (h.closest(clones) || !paints(h) || pinned(h)) continue
+        if (h.closest(clones) || !paints(h) || (!e.pinned && pinned(h))) continue
         hit++
         by =
           h.getAttribute('data-el-id') ??
@@ -326,8 +378,17 @@ export function layoutOf() {
         '',
     })
   }
+  // the fixed and sticky boxes, outermost, where they are drawn at this scroll
+  const pins = []
+  for (const n of document.body.querySelectorAll('*')) {
+    const p = getComputedStyle(n).position
+    if ((p !== 'fixed' && p !== 'sticky') || pinned(n.parentElement)) continue
+    const r = page(n.getBoundingClientRect())
+    if (r.w >= 2 && r.h >= 2) pins.push(r)
+  }
   return {
     vw,
+    pins,
     dir: getComputedStyle(document.querySelector('.al-page') ?? document.body).direction,
     sw: Math.max(de.scrollWidth, document.body.scrollWidth),
     height: Math.max(de.scrollHeight, document.body.scrollHeight),

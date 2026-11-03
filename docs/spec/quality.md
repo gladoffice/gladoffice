@@ -309,9 +309,14 @@ opens every page in headless Chromium:
   1280 px and missing at 320 px (not drawn, zero size, off screen, clipped, more than half
   covered), `lost-at-320` when they still show at 390 px, `lost-deliberate` (listed, not
   counted) when the template hides them at phone width or moves them into a menu or an
-  accordion; text clipped by a box; text over text or over a picture where it was not at
+  accordion; text clipped by a box (its glyphs' ink, from the font's measured ascent and
+  descent, past the box by more than 3 px, so a display numeral whose line box is taller
+  than its box is not clipped); text over text or over a picture where it was not at
   1280 px; text under 12 px; tap targets under 44 px (`aa: false` also under 24 px; links
-  inside a line of text are exempt). A swipe row's cards count as shown.
+  inside a line of text are exempt). A swipe row's cards count as shown. Fixed and sticky
+  boxes (a bottom tab bar) move with the window: an element inside one is checked for cover
+  where it is drawn at the opening scroll, without scrolling, and is never compared with a
+  page element for overlap (owner decision, 2026-11-03; scan 3's false positives).
 - **Hover and focus** of every link and button (1280 px light and dark, 390 px light; focus
   at 1280 px light): a screenshot of the target and its texts at rest and in the state, each
   with and without the texts (`color: transparent`); the difference is the text's ink.
@@ -323,7 +328,9 @@ opens every page in headless Chromium:
   the mean colour drawn behind its letters (full-page shots with and without text, so
   textures and pictures count, as the critic's `tileColour` does); `low-contrast` under 4.5:1
   (3:1 for large text), `same-colour` under 1.5:1; `dark-unchanged` when the dark scheme
-  leaves the page as it is.
+  leaves the page as it is. A text under a fixed or sticky box in the full-page shot (the
+  tab bar over the first screen's button) is measured on shots with those boxes hidden: the
+  page scrolls it out from under them.
 
 - **Structure** (1280 px light; owner decision, 2026-11-02; docs/spec/editors.md, Semantic
   boxes and links): `svg-simple-shape` (an element's SVG that draws only a rectangle, a

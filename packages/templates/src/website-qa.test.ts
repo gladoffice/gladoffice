@@ -14,7 +14,7 @@ import {
   scanPage,
   structureFindings,
 } from '../tools/website-qa.mjs'
-import { gapFindings, menuFindings } from '../tools/website-qa-core.mjs'
+import { gapFindings, menuFindings, narrowFindings } from '../tools/website-qa-core.mjs'
 
 type Finding = { kind: string; id: string; width: number; scheme?: string; state?: string }
 
@@ -94,6 +94,61 @@ describe('website QA scan', () => {
     })
     expect(f.find((x) => x.id === 'hero-pic')?.kind).toBe('lost-at-320')
     expect(f.find((x) => x.id === 'deco-pic')?.kind).toBe('lost-deliberate')
+  }, 120_000)
+
+  it('measures a sticky tab bar where it is drawn: no cover, overlap or contrast findings from the bar over the first screen', async () => {
+    // an app screen: the button sits where the bar is drawn on the first screen (800 px tall
+    // at 390 and 320 px), the bar is stuck to the window's bottom; one bar label is dim (real)
+    const url = page(
+      'pinned',
+      '.top{height:660px}.cta{display:block;padding:12px 20px;background:#fff;color:#111;font-size:20px}.rest{height:900px}' +
+        'nav{position:sticky;bottom:0;display:flex;height:64px;background:#111}nav a{flex:1;padding:20px 0;text-align:center;color:#fff;font-size:16px}nav a.dim{color:#555}',
+      '<section class="top"></section><a href="#go" class="cta" data-el-id="cta" data-el-type="text"><span>Book your table now</span></a><div class="rest"></div>' +
+        '<nav><a href="#1" data-el-id="tab-home" data-el-type="text"><span>Home</span></a><a href="#2" data-el-id="tab-menu" data-el-type="text"><span>Menu</span></a><a href="#3" class="dim" data-el-id="tab-dim" data-el-type="text"><span>Saved</span></a></nav>',
+    )
+    const f = await scan(url, { hover: false, structure: false, idle: false, menu: false, gap: false })
+    const fake = f.filter(
+      (x) =>
+        /^(lost|lost-at-320|overlap-text|overlap-picture|same-colour|low-contrast)$/.test(x.kind) &&
+        x.id !== 'tab-dim',
+    )
+    expect(fake).toEqual([])
+    // the bar's own dim label stays a finding
+    expect(f.some((x) => x.id === 'tab-dim' && x.kind === 'low-contrast')).toBe(true)
+  }, 120_000)
+
+  it('never compares a fixed or sticky box with the page for overlap', () => {
+    const t = (id: string, y: number, pinned = false) => ({
+      id,
+      type: 'text',
+      vis: true,
+      x: 0,
+      y,
+      w: 200,
+      h: 30,
+      ink: [{ x: 0, y, w: 200, h: 30 }],
+      fontSize: 16,
+      ...(pinned ? { pinned: true } : {}),
+    })
+    const lay = (vw: number, els: object[]) => ({ vw, sw: vw, els, targets: [] })
+    const wide = lay(1280, [t('cta', 100), t('tab', 800, true), t('a', 200), t('b', 300)])
+    const narrow = lay(320, [t('cta', 740), t('tab', 740, true), t('a', 400), t('b', 410)])
+    const f = narrowFindings(wide, lay(390, narrow.els), narrow)
+    expect(f.filter((x: { kind: string }) => x.kind === 'overlap-text').map((x: { id: string }) => x.id)).toEqual(['a'])
+  })
+
+  it('judges clipping by the glyphs: a display numeral whose line box overflows is whole, a cut one is not', async () => {
+    const url = page(
+      'numeral',
+      '.n{font:700 72px/0.75 sans-serif}@media (max-width:400px){.row{overflow:hidden;height:54px}.cut{overflow:hidden;height:30px}.side{overflow:hidden;width:40px}}',
+      '<section><div class="row"><div class="n" data-el-id="num-whole" data-el-type="text"><span>12</span></div></div>' +
+        '<div class="cut"><div class="n" data-el-id="num-cut" data-el-type="text"><span>12</span></div></div>' +
+        '<div class="side"><div class="n" data-el-id="num-side" data-el-type="text"><span>12</span></div></div></section>',
+    )
+    const f = (await scan(url, { hover: false, structure: false, idle: false, menu: false, gap: false })).filter(
+      (x) => x.kind === 'text-clipped',
+    )
+    expect(f.map((x) => x.id).sort()).toEqual(['num-cut', 'num-side'])
   }, 120_000)
 
   describe('structure and idle motion (docs/spec/quality.md, Structure, Idle motion)', () => {
