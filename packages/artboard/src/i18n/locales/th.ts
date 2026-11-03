@@ -3,9 +3,6 @@ import type { MessageKey } from '../en'
 
 export default {
   'Copy prompt': 'คัดลอกพรอมต์',
-  'The prompt could not be loaded. Try again.': 'โหลดพรอมต์ไม่ได้ ลองอีกครั้ง',
-  'Could not copy. Allow clipboard access and try again.':
-    'คัดลอกไม่ได้ อนุญาตให้เข้าถึงคลิปบอร์ดแล้วลองอีกครั้ง',
   // ── animation
   none: 'ไม่มี',
   // ── canvas
@@ -1501,7 +1498,6 @@ export default {
   'All styles': 'สไตล์ทั้งหมด',
   Favorites: 'รายการโปรด',
   'Recently used': 'ใช้ล่าสุด',
-  'Star a style to keep it here.': 'ติดดาวสไตล์เพื่อเก็บไว้ที่นี่',
   'Styles you choose appear here.': 'สไตล์ที่คุณเลือกจะปรากฏที่นี่',
   'No styles found': 'ไม่พบสไตล์',
   '1 style': '1 สไตล์',
@@ -1510,11 +1506,11 @@ export default {
   'More like {name}': 'สไตล์ที่คล้ายกับ {name}',
   'Add to favorites': 'เพิ่มในรายการโปรด',
   'Remove from favorites': 'นำออกจากรายการโปรด',
-  'View larger': 'ดูภาพขนาดใหญ่',
-  'Picture {n} of {count}': 'รูปที่ {n} จาก {count}',
-  'Previous picture': 'รูปก่อนหน้า',
-  'Next picture': 'รูปถัดไป',
   'Choose this style': 'เลือกสไตล์นี้',
+  Details: 'รายละเอียด',
+  'Open the style page in a new tab': 'เปิดหน้าสไตล์ในแท็บใหม่',
+  'Star a style to keep it here.': 'ติดดาวสไตล์เพื่อเก็บไว้ที่นี่',
+  'Choose the style {name}': 'เลือกสไตล์ {name}',
   'This document was not made from a template, so there is no original design to go back to.':
     'เอกสารนี้ไม่ได้สร้างจากเทมเพลต จึงไม่มีดีไซน์เดิมให้ย้อนกลับไปใช้',
   Any: 'ไม่จำกัด',

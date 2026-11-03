@@ -110,7 +110,7 @@ export type StylePromptKind = (typeof STYLE_PROMPT_KINDS)[number]
 
 /** The picker as the host provides it: data loaded on first use, never with the editor. */
 export interface StylePickerService {
-  /** Markdown reference, loaded only on a copy or AI tool request. */
+  /** Markdown reference, loaded only on an AI tool request. */
   prompt(
     style: string,
     options: { lang: string; purpose: 'user' | 'ai'; kind?: StylePromptKind },
@@ -124,13 +124,13 @@ export interface StylePickerService {
   styleNames(locale: string): Promise<Record<string, string>>
   /** the search chunk of `locale`, fetched on the first keystroke */
   searchDocs(locale: string): Promise<StyleSearchDoc[]>
-  /**
-   * a style's short description in `locale`, or undefined when the language or the style has
-   * none (stylepick.md 7.2); fetched when a card is first hovered or focused
-   */
-  description?(style: string, locale: string): Promise<string | undefined>
   /** a style picture's URL; with `thumb` its 600×400 thumbnail */
   pictureUrl(name: string, options?: { thumb?: boolean }): string
   /** live previews (a worker with the engine), created on first use */
   previews?(): StylePreviewService
+  /**
+   * the style's page on the style site in `locale`, or English where the site has none
+   * (editors.md, Style card: Details)
+   */
+  stylePage?(style: string, locale: string): string
 }

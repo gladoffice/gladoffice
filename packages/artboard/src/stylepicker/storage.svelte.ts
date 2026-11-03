@@ -1,9 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 // The viewer's own lists in the style picker (docs/spec/editors.md, Style picker):
-// favourite and recently used style ids, in this browser only. Every access is in
+// favourite and recently used style ids, in this browser only. The favourites are the ones
+// the style site keeps too (Favourites shared with the style site). Every access is in
 // try/catch: a private window or blocked site data only forgets them.
+import {
+  onStyleFavourites,
+  readStyleFavourites,
+  toggledFavourites,
+  writeStyleFavourites,
+} from '@gladoffice/ui/style-favourites'
 
-export const FAVOURITES_KEY = 'gladoffice-style-favourites'
 export const RECENT_KEY = 'gladoffice-style-recent'
 /** how many recently used styles are kept */
 export const RECENT_LIMIT = 24
@@ -50,7 +56,7 @@ export class StyleLists {
 
   constructor(store: StorageLike | undefined = storage()) {
     this.#store = store
-    this.favourites = read(FAVOURITES_KEY, store)
+    this.favourites = readStyleFavourites(store)
     this.recent = read(RECENT_KEY, store)
   }
 
@@ -60,10 +66,14 @@ export class StyleLists {
 
   /** add or remove a favourite, newest first; true when it is one now */
   toggleFavourite(id: string): boolean {
-    const now = !this.isFavourite(id)
-    this.favourites = now ? [id, ...this.favourites] : this.favourites.filter((f) => f !== id)
-    write(FAVOURITES_KEY, this.favourites, this.#store)
-    return now
+    this.favourites = toggledFavourites(this.favourites, id)
+    writeStyleFavourites(this.favourites, { store: this.#store })
+    return this.isFavourite(id)
+  }
+
+  /** follow changes made in other tabs (the style site too) and elsewhere on the page */
+  watch(): () => void {
+    return onStyleFavourites((ids) => (this.favourites = ids), { store: this.#store })
   }
 
   /** a style was chosen: first in the recent list, which keeps the last RECENT_LIMIT */

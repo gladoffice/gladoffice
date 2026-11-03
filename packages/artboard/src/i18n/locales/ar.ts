@@ -3,9 +3,6 @@ import type { MessageKey } from '../en'
 
 export default {
   'Copy prompt': 'نسخ نص التوجيه',
-  'The prompt could not be loaded. Try again.': 'تعذّر تحميل نص التوجيه. حاول مرة أخرى.',
-  'Could not copy. Allow clipboard access and try again.':
-    'تعذّر النسخ. اسمح بالوصول إلى الحافظة وحاول مرة أخرى.',
   // ── animation
   none: 'بلا',
   // ── canvas
@@ -1503,7 +1500,6 @@ export default {
   'All styles': 'كل الأنماط',
   Favorites: 'المفضلة',
   'Recently used': 'المستخدمة مؤخرًا',
-  'Star a style to keep it here.': 'ضع نجمة على نمط للاحتفاظ به هنا.',
   'Styles you choose appear here.': 'تظهر هنا الأنماط التي تختارها.',
   'No styles found': 'لم يتم العثور على أنماط',
   '1 style': 'نمط واحد',
@@ -1512,11 +1508,11 @@ export default {
   'More like {name}': 'أنماط مشابهة لـ {name}',
   'Add to favorites': 'إضافة إلى المفضلة',
   'Remove from favorites': 'إزالة من المفضلة',
-  'View larger': 'عرض بحجم أكبر',
-  'Picture {n} of {count}': 'الصورة {n} من {count}',
-  'Previous picture': 'الصورة السابقة',
-  'Next picture': 'الصورة التالية',
   'Choose this style': 'اختيار هذا النمط',
+  Details: 'التفاصيل',
+  'Open the style page in a new tab': 'فتح صفحة النمط في علامة تبويب جديدة',
+  'Star a style to keep it here.': 'ضع نجمة على نمط للاحتفاظ به هنا.',
+  'Choose the style {name}': 'اختيار النمط {name}',
   'This document was not made from a template, so there is no original design to go back to.':
     'لم يُنشأ هذا المستند من قالب، لذا لا يوجد تصميم أصلي للعودة إليه.',
   Any: 'الكل',

@@ -1,0 +1,14 @@
+---
+// SPDX-License-Identifier: Apache-2.0
+// The Favourites page (docs/spec/styles-site.md, Favourites): Home's browser over the
+// visitor's favourite styles, which live in their browser; a note without JavaScript.
+import Home from '../../components/Home.astro'
+import { SITE_LANGS, type SiteLang } from '../../lib/data'
+
+export const getStaticPaths = () =>
+  SITE_LANGS.map((lang) => ({ params: { lang: lang === 'en' ? undefined : lang }, props: { lang } }))
+
+const { lang } = Astro.props as { lang: SiteLang }
+---
+
+<Home lang={lang} page={1} favourites />

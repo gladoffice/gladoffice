@@ -7,9 +7,6 @@
  */
 export const en = {
   'Copy prompt': 'Copy prompt',
-  'The prompt could not be loaded. Try again.': 'The prompt could not be loaded. Try again.',
-  'Could not copy. Allow clipboard access and try again.':
-    'Could not copy. Allow clipboard access and try again.',
   // ── animation
   none: 'none',
   '{kind}: {effect}': '{kind}: {effect}',
@@ -1558,7 +1555,6 @@ export const en = {
   'All styles': 'All styles',
   Favorites: 'Favorites',
   'Recently used': 'Recently used',
-  'Star a style to keep it here.': 'Star a style to keep it here.',
   'Styles you choose appear here.': 'Styles you choose appear here.',
   'No styles found': 'No styles found',
   '1 style': '1 style',
@@ -1567,11 +1563,11 @@ export const en = {
   'More like {name}': 'More like {name}',
   'Add to favorites': 'Add to favorites',
   'Remove from favorites': 'Remove from favorites',
-  'View larger': 'View larger',
-  'Picture {n} of {count}': 'Picture {n} of {count}',
-  'Previous picture': 'Previous picture',
-  'Next picture': 'Next picture',
+  Details: 'Details',
   'Choose this style': 'Choose this style',
+  'Choose the style {name}': 'Choose the style {name}',
+  'Open the style page in a new tab': 'Open the style page in a new tab',
+  'Star a style to keep it here.': 'Star a style to keep it here.',
   'This document was not made from a template, so there is no original design to go back to.':
     'This document was not made from a template, so there is no original design to go back to.',
   Any: 'Any',

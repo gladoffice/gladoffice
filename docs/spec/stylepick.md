@@ -999,8 +999,9 @@ Every style of the catalogue has a short description: two or three plain sentenc
 looks like (forms, colours, materials, typical marks), where and when it comes from when it is a
 movement, tradition or craft (the region and the craft named correctly), and what it suits.
 Accurate and neutral: no marketing, no second person, no brand, product or living artist names,
-no invented facts. The picker shows it for the style under the pointer or focus (editors.md,
-Style picker).
+no invented facts. The style site shows it on each style's page (styles-site.md); the app's
+style picker no longer shows it (owner decision, 2026-11-03: simpler style cards; editors.md,
+Style card).
 
 - **Languages.** Written in English (the source), French, Simplified Chinese, German, Spanish,
   Japanese, Korean, Portuguese (Brazilian, the `pt` interface language), Italian, Russian,
@@ -1015,9 +1016,8 @@ Style picker).
 - **Static files** (written with the others, 5.8.11): `<hash>/describe/<lang>/<NN>.json`,
   `{ [styleId]: text }` in the briefs' 64 buckets (FNV-1a of the id, 8), for the twenty languages
   and zh-TW. `descriptionPath(id, lang)` from the picker entry gives a style's bucket, or
-  `undefined` in a language without descriptions. One bucket is about 2 KB gzip, fetched when
-  a card is first hovered or focused; nothing of it is in the initial bundle, the browse or the
-  search files. A static style site reads the same buckets (or the data files).
+  `undefined` in a language without descriptions. One bucket is about 2 KB gzip; nothing of it is in the initial
+  bundle, the browse or the search files (the app no longer reads them, 2026-11-03). A static style site reads the same buckets (or the data files).
 - **Production** (`tools/descriptions/jobs.ts`, `run.sh`; the script never writes a description):
   1. `prepare write`: shards of 40 styles without English text, each with the style's id,
      names, family, category, era, regions, uses, tags, summary, how it works, avoid list,

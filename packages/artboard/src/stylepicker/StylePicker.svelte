@@ -10,8 +10,6 @@
     SlidersHorizontal,
     X,
   } from 'lucide'
-  import OverlayHost from '../components/OverlayHost.svelte'
-  import { errorToast, toast } from '../components/overlays.svelte'
   import Icon from '../components/ui/Icon.svelte'
   import { host } from '../components/host.svelte'
   import { t } from '../i18n'
@@ -20,14 +18,12 @@
   import { buildStyleSearch } from './search'
   import { StyleLists } from './storage.svelte'
   import StyleCardView from './StyleCardView.svelte'
-  import StyleLightbox from './StyleLightbox.svelte'
   import {
     type StyleAxis,
     type StyleBrowse,
     type StyleCard,
     type StyleChoice,
     type StylePickerService,
-    type StylePromptKind,
     type StyleSession,
   } from './types'
   import { gridLayout, visibleRows } from './virtual'
@@ -42,7 +38,6 @@
     service,
     locale,
     docKind,
-    promptKind,
     current,
     lists = new StyleLists(),
     counts,
@@ -53,8 +48,6 @@
     locale: string
     /** the document kind recommendations are for */
     docKind: string
-    /** the gallery category mapped to the prompt format, when it has one */
-    promptKind?: StylePromptKind
     /** the chosen style, marked and used for recommendations */
     current?: StyleChoice
     lists?: StyleLists
@@ -67,32 +60,6 @@
     onPick: (choice: StyleChoice | undefined) => void
     onClose: () => void
   } = $props()
-
-  let copying = $state(false)
-  async function copyPrompt(style: string) {
-    copying = true
-    try {
-      let text: string
-      try {
-        text = await service.prompt(style, {
-          lang: locale,
-          purpose: 'user',
-          ...(promptKind ? { kind: promptKind } : {}),
-        })
-      } catch (error) {
-        errorToast(t('The prompt could not be loaded. Try again.'), error)
-        return
-      }
-      try {
-        await navigator.clipboard.writeText(text)
-        toast(t('Copied — paste it anywhere'))
-      } catch {
-        toast(t('Could not copy. Allow clipboard access and try again.'))
-      }
-    } finally {
-      copying = false
-    }
-  }
 
   type Tab = 'recommended' | 'all' | 'favourites' | 'recent'
   const TABS: { id: Tab; label: string }[] = [
@@ -123,44 +90,9 @@
   let round = $state.raw<{ a: string; b: string } | null>(null)
   let roundNumber = $state(0)
   let sessionResult = $state.raw<string[] | null>(null)
-  /** the lightbox: a card's pictures from one of them */
-  let zoom = $state.raw<{ entry: Entry; index: number } | null>(null)
 
-  // ── descriptions (stylepick.md 7.2): the card last under the pointer or focus, at first the
-  // chosen style; the last text stays while the next loads, so the grid does not jump
-  const descriptionId = `${headingId}-description`
-  let hovered = $state<string | null>(null)
-  const describedId = $derived(hovered ?? current?.id ?? null)
-  let description = $state.raw<{ id: string; text: string } | null>(null)
-  $effect(() => {
-    const id = describedId
-    const lang = locale
-    const load = service.description
-    if (!id || !load) return void (description = null)
-    let alive = true
-    load.call(service, id, lang).then(
-      (text) => alive && (description = text ? { id, text } : null),
-      () => alive && (description = null),
-    )
-    return () => {
-      alive = false
-    }
-  })
-  let zoomText = $state<string | undefined>(undefined)
-  $effect(() => {
-    const id = zoom?.entry.card.id
-    const lang = locale
-    zoomText = undefined
-    if (!id || !service.description) return
-    let alive = true
-    service.description(id, lang).then(
-      (text) => alive && (zoomText = text),
-      () => {},
-    )
-    return () => {
-      alive = false
-    }
-  })
+  // favourites changed in another tab (the style site too) show here
+  $effect(() => lists.watch())
 
   $effect(() => {
     const lang = locale
@@ -266,7 +198,8 @@
     gridLayout(gridWidth, entries.length, {
       minCard: 168,
       gap: GAP,
-      cardHeight: (w) => 14 + (w - 14) / 3 + 56,
+      // the pictures, the name and the row of controls (StyleCardView)
+      cardHeight: (w) => 14 + (w - 14) / 3 + 48,
     }),
   )
   const range = $derived(visibleRows(scrollTop, viewport, layout.rowHeight, layout.rows))
@@ -337,8 +270,7 @@
   let panel = $state<HTMLDivElement>()
   $effect(() => {
     const onKey = (e: KeyboardEvent) => {
-      // the lightbox closes itself first
-      if (e.key !== 'Escape' || zoom) return
+      if (e.key !== 'Escape') return
       e.stopPropagation()
       onClose()
     }
@@ -707,12 +639,7 @@
                     style:gap="{GAP}px"
                   >
                     {#each visible as entry (entry.key)}
-                      <div
-                        role="presentation"
-                        class="relative min-w-0"
-                        onpointerenter={() => (hovered = entry.card.id)}
-                        onfocusin={() => (hovered = entry.card.id)}
-                      >
+                      <div role="presentation" class="relative min-w-0">
                         <StyleCardView
                           card={entry.card}
                           choice={entry.choice}
@@ -721,14 +648,9 @@
                           favourite={lists.isFavourite(entry.card.id)}
                           current={isCurrent(entry)}
                           count={count(entry.card.id)}
+                          href={service.stylePage?.(entry.card.id, locale)}
                           onPick={pick}
-                          describedBy={description?.id === entry.card.id
-                            ? descriptionId
-                            : undefined}
-                          {copying}
-                          onCopy={() => copyPrompt(entry.card.id)}
                           onFavourite={() => lists.toggleFavourite(entry.card.id)}
-                          onZoom={(index) => (zoom = { entry, index })}
                           onSimilar={(card) => {
                             similarTo = card
                             query = ''
@@ -746,45 +668,8 @@
               {/if}
             </div>
           {/if}
-          <!-- the description of the card last under the pointer or focus -->
-          <div
-            id={descriptionId}
-            aria-live="polite"
-            data-style-description-region
-            class="shrink-0 {description && browse ? 'border-t border-ink-100 px-4 py-2.5' : ''}"
-          >
-            {#if description && browse}
-              <div data-style-description={description.id}>
-                <p class="truncate text-xs font-semibold text-ink-800">
-                  {byId.get(description.id)?.name ?? ''}
-                </p>
-                <p class="mt-0.5 line-clamp-3 text-xs leading-relaxed text-ink-600">
-                  {description.text}
-                </p>
-              </div>
-            {/if}
-          </div>
         </section>
       </div>
     </div>
   </div>
-
-  {#each zoom ? [zoom] : [] as open (open)}
-    {@const entry = open.entry}
-    <StyleLightbox
-      name={entry.label}
-      pictures={entry.card.pictures}
-      start={open.index}
-      description={zoomText}
-      url={(name) => service.pictureUrl(name)}
-      onChoose={() => {
-        zoom = null
-        pick(entry.choice)
-      }}
-      {copying}
-      onCopy={() => copyPrompt(entry.card.id)}
-      onClose={() => (zoom = null)}
-    />
-  {/each}
-  <OverlayHost />
 </div>

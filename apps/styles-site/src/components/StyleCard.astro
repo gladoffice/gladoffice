@@ -1,9 +1,10 @@
 ---
 // SPDX-License-Identifier: Apache-2.0
-// A style's card (Home, Similar styles): its name and its still-life thumbnail, in its colours.
-// Browse.svelte draws the same markup.
+// A style's card (Home, Similar styles): its name and its still-life thumbnail, in its colours,
+// and beside the link its star (Favourites). Browse.svelte draws the same markup.
 import { cardColours, cardPicture, pagePath, pictureUrl, type SiteLang, type Style } from '../lib/data'
 import { swatchOf } from '../lib/browse'
+import Star from './Star.astro'
 
 interface Props {
   lang: SiteLang
@@ -21,3 +22,4 @@ const pic = cardPicture(style)
   }
   <span class="style-card-name">{style.names[lang]}</span>
 </a>
+<Star lang={lang} id={style.id} name={style.names[lang]} />

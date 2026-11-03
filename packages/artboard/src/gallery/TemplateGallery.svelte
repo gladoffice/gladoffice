@@ -23,7 +23,6 @@
   import { countUses, searchUseChoices, useChoices, withUses } from './uses'
   import type { UseNames } from '../types'
   import { GALLERY_DEFAULTS, galleryHref, type GalleryFilters } from './galleryUrl'
-  import { promptKindFor } from '../stylepicker/prompt-kind'
   import { docKindFor } from '../utils/pages'
   import type { StylePickerService } from '../stylepicker/types'
   import type StylePickerView from '../stylepicker/StylePicker.svelte'
@@ -647,7 +646,6 @@
       service={stylePicker}
       locale={locale.current}
       docKind={docKindFor(category ?? '')}
-      promptKind={promptKindFor(category)}
       current={style
         ? { id: style, name: styleName?.id === style ? styleName.name : undefined }
         : undefined}

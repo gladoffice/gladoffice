@@ -21,6 +21,9 @@ export const pagePath = (lang: string, style?: string) =>
 /** the calendar of occasions (Today's style, The calendar) */
 export const calendarPath = (lang: string) => `${langRoot(lang)}calendar`
 
+/** the visitor's favourite styles (Favourites page): `/favourites`, apart from the style ids */
+export const favouritesPath = (lang: string) => `${langRoot(lang)}favourites`
+
 /** Home's page `n` (1: Home itself) */
 export const listPath = (lang: string, n: number) =>
   n <= 1 ? langRoot(lang) : `${langRoot(lang)}page/${n}`
@@ -51,6 +54,8 @@ export type Axis = (typeof AXES)[number]
 
 /** What Home's browser shows: every field optional but the page. */
 export interface BrowseState {
+  /** the Favourites page: the visitor's favourite styles (Favourites) */
+  favourites?: boolean
   q?: string
   family?: string
   /** a sub-category's own segment, under `family` */
@@ -103,7 +108,13 @@ function browseQuery(state: BrowseState): string {
  * (`<family>`), or Home's ('').
  */
 export const pageKey = (state: BrowseState) =>
-  state.family ? (state.sub ? `${state.family}/${state.sub}` : state.family) : ''
+  state.favourites
+    ? 'favourites'
+    : state.family
+      ? state.sub
+        ? `${state.family}/${state.sub}`
+        : state.family
+      : ''
 
 /**
  * The address of a state: Home's or a family's static page (`/page/3`, `/c/painting/page/3`)
@@ -112,6 +123,10 @@ export const pageKey = (state: BrowseState) =>
  */
 export function browseUrl(lang: string, state: BrowseState): string {
   const { family, sub } = state
+  if (state.favourites) {
+    const query = browseQuery({ ...state, family: undefined })
+    return `${favouritesPath(lang)}${query ? `?${query}` : ''}`
+  }
   if (!narrows(state)) {
     if (!family) return listPath(lang, state.page)
     if (!sub) return familyPath(lang, family, state.page)
@@ -143,6 +158,14 @@ export function readBrowse(pathname: string, search: string): BrowseState {
   const text = (key: string) => p.get(key)?.trim() || undefined
   const q = text('q')
   if (q) state.q = q
+  // the Favourites page: its filters and page in the query
+  if (/\/favourites\/?$/.test(pathname)) {
+    const read: BrowseState = { ...readBrowse('/', search), favourites: true }
+    delete read.family
+    delete read.sub
+    read.page = int(p.get('page'), 1, 100000) ?? 1
+    return read
+  }
   const own = /\/c\/([\w-]+)(?:\/page\/\d+|\/([\w-]+))?\/?$/.exec(pathname)
   const family = own ? own[1] : text('family')
   if (family) {

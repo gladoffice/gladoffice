@@ -3,10 +3,6 @@ import type { MessageKey } from '../en'
 
 export default {
   'Copy prompt': 'プロンプトをコピー',
-  'The prompt could not be loaded. Try again.':
-    'プロンプトを読み込めませんでした。もう一度お試しください。',
-  'Could not copy. Allow clipboard access and try again.':
-    'コピーできませんでした。クリップボードへのアクセスを許可して、もう一度お試しください。',
   // ── animation
   none: 'なし',
   // ── canvas
@@ -1510,7 +1506,6 @@ export default {
   'All styles': 'すべてのスタイル',
   Favorites: 'お気に入り',
   'Recently used': '最近使用したスタイル',
-  'Star a style to keep it here.': 'スタイルに星を付けると、ここに保存できます。',
   'Styles you choose appear here.': '選んだスタイルがここに表示されます。',
   'No styles found': 'スタイルが見つかりません',
   '1 style': '1件のスタイル',
@@ -1519,11 +1514,11 @@ export default {
   'More like {name}': '{name}に似たスタイルを表示',
   'Add to favorites': 'お気に入りに追加',
   'Remove from favorites': 'お気に入りから削除',
-  'View larger': '拡大表示',
-  'Picture {n} of {count}': '画像{count}枚中{n}枚目',
-  'Previous picture': '前の画像',
-  'Next picture': '次の画像',
   'Choose this style': 'このスタイルを選択',
+  Details: '詳細',
+  'Open the style page in a new tab': 'スタイルのページを新しいタブで開く',
+  'Star a style to keep it here.': 'スタイルに星を付けると、ここに保存できます。',
+  'Choose the style {name}': 'スタイル「{name}」を選択',
   'This document was not made from a template, so there is no original design to go back to.':
     'このドキュメントはテンプレートから作成されていないため、元に戻せるデザインがありません。',
   Any: '指定なし',

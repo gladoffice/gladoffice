@@ -230,9 +230,6 @@
 .gladoffice-artboard [hidden]:where(:not([hidden='until-found'])) {
     display: none !important;
   }
-.gladoffice-artboard .pointer-events-auto {
-    pointer-events: auto;
-  }
 .gladoffice-artboard .pointer-events-none {
     pointer-events: none;
   }
@@ -370,9 +367,6 @@
 .gladoffice-artboard .left-1\/2 {
     left: calc(1 / 2 * 100%);
   }
-.gladoffice-artboard .left-2 {
-    left: calc(var(--spacing) * 2);
-  }
 .gladoffice-artboard .left-4 {
     left: calc(var(--spacing) * 4);
   }
@@ -481,9 +475,6 @@
 .gladoffice-artboard .me-2 {
     margin-inline-end: calc(var(--spacing) * 2);
   }
-.gladoffice-artboard .-mt-1 {
-    margin-top: calc(var(--spacing) * -1);
-  }
 .gladoffice-artboard .mt-0\.5 {
     margin-top: calc(var(--spacing) * 0.5);
   }
@@ -546,18 +537,6 @@
   }
 .gladoffice-artboard .ml-auto {
     margin-left: auto;
-  }
-.gladoffice-artboard .line-clamp-3 {
-    overflow: hidden;
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 3;
-  }
-.gladoffice-artboard .line-clamp-4 {
-    overflow: hidden;
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 4;
   }
 .gladoffice-artboard .\!hidden {
     display: none !important;
@@ -832,9 +811,6 @@
 .gladoffice-artboard .max-w-\[60\%\] {
     max-width: 60%;
   }
-.gladoffice-artboard .max-w-\[80ch\] {
-    max-width: 80ch;
-  }
 .gladoffice-artboard .max-w-\[240px\] {
     max-width: 240px;
   }
@@ -846,9 +822,6 @@
   }
 .gladoffice-artboard .max-w-\[1120px\] {
     max-width: 1120px;
-  }
-.gladoffice-artboard .max-w-\[1224px\] {
-    max-width: 1224px;
   }
 .gladoffice-artboard .max-w-full {
     max-width: 100%;
@@ -936,9 +909,6 @@
   }
 .gladoffice-artboard .cursor-col-resize {
     cursor: col-resize;
-  }
-.gladoffice-artboard .cursor-crosshair {
-    cursor: crosshair;
   }
 .gladoffice-artboard .cursor-pointer {
     cursor: pointer;
@@ -1407,12 +1377,6 @@
     background-color: color-mix(in srgb, #1f232d 65%, transparent);
     @supports (color: color-mix(in lab, red, red)) {
       background-color: color-mix(in oklab, var(--color-scrim) 65%, transparent);
-    }
-  }
-.gladoffice-artboard .bg-scrim\/70 {
-    background-color: color-mix(in srgb, #1f232d 70%, transparent);
-    @supports (color: color-mix(in lab, red, red)) {
-      background-color: color-mix(in oklab, var(--color-scrim) 70%, transparent);
     }
   }
 .gladoffice-artboard .bg-scrim\/75 {

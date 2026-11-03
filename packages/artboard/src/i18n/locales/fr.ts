@@ -3,9 +3,6 @@ import type { MessageKey } from '../en'
 
 export default {
   'Copy prompt': 'Copier l’instruction',
-  'The prompt could not be loaded. Try again.': 'Impossible de charger l’instruction. Réessayez.',
-  'Could not copy. Allow clipboard access and try again.':
-    'Impossible de copier. Autorisez l’accès au presse-papiers et réessayez.',
   // ── animation
   none: 'aucune',
   // ── canvas
@@ -1517,7 +1514,6 @@ export default {
   'All styles': 'Tous les styles',
   Favorites: 'Favoris',
   'Recently used': 'Récemment utilisés',
-  'Star a style to keep it here.': 'Marquez un style d’une étoile pour le conserver ici.',
   'Styles you choose appear here.': 'Les styles que vous choisissez apparaissent ici.',
   'No styles found': 'Aucun style trouvé',
   '1 style': '1 style',
@@ -1526,11 +1522,11 @@ export default {
   'More like {name}': 'Styles similaires à {name}',
   'Add to favorites': 'Ajouter aux favoris',
   'Remove from favorites': 'Retirer des favoris',
-  'View larger': 'Agrandir',
-  'Picture {n} of {count}': 'Image {n} sur {count}',
-  'Previous picture': 'Image précédente',
-  'Next picture': 'Image suivante',
   'Choose this style': 'Choisir ce style',
+  Details: 'Détails',
+  'Open the style page in a new tab': 'Ouvrir la page du style dans un nouvel onglet',
+  'Star a style to keep it here.': 'Marquez un style d’une étoile pour le conserver ici.',
+  'Choose the style {name}': 'Choisir le style {name}',
   'This document was not made from a template, so there is no original design to go back to.':
     'Ce document n’a pas été créé à partir d’un modèle. Il n’y a donc pas d’aspect d’origine à rétablir.',
   Any: 'Sans filtre',

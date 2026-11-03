@@ -3,9 +3,6 @@ import type { MessageKey } from '../en'
 
 export default {
   'Copy prompt': 'Копировать промпт',
-  'The prompt could not be loaded. Try again.': 'Не удалось загрузить промпт. Повторите попытку.',
-  'Could not copy. Allow clipboard access and try again.':
-    'Не удалось скопировать. Разрешите доступ к буферу обмена и повторите попытку.',
   // ── animation
   none: 'нет',
   // ── canvas
@@ -1512,7 +1509,6 @@ export default {
   'All styles': 'Все стили',
   Favorites: 'Избранное',
   'Recently used': 'Недавно использованные',
-  'Star a style to keep it here.': 'Отметьте стиль звёздочкой, чтобы сохранить его здесь.',
   'Styles you choose appear here.': 'Здесь появятся выбранные вами стили.',
   'No styles found': 'Стили не найдены',
   '1 style': '1 стиль',
@@ -1521,11 +1517,11 @@ export default {
   'More like {name}': 'Похожие на {name}',
   'Add to favorites': 'Добавить в избранное',
   'Remove from favorites': 'Удалить из избранного',
-  'View larger': 'Увеличить',
-  'Picture {n} of {count}': 'Изображение {n} из {count}',
-  'Previous picture': 'Предыдущее изображение',
-  'Next picture': 'Следующее изображение',
   'Choose this style': 'Выбрать этот стиль',
+  Details: 'Подробнее',
+  'Open the style page in a new tab': 'Открыть страницу стиля в новой вкладке',
+  'Star a style to keep it here.': 'Отметьте стиль звёздочкой, чтобы сохранить его здесь.',
+  'Choose the style {name}': 'Выбрать стиль {name}',
   'This document was not made from a template, so there is no original design to go back to.':
     'Этот документ создан без шаблона, поэтому вернуться к исходному дизайну нельзя.',
   Any: 'Неважно',

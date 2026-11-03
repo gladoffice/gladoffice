@@ -3,10 +3,6 @@ import type { MessageKey } from '../en'
 
 export default {
   'Copy prompt': 'Prompt kopieren',
-  'The prompt could not be loaded. Try again.':
-    'Der Prompt konnte nicht geladen werden. Versuchen Sie es erneut.',
-  'Could not copy. Allow clipboard access and try again.':
-    'Kopieren fehlgeschlagen. Erlauben Sie den Zugriff auf die Zwischenablage und versuchen Sie es erneut.',
   // ── animation
   none: 'keine',
   // ── canvas
@@ -1514,8 +1510,6 @@ export default {
   'All styles': 'Alle Stile',
   Favorites: 'Favoriten',
   'Recently used': 'Zuletzt verwendet',
-  'Star a style to keep it here.':
-    'Markieren Sie einen Stil mit einem Stern, um ihn hier zu behalten.',
   'Styles you choose appear here.': 'Hier erscheinen die von Ihnen gewählten Stile.',
   'No styles found': 'Keine Stile gefunden',
   '1 style': '1 Stil',
@@ -1524,11 +1518,12 @@ export default {
   'More like {name}': 'Ähnliche Stile wie {name}',
   'Add to favorites': 'Zu Favoriten hinzufügen',
   'Remove from favorites': 'Aus Favoriten entfernen',
-  'View larger': 'Vergrößern',
-  'Picture {n} of {count}': 'Bild {n} von {count}',
-  'Previous picture': 'Vorheriges Bild',
-  'Next picture': 'Nächstes Bild',
   'Choose this style': 'Diesen Stil auswählen',
+  Details: 'Details',
+  'Open the style page in a new tab': 'Stilseite in einem neuen Tab öffnen',
+  'Star a style to keep it here.':
+    'Markieren Sie einen Stil mit einem Stern, um ihn hier zu behalten.',
+  'Choose the style {name}': 'Stil {name} auswählen',
   'This document was not made from a template, so there is no original design to go back to.':
     'Dieses Dokument wurde ohne Vorlage erstellt und hat daher kein ursprüngliches Vorlagendesign.',
   Any: 'Alle',

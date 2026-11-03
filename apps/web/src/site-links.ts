@@ -22,3 +22,7 @@ export const STYLE_SITE_LANGS = ['en', 'fr', 'zh', 'zh-TW', 'de', 'es', 'ja', 'k
 export function stylesSitePath(lang: Lang): string {
   return lang !== 'en' && STYLE_SITE_LANGS.includes(lang) ? `styles/${lang}/` : 'styles/'
 }
+
+/** a style's page on the style site in `lang`, or in English, from the site root */
+export const styleSitePagePath = (style: string, lang: Lang): string =>
+  `${stylesSitePath(lang)}${encodeURIComponent(style)}`

@@ -1,7 +1,7 @@
 ---
 // SPDX-License-Identifier: Apache-2.0
-// Home, its further pages, the family pages and the sub-category pages (docs/spec/styles-site.md,
-// Pages, Browsing the styles): the static list in the default order (most templates first), 48
+// Home, its further pages, the family pages, the sub-category pages and the Favourites page
+// (docs/spec/styles-site.md, Pages, Browsing the styles, Favourites): the static list in the default order (most templates first), 48
 // styles to a page (a sub-category's styles all on its page), and the browser island over it. No hero: the first
 // page opens with the browser, its heading for screen readers only. The browser is drawn here
 // in its final layout around the static list, so the first paint is the page's final layout
@@ -26,7 +26,7 @@ import { pageOf, type Subcategory } from '../lib/browse'
 import { fill, occasionStrings, plural, stringsFor } from '../lib/strings'
 import { breadcrumbJsonLd, collectionJsonLd } from '../lib/seo'
 import { listCard } from '../lib/share.mjs'
-import { familyLink, familyPath, listPath, pagePath, site, subPath } from '../lib/urls'
+import { familyLink, familyPath, favouritesPath, listPath, pagePath, site, subPath } from '../lib/urls'
 
 interface Props {
   lang: SiteLang
@@ -35,19 +35,23 @@ interface Props {
   familyId?: string
   /** a sub-category's page (Sub-category page): its styles, all on one page */
   sub?: Subcategory
+  /** the Favourites page: the visitor's favourites, drawn by the browser from their storage */
+  favourites?: boolean
 }
-const { lang, page, familyId, sub } = Astro.props
+const { lang, page, familyId, sub, favourites = false } = Astro.props
 const s = stringsFor(lang)
 const p = pickerLabels(lang)
 const count = STYLES.length.toLocaleString(lang)
 const order = homeOrder()
 /** the page's own styles, all pages together */
-const listed = sub
+const listed = favourites
+  ? []
+  : sub
   ? order.filter((st) => st.category === `${sub.family}/${sub.id}`)
   : familyId
     ? order.filter((st) => st.family === familyId)
     : order
-const { items, pages } = sub ? { items: listed, pages: 1 } : pageOf(listed, page)
+const { items, pages } = sub || favourites ? { items: listed, pages: 1 } : pageOf(listed, page)
 /** each `<family>/<sub>`'s count of styles: the browser's sidebar before its index loads */
 const tally: Record<string, number> = {}
 for (const st of STYLES) tally[st.category] = (tally[st.category] ?? 0) + 1
@@ -56,19 +60,29 @@ const pageLabel = fill(s.pageOf, { n: page.toLocaleString(lang), total: pages.to
 const familyOf = sub?.family ?? familyId
 const family = familyOf && { id: familyOf, name: familyName(familyOf, lang) }
 /** the page the static list belongs to, for the browser: `<family>/<sub>`, `<family>` or '' */
-const ownPage = sub ? `${sub.family}/${sub.id}` : (familyId ?? '')
+const ownPage = favourites ? 'favourites' : sub ? `${sub.family}/${sub.id}` : (familyId ?? '')
 const pathIn = (l: SiteLang) =>
-  sub ? subPath(l, sub.family, sub.id) : familyId ? familyPath(l, familyId, page) : listPath(l, page)
+  favourites
+    ? favouritesPath(l)
+    : sub
+      ? subPath(l, sub.family, sub.id)
+      : familyId
+        ? familyPath(l, familyId, page)
+        : listPath(l, page)
 const at = (n: number) => (familyId ? familyPath(lang, familyId, n) : listPath(lang, n))
 
-const title = sub
+const title = favourites
+  ? `${s.favouritesTitle} · GladOffice`
+  : sub
   ? `${sub.name} · ${family!.name} · GladOffice`
   : familyId
     ? `${family!.name}${page > 1 ? ` · ${pageLabel}` : ''} · GladOffice`
     : page > 1
       ? `${s.homeTitle} · ${pageLabel} · GladOffice`
       : `${s.homeTitle} · GladOffice`
-const description = sub
+const description = favourites
+  ? s.favouritesDescription
+  : sub
   ? fill(s.subcategoryDescription, {
       count: items.length.toLocaleString(lang),
       name: sub.name,
@@ -79,7 +93,7 @@ const description = sub
       (page > 1 ? ` ${pageLabel}.` : '')
     : fill(s.homeDescription, { count }) + (page > 1 ? ` ${pageLabel}.` : '')
 const familyHref = family && familyLink(lang, family.id)
-const jsonLd = [
+const jsonLd = favourites ? [] : [
   ...collectionJsonLd({
     name: title,
     description,
@@ -100,9 +114,10 @@ const jsonLd = [
 ]
 /** the sharing picture: the page's title beside its first styles (a list's first page's for its further pages) */
 const shared = listed
-const shareTitle = sub ? shared[0]!.subcategory[lang] : familyId ? family!.name : s.homeTitle
+const shareTitle = sub ? shared[0]?.subcategory[lang] ?? '' : familyId ? family!.name : s.homeTitle
 const firstStill = shared.flatMap((st) => st.pictures).find((pic) => pic.theme === 'still')
-const share = shareImage(
+/** the Favourites page is noindex and has no share picture: its list is the visitor's own */
+const share = favourites ? undefined : shareImage(
   listCard(lang, shareTitle, shared),
   fill(s.shareListAlt, { title: shareTitle }),
   firstStill?.name,
@@ -116,6 +131,7 @@ const share = shareImage(
   description={description}
   bodyClass="home"
   home
+  noindex={favourites}
   image={share}
   jsonLd={jsonLd}
   prev={page > 1 ? at(page - 1) : undefined}
@@ -157,12 +173,20 @@ const share = shareImage(
       mood: p.Mood,
       clear: p['Clear filters'],
       none: p['No styles found'],
+      favourites: s.favourites,
+      favouriteAdd: s.favouriteAdd,
+      favouriteRemove: s.favouriteRemove,
+      favouritesEmpty: s.favouritesEmpty,
     }}
   >
     <!-- the page's heading heads the results column: nothing above the sidebar -->
     <Fragment slot="heading">
       {
-        sub ? (
+        favourites ? (
+          <section class="home-top sub-top">
+            <h1 class="sub-title">{s.favouritesTitle}</h1>
+          </section>
+        ) : sub ? (
           <section class="home-top sub-top">
             <nav class="crumbs" aria-label={s.breadcrumb}>
               <ol>
@@ -190,6 +214,7 @@ const share = shareImage(
       }
     </Fragment>
     <div class="browse-static">
+      {favourites && <noscript><p class="favourites-noscript">{s.favouritesNoScript}</p></noscript>}
       <div class="catalogue">
         <ul class="style-cards">
           {items.map((st) => (
@@ -199,7 +224,7 @@ const share = shareImage(
           ))}
         </ul>
       </div>
-      {!sub && <Pager lang={lang} page={page} pages={pages} family={familyId} />}
+      {!sub && !favourites && <Pager lang={lang} page={page} pages={pages} family={familyId} />}
     </div>
   </Browse>
   <!-- without JavaScript: the static list and the family links, no search or filters -->

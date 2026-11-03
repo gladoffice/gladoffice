@@ -399,6 +399,41 @@ describe.skipIf(!full)('the built style site', () => {
     expect(files.some((f) => f.startsWith('prompt/de/'))).toBe(false)
   })
 
+  it('the favourites page is noindex, in no sitemap, and says without JavaScript that it needs it', async () => {
+    const { default: en } = await import('../src/i18n/en')
+    for (const lang of SITE_LANGS) {
+      const root = lang === 'en' ? '' : `${lang}/`
+      const html = read(`${root}favourites.html`)
+      expect(html, lang).toContain('<meta name="robots" content="noindex"')
+      expect(html, lang).toMatch(/<noscript><p class="favourites-noscript">[^<]+<\/p><\/noscript>/)
+      expect(html, lang).toContain(`href="/styles/${root}favourites"`)
+      const xml = readFileSync(join(ROOT, `sitemap-styles-${lang}.xml`), 'utf8')
+      expect(xml, lang).not.toContain('favourites')
+    }
+    expect(read('favourites.html')).toContain(en.favouritesNoScript)
+  })
+
+  it("every style card and the style page carry a hidden star beside the card's link", () => {
+    const style = sample()[0]!
+    for (const file of [pageFile('en'), pageFile('zh', style.id)]) {
+      const html = read(file)
+      const stars = [...html.matchAll(/<button[^>]*\bdata-fav="([^"]+)"[^>]*>/g)]
+      expect(stars.length, file).toBeGreaterThan(0)
+      for (const [tag] of stars) {
+        expect(tag, file).toMatch(/\shidden(?:[\s>=])/)
+        expect(tag, file).toMatch(/data-add="[^"]+"/)
+        expect(tag, file).toMatch(/data-remove="[^"]+"/)
+      }
+      // never inside a link
+      for (const m of html.matchAll(/<a\b[^>]*>([\s\S]*?)<\/a>/g))
+        expect(m[1], file).not.toContain('data-fav=')
+    }
+    // the style page's own star, by its name
+    expect(read(pageFile('en', style.id))).toMatch(
+      new RegExp(`class="fav-btn top-fav"[^>]*data-fav="${style.id}"`),
+    )
+  })
+
   it('the sitemaps list every page with its alternates, within the sitemap limits', () => {
     const pages = Math.ceil(data!.styles.length / 48)
     for (const lang of SITE_LANGS) {
@@ -645,7 +680,7 @@ describe.skipIf(!built)("today's style in the build", () => {
     // a style page carries none of it
     const style = files.find(
       (f) =>
-        /^[a-z0-9-]+\.html$/.test(f) && !['index.html', 'calendar.html', '404.html'].includes(f),
+        /^[a-z0-9-]+\.html$/.test(f) && !['index.html', 'calendar.html', 'favourites.html', '404.html'].includes(f),
     )
     if (style) expect(read(style)).not.toContain('/styles/t/')
   })

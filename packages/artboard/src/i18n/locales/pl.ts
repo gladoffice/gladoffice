@@ -3,10 +3,6 @@ import type { MessageKey } from '../en'
 
 export default {
   'Copy prompt': 'Kopiuj polecenie',
-  'The prompt could not be loaded. Try again.':
-    'Nie udało się wczytać polecenia. Spróbuj ponownie.',
-  'Could not copy. Allow clipboard access and try again.':
-    'Nie udało się skopiować. Zezwól na dostęp do schowka i spróbuj ponownie.',
   // ── animation
   none: 'brak',
   // ── canvas
@@ -1518,7 +1514,6 @@ export default {
   'All styles': 'Wszystkie style',
   Favorites: 'Ulubione',
   'Recently used': 'Ostatnio używane',
-  'Star a style to keep it here.': 'Oznacz styl gwiazdką, aby zachować go tutaj.',
   'Styles you choose appear here.': 'Tutaj pojawią się wybierane style.',
   'No styles found': 'Nie znaleziono stylów',
   '1 style': '1 styl',
@@ -1527,11 +1522,11 @@ export default {
   'More like {name}': 'Więcej podobnych do {name}',
   'Add to favorites': 'Dodaj do ulubionych',
   'Remove from favorites': 'Usuń z ulubionych',
-  'View larger': 'Powiększ',
-  'Picture {n} of {count}': 'Obraz {n} z {count}',
-  'Previous picture': 'Poprzedni obraz',
-  'Next picture': 'Następny obraz',
   'Choose this style': 'Wybierz ten styl',
+  Details: 'Szczegóły',
+  'Open the style page in a new tab': 'Otwórz stronę stylu w nowej karcie',
+  'Star a style to keep it here.': 'Oznacz styl gwiazdką, aby zachować go tutaj.',
+  'Choose the style {name}': 'Wybierz styl {name}',
   'This document was not made from a template, so there is no original design to go back to.':
     'Ten dokument nie powstał z szablonu, więc nie ma oryginalnego wyglądu do przywrócenia.',
   Any: 'Bez ograniczeń',

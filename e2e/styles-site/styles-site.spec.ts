@@ -696,8 +696,9 @@ test("a family's chevron shows its sub-categories without choosing it", async ({
   const url = page.url()
   const count = await page.locator('.browse-count').textContent()
   const first = await cards(page).first().getAttribute('href')
-  // "All styles" has none; a family's is a real button after its count
-  await expect(side.locator('.families > .family-tab')).toHaveCount(1)
+  // "All styles" (and Favourites above it) have none; a family's is a real button after its count
+  await expect(side.locator('.families > .family-tab')).toHaveCount(2)
+  await expect(side.locator('.families > .family-tab').first()).toHaveClass(/\bfav-tab\b/)
   const show = side.getByRole('button', { name: 'Show the sub-categories of Drawing' })
   await expect(show).toHaveAttribute('aria-expanded', 'false')
   await expect(show).toHaveCSS('cursor', 'pointer')
@@ -2006,4 +2007,42 @@ test('the lightbox zooms with the wheel, pans by dragging and fits again', async
   await expect.poll(scale).toBeCloseTo(1, 2)
   await page.keyboard.press('Escape')
   await expect(dialog).toBeHidden()
+})
+
+test('a star on a card and on the style page keeps the style in Favourites', async ({ page }) => {
+  const foreign = await guard(page)
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.goto('/styles/')
+  // the sidebar's Favourites entry, above All styles, with its count
+  const entry = page.locator('.browse-side .fav-tab')
+  await expect(entry.locator('[data-fav-count]')).toHaveText('0')
+  const first = page.locator('.style-cards > li').first()
+  const star = first.locator('button[data-fav]')
+  const id = (await star.getAttribute('data-fav'))!
+  await expect(star).toBeVisible()
+  await expect(star).toHaveAttribute('aria-pressed', 'false')
+  await expect(star).toHaveCSS('cursor', 'pointer')
+  // beside the card's link, never inside it
+  await expect(first.locator('a.style-card button')).toHaveCount(0)
+  await star.click()
+  await expect(star).toHaveAttribute('aria-pressed', 'true')
+  await expect(star).toHaveAttribute('aria-label', /^Remove .+ from favourites$/)
+  await expect(entry.locator('[data-fav-count]')).toHaveText('1')
+  // the style page's own star, beside its name
+  await page.goto(`/styles/${id}`)
+  const top = page.locator('.top-fav')
+  await expect(top).toHaveAttribute('aria-pressed', 'true')
+  await top.click()
+  await expect(top).toHaveAttribute('aria-pressed', 'false')
+  await top.click()
+  // the Favourites page lists it; taking it out empties the list at once
+  await page.goto('/styles/favourites')
+  await expect(page.locator('.browse-side .fav-tab')).toHaveAttribute('aria-current', 'true')
+  const cards = page.locator('.browse-results .style-card')
+  await expect(cards).toHaveCount(1)
+  await expect(cards.first()).toHaveAttribute('href', `/styles/${id}`)
+  await page.locator(`.browse-results button[data-fav="${id}"]`).click()
+  await expect(cards).toHaveCount(0)
+  await expect(page.locator('[data-favourites-empty]')).toContainText('No favourites yet.')
+  expect(foreign).toEqual([])
 })

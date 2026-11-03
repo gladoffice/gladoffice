@@ -30,6 +30,7 @@
     "./shape-clip": "./src/shape-clip.ts",
     "./shape-library": "./src/shape-library.ts",
     "./strings-image-viewer": "./src/strings-image-viewer.ts",
+    "./style-favourites": "./src/style-favourites.ts",
     "./svelte/ColorDropdown.svelte": "./src/svelte/ColorDropdown.svelte",
     "./svelte/ColorPicker.svelte": "./src/svelte/ColorPicker.svelte",
     "./svelte/Dropdown.svelte": "./src/svelte/Dropdown.svelte",

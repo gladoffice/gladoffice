@@ -1,0 +1,50 @@
+// SPDX-License-Identifier: Apache-2.0
+// @vitest-environment jsdom
+// The stars on the style cards and the style page (docs/spec/styles-site.md, Favourites).
+import { afterEach, expect, it } from 'vitest'
+import { STYLE_FAVOURITES_KEY } from '../../../packages/ui/src/style-favourites'
+import { startStars } from '../src/lib/stars'
+
+const star = (id: string) =>
+  `<button type="button" class="fav-btn" data-fav="${id}" data-add="Add ${id} to favourites" data-remove="Remove ${id} from favourites" hidden></button>`
+const get = (id: string) => document.querySelector<HTMLButtonElement>(`[data-fav="${id}"]`)!
+const stored = () => JSON.parse(localStorage.getItem(STYLE_FAVOURITES_KEY) ?? '[]') as string[]
+
+let stop = () => {}
+afterEach(() => {
+  stop()
+  localStorage.clear()
+  document.body.replaceChildren()
+})
+
+it('stars show and toggle the shared favourites, and follow changes from other tabs', async () => {
+  localStorage.setItem(STYLE_FAVOURITES_KEY, JSON.stringify(['memphis']))
+  document.body.innerHTML = `<ul><li><a href="/styles/woodcut">Woodcut</a>${star('woodcut')}</li><li><a href="/styles/memphis">Memphis</a>${star('memphis')}</li></ul><h1>Woodcut ${star('woodcut')}</h1>`
+  stop = startStars(document)
+  // shown, and pressed as the stored list says
+  expect(get('woodcut').hidden).toBe(false)
+  expect(get('woodcut').getAttribute('aria-pressed')).toBe('false')
+  expect(get('woodcut').getAttribute('aria-label')).toBe('Add woodcut to favourites')
+  expect(get('memphis').getAttribute('aria-pressed')).toBe('true')
+  expect(get('memphis').getAttribute('aria-label')).toBe('Remove memphis from favourites')
+  // a click toggles it, newest first, and every star of that style follows
+  get('woodcut').click()
+  expect(stored()).toEqual(['woodcut', 'memphis'])
+  const both = [...document.querySelectorAll<HTMLButtonElement>('[data-fav="woodcut"]')]
+  expect(both.map((b) => b.getAttribute('aria-pressed'))).toEqual(['true', 'true'])
+  both[1]!.click()
+  expect(stored()).toEqual(['memphis'])
+  expect(both.map((b) => b.getAttribute('aria-pressed'))).toEqual(['false', 'false'])
+  // another tab: the storage event
+  localStorage.setItem(STYLE_FAVOURITES_KEY, JSON.stringify(['woodcut']))
+  window.dispatchEvent(new StorageEvent('storage', { key: STYLE_FAVOURITES_KEY }))
+  expect(get('woodcut').getAttribute('aria-pressed')).toBe('true')
+  expect(get('memphis').getAttribute('aria-pressed')).toBe('false')
+  // a star added later (the browser's own results) is shown too
+  const li = document.createElement('li')
+  li.innerHTML = star('bauhaus')
+  document.querySelector('ul')!.append(li)
+  await new Promise((r) => setTimeout(r, 0))
+  expect(get('bauhaus').hidden).toBe(false)
+  expect(get('bauhaus').getAttribute('aria-pressed')).toBe('false')
+})

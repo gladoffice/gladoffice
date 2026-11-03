@@ -65,6 +65,21 @@ function passes(row: Row, state: BrowseState): boolean {
 export const filterRows = (rows: readonly Row[], state: BrowseState) =>
   rows.filter((row) => passes(row, state))
 
+/**
+ * The Favourites page's rows (Favourites): the favourites the index knows, newest first (the
+ * stored order), that pass the page's filters.
+ */
+export function favouriteRows(rows: readonly Row[], favourites: readonly string[], state: BrowseState) {
+  const byId = new Map(rows.map((row) => [row[0], row]))
+  return filterRows(
+    favourites.flatMap((id) => {
+      const row = byId.get(id)
+      return row ? [row] : []
+    }),
+    { ...state, family: undefined, sub: undefined },
+  )
+}
+
 /** one page of a list, and the number of pages */
 export function pageOf<T>(items: readonly T[], page: number): { items: T[]; pages: number } {
   const pages = Math.max(1, Math.ceil(items.length / PAGE_SIZE))

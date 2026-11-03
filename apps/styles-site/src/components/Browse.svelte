@@ -11,7 +11,12 @@
   import type { OccasionLinks, OccasionStrings } from '../lib/occasion.svelte'
   import OccasionMenu from './OccasionMenu.svelte'
   import {
+    onStyleFavourites,
+    readStyleFavourites,
+  } from '../../../../packages/ui/src/style-favourites'
+  import {
     chooseOpen,
+    favouriteRows,
     filterRows,
     isOpen,
     known,
@@ -32,6 +37,7 @@
   import {
     AXES,
     browseUrl,
+    favouritesPath,
     isFiltering,
     langRoot,
     pageKey,
@@ -47,7 +53,10 @@
     index: string
     search: string
     pictureSites: string[]
-    /** the family or sub-category this page is (`<family>`, `<family>/<sub>`), or '' for Home */
+    /**
+     * the family or sub-category this page is (`<family>`, `<family>/<sub>`), `favourites` for
+     * the Favourites page, or '' for Home
+     */
     subPage: string
     /** Home's or the family's page this is (1 on a sub-category's page) */
     page: number
@@ -83,7 +92,11 @@
       | 'upTo'
       | 'mood'
       | 'clear'
-      | 'none',
+      | 'none'
+      | 'favourites'
+      | 'favouriteAdd'
+      | 'favouriteRemove'
+      | 'favouritesEmpty',
       string
     >
   }
@@ -112,12 +125,16 @@
   let ready = $state(false)
   /** the view of this static page, as the server drew it */
   const own = untrack((): BrowseState => {
+    if (subPage === 'favourites') return { favourites: true, page: 1 }
     const [family, sub] = subPage.split('/')
     if (family && sub) return { family, sub, page: 1 }
     return family ? { family, page: staticPage } : { page: staticPage }
   })
   let view = $state<BrowseState>({ ...own })
   let panelOpen = $state(false)
+  /** the visitor's favourite styles (Favourites), read once the page runs */
+  let favourites = $state.raw<string[]>([])
+  let mounted = $state(false)
   let top: HTMLElement | undefined = $state()
   let side: HTMLElement | undefined = $state()
 
@@ -166,7 +183,7 @@
   })
   const query = $derived(view.q?.trim() ? fold(view.q) : '')
   const matched = $derived.by(() => {
-    const filtered = filterRows(rows, view)
+    const filtered = view.favourites ? favouriteRows(rows, favourites, view) : filterRows(rows, view)
     if (!query) return filtered
     if (!entries) return []
     const keep = new Set(filtered.map((r) => r[0]))
@@ -176,8 +193,13 @@
       .map((e) => byId.get(e[0])!)
   })
   const shown = $derived(pageOf(matched, view.page))
-  /** this page's own view: its static list stays (the same styles, nothing redrawn) */
-  const atStatic = $derived(!ready || browseUrl(lang, view) === browseUrl(lang, own))
+  /**
+   * this page's own view: its static list stays (the same styles, nothing redrawn); the
+   * Favourites page's static content is only its note without JavaScript
+   */
+  const atStatic = $derived(
+    !ready || (!view.favourites && browseUrl(lang, view) === browseUrl(lang, own)),
+  )
   /** the filters of the panel: the number on the Filters button */
   const active = $derived(
     [view.era, view.region, view.use, view.complexity].filter((v) => v !== undefined && v !== '')
@@ -187,11 +209,13 @@
   const listed = $derived(
     ready
       ? matched.length
-      : subPage.includes('/')
+      : subPage === 'favourites'
+        ? 0
+        : subPage.includes('/')
         ? (tallied.get(subPage) ?? 0)
         : subPage
           ? (counts.get(subPage) ?? 0)
-          : total,
+            : total,
   )
   const resultCount = $derived(
     fill(
@@ -250,6 +274,9 @@
   }
 
   onMount(() => {
+    favourites = readStyleFavourites()
+    mounted = true
+    const stopFavourites = onStyleFavourites((ids) => (favourites = ids))
     const first = fromAddress()
     openChoices = chooseOpen(readOpen(session), first.family)
     // an older address with a family or a sub-category in the query: its page
@@ -274,6 +301,7 @@
       .catch(() => {})
     return () => {
       gone = true
+      stopFavourites()
       removeEventListener('popstate', onPop)
     }
   })
@@ -293,7 +321,9 @@
   // a family links its page (`familyLink`)
   const tabHref = (id?: string) => browseUrl(lang, { family: id, page: 1 })
   const subHref = (family: string, sub: string) =>
-    browseUrl(lang, { ...view, family, sub, page: 1 })
+    browseUrl(lang, { ...view, favourites: undefined, family, sub, page: 1 })
+  /** the filters cleared, on this page (the Favourites page keeps its favourites) */
+  const cleared = (): BrowseState => (view.favourites ? { favourites: true, page: 1 } : { page: 1 })
   const pageHref = (n: number) => browseUrl(lang, { ...view, page: n })
   const cardHref = (id: string) => `${langRoot(lang)}${id}`
 </script>
@@ -351,14 +381,34 @@
 
   <aside class="browse-side" aria-label={strings.filters} bind:this={side}>
     <nav class="families" aria-label={strings.families}>
+      <!-- the visitor's favourites (Favourites), their count once the page runs -->
       <a
-        class="family-tab"
-        href={tabHref()}
-        aria-current={!view.family ? 'true' : undefined}
+        class="family-tab fav-tab"
+        href={favouritesPath(lang)}
+        aria-current={view.favourites ? 'true' : undefined}
         onclick={(e) => {
           if (!plain(e)) return
           e.preventDefault()
-          set({ family: undefined, sub: undefined })
+          go({ favourites: true, page: 1 })
+        }}
+        ><svg viewBox="0 0 24 24" aria-hidden="true"
+          ><path
+            d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linejoin="round"
+          ></path></svg
+        >{strings.favourites}
+        {#if mounted}<span data-fav-count>{num(favourites.length)}</span>{/if}</a
+      >
+      <a
+        class="family-tab"
+        href={tabHref()}
+        aria-current={!view.family && !view.favourites ? 'true' : undefined}
+        onclick={(e) => {
+          if (!plain(e)) return
+          e.preventDefault()
+          set({ family: undefined, sub: undefined, favourites: undefined })
         }}>{strings.all} <span>{num(total)}</span></a
       >
       {#each defs.families.filter((f) => counts.get(f.id)) as f (f.id)}
@@ -373,7 +423,7 @@
             onclick={(e) => {
               if (!plain(e)) return
               e.preventDefault()
-              set({ family: f.id, sub: undefined })
+              set({ family: f.id, sub: undefined, favourites: undefined })
             }}>{f.name} <span>{num(counts.get(f.id) ?? 0)}</span></a
           >
           <!-- its own show/hide, apart from choosing it (a wide screen) -->
@@ -467,7 +517,7 @@
         {/each}
       </fieldset>
       {#if isFiltering(view)}
-        <button type="button" class="browse-clear" onclick={() => go({ page: 1 })}>
+        <button type="button" class="browse-clear" onclick={() => go(cleared())}>
           {strings.clear}
         </button>
       {/if}
@@ -477,10 +527,14 @@
   <div class="browse-results">
     <p class="browse-count" aria-live="polite">{resultCount}</p>
 
-    {#if ready && matched.length === 0 && (!query || entries)}
+    {#if ready && view.favourites && favourites.length === 0}
+      <div class="browse-none" data-favourites-empty>
+        <p>{strings.favouritesEmpty}</p>
+      </div>
+    {:else if ready && matched.length === 0 && (!query || entries)}
       <div class="browse-none">
         <p>{strings.none}</p>
-        <button type="button" class="browse-clear" onclick={() => go({ page: 1 })}>
+        <button type="button" class="browse-clear" onclick={() => go(cleared())}>
           {strings.clear}
         </button>
       </div>
@@ -507,6 +561,27 @@
                 {/if}
                 <span class="style-card-name">{row[1]}</span>
               </a>
+              <!-- its star, beside the link (lib/stars.ts shows it) -->
+              <button
+                type="button"
+                class="fav-btn"
+                data-fav={row[0]}
+                data-add={fill(strings.favouriteAdd, { name: row[1] })}
+                data-remove={fill(strings.favouriteRemove, { name: row[1] })}
+                aria-pressed={favourites.includes(row[0])}
+                aria-label={fill(
+                  favourites.includes(row[0]) ? strings.favouriteRemove : strings.favouriteAdd,
+                  { name: row[1] },
+                )}
+                ><svg viewBox="0 0 24 24" aria-hidden="true"
+                  ><path
+                    d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                    stroke-linejoin="round"
+                  ></path></svg
+                ></button
+              >
             </li>
           {/each}
         </ul>
@@ -575,7 +650,7 @@
     onclick={(e) => {
       if (!plain(e)) return
       e.preventDefault()
-      set({ family: c.family, sub: c.id })
+      set({ family: c.family, sub: c.id, favourites: undefined })
     }}>{c.name} <span>{num(c.count)}</span></a
   >
 {/snippet}
