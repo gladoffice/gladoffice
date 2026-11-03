@@ -564,7 +564,12 @@ aspect-ratio:W/H; min-height:0` (the ratio alone sets the height: without the ze
 - **Units**: spacing (gap, padding, margin) is `calc(N * var(--s))`, with
   `--s: clamp(0.7px, calc(100vw / designWidth), 1px)` on desktop and `1px` below; a text's
   sizes are `calc(N * var(--fu))`, with `--fu: clamp(floor/size px, calc(100vw /
-designWidth), 1px)` for desktop display type and `breakpointSize/size px` below.
+designWidth), 1px)` for desktop display type and `breakpointSize/size px` below. Below
+  390 px no text reads under 12 px: a size under 12 px at some breakpoint is written
+  `max(var(--fmin, 0px), calc(N * var(--fu)))`, with `--fmin: 12px` on `.al-page` only under
+  390 px, so 390 px and up keep the design (2026-11-03: 2,610 texts in 453 templates read
+  9–11 px at 320 px). Acceptance (`flow.test.ts`): `text under 12 px reads at least 12 px
+  below 390 px and as designed from 390 px up`.
 - **Breakpoints**: one `@media (max-width:1023.98px)` and one `@media (max-width:639.98px)`
   block per page. Every element's declarations are computed at desktop, tablet and phone
   from the effective model (its own overrides and its parent's), and each block holds what

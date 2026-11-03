@@ -25,9 +25,13 @@ import { physicalSpacing } from '../../layout/direction'
 
 type Decls = Record<string, string>
 
+/** the smallest text size below 390 px (docs/spec/auto-layout.md, CSS export: Units) */
+const MIN_TEXT = 12
+
 /** the page's own rules: the frame, the menu button, empty picture frames */
 export const FLOW_CSS = `
 html{overflow-x:hidden}
+@media (max-width:389.98px){.al-page{--fmin:${MIN_TEXT}px}}
 .artboard-frame{width:100%}
 img[src=""]{visibility:hidden}
 .al-menu{display:none;--menu-fg:var(--menu-fg-l,#111);--menu-bg:var(--menu-bg-l,#fff);--menu-ink:var(--menu-ink-l,var(--menu-fg))}
@@ -557,11 +561,16 @@ export function flowMarkup(
       }
       // text: sizes in units of the breakpoint's size; desktop display type is fluid
       if (el.type === 'text' && !scaled) {
+        const size = el.fontSize || 16
+        // below 390 px no text reads under 12 px (`--fmin`, FLOW_CSS): a size that is, at
+        // some breakpoint, under 12 px gets the floor
+        const least = Math.min(1, ...eff.slice(1).map((e) => (e.type === 'text' ? e.fontSize / size : 1)))
         for (const t of [n, ...Array.from(n.querySelectorAll<HTMLElement>('[style*="font-size"]'))]) {
           const fs = t.style.fontSize
-          if (fs.endsWith('px')) t.style.fontSize = `calc(${parseFloat(fs)} * var(--fu, 1px))`
+          if (!fs.endsWith('px')) continue
+          const v = `calc(${parseFloat(fs)} * var(--fu, 1px))`
+          t.style.fontSize = parseFloat(fs) * least < MIN_TEXT ? `max(var(--fmin, 0px), ${v})` : v
         }
-        const size = el.fontSize || 16
         const fu = eff.map((e, i) => {
           if (i === 0)
             return size > 22 && !opts.app

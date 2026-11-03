@@ -79,6 +79,17 @@ describe('flow export (docs/spec/auto-layout.md, CSS export)', () => {
     expect(html).toMatch(/<div[^>]*data-el-id="a"[^>]*aspect-ratio: ?1440 \/ 32;[^>]*min-height: ?0px/)
   })
 
+  it('text under 12 px reads at least 12 px below 390 px and as designed from 390 px up', () => {
+    const small = { ...createText({ id: 's', text: 'Fine print', fontSize: 11 }), layout: { width: 'fill' as const } }
+    const shrunk = setOverride({ ...createText({ id: 'p', text: 'Phone label', fontSize: 14 }), layout: { width: 'fill' as const } }, 'phone', { fontSize: 10 })
+    const body = { ...createText({ id: 'b', text: 'Body', fontSize: 16 }), layout: { width: 'fill' as const } }
+    const html = page(site([group('col', [small, shrunk, body], { autoLayout: al({ direction: 'column' }) })]))
+    expect(html).toContain('@media (max-width:389.98px){.al-page{--fmin:12px}}')
+    expect(html).toMatch(/data-el-id="s"[^]*?font-size: ?max\(var\(--fmin, ?0px\), ?calc\(11 \* var\(--fu, ?1px\)\)\)/)
+    expect(html).toMatch(/data-el-id="p"[^]*?font-size: ?max\(var\(--fmin, ?0px\), ?calc\(14 \* var\(--fu, ?1px\)\)\)/)
+    expect(html).toMatch(/data-el-id="b"[^]*?font-size: ?calc\(16 \* var\(--fu, ?1px\)\)/)
+  })
+
   it('breakpoint overrides become media rules', () => {
     const row = setOverride(group('row', [createShape({ id: 'a' })], { autoLayout: al() }), 'phone', {
       autoLayout: { direction: 'column' },
