@@ -3,6 +3,7 @@
 // The browser bridge between the Sheets controller and the shell: saves go through
 // the shell's EditorHandle.save, and worker sessions are opened only when needed.
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import JSZip from 'jszip'
 import { createSheetsBridge } from '../src/web/bridge'
 import { setModuleLang } from '../src/renderer/i18n/locale'
 import type { OfficeFile } from '@gladoffice/platform'
@@ -15,6 +16,8 @@ const worker = vi.hoisted(() => ({
   files: [] as { name: string; bytes: Uint8Array }[],
   calamine: [] as Uint8Array[],
   csv: [] as { text: string; skeleton: Uint8Array; name: string; delimiter?: string }[],
+  /** what the editor's save plan writes */
+  planned: new Uint8Array([9, 9]),
 }))
 
 vi.mock('@gladoffice/xlsx-wasm', () => ({
@@ -59,7 +62,7 @@ vi.mock('@gladoffice/xlsx-gateway/gateway/csv-import', async (importOriginal) =>
 }))
 vi.mock('../src/web/archive-source', () => ({
   browserEntrySource: async () => ({}),
-  applyBrowserPlan: async () => new Uint8Array([9, 9]),
+  applyBrowserPlan: async () => worker.planned,
 }))
 vi.mock('../src/web/save-plan', () => ({
   planWorkbookChanges: async () => ({ touchedEntries: [] }),
@@ -172,12 +175,28 @@ beforeEach(() => {
   worker.calamine.length = 0
   worker.csv.length = 0
   worker.failOpen.clear()
+  worker.planned = new Uint8Array([9, 9])
 })
 
 describe('saving through the shell', () => {
   it('an ordinary workbook Save keeps the original file name', async () => {
     const { bridge } = await mount({ file: book('Template.xltx') })
     expect((await bridge.save()).name).toBe('Template.xltx')
+    bridge.dispose()
+  })
+
+  it('a saved workbook gets the Office compatibility repair as its last step', async () => {
+    const zip = new JSZip()
+    zip.file(
+      'xl/worksheets/sheet1.xml',
+      '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData/><cols><col min="1" max="1" width="9"/></cols></worksheet>',
+    )
+    worker.planned = await zip.generateAsync({ type: 'uint8array' })
+    const { bridge } = await mount()
+    const saved = await JSZip.loadAsync((await bridge.save()).bytes)
+    expect(await saved.file('xl/worksheets/sheet1.xml')!.async('string')).toContain(
+      '<cols><col min="1" max="1" width="9"/></cols><sheetData/>',
+    )
     bridge.dispose()
   })
 

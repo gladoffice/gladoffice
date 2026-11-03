@@ -118,7 +118,16 @@ export async function writeChecked(
   options: { own?: OwnTab; env?: NodeJS.ProcessEnv } = {},
 ): Promise<void> {
   await assertNotOpen(realizedPath(abs), options)
-  writeOutput(abs, bytes)
+  writeOutput(abs, await officeRepaired(abs, bytes))
+}
+
+/** A Word, Excel or PowerPoint package gets the Office compatibility repair as the last
+ * step of its save (docs/spec/architecture.md, Office compatibility on save). */
+async function officeRepaired(abs: string, bytes: Uint8Array | string) {
+  if (typeof bytes === 'string') return bytes
+  const { officeKind, repairPackage } = await import('@gladoffice/ooxml-repair')
+  const kind = officeKind(abs)
+  return kind ? repairPackage(bytes, kind) : bytes
 }
 
 /**

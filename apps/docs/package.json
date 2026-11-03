@@ -40,6 +40,7 @@
     "@gladoffice/fonts": "*",
     "@gladoffice/markdown-docx": "*",
     "@gladoffice/office-convert": "*",
+    "@gladoffice/ooxml-repair": "*",
     "@gladoffice/pdf-text": "*",
     "@gladoffice/platform": "*",
     "@gladoffice/templates": "*",

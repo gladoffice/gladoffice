@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 /**
- * OOXML schema gate for .pptx files.
+ * OOXML schema gate for .pptx files (and, as validateOoxml, .docx and .xlsx).
  *
  * Every PresentationML / DrawingML part is run through Markup Compatibility
  * preprocessing (no extension namespace is "understood": ignorable
@@ -41,6 +41,11 @@ const SCHEMA_NAMESPACES = new Set([
   'http://schemas.openxmlformats.org/drawingml/2006/picture',
   'http://schemas.openxmlformats.org/officeDocument/2006/relationships',
   'http://schemas.openxmlformats.org/officeDocument/2006/sharedTypes',
+  'http://schemas.openxmlformats.org/wordprocessingml/2006/main',
+  'http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing',
+  'http://schemas.openxmlformats.org/officeDocument/2006/math',
+  'http://schemas.openxmlformats.org/spreadsheetml/2006/main',
+  'http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing',
 ])
 const SCHEMA_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), 'schemas')
 const PART_SCHEMA = [
@@ -52,6 +57,15 @@ const PART_SCHEMA = [
   [/^ppt\/charts\/chart[^/]*\.xml$/, 'dml-chart.xsd'],
   [/^ppt\/theme\/theme[^/]*\.xml$/, 'dml-main.xsd'],
   [/^ppt\/tableStyles\.xml$/, 'dml-main.xsd'],
+  // WordprocessingML and SpreadsheetML (GladOffice, 2026-11-03: Office compatibility on save)
+  [
+    /^word\/(document|styles|settings|numbering|footnotes|endnotes|comments|fontTable|webSettings|header\d*|footer\d*)\.xml$/,
+    'wml.xsd',
+  ],
+  [/^(word|xl)\/charts\/chart[^/]*\.xml$/, 'dml-chart.xsd'],
+  [/^(word|xl)\/theme\/theme[^/]*\.xml$/, 'dml-main.xsd'],
+  [/^xl\/(workbook|styles|sharedStrings|worksheets\/[^/]+)\.xml$/, 'sml.xsd'],
+  [/^xl\/drawings\/drawing[^/]*\.xml$/, 'dml-spreadsheetDrawing.xsd'],
 ]
 
 export function xmllintAvailable() {
@@ -118,6 +132,7 @@ export function mcePreprocess(xml, { choice = false } = {}) {
 }
 
 /** Validate every schema-mapped part; returns [{ part, message }] (empty when the deck is clean). */
+export const validateOoxml = (input) => validatePptx(input)
 export async function validatePptx(input) {
   const bytes = typeof input === 'string' ? fs.readFileSync(input) : input
   const zip = await JSZip.loadAsync(bytes)

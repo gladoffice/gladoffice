@@ -79,7 +79,13 @@ async function toPptx(doc: ArtboardDocument) {
       return picture
     },
   })
-  return { bytes, skipped: notice.length }
+  return { bytes: await officeRepaired(bytes), skipped: notice.length }
+}
+
+/** The last step of every PowerPoint save (docs/spec/architecture.md, Office compatibility on save). */
+async function officeRepaired(bytes: Uint8Array): Promise<Uint8Array> {
+  const { repairPackage } = await import('@gladoffice/ooxml-repair')
+  return repairPackage(bytes, 'pptx')
 }
 
 /** PowerPoint before Microsoft 365 cannot show webp, nor before 2016 SVG: both become PNG
@@ -128,7 +134,10 @@ async function fromPptx(bytes: Uint8Array, name: string): Promise<PptxImport> {
   return {
     doc,
     loaded: (loaded) => saver.loaded(loaded),
-    save: (current) => saver.save(current),
+    save: async (current) => {
+      const saved = await saver.save(current)
+      return { ...saved, bytes: await officeRepaired(saved.bytes) }
+    },
     report: {
       compat: report.compat.map(({ code, slide }) => ({ code, slide })),
       items: report.items.map(({ code, severity, slide, count }) => ({
