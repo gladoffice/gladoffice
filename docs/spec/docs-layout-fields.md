@@ -13,7 +13,7 @@ SimSun 12 pt at 1.15 lines is 17.98 pt whatever the machine has installed. Chrom
 instead unions the paragraph strut's box (the Latin face that leads the paragraph's
 `font-family`) with every inline box. When the CJK runs render in another primary face
 (the `--doc-east-asian-font` spans), the different ascent/descent split pads each line
-by up to a few pixels past its `line-height`. On Linux, where fontconfig maps the names `宋体` and
+by up to a few pixels past its `line-height`. On Linux, where fontconfig maps the Chinese name of
 SimSun to Noto Serif CJK SC, 12 pt lines came out 20.2 pt instead of 18.0 pt, and six
 corpus files ran one page longer than Word (04, 10, 11, 14, 20, 22).
 
