@@ -5,6 +5,7 @@ import { flushSync, mount, unmount } from 'svelte'
 import type { Options } from 'modern-screenshot'
 import type { Page } from '../types'
 import PageRenderer from '../components/canvas/PageRenderer.svelte'
+import { STILL } from '../media/playing.svelte'
 import { hasChart, loadChartRenderer } from '../chart/render'
 import { pictureFonts, type PictureFont } from '@gladoffice/fonts/picture'
 
@@ -86,7 +87,11 @@ export async function mountRenderedPage(
   container.style.left = '-100000px'
   container.style.top = '0'
   document.body.appendChild(container)
-  const app = mount(PageRenderer, { target: container, props: { page, width, height, number } })
+  const app = mount(PageRenderer, {
+    target: container,
+    props: { page, width, height, number },
+    context: new Map([[STILL, true]]),
+  })
   const dispose = () => {
     void unmount(app)
     container.remove()

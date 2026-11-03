@@ -91,21 +91,23 @@
         <Icon icon={el.kind === 'audio' ? Volume2 : Play} size={48} />
       </div>
     {/if}
-    <button
-      type="button"
-      class="artboard-media-play"
-      data-media-play
-      aria-label={t('Play')}
-      title={t('Play')}
-      onpointerdown={keep}
-      onclick={(e) => {
-        keep(e)
-        // a clip plays while it is selected (see above): the button selects it
-        editor.select([el.id])
-        mediaUi.playing = el.id
-      }}
-    >
-      <Icon icon={Play} size={28} />
-    </button>
+    {#if !still}
+      <button
+        type="button"
+        class="artboard-media-play"
+        data-media-play
+        aria-label={t('Play')}
+        title={t('Play')}
+        onpointerdown={keep}
+        onclick={(e) => {
+          keep(e)
+          // a clip plays while it is selected (see above): the button selects it
+          editor.select([el.id])
+          mediaUi.playing = el.id
+        }}
+      >
+        <Icon icon={Play} size={28} />
+      </button>
+    {/if}
   {/if}
 </div>

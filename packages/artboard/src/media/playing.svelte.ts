@@ -4,8 +4,8 @@ import { getContext, setContext } from 'svelte'
 
 export const mediaUi = $state({ playing: null as string | null })
 
-const STILL = Symbol('artboard-media-still')
-/** pages drawn below here are pictures (thumbnails): their clips never play */
+export const STILL = Symbol('artboard-media-still')
+/** pages drawn below here are pictures (thumbnails, exports, print): their clips never play */
 export const provideStillMedia = () => setContext(STILL, true)
 export const mediaIsStill = (): boolean => getContext(STILL) === true
 

@@ -1875,6 +1875,9 @@ A `media` element plays a video or an audio clip embedded in the document.
 HTML plays its video and audio` (E2E, real WebM and WAV played from the unzipped files),
   `a video or audio clip is exported as a playable player, not a poster`, `moves embedded
 clips and posters into files, each once`.
+- **Print and still-image export:** PDF, PNG/JPEG and printed sheets show media posters
+  (including the audio icon picture) without playback controls, even while the editor
+  plays the clip. Acceptance: `media posters export and print without play buttons while the editor can play`.
 - **Screen Recording** (Insert › Video and audio, where the browser can record the
   screen): the browser asks what to share (a screen, a window or a tab, with its sound);
   a bar shows the time and Stop recording. Stopping there, or with the browser's own Stop

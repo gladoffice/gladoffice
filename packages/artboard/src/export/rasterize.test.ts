@@ -2,6 +2,15 @@
 // @vitest-environment jsdom
 // Exports draw a page offscreen with the canvas's own renderer (docs/spec/editors.md, Charts).
 import { afterEach, beforeAll, expect, it, vi } from 'vitest'
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { flushSync, mount, unmount } from 'svelte'
+import { importPptx } from '@gladoffice/pptx-artboard'
+import PageRenderer from '../components/canvas/PageRenderer.svelte'
+import PrintSheets from '../components/print/PrintSheets.svelte'
+import { mediaUi } from '../media/playing.svelte'
+import { editor } from '../store/editorStore.svelte'
+import { PRINT_DEFAULTS } from './print'
 import { createChart } from '../chart/data'
 import { createPage } from '../utils/factory'
 import { withRenderedPage } from './rasterize'
@@ -15,7 +24,11 @@ vi.mock('@gladoffice/pptx-artboard/chart', async () => {
 beforeAll(() => {
   Object.defineProperty(document, 'fonts', { value: { ready: Promise.resolve() } })
 })
-afterEach(() => document.body.replaceChildren())
+afterEach(() => {
+  vi.restoreAllMocks()
+  mediaUi.playing = null
+  document.body.replaceChildren()
+})
 
 it('a page exported before its chart renderer loaded still has its chart', async () => {
   const page = createPage()
@@ -24,4 +37,53 @@ it('a page exported before its chart renderer loaded still has its chart', async
     Boolean(node.querySelector('[data-chart] [data-drawn-chart]')),
   )
   expect(drawn).toBe(true)
+})
+
+it('media posters export and print without play buttons while the editor can play', async () => {
+  const { doc } = await importPptx(
+    new Uint8Array(
+      readFileSync(resolve(__dirname, '../../../../fixtures/slides/11-media-video-audio.pptx')),
+    ),
+  )
+  // jsdom does not decode pictures; capture the real renderer's DOM after image loading.
+  vi.spyOn(HTMLImageElement.prototype, 'complete', 'get').mockReturnValue(true)
+  const mediaPages = doc.pages.filter((page) => page.elements.some((el) => el.type === 'media'))
+  expect(mediaPages).toHaveLength(3)
+  editor.loadDoc(doc)
+  const canvas = document.body.appendChild(document.createElement('div'))
+  const app = mount(PageRenderer, {
+    target: canvas,
+    props: { page: mediaPages[0]!, width: doc.width, height: doc.height },
+  })
+  const printHost = document.body.appendChild(document.createElement('div'))
+  const print = mount(PrintSheets, {
+    target: printHost,
+    props: { doc, options: PRINT_DEFAULTS, sheets: doc.pages.map((_, i) => [i]) },
+  })
+  try {
+    flushSync()
+    canvas.querySelector<HTMLButtonElement>('[data-media-play]')!.click()
+    flushSync()
+    expect(canvas.querySelector('video[autoplay]')).not.toBeNull()
+
+    for (const page of mediaPages) {
+      const posters = page.elements.flatMap((el) => (el.type === 'media' ? [el.poster] : []))
+      expect(posters.every(Boolean)).toBe(true)
+      // PDF and PNG/JPEG capture this same offscreen page.
+      await withRenderedPage(page, doc.width, doc.height, async (node) => {
+        expect(
+          Array.from(node.querySelectorAll('.artboard-media img'), (img) =>
+            img.getAttribute('src'),
+          ),
+        ).toEqual(posters)
+        expect(node.querySelector('[data-media-play], video, audio')).toBeNull()
+      })
+    }
+    expect(printHost.querySelectorAll('.artboard-media img')).toHaveLength(3)
+    expect(printHost.querySelector('[data-media-play], video, audio')).toBeNull()
+    expect(canvas.querySelector('video[autoplay]')).not.toBeNull()
+  } finally {
+    await unmount(print)
+    await unmount(app)
+  }
 })

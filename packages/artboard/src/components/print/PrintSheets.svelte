@@ -4,6 +4,7 @@
   import { handoutGrid, outlineOf, sheetSize, type PrintOptions } from '../../export/print'
   import { pageHeight } from '../../utils/pages'
   import PageRenderer from '../canvas/PageRenderer.svelte'
+  import { provideStillMedia } from '../../media/playing.svelte'
 
   /**
    * Printed sheets (docs/spec/editors.md, Print): full slides, notes pages, handouts or
@@ -33,6 +34,7 @@
     o.color === 'grayscale' ? 'grayscale(1)' : o.color === 'bw' ? 'grayscale(1) contrast(100)' : '',
   )
   const grid = $derived(handoutGrid(o.perSheet, o.orientation))
+  provideStillMedia()
 </script>
 
 {#snippet slide(index: number, boxW: number, boxH: number)}
