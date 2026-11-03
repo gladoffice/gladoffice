@@ -206,7 +206,7 @@ export interface PaginationContext {
   titlePg: boolean
   evenOddHf: boolean
   singleHfPx: SectionHfHeights
-  colMode: 'none' | 'uniform' | 'mixed'
+  colMode: 'none' | 'mixed'
   editNote: (kind: 'footnote' | 'endnote', id: string) => void
   comments: CommentInfo[]
   marginHandlersRef: Ref<MarginHandlers>
@@ -907,9 +907,8 @@ export function mountPagination(context: PaginationContext): () => void {
           }
           // a page ended early (explicit break / section break / keepNext) leaves unused
           // content height; pad the gap so the canvas paints the full paper height and the
-          // footer stays at the paper bottom. Uniform multi-column pages span columns ×
-          // height with the browser compressing the flow, skip; mixed-column pages use the
-          // engine's physical height and pull the gap up over the vacated stacked space.
+          // footer stays at the paper bottom. Multi-column pages use the engine's
+          // physical height and pull the gap up over the vacated stacked space.
           const prevContentH =
             twipsToPx(prevSec.pageHeight) -
             effectiveTopPx(prevSec, prevHf.headerPx) -
@@ -918,13 +917,9 @@ export function mountPagination(context: PaginationContext): () => void {
           const items = pageNotes[k] ?? []
           const fnH =
             items.length > 0 ? items.reduce((s, n) => s + n.height, 0) + FOOTNOTE_SEPARATOR_H : 0
-          const physUsed = slices[k].regions
-            ? colMode === 'mixed'
-              ? (slices[k].physHeight ?? used)
-              : null
-            : used
-          const remaining = physUsed === null ? 0 : Math.max(0, prevContentH - physUsed)
-          const pullUp = physUsed === null ? 0 : Math.max(0, used - physUsed)
+          const physUsed = slices[k].regions ? (slices[k].physHeight ?? used) : used
+          const remaining = Math.max(0, prevContentH - physUsed)
+          const pullUp = Math.max(0, used - physUsed)
           // used excludes the reserved footnote height (footnoteExtraPx inflates capacity
           // bookkeeping, not DOM coordinates), and the notes area already extends the gap
           // by fnH: pad covers only the rest of the shortfall

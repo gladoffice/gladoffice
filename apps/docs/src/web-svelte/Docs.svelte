@@ -232,9 +232,6 @@
       >{`.doc-page { --doc-margin-left:${twipsToPx(vm.section.marginLeft)}px; --doc-margin-right:${twipsToPx(vm.section.marginRight)}px; --doc-margin-top:${twipsToPx((vm.canvasSection ?? vm.section).marginTop)}px }`}</svelte:element
     >{/if}{#if vm.doc}<svelte:element this={"style"} data-doc-css=""
       >{docThemeCss(vm.themeFonts, vm.themeColors, !!docBodyFont(vm.doc.parsed))}</svelte:element
-    >{/if}{#if vm.colFlow && vm.viewMode === 'print'}<svelte:element this={"style"}
-      >{`.editor-scroll .doc-page { column-count: ${vm.colFlow.cols}; column-gap: ${vm.colFlow.gapPx}px; column-fill: balance; }
-.editor-scroll .doc-page.measuring-columns { column-count: auto; width: ${vm.colFlow.colWidthPx + twipsToPx(vm.canvasSection?.marginLeft ?? vm.section?.marginLeft ?? 0) + twipsToPx(vm.canvasSection?.marginRight ?? vm.section?.marginRight ?? 0)}px; }`}</svelte:element
     >{/if}<Ribbon
     onActionsChange={(actions) => {
       vm.ribbonActionsRef.current = actions ?? {}
@@ -861,7 +858,6 @@
       mirrorMargins={vm.mirrorMargins}
       delSectBreaks={vm.delSectBreaks}
       hfParts={vm.doc.parsed.hfParts ?? {}}
-      colFlow={vm.viewMode === 'print' ? vm.colFlow : null}
       colMode={vm.viewMode === 'print' ? vm.colMode : 'none'}
       hf={{
         header: vm.hfPhantom

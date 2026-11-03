@@ -141,8 +141,6 @@ import {
   pageLeftPx,
   sectionGridPitchPt,
   docCharSpacePt,
-  sectionBidi,
-  sectionColGeom,
   sectionColumns,
   sectionGeoms,
   sectionPageBox,
@@ -4132,37 +4130,13 @@ export function createDocumentController(options: DocumentControllerOptions) {
     })()
   })
 
-  const colMode = $derived.by<'none' | 'uniform' | 'mixed'>(() => {
+  // Every multi-column document lays out through the engine's column regions
+  // (per-block width + translate decorations): one CSS multicol over the
+  // whole flow balanced the columns across every page at once, so a
+  // two-page document's column 1 ran past page 1's bottom (docs/spec/docs-columns.md)
+  const colMode = $derived.by<'none' | 'mixed'>(() => {
     void [sections]
-    return (() => {
-      if (sections.length === 0) return 'none'
-      if (!sections.some((s) => sectionColumns(s) > 1)) return 'none'
-      const g0 = sectionColGeom(sections[0])
-      const uniform =
-        !sections.some(sectionBidi) &&
-        // a same-count nextColumn boundary advances a column and a continuous one
-        // balances the closed columns mid-page — whole-page CSS multicol can't
-        // paint either, so such documents go through mixed mode
-        !sections.some(
-          (s, i) => i > 0 && (s.startType === 'nextColumn' || s.startType === 'continuous'),
-        ) &&
-        sections.every((s) => {
-          const g = sectionColGeom(s)
-          return (
-            g.cols === g0.cols &&
-            g.cols > 1 &&
-            g.equalWidth &&
-            Math.abs(g.colWidthPx - g0.colWidthPx) < 0.5 &&
-            Math.abs(g.gapPx - g0.gapPx) < 0.5
-          )
-        })
-      return uniform ? 'uniform' : 'mixed'
-    })()
-  })
-
-  const colFlow = $derived.by(() => {
-    void [colMode, sections]
-    return (() => (colMode === 'uniform' ? sectionColGeom(sections[0]) : null))()
+    return (() => (sections.some((s) => sectionColumns(s) > 1) ? 'mixed' : 'none'))()
   })
 
   const hasVAlign = $derived.by(() => {
@@ -5804,7 +5778,6 @@ export function createDocumentController(options: DocumentControllerOptions) {
     '--header-dist': canvasBox ? `${canvasBox.headerDist}px` : undefined,
     '--footer-dist': canvasBox ? `${canvasBox.footerDist}px` : undefined,
     '--page-bg': pageColor ? `#${pageColor}` : undefined,
-    '--page-cols': colFlow && viewMode === 'print' ? colFlow.cols : undefined,
     // end-of-document footnote area sits on the last page's sheet
     '--last-page-w': mixedPaper && lastBox ? `${lastBox.width}px` : undefined,
     '--last-page-x': mixedPaper && lastSection ? `${pageLeftOf(lastSection)}px` : undefined,
@@ -6474,9 +6447,6 @@ export function createDocumentController(options: DocumentControllerOptions) {
     },
     get colMode() {
       return colMode
-    },
-    get colFlow() {
-      return colFlow
     },
     get wordCount() {
       return wordCount

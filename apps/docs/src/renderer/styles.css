@@ -2453,13 +2453,6 @@ th.cell-rev-del {
   user-select: none;
 }
 
-/* multi-column layout (w:cols) */
-.doc-page {
-  column-count: var(--page-cols, auto);
-  column-gap: 28px;
-  column-fill: auto;
-}
-
 /* mixed-column canvas layout (sections with differing column specs): blocks keep the
    engine's stacked flow and are painted into their column slot by a per-block width +
    constant translate; the width also applies in preview clones (line breaks must match) */
