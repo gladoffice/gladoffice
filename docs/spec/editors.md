@@ -427,6 +427,13 @@ parses as the placeholder, never its address`.
   `browser_rejects_underdeclared_decompression_and_empty_archives`; (unit,
   `apps/sheets/tests/archive-source.test.ts`) `the first part read brings the small
 parts along`, `whole-part reads above the engine's allocation limit are refused`.
+- **Excel dates:** Workbook `date1904` applies to date-producing functions and date
+  components in live recalculation; negative durations and rounded zero display in
+  1904 mode. `YEARFRAC` drops time components and basis 1 uses Excel's actual/actual
+  denominator. The sidecar recalculation (IronCalc) stays 1900-based (TODO.md).
+  Acceptance: `yearfrac_matches_excel_cached_whole_days`, `live date formulas use the
+  workbook epoch`, `YEARFRAC truncates times and uses actual/actual`, `1904 formula
+  durations display negatives and rounded zero`.
 - **Phase 7:**
   - The toolbar, menus, dialogs and status bar move to Svelte. Univer stays as the grid
     engine.

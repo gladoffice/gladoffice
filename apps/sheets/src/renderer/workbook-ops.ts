@@ -8,7 +8,7 @@
  * every function receives its runtime and state explicitly.
  */
 import { isDefaultFormat, numfmt } from '@univerjs/core'
-import { DATE_1904_OFFSET, isCalendarDatePattern } from './numfmt-fix'
+import { formatForMeasure } from './numfmt-fix'
 import type {
   AddPivotOperation,
   AddTableColumnOperation,
@@ -246,10 +246,6 @@ export function readPivotSourceGrid(
     ),
   )
   const patterns = range.getNumberFormats()
-  // 1904 workbooks: file-loaded static serials count from 1904-01-01, but
-  // formula results come from the 1900-based engine — same rule as the
-  // display interceptor's calendar-date shift.
-  const formulas = date1904 ? range.getFormulas() : null
   return rawValues.map((row, rowOffset) =>
     row.map((value, columnOffset) => {
       if (typeof value !== 'number') return value
@@ -257,17 +253,7 @@ export function readPivotSourceGrid(
       if (rowOffset > 0 && valueColumns.has(columnOffset)) return value
       const pattern = patterns[rowOffset]?.[columnOffset] ?? ''
       if (pattern === '' || isDefaultFormat(pattern)) return value
-      const shift =
-        formulas !== null &&
-        isCalendarDatePattern(pattern) &&
-        (formulas[rowOffset]?.[columnOffset] ?? '') === ''
-          ? DATE_1904_OFFSET
-          : 0
-      try {
-        return numfmt.format(pattern, value + shift, { nbsp: true, throws: false })
-      } catch {
-        return value
-      }
+      return formatForMeasure(pattern, value, date1904)
     }),
   )
 }
