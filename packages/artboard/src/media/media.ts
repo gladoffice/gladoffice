@@ -15,9 +15,9 @@ export const MEDIA_TYPES: Record<string, { kind: MediaElement['kind']; mime: str
   ogg: { kind: 'audio', mime: 'audio/ogg' },
 }
 
-export const mediaAccept = (kind: MediaElement['kind']) =>
+export const mediaAccept = (kind?: MediaElement['kind']) =>
   Object.entries(MEDIA_TYPES)
-    .filter(([, t]) => t.kind === kind)
+    .filter(([, t]) => !kind || t.kind === kind)
     .map(([ext, t]) => `.${ext},${t.mime}`)
     .join(',')
 

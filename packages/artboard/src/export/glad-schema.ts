@@ -20,9 +20,11 @@ export const GLAD_ELEMENT_TYPES = [
   'table',
   'chart',
   'media',
+  'embed',
 ] as const
 export const GLAD_DOC_KINDS = ['deck', 'site', 'app', 'design'] as const
 export const GLAD_MEDIA_KINDS = ['video', 'audio'] as const
+export const GLAD_EMBED_KINDS = ['iframe', 'snippet'] as const
 /** media plays from the document itself: a data URL of audio or video, or a blob URL */
 export const GLAD_MEDIA_SRC = /^(data:(audio|video)\/[a-z0-9.+-]+(;[a-z0-9=-]+)*;base64,|blob:)/i
 
@@ -134,6 +136,15 @@ export function gladSchema(id?: string): Record<string, unknown> {
               kind: { enum: [...GLAD_MEDIA_KINDS] },
               src: { type: 'string', pattern: flaglessPattern(GLAD_MEDIA_SRC) },
               mimeType: { type: 'string' },
+            },
+          }),
+          when('embed', {
+            description:
+              'content from another site: code is the embed code the site gives (an https iframe, or a script snippet); a code GladOffice refuses is kept as an empty placeholder',
+            required: ['kind', 'code'],
+            properties: {
+              kind: { enum: [...GLAD_EMBED_KINDS] },
+              code: { type: 'string' },
             },
           }),
           when('chart', {

@@ -446,7 +446,6 @@ export default {
   Uploads: 'Загрузки',
   'Upload images': 'Загрузить изображения',
   'or drop files here': 'или перетащите файлы сюда',
-  'Your uploaded images will appear here.': 'Здесь появятся загруженные вами изображения.',
   'Remove upload': 'Удалить загрузку',
   'Laid out to fit your current size': 'Компоновка под текущий размер',
   'Use this template': 'Использовать этот шаблон',
@@ -739,6 +738,29 @@ export default {
   'Video and audio': 'Видео и звук',
   'Insert video': 'Вставить видео',
   'Insert audio': 'Вставить звук',
+  Embed: 'Встроить',
+  'Embed code': 'Код для встраивания',
+  'On the video, map or post page choose Share › Embed and paste the code here.':
+    'На странице видео, карты или публикации выберите Поделиться › Встроить и вставьте код сюда.',
+  'Embedded content loads from its site only when you press Preview, and in the exported site.':
+    'Встроенное содержимое загружается с исходного сайта только при нажатии «Просмотр», а также на экспортированном сайте.',
+  'Paste the embed code first.': 'Сначала вставьте код для встраивания.',
+  'That is a link, not an embed code. On the page choose Share › Embed and copy the code it shows.':
+    'Это ссылка, а не код для встраивания. На странице выберите Поделиться › Встроить и скопируйте показанный код.',
+  'The embed code must load from an https address.':
+    'Код для встраивания должен загружать содержимое с адреса https.',
+  'This is not an embed code. Paste an <iframe> or a <script> code from Share › Embed.':
+    'Это не код для встраивания. Вставьте код <iframe> или <script> из меню Поделиться › Встроить.',
+  'This embed code is too long.': 'Этот код для встраивания слишком длинный.',
+  'Embedded content — press Preview to load':
+    'Встроенное содержимое — нажмите «Просмотр» для загрузки',
+  'This browser cannot preview embedded content in the editor.':
+    'Этот браузер не позволяет просматривать встроенное содержимое в редакторе.',
+  'Open in a new tab': 'Открыть в новой вкладке',
+  'Stop preview': 'Остановить просмотр',
+  'Upload images, video or audio': 'Загрузить изображения, видео или звук',
+  'Your uploaded images, video and audio will appear here.':
+    'Здесь появятся загруженные вами изображения, видео и звуковые файлы.',
   Video: 'Видео',
   Audio: 'Звук',
   Play: 'Воспроизвести',

@@ -446,7 +446,6 @@ export default {
   Uploads: 'Uploads',
   'Upload images': 'Afbeeldingen uploaden',
   'or drop files here': 'of sleep bestanden hierheen',
-  'Your uploaded images will appear here.': 'Je geüploade afbeeldingen verschijnen hier.',
   'Remove upload': 'Upload verwijderen',
   'Laid out to fit your current size': 'Ingedeeld op je huidige formaat',
   'Use this template': 'Dit sjabloon gebruiken',
@@ -740,6 +739,28 @@ export default {
   'Video and audio': 'Video en audio',
   'Insert video': 'Video invoegen',
   'Insert audio': 'Audio invoegen',
+  Embed: 'Insluiten',
+  'Embed code': 'Insluitcode',
+  'On the video, map or post page choose Share › Embed and paste the code here.':
+    'Kies op de pagina van de video, kaart of het bericht Delen › Insluiten en plak de code hier.',
+  'Embedded content loads from its site only when you press Preview, and in the exported site.':
+    'Ingesloten inhoud wordt alleen van de oorspronkelijke site geladen wanneer je op Voorbeeld drukt en op de geëxporteerde site.',
+  'Paste the embed code first.': 'Plak eerst de insluitcode.',
+  'That is a link, not an embed code. On the page choose Share › Embed and copy the code it shows.':
+    'Dat is een link, geen insluitcode. Kies op de pagina Delen › Insluiten en kopieer de getoonde code.',
+  'The embed code must load from an https address.':
+    'De insluitcode moet inhoud laden vanaf een https-adres.',
+  'This is not an embed code. Paste an <iframe> or a <script> code from Share › Embed.':
+    'Dit is geen insluitcode. Plak een <iframe>- of <script>-code uit Delen › Insluiten.',
+  'This embed code is too long.': 'Deze insluitcode is te lang.',
+  'Embedded content — press Preview to load': 'Ingesloten inhoud — druk op Voorbeeld om te laden',
+  'This browser cannot preview embedded content in the editor.':
+    'Deze browser kan ingesloten inhoud niet als voorbeeld weergeven in de editor.',
+  'Open in a new tab': 'Openen in een nieuw tabblad',
+  'Stop preview': 'Voorbeeld stoppen',
+  'Upload images, video or audio': 'Afbeeldingen, video of audio uploaden',
+  'Your uploaded images, video and audio will appear here.':
+    'Je geüploade afbeeldingen, video en audio verschijnen hier.',
   Video: 'Video',
   Audio: 'Audio',
   Play: 'Afspelen',

@@ -16,6 +16,7 @@
     Table,
     ChartColumnBig,
     Film,
+    AppWindow,
     Type,
   } from 'lucide'
   import type { CanvasElement, GroupElement } from '../../types'
@@ -49,6 +50,7 @@
     table: Table,
     chart: ChartColumnBig,
     media: Film,
+    embed: AppWindow,
   }
   const INDENT = 12
 
@@ -65,6 +67,7 @@
     if (el.type === 'table') return t('Table')
     if (el.type === 'chart') return t('Chart')
     if (el.type === 'media') return el.kind === 'video' ? t('Video') : t('Audio')
+    if (el.type === 'embed') return el.host || t('Embed')
     return t('Group')
   }
 

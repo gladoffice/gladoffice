@@ -444,7 +444,6 @@ export default {
   Uploads: 'Nahrané soubory',
   'Upload images': 'Nahrát obrázky',
   'or drop files here': 'nebo sem přetáhněte soubory',
-  'Your uploaded images will appear here.': 'Zde se zobrazí vaše nahrané obrázky.',
   'Remove upload': 'Odebrat nahraný soubor',
   'Laid out to fit your current size': 'Rozvržení upraveno na vaši aktuální velikost',
   'Use this template': 'Použít tuto šablonu',
@@ -735,6 +734,29 @@ export default {
   'Video and audio': 'Video a zvuk',
   'Insert video': 'Vložit video',
   'Insert audio': 'Vložit zvuk',
+  Embed: 'Vložit obsah',
+  'Embed code': 'Kód pro vložení',
+  'On the video, map or post page choose Share › Embed and paste the code here.':
+    'Na stránce videa, mapy nebo příspěvku zvolte Sdílet › Vložit a sem vložte kód.',
+  'Embedded content loads from its site only when you press Preview, and in the exported site.':
+    'Vložený obsah se ze svého webu načítá pouze po stisknutí tlačítka Náhled a na exportovaném webu.',
+  'Paste the embed code first.': 'Nejprve vložte kód pro vložení.',
+  'That is a link, not an embed code. On the page choose Share › Embed and copy the code it shows.':
+    'Toto je odkaz, ne kód pro vložení. Na stránce zvolte Sdílet › Vložit a zkopírujte zobrazený kód.',
+  'The embed code must load from an https address.':
+    'Kód pro vložení musí obsah načítat z adresy https.',
+  'This is not an embed code. Paste an <iframe> or a <script> code from Share › Embed.':
+    'Toto není kód pro vložení. Vložte kód <iframe> nebo <script> z nabídky Sdílet › Vložit.',
+  'This embed code is too long.': 'Tento kód pro vložení je příliš dlouhý.',
+  'Embedded content — press Preview to load':
+    'Vložený obsah — načtěte jej stisknutím tlačítka Náhled',
+  'This browser cannot preview embedded content in the editor.':
+    'Tento prohlížeč neumí zobrazit náhled vloženého obsahu v editoru.',
+  'Open in a new tab': 'Otevřít na nové kartě',
+  'Stop preview': 'Zastavit náhled',
+  'Upload images, video or audio': 'Nahrát obrázky, video nebo zvuk',
+  'Your uploaded images, video and audio will appear here.':
+    'Zde se zobrazí nahrané obrázky, videa a zvukové soubory.',
   Video: 'Video',
   Audio: 'Zvuk',
   Play: 'Přehrát',

@@ -445,7 +445,6 @@ export default {
   Uploads: 'Uploads',
   'Upload images': 'Bilder hochladen',
   'or drop files here': 'oder Dateien hierher ziehen',
-  'Your uploaded images will appear here.': 'Ihre hochgeladenen Bilder erscheinen hier.',
   'Remove upload': 'Upload entfernen',
   'Laid out to fit your current size': 'Passend zu Ihrer aktuellen Größe angeordnet',
   'Use this template': 'Diese Vorlage verwenden',
@@ -738,6 +737,29 @@ export default {
   'Video and audio': 'Video und Audio',
   'Insert video': 'Video einfügen',
   'Insert audio': 'Audio einfügen',
+  Embed: 'Einbetten',
+  'Embed code': 'Einbettungscode',
+  'On the video, map or post page choose Share › Embed and paste the code here.':
+    'Wählen Sie auf der Seite des Videos, der Karte oder des Beitrags Teilen › Einbetten und fügen Sie den Code hier ein.',
+  'Embedded content loads from its site only when you press Preview, and in the exported site.':
+    'Eingebettete Inhalte werden nur beim Drücken auf Vorschau oder auf der exportierten Website von ihrer Ursprungsseite geladen.',
+  'Paste the embed code first.': 'Fügen Sie zuerst den Einbettungscode ein.',
+  'That is a link, not an embed code. On the page choose Share › Embed and copy the code it shows.':
+    'Das ist ein Link, kein Einbettungscode. Wählen Sie auf der Seite Teilen › Einbetten und kopieren Sie den angezeigten Code.',
+  'The embed code must load from an https address.':
+    'Der Einbettungscode muss Inhalte von einer https-Adresse laden.',
+  'This is not an embed code. Paste an <iframe> or a <script> code from Share › Embed.':
+    'Das ist kein Einbettungscode. Fügen Sie einen <iframe>- oder <script>-Code aus Teilen › Einbetten ein.',
+  'This embed code is too long.': 'Dieser Einbettungscode ist zu lang.',
+  'Embedded content — press Preview to load':
+    'Eingebetteter Inhalt — zum Laden auf Vorschau drücken',
+  'This browser cannot preview embedded content in the editor.':
+    'Dieser Browser kann eingebettete Inhalte im Editor nicht als Vorschau anzeigen.',
+  'Open in a new tab': 'In neuem Tab öffnen',
+  'Stop preview': 'Vorschau beenden',
+  'Upload images, video or audio': 'Bilder, Video oder Audio hochladen',
+  'Your uploaded images, video and audio will appear here.':
+    'Ihre hochgeladenen Bilder, Videos und Audiodateien erscheinen hier.',
   Video: 'Video',
   Audio: 'Audio',
   Play: 'Wiedergeben',

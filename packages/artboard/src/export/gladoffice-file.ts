@@ -23,6 +23,7 @@ import {
   type ImageElement,
   type ImageFilters,
   type MediaElement,
+  type EmbedElement,
   type TableCell,
   type TableElement,
 } from '../types'
@@ -46,10 +47,12 @@ import { CHART_PALETTES, CHART_TYPES } from '../chart/data'
 import { isViewBox } from '../utils/generated'
 import { ELEMENT_ROLES, PAGE_ROLES, SECTION_KINDS } from '../roles'
 import { isEasingId } from '../animation/easing'
+import { refreshEmbed } from '../embed/embed'
 import { isEffectSound } from '../sound/sounds'
 import {
   GLAD_DOC_KINDS,
   GLAD_ELEMENT_TYPES,
+  GLAD_EMBED_KINDS,
   GLAD_MEDIA_KINDS,
   GLAD_MEDIA_SRC,
   GLAD_SCHEMA_VERSION,
@@ -74,6 +77,7 @@ export function serializeDoc(doc: ArtboardDocument): string {
 // the reader's gate, which the published JSON Schema is made from (glad-schema.ts)
 const ELEMENT_TYPES = new Set<string>(GLAD_ELEMENT_TYPES)
 const MEDIA_KINDS = new Set<unknown>(GLAD_MEDIA_KINDS)
+const EMBED_KINDS = new Set<unknown>(GLAD_EMBED_KINDS)
 
 function isFiniteNumber(v: unknown): v is number {
   return typeof v === 'number' && Number.isFinite(v)
@@ -116,6 +120,7 @@ function isValidElement(el: unknown, depth = 0): boolean {
       GLAD_MEDIA_SRC.test(e.src) &&
       typeof e.mimeType === 'string'
     )
+  if (e.type === 'embed') return EMBED_KINDS.has(e.kind) && typeof e.code === 'string'
   if (e.type === 'chart') {
     const c = e.chart as Record<string, unknown> | undefined
     return (
@@ -140,6 +145,19 @@ function sanitizeMedia(el: MediaElement) {
   if (el.loop !== undefined && el.loop !== true) delete el.loop
   if (el.volume !== undefined && !(isFiniteNumber(el.volume) && el.volume >= 0 && el.volume <= 1))
     delete el.volume
+}
+
+/**
+ * An embed's fields made again from its code, checked as the Embed dialog checks a pasted
+ * one (docs/spec/editors.md, Embeds); a refused code leaves an empty placeholder.
+ */
+function sanitizeEmbed(el: EmbedElement) {
+  if (refreshEmbed(el)) return
+  el.code = ''
+  el.host = ''
+  delete el.src
+  delete el.title
+  delete el.aspect
 }
 
 const CHART_TYPE_SET = new Set<string>(CHART_TYPES)
@@ -1089,6 +1107,7 @@ function sanitizeExtras(doc: ArtboardDocument) {
       if (el.type === 'table') sanitizeTable(el)
       if (el.type === 'chart') sanitizeChart(el)
       if (el.type === 'media') sanitizeMedia(el)
+      if (el.type === 'embed') sanitizeEmbed(el)
       const e = el as unknown as Record<string, unknown>
       if (e.master !== undefined && typeof e.master !== 'boolean') delete e.master
       // a shadow's inner and perspective parts: well-formed or gone

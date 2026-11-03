@@ -438,7 +438,6 @@ export default {
   Uploads: '上传',
   'Upload images': '上传图片',
   'or drop files here': '或将文件拖放到此处',
-  'Your uploaded images will appear here.': '您上传的图片将显示在这里。',
   'Remove upload': '删除上传',
   'Laid out to fit your current size': '会按当前尺寸重新排版',
   'Use this template': '使用此模板',
@@ -729,6 +728,27 @@ export default {
   'Video and audio': '视频和音频',
   'Insert video': '插入视频',
   'Insert audio': '插入音频',
+  Embed: '嵌入',
+  'Embed code': '嵌入代码',
+  'On the video, map or post page choose Share › Embed and paste the code here.':
+    '在视频、地图或帖子页面选择“分享 › 嵌入”，然后将代码粘贴到此处。',
+  'Embedded content loads from its site only when you press Preview, and in the exported site.':
+    '嵌入内容只会在你点击“预览”后或打开导出的网站时，从来源网站加载。',
+  'Paste the embed code first.': '请先粘贴嵌入代码。',
+  'That is a link, not an embed code. On the page choose Share › Embed and copy the code it shows.':
+    '这是链接，不是嵌入代码。请在原页面选择“分享 › 嵌入”，然后复制显示的代码。',
+  'The embed code must load from an https address.': '嵌入代码必须从https地址加载内容。',
+  'This is not an embed code. Paste an <iframe> or a <script> code from Share › Embed.':
+    '这不是嵌入代码。请粘贴“分享 › 嵌入”提供的<iframe>或<script>代码。',
+  'This embed code is too long.': '这段嵌入代码太长。',
+  'Embedded content — press Preview to load': '嵌入内容——点击“预览”加载',
+  'This browser cannot preview embedded content in the editor.':
+    '此浏览器无法在编辑器中预览嵌入内容。',
+  'Open in a new tab': '在新标签页中打开',
+  'Stop preview': '停止预览',
+  'Upload images, video or audio': '上传图片、视频或音频',
+  'Your uploaded images, video and audio will appear here.':
+    '你上传的图片、视频和音频会显示在此处。',
   Video: '视频',
   Audio: '音频',
   Play: '播放',

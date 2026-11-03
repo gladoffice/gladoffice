@@ -41,6 +41,7 @@ import {
   imageMask,
   shapeById,
   shapeGeometry,
+  embedAsTextBox,
 } from '@gladoffice/artboard/model'
 import {
   addElement,
@@ -1242,7 +1243,10 @@ export async function writeElements(
 ): Promise<Written> {
   const written: Written = []
   for (const top of elements) {
-    for (const el of top.type === 'group' ? flatten(top) : [top]) {
+    for (const each of top.type === 'group' ? flatten(top) : [top]) {
+      // PowerPoint has no web content: an embed is a box naming it, linked to its address
+      // (docs/spec/editors.md, Embeds)
+      const el = each.type === 'embed' ? embedAsTextBox(each) : each
       const ph = placeholders?.get(el.id)
       // hidden elements and empty placeholders have nothing to show (a layout's
       // placeholder shows its prompt)

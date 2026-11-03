@@ -460,6 +460,10 @@ does not reload`, `a chunk that stays missing reloads once, then shows the notic
     `apps/web/tests/zod-jitless.test.ts`: `zod parses without making code from strings`). It is a header
     only: the desktop app loads the same `dist/` under its own CSP, and a second policy
     in a `<meta>` tag would also apply there and block its IPC.
+    `frame-src` allows `https:` for embeds the user added and previews
+    ([editors.md](editors.md#embeds-design-website--app-slides-owner-decision-2026-11-03)):
+    besides the user's AI provider these are the only third-party requests, and only
+    after the user presses Preview; nothing in the editor loads them by default.
 
   `check-web-build` fails when `dist`, `dist-tmpl`, `dist-img` (and each further
   `dist-img<N>`), `dist-font`, `dist-styles-thumb` or `dist-styles-preview` exceeds either limit

@@ -109,6 +109,25 @@ describe('shipped static headers', () => {
       "script-src 'self' 'wasm-unsafe-eval'",
     )
   })
+  it('the embed frame runs a previewed snippet with https scripts and no isolation', () => {
+    // docs/spec/editors.md, Embeds
+    for (const path of ['/embed-frame.html', '/embed-frame']) {
+      const headers = headersForPath(rules, path)
+      expect(headers['Cross-Origin-Embedder-Policy']).toBeUndefined()
+      expect(headers['Cross-Origin-Resource-Policy']).toBe('cross-origin')
+      const policy = headers['Content-Security-Policy']!
+      expect(policy).toContain("default-src 'none'")
+      expect(policy).toContain("script-src https: 'unsafe-inline'")
+      expect(policy).toContain("frame-ancestors 'self'")
+      expect(policy).not.toMatch(/'self'.*src|http:/)
+    }
+    // the editor frames embeds the user previews, and nothing else of other sites
+    const policy = headersForPath(rules, '/editor.html')['Content-Security-Policy']!
+    expect(policy).toContain("frame-src 'self' blob: https:;")
+    expect(headersForPath(rules, '/editor.html')['Cross-Origin-Embedder-Policy']).toBe(
+      'require-corp',
+    )
+  })
   it('permits explicit loopback AI endpoints without allowing arbitrary insecure HTTP', () => {
     const policy = headersForPath(rules, '/')['Content-Security-Policy']
     expect(policy).toContain("connect-src 'self' blob: https:")

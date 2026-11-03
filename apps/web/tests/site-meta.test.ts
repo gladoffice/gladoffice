@@ -507,7 +507,12 @@ describe('head tags', () => {
   })
 
   it('utility pages are not indexed', () => {
-    for (const file of ['editor.html', 'html2docx.html', 'public/web-present.html']) {
+    for (const file of [
+      'editor.html',
+      'html2docx.html',
+      'public/web-present.html',
+      'public/embed-frame.html',
+    ]) {
       const html = readFileSync(resolve(file), 'utf8')
       expect(html, file).toMatch(/<meta name="robots" content="noindex"\s*\/?>/)
       expect(html, file).not.toMatch(/rel="canonical"|property="og:|name="twitter:/)

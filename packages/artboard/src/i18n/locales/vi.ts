@@ -443,7 +443,6 @@ export default {
   Uploads: 'Tải lên',
   'Upload images': 'Tải ảnh lên',
   'or drop files here': 'hoặc thả tệp vào đây',
-  'Your uploaded images will appear here.': 'Ảnh bạn đã tải lên sẽ xuất hiện ở đây.',
   'Remove upload': 'Xóa tệp đã tải lên',
   'Laid out to fit your current size': 'Được bố trí cho vừa kích thước hiện tại',
   'Use this template': 'Dùng mẫu này',
@@ -734,6 +733,27 @@ export default {
   'Video and audio': 'Video và âm thanh',
   'Insert video': 'Chèn video',
   'Insert audio': 'Chèn âm thanh',
+  Embed: 'Nhúng',
+  'Embed code': 'Mã nhúng',
+  'On the video, map or post page choose Share › Embed and paste the code here.':
+    'Trên trang video, bản đồ hoặc bài đăng, chọn Chia sẻ › Nhúng rồi dán mã vào đây.',
+  'Embedded content loads from its site only when you press Preview, and in the exported site.':
+    'Nội dung nhúng chỉ được tải từ trang gốc khi bạn nhấn Xem trước và trên trang web đã xuất.',
+  'Paste the embed code first.': 'Hãy dán mã nhúng trước.',
+  'That is a link, not an embed code. On the page choose Share › Embed and copy the code it shows.':
+    'Đó là liên kết, không phải mã nhúng. Trên trang đó, chọn Chia sẻ › Nhúng rồi sao chép mã hiển thị.',
+  'The embed code must load from an https address.': 'Mã nhúng phải tải nội dung từ địa chỉ https.',
+  'This is not an embed code. Paste an <iframe> or a <script> code from Share › Embed.':
+    'Đây không phải mã nhúng. Hãy dán mã <iframe> hoặc <script> từ Chia sẻ › Nhúng.',
+  'This embed code is too long.': 'Mã nhúng này quá dài.',
+  'Embedded content — press Preview to load': 'Nội dung nhúng — nhấn Xem trước để tải',
+  'This browser cannot preview embedded content in the editor.':
+    'Trình duyệt này không thể xem trước nội dung nhúng trong trình chỉnh sửa.',
+  'Open in a new tab': 'Mở trong thẻ mới',
+  'Stop preview': 'Dừng xem trước',
+  'Upload images, video or audio': 'Tải ảnh, video hoặc âm thanh lên',
+  'Your uploaded images, video and audio will appear here.':
+    'Ảnh, video và âm thanh bạn tải lên sẽ xuất hiện ở đây.',
   Video: 'Video',
   Audio: 'Âm thanh',
   Play: 'Phát',

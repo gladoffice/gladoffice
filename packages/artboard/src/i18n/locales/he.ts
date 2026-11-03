@@ -441,7 +441,6 @@ export default {
   Uploads: 'העלאות',
   'Upload images': 'העלאת תמונות',
   'or drop files here': 'או גרור קבצים לכאן',
-  'Your uploaded images will appear here.': 'התמונות שתעלה יופיעו כאן.',
   'Remove upload': 'הסרת ההעלאה',
   'Laid out to fit your current size': 'מותאם לגודל הנוכחי שלך',
   'Use this template': 'שימוש בתבנית זו',
@@ -732,6 +731,27 @@ export default {
   'Video and audio': 'וידאו ואודיו',
   'Insert video': 'הוספת וידאו',
   'Insert audio': 'הוספת אודיו',
+  Embed: 'הטמעה',
+  'Embed code': 'קוד הטמעה',
+  'On the video, map or post page choose Share › Embed and paste the code here.':
+    'בעמוד הווידאו, המפה או הפוסט בחרו שיתוף › הטמעה והדביקו כאן את הקוד.',
+  'Embedded content loads from its site only when you press Preview, and in the exported site.':
+    'תוכן מוטמע נטען מהאתר שלו רק כשלוחצים על תצוגה מקדימה, וכן באתר המיוצא.',
+  'Paste the embed code first.': 'הדביקו תחילה את קוד ההטמעה.',
+  'That is a link, not an embed code. On the page choose Share › Embed and copy the code it shows.':
+    'זהו קישור ולא קוד הטמעה. בעמוד בחרו שיתוף › הטמעה והעתיקו את הקוד שמוצג.',
+  'The embed code must load from an https address.': 'קוד ההטמעה חייב לטעון תוכן מכתובת https.',
+  'This is not an embed code. Paste an <iframe> or a <script> code from Share › Embed.':
+    'זה אינו קוד הטמעה. הדביקו קוד <iframe> או <script> מתוך שיתוף › הטמעה.',
+  'This embed code is too long.': 'קוד ההטמעה הזה ארוך מדי.',
+  'Embedded content — press Preview to load': 'תוכן מוטמע — לחצו על תצוגה מקדימה לטעינה',
+  'This browser cannot preview embedded content in the editor.':
+    'דפדפן זה אינו מאפשר תצוגה מקדימה של תוכן מוטמע בעורך.',
+  'Open in a new tab': 'פתיחה בכרטיסייה חדשה',
+  'Stop preview': 'עצירת התצוגה המקדימה',
+  'Upload images, video or audio': 'העלאת תמונות, וידאו או אודיו',
+  'Your uploaded images, video and audio will appear here.':
+    'התמונות, הווידאו וקובצי האודיו שתעלו יופיעו כאן.',
   Video: 'וידאו',
   Audio: 'אודיו',
   Play: 'הפעלה',

@@ -7,6 +7,7 @@ import type { ArtboardDocument } from '../../types'
 import { anchorId, safeLinkUrl } from '../../utils/links'
 import { forEachElement, pageHeight } from '../../utils/pages'
 import type { CanvasElement } from '../../types'
+import { embedExportHtml } from '../../embed/embed'
 
 /** the element's layer name, or a readable stand-in */
 function layerName(el: CanvasElement): string {
@@ -115,6 +116,12 @@ export function renderPageMarkup(
       `width:100%;height:100%${el.kind === 'video' ? ';object-fit:contain' : ''}`,
     )
     box.replaceChildren(player)
+  }
+  // an embed is its frame where the page is opened (docs/spec/editors.md, Embeds)
+  for (const node of Array.from(tpl.content.querySelectorAll<HTMLElement>('[data-el-id]'))) {
+    const el = byId.get(node.getAttribute('data-el-id') ?? '')
+    const box = el?.type === 'embed' ? node.querySelector('.artboard-embed') : null
+    if (box && el?.type === 'embed') box.innerHTML = embedExportHtml(el)
   }
   // the elements links name get an id to scroll to (docs/spec/motion.md, 9.11)
   const targets = new Set<string>()

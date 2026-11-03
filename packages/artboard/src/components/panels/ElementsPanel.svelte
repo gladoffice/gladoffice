@@ -19,7 +19,9 @@
   import ShapeGrid from '../pickers/ShapeGrid.svelte'
   import InsertTableDialog from './InsertTableDialog.svelte'
   import { dragPayload } from './dragData'
-  import { Film, MonitorUp, Music, Table } from 'lucide'
+  import { AppWindow, Film, MonitorUp, Music, Table } from 'lucide'
+  import EmbedDialog from './EmbedDialog.svelte'
+  import { createEmbed, embedSize, type ParsedEmbed } from '../../embed/embed'
   import { canRecordScreen, startScreenRecording } from '../../media/screenRecording'
   import { insertSummaryZoom } from '../dialogs/zoom'
   import { SMARTART_LAYOUTS, smartArt, type SmartArtLayout } from '../../smartart/smartart'
@@ -106,6 +108,13 @@
     else toast(t('Could not import {name}', { name: file.name }))
   }
 
+  /** Insert › Embed: the checked code as an embed element (docs/spec/editors.md, Embeds) */
+  let embedDialog = $state(false)
+  const addEmbed = (parsed: ParsedEmbed) => {
+    const size = embedSize(parsed, editor.doc.width, designScale())
+    insertElements([createEmbed(parsed, size)])
+  }
+
   /** the grid picker, as PowerPoint's: hover to size the table, click to insert it */
   const GRID = { rows: 6, cols: 8 }
   let hovered = $state<{ rows: number; cols: number } | null>(null)
@@ -151,6 +160,16 @@
         {t(label)}
       </button>
     {/each}
+    <button
+      type="button"
+      data-insert-embed
+      onclick={() => (embedDialog = true)}
+      class="col-span-2 flex items-center justify-center gap-2 rounded-lg border border-ink-200 py-2 text-xs font-semibold text-ink-600 transition-colors hover:border-brand-300 hover:bg-brand-50 hover:text-brand-600"
+    >
+      <Icon icon={AppWindow} size={16} />
+      {t('Embed')}
+    </button>
+    <EmbedDialog open={embedDialog} onClose={() => (embedDialog = false)} onInsert={addEmbed} />
     {#if canRecordScreen()}
       <button
         type="button"

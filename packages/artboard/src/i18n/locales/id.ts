@@ -443,7 +443,6 @@ export default {
   Uploads: 'Unggahan',
   'Upload images': 'Unggah gambar',
   'or drop files here': 'atau letakkan file di sini',
-  'Your uploaded images will appear here.': 'Gambar yang Anda unggah akan muncul di sini.',
   'Remove upload': 'Hapus unggahan',
   'Laid out to fit your current size': 'Tata letak disesuaikan dengan ukuran Anda saat ini',
   'Use this template': 'Gunakan template ini',
@@ -737,6 +736,28 @@ export default {
   'Video and audio': 'Video dan audio',
   'Insert video': 'Sisipkan video',
   'Insert audio': 'Sisipkan audio',
+  Embed: 'Sematkan',
+  'Embed code': 'Kode sematan',
+  'On the video, map or post page choose Share › Embed and paste the code here.':
+    'Di halaman video, peta, atau postingan, pilih Bagikan › Sematkan lalu tempel kode di sini.',
+  'Embedded content loads from its site only when you press Preview, and in the exported site.':
+    'Konten sematan dimuat dari situs asalnya hanya saat Anda menekan Pratinjau dan di situs yang diekspor.',
+  'Paste the embed code first.': 'Tempel kode sematan terlebih dahulu.',
+  'That is a link, not an embed code. On the page choose Share › Embed and copy the code it shows.':
+    'Itu tautan, bukan kode sematan. Di halaman tersebut, pilih Bagikan › Sematkan lalu salin kode yang ditampilkan.',
+  'The embed code must load from an https address.':
+    'Kode sematan harus memuat konten dari alamat https.',
+  'This is not an embed code. Paste an <iframe> or a <script> code from Share › Embed.':
+    'Ini bukan kode sematan. Tempel kode <iframe> atau <script> dari Bagikan › Sematkan.',
+  'This embed code is too long.': 'Kode sematan ini terlalu panjang.',
+  'Embedded content — press Preview to load': 'Konten sematan — tekan Pratinjau untuk memuat',
+  'This browser cannot preview embedded content in the editor.':
+    'Browser ini tidak dapat menampilkan pratinjau konten sematan di editor.',
+  'Open in a new tab': 'Buka di tab baru',
+  'Stop preview': 'Hentikan pratinjau',
+  'Upload images, video or audio': 'Unggah gambar, video, atau audio',
+  'Your uploaded images, video and audio will appear here.':
+    'Gambar, video, dan audio yang Anda unggah akan muncul di sini.',
   Video: 'Video',
   Audio: 'Audio',
   Play: 'Putar',

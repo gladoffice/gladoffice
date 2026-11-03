@@ -445,7 +445,6 @@ export default {
   Uploads: 'Caricamenti',
   'Upload images': 'Carica immagini',
   'or drop files here': 'o trascina qui i file',
-  'Your uploaded images will appear here.': 'Le immagini caricate appariranno qui.',
   'Remove upload': 'Rimuovi caricamento',
   'Laid out to fit your current size': 'Layout adattato alle dimensioni attuali',
   'Use this template': 'Usa questo modello',
@@ -739,6 +738,29 @@ export default {
   'Video and audio': 'Video e audio',
   'Insert video': 'Inserisci video',
   'Insert audio': 'Inserisci audio',
+  Embed: 'Incorpora',
+  'Embed code': 'Codice di incorporamento',
+  'On the video, map or post page choose Share › Embed and paste the code here.':
+    'Nella pagina del video, della mappa o del post, scegli Condividi › Incorpora e incolla qui il codice.',
+  'Embedded content loads from its site only when you press Preview, and in the exported site.':
+    'I contenuti incorporati vengono caricati dal sito di origine solo quando premi Anteprima e nel sito esportato.',
+  'Paste the embed code first.': 'Incolla prima il codice di incorporamento.',
+  'That is a link, not an embed code. On the page choose Share › Embed and copy the code it shows.':
+    'Questo è un link, non un codice di incorporamento. Nella pagina, scegli Condividi › Incorpora e copia il codice visualizzato.',
+  'The embed code must load from an https address.':
+    'Il codice di incorporamento deve caricare i contenuti da un indirizzo https.',
+  'This is not an embed code. Paste an <iframe> or a <script> code from Share › Embed.':
+    'Questo non è un codice di incorporamento. Incolla un codice <iframe> o <script> da Condividi › Incorpora.',
+  'This embed code is too long.': 'Questo codice di incorporamento è troppo lungo.',
+  'Embedded content — press Preview to load':
+    'Contenuto incorporato — premi Anteprima per caricarlo',
+  'This browser cannot preview embedded content in the editor.':
+    'Questo browser non può mostrare l’anteprima dei contenuti incorporati nell’editor.',
+  'Open in a new tab': 'Apri in una nuova scheda',
+  'Stop preview': 'Interrompi anteprima',
+  'Upload images, video or audio': 'Carica immagini, video o audio',
+  'Your uploaded images, video and audio will appear here.':
+    'Le immagini, i video e i file audio che carichi appariranno qui.',
   Video: 'Video',
   Audio: 'Audio',
   Play: 'Riproduci',

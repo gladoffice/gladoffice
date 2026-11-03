@@ -446,7 +446,6 @@ export default {
   Uploads: 'Przesłane',
   'Upload images': 'Prześlij obrazy',
   'or drop files here': 'lub upuść pliki tutaj',
-  'Your uploaded images will appear here.': 'Tutaj pojawią się przesłane przez Ciebie obrazy.',
   'Remove upload': 'Usuń przesłany plik',
   'Laid out to fit your current size': 'Układ dopasowany do bieżącego rozmiaru',
   'Use this template': 'Użyj tego szablonu',
@@ -740,6 +739,28 @@ export default {
   'Video and audio': 'Wideo i dźwięk',
   'Insert video': 'Wstaw wideo',
   'Insert audio': 'Wstaw dźwięk',
+  Embed: 'Osadź',
+  'Embed code': 'Kod do osadzenia',
+  'On the video, map or post page choose Share › Embed and paste the code here.':
+    'Na stronie materiału wideo, mapy lub posta wybierz Udostępnij › Umieść i wklej tutaj kod.',
+  'Embedded content loads from its site only when you press Preview, and in the exported site.':
+    'Osadzona treść jest ładowana z witryny źródłowej tylko po naciśnięciu przycisku Podgląd oraz w wyeksportowanej witrynie.',
+  'Paste the embed code first.': 'Najpierw wklej kod do osadzenia.',
+  'That is a link, not an embed code. On the page choose Share › Embed and copy the code it shows.':
+    'To jest link, a nie kod do osadzenia. Na stronie wybierz Udostępnij › Umieść i skopiuj wyświetlony kod.',
+  'The embed code must load from an https address.':
+    'Kod do osadzenia musi ładować treść z adresu https.',
+  'This is not an embed code. Paste an <iframe> or a <script> code from Share › Embed.':
+    'To nie jest kod do osadzenia. Wklej kod <iframe> lub <script> z menu Udostępnij › Umieść.',
+  'This embed code is too long.': 'Ten kod do osadzenia jest za długi.',
+  'Embedded content — press Preview to load': 'Osadzona treść — naciśnij Podgląd, aby ją załadować',
+  'This browser cannot preview embedded content in the editor.':
+    'Ta przeglądarka nie umożliwia podglądu osadzonej treści w edytorze.',
+  'Open in a new tab': 'Otwórz w nowej karcie',
+  'Stop preview': 'Zatrzymaj podgląd',
+  'Upload images, video or audio': 'Prześlij obrazy, wideo lub dźwięk',
+  'Your uploaded images, video and audio will appear here.':
+    'Tutaj pojawią się przesłane obrazy, pliki wideo i pliki dźwiękowe.',
   Video: 'Wideo',
   Audio: 'Dźwięk',
   Play: 'Odtwórz',

@@ -444,7 +444,6 @@ export default {
   Uploads: 'アップロード',
   'Upload images': '画像をアップロード',
   'or drop files here': 'またはファイルをここにドロップ',
-  'Your uploaded images will appear here.': 'アップロードした画像がここに表示されます。',
   'Remove upload': 'アップロードを削除',
   'Laid out to fit your current size': '現在のサイズに合わせてレイアウトを調整します',
   'Use this template': 'このテンプレートを使う',
@@ -736,6 +735,28 @@ export default {
   'Video and audio': 'ビデオとオーディオ',
   'Insert video': 'ビデオを挿入',
   'Insert audio': 'オーディオを挿入',
+  Embed: '埋め込み',
+  'Embed code': '埋め込みコード',
+  'On the video, map or post page choose Share › Embed and paste the code here.':
+    'ビデオや地図、投稿のページで「共有 › 埋め込む」を選び、コードをここに貼り付けてください。',
+  'Embedded content loads from its site only when you press Preview, and in the exported site.':
+    '埋め込んだコンテンツは、「プレビュー」を押したときと、エクスポートしたサイトでのみ元のサイトから読み込まれます。',
+  'Paste the embed code first.': '先に埋め込みコードを貼り付けてください。',
+  'That is a link, not an embed code. On the page choose Share › Embed and copy the code it shows.':
+    'これはリンクで、埋め込みコードではありません。元のページで「共有 › 埋め込む」を選び、表示されたコードをコピーしてください。',
+  'The embed code must load from an https address.':
+    '埋め込みコードはhttpsのアドレスから読み込む必要があります。',
+  'This is not an embed code. Paste an <iframe> or a <script> code from Share › Embed.':
+    'これは埋め込みコードではありません。「共有 › 埋め込む」から取得した<iframe>または<script>のコードを貼り付けてください。',
+  'This embed code is too long.': 'この埋め込みコードは長すぎます。',
+  'Embedded content — press Preview to load': '埋め込みコンテンツ — 「プレビュー」を押して読み込み',
+  'This browser cannot preview embedded content in the editor.':
+    'このブラウザーでは、エディター内で埋め込みコンテンツをプレビューできません。',
+  'Open in a new tab': '新しいタブで開く',
+  'Stop preview': 'プレビューを停止',
+  'Upload images, video or audio': '画像、ビデオ、オーディオをアップロード',
+  'Your uploaded images, video and audio will appear here.':
+    'アップロードした画像、ビデオ、オーディオがここに表示されます。',
   Video: 'ビデオ',
   Audio: 'オーディオ',
   Play: '再生',

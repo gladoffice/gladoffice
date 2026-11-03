@@ -60,6 +60,7 @@ export { ELEMENT_ROLES, type ElementRole } from './roles'
 export { recolorFilter, validRecolor } from './utils/recolor-filter'
 export { safeLinkUrl } from './utils/links'
 export { uid } from './utils/id'
+export { createEmbed, embedAsTextBox, isEmbedError, parseEmbedCode } from './embed/embed'
 export { SHAPES, isShapeId, shapeById, shapeForPreset, shapeGeometry } from './data/shapes'
 export { MASKS, imageMask, maskOutline } from './utils/mask'
 export {
