@@ -15,18 +15,22 @@ const ORDER = new Map(
     return [container, map]
   }),
 )
-/** containers that share a table with another name */
+/** containers that share a table with another name (cached: every element asks) */
+const tables = new Map<string, Map<string, number> | undefined>()
 function table(name: string) {
+  if (tables.has(name)) return tables.get(name)
   const local = name.slice(name.indexOf(':') + 1)
-  if (local === 'spPr' && name !== 'w:spPr') return ORDER.get('a:spPr')
-  if (/^a:(lvl\dpPr|defPPr)$/.test(name)) return ORDER.get('a:pPr')
-  if (name === 'a:defRPr' || name === 'a:endParaRPr') return ORDER.get('a:rPr')
-  return ORDER.get(name)
+  let t = ORDER.get(name)
+  if (local === 'spPr' && name !== 'w:spPr') t = ORDER.get('a:spPr')
+  else if (/^a:(lvl\dpPr|defPPr)$/.test(name)) t = ORDER.get('a:pPr')
+  else if (name === 'a:defRPr' || name === 'a:endParaRPr') t = ORDER.get('a:rPr')
+  tables.set(name, t)
+  return t
 }
 
 /** Put `el`'s children in schema order; a child the table does not know stays after its
  * preceding sibling. Returns true when it moved something. */
-export function order(el: El): boolean {
+function order(el: El): boolean {
   const ranks = table(el.name)
   if (!ranks) return false
   const els = children(el)
@@ -61,7 +65,7 @@ export function idAllocator(existing: Iterable<number>) {
   }
 }
 export const ids = (root: El, name: string) =>
-  [...walk(root)]
+  walk(root)
     .filter((e) => e.name === name)
     .map((e) => Number(attr(e, 'id')))
     .filter(Number.isFinite)
@@ -80,7 +84,7 @@ function ensure(parent: El, name: string, markup: string, first = false): El {
 
 /** Word: every inline or floating drawing has a wp:docPr; a picture has its nvPicPr and spPr. */
 export function wordDrawings(root: El, nextId: ReturnType<typeof idAllocator>): void {
-  for (const el of [...walk(root)]) {
+  for (const el of walk(root)) {
     if (el.name === 'wp:inline' || el.name === 'wp:anchor') {
       nextId(ensure(el, 'wp:docPr', '<wp:docPr/>'), 'Picture')
     } else if (el.name === 'pic:pic') {
@@ -111,7 +115,7 @@ export function wordDrawings(root: El, nextId: ReturnType<typeof idAllocator>): 
 
 /** Word: a table has w:tblPr and w:tblGrid; a cell ends with a paragraph. */
 export function wordTables(root: El): void {
-  for (const el of [...walk(root)]) {
+  for (const el of walk(root)) {
     if (el.name === 'w:tc') {
       const last = children(el)
         .filter((k) => k.name !== 'w:tcPr')
@@ -162,24 +166,25 @@ function gridXml(tbl: El): string {
 export function shapeIds(root: El, prefix: 'p' | 'xdr'): void {
   const nv = /^(p|xdr):nv(Sp|Pic|GrpSp|CxnSp|GraphicFrame)Pr$/
   const nextId = idAllocator(ids(root, `${prefix}:cNvPr`))
-  for (const el of [...walk(root)]) {
+  for (const el of walk(root)) {
     if (!nv.test(el.name) || !el.name.startsWith(prefix + ':')) continue
     nextId(ensure(el, `${prefix}:cNvPr`, `<${prefix}:cNvPr/>`, true), 'Shape')
   }
   // a picture needs its spPr (it may be empty)
-  for (const el of [...walk(root)])
+  for (const el of walk(root))
     if (el.name === `${prefix}:pic`) ensure(el, `${prefix}:spPr`, `<${prefix}:spPr/>`)
 }
 
+const TEXT = new Set(['w:t', 'w:delText', 'w:instrText', 'x:t'])
 /** Text with leading or trailing spaces keeps them only with xml:space="preserve". */
 export function preserveSpaces(root: El): void {
   for (const el of walk(root)) {
-    if (!/^(w:t|w:delText|w:instrText|x:t)$/.test(el.name) || attr(el, 'xml:space')) continue
+    if (!TEXT.has(el.name) || attr(el, 'xml:space')) continue
     const text = el.kids.length === 1 && typeof el.kids[0] === 'string' ? el.kids[0] : ''
     if (text !== text.trim()) setAttr(el, 'xml:space', 'preserve')
   }
 }
 
 export function orderAll(root: El): void {
-  for (const el of [...walk(root)]) order(el)
+  for (const el of walk(root)) order(el)
 }

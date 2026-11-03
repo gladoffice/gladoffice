@@ -4,7 +4,7 @@
 // So a part no rule touches comes back as the same string, byte for byte.
 
 /** canonical prefixes the rules name elements by (whatever prefix the part uses) */
-export const NS: Record<string, string> = {
+const NS: Record<string, string> = {
   w: 'http://schemas.openxmlformats.org/wordprocessingml/2006/main',
   wp: 'http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing',
   a: 'http://schemas.openxmlformats.org/drawingml/2006/main',
@@ -25,8 +25,11 @@ export interface El {
   parent: El | null
   /** in-scope prefix -> namespace */
   scope: Map<string, string>
-  /** the original text of the element, or null once something below it changed */
-  raw: string | null
+  /** the element's original text is src[s, e) until something below it changes (dirty) */
+  src: string
+  s: number
+  e: number
+  dirty: boolean
 }
 
 const TOKEN =
@@ -34,32 +37,34 @@ const TOKEN =
 
 /** Parse a part; null when it is not well-formed enough to repair safely. */
 export function parse(xml: string): { head: string; root: El } | null {
-  const doc: El = mk('#doc', '', null, new Map())
+  const doc = mk('#doc', '', null, new Map(), xml, 0)
   let cur = doc
   let last = 0
-  for (const m of xml.matchAll(TOKEN)) {
+  TOKEN.lastIndex = 0
+  for (let m = TOKEN.exec(xml); m; m = TOKEN.exec(xml)) {
     const tag = m[0]
-    const at = m.index!
+    const at = m.index
     if (at > last) cur.kids.push(xml.slice(last, at))
     last = at + tag.length
     if (tag[1] === '/') {
       if (cur === doc) return null
       cur.close = tag
-      cur.raw = xml.slice(starts.get(cur)!, last)
+      cur.e = last
       cur = cur.parent!
     } else if (tag[1] === '!' || tag[1] === '?') {
       cur.kids.push(tag)
     } else {
-      const scope = new Map(cur.scope)
-      for (const a of tag.matchAll(/\sxmlns(?::([\w.-]+))?\s*=\s*["']([^"']*)["']/g))
-        scope.set(a[1] ?? '', a[2] ?? '')
-      const el = mk(qname(tag.match(/^<([^\s/>]+)/)![1]!, scope), tag, cur, scope)
-      cur.kids.push(el)
-      if (tag.endsWith('/>')) el.raw = tag
-      else {
-        starts.set(el, at)
-        cur = el
+      // a new scope only where the tag declares a namespace
+      let scope = cur.scope
+      if (tag.includes('xmlns')) {
+        scope = new Map(scope)
+        for (const a of tag.matchAll(/\sxmlns(?::([\w.-]+))?\s*=\s*["']([^"']*)["']/g))
+          scope.set(a[1] ?? '', a[2] ?? '')
       }
+      const el = mk(qname(tagOf(tag), scope), tag, cur, scope, xml, at)
+      cur.kids.push(el)
+      if (tag.endsWith('/>')) el.e = last
+      else cur = el
     }
   }
   if (cur !== doc) return null
@@ -68,16 +73,20 @@ export function parse(xml: string): { head: string; root: El } | null {
   if (i < 0) return null
   return { head: doc.kids.slice(0, i).join(''), root: doc.kids[i] as El }
 }
-const starts = new WeakMap<El, number>()
-const mk = (name: string, open: string, parent: El | null, scope: Map<string, string>): El => ({
-  name,
-  open,
-  close: '',
-  kids: [],
-  parent,
-  scope,
-  raw: null,
-})
+const mk = (
+  name: string,
+  open: string,
+  parent: El | null,
+  scope: Map<string, string>,
+  src: string,
+  s: number,
+): El => ({ name, open, close: '', kids: [], parent, scope, src, s, e: s, dirty: false })
+/** the tag name of an open or close tag */
+function tagOf(tag: string): string {
+  let i = 1
+  while (i < tag.length && !' \t\r\n/>'.includes(tag[i]!)) i++
+  return tag.slice(1, i)
+}
 function qname(tag: string, scope: Map<string, string>): string {
   const i = tag.indexOf(':')
   const prefix = i < 0 ? '' : tag.slice(0, i)
@@ -88,21 +97,31 @@ function qname(tag: string, scope: Map<string, string>): string {
 
 export function serialize(el: El | string): string {
   if (typeof el === 'string') return el
-  if (el.raw !== null) return el.raw
+  if (!el.dirty) return el.src.slice(el.s, el.e)
   if (el.open.endsWith('/>') && el.kids.length === 0) return el.open
   const open = el.open.endsWith('/>') ? el.open.slice(0, -2).trimEnd() + '>' : el.open
   return open + el.kids.map(serialize).join('') + (el.close || `</${tagName(el)}>`)
 }
-export const tagName = (el: El) => el.open.match(/^<([^\s/>]+)/)![1]!
+const tagName = (el: El) => tagOf(el.open)
 
 /** something below `el` changed: it and its ancestors serialise from their parts */
 export function touch(el: El | null): void {
-  for (; el; el = el.parent) el.raw = null
+  for (; el && !el.dirty; el = el.parent) el.dirty = true
 }
 
-export function* walk(el: El): Generator<El> {
-  yield el
-  for (const k of el.kids) if (typeof k !== 'string') yield* walk(k)
+/** `el` and every element below it, in document order */
+export function walk(el: El): El[] {
+  const out: El[] = []
+  const stack: El[] = [el]
+  while (stack.length) {
+    const e = stack.pop()!
+    out.push(e)
+    for (let i = e.kids.length - 1; i >= 0; i--) {
+      const k = e.kids[i]!
+      if (typeof k !== 'string') stack.push(k)
+    }
+  }
+  return out
 }
 export const children = (el: El, name?: string) =>
   el.kids.filter((k): k is El => typeof k !== 'string' && (!name || k.name === name))
@@ -123,7 +142,7 @@ export function setAttr(el: El, name: string, value: string): void {
 }
 
 /** The prefix bound to canonical prefix `p`'s namespace where `el` is (a declaration when none). */
-export function prefixed(el: El, p: string, local: string): { tag: string; decl: string } {
+function prefixed(el: El, p: string, local: string): { tag: string; decl: string } {
   for (const [pre, ns] of el.scope)
     if (ns === NS[p]) return { tag: pre ? `${pre}:${local}` : local, decl: '' }
   return { tag: `${p}:${local}`, decl: ` xmlns:${p}="${NS[p]}"` }

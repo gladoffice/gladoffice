@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Package rules: every part has a content type, every internal relationship points at a
 // part that exists (an unreferenced dangling one is dropped), relationship ids are unique.
-import { attr, children, make, append, parse, serialize, setAttr, type El } from './xml'
+import { append, attr, children, make, parse, serialize, setAttr, touch, type El } from './xml'
 
 const O = 'application/vnd.openxmlformats-officedocument.'
 const KIND_MAIN = {
@@ -54,7 +54,7 @@ const DEFAULTS: Record<string, string> = {
 export type Kind = 'docx' | 'xlsx' | 'pptx'
 
 /** the part a relationship target names, from the .rels part that holds it */
-export function resolveTarget(relsPart: string, target: string): string {
+function resolveTarget(relsPart: string, target: string): string {
   let t: string
   try {
     t = decodeURIComponent(target.split('#')[0]!)
@@ -117,7 +117,7 @@ export function repairPackageParts(
       if (type) types.set(part, type)
     }
     if (dirty) {
-      doc.root.raw = null
+      touch(doc.root)
       text.set(rels, doc.head + serialize(doc.root))
       changed.push(rels)
     }
@@ -160,7 +160,7 @@ export function repairPackageParts(
     }
   }
   if (dirty) {
-    root.raw = null
+    touch(root)
     text.set(ctName, ct.head + serialize(root))
     changed.push(ctName)
   }
