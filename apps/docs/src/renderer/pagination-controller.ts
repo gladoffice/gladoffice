@@ -104,6 +104,9 @@ import {
 import { footnoteLineHeightPx, FOOTNOTE_SEPARATOR_H } from '@gladoffice/docs-core/line-metrics'
 import type { PageLayout } from '@gladoffice/docs-core/editor/goto'
 import { collectHeadings } from '@gladoffice/docs-core/editor/headings'
+import { setBodyFieldResults } from '@gladoffice/docs-core/editor/layout-field-decos'
+import type { LayoutFields } from '@gladoffice/docs-core/layout-fields'
+import { NO_LAYOUT_FIELDS, passLayoutFields } from './layout-fields-pass'
 import { applyTocPageDisplays } from '@gladoffice/docs-core/editor/toc-refresh'
 import type { DocState, HfView, ViewMode } from './doc-state'
 import { BlockIndex } from '@gladoffice/docs-core/pagination-index'
@@ -165,6 +168,9 @@ function posFromAnchor(view: Editor['view'], anchor: LineAnchor): number | undef
   }
 }
 
+/** w:bookmarkStart names in a block's original XML */
+const BOOKMARK_NAME_RE = /<w:bookmarkStart\b[^>]*\bw:name="([^"]+)"/g
+
 type Ref<T> = { current: T }
 type StateSetter<T> = (value: T | ((previous: T) => T)) => void
 
@@ -213,6 +219,8 @@ export interface PaginationContext {
   setEndnotesAreaTop: StateSetter<number | null>
   setGapNoteIds: StateSetter<Set<string>>
   setHfMeasureEpoch: StateSetter<number>
+  /** this pass's layout-time fields, for the edge header/footer areas */
+  setLayoutFields: StateSetter<LayoutFields>
 }
 
 /** Mount the shared canvas pagination pipeline; dispose before replacing its inputs. */
@@ -257,6 +265,7 @@ export function mountPagination(context: PaginationContext): () => void {
     setEndnotesAreaTop,
     setGapNoteIds,
     setHfMeasureEpoch,
+    setLayoutFields,
   } = context
 
   if (!doc || !section) {
@@ -690,6 +699,20 @@ export function mountPagination(context: PaginationContext): () => void {
         editor.view.dispatch(tr)
       }
     }
+    // STYLEREF / PAGEREF from this layout (docs-layout-fields.md): display only
+    const fields = editor
+      ? passLayoutFields({
+          view: editor.view,
+          blocks,
+          slices,
+          secList,
+          styles: doc?.parsed.styles,
+          hfParts: doc?.parsed.hfParts,
+          parsedBlocks: doc?.parsed.blocks,
+        })
+      : NO_LAYOUT_FIELDS
+    if (editor) setBodyFieldResults(editor.view, fields)
+    setLayoutFields(fields)
     // M4 always-on pagination in the canvas: render page gaps before page-leading blocks
     // (print view only; gaps don't count as content — measureBlocks subtracts them, so
     // slice results are gap-independent and refresh is idempotent)
@@ -801,6 +824,12 @@ export function mountPagination(context: PaginationContext): () => void {
           )
         const hfSig = (v: HeaderFooter | null | undefined) =>
           v ? `${v.text}·${v.pageNumber ? 1 : 0}·${v.paras?.length ?? 0}` : ''
+        // this page's field results baked into a strip (STYLEREF)
+        const hfFieldSig = (v: HeaderFooter | null | undefined, pageIdx: number) =>
+          (v?.paras ?? [])
+            .flatMap((p) => p.runs)
+            .map((r) => (r.instrField ? (fields.hfField(r.instrField, pageIdx) ?? '') : ''))
+            .join('')
         // identity + placement of floating header images: widget keys must change
         // when the watermark image or its position changes, not just its count
         // (dataUrl hashed over the edges only — enough to tell images apart
@@ -938,6 +967,7 @@ export function mountPagination(context: PaginationContext): () => void {
               pageNo: pageNoTextOf(k),
               pageTotal: visiblePages,
               geom: { ...hfStripGeom(prevSec), stripLeft: gapStripLeft(prevSec, box, k) },
+              fieldText: (instr) => fields.hfField(instr, k),
             })
             Object.assign(el.dataset, {
               hfKind: 'footer',
@@ -965,6 +995,7 @@ export function mountPagination(context: PaginationContext): () => void {
               images: gapHeader.images,
               pageNo: pageNoTextOf(k + 1),
               pageTotal: visiblePages,
+              fieldText: (instr) => fields.hfField(instr, k + 1),
               geom: {
                 ...hfStripGeom(nextSec),
                 headerStripTop,
@@ -1001,7 +1032,7 @@ export function mountPagination(context: PaginationContext): () => void {
                   // Page / Odd & Even toggle can swap the variant behind identical
                   // text), or stale PAGE/NUMPAGES / strip insets / edit targets
                   // survive reuse
-                  hfKey: `${pageNoTextOf(k)}·${pageNoTextOf(k + 1)}·${visiblePages}·${gapFooter.section}${gapFooter.variant[0]}·${gapHeader.section}${gapHeader.variant[0]}·${hfSig(gapFooter.value)}·${hfSig(gapHeader.value)}·f${floatSig(gapHeader.floats)}·g${mixedWidths ? 1 : 0}:${stripGeomSig(prevSec, k)}:${stripGeomSig(nextSec, k + 1)}`,
+                  hfKey: `${pageNoTextOf(k)}·${pageNoTextOf(k + 1)}·${visiblePages}·${gapFooter.section}${gapFooter.variant[0]}·${gapHeader.section}${gapHeader.variant[0]}·${hfSig(gapFooter.value)}·${hfSig(gapHeader.value)}·${hfFieldSig(gapFooter.value, k)}·${hfFieldSig(gapHeader.value, k + 1)}·f${floatSig(gapHeader.floats)}·g${mixedWidths ? 1 : 0}:${stripGeomSig(prevSec, k)}:${stripGeomSig(nextSec, k + 1)}`,
                 }
               : {}
           // previous page's footnotes: rendered into the top of the gap (page-bottom area), with the gap enlarged by the reserved height.
@@ -1273,6 +1304,13 @@ export function mountPagination(context: PaginationContext): () => void {
           for (const b of parsed.blocks) {
             if (b.docxIndex == null) continue
             for (const a of b.hiddenBookmarks ?? []) anchorIdx.set(a, b.docxIndex)
+            // passthrough blocks (SEQ captions a table of figures points at) keep
+            // their bookmarks in the original XML only (docs-layout-fields.md)
+            if (!b.hiddenBookmarks?.length && b.originalXml?.includes('w:bookmarkStart')) {
+              for (const m of b.originalXml.matchAll(BOOKMARK_NAME_RE)) {
+                if (!anchorIdx.has(m[1])) anchorIdx.set(m[1], b.docxIndex)
+              }
+            }
           }
           const topByIdx = new Map<number, number>()
           for (const b of blocks) {

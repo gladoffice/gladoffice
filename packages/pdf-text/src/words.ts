@@ -84,9 +84,9 @@ export async function readWords(
     if (!color || color[3] === 0) continue
     const clip = clipOf(element, page, view, origin)
     const context = textContext(node, page, view, contexts)
-    const pieces = measureWords(node, origin, context).filter((word) =>
-      showsOnPage(word, clip, origin),
-    )
+    const pieces = measureWords(node, origin, context)
+      .filter((word) => showsOnPage(word, clip, origin))
+      .flatMap((word) => clipPiece(word, clip))
     if (!pieces.length) continue
     // a piece no face can draw leaves the whole node in the page picture
     const runs = await faceRuns(
@@ -131,6 +131,30 @@ export async function readWords(
     span.append(node)
   }
   return words
+}
+
+/**
+ * The characters of a piece inside an overflow clip's horizontal extent: a leader
+ * or a long word a clip cuts would otherwise be drawn (and found) at full length.
+ */
+function clipPiece(piece: Piece, clip: Rect | null): Piece[] {
+  if (!clip || (piece.x >= clip.left && piece.x + piece.width <= clip.right)) return [piece]
+  const chars = Array.from(piece.text)
+  if (chars.length !== piece.edges.length) return [piece]
+  const keep = piece.edges.map(([l, r]) => (l + r) / 2 >= clip.left && (l + r) / 2 <= clip.right)
+  const edges = piece.edges.filter((_, i) => keep[i])
+  if (!edges.length) return []
+  const left = Math.min(...edges.map((e) => e[0]))
+  const right = Math.max(...edges.map((e) => e[1]))
+  return [
+    {
+      ...piece,
+      text: chars.filter((_, i) => keep[i]).join(''),
+      edges,
+      x: left,
+      width: right - left,
+    },
+  ]
 }
 
 /** Some of the word lies inside both the page and its clip. */

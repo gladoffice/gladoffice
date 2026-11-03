@@ -5988,6 +5988,12 @@ body.docs-crop-active .doc-protected[data-doc-protected='image'] .doc-img-wrap {
   display: block;
 }
 
+/* a field the layout evaluates (PAGEREF, layout-field-decos): the cached result
+   hides behind the widget that shows the page's value (docs-layout-fields.md) */
+.doc-field-cached {
+  display: none;
+}
+
 /* CJK stretch of a mixed-script paragraph (lineFactorLive): the strut sits at
    the Latin base and the stretch re-resolves the auto line rule with its own
    factor, so only the lines it lands on lift (Word sizes each line by the faces

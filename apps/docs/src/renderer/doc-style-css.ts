@@ -13,9 +13,11 @@ import {
   cjkDeclaredLineFactor,
   cssAutoLineMult,
   fontChainMetricsPct,
+  chainFontsLoaded,
   cssDualFontFamily,
   cssEaOnlyFontFamily,
   cssFontFamily,
+  eaStrutFaceName,
   docLatinChainCss,
   cssGridLineBase,
   cssGridLineExpr,
@@ -159,6 +161,30 @@ export function docHasCjk(parsed: ParsedDocFull): boolean {
  */
 export function docLineFactor(parsed: ParsedDocFull, hasCjk: boolean): number {
   return hasCjk ? docCjkFactor(parsed) : lineHeightFactor(docBodyFont(parsed) ?? 'Calibri')
+}
+
+/** CJK faces runs declare in their East Asian slot, anywhere in the body (tables included) */
+function declaredCjkRunFaces(parsed: ParsedDocFull): string[] {
+  const faces = new Set<string>()
+  const seen = new Set<object>()
+  const walk = (v: unknown) => {
+    if (!v || typeof v !== 'object' || seen.has(v)) return
+    seen.add(v)
+    if (Array.isArray(v)) {
+      for (const x of v) walk(x)
+      return
+    }
+    const o = v as Record<string, unknown>
+    if (typeof o.text === 'string') {
+      const ea = typeof o.eastAsiaFont === 'string' ? o.eastAsiaFont : o.font
+      if (typeof ea === 'string' && isCjkFontName(ea)) faces.add(ea)
+      return
+    }
+    for (const [k, x] of Object.entries(o))
+      if (k !== 'originalXml' && typeof x === 'object') walk(x)
+  }
+  walk(parsed.blocks)
+  return [...faces]
 }
 
 /** CJK line-height factor of the document's East Asian face (feeds --doc-line-factor-cjk:
@@ -306,6 +332,26 @@ function listGroupSelectors(parsed: ParsedDocFull): string[] {
     ...[...groups.values()].map((g) => (g.length === 1 ? g[0] : `:is(${g.join(',')})`)),
     known.length ? `:not(${known.join(',')})` : '',
   ]
+}
+
+/** strut chains the last docStyleCss measured before their web faces loaded */
+const pendingStrutChains = new Set<string>()
+
+/**
+ * Run `recompute` once the strut faces the last docStyleCss measured too early
+ * have loaded (their metrics then read the loading face's fallback). Nothing
+ * pending: nothing happens.
+ */
+export function whenDocCssFontsLoad(recompute: () => void): void {
+  const chains = [...pendingStrutChains]
+  pendingStrutChains.clear()
+  if (chains.length === 0 || typeof document === 'undefined' || !document.fonts?.load) return
+  void Promise.all(chains.map((c) => document.fonts.load(`16px ${c}`, '\u4e2dM'))).then(
+    () => {
+      if (chains.some(chainFontsLoaded)) recompute()
+    },
+    () => {},
+  )
 }
 
 export function docStyleCss(parsed: ParsedDocFull): string {
@@ -491,11 +537,7 @@ export function docStyleCss(parsed: ParsedDocFull): string {
     // stand-in whose box geometry differs from the Latin strut's: every CJK
     // line unions to ~0.17em above its line-height (11pt Yu Mincho 1.44 x 1.08
     // pitched 18.9pt for Word's 17.0), so it gets the strut too
-    const standIn =
-      !!baseEa &&
-      !aliasFace &&
-      isCjkFontName(baseEa) &&
-      (isBundledFont(baseEa) || !isFontAvailable(baseEa))
+    const standIn = !!baseEa && !aliasFace && isCjkFontName(baseEa)
     const eaFace = aliasFace
       ? baseEa
       : normal?.font && !normal.eaSlotEmpty && normal.font !== normal.fontAscii
@@ -504,6 +546,7 @@ export function docStyleCss(parsed: ParsedDocFull): string {
           ? dd.eastAsiaFont
           : undefined
     if (eaFace && (typedGrid || aliasFace || standIn)) {
+      if (!chainFontsLoaded(cssFontFamily(eaFace))) pendingStrutChains.add(cssFontFamily(eaFace))
       const metrics = fontChainMetricsPct(cssFontFamily(eaFace))
       const blankSrc = metrics ? blankFontFaceSrc() : null
       if (metrics && blankSrc) {
@@ -516,6 +559,22 @@ export function docStyleCss(parsed: ParsedDocFull): string {
         )
         decls.push(`--doc-grid-strut-tail:${baseFamily}`)
       }
+    }
+    // paragraphs whose runs all declare fonts lead with their CJK run face's
+    // strut (eaStrutFaceName, extensions paraDeclaredFontFamily): the same
+    // union padding as above, keyed per declared face (GB/T 9704 FangSong
+    // body at 16pt pitched 30.4pt on a 28.95pt grid, docs/spec/docs-layout-fields.md)
+    for (const ea of declaredCjkRunFaces(parsed)) {
+      const chain = cssFontFamily(ea)
+      if (!chainFontsLoaded(chain)) pendingStrutChains.add(chain)
+      const metrics = fontChainMetricsPct(chain)
+      const blankSrc = metrics ? blankFontFaceSrc() : null
+      if (!metrics || !blankSrc) continue
+      rules.push(
+        `@font-face { font-family:'${eaStrutFaceName(ea)}'; src:${blankSrc}; ` +
+          `ascent-override:${metrics.ascentPct}%; descent-override:${metrics.descentPct}%; ` +
+          `line-gap-override:0% }`,
+      )
     }
     // inherited ascii chain for eastAsia-only runs (cssEaOnlyFontFamily);
     // .page-wrap too: header/footer areas are .doc-page siblings inside it

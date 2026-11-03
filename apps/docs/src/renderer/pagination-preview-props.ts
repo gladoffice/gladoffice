@@ -7,6 +7,7 @@ import type {
   HfPartInfo,
   SectionInfo,
   SectionSettings,
+  StyleInfo,
 } from '@gladoffice/docx-engine'
 
 import {
@@ -34,6 +35,8 @@ export type PreviewProps = {
   delSectBreaks?: Set<number>
   /** rId → header/footer parts (multi-section picks by each section's references) */
   hfParts: Record<string, HfPartInfo>
+  /** paragraph styles (STYLEREF matches them by name; docs-layout-fields.md) */
+  styles?: Map<string, StyleInfo>
   /** canvas column mode: 'mixed' = per-block column layout decorations */
   colMode: 'none' | 'mixed'
   hf: HfSet

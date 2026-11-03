@@ -9,6 +9,7 @@
     pageNo,
     pageTotal,
     boxGeom,
+    fieldText,
   }: {
     kind: 'header' | 'footer'
     value: HeaderFooter
@@ -16,6 +17,7 @@
     pageNo: string | number
     pageTotal: number
     boxGeom: HfStripGeom
+    fieldText?: (instr: string) => string | null
   } = $props()
   function renderStrip(host: HTMLDivElement, params: Parameters<typeof makeGapHfEl>[0]) {
     function update(next: typeof params) {
@@ -32,5 +34,5 @@
 
 <div
   style="display: contents"
-  use:renderStrip={{ kind, value, images, pageNo, pageTotal, geom: boxGeom }}
+  use:renderStrip={{ kind, value, images, pageNo, pageTotal, geom: boxGeom, fieldText }}
 ></div>

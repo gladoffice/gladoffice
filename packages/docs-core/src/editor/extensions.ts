@@ -45,6 +45,7 @@ import {
   cssFontFamily,
   cssFontName,
   cssRunFontFamily,
+  eaStrutFaceName,
   hangulSpaceOffsets,
   cssGridSpacingPt,
   cssLeadTop,
@@ -137,6 +138,7 @@ import {
   PaginationGapsExtension,
   RowFillsExtension,
 } from './pagination-gaps'
+import { LayoutFieldsExtension } from './layout-field-decos'
 import {
   CaretMarksMemory,
   FORMAT_MARKS,
@@ -416,6 +418,7 @@ function latinParaFactor(
 function paraDeclaredFontFamily(node: { descendants?: PmNode['descendants'] }): string | null {
   if (!node.descendants) return null
   let first: string | null = null
+  let strutEa: string | null = null
   let inherited = false
   node.descendants((child) => {
     if (inherited) return false
@@ -429,9 +432,15 @@ function paraDeclaredFontFamily(node: { descendants?: PmNode['descendants'] }): 
     }
     // same chain the run's span renders, so the strut face equals the run face
     first ??= cssRunFontFamily(ascii, ea)
+    // CJK text renders in the run's EA span, whose primary face is not the
+    // chain's Latin head: the EA face's strut metrics lead instead
+    // (the same strut leads the run spans, marks.ts docTextStyle)
+    const runEa = attrs?.eastAsiaFont ? String(attrs.eastAsiaFont) : ea
+    if (!strutEa && runEa && !attrs?.eaSlotEmpty && isCjkFontName(runEa)) strutEa = runEa
     return false
   })
-  return inherited ? null : first
+  if (inherited || !first) return null
+  return strutEa ? `'${eaStrutFaceName(strutEa)}',${first}` : first
 }
 
 /** Mixed paragraph: some runs declare a CJK-named face, others inherit. The
@@ -6694,6 +6703,7 @@ export const editorExtensions = withHtmlInertAttributes([
   PaginationGapsExtension,
   RowFillsExtension,
   FloatVShiftsExtension,
+  LayoutFieldsExtension,
   InactiveSelectionExtension,
   PressSelectionSync,
   AiQueueAnchorsExtension,

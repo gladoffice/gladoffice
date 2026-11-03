@@ -24,6 +24,7 @@ import { borderCssStyle, borderDrawnPx, isDrawnBorder } from './border-metrics'
 import { setDkBackground, setDkBorder, setDkColor } from './dark-page'
 import { INLINE_RULE_CLASS, inlineRuleDecls } from './inline-rule'
 import { hfParasOf } from './hf-text'
+import { withHfFieldResults } from '../layout-fields'
 import { hexColor } from './text-color'
 
 /**
@@ -1184,8 +1185,11 @@ export function makeGapHfEl(opts: {
   pageTotal: number
   /** page geometry: floating textboxes render at their anchor position (absent: stacked) */
   geom?: HfStripGeom
+  /** this page's result of a field run (STYLEREF), null = the cached text (docs-layout-fields.md) */
+  fieldText?: (instr: string) => string | null
 }): HTMLElement {
-  const { kind, value, images, pageNo, pageTotal, geom } = opts
+  const { kind, images, pageNo, pageTotal, geom } = opts
+  const value = opts.fieldText ? withHfFieldResults(opts.value, opts.fieldText) : opts.value
   const legacyHash = hfUsesLegacyHash(value)
   const display = (text: string) => {
     const substituted = text
