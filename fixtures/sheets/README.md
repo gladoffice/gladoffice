@@ -2,8 +2,9 @@
 
 # Office test corpus: Excel workbooks
 
-30 `.xlsx` files, one feature area each, for the Sheets editor
-(`docs/spec/architecture.md`, Office test corpora). Each one opens through the real
+30 `.xlsx` workbooks, one feature area each, for the Sheets editor
+(`docs/spec/architecture.md`, Office test corpora): 29 files here, and 28 is generated at
+test time (below). Each one opens through the real
 WebAssembly engine and the Sheets bridge, saves unedited with every part kept, and saved
 after one cell changes passes the Office schema check
 (`apps/sheets/tests/office-fixtures.test.ts`).
@@ -37,7 +38,7 @@ after one cell changes passes the Office schema check
 - `25-protection.xlsx`: Sheet and workbook protection. sheet protection with password, allowing format cells, sort, autofilter; unlocked input cells (yellow) among locked cells; hidden formulas (formula bar shows nothing when protected); allow-edit range with its own password (protectedRanges); second sheet protected without password, locked cells not selectable; workbook structure protection (lockStructure).
 - `26-outline-grouping.xlsx`: Outline: grouped rows and columns. two-level row groups (details level 2, group totals level 1); one row group collapsed (hidden details, collapsed flag on summary row); column groups for months under quarter totals; Q2 months collapsed; summary rows below and summary columns right (default); second sheet: summary rows above details, three outline levels, outline symbols; SUBTOTAL(9,...) totals that ignore nested subtotals.
 - `27-cjk-rtl.xlsx`: CJK and right-to-left text. Simplified Chinese sheet name and data, Microsoft YaHei/SimHei/SimSun fonts; CNY currency, Chinese year-month-day date format, Chinese weekday format, DBNum2 financial numerals; merged wrapped Chinese paragraph, vertical stacked CJK text (textRotation 255); Japanese sheet (Yu Gothic, MS Mincho) with Japanese era date format; Korean sheet (Malgun Gothic) with KRW currency; Arabic sheet: right-to-left sheet direction, RTL reading order, AED currency, mixed Latin/Arabic text; Hebrew right-to-left sheet with mixed text.
-- `28-large-50k-rows.xlsx`: Large sheet: 50 000 rows × 10 columns. 50 000 data rows plus header (500 000 cells); mixed types: integers, dates, times, strings, decimals, booleans; 50 000 formulas (=G*H) with cached values; frozen header row and autofilter over the whole range; written in constant-memory (streaming) mode.
+- `28-large-50k-rows.xlsx` (not committed; generated into a temporary folder by `apps/sheets/tests/helpers/large-sheet.ts`, the same bytes every run): Large sheet: 50 000 rows × 10 columns. 50 000 data rows plus header (500 000 cells); mixed types: integers, dates, times, inline strings, decimals, booleans; 50 000 formulas (=G*H) with cached values; styled header, frozen header row and autofilter over the whole range; `fullCalcOnLoad`.
 - `29-pivot-table.xlsx`: Pivot table. pivot cache definition over Data!A1:D61 with shared items and 60 cached records; pivot table: rows Region, columns Product, values Sum of Sales (#,##0); report filter (page field) Quarter = (All); row and column grand totals, PivotStyleMedium9; rendered pivot values also written to the cells (shows without refresh); hand-written pivot parts (XlsxWriter has no pivot support).
 - `30-date-system-1904.xlsx`: 1904 date system. workbook date1904 flag; dates, clock times and [h]:mm durations; negative time differences with [h]:mm;-[h]:mm (allowed in 1904 mode); cached serial values computed for the 1904 epoch (DATE → 44867); serial 0 and 1.5 shown as dates, 1904-02-29 leap day.
 
@@ -47,8 +48,11 @@ Generated 2026-11-03 with Python: XlsxWriter 3.3.1, with lxml 6.1.3 patching the
 where XlsxWriter lacks a feature (pivot table, 1904 dates, protection details and
 similar), Pillow 13.0.0 for the pictures and openpyxl 3.1.5 for checks. The generator
 scripts are not committed. Every file passes the ISO/IEC 29500 Transitional schema check
-(`tools/ooxml-validate`) and opens in LibreOffice. `28-large-50k-rows.xlsx` (2.7 MB) is
-the one large file.
+(`tools/ooxml-validate`) and opens in LibreOffice. `28-large-50k-rows.xlsx` (2.7 MB) was
+the one large file; since 2026-11-04 (owner decision) a TypeScript generator
+(`apps/sheets/tests/helpers/large-sheet.ts`, JSZip and XML strings, seeded random rows)
+builds an equivalent workbook at test time instead. The notes on 28 below were made on the
+XlsxWriter file.
 
 ## Verified
 

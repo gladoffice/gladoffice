@@ -5,7 +5,9 @@
 // unedited save keeps every part (only a recalculation on load may be asked for); a save
 // after one cell changes, with the Office compatibility repair as its last step, passes
 // the ISO/IEC 29500 Transitional schema check (tools/ooxml-validate; skips without xmllint).
+// The large workbook (28) is generated into a temporary folder once per run.
 import fs from 'node:fs'
+import os from 'node:os'
 import path from 'node:path'
 import { afterAll, describe, expect, it } from 'vitest'
 import { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
@@ -14,17 +16,26 @@ import { validateOoxml, xmllintAvailable } from '../../../tools/ooxml-validate/v
 import { workbookMetadata } from '../src/web/bridge'
 import type { WorkbookFile } from '../src/shared/desktop-api'
 import { cleanSaveProblems, parts, save, saveRequest } from './helpers/browser-save'
+import { LARGE_SHEET_NAME, buildLargeSheet } from './helpers/large-sheet'
 import { nodeWorker } from './helpers/node-worker'
 
 const FIXTURES = path.join(__dirname, '../../../fixtures/sheets')
-const files = fs
-  .readdirSync(FIXTURES)
-  .filter((f) => f.endsWith('.xlsx'))
-  .sort()
-  .map((f) => [f, path.join(FIXTURES, f)])
+const generated = fs.mkdtempSync(path.join(os.tmpdir(), 'gladoffice-sheets-'))
+fs.writeFileSync(path.join(generated, LARGE_SHEET_NAME), await buildLargeSheet())
+const files = [FIXTURES, generated]
+  .flatMap((dir) =>
+    fs
+      .readdirSync(dir)
+      .filter((f) => f.endsWith('.xlsx'))
+      .map((f) => [f, path.join(dir, f)]),
+  )
+  .sort(([a], [b]) => a!.localeCompare(b!))
 
 const client = new XlsxWorkerClient({ workerFactory: nodeWorker, timeoutMs: 60_000 })
-afterAll(() => client.dispose())
+afterAll(() => {
+  client.dispose()
+  fs.rmSync(generated, { recursive: true, force: true })
+})
 
 async function open(name: string, bytes: Uint8Array): Promise<WorkbookFile> {
   const raw = await client.open<Record<string, unknown>>(bytes, name, 'en')

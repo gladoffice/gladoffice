@@ -383,7 +383,9 @@ feature area per file, test the open and save paths in the normal test suites:
 Each folder's README lists what every file tests, how it was generated (the generator
 scripts are not committed), what was verified in Office, and where GladOffice differs from
 LibreOffice so that Word, Excel or PowerPoint should decide. The pagination corpus stays
-in `apps/docs/tests/pagination-corpus`.
+in `apps/docs/tests/pagination-corpus`. The 50 000-row workbook `fixtures/sheets/28` is not committed:
+`apps/sheets/tests/helpers/large-sheet.ts` generates it at test time (owner decision,
+2026-11-04).
 
 - Docs (`apps/docs/tests/office-compat-save.test.ts`, with the pagination corpus):
   `<file> opens and saves through the Docs editor` (`loadFile` → `buildDocBytes`) and
