@@ -399,6 +399,21 @@ describe.skipIf(!full)('the built style site', () => {
     expect(files.some((f) => f.startsWith('prompt/de/'))).toBe(false)
   })
 
+  it("a style page's prompt box ends with the note in its language", async () => {
+    const escape = (t: string) =>
+      t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/'/g, '&#39;').replace(/"/g, '&#34;')
+    const style = sample()[0]!.id
+    for (const lang of SITE_LANGS) {
+      const { promptNote } = (await import(`../src/i18n/${lang}.ts`)).default as { promptNote: string }
+      const html = read(pageFile(lang, style))
+      const box = html.slice(html.indexOf('<section class="prompt"'))
+      const section = box.slice(0, box.indexOf('</section>'))
+      const note = section.match(/<p class="note prompt-note"[^>]*>([^<]*)<\/p>/)
+      expect(note?.[1], lang).toBe(escape(promptNote))
+      expect(section.indexOf('<textarea'), lang).toBeLessThan(section.indexOf('prompt-note'))
+    }
+  })
+
   it('the favourites page is noindex, in no sitemap, and says without JavaScript that it needs it', async () => {
     const { default: en } = await import('../src/i18n/en')
     for (const lang of SITE_LANGS) {

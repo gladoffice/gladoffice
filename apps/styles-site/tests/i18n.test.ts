@@ -108,3 +108,18 @@ it('the Chinese lunar date is written as each language writes it', async () => {
     expect([dictionary.dayLunar, dictionary.dayLunarLeap], lang).toEqual([plain, leap])
   }
 })
+
+it("the prompt note is in every language, the Chinese the owner's own", async () => {
+  expect(en.promptNote).toBe(
+    'After copying the prompt, paste it into any AI chat, app, or harness (coding tool/agent) to use it.',
+  )
+  for (const lang of SITE_LANGS) {
+    const dictionary = (await import(`../src/i18n/${lang}.ts`)).default as Record<string, string>
+    expect(dictionary.promptNote?.trim(), lang).toBeTruthy()
+    if (lang !== 'en') expect(dictionary.promptNote, lang).not.toBe(en.promptNote)
+  }
+  const zh = (await import('../src/i18n/zh.ts')).default as Record<string, string>
+  expect(zh.promptNote).toBe(
+    '复制提示词后，粘贴到任何AI聊天窗口、App、编程工具/智能体/harness中，即可使用。',
+  )
+})

@@ -109,6 +109,8 @@ export default {
   promptFontsGladoffice: 'Link GladOffice fonts',
   promptFontsGoogle: 'Link Google Fonts',
   promptFontsDownload: 'Download font files',
+  promptNote:
+    'After copying the prompt, paste it into any AI chat, app, or harness (coding tool/agent) to use it.',
   filtersButton: 'Filters',
   subcategoriesLabel: 'Sub-categories',
   showSubcategories: 'Show the sub-categories of {family}',

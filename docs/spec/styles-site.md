@@ -436,6 +436,14 @@ the picker's and its similar styles the picker's` (with the default Fonts sectio
       from the style's prompt data, `/styles/prompt/<lang>/<NN>.json` (the stylepick brief
       buckets, `{ [styleId]: StylePromptData }`, 64 per language, written by the build;
       fetched on the first change and cached), so pages carry one prompt, not 42.
+    - _Note_ (owner decision, 2026-11-03): under the textarea a short muted line
+      (`<p class="note prompt-note">`, the site's `.note` style; `promptNote`), in the
+      page's language and without JavaScript: "After copying the prompt, paste it into any
+      AI chat, app, or harness (coding tool/agent) to use it." The Chinese is the owner's
+      own; the other languages are translated by Sol (2026-11-03). Acceptance:
+      `the prompt note is in every language, the Chinese the owner's own` (unit,
+      `tests/i18n.test.ts`) and `a style page's prompt box ends with the note in its
+      language` (build).
   - _Similar styles_ (More styles like this, the app picker's tooltip on a card's similar
     button; owner decision, 2026-11-01). Eight style cards (Home's card markup) linking to the styles the
     picker calls similar (`similar(id, n)`, packages/stylepick/src/picker/browse.ts: same
@@ -1024,6 +1032,7 @@ Build (`apps/styles-site/tests/build.test.ts`, against a built `dist-styles/`):
 - `a style page offers a blank in its style in every format, ordered by its uses, under In GladOffice`
 - `the header rules keep the app's policy and give /styles/ its own`
 - `the prompt data buckets hold every style's prompt data in the six prompt languages`
+- `a style page's prompt box ends with the note in its language`
 
 Unit (`apps/styles-site/tests/*.test.ts`):
 
@@ -1054,6 +1063,7 @@ Unit (`apps/styles-site/tests/*.test.ts`):
 - `a style page's prompt is the picker's and its similar styles the picker's`
 - `every language has every English key with the same placeholders, the pending ones aside`
 - `the website-template label puts the colon as each language writes it`
+- `the prompt note is in every language, the Chinese the owner's own`
 - `the Use titles name GladOffice untranslated`
 - `the occasion strings put the colon and the quotes as each language writes them`
 - `the copied preview hides its own scheme toggle and takes the scheme from its parent`

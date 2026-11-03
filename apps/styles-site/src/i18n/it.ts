@@ -104,6 +104,8 @@ export default {
   promptFontsGladoffice: 'Collega i caratteri di GladOffice',
   promptFontsGoogle: 'Collega Google Fonts',
   promptFontsDownload: 'Scarica i file dei caratteri',
+  promptNote:
+    'Dopo aver copiato il prompt, incollalo in qualsiasi chat IA, app o harness (strumento di programmazione/agente) per usarlo.',
   filtersButton: 'Filtri',
   subcategoriesLabel: 'Sottocategorie',
   showSubcategories: 'Mostra le sottocategorie della famiglia «{family}»',

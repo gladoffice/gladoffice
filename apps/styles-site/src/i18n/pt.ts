@@ -104,6 +104,8 @@ export default {
   promptFontsGladoffice: 'Vincular fontes do GladOffice',
   promptFontsGoogle: 'Vincular Google Fonts',
   promptFontsDownload: 'Baixar arquivos de fontes',
+  promptNote:
+    'Depois de copiar o prompt, cole-o em qualquer chat de IA, aplicativo ou harness (ferramenta de programação/agente) para usá-lo.',
   filtersButton: 'Filtros',
   subcategoriesLabel: 'Subcategorias',
   showSubcategories: 'Mostrar as subcategorias da família “{family}”',

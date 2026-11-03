@@ -106,6 +106,8 @@ export default {
   promptFontsGladoffice: 'Lier les polices de GladOffice',
   promptFontsGoogle: 'Lier Google Fonts',
   promptFontsDownload: 'Télécharger les fichiers de polices',
+  promptNote:
+    'Après avoir copié l’instruction, collez-la dans un chat avec une IA, une application ou un harness (outil de programmation/agent) de votre choix pour l’utiliser.',
   filtersButton: 'Filtres',
   subcategoriesLabel: 'Sous-catégories',
   showSubcategories: 'Afficher les sous-catégories de la famille « {family} »',

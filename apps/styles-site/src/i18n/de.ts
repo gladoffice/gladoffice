@@ -104,6 +104,8 @@ export default {
   promptFontsGladoffice: 'GladOffice-Schriften verlinken',
   promptFontsGoogle: 'Google Fonts verlinken',
   promptFontsDownload: 'Schriftdateien herunterladen',
+  promptNote:
+    'Fügen Sie die kopierte Anweisung in einen beliebigen KI-Chat, eine App oder ein Harness (Programmierwerkzeug/Agent) ein, um sie zu verwenden.',
   filtersButton: 'Filter',
   subcategoriesLabel: 'Unterkategorien',
   showSubcategories: 'Unterkategorien der Stilfamilie „{family}“ anzeigen',
