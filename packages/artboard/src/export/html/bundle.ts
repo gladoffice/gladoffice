@@ -25,7 +25,7 @@ import { resolveKind } from './kind'
 import { appOverviewHtml, deckHtml, pageHtml } from './shells'
 import { responsiveMarkup } from './responsive/emit'
 import { FLOW_CSS, FLOW_REDUCED_MOTION_CSS, flowMarkup } from './flow'
-import { LINK_CSS, paintGrounds, retargetTimeline, semanticMarkup } from './semantic'
+import { linkCss, paintGrounds, retargetTimeline, semanticMarkup } from './semantic'
 import {
   SchemeVars,
   schemeCss,
@@ -276,7 +276,7 @@ export function buildHtmlFiles(
           },
         })
         markups[i] = f.markup
-        css[i] = FLOW_CSS + (doc.motion?.policy === 'always' ? '' : FLOW_REDUCED_MOTION_CSS) + f.css + LINK_CSS
+        css[i] = FLOW_CSS + (doc.motion?.policy === 'always' ? '' : FLOW_REDUCED_MOTION_CSS) + f.css + linkCss(doc.motion?.policy)
       } else if (flow)
         markups[i] = responsiveMarkup(p, doc.width, pageHeight(doc, p), markups[i]!, {
           rtl: language.dir === 'rtl',

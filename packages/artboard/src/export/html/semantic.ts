@@ -4,7 +4,7 @@
 // the export of a page laid out by CSS writes them as the web writes buttons and cards: plain
 // shapes and straight lines are CSS on a `div`, a frame draws its own ground, a button is one
 // `<a>` whose hover effects listen on it, and every link has a hover of its own or its kind's.
-import type { AutoLayout, CanvasElement, GradientFill, GroupElement, LayoutOverride, Page, ShapeElement } from '../../types'
+import type { AutoLayout, CanvasElement, GradientFill, GroupElement, LayoutOverride, MotionPolicy, Page, ShapeElement } from '../../types'
 import type { Step, Timeline } from '../../animation/timeline'
 import { groundOf } from '../../components/responsive/frame'
 import { roundedRectRadius } from '../../data/adjust'
@@ -102,27 +102,55 @@ const css = (d: Decls) =>
     .map(([k, v]) => `${k}:${v}`)
     .join(';')
 
+/** the hover kinds: text links, links on a run of text, buttons, pictures and cards */
+type Kind = 'ht' | 'hr' | 'hb' | 'hc'
+
+/**
+ * The hover rules of the kinds `k` names (a selector per kind). Moving: a picture or a card
+ * lifts 3 px and the button tint fades in over 160 ms; still: nothing moves (a card
+ * brightens instead) and every change is at once.
+ */
+const hoverRules = (k: (kind: Kind) => string, still: boolean) => `
+${k('ht')}:is(:hover,:focus-visible) [style*="text-decoration"]{text-decoration-line:underline!important;text-decoration-thickness:.07em!important;text-underline-offset:.2em!important}
+${k('hr')}:is(:hover,:focus-visible),${k('hr')}:is(:hover,:focus-visible) *{text-decoration-line:underline!important;text-decoration-thickness:.07em!important;text-underline-offset:.2em!important}
+${k('hb')}::before{content:"";position:absolute;inset:0;border-radius:inherit;background:oklch(from var(--gl-ink,currentColor) calc(1 - l) 0 h);opacity:0;transition:${still ? 'none' : 'opacity .16s'};pointer-events:none}
+${k('hb')}:is(:hover,:focus-visible)::before{opacity:.12}
+${
+  still
+    ? `${k('hc')}{transition:none}${k('hc')}:is(:hover,:focus-visible,:has(.gl-stretch:focus-visible)){translate:none;filter:brightness(1.08)}`
+    : `${k('hc')}{transition:translate .2s cubic-bezier(.2,.7,.3,1)}${k('hc')}:is(:hover,:focus-visible,:has(.gl-stretch:focus-visible)){translate:0 -3px}`
+}
+`
+/** a link with no hover of its own: `gl-<kind>` */
+const plain = (kind: Kind) => `.gl-${kind}`
+/** both: a link with no hover of its own, and one whose own hover does not play (`gl-o<kind>`) */
+const both = (kind: Kind) => `:is(.gl-${kind},.gl-o${kind})`
+
 /**
  * The default hovers (`gl-ht` text links, `gl-hr` links on a run of text, `gl-hb` buttons,
- * `gl-hc` pictures and cards) and a
- * collapsed menu's links. A button's fill moves away from its label's lightness (a light label
- * darkens it, a dark one lightens it), so its contrast only grows, in both schemes.
+ * `gl-hc` pictures and cards) and a collapsed menu's links, under the document's motion
+ * policy (docs/spec/motion.md, 1.5 and 9.27). A button's fill moves away from its label's
+ * lightness (a light label darkens it, a dark one lightens it), so its contrast only grows,
+ * in both schemes. A link with a hover of its own also carries its kind's still default
+ * (`gl-o<kind>`), shown where its own hover does not play: always under `never`, under
+ * reduced motion when the viewer's system decides, never under `always`. Without motion
+ * hovers stay: nothing moves, a card brightens instead of lifting, changes are at once.
  */
-export const LINK_CSS = `
-.gl-ht:is(:hover,:focus-visible) [style*="text-decoration"]{text-decoration-line:underline!important;text-decoration-thickness:.07em!important;text-underline-offset:.2em!important}
-.gl-hr:is(:hover,:focus-visible),.gl-hr:is(:hover,:focus-visible) *{text-decoration-line:underline!important;text-decoration-thickness:.07em!important;text-underline-offset:.2em!important}
-.gl-hb::before{content:"";position:absolute;inset:0;border-radius:inherit;background:oklch(from var(--gl-ink,currentColor) calc(1 - l) 0 h);opacity:0;transition:opacity .16s;pointer-events:none}
-.gl-hb:is(:hover,:focus-visible)::before{opacity:.12}
-.gl-hc{transition:translate .2s cubic-bezier(.2,.7,.3,1)}
-.gl-hc:is(:hover,:focus-visible,:has(.gl-stretch:focus-visible)){translate:0 -3px}
-@media (prefers-reduced-motion:reduce){.gl-hb::before,.gl-hc{transition:none}.gl-hc:is(:hover,:focus-visible,:has(.gl-stretch:focus-visible)){translate:none;filter:brightness(1.08)}}
-button.gl-btn{appearance:none;border:0;margin:0;padding:0;background:none;font:inherit;color:inherit;text-align:inherit;cursor:pointer}
+export function linkCss(policy?: MotionPolicy): string {
+  const rules =
+    policy === 'never'
+      ? hoverRules(both, true)
+      : policy === 'always'
+        ? hoverRules(plain, false)
+        : `${hoverRules(plain, false)}@media (prefers-reduced-motion:reduce){${hoverRules(both, true)}}`
+  return `${rules}button.gl-btn{appearance:none;border:0;margin:0;padding:0;background:none;font:inherit;color:inherit;text-align:inherit;cursor:pointer}
 [data-gl-card]{position:relative!important;isolation:isolate}
 :is(.gl-stretch,.gl-thru,.gl-thru>.al-in,[data-gl-card]>.al-in){position:static!important}
 .gl-stretch::after{content:"";position:absolute;inset:0;z-index:5}
 .gl-above{position:relative!important;z-index:6!important}
 .al-menu nav a:is(:hover,:focus-visible){text-decoration:underline;text-underline-offset:.2em}
 `
+}
 
 interface Semantic {
   markup: string
@@ -398,21 +426,22 @@ export function semanticMarkup(page: Page, markup: string, timeline: Timeline): 
     if (a.hasAttribute('data-run')) {
       const t = a.closest('[data-el-id]')
       const tid = t?.getAttribute('data-el-id') ?? ''
-      if (!hovered.includes(tid)) a.classList.add('gl-hr')
+      // its text's own hover: the still default waits behind it (linkCss)
+      a.classList.add(hovered.includes(tid) ? 'gl-ohr' : 'gl-hr')
       continue
     }
     const id = a.getAttribute('data-el-id')
     if (!id) continue
-    const own =
-      // a nav state's hover (the active page's link has none)
-      a.querySelector('[data-nav]:not([data-nav-on])') ||
-      hovered.some((h) => {
-        const n = nodes.get(h)
-        return !!n && (n === a || a.contains(n) || listen.get(h) === id)
-      })
-    if (own) continue
+    // a nav state's hover (the active page's link has none) is CSS: it shows at every level
+    if (a.querySelector('[data-nav]:not([data-nav-on])')) continue
+    // a hover of its own plays only with motion; its kind's still default waits behind it
+    const own = hovered.some((h) => {
+      const n = nodes.get(h)
+      return !!n && (n === a || a.contains(n) || listen.get(h) === id)
+    })
+    const mark = (kind: Kind) => a.classList.add(own ? `gl-o${kind}` : `gl-${kind}`)
     if (a.tagName === 'BUTTON') {
-      a.classList.add('gl-hb')
+      mark('hb')
       continue
     }
     const el = byId.get(id)
@@ -423,9 +452,7 @@ export function semanticMarkup(page: Page, markup: string, timeline: Timeline): 
       leaves++
       if (c.type === 'text') words++
     })
-    a.classList.add(
-      a.hasAttribute('data-ground') ? 'gl-hb' : leaves && words === leaves ? 'gl-ht' : 'gl-hc',
-    )
+    mark(a.hasAttribute('data-ground') ? 'hb' : leaves && words === leaves ? 'ht' : 'hc')
   }
 
   // plain shapes and straight lines are CSS
@@ -465,15 +492,16 @@ export function semanticMarkup(page: Page, markup: string, timeline: Timeline): 
     }
   })
 
-  // a card lifts as a whole, unless it or what it holds has a hover of its own
+  // a card lifts as a whole, unless it or what it holds has a hover of its own (then its
+  // still default waits behind that hover)
   for (const [cid, lid] of cards) {
     const card = nodes.get(cid)
     const link = nodes.get(lid)
     if (!card || !link) continue
     const mine = hovered.some((h) => h === cid || card.contains(nodes.get(h) ?? null))
-    if (!mine) card.classList.add('gl-hc')
+    card.classList.add(mine ? 'gl-ohc' : 'gl-hc')
     // the stretched link's own default stays a text's underline; a picture's lift is the card's
-    link.classList.remove('gl-hc')
+    link.classList.remove('gl-hc', 'gl-ohc')
   }
 
   return { markup: tpl.innerHTML, moved, listen, page: buttons.size ? centreLabels(page, buttons) : page }

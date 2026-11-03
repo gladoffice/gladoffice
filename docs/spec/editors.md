@@ -4781,6 +4781,12 @@ pins' scroll length in CSS`, `the runtime reads the scale back from the laid-out
       takes 12 % of the lightness opposite its label's (`oklch(from <label> calc(1 - l) 0 h)`:
       a light label darkens the fill, a dark one lightens it), under the label; a picture or a card lifts 3 px (under reduced motion it brightens instead, without
       moving). A collapsed menu's links are underlined too. The browser's own focus ring stays.
+      A link with a hover of its own also carries its kind's default as a still fallback
+      (`gl-oht`, `gl-ohr`, `gl-ohb`, `gl-ohc`), shown where its own hover does not play
+      (owner finding, 2026-11-03; docs/spec/motion.md, 1.5): with no animation (`never`)
+      always, under reduced motion when the viewer's system decides, never under `always`.
+      Without motion nothing moves and nothing fades: the tint and the underline are there at
+      once, a card or picture brightens (`filter: brightness(1.08)`) instead of lifting.
     - Acceptance (`packages/artboard/src/export/html/semantic.test.ts`): `a plain rounded
 rectangle exports as a div with CSS and no SVG`, `a freeform shape keeps its SVG`, `a
 straight line exports as a div where the canvas draws it`, `a frame's plain ground is CSS on
@@ -4791,7 +4797,8 @@ keeps its inner link`, `a button's label is centred in it`, `a button with no li
 button element with the button hover`, `a card with one destination is clickable as a
 whole`, `a link without a hover of its own gets its kind's default`, `a link
 on a run of text gets the text-link hover, inline in its sentence`, `a link
-with a hover of its own gets no default`, `an external link opens a new tab without the
+with a hover of its own gets no default`, `a link with a hover of its own keeps a still hover
+when motion is off`, `no animation: a card brightens on hover instead of lifting`, `an external link opens a new tab without the
 referrer`; E2E (`e2e/web/semantic-export.spec.ts`, Chromium): `editing a button's label and
 ground colour exports one link that carries both, with no SVG`.
   - **Still when idle** (owner decision, 2026-11-02; docs/spec/motion.md, 1.5): entrances,
