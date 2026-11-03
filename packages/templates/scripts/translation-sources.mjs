@@ -32,7 +32,7 @@ export function metaSource(template, key) {
 export const I18N_PREFIX = 'i18n.'
 
 /** A value still pending translation (template-semantics.md, Pending catalogue metadata). */
-const pending = (value) =>
+export const pending = (value) =>
   (Array.isArray(value) ? value : [value]).some(
     (v) => typeof v === 'string' && v.startsWith('EN: '),
   )

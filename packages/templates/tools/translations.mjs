@@ -59,6 +59,7 @@ import {
   currentSource,
   i18nLangs,
   metaSource,
+  pending as isPending,
   sourceHash,
   staleCounts,
   staleI18nItems,
@@ -169,6 +170,9 @@ function nameItem(template, targetLang) {
   }
 }
 
+/** The pending metadata of a template's `i18n` that a translation job fills. */
+const PENDING_JOB_KEYS = ['name', 'description']
+
 /** Whether a job item is metadata of the template's own `i18n` (`i18n.name` …). */
 const isI18nItem = (item) => item.key.startsWith(I18N_PREFIX)
 
@@ -225,6 +229,15 @@ export function makeJob(template, sourceLang, targetLang) {
   // the template's name (the gallery's and the document's), where it has none in `lang`
   if (targetLang !== 'en' && !template.i18n?.[targetLang]?.name)
     items.push(nameItem(template, targetLang))
+  // a name or description of the target's `i18n` still pending (`EN: `) is translated into it
+  // (template-semantics.md, Pending catalogue metadata); pending tags are the tags-i18n job's
+  for (const meta of PENDING_JOB_KEYS)
+    if (isPending(template.i18n?.[targetLang]?.[meta]))
+      items.push(
+        meta === NAME_KEY
+          ? { ...nameItem(template, targetLang), key: I18N_PREFIX + meta }
+          : { key: I18N_PREFIX + meta, text: metaSource(template, meta) },
+      )
   return {
     id: template.id,
     sourceLang,
@@ -387,7 +400,11 @@ export function translationFromJob(job, template, families, previous = null) {
   const fileItems = job.items.filter((item) => !isI18nItem(item))
   for (const item of job.items.filter(isI18nItem)) {
     const key = item.key.slice(I18N_PREFIX.length)
-    if (job.mode !== 'stale' || !META_KEYS.includes(key) || !template.i18n?.[job.targetLang])
+    const asked =
+      job.mode === 'stale'
+        ? META_KEYS.includes(key)
+        : PENDING_JOB_KEYS.includes(key) && isPending(template.i18n?.[job.targetLang]?.[key])
+    if (!asked || !template.i18n?.[job.targetLang])
       problems.push(`${item.key}: no such metadata in i18n.${job.targetLang} of ${job.id}`)
     problems.push(...itemProblems(item, job.targetLang))
     if (typeof item.translation === 'string')

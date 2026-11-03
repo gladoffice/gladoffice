@@ -1169,11 +1169,17 @@ Chinese reader sees a Japanese template in its converted zh translation` (E2E; e
   stale. `node scripts/pending-meta.mjs add <ids…>` lists templates committed English
   first; `node scripts/pending-meta.mjs prune` drops the ids whose metadata is now
   translated (the `tags-i18n` merge of `tools/delivery/jobs.mjs` prunes its own ids); a
-  tool that writes translated `i18n` runs `prune` after it. Acceptance
+  tool that writes translated `i18n` runs `prune` after it. The translation job fills the
+  name and the description: `extract` / `jobs.mjs prepare tr` put a pending `name` or
+  `description` of the target language's `i18n` in the job as an `i18n.name` or
+  `i18n.description` item (the English as its text), `apply` writes each into the
+  template's `i18n.<lang>` with its hash, and `merge tr` runs `prune`; the pending tags
+  are the `tags-i18n` job's (search words, not a translation). Acceptance
   (`packages/templates/src/pending-meta.test.ts`): `rejects an EN: placeholder in a
 template not listed as pending`, `rejects a pending-meta entry whose template has no
 placeholder left`, `the pending-meta list names exactly the templates with EN:
-placeholders`.
+placeholders`; (`src/translation-sources.test.ts`) `a translation job fills a pending
+name and description in the template's i18n`.
 - **Catalogue:** `scripts/build-index.mjs` lists the languages each template has a
   translation for in its index entry, `"tr": ["en", "fr", "zh", "zh-TW"]` (left out
   when there is none). The loader fetches a translation only when the catalogue lists

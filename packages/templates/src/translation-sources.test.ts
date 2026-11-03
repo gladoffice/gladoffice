@@ -447,6 +447,45 @@ describe('source hashes of the metadata in the template’s i18n', () => {
   })
 })
 
+describe('pending catalogue metadata', () => {
+  it("a translation job fills a pending name and description in the template's i18n", () => {
+    // committed English first: the fr and zh entries are placeholders
+    const entry = () => ({
+      name: 'EN: Spring Fair',
+      tags: ['EN: poster', 'EN: spring', 'EN: fair'],
+      description: 'EN: A poster for a spring fair.',
+    })
+    const dir = root({ ...fixture(), i18n: { fr: entry(), zh: entry() } })
+    const jobs = mkdtempSync(join(tmpdir(), 'gladoffice-tr-pending-'))
+    const [job] = extract({ ids: ['poster-fixture'], lang: 'fr', out: jobs, root: dir })
+    const metaItems = job.items.filter((it: { key: string }) => it.key.startsWith('i18n.'))
+    expect(metaItems).toEqual([
+      expect.objectContaining({ key: 'i18n.name', text: 'Spring Fair' }),
+      expect.objectContaining({ key: 'i18n.description', text: 'A poster for a spring fair.' }),
+    ])
+    // the template's name goes to i18n, not into the translation file as well
+    expect(job.items.some((it: { key: string }) => it.key === 'name')).toBe(false)
+    for (const item of job.items) Object.assign(item, { translation: `Fr ${item.text}` })
+    writeFileSync(join(jobs, 'poster-fixture.fr.json'), JSON.stringify(job))
+    for (const r of apply({ dir: jobs, root: dir })) expect(r.problems, r.file).toEqual([])
+    const fr = JSON.parse(readFileSync(join(dir, 'templates', 'poster-fixture.json'), 'utf8')).i18n
+      .fr
+    expect(fr).toEqual({
+      name: 'Fr Spring Fair',
+      tags: ['EN: poster', 'EN: spring', 'EN: fair'],
+      description: 'Fr A poster for a spring fair.',
+      source: {
+        name: sourceHash('Spring Fair'),
+        description: sourceHash('A poster for a spring fair.'),
+      },
+    })
+    expect(read(dir, 'fr').texts['p1/t1']).toBe('Fr Spring Fair')
+    // a translated name or description is no longer asked for
+    const again = extract({ ids: ['poster-fixture'], lang: 'fr', out: jobs, root: dir, all: true })
+    expect(again[0].items.filter((it: { key: string }) => it.key.startsWith('i18n.'))).toEqual([])
+  })
+})
+
 describe('a real template', () => {
   it('a fixed English name of presentation-a-chair-turned-inward-g31003 marks its name stale in fr, zh, es, ja and ko', () => {
     const id = 'presentation-a-chair-turned-inward-g31003'

@@ -903,6 +903,18 @@ function merge(kind, flags) {
       if (r.status !== 0) problems.push(`${name}: ${last} (see ${join(logs, `apply-${name}.log`)})`)
       changed++
     }
+    // a translated name and description may clear a template's last `EN: ` string
+    // (template-semantics.md, Translations, Pending catalogue metadata)
+    if (!dry && ready.length)
+      prunePendingMeta([
+        ...new Set(
+          ready.flatMap(({ dir }) =>
+            readdirSync(dir)
+              .filter((f) => f.endsWith('.json'))
+              .map((f) => f.replace(/\.[a-z]{2}(-[A-Z]{2})?\.json$/, '')),
+          ),
+        ),
+      ])
   } else fail(`unknown kind ${kind}`)
   for (const p of problems) console.log(`! ${p}`)
   console.log(
