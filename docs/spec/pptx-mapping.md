@@ -378,6 +378,9 @@ Source: `TableElement` (E/types.ts:651) and `TableRenderNode` (R/render-tree.ts:
 | Other visible passthrough               | passthrough with `kind:'unknown'` and `!noChip`                                                           | (c) hard trigger                                                                                                                                                                                                                                                                                                                                        |
 | Ink                                     | `mc:AlternateContent` fallback picture (E/parse.ts:397-425)                                               | (a) as a picture, info                                                                                                                                                                                                                                                                                                                                  |
 
+SmartArt drawing shapes import with their `dsp:txBody` text through the existing shape text parser.
+Acceptance: `imports SmartArt drawing labels and child text from the Office fixture`.
+
 ### Animations
 
 Source: `getSlideAnimations(slide)` (E/animation.ts:1110) returns `SlideAnimation[]`
