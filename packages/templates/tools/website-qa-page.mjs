@@ -448,6 +448,8 @@ export function targetBox(i) {
   const x1 = Math.min(innerWidth, Math.max(...rects.map((r) => r.right)) + pad)
   const y1 = Math.min(innerHeight, Math.max(...rects.map((r) => r.bottom)) + pad)
   const lines = []
+  // a target wholly outside the window (a menu link moved off screen) has nothing to shoot
+  if (x1 - x0 < 1 || y1 - y0 < 1) return { clip: null, lines, point: null }
   for (const l of labels) {
     const w = document.createTreeWalker(l, NodeFilter.SHOW_TEXT)
     for (let n = w.nextNode(); n; n = w.nextNode()) {
