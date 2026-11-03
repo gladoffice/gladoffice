@@ -1085,7 +1085,7 @@ function groupNode(node: GroupRenderNode, ctx: SlideContext): CanvasElement | nu
   const { w, h } = node.box
   if (node.box.flipH || node.box.flipV) {
     // the artboard group has no flip: mirror the children instead
-    for (const c of children) {
+    const mirror = (c: CanvasElement, w: number, h: number) => {
       if (node.box.flipH) c.x = round(w - c.x - c.width)
       if (node.box.flipV) c.y = round(h - c.y - c.height)
       if (c.type === 'shape' || c.type === 'image') {
@@ -1093,7 +1093,9 @@ function groupNode(node: GroupRenderNode, ctx: SlideContext): CanvasElement | nu
         if (node.box.flipV) c.flipV = !c.flipV
       }
       if (node.box.flipH !== node.box.flipV) c.rotation = -c.rotation
+      if (c.type === 'group') c.children.forEach((child) => mirror(child, c.width, c.height))
     }
+    children.forEach((c) => mirror(c, w, h))
   }
   const src = ctx.byId.get(node.sourceId)
   return {

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
+import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { describe, expect, it } from 'vitest'
 import {
   createDocument,
@@ -46,6 +47,38 @@ const flat = (els: CanvasElement[]): CanvasElement[] =>
 const texts = (els: CanvasElement[]) => flat(els).filter((e): e is TextElement => e.type === 'text')
 
 describe('PPTX import', () => {
+  it('group flips mirror nested shape geometry and child positions', async () => {
+    const bytes = new Uint8Array(
+      readFileSync(resolve(repo, 'fixtures/slides/08-groups-zorder.pptx')),
+    )
+    for (const axis of ['H', 'V'] as const) {
+      const parts = unzipSync(bytes)
+      parts['ppt/slides/slide2.xml'] = strToU8(
+        strFromU8(parts['ppt/slides/slide2.xml']!).replace('flipH="1"', `flip${axis}="1"`),
+      )
+      const { doc } = await importPptx(zipSync(parts))
+      const groups = doc.pages[1]!.elements.filter((e) => e.type === 'group')
+      const original = groups.find((e) => e.name === 'Group 2')!
+      const flipped = groups.find((e) => e.name === 'Group 12')!
+      expect(flipped.children).toHaveLength(original.children.length)
+      const check = (before: CanvasElement, after: CanvasElement, w: number, h: number) => {
+        expect(after.x).toBeCloseTo(axis === 'H' ? w - before.x - before.width : before.x, 1)
+        expect(after.y).toBeCloseTo(axis === 'V' ? h - before.y - before.height : before.y, 1)
+        if (before.type === 'shape' && after.type === 'shape') {
+          expect(!!after.flipH).toBe(axis === 'H' ? !before.flipH : !!before.flipH)
+          expect(!!after.flipV).toBe(axis === 'V' ? !before.flipV : !!before.flipV)
+        }
+        if (before.type === 'group' && after.type === 'group')
+          before.children.forEach((c, i) =>
+            check(c, after.children[i]!, before.width, before.height),
+          )
+      }
+      original.children.forEach((c, i) =>
+        check(c, flipped.children[i]!, original.width, original.height),
+      )
+    }
+  })
+
   it('pptx corpus imports with a report and no crash', async () => {
     const corpus: Uint8Array[] = [
       fixture('01_standard_business.pptx'),

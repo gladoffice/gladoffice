@@ -840,6 +840,8 @@ function unflip(c: CanvasElement, w: number, h: number, flipH: boolean, flipV: b
     if (flipV) m.flipV = !m.flipV
   }
   if (flipH !== flipV) m.rotation = -c.rotation || 0
+  if (m.type === 'group')
+    m.children = m.children.map((child) => unflip(child, m.width, m.height, flipH, flipV))
   return m
 }
 
