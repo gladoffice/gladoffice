@@ -749,7 +749,9 @@ export function structureOf() {
         if (link) {
           // a card's stretched link answers for the whole card
           const scope = link.classList.contains('gl-stretch') ? link.closest('[data-gl-card]') : link
-          if (moved.some((m) => !scope.contains(m))) why = 'moves-outside-link'
+          // a press (pointer down only) may press the box holding its link (a row, a button)
+          const press = s.effect === 'tap-press'
+          if (moved.some((m) => !scope.contains(m) && !(press && m.contains(link)))) why = 'moves-outside-link'
         } else {
           const nb = box(n)
           const near = links.find((l) => {

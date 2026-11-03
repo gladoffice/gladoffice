@@ -277,7 +277,7 @@ export function buildHtmlFiles(
         // Semantic boxes and links); the ground's effects play on its frame
         const sem = semanticMarkup(p, markups[i]!, timelines[i]!)
         markups[i] = sem.markup
-        timelines[i] = retargetTimeline(timelines[i]!, sem.moved, sem.listen)
+        timelines[i] = retargetTimeline(timelines[i]!, sem.moved, sem.listen, sem.apart)
         const t = timelines[i]!
         // laid out with its buttons' labels centred
         const f = flowMarkup(sem.page, doc.width, markups[i]!, {

@@ -161,6 +161,8 @@ interface Semantic {
   moved: Map<string, string>
   /** an element's id → the link its hover effects listen on */
   listen: Map<string, string>
+  /** `step|member`: a press step its member's link does not play (retargetTimeline) */
+  apart: Set<string>
 }
 
 const walk = (els: CanvasElement[], fn: (el: CanvasElement) => void) => {
@@ -413,14 +415,31 @@ export function semanticMarkup(page: Page, markup: string, timeline: Timeline): 
     const card = n?.closest('[data-gl-card]')
     return card ? (cards.get(card.getAttribute('data-el-id')!) ?? null) : null
   }
+  // a press on a box holding links to one place (a list row, a card) plays on its link: what
+  // a click there follows
+  const heldLink = (id: string) => {
+    const held = Array.from(nodes.get(to(id))?.querySelectorAll<HTMLElement>(ACTIVE) ?? [])
+    const one = held.length && new Set(held.map((x) => x.getAttribute('href'))).size === 1
+    return one ? held[0]!.getAttribute('data-el-id') : null
+  }
+  // a press group's member outside a link and not holding it (a header's ground pressed with
+  // the logo link on it) is not pressed by that link
+  const apart = new Set<string>()
   for (const s of timeline.hover ?? [])
     for (const id of s.on ?? [s.id]) {
-      const l = linkOf(id)
+      const press = s.effect === 'tap-press'
+      const l = linkOf(id) ?? (press ? heldLink(id) : null)
       if (l && l !== to(id)) listen.set(to(id), l)
+      const own = nodes.get(to(s.id))
+      const ln = l ? nodes.get(l) : null
+      if (press && own && ln && !ln.contains(own) && !own.contains(ln)) apart.add(`${to(s.id)}|${to(id)}`)
     }
 
-  // every link without a hover of its own gets its kind's
-  const hovered = (timeline.hover ?? []).flatMap((s) => [s.id, ...(s.on ?? [])].map(to))
+  // every link without a hover of its own gets its kind's; a press (`tap-press`) plays on
+  // pointer down only, so it is not a hover
+  const hovered = (timeline.hover ?? [])
+    .filter((s) => s.effect !== 'tap-press')
+    .flatMap((s) => [s.id, ...(s.on ?? [])].map(to))
   for (const a of Array.from(root.querySelectorAll<HTMLElement>(ACTIVE))) {
     // a link on a run of text (a mail or phone address in a sentence): underlined, unless its
     // text has a hover of its own
@@ -505,7 +524,7 @@ export function semanticMarkup(page: Page, markup: string, timeline: Timeline): 
     link.classList.remove('gl-hc', 'gl-ohc')
   }
 
-  return { markup: tpl.innerHTML, moved, listen, page: buttons.size ? centreLabels(page, buttons) : page }
+  return { markup: tpl.innerHTML, moved, listen, apart, page: buttons.size ? centreLabels(page, buttons) : page }
 }
 
 /** shown at some width (hidden on desktop and shown below it counts) */
@@ -610,8 +629,13 @@ export function paintGrounds(
  * The timeline after `semanticMarkup`: a ground's steps play on its frame (dropped when the
  * frame has steps of its own), and hover effects listen on the link they lie in.
  */
-export function retargetTimeline(t: Timeline, moved: Map<string, string>, listen: Map<string, string>): Timeline {
-  if (!moved.size && !listen.size) return t
+export function retargetTimeline(
+  t: Timeline,
+  moved: Map<string, string>,
+  listen: Map<string, string>,
+  apart: Set<string> = new Set(),
+): Timeline {
+  if (!moved.size && !listen.size && !apart.size) return t
   const own = new Set(allSteps(t).map((s) => s.id))
   const drop = new Set([...moved].filter(([, f]) => own.has(f)).map(([g]) => g))
   const to = (id: string) => moved.get(id) ?? id
@@ -621,7 +645,15 @@ export function retargetTimeline(t: Timeline, moved: Map<string, string>, listen
   for (const k of ['camera', 'loops', 'scroll', 'scrub'] as const) if (t[k]) out[k] = list(t[k])
   if (t.hover)
     out.hover = t.hover.flatMap(map).map((s) => {
-      const on = [...new Set((s.on ?? [s.id]).filter((x) => !drop.has(x)).map(to).map((x) => listen.get(x) ?? x))]
+      const on = [
+        ...new Set(
+          (s.on ?? [s.id])
+            .filter((x) => !drop.has(x))
+            .map(to)
+            .filter((x) => !apart.has(`${s.id}|${x}`))
+            .map((x) => listen.get(x) ?? x),
+        ),
+      ]
       return on.length === 1 && on[0] === s.id && !s.on ? s : { ...s, on }
     })
   if (t.pins) out.pins = t.pins.filter((p) => !drop.has(p.id)).map((p) => ({ ...p, id: to(p.id) }))
