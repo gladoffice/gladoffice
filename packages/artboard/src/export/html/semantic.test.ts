@@ -400,6 +400,21 @@ describe('semantic boxes and links', () => {
     expect(two.el('card')!.hasAttribute('data-gl-card')).toBe(false)
   })
 
+  it("a press on a card's link plays on the card", () => {
+    const pic = createImage({ id: 'pic', x: 0, y: 0, width: 100, height: 90 })
+    const name = createText({ id: 'name', x: 0, y: 0, width: 200, height: 24, text: 'Hill tomatoes' })
+    const view = createText({ id: 'view', x: 0, y: 0, width: 80, height: 20, text: 'View box', link: { page: 'two' }, animations: [fx('tap-press', 'hover')] })
+    const text = frame([name, view], { id: 'text', height: 60, autoLayout: al({ padding: { t: 0, r: 0, b: 0, l: 0 } }) })
+    const row = frame([pic, text], { id: 'row', height: 100, autoLayout: al({ direction: 'row', padding: { t: 0, r: 0, b: 0, l: 0 } }) })
+    const { el, timeline } = exported(site([row]))
+    expect(el('row')!.hasAttribute('data-gl-card')).toBe(true)
+    expect(el('view')!.classList.contains('gl-stretch')).toBe(true)
+    // the press scales the card, on the link's press: a scaled link would hold its ::after
+    const step = timeline.hover.find((s: { effect: string }) => s.effect === 'tap-press')
+    expect(step.id).toBe('row')
+    expect(step.on).toEqual(['view'])
+  })
+
   it('a link on a run of text gets the text-link hover, inline in its sentence', () => {
     const text = createText({ id: 'contact', text: 'Write to hello@example.com today' })
     ;(text as unknown as Record<string, unknown>).paragraphs = [

@@ -161,6 +161,8 @@ interface Semantic {
   moved: Map<string, string>
   /** an element's id → the link its hover effects listen on */
   listen: Map<string, string>
+  /** a stretched link's or a frame's id (between it and its card) → the card its press plays on */
+  press: Map<string, string>
 }
 
 const walk = (els: CanvasElement[], fn: (el: CanvasElement) => void) => {
@@ -234,6 +236,7 @@ export function semanticMarkup(page: Page, markup: string, timeline: Timeline): 
   const isLink = (n: Element) => n.matches(LINK)
   const moved = new Map<string, string>()
   const listen = new Map<string, string>()
+  const press = new Map<string, string>()
 
   // a frame draws its plain ground
   walk(page.elements, (f) => {
@@ -396,6 +399,9 @@ export function semanticMarkup(page: Page, markup: string, timeline: Timeline): 
       }
     for (const x of active) if (!dest.includes(x)) x.classList.add('gl-above')
     cards.set(f.id, main.getAttribute('data-el-id')!)
+    // a press on the link or a frame between scales the card: scaled, they would hold the
+    // stretched ::after to their own box (a scale makes a containing block)
+    for (const n of [main, ...between]) press.set(n.getAttribute('data-el-id')!, f.id)
   })
 
   // a link around links is not a stop of its own (no nested interactive elements)
@@ -505,7 +511,7 @@ export function semanticMarkup(page: Page, markup: string, timeline: Timeline): 
     link.classList.remove('gl-hc', 'gl-ohc')
   }
 
-  return { markup: tpl.innerHTML, moved, listen, page: buttons.size ? centreLabels(page, buttons) : page }
+  return { markup: tpl.innerHTML, moved, listen, press, page: buttons.size ? centreLabels(page, buttons) : page }
 }
 
 /** shown at some width (hidden on desktop and shown below it counts) */
@@ -610,8 +616,13 @@ export function paintGrounds(
  * The timeline after `semanticMarkup`: a ground's steps play on its frame (dropped when the
  * frame has steps of its own), and hover effects listen on the link they lie in.
  */
-export function retargetTimeline(t: Timeline, moved: Map<string, string>, listen: Map<string, string>): Timeline {
-  if (!moved.size && !listen.size) return t
+export function retargetTimeline(
+  t: Timeline,
+  moved: Map<string, string>,
+  listen: Map<string, string>,
+  press: Map<string, string> = new Map(),
+): Timeline {
+  if (!moved.size && !listen.size && !press.size) return t
   const own = new Set(allSteps(t).map((s) => s.id))
   const drop = new Set([...moved].filter(([, f]) => own.has(f)).map(([g]) => g))
   const to = (id: string) => moved.get(id) ?? id
@@ -622,6 +633,9 @@ export function retargetTimeline(t: Timeline, moved: Map<string, string>, listen
   if (t.hover)
     out.hover = t.hover.flatMap(map).map((s) => {
       const on = [...new Set((s.on ?? [s.id]).filter((x) => !drop.has(x)).map(to).map((x) => listen.get(x) ?? x))]
+      // a press inside a card plays on the card, on its link's press
+      const card = s.effect === 'tap-press' ? press.get(s.id) : undefined
+      if (card) return { ...s, id: card, on }
       return on.length === 1 && on[0] === s.id && !s.on ? s : { ...s, on }
     })
   if (t.pins) out.pins = t.pins.filter((p) => !drop.has(p.id)).map((p) => ({ ...p, id: to(p.id) }))
