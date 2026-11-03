@@ -238,6 +238,7 @@ function indexElements(els: SlideElement[] | undefined, into: Map<string, SlideE
   for (const el of els ?? []) {
     into.set(el.id, el)
     if (el.type === 'group') indexElements(el.children, into)
+    if (el.type === 'passthrough') indexElements(el.previewShapes, into)
   }
 }
 
