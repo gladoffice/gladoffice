@@ -400,6 +400,42 @@ describe('semantic boxes and links', () => {
     expect(two.el('card')!.hasAttribute('data-gl-card')).toBe(false)
   })
 
+  it('a frame with a hover of its own round one destination is clickable as a whole', () => {
+    const title = createText({ id: 'title', x: 0, y: 0, width: 300, height: 24, text: 'Friday screening' })
+    const more = createText({ id: 'more', x: 0, y: 0, width: 100, height: 20, text: 'Tickets', link: { page: 'two' } })
+    // its ground inside a frame that covers it, as converted templates draw cards
+    const inner = frame([ground({ width: 340, height: 200 }), title, more], { id: 'inner', width: 340, height: 200 })
+    const card = frame([inner], { id: 'card', width: 340, height: 200, animations: [fx('hover-lift', 'hover')], autoLayout: al({ padding: { t: 0, r: 0, b: 0, l: 0 } }) })
+    const { el, timeline } = exported(site([card]))
+    expect(el('card')!.hasAttribute('data-gl-card')).toBe(true)
+    expect(el('more')!.classList.contains('gl-stretch')).toBe(true)
+    // its lift listens on the link: the whole card answers, and keyboard focus too
+    expect(timeline.hover[0].id).toBe('card')
+    expect(timeline.hover[0].on).toEqual(['more'])
+  })
+
+  it("a frame's hover listens on the one link it holds", () => {
+    const more = createText({ id: 'more', x: 0, y: 0, width: 100, height: 20, text: 'Tickets', link: { page: 'two' } })
+    const other = createText({ id: 'other', x: 0, y: 0, width: 300, height: 20, text: 'Doors at seven' })
+    // a section's size: not a card
+    const row = frame([other, more], { id: 'row', width: 1280, height: 400, animations: [fx('hover-lift', 'hover')] })
+    const { el, timeline } = exported(site([row]))
+    expect(el('row')!.hasAttribute('data-gl-card')).toBe(false)
+    expect(timeline.hover[0].on).toEqual(['more'])
+  })
+
+  it('a button with a margin round its plate, or in a frame of its own, is one link', () => {
+    const plate = ground({ x: 4, y: 4, width: 292, height: 52 })
+    const inset = exported(site([frame([plate, label({ animations: [fx('hover-fill', 'hover')] })])]))
+    expect(inset.el('btn')!.tagName).toBe('A')
+    expect(inset.el('btn')!.querySelector('[data-motion-part="hover-fill"]')).not.toBeNull()
+    const inner = frame([ground(), label()], { id: 'inner' })
+    const { el, timeline } = exported(site([frame([inner], { id: 'wrap', animations: [fx('hover-fill', 'hover')] })]))
+    expect(el('wrap')!.tagName).toBe('A')
+    expect(el('wrap')!.querySelectorAll('a')).toHaveLength(0)
+    expect(timeline.hover[0].id).toBe('wrap')
+  })
+
   it("a press on a card's link plays on the card", () => {
     const pic = createImage({ id: 'pic', x: 0, y: 0, width: 100, height: 90 })
     const name = createText({ id: 'name', x: 0, y: 0, width: 200, height: 24, text: 'Hill tomatoes' })

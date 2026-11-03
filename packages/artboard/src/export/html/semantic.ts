@@ -234,6 +234,22 @@ export function semanticMarkup(page: Page, markup: string, timeline: Timeline): 
       (s) => s.id === id && (!!s.gl || (s.parts ?? []).some((p) => p.part !== 'hover-fill')),
     )
   const isLink = (n: Element) => n.matches(LINK)
+  /** what a hover effect plays on or listens on: a frame with one is drawn to be pointed at */
+  const pointed = new Set((timeline.hover ?? []).flatMap((s) => [s.id, ...(s.on ?? [])]))
+  /**
+   * A frame drawn as a box: its ground (`groundOf`, or drawn on it), a plain shape behind its
+   * flow inset a little (a button with a margin round its plate), or its one child framed so
+   */
+  const grounded = (f: GroupElement): boolean => {
+    if (nodes.get(f.id)?.hasAttribute('data-ground') || groundOf(f)) return true
+    const firstFlow = f.children.findIndex((c) => !c.layout?.absolute)
+    const inset = (firstFlow < 0 ? f.children : f.children.slice(0, firstFlow)).some(
+      (c) => c.type === 'shape' && !c.hidden && c.width * c.height >= 0.8 * f.width * f.height &&
+        c.x <= 8 && c.y <= 8 && f.width - c.x - c.width <= 8 && f.height - c.y - c.height <= 8,
+    )
+    const only = f.children.length === 1 ? f.children[0]! : null
+    return inset || (only?.type === 'group' && !!only.autoLayout && !reshaped(only) && grounded(only))
+  }
   const moved = new Map<string, string>()
   const listen = new Map<string, string>()
   const press = new Map<string, string>()
@@ -301,7 +317,7 @@ export function semanticMarkup(page: Page, markup: string, timeline: Timeline): 
     if (f.type !== 'group' || !f.autoLayout || reshaped(f)) return
     const fn = nodes.get(f.id)
     if (!fn || isLink(fn) || fn.parentElement?.closest(LINK)) return
-    if (!fn.hasAttribute('data-ground') && !groundOf(f)) return
+    if (!grounded(f)) return
     // a button's or a small card's size, never a section's
     if (f.height > 160) return
     // its links all go to one place (a label and its ground may both link)
@@ -363,7 +379,8 @@ export function semanticMarkup(page: Page, markup: string, timeline: Timeline): 
     if (f.width > 720 || f.height > 900) return
     const fn = nodes.get(f.id)
     if (!fn || fn.closest(ACTIVE) || fn.parentElement?.closest('[data-gl-card]')) return
-    let picture = !!(fn.hasAttribute('data-ground') || groundOf(f))
+    // a hover effect of its own (a lift, a tilt) draws it as a card too
+    let picture = !!(fn.hasAttribute('data-ground') || groundOf(f)) || pointed.has(f.id)
     walk(f.children, (c) => {
       if (c.type === 'image' && !c.hidden && c.height >= 80) picture = true
     })
@@ -379,14 +396,21 @@ export function semanticMarkup(page: Page, markup: string, timeline: Timeline): 
     if (active.some((x) => x.matches('[data-href]'))) return
     const main = dest.find((x) => byId.get(x.getAttribute('data-el-id')!)?.type === 'text') ?? dest[0]!
     // what lies between the link and the card leaves the card as the stretched link's box: no
-    // frame on the way holds pieces placed on it
+    // frame on the way holds pieces placed on it, unless it covers the card (a card's frame
+    // holding its ground inside an outer one): the link is stretched over that frame
     const between: HTMLElement[] = []
+    let box: GroupElement = f as GroupElement
     for (let n = main.parentElement?.closest<HTMLElement>('[data-el-id]'); n && n !== fn; n = n.parentElement?.closest<HTMLElement>('[data-el-id]') ?? null) {
       const g = byId.get(n.getAttribute('data-el-id')!)
-      if (g?.type !== 'group' || g.children.some((c) => c.layout?.absolute)) return
+      if (g?.type !== 'group') return
+      if (g.children.some((c) => c.layout?.absolute)) {
+        if (Math.abs(g.width - f.width) > 2 || Math.abs(g.height - f.height) > 2) return
+        box = g
+        break
+      }
       between.push(n)
     }
-    if (f.children.some((c) => c.layout?.absolute && c.type !== 'shape' && c.type !== 'image')) return
+    if (box.children.some((c) => c.layout?.absolute && c.type !== 'shape' && c.type !== 'image')) return
     fn.setAttribute('data-gl-card', '')
     main.classList.add('gl-stretch')
     for (const n of between) n.classList.add('gl-thru')
@@ -417,7 +441,11 @@ export function semanticMarkup(page: Page, markup: string, timeline: Timeline): 
     const l = n?.closest(ACTIVE)
     if (l) return l.getAttribute('data-el-id')
     const card = n?.closest('[data-gl-card]')
-    return card ? (cards.get(card.getAttribute('data-el-id')!) ?? null) : null
+    if (card) return cards.get(card.getAttribute('data-el-id')!) ?? null
+    // a frame round one destination (a nav item, a card whose link is its button): the link
+    const inner = n ? Array.from(n.querySelectorAll<HTMLElement>(ACTIVE)) : []
+    const one = inner.length && inner.every((x) => x.tagName === 'A' && !x.hasAttribute('data-run') && x.getAttribute('href') === inner[0]!.getAttribute('href'))
+    return one ? inner[0]!.getAttribute('data-el-id') : null
   }
   for (const s of timeline.hover ?? [])
     for (const id of s.on ?? [s.id]) {
