@@ -514,6 +514,26 @@ describe('auto-animate v3 with the gallery effects, batch 3 and batch 4 (7.12)',
     )
   })
 
+  it('a plain ground picture never gets infinite-zoom; it pushes in with ken-burns', () => {
+    const ground = () => ({ ...picture(0, 0, W, H), deco: 'ground' as const })
+    const cover = () =>
+      page([ground(), text('title', 110, 400, 1500, 160, { text: 'Over the wetlands' })], {
+        role: 'title',
+      })
+    const t = {
+      ...deck(['photo-aerial'], [cover(), content(1)]),
+      id: opened('presentation-aerial', 'infinite-zoom', 3),
+    }
+    const plan = choreograph(t, opts)
+    expect(plan.family.family).toBe('photo-aerial')
+    const all = written(plan, t)
+    expect(all.some((x) => x.a.effect === 'infinite-zoom')).toBe(false)
+    const kb = all.filter((x) => x.a.effect === 'ken-burns' && x.el.type === 'image')
+    expect(kb).toHaveLength(1)
+    expect(kb[0]!.page).toBe(0)
+    expect(kb[0]!.a.trigger).toBe('loop')
+  })
+
   it("a shader background takes the shape's colours and the template's palette", () => {
     const sky = createShape({ fill: '#102030' })
     expect(shaderColors(sky, ['#FFFFFF', '#102030', 'red', '#abcdef', '#000000', '#111111'])).toBe(
