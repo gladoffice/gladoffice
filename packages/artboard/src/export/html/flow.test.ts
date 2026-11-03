@@ -5,6 +5,8 @@ import type { ArtboardDocument, AutoLayout, CanvasElement } from '../../types'
 import { setOverride } from '../../layout/breakpoints'
 import { createDocument, createImage, createLine, createShape, createText } from '../../utils/factory'
 import { buildHtmlFiles } from './bundle'
+import { schemeExport } from './scheme'
+import { contrastRatio } from '../../utils/color'
 
 const al = (more: Partial<AutoLayout> = {}): AutoLayout => ({
   direction: 'row',
@@ -119,6 +121,72 @@ describe('flow export (docs/spec/auto-layout.md, CSS export)', () => {
     // a menu only adds rules: scoped to the tablet's own range (the phone states its own)
     expect(html).toMatch(/@media \(min-width:640px\) and \(max-width:1023\.98px\)\{[^@]*\[data-el-id="nav"\]>\.al-in\{display:none!important/)
     expect(html).toMatch(/@media \(max-width:639\.98px\)\{[^@]*\[data-el-id="nav"\]>\.al-in\{display:none!important/)
+  })
+
+  describe('the collapsed nav\'s menu (docs/spec/auto-layout.md, Nav)', () => {
+    const LIGHT = { ground: '#f3f6ee', surface: '#ffffff', text: '#153e41', muted: '#b34132', primary: '#153e41', accent: '#f3cd4c', accent2: '#f3cd4c', line: '#153e41' }
+    const DARK = { ground: '#111718', surface: '#1f2526', text: '#e0eeef', muted: '#cab1ac', primary: '#6a9497', accent: '#f3cd4c', accent2: '#f3cd4c', line: '#303739' }
+    /** a bar: a dark ground shape behind a row with a brand and a collapsing run of links */
+    function bar(ink: string, ground: string | null) {
+      const doc = site([])
+      doc.pages[0]!.background = '#F3F6EE'
+      const link = (id: string) => ({ ...createText({ id, text: id, role: 'nav' }), color: ink, x: 0, y: 0, width: 80, height: 24, link: { page: doc.pages[0]!.id } })
+      const links = setOverride(group('links', [link('Home'), link('About')], { autoLayout: al({ padding: { t: 0, r: 0, b: 0, l: 0 } }), x: 880, y: 0, width: 400, height: 24, layout: { width: 'fixed', height: 'hug' } }), 'tablet', { collapse: true })
+      const brand = { ...createText({ id: 'brand', text: 'Brand' }), color: ink, x: 0, y: 0, width: 200, height: 24 }
+      const row = group('row', [brand, links], { autoLayout: al({ justify: 'space-between', padding: { t: 0, r: 0, b: 0, l: 0 } }), x: 80, y: 40, width: 1280, height: 24, layout: { width: 'fill', height: 'hug' } })
+      const bg = { ...createShape({ id: 'bar-bg' }), fill: ground ?? 'transparent', x: 0, y: 0, width: 1440, height: 104, layout: { absolute: true } }
+      doc.pages[0]!.elements = [group('nav', ground ? [bg, row] : [row], { autoLayout: al({ direction: 'column', padding: { t: 40, r: 80, b: 40, l: 80 } }), height: 104 })]
+      return doc
+    }
+    const vars = (html: string) => {
+      const style = /<details class="al-menu"[^>]*style="([^"]*)"/.exec(html)?.[1] ?? ''
+      return Object.fromEntries([...style.matchAll(/(--menu-[a-z]+-[ld]):\s*([^;]+)/g)].map((m) => [m[1], m[2]!.trim().toLowerCase()]))
+    }
+    const withScheme = (doc: ArtboardDocument) =>
+      buildHtmlFiles(doc, 'site', undefined, 'en', 'Pause', undefined, false, 'Menu', schemeExport({ light: LIGHT, dark: DARK }, 'Switch')).get('index.html') as string
+
+    it('the menu panel takes the ground its links are drawn on', () => {
+      const v = vars(page(bar('#F3F6EE', '#153E41')))
+      expect(v['--menu-bg-l']).toBe('#153e41')
+      expect(v['--menu-fg-l']).toBe('#f3f6ee')
+    })
+
+    it('menu links under 4.5:1 on the panel take the scheme\'s text on its ground, in both schemes', () => {
+      // the links in the page's own ground colour, drawn on a bar the menu cannot reach
+      const doc = bar('#F3F6EE', null)
+      const v = vars(withScheme(doc))
+      for (const k of ['l', 'd'] as const) expect(contrastRatio(v[`--menu-fg-${k}`]!, v[`--menu-bg-${k}`]!)).toBeGreaterThanOrEqual(4.5)
+      expect(v['--menu-fg-l']).toBe(LIGHT.text)
+      expect(v['--menu-bg-d']).toBe(DARK.ground)
+      // the button keeps the links' own colour: it sits on the bar
+      expect(v['--menu-ink-l']).toBe('#f3f6ee')
+      // the scheme export leaves the menu's colours as written
+      expect(withScheme(doc)).toMatch(/<details class="al-menu" data-scheme-owner="gc-kept"/)
+    })
+
+    it('a menu without a scheme falls back to black or white on its panel', () => {
+      const v = vars(page(bar('#F3F6EE', null)))
+      expect(v['--menu-bg-l']).toBe('#f3f6ee')
+      expect(v['--menu-fg-l']).toBe('#111111')
+      expect(v['--menu-fg-d']).toBeUndefined()
+    })
+
+    it('the menu panel hangs from the nav\'s inline-end edge and stays inside the window', () => {
+      const html = page(bar('#F3F6EE', '#153E41'))
+      expect(html).toContain('.al-menu nav{position:absolute;top:auto;inset-inline-start:auto;inset-inline-end:0;')
+      expect(html).toMatch(/\.al-menu nav\{[^}]*max-width:calc\(100vw - 32px\)[^}]*overflow-y:auto/)
+      expect(html).toMatch(/\.al-menu nav a\{[^}]*min-height:44px/)
+      expect(html).toContain('.al-menu nav a:focus-visible{outline:')
+      // the hugging run of links is not positioned where it collapses; the row across the bar is
+      expect(html).toMatch(/@media \(max-width:639\.98px\)\{[^@]*\[data-el-id="links"\]\{position:static!important\}/)
+      expect(html).not.toMatch(/\[data-el-id="row"\]\{position:static/)
+    })
+
+    it('Esc closes an open menu', () => {
+      const html = page(bar('#F3F6EE', '#153E41'))
+      expect(html).toContain("if(e.key!=='Escape')return;var m=document.querySelectorAll('details.al-menu[open],details.r-menu[open]')")
+      expect(page(site([createShape({ id: 'a' })]))).not.toContain("e.key!=='Escape'")
+    })
   })
 
   it('links never take the browser\'s underline or colour', () => {

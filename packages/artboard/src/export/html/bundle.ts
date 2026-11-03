@@ -28,6 +28,7 @@ import { FLOW_CSS, FLOW_REDUCED_MOTION_CSS, flowMarkup } from './flow'
 import { LINK_CSS, paintGrounds, retargetTimeline, semanticMarkup } from './semantic'
 import {
   SchemeVars,
+  otherColourOf,
   schemeCss,
   schemeExport,
   schemeMarkup,
@@ -255,6 +256,20 @@ export function buildHtmlFiles(
     const flow = kind === 'site' && responsive
     const css: string[] = doc.pages.map(() => '')
     doc.pages.forEach((p, i) => {
+      // role colours as variables of both schemes, every other colour that differs as a
+      // variable of its own
+      const roles = scheme?.roles
+      const both = scheme?.scheme
+      const kept = both ? keptElements(p, both) : new Set<string>()
+      // the other set's colours as written out in the scheme (`map`), over those worked out
+      // now (a colour the map does not hold: an element added or recoloured since)
+      const pairs = both
+        ? withStoredPairs(
+            storedPairs(both.map?.[p.id]),
+            schemePairs(p, pageInScheme(p, both, shownSet(both) === 'light' ? 'dark' : 'light')),
+          )
+        : undefined
+      const panels = panelIds(p)
       // auto layout exports as flexbox; other pages, behind the flag, through the prototype
       if (!exact && (kind === 'site' || kind === 'app') && p.autoLayout) {
         // grounds, plain shapes and buttons as the web writes them (docs/spec/editors.md,
@@ -268,6 +283,7 @@ export function buildHtmlFiles(
           rtl: language.dir === 'rtl',
           menu,
           app: kind === 'app',
+          ...(both ? { scheme: { colours: both, other: otherColourOf(both, pairs!, kept, panels) } } : {}),
           motion: doc.motion?.policy === 'never' ? undefined : {
             pins: (t.pins ?? []).map((q) => ({ id: q.id, d: q.d, dv: q.dv })),
             sticks: (t.scrub ?? [])
@@ -287,23 +303,7 @@ export function buildHtmlFiles(
         isPlainColor(p.background)
           ? fillToCss(p.background)
           : undefined
-      // role colours as variables of both schemes, every other colour that differs as a
-      // variable of its own
-      const roles = scheme?.roles
-      const both = scheme?.scheme
-      const kept = both ? keptElements(p, both) : new Set<string>()
-      // the other set's colours as written out in the scheme (`map`), over those worked out
-      // now (a colour the map does not hold: an element added or recoloured since)
-      const vars = both
-        ? new SchemeVars(
-            both,
-            withStoredPairs(
-              storedPairs(both.map?.[p.id]),
-              schemePairs(p, pageInScheme(p, both, shownSet(both) === 'light' ? 'dark' : 'light')),
-            ),
-          )
-        : undefined
-      const panels = panelIds(p)
+      const vars = both ? new SchemeVars(both, pairs!) : undefined
       const schemed = roles
         ? schemeTextures(schemeMarkup(markups[i]!, roles, kept, panels, vars), p, both!)
         : markups[i]!

@@ -423,3 +423,97 @@ export function contactSheet(report) {
 <nav>${kinds.map((k) => `<a href="#" onclick="document.querySelectorAll('.card').forEach(c=>c.hidden=c.dataset.kind!=='${k}');return false">${k}</a>`).join('')}<a href="#" onclick="document.querySelectorAll('.card').forEach(c=>c.hidden=false);return false">all</a></nav>
 ${cards.join('\n')}</body></html>`
 }
+
+/** a menu link needs this contrast with the panel under it (WCAG AA, body text) */
+export const MENU_CONTRAST = CONTRAST.body
+
+/**
+ * An opened collapsed-nav menu (`menuPanel`): `menu-off-screen` when its panel or a link
+ * runs past a side of the window (1 px slack), or a link's middle cannot be tapped (clipped
+ * or covered) while the panel cannot scroll to it; `menu-low-contrast` with the worst link
+ * under 4.5:1 on its ground.
+ */
+export function menuFindings(m) {
+  if (!m) return []
+  const out = []
+  const id = m.id
+  const sides = []
+  const boxes = [m.panel, ...m.links.map((l) => l.box)].filter(Boolean)
+  if (boxes.some((b) => b.x < -1)) sides.push('start')
+  if (boxes.some((b) => b.x + b.w > m.vw + 1)) sides.push('end')
+  const lost = m.links.filter((l) => !l.reached && !(l.offscreenY && m.scrolls) && !l.offscreenY)
+  if (sides.length || lost.length)
+    out.push({
+      kind: 'menu-off-screen',
+      id,
+      ...(sides.length ? { side: sides.join(', ') } : {}),
+      ...(lost.length ? { unreachable: lost.map((l) => l.text) } : {}),
+      box: m.panel,
+    })
+  let worst = null
+  for (const l of m.links) {
+    if (!l.fg || !l.bg) continue
+    const ratio = contrast(l.fg, l.bg)
+    if (ratio < MENU_CONTRAST && (!worst || ratio < worst.ratio)) worst = { ratio, l }
+  }
+  if (worst)
+    out.push({
+      kind: 'menu-low-contrast',
+      id,
+      text: worst.l.text,
+      ratio: Math.round(worst.ratio * 100) / 100,
+      need: MENU_CONTRAST,
+      fg: worst.l.fg,
+      bg: worst.l.bg,
+      box: m.panel,
+    })
+  return out
+}
+
+/**
+ * Empty space in a section is too large past this many of its body size and px (at 1440 px):
+ * `before` a heading (a text at least `HEADING`× the body: a designed break), `within` a run
+ * of content (a heading and what it heads, list items, a text and its picture). Calibrated
+ * on 20 random website templates and on website-jeonju-evening-verse-site-g6065, whose
+ * heading-to-cards and checklist-item gaps (16.8× and 7.7× an 18 px body) are too large.
+ */
+export const GAP = { within: { em: 7, px: 130 }, before: { em: 14, px: 240 } }
+export const HEADING = 1.25
+
+/**
+ * Empty vertical space inside a section (`sectionBlocks`): the blocks are swept top to bottom
+ * and each stretch no block covers across the whole section is a gap; `gap-too-large` when one
+ * exceeds `GAP` for its place, the body size being the section's median text size (at least
+ * 14 px). `text` names the blocks either side.
+ */
+export function gapFindings(sections, limits = GAP) {
+  const out = []
+  for (const s of sections) {
+    const blocks = [...s.blocks].sort((a, b) => a.y - b.y)
+    if (blocks.length < 2) continue
+    const sizes = blocks.filter((b) => b.fontSize > 0).map((b) => b.fontSize).sort((a, b) => a - b)
+    const body = Math.max(14, sizes.length ? sizes[Math.floor((sizes.length - 1) / 2)] : 16)
+    let bottom = blocks[0].y + blocks[0].h
+    let last = blocks[0]
+    for (const b of blocks.slice(1)) {
+      const gap = b.y - bottom
+      const { em, px } = b.fontSize >= HEADING * body ? limits.before : limits.within
+      if (gap > em * body && gap > px)
+        out.push({
+          kind: 'gap-too-large',
+          id: s.id,
+          text: `${last.id} → ${b.id}`,
+          gap: Math.round(gap),
+          body: Math.round(body * 10) / 10,
+          above: last.id,
+          below: b.id,
+          box: { x: 0, y: bottom, w: 1440, h: gap },
+        })
+      if (b.y + b.h > bottom) {
+        bottom = b.y + b.h
+        last = b
+      }
+    }
+  }
+  return out
+}

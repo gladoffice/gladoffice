@@ -6,7 +6,8 @@ import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { chromium, type Browser } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { idleFindings, scanPage, structureFindings } from '../tools/website-qa.mjs'
+import { gapChecks, idleFindings, menuChecks, scanPage, structureFindings } from '../tools/website-qa.mjs'
+import { gapFindings, menuFindings } from '../tools/website-qa-core.mjs'
 
 type Finding = { kind: string; id: string; width: number; scheme?: string; state?: string }
 
@@ -186,5 +187,63 @@ describe('website QA scan', () => {
       expect(kinds(f, 'idle-motion')).toEqual(['wobble'])
       expect(kinds(f, 'picture-box-moves')).toEqual(['photo'])
     }, 120_000)
+  })
+
+  describe('the collapsed nav\'s menu, opened (menu-off-screen, menu-low-contrast)', () => {
+    /** a bar with a menu button at its start whose panel hangs from the button's end */
+    const menu = (name: string, panel: string, link: string) =>
+      page(
+        name,
+        `.bar{display:flex;justify-content:flex-start;padding:10px 20px;background:#153e41}details{position:relative}summary{width:44px;height:44px;display:block;list-style:none;background:#eee}nav{position:absolute;${panel}}nav a{display:block;min-height:44px;padding:10px 20px;color:${link}}`,
+        '<div class="bar" data-el-id="bar"><details class="al-menu"><summary aria-label="Menu"></summary><nav><a href="#a">The festival</a><a href="#b">Plan your visit</a></nav></details></div>',
+      )
+
+    it('finds a menu panel past the window and links in the panel\'s own colour, in both schemes', async () => {
+      type M = { kind: string; width: number; scheme: string; side?: string; ratio?: number }
+      const f = (await menuChecks(browser, menu('menu-bad', 'right:0;top:48px;width:240px;background:#f3f6ee', '#f3f6ee'))) as M[]
+      const off = f.filter((x) => x.kind === 'menu-off-screen')
+      expect(off.map((x) => [x.width, x.scheme, x.side])).toEqual([
+        [390, 'light, dark', 'start'],
+        [320, 'light, dark', 'start'],
+      ])
+      const low = f.filter((x) => x.kind === 'menu-low-contrast')
+      expect(low.map((x) => x.width)).toEqual([390, 320])
+      expect(low[0]!.ratio).toBe(1)
+    }, 120_000)
+
+    it('passes a readable menu inside the window', async () => {
+      const f = await menuChecks(browser, menu('menu-good', 'left:0;top:48px;width:240px;background:#153e41', '#f3f6ee'))
+      expect(f).toEqual([])
+    }, 120_000)
+
+    it('judges an opened menu from its measurements', () => {
+      const link = (x: number, fg: string) => ({ text: 'A', box: { x, y: 60, w: 200, h: 44 }, fg, bg: '#ffffff', reached: x >= 0, offscreenY: false })
+      expect(menuFindings({ vw: 320, vh: 800, panel: { x: 100, y: 50, w: 200, h: 100 }, scrolls: false, id: 'n', links: [link(100, '#111111')] })).toEqual([])
+      const f = menuFindings({ vw: 320, vh: 800, panel: { x: 180, y: 50, w: 200, h: 100 }, scrolls: false, id: 'n', links: [link(180, '#dddddd')] })
+      expect(f.map((x: { kind: string }) => x.kind)).toEqual(['menu-off-screen', 'menu-low-contrast'])
+    })
+  })
+
+  describe('empty space in a section (gap-too-large)', () => {
+    it('finds a gap far larger than the type around it, and leaves a designed break before a heading', async () => {
+      const t = (id: string, px: number, mt: number) =>
+        `<div data-el-id="${id}" data-el-type="text" style="font-size:${px}px;margin-top:${mt}px">${id}</div>`
+      const url = page(
+        'gap',
+        '.al-page>section{padding:40px}',
+        '<div class="al-page" data-artboard-page><section data-el-id="s">' +
+          t('h', 40, 0) + t('step1', 18, 40) + t('step2', 18, 138) + t('body', 18, 20) + t('next', 30, 230) + t('more', 18, 20) +
+          '</section></div>',
+      )
+      const f = await gapChecks(browser, url)
+      expect(f.map((x) => x.text)).toEqual(['step1 → step2'])
+    }, 120_000)
+
+    it('measures gaps across the whole section: a tall block beside closes them', () => {
+      const b = (id: string, y: number, h: number, fontSize = 18) => ({ id, type: 'text', y, h, fontSize })
+      const s = { id: 's', y: 0, h: 2000, blocks: [b('a', 0, 20), b('c', 400, 20)] }
+      expect(gapFindings([s]).map((x: { gap: number }) => x.gap)).toEqual([380])
+      expect(gapFindings([{ ...s, blocks: [...s.blocks, b('side', 10, 380, 0)] }])).toEqual([])
+    })
   })
 })

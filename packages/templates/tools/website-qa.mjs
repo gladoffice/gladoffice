@@ -17,13 +17,16 @@
  * - D, structure (1280 px): SVGs CSS would draw, links smaller than their buttons, hovers off
  *   their link, nested interactive elements, links whose hover changes nothing;
  * - E, idle motion (1280 px, full motion): what still moves once the page has settled;
- * - F, right to left (1280 and 390 px): a text flush to a side of the window (`rtl-edge`).
+ * - F, right to left (1280 and 390 px): a text flush to a side of the window (`rtl-edge`);
+ * - G, the collapsed nav's menu opened (390 and 320 px, light and dark): a panel or link past
+ *   the window (`menu-off-screen`), links under 4.5:1 on the panel (`menu-low-contrast`);
+ * - H, spacing (1440 px): empty space in a section far larger than its type (`gap-too-large`).
  *
  * Writes `<out>/report.json`, `<out>/contact.html` (cropped screenshots per finding) and the
  * exported pages under `<out>/<id>/site/`.
  *
  *   node tools/website-qa.mjs <id…> [--ids file] [--out dir] [--workers 3] [--no-hover]
- *     [--no-structure] [--no-idle]
+ *     [--no-structure] [--no-idle] [--only static,hover,structure,idle,menu,gap]
  *
  * Set GLADOFFICE_RENDER_URL to a running render harness (packages/artboard dev/render.html);
  * without it one is started on a free port. Run it niced on a shared machine.
@@ -40,6 +43,8 @@ import {
   counts,
   deliberatePhone,
   effectsOf,
+  gapFindings,
+  menuFindings,
   inkOf,
   narrowFindings,
   rtlEdgeFindings,
@@ -52,8 +57,11 @@ import {
   hoverTargets,
   layoutOf,
   linkState,
+  menuPanel,
+  menuToggles,
   motionSample,
   restPoint,
+  sectionBlocks,
   settle,
   stateCheck,
   structureOf,
@@ -135,6 +143,10 @@ export async function scanPage(
     stats = {},
     structure = true,
     idle = true,
+    menu = true,
+    gap = true,
+    /** the static passes (320 px, light and dark, right to left) */
+    still = true,
   } = {},
 ) {
   const findings = []
@@ -157,7 +169,7 @@ export async function scanPage(
   const t0 = Date.now()
   const layouts = {}
   const images = {}
-  for (const [w, scheme] of STATIC) {
+  for (const [w, scheme] of still ? STATIC : []) {
     const ctx = await browser.newContext({
       viewport: { width: w, height: HEIGHT(w) },
       colorScheme: scheme,
@@ -242,13 +254,13 @@ export async function scanPage(
   }
   tick('staticSeconds', t0)
   const t1 = Date.now()
-  for (const f of narrowFindings(layouts[1280], layouts[390], layouts[320], deliberate)) {
+  for (const f of still ? narrowFindings(layouts[1280], layouts[390], layouts[320], deliberate) : []) {
     const pics = [{ src: save(images['320-light'], f.box, f.kind), label: '320 px' }]
     if (f.box1280)
       pics.push({ src: save(images['1280-light'], f.box1280, `${f.kind}-1280`), label: '1280 px' })
     add(f, 320, null, pics)
   }
-  for (const w of [1280, 390])
+  for (const w of still ? [1280, 390] : [])
     for (const f of rtlEdgeFindings(layouts[w]))
       add(f, w, null, [{ src: save(images[`${w}-light`], f.box, f.kind), label: `${w} px` }])
   if (hover)
@@ -349,6 +361,23 @@ export async function scanPage(
     const t3 = Date.now()
     for (const f of await idleFindings(browser, url)) add(f, 1280, 'light', [])
     tick('idleSeconds', t3)
+  }
+  if (menu) {
+    const t4 = Date.now()
+    for (const f of await menuChecks(browser, url, shots && ((png, tag) => {
+      const file = join(shots, `${label}-${++n}-${tag}.png`)
+      writeFileSync(file, png)
+      return file
+    }))) {
+      const { width, scheme, shot: src, ...rest } = f
+      add(rest, width, scheme, src ? [{ src, label: `${width} px ${scheme}, menu open` }] : [])
+    }
+    tick('menuSeconds', t4)
+  }
+  if (gap) {
+    const t5 = Date.now()
+    for (const f of await gapChecks(browser, url)) add(f, 1440, 'light', [])
+    tick('gapSeconds', t5)
   }
   // a focus finding that repeats the hover one is folded into it
   const hovered = new Map(
@@ -453,6 +482,87 @@ export async function idleFindings(browser, url, { settleMs = 8000, sampleMs = 3
   return out
 }
 
+/** the menu passes: width, scheme */
+const MENU = [
+  [390, 'light'],
+  [390, 'dark'],
+  [320, 'light'],
+  [320, 'dark'],
+]
+
+/**
+ * The collapsed nav's menus opened (docs/spec/quality.md, Website template QA scan, Menu):
+ * at 390 and 320 px in light and dark, each drawn menu button clicked and the open panel
+ * judged by `menuFindings`; a finding the two schemes share is listed once. `save(png, tag)`
+ * keeps a shot of the window with the menu open.
+ */
+export async function menuChecks(browser, url, save = null) {
+  const out = []
+  for (const [w, scheme] of MENU) {
+    const ctx = await browser.newContext({
+      viewport: { width: w, height: HEIGHT(w) },
+      colorScheme: scheme,
+      reducedMotion: 'reduce',
+      deviceScaleFactor: 1,
+    })
+    const page = await ctx.newPage()
+    page.on('pageerror', () => {})
+    await page.goto(url, { waitUntil: 'load', timeout: 120_000 })
+    await page.evaluate(() => document.fonts?.ready)
+    const toggles = await page.evaluate(menuToggles)
+    const all = page.locator('details.al-menu>summary,details.r-menu>summary')
+    for (const i of toggles) {
+      try {
+        await all.nth(i).click({ timeout: 5000 })
+      } catch {
+        out.push({ kind: 'menu-off-screen', id: null, why: 'button cannot be clicked', width: w, scheme })
+        continue
+      }
+      await wait(150)
+      const fs = menuFindings(await page.evaluate(menuPanel, i))
+      const shot = fs.length && save ? save(await page.screenshot({ type: 'png' }), fs[0].kind) : null
+      for (const f of fs) out.push({ ...f, width: w, scheme, ...(shot ? { shot } : {}) })
+      await page.evaluate((k) => {
+        const d = document.querySelectorAll('details.al-menu>summary,details.r-menu>summary')[k]?.parentElement
+        if (d) d.open = false
+      }, i)
+    }
+    await ctx.close()
+  }
+  // the same finding in light and dark is one
+  const seen = new Map()
+  return out.filter((f) => {
+    const k = `${f.kind}|${f.id}|${f.width}|${f.side ?? ''}`
+    const had = seen.get(k)
+    if (had && had.scheme !== f.scheme) {
+      had.scheme = 'light, dark'
+      return false
+    }
+    seen.set(k, f)
+    return true
+  })
+}
+
+/**
+ * Empty space in each section at 1440 px (docs/spec/quality.md, Website template QA scan,
+ * Spacing), judged by `gapFindings`.
+ */
+export async function gapChecks(browser, url) {
+  const ctx = await browser.newContext({
+    viewport: { width: 1440, height: 900 },
+    reducedMotion: 'reduce',
+    deviceScaleFactor: 1,
+  })
+  const page = await ctx.newPage()
+  page.on('pageerror', () => {})
+  await page.goto(url, { waitUntil: 'load', timeout: 120_000 })
+  await page.evaluate(() => document.fonts?.ready)
+  await wait(200)
+  const sections = await page.evaluate(sectionBlocks)
+  await ctx.close()
+  return gapFindings(sections)
+}
+
 /** the same finding on several pages (the export's own controls, a shared header) listed once */
 function onePerTemplate(findings) {
   const first = new Map()
@@ -526,9 +636,12 @@ async function main() {
   const idsFile = opt('--ids')
   const out = resolve(opt('--out', join(TEMPLATES_ROOT, '.render', 'website-qa')))
   const workers = Math.max(1, Number(opt('--workers', 1)))
-  const hover = !args.includes('--no-hover')
-  const structure = !args.includes('--no-structure')
-  const idle = !args.includes('--no-idle')
+  const hoverOff = args.includes('--no-hover')
+  const only = opt('--only')
+  const on = (k) => !only || only.split(',').includes(k)
+  const structure = !args.includes('--no-structure') && on('structure')
+  const idle = !args.includes('--no-idle') && on('idle')
+  const more = { structure, idle, menu: on('menu'), gap: on('gap'), still: on('static') }
   const ids = args
     .filter((a) => !a.startsWith('--'))
     .map((a) =>
@@ -539,7 +652,7 @@ async function main() {
     )
   if (idsFile) ids.push(...readFileSync(idsFile, 'utf8').split(/\s+/).filter(Boolean))
   if (!ids.length) {
-    console.error('usage: website-qa.mjs <id…> [--ids file] [--out dir] [--workers 3] [--no-hover] [--no-structure] [--no-idle]')
+    console.error('usage: website-qa.mjs <id…> [--ids file] [--out dir] [--workers 3] [--no-hover] [--no-structure] [--no-idle] [--only static,hover,structure,idle,menu,gap]')
     process.exit(2)
   }
   mkdirSync(out, { recursive: true })
@@ -574,7 +687,7 @@ async function main() {
         const id = queue.shift()
         let r
         try {
-          r = await scanTemplate(browser, harness, id, schemes[id], out, hover, { structure, idle })
+          r = await scanTemplate(browser, harness, id, schemes[id], out, !hoverOff && on('hover'), more)
         } catch (e) {
           r = { id, error: String(e?.message ?? e).slice(0, 500), findings: [] }
         }

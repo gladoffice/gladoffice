@@ -353,6 +353,22 @@ opens every page in headless Chromium:
   `end`): a padding or margin left on the side a left-to-right page has it
   (auto-layout.md, Right-to-left pages mirror every inline-direction spacing). Acceptance:
   `finds a text flush to a side of a right-to-left page (rtl-edge)`.
+- **Menu** (owner findings, 2026-11-03; auto-layout.md, Nav): at 390 and 320 px in light
+  and dark, each drawn collapsed-nav menu button is clicked and its open panel measured.
+  `menu-off-screen` when the panel or a link runs past a side of the window (`side`), or a
+  link's middle cannot be tapped (`unreachable`: clipped or covered); `menu-low-contrast` with
+  the worst link under 4.5:1 on the ground under it. A finding both schemes share is listed
+  once. Acceptance: `finds a menu panel past the window and links in the panel's own colour,
+  in both schemes`, `passes a readable menu inside the window`.
+- **Spacing** (1440 px light; owner, 2026-11-03): per top-level section, its texts, pictures
+  (not one as large as the section: its ground), links and buttons are swept top to bottom;
+  a stretch no block covers across the section is a gap. `gap-too-large` when a gap before a
+  heading (a text at least 1.25 × the section's median text size) exceeds 14 × that size and
+  240 px, or any other gap 7 × and 130 px. Calibrated on 20 random website templates and on
+  website-jeonju-evening-verse-site-g6065 (its heading-to-cards and checklist gaps, 16.8 ×
+  and 7.7 × an 18 px body, must be found). Acceptance: `finds a gap far larger than the type
+  around it, and leaves a designed break before a heading`.
+- `--only static,hover,structure,idle,menu,gap` runs only those groups (a quick pass).
 - **Fade to the page** (structure): `fade-reveals-page` lists a picture that covers its
   section (a frame nearly as wide as the window), fades with the scroll and has nothing
   painted behind it, in the section or up to the page.

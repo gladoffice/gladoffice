@@ -23,6 +23,43 @@ import {
 
 /** the variable of a role */
 const cssVar = (role: SchemeRole) => `--gc-${role}`
+/**
+ * `data-scheme-owner` of markup that already writes both schemes' colours itself (a
+ * collapsed nav's menu, flow.ts): left as it is.
+ */
+export const SCHEME_KEPT = 'gc-kept'
+
+/** a colour of the element `id` (null: the page) as the other scheme draws it */
+export type OtherColour = (id: string | null, ink: boolean, colour: string) => string
+
+/**
+ * The other set's colour of each element's colour as the export writes it (`SchemeVars`
+ * then the roles): unchanged for a `kept` element or a colour no role or pair names.
+ */
+export function otherColourOf(
+  scheme: ColorScheme,
+  pairs: ColourPairs,
+  kept: ReadonlySet<string>,
+  panels: ReadonlySet<string>,
+): OtherColour {
+  const other: SchemeName = shownSet(scheme) === 'light' ? 'dark' : 'light'
+  const roles = roleOfColour(scheme)
+  return (id, ink, colour) => {
+    const c = parseColor(colour)
+    if (!c || (id !== null && kept.has(id))) return colour
+    const key = formatColor({ ...c, a: 1 })
+    const kind: PaintKind = ink ? 'text' : id === null || panels.has(id) ? 'panel' : 'fill'
+    const own = pairs.get(id ?? '')
+    if (own)
+      for (const k of [kind, ...(['text', 'fill', 'panel'] as const).filter((k) => k !== kind)]) {
+        const to = own[k].get(key)
+        if (to) return to
+      }
+    const role = roles[kind].get(key)
+    return role ? scheme[other][role] : colour
+  }
+}
+
 /** where the visitor's choice is kept */
 export const SCHEME_KEY = 'gladoffice-color-scheme'
 
@@ -156,8 +193,9 @@ export function schemeMarkup(
   }
   const fillOf = (el: Element) => (panels.has(owner(el)) ? 'panel' : 'fill')
   const lookup = (el: Element) => vars?.lookup(owner(el) || null)
+  const left = (el: Element) => kept.has(owner(el)) || owner(el) === SCHEME_KEPT
   for (const style of Array.from(tpl.content.querySelectorAll('style')))
-    if (!kept.has(owner(style)))
+    if (!left(style))
       style.textContent = schemeCss(
         style.textContent ?? '',
         roles,
@@ -166,7 +204,7 @@ export function schemeMarkup(
         lookup(style),
       )
   for (const el of Array.from(tpl.content.querySelectorAll('*'))) {
-    if (kept.has(owner(el))) continue
+    if (left(el)) continue
     const fill = fillOf(el)
     const own = lookup(el)
     const style = el.getAttribute('style')
