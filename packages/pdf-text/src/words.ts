@@ -3,8 +3,8 @@
  * The words of a laid-out page (docs/spec/editors.md, Sheets, Formats and output): where
  * the browser put each word, its font, size and colour. The text read is then hidden, so
  * a picture of the page keeps everything else and `pdf.ts` draws the words over it as
- * real PDF text. Text no embeddable face can draw, rotated text and text in SVG stays in
- * the picture.
+ * real PDF text. Text no embeddable face can draw, rotated text and text in SVG or
+ * MathML stays in the picture.
  */
 import { bidiRuns, type Direction } from './shaping'
 
@@ -77,7 +77,8 @@ export async function readWords(
     const text = node.data
     if (!text) continue
     const element = node.parentElement
-    if (!element || element.closest('svg')) continue
+    // MathML lays a token out again once its text is wrapped: equations stay in the picture
+    if (!element || element.closest('svg, math')) continue
     const style = view.getComputedStyle(element)
     if (style.visibility !== 'visible' || !upright(element, page, view)) continue
     const color = rgba(style.color)

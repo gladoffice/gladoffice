@@ -16,7 +16,8 @@ import type { DocsHost, ExportedFile } from '../src/web/host'
 import * as fontkitModule from '@pdf-lib/fontkit'
 import { exportFonts } from '../src/web/pdf-export/export-fonts'
 import { NO_EXPORT_FONTS, faceChooser, type ExportFace } from '../src/web/pdf-export/faces'
-import { sheetPoints } from '../src/web/pdf-export/sheets'
+import { createHolder, sheetPoints } from '../src/web/pdf-export/sheets'
+import { ommlToMathML } from '@gladoffice/docx-engine'
 import { serveOwnOrigin, weightClass } from '../../../packages/fonts/tests/helpers'
 
 const fontkit =
@@ -225,6 +226,39 @@ describe('Docs PDF pages', () => {
     const a4 = sheetPoints(sheet(`${11906 / 15}px`, `${16838 / 15}px`))
     expect(a4.width).toBeCloseTo(595.3, 2)
     expect(a4.height).toBeCloseTo(841.9, 2)
+  })
+})
+
+describe('Docs PDF equations', () => {
+  it("the PDF copy hides the display equation's Edit button", () => {
+    const preview = document.body.appendChild(document.createElement('div'))
+    preview.className = 'pagination-preview'
+    const holder = createHolder(preview)
+    // its rules as the browser parses them (jsdom cannot match the pseudo-elements in them)
+    const rules = Array.from(holder.querySelector('style')!.sheet!.cssRules) as CSSStyleRule[]
+    const hiding = rules.filter((rule) =>
+      rule.selectorText
+        .split(',')
+        .some((part) => part.trim() === '.docs-pdf-copy .doc-formula-edit'),
+    )
+    expect(hiding.map((rule) => rule.style.getPropertyValue('display'))).toEqual(['none'])
+  })
+
+  it('a piecewise brace opens with a stretchy { and has no closing delimiter', () => {
+    // fixtures/docs/16-equations.docx: f(x) = { x, x >= 0 / -x, x < 0
+    const row = (text: string) => `<m:e><m:r><m:t>${text}</m:t></m:r></m:e>`
+    const mathml = ommlToMathML(
+      '<m:oMath xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math">' +
+        '<m:d><m:dPr><m:begChr m:val="{"/><m:endChr m:val=""/></m:dPr>' +
+        `<m:e><m:eqArr>${row('x,x≥0')}${row('−x,x<0')}</m:eqArr></m:e></m:d></m:oMath>`,
+    )
+    const math = new DOMParser().parseFromString(mathml, 'application/xml').documentElement
+    const fences = Array.from(math.getElementsByTagName('mo'), (mo) => [
+      mo.textContent,
+      mo.getAttribute('stretchy'),
+    ])
+    expect(fences.filter(([text]) => '{}()[]'.includes(text ?? 'x'))).toEqual([['{', 'true']])
+    expect(math.getElementsByTagName('mtr')).toHaveLength(2)
   })
 })
 
