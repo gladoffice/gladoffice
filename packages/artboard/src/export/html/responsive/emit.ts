@@ -4,6 +4,7 @@
 // canvases. Only CSS lays it out; nothing here runs in the exported page.
 import type { CanvasElement, Page } from '../../../types'
 import { isPlainColor } from '../../../text/runs'
+import { contrastRatio, parseColor } from '../../../utils/color'
 import { responsiveLayout, type Floater, type RBox, type RNode, type RPage } from '../../../layout/cut'
 
 /** px in inline styles become design units of the box they are in */
@@ -84,9 +85,10 @@ img[src=""]{visibility:hidden}
 .r-menu>summary i::before{position:absolute;top:-7px}
 .r-menu>summary i::after{position:absolute;top:7px}
 .r-menu>summary:focus-visible{outline:2px solid var(--menu-fg)}
-.r-menu nav{position:absolute;inset-inline-end:0;top:48px;min-width:220px;padding:8px 0;background:var(--menu-bg);box-shadow:0 12px 32px -12px rgba(0,0,0,.35);border-radius:10px}
-.r-menu nav a{display:block!important;padding:12px 20px;font-size:17px;color:var(--menu-fg)!important;text-decoration:none;font-family:var(--menu-font)}
+.r-menu nav{position:absolute;inset-inline-end:0;top:48px;box-sizing:border-box;width:max-content;min-width:min(220px,calc(100vw - 32px));max-width:calc(100vw - 32px);max-height:calc(100vh - 96px);max-height:calc(100dvh - 96px);overflow-y:auto;overscroll-behavior:contain;padding:8px 0;background:var(--menu-bg);box-shadow:0 12px 32px -12px rgba(0,0,0,.35);border-radius:10px}
+.r-menu nav a{display:flex!important;align-items:center;box-sizing:border-box;min-height:44px;padding:10px 20px;font-size:17px;line-height:1.3;overflow-wrap:anywhere;color:var(--menu-fg)!important;text-decoration:none;font-family:var(--menu-font)}
 .r-menu nav a[aria-current]{font-weight:700}
+.r-menu nav a:focus-visible{outline:2px solid var(--menu-fg);outline-offset:-4px}
 }
 @media (min-width:640px) and (max-width:1023.98px){
 .r-c.r-c4{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:calc(40 * var(--g));row-gap:calc(48 * var(--g))}
@@ -301,8 +303,11 @@ function menu(ctx: Ctx, page: Page, ids: string[], bg: string, label: string): H
   const first = links[0]!.e as Extract<CanvasElement, { type: 'text' }>
   const d = ctx.doc.createElement('details')
   d.className = 'r-menu'
+  // links under 4.5:1 on the panel take black or white
+  const fg = isPlainColor(first.color) && parseColor(first.color) ? first.color : '#111'
+  const readable = !parseColor(bg) || contrastRatio(fg, bg) >= 4.5
   setVars(d, {
-    '--menu-fg': isPlainColor(first.color) ? first.color : '#111',
+    '--menu-fg': readable ? fg : contrastRatio('#111111', bg) >= contrastRatio('#ffffff', bg) ? '#111111' : '#ffffff',
     '--menu-bg': bg,
     '--menu-font': first.fontFamily ? `'${first.fontFamily}', system-ui, sans-serif` : undefined,
   })

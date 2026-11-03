@@ -1,8 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 // The CSS export of auto layout (docs/spec/auto-layout.md, CSS export): the export's own
 // rendered page, its element nodes restyled as flexbox, absolute children by their
-// constraints, and one media block per breakpoint with what changes there. No script.
-import type { AutoLayout, CanvasElement, GroupElement, ImageElement, Page } from '../../types'
+// constraints, and one media block per breakpoint with what changes there. No script but
+// the menu's Esc (shells.ts).
+import type { AutoLayout, CanvasElement, ColorScheme, GroupElement, ImageElement, Page, SchemeName } from '../../types'
+import { contrastRatio, parseColor } from '../../utils/color'
+import { backdropOf, firstColour, placedElements, shownSet } from '../../utils/scheme'
+import { SCHEME_KEPT, type OtherColour } from './scheme'
 import { maskOutline } from '../../utils/mask'
 import { isPlainColor } from '../../text/runs'
 import {
@@ -26,7 +30,9 @@ export const FLOW_CSS = `
 html{overflow-x:hidden}
 .artboard-frame{width:100%}
 img[src=""]{visibility:hidden}
-.al-menu{display:none;position:relative;z-index:20}
+.al-menu{display:none;--menu-fg:var(--menu-fg-l,#111);--menu-bg:var(--menu-bg-l,#fff);--menu-ink:var(--menu-ink-l,var(--menu-fg))}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .al-menu{--menu-fg:var(--menu-fg-d,var(--menu-fg-l,#111));--menu-bg:var(--menu-bg-d,var(--menu-bg-l,#fff));--menu-ink:var(--menu-ink-d,var(--menu-ink-l,var(--menu-fg)))}}
+:root[data-theme="dark"] .al-menu{--menu-fg:var(--menu-fg-d,var(--menu-fg-l,#111));--menu-bg:var(--menu-bg-d,var(--menu-bg-l,#fff));--menu-ink:var(--menu-ink-d,var(--menu-ink-l,var(--menu-fg)))}
 .al-acc{display:none}
 .al-acc details{border-bottom:1px solid currentColor;padding:14px 0}
 .al-acc summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:12px}
@@ -53,14 +59,16 @@ html{scroll-padding-bottom:88px}
 .al-pin::after{content:'';display:block;height:var(--pin,0px)}
 .al-pinned{position:sticky!important;top:0!important}
 .al-stick{position:sticky!important;top:var(--stick,0px)!important;z-index:1}
-.al-menu>summary{list-style:none;cursor:pointer;width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:8px}
+.al-menu>summary{list-style:none;cursor:pointer;width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:8px;position:relative;z-index:20}
+.al-page [data-el-id]:has(details.al-menu[open]){z-index:40}
 .al-menu>summary::-webkit-details-marker{display:none}
-.al-menu>summary i,.al-menu>summary i::before,.al-menu>summary i::after{display:block;width:22px;height:2px;background:var(--menu-fg);position:relative;content:''}
+.al-menu>summary i,.al-menu>summary i::before,.al-menu>summary i::after{display:block;width:22px;height:2px;background:var(--menu-ink);position:relative;content:''}
 .al-menu>summary i::before{position:absolute;top:-7px}
 .al-menu>summary i::after{position:absolute;top:7px}
-.al-menu>summary:focus-visible{outline:2px solid var(--menu-fg)}
-.al-menu nav{position:absolute;inset-inline-end:0;top:48px;min-width:220px;padding:8px 0;background:var(--menu-bg,#fff);box-shadow:0 12px 32px -12px rgba(0,0,0,.35);border-radius:10px}
-.al-menu nav a{display:block;padding:12px 20px;font-size:17px;color:var(--menu-fg);text-decoration:none;font-family:var(--menu-font,inherit)}
+.al-menu>summary:focus-visible{outline:2px solid var(--menu-ink);outline-offset:2px}
+.al-menu nav{position:absolute;top:auto;inset-inline-start:auto;inset-inline-end:0;z-index:30;box-sizing:border-box;width:max-content;min-width:min(220px,calc(100vw - 32px));max-width:calc(100vw - 32px);max-height:calc(100vh - 96px);max-height:calc(100dvh - 96px);overflow-y:auto;overscroll-behavior:contain;margin-top:4px;padding:8px 0;background:var(--menu-bg);box-shadow:0 12px 32px -12px rgba(0,0,0,.35);border-radius:10px}
+.al-menu nav a{display:flex;align-items:center;box-sizing:border-box;min-height:44px;padding:10px 20px;font-size:17px;line-height:1.3;color:var(--menu-fg);text-decoration:none;overflow-wrap:anywhere;font-family:var(--menu-font,inherit)}
+.al-menu nav a:focus-visible{outline:2px solid var(--menu-fg);outline-offset:-4px}
 @media (max-width:1023.98px){
 .al-pin::after{display:none}
 .al-pinned,.al-stick{position:relative!important;top:auto!important}
@@ -334,6 +342,48 @@ interface FlowOptions {
   app?: boolean
   /** the menu button's label in the document's language */
   menu?: string
+  /** both colour schemes: the colours and each colour as the other set draws it */
+  scheme?: { colours: ColorScheme; other: OtherColour }
+}
+
+/** a menu's links need this contrast with its panel (WCAG AA, body text) */
+const MENU_CONTRAST = 4.5
+
+/** the ink of black and white that reads better on `bg` */
+const inkOn = (bg: string) => (contrastRatio('#111111', bg) >= contrastRatio('#ffffff', bg) ? '#111111' : '#ffffff')
+
+/**
+ * A collapsed nav's menu colours in each scheme (docs/spec/auto-layout.md, Nav): the panel is
+ * the ground the nav's links are drawn on (the shape under its first link, else the page's
+ * colour), the links keep their colour; a pair under 4.5:1 takes the scheme's text on its
+ * ground instead, else black or white on the panel. `ink` is the menu button's: the links'
+ * own colour, on the bar.
+ */
+function menuColours(
+  page: Page,
+  linkId: string | undefined,
+  scheme?: { colours: ColorScheme; other: OtherColour },
+): Record<SchemeName, { fg: string; bg: string; ink: string }> {
+  const placed = placedElements(page.elements)
+  const at = placed.findIndex((p) => p.el.id === linkId)
+  const link = at >= 0 ? placed[at]!.el : undefined
+  const fg = link?.type === 'text' && isPlainColor(link.color) && parseColor(link.color) ? link.color : '#111111'
+  const solid = (c: string) => !!c && isPlainColor(c) && (parseColor(c)?.a ?? 0) > 0.01
+  const under = at >= 0 ? backdropOf(placed, at) : null
+  const fill = under?.type === 'shape' ? firstColour(under.fill) : ''
+  const pageBg = solid(page.background as string) ? (page.background as string) : '#ffffff'
+  const [bg, bgId] = solid(fill) ? [fill, under!.id] : [pageBg, null]
+  const shown = scheme ? shownSet(scheme.colours) : 'light'
+  const pair = (set: SchemeName) => {
+    const same = set === shown || !scheme
+    const f = same ? fg : scheme!.other(linkId ?? null, true, fg)
+    const b = same ? bg : scheme!.other(bgId, false, bg)
+    if (contrastRatio(f, b) >= MENU_CONTRAST) return { fg: f, bg: b, ink: f }
+    const own = scheme?.colours[set]
+    if (own && contrastRatio(own.text, own.ground) >= MENU_CONTRAST) return { fg: own.text, bg: own.ground, ink: f }
+    return { fg: inkOn(b), bg: b, ink: f }
+  }
+  return { light: pair('light'), dark: pair('dark') }
 }
 
 /**
@@ -362,6 +412,15 @@ export function flowMarkup(
   const inner = (n: HTMLElement) =>
     Array.from(n.children).find((c) => c.tagName === 'DIV' && !c.hasAttribute('data-reflection') && !c.hasAttribute('data-el-id') && !c.hasAttribute('data-motion-part')) as HTMLElement | undefined
   let menus = 0
+  /** each element's group */
+  const parentOf = new Map<string, GroupElement>()
+  const parents = (els: CanvasElement[], up?: GroupElement) => {
+    for (const e of els) {
+      if (up) parentOf.set(e.id, up)
+      if (e.type === 'group') parents(e.children, e)
+    }
+  }
+  parents(page.elements)
 
   // the page: the root container
   const pages = BPS.map((bp) => effectivePage(page, bp))
@@ -607,7 +666,16 @@ export function flowMarkup(
             const first = firstText(g.children)
             const d = doc.createElement('details')
             d.className = 'al-menu'
-            d.style.setProperty('--menu-fg', first && isPlainColor(first.color) ? first.color : '#111')
+            // both schemes' colours written here: the scheme export leaves them
+            d.setAttribute('data-scheme-owner', SCHEME_KEPT)
+            const colours = menuColours(page, first?.id, opts.scheme)
+            for (const [set, k] of [['light', 'l'], ['dark', 'd']] as const) {
+              if (set === 'dark' && !opts.scheme) break
+              const c = colours[set]
+              d.style.setProperty(`--menu-fg-${k}`, c.fg)
+              d.style.setProperty(`--menu-bg-${k}`, c.bg)
+              d.style.setProperty(`--menu-ink-${k}`, c.ink)
+            }
             if (first?.fontFamily) d.style.setProperty('--menu-font', `'${first.fontFamily}', system-ui, sans-serif`)
             const s = doc.createElement('summary')
             s.setAttribute('aria-label', opts.menu ?? 'Menu')
@@ -628,6 +696,34 @@ export function flowMarkup(
             rules.push({ sel: `${sel}>.al-in`, decls: collapse.map((c) => (c ? { display: 'none' } : {})) as [Decls, Decls, Decls] })
             rules.push({ sel: `${sel}>.al-menu`, decls: collapse.map((c) => (c ? { display: 'block' } : {})) as [Decls, Decls, Decls] })
             rules.push({ sel, decls: collapse.map((c) => (c ? { display: 'flex', 'justify-content': 'flex-end', 'align-items': 'center', overflow: 'visible', 'min-height': '44px' } : {})) as [Decls, Decls, Decls] })
+            // the panel hangs from the nav's inline-end edge: the boxes between the button and
+            // the first group across the bar are not positioned there (none of them holds an
+            // absolute child), so that group's box is the panel's containing block
+            BPS.forEach((bp, i) => {
+              if (!collapse[i]) return
+              const flat = (x: CanvasElement) => {
+                const e = effectiveElement(x, bp)
+                return !e.layout?.absolute && e.layout?.pin !== 'stay'
+              }
+              // filling a row beside siblings is not across the bar
+              const spans = (x: CanvasElement) => {
+                const e = effectiveElement(x, bp)
+                const w = e.layout?.width ?? 'fixed'
+                const up = parentOf.get(x.id)
+                const row = up && ((effectiveElement(up, bp) as GroupElement).autoLayout ?? up.autoLayout)?.direction === 'row'
+                const alone = !up || up.children.filter((c) => c.id !== x.id && flat(c) && !c.hidden && !overrideAt(c.responsive, bp).hidden).length === 0
+                return (w === 'fill' && (!row || alone)) || (w === 'fixed' && e.width >= (bp === 'phone' ? 360 : 720))
+              }
+              const holdsAbsolute = (x: GroupElement) => x.children.some((c) => !c.hidden && !flat(c))
+              const at = (decls: Decls) => BPS.map((_, j) => (j === i ? decls : {})) as [Decls, Decls, Decls]
+              const chain: string[] = []
+              if (flat(g)) {
+                chain.push(sel)
+                for (let up = parentOf.get(g.id); up && flat(up) && !spans(up) && !holdsAbsolute(up) && parentOf.has(up.id); up = parentOf.get(up.id))
+                  chain.push(elSel(up.id), `${elSel(up.id)}>.al-in`)
+              }
+              for (const c of chain) rules.push({ sel: c, decls: at({ position: 'static' }) })
+            })
           }
         }
         visit(g.children, (bp) => (effectiveElement(g, bp) as GroupElement).autoLayout ?? g.autoLayout!, { w: g.width, h: g.height }, false, centred.has(g.id) ? { ...centred.get(g.id)!, by: half } : grows.has(g.id) ? { l: grows.get(g.id)!.edge === 'l', r: grows.get(g.id)!.edge === 'r', by: grownBy(g) } : undefined)

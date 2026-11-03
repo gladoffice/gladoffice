@@ -37,3 +37,12 @@ export const LINKS_SOURCE = `(${artboardLinks.toString()})();`
 
 /** does a page's markup need it */
 export const linksNeeded = (markup: string) => markup.includes('data-href=')
+
+/**
+ * Esc closes an open collapsed-nav menu (docs/spec/auto-layout.md, Nav) and gives the focus
+ * back to its button; the menu itself needs no script.
+ */
+export const MENU_SOURCE = `document.addEventListener('keydown',function(e){if(e.key!=='Escape')return;var m=document.querySelectorAll('details.al-menu[open],details.r-menu[open]');for(var i=0;i<m.length;i++){var d=m[i],f=d.contains(document.activeElement);d.open=false;if(f)d.querySelector('summary').focus()}});`
+
+/** markup with a collapsed-nav menu */
+export const menuNeeded = (markup: string) => /class="(al|r)-menu"/.test(markup)

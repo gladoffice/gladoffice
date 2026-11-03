@@ -661,13 +661,33 @@ designWidth), 1px)` for desktop display type and `breakpointSize/size px` below.
 - **Nav**: a group with `collapse` at a breakpoint is drawn there as
   `<details class="al-menu">` with a `<summary>` menu button (`aria-label`: "Menu" in the
   document's language) listing its link children; its own children are hidden at that
-  breakpoint. No script.
+  breakpoint. The menu needs no script; a few lines close an open
+  menu on Esc and return the focus to its button. Owner findings, 2026-11-03:
+  - *Colours*: the panel is the ground the nav's links are drawn on (the shape under its first
+    link, else the page's colour) and the links keep their colour; in each scheme a pair under
+    4.5:1 takes that scheme's text on its ground instead (no scheme: black or white on the
+    panel). The menu button keeps the links' own colour (it sits on the bar). Both schemes'
+    values are written on the menu (`--menu-fg-l/-d`, `--menu-bg-l/-d`, `--menu-ink-l/-d`) and
+    the scheme export leaves them (`data-scheme-owner="gc-kept"`).
+  - *Place*: the panel hangs from the nav's inline-end edge: the boxes between the button and
+    the first group across the bar (filled in a column or alone in its row, or fixed at least
+    360 px on a phone, 720 px on a tablet), none of them holding an absolute child, are not
+    positioned there, so that group's box is the panel's containing block; the button is
+    stacked over its neighbours and the boxes holding an open menu over what follows them; `top: auto` keeps it under the button. It is
+    at most the window less 2 × 16 px wide, scrolls on its own past the window's height
+    less 96 px, mirrors on a right-to-left page (logical insets), has 44 px rows and a
+    focus-visible outline.
 - **Motion**: Scroll motion, below.
 
 Acceptance (`export/html/flow.test.ts`): `an auto-layout group exports as flex`, `a fixed box
 in a column never outgrows its line less its side margins`,
 `fill exports as flex-grow`, `breakpoint overrides become media rules`, `a collapsed nav
-exports a details menu`, `pages without auto layout keep the fixed export`; e2e (one
+exports a details menu`, `the menu panel takes the ground its links are drawn on`, `menu
+links under 4.5:1 on the panel take the scheme's text on its ground, in both schemes`, `a menu
+without a scheme falls back to black or white on its panel`, `the menu panel hangs from the
+nav's inline-end edge and stays inside the window`, `a group filling a row beside the brand is
+not across the bar: the panel hangs from the row`, `Esc closes an open menu`, `pages
+without auto layout keep the fixed export`; e2e (one
 browser): `the exported page at 1440, 768 and 390 matches resolveLayout within 2 px`.
 
 Additional acceptance: `Korean flow text keeps words together with an overlong-word fallback`
