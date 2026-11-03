@@ -11,8 +11,8 @@ const PX_TO_PT = 0.5
 
 /**
  * Export document pages as a multi-page PDF (docs/spec/parity/slides-replacement.md, row
- * 36). Pictures and real PDF text alternate in paint order, including inside groups.
- * Text uses its own faces, subset (`@gladoffice/pdf-text`): selectable, searchable,
+ * 36). Covered text stays in the single page picture; uncovered text is drawn over it as
+ * real PDF text in the faces it uses, subset (`@gladoffice/pdf-text`): selectable, searchable,
  * sharp. The faces are the GladOffice fonts and granted device fonts (`sfntBytes`), the
  * metric-compatible faces of Office families and the Noto CJK fallback (fonts/pdf-faces.ts).
  * Text in a font with no bytes stays in the picture; `onMissingFonts` hears those families
@@ -31,12 +31,11 @@ export async function exportPdf(
   } = {},
 ): Promise<Blob> {
   // loaded only when someone exports
-  const [{ PDFDocument, PDFString }, text, { domToForeignObjectSvg, domToCanvas }] =
-    await Promise.all([
-      import('pdf-lib'),
-      import('@gladoffice/pdf-text'),
-      import('modern-screenshot'),
-    ])
+  const [{ PDFDocument, PDFString }, text, { domToForeignObjectSvg }] = await Promise.all([
+    import('pdf-lib'),
+    import('@gladoffice/pdf-text'),
+    import('modern-screenshot'),
+  ])
   const indexes = (opts.pageIndexes ?? doc.pages.map((_, i) => i)).filter(
     (i) => i >= 0 && i < doc.pages.length,
   )
@@ -52,56 +51,42 @@ export async function exportPdf(
   for (const i of indexes) {
     const page = doc.pages[i]!
     const [w, h] = [doc.width, pageHeight(doc, page)]
-    const { layers, links } = await withRenderedPage(
+    const { words, jpeg, links } = await withRenderedPage(
       page,
       w,
       h,
       async (node) => {
         const links = linkBoxes(page, node)
-        // The same DOM order as the canvas/PNG. Keep ancestor transforms and opacity
-        // while capturing runs of leaves, splitting before a shape that follows text.
-        const leaves = [
-          ...node.querySelectorAll<HTMLElement>('[data-el-type]:not([data-el-type="group"])'),
-        ]
-        for (const leaf of leaves) leaf.style.visibility = 'hidden'
-        const layers: {
-          image: Uint8Array | string
-          words: import('@gladoffice/pdf-text').Word[]
-        }[] = []
-        let run: HTMLElement[] = []
-        let hasText = false
-        const capture = async () => {
-          for (const leaf of run) leaf.style.removeProperty('visibility')
+        const leaves = Array.from(
+          node.querySelectorAll<HTMLElement>('[data-el-type]:not([data-el-type="group"])'),
+          (leaf) => ({ leaf, rect: leaf.getBoundingClientRect() }),
+        )
+        const covered = leaves.filter(
+          ({ leaf, rect }, index) =>
+            leaf.textContent?.trim() &&
+            leaves.some(
+              ({ rect: later }, i) =>
+                i > index &&
+                rect.left < later.right &&
+                rect.right > later.left &&
+                rect.top < later.bottom &&
+                rect.bottom > later.top,
+            ),
+        )
+        for (const { leaf } of covered) leaf.setAttribute('data-pdf-picture-text', '')
+        try {
           const words = await text.readWords(node, fonts.choose, load)
-          const font = await pictureFont(node)
-          const image = layers.length
-            ? (await domToCanvas(node, { font, scale: opts.scale ?? 2 })).toDataURL('image/png')
-            : await text.pagePicture(
-                node,
-                await domToForeignObjectSvg(node, { font }),
-                opts.scale ?? 2,
-              )
-          layers.push({ image, words })
-          for (const leaf of run) leaf.style.visibility = 'hidden'
-          // Only the first picture carries the page background; later pictures must
-          // retain transparency so a foreground shape can cover text partially.
-          node.style.background = 'transparent'
-          const background = node.querySelector<HTMLElement>('[data-bg-image]')
-          if (background) background.style.visibility = 'hidden'
-          run = []
-          hasText = false
+          const svg = await domToForeignObjectSvg(node, { font: await pictureFont(node) })
+          return { words, jpeg: await text.pagePicture(node, svg, opts.scale ?? 2), links }
+        } finally {
+          for (const { leaf } of covered) leaf.removeAttribute('data-pdf-picture-text')
         }
-        for (const leaf of leaves) {
-          if (hasText && leaf.dataset.elType !== 'text') await capture()
-          run.push(leaf)
-          hasText ||= !!leaf.textContent?.trim()
-        }
-        if (run.length || !layers.length) await capture()
-        return { layers, links }
       },
       i + 1,
     )
     const out = pdf.addPage([w * PX_TO_PT, h * PX_TO_PT])
+    const picture = await pdf.embedJpg(jpeg)
+    out.drawImage(picture, { x: 0, y: 0, width: w * PX_TO_PT, height: h * PX_TO_PT })
     for (const link of links) {
       const rect = [
         link.x * PX_TO_PT,
@@ -120,22 +105,17 @@ export async function exportPdf(
       )
       out.node.addAnnot(annot)
     }
-    drawn.push({ out, layers, w, h })
+    drawn.push({ out, words })
     opts.onProgress?.(++done, indexes.length)
   }
   // each face embedded once, cut to the characters of the whole document
   const faces = await text.embedFaces(
     pdf,
-    drawn.flatMap((d) => d.layers.flatMap((layer) => layer.words)),
+    drawn.flatMap((d) => d.words),
     load,
     text.subsetter(text.fetchSubsetWasm),
   )
-  for (const { out, layers, w, h } of drawn)
-    for (const [index, layer] of layers.entries()) {
-      const picture = await (index ? pdf.embedPng(layer.image) : pdf.embedJpg(layer.image))
-      out.drawImage(picture, { x: 0, y: 0, width: w * PX_TO_PT, height: h * PX_TO_PT })
-      await text.drawWords(out, layer.words, PX_TO_PT, faces)
-    }
+  for (const { out, words } of drawn) await text.drawWords(out, words, PX_TO_PT, faces)
   const bytes = await pdf.save()
   return new Blob([bytes as BlobPart], { type: 'application/pdf' })
 }

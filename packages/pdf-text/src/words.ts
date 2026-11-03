@@ -78,7 +78,7 @@ export async function readWords(
     if (!text) continue
     const element = node.parentElement
     // MathML lays a token out again once its text is wrapped: equations stay in the picture
-    if (!element || element.closest('svg, math')) continue
+    if (!element || element.closest('svg, math, [data-pdf-picture-text]')) continue
     const style = view.getComputedStyle(element)
     if (style.visibility !== 'visible' || !upright(element, page, view)) continue
     const color = rgba(style.color)
