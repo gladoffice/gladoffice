@@ -13,6 +13,7 @@ import {
   pageInScheme,
   roleOfColour,
   schemeColourMap,
+  schemePairs,
   schemeMap,
   setSchemeColour,
   swapPage,
@@ -409,6 +410,30 @@ describe('light and dark colours', () => {
     expect(hexToOklch(stops[1]!)[0]).toBeLessThan(0.5)
     const ink = (dark.elements[1] as TextElement).color
     for (const stop of stops) expect(contrastRatio(ink, stop)).toBeGreaterThanOrEqual(4.5)
+  })
+
+  it("a hover fill in the label's own colour keeps its readable colour apart from the ink", () => {
+    // a dark button with a pale label whose hover is the label's colour at 20 %; in dark the
+    // button turns mid-light and the label dark, while the pale tint stays: the export must
+    // not give the tint the ink's dark colour
+    const moyou: ColorScheme = {
+      light: { ground: '#e07a5f', surface: '#f3efe7', text: '#0f1a2a', muted: '#33507a', primary: '#0f1a2a', accent: '#0f1a2a', accent2: '#0f1a2a', line: '#0f1a2a' },
+      dark: { ground: '#24100b', surface: '#331e18', text: '#e5ecf5', muted: '#acb8cb', primary: '#7e8ca1', accent: '#7e8ca1', accent2: '#7e8ca1', line: '#45312b' },
+    }
+    const doc = sample()
+    const button = createShape({ id: 'button', fill: '#0f1a2a', x: 20, y: 20, width: 160, height: 48 })
+    const label = createText({ id: 'label', text: 'Book', color: '#f3efe7', fontSize: 16, x: 30, y: 30, width: 140, height: 28 })
+    label.animations = [{ effect: 'hover-fill', trigger: 'hover', duration: 160, delay: 0, order: 0, params: { color: '#f3efe733' } }] as TextElement['animations']
+    doc.pages[0]!.background = '#e07a5f'
+    doc.pages[0]!.elements = [button, label]
+    const shown = hoverReadable(doc.pages[0]!)
+    expect((shown.elements[1] as TextElement).animations![0]!.params!.color).toBe('#f3efe733')
+    const dark = pageInScheme(shown, moyou, 'dark')
+    const own = schemePairs(shown, dark).get('label')!
+    const ink = (dark.elements[1] as TextElement).color.toLowerCase()
+    const hover = ((dark.elements[1] as TextElement).animations![0]!.params!.color as string).slice(0, 7).toLowerCase()
+    expect(own.text.get('#f3efe7')).toBe(ink)
+    expect(own.fill.get('#f3efe7')).toBe(hover)
   })
 
   it('an opaque hover fill on a picture and an active nav chip read too', () => {

@@ -881,22 +881,28 @@ function pairColours(
   kind: PaintKind,
   out: Record<PaintKind, Map<string, string>>,
   stops = false,
+  motion = false,
 ) {
   if (typeof a === 'string' && typeof b === 'string') {
-    if (a === b || !colourLike(a)) return
+    // an effect's colour that stays is written too, so it never takes the ink's pair
+    if ((a === b && !motion) || !colourLike(a)) return
     const x = colorKey(a)
     const y = colorKey(b)
-    if (x && y && x !== y && !out[kind].has(x)) out[kind].set(x, y)
+    if (x && y && (x !== y || motion) && !out[kind].has(x)) out[kind].set(x, y)
     return
   }
   if (Array.isArray(a) && Array.isArray(b)) {
-    a.forEach((v, i) => pairColours(v, b[i], kind, out, stops))
+    a.forEach((v, i) => pairColours(v, b[i], kind, out, stops, motion))
     return
   }
-  if (a && b && typeof a === 'object' && typeof b === 'object' && a !== b)
+  if (a && b && typeof a === 'object' && typeof b === 'object' && (a !== b || motion))
     for (const [k, v] of Object.entries(a)) {
       if (SKIP.has(k) || k === 'children') continue
-      pairColours(v, (b as Record<string, unknown>)[k], kindAt(k, kind, stops), out, k === 'stops')
+      // an effect's colours (a hover fill's) are fills of their own: the same colour as the
+      // text's ink may take another colour there (hoverReadable)
+      const fx = motion || k === 'animation' || k === 'animations'
+      const at = fx ? 'fill' : kindAt(k, kind, stops)
+      pairColours(v, (b as Record<string, unknown>)[k], at, out, k === 'stops', fx)
     }
 }
 
