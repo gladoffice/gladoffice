@@ -21,7 +21,7 @@ after one cell changes passes the Office schema check
 - `09-lookup-functions.xlsx`: Lookup and conditional aggregation functions. VLOOKUP exact (FALSE) and approximate (TRUE) match; XLOOKUP with if-not-found text, match mode -1 (next smaller); INDEX/MATCH; LOOKUP, HLOOKUP, CHOOSE; SUMIFS, COUNTIFS (one and two criteria), AVERAGEIFS; IFERROR around a lookup, a deliberately missing code (#N/A cached); cross-sheet absolute ranges.
 - `10-text-date-functions.xlsx`: Text and date functions. TRIM, PROPER, UPPER, LOWER, LEN, LEFT, MID, RIGHT, VALUE; FIND, SEARCH, SUBSTITUTE, REPLACE, CONCAT, TEXTJOIN, REPT, EXACT, CHAR, CODE; TEXTBEFORE / TEXTAFTER (Excel 365); TEXT with number and date masks; DATE, YEAR/MONTH/DAY, EDATE, EOMONTH, DATEDIF, NETWORKDAYS, WORKDAY; WEEKDAY, WEEKNUM, ISOWEEKNUM, TIME, HOUR/MINUTE, DATEVALUE, YEARFRAC; volatile TODAY() with a cached value; formula text shown next to each result.
 - `11-cross-sheet-named-ranges.xlsx`: Cross-sheet references and named ranges. workbook-scoped names for a cell, a range and a constant (VAT_Rate, Rates, OrderEUR, GrowthFactor); sheet-scoped names (Orders!LocalNote, Summary!Target); formulas using names: SUM(OrderEUR), VLOOKUP(...,Rates,...), ROWS(Rates); quoted sheet name with a space ('Exchange Rates'!B3); cross-sheet VLOOKUP with absolute range and MAX over another sheet; summary sheet active (third sheet).
-- `12-dynamic-arrays-errors.xlsx`: Dynamic arrays, legacy array formulas and errors. SORT, FILTER (with if-empty), UNIQUE, SEQUENCE spills with cached spill values; spill reference F2# and LET; legacy CSE array formulas, single- and multi-cell; error values #DIV/0!, #N/A, #NAME?, #VALUE!, #REF!, #NUM!, #NULL! cached as t="e"; IFERROR, IFNA, ISERROR, ERROR.TYPE, NA(), error propagation; boolean results (TRUE/FALSE) from comparisons; ignored-errors setting.
+- `12-dynamic-arrays-errors.xlsx`: Dynamic arrays, legacy array formulas and errors. SORT, FILTER (with if-empty), UNIQUE, SEQUENCE spills with cached spill values; spill reference F2# (stored as _xlfn.ANCHORARRAY) and LET (names as _xlpm.); legacy CSE array formulas, single- and multi-cell; error values #DIV/0!, #N/A, #NAME?, #VALUE!, #REF!, #NUM!, #NULL! cached as t="e"; IFERROR, IFNA, ISERROR, ERROR.TYPE, NA(), error propagation; boolean results (TRUE/FALSE) from comparisons; ignored-errors setting.
 - `13-cf-cell-rules.xlsx`: Conditional formatting: cell rules. cell value >=, <, between, not between, == 0, < cell reference; top 3 items, bottom 20 percent; above average, one standard deviation below; duplicate and unique values; text contains / begins with; date greater than, time period "last week"; blanks; multiple overlapping rules on one range with fill/font/border formats.
 - `14-cf-scales-bars-icons.xlsx`: Conditional formatting: colour scales, data bars, icon sets, sparklines. 3-colour scale (blue-white-red) on a temperature grid; 2-colour scale on rainfall; data bars: gradient, solid with negative colour and middle axis, bar only with border; icon sets: 3 arrows, 3 traffic lights reversed, 5 ratings, 3 symbols with number thresholds; two rules on one range (data bar + icons); sparklines (x14 extension): line with markers/high/low, column, win/loss.
 - `15-cf-formula-rules.xlsx`: Conditional formatting: formula rules. whole-row rules with mixed references ($D2="Done", "Blocked"); stop-if-true on the first rule; overdue dates with AND(..<TODAY(), ..); zebra banding with MOD(ROW(),2); max-in-range border, COUNTIF-based highlights; calendar: out-of-month greyed, holidays from a list, weekends by WEEKDAY; rule priority across overlapping ranges.
@@ -59,27 +59,52 @@ the one large file.
 - `SUBTOTAL(101, [Price])` and other structured references in a totals row (17):
   GladOffice gives Excel's cached value; LibreOffice gives `#NAME?`.
 
-## Differs from LibreOffice: check in Excel
+## Checked in Excel
+
+Excel 2024 (16.0.17932, Windows, PDF export of every sheet, 2026-11-03) against GladOffice
+Sheets (first view and File › Export PDF of the active sheet, main at cffe502f01) and
+LibreOffice 26.2. Excel recalculates on open (`fullCalcOnLoad`), so its PDF shows its own
+values.
+
+- `12-dynamic-arrays-errors.xlsx`: Excel could not open the first version of this file
+  (no repair offered). It stored the spill reference and the LET name as typed
+  (`ROWS(F2#)`, `LET(avg,…)`); Excel's file form is `ROWS(_xlfn.ANCHORARRAY(F2))` and
+  `_xlfn.LET(_xlpm.avg,…,_xlpm.avg)`. Fixed 2026-11-03; the fixed file still has to be
+  opened in Excel once. GladOffice's save writes a typed `F2#`, LET name or `@` the same
+  invalid way, and its formula bar shows `ANCHORARRAY(F2)` and `_xlpm.avg`.
+- `17-tables.xlsx`: Excel shows `#NAME?` for `COUNTA(SalesTbl[#Data])/COLUMNS(SalesTbl)`
+  (K4): the file stores the bare table name, Excel's file form is `SalesTbl[]`.
+  GladOffice computes 24. The totals-row SUBTOTAL references give Excel's values, as in
+  GladOffice (LibreOffice: `#NAME?`).
+- `15-cf-formula-rules.xlsx`: Excel bands the even rows and highlights 'High' on rows 8,
+  9 and 14, as GladOffice does; LibreOffice highlights row 9 only.
+- `02-fonts-fills-borders.xlsx`: Excel grows the rows with larger fonts, draws whole-cell
+  superscript/subscript, double and accounting underlines. GladOffice does not.
+- `03-alignment-wrap-rotation.xlsx`: Excel repeats 'fill' text, wraps 'justify' and spreads
+  'distributed'. GladOffice does not.
+- `10-text-date-functions.xlsx`: Excel's YEARFRAC is 0.7562; GladOffice 0.7578.
+- `13-cf-cell-rules.xlsx`: Excel applies both aboveAverage rules; GladOffice none.
+- `16-data-validation.xlsx`: Excel lets the A6 note overflow into B6; GladOffice clips it.
+- `19-charts-column-bar.xlsx`: Excel draws the highlighted December bar red; GladOffice blue.
+- `20-charts-line-pie-scatter.xlsx`: Excel smooths the Online line and draws the scatter
+  trendline with equation and R²; GladOffice does neither (markers are now drawn).
+- `21-charts-combo-chartsheet.xlsx`: Excel prints the chartsheet as a page of its own.
+- `22-images-shapes.xlsx`: Excel draws the connector's arrowhead; GladOffice does not.
+- `27-cjk-rtl.xlsx`: Excel shows 12345 in Chinese financial numerals ([DBNum2]) and grows the title row.
+- `30-date-system-1904.xlsx`: Excel gives DATE(2026,11,3) = 44867, durations -1:00,
+  -1:15, -1:30 and 0:00; GladOffice 46329 and ########.
+- `06-views-freeze-split.xlsx`, `14-cf-scales-bars-icons.xlsx`,
+  `28-large-50k-rows.xlsx`: not checkable from a printout; the GladOffice notes below stand.
+
+## Differs from LibreOffice: GladOffice notes
 
 GladOffice Sheets (first view) against LibreOffice (each sheet exported as a page). Fonts
-such as Calibri are not installed, so compare layout, not glyphs.
+such as Calibri are not installed, so compare layout, not glyphs. Items settled in Excel
+are listed above.
 
-- `02-fonts-fills-borders.xlsx`: Rows with larger fonts (title 18 pt, Georgia 16, 20 pt line) keep the default row height, so the text is clipped; Excel and LibreOffice grow rows that have no custom height. Whole-cell superscript/subscript render as normal text; double and accounting underlines render as a single underline.
-- `03-alignment-wrap-rotation.xlsx`: Horizontal 'fill' shows the text once instead of repeating it across the cell; 'justify' does not wrap (one clipped line); 'distributed' is drawn left-aligned; vertical justify/distributed are drawn centred.
 - `06-views-freeze-split.xlsx`: The active sheet 'Freeze scrolled' opens at row 2 instead of the saved scroll position (pane topLeftCell A121).
-- `10-text-date-functions.xlsx`: YEARFRAC(start, end, 1) gives 0.7578; Excel and LibreOffice give 0.7562 - the end date's time of day is not truncated before counting days.
-- `12-dynamic-arrays-errors.xlsx`: The spill reference F2# evaluates to 10 here while LibreOffice shows Err:508 (LibreOffice limitation, ours plausible).
-- `13-cf-cell-rules.xlsx`: aboveAverage rules are not applied: English column (above average, bold + border) and Average column (below average by 1 std dev, red) show no formatting.
-- `15-cf-formula-rules.xlsx`: The banding rule MOD(ROW(),2)=0 (priority 5) is not drawn on any row; LibreOffice bands the even rows. Priority 'High' highlight on rows 8 and 14 differs from LibreOffice (only row 9) - check stopIfTrue handling in Excel.
-- `16-data-validation.xlsx`: The note in A6 is clipped at column A although B6 is empty (LibreOffice lets it overflow); possibly because A6 lies in a list-validation range.
-- `19-charts-column-bar.xlsx`: 'Bar, highlighted point': the per-point red fill (c:dPt) on December is ignored, all bars blue.
-- `20-charts-line-pie-scatter.xlsx`: Line chart: no markers and the Online series is not smoothed; scatter: the linear trendline with equation and R² is missing.
-- `21-charts-combo-chartsheet.xlsx`: The chartsheet opens as a grid sheet with the chart floating at A1, without its legend.
-- `22-images-shapes.xlsx`: The stretched picture (J8:K15, non-uniform scale) is drawn at its native aspect ratio, smaller and lower; the connector between Rectangle and Ellipse has no arrowhead.
-- `27-cjk-rtl.xlsx`: [DBNum2] Chinese financial numerals show 12345 instead of 壹万贰仟叁佰肆拾伍; the 16 pt title row is clipped (row height not grown).
+- `14-cf-scales-bars-icons.xlsx`: **GladOffice bug.** Opening logs page errors '[Engine]: cannot subscribe to rect changes when container is not set!' (the sheet still renders; colour scales, data bars, icon sets and sparklines look right).
 - `28-large-50k-rows.xlsx`: Opens in ~7.5 s, but the status bar says 'Formulas recalculated from your edits (18000 cells, engine fallback)' although nothing was edited.
-- `30-date-system-1904.xlsx`: **GladOffice bug.** 1904 date system: DATE(2026,11,3) returns the 1900-system serial 46329 instead of 44867, and negative durations (allowed in 1904 workbooks) show ######## instead of -1:00 / -1:15; 8:00-8:00 also shows ######## (tiny negative float).
-- `14-cf-scales-bars-icons.xlsx`: **GladOffice bug.** Opening logs 12 page errors '[Engine]: cannot subscribe to rect changes when container is not set!' (the sheet still renders; colour scales, data bars, icon sets and sparklines look right).
 
 ## Licence
 

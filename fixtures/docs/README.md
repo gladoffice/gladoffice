@@ -56,31 +56,56 @@ LibreOffice 26.2.
 - A numbered list level without `w:start` counts from 0 in Word, not 1.
 - An unstyled 5,000-paragraph document is 334 pages in Word, and 334 in GladOffice.
 
-## Differs from LibreOffice: check in Word
+## Checked in Word
 
-GladOffice Docs against LibreOffice 26.2 (PDF export, Carlito/Caladea in place of
-Calibri/Cambria, Noto CJK in place of the Chinese fonts). Which one Word matches is
-still to be checked.
+Word 2024 (16.0.17932, Windows, PDF export, 2026-11-03) against GladOffice Docs (File ›
+Export PDF, main at cffe502f01) and LibreOffice 26.2. Every file opens in Word without a
+repair prompt. Page counts match Word except 31.
 
-- `07-images-floating.docx`: Tight wrap: in ours the first text line beside the round logo runs across the top of the picture; LibreOffice wraps it like a square. The top-and-bottom picture also sits a little lower in ours.
-- `08-textboxes-shapes.docx`: The rounded callout (wedgeRoundRectCallout) has no pointer in ours (LibreOffice draws it). The VML text box has a border in ours and none in LibreOffice (VML draws a stroke by default, so Word probably shows one).
-- `09-sections-orientation.docx`: Title page with vertical alignment centre: ours centres it, LibreOffice leaves it at the top. Ours is probably right.
-- `10-columns.docx`: The three columns with separator lines break across columns differently, and the unequal-width section starts in a different place; LibreOffice balances the column text differently.
-- `12-footnotes-endnotes.docx`: Endnote numbers: ours 1, 2, 3; LibreOffice i, ii, iii (no endnotePr in the file).
-- `14-tracked-changes.docx`: Ours opens with markup hidden: deletions and the deleted table row are left out and insertions look like plain text, with change bars only. LibreOffice shows all markup.
-- `15-hyperlinks-bookmarks.docx`: A PAGEREF field stored without a cached result (written by the docx library) is empty in ours; LibreOffice works it out (page 2).
-- `16-equations.docx`: The piecewise brace (begChr '{', no end) looks like '(' in ours. The display equations get a light frame in ours (editor UI).
-- `18-paragraph-formatting.docx`: Distributed alignment: ours spreads the space between letters; LibreOffice spreads it between words.
-- `19-tabs-leaders.docx`: Bar tab: neither renderer draws the vertical bar line (Word does).
-- `21-page-borders-watermark.docx`: Section 2's page border: ours repeats section 1's blue double border at the page edge. It should be orange thick-thin, 4 pt from the text, as LibreOffice shows.
-- `22-chinese-typesetting.docx`: docGrid line pitch: each line takes one 312-twip grid line in ours and about two in LibreOffice (with Noto CJK in place of 宋体), so we get 2 pages and LibreOffice 3. Check which one Word matches.
-- `24-chinese-official-document.docx`: Lines per page: ours fits more on page 1 than LibreOffice. GB/T 9704 expects 22 lines a page; check in Word. Page 2 (附件 and 落款) is laid out differently.
-- `25-rtl-arabic-hebrew.docx`: The Arabic list formats (arabicAbjad, hindiNumbers) show as 1. 2. 3. in ours; LibreOffice shows أ. ب. ج. and Arabic-Indic digits.
-- `27-long-document.docx`: Running head (STYLEREF Heading 1) on pages 1-2: ours shows the cached 'Contents', LibreOffice shows '1 Introduction'. Check the later pages in Word too.
-- `29-content-controls-forms.docx`: Legacy FORMDROPDOWN (result index 1) is empty in ours; LibreOffice shows 'Engineering'.
-- `30-charts.docx`: Pie chart labels: ours puts the values inside the slices, LibreOffice outside (dLblPos outEnd). The bar chart axis maximum differs (60 against 70).
-- `31-newsletter-layout.docx`: The pull-quote shape, anchored in column 2 with top-and-bottom wrap, appears below the footer box in ours, and column 2 starts with a blank gap.
-- `32-page-numbering.docx`: Ours has 10 pages and LibreOffice's PDF 8: the odd-page section breaks add blank pages, which LibreOffice's PDF export leaves out. Check the page count and the chapter-page numbers (1-1, 2-1) in Word.
+Word agrees with GladOffice (LibreOffice differs):
+
+- `09-sections-orientation.docx`: the title page is centred vertically.
+- `12-footnotes-endnotes.docx`: endnotes are numbered i, ii, iii (GladOffice now does too).
+- `14-tracked-changes.docx`: Word's PDF export shows the final text without markup, as
+  GladOffice does; LibreOffice shows all markup.
+- `22-chinese-typesetting.docx`: 2 pages, one 312-twip grid line per text line.
+- `25-rtl-arabic-hebrew.docx`: `hindiNumbers` is drawn with Devanagari digits १ २ ३.
+- `32-page-numbering.docx`: 10 pages; the odd-page breaks add blank pages. Word ignores
+  `chapStyle` here and prints –1–, –2–, as GladOffice does.
+- `08-textboxes-shapes.docx`: the VML text box has a border.
+
+Word agrees with LibreOffice (GladOffice is wrong):
+
+- `07-images-floating.docx`: tight wrap round the logo wraps the first line like a square.
+- `08-textboxes-shapes.docx`: the rounded callout has its pointer; the VML text box is
+  taller, the next paragraph does not overlap it.
+- `10-columns.docx`: separator lines are drawn; the columns break as in LibreOffice.
+- `15-hyperlinks-bookmarks.docx`: the PAGEREF without a cached result shows 2.
+- `19-tabs-leaders.docx`: the bar tab draws its vertical line (LibreOffice does not either).
+- `21-page-borders-watermark.docx`: both pages have the cream page colour; section 2's
+  orange thick-thin border sits about half an inch outside the text.
+- `24-chinese-official-document.docx`: 13 body lines on page 1, as in LibreOffice; GladOffice
+  fits fewer. The attachment (fujian) line is spread over the grid.
+- `25-rtl-arabic-hebrew.docx`: `arabicAbjad` shows أ. ب. ج.
+- `27-long-document.docx`: the STYLEREF running head follows the chapters ("1 Introduction"
+  on pages 1-4, "12 Outlook" on page 38); GladOffice prints the cached "Contents" on every
+  page. 38 pages in all three.
+- `29-content-controls-forms.docx`: the FORMDROPDOWN shows "Engineering".
+- `30-charts.docx`: pie labels outside the slices; bar axis maximum 70.
+- `31-newsletter-layout.docx`: 2 pages; the floating picture has no text beside it and the
+  footer box goes to page 2 (LibreOffice: 1 page, also wrong).
+
+Word differs from both:
+
+- `16-equations.docx`: equations are drawn correctly. GladOffice's PDF export misplaces
+  radical signs and fraction bars and prints the editor's "Edit" label beside display
+  equations.
+- `18-paragraph-formatting.docx`: distributed alignment spreads the space between letters
+  (GladOffice and LibreOffice: between words).
+- `28-fields-captions.docx`: Word refreshes TIME and the table-of-figures page numbers when
+  it prints (Figure 1 on page 1); GladOffice prints the cached values.
+- `32-page-numbering.docx`: the blank pages added by odd-page breaks have no header or
+  footer; GladOffice prints a page number on them.
 
 ## Licence
 

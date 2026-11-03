@@ -32,20 +32,36 @@ Pillow 13.0.0 for the pictures. The video and audio in `11-media-video-audio.ppt
 ISO/IEC 29500 Transitional schema check (`tools/ooxml-validate`) and opens in
 LibreOffice.
 
-## Differs from LibreOffice: check in PowerPoint
+## Checked in PowerPoint
 
-GladOffice (Home, Open) against LibreOffice's PDF export. Fonts such as Calibri are not
-installed, so compare layout, not glyphs.
+PowerPoint 2024 (16.0.17932, Windows, PDF export, 2026-11-03) against GladOffice (Export ›
+PDF, main at cffe502f01) and LibreOffice 26.2. Slide counts match. PowerPoint confirms each
+item GladOffice draws differently from LibreOffice, so all of them are GladOffice bugs:
 
-- `01-masters-layouts.pptx`: Master body levels 2-3 use the level-1 square bullet instead of the master's orange en dash / small dot; in the Comparison layout the body text sits at the bottom of its placeholder (LibreOffice: top); Georgia titles are substituted with a sans font, LibreOffice uses a serif.
-- `02-text-autofit-columns-bullets.pptx`: Bullets: Wingdings check, en dash and hollow circle all become the level-1 arrow; numbering ignores per-paragraph schemes (alphaLcParenBoth, romanUcPeriod startAt 4, circleNumDbPlain) and counts on 1-9 in Arabic. Exact 14 pt line spacing and first-line indent are not applied; tab stops in the 'Item Qty Price' line are ignored; gradient text fill shows plain orange; bodyPr rot=90° is ignored.
-- `03-shapes-fills-lines.pptx`: Line widths are drawn ~1 px (all dash samples thin); oval line end, compound thick-thin line and dashed gradient outline are lost. The two straight/elbow connectors Order-Pick and Pick-Pack are missing, and the freeform curve is cut to one sine wave.
-- `04-tables.pptx`: Dashed inner borders are drawn solid/absent and the gradient cell fill is a flat pale yellow.
-- `05-charts.pptx`: **GladOffice bug.** Scatter: the second series (Rural routes) is plotted against the first series' x values (x axis 0-50 instead of 0-120); markers missing, lines drawn instead, no trendline. Doughnut with two series shows only one ring. Pie labels show raw values 0.38 instead of 'Retail; 38%' (numFmt 0% + category name ignored). Combo chart's secondary axis loses its % format; line chart dash style lost.
-- `06-smartart.pptx`: **GladOffice bug.** Both SmartArt diagrams draw their blocks without any text (labels and child bullets from the drawing part are missing).
-- `07-images-crop-rotate-mask.pptx`: Brightness +30 % / contrast -20 % (a:lum) is not applied.
-- `08-groups-zorder.pptx`: **GladOffice bug.** A horizontally flipped group (flipH on grpSpPr) is drawn unflipped.
-- `09-transitions-animations.pptx`: Text in the chevrons of the last slide is not shown (only 'er' of 'Deliver'), and the star's 'Grow' label is offset outside the shape; the circle's 'Zoom in (with)' is not centred.
+- `01-masters-layouts.pptx`: level 2-3 bullets are the master's orange en dash and small
+  dot; titles are Georgia (serif). The footer date field reads 2026-11-03 (GladOffice:
+  11/3/2026).
+- `02-text-autofit-columns-bullets.pptx`: the Wingdings check, en dash, hollow-circle and
+  picture bullets; alphaLcParenBoth, romanUcPeriod from IV and circled numbers; exact line
+  spacing, first-line indent and tab stops; gradient text with outline and shadow; the
+  bodyPr rot 90° text.
+- `03-shapes-fills-lines.pptx`: line widths, oval line end, compound and gradient outlines,
+  both connectors and the two-wave freeform. LibreOffice draws the pattern fills wrong.
+- `04-tables.pptx`: dashed inner borders, the diagonal line and the gradient fill.
+- `05-charts.pptx`: scatter x values per series (axis 0-150) with markers and trendline;
+  doughnut with two rings; pie labels "Retail, 38%" outside the slices; secondary axis in %;
+  line markers; column axis to 2,000; stacked-bar legend order On time, Late, Lost.
+- `06-smartart.pptx`: the labels and child bullets are drawn.
+- `07-images-crop-rotate-mask.pptx`: brightness/contrast (a:lum), soft edges and the
+  reflection are applied.
+- `08-groups-zorder.pptx`: the flipH group is flipped. Shape text is covered by later
+  shapes ('A (sent to back)', the band text under G1); GladOffice draws it on top.
+- `09-transitions-animations.pptx`: the chevron labels are shown; 'Grow' and 'Zoom in
+  (with)' are centred.
+- `11-media-video-audio.pptx`: the video keeps its 3 pt frame; no play button is printed
+  (GladOffice prints one on the video and the audio icon).
+- `12-cjk-rtl-4x3.pptx`: the mongolianVert text box is rotated and the Arabic list is
+  numbered أ. ب. (GladOffice and LibreOffice do neither).
 
 ## Licence
 
