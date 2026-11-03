@@ -57,6 +57,21 @@ export function hideText([on, t]) {
       n.classList.toggle('qa-hide', on)
 }
 
+/** hides (`on`) or shows again every fixed and sticky box: what the page scrolls under them */
+export function hidePinned(on) {
+  let s = document.getElementById('qa-pin-style')
+  if (!s) {
+    s = document.createElement('style')
+    s.id = 'qa-pin-style'
+    s.textContent = '.qa-pin-hide{visibility:hidden!important}'
+    document.head.appendChild(s)
+  }
+  for (const n of document.body.querySelectorAll('*')) {
+    const p = getComputedStyle(n).position
+    if (p === 'fixed' || p === 'sticky') n.classList.toggle('qa-pin-hide', on)
+  }
+}
+
 /**
  * The page's layout: viewport and scroll width, and for every element (`data-el-id`, the
  * export's clones left out) whether it is drawn, its box in page px, why it is not drawn,
@@ -179,6 +194,46 @@ export function layoutOf() {
     }
     return 'not drawn'
   }
+  /** inside a fixed or sticky box: it moves with the window, not with the page */
+  const pinned = (n) => {
+    for (let a = n; a && a !== document.body; a = a.parentElement) {
+      const p = getComputedStyle(a).position
+      if (p === 'fixed' || p === 'sticky') return true
+    }
+    return false
+  }
+  // the glyphs' ink: a line box spans the font's ascent and descent, the letters less (a
+  // display numeral's line box runs past a tight box its digits fit in)
+  const measure = document.createElement('canvas').getContext('2d')
+  const glyphBoxes = (nodes) => {
+    const out = []
+    for (const n of nodes) {
+      const cs = getComputedStyle(n.parentElement)
+      const r = document.createRange()
+      r.selectNodeContents(n)
+      const rects = [...r.getClientRects()].filter((b) => b.width > 0.5 && b.height > 0.5)
+      measure.font = cs.font || `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`
+      const t = cs.textTransform === 'uppercase' ? n.data.toUpperCase() : n.data
+      const m = measure.measureText(t.trim())
+      const fa = m.fontBoundingBoxAscent
+      const fd = m.fontBoundingBoxDescent
+      const ok =
+        cs.writingMode.startsWith('horizontal') && Number.isFinite(fa) && fa + fd > 0
+      for (const b of rects) {
+        if (out.length >= 80) break
+        const box = page(b)
+        // a line box of the measured font: its baseline is the ascent below its top
+        if (ok && Math.abs(b.height - (fa + fd)) <= 0.25 * b.height) {
+          const base = box.y + fa
+          const y = base - m.actualBoundingBoxAscent
+          box.h = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent
+          box.y = y
+        }
+        out.push(box)
+      }
+    }
+    return out
+  }
   const els = []
   const nodes = []
   for (const el of document.querySelectorAll('[data-el-id]')) {
@@ -196,6 +251,7 @@ export function layoutOf() {
       vis,
       link: el.matches('a[href]') || !!el.closest('a[href]'),
     }
+    if (pinned(el)) rec.pinned = true
     if (!vis) rec.why = whyHidden(el)
     const clip = clipOf(el)
     if (clip.scroller) rec.inScroller = true
@@ -224,8 +280,8 @@ export function layoutOf() {
         rec.inkShown = Math.round(shownShare(rec.ink, clip.box, clip.scroller) * 100) / 100
         // on screen as the page opens (a swipe row's later cards are not)
         rec.drawn = Math.round(shownShare(rec.ink, clip.paint, false) * 100) / 100
-        // clipped: its letters run past a clipping box by more than 3 px
-        const b = rec.ink.reduce(
+        // clipped: its letters' ink runs past a clipping box by more than 3 px
+        const b = glyphBoxes(tn).reduce(
           (a, r) => [
             Math.min(a[0], r.x),
             Math.min(a[1], r.y),
@@ -245,20 +301,15 @@ export function layoutOf() {
     nodes.push(el)
   }
   // covered: what is drawn on top of a text's letters or a picture (not counting things fixed
-  // to the viewport, which cover everything once)
+  // to the viewport, which cover everything once). An element in a fixed or sticky box is
+  // checked where it is drawn now, without scrolling: its page position holds at this scroll
+  // only.
   const paints = (n) => {
     if (n.matches('img,svg,video,canvas,picture') || n.closest('svg')) return true
     const cs = getComputedStyle(n)
     if (cs.visibility === 'hidden' || parseFloat(cs.opacity) < 0.05) return false
     if (alpha(cs.backgroundColor) > 0.1 || cs.backgroundImage !== 'none') return true
     for (const c of n.childNodes) if (c.nodeType === 3 && c.data.trim()) return true
-    return false
-  }
-  const pinned = (n) => {
-    for (let a = n; a && a !== document.body; a = a.parentElement) {
-      const p = getComputedStyle(a).position
-      if (p === 'fixed' || p === 'sticky') return true
-    }
     return false
   }
   const vh = innerHeight
@@ -281,14 +332,15 @@ export function layoutOf() {
     let by = null
     for (const [px, py] of pts) {
       if (px < 0 || px > vw) continue
-      scrollTo(0, Math.max(0, py - vh / 2))
+      if (e.pinned) scrollTo(sx, sy)
+      else scrollTo(0, Math.max(0, py - vh / 2))
       const x = px - scrollX
       const y = py - scrollY
       if (y < 0 || y > vh) continue
       n++
       for (const h of document.elementsFromPoint(x, y)) {
         if (h === el || el.contains(h) || h.contains(el)) break
-        if (h.closest(clones) || !paints(h) || pinned(h)) continue
+        if (h.closest(clones) || !paints(h) || (!e.pinned && pinned(h))) continue
         hit++
         by =
           h.getAttribute('data-el-id') ??
@@ -332,8 +384,17 @@ export function layoutOf() {
         '',
     })
   }
+  // the fixed and sticky boxes, outermost, where they are drawn at this scroll
+  const pins = []
+  for (const n of document.body.querySelectorAll('*')) {
+    const p = getComputedStyle(n).position
+    if ((p !== 'fixed' && p !== 'sticky') || pinned(n.parentElement)) continue
+    const r = page(n.getBoundingClientRect())
+    if (r.w >= 2 && r.h >= 2) pins.push(r)
+  }
   return {
     vw,
+    pins,
     dir: getComputedStyle(document.querySelector('.al-page') ?? document.body).direction,
     sw: Math.max(de.scrollWidth, document.body.scrollWidth),
     height: Math.max(de.scrollHeight, document.body.scrollHeight),
@@ -718,6 +779,12 @@ export function structureOf() {
       !!n.querySelector(':scope > div > svg, :scope > svg')
     )
   }
+  /** the links in `n`, itself included */
+  const linksIn = (n) => [...(n.matches(LINK) ? [n] : []), ...n.querySelectorAll(LINK)]
+  /** where the links in `n` lead */
+  const places = (n) => new Set(linksIn(n).map((a) => a.href ?? a.getAttribute('data-href')))
+  /** the width of the page (an app screen's artboard, else the window) */
+  const pageW = (n) => n.closest('[data-artboard-page]')?.getBoundingClientRect().width || innerWidth
   links.forEach((l, i) => {
     l.setAttribute('data-qa-l', String(i))
     if (!l.getAttribute('data-el-id')) return
@@ -741,8 +808,10 @@ export function structureOf() {
           break
         }
       }
-    // a button's size, not a section's or a card's
-    if (v && inside(v) && v.h <= 140 && v.w <= 720 && area(lb) < 0.6 * area(v))
+    // a button's size, not a section's or a card's; a bar holding other links (a tab bar, a
+    // header) or as wide as the page is no link's button
+    const bar = linksIn(p).some((o) => o !== l && !l.contains(o) && !o.contains(l)) || v?.w >= 0.9 * pageW(p)
+    if (v && !bar && inside(v) && v.h <= 140 && v.w <= 720 && area(lb) < 0.6 * area(v))
       out.push({ kind: 'link-smaller-than-button', id, share: Math.round((area(lb) / area(v)) * 100) / 100, box: v })
   })
 
@@ -760,9 +829,19 @@ export function structureOf() {
         if (link) {
           // a card's stretched link answers for the whole card
           const scope = link.classList.contains('gl-stretch') ? link.closest('[data-gl-card]') : link
+          // a row or card moved as a whole by its one link's hover is fine, and so is a part
+          // of a frame with one destination whose hover the export moved onto that link
+          const frame = (m) => {
+            let a = m.parentElement
+            while (a && !a.contains(link)) a = a.parentElement
+            return a && a !== document.body && !a.matches('[data-artboard-page]') ? a : null
+          }
+          const own = (m) =>
+            (m.contains(link) && places(m).size === 1) ||
+            (link.getAttribute('data-el-id') !== s.id && places(frame(m) ?? document.body).size === 1)
           // a press (pointer down only) may press the box holding its link (a row, a button)
           const press = s.effect === 'tap-press'
-          if (moved.some((m) => !scope.contains(m) && !(press && m.contains(link)))) why = 'moves-outside-link'
+          if (moved.some((m) => !scope.contains(m) && !own(m) && !(press && m.contains(link)))) why = 'moves-outside-link'
         } else {
           const nb = box(n)
           const near = links.find((l) => {
@@ -845,21 +924,43 @@ export function structureOf() {
 
   // a card (a frame of a picture and texts, a card's size) whose links all lead to one place
   // that answers on less than 60 % of it
-  for (const c of document.querySelectorAll('[data-el-type="group"]')) {
-    if (c.closest(LINK) || c.closest('.al-cta-bar,.al-menu,.al-acc') || !shown(c)) continue
+  // a button: a link painted, holding its painted plate, or set alone on a button-sized plate
+  const button = (a) => {
+    if (paints(a)) return true
+    const ab = box(a)
+    const plate = (n) => {
+      const nb = box(n)
+      return paints(n) && nb.h <= 140 && nb.w <= 720 && overlap(nb, ab) >= 0.8 * Math.min(area(nb), area(ab))
+    }
+    if ([...a.querySelectorAll('[data-el-id]')].some(plate)) return true
+    const p = a.parentElement?.closest('[data-el-id]')
+    return !!p && plate(p) && linksIn(p).length === 1
+  }
+  const pictured = (g) => [...g.querySelectorAll('[data-el-type="image"]')].some((p) => shown(p) && box(p).h >= 80)
+  /** a frame of a card's size with a picture and texts whose text links all lead to one place */
+  const card = (c) => {
+    if (c.closest(LINK) || c.closest('.al-cta-bar,.al-menu,.al-acc') || !shown(c)) return null
     const cb = box(c)
-    if (cb.w > 720 || cb.h > 900 || cb.w < 80 || cb.h < 80) continue
-    const pics = [...c.querySelectorAll('[data-el-type="image"]')].filter((p) => shown(p) && box(p).h >= 80)
-    if (!pics.length || !c.querySelector('[data-el-type="text"]')) continue
-    const dest = [...c.querySelectorAll('a[href]')].filter((a) => !a.hasAttribute('data-run') && !paints(a) && shown(a))
-    if (!dest.length || new Set(dest.map((a) => a.href)).size !== 1) continue
+    if (cb.w > 720 || cb.h > 900 || cb.w < 80 || cb.h < 80) return null
+    if (!pictured(c) || !c.querySelector('[data-el-type="text"]')) return null
+    // buttons left out: a section with only a call to action is no card
+    const dest = [...c.querySelectorAll('a[href]')].filter((a) => !a.hasAttribute('data-run') && shown(a) && !button(a))
+    if (!dest.length || new Set(dest.map((a) => a.href)).size !== 1) return null
+    // a frame holding several cards (each with its picture and link) is a collection
+    if (c.querySelector('[data-gl-card]')) return null
+    const both = (g) => pictured(g) && !!g.querySelector('a[href]')
+    const groups = [...c.querySelectorAll('[data-el-type="group"]')].filter(both)
+    const least = groups.filter((g) => !groups.some((o) => o !== g && g.contains(o)))
+    if (least.length > 1) return null
+    return dest
+  }
+  for (const c of document.querySelectorAll('[data-el-type="group"]')) {
+    const dest = card(c)
+    if (!dest) continue
     // only the outermost such frame
     const outer = c.parentElement?.closest('[data-el-type="group"]')
-    if (outer && !outer.closest(LINK)) {
-      const od = [...outer.querySelectorAll('a[href]')].filter((a) => !a.hasAttribute('data-run') && !paints(a) && shown(a))
-      const ob = box(outer)
-      if (ob.w <= 720 && ob.h <= 900 && od.length && new Set(od.map((a) => a.href)).size === 1) continue
-    }
+    if (outer && card(outer)) continue
+    const cb = box(c)
     c.scrollIntoView({ block: 'center' })
     const href = dest[0].href
     let hit = 0

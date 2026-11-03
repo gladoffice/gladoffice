@@ -134,9 +134,12 @@ export function narrowFindings(l1280, l390, l320, deliberate = new Map()) {
     if (!x || !y || !shown(x, l1280.vw) || !shown(y, l1280.vw)) return 0
     return sharedArea(x.ink ?? [x], y.ink ?? [y])
   }
+  // a fixed or sticky box moves with the window: its page position holds at one scroll only
+  const apart = (a, b) => !!a.pinned !== !!b.pinned
   for (let i = 0; i < texts.length; i++)
     for (let j = i + 1; j < texts.length; j++) {
       const [a, b] = [texts[i], texts[j]]
+      if (apart(a, b)) continue
       const s = sharedArea(a.ink, b.ink)
       const small = Math.min(area(a.ink), area(b.ink))
       if (s > 0.08 * small && s > 12 && before(a, b) < 0.02 * small)
@@ -151,7 +154,7 @@ export function narrowFindings(l1280, l390, l320, deliberate = new Map()) {
     }
   for (const t of texts)
     for (const pic of pics) {
-      if (pic.inside?.includes(t.id) || t.inside?.includes(pic.id)) continue
+      if (pic.inside?.includes(t.id) || t.inside?.includes(pic.id) || apart(t, pic)) continue
       const s = sharedArea(t.ink, [pic])
       const ink = area(t.ink)
       if (s > 0.15 * ink && before(t, pic) < 0.02 * ink)

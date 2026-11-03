@@ -309,9 +309,14 @@ opens every page in headless Chromium:
   1280 px and missing at 320 px (not drawn, zero size, off screen, clipped, more than half
   covered), `lost-at-320` when they still show at 390 px, `lost-deliberate` (listed, not
   counted) when the template hides them at phone width or moves them into a menu or an
-  accordion; text clipped by a box; text over text or over a picture where it was not at
+  accordion; text clipped by a box (its glyphs' ink, from the font's measured ascent and
+  descent, past the box by more than 3 px, so a display numeral whose line box is taller
+  than its box is not clipped); text over text or over a picture where it was not at
   1280 px; text under 12 px; tap targets under 44 px (`aa: false` also under 24 px; links
-  inside a line of text are exempt). A swipe row's cards count as shown.
+  inside a line of text are exempt). A swipe row's cards count as shown. Fixed and sticky
+  boxes (a bottom tab bar) move with the window: an element inside one is checked for cover
+  where it is drawn at the opening scroll, without scrolling, and is never compared with a
+  page element for overlap (owner decision, 2026-11-03; scan 3's false positives).
 - **Hover and focus** of every link and button (1280 px light and dark, 390 px light; focus
   at 1280 px light): a screenshot of the target and its texts at rest and in the state, each
   with and without the texts (`color: transparent`); the difference is the text's ink.
@@ -323,17 +328,21 @@ opens every page in headless Chromium:
   the mean colour drawn behind its letters (full-page shots with and without text, so
   textures and pictures count, as the critic's `tileColour` does); `low-contrast` under 4.5:1
   (3:1 for large text), `same-colour` under 1.5:1; `dark-unchanged` when the dark scheme
-  leaves the page as it is.
+  leaves the page as it is. A text under a fixed or sticky box in the full-page shot (the
+  tab bar over the first screen's button) is measured on shots with those boxes hidden: the
+  page scrolls it out from under them.
 
 - **Structure** (1280 px light; owner decision, 2026-11-02; docs/spec/editors.md, Semantic
   boxes and links): `svg-simple-shape` (an element's SVG that draws only a rectangle, a
   rounded rectangle, a circle or ellipse, or one straight line, solid: CSS draws it);
   `link-smaller-than-button` (a link whose box is under 60 % of the button drawn around it:
-  its parent element painted as a button, or a sibling shape covering that parent);
+  its parent element painted as a button, or a sibling shape covering that parent; a parent
+  holding other links, a tab bar or a header, or as wide as the page is no button);
   `hover-off-link` (a hover effect of the page's timeline that listens on an element outside
   every link while that element holds a link or half its box is a link's, or that moves
-  something outside the link it listens on; a press, `tap-press`, may press the box that holds
-  its link); `nested-interactive` (a link, button or
+  something outside the link it listens on; a row or card moved as a whole by its one link,
+  and a part of a frame with one destination whose hover the export moved onto that link,
+  pass, owner decision 2026-11-03; a press, `tap-press`, may press the box that holds its link); `nested-interactive` (a link, button or
   `[role=link]`/`[tabindex]` element inside another); `link-without-hover` (a link, a run link
   inside a text included, whose own and descendants' computed style, pseudo-elements and the parts its hover moves are the same
   with the pointer on it as at rest); `button-label-off-centre` (a painted link or button up
@@ -341,7 +350,9 @@ opens every page in headless Chromium:
   down, or across when the text is centred); `button-without-link` (a `<button>` the export
   wrote for a button with no link: listed, not counted); `card-partly-linked` (a frame of a
   card's size with a picture and texts whose links all lead to one place, and that place
-  answers on less than 60 % of the card: sampled on a 10 × 10 grid).
+  answers on less than 60 % of the card: sampled on a 10 × 10 grid; button links do not
+  count, so a section whose only link is its call to action is no card, and a frame holding
+  several cards, each with its picture and link, is a collection, its cards judged one by one).
 - **Idle motion** (1280 px light, full motion; owner decision, 2026-11-02): the page is
   scrolled through and back, entrances get up to 8 s to run out, then every element's box,
   transform and opacity are sampled six times over 3 s; `idle-motion` lists what still moves

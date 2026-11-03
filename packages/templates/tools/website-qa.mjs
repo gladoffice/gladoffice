@@ -49,11 +49,13 @@ import {
   inkOf,
   narrowFindings,
   rtlEdgeFindings,
+  sharedArea,
   shown,
   stateFindings,
   unionBox,
 } from './website-qa-core.mjs'
 import {
+  hidePinned,
   hideText,
   hoverTargets,
   layoutOf,
@@ -189,10 +191,23 @@ export async function scanPage(
       await page.evaluate(hideText, [true])
       await wait(30)
       const hid = await shot(page, lay.height)
+      // a text under a fixed or sticky box in the full-page shot (a tab bar over the first
+      // screen's button) is seen once the page scrolls: measured with those boxes hidden
+      const under = (e) => !e.pinned && sharedArea(e.ink, lay.pins) > 0
+      let unpinned = null
+      if (lay.els.some((e) => e.type === 'text' && e.ink?.length && under(e))) {
+        await page.evaluate(hidePinned, true)
+        const h = await shot(page, lay.height)
+        await page.evaluate(hideText, [false])
+        await wait(30)
+        unpinned = [await shot(page, lay.height), h]
+        await page.evaluate(hidePinned, false)
+      }
       for (const e of lay.els) {
         if (e.type !== 'text' || !shown(e, lay.vw) || !e.ink?.length || (e.drawn ?? 1) < 0.9)
           continue
-        const f = contrastFinding(e, inkOf(vis, hid, e.ink))
+        const [v, h] = unpinned && under(e) ? unpinned : [vis, hid]
+        const f = contrastFinding(e, inkOf(v, h, e.ink))
         if (f)
           add(
             {

@@ -14,7 +14,7 @@ import {
   scanPage,
   structureFindings,
 } from '../tools/website-qa.mjs'
-import { gapFindings, menuFindings } from '../tools/website-qa-core.mjs'
+import { gapFindings, menuFindings, narrowFindings } from '../tools/website-qa-core.mjs'
 
 type Finding = { kind: string; id: string; width: number; scheme?: string; state?: string }
 
@@ -96,6 +96,61 @@ describe('website QA scan', () => {
     expect(f.find((x) => x.id === 'deco-pic')?.kind).toBe('lost-deliberate')
   }, 120_000)
 
+  it('measures a sticky tab bar where it is drawn: no cover, overlap or contrast findings from the bar over the first screen', async () => {
+    // an app screen: the button sits where the bar is drawn on the first screen (800 px tall
+    // at 390 and 320 px), the bar is stuck to the window's bottom; one bar label is dim (real)
+    const url = page(
+      'pinned',
+      '.top{height:660px}.cta{display:block;padding:12px 20px;background:#fff;color:#111;font-size:20px}.rest{height:900px}' +
+        'nav{position:sticky;bottom:0;display:flex;height:64px;background:#111}nav a{flex:1;padding:20px 0;text-align:center;color:#fff;font-size:16px}nav a.dim{color:#555}',
+      '<section class="top"></section><a href="#go" class="cta" data-el-id="cta" data-el-type="text"><span>Book your table now</span></a><div class="rest"></div>' +
+        '<nav><a href="#1" data-el-id="tab-home" data-el-type="text"><span>Home</span></a><a href="#2" data-el-id="tab-menu" data-el-type="text"><span>Menu</span></a><a href="#3" class="dim" data-el-id="tab-dim" data-el-type="text"><span>Saved</span></a></nav>',
+    )
+    const f = await scan(url, { hover: false, structure: false, idle: false, menu: false, gap: false })
+    const fake = f.filter(
+      (x) =>
+        /^(lost|lost-at-320|overlap-text|overlap-picture|same-colour|low-contrast)$/.test(x.kind) &&
+        x.id !== 'tab-dim',
+    )
+    expect(fake).toEqual([])
+    // the bar's own dim label stays a finding
+    expect(f.some((x) => x.id === 'tab-dim' && x.kind === 'low-contrast')).toBe(true)
+  }, 120_000)
+
+  it('never compares a fixed or sticky box with the page for overlap', () => {
+    const t = (id: string, y: number, pinned = false) => ({
+      id,
+      type: 'text',
+      vis: true,
+      x: 0,
+      y,
+      w: 200,
+      h: 30,
+      ink: [{ x: 0, y, w: 200, h: 30 }],
+      fontSize: 16,
+      ...(pinned ? { pinned: true } : {}),
+    })
+    const lay = (vw: number, els: object[]) => ({ vw, sw: vw, els, targets: [] })
+    const wide = lay(1280, [t('cta', 100), t('tab', 800, true), t('a', 200), t('b', 300)])
+    const narrow = lay(320, [t('cta', 740), t('tab', 740, true), t('a', 400), t('b', 410)])
+    const f = narrowFindings(wide, lay(390, narrow.els), narrow)
+    expect(f.filter((x: { kind: string }) => x.kind === 'overlap-text').map((x: { id: string }) => x.id)).toEqual(['a'])
+  })
+
+  it('judges clipping by the glyphs: a display numeral whose line box overflows is whole, a cut one is not', async () => {
+    const url = page(
+      'numeral',
+      '.n{font:700 72px/0.75 sans-serif}@media (max-width:400px){.row{overflow:hidden;height:54px}.cut{overflow:hidden;height:30px}.side{overflow:hidden;width:40px}}',
+      '<section><div class="row"><div class="n" data-el-id="num-whole" data-el-type="text"><span>12</span></div></div>' +
+        '<div class="cut"><div class="n" data-el-id="num-cut" data-el-type="text"><span>12</span></div></div>' +
+        '<div class="side"><div class="n" data-el-id="num-side" data-el-type="text"><span>12</span></div></div></section>',
+    )
+    const f = (await scan(url, { hover: false, structure: false, idle: false, menu: false, gap: false })).filter(
+      (x) => x.kind === 'text-clipped',
+    )
+    expect(f.map((x) => x.id).sort()).toEqual(['num-cut', 'num-side'])
+  }, 120_000)
+
   describe('structure and idle motion (docs/spec/quality.md, Structure, Idle motion)', () => {
     const kinds = (fs: { kind: string; id: string | null }[], kind: string) =>
       fs.filter((f) => f.kind === kind).map((f) => f.id)
@@ -168,6 +223,51 @@ describe('website QA scan', () => {
       )
       const f = await structureFindings(browser, url)
       expect(kinds(f, 'card-partly-linked')).toEqual(['title-only'])
+    }, 120_000)
+
+    it('takes no tab bar or page-wide header for a button of its links', async () => {
+      const tab = (id: string) =>
+        `<a data-el-id="${id}" data-el-type="text" href="#${id}" style="display:block;width:80px;padding:20px 0;color:#fff;text-align:center">${id}</a>`
+      const url = page(
+        'bars',
+        'a:hover{text-decoration:underline}',
+        `<section><div data-el-id="tabs" data-el-type="group" style="display:flex;justify-content:space-around;width:480px;height:64px;background:#123">${tab('home')}${tab('shop')}${tab('saved')}${tab('me')}</div>` +
+          '<div data-el-id="header" data-el-type="group" style="height:88px;background:#123"><a data-el-id="brand" data-el-type="text" href="#top" style="display:inline-block;color:#fff">Brand</a></div></section>',
+      )
+      const f = await structureFindings(browser, url)
+      expect(kinds(f, 'link-smaller-than-button')).toEqual([])
+    }, 120_000)
+
+    it('takes no section with a call-to-action button or frame of several cards for a partly linked card', async () => {
+      const pic = (id: string) => `<div data-el-type="image" data-el-id="${id}" style="width:200px;height:200px;background:#a96"></div>`
+      const card = (id: string) =>
+        `<div data-el-id="${id}" data-el-type="group" style="width:220px">${pic(`${id}-pic`)}<a data-el-id="${id}-name" data-el-type="text" href="#shop" style="color:#111">Tea towel</a></div>`
+      const url = page(
+        'sections',
+        '',
+        // a screen's content: picture, text and one button (the link holds its painted plate)
+        `<section><div data-el-id="content" data-el-type="group" style="width:480px">${pic('hero')}<div data-el-type="text" data-el-id="lede">Fresh boxes every week</div>` +
+          '<a data-el-id="cta" data-el-type="group" href="#box" style="display:block;position:relative;width:340px;height:52px"><div data-el-id="cta-plate" data-el-type="shape" style="position:absolute;inset:0;background:#2a6"></div><div data-el-type="text" data-el-id="cta-label" style="position:relative">Open the box</div></a></div>' +
+          // a collection: two cards, each answering on its title only (both found, the frame not)
+          `<div data-el-id="shelf" data-el-type="group" style="display:flex;gap:20px;width:480px">${card('one')}${card('two')}</div></section>`,
+      )
+      const f = await structureFindings(browser, url)
+      expect(kinds(f, 'card-partly-linked').sort()).toEqual(['one', 'two'])
+    }, 120_000)
+
+    it('passes a row or a frame part moved by its one link\'s hover, not one in a frame of several links', async () => {
+      const band = (id: string, ground: string, inner: string) =>
+        `<div data-el-id="${id}" data-el-type="group" style="position:relative;height:120px"><div data-el-id="${ground}" data-el-type="shape" style="position:absolute;left:0;right:0;top:60px;height:60px;background:#123"></div>${inner}</div>`
+      const url = page(
+        'rows',
+        'a:hover{text-decoration:underline}',
+        '<section><div data-el-id="row" data-el-type="group" style="width:1200px;height:90px;display:flex;gap:20px"><div data-el-type="image" data-el-id="row-pic" style="width:90px;height:90px;background:#a96"></div><div data-el-type="text" data-el-id="row-t">Hill tomatoes</div><a data-el-id="view" data-el-type="text" href="#box">View box</a></div>' +
+          band('band', 'ground', '<a data-el-id="brand" data-el-type="text" href="#top">Brand</a>') +
+          band('band2', 'ground2', '<a data-el-id="logo" data-el-type="text" href="#top">Logo</a> <a data-el-id="shop" data-el-type="text" href="#shop">Shop</a>') +
+          '</section><script>var TIMELINE={auto:[],clicks:[],hover:[{id:"row",effect:"hover-lift",duration:200,delay:0,kind:"hover",on:["view"]},{id:"ground",effect:"tap-press",duration:120,delay:0,kind:"hover",on:["brand"]},{id:"ground2",effect:"tap-press",duration:120,delay:0,kind:"hover",on:["logo"]}]}</script>',
+      )
+      const f = await structureFindings(browser, url)
+      expect(kinds(f, 'hover-off-link')).toEqual(['ground2'])
     }, 120_000)
 
     it('finds a section picture that fades to the page, not one with its section colour behind', async () => {
