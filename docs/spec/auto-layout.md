@@ -560,11 +560,25 @@ aspect-ratio:W/H; min-height:0` (the ratio alone sets the height: without the ze
   - `scaleContent` group: `container-type:inline-size; aspect-ratio`, and every length
     inside it as `calc(N * var(--u))` with `--u: calc(100cqw / storedWidth)` (the
     prototype's unit rewrite);
-  - ground pictures `object-fit: cover`.
+  - ground pictures `object-fit: cover`. On a phone (websites) a page section's picture
+    ground under its text (opaque, uncut, shown there, with content in flow, not holding the
+    menu) is a band at
+    the top in its design proportions (`aspect-ratio`, between half and three quarters of
+    its width high), the section's content starts under it (`padding-top` plus that share
+    of the width), and under the content the same picture with the same crop stays the
+    ground (`.al-in::before`, `background: url() cropX% cropY% / cover`, the picture's
+    filter; grounds behind the picture hidden). The stacked text covered nearly the whole
+    picture before (2026-11-03, QA scan 3: 358 pictures in 326 websites). Acceptance
+    (`flow.test.ts`): `a section picture under its text shows whole above the text on a phone`, `a section picture under the menu stays the ground on a phone`.
 - **Units**: spacing (gap, padding, margin) is `calc(N * var(--s))`, with
   `--s: clamp(0.7px, calc(100vw / designWidth), 1px)` on desktop and `1px` below; a text's
   sizes are `calc(N * var(--fu))`, with `--fu: clamp(floor/size px, calc(100vw /
-designWidth), 1px)` for desktop display type and `breakpointSize/size px` below.
+designWidth), 1px)` for desktop display type and `breakpointSize/size px` below. Below
+  390 px no text reads under 12 px: a size under 12 px at some breakpoint is written
+  `max(var(--fmin, 0px), calc(N * var(--fu)))`, with `--fmin: 12px` on `.al-page` only under
+  390 px, so 390 px and up keep the design (2026-11-03: 2,610 texts in 453 templates read
+  9–11 px at 320 px). Acceptance (`flow.test.ts`): `text under 12 px reads at least 12 px
+  below 390 px and as designed from 390 px up`.
 - **Breakpoints**: one `@media (max-width:1023.98px)` and one `@media (max-width:639.98px)`
   block per page. Every element's declarations are computed at desktop, tablet and phone
   from the effective model (its own overrides and its parent's), and each block holds what
