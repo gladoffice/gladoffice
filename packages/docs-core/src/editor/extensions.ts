@@ -860,8 +860,31 @@ function blockAttrs(
   if (node.attrs.frameBox && !node.attrs.frame)
     styles.push(...frameBoxCss(String(node.attrs.frameBox)))
   if (node.attrs.tabStops) {
-    // debugging aid only; actual tab layout is measured by TabStopExtension
+    // Tab advances are measured by TabStopExtension; bar stops only paint a rule.
     attrs['data-tab-stops'] = String(node.attrs.tabStops)
+    try {
+      const bars = (JSON.parse(String(node.attrs.tabStops)) as TabStop[]).filter(
+        (stop) => stop.val === 'bar',
+      )
+      if (bars.length) {
+        const left = Number(node.attrs.indentLeft ?? 0)
+        styles.push(
+          `background-image:${bars.map(() => 'linear-gradient(currentColor,currentColor)').join(',')}`,
+          `background-position:${bars
+            .map((stop) =>
+              listGeometry
+                ? `calc(${stop.pos / 20}pt - var(--li-left,0pt)) 0`
+                : `${(stop.pos - left) / 20}pt 0`,
+            )
+            .join(',')}`,
+          'background-size:0.5pt 100%',
+          'background-repeat:no-repeat',
+          'background-origin:content-box',
+        )
+      }
+    } catch {
+      /* ignore malformed tab-stop attrs */
+    }
   }
   if (node.attrs.dropCap) {
     attrs['data-drop-cap'] = String(node.attrs.dropCap)

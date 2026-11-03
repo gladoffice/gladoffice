@@ -5,9 +5,13 @@
  * leaving the editor to cycle ribbon buttons (issue 101). List indent and
  * table cell motion keep their existing Tab bindings.
  */
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { copySheet, createHolder } from '../src/web/pdf-export/sheets'
 import { Editor } from '@tiptap/core'
 import { TextSelection } from '@tiptap/pm/state'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
+import { PHASED_CONTENT_SETTLED_EVENT } from '@gladoffice/docs-core/phased-content'
 import { parseDocx, saveDocx } from '@gladoffice/docx-engine'
 import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
 import { blocksToPmDoc, pmDocToSavePlan } from '@gladoffice/docs-core/editor/convert'
@@ -149,4 +153,72 @@ describe('Tab key inserts a tab stop', () => {
     expect(xml).toContain('there')
     editor.destroy()
   })
+})
+
+it('Docs bar tabs draw full-height rules without advancing text', async () => {
+  const parsed = await parseDocx(
+    readFileSync(join(__dirname, '../../../fixtures/docs/19-tabs-leaders.docx')),
+  )
+  const content = blocksToPmDoc(parsed.blocks)
+  const bar = content.content!.find((node) => String(node.attrs?.tabStops).includes('"bar"'))!
+  const editor = new Editor({
+    element: document.createElement('div'),
+    extensions: editorExtensions,
+    content: { type: 'doc', content: [bar] } as never,
+  })
+  const preview = document.body.appendChild(document.createElement('div'))
+  const holder = createHolder(preview)
+  const oldRects = Object.getOwnPropertyDescriptor(Range.prototype, 'getClientRects')
+  try {
+    const p = editor.view.dom.querySelector('p')!
+    preview.append(editor.view.dom)
+    // jsdom supplies no layout: provide only geometry, keeping the tab layout real.
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({
+      measureText: () => ({ width: 4 }),
+    } as unknown as CanvasRenderingContext2D)
+    Object.defineProperty(p, 'offsetWidth', { value: 600 })
+    Object.defineProperty(p, 'clientWidth', { value: 600 })
+    vi.spyOn(p, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 600, 60))
+    vi.spyOn(editor.view, 'coordsAtPos').mockReturnValue({ left: 0, right: 0, top: 0, bottom: 20 })
+    Object.defineProperty(Range.prototype, 'getClientRects', {
+      configurable: true,
+      value: () => [],
+    })
+    document.dispatchEvent(new Event(PHASED_CONTENT_SETTLED_EVENT))
+    expect(p.querySelector<HTMLElement>('.doc-tab')?.style.tabSize).toBe('200px')
+    expect(p.textContent).toBe('Leeds\tYorkshire')
+    expect(p.style.backgroundImage).toBe('linear-gradient(currentcolor, currentcolor)')
+    expect(p.style.backgroundPosition).toBe('140pt 0px')
+    expect(p.style.backgroundSize).toBe('0.5pt 100%')
+    expect(p.style.backgroundRepeat).toBe('no-repeat')
+    // A bar is paragraph decoration even when there is no tab character and
+    // the paragraph has multiple lines; its rule must not change text flow.
+    editor.commands.setTextSelection(6)
+    editor.commands.insertContent({ type: 'hardBreak' })
+    expect(editor.view.dom.querySelector('p')!.style.backgroundSize).toBe('0.5pt 100%')
+    const sheet = document.createElement('div')
+    sheet.className = 'pv-page'
+    sheet.append(editor.view.dom.cloneNode(true))
+    const exported = await copySheet(sheet, holder)
+    expect(exported.querySelector('p')!.style.backgroundSize).toBe('0.5pt 100%')
+    editor.commands.setContent({
+      type: 'doc',
+      content: [
+        {
+          ...bar,
+          content: [{ type: 'text', text: 'No tab needed' }],
+        },
+      ],
+    } as never)
+    expect(editor.view.dom.querySelector('p')!.style.backgroundImage).toContain('linear-gradient')
+    expect(editor.state.doc.textContent).toBe('No tab needed')
+    editor.commands.updateAttributes('docParagraph', { indentLeft: 720 })
+    expect(editor.view.dom.querySelector('p')!.style.backgroundPosition).toBe('104pt 0px')
+  } finally {
+    editor.destroy()
+    vi.restoreAllMocks()
+    if (oldRects) Object.defineProperty(Range.prototype, 'getClientRects', oldRects)
+    else Reflect.deleteProperty(Range.prototype, 'getClientRects')
+    preview.remove()
+  }
 })

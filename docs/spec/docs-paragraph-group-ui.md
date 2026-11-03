@@ -59,3 +59,7 @@ Acceptance criteria:
 Unit tests use real Tiptap editors and reject React imports from the Svelte group.
 Browser tests exercise the integrated ribbon and saved DOCX output; the parent
 integration runs them centrally after wiring the adapter into `Ribbon.tsx`.
+
+Bar tabs draw thin vertical lines at their column-relative positions for the full
+paragraph line height, including wrapped lines, in the editor and PDF; they never
+advance tab characters. Acceptance: `Docs bar tabs draw full-height rules without advancing text`.

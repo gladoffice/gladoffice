@@ -1,4 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { parseDocx, readSections } from '@gladoffice/docx-engine'
+import { insertParityBlanks, pageNumbers, sectionGeoms } from '@gladoffice/docs-core/pagination'
+import { copySheet, createHolder } from '../src/web/pdf-export/sheets'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { flushSync, mount, tick, unmount } from 'svelte'
 import { LANGS, type Lang } from '@gladoffice/i18n'
@@ -372,4 +377,51 @@ it('Docs Svelte preview scopes dynamic rules and releases Escape listeners', asy
   await ui.dispose()
   window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
   expect(ui.close).toHaveBeenCalledOnce()
+})
+
+it('Docs parity blanks omit headers and footers while preserving ten pages', async () => {
+  const parsed = await parseDocx(
+    readFileSync(join(__dirname, '../../../fixtures/docs/32-page-numbering.docx')),
+  )
+  const sections = readSections(parsed)
+  // Word's eight content pages, before the two automatic parity sheets.
+  const raw = [0, 1, 1, 2, 2, 3, 4, 4].map((section, i) => ({
+    start: i * 800,
+    end: (i + 1) * 800,
+    section,
+  }))
+  // Deliberately empty user pages must retain their strips.
+  raw[3].end = raw[3].start
+  const pages = insertParityBlanks(raw, sectionGeoms(sections))
+  vi.mocked(sliceWithLineSplit).mockReturnValue(pages)
+  const pm = source()
+  pm.innerHTML = parsed.blocks.map((_, i) => `<p data-idx="${i}">Body ${i}</p>`).join('')
+  sections[0].headerRefs.default = 'runningHeader'
+  const hfParts = {
+    ...parsed.hfParts,
+    runningHeader: {
+      text: 'Running head',
+      hasPageNumber: false,
+      paras: [{ runs: [{ text: 'Running head' }] }],
+    },
+  }
+  const ui = await setup({ source: pm, sections, hfParts })
+  const sheets = [...ui.target.querySelectorAll<HTMLElement>('.pv-page')]
+  expect(sheets).toHaveLength(10)
+  expect(pageNumbers(pages, sections)).toEqual([1, 2, 1, 2, 1, 2, 1, 2, 1, 2])
+  const holder = createHolder(ui.target.querySelector('.pagination-preview')!)
+  try {
+    for (const i of [1, 7]) {
+      expect(sheets[i].querySelector('.page-hf')).toBeNull()
+      const exported = await copySheet(sheets[i], holder)
+      expect(exported.querySelector('.page-hf')).toBeNull()
+      expect(exported.querySelector('.pv-pageno')).toBeNull()
+    }
+    expect(sheets[2].querySelector('.page-hf-footer')?.textContent).toContain('i')
+    expect(sheets[3].querySelector('.page-hf-footer')?.textContent).toContain('ii')
+    expect(sheets[3].querySelector('.page-hf-header')?.textContent).toBe('Running head')
+    expect(sheets[9].querySelector('.page-hf-footer')?.textContent).toContain('B')
+  } finally {
+    holder.remove()
+  }
 })

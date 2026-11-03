@@ -2281,7 +2281,7 @@ export function insertParityBlanks(slices: PageSlice[], geoms: SectionGeom[]): P
       const st = geoms[Math.max(0, Math.min(s.section, geoms.length - 1))]?.startType
       const ordinal = out.length + 1
       if ((st === 'evenPage' && ordinal % 2 === 1) || (st === 'oddPage' && ordinal % 2 === 0)) {
-        out.push({ start: s.start, end: s.start, section: prev.section })
+        out.push({ start: s.start, end: s.start, section: prev.section, parityBlank: true })
       }
     }
     out.push(s)

@@ -218,6 +218,7 @@
 
   /** Single section: the resolver's pending state (strip edits land there, not in `hf`); multi-section: pick by each section's references */
   const hfFor = (i: number): PageHf => {
+    if (slices[i].parityBlank) return { header: null, footer: null }
     const pageNo = nums[i]
     if (!multiSection) {
       const variant = hfVariantOf(hf.titlePg, i === 0, hf.evenOddHf, pageNo)
@@ -410,7 +411,10 @@
             ...(markupOn ? markupTransform : {}),
           })}
         >
-          {#if watermark && watermarkDirty}<div class="page-watermark" aria-hidden="true">
+          {#if !slice.parityBlank && watermark && watermarkDirty}<div
+              class="page-watermark"
+              aria-hidden="true"
+            >
               {watermark}
             </div>{/if}{#if drawPageBorder && pageBorder}<div
               class={`pv-page-border${pageBorder.zOrder === 'back' ? ' pv-page-border-back' : ''}`}
@@ -432,7 +436,7 @@
                     style={previewStyle(pageBorderArtStripStyle(name, art))}
                   ></div>{:else}{/if}
               {/each}
-            </div>{/if}{#each [...(watermarkDirty && watermarkPicture ? [watermarkPicture] : []), ...(parts.headerImages ?? []).filter((img) => img.floating && !hfImageHangsOnPara(img) && !(watermarkDirty && (img.wordArt || img.watermark)))] as img}
+            </div>{/if}{#each [...(!slice.parityBlank && watermarkDirty && watermarkPicture ? [watermarkPicture] : []), ...(parts.headerImages ?? []).filter((img) => img.floating && !hfImageHangsOnPara(img) && !(watermarkDirty && (img.wordArt || img.watermark)))] as img}
             {@const pos = hfFloatPagePos(img, {
               pageW,
               pageH,
