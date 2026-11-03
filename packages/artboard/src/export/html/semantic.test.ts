@@ -182,6 +182,110 @@ describe('semantic boxes and links', () => {
     expect(el('nav')!.className).not.toMatch(/gl-h/)
   })
 
+  it('a link with a hover of its own keeps a still hover when motion is off', () => {
+    const own = () => [
+      createText({
+        id: 'nav',
+        text: 'About',
+        link: { page: 'two' },
+        animations: [fx('hover-underline', 'hover')],
+      }),
+      frame([ground(), label({ animations: [fx('hover-fill', 'hover')] })]),
+    ]
+    const at = (policy?: 'never' | 'system' | 'always') => {
+      const doc = site(own())
+      if (policy) doc.motion = { policy }
+      return exported(doc)
+    }
+    // its kind's still default waits behind its own hover
+    const never = at('never')
+    expect(never.el('nav')!.classList.contains('gl-oht')).toBe(true)
+    expect(never.el('btn')!.classList.contains('gl-ohb')).toBe(true)
+    // no animation: the runtime plays no hover, the still one shows at once
+    expect(never.timeline.hover ?? []).toHaveLength(0)
+    // the page outside its reduced-motion blocks
+    const outside = (html: string) => {
+      const css = html
+      let out = ''
+      for (let i = 0; i < css.length; i++) {
+        if (!css.startsWith('@media (prefers-reduced-motion:reduce){', i)) {
+          out += css[i]
+          continue
+        }
+        let depth = 0
+        for (i = css.indexOf('{', i); i < css.length; i++) {
+          if (css[i] === '{') depth++
+          else if (css[i] === '}' && --depth === 0) break
+        }
+      }
+      return out
+    }
+    expect(outside(never.html)).toMatch(/\.gl-oht[^{]*:is\(:hover,:focus-visible\)/)
+    expect(outside(never.html)).toMatch(
+      /\.gl-ohb[^{]*:is\(:hover,:focus-visible\)::before\{opacity:\.12\}/,
+    )
+    // the viewer's system decides: only under reduced motion, where the runtime drops hovers
+    const system = at()
+    expect(system.timeline.hover.length).toBeGreaterThan(0)
+    expect(outside(system.html)).not.toContain('.gl-oht')
+    expect(system.html).toMatch(/@media \(prefers-reduced-motion:reduce\)\{[^@]*\.gl-oht/)
+    // always: its own hover plays everywhere
+    expect(at('always').html).not.toMatch(/\.gl-oh[a-z]+[^{]*:hover/)
+  })
+
+  it('no animation: a card brightens on hover instead of lifting', () => {
+    const pic = createImage({
+      id: 'pic',
+      x: 0,
+      y: 0,
+      width: 300,
+      height: 300,
+      link: { page: 'two' },
+      animations: [fx('hover-zoom', 'hover')],
+    })
+    const name = createText({
+      id: 'name',
+      x: 0,
+      y: 0,
+      width: 200,
+      height: 24,
+      text: 'Linen Tea Towel',
+      link: { page: 'two' },
+    })
+    const card = () =>
+      frame([pic, name], {
+        id: 'card',
+        height: 420,
+        autoLayout: al({ padding: { t: 0, r: 0, b: 0, l: 0 } }),
+      })
+    const doc = site([card()])
+    doc.motion = { policy: 'never' }
+    const { el, html } = exported(doc)
+    // its picture zooms on its own: the card's still hover stands in, on the stretched link
+    expect(el('card')!.classList.contains('gl-ohc')).toBe(true)
+    expect(el('name')!.classList.contains('gl-stretch')).toBe(true)
+    expect(html).toMatch(
+      /\.gl-ohc[^{]*:is\(:hover,:focus-visible,:has\(\.gl-stretch:focus-visible\)\)\{[^}]*filter:brightness\(1\.08\)/,
+    )
+    // nothing moves: no lift, no transition longer than 150 ms
+    expect(html).not.toContain('translate:0 -3px')
+    expect(html).not.toMatch(/transition:[^;}]*\.(1[6-9]|[2-9])\d*s/)
+    // a card with no hover of its own brightens too
+    const plain = site([
+      frame(
+        [
+          createImage({ id: 'pic', x: 0, y: 0, width: 300, height: 300, link: { page: 'two' } }),
+          name,
+        ],
+        { id: 'card', height: 420, autoLayout: al({ padding: { t: 0, r: 0, b: 0, l: 0 } }) },
+      ),
+    ])
+    plain.motion = { policy: 'never' }
+    const p = exported(plain)
+    expect(p.el('card')!.classList.contains('gl-hc')).toBe(true)
+    expect(p.html).not.toContain('translate:0 -3px')
+  })
+
   it('an external link opens a new tab without the referrer', () => {
     const text = createText({ id: 'out', text: 'Shop', link: { url: 'https://example.com' } })
     const { el } = exported(site([text]))

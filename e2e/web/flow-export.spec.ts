@@ -297,3 +297,82 @@ test('a picture section with no content keeps its proportions at 672 and 390', a
     expect(box.height, `the picture's height at ${width}px`).toBeCloseTo((width * 960) / 1440, 0)
   }
 })
+
+/** the computed look of an element, its ::before and everything inside it */
+const lookOf = (page: Page, selector: string) =>
+  page
+    .locator(selector)
+    .first()
+    .evaluate((n) => {
+      const keys = [
+        'opacity',
+        'filter',
+        'translate',
+        'transform',
+        'backgroundColor',
+        'boxShadow',
+        'textDecorationLine',
+        'color',
+      ] as const
+      const one = (e: Element, pseudo: string | null) => {
+        const s = getComputedStyle(e, pseudo)
+        return keys.map((k) => s[k]).join('|')
+      }
+      return [one(n, '::before'), ...[n, ...n.querySelectorAll('*')].map((e) => one(e, null))].join(
+        '\n',
+      )
+    })
+
+for (const [policy, reduce] of [
+  ['never', false],
+  ['system', true],
+] as const)
+  test(`with ${policy === 'never' ? 'no animation' : 'reduced motion'} the shop shows at once and its links still answer hover`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.emulateMedia({ reducedMotion: reduce ? 'reduce' : 'no-preference' })
+    const doc = await documentFrom('website-local1000-ecommerce-shop-hero-g20340')
+    if (policy === 'never') doc.motion = { policy }
+    const shown = await openExport(page, doc)
+    // nothing waits for an entrance or a reveal (a hover's own parts aside)
+    const waiting = await shown.evaluate(() =>
+      [...document.querySelectorAll('[data-el-id]')]
+        .filter((n) => !n.closest('[data-motion-part]'))
+        .filter((n) => {
+          const s = getComputedStyle(n)
+          return s.display !== 'none' && (parseFloat(s.opacity) < 0.05 || s.visibility === 'hidden')
+        })
+        .map((n) => n.getAttribute('data-el-id')),
+    )
+    expect(waiting).toEqual([])
+    for (const [name, selector, over] of [
+      ['a button link', '[data-el-id="home-al-8"]', null],
+      ['a button', '[data-el-id="home-al-49"]', null],
+      ['a text link', 'a[data-el-id="story-link"]', null],
+      [
+        'a card, over its picture',
+        '[data-gl-card]:has([data-el-id="feat0-name"])',
+        '[data-el-id="feat0-art"]',
+      ],
+    ] as const) {
+      await shown
+        .locator(over ?? selector)
+        .first()
+        .scrollIntoViewIfNeeded()
+      const rest = await lookOf(shown, selector)
+      await shown
+        .locator(over ?? selector)
+        .first()
+        .hover({ force: true })
+      expect(await lookOf(shown, selector), `hovering ${name} changes its look`).not.toBe(rest)
+      await shown.mouse.move(1, 1)
+    }
+    // the card's own hover is its picture's zoom, which does not play: it brightens through
+    // its stretched link, without moving
+    const card = shown.locator('[data-gl-card]:has([data-el-id="feat0-name"])')
+    await expect(card).toHaveClass(/gl-ohc/)
+    await card.hover()
+    await expect(card).toHaveCSS('filter', 'brightness(1.08)')
+    await expect(card).toHaveCSS('translate', 'none')
+  })
