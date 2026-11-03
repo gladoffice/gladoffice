@@ -322,7 +322,7 @@ describe('resolveEffectivePageSetup', () => {
     const setup = resolveEffectivePageSetup({}, null, { printArea: "'S'!$B$4:$A$1" })
     expect(setup.printAreas).toEqual(['A1:B4'])
     const payload = buildSheetPrintPayload(fakeWorksheet(), setup, 'Book.pdf', 'S1')
-    expect(payload.html).toContain('<table>')
+    expect(payload.html).toMatch(/<table[\s>]/)
     // The normalised corners select the whole A1:B4 span, not a 0-row range.
     expect(payload.html).toContain('A1')
     expect(payload.html).toContain('B3')
@@ -335,7 +335,7 @@ describe('resolveEffectivePageSetup', () => {
     expect(setup.printTitles).toBeNull()
     // the export payload still builds instead of throwing on the span
     const payload = buildSheetPrintPayload(fakeWorksheet(), setup, 'Book.pdf', 'S1')
-    expect(payload.html).toContain('<table>')
+    expect(payload.html).toMatch(/<table[\s>]/)
   })
 })
 
@@ -408,6 +408,7 @@ function fakeWorksheet(): PrintWorksheet {
           .slice(row, row + (numRows ?? 1))
           .map((cells) => cells.slice(column, column + (numColumns ?? 1))),
       getCellStyleData: () => null,
+      getCellData: () => null,
     })) as PrintWorksheet['getRange'],
   }
 }
@@ -447,6 +448,7 @@ function tallWorksheet(rows: number): PrintWorksheet {
       getDisplayValues: () => Array.from({ length: numRows ?? 1 }, (_, i) => [`R${row + i}`]),
       getValues: () => Array.from({ length: numRows ?? 1 }, (_, i) => [`R${row + i}`]),
       getCellStyleData: () => null,
+      getCellData: () => null,
     })) as PrintWorksheet['getRange'],
   }
 }
@@ -503,7 +505,7 @@ describe('buildSheetPrintPayload', () => {
       'Book.pdf',
       'S1',
     )
-    expect(payload.html.match(/<table>/g)).toHaveLength(2)
+    expect(payload.html.match(/<table[\s>]/g)).toHaveLength(2)
     expect(payload.html).toContain('.area + .area { break-before: page; }')
   })
 
@@ -722,7 +724,7 @@ describe('buildSheetPrintPayload', () => {
       getColumnWidth: () => Infinity,
     }
     const payload = buildSheetPrintPayload(hostile, payloadSetup({}), 'Book.pdf', 'S1')
-    expect(payload.html).toContain('<table>')
+    expect(payload.html).toMatch(/<table[\s>]/)
     expect(payload.html).not.toContain('NaN')
     expect(payload.html).not.toContain('Infinity')
   })
