@@ -63,7 +63,7 @@
         autofocus
         aria-invalid={error ? 'true' : undefined}
         aria-describedby="artboard-embed-hint"
-        placeholder="<iframe src="https://…"></iframe>"
+        placeholder={'<iframe src="https://…"></iframe>'}
         bind:value={code}
         oninput={() => (error = null)}></textarea>
     </label>
