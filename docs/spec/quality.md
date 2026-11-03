@@ -356,7 +356,8 @@ opens every page in headless Chromium:
 - **Menu** (owner findings, 2026-11-03; auto-layout.md, Nav): at 390 and 320 px in light
   and dark, each drawn collapsed-nav menu button is clicked and its open panel measured.
   `menu-off-screen` when the panel or a link runs past a side of the window (`side`), or a
-  link's middle cannot be tapped (`unreachable`: clipped or covered); `menu-low-contrast` with
+  link's middle cannot be tapped (`unreachable`: clipped or covered), or the button itself
+  cannot be clicked (`why`: `button off screen`, `button cannot be clicked`); `menu-low-contrast` with
   the worst link under 4.5:1 on the ground under it. A finding both schemes share is listed
   once. Acceptance: `finds a menu panel past the window and links in the panel's own colour,
   in both schemes`, `passes a readable menu inside the window`.

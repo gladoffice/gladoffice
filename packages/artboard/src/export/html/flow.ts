@@ -59,7 +59,8 @@ html{scroll-padding-bottom:88px}
 .al-pin::after{content:'';display:block;height:var(--pin,0px)}
 .al-pinned{position:sticky!important;top:0!important}
 .al-stick{position:sticky!important;top:var(--stick,0px)!important;z-index:1}
-.al-menu>summary{list-style:none;cursor:pointer;width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:8px}
+.al-menu>summary{list-style:none;cursor:pointer;width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:8px;position:relative;z-index:20}
+.al-page [data-el-id]:has(details.al-menu[open]){z-index:40}
 .al-menu>summary::-webkit-details-marker{display:none}
 .al-menu>summary i,.al-menu>summary i::before,.al-menu>summary i::after{display:block;width:22px;height:2px;background:var(--menu-ink);position:relative;content:''}
 .al-menu>summary i::before{position:absolute;top:-7px}
@@ -704,17 +705,24 @@ export function flowMarkup(
                 const e = effectiveElement(x, bp)
                 return !e.layout?.absolute && e.layout?.pin !== 'stay'
               }
+              // filling a row beside siblings is not across the bar
               const spans = (x: CanvasElement) => {
                 const e = effectiveElement(x, bp)
                 const w = e.layout?.width ?? 'fixed'
-                return w === 'fill' || (w === 'fixed' && e.width >= (bp === 'phone' ? 360 : 720))
+                const up = parentOf.get(x.id)
+                const row = up && ((effectiveElement(up, bp) as GroupElement).autoLayout ?? up.autoLayout)?.direction === 'row'
+                const alone = !up || up.children.filter((c) => c.id !== x.id && flat(c) && !c.hidden && !overrideAt(c.responsive, bp).hidden).length === 0
+                return (w === 'fill' && (!row || alone)) || (w === 'fixed' && e.width >= (bp === 'phone' ? 360 : 720))
               }
               const holdsAbsolute = (x: GroupElement) => x.children.some((c) => !c.hidden && !flat(c))
-              if (!flat(g)) return
-              const chain: string[] = [sel]
-              for (let up = parentOf.get(g.id); up && flat(up) && !spans(up) && !holdsAbsolute(up) && parentOf.has(up.id); up = parentOf.get(up.id))
-                chain.push(elSel(up.id), `${elSel(up.id)}>.al-in`)
-              for (const c of chain) rules.push({ sel: c, decls: BPS.map((_, j) => (j === i ? { position: 'static' } : {})) as [Decls, Decls, Decls] })
+              const at = (decls: Decls) => BPS.map((_, j) => (j === i ? decls : {})) as [Decls, Decls, Decls]
+              const chain: string[] = []
+              if (flat(g)) {
+                chain.push(sel)
+                for (let up = parentOf.get(g.id); up && flat(up) && !spans(up) && !holdsAbsolute(up) && parentOf.has(up.id); up = parentOf.get(up.id))
+                  chain.push(elSel(up.id), `${elSel(up.id)}>.al-in`)
+              }
+              for (const c of chain) rules.push({ sel: c, decls: at({ position: 'static' }) })
             })
           }
         }

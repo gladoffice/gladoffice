@@ -182,6 +182,19 @@ describe('flow export (docs/spec/auto-layout.md, CSS export)', () => {
       expect(html).not.toMatch(/\[data-el-id="row"\]\{position:static/)
     })
 
+    it('a group filling a row beside the brand is not across the bar: the panel hangs from the row', () => {
+      const doc = bar('#F3F6EE', '#153E41')
+      const nav = doc.pages[0]!.elements[0] as unknown as { children: { id: string; children: CanvasElement[] }[] }
+      const row = nav.children.find((c) => c.id === 'row')!
+      const links = row.children.find((c) => c.id === 'links')!
+      row.children = row.children.map((c) => (c.id === 'links' ? group('mid', [links], { autoLayout: al({ padding: { t: 0, r: 0, b: 0, l: 0 } }), x: 880, width: 400, height: 24, layout: { width: 'fill', height: 'hug' } }) : c))
+      const html = page(doc)
+      expect(html).toMatch(/@media \(max-width:639\.98px\)\{[^@]*\[data-el-id="mid"\]\{position:static!important\}/)
+      expect(html).not.toMatch(/\[data-el-id="row"\]\{position:static/)
+      // the bar holding an open menu stacks above what follows it
+      expect(html).toContain('.al-page [data-el-id]:has(details.al-menu[open]){z-index:40}')
+    })
+
     it('Esc closes an open menu', () => {
       const html = page(bar('#F3F6EE', '#153E41'))
       expect(html).toContain("if(e.key!=='Escape')return;var m=document.querySelectorAll('details.al-menu[open],details.r-menu[open]')")

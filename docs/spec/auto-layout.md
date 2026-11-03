@@ -670,9 +670,10 @@ designWidth), 1px)` for desktop display type and `breakpointSize/size px` below.
     values are written on the menu (`--menu-fg-l/-d`, `--menu-bg-l/-d`, `--menu-ink-l/-d`) and
     the scheme export leaves them (`data-scheme-owner="gc-kept"`).
   - *Place*: the panel hangs from the nav's inline-end edge: the boxes between the button and
-    the first group across the bar (filled, or fixed at least 360 px on a phone, 720 px on a
-    tablet), none of them holding an absolute child, are not positioned there, so that
-    group's box is the panel's containing block; `top: auto` keeps it under the button. It is
+    the first group across the bar (filled in a column or alone in its row, or fixed at least
+    360 px on a phone, 720 px on a tablet), none of them holding an absolute child, are not
+    positioned there, so that group's box is the panel's containing block; the button is
+    stacked over its neighbours and the boxes holding an open menu over what follows them; `top: auto` keeps it under the button. It is
     at most the window less 2 × 16 px wide, scrolls on its own past the window's height
     less 96 px, mirrors on a right-to-left page (logical insets), has 44 px rows and a
     focus-visible outline.
@@ -684,7 +685,8 @@ in a column never outgrows its line less its side margins`,
 exports a details menu`, `the menu panel takes the ground its links are drawn on`, `menu
 links under 4.5:1 on the panel take the scheme's text on its ground, in both schemes`, `a menu
 without a scheme falls back to black or white on its panel`, `the menu panel hangs from the
-nav's inline-end edge and stays inside the window`, `Esc closes an open menu`, `pages
+nav's inline-end edge and stays inside the window`, `a group filling a row beside the brand is
+not across the bar: the panel hangs from the row`, `Esc closes an open menu`, `pages
 without auto layout keep the fixed export`; e2e (one
 browser): `the exported page at 1440, 768 and 390 matches resolveLayout within 2 px`.
 

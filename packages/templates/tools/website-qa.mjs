@@ -515,7 +515,11 @@ export async function menuChecks(browser, url, save = null) {
       try {
         await all.nth(i).click({ timeout: 5000 })
       } catch {
-        out.push({ kind: 'menu-off-screen', id: null, why: 'button cannot be clicked', width: w, scheme })
+        const off = await page.evaluate((k) => {
+          const r = document.querySelectorAll('details.al-menu>summary,details.r-menu>summary')[k].getBoundingClientRect()
+          return r.left < -1 || r.right > document.documentElement.clientWidth + 1
+        }, i)
+        out.push({ kind: 'menu-off-screen', id: null, why: off ? 'button off screen' : 'button cannot be clicked', width: w, scheme })
         continue
       }
       await wait(150)
