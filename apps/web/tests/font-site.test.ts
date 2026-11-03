@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // docs/spec/architecture.md, Fonts site: what the build writes for the font site.
-import { mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { unzipSync } from 'fflate'
 import { describe, expect, it } from 'vitest'
 import {
@@ -138,6 +139,38 @@ describe('font site build', () => {
       'font-style:italic;font-weight:400;',
     )
     expect(faceZips(dir, 'Inter', FACES as never)).toEqual(zips)
+  })
+
+  // docs/spec/fonts.md, The math font: the real hosted folder, through the same pipeline
+  it('the font site carries the math font with its stylesheet and download', () => {
+    const real = fileURLToPath(new URL('../../../packages/fonts/hosted/', import.meta.url))
+    const manifest = JSON.parse(readFileSync(join(real, 'manifest.json'), 'utf8')) as {
+      families: Record<string, { slug: string; math?: boolean }>
+    }
+    const math = manifest.families['STIX Two Math']!
+    expect(math).toMatchObject({ slug: 'stixtwomath', math: true })
+    const root = mkdtempSync(join(tmpdir(), 'gladoffice-font-site-'))
+    const dir = join(root, 'hosted')
+    cpSync(join(real, 'stixtwomath'), join(dir, 'stixtwomath'), { recursive: true })
+    writeFileSync(
+      join(dir, 'manifest.json'),
+      JSON.stringify({ version: 1, families: { 'STIX Two Math': math } }),
+    )
+    const out = join(root, 'dist-font')
+    // the face, faces.json, licence, manifest; font.css, one zip and _headers
+    expect(writeFontSite(dir, out, 'https://font0.gladoffice.com/')).toBe(7)
+    expect(readdirSync(join(out, 'stixtwomath')).sort()).toEqual([
+      '094191335def3f04.woff2',
+      'OFL.txt',
+      'faces.json',
+      'font.css',
+      'stixtwomath-400.zip',
+    ])
+    expect(readFileSync(join(out, 'stixtwomath', '094191335def3f04.woff2')).length).toBe(551_908)
+    expect(readFileSync(join(out, 'stixtwomath', 'font.css'), 'utf8')).toContain(
+      '@font-face{font-family:"STIX Two Math";font-style:normal;font-weight:400;font-display:swap;' +
+        'src:url("https://font0.gladoffice.com/stixtwomath/094191335def3f04.woff2") format("woff2");}',
+    )
   })
 
   it('names a face by its weight or weight range and style', () => {

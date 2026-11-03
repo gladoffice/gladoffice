@@ -6,7 +6,8 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { FONT_CATALOG } from '../src/catalog'
-import { HOSTED, type HostedFaces } from '../src/hosted'
+import { HOSTED, MATH_FAMILY, type HostedFaces } from '../src/hosted'
+import { woff2ToSfnt } from '../src/woff2'
 
 const FONTS = fileURLToPath(new URL('../hosted', import.meta.url))
 const PACKAGES = fileURLToPath(new URL('../..', import.meta.url))
@@ -135,8 +136,37 @@ describe('self-hosted fonts', () => {
   })
 
   it('the catalogue lists every GladOffice family, and only those', () => {
-    expect(FONT_CATALOG.length).toBe(Object.keys(HOSTED).length)
-    expect(FONT_CATALOG.every((f) => HOSTED[f.f])).toBe(true)
+    const offered = Object.entries(HOSTED).filter(([, info]) => !info.math)
+    expect(FONT_CATALOG.length).toBe(offered.length)
+    expect(FONT_CATALOG.every((f) => HOSTED[f.f] && !HOSTED[f.f]!.math)).toBe(true)
+  })
+
+  // docs/spec/fonts.md, The math font
+  it('the math font is hosted whole with its MATH table and kept out of the picker', async () => {
+    expect(MATH_FAMILY).toBe('STIX Two Math')
+    const info = HOSTED[MATH_FAMILY]!
+    expect(info).toMatchObject({ slug: 'stixtwomath', math: true, license: 'OFL-1.1' })
+    expect(info.source).toMatchObject({
+      url: 'https://github.com/stipub/stixfonts',
+      version: 'v2.13b171',
+    })
+    expect(Object.values(HOSTED).filter((f) => f.math)).toEqual([info])
+    expect(FONT_CATALOG.some((f) => f.f === MATH_FAMILY)).toBe(false)
+    // one whole face: slicing would cut the glyph variants the MATH table reaches by id
+    const { faces, ranges } = facesOf(info.slug)
+    expect(ranges).toEqual([])
+    expect(faces).toHaveLength(1)
+    expect(faces[0]).toMatchObject({ weight: [400, 400], sha256: info.source!.files[0]!.sha256 })
+    expect(faces[0]!.r).toBeUndefined()
+    const font = await woff2ToSfnt(readFileSync(join(FONTS, info.slug, faces[0]!.file)))
+    const view = new DataView(font.buffer, font.byteOffset, font.byteLength)
+    const tags = Array.from({ length: view.getUint16(4) }, (_, i) =>
+      String.fromCharCode(...font.subarray(12 + 16 * i, 16 + 16 * i)),
+    )
+    expect(tags).toEqual(expect.arrayContaining(['MATH', 'GSUB', 'cmap']))
+    expect(readFileSync(join(FONTS, info.slug, info.licenseFile), 'utf8')).toContain(
+      'SIL Open Font License, Version 1.1',
+    )
   })
 
   it('fonts load only from our origin', () => {

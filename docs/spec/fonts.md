@@ -225,6 +225,48 @@ which ones are needed. The first fetch added 833 files (11.8 MiB).
 WOFF2 (61,248 bytes; Latin, Latin Extended, Cyrillic and Greek) is served unchanged as a
 single face, so the reserved name stays. Kose is already hosted as Xiaolai SC (below).
 
+### The math font (2026-11-03)
+
+Equations need a font with an OpenType `MATH` table for their stretchy parts: the
+piecewise brace, matrix brackets, tall radicals and large operators grow from its glyph
+variants and assemblies, and the `ssty` feature gives scripts their smaller forms.
+Without one Chromium draws them at text size. Windows has Cambria Math and macOS STIX
+Two Math, but Linux and ChromeOS usually have neither, so GladOffice serves **STIX Two
+Math** itself (owner decision, 2026-11-03):
+
+- Source: [stipub/stixfonts](https://github.com/stipub/stixfonts) release `v2.13b171`
+  (commit `744a22a`, the latest release; the later tag `v2.14` has no font files),
+  `fonts/static_otf_woff2/STIXTwoMath-Regular.woff2`, 551,908 bytes, SHA-256
+  `094191335def3f0452c81ec0713cfc2f29bb6af8cecbf79b60881fbf2db97562`, with the
+  repository's `OFL.txt` (OFL-1.1, Reserved Font Name "TM Math"). Served unchanged as
+  one whole face (`stixtwomath/`, weight 400, no unicode-range): slicing or subsetting
+  would cut the glyph variants the `MATH` table reaches only through glyph ids.
+- It is a hosted family like the others (manifest, `faces.json`, licence, `font.css`,
+  zip, notices), marked `math` in the manifest: no font picker, ribbon font box or
+  design font list offers it (`FONT_CATALOG` leaves it out). `MATH_FAMILY`
+  (`@gladoffice/fonts`) names it.
+- Docs declares it only when the document holds an equation (an inline formula or a
+  display equation): on open, insert, paste, AI edits and undo alike, from the steps
+  that add one (`watchEquations`, `apps/docs/src/renderer/gladoffice-fonts.ts`). A
+  document without one never fetches its face list. The face itself downloads only when
+  an equation draws in it: the equation stack is `'Cambria Math', 'STIX Two Math',
+serif`, so a machine with Cambria Math draws in that and never fetches the file.
+- The Docs PDF export's page pictures carry it whole when a page's equations name it
+  (docs-pdf-export.md), so the PDF draws the same tall brace.
+- Slides, Design and Sheets draw an inserted equation once, into a picture from a
+  `data:` SVG, which sees no web font; they keep their own stack until that picture
+  carries the face (TODO.md).
+
+Acceptance:
+
+- `the math font is hosted whole with its MATH table and kept out of the picker`
+- `the math font loads from the font base URL`
+- `the math font is declared only when the document has an equation` (Docs)
+- `the font site carries the math font with its stylesheet and download`
+- `a page picture with an equation carries the math font whole` (Docs PDF)
+- `a piecewise brace grows to its rows in the math font` (E2E, Chromium:
+  `fixtures/docs/16-equations.docx`)
+
 ### Website families (2026-10-22)
 
 Twenty Google families were hosted on 2026-10-22 for website templates, before any
@@ -372,7 +414,8 @@ script fallbacks).
 
 - **Docs.**
   - Picking a GladOffice font loads it and redraws the affected text. A document that
-    names one loads it on open.
+    names one loads it on open. A document with an equation declares the math font
+    (The math font, above).
   - Families that Docs already maps to calibrated, size-adjusted faces for Word layout
     parity (the `* GO` aliases, `lineHeightFactor` in `packages/docs-core/src/line-metrics.ts`)
     keep that mapping, so existing documents paginate as before.

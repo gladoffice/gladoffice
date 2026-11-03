@@ -680,6 +680,9 @@ opaque font response`). The files under `dist/fonts/` are not in its precache or
   - The third-party notices list every hosted family the build serves, from either
     site (`tools/web-notices/tests/generator.test.mjs`: `fonts served from the font
 site are listed in the notices`).
+  - The math font, STIX Two Math, is a hosted family like the others (one whole WOFF2,
+    `stixtwomath/`; fonts.md, The math font). Docs declares it only for a document with
+    an equation, so it costs nothing elsewhere.
   - Deploy the font site before the main site, with the template sites. A family the
     main site's catalogue names must already be there.
   - Local runs: `node tools/serve-static.mjs dist-font 4176` serves the font site with

@@ -3,7 +3,7 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { flushSync, mount, tick, unmount } from 'svelte'
 import { Editor } from '@tiptap/core'
-import { HOSTED } from '@gladoffice/fonts'
+import { HOSTED, MATH_FAMILY } from '@gladoffice/fonts'
 import { resetDeviceFonts } from '@gladoffice/fonts/device'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { setModuleLang, translate } from '@gladoffice/docs-core/i18n/locale'
@@ -15,6 +15,12 @@ import {
 import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
 import { computeFormatState } from '../src/renderer/components/ribbon-format-state'
 import { loadFile, type FileActionContext } from '../src/renderer/file-actions'
+import { fontCandidates, watchEquations } from '../src/renderer/gladoffice-fonts'
+import {
+  insertEquationFromLatex,
+  insertInlineEquationFromLatex,
+} from '../src/renderer/insert-equation'
+import { equationBlockJson } from '@gladoffice/docs-core/editor/equation'
 import { createComponentProps } from '@gladoffice/ui/svelte/component-props'
 import FontGroup from '../src/web-svelte/FontGroup.svelte'
 import type { FontGroupProps } from '../src/web-svelte/font-group-props'
@@ -186,4 +192,54 @@ it('a document naming GladOffice fonts loads them on open and leaves them out of
   )
   const status = setStatus.mock.calls.at(-1)![0] as string
   expect(status).not.toContain('Lato')
+})
+
+// docs/spec/fonts.md, The math font
+it('the math font is declared only when the document has an equation', async () => {
+  setModuleLang('en')
+  const math = () => ensured.filter((family) => family === MATH_FAMILY).length
+  // never offered as a text font
+  expect(fontCandidates('en', [])).not.toContain(MATH_FAMILY)
+  const editor = makeEditor()
+  const stop = watchEquations(editor)
+  editor.commands.insertContent('More text')
+  expect(math()).toBe(0)
+  // an inserted inline formula declares it, once
+  insertInlineEquationFromLatex(editor, 'x^2')
+  expect(math()).toBe(1)
+  insertEquationFromLatex(editor, '\\frac{a}{b}')
+  expect(math()).toBe(1)
+  stop()
+
+  // a document that already holds a display equation declares it at once
+  ensured.length = 0
+  const withEquation = makeEditor()
+  withEquation.commands.setContent({ type: 'doc', content: [equationBlockJson('a^2+b^2=c^2')] })
+  watchEquations(withEquation)
+  expect(math()).toBe(1)
+
+  // opening a docx with an equation declares it; one without does not
+  vi.stubGlobal('CSS', { escape: (value: string) => value.replace(/[^\w-]/g, (c) => `\\${c}`) })
+  const open = async (bodyXml: string) => {
+    ensured.length = 0
+    const target = makeEditor()
+    watchEquations(target)
+    const known: Partial<FileActionContext> = {
+      editor: target,
+      setStatus: vi.fn(),
+      dirtyRef: { current: false },
+    }
+    const ctx = new Proxy(known, {
+      get: (t, key) => (key in t ? t[key as keyof typeof t] : key === 'then' ? undefined : vi.fn()),
+    }) as FileActionContext
+    const bytes = await buildDocx({ bodyXml })
+    expect(await loadFile(ctx, { path: 'Eq.docx', name: 'Eq.docx', hash: bodyXml, bytes })).toBe(
+      'ok',
+    )
+    return math()
+  }
+  expect(await open('<w:p><w:r><w:t>No equation</w:t></w:r></w:p>')).toBe(0)
+  expect(
+    await open('<w:p><w:r><w:t>f is </w:t></w:r><m:oMath><m:r><m:t>x</m:t></m:r></m:oMath></w:p>'),
+  ).toBe(1)
 })

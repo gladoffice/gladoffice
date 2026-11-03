@@ -4,6 +4,7 @@ import { untrack } from 'svelte'
 import { Editor, type JSONContent } from '@tiptap/core'
 import { MarkdownMetadata } from './markdown-metadata'
 import { MarkdownKeymap } from './markdown-keymap'
+import { watchEquations } from './gladoffice-fonts'
 import type { OfficeFile } from '@gladoffice/platform'
 import {
   captureDocumentSaveSnapshot,
@@ -2398,6 +2399,8 @@ export function createDocumentController(options: DocumentControllerOptions) {
     )
   }
   const releaseHost = bindDocsHost(editor, host)
+  // the math font, declared once the document holds an equation (fonts.md, The math font)
+  watchEquations(editor)
   $effect(() => () => {
     disposed = true
     cancelPhasedContent(editor.view)

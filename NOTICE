@@ -110,6 +110,15 @@ and reproduction are in ASSET-MODIFICATIONS.md. The complete OFL.txt is beside
 each family in packages/fonts/hosted/xiaolaisc and xiaolaimonosc, and is included
 in the generated web third-party notices.
 
+STIX Two Math, the font equations draw in where the device has no Cambria Math, is
+STIX Two Math 2.13 b171 from stipub/stixfonts
+(https://github.com/stipub/stixfonts/releases/tag/v2.13b171), copyright 2001-2021
+The STIX Fonts Project Authors, under SIL OFL 1.1 with the Reserved Font Name
+"TM Math"; STIX Fonts is a trademark of The Institute of Electrical and Electronics
+Engineers, Inc. Its WOFF2 file is served unchanged; the complete OFL.txt is beside
+it in packages/fonts/hosted/stixtwomath and in the generated web third-party
+notices, and its hash is in ASSET-MODIFICATIONS.md.
+
 Simplified Chinese authoring fonts
 
 GladOffice WenKai GB derives from lxgw/LxgwWenkaiGB v1.530

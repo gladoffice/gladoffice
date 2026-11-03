@@ -47,9 +47,11 @@ export waits or renders cancels it.
   brace sit where the preview puts them. Their characters are not read as PDF text,
   because hiding them would wrap each token's text in a span and MathML lays a token
   with element children out again (radicals and fraction bars moved, scripts dropped).
-  Delimiters stretch only in a math font with a MATH table (the equation font stack names
-  Cambria Math and STIX Two Math); without one they are drawn at text size, on screen
-  and in the PDF alike.
+  Delimiters stretch only in a math font with a MATH table: the equation font stack is
+  Cambria Math, then STIX Two Math, which GladOffice serves itself (fonts.md, The math
+  font). A page whose equations name it carries the STIX Two Math face whole in its
+  picture's fonts (a WOFF2 face otherwise goes in only for non-Latin text), so the brace grows in
+  the PDF as on screen (`a page picture with an equation carries the math font whole`).
 - Hyperlinks (`http:`, `https:`, `mailto:`) become PDF link annotations over the
   linked words.
 
