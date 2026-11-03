@@ -33,9 +33,12 @@ function designCatalog(): ValidationCatalog {
   return catalog
 }
 
-/** Self-hosted font families, most popular first (the fonts a design may use). */
+/** Self-hosted font families but the math font, most popular first (the fonts a design may use). */
 export function fontFamilies(): string[] {
-  return Object.entries(manifest.families as Record<string, { popularity?: number }>)
+  return Object.entries(
+    manifest.families as Record<string, { popularity?: number; math?: boolean }>,
+  )
+    .filter(([, family]) => !family.math)
     .sort(([, a], [, b]) => (b.popularity ?? 0) - (a.popularity ?? 0))
     .map(([name]) => name)
 }

@@ -24,6 +24,11 @@ export interface HostedFamily {
   axes?: Record<string, [number, number]>
   /** italic faces are hosted (else italic text slants the upright face) */
   italic?: boolean
+  /**
+   * the math font for equations (an OpenType MATH table), never offered as a text font;
+   * docs/spec/fonts.md, The math font
+   */
+  math?: boolean
   license: string
   licenseFile: string
   files: number
@@ -38,6 +43,9 @@ export interface HostedFamily {
 }
 
 export const HOSTED = (manifest as unknown as { families: Record<string, HostedFamily> }).families
+
+/** The hosted math font: equations draw in it where the device has no Cambria Math. */
+export const MATH_FAMILY = 'STIX Two Math'
 
 /** One @font-face of a family (`hosted/<slug>/faces.json`). */
 export interface HostedFace {

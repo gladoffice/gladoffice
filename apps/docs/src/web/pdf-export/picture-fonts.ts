@@ -12,7 +12,7 @@
  * Noto Sans SC, one rule per subset with the characters it draws as its unicode-range.
  * A face whose unicode-range holds none of the document's characters is never read.
  */
-import { inRange, type SfntFace } from '@gladoffice/fonts'
+import { MATH_FAMILY, inRange, type SfntFace } from '@gladoffice/fonts'
 import type { FaceLoader, Subsetter } from '@gladoffice/pdf-text'
 import { toBase64 } from '@gladoffice/platform/base64'
 
@@ -61,7 +61,10 @@ export async function pictureFontCss(
   const text = [...chars]
   const out: string[] = []
   for (const rule of fontFaceRules(doc)) {
-    if (!families.has(familyName(rule.style.getPropertyValue('font-family')))) continue
+    const family = familyName(rule.style.getPropertyValue('font-family'))
+    if (!families.has(family)) continue
+    // equations stay in the picture: their delimiters grow only in the math font
+    const math = family === MATH_FAMILY.toLowerCase()
     const range = rule.style.getPropertyValue('unicode-range')
     if (range) {
       const covers = inRange(range)
@@ -70,7 +73,9 @@ export async function pictureFontCss(
     const base = rule.parentStyleSheet?.href ?? doc.baseURI
     const sources: PictureSource[] = []
     for (const match of rule.style.getPropertyValue('src').matchAll(/url\((['"]?)([^'")]+)\1\)/g))
-      sources.push(...(await pictureFace(new URL(match[2]!, base).href, text, load, subset, cjk)))
+      sources.push(
+        ...(await pictureFace(new URL(match[2]!, base).href, text, load, subset, cjk, math)),
+      )
     const rest = (src: string, range?: string) =>
       Array.from(rule.style, (name) =>
         name === 'src'
@@ -93,13 +98,16 @@ export async function pictureFontCss(
 /**
  * One face as CSS sources (`url(data:…) format(…)`): none when no character of the
  * document needs it, the CJK fallback's subsets (each with its range) for a large face.
+ * The math font (`math`) goes in whole even for Latin text: its delimiters' glyph variants
+ * have no characters of their own.
  */
-async function pictureFace(
+export async function pictureFace(
   url: string,
   text: string[],
   load: FaceLoader,
   subset: Subsetter,
   cjk: (text: string) => Promise<SfntFace[] | null>,
+  math = false,
 ): Promise<PictureSource[]> {
   const face = await load({ url, bold: false, italic: false })
   if (!face) return []
@@ -107,7 +115,7 @@ async function pictureFace(
   if (covered.length === 0) return []
   if (isSfnt(face.bytes))
     return [{ src: truetype(await subset.subset(face.bytes, covered.join(''))) }]
-  if (!covered.some((char) => char.codePointAt(0)! >= 0x250)) return []
+  if (!math && !covered.some((char) => char.codePointAt(0)! >= 0x250)) return []
   if (face.bytes.length >= LARGE_FACE) {
     const faces = await cjk(covered.join(''))
     const drawn = new Set(faces?.flatMap((f) => [...f.text]))
@@ -149,4 +157,3 @@ function fontFaceRules(doc: Document): CSSFontFaceRule[] {
   }
   return out
 }
-

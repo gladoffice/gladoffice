@@ -4,6 +4,8 @@
 import { existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { fontFaceRule } from '../src/face-rule'
+import { HOSTED, MATH_FAMILY } from '../src/hosted'
 import { fontFileUrl, fontsBase } from '../src/urls'
 
 afterEach(() => {
@@ -32,6 +34,29 @@ describe('font URLs', () => {
     const chunk = new URL('../src/urls.ts', import.meta.url)
     expect(fontFileUrl('inter', 'faces.json')).toBe(
       new URL('../fonts/inter/faces.json', chunk).href,
+    )
+  })
+
+  // docs/spec/fonts.md, The math font
+  it('the math font loads from the font base URL', () => {
+    vi.stubEnv('GLADOFFICE_FONTS_URL', 'https://font0.gladoffice.com/')
+    const info = HOSTED[MATH_FAMILY]!
+    const face = {
+      weight: [400, 400] as [number, number],
+      file: '094191335def3f04.woff2',
+      sha256: '',
+    }
+    const url = fontFileUrl(info.slug, face.file)
+    expect(url).toBe('https://font0.gladoffice.com/stixtwomath/094191335def3f04.woff2')
+    expect(fontFaceRule(MATH_FAMILY, face, [], url)).toBe(
+      '@font-face{font-family:"STIX Two Math";font-style:normal;font-weight:400;font-display:swap;' +
+        'src:url("https://font0.gladoffice.com/stixtwomath/094191335def3f04.woff2") format("woff2");}',
+    )
+    // without a font site: the build's own fonts/ folder
+    vi.stubEnv('GLADOFFICE_FONTS_URL', 'fonts/')
+    vi.stubGlobal('document', { baseURI: 'https://gladoffice.com/docs' })
+    expect(fontFileUrl(info.slug, face.file)).toBe(
+      'https://gladoffice.com/fonts/stixtwomath/094191335def3f04.woff2',
     )
   })
 

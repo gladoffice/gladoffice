@@ -18,8 +18,9 @@ export interface FontInfo {
   s: string[]
 }
 
-/** The families the picker offers: the self-hosted ones, most popular first */
+/** The families the picker offers: the self-hosted ones but the math font, most popular first */
 export const FONT_CATALOG: FontInfo[] = Object.entries(HOSTED)
+  .filter(([, h]) => !h.math)
   .map(([f, h]) => ({ f, c: h.category, w: h.weights, i: false, p: h.popularity, s: h.subsets }))
   .sort((a, b) => a.p - b.p)
 

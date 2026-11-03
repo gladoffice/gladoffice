@@ -17,6 +17,7 @@ import * as fontkitModule from '@pdf-lib/fontkit'
 import { exportFonts } from '../src/web/pdf-export/export-fonts'
 import { NO_EXPORT_FONTS, faceChooser, type ExportFace } from '../src/web/pdf-export/faces'
 import { createHolder, sheetPoints } from '../src/web/pdf-export/sheets'
+import { pictureFace } from '../src/web/pdf-export/picture-fonts'
 import { ommlToMathML } from '@gladoffice/docx-engine'
 import { serveOwnOrigin, weightClass } from '../../../packages/fonts/tests/helpers'
 
@@ -242,6 +243,29 @@ describe('Docs PDF equations', () => {
         .some((part) => part.trim() === '.docs-pdf-copy .doc-formula-edit'),
     )
     expect(hiding.map((rule) => rule.style.getPropertyValue('display'))).toEqual(['none'])
+  })
+
+  // docs/spec/fonts.md, The math font (jsdom drops an @font-face's src, so the face itself)
+  it('a page picture with an equation carries the math font whole', async () => {
+    const woff2 = new Uint8Array([0x77, 0x4f, 0x46, 0x32, 1, 2, 3])
+    const load = async () => ({ bytes: woff2, has: () => true, baseline: 0.8 })
+    const subset = { subset: vi.fn() }
+    const face = (math: boolean) =>
+      pictureFace(
+        'https://font0.gladoffice.com/f.woff2',
+        [...'f(x)'],
+        load,
+        subset,
+        async () => null,
+        math,
+      )
+    // Latin text alone never needs a WOFF2 face in the picture: the PDF draws it
+    expect(await face(false)).toEqual([])
+    // the math font's delimiter variants have no characters of their own: it goes in whole
+    expect(await face(true)).toEqual([
+      { src: 'url(data:font/woff2;base64,d09GMgECAw==) format("woff2")' },
+    ])
+    expect(subset.subset).not.toHaveBeenCalled()
   })
 
   it('a piecewise brace opens with a stretchy { and has no closing delimiter', () => {

@@ -5,8 +5,17 @@
  * font names, and the picker's strings through the Docs dictionaries.
  */
 import type { Editor } from '@tiptap/core'
+import type { Fragment, Slice } from '@tiptap/pm/model'
+import type { Transaction } from '@tiptap/pm/state'
 import { format, type Params } from '@gladoffice/i18n'
-import { HOSTED, cachedDeviceFamilies, ensureFont, fontInfo, supportsCjk } from '@gladoffice/fonts'
+import {
+  HOSTED,
+  MATH_FAMILY,
+  cachedDeviceFamilies,
+  ensureFont,
+  fontInfo,
+  supportsCjk,
+} from '@gladoffice/fonts'
 import type { ListNumberingStorage } from '@gladoffice/docs-core/editor/extensions'
 import { fontFamiliesFor, isEastAsianFontName } from '@gladoffice/docs-core/font-list'
 import type { StringKey, TFunc } from '@gladoffice/docs-core/i18n/locale'
@@ -48,6 +57,42 @@ export function loadGladOfficeFonts(names: Iterable<string>): void {
   for (const name of names) if (gladofficeFontLoads(name)) void ensureFont(gladofficeFamily(name)!)
 }
 
+/** Does `content` hold an equation: an inline formula or a display equation? */
+function holdsEquation(content: Fragment): boolean {
+  let found = false
+  content.descendants((node) => {
+    if (found) return false
+    found =
+      node.type.name === 'docInlineMath' ||
+      (node.type.name === 'docProtected' && !!node.attrs.formulaDisplay)
+    return !found
+  })
+  return found
+}
+
+/**
+ * Declare the math font once the document holds an equation (docs/spec/fonts.md, The math
+ * font): now, or when a step adds one (open, insert, paste, AI edits, undo). Only the
+ * content a step inserts is read, and nothing once it is declared. Returns a stop.
+ */
+export function watchEquations(editor: Editor): () => void {
+  const stop = () => editor.off('transaction', check)
+  const found = () => {
+    stop()
+    void ensureFont(MATH_FAMILY)
+  }
+  function check({ transaction }: { transaction: Transaction }) {
+    if (!transaction.docChanged) return
+    for (const step of transaction.steps) {
+      const slice = (step as { slice?: Slice }).slice
+      if (slice && holdsEquation(slice.content)) return found()
+    }
+  }
+  if (holdsEquation(editor.state.doc.content)) found()
+  else editor.on('transaction', check)
+  return stop
+}
+
 /** A choice for both slots: an East Asian name, or a GladOffice font for Chinese, Japanese or Korean. */
 export function isEastAsianChoice(name: string): boolean {
   if (isEastAsianFontName(name)) return true
@@ -85,7 +130,7 @@ export function fontCandidates(lang: Lang, documentFamilies: readonly string[]):
   return [
     ...fontFamiliesFor(lang),
     ...cachedDeviceFamilies(),
-    ...Object.keys(HOSTED),
+    ...Object.keys(HOSTED).filter((family) => !HOSTED[family]!.math),
     ...documentFamilies,
   ].filter((name) => {
     const key = name.toLowerCase()

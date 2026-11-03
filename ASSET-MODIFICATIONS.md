@@ -123,6 +123,24 @@ generator (`tools/web-notices/`, including HarfBuzz's native COPYING). The RTL u
 tests read the existing Noto Sans Arabic, Heebo and Cairo files directly; no font copies or
 new runtime downloads are added.
 
+## STIX Two Math (the math font)
+
+`packages/fonts/hosted/stixtwomath/094191335def3f04.woff2` is STIX Two Math 2.13 b171,
+unmodified: `fonts/static_otf_woff2/STIXTwoMath-Regular.woff2` of
+[stipub/stixfonts](https://github.com/stipub/stixfonts) release `v2.13b171` (commit
+`744a22a4dd626cd14d75728aef34fc8ad7c85db0`, the latest release on 2026-11-03), copied
+byte for byte and named after its content hash. Equations draw in it where the device has
+no Cambria Math (`docs/spec/fonts.md`, The math font). It is not subset or sliced, so its
+`MATH` table, glyph variants and `ssty` feature stay whole.
+
+- `STIXTwoMath-Regular.woff2` (551,908 bytes):
+  `094191335def3f0452c81ec0713cfc2f29bb6af8cecbf79b60881fbf2db97562`
+- [OFL.txt](https://raw.githubusercontent.com/stipub/stixfonts/v2.13b171/OFL.txt) (beside
+  the font, unchanged): `0c8825913b60d858aacdb33c4ca6660a7d64b0d6464702efbb19313f5765861a`
+
+The licence is SIL OFL 1.1 with the Reserved Font Name "TM Math"; the font keeps its own
+name, STIX Two Math, and STIX Fonts is a trademark of the IEEE (named in `OFL.txt`).
+
 ## Locally sliced Xiaolai fonts
 
 Owner request, 2026-10-15. Source: [lxgw/kose-font, v3.126](https://github.com/lxgw/kose-font/releases/tag/v3.126)
