@@ -30,6 +30,7 @@ import { IFindReplaceService } from '@univerjs/preset-sheets-find-replace'
 import type { IFilterColumn } from '@univerjs/preset-sheets-filter'
 import { CustomFilterOperator, SheetsFilterService } from '@univerjs/sheets-filter'
 import { FontCache, getFontStyleString, IRenderManagerService } from '@univerjs/engine-render'
+import { functionDate } from '@univerjs/engine-formula'
 import { SheetSkeletonManagerService } from '@univerjs/sheets-ui'
 import { CFValueType, type IValueConfig } from '@univerjs/preset-sheets-conditional-formatting'
 
@@ -2541,6 +2542,7 @@ async function runFormulaRecalc(
           formulaText,
           cachedBySheet?.get(key),
           edits.length > 0,
+          state.file.date1904 === true,
         )
       ) {
         unsupported += 1
@@ -4022,13 +4024,23 @@ export function engineResultKeepsCache(
 /// lacks yields the fallback literal, and array-context idioms
 /// (AGGREGATE/ROW division) collapse the same way. Once the user has edited,
 /// a blank or error may be the true result of the new inputs.
+const DATE_FUNCTIONS = new Set((functionDate as [unknown, string][]).map(([, name]) => name))
+
 export function recalcResultKeepsCache(
   formatted: string,
   formulaText: string | undefined,
   cached: string | number | boolean | null | undefined,
   hasEdits: boolean,
+  date1904 = false,
 ): boolean {
   if (engineResultKeepsCache(formatted, formulaText)) return true
+  // The sidecar engine (IronCalc) only knows the 1900 date system.
+  if (
+    date1904 &&
+    formulaText &&
+    extractFunctionNames(formulaText).some((n) => DATE_FUNCTIONS.has(n))
+  )
+    return true
   if (hasEdits) return false
   return (formatted === '' || EXCEL_ERROR_LITERALS.has(formatted)) && hasUsableCachedValue(cached)
 }

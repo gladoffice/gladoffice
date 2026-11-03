@@ -637,6 +637,38 @@ mod tests {
     }
 
     #[test]
+    fn yearfrac_matches_excel_cached_whole_days() {
+        let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../../../fixtures/sheets/10-text-date-functions.xlsx");
+        let mut sessions = crate::WorkbookSessions::new();
+        let metadata = sessions.open(&path).unwrap();
+        let range = CellRange {
+            start_row: 15,
+            end_row: 15,
+            start_column: 2,
+            end_column: 2,
+        };
+        let cached = sessions
+            .read_range(&metadata.session_id, &metadata.sheets[1].id, &range)
+            .unwrap();
+        let result = recalc_cells(
+            &mut RecalcCache::new(),
+            &path,
+            &[],
+            &[RecalcRead {
+                sheet: "Dates".into(),
+                range,
+            }],
+        )
+        .unwrap();
+        let Some(crate::CellValue::Number(expected)) = cached.cells[0].value else {
+            panic!("Expected numeric cache")
+        };
+        assert_eq!(expected, 0.7562);
+        assert_eq!(result.cells[0].number, Some(expected));
+    }
+
+    #[test]
     fn keeps_at_most_one_heavy_model_resident() {
         let mut cache = RecalcCache::new();
         for (name, size) in [

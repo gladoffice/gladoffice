@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /**
  * Excel-parity fixes for number-format display that Univer's own CELL_CONTENT
  * interceptors get wrong:
@@ -102,7 +104,17 @@ export function hostLocalePattern(pattern: string): string {
   return stripped
 }
 
-function safeFormat(pattern: string, value: number | string): string | null {
+function safeFormat(pattern: string, value: number | string, date1904 = false): string | null {
+  if (date1904 && typeof value === 'number') {
+    if (isCalendarDatePattern(pattern)) value += DATE_1904_OFFSET
+    else if (patternType(pattern) === 'time') {
+      if (Math.abs(value) < 1e-12) value = 0
+      if (value < 0) {
+        const sections = patternSections(pattern)
+        return safeFormat(sections[1] ?? `-${sections[0]}`, -value)
+      }
+    }
+  }
   try {
     return numfmt.format(hostLocalePattern(pattern), value, { nbsp: true, throws: false })
   } catch {
@@ -117,9 +129,13 @@ export const SHRINK_TO_FIT_KEY = 'shrinkToFit'
 
 /// The text a numeric cell will display, for width measurement at load
 /// time (before the NUMFMT interceptor has run).
-export function formatForMeasure(pattern: string | undefined, value: number): string {
+export function formatForMeasure(
+  pattern: string | undefined,
+  value: number,
+  date1904 = false,
+): string {
   if (pattern === undefined || isDefaultFormat(pattern)) return String(value)
-  return safeFormat(pattern, value) ?? String(value)
+  return safeFormat(pattern, value, date1904) ?? String(value)
 }
 
 const formatInfoCache = new Map<string, { type: string; maxDecimals: number; scale: number }>()
@@ -797,13 +813,7 @@ export function installNumberFormatFix(
       // NUMFMT ran with the pre-merge style, so its output may reflect the
       // cell xf instead of the rule; comparing the re-formatted text with
       // what it left behind makes this a no-op when they agree.
-      // Formula results come from the 1900-based engine (TODAY, DATE, ...),
-      // so only file-loaded static serials get the epoch shift.
-      const date1904 =
-        isDate1904?.() === true &&
-        typeof raw === 'number' &&
-        location.rawData?.f == null &&
-        location.rawData?.si == null
+      const date1904 = isDate1904?.() === true && typeof raw === 'number'
       // Excel's #### rule for numeric cells whose text is wider than the
       // column (a merged cell against its whole visible span). Wrapped/
       // rotated cells and text-formatted values keep Univer's behavior; a
@@ -836,12 +846,10 @@ export function installNumberFormatFix(
         return { ...outCell, v: hashes, t: CellValueType.NUMBER }
       }
       if (cfPattern !== undefined && !isDefaultFormat(cfPattern)) {
-        const cfValue =
-          date1904 && isCalendarDatePattern(cfPattern) ? (raw as number) + DATE_1904_OFFSET : raw
-        const key = `CF ${cfPattern} ${cfValue}`
+        const key = `CF ${date1904} ${cfPattern} ${raw}`
         let text = cache.get(key)
         if (text === undefined) {
-          text = safeFormat(cfPattern, cfValue)
+          text = safeFormat(cfPattern, raw, date1904)
           if (cache.size > 50_000) cache.clear()
           cache.set(key, text)
         }
@@ -875,11 +883,14 @@ export function installNumberFormatFix(
         if (text === null || text === String(cell.v)) return next(cell)
         return next({ ...cell, v: text, t: CellValueType.NUMBER })
       }
-      if (date1904 && isCalendarDatePattern(pattern as string)) {
+      if (
+        date1904 &&
+        (isCalendarDatePattern(pattern as string) || patternType(pattern as string) === 'time')
+      ) {
         const key = `1904 ${pattern} ${raw}`
         let text = cache.get(key)
         if (text === undefined) {
-          text = safeFormat(pattern as string, (raw as number) + DATE_1904_OFFSET)
+          text = safeFormat(pattern as string, raw as number, true)
           if (cache.size > 50_000) cache.clear()
           cache.set(key, text)
         }
