@@ -547,20 +547,24 @@ function perLangList(ids: string[], name: (id: string, lang: SiteLang) => string
  * Prompt): `stylePrompt` over `promptData` in the page's language, the English data for a
  * language without prompt strings, with the Fonts section linking the GladOffice fonts.
  */
-export function buildPrompts(ids: readonly string[]): Record<SiteLang, Record<string, string>> {
+export async function buildPrompts(
+  ids: readonly string[],
+): Promise<Record<SiteLang, Record<string, string>>> {
   const out = {} as Record<SiteLang, Record<string, string>>
   for (const lang of SITE_LANGS) {
     const data = isPromptLang(lang) ? lang : 'en'
     out[lang] = Object.fromEntries(
-      ids.map((id) => [
-        id,
-        // the Fonts section as the box's default; `promptOf` puts in the font site
-        stylePrompt({ [id]: promptData(id, data) }, id, {
-          lang,
-          purpose: 'user',
-          fonts: { source: 'gladoffice', base: '{FONTS}' },
-        }),
-      ]),
+      await Promise.all(
+        ids.map(async (id) => [
+          id,
+          // the Fonts section as the box's default; `promptOf` puts in the font site
+          await stylePrompt({ [id]: promptData(id, data) }, id, {
+            lang,
+            purpose: 'user',
+            fonts: { source: 'gladoffice', base: '{FONTS}' },
+          }),
+        ]),
+      ),
     )
   }
   return out

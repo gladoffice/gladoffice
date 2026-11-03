@@ -10,7 +10,7 @@ mkdirSync(CACHE, { recursive: true })
 writeFileSync(join(CACHE, 'site-data.json'), JSON.stringify(data))
 writeFileSync(
   join(CACHE, 'prompts.json'),
-  JSON.stringify(buildPrompts(data.styles.map((s) => s.id))),
+  JSON.stringify(await buildPrompts(data.styles.map((s) => s.id))),
 )
 writeFileSync(
   join(CACHE, 'prompt-buckets.json'),

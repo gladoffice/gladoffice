@@ -17,7 +17,7 @@ const PROMPTS = join(CACHE, 'prompts.json')
 
 it.skipIf(!existsSync(DATA) || !existsSync(PROMPTS))(
   "a style page's prompt is the picker's and its similar styles the picker's",
-  () => {
+  async () => {
     const data = JSON.parse(readFileSync(DATA, 'utf8')) as SiteData
     const prompts = JSON.parse(readFileSync(PROMPTS, 'utf8')) as Record<
       string,
@@ -32,10 +32,10 @@ it.skipIf(!existsSync(DATA) || !existsSync(PROMPTS))(
       expect(style.similar).toHaveLength(8)
       // the page's language; English data (with its "answer in" line) where there is none
       expect(prompts.fr![id]).toBe(
-        stylePrompt({ [id]: promptData(id, 'fr') }, id, { lang: 'fr', purpose: 'user', fonts }),
+        await stylePrompt({ [id]: promptData(id, 'fr') }, id, { lang: 'fr', purpose: 'user', fonts }),
       )
       expect(prompts.de![id]).toBe(
-        stylePrompt({ [id]: promptData(id, 'en') }, id, { lang: 'de', purpose: 'user', fonts }),
+        await stylePrompt({ [id]: promptData(id, 'en') }, id, { lang: 'de', purpose: 'user', fonts }),
       )
       expect(prompts.de![id]).toContain("Answer in the user's language.")
       expect(prompts.en![id]!.length).toBeGreaterThan(500)

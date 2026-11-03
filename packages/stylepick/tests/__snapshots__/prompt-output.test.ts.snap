@@ -1,0 +1,38 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`style prompt output > style prompts are unchanged for every language, purpose, kind and option 1`] = `
+{
+  "de ink-wash": "039e2d5f2ac8833a",
+  "de memphis": "7a4be70864eb64ee",
+  "de pixel-8bit": "870f9e7e5b10ce3e",
+  "de prof-record-label": "c8ef3c8c249df32d",
+  "en ink-wash": "5ab2b9f814ace8ec",
+  "en memphis": "2d43c464b859425c",
+  "en pixel-8bit": "1f5e5910fcbbb5d4",
+  "en prof-record-label": "ca2eccd0aeee2b15",
+  "es ink-wash": "b598946f93110794",
+  "es memphis": "080deb99b30459be",
+  "es pixel-8bit": "641dcf26d48ed62a",
+  "es prof-record-label": "6645be6d2eb66114",
+  "fr ink-wash": "c329e42ec8fd76e5",
+  "fr memphis": "b8f1a5eca79e43e8",
+  "fr pixel-8bit": "f3fd807bfacf823b",
+  "fr prof-record-label": "a8c421fa7b4327f5",
+  "ja ink-wash": "e9fc8eb8c334fed8",
+  "ja memphis": "eba7178d4c765729",
+  "ja pixel-8bit": "1211b6b0191a3f01",
+  "ja prof-record-label": "5174ff61a2ba6b2d",
+  "ko ink-wash": "02bcf9313328dde8",
+  "ko memphis": "cfecc4cac43d9646",
+  "ko pixel-8bit": "b39d1934136a219c",
+  "ko prof-record-label": "9da1c96f0441ea88",
+  "zh ink-wash": "e2b08c4c5d387581",
+  "zh memphis": "3a9103343ac354c0",
+  "zh pixel-8bit": "881c1d4ad4fa811c",
+  "zh prof-record-label": "96674ddd003372dd",
+  "zh-TW ink-wash": "4f4dd60a766e1228",
+  "zh-TW memphis": "c43eff891ba05f92",
+  "zh-TW pixel-8bit": "8e0776113f04acb3",
+  "zh-TW prof-record-label": "72d5377a290ae3b6",
+}
+`;

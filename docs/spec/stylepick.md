@@ -1141,13 +1141,15 @@ the catalogue in the repo`.
 ```ts
 // @gladoffice/stylepick/prompt
 promptPath(id, lang)   // <hash>/prompt/<lang>/<NN>.json: { [styleId]: StylePromptData }, the brief buckets
-stylePrompt(file, id, { lang, purpose: 'template' | 'user' | 'ai', kind?: 'deck' | 'poster' | 'site' | 'doc' | 'social' | 'card', plan?: boolean, length?: 'short' | 'full' }) → string
+stylePrompt(file, id, { lang, purpose: 'template' | 'user' | 'ai', kind?: 'deck' | 'poster' | 'site' | 'doc' | 'social' | 'card', plan?: boolean, length?: 'short' | 'full' }) → Promise<string>  // loads the language's strings on demand
+withExamples(prompt, lang, examples) → Promise<string>
 // bun tools/prompts/style-prompt.ts <id> --purpose template --kind deck [--lang zh] [--short] [--plan]
 ```
 
 **Content.** `tools/prompts/data.ts` builds a prompt from the data below; `composePrompt`
 words it with `PromptStrings` in six languages (`src/prompt/strings*.ts`, translated by Sol,
-punctuation per language). Other languages get English plus "Answer in the user's language."
+punctuation per language; English ships with the entry, the other five load on demand, each
+in a chunk of its own). Other languages get English plus "Answer in the user's language."
 
 - **Look:** the definition's summary and "how it works".
 - **Copy voice:** from the strongest temperament pole other than luminance; the luminance
