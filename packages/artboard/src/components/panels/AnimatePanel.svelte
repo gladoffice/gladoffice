@@ -370,7 +370,7 @@
     {
       value: 'always',
       label: 'Always animate',
-      hint: 'Ignores that setting. Flashes stay under three a second, and loops keep their pause button.',
+      hint: 'Ignores that setting. Flashes stay under three a second.',
     },
   ]
   const policy = $derived<MotionPolicy>(editor.doc.motion?.policy ?? 'system')

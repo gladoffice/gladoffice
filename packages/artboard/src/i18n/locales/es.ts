@@ -2351,8 +2351,8 @@ export default {
   'Viewers who ask their system for less motion see short fades only.':
     'Los espectadores que hayan activado la reducción de movimiento en su sistema solo verán fundidos breves.',
   'Always animate': 'Animar siempre',
-  'Ignores that setting. Flashes stay under three a second, and loops keep their pause button.':
-    'Ignora ese ajuste. Los destellos se mantienen por debajo de tres por segundo y las animaciones en bucle conservan el botón de pausa.',
+  'Ignores that setting. Flashes stay under three a second.':
+    'Ignora ese ajuste. Los destellos se mantienen por debajo de tres por segundo.',
   // the Draw tab and the select tool
   'Drawing · Esc to stop': 'Dibujando · Esc para detener',
   'Select tool (put the pen down)': 'Herramienta de selección (dejar el lápiz)',

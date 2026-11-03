@@ -2310,8 +2310,8 @@ export default {
   'Viewers who ask their system for less motion see short fades only.':
     'सिस्टम में गति कम करने का विकल्प चुनने वाले दर्शकों को केवल छोटे फ़ेड दिखते हैं।',
   'Always animate': 'हमेशा एनिमेट करें',
-  'Ignores that setting. Flashes stay under three a second, and loops keep their pause button.':
-    'उस सेटिंग को अनदेखा करता है। प्रति सेकंड तीन से कम फ़्लैश होते हैं और लूप में विराम बटन बना रहता है।',
+  'Ignores that setting. Flashes stay under three a second.':
+    'उस सेटिंग को अनदेखा करता है। प्रति सेकंड तीन से कम फ़्लैश होते हैं।',
   // the Draw tab and the select tool
   'Drawing · Esc to stop': 'ड्रॉ मोड · रोकने के लिए Esc',
   'Select tool (put the pen down)': 'चयन टूल (पेन रख दें)',

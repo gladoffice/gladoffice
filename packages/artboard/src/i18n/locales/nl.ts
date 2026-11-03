@@ -2337,8 +2337,8 @@ export default {
   'Viewers who ask their system for less motion see short fades only.':
     'Kijkers die in hun systeem minder beweging instellen, zien alleen korte vervagingen.',
   'Always animate': 'Altijd animeren',
-  'Ignores that setting. Flashes stay under three a second, and loops keep their pause button.':
-    'Negeert die instelling. Er zijn minder dan drie flitsen per seconde en herhalende animaties behouden hun pauzeknop.',
+  'Ignores that setting. Flashes stay under three a second.':
+    'Negeert die instelling. Er zijn minder dan drie flitsen per seconde.',
   // the Draw tab and the select tool
   'Drawing · Esc to stop': 'Tekenen · Esc om te stoppen',
   'Select tool (put the pen down)': 'Selectiegereedschap (pen neerleggen)',

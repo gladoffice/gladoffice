@@ -2339,8 +2339,8 @@ export default {
   'Viewers who ask their system for less motion see short fades only.':
     'Widzowie, którzy w systemie włączyli ograniczenie ruchu, widzą tylko krótkie efekty zanikania.',
   'Always animate': 'Zawsze animuj',
-  'Ignores that setting. Flashes stay under three a second, and loops keep their pause button.':
-    'Ignoruje to ustawienie. Błyski występują rzadziej niż trzy razy na sekundę, a zapętlone animacje nadal mają przycisk wstrzymania.',
+  'Ignores that setting. Flashes stay under three a second.':
+    'Ignoruje to ustawienie. Błyski występują rzadziej niż trzy razy na sekundę.',
   // the Draw tab and the select tool
   'Drawing · Esc to stop': 'Rysowanie · Esc, aby zakończyć',
   'Select tool (put the pen down)': 'Narzędzie zaznaczania (odłóż pióro)',

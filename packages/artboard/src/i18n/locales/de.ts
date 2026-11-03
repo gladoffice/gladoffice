@@ -2351,8 +2351,8 @@ export default {
   'Viewers who ask their system for less motion see short fades only.':
     'Zuschauer, die in ihrem System reduzierte Bewegung eingestellt haben, sehen nur kurze Überblendungen.',
   'Always animate': 'Immer animieren',
-  'Ignores that setting. Flashes stay under three a second, and loops keep their pause button.':
-    'Ignoriert diese Einstellung. Es gibt weiterhin weniger als drei Lichtblitze pro Sekunde, und Schleifen behalten ihre Pausentaste.',
+  'Ignores that setting. Flashes stay under three a second.':
+    'Ignoriert diese Einstellung. Es gibt weiterhin weniger als drei Lichtblitze pro Sekunde.',
   // the Draw tab and the select tool
   'Drawing · Esc to stop': 'Zeichnen · Esc zum Beenden',
   'Select tool (put the pen down)': 'Auswahlwerkzeug (Stift ablegen)',

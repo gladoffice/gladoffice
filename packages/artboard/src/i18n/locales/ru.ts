@@ -2327,8 +2327,8 @@ export default {
   'Viewers who ask their system for less motion see short fades only.':
     'Зрители, включившие в системе уменьшение движения, видят только короткие затухания.',
   'Always animate': 'Всегда воспроизводить анимацию',
-  'Ignores that setting. Flashes stay under three a second, and loops keep their pause button.':
-    'Игнорирует эту настройку. Вспышки происходят реже трёх раз в секунду, а у зацикленных анимаций остаётся кнопка паузы.',
+  'Ignores that setting. Flashes stay under three a second.':
+    'Игнорирует эту настройку. Вспышки происходят реже трёх раз в секунду.',
   // the Draw tab and the select tool
   'Drawing · Esc to stop': 'Рисование · Esc для завершения',
   'Select tool (put the pen down)': 'Инструмент выделения (отложить перо)',

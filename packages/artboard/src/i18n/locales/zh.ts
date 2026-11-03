@@ -2221,8 +2221,8 @@ export default {
   'Viewers who ask their system for less motion see short fades only.':
     '在系统中设置了减少动态效果的观看者只会看到简短的淡入效果。',
   'Always animate': '始终播放动画',
-  'Ignores that setting. Flashes stay under three a second, and loops keep their pause button.':
-    '忽略该设置。每秒闪烁仍少于3次，循环动画仍有暂停按钮。',
+  'Ignores that setting. Flashes stay under three a second.':
+    '忽略该设置。每秒闪烁仍少于3次。',
   // the Draw tab and the select tool
   'Drawing · Esc to stop': '绘图中 · 按Esc停止',
   'Select tool (put the pen down)': '选择工具（放下笔）',

@@ -2268,8 +2268,8 @@ export default {
   'Viewers who ask their system for less motion see short fades only.':
     'ผู้ชมที่ตั้งค่าระบบให้ลดการเคลื่อนไหวจะเห็นเพียงเอฟเฟกต์ค่อยๆ ปรากฏแบบสั้นๆ',
   'Always animate': 'เล่นแอนิเมชันเสมอ',
-  'Ignores that setting. Flashes stay under three a second, and loops keep their pause button.':
-    'ไม่ยึดตามการตั้งค่านั้น การกะพริบยังคงน้อยกว่า 3 ครั้งต่อวินาที และแอนิเมชันวนซ้ำยังมีปุ่มหยุดชั่วคราว',
+  'Ignores that setting. Flashes stay under three a second.':
+    'ไม่ยึดตามการตั้งค่านั้น การกะพริบยังคงน้อยกว่า 3 ครั้งต่อวินาที',
   // the Draw tab and the select tool
   'Drawing · Esc to stop': 'กำลังวาด · กด Esc เพื่อหยุด',
   'Select tool (put the pen down)': 'เครื่องมือเลือก (วางปากกา)',

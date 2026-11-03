@@ -2301,8 +2301,8 @@ export default {
   'Viewers who ask their system for less motion see short fades only.':
     'システムで動きを減らす設定にしている閲覧者には、短いフェードのみが表示されます。',
   'Always animate': '常にアニメーションを再生',
-  'Ignores that setting. Flashes stay under three a second, and loops keep their pause button.':
-    'この設定を無視します。点滅は毎秒3回未満に抑えられ、ループには一時停止ボタンが引き続き表示されます。',
+  'Ignores that setting. Flashes stay under three a second.':
+    'この設定を無視します。点滅は毎秒3回未満に抑えられます。',
   // the Draw tab and the select tool
   'Drawing · Esc to stop': '描画中・Escで停止',
   'Select tool (put the pen down)': '選択ツール（ペンを置く）',

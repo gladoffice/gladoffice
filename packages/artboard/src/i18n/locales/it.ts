@@ -2350,8 +2350,8 @@ export default {
   'Viewers who ask their system for less motion see short fades only.':
     'Gli spettatori che hanno attivato la riduzione del movimento nel sistema vedono solo brevi dissolvenze.',
   'Always animate': 'Anima sempre',
-  'Ignores that setting. Flashes stay under three a second, and loops keep their pause button.':
-    'Ignora questa impostazione. La frequenza dei flash resta inferiore a tre al secondo e le animazioni in loop mantengono il pulsante di pausa.',
+  'Ignores that setting. Flashes stay under three a second.':
+    'Ignora questa impostazione. La frequenza dei flash resta inferiore a tre al secondo.',
   // the Draw tab and the select tool
   'Drawing · Esc to stop': 'Disegno in corso · Esc per interrompere',
   'Select tool (put the pen down)': 'Strumento di selezione (posare la penna)',

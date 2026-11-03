@@ -2264,8 +2264,8 @@ export default {
   'Viewers who ask their system for less motion see short fades only.':
     'لا يرى المشاهدون الذين يختارون تقليل الحركة في نظامهم إلا تأثيرات تلاشي قصيرة.',
   'Always animate': 'التحريك دائمًا',
-  'Ignores that setting. Flashes stay under three a second, and loops keep their pause button.':
-    'يتجاهل ذلك الإعداد. تظل الومضات أقل من ثلاث في الثانية، وتحتفظ التأثيرات المتكررة بزر الإيقاف المؤقت.',
+  'Ignores that setting. Flashes stay under three a second.':
+    'يتجاهل ذلك الإعداد. تظل الومضات أقل من ثلاث في الثانية.',
   // the Draw tab and the select tool
   'Drawing · Esc to stop': 'جارٍ الرسم · Esc للإيقاف',
   'Select tool (put the pen down)': 'أداة التحديد (وضع القلم جانبًا)',

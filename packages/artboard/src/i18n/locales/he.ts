@@ -2250,8 +2250,8 @@ export default {
   'Viewers who ask their system for less motion see short fades only.':
     'צופים שמגדירים במערכת הפחתת תנועה רואים אפקטי עמעום קצרים בלבד.',
   'Always animate': 'תמיד להנפיש',
-  'Ignores that setting. Flashes stay under three a second, and loops keep their pause button.':
-    'מתעלם מהגדרה זו. יש פחות משלושה הבהובים בשנייה, וללולאות נשאר כפתור השהיה.',
+  'Ignores that setting. Flashes stay under three a second.':
+    'מתעלם מהגדרה זו. יש פחות משלושה הבהובים בשנייה.',
   // the Draw tab and the select tool
   'Drawing · Esc to stop': 'מצב ציור · Esc לעצירה',
   'Select tool (put the pen down)': 'כלי בחירה (הנחת העט)',

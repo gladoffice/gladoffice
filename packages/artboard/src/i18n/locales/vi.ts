@@ -2304,8 +2304,8 @@ export default {
   'Viewers who ask their system for less motion see short fades only.':
     'Người xem đã bật chế độ giảm chuyển động trong hệ thống chỉ thấy hiệu ứng mờ dần nhanh.',
   'Always animate': 'Luôn phát hiệu ứng chuyển động',
-  'Ignores that setting. Flashes stay under three a second, and loops keep their pause button.':
-    'Bỏ qua cài đặt đó. Tần suất nhấp nháy vẫn dưới 3 lần mỗi giây và các chuyển động lặp lại vẫn có nút tạm dừng.',
+  'Ignores that setting. Flashes stay under three a second.':
+    'Bỏ qua cài đặt đó. Tần suất nhấp nháy vẫn dưới 3 lần mỗi giây.',
   // the Draw tab and the select tool
   'Drawing · Esc to stop': 'Đang vẽ · Esc để dừng',
   'Select tool (put the pen down)': 'Công cụ chọn (đặt bút xuống)',

@@ -2316,8 +2316,8 @@ export default {
   'Viewers who ask their system for less motion see short fades only.':
     'Diváci, kteří mají v systému nastavené omezení pohybu, uvidí jen krátká prolnutí.',
   'Always animate': 'Vždy animovat',
-  'Ignores that setting. Flashes stay under three a second, and loops keep their pause button.':
-    'Ignoruje toto nastavení. Záblesky se objevují méně než třikrát za sekundu a opakující se animace mají nadále tlačítko pro pozastavení.',
+  'Ignores that setting. Flashes stay under three a second.':
+    'Ignoruje toto nastavení. Záblesky se objevují méně než třikrát za sekundu.',
   // the Draw tab and the select tool
   'Drawing · Esc to stop': 'Kreslení · Esc pro ukončení',
   'Select tool (put the pen down)': 'Nástroj výběru (odložit pero)',

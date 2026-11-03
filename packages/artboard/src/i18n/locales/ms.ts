@@ -2340,8 +2340,8 @@ export default {
   'Viewers who ask their system for less motion see short fades only.':
     'Penonton yang menetapkan sistem untuk mengurangkan pergerakan hanya melihat kesan pudar yang singkat.',
   'Always animate': 'Sentiasa mainkan animasi',
-  'Ignores that setting. Flashes stay under three a second, and loops keep their pause button.':
-    'Mengabaikan tetapan tersebut. Kilatan berlaku kurang daripada tiga kali sesaat, dan animasi berulang masih mempunyai butang jeda.',
+  'Ignores that setting. Flashes stay under three a second.':
+    'Mengabaikan tetapan tersebut. Kilatan berlaku kurang daripada tiga kali sesaat.',
   // the Draw tab and the select tool
   'Drawing · Esc to stop': 'Sedang melukis · Esc untuk berhenti',
   'Select tool (put the pen down)': 'Alat pemilihan (letakkan pen)',
