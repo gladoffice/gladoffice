@@ -90,6 +90,29 @@ describe('flow export (docs/spec/auto-layout.md, CSS export)', () => {
     expect(html).toMatch(/data-el-id="b"[^]*?font-size: ?calc\(16 \* var\(--fu, ?1px\)\)/)
   })
 
+  it('a section picture under its text shows whole above the text on a phone', () => {
+    const fullBleed = { absolute: true, constraints: { h: 'left-right', v: 'top-bottom' } } as const
+    const ground = { ...createShape({ id: 'ground', x: 0, y: 0, width: 1440, height: 760 }), layout: fullBleed }
+    const photo = { ...createImage({ src: 'photo.webp', id: 'photo', x: 0, y: 0, width: 1440, height: 760 }), cropX: 0.7, layout: fullBleed }
+    const title = { ...createText({ id: 'title', text: 'A whole world' }), layout: { width: 'fill' as const } }
+    const hero = group('hero', [ground, photo, title], {
+      height: 760,
+      autoLayout: al({ direction: 'column', padding: { t: 40, r: 20, b: 40, l: 20 } }),
+      layout: { width: 'fill', height: 'hug' },
+    })
+    const html = page(site([hero]))
+    const phone = html.slice(html.indexOf('@media (max-width:639.98px){'))
+    // the picture: a band at the top in its design proportions (at least half its width high)
+    expect(phone).toContain('[data-el-id="photo"]{bottom:auto!important;height:auto!important;aspect-ratio:1440 / 760!important}')
+    // the text starts under the band
+    expect(phone).toContain('[data-el-id="hero"]>.al-in{padding-top:calc(calc(40 * var(--s, 1px)) + 52.7778%)!important}')
+    // under the text the picture as before: the same crop, the ground behind it hidden
+    expect(phone).toMatch(/\[data-el-id="hero"\]>\.al-in::before\{content:""!important;position:absolute!important;inset:0!important;background:url\("[^"]*photo\.webp"\) 70% 50% \/ cover no-repeat!important\}/)
+    expect(phone).toContain('[data-el-id="ground"]{visibility:hidden!important}')
+    // desktop and tablet keep the design
+    expect(html.slice(0, html.indexOf('@media (max-width:639.98px){'))).not.toContain('::before{content:""')
+  })
+
   it('breakpoint overrides become media rules', () => {
     const row = setOverride(group('row', [createShape({ id: 'a' })], { autoLayout: al() }), 'phone', {
       autoLayout: { direction: 'column' },

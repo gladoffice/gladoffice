@@ -495,6 +495,50 @@ export function flowMarkup(
       : `max(0px, calc(100% - ${px(el.width)}))`
   }
 
+  /**
+   * A page section's picture ground under the section's text: on a phone the stacked text
+   * covered nearly all of it (QA scan 3, E6). There the picture is a band at the top in its
+   * design proportions (between half and three quarters of its width high), the text starts
+   * under it, and under the text the same picture with the same crop stays the ground (a
+   * `::before` of the section's box; grounds behind the picture are hidden).
+   */
+  const bandOnPhone = (el: ImageElement, n: HTMLElement): Rule[] => {
+    const sec = parentOf.get(el.id)
+    const src = n.querySelector('img')?.getAttribute('src')
+    const phoneHidden = (c: CanvasElement) => overrideAt(c.responsive, 'phone').hidden ?? !!c.hidden
+    const covers = (c: CanvasElement) =>
+      !!sec && !!c.layout?.absolute && c.x <= 1 && c.y <= 1 && c.x + c.width >= sec.width - 1 && c.y + c.height >= sec.height - 1
+    if (opts.app || !sec || !sec.autoLayout || !page.elements.includes(sec) || !src || !covers(el) || phoneHidden(el)) return []
+    if (!effectiveElement(el, 'phone').layout?.absolute || el.mask || el.stretch || el.recolor || el.flipH || el.flipV) return []
+    if ((el.radius !== 0 && el.radius !== undefined) || (el.opacity ?? 1) < 0.95) return []
+    const at = sec.children.indexOf(el)
+    if (!sec.children.some((c) => c !== el && !c.layout?.absolute && !phoneHidden(c))) return []
+    const r = Math.min(0.75, Math.max(0.5, el.height / el.width))
+    const W = Math.round(el.width)
+    const box = `${elSel(sec.id)}>.al-in`
+    const pt = effectiveElement(sec, 'phone').autoLayout?.padding.t ?? sec.autoLayout.padding.t
+    const phone = (d: Decls): [Decls, Decls, Decls] => [{}, {}, d]
+    const filter = n.style.filter
+    return [
+      { sel: elSel(el.id), decls: phone({ bottom: 'auto', height: 'auto', 'aspect-ratio': `${W} / ${Math.round(W * r)}` }) },
+      { sel: box, decls: phone({ 'padding-top': `calc(${sp(pt)} + ${Math.round(r * 1e6) / 1e4}%)` }) },
+      {
+        sel: `${box}::before`,
+        decls: phone({
+          content: '""',
+          position: 'absolute',
+          inset: '0',
+          background: `url("${src.replace(/"/g, '%22')}") ${(el.cropX ?? 0.5) * 100}% ${(el.cropY ?? 0.5) * 100}% / cover no-repeat`,
+          ...(filter && filter !== 'none' ? { filter } : {}),
+        }),
+      },
+      ...sec.children
+        .slice(0, at)
+        .filter((c) => covers(c) && (c.type === 'shape' || c.type === 'image'))
+        .map((c) => ({ sel: elSel(c.id), decls: phone({ visibility: 'hidden' }) })),
+    ]
+  }
+
   const visit = (els: CanvasElement[], parent: (bp: Width) => AutoLayout | null, design: { w: number; h: number }, scaled: boolean, wideBox?: { l: boolean; r: boolean; by: string }) => {
     // a reorder at a breakpoint: every sibling gets its place there (its index by default),
     // as the engine sorts them; CSS would put an unordered sibling first
@@ -558,6 +602,7 @@ export function flowMarkup(
           img.style.cssText += `;position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:${(el.cropX ?? 0.5) * 100}% ${(el.cropY ?? 0.5) * 100}%;transform:none`
         }
         rules.push(...maskPicture(n, el, eff, sel))
+        rules.push(...bandOnPhone(el, n))
       }
       // text: sizes in units of the breakpoint's size; desktop display type is fluid
       if (el.type === 'text' && !scaled) {
