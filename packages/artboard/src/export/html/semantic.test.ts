@@ -451,6 +451,35 @@ describe('semantic boxes and links', () => {
     expect(step.on).toEqual(['view'])
   })
 
+  it('a frame with nothing of its own to point at lets the pointer through to the link under it', () => {
+    // a logo placed on the bar, under the menu's row that spans the bar
+    const logo = { ...createText({ id: 'logo', x: 470, y: 28, width: 500, height: 40, text: 'Afterlight', link: { page: 'two' } }), layout: { absolute: true } }
+    const item = createText({ id: 'item', x: 0, y: 0, width: 90, height: 18, text: 'Walks', link: { page: 'two' } })
+    const menu = frame([item], { id: 'menu', width: 1280, height: 18, autoLayout: al({ direction: 'row' }) })
+    const lift = frame([createText({ id: 'note', text: 'Hi' })], { id: 'lift', animations: [fx('hover-lift', 'hover')] })
+    const bar = frame([logo, menu, lift], { id: 'bar', width: 1440, height: 110, responsive: { phone: { collapse: true } } })
+    const { el, html } = exported(site([bar]))
+    // the menu it turns into on a phone keeps its box
+    expect(el('bar')!.querySelector(':scope > details.al-menu')).not.toBeNull()
+    expect(html).toContain('.gl-pass>:not(.al-in,.gl-pass)')
+    expect(el('menu')!.classList.contains('gl-pass')).toBe(true)
+    expect(el('bar')!.classList.contains('gl-pass')).toBe(true)
+    // what it holds still takes the pointer; a frame with a hover of its own keeps its box
+    expect(el('lift')!.classList.contains('gl-pass')).toBe(false)
+    expect(html).toContain('.gl-pass,.gl-pass>.al-in{pointer-events:none}')
+    // a painted frame keeps its box
+    const painted = exported(site([frame([ground(), label({ link: undefined }), createText({ id: 't2', text: 'More' })])]))
+    expect(painted.el('btn')!.classList.contains('gl-pass')).toBe(false)
+  })
+
+  it("a nav link whose state shows no change on hover gets its kind's default", () => {
+    const nav = createText({ id: 'nav', text: 'Routines', link: { page: 'two' }, navState: { style: 'weight', active: false, color: '#E2E8DC' } } as never)
+    const pill = createText({ id: 'pill', text: 'Visit', link: { page: 'two' }, navState: { style: 'pill', active: false, color: '#E2E8DC' } } as never)
+    const { el } = exported(site([nav, pill]))
+    expect(el('nav')!.classList.contains('gl-ht')).toBe(true)
+    expect(el('pill')!.classList.contains('gl-ht')).toBe(false)
+  })
+
   it('a link on a run of text gets the text-link hover, inline in its sentence', () => {
     const text = createText({ id: 'contact', text: 'Write to hello@example.com today' })
     ;(text as unknown as Record<string, unknown>).paragraphs = [

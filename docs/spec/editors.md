@@ -4821,7 +4821,9 @@ pins' scroll length in CSS`, `the runtime reads the scale back from the laid-out
       shows as an accordion at a breakpoint, a ground with breakpoint overrides, links, a
       texture or a rotation, or with opacity under 1 and a gradient or a shadow; those keep
       the ground as its own element (a `div` when it is plain).
-    - **A button is one link.** A layout frame with a ground, at most 160 px tall, whose only
+    - **A button is one link.** A layout frame with a ground (its `groundOf`, a plain shape
+      behind its flow inset by at most 8 px and covering 80 % of it — a plate with a margin
+      round it — or a frame of its own as its one child that has one), at most 160 px tall, whose only
       text is a link's (a label, or an icon, with the link; a link on the ground; or both, to the same place) is the
       `<a>` itself: its whole
       box is clickable, it is the one stop for the keyboard, and its label inside is a plain
@@ -4856,12 +4858,22 @@ pins' scroll length in CSS`, `the runtime reads the scale back from the laid-out
       control inside stays above the stretched link (`gl-above`, `position:relative;
       z-index`) and works on its own, so nothing interactive is nested. Hover effects inside
       the card listen on its link; the card lifts as a whole (`gl-hc`, also while its link
-      has keyboard focus) unless it or what it holds has a hover of its own. Not for a frame
-      whose frames between the card and the link hold pieces placed on them (absolute).
+      has keyboard focus) unless it or what it holds has a hover of its own. A frame with a
+      hover effect of its own (a lift, a tilt, a fill; scan3 E3) is such a card too, picture or
+      not. A press (`tap-press`) on the link or on a frame between plays on the card (a
+      scaled link would hold its `::after` to its own box; scan3 E5). Not for a frame
+      whose frames between the card and the link hold pieces placed on them (absolute),
+      except a frame that covers the card (its ground drawn inside an outer frame): the link
+      is stretched over that frame.
     - **Every link shows hover and focus, on itself.** A hover effect of a button, of its label
       or of its ground listens on the button's `<a>` (its pointer and focus events), so the
-      whole button answers. A link with no hover effect and no nav state of its own gets a
-      default by kind (`gl-ht`, `gl-hb`, `gl-hc`; `LINK_CSS`), shown on `:hover` and
+      whole button answers. A hover effect of a frame that is no card and holds links to one
+      place listens on that link (scan3 E3). A frame's empty box lets the pointer through
+      (`gl-pass`, `pointer-events:none`, what it holds `auto`): a frame with no ground and no
+      hover effect of its own, not a card or link (a menu's or an accordion's panel, which it
+      holds, keeps its box); so a link placed under the box of a later frame (a logo under the menu's row)
+      takes the pointer (scan3 E2). A link with no hover effect and no nav state of its own (a weight or colour state, which
+      may change nothing on hover, counts as none) gets a default by kind (`gl-ht`, `gl-hb`, `gl-hc`; `LINK_CSS`), shown on `:hover` and
       `:focus-visible`, never lowering a text's contrast in either scheme: a text link (and a
       mail or phone link) is underlined (0.07 em, 0.2 em below the baseline), and so is a link
       on a run of text inside a sentence (`a[data-run]`, `gl-hr`, inline) unless its text has a
@@ -4883,7 +4895,11 @@ wide box`, `the ground's entrance plays on the frame`, `a button's label link be
 frame's link`, `the button's hover effects listen on its link`, `a card with several texts
 keeps its inner link`, `a button's label is centred in it`, `a button with no link is a
 button element with the button hover`, `a card with one destination is clickable as a
-whole`, `a link without a hover of its own gets its kind's default`, `a link
+whole`, `a frame with a hover of its own round one destination is clickable as a whole`, `a
+frame's hover listens on the one link it holds`, `a button with a margin round its plate, or
+in a frame of its own, is one link`, `a press on a card's link plays on the card`, `a frame
+with nothing of its own to point at lets the pointer through to the link under it`, `a nav
+link whose state shows no change on hover gets its kind's default`, `a link without a hover of its own gets its kind's default`, `a link
 on a run of text gets the text-link hover, inline in its sentence`, `a link
 with a hover of its own gets no default`, `a link with a hover of its own keeps a still hover
 when motion is off`, `no animation: a card brightens on hover instead of lifting`, `an external link opens a new tab without the

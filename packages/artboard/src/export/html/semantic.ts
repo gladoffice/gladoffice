@@ -149,6 +149,7 @@ export function linkCss(policy?: MotionPolicy): string {
 :is(.gl-stretch,.gl-thru,.gl-thru>.al-in,[data-gl-card]>.al-in){position:static!important}
 .gl-stretch::after{content:"";position:absolute;inset:0;z-index:5}
 .gl-above{position:relative!important;z-index:6!important}
+.gl-pass,.gl-pass>.al-in{pointer-events:none}.gl-pass>:not(.al-in,.gl-pass),.gl-pass>.al-in>:not(.gl-pass){pointer-events:auto}
 .al-menu nav a:is(:hover,:focus-visible){text-decoration:underline;text-underline-offset:.2em}
 `
 }
@@ -467,8 +468,9 @@ export function semanticMarkup(page: Page, markup: string, timeline: Timeline): 
     }
     const id = a.getAttribute('data-el-id')
     if (!id) continue
-    // a nav state's hover (the active page's link has none) is CSS: it shows at every level
-    if (a.querySelector('[data-nav]:not([data-nav-on])')) continue
+    // a nav state's hover (the active page's link has none) is CSS: it shows at every level;
+    // a weight or colour state may change nothing on hover (its colour the link's own)
+    if (a.querySelector('[data-nav]:not([data-nav-on],[data-nav=weight],[data-nav=color])')) continue
     // a hover of its own plays only with motion; its kind's still default waits behind it
     const own = hovered.some((h) => {
       const n = nodes.get(h)
@@ -489,6 +491,21 @@ export function semanticMarkup(page: Page, markup: string, timeline: Timeline): 
     })
     mark(a.hasAttribute('data-ground') ? 'hb' : leaves && words === leaves ? 'ht' : 'hc')
   }
+
+  // a frame's empty box lets the pointer through to what lies under it (a logo placed on a
+  // bar under the menu's row): a frame with no ground and nothing of its own to point at;
+  // what it holds still takes the pointer, a menu's or an accordion's panel included
+  const pass = (els: CanvasElement[]) => {
+    for (const f of els) {
+      if (f.type !== 'group') continue
+      const n = nodes.get(f.id)
+      if (f.autoLayout && n?.tagName === 'DIV' && !pointed.has(f.id) && !groundOf(f) &&
+        !n.matches('[data-ground],[data-fade-ground],[data-gl-card],[data-href]'))
+        n.classList.add('gl-pass')
+      pass(f.children)
+    }
+  }
+  pass(page.elements)
 
   // plain shapes and straight lines are CSS
   walk(page.elements, (el) => {
