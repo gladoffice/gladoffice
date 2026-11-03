@@ -342,6 +342,26 @@ Word, Excel and PowerPoint after one save in GladOffice, without their repair pr
     repeated relationship id is renamed.
   - text with leading or trailing spaces (`w:t`, `w:delText`, `w:instrText`, `x:t`)
     gets `xml:space="preserve"`.
+  - formulas in Excel's file form (2026-11-03; Excel refuses a workbook that stores a
+    formula as typed, with no repair offered): in worksheet `x:f` and workbook
+    `x:definedName` text, a spill reference `F2#` (also `$F$2#`, `Sheet1!F2#`,
+    `'My sheet'!F2#`, `Name#`) becomes `_xlfn.ANCHORARRAY(F2)`; the implicit-intersection
+    operator `@A1:A9` / `@INDEX(…)` becomes `_xlfn.SINGLE(A1:A9)` / `_xlfn.SINGLE(INDEX(…))`;
+    `LET` and `LAMBDA` get their `_xlfn.` marker, and their parameter names, where they are
+    declared and wherever they are used inside the call, get `_xlpm.`
+    (`_xlfn.LET(_xlpm.x,1,_xlpm.x+1)`). String literals, quoted sheet names, error values
+    (`#N/A`, `#REF!`) and structured references (`[@Qty]`, `Tbl[#Totals]`) stay as they
+    are; a formula already in file form is not changed. Sheets shows the friendly form
+    (below, editors.md → Formula storage forms), so this rule is where a typed formula
+    gets its file form. Acceptance (`packages/ooxml-repair/tests/formulas.test.ts`):
+    `a spill reference is stored as ANCHORARRAY`, `the @ operator is stored as SINGLE`,
+    `LET and LAMBDA parameters are stored with _xlpm`,
+    `strings, errors and structured references are left alone`,
+    `a formula in file form is unchanged`; `repair.test.ts` ›
+    `stores typed formulas in Excel's file form in sheets and defined names`;
+    `apps/sheets/tests/office-fixtures.test.ts` ›
+    `a typed spill reference, LET and @ save in Excel's file form and pass the Office schema check`
+    (fixtures 12 and 17).
 - **Not repaired** (no real file needed it yet): attribute values and enums, required
   attributes, charts and themes.
 - **Checked by:** the schema gate in `tools/ooxml-validate` (`validateOoxml`; the docx

@@ -12,6 +12,7 @@ import {
   wordDrawings,
   wordTables,
 } from './rules'
+import { fileFormulas } from './formulas'
 import { repairPackageParts, type Kind } from './package'
 import { parse, serialize, type El } from './xml'
 
@@ -21,7 +22,7 @@ export type Parts = Record<string, Uint8Array>
 const PARTS: Record<Kind, RegExp> = {
   docx: /^word\/(document|header\d*|footer\d*|footnotes|endnotes|comments|numbering|styles|glossary\/document)\.xml$/,
   pptx: /^ppt\/(slides|slideLayouts|slideMasters|notesSlides|notesMasters)\/[^/]+\.xml$/,
-  xlsx: /^xl\/(worksheets\/[^/]+|drawings\/[^/]+|sharedStrings)\.xml$/,
+  xlsx: /^xl\/(worksheets\/[^/]+|drawings\/[^/]+|sharedStrings|workbook)\.xml$/,
 }
 
 export const repairDocx = (parts: Parts): Parts => repair('docx', parts)
@@ -57,7 +58,10 @@ function repair(kind: Kind, parts: Parts): Parts {
       preserveSpaces(root)
     } else if (kind === 'pptx') shapeIds(root, 'p')
     else if (name.startsWith('xl/drawings/')) shapeIds(root, 'xdr')
-    else preserveSpaces(root)
+    else {
+      preserveSpaces(root)
+      fileFormulas(root)
+    }
     orderAll(root)
     const out = head + serialize(root) + source.slice(source.lastIndexOf('>') + 1)
     if (out !== source) {

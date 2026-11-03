@@ -729,6 +729,18 @@ passes the strict metadata check`.
     `first-page and even-page headers replace the default one`,
     `paper size follows the orientation`; `global-shortcuts.test.ts` ›
     `Ctrl/⌘P prints the workbook`.
+- **Formula storage forms (2026-11-03, checked in Excel 2024):** the formula bar, the
+  engine and every other reader see a formula as Excel shows it, and the file stores it
+  as Excel writes it. On open the engine turns `_xlfn.ANCHORARRAY(F2)` into `F2#`,
+  `_xlfn.SINGLE(x)` into `@x` (`@(x)` when `x` is more than one reference or call), and
+  drops the `_xlpm.` of `LET`/`LAMBDA` parameters, besides the `_xlfn.` / `_xlws.` markers
+  it already drops (`strip_future_function_markers`,
+  `apps/sheets/native/xlsx-engine/src/worksheet.rs`). On save the gateway restores the
+  `_xlfn.` markers of edited cells, and the Office compatibility repair
+  (architecture.md → Office compatibility on save) writes the spill reference, `@` and
+  the parameters in file form. Acceptance (Rust, `tests.rs`):
+  `spill and implicit intersection storage forms read as Excel shows them`,
+  `let and lambda parameters read without _xlpm`; and the repair's tests.
 - **Pasted HTML (2026-10-15):** a paste requests nothing from another origin, whatever
   headers the host serves. Univer reads clipboard HTML in an inert document, but its grid
   converter then puts the HTML's `<style>` into the live page to read the rules, and an
