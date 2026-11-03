@@ -11,6 +11,7 @@
 import { SCRIPTS, scriptRuns } from '../../fonts/src/scripts.mjs'
 import { fullWidthFindings } from '../tools/fill-full-width-core.mjs'
 import { textOverlapFindings } from '../tools/no-negative-text-gap-core.mjs'
+import { PARALLAX_MIN_RATE, parallaxRates } from '../../artboard/src/animation/parallax-rate.mjs'
 
 const COLOR_RE = /^(#[0-9a-fA-F]{3,8}|rgba?\([\d.,\s%]+\)|transparent)$/
 const CAPS = new Set(['none', 'arrow', 'triangle', 'circle', 'square', 'bar'])
@@ -1447,10 +1448,11 @@ export function repeatedIds(elements) {
  */
 /**
  * Per-page motion limits (docs/spec/motion.md, 1.2 and 6.3): at most three loops a page,
- * at most three parallax layers (distinct depths) a section; a synced effect follows an
+ * at most three parallax layers (distinct depths) a section, each clearly visible (at least
+ * PARALLAX_MIN_RATE of the scroll, its strength a fraction); a synced effect follows an
  * element of the page (9.7).
  */
-function checkMotionLimits(errors, elements, i) {
+function checkMotionLimits(errors, elements, i, size) {
   const effects = (el) => [
     ...(el.animation ? [el.animation] : []),
     ...(Array.isArray(el.animations) ? el.animations : []),
@@ -1484,6 +1486,15 @@ function checkMotionLimits(errors, elements, i) {
   for (const [key, depths] of layers)
     if (depths.size > 3)
       errors.push(`page ${i}: ${depths.size} parallax layers in section "${key}", at most 3`)
+  for (const { el, a, rate } of parallaxRates({ elements }, size)) {
+    const strength = a.params?.strength
+    if (strength !== undefined && !(Number.isFinite(strength) && strength > 0 && strength <= 1))
+      errors.push(`page ${i}: ${el.id}: scroll-parallax strength ${strength} is not a fraction in 0–1`)
+    else if (rate < PARALLAX_MIN_RATE)
+      errors.push(
+        `page ${i}: ${el.id}: scroll-parallax moves ${Math.round(rate * 100)} px per 100 px of scroll, under ${Math.round(PARALLAX_MIN_RATE * 100)} (motion.md 6.3): remove it`,
+      )
+  }
 }
 
 export function validatePages(
@@ -1563,7 +1574,8 @@ export function validatePages(
       )
     )
       errors.push(`page ${i}: invalid camera ${JSON.stringify(cam)}`)
-    if (Array.isArray(p.elements)) checkMotionLimits(errors, p.elements, i)
+    if (Array.isArray(p.elements))
+      checkMotionLimits(errors, p.elements, i, { width: t.width, height: p.height ?? t.height })
     // Advance Slide › After: how long the page shows before moving on by itself (ms)
     if (
       p.advanceAfter !== undefined &&

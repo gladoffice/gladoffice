@@ -74,6 +74,11 @@ export interface EffectContext {
    * corner radius), for effects with `outline` (docs/spec/motion.md, 9.22)
    */
   clip?: string
+  /**
+   * a scroll effect's band (docs/spec/motion.md, 6.3): its height and the element's room
+   * above and below in it (page px)
+   */
+  band?: { height: number; up: number; down: number }
 }
 
 /** a child of a group as an effect on the group sees it (docs/spec/motion.md, 9.13) */

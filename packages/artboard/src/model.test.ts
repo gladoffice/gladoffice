@@ -21,7 +21,7 @@ describe('model entry', () => {
       for (const [, spec] of source.matchAll(/^(?:import|export)[^'"]*from\s+'(\.[^']+)'/gm)) {
         expect(spec, file).not.toMatch(/\.svelte(\.ts)?$/)
         const next = resolve(dirname(file), spec!)
-        visit(next.endsWith('.ts') ? next : `${next}.ts`)
+        visit(/\.m?[jt]s$/.test(next) ? next : `${next}.ts`)
       }
     }
     visit(resolve(dirname(fileURLToPath(import.meta.url)), 'model.ts'))

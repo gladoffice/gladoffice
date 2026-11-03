@@ -1899,7 +1899,6 @@ export default {
   'Scroll parallax': 'Paralaxa při posouvání',
   'Moves against the scroll by its depth.': 'Pohybuje se proti posouvání podle své hloubky.',
   Strength: 'Síla',
-  Range: 'Dosah',
   Lift: 'Zvednutí',
   'Rises and casts a deeper shadow under the pointer.':
     'Zvedne se a pod ukazatelem vrhá hlubší stín.',

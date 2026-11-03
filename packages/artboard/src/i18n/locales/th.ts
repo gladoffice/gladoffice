@@ -1877,7 +1877,6 @@ export default {
   'Scroll parallax': 'พารัลแลกซ์ขณะเลื่อน',
   'Moves against the scroll by its depth.': 'เคลื่อนสวนทางกับการเลื่อนตามระดับความลึก',
   Strength: 'ความแรง',
-  Range: 'ช่วง',
   Lift: 'ยกขึ้น',
   'Rises and casts a deeper shadow under the pointer.':
     'ลอยขึ้นและทอดเงาเข้มขึ้นเมื่อตัวชี้เมาส์อยู่เหนือวัตถุ',

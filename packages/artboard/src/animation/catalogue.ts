@@ -706,10 +706,7 @@ export const EFFECT_ROWS: readonly CatalogueRow[] = [
 
   // websites and apps: scroll and hover
   row('scroll-parallax', 'web', 'Scroll parallax', 'Moves against the scroll by its depth.', {
-    params: [
-      percent('strength', 'Strength', 0, 1, 0.05),
-      range('range', 'Range', 40, 300, 10, 'px'),
-    ],
+    params: [percent('strength', 'Strength', 0, 1, 0.05)],
   }),
   row('hover-lift', 'web', 'Lift', 'Rises and casts a deeper shadow under the pointer.', {
     // at most 6 px, 0 the shadow alone (docs/spec/motion.md, 9.31)

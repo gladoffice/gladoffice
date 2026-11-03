@@ -1871,7 +1871,6 @@ export default {
   'Scroll parallax': 'اختلاف المنظور عند التمرير',
   'Moves against the scroll by its depth.': 'يتحرك عكس التمرير بحسب عمقه.',
   Strength: 'القوة',
-  Range: 'المدى',
   Lift: 'رفع',
   'Rises and casts a deeper shadow under the pointer.': 'يرتفع ويلقي ظلًا أعمق تحت المؤشر.',
   'Zoom in frame': 'تكبير داخل الإطار',

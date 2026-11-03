@@ -1888,7 +1888,6 @@ export default {
   'Scroll parallax': '스크롤 시차',
   'Moves against the scroll by its depth.': '깊이에 따라 스크롤과 반대로 움직입니다.',
   Strength: '세기',
-  Range: '범위',
   Lift: '들어 올리기',
   'Rises and casts a deeper shadow under the pointer.':
     '포인터를 올리면 떠오르며 더 짙은 그림자가 생깁니다.',

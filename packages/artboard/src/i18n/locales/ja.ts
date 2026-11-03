@@ -1885,7 +1885,6 @@ export default {
   'Scroll parallax': 'スクロール視差',
   'Moves against the scroll by its depth.': '奥行きに応じて、スクロールと逆方向に動きます。',
   Strength: '強度',
-  Range: '範囲',
   Lift: '持ち上げ',
   'Rises and casts a deeper shadow under the pointer.':
     'ポインターを乗せると浮き上がり、影が濃くなります。',

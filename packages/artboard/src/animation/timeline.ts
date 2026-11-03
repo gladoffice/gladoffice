@@ -206,6 +206,7 @@ function effectContext(
     ...(a.easing ? { easing: a.easing } : {}),
     ...(extra.chart ? { chart: extra.chart } : {}),
     ...(extra.kids ? { kids: extra.kids } : {}),
+    ...(extra.band ? { band: extra.band } : {}),
     // the compiled element is whole (the narrower type is what the rest reads)
     ...(effect.outline ? outlineClip(el as CanvasElement) : {}),
     id: el.id,
@@ -360,6 +361,8 @@ export function compileEffect(
     drawn?: true
     /** a group's children (an effect that plays on them, 9.13) */
     kids?: Kid[]
+    /** a scroll effect's band (EffectContext.band) */
+    band?: EffectContext['band']
   } = {},
 ): Pick<
   Step,
@@ -591,6 +594,21 @@ function scrollRange(page: Page, el: CanvasElement): { top: number; height: numb
 }
 
 /**
+ * A scroll step's band as its effect sees it: its height and the element's room in it (an
+ * element outside every section is its own band, with the page's room around it)
+ */
+function bandOf(
+  range: { top: number; height: number },
+  box: { y: number; height: number },
+  pageHeight: number,
+): NonNullable<EffectContext['band']> {
+  const own = range.top === box.y && range.height === box.height
+  const top = own ? 0 : range.top
+  const bottom = own ? pageHeight : range.top + range.height
+  return { height: range.height, up: box.y - top, down: bottom - box.y - box.height }
+}
+
+/**
  * Collects the page's animations (groups and their children included; every effect of
  * an element) in play order: ascending `order`, ties kept in document order. Click elements
  * that share an `order` are revealed by the same click (a number and its label, a
@@ -716,6 +734,7 @@ export function buildTimeline(page: Page, ctx: TimelineContext = DEFAULT_CONTEXT
           ...chartOf(el, step.paragraph),
           // an effect on a group sees its children; a child's own part plays on it whole
           ...(step.member ? {} : kidsAt(el)),
+          ...(step.range ? { band: bandOf(step.range, boxes.get(el.id) ?? el, size.height) } : {}),
         },
       ),
     )

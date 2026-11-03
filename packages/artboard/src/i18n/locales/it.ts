@@ -1915,7 +1915,6 @@ export default {
   'Moves against the scroll by its depth.':
     'Si muove in senso opposto allo scorrimento in base alla profondità.',
   Strength: 'Forza',
-  Range: 'Portata',
   Lift: 'Sollevamento',
   'Rises and casts a deeper shadow under the pointer.':
     'Si solleva e proietta un’ombra più profonda sotto il puntatore.',

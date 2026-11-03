@@ -3,6 +3,7 @@
 // camera and scroll parallax move it by.
 import type { CanvasElement, ImageElement, Page } from '../types'
 import type { MotionFrame } from './frame'
+import { pictureDepth } from './parallax-rate.mjs'
 import { fnv1a } from './random'
 
 const NO_DEPTH_ROLES = new Set(['footer', 'page-number'])
@@ -20,14 +21,8 @@ export function depthOf(el: CanvasElement, page: { width: number; height: number
     return fnv1a(el.id) % 2 ? 0.2 : -0.2
   }
   // a solid ground or band stays on the page plane: moving it would only show its edges
-  if (el.type !== 'image') return 0
-  if (el.deco === 'ground') return -1
-  // a full-bleed picture: it spans the page's width or height edge to edge
-  const fullWidth = el.x <= 1 && el.x + el.width >= page.width - 1
-  const fullHeight = el.y <= 1 && el.y + el.height >= page.height - 1
-  if (fullWidth || fullHeight) return -1
-  if (el.width * el.height >= 0.15 * page.width * page.height) return -0.5
-  return 0
+  // a ground or full-bleed picture −1, a large one −0.5
+  return el.type === 'image' ? pictureDepth(el, page) : 0
 }
 
 /**

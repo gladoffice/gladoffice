@@ -13,6 +13,7 @@ import { compileEffect, buildTimeline } from './timeline'
 import { samplePage } from './sample'
 import { reduceTimeline } from './reduce'
 import { cover, depthOf } from './depth'
+import { PARALLAX_MIN_RATE, parallaxRates } from './parallax-rate.mjs'
 import { PLAYER_SOURCE } from './player'
 import { REDUCE_SOURCE } from './reduce'
 import { HOOKS_SOURCE } from './hooks'
@@ -388,11 +389,13 @@ describe("parallax never shows a picture's edge", () => {
       const box = sample(q).get(ground.id)!
       expect([box.x ?? 0, box.y ?? 0, box.scale ?? 1, box.inset]).toEqual([0, 0, 1, undefined])
     }
-    // a ground picture (depth −1, × 0.3) moves 36 px over its section's passage, lagging
+    // a ground picture (depth −1, × 0.3) would move 0.3 × its passage (800 + 900 px), lagging;
+    // its frame holds 30 % of its height: 240 px, at one scale for the whole passage
     const px = (f: { yp?: number }) => ((f.yp ?? 0) / 100) * 800
-    expect(px(at(0))).toBeCloseTo(-18, 6)
+    expect(px(at(0))).toBeCloseTo(-120, 6)
     expect(px(at(0.5))).toBeCloseTo(0, 6)
-    expect(px(at(1))).toBeCloseTo(18, 6)
+    expect(px(at(1))).toBeCloseTo(120, 6)
+    for (const q of [0, 0.25, 0.5, 1]) expect(at(q).scale).toBeCloseTo(1.3, 6)
     expect(buildTimeline(p, { width: W, height: 3000, seed: '' }).scroll![0]!.range).toEqual({
       top: 0,
       height: 800,
@@ -406,6 +409,63 @@ describe("parallax never shows a picture's edge", () => {
       expect(400 + y - (s * 800) / 2).toBeLessThanOrEqual(1e-6)
       expect(400 + y + (s * 800) / 2).toBeGreaterThanOrEqual(800 - 1e-6)
     }
+  })
+})
+
+describe('scroll parallax is clearly visible or not there (6.3)', () => {
+  const W = 1440
+  const section = {
+    ...createShape({ x: 0, y: 1000, width: W, height: 600 }),
+    role: 'section' as const,
+  }
+  const moves = (el: CanvasElement) => {
+    const step = buildTimeline(page([section, el]), { width: W, height: 3000, seed: '' })
+      .scroll![0]!
+    return { kf: step.kf ?? [], parts: step.parts ?? [] }
+  }
+
+  it('an element moves at depth × strength of the scroll over its band, no further than its edges', () => {
+    // a cut-out (+0.4 × 0.3 = 0.12 of the scroll) over a 600 px band: 0.12 × (600 + 900) px
+    const cut = {
+      ...createImage({ x: 100, y: 1200, width: 200, height: 200 }),
+      depth: 0.4,
+      animation: anim({ effect: 'scroll-parallax', trigger: 'scroll', duration: 1000 }),
+    }
+    const { kf } = moves(cut)
+    expect(kf.map((f) => f.y)).toEqual([90, 0, -90].map((n) => expect.closeTo(n, 6)))
+    // 40 px from the band's bottom: it stops at the edge, never leaves its section
+    const low = moves({ ...cut, y: 1360 }).kf
+    expect(Math.max(...low.map((f) => Math.abs(f.y ?? 0)))).toBeCloseTo(40, 6)
+  })
+
+  it('the rate the validator and the choreographer read is the move the timeline plays', () => {
+    const W2 = { width: W, height: 3000 }
+    const pic = {
+      ...createImage({ id: 'p', x: 0, y: 1000, width: W, height: 600 }),
+      depth: -0.5,
+      animations: [
+        anim({
+          effect: 'scroll-parallax',
+          trigger: 'scroll',
+          duration: 1000,
+          params: { strength: 0.3 },
+        }),
+      ],
+    }
+    const [r] = parallaxRates({ elements: [section, pic] }, W2)
+    // 0.15 of the scroll: 225 px over a 1,500 px passage, under the 180 px its frame holds
+    expect(r!.rate).toBeCloseTo(0.12, 4)
+    const parts = moves(pic).parts[0]!.kf
+    expect((((parts[2]!.yp ?? 0) - (parts[0]!.yp ?? 0)) / 100) * 600).toBeCloseTo(0.12 * 1500, 4)
+    expect(r!.rate).toBeGreaterThanOrEqual(PARALLAX_MIN_RATE)
+    // half the strength: under the minimum
+    const weak = {
+      ...pic,
+      animations: [anim({ ...pic.animations[0]!, params: { strength: 0.15 } })],
+    }
+    expect(parallaxRates({ elements: [section, weak] }, W2)[0]!.rate).toBeLessThan(
+      PARALLAX_MIN_RATE,
+    )
   })
 })
 

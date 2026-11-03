@@ -1911,7 +1911,6 @@ export default {
   'Moves against the scroll by its depth.':
     'Beweegt tegen het scrollen in, afhankelijk van de diepte.',
   Strength: 'Sterkte',
-  Range: 'Bereik',
   Lift: 'Optillen',
   'Rises and casts a deeper shadow under the pointer.':
     'Komt omhoog en werpt een diepere schaduw onder de aanwijzer.',

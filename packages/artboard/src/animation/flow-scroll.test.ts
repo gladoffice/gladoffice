@@ -26,6 +26,29 @@ function setup(steps: object[], text = '', fixed = false) {
 }
 
 describe('scroll motion on a CSS-laid-out page', () => {
+  it('a parallax on an element placed on the page itself follows the section it was measured against', () => {
+    document.body.innerHTML =
+      '<div id="inner"><div class="al-page"><section data-al-y="0"></section><section data-al-y="900"></section>' +
+      '<div data-el-id="cut" data-al-y="1000"></div></div></div>'
+    const inner = document.getElementById('inner')!
+    const anim = { currentTime: 0 as number | null }
+    const player = { animations: () => [anim] } as unknown as Player
+    const [, sec] = inner.querySelectorAll('section')
+    // the section: 600 px tall, its top 300 px into the 768 px viewport (jsdom's)
+    sec!.getBoundingClientRect = () => ({ top: 300, height: 600 }) as DOMRect
+    inner.querySelector<HTMLElement>('[data-el-id="cut"]')!.getBoundingClientRect = () =>
+      ({ top: 400, height: 100 }) as DOMRect
+    artboardFlowScroll(inner, player, {
+      scroll: [
+        { id: 'cut', effect: 'scroll-parallax', duration: 1000, range: { top: 900, height: 600 } },
+      ],
+    } as unknown as Timeline)
+    // progress over the section's passage, not the element's own: (768 − 300) / (768 + 600),
+    // halved about the middle (no fine pointer here: touch, half the move)
+    const p = (innerHeight - 300) / (innerHeight + 600)
+    expect(anim.currentTime).toBeCloseTo((0.5 + (p - 0.5) * 0.5) * 1000, 6)
+  })
+
   it('page counts reach their final value at the end of the live CSS page', () => {
     const { page } = setup(
       [

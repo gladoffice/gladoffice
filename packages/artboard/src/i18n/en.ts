@@ -1908,7 +1908,6 @@ export const en = {
   'Scroll parallax': 'Scroll parallax',
   'Moves against the scroll by its depth.': 'Moves against the scroll by its depth.',
   Strength: 'Strength',
-  Range: 'Range',
   Lift: 'Lift',
   'Rises and casts a deeper shadow under the pointer.':
     'Rises and casts a deeper shadow under the pointer.',

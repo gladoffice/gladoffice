@@ -1910,7 +1910,6 @@ export default {
   'Moves against the scroll by its depth.':
     'Bergerak berlawanan dengan skrol mengikut kedalamannya.',
   Strength: 'Kekuatan',
-  Range: 'Julat',
   Lift: 'Angkat',
   'Rises and casts a deeper shadow under the pointer.':
     'Terangkat dan menghasilkan bayang lebih dalam di bawah penuding.',
