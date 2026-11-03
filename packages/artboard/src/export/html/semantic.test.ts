@@ -194,6 +194,51 @@ describe('semantic boxes and links', () => {
     expect(el('nav')!.className).not.toMatch(/gl-h/)
   })
 
+  it('a press is not a hover: a pressed link keeps its default hover', () => {
+    const text = createText({ id: 'nav', text: 'About', link: { page: 'two' }, animations: [fx('tap-press', 'hover')] })
+    const { el } = exported(site([text, frame([ground({ animations: [fx('tap-press', 'hover')] }), label()])]))
+    expect(el('nav')!.classList.contains('gl-ht')).toBe(true)
+    expect(el('btn')!.classList.contains('gl-hb')).toBe(true)
+  })
+
+  it('a press on a box holding one link plays on that link', () => {
+    // a list row (two texts, one of them a link) pressed as a whole: the press listens on
+    // the link, which is what a click follows
+    const title = createText({ id: 'title', x: 16, y: 10, width: 200, height: 20, text: 'Hill tomatoes' })
+    const view = createText({ id: 'view', x: 220, y: 10, width: 60, height: 20, text: 'View', link: { page: 'two' } })
+    const row = frame([title, view], { id: 'row', height: 40, autoLayout: al({ direction: 'row' }), animations: [fx('tap-press', 'hover')] })
+    const { timeline } = exported(site([row]))
+    const press = timeline.hover.filter((s: { effect: string }) => s.effect === 'tap-press')
+    expect(press.length).toBeGreaterThan(0)
+    for (const s of press) expect(s.on).toEqual(['view'])
+  })
+
+  it("a header's band is not pressed by the logo link on it", () => {
+    // the band under the logo (not the frame's ground) joins the logo's press group
+    const band = createShape({ id: 'band', x: 0, y: 40, width: 300, height: 60, shapeId: 'rect', fill: '#e3e8e1' })
+    const brand = createText({
+      id: 'brand',
+      x: 16,
+      y: 60,
+      width: 120,
+      height: 20,
+      text: 'Brand',
+      link: { page: 'two' },
+      animations: [fx('tap-press', 'hover')],
+    })
+    const time = createText({ id: 'time', x: 16, y: 10, width: 60, height: 20, text: '9:41' })
+    const pinned = { absolute: true, constraints: { h: 'left-right' as const, v: 'top-bottom' as const } }
+    const head = frame([{ ...band, layout: pinned }, { ...time, layout: pinned }, brand], {
+      id: 'head',
+      height: 100,
+      autoLayout: al({ padding: { t: 60, r: 16, b: 20, l: 16 } }),
+    })
+    const { timeline } = exported(site([head]))
+    const press = timeline.hover.filter((s: { effect: string }) => s.effect === 'tap-press')
+    expect(press.find((s: { id: string }) => s.id === 'brand')).toBeTruthy()
+    for (const s of press) if (s.id !== 'brand') expect(s.on ?? [s.id]).not.toContain('brand')
+  })
+
   it('a link with a hover of its own keeps a still hover when motion is off', () => {
     const own = () => [
       createText({

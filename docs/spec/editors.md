@@ -4900,6 +4900,12 @@ pins' scroll length in CSS`, `the runtime reads the scale back from the laid-out
       always, under reduced motion when the viewer's system decides, never under `always`.
       Without motion nothing moves and nothing fades: the tint and the underline are there at
       once, a card or picture brightens (`filter: brightness(1.08)`) instead of lifting.
+    - **A press is not a hover** (QA scan 3, E1, 2026-11-03). A press (`tap-press`, the apps'
+      buttons and tab bars) plays on pointer down only, so a link whose only effect is a press
+      still gets its kind's default hover. A press on a box holding links to one place (a
+      list row, a card) listens on that link, which is what a click there follows; a press
+      group's member outside a link and not holding it (the band under an app header's logo)
+      is not pressed by that link.
     - Acceptance (`packages/artboard/src/export/html/semantic.test.ts`): `a plain rounded
 rectangle exports as a div with CSS and no SVG`, `a freeform shape keeps its SVG`, `a
 straight line exports as a div where the canvas draws it`, `a frame's plain ground is CSS on
@@ -4915,7 +4921,9 @@ with nothing of its own to point at lets the pointer through to the link under i
 link whose state shows no change on hover gets its kind's default`, `a link without a hover of its own gets its kind's default`, `a link
 on a run of text gets the text-link hover, inline in its sentence`, `a link
 with a hover of its own gets no default`, `a link with a hover of its own keeps a still hover
-when motion is off`, `no animation: a card brightens on hover instead of lifting`, `an external link opens a new tab without the
+when motion is off`, `a press is not a hover: a pressed link keeps its default hover`, `a
+press on a box holding one link plays on that link`, `a header's band is not pressed by the
+logo link on it`, `no animation: a card brightens on hover instead of lifting`, `an external link opens a new tab without the
 referrer`; E2E (`e2e/web/semantic-export.spec.ts`, Chromium): `editing a button's label and
 ground colour exports one link that carries both, with no SVG`.
   - **Still when idle** (owner decision, 2026-11-02; docs/spec/motion.md, 1.5): entrances,

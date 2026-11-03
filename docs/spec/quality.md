@@ -332,7 +332,8 @@ opens every page in headless Chromium:
   its parent element painted as a button, or a sibling shape covering that parent);
   `hover-off-link` (a hover effect of the page's timeline that listens on an element outside
   every link while that element holds a link or half its box is a link's, or that moves
-  something outside the link it listens on); `nested-interactive` (a link, button or
+  something outside the link it listens on; a press, `tap-press`, may press the box that holds
+  its link); `nested-interactive` (a link, button or
   `[role=link]`/`[tabindex]` element inside another); `link-without-hover` (a link, a run link
   inside a text included, whose own and descendants' computed style, pseudo-elements and the parts its hover moves are the same
   with the pointer on it as at rest); `button-label-off-centre` (a painted link or button up
