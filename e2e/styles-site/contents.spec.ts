@@ -125,7 +125,7 @@ test("About and the theme switch are in the site links' menu on a phone and in t
   await expect(bar.locator('#theme-button')).toBeHidden()
   await bar.locator('.site-navigation-button').click()
   const about = bar.locator('.site-nav').getByRole('link', { name: '关于GladOffice' })
-  const theme = bar.locator('.site-nav [data-theme-toggle]')
+  const theme = bar.locator('.site-nav [data-theme-item]')
   await expect(about).toBeVisible()
   await expect(about.locator('[data-icon="info"]')).toBeVisible()
   await expect(theme).toBeVisible()

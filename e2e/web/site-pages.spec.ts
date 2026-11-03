@@ -375,7 +375,8 @@ test('the site language dropdown fits phone screens in both themes and text dire
         document.documentElement.dir = lang === 'ar' || lang === 'he' ? 'rtl' : 'ltr'
       }, lang)
       await page.locator('.site-navigation summary').click()
-      for (const link of await page.locator('.site-nav a').all()) {
+      // the site links (on a phone the bar's About and theme items follow them)
+      for (const link of await page.locator('.site-nav a:not(.site-nav-tool)').all()) {
         expect(
           await link.evaluate((element) => {
             const text = document.createRange()
@@ -724,7 +725,7 @@ test("on a phone About and the theme switch are in the site links' menu", async 
     await expect(bar.locator('#theme-button')).toBeHidden()
     await bar.locator('.site-navigation summary').click()
     const item = tools.first()
-    const theme = bar.locator('.site-nav [data-theme-toggle]')
+    const theme = bar.locator('.site-nav [data-theme-item]')
     await expect(item).toBeVisible()
     await expect(theme).toBeVisible()
     if (about) await expect(item).toHaveAccessibleName(about)

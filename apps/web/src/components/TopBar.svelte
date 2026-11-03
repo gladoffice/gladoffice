@@ -117,7 +117,7 @@
           data-about
           aria-haspopup="dialog">{@html icon('info')}<span>{labels.aboutGladOffice}</span></a
         >
-        <button class="site-nav-tool" type="button" data-theme-toggle hidden={staticPage}
+        <button class="site-nav-tool" type="button" data-theme-item hidden={staticPage}
           >{@html icon('moon', 'theme-to-dark')}{@html icon('sun', 'theme-to-light')}<span
             class="theme-to-dark">{labels.switchToDark}</span
           ><span class="theme-to-light">{labels.switchToLight}</span></button

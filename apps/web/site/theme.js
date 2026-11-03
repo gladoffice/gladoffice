@@ -19,7 +19,7 @@
       button.title = button.dataset[dark ? 'darkTitle' : 'lightTitle']
     }
     // its twin in the site links' menu on a phone, labelled by CSS
-    for (const item of document.querySelectorAll('[data-theme-toggle]')) item.hidden = false
+    for (const item of document.querySelectorAll('[data-theme-item]')) item.hidden = false
   }
   apply()
   scheme.addEventListener('change', apply)
@@ -43,7 +43,7 @@
     }
     for (const control of [
       document.getElementById('theme-button'),
-      ...document.querySelectorAll('[data-theme-toggle]'),
+      ...document.querySelectorAll('[data-theme-item]'),
     ])
       control.addEventListener('click', toggle)
   })
