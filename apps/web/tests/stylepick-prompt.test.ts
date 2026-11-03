@@ -15,7 +15,7 @@ describe('the prompt adapter', () => {
     for (const purpose of ['user', 'ai'] as const) {
       const options = { lang: 'fr', purpose, kind: 'poster' as const }
       const result = await prompt('woodcut', options)
-      expect(result).toBe(stylePrompt(bucket(promptPath('woodcut', 'fr')), 'woodcut', options))
+      expect(result).toBe(await stylePrompt(bucket(promptPath('woodcut', 'fr')), 'woodcut', options))
       expect(result).toMatch(/^# /)
       expect(result.includes('{subject}')).toBe(purpose === 'user')
     }

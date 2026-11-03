@@ -79,7 +79,7 @@
     const mine = ++request
     // English on a page whose language has no prompt strings keeps its "answer in" line
     const asked = promptLang === 'en' && !isPromptLang(lang) ? lang : promptLang
-    const next = stylePrompt(await file(promptLang), id, {
+    const next = await stylePrompt(await file(promptLang), id, {
       lang: asked,
       purpose: 'user',
       ...(kind === 'any' ? {} : { kind, plan: true }),

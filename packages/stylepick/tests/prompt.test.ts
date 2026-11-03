@@ -103,15 +103,15 @@ describe('style prompts', () => {
     expect(bare).not.toContain(`## ${PROMPT_ZH.guide!.process}`)
   })
 
-  it('end a user prompt with example links when given, in English where a language has no labels', () => {
+  it('end a user prompt with example links when given, in English where a language has no labels', async () => {
     const file = { memphis: promptData('memphis', 'en') }
     const examples = [
       { kind: 'page', url: 'https://preview0.gladoffice.com/en/website-x.html' },
       { kind: 'picture', url: 'https://img0.gladoffice.com/memphis--still.webp' },
       { kind: 'preview', url: 'https://thumb0.gladoffice.com/poster-y.webp' },
     ] as const
-    const plain = stylePrompt(file, 'memphis', { lang: 'en', purpose: 'user' })
-    const linked = stylePrompt(file, 'memphis', {
+    const plain = await stylePrompt(file, 'memphis', { lang: 'en', purpose: 'user' })
+    const linked = await stylePrompt(file, 'memphis', {
       lang: 'en',
       purpose: 'user',
       examples: [...examples],
@@ -121,22 +121,22 @@ describe('style prompts', () => {
     expect(linked).toContain(
       '- A live web page in this style: https://preview0.gladoffice.com/en/website-x.html',
     )
-    expect(linked).toBe(withExamples(plain, 'en', examples))
+    expect(linked).toBe(await withExamples(plain, 'en', examples))
     expect(
-      stylePrompt(file, 'memphis', { lang: 'en', purpose: 'template', examples: [...examples] }),
+      await stylePrompt(file, 'memphis', { lang: 'en', purpose: 'template', examples: [...examples] }),
     ).not.toContain('Examples to study')
-    const de = stylePrompt(file, 'memphis', {
+    const de = await stylePrompt(file, 'memphis', {
       lang: 'de',
       purpose: 'user',
       examples: [...examples],
     })
     expect(de).toContain('## Examples to study')
-    expect(withExamples(plain, 'en', [])).toBe(plain)
+    expect(await withExamples(plain, 'en', [])).toBe(plain)
   })
 
-  it('give a Fonts section that links the GladOffice fonts, one line per family', () => {
+  it('give a Fonts section that links the GladOffice fonts, one line per family', async () => {
     const file = { 'pixel-8bit': promptData('pixel-8bit', 'en') }
-    const p = stylePrompt(file, 'pixel-8bit', {
+    const p = await stylePrompt(file, 'pixel-8bit', {
       lang: 'en',
       purpose: 'user',
       fonts: { source: 'gladoffice' },
@@ -150,12 +150,12 @@ describe('style prompts', () => {
     expect(fonts).toMatch(/never to another named font\.$/)
     // the section sits after Type; without `fonts` there is none
     expect(p.indexOf('## Fonts')).toBeGreaterThan(p.indexOf('## Type'))
-    expect(stylePrompt(file, 'pixel-8bit', { lang: 'en', purpose: 'user' })).not.toContain(
+    expect(await stylePrompt(file, 'pixel-8bit', { lang: 'en', purpose: 'user' })).not.toContain(
       '## Fonts',
     )
     // another font site, as a local build names it
     expect(
-      stylePrompt(file, 'pixel-8bit', {
+      await stylePrompt(file, 'pixel-8bit', {
         lang: 'en',
         purpose: 'user',
         fonts: { source: 'gladoffice', base: 'http://127.0.0.1:4176/' },
@@ -216,9 +216,9 @@ describe('style prompts', () => {
     expect(faceDownloads([face(400, 400, true)] as never, [400])).toEqual(['400-italic'])
   })
 
-  it("name the CJK faces of a user prompt's own language, and all three elsewhere", () => {
+  it("name the CJK faces of a user prompt's own language, and all three elsewhere", async () => {
     const fonts = { source: 'gladoffice' } as const
-    const zh = stylePrompt({ 'ink-wash': promptData('ink-wash', 'zh') }, 'ink-wash', {
+    const zh = await stylePrompt({ 'ink-wash': promptData('ink-wash', 'zh') }, 'ink-wash', {
       lang: 'zh',
       purpose: 'user',
       fonts,
@@ -228,13 +228,13 @@ describe('style prompts', () => {
     expect(zh).toContain(`https://font0.gladoffice.com/${sc.slug}/font.css`)
     expect(zh).toContain(PROMPT_ZH.fonts!.roles['zh-body'])
     expect(zh).not.toContain('Japanese')
-    const en = stylePrompt({ 'ink-wash': promptData('ink-wash', 'en') }, 'ink-wash', {
+    const en = await stylePrompt({ 'ink-wash': promptData('ink-wash', 'en') }, 'ink-wash', {
       lang: 'en',
       purpose: 'user',
       fonts,
     })
     expect(en).not.toContain('Chinese body text')
-    const template = stylePrompt({ 'ink-wash': promptData('ink-wash', 'en') }, 'ink-wash', {
+    const template = await stylePrompt({ 'ink-wash': promptData('ink-wash', 'en') }, 'ink-wash', {
       lang: 'en',
       purpose: 'template',
       fonts,
@@ -258,17 +258,17 @@ describe('style prompts', () => {
       expect(prompt(id, 'template').length, id).toBeGreaterThan(1500)
   })
 
-  it('ship as static buckets the entry reads, English plus a note for other languages', () => {
+  it('ship as static buckets the entry reads, English plus a note for other languages', async () => {
     const files = staticFiles()
     const file = (lang: string) => JSON.parse(files.get(promptPath('ukiyo-e', lang))!)
     const opts = { purpose: 'template', kind: 'poster' } as const
-    expect(stylePrompt(file('en'), 'ukiyo-e', { lang: 'en', ...opts })).toBe(
+    expect(await stylePrompt(file('en'), 'ukiyo-e', { lang: 'en', ...opts })).toBe(
       composePrompt(promptData('ukiyo-e', 'en'), PROMPT_EN, opts),
     )
     expect(promptPath('ukiyo-e', 'de')).toBe(promptPath('ukiyo-e', 'en'))
-    expect(stylePrompt(file('de'), 'ukiyo-e', { lang: 'de', ...opts })).toMatch(
+    expect(await stylePrompt(file('de'), 'ukiyo-e', { lang: 'de', ...opts })).toMatch(
       /Answer in the user's language\.\n$/,
     )
-    expect(stylePrompt(file('en'), 'no-such-style', { lang: 'en', ...opts })).toBe('')
+    expect(await stylePrompt(file('en'), 'no-such-style', { lang: 'en', ...opts })).toBe('')
   })
 })

@@ -5,7 +5,7 @@
  */
 import { parseArgs } from 'node:util'
 import type { PromptLang } from '../../src/core/i18n'
-import { PROMPT_STRINGS } from '../../src/prompt'
+import { ownPromptStrings } from '../../src/prompt'
 import { composePrompt, type PromptKind, type PromptPurpose } from '../../src/prompt/style-prompt'
 import { promptData } from './data'
 
@@ -24,8 +24,13 @@ if (!id) {
   console.error('usage: bun tools/prompts/style-prompt.ts <style id> [--purpose …] [--kind …]')
   process.exit(2)
 }
+const strings = await ownPromptStrings(values.lang!)
+if (!strings) {
+  console.error(`no prompt strings in ${values.lang}`)
+  process.exit(2)
+}
 process.stdout.write(
-  composePrompt(promptData(id, values.lang as PromptLang), PROMPT_STRINGS[values.lang!]!, {
+  composePrompt(promptData(id, values.lang as PromptLang), strings, {
     purpose: values.purpose as PromptPurpose,
     kind: values.kind as PromptKind,
     length: values.short ? 'short' : 'full',

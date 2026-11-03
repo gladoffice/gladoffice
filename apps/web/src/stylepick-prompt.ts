@@ -9,7 +9,7 @@ export function createPrompts(read: ReadData): StylePickerService['prompt'] {
   return async (style, options) => {
     const path = promptPath(style, options.lang)
     const file = (await read(path)) as Record<string, StylePromptData>
-    const text = stylePrompt(file, style, options)
+    const text = await stylePrompt(file, style, options)
     if (!text) throw new Error(`${path}: no prompt for ${style}`)
     return text
   }

@@ -38,7 +38,7 @@ const examples = promptExamples(style, TEMPLATES_BY_ID, {
   preview: (id) => absolute(thumbUrl(id)),
 })
 const plain = promptOf(lang, style.id)
-const text = withExamples(plain, lang, examples.any)
+const text = await withExamples(plain, lang, examples.any)
 ---
 
 {
