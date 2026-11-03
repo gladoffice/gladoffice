@@ -11,7 +11,7 @@ const PX_TO_PT = 0.5
 
 /**
  * Export document pages as a multi-page PDF (docs/spec/parity/slides-replacement.md, row
- * 36). Each page is a picture of everything but its text, with the text drawn over it as
+ * 36). Covered text stays in the single page picture; uncovered text is drawn over it as
  * real PDF text in the faces it uses, subset (`@gladoffice/pdf-text`): selectable, searchable,
  * sharp. The faces are the GladOffice fonts and granted device fonts (`sfntBytes`), the
  * metric-compatible faces of Office families and the Noto CJK fallback (fonts/pdf-faces.ts).
@@ -57,9 +57,30 @@ export async function exportPdf(
       h,
       async (node) => {
         const links = linkBoxes(page, node)
-        const words = await text.readWords(node, fonts.choose, load)
-        const svg = await domToForeignObjectSvg(node, { font: await pictureFont(node) })
-        return { words, jpeg: await text.pagePicture(node, svg, opts.scale ?? 2), links }
+        const leaves = Array.from(
+          node.querySelectorAll<HTMLElement>('[data-el-type]:not([data-el-type="group"])'),
+          (leaf) => ({ leaf, rect: leaf.getBoundingClientRect() }),
+        )
+        const covered = leaves.filter(
+          ({ leaf, rect }, index) =>
+            leaf.textContent?.trim() &&
+            leaves.some(
+              ({ rect: later }, i) =>
+                i > index &&
+                rect.left < later.right &&
+                rect.right > later.left &&
+                rect.top < later.bottom &&
+                rect.bottom > later.top,
+            ),
+        )
+        for (const { leaf } of covered) leaf.setAttribute('data-pdf-picture-text', '')
+        try {
+          const words = await text.readWords(node, fonts.choose, load)
+          const svg = await domToForeignObjectSvg(node, { font: await pictureFont(node) })
+          return { words, jpeg: await text.pagePicture(node, svg, opts.scale ?? 2), links }
+        } finally {
+          for (const { leaf } of covered) leaf.removeAttribute('data-pdf-picture-text')
+        }
       },
       i + 1,
     )

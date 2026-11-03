@@ -341,8 +341,9 @@ Target: `GroupElement` (A/types.ts:229).
 - Children are group-local px with the scaling already applied, which is exactly the
   artboard convention. (a)
 - Group rotation → `rotation`. (a)
-- Group flips: the artboard group has none. Apply the flip to each child (mirror its `x`
-  and toggle its flip). This is approx for rotated text.
+- Group flips mirror child positions and geometry recursively, including the subgroups
+  that hold a shape and its text; text stays readable
+  (`group flips mirror nested shape geometry and child positions`).
 
 ### Tables
 

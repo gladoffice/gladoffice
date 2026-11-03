@@ -4652,8 +4652,9 @@ tiled`, `hide background graphics hides the master shapes and saves showMasterSp
   content: paper white and black text in both themes.
 - **The shell:** Ctrl/⌘+P anywhere in the app goes to the active editor. An editor that
   takes the key itself wins; otherwise the editor frame prints, never the shell.
-- **Export as PDF** in the Export dialog writes each page as a picture of everything but
-  its text, with the text drawn over it as real PDF text in the faces it uses, subset
+- **Export as PDF** in the Export dialog uses one page picture, keeping text whose box
+  intersects a later leaf inside that picture (`covered text stays in the PDF picture while uncovered text remains real text`).
+  Other text uses its own faces, subset
   (`@gladoffice/pdf-text`, shared with Sheets): selectable, searchable and sharp. Text in a
   face the PDF cannot embed (the web fonts the app serves as WOFF2) stays in the picture.
   Links on elements stay clickable.
