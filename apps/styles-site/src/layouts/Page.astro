@@ -73,7 +73,9 @@ const topbar = SITE_LANGS.reduce(
   isHome ? chrome.home : chrome.topbar,
 )
 /** around the search box's place in a style page's bar (Top bar, The style site's section) */
-const [barStart, barEnd] = isHome ? [topbar, ''] : topbar.split(CHROME.searchSlot)
+const [barStart, barMiddle = ''] = isHome ? [topbar] : topbar.split(CHROME.searchSlot)
+/** around the page's own buttons in the bar (the style pages' contents, Style page) */
+const [barTools, barEnd = ''] = barMiddle.split(CHROME.toolsSlot)
 const canonical = absolute(pathIn(lang))
 ---
 
@@ -153,6 +155,8 @@ const canonical = absolute(pathIn(lang))
               }}
             />
           </form>
+          <Fragment set:html={barTools} />
+          <slot name="bar-tools" />
           <Fragment set:html={barEnd} />
         </>
       )

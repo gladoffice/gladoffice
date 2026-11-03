@@ -401,6 +401,77 @@ summary.language-button::-webkit-details-marker {
   }
 }
 
+/* The site links' menu takes the bar's About and theme switch on a phone (docs/spec/shell.md,
+   Top bar): icon and text items after the links, hidden wherever the bar keeps them. */
+.site-nav .site-nav-tool {
+  display: none;
+}
+@media (max-width: 650px) {
+  .shell-bar:has(.site-nav) :is(#about-button, #theme-button) {
+    display: none;
+  }
+  .site-nav .site-nav-tool {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 8px 10px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--text-secondary);
+    font: inherit;
+    text-align: start;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .site-nav .site-nav-tool[hidden] {
+    display: none;
+  }
+  .site-nav .site-nav-tool::after {
+    content: none;
+  }
+  /* a rule between the links and the bar's own controls */
+  .site-nav a:not(.site-nav-tool) + .site-nav-tool {
+    position: relative;
+    margin-top: 5px;
+  }
+  .site-nav a:not(.site-nav-tool) + .site-nav-tool::before {
+    content: '';
+    position: absolute;
+    inset: -4px 4px auto;
+    height: 1px;
+    background: var(--border);
+  }
+  .site-nav .site-nav-tool:hover,
+  .site-nav .site-nav-tool:focus-visible {
+    background: var(--hover);
+    color: var(--text);
+  }
+  .site-nav a:not(.site-nav-tool) {
+    min-height: 44px;
+    align-content: center;
+  }
+}
+.site-nav-tool .theme-to-light,
+[data-theme='dark'] .site-nav-tool .theme-to-dark {
+  display: none;
+}
+[data-theme='dark'] .site-nav-tool .theme-to-light {
+  display: inline;
+}
+[data-theme='dark'] .site-nav-tool svg.theme-to-light {
+  display: block;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .site-nav-tool .theme-to-dark {
+    display: none;
+  }
+  :root:not([data-theme]) .site-nav-tool .theme-to-light {
+    display: inline;
+  }
+}
+
 #theme-button [data-icon='moon'],
 [data-theme='dark'] #theme-button [data-icon='sun'] {
   display: none;

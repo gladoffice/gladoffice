@@ -202,6 +202,10 @@ export default {
   themeToLight: 'Switch to the light theme',
   themeToDark: 'Switch to the dark theme',
   skipToContent: 'Skip to content',
+  // a style page's contents (Style page, Contents): the list's name and the bar button's
+  // label, and its first entry, which goes to the top of the page
+  tocLabel: 'On this page',
+  tocIntro: 'Intro',
   newTab: 'opens in a new tab',
   licences: 'Licenses',
   // the share pictures' text alternatives (Search engines): a style page's, and the others'

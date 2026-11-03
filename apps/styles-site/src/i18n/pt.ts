@@ -197,6 +197,8 @@ export default {
   themeToLight: 'Mudar para o tema claro',
   themeToDark: 'Mudar para o tema escuro',
   skipToContent: 'Pular para o conteúdo',
+  tocLabel: 'Nesta página',
+  tocIntro: 'Introdução',
   newTab: 'abre em uma nova aba',
   licences: 'Licenças',
   shareStyleAlt: '{name}: uma imagem de exemplo neste estilo, com o nome do estilo',

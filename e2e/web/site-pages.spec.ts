@@ -375,7 +375,8 @@ test('the site language dropdown fits phone screens in both themes and text dire
         document.documentElement.dir = lang === 'ar' || lang === 'he' ? 'rtl' : 'ltr'
       }, lang)
       await page.locator('.site-navigation summary').click()
-      for (const link of await page.locator('.site-nav a').all()) {
+      // the site links (on a phone the bar's About and theme items follow them)
+      for (const link of await page.locator('.site-nav a:not(.site-nav-tool)').all()) {
         expect(
           await link.evaluate((element) => {
             const text = document.createRange()
@@ -486,7 +487,8 @@ test('static page themes paint correctly before content and work from local file
 test('the shared top bar fits desktop and phone widths in both themes and text directions', async ({
   page,
 }) => {
-  // every control, GitHub too, stays in the bar down to 320 px (shell.md, Header)
+  // every control, GitHub too, stays in the bar down to 320 px, About and the theme switch
+  // in the site links' menu from 650 px (shell.md, Top bar)
   for (const width of [1280, 390, 320]) {
     await page.setViewportSize({ width, height: 844 })
     for (const colorScheme of ['light', 'dark'] as const) {
@@ -501,8 +503,16 @@ test('the shared top bar fits desktop and phone widths in both themes and text d
             dir === 'ltr' ? logo.x + logo.width <= tools.x : tools.x + tools.width <= logo.x,
           ).toBe(true)
           expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
+          // on a phone About and the theme switch move into the site links' menu
+          const phone = width <= 650
+          for (const control of ['#theme-button', '#about-button'])
+            if (phone) await expect(page.locator(control), control).toBeHidden()
           for (const control of await page
-            .locator('.brand, .language-button, #theme-button, #about-button, #github-link')
+            .locator(
+              phone
+                ? '.brand, .language-button, #github-link'
+                : '.brand, .language-button, #theme-button, #about-button, #github-link',
+            )
             .all()) {
             await expect(control).toBeVisible()
             const box = (await control.boundingBox())!
@@ -510,9 +520,12 @@ test('the shared top bar fits desktop and phone widths in both themes and text d
             expect(box.x + box.width).toBeLessThanOrEqual(width)
             expect(await control.evaluate((el) => getComputedStyle(el).cursor)).toBe('pointer')
           }
-          await expect(
-            page.locator(`#theme-button [data-icon="${colorScheme === 'dark' ? 'moon' : 'sun'}"]`),
-          ).toBeVisible()
+          if (!phone)
+            await expect(
+              page.locator(
+                `#theme-button [data-icon="${colorScheme === 'dark' ? 'moon' : 'sun'}"]`,
+              ),
+            ).toBeVisible()
         }
       }
     }
@@ -693,6 +706,51 @@ test('static top bar navigation works on desktop and folds into a keyboard and t
   await phone.locator('header .site-nav').getByRole('link', { name: 'About', exact: true }).tap()
   await expect(phone.locator('h1')).toHaveText('About GladOffice')
   await touch.close()
+})
+
+test("on a phone About and the theme switch are in the site links' menu", async ({ page }) => {
+  for (const [path, about, toDark] of [
+    ['/about', 'About GladOffice', 'Switch to dark theme'],
+    ['/ar/privacy', null, null],
+  ] as const) {
+    await page.setViewportSize({ width: 1280, height: 844 })
+    await page.goto(path)
+    const bar = page.locator('header.shell-bar')
+    const tools = bar.locator('.site-nav .site-nav-tool')
+    await expect(bar.locator('#about-button')).toBeVisible()
+    await expect(bar.locator('#theme-button')).toBeVisible()
+    for (const tool of await tools.all()) await expect(tool).toBeHidden()
+    await page.setViewportSize({ width: 390, height: 844 })
+    await expect(bar.locator('#about-button')).toBeHidden()
+    await expect(bar.locator('#theme-button')).toBeHidden()
+    await bar.locator('.site-navigation summary').click()
+    const item = tools.first()
+    const theme = bar.locator('.site-nav [data-theme-item]')
+    await expect(item).toBeVisible()
+    await expect(theme).toBeVisible()
+    if (about) await expect(item).toHaveAccessibleName(about)
+    if (toDark) await expect(theme).toHaveAccessibleName(toDark)
+    // the menu stays inside the window, mirrored in a right-to-left language
+    const menu = (await bar.locator('.site-nav').boundingBox())!
+    expect(menu.x).toBeGreaterThanOrEqual(0)
+    expect(menu.x + menu.width).toBeLessThanOrEqual(390)
+    if (path.startsWith('/ar')) expect(menu.x).toBeLessThan(390 / 2)
+    for (const tool of [item, theme])
+      expect((await tool.boundingBox())!.height).toBeGreaterThanOrEqual(44)
+    const html = page.locator('html')
+    const before = await html.getAttribute('data-theme')
+    await theme.click()
+    await expect(html).toHaveAttribute('data-theme', before === 'dark' ? 'light' : 'dark')
+    await item.click()
+    await expect(page.locator('#about-dialog')).toBeVisible()
+    await expect(page).toHaveURL(new RegExp(`${path}$`))
+    await page.keyboard.press('Escape')
+  }
+  // the app's Home has no site links' menu: its bar keeps About and the theme switch
+  await page.goto('/')
+  await expect(page.locator('header #about-button')).toBeVisible()
+  await expect(page.locator('header #theme-button')).toBeVisible()
+  await expect(page.locator('header .site-nav-tool')).toHaveCount(0)
 })
 
 test('static navigation works without JavaScript on desktop and phones', async ({

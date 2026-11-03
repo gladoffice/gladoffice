@@ -197,6 +197,8 @@ export default {
   themeToLight: 'Zum hellen Design wechseln',
   themeToDark: 'Zum dunklen Design wechseln',
   skipToContent: 'Zum Inhalt springen',
+  tocLabel: 'Auf dieser Seite',
+  tocIntro: 'Überblick',
   newTab: 'öffnet sich in einem neuen Tab',
   licences: 'Lizenzen',
   shareStyleAlt: '{name}: ein Beispielbild in diesem Stil mit dem Namen des Stils',

@@ -232,7 +232,15 @@ describe('site pages', () => {
       const bar = doc.querySelector('header')!
       const nav = bar.querySelector('.site-nav')!
       expect(nav, file).not.toBeNull()
-      const links = [...nav.querySelectorAll<HTMLAnchorElement>('a')]
+      // the site links; the bar's About and theme switch follow them, for phones (shell.md)
+      const links = [...nav.querySelectorAll<HTMLAnchorElement>('a:not(.site-nav-tool)')]
+      expect(
+        [...nav.querySelectorAll('.site-nav-tool')].map((item) => item.textContent),
+        file,
+      ).toEqual([
+        shellStrings[fileLang(file)].aboutGladOffice,
+        `${shellStrings[fileLang(file)].switchToDark}${shellStrings[fileLang(file)].switchToLight}`,
+      ])
       const lang = fileLang(file)
       const strings = SITE_DICTIONARIES[lang]!
       expect(links.map((a) => a.textContent)).toEqual([

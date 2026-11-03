@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Lucide Icons and Contributors. See ./LICENSE.
 // Icon data copied verbatim from lucide 1.47.0 (file-text, sheet,
 // presentation, code-xml, folder-open, sun, moon, astroid), lucide 1.53.0
-// (app-window, arrow-left-right, arrow-up-right, volume-2) and lucide-static 1.41.0
+// (app-window, arrow-left-right, arrow-up-right, volume-2, list) and lucide-static 1.41.0
 // (languages, palette, music); only these are vendored, not the package. moon derives
 // from Feather (MIT, also in ./LICENSE).
 
@@ -124,4 +124,13 @@ export const Volume2: IconNode = [
   ],
   ['path', { d: 'M16 9a5 5 0 0 1 0 6' }],
   ['path', { d: 'M19.364 18.364a9 9 0 0 0 0-12.728' }],
+]
+
+export const List: IconNode = [
+  ['path', { d: 'M3 5h.01' }],
+  ['path', { d: 'M3 12h.01' }],
+  ['path', { d: 'M3 19h.01' }],
+  ['path', { d: 'M8 5h13' }],
+  ['path', { d: 'M8 12h13' }],
+  ['path', { d: 'M8 19h13' }],
 ]

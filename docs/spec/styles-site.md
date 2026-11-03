@@ -194,8 +194,11 @@ and sharing data of Search engines, below.
     again when focus leaves it (Esc leaves it too). This is CSS (`:focus-within`), so it
     works before the island runs and without JavaScript. With the search in the bar the
     site links fold into their menu at 1200 px (on Home at 1050 px, as on the static
-    pages). The language menu, theme switch, About and GitHub stay in the bar at every
-    width (shell.md, Top bar; owner decision 2026-11-01); at 470 px and narrower the
+    pages). The language menu and GitHub stay in the bar at every width (shell.md, Top
+    bar; owner decision 2026-11-01); About and the theme switch move into the site links'
+    menu at 650 px and narrower, as icon and text items (shell.md, Top bar; owner decision
+    2026-11-03); on a style page the contents button sits between the site links' menu and
+    the language menu below 1280 px (Style page, Contents); at 470 px and narrower the
     logo shows its mark only, still followed by "/ Styles" in the same link. No page scrolls
     sideways from 320 px (280 px best effort).
   - _The bar wears the style_ (owner decision, 2026-10-31). On a style page the top bar
@@ -290,6 +293,37 @@ and sharing data of Search engines, below.
     
     
 
+  - _Contents_ (owner decision, 2026-11-03). The page lists its sections: "On this page"
+    (`tocLabel`) over **Intro** (`tocIntro`, a link to `#top`, the top of the page), then
+    every `h2`, `h3` and `h4` with an id, indented by level, read from the rendered page
+    (`tocFromHtml`, `apps/styles-site/src/lib/toc.ts`, `StyleContents.astro`): In GladOffice,
+    Templates in this style, each category group (its count beside it, quieter), Start
+    blank in this style, Prompt for an AI and More styles like this. Headings for screen
+    readers only (class `sr`) or marked `data-toc="skip"` are left out; the cards' and
+    lists' own text is not a heading, so it never appears. The entries are plain anchor
+    links, so the list works without JavaScript; a heading lands just under the sticky top
+    bar (`scroll-margin-top`). With JavaScript the section in view is the current entry
+    (`aria-current="true"`, in the text colour and bold, with the style's `primary` on its
+    rail): the last heading above a line 48 px under the bar, found by an
+    IntersectionObserver as headings cross it; Intro above the first heading; at the foot
+    of the page the last heading in the window. The list is narrow and quiet: the UI font
+    at 13 px (12.5 px for `h4`), the muted colour, an entry wrapping to two lines at most
+    and then ellipsized (its full text as its tooltip).
+    - _Wide screens_ (1280 px and wider): a 184 px column in the right-hand space, 28 px
+      from the content, sticky under the top bar (24 px below it) as the page scrolls. The
+      content keeps its 1360 px layout and its place where the space beside it holds the
+      column (from about 1700 px, so at 1728 nothing moves) and gives up only the column's
+      width below (about 1150 px of content at 1440, 1000 at 1280). A list taller than the
+      window scrolls on its own (`max-height` the window under the bar, `overflow-y: auto`)
+      under its sticky title, and keeps the current entry in view inside it.
+    - _Narrower_: the column becomes a button in the top bar, the list icon (Lucide
+      `list`, the bar's icon family) between the site links' menu and the language menu,
+      named and titled "On this page", that opens the same list (the `nav` itself, a
+      popover) as a menu under the bar at its end, at most 300 px wide, on the style's
+      ground with its text, scrolling within the window. `aria-expanded` follows it; Esc
+      and a click outside close it, giving the focus back to the button; a link closes it
+      and goes to its section. Entries are at least 44 px tall on touch screens. Only style
+      pages have contents: Home, the list pages and the calendar have no such sections.
   - _Anchors_ (owner decision, 2026-11-02). The section headings carry short ids, without a
     `-heading` suffix, so a link can point at them: `#in-gladoffice`, `#templates`,
     `#start-blank`, `#prompt`, `#similar` (each `aria-labelledby` names them); no id repeats on
@@ -959,6 +993,9 @@ Build (`apps/styles-site/tests/build.test.ts`, against a built `dist-styles/`):
 
 Unit (`apps/styles-site/tests/*.test.ts`):
 
+- `the contents list the h2 to h4 headings with an id, in page order`
+- `the contents leave out headings without an id, for screen readers only or marked skip`
+- `a contents label is the heading text, entities decoded, comments and spaces folded`
 - `the hero is the website that lists the style earliest, else a poster or another template`
 - `a website template already shown by another style is used only when none is left`
 - `a new website template is picked up without a code change`
@@ -1040,6 +1077,9 @@ port 4263 at `/styles/`):
 - `the brand link goes to the style site's home in the page language`
 - `a style page's top bar wears the style's colours in both schemes`
 - `the template, prompt and similar-styles sections come in order with headings of one size`
+- `the contents sit beside a style page on a wide screen: Intro goes to the top and the section in view is current`
+- `on a phone the contents button sits between the menu and the language button and opens the list`
+- `About and the theme switch are in the site links' menu on a phone and in the bar on a wide screen`
 - `a template card links to its preview and its Use link opens the template`
 - `the prompt can be edited, restored, and shown in another language or for a kind`
 - `the preview bar shows icons with their words as tooltips`

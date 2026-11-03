@@ -8,6 +8,7 @@ import {
   FileText,
   FolderOpen,
   Languages,
+  List,
   Palette,
   Moon,
   Music,
@@ -31,7 +32,8 @@ const paths: Record<
   | 'install'
   | 'arrowLeft'
   | 'arrowRight'
-  | 'playing',
+  | 'playing'
+  | 'list',
   string
 > = {
   docs: '<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 12h6M10 16h6"/>',
@@ -55,6 +57,7 @@ const paths: Record<
   arrowLeft: '<path d="M19 12H5m7-7-7 7 7 7"/>',
   arrowRight: '<path d="M5 12h14m-7-7 7 7-7 7"/>',
   playing: stroked(Volume2),
+  list: stroked(List),
 }
 
 export function icon(name: keyof typeof paths, className = ''): string {

@@ -46,6 +46,9 @@ export interface TopBarProps {
   section?: { label: string; name: string; href: string; fileHref?: string; current?: boolean }
   /** the style site's search box, after the section */
   search?: Snippet
+  /** a page's own buttons between the site links' menu and the language menu (the style
+   * pages' table of contents, docs/spec/styles-site.md) */
+  tools?: Snippet
   homeHref: string
   homeFileHref?: string
   aiHref?: string

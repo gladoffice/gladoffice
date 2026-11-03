@@ -196,6 +196,8 @@ export default {
   themeToLight: 'ライトテーマに切り替える',
   themeToDark: 'ダークテーマに切り替える',
   skipToContent: '本文へ移動',
+  tocLabel: 'このページの内容',
+  tocIntro: '概要',
   newTab: '新しいタブで開きます',
   licences: 'ライセンス',
   shareStyleAlt: '{name}：このスタイルのサンプル画像とスタイル名',
