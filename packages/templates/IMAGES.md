@@ -387,7 +387,9 @@ placements in 394 templates, 424 new cut-outs, all on picture site 1 since img0 
 `reports/near-ground-bulk-accepted.json`). The apply reran the same rules on the same model
 results, so the edits match the reviewed ones; the cut-outs are cut from the full-size
 originals. Four cut-outs over the size limits were re-encoded from the original pixels and
-their alpha: two at quality 0.74, two scaled to 1,020 and 875 px high. Rejected pages keep
+their alpha: two at quality 0.74, two scaled to 1,020 and 875 px high. Nine rows now hold
+the product pictures that replaced their cut-outs on 2026-11-02 (promo templates show their
+product; cut out the same way, frames fitted). Rejected pages keep
 their pictures; do not run the bulk pass again. Acceptance: `opening an accepted near-ground
 template keeps its cut-out and placement through save and reopen: bulk run`.
 Re-cut those three original pictures at full resolution using the near-ground method
