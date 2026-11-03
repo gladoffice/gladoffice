@@ -1892,7 +1892,6 @@ export default {
   'Scroll parallax': 'Thị sai khi cuộn',
   'Moves against the scroll by its depth.': 'Di chuyển ngược chiều cuộn theo độ sâu của nó.',
   Strength: 'Cường độ',
-  Range: 'Phạm vi',
   Lift: 'Nhấc lên',
   'Rises and casts a deeper shadow under the pointer.':
     'Nổi lên và đổ bóng đậm hơn khi con trỏ ở phía trên.',

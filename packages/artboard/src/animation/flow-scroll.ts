@@ -75,7 +75,17 @@ export function artboardFlowScroll(inner: HTMLElement, player: Player, timeline:
   const parallax = below(639.98)
     ? []
     : (timeline.scroll || []).map((s: Step) => {
-        const b = band(node(s.id))
+        const n = node(s.id)
+        // an element placed on the page itself moves over the section the timeline measured
+        // it against (its `range`), as designed, not over its own box
+        let b = band(n)
+        if (b && b === n && s.range)
+          b =
+            (Array.prototype.find.call(
+              page.children,
+              (c: Element) =>
+                c !== n && c.getAttribute('data-al-y') === String(Math.round(s.range!.top)),
+            ) as HTMLElement | undefined) || b
         const anims = player.animations(s)
         // where scroll-driven animations exist, the band's own view timeline drives them
         if (fine && View && b) {

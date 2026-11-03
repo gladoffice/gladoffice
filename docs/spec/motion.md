@@ -1149,7 +1149,7 @@ Section 6 gives the mechanics. Choreography per section kind (`section` field):
 
 - `nav`: fades in at 0 (200); links never stagger. Sticky navs shrink on scroll (6.4).
 - `hero`: as a cover (4.2), all at load, 1.6 s budget; the hero picture gets
-  `scroll-parallax` depth −0.3, cut-outs +0.15.
+  `scroll-parallax` (6.3: a ground picture at 0.3 of the scroll, cut-outs at 0.12).
 - `features`: on reveal, heading `T`, then items `grid-ripple` 100 apart (`rise`, icons
   `scale-in`).
 - `gallery`: 4.11 on reveal; six or more pictures in a row become `h-scroll` (6.7).
@@ -1414,25 +1414,51 @@ element's unmoved box (9.31).
 
 ### 6.3 Parallax depths
 
-`scroll-parallax` offsets an element by `(sectionProgress − 0.5) × depth × range`, range
-120 px at 1440 px width (scaled with the page), so a −0.3 ground picture moves 36 px over
-its section's passage. Ground and hero pictures −0.3, large pictures −0.15, cut-outs and
-stickers +0.15, ornaments ±0.1, text 0. Touch devices: half the range. Parallax pictures
-are 1.1 × their frame so their edges never show. One section can have at most three
-parallax layers.
+`scroll-parallax` moves an element against the scroll at `|depth| × strength` of it: over
+its band's passage through the viewport (progress 0 when the band enters at the bottom, 1
+when it leaves at the top) it travels `|depth| × strength × passage`, where the passage is
+the band's height plus a nominal viewport of 0.625 × the page's width (900 px at 1440). The
+depths are 5.2's (ground and full-bleed pictures −1, large pictures −0.5, cut-outs +0.4,
+ornaments ±0.2; text 0), `strength` is a fraction of the scroll, 0.3 by default: a ground
+picture moves at 0.3 of the scroll, a large picture at 0.15, a cut-out at 0.12. One section
+can have at most three parallax layers. Touch devices: half the move.
 
-Built (`effects/scroll-parallax.ts`, `hooks.ts`): an element animation `{ effect:
-'scroll-parallax', trigger: 'scroll' }`. Screen y grows downwards, so the move is
-`y = −(progress − 0.5) × depth × strength × range` (a far layer lags behind the page);
-the depths are 5.2's, times `strength` 0.3 (ground −1 → −0.3, large picture −0.5 →
-−0.15, cut-out +0.4 → +0.12, ornament ±0.2 → ±0.06). Progress runs from 0 when the band
-(the `role: section` element holding the element's centre, else its own box) enters at
-the viewport's bottom to 1 when it leaves at the top. Far pictures pan inside their frame
-(5.2, "Frames stay full"; their picture part moves, the box stays: 2.4, Inside the frame)
-instead of being 1.1 × their frame. In exported HTML, a fine
-pointer and scroll-driven animations get a `ViewTimeline` on an unscaled, hidden
-stand-in for the band (the page itself is scaled to the window); elsewhere one scroll
-read a frame sets the animations' time (touch: half the move). Reduced motion: off.
+**Clearly visible or not there** (owner, 2026-11-03): a parallax must move at least 12 px
+per 100 px of scroll (`PARALLAX_MIN_RATE` 0.12, `animation/parallax-rate.mjs`); a weaker one
+is not written. Measured in Chromium at 1440 × 900 on exported pages (2026-11-03), the
+picture moved 5, 10, 14, 14 and 14 px per 100 px of scroll at strengths 0.05, 0.1, 0.15,
+0.2 and 0.3 on an 800 px hero at depth −1 (from 0.15 on its frame holds it, below), 5 and
+8 px on a 390 px picture in a 580 px band (its frame holds it at 8: it can never pass), and
+5, 10, 13.5 px on a cut-out (its room in its band holds it at 13.5); 4–6 px read as a
+picture that does not move, 12 and more as parallax. On a page laid out by CSS parallax is
+off below 640 px of window width (`flow-scroll.ts`), so at 390 px nothing moves. The
+validator rejects a weaker parallax and a strength over 1 (`a scroll parallax under 12 px
+per 100 px of scroll is rejected, and its strength is a fraction`); the choreographer never
+plans one (`a website's planned scroll parallax is always clearly visible`);
+`tools/parallax-min.mjs` took them off the templates (a strength written as a percent,
+10–18, read as the fraction it meant; the retired `range` dropped): 3,847 of 4,627 went,
+780 stayed. Until then the move was `depth × strength × range` (range 120 px) spread over
+the whole passage: at most 36 px over about 1,700 px of scroll, 2 px per 100 px, and with
+the templates' own depths and strengths (−0.25 × 0.18 × 140) under 0.5 px: exported pages
+looked still.
+
+**Limits.** A far picture (an image at a negative depth) pans inside its frame (5.2,
+"Frames stay full"; its picture part moves, the box stays: 2.4, Inside the frame), scaled
+once for the whole passage just enough to cover its frame at the furthest move, at most
+1.3 ×: it travels at most 30 % of its frame's height. Anything else moves its box, never
+past its band's edges (its room above and below in its section; outside every section, in
+the page). The rate is what remains after these limits.
+
+Built (`effects/scroll-parallax.ts`, `parallax-rate.mjs`, `hooks.ts`, `flow-scroll.ts`): an
+element animation `{ effect: 'scroll-parallax', trigger: 'scroll' }`. Screen y grows
+downwards, so the move is `y = −(progress − 0.5) × sign(depth) × travel` (a far layer lags
+behind the page). In exported HTML, a fine pointer and scroll-driven animations get a
+`ViewTimeline` on the band (a page laid out by CSS) or on an unscaled, hidden stand-in for
+it (a scaled page); elsewhere one scroll read a frame sets the animations' time (touch: half
+the move). Reduced motion: off. The QA scan lists a declared parallax that does not move
+(`parallax-static`, quality.md). Acceptance: `an exported website's parallax picture moves
+by the expected amount as it scrolls` (`e2e/web/motion.spec.ts`).
+
 PowerPoint: nothing. The parallax adds to the element's own motion (`Step.add`, composite
 `add`): an exported site puts its animations back on top (`hooks.top()`) whenever an
 entrance starts or is finished, so a picture keeps its parallax while it enters instead of
@@ -1883,7 +1909,8 @@ pages), videos, stories and the intro categories get the page camera when the pa
 a ground hero (`camera` or `push-in`) or, in the parallax set, a picture of a quarter
 of the page, a ground or a cut-out (`camera` or `drift`); cut-outs get `depth` 0.4.
 Websites in the parallax set get `scroll-parallax` (trigger `scroll`) on the two largest
-pictures of each band of 15 % of a viewport or more (never nav or footer). Apps and logos
+pictures of each band of 15 % of a viewport or more that it moves clearly (6.3, at least
+12 px per 100 px of scroll; never nav or footer). Apps and logos
 never. The parallax set (`parallaxSet`, the tool draws it over every template, so a
 `--family` run gets the same set): per category, among the `full` and `intro` templates
 with a picture of a quarter of a page (websites: of a viewport), every template with

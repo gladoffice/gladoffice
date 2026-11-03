@@ -38,6 +38,7 @@ import {
   type VoicePool,
 } from './families'
 import { sceneDepths } from './depth'
+import { PARALLAX_MIN_RATE, parallaxRates } from './parallax-rate.mjs'
 import { gridRipple } from './orders'
 import { zeroOf } from './countup'
 import { fnv1a } from './random'
@@ -2655,8 +2656,21 @@ export function choreograph(t: ChoreoInput, opts: ChoreoOptions): ChoreoPlan {
           area(p.box) >= viewport * 0.15
         )
           bands.set(p.sectionId, [...(bands.get(p.sectionId) ?? []), p])
+      // a parallax is clearly visible or not there (6.3): pictures too shallow, too short
+      // for their band or without room in it stay still
+      const cut = new Map(
+        [...placed.values()].filter((p) => isCutout(p.el)).map((p) => [p.el.id, 0.4]),
+      )
+      const visible = new Set(
+        parallaxRates(page, size, { depths: cut, probe: new Set(placed.keys()) })
+          .filter((x) => x.rate >= PARALLAX_MIN_RATE)
+          .map((x) => x.el.id),
+      )
       for (const list of bands.values())
-        for (const p of list.sort((a, b) => area(b.box) - area(a.box)).slice(0, 2)) {
+        for (const p of list
+          .filter((p) => visible.has(p.el.id))
+          .sort((a, b) => area(b.box) - area(a.box))
+          .slice(0, 2)) {
           const r = element('scroll-parallax')
           depthMove('scroll-parallax', r?.effect)
           if (!r) continue

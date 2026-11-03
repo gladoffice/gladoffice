@@ -1895,7 +1895,6 @@ export default {
   'Scroll parallax': 'स्क्रॉल पैरेलैक्स',
   'Moves against the scroll by its depth.': 'अपनी गहराई के अनुसार स्क्रॉल के विपरीत चलता है।',
   Strength: 'तीव्रता',
-  Range: 'सीमा',
   Lift: 'उठाव',
   'Rises and casts a deeper shadow under the pointer.':
     'पॉइंटर के नीचे उठता है और गहरी छाया डालता है।',

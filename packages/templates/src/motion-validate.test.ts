@@ -111,8 +111,30 @@ describe('validator: motion fields', () => {
     const layer = (id: string, depth: number) =>
       shape(id, { depth, animation: fx({ effect: 'scroll-parallax', trigger: 'scroll' }) })
     expect(
-      errorsOf(doc([layer('a', -1), layer('b', -0.5), layer('c', 0.2), layer('d', 0.4)])),
+      errorsOf(doc([layer('a', -1), layer('b', -0.5), layer('c', 0.5), layer('d', 0.4)])),
     ).toEqual(['page 0: 4 parallax layers in section "", at most 3'])
+  })
+
+  it('a scroll parallax under 12 px per 100 px of scroll is rejected, and its strength is a fraction', () => {
+    const layer = (depth: number, params?: Record<string, unknown>) =>
+      shape('a', {
+        depth,
+        animation: fx({
+          effect: 'scroll-parallax',
+          trigger: 'scroll',
+          ...(params ? { params } : {}),
+        }),
+      })
+    // a cut-out (+0.4) at the default strength 0.3 moves 0.12 of the scroll: kept
+    expect(errorsOf(doc([layer(0.4)]))).toEqual([])
+    expect(errorsOf(doc([layer(0.4, { strength: 0.15 })]))).toEqual([
+      'page 0: a: scroll-parallax moves 6 px per 100 px of scroll, under 12 (motion.md 6.3): remove it',
+    ])
+    expect(errorsOf(doc([layer(0.4, { strength: 18 })]))).toEqual([
+      'page 0: a: scroll-parallax strength 18 is not a fraction in 0–1',
+    ])
+    // on the page plane nothing moves
+    expect(errorsOf(doc([layer(0)]))[0]).toMatch(/moves 0 px per 100 px/)
   })
 
   it('the batch 1 effects and `split` are known (docs/spec/motion.md, 9.9)', () => {
@@ -555,7 +577,15 @@ describe('validator: batch 4 (docs/spec/motion.md, 9.14)', () => {
             radius: 0,
             flipH: false,
             flipV: false,
-            filters: { brightness: 100, contrast: 100, saturate: 100, blur: 0, grayscale: 0, sepia: 0, hueRotate: 0 },
+            filters: {
+              brightness: 100,
+              contrast: 100,
+              saturate: 100,
+              blur: 0,
+              grayscale: 0,
+              sepia: 0,
+              hueRotate: 0,
+            },
             animation: fx({ effect: 'shader-bg', trigger: 'loop', duration: 20000 }),
           },
         ]),

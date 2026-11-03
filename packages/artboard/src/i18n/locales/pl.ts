@@ -1910,7 +1910,6 @@ export default {
   'Scroll parallax': 'Paralaksa przewijania',
   'Moves against the scroll by its depth.': 'Przesuwa się wbrew przewijaniu, zależnie od głębi.',
   Strength: 'Siła',
-  Range: 'Zakres',
   Lift: 'Uniesienie',
   'Rises and casts a deeper shadow under the pointer.':
     'Unosi się i rzuca głębszy cień pod wskaźnikiem.',

@@ -1913,7 +1913,6 @@ export default {
   'Scroll parallax': 'Scroll-Parallaxe',
   'Moves against the scroll by its depth.': 'Bewegt sich je nach Tiefe gegen das Scrollen.',
   Strength: 'Stärke',
-  Range: 'Bereich',
   Lift: 'Anheben',
   'Rises and casts a deeper shadow under the pointer.':
     'Hebt sich und wirft unter dem Mauszeiger einen tieferen Schatten.',

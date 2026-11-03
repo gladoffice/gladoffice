@@ -1863,7 +1863,6 @@ export default {
   'Scroll parallax': 'פרלקסה בגלילה',
   'Moves against the scroll by its depth.': 'נע נגד הגלילה לפי העומק שלו.',
   Strength: 'עוצמה',
-  Range: 'טווח',
   Lift: 'הרמה',
   'Rises and casts a deeper shadow under the pointer.': 'עולה ומטיל צל עמוק יותר מתחת למצביע.',
   'Zoom in frame': 'זום בתוך מסגרת',

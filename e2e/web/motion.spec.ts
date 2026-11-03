@@ -14,7 +14,11 @@ import {
 } from '../../packages/artboard/src/utils/factory'
 import { documentSeed } from '../../packages/artboard/src/animation/random'
 import { samplePage } from '../../packages/artboard/src/animation/sample'
-import type { ArtboardDocument, ElementAnimation } from '../../packages/artboard/src/types'
+import type {
+  ArtboardDocument,
+  CanvasElement,
+  ElementAnimation,
+} from '../../packages/artboard/src/types'
 import { dropFile, editor, fallbackFileApis } from './helpers'
 
 const PNG =
@@ -166,59 +170,95 @@ test('the browser shows what the sampler says', async ({ page, context }, testIn
   }
 })
 
-for (const native of [true, false])
-  test(`an exported website's parallax follows the scroll (${native ? 'scroll-driven animations' : 'one scroll read a frame'})`, async ({
-    page,
-    context,
-  }, testInfo) => {
-    test.setTimeout(120_000)
-    const doc = createDocument({ name: 'Parallax', width: 1440, height: 3000 })
-    doc.kind = 'site'
-    const section = {
-      ...createShape({ x: 0, y: 1000, width: 1440, height: 800, fill: '#223344' }),
-      role: 'section' as const,
-    }
-    const ground = {
-      ...createImage({ src: PNG, x: 0, y: 1000, width: 1440, height: 800 }),
-      depth: -1,
-      animation: fx('scroll-parallax', { trigger: 'scroll', duration: 1000 }),
-    }
-    doc.pages[0]!.elements = [
-      createText({ text: 'Top', x: 80, y: 80, width: 600, height: 100 }),
-      section,
-      ground,
-    ]
-    const url = await exportHtml(page, testInfo, doc)
-
-    const site = await context.newPage()
-    if (!native)
-      await site.addInitScript(() => delete (window as { ViewTimeline?: unknown }).ViewTimeline)
-    await site.setViewportSize({ width: 1440, height: 900 })
-    await site.goto(url)
-    const k = await site.evaluate(
-      () => document.querySelector('.artboard-frame')!.getBoundingClientRect().width / 1440,
-    )
-    for (const y of [0, 500, 1100, 1700, 2400]) {
-      await site.evaluate((y) => window.scrollTo(0, y), y)
-      await site.evaluate(
-        () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))),
-      )
-      const at = await site.evaluate(() => ({ y: scrollY, vh: innerHeight }))
-      const p = Math.min(1, Math.max(0, (at.y + at.vh - 1000 * k) / (at.vh + 800 * k)))
-      const got = await site.evaluate(() => {
-        const el = document.querySelectorAll<HTMLElement>('[data-el-id]')[2]!
-        const cs = getComputedStyle(el)
-        return {
-          y: cs.translate === 'none' ? 0 : parseFloat(cs.translate.split(' ')[1] ?? '0'),
-          clip: cs.clipPath,
+for (const flow of [false, true])
+  for (const native of [true, false])
+    test(`an exported website's parallax picture moves by the expected amount as it scrolls (${flow ? 'laid out by CSS' : 'scaled'}, ${native ? 'scroll-driven animations' : 'one scroll read a frame'})`, async ({
+      page,
+      context,
+    }, testInfo) => {
+      test.setTimeout(120_000)
+      const doc = createDocument({ name: 'Parallax', width: 1440, height: 3000 })
+      doc.kind = 'site'
+      const top = createText({ text: 'Top', x: 80, y: 80, width: 600, height: 100 })
+      const ground = {
+        ...createImage({ src: PNG, x: 0, y: flow ? 0 : 1000, width: 1440, height: 800 }),
+        depth: -1,
+        animation: fx('scroll-parallax', { trigger: 'scroll', duration: 1000 }),
+      }
+      const section = flow
+        ? ({
+            ...createShape({ x: 0, y: 1000, width: 1440, height: 800 }),
+            type: 'group',
+            role: 'section',
+            children: [{ ...ground, layout: { absolute: true } }],
+            autoLayout: {
+              direction: 'column',
+              gap: 0,
+              padding: { t: 0, r: 0, b: 0, l: 0 },
+              align: 'start',
+              justify: 'start',
+            },
+          } as unknown as CanvasElement)
+        : {
+            ...createShape({ x: 0, y: 1000, width: 1440, height: 800, fill: '#223344' }),
+            role: 'section' as const,
+          }
+      if (flow) {
+        const spacer = {
+          ...createShape({ x: 0, y: 0, width: 1440, height: 1000 }),
+          layout: { width: 'fill' },
+        } as CanvasElement
+        doc.pages[0]!.elements = [
+          spacer,
+          section,
+          { ...createShape({ x: 0, y: 1800, width: 1440, height: 1200 }) },
+        ]
+        doc.pages[0]!.autoLayout = {
+          direction: 'column',
+          gap: 0,
+          padding: { t: 0, r: 0, b: 0, l: 0 },
+          align: 'start',
+          justify: 'start',
         }
-      })
-      // a ground picture (depth −1, × 0.3) moves 36 px over its section's passage
-      expect(got.y, `at ${at.y}`).toBeCloseTo((p - 0.5) * 36, 0)
-      // panning inside its own frame
-      if (Math.abs(p - 0.5) > 0.05) expect(got.clip).toMatch(/^inset\(/)
-    }
-  })
+      } else doc.pages[0]!.elements = [top, section, ground]
+      const url = await exportHtml(page, testInfo, doc)
+
+      const site = await context.newPage()
+      if (!native)
+        await site.addInitScript(() => delete (window as { ViewTimeline?: unknown }).ViewTimeline)
+      await site.setViewportSize({ width: 1440, height: 900 })
+      await site.goto(url)
+      expect(await site.evaluate(() => !!document.querySelector('[data-responsive]'))).toBe(flow)
+      for (const y of [0, 500, 1100, 1700, 2400]) {
+        await site.evaluate((y) => window.scrollTo(0, y), y)
+        await site.evaluate(
+          () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))),
+        )
+        const got = await site.evaluate(
+          ([g, s]) => {
+            const box = (n: Element) => n.getBoundingClientRect()
+            const el = document.querySelector(`[data-el-id="${g}"]`)!
+            const pic = el.querySelector('[data-motion-part="picture"]')!
+            const band = box(document.querySelector(`[data-el-id="${s}"]`)!)
+            const k = box(el).height / 800
+            const mid = (r: DOMRect) => r.top + r.height / 2
+            return {
+              p: Math.min(1, Math.max(0, (innerHeight - band.top) / (innerHeight + band.height))),
+              k,
+              // the picture's move inside its frame, in page px
+              y: (mid(box(pic)) - mid(box(el))) / k,
+              inside: box(pic).top <= box(el).top + 0.5 && box(pic).bottom >= box(el).bottom - 0.5,
+            }
+          },
+          [ground.id, section.id],
+        )
+        // a ground picture (depth −1) at 0.3 of the scroll: 510 px over its 1,700 px passage,
+        // held to the 240 px its frame covers at 1.3 × (motion.md 6.3), lagging the page
+        expect(got.y, `at ${y}`).toBeCloseTo((got.p - 0.5) * 240, 0)
+        // the picture always covers its frame: no edge shows
+        expect(got.inside, `at ${y}`).toBe(true)
+      }
+    })
 
 test('thirty elements animate at 60 fps without layout', async ({
   page,

@@ -1905,7 +1905,6 @@ export default {
   'Scroll parallax': 'Параллакс прокрутки',
   'Moves against the scroll by its depth.': 'Смещается против прокрутки в зависимости от глубины.',
   Strength: 'Сила',
-  Range: 'Диапазон',
   Lift: 'Приподнятие',
   'Rises and casts a deeper shadow under the pointer.':
     'Приподнимается и отбрасывает более глубокую тень под указателем.',

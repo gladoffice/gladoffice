@@ -347,6 +347,11 @@ opens every page in headless Chromium:
   with no running bounded animation of its own (a single long pass, a 14 s Ken Burns, is
   not listed) and what runs without end; `picture-box-moves` lists a picture whose own box
   changes while it plays (its zoom must move the picture inside its frame, motion.md 2.4).
+  `parallax-static` (owner, 2026-11-03) lists an element the page's timeline gives a
+  `scroll-parallax` whose picture (the part that pans in its frame, else the element) moves
+  under 5 px per 100 px of scroll against the page: brought to 60 % of the viewport, left
+  to finish its entrance, then scrolled 400 px. Acceptance: `finds a declared scroll
+  parallax that does not move over a 400 px scroll (parallax-static)`.
 - **Right to left** (1280 and 390 px; owner, 2026-11-02): on a page laid out right to left,
   `rtl-edge` lists a text narrower than 90 % of the window whose letters touch one of its
   sides (within 2 px) while at least 16 px stays on the other (`side`: `start`, the right, or

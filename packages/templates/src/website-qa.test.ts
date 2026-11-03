@@ -6,7 +6,12 @@ import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { chromium, type Browser } from 'playwright'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { idleFindings, scanPage, structureFindings } from '../tools/website-qa.mjs'
+import {
+  idleFindings,
+  parallaxFindings,
+  scanPage,
+  structureFindings,
+} from '../tools/website-qa.mjs'
 
 type Finding = { kind: string; id: string; width: number; scheme?: string; state?: string }
 
@@ -64,7 +69,9 @@ describe('website QA scan', () => {
       'body{direction:rtl}section{padding:40px 0 40px 80px}.ok{padding:0 40px}',
       '<section><div data-el-id="brand" data-el-type="text"><span>ساحة اللعب</span></div><div class="ok" data-el-id="body" data-el-type="text"><span>نادٍ خيالي للألعاب</span></div></section>',
     )
-    const f = (await scan(url, { hover: false, structure: false, idle: false })).filter((x) => x.kind === 'rtl-edge')
+    const f = (await scan(url, { hover: false, structure: false, idle: false })).filter(
+      (x) => x.kind === 'rtl-edge',
+    )
     // the same at 390 px is listed once
     expect(f.map((x) => [x.id, x.width])).toEqual([['brand', 1280]])
     expect((f[0] as Finding & { side?: string }).side).toBe('start')
@@ -132,7 +139,8 @@ describe('website QA scan', () => {
     }, 120_000)
 
     it('finds a button label off the centre of its button and counts buttons with no link', async () => {
-      const btn = 'display:flex;flex-direction:column;width:240px;height:68px;box-sizing:border-box;background:#183d48;color:#fff;margin:10px;text-decoration:none'
+      const btn =
+        'display:flex;flex-direction:column;width:240px;height:68px;box-sizing:border-box;background:#183d48;color:#fff;margin:10px;text-decoration:none'
       const url = page(
         'centre',
         '',
@@ -150,13 +158,18 @@ describe('website QA scan', () => {
       const card = (id: string, stretch: boolean) =>
         `<div data-el-id="${id}" data-el-type="group" style="position:relative;width:300px;margin:10px"><div data-el-type="image" data-el-id="${id}-pic" style="width:300px;height:300px;background:#a96"></div>` +
         `<a data-el-id="${id}-name" data-el-type="text" href="#${id}" ${stretch ? 'class="s"' : ''} style="color:#111">Linen Tea Towel</a><div data-el-type="text" data-el-id="${id}-note">Washed linen</div></div>`
-      const url = page('card', '.s::after{content:"";position:absolute;inset:0}', `<section style="display:flex">${card('title-only', false)}${card('whole', true)}</section>`)
+      const url = page(
+        'card',
+        '.s::after{content:"";position:absolute;inset:0}',
+        `<section style="display:flex">${card('title-only', false)}${card('whole', true)}</section>`,
+      )
       const f = await structureFindings(browser, url)
       expect(kinds(f, 'card-partly-linked')).toEqual(['title-only'])
     }, 120_000)
 
     it('finds a section picture that fades to the page, not one with its section colour behind', async () => {
-      const fade = (id: string) => `{id:"${id}",effect:"scroll-fade",duration:1000,delay:0,kind:"scroll",kf:[{o:0,opacity:1},{o:1,opacity:0.2}]}`
+      const fade = (id: string) =>
+        `{id:"${id}",effect:"scroll-fade",duration:1000,delay:0,kind:"scroll",kf:[{o:0,opacity:1},{o:1,opacity:0.2}]}`
       const url = page(
         'fade',
         '.sec{position:relative;width:100%;height:200px}.pic{position:absolute;inset:0;background:#345}',
@@ -185,6 +198,22 @@ describe('website QA scan', () => {
       const f = await idleFindings(browser, url, { settleMs: 1500, sampleMs: 1000 })
       expect(kinds(f, 'idle-motion')).toEqual(['wobble'])
       expect(kinds(f, 'picture-box-moves')).toEqual(['photo'])
+    }, 120_000)
+
+    it('finds a declared scroll parallax that does not move over a 400 px scroll (parallax-static)', async () => {
+      const box = 'width:400px;height:300px;overflow:hidden;margin:600px 0'
+      const url = page(
+        'parallax',
+        '',
+        `<section><div data-el-id="moving" data-el-type="image" style="${box}"><div data-motion-part="picture" style="height:100%;background:#345"></div></div>` +
+          `<div data-el-id="still" data-el-type="image" style="${box}"><div data-motion-part="picture" style="height:100%;background:#543"></div></div></section>` +
+          '<div style="height:2000px"></div>' +
+          '<script>var TIMELINE={"scroll":[{"id":"moving","effect":"scroll-parallax"},{"id":"still","effect":"scroll-parallax"}]};' +
+          'var m=document.querySelector(\'[data-el-id="moving"] [data-motion-part]\');' +
+          'addEventListener("scroll",function(){m.style.translate="0 "+(scrollY*0.15)+"px"})</script>',
+      )
+      const f = await parallaxFindings(browser, url, { settleMs: 100 })
+      expect(kinds(f, 'parallax-static')).toEqual(['still'])
     }, 120_000)
   })
 })

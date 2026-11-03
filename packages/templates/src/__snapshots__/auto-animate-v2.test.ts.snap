@@ -253,7 +253,6 @@ exports[`auto-animate v2 storyboards (docs/spec/motion.md, 8) > 8.3 risograph we
   "  1500 h4 wipe 700 {"from":"right"}",
   "  1650 b4 rise 700",
   "  2100 caption text-rise 500",
-  "  scroll#16 art-1 scroll-parallax 1000",
   "  hover#12 print-slot-0 hover-lift 160",
   "  hover#13 print-slot-1 hover-lift 160",
   "  hover#14 print-slot-2 hover-lift 160",

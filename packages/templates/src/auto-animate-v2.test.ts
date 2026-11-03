@@ -16,6 +16,7 @@ import {
   type ChoreoInput,
   type ChoreoPlan,
 } from '../../artboard/src/animation/choreograph'
+import { PARALLAX_MIN_RATE, parallaxRates } from '../../artboard/src/animation/parallax-rate.mjs'
 import { buildTimeline } from '../../artboard/src/animation/timeline'
 import type { CanvasElement, ElementAnimation, Page } from '../../artboard/src/types'
 import {
@@ -185,6 +186,25 @@ describe('auto-animate v2 storyboards (docs/spec/motion.md, 8)', () => {
     })
     writesOnlyRegistered(t)
     expect(summary(plan, t)).toMatchSnapshot()
+  })
+
+  it("a website's planned scroll parallax is always clearly visible (motion.md 6.3)", () => {
+    let seen = 0
+    for (const id of [
+      'website-aangan-print-fair-g12150',
+      'website-rimba-pulih-g31299',
+      'website-one-more-chair-g32496',
+    ]) {
+      const plan = choreograph(load(id), { ...later, parallax: true })
+      const t = JSON.parse(writePlanV2(read(id), plan))
+      for (const p of t.pages) {
+        const rates = parallaxRates(p, { width: t.width, height: p.height ?? t.height })
+        seen += rates.length
+        for (const r of rates)
+          expect(r.rate, `${id} ${r.el.id}`).toBeGreaterThanOrEqual(PARALLAX_MIN_RATE)
+      }
+    }
+    expect(seen).toBeGreaterThan(0)
   })
 
   it('8.3 risograph website: plates register on the hero, no transitions, the footer still', () => {

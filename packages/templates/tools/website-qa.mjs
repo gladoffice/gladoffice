@@ -16,7 +16,8 @@
  *   the pixels actually drawn behind its letters (texture and picture aware);
  * - D, structure (1280 px): SVGs CSS would draw, links smaller than their buttons, hovers off
  *   their link, nested interactive elements, links whose hover changes nothing;
- * - E, idle motion (1280 px, full motion): what still moves once the page has settled;
+ * - E, idle motion (1280 px, full motion): what still moves once the page has settled, and a
+ *   declared scroll parallax that does not move over a 400 px scroll;
  * - F, right to left (1280 and 390 px): a text flush to a side of the window (`rtl-edge`).
  *
  * Writes `<out>/report.json`, `<out>/contact.html` (cropped screenshots per finding) and the
@@ -348,6 +349,7 @@ export async function scanPage(
   if (idle) {
     const t3 = Date.now()
     for (const f of await idleFindings(browser, url)) add(f, 1280, 'light', [])
+    for (const f of await parallaxFindings(browser, url)) add(f, 1280, 'light', [])
     tick('idleSeconds', t3)
   }
   // a focus finding that repeats the hover one is folded into it
@@ -450,6 +452,54 @@ export async function idleFindings(browser, url, { settleMs = 8000, sampleMs = 3
       out.push({ kind: 'picture-box-moves', id })
   for (const id of new Set(samples.flatMap((s) => s.endless)))
     if (!out.some((f) => f.id === id)) out.push({ kind: 'idle-motion', id, why: 'endless' })
+  return out
+}
+
+/**
+ * Parallax that stays put (docs/spec/quality.md, Website template QA scan, Idle motion; 2026-11-03):
+ * full motion at 1280 px, each element the page's timeline gives a `scroll-parallax` is
+ * brought to 60 % of the viewport, left to finish its entrance, then scrolled 400 px;
+ * `parallax-static` when its picture (the part that pans in its frame, else the element)
+ * moved under 5 px per 100 px of scroll against the page.
+ */
+export async function parallaxFindings(browser, url, { settleMs = 1200 } = {}) {
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1 })
+  const page = await ctx.newPage()
+  page.on('pageerror', () => {})
+  await page.goto(url, { waitUntil: 'load', timeout: 120_000 })
+  const ids = await page.evaluate(() => [
+    ...new Set(
+      [...document.scripts].flatMap((s) =>
+        [...s.text.matchAll(/"id":"([^"]+)","effect":"scroll-parallax"/g)].map((m) => m[1]),
+      ),
+    ),
+  ])
+  const where = (id) =>
+    page.evaluate((id) => {
+      const n = document.querySelector(`[data-el-id="${CSS.escape(id)}"]`)
+      if (!n) return null
+      const t = n.querySelector('[data-motion-part="picture"]') ?? n
+      return { y: t.getBoundingClientRect().top + scrollY, top: n.getBoundingClientRect().top + scrollY, scroll: scrollY }
+    }, id)
+  const frames = () => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))))
+  const out = []
+  for (const id of ids) {
+    const at = await where(id)
+    if (!at) continue
+    await page.evaluate((y) => scrollTo(0, Math.max(0, y)), at.top - 900 * 0.6)
+    await frames()
+    await wait(settleMs)
+    const a = await where(id)
+    await page.evaluate(() => scrollBy(0, 400))
+    await frames()
+    await wait(150)
+    const b = await where(id)
+    const scrolled = b.scroll - a.scroll
+    if (scrolled < 200) continue
+    const per100 = Math.round((Math.abs(b.y - a.y) / scrolled) * 1000) / 10
+    if (per100 < 5) out.push({ kind: 'parallax-static', id, per100 })
+  }
+  await ctx.close()
   return out
 }
 

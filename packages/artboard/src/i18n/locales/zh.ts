@@ -1852,7 +1852,6 @@ export default {
   'Scroll parallax': '滚动视差',
   'Moves against the scroll by its depth.': '按景深与滚动方向相反移动。',
   Strength: '强度',
-  Range: '范围',
   Lift: '抬起',
   'Rises and casts a deeper shadow under the pointer.': '指针悬停时上浮并投下更深的阴影。',
   'Zoom in frame': '框内缩放',

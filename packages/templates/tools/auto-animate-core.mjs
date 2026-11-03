@@ -77,7 +77,7 @@ export function planTemplate(t) {
 }
 
 /** the element objects of a page node, by id (group children included) */
-function elementNodes(pageNode) {
+export function elementNodes(pageNode) {
   const out = new Map()
   const visit = (list) => {
     for (const node of list?.items ?? []) {
@@ -287,7 +287,7 @@ export function planTemplateV2(t, ctx, { parallax, registered } = {}) {
 }
 
 /** the edits that set, replace and remove an object's members in one go */
-function changeMembers(text, obj, set, remove) {
+export function changeMembers(text, obj, set, remove) {
   const edits = []
   const keys = set.map(([k]) => k)
   const gone = remove.filter((k) => member(obj, k) && !keys.includes(k))

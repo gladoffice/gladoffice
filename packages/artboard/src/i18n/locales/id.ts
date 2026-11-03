@@ -1906,7 +1906,6 @@ export default {
   'Scroll parallax': 'Paralaks gulir',
   'Moves against the scroll by its depth.': 'Bergerak berlawanan dengan gulir sesuai kedalamannya.',
   Strength: 'Kekuatan',
-  Range: 'Rentang',
   Lift: 'Terangkat',
   'Rises and casts a deeper shadow under the pointer.':
     'Terangkat dan memberi bayangan lebih dalam di bawah penunjuk.',
