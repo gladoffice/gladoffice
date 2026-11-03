@@ -161,6 +161,7 @@ export function linkCss(policy?: MotionPolicy): string {
 :is(.gl-stretch,.gl-thru,.gl-thru>.al-in,[data-gl-card]>.al-in){position:static!important}
 .gl-stretch::after{content:"";position:absolute;inset:0;z-index:5}
 .gl-above{position:relative!important;z-index:6!important}
+.gl-pass,.gl-pass>.al-in{pointer-events:none}.gl-pass>:not(.al-in,.gl-pass),.gl-pass>.al-in>:not(.gl-pass){pointer-events:auto}
 .al-menu nav a:is(:hover,:focus-visible){text-decoration:underline;text-underline-offset:.2em}
 `
 }
@@ -173,6 +174,8 @@ interface Semantic {
   moved: Map<string, string>
   /** an element's id → the link its hover effects listen on */
   listen: Map<string, string>
+  /** a stretched link's or a frame's id (between it and its card) → the card its press plays on */
+  press: Map<string, string>
 }
 
 const walk = (els: CanvasElement[], fn: (el: CanvasElement) => void) => {
@@ -244,8 +247,25 @@ export function semanticMarkup(page: Page, markup: string, timeline: Timeline): 
       (s) => s.id === id && (!!s.gl || (s.parts ?? []).some((p) => p.part !== 'hover-fill')),
     )
   const isLink = (n: Element) => n.matches(LINK)
+  /** what a hover effect plays on or listens on: a frame with one is drawn to be pointed at */
+  const pointed = new Set((timeline.hover ?? []).flatMap((s) => [s.id, ...(s.on ?? [])]))
+  /**
+   * A frame drawn as a box: its ground (`groundOf`, or drawn on it), a plain shape behind its
+   * flow inset a little (a button with a margin round its plate), or its one child framed so
+   */
+  const grounded = (f: GroupElement): boolean => {
+    if (nodes.get(f.id)?.hasAttribute('data-ground') || groundOf(f)) return true
+    const firstFlow = f.children.findIndex((c) => !c.layout?.absolute)
+    const inset = (firstFlow < 0 ? f.children : f.children.slice(0, firstFlow)).some(
+      (c) => c.type === 'shape' && !c.hidden && c.width * c.height >= 0.8 * f.width * f.height &&
+        c.x <= 8 && c.y <= 8 && f.width - c.x - c.width <= 8 && f.height - c.y - c.height <= 8,
+    )
+    const only = f.children.length === 1 ? f.children[0]! : null
+    return inset || (only?.type === 'group' && !!only.autoLayout && !reshaped(only) && grounded(only))
+  }
   const moved = new Map<string, string>()
   const listen = new Map<string, string>()
+  const press = new Map<string, string>()
 
   // a frame draws its plain ground
   walk(page.elements, (f) => {
@@ -310,7 +330,7 @@ export function semanticMarkup(page: Page, markup: string, timeline: Timeline): 
     if (f.type !== 'group' || !f.autoLayout || reshaped(f)) return
     const fn = nodes.get(f.id)
     if (!fn || isLink(fn) || fn.parentElement?.closest(LINK)) return
-    if (!fn.hasAttribute('data-ground') && !groundOf(f)) return
+    if (!grounded(f)) return
     // a button's or a small card's size, never a section's
     if (f.height > 160) return
     // its links all go to one place (a label and its ground may both link)
@@ -372,7 +392,8 @@ export function semanticMarkup(page: Page, markup: string, timeline: Timeline): 
     if (f.width > 720 || f.height > 900) return
     const fn = nodes.get(f.id)
     if (!fn || fn.closest(ACTIVE) || fn.parentElement?.closest('[data-gl-card]')) return
-    let picture = !!(fn.hasAttribute('data-ground') || groundOf(f))
+    // a hover effect of its own (a lift, a tilt) draws it as a card too
+    let picture = !!(fn.hasAttribute('data-ground') || groundOf(f)) || pointed.has(f.id)
     walk(f.children, (c) => {
       if (c.type === 'image' && !c.hidden && c.height >= 80) picture = true
     })
@@ -388,14 +409,21 @@ export function semanticMarkup(page: Page, markup: string, timeline: Timeline): 
     if (active.some((x) => x.matches('[data-href]'))) return
     const main = dest.find((x) => byId.get(x.getAttribute('data-el-id')!)?.type === 'text') ?? dest[0]!
     // what lies between the link and the card leaves the card as the stretched link's box: no
-    // frame on the way holds pieces placed on it
+    // frame on the way holds pieces placed on it, unless it covers the card (a card's frame
+    // holding its ground inside an outer one): the link is stretched over that frame
     const between: HTMLElement[] = []
+    let box: GroupElement = f as GroupElement
     for (let n = main.parentElement?.closest<HTMLElement>('[data-el-id]'); n && n !== fn; n = n.parentElement?.closest<HTMLElement>('[data-el-id]') ?? null) {
       const g = byId.get(n.getAttribute('data-el-id')!)
-      if (g?.type !== 'group' || g.children.some((c) => c.layout?.absolute)) return
+      if (g?.type !== 'group') return
+      if (g.children.some((c) => c.layout?.absolute)) {
+        if (Math.abs(g.width - f.width) > 2 || Math.abs(g.height - f.height) > 2) return
+        box = g
+        break
+      }
       between.push(n)
     }
-    if (f.children.some((c) => c.layout?.absolute && c.type !== 'shape' && c.type !== 'image')) return
+    if (box.children.some((c) => c.layout?.absolute && c.type !== 'shape' && c.type !== 'image')) return
     fn.setAttribute('data-gl-card', '')
     main.classList.add('gl-stretch')
     for (const n of between) n.classList.add('gl-thru')
@@ -408,6 +436,9 @@ export function semanticMarkup(page: Page, markup: string, timeline: Timeline): 
       }
     for (const x of active) if (!dest.includes(x)) x.classList.add('gl-above')
     cards.set(f.id, main.getAttribute('data-el-id')!)
+    // a press on the link or a frame between scales the card: scaled, they would hold the
+    // stretched ::after to their own box (a scale makes a containing block)
+    for (const n of [main, ...between]) press.set(n.getAttribute('data-el-id')!, f.id)
   })
 
   // a link around links is not a stop of its own (no nested interactive elements)
@@ -423,7 +454,11 @@ export function semanticMarkup(page: Page, markup: string, timeline: Timeline): 
     const l = n?.closest(ACTIVE)
     if (l) return l.getAttribute('data-el-id')
     const card = n?.closest('[data-gl-card]')
-    return card ? (cards.get(card.getAttribute('data-el-id')!) ?? null) : null
+    if (card) return cards.get(card.getAttribute('data-el-id')!) ?? null
+    // a frame round one destination (a nav item, a card whose link is its button): the link
+    const inner = n ? Array.from(n.querySelectorAll<HTMLElement>(ACTIVE)) : []
+    const one = inner.length && inner.every((x) => x.tagName === 'A' && !x.hasAttribute('data-run') && x.getAttribute('href') === inner[0]!.getAttribute('href'))
+    return one ? inner[0]!.getAttribute('data-el-id') : null
   }
   for (const s of timeline.hover ?? [])
     for (const id of s.on ?? [s.id]) {
@@ -445,8 +480,9 @@ export function semanticMarkup(page: Page, markup: string, timeline: Timeline): 
     }
     const id = a.getAttribute('data-el-id')
     if (!id) continue
-    // a nav state's hover (the active page's link has none) is CSS: it shows at every level
-    if (a.querySelector('[data-nav]:not([data-nav-on])')) continue
+    // a nav state's hover (the active page's link has none) is CSS: it shows at every level;
+    // a weight or colour state may change nothing on hover (its colour the link's own)
+    if (a.querySelector('[data-nav]:not([data-nav-on],[data-nav=weight],[data-nav=color])')) continue
     // a hover of its own plays only with motion; its kind's still default waits behind it
     const own = hovered.some((h) => {
       const n = nodes.get(h)
@@ -467,6 +503,21 @@ export function semanticMarkup(page: Page, markup: string, timeline: Timeline): 
     })
     mark(a.hasAttribute('data-ground') ? 'hb' : leaves && words === leaves ? 'ht' : 'hc')
   }
+
+  // a frame's empty box lets the pointer through to what lies under it (a logo placed on a
+  // bar under the menu's row): a frame with no ground and nothing of its own to point at;
+  // what it holds still takes the pointer, a menu's or an accordion's panel included
+  const pass = (els: CanvasElement[]) => {
+    for (const f of els) {
+      if (f.type !== 'group') continue
+      const n = nodes.get(f.id)
+      if (f.autoLayout && n?.tagName === 'DIV' && !pointed.has(f.id) && !groundOf(f) &&
+        !n.matches('[data-ground],[data-fade-ground],[data-gl-card],[data-href]'))
+        n.classList.add('gl-pass')
+      pass(f.children)
+    }
+  }
+  pass(page.elements)
 
   // plain shapes and straight lines are CSS
   walk(page.elements, (el) => {
@@ -517,7 +568,7 @@ export function semanticMarkup(page: Page, markup: string, timeline: Timeline): 
     link.classList.remove('gl-hc', 'gl-ohc')
   }
 
-  return { markup: tpl.innerHTML, moved, listen, page: buttons.size ? centreLabels(page, buttons) : page }
+  return { markup: tpl.innerHTML, moved, listen, press, page: buttons.size ? centreLabels(page, buttons) : page }
 }
 
 /** shown at some width (hidden on desktop and shown below it counts) */
@@ -622,8 +673,13 @@ export function paintGrounds(
  * The timeline after `semanticMarkup`: a ground's steps play on its frame (dropped when the
  * frame has steps of its own), and hover effects listen on the link they lie in.
  */
-export function retargetTimeline(t: Timeline, moved: Map<string, string>, listen: Map<string, string>): Timeline {
-  if (!moved.size && !listen.size) return t
+export function retargetTimeline(
+  t: Timeline,
+  moved: Map<string, string>,
+  listen: Map<string, string>,
+  press: Map<string, string> = new Map(),
+): Timeline {
+  if (!moved.size && !listen.size && !press.size) return t
   const own = new Set(allSteps(t).map((s) => s.id))
   const drop = new Set([...moved].filter(([, f]) => own.has(f)).map(([g]) => g))
   const to = (id: string) => moved.get(id) ?? id
@@ -634,6 +690,9 @@ export function retargetTimeline(t: Timeline, moved: Map<string, string>, listen
   if (t.hover)
     out.hover = t.hover.flatMap(map).map((s) => {
       const on = [...new Set((s.on ?? [s.id]).filter((x) => !drop.has(x)).map(to).map((x) => listen.get(x) ?? x))]
+      // a press inside a card plays on the card, on its link's press
+      const card = s.effect === 'tap-press' ? press.get(s.id) : undefined
+      if (card) return { ...s, id: card, on }
       return on.length === 1 && on[0] === s.id && !s.on ? s : { ...s, on }
     })
   if (t.pins) out.pins = t.pins.filter((p) => !drop.has(p.id)).map((p) => ({ ...p, id: to(p.id) }))
