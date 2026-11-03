@@ -2282,6 +2282,9 @@ export default {
   'No animation': 'कोई एनिमेशन नहीं',
   'Pages show in their final state: no transitions, scroll effects or loops.':
     'पेज अपनी अंतिम स्थिति में दिखते हैं: कोई ट्रांज़िशन, स्क्रॉल प्रभाव या लूप नहीं।',
+  'No animation, keep hover effects': 'कोई एनिमेशन नहीं, होवर प्रभाव बनाए रखें',
+  'Pages show in their final state; hover effects still play as designed.':
+    'पेज अपनी अंतिम स्थिति में दिखते हैं; होवर प्रभाव डिज़ाइन के अनुसार चलते रहते हैं।',
   "When the viewer's system allows it": 'जब दर्शक का सिस्टम अनुमति दे',
   'Viewers who ask their system for less motion see short fades only.':
     'सिस्टम में गति कम करने का विकल्प चुनने वाले दर्शकों को केवल छोटे फ़ेड दिखते हैं।',

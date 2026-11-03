@@ -376,3 +376,51 @@ for (const [policy, reduce] of [
     await expect(card).toHaveCSS('filter', 'brightness(1.08)')
     await expect(card).toHaveCSS('translate', 'none')
   })
+
+test('with no animation but hover effects the shop shows at once and a card plays its own hover', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  /** the shop under `policy`, its first product card hovered over its picture */
+  const hoverCard = async (policy: 'never' | 'hover-only') => {
+    const doc = await documentFrom('website-local1000-ecommerce-shop-hero-g20340')
+    doc.motion = { policy }
+    const shown = await openExport(page, doc)
+    // nothing waits for an entrance or a reveal (a hover's own parts aside)
+    const waiting = await shown.evaluate(() =>
+      [...document.querySelectorAll('[data-el-id]')]
+        .filter((n) => !n.closest('[data-motion-part]'))
+        .filter((n) => {
+          const s = getComputedStyle(n)
+          return s.display !== 'none' && (parseFloat(s.opacity) < 0.05 || s.visibility === 'hidden')
+        })
+        .map((n) => n.getAttribute('data-el-id')),
+    )
+    expect(waiting, policy).toEqual([])
+    const card = shown.locator('[data-gl-card]:has([data-el-id="feat0-name"])').first()
+    /** what moves in the card: its own and its children's transforms */
+    const moves = () =>
+      card.evaluate((n) =>
+        [n, ...n.querySelectorAll('*')]
+          .map((e) => {
+            const s = getComputedStyle(e)
+            return `${s.transform}|${s.translate}|${s.scale}`
+          })
+          .join('\n'),
+      )
+    const art = shown.locator('[data-el-id="feat0-art"]').first()
+    await art.scrollIntoViewIfNeeded()
+    const rest = await moves()
+    await art.hover({ force: true })
+    return { card, rest, moves }
+  }
+  // hover only: the card's own hover (its picture's zoom) plays, and it does not brighten
+  const hover = await hoverCard('hover-only')
+  await expect.poll(hover.moves).not.toBe(hover.rest)
+  await expect(hover.card).toHaveCSS('filter', 'none')
+  // no animation: it only brightens
+  const still = await hoverCard('never')
+  await expect(still.card).toHaveCSS('filter', 'brightness(1.08)')
+  expect(await still.moves()).toBe(still.rest)
+})

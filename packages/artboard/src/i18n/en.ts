@@ -2297,6 +2297,9 @@ export const en = {
   'No animation': 'No animation',
   'Pages show in their final state: no transitions, scroll effects or loops.':
     'Pages show in their final state: no transitions, scroll effects or loops.',
+  'No animation, keep hover effects': 'No animation, keep hover effects',
+  'Pages show in their final state; hover effects still play as designed.':
+    'Pages show in their final state; hover effects still play as designed.',
   "When the viewer's system allows it": "When the viewer's system allows it",
   'Viewers who ask their system for less motion see short fades only.':
     'Viewers who ask their system for less motion see short fades only.',

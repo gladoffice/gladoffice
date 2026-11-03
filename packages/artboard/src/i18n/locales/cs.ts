@@ -2288,6 +2288,9 @@ export default {
   'No animation': 'Bez animací',
   'Pages show in their final state: no transitions, scroll effects or loops.':
     'Stránky se zobrazí v konečném stavu: bez přechodů, efektů posouvání a opakujících se animací.',
+  'No animation, keep hover effects': 'Bez animací, zachovat efekty při najetí myší',
+  'Pages show in their final state; hover effects still play as designed.':
+    'Stránky se zobrazí v konečném stavu; efekty při najetí myší se dál přehrávají podle návrhu.',
   "When the viewer's system allows it": 'Pokud to systém diváka umožňuje',
   'Viewers who ask their system for less motion see short fades only.':
     'Diváci, kteří mají v systému nastavené omezení pohybu, uvidí jen krátká prolnutí.',

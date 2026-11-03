@@ -133,7 +133,8 @@ const both = (kind: Kind) => `:is(.gl-${kind},.gl-o${kind})`
  * lightness (a light label darkens it, a dark one lightens it), so its contrast only grows,
  * in both schemes. A link with a hover of its own also carries its kind's still default
  * (`gl-o<kind>`), shown where its own hover does not play: always under `never`, under
- * reduced motion when the viewer's system decides, never under `always`. Without motion
+ * reduced motion under `system` and `hover-only` (whose hovers move as designed otherwise),
+ * never under `always`. Without motion
  * hovers stay: nothing moves, a card brightens instead of lifting, changes are at once.
  */
 export function linkCss(policy?: MotionPolicy): string {

@@ -498,6 +498,76 @@ describe('the motion policy of an exported website or app (docs/spec/motion.md, 
     }
   })
 
+  it('hover only: an exported site shows everything at once and binds its hover effects', async () => {
+    /** the site with a card that lifts on hover, in a window with a fine pointer */
+    const html = (policy: 'never' | 'hover-only') =>
+      pageHtml({
+        ...HEAD,
+        mode: 'site',
+        width: 1000,
+        height: 3000,
+        markup:
+          '<div data-artboard-page style="height:3000px">' +
+          '<div data-el-id="hero" style="position:absolute;top:100px">h</div>' +
+          '<div data-el-id="spin" style="position:absolute;top:300px">s</div>' +
+          '<div data-el-id="card" style="position:absolute;top:500px">c</div>' +
+          '<div data-el-id="stage" style="position:absolute;top:900px">p</div></div>',
+        timeline: {
+          auto: [fade('hero')],
+          clicks: [],
+          loops: [fade('spin', { kind: 'loop', duration: 1000 })],
+          pins: [{ id: 'stage', top: 900, height: 900, d: 0, dv: 2, below: [] }],
+          hover: [
+            fade('card', {
+              kind: 'hover',
+              effect: 'hover-lift',
+              duration: 160,
+              kf: [
+                { o: 0, y: 0 },
+                { o: 1, y: -6 },
+              ],
+            }),
+          ],
+        },
+        reveal: [{ steps: [fade('hero')], top: 100, bottom: 160, section: 0, at: 0 }],
+        pause: 'Pause',
+        policy,
+      })
+    const visit = async (policy: 'never' | 'hover-only', reduce: boolean) => {
+      const page = run(html(policy), { width: 1000, height: 3000, scroll: 0 }, (w) => {
+        w.matchMedia = ((q: string) => ({
+          matches: q.includes('pointer: fine') || (reduce && q.includes('prefers-reduced-motion')),
+          media: q,
+        })) as unknown as typeof w.matchMedia
+      })
+      await new Promise((done) => page.window.setTimeout(done, 50))
+      const on = (id: string) =>
+        page.started.filter((a) => a.target.getAttribute('data-el-id') === id)
+      const grown = page.window.document.querySelector<HTMLElement>('[data-artboard-page]')!
+      return {
+        hovers: on('card').length > 0,
+        looping: on('spin').some((a) => a.infinite),
+        revealed: on('hero'),
+        hidden: !!page.window.document.querySelector('.artboard-anim-hidden'),
+        pinned: parseFloat(grown.style.height) > 3000,
+        pause: !!page.window.document.querySelector('.artboard-pause'),
+      }
+    }
+    for (const reduce of [false, true]) {
+      const page = await visit('hover-only', reduce)
+      // as never: no entrance, loop, pin or pause toggle
+      expect(page.looping).toBe(false)
+      expect(page.revealed).toEqual([])
+      expect(page.hidden).toBe(false)
+      expect(page.pinned).toBe(false)
+      expect(page.pause).toBe(false)
+      // the card's own hover plays, unless the viewer asks for reduced motion
+      expect(page.hovers).toBe(!reduce)
+      // never binds no hover effect at all
+      expect((await visit('never', reduce)).hovers).toBe(false)
+    }
+  })
+
   it('never: an exported page carries no scroll, shader or lens module', () => {
     const timeline = (): Timeline => ({
       auto: [fade('a', { lens: { axes: {} } as unknown as Step['lens'] })],

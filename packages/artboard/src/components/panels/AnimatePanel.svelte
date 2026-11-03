@@ -358,6 +358,11 @@
       hint: 'Pages show in their final state: no transitions, scroll effects or loops.',
     },
     {
+      value: 'hover-only',
+      label: 'No animation, keep hover effects',
+      hint: 'Pages show in their final state; hover effects still play as designed.',
+    },
+    {
       value: 'system',
       label: "When the viewer's system allows it",
       hint: 'Viewers who ask their system for less motion see short fades only.',

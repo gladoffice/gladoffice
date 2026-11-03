@@ -2195,6 +2195,9 @@ export default {
   'No animation': '无动画',
   'Pages show in their final state: no transitions, scroll effects or loops.':
     '页面直接显示最终状态，不播放转场、滚动效果或循环动画。',
+  'No animation, keep hover effects': '无动画，保留悬停效果',
+  'Pages show in their final state; hover effects still play as designed.':
+    '页面直接显示最终状态，悬停效果仍按设计播放。',
   "When the viewer's system allows it": '观看者的系统允许时',
   'Viewers who ask their system for less motion see short fades only.':
     '在系统中设置了减少动态效果的观看者只会看到简短的淡入效果。',

@@ -97,7 +97,7 @@ describe('validator: motion fields', () => {
   })
 
   it('the validator reports a wrong motion policy (docs/spec/motion.md, 9.27)', () => {
-    for (const policy of ['never', 'system', 'always'])
+    for (const policy of ['never', 'hover-only', 'system', 'always'])
       expect(errorsOf(doc([shape('a')], {}, { motion: { policy } }))).toEqual([])
     const errors = errorsOf(doc([shape('a')], {}, { motion: { policy: 'sometimes' } }))
     expect(errors.some((e) => e.startsWith('motion needs'))).toBe(true)

@@ -2274,6 +2274,9 @@ export default {
   'No animation': 'アニメーションなし',
   'Pages show in their final state: no transitions, scroll effects or loops.':
     'ページは最終状態で表示され、ページ切り替え効果、スクロール効果、ループアニメーションは再生されません。',
+  'No animation, keep hover effects': 'アニメーションなし、ホバー効果は維持',
+  'Pages show in their final state; hover effects still play as designed.':
+    'ページは最終状態で表示され、ホバー効果は引き続きデザインどおりに再生されます。',
   "When the viewer's system allows it": '閲覧者のシステムで許可されている場合',
   'Viewers who ask their system for less motion see short fades only.':
     'システムで動きを減らす設定にしている閲覧者には、短いフェードのみが表示されます。',

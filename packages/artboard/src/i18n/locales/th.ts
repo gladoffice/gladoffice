@@ -2242,6 +2242,9 @@ export default {
   'No animation': 'ไม่มีแอนิเมชัน',
   'Pages show in their final state: no transitions, scroll effects or loops.':
     'หน้าจะแสดงในสถานะสุดท้าย โดยไม่มีเอฟเฟกต์เปลี่ยนหน้า เอฟเฟกต์ขณะเลื่อน หรือแอนิเมชันวนซ้ำ',
+  'No animation, keep hover effects': 'ไม่มีแอนิเมชัน แต่ยังใช้เอฟเฟกต์เมื่อวางเมาส์',
+  'Pages show in their final state; hover effects still play as designed.':
+    'หน้าจะแสดงในสถานะสุดท้าย แต่เอฟเฟกต์เมื่อวางเมาส์ยังเล่นตามที่ออกแบบไว้',
   "When the viewer's system allows it": 'เมื่อระบบของผู้ชมอนุญาต',
   'Viewers who ask their system for less motion see short fades only.':
     'ผู้ชมที่ตั้งค่าระบบให้ลดการเคลื่อนไหวจะเห็นเพียงเอฟเฟกต์ค่อยๆ ปรากฏแบบสั้นๆ',

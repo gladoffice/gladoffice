@@ -4,7 +4,7 @@
 import { arrivalCss, exportAnimationCss } from '../../animation/keyframes'
 import { LINKS_SOURCE, linksNeeded } from './links'
 import { PLAYER_SOURCE } from '../../animation/player'
-import { REDUCE_SOURCE, reduceTimeline } from '../../animation/reduce'
+import { policyTimeline, REDUCE_SOURCE, reduceTimeline, stillPolicy } from '../../animation/reduce'
 import { HOOKS_SOURCE } from '../../animation/hooks'
 import { TRAIL_SOURCE, trailNeeded } from '../../animation/trail'
 import { HIT_SOURCE, hitNeeded } from '../../animation/hit'
@@ -224,10 +224,21 @@ const DECK_RUNTIME = `
  * 9.26): the document's policy baked in (never: off, always: full), else the system's
  * reduced-motion setting, read at load.
  */
+const REDUCE_ASKED =
+  "typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches"
 function motionLevelSource(policy?: MotionPolicy): string {
-  if (policy === 'never') return "'off'"
+  if (stillPolicy(policy)) return "'off'"
   if (policy === 'always') return "'full'"
-  return "typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches ? 'reduced' : 'full'"
+  return `${REDUCE_ASKED} ? 'reduced' : 'full'`
+}
+
+/**
+ * Whether the page puts its hover effects back over the off level, `HOVER`
+ * (docs/spec/motion.md, 9.27): under hover only, unless the viewer asks for reduced motion
+ * (then the still feedback of `linkCss` shows, as under never).
+ */
+function hoverLevelSource(policy?: MotionPolicy): string {
+  return policy === 'hover-only' ? `!(${REDUCE_ASKED})` : 'false'
 }
 
 /**
@@ -239,6 +250,7 @@ const motionRuntime = (policy?: MotionPolicy) => `
 var artboardPlayer = ${PLAYER_SOURCE};
 var reduceTimeline = ${REDUCE_SOURCE};
 var MOTION = ${motionLevelSource(policy)};
+var HOVER = ${hoverLevelSource(policy)};
 `
 
 /**
@@ -307,8 +319,10 @@ export function deckHtml(
 ): string {
   const sounded = !!opts.sounds && Object.keys(opts.sounds).length > 0
   // a deck that never moves carries only what its final states need (9.26)
-  const timelines =
-    opts.policy === 'never' ? opts.timelines.map((t) => reduceTimeline(t, 'off')) : opts.timelines
+  // (a deck has no hover: hover only is never)
+  const timelines = stillPolicy(opts.policy)
+    ? opts.timelines.map((t) => reduceTimeline(t, 'off'))
+    : opts.timelines
   // only motion that never ends needs the pause toggle (docs/spec/motion.md, 1.5)
   const loops = opts.pause && timelines.some(endlessMotion)
   const sections = opts.slides
@@ -425,6 +439,8 @@ const PAGE_RUNTIME = `
     if (check) check();
   }
   var T = reduceTimeline(TIMELINE, MOTION);
+  // hover only: the hover effects play over the off level (docs/spec/motion.md, 9.27)
+  if (HOVER && TIMELINE.hover) T = Object.assign({}, T, { hover: TIMELINE.hover });
   // the in-page link targets' places as designed (page px), measured before anything moves:
   // what follows a pin moves with it, so a link goes where the pins place it (9.24)
   var Y = {};
@@ -625,10 +641,11 @@ export function pageHtml(
     scheme?: { css: string; script: string; toggle: string }
   },
 ): string {
-  // a page that never moves carries only what its final state needs (9.26)
-  const never = opts.policy === 'never'
+  // a page that never moves carries only what its final state needs (9.26), and under hover
+  // only its hover effects (9.27)
+  const never = stillPolicy(opts.policy)
   // a page laid out by CSS keeps its scroll motion, driven from live positions (flow-scroll.ts)
-  const timeline = never ? reduceTimeline(opts.timeline, 'off') : opts.timeline
+  const timeline = policyTimeline(opts.timeline, opts.policy)
   const frame = opts.responsive
     ? `<div class="artboard-frame" data-mode="${opts.mode}" data-responsive>`
     : `<div class="artboard-frame" data-mode="${opts.mode}" data-width="${opts.width}">`

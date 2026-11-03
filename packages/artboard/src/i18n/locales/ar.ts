@@ -2237,6 +2237,9 @@ export default {
   'No animation': 'بلا حركة',
   'Pages show in their final state: no transitions, scroll effects or loops.':
     'تظهر الصفحات بحالتها النهائية: بلا انتقالات أو تأثيرات تمرير أو تكرار.',
+  'No animation, keep hover effects': 'بلا حركة، مع الإبقاء على تأثيرات المرور بالمؤشر',
+  'Pages show in their final state; hover effects still play as designed.':
+    'تظهر الصفحات بحالتها النهائية؛ وتعمل تأثيرات المرور بالمؤشر كما صُممت.',
   "When the viewer's system allows it": 'عندما يسمح نظام المشاهد بذلك',
   'Viewers who ask their system for less motion see short fades only.':
     'لا يرى المشاهدون الذين يختارون تقليل الحركة في نظامهم إلا تأثيرات تلاشي قصيرة.',

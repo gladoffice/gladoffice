@@ -2310,6 +2310,9 @@ export default {
   'No animation': 'Geen animatie',
   'Pages show in their final state: no transitions, scroll effects or loops.':
     "Pagina's worden in hun eindtoestand weergegeven: zonder overgangen, scrolleffecten of herhalende animaties.",
+  'No animation, keep hover effects': 'Geen animatie, effecten bij aanwijzen behouden',
+  'Pages show in their final state; hover effects still play as designed.':
+    "Pagina's worden in hun eindtoestand weergegeven; effecten bij aanwijzen worden nog steeds afgespeeld zoals bedoeld.",
   "When the viewer's system allows it": 'Als het systeem van de kijker dit toestaat',
   'Viewers who ask their system for less motion see short fades only.':
     'Kijkers die in hun systeem minder beweging instellen, zien alleen korte vervagingen.',

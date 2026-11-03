@@ -1578,8 +1578,10 @@ export async function exportPptx(
   if (doc.defaultShape) writeDefaultShape(opened, doc.defaultShape)
   if (doc.guides?.length) writeGuides(opened, doc.guides)
   if (doc.customShows?.length) writeCustomShows(opened, doc)
-  // the motion policy: never is PowerPoint's Show without animation (motion.md, 9.27)
-  if (doc.motion?.policy === 'never') writeShowAnimation(opened, false)
+  // the motion policy: never (and hover only: slides have no hover) is PowerPoint's Show
+  // without animation (motion.md, 9.27)
+  if (doc.motion?.policy === 'never' || doc.motion?.policy === 'hover-only')
+    writeShowAnimation(opened, false)
   return { bytes: await savePptx(opened), notice, source }
 }
 

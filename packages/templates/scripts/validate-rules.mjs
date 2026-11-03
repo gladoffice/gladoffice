@@ -1660,11 +1660,12 @@ export function validateDocument(doc, cat) {
         (Array.isArray(motion.palette) && motion.palette.every((x) => typeof x === 'string'))) &&
       (motion.version === undefined || Number.isFinite(motion.version)) &&
       // a website's or app's motion policy (docs/spec/motion.md, 9.27)
-      (motion.policy === undefined || ['never', 'system', 'always'].includes(motion.policy))
+      (motion.policy === undefined ||
+        ['never', 'hover-only', 'system', 'always'].includes(motion.policy))
     )
   )
     errors.push(
-      'motion needs a seed, family and version of the right types, a list palette and a policy of never, system or always',
+      'motion needs a seed, family and version of the right types, a list palette and a policy of never, hover-only, system or always',
     )
   // a document may use device fonts and an imported deck its author's (warnings);
   // only templates are held to the GladOffice fonts

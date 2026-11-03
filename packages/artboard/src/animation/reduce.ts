@@ -78,12 +78,30 @@ export function motionLevel(): MotionLevel {
 }
 
 /**
- * The level a document plays at for its viewers (docs/spec/motion.md, 9.27): never is off,
- * always is full motion, and the system's setting (the default) is reduced when the viewer
- * asks for less motion (`reduce`).
+ * A policy that plays no entrances, scroll effects or loops (docs/spec/motion.md, 9.27):
+ * never, and hover only (which keeps the hover effects where a page has them).
+ */
+export const stillPolicy = (policy: MotionPolicy | undefined): boolean =>
+  policy === 'never' || policy === 'hover-only'
+
+/**
+ * The timeline a page carries under its policy (docs/spec/motion.md, 9.27): a still policy
+ * the off timeline, hover only with the page's hover group kept; the others all of it.
+ */
+export function policyTimeline(timeline: Timeline, policy: MotionPolicy | undefined): Timeline {
+  if (!stillPolicy(policy)) return timeline
+  const off = reduceTimeline(timeline, 'off')
+  return policy === 'hover-only' && timeline.hover?.length ? { ...off, hover: timeline.hover } : off
+}
+
+/**
+ * The level a document plays at for its viewers (docs/spec/motion.md, 9.27): never and
+ * hover only are off (hover only plays its hovers beside it), always is full motion, and
+ * the system's setting (the default) is reduced when the viewer asks for less motion
+ * (`reduce`).
  */
 export function policyLevel(policy: MotionPolicy | undefined, reduce: boolean): MotionLevel {
-  if (policy === 'never') return 'off'
+  if (stillPolicy(policy)) return 'off'
   return policy === 'always' || !reduce ? 'full' : 'reduced'
 }
 
@@ -93,6 +111,6 @@ export function policyLevel(policy: MotionPolicy | undefined, reduce: boolean): 
  * system's).
  */
 export function policyMotionLevel(policy: MotionPolicy | undefined): MotionLevel {
-  if (policy === 'never') return 'off'
+  if (stillPolicy(policy)) return 'off'
   return policy === 'always' ? 'full' : motionLevel()
 }

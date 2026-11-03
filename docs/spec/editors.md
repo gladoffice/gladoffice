@@ -4157,9 +4157,10 @@ with a name, a one-line description, a live preview and its parameters.
   transition drops them), Advance after, Apply to all pages and Rehearse timings as before. **Camera:** the page's camera move (None, Drift, Push in, Pull out,
   2.5D parallax) with its amount and direction, in the categories that have one.
 - **Animation for viewers** (owner request 2026-10-22; motion.md 9.27): the page view
-  ends with the document's motion policy in every category but print, three radio
-  choices: No animation, When the viewer's system allows it (the default), Always
-  animate, each with one line saying what it does. A choice is one undo step and is
+  ends with the document's motion policy in every category but print, four radio
+  choices: No animation, No animation, keep hover effects (owner request 2026-11-03),
+  When the viewer's system allows it (the default), Always animate, each with one line
+  saying what it does. A choice is one undo step and is
   stored in `doc.motion.policy`; the HTML export, Present, the show and the PowerPoint
   export play by it (video and GIF keep their motion).
 - **Lazy:** the picker, the parameters, the previews and the thumbnails are one chunk the

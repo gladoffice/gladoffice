@@ -2224,6 +2224,9 @@ export default {
   'No animation': 'ללא הנפשה',
   'Pages show in their final state: no transitions, scroll effects or loops.':
     'העמודים מוצגים במצבם הסופי: ללא מעברים, אפקטי גלילה או לולאות.',
+  'No animation, keep hover effects': 'ללא הנפשה, עם אפקטים במעבר עכבר',
+  'Pages show in their final state; hover effects still play as designed.':
+    'העמודים מוצגים במצבם הסופי; אפקטים במעבר עכבר ממשיכים לפעול כפי שתוכננו.',
   "When the viewer's system allows it": 'כשהמערכת של הצופה מאפשרת זאת',
   'Viewers who ask their system for less motion see short fades only.':
     'צופים שמגדירים במערכת הפחתת תנועה רואים אפקטי עמעום קצרים בלבד.',

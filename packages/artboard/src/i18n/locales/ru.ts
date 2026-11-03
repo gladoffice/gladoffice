@@ -2299,6 +2299,9 @@ export default {
   'No animation': 'Без анимации',
   'Pages show in their final state: no transitions, scroll effects or loops.':
     'Страницы отображаются в конечном состоянии: без переходов, эффектов прокрутки и зацикленных анимаций.',
+  'No animation, keep hover effects': 'Без анимации, сохранить эффекты при наведении',
+  'Pages show in their final state; hover effects still play as designed.':
+    'Страницы отображаются в конечном состоянии; эффекты при наведении по-прежнему воспроизводятся так, как задумано.',
   "When the viewer's system allows it": 'Если система зрителя разрешает анимацию',
   'Viewers who ask their system for less motion see short fades only.':
     'Зрители, включившие в системе уменьшение движения, видят только короткие затухания.',

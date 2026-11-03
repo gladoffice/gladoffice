@@ -2277,6 +2277,10 @@ export default {
   'No animation': 'Không có hiệu ứng chuyển động',
   'Pages show in their final state: no transitions, scroll effects or loops.':
     'Các trang hiển thị ở trạng thái cuối cùng, không có hiệu ứng chuyển trang, hiệu ứng cuộn hay chuyển động lặp lại.',
+  'No animation, keep hover effects':
+    'Không có hiệu ứng chuyển động, giữ hiệu ứng khi di chuột qua',
+  'Pages show in their final state; hover effects still play as designed.':
+    'Các trang hiển thị ở trạng thái cuối cùng; hiệu ứng khi di chuột qua vẫn phát theo thiết kế.',
   "When the viewer's system allows it": 'Khi hệ thống của người xem cho phép',
   'Viewers who ask their system for less motion see short fades only.':
     'Người xem đã bật chế độ giảm chuyển động trong hệ thống chỉ thấy hiệu ứng mờ dần nhanh.',

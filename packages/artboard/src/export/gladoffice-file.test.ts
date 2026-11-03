@@ -761,7 +761,7 @@ describe('motion fields (docs/spec/motion.md, 1.9)', () => {
   })
 
   it('the parser keeps a valid motion policy and drops another (docs/spec/motion.md, 9.27)', () => {
-    for (const policy of ['never', 'system', 'always'] as const) {
+    for (const policy of ['never', 'hover-only', 'system', 'always'] as const) {
       const doc = createDocument({ name: 'Site', width: 1440, height: 900 })
       doc.motion = { policy }
       expect(parseGladOfficeFile(serializeDoc(doc)).motion).toEqual({ policy })

@@ -406,10 +406,11 @@ export interface DocMotion {
 }
 
 /**
- * A website's or app's motion for its visitors: none, the visitor's system setting
- * (`prefers-reduced-motion`), or full motion whatever the system asks
+ * A website's or app's motion for its visitors: none, none but the hover effects, the
+ * visitor's system setting (`prefers-reduced-motion`), or full motion whatever the system
+ * asks (docs/spec/motion.md, 9.27)
  */
-export type MotionPolicy = 'never' | 'system' | 'always'
+export type MotionPolicy = 'never' | 'hover-only' | 'system' | 'always'
 
 /** PowerPoint's slide transitions the show plays (`random` picks one each time) */
 export type TransitionEffect =

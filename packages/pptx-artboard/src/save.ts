@@ -729,7 +729,8 @@ export async function savePptxOnto(
   )
     writeCustomShows(opened, doc)
   // the motion policy, only when it changed (motion.md, 9.27)
-  const never = (d: ArtboardDocument) => d.motion?.policy === 'never'
+  const never = (d: ArtboardDocument) =>
+    d.motion?.policy === 'never' || d.motion?.policy === 'hover-only'
   if (never(doc) !== never(base.snapshot)) writeShowAnimation(opened, !never(doc))
   return { bytes: await savePptx(opened), notice, source }
 }

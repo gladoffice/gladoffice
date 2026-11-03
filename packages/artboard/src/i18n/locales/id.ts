@@ -2308,6 +2308,9 @@ export default {
   'No animation': 'Tanpa animasi',
   'Pages show in their final state: no transitions, scroll effects or loops.':
     'Halaman ditampilkan dalam keadaan akhir: tanpa transisi, efek gulir, atau perulangan.',
+  'No animation, keep hover effects': 'Tanpa animasi, pertahankan efek hover',
+  'Pages show in their final state; hover effects still play as designed.':
+    'Halaman ditampilkan dalam keadaan akhir; efek hover tetap diputar sesuai desain.',
   "When the viewer's system allows it": 'Jika sistem pemirsa mengizinkan',
   'Viewers who ask their system for less motion see short fades only.':
     'Pemirsa yang memilih pengurangan gerakan di sistemnya hanya melihat efek pudar singkat.',

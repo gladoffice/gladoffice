@@ -237,6 +237,8 @@ it('the Animate panel sets the motion policy as one undo step (docs/spec/motion.
   expect(choice('system').checked).toBe(true)
   await fireEvent.click(choice('never'))
   expect(editor.doc.motion).toEqual({ seed: 'abc', policy: 'never' })
+  await fireEvent.click(choice('hover-only'))
+  expect(editor.doc.motion).toEqual({ seed: 'abc', policy: 'hover-only' })
   await fireEvent.click(choice('always'))
   expect(editor.doc.motion?.policy).toBe('always')
   // following the system again writes nothing
@@ -252,7 +254,11 @@ it('every kind that animates offers the motion policy', async () => {
     editor.select([])
     const pane = render(AnimatePanel)
     await settled()
-    expect(document.querySelectorAll('[data-motion-policy] input[type="radio"]')).toHaveLength(3)
+    const values = [
+      ...document.querySelectorAll<HTMLInputElement>('[data-motion-policy] input[type="radio"]'),
+    ]
+    // keeping hover effects comes right after no animation
+    expect(values.map((i) => i.value)).toEqual(['never', 'hover-only', 'system', 'always'])
     pane.unmount()
   }
 })

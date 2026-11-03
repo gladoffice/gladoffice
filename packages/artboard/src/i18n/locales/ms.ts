@@ -2312,6 +2312,9 @@ export default {
   'No animation': 'Tiada animasi',
   'Pages show in their final state: no transitions, scroll effects or loops.':
     'Halaman dipaparkan dalam keadaan akhir: tanpa peralihan, kesan skrol atau animasi berulang.',
+  'No animation, keep hover effects': 'Tiada animasi, kekalkan kesan tuding',
+  'Pages show in their final state; hover effects still play as designed.':
+    'Halaman dipaparkan dalam keadaan akhir; kesan tuding terus dimainkan seperti yang direka.',
   "When the viewer's system allows it": 'Apabila sistem penonton membenarkannya',
   'Viewers who ask their system for less motion see short fades only.':
     'Penonton yang menetapkan sistem untuk mengurangkan pergerakan hanya melihat kesan pudar yang singkat.',

@@ -2321,6 +2321,10 @@ export default {
   'No animation': 'Nessuna animazione',
   'Pages show in their final state: no transitions, scroll effects or loops.':
     'Le pagine vengono mostrate nello stato finale: senza transizioni, effetti di scorrimento o animazioni in loop.',
+  'No animation, keep hover effects':
+    'Nessuna animazione, mantieni gli effetti al passaggio del mouse',
+  'Pages show in their final state; hover effects still play as designed.':
+    'Le pagine vengono mostrate nello stato finale; gli effetti al passaggio del mouse continuano a essere riprodotti come previsto.',
   "When the viewer's system allows it": 'Quando il sistema dello spettatore lo consente',
   'Viewers who ask their system for less motion see short fades only.':
     'Gli spettatori che hanno attivato la riduzione del movimento nel sistema vedono solo brevi dissolvenze.',

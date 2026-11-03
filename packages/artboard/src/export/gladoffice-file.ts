@@ -530,7 +530,7 @@ function sanitizeMotion(raw: Record<string, unknown>) {
     clean.palette = m.palette.slice(0, 16)
   if (isFiniteNumber(m.version)) clean.version = m.version
   // a website's or app's motion policy (docs/spec/motion.md, 9.27)
-  if (m.policy === 'never' || m.policy === 'system' || m.policy === 'always')
+  if (m.policy === 'never' || m.policy === 'hover-only' || m.policy === 'system' || m.policy === 'always')
     clean.policy = m.policy
   if (Object.keys(clean).length) raw.motion = clean
   else delete raw.motion

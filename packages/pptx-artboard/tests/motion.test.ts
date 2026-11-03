@@ -682,6 +682,11 @@ describe('the motion policy in PowerPoint (docs/spec/motion.md, 9.27)', () => {
     const back = (await importPptx(bytes)).doc
     expect(back.motion?.policy).toBe('never')
 
+    // hover only: slides have no hover, so it is never there too
+    doc.motion = { policy: 'hover-only' }
+    expect(presProps((await exportPptx(doc, { loadImage: async () => null })).bytes)).toContain(
+      '<p:showPr showAnimation="0"/>',
+    )
     // system and always: PowerPoint plays its animations (it cannot follow the viewer)
     for (const policy of ['system', 'always'] as const) {
       doc.motion = { policy }

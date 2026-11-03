@@ -2273,6 +2273,9 @@ export default {
   'No animation': '애니메이션 없음',
   'Pages show in their final state: no transitions, scroll effects or loops.':
     '페이지가 최종 상태로 표시되며 전환, 스크롤 효과, 반복 애니메이션은 재생되지 않습니다.',
+  'No animation, keep hover effects': '애니메이션 없음, 호버 효과 유지',
+  'Pages show in their final state; hover effects still play as designed.':
+    '페이지가 최종 상태로 표시되며 호버 효과는 의도한 대로 계속 재생됩니다.',
   "When the viewer's system allows it": '보는 사람의 시스템이 허용할 때',
   'Viewers who ask their system for less motion see short fades only.':
     '시스템에서 동작 줄이기를 설정한 사람에게는 짧은 페이드 효과만 표시됩니다.',

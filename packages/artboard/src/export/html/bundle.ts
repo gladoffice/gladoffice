@@ -10,6 +10,7 @@ import { buildTimeline, pageContext } from '../../animation/timeline'
 import { boundLoops, endlessMotion } from '../../animation/bounded'
 import { documentSeed } from '../../animation/random'
 import { revealPlan } from '../../animation/reveal'
+import { stillPolicy } from '../../animation/reduce'
 import { textIn } from '../../i18n'
 import { collectFonts, embeddedFontCss, type ExportFonts } from '../../fonts/embed'
 import type { ArtboardDocument, CanvasElement, ColorScheme, DocKind, Page } from '../../types'
@@ -268,7 +269,7 @@ export function buildHtmlFiles(
           rtl: language.dir === 'rtl',
           menu,
           app: kind === 'app',
-          motion: doc.motion?.policy === 'never' ? undefined : {
+          motion: stillPolicy(doc.motion?.policy) ? undefined : {
             pins: (t.pins ?? []).map((q) => ({ id: q.id, d: q.d, dv: q.dv })),
             sticks: (t.scrub ?? [])
               .filter((s) => s.stick)

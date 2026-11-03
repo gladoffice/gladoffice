@@ -192,7 +192,7 @@ describe('semantic boxes and links', () => {
       }),
       frame([ground(), label({ animations: [fx('hover-fill', 'hover')] })]),
     ]
-    const at = (policy?: 'never' | 'system' | 'always') => {
+    const at = (policy?: 'never' | 'hover-only' | 'system' | 'always') => {
       const doc = site(own())
       if (policy) doc.motion = { policy }
       return exported(doc)
@@ -231,6 +231,27 @@ describe('semantic boxes and links', () => {
     expect(system.html).toMatch(/@media \(prefers-reduced-motion:reduce\)\{[^@]*\.gl-oht/)
     // always: its own hover plays everywhere
     expect(at('always').html).not.toMatch(/\.gl-oh[a-z]+[^{]*:hover/)
+    // hover only: as the system's, its own hover plays unless the viewer asks for less motion
+    const hover = at('hover-only')
+    expect(hover.timeline.hover.length).toBeGreaterThan(0)
+    expect(outside(hover.html)).not.toContain('.gl-oht')
+    expect(hover.html).toMatch(/@media \(prefers-reduced-motion:reduce\)\{[^@]*\.gl-oht/)
+  })
+
+  it('hover only: a card lifts on hover, and brightens when the viewer asks for less motion', () => {
+    const name = createText({ id: 'name', x: 0, y: 0, width: 200, height: 24, text: 'Tea Towel', link: { page: 'two' } })
+    const doc = site([
+      frame(
+        [createImage({ id: 'pic', x: 0, y: 0, width: 300, height: 300, link: { page: 'two' } }), name],
+        { id: 'card', height: 420, autoLayout: al({ padding: { t: 0, r: 0, b: 0, l: 0 } }) },
+      ),
+    ])
+    doc.motion = { policy: 'hover-only' }
+    const { el, html } = exported(doc)
+    expect(el('card')!.classList.contains('gl-hc')).toBe(true)
+    // the moving default, outside the reduced-motion block
+    expect(html).toMatch(/\.gl-hc:is\(:hover,:focus-visible,:has\(\.gl-stretch:focus-visible\)\)\{translate:0 -3px\}/)
+    expect(html).toMatch(/@media \(prefers-reduced-motion:reduce\)\{[^@]*filter:brightness\(1\.08\)/)
   })
 
   it('no animation: a card brightens on hover instead of lifting', () => {
