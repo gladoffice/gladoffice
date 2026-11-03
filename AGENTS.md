@@ -24,7 +24,9 @@ pptx-ops,xlsx-gateway,xlsx-wasm,pdf2docx,html2docx,file-parse,font-metrics,zip-g
   font site `font0.gladoffice.com`; `docs/spec/architecture.md` → Fonts site); OCR data
   from our own origin; templates from our own domain (the template site
   `tmpl0.gladoffice.com`, `docs/spec/architecture.md` → Templates). The only outgoing requests are the user's
-  own AI provider, and only after they configure a key and press Send.
+  own AI provider, and only after they configure a key and press Send, and embedded content
+  the user added themselves, only after they press Preview in the editor; an exported site
+  loads its embeds as usual (owner decision, 2026-11-03).
 - **Licenses.** New GladOffice files are Apache-2.0 with an `SPDX-License-Identifier: Apache-2.0`
   first line. Files from GenOffice stay Apache-2.0 and, once changed, say `Modified by
 GladOffice.` after their SPDX line (one short sentence, the same everywhere). A file
