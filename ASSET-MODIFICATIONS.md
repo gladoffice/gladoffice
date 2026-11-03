@@ -590,3 +590,16 @@ publication evidence, encoding credits/licences, historical piano-version contri
 and the pending listening review with the original deviations and score-check issues.
 Pachelbel's Canon remains unchanged and is now classified as Baroque. All 232 classical
 scores are CC0 under `LICENSE-CONTENT`; no scans, source encodings or recordings ship.
+
+## Office Open XML schemas (tools/ooxml-validate/schemas)
+
+The ISO/IEC 29500-4:2016 Transitional schemas (identical to ECMA-376 Part 4; Ecma
+publishes them for free use and redistribution) are copied from the `ref/xsd` directory of
+python-docx (MIT). The PresentationML set was added earlier; for the Office compatibility
+check of docx and xlsx (2026-11-03) `wml.xsd`, `sml.xsd`, `dml-wordprocessingDrawing.xsd`,
+`dml-spreadsheetDrawing.xsd`, `shared-math.xsd` and `shared-customXmlSchemaProperties.xsd`
+were added unchanged, except that `wml.xsd` and `shared-math.xsd` now import the XML
+namespace from `xml.xsd` beside them (marked `GladOffice amendment`). `xml.xsd` is the W3C
+schema for the `xml:` namespace (https://www.w3.org/2001/xml.xsd, W3C Software and Document
+License), copied unchanged. `packages/ooxml-repair/src/order.json` is generated from these
+schemas (element names and their order only) by `packages/ooxml-repair/tools/gen-order.mjs`.

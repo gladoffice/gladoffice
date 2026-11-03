@@ -48,6 +48,7 @@
     "@gladoffice/docs-core": "*",
     "@gladoffice/docx-engine": "*",
     "@gladoffice/markdown-docx": "*",
+    "@gladoffice/ooxml-repair": "*",
     "@gladoffice/pdf2docx": "*",
     "@gladoffice/pipelines": "*",
     "@gladoffice/pptx-engine": "*",

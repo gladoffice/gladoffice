@@ -634,7 +634,10 @@ export async function createSheetsBridge(
           }
         }
       }
-      const file = await capture(options)
+      const captured = await capture(options)
+      // the last step: what Excel would refuse or repair is fixed (architecture.md, Office compatibility on save)
+      const { repairPackage } = await import('@gladoffice/ooxml-repair')
+      const file = { ...captured, bytes: await repairPackage(captured.bytes, 'xlsx') }
       const name = `${file.name.replace(/\.[^.]+$/, '')}.${target}`
       if (!isConvertedFormat(target))
         return options?.format || own === 'csv' || own === 'tsv'

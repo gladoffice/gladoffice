@@ -1,0 +1,118 @@
+// SPDX-License-Identifier: Apache-2.0
+// Office compatibility repair (docs/spec/architecture.md, Office compatibility on save):
+// the last step of every docx, xlsx and pptx save. Fixes only what makes Word, Excel or
+// PowerPoint refuse a file or offer to repair it; a part that is already conformant comes
+// back untouched, so the pure functions return only the parts they changed.
+import {
+  idAllocator,
+  ids,
+  orderAll,
+  preserveSpaces,
+  shapeIds,
+  wordDrawings,
+  wordTables,
+} from './rules'
+import { repairPackageParts, type Kind } from './package'
+import { parse, serialize, type El } from './xml'
+
+/** part name -> bytes; a binary part may be an empty array (only its name is used) */
+export type Parts = Record<string, Uint8Array>
+
+const PARTS: Record<Kind, RegExp> = {
+  docx: /^word\/(document|header\d*|footer\d*|footnotes|endnotes|comments|numbering|styles|glossary\/document)\.xml$/,
+  pptx: /^ppt\/(slides|slideLayouts|slideMasters|notesSlides|notesMasters)\/[^/]+\.xml$/,
+  xlsx: /^xl\/(worksheets\/[^/]+|drawings\/[^/]+|sharedStrings)\.xml$/,
+}
+
+export const repairDocx = (parts: Parts): Parts => repair('docx', parts)
+export const repairXlsx = (parts: Parts): Parts => repair('xlsx', parts)
+export const repairPptx = (parts: Parts): Parts => repair('pptx', parts)
+
+function repair(kind: Kind, parts: Parts): Parts {
+  const decoder = new TextDecoder('utf-8', { fatal: true })
+  const text = new Map<string, string>()
+  for (const [name, bytes] of Object.entries(parts)) {
+    if (!/\.(xml|rels)$/i.test(name) || bytes.length === 0) continue
+    // UTF-16 parts (rare) are left alone
+    if (bytes[0] === 0xff || bytes[0] === 0xfe) continue
+    try {
+      text.set(name, decoder.decode(bytes))
+    } catch {
+      /* not UTF-8: leave it */
+    }
+  }
+  const changed = new Set<string>()
+  const trees = new Map<string, { head: string; root: El; source: string }>()
+  for (const [name, source] of text) {
+    if (!PARTS[kind].test(name)) continue
+    const doc = parse(source)
+    if (doc) trees.set(name, { ...doc, source })
+  }
+  // Word numbers drawings across the whole document
+  const nextId = idAllocator([...trees.values()].flatMap((t) => ids(t.root, 'wp:docPr')))
+  for (const [name, { head, root, source }] of trees) {
+    if (kind === 'docx') {
+      wordDrawings(root, nextId)
+      wordTables(root)
+      preserveSpaces(root)
+    } else if (kind === 'pptx') shapeIds(root, 'p')
+    else if (name.startsWith('xl/drawings/')) shapeIds(root, 'xdr')
+    else preserveSpaces(root)
+    orderAll(root)
+    const out = head + serialize(root) + source.slice(source.lastIndexOf('>') + 1)
+    if (out !== source) {
+      text.set(name, out)
+      changed.add(name)
+    }
+  }
+  for (const name of repairPackageParts(kind, new Set(Object.keys(parts)), text)) changed.add(name)
+  const encoder = new TextEncoder()
+  return Object.fromEntries([...changed].map((n) => [n, encoder.encode(text.get(n)!)]))
+}
+
+const REPAIR: Record<Kind, (parts: Parts) => Parts> = {
+  docx: repairDocx,
+  xlsx: repairXlsx,
+  pptx: repairPptx,
+}
+
+/** The format a file name saves as, or null when it is not an Office Open XML package. */
+export function officeKind(name: string): Kind | null {
+  const ext = /\.(\w+)$/.exec(name)?.[1]?.toLowerCase() ?? ''
+  if (/^do[ct][xm]$/.test(ext)) return 'docx'
+  if (/^xl[st][xm]$/.test(ext)) return 'xlsx'
+  if (/^p(o|p)[ts][xm]$/.test(ext)) return 'pptx'
+  return null
+}
+
+/**
+ * A whole package repaired: the same bytes when nothing needed a fix, else the package
+ * rebuilt with the changed parts (every other part's content unchanged, entries in order).
+ * Bytes that are not a readable zip come back as they are.
+ */
+export async function repairPackage(bytes: Uint8Array, kind: Kind): Promise<Uint8Array> {
+  const { unzipSync, zipSync } = await import('fflate')
+  let xml: Record<string, Uint8Array>
+  const names: string[] = []
+  try {
+    xml = unzipSync(bytes, {
+      filter: (f) => {
+        names.push(f.name)
+        return /\.(xml|rels)$/i.test(f.name)
+      },
+    })
+  } catch {
+    return bytes
+  }
+  const parts: Parts = {}
+  for (const n of names) parts[n] = xml[n] ?? new Uint8Array(0)
+  const changed = REPAIR[kind](parts)
+  if (Object.keys(changed).length === 0) return bytes
+  const all = unzipSync(bytes)
+  const entries: Record<string, [Uint8Array, { level: 0 | 6 }]> = {}
+  for (const n of names) {
+    if (n.endsWith('/')) continue
+    entries[n] = [changed[n] ?? all[n]!, { level: /\.(xml|rels|bin|vml)$/i.test(n) ? 6 : 0 }]
+  }
+  return zipSync(entries)
+}

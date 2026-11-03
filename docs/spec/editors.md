@@ -27,6 +27,8 @@ provider is configured.
     not defer any ribbon, editing, panel or dialog migration outside that AI boundary.
 - **Acceptance:**
   - `docx opens, edits and saves; untouched parts stay byte-identical`
+  - `a saved <file> passes the Office schema check`: the last step of every save is the
+    Office compatibility repair (architecture.md, Office compatibility on save)
   - `docx corpus round-trips`
   - `Docs UI follows language and theme live`
 
@@ -797,7 +799,9 @@ note`, `only remote IMAGE() sources are replaced`.
   `a save opens no worker session unless it is the first phase of a split save`,
   `a save clears its "Saving N edit(s)" status once the bytes are ready`,
   `a background capture shows no status, even when it fails`,
-  `each finished save step restarts the shell capture timeout`.
+  `each finished save step restarts the shell capture timeout`. The last step of every
+  xlsx save is the Office compatibility repair (architecture.md, Office compatibility on
+  save): `a saved workbook gets the Office compatibility repair as its last step`.
 - **One command registry.** `apps/sheets/src/chrome/commands.ts` lists the tabs, groups,
   buttons and menu options as data. Every entry runs a command string; the ribbon,
   its menus and the keyboard shortcuts all go through the same dispatcher. Strings that
@@ -1079,6 +1083,9 @@ saved as .pptx keeps saving .pptx`, `a deck saved as .ppt reopens as a .ppt that
     asks where, suggesting the original name, so the original file is never overwritten
     unless the user picks it; later saves write there (user decision, 2026-10-09).
     Export still offers `.glad`, the lossless format.
+    The last step of every PowerPoint save and export is the Office compatibility
+    repair (architecture.md, Office compatibility on save); a conformant deck keeps its
+    bytes.
   - Acceptance: `saving a pptx keeps untouched slides byte-identical`,
     `an unchanged deck saves every part unchanged`, `deleting and moving slides edits the
 original deck`, `a changed element keeps its place in the stacking order`.

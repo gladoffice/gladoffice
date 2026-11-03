@@ -98,6 +98,7 @@
         "@gladoffice/fonts": "*",
         "@gladoffice/markdown-docx": "*",
         "@gladoffice/office-convert": "*",
+        "@gladoffice/ooxml-repair": "*",
         "@gladoffice/pdf-text": "*",
         "@gladoffice/platform": "*",
         "@gladoffice/templates": "*",
@@ -228,6 +229,7 @@
         "@gladoffice/fonts": "*",
         "@gladoffice/i18n": "*",
         "@gladoffice/office-convert": "*",
+        "@gladoffice/ooxml-repair": "*",
         "@gladoffice/pdf-text": "*",
         "@gladoffice/platform": "*",
         "@gladoffice/pptx-render": "*",
@@ -386,6 +388,7 @@
         "@gladoffice/i18n": "*",
         "@gladoffice/music-core": "*",
         "@gladoffice/office-convert": "*",
+        "@gladoffice/ooxml-repair": "*",
         "@gladoffice/pdf-text": "*",
         "@gladoffice/pdf2docx": "*",
         "@gladoffice/platform": "*",
@@ -442,6 +445,7 @@
         "@gladoffice/docs-core": "*",
         "@gladoffice/docx-engine": "*",
         "@gladoffice/markdown-docx": "*",
+        "@gladoffice/ooxml-repair": "*",
         "@gladoffice/pdf2docx": "*",
         "@gladoffice/pipelines": "*",
         "@gladoffice/pptx-engine": "*",
@@ -661,6 +665,17 @@
     "packages/office-convert": {
       "name": "@gladoffice/office-convert",
       "version": "0.1.0",
+      "devDependencies": {
+        "typescript": "^5.9.3",
+        "vitest": "^4.1.12",
+      },
+    },
+    "packages/ooxml-repair": {
+      "name": "@gladoffice/ooxml-repair",
+      "version": "0.1.0",
+      "dependencies": {
+        "fflate": "^0.8.3",
+      },
       "devDependencies": {
         "typescript": "^5.9.3",
         "vitest": "^4.1.12",
@@ -1233,6 +1248,8 @@
     "@gladoffice/music-library": ["@gladoffice/music-library@workspace:packages/music-library"],
 
     "@gladoffice/office-convert": ["@gladoffice/office-convert@workspace:packages/office-convert"],
+
+    "@gladoffice/ooxml-repair": ["@gladoffice/ooxml-repair@workspace:packages/ooxml-repair"],
 
     "@gladoffice/pdf": ["@gladoffice/pdf@workspace:apps/pdf"],
 

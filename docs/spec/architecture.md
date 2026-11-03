@@ -295,6 +295,66 @@ package's folders, licences and convert script and installs the repository's fra
     count, page text, annotations and intact signatures must survive.
     Password-protected files are counted apart.
 
+### Office compatibility on save
+
+Owner decision, 2026-11-03: every save of a Word, Excel or PowerPoint package (docx,
+docm, dotx, dotm; xlsx, xlsm, xltx, xltm; pptx, pptm, potx, ppsx) runs a small repair as
+its **last step**, so a file from anywhere (another app, an AI, built by hand) opens in
+Word, Excel and PowerPoint after one save in GladOffice, without their repair prompt.
+
+- **Where:** `packages/ooxml-repair` (Apache-2.0): `repairDocx(parts)`, `repairXlsx(parts)`
+  and `repairPptx(parts)` take a package's parts (name → bytes) and return only the
+  parts they changed; `repairPackage(bytes, kind)` unzips, repairs and rezips, and
+  returns the same bytes when nothing needed a fix. Wired, lazy-loaded (never in an
+  initial bundle), into Docs `buildDocBytes`, the Sheets save (`apps/sheets/src/web/bridge.ts`,
+  after the capture), the PowerPoint export and the save onto the original deck
+  (`packages/artboard/src/island.ts`), and the CLI's document writer (`writeChecked`,
+  `packages/cli/src/fs.ts`), which every CLI and MCP save goes through.
+- **Lightweight, KISS:** only rules for problems that make Office refuse a file or
+  offer to repair it; a rule is added when a real file needs it. No DOM library and
+  no XSD engine in the browser: a small token pass keeps each element's original text
+  and rewrites only what a rule changed, so a conformant part stays byte for byte as
+  it was (and a conformant package keeps its bytes). The package is about 6 KB gz
+  (fflate, already shared, unzips).
+- **Rules:**
+  - drawings: a Word drawing without `wp:docPr`, a picture without `pic:nvPicPr`
+    (`pic:cNvPr` with its drawing's id and name, `pic:cNvPicPr`) or `pic:spPr`
+    (`a:xfrm` from `wp:extent`, a `rect` preset) gets them, as in the file the owner's
+    Word accepted; duplicate or missing `wp:docPr` ids are renumbered across the
+    document's parts (the first use keeps its id). PowerPoint and Excel shapes without
+    `p:cNvPr` / `xdr:cNvPr`, or with a repeated id within their part, get a new id;
+    a picture without `spPr` gets an empty one.
+  - child order of the property containers Office validates strictly (`w:pPr`,
+    `w:rPr`, `w:sectPr`, `w:tblPr`, `w:trPr`, `w:tcPr`, `w:tblBorders`, `w:tcBorders`,
+    `w:pBdr`, `w:numPr`, `w:lvl`, `wp:inline`, `wp:anchor`, `pic:pic`, `pic:nvPicPr`,
+    `a:spPr` and every `*:spPr`, `a:bodyPr`, `a:pPr`/`a:lvlNpPr`, `a:rPr`/`a:defRPr`/
+    `a:endParaRPr`, `p:sp`, `p:pic`, `x:worksheet`, `x:sheetPr`, `x:row`, `x:c`). The
+    order table (`src/order.json`, about 3 KB) is generated from the ISO/IEC 29500-4
+    Transitional schemas by `packages/ooxml-repair/tools/gen-order.mjs` and committed;
+    a child the table does not know (an extension) stays after its predecessor.
+  - Word tables: a `w:tbl` without `w:tblGrid` gets one from its cells' widths (an even
+    split of the table width when they do not say), and `w:tblPr` when it has none; a
+    cell whose last block is a table, or that has none, gets an empty paragraph.
+  - package: every part has a content type (an `Override` for the main, styles, sheet,
+    slide and similar parts a relationship names, else a `Default` for its extension);
+    an `Override` for a missing part is removed; a relationship whose internal target
+    does not exist is dropped when its source part does not reference its id; a
+    repeated relationship id is renamed.
+  - text with leading or trailing spaces (`w:t`, `w:delText`, `w:instrText`, `x:t`)
+    gets `xml:space="preserve"`.
+- **Not repaired** (no real file needed it yet): attribute values and enums, required
+  attributes, charts and themes.
+- **Checked by:** the schema gate in `tools/ooxml-validate` (`validateOoxml`; the docx
+  and xlsx schemas beside the pptx ones). Acceptance:
+  `a saved <file> passes the Office schema check` (every pagination-corpus docx,
+  both kitchen-sinks included, opened and saved through `loadFile` → `buildDocBytes`,
+  `apps/docs/tests/office-compat-save.test.ts`; `GLADOFFICE_DOCX_CORPUS` adds local
+  folders), `<file> passes the Office schema check after the repair` (the repository's
+  xlsx, pptx and docx fixtures, `packages/ooxml-repair/tests/fixtures-schema.test.ts`),
+  `a saved workbook gets the Office compatibility repair as its last step`
+  (`apps/sheets/tests/web-bridge.test.ts`) and the rule tests in
+  `packages/ooxml-repair/tests/repair.test.ts`.
+
 ## Build and hosting
 
 - **Development watcher.** Template documents, pictures, translation sources and generated

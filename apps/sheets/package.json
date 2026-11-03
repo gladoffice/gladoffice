@@ -24,6 +24,7 @@
     "@gladoffice/fonts": "*",
     "@gladoffice/i18n": "*",
     "@gladoffice/office-convert": "*",
+    "@gladoffice/ooxml-repair": "*",
     "@gladoffice/pdf-text": "*",
     "@gladoffice/platform": "*",
     "@gladoffice/pptx-render": "*",
