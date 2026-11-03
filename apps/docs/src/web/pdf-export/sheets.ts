@@ -37,6 +37,7 @@ const CHROME_CSS = `
 .docs-pdf-copy .img-resize-handle,
 .docs-pdf-copy .doc-image-anchor-marker,
 .docs-pdf-copy .doc-move-handle,
+.docs-pdf-copy .doc-formula-edit,
 .docs-pdf-copy .page-margin-annotations { display: none !important; }
 .docs-pdf-copy .doc-sectbreak-label,
 .docs-pdf-copy .doc-field-pagebreak { visibility: hidden !important; }

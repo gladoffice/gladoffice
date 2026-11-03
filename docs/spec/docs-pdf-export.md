@@ -24,7 +24,7 @@ export waits or renders cancels it.
   editor nor the visible preview changes during an export. Editor-only chrome that
   the print stylesheet hides (section-break and protected-block labels, content-control
   boxes, page-break bands, header and footer guide lines, resize handles and anchor
-  markers) is hidden in the copy too;
+  markers, and the display equation's Edit button) is hidden in the copy too;
   the sheet's on-screen page number is removed.
 - The page is a picture of everything but its text (`modern-screenshot`'s
   foreignObject SVG, drawn at 192 dpi into a JPEG, on white in either theme, by
@@ -38,7 +38,15 @@ export waits or renders cancels it.
   read: text outside the sheet or cut away by an overflow clip is neither drawn as text
   nor found by search. Each face is embedded once per file, cut by hb-subset to the
   characters the document draws. Text no embedded face can draw, rotated or vertical
-  text and text inside SVG stays in the picture.
+  text and text inside SVG or MathML stays in the picture.
+- Equations (MathML, inline and display) are drawn by the browser into the picture as
+  they show on screen: radical signs, fraction bars, stretched delimiters and the piecewise
+  brace sit where the preview puts them. Their characters are not read as PDF text,
+  because hiding them would wrap each token's text in a span and MathML lays a token
+  with element children out again (radicals and fraction bars moved, scripts dropped).
+  Delimiters stretch only in a math font with a MATH table (the equation font stack names
+  Cambria Math and STIX Two Math); without one they are drawn at text size, on screen
+  and in the PDF alike.
 - Hyperlinks (`http:`, `https:`, `mailto:`) become PDF link annotations over the
   linked words.
 
@@ -148,6 +156,8 @@ Unit (`apps/docs/tests/docs-pdf-export.test.ts`, `apps/docs/tests/document-comma
 - `Docs PDF export drops renders whose document closed or changed`
 - `Docs PDF export ignores a document replaced while its content loads`
 - `Docs page-image export renders the PDF in memory and writes one PNG or one ZIP`
+- `the PDF copy hides the display equation's Edit button`
+- `a piecewise brace opens with a stretchy { and has no closing delimiter`
 - `Docs browser PDF export renders preview pages in one pass and opens the preview first`
 - `Docs File menu offers Export PDF and Export Pages as Images when the host can`
 
@@ -159,6 +169,7 @@ Unit (`packages/pdf-text/tests/page-dom.test.ts`):
 - `RTL words stay together with their browser bounds`
 - `draws the page picture in this document until two drawings match`
 - `a word no single face draws is split where its face changes`
+- `text inside MathML is neither read nor wrapped, so the equation keeps its layout`
 
 Browser (`e2e/web/docs-pdf-export.spec.ts`, Chromium):
 
@@ -166,6 +177,7 @@ Browser (`e2e/web/docs-pdf-export.spec.ts`, Chromium):
 - `Docs File › Export PDF cancelled at the destination writes nothing`
 - `Docs closing the document during PDF export writes nothing`
 - `Docs File › Export Pages as Images writes one 192 dpi PNG per page`
+- `Docs Export PDF draws equations as the preview does, without the Edit button`
 
 Browser (`e2e/web/docs-print.spec.ts`, Chromium):
 

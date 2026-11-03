@@ -99,6 +99,34 @@ describe('Export PDF page DOM', () => {
     expect(words[0].clip).toBeNull()
   })
 
+  it('text inside MathML is neither read nor wrapped, so the equation keeps its layout', async () => {
+    // a span inside <mi> or <mo> makes MathML lay the token out again: radicals and
+    // fraction bars move away from their content in the picture
+    layOut()
+    document.body.innerHTML =
+      `<div id="page" data-rect="0,0,200,100" style="${text}">` +
+      `<span id="before" data-rect="10,10,60,12" style="${text}">Power</span>` +
+      `<math data-rect="80,10,60,24" style="${text}"><msqrt data-rect="80,10,60,24" style="${text}">` +
+      `<mi id="a" data-rect="90,10,10,12" style="${text}">a</mi>` +
+      `<mo id="plus" data-rect="100,10,10,12" style="${text}">+</mo>` +
+      `<mfrac data-rect="110,10,20,24" style="${text}">` +
+      `<mn id="one" data-rect="110,10,10,12" style="${text}">1</mn>` +
+      `<mn data-rect="110,22,10,12" style="${text}">2</mn></mfrac>` +
+      `</msqrt></math></div>`
+    const page = document.getElementById('page')!
+    const tokens = ['a', 'plus', 'one'].map((id) => document.getElementById(id)!)
+    const words = await readWords(
+      page,
+      () => [face],
+      async () => loaded,
+    )
+    expect(words.map((word) => word.text)).toEqual(['Power'])
+    for (const token of tokens) {
+      expect(token.childNodes).toHaveLength(1)
+      expect(token.firstChild!.nodeType).toBe(Node.TEXT_NODE)
+    }
+  })
+
   it('measured spaces remain in PDF text without moving adjacent words', async () => {
     layOut()
     const value = 'draws this line'

@@ -8748,7 +8748,8 @@ body.docs-crop-active
 
   /* editor-only affordance chips: Word/LibreOffice print the object (or nothing),
      never a type label — the label text must not leak into exported PDFs */
-  .doc-protected-label {
+  .doc-protected-label,
+  .doc-formula-edit {
     display: none !important;
   }
 

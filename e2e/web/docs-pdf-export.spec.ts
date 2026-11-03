@@ -5,6 +5,7 @@
 // with the browser's own JPEG decoder.
 import { expect, test, type FrameLocator, type Page } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
+import { resolve } from 'node:path'
 import { crc32, deflateSync } from 'node:zlib'
 import JSZip from 'jszip'
 import * as fontkitModule from '@pdf-lib/fontkit'
@@ -20,7 +21,7 @@ import {
   type PDFPage,
 } from 'pdf-lib'
 import { buildDocx } from '../../packages/docx-engine/tests/helpers/build-docx'
-import { closeActive, dropFile, editor, fallbackFileApis } from './helpers'
+import { closeActive, dropFile, editor, fallbackFileApis, repoRoot } from './helpers'
 import { independentlyReadPdfText } from './pdf-helpers'
 
 // its typings name `create`; the CommonJS build may arrive as `default`
@@ -255,6 +256,122 @@ test.describe('with downloads', () => {
     await expect(frame.locator('.status-msg')).not.toContainText('Calibri')
     await expect(frame.locator('.status-msg')).not.toContainText('Lato')
     await expect(page.locator('.tab.is-dirty')).toHaveCount(0)
+  })
+
+  test('Docs Export PDF draws equations as the preview does, without the Edit button', async ({
+    page,
+  }, testInfo) => {
+    // Word draws these correctly (fixtures/docs/README.md); radicals and fraction bars
+    // moved away from their content and every display equation printed "Edit"
+    const name = '16-equations.docx'
+    await dropFile(
+      page,
+      name,
+      await readFile(resolve(repoRoot, 'fixtures/docs', name)),
+      'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    )
+    const frame = await editor(page, 'docs')
+    await expect(frame.locator('.editor-scroll .tiptap')).toContainText('Quadratic formula')
+    const next = page.waitForEvent('download', { timeout: 150_000 })
+    await fileMenu(frame, 'Export PDF')
+    const path = testInfo.outputPath('16-equations.pdf')
+    await (await next).saveAs(path)
+    const bytes = await readFile(path)
+    const text = await independentlyReadPdfText(bytes)
+    expect(text).toContain('Quadratic formula')
+    expect(text).not.toContain('Edit')
+
+    // where each fraction bar and radical overbar belongs on the first sheet, as a share
+    // of the sheet: between numerator and denominator, above the radicand
+    const sheet = frame.locator('.pagination-preview .pv-page').first()
+    await expect(sheet).toBeVisible()
+    const rules = await sheet.evaluate((element) => {
+      const box = element.getBoundingClientRect()
+      const share = (r: DOMRect) => ({
+        left: (r.left - box.left) / box.width,
+        right: (r.right - box.left) / box.width,
+        top: (r.top - box.top) / box.height,
+        bottom: (r.bottom - box.top) / box.height,
+      })
+      const union = (parts: Element[]) => {
+        const rects = parts.map((part) => part.getBoundingClientRect())
+        return new DOMRect(
+          Math.min(...rects.map((r) => r.left)),
+          Math.min(...rects.map((r) => r.top)),
+          Math.max(...rects.map((r) => r.right)) - Math.min(...rects.map((r) => r.left)),
+          Math.max(...rects.map((r) => r.bottom)) - Math.min(...rects.map((r) => r.top)),
+        )
+      }
+      // the sheet holds more of the document than shows through its page window
+      const windows = Array.from(element.querySelectorAll('.pv-clip'), (clip) =>
+        clip.getBoundingClientRect(),
+      )
+      const shows = (e: Element) => {
+        const r = e.getBoundingClientRect()
+        return windows.some(
+          (w) => r.top >= w.top && r.bottom <= w.bottom && r.left >= w.left && r.right <= w.right,
+        )
+      }
+      const out: { kind: string; left: number; right: number; from: number; to: number }[] = []
+      for (const frac of element.querySelectorAll('mfrac')) {
+        const [num, den] = Array.from(frac.children)
+        if (!num || !den || !shows(frac)) continue
+        const n = share(num.getBoundingClientRect())
+        const d = share(den.getBoundingClientRect())
+        const f = share(frac.getBoundingClientRect())
+        out.push({ kind: 'fraction', left: f.left, right: f.right, from: n.bottom, to: d.top })
+      }
+      for (const root of element.querySelectorAll('msqrt')) {
+        if (!shows(root)) continue
+        const content = share(union(Array.from(root.children)))
+        const r = share(root.getBoundingClientRect())
+        out.push({
+          kind: 'radical',
+          left: content.left,
+          right: content.right,
+          from: r.top,
+          to: content.top,
+        })
+      }
+      return out
+    })
+    expect(rules.filter((rule) => rule.kind === 'fraction').length).toBeGreaterThanOrEqual(2)
+    expect(rules.filter((rule) => rule.kind === 'radical').length).toBeGreaterThanOrEqual(2)
+
+    // each one is drawn there in the page picture: a dark row across most of its width,
+    // within 2 picture pixels (about 1 CSS px) of where the preview has it
+    const pdf = await PDFDocument.load(bytes)
+    const picture = pagePicture(pdf, pdf.getPage(0))
+    const missing = await page.evaluate(
+      async ({ base64, rules }) => {
+        const data = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0))
+        const bitmap = await createImageBitmap(new Blob([data], { type: 'image/jpeg' }))
+        const canvas = new OffscreenCanvas(bitmap.width, bitmap.height)
+        const context = canvas.getContext('2d')!
+        context.drawImage(bitmap, 0, 0)
+        const { width, height } = bitmap
+        const pixels = context.getImageData(0, 0, width, height).data
+        const dark = (x: number, y: number) => pixels[(y * width + x) * 4]! < 128
+        const drawn = (rule: (typeof rules)[number]) => {
+          const left = Math.round(rule.left * width)
+          const right = Math.round(rule.right * width)
+          const span = right - left
+          for (
+            let y = Math.floor(rule.from * height) - 2;
+            y <= Math.ceil(rule.to * height) + 2;
+            y++
+          ) {
+            let count = 0
+            for (let x = left; x < right; x++) if (dark(x, y)) count += 1
+            if (count >= span * 0.7) return true
+          }
+          return false
+        }
+        return rules.filter((rule) => !drawn(rule))
+      },
+      { base64: Buffer.from(picture).toString('base64'), rules },
+    )
+    expect(missing).toEqual([])
   })
 
   test('Docs File › Export Pages as Images writes one 192 dpi PNG per page', async ({
