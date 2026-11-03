@@ -172,6 +172,24 @@ describe('repairPptx and repairXlsx', () => {
     )
     expect(out).toContain('<cols><col min="1" max="1" width="9"/></cols><sheetData/><mergeCells')
   })
+
+  it("stores typed formulas in Excel's file form in sheets and defined names", () => {
+    const X = 'xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"'
+    const sheet = `<worksheet ${X}><sheetData><row r="1"><c r="A1"><f>ROWS(F2#)&amp;"#"</f><v>1</v></c><c r="B1"><f>_xlfn.LET(avg,C1&gt;0,avg)</f></c><c r="C1"><f>SUM(A1:A3)</f></c></row></sheetData></worksheet>`
+    const book = `<workbook ${X}><sheets/><definedNames><definedName name="First">@Sheet1!$A$1:$A$9</definedName><definedName name="Plain">Sheet1!$A$1</definedName></definedNames></workbook>`
+    const out = repairXlsx({
+      'xl/worksheets/sheet1.xml': strToU8(sheet),
+      'xl/workbook.xml': strToU8(book),
+    })
+    expect(text(out, 'xl/worksheets/sheet1.xml')).toContain(
+      '<f>ROWS(_xlfn.ANCHORARRAY(F2))&amp;"#"</f><v>1</v></c><c r="B1"><f>_xlfn.LET(_xlpm.avg,C1&gt;0,_xlpm.avg)</f></c><c r="C1"><f>SUM(A1:A3)</f>',
+    )
+    expect(text(out, 'xl/workbook.xml')).toContain(
+      '<definedName name="First">_xlfn.SINGLE(Sheet1!$A$1:$A$9)</definedName><definedName name="Plain">Sheet1!$A$1</definedName>',
+    )
+    // already in file form: nothing to change
+    expect(repairXlsx({ 'xl/worksheets/sheet1.xml': out['xl/worksheets/sheet1.xml']! })).toEqual({})
+  })
 })
 
 describe('repairPackage', () => {

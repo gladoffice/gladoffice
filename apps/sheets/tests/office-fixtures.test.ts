@@ -13,7 +13,7 @@ import { repairPackage } from '@gladoffice/ooxml-repair'
 import { validateOoxml, xmllintAvailable } from '../../../tools/ooxml-validate/validate-pptx.mjs'
 import { workbookMetadata } from '../src/web/bridge'
 import type { WorkbookFile } from '../src/shared/desktop-api'
-import { cleanSaveProblems, save, saveRequest } from './helpers/browser-save'
+import { cleanSaveProblems, parts, save, saveRequest } from './helpers/browser-save'
 import { nodeWorker } from './helpers/node-worker'
 
 const FIXTURES = path.join(__dirname, '../../../fixtures/sheets')
@@ -61,6 +61,45 @@ describe.each(files)('%s', (name, file) => {
         ])
         const { saved } = await save(client, bytes, meta, request)
         expect(await validateOoxml(await repairPackage(saved, 'xlsx'))).toEqual([])
+      } finally {
+        await client.close(meta.sessionId)
+      }
+    },
+    60_000,
+  )
+})
+
+describe.each(['12-dynamic-arrays-errors.xlsx', '17-tables.xlsx'])('%s', (name) => {
+  const bytes = new Uint8Array(fs.readFileSync(path.join(FIXTURES, name)))
+
+  it.skipIf(!xmllintAvailable())(
+    "a typed spill reference, LET and @ save in Excel's file form and pass the Office schema check",
+    async () => {
+      const meta = await open(name, bytes)
+      try {
+        const sheet = meta.sheets.find((s) => !s.chartSheet) ?? meta.sheets[0]!
+        const typed = ['ROWS(A2#)', 'LET(avg,AVERAGE(A2:A3),ROUND(avg,1))', 'SUM(@A2:A3)']
+        const request = saveRequest(
+          meta.sessionId,
+          typed.map((formula, column) => ({
+            sheetId: sheet.id,
+            row: sheet.rowCount,
+            column,
+            writeValue: true,
+            value: null,
+            formula,
+          })),
+        )
+        const { saved } = await save(client, bytes, meta, request)
+        const repaired = await repairPackage(saved, 'xlsx')
+        const xml = Object.entries(parts(repaired))
+          .filter(([part]) => part.startsWith('xl/worksheets/'))
+          .map(([, data]) => new TextDecoder().decode(data))
+          .join('')
+        expect(xml).toContain('<f>ROWS(_xlfn.ANCHORARRAY(A2))</f>')
+        expect(xml).toContain('<f>_xlfn.LET(_xlpm.avg,AVERAGE(A2:A3),ROUND(_xlpm.avg,1))</f>')
+        expect(xml).toContain('<f>SUM(_xlfn.SINGLE(A2:A3))</f>')
+        expect(await validateOoxml(repaired)).toEqual([])
       } finally {
         await client.close(meta.sessionId)
       }

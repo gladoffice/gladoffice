@@ -704,8 +704,19 @@ passes the strict metadata check`.
       to the GladOffice Noto Sans CJK families.
       Text no embedded face can draw, rotated or vertical text, and text in charts
       stays in the picture.
-    - Limit kept from the desktop app: columns wider than the page are cut at the right
-      margin (no across-then-down page order); fit-to-width scaling avoids it.
+    - The print layout keeps Excel's cell geometry (checked against Excel 2024's PDFs of
+      `fixtures/sheets/02` and `03`, 2026-11-03): every column is exactly its sheet
+      width (the table is as wide as its columns, so long text never widens a column);
+      columns that do not fit across the page go to further pages, down then over, as
+      Excel prints by default (each page shows whole columns; a column wider than the
+      page gets a page of its own, cut at the margin); a text cell that is not wrapped
+      runs on into empty neighbours as on screen (left-aligned and general text to the
+      right, right-aligned to the left, centred both ways; up to the first cell with
+      content, and never past the print area), and is clipped only there; numbers stay
+      in their cell. An indent is left padding, or right padding on a right-aligned cell
+      (one step is `INDENT_STEP_PX`, as on screen). A rich-text cell prints its runs
+      with their colour, weight, slant, size, family, underline, strike-through and
+      superscript or subscript.
     - Insert › Screenshot asks the browser for a screen, window or tab
       (`getDisplayMedia`), takes one frame and inserts it as a picture at the active
       cell, through the same path as Insert › Pictures. Closing the browser's picker
@@ -727,8 +738,30 @@ passes the strict metadata check`.
     `a merge across a page break keeps its cells on the next page`,
     `print pages fill in the page number and page count`,
     `first-page and even-page headers replace the default one`,
-    `paper size follows the orientation`; `global-shortcuts.test.ts` ›
+    `paper size follows the orientation`,
+    `columns that do not fit across the page print on further pages, down then over`;
+    `print-cells.test.ts` ›
+    `the print table is exactly as wide as its columns`,
+    `unwrapped text runs on into empty neighbours and stops at content`,
+    `right-aligned and indented cells keep their alignment and padding`,
+    `a rich-text cell prints its runs with colour and subscript`,
+    `fixture 03's cells print in their columns` and
+    `fixture 02's rich text prints its runs`
+    (the cells of `fixtures/sheets/02` and `03` as the engine opens them);
+    `global-shortcuts.test.ts` ›
     `Ctrl/⌘P prints the workbook`.
+- **Formula storage forms (2026-11-03, checked in Excel 2024):** the formula bar, the
+  engine and every other reader see a formula as Excel shows it, and the file stores it
+  as Excel writes it. On open the engine turns `_xlfn.ANCHORARRAY(F2)` into `F2#`,
+  `_xlfn.SINGLE(x)` into `@x` (`@(x)` when `x` is more than one reference or call), and
+  drops the `_xlpm.` of `LET`/`LAMBDA` parameters, besides the `_xlfn.` / `_xlws.` markers
+  it already drops (`strip_future_function_markers`,
+  `apps/sheets/native/xlsx-engine/src/worksheet.rs`). On save the gateway restores the
+  `_xlfn.` markers of edited cells, and the Office compatibility repair
+  (architecture.md → Office compatibility on save) writes the spill reference, `@` and
+  the parameters in file form. Acceptance (Rust, `tests.rs`):
+  `spill and implicit intersection storage forms read as Excel shows them`,
+  `let and lambda parameters read without _xlpm`; and the repair's tests.
 - **Pasted HTML (2026-10-15):** a paste requests nothing from another origin, whatever
   headers the host serves. Univer reads clipboard HTML in an inert document, but its grid
   converter then puts the HTML's `<style>` into the live page to read the rules, and an

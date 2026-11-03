@@ -101,7 +101,33 @@ export interface PrintWorksheet {
     getDisplayValues(): string[][]
     getValues(): unknown[][]
   }
-  getRange(row: number, column: number): { getCellStyleData(): PrintCellStyle | null }
+  getRange(
+    row: number,
+    column: number,
+  ): { getCellStyleData(): PrintCellStyle | null; getCellData(): PrintCellData | null }
+}
+
+/// The text style of a rich-text run (Univer ITextStyle fields the layout reads).
+interface PrintTextStyle {
+  readonly bl?: number
+  readonly it?: number
+  readonly ul?: { s?: number } | null
+  readonly st?: { s?: number } | null
+  readonly fs?: number
+  readonly ff?: string | null
+  readonly cl?: { rgb?: string | null } | null
+  /// BaselineOffset: 2 subscript, 3 superscript
+  readonly va?: number
+}
+
+/// The ICellData fields the layout reads: a rich-text cell's document.
+interface PrintCellData {
+  readonly p?: {
+    readonly body?: {
+      readonly dataStream?: string
+      readonly textRuns?: readonly { st: number; ed: number; ts?: PrintTextStyle | null }[]
+    }
+  } | null
 }
 
 /// The IStyleData fields the layout reads (all optional in Univer).
@@ -117,6 +143,8 @@ interface PrintCellStyle {
   readonly ht?: number
   readonly vt?: number
   readonly tb?: number
+  /// Indent: Univer keeps it as left padding in px (INDENT_STEP_PX a step).
+  readonly pd?: { l?: number } | null
   readonly bd?: Partial<
     Record<'t' | 'b' | 'l' | 'r', { s?: number; cl?: { rgb?: string | null } | null } | null>
   > | null
@@ -217,6 +245,22 @@ export function buildSheetPrintPayload(
       rowHeaderPt + columnWidthsPt.reduce((total, width) => total + width, 0),
     )
 
+    // The width of the empty cells next to (row, column) on one side, up to the
+    // first cell with content, a merge, or the area's edge.
+    const textAt = (row: number, column: number) =>
+      row >= area.startRow && row <= area.endRow
+        ? (display[row - area.startRow]?.[column - area.startColumn] ?? '')
+        : cellDisplay(worksheet, row, column)
+    const freeWidthPt = (row: number, column: number, step: 1 | -1): number => {
+      let width = 0
+      for (let c = column + step; c >= area.startColumn && c <= area.endColumn; c += step) {
+        const key = `${row}:${c}`
+        if (merges.covered.has(key) || merges.anchors.has(key) || textAt(row, c) !== '') break
+        width += columnWidthsPt[c - area.startColumn] ?? 0
+      }
+      return width
+    }
+
     // Left edge of each area column and top of each printed row, for the
     // floating visuals anchored in this area.
     const columnLeftPt: number[] = []
@@ -250,16 +294,28 @@ export function buildSheetPrintPayload(
           ? (display[row - area.startRow]?.[column - area.startColumn] ?? '')
           : cellDisplay(worksheet, row, column)
         const rawValue = inArea ? raw[row - area.startRow]?.[column - area.startColumn] : undefined
-        const style = worksheet.getRange(row, column).getCellStyleData()
+        const range = worksheet.getRange(row, column)
+        const style = range.getCellStyleData()
         if (text !== '' && !anchor) {
           textHeightPt = Math.max(
             textHeightPt,
             (style?.fs ?? DEFAULT_FONT_SIZE_PT) * LINE_HEIGHT_FACTOR + CELL_VERTICAL_PADDING_PT,
           )
         }
-        cells.push(
-          `<td${span} style="${cellCss(style, rawValue, gridlines)}">${escapeHtml(text)}</td>`,
-        )
+        const content = cellContentHtml(text, range.getCellData())
+        const align = horizontalAlign(style, rawValue)
+        // Excel runs unwrapped text on into empty neighbours; numbers show in their cell
+        const runsOn = text !== '' && !anchor && style?.tb !== WRAP && typeof rawValue !== 'number'
+        const freeLeftPt = runsOn && align !== 'left' ? freeWidthPt(row, column, -1) : 0
+        const freeRightPt = runsOn && align !== 'right' ? freeWidthPt(row, column, 1) : 0
+        const css = cellCss(style, align, gridlines)
+        if (freeLeftPt > 0 || freeRightPt > 0) {
+          cells.push(
+            `<td${span} style="${css};position:relative;overflow:visible">` +
+              runOnHtml(content, style, align, freeLeftPt, freeRightPt) +
+              `</td>`,
+          )
+        } else cells.push(`<td${span} style="${css}">${content}</td>`)
       }
       const heightPt = Math.max(finitePt(worksheet.getRowHeight(row), 20) * 0.75, 10)
       printedRowHeightPt = Math.max(heightPt, textHeightPt)
@@ -305,11 +361,13 @@ export function buildSheetPrintPayload(
       )
       .map((visual) => visualOverlayHtml(visual, area.startColumn, columnLeftPt, rowTopPt))
 
-    const colgroup = `<colgroup>${headings ? `<col style="width:${rowHeaderPt}pt">` : ''}${columnWidthsPt
+    const colgroup = `<colgroup>${headings ? `<col class="hd" style="width:${rowHeaderPt}pt">` : ''}${columnWidthsPt
       .map((width) => `<col style="width:${round(width)}pt">`)
       .join('')}</colgroup>`
+    // As wide as its columns: a fixed table never widens a column for its text.
+    const tableWidthPt = rowHeaderPt + columnWidthsPt.reduce((total, width) => total + width, 0)
     tables.push(
-      `<div class="area"><table>${colgroup}<thead>${headParts.join('')}</thead><tbody>${bodyParts.join('')}</tbody></table>${overlays.join('')}</div>`,
+      `<div class="area"><table style="width:${round(tableWidthPt)}pt">${colgroup}<thead>${headParts.join('')}</thead><tbody>${bodyParts.join('')}</tbody></table>${overlays.join('')}</div>`,
     )
   }
 
@@ -321,6 +379,8 @@ table { border-collapse: collapse; table-layout: fixed; }
 .area { position: relative; }
 .area + .area { break-before: page; }
 .pv { position: absolute; overflow: hidden; break-inside: avoid; }
+.ov { position: absolute; top: 0; bottom: 0; overflow: hidden; }
+.ov > div { position: absolute; top: 0; bottom: 0; display: flex; flex-direction: column; }
 .xlsx-print-visual { display: block; width: 100%; height: 100%; }
 thead { display: table-header-group; }
 td, th { overflow: hidden; padding: 1pt 3pt; font-size: 11pt; vertical-align: bottom; }
@@ -649,7 +709,30 @@ function cellDisplay(worksheet: PrintWorksheet, row: number, column: number): st
   return worksheet.getRange(row, column, 1, 1).getDisplayValues()[0]?.[0] ?? ''
 }
 
-function cellCss(style: PrintCellStyle | null, rawValue: unknown, gridlines: boolean): string {
+type Align = 'left' | 'center' | 'right'
+
+/// Univer WrapStrategy.WRAP
+const WRAP = 3
+
+/// The cell's horizontal alignment; general aligns numbers right, booleans centre.
+function horizontalAlign(style: PrintCellStyle | null, rawValue: unknown): Align {
+  if (style?.ht === 1) return 'left'
+  if (style?.ht === 2) return 'center'
+  if (style?.ht === 3) return 'right'
+  if (typeof rawValue === 'number') return 'right'
+  if (typeof rawValue === 'boolean') return 'center'
+  return 'left'
+}
+
+/// The cell padding in pt: 1pt 3pt, plus the indent on the side the text is aligned to.
+function paddingCss(style: PrintCellStyle | null, align: Align): string {
+  const indentPt = Math.max(0, finitePt(style?.pd?.l ?? 0, 0) * 0.75)
+  const left = align === 'left' ? 3 + indentPt : 3
+  const right = align === 'right' ? 3 + indentPt : 3
+  return `padding:1pt ${round(right)}pt 1pt ${round(left)}pt`
+}
+
+function textCss(style: PrintTextStyle | PrintCellStyle | null | undefined): string[] {
   const rules: string[] = []
   if (style?.bl === 1) rules.push('font-weight:700')
   if (style?.it === 1) rules.push('font-style:italic')
@@ -669,20 +752,75 @@ function cellCss(style: PrintCellStyle | null, rawValue: unknown, gridlines: boo
       `font-family:'${family}',Calibri,'Helvetica Neue',Arial,${printCjkFonts(getLang())},sans-serif`,
     )
   if (style?.cl?.rgb) rules.push(`color:${cssColor(style.cl.rgb)}`)
+  return rules
+}
+
+/// The cell's text: its rich-text runs when it has them, else the display string.
+function cellContentHtml(text: string, data: PrintCellData | null): string {
+  const body = data?.p?.body
+  const runs = body?.textRuns
+  if (!runs?.length || body?.dataStream === undefined) return escapeHtml(text)
+  // the document's text: \r is a paragraph break, the stream ends with \r\n
+  const stream = body.dataStream.replace(/\r?\n$/, '').replace(/\r$/, '')
+  if (stream.replace(/\r/g, '\n') !== text.replace(/\r\n?/g, '\n')) return escapeHtml(text)
+  const piece = (from: number, to: number) =>
+    escapeHtml(stream.slice(from, to).replace(/\r/g, '\n'))
+  let out = ''
+  let cursor = 0
+  for (const run of [...runs].sort((a, b) => a.st - b.st)) {
+    const start = Math.max(cursor, run.st)
+    const end = Math.min(stream.length, run.ed)
+    if (end <= start) continue
+    out += piece(cursor, start)
+    const rules = textCss(run.ts)
+    if (run.ts?.va === 2 || run.ts?.va === 3) {
+      rules.push(`vertical-align:${run.ts.va === 2 ? 'sub' : 'super'}`)
+      rules.push(`font-size:${run.ts.fs ? `${round(run.ts.fs * 0.75)}pt` : '0.75em'}`)
+    }
+    out += rules.length
+      ? `<span style="${rules.join(';')}">${piece(start, end)}</span>`
+      : piece(start, end)
+    cursor = end
+  }
+  return out + piece(cursor, stream.length)
+}
+
+/// The text's block on its line: text too long even for its neighbours is cut where
+/// Excel cuts it (a right-aligned text loses its start, a centred one both ends).
+const ALIGN_ITEMS: Record<Align, string> = {
+  left: 'flex-start',
+  center: 'center',
+  right: 'flex-end',
+}
+
+/// Text that runs on into `leftPt` / `rightPt` of empty neighbours: a box over the
+/// cell and those neighbours, clipped there (left-aligned text has no left run-on,
+/// right-aligned none on the right). Centred text stays centred on its cell: the inner
+/// box is as wide on both sides. The text is one block, so rich-text runs stay inline.
+function runOnHtml(
+  content: string,
+  style: PrintCellStyle | null,
+  align: Align,
+  leftPt: number,
+  rightPt: number,
+): string {
+  const justify = style?.vt === 1 ? 'flex-start' : style?.vt === 2 ? 'center' : 'flex-end'
+  const wing = align === 'center' ? Math.max(leftPt, rightPt) : 0
+  const inner =
+    `left:${round(leftPt - wing)}pt;right:${round(rightPt - wing)}pt;` +
+    `justify-content:${justify};align-items:${ALIGN_ITEMS[align]};` +
+    (align === 'center' ? 'padding:1pt 3pt' : paddingCss(style, align))
+  return (
+    `<div class="ov" style="left:${round(-leftPt)}pt;right:${round(-rightPt)}pt">` +
+    `<div style="${inner}"><span>${content}</span></div></div>`
+  )
+}
+
+function cellCss(style: PrintCellStyle | null, align: Align, gridlines: boolean): string {
+  const rules = textCss(style)
   if (style?.bg?.rgb) rules.push(`background:${cssColor(style.bg.rgb)}`)
-  const align =
-    style?.ht === 1
-      ? 'left'
-      : style?.ht === 2
-        ? 'center'
-        : style?.ht === 3
-          ? 'right'
-          : typeof rawValue === 'number'
-            ? 'right'
-            : typeof rawValue === 'boolean'
-              ? 'center'
-              : 'left'
   rules.push(`text-align:${align}`)
+  rules.push(paddingCss(style, align))
   if (style?.vt === 1) rules.push('vertical-align:top')
   else if (style?.vt === 2) rules.push('vertical-align:middle')
   rules.push(style?.tb === 3 ? 'white-space:pre-wrap;word-break:break-word' : 'white-space:pre')

@@ -177,6 +177,50 @@ fn strips_future_function_markers_outside_strings() {
 }
 
 #[test]
+fn spill_and_implicit_intersection_storage_forms_read_as_excel_shows_them() {
+    assert_eq!(
+        strip_future_function_markers("ROWS(_xlfn.ANCHORARRAY(F2))"),
+        "ROWS(F2#)"
+    );
+    assert_eq!(
+        strip_future_function_markers("SUM(_xlfn.ANCHORARRAY('My sheet'!$F$2))"),
+        "SUM('My sheet'!$F$2#)"
+    );
+    assert_eq!(
+        strip_future_function_markers("SUM(_xlfn.SINGLE(A1:A9))+_xlfn.SINGLE(INDEX(A:A,2))"),
+        "SUM(@A1:A9)+@INDEX(A:A,2)"
+    );
+    assert_eq!(
+        strip_future_function_markers("_xlfn.SINGLE(A1:A3*2)"),
+        "@(A1:A3*2)"
+    );
+    assert_eq!(
+        strip_future_function_markers("_xlfn.SINGLE(_xlfn.ANCHORARRAY(F2))"),
+        "@F2#"
+    );
+    assert_eq!(
+        strip_future_function_markers("CONCAT(\"_xlfn.ANCHORARRAY(F2)\",[@Qty])"),
+        "CONCAT(\"_xlfn.ANCHORARRAY(F2)\",[@Qty])"
+    );
+}
+
+#[test]
+fn let_and_lambda_parameters_read_without_xlpm() {
+    assert_eq!(
+        strip_future_function_markers("_xlfn.LET(_xlpm.avg,AVERAGE(C2:C11),ROUND(_xlpm.avg,1))"),
+        "LET(avg,AVERAGE(C2:C11),ROUND(avg,1))"
+    );
+    assert_eq!(
+        strip_future_function_markers("_xlfn.MAP(A1:A3,_xlfn.LAMBDA(_xlpm.v,_xlpm.v*2))"),
+        "MAP(A1:A3,LAMBDA(v,v*2))"
+    );
+    assert_eq!(
+        strip_future_function_markers("_xlfn.LET(_xlpm.x,1,\"_xlpm.x\"&_xlpm.x)"),
+        "LET(x,1,\"_xlpm.x\"&x)"
+    );
+}
+
+#[test]
 fn preserves_future_function_markers_in_sheet_and_defined_names() {
     assert_eq!(
         strip_future_function_markers("='Data_xlfn.Total'!_xlfn.MINIFS(A1:A3,A1:A3,\">0\")"),

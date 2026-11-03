@@ -1,0 +1,314 @@
+// SPDX-License-Identifier: Apache-2.0
+// The print layout's cells (src/renderer/print-html.ts; docs/spec/editors.md, Sheets,
+// Formats and output): exact column widths, text running on into empty neighbours,
+// alignment and indent, and rich-text runs; checked on fake sheets and on the cells of
+// fixtures/sheets/02 and 03 as the engine opens them.
+import fs from 'node:fs'
+import path from 'node:path'
+import { JSDOM } from 'jsdom'
+import { afterAll, describe, expect, it } from 'vitest'
+import { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
+
+import { buildSheetPrintPayload, type PrintWorksheet } from '../src/renderer/print-html'
+import type { EffectivePageSetup } from '../src/renderer/print-settings'
+import {
+  characterWidthToPixels,
+  toRichTextDocument,
+  toUniverStyle,
+} from '../src/renderer/univer-sync'
+import { workbookMetadata } from '../src/web/bridge'
+import type { WorkbookFile } from '../src/shared/desktop-api'
+import { nodeWorker } from './helpers/node-worker'
+
+interface FakeCell {
+  text: string
+  value?: unknown
+  style?: Record<string, unknown> | null
+  data?: Record<string, unknown> | null
+}
+
+/** A sheet of `cells` (row → column → cell) with the given column widths in px. */
+function sheet(cells: FakeCell[][], widthsPx: number[], heightsPx: number[] = []): PrintWorksheet {
+  const at = (row: number, column: number) => cells[row]?.[column]
+  return {
+    getLastRow: () => cells.length - 1,
+    getLastColumn: () => widthsPx.length - 1,
+    getRowHeight: (row) => heightsPx[row] ?? 20,
+    getColumnWidth: (column) => widthsPx[column] ?? 64,
+    getMergedRanges: () => [],
+    getRange: ((row: number, column: number, numRows: number = 1, numColumns: number = 1) => {
+      const grid = (pick: (cell: FakeCell | undefined) => unknown) =>
+        Array.from({ length: numRows }, (_, r) =>
+          Array.from({ length: numColumns }, (_, c) => pick(at(row + r, column + c))),
+        )
+      return {
+        getDisplayValues: () => grid((cell) => cell?.text ?? '') as string[][],
+        getValues: () => grid((cell) => cell?.value ?? cell?.text ?? null),
+        getCellStyleData: () => at(row, column)?.style ?? null,
+        getCellData: () => at(row, column)?.data ?? null,
+      }
+    }) as PrintWorksheet['getRange'],
+  }
+}
+
+function setup(overrides: Partial<EffectivePageSetup> = {}): EffectivePageSetup {
+  return {
+    orientation: 'portrait',
+    paperSize: 9,
+    scale: 100,
+    fitToWidth: 0,
+    fitToHeight: 0,
+    fitToPage: false,
+    margins: { left: 0.7, right: 0.7, top: 0.75, bottom: 0.75, header: 0.3, footer: 0.3 },
+    printGridlines: false,
+    printHeadings: false,
+    printAreas: [],
+    printTitles: null,
+    header: null,
+    footer: null,
+    firstPage: null,
+    evenPages: null,
+    headerFooterScaleWithDoc: true,
+    headerFooterPictures: [],
+    ...overrides,
+  }
+}
+
+function layout(worksheet: PrintWorksheet, overrides: Partial<EffectivePageSetup> = {}) {
+  const { html } = buildSheetPrintPayload(worksheet, setup(overrides), 'Book.pdf', 'S1')
+  return new JSDOM(html).window.document
+}
+
+/** the printed cells of a row, in column order (no merges in these sheets) */
+const rowCells = (doc: Document, row: number) =>
+  Array.from(doc.querySelectorAll('tbody > tr')[row]?.querySelectorAll('td') ?? [])
+
+/** the box a run-on text is drawn in: its left and right offsets from the cell, in pt */
+function runOn(cell: Element | undefined): { left: number; right: number } | null {
+  const box = cell?.querySelector<HTMLElement>('.ov')
+  if (!box) return null
+  return { left: 0 - parseFloat(box.style.left), right: 0 - parseFloat(box.style.right) }
+}
+
+const pt = (px: number) => Math.round(px * 0.75 * 100) / 100
+
+describe('print cells', () => {
+  it('the print table is exactly as wide as its columns', () => {
+    const doc = layout(
+      sheet([[{ text: 'a very long label that is wider than its column' }]], [80, 120, 60]),
+    )
+    const table = doc.querySelector('table')!
+    expect(table.style.width).toBe(`${pt(80 + 120 + 60)}pt`)
+    expect(Array.from(doc.querySelectorAll('col'), (col) => col.style.width)).toEqual([
+      `${pt(80)}pt`,
+      `${pt(120)}pt`,
+      `${pt(60)}pt`,
+    ])
+  })
+
+  it('unwrapped text runs on into empty neighbours and stops at content', () => {
+    const long = 'Text without wrap overflows into empty neighbouring cells'
+    const doc = layout(
+      sheet(
+        [
+          [{ text: long }, { text: '' }, { text: '' }, { text: 'x' }],
+          [{ text: '' }, { text: '' }, { text: '' }, { text: 'right side', style: { ht: 3 } }],
+          [{ text: '' }, { text: 'centred', style: { ht: 2 } }, { text: '' }, { text: '' }],
+          [
+            { text: '12345678901234', value: 12345678901234 },
+            { text: '' },
+            { text: '' },
+            { text: '' },
+          ],
+          [{ text: long, style: { tb: 3 } }, { text: '' }, { text: '' }, { text: '' }],
+        ],
+        [40, 50, 60, 70],
+      ),
+    )
+    expect(runOn(rowCells(doc, 0)[0])).toEqual({ left: 0, right: pt(50 + 60) })
+    expect(rowCells(doc, 0)[0]!.textContent).toBe(long)
+    expect(runOn(rowCells(doc, 1)[3])).toEqual({ left: pt(40 + 50 + 60), right: 0 })
+    // centred text runs on both ways, as far as each side is free
+    expect(runOn(rowCells(doc, 2)[1])).toEqual({ left: pt(40), right: pt(60 + 70) })
+    // numbers and wrapped text stay in their cell
+    expect(runOn(rowCells(doc, 3)[0])).toBeNull()
+    expect(runOn(rowCells(doc, 4)[0])).toBeNull()
+  })
+
+  it('right-aligned and indented cells keep their alignment and padding', () => {
+    const doc = layout(
+      sheet(
+        [
+          [{ text: 'Aligned text', style: { ht: 3 } }],
+          [{ text: 'Cash', style: { pd: { l: 16 } } }],
+          [{ text: '1,234.50', value: 1234.5, style: { ht: 3, pd: { l: 16 } } }],
+        ],
+        [200],
+      ),
+    )
+    const [right] = rowCells(doc, 0)
+    expect(right!.style.textAlign).toBe('right')
+    expect(right!.textContent).toBe('Aligned text')
+    const [indented] = rowCells(doc, 1)
+    expect(indented!.style.paddingLeft).toBe('15pt')
+    const [number] = rowCells(doc, 2)
+    expect(number!.style.textAlign).toBe('right')
+    expect(number!.style.paddingRight).toBe('15pt')
+  })
+
+  it('a rich-text cell prints its runs with colour and subscript', () => {
+    const data = {
+      p: toRichTextDocument('H2O red', [
+        { text: 'H', bold: false, italic: false, underline: false, strikethrough: false },
+        {
+          text: '2',
+          bold: false,
+          italic: false,
+          underline: false,
+          strikethrough: false,
+          vertAlign: 'subscript',
+        },
+        { text: 'O ', bold: false, italic: false, underline: false, strikethrough: false },
+        {
+          text: 'red',
+          bold: true,
+          italic: false,
+          underline: false,
+          strikethrough: false,
+          color: '#FF0000',
+        },
+      ]),
+    }
+    const doc = layout(sheet([[{ text: 'H2O red', data }]], [200]))
+    const [cell] = rowCells(doc, 0)
+    expect(cell!.textContent).toBe('H2O red')
+    const spans = Array.from(cell!.querySelectorAll('span'))
+    const sub = spans.find((span) => span.textContent === '2')!
+    expect(sub.style.verticalAlign).toBe('sub')
+    const red = spans.find((span) => span.textContent === 'red')!
+    expect(red.style.color).toBe('rgb(255, 0, 0)')
+    expect(red.style.fontWeight).toBe('700')
+  })
+})
+
+const FIXTURES = path.join(__dirname, '../../../fixtures/sheets')
+const client = new XlsxWorkerClient({ workerFactory: nodeWorker, timeoutMs: 60_000 })
+afterAll(() => client.dispose())
+
+interface EngineCell {
+  row: number
+  column: number
+  value: unknown
+  styleIndex?: number
+  rich?: Parameters<typeof toRichTextDocument>[1]
+}
+
+/** The first sheet of a fixture as the engine opens it, as the print layout reads it. */
+async function fixtureSheet(name: string): Promise<PrintWorksheet> {
+  const bytes = new Uint8Array(fs.readFileSync(path.join(FIXTURES, name)))
+  const raw = await client.open<Record<string, unknown>>(bytes, name, 'en')
+  const meta: WorkbookFile = await workbookMetadata(raw, { id: name, name, bytes })
+  try {
+    const first = meta.sheets[0]!
+    const result = await client.readRange<{
+      cells: EngineCell[]
+      rows: { row: number; height?: number }[]
+    }>({
+      sessionId: meta.sessionId,
+      sheetId: first.id,
+      range: {
+        startRow: 0,
+        endRow: first.rowCount - 1,
+        startColumn: 0,
+        endColumn: first.columnCount - 1,
+      },
+    })
+    const rows: FakeCell[][] = Array.from({ length: first.rowCount }, () => [])
+    for (const cell of result.cells) {
+      const style = cell.styleIndex === undefined ? undefined : meta.styles[cell.styleIndex]
+      const text = cell.value === null || cell.value === undefined ? '' : String(cell.value)
+      rows[cell.row]![cell.column] = {
+        text,
+        value: cell.value,
+        style: style ? (toUniverStyle(style) as Record<string, unknown>) : null,
+        data: cell.rich ? { p: toRichTextDocument(text, cell.rich) } : null,
+      }
+    }
+    const widths = Array.from({ length: first.columnCount }, (_, column) => {
+      const width = first.columnWidths.find(
+        (span) => span.startColumn <= column && column <= span.endColumn,
+      )?.width
+      return characterWidthToPixels(width ?? first.defaultColumnWidth ?? 8.43)
+    })
+    const heights: number[] = []
+    for (const row of result.rows) if (row.height) heights[row.row] = (row.height * 4) / 3
+    const defaultHeight = ((first.defaultRowHeight ?? 15) * 4) / 3
+    return sheet(
+      rows,
+      widths,
+      Array.from({ length: first.rowCount }, (_, row) => heights[row] ?? defaultHeight),
+    )
+  } finally {
+    await client.close(meta.sessionId)
+  }
+}
+
+/** the printed cell that shows `text` exactly */
+const cellWith = (doc: Document, text: string) =>
+  Array.from(doc.querySelectorAll('td')).filter((td) => td.textContent === text)
+
+describe('Office fixtures in print', () => {
+  it("fixture 03's cells print in their columns", async () => {
+    const worksheet = await fixtureSheet('03-alignment-wrap-rotation.xlsx')
+    const doc = layout(worksheet)
+    const widths = Array.from({ length: 7 }, (_, column) => worksheet.getColumnWidth(column))
+    expect(doc.querySelector('table')!.style.width).toBe(
+      `${pt(widths.reduce((total, width) => total + width, 0))}pt`,
+    )
+    // B4 (right) is right-aligned in its own column
+    const right = rowCells(doc, 3)[1]!
+    expect(right.textContent).toBe('Aligned text')
+    expect(right.style.textAlign).toBe('right')
+    // the vertically aligned group C11:G11 is printed, one cell per column
+    const group = rowCells(doc, 10).slice(2, 7)
+    expect(group.map((cell) => cell.textContent)).toEqual([
+      'top',
+      'center',
+      'bottom',
+      'justify',
+      'distributed',
+    ])
+    expect(group[0]!.style.verticalAlign).toBe('top')
+    expect(group[1]!.style.verticalAlign).toBe('middle')
+    // indents 1 to 3 pad the text further each step
+    const indents = [15, 16, 17].map((row) =>
+      parseFloat(rowCells(doc, row - 1)[1]!.style.paddingLeft),
+    )
+    expect(indents[0]).toBeLessThan(indents[1]!)
+    expect(indents[1]).toBeLessThan(indents[2]!)
+    // the right indent pads the number from the right
+    const number = rowCells(doc, 17)[1]!
+    expect(number.style.textAlign).toBe('right')
+    expect(parseFloat(number.style.paddingRight)).toBeGreaterThan(3)
+    // the overflow sample runs on into the empty cells to its right
+    const overflow = cellWith(
+      doc,
+      'Text without wrap overflows into empty neighbouring cells to the right',
+    )[0]
+    expect(runOn(overflow)?.right).toBeGreaterThan(0)
+  }, 60_000)
+
+  it("fixture 02's rich text prints its runs", async () => {
+    const doc = layout(await fixtureSheet('02-fonts-fills-borders.xlsx'))
+    const [rich] = cellWith(doc, 'Red/Green/Blue|Bold|Plain|E=mc2')
+    const spans = Array.from(rich!.querySelectorAll('span'))
+    expect(spans.find((span) => span.textContent === 'Red')!.style.color).toBe('rgb(255, 0, 0)')
+    expect(spans.find((span) => span.textContent === 'Green')!.style.fontWeight).toBe('700')
+    expect(spans.find((span) => span.textContent === '2')!.style.verticalAlign).toBe('super')
+    const [chemical] = cellWith(doc, 'H2SO4+2NaOH→Na2SO4+2H2O')
+    const subscripts = Array.from(chemical!.querySelectorAll('span')).filter(
+      (span) => span.style.verticalAlign === 'sub',
+    )
+    expect(subscripts.map((span) => span.textContent)).toEqual(['2', '4', '2', '4', '2'])
+  }, 60_000)
+})

@@ -105,8 +105,52 @@ function mergeStarts(rows: readonly HTMLTableRowElement[]): number[] {
   return starts
 }
 
-/** One print area cut into the contents of its pages. */
-function areaPages(area: HTMLElement, metrics: AreaMetrics, capacityPx: number): string[] {
+/** A run of columns printed on one page across: where it starts and how wide it is, in px. */
+interface ColumnBand {
+  readonly left: number
+  readonly width: number
+}
+
+/**
+ * The area's columns cut into pages across (whole columns; a column wider than the page
+ * gets a page of its own), and the width of the row headings that repeat on each.
+ */
+function columnBands(
+  table: HTMLTableElement,
+  widthPx: number,
+): { headPx: number; bands: ColumnBand[] } {
+  const cols = Array.from(table.querySelectorAll(':scope > colgroup > col'))
+  const px = (col: Element) =>
+    Number(/width:\s*([\d.]+)pt/.exec(col.getAttribute('style') ?? '')?.[1] ?? 0) *
+    (PX_PER_INCH / POINTS_PER_INCH)
+  const headPx = cols
+    .filter((col) => col.classList.contains('hd'))
+    .reduce((sum, col) => sum + px(col), 0)
+  const available = widthPx - headPx
+  const bands: ColumnBand[] = []
+  let left = headPx
+  let width = 0
+  for (const col of cols) {
+    if (col.classList.contains('hd')) continue
+    const w = px(col)
+    if (width > 0 && width + w > available + 0.5) {
+      bands.push({ left, width })
+      left += width
+      width = 0
+    }
+    width += w
+  }
+  bands.push({ left, width })
+  return { headPx, bands }
+}
+
+/** One print area cut into the contents of its pages: down, then over. */
+function areaPages(
+  area: HTMLElement,
+  metrics: AreaMetrics,
+  capacityPx: number,
+  widthPx: number,
+): string[] {
   const table = area.querySelector('table')
   if (!table) return []
   const rows = Array.from(table.tBodies[0]?.rows ?? [])
@@ -114,13 +158,15 @@ function areaPages(area: HTMLElement, metrics: AreaMetrics, capacityPx: number):
   const visuals = Array.from(area.querySelectorAll<HTMLElement>(':scope > .pv'))
   const colgroup = table.querySelector('colgroup')?.outerHTML ?? ''
   const thead = table.tHead?.outerHTML ?? ''
+  const tableStyle = table.getAttribute('style')
+  const tableOpen = tableStyle ? `<table style="${tableStyle}"` : '<table'
   const head = metrics.headPx
   const rowTop = (index: number) => metrics.rows[index]?.top ?? head
   const starts = pageStarts(
     { repeatedHeightPt: head, rowHeightsPt: metrics.rows.map((row) => row.height) },
     capacityPx,
   )
-  return starts.map((start, page) => {
+  const down = starts.map((start, page) => {
     const end = starts[page + 1] ?? rows.length
     // A merged cell that starts on an earlier page still owns its cells here: copy
     // the rows from where it starts and slide them up out of view.
@@ -144,15 +190,38 @@ function areaPages(area: HTMLElement, metrics: AreaMetrics, capacityPx: number):
       .slice(from, end)
       .map((row) => row.outerHTML)
       .join('')
-    return (
-      `<div class="sheet-page-clip" style="height:${round(head + sliceBottom - sliceTop)}px">` +
-      `<div class="area" style="top:${round(-hidden)}px"><table>${colgroup}${thead}` +
+    const height = round(head + sliceBottom - sliceTop)
+    const content =
+      `<div class="sheet-page-clip" style="height:${height}px">` +
+      `<div class="area" style="top:${round(-hidden)}px">${tableOpen}>${colgroup}${thead}` +
       `<tbody>${body}</tbody></table>${placed.join('')}</div>` +
       // the title rows cover the rows slid up behind them
-      (hidden > 0 && thead ? `<table class="sheet-page-head">${colgroup}${thead}</table>` : '') +
+      (hidden > 0 && thead
+        ? `${tableOpen} class="sheet-page-head">${colgroup}${thead}</table>`
+        : '') +
       `</div>`
-    )
+    return { content, height }
   })
+  const { headPx, bands } = columnBands(table, widthPx)
+  if (bands.length === 1) return down.map((page) => page.content)
+  // Each page across shows the row headings, then its own columns beside them: two
+  // windows onto the same layout, so nothing is drawn under anything else.
+  return bands.flatMap((band) =>
+    down.map(({ content, height }) => {
+      const window = (left: number, width: number, from: number) =>
+        `<div class="sheet-page-window" style="left:${round(left)}px;width:${round(width)}px">` +
+        (from > 0
+          ? `<div class="sheet-page-shift" style="margin-left:${round(-from)}px">${content}</div>`
+          : content) +
+        `</div>`
+      return (
+        `<div class="sheet-page-band" style="height:${height}px">` +
+        (headPx > 0 ? window(0, headPx, 0) : '') +
+        window(headPx, band.width, band.left) +
+        `</div>`
+      )
+    }),
+  )
 }
 
 /**
@@ -166,7 +235,7 @@ export function buildPrintPages(
 ): string {
   const { paper, bodyWidthIn, bodyHeightIn, contentWidthPx, capacityPx } = geometry(request)
   const contents = Array.from(source.querySelectorAll<HTMLElement>('body > .area')).flatMap(
-    (area) => areaPages(area, measure(area), capacityPx),
+    (area) => areaPages(area, measure(area), capacityPx, contentWidthPx),
   )
   if (contents.length === 0) contents.push('')
   const margins = request.margins
@@ -195,7 +264,9 @@ html, body { margin:0; padding:0; background:#fff; }
 .sheet-page-content { transform-origin:0 0; }
 .sheet-page-clip { position:relative; overflow:hidden; }
 .sheet-page-clip > .area { position:absolute; left:0; }
-.sheet-page-head { position:absolute; left:0; top:0; background:#fff; }`
+.sheet-page-head { position:absolute; left:0; top:0; background:#fff; }
+.sheet-page-band { position:relative; }
+.sheet-page-window { position:absolute; top:0; height:100%; overflow:hidden; }`
   const lang = source.documentElement.getAttribute('lang')?.replace(/[^\w-]/g, '') ?? ''
   return (
     `<!doctype html><html lang="${lang}"><head>${source.head.innerHTML}<style>${css}</style>` +

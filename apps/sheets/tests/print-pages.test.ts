@@ -14,14 +14,15 @@ import type { EffectivePageSetup } from '../src/renderer/print-settings'
 import { buildPrintPages, gladofficeFamilies, type AreaMetrics } from '../src/web/print-pages'
 
 const PT = 96 / 72
+const round = (value: number) => Math.round(value * 100) / 100
 
 type Merge = { row: number; column: number; rows: number; columns: number }
 
-function worksheet(rows: number, merges: Merge[] = []): PrintWorksheet {
+function worksheet(rows: number, merges: Merge[] = [], columns = 2): PrintWorksheet {
   const value = (row: number, column: number) => `R${row + 1}C${column + 1}`
   return {
     getLastRow: () => rows - 1,
-    getLastColumn: () => 1,
+    getLastColumn: () => columns - 1,
     getRowHeight: () => 20,
     getColumnWidth: () => 100,
     getMergedRanges: () =>
@@ -35,7 +36,12 @@ function worksheet(rows: number, merges: Merge[] = []): PrintWorksheet {
       const grid = Array.from({ length: numRows }, (_, r) =>
         Array.from({ length: numColumns }, (_, c) => value(row + r, column + c)),
       )
-      return { getDisplayValues: () => grid, getValues: () => grid, getCellStyleData: () => null }
+      return {
+        getDisplayValues: () => grid,
+        getValues: () => grid,
+        getCellStyleData: () => null,
+        getCellData: () => null,
+      }
     }) as PrintWorksheet['getRange'],
   }
 }
@@ -158,6 +164,48 @@ describe('buildPrintPages', () => {
       'First',
       'Even',
       'Odd',
+    ])
+  })
+
+  it('columns that do not fit across the page print on further pages, down then over', () => {
+    // ten 100px columns; A4 portrait between 0.7in margins is 659px wide: columns 1-6,
+    // then 7-10. 60 rows of 20px are two pages down.
+    const request = buildSheetPrintPayload(
+      worksheet(60, [], 10),
+      setup({ printHeadings: true }),
+      'Book.pdf',
+      'Data',
+    )
+    const source = new DOMParser().parseFromString(request.html, 'text/html')
+    const printed = pages(buildPrintPages(source, request, measure))
+    expect(printed.length).toBe(4)
+    const windows = (page: HTMLElement) =>
+      Array.from(page.querySelectorAll<HTMLElement>('.sheet-page-window'), (window) => ({
+        left: window.style.left,
+        width: window.style.width,
+        shift: window.querySelector<HTMLElement>('.sheet-page-shift')?.style.marginLeft ?? '',
+      }))
+    const heading = 24 * PT
+    // the row headings, then the page's columns beside them
+    const band = (first: number, count: number) => [
+      { left: '0px', width: `${round(heading)}px`, shift: '' },
+      {
+        left: `${round(heading)}px`,
+        width: `${count * 100}px`,
+        shift: `${-round(heading + first * 100)}px`,
+      },
+    ]
+    expect(windows(printed[0]!)).toEqual(band(0, 6))
+    expect(windows(printed[1]!)).toEqual(band(0, 6))
+    expect(windows(printed[2]!)).toEqual(band(6, 4))
+    expect(windows(printed[3]!)).toEqual(band(6, 4))
+    // down then over: the second page carries on the rows of the first columns
+    expect(printed[1]!.querySelector('tbody')!.textContent).toContain('R60C1')
+    expect(printed[2]!.querySelector('tbody')!.textContent).toContain('R1C7')
+    // a sheet that fits across keeps one window-less page per row band
+    expect(render(60).pages.map((page) => page.querySelector('.sheet-page-window'))).toEqual([
+      null,
+      null,
     ])
   })
 
