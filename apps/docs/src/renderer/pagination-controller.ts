@@ -758,6 +758,7 @@ export function mountPagination(context: PaginationContext): () => void {
                   ? 'even'
                   : 'default'
               : hfVariantOf(secList[si].titlePg, firsts[pageIdx], evenOddHf, pageNo)
+          if (pageSlice.parityBlank) return { value: null, floats: [], section: si, variant }
           const resolved = resolveLive(si, kind, variant)
           return { value: resolved.value, ...split(resolved.images), section: si, variant }
         }
@@ -929,7 +930,7 @@ export function mountPagination(context: PaginationContext): () => void {
           const gapFooter = pageHfOf(k, 'footer')
           const gapHeader = pageHfOf(k + 1, 'header')
           const hfEls: HTMLElement[] = []
-          if (gapStripNeeded(gapFooter, edgeFooterHf)) {
+          if (!slices[k].parityBlank && gapStripNeeded(gapFooter, edgeFooterHf)) {
             const box = sectionPageBox(prevSec)
             const el = makeGapHfEl({
               kind: 'footer',
@@ -955,7 +956,7 @@ export function mountPagination(context: PaginationContext): () => void {
             el.style.setProperty('--hf-ml', `${bodyLeftOf(prevSec, k)}px`)
             hfEls.push(el)
           }
-          if (gapStripNeeded(gapHeader, edgeHeaderHf)) {
+          if (!slices[k + 1].parityBlank && gapStripNeeded(gapHeader, edgeHeaderHf)) {
             const box = sectionPageBox(nextSec)
             // the strip cannot start below the body top: a top margin under headerDist pins it higher
             const headerStripTop = Math.min(box.headerDist, metrics.marginTop)

@@ -237,6 +237,8 @@ export interface PageRegion {
 export interface PageSlice {
   start: number
   end: number
+  /** Automatic odd/even section padding: counted, but has no header or footer. */
+  parityBlank?: true
   /** owning section index of this page */
   section: number
   /**

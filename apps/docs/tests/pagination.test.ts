@@ -2976,7 +2976,7 @@ describe('insertParityBlanks — even/odd section blank pages', () => {
     ]
     const out3 = insertParityBlanks(slices3, geoms(['nextPage', 'evenPage']))
     expect(out3).toHaveLength(4)
-    expect(out3[2]).toEqual({ start: 900, end: 900, section: 0 })
+    expect(out3[2]).toEqual({ start: 900, end: 900, section: 0, parityBlank: true })
     expect(out3[3].section).toBe(1)
   })
 
@@ -2987,7 +2987,7 @@ describe('insertParityBlanks — even/odd section blank pages', () => {
     ]
     const out = insertParityBlanks(slices, geoms(['nextPage', 'oddPage']))
     expect(out).toHaveLength(3)
-    expect(out[1]).toEqual({ start: 500, end: 500, section: 0 })
+    expect(out[1]).toEqual({ start: 500, end: 500, section: 0, parityBlank: true })
   })
 
   it('returns input unchanged when there are no even/odd sections', () => {

@@ -20,6 +20,9 @@ export waits or renders cancels it.
   orientations keep them in one file. Margins, columns, headers and footers (with
   their page numbers and first/even variants), notes, tables, images, shapes,
   watermarks and borders appear as laid out in the preview.
+- Blank sheets inserted for odd/even section parity count toward pagination but have
+  no header or footer, including images; an ordinary empty page keeps its strips.
+  Acceptance: `Docs parity blanks omit headers and footers while preserving ten pages`.
 - Each sheet is copied into an invisible holder inside the preview, so neither the
   editor nor the visible preview changes during an export. Editor-only chrome that
   the print stylesheet hides (section-break and protected-block labels, content-control
