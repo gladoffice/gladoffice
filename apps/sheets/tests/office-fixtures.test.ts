@@ -1,0 +1,70 @@
+// SPDX-License-Identifier: Apache-2.0
+// The Office test corpus (fixtures/sheets, docs/spec/architecture.md → Office test corpora)
+// through the browser's own path: the real WebAssembly engine opens each workbook (in a
+// Node worker thread, through XlsxWorkerClient) and the bridge builds its metadata; an
+// unedited save keeps every part (only a recalculation on load may be asked for); a save
+// after one cell changes, with the Office compatibility repair as its last step, passes
+// the ISO/IEC 29500 Transitional schema check (tools/ooxml-validate; skips without xmllint).
+import fs from 'node:fs'
+import path from 'node:path'
+import { afterAll, describe, expect, it } from 'vitest'
+import { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
+import { repairPackage } from '@gladoffice/ooxml-repair'
+import { validateOoxml, xmllintAvailable } from '../../../tools/ooxml-validate/validate-pptx.mjs'
+import { workbookMetadata } from '../src/web/bridge'
+import type { WorkbookFile } from '../src/shared/desktop-api'
+import { cleanSaveProblems, save, saveRequest } from './helpers/browser-save'
+import { nodeWorker } from './helpers/node-worker'
+
+const FIXTURES = path.join(__dirname, '../../../fixtures/sheets')
+const files = fs
+  .readdirSync(FIXTURES)
+  .filter((f) => f.endsWith('.xlsx'))
+  .sort()
+  .map((f) => [f, path.join(FIXTURES, f)])
+
+const client = new XlsxWorkerClient({ workerFactory: nodeWorker, timeoutMs: 60_000 })
+afterAll(() => client.dispose())
+
+async function open(name: string, bytes: Uint8Array): Promise<WorkbookFile> {
+  const raw = await client.open<Record<string, unknown>>(bytes, name, 'en')
+  return workbookMetadata(raw, { id: name, name, bytes })
+}
+
+describe.each(files)('%s', (name, file) => {
+  const bytes = new Uint8Array(fs.readFileSync(file))
+
+  it('opens through the Sheets bridge and saves unedited with every part kept', async () => {
+    const meta = await open(name, bytes)
+    try {
+      expect(meta.sheets.length).toBeGreaterThan(0)
+      // the renderer never sends an empty save; an unedited package still goes through
+      // the same planner and archive writer
+      const probe = { sheetId: meta.sheets[0]!.id, row: 0, column: 0, writeValue: true, value: 'x' }
+      const request = { ...saveRequest(meta.sessionId, [probe]), edits: [] }
+      const { saved } = await save(client, bytes, meta, request)
+      expect(cleanSaveProblems(bytes, saved)).toEqual([])
+    } finally {
+      await client.close(meta.sessionId)
+    }
+  }, 60_000)
+
+  it.skipIf(!xmllintAvailable())(
+    'a saved workbook with one cell changed passes the Office schema check',
+    async () => {
+      const meta = await open(name, bytes)
+      try {
+        // a new value one row below the first worksheet's used range
+        const sheet = meta.sheets.find((s) => !s.chartSheet) ?? meta.sheets[0]!
+        const request = saveRequest(meta.sessionId, [
+          { sheetId: sheet.id, row: sheet.rowCount, column: 0, writeValue: true, value: 'Edited' },
+        ])
+        const { saved } = await save(client, bytes, meta, request)
+        expect(await validateOoxml(await repairPackage(saved, 'xlsx'))).toEqual([])
+      } finally {
+        await client.close(meta.sessionId)
+      }
+    },
+    60_000,
+  )
+})

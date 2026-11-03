@@ -10,9 +10,7 @@
 // name kept, no part lost, changed parts well-formed and no dangling relationship.
 import { readFileSync } from 'node:fs'
 import { basename } from 'node:path'
-import { Worker as NodeWorker } from 'node:worker_threads'
 import { describe, expect, it } from 'vitest'
-import { unzipSync } from 'fflate'
 import { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
 import { blankXlsxBuffer, decodeCsvBuffer } from '@gladoffice/xlsx-gateway/gateway/csv-import'
 import {
@@ -20,7 +18,8 @@ import {
   workbookRangeResultSchema,
   type WorkbookFile,
 } from '../src/shared/desktop-api'
-import { save, saveRequest } from './helpers/browser-save'
+import { cleanSaveProblems, parts, save, saveRequest } from './helpers/browser-save'
+import { nodeWorker } from './helpers/node-worker'
 import {
   CorpusTimeout,
   corpusDirs,
@@ -39,23 +38,6 @@ const MARKER = 'QZXV marker'
 /** cells read per sheet; the rest of a larger sheet is not compared */
 const CELL_BUDGET = 400_000
 const CHUNK = 50_000
-
-/** XlsxWorkerClient's Worker, backed by a Node worker thread running the same engine */
-function nodeWorker(): Worker {
-  const thread = new NodeWorker(new URL('./helpers/xlsx-node-worker.mjs', import.meta.url))
-  const listeners = new Map<string, Array<(event: unknown) => void>>()
-  const emit = (type: string, event: unknown) => {
-    for (const fn of listeners.get(type) ?? []) fn(event)
-  }
-  thread.on('message', (data) => emit('message', { data }))
-  thread.on('error', (error) => emit('error', { message: error.message }))
-  return {
-    addEventListener: (type: string, fn: (event: unknown) => void) =>
-      listeners.set(type, [...(listeners.get(type) ?? []), fn]),
-    postMessage: (message: unknown) => thread.postMessage(message),
-    terminate: () => void thread.terminate(),
-  } as unknown as Worker
-}
 
 type Cells = Map<string, string>
 
@@ -109,37 +91,6 @@ async function openMeta(client: XlsxWorkerClient, bytes: Uint8Array, name: strin
     readOnly: false,
     unsavedNew: false,
   })
-}
-
-/** a package's parts by name; a producer's backslash separators read as the engine reads them */
-function parts(bytes: Uint8Array): Record<string, Uint8Array> {
-  return Object.fromEntries(
-    Object.entries(unzipSync(bytes)).map(([name, data]) => [name.replace(/\\/g, '/'), data]),
-  )
-}
-
-/** An unedited save may only ask for a recalculation on load; every other part keeps its bytes. */
-function cleanSaveProblems(before: Uint8Array, after: Uint8Array): string[] {
-  const original = parts(before)
-  const saved = parts(after)
-  const problems: string[] = []
-  const same = (a?: Uint8Array, b?: Uint8Array) =>
-    !!a && !!b && a.length === b.length && a.every((v, i) => v === b[i])
-  const recalcOnly = (a: string) =>
-    a.replace(/\s*fullCalcOnLoad="1"/, '').replace(/<calcPr\s*\/>/, '')
-  for (const name of new Set([...Object.keys(original), ...Object.keys(saved)])) {
-    if (same(original[name], saved[name])) continue
-    if (
-      name === 'xl/workbook.xml' &&
-      original[name] &&
-      saved[name] &&
-      recalcOnly(new TextDecoder().decode(saved[name])) ===
-        recalcOnly(new TextDecoder().decode(original[name]))
-    )
-      continue
-    problems.push(`unedited save changed ${name}`)
-  }
-  return problems
 }
 
 function packageDiff(before: Uint8Array, after: Uint8Array): string[] {

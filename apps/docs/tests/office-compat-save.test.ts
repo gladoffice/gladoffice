@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
-// Office compatibility on save (docs/spec/architecture.md): every pagination-corpus .docx,
-// opened and saved through the Docs editor's own path (loadFile -> buildDocBytes), passes
-// the ISO/IEC 29500 Transitional schema check (tools/ooxml-validate). Skips without xmllint.
+// Office compatibility on save (docs/spec/architecture.md): every pagination-corpus .docx
+// and every file of the Office test corpus (fixtures/docs) opens and saves through the
+// Docs editor's own path (loadFile -> buildDocBytes), and the saved package passes the
+// ISO/IEC 29500 Transitional schema check (tools/ooxml-validate; skips without xmllint).
 // GLADOFFICE_DOCX_CORPUS=dir1,dir2 adds local folders of .docx files (not committed).
 import { expect, it, vi } from 'vitest'
 import fs from 'node:fs'
@@ -13,7 +14,12 @@ import { validateOoxml, xmllintAvailable } from '../../../tools/ooxml-validate/v
 import { buildDocBytes, loadFile } from '../src/renderer/file-actions'
 
 const CORPUS = path.join(__dirname, 'pagination-corpus/docx')
-const dirs = [CORPUS, ...(process.env.GLADOFFICE_DOCX_CORPUS ?? '').split(',').filter(Boolean)]
+const FIXTURES = path.join(__dirname, '../../../fixtures/docs')
+const dirs = [
+  CORPUS,
+  FIXTURES,
+  ...(process.env.GLADOFFICE_DOCX_CORPUS ?? '').split(',').filter(Boolean),
+]
 const files = dirs.flatMap((dir) =>
   fs
     .readdirSync(dir)
@@ -21,6 +27,8 @@ const files = dirs.flatMap((dir) =>
     .sort()
     .map((f) => path.join(dir, f)),
 )
+/** each file's saved package, by path, for the schema check */
+const saves = new Map<string, Uint8Array>()
 ;(globalThis as { CSS?: unknown }).CSS ??= { escape: (v: string) => v }
 
 /** a FileActionContext whose setters store into `state`, as the controller's do */
@@ -53,8 +61,8 @@ function context(editor: Editor) {
   return { ctx: ctx as never, state }
 }
 
-it.skipIf(!xmllintAvailable()).each(files.map((f) => [path.basename(f), f]))(
-  'a saved %s passes the Office schema check',
+it.each(files.map((f) => [path.basename(f), f]))(
+  '%s opens and saves through the Docs editor',
   async (name, file) => {
     setModuleLang('en')
     const editor = new Editor({
@@ -68,10 +76,20 @@ it.skipIf(!xmllintAvailable()).each(files.map((f) => [path.basename(f), f]))(
       await vi.waitFor(() => expect(state.docLoading).not.toBe(true), { timeout: 60000 })
       const saved = await buildDocBytes(ctx)
       expect(saved).toBeTruthy()
-      expect(await validateOoxml(saved!)).toEqual([])
+      saves.set(file, saved!)
     } finally {
       editor.destroy()
     }
   },
   120000,
+)
+
+it.skipIf(!xmllintAvailable()).each(files.map((f) => [path.basename(f), f]))(
+  'a saved %s passes the Office schema check',
+  async (_name, file) => {
+    const saved = saves.get(file)
+    expect(saved, 'the open-and-save case above failed').toBeTruthy()
+    expect(await validateOoxml(saved!)).toEqual([])
+  },
+  60000,
 )

@@ -39,6 +39,10 @@ Local amendments (marked `GladOffice amendment` in the file):
 
 - `wml.xsd` and `shared-math.xsd` import the `xml:` namespace from `xml.xsd` beside
   them, so `xml:space` resolves without a network fetch.
+- `sml.xsd` imports `xml.xsd` too, and its `t` (cell, rich-text run and phonetic text)
+  is `CT_Xstring`, `ST_Xstring` with an optional `xml:space`. The published schema
+  types `t` as a bare string, which rejects the `xml:space="preserve"` Excel itself
+  writes (and the Open XML SDK reads), so every workbook with a typed-in cell failed.
 - `dml-main.xsd` `CT_TextBulletSizePercent/@val` is bound to `ST_TextBulletSize`
   (the union that includes the 25000..400000 decimal form). The published
   schema binds it to the percent-string form only, which rejects every

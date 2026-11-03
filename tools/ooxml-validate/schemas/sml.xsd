@@ -13,6 +13,17 @@
   <xsd:import 
     namespace="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing"
     schemaLocation="dml-spreadsheetDrawing.xsd"/>
+  <!-- GladOffice amendment: the W3C xml.xsd beside this file, and cell and rich text (t) that
+       may carry xml:space="preserve", as Excel writes it and the Open XML SDK reads it; the
+       published schema types t as a bare ST_Xstring, which rejects the attribute. -->
+  <xsd:import namespace="http://www.w3.org/XML/1998/namespace" schemaLocation="xml.xsd"/>
+  <xsd:complexType name="CT_Xstring">
+    <xsd:simpleContent>
+      <xsd:extension base="s:ST_Xstring">
+        <xsd:attribute ref="xml:space" use="optional"/>
+      </xsd:extension>
+    </xsd:simpleContent>
+  </xsd:complexType>
   <xsd:complexType name="CT_AutoFilter">
     <xsd:sequence>
       <xsd:element name="filterColumn" minOccurs="0" maxOccurs="unbounded" type="CT_FilterColumn"/>
@@ -1812,7 +1823,7 @@
   </xsd:simpleType>
   <xsd:complexType name="CT_PhoneticRun">
     <xsd:sequence>
-      <xsd:element name="t" type="s:ST_Xstring" minOccurs="1" maxOccurs="1"/>
+      <xsd:element name="t" type="CT_Xstring" minOccurs="1" maxOccurs="1"/>
     </xsd:sequence>
     <xsd:attribute name="sb" type="xsd:unsignedInt" use="required"/>
     <xsd:attribute name="eb" type="xsd:unsignedInt" use="required"/>
@@ -1820,7 +1831,7 @@
   <xsd:complexType name="CT_RElt">
     <xsd:sequence>
       <xsd:element name="rPr" type="CT_RPrElt" minOccurs="0" maxOccurs="1"/>
-      <xsd:element name="t" type="s:ST_Xstring" minOccurs="1" maxOccurs="1"/>
+      <xsd:element name="t" type="CT_Xstring" minOccurs="1" maxOccurs="1"/>
     </xsd:sequence>
   </xsd:complexType>
   <xsd:complexType name="CT_RPrElt">
@@ -1844,7 +1855,7 @@
   </xsd:complexType>
   <xsd:complexType name="CT_Rst">
     <xsd:sequence>
-      <xsd:element name="t" type="s:ST_Xstring" minOccurs="0" maxOccurs="1"/>
+      <xsd:element name="t" type="CT_Xstring" minOccurs="0" maxOccurs="1"/>
       <xsd:element name="r" type="CT_RElt" minOccurs="0" maxOccurs="unbounded"/>
       <xsd:element name="rPh" type="CT_PhoneticRun" minOccurs="0" maxOccurs="unbounded"/>
       <xsd:element name="phoneticPr" minOccurs="0" maxOccurs="1" type="CT_PhoneticPr"/>
