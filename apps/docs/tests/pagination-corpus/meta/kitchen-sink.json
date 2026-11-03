@@ -2,5 +2,5 @@
   "title": "Kitchen Sink",
   "file": "kitchen-sink.docx",
   "tags": ["fixture", "complex", "mixed", "kitchen-sink"],
-  "description": "Repo kitchen-sink test file covering many block types"
+  "description": "Repo kitchen-sink test file covering many block types. Not valid OOXML on purpose (a robustness input): the table has no w:tblGrid and the picture has no wp:docPr, pic:nvPicPr or pic:spPr. Word 2024 refuses to open it ('Word experienced an error trying to open the file'); a Docs save repairs it (ooxml-repair) and Word then opens the result."
 }

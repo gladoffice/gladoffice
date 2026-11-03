@@ -2,5 +2,5 @@
   "title": "kitchen-sink",
   "file": "fixture-kitchen-sink.docx",
   "tags": ["fixture", "real-world"],
-  "description": "Real test file copied from repo fixtures"
+  "description": "Real test file copied from repo fixtures. Not valid OOXML on purpose (a robustness input): the table has no w:tblGrid and the picture has no wp:docPr, pic:nvPicPr or pic:spPr. Word 2024 refuses to open it ('Word experienced an error trying to open the file'); a Docs save repairs it (ooxml-repair) and Word then opens the result."
 }
