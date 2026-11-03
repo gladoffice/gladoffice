@@ -125,6 +125,10 @@ declares the language of a Chinese, an Arabic and an English document`.
   tables, numbering, sections and pagination. Preserve page gaps, headers/footers,
   notes, floating objects, rulers, zoom and print preview. Document content and
   exports stay independent of the chrome theme.
+  Imported lists display `arabicAbjad` and `arabicAlpha` in their respective Arabic
+  letter orders for items 1–28 (`Arabic list markers follow abjad and alphabetical order for items 1 through 28`).
+  Legacy `FORMDROPDOWN` fields display the zero-based `w:result` entry, falling back
+  to `w:default` and then index 0 (`legacy dropdown displays its selected entry and default without changing source XML`).
   A framework-free pagination controller shares the current canvas measurement,
   slicing and decoration pipeline between both UIs. It measures only its own
   editor surface. Disposal removes listeners and cancels pending measurement,

@@ -2,7 +2,7 @@
 // Modified by GladOffice.
 // Text and unit primitives shared by every parse-* module: entity decoding,
 // plain-text extraction, on/off and measurement attribute readers.
-import { attrsOf, findChild, type XNode } from './xml-utils'
+import { attrsOf, findChild, findChildren, escapeXmlText, xmlParser, type XNode } from './xml-utils'
 import { resolveThemeColor } from './theme'
 import type { ThemeColors } from './types'
 
@@ -78,22 +78,43 @@ export function onOffTagIn(xml: string, name: string): boolean | undefined {
   return !['0', 'false', 'none', 'off'].includes(raw.toLowerCase())
 }
 
+/** Legacy dropdown selection: result overrides default; both are zero-based entry indices. */
+export function dropdownResultOf(list: XNode): string | undefined {
+  const index = attrsOf(findChild(list, 'w:result') ?? findChild(list, 'w:default') ?? {})['w:val']
+  const entry = findChildren(list, 'w:listEntry')[Number(index ?? 0)]
+  const text = entry ? attrsOf(entry)['w:val'] : undefined
+  return text === undefined ? undefined : decodeNumericCharRefs(text)
+}
+
 export function plainText(xml: string): string {
   const texts: string[] = []
   // a space at cell boundaries keeps table text from gluing together
-  const re = /<w:t(?:\s[^>]*)?>([\s\S]*?)<\/w:t>|<\/w:tc>/g
+  const re =
+    /<w:t(?:\s[^>]*)?>([\s\S]*?)<\/w:t>|<\/w:tc>|<w:ddList(?:\s[^>]*)?>([\s\S]*?)<\/w:ddList>|<w:fldChar\b[^>]*\bw:fldCharType=(?:"end"|'end')[^>]*>/g
   let m: RegExpExecArray | null
   let pendingGap = false
+  let dropdownResult = false
   while ((m = re.exec(xml)) !== null) {
+    if (m[0].startsWith('<w:fldChar')) {
+      dropdownResult = false
+      continue
+    }
     if (m[0] === '</w:tc>') {
       pendingGap = texts.length > 0
       continue
     }
+    let text = m[1]
+    if (m[2] !== undefined) {
+      const selected = dropdownResultOf((xmlParser.parse(m[0]) as XNode[])[0])
+      dropdownResult = selected !== undefined
+      if (selected === undefined) continue
+      text = escapeXmlText(selected)
+    } else if (dropdownResult) continue // The definition supplies the result, even with cached w:t.
     if (pendingGap) {
       texts.push(' ')
       pendingGap = false
     }
-    texts.push(m[1])
+    texts.push(text)
   }
   return decodeEntities(texts.join(''))
 }

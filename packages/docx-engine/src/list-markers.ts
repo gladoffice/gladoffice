@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import { decodeSymbolText, isSymbolFont, toSymbolPua } from './symbol-fonts'
 import type { NumberingDef, NumberingLevel } from './types'
 
@@ -264,6 +266,10 @@ export function formatNumber(rawValue: number, numFmt: string, customFormat?: st
       return digitWise(value, '๐๑๒๓๔๕๖๗๘๙')
     case 'hindiNumbers':
       return digitWise(value, '०१२३४५६७८९')
+    case 'arabicAbjad':
+      return fromAlphabet(value, 'أبجدهوزحطيكلمنسعفصقرشتثخذضظغ')
+    case 'arabicAlpha':
+      return fromAlphabet(value, 'أبتثجحخدذرزسشصضطظعغفقكلمنهوي')
     case 'decimalEnclosedCircle':
     case 'decimalEnclosedCircleChinese':
       return enclosed(value, 0x2460)
