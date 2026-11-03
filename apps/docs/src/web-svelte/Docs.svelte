@@ -443,6 +443,7 @@
                       vm.commitHfAt(0, 'header', target.variant, next, target.owner)
                     }}
                     pageNo={vm.firstPageNoText}
+                    fieldText={vm.headerFieldText}
                     pageTotal={vm.pageInfo.total}
                     sectionLabel={vm.hfSectionLabel('header', 0)}
                     editRequest={vm.hfAreaEditRequest?.kind === 'header'
@@ -502,6 +503,7 @@
                       vm.commitHfAt(vm.lastSectionIdx, 'footer', target.variant, next, target.owner)
                     }}
                     pageNo={vm.lastPageNoText}
+                    fieldText={vm.footerFieldText}
                     pageTotal={vm.pageInfo.total}
                     linked={vm.hfLinkedAt(vm.lastSectionIdx, 'footer', vm.footerAreaView)}
                     sectionLabel={vm.hfSectionLabel('footer', vm.lastSectionIdx)}
@@ -858,6 +860,7 @@
       mirrorMargins={vm.mirrorMargins}
       delSectBreaks={vm.delSectBreaks}
       hfParts={vm.doc.parsed.hfParts ?? {}}
+      styles={vm.doc.parsed.styles}
       colMode={vm.viewMode === 'print' ? vm.colMode : 'none'}
       hf={{
         header: vm.hfPhantom

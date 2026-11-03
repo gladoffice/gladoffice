@@ -5,7 +5,14 @@ import type { Mark as PmMark } from '@tiptap/pm/model'
 import { Plugin, PluginKey } from '@tiptap/pm/state'
 import { Decoration, DecorationSet } from '@tiptap/pm/view'
 import {} from '@tiptap/pm/tables'
-import { cssCsFontFamily, cssRunFontFamily, cssFontFamily, cssFontName } from '../line-metrics'
+import {
+  cssCsFontFamily,
+  cssRunFontFamily,
+  cssFontFamily,
+  cssFontName,
+  eaStrutFaceName,
+  isCjkFontName,
+} from '../line-metrics'
 import { isEastAsianFontName } from '../font-list'
 import { t } from '../i18n/locale'
 import { dkBackground } from './dark-page'
@@ -732,8 +739,13 @@ export const TextStyleMark = Mark.create({
       const explicitEa = mark.attrs.eastAsiaFont ?? (!mark.attrs.rawRPr && ea !== ascii ? ea : null)
       if (explicitEa && !mark.attrs.eaSlotEmpty)
         styles.push(`--doc-east-asian-font:${cssFontFamily(String(explicitEa))}`)
+      // a CJK East Asian face draws the run's CJK text in its own span: the run's
+      // box takes that face's geometry (glyphless strut face, doc-style-css) so the
+      // Latin head of the chain cannot pad the line (docs-layout-fields.md)
+      const strutEa = explicitEa && !mark.attrs.eaSlotEmpty ? String(explicitEa) : null
+      const strut = strutEa && isCjkFontName(strutEa) ? `'${eaStrutFaceName(strutEa)}',` : ''
       styles.push(
-        `font-family:${
+        `font-family:${strut}${
           cs
             ? cssCsFontFamily(cs, ascii ?? undefined, ea ?? undefined)
             : cssRunFontFamily(ascii, ea)

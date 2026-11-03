@@ -39,7 +39,9 @@ export waits or renders cancels it.
   so copying text does not depend on a PDF reader inferring gaps between words.
   Only words that show on the page are
   read: text outside the sheet or cut away by an overflow clip is neither drawn as text
-  nor found by search. Each face is embedded once per file, cut by hb-subset to the
+  nor found by search. A word an overflow clip cuts keeps only its characters inside the clip
+  (a table-of-contents leader runs far past its cell; drawn whole, its text overlapped
+  the page number). Each face is embedded once per file, cut by hb-subset to the
   characters the document draws. Text no embedded face can draw, rotated or vertical
   text and text inside SVG or MathML stays in the picture.
 - Equations (MathML, inline and display) are drawn by the browser into the picture as

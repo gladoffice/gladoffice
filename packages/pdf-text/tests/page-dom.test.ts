@@ -76,6 +76,24 @@ describe('Export PDF page DOM', () => {
     expect(holder('clipped')).toBe('clipped')
   })
 
+  it('a word an overflow clip cuts keeps only the characters inside the clip', async () => {
+    // a TOC leader (flex cell, overflow hidden) runs far past its cell: drawn whole,
+    // its text overlapped the page number and copy/search split the line
+    layOut()
+    document.body.innerHTML =
+      `<div id="page" data-rect="0,0,200,100" style="${text}">` +
+      `<div data-rect="0,0,50,20" style="${text}; overflow-x: hidden; overflow-y: hidden">` +
+      `<span data-rect="0,0,300,12" style="${text}">..............................</span></div>` +
+      `</div>`
+    const words = await readWords(
+      document.getElementById('page')!,
+      () => [face],
+      async () => loaded,
+    )
+    expect(words.map((word) => word.text)).toEqual(['.....'])
+    expect(words[0]!.x + words[0]!.width).toBeLessThanOrEqual(50)
+  })
+
   it('an absolutely positioned box escapes the clips below its containing block', async () => {
     // a page-anchored box in a preview column window: the window clips its
     // flow, but the box's containing block is the sheet above the window

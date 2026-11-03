@@ -3900,6 +3900,18 @@ function extractRuns(
     })
   }
   const handleRun = (node: XNode, link: Run['link'] | undefined, rev?: RevCtx) => {
+    // Modified by GladOffice: a run carrying several field characters (begin,
+    // instrText, separate, end as siblings) reads as one run per child, in order
+    const name = nameOf(node)!
+    const kids = childrenOf(node)
+    if (kids.filter((k) => nameOf(k) === 'w:fldChar').length > 1) {
+      const rPr = kids.filter((k) => nameOf(k) === 'w:rPr')
+      for (const kid of kids) {
+        if (nameOf(kid) === 'w:rPr') continue
+        handleRun({ ...node, [name]: [...rPr, kid] } as XNode, link, rev)
+      }
+      return
+    }
     const fldChar = findChild(node, 'w:fldChar')
     if (fldChar) {
       const type = attrsOf(fldChar)['w:fldCharType']
@@ -4131,7 +4143,7 @@ function extractRuns(
     const instr = decodeNumericCharRefs(String(attrsOf(node)['w:instr'] ?? ''))
     const xe = XE_INSTR_RE.exec(instr)
     const ref = REF_INSTR_RE.exec(instr)
-    if (!xe && !ref && !SIMPLE_INLINE_FIELD_RE.test(instr)) {
+    if (!xe && !ref && !SIMPLE_INLINE_FIELD_RE.test(instr) && !STYLEREF_INSTR_RE.test(instr)) {
       walk(childrenOf(node), link, rev)
       return
     }
@@ -6159,6 +6171,9 @@ async function parseSettingsFlag(zip: JSZip, tag: string): Promise<boolean> {
   return xmlFlagOn(await file.async('string'), tag)
 }
 
+/** Modified by GladOffice: STYLEREF results Word evaluates per page (header/footer fields) */
+const STYLEREF_INSTR_RE = /^\s*STYLEREF\b/
+
 /** header/footer part XML -> display content (PAGE fields shown as PAGE_MARK) */
 function hfContentFromXml(
   xml: string,
@@ -6220,11 +6235,17 @@ function hfContentFromXml(
         return emit(`<w:r>${rPr}<w:t>${PAGE_MARK}</w:t></w:r>`)
       }
       // complete result runs between separate and end (partial run fragments at the edges drop out)
-      return emit(
-        (cached?.match(/<w:r(?:\s[^>]*)?>[\s\S]*?<\/w:r>/g) ?? [])
-          .filter((run) => run.includes('<w:t'))
-          .join(''),
-      )
+      const resultRuns = (cached?.match(/<w:r(?:\s[^>]*)?>[\s\S]*?<\/w:r>/g) ?? [])
+        .filter((run) => run.includes('<w:t'))
+        .join('')
+      // STYLEREF stays a field (an instrField run): the renderer evaluates it
+      // per page and an edited part writes it back (docs-layout-fields.md)
+      if (STYLEREF_INSTR_RE.test(instr)) {
+        return emit(
+          `<w:fldSimple w:instr="${instr.replace(/"/g, '&quot;')}">${resultRuns}</w:fldSimple>`,
+        )
+      }
+      return emit(resultRuns)
     },
   )
   // <w:fldSimple w:instr=" PAGE "> single-element field form
@@ -6237,6 +6258,7 @@ function hfContentFromXml(
         hasPageNumber = true
         return `<w:r>${rPr}<w:t>${PAGE_MARK}</w:t></w:r>`
       }
+      if (STYLEREF_INSTR_RE.test(instr)) return whole
       return inner ?? whole
     },
   )

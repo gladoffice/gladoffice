@@ -132,6 +132,7 @@ async function fixture(count: number) {
     setEndnotesAreaTop: vi.fn(),
     setGapNoteIds: vi.fn(),
     setHfMeasureEpoch: vi.fn(),
+    setLayoutFields: vi.fn(),
     pageLayoutRef: { current: null },
     locateCaretPageRef: { current: vi.fn() },
     dirtyRef: { current: false },

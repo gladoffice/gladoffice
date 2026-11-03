@@ -55,6 +55,22 @@ describe('blockAttrs .doc-grid-strut class', () => {
     editor.destroy()
   })
 
+  it('all-declared CJK paragraphs lead with their EA face strut', () => {
+    // the CJK text renders in the run's EA span (primary FangSong_GB2312), not the
+    // chain's Latin head: GB/T 9704 FangSong lines padded 28.95pt grid cells to 30.4pt
+    const editor = new Editor({
+      element: document.createElement('div'),
+      extensions: editorExtensions,
+      content: para([
+        text('\u4e3a\u5207\u5b9e', { font: '\u4eff\u5b8b_GB2312', fontAscii: 'Times New Roman' }),
+      ]),
+    })
+    expect(pOf(editor).style.fontFamily.startsWith('"GladOffice Strut \u4eff\u5b8b_GB2312"')).toBe(
+      true,
+    )
+    editor.destroy()
+  })
+
   it('inheriting paragraphs with CJK text get .doc-ea-strut instead', () => {
     const editor = new Editor({
       element: document.createElement('div'),
@@ -159,6 +175,44 @@ describe('docStyleCss grid strut face', () => {
     expect(css).toContain('ascent-override:88%')
     expect(css).toContain('.doc-page :is(.doc-grid-strut,.doc-ea-strut) {')
     expect(docStyleCss(parsedWith(null, '\uff2d\uff33 \u660e\u671d'))).toContain('.doc-ea-strut')
+  })
+
+  it('an installed EA face gets the strut without a grid', () => {
+    // Linux fontconfig maps SimSun (U+5B8B U+4F53) to Noto Serif CJK SC: the probe sees an installed
+    // face, yet its spans still pad every line past the Latin strut (12pt at 1.15
+    // pitched 20.2pt for Word's 18.0, corpus 14 +1 page; docs-layout-fields.md)
+    const fake = {
+      font: '',
+      measureText(this: { font: string }) {
+        return {
+          width: this.font.includes('宋体') ? 500 : 400,
+          fontBoundingBoxAscent: 1160,
+          fontBoundingBoxDescent: 288,
+        }
+      },
+    }
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(
+      fake as unknown as CanvasRenderingContext2D,
+    )
+    mountBlankFace()
+    const css = docStyleCss(parsedWith(null, '宋体'))
+    expect(css).toContain("@font-face { font-family:'GladOffice Grid Strut'")
+    expect(css).toContain('ascent-override:116%')
+    expect(css).toContain('.doc-page :is(.doc-grid-strut,.doc-ea-strut) {')
+  })
+
+  it('emits a strut face per declared CJK run face', () => {
+    stubMetricsCanvas(1160, 288)
+    mountBlankFace()
+    const parsed = parsedWith(null)
+    ;(parsed as { blocks: unknown[] }).blocks = [
+      { docxIndex: 0, runs: [{ text: '\u4e3a\u5207\u5b9e', font: '\u4eff\u5b8b_GB2312' }] },
+      { docxIndex: 1, runs: [{ text: 'Latin', font: 'Times New Roman' }] },
+    ]
+    const css = docStyleCss(parsed)
+    expect(css).toContain("@font-face { font-family:'GladOffice Strut \u4eff\u5b8b_GB2312'")
+    // Latin faces get none
+    expect(css).not.toContain('GladOffice Strut Times')
   })
 
   it('an empty theme slot resolved by the language still drives the grid strut', () => {

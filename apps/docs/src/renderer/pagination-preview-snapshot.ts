@@ -50,6 +50,8 @@ import {
   leadLeakCss,
 } from './pagination-preview-model'
 import type { PreviewProps } from './pagination-preview-props'
+import type { LayoutFields } from '@gladoffice/docs-core/layout-fields'
+import { NO_LAYOUT_FIELDS, domLayoutFields } from './layout-fields-pass'
 export function emptyPreview(sections: SectionInfo[]) {
   return {
     slices: [] as PageSlice[],
@@ -64,6 +66,7 @@ export function emptyPreview(sections: SectionInfo[]) {
     secs: sections,
     commentSpots: [] as CommentSpot[],
     revSpots: [] as RevSpot[],
+    fields: NO_LAYOUT_FIELDS as LayoutFields,
   }
 }
 export function snapshotPreview(props: PreviewProps) {
@@ -425,6 +428,7 @@ export function snapshotPreview(props: PreviewProps) {
       : ''
     state.leakCss = leadLeakCss(blocks, computed)
     state.slices = computed
+    state.fields = domLayoutFields(blocks, computed, props.styles, hfParts)
     state.pageNotes = pageFootnotesOf ? pageFootnotesOf(blocks, computed) : []
     state.textEnds = footnotesBeneathText ? pageTextEnds(blocks, computed) : []
     // comment anchors, measured in the same neutralized geometry as the blocks;

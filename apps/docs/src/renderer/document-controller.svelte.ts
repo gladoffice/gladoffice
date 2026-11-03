@@ -27,6 +27,7 @@ type CSSProperties = Record<string, string | number | undefined>
 type DocumentMouseEvent = MouseEvent
 import { createDocumentCommands } from './document-commands'
 import type { PaginationContext } from './pagination-controller'
+import type { LayoutFields } from '@gladoffice/docs-core/layout-fields'
 import { measureNoteHeightDom } from './note-dom'
 import { bindDocsHost } from '@gladoffice/docs-core/host'
 import { insertImageFromDataUrl } from '@gladoffice/docs-core/editor/image-actions'
@@ -1790,6 +1791,42 @@ export function createDocumentController(options: DocumentControllerOptions) {
         ? (value as (previous: boolean | null) => boolean | null)(liveDocCjk)
         : value
   }
+
+  // layout-time field results (STYLEREF) of the edge header (page 1) and footer
+  // (last page); only a changed result re-renders those areas (docs-layout-fields.md)
+  let edgeFieldTexts = $state.raw<{
+    header: Map<string, string>
+    footer: Map<string, string>
+    sig: string
+  }>({ header: new Map(), footer: new Map(), sig: '' })
+  const setLayoutFields = (
+    value: LayoutFields | ((previous: LayoutFields) => LayoutFields),
+  ): void => {
+    const fields = typeof value === 'function' ? value(lastLayoutFields) : value
+    lastLayoutFields = fields
+    const collect = (v: HeaderFooter | null | undefined, pageIdx: number) => {
+      const out = new Map<string, string>()
+      for (const p of v?.paras ?? []) {
+        for (const r of [...p.runs, ...(p.cells ?? []).flatMap((c) => c.paras.flat())]) {
+          if (r.instrField === undefined) continue
+          const shown = fields.hfField(r.instrField, pageIdx)
+          if (shown !== null) out.set(r.instrField, shown)
+        }
+      }
+      return out
+    }
+    const header = collect(
+      untrack(() => shownHeader),
+      0,
+    )
+    const footer = collect(
+      untrack(() => shownFooter),
+      untrack(() => lastPageIdx),
+    )
+    const sig = JSON.stringify([[...header], [...footer]])
+    if (sig !== untrack(() => edgeFieldTexts.sig)) edgeFieldTexts = { header, footer, sig }
+  }
+  let lastLayoutFields: LayoutFields = { hfField: () => null, bodyField: () => null }
 
   let hfMeasureEpoch = $state.raw(0)
   const setHfMeasureEpoch = (
@@ -4336,6 +4373,7 @@ export function createDocumentController(options: DocumentControllerOptions) {
         setEndnotesAreaTop,
         setGapNoteIds,
         setHfMeasureEpoch,
+        setLayoutFields,
       }
     })
   })
@@ -6480,6 +6518,16 @@ export function createDocumentController(options: DocumentControllerOptions) {
     },
     get lastPageNoText() {
       return lastPageNoText
+    },
+    /** the edge header's STYLEREF results (page 1), undefined = cached text */
+    get headerFieldText() {
+      const m = edgeFieldTexts.header
+      return m.size > 0 ? (instr: string) => m.get(instr) ?? null : undefined
+    },
+    /** the edge footer's STYLEREF results (last page) */
+    get footerFieldText() {
+      const m = edgeFieldTexts.footer
+      return m.size > 0 ? (instr: string) => m.get(instr) ?? null : undefined
     },
     get lastPageIdx() {
       return lastPageIdx

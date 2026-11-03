@@ -58,7 +58,7 @@ import { parseDocxOffThread } from './parse-off-thread'
 import { PHASED_APPEND } from '@gladoffice/docs-core/editor/streaming-tail-guard'
 import { docTextLength, docWeight, openTierFor } from './large-document'
 import { blocksHaveRevisions } from '@gladoffice/docs-core/editor/revision-view'
-import { docStyleCss } from './doc-style-css'
+import { docStyleCss, whenDocCssFontsLoad } from './doc-style-css'
 import { setNoteNumFmts } from '@gladoffice/docs-core/note-format'
 import type { CompareEntry } from '@gladoffice/docs-core/editor/compare'
 import {
@@ -463,6 +463,10 @@ export async function loadFile(
     ctx.onRevisionsLoaded(blocksHaveRevisions(parsed.blocks))
     ctx.setAiPanelKey((k) => k + 1)
     ctx.setDocCss(docStyleCss(parsed))
+    // strut metrics read before a bundled CJK face loaded: measure again after it
+    whenDocCssFontsLoad(() => {
+      if (isCurrent()) ctx.setDocCss(docStyleCss(parsed))
+    })
     ctx.setSection(readSectionSettings(parsed))
     ctx.setSections(readSections(parsed))
     ctx.setSectionDirty(false)

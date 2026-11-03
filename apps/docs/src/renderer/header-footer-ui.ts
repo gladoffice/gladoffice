@@ -59,6 +59,8 @@ export interface HeaderFooterProps {
   boxGeom?: HfStripGeom
   /** Stable document/section/variant token; changing it discards the previous draft. */
   ownerKey?: unknown
+  /** this page's field results (STYLEREF; docs-layout-fields.md), display only */
+  fieldText?: (instr: string) => string | null
 }
 export interface PageNotesProps {
   lang: Lang

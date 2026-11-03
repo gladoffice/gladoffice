@@ -78,6 +78,7 @@
     mirrorMargins = false,
     delSectBreaks,
     hfParts,
+    styles,
     colMode,
     hf,
     watermark,
@@ -119,6 +120,7 @@
     secs,
     commentSpots,
     revSpots,
+    fields,
   } = $derived(snapshot)
   const canvasContentW = $derived(
     twipsToPx(section.pageWidth - section.marginLeft - section.marginRight),
@@ -141,6 +143,7 @@
       mirrorMargins,
       delSectBreaks,
       hfParts,
+      styles,
       colMode,
       hf,
       watermark,
@@ -466,6 +469,7 @@
               value={parts.header ?? { text: '' }}
               images={parts.headerImages?.filter((img) => !img.floating || hfImageHangsOnPara(img))}
               pageNo={pageNoText}
+              fieldText={(instr: string) => fields.hfField(instr, i)}
               pageTotal={slices.length}
               boxGeom={hfStripGeom(s)}
             ></PreviewHeaderFooter>{/if}{#if slice.repeatHeader && !slice.regions}<div
@@ -666,6 +670,7 @@
               value={parts.footer ?? { text: '' }}
               images={parts.footerImages?.filter((img) => !img.floating || hfImageHangsOnPara(img))}
               pageNo={pageNoText}
+              fieldText={(instr: string) => fields.hfField(instr, i)}
               pageTotal={slices.length}
               boxGeom={hfStripGeom(s)}
             ></PreviewHeaderFooter>{/if}

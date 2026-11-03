@@ -724,8 +724,38 @@ export function fontChainMetricsPct(
   } catch {
     out = null
   }
+  // a web face of the chain still loading measures as the face behind it
+  // (font-display:block subsets): measure again once it has loaded
+  if (!chainFontsLoaded(chain)) return out
   chainMetricsCache.set(chain, out)
   return out
+}
+
+/** no regular full-range web face of the chain's families is still unloaded (true outside a
+ *  document). FontFaceSet.check() cannot tell: Chromium answers true while such a
+ *  subset loads when the chain also names a system family. */
+export function chainFontsLoaded(chain: string): boolean {
+  if (typeof document === 'undefined' || !document.fonts) return true
+  const names = new Set(
+    chain.split(',').map((f) =>
+      f
+        .trim()
+        .replace(/^['"]|['"]$/g, '')
+        .toLowerCase(),
+    ),
+  )
+  try {
+    for (const face of document.fonts) {
+      // a unicode-range cut (superscripts...) does not lead the chain's line box
+      if (face.status === 'loaded' || face.style !== 'normal') continue
+      if (face.unicodeRange && !/^U\+0+-10FFFF$/i.test(face.unicodeRange.trim())) continue
+      if (!/^(normal|400)$/.test(face.weight)) continue
+      if (names.has(face.family.replace(/^['"]|['"]$/g, '').toLowerCase())) return false
+    }
+  } catch {
+    /* no iterable FontFaceSet (jsdom) */
+  }
+  return true
 }
 
 // ─── Document fontTable (word/fontTable.xml substitution hints) ─────────────
@@ -1318,6 +1348,16 @@ export function cssEaOnlyFontFamily(ea: string): string {
 }
 
 /** font-family for a run's declared slots (dual / Latin-only / EA-only) */
+/**
+ * Glyphless strut face of a declared East Asian run face (doc-style-css emits it
+ * with that face's measured ascent/descent; docs/spec/docs-layout-fields.md): it
+ * leads the family of a paragraph whose runs all declare fonts, so the strut and
+ * the CJK spans share one line box. An undefined name falls through harmlessly.
+ */
+export function eaStrutFaceName(ea: string): string {
+  return `GladOffice Strut ${cssFontName(ea)}`
+}
+
 export function cssRunFontFamily(
   ascii: string | null | undefined,
   ea: string | null | undefined,
