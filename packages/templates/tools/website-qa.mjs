@@ -275,7 +275,7 @@ export async function scanPage(
         done.add(t.sig)
         if (changed.get(t.same) === false) continue
         const box = await page.evaluate(targetBox, t.i)
-        if (!box.lines.length) continue
+        if (!box.clip || !box.lines.length) continue
         stats[`hovered${w}${scheme}`] = (stats[`hovered${w}${scheme}`] ?? 0) + 1
         const rest = await page.evaluate(restPoint)
         await page.mouse.move(rest[0], rest[1])
