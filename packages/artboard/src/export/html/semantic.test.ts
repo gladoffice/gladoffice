@@ -82,6 +82,18 @@ describe('semantic boxes and links', () => {
     expect(el('dash')!.querySelector('svg')).not.toBeNull()
   })
 
+  it('a semicircle, a circle drawn as its own path and an unstroked hand-drawn box are CSS', () => {
+    const half = createShape({ id: 'half', shapeId: 'semicircle', fill: '#53615b', width: 18, height: 18 })
+    const ring = createShape({ id: 'ring', shapeId: 'circle', fill: 'transparent', stroke: '#ff2e88', strokeWidth: 3, path: 'M50 0 A50 50 0 1 1 50 100 A50 50 0 1 1 50 0 Z' } as never)
+    const paper = createShape({ id: 'paper', shapeId: 'rect', fill: '#f7f4ec', strokeWidth: 0, strokeKind: 'hand-drawn' } as never)
+    const moon = createShape({ id: 'moon', shapeId: 'crescent', fill: '#e9a87c' })
+    const { el } = exported(site([half, ring, paper, moon]))
+    for (const id of ['half', 'ring', 'paper']) expect(el(id)!.querySelector('svg'), id).toBeNull()
+    expect(el('half')!.querySelector<HTMLElement>(':scope > div')!.style.borderRadius).toBe('50% 50% 0 0 / 100% 100% 0 0')
+    expect(el('ring')!.querySelector<HTMLElement>(':scope > div')!.style.borderRadius).toBe('50%')
+    expect(el('moon')!.querySelector('svg')).not.toBeNull()
+  })
+
   it('a straight line exports as a div where the canvas draws it', () => {
     const rule = createLine({ id: 'rule', width: 400, height: 2, strokeWidth: 4, stroke: '#f2ba66' })
     const { el } = exported(site([rule]))
@@ -398,6 +410,86 @@ describe('semantic boxes and links', () => {
     const other = createText({ id: 'other', x: 0, y: 0, width: 200, height: 24, text: 'Care', link: { url: 'https://example.com' } })
     const two = exported(site([frame([pic, name, other], { id: 'card', height: 420 })]))
     expect(two.el('card')!.hasAttribute('data-gl-card')).toBe(false)
+  })
+
+  it('a frame with a hover of its own round one destination is clickable as a whole', () => {
+    const title = createText({ id: 'title', x: 0, y: 0, width: 300, height: 24, text: 'Friday screening' })
+    const more = createText({ id: 'more', x: 0, y: 0, width: 100, height: 20, text: 'Tickets', link: { page: 'two' } })
+    // its ground inside a frame that covers it, as converted templates draw cards
+    const inner = frame([ground({ width: 340, height: 200 }), title, more], { id: 'inner', width: 340, height: 200 })
+    const card = frame([inner], { id: 'card', width: 340, height: 200, animations: [fx('hover-lift', 'hover')], autoLayout: al({ padding: { t: 0, r: 0, b: 0, l: 0 } }) })
+    const { el, timeline } = exported(site([card]))
+    expect(el('card')!.hasAttribute('data-gl-card')).toBe(true)
+    expect(el('more')!.classList.contains('gl-stretch')).toBe(true)
+    // its lift listens on the link: the whole card answers, and keyboard focus too
+    expect(timeline.hover[0].id).toBe('card')
+    expect(timeline.hover[0].on).toEqual(['more'])
+  })
+
+  it("a frame's hover listens on the one link it holds", () => {
+    const more = createText({ id: 'more', x: 0, y: 0, width: 100, height: 20, text: 'Tickets', link: { page: 'two' } })
+    const other = createText({ id: 'other', x: 0, y: 0, width: 300, height: 20, text: 'Doors at seven' })
+    // a section's size: not a card
+    const row = frame([other, more], { id: 'row', width: 1280, height: 400, animations: [fx('hover-lift', 'hover')] })
+    const { el, timeline } = exported(site([row]))
+    expect(el('row')!.hasAttribute('data-gl-card')).toBe(false)
+    expect(timeline.hover[0].on).toEqual(['more'])
+  })
+
+  it('a button with a margin round its plate, or in a frame of its own, is one link', () => {
+    const plate = ground({ x: 4, y: 4, width: 292, height: 52 })
+    const inset = exported(site([frame([plate, label({ animations: [fx('hover-fill', 'hover')] })])]))
+    expect(inset.el('btn')!.tagName).toBe('A')
+    expect(inset.el('btn')!.querySelector('[data-motion-part="hover-fill"]')).not.toBeNull()
+    const inner = frame([ground(), label()], { id: 'inner' })
+    const { el, timeline } = exported(site([frame([inner], { id: 'wrap', animations: [fx('hover-fill', 'hover')] })]))
+    expect(el('wrap')!.tagName).toBe('A')
+    expect(el('wrap')!.querySelectorAll('a')).toHaveLength(0)
+    expect(timeline.hover[0].id).toBe('wrap')
+  })
+
+  it("a press on a card's link plays on the card", () => {
+    const pic = createImage({ id: 'pic', x: 0, y: 0, width: 100, height: 90 })
+    const name = createText({ id: 'name', x: 0, y: 0, width: 200, height: 24, text: 'Hill tomatoes' })
+    const view = createText({ id: 'view', x: 0, y: 0, width: 80, height: 20, text: 'View box', link: { page: 'two' }, animations: [fx('tap-press', 'hover')] })
+    const text = frame([name, view], { id: 'text', height: 60, autoLayout: al({ padding: { t: 0, r: 0, b: 0, l: 0 } }) })
+    const row = frame([pic, text], { id: 'row', height: 100, autoLayout: al({ direction: 'row', padding: { t: 0, r: 0, b: 0, l: 0 } }) })
+    const { el, timeline } = exported(site([row]))
+    expect(el('row')!.hasAttribute('data-gl-card')).toBe(true)
+    expect(el('view')!.classList.contains('gl-stretch')).toBe(true)
+    // the press scales the card, on the link's press: a scaled link would hold its ::after
+    const step = timeline.hover.find((s: { effect: string }) => s.effect === 'tap-press')
+    expect(step.id).toBe('row')
+    expect(step.on).toEqual(['view'])
+  })
+
+  it('a frame with nothing of its own to point at lets the pointer through to the link under it', () => {
+    // a logo placed on the bar, under the menu's row that spans the bar
+    const logo = { ...createText({ id: 'logo', x: 470, y: 28, width: 500, height: 40, text: 'Afterlight', link: { page: 'two' } }), layout: { absolute: true } }
+    const item = createText({ id: 'item', x: 0, y: 0, width: 90, height: 18, text: 'Walks', link: { page: 'two' } })
+    const menu = frame([item], { id: 'menu', width: 1280, height: 18, autoLayout: al({ direction: 'row' }) })
+    const lift = frame([createText({ id: 'note', text: 'Hi' })], { id: 'lift', animations: [fx('hover-lift', 'hover')] })
+    const bar = frame([logo, menu, lift], { id: 'bar', width: 1440, height: 110, responsive: { phone: { collapse: true } } })
+    const { el, html } = exported(site([bar]))
+    // the menu it turns into on a phone keeps its box
+    expect(el('bar')!.querySelector(':scope > details.al-menu')).not.toBeNull()
+    expect(html).toContain('.gl-pass>:not(.al-in,.gl-pass)')
+    expect(el('menu')!.classList.contains('gl-pass')).toBe(true)
+    expect(el('bar')!.classList.contains('gl-pass')).toBe(true)
+    // what it holds still takes the pointer; a frame with a hover of its own keeps its box
+    expect(el('lift')!.classList.contains('gl-pass')).toBe(false)
+    expect(html).toContain('.gl-pass,.gl-pass>.al-in{pointer-events:none}')
+    // a painted frame keeps its box
+    const painted = exported(site([frame([ground(), label({ link: undefined }), createText({ id: 't2', text: 'More' })])]))
+    expect(painted.el('btn')!.classList.contains('gl-pass')).toBe(false)
+  })
+
+  it("a nav link whose state shows no change on hover gets its kind's default", () => {
+    const nav = createText({ id: 'nav', text: 'Routines', link: { page: 'two' }, navState: { style: 'weight', active: false, color: '#E2E8DC' } } as never)
+    const pill = createText({ id: 'pill', text: 'Visit', link: { page: 'two' }, navState: { style: 'pill', active: false, color: '#E2E8DC' } } as never)
+    const { el } = exported(site([nav, pill]))
+    expect(el('nav')!.classList.contains('gl-ht')).toBe(true)
+    expect(el('pill')!.classList.contains('gl-ht')).toBe(false)
   })
 
   it('a link on a run of text gets the text-link hover, inline in its sentence', () => {

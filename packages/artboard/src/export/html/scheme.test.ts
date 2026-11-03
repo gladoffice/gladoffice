@@ -142,6 +142,15 @@ describe('web export in light and dark', () => {
       vars(doc),
     )
     expect(fill).toMatch(/background:\s*var\(--gc-x\d+\)/)
+    // drawn by the button for its label (data-for), owned by the ground: the label's colours
+    const carried = schemeMarkup(
+      '<a data-el-id="frame"><div data-motion-part="hover-fill" data-for="cta" data-scheme-owner="ground" style="background:#e8e8e8"></div></a>',
+      roleOfColour(scheme),
+      new Set(),
+      new Set(),
+      vars(doc),
+    )
+    expect(carried).toMatch(/background:\s*var\(--gc-x\d+\)/)
     expect(at('box')).toMatch(/stroke:\s*var\(--gc-x\d+\)/)
   })
 

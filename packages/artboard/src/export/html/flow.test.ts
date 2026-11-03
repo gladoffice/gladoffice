@@ -79,6 +79,48 @@ describe('flow export (docs/spec/auto-layout.md, CSS export)', () => {
     expect(html).toMatch(/<div[^>]*data-el-id="a"[^>]*aspect-ratio: ?1440 \/ 32;[^>]*min-height: ?0px/)
   })
 
+  it('text under 12 px reads at least 12 px below 390 px and as designed from 390 px up', () => {
+    const small = { ...createText({ id: 's', text: 'Fine print', fontSize: 11 }), layout: { width: 'fill' as const } }
+    const shrunk = setOverride({ ...createText({ id: 'p', text: 'Phone label', fontSize: 14 }), layout: { width: 'fill' as const } }, 'phone', { fontSize: 10 })
+    const body = { ...createText({ id: 'b', text: 'Body', fontSize: 16 }), layout: { width: 'fill' as const } }
+    const html = page(site([group('col', [small, shrunk, body], { autoLayout: al({ direction: 'column' }) })]))
+    expect(html).toContain('@media (max-width:389.98px){.al-page{--fmin:12px}}')
+    expect(html).toMatch(/data-el-id="s"[^]*?font-size: ?max\(var\(--fmin, ?0px\), ?calc\(11 \* var\(--fu, ?1px\)\)\)/)
+    expect(html).toMatch(/data-el-id="p"[^]*?font-size: ?max\(var\(--fmin, ?0px\), ?calc\(14 \* var\(--fu, ?1px\)\)\)/)
+    expect(html).toMatch(/data-el-id="b"[^]*?font-size: ?calc\(16 \* var\(--fu, ?1px\)\)/)
+  })
+
+  it('a section picture under its text shows whole above the text on a phone', () => {
+    const fullBleed = { absolute: true, constraints: { h: 'left-right', v: 'top-bottom' } } as const
+    const ground = { ...createShape({ id: 'ground', x: 0, y: 0, width: 1440, height: 760 }), layout: fullBleed }
+    const photo = { ...createImage({ src: 'photo.webp', id: 'photo', x: 0, y: 0, width: 1440, height: 760 }), cropX: 0.7, layout: fullBleed }
+    const title = { ...createText({ id: 'title', text: 'A whole world' }), layout: { width: 'fill' as const } }
+    const hero = group('hero', [ground, photo, title], {
+      height: 760,
+      autoLayout: al({ direction: 'column', padding: { t: 40, r: 20, b: 40, l: 20 } }),
+      layout: { width: 'fill', height: 'hug' },
+    })
+    const html = page(site([hero]))
+    const phone = html.slice(html.indexOf('@media (max-width:639.98px){'))
+    // the picture: a band at the top in its design proportions (at least half its width high)
+    expect(phone).toContain('[data-el-id="photo"]{bottom:auto!important;height:auto!important;aspect-ratio:1440 / 760!important}')
+    // the text starts under the band
+    expect(phone).toContain('[data-el-id="hero"]>.al-in{padding-top:calc(calc(40 * var(--s, 1px)) + 52.7778%)!important}')
+    // under the text the picture as before: the same crop, the ground behind it hidden
+    expect(phone).toMatch(/\[data-el-id="hero"\]>\.al-in::before\{content:""!important;position:absolute!important;inset:0!important;background:url\("[^"]*photo\.webp"\) 70% 50% \/ cover no-repeat!important\}/)
+    expect(phone).toContain('[data-el-id="ground"]{visibility:hidden!important}')
+    // desktop and tablet keep the design
+    expect(html.slice(0, html.indexOf('@media (max-width:639.98px){'))).not.toContain('::before{content:""')
+  })
+
+  it('a section picture under the menu stays the ground on a phone', () => {
+    const fullBleed = { absolute: true, constraints: { h: 'left-right', v: 'top-bottom' } } as const
+    const photo = { ...createImage({ src: 'photo.webp', id: 'photo', x: 0, y: 0, width: 1440, height: 760 }), layout: fullBleed }
+    const nav = setOverride(group('nav', [createText({ id: 'home', text: 'Home', link: { kind: 'url', url: '#' } } as never)], { autoLayout: al() }), 'phone', { collapse: true })
+    const hero = group('hero', [photo, nav], { height: 760, autoLayout: al({ direction: 'column' }), layout: { width: 'fill', height: 'hug' } })
+    expect(page(site([hero]))).not.toContain('[data-el-id="photo"]{bottom:auto')
+  })
+
   it('breakpoint overrides become media rules', () => {
     const row = setOverride(group('row', [createShape({ id: 'a' })], { autoLayout: al() }), 'phone', {
       autoLayout: { direction: 'column' },

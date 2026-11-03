@@ -186,8 +186,11 @@ export function schemeMarkup(
   const tpl = document.createElement('template')
   tpl.innerHTML = html
   // a part moved out of its element (a ground's hover fill drawn by its frame, semantic.ts)
-  // keeps its element's colours
+  // keeps its element's colours; a hover fill a button draws for its label (`data-for`) takes
+  // the label's, whose effect sets the colour (motion.md, 9.32 and 9.33)
   const owner = (el: Element) => {
+    const part = el.closest('[data-motion-part][data-for]')
+    if (part) return part.getAttribute('data-for') ?? ''
     const o = el.closest('[data-scheme-owner],[data-el-id]')
     return o?.getAttribute('data-scheme-owner') ?? o?.getAttribute('data-el-id') ?? ''
   }

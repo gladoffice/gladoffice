@@ -775,7 +775,9 @@ export async function buildDocBytes(ctx: FileActionContext): Promise<Uint8Array 
     themeFonts: ctx.themeFontsDirty && ctx.themeFonts ? ctx.themeFonts : undefined,
     themeColors: ctx.themeColorsDirty && ctx.themeColors ? ctx.themeColors : undefined,
   })
-  return bytes
+  // the last step: what Word would refuse or repair is fixed (architecture.md, Office compatibility on save)
+  const { repairPackage } = await import('@gladoffice/ooxml-repair')
+  return repairPackage(bytes, 'docx')
 }
 
 /** A different document was loaded: work started for the previous one must not land. */

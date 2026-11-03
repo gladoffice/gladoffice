@@ -27,6 +27,8 @@ provider is configured.
     not defer any ribbon, editing, panel or dialog migration outside that AI boundary.
 - **Acceptance:**
   - `docx opens, edits and saves; untouched parts stay byte-identical`
+  - `a saved <file> passes the Office schema check`: the last step of every save is the
+    Office compatibility repair (architecture.md, Office compatibility on save)
   - `docx corpus round-trips`
   - `Docs UI follows language and theme live`
 
@@ -797,7 +799,9 @@ note`, `only remote IMAGE() sources are replaced`.
   `a save opens no worker session unless it is the first phase of a split save`,
   `a save clears its "Saving N edit(s)" status once the bytes are ready`,
   `a background capture shows no status, even when it fails`,
-  `each finished save step restarts the shell capture timeout`.
+  `each finished save step restarts the shell capture timeout`. The last step of every
+  xlsx save is the Office compatibility repair (architecture.md, Office compatibility on
+  save): `a saved workbook gets the Office compatibility repair as its last step`.
 - **One command registry.** `apps/sheets/src/chrome/commands.ts` lists the tabs, groups,
   buttons and menu options as data. Every entry runs a command string; the ribbon,
   its menus and the keyboard shortcuts all go through the same dispatcher. Strings that
@@ -1079,6 +1083,9 @@ saved as .pptx keeps saving .pptx`, `a deck saved as .ppt reopens as a .ppt that
     asks where, suggesting the original name, so the original file is never overwritten
     unless the user picks it; later saves write there (user decision, 2026-10-09).
     Export still offers `.glad`, the lossless format.
+    The last step of every PowerPoint save and export is the Office compatibility
+    repair (architecture.md, Office compatibility on save); a conformant deck keeps its
+    bytes.
   - Acceptance: `saving a pptx keeps untouched slides byte-identical`,
     `an unchanged deck saves every part unchanged`, `deleting and moving slides edits the
 original deck`, `a changed element keeps its place in the stacking order`.
@@ -3485,6 +3492,10 @@ replaces, and only colours switch.
   So a pale grey on a dark page becomes a dark grey on the light one, a border keeps its
   place between ground and text, a translucent dark tint becomes a light tint, and a
   gradient's stops, shadows, nav-state accents and hover fills move with everything else.
+  A hover fill's colour is paired apart from the element's ink (as a fill, written even when
+  it stays), so a label whose hover is its own colour keeps the readable hover of 9.32 in the
+  other scheme; the fill a button draws for its label (`data-for`) takes the label's pairs,
+  not the button ground's (QA scan 3, E4).
   A shadow's colour moves only where it darkens (a shadow stays a shadow); the page's own
   colour is a role's or stays. A role's colour where it stands for no role stays itself. A
   gradient whose stops were all light (or all dark) and would come out split, because some
@@ -4799,7 +4810,8 @@ pins' scroll length in CSS`, `the runtime reads the scale back from the laid-out
     web writes buttons and cards. SVG is kept for what CSS cannot draw as well.
     - **Plain shapes are CSS.** A shape whose outline CSS draws as the canvas does — a
       rectangle, a rounded rectangle (round corners in px, `roundedRectRadius`: 12 % of its shorter side, or what its handle sets; never stretched with the box), a pill, a
-      circle or ellipse — with a solid colour, a linear or radial gradient (its direction and
+      circle or ellipse (also one written as the box's own two half arcs), a semicircle (the
+      box's upper half-ellipse, flipped when the shape is) — with a solid colour, a linear or radial gradient (its direction and
       length as the canvas stretches it over the box) or a tiled texture, a solid border of any
       width and a plain outer shadow, is a `div` with `background`, `border-radius` and
       `box-shadow`: the border is a ring of two box shadows centred on the outline, as the
@@ -4808,8 +4820,9 @@ pins' scroll length in CSS`, `the runtime reads the scale back from the laid-out
       inside it. A straight line (at any angle: its element turns it), solid, with plain ends
       and no arrowheads, is a `div` of the line's colour placed where the canvas draws the
       stroke.
-      **Kept as SVG:** freeform and preset outlines (stars, blobs, tickets, arrows…), dashed or
-      dotted, hand-drawn, compound or gradient borders, bevels, patterns, inner and
+      **Kept as SVG:** freeform and preset outlines (stars, blobs, tickets, arrows, crescents…), dashed or
+      dotted, hand-drawn, compound or gradient borders (a border of no width is no border:
+      its kind does not matter), bevels, patterns, inner and
       perspective shadows, a stretched picture fill, a shape or line that morphs or draws on
       (its stroke is what moves), arrowheads, connectors, and every picture cut to a shape.
     - **A frame draws its own ground.** A layout frame whose ground (`groundOf`) is such a
@@ -4821,7 +4834,9 @@ pins' scroll length in CSS`, `the runtime reads the scale back from the laid-out
       shows as an accordion at a breakpoint, a ground with breakpoint overrides, links, a
       texture or a rotation, or with opacity under 1 and a gradient or a shadow; those keep
       the ground as its own element (a `div` when it is plain).
-    - **A button is one link.** A layout frame with a ground, at most 160 px tall, whose only
+    - **A button is one link.** A layout frame with a ground (its `groundOf`, a plain shape
+      behind its flow inset by at most 8 px and covering 80 % of it — a plate with a margin
+      round it — or a frame of its own as its one child that has one), at most 160 px tall, whose only
       text is a link's (a label, or an icon, with the link; a link on the ground; or both, to the same place) is the
       `<a>` itself: its whole
       box is clickable, it is the one stop for the keyboard, and its label inside is a plain
@@ -4856,12 +4871,22 @@ pins' scroll length in CSS`, `the runtime reads the scale back from the laid-out
       control inside stays above the stretched link (`gl-above`, `position:relative;
       z-index`) and works on its own, so nothing interactive is nested. Hover effects inside
       the card listen on its link; the card lifts as a whole (`gl-hc`, also while its link
-      has keyboard focus) unless it or what it holds has a hover of its own. Not for a frame
-      whose frames between the card and the link hold pieces placed on them (absolute).
+      has keyboard focus) unless it or what it holds has a hover of its own. A frame with a
+      hover effect of its own (a lift, a tilt, a fill; scan3 E3) is such a card too, picture or
+      not. A press (`tap-press`) on the link or on a frame between plays on the card (a
+      scaled link would hold its `::after` to its own box; scan3 E5). Not for a frame
+      whose frames between the card and the link hold pieces placed on them (absolute),
+      except a frame that covers the card (its ground drawn inside an outer frame): the link
+      is stretched over that frame.
     - **Every link shows hover and focus, on itself.** A hover effect of a button, of its label
       or of its ground listens on the button's `<a>` (its pointer and focus events), so the
-      whole button answers. A link with no hover effect and no nav state of its own gets a
-      default by kind (`gl-ht`, `gl-hb`, `gl-hc`; `LINK_CSS`), shown on `:hover` and
+      whole button answers. A hover effect of a frame that is no card and holds links to one
+      place listens on that link (scan3 E3). A frame's empty box lets the pointer through
+      (`gl-pass`, `pointer-events:none`, what it holds `auto`): a frame with no ground and no
+      hover effect of its own, not a card or link (a menu's or an accordion's panel, which it
+      holds, keeps its box); so a link placed under the box of a later frame (a logo under the menu's row)
+      takes the pointer (scan3 E2). A link with no hover effect and no nav state of its own (a weight or colour state, which
+      may change nothing on hover, counts as none) gets a default by kind (`gl-ht`, `gl-hb`, `gl-hc`; `LINK_CSS`), shown on `:hover` and
       `:focus-visible`, never lowering a text's contrast in either scheme: a text link (and a
       mail or phone link) is underlined (0.07 em, 0.2 em below the baseline), and so is a link
       on a run of text inside a sentence (`a[data-run]`, `gl-hr`, inline) unless its text has a
@@ -4883,7 +4908,11 @@ wide box`, `the ground's entrance plays on the frame`, `a button's label link be
 frame's link`, `the button's hover effects listen on its link`, `a card with several texts
 keeps its inner link`, `a button's label is centred in it`, `a button with no link is a
 button element with the button hover`, `a card with one destination is clickable as a
-whole`, `a link without a hover of its own gets its kind's default`, `a link
+whole`, `a frame with a hover of its own round one destination is clickable as a whole`, `a
+frame's hover listens on the one link it holds`, `a button with a margin round its plate, or
+in a frame of its own, is one link`, `a press on a card's link plays on the card`, `a frame
+with nothing of its own to point at lets the pointer through to the link under it`, `a nav
+link whose state shows no change on hover gets its kind's default`, `a link without a hover of its own gets its kind's default`, `a link
 on a run of text gets the text-link hover, inline in its sentence`, `a link
 with a hover of its own gets no default`, `a link with a hover of its own keeps a still hover
 when motion is off`, `no animation: a card brightens on hover instead of lifting`, `an external link opens a new tab without the

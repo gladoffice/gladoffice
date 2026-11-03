@@ -1,0 +1,205 @@
+// SPDX-License-Identifier: Apache-2.0
+import { describe, expect, it } from 'vitest'
+import { zipSync, unzipSync, strToU8, strFromU8 } from 'fflate'
+import {
+  officeKind,
+  repairDocx,
+  repairPackage,
+  repairPptx,
+  repairXlsx,
+  type Parts,
+} from '../src/index'
+
+const W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"'
+const WP = 'xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"'
+const A = 'xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"'
+const PIC = 'xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"'
+const P = 'xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"'
+const R = 'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"'
+const CT = (extra = '') =>
+  `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>${extra}</Types>`
+const DOC_CT =
+  '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>'
+const ROOT_RELS =
+  '<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'
+const body = (inner: string) =>
+  `<?xml version="1.0" encoding="UTF-8"?><w:document ${W} ${WP} ${A} ${PIC} ${R}><w:body>${inner}</w:body></w:document>`
+const docx = (inner: string, extra: Parts = {}): Parts => ({
+  '[Content_Types].xml': strToU8(CT(DOC_CT)),
+  '_rels/.rels': strToU8(ROOT_RELS),
+  'word/document.xml': strToU8(body(inner)),
+  ...extra,
+})
+const text = (parts: Parts, name: string) => strFromU8(parts[name]!)
+
+describe('repairDocx', () => {
+  it('leaves a conformant document untouched', () => {
+    expect(
+      repairDocx(
+        docx(
+          '<w:p><w:pPr><w:keepNext/><w:jc w:val="center"/></w:pPr><w:r><w:t>Hi</w:t></w:r></w:p>',
+        ),
+      ),
+    ).toEqual({})
+  })
+
+  it('puts paragraph properties in schema order', () => {
+    const out = repairDocx(
+      docx(
+        '<w:p><w:pPr><w:jc w:val="center"/><w:spacing w:after="0"/><w:pStyle w:val="A"/></w:pPr></w:p>',
+      ),
+    )
+    expect(text(out, 'word/document.xml')).toContain(
+      '<w:pPr><w:pStyle w:val="A"/><w:spacing w:after="0"/><w:jc w:val="center"/></w:pPr>',
+    )
+  })
+
+  it('orders nested containers and keeps unknown children after their predecessor', () => {
+    const out = repairDocx(
+      docx(
+        '<w:p><w:pPr><w:rPr><w:b/></w:rPr><w:ind w:left="1"/><w:x14 /><w:pStyle w:val="A"/></w:pPr></w:p>',
+      ),
+    )
+    expect(text(out, 'word/document.xml')).toContain(
+      '<w:pPr><w:pStyle w:val="A"/><w:ind w:left="1"/><w:x14 /><w:rPr><w:b/></w:rPr></w:pPr>',
+    )
+  })
+
+  it('adds docPr, nvPicPr and spPr to a bare inline picture', () => {
+    const pic = `<w:p><w:r><w:drawing><wp:inline><wp:extent cx="100" cy="200"/><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:blipFill><a:blip r:embed="rId5"/></pic:blipFill></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>`
+    const xml = text(repairDocx(docx(pic)), 'word/document.xml')
+    expect(xml).toContain(
+      '<wp:extent cx="100" cy="200"/><wp:docPr id="1" name="Picture 1"/><a:graphic>',
+    )
+    expect(xml).toContain(
+      '<pic:pic><pic:nvPicPr><pic:cNvPr id="1" name="Picture 1"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rId5"/></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="100" cy="200"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic>',
+    )
+  })
+
+  it('renumbers duplicate drawing ids across the document parts', () => {
+    const d = (id: number) =>
+      `<w:p><w:r><w:drawing><wp:inline><wp:extent cx="1" cy="1"/><wp:docPr id="${id}" name="P"/><a:graphic/></wp:inline></w:drawing></w:r></w:p>`
+    const out = repairDocx(
+      docx(d(3) + d(3), { 'word/header1.xml': strToU8(`<w:hdr ${W} ${WP} ${A}>${d(3)}</w:hdr>`) }),
+    )
+    const ids = [
+      ...(text(out, 'word/document.xml') + text(out, 'word/header1.xml')).matchAll(
+        /docPr id="(\d+)"/g,
+      ),
+    ].map((m) => m[1])
+    expect(new Set(ids).size).toBe(3)
+    expect(ids[0]).toBe('3')
+  })
+
+  it('adds a table grid from the cell widths and a paragraph to an empty cell', () => {
+    const tbl =
+      '<w:tbl><w:tblPr/><w:tr><w:tc><w:tcPr><w:tcW w:w="2000" w:type="dxa"/></w:tcPr><w:p/></w:tc><w:tc><w:tcPr><w:tcW w:w="3000" w:type="dxa"/></w:tcPr></w:tc></w:tr></w:tbl>'
+    const xml = text(repairDocx(docx(tbl)), 'word/document.xml')
+    expect(xml).toContain(
+      '<w:tblPr/><w:tblGrid><w:gridCol w:w="2000"/><w:gridCol w:w="3000"/></w:tblGrid><w:tr>',
+    )
+    expect(xml).toContain('<w:tcW w:w="3000" w:type="dxa"/></w:tcPr><w:p/></w:tc>')
+  })
+
+  it('keeps leading and trailing spaces with xml:space="preserve"', () => {
+    const xml = text(repairDocx(docx('<w:p><w:r><w:t> a </w:t></w:r></w:p>')), 'word/document.xml')
+    expect(xml).toContain('<w:t xml:space="preserve"> a </w:t>')
+  })
+
+  it('works with any prefix the part uses', () => {
+    const doc = `<x:document xmlns:x="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><x:body><x:p><x:pPr><x:jc x:val="left"/><x:pStyle x:val="A"/></x:pPr></x:p></x:body></x:document>`
+    const out = repairDocx({ ...docx(''), 'word/document.xml': strToU8(doc) })
+    expect(text(out, 'word/document.xml')).toContain(
+      '<x:pPr><x:pStyle x:val="A"/><x:jc x:val="left"/></x:pPr>',
+    )
+  })
+
+  it('declares a namespace a new element needs when the part has none for it', () => {
+    const doc = `<w:document ${W} ${WP}><w:body><w:p><w:r><w:drawing><wp:inline><wp:extent cx="1" cy="1"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="u"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="1" name="x"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill/></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p></w:body></w:document>`
+    const xml = text(
+      repairDocx({ ...docx(''), 'word/document.xml': strToU8(doc) }),
+      'word/document.xml',
+    )
+    expect(xml).toContain('<pic:spPr><a:xfrm>')
+  })
+})
+
+describe('package rules', () => {
+  it('adds missing content types and drops an unreferenced dangling relationship', () => {
+    const rels = `<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/gone.png"/><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/a.png"/></Relationships>`
+    const parts = docx('<w:p/>', {
+      'word/_rels/document.xml.rels': strToU8(rels),
+      'word/styles.xml': strToU8(`<w:styles ${W}/>`),
+      'word/media/a.png': new Uint8Array(0),
+    })
+    parts['[Content_Types].xml'] = strToU8(
+      CT('<Override PartName="/word/missing.xml" ContentType="application/xml"/>'),
+    )
+    const out = repairDocx(parts)
+    const ct = text(out, '[Content_Types].xml')
+    expect(ct).toContain(
+      'PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"',
+    )
+    expect(ct).toContain(
+      'PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"',
+    )
+    expect(ct).toContain('Extension="png" ContentType="image/png"')
+    expect(ct).not.toContain('missing.xml')
+    const r = text(out, 'word/_rels/document.xml.rels')
+    expect(r).not.toContain('gone.png')
+    expect(r).toContain(
+      'Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/a.png"',
+    )
+  })
+})
+
+describe('repairPptx and repairXlsx', () => {
+  it('gives shapes missing or duplicate ids and orders spPr', () => {
+    const slide = `<p:sld ${P} ${A}><p:cSld><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:sp><p:nvSpPr><p:cNvPr id="1" name="A"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:ln/><a:xfrm/></p:spPr></p:sp><p:sp><p:nvSpPr><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr/></p:sp></p:spTree></p:cSld></p:sld>`
+    const out = text(
+      repairPptx({ 'ppt/slides/slide1.xml': strToU8(slide) }),
+      'ppt/slides/slide1.xml',
+    )
+    expect([...out.matchAll(/cNvPr id="(\d+)"/g)].map((m) => m[1])).toEqual(['1', '2', '3'])
+    expect(out).toContain('<p:spPr><a:xfrm/><a:ln/></p:spPr>')
+  })
+
+  it('puts worksheet children in order (default namespace)', () => {
+    const sheet = `<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData/><mergeCells count="1"><mergeCell ref="A1:B1"/></mergeCells><cols><col min="1" max="1" width="9"/></cols></worksheet>`
+    const out = text(
+      repairXlsx({ 'xl/worksheets/sheet1.xml': strToU8(sheet) }),
+      'xl/worksheets/sheet1.xml',
+    )
+    expect(out).toContain('<cols><col min="1" max="1" width="9"/></cols><sheetData/><mergeCells')
+  })
+})
+
+describe('repairPackage', () => {
+  it('returns the same bytes when nothing needs a fix', async () => {
+    const bytes = zipSync(docx('<w:p/>'))
+    expect(await repairPackage(bytes, 'docx')).toBe(bytes)
+  })
+
+  it('rebuilds the zip with the fixed parts and every other part unchanged', async () => {
+    const png = new Uint8Array([137, 80, 78, 71, 1, 2, 3])
+    const bytes = zipSync({
+      ...docx('<w:p><w:pPr><w:jc w:val="left"/><w:pStyle w:val="A"/></w:pPr></w:p>'),
+      'word/media/a.png': png,
+    })
+    const out = unzipSync(await repairPackage(bytes, 'docx'))
+    expect(Object.keys(out)[0]).toBe('[Content_Types].xml')
+    expect(out['word/media/a.png']).toEqual(png)
+    expect(strFromU8(out['word/document.xml']!)).toContain('<w:pStyle w:val="A"/><w:jc')
+  })
+
+  it('names the format of a file', () => {
+    expect(['a.docx', 'a.dotm', 'a.xlsm', 'a.pptx', 'a.ppsx', 'a.pdf'].map(officeKind)).toEqual([
+      'docx',
+      'docx',
+      'xlsx',
+      'pptx',
+      'pptx',
+      null,
+    ])
+  })
+})

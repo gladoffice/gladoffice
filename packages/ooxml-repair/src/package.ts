@@ -1,0 +1,175 @@
+// SPDX-License-Identifier: Apache-2.0
+// Package rules: every part has a content type, every internal relationship points at a
+// part that exists (an unreferenced dangling one is dropped), relationship ids are unique.
+import { append, attr, children, make, parse, serialize, setAttr, touch, type El } from './xml'
+
+const O = 'application/vnd.openxmlformats-officedocument.'
+const KIND_MAIN = {
+  docx: 'wordprocessingml.document.main+xml',
+  xlsx: 'spreadsheetml.sheet.main+xml',
+  pptx: 'presentationml.presentation.main+xml',
+}
+const ML = { docx: 'wordprocessingml.', xlsx: 'spreadsheetml.', pptx: 'presentationml.' }
+/** relationship type (its last segment) -> content type, for parts that need an Override */
+function typeFor(rel: string, kind: Kind): string | undefined {
+  const t = rel.slice(rel.lastIndexOf('/') + 1)
+  if (t === 'officeDocument') return O + KIND_MAIN[kind]
+  if (t === 'core-properties') return 'application/vnd.openxmlformats-package.core-properties+xml'
+  if (t === 'extended-properties') return O + 'extended-properties+xml'
+  if (t === 'theme') return O + 'theme+xml'
+  if (t === 'chart') return O + 'drawingml.chart+xml'
+  if (t === 'drawing' && kind === 'xlsx') return O + 'drawing+xml'
+  const own: Record<Kind, string[]> = {
+    docx: 'styles numbering settings fontTable webSettings footnotes endnotes comments header footer'.split(
+      ' ',
+    ),
+    xlsx: 'styles worksheet sharedStrings'.split(' '),
+    pptx: 'slide slideLayout slideMaster notesSlide notesMaster presProps viewProps tableStyles'.split(
+      ' ',
+    ),
+  }
+  if (!own[kind].includes(t)) return undefined
+  const name: Record<string, string> = { sharedStrings: 'sharedStrings', worksheet: 'worksheet' }
+  return O + ML[kind] + (name[t] ?? t) + '+xml'
+}
+const DEFAULTS: Record<string, string> = {
+  rels: 'application/vnd.openxmlformats-package.relationships+xml',
+  xml: 'application/xml',
+  png: 'image/png',
+  jpg: 'image/jpeg',
+  jpeg: 'image/jpeg',
+  gif: 'image/gif',
+  bmp: 'image/bmp',
+  tif: 'image/tiff',
+  tiff: 'image/tiff',
+  svg: 'image/svg+xml',
+  webp: 'image/webp',
+  emf: 'image/x-emf',
+  wmf: 'image/x-wmf',
+  wdp: 'image/vnd.ms-photo',
+  mp3: 'audio/mpeg',
+  mp4: 'video/mp4',
+}
+
+export type Kind = 'docx' | 'xlsx' | 'pptx'
+
+/** the part a relationship target names, from the .rels part that holds it */
+function resolveTarget(relsPart: string, target: string): string {
+  let t: string
+  try {
+    t = decodeURIComponent(target.split('#')[0]!)
+  } catch {
+    t = target
+  }
+  if (t.startsWith('/')) return t.slice(1)
+  const base = relsPart
+    .replace(/_rels\/[^/]*\.rels$/, '')
+    .split('/')
+    .filter(Boolean)
+  for (const seg of t.split('/')) {
+    if (seg === '..') base.pop()
+    else if (seg && seg !== '.') base.push(seg)
+  }
+  return base.join('/')
+}
+const sourceOf = (relsPart: string) => relsPart.replace(/_rels\/([^/]*)\.rels$/, '$1')
+
+/**
+ * Fix the package in place: `text` maps XML parts to their (possibly already repaired)
+ * text; `names` are all part names. Returns the names of the parts it changed.
+ */
+export function repairPackageParts(
+  kind: Kind,
+  names: Set<string>,
+  text: Map<string, string>,
+): string[] {
+  const changed: string[] = []
+  const types = new Map<string, string>() // part -> required override
+  for (const rels of [...text.keys()].filter((n) => n.endsWith('.rels'))) {
+    const source = sourceOf(rels)
+    if (source && !names.has(source) && rels !== '_rels/.rels') continue
+    const doc = parse(text.get(rels)!)
+    if (!doc) continue
+    const all = children(doc.root).filter((r) => r.name.endsWith('Relationship'))
+    const used = new Set(all.map((r) => attr(r, 'Id')))
+    const seen = new Set<string>()
+    const sourceText = text.get(source) ?? ''
+    let n = 1
+    let dirty = false
+    for (const r of all) {
+      const id = attr(r, 'Id') ?? ''
+      const target = attr(r, 'Target') ?? ''
+      const external = attr(r, 'TargetMode') === 'External'
+      const part = external ? '' : resolveTarget(rels, target)
+      if (!external && !names.has(part) && !sourceText.includes(`"${id}"`)) {
+        doc.root.kids.splice(doc.root.kids.indexOf(r), 1)
+        dirty = true
+        continue
+      }
+      if (seen.has(id)) {
+        while (used.has(`rId${n}`)) n++
+        used.add(`rId${n}`)
+        setAttr(r, 'Id', `rId${n}`)
+        dirty = true
+      }
+      seen.add(attr(r, 'Id')!)
+      const type = !external && typeFor(attr(r, 'Type') ?? '', kind)
+      if (type) types.set(part, type)
+    }
+    if (dirty) {
+      touch(doc.root)
+      text.set(rels, doc.head + serialize(doc.root))
+      changed.push(rels)
+    }
+  }
+  const ctName = '[Content_Types].xml'
+  const ct = text.has(ctName) ? parse(text.get(ctName)!) : null
+  if (!ct) return changed
+  const root = ct.root
+  const overrides = new Map<string, El>()
+  const defaults = new Set<string>()
+  let dirty = false
+  for (const el of children(root)) {
+    if (el.name.endsWith('Override')) {
+      const part = (attr(el, 'PartName') ?? '').replace(/^\//, '')
+      if (!names.has(part) && !names.has(decodeURIComponentSafe(part))) {
+        root.kids.splice(root.kids.indexOf(el), 1)
+        dirty = true
+      } else overrides.set(part.toLowerCase(), el)
+    } else if (el.name.endsWith('Default'))
+      defaults.add((attr(el, 'Extension') ?? '').toLowerCase())
+  }
+  const tag = root.open.match(/^<([^\s/>]+)/)![1]!.replace(/Types$/, '')
+  for (const part of names) {
+    if (part === ctName || part.endsWith('/')) continue
+    const ext = part.slice(part.lastIndexOf('.') + 1).toLowerCase()
+    const need = types.get(part)
+    if (need && !overrides.has(part.toLowerCase())) {
+      append(root, make(root, `<${tag}Override PartName="/${part}" ContentType="${need}"/>`))
+      dirty = true
+    } else if (!overrides.has(part.toLowerCase()) && !defaults.has(ext)) {
+      append(
+        root,
+        make(
+          root,
+          `<${tag}Default Extension="${ext}" ContentType="${DEFAULTS[ext] ?? 'application/octet-stream'}"/>`,
+        ),
+      )
+      defaults.add(ext)
+      dirty = true
+    }
+  }
+  if (dirty) {
+    touch(root)
+    text.set(ctName, ct.head + serialize(root))
+    changed.push(ctName)
+  }
+  return changed
+}
+function decodeURIComponentSafe(s: string) {
+  try {
+    return decodeURIComponent(s)
+  } catch {
+    return s
+  }
+}

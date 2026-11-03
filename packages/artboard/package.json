@@ -39,6 +39,7 @@
     "@gladoffice/i18n": "*",
     "@gladoffice/music-core": "*",
     "@gladoffice/office-convert": "*",
+    "@gladoffice/ooxml-repair": "*",
     "@gladoffice/pdf-text": "*",
     "@gladoffice/pdf2docx": "*",
     "@gladoffice/platform": "*",
