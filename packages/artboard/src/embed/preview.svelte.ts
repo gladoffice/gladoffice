@@ -16,7 +16,7 @@ export const embedPlace = (): EmbedPlace | undefined => getContext(LIVE)
 /** the same, as a `mount` context (tests) */
 export const embedLiveContext = (where: EmbedPlace = 'canvas') => new Map([[LIVE, where]])
 /** the editing canvas, or the slide show (which draws over the canvas) */
-export type EmbedPlace = 'canvas' | 'show'
+type EmbedPlace = 'canvas' | 'show'
 
 /**
  * Whether this browser can show another site's frame in the editor. The editor's page is

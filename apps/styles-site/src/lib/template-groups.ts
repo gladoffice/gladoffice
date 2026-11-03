@@ -5,9 +5,9 @@
 import { rankByLanguage } from '../../../../packages/artboard/src/utils/lang'
 
 /** a group shows this many templates at most (owner, 2026-11-02)... */
-export const GROUP_SIZE = 5
+const GROUP_SIZE = 5
 /** ...but presentation and website show this many (owner, 2026-11-02) */
-export const WIDE_GROUP_SIZE = 10
+const WIDE_GROUP_SIZE = 10
 const WIDE_GROUPS: ReadonlySet<string> = new Set(['presentation', 'website'])
 
 /** the most templates the group of `category` shows */

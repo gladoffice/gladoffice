@@ -16,6 +16,9 @@ import type { Item } from '../items/types'
 import { applyStyle } from './apply'
 import type { ResolvedStyle } from './types'
 
+// a style's bucket of option ids, read before `styleBlank`
+export { stylePath } from './paths'
+
 /** each style item's option id, as the static `style/<NN>.json` buckets hold them */
 export type StyleOptionIds = Record<Item, string>
 

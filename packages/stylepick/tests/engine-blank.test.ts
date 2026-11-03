@@ -6,8 +6,7 @@ import {
   type CanvasElement,
 } from '@gladoffice/artboard/model'
 import { describe, expect, it } from 'vitest'
-import { stylePath, styleBlank } from '../src/engine'
-import { ornamentSlots } from '../src/engine/blank'
+import { ornamentSlots, styleBlank, stylePath } from '../src/engine/blank'
 import { resolveStyle } from '../src/engine/resolve'
 import { staticFiles } from '../tools/engine/build-static'
 

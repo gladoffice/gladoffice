@@ -677,7 +677,8 @@ for documents being edited (5.8.11); this is their one use.
   (`fnv1a(id) % 64`, as the briefs) of `{ [styleId]: { [item]: optionId } }`: each style's own
   option of all eleven items (`defaults.json`'s first), no values. `stylePath(id)` names a
   style's bucket. Every option a bucket names has its `option/` file.
-- **`styleBlank(doc, id, items, values)`** (`src/engine/blank.ts`, in the entry): each page gets
+- **`styleBlank(doc, id, items, values)`** (`src/engine/blank.ts`, its own entry `@gladoffice/stylepick/engine/blank` with `stylePath`,
+  outside the engine entry's 40 KB: the app loads it on the first Start blank): each page gets
   empty ornament boxes (`ornamentSlots`) under its other elements for the first kind the style's
   ornaments have, in this order: four corners (16 % of the shorter side, inset 4 %), a frame
   inset 4 %, an edge band at the top and the bottom, or a divider under the title (at two thirds
