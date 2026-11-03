@@ -820,6 +820,16 @@ describe('pagination parity (F2: line-level pagination + page-break constraints)
     expect(Object.keys(baseline).length).toBeGreaterThan(0)
   })
 
+  // docs/spec/docs-columns.md: one A4 page in Word, column 1 then column 2
+  it.skipIf(!existsSync(BASELINE_WORD_FILE))(
+    '22-two-columns takes as many pages as in Word',
+    async () => {
+      const r = await runParity('22-two-columns', wordBaseline['22-two-columns'])
+      expect(r.error).toBeUndefined()
+      expect(r.ourPages).toBe(wordBaseline['22-two-columns'].pages)
+    },
+  )
+
   it.skipIf(!existsSync(BASELINE_FILE))(
     'generates the F2 pagination parity report',
     async () => {

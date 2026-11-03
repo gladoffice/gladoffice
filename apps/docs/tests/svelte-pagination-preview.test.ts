@@ -73,7 +73,6 @@ async function setup(extra: Partial<PreviewProps> = {}) {
     canvasTop: 0,
     sections: [],
     hfParts: {},
-    colFlow: null,
     colMode: 'none' as const,
     hf: {
       header: null,
@@ -135,7 +134,7 @@ it('Docs Svelte preview snapshots its own editor and restores zoom and measureme
       sectBreaks: new Set<number>(),
     }
   })
-  const ui = await setup({ source: pm, colMode: 'uniform' })
+  const ui = await setup({ source: pm, colMode: 'mixed' })
   expect(ui.clear).toHaveBeenCalledOnce()
   expect(pm.innerHTML).toBe(before)
   expect(pm.closest<HTMLElement>('.doc-zoom')!.style.zoom).toBe('1.5')
@@ -260,7 +259,7 @@ it('Docs Svelte preview preserves mixed paper sizes section numbering and pendin
 })
 
 it('Docs Svelte preview restores an existing measurement state after a failed snapshot', async () => {
-  const ui = await setup({ colMode: 'uniform' })
+  const ui = await setup({ colMode: 'mixed' })
   ui.pm.classList.add('measuring-columns')
   vi.mocked(measureBlocks).mockImplementationOnce(() => {
     throw new Error('Measurement failed')
@@ -297,8 +296,7 @@ it('Docs Svelte preview preserves columns repeated headers notes watermarks and 
     [{ top: 50, bottom: 66, left: 10, right: 50, width: 40, height: 16 }] as unknown as DOMRectList
   const ui = await setup({
     source: pm,
-    colFlow: { cols: 2, colWidthPx: 200, gapPx: 20 },
-    colMode: 'uniform',
+    colMode: 'mixed',
     watermark: 'Draft',
     watermarkDirty: true,
     comments: [

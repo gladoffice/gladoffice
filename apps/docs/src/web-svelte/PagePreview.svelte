@@ -78,7 +78,6 @@
     mirrorMargins = false,
     delSectBreaks,
     hfParts,
-    colFlow,
     colMode,
     hf,
     watermark,
@@ -127,10 +126,9 @@
   /** Settings of the page's section (single-section documents fall back to the canvas geometry) */
   const settingsOf = (slice: PageSlice): SectionSettings =>
     secs[Math.min(slice.section, secs.length - 1)]?.settings ?? section
-  /** Clone wrap width = the section's measurement width (columned canvas = column width);
-   *  differing-width sections wrap at their own content width (per-block width decorations ride the clone) */
+  /** Clone wrap width = the section's content width (per-block column and
+   *  section width decorations ride the clone) */
   const wrapWOf = (sectionIdx: number): number =>
-    colFlow?.colWidthPx ??
     sectionPageBox(secs[Math.min(sectionIdx, Math.max(secs.length - 1, 0))]?.settings ?? section)
       .contentWidth
 
@@ -143,7 +141,6 @@
       mirrorMargins,
       delSectBreaks,
       hfParts,
-      colFlow,
       colMode,
       hf,
       watermark,
@@ -496,7 +493,7 @@
                 {@const rSec = secs[Math.min(region.section, secs.length - 1)]}
                 {@const rg = rSec
                   ? sectionColGeom(rSec)
-                  : (colFlow ?? { cols: 1, colWidthPx: canvasContentW, gapPx: 0 })}
+                  : { cols: 1, colWidthPx: canvasContentW, gapPx: 0 }}
                 {@const extent =
                   ri + 1 < slice.regions!.length
                     ? slice.regions![ri + 1].top - region.top

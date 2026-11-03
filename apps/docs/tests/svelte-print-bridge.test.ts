@@ -32,7 +32,6 @@ it('Docs native preview keeps printable pages as direct editor children across u
     canvasTop: 0,
     sections: [],
     hfParts: {},
-    colFlow: null,
     colMode: 'none',
     hf: {
       header: null,

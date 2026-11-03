@@ -34,10 +34,8 @@ export type PreviewProps = {
   delSectBreaks?: Set<number>
   /** rId → header/footer parts (multi-section picks by each section's references) */
   hfParts: Record<string, HfPartInfo>
-  /** Canvas column-flow geometry (non-null when the canvas column CSS is active): shared by the measuring state / clone wrap width */
-  colFlow: { cols: number; colWidthPx: number; gapPx: number } | null
-  /** canvas column mode: 'uniform' = whole-page CSS multicol, 'mixed' = per-block layout decorations */
-  colMode: 'none' | 'uniform' | 'mixed'
+  /** canvas column mode: 'mixed' = per-block column layout decorations */
+  colMode: 'none' | 'mixed'
   hf: HfSet
   watermark: string | null
   /** unsaved Design → Watermark edit: draw `watermark` as the ghost text and hide the parsed WordArt shape */

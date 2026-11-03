@@ -74,7 +74,6 @@ export function snapshotPreview(props: PreviewProps) {
     sections,
     delSectBreaks,
     hfParts,
-    colFlow,
     colMode,
     hf,
     blockMetaOf,
@@ -102,8 +101,8 @@ export function snapshotPreview(props: PreviewProps) {
   const savedZoom = zoomHost?.style.zoom ?? ''
   if (zoomHost) zoomHost.style.zoom = '1'
   const factor = 1
-  // switch the columned canvas to the single-flow measuring state (uniform: CSS columns
-  // off, width = column width; mixed: block translates off), matching engine column-flow
+  // switch the columned canvas to the single-flow measuring state (block translates
+  // off), matching engine column-flow
   // coordinates. vAlign documents carry the same visual translates on the canvas
   // (vAlignShiftSpecs) and the preview applies its own vOffset, so they must be
   // neutralized here too or the shifted rects double-apply.
@@ -274,7 +273,6 @@ export function snapshotPreview(props: PreviewProps) {
             contentHeight: contentH,
             forceBreak: false,
             ...(firstContentH !== undefined ? { firstContentHeight: firstContentH } : {}),
-            ...(colFlow ? { cols: colFlow.cols } : {}),
           },
         ],
         flowH,

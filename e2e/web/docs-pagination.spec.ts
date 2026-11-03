@@ -264,3 +264,61 @@ test('a page-anchored top-and-bottom card over the body keeps its page Y and the
   const below = lines.filter((l) => l.top >= c.bottom - 1).map((l) => l.top)
   expect(Math.min(...below) - c.bottom).toBeLessThan(40)
 })
+
+test('a two-column document fills column 1 then column 2 on every page, and column 1 continues on the next page', async ({
+  page,
+}) => {
+  await fallbackFileApis(page)
+  await page.goto('/')
+  // one section, two equal columns, enough one-line paragraphs for two pages
+  const lines = Array.from(
+    { length: 100 },
+    (_, i) => `<w:p><w:r><w:t>Line ${i + 1}</w:t></w:r></w:p>`,
+  )
+  const bytes = await buildDocx({
+    bodyXml: lines.join(''),
+    sectPrExtra: '<w:cols w:num="2" w:space="720"/>',
+  })
+  await dropFile(
+    page,
+    'TwoColumns.docx',
+    Buffer.from(bytes),
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  )
+  const frame = await editor(page, 'docs')
+  await expect(frame.locator('.status-page')).toHaveText(/Page \d+ of 2/)
+  const content = frame.locator('.editor-scroll .tiptap').first()
+  const gap = content.locator('.page-gap:not(.page-gap-carry)')
+  await expect(gap).toHaveCount(1)
+  await expect
+    .poll(async () => {
+      // the grey band between the papers: the gap's ::before
+      const g = await gap.evaluate((el) => {
+        const r = el.getBoundingClientRect()
+        const band = getComputedStyle(el, '::before')
+        const y = r.y + parseFloat(band.top)
+        return { y, height: r.bottom - parseFloat(band.bottom) - y }
+      })
+      const boxes = await content
+        .locator(':scope > p')
+        .evaluateAll((ps) => ps.map((p) => p.getBoundingClientRect().toJSON() as DOMRect))
+      const left = boxes[0].x
+      // no paragraph runs across the gap between the papers (column 1 once did)
+      const crossing = boxes.filter((b) => b.y < g.y + g.height && b.y + b.height > g.y).length
+      // reading order per paper: column 1 down, then column 2 down
+      const page1 = boxes.filter((b) => b.y + b.height <= g.y)
+      const page2 = boxes.filter((b) => b.y >= g.y + g.height)
+      const order = (ps: DOMRect[]) =>
+        ps
+          .map((b) => (Math.abs(b.x - left) < 2 ? 1 : 2))
+          .join('')
+          .replace(/(.)\1*/g, '$1')
+      return {
+        crossing,
+        page1: order(page1),
+        page2: order(page2),
+        first2: page2[0] ? Math.round(page2[0].x - left) : null,
+      }
+    })
+    .toEqual({ crossing: 0, page1: '12', page2: '12', first2: 0 })
+})
