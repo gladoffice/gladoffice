@@ -355,6 +355,32 @@ Word, Excel and PowerPoint after one save in GladOffice, without their repair pr
   (`apps/sheets/tests/web-bridge.test.ts`) and the rule tests in
   `packages/ooxml-repair/tests/repair.test.ts`.
 
+### Office test corpora
+
+Owner decision, 2026-11-03: three committed corpora of generated Office files, one
+feature area per file, test the open and save paths in the normal test suites:
+`fixtures/docs` (32 docx), `fixtures/sheets` (30 xlsx) and `fixtures/slides` (12 pptx).
+Each folder's README lists what every file tests, how it was generated (the generator
+scripts are not committed), what was verified in Office, and where GladOffice differs from
+LibreOffice so that Word, Excel or PowerPoint should decide. The pagination corpus stays
+in `apps/docs/tests/pagination-corpus`.
+
+- Docs (`apps/docs/tests/office-compat-save.test.ts`, with the pagination corpus):
+  `<file> opens and saves through the Docs editor` (`loadFile` → `buildDocBytes`) and
+  `a saved <file> passes the Office schema check`. Docs promises no byte-identical
+  package for an unedited save (only untouched parts), so none is tested here.
+- Sheets (`apps/sheets/tests/office-fixtures.test.ts`, the real WebAssembly engine in a
+  Node worker, the bridge's `workbookMetadata`, the browser save plan):
+  `opens through the Sheets bridge and saves unedited with every part kept` (only a
+  recalculation on load may be asked for) and `a saved workbook with one cell changed
+passes the Office schema check` (after the Office compatibility repair).
+- PowerPoint (`packages/pptx-artboard/tests/office-fixtures.test.ts`):
+  `imports and saves unedited onto the original with every part unchanged`,
+  `a deck saved after every element moves by 1 px passes the Office schema check` and
+  `the deck exported as a new pptx passes the Office schema check`, each after the
+  Office compatibility repair.
+- Schema checks skip without `xmllint`, like the others.
+
 ## Build and hosting
 
 - **Development watcher.** Template documents, pictures, translation sources and generated
