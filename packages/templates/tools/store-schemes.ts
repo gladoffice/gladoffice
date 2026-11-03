@@ -14,6 +14,11 @@ import { SCHEME_CATEGORIES, sameScheme, storedScheme, withScheme } from './schem
 const DIR = join(import.meta.dir, '..', 'templates')
 const args = process.argv.slice(2)
 const check = args.includes('--check')
+const unknown = args.filter((a) => a.startsWith('--') && a !== '--check')
+if (unknown.length) {
+  console.error(`unknown option ${unknown.join(' ')}; usage: bun tools/store-schemes.ts [--check] [ids...]`)
+  process.exit(2)
+}
 const only = args
   .filter((a) => !a.startsWith('--'))
   .map((a) =>
