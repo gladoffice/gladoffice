@@ -779,6 +779,12 @@ export function structureOf() {
       !!n.querySelector(':scope > div > svg, :scope > svg')
     )
   }
+  /** the links in `n`, itself included */
+  const linksIn = (n) => [...(n.matches(LINK) ? [n] : []), ...n.querySelectorAll(LINK)]
+  /** where the links in `n` lead */
+  const places = (n) => new Set(linksIn(n).map((a) => a.href ?? a.getAttribute('data-href')))
+  /** the width of the page (an app screen's artboard, else the window) */
+  const pageW = (n) => n.closest('[data-artboard-page]')?.getBoundingClientRect().width || innerWidth
   links.forEach((l, i) => {
     l.setAttribute('data-qa-l', String(i))
     if (!l.getAttribute('data-el-id')) return
@@ -802,8 +808,10 @@ export function structureOf() {
           break
         }
       }
-    // a button's size, not a section's or a card's
-    if (v && inside(v) && v.h <= 140 && v.w <= 720 && area(lb) < 0.6 * area(v))
+    // a button's size, not a section's or a card's; a bar holding other links (a tab bar, a
+    // header) or as wide as the page is no link's button
+    const bar = linksIn(p).some((o) => o !== l && !l.contains(o) && !o.contains(l)) || v?.w >= 0.9 * pageW(p)
+    if (v && !bar && inside(v) && v.h <= 140 && v.w <= 720 && area(lb) < 0.6 * area(v))
       out.push({ kind: 'link-smaller-than-button', id, share: Math.round((area(lb) / area(v)) * 100) / 100, box: v })
   })
 
@@ -821,7 +829,17 @@ export function structureOf() {
         if (link) {
           // a card's stretched link answers for the whole card
           const scope = link.classList.contains('gl-stretch') ? link.closest('[data-gl-card]') : link
-          if (moved.some((m) => !scope.contains(m))) why = 'moves-outside-link'
+          // a row or card moved as a whole by its one link's hover is fine, and so is a part
+          // of a frame with one destination whose hover the export moved onto that link
+          const frame = (m) => {
+            let a = m.parentElement
+            while (a && !a.contains(link)) a = a.parentElement
+            return a && a !== document.body && !a.matches('[data-artboard-page]') ? a : null
+          }
+          const own = (m) =>
+            (m.contains(link) && places(m).size === 1) ||
+            (link.getAttribute('data-el-id') !== s.id && places(frame(m) ?? document.body).size === 1)
+          if (moved.some((m) => !scope.contains(m) && !own(m))) why = 'moves-outside-link'
         } else {
           const nb = box(n)
           const near = links.find((l) => {
@@ -904,21 +922,43 @@ export function structureOf() {
 
   // a card (a frame of a picture and texts, a card's size) whose links all lead to one place
   // that answers on less than 60 % of it
-  for (const c of document.querySelectorAll('[data-el-type="group"]')) {
-    if (c.closest(LINK) || c.closest('.al-cta-bar,.al-menu,.al-acc') || !shown(c)) continue
+  // a button: a link painted, holding its painted plate, or set alone on a button-sized plate
+  const button = (a) => {
+    if (paints(a)) return true
+    const ab = box(a)
+    const plate = (n) => {
+      const nb = box(n)
+      return paints(n) && nb.h <= 140 && nb.w <= 720 && overlap(nb, ab) >= 0.8 * Math.min(area(nb), area(ab))
+    }
+    if ([...a.querySelectorAll('[data-el-id]')].some(plate)) return true
+    const p = a.parentElement?.closest('[data-el-id]')
+    return !!p && plate(p) && linksIn(p).length === 1
+  }
+  const pictured = (g) => [...g.querySelectorAll('[data-el-type="image"]')].some((p) => shown(p) && box(p).h >= 80)
+  /** a frame of a card's size with a picture and texts whose text links all lead to one place */
+  const card = (c) => {
+    if (c.closest(LINK) || c.closest('.al-cta-bar,.al-menu,.al-acc') || !shown(c)) return null
     const cb = box(c)
-    if (cb.w > 720 || cb.h > 900 || cb.w < 80 || cb.h < 80) continue
-    const pics = [...c.querySelectorAll('[data-el-type="image"]')].filter((p) => shown(p) && box(p).h >= 80)
-    if (!pics.length || !c.querySelector('[data-el-type="text"]')) continue
-    const dest = [...c.querySelectorAll('a[href]')].filter((a) => !a.hasAttribute('data-run') && !paints(a) && shown(a))
-    if (!dest.length || new Set(dest.map((a) => a.href)).size !== 1) continue
+    if (cb.w > 720 || cb.h > 900 || cb.w < 80 || cb.h < 80) return null
+    if (!pictured(c) || !c.querySelector('[data-el-type="text"]')) return null
+    // buttons left out: a section with only a call to action is no card
+    const dest = [...c.querySelectorAll('a[href]')].filter((a) => !a.hasAttribute('data-run') && shown(a) && !button(a))
+    if (!dest.length || new Set(dest.map((a) => a.href)).size !== 1) return null
+    // a frame holding several cards (each with its picture and link) is a collection
+    if (c.querySelector('[data-gl-card]')) return null
+    const both = (g) => pictured(g) && !!g.querySelector('a[href]')
+    const groups = [...c.querySelectorAll('[data-el-type="group"]')].filter(both)
+    const least = groups.filter((g) => !groups.some((o) => o !== g && g.contains(o)))
+    if (least.length > 1) return null
+    return dest
+  }
+  for (const c of document.querySelectorAll('[data-el-type="group"]')) {
+    const dest = card(c)
+    if (!dest) continue
     // only the outermost such frame
     const outer = c.parentElement?.closest('[data-el-type="group"]')
-    if (outer && !outer.closest(LINK)) {
-      const od = [...outer.querySelectorAll('a[href]')].filter((a) => !a.hasAttribute('data-run') && !paints(a) && shown(a))
-      const ob = box(outer)
-      if (ob.w <= 720 && ob.h <= 900 && od.length && new Set(od.map((a) => a.href)).size === 1) continue
-    }
+    if (outer && card(outer)) continue
+    const cb = box(c)
     c.scrollIntoView({ block: 'center' })
     const href = dest[0].href
     let hit = 0

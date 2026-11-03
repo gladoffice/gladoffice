@@ -336,10 +336,13 @@ opens every page in headless Chromium:
   boxes and links): `svg-simple-shape` (an element's SVG that draws only a rectangle, a
   rounded rectangle, a circle or ellipse, or one straight line, solid: CSS draws it);
   `link-smaller-than-button` (a link whose box is under 60 % of the button drawn around it:
-  its parent element painted as a button, or a sibling shape covering that parent);
+  its parent element painted as a button, or a sibling shape covering that parent; a parent
+  holding other links, a tab bar or a header, or as wide as the page is no button);
   `hover-off-link` (a hover effect of the page's timeline that listens on an element outside
   every link while that element holds a link or half its box is a link's, or that moves
-  something outside the link it listens on); `nested-interactive` (a link, button or
+  something outside the link it listens on; a row or card moved as a whole by its one link,
+  and a part of a frame with one destination whose hover the export moved onto that link,
+  pass, owner decision 2026-11-03); `nested-interactive` (a link, button or
   `[role=link]`/`[tabindex]` element inside another); `link-without-hover` (a link, a run link
   inside a text included, whose own and descendants' computed style, pseudo-elements and the parts its hover moves are the same
   with the pointer on it as at rest); `button-label-off-centre` (a painted link or button up
@@ -347,7 +350,9 @@ opens every page in headless Chromium:
   down, or across when the text is centred); `button-without-link` (a `<button>` the export
   wrote for a button with no link: listed, not counted); `card-partly-linked` (a frame of a
   card's size with a picture and texts whose links all lead to one place, and that place
-  answers on less than 60 % of the card: sampled on a 10 × 10 grid).
+  answers on less than 60 % of the card: sampled on a 10 × 10 grid; button links do not
+  count, so a section whose only link is its call to action is no card, and a frame holding
+  several cards, each with its picture and link, is a collection, its cards judged one by one).
 - **Idle motion** (1280 px light, full motion; owner decision, 2026-11-02): the page is
   scrolled through and back, entrances get up to 8 s to run out, then every element's box,
   transform and opacity are sampled six times over 3 s; `idle-motion` lists what still moves

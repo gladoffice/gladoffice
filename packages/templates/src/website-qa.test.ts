@@ -225,6 +225,51 @@ describe('website QA scan', () => {
       expect(kinds(f, 'card-partly-linked')).toEqual(['title-only'])
     }, 120_000)
 
+    it('takes no tab bar or page-wide header for a button of its links', async () => {
+      const tab = (id: string) =>
+        `<a data-el-id="${id}" data-el-type="text" href="#${id}" style="display:block;width:80px;padding:20px 0;color:#fff;text-align:center">${id}</a>`
+      const url = page(
+        'bars',
+        'a:hover{text-decoration:underline}',
+        `<section><div data-el-id="tabs" data-el-type="group" style="display:flex;justify-content:space-around;width:480px;height:64px;background:#123">${tab('home')}${tab('shop')}${tab('saved')}${tab('me')}</div>` +
+          '<div data-el-id="header" data-el-type="group" style="height:88px;background:#123"><a data-el-id="brand" data-el-type="text" href="#top" style="display:inline-block;color:#fff">Brand</a></div></section>',
+      )
+      const f = await structureFindings(browser, url)
+      expect(kinds(f, 'link-smaller-than-button')).toEqual([])
+    }, 120_000)
+
+    it('takes no section with a call-to-action button or frame of several cards for a partly linked card', async () => {
+      const pic = (id: string) => `<div data-el-type="image" data-el-id="${id}" style="width:200px;height:200px;background:#a96"></div>`
+      const card = (id: string) =>
+        `<div data-el-id="${id}" data-el-type="group" style="width:220px">${pic(`${id}-pic`)}<a data-el-id="${id}-name" data-el-type="text" href="#shop" style="color:#111">Tea towel</a></div>`
+      const url = page(
+        'sections',
+        '',
+        // a screen's content: picture, text and one button (the link holds its painted plate)
+        `<section><div data-el-id="content" data-el-type="group" style="width:480px">${pic('hero')}<div data-el-type="text" data-el-id="lede">Fresh boxes every week</div>` +
+          '<a data-el-id="cta" data-el-type="group" href="#box" style="display:block;position:relative;width:340px;height:52px"><div data-el-id="cta-plate" data-el-type="shape" style="position:absolute;inset:0;background:#2a6"></div><div data-el-type="text" data-el-id="cta-label" style="position:relative">Open the box</div></a></div>' +
+          // a collection: two cards, each answering on its title only (both found, the frame not)
+          `<div data-el-id="shelf" data-el-type="group" style="display:flex;gap:20px;width:480px">${card('one')}${card('two')}</div></section>`,
+      )
+      const f = await structureFindings(browser, url)
+      expect(kinds(f, 'card-partly-linked').sort()).toEqual(['one', 'two'])
+    }, 120_000)
+
+    it('passes a row or a frame part moved by its one link\'s hover, not one in a frame of several links', async () => {
+      const band = (id: string, ground: string, inner: string) =>
+        `<div data-el-id="${id}" data-el-type="group" style="position:relative;height:120px"><div data-el-id="${ground}" data-el-type="shape" style="position:absolute;left:0;right:0;top:60px;height:60px;background:#123"></div>${inner}</div>`
+      const url = page(
+        'rows',
+        'a:hover{text-decoration:underline}',
+        '<section><div data-el-id="row" data-el-type="group" style="width:1200px;height:90px;display:flex;gap:20px"><div data-el-type="image" data-el-id="row-pic" style="width:90px;height:90px;background:#a96"></div><div data-el-type="text" data-el-id="row-t">Hill tomatoes</div><a data-el-id="view" data-el-type="text" href="#box">View box</a></div>' +
+          band('band', 'ground', '<a data-el-id="brand" data-el-type="text" href="#top">Brand</a>') +
+          band('band2', 'ground2', '<a data-el-id="logo" data-el-type="text" href="#top">Logo</a> <a data-el-id="shop" data-el-type="text" href="#shop">Shop</a>') +
+          '</section><script>var TIMELINE={auto:[],clicks:[],hover:[{id:"row",effect:"hover-lift",duration:200,delay:0,kind:"hover",on:["view"]},{id:"ground",effect:"tap-press",duration:120,delay:0,kind:"hover",on:["brand"]},{id:"ground2",effect:"tap-press",duration:120,delay:0,kind:"hover",on:["logo"]}]}</script>',
+      )
+      const f = await structureFindings(browser, url)
+      expect(kinds(f, 'hover-off-link')).toEqual(['ground2'])
+    }, 120_000)
+
     it('finds a section picture that fades to the page, not one with its section colour behind', async () => {
       const fade = (id: string) =>
         `{id:"${id}",effect:"scroll-fade",duration:1000,delay:0,kind:"scroll",kf:[{o:0,opacity:1},{o:1,opacity:0.2}]}`
