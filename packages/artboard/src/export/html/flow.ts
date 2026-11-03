@@ -511,6 +511,10 @@ export function flowMarkup(
     if (opts.app || !sec || !sec.autoLayout || !page.elements.includes(sec) || !src || !covers(el) || phoneHidden(el)) return []
     if (!effectiveElement(el, 'phone').layout?.absolute || el.mask || el.stretch || el.recolor || el.flipH || el.flipV) return []
     if ((el.radius !== 0 && el.radius !== undefined) || (el.opacity ?? 1) < 0.95) return []
+    // a section that holds the site's menu keeps it at the top: no band above it
+    const menu = (els: CanvasElement[]): boolean =>
+      els.some((c) => c.role === 'nav' || !!overrideAt(c.responsive, 'phone').collapse || (c.type === 'group' && menu(c.children)))
+    if (sec.role === 'nav' || menu(sec.children)) return []
     const at = sec.children.indexOf(el)
     if (!sec.children.some((c) => c !== el && !c.layout?.absolute && !phoneHidden(c))) return []
     const r = Math.min(0.75, Math.max(0.5, el.height / el.width))

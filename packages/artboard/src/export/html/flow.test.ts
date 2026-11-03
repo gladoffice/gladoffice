@@ -113,6 +113,14 @@ describe('flow export (docs/spec/auto-layout.md, CSS export)', () => {
     expect(html.slice(0, html.indexOf('@media (max-width:639.98px){'))).not.toContain('::before{content:""')
   })
 
+  it('a section picture under the menu stays the ground on a phone', () => {
+    const fullBleed = { absolute: true, constraints: { h: 'left-right', v: 'top-bottom' } } as const
+    const photo = { ...createImage({ src: 'photo.webp', id: 'photo', x: 0, y: 0, width: 1440, height: 760 }), layout: fullBleed }
+    const nav = setOverride(group('nav', [createText({ id: 'home', text: 'Home', link: { kind: 'url', url: '#' } } as never)], { autoLayout: al() }), 'phone', { collapse: true })
+    const hero = group('hero', [photo, nav], { height: 760, autoLayout: al({ direction: 'column' }), layout: { width: 'fill', height: 'hug' } })
+    expect(page(site([hero]))).not.toContain('[data-el-id="photo"]{bottom:auto')
+  })
+
   it('breakpoint overrides become media rules', () => {
     const row = setOverride(group('row', [createShape({ id: 'a' })], { autoLayout: al() }), 'phone', {
       autoLayout: { direction: 'column' },

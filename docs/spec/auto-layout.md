@@ -561,14 +561,15 @@ aspect-ratio:W/H; min-height:0` (the ratio alone sets the height: without the ze
     inside it as `calc(N * var(--u))` with `--u: calc(100cqw / storedWidth)` (the
     prototype's unit rewrite);
   - ground pictures `object-fit: cover`. On a phone (websites) a page section's picture
-    ground under its text (opaque, uncut, shown there, with content in flow) is a band at
+    ground under its text (opaque, uncut, shown there, with content in flow, not holding the
+    menu) is a band at
     the top in its design proportions (`aspect-ratio`, between half and three quarters of
     its width high), the section's content starts under it (`padding-top` plus that share
     of the width), and under the content the same picture with the same crop stays the
     ground (`.al-in::before`, `background: url() cropX% cropY% / cover`, the picture's
     filter; grounds behind the picture hidden). The stacked text covered nearly the whole
     picture before (2026-11-03, QA scan 3: 358 pictures in 326 websites). Acceptance
-    (`flow.test.ts`): `a section picture under its text shows whole above the text on a phone`.
+    (`flow.test.ts`): `a section picture under its text shows whole above the text on a phone`, `a section picture under the menu stays the ground on a phone`.
 - **Units**: spacing (gap, padding, margin) is `calc(N * var(--s))`, with
   `--s: clamp(0.7px, calc(100vw / designWidth), 1px)` on desktop and `1px` below; a text's
   sizes are `calc(N * var(--fu))`, with `--fu: clamp(floor/size px, calc(100vw /
