@@ -672,10 +672,15 @@ export function structureOf() {
     if (tag !== 'path') return null
     const letters = (s.getAttribute('d') || '').replace(/[^a-z]/gi, '').toUpperCase()
     if (/^M[HVZ]{1,4}$/.test(letters) && letters.length >= 4) return 'rect'
-    if (/^M(L|H|V)$/.test(letters)) return 'line'
+    const nums = (s.getAttribute('d') || '').match(/-?[\d.]+(?:e-?\d+)?/gi)?.map(Number) ?? []
+    // a level or upright line (a slanted one needs SVG)
+    if (/^M(H|V)$/.test(letters) || (letters === 'ML' && (nums[0] === nums[2] || nums[1] === nums[3])))
+      return 'line'
     if (letters === 'MHQVQHQVQZ') return 'rounded-rect'
     if (letters === 'MHAHAZ' || letters === 'MAVAZ') return 'pill'
-    if (/^MA{1,2}Z$/.test(letters)) return 'circle'
+    // arcs of one radius only (a crescent's two radii need SVG)
+    const arcs = [...(s.getAttribute('d') || '').matchAll(/A\s*(-?[\d.]+)[\s,]+(-?[\d.]+)/gi)].map((m) => `${m[1]},${m[2]}`)
+    if (/^MA{1,2}Z$/.test(letters) && new Set(arcs).size === 1) return 'circle'
     return null
   }
   const seenSvg = new Set()

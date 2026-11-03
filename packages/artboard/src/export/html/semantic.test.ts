@@ -82,6 +82,18 @@ describe('semantic boxes and links', () => {
     expect(el('dash')!.querySelector('svg')).not.toBeNull()
   })
 
+  it('a semicircle, a circle drawn as its own path and an unstroked hand-drawn box are CSS', () => {
+    const half = createShape({ id: 'half', shapeId: 'semicircle', fill: '#53615b', width: 18, height: 18 })
+    const ring = createShape({ id: 'ring', shapeId: 'circle', fill: 'transparent', stroke: '#ff2e88', strokeWidth: 3, path: 'M50 0 A50 50 0 1 1 50 100 A50 50 0 1 1 50 0 Z' } as never)
+    const paper = createShape({ id: 'paper', shapeId: 'rect', fill: '#f7f4ec', strokeWidth: 0, strokeKind: 'hand-drawn' } as never)
+    const moon = createShape({ id: 'moon', shapeId: 'crescent', fill: '#e9a87c' })
+    const { el } = exported(site([half, ring, paper, moon]))
+    for (const id of ['half', 'ring', 'paper']) expect(el(id)!.querySelector('svg'), id).toBeNull()
+    expect(el('half')!.querySelector<HTMLElement>(':scope > div')!.style.borderRadius).toBe('50% 50% 0 0 / 100% 100% 0 0')
+    expect(el('ring')!.querySelector<HTMLElement>(':scope > div')!.style.borderRadius).toBe('50%')
+    expect(el('moon')!.querySelector('svg')).not.toBeNull()
+  })
+
   it('a straight line exports as a div where the canvas draws it', () => {
     const rule = createLine({ id: 'rule', width: 400, height: 2, strokeWidth: 4, stroke: '#f2ba66' })
     const { el } = exported(site([rule]))

@@ -31,12 +31,22 @@ const isNone = (c: unknown) => typeof c !== 'string' || /^(transparent|none)$/i.
  * its handle sets (`roundedRectRadius`).
  */
 function plainRadius(s: ShapeElement): string | null {
-  if (s.path) return null
+  // a path that is the box's own ellipse draws what a circle does
+  if (s.path) return FULL_ELLIPSE.test(s.path.trim()) && !s.adjust ? '50%' : null
   // round corners in px whatever the box's proportions (its handle moved or not)
   if (s.shapeId === 'rounded-rect') return `${r2(roundedRectRadius(s.width, s.height, s))}px`
   if (s.adjust) return null
+  // a semicircle is the box's upper half-ellipse, its flat side at the bottom (shapes.ts)
+  if (s.shapeId === 'semicircle') return s.flipV ? '0 0 50% 50% / 0 0 100% 100%' : '50% 50% 0 0 / 100% 100% 0 0'
   return ({ rect: '', pill: '9999px', circle: '50%' } as Record<string, string>)[s.shapeId] ?? null
 }
+
+/** two half arcs from the top middle to the bottom middle and back: the box's ellipse */
+const SEP = String.raw`\s*[ ,]\s*`
+const FULL_ELLIPSE = new RegExp(
+  String.raw`^M\s*50${SEP}0\s*A\s*50${SEP}50${SEP}0${SEP}1${SEP}([01])${SEP}50${SEP}100\s*A\s*50${SEP}50${SEP}0${SEP}1${SEP}\1${SEP}50${SEP}0\s*Z$`,
+  'i',
+)
 
 /**
  * A gradient as CSS over a `w` × `h` box, as the canvas draws it: the SVG gradient is set in
@@ -70,7 +80,9 @@ export function gradientCss(f: GradientFill, w: number, h: number): string {
 function plainLook(s: ShapeElement, tiles = false, alpha = 1): Decls | null {
   const radius = plainRadius(s)
   if (radius === null) return null
-  if (s.fillPattern || s.bevel || s.strokeKind || s.strokeCompound || s.strokeGradient) return null
+  if (s.fillPattern || s.bevel) return null
+  // how a stroke is drawn matters only when there is one
+  if (s.strokeWidth > 0 && (s.strokeKind || s.strokeCompound || s.strokeGradient)) return null
   if (s.strokeWidth > 0 && strokeDash(s)) return null
   if (s.shadow && !isPlainShadow(s.shadow)) return null
   if (shaderLook(s)) return null
