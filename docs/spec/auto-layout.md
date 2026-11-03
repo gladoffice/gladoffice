@@ -597,7 +597,10 @@ designWidth), 1px)` for desktop display type and `breakpointSize/size px` below.
   44 px tall (`:where(a.artboard-el, [data-href])`, weaker than any element's own rule, so a
   link hidden on a phone stays hidden; a button that is one link, a layout frame, is at least
   44 px tall through its content box, `a.artboard-el>.al-in`, so its label needs no height of
-  its own and a taller design stays as tall); a designed `minHeight` shrinks with the desktop
+  its own and a taller design stays as tall); a link narrower than 44 px, and a link on a run
+  of text, gets a hit area of at least 44 × 44 px (45, so rounding never leaves it short) around it without moving the layout (an `::after` under
+  its content; a text holding links lets taps through everywhere but on its links, so a
+  neighbour's hit area never takes a tap on a link's own letters; QA scan 3, E7); a designed `minHeight` shrinks with the desktop
   range's spacing (no empty bands at 1024); a fixed-width text in a row may shrink to its
   longest word before the row overflows (`flex: 0 1 auto; min-width: min-content`); text
   paints above the art it was set on (`z-index: 1`).

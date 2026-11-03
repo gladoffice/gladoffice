@@ -3492,6 +3492,10 @@ replaces, and only colours switch.
   So a pale grey on a dark page becomes a dark grey on the light one, a border keeps its
   place between ground and text, a translucent dark tint becomes a light tint, and a
   gradient's stops, shadows, nav-state accents and hover fills move with everything else.
+  A hover fill's colour is paired apart from the element's ink (as a fill, written even when
+  it stays), so a label whose hover is its own colour keeps the readable hover of 9.32 in the
+  other scheme; the fill a button draws for its label (`data-for`) takes the label's pairs,
+  not the button ground's (QA scan 3, E4).
   A shadow's colour moves only where it darkens (a shadow stays a shadow); the page's own
   colour is a role's or stays. A role's colour where it stands for no role stays itself. A
   gradient whose stops were all light (or all dark) and would come out split, because some
@@ -4806,7 +4810,8 @@ pins' scroll length in CSS`, `the runtime reads the scale back from the laid-out
     web writes buttons and cards. SVG is kept for what CSS cannot draw as well.
     - **Plain shapes are CSS.** A shape whose outline CSS draws as the canvas does — a
       rectangle, a rounded rectangle (round corners in px, `roundedRectRadius`: 12 % of its shorter side, or what its handle sets; never stretched with the box), a pill, a
-      circle or ellipse — with a solid colour, a linear or radial gradient (its direction and
+      circle or ellipse (also one written as the box's own two half arcs), a semicircle (the
+      box's upper half-ellipse, flipped when the shape is) — with a solid colour, a linear or radial gradient (its direction and
       length as the canvas stretches it over the box) or a tiled texture, a solid border of any
       width and a plain outer shadow, is a `div` with `background`, `border-radius` and
       `box-shadow`: the border is a ring of two box shadows centred on the outline, as the
@@ -4815,8 +4820,9 @@ pins' scroll length in CSS`, `the runtime reads the scale back from the laid-out
       inside it. A straight line (at any angle: its element turns it), solid, with plain ends
       and no arrowheads, is a `div` of the line's colour placed where the canvas draws the
       stroke.
-      **Kept as SVG:** freeform and preset outlines (stars, blobs, tickets, arrows…), dashed or
-      dotted, hand-drawn, compound or gradient borders, bevels, patterns, inner and
+      **Kept as SVG:** freeform and preset outlines (stars, blobs, tickets, arrows, crescents…), dashed or
+      dotted, hand-drawn, compound or gradient borders (a border of no width is no border:
+      its kind does not matter), bevels, patterns, inner and
       perspective shadows, a stretched picture fill, a shape or line that morphs or draws on
       (its stroke is what moves), arrowheads, connectors, and every picture cut to a shape.
     - **A frame draws its own ground.** A layout frame whose ground (`groundOf`) is such a

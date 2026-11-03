@@ -49,6 +49,13 @@ img[src=""]{visibility:hidden}
 @media (max-width:639.98px){
 :where(a.artboard-el,button.artboard-el,[data-href]){min-height:44px;display:flex!important;flex-direction:column;justify-content:center}
 :is(a,button).artboard-el>.al-in{min-height:44px}
+:is(a.artboard-el,button.artboard-el,.artboard-text a[href]):not(.gl-stretch,.gl-thru)::after{content:"";position:absolute;inset:min(0px,calc(50% - 22.5px));z-index:-1}
+:where(a.artboard-el,button.artboard-el){position:relative}
+:is(a,button).artboard-el:not(.gl-stretch,.gl-thru){isolation:isolate}
+.artboard-text a[href]{position:relative}
+.artboard-text:has(a[href]){isolation:isolate}
+:is(.artboard-text:has(a[href]),.artboard-text:has(a[href]) *){pointer-events:none}
+:is(.artboard-text a[href],.artboard-text a[href] *){pointer-events:auto}
 }
 @media (max-width:639.98px){
 .al-cta-bar{display:block;position:sticky;bottom:0;z-index:15;padding:12px 20px calc(12px + env(safe-area-inset-bottom, 0px));background:var(--menu-bg,#fff);box-shadow:0 -8px 24px -16px rgba(0,0,0,.35);align-self:stretch;margin-top:auto}

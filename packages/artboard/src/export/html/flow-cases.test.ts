@@ -60,6 +60,15 @@ describe('flow export, visibility', () => {
     expect(FLOW_CSS).toContain(':where(a.artboard-el,button.artboard-el,[data-href]){min-height:44px;display:flex!important')
   })
 
+  it('a narrow link and a link on a run of text get a 44 px hit area on a phone, the layout unmoved', () => {
+    const phone = FLOW_CSS.slice(FLOW_CSS.indexOf('@media (max-width:639.98px){'))
+    // an out-of-flow pseudo-element at least 44 px each way, centred on the link, under its content
+    expect(phone).toMatch(/\.artboard-text a\[href\]\):not\(\.gl-stretch,\.gl-thru\)::after\{content:"";position:absolute;inset:min\(0px,calc\(50% - 22.5px\)\);z-index:-1\}/)
+    // the text around the links lets taps through to the hit areas, its links keep theirs
+    expect(phone).toContain(':is(.artboard-text:has(a[href]),.artboard-text:has(a[href]) *){pointer-events:none}')
+    expect(phone).toContain(':is(.artboard-text a[href],.artboard-text a[href] *){pointer-events:auto}')
+  })
+
   it('an element hidden on desktop and shown on a phone is in the export', () => {
     const ghost = setOverride(createShape({ id: 'ghost', hidden: true }), 'phone', { hidden: false })
     const html = page(site([createShape({ id: 'a' }), ghost]))
