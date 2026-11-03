@@ -11,18 +11,15 @@ import {
   designOf,
   schemeOf,
   optionPath,
-  styleBlank,
-  stylePath,
   type ColourValues,
   type DesignItem,
   type ItemChoice,
   type ItemOptions,
   type OptionFile,
-  type StyleOptionIds,
 } from '@gladoffice/stylepick/engine'
+import type { StyleOptionIds } from '@gladoffice/stylepick/engine/blank'
 import { fetchData, type ReadData } from './stylepick-data'
 
-type Item = DesignItem
 /** every style item, the design items and texture, ornaments and layout */
 type StyleItem = Parameters<typeof optionPath>[0]
 
@@ -80,8 +77,9 @@ export function createEngine(read: ReadData): DesignEngine {
     },
     // a blank in a whole style (editors.md, Start blank in a style): the style's own option
     // of every item from its bucket, each option's values, then the engine; an unknown style
-    // is an Error naming it
+    // is an Error naming it; Start blank is its own chunk, loaded on first use
     async styleBlank(doc, style) {
+      const { styleBlank, stylePath } = await import('@gladoffice/stylepick/engine/blank')
       const bucket = await get<Record<string, StyleOptionIds>>(stylePath(style)).catch(() => ({}))
       const items = (bucket as Record<string, StyleOptionIds>)[style]
       if (!items) throw new Error(`unknown style ${style}`)
