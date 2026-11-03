@@ -3,9 +3,6 @@ import type { MessageKey } from '../en'
 
 export default {
   'Copy prompt': 'Kopírovat zadání',
-  'The prompt could not be loaded. Try again.': 'Zadání se nepodařilo načíst. Zkuste to znovu.',
-  'Could not copy. Allow clipboard access and try again.':
-    'Kopírování se nezdařilo. Povolte přístup ke schránce a zkuste to znovu.',
   // ── animation
   none: 'žádná',
   // ── canvas
@@ -1508,7 +1505,6 @@ export default {
   'All styles': 'Všechny styly',
   Favorites: 'Oblíbené',
   'Recently used': 'Nedávno použité',
-  'Star a style to keep it here.': 'Označte styl hvězdičkou, aby se zobrazil zde.',
   'Styles you choose appear here.': 'Zde se zobrazí styly, které vyberete.',
   'No styles found': 'Žádné styly nenalezeny',
   '1 style': '1 styl',
@@ -1517,11 +1513,11 @@ export default {
   'More like {name}': 'Styly podobné stylu {name}',
   'Add to favorites': 'Přidat k oblíbeným',
   'Remove from favorites': 'Odebrat z oblíbených',
-  'View larger': 'Zvětšit náhled',
-  'Picture {n} of {count}': 'Obrázek {n} z {count}',
-  'Previous picture': 'Předchozí obrázek',
-  'Next picture': 'Další obrázek',
   'Choose this style': 'Vybrat tento styl',
+  Details: 'Podrobnosti',
+  'Open the style page in a new tab': 'Otevřít stránku stylu na nové kartě',
+  'Star a style to keep it here.': 'Označte styl hvězdičkou, aby se zobrazil zde.',
+  'Choose the style {name}': 'Vybrat styl {name}',
   'This document was not made from a template, so there is no original design to go back to.':
     'Tento dokument nebyl vytvořen ze šablony, takže se nelze vrátit k původnímu vzhledu.',
   Any: 'Bez omezení',

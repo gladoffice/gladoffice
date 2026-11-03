@@ -3,9 +3,6 @@ import type { MessageKey } from '../en'
 
 export default {
   'Copy prompt': 'העתקת ההנחיה',
-  'The prompt could not be loaded. Try again.': 'לא ניתן היה לטעון את ההנחיה. יש לנסות שוב.',
-  'Could not copy. Allow clipboard access and try again.':
-    'לא ניתן היה להעתיק. יש לאפשר גישה ללוח ולנסות שוב.',
   // ── animation
   none: 'ללא',
   // ── canvas
@@ -1500,7 +1497,6 @@ export default {
   'All styles': 'כל הסגנונות',
   Favorites: 'מועדפים',
   'Recently used': 'בשימוש לאחרונה',
-  'Star a style to keep it here.': 'סמן סגנון בכוכב כדי לשמור אותו כאן.',
   'Styles you choose appear here.': 'סגנונות שתבחר יופיעו כאן.',
   'No styles found': 'לא נמצאו סגנונות',
   '1 style': 'סגנון אחד',
@@ -1509,11 +1505,11 @@ export default {
   'More like {name}': 'עוד סגנונות כמו {name}',
   'Add to favorites': 'הוספה למועדפים',
   'Remove from favorites': 'הסרה מהמועדפים',
-  'View larger': 'הצגה מוגדלת',
-  'Picture {n} of {count}': 'תמונה {n} מתוך {count}',
-  'Previous picture': 'התמונה הקודמת',
-  'Next picture': 'התמונה הבאה',
   'Choose this style': 'בחירת סגנון זה',
+  Details: 'פרטים',
+  'Open the style page in a new tab': 'פתיחת עמוד הסגנון בכרטיסייה חדשה',
+  'Star a style to keep it here.': 'סמן סגנון בכוכב כדי לשמור אותו כאן.',
+  'Choose the style {name}': 'בחירת הסגנון {name}',
   'This document was not made from a template, so there is no original design to go back to.':
     'המסמך הזה לא נוצר מתבנית, ולכן אין עיצוב מקורי שאפשר לחזור אליו.',
   Any: 'הכול',

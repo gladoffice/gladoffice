@@ -3,9 +3,6 @@ import type { MessageKey } from '../en'
 
 export default {
   'Copy prompt': '프롬프트 복사',
-  'The prompt could not be loaded. Try again.': '프롬프트를 불러올 수 없습니다. 다시 시도하세요.',
-  'Could not copy. Allow clipboard access and try again.':
-    '복사할 수 없습니다. 클립보드 액세스를 허용하고 다시 시도하세요.',
   // ── animation
   none: '없음',
   // ── canvas
@@ -1510,7 +1507,6 @@ export default {
   'All styles': '모든 스타일',
   Favorites: '즐겨찾기',
   'Recently used': '최근 사용',
-  'Star a style to keep it here.': '스타일에 별표를 표시하면 여기에 보관됩니다.',
   'Styles you choose appear here.': '선택한 스타일이 여기에 표시됩니다.',
   'No styles found': '스타일을 찾을 수 없습니다',
   '1 style': '스타일 1개',
@@ -1519,11 +1515,11 @@ export default {
   'More like {name}': '{name} 같은 스타일 더 보기',
   'Add to favorites': '즐겨찾기에 추가',
   'Remove from favorites': '즐겨찾기에서 제거',
-  'View larger': '크게 보기',
-  'Picture {n} of {count}': '이미지 {count}개 중 {n}번째',
-  'Previous picture': '이전 이미지',
-  'Next picture': '다음 이미지',
   'Choose this style': '이 스타일 선택',
+  Details: '자세히',
+  'Open the style page in a new tab': '새 탭에서 스타일 페이지 열기',
+  'Star a style to keep it here.': '스타일에 별표를 표시하면 여기에 보관됩니다.',
+  'Choose the style {name}': '{name} 스타일 선택',
   'This document was not made from a template, so there is no original design to go back to.':
     '이 문서는 템플릿으로 만들지 않아 되돌릴 원본 디자인이 없습니다.',
   Any: '제한 없음',

@@ -15,7 +15,8 @@ import {
   type PreviewRequest,
 } from './previews'
 import { buildStyleSearch } from './search'
-import { FAVOURITES_KEY, RECENT_KEY, RECENT_LIMIT, StyleLists } from './storage.svelte'
+import { STYLE_FAVOURITES_KEY as FAVOURITES_KEY } from '@gladoffice/ui/style-favourites'
+import { RECENT_KEY, RECENT_LIMIT, StyleLists } from './storage.svelte'
 import { testBrowse, testCards, testSearchDocs } from './test-picker'
 import { gridLayout, visibleRows } from './virtual'
 

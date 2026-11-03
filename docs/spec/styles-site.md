@@ -257,6 +257,11 @@ and sharing data of Search engines, below.
   page, another family its page and Clear filters Home (a page per sub-category,
   so its heading, title and canonical are always its own). Read without JavaScript: the
   family tabs, the family's sub-categories as a row of links, the sub-category's styles.
+- **Favourites page** (owner decision, 2026-11-03; `/styles/favourites`,
+  `/styles/<lang>/favourites`; Favourites, below). Home's browser and layout opened on the
+  visitor's favourite styles, in the usual grid. Title "<favouritesTitle> · GladOffice",
+  `noindex` (its list lives in the visitor's browser) and in no sitemap. Without JavaScript it
+  shows a short note (`favouritesNoScript`) where the list would be.
 - **Calendar** (`/styles/calendar`, `/styles/zh/calendar`…; Today's style, The calendar).
 - **Search** (an island over a prebuilt index, `search-<lang>.json`, fetched on first focus):
   matches the style's name and other names in the page's language and in English, folded
@@ -526,6 +531,33 @@ style picker (editors.md, Style picker), with the same filters and the same name
   (tap targets at least 44 px high; the current tab and chip scrolled into view), the filter panel folded
   behind the Filters button (with the number of active filters), then the results; 16 px
   gutters and no horizontal scroll from 320 px.
+
+### Favourites
+
+Owner decision, 2026-11-03: the visitor's favourite styles are one list for the app and the
+style site, which share an origin in production (`gladoffice.com/`,
+`gladoffice.com/styles/`): `localStorage['gladoffice-style-favourites']`, a JSON array of
+style ids, newest first (`@gladoffice/ui/style-favourites`; editors.md, Favourites shared with
+the style site). A style favourited in the app's gallery is one here and the other way round.
+
+- **Stars.** Every style card (Home, its pages, the family and sub-category pages, the
+  browser's own results, More styles like this) has a star toggle (the app's own: outline when not a favourite, filled when one; owner,
+  2026-11-03) at its picture's top
+  corner, and the style page has one beside its name: a `<button>` with `aria-pressed` and the
+  name "Add to favourites" / "Remove from favourites" (`favouriteAdd`, `favouriteRemove`, the
+  style's name in it), filled when the style is a favourite. It sits beside the card's link,
+  never inside it. The buttons are in the static HTML with `hidden` and shown by the site's
+  script (`lib/stars.ts`, one delegated click handler for the page), so without JavaScript
+  there is no star.
+- **Favourites in the sidebar.** Above the families (and "All styles") a **Favourites** entry
+  with a star and the number of favourites links the Favourites page; it is current there
+  (`aria-current="true"`). On a phone it is the first tab of the row.
+- **The list.** The Favourites page lists the favourite styles from the browse index, newest
+  first, 48 to a page, with the search and the filters narrowing it in place
+  (`/styles/favourites?era=…`); a family or sub-category opens that page. With no favourites
+  it says `favouritesEmpty`. A style taken out of the favourites leaves the list at once.
+- **Live.** A change in one tab shows in every other open tab of the origin (the `storage`
+  event), and on the page in every star and the sidebar count at once.
 
 ### Each style page wears its own style
 
@@ -978,6 +1010,8 @@ Build (`apps/styles-site/tests/build.test.ts`, against a built `dist-styles/`):
 - `a style page lists every template of the style with links to the app in the page language`
 - `a style page carries its own colours and fonts and one of the compositions`
 - `the CSP allows the inline scripts by hash`
+- `the favourites page is noindex, in no sitemap, and says without JavaScript that it needs it`
+- `every style card and the style page carry a hidden star beside the card's link`
 - `the static home pages list every style once, with prev and next links`
 - `Home, its pages, the sub-category pages and the browse index list the styles by number of templates, most first, ties by id`
 - `every page wears the main site's top bar with the Styles link current`
@@ -1008,6 +1042,9 @@ Unit (`apps/styles-site/tests/*.test.ts`):
 - `a format links the app with the format, the style and the page language`
 - `filters narrow the rows as the picker's do`
 - `the address holds the filters by id and reads them back`
+- `the favourites page's address holds its filters and reads them back`
+- `stars show and toggle the shared favourites, and follow changes from other tabs`
+- `the browser lists the favourites newest first and counts them in the sidebar`
 - `a sub-category's address is its page, with the other filters in the query`
 - `the sub-categories come in taxonomy order, those with styles, with their counts`
 - `a family is open when chosen or opened, and the visitor's choices hold in the tab`
@@ -1100,6 +1137,7 @@ port 4263 at `/styles/`):
 - `a top picture opens the lightbox; next, previous, Esc, ✕ and a click outside work`
 - `the preview language selector swaps the preview and keeps its scheme`
 - `a filter narrows the styles and Back restores them`
+- `a star on a card and on the style page keeps the style in Favourites`
 - `the home search box finds styles by name`
 - `the pager moves through the pages`
 - `a shared address opens with its filters selected`

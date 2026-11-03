@@ -44,7 +44,6 @@ describe('the visual-style service', () => {
         searched.push(locale)
         return [{ id: 'woodcut', terms: ['Woodcut'] }]
       }),
-      describe: vi.fn(async (style: string, locale: string) => `${style} ${locale}`),
       styleNames: vi.fn(async (locale: string) => ({ woodcut: `Woodcut ${locale}` })),
     }
     const load = vi.fn(async () => picker)
@@ -69,8 +68,6 @@ describe('the visual-style service', () => {
     await expect(service.browse('xx')).rejects.toThrow('offline')
     expect(browsed.filter((l) => l === 'xx')).toHaveLength(2)
     expect(service.pictureUrl('woodcut--still')).toBe('/woodcut--still.webp')
-    // descriptions go to the same module
-    expect(await service.description?.('woodcut', 'de')).toBe('woodcut de')
     // style names once per locale, without the browse chunk
     await Promise.all([service.styleNames('de'), service.styleNames('de')])
     expect(await service.styleNames('de')).toEqual({ woodcut: 'Woodcut de' })

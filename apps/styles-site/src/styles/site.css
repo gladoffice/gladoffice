@@ -508,6 +508,93 @@ body > .site-footer {
   min-height: 50vh;
 }
 
+/* --- favourites (Favourites): a star beside each card's link and the style's name ---- */
+.style-cards > li {
+  position: relative;
+}
+.fav-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--g) 90%, transparent);
+  color: var(--t);
+  box-shadow: 0 1px 6px var(--soft);
+  transition:
+    transform 0.2s ease,
+    color 0.15s ease;
+}
+.fav-btn[hidden] {
+  display: none;
+}
+.fav-btn svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+}
+.fav-btn:hover {
+  background: var(--g);
+  color: var(--a2);
+}
+.fav-btn[aria-pressed='true'] {
+  color: var(--a2);
+}
+.fav-btn[aria-pressed='true'] svg {
+  fill: currentColor;
+}
+.style-cards > li > .fav-btn {
+  position: absolute;
+  top: 12px;
+  inset-inline-end: 12px;
+  z-index: 1;
+}
+/* it rides with its card's lift */
+.style-card:hover + .fav-btn {
+  transform: translateY(-3px);
+}
+@media (pointer: coarse) {
+  .fav-btn {
+    width: 44px;
+    height: 44px;
+  }
+}
+.top-name {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.top-name h1 {
+  min-width: 0;
+}
+.top-fav {
+  flex: none;
+  margin-top: 0.35em;
+  width: 44px;
+  height: 44px;
+}
+.top-fav svg {
+  width: 24px;
+  height: 24px;
+}
+/* the sidebar's Favourites: a star, its name, its count at the end */
+.fav-tab svg {
+  flex: none;
+  align-self: center;
+  width: 16px;
+  height: 16px;
+  fill: none;
+}
+.fav-tab[aria-current='true'] svg {
+  fill: currentColor;
+}
+.favourites-noscript {
+  margin: 8px 0 24px;
+  color: var(--m);
+}
+
 /* --- home: the browser (Browsing the styles) ---------------------------------------- */
 .home-top-page {
   display: block;
@@ -690,6 +777,13 @@ body > .site-footer {
   .browse-side .family-row .family-tab {
     flex: 1 1 auto;
     min-width: 0;
+  }
+  .browse-side .fav-tab {
+    justify-content: flex-start;
+    gap: 8px;
+  }
+  .browse-side .fav-tab span {
+    margin-inline-start: auto;
   }
   .browse-side :is(.families > .family-tab, .family-row > .family-tab:last-child) {
     margin-inline-end: calc(var(--toggle) + 2px);

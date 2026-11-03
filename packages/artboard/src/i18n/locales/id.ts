@@ -3,9 +3,6 @@ import type { MessageKey } from '../en'
 
 export default {
   'Copy prompt': 'Salin prompt',
-  'The prompt could not be loaded. Try again.': 'Prompt tidak dapat dimuat. Coba lagi.',
-  'Could not copy. Allow clipboard access and try again.':
-    'Tidak dapat menyalin. Izinkan akses papan klip lalu coba lagi.',
   // ── animation
   none: 'tidak ada',
   // ── canvas
@@ -1512,7 +1509,6 @@ export default {
   'All styles': 'Semua gaya',
   Favorites: 'Favorit',
   'Recently used': 'Terakhir digunakan',
-  'Star a style to keep it here.': 'Beri bintang pada gaya untuk menyimpannya di sini.',
   'Styles you choose appear here.': 'Gaya yang Anda pilih akan muncul di sini.',
   'No styles found': 'Tidak ada gaya yang ditemukan',
   '1 style': '1 gaya',
@@ -1521,11 +1517,11 @@ export default {
   'More like {name}': 'Gaya yang mirip {name}',
   'Add to favorites': 'Tambahkan ke favorit',
   'Remove from favorites': 'Hapus dari favorit',
-  'View larger': 'Lihat lebih besar',
-  'Picture {n} of {count}': 'Gambar {n} dari {count}',
-  'Previous picture': 'Gambar sebelumnya',
-  'Next picture': 'Gambar berikutnya',
   'Choose this style': 'Pilih gaya ini',
+  Details: 'Detail',
+  'Open the style page in a new tab': 'Buka halaman gaya di tab baru',
+  'Star a style to keep it here.': 'Beri bintang pada gaya untuk menyimpannya di sini.',
+  'Choose the style {name}': 'Pilih gaya {name}',
   'This document was not made from a template, so there is no original design to go back to.':
     'Dokumen ini tidak dibuat dari template, jadi tidak ada desain asli yang dapat dipulihkan.',
   Any: 'Apa saja',

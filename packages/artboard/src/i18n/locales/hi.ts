@@ -3,9 +3,6 @@ import type { MessageKey } from '../en'
 
 export default {
   'Copy prompt': 'प्रॉम्प्ट कॉपी करें',
-  'The prompt could not be loaded. Try again.': 'प्रॉम्प्ट लोड नहीं हो सका। फिर कोशिश करें।',
-  'Could not copy. Allow clipboard access and try again.':
-    'कॉपी नहीं हो सका। क्लिपबोर्ड एक्सेस की अनुमति दें और फिर कोशिश करें।',
   // ── animation
   none: 'कोई नहीं',
   // ── canvas
@@ -1511,7 +1508,6 @@ export default {
   'All styles': 'सभी स्टाइल',
   Favorites: 'पसंदीदा',
   'Recently used': 'हाल ही में इस्तेमाल किए गए',
-  'Star a style to keep it here.': 'किसी स्टाइल को यहाँ रखने के लिए उस पर तारा लगाएँ।',
   'Styles you choose appear here.': 'आपके चुने हुए स्टाइल यहाँ दिखाई देंगे।',
   'No styles found': 'कोई स्टाइल नहीं मिला',
   '1 style': '1 स्टाइल',
@@ -1520,11 +1516,11 @@ export default {
   'More like {name}': '{name} जैसे और',
   'Add to favorites': 'पसंदीदा में जोड़ें',
   'Remove from favorites': 'पसंदीदा से हटाएँ',
-  'View larger': 'बड़ा करके देखें',
-  'Picture {n} of {count}': '{count} में से इमेज {n}',
-  'Previous picture': 'पिछली इमेज',
-  'Next picture': 'अगली इमेज',
   'Choose this style': 'यह स्टाइल चुनें',
+  Details: 'विवरण',
+  'Open the style page in a new tab': 'स्टाइल का पेज नए टैब में खोलें',
+  'Star a style to keep it here.': 'किसी स्टाइल को यहाँ रखने के लिए उस पर तारा लगाएँ।',
+  'Choose the style {name}': '{name} स्टाइल चुनें',
   'This document was not made from a template, so there is no original design to go back to.':
     'यह दस्तावेज़ किसी टेम्पलेट से नहीं बना है, इसलिए वापस लाने के लिए कोई मूल डिज़ाइन नहीं है।',
   Any: 'कोई भी',

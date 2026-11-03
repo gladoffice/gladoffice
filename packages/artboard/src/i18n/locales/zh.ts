@@ -3,8 +3,6 @@ import type { MessageKey } from '../en'
 
 export default {
   'Copy prompt': '复制提示词',
-  'The prompt could not be loaded. Try again.': '无法加载提示词。请重试。',
-  'Could not copy. Allow clipboard access and try again.': '无法复制。请允许访问剪贴板后重试。',
   // ── animation
   none: '无',
   // ── canvas
@@ -1493,7 +1491,6 @@ export default {
   'All styles': '全部风格',
   Favorites: '收藏',
   'Recently used': '最近使用',
-  'Star a style to keep it here.': '为风格标星，即可收藏到这里。',
   'Styles you choose appear here.': '你选择过的风格会显示在这里。',
   'No styles found': '未找到风格',
   '1 style': '1种风格',
@@ -1502,11 +1499,11 @@ export default {
   'More like {name}': '更多类似{name}的风格',
   'Add to favorites': '添加到收藏',
   'Remove from favorites': '取消收藏',
-  'View larger': '查看大图',
-  'Picture {n} of {count}': '第{n}张图片，共{count}张',
-  'Previous picture': '上一张图片',
-  'Next picture': '下一张图片',
   'Choose this style': '选择此风格',
+  Details: '详情',
+  'Open the style page in a new tab': '在新标签页中打开风格页面',
+  'Star a style to keep it here.': '为风格标星，即可收藏到这里。',
+  'Choose the style {name}': '选择{name}风格',
   'This document was not made from a template, so there is no original design to go back to.':
     '此文档并非使用模板创建，因此没有可恢复的原始设计。',
   Any: '不限',

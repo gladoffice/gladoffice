@@ -3,9 +3,6 @@ import type { MessageKey } from '../en'
 
 export default {
   'Copy prompt': 'Sao chép lời nhắc',
-  'The prompt could not be loaded. Try again.': 'Không thể tải lời nhắc. Hãy thử lại.',
-  'Could not copy. Allow clipboard access and try again.':
-    'Không thể sao chép. Hãy cho phép truy cập bảng tạm rồi thử lại.',
   // ── animation
   none: 'không có',
   // ── canvas
@@ -1509,7 +1506,6 @@ export default {
   'All styles': 'Tất cả phong cách',
   Favorites: 'Yêu thích',
   'Recently used': 'Đã dùng gần đây',
-  'Star a style to keep it here.': 'Đánh dấu sao một phong cách để lưu vào đây.',
   'Styles you choose appear here.': 'Các phong cách bạn chọn sẽ xuất hiện ở đây.',
   'No styles found': 'Không tìm thấy phong cách',
   '1 style': '1 phong cách',
@@ -1518,11 +1514,11 @@ export default {
   'More like {name}': 'Phong cách tương tự {name}',
   'Add to favorites': 'Thêm vào yêu thích',
   'Remove from favorites': 'Xóa khỏi yêu thích',
-  'View larger': 'Xem ảnh lớn',
-  'Picture {n} of {count}': 'Ảnh {n} trên {count}',
-  'Previous picture': 'Ảnh trước',
-  'Next picture': 'Ảnh tiếp theo',
   'Choose this style': 'Chọn phong cách này',
+  Details: 'Chi tiết',
+  'Open the style page in a new tab': 'Mở trang phong cách trong thẻ mới',
+  'Star a style to keep it here.': 'Đánh dấu sao một phong cách để lưu vào đây.',
+  'Choose the style {name}': 'Chọn phong cách {name}',
   'This document was not made from a template, so there is no original design to go back to.':
     'Tài liệu này không được tạo từ mẫu nên không có thiết kế gốc để khôi phục.',
   Any: 'Bất kỳ',

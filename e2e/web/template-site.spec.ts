@@ -207,7 +207,7 @@ test('style pictures and their thumbnails are served beside the template picture
   }
 })
 
-test('the gallery style picker loads thumbnails, full-size pictures and guide pictures', async ({
+test('the gallery style picker loads thumbnails and guide pictures', async ({
   page,
 }) => {
   const refusals = watchRefusals(page)
@@ -236,18 +236,6 @@ test('the gallery style picker loads thumbnails, full-size pictures and guide pi
       .poll(() => thumbnail.evaluate((img: HTMLImageElement) => img.naturalWidth))
       .toBeGreaterThan(0)
   }
-  await card.hover()
-  await card.getByRole('button', { name: 'View larger', exact: true }).first().click()
-  const lightbox = gallery.locator('[data-style-lightbox]')
-  const picture = lightbox.locator('img')
-  await expect(picture).toBeVisible()
-  expect(await picture.getAttribute('src')).toContain(pictureBase)
-  await expect(picture).not.toHaveAttribute('src', /\/thumb\//)
-  await expect
-    .poll(() => picture.evaluate((img: HTMLImageElement) => img.naturalWidth))
-    .toBeGreaterThan(0)
-  await page.keyboard.press('Escape')
-  await expect(lightbox).toHaveCount(0)
   await picker.getByRole('button', { name: 'Not sure?', exact: true }).click()
   const guide = picker.locator('[data-style-round] img')
   await expect(guide).toHaveCount(2)

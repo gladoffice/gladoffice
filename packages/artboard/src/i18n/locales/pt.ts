@@ -3,10 +3,6 @@ import type { MessageKey } from '../en'
 
 export default {
   'Copy prompt': 'Copiar prompt',
-  'The prompt could not be loaded. Try again.':
-    'Não foi possível carregar o prompt. Tente novamente.',
-  'Could not copy. Allow clipboard access and try again.':
-    'Não foi possível copiar. Permita o acesso à área de transferência e tente novamente.',
   // ── animation
   none: 'nenhuma',
   // ── canvas
@@ -1520,7 +1516,6 @@ export default {
   'All styles': 'Todos os estilos',
   Favorites: 'Favoritos',
   'Recently used': 'Usados recentemente',
-  'Star a style to keep it here.': 'Marque um estilo com uma estrela para guardá-lo aqui.',
   'Styles you choose appear here.': 'Os estilos que você escolher aparecem aqui.',
   'No styles found': 'Nenhum estilo encontrado',
   '1 style': '1 estilo',
@@ -1529,11 +1524,11 @@ export default {
   'More like {name}': 'Mais como {name}',
   'Add to favorites': 'Adicionar aos favoritos',
   'Remove from favorites': 'Remover dos favoritos',
-  'View larger': 'Ampliar',
-  'Picture {n} of {count}': 'Imagem {n} de {count}',
-  'Previous picture': 'Imagem anterior',
-  'Next picture': 'Próxima imagem',
   'Choose this style': 'Escolher este estilo',
+  Details: 'Detalhes',
+  'Open the style page in a new tab': 'Abrir a página do estilo em uma nova guia',
+  'Star a style to keep it here.': 'Marque um estilo com uma estrela para guardá-lo aqui.',
+  'Choose the style {name}': 'Escolher o estilo {name}',
   'This document was not made from a template, so there is no original design to go back to.':
     'Este documento não foi criado a partir de um modelo, então não há um design original para restaurar.',
   Any: 'Sem restrição',

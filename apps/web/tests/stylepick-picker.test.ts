@@ -2,10 +2,8 @@
 // The picker adapter (docs/spec/editors.md, Style picker): stylepick's picker entry
 // over its static data, the files the build writes (tools/engine/build-static.ts).
 import { describe, expect, it, vi } from 'vitest'
-import type { Lang } from '@gladoffice/i18n'
 import {
   browsePath,
-  descriptionPath,
   searchPath,
   styleNamesPath,
 } from '@gladoffice/stylepick/picker'
@@ -100,29 +98,5 @@ describe('the picker adapter', () => {
     const zh = buildStyleSearch(await picker.searchDocs('zh'))
     expect(zh('风格')[0]).toBe('de-stijl')
     expect(zh('浮世')[0]).toBe('ukiyo-e')
-  })
-
-  it('the description adapter reads one bucket of the language, once, and none without descriptions', async () => {
-    const picker = createPicker(read)
-    read.mockClear()
-    const fr = await picker.describe('bauhaus', 'fr')
-    expect(fr).toBe(JSON.parse(files.get(descriptionPath('bauhaus', 'fr')!)!).bauhaus)
-    expect(fr).toMatch(/\S/)
-    await picker.describe('bauhaus', 'fr')
-    // another style of the same bucket reads nothing new
-    const bucket = JSON.parse(files.get(descriptionPath('bauhaus', 'fr')!)!) as Record<
-      string,
-      string
-    >
-    const other = Object.keys(bucket).find((id) => id !== 'bauhaus')!
-    expect(await picker.describe(other, 'fr')).toBe(bucket[other])
-    expect(read).toHaveBeenCalledTimes(1)
-    expect(read).toHaveBeenCalledWith(descriptionPath('bauhaus', 'fr'))
-    // zh-TW is served; a language without descriptions reads nothing and shows none
-    expect(await picker.describe('bauhaus', 'zh-TW')).toMatch(/[\u4e00-\u9fff]/)
-    read.mockClear()
-    expect(await picker.describe('bauhaus', 'xx' as Lang)).toBeUndefined()
-    expect(await picker.describe('no-such-style', 'en')).toBeUndefined()
-    expect(read).toHaveBeenCalledTimes(1)
   })
 })

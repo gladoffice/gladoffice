@@ -3529,6 +3529,7 @@ gallery shows every template as designed.
       options: { lang: string; purpose: 'user' | 'ai'; kind?: StylePromptKind },
     ): Promise<string>
     previews?(): StylePreviewService // live previews of design options; created on first use
+    stylePage?(style: string, locale: string): string // the style's page on the style site
   }
   ```
 
@@ -3554,55 +3555,63 @@ English`, `every build has the picker service, its data loaded only when asked`.
   is the default and clears the filter (`onPick(undefined)`). The lists as tabs (Recommended, All
   styles, Favourites, Recently used), search over `searchDocs(locale)` (prefix and fuzzy,
   names first as they are typed, the template search's tokenizer), the category tree and
-  the facets (era, region, use, complexity, the eight temperament axes), cards with the
-  style's pictures, the magnifier and lightbox, More styles like this, Not sure?, and the
-  per-viewer favourites and recently used lists (localStorage, every access in try/catch).
-  Only the rows near the viewport are in the DOM (`stylepicker/virtual.ts`).
-- **Description.** Below the list, a description bar shows the name and description
-  (stylepick.md 7.2) of the card last under the pointer or keyboard focus, at first of the
-  chosen style; it keeps the last text shown while the next loads, so the grid above does not
-  jump. The lightbox shows the description under its title.
-  `StylePickerService.description?(style, locale)` resolves the text or `undefined`;
-  `apps/web/src/stylepick-picker.ts` reads `descriptionPath(style, locale)` from the same data
-  folder, each bucket once. A language without descriptions, a style without one or a failed
-  load shows no bar (no error). The bar is a polite live region (`aria-live="polite"`), and a
-  card's choosing button is described by it (`aria-describedby`) while it shows that card.
-  Theme tokens only. Acceptance: `the description adapter reads one bucket of the language,
-once, and none without descriptions` (apps/web), `the description bar shows the hovered or
-focused style, else the chosen one, and nothing without a description`, `the lightbox shows
-the style's description` (`packages/artboard/src/stylepicker/description.test.ts`); end to
-  end `a style's description shows in the interface language` (`e2e/web/style-picker.spec.ts`,
-  Chromium).
-- **Copy prompt.** Every style card and its picture lightbox offer **Copy prompt**.
-  The virtual card height contains both its title row and the copy action.
-  It copies the style's Markdown with purpose `user`, the live interface language and
-  the gallery category mapped to a prompt kind: presentation → deck; website → site;
-  poster/flyer → poster; social-post/social-story/youtube-thumbnail/quote/announcement
-  → social; business-card/invitation/card → card; resume/letterhead/certificate/menu/
-  newsletter/planner/calendar/brochure/doc/worksheet → doc. Other categories and All
-  templates omit the kind. Copying keeps the picker and its filter unchanged. The
-  existing toast shows a short confirmation; loading and clipboard errors offer a retry
-  (clipboard errors also ask the user to allow clipboard access).
-  `StylePickerService.prompt(style, { lang, purpose: 'user' | 'ai', kind? })` is the
-  shared host adapter. `apps/web/src/stylepick-prompt.ts` loads through
+  the facets (era, region, use, complexity, the eight temperament axes), the style cards,
+  Not sure?, and the per-viewer favourites and recently used lists (localStorage, every
+  access in try/catch). Only the rows near the viewport are in the DOM
+  (`stylepicker/virtual.ts`).
+- **Style card** (owner decision, 2026-11-03: simpler cards; `StyleCardView.svelte`). Exactly
+  three rows: the style's two or three pictures (drawn whole at 3:2, never cropped); its
+  name; and a row of small controls: its number of templates, **More like this** (an icon
+  button, the style's similar styles), the favourite toggle (a star icon button, outline when not a favourite, filled when one,
+  `aria-pressed`, "Add to favorites" / "Remove from favorites") and **Details**, a link to the
+  style's page on the style site (styles-site.md) in the interface language when the style
+  site has it, else English (`/styles/<lang>/<id>`, English `/styles/<id>`), which opens in a
+  new tab (`target="_blank" rel="noopener noreferrer"`; it is our own origin but another
+  app), titled "Open the style page in a new tab". The host gives the link
+  (`StylePickerService.stylePage?(style, locale)`; without it there is no Details link).
+  Anywhere else on the card chooses the style: the card is a container (a list item) whose
+  choosing control is a real `<button>` stretched over the whole card under the other
+  controls (no button inside a button); the choosing button, More like this, the star and
+  Details are each a tab stop, the choosing button works with Enter and Space, has the tooltip
+  "Choose this style" (`title`) and the accessible name "Choose the style <name>", and carries
+  `aria-current` when it is the chosen style (owner, 2026-11-03). Pointer cursor on every
+  control, theme tokens only. There is no magnifier, no picture lightbox, no description
+  bar and no Copy prompt in the picker (all removed, owner decision, 2026-11-03).
+  Acceptance (`packages/artboard/src/stylepicker/card.test.ts`): `a style card has its
+pictures, its name and a row of count, More like this, favourite and Details`, `clicking the
+card body chooses the style and its controls do not`, `the card chooses with Enter and Space
+and each control is its own tab stop`, `Details opens the style page in the interface language
+or English in a new tab`.
+- **Favourites shared with the style site** (owner decision, 2026-11-03). The app and the style
+  site are one origin in production (`gladoffice.com/` and `gladoffice.com/styles/`), so both
+  keep the viewer's favourite styles in one localStorage entry,
+  `localStorage['gladoffice-style-favourites']`: a JSON array of style ids, newest first,
+  without repeats (`@gladoffice/ui/style-favourites`, used by `StyleLists` and by the style
+  site; every access in try/catch; a broken entry reads as none). A change in one tab shows
+  in the other open tabs and windows of the origin (the `storage` event), and within a page
+  in every control at once (a same-window event). Acceptance
+  (`packages/ui/tests/style-favourites.test.ts`): `favourites are one list of style ids,
+newest first, without repeats`, `a broken or blocked storage reads as no favourites`, `a
+change in another tab or this page reaches every listener`; end to end
+  (`e2e/web/style-favourites.spec.ts`, Chromium, the app and the style site on one origin):
+  `a style favourited in the gallery is a favourite on the style site and the other way round`,
+  `Details opens the style page in a new tab`, `clicking a style card's body chooses the style`.
+- `StylePickerService.prompt(style, { lang, purpose: 'user' | 'ai', kind? })` stays for the AI
+  tools (Design and Slides agents): `apps/web/src/stylepick-prompt.ts` loads through
   `stylepick-entries.ts` only on the first request, reads `promptPath(style, lang)` from
   the same static data folder and returns `stylePrompt` (stylepick.md §8.1). Unsupported
   languages use the entry's English fallback and language note; missing styles fail.
   Acceptance: `the prompt adapter reads the requested language, purpose and kind`,
-  `the prompt adapter uses English with a language note and rejects missing prompts`,
-  `gallery categories map to prompt kinds without guessing unsupported categories`,
-  `copy prompt uses the live language and category and keeps the picker open`,
-  `copy prompt reports loading and clipboard failures and can be retried`,
-  `Copy prompt copies Markdown from a style card and its lightbox` (Chromium, real clipboard).
+  `the prompt adapter uses English with a language note and rejects missing prompts`.
 - **Acceptance:** `style search finds styles by name and keyword in any language`, `style
 search matches CJK names by part of a word`, `a style name matches as it is typed, before
 the index` (apps/web, real data), `favourites and recent lists survive a storage that
 throws`, `recently used keeps the last 24, newest first, without repeats`, `a sub-category
 of the tree filters by its full path`, `facet filters keep styles of the category, era,
 region, use, complexity and temperament`, `only the rows near the viewport render`,
-  `person pictures are never square-cropped`, `the magnifier opens the full-size pictures
-without choosing the style`, `the Style filter lists every style, those in scope first with
-counts, and Any style clears it` (`packages/artboard/src/gallery/filters.test.ts`); end to end
+  `person pictures are never square-cropped`, `the Style filter lists every style, those in
+scope first with counts, and Any style clears it`
+  (`packages/artboard/src/gallery/filters.test.ts`); end to end
   `e2e/web/style-picker.spec.ts` and `e2e/web/template-filters.spec.ts`.
 
 ### Library pictures (Design and Slides)

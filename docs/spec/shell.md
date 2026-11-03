@@ -565,8 +565,9 @@ counts on Home, in the gallery and in Design` (`e2e/web/template-categories.spec
       and keeps only templates of those dimensions.
     - **Style:** a button opens the style picker in filter mode (editors.md, Style panel and
       picker › Filter mode): every style, the ones the templates in scope have first, each
-      with its number of templates (0 for the rest). The style under the pointer or focus shows its
-      short description in nine languages (stylepick.md 7.2). "Any style", the first choice and the default, clears it. A
+      with its number of templates (0 for the rest); each card is its pictures, its name and a
+      row of count, More like this, favourite and Details (editors.md, Style card). "Any style",
+      the first choice and the default, clears it. A
       chosen style shows the templates with it (`styles`) and a chip with its name and ✕,
       which clears it too.
     - **Looks:** a button (with the number chosen) opens a popover, a sheet on phones: a

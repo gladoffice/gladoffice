@@ -733,7 +733,7 @@ templates in the template cache and serves them offline`). The files under
     `writes picture thumbnails with the template files` (`apps/web/tests/template-site.test.ts`),
     `a picture's thumbnail is served beside it` (`packages/templates/src/template-site.test.ts`)
     and `style pictures and their thumbnails are served beside the template pictures`
-    and `the gallery style picker loads thumbnails, full-size pictures and guide pictures`
+    and `the gallery style picker loads thumbnails and guide pictures`
     (`e2e/web/template-site.spec.ts`, with both sites, only the template site, or local files).
   - Further sites. A picture's site is given by its name alone (`pictureSite`,
     `packages/templates/scripts/picture-sites.mjs`): a name that starts with

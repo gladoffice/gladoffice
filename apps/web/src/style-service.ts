@@ -10,6 +10,8 @@ import type {
   StylePreviewService,
   StyleSearchDoc,
 } from '@gladoffice/artboard/style-picker'
+import { isLang } from '@gladoffice/i18n'
+import { styleSitePagePath } from './site-links'
 import { fetchData } from './stylepick-data'
 import { loadEngine, loadPicker, loadPrompts } from './stylepick-entries'
 
@@ -47,8 +49,6 @@ export interface PickerModule {
   /** style id → name, the small names file (shell.md, Preview facts) */
   styleNames(locale: string): Promise<Record<string, string>>
   searchDocs(locale: string): Promise<StyleSearchDoc[]>
-  /** a style's description in `locale`, or undefined (stylepick.md 7.2) */
-  describe(style: string, locale: string): Promise<string | undefined>
 }
 
 /** a value per key, loaded once; a failed load is tried again */
@@ -71,14 +71,13 @@ function once<T>(load: (key: string) => Promise<T>): (key: string) => Promise<T>
  */
 export function lazyPickerService(
   load: () => Promise<PickerModule>,
-  extras: Pick<StylePickerService, 'pictureUrl' | 'previews' | 'prompt'>,
+  extras: Pick<StylePickerService, 'pictureUrl' | 'previews' | 'prompt' | 'stylePage'>,
 ): StylePickerService {
   const module = once(() => load())
   return {
     browse: once(async (locale) => (await module('')).browse(locale)),
     styleNames: once(async (locale) => (await module('')).styleNames(locale)),
     searchDocs: once(async (locale) => (await module('')).searchDocs(locale)),
-    description: async (style, locale) => (await module('')).describe(style, locale),
     ...extras,
   }
 }
@@ -168,5 +167,8 @@ export async function stylePickerService(): Promise<StylePickerService> {
     prompt: async (style, options) => (await prompts())(style, options),
     pictureUrl: (name, options) => pictureUrl(`${name}.webp`, options),
     previews: lazyPreviews,
+    // the style site is on the app's own origin (styles-site.md; editors.md, Style card)
+    stylePage: (style, locale) =>
+      new URL(styleSitePagePath(style, isLang(locale) ? locale : 'en'), document.baseURI).href,
   })
 }

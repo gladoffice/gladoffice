@@ -16,6 +16,10 @@ import { en } from './en'
  */
 const SRC = fileURLToPath(new URL('..', import.meta.url))
 const CATEGORIES = fileURLToPath(new URL('../../../templates/src/categories.ts', import.meta.url))
+/** the style site reads some picker strings from this dictionary (its PICKER_KEYS) */
+const STYLE_SITE_KEYS = fileURLToPath(
+  new URL('../../../../apps/styles-site/src/lib/types.ts', import.meta.url),
+)
 
 function sourceFiles(dir: string, out: string[] = []): string[] {
   for (const name of readdirSync(dir)) {
@@ -46,7 +50,11 @@ function usedKeys(): Map<string, string> {
 /** every quoted string in the source: data-driven keys (labels in tables) live there */
 function literals(): Set<string> {
   const out = new Set<string>()
-  const texts = [...sources.map((s) => s.text), readFileSync(CATEGORIES, 'utf8')]
+  const texts = [
+    ...sources.map((s) => s.text),
+    readFileSync(CATEGORIES, 'utf8'),
+    readFileSync(STYLE_SITE_KEYS, 'utf8'),
+  ]
   for (const text of texts)
     for (const m of text.matchAll(/'((?:\\.|[^'\n])*)'|"((?:\\.|[^"\n])*)"/g))
       out.add((m[1] ?? m[2]).replace(/\\'/g, "'"))

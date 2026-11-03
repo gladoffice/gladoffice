@@ -34,6 +34,8 @@ interface Props {
   fonts?: string[]
   bodyClass?: string
   notFound?: boolean
+  /** kept out of search engines but otherwise a page of the site (the Favourites page) */
+  noindex?: boolean
   /** the previous and next page of a paged list (Browsing the styles) */
   prev?: string
   next?: string
@@ -55,6 +57,7 @@ const {
   fonts = [],
   bodyClass = '',
   notFound = false,
+  noindex = false,
   prev,
   next,
   image,
@@ -89,7 +92,7 @@ const canonical = absolute(pathIn(lang))
     <meta name="color-scheme" content="light dark" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    {notFound && <meta name="robots" content="noindex" />}
+    {(notFound || noindex) && <meta name="robots" content="noindex" />}
     {!notFound && <link rel="canonical" href={canonical} />}
     {
       !notFound &&
@@ -176,5 +179,10 @@ const canonical = absolute(pathIn(lang))
     <Fragment set:html={chrome.about} />
     <Fragment set:html={chrome.hint} />
     <script is:inline set:html={CHROME.script} />
+    <script>
+      // the stars of the style cards and the style page (Favourites)
+      import { startStars } from '../lib/stars'
+      startStars()
+    </script>
   </body>
 </html>

@@ -3,10 +3,6 @@ import type { MessageKey } from '../en'
 
 export default {
   'Copy prompt': 'Prompt kopiëren',
-  'The prompt could not be loaded. Try again.':
-    'De prompt kon niet worden geladen. Probeer het opnieuw.',
-  'Could not copy. Allow clipboard access and try again.':
-    'Kopiëren is niet gelukt. Sta toegang tot het klembord toe en probeer het opnieuw.',
   // ── animation
   none: 'geen',
   // ── canvas
@@ -1514,7 +1510,6 @@ export default {
   'All styles': 'Alle stijlen',
   Favorites: 'Favorieten',
   'Recently used': 'Recent gebruikt',
-  'Star a style to keep it here.': 'Geef een stijl een ster om deze hier te bewaren.',
   'Styles you choose appear here.': 'Stijlen die je kiest, verschijnen hier.',
   'No styles found': 'Geen stijlen gevonden',
   '1 style': '1 stijl',
@@ -1523,11 +1518,11 @@ export default {
   'More like {name}': 'Meer zoals {name}',
   'Add to favorites': 'Toevoegen aan favorieten',
   'Remove from favorites': 'Verwijderen uit favorieten',
-  'View larger': 'Groter bekijken',
-  'Picture {n} of {count}': 'Afbeelding {n} van {count}',
-  'Previous picture': 'Vorige afbeelding',
-  'Next picture': 'Volgende afbeelding',
   'Choose this style': 'Deze stijl kiezen',
+  Details: 'Details',
+  'Open the style page in a new tab': 'De stijlpagina openen in een nieuw tabblad',
+  'Star a style to keep it here.': 'Geef een stijl een ster om deze hier te bewaren.',
+  'Choose the style {name}': 'Stijl {name} kiezen',
   'This document was not made from a template, so there is no original design to go back to.':
     'Dit document is niet gemaakt op basis van een sjabloon, dus er is geen oorspronkelijk ontwerp om naar terug te keren.',
   Any: 'Alle',

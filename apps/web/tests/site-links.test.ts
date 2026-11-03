@@ -3,7 +3,7 @@
 import { expect, it } from 'vitest'
 import { LANGS } from '@gladoffice/i18n'
 import { SITE_LANGS } from '../../styles-site/src/lib/types'
-import { STYLE_SITE_LANGS, stylesSitePath } from '../src/site-links'
+import { STYLE_SITE_LANGS, styleSitePagePath, stylesSitePath } from '../src/site-links'
 
 it('the app links the style site in the interface language or else in English', () => {
   expect(STYLE_SITE_LANGS).toEqual(SITE_LANGS)
@@ -16,4 +16,12 @@ it('the app links the style site in the interface language or else in English', 
         ? `styles/${lang}/`
         : 'styles/',
     )
+})
+
+it('Details opens the style page in the interface language or English in a new tab', () => {
+  // the path the gallery's Details link opens (docs/spec/editors.md, Style card)
+  expect(styleSitePagePath('woodcut', 'en')).toBe('styles/woodcut')
+  expect(styleSitePagePath('woodcut', 'fr')).toBe('styles/fr/woodcut')
+  expect(styleSitePagePath('woodcut', 'zh-TW')).toBe('styles/zh-TW/woodcut')
+  expect(styleSitePagePath('woodcut', 'ru')).toBe('styles/woodcut')
 })

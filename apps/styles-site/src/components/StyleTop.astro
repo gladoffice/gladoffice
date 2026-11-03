@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The top of a style page (docs/spec/styles-site.md, Compositions): one markup for every
 // style; the composition (`v-<variant>` on <body>) arranges it.
+import Star from './Star.astro'
 import {
   TEMPLATES_BY_ID,
   categoryLabel,
@@ -68,17 +69,20 @@ const words = name.split(/\s+/)
         <li class="sr" aria-current="page">{name}</li>
       </ol>
     </nav>
-    <h1 id="style-name">
-      {
-        words.length > 1 ? (
-          <>
-            {words.slice(0, -1).join(' ')} <span class="last">{words.at(-1)}</span>
-          </>
-        ) : (
-          name
-        )
-      }
-    </h1>
+    <div class="top-name">
+      <h1 id="style-name">
+        {
+          words.length > 1 ? (
+            <>
+              {words.slice(0, -1).join(' ')} <span class="last">{words.at(-1)}</span>
+            </>
+          ) : (
+            name
+          )
+        }
+      </h1>
+      <Star lang={lang} id={style.id} name={name} class="fav-btn top-fav" />
+    </div>
     {
       terms.length > 0 && (
         <p class="top-also">

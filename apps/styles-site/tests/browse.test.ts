@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest'
 import {
   OPEN_KEY,
   chooseOpen,
+  favouriteRows,
   filterRows,
   isOpen,
   known,
@@ -33,6 +34,7 @@ import {
   facetLink,
   familyLink,
   familyPath,
+  favouritesPath,
   pageKey,
   langRoot,
   listPath,
@@ -164,6 +166,16 @@ describe('the filters', () => {
     expect(ids({ era: '1920s', family: 'art-movements' })).toEqual(['bauhaus'])
   })
 
+  it('the browser lists the favourites newest first and counts them in the sidebar', () => {
+    const favs = (favourites: string[], state: Omit<BrowseState, 'page'> = {}) =>
+      favouriteRows(rows, favourites, { ...state, favourites: true, page: 1 }).map((r) => r[0])
+    // newest first, the order of the stored list; ids the index does not know are skipped
+    expect(favs(['bauhaus', 'gone', 'oil'])).toEqual(['bauhaus', 'oil'])
+    expect(favs([])).toEqual([])
+    // the filters narrow them
+    expect(favs(['bauhaus', 'ink', 'oil'], { era: '1920s' })).toEqual(['bauhaus', 'oil'])
+  })
+
   it('the static pages split the styles 48 to a page', () => {
     const many = Array.from({ length: 100 }, (_, i) => i)
     expect(PAGE_SIZE).toBe(48)
@@ -261,6 +273,26 @@ describe('the address', () => {
     expect(readBrowse('/styles/', '?complexity=9&mood=boldness:7,nope:1&page=x&sub=oil')).toEqual({
       page: 1,
     })
+  })
+
+  it("the favourites page's address holds its filters and reads them back", () => {
+    expect(favouritesPath('en')).toBe('/styles/favourites')
+    expect(favouritesPath('zh-TW')).toBe('/styles/zh-TW/favourites')
+    expect(browseUrl('en', { favourites: true, page: 1 })).toBe('/styles/favourites')
+    const state: BrowseState = { favourites: true, era: '1920s', q: 'ink', page: 2 }
+    const url = browseUrl('fr', state)
+    expect(url).toBe('/styles/fr/favourites?q=ink&era=1920s&page=2')
+    const [path, search] = url.split('?')
+    expect(readBrowse(path!, `?${search}`)).toEqual(state)
+    expect(readBrowse('/styles/favourites', '')).toEqual({ favourites: true, page: 1 })
+    // a family in its query is not its own: the page stays the favourites
+    expect(readBrowse('/styles/favourites', '?family=painting')).toEqual({
+      favourites: true,
+      page: 1,
+    })
+    expect(pageKey({ favourites: true, page: 1 })).toBe('favourites')
+    // a family or All styles leaves it
+    expect(pageKey({ family: 'painting', page: 1 })).toBe('painting')
   })
 
   it("a family's address is its page, its further pages under it, the other filters in the query", () => {
