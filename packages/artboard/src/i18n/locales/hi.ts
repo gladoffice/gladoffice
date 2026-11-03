@@ -444,7 +444,6 @@ export default {
   Uploads: 'अपलोड',
   'Upload images': 'इमेज अपलोड करें',
   'or drop files here': 'या फ़ाइलें यहाँ छोड़ें',
-  'Your uploaded images will appear here.': 'आपकी अपलोड की गई इमेज यहाँ दिखाई देंगी।',
   'Remove upload': 'अपलोड हटाएँ',
   'Laid out to fit your current size': 'आपके मौजूदा आकार के अनुसार व्यवस्थित',
   'Use this template': 'यह टेम्पलेट उपयोग करें',
@@ -738,6 +737,29 @@ export default {
   'Video and audio': 'वीडियो और ऑडियो',
   'Insert video': 'वीडियो डालें',
   'Insert audio': 'ऑडियो डालें',
+  Embed: 'एम्बेड करें',
+  'Embed code': 'एम्बेड कोड',
+  'On the video, map or post page choose Share › Embed and paste the code here.':
+    'वीडियो, मैप या पोस्ट के पेज पर शेयर करें › एम्बेड करें चुनें और कोड यहाँ पेस्ट करें।',
+  'Embedded content loads from its site only when you press Preview, and in the exported site.':
+    'एम्बेड किया गया कॉन्टेंट अपनी साइट से केवल पूर्वावलोकन दबाने पर और एक्सपोर्ट की गई साइट में लोड होता है।',
+  'Paste the embed code first.': 'पहले एम्बेड कोड पेस्ट करें।',
+  'That is a link, not an embed code. On the page choose Share › Embed and copy the code it shows.':
+    'यह लिंक है, एम्बेड कोड नहीं। पेज पर शेयर करें › एम्बेड करें चुनें और दिखाया गया कोड कॉपी करें।',
+  'The embed code must load from an https address.':
+    'एम्बेड कोड का कॉन्टेंट https पते से लोड होना चाहिए।',
+  'This is not an embed code. Paste an <iframe> or a <script> code from Share › Embed.':
+    'यह एम्बेड कोड नहीं है। शेयर करें › एम्बेड करें से <iframe> या <script> कोड पेस्ट करें।',
+  'This embed code is too long.': 'यह एम्बेड कोड बहुत लंबा है।',
+  'Embedded content — press Preview to load':
+    'एम्बेड किया गया कॉन्टेंट — लोड करने के लिए पूर्वावलोकन दबाएँ',
+  'This browser cannot preview embedded content in the editor.':
+    'यह ब्राउज़र एडिटर में एम्बेड किए गए कॉन्टेंट का पूर्वावलोकन नहीं दिखा सकता।',
+  'Open in a new tab': 'नए टैब में खोलें',
+  'Stop preview': 'पूर्वावलोकन रोकें',
+  'Upload images, video or audio': 'इमेज, वीडियो या ऑडियो अपलोड करें',
+  'Your uploaded images, video and audio will appear here.':
+    'आपकी अपलोड की गई इमेज, वीडियो और ऑडियो यहाँ दिखाई देंगे।',
   Video: 'वीडियो',
   Audio: 'ऑडियो',
   Play: 'चलाएँ',

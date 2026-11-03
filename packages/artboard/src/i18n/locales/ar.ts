@@ -442,7 +442,6 @@ export default {
   Uploads: 'المرفوعات',
   'Upload images': 'رفع صور',
   'or drop files here': 'أو أفلت الملفات هنا',
-  'Your uploaded images will appear here.': 'ستظهر الصور التي ترفعها هنا.',
   'Remove upload': 'إزالة المرفوع',
   'Laid out to fit your current size': 'مرتّب ليناسب حجمك الحالي',
   'Use this template': 'استخدام هذا القالب',
@@ -733,6 +732,28 @@ export default {
   'Video and audio': 'الفيديو والصوت',
   'Insert video': 'إدراج فيديو',
   'Insert audio': 'إدراج صوت',
+  Embed: 'تضمين',
+  'Embed code': 'كود التضمين',
+  'On the video, map or post page choose Share › Embed and paste the code here.':
+    'في صفحة الفيديو أو الخريطة أو المنشور، اختر مشاركة › تضمين والصق الكود هنا.',
+  'Embedded content loads from its site only when you press Preview, and in the exported site.':
+    'يُحمَّل المحتوى المضمّن من موقعه فقط عند الضغط على «معاينة» وعند فتح الموقع المُصدَّر.',
+  'Paste the embed code first.': 'الصق كود التضمين أولًا.',
+  'That is a link, not an embed code. On the page choose Share › Embed and copy the code it shows.':
+    'هذا رابط وليس كود تضمين. اختر مشاركة › تضمين في الصفحة وانسخ الكود الظاهر.',
+  'The embed code must load from an https address.':
+    'يجب أن يُحمِّل كود التضمين المحتوى من عنوان https.',
+  'This is not an embed code. Paste an <iframe> or a <script> code from Share › Embed.':
+    'هذا ليس كود تضمين. الصق كود <iframe> أو <script> من مشاركة › تضمين.',
+  'This embed code is too long.': 'كود التضمين هذا طويل جدًا.',
+  'Embedded content — press Preview to load': 'محتوى مضمّن — اضغط «معاينة» لتحميله',
+  'This browser cannot preview embedded content in the editor.':
+    'لا يتيح هذا المتصفح معاينة المحتوى المضمّن داخل المحرر.',
+  'Open in a new tab': 'فتح في علامة تبويب جديدة',
+  'Stop preview': 'إيقاف المعاينة',
+  'Upload images, video or audio': 'رفع صور أو فيديو أو صوت',
+  'Your uploaded images, video and audio will appear here.':
+    'ستظهر هنا الصور ومقاطع الفيديو والملفات الصوتية التي ترفعها.',
   Video: 'فيديو',
   Audio: 'صوت',
   Play: 'تشغيل',

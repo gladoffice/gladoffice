@@ -6,7 +6,7 @@
   Referrer-Policy: no-referrer
   Vary: Accept-Encoding
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-jnfMYyxeTVu5HmmHFAwGPEovLiiFfQPy63vHrv1crC4=' 'sha256-3u0SdPVqXQdfo/ti1+teMQN1GHjPrHVC5WpRG8nf+2A='; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data: blob:; connect-src 'self' blob: https: http://localhost:* http://127.0.0.1:*; frame-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'self'
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval' 'sha256-jnfMYyxeTVu5HmmHFAwGPEovLiiFfQPy63vHrv1crC4=' 'sha256-3u0SdPVqXQdfo/ti1+teMQN1GHjPrHVC5WpRG8nf+2A='; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data: blob:; connect-src 'self' blob: https: http://localhost:* http://127.0.0.1:*; frame-src 'self' blob: https:; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'self'
   Cross-Origin-Opener-Policy: same-origin
   Cross-Origin-Embedder-Policy: require-corp
   Cache-Control: no-cache
@@ -55,3 +55,13 @@
   Cross-Origin-Resource-Policy: cross-origin
   ! Content-Security-Policy
   Content-Security-Policy: default-src 'none'; script-src 'sha256-DK0vLNcCICXwo49tpU/8w2oZb+uCnrjyoCZeBqd9Qdw=' blob:; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; font-src data: blob:; base-uri 'none'; form-action 'none'; frame-ancestors 'self'
+
+# Embeds (docs/spec/editors.md, Embeds): the frame a script snippet the user added runs in
+# after they press Preview. The editor sandboxes it without allow-same-origin (an opaque
+# origin, never the editor's) and frames it credentialless, so it drops the site's
+# Cross-Origin-Embedder-Policy; its own policy lets the snippet load its https scripts.
+/embed-frame*
+  Cross-Origin-Resource-Policy: cross-origin
+  ! Cross-Origin-Embedder-Policy
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'none'; script-src https: 'unsafe-inline'; style-src https: 'unsafe-inline'; img-src https: data: blob:; media-src https: data: blob:; font-src https: data:; connect-src https: wss:; frame-src https:; base-uri 'none'; form-action https:; frame-ancestors 'self'

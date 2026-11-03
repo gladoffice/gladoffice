@@ -2,6 +2,7 @@
 import type { ArtboardDocument, ColorScheme } from '../../types'
 import { toBase64 } from '@gladoffice/platform/base64'
 import { exportHtmlFiles, htmlPageFiles } from './bundle'
+import { presentEmbed } from '../../embed/embed'
 
 /**
  * The HTML export as Present shows a website or an app (docs/spec/editors.md, Website &
@@ -154,6 +155,12 @@ export function presentedExport(files: ExportFiles, pages: string[]): PresentedE
           const path = fileOf(el.getAttribute(attr), '')
           if (path) el.setAttribute(attr, dataUrl(path))
         }
+      // an embed loads nothing here: its placeholder, linked to its address
+      for (const frame of Array.from(doc.querySelectorAll('.artboard-embed-frame'))) {
+        const box = frame.closest<HTMLElement>('[data-el-id]')
+        const px = (v: string | undefined) => parseFloat(v ?? '') || 0
+        frame.outerHTML = presentEmbed(frame, px(box?.style.width), px(box?.style.height))
+      }
       return `<!doctype html>\n${doc.documentElement.outerHTML}`
     },
   }

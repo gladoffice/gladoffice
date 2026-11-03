@@ -181,6 +181,60 @@
   background: var(--ab-accent);
 }
 
+/* an embed's placeholder and its Preview button (docs/spec/editors.md, Embeds) */
+.artboard-embed > svg {
+  display: block;
+}
+
+.artboard-embed-preview {
+  position: absolute;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  padding: 0.4em 1em;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-scrim) 70%, transparent);
+  color: var(--color-on-scrim);
+  font-weight: 600;
+  transform: translateX(-50%);
+  cursor: pointer;
+  pointer-events: auto;
+  white-space: nowrap;
+}
+
+.artboard-embed-preview:hover,
+.artboard-embed-preview:focus-visible {
+  background: var(--ab-accent);
+}
+
+.artboard-embed-unsupported {
+  position: absolute;
+  inset: auto 8px 8px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--color-scrim) 70%, transparent);
+  color: var(--color-on-scrim);
+  font-size: 12px;
+  text-align: center;
+  pointer-events: auto;
+}
+
+.artboard-embed-unsupported a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
 .artboard-chart-preview {
   width: 100%;
 }

@@ -735,7 +735,6 @@ export const en = {
   Uploads: 'Uploads',
   'Upload images': 'Upload images',
   'or drop files here': 'or drop files here',
-  'Your uploaded images will appear here.': 'Your uploaded images will appear here.',
   'Remove upload': 'Remove upload',
   'Laid out to fit your current size': 'Laid out to fit your current size',
   'Use this template': 'Use this template',
@@ -1133,6 +1132,29 @@ export const en = {
   'Video and audio': 'Video and audio',
   'Insert video': 'Insert video',
   'Insert audio': 'Insert audio',
+  // ── embeds (docs/spec/editors.md, Embeds)
+  Embed: 'Embed',
+  'Embed code': 'Embed code',
+  'On the video, map or post page choose Share › Embed and paste the code here.':
+    'On the video, map or post page choose Share › Embed and paste the code here.',
+  'Embedded content loads from its site only when you press Preview, and in the exported site.':
+    'Embedded content loads from its site only when you press Preview, and in the exported site.',
+  'Paste the embed code first.': 'Paste the embed code first.',
+  'That is a link, not an embed code. On the page choose Share › Embed and copy the code it shows.':
+    'That is a link, not an embed code. On the page choose Share › Embed and copy the code it shows.',
+  'The embed code must load from an https address.':
+    'The embed code must load from an https address.',
+  'This is not an embed code. Paste an <iframe> or a <script> code from Share › Embed.':
+    'This is not an embed code. Paste an <iframe> or a <script> code from Share › Embed.',
+  'This embed code is too long.': 'This embed code is too long.',
+  'Embedded content — press Preview to load': 'Embedded content — press Preview to load',
+  'This browser cannot preview embedded content in the editor.':
+    'This browser cannot preview embedded content in the editor.',
+  'Open in a new tab': 'Open in a new tab',
+  'Stop preview': 'Stop preview',
+  'Upload images, video or audio': 'Upload images, video or audio',
+  'Your uploaded images, video and audio will appear here.':
+    'Your uploaded images, video and audio will appear here.',
   Video: 'Video',
   Audio: 'Audio',
   Play: 'Play',

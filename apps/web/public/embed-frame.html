@@ -1,0 +1,36 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!--
+  Embeds (docs/spec/editors.md, Embeds): the frame a script snippet the user added runs in
+  when they press Preview in the design editor. The editor opens it sandboxed without
+  allow-same-origin, so it never shares the editor's origin or storage; its own CSP
+  (_headers) lets the snippet load its https scripts. The snippet comes in the address's
+  fragment, which is never sent to a server.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="robots" content="noindex" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>GladOffice</title>
+  </head>
+  <body>
+    <script>
+      ;(function () {
+        var code = ''
+        try {
+          code = decodeURIComponent(location.hash.slice(1))
+        } catch (e) {}
+        document.open()
+        document.write(
+          '<!doctype html><html><head><meta charset="utf-8">' +
+            '<meta name="viewport" content="width=device-width,initial-scale=1">' +
+            '<base target="_blank"><style>html,body{margin:0;padding:0}</style></head><body>' +
+            code +
+            '</body></html>',
+        )
+        document.close()
+      })()
+    </script>
+  </body>
+</html>

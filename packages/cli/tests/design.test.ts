@@ -532,8 +532,9 @@ describe('gladoffice design', () => {
   it('publishes the op catalog to guide and the MCP tools', async () => {
     const guide = (await run(['guide', 'design', '--json'])).json().detail
     const ops = guide.ops.map((o: { op: string }) => o.op)
-    expect(ops.slice(0, 11)).toEqual([
+    expect(ops.slice(0, 12)).toEqual([
       'addElement',
+      'addEmbed',
       'updateElement',
       'removeElement',
       'setText',

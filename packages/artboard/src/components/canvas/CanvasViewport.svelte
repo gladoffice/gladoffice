@@ -17,9 +17,12 @@
   import { pageHeight } from '../../utils/pages'
   import { setRenderBridge } from './bridge'
   import { providePrompts } from './prompts'
+  import { provideEmbedLive } from '../../embed/preview.svelte'
   import { alignText, indentText, stepFont, toggleText } from '../toolbar/textStyle'
   import { openCanvasMenu, openTextMenu } from './contextMenu'
-  import { nextPlaceholder, withDefaultShape } from '../actions'
+  import { insertElements, nextPlaceholder, withDefaultShape } from '../actions'
+  import { errorToast } from '../overlays.svelte'
+  import { mediaFromFile, mediaTypeOf } from '../../media/import'
   import { getEditorConfig } from '../config'
   import { ui } from '../uiState.svelte'
   import { shapeSize } from '../actions'
@@ -95,6 +98,7 @@
 
   // empty placeholders show their prompt here, except the one being typed into
   providePrompts((id) => editor.editingTextId !== id)
+  provideEmbedLive('canvas')
 
   setRenderBridge({
     // PowerPoint's Ctrl+Enter: the next placeholder down the slide, else a new slide
@@ -742,7 +746,29 @@
       }
     }
 
-    const files = [...(e.dataTransfer?.files ?? [])].filter((f) => f.type.startsWith('image/'))
+    const dropped = [...(e.dataTransfer?.files ?? [])]
+    // the canvas is a file drop zone for pictures and clips (docs/spec/shell.md, File drop
+    // zones); any other file goes on to the window, which opens it as a document
+    const others = dropped.filter((f) => !f.type.startsWith('image/') && !mediaTypeOf(f))
+    if (others.length) {
+      const rest = new DataTransfer()
+      for (const f of others) rest.items.add(f)
+      document.body.dispatchEvent(
+        new DragEvent('drop', { dataTransfer: rest, bubbles: true, cancelable: true }),
+      )
+    }
+    // video and audio go in as Insert › Video and Audio make them (docs/spec/editors.md)
+    for (const file of dropped.filter((f) => mediaTypeOf(f))) {
+      const media = await mediaFromFile(file, editor.doc.width).catch(() => null)
+      if (!media) {
+        errorToast(t('Could not import {name}', { name: file.name }))
+        continue
+      }
+      media.x = Math.round(point.x - media.width / 2)
+      media.y = Math.round(point.y - media.height / 2)
+      editor.addElements([media])
+    }
+    const files = dropped.filter((f) => f.type.startsWith('image/') && !mediaTypeOf(f))
     if (placeholderId && files.length) {
       // the first image fills the frame; any extras land as new images
       await fillImageFromFile(placeholderId, files.shift()!)
@@ -768,6 +794,14 @@
     const onPaste = async (e: ClipboardEvent) => {
       if (isTyping(e.target)) return
       for (const item of e.clipboardData?.items ?? []) {
+        const clip = item.kind === 'file' ? item.getAsFile() : null
+        if (clip && mediaTypeOf(clip)) {
+          e.preventDefault()
+          const media = await mediaFromFile(clip, editor.doc.width).catch(() => null)
+          if (media) insertElements([media])
+          else errorToast(t('Could not import {name}', { name: clip.name }))
+          return
+        }
         const file = item.type.startsWith('image/') ? item.getAsFile() : null
         if (!file) continue
         e.preventDefault()
@@ -835,6 +869,7 @@
   {@attach guardMiddlePaste}
   role="application"
   tabindex="-1"
+  data-file-drop
   class="artboard-viewport"
   style:cursor={viewportCursor({
     panning,

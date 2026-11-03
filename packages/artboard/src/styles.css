@@ -364,6 +364,9 @@
 .gladoffice-artboard .left-0\.5 {
     left: calc(var(--spacing) * 0.5);
   }
+.gladoffice-artboard .left-1 {
+    left: var(--spacing);
+  }
 .gladoffice-artboard .left-1\/2 {
     left: calc(1 / 2 * 100%);
   }
@@ -634,6 +637,9 @@
 .gladoffice-artboard .h-16 {
     height: calc(var(--spacing) * 16);
   }
+.gladoffice-artboard .h-32 {
+    height: calc(var(--spacing) * 32);
+  }
 .gladoffice-artboard .h-36 {
     height: calc(var(--spacing) * 36);
   }
@@ -798,6 +804,9 @@
   }
 .gladoffice-artboard .max-w-5xl {
     max-width: var(--container-5xl);
+  }
+.gladoffice-artboard .max-w-40 {
+    max-width: calc(var(--spacing) * 40);
   }
 .gladoffice-artboard .max-w-56 {
     max-width: calc(var(--spacing) * 56);
@@ -2912,6 +2921,60 @@
 
 .gladoffice-artboard .artboard-media-play:hover {
   background: var(--ab-accent);
+}
+
+/* an embed's placeholder and its Preview button (docs/spec/editors.md, Embeds) */
+.gladoffice-artboard .artboard-embed > svg {
+  display: block;
+}
+
+.gladoffice-artboard .artboard-embed-preview {
+  position: absolute;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  padding: 0.4em 1em;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-scrim) 70%, transparent);
+  color: var(--color-on-scrim);
+  font-weight: 600;
+  transform: translateX(-50%);
+  cursor: pointer;
+  pointer-events: auto;
+  white-space: nowrap;
+}
+
+.gladoffice-artboard .artboard-embed-preview:hover,
+.gladoffice-artboard .artboard-embed-preview:focus-visible {
+  background: var(--ab-accent);
+}
+
+.gladoffice-artboard .artboard-embed-unsupported {
+  position: absolute;
+  inset: auto 8px 8px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--color-scrim) 70%, transparent);
+  color: var(--color-on-scrim);
+  font-size: 12px;
+  text-align: center;
+  pointer-events: auto;
+}
+
+.gladoffice-artboard .artboard-embed-unsupported a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
 }
 
 .gladoffice-artboard .artboard-chart-preview {

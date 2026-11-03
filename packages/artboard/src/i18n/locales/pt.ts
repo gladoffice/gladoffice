@@ -446,7 +446,6 @@ export default {
   Uploads: 'Arquivos enviados',
   'Upload images': 'Enviar imagens',
   'or drop files here': 'ou solte arquivos aqui',
-  'Your uploaded images will appear here.': 'Suas imagens enviadas aparecerão aqui.',
   'Remove upload': 'Remover upload',
   'Laid out to fit your current size': 'Organizado para o tamanho atual',
   'Use this template': 'Usar este modelo',
@@ -741,6 +740,29 @@ export default {
   'Video and audio': 'Vídeo e áudio',
   'Insert video': 'Inserir vídeo',
   'Insert audio': 'Inserir áudio',
+  Embed: 'Incorporar',
+  'Embed code': 'Código de incorporação',
+  'On the video, map or post page choose Share › Embed and paste the code here.':
+    'Na página do vídeo, mapa ou post, escolha Compartilhar › Incorporar e cole o código aqui.',
+  'Embedded content loads from its site only when you press Preview, and in the exported site.':
+    'O conteúdo incorporado só é carregado do site de origem quando você pressiona Visualização e no site exportado.',
+  'Paste the embed code first.': 'Cole primeiro o código de incorporação.',
+  'That is a link, not an embed code. On the page choose Share › Embed and copy the code it shows.':
+    'Isso é um link, não um código de incorporação. Na página, escolha Compartilhar › Incorporar e copie o código exibido.',
+  'The embed code must load from an https address.':
+    'O código de incorporação deve carregar o conteúdo de um endereço https.',
+  'This is not an embed code. Paste an <iframe> or a <script> code from Share › Embed.':
+    'Isso não é um código de incorporação. Cole um código <iframe> ou <script> de Compartilhar › Incorporar.',
+  'This embed code is too long.': 'Este código de incorporação é muito longo.',
+  'Embedded content — press Preview to load':
+    'Conteúdo incorporado — pressione Visualização para carregar',
+  'This browser cannot preview embedded content in the editor.':
+    'Este navegador não pode exibir uma visualização do conteúdo incorporado no editor.',
+  'Open in a new tab': 'Abrir em uma nova guia',
+  'Stop preview': 'Parar visualização',
+  'Upload images, video or audio': 'Enviar imagens, vídeo ou áudio',
+  'Your uploaded images, video and audio will appear here.':
+    'Suas imagens, vídeos e arquivos de áudio enviados aparecerão aqui.',
   Video: 'Vídeo',
   Audio: 'Áudio',
   Play: 'Reproduzir',

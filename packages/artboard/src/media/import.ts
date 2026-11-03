@@ -12,10 +12,7 @@ const dataUrl = (file: Blob) =>
   })
 
 /** A frame of a video (at `at` seconds) as a JPEG, with the video's aspect ratio. */
-function videoFrame(
-  src: string,
-  at = 0.1,
-): Promise<{ poster: string; aspect: number } | null> {
+function videoFrame(src: string, at = 0.1): Promise<{ poster: string; aspect: number } | null> {
   return new Promise((resolve) => {
     const video = document.createElement('video')
     video.muted = true
@@ -44,10 +41,19 @@ function videoFrame(
   })
 }
 
+/** the video or audio type of a file, by its extension or else its media type; null if neither */
+export function mediaTypeOf(file: Pick<File, 'name' | 'type'>) {
+  const ext = file.name.includes('.') ? (file.name.split('.').pop()?.toLowerCase() ?? '') : ''
+  return (
+    MEDIA_TYPES[ext] ??
+    Object.values(MEDIA_TYPES).find((t) => t.mime === file.type.toLowerCase()) ??
+    null
+  )
+}
+
 /** The media element for a file, sized for a page `pageWidth` wide; null if not media. */
 export async function mediaFromFile(file: File, pageWidth: number): Promise<MediaElement | null> {
-  const ext = file.name.split('.').pop()?.toLowerCase() ?? ''
-  const type = MEDIA_TYPES[ext]
+  const type = mediaTypeOf(file)
   if (!type) return null
   const src = await dataUrl(file)
   const name = file.name.replace(/\.[^.]+$/, '')

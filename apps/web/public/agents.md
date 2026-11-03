@@ -55,7 +55,7 @@ Every element has:
 
 | Field | Required | Meaning |
 | --- | --- | --- |
-| `type` | yes | `text`, `shape`, `image`, `line`, `group`, `table`, `chart` or `media` |
+| `type` | yes | `text`, `shape`, `image`, `line`, `group`, `table`, `chart`, `media` or `embed` |
 | `x`, `y`, `width`, `height` | yes | its box in px from the page's top left (numbers) |
 | `id` | write it | a string, unique in the document |
 | `rotation` | no | degrees clockwise, default 0 |
@@ -122,6 +122,12 @@ them. Use it for a button (a shape and its label) or a card.
 
 **Media** (`"type": "media"`): `kind` (`video` or `audio`), `src` (a base64 data URL of
 the file), `mimeType` (`"video/mp4"`). Data URLs make big files; prefer leaving media out.
+
+**Embed** (`"type": "embed"`): content from another site. `kind` (`iframe` or `snippet`)
+and `code`, the embed code the site gives under Share › Embed: an `<iframe>` with an
+https `src`, or a `<script>` snippet. GladOffice keeps only the checked parts and fills
+the other fields from the code; a page address is not an embed code. The editor shows a
+placeholder until the user presses Preview; an exported site loads it.
 
 ### Animations
 

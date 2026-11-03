@@ -1885,7 +1885,16 @@ its webm clip and comes back`, `a recorder that cannot start stops the shared sc
   clip's effects is a Play with the page (not only the first), and turning it off
   removes those, keeping the clip's other effects.
 - **Editing:** Insert › Video and Insert › Audio take a file (mp4, webm, mov; mp3, m4a,
-  wav, ogg). The element shows its poster with a play button: clicking the button selects
+  wav, ogg). The same files also go in from the Uploads panel (its file picker and drop
+  zone take pictures, video and audio; a clip is listed with its poster or a film or note
+  icon and a Video or Audio badge, and a click inserts it) and by dropping or pasting
+  them on the canvas (a dropped clip is centred on the drop point), all through
+  `mediaFromFile`, so the size and poster are the same as Insert's (owner request,
+  2026-11-03). The canvas and the Uploads panel are file drop zones
+  ([shell.md](shell.md), File drop zones): pictures and clips dropped there go into the
+  design, and any other file dropped on the canvas goes on to the window, which opens it
+  as a document as before. Acceptance: `a webm and a wav dropped on the canvas become two media
+elements` (E2E), `uploads list a clip with its badge and insert it as media` (E2E). The element shows its poster with a play button: clicking the button selects
   the clip and plays it in place with the browser's controls (it stops when another
   element is selected); clicking elsewhere selects it. Thumbnails (the rail, the sorter,
   galleries) only show the poster, never a second player. The media
@@ -1903,6 +1912,84 @@ its webm clip and comes back`, `a recorder that cannot start stops the shared sc
 saved as pptx`, `the play button plays a clip that is not selected`, `a thumbnail never
 plays the clip the canvas plays`, `Start automatically sees a Play with the page whatever
 effect comes first`.
+
+### Embeds (Design, Website & App, Slides; owner decision, 2026-11-03)
+
+An `embed` element shows content from another site (a YouTube or Bilibili video, a Google
+map, a Spotify player, a post, a Figma file, a CodePen, a GitHub Gist…) from the embed
+code that site gives under Share › Embed. It works with any platform: GladOffice never
+turns a page address into a player address.
+
+- **Inserting.** Elements › Video and audio › **Embed** opens a dialog with a text box for
+  the code, the hint "On the video, map or post page choose Share › Embed and paste the
+  code here." and Insert. The code is checked (`parseEmbedCode`,
+  `packages/artboard/src/embed/embed.ts`):
+  - an `<iframe>`: only the first iframe is kept, rebuilt from its `src` (https only; a
+    scheme-relative `//…` is https), `width` and `height` in pixels, `title`, `allow` and
+    `allowfullscreen`; everything else in the code, scripts included, is dropped;
+  - no iframe but a `<script>` (X/Twitter, Instagram, TikTok, CodePen, Gist…): a
+    snippet, kept as pasted (at most 20,000 characters), every script `src` https;
+  - anything else is refused with a message: a plain address ("use the platform's
+    Share › Embed code"), an http address, a code with neither, an empty or too long one.
+- **Size.** The element is inserted at the code's own aspect ratio (its `width` and
+  `height`), at its own height when it gives only that (Spotify's `height="352"` with a
+  width in percent), else 16:9 for an iframe and a tall box for a snippet.
+- **Model** (`EmbedElement`, `.glad` schema 3, additive): `kind` (`iframe`, `snippet`),
+  `code` (the code kept), `src` (iframe), `host` (the site, without `www.`), `title`,
+  `aspect`. The file reader requires `kind` and a string `code` (the published JSON
+  Schema says the same) and makes every other field again from the code, checked as the
+  dialog checks it; a code it refuses becomes an empty placeholder (`code: ""`) that
+  loads nothing.
+- **Never loaded by default.** The editor, its thumbnails, the galleries, the template
+  previews, Present's thumbnails and every picture export draw a placeholder box (a frame
+  icon, the site, the title or address) and make no request to the embed's site. On the
+  canvas the placeholder adds "Embedded content — press Preview to load" and a
+  **Preview** button; the embed toolbar has Preview / Stop preview. Preview loads the
+  content in place for this session only: selecting another element, leaving the page
+  or reloading returns to the placeholder. The frame: an iframe embed in
+  `sandbox="allow-scripts allow-same-origin allow-popups allow-presentation"` (its own
+  origin, never the editor's), a snippet in the site's `embed-frame.html` (the snippet in
+  the address's fragment, which no server sees), sandboxed with only `allow-scripts` and
+  `allow-popups` (an opaque origin: the snippet can never reach the editor's storage;
+  the page's own policy in `_headers` lets it load its https scripts and drops the
+  site's COEP, where a `srcdoc` frame would take the editor's policy and load nothing), `referrerpolicy="strict-origin-when-cross-origin"` (players
+  check the embedding origin), `credentialless`. The editor's page is cross-origin
+  isolated (COEP `require-corp`), where another site's frame loads only as a
+  `credentialless` frame (Chromium); a browser without it shows "This browser cannot
+  preview embedded content in the editor." and the address as a link that opens in a new
+  tab. The site's CSP allows `frame-src https:` for this (`apps/web/public/_headers`; the
+  desktop app's policy too); nothing loads there before Preview.
+- **Present.** A deck's show draws the placeholder with its Preview button; clicking it
+  loads the content on that slide (the click does not advance the show) until the slide
+  changes. The presenter view's audience window shows the placeholder. Website & App
+  Present's frame loads nothing: an embed is its placeholder as a link that opens the
+  content's address in a new tab.
+- **HTML export** (website, app, deck, design; the zip and the single page alike): an
+  iframe embed is the iframe with `loading="lazy"`, its title, `allow`,
+  `allowfullscreen` and `referrerpolicy="strict-origin-when-cross-origin"`, inside a
+  wrapper (`.artboard-embed-frame`) that fills the element's width and keeps its aspect
+  ratio (`aspect-ratio`); a snippet is an iframe whose `srcdoc` is the snippet (links
+  open in a new tab) with `sandbox="allow-scripts allow-popups allow-same-origin"`,
+  sized to the box. Exports set no CSP. An exported page loads its embeds as any page
+  does (AGENTS.md).
+- **Other exports.** PNG, JPG, PDF, SVG and video draw the placeholder. PPTX writes it as
+  a grey text box naming the site and the address, linked to the iframe's address (a
+  snippet: its first https address).
+- **Agents.** The design ops' `addEmbed` (`page`, `code`, optional `id`, `x`, `y`,
+  `width`, `height`, `index`) checks the code as the dialog does and refuses the same
+  codes with the reason.
+- **Acceptance** (unit): `keeps only the iframe of an embed code`,
+  `strips scripts from iframe code`, `keeps a script snippet whole`,
+  `refuses http and plain addresses`, `the file reader rebuilds an embed from its code`,
+  `exports an iframe embed lazily in a responsive wrapper`,
+  `exports a snippet in a sandboxed srcdoc frame`,
+  `draws the placeholder in svg and picture exports`,
+  `web Present shows an embed as its placeholder linked to its address`,
+  `loads nothing until Preview, then frames it sandboxed for this session`,
+  `writes an embed to pptx as a linked box`, `addEmbed checks the code`,
+  `the embed frame runs a previewed snippet with https scripts and no isolation`; `an embed loads nothing until Preview` (E2E,
+  Chromium: no request to the embed's host until Preview, then the frame loads, and the
+  exported HTML has a lazy iframe in a responsive wrapper).
 
 ### Editing additions (Slides P2, 2026-10-10)
 

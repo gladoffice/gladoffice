@@ -1401,8 +1401,28 @@ export interface MediaElement extends ElementBase {
   volume?: number
 }
 
+/**
+ * content from another site, from the embed code the site gives (docs/spec/editors.md,
+ * Embeds): an iframe, or a script snippet run in a frame of its own. The editor never
+ * loads it until the user presses Preview.
+ */
+export interface EmbedElement extends ElementBase {
+  type: 'embed'
+  kind: 'iframe' | 'snippet'
+  /** the code kept: the iframe rebuilt from the attributes kept, or the snippet as pasted */
+  code: string
+  /** iframe: its https address */
+  src?: string
+  /** the site it comes from ("youtube.com"); "" when a snippet names none */
+  host: string
+  title?: string
+  /** width / height of the code's own size */
+  aspect?: number
+}
+
 export type CanvasElement =
   | MediaElement
+  | EmbedElement
   | TextElement
   | ImageElement
   | ShapeElement

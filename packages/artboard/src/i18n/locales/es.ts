@@ -446,7 +446,6 @@ export default {
   Uploads: 'Subidas',
   'Upload images': 'Subir imágenes',
   'or drop files here': 'o suelta archivos aquí',
-  'Your uploaded images will appear here.': 'Tus imágenes subidas aparecerán aquí.',
   'Remove upload': 'Quitar archivo subido',
   'Laid out to fit your current size': 'Organizada para tu tamaño actual',
   'Use this template': 'Usar esta plantilla',
@@ -741,6 +740,29 @@ export default {
   'Video and audio': 'Vídeo y audio',
   'Insert video': 'Insertar vídeo',
   'Insert audio': 'Insertar audio',
+  Embed: 'Insertar contenido',
+  'Embed code': 'Código de inserción',
+  'On the video, map or post page choose Share › Embed and paste the code here.':
+    'En la página del vídeo, mapa o publicación, elige Compartir › Insertar y pega el código aquí.',
+  'Embedded content loads from its site only when you press Preview, and in the exported site.':
+    'El contenido insertado solo se carga desde su sitio cuando pulsas Vista previa y en el sitio exportado.',
+  'Paste the embed code first.': 'Primero pega el código de inserción.',
+  'That is a link, not an embed code. On the page choose Share › Embed and copy the code it shows.':
+    'Eso es un enlace, no un código de inserción. En la página, elige Compartir › Insertar y copia el código que aparece.',
+  'The embed code must load from an https address.':
+    'El código de inserción debe cargar el contenido desde una dirección https.',
+  'This is not an embed code. Paste an <iframe> or a <script> code from Share › Embed.':
+    'Esto no es un código de inserción. Pega un código <iframe> o <script> de Compartir › Insertar.',
+  'This embed code is too long.': 'Este código de inserción es demasiado largo.',
+  'Embedded content — press Preview to load':
+    'Contenido insertado — pulsa Vista previa para cargarlo',
+  'This browser cannot preview embedded content in the editor.':
+    'Este navegador no puede mostrar una vista previa del contenido insertado en el editor.',
+  'Open in a new tab': 'Abrir en una pestaña nueva',
+  'Stop preview': 'Detener vista previa',
+  'Upload images, video or audio': 'Subir imágenes, vídeo o audio',
+  'Your uploaded images, video and audio will appear here.':
+    'Tus imágenes, vídeos y archivos de audio subidos aparecerán aquí.',
   Video: 'Vídeo',
   Audio: 'Audio',
   Play: 'Reproducir',

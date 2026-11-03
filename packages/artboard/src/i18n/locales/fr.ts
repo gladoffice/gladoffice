@@ -445,7 +445,6 @@ export default {
   Uploads: 'Imports',
   'Upload images': 'Importer des images',
   'or drop files here': 'ou déposez des fichiers ici',
-  'Your uploaded images will appear here.': 'Vos images importées apparaîtront ici.',
   'Remove upload': "Supprimer l'import",
   'Laid out to fit your current size': 'Remis en page pour votre format actuel',
   'Use this template': 'Utiliser ce modèle',
@@ -739,6 +738,29 @@ export default {
   'Video and audio': 'Vidéo et audio',
   'Insert video': 'Insérer une vidéo',
   'Insert audio': 'Insérer un fichier audio',
+  Embed: 'Intégrer',
+  'Embed code': 'Code d’intégration',
+  'On the video, map or post page choose Share › Embed and paste the code here.':
+    'Sur la page de la vidéo, de la carte ou de la publication, choisissez Partager › Intégrer et collez le code ici.',
+  'Embedded content loads from its site only when you press Preview, and in the exported site.':
+    'Le contenu intégré se charge depuis son site uniquement lorsque vous appuyez sur « Aperçu », ainsi que sur le site exporté.',
+  'Paste the embed code first.': 'Collez d’abord le code d’intégration.',
+  'That is a link, not an embed code. On the page choose Share › Embed and copy the code it shows.':
+    'C’est un lien, pas un code d’intégration. Sur la page, choisissez Partager › Intégrer et copiez le code affiché.',
+  'The embed code must load from an https address.':
+    'Le code d’intégration doit charger le contenu depuis une adresse https.',
+  'This is not an embed code. Paste an <iframe> or a <script> code from Share › Embed.':
+    'Ce n’est pas un code d’intégration. Collez un code <iframe> ou <script> copié via Partager › Intégrer.',
+  'This embed code is too long.': 'Ce code d’intégration est trop long.',
+  'Embedded content — press Preview to load':
+    'Contenu intégré — appuyez sur « Aperçu » pour le charger',
+  'This browser cannot preview embedded content in the editor.':
+    'Ce navigateur ne permet pas d’afficher un aperçu du contenu intégré dans l’éditeur.',
+  'Open in a new tab': 'Ouvrir dans un nouvel onglet',
+  'Stop preview': 'Arrêter l’aperçu',
+  'Upload images, video or audio': 'Importer des images, des vidéos ou des fichiers audio',
+  'Your uploaded images, video and audio will appear here.':
+    'Vos images, vidéos et fichiers audio importés apparaîtront ici.',
   Video: 'Vidéo',
   Audio: 'Audio',
   Play: 'Lire',

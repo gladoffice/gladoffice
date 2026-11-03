@@ -440,7 +440,6 @@ export default {
   Uploads: 'อัปโหลด',
   'Upload images': 'อัปโหลดรูปภาพ',
   'or drop files here': 'หรือวางไฟล์ที่นี่',
-  'Your uploaded images will appear here.': 'รูปภาพที่คุณอัปโหลดจะแสดงที่นี่',
   'Remove upload': 'ลบไฟล์ที่อัปโหลด',
   'Laid out to fit your current size': 'จัดเลย์เอาต์ให้พอดีกับขนาดปัจจุบันของคุณ',
   'Use this template': 'ใช้เทมเพลตนี้',
@@ -732,6 +731,27 @@ export default {
   'Video and audio': 'วิดีโอและเสียง',
   'Insert video': 'แทรกวิดีโอ',
   'Insert audio': 'แทรกเสียง',
+  Embed: 'ฝัง',
+  'Embed code': 'โค้ดฝัง',
+  'On the video, map or post page choose Share › Embed and paste the code here.':
+    'ในหน้าวิดีโอ แผนที่ หรือโพสต์ ให้เลือก แชร์ › ฝัง แล้ววางโค้ดที่นี่',
+  'Embedded content loads from its site only when you press Preview, and in the exported site.':
+    'เนื้อหาที่ฝังจะโหลดจากเว็บไซต์ต้นทางเฉพาะเมื่อกด “ตัวอย่าง” หรือเมื่อเปิดเว็บไซต์ที่ส่งออก',
+  'Paste the embed code first.': 'วางโค้ดฝังก่อน',
+  'That is a link, not an embed code. On the page choose Share › Embed and copy the code it shows.':
+    'นี่คือลิงก์ ไม่ใช่โค้ดฝัง ให้เลือก แชร์ › ฝัง ในหน้านั้น แล้วคัดลอกโค้ดที่แสดง',
+  'The embed code must load from an https address.': 'โค้ดฝังต้องโหลดเนื้อหาจากที่อยู่ https',
+  'This is not an embed code. Paste an <iframe> or a <script> code from Share › Embed.':
+    'นี่ไม่ใช่โค้ดฝัง ให้วางโค้ด <iframe> หรือ <script> จาก แชร์ › ฝัง',
+  'This embed code is too long.': 'โค้ดฝังนี้ยาวเกินไป',
+  'Embedded content — press Preview to load': 'เนื้อหาที่ฝัง — กด “ตัวอย่าง” เพื่อโหลด',
+  'This browser cannot preview embedded content in the editor.':
+    'เบราว์เซอร์นี้ไม่สามารถแสดงตัวอย่างเนื้อหาที่ฝังในตัวแก้ไขได้',
+  'Open in a new tab': 'เปิดในแท็บใหม่',
+  'Stop preview': 'หยุดแสดงตัวอย่าง',
+  'Upload images, video or audio': 'อัปโหลดรูปภาพ วิดีโอ หรือเสียง',
+  'Your uploaded images, video and audio will appear here.':
+    'รูปภาพ วิดีโอ และเสียงที่คุณอัปโหลดจะปรากฏที่นี่',
   Video: 'วิดีโอ',
   Audio: 'เสียง',
   Play: 'เล่น',

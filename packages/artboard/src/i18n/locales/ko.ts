@@ -443,7 +443,6 @@ export default {
   Uploads: '업로드',
   'Upload images': '이미지 업로드',
   'or drop files here': '또는 파일을 여기에 끌어다 놓으세요',
-  'Your uploaded images will appear here.': '업로드한 이미지가 여기에 표시됩니다.',
   'Remove upload': '업로드 제거',
   'Laid out to fit your current size': '현재 크기에 맞게 배치됨',
   'Use this template': '이 템플릿 사용',
@@ -736,6 +735,28 @@ export default {
   'Video and audio': '비디오 및 오디오',
   'Insert video': '비디오 삽입',
   'Insert audio': '오디오 삽입',
+  Embed: '임베드',
+  'Embed code': '임베드 코드',
+  'On the video, map or post page choose Share › Embed and paste the code here.':
+    '비디오, 지도 또는 게시물 페이지에서 공유 › 퍼가기를 선택하고 여기에 코드를 붙여넣으세요.',
+  'Embedded content loads from its site only when you press Preview, and in the exported site.':
+    '임베드된 콘텐츠는 “미리 보기”를 누를 때와 내보낸 사이트에서만 원본 사이트로부터 로드됩니다.',
+  'Paste the embed code first.': '먼저 임베드 코드를 붙여넣으세요.',
+  'That is a link, not an embed code. On the page choose Share › Embed and copy the code it shows.':
+    '이것은 임베드 코드가 아닌 링크입니다. 원본 페이지에서 공유 › 퍼가기를 선택하고 표시되는 코드를 복사하세요.',
+  'The embed code must load from an https address.':
+    '임베드 코드는 https 주소에서 콘텐츠를 로드해야 합니다.',
+  'This is not an embed code. Paste an <iframe> or a <script> code from Share › Embed.':
+    '이것은 임베드 코드가 아닙니다. 공유 › 퍼가기에서 가져온 <iframe> 또는 <script> 코드를 붙여넣으세요.',
+  'This embed code is too long.': '이 임베드 코드는 너무 깁니다.',
+  'Embedded content — press Preview to load': '임베드된 콘텐츠 — “미리 보기”를 눌러 로드',
+  'This browser cannot preview embedded content in the editor.':
+    '이 브라우저는 편집기에서 임베드된 콘텐츠의 미리 보기를 지원하지 않습니다.',
+  'Open in a new tab': '새 탭에서 열기',
+  'Stop preview': '미리 보기 중지',
+  'Upload images, video or audio': '이미지, 비디오 또는 오디오 업로드',
+  'Your uploaded images, video and audio will appear here.':
+    '업로드한 이미지, 비디오 및 오디오가 여기에 표시됩니다.',
   Video: '비디오',
   Audio: '오디오',
   Play: '재생',

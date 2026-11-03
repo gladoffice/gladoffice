@@ -442,7 +442,6 @@ export default {
   Uploads: 'Muat naik',
   'Upload images': 'Muat naik imej',
   'or drop files here': 'atau lepaskan fail di sini',
-  'Your uploaded images will appear here.': 'Imej yang anda muat naik akan dipaparkan di sini.',
   'Remove upload': 'Alih keluar muat naik',
   'Laid out to fit your current size': 'Susun atur disesuaikan dengan saiz semasa anda',
   'Use this template': 'Gunakan templat ini',
@@ -736,6 +735,29 @@ export default {
   'Video and audio': 'Video dan audio',
   'Insert video': 'Sisipkan video',
   'Insert audio': 'Sisipkan audio',
+  Embed: 'Benamkan',
+  'Embed code': 'Kod benam',
+  'On the video, map or post page choose Share › Embed and paste the code here.':
+    'Pada halaman video, peta atau siaran, pilih Kongsi › Benamkan dan tampal kod di sini.',
+  'Embedded content loads from its site only when you press Preview, and in the exported site.':
+    'Kandungan terbenam dimuatkan daripada laman asalnya hanya apabila anda menekan Pratonton dan dalam laman yang dieksport.',
+  'Paste the embed code first.': 'Tampal kod benam terlebih dahulu.',
+  'That is a link, not an embed code. On the page choose Share › Embed and copy the code it shows.':
+    'Itu pautan, bukan kod benam. Pada halaman tersebut, pilih Kongsi › Benamkan dan salin kod yang dipaparkan.',
+  'The embed code must load from an https address.':
+    'Kod benam mesti memuatkan kandungan daripada alamat https.',
+  'This is not an embed code. Paste an <iframe> or a <script> code from Share › Embed.':
+    'Ini bukan kod benam. Tampal kod <iframe> atau <script> daripada Kongsi › Benamkan.',
+  'This embed code is too long.': 'Kod benam ini terlalu panjang.',
+  'Embedded content — press Preview to load':
+    'Kandungan terbenam — tekan Pratonton untuk memuatkan',
+  'This browser cannot preview embedded content in the editor.':
+    'Pelayar ini tidak dapat memaparkan pratonton kandungan terbenam dalam editor.',
+  'Open in a new tab': 'Buka dalam tab baharu',
+  'Stop preview': 'Hentikan pratonton',
+  'Upload images, video or audio': 'Muat naik imej, video atau audio',
+  'Your uploaded images, video and audio will appear here.':
+    'Imej, video dan audio yang anda muat naik akan muncul di sini.',
   Video: 'Video',
   Audio: 'Audio',
   Play: 'Main',

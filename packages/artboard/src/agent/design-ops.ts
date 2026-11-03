@@ -56,6 +56,23 @@ import {
 } from './op-common'
 import { SLIDE_OP_SCHEMAS, applySlideOp } from './slide-ops'
 import { TABLE_OP_SCHEMAS, applyTableOp } from './table-ops'
+import {
+  createEmbed,
+  embedSize,
+  isEmbedError,
+  parseEmbedCode,
+  type EmbedError,
+} from '../embed/embed'
+import { designScaleOf, pageHeight } from '../utils/pages'
+
+/** why addEmbed refused a code, as the Embed dialog says it */
+const EMBED_ERRORS: Record<EmbedError, string> = {
+  empty: 'empty',
+  url: 'a plain address is not an embed code; use the code the site gives under Share › Embed',
+  insecure: 'the code must load from https addresses only',
+  unknown: 'not an embed code: give an <iframe> or a <script> snippet',
+  'too-long': 'longer than 20,000 characters',
+}
 
 /**
  * The design op catalog (docs/spec/ai.md, Operation catalogs): reading and editing an
@@ -450,6 +467,7 @@ const TYPE_KEYS: Record<CanvasElement['type'], SettableKey[]> = {
   ],
   table: [...TEXT_STYLE_KEYS, 'padding', 'borderColor', 'borderWidth', 'rtl'],
   media: ['loop', 'volume'],
+  embed: [],
   chart: [],
   group: [],
 }
@@ -603,6 +621,25 @@ const OP_SCHEMAS = {
     .describe(
       'Add a text, shape, image or line; unset fields take the editor defaults. Returns the new id',
     ),
+  addEmbed: z
+    .object({
+      op: z.literal('addEmbed'),
+      page: pageRef,
+      code: z
+        .string()
+        .describe(
+          'the embed code the site gives (Share › Embed): an <iframe> with an https src, or a <script> snippet; a plain URL is refused',
+        ),
+      id: z.string().optional(),
+      x: z.number().optional(),
+      y: z.number().optional(),
+      width: z.number().positive().optional(),
+      height: z.number().positive().optional(),
+      index: z.number().int().min(0).optional().describe('stacking position (default: on top)'),
+    })
+    .describe(
+      "Add embedded content (a video, map, post…) from its embed code, checked as Insert › Embed checks it; sized to the code's own aspect unless width/height are given. Returns the new id",
+    ),
   updateElement: z
     .object({
       op: z.literal('updateElement'),
@@ -701,6 +738,7 @@ const GROUPS: { name: string; summary: string; ops: DesignOpName[] }[] = [
     summary: 'add, change and remove elements',
     ops: [
       'addElement',
+      'addEmbed',
       'updateElement',
       'removeElement',
       'setText',
@@ -863,6 +901,31 @@ function applyOne(doc: ArtboardDocument, op: Op): DesignOpRecord {
       const at =
         op.index === undefined ? page.elements.length : Math.min(op.index, page.elements.length)
       page.elements.splice(at, 0, el)
+      return { op: op.op, page: page.id, created: el.id }
+    }
+    case 'addEmbed': {
+      const at = pageIndex(doc, op.page)
+      const page = doc.pages[at]!
+      if (op.id !== undefined && locate(doc, op.id)) {
+        throw new OpError(`element id "${op.id}" is already used`)
+      }
+      const parsed = parseEmbedCode(op.code)
+      if (isEmbedError(parsed)) throw new OpError(`code: ${EMBED_ERRORS[parsed.error]}`)
+      const size = embedSize(parsed, doc.width, designScaleOf(doc))
+      const width =
+        op.width ?? (op.height && parsed.aspect ? op.height * parsed.aspect : size.width)
+      const height =
+        op.height ?? (op.width && parsed.aspect ? op.width / parsed.aspect : size.height)
+      const el = createEmbed(parsed, {
+        x: op.x ?? Math.round((doc.width - width) / 2),
+        y: op.y ?? Math.round((pageHeight(doc, page) - height) / 2),
+        width: Math.round(width),
+        height: Math.round(height),
+      })
+      if (op.id !== undefined) el.id = op.id
+      const index =
+        op.index === undefined ? page.elements.length : Math.min(op.index, page.elements.length)
+      page.elements.splice(index, 0, el)
       return { op: op.op, page: page.id, created: el.id }
     }
     case 'updateElement': {

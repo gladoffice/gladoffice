@@ -26,6 +26,7 @@
   import { documentSounds, stepSounds } from '../../sound/sounds'
   import type { Page } from '../../types'
   import PageRenderer from '../canvas/PageRenderer.svelte'
+  import { provideEmbedLive } from '../../embed/preview.svelte'
   import PageThumbnail from '../canvas/PageThumbnail.svelte'
   import InkLayer from '../show/InkLayer.svelte'
   import { ShowTools, showMove } from '../show/tools.svelte'
@@ -41,6 +42,8 @@
    * The pen, the laser pointer and a black or white screen work as in PowerPoint.
    */
   type Nav = 'forward' | 'back'
+  // an embed loads in the show when it is clicked (docs/spec/editors.md, Embeds)
+  provideEmbedLive('show')
 
   /** a custom show plays only its slides, in its order, from its first */
   const order = untrack(() => showOrder(editor.doc, ui.customShow))
