@@ -608,6 +608,15 @@ designWidth), 1px)` for desktop display type and `breakpointSize/size px` below.
   designed, a column set against an open edge grows to it and keeps its content in place`, `wider
   than designed, a narrower child of a section with no side padding moves in with the centred
   content`.
+- **A panel follows its column** (QA scan 3, E10, 2026-11-03): a plain rectangle or rounded
+  rectangle with a solid colour, placed (absolute) in a frame behind some of its columns
+  and narrower than the frame, leaves the texts drawn on it on another ground at a breakpoint
+  where it is hidden or where a row in the frame stacks into a column (it keeps its place and
+  size while its columns go full width). From that breakpoint each layout frame it held
+  whole (with text, without a ground of its own) draws the panel's colour behind its content
+  (`[data-gl-col]`, in the panel's colours in either scheme) and the panel is left out; above
+  it nothing changes. Not for apps (their screens keep the design width). Acceptance
+  (`flow.test.ts`): `a panel behind a row's column follows the column where the row stacks`.
 - **Room below a growing section** (owner, 2026-11-02): a hugging group with a minimum height
   and no bottom padding, whose design left room below its content, gets on desktop a bottom
   padding of its top padding (at least 24 px, at most the room it was designed with), so when

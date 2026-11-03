@@ -87,6 +87,38 @@ describe('flow export (docs/spec/auto-layout.md, CSS export)', () => {
     expect(html).toMatch(/@media \(max-width:639\.98px\)\{\n[^}]*\[data-el-id="row"\]>\.al-in\{flex-direction:column!important/)
   })
 
+  it("a panel behind a row's column follows the column where the row stacks", () => {
+    const panel = {
+      ...createShape({ id: 'panel', x: 720, y: 0, width: 720, height: 600, shapeId: 'rect', fill: '#274d62' }),
+      layout: { absolute: true, constraints: { h: 'scale' as const, v: 'scale' as const } },
+    }
+    const col = (id: string, x: number, color: string) =>
+      group(id, [createText({ id: `${id}-t`, x: 0, y: 0, width: 600, height: 40, text: 'Words', color })], {
+        x,
+        y: 10,
+        width: 660,
+        height: 580,
+        autoLayout: al({ direction: 'column' }),
+      })
+    const row = setOverride(
+      group('row', [col('left', 20, '#111111'), col('right', 740, '#ffffff')], { height: 600, autoLayout: al() }),
+      'phone',
+      { autoLayout: { direction: 'column' } },
+    )
+    const sec = group('sec', [panel, row], { height: 600, autoLayout: al({ direction: 'column', padding: { t: 0, r: 0, b: 0, l: 0 } }) })
+    const html = page(site([sec]))
+    const dom = new DOMParser().parseFromString(html, 'text/html')
+    // the right column carries the panel's colour, shown where the row stacks
+    const ground = dom.querySelector<HTMLElement>('[data-el-id="right"] > [data-gl-col]')
+    expect(ground?.getAttribute('style')).toMatch(/background-color:#274d62/i)
+    expect(dom.querySelector('[data-el-id="left"] > [data-gl-col]')).toBeNull()
+    const phone = html.slice(html.indexOf('@media (max-width:639.98px){'))
+    expect(phone).toMatch(/\[data-el-id="right"\]>\[data-gl-col\]\{display:block!important/)
+    expect(phone).toMatch(/\[data-el-id="panel"\]\{display:none!important/)
+    // and nowhere wider
+    expect(html.slice(0, html.indexOf('@media (max-width:639.98px){'))).not.toMatch(/\[data-gl-col\]\{display:block/)
+  })
+
   it('a hug group with only absolute children exports its design aspect ratio', () => {
     const pic = { ...createImage({ id: 'pic', width: 1440, height: 960, src: '' }), layout: { absolute: true, constraints: { h: 'left-right' as const, v: 'top-bottom' as const } } }
     const section = setOverride(

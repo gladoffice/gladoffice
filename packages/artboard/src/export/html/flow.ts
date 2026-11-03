@@ -22,6 +22,7 @@ import {
 } from '../../layout/breakpoints'
 import { accordionPairs, contentless, defaultConstraints } from '../../layout/resolve'
 import { physicalSpacing } from '../../layout/direction'
+import { groundOf } from '../../components/responsive/frame'
 
 type Decls = Record<string, string>
 
@@ -384,6 +385,27 @@ function menuColours(
     return { fg: inkOn(b), bg: b, ink: f }
   }
   return { light: pair('light'), dark: pair('dark') }
+}
+
+const walkGroups = (els: CanvasElement[], fn: (g: GroupElement) => void) => {
+  for (const e of els)
+    if (e.type === 'group') {
+      fn(e)
+      walkGroups(e.children, fn)
+    }
+}
+
+/** some text shows in these elements */
+const hasText = (els: CanvasElement[]): boolean =>
+  els.some((e) => !e.hidden && ((e.type === 'text' && !!e.text.trim()) || (e.type === 'group' && hasText(e.children))))
+
+/** a row in this frame (itself included) turns into a column at `bp` */
+function stacks(f: GroupElement, bp: Width): boolean {
+  let out = false
+  walkGroups([f], (g) => {
+    if (g.autoLayout?.direction === 'row' && effectiveElement(g, bp).autoLayout?.direction === 'column') out = true
+  })
+  return out
 }
 
 /**
@@ -823,6 +845,59 @@ export function flowMarkup(
     n.classList.add('al-stick')
     n.style.setProperty('--stick', `${Math.max(0, Math.round((abs.get(st.id) ?? 0) - st.from))}px`)
   }
+
+  // a panel follows its column (QA scan 3, E10): a plain rectangle placed behind some of a
+  // frame's columns (narrower than the frame) that is hidden, or whose row stacks, at a
+  // breakpoint leaves the texts drawn on it on another ground there. From that breakpoint
+  // the columns (and loose texts) it held each draw its colour (a ground of their own, in its colours in either
+  // scheme) and the panel is left out.
+  if (!opts.app)
+    walkGroups(page.elements, (f) => {
+      if (!f.autoLayout) return
+      for (const d of f.children) {
+        if (d.type !== 'shape' || !d.layout?.absolute || d.hidden || d.rotation || d.path) continue
+        if ((d.shapeId !== 'rect' && d.shapeId !== 'rounded-rect') || !isPlainColor(d.fill) || /^transparent$/i.test(d.fill)) continue
+        const breaks = BPS.map((bp, i) => {
+          if (!i) return false
+          if (overrideAt(d.responsive, bp).hidden) return true
+          return d.width < f.width - 2 && stacks(f, bp)
+        })
+        if (!breaks.some(Boolean)) continue
+        // across within the panel, and most of its height on it (a column may start a little
+        // above the panel's top)
+        const inside = (x: number, y: number, c: CanvasElement) =>
+          x >= d.x - 4 &&
+          x + c.width <= d.x + d.width + 4 &&
+          Math.min(y + c.height, d.y + d.height) - Math.max(y, d.y) >= 0.6 * c.height
+        const held: CanvasElement[] = []
+        const find = (els: CanvasElement[], ox: number, oy: number) => {
+          for (const c of els) {
+            if (c.layout?.absolute || c.hidden) continue
+            if (c.type === 'text' && c.text.trim() && inside(ox + c.x, oy + c.y, c)) held.push(c)
+            if (c.type !== 'group' || !c.autoLayout) continue
+            if (inside(ox + c.x, oy + c.y, c)) {
+              if (!groundOf(c) && hasText(c.children)) held.push(c)
+            } else find(c.children, ox + c.x, oy + c.y)
+          }
+        }
+        find(f.children, 0, 0)
+        if (!held.length) continue
+        for (const c of held) {
+          const n = nodes.get(c.id)
+          if (!n) continue
+          const g = doc.createElement('div')
+          g.setAttribute('data-gl-col', '')
+          // its colours are the panel's in either scheme (schemeMarkup)
+          g.setAttribute('data-scheme-owner', d.id)
+          // under a text's letters: behind its content, in the text's own layer (z-index 1)
+          const under = c.type === 'text' ? ';z-index:-1' : ''
+          g.setAttribute('style', `display:none;position:absolute;inset:0;pointer-events:none;background-color:${d.fill}${under}`)
+          n.insertBefore(g, n.firstChild)
+          rules.push({ sel: `${elSel(c.id)}>[data-gl-col]`, decls: breaks.map((b) => (b ? { display: 'block' } : {})) as [Decls, Decls, Decls] })
+        }
+        rules.push({ sel: elSel(d.id), decls: breaks.map((b) => (b ? { display: 'none' } : {})) as [Decls, Decls, Decls] })
+      }
+    })
 
   // the breakpoints: what each changes from the width above it
   const media = opts.app
