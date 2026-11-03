@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
+import { readFile } from 'node:fs/promises'
 import { describe, expect, it } from 'vitest'
 import JSZip from 'jszip'
 import {
@@ -31,6 +34,28 @@ const MULTILEVEL_NUMBERING =
   '</w:numbering>'
 
 describe('numbering definitions (word/numbering.xml)', () => {
+  it('Arabic list markers follow abjad and alphabetical order for items 1 through 28', async () => {
+    const doc = await parseDocx(
+      await readFile(new URL('../../../fixtures/docs/25-rtl-arabic-hebrew.docx', import.meta.url)),
+    )
+    const items = doc.blocks.flatMap((block) => (block.list ? [block.list] : []))
+    const arabicItems = items.filter(
+      (item) => doc.numbering.get(item.numId)?.levels[item.ilvl]?.numFmt === 'arabicAbjad',
+    )
+    expect(computeListMarkers(arabicItems, doc.numbering)).toEqual(['أ.', 'ب.', 'ج.'])
+    const hindiItems = items.filter(
+      (item) => doc.numbering.get(item.numId)?.levels[item.ilvl]?.numFmt === 'hindiNumbers',
+    )
+    expect(computeListMarkers(hindiItems, doc.numbering)).toEqual(['१-', '२-', '३-'])
+    const values = Array.from({ length: 28 }, (_, i) => i + 1)
+    expect(values.map((value) => formatNumber(value, 'arabicAbjad')).join(' ')).toBe(
+      'أ ب ج د ه و ز ح ط ي ك ل م ن س ع ف ص ق ر ش ت ث خ ذ ض ظ غ',
+    )
+    expect(values.map((value) => formatNumber(value, 'arabicAlpha')).join(' ')).toBe(
+      'أ ب ت ث ج ح خ د ذ ر ز س ش ص ض ط ظ ع غ ف ق ك ل م ن ه و ي',
+    )
+  })
+
   it('parses per-level numFmt / lvlText / start and lvlOverrides', async () => {
     const bytes = await buildDocx({
       bodyXml: '<w:p><w:r><w:t>x</w:t></w:r></w:p>',

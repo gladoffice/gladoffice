@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
+import { readFile } from 'node:fs/promises'
 import JSZip from 'jszip'
 import { describe, expect, it } from 'vitest'
 import { generateParagraphXml, generateTocFieldXml, parseDocx, saveDocx } from '../src/index'
@@ -7,6 +10,58 @@ import { buildDocx } from './helpers/build-docx'
 
 const documentXmlOf = async (bytes: Uint8Array): Promise<string> =>
   (await JSZip.loadAsync(bytes)).file('word/document.xml')!.async('string')
+
+it('legacy dropdown displays its selected entry and default without changing source XML', async () => {
+  const fixture = await readFile(
+    new URL('../../../fixtures/docs/29-content-controls-forms.docx', import.meta.url),
+  )
+  for (const [state, selected, cached] of [
+    ['<w:result w:val="1"/>', 'Engineering'],
+    ['<w:default w:val="2"/>', 'Quality'],
+    ['', 'Operations'],
+    ['<w:default w:val="2"/><w:result w:val="0"/>', 'Operations'],
+    ['<w:result w:val="1"/>', 'Engineering', 'Stale cache'],
+    ['<w:result w:val="1"/>', 'R&D <team>', 'Stale cache'],
+  ]) {
+    const zip = await JSZip.loadAsync(fixture)
+    let xml = (await zip.file('word/document.xml')!.async('string')).replace(
+      '<w:result w:val="1"/>',
+      state,
+    )
+    if (cached) {
+      xml = xml.replace(
+        ' FORMDROPDOWN </w:instrText></w:r>',
+        ` FORMDROPDOWN </w:instrText></w:r><w:r><w:fldChar w:fldCharType="separate"/></w:r><w:r><w:t>${cached}</w:t></w:r>`,
+      )
+    }
+    if (selected === 'R&D <team>') {
+      xml = xml.replace(
+        '<w:listEntry w:val="Engineering"/>',
+        '<w:listEntry w:val="R&amp;D &lt;team&gt;"/>',
+      )
+    }
+    zip.file('word/document.xml', xml)
+    const bytes = await zip.generateAsync({ type: 'uint8array' })
+    const doc = await parseDocx(bytes)
+    const department = doc.blocks.find((block) =>
+      block.fieldDisplay?.left?.startsWith('Department:'),
+    )
+    expect(department?.fieldDisplay).toMatchObject({
+      kind: 'text',
+      left: `Department: ${selected}`,
+    })
+    expect(department?.fieldDisplay?.runs?.map((run) => run.text).join('')).toBe(
+      `Department: ${selected}`,
+    )
+    const saved = await saveDocx(
+      doc,
+      doc.blocks
+        .filter((block) => !block.hidden && block.docxIndex !== null)
+        .map((block) => ({ kind: 'original' as const, docxIndex: block.docxIndex! })),
+    )
+    expect(await documentXmlOf(saved)).toBe(xml)
+  }
+})
 
 // TOC entry paragraph as Word writes it: TOC field begin + hyperlink entry
 // with a dot-leader tab and a nested PAGEREF field for the page number.

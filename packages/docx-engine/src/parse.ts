@@ -119,6 +119,7 @@ import {
   colorFrom,
   decodeEntities,
   decodeNumericCharRefs,
+  dropdownResultOf,
   lineTwipsOf,
   mathTokens,
   onOffOf,
@@ -3972,6 +3973,11 @@ function extractRuns(
                 rev,
               )
             }
+          } else if (/^\s*FORMDROPDOWN\s*$/.test(fieldInstr)) {
+            const ffData = findChild(findChild(fieldBeginRun ?? {}, 'w:fldChar') ?? {}, 'w:ffData')
+            const list = findChild(ffData ?? {}, 'w:ddList')
+            const text = list ? dropdownResultOf(list) : undefined
+            pushRun({ ...resultFormat(), text: text ?? fieldCached }, rev)
           } else if (ZOTERO_INLINE_FIELD_RE.test(fieldInstr)) {
             if (zoteroField) pushZoteroCachedRuns(zoteroField.part, rev)
             else pushZoteroCachedRuns('single', rev)
