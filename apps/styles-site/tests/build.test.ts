@@ -152,6 +152,9 @@ describe.skipIf(!full)('the built style site', () => {
         if (url.startsWith('http://www.w3.org/')) continue
         // the Svelte runtime's error messages name their documentation; nothing loads it
         if (file.endsWith('.js') && url.startsWith('https://svelte.dev/e/')) continue
+        // the prompt box writes a Google Fonts link into the prompt text when the user picks
+        // that option (stylepick.md 8.1); the page itself never loads it
+        if (file.endsWith('.js') && url.startsWith('https://fonts.googleapis.com/css2')) continue
         expect(url, `${file}: ${url}`).toMatch(own)
       }
       if (!file.endsWith('.html') || file.startsWith('preview/')) continue
