@@ -27,6 +27,7 @@ import {
   navStateProblems,
   hoverMotionProblems,
   scaledTextProblems,
+  scrollFadeProblems,
   SYSTEM_FONTS,
   validateDocument as validateDocumentRules,
   validatePages,
@@ -251,6 +252,7 @@ export function validateTemplate(t, fname, cat, notes = []) {
   errors.push(
     ...navStateProblems(t),
     ...hoverMotionProblems(t),
+    ...scrollFadeProblems(t),
     ...scaledTextProblems(t),
     ...pages.errors,
     ...pages.warnings.filter((w) => w.code !== 'ignored').map(({ message }) => message),

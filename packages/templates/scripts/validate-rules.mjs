@@ -12,6 +12,7 @@ import { SCRIPTS, scriptRuns } from '../../fonts/src/scripts.mjs'
 import { fullWidthFindings } from '../tools/fill-full-width-core.mjs'
 import { textOverlapFindings } from '../tools/no-negative-text-gap-core.mjs'
 import { PARALLAX_MIN_RATE, parallaxRates } from '../../artboard/src/animation/parallax-rate.mjs'
+import { elementKind, isDecorative } from './decorative.mjs'
 
 const COLOR_RE = /^(#[0-9a-fA-F]{3,8}|rgba?\([\d.,\s%]+\)|transparent)$/
 const CAPS = new Set(['none', 'arrow', 'triangle', 'circle', 'square', 'bar'])
@@ -1416,6 +1417,34 @@ export function hoverMotionProblems(t) {
               `${where}: ${a.effect} on hover moves the card: use hover-lift or hover-tilt`,
             )
         }
+        if (el.type === 'group') walk(el.children)
+      }
+    }
+    walk(p.elements)
+  }
+  return problems
+}
+
+/**
+ * Scroll fade on decoration only (docs/spec/motion.md, 9.34, owner decision 2026-11-03):
+ * a title, a body text, a button, a label, a figure, a content picture or a group that
+ * holds content never fades as the page scrolls.
+ */
+export function scrollFadeProblems(t) {
+  const problems = []
+  if (!Array.isArray(t?.pages)) return problems
+  for (const p of t.pages) {
+    const walk = (els) => {
+      for (const el of Array.isArray(els) ? els : []) {
+        if (!el || typeof el !== 'object') continue
+        const effects = [
+          ...(el.animation ? [el.animation] : []),
+          ...(Array.isArray(el.animations) ? el.animations : []),
+        ]
+        if (effects.some((a) => a?.effect === 'scroll-fade') && !isDecorative(el))
+          problems.push(
+            `page ${p.id} ${el.id}: scroll-fade on ${elementKind(el)}, which is content: a scroll fade is for decoration only (motion.md 9.34)`,
+          )
         if (el.type === 'group') walk(el.children)
       }
     }

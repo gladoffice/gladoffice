@@ -2484,12 +2484,22 @@ export function choreograph(t: ChoreoInput, opts: ChoreoOptions): ChoreoPlan {
     if (mode === 'web' && level === 'full') {
       const first = (p: Placed) => ['hero', ''].includes(p.section) && p.box.y < W * 0.5625
       const titleFirst = titleEl && first(titleEl) ? titleEl : undefined
-      // the hero fades as it leaves
+      // the hero's largest decoration fades as it leaves; never content (9.34)
       if (webPieces.has('scroll-fade') && gated('scroll-fade', 2)) {
-        const hero = heroPicture ?? titleFirst
-        if (hero)
+        const deco = [...placed.values()]
+          .filter(
+            (p) =>
+              !p.el.hidden &&
+              first(p) &&
+              // a kind: not the band's own ground, not a panel under content
+              !!p.el.deco &&
+              p.el.deco !== 'ground' &&
+              p.el.deco !== 'card',
+          )
+          .sort((a, b) => area(b.box) - area(a.box))[0]
+        if (deco)
           piece(
-            hero,
+            deco,
             { effect: 'scroll-fade', params: { opacity: 0.2, over: 0.6 } },
             'scroll',
             1000,

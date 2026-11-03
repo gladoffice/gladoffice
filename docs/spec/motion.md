@@ -2242,7 +2242,7 @@ what they need, each at most once a page unless it says otherwise:
 
 | Piece                          | Where                                                                                                                                                                                                         | Gate        |
 | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
-| `scroll-fade`                  | the first band's hero picture, else its title (`opacity` 0.2, `over` 0.6)                                                                                                                                     | `mod 2 = 0` |
+| `scroll-fade`                  | the first band's largest decoration, never content (9.34; `opacity` 0.2, `over` 0.6)                                                                                                                          | `mod 2 = 0` |
 | `scroll-value`                 | a figure that would count up (7.11's figures) takes `scroll-value` over its band instead (its reveal a fade), all figures of the page                                                                         | `mod 3 = 0` |
 | `sticky-stack`                 | three or more cards of one band in one column (each at least half the page wide, overlapping across)                                                                                                          | always      |
 | `h-scroll`                     | an element wider than the page                                                                                                                                                                                | always      |
@@ -3418,7 +3418,7 @@ the viewport across pins inside that window.
 | `h-scroll`       | the track: an element wider than the page        | none                                                                     | Its band pins for the track's overflow (`d`, the track's right edge to the page's width less its left margin) and the track slides left by that overflow, one px a px of scroll. A track that fits the page does nothing.                                                                                                                                                                                                                                                                                                                                      |
 | `fixed-backdrop` | any element (a picture, a HUD)                   | `span` page / section                                                    | Sticks at its place on the screen while its span (the whole page, or its band) scrolls by: the window from the span's top to its bottom less the element's bottom. A page-wide backdrop sits at the page's top, first in the order, and the sections that should show it (the "windows") have no fill of their own.                                                                                                                                                                                                                                            |
 | `scroll-theme`   | a section                                        | `color` (a colour of the template's palette), `blend` false              | Once the section's top passes the viewport's centre, the page's background takes `color` (a 1.1 s change); before the first such section, the page's own. With `blend`, the colour mixes from the one before over the half viewport before the top reaches the centre, by scroll, instead. Sections with a fill of their own keep it; the colour shows where the page shows.                                                                                                                                                                                   |
-| `scroll-fade`    | any element (a hero)                             | `opacity` 0, `scale` 0.96, `y` −40 (px at 1440 wide, scaled), `over` 0.7 | Fades, shrinks and moves to these values, linearly, over the first `over` viewports of scroll after its band's top passes the viewport's top.                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| `scroll-fade`    | a decoration (9.34)                              | `opacity` 0, `scale` 0.96, `y` −40 (px at 1440 wide, scaled), `over` 0.7 | Fades, shrinks and moves to these values, linearly, over the first `over` viewports of scroll after its band's top passes the viewport's top.                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | `scroll-value`   | a text with a number or a time (`HH:MM`)         | `from` 0 (or `'05:07'`), `over` section / page                           | The text's first number (years too) or time reads `from` at progress 0 and as written at 1, linearly, written as the text writes it (count up's formatting, 121 values): over the band's passage, the whole page (`v` from 0 to the page's end), or the pin's progress inside a pinned section. A fixed gauge is this and `fixed-backdrop`.                                                                                                                                                                                                                    |
 | `marquee`        | a one-line band across the page (loop)           | `speed` 60 (px/s at 1440 wide, scaled), `direction` left / right         | Slides by its own width each period (width ÷ speed), linear, with a copy of itself (a `ghost` piece, 9.8) right behind it, so the band never empties; the page clips it.                                                                                                                                                                                                                                                                                                                                                                                       |
 | `hover-tilt`     | a card (hover)                                   | `angle` 4, `sheen` true                                                  | Tilts up to `angle` degrees towards the pointer (in perspective, about its centre; each pointer move turns it), with the sheen band (9.7, Parts) coming a third of the way in; keyboard focus tilts it towards its top edge. 160 ms in, 240 ms out.                                                                                                                                                                                                                                                                                                            |
@@ -5193,3 +5193,41 @@ or a circle of its own the fill's square corners stood outside the shape.
 Acceptance (`components/canvas/MotionParts.test.ts`): `a hover fill follows its element's
 rounded corners and pills`, `a text on a button has its hover fill drawn by the button, in its
 shape`, `the text's hover plays the fill its button draws`.
+
+### 9.34 Scroll fade on decoration only (owner decision, 2026-11-03)
+
+`scroll-fade` (an element fades as the page scrolls past its band, 9.11) was everywhere:
+1,909 uses in 540 website templates, on titles (994), pictures (534), body text (116),
+buttons (66), subtitles, eyebrows, figures, labels and dates, and on groups that hold
+content. A title or a product picture that fades while the reader is still on it reads as
+broken (website-india-reuse-kit-community-g8103: the hero cut-out faded). Owner rule: a
+scroll fade is for decoration only.
+
+- **Decorative** (`isDecorative`, `packages/templates/scripts/decorative.mjs`, shared by the
+  validator and the clean-up tool): an element with a decoration kind
+  (`deco`, template-semantics.md, Roles); else one without a `role` that is not a text (an
+  untagged shape, line or picture); a group only when every child is decorative. Never
+  decorative: any element with a role (titles, body, buttons, labels, figures, dates,
+  pictures, logos, sections, collections and items) and a text without one.
+- **Choreographer** (7.12, `animation/choreograph.ts`): the websites' `scroll-fade` piece goes
+  to the first band's largest shown element with a decoration kind (`deco`) other than
+  `ground` (the band's own background) or `card` (a panel under content), on the first screen; a band without one
+  gets none. It never falls back to the hero picture or the title.
+- **Validator** (template-only, `scrollFadeProblems` in `scripts/validate-rules.mjs`): a
+  template with `scroll-fade` on an element that is not decorative fails, naming the page,
+  the element and its role.
+- **Clean-up** (`packages/templates/tools/scroll-fade-deco-only.mjs`): removes `scroll-fade`
+  from every element that is not decorative, keeps the element's other effects (an emptied
+  `animations` goes, an `animation` that was the fade goes), drops `scroll-fade` from
+  `motion.palette` when no element keeps it, writes only those bytes and reports the counts
+  removed and kept by element kind. Run over the catalogue on 2026-11-03.
+- The motion showcase (9.15) still demonstrates `scroll-fade` on its sample title: it shows
+  what the effect does, not how a template uses it.
+
+Acceptance (`packages/templates/src/scroll-fade-deco.test.ts`): `decoration is an element
+with a kind, an untagged shape or picture, or a group of them`, `validate rejects scroll-fade
+on a title, a picture, a button or a group with content`, `the clean-up removes scroll-fade
+from content and keeps decoration, the other effects and the file's formatting`, `the
+clean-up drops scroll-fade from the palette when nothing keeps it`; choreographer
+(`animation/choreograph.test.ts`): `a website's scroll fade goes to a hero decoration, never
+the hero picture or the title`.

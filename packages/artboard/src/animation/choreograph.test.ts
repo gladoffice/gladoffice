@@ -524,6 +524,40 @@ describe('auto-animate v2', () => {
     expect(hover('small').map((a) => [a.effect, a.params?.distance])).toEqual([['hover-lift', 0]])
   })
 
+  it('a website\'s scroll fade goes to a hero decoration, never the hero picture or the title', () => {
+    const faded = (els: () => CanvasElement[]) => {
+      const hits: string[] = []
+      for (let i = 0; i < 24; i++) {
+        const t: ChoreoInput = {
+          id: `website-test-fade-${i}`,
+          category: 'website',
+          styles: ['risograph'],
+          width: 1440,
+          height: 1000,
+          pages: [page(els())],
+        }
+        for (const [el, list] of choreograph(t, { ...later, level: 'full' }).pages[0]!.elements)
+          if (list.some((a) => a.effect === 'scroll-fade')) hits.push(el)
+      }
+      return hits
+    }
+    const content = () => [
+      createShape({ id: 'ground', deco: 'ground', x: 0, y: 0, width: 1440, height: 800 }),
+      picture(0, 0, 1440, 790),
+      text('title', 100, 200, 800, 200, { fontSize: 72, text: 'Print fair' }),
+    ]
+    // without a decoration nothing fades: not the picture, not the title, not the ground
+    expect(faded(content)).toEqual([])
+    const withBlob = faded(() => [
+      ...content(),
+      createShape({ id: 'blob', deco: 'accent', x: 900, y: 100, width: 400, height: 400 }),
+      createShape({ id: 'dot', deco: 'ornament', x: 80, y: 80, width: 40, height: 40 }),
+    ])
+    // the largest decoration, for about half the sites (the piece's gate)
+    expect(withBlob.length).toBeGreaterThan(0)
+    expect(new Set(withBlob)).toEqual(new Set(['blob']))
+  })
+
   it('a neo-brutal website marquees its widest one-line band (docs/spec/motion.md, 9.11)', () => {
     const band = text('label', 0, 820, 1440, 60, { text: 'OPEN LATE · NEW DROPS · OPEN LATE' })
     const sentence = text('caption', 0, 900, 1440, 40, { text: 'We print on Fridays.' })
