@@ -309,6 +309,12 @@ export function layoutOf() {
     if (t.closest('.al-acc')) continue
     const vis = t.checkVisibility({ opacityProperty: true, visibilityProperty: true })
     const r = page(t.getBoundingClientRect())
+    // a hit area wider than the box (the export's phone `::after`, flow.ts) counts as the target
+    const hit = getComputedStyle(t, '::after')
+    if (hit.content !== 'none' && hit.position === 'absolute' && hit.pointerEvents !== 'none') {
+      r.w = Math.max(r.w, parseFloat(hit.width) || 0)
+      r.h = Math.max(r.h, parseFloat(hit.height) || 0)
+    }
     const inline = [...(t.parentElement?.childNodes ?? [])].some(
       (c) => c !== t && c.nodeType === 3 && c.data.trim(),
     )
