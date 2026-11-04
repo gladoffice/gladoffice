@@ -1024,8 +1024,15 @@ export function linkState([i, on]) {
   const parts = [...document.querySelectorAll('[data-for]')].filter((p) =>
     (T.hover || []).some((s) => p.getAttribute('data-for') === s.id && (s.on || [s.id]).includes(id)),
   )
+  // what a hover listening on this link plays on (a card or row around it, a ground)
+  const listened = new Set(
+    (T.hover || []).filter((s) => s.id !== id && (s.on || []).includes(id)).map((s) => s.id),
+  )
+  const targets = [...document.querySelectorAll('[data-el-id]')].filter(
+    (n) => listened.has(n.getAttribute('data-el-id')) && !l.contains(n),
+  )
   const snap = []
-  for (const n of [l, ...l.querySelectorAll('*'), ...parts]) {
+  for (const n of [l, ...l.querySelectorAll('*'), ...parts, ...targets]) {
     for (const pseudo of n === l ? [null, '::before', '::after'] : [null]) {
       const c = getComputedStyle(n, pseudo)
       snap.push(P.map((p) => c.getPropertyValue(p)).join('|'))
