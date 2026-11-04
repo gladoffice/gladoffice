@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 //! Serialized protocol types: the workbook / sheet metadata, cell, range,
 //! print, protection and conditional-formatting records the sidecar writes
 //! to the JSON wire. Field names are the camelCase protocol contract.
@@ -635,6 +637,9 @@ pub struct ConditionalRule {
     pub rank: Option<u32>,
     pub percent: bool,
     pub bottom: bool,
+    pub above_average: bool,
+    pub equal_average: bool,
+    pub std_dev: u32,
     pub cfvos: Vec<Cfvo>,
     pub colors: Vec<String>,
     #[serde(skip_serializing_if = "Option::is_none")]

@@ -9,6 +9,8 @@ joins those existing functions without extracting App or changing chrome.
 
 Acceptance criteria:
 
+- `draws the imported December point red as Excel does`: bar and column fills use
+  the point's `c:dPt` colour when present, otherwise the series colour.
 - Quick Layout 1 through 4 applies the requested legend and labels to an axis
   chart, preserving its title, series, and unrelated package parts.
 - Quick Layout 1 through 4 uses category/percentage labels for a pie chart.
@@ -32,3 +34,10 @@ Evidence: `apps/sheets/tests/chart-layout-parity.test.ts` (17 cases) passes on
 the current tree without production changes. The original Codex branch left
 this spec uncommitted and without tests; the tests were written when the spec
 was ported.
+
+Remaining Excel comparison issue (fixture 20): `LineChart` ignores series smoothing,
+and `ScatterChart` omits the linear trendline and its equation/R². Sheets uses
+`apps/sheets/src/renderer/WorkbookVisuals.tsx`, separate from Slides' chart renderer.
+Completing both requires curve generation, regression over numeric X coordinates,
+and carrying `dispEq`/`dispRSqr` through the import model; deferred to keep the
+conditional-format and point-colour patch below the requested change limit.

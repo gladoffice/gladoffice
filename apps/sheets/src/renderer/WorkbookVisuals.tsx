@@ -3023,7 +3023,10 @@ export function BarChart({
                     y={groupTop(index) + (isStacked ? 0 : barHeight * seriesSlot(seriesIndex))}
                     width={share * plotWidth}
                     height={barHeight}
-                    fill={seriesColor(series, seriesIndex)}
+                    fill={
+                      series.pointColors?.find((point) => point.index === index)?.color ??
+                      seriesColor(series, seriesIndex)
+                    }
                     {...barStroke(seriesIndex, index)}
                     onClick={pickBar ? (event) => pickBar(event, seriesIndex, index) : undefined}
                   />
@@ -3223,7 +3226,10 @@ export function BarChart({
                   y={y}
                   width={barWidth}
                   height={height}
-                  fill={seriesColor(series, seriesIndex)}
+                  fill={
+                    series.pointColors?.find((point) => point.index === index)?.color ??
+                    seriesColor(series, seriesIndex)
+                  }
                   {...barStroke(seriesIndex, index)}
                   onClick={pickBar ? (event) => pickBar(event, seriesIndex, index) : undefined}
                 />

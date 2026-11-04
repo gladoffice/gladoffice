@@ -288,6 +288,9 @@ const conditionalRuleSchema = z
     rank: z.number().int().nonnegative().optional(),
     percent: z.boolean(),
     bottom: z.boolean(),
+    aboveAverage: z.boolean().optional(),
+    equalAverage: z.boolean().optional(),
+    stdDev: z.number().int().nonnegative().optional(),
     cfvos: z.array(
       z
         .object({

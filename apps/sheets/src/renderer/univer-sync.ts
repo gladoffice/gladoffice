@@ -7004,6 +7004,21 @@ function buildHighlightCondition(
       return builder.setDuplicateValues()
     case 'uniqueValues':
       return builder.setUniqueValues()
+    case 'aboveAverage': {
+      const areas = rule.ranges
+        .map(
+          (range) =>
+            `$${columnLetter(range.startColumn)}$${range.startRow + 1}:$${columnLetter(range.endColumn)}$${range.endRow + 1}`,
+        )
+        .join(',')
+      const direction = rule.aboveAverage === false ? '<' : '>'
+      const deviation = rule.stdDev
+        ? `${rule.aboveAverage === false ? '-' : '+'}${rule.stdDev}*STDEV.P(${areas})`
+        : ''
+      return builder.whenFormulaSatisfied(
+        `=AND(ISNUMBER(${anchor}),${anchor}${direction}${rule.equalAverage ? '=' : ''}AVERAGE(${areas})${deviation})`,
+      )
+    }
     case 'top10':
       return rule.rank === undefined
         ? null

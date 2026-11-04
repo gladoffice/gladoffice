@@ -439,6 +439,11 @@ parts along`, `whole-part reads above the engine's allocation limit are refused`
   workbook epoch`, `YEARFRAC truncates times and uses actual/actual`, `1904 formula
   durations display negatives and rounded zero`.
 - **Phase 7:**
+  - Imported `aboveAverage` conditional formats compare numeric cells against the
+    range mean, offset by `stdDev` population standard deviations when requested;
+    `aboveAverage` chooses the direction and `equalAverage` includes equality.
+    Acceptance: `imports_excel_above_average_attributes`,
+    `highlights the same above-average and below-standard-deviation cells as Excel`.
   - The toolbar, menus, dialogs and status bar move to Svelte. Univer stays as the grid
     engine.
 - **Formats and output (to do, Claude; parity with Excel, user decision 2026-10-10):**
