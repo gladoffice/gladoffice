@@ -82,6 +82,7 @@
     colMode,
     hf,
     watermark,
+    pageColor,
     watermarkDirty,
     watermarkPicture,
     blockMetaOf,
@@ -373,7 +374,13 @@
         nums[i],
         secs[Math.min(slice.section, secs.length - 1)]?.pageNumberFmt,
       )}
-      {@const pageBorder = pageBorderStyleOf(s)}
+      {@const pageBorder = pageBorderStyleOf({
+        ...s,
+        marginTop:
+          parts.header || parts.headerImages?.length
+            ? Math.min(s.marginTop, s.headerDist ?? 720)
+            : s.marginTop,
+      })}
       {@const firstOfSection = i === 0 || slices[i - 1].section !== slice.section}
       {@const drawPageBorder =
         pageBorder &&
@@ -395,6 +402,7 @@
         style={previewStyle({
           width: pageW,
           height: pageH,
+          backgroundColor: pageColor ? `#${pageColor}` : undefined,
           '--pv-page-h': `${pageH}px`,
           '--page-w': `${pageW}px`,
           '--page-h': `${pageH}px`,

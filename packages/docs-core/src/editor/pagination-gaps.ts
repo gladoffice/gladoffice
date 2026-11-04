@@ -912,16 +912,15 @@ interface PageBorderSection {
 /**
  * Per-side page border box (w:pgBorders) for one section, in unzoomed CSS px.
  * offsetFrom='page': w:space measures from the paper edge; 'text': from the
- * text area inward margin edge.
+ * text area's edge to the border's inner edge.
  */
 export function pageBorderStyleOf(section: PageBorderSection): PageBorderStyle | null {
   if (!section.pageBorder) return null
   const p = section.pageBorderProps
-  const inset = (marginTwips: number, spacePt: number) => {
-    const spacePx = (spacePt * 96) / 72
-    return !p || p.offsetFrom === 'page'
-      ? spacePx
-      : Math.max(0, (marginTwips / 1440) * 96 - spacePx)
+  const inset = (marginTwips: number, spacePt: number, widthPx: number) => {
+    if (!p || p.offsetFrom === 'page') return (spacePt * 96) / 72
+    const spacePx = (Math.min(spacePt, 31) * 96) / 72
+    return Math.max(0, (marginTwips / 1440) * 96 - spacePx - widthPx)
   }
   const margins = {
     top: section.marginTop,
@@ -941,15 +940,17 @@ export function pageBorderStyleOf(section: PageBorderSection): PageBorderStyle |
   for (const name of ['top', 'right', 'bottom', 'left'] as const) {
     const line = declared ? declared[name] : fallback
     if (!line) continue
-    const insetPx = inset(margins[name], line.spacePt)
     if (line.art) {
       const color = line.color ? `#${line.color}` : undefined
-      sides[name] = { ...pageBorderArtCss(name, line.val, line.widthPt, color), insetPx }
+      const art = pageBorderArtCss(name, line.val, line.widthPt, color)
+      const widthPx = art.art?.sizePx ?? Number.parseFloat(art.css!)
+      sides[name] = { ...art, insetPx: inset(margins[name], line.spacePt, widthPx) }
       continue
     }
     // w:color absent/auto on a parsed side = automatic (black), never a sibling side's color
     const color = `#${line.color ?? '000000'}`
-    sides[name] = { css: pageBorderLineCss(line.val, line.widthPt, color), insetPx }
+    const css = pageBorderLineCss(line.val, line.widthPt, color)
+    sides[name] = { css, insetPx: inset(margins[name], line.spacePt, Number.parseFloat(css)) }
   }
   return {
     ...(p?.display ? { display: p.display } : {}),
