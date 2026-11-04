@@ -301,6 +301,8 @@ export default {
   'Space + drag / two fingers': 'Mezerník + tažení / dva prsty',
   'Animate…': 'Animovat…',
   HTML: 'HTML',
+  'Website folder (.zip)': 'Složka webu (.zip)',
+  'Single HTML file': 'Jeden soubor HTML',
   SVG: 'SVG',
   'Web page': 'Webová stránka',
   'Editable vector': 'Upravitelná vektorová grafika',

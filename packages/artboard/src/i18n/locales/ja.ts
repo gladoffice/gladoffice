@@ -300,6 +300,8 @@ export default {
   'Space + drag / two fingers': 'Space +ドラッグ / 2本指ドラッグ',
   'Animate…': 'アニメーション…',
   HTML: 'HTML',
+  'Website folder (.zip)': 'ウェブサイトのフォルダー（.zip）',
+  'Single HTML file': '単一のHTMLファイル',
   SVG: 'SVG',
   'Web page': 'ウェブページ',
   'Editable vector': '編集できるベクター',

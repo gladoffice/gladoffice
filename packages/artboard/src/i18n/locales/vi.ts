@@ -300,6 +300,8 @@ export default {
   'Space + drag / two fingers': 'Phím cách + kéo / hai ngón tay',
   'Animate…': 'Hiệu ứng chuyển động…',
   HTML: 'HTML',
+  'Website folder (.zip)': 'Thư mục trang web (.zip)',
+  'Single HTML file': 'Một tệp HTML',
   SVG: 'SVG',
   'Web page': 'Trang web',
   'Editable vector': 'Vector có thể chỉnh sửa',

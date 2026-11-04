@@ -302,6 +302,8 @@ export default {
   'Space + drag / two fingers': 'Spatie + slepen / twee vingers',
   'Animate…': 'Animeren…',
   HTML: 'HTML',
+  'Website folder (.zip)': 'Map met website (.zip)',
+  'Single HTML file': 'Eén HTML-bestand',
   SVG: 'SVG',
   'Web page': 'Webpagina',
   'Editable vector': 'Bewerkbare vector',

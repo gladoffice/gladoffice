@@ -299,6 +299,8 @@ export default {
   'Space + drag / two fingers': 'Space + seret / dua jari',
   'Animate…': 'Animasikan…',
   HTML: 'HTML',
+  'Website folder (.zip)': 'Folder tapak web (.zip)',
+  'Single HTML file': 'Fail HTML tunggal',
   SVG: 'SVG',
   'Web page': 'Halaman web',
   'Editable vector': 'Vektor boleh edit',

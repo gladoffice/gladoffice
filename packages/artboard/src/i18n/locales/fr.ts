@@ -301,6 +301,8 @@ export default {
   'Space + drag / two fingers': 'Espace + glisser / deux doigts',
   'Animate…': 'Animer…',
   HTML: 'HTML',
+  'Website folder (.zip)': 'Dossier du site web (.zip)',
+  'Single HTML file': 'Fichier HTML unique',
   SVG: 'SVG',
   'Web page': 'Page web',
   'Editable vector': 'Vectoriel modifiable',

@@ -297,6 +297,8 @@ export default {
   'Space + drag / two fingers': 'Space + ลาก / สองนิ้ว',
   'Animate…': 'ใส่แอนิเมชัน…',
   HTML: 'HTML',
+  'Website folder (.zip)': 'โฟลเดอร์เว็บไซต์ (.zip)',
+  'Single HTML file': 'ไฟล์ HTML เดียว',
   SVG: 'SVG',
   'Web page': 'หน้าเว็บ',
   'Editable vector': 'เวกเตอร์ที่แก้ไขได้',

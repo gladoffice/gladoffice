@@ -299,6 +299,8 @@ export default {
   'Space + drag / two fingers': 'Leertaste + Ziehen / zwei Finger',
   'Animate…': 'Animieren…',
   HTML: 'HTML',
+  'Website folder (.zip)': 'Website-Ordner (.zip)',
+  'Single HTML file': 'Einzelne HTML-Datei',
   SVG: 'SVG',
   'Web page': 'Webseite',
   'Editable vector': 'Bearbeitbare Vektorgrafik',

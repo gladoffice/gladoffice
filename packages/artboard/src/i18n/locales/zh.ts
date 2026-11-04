@@ -296,6 +296,8 @@ export default {
   'Space + drag / two fingers': '空格+拖动 / 双指拖动',
   'Animate…': '动画…',
   HTML: 'HTML',
+  'Website folder (.zip)': '网站文件夹（.zip）',
+  'Single HTML file': '单个HTML文件',
   SVG: 'SVG',
   'Web page': '网页',
   'Editable vector': '可编辑矢量',

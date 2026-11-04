@@ -22,3 +22,14 @@ it('a key with a |context shows the word without it in English and its own trans
     for (const key of contextKeys) expect(dict[key], `${lang}: ${key}`).not.toContain('|')
   }
 })
+
+it.each(LANGS)('HTML export choices follow the selected interface language (%s)', async (lang) => {
+  await setLang(lang)
+  for (const key of ['Website folder (.zip)', 'Single HTML file']) {
+    const label = t(key)
+    const expected = lang === 'en' ? key : dicts[`./locales/${lang}.ts`]!.default[key]
+    expect(label).toBe(expected)
+    if (lang !== 'en') expect(label).not.toBe(key)
+    expect(label).toContain(key.includes('.zip') ? '.zip' : 'HTML')
+  }
+})

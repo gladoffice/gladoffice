@@ -300,6 +300,8 @@ export default {
   'Space + drag / two fingers': 'Space + seret / dua jari',
   'Animate…': 'Animasikan…',
   HTML: 'HTML',
+  'Website folder (.zip)': 'Folder situs web (.zip)',
+  'Single HTML file': 'File HTML tunggal',
   SVG: 'SVG',
   'Web page': 'Halaman web',
   'Editable vector': 'Vektor yang dapat diedit',
