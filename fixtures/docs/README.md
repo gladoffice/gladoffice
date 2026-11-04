@@ -101,7 +101,7 @@ Word agrees with LibreOffice (GladOffice is wrong):
   on pages 1-4, "12 Outlook" on page 38); GladOffice prints the cached "Contents" on every
   page. 38 pages in all three.
 - `29-content-controls-forms.docx`: the FORMDROPDOWN shows "Engineering".
-- `30-charts.docx`: pie labels outside the slices; bar axis maximum 70.
+- `30-charts.docx`: outside pie labels and column axis maximum 70 now match Word in fixture unit tests (PDF export not rerun); pie label number formatting still differs.
 - `31-newsletter-layout.docx`: 2 pages; the floating picture has no text beside it and the
   footer box goes to page 2 (LibreOffice: 1 page, also wrong).
 

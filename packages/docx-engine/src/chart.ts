@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import JSZip from 'jszip'
 import type { ChartAxis, ChartDisplay, ChartSeries, NewChart, ThemeColors } from './types'
 import {
@@ -257,6 +259,10 @@ function dataLabelsOf(plot: XNode, theme?: ThemeColors | null): ChartDisplay['da
   if (flags.val) out.val = true
   if (flags.pct) out.pct = true
   if (flags.cat) out.cat = true
+  const position = attrsOf(findChild(source, 'c:dLblPos') ?? findChild(dLbls, 'c:dLblPos') ?? {})[
+    'val'
+  ]
+  if (position === 'outEnd') out.position = position
   const text = textProps(findChild(source, 'c:txPr') ?? findChild(dLbls, 'c:txPr'), theme)
   if (text.fontPt !== undefined) out.fontPt = text.fontPt
   if (text.color) out.color = text.color

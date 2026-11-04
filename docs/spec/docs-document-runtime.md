@@ -189,3 +189,13 @@ colour only as six hex digits and its sizes only as finite numbers.
 - `Docs page borders draw document colours only as hex`
 - `Docs tracked paragraph format shows its original shading only as hex`
 - `Docs horizontal rules draw document and pasted colours only as hex`
+
+Embedded charts use the Docs core SVG renderer in the editor and CLI. Pie data
+labels with `c:dLblPos="outEnd"` stay outside every slice, regardless of whether
+the text would fit inside. Non-negative clustered columns use automatic value-axis
+headroom of 5% and a 1/2/5 step with at most ten intervals. In `30-charts.docx`,
+Word renders the largest value, 58.2, on a 0–70 axis with ticks every 10; the chart
+part contains neither an explicit maximum nor a major unit.
+
+- `Docs opens 30-charts with every outEnd pie label outside its slice like Word`
+- `Docs opens 30-charts with Word's automatic 0 to 70 column axis`
