@@ -601,8 +601,9 @@ shards of the query's writing system`.
 dialog stay out of the shell and the catalogue index`.
 - Stylepick prompts (stylepick.md §8.1): the code-only prompt entry loads on the first
   copy or AI tool call through `apps/web/src/stylepick-prompt.ts`, at most **20 KB gzip**.
-  It holds the English strings; each other prompt language's strings are a chunk of their
-  own, loaded when a prompt in that language is made, each within the same budget. Its bucket hash helper is shared outside the engine so prompting does not split or
+  It holds the English strings; each of the other 20 prompt languages' strings is a chunk
+  of its own, loaded when a prompt in that language is made, each within the same budget
+  (owner decision, 2026-11-04). Checks cover every language from the strings registry. Its bucket hash helper is shared outside the engine so prompting does not split or
   load engine code. It stays out of the initial JavaScript and the template catalogue index, covered by
   the same stylepick checks. Acceptance: `prompt chunks stay within their gzip budget`.
 - Picture library (editors.md › Library pictures; packages/templates/IMAGES.md §12): the

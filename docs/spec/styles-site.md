@@ -155,9 +155,10 @@ at build time wherever a source has no zh-TW. The description is
 a page leaves the description out, and it shows up on the next build with no code change.
 
 Every dictionary has every English key with identical placeholders and markup; there are
-no pending keys. Prompts remain in the six `PROMPT_LANGS`; other page languages show the
-English prompt with its existing instruction to answer in the user's language, and a
-localized note (`promptEnglishNote`) explaining the English fallback beside the prompt.
+no pending keys. Prompts use each of the 21 site languages' own strings (owner decision,
+2026-11-04), with zh-TW generated from zh. Style data stays in the six `BRIEF_LANGS`;
+the other 15 prompt frames use English style data. No site prompt needs an English-fallback
+note or an instruction to answer in the user's language.
 Live template previews use the page's language when available, then English, then the
 template's original language. Share pictures cover every site language with hosted faces
 for Arabic, Hebrew, Devanagari and Thai as well as the existing Latin and CJK faces.
@@ -179,8 +180,7 @@ response status, headers and body pass through without following redirects. Othe
 methods return 405 with `Allow: GET, HEAD`. If traffic grows, use a Workers Paid plan
 for a higher request allowance, or a Pages paid plan (100,000 files per project) to
 remove the split and Worker. Cloudflare setup and actual deployment remain with the
-owner; repository work does not deploy them. The English-fallback note under prompts
-without their own language stays (owner, 2026-11-04).
+owner; repository work does not deploy them.
 
 ## Pages
 
@@ -434,18 +434,17 @@ and sharing data of Search engines, below.
   - _Prompt_ (owner decisions, 2026-10-31). The style's prompt for an AI. By default exactly
     what the app's picker copies with Copy prompt (`stylePrompt` over `promptData`, purpose
     `user`, packages/stylepick/src/prompt; stylepick.md 8.1), made at build time in the
-    page's language (languages without prompt strings get the English prompt with its
-    "answer in the user's language" line, as in the app). It is shown in a resizable
+    page's own language with the data of its data language (English outside `BRIEF_LANGS`). It is shown in a resizable
     `<textarea>` the reader may edit, readable without JavaScript. The rest is a Svelte
     island (`StylePrompt.svelte`), its controls hidden until it runs:
     - _Copy prompt_ copies the text as it now stands, edits included (the Clipboard API,
       then "Copied"; where that fails the text is selected instead).
     - _Restore original prompt_ appears once the text differs from the prompt for the
       current choices and puts that prompt back.
-    - _Language_: a select of the six prompt languages (`PROMPT_LANGS`: English, French,
-      Simplified Chinese, Spanish, Japanese, Korean, each named in its own language), the
-      page's language selected, else English; English on a page whose language has no
-      prompt strings keeps the "answer in the user's language" line.
+    - _Language_: a select of all 21 `SITE_LANGS`, in site order, each named in its own
+      language, initially the page's language. The box fetches the selected language's
+      data bucket (`promptDataLang`), sharing one cached English bucket across the 15
+      languages without their own style data. Only the six data languages get buckets.
     - _Made for_: Any (the default, the style-only prompt above) or one of the prompt kinds
       (`PromptKind`: slide deck, website, poster, document, social media post, card, picture,
       in that order after Any). A page kind
@@ -1099,7 +1098,7 @@ Build (`apps/styles-site/tests/build.test.ts`, against a built `dist-styles/`):
 - `every page names its share picture, 1200 × 630 JPEG, at an absolute address beside the previews`
 - `a style page offers a blank in its style in every format, ordered by its uses, under In GladOffice`
 - `the header rules keep the app's policy and give /styles/ its own`
-- `the prompt data buckets hold every style's prompt data in the six prompt languages`
+- `the prompt data buckets hold every style's prompt data in the six data languages`
 - `a style page's prompt box ends with the note in its language`
 
 Unit (`apps/styles-site/tests/*.test.ts`):
@@ -1134,8 +1133,8 @@ Unit (`apps/styles-site/tests/*.test.ts`):
 - `the page layout sets the reading direction for Arabic and Hebrew`
 - `the generated data has localized style names, descriptions, facets and occasions in all 21 languages`
 - `searching in each added language finds a localized style and its page`
-- `prompts stay in six languages and other pages explain the English fallback`
-- `the English prompt note follows the selected prompt language`
+- `every page language gets its own prompt frame with the data language`
+- `the prompt language select lists all 21 languages and shares data buckets`
 - `template names fall back to English before the original language`
 - `share cards cover all 21 languages with a face for each script`
 - `the website-template label puts the colon as each language writes it`

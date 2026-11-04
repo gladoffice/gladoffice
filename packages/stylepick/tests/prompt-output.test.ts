@@ -7,8 +7,7 @@ import { stylePrompt, withExamples, type PromptExample } from '../src/prompt'
 import type { FontSource, PromptKind, PromptPurpose } from '../src/prompt/style-prompt'
 import { promptData } from '../tools/prompts/data'
 
-const LANGS = ['en', 'zh', 'fr', 'es', 'ja', 'ko', 'de', 'zh-TW'] as const
-const OWN = new Set(['en', 'zh', 'fr', 'es', 'ja', 'ko'])
+const LANGS = ['en', 'zh', 'fr', 'es', 'ja', 'ko'] as const
 const STYLES = ['memphis', 'ink-wash', 'pixel-8bit', 'prof-record-label']
 const PURPOSES: PromptPurpose[] = ['template', 'user', 'ai']
 const KINDS: (PromptKind | undefined)[] = [undefined, 'deck', 'poster', 'site', 'doc', 'social', 'card']
@@ -24,7 +23,7 @@ describe('style prompt output', () => {
     const hashes: Record<string, string> = {}
     for (const lang of LANGS)
       for (const id of STYLES) {
-        const file = { [id]: promptData(id, OWN.has(lang) ? (lang as 'en') : 'en') }
+        const file = { [id]: promptData(id, lang) }
         const hash = createHash('sha256')
         for (const purpose of PURPOSES)
           for (const kind of KINDS)

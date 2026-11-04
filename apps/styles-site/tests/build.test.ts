@@ -383,7 +383,7 @@ describe.skipIf(!full)('the built style site', () => {
       }
   })
 
-  it("the prompt data buckets hold every style's prompt data in the six prompt languages", () => {
+  it("the prompt data buckets hold every style's prompt data in the six data languages", () => {
     const langs = ['en', 'fr', 'zh', 'es', 'ja', 'ko']
     for (const lang of langs) {
       const seen = new Set<string>()

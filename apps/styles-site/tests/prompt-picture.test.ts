@@ -43,7 +43,6 @@ it('Picture is last and hides page controls while composing, copying and restori
       selected: en.promptSelected,
       restore: en.promptRestore,
       language: en.promptLanguage,
-      englishNote: en.promptEnglishNote,
       madeFor: en.promptMadeFor,
       any: en.promptAny,
       examples: en.promptExamples,

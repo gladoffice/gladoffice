@@ -4,7 +4,10 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { LANGS, htmlDir } from '../../../packages/i18n/src/index'
 import { expect, it } from 'vitest'
 import en from '../src/i18n/en'
-import { PROMPT_LANGS, SITE_LANGS, isPromptLang } from '../src/lib/types'
+import { ownPromptStrings } from '../../../packages/stylepick/src/prompt'
+import { BRIEF_LANGS } from '../../../packages/stylepick/src/picker/brief'
+import { promptData } from '../../../packages/stylepick/tools/prompts/data'
+import { SITE_LANGS } from '../src/lib/types'
 import { buildPrompts, buildPromptBuckets } from '../src/lib/build-data'
 
 const placeholders = (s: string) => [...s.matchAll(/\{\w+\}/g)].map((m) => m[0]).sort()
@@ -150,23 +153,18 @@ it('the page layout sets the reading direction for Arabic and Hebrew', () => {
     expect(htmlDir(lang), lang).toBe(['ar', 'he'].includes(lang) ? 'rtl' : 'ltr')
 })
 
-it('prompts stay in six languages and other pages explain the English fallback', async () => {
-  expect(PROMPT_LANGS).toEqual(['en', 'fr', 'zh', 'es', 'ja', 'ko'])
+it('every page language gets its own prompt frame with the data language', async () => {
   const prompts = await buildPrompts(['woodcut'])
   const buckets = buildPromptBuckets(['woodcut'])
-  expect([...new Set(Object.keys(buckets).map((k) => k.split('/')[0]))]).toEqual(PROMPT_LANGS)
+  expect([...new Set(Object.keys(buckets).map((k) => k.split('/')[0]))].sort()).toEqual([...BRIEF_LANGS].sort())
   for (const lang of LANGS) {
-    const s = (await import(`../src/i18n/${lang}.ts`)).default as Record<string, string>
-    expect(s.promptEnglishNote?.trim(), lang).toBeTruthy()
-    if (!isPromptLang(lang)) {
-      expect(prompts[lang]?.woodcut, lang).toContain("Answer in the user's language.")
-      expect(prompts[lang]?.woodcut, lang).toContain('Woodcut')
-    }
+    const strings = await ownPromptStrings(lang)
+    expect(strings, lang).toBeDefined()
+    const text = prompts[lang].woodcut!
+    expect(text, lang).not.toContain("Answer in the user's language.")
+    expect(text, lang).toContain(`## ${strings!.look}`)
+    expect(text, lang).toContain(`## ${strings!.palette}`)
+    const dataLang = BRIEF_LANGS.find((data) => data === lang) ?? 'en'
+    expect(text, lang).toContain(promptData('woodcut', dataLang).summary)
   }
-  const prompt = readFileSync(
-    new URL('../src/components/StylePromptBox.svelte', import.meta.url),
-    'utf8',
-  )
-  expect(prompt).toContain('!isPromptLang(lang)')
-  expect(prompt).toContain('strings.englishNote')
 })

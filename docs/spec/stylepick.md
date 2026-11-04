@@ -1189,9 +1189,19 @@ withExamples(prompt, lang, examples) → Promise<string>
 ```
 
 **Content.** `tools/prompts/data.ts` builds a prompt from the data below; `composePrompt`
-words it with `PromptStrings` in six languages (`src/prompt/strings*.ts`, translated by Sol,
-punctuation per language; English ships with the entry, the other five load on demand, each
-in a chunk of its own). Other languages get English plus "Answer in the user's language."
+words it with `PromptStrings` in all 21 site languages (owner decision, 2026-11-04;
+`src/prompt/strings*.ts`, translated by Sol, zh-TW generated from zh by `tools/zh-tw.mjs`).
+English ships with the entry; each of the other 20 languages loads on demand in its own
+chunk. `PROMPT_LANGS` lists the strings languages. The style data remains in the six
+`BRIEF_LANGS` (en, zh, fr, es, ja, ko): `promptDataLang` selects that data language and
+`promptPath` always addresses its bucket. The other 15 prompts combine their own frame
+with English style data. Unknown language codes keep English plus "Answer in the user's
+language."; regional tags keep the existing fallback rules.
+Acceptance (`tests/prompt.test.ts`): `all 21 prompt languages use their own frame and the
+six data languages`; `tests/prompt-output-langs.test.ts`: `new prompt languages keep their
+output across every purpose, kind and option`, `new prompt languages have readable user
+and picture prompts`; `tools/tests/zh-tw.test.mjs`: `zh-TW prompt strings are generated and
+up to date`, `prompt functions and template literals keep code and use Taiwan terms`.
 
 - **Look:** the definition's summary and "how it works".
 - **Copy voice:** from the strongest temperament pole other than luminance; the luminance

@@ -46,7 +46,7 @@ it('every prompt strings file matches English structure, function contracts and 
   const files = readdirSync(new URL('../src/prompt/', import.meta.url))
     .filter((file) => /^strings-.*\.ts$/.test(file))
     .sort()
-  expect(files.length).toBeGreaterThan(0)
+  expect(files).toHaveLength(20)
   const dictionaries: [string, PromptStrings][] = [['en', PROMPT_EN]]
   for (const file of files) {
     const module = await import(`../src/prompt/${file.slice(0, -3)}.ts`)
