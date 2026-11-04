@@ -5,10 +5,10 @@
 // the menu's Esc (shells.ts).
 import type { AutoLayout, CanvasElement, ColorScheme, GroupElement, ImageElement, Page, SchemeName } from '../../types'
 import { contrastRatio, parseColor } from '../../utils/color'
-import { backdropOf, firstColour, placedElements, shownSet } from '../../utils/scheme'
+import { backdropOf, firstColour, isPicture, placedElements, shownSet } from '../../utils/scheme'
 import { SCHEME_KEPT, type OtherColour } from './scheme'
 import { maskOutline } from '../../utils/mask'
-import { isPlainColor } from '../../text/runs'
+import { allRuns, isPlainColor } from '../../text/runs'
 import {
   APP,
   BREAKPOINTS,
@@ -572,6 +572,22 @@ export function flowMarkup(
     ]
   }
 
+  /**
+   * A text that keeps its colour for the picture it lies on (the scheme export, Light and
+   * dark) is on the page's ground where that picture is hidden or placed in flow: there it
+   * takes its colour as a role colour (`schemeCss`), so the other scheme draws it as the page's
+   * text (QA scan 4, E10). Per breakpoint, whether the picture has left it.
+   */
+  const placed = opts.scheme ? placedElements(page.elements) : []
+  const pictureLeaves = (el: Extract<CanvasElement, { type: 'text' }>): boolean[] | null => {
+    const at = placed.findIndex((q) => q.el === el)
+    const b = at >= 0 ? backdropOf(placed, at) : null
+    if (!b || !isPicture(b) || !b.layout?.absolute || !isPlainColor(el.color)) return null
+    if (allRuns(el).some((r) => r.color !== undefined && r.color !== el.color)) return null
+    const leaves = BPS.map((bp, i) => !!i && ((overrideAt(b.responsive, bp).hidden ?? !!b.hidden) || !effectiveElement(b, bp).layout?.absolute))
+    return leaves.some(Boolean) ? leaves : null
+  }
+
   const visit = (els: CanvasElement[], parent: (bp: Width) => AutoLayout | null, design: { w: number; h: number }, scaled: boolean, wideBox?: { l: boolean; r: boolean; by: string }) => {
     // a reorder at a breakpoint: every sibling gets its place there (its index by default),
     // as the engine sorts them; CSS would put an unordered sibling first
@@ -670,6 +686,8 @@ export function flowMarkup(
         if (soft.length) markSoftBreaks(n, el.text, soft)
         const al = eff.map((e) => (e.type === 'text' ? e.align : 'left'))
         rules.push({ sel: `${sel} [style*="text-align"]`, decls: al.map((a, i) => (i && a !== el.align ? { 'text-align': a } : {})) as [Decls, Decls, Decls] })
+        const leaves = pictureLeaves(el)
+        if (leaves) rules.push({ sel: `${sel},${sel} *`, decls: leaves.map((l) => (l ? { color: el.color } : {})) as [Decls, Decls, Decls] })
         const lh = eff.map((e) => (e.type === 'text' ? e.lineHeight : 0))
         rules.push({ sel: `${sel} [style*="line-height"]`, decls: lh.map((v, i) => (i && v !== el.lineHeight ? { 'line-height': String(v) } : {})) as [Decls, Decls, Decls] })
       }
