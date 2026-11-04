@@ -567,14 +567,12 @@ function textElement(
   const bullet = p0.bullet?.type
   const listStyle =
     bullet === 'char' || bullet === 'blip' ? 'bullet' : bullet === 'number' ? 'number' : undefined
-  if (bullet === 'blip') note(ctx, 'text.bullet', 'approx')
   // the symbol (a single character), its colour and size; the numbering style and start
   const b = p0.bullet
   const char = bullet === 'char' && b?.char && [...b.char].length === 1 ? b.char : undefined
   const numberStyle = NUMBER_STYLES.includes(b?.numType as NumberStyle)
     ? (b!.numType as NumberStyle)
     : undefined
-  if (bullet === 'number' && b?.numType && !numberStyle) note(ctx, 'text.numbering', 'approx')
   const listLook = {
     ...(char && char !== '•' ? { bulletChar: char } : {}),
     ...(b?.color && listStyle ? { bulletColor: css(b.color) } : {}),
@@ -655,12 +653,37 @@ function textElement(
     const px = pts ? pts * 2 : pct ? (pct / 100) * 1.2 * size : 0
     return px > 0 ? round(px) : undefined
   }
+  const listLines = layout?.lines.filter((l) => l.paraStart)
+  const hasMarkers = body.paragraphs.some((p) => p.bullet && p.bullet.type !== 'none')
   el.paragraphs = paragraphs.map((line, i) => {
     const p = source[i]!
     const { first, last } = edges[i]!
     const before = first ? spacing(p.spaceBefore, p.spaceBeforePct, line) : undefined
     const after = last ? spacing(p.spaceAfter, p.spaceAfterPct, line) : undefined
+    const laid = listLines?.[body.paragraphs.indexOf(p)]
+    const glyph = first ? laid?.runs.find((r) => r.isBullet) : undefined
+    // Wingdings' check code has no glyph in ordinary fonts; keep its Unicode equivalent.
+    const check = glyph?.fontFamily === 'Wingdings' && glyph.text === '\uf0fc'
+    const marker =
+      hasMarkers && laid
+        ? {
+            text: check ? '✓' : (glyph?.text ?? ''),
+            fontFamily: check
+              ? base.fontFamily
+              : p.bullet?.font && !p.bullet.font.startsWith('+')
+                ? p.bullet.font
+                : (glyph?.fontFamily ?? base.fontFamily),
+            fontSize: (glyph?.fontSizePx ?? base.fontSize) / (layout?.fontScale ?? 1),
+            color: css(glyph?.color ?? base.color),
+            x: round(glyph?.x ?? 0),
+            indent: round(laid.runs.find((r) => !r.isBullet)?.x ?? 0),
+            width: round(glyph?.widthPx ?? 0),
+            height: round(glyph?.ascentPx ?? 0),
+            ...(glyph?.image ? { image: glyph.image } : {}),
+          }
+        : undefined
     return {
+      ...(marker ? { marker } : {}),
       align: p.align ?? 'left',
       ...(before ? { spaceBefore: before } : {}),
       ...(after ? { spaceAfter: after } : {}),

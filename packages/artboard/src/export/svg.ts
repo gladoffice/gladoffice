@@ -59,7 +59,15 @@ export interface TextLine {
    * is the run's overrides (absent for list markers and plain text); a `flow` piece goes
    * on where the previous one ended (no measured position).
    */
-  segments: { x: number; text: string; style?: TextRunStyle; flow?: boolean }[]
+  segments: {
+    x: number
+    text: string
+    style?: TextRunStyle
+    flow?: boolean
+    image?: string
+    width?: number
+    height?: number
+  }[]
 }
 type MeasureText = (el: TextElement) => TextLine[]
 
@@ -466,7 +474,7 @@ function simpleLines(el: TextElement): TextLine[] {
   return paragraphs.map((p) => {
     // a paragraph's own alignment, spacing and list level (schema 3)
     const align = p.align ?? el.align
-    const indent = (p.level ?? 0) * 1.4 * el.fontSize
+    const indent = p.marker?.indent ?? (p.level ?? 0) * 1.4 * el.fontSize
     const x = ins.l + (align === 'center' ? width / 2 : align === 'right' ? width : indent)
     const anchor =
       align === el.align
@@ -489,7 +497,21 @@ function simpleLines(el: TextElement): TextLine[] {
     const runs = p.runs
       .filter((r) => r.text)
       .map((r) => ({ x, text: r.text, style: r as TextRunStyle, flow: true }))
-    const segments = marker ? [{ x, text: marker }, ...runs] : runs
+    const segments = p.marker
+      ? [
+          {
+            x: ins.l + p.marker.x,
+            text: p.marker.text,
+            style: p.marker,
+            image: p.marker.image,
+            width: p.marker.width,
+            height: p.marker.height,
+          },
+          ...runs.map((r, i) => ({ ...r, flow: i > 0 })),
+        ]
+      : marker
+        ? [{ x, text: marker }, ...runs]
+        : runs
     if (segments[0]) segments[0] = { ...segments[0], flow: false }
     return { y, ...(anchor ? { anchor } : {}), segments }
   })
@@ -631,7 +653,17 @@ function textSvg(box: TextElement, defs: Defs, measure?: MeasureText): string {
   const bg = el.backgroundColor
     ? `<rect width="${n(el.width)}" height="${n(el.height)}" fill="${esc(el.backgroundColor)}"/>`
     : ''
-  return `${bg}<text xml:space="preserve" ${attrs}${shadowFilter(defs, el.shadow)}>${spans}</text>`
+  const images = lines
+    .flatMap((line) =>
+      line.segments
+        .filter((s) => s.image)
+        .map(
+          (s) =>
+            `<image href="${esc(s.image!)}" x="${n(s.x)}" y="${n(line.y - s.height!)}" width="${n(s.width!)}" height="${n(s.height!)}"/>`,
+        ),
+    )
+    .join('')
+  return `${bg}<text xml:space="preserve" ${attrs}${shadowFilter(defs, el.shadow)}>${spans}</text>${images}`
 }
 
 /** a table: cell fills, each cell's text as a text box, then the borders on the grid */

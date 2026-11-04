@@ -38,11 +38,11 @@ PowerPoint 2024 (16.0.17932, Windows, PDF export, 2026-11-03) against GladOffice
 PDF, main at cffe502f01) and LibreOffice 26.2. Slide counts match. PowerPoint confirms each
 item GladOffice draws differently from LibreOffice, so all of them are GladOffice bugs:
 
-- `01-masters-layouts.pptx`: level 2-3 bullets are the master's orange en dash and small
-  dot; titles are Georgia (serif). The footer date field reads 2026-11-03 (GladOffice:
+- `01-masters-layouts.pptx`: level 2-3 master bullets fixed (orange en dash and small
+  dot); titles are Georgia (serif). The footer date field reads 2026-11-03 (GladOffice:
   11/3/2026).
-- `02-text-autofit-columns-bullets.pptx`: the Wingdings check, en dash, hollow-circle and
-  picture bullets; alphaLcParenBoth, romanUcPeriod from IV and circled numbers; exact line
+- `02-text-autofit-columns-bullets.pptx`: fixed Wingdings check, en dash, hollow-circle and
+  picture bullets; fixed alphaLcParenBoth, romanUcPeriod from IV and circled numbers. Remaining: exact line
   spacing, first-line indent and tab stops; gradient text with outline and shadow; the
   bodyPr rot 90° text.
 - `03-shapes-fills-lines.pptx`: line widths, oval line end, compound and gradient outlines,

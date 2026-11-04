@@ -368,6 +368,77 @@ describe('date fields', () => {
 })
 
 describe('bullets and numbering', () => {
+  it('PowerPoint fixture markers survive import and glad save', async () => {
+    const { doc } = await importPptx(
+      new Uint8Array(
+        readFileSync(resolve(repo, 'fixtures/slides/02-text-autofit-columns-bullets.pptx')),
+      ),
+    )
+    const flat = (els: (typeof doc.pages)[0]['elements']): TextElement[] =>
+      els.flatMap((e) => (e.type === 'group' ? flat(e.children) : e.type === 'text' ? [e] : []))
+    const boxes = flat(doc.pages[2]!.elements)
+    const bullets = boxes.find((e) => e.text.startsWith('Custom character'))!
+    const numbers = boxes.find((e) => e.text.startsWith('Arabic with'))!
+    // PowerPoint PDF page 3: check, 12 pt dash, Courier hollow circle, picture, buNone.
+    const markers = bullets.paragraphs!.map((p) => p.marker)
+    expect(markers.map((m) => m?.text)).toEqual(['➤', '✓', '–', 'o', '', ''])
+    expect(markers[0]).toMatchObject({ color: '#e07a1f', fontSize: 40 })
+    expect(markers[1]).toMatchObject({ color: '#0b7a75' })
+    expect(markers[2]).toMatchObject({ fontFamily: 'Arial', fontSize: 24, x: 72, indent: 126 })
+    expect(markers[3]).toMatchObject({ fontFamily: 'Courier New', x: 144, indent: 198 })
+    expect(markers[4]!.image).toMatch(/^data:image\/png;base64,/)
+    expect(markers[4]).toMatchObject({ height: 36 })
+    expect(numbers.paragraphs!.map((p) => p.marker?.text)).toEqual([
+      '1.',
+      '2.',
+      '(a)',
+      '(b)',
+      '3.',
+      'IV.',
+      'V.',
+      '①',
+      '②',
+    ])
+    const restored = parseGladOfficeFile(serializeDoc(doc))!
+    expect(
+      flat(restored.pages[2]!.elements).find((e) => e.text === bullets.text)!.paragraphs,
+    ).toEqual(bullets.paragraphs)
+    const parts = unzipSync(
+      new Uint8Array(
+        readFileSync(resolve(repo, 'fixtures/slides/02-text-autofit-columns-bullets.pptx')),
+      ),
+    )
+    parts['ppt/slides/slide3.xml'] = strToU8(
+      strFromU8(parts['ppt/slides/slide3.xml']!).replace(
+        '<a:buSzPts val="2000"/>',
+        '<a:buSzPct val="75000"/>',
+      ),
+    )
+    const scaled = (await importPptx(zipSync(parts))).doc
+    expect(
+      flat(scaled.pages[2]!.elements).find((e) => e.text === bullets.text)!.paragraphs![0]!.marker!
+        .fontSize,
+    ).toBe(24)
+  })
+
+  it('PowerPoint master bodyStyle markers retain each level', async () => {
+    const { doc } = await importPptx(
+      new Uint8Array(readFileSync(resolve(repo, 'fixtures/slides/01-masters-layouts.pptx'))),
+    )
+    const flat = (els: (typeof doc.pages)[0]['elements']): TextElement[] =>
+      els.flatMap((e) => (e.type === 'group' ? flat(e.children) : e.type === 'text' ? [e] : []))
+    const markers = flat(doc.pages[1]!.elements)
+      .flatMap((e) => e.paragraphs ?? [])
+      .filter((p) => p.level)
+      .map((p) => p.marker)
+    expect(markers).toContainEqual(
+      expect.objectContaining({ text: '–', color: '#e07a1f', x: 72, indent: 117 }),
+    )
+    expect(markers).toContainEqual(
+      expect.objectContaining({ text: '•', fontSize: 48, x: 144, indent: 180 }),
+    )
+  })
+
   it('bullets and numbering round-trip through PowerPoint', async () => {
     const { createDocument, createText } = await import('@gladoffice/artboard/model')
     const doc = createDocument({ width: 1920, height: 1080, name: 'Lists' })
