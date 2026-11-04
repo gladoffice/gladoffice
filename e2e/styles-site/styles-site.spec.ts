@@ -144,22 +144,60 @@ test("the theme toggle switches the style's light and dark colours", async ({ pa
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
 })
 
-test('pages fit a 320 px wide screen', async ({ page }) => {
-  await guard(page)
-  await page.setViewportSize({ width: 320, height: 640 })
-  for (const path of [
-    '/styles/',
-    '/styles/zh/woodcut',
-    '/styles/rubberhose',
-    '/styles/bauhaus',
-    '/styles/vaporwave',
-    '/styles/de/ukiyo-e',
-  ]) {
-    await page.goto(path)
-    const overflow = await page.evaluate(
-      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-    )
-    expect(overflow, path).toBeLessThanOrEqual(0)
+test.describe('narrow site pages', () => {
+  test.use({ hasTouch: true, contextOptions: { reducedMotion: 'reduce' } })
+  for (const width of [320, 280]) {
+    test(`pages have no sideways scrolling at ${width} px`, async ({ page }) => {
+      await guard(page)
+      await page.setViewportSize({ width, height: 640 })
+      const expectFits = async (path: string) => {
+        await page.evaluate(() => document.fonts.ready)
+        const overflow = await page.evaluate(() =>
+          [
+            document.documentElement,
+            document.body,
+            ...document.querySelectorAll<HTMLElement>(
+              '.browse-search, .browse-panel, .prompt-tools, .frame-bar',
+            ),
+          ]
+            .filter((element) => element.getClientRects().length)
+            .filter((element) => element.scrollWidth > element.clientWidth)
+            .map(
+              (element) => `${element.className}: ${element.scrollWidth} > ${element.clientWidth}`,
+            ),
+        )
+        expect(overflow, path).toEqual([])
+      }
+      for (const path of [
+        '/styles/',
+        '/styles/calendar',
+        '/styles/favourites',
+        '/styles/zh/woodcut',
+        '/styles/rubberhose',
+        '/styles/bauhaus',
+        '/styles/vaporwave',
+        '/styles/de/ukiyo-e',
+      ]) {
+        await page.goto(path)
+        await expect(page.locator('main')).toBeVisible()
+        if (path === '/styles/calendar') {
+          await expect(page.locator('.calendar-layout')).toBeVisible()
+        } else if (await page.locator('.browse').count()) {
+          await expect(page.locator('body')).toHaveClass(/browse-live/)
+          await page.locator('.browse-toggle').click()
+          await expect(page.locator('.browse-panel')).toBeVisible()
+        }
+        await expectFits(path)
+        const prompt = page.locator('.prompt')
+        if (await prompt.count()) {
+          await prompt.scrollIntoViewIfNeeded()
+          await expect(prompt.locator('.prompt-tools')).toBeVisible()
+          await expectFits(path)
+        }
+        await page.locator('body > .site-footer').scrollIntoViewIfNeeded()
+        await expectFits(path)
+      }
+    })
   }
 })
 
@@ -257,7 +295,11 @@ test('the preview language selector swaps the preview and keeps its scheme', asy
   const options = await menu
     .locator('[role="menuitemradio"]')
     .evaluateAll((list) =>
-      list.map((o) => [(o as HTMLElement).dataset.lang, o.lang, o.textContent!.trim()]),
+      list.map((o) => [
+        (o as HTMLElement).dataset.lang,
+        o.getAttribute('lang'),
+        o.textContent!.trim(),
+      ]),
     )
   expect(options[0]).toEqual(['fr', 'fr', 'Français'])
   expect(options).toContainEqual(['ja', 'ja', '日本語'])

@@ -1140,7 +1140,8 @@ port 4263 at `/styles/`):
 - `search finds a style and opens its page`
 - `a style page reads without JavaScript and switches language`
 - `the theme toggle switches the style's light and dark colours`
-- `pages fit a 320 px wide screen`
+- `pages have no sideways scrolling at 320 px`
+- `pages have no sideways scrolling at 280 px`
 - `long words never widen a page, in any language, from 390 to 1440 px`
 - `the preview bar switches the preview's colour scheme`
 - `the preview goes full screen with its bar and back`

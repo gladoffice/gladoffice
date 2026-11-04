@@ -484,6 +484,11 @@
       display: grid;
     }
   }
+  @media (max-width: 340px) {
+    .home-music-links {
+      flex-wrap: wrap;
+    }
+  }
   @media (prefers-reduced-motion: reduce) {
     .home-music-item {
       transition: none;

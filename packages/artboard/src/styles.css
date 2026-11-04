@@ -856,9 +856,6 @@
 .gladoffice-artboard .min-w-52 {
     min-width: calc(var(--spacing) * 52);
   }
-.gladoffice-artboard .min-w-60 {
-    min-width: calc(var(--spacing) * 60);
-  }
 .gladoffice-artboard .min-w-\[220px\] {
     min-width: 220px;
   }
