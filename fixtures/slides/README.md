@@ -55,6 +55,13 @@ item GladOffice draws differently from LibreOffice, so all of them are GladOffic
 - `05-charts.pptx`: scatter x values per series (axis 0-150) with markers and trendline;
   doughnut with two rings; pie labels "Retail, 38%" outside the slices; secondary axis in %;
   line markers; column axis to 2,000; stacked-bar legend order On time, Late, Lost.
+  both connectors and the two-wave freeform. LibreOffice draws the pattern fills wrong.
+- `04-tables.pptx`: dashed inner borders, the diagonal line and the gradient fill.
+- `05-charts.pptx`: fixed: scatter x values per series (axis 0-150), markers and linear
+  trendline; two doughnut rings with a 45 % hole; pie label text "Retail, 38%" (authored
+  separators retained); secondary axis in %; line markers; column axis to 2,000.
+  Still open: pie labels outside the slices, the trendline legend entry, and stacked-bar
+  legend order On time, Late, Lost. These charts use the existing SVG picture import path.
 - `06-smartart.pptx`: the labels and child bullets are drawn.
 - `07-images-crop-rotate-mask.pptx`: brightness/contrast (a:lum), soft edges and the
   reflection are applied.

@@ -551,7 +551,7 @@ function buildChartNodeInner(
     model.valAxis2?.labelSizePt ?? model.valAxis?.labelSizePt ?? chartTextPt(model),
     vp.scale,
   )
-  const secTickLabels = sec ? sec.ticks.map((t) => fmtNum(t)) : []
+  const secTickLabels = sec ? sec.ticks.map((t) => fmtDataLabel(t, model.valAxis2?.numFmt)) : []
   const y2LabelW = sec
     ? arrayMax(
         secTickLabels.map((t) => measure(t, secLabelSizePx)),
@@ -1168,7 +1168,14 @@ function buildChartNodeInner(
         }
         const y = yOfSer(vv)
         pts.push(x, y)
-        if (k === 'line' && ser.marker) node.markers.push({ x, y, r: markerR, color })
+        if (k === 'line' && ser.marker)
+          node.markers.push({
+            x,
+            y,
+            r: ser.markerSizePt ? ptToPx(ser.markerSizePt / 2, vp.scale) : markerR,
+            color: ser.markerColor ?? color,
+            symbol: ser.markerSymbol,
+          })
         dLbl(si, i, x, y - dlSize * 1.3, v, false)
       })
       if (pts.length < 4) return
@@ -1512,6 +1519,19 @@ function buildPieNode(
   metrics: FontMetricsProvider,
 ): ChartRenderNode | null {
   // Pie uses the first series; wedge colors prefer per-point colors (c:dPt), default palette by category index
+  if (model.holePct && model.series.length > 1) {
+    const rings = model.series.map((s) =>
+      buildPieNode(id, sourceId, { ...model, series: [s] }, box, vp, metrics)!,
+    )
+    const node = rings[0]!
+    node.wedges = rings.flatMap((ring, i) =>
+      (ring.wedges ?? []).map((w) => {
+        const thickness = (w.outerR - w.innerR) / rings.length
+        return { ...w, innerR: w.innerR + thickness * i, outerR: w.innerR + thickness * (i + 1) }
+      }),
+    )
+    return node
+  }
   const ser = model.series[0]
   if (!ser) return null
   if (model.ofPie) return buildOfPieNode(id, sourceId, model, box, vp, metrics)
@@ -1742,7 +1762,7 @@ function buildPieNode(
       const ov = pointLabelOverride(model, 0, i)
       const showPct = ov ? ov.pct : model.dataLabelsPct || model.dataLabelsValPct
       const showVal = ov ? ov.val : !model.dataLabelsPct
-      const valueText = [showVal ? fmtNum(v) : '', showPct ? pctText : '']
+      const valueText = [showVal ? fmtDataLabel(v, labelFmt(model, 0)) : '', showPct ? pctText : '']
         .filter(Boolean)
         .join(', ')
       const text = composeDataLabel(model, 0, i, valueText)
@@ -2830,6 +2850,7 @@ function buildScatterNode(
     model.catAxis?.min == null,
     model.catAxis?.max == null,
     true,
+    Math.max(2, Math.floor(box.w / (labelSizePx * 5))),
   )
   const yTicksR = ppTicks(
     model.valAxis?.min ?? yMin - (yMin < 0 ? yPad : 0),
@@ -2962,7 +2983,14 @@ function buildScatterNode(
               (model.bubbleSizeIsWidth ? size / maxBubbleSize : Math.sqrt(size / maxBubbleSize)),
             color,
           })
-      } else if (showMarker) node.markers.push({ x, y, r: markerR, color })
+      } else if (showMarker)
+        node.markers.push({
+          x,
+          y,
+          r: ser.markerSizePt ? ptToPx(ser.markerSizePt / 2, vp.scale) : markerR,
+          color: ser.markerColor ?? color,
+          symbol: ser.markerSymbol,
+        })
       const cellLab = ser.pointLabels?.[p.i]
       if (cellLab) {
         // PowerPoint's default bubble/scatter label slot: right of the point, centered
@@ -2994,7 +3022,24 @@ function buildScatterNode(
         })
       }
     })
-    if (hasLine && !bubbles?.length && flat.length >= 4) {
+    const trend = ser.linearTrendline
+    if (trend && pts.length > 1) {
+      const mx = pts.reduce((a, p) => a + p.x, 0) / pts.length
+      const my = pts.reduce((a, p) => a + p.y, 0) / pts.length
+      const xx = pts.reduce((a, p) => a + (p.x - mx) ** 2, 0)
+      const slope = pts.reduce((a, p) => a + (p.x - mx) * (p.y - my), 0) / xx
+      const lo = arrayMin(pts.map((p) => p.x))
+      const hi = arrayMax(pts.map((p) => p.x))
+      const widthPx = ptToPx(trend.widthPt ?? 1.5, vp.scale)
+      if (xx > 0)
+        node.polylines.push({
+          points: [xOf(lo), yOf(my + slope * (lo - mx)), xOf(hi), yOf(my + slope * (hi - mx))],
+          color: trend.color ?? color,
+          widthPx,
+          ...(trend.dash ? { dash: dashArray(trend.dash, widthPx) } : {}),
+        })
+    }
+    if (hasLine && !ser.noLine && !bubbles?.length && flat.length >= 4) {
       node.polylines.push({
         points: flat,
         color,
@@ -3602,7 +3647,7 @@ function composeDataLabel(
   if (ov ? ov.ser : model.dataLabelSerName) parts.push(model.series[si]?.name ?? '')
   if (ov ? ov.cat : model.dataLabelCatName) parts.push(model.categories?.[catIdx] ?? '')
   if (ov ? ov.val || ov.pct : !model.dataLabelNoValue) parts.push(valueText)
-  return parts.filter(Boolean).join(', ')
+  return parts.filter(Boolean).join(model.dataLabelSeparator ?? ', ')
 }
 
 function pointLabelOverride(model: ChartModel, si: number, idx: number) {
@@ -3621,6 +3666,7 @@ function fmtDataLabel(v: number, code: string | undefined): string {
   if (!m) return fmtNum(round12(v))
   const dec = m[2]?.length ?? 0
   const pct = m[3] === '%'
+  const literalPct = /"%"/.test(code)
   const scaled = pct ? v * 100 : v
   const text = m[1]!.includes(',')
     ? Number(scaled.toFixed(dec)).toLocaleString('en-US', {
@@ -3628,7 +3674,7 @@ function fmtDataLabel(v: number, code: string | undefined): string {
         maximumFractionDigits: dec,
       })
     : scaled.toFixed(dec)
-  return pct ? `${text}%` : text
+  return pct || literalPct ? `${text}%` : text
 }
 
 function fmtNum(v: number): string {

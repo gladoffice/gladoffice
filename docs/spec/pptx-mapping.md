@@ -386,6 +386,16 @@ Source: `TableElement` (E/types.ts:651) and `TableRenderNode` (R/render-tree.ts:
 
 ### Charts, SmartArt, OLE, media, unknown objects
 
+Office chart fidelity (fixtures/slides/05-charts.pptx): charts whose scatter data,
+series markers, rings, labels or axis settings exceed the editable model use the
+existing SVG picture path. Acceptance in `packages/pptx-artboard/tests/chart.test.ts`:
+`Office scatter keeps each series x values, markers and linear trendline`,
+`Office doughnut keeps two rings and a 45 percent hole`,
+`Office pie labels keep categories, percent format and the authored separator`,
+`Office combo keeps the secondary percent axis`, and
+`Office line markers and fixed column maximum survive import`.
+Pie outside-label positioning remains separate from this fix.
+
 | pptx                                    | Engine source                                                                                             | Class                                                                                                                                                                                                                                                                                                                                                   |
 | --------------------------------------- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Chart                                   | `ChartElement` (E/types.ts:678), or passthrough with `kind:'chart'` (chartEx without a renderable choice) | (b) a `chart` element when `chartRepresentable` (src/chart.ts): data, type, grouping, title, legend, labels, gridlines, axis titles and colours, and the style fields (line width, marker, grid colour, text size; editors.md, Charts); `chart.redrawn` (approx). Otherwise (c) hard trigger, and opened anyway an SVG picture (`chart-svg.ts`, approx) |
