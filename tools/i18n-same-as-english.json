@@ -1067,6 +1067,7 @@
     "id",
     "ms"
   ],
+  "packages/artboard/src/i18n/locales|Label": ["nl", "id", "ms"],
   "packages/artboard/src/i18n/locales|Laptop": ["de", "nl", "pl", "id"],
   "packages/artboard/src/i18n/locales|Latin": ["fr", "id", "ms"],
   "packages/artboard/src/i18n/locales|Layout": ["de", "pt", "it"],

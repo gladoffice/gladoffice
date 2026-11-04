@@ -6,6 +6,22 @@
  * Placeholders are `{name}`; translations keep them unchanged.
  */
 export const en = {
+  // ── website and app form controls (translations follow separately)
+  'Form controls': 'Form controls',
+  'Form control': 'Form control',
+  'Text input': 'Text input',
+  'Number input': 'Number input',
+  Textarea: 'Textarea',
+  Checkbox: 'Checkbox',
+  Radio: 'Radio',
+  Select: 'Select',
+  Label: 'Label',
+  'Field name': 'Field name',
+  'Initial value': 'Initial value',
+  Placeholder: 'Placeholder',
+  Checked: 'Checked',
+  Step: 'Step',
+  'Options (one per line)': 'Options (one per line)',
   'Copy prompt': 'Copy prompt',
   // ── animation
   none: 'none',

@@ -1431,9 +1431,43 @@ export interface EmbedElement extends ElementBase {
   aspect?: number
 }
 
+/** Native HTML controls designed on a website or app canvas (editors.md, Form controls). */
+export const FORM_CONTROLS = [
+  'text',
+  'email',
+  'number',
+  'textarea',
+  'checkbox',
+  'radio',
+  'select',
+  'button',
+] as const
+
+export interface FormControlElement extends ElementBase {
+  type: 'form'
+  control: (typeof FORM_CONTROLS)[number]
+  label: string
+  /** HTML name; radios with the same name form one group. Separate from the layer name. */
+  fieldName: string
+  value: string
+  placeholder: string
+  checked: boolean
+  step: number
+  options: string[]
+  fontFamily: string
+  fontSize: number
+  fontWeight: number
+  color: string
+  fill: string
+  stroke: string
+  strokeWidth: number
+  radius: number
+}
+
 export type CanvasElement =
   | MediaElement
   | EmbedElement
+  | FormControlElement
   | TextElement
   | ImageElement
   | ShapeElement

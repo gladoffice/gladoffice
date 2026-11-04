@@ -54,6 +54,11 @@ function mapElementColors(el: CanvasElement, fn: ColorFn) {
       if (el.fillPattern)
         el.fillPattern = { ...el.fillPattern, fg: fn(el.fillPattern.fg), bg: fn(el.fillPattern.bg) }
       break
+    case 'form':
+      el.color = fn(el.color)
+      el.fill = fn(el.fill)
+      el.stroke = fn(el.stroke)
+      break
     case 'table':
       el.color = fn(el.color)
       el.borderColor = fn(el.borderColor)
@@ -155,6 +160,11 @@ function forEachColor(doc: ArtboardDocument, cb: (color: string) => void) {
         if (el.stroke) cb(el.stroke)
         if (el.strokeGradient) fill(el.strokeGradient)
         if (el.fillPattern) [el.fillPattern.fg, el.fillPattern.bg].forEach(cb)
+        break
+      case 'form':
+        cb(el.color)
+        cb(el.fill)
+        cb(el.stroke)
         break
       case 'table':
         cb(el.color)

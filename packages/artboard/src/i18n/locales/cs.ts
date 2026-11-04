@@ -2,6 +2,22 @@
 import type { MessageKey } from '../en'
 
 export default {
+  // ── website and app form controls
+  'Form controls': 'Ovládací prvky formuláře',
+  'Form control': 'Ovládací prvek formuláře',
+  'Text input': 'Textové pole',
+  'Number input': 'Číselné pole',
+  Textarea: 'Víceřádkové textové pole',
+  Checkbox: 'Zaškrtávací políčko',
+  Radio: 'Přepínač',
+  Select: 'Rozevírací seznam',
+  Label: 'Popisek',
+  'Field name': 'Název pole',
+  'Initial value': 'Počáteční hodnota',
+  Placeholder: 'Zástupný text',
+  Checked: 'Zaškrtnuto',
+  Step: 'Krok',
+  'Options (one per line)': 'Možnosti (jedna na řádek)',
   'Copy prompt': 'Kopírovat zadání',
   // ── animation
   none: 'žádná',

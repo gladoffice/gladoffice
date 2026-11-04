@@ -3,7 +3,7 @@
 // Modified by GladOffice.
 import { flushSync, mount, unmount } from 'svelte'
 import PageRenderer from '../../components/canvas/PageRenderer.svelte'
-import type { ArtboardDocument } from '../../types'
+import type { ArtboardDocument, FormControlElement, Page } from '../../types'
 import { anchorId, safeLinkUrl } from '../../utils/links'
 import { forEachElement, pageHeight } from '../../utils/pages'
 import type { CanvasElement } from '../../types'
@@ -15,6 +15,39 @@ function layerName(el: CanvasElement): string {
   if (el.type === 'text') return el.text.replace(/\s+/g, ' ').trim().slice(0, 40) || 'text'
   if (el.type === 'shape') return el.shapeId
   return el.type
+}
+
+/**
+ * Write native controls' initial state after markup transformations. A textarea needs
+ * an extra initial newline because the HTML parser consumes one after its opening tag.
+ */
+export function formMarkup(markup: string, page: Page): string {
+  const forms = new Map<string, FormControlElement>()
+  forEachElement(page, (el) => {
+    if (el.type === 'form') forms.set(el.id, el)
+  })
+  if (!forms.size) return markup
+  const tpl = document.createElement('template')
+  tpl.innerHTML = markup
+  for (const node of Array.from(tpl.content.querySelectorAll<HTMLElement>('[data-el-id]'))) {
+    const el = forms.get(node.getAttribute('data-el-id') ?? '')
+    const box = el ? node.querySelector<HTMLElement>('.artboard-form') : null
+    if (!box || !el) continue
+    box.removeAttribute('inert')
+    box.style.removeProperty('pointer-events')
+    const field = box.querySelector('input,textarea,select,button')!
+    if (el.control === 'textarea')
+      field.textContent = (el.value.startsWith('\n') ? '\n' : '') + el.value
+    else if (el.control === 'select') {
+      for (const option of Array.from(field.querySelectorAll('option')))
+        option.toggleAttribute('selected', option.value === el.value)
+    } else {
+      field.setAttribute('value', el.value)
+      if (el.control === 'checkbox' || el.control === 'radio')
+        field.toggleAttribute('checked', el.checked)
+    }
+  }
+  return tpl.innerHTML
 }
 
 /**
@@ -190,5 +223,5 @@ export function renderPageMarkup(
     while (el.firstChild) a.appendChild(el.firstChild)
     el.replaceWith(a)
   }
-  return tpl.innerHTML
+  return formMarkup(tpl.innerHTML, page)
 }

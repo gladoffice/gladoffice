@@ -50,6 +50,7 @@ export function documentFamilies(doc: { pages: Page[] }): Set<string> {
   const visit = (els: CanvasElement[]) => {
     for (const el of els) {
       if (el.type === 'text') for (const f of textFamilies(el)) families.add(f)
+      if (el.type === 'form') families.add(el.fontFamily)
       if (el.type === 'group') visit(el.children)
       if (el.type === 'table') visit(tableTexts(el))
       if (el.type === 'chart' && el.chart.fontFamily) families.add(el.chart.fontFamily)
@@ -76,6 +77,12 @@ function documentFallbacks(doc: { pages: Page[] }): Set<string> {
   const visit = (els: CanvasElement[]) => {
     for (const el of els) {
       if (el.type === 'text') for (const f of textFallbacks(el)) out.add(f)
+      if (el.type === 'form')
+        for (const f of fallbackFamilies(
+          el.fontFamily,
+          [el.label, el.value, el.placeholder, ...el.options].join(' '),
+        ))
+          out.add(f)
       if (el.type === 'group') visit(el.children)
       if (el.type === 'table') visit(tableTexts(el))
     }

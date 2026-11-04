@@ -2,6 +2,22 @@
 import type { MessageKey } from '../en'
 
 export default {
+  // ── website and app form controls
+  'Form controls': '表单控件',
+  'Form control': '表单控件',
+  'Text input': '文本输入框',
+  'Number input': '数字输入框',
+  Textarea: '多行文本框',
+  Checkbox: '复选框',
+  Radio: '单选按钮',
+  Select: '下拉框',
+  Label: '标签',
+  'Field name': '字段名',
+  'Initial value': '初始值',
+  Placeholder: '占位符',
+  Checked: '已选中',
+  Step: '步长',
+  'Options (one per line)': '选项（每行一个）',
   'Copy prompt': '复制提示词',
   // ── animation
   none: '无',

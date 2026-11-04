@@ -2,6 +2,22 @@
 import type { MessageKey } from '../en'
 
 export default {
+  // ── website and app form controls
+  'Form controls': 'ตัวควบคุมฟอร์ม',
+  'Form control': 'ตัวควบคุมฟอร์ม',
+  'Text input': 'ช่องข้อความ',
+  'Number input': 'ช่องตัวเลข',
+  Textarea: 'พื้นที่ข้อความ',
+  Checkbox: 'กล่องกาเครื่องหมาย',
+  Radio: 'ปุ่มตัวเลือก',
+  Select: 'รายการดรอปดาวน์',
+  Label: 'ป้ายกำกับ',
+  'Field name': 'ชื่อฟิลด์',
+  'Initial value': 'ค่าเริ่มต้น',
+  Placeholder: 'ข้อความตัวยึดตำแหน่ง',
+  Checked: 'เลือกแล้ว',
+  Step: 'ค่าการเพิ่ม',
+  'Options (one per line)': 'ตัวเลือก (บรรทัดละหนึ่ง)',
   'Copy prompt': 'คัดลอกพรอมต์',
   // ── animation
   none: 'ไม่มี',

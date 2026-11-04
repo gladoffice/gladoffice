@@ -12,6 +12,7 @@ export function documentText(doc: Pick<ArtboardDocument, 'pages'>): string {
   const visit = (els: CanvasElement[]) => {
     for (const el of els) {
       if (el.type === 'text') out.push(el.text)
+      if (el.type === 'form') out.push(el.label, el.value, el.placeholder, ...el.options)
       if (el.type === 'group') visit(el.children)
       if (el.type === 'table') visit(tableTexts(el))
     }

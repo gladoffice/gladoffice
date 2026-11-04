@@ -47,6 +47,11 @@ export function scaleInternals(el: CanvasElement, s: number) {
     case 'shape':
       el.strokeWidth *= s
       break
+    case 'form':
+      el.fontSize = Math.max(4, round2(el.fontSize * s))
+      el.strokeWidth *= s
+      el.radius *= s
+      break
     case 'line':
       el.strokeWidth = Math.max(0.5, el.strokeWidth * s)
       break

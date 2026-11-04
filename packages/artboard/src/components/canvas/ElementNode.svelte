@@ -9,6 +9,7 @@
   import ChartBody from './ChartBody.svelte'
   import MediaBody from './MediaBody.svelte'
   import EmbedBody from './EmbedBody.svelte'
+  import FormBody from './FormBody.svelte'
   import TextBody from './TextBody.svelte'
   import MotionParts from './MotionParts.svelte'
   import { effectParams, groundFillOf, hasParts } from '../../animation/parts'
@@ -124,6 +125,8 @@
       <MediaBody {el} />
     {:else if el.type === 'embed'}
       <EmbedBody {el} />
+    {:else if el.type === 'form'}
+      <FormBody {el} />
     {:else}
       <!-- a scaleContent group at another width: its design, scaled (docs/spec/auto-layout.md) -->
       <div

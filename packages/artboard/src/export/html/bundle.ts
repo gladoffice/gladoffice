@@ -21,7 +21,7 @@ import { designPalette } from '../../utils/recolor'
 import { blobToDataUrl } from '../images'
 import { extractAssets, pageSlugs } from './assets'
 import { buildReadme } from './readme'
-import { renderPageMarkup } from './render'
+import { formMarkup, renderPageMarkup } from './render'
 import { resolveKind } from './kind'
 import { appOverviewHtml, deckHtml, pageHtml } from './shells'
 import { responsiveMarkup } from './responsive/emit'
@@ -60,7 +60,7 @@ function usedFonts(doc: ArtboardDocument): { family: string; weights: number[] }
   const byFamily = new Map<string, Set<number>>()
   const visit = (els: CanvasElement[]) => {
     for (const el of els) {
-      if (el.type === 'text' && el.fontFamily) {
+      if ((el.type === 'text' || el.type === 'form') && el.fontFamily) {
         const set = byFamily.get(el.fontFamily) ?? new Set<number>()
         set.add(el.fontWeight)
         byFamily.set(el.fontFamily, set)
@@ -340,7 +340,7 @@ export function buildHtmlFiles(
           mode: kind,
           width: doc.width,
           height: pageHeight(doc, p),
-          markup,
+          markup: formMarkup(markup, p),
           timeline: timelines[i],
           ...(arrivals[i]!.size ? { arrivals: [...arrivals[i]!] } : {}),
           ...(kind === 'site' ? { reveal: revealPlan(p, timelines[i], doc.width) } : {}),
