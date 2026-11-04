@@ -7,6 +7,7 @@ import { mediaDataUrl } from './media-data-url'
 import { remotePicturePlaceholder } from './remote-image'
 import { Dropdown, shapePreviewPath, useDismissablePopover } from '@gladoffice/ui'
 import { pastePlainText } from '@gladoffice/ui/pasted-html'
+import { openRemoveBackground } from '@gladoffice/cutout'
 
 import type { createUniver } from './create-univer'
 
@@ -21,7 +22,7 @@ import {
 } from '@gladoffice/xlsx-gateway/domain/chart-visual'
 import { parseAddress } from '@gladoffice/xlsx-gateway/domain/cell-address'
 import { ColorDropdown } from './ColorDropdown'
-import { t } from './i18n/locale'
+import { getLang, t } from './i18n/locale'
 import { oleCaption, oleFrameStyle, oleRenderKind } from './ole-visual'
 import { VisualDeleteButton } from './VisualDeleteButton'
 import { shouldShowVisualDeleteButton } from './visual-delete-button'
@@ -68,7 +69,7 @@ interface VisualHost {
   readonly visuals: readonly WorkbookVisualObject[]
 }
 
-export type { ChartDialogKind, ChartEditData,  ChartVectorRead }
+export type { ChartDialogKind, ChartEditData, ChartVectorRead }
 
 /// Chart edits key on the chart part path for file charts and on the visual
 /// id for charts that only exist in memory (session adds, demo workbook);
@@ -87,6 +88,7 @@ export interface ShapeEditChanges {
   /// whose anchor stores the rotated AABB rather than the true frame.
   readonly frameSize?: { readonly width: number; readonly height: number }
   readonly text?: string
+  readonly imageDataUrl?: string
   readonly remove?: true
 }
 
@@ -875,6 +877,8 @@ function EditableShapeVisual({
   const [textEditing, setTextEditing] = useState(false)
   const [chartEditRequest, setChartEditRequest] = useState(0)
   const editorRef = useRef<HTMLDivElement | null>(null)
+  const cutoutAbort = useRef<AbortController | null>(null)
+  useEffect(() => () => cutoutAbort.current?.abort(), [visual])
   // Move previews render as a clone on <body>: the Univer float container is
   // overflow-hidden and pinned to the old anchor, so translating the visual
   // inside it clips everything that leaves the original box.
@@ -1202,7 +1206,21 @@ function EditableShapeVisual({
           openEditorSignal={chartEditRequest}
         />
       ) : visual.kind === 'image' ? (
-        <ImageVisual file={file} visual={visual} />
+        <ImageVisual
+          file={file}
+          visual={visual}
+          onRemoveBackground={(src) => {
+            cutoutAbort.current?.abort()
+            const closed = new AbortController()
+            cutoutAbort.current = closed
+            void openRemoveBackground({ src, lang: getLang, signal: closed.signal }).then(
+              (result) => {
+                if (result && !closed.signal.aborted)
+                  onEdit(visual.id, { imageDataUrl: result.dataUrl })
+              },
+            )
+          }}
+        />
       ) : (
         <ShapeVisual
           file={file}
@@ -1621,10 +1639,13 @@ function useWorkbookMediaUrl(
 export function ImageVisual({
   file,
   visual,
+  onRemoveBackground,
 }: {
   readonly file: VisualHost
   readonly visual: WorkbookVisualObject
+  readonly onRemoveBackground?: (src: string) => void
 }): React.JSX.Element {
+  const [menu, setMenu] = useState<{ x: number; y: number } | null>(null)
   // External drawing relationships have no package media. Keep their XML in the
   // file, and render the same local placeholder as IMAGE().
   const linked = !visual.mediaPath && !visual.mediaDataUrl
@@ -1633,6 +1654,21 @@ export function ImageVisual({
     visual.id,
   )
   const source = visual.mediaDataUrl ?? url
+  const openMenu = (event: React.MouseEvent) => {
+    if (!source || !onRemoveBackground) return
+    event.preventDefault()
+    event.stopPropagation()
+    setMenu({ x: event.clientX, y: event.clientY })
+  }
+  const contextMenu =
+    menu && source && onRemoveBackground ? (
+      <ChartContextMenu
+        x={menu.x}
+        y={menu.y}
+        onClose={() => setMenu(null)}
+        items={[{ label: t('appRemoveBackground'), action: () => onRemoveBackground(source) }]}
+      />
+    ) : null
 
   if (linked) {
     const note = t('appRemotePictureNotLoaded')
@@ -1649,28 +1685,36 @@ export function ImageVisual({
   const visibleHeight = crop ? 1 - crop.top - crop.bottom : 1
   if (crop && visibleWidth > 0 && visibleHeight > 0) {
     return (
-      <span className="xlsx-image-crop">
-        <img
-          src={source}
-          alt={visual.name ?? t('appWorkbookImageAlt')}
-          style={{
-            width: `${100 / visibleWidth}%`,
-            height: `${100 / visibleHeight}%`,
-            left: `${(-100 * crop.left) / visibleWidth}%`,
-            top: `${(-100 * crop.top) / visibleHeight}%`,
-            ...opacity,
-          }}
-        />
-      </span>
+      <>
+        <span className="xlsx-image-crop">
+          <img
+            src={source}
+            onContextMenu={openMenu}
+            alt={visual.name ?? t('appWorkbookImageAlt')}
+            style={{
+              width: `${100 / visibleWidth}%`,
+              height: `${100 / visibleHeight}%`,
+              left: `${(-100 * crop.left) / visibleWidth}%`,
+              top: `${(-100 * crop.top) / visibleHeight}%`,
+              ...opacity,
+            }}
+          />
+        </span>
+        {contextMenu}
+      </>
     )
   }
   return (
-    <img
-      className="xlsx-image"
-      src={source}
-      alt={visual.name ?? t('appWorkbookImageAlt')}
-      style={opacity}
-    />
+    <>
+      <img
+        className="xlsx-image"
+        src={source}
+        onContextMenu={openMenu}
+        alt={visual.name ?? t('appWorkbookImageAlt')}
+        style={opacity}
+      />
+      {contextMenu}
+    </>
   )
 }
 

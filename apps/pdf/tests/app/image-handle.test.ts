@@ -110,6 +110,14 @@ function drag(handle: Element, dx = 0, dy = 0) {
   fireEvent.pointerUp(handle, { pointerId: 1, clientX: 8 + dx, clientY: 18 + dy });
   fireEvent.click(handle);
 }
+it('PDF picture right-click waits for release before opening the menu', async () => {
+  const { handle, onSelect } = open();
+  flushSync(() => fireEvent.contextMenu(handle, { buttons: 2, clientX: 8, clientY: 18 }));
+  expect(onSelect).toHaveBeenCalledOnce();
+  expect(screen.queryByRole('menuitem')).toBeNull();
+  fireEvent.pointerUp(window, { button: 2 });
+  await vi.waitFor(() => expect(screen.getByRole('menuitem')).toBeVisible());
+});
 it('PDF image selection at 10% zoom does not commit minimum hit-area padding', () => {
   const { handle, onSelect, onTransformCommit } = open();
   expect(handle.style.width).toBe('9px');

@@ -4,11 +4,7 @@ import { flushSync, mount, unmount } from 'svelte';
 import ImageTools from '@/web-svelte/ImageTools.svelte';
 import { createComponentProps } from '@gladoffice/ui/svelte/component-props';
 import type { ImageToolsSession } from '@/app/editor/image-tools-session';
-import {
-  cropImagePixels,
-  cutoutImagePixels,
-  opacityImagePixels,
-} from '@/app/editor/image-tools-pixels';
+import { cropImagePixels, opacityImagePixels } from '@/app/editor/image-tools-pixels';
 
 const labels = {
   title: 'Crop image',
@@ -19,7 +15,6 @@ const labels = {
   topRight: 'Top-right crop handle',
   bottomLeft: 'Bottom-left crop handle',
   bottomRight: 'Bottom-right crop handle',
-  tolerance: 'Tolerance',
   opacityValue: 'Opacity',
   unavailable: 'Image unavailable',
   apply: 'Apply',
@@ -61,11 +56,13 @@ function session(): ImageToolsSession {
         ? cropImagePixels(source, edit.rect)
         : edit.kind === 'opacity'
           ? opacityImagePixels(source, edit.value)
-          : cutoutImagePixels(source, edit.value),
+          : edit.kind === 'replace'
+            ? edit.pixels
+            : null,
     ),
   };
 }
-async function open(mode: 'crop' | 'cutout' | 'opacity' = 'crop', owner = session()) {
+async function open(mode: 'crop' | 'opacity' = 'crop', owner = session()) {
   const target = document.body.appendChild(document.createElement('div'));
   const returnFocus = document.body.appendChild(document.createElement('button'));
   returnFocus.focus();
@@ -172,17 +169,17 @@ describe('PDF native image tools', () => {
     expect(view.owner.apply).toHaveBeenCalledExactlyOnceWith({ kind: 'opacity', value: 75 });
   });
 
-  it('cutout exposes tolerance and guards stale apply without closing', async () => {
-    const view = await open('cutout');
+  it('opacity guards stale apply without closing', async () => {
+    const view = await open('opacity');
     const range = view.target.querySelector<HTMLInputElement>('input[type="range"]')!;
-    expect(range).toHaveAccessibleName('Tolerance');
+    expect(range).toHaveAccessibleName('Opacity');
     range.value = '35';
     range.dispatchEvent(new Event('input', { bubbles: true }));
     flushSync();
     vi.mocked(view.owner.apply).mockReturnValue(false);
     view.target.querySelector<HTMLButtonElement>('[data-image-apply]')!.click();
     flushSync();
-    expect(view.owner.apply).toHaveBeenCalledWith({ kind: 'cutout', value: 35 });
+    expect(view.owner.apply).toHaveBeenCalledWith({ kind: 'opacity', value: 35 });
     expect(view.target.querySelector('[role="alert"]')).toHaveTextContent('Image unavailable');
     expect(view.props.onClose).not.toHaveBeenCalled();
   });

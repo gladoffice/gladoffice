@@ -702,6 +702,7 @@
       onNewComment={vm.startNewComment}
       onViewImage={vm.setViewImage}
       onSaveImageAs={vm.saveImageAs}
+      onRemoveBackground={() => vm.ribbonActionsRef.current.removeBackground?.()}
       onAiPreset={vm.ribbonActions.onAiPreset}
       onRestartNumbering={vm.restartNumbering}
       onContinueNumbering={vm.continueNumbering}

@@ -12,7 +12,9 @@ import {
 } from './image-tools-pixels';
 
 export type ImageToolEdit =
-  { kind: 'crop'; rect: PixelCrop } | { kind: 'cutout' | 'opacity'; value: number };
+  | { kind: 'crop'; rect: PixelCrop }
+  | { kind: 'cutout' | 'opacity'; value: number }
+  | { kind: 'replace'; pixels: ImagePixels };
 
 export interface ImageToolsSession {
   isCurrent(): boolean;
@@ -97,6 +99,8 @@ export function captureImageToolsSession(
   function preview(edit: ImageToolEdit): ImagePixels | null {
     if (!source || !isCurrent()) return null;
     switch (edit.kind) {
+      case 'replace':
+        return edit.pixels;
       case 'crop':
         return cropImagePixels(source, edit.rect);
       case 'cutout':

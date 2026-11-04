@@ -7460,10 +7460,16 @@ export function queueVisualInstall(
             .filter((visual) => !visualEdits.get(visual.id)?.remove)
             .map((visual) => {
               const edit = visualEdits.get(visual.id)
-              if (!edit?.anchor && !edit?.frameSize) return visual
+              if (!edit?.anchor && !edit?.frameSize && !edit?.image) return visual
               return {
                 ...visual,
                 ...(edit.anchor ? { anchor: edit.anchor } : {}),
+                ...(edit.image
+                  ? {
+                      mediaDataUrl: `data:image/png;base64,${edit.image.base64}`,
+                      mediaType: 'image/png',
+                    }
+                  : {}),
                 // A resized rotated shape carries its new true frame; the
                 // install's AABB re-anchoring must not rebuild the old one.
                 ...(edit.frameSize

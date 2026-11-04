@@ -201,11 +201,13 @@
   $effect(() => {
     if (!panel) return
     const opener = document.activeElement as HTMLElement | null
-    panel
-      .querySelector<HTMLElement>('[role="radio"][aria-checked="true"]')
-      ?.focus({ preventScroll: true })
+    untrack(() => {
+      panel
+        ?.querySelector<HTMLElement>('[role="radio"][aria-checked="true"]')
+        ?.focus({ preventScroll: true })
+    })
     return () => {
-      if (opener?.isConnected) opener.focus({ preventScroll: true })
+      if (opener?.isConnected) untrack(() => opener.focus({ preventScroll: true }))
     }
   })
 

@@ -3,6 +3,7 @@
 import type { zh } from './zh'
 
 export const id = {
+  appRemoveBackground: 'Hapus latar belakang',
   appDelimitedSaveTitle: 'Simpan sebagai {format}?',
   appDelimitedSaveBody:
     '{format} hanya menyimpan nilai pada lembar saat ini. Hasil rumus disimpan sebagai nilai; rumus, pemformatan, fitur lain, dan lembar lainnya akan hilang. Simpan sebagai .xlsx untuk mempertahankan fitur buku kerja.',

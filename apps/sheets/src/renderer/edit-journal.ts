@@ -770,11 +770,12 @@ export interface VisualEditEntry {
   readonly drawingIndex: number
   readonly remove?: true
   readonly anchor?: WorkbookVisualObject['anchor']
+  readonly image?: WorkbookVisualEdit['image']
   /// New xfrm ext in EMU (a rotated shape resized through its AABB).
   readonly frameSize?: { readonly width: number; readonly height: number }
 }
 
-/// Records a move/resize or removal of a visual that already lives in the
+/// Records a move/resize, picture replacement or removal of a visual already in the
 /// file. False when the visual carries no drawing locator (its part shape
 /// is one the sidecar could not pin down) — the caller shows a message.
 export function recordVisualEdit(
@@ -783,6 +784,7 @@ export function recordVisualEdit(
   changes: {
     remove?: true
     anchor?: WorkbookVisualObject['anchor']
+    image?: WorkbookVisualEdit['image']
     frameSize?: { width: number; height: number }
   },
 ): boolean {
@@ -792,6 +794,7 @@ export function recordVisualEdit(
   const remove = changes.remove ?? previous?.remove
   const anchor = changes.anchor ?? previous?.anchor
   const frameSize = changes.frameSize ?? previous?.frameSize
+  const image = changes.image ?? previous?.image
   journal.visualEdits.set(visual.id, {
     sheetId: visual.sheetId,
     drawingPath: visual.drawingPath,
@@ -799,6 +802,7 @@ export function recordVisualEdit(
     ...(remove ? { remove: true as const } : {}),
     ...(anchor ? { anchor } : {}),
     ...(frameSize ? { frameSize } : {}),
+    ...(image ? { image } : {}),
   })
   return true
 }
@@ -811,13 +815,18 @@ export function removeVisualAdd(journal: EditJournal, visualId: string): boolean
   return true
 }
 
-/// In-place edit (move/resize/retext) of a visual added this session; the
+/// In-place edit (move/resize/retext/replace picture) of a session visual; the
 /// save writes the updated object, so no separate edit record is needed.
 /// False when the id is not a session visual (file visuals are view-only).
 export function updateVisualAdd(
   journal: EditJournal,
   visualId: string,
-  changes: { anchor?: WorkbookVisualObject['anchor']; text?: string; fillColor?: string },
+  changes: {
+    anchor?: WorkbookVisualObject['anchor']
+    text?: string
+    fillColor?: string
+    imageDataUrl?: string
+  },
 ): boolean {
   const index = journal.visualAdds.findIndex((visual) => visual.id === visualId)
   const current = journal.visualAdds[index]
@@ -827,6 +836,9 @@ export function updateVisualAdd(
     ...(changes.anchor === undefined ? {} : { anchor: changes.anchor }),
     ...(changes.text === undefined ? {} : { text: changes.text }),
     ...(changes.fillColor === undefined ? {} : { fillColor: changes.fillColor }),
+    ...(changes.imageDataUrl === undefined
+      ? {}
+      : { mediaDataUrl: changes.imageDataUrl, mediaType: 'image/png' }),
   }
   return true
 }
@@ -848,6 +860,7 @@ export function toSaveVisualEdits(journal: EditJournal): WorkbookVisualEdit[] {
       ...(entry.remove ? { remove: true as const } : {}),
       ...(entry.anchor ? { anchor: entry.anchor } : {}),
       ...(entry.frameSize ? { frameSize: entry.frameSize } : {}),
+      ...(entry.image ? { image: entry.image } : {}),
     })
   }
   return edits

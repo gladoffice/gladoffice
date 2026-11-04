@@ -3,6 +3,7 @@
 import type { zh } from './zh'
 
 export const pl = {
+  appRemoveBackground: 'Usuń tło',
   appDelimitedSaveTitle: 'Zapisać jako {format}?',
   appDelimitedSaveBody:
     '{format} zachowuje tylko wartości bieżącego arkusza. Wyniki formuł zostaną zachowane jako wartości; formuły, formatowanie, inne funkcje i pozostałe arkusze zostaną utracone. Zapisz jako .xlsx, aby zachować funkcje skoroszytu.',

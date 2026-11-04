@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { removeBackground } from '@gladoffice/ui/cutout';
+import { removeBackground } from '@gladoffice/cutout/colour';
 import type { ImagePixels } from '@/engine/text/util/imagePixels';
 import type { Affine } from '@/engine/text/types';
 import { composeAffine } from '@/engine/text/model/affine';
@@ -78,11 +78,30 @@ export function opacityImagePixels(image: ImagePixels, opacity: number): ImagePi
 
 export function cutoutImagePixels(image: ImagePixels, tolerance: number): ImagePixels {
   checkImage(image);
-  const result = removeBackground(
-    { width: image.width, height: image.height, data: new Uint8ClampedArray(image.rgba) },
-    percentage(tolerance),
-  );
-  return { ...image, rgba: new Uint8Array(result.data.buffer) };
+  const pixels = {
+    width: image.width,
+    height: image.height,
+    data: new Uint8ClampedArray(image.rgba),
+  };
+  const value = percentage(tolerance);
+  const colors = new Set<string>();
+  for (const p of [
+    0,
+    image.width - 1,
+    (image.height - 1) * image.width,
+    image.width * image.height - 1,
+  ]) {
+    const color: [number, number, number] = [
+      image.rgba[p * 4],
+      image.rgba[p * 4 + 1],
+      image.rgba[p * 4 + 2],
+    ];
+    const key = color.join(',');
+    if (colors.has(key)) continue;
+    colors.add(key);
+    removeBackground(pixels, color, value);
+  }
+  return { ...image, rgba: new Uint8Array(pixels.data.buffer) };
 }
 
 /** Preserve anti-aliased dark ink and multiply its coverage by the existing alpha. */

@@ -9,6 +9,7 @@ import {
   TINY_PNG_BASE64,
 } from '../../../packages/docx-engine/tests/helpers/build-docx'
 import { nativeRetirementDocs } from './helpers/native-retirement-docs'
+import '../../../packages/cutout/src/RemoveBackgroundDialog.svelte'
 
 vi.mock('react', () => {
   throw new Error('Native picture launchers must not load React')
@@ -100,17 +101,26 @@ it.each(['shell', 'editor'] as const)(
     for (const key of ['ribbonCrop', 'ribbonRemoveBg'] as const) {
       expect(button(view.target, key).disabled).toBe(false)
       click(button(view.target, key))
-      const dialog = view.target.querySelector<HTMLElement>('.picture-dialog')
-      expect(dialog?.getAttribute('aria-label')).toBe(translate('en', key))
+      const dialog = await vi.waitFor(() => {
+        const modal =
+          key === 'ribbonCrop'
+            ? view.target.querySelector<HTMLElement>('.picture-dialog')
+            : document.querySelector<HTMLElement>('[data-remove-background]')
+        expect(modal).not.toBeNull()
+        return modal!
+      })
+      if (key === 'ribbonCrop') expect(dialog.getAttribute('aria-label')).toBe(translate('en', key))
+      else expect(dialog.querySelector('h2')?.textContent).toBe('Remove background')
       const cancel = button(dialog!, 'ribbonCancel')
       const restoreFocus = vi.spyOn(editor.view, 'focus')
       cancel.focus()
       click(cancel)
       // Native contenteditable focus can collapse NodeSelection in WebKit.
       // The editor view must restore its model selection before modal disposal.
-      expect(restoreFocus).toHaveBeenCalledExactlyOnceWith()
+      await vi.waitFor(() => expect(restoreFocus).toHaveBeenCalledExactlyOnceWith())
       restoreFocus.mockRestore()
       expect(view.target.querySelector('.picture-dialog')).toBeNull()
+      expect(document.querySelector('[data-remove-background]')).toBeNull()
       expect(document.activeElement).toBe(editor.view.dom)
       expect(editor.state.doc).toBe(savedDocument)
       expect(editor.state.selection.eq(savedSelection)).toBe(true)

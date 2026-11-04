@@ -2,12 +2,13 @@
 
 # Docs picture dialogs in Svelte
 
-Crop and Remove Background render in Svelte through temporary React mount adapters.
-The existing native Image/canvas pipeline and edge-sampled cutout algorithm remain.
-Image processing never sends network requests. Existing Docs translation keys supply
-all labels and update while a dialog is open. Shared Dialog provides focus trapping,
-Escape, outside dismissal and return focus. Chrome colors use theme tokens; exported
-pixels never depend on the theme.
+Crop renders in the native Svelte UI using the existing Image/canvas pipeline and
+Docs translation keys. Remove Background uses the shared `@gladoffice/cutout` dialog,
+its methods and its dictionaries ([editors.md](editors.md), Remove Background); the
+Docs-only cutout dialog is retired. Both launchers use the same captured picture
+target and undoable replacement. The shared dialog loads its model and runtime from
+our origin on first use. Chrome colors use theme tokens; exported pixels never
+depend on the theme.
 
 Crop preserves eight drag handles and movement within the image; a mouse, a finger
 or a pen drags them (pointer events). Its preview fits
@@ -15,8 +16,7 @@ the viewport without enlarging the source; even images smaller than the minimum
 16-pixel crop handle spacing remain bounded. Enter applies only within this dialog,
 excluding composition and Cancel. Cropping uses source-resolution coordinates and
 preserves JPEG output at quality 0.92; other inputs output PNG. Remove Background
-samples the original border, previews at at most 520 pixels, and recomputes at full
-resolution when applied. Slider updates are coalesced with requestAnimationFrame.
+previews and applies its transparent PNG at the shared dialog's resolution.
 
 The host captures the active image editor, node selection and document at opening.
 Replacement rechecks the captured state and current permissions before and after
@@ -33,8 +33,9 @@ the owning editor view before removing the modal, preserving its NodeSelection
 and Picture Format context in browsers whose native contenteditable focus would
 otherwise place a body caret. Passive disposal or an invalid target does not
 request that editor-view focus. Loading and canvas failures are visible and cannot apply stale
-pixels. The host passes canEdit, documentKey and canApply guards and a returnFocus
-element; the exported adapters retain the legacy three required props.
+pixels. Crop receives canEdit, documentKey and canApply guards and a returnFocus
+element. Remove Background receives the captured source, a live language getter and
+an AbortSignal; its result goes through that same captured target.
 
 Acceptance tests:
 
@@ -43,9 +44,9 @@ Acceptance tests:
 - `Svelte Crop scopes Enter, traps focus and restores the opener on cancellation`
 - `Svelte picture dialogs translate live across all 21 languages`
 - `Svelte picture dialogs reject stale sources, documents and permissions`
-- `Svelte Cutout previews and applies the same border colors at full resolution`
-- `Svelte Cutout cancels deferred processing and preview frames`
-- `Svelte Cutout leaves Processing when its apply cannot run`
+- `Docs Picture tab removes the background through the shared dialog and undo restores the picture`
+- `Docs picture right-click removes the background through the shared dialog and undo restores the picture`
+- `Docs cancels background removal when its document closes`
 - `Svelte Crop drags its handles with touch and pen as well as a mouse`
 - `Svelte picture dialogs show load and processing errors without applying`
 - `picture replacement preserves image identity and is one undoable operation`
