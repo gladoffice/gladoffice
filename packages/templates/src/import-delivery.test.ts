@@ -136,7 +136,20 @@ describe('delivery labels (packages A to E, G, N and O)', () => {
       'N01',
       'O01',
     ])
-    expect(groups.map((g) => g.series)).toEqual(['', 'A', 'A', 'B', 'C', 'C', 'D', 'E', 'E', 'G', 'N', 'O'])
+    expect(groups.map((g) => g.series)).toEqual([
+      '',
+      'A',
+      'A',
+      'B',
+      'C',
+      'C',
+      'D',
+      'E',
+      'E',
+      'G',
+      'N',
+      'O',
+    ])
     expect(groups[1].parts).toHaveLength(1)
     expect(groups[1].note).toMatch(/合并说明/)
     expect(['E01', 'D01', 'C01', 'B01', 'A02', '019', 'A01'].sort(compareLabels)).toEqual([
@@ -159,9 +172,9 @@ describe('delivery labels (packages A to E, G, N and O)', () => {
         'O01',
       ),
     ).toBe(true)
-    expect(
-      summaryNamesDelivery({ delivery: 'O01-O20-consolidated', series: 'O' }, 'O01'),
-    ).toBe(false)
+    expect(summaryNamesDelivery({ delivery: 'O01-O20-consolidated', series: 'O' }, 'O01')).toBe(
+      false,
+    )
     expect(parseLabel('O01')).toEqual({ label: 'O01', series: 'O', seq: 1 })
     expect(summaryNamesDelivery({ delivery: 'A02', series: 'A' }, 'A01')).toBe(false)
     expect(summaryNamesDelivery({ delivery: 'A01', series: 'B' }, 'A01')).toBe(false)
