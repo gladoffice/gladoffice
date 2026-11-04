@@ -63,6 +63,13 @@ describe('search in any language (real catalog)', () => {
     ])
       tagged(q, 'wedding')
   })
+  it('the search concept breakdancing finds the dancesport-and-breaking template', () => {
+    for (const q of ['breakdancing', 'breaking', '霹雳舞'])
+      expect(
+        top(q).some((m) => m.id === 'website-vireluma-dance-trails-g34125'),
+        q,
+      ).toBe(true)
+  })
   it("a template's subject is found from every UI language", () => {
     // one subject word per UI language (zh-TW typed in Traditional characters)
     for (const q of [
