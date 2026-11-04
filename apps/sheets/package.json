@@ -19,6 +19,7 @@
     "@fluentui/react-icons": "^2.0.333",
     "@gladoffice/agent-core": "*",
     "@gladoffice/ai-web": "*",
+    "@gladoffice/cutout": "*",
     "@gladoffice/docs": "*",
     "@gladoffice/docx-engine": "*",
     "@gladoffice/fonts": "*",

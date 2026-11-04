@@ -94,6 +94,7 @@
       "version": "0.1.0",
       "dependencies": {
         "@gladoffice/ai-web": "*",
+        "@gladoffice/cutout": "*",
         "@gladoffice/docs-core": "*",
         "@gladoffice/fonts": "*",
         "@gladoffice/markdown-docx": "*",
@@ -179,6 +180,7 @@
       "dependencies": {
         "@embedpdf/pdfium": "^2.15.1",
         "@gladoffice/ai-web": "*",
+        "@gladoffice/cutout": "*",
         "@gladoffice/fonts": "*",
         "@gladoffice/i18n": "*",
         "@gladoffice/pdf-text": "*",
@@ -224,6 +226,7 @@
         "@fluentui/react-icons": "^2.0.333",
         "@gladoffice/agent-core": "*",
         "@gladoffice/ai-web": "*",
+        "@gladoffice/cutout": "*",
         "@gladoffice/docs": "*",
         "@gladoffice/docx-engine": "*",
         "@gladoffice/fonts": "*",

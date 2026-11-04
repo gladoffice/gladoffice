@@ -132,6 +132,8 @@ const config: KnipConfig = {
         'src/worker.ts',
         // the build's file plugin, imported by apps/web/vite.config.ts
         'files.ts',
+        // canvas stand-ins, imported by relative path by the Docs, PDF and Sheets tests
+        'tests/canvas.ts',
       ],
     },
     'packages/cli': {
