@@ -389,7 +389,7 @@
       <!-- search + filters -->
       <div class="mt-4 flex flex-wrap items-center gap-2">
         <div
-          class="flex min-w-60 flex-1 items-center gap-2 rounded-xl border border-ink-200 px-3 focus-within:border-brand-400"
+          class="flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-ink-200 px-3 focus-within:border-brand-400"
         >
           <svg
             viewBox="0 0 24 24"
@@ -405,7 +405,7 @@
             value={query}
             oninput={(event) => set({ query: event.currentTarget.value })}
             placeholder={t('Search by name, tag or style')}
-            class="w-full bg-transparent py-2.5 text-sm outline-none placeholder:text-ink-400"
+            class="min-w-0 w-full bg-transparent py-2.5 text-sm outline-none placeholder:text-ink-400"
           />
           {#if query}
             <button

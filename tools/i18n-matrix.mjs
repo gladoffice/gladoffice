@@ -5,7 +5,7 @@
  *
  * Opens Home, the command palette, About, AI settings, the About page and every editor
  * (with its toolbar or ribbon and one main dialog) in each interface language, on a desktop
- * (1280×800) and a phone (390×844), in Chromium against a running build, and reports:
+ * (1280×800) and phones (390×844, 320×640), in Chromium against a running build, and reports:
  *
  *   clipped     text cut off by its own box or a clipping parent
  *   spills      text running out of its control (overflow visible)
@@ -21,7 +21,7 @@
  * <out>/shots/<lang>/<viewport>-<screen>.jpg.
  *
  *   node tools/i18n-matrix.mjs --url http://127.0.0.1:4240 --out <dir>
- *        [--langs en,ar] [--viewports desktop,phone] [--screens home,docs] [--jobs 3]
+ *        [--langs en,ar] [--viewports desktop,phone,phone320] [--screens home,docs] [--jobs 3]
  *
  * English always runs first: its visible strings are the reference for untranslated text.
  * Exit code 0; the report is the result.
@@ -44,6 +44,7 @@ const RTL = new Set(['ar', 'he'])
 const VIEWPORTS = {
   desktop: { width: 1280, height: 800 },
   phone: { width: 390, height: 844, isMobile: true, hasTouch: true, deviceScaleFactor: 2 },
+  phone320: { width: 320, height: 640, isMobile: true, hasTouch: true, deviceScaleFactor: 2 },
 }
 
 const args = Object.fromEntries(
@@ -973,7 +974,7 @@ body{background:var(--bg);color:var(--fg);font:14px/1.4 system-ui,sans-serif;mar
 table{border-collapse:collapse;margin:8px 0 24px}td,th{border:1px solid var(--line);padding:3px 8px;text-align:left;vertical-align:top}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
 figure{margin:0;border:1px solid var(--line);padding:8px}img{width:100%;height:auto;display:block}
-figure.phone img{max-width:180px}small{color:var(--muted)}.err{color:var(--err)}ul{margin:4px 0;padding-left:18px;max-height:220px;overflow:auto}
+figure.phone img,figure.phone320 img{max-width:180px}small{color:var(--muted)}.err{color:var(--err)}ul{margin:4px 0;padding-left:18px;max-height:220px;overflow:auto}
 </style></head><body><h1>Language layout matrix</h1><p>${esc(report.date)} · ${esc(report.url)} · ${report.results.length} screens in ${report.seconds}s.
 Types: ${types.join(', ')} (tools/i18n-matrix.mjs).</p><table>${head}${rows}</table>
 <h2>Translation issues (${report.translation.length})</h2><table><tr><th>Lang</th><th>Problem</th><th>Key</th><th>Text</th><th>Screens</th></tr>${tr}</table>

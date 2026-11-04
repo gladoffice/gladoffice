@@ -123,14 +123,14 @@
           <h2 id={headingId} class="text-xl font-bold text-ink-950">{title}</h2>
           {@render titleTools?.()}
         </div>
-        <div class="flex min-w-0 items-center gap-4">
+        <div class="strip-tools flex min-w-0 items-center gap-4">
           {@render headingTools?.()}
           {#if onSeeAll}
             <a
               href={galleryHref()}
               data-see-all
               onclick={(event) => follow(event, onSeeAll)}
-              class="inline-flex shrink-0 cursor-pointer items-center gap-1.5 text-sm font-semibold text-brand-600 hover:text-brand-700"
+              class="inline-flex max-w-full shrink-0 cursor-pointer items-center gap-1.5 text-sm font-semibold text-brand-600 hover:text-brand-700"
             >
               {total !== undefined && styles !== undefined
                 ? t(
@@ -185,3 +185,11 @@
     </section>
   </div>
 {/if}
+
+<style>
+  @media (max-width: 340px) {
+    .strip-tools {
+      flex-wrap: wrap;
+    }
+  }
+</style>
