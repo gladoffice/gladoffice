@@ -181,6 +181,20 @@ export function chartToSvg(
  * or bubble data.
  */
 export function chartRepresentable(m: ChartModel): boolean {
+  // Preserve authored data/styles the editable model cannot hold via the SVG picture path.
+  if (
+    m.series.some(
+      (s) =>
+        s.linearTrendline ||
+        (s.markerSizePt && s.markerSizePt !== 6) ||
+        s.markerSymbol !== m.series[0]?.markerSymbol ||
+        s.xValues?.some((v, i) => v !== m.series[0]?.xValues?.[i]),
+    )
+  )
+    return false
+  if (m.holePct && (m.holePct !== 50 || m.series.length > 1)) return false
+  if (m.dataLabelCatName || m.dataLabelSeparator !== undefined || m.valAxis2?.numFmt) return false
+  if (m.valAxis?.max !== undefined) return false
   if (!['bar', 'line', 'area', 'pie', 'scatter', 'radar'].includes(m.kind)) return false
   if (m.ofPie || m.area3D || m.stock || m.sunburst || m.categoryGroups?.length) return false
   // 3-D: clustered columns or bars, or a pie

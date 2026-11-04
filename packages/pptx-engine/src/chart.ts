@@ -85,6 +85,10 @@ export interface ChartSeries {
   marker?: boolean
   /** The explicit <c:marker><c:symbol> value (circle, square, diamond, none …) */
   markerSymbol?: string
+  markerSizePt?: number
+  markerColor?: string
+  noLine?: boolean
+  linearTrendline?: { color?: string; widthPt?: number; dash?: string }
   /** Explicit per-point colors <c:dPt> (common for pies; render layer palette otherwise) */
   pointColors?: Array<string | undefined>
   /** Per-point picture/gradient/pattern fills <c:dPt><c:spPr> (bars painted with a bitmap) */
@@ -229,6 +233,8 @@ export interface ChartModel {
   dataLabelNoValue?: boolean
   /** Data-label number format (c:dLbls/c:numFmt formatCode, else the value axis's; omitted for "General") */
   dataLabelFmt?: string
+  /** c:dLbls/c:separator; absent uses the default comma and space. */
+  dataLabelSeparator?: string
   /** Data-label text size (pt) / bold from c:dLbls/c:txPr */
   dataLabelPt?: number
   dataLabelBold?: boolean
@@ -486,6 +492,19 @@ export function parseChartXml(
         if (labs.some((v) => v)) s.pointLabels = labs
       }
       const serLn = ser['c:spPr']?.['a:ln']
+      if (serLn && 'a:noFill' in serLn) s.noLine = true
+      const marker = ser['c:marker']
+      if (marker?.['c:size']) s.markerSizePt = Number(marker['c:size']['@_val'])
+      s.markerColor = resolveColorNode(marker?.['c:spPr']?.['a:solidFill'], theme)
+      const trend = ser['c:trendline']
+      if (trend?.['c:trendlineType']?.['@_val'] === 'linear') {
+        const ln = trend['c:spPr']?.['a:ln']
+        s.linearTrendline = {
+          color: resolveColorNode(ln?.['a:solidFill'], theme),
+          widthPt: ln?.['@_w'] ? Number(ln['@_w']) / 12700 : undefined,
+          dash: ln?.['a:prstDash']?.['@_val'],
+        }
+      }
       const serDash = serLn?.['a:prstDash']?.['@_val']
       if (typeof serDash === 'string' && serDash !== 'solid') s.dash = serDash
       const serLnW = parseInt(serLn?.['@_w'], 10)
@@ -1028,6 +1047,10 @@ export function parseChartXml(
   if (fontFamily) model.fontFamily = fontFamily
   const found = dLblResults.find((r) => r.on)
   if (found) {
+    const separator = dLblOwners.find((o) => o?.['c:dLbls']?.['c:separator'] != null)?.['c:dLbls'][
+      'c:separator'
+    ]
+    if (separator != null) model.dataLabelSeparator = String(separator)
     model.dataLabels = true
     if (found.pct) model.dataLabelsPct = true
     if (found.valPct) model.dataLabelsValPct = true

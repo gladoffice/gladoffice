@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Editable charts (docs/spec/editors.md, Charts).
-import { describe, expect, it } from 'vitest'
+import { readFileSync } from 'node:fs'
+import { unzipSync, strFromU8 } from 'fflate'
+import { beforeAll, describe, expect, it } from 'vitest'
 import {
   applyChartStyle,
   createChart,
@@ -8,12 +10,133 @@ import {
   sampleChart,
   type ChartElement,
 } from '@gladoffice/artboard/model'
-import { openPptx, parseChartExXml } from '@gladoffice/pptx-engine'
+import { openPptx, parseChartExXml, parseChartXml } from '@gladoffice/pptx-engine'
 import { buildChartNode, HeuristicMetrics } from '@gladoffice/pptx-render'
 import { chartSvg } from '../src/chart-svg'
 import { validatePptx, xmllintAvailable } from '../../../tools/ooxml-validate/validate-pptx.mjs'
 import { exportPptx, importPptx } from '../src/index'
 import { chartModel, chartRepresentable, chartToSvg } from '../src/chart'
+
+describe('Office chart fidelity', () => {
+  const bytes = new Uint8Array(
+    readFileSync(new URL('../../../fixtures/slides/05-charts.pptx', import.meta.url)),
+  )
+  const parts = unzipSync(bytes)
+  let imported: Awaited<ReturnType<typeof importPptx>>
+  beforeAll(async () => {
+    imported = await importPptx(bytes)
+  })
+  const xml = (i: number) => strFromU8(parts[`ppt/charts/chart${i}.xml`]!)
+  const model = (i: number) => parseChartXml(xml(i))!
+  const svg = (page: number, title: string) => {
+    const el = imported.doc.pages[page]!.elements.find((e) =>
+      e.type === 'chart'
+        ? e.chart.title === title
+        : e.type === 'image' &&
+          Buffer.from(e.src.split(',')[1]!, 'base64').toString().includes(title),
+    )!
+    expect(el, title).toBeDefined()
+    if (el.type === 'chart')
+      return chartToSvg(el.chart, el.width, el.height, new HeuristicMetrics())
+    if (el.type === 'image') return Buffer.from(el.src.split(',')[1]!, 'base64').toString()
+    throw new Error('Expected chart or chart picture')
+  }
+  const node = (i: number) =>
+    buildChartNode(
+      'c',
+      'c',
+      model(i),
+      {
+        x: 0,
+        y: 0,
+        w: 900,
+        h: 600,
+        centerX: 450,
+        centerY: 300,
+        rotationDeg: 0,
+        flipH: false,
+        flipV: false,
+      },
+      { widthPx: 900, heightPx: 600, scale: 1.5 },
+      new HeuristicMetrics(),
+    )!
+
+  it('Office scatter keeps each series x values, markers and linear trendline', () => {
+    const s = svg(3, 'Route length vs. time')
+    expect(s).toContain('>150</text>')
+    expect(s.match(/<circle /g)).toHaveLength(8)
+    expect(s.match(/<polygon /g)).toHaveLength(7)
+    expect(s).toContain('r="8"') // c:size=8 pt at the Slides scale
+    expect(s).toContain('#0B7A75')
+    expect(s).toContain('#E07A1F')
+    const n = node(7)
+    expect(n.polylines).toHaveLength(1) // noFill series; only the trendline connects points
+    expect(n.polylines[0]!.dash).toBeDefined()
+    const [x1, y1, x2, y2] = n.polylines[0]!.points
+    const urban = n.markers.slice(0, 8)
+    // Least-squares endpoints for Office's (12,31)..(45,92) data.
+    expect(x1).toBeCloseTo(urban[0]!.x)
+    expect(x2).toBeCloseTo(urban[7]!.x)
+    const rural = n.markers.slice(8)
+    // Rural points use 35..110 km, independently of the urban 12..45 km cache.
+    const x = (v: number) => urban[0]!.x + ((v - 12) * (urban[7]!.x - urban[0]!.x)) / 33
+    expect(rural[0]!.x).toBeCloseTo(x(35))
+    expect(rural[6]!.x).toBeCloseTo(x(110))
+    const y = (v: number) => urban[0]!.y + ((v - 31) * (urban[7]!.y - urban[0]!.y)) / 61
+    expect(y1).toBeCloseTo(y(31.150494222469717))
+    expect(y2).toBeCloseTo(y(93.82430739245441))
+  })
+
+  it('Office doughnut keeps two rings and a 45 percent hole', () => {
+    expect(svg(2, 'Fleet mix: 2025 (inner) and 2026 (outer)').match(/<path d="M/g)).toHaveLength(6)
+    const wedges = node(6).wedges!
+    expect(wedges).toHaveLength(6)
+    expect(wedges[0]!.innerR / wedges[3]!.outerR).toBeCloseTo(0.45)
+    expect(wedges[0]!.outerR).toBeCloseTo(wedges[3]!.innerR)
+    ;[43.2, 72, 244.8, 86.4, 93.6, 180].forEach((angle, i) =>
+      expect(wedges[i]!.sweepDeg).toBeCloseTo(angle),
+    )
+  })
+
+  it('Office pie labels keep categories, percent format and the authored separator', () => {
+    expect(svg(2, 'Revenue by sector')).toContain('Retail, 38%')
+    const m = parseChartXml(
+      xml(5).replace('<c:dLblPos', '<c:separator>; </c:separator><c:dLblPos'),
+    )!
+    const n = buildChartNode(
+      'c',
+      'c',
+      m,
+      node(5).box,
+      { widthPx: 900, heightPx: 600, scale: 1.5 },
+      new HeuristicMetrics(),
+    )!
+    expect(chartSvg(n)).toContain('Retail; 38%')
+  })
+
+  it('Office combo keeps the secondary percent axis', () => {
+    expect(model(8).valAxis2).toMatchObject({ numFmt: '0"%"', max: 12 })
+    expect(svg(3, 'Revenue (columns) and margin (line, right axis)')).toContain('>12%</text>')
+    expect(node(8).labels.some((l) => l.text === '12%')).toBe(true)
+    const m = model(8)
+    m.valAxis2 = { ...m.valAxis2, max: 0.12, numFmt: '0%' }
+    m.series[1]!.values = m.series[1]!.values.map((v) => v! / 100)
+    const n = buildChartNode(
+      'c',
+      'c',
+      m,
+      node(8).box,
+      { widthPx: 900, heightPx: 600, scale: 1.5 },
+      new HeuristicMetrics(),
+    )!
+    expect(chartSvg(n)).toContain('>12%</text>')
+  })
+
+  it('Office line markers and fixed column maximum survive import', () => {
+    expect(svg(1, 'Monthly volume (k parcels), 2026 to date')).toContain('<circle ')
+    expect(svg(0, 'Parcels per region (thousands)')).toContain('>2,000</text>')
+  })
+})
 
 describe('a chart element draws through the PowerPoint chart layout', () => {
   it('a column chart has its bars, labels, legend and gridlines', () => {

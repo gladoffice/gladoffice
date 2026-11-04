@@ -520,7 +520,7 @@ export interface ChartRenderNode extends RenderNodeBase {
     dash?: number[]
   }>
   /** Data-point markers (circles) */
-  markers: Array<{ x: number; y: number; r: number; color: string }>
+  markers: Array<{ x: number; y: number; r: number; color: string; symbol?: string }>
   /** Legend swatches */
   swatches: Array<{ x: number; y: number; w: number; h: number; color: string }>
   /** Freeform filled paths (SVG data), painter's order — pseudo-3D pie rims / bar extrusion faces */
