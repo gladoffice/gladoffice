@@ -111,7 +111,7 @@ export interface PrintWorksheet {
 interface PrintTextStyle {
   readonly bl?: number
   readonly it?: number
-  readonly ul?: { s?: number } | null
+  readonly ul?: { s?: number; t?: number } | null
   readonly st?: { s?: number } | null
   readonly fs?: number
   readonly ff?: string | null
@@ -122,6 +122,7 @@ interface PrintTextStyle {
 
 /// The ICellData fields the layout reads: a rich-text cell's document.
 interface PrintCellData {
+  readonly custom?: { accountingUnderline?: unknown } | null
   readonly p?: {
     readonly body?: {
       readonly dataStream?: string
@@ -134,7 +135,7 @@ interface PrintCellData {
 interface PrintCellStyle {
   readonly bl?: number
   readonly it?: number
-  readonly ul?: { s?: number } | null
+  readonly ul?: { s?: number; t?: number } | null
   readonly st?: { s?: number } | null
   readonly fs?: number
   readonly ff?: string | null
@@ -302,13 +303,17 @@ export function buildSheetPrintPayload(
             (style?.fs ?? DEFAULT_FONT_SIZE_PT) * LINE_HEIGHT_FACTOR + CELL_VERTICAL_PADDING_PT,
           )
         }
-        const content = cellContentHtml(text, range.getCellData())
+        const data = range.getCellData()
+        const kind = style?.ul?.s === 1 && data?.custom?.accountingUnderline
+        const content = kind
+          ? `<span style="display:block;border-bottom:${kind === 'doubleAccounting' ? '3px double' : '1px solid'} currentColor">${cellContentHtml(text, data)}</span>`
+          : cellContentHtml(text, data)
         const align = horizontalAlign(style, rawValue)
         // Excel runs unwrapped text on into empty neighbours; numbers show in their cell
         const runsOn = text !== '' && !anchor && style?.tb !== WRAP && typeof rawValue !== 'number'
         const freeLeftPt = runsOn && align !== 'left' ? freeWidthPt(row, column, -1) : 0
         const freeRightPt = runsOn && align !== 'right' ? freeWidthPt(row, column, 1) : 0
-        const css = cellCss(style, align, gridlines)
+        const css = cellCss(kind ? { ...style, ul: null } : style, align, gridlines)
         if (freeLeftPt > 0 || freeRightPt > 0) {
           cells.push(
             `<td${span} style="${css};position:relative;overflow:visible">` +
@@ -741,6 +746,7 @@ function textCss(style: PrintTextStyle | PrintCellStyle | null | undefined): str
     style?.st?.s === 1 ? 'line-through' : '',
   ].filter(Boolean)
   if (decorations.length > 0) rules.push(`text-decoration:${decorations.join(' ')}`)
+  if (style?.ul?.s === 1 && style.ul.t === 10) rules.push('text-decoration-style:double')
   if (style?.fs) rules.push(`font-size:${round(style.fs)}pt`)
   // a font name comes straight from styles.xml; anything outside the whitelist could
   // close the style attribute and inject markup into the exported page

@@ -2,6 +2,21 @@
 // Modified by GladOffice.
 use super::*;
 
+#[test]
+fn differential_fonts_keep_baselines_and_accounting_underline_variants() {
+    for underline in ["double", "singleAccounting", "doubleAccounting"] {
+        let xml = format!(
+            r#"<dxf><font><vertAlign val="subscript"/><u val="{underline}"/></font></dxf>"#
+        );
+        let doc = Document::parse(&xml).unwrap();
+        let style = parse_dxf(doc.root_element(), &ColorContext::default());
+        let wire = serde_json::to_value(&style).unwrap();
+        assert_eq!(wire["vertAlign"], "subscript");
+        assert_eq!(wire["underlineStyle"], underline);
+        assert!(style.underline);
+    }
+}
+
 fn row_kinds(pivot_fields: &str, row_fields: &str, row_items: &str) -> String {
     let xml = format!(
         r#"<pivotTableDefinition xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" name="P" cacheId="1"><location ref="A1:D11" firstHeaderRow="1" firstDataRow="2" firstDataCol="1"/><pivotFields>{pivot_fields}</pivotFields><rowFields>{row_fields}</rowFields><rowItems>{row_items}</rowItems></pivotTableDefinition>"#

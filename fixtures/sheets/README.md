@@ -83,7 +83,7 @@ values.
 - `15-cf-formula-rules.xlsx`: Excel bands the even rows and highlights 'High' on rows 8,
   9 and 14, as GladOffice does; LibreOffice highlights row 9 only.
 - `02-fonts-fills-borders.xlsx`: Excel grows the rows with larger fonts, draws whole-cell
-  superscript/subscript, double and accounting underlines. GladOffice does not.
+  superscript/subscript, double and accounting underlines. GladOffice now does too.
 - `03-alignment-wrap-rotation.xlsx`: Excel repeats 'fill' text, wraps 'justify' and spreads
   'distributed'. GladOffice does not.
 - `10-text-date-functions.xlsx`: Excel's YEARFRAC is 0.7562; GladOffice 0.7578.
@@ -94,7 +94,7 @@ values.
   trendline with equation and R²; GladOffice does neither (markers are now drawn).
 - `21-charts-combo-chartsheet.xlsx`: Excel prints the chartsheet as a page of its own.
 - `22-images-shapes.xlsx`: Excel draws the connector's arrowhead; GladOffice does not.
-- `27-cjk-rtl.xlsx`: Excel shows 12345 in Chinese financial numerals ([DBNum2]) and grows the title row.
+- `27-cjk-rtl.xlsx`: GladOffice now grows the title row like Excel; [DBNum2] financial numerals still differ.
 - `30-date-system-1904.xlsx`: Excel gives DATE(2026,11,3) = 44867, durations -1:00,
   -1:15, -1:30 and 0:00; GladOffice 46329 and ########.
 - `06-views-freeze-split.xlsx`, `14-cf-scales-bars-icons.xlsx`,

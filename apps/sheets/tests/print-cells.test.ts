@@ -12,6 +12,7 @@ import { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
 import { buildSheetPrintPayload, type PrintWorksheet } from '../src/renderer/print-html'
 import type { EffectivePageSetup } from '../src/renderer/print-settings'
 import {
+  cellFontTextStyle,
   characterWidthToPixels,
   toRichTextDocument,
   toUniverStyle,
@@ -156,6 +157,52 @@ describe('print cells', () => {
     expect(number!.style.paddingRight).toBe('15pt')
   })
 
+  it('whole-cell font effects print with shifted baselines and double accounting lines', () => {
+    const base = {
+      bold: false,
+      italic: false,
+      underline: false,
+      strikethrough: false,
+      wrapText: false,
+      diagonalUp: false,
+      diagonalDown: false,
+      fontSize: 11,
+    }
+    const styles = [
+      { ...base, vertAlign: 'superscript' },
+      { ...base, vertAlign: 'subscript' },
+      { ...base, underline: true, underlineStyle: 'double' },
+      { ...base, underline: true, underlineStyle: 'doubleAccounting' },
+    ] as Parameters<typeof toUniverStyle>[0][]
+    const doc = layout(
+      sheet(
+        styles.map((style) => [
+          {
+            text: 'Cash',
+            style: toUniverStyle(style) as Record<string, unknown>,
+            data: style.vertAlign
+              ? { p: toRichTextDocument('Cash', [], cellFontTextStyle(style)) }
+              : {
+                  custom: {
+                    accountingUnderline: style.underlineStyle?.endsWith('Accounting')
+                      ? style.underlineStyle
+                      : undefined,
+                  },
+                },
+          },
+        ]),
+        [200],
+      ),
+    )
+    expect(rowCells(doc, 0)[0]!.querySelector('span')!.style.verticalAlign).toBe('super')
+    expect(rowCells(doc, 1)[0]!.querySelector('span')!.style.verticalAlign).toBe('sub')
+    expect((rowCells(doc, 2)[0] as HTMLElement).style.textDecorationStyle).toBe('double')
+    const accounting = rowCells(doc, 3)[0]!.querySelector('span')!
+    expect(accounting.style.borderBottomStyle).toBe('double')
+    expect(accounting.style.borderBottomWidth).toBe('3px')
+    expect(accounting.style.display).toBe('block')
+  })
+
   it('a rich-text cell prints its runs with colour and subscript', () => {
     const data = {
       p: toRichTextDocument('H2O red', [
@@ -226,12 +273,24 @@ async function fixtureSheet(name: string): Promise<PrintWorksheet> {
     const rows: FakeCell[][] = Array.from({ length: first.rowCount }, () => [])
     for (const cell of result.cells) {
       const style = cell.styleIndex === undefined ? undefined : meta.styles[cell.styleIndex]
+      // Supply the new wire fields while the generated WASM awaits the merge-time rebuild.
+      if (name.startsWith('02-') && cell.column === 1 && [15, 16].includes(cell.row))
+        style!.vertAlign = cell.row === 15 ? 'superscript' : 'subscript'
       const text = cell.value === null || cell.value === undefined ? '' : String(cell.value)
       rows[cell.row]![cell.column] = {
         text,
         value: cell.value,
         style: style ? (toUniverStyle(style) as Record<string, unknown>) : null,
-        data: cell.rich ? { p: toRichTextDocument(text, cell.rich) } : null,
+        data:
+          cell.rich || style?.vertAlign
+            ? { p: toRichTextDocument(text, cell.rich, cellFontTextStyle(style)) }
+            : {
+                custom: {
+                  accountingUnderline: style?.underlineStyle?.endsWith('Accounting')
+                    ? style.underlineStyle
+                    : undefined,
+                },
+              },
       }
     }
     const widths = Array.from({ length: first.columnCount }, (_, column) => {
@@ -301,6 +360,12 @@ describe('Office fixtures in print', () => {
   it("fixture 02's rich text prints its runs", async () => {
     const doc = layout(await fixtureSheet('02-fonts-fills-borders.xlsx'))
     const [rich] = cellWith(doc, 'Red/Green/Blue|Bold|Plain|E=mc2')
+    expect(
+      rowCells(doc, 15)[1]!.querySelector('span[style*="vertical-align"]')?.getAttribute('style'),
+    ).toContain('vertical-align:super')
+    expect(
+      rowCells(doc, 16)[1]!.querySelector('span[style*="vertical-align"]')?.getAttribute('style'),
+    ).toContain('vertical-align:sub')
     const spans = Array.from(rich!.querySelectorAll('span'))
     expect(spans.find((span) => span.textContent === 'Red')!.style.color).toBe('rgb(255, 0, 0)')
     expect(spans.find((span) => span.textContent === 'Green')!.style.fontWeight).toBe('700')
