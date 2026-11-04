@@ -8,7 +8,8 @@
  * after Univer adds it; dropdowns, input messages and edit-time rejection
  * are untouched.
  */
-import { InterceptorEffectEnum } from '@univerjs/core'
+import { DataValidationRenderMode, InterceptorEffectEnum, isEmptyCell } from '@univerjs/core'
+import { SheetDataValidationModel } from '@univerjs/sheets-data-validation'
 import type { ICellDataForSheetInterceptor, Nullable } from '@univerjs/core'
 import {
   INTERCEPTOR_POINT,
@@ -34,13 +35,23 @@ export function stripInvalidDataMarker(
 export function installInvalidDataMarkerSuppression(runtime: UniverRuntime): {
   dispose(): void
 } {
-  return runtime.univer
-    .__getInjector()
-    .get(SheetInterceptorService)
-    .intercept(INTERCEPTOR_POINT.CELL_CONTENT, {
-      // Just below the data-validation interceptor so this sees its marker.
-      priority: InterceptCellContentPriority.DATA_VALIDATION - 1,
-      effect: InterceptorEffectEnum.Style,
-      handler: (cell, _position, next) => next(stripInvalidDataMarker(cell)),
-    })
+  const injector = runtime.univer.__getInjector()
+  return injector.get(SheetInterceptorService).intercept(INTERCEPTOR_POINT.CELL_CONTENT, {
+    // Just below the data-validation interceptor so this sees its marker.
+    priority: InterceptCellContentPriority.DATA_VALIDATION - 1,
+    effect: InterceptorEffectEnum.Style,
+    handler: (cell, position, next) => {
+      // Univer blocks overflow at every list cell, even an empty text-mode
+      // cell. Excel lets text spill through these (fixture 16, A6 into B6).
+      if (cell?.coverable === false && isEmptyCell(cell)) {
+        const rule = injector
+          .get(SheetDataValidationModel)
+          .getRuleByLocation(position.unitId, position.subUnitId, position.row, position.col)
+        if (rule?.type === 'list' && rule.renderMode === DataValidationRenderMode.TEXT) {
+          cell = { ...cell, coverable: true }
+        }
+      }
+      return next(stripInvalidDataMarker(cell))
+    },
+  })
 }

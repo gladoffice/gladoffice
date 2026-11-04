@@ -6,13 +6,32 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { JSDOM } from 'jsdom'
-import { afterAll, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { XlsxWorkerClient } from '@gladoffice/xlsx-wasm'
+import {
+  ConfigService,
+  ContextService,
+  DataValidationRenderMode,
+  InterceptorEffectEnum,
+  LocaleService,
+  Styles,
+  Worksheet,
+  WrapStrategy,
+  type ICellData,
+  type Injector,
+} from '@univerjs/core'
+import { Font, FontCache, SpreadsheetSkeleton } from '@univerjs/engine-render'
+import { INTERCEPTOR_POINT, SheetInterceptorService } from '@univerjs/sheets'
+import { installLongTextRender } from '../src/renderer/long-text-render'
+import { installInvalidDataMarkerSuppression } from '../src/renderer/data-validation-marker'
+import { parityWorkbook } from './parity-workbook'
 
 import { buildSheetPrintPayload, type PrintWorksheet } from '../src/renderer/print-html'
 import type { EffectivePageSetup } from '../src/renderer/print-settings'
 import {
   characterWidthToPixels,
+  patchWorksheetRangeInner,
+  toUniverDvRule,
   toRichTextDocument,
   toUniverStyle,
 } from '../src/renderer/univer-sync'
@@ -192,19 +211,20 @@ describe('print cells', () => {
 })
 
 const FIXTURES = path.join(__dirname, '../../../fixtures/sheets')
+beforeAll(measureGridText)
 const client = new XlsxWorkerClient({ workerFactory: nodeWorker, timeoutMs: 60_000 })
 afterAll(() => client.dispose())
 
-interface EngineCell {
-  row: number
-  column: number
-  value: unknown
-  styleIndex?: number
-  rich?: Parameters<typeof toRichTextDocument>[1]
-}
+type EngineCell = Parameters<typeof patchWorksheetRangeInner>[3][number]
 
 /** The first sheet of a fixture as the engine opens it, as the print layout reads it. */
-async function fixtureSheet(name: string): Promise<PrintWorksheet> {
+async function fixtureSheet(name: string): Promise<
+  PrintWorksheet & {
+    grid: Worksheet
+    skeleton: SpreadsheetSkeleton
+    validations: ReturnType<typeof toUniverDvRule>[]
+  }
+> {
   const bytes = new Uint8Array(fs.readFileSync(path.join(FIXTURES, name)))
   const raw = await client.open<Record<string, unknown>>(bytes, name, 'en')
   const meta: WorkbookFile = await workbookMetadata(raw, { id: name, name, bytes })
@@ -213,6 +233,7 @@ async function fixtureSheet(name: string): Promise<PrintWorksheet> {
     const result = await client.readRange<{
       cells: EngineCell[]
       rows: { row: number; height?: number }[]
+      dataValidations: Parameters<typeof toUniverDvRule>[0][]
     }>({
       sessionId: meta.sessionId,
       sheetId: first.id,
@@ -223,6 +244,30 @@ async function fixtureSheet(name: string): Promise<PrintWorksheet> {
         endColumn: first.columnCount - 1,
       },
     })
+    let matrix: ICellData[][] = []
+    patchWorksheetRangeInner(
+      {
+        getRange: () => ({
+          setValues: (values: ICellData[][]) => {
+            matrix = values
+          },
+        }),
+        getSheet: () => ({ getMergedCell: () => null, getColumnWidth: () => 220 }),
+      } as never,
+      undefined,
+      {
+        startRow: 0,
+        endRow: first.rowCount - 1,
+        startColumn: 0,
+        endColumn: first.columnCount - 1,
+      },
+      result.cells,
+      meta.styles,
+      [],
+      [],
+      null,
+      false,
+    )
     const rows: FakeCell[][] = Array.from({ length: first.rowCount }, () => [])
     for (const cell of result.cells) {
       const style = cell.styleIndex === undefined ? undefined : meta.styles[cell.styleIndex]
@@ -231,7 +276,7 @@ async function fixtureSheet(name: string): Promise<PrintWorksheet> {
         text,
         value: cell.value,
         style: style ? (toUniverStyle(style) as Record<string, unknown>) : null,
-        data: cell.rich ? { p: toRichTextDocument(text, cell.rich) } : null,
+        data: matrix[cell.row]?.[cell.column] as Record<string, unknown>,
       }
     }
     const widths = Array.from({ length: first.columnCount }, (_, column) => {
@@ -243,10 +288,40 @@ async function fixtureSheet(name: string): Promise<PrintWorksheet> {
     const heights: number[] = []
     for (const row of result.rows) if (row.height) heights[row.row] = (row.height * 4) / 3
     const defaultHeight = ((first.defaultRowHeight ?? 15) * 4) / 3
-    return sheet(
-      rows,
-      widths,
-      Array.from({ length: first.rowCount }, (_, row) => heights[row] ?? defaultHeight),
+    const styles = new Styles()
+    const grid = new Worksheet(
+      'wb',
+      {
+        id: 's1',
+        name: 'S1',
+        rowCount: first.rowCount,
+        columnCount: first.columnCount,
+        columnData: Object.fromEntries(widths.map((w, column) => [column, { w }])),
+        cellData: Object.fromEntries(
+          matrix.map((row, r) => [r, Object.fromEntries(row.map((c, i) => [i, c]))]),
+        ),
+      },
+      styles,
+    )
+    const skeleton = new SpreadsheetSkeleton(
+      grid,
+      styles,
+      new LocaleService(),
+      new ContextService(),
+      new ConfigService(),
+      undefined as unknown as Injector,
+    )
+    return Object.assign(
+      sheet(
+        rows,
+        widths,
+        Array.from({ length: first.rowCount }, (_, row) => heights[row] ?? defaultHeight),
+      ),
+      {
+        grid,
+        skeleton,
+        validations: result.dataValidations.map((rule, i) => toUniverDvRule(rule, `dv-${i}`, meta)),
+      },
     )
   } finally {
     await client.close(meta.sessionId)
@@ -311,4 +386,146 @@ describe('Office fixtures in print', () => {
     )
     expect(subscripts.map((span) => span.textContent)).toEqual(['2', '4', '2', '4', '2'])
   }, 60_000)
+})
+
+// Deterministic metrics avoid depending on the machine's installed fonts.
+function measureGridText() {
+  ;(FontCache as unknown as { _context: unknown })._context = {
+    font: '',
+    textBaseline: 'alphabetic',
+    measureText: (text: string) => ({
+      width: [...text].reduce((w, ch) => w + ('xo'.includes(ch) ? 7.5 : 5.3), 0),
+      fontBoundingBoxAscent: 12,
+      fontBoundingBoxDescent: 3,
+      actualBoundingBoxAscent: 12,
+      actualBoundingBoxDescent: 3,
+    }),
+  }
+}
+
+function gridFont(
+  worksheet: Awaited<ReturnType<typeof fixtureSheet>>,
+  row: number,
+  column: number,
+) {
+  const cell = worksheet.grid.getCell(row, column)!
+  const style = worksheet.skeleton.getStyles().getStyleByCell(cell)
+  const skeleton = worksheet.skeleton as any
+  skeleton._setFontStylesCache(row, column, cell, style)
+  return skeleton.stylesCache.fontMatrix.getValue(row, column)
+}
+
+describe('Excel display fixtures', () => {
+  it('fixture 03 fill repeats across the grid cell and follows column resizing', async () => {
+    measureGridText()
+    installLongTextRender()
+    const worksheet = await fixtureSheet('03-alignment-wrap-rotation.xlsx')
+    const cache = gridFont(worksheet, 4, 1)
+    const drawn: string[] = []
+    const ctx = { save() {}, restore() {}, fillText: (text: string) => drawn.push(text) }
+    const paint = (width: number) =>
+      (Font.prototype as any)._renderText.call(
+        {},
+        ctx,
+        4,
+        1,
+        {
+          startX: 0,
+          endX: width,
+          startY: 0,
+          endY: 40,
+          fontCache: cache,
+        },
+        worksheet.skeleton.overflowCache,
+      )
+    // Excel's PDF shows 14 complete copies of xo in B5, no partial copy.
+    paint(worksheet.getColumnWidth(1))
+    expect(drawn.pop()).toBe('xo'.repeat(14))
+    paint(115)
+    expect(drawn.pop()).toBe('xo'.repeat(7))
+    expect(cache.cellData.v).toBe('xo')
+    expect(cache.wrapStrategy).toBe(WrapStrategy.CLIP)
+    expect(worksheet.skeleton.overflowCache.getValue(4, 1)).toBeUndefined()
+  })
+
+  it('fixture 03 justify wraps and justifies the grid text without wrapText', async () => {
+    measureGridText()
+    const worksheet = await fixtureSheet('03-alignment-wrap-rotation.xlsx')
+    const cache = gridFont(worksheet, 5, 1)
+    expect(cache.wrapStrategy).toBe(WrapStrategy.WRAP)
+    const skeleton = cache.documentSkeleton
+    expect(skeleton).toBeDefined()
+    // The document paint path lays out at the current cell width.
+    skeleton.getViewModel().getDataModel().updateDocumentDataPageSize(worksheet.getColumnWidth(1))
+    skeleton.calculate()
+    const lines = skeleton.getSkeletonData().pages[0].sections[0].columns[0].lines
+    const text = (line: any) =>
+      line.divides
+        .flatMap((d: any) => d.glyphGroup.map((g: any) => g.content))
+        .join('')
+        .trim()
+    expect(lines.map(text)).toEqual([
+      'Justified text spreads across the cell',
+      'width when it wraps onto more lines',
+    ])
+    const first = lines[0].divides[0]
+    expect(first.glyphGroupWidth).toBeCloseTo(first.width)
+    const last = lines[1].divides[0]
+    expect(last.glyphGroupWidth).toBeLessThan(last.width)
+  })
+
+  it('fixture 03 fill and justify print as in Excel', async () => {
+    measureGridText()
+    const doc = layout(await fixtureSheet('03-alignment-wrap-rotation.xlsx'))
+    expect(rowCells(doc, 4)[1]!.textContent).toBe('xo'.repeat(14))
+    expect(rowCells(doc, 4)[1]!.style.paddingLeft).toBe('1.5pt')
+    expect(rowCells(doc, 4)[1]!.style.paddingRight).toBe('1.5pt')
+    const justified = rowCells(doc, 5)[1]!
+    expect(justified.style.textAlign).toBe('justify')
+    expect(justified.style.whiteSpace).toBe('pre-wrap')
+    expect(runOn(justified)).toBeNull()
+  })
+
+  it('fixture 16 A6 overflows across empty list-validation cells in the grid and print', async () => {
+    measureGridText()
+    const worksheet = await fixtureSheet('16-data-validation.xlsx')
+    const book = parityWorkbook({}, true, { validation: true })
+    try {
+      const api = book.runtime.univerAPI
+      const sheet = api.getActiveWorkbook()!.getActiveSheet()!
+      const rule = worksheet.validations.find((rule) => rule?.formula1 === '=ProductList')!
+      expect(rule.type).toBe('list')
+      const validation = api.newDataValidation().requireValueInList(['Laptop', 'Dock']).build()
+      validation.rule = { ...validation.rule, ...rule }
+      expect(validation.rule.renderMode).toBe(DataValidationRenderMode.TEXT)
+      sheet.getRange('B2:B50').setDataValidation(validation)
+      const installed = installInvalidDataMarkerSuppression(book.runtime)
+      const service = book.runtime.univer.__getInjector().get(SheetInterceptorService)
+      const intercept = service.fetchThroughInterceptors(
+        INTERCEPTOR_POINT.CELL_CONTENT,
+        InterceptorEffectEnum.Style,
+      )
+      const raw = worksheet.grid.getCellRaw(5, 1)
+      expect(raw?.v).toBeFalsy()
+      // The validation render controller sets coverable:false even on B6,
+      // which has no <c> in this fixture.
+      const rendered = intercept({ coverable: false }, {
+        unitId: 'parity-workbook',
+        subUnitId: 'sheet-1',
+        row: 5,
+        col: 1,
+        rawData: raw,
+        workbook: (book.workbook as any)._workbook,
+        worksheet: worksheet.grid,
+      } as never)
+      worksheet.grid.getCellMatrix().setValue(5, 1, rendered!)
+      const cache = gridFont(worksheet, 5, 0)
+      expect(worksheet.skeleton.overflowCache.getValue(5, 0)?.endColumn).toBeGreaterThan(0)
+      expect(cache.cellData.v).toContain('before validation).')
+      expect(runOn(rowCells(layout(worksheet), 5)[0])?.right).toBeGreaterThan(0)
+      installed.dispose()
+    } finally {
+      book.dispose()
+    }
+  })
 })

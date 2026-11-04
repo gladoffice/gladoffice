@@ -4767,8 +4767,9 @@ export function patchWorksheetRangeInner(
                     cellFontTextStyle(effectiveStyle),
                   ),
                 }
-              : typeof displayValue === 'string' && multiline
-                ? // Bare `v` renders only the first line; the doc model keeps all.
+              : typeof displayValue === 'string' &&
+                  (multiline || style?.horizontalAlignment === 'justify')
+                ? // The document path keeps manual lines and supports justification.
                   { p: toRichTextDocument(displayValue, [], cellFontTextStyle(effectiveStyle)) }
                 : typeof displayValue === 'string' && displayValue !== ''
                   ? { v: displayValue, t: CellValueType.STRING }
@@ -4798,8 +4799,15 @@ export function patchWorksheetRangeInner(
               },
             }
           : {}),
-        ...(shrinks && typeof displayValue === 'number'
-          ? { custom: { [SHRINK_TO_FIT_KEY]: true } }
+        ...(style?.horizontalAlignment === 'fill' || (shrinks && typeof displayValue === 'number')
+          ? {
+              custom: {
+                ...(shrinks && typeof displayValue === 'number'
+                  ? { [SHRINK_TO_FIT_KEY]: true }
+                  : {}),
+                ...(style?.horizontalAlignment === 'fill' ? { horizontalAlignment: 'fill' } : {}),
+              },
+            }
           : {}),
       }
       // Only cells with their own xf override row/col defaults.
@@ -7173,9 +7181,12 @@ export function toUniverStyle(style: WorkbookCellStyle): IStyleData {
     // so it must not wrap: Excel renders a wrapText+centerContinuous title on
     // one line across the run, not folded inside the anchor cell (prod ref).
     tb:
-      style.wrapText && style.horizontalAlignment !== 'centerContinuous'
-        ? WrapStrategy.WRAP
-        : WrapStrategy.OVERFLOW,
+      style.horizontalAlignment === 'fill'
+        ? WrapStrategy.CLIP
+        : (style.wrapText || style.horizontalAlignment === 'justify') &&
+            style.horizontalAlignment !== 'centerContinuous'
+          ? WrapStrategy.WRAP
+          : WrapStrategy.OVERFLOW,
     ...(style.fontColor ? { cl: { rgb: style.fontColor } } : {}),
     // Like tb above: an explicit xf without a fill must BLOCK a filled
     // column/row style at compose time — Univer merges styles by key, so a
@@ -7240,6 +7251,7 @@ export function mapBorderStyle(style: string): BorderStyleTypes {
 }
 
 function mapHorizontalAlignment(value: string | undefined): HorizontalAlign | undefined {
+  if (value === 'fill') return HorizontalAlign.LEFT
   if (value === 'left') return HorizontalAlign.LEFT
   if (value === 'center') return HorizontalAlign.CENTER
   // The center-across-selection box is widened by center-continuous.ts.

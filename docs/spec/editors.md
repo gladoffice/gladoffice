@@ -728,6 +728,16 @@ passes the strict metadata check`.
       (one step is `INDENT_STEP_PX`, as on screen). A rich-text cell prints its runs
       with their colour, weight, slant, size, family, underline, strike-through and
       superscript or subscript.
+    - Horizontal `fill` repeats complete copies of the displayed text within the cell;
+      horizontal `justify` wraps even without `wrapText` and justifies all but the last
+      line. Empty list-validation cells permit neighbouring text to overflow, as Excel
+      2024 shows in fixtures 03 and 16. Horizontal `distributed` is out of scope
+      (owner decision, 2026-11-04).
+      Acceptance (unit, `apps/sheets/tests/print-cells.test.ts`):
+      `fixture 03 fill repeats across the grid cell and follows column resizing`,
+      `fixture 03 justify wraps and justifies the grid text without wrapText`,
+      `fixture 03 fill and justify print as in Excel`,
+      `fixture 16 A6 overflows across empty list-validation cells in the grid and print`.
     - Insert › Screenshot asks the browser for a screen, window or tab
       (`getDisplayMedia`), takes one frame and inserts it as a picture at the active
       cell, through the same path as Insert › Pictures. Closing the browser's picker

@@ -85,10 +85,12 @@ values.
 - `02-fonts-fills-borders.xlsx`: Excel grows the rows with larger fonts, draws whole-cell
   superscript/subscript, double and accounting underlines. GladOffice does not.
 - `03-alignment-wrap-rotation.xlsx`: Excel repeats 'fill' text, wraps 'justify' and spreads
-  'distributed'. GladOffice does not.
+  'distributed'. GladOffice now repeats fill and wraps/justifies justify; distributed
+  remains unsupported (out of scope, owner decision 2026-11-04).
 - `10-text-date-functions.xlsx`: Excel's YEARFRAC is 0.7562; GladOffice 0.7578.
 - `13-cf-cell-rules.xlsx`: Excel applies both aboveAverage rules; GladOffice none.
-- `16-data-validation.xlsx`: Excel lets the A6 note overflow into B6; GladOffice clips it.
+- `16-data-validation.xlsx`: Excel lets the A6 note overflow into B6; GladOffice now
+  does too (empty list-validation cells no longer block overflow, 2026-11-04).
 - `19-charts-column-bar.xlsx`: Excel draws the highlighted December bar red; GladOffice blue.
 - `20-charts-line-pie-scatter.xlsx`: Excel smooths the Online line and draws the scatter
   trendline with equation and R²; GladOffice does neither (markers are now drawn).

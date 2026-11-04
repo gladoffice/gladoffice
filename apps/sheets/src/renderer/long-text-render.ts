@@ -19,6 +19,7 @@ import {
   type ITextRun,
 } from '@univerjs/core'
 import {
+  DEFAULT_PADDING_DATA,
   DocumentSkeleton,
   DocumentViewModel,
   Font,
@@ -65,11 +66,23 @@ export function visibleSlice(
 }
 
 interface FontCacheLike {
-  cellData?: { v?: unknown; p?: unknown; t?: number } | null
+  cellData?: {
+    v?: unknown
+    p?: unknown
+    t?: number
+    custom?: Record<string, unknown> | null
+  } | null
+  style?: IStyleData
   fontString?: string
   wrapStrategy?: number
   vertexAngle?: number
   horizontalAlign?: number
+}
+
+/** Excel fill alignment repeats complete copies, leaving the stored value intact. */
+export function repeatCellText(text: string, font: string, width: number): string {
+  const measured = FontCache.getMeasureText(text, font).width
+  return measured > 0 ? text.repeat(Math.max(1, Math.floor(width / measured))) : text
 }
 
 interface RenderFontCtxLike {
@@ -321,9 +334,10 @@ export function installLongTextRender(): void {
   ) {
     const cache = renderFontCtx?.fontCache
     const value = cache?.cellData?.v
+    const fill = cache?.cellData?.custom?.horizontalAlignment === 'fill'
     if (
       typeof value !== 'string' ||
-      value.length <= LONG_TEXT_MIN_CHARS ||
+      (!fill && value.length <= LONG_TEXT_MIN_CHARS) ||
       cache?.cellData?.p ||
       cache?.wrapStrategy === WrapStrategy.WRAP ||
       (cache?.vertexAngle ?? 0) !== 0 ||
@@ -333,12 +347,16 @@ export function installLongTextRender(): void {
     }
     // The overflow pass already measured this exact string, so this is a cache hit.
     const measured = FontCache.getMeasureText(value, cache.fontString)
-    const slice = visibleSlice(
-      value,
-      measured.width,
-      clipWidth(renderFontCtx),
-      cache.horizontalAlign,
-    )
+    const padding = cache.style?.pd ?? DEFAULT_PADDING_DATA
+    const slice = fill
+      ? repeatCellText(
+          value,
+          cache.fontString,
+          clipWidth(renderFontCtx) -
+            (padding.l ?? DEFAULT_PADDING_DATA.l) -
+            (padding.r ?? DEFAULT_PADDING_DATA.r),
+        )
+      : visibleSlice(value, measured.width, clipWidth(renderFontCtx), cache.horizontalAlign)
     if (slice === value) return orig.call(this, ctx, row, col, renderFontCtx, overflowCache)
     renderFontCtx.fontCache = { ...cache, cellData: { ...cache.cellData, v: slice } }
     try {

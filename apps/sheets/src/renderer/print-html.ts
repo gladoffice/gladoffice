@@ -5,7 +5,8 @@
 /// sheet's effective page setup (print areas, repeated title rows, gridlines,
 /// headings, header/footer). The main process turns the HTML into a PDF.
 
-import { BorderStyleTypes } from '@univerjs/core'
+import { BorderStyleTypes, type IStyleData } from '@univerjs/core'
+import { getFontStyleString } from '@univerjs/engine-render'
 import { htmlLang, type Lang } from '@gladoffice/i18n'
 import { columnIndex, columnLabel } from '@gladoffice/xlsx-gateway/domain/cell-address'
 
@@ -20,6 +21,7 @@ import {
 import type { EffectivePageSetup, HeaderFooterPair, PrintMargins } from './print-settings'
 import type { PrintVisual, PrintVisualSnapshot } from './print-visuals'
 import { getLang, t } from './i18n/locale'
+import { repeatCellText } from './long-text-render'
 
 class PrintError extends Error {}
 
@@ -122,6 +124,7 @@ interface PrintTextStyle {
 
 /// The ICellData fields the layout reads: a rich-text cell's document.
 interface PrintCellData {
+  readonly custom?: Record<string, unknown> | null
   readonly p?: {
     readonly body?: {
       readonly dataStream?: string
@@ -302,13 +305,26 @@ export function buildSheetPrintPayload(
             (style?.fs ?? DEFAULT_FONT_SIZE_PT) * LINE_HEIGHT_FACTOR + CELL_VERTICAL_PADDING_PT,
           )
         }
-        const content = cellContentHtml(text, range.getCellData())
+        const data = range.getCellData()
+        const fill = data?.custom?.horizontalAlignment === 'fill'
+        const content = cellContentHtml(
+          fill
+            ? repeatCellText(
+                text,
+                getFontStyleString(style as IStyleData | null).fontString,
+                (columnWidthsPt[column - area.startColumn] ?? 0) / 0.75 - 4,
+              )
+            : text,
+          data,
+        )
         const align = horizontalAlign(style, rawValue)
         // Excel runs unwrapped text on into empty neighbours; numbers show in their cell
-        const runsOn = text !== '' && !anchor && style?.tb !== WRAP && typeof rawValue !== 'number'
+        const runsOn =
+          text !== '' && !anchor && !fill && style?.tb !== WRAP && typeof rawValue !== 'number'
         const freeLeftPt = runsOn && align !== 'left' ? freeWidthPt(row, column, -1) : 0
         const freeRightPt = runsOn && align !== 'right' ? freeWidthPt(row, column, 1) : 0
-        const css = cellCss(style, align, gridlines)
+        const css =
+          cellCss(style, align, gridlines) + (fill ? ';padding:1pt 1.5pt' : '')
         if (freeLeftPt > 0 || freeRightPt > 0) {
           cells.push(
             `<td${span} style="${css};position:relative;overflow:visible">` +
@@ -819,7 +835,7 @@ function runOnHtml(
 function cellCss(style: PrintCellStyle | null, align: Align, gridlines: boolean): string {
   const rules = textCss(style)
   if (style?.bg?.rgb) rules.push(`background:${cssColor(style.bg.rgb)}`)
-  rules.push(`text-align:${align}`)
+  rules.push(`text-align:${style?.ht === 4 ? 'justify' : align}`)
   rules.push(paddingCss(style, align))
   if (style?.vt === 1) rules.push('vertical-align:top')
   else if (style?.vt === 2) rules.push('vertical-align:middle')
