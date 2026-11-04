@@ -51,6 +51,8 @@ bundled Poppins and Nanum Gothic subsets, `hasCalibratedAlias` in
 that mapping. Chains that drop the literal name (the scaled Noto Naskh and Noto Sans
 Arabic aliases) do not draw the GladOffice face either. The open notice about missing
 fonts leaves GladOffice fonts out: they are always available.
+Missing device and calibrated families, including document defaults, remain in the
+notice. It shows at most three names, followed by an ellipsis when more are missing.
 
 The existing boolean underline toggle is preserved. The baseline has no
 underline-style menu or Font-dialog launcher, so this block adds neither.
