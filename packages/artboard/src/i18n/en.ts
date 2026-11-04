@@ -5,6 +5,12 @@
  * must translate exactly these keys (`satisfies Record<MessageKey, string>`).
  * Placeholders are `{name}`; translations keep them unchanged.
  */
+/** New labels await the separate interface translation step. */
+export const englishOnly = {
+  'Website folder (.zip)': 'Website folder (.zip)',
+  'Single HTML file': 'Single HTML file',
+} as const
+
 export const en = {
   'Copy prompt': 'Copy prompt',
   // ── animation

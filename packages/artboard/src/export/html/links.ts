@@ -10,6 +10,7 @@
  * listens in the capture phase and stops the event, so a deck does not also turn the slide.
  */
 function artboardLinks(): void {
+  const root = document.currentScript?.closest('[data-html-page]') ?? document
   const go = (e: Event) => {
     const t = e.target as HTMLElement | null
     const own = t && t.closest ? t.closest('[data-href]') : null
@@ -28,8 +29,8 @@ function artboardLinks(): void {
     a.click()
     a.remove()
   }
-  document.addEventListener('click', go, true)
-  document.addEventListener('keydown', go, true)
+  root.addEventListener('click', go, true)
+  root.addEventListener('keydown', go, true)
 }
 
 /** the link runtime's source, for pages whose markup has a link around links */
@@ -42,7 +43,7 @@ export const linksNeeded = (markup: string) => markup.includes('data-href=')
  * Esc closes an open collapsed-nav menu (docs/spec/auto-layout.md, Nav) and gives the focus
  * back to its button; the menu itself needs no script.
  */
-export const MENU_SOURCE = `document.addEventListener('keydown',function(e){if(e.key!=='Escape')return;var m=document.querySelectorAll('details.al-menu[open],details.r-menu[open]');for(var i=0;i<m.length;i++){var d=m[i],f=d.contains(document.activeElement);d.open=false;if(f)d.querySelector('summary').focus()}});`
+export const MENU_SOURCE = `(document.currentScript?.closest('[data-html-page]')||document).addEventListener('keydown',function(e){if(e.key!=='Escape')return;var m=(e.currentTarget).querySelectorAll('details.al-menu[open],details.r-menu[open]');for(var i=0;i<m.length;i++){var d=m[i],f=d.contains(document.activeElement);d.open=false;if(f)d.querySelector('summary').focus()}});`
 
 /** markup with a collapsed-nav menu */
 export const menuNeeded = (markup: string) => /class="(al|r)-menu"/.test(markup)

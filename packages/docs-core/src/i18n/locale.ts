@@ -1,13 +1,18 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { createI18n, type Lang, type Params } from '@gladoffice/i18n'
+import { createI18n, format, platformShortcuts, type Lang, type Params } from '@gladoffice/i18n'
 import { strings } from './strings'
+import { englishOnly } from './app/en'
 import { AI_LANG_DIRECTIVES } from '../ai/lang-directive'
 
 /** translator over the whole docs string table; the React and Svelte layers bind it to their live language */
-export const translate = createI18n(strings)
+const translated = createI18n(strings)
+export const translate = (lang: Lang, key: StringKey, params?: Params): string =>
+  key in englishOnly
+    ? format(platformShortcuts(englishOnly[key as keyof typeof englishOnly], lang), params, lang)
+    : translated(lang, key as keyof typeof strings.zh, params)
 
-export type StringKey = keyof typeof strings.zh
+export type StringKey = keyof typeof strings.zh | keyof typeof englishOnly
 export type TFunc = (key: StringKey, params?: Params) => string
 
 // mirror for non-React modules (pagination, editor extensions, AI tools …);

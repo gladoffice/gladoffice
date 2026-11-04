@@ -11,7 +11,7 @@ it('HTML export keeps charts before their first render', async () => {
   expect(chartRendererLoaded()).toBe(false)
   const doc = createDocument({ width: 1920, height: 1080 })
   doc.pages[0]!.elements = [createChart()]
-  const blob = await exportHtml(doc)
+  const blob = await exportHtml(doc, undefined, { format: 'folder' })
   const zip = unzipSync(new Uint8Array(await blob.arrayBuffer()))
   const holder = document.createElement('div')
   holder.innerHTML = strFromU8(zip['index.html']!)

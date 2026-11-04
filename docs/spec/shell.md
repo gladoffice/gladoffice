@@ -1736,15 +1736,21 @@ Editor wrappers supply commands only. Only the trigger's background colours vary
 The shared component owns the font, size, padding, radius, border, text colour,
 hover/active/focus effects, transitions, opening and closing motion, positioning,
 menu width, item height, separators, checked items and keyboard behaviour. No editor
-overrides these styles. Menu command lists may differ; there are currently no nested
-File menus, and any future submenu must be implemented in this shared component.
+overrides these styles. Menu command lists may differ. File menus and submenus are
+implemented in this shared component. Docs' File › Export
+submenu contains the two HTML formats; PDF and page-image exports keep their File entries
+([docs-export-lifecycle.md](docs-export-lifecycle.md)). Opening with a click or the
+directional arrow focuses the first enabled export; the opposite arrow or Escape
+returns to Export, and choosing a format closes both menus. Acceptance:
+`Docs File Export submenu supports keyboard entry, return and format selection`
+(`apps/docs/tests/svelte-file-menu.test.ts`).
 
 The menu opens in the browser top layer, above the ribbon, formula bar, grid and
 panels, outside ancestor clipping and stacking contexts. It aligns to the trigger's
 inline start with a 4 px gap and stays inside the viewport, scrolling when needed.
 These rules apply at desktop, tablet and phone widths, in both themes and directions.
 Enter, Space or ArrowDown opens at the first enabled item; ArrowUp opens at the last.
-Up/Down wrap past disabled items; Home/End select the first/last enabled item. Escape
+Up/Down wrap past disabled items; Home/End select the first/last enabled item. Escape in the main menu
 closes and returns focus to File; Tab closes and continues normal focus traversal;
 outside presses, window blur and shell chrome presses close it. Selecting an item
 closes before dispatching its command. As in the Docs reference, the trigger is plain

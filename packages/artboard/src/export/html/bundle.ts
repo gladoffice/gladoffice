@@ -422,6 +422,8 @@ export async function inlineBlobImages(doc: ArtboardDocument): Promise<ArtboardD
 }
 
 interface HtmlExportOptions {
+  /** websites/apps default to a folder; designs/slides to one HTML file */
+  format?: 'folder' | 'single'
   /** hears the families the export does not carry (docs/spec/fonts.md, Exports) */
   onMissingFonts?: (families: string[]) => void
   /** the interface language (a BCP 47 tag), when the text cannot tell its own */
@@ -474,8 +476,8 @@ export async function exportHtmlFiles(
 }
 
 /**
- * The HTML export as a zip file. `onMissingFonts` hears the families it does not carry
- * (docs/spec/fonts.md, Exports), for the export notice.
+ * The HTML export as a website folder or one self-contained file. `onMissingFonts`
+ * hears the families it does not carry (docs/spec/fonts.md, Exports), for the export notice.
  */
 export async function exportHtml(
   doc: ArtboardDocument,
@@ -483,8 +485,54 @@ export async function exportHtml(
   options: HtmlExportOptions = {},
 ): Promise<Blob> {
   const files = await exportHtmlFiles(doc, kind, options)
+  if ((options.format ?? (kind === 'site' || kind === 'app' ? 'folder' : 'single')) === 'single') {
+    const { singleHtmlFile } = await import('./present')
+    return new Blob([singleHtmlFile(files, htmlPageFiles(doc, kind))], { type: 'text/html' })
+  }
   const entries: Record<string, Uint8Array> = {}
-  for (const [path, data] of files) entries[path] = typeof data === 'string' ? strToU8(data) : data
+  for (const [path, data] of folderHtmlFiles(files))
+    entries[path] = typeof data === 'string' ? strToU8(data) : data
   const zip = zipSync(entries, { level: 6 })
   return new Blob([zip as BlobPart], { type: 'application/zip' })
+}
+
+/** External styles and scripts for the downloadable website folder. */
+export function folderHtmlFiles(
+  source: Map<string, string | Uint8Array>,
+): Map<string, string | Uint8Array> {
+  const files = new Map(source)
+  const common = new Set<string>()
+  const scripts: string[] = []
+  const cssUrls = (css: string) =>
+    css.replace(/url\((["']?)(assets\/[^)'"\s]+)\1\)/g, 'url($1../$2$1)')
+  for (const [path, value] of source) {
+    if (!path.endsWith('.html') || typeof value !== 'string') continue
+    const doc = new DOMParser().parseFromString(value, 'text/html')
+    const styles = [...doc.querySelectorAll('style')]
+    common.add(cssUrls(styles.shift()?.textContent ?? ''))
+    const css = `css/${path.replace(/\.html$/, '.css')}`
+    files.set(css, styles.map((style) => cssUrls(style.textContent ?? '')).join('\n'))
+    for (const style of doc.querySelectorAll('style')) style.remove()
+    for (const href of ['css/site.css', css]) {
+      const link = doc.createElement('link')
+      link.rel = 'stylesheet'
+      link.href = href
+      doc.head.appendChild(link)
+    }
+    for (const script of doc.querySelectorAll('script:not([src])')) {
+      const text = script.textContent ?? ''
+      let index = scripts.indexOf(text)
+      if (index < 0) index = scripts.push(text) - 1
+      script.textContent = ''
+      script.setAttribute('src', 'js/site.js')
+      script.setAttribute('data-script', String(index))
+    }
+    files.set(path, `<!doctype html>\n${doc.documentElement.outerHTML}`)
+  }
+  files.set('css/site.css', [...common].join('\n'))
+  files.set(
+    'js/site.js',
+    `switch(document.currentScript.dataset.script){\n${scripts.map((script, i) => `case '${i}':(function(){\n${script}\n})();break;`).join('\n')}\n}`,
+  )
+  return files
 }

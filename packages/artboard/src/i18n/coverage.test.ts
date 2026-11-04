@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url'
 import { FONT_PICKER_STRINGS } from '@gladoffice/fonts'
 import { LANGS } from '@gladoffice/i18n'
 import { describe, expect, it } from 'vitest'
-import { en } from './en'
+import { en, englishOnly } from './en'
 
 /**
  * The English dictionary defines the key set. Every literal passed to t() must be in it,
@@ -78,13 +78,17 @@ describe('i18n coverage', () => {
   })
 
   it('every t() string is an English key', () => {
-    const missing = [...keys].filter(([k]) => !(k in en)).map(([k, f]) => `${k}  (${f})`)
+    const missing = [...keys]
+      .filter(([k]) => !(k in en) && !(k in englishOnly))
+      .map(([k, f]) => `${k}  (${f})`)
     expect(missing).toEqual([])
   })
 
   it('every English key is still used', () => {
     const all = literals()
-    expect(enKeys.filter((k) => !keys.has(k) && !all.has(k))).toEqual([])
+    expect(
+      [...enKeys, ...Object.keys(englishOnly)].filter((k) => !keys.has(k) && !all.has(k)),
+    ).toEqual([])
   })
 
   it('no label is glued together from two translations', () => {
@@ -114,7 +118,7 @@ describe('i18n coverage', () => {
   })
 
   it('the English dictionary maps every key to itself', () => {
-    expect(Object.entries(en).filter(([k, v]) => k !== v)).toEqual([])
+    expect(Object.entries({ ...en, ...englishOnly }).filter(([k, v]) => k !== v)).toEqual([])
   })
 
   for (const lang of LANGS.filter((l) => l !== 'en')) {

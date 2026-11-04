@@ -74,6 +74,10 @@
   /** what the failure's Copy error details reports (docs/spec/quality.md, Bug reports) */
   let failureError: unknown
   let kind = $state<DocKind>(resolveKind(editor.doc))
+  let htmlFormat = $state<'folder' | 'single' | null>(null)
+  const htmlChoice = $derived(
+    htmlFormat ?? (kind === 'site' || kind === 'app' ? 'folder' : 'single'),
+  )
 
   const doc = $derived(editor.doc)
   const multiPage = $derived(doc.pages.length > 1)
@@ -85,6 +89,20 @@
     ui.dialog = null
   }
   const config = getEditorConfig()
+  config.storage
+    ?.get<'folder' | 'single' | null>('gladoffice-html-format', null)
+    .then((value) => {
+      if (htmlFormat === null) htmlFormat = value
+    })
+    .catch((error) => errorToast(t('Export failed: {error}', { error: String(error) }), error))
+
+  const pickHtmlFormat = (value: 'folder' | 'single') => {
+    htmlFormat = value
+    failure = null
+    config.storage
+      ?.set('gladoffice-html-format', value)
+      .catch((error) => errorToast(t('Export failed: {error}', { error: String(error) }), error))
+  }
   /** decks and designs play as video; websites and apps do not */
   const moving = $derived(resolveKind(doc) === 'deck' || resolveKind(doc) === 'design')
   const shown = $derived(
@@ -259,21 +277,24 @@
         if (saved && skipped)
           toast(t('{count} elements could not be exported to PowerPoint', { count: skipped }))
       } else if (format === 'html') {
+        const output = htmlChoice
+        const selectedKind = kind
         // export code loads on demand
         const { exportHtml } = await import('../../export/html/bundle')
         // a website or app carries both colour schemes (docs/spec/editors.md, Light and dark colours)
         const scheme =
-          kind === 'site' || kind === 'app'
+          selectedKind === 'site' || selectedKind === 'app'
             ? await editor.loadScheme().catch(() => null)
             : null
         saved = await save(
-          await exportHtml(doc, kind, {
+          await exportHtml(doc, selectedKind, {
+            format: output,
             onMissingFonts,
             uiLang: htmlLang(locale.current),
             exact: exactLayout,
             ...(scheme ? { scheme } : {}),
           }),
-          `${name}-html.zip`,
+          output === 'folder' ? `${name}-html.zip` : `${name}.html`,
         )
         notice = 'Exported. Not embedded, so other devices may show another font: {fonts}'
       } else if (format === 'svg') {
@@ -410,6 +431,19 @@
           {t(f.id === 'html' ? HTML_CAPTION[kind] : f.caption)}
         </div>
       </button>
+      {#if f.id === 'html' && selected}
+        <div class="col-span-2">
+          <Segmented
+            options={[
+              { value: 'folder' as const, label: t('Website folder (.zip)') },
+              { value: 'single' as const, label: t('Single HTML file') },
+            ]}
+            value={htmlChoice}
+            onChange={pickHtmlFormat}
+            disabled={exporting}
+          />
+        </div>
+      {/if}
     {/each}
   </div>
 
@@ -428,11 +462,11 @@
           onChange={(k) => (kind = k)}
         />
       </div>
-      <p class="text-[11px] leading-relaxed text-ink-400">
-        {t(
-          'A zip with HTML files, pictures, design tokens and a README — open index.html, or hand it to a developer or AI agent to build from.',
-        )}
-      </p>
+      {#if htmlChoice === 'folder'}<p class="text-[11px] leading-relaxed text-ink-400">
+          {t(
+            'A zip with HTML files, pictures, design tokens and a README — open index.html, or hand it to a developer or AI agent to build from.',
+          )}
+        </p>{/if}
       {#if config.askAi && config.onOpenCode && (kind === 'site' || kind === 'app')}
         <!-- .gladoffice-ai: hidden by the host until an AI provider is configured -->
         <button

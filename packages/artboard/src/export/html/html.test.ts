@@ -532,7 +532,7 @@ describe('exportHtml', () => {
   // the first export loads the font URL table (thousands of entries; slow under vitest)
   it('zips the files', { timeout: 60_000 }, async () => {
     const d = doc()
-    const blob = await exportHtml(d)
+    const blob = await exportHtml(d, undefined, { format: 'folder' })
     const { unzipSync } = await import('fflate')
     const entries = unzipSync(new Uint8Array(await blob.arrayBuffer()))
     expect(Object.keys(entries)).toContain('index.html')

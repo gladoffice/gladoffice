@@ -142,3 +142,10 @@
   display: inline-block;
   width: 1.25em;
 }
+.gladoffice-file-menu-arrow {
+  flex: 0 0 auto;
+  margin-inline-start: auto;
+}
+:dir(rtl) > .gladoffice-file-menu-arrow {
+  transform: scaleX(-1);
+}

@@ -36,19 +36,20 @@ it('Docs document command launchers share enabled state and dispatch', async () 
   const items = documentFileItems(commands)
   expect(items.map((item) => item.label)).toEqual([
     'Print',
-    'Export HTML…',
+    'Export',
     'Preferences',
     'Keyboard Shortcuts',
   ])
-  for (const item of items) await item.onSelect()
-  for (const action of [
-    actions.print,
-    actions.exportHtml,
-    actions.preferences,
-    actions.shortcuts,
-  ]) {
+  for (const item of items) {
+    if (item.children) for (const child of item.children) await child.onSelect()
+    else await item.onSelect()
+  }
+  for (const action of [actions.print, actions.preferences, actions.shortcuts]) {
     expect(action).toHaveBeenCalledOnce()
   }
+  expect(actions.exportHtml).toHaveBeenCalledTimes(2)
+  expect(actions.exportHtml).toHaveBeenNthCalledWith(1, 'single')
+  expect(actions.exportHtml).toHaveBeenNthCalledWith(2, 'folder')
   unload()
   expect(documentFileItems(commands).map((item) => item.disabled)).toEqual([
     true,
@@ -59,7 +60,7 @@ it('Docs document command launchers share enabled state and dispatch', async () 
   expect(await commands.execute('print')).toBe(false)
   expect(await commands.execute('export-html')).toBe(false)
   expect(actions.print).toHaveBeenCalledOnce()
-  expect(actions.exportHtml).toHaveBeenCalledOnce()
+  expect(actions.exportHtml).toHaveBeenCalledTimes(2)
 })
 
 it('Docs document shortcuts claim print, help and zoom before browser handling', async () => {
@@ -90,7 +91,7 @@ it('Docs document shortcuts claim print, help and zoom before browser handling',
   expect(superscript.defaultPrevented).toBe(false)
 })
 
-it('Docs HTML export label keeps its key and placeholders in all 21 languages', () => {
+it('Docs HTML format labels fall back to English until translated', () => {
   const { commands } = setup()
   const locales = Object.keys(strings) as Lang[]
   expect(locales).toHaveLength(21)
@@ -101,7 +102,8 @@ it('Docs HTML export label keeps its key and placeholders in all 21 languages', 
     expect(label.length, lang).toBeLessThan(80)
     expect(label.match(/\{[^}]+\}/g) ?? [], lang).toEqual([])
     setModuleLang(lang)
-    expect(commands.state('export-html').label, lang).toBe(label)
+    expect(commands.state('export-html').label, lang).toBe('HTML (single file)')
+    expect(commands.state('export-html-folder').label, lang).toBe('HTML (website folder .zip)')
   }
   setModuleLang('en')
 })
@@ -153,19 +155,16 @@ it('Docs File menu offers Export PDF and Export Pages as Images when the host ca
     'Print',
     'Export PDF',
     'Export Pages as Images…',
-    'Export HTML…',
+    'Export',
     'Preferences',
     'Keyboard Shortcuts',
   ])
-  expect(items.map((item) => item.document)).toEqual([true, true, true, true, false, false])
-  expect(items.map((item) => item.separatorBefore)).toEqual([
-    true,
-    false,
-    false,
-    false,
-    true,
-    false,
+  expect(items[3]!.children!.map((item) => item.label)).toEqual([
+    'HTML (single file)',
+    'HTML (website folder .zip)',
   ])
+  expect(items.map((item) => item.document)).toEqual([true, true, true, true, false, false])
+  expect(items.map((item) => item.separatorBefore)).toEqual([true, false, false, false, true, false])
   await items[1]!.onSelect()
   await items[2]!.onSelect()
   expect(actions.exportPdf).toHaveBeenCalledOnce()

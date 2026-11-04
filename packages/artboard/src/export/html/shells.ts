@@ -80,6 +80,8 @@ html,body{margin:0;padding:0}
 img{display:block}
 a.artboard-el,a.artboard-el:visited{color:inherit;text-decoration:none}
 ${exportAnimationCss(transitions)}
+</style>
+<style>
 ${css}
 </style>${script ? `\n<script>${script}</script>` : ''}
 </head>`
@@ -419,7 +421,8 @@ ${pins.length && !pinsAlways ? `@media (prefers-reduced-motion:reduce){.artboard
  */
 const PAGE_RUNTIME = `
 (function () {
-  var frame = document.querySelector('.artboard-frame');
+  var root = document.currentScript.closest('[data-html-page]') || document;
+  var frame = root.querySelector('.artboard-frame');
   var inner = frame.querySelector('.artboard-scale');
   var W = +frame.getAttribute('data-width');
   var mode = frame.getAttribute('data-mode');
@@ -470,15 +473,21 @@ const PAGE_RUNTIME = `
   if (typeof artboardDrag === 'function') artboardDrag(frame, T);
   fit();
   addEventListener('resize', fit);
-  if (mode === 'app') {
+  function arrive(query) {
     // the transition this screen arrives with, from the link's query (Present: data-arrive)
     // (docs/spec/motion.md, 9.12)
     var q = {}, pg = inner.querySelector('[data-artboard-page]');
-    (document.documentElement.getAttribute('data-arrive') || location.search.slice(1)).split('&').forEach(function (kv) {
+    query.split('&').forEach(function (kv) {
       var i = kv.indexOf('=');
       // a malformed value (a stray %) is left out, not thrown: the screen still plays
       if (i > 0) try { q[kv.slice(0, i)] = decodeURIComponent(kv.slice(i + 1)); } catch (x) {}
     });
+    if (pg) {
+      [].slice.call(pg.classList).forEach(function (c) { if (c.indexOf('artboard-arrive-') === 0) pg.classList.remove(c); });
+      pg.style.animation = 'none';
+      void pg.offsetWidth;
+      pg.style.animation = '';
+    }
     if (pg && /^[a-z0-9-]+$/.test(q.tr || '')) {
       // off: the screen is there at once (docs/spec/motion.md, 9.27)
       if (MOTION === 'reduced') pg.style.animation = 'artboard-tr-fade 200ms linear both';
@@ -490,6 +499,7 @@ const PAGE_RUNTIME = `
       }
     }
   }
+  if (mode === 'app') arrive(document.documentElement.getAttribute('data-arrive') || location.search.slice(1));
   if (mode !== 'site') {
     var all = artboardPlayer(inner, { auto: T.auto.concat.apply(T.auto, T.clicks), clicks: [], camera: T.camera, loops: T.loops });
     all.reset();
@@ -544,16 +554,18 @@ const PAGE_RUNTIME = `
   }
   // in-page links scroll there smoothly, unless the viewer asks for less motion; Present
   // opens a page at an element (docs/spec/motion.md, 9.11, In-page links)
-  addEventListener('click', function (e) {
+  document.addEventListener('click', function (e) {
     var a = e.target && e.target.closest && e.target.closest('a[href^="#"]');
     var to = a && document.getElementById(a.getAttribute('href').slice(1));
-    if (!to) return;
+    if (!to || (to !== root && !frame.contains(to))) return;
     e.preventDefault();
-    go(to, MOTION === 'full');
+    var query = a.getAttribute('data-arrive');
+    go(to, MOTION === 'full' && !query);
+    if (mode === 'app' && query) arrive(query);
     if (history.replaceState) try { history.replaceState(null, '', a.getAttribute('href')); } catch (x) {}
   });
   var anchor = document.getElementById(document.documentElement.getAttribute('data-anchor') || location.hash.slice(1));
-  if (anchor) go(anchor, false);
+  if (anchor && (anchor === root || frame.contains(anchor))) go(anchor, false);
   if (PAUSE) artboardPause(PAUSE);
 })();
 `

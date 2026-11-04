@@ -2,6 +2,15 @@
 // Modified by GladOffice.
 import type { zh } from './zh'
 
+/** New labels await the separate interface translation step. */
+export const englishOnly = {
+  appExport: 'Export',
+  appExportHtmlSingle: 'HTML (single file)',
+  appExportHtmlFolder: 'HTML (website folder .zip)',
+  appExportHtmlFontUnavailable:
+    'Could not embed a document font. Let the fonts finish loading, then export again.',
+} as const
+
 export const en = {
   appScTitle: 'Keyboard Shortcuts',
   appScFilter: 'Search shortcuts',

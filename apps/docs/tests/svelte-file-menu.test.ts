@@ -34,12 +34,15 @@ it('File preserves the Docs plain text trigger and opens its document commands',
 })
 
 it.each([true, false])(
-  'Docs Svelte File menu dispatches the shared document commands (loaded=%s)',
+  'Docs File Export offers both HTML formats and dispatches the chosen format: loaded=%s',
   async (loaded) => {
+    const formats: string[] = []
     const actions = {
       hasDocument: () => loaded,
       print: vi.fn(),
-      exportHtml: vi.fn(async () => {}),
+      exportHtml: vi.fn(async (format?: 'single' | 'folder') => {
+        formats.push(format!)
+      }),
       preferences: vi.fn(),
       shortcuts: vi.fn(),
       zoom: vi.fn(),
@@ -47,7 +50,6 @@ it.each([true, false])(
       hangingIndent: vi.fn(),
     }
     const target = document.body.appendChild(document.createElement('div'))
-    const onSave = vi.fn()
     const component = mount(DocumentMenu, {
       target,
       props: {
@@ -55,43 +57,93 @@ it.each([true, false])(
         lang: 'en',
         canSave: loaded,
         onOpen: vi.fn(),
-        onSave,
+        onSave: vi.fn(),
         onSaveAs: vi.fn(),
         onError: vi.fn(),
       },
     })
     dispose.push(() => unmount(component))
     flushSync()
-    const open = async () => {
+    const item = (label: string) =>
+      [...target.querySelectorAll<HTMLButtonElement>('[role="menuitem"]')].find(
+        (el) => el.textContent?.trim() === label,
+      )!
+    for (const [label, format] of [
+      ['HTML (single file)', 'single'],
+      ['HTML (website folder .zip)', 'folder'],
+    ] as const) {
       target.querySelector<HTMLButtonElement>('.gladoffice-file-menu-trigger')!.click()
       await tick()
-      return [...target.querySelectorAll<HTMLButtonElement>('[role="menuitem"]')]
+      expect(item('Export').disabled).toBe(!loaded)
+      item('Export').click()
+      await tick()
+      if (loaded) {
+        item(label).click()
+        await tick()
+        expect(actions.exportHtml).toHaveBeenLastCalledWith(format)
+        expect(target.querySelector('[role="menu"]')).toBeNull()
+      } else {
+        expect(item(label)).toBeUndefined()
+        target.querySelector<HTMLButtonElement>('.gladoffice-file-menu-trigger')!.click()
+        await tick()
+      }
     }
-    let items = await open()
-    expect(items.map((item) => item.disabled)).toEqual([
-      false,
-      !loaded,
-      !loaded,
-      !loaded,
-      !loaded,
-      false,
-      false,
-    ])
-    items[3]!.click()
-    await tick()
-    expect(actions.print).toHaveBeenCalledTimes(loaded ? 1 : 0)
-    if (loaded) items = await open()
-    items[5]!.click()
-    await tick()
-    expect(actions.preferences).toHaveBeenCalledOnce()
-    expect(target.querySelector('[role="menu"]')).toBeNull()
-    items = await open()
-    items[4]!.click()
-    await tick()
-    expect(actions.exportHtml).toHaveBeenCalledTimes(loaded ? 1 : 0)
-    expect(onSave).not.toHaveBeenCalled()
+    expect(formats).toEqual(loaded ? ['single', 'folder'] : [])
   },
 )
+
+it('Docs File Export submenu supports keyboard entry, return and format selection', async () => {
+  const actions = {
+    hasDocument: () => true,
+    print: vi.fn(),
+    exportHtml: vi.fn(async (_format?: 'single' | 'folder') => {}),
+    preferences: vi.fn(),
+    shortcuts: vi.fn(),
+    zoom: vi.fn(),
+    canIndent: () => true,
+    hangingIndent: vi.fn(),
+  }
+  const target = document.body.appendChild(document.createElement('div'))
+  const component = mount(DocumentMenu, {
+    target,
+    props: {
+      commands: createDocumentCommands(actions),
+      lang: 'en',
+      canSave: true,
+      onOpen: vi.fn(),
+      onSave: vi.fn(),
+      onSaveAs: vi.fn(),
+      onError: vi.fn(),
+    },
+  })
+  dispose.push(() => unmount(component))
+  flushSync()
+  target.querySelector<HTMLButtonElement>('.gladoffice-file-menu-trigger')!.click()
+  await tick()
+  const parent = [...target.querySelectorAll<HTMLButtonElement>('[role="menuitem"]')].find(
+    (item) => item.textContent?.trim() === 'Export',
+  )!
+  const press = async (key: string) => {
+    document.activeElement!.dispatchEvent(
+      new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }),
+    )
+    await tick()
+  }
+  parent.focus()
+  await press('ArrowRight')
+  expect(document.activeElement?.textContent?.trim()).toBe('HTML (single file)')
+  await press('Escape')
+  expect(document.activeElement).toBe(parent)
+  await press('ArrowRight')
+  await press('ArrowLeft')
+  expect(document.activeElement).toBe(parent)
+  await press('ArrowRight')
+  await press('ArrowDown')
+  ;(document.activeElement as HTMLButtonElement).click()
+  await tick()
+  expect(actions.exportHtml).toHaveBeenCalledExactlyOnceWith('folder')
+  expect(target.querySelector('[role="menu"]')).toBeNull()
+})
 
 it('File keyboard navigation skips disabled items and returns focus to the trigger', async () => {
   const target = document.body.appendChild(document.createElement('div'))
