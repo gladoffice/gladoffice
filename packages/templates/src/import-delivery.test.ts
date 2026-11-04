@@ -14,6 +14,8 @@ import {
   mergeFragment,
   normalizeAuthor,
   parseMergeNote,
+  isReportFile,
+  parseLabel,
   parseReportSections,
   paletteGaps,
   completedPalette,
@@ -92,8 +94,17 @@ describe('delivery files', () => {
   })
 })
 
-describe('delivery labels (packages A to E, G and N)', () => {
-  it('reads series labels A01, B01, C01, D01, E01, G01 and N01 beside the numbered form and orders by series, then number', () => {
+describe('delivery report files', () => {
+  it('reads the delivery report and the final report of a consolidated package', () => {
+    expect(isReportFile('交付报告-N01.txt')).toBe(true)
+    expect(isReportFile('最终报告-O.md')).toBe(true)
+    expect(isReportFile('checks.json')).toBe(false)
+    expect(isReportFile('TODO-dot-excerpt.md')).toBe(false)
+  })
+})
+
+describe('delivery labels (packages A to E, G, N and O)', () => {
+  it('reads series labels A01, B01, C01, D01, E01, G01, N01 and O01 beside the numbered form and orders by series, then number', () => {
     const groups = groupDeliveryFiles([
       'gladoffice-templates-delta-B01-20261028-100000.zip',
       'gladoffice-templates-delta-A10-20261024-100000.zip',
@@ -108,6 +119,7 @@ describe('delivery labels (packages A to E, G and N)', () => {
       'gladoffice-templates-delta-E02-20261101-120000.zip',
       'gladoffice-templates-delta-F01-x.zip',
       'gladoffice-templates-delta-N01-20261102-081639.zip',
+      'gladoffice-templates-delta-O01-consolidated.zip',
       'gladoffice-templates-delta-G01-20261102-120000.zip',
     ])
     expect(groups.map((g) => g.label)).toEqual([
@@ -122,8 +134,9 @@ describe('delivery labels (packages A to E, G and N)', () => {
       'E02',
       'G01',
       'N01',
+      'O01',
     ])
-    expect(groups.map((g) => g.series)).toEqual(['', 'A', 'A', 'B', 'C', 'C', 'D', 'E', 'E', 'G', 'N'])
+    expect(groups.map((g) => g.series)).toEqual(['', 'A', 'A', 'B', 'C', 'C', 'D', 'E', 'E', 'G', 'N', 'O'])
     expect(groups[1].parts).toHaveLength(1)
     expect(groups[1].note).toMatch(/合并说明/)
     expect(['E01', 'D01', 'C01', 'B01', 'A02', '019', 'A01'].sort(compareLabels)).toEqual([
@@ -139,6 +152,17 @@ describe('delivery labels (packages A to E, G and N)', () => {
 
   it("checks summary.json's delivery label: A01 as a string with its series, a number for the old form", () => {
     expect(summaryNamesDelivery({ delivery: 'A01', series: 'A' }, 'A01')).toBe(true)
+    // a consolidated package (O01-O20 replayed into one zip) is staged as delivery O01
+    expect(
+      summaryNamesDelivery(
+        { delivery: 'O01-O20-consolidated', series: 'O', packageType: 'consolidated' },
+        'O01',
+      ),
+    ).toBe(true)
+    expect(
+      summaryNamesDelivery({ delivery: 'O01-O20-consolidated', series: 'O' }, 'O01'),
+    ).toBe(false)
+    expect(parseLabel('O01')).toEqual({ label: 'O01', series: 'O', seq: 1 })
     expect(summaryNamesDelivery({ delivery: 'A02', series: 'A' }, 'A01')).toBe(false)
     expect(summaryNamesDelivery({ delivery: 'A01', series: 'B' }, 'A01')).toBe(false)
     expect(summaryNamesDelivery({ delivery: 1 }, 'A01')).toBe(false)

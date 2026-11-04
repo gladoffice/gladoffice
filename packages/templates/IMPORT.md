@@ -234,6 +234,16 @@ catalogue entries are `EN: ` placeholders, so run `node scripts/pending-meta.mjs
 `colorScheme` (not websites), so `nav`, `schemes` and settle-geometry do not apply. Dot could not start a browser
 for this package: render, fonts, measure, roles/deco overlays and critique run here after the import.
 
+### Package O
+
+Series O (package of 2026-11-04) is 223 gap templates (design categories, no websites, apps or presentations), one per row of
+`reports/dot-o-rows.json` (suffix `o001` … `o223`, the package's `production-list.json`). Dot sent it as one consolidated zip
+(`gladoffice-templates-series-O-consolidated-O01-O20.zip`: O01 to O20 replayed, `summary.json` has `"delivery": "O01-O20-consolidated"`,
+`"packageType": "consolidated"`, a final report `notes/最终报告-O.md` with the three report sections, and `notes/checks.json`).
+Stage a copy of the zip under the name `gladoffice-templates-delta-O01-consolidated.zip` (the bytes are not changed) in a folder of its own and import it
+as delivery O01. English only (`EN: ` placeholders: `pending-meta.mjs add` between `copy` and `validate`), no animation, no websites. Every
+record in `notes/checks.json` is `partial`: Dot had no browser, so render, text fit, critique and the page-by-page acceptance run here.
+
 ### Package C
 
 Series C (`C01`, `C02` …) delivers new templates like series B, for rows 1–1116 of package
