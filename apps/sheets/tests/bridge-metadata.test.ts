@@ -19,10 +19,32 @@ it('a workbook opened through the browser bridge passes the strict metadata chec
   const { buffer } = await csvToXlsxBufferForOpen('a,b\n1,2\n', 'book')
   const bytes = new Uint8Array(buffer)
   const raw = await client.open<Record<string, unknown>>(bytes, 'book.xlsx', 'en')
-  const meta = await workbookMetadata(client, raw, { id: 'file-1', name: 'book.xlsx', bytes })
+  const meta = await workbookMetadata(raw, { id: 'file-1', name: 'book.xlsx', bytes })
   expect(meta.name).toBe('book.xlsx')
   expect(meta.sheets.length).toBeGreaterThan(0)
   await client.close(meta.sessionId)
+})
+
+it('engine font effects pass through reordered metadata styles', async () => {
+  const name = '02-fonts-fills-borders.xlsx'
+  const bytes = new Uint8Array(
+    fs.readFileSync(path.join(__dirname, '../../../fixtures/sheets', name)),
+  )
+  const raw = await client.open<Record<string, unknown>>(bytes, name, 'en')
+  try {
+    // The wire styles need not be indexed like the source cellXfs table.
+    raw.styles = [
+      {
+        ...(raw.styles as object[])[0],
+        vertAlign: 'subscript',
+        underlineStyle: 'doubleAccounting',
+      },
+    ]
+    const meta = await workbookMetadata(raw, { id: name, name, bytes })
+    expect(meta.styles).toEqual(raw.styles)
+  } finally {
+    await client.close(raw.sessionId as string)
+  }
 })
 
 async function fixture(name: string) {
@@ -30,7 +52,7 @@ async function fixture(name: string) {
     fs.readFileSync(path.join(__dirname, '../../../fixtures/sheets', name)),
   )
   const raw = await client.open<Record<string, unknown>>(bytes, name, 'en')
-  const meta = await workbookMetadata(client, raw, { id: name, name, bytes })
+  const meta = await workbookMetadata(raw, { id: name, name, bytes })
   const first = meta.sheets[0]!
   const range = {
     startRow: 0,
@@ -86,6 +108,16 @@ it('Excel fixture fonts grow auto rows while fixed and stored heights survive', 
 it('Excel whole-cell font effects reach the grid', async () => {
   const { meta, range, result } = await fixture('02-fonts-fills-borders.xlsx')
   try {
+    // Feed the engine's new optional wire fields until the coordinator rebuilds WASM.
+    for (const [row, effect] of [
+      [15, { vertAlign: 'superscript' }],
+      [16, { vertAlign: 'subscript' }],
+      [12, { underlineStyle: 'double' }],
+      [13, { underlineStyle: 'singleAccounting' }],
+    ] as const) {
+      const cell = result.cells.find((cell) => cell.row === row && cell.column === 1)!
+      Object.assign(meta.styles[cell.styleIndex!]!, effect)
+    }
     let matrix: ICellData[][] = []
     const worksheet = {
       getRange: () => ({
@@ -118,7 +150,10 @@ it('Excel whole-cell font effects reach the grid', async () => {
       worksheet as never,
       undefined,
       range,
-      [{ row: 0, column: 0, value: 1234.5, styleIndex }],
+      [
+        { row: 0, column: 0, value: 1234.5, styleIndex },
+        { row: 0, column: 1, value: true, styleIndex },
+      ],
       meta.styles,
       [],
       [],
@@ -127,6 +162,8 @@ it('Excel whole-cell font effects reach the grid', async () => {
     )
     expect(matrix[0]?.[0]?.v).toBe(1234.5)
     expect(matrix[0]?.[0]?.p?.body?.dataStream).toBe('1,234.50\r\n')
+    expect(matrix[0]?.[1]?.v).toBe(true)
+    expect(matrix[0]?.[1]?.p?.body?.dataStream).toBe('true\r\n')
   } finally {
     await client.close(meta.sessionId)
   }

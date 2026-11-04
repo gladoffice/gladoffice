@@ -442,7 +442,7 @@ parts along`, `whole-part reads above the engine's allocation limit are refused`
   stay unchanged, and unwrapped fonts never shrink stored heights. Whole-cell baseline
   shifts, double and cell-wide accounting underlines render in the grid and print.
   Acceptance: `Excel fixture fonts grow auto rows while fixed and stored heights survive`,
-  `Excel whole-cell font effects reach the grid`,
+  `excel_fixture_cell_font_effects_reach_the_wire`, `Excel whole-cell font effects reach the grid`,
   `whole-cell font effects print with shifted baselines and double accounting lines`,
   `accounting underlines draw across the cell with one or two strokes`.
 - **Phase 7:**

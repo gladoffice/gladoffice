@@ -10,6 +10,45 @@ use std::io::Write;
 use std::path::{Path, PathBuf};
 
 #[test]
+fn excel_fixture_cell_font_effects_reach_the_wire() {
+    let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../../../fixtures/sheets/02-fonts-fills-borders.xlsx");
+    let mut sessions = WorkbookSessions::new();
+    let metadata = sessions.open(&path).unwrap();
+    let result = sessions
+        .read_range(
+            &metadata.session_id,
+            &metadata.sheets[0].id,
+            &CellRange {
+                start_row: 0,
+                end_row: 16,
+                start_column: 1,
+                end_column: 1,
+            },
+        )
+        .unwrap();
+    let styles = serde_json::to_value(&metadata.styles).unwrap();
+    // Excel's PDF shifts B16 up and B17 down; B13 is double and B14 is
+    // cell-wide accounting underline. Resolve through each cell's engine index.
+    for (row, key, expected) in [
+        (15, "vertAlign", "superscript"),
+        (16, "vertAlign", "subscript"),
+        (12, "underlineStyle", "double"),
+        (13, "underlineStyle", "singleAccounting"),
+    ] {
+        let cell = result.cells.iter().find(|cell| cell.row == row).unwrap();
+        assert_eq!(
+            styles[cell.style_index.unwrap()][key],
+            expected,
+            "row {}",
+            row + 1
+        );
+    }
+    assert!(styles[0].get("vertAlign").is_none());
+    assert!(styles[0].get("underlineStyle").is_none());
+}
+
+#[test]
 fn normalizes_crlf_and_stray_cr_to_lf() {
     let mut crlf = "Hyderabad Day Shift\r\n(500 Seats)".to_owned();
     normalize_line_endings(&mut crlf);

@@ -39,7 +39,7 @@ afterAll(() => {
 
 async function open(name: string, bytes: Uint8Array): Promise<WorkbookFile> {
   const raw = await client.open<Record<string, unknown>>(bytes, name, 'en')
-  return workbookMetadata(client, raw, { id: name, name, bytes })
+  return workbookMetadata(raw, { id: name, name, bytes })
 }
 
 describe.each(files)('%s', (name, file) => {
