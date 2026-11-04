@@ -3,14 +3,14 @@
   import { createTable } from '../../utils/table'
   import { createChart, CHART_TYPES } from '../../chart/data'
   import { CHART_TYPE_UI } from '../../chart/types-ui'
-  import type { ChartType, MediaElement } from '../../types'
+  import type { ChartType, FormControlElement, MediaElement } from '../../types'
   import { mediaAccept } from '../../media/media'
   import { mediaFromFile } from '../../media/import'
   import { toast } from '../overlays.svelte'
   import type { LineElement } from '../../types'
   import { editor } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
-  import { createLine, createShape } from '../../utils/factory'
+  import { createFormControl, createLine, createShape } from '../../utils/factory'
   import { designScale, insertElements, shapeSize } from '../actions'
   import { armsShapes } from '../canvas/drawShape'
   import { resolveKind } from '../../export/html/kind'
@@ -137,6 +137,22 @@
   }
   const ZOOM_BTN =
     'rounded-lg border border-ink-200 px-1 py-2 text-xs font-semibold text-ink-600 transition-colors hover:border-brand-300 hover:bg-brand-50 hover:text-brand-600 disabled:opacity-40'
+
+  const FORM_LABELS = [
+    ['text', 'Text input'],
+    ['email', 'Email'],
+    ['number', 'Number input'],
+    ['textarea', 'Textarea'],
+    ['checkbox', 'Checkbox'],
+    ['radio', 'Radio'],
+    ['select', 'Select'],
+    ['button', 'Button'],
+  ] as const
+  const addForm = (control: FormControlElement['control'], label: string) => {
+    const el = createFormControl(control, { label: t(label) })
+    el.width = Math.min(el.width, editor.doc.width * 0.8)
+    insertElements([el])
+  }
 </script>
 
 {#snippet sectionLabel(text: string)}
@@ -147,6 +163,19 @@
 
 <div class="pb-4">
   <IconsSection />
+  {#if resolveKind(editor.doc) === 'site' || resolveKind(editor.doc) === 'app'}
+    {@render sectionLabel(t('Form controls'))}
+    <div class="grid grid-cols-2 gap-2 px-3">
+      {#each FORM_LABELS as [control, label] (control)}
+        <button
+          type="button"
+          class={ZOOM_BTN}
+          data-insert-form={control}
+          onclick={() => addForm(control, label)}>{t(label)}</button
+        >
+      {/each}
+    </div>
+  {/if}
   {@render sectionLabel(t('Video and audio'))}
   <div class="grid grid-cols-2 gap-2 px-3">
     {#each [['video', Film, 'Insert video'], ['audio', Music, 'Insert audio']] as const as [kind, icon, label] (kind)}

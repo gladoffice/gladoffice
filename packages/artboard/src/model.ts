@@ -13,6 +13,7 @@ export {
   createImage,
   createShape,
   createLine,
+  createFormControl,
   docFromTemplate,
 } from './utils/factory'
 export {

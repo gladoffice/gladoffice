@@ -4844,6 +4844,49 @@ PowerPoint's tints and shades` (`packages/artboard/src/utils/themeColors.test.ts
   and components. Home's Website & App card opens it on a blank 1440 × 1024 website
   (`homeCategories` in `apps/web/src/file-kind.ts`); mobile-app screens start from the
   Mobile App templates or Resize.
+- **Form controls** (Alpha, owner decision, 2026-11-02): Elements has a Form controls
+  section on websites and apps: text input, email input, number input with the browser's
+  stepper, textarea, checkbox, radio, select and button. Each is one ordinary canvas
+  element (`type: 'form'`, `control` names the kind), with position, size, rotation,
+  opacity, selection, grouping, duplication, deletion and undo like other elements.
+  The canvas draws the labelled control without accepting form input; the toolbar edits
+  its label, field name, initial value, placeholder (text, email, number, textarea),
+  checked state (checkbox, radio), step (number, positive, default 1) and options (select,
+  one value per line). Radios with the same field name form one native group. A button's
+  label is its caption and it exports as `type="button"`. No submission setup, validation
+  settings, event handlers or form JavaScript are added.
+  Controls start with a 16 px font on website and app canvases; textarea's initial value
+  is edited as multiline text.
+  - The existing font picker, font size and colour pickers style the control's text.
+    Text fields, textarea, select and button also have fill, border, border width and
+    corner radius controls. Native checkboxes and radios use the text colour as their
+    accent. Labels sit above text fields, textarea and select, and beside checkboxes and
+    radios. The element's box includes its label.
+    These are document colours, independent of the editor's light/dark chrome.
+  - `.glad` saves the settings and look. The reader requires a known control kind and
+    string label; it resets malformed optional settings and style values using the
+    same plain-colour, plain-family and finite-number rules as the other elements.
+  - HTML exports (exact and responsive, website and app) contain real `input`,
+    `textarea`, `select`/`option` and `button` elements. Every field has an associated
+    visible `label` and a unique id based on its element id; buttons are named by their
+    caption. Initial values (including multiline textarea content), selected options,
+    checked states and number steps survive. A visitor can type, step, toggle and select
+    with JavaScript disabled. Content is
+    escaped as text/attributes. Fonts and the two exported colour schemes follow the
+    existing export paths. SVG draws a static representation of the controls.
+  - Acceptance (unit, `packages/artboard/src/form/controls.test.ts` and
+    `packages/artboard/src/components/panels/form-controls.test.ts`):
+    `website Elements insert every form control with undo and redo`,
+    `app Elements insert every form control with undo and redo`,
+    `the form toolbar edits labels, initial settings and styles on the canvas`,
+    `form controls save and reopen with their settings`,
+    `exact website HTML exports labelled native controls without JavaScript`,
+    `responsive website HTML exports labelled native controls without JavaScript`,
+    `exact app HTML exports labelled native controls without JavaScript`,
+    `responsive app HTML exports labelled native controls without JavaScript`,
+    `form labels, values and options are escaped in HTML`,
+    `form controls carry their fonts and colours through export`,
+    `SVG draws form controls with their labels and initial state`.
 - **Export:**
   - HTML as a zip, from File › Export design › HTML (one file per page for a website, one
     app for an app). Pages with auto layout export responsive (flexbox and media queries,

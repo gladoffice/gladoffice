@@ -49,6 +49,7 @@
   import ChartControls from './ChartControls.svelte'
   import MediaControls from './MediaControls.svelte'
   import EmbedControls from './EmbedControls.svelte'
+  import FormControls from './FormControls.svelte'
   import TextControls from './TextControls.svelte'
   import { GHOST_BTN } from './shared'
   import { preview } from '../responsive/preview.svelte'
@@ -132,6 +133,8 @@
       <MediaControls el={first} />
     {:else if single && first.type === 'embed'}
       <EmbedControls el={first} />
+    {:else if single && first.type === 'form'}
+      <FormControls el={first} />
     {:else if allOf('text')}
       <TextControls els={els as TextElement[]} {ids} />
     {:else if allOf('shape')}
@@ -175,7 +178,7 @@
     {/if}
 
     <div class="ml-auto flex shrink-0 items-center gap-1.5">
-      <LinkPopover {els} {ids} />
+      {#if !els.some((el) => el.type === 'form')}<LinkPopover {els} {ids} />{/if}
       <!-- Format Painter: click paints once, double-click keeps painting (Esc stops) -->
       <span
         class="contents"

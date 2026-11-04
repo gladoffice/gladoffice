@@ -29,6 +29,16 @@ const STYLE_KEYS: Record<Exclude<ElementType, 'group'>, string[]> = {
   // a chart's look lives with its data; copy style carries its opacity only
   chart: [],
   embed: [],
+  form: [
+    'fontFamily',
+    'fontSize',
+    'fontWeight',
+    'color',
+    'fill',
+    'stroke',
+    'strokeWidth',
+    'radius',
+  ],
   media: ['loop', 'volume'],
   text: [
     'fontFamily',

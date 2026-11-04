@@ -8,6 +8,7 @@
  * rejects a file GladOffice opens.
  */
 import { CHART_TYPES } from '../chart/data'
+import { FORM_CONTROLS } from '../types'
 
 /** the `schema` a `.glad` file carries */
 export const GLAD_SCHEMA_VERSION = 3
@@ -21,6 +22,7 @@ export const GLAD_ELEMENT_TYPES = [
   'chart',
   'media',
   'embed',
+  'form',
 ] as const
 export const GLAD_DOC_KINDS = ['deck', 'site', 'app', 'design'] as const
 export const GLAD_MEDIA_KINDS = ['video', 'audio'] as const
@@ -145,6 +147,13 @@ export function gladSchema(id?: string): Record<string, unknown> {
             properties: {
               kind: { enum: [...GLAD_EMBED_KINDS] },
               code: { type: 'string' },
+            },
+          }),
+          when('form', {
+            required: ['control', 'label'],
+            properties: {
+              control: { enum: [...FORM_CONTROLS] },
+              label: { type: 'string' },
             },
           }),
           when('chart', {
