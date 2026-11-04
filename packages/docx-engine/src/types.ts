@@ -1113,6 +1113,8 @@ export interface ChartDisplay {
   explosionPct?: number
   /** data labels (c:dLbls show* flags, label text size/color, c:numFmt); absent = none */
   dataLabels?: {
+    /** c:dLblPos="outEnd"; absent = existing best-fit placement */
+    position?: 'outEnd'
     val?: boolean
     pct?: boolean
     cat?: boolean
