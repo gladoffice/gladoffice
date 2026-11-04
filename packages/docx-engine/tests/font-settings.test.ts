@@ -1,5 +1,8 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { mergeStyleXml } from '../src/style-upsert'
+import { mergeDefaultFontsXml, mergeStyleXml } from '../src/style-upsert'
 
 describe('style font size validation', () => {
   it('clamps non-finite and out-of-range half-point sizes to the Word range', () => {
@@ -36,6 +39,41 @@ describe('style font slot isolation', () => {
 import { buildDocx } from './helpers/build-docx'
 import { parseDocx, saveDocx } from '../src/index'
 import JSZip from 'jszip'
+
+it.each(['simple.docx', 'fixture-simple.docx'])(
+  'an empty font patch preserves absent defaults in %s',
+  async (name) => {
+    const bytes = readFileSync(
+      new URL(`../../../apps/docs/tests/pagination-corpus/docx/${name}`, import.meta.url),
+    )
+    const parsed = await parseDocx(bytes)
+    const saved = await saveDocx(
+      parsed,
+      parsed.blocks.map((b) => ({ kind: 'original', docxIndex: b.docxIndex! })),
+      { defaultFonts: {} },
+    )
+    const xml = await (await JSZip.loadAsync(saved)).file('word/styles.xml')!.async('string')
+    expect(xml).not.toContain('<w:rPrDefault')
+    expect(xml).not.toContain('<w:docDefaults')
+    expect(xml).toBe(await (await JSZip.loadAsync(bytes)).file('word/styles.xml')!.async('string'))
+  },
+)
+
+it('clearing absent font slots does not create default run properties', () => {
+  const xml =
+    '<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:pPrDefault><w:pPr/></w:pPrDefault></w:docDefaults></w:styles>'
+  expect(mergeDefaultFontsXml(xml, { font: null, eastAsiaFont: null })).toBe(xml)
+  expect(mergeDefaultFontsXml('<w:styles></w:styles>', { font: null })).toBe(
+    '<w:styles></w:styles>',
+  )
+})
+
+it('an empty font patch preserves existing default properties', () => {
+  const xml =
+    '<w:styles><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Arial"/><w:sz w:val="21"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="0"/></w:pPr></w:pPrDefault></w:docDefaults></w:styles>'
+  expect(mergeDefaultFontsXml(xml, {})).toBe(xml)
+})
+
 it('saves document default fonts independently without changing paragraph defaults', async () => {
   const bytes = await buildDocx({
     bodyXml: '<w:p><w:r><w:t>\u4e2d\u6587 English 123</w:t></w:r></w:p>',

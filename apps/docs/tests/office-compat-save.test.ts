@@ -8,6 +8,7 @@ import { expect, it, vi } from 'vitest'
 import fs from 'node:fs'
 import path from 'node:path'
 import { Editor } from '@tiptap/core'
+import JSZip from 'jszip'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { setModuleLang } from '@gladoffice/docs-core/i18n/locale'
 import { validateOoxml, xmllintAvailable } from '../../../tools/ooxml-validate/validate-pptx.mjs'
@@ -76,6 +77,10 @@ it.each(files.map((f) => [path.basename(f), f]))(
       await vi.waitFor(() => expect(state.docLoading).not.toBe(true), { timeout: 60000 })
       const saved = await buildDocBytes(ctx)
       expect(saved).toBeTruthy()
+      if (name === 'simple.docx' || name === 'fixture-simple.docx') {
+        const xml = await (await JSZip.loadAsync(saved!)).file('word/styles.xml')!.async('string')
+        expect(xml).not.toContain('<w:docDefaults')
+      }
       saves.set(file, saved!)
     } finally {
       editor.destroy()
