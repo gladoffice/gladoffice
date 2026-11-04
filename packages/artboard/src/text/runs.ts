@@ -88,8 +88,10 @@ export function paragraphsText(paragraphs: TextParagraph[]): string {
 /** the font families a text element draws with */
 export function textFamilies(el: TextElement): string[] {
   const out = new Set([el.fontFamily])
-  for (const p of el.paragraphs ?? [])
+  for (const p of el.paragraphs ?? []) {
+    if (p.marker?.fontFamily) out.add(p.marker.fontFamily)
     for (const r of p.runs) if (r.fontFamily) out.add(r.fontFamily)
+  }
   return [...out]
 }
 
@@ -102,6 +104,7 @@ const sameOverrides = (a: TextRunStyle, b: TextRunStyle) =>
   RUN_STYLE_KEYS.every((k) => a[k] === b[k])
 
 const PARAGRAPH_KEYS = [
+  'marker',
   'align',
   'spaceBefore',
   'spaceAfter',
@@ -116,6 +119,20 @@ export function paragraphProps(
 ): ParagraphProps {
   const out: ParagraphProps = {}
   if (!p) return out
+  const m = p.marker as ParagraphProps['marker']
+  if (
+    m &&
+    typeof m.text === 'string' &&
+    [m.x, m.indent, m.width, m.height].every((v) => typeof v === 'number' && Number.isFinite(v))
+  ) {
+    out.marker = { text: m.text, x: m.x, indent: m.indent, width: m.width, height: m.height }
+    for (const k of RUN_STYLE_KEYS) {
+      const v = cleanOverride(k, m[k])
+      if (v !== undefined) Object.assign(out.marker, { [k]: v })
+    }
+    if (typeof m.image === 'string' && /^data:image\/(png|jpeg|gif);base64,/i.test(m.image))
+      out.marker.image = m.image
+  }
   if (ALIGNS.has(p.align as string) && p.align !== el?.align)
     out.align = p.align as TextParagraph['align']
   for (const k of ['spaceBefore', 'spaceAfter'] as const) {

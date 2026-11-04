@@ -56,7 +56,9 @@ export function paragraphCss(p: ParagraphProps): string {
     // padding, not margins: PowerPoint adds space before and after, CSS margins collapse
     p.spaceBefore && `padding-top:${p.spaceBefore}px`,
     p.spaceAfter && `padding-bottom:${p.spaceAfter}px`,
-    p.level && `padding-inline-start:${p.level * 1.4}em`,
+    p.marker
+      ? `padding-inline-start:${p.marker.x}px`
+      : p.level && `padding-inline-start:${p.level * 1.4}em`,
     p.rtl && 'direction:rtl',
   ]
     .filter(Boolean)

@@ -1026,6 +1026,13 @@ E/../tests/ooxml-schema.test.ts:25-28. Locally, put
 
 ## PowerPoint adapter additions (2026-10-10)
 
+- Imported paragraphs retain the existing PPTX layout's resolved marker (glyph, font,
+  colour, size, picture and hanging indent), including master bodyStyle levels and
+  mixed numbering schemes. Markers stay separate from editable body text and survive
+  `.glad` save. Acceptance: `PowerPoint fixture markers survive import and glad save`,
+  `PowerPoint master bodyStyle markers retain each level`, and `imported paragraph
+markers draw on the canvas and in SVG exports`.
+
 The task-specific specifications below supersede earlier unsupported classifications
 only for the implemented adapter behavior. Rendering and UI integration remain with
 Slides' owner.

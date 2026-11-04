@@ -794,6 +794,8 @@ export interface TextRun extends TextRunStyle {
 
 /** the properties a paragraph may set for itself (schema 3); absent = the box's */
 export interface ParagraphProps {
+  /** Resolved imported list marker, separate from editable text; positions in px. */
+  marker?: TextRun & { x: number; indent: number; image?: string; width: number; height: number }
   align?: TextAlign
   /** px */
   spaceBefore?: number

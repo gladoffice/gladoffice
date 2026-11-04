@@ -8,6 +8,68 @@ import { pageToSvg, scalePath } from './svg'
 import { styleRange } from '../text/runs'
 import { parseGladOfficeFile, serializeDoc } from './gladoffice-file'
 import { connectorSvg } from '../utils/connectors'
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { flushSync, mount, unmount } from 'svelte'
+import { importPptx } from '@gladoffice/pptx-artboard'
+import TextBody from '../components/canvas/TextBody.svelte'
+import type { CanvasElement, TextElement } from '../types'
+import { usage } from '../fonts/embed'
+
+it('imported paragraph markers draw on the canvas and in SVG exports', async () => {
+  const { doc } = await importPptx(
+    new Uint8Array(
+      readFileSync(
+        resolve(
+          import.meta.dirname,
+          '../../../../fixtures/slides/02-text-autofit-columns-bullets.pptx',
+        ),
+      ),
+    ),
+  )
+  const flat = (els: CanvasElement[]): TextElement[] =>
+    els.flatMap((e) => (e.type === 'group' ? flat(e.children) : e.type === 'text' ? [e] : []))
+  const boxes = flat(doc.pages[2]!.elements)
+  for (const [prefix, expected] of [
+    ['Custom character', ['➤', '✓', '–', 'o', '', '']],
+    ['Arabic with', ['1.', '2.', '(a)', '(b)', '3.', 'IV.', 'V.', '①', '②']],
+  ] as const) {
+    const el = boxes.find((e) => e.text.startsWith(prefix))!
+    const host = document.body.appendChild(document.createElement('div'))
+    const app = mount(TextBody, { target: host, props: { el } })
+    flushSync()
+    try {
+      const markers = [...host.querySelectorAll<HTMLElement>('[data-list-marker]')]
+      expect(markers.map((m) => m.textContent)).toEqual(expected)
+      if (prefix === 'Custom character') {
+        expect(markers[2]!.style.fontSize).toBe('24px')
+        expect(markers[2]!.parentElement!.style.paddingInlineStart).toBe('72px')
+        const img = markers[4]!.querySelector('img')!
+        expect(img.src).toMatch(/^data:image\/png;base64,/)
+        expect(img.height).toBe(36)
+      }
+      const one = createDocument({ width: doc.width, height: doc.height })
+      one.pages[0]!.elements = [el]
+      const svg = parse(pageToSvg(one, 0))
+      if (prefix === 'Custom character') {
+        expect(usage(one.pages).get('Courier New')?.chars.has(111)).toBe(true)
+        expect(usage(one.pages).get('Arial')?.chars.has(8211)).toBe(true)
+      }
+      for (const m of expected.filter(Boolean)) expect(svg.documentElement.textContent).toContain(m)
+      if (prefix === 'Custom character') {
+        expect(svg.querySelector('image')!.getAttribute('href')).toMatch(/^data:image\/png;base64,/)
+        expect(
+          [...svg.querySelectorAll('tspan')]
+            .find((s) => s.textContent === '–')!
+            .getAttribute('font-size'),
+        ).toBe('24')
+      }
+    } finally {
+      await unmount(app)
+      host.remove()
+    }
+  }
+})
 
 function parse(svg: string) {
   const dom = new DOMParser().parseFromString(svg, 'image/svg+xml')
