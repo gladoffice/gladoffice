@@ -1113,6 +1113,8 @@ export interface ShapeElement extends ElementBase, Effects {
   strokeWidth: number
   /** dash pattern preset */
   strokeStyle?: 'solid' | 'dashed' | 'dotted' | 'dash-dot'
+  /** Imported PowerPoint dash lengths in stroke widths, with the source preset for saving. */
+  strokeDash?: { preset: string; values: number[] }
   /** a gradient outline (schema 3); `stroke` keeps its first stop */
   strokeGradient?: GradientFill
   /** PowerPoint's cap, join and compound types (schema 3); flat, round and single when absent */
@@ -1153,7 +1155,8 @@ export type ShapeDefaults = Partial<
   Pick<ShapeElement, 'fill' | 'stroke' | 'strokeWidth' | 'strokeStyle' | 'shadow'>
 >
 
-export type LineCap = 'none' | 'arrow' | 'triangle' | 'circle' | 'square' | 'bar'
+export type LineCap =
+  'none' | 'arrow' | 'triangle' | 'stealth' | 'diamond' | 'circle' | 'square' | 'bar'
 
 /** A connector end glued to an element: its id and connection site (`connectionSites`). */
 export interface ConnectorEnd {
@@ -1184,6 +1187,7 @@ export interface LineElement extends ElementBase {
   stroke: string
   strokeWidth: number
   strokeStyle: 'solid' | 'dashed' | 'dotted' | 'dash-dot'
+  strokeDash?: ShapeElement['strokeDash']
   /** a double or triple rule, as on shapes (schema 3) */
   strokeCompound?: StrokeCompound
   /** a drawn line, as on shapes */
@@ -1191,6 +1195,9 @@ export interface LineElement extends ElementBase {
   strokeParams?: StrokeParams
   startCap: LineCap
   endCap: LineCap
+  /** Imported arrow-end dimensions in stroke widths. */
+  startCapSize?: { length: number; width: number }
+  endCapSize?: { length: number; width: number }
 }
 
 export interface GroupElement extends ElementBase {

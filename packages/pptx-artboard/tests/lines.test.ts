@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Outline dashes (docs/spec/parity/slides-replacement.md, row 189).
 import { describe, expect, it } from 'vitest'
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import {
   createDocument,
   createLine,
@@ -391,5 +393,66 @@ describe('drawn lines', () => {
     expect(xml).toContain(`<p:spTgt spid="${groupId}"/>`)
     const back = (await importPptx(bytes)).doc.pages[0]!.elements
     expect(back.map((e) => e.type)).toEqual(['group'])
+  })
+})
+
+const officeLines = () =>
+  importPptx(
+    new Uint8Array(
+      readFileSync(
+        resolve(import.meta.dirname, '../../../fixtures/slides/03-shapes-fills-lines.pptx'),
+      ),
+    ),
+  )
+
+describe('PowerPoint reference lines', () => {
+  it('PowerPoint line fixture keeps widths, dash presets and sized arrowheads', async () => {
+    const { doc } = await officeLines()
+    const lines = doc.pages[2]!.elements.filter((e): e is LineElement => e.type === 'line')
+    // Office PDF at 144 dpi: stroke widths 2..12.5 px, long dashes 8 times the width.
+    expect(lines.slice(0, 8).map((e) => e.strokeWidth)).toEqual([2, 3.5, 5, 6.5, 8, 9.5, 11, 12.5])
+    expect(lines.slice(1, 8).map((e) => e.strokeDash?.preset)).toEqual([
+      'sysDot',
+      'sysDash',
+      'dash',
+      'dashDot',
+      'lgDash',
+      'lgDashDot',
+      'lgDashDotDot',
+    ])
+    const ends = lines.slice(8)
+    expect(ends.map((e) => [e.startCap, e.endCap])).toEqual([
+      ['triangle', 'none'],
+      ['arrow', 'arrow'],
+      ['stealth', 'circle'],
+      ['diamond', 'triangle'],
+      ['circle', 'stealth'],
+    ])
+    expect(ends[1]).toMatchObject({
+      startCapSize: { length: 3, width: 3 },
+      endCapSize: { length: 5, width: 5 },
+    })
+    const group = doc.pages[2]!.elements.find((e) => e.name === 'Rectangle 15')!
+    const compound = group.type === 'group' ? group.children[0] : group
+    expect(compound).toMatchObject({ strokeWidth: 12, strokeCompound: 'thickThin' })
+    const single = createDocument({ width: doc.width, height: doc.height })
+    single.pages[0]!.elements = lines
+    const back = (await importPptx((await exportPptx(single)).bytes)).doc.pages[0]!
+      .elements as LineElement[]
+    expect(
+      back.map((e) => [e.strokeDash, e.startCap, e.endCap, e.startCapSize, e.endCapSize]),
+    ).toEqual(lines.map((e) => [e.strokeDash, e.startCap, e.endCap, e.startCapSize, e.endCapSize]))
+  })
+
+  it('PowerPoint freeform keeps both wave paths', async () => {
+    const { doc } = await officeLines()
+    const wave = doc.pages[4]!.elements.find((e) => e.name === 'Bezier wave') as ShapeElement
+    // Office draws the cubic wave plus a half-ellipse ending at (100, 100).
+    expect(wave.path?.match(/M/g)).toHaveLength(2)
+    expect(wave.path?.match(/C/g)).toHaveLength(4)
+    expect(wave.path).toMatch(/100 100$/)
+    const lines = doc.pages[4]!.elements.filter((e): e is LineElement => e.type === 'line')
+    expect(lines).toHaveLength(4)
+    expect(lines.map((e) => e.connector?.kind)).toEqual(['straight', 'elbow', 'curved', 'elbow'])
   })
 })

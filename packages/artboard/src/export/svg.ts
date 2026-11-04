@@ -38,7 +38,7 @@ import { pageHeight } from '../utils/pages'
 import { pageSlugs } from './html/assets'
 import { inlineBlobImages } from './html/bundle'
 import { chartSvgNow, hasChart, loadChartRenderer } from '../chart/render'
-import { connectorSvg } from '../utils/connectors'
+import { connectorSvg, lineCapSvg } from '../utils/connectors'
 import { scalePath } from '../utils/pathCommands'
 import { maskOutline } from '../utils/mask'
 import { drawnGeometry, drawnSvg } from '../utils/drawn'
@@ -366,8 +366,9 @@ function lineSvg(el: LineElement, defs: Defs): string {
   const sw = el.strokeWidth
   const s = Math.max(sw * 3, 10)
   const stroke = esc(el.stroke)
-  const dash =
-    el.strokeStyle === 'dashed'
+  const dash = el.strokeDash
+    ? el.strokeDash.values.map((v) => v * el.strokeWidth).join(' ')
+    : el.strokeStyle === 'dashed'
       ? `${n(sw * 3)} ${n(sw * 2.2)}`
       : el.strokeStyle === 'dotted'
         ? `${n(sw * 0.1)} ${n(sw * 2)}`
@@ -380,23 +381,18 @@ function lineSvg(el: LineElement, defs: Defs): string {
       dash ?? undefined,
       el.strokeCompound && !el.strokeKind ? defs.id() : undefined,
     )
-  const cap = (kind: string, atStart: boolean): string => {
-    const dir = atStart ? -1 : 1
-    const cx = atStart ? s / 2 : w - s / 2
-    switch (kind) {
-      case 'arrow':
-        return `<path d="M${n(cx - dir * s * 0.5)} ${n(y - s * 0.5)}L${n(cx + dir * s * 0.5)} ${n(y)}L${n(cx - dir * s * 0.5)} ${n(y + s * 0.5)}" fill="none" stroke="${stroke}" stroke-width="${n(sw)}" stroke-linecap="round" stroke-linejoin="round"/>`
-      case 'triangle':
-        return `<path d="M${n(cx - dir * s * 0.5)} ${n(y - s * 0.45)}L${n(cx + dir * s * 0.5)} ${n(y)}L${n(cx - dir * s * 0.5)} ${n(y + s * 0.45)}Z" fill="${stroke}"/>`
-      case 'circle':
-        return `<circle cx="${n(cx)}" cy="${n(y)}" r="${n(s * 0.4)}" fill="${stroke}"/>`
-      case 'square':
-        return `<rect x="${n(cx - s * 0.4)}" y="${n(y - s * 0.4)}" width="${n(s * 0.8)}" height="${n(s * 0.8)}" fill="${stroke}"/>`
-      case 'bar':
-        return `<line x1="${n(cx)}" y1="${n(y - s * 0.5)}" x2="${n(cx)}" y2="${n(y + s * 0.5)}" stroke="${stroke}" stroke-width="${n(sw)}" stroke-linecap="round"/>`
-      default:
-        return ''
-    }
+  const cap = (kind: LineElement['startCap'], atStart: boolean): string => {
+    const dimensions = atStart ? el.startCapSize : el.endCapSize
+    return lineCapSvg(
+      kind,
+      atStart ? 0 : w,
+      y,
+      atStart ? -1 : 1,
+      dimensions ? dimensions.length * sw : s,
+      sw,
+      stroke,
+      dimensions ? dimensions.width * sw : undefined,
+    )
   }
   const inset = (kind: string) => (kind === 'none' ? 0 : s * 0.55)
   const squash =
@@ -404,7 +400,7 @@ function lineSvg(el: LineElement, defs: Defs): string {
       ? ` transform="scale(${n(el.width / w)} ${n(el.height / h)})"`
       : ''
   const [x1, x2] = [inset(el.startCap), w - inset(el.endCap)]
-  const linecap = el.strokeStyle === 'dotted' ? 'round' : 'butt'
+  const linecap = !el.strokeDash && el.strokeStyle === 'dotted' ? 'round' : 'butt'
   let body: string
   if (el.strokeKind && sw > 0)
     // a drawn line (utils/drawn.ts)
