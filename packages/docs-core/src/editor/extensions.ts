@@ -2371,7 +2371,7 @@ function markerClippedByCell(
 /**
  * Word merges w:ind per attribute: the paragraph's own firstLine/hanging (an
  * explicit firstLine="0" included) replaces the level's special indent.
- * null = the level carries no indent at all and the CSS default hang applies.
+ * null = the level carries no indent; inherit the style or default to zero.
  */
 function specialIndentTw(attrs: Record<string, unknown>, level: NumberingLevel): number | null {
   if (attrs.indentFirstLine != null) return Number(attrs.indentFirstLine)
@@ -2618,15 +2618,18 @@ export const ListNumberingExtension = Extension.create<object, ListNumberingStor
         const level = def?.levels[Math.max(0, refs[i].ilvl)]
         if (level) {
           const nodeAttrs = stray ? strayGeometryAttrs(nodes[i].node) : nodes[i].node.attrs
+          const style = storage.styles?.get(String(nodeAttrs.styleId ?? ''))?.display
           // an explicit w:ind left (0 included) beats the numbering level's indent
           const leftTw =
-            nodeAttrs.indentLeft != null ? Number(nodeAttrs.indentLeft) : (level.indentLeft ?? 0)
-          if (nodeAttrs.indentLeft == null && level.indentLeft !== undefined) {
-            styles.push(`--li-left:${level.indentLeft / 20}pt`)
+            nodeAttrs.indentLeft != null
+              ? Number(nodeAttrs.indentLeft)
+              : (level.indentLeft ?? style?.indentLeftTwips ?? 0)
+          if (nodeAttrs.indentLeft == null) {
+            styles.push(`--li-left:${leftTw / 20}pt`)
           }
           const ownFirst =
             nodeAttrs.indentFirstLine == null ? null : Number(nodeAttrs.indentFirstLine)
-          const firstTw = specialIndentTw(nodeAttrs, level)
+          const firstTw = specialIndentTw(nodeAttrs, level) ?? style?.indentFirstLineTwips ?? 0
           const runSizeHalf =
             (stray
               ? (nodes[i].node.attrs.strayRuns as Run[] | null)?.[0]?.sizeHalfPoints
