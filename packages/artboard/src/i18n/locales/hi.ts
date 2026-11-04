@@ -2,6 +2,22 @@
 import type { MessageKey } from '../en'
 
 export default {
+  // ── website and app form controls
+  'Form controls': 'फ़ॉर्म नियंत्रण',
+  'Form control': 'फ़ॉर्म नियंत्रण',
+  'Text input': 'टेक्स्ट फ़ील्ड',
+  'Number input': 'संख्या फ़ील्ड',
+  Textarea: 'बहुपंक्ति टेक्स्ट',
+  Checkbox: 'चेक बॉक्स',
+  Radio: 'रेडियो बटन',
+  Select: 'ड्रॉप-डाउन सूची',
+  Label: 'लेबल',
+  'Field name': 'फ़ील्ड का नाम',
+  'Initial value': 'प्रारंभिक मान',
+  Placeholder: 'प्लेसहोल्डर',
+  Checked: 'चयनित',
+  Step: 'वृद्धि',
+  'Options (one per line)': 'विकल्प (प्रति पंक्ति एक)',
   'Copy prompt': 'प्रॉम्प्ट कॉपी करें',
   // ── animation
   none: 'कोई नहीं',

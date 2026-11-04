@@ -2,6 +2,22 @@
 import type { MessageKey } from '../en'
 
 export default {
+  // ── website and app form controls
+  'Form controls': 'Элементы формы',
+  'Form control': 'Элемент формы',
+  'Text input': 'Текстовое поле',
+  'Number input': 'Числовое поле',
+  Textarea: 'Многострочное поле',
+  Checkbox: 'Флажок',
+  Radio: 'Переключатель',
+  Select: 'Раскрывающийся список',
+  Label: 'Подпись',
+  'Field name': 'Имя поля',
+  'Initial value': 'Начальное значение',
+  Placeholder: 'Подсказка',
+  Checked: 'Отмечен',
+  Step: 'Шаг',
+  'Options (one per line)': 'Варианты (по одному на строку)',
   'Copy prompt': 'Копировать промпт',
   // ── animation
   none: 'нет',

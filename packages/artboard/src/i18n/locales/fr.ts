@@ -2,6 +2,22 @@
 import type { MessageKey } from '../en'
 
 export default {
+  // ── website and app form controls
+  'Form controls': 'Contrôles de formulaire',
+  'Form control': 'Contrôle de formulaire',
+  'Text input': 'Champ de texte',
+  'Number input': 'Champ numérique',
+  Textarea: 'Zone de texte',
+  Checkbox: 'Case à cocher',
+  Radio: 'Bouton radio',
+  Select: 'Liste déroulante',
+  Label: 'Libellé',
+  'Field name': 'Nom du champ',
+  'Initial value': 'Valeur initiale',
+  Placeholder: 'Texte indicatif',
+  Checked: 'Coché',
+  Step: 'Pas',
+  'Options (one per line)': 'Options (une par ligne)',
   'Copy prompt': 'Copier l’instruction',
   // ── animation
   none: 'aucune',

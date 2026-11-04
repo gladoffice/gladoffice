@@ -2,6 +2,22 @@
 import type { MessageKey } from '../en'
 
 export default {
+  // ── website and app form controls
+  'Form controls': 'Điều khiển biểu mẫu',
+  'Form control': 'Điều khiển biểu mẫu',
+  'Text input': 'Ô nhập văn bản',
+  'Number input': 'Ô nhập số',
+  Textarea: 'Vùng văn bản',
+  Checkbox: 'Hộp kiểm',
+  Radio: 'Nút tùy chọn',
+  Select: 'Danh sách thả xuống',
+  Label: 'Nhãn',
+  'Field name': 'Tên trường',
+  'Initial value': 'Giá trị ban đầu',
+  Placeholder: 'Văn bản gợi ý',
+  Checked: 'Đã chọn',
+  Step: 'Bước tăng',
+  'Options (one per line)': 'Tùy chọn (mỗi dòng một mục)',
   'Copy prompt': 'Sao chép lời nhắc',
   // ── animation
   none: 'không có',

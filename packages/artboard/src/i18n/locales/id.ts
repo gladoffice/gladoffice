@@ -2,6 +2,22 @@
 import type { MessageKey } from '../en'
 
 export default {
+  // ── website and app form controls
+  'Form controls': 'Kontrol formulir',
+  'Form control': 'Kontrol formulir',
+  'Text input': 'Input teks',
+  'Number input': 'Input angka',
+  Textarea: 'Area teks',
+  Checkbox: 'Kotak centang',
+  Radio: 'Tombol radio',
+  Select: 'Daftar tarik-turun',
+  Label: 'Label',
+  'Field name': 'Nama bidang',
+  'Initial value': 'Nilai awal',
+  Placeholder: 'Teks petunjuk',
+  Checked: 'Dicentang',
+  Step: 'Kenaikan',
+  'Options (one per line)': 'Opsi (satu per baris)',
   'Copy prompt': 'Salin prompt',
   // ── animation
   none: 'tidak ada',
