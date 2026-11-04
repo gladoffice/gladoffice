@@ -14,8 +14,8 @@ serialize the same document content and computed styles. The single file embeds 
 pictures and used web fonts; the folder writes `index.html`, `css/site.css`,
 `css/index.css`, `js/site.js`, `tokens.css`, and its used `fonts/` and `assets/` files,
 with relative references. No other UI is added. Both formats follow the lifecycle
-rules below, including when reading embedded resources takes time. New format labels
-are English-only until the separate interface translation step.
+rules below, including when reading embedded resources takes time. Format labels use
+the selected interface language and retain the HTML and .zip format names.
 
 An export belongs to the editor that started it. HTML export captures the owning
 editor and document generation before waiting for progressive loading. Closing

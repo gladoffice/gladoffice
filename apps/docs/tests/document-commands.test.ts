@@ -2,8 +2,6 @@
 import { expect, it, vi } from 'vitest'
 import { createDocumentCommands, documentFileItems } from '../src/renderer/document-commands'
 import { setModuleLang } from '@gladoffice/docs-core/i18n/locale'
-import { strings } from '@gladoffice/docs-core/i18n/strings'
-import type { Lang } from '@gladoffice/i18n'
 
 vi.mock('react', () => {
   throw new Error('Document commands must not import React')
@@ -89,23 +87,6 @@ it('Docs document shortcuts claim print, help and zoom before browser handling',
   })
   expect(await commands.dispatchShortcut(superscript, { inEditor: true })).toBe(false)
   expect(superscript.defaultPrevented).toBe(false)
-})
-
-it('Docs HTML format labels fall back to English until translated', () => {
-  const { commands } = setup()
-  const locales = Object.keys(strings) as Lang[]
-  expect(locales).toHaveLength(21)
-  for (const lang of locales) {
-    const label = strings[lang].appExportHtml
-    expect(typeof label, lang).toBe('string')
-    expect(label.length, lang).toBeGreaterThan(0)
-    expect(label.length, lang).toBeLessThan(80)
-    expect(label.match(/\{[^}]+\}/g) ?? [], lang).toEqual([])
-    setModuleLang(lang)
-    expect(commands.state('export-html').label, lang).toBe('HTML (single file)')
-    expect(commands.state('export-html-folder').label, lang).toBe('HTML (website folder .zip)')
-  }
-  setModuleLang('en')
 })
 
 it('Docs hanging indent claims editor keys while leaving browser tab shortcuts alone', async () => {
