@@ -3,6 +3,7 @@
 import type { zh } from './zh'
 
 export const it = {
+  appRemoveBackground: 'Rimuovi sfondo',
   appDelimitedSaveTitle: 'Salvare in {format}?',
   appDelimitedSaveBody:
     '{format} conserva solo i valori del foglio corrente. I risultati delle formule vengono conservati come valori; le formule, la formattazione, le altre funzionalità e gli altri fogli andranno persi. Salva in .xlsx per mantenere le funzionalità della cartella di lavoro.',
