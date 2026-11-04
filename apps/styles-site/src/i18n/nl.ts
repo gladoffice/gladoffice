@@ -99,6 +99,7 @@ export default {
   promptKindPoster: 'Poster',
   promptKindDoc: 'Document',
   promptKindSocial: 'Socialmediabericht',
+  promptKindPicture: 'Afbeelding',
   promptKindCard: 'Kaart',
   promptExamples: 'Voorbeeldlinks toevoegen die de AI kan bestuderen',
   promptFonts: 'Lettertypen',

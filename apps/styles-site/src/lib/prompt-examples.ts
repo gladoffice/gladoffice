@@ -2,7 +2,11 @@
 // The example links of a style's prompt (docs/spec/styles-site.md, Style page, Prompt): the
 // style's live web page, its showcase pictures and previews of its templates, as absolute
 // addresses on our own sites, for each choice of Made for.
-import type { PageKind, PromptExample, PromptKind } from '../../../../packages/stylepick/src/prompt/index'
+import type {
+  PageKind,
+  PromptExample,
+  PromptKind,
+} from '../../../../packages/stylepick/src/prompt/index'
 import type { Style, TemplateCard } from './types'
 
 type ExampleChoice = PromptKind | 'any'
@@ -64,10 +68,10 @@ export function promptExamples(
   const previews = (list: readonly TemplateCard[]): PromptExample[] =>
     list.map((t) => ({ kind: 'preview', url: urls.preview(t.id) }))
   const cap = (list: PromptExample[]) => list.slice(0, MAX_EXAMPLES)
-  const out = { any: cap([...pictures, ...page, ...previews(cards)]), picture: [] } as Record<
-    ExampleChoice,
-    PromptExample[]
-  >
+  const out = {
+    any: cap([...pictures, ...page, ...previews(cards)]),
+    picture: [] as PromptExample[],
+  } as Record<ExampleChoice, PromptExample[]>
   for (const kind of KINDS) {
     const own = cards.filter((t) => KIND_CATEGORIES[kind].includes(t.category))
     const rest = cards.filter((t) => !own.includes(t))

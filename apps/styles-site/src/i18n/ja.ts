@@ -97,6 +97,7 @@ export default {
   promptKindPoster: 'ポスター',
   promptKindDoc: 'ドキュメント',
   promptKindSocial: 'SNS投稿',
+  promptKindPicture: '画像',
   promptKindCard: 'カード',
   promptExamples: 'AIが参考にする作例のリンクを含める',
   promptFonts: 'フォント',

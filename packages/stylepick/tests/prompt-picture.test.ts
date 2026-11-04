@@ -18,9 +18,15 @@ it('picture prompts are one paragraph with a subject, image palette, aspect rati
       const text = await stylePrompt({ [id]: data }, id, { lang, purpose: 'user', kind: 'picture' })
       expect(text, `${lang} ${id}`).toMatch(/^\[subject\]/)
       expect(text.trim().split('\n')).toHaveLength(1)
-      expect(text).not.toMatch(/^\s*#|https?:|\{subject\}|\b(?:Fonts|Type|Layout|Craft|Composition):/m)
-      expect(text).not.toMatch(/\b(?:fonts?|typeface|typography|layouts?|pages?|slides?|buttons?|panels?|navigation|CSS|HTML|web)\b/i)
+      expect(text).not.toMatch(
+        /^\s*#|https?:|\{subject\}|\b(?:Fonts|Type|Layout|Craft|Composition):/m,
+      )
+      expect(text).not.toMatch(
+        /\b(?:fonts?|typeface|typography|layouts?|pages?|slides?|buttons?|panels?|navigation|CSS|HTML|web)\b/i,
+      )
       expect(text).not.toContain(strings.reference)
+      expect(text).not.toMatch(/numéros de catalogue|tipograf|字体|書体|サンセリフ|서체|카탈로그/i)
+      expect(text).not.toMatch(/#[A-F0-9]{6} [\p{Script=Han}\p{Script=Hiragana}]/u)
       expect(text).toContain(data.name)
       expect(text).toContain('3:2')
       expect(text).toContain(strings.picture.aspect)
@@ -43,10 +49,17 @@ it('picture prompts ignore page options and appended examples', async () => {
       for (const plan of [true, false])
         for (const length of ['short', 'full'] as const)
           for (const source of ['gladoffice', 'google', 'download'] as const)
-            expect(await stylePrompt(file, 'memphis', {
-              lang, purpose, kind: 'picture', plan, length,
-              fonts: { source, base: 'https://fonts.test/' }, examples: EXAMPLES,
-            })).toBe(plain)
+            expect(
+              await stylePrompt(file, 'memphis', {
+                lang,
+                purpose,
+                kind: 'picture',
+                plan,
+                length,
+                fonts: { source, base: 'https://fonts.test/' },
+                examples: EXAMPLES,
+              }),
+            ).toBe(plain)
     expect(await withExamples(plain, lang, EXAMPLES)).toBe(plain)
   }
 })
@@ -54,7 +67,11 @@ it('picture prompts ignore page options and appended examples', async () => {
 it('picture prompts reuse image data without page directions or duplicate sentences', async () => {
   for (const id of STYLES) {
     const data = promptData(id, 'en')
-    const text = await stylePrompt({ [id]: data }, id, { lang: 'en', purpose: 'user', kind: 'picture' })
+    const text = await stylePrompt({ [id]: data }, id, {
+      lang: 'en',
+      purpose: 'user',
+      kind: 'picture',
+    })
     expect(text).toContain(data.image.replaceAll('{subject}', '[subject]'))
     expect(text).toContain(data.avoid.split(',')[0])
     expect(text).not.toContain('a page so busy')
@@ -63,12 +80,18 @@ it('picture prompts reuse image data without page directions or duplicate senten
   }
   const data = promptData('ink-wash', 'en')
   const sentence = 'Dry-brush texture on rice paper.'
-  const text = composePrompt({
-    ...data,
-    summary: '', look: `${sentence} Use a website layout with two panels.`,
-    image: `An ink painting of {subject}. ${sentence}`,
-    photos: '', avoid: '',
-  }, PROMPT_EN, { purpose: 'user', kind: 'picture' })
+  const text = composePrompt(
+    {
+      ...data,
+      summary: '',
+      look: `${sentence} Use a website layout with two panels.`,
+      image: `An ink painting of {subject}. ${sentence}`,
+      photos: '',
+      avoid: '',
+    },
+    PROMPT_EN,
+    { purpose: 'user', kind: 'picture' },
+  )
   expect(text.split(sentence)).toHaveLength(2)
   expect(text).not.toMatch(/website|layout|panels/)
   expect(text).not.toContain('{subject}')
@@ -80,11 +103,14 @@ it('picture prompt output stays stable in all six languages', async () => {
   for (const lang of LANGS)
     for (const id of STYLES) {
       const text = await stylePrompt({ [id]: promptData(id, lang) }, id, {
-        lang, purpose: 'user', kind: 'picture',
+        lang,
+        purpose: 'user',
+        kind: 'picture',
       })
       expect(text).toMatch(/^\[subject\]/)
       if (lang === 'en') english[id] = text
-      else translated[`${lang} ${id}`] = createHash('sha256').update(text).digest('hex').slice(0, 16)
+      else
+        translated[`${lang} ${id}`] = createHash('sha256').update(text).digest('hex').slice(0, 16)
     }
   expect(english).toMatchSnapshot('English picture prompts')
   expect(translated).toMatchSnapshot('Translated picture prompts')

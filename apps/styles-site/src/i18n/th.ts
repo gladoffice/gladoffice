@@ -96,6 +96,7 @@ export default {
   promptKindPoster: 'โปสเตอร์',
   promptKindDoc: 'เอกสาร',
   promptKindSocial: 'โพสต์โซเชียลมีเดีย',
+  promptKindPicture: 'รูปภาพ',
   promptKindCard: 'การ์ด',
   promptExamples: 'ใส่ลิงก์ตัวอย่างให้ AI ศึกษา',
   promptFonts: 'แบบอักษร',

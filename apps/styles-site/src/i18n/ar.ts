@@ -96,6 +96,7 @@ export default {
   promptKindPoster: 'ملصق',
   promptKindDoc: 'مستند',
   promptKindSocial: 'منشور للتواصل الاجتماعي',
+  promptKindPicture: 'صورة',
   promptKindCard: 'بطاقة',
   promptExamples: 'تضمين روابط أمثلة ليدرسها الذكاء الاصطناعي',
   promptFonts: 'الخطوط',

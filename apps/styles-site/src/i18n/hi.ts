@@ -99,6 +99,7 @@ export default {
   promptKindPoster: 'पोस्टर',
   promptKindDoc: 'दस्तावेज़',
   promptKindSocial: 'सोशल मीडिया पोस्ट',
+  promptKindPicture: 'चित्र',
   promptKindCard: 'कार्ड',
   promptExamples: 'AI के अध्ययन के लिए उदाहरणों के लिंक जोड़ें',
   promptFonts: 'फ़ॉन्ट',

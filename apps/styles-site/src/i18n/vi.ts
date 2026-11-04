@@ -98,6 +98,7 @@ export default {
   promptKindPoster: 'Áp phích',
   promptKindDoc: 'Tài liệu',
   promptKindSocial: 'Bài đăng mạng xã hội',
+  promptKindPicture: 'Hình ảnh',
   promptKindCard: 'Thiệp',
   promptExamples: 'Thêm liên kết ví dụ để AI nghiên cứu',
   promptFonts: 'Phông chữ',

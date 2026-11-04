@@ -104,6 +104,7 @@ export default {
   promptKindPoster: 'Poster',
   promptKindDoc: 'Document',
   promptKindSocial: 'Social media post',
+  promptKindPicture: 'Picture',
   promptKindCard: 'Card',
   promptExamples: 'Include example links for the AI to study',
   promptFonts: 'Fonts',

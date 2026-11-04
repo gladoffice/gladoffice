@@ -28,8 +28,11 @@ export const PROMPT_EN: PromptStrings = {
     lead: '{name} style',
     palette: 'Palette',
     roles: {
-      ground: 'ground', text: 'foreground marks', primary: 'main colour',
-      accent: 'accent', accent2: 'smallest colour touches',
+      ground: 'ground',
+      text: 'foreground marks',
+      primary: 'main colour',
+      accent: 'accent',
+      accent2: 'smallest colour touches',
     },
     aspect: 'Aspect ratio: 3:2 (change as needed)',
     avoid: 'Avoid',

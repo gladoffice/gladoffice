@@ -97,6 +97,7 @@ export default {
   promptKindPoster: 'Плакат',
   promptKindDoc: 'Документ',
   promptKindSocial: 'Публикация в соцсетях',
+  promptKindPicture: 'Изображение',
   promptKindCard: 'Карточка',
   promptExamples: 'Добавить ссылки на примеры для изучения ИИ',
   promptFonts: 'Шрифты',

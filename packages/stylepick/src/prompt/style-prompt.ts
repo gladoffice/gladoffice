@@ -336,7 +336,8 @@ function paletteLines(d: StylePromptData, s: PromptStrings, both: boolean): stri
 }
 
 // These clauses describe pages or typography, not an image's medium or appearance.
-const PAGE_WORDS = /\b(?:pages?|slides?|web(?:site)?s?|layouts?|fonts?|typefaces?|typography|headings?|titles?|text|navigation|buttons?|panels?|catalogue numbers|track lists?|sans|CSS|HTML|police|titres?|textes?|navigation|pages?|tipograf\w*|títulos?|letra|catálogo|páginas?)\b|字体|字号|标题|无衬线|导航|编号|書体|タイトル|サンセリフ|ナビゲーション|カタログ番号|文字|ページ|서체|제목|산세리프|탐색|카탈로그|글자|페이지|乱到没有中心/i
+const PAGE_WORDS =
+  /\b(?:pages?|slides?|web(?:site)?s?|layouts?|fonts?|typefaces?|typography|headings?|titles?|text|navigation|buttons?|panels?|catalogue numbers|track lists?|sans|CSS|HTML|polices?|titres?|textes?|numéros de catalogue|tipograf\w*|títulos?|letra|catálogo|páginas?)\b|字体|字号|标题|无衬线|导航|编号|書体|タイトル|サンセリフ|ナビゲーション|カタログ番号|文字|ページ|서체|제목|산세리프|탐색|카탈로그|글자|페이지|乱到没有中心/i
 const NEUTRAL_PHOTOS = /^(?:Natural|Naturel|自然|ナチュラル|자연스럽게)$/i
 const sentences = (text: string) => text.split(/(?<=[.!?])\s+|(?<=[。！？])/u)
 
@@ -346,24 +347,40 @@ function picturePrompt(d: StylePromptData, s: PromptStrings): string {
   const pattern = d.image.replaceAll('{subject}', '[subject]').replace(/\s+/g, ' ').trim()
   const end = (text: string) => text && (/[.!?。！？]$/.test(text) ? text : text + stop)
   const relevant = (text: string, list = false) => {
-    const parts = list
-      ? text.split(/[,;，；、]|\s+y\s+(?=las páginas)/u)
-      : sentences(text)
-    return parts.map((part) => part.trim()).filter((part) =>
-      part && !PAGE_WORDS.test(part) && !pattern.toLowerCase().includes(part.toLowerCase()),
-    ).join(list ? (space ? ', ' : '、') : space)
+    const parts = list ? text.split(/[,;，；、]|\s+y\s+(?=las páginas)/u) : sentences(text)
+    return parts
+      .map((part) => part.trim())
+      .filter(
+        (part) =>
+          part && !PAGE_WORDS.test(part) && !pattern.toLowerCase().includes(part.toLowerCase()),
+      )
+      .join(list ? (space ? ', ' : '、') : space)
   }
   const palette = (['ground', 'text', 'primary', 'accent', 'accent2'] as const)
     .filter((role) => d.palette[d.lead][role])
-    .map((role) => `${d.palette[d.lead][role]} ${p.roles[role]}`).join(', ')
+    .map((role) => `${d.palette[d.lead][role]}${space}${p.roles[role]}`)
+    .join(space ? ', ' : '、')
   // Shapes describes picture-frame masks and corners; geometry inside the image is in look/image.
   const photos = NEUTRAL_PHOTOS.test(d.photos) ? '' : relevant(d.photos)
-  return [
-    end('[subject]'), end(p.lead.replace('{name}', d.name)),
-    end(relevant(d.summary, PAGE_WORDS.test(d.summary))), end(relevant(d.look)), end(photos),
-    palette && end(p.palette + colon + palette), pattern, end(p.aspect),
-    end(p.avoid + colon + [p.exclusions, relevant(d.avoid, true)].filter(Boolean).join('; ')),
-  ].filter(Boolean).join(space) + '\n'
+  return (
+    [
+      end('[subject]'),
+      end(p.lead.replace('{name}', d.name)),
+      end(relevant(d.summary, PAGE_WORDS.test(d.summary))),
+      end(relevant(d.look)),
+      end(photos),
+      palette && end(p.palette + colon + palette),
+      end(pattern),
+      end(p.aspect),
+      end(
+        p.avoid +
+          colon +
+          [p.exclusions, relevant(d.avoid, true)].filter(Boolean).join(space ? '; ' : '；'),
+      ),
+    ]
+      .filter(Boolean)
+      .join(space) + '\n'
+  )
 }
 
 /** A picture paragraph, or markdown with short sections, in the data's language. */

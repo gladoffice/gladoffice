@@ -101,6 +101,7 @@ export default {
   promptKindPoster: 'Cartel',
   promptKindDoc: 'Documento',
   promptKindSocial: 'Publicación para redes sociales',
+  promptKindPicture: 'Imagen',
   promptKindCard: 'Tarjeta',
   promptExamples: 'Incluir enlaces de ejemplo para que la AI los estudie',
   promptFonts: 'Fuentes',

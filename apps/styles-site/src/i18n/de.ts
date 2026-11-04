@@ -100,6 +100,7 @@ export default {
   promptKindPoster: 'Poster',
   promptKindDoc: 'Dokument',
   promptKindSocial: 'Social-Media-Beitrag',
+  promptKindPicture: 'Bild',
   promptKindCard: 'Karte',
   promptExamples: 'Beispiellinks zur Analyse durch die KI einfügen',
   promptFonts: 'Schriften',

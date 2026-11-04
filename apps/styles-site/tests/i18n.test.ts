@@ -43,7 +43,7 @@ it('every language has every English key with the same placeholders and markup',
 /** "Website template: {name}" with the colon as each language writes it (Style page, The preview bar) */
 const COLON: Record<string, RegExp> = {
   en: /^[^:：]+: \{name\}$/,
-  fr: /^[^:：\s]+(?: [^:：\s]+)* : \{name\}$/,
+  fr: /^[^:：\s]+(?: [^:：\s]+)*\u00a0: \{name\}$/,
   zh: /^[^:：\s]+：\{name\}$/,
   'zh-TW': /^[^:：\s]+：\{name\}$/,
   ja: /^[^:：\s]+：\{name\}$/,

@@ -97,6 +97,7 @@ export default {
   promptKindPoster: 'כרזה',
   promptKindDoc: 'מסמך',
   promptKindSocial: 'פוסט לרשתות חברתיות',
+  promptKindPicture: 'תמונה',
   promptKindCard: 'כרטיס',
   promptExamples: 'הוספת קישורים לדוגמאות שה־AI יוכל ללמוד מהן',
   promptFonts: 'גופנים',

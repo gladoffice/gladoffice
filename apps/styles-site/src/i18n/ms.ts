@@ -99,6 +99,7 @@ export default {
   promptKindPoster: 'Poster',
   promptKindDoc: 'Dokumen',
   promptKindSocial: 'Siaran media sosial',
+  promptKindPicture: 'Gambar',
   promptKindCard: 'Kad',
   promptExamples: 'Sertakan pautan contoh untuk dikaji oleh AI',
   promptFonts: 'Fon',

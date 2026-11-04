@@ -452,7 +452,7 @@ and sharing data of Search engines, below.
       gives the user prompt that kind's opening line, page plan and the kind's block of the
       design guide (`stylePrompt` with `kind` and `plan: true`; stylepick.md 8.1), still
       without the template maker's CJK and picture-subject notes. Any gives the design
-      guide's common part only. Picture (Chinese: 图片; owner decision, 2026-11-04) gives
+      guide's common part only. Picture (owner decision, 2026-11-04) gives
       the single-paragraph image prompt of stylepick.md 8.1. Its Fonts source select and
       example-links checkbox are hidden; their values do not affect a picture prompt.
       Language, Copy and Restore work as before. There are no picture examples or other

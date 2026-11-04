@@ -99,6 +99,7 @@ export default {
   promptKindPoster: 'Cartaz',
   promptKindDoc: 'Documento',
   promptKindSocial: 'Publicação para redes sociais',
+  promptKindPicture: 'Imagem',
   promptKindCard: 'Cartão',
   promptExamples: 'Incluir links de exemplo para a IA analisar',
   promptFonts: 'Fontes',

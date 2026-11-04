@@ -7,45 +7,82 @@ import { promptData } from '../../../packages/stylepick/tools/prompts/data'
 import StylePromptBox from '../src/components/StylePromptBox.svelte'
 import en from '../src/i18n/en'
 
-afterEach(() => { cleanup(); vi.unstubAllGlobals() })
+afterEach(() => {
+  cleanup()
+  vi.unstubAllGlobals()
+})
 
 it('Picture is last and hides page controls while composing, copying and restoring an image prompt', async () => {
   const data = promptData('memphis', 'en')
-  vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ memphis: data }))))
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async () => new Response(JSON.stringify({ memphis: data }))),
+  )
   const writeText = vi.fn(async () => {})
   Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true })
   const { container } = render(StylePromptBox, {
-    lang: 'en', id: 'memphis', text: 'Initial page prompt', base: '/styles/prompt/',
+    lang: 'en',
+    id: 'memphis',
+    text: 'Initial page prompt',
+    base: '/styles/prompt/',
     examples: {
       any: [{ kind: 'page', url: 'https://example.test/style' }],
-      deck: [], site: [], poster: [], doc: [], social: [], card: [], picture: [],
+      deck: [],
+      site: [],
+      poster: [],
+      doc: [],
+      social: [],
+      card: [],
+      picture: [],
     },
-    fontBase: 'https://font0.gladoffice.com/', langNames: { en: 'English', fr: 'Français' },
+    fontBase: 'https://font0.gladoffice.com/',
+    langNames: { en: 'English', fr: 'Français' },
     strings: {
-      copy: 'Copy', copied: en.promptCopied, selected: en.promptSelected,
-      restore: en.promptRestore, language: en.promptLanguage, englishNote: en.promptEnglishNote,
-      madeFor: en.promptMadeFor, any: en.promptAny, examples: en.promptExamples, fonts: en.promptFonts,
+      copy: 'Copy',
+      copied: en.promptCopied,
+      selected: en.promptSelected,
+      restore: en.promptRestore,
+      language: en.promptLanguage,
+      englishNote: en.promptEnglishNote,
+      madeFor: en.promptMadeFor,
+      any: en.promptAny,
+      examples: en.promptExamples,
+      fonts: en.promptFonts,
       fontSources: {
-        gladoffice: en.promptFontsGladoffice, google: en.promptFontsGoogle,
+        gladoffice: en.promptFontsGladoffice,
+        google: en.promptFontsGoogle,
         download: en.promptFontsDownload,
       },
       kinds: {
-        deck: en.promptKindDeck, site: en.promptKindSite, poster: en.promptKindPoster,
-        doc: en.promptKindDoc, social: en.promptKindSocial, card: en.promptKindCard,
+        deck: en.promptKindDeck,
+        site: en.promptKindSite,
+        poster: en.promptKindPoster,
+        doc: en.promptKindDoc,
+        social: en.promptKindSocial,
+        card: en.promptKindCard,
         picture: en.promptKindPicture,
       },
     },
   })
   const kind = container.querySelector<HTMLSelectElement>('.prompt-kind')!
   expect([...kind.options].map((option) => option.value)).toEqual([
-    'any', 'deck', 'site', 'poster', 'doc', 'social', 'card', 'picture',
+    'any',
+    'deck',
+    'site',
+    'poster',
+    'doc',
+    'social',
+    'card',
+    'picture',
   ])
   expect(kind.options[kind.options.length - 1]!.textContent).toBe('Picture')
   expect(screen.getByRole('combobox', { name: en.promptFonts })).toBeTruthy()
   await fireEvent.change(kind, { target: { value: 'picture' } })
   const area = screen.getByRole('textbox') as HTMLTextAreaElement
   const picture = await stylePrompt({ memphis: data }, 'memphis', {
-    lang: 'en', purpose: 'user', kind: 'picture',
+    lang: 'en',
+    purpose: 'user',
+    kind: 'picture',
   })
   await waitFor(() => expect(area.value).toBe(picture))
   expect(screen.queryByRole('combobox', { name: en.promptFonts })).toBeNull()

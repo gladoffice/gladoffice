@@ -1177,7 +1177,8 @@ subject, image palette, aspect ratio and avoid list`, `picture prompts ignore pa
 and appended examples`, `picture prompts reuse image data without page directions or
 duplicate sentences`, `picture prompt output stays stable in all six languages`.
 Acceptance (`tests/prompt-strings-parity.test.ts`): `every prompt strings file matches
-English structure, function contracts and tokens`.
+English structure, function contracts and tokens`. Every translated text is non-empty;
+Chinese and Japanese retain their intentional empty `punct.space` sentence joiner.
 
 ```ts
 // @gladoffice/stylepick/prompt

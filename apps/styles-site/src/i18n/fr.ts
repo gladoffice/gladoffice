@@ -102,6 +102,7 @@ export default {
   promptKindPoster: 'Affiche',
   promptKindDoc: 'Document',
   promptKindSocial: 'Publication sur les réseaux sociaux',
+  promptKindPicture: 'Image',
   promptKindCard: 'Carte',
   promptExamples: 'Inclure des liens d’exemple pour que l’AI les étudie',
   promptFonts: 'Polices',

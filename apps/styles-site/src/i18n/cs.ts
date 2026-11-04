@@ -98,6 +98,7 @@ export default {
   promptKindPoster: 'Plakát',
   promptKindDoc: 'Dokument',
   promptKindSocial: 'Příspěvek na sociální sítě',
+  promptKindPicture: 'Obrázek',
   promptKindCard: 'Přání',
   promptExamples: 'Zahrnout odkazy na příklady, které si AI může prostudovat',
   promptFonts: 'Písma',
