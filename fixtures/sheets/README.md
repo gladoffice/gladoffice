@@ -93,7 +93,8 @@ values.
 - `19-charts-column-bar.xlsx`: Excel draws the highlighted December bar red; fixed in
   GladOffice 2026-11-04 (real workbook import and SVG fill covered by unit tests).
 - `20-charts-line-pie-scatter.xlsx`: Excel smooths the Online line and draws the scatter
-  trendline with equation and R²; GladOffice does neither (markers are now drawn).
+  trendline with equation and R²; fixed in GladOffice 2026-11-04 (native import and
+  SVG unit tests; equation `y = 0.7266x + 4.0516`, `R² = 0.9351`).
 - `21-charts-combo-chartsheet.xlsx`: Excel prints the chartsheet as a page of its own.
 - `22-images-shapes.xlsx`: Excel draws the connector's arrowhead; GladOffice does not.
 - `27-cjk-rtl.xlsx`: Excel shows 12345 in Chinese financial numerals ([DBNum2]) and grows the title row.

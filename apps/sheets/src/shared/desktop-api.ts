@@ -431,6 +431,8 @@ const visualObjectSchema = z
               categoryFormat: z.string().optional(),
               color: z.string().optional(),
               trendline: z.string().optional(),
+              trendlineShowEquation: z.boolean().optional(),
+              trendlineShowRSquared: z.boolean().optional(),
               /// `c:f` range references (groundwork for E5 data-range editing).
               valuesRef: z.string().optional(),
               categoriesRef: z.string().optional(),

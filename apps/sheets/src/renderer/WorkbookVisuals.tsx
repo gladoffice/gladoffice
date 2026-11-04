@@ -3369,47 +3369,93 @@ export function BarChart({
   )
 }
 
-/// Least-squares regression over (index, value), rendered as a dashed line.
+/// Least-squares regression over numeric X, or category indices by default.
 function TrendLine({
   values,
   minimum = 0,
   maximum,
   color,
   xFor,
+  xValues,
+  showEquation,
+  showRSquared,
 }: {
   readonly values: readonly number[]
   readonly minimum?: number
   readonly maximum: number
   readonly color: string
   readonly xFor: (index: number) => number
+  readonly xValues?: readonly number[]
+  readonly showEquation?: boolean | undefined
+  readonly showRSquared?: boolean | undefined
 }): React.JSX.Element | null {
   const count = values.length
   if (count < 2) return null
-  const meanX = (count - 1) / 2
+  const xs = xValues ?? values.map((_, index) => index)
+  const meanX = xs.reduce((sum, x) => sum + x, 0) / count
   const meanY = values.reduce((sum, value) => sum + value, 0) / count
   let numerator = 0
   let denominator = 0
   for (let index = 0; index < count; index += 1) {
-    numerator += (index - meanX) * ((values[index] ?? 0) - meanY)
-    denominator += (index - meanX) ** 2
+    numerator += (xs[index]! - meanX) * ((values[index] ?? 0) - meanY)
+    denominator += (xs[index]! - meanX) ** 2
   }
+  if (xValues && denominator === 0) return null
   const slope = denominator === 0 ? 0 : numerator / denominator
   const intercept = meanY - slope * meanX
+  const firstX = Math.min(...xs)
+  const lastX = Math.max(...xs)
+  const rSquared =
+    numerator ** 2 / (denominator * values.reduce((sum, y) => sum + (y - meanY) ** 2, 0) || 1)
+  const digits = (value: number): string => String(Number(value.toFixed(4)))
   const span = maximum - minimum || 1
   const yFor = (index: number): number =>
     280 - Math.max(0, Math.min(1, (intercept + slope * index - minimum) / span)) * 240
   return (
-    <line
-      x1={xFor(0)}
-      y1={yFor(0)}
-      x2={xFor(count - 1)}
-      y2={yFor(count - 1)}
-      stroke={color}
-      strokeWidth="2"
-      strokeDasharray="6 4"
-      opacity="0.85"
-    />
+    <>
+      <line
+        x1={xFor(firstX)}
+        y1={yFor(firstX)}
+        x2={xFor(lastX)}
+        y2={yFor(lastX)}
+        stroke={color}
+        strokeWidth="2"
+        strokeDasharray={xValues ? undefined : '6 4'}
+        opacity="0.85"
+      />
+      {showEquation && (
+        <text x={xFor((firstX + lastX) / 2)} y="65" textAnchor="middle" className="data-label">
+          {`y = ${digits(slope)}x ${intercept < 0 ? '-' : '+'} ${digits(Math.abs(intercept))}`}
+        </text>
+      )}
+      {showRSquared && (
+        <text
+          x={xFor((firstX + lastX) / 2)}
+          y={showEquation ? 85 : 65}
+          textAnchor="middle"
+          className="data-label"
+        >
+          {`R² = ${digits(rSquared)}`}
+        </text>
+      )}
+    </>
   )
+}
+
+/// Cubic segments share a tangent at each marker (one blank-separated run).
+function smoothLinePath(points: string[]): string {
+  const xy = points.map((point) => point.split(',').map(Number))
+  return xy
+    .map((point, index) => {
+      if (index === 0) return `M${point.join(',')}`
+      const start = xy[index - 1]!
+      const before = xy[index - 2] ?? start
+      const after = xy[index + 1] ?? point
+      const c1 = start.map((v, axis) => v + (point[axis]! - before[axis]!) / 6)
+      const c2 = point.map((v, axis) => v - (after[axis]! - start[axis]!) / 6)
+      return `C${c1.join(',')} ${c2.join(',')} ${point.join(',')}`
+    })
+    .join(' ')
 }
 
 /// Excel's automatic marker cycle when the plot flag is on but the series
@@ -4043,10 +4089,13 @@ export function LineChart({
           `${60 + (index / denominator) * 500},${
             280 - Math.max(0, Math.min(1, ((values[index] ?? 0) - bounds.min) / (span || 1))) * 240
           }`
+        const PlotLine = series.smooth ? 'path' : 'polyline'
         return seriesSegments(series).map((segment, segmentIndex) => (
-          <polyline
+          <PlotLine
             key={`${seriesIndex}-${segmentIndex}`}
-            points={segment.map(pointAt).join(' ')}
+            {...(series.smooth
+              ? { d: smoothLinePath(segment.map(pointAt)) }
+              : { points: segment.map(pointAt).join(' ') })}
             fill="none"
             stroke={stroke}
             strokeWidth={
@@ -4656,6 +4705,18 @@ export function ScatterChart({
       ))}
       {points.map(({ series, xValues, blankSet }, seriesIndex) => (
         <g key={seriesIndex}>
+          {series.trendline === 'linear' && (
+            <TrendLine
+              values={series.values.filter((_, index) => !blankSet.has(index))}
+              xValues={xValues.filter((_, index) => !blankSet.has(index))}
+              minimum={boundsY.min}
+              maximum={boundsY.max}
+              color="#000000"
+              xFor={plotX}
+              showEquation={series.trendlineShowEquation}
+              showRSquared={series.trendlineShowRSquared}
+            />
+          )}
           {styleWantsLines && series.lineColor !== 'none' && series.values.length > 1 && (
             <polyline
               points={series.values
