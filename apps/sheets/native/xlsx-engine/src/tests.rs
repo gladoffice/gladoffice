@@ -3056,6 +3056,31 @@ fn conditional_rules_of(sheet_xml: &str) -> Vec<ConditionalRule> {
     }
 }
 
+#[test]
+fn imports_excel_above_average_attributes() {
+    let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../../../fixtures/sheets/13-cf-cell-rules.xlsx");
+    let mut archive = ZipArchive::new(fs::File::open(path).unwrap()).unwrap();
+    let mut xml = String::new();
+    archive
+        .by_name("xl/worksheets/sheet1.xml")
+        .unwrap()
+        .read_to_string(&mut xml)
+        .unwrap();
+    let rules = conditional_rules_of(&xml);
+    let averages = rules
+        .iter()
+        .filter(|rule| rule.rule_type == "aboveAverage")
+        .map(|rule| serde_json::to_value(rule).unwrap())
+        .collect::<Vec<_>>();
+    assert_eq!(averages.len(), 2);
+    assert_eq!(averages[0]["aboveAverage"], true);
+    assert_eq!(averages[0]["equalAverage"], false);
+    assert_eq!(averages[0]["stdDev"], 0);
+    assert_eq!(averages[1]["aboveAverage"], false);
+    assert_eq!(averages[1]["stdDev"], 1);
+}
+
 /// Formula-typed thresholds keep their text verbatim (the renderer
 /// evaluates them); a 2006-only dataBar reports the ECMA defaults 10/90.
 #[test]

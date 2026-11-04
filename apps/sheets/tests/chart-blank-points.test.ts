@@ -1,6 +1,126 @@
 import { describe, expect, it } from 'vitest'
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { fileURLToPath } from 'node:url'
 
-import { formatPiePercent, lineSegments } from '../src/renderer/WorkbookVisuals'
+import {
+  formatPiePercent,
+  lineSegments,
+  LineChart,
+  ScatterChart,
+} from '../src/renderer/WorkbookVisuals'
+import type { WorkbookVisualObject } from '../src/shared/desktop-api'
+import { XlsxTestEngine } from './xlsx-wasm-engine'
+
+async function fixtureChart(title: string) {
+  const engine = new XlsxTestEngine()
+  try {
+    const file = (await engine.open(
+      fileURLToPath(
+        new URL('../../../fixtures/sheets/20-charts-line-pie-scatter.xlsx', import.meta.url),
+      ),
+    )) as { visuals: WorkbookVisualObject[] }
+    return file.visuals.find((visual) => visual.chart?.title === title)!.chart!
+  } finally {
+    engine.stop()
+  }
+}
+
+it('draws the imported Online series as a smooth curve through its markers', async () => {
+  const chart = await fixtureChart('Line with markers (Online smoothed)')
+  expect(chart.series[0]?.smooth).toBe(true)
+  const markup = renderToStaticMarkup(createElement(LineChart, { seriesList: chart.series }))
+  const curve = markup.match(/<path d="([^"]+)"[^>]*stroke="#2E75B6"/)
+  expect(curve).not.toBeNull()
+  const endpoints = [...curve![1]!.matchAll(/[MC]([^C]+)/g)].map((match) => {
+    const numbers = match[1]!.trim().split(/[ ,]+/).map(Number)
+    return numbers.slice(-2)
+  })
+  const markers = [...markup.matchAll(/<circle cx="([^"]+)" cy="([^"]+)"[^>]*fill="#2E75B6"/g)].map(
+    (match) => [Number(match[1]), Number(match[2])],
+  )
+  expect(endpoints).toEqual(markers)
+  const firstCubic = curve![1]!
+    .match(/C([^C]+)/)![1]!
+    .trim()
+    .split(/[ ,]+/)
+    .map(Number)
+  const chordSlope = (markers[1]![1]! - markers[0]![1]!) / (markers[1]![0]! - markers[0]![0]!)
+  expect((firstCubic[3]! - firstCubic[1]!) / (firstCubic[2]! - firstCubic[0]!)).not.toBeCloseTo(
+    chordSlope,
+    4,
+  )
+  expect(markers).toHaveLength(12)
+  expect(markup.match(/<polyline /g)).toHaveLength(2)
+})
+
+it('keeps smooth line gaps separate and bridges them only for span', () => {
+  const series = {
+    name: 'Online',
+    categories: ['A', 'B', 'C', 'D', 'E'],
+    values: [1, 3, 0, 2, 1],
+    blanks: [2],
+    smooth: true,
+  }
+  for (const [dispBlanksAs, count] of [
+    ['gap', 2],
+    ['span', 1],
+  ] as const) {
+    const markup = renderToStaticMarkup(
+      createElement(LineChart, { seriesList: [series], dispBlanksAs }),
+    )
+    expect(markup.match(/<path /g)).toHaveLength(count)
+    expect(markup).not.toMatch(/NaN|Infinity/)
+  }
+})
+
+it('draws the scatter linear trendline with Excel equation and R squared', async () => {
+  const chart = await fixtureChart('Scatter with linear trendline')
+  // The generated WASM is unchanged; the native import test covers these two fields.
+  const series = { ...chart.series[0]!, trendlineShowEquation: true, trendlineShowRSquared: true }
+  const markup = renderToStaticMarkup(
+    createElement(ScatterChart, {
+      seriesList: [series],
+      scatterStyle: chart.scatterStyle,
+      xAxis: { min: 10, max: 90, majorGridlines: false },
+      valueAxis: { min: 0, max: 70 },
+    }),
+  )
+  expect(markup).toContain('y = 0.7266x + 4.0516')
+  expect(markup).toContain('R² = 0.9351')
+  const line = markup.match(/<line x1="79.5" y1="([^"]+)" x2="450" y2="([^"]+)"/)
+  expect(line).not.toBeNull()
+  expect(Number(line![1])).toBeCloseTo(233.7226, 3)
+  expect(Number(line![2])).toBeCloseTo(91.722, 3)
+})
+
+it.each([
+  [true, false],
+  [false, true],
+  [false, false],
+  [undefined, undefined],
+])('honors equation=%s and R squared=%s on a numeric X fit', (equation, squared) => {
+  const markup = renderToStaticMarkup(
+    createElement(ScatterChart, {
+      seriesList: [
+        {
+          name: 'Measured',
+          categories: ['10', '1', '4', '35'],
+          values: [19, 1, 7, 999],
+          blanks: [3],
+          trendline: 'linear',
+          trendlineShowEquation: equation,
+          trendlineShowRSquared: squared,
+        },
+      ],
+      xAxis: { min: 0, max: 10, majorGridlines: false },
+      valueAxis: { min: 0, max: 20 },
+    }),
+  )
+  expect(markup).toContain('<line x1="112" y1="268" x2="580" y2="52"')
+  expect(markup.includes('y = 2x - 1')).toBe(equation === true)
+  expect(markup.includes('R² = 1')).toBe(squared === true)
+})
 
 describe('lineSegments', () => {
   it('plots one run when there are no blanks or the mode keeps zeros', () => {

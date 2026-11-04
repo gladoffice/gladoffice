@@ -1,5 +1,10 @@
-import { describe, expect, it } from 'vitest'
+// SPDX-License-Identifier: Apache-2.0
+import { describe, expect, it, vi } from 'vitest'
 import { BorderStyleTypes } from '@univerjs/core'
+import {
+  ConditionalFormattingService,
+  UniverSheetsConditionalFormattingPlugin,
+} from '@univerjs/preset-sheets-conditional-formatting'
 import { FConditionalFormattingBuilder } from '@univerjs/sheets-conditional-formatting/facade'
 import {
   buildConditionalRule,
@@ -7,6 +12,7 @@ import {
   type BuiltHighlightRule,
 } from '../src/renderer/univer-sync'
 import type { WorkbookCellStyle } from '../src/shared/desktop-api'
+import { workbookFixture } from './shared-agent-fixture'
 
 type CfRule = Parameters<typeof buildConditionalRule>[2]
 
@@ -108,6 +114,63 @@ describe('patchBuiltHighlightRule', () => {
 })
 
 describe('buildConditionalRule', () => {
+  it('highlights the same above-average and below-standard-deviation cells as Excel', async () => {
+    const book = workbookFixture(true, false, undefined, (univer) =>
+      univer.registerPlugin(UniverSheetsConditionalFormattingPlugin),
+    )
+    try {
+      const sheet = book.workbook.getSheetBySheetId('data')!
+      // Cached E/F values from 13-cf-cell-rules.xlsx; Excel's PDF borders six
+      // English scores and fills only F3/F4 pink (population deviation).
+      const english = [64, 62, 70, 52, 81, 68, 57, 82, 97, 51, 89, 67, 82, 40, 58]
+      const averages = [
+        65.5, 53.75, 61.75, 75.5, 82.75, 68, 72.75, 71.5, 75.75, 64, 75.5, 77.25, 72, 66.25, 63.75,
+      ]
+      sheet.getRange('E2:F16').setValues(english.map((value, index) => [value, averages[index]!]))
+      for (const [column, attributes, style] of [
+        [4, {}, dxf({ bold: true, borderTop: { style: 'thin', color: '#000000' } })],
+        [5, { aboveAverage: false, stdDev: 1 }, dxf({ fillColor: '#FFC7CE' })],
+      ] as const) {
+        const built = buildConditionalRule(
+          sheet,
+          [style],
+          cfRule({
+            ruleType: 'aboveAverage',
+            dxfIndex: 0,
+            ranges: [{ startRow: 1, endRow: 15, startColumn: column, endColumn: column }],
+            ...attributes,
+          }),
+        )
+        expect(built).not.toBeNull()
+        sheet.addConditionalFormattingRule(built!)
+      }
+      const service = book.runtime.univer.__getInjector().get(ConditionalFormattingService)
+      const painted = (column: number) =>
+        english.flatMap((_, index) => {
+          const style = service.composeStyle(
+            book.workbook.getId(),
+            'data',
+            index + 1,
+            column,
+          )?.style
+          return style && Object.keys(style).length > 0 ? [index + 2] : []
+        })
+      await vi.waitFor(
+        () => {
+          expect(painted(4)).toEqual([4, 6, 9, 10, 12, 14])
+          expect(painted(5)).toEqual([3, 4])
+        },
+        { timeout: 10_000 },
+      )
+      expect(service.composeStyle(book.workbook.getId(), 'data', 3, 4)?.style).toMatchObject({
+        bl: 1,
+        bd: { t: { s: BorderStyleTypes.THIN, cl: { rgb: '#000000' } } },
+      })
+    } finally {
+      book.dispose()
+    }
+  })
+
   it('builds notContainsErrors as a text rule with the error operator and dxf fill', () => {
     const built = buildConditionalRule(
       worksheet,

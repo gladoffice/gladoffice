@@ -87,11 +87,14 @@ values.
 - `03-alignment-wrap-rotation.xlsx`: Excel repeats 'fill' text, wraps 'justify' and spreads
   'distributed'. GladOffice does not.
 - `10-text-date-functions.xlsx`: Excel's YEARFRAC is 0.7562; GladOffice 0.7578.
-- `13-cf-cell-rules.xlsx`: Excel applies both aboveAverage rules; GladOffice none.
+- `13-cf-cell-rules.xlsx`: Excel applies both aboveAverage rules; fixed in GladOffice
+  2026-11-04 (matching highlighted rows covered by unit tests).
 - `16-data-validation.xlsx`: Excel lets the A6 note overflow into B6; GladOffice clips it.
-- `19-charts-column-bar.xlsx`: Excel draws the highlighted December bar red; GladOffice blue.
+- `19-charts-column-bar.xlsx`: Excel draws the highlighted December bar red; fixed in
+  GladOffice 2026-11-04 (real workbook import and SVG fill covered by unit tests).
 - `20-charts-line-pie-scatter.xlsx`: Excel smooths the Online line and draws the scatter
-  trendline with equation and R²; GladOffice does neither (markers are now drawn).
+  trendline with equation and R²; fixed in GladOffice 2026-11-04 (native import and
+  SVG unit tests; equation `y = 0.7266x + 4.0516`, `R² = 0.9351`).
 - `21-charts-combo-chartsheet.xlsx`: Excel prints the chartsheet as a page of its own.
 - `22-images-shapes.xlsx`: Excel draws the connector's arrowhead; GladOffice does not.
 - `27-cjk-rtl.xlsx`: GladOffice now grows the title row like Excel; [DBNum2] financial numerals still differ.

@@ -71,6 +71,46 @@ fn metadata_with(body: &str, colors: &ColorContext) -> ChartMetadata {
     metadata_linked(body, colors, &mut |_| None)
 }
 
+#[test]
+fn imports_scatter_trendline_label_flags_from_excel_fixture() {
+    let bytes = include_bytes!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../../../fixtures/sheets/20-charts-line-pie-scatter.xlsx"
+    ));
+    let mut archive = ZipArchive::new(File::new(std::sync::Arc::from(bytes.as_slice()))).unwrap();
+    let xml = read_xml(&mut archive, "xl/charts/chart4.xml").unwrap();
+    for (equation, squared) in [
+        (Some("1"), Some("1")),
+        (Some("0"), Some("1")),
+        (Some("1"), Some("0")),
+        (None, None),
+    ] {
+        let mut input = xml.clone();
+        for (flag, value) in [("dispEq", equation), ("dispRSqr", squared)] {
+            input = input.replace(
+                &format!(r#"<c:{flag} val="1"/>"#),
+                &value.map(|v| format!(r#"<c:{flag} val="{v}"/>"#)).unwrap_or_default(),
+            );
+        }
+        let chart = chart_metadata(
+            &Document::parse(&input).unwrap(),
+            &ColorContext::default(),
+            &mut |_| None,
+        );
+        let series = serde_json::to_value(&chart.series[0]).unwrap();
+        assert_eq!(series["trendline"], "linear");
+        for (field, value) in [
+            ("trendlineShowEquation", equation),
+            ("trendlineShowRSquared", squared),
+        ] {
+            assert_eq!(
+                series[field],
+                value.map(|v| serde_json::json!(v == "1")).unwrap_or(serde_json::Value::Null)
+            );
+        }
+    }
+}
+
 fn metadata_linked(
     body: &str,
     colors: &ColorContext,

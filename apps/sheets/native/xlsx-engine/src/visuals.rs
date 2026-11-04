@@ -184,6 +184,10 @@ pub struct ChartSeries {
     pub color: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub trendline: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub trendline_show_equation: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub trendline_show_r_squared: Option<bool>,
     /// `c:f` range references, so the renderer can offer data-range editing.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub values_ref: Option<String>,

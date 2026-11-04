@@ -1,8 +1,12 @@
+// SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 
 import { BarChart } from '../src/renderer/WorkbookVisuals'
+import type { WorkbookVisualObject } from '../src/shared/desktop-api'
+import { XlsxTestEngine } from './xlsx-wasm-engine'
+import { fileURLToPath } from 'node:url'
 
 // Stacked column, first series labelled per point with manualLayout
 // offsets, second series inheriting the plot element's showVal=0.
@@ -30,6 +34,33 @@ const labels = (markup: string): Array<{ x: number; y: number; text: string }> =
     .filter((label) => label.text.includes('.'))
 
 describe('per-point bar data labels', () => {
+  it('draws the imported December point red as Excel does', async () => {
+    const engine = new XlsxTestEngine()
+    try {
+      const file = (await engine.open(
+        fileURLToPath(
+          new URL('../../../fixtures/sheets/19-charts-column-bar.xlsx', import.meta.url),
+        ),
+      )) as { visuals: WorkbookVisualObject[] }
+      const chart = file.visuals.find(
+        (visual) => visual.chart?.title === 'Bar, highlighted point, no legend',
+      )!.chart!
+      expect(chart.series[0]?.pointColors).toEqual([{ index: 11, color: '#C00000' }])
+      for (const isHorizontal of [true, false]) {
+        const markup = renderToStaticMarkup(
+          createElement(BarChart, {
+            seriesList: chart.series,
+            isHorizontal,
+          }),
+        )
+        const fills = [...markup.matchAll(/<rect\b[^>]*\sfill="([^"]+)"/g)].map((match) => match[1])
+        expect(fills).toEqual([...Array(11).fill('#2E75B6'), '#C00000'])
+      }
+    } finally {
+      engine.stop()
+    }
+  })
+
   it.each([
     ['column', false],
     ['horizontal bar', true],

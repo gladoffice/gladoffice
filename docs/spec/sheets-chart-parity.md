@@ -9,6 +9,15 @@ joins those existing functions without extracting App or changing chrome.
 
 Acceptance criteria:
 
+- `draws the imported December point red as Excel does`: bar and column fills use
+  the point's `c:dPt` colour when present, otherwise the series colour.
+- `draws the imported Online series as a smooth curve through its markers`:
+  fixture 20's `c:smooth` curves only Online, preserving straight series and gaps.
+- `imports_scatter_trendline_label_flags_from_excel_fixture`: import preserves
+  `dispEq` and `dispRSqr` independently, including false and absent values.
+- `draws the scatter linear trendline with Excel equation and R squared`:
+  fixture 20 fits numeric X values over their data range and shows Excel's
+  `y = 0.7266x + 4.0516` and `R² = 0.9351` (Office PDF, page 1).
 - Quick Layout 1 through 4 applies the requested legend and labels to an axis
   chart, preserving its title, series, and unrelated package parts.
 - Quick Layout 1 through 4 uses category/percentage labels for a pie chart.
@@ -32,3 +41,7 @@ Evidence: `apps/sheets/tests/chart-layout-parity.test.ts` (17 cases) passes on
 the current tree without production changes. The original Codex branch left
 this spec uncommitted and without tests; the tests were written when the spec
 was ported.
+
+Fixture 20 rendering is covered by native import and SVG unit tests in
+`visuals/tests.rs` and `chart-blank-points.test.ts`. Other trendline types,
+trendline legend entries and scatter-series smoothing are outside this correction.

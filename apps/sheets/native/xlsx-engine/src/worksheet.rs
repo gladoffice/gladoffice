@@ -999,6 +999,13 @@ pub(crate) fn parse_cf_rule<R: std::io::BufRead>(
             .is_some_and(|value| value == "1" || value == "true"),
         bottom: attribute_value(reader, element, b"bottom")?
             .is_some_and(|value| value == "1" || value == "true"),
+        above_average: attribute_value(reader, element, b"aboveAverage")?
+            .is_none_or(|value| value == "1" || value == "true"),
+        equal_average: attribute_value(reader, element, b"equalAverage")?
+            .is_some_and(|value| value == "1" || value == "true"),
+        std_dev: attribute_value(reader, element, b"stdDev")?
+            .and_then(|value| value.parse::<u32>().ok())
+            .unwrap_or(0),
         cfvos: Vec::new(),
         colors: Vec::new(),
         icon_set_name: None,
