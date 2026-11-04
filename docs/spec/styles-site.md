@@ -150,10 +150,11 @@ Live template previews use the page's language when available, then English, the
 template's original language. Share pictures cover every site language with hosted faces
 for Arabic, Hebrew, Devanagari and Thai as well as the existing Latin and CJK faces.
 
-Owner decision pending: the 21-language page count is computed from the page generators
-without an Astro build and recorded in `TODO.md`. Choose hosting separately: a Pages
-project behind a Worker preserving `/styles/*`, or a paid plan with an adequate current
-file limit. This language change does not select or implement either hosting option.
+Hosting (owner decision, 2026-11-04): the 21-language site (26,145 pages, more files with
+assets) is over one Cloudflare Pages project's file limit, so it is split into two Pages
+projects behind a Worker that routes by language and keeps every `/styles/*` URL. The
+English-fallback note under a prompt in a language without its own prompts stays (owner,
+2026-11-04).
 
 ## Pages
 
