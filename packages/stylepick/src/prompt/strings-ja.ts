@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 /** The fixed text of style prompts in Japanese (docs/spec/stylepick.md 8.1). */
-import type { PromptKind, PromptStrings } from './style-prompt'
+import type { PageKind, PromptStrings } from './style-prompt'
 
-const KIND_JA: Record<PromptKind, string> = {
+const KIND_JA: Record<PageKind, string> = {
   deck: 'スライド資料',
   poster: 'ポスター',
   site: 'ウェブサイト',
@@ -24,6 +24,20 @@ export const PROMPT_JA: PromptStrings = {
   pictures: '画像',
   avoid: '避ける表現',
   accentOnly: 'さりげないアクセントとして',
+  picture: {
+    lead: '{name}の画風',
+    palette: '配色',
+    roles: {
+      ground: '地色',
+      text: '前景の描線',
+      primary: '主色',
+      accent: '差し色',
+      accent2: '細部の差し色',
+    },
+    aspect: 'アスペクト比：3:2（必要に応じて変更可）',
+    avoid: '避けるもの',
+    exclusions: '文字やレタリング、ロゴ、透かし、実在のブランド、実在の人物',
+  },
   forKind: (name, kind) => `${name}のスタイルで${KIND_JA[kind]}のテンプレートを制作してください。`,
   forUser: (name) => `${name}のスタイルでデザインしてください。`,
   forAi: (name) => `スタイル：${name}。このスタイルでデザインしてください。`,
@@ -91,6 +105,7 @@ export const PROMPT_JA: PromptStrings = {
       `表面には${l[0]}、裏面には${l[1] ?? l[0]}を使い、裏面はより控えめにまとめてください。`,
   },
   examples: {
+    colon: '：',
     title: '参考にする作例',
     intro:
       'ウェブリンクを開ける場合は、まず以下の作例を見てください。このスタイルの使い方が分かります。配色、書体、線、質感、構成を参考にし、内容や文章、画像は決してコピーしないでください。ウェブにアクセスできない場合は省略してください。',
@@ -99,6 +114,7 @@ export const PROMPT_JA: PromptStrings = {
     preview: 'このスタイルのデザイン',
   },
   fonts: {
+    colon: '：',
     title: 'フォント',
     roles: {
       heading: '見出し',

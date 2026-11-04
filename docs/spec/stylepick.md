@@ -1084,9 +1084,9 @@ style, never a rigid spec. It has three audiences, and each prompt is worded for
   plus one kind's block stays within about 3.6 KB of English. Sources and the research behind
   it: taste-skill, Impeccable, Hallmark, oil-ui, ai-design-skills, ppt-studio, qiaomu-design
   and huashu-design (all MIT except Impeccable, Apache-2.0); the wording is GladOffice's own.
-  `PromptStrings.guide` is optional: a language without it gets no guide (all six prompt
-  languages have it since 2026-11-03, translated by Sol after the owner approved the
-  English). With `examples`
+  `PromptStrings.guide` is optional: a language without it gets no guide (all 21 prompt
+  languages have it as of 2026-11-04, translated by Sol after the owner approved the
+  English; zh-TW generated). With `examples`
   (absolute addresses: a live web page, style pictures, template previews; the style site's
   choice, styles-site.md, Prompt) a user prompt ends with "Examples to study"; a language
   without its own `examples` strings uses the English ones, with an English colon
@@ -1141,18 +1141,67 @@ and all three elsewhere`, `know every prompt font on Google Fonts by its exact n
 the catalogue in the repo`.
 - **`ai`**: the in-app AI. It has no picture prompts.
 
+**Picture purpose** (owner decision, 2026-11-04). `kind: 'picture'` makes one short,
+plain-text paragraph for an image-generation model. It starts with the literal `[subject]`
+for the reader to replace, then the style name and summary, image-relevant parts of
+`look`, `photos` and `shapes` (medium, texture, stroke, material and appearance), the
+leading palette's existing hex values (`ground`, `text` as foreground marks, `primary`,
+`accent`, `accent2`, without page or control roles), and the existing `StylePromptData.image`
+pattern with every `{subject}` replaced by `[subject]`. Composition and lighting come
+only from that data; no page layouts or invented image directions. Sentences already in
+the pattern are not repeated. The pattern stays English, including in translated prompts:
+`tools/prompts/data.ts` reads the style definition's `prompt` section, the same source
+used for the Dot showcase prompts recorded in `stimuli/plan.json` and
+`stimuli/manifest.json`. Do not introduce another image-pattern catalogue.
+
+The paragraph ends with a changeable default aspect ratio of `3:2` and an avoid list:
+text or lettering, logos, watermarks, real brands and real people, plus image-relevant
+parts of the style's own `avoid`. For the four regression styles: Memphis keeps gradients,
+realism, muted earth tones and subtle minimalism, dropping its busy-page clause (including
+the translated equivalent); ink wash keeps its whole list (seals/calligraphy, coloured
+fills, perspective realism, false digital ink and uniform density); 8-bit pixel art keeps
+its whole list (blur, gradients, excess colours, mixed pixel sizes and high-resolution
+detail); record label keeps its whole list (headphones, vinyl, waves, equaliser bars,
+microphones and generic neon). Mixed summary/look clauses about typography, navigation,
+page layout or the web are omitted. Picture-frame masks and neutral photo treatment add
+no image directions; use substantive treatments such as film or risograph only.
+
+`plan`, `length`, `fonts`, `examples` and `purpose` have no effect for `picture`;
+`withExamples` leaves the result unchanged. There are no headings, sections, font
+instructions, links, page-design directions or reference/rule-book line. Fixed words
+live in one `PromptStrings.picture` block; per-kind page plans and guides use
+`PageKind = Exclude<PromptKind, 'picture'>`. The app picker, AI surfaces and CLI/MCP
+retain only their existing page kinds. The developer prompt-printing CLI accepts picture.
+Acceptance (`tests/prompt-picture.test.ts`): `picture prompts are one paragraph with a
+subject, image palette, aspect ratio and avoid list`, `picture prompts ignore page options
+and appended examples`, `picture prompts reuse image data without page directions or
+duplicate sentences`, `picture prompt output stays stable in all six languages`.
+Acceptance (`tests/prompt-strings-parity.test.ts`): `every prompt strings file matches
+English structure, function contracts and tokens`. Every translated text is non-empty;
+Chinese and Japanese retain their intentional empty `punct.space` sentence joiner.
+
 ```ts
 // @gladoffice/stylepick/prompt
 promptPath(id, lang)   // <hash>/prompt/<lang>/<NN>.json: { [styleId]: StylePromptData }, the brief buckets
-stylePrompt(file, id, { lang, purpose: 'template' | 'user' | 'ai', kind?: 'deck' | 'poster' | 'site' | 'doc' | 'social' | 'card', plan?: boolean, length?: 'short' | 'full' }) → Promise<string>  // loads the language's strings on demand
+stylePrompt(file, id, { lang, purpose: 'template' | 'user' | 'ai', kind?: 'deck' | 'poster' | 'site' | 'doc' | 'social' | 'card' | 'picture', plan?: boolean, length?: 'short' | 'full' }) → Promise<string>  // loads the language's strings on demand
 withExamples(prompt, lang, examples) → Promise<string>
 // bun tools/prompts/style-prompt.ts <id> --purpose template --kind deck [--lang zh] [--short] [--plan]
 ```
 
 **Content.** `tools/prompts/data.ts` builds a prompt from the data below; `composePrompt`
-words it with `PromptStrings` in six languages (`src/prompt/strings*.ts`, translated by Sol,
-punctuation per language; English ships with the entry, the other five load on demand, each
-in a chunk of its own). Other languages get English plus "Answer in the user's language."
+words it with `PromptStrings` in all 21 site languages (owner decision, 2026-11-04;
+`src/prompt/strings*.ts`, translated by Sol, zh-TW generated from zh by `tools/zh-tw.mjs`).
+English ships with the entry; each of the other 20 languages loads on demand in its own
+chunk. `PROMPT_LANGS` lists the strings languages. The style data remains in the six
+`BRIEF_LANGS` (en, zh, fr, es, ja, ko): `promptDataLang` selects that data language and
+`promptPath` always addresses its bucket. The other 15 prompts combine their own frame
+with English style data. Unknown language codes keep English plus "Answer in the user's
+language."; regional tags keep the existing fallback rules.
+Acceptance (`tests/prompt.test.ts`): `all 21 prompt languages use their own frame and the
+six data languages`; `tests/prompt-output-langs.test.ts`: `new prompt languages keep their
+output across every purpose, kind and option`, `new prompt languages have readable user
+and picture prompts`; `tools/tests/zh-tw.test.mjs`: `zh-TW prompt strings are generated and
+up to date`, `prompt functions and template literals keep code and use Taiwan terms`.
 
 - **Look:** the definition's summary and "how it works".
 - **Copy voice:** from the strongest temperament pole other than luminance; the luminance

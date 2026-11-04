@@ -5,32 +5,42 @@ import { afterEach, expect, it, vi } from 'vitest'
 import { promptData } from '../../../packages/stylepick/tools/prompts/data'
 import StylePromptBox from '../src/components/StylePromptBox.svelte'
 import ru from '../src/i18n/ru'
+import { SITE_LANGS } from '../src/lib/types'
+import { buildPrompts } from '../src/lib/build-data'
+import { stylePrompt } from '../../../packages/stylepick/src/prompt'
+import { briefBucket } from '../../../packages/stylepick/src/picker/brief'
 
 afterEach(() => {
   cleanup()
   vi.unstubAllGlobals()
 })
 
-it('the English prompt note follows the selected prompt language', async () => {
-  vi.stubGlobal(
-    'fetch',
-    vi.fn(async () => new Response(JSON.stringify({ woodcut: promptData('woodcut', 'fr') }))),
+it('the prompt language select lists all 21 languages and shares data buckets', async () => {
+  const fetch = vi.fn(
+    async () => new Response(JSON.stringify({ woodcut: promptData('woodcut', 'en') })),
+  )
+  vi.stubGlobal('fetch', fetch)
+  const prompts = await buildPrompts(['woodcut'])
+  const names = Object.fromEntries(
+    SITE_LANGS.map((lang) => [lang, new Intl.DisplayNames([lang], { type: 'language' }).of(lang)!]),
   )
   render(StylePromptBox, {
-    lang: 'ru',
+    lang: 'de',
     id: 'woodcut',
-    text: 'English initial prompt',
+    text: prompts.de.woodcut!,
     base: '/styles/prompt/',
-    examples: { any: [], deck: [], site: [], poster: [], doc: [], social: [], card: [] },
-    fontBase: 'https://font0.gladoffice.com/',
-    langNames: {
-      en: 'English',
-      fr: 'Français',
-      zh: '简体中文',
-      es: 'Español',
-      ja: '日本語',
-      ko: '한국어',
+    examples: {
+      any: [],
+      deck: [],
+      site: [],
+      poster: [],
+      doc: [],
+      social: [],
+      card: [],
+      picture: [],
     },
+    fontBase: 'https://font0.gladoffice.com/',
+    langNames: names,
     strings: {
       copy: 'Copy',
       copied: ru.promptCopied,
@@ -41,7 +51,6 @@ it('the English prompt note follows the selected prompt language', async () => {
       any: ru.promptAny,
       examples: ru.promptExamples,
       fonts: ru.promptFonts,
-      englishNote: ru.promptEnglishNote,
       fontSources: {
         gladoffice: ru.promptFontsGladoffice,
         google: ru.promptFontsGoogle,
@@ -54,19 +63,32 @@ it('the English prompt note follows the selected prompt language', async () => {
         doc: ru.promptKindDoc,
         social: ru.promptKindSocial,
         card: ru.promptKindCard,
+        picture: ru.promptKindPicture,
       },
     },
   })
-  expect(screen.getByText(ru.promptEnglishNote)).toBeTruthy()
-  expect(screen.getByRole('textbox').getAttribute('dir')).toBe('ltr')
-  await fireEvent.change(screen.getByRole('combobox', { name: ru.promptLanguage }), {
-    target: { value: 'fr' },
-  })
-  await waitFor(() => expect(screen.queryByText(ru.promptEnglishNote)).toBeNull())
-  await waitFor(() =>
-    expect((screen.getByRole('textbox') as HTMLTextAreaElement).value).not.toBe(
-      'English initial prompt',
-    ),
+  const select = screen.getByRole('combobox', { name: ru.promptLanguage }) as HTMLSelectElement
+  const area = screen.getByRole('textbox') as HTMLTextAreaElement
+  expect([...select.options].map((o) => o.value)).toEqual(SITE_LANGS)
+  expect([...select.options].map((o) => o.textContent)).toEqual(
+    SITE_LANGS.map((lang) => names[lang]),
   )
-  expect(screen.getByRole('textbox').getAttribute('lang')).toBe('fr')
+  expect(select.value).toBe('de')
+  expect(area.value).toBe(prompts.de.woodcut)
+  expect(area.getAttribute('lang')).toBe('de')
+  for (const lang of ['ru', 'ar', 'zh-TW', 'en']) {
+    await fireEvent.change(select, { target: { value: lang } })
+    const expected = await stylePrompt({ woodcut: promptData('woodcut', 'en') }, 'woodcut', {
+      lang,
+      purpose: 'user',
+      fonts: { source: 'gladoffice', base: 'https://font0.gladoffice.com/' },
+    })
+    await waitFor(() => expect(area.value).toBe(expected))
+    expect(area.getAttribute('lang')).toBe(lang)
+    expect(area.value).not.toContain("Answer in the user's language.")
+  }
+  expect(fetch).toHaveBeenCalledTimes(1)
+  expect(fetch).toHaveBeenCalledWith(
+    `/styles/prompt/en/${String(briefBucket('woodcut')).padStart(2, '0')}.json`,
+  )
 })

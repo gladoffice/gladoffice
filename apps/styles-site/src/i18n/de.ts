@@ -100,14 +100,13 @@ export default {
   promptKindPoster: 'Poster',
   promptKindDoc: 'Dokument',
   promptKindSocial: 'Social-Media-Beitrag',
+  promptKindPicture: 'Bild',
   promptKindCard: 'Karte',
   promptExamples: 'Beispiellinks zur Analyse durch die KI einfügen',
   promptFonts: 'Schriften',
   promptFontsGladoffice: 'GladOffice-Schriften verlinken',
   promptFontsGoogle: 'Google Fonts verlinken',
   promptFontsDownload: 'Schriftdateien herunterladen',
-  promptEnglishNote:
-    'Dieser Prompt ist auf Englisch. Bitte die KI, in deiner Sprache zu antworten.',
   promptNote:
     'Fügen Sie die kopierte Anweisung in einen beliebigen KI-Chat, eine App oder ein Harness (Programmierwerkzeug/Agent) ein, um sie zu verwenden.',
   filtersButton: 'Filter',

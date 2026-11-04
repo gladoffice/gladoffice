@@ -15,17 +15,33 @@ describe('the prompt adapter', () => {
     for (const purpose of ['user', 'ai'] as const) {
       const options = { lang: 'fr', purpose, kind: 'poster' as const }
       const result = await prompt('woodcut', options)
-      expect(result).toBe(await stylePrompt(bucket(promptPath('woodcut', 'fr')), 'woodcut', options))
+      expect(result).toBe(
+        await stylePrompt(bucket(promptPath('woodcut', 'fr')), 'woodcut', options),
+      )
       expect(result).toMatch(/^# /)
       expect(result.includes('{subject}')).toBe(purpose === 'user')
     }
     expect(read).toHaveBeenCalledWith(promptPath('woodcut', 'fr'))
   })
 
+  it('the prompt adapter composes a German frame from the shared English data bucket', async () => {
+    const read = vi.fn(async (path: string) => bucket(path))
+    const result = await createPrompts(read)('woodcut', { lang: 'de', purpose: 'user' })
+    expect(read).toHaveBeenCalledWith(promptPath('woodcut', 'en'))
+    expect(result).toContain('Linocut and woodcut')
+    expect(result).not.toContain("Answer in the user's language.")
+    expect(result).toBe(
+      await stylePrompt(bucket(promptPath('woodcut', 'en')), 'woodcut', {
+        lang: 'de',
+        purpose: 'user',
+      }),
+    )
+  })
+
   it('the prompt adapter uses English with a language note and rejects missing prompts', async () => {
     const read = vi.fn(async (path: string) => bucket(path))
     const prompt = createPrompts(read)
-    expect(await prompt('woodcut', { lang: 'de', purpose: 'user' })).toContain(
+    expect(await prompt('woodcut', { lang: 'xx', purpose: 'user' })).toContain(
       "Answer in the user's language.",
     )
     expect(read).toHaveBeenCalledWith(promptPath('woodcut', 'en'))

@@ -2,13 +2,17 @@
 // The example links of a style's prompt (docs/spec/styles-site.md, Style page, Prompt): the
 // style's live web page, its showcase pictures and previews of its templates, as absolute
 // addresses on our own sites, for each choice of Made for.
-import type { PromptExample, PromptKind } from '../../../../packages/stylepick/src/prompt/index'
+import type {
+  PageKind,
+  PromptExample,
+  PromptKind,
+} from '../../../../packages/stylepick/src/prompt/index'
 import type { Style, TemplateCard } from './types'
 
 type ExampleChoice = PromptKind | 'any'
 
 /** the template categories that show a prompt kind in use */
-const KIND_CATEGORIES: Record<PromptKind, readonly string[]> = {
+const KIND_CATEGORIES: Record<PageKind, readonly string[]> = {
   deck: ['presentation'],
   site: ['website', 'mobile-app'],
   poster: ['poster', 'flyer', 'announcement', 'banner'],
@@ -16,7 +20,7 @@ const KIND_CATEGORIES: Record<PromptKind, readonly string[]> = {
   social: ['social-post', 'social-story', 'youtube-thumbnail', 'quote'],
   card: ['card', 'invitation', 'business-card', 'certificate'],
 }
-const KINDS = Object.keys(KIND_CATEGORIES) as PromptKind[]
+const KINDS = Object.keys(KIND_CATEGORIES) as PageKind[]
 
 /** links in all: the section stays within eight lines with its intro */
 export const MAX_EXAMPLES = 7
@@ -64,10 +68,10 @@ export function promptExamples(
   const previews = (list: readonly TemplateCard[]): PromptExample[] =>
     list.map((t) => ({ kind: 'preview', url: urls.preview(t.id) }))
   const cap = (list: PromptExample[]) => list.slice(0, MAX_EXAMPLES)
-  const out = { any: cap([...pictures, ...page, ...previews(cards)]) } as Record<
-    ExampleChoice,
-    PromptExample[]
-  >
+  const out = {
+    any: cap([...pictures, ...page, ...previews(cards)]),
+    picture: [] as PromptExample[],
+  } as Record<ExampleChoice, PromptExample[]>
   for (const kind of KINDS) {
     const own = cards.filter((t) => KIND_CATEGORIES[kind].includes(t.category))
     const rest = cards.filter((t) => !own.includes(t))

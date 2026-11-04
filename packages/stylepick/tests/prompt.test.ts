@@ -1,11 +1,19 @@
 // SPDX-License-Identifier: Apache-2.0
 // Style prompts (docs/spec/stylepick.md 8.1).
 import { describe, expect, it } from 'vitest'
+import { LANGS } from '@gladoffice/i18n'
+import { BRIEF_LANGS } from '../src/picker/brief'
 import { PROMPT_EN } from '../src/prompt/strings'
 import { PROMPT_ZH } from '../src/prompt/strings-zh'
 import { composePrompt } from '../src/prompt/style-prompt'
 import { faceDownloads, promptData } from '../tools/prompts/data'
-import { promptPath, stylePrompt, withExamples } from '../src/prompt'
+import {
+  PROMPT_LANGS,
+  ownPromptStrings,
+  promptPath,
+  stylePrompt,
+  withExamples,
+} from '../src/prompt'
 import { staticFiles } from '../tools/engine/build-static'
 import { readJson } from '../tools/lib/data'
 import { readFileSync } from 'node:fs'
@@ -17,6 +25,33 @@ const prompt = (id: string, purpose: 'template' | 'user' | 'ai', kind = 'deck' a
   composePrompt(promptData(id, 'en'), PROMPT_EN, { purpose, kind })
 
 describe('style prompts', () => {
+  it('all 21 prompt languages use their own frame and the six data languages', async () => {
+    expect(PROMPT_LANGS).toEqual(LANGS)
+    const files = staticFiles()
+    for (const lang of LANGS) {
+      const strings = await ownPromptStrings(lang)
+      expect(strings, lang).toBeDefined()
+      const dataLang = BRIEF_LANGS.find((data) => data === lang) ?? 'en'
+      expect(promptPath('memphis', lang)).toBe(promptPath('memphis', dataLang))
+      const file = JSON.parse(files.get(promptPath('memphis', lang))!)
+      const text = await stylePrompt(file, 'memphis', { lang, purpose: 'user' })
+      expect(text, lang).toBe(
+        composePrompt(promptData('memphis', dataLang), strings!, { purpose: 'user' }),
+      )
+      expect(text, lang).not.toContain("Answer in the user's language.")
+    }
+    // Locale tags were never normalized here; unknown and regional codes keep the fallback.
+    for (const lang of ['xx', 'de-XX', 'zh-Hant']) {
+      expect(await ownPromptStrings(lang)).toBeUndefined()
+      expect(
+        await stylePrompt({ memphis: promptData('memphis', 'en') }, 'memphis', {
+          lang,
+          purpose: 'user',
+        }),
+      ).toContain("Answer in the user's language.")
+    }
+  })
+
   it('give a template maker the palette, real fonts, layouts to vary and the picture pattern', () => {
     const p = prompt('de-stijl', 'template')
     expect(p).toContain('#D3262B')
@@ -123,14 +158,18 @@ describe('style prompts', () => {
     )
     expect(linked).toBe(await withExamples(plain, 'en', examples))
     expect(
-      await stylePrompt(file, 'memphis', { lang: 'en', purpose: 'template', examples: [...examples] }),
+      await stylePrompt(file, 'memphis', {
+        lang: 'en',
+        purpose: 'template',
+        examples: [...examples],
+      }),
     ).not.toContain('Examples to study')
-    const de = await stylePrompt(file, 'memphis', {
-      lang: 'de',
+    const unknown = await stylePrompt(file, 'memphis', {
+      lang: 'xx',
       purpose: 'user',
       examples: [...examples],
     })
-    expect(de).toContain('## Examples to study')
+    expect(unknown).toContain('## Examples to study')
     expect(await withExamples(plain, 'en', [])).toBe(plain)
   })
 
@@ -266,7 +305,7 @@ describe('style prompts', () => {
       composePrompt(promptData('ukiyo-e', 'en'), PROMPT_EN, opts),
     )
     expect(promptPath('ukiyo-e', 'de')).toBe(promptPath('ukiyo-e', 'en'))
-    expect(await stylePrompt(file('de'), 'ukiyo-e', { lang: 'de', ...opts })).toMatch(
+    expect(await stylePrompt(file('xx'), 'ukiyo-e', { lang: 'xx', ...opts })).toMatch(
       /Answer in the user's language\.\n$/,
     )
     expect(await stylePrompt(file('en'), 'no-such-style', { lang: 'en', ...opts })).toBe('')

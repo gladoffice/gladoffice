@@ -46,12 +46,14 @@ it("lists a style's live web page, pictures and previews, the chosen kind's firs
   ])
   expect(ex.deck.some((e) => e.kind === 'page')).toBe(true)
   expect(ex.card[0]!.url).toBe(urls.preview('invitation-a'))
+  expect(ex.picture).toEqual([])
   expect(ex.any.slice(0, 3).map((e) => e.kind)).toEqual(['picture', 'picture', 'page'])
   // a mix: one of each category before a second of any
   expect(ex.any.slice(3, 7).map((e) => e.url)).toEqual(
     ['website-b', 'presentation-a', 'poster-a', 'invitation-a'].map(urls.preview),
   )
-  for (const list of Object.values(ex)) {
+  for (const [kind, list] of Object.entries(ex)) {
+    if (kind === 'picture') continue
     expect(list.length).toBeLessThanOrEqual(MAX_EXAMPLES)
     // the hero is the live page, never also a preview
     expect(list.filter((e) => e.url.includes('website-home'))).toHaveLength(1)

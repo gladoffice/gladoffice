@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 /** The fixed text of style prompts in Spanish (docs/spec/stylepick.md 8.1). */
-import type { PromptKind, PromptStrings } from './style-prompt'
+import type { PageKind, PromptStrings } from './style-prompt'
 
-const KIND_ES: Record<PromptKind, string> = {
+const KIND_ES: Record<PageKind, string> = {
   deck: 'presentación de diapositivas',
   poster: 'póster',
   site: 'sitio web',
@@ -24,6 +24,20 @@ export const PROMPT_ES: PromptStrings = {
   pictures: 'Imágenes',
   avoid: 'Evita',
   accentOnly: 'Como toque sutil',
+  picture: {
+    lead: 'Estilo {name}',
+    palette: 'Paleta',
+    roles: {
+      ground: 'fondo',
+      text: 'trazos en primer plano',
+      primary: 'color principal',
+      accent: 'acento',
+      accent2: 'pequeños toques de color',
+    },
+    aspect: 'Relación de aspecto: 3:2 (se puede cambiar según convenga)',
+    avoid: 'Evitar',
+    exclusions: 'texto o letras, logotipos, marcas de agua, marcas reales, personas reales',
+  },
   forKind: (name, kind) => `Crea una plantilla de ${KIND_ES[kind]} con el estilo ${name}.`,
   forUser: (name) => `Diseña con el estilo ${name}.`,
   forAi: (name) => `Estilo: ${name}. Realiza el diseño con este estilo.`,
@@ -94,6 +108,7 @@ export const PROMPT_ES: PromptStrings = {
       `${l[0]} para el anverso; ${l[1] ?? l[0]} para el reverso, con un tratamiento más discreto.`,
   },
   examples: {
+    colon: ': ',
     title: 'Ejemplos para estudiar',
     intro:
       'Si puedes abrir enlaces web, estudia primero estos ejemplos: muestran este estilo en uso. Reproduce su aspecto visual (color, tipografía, líneas, textura y composición); nunca copies su contenido, textos ni imágenes. Si no tienes acceso a la web, omítelos.',
@@ -102,6 +117,7 @@ export const PROMPT_ES: PromptStrings = {
     preview: 'Un diseño con este estilo',
   },
   fonts: {
+    colon: ': ',
     title: 'Fuentes',
     roles: {
       heading: 'Títulos',

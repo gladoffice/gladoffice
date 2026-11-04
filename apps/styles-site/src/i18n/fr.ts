@@ -102,14 +102,13 @@ export default {
   promptKindPoster: 'Affiche',
   promptKindDoc: 'Document',
   promptKindSocial: 'Publication sur les réseaux sociaux',
+  promptKindPicture: 'Image',
   promptKindCard: 'Carte',
   promptExamples: 'Inclure des liens d’exemple pour que l’AI les étudie',
   promptFonts: 'Polices',
   promptFontsGladoffice: 'Lier les polices de GladOffice',
   promptFontsGoogle: 'Lier Google Fonts',
   promptFontsDownload: 'Télécharger les fichiers de polices',
-  promptEnglishNote:
-    'Cette consigne est en anglais. Demandez à l’IA de répondre dans votre langue.',
   promptNote:
     'Après avoir copié l’instruction, collez-la dans un chat avec une IA, une application ou un harness (outil de programmation/agent) de votre choix pour l’utiliser.',
   filtersButton: 'Filtres',
