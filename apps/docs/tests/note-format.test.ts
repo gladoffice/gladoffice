@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { Editor } from '@tiptap/core'
 import {
   formatNoteNumber,
@@ -9,6 +9,65 @@ import {
   toRoman,
 } from '@gladoffice/docs-core/note-format'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { parseDocx } from '@gladoffice/docx-engine'
+import { noteLineHeightPx, resolveNoteStyle } from '@gladoffice/docs-core/line-metrics'
+import { makeGapNotesEl, measureNoteHeightDom } from '../src/renderer/note-dom'
+
+it('renders corpus 06 literal footnote numbers as superscript', async () => {
+  const parsed = await parseDocx(
+    readFileSync(join(__dirname, 'pagination-corpus/docx/06-with-footnotes.docx')),
+  )
+  const note = parsed.footnotes[0]
+  expect(note.noRefMark).toBe(true)
+  const area = makeGapNotesEl([{ ...note, no: 1, height: 40 }], 0, 600, 56, 24, () => {})
+  const number = area.querySelector<HTMLElement>('[style*="vertical-align"]')!
+  expect(number?.textContent).toBe('1')
+  expect(number.style.verticalAlign).toBe('super')
+  expect(number.style.fontSize).toBe('0.65em')
+  expect(area.textContent).toBe(note.text)
+})
+
+it('measures and renders inherited footnote paragraph spacing', async () => {
+  const parsed = await parseDocx(
+    readFileSync(join(__dirname, 'pagination-corpus/docx/06-with-footnotes.docx')),
+  )
+  const note = parsed.footnotes[0]
+  const style = resolveNoteStyle(parsed, note.styleId, note.spacing)
+  expect(style).toMatchObject({ spaceAfterTwips: 160, lineRawTwips: 276, lineRule: 'auto' })
+  const lineHeightPx = noteLineHeightPx(undefined, style)
+  const entry = {
+    ...note,
+    no: 1,
+    height: lineHeightPx + 160 / 15,
+    spaceBeforePx: 0,
+    spaceAfterPx: 160 / 15,
+  }
+  const area = makeGapNotesEl([entry], 0, 600, 56, lineHeightPx, () => {})
+  const paragraph = area.querySelector<HTMLElement>('.page-gap-note > span')!
+  expect(paragraph.style.display).toBe('block')
+  expect(parseFloat(paragraph.style.paddingBottom)).toBeCloseTo((8 * 96) / 72)
+  expect(area.querySelector<HTMLElement>('.page-gap-note')!.style.minHeight).toBe(
+    `${entry.height}px`,
+  )
+  // jsdom has no layout, but the real hidden measurement DOM must carry the same spacing.
+  const bounds = vi
+    .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+    .mockImplementation(function (this: HTMLElement) {
+      if (this.parentElement?.style.visibility === 'hidden') {
+        expect(this.firstElementChild?.getAttribute('style')).toContain(
+          'padding-bottom: 10.666666666666666px',
+        )
+      }
+      return { height: 0 } as DOMRect
+    })
+  try {
+    measureNoteHeightDom(entry, 'footnote', 600, lineHeightPx, 12)
+  } finally {
+    bounds.mockRestore()
+  }
+})
 
 describe('note numbering', () => {
   it('endnotes number in lowercase roman, footnotes stay arabic', () => {

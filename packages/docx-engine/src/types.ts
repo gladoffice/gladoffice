@@ -943,6 +943,7 @@ export interface HfPartInfo {
 /** One display run of footnote/endnote body text (for page-bottom rendering; editing still uses plain text) */
 export interface NoteRun {
   text: string
+  vertAlign?: 'superscript' | 'subscript'
   bold?: boolean
   italic?: boolean
   underline?: boolean
