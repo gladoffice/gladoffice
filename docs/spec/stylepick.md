@@ -509,8 +509,10 @@ shadow or outline copy of a roled text takes its original's written `fontFamily`
 runs' families), and is in `refit` with it; its own `color`, `strokeColor` and fills are never written.
 
 **Table**: `fontFamily` = body family, `color` = `c('text')`, `borderColor` = `c('line')`; cells with
-`fill` → `c('surface')`; cell border colours → `c('line')`; cell runs as text runs. `look`, `styleId`,
-region toggles and `pptxStyle` untouched.
+plain-colour `fill` → `c('surface')`; gradient fills stay unchanged. Cell border colours → `c('line')`;
+cell runs as text runs. `look`, `styleId`, region toggles and `pptxStyle` untouched.
+
+Acceptance: `restyles plain-colour table cells and preserves gradient fills` (`engine-text.test.ts`).
 
 **Frame** (`type: 'image'`): shapes always, photos only with photoColour = `options.photoColour ??
 doc.design?.photoColour ?? false`. `src`, crop and flips are never written. A full-bleed picture (its
