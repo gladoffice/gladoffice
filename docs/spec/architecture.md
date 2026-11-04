@@ -598,8 +598,9 @@ own sites`). The style site's `styles/thumb/` and `styles/preview/`, there when 
   `preview0.gladoffice.com` when `GLADOFFICE_STYLES_PREVIEWS_URL` is set), and
   `node tools/add-styles-site.mjs` splits its language directories into `dist/` and
   `dist-styles2/` after `build:web` (`bun run build:site` runs all three). Actual file
-  counts assign the largest languages first to the smaller project, with a 19,000-file
-  ceiling per output (1,000 below the host limit). English, shared assets and all root
+  counts are checked against a 19,000-file ceiling per output (1,000 below the host limit);
+  the second project holds a fixed group of languages (`it`, `nl`, `pl`, `cs`, `ms`, `he`,
+  `th`, `vi`, `id`; docs/spec/styles-site.md, Hosting). English, shared assets and all root
   sitemaps stay with the app in `dist/`; both outputs get the style header rules.
   Workers Free allows 100,000 requests per day; static Pages asset requests are free and
   unlimited. The dependency-free `workers/styles-router/index.js` therefore serves only
