@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: MIT
 // Template uses (docs/spec/template-semantics.md, Uses): the vocabulary and the labelling tool.
-import { readdirSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { readUseGroups, readUseNames, readUses } from '../scripts/use-names.mjs'
+import { usesProblems } from '../scripts/validate-core.mjs'
 import { labelInput, labelProblems, setUsesText } from '../tools/uses-core.mjs'
 
 interface Use {
@@ -61,6 +62,35 @@ describe('uses (template-semantics.md, Uses)', () => {
       // names are unique within a language: a chip names one use case
       const labels = rows.map((r) => table[r.id]![0]!.toLowerCase())
       expect(new Set(labels).size, lang).toBe(labels.length)
+    }
+  })
+
+  // the review of 2026-11-04 (owner): a merged id leaves the vocabulary and its templates
+  const MERGES: [string[], string][] = [
+    [['kids-birthday-party'], 'birthday-party'],
+    [['artist-portfolio'], 'personal-portfolio'],
+    [['tech-startup', 'corporate-website'], 'company-profile'],
+  ]
+  const catalogue = new URL('./catalog/', import.meta.url)
+  const carried = new Set(
+    readdirSync(catalogue)
+      .filter((f) => /^[a-z-]+\.json$/.test(f))
+      .flatMap((f) =>
+        (JSON.parse(readFileSync(new URL(f, catalogue), 'utf8')) as { uses?: string[] }[]).flatMap(
+          (t) => t.uses ?? [],
+        ),
+      ),
+  )
+  it.each(MERGES)('merged use cases are gone and the validator rejects them: %s', (gone, into) => {
+    const known = new Set(rows.map((r) => r.id))
+    expect(known.has(into), into).toBe(true)
+    expect(carried.has(into), into).toBe(true)
+    for (const id of gone) {
+      expect(known.has(id), id).toBe(false)
+      expect(carried.has(id), `a template still carries ${id}`).toBe(false)
+      expect(usesProblems([id], known)).toEqual([
+        `unknown use "${id}": use an id from uses/uses.json`,
+      ])
     }
   })
 

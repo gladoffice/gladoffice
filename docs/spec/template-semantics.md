@@ -367,7 +367,7 @@ filters) and search find the template by its purpose in any language.
 
 - **The vocabulary** is `packages/templates/uses/uses.json`, one row per use case:
   `{ id, group, en, zh, definition }` (`definition` = one English sentence saying what it
-  covers; 293 use cases on 2026-11-02). `group` is one of the 15 groups of stylepick's style
+  covers; 293 use cases on 2026-11-02, 334 since the review of 2026-11-04 below). `group` is one of the 15 groups of stylepick's style
   `uses` (`packages/stylepick/data/taxonomy.json` › `uses`: business, education, children…),
   in that file's order; the group names come from there in every interface language
   (Traditional Chinese generated). Holidays and other days of the year are `occasions`, not
@@ -388,6 +388,41 @@ filters) and search find the template by its purpose in any language.
   to the vocabulary's names, as for looks and occasions. The names are translated by Codex
   Sol (AGENTS.md, Who does what); Traditional Chinese is generated. A use case's id never
   equals a group id.
+- **The review of 2026-11-04** (owner decision, 2026-11-04, from the use-case review of
+  2026-11-03): 45 use cases join, four leave (334).
+  - **Splits** of broad use cases, by Codex Sol's reading of every template row:
+    `repair-workshop` (mending, repair and upcycling classes and repair cafés, from
+    craft-workshop, hobby-club, adult-course, neighbourhood-event and environmental-action),
+    `career-preparation`, `financial-education`, `event-planning` (organisers' plans,
+    budgets and checklists, apart from the programme an audience reads), `music-listening`
+    and `home-planning`. `art-class` (painting, drawing and other visual-art lessons) is split
+    from `craft-workshop`, which keeps hands-on craft making (ceramics, textiles, paper,
+    printmaking, woodwork); `music-lessons` keeps music only, art goes to `art-class` and dance
+    to `dance-classes`.
+  - **Additions** for purposes the vocabulary missed: `dance-classes`, `photography-course`,
+    `karaoke-night`, `pregnancy-announcement`, `resignation-letter`, `reference-letter`,
+    `family-tree`, `business-anniversary`, `coaching-service`, `print-shop`,
+    `video-production`, `sponsorship-proposal`, `customer-onboarding`, `survey-feedback`,
+    `customer-testimonial`, `order-booking-form`, `contract-agreement`, `business-budget`,
+    `work-timesheet`, `staff-rota`, `job-interview`, `workplace-policy`,
+    `standard-operating-procedure`, `giveaway-contest`, `student-progress-report`,
+    `individual-learning-plan`, `assessment-rubric`, `permission-form`, `experiment-report`,
+    `wellness-retreat`, `patient-intake`, `emergency-preparedness`, `petition-campaign`,
+    `property-inspection`, `service-availability-notice`, `personal-health-tracker`,
+    `equipment-rental`, `complaint-resolution`.
+  - **Merges:** `kids-birthday-party` into `birthday-party` (any age; the age is a tag),
+    `artist-portfolio` into `personal-portfolio`, and `tech-startup` and `corporate-website`
+    into `company-profile` ("Company profile and website", the owner's Chinese name). A merged id is
+    removed from the vocabulary and every template that carried it is relabelled to the
+    target in the same change; there are no aliases, so the validator rejects the old id like
+    any unknown one.
+  - Other candidates were mapped to existing use cases whose definitions were widened
+    (trade shows, wine tastings, quiz nights, open mics, language exchanges, charity walks,
+    volunteer days, fitness classes, hackathons, flea markets, storytimes, escape rooms), and
+    31 groups of neighbouring use cases got definitions that say where one ends and the next
+    begins. Broad use cases that serve one purpose stay one use case, their subjects being tags
+    (handmade-maker, project-proposal, nature-observation, travel-itinerary, walking-club,
+    creator-channel, awareness-campaign).
 - **A style's uses and a template's uses** differ: a style's `uses` (one of the 15 groups) say
   what a look suits, a template's `uses` say what this template is for. Only 38 % of the
   templates' first use case falls in a group their styles list (2026-11-01), so the one is
@@ -426,7 +461,9 @@ apply <output.jsonl>…` checks every line (known template, known ids, at most t
 a use case is a no-uses warning` (`packages/templates/src/elements-validate.test.ts`), `every use case has a group of the
 style taxonomy, a definition and names in every lexicon language`, `a relabelling shard sees the uses a template carries now`, `writes uses after the
 last of occasions, looks and styles in the file's own formatting`, `apply rejects unknown
-templates and ids and more than three uses` (`packages/templates/src/uses.test.ts`), `a use
+templates and ids and more than three uses`, `merged use cases are gone and the validator
+rejects them: <merge>` for each merge
+(`packages/templates/src/uses.test.ts`), `a use
 case's name in any language finds its templates` (`packages/templates/src/search.multilingual.test.ts`),
   `the catalogue carries uses and the gallery's use names per language`
   (`packages/templates/src/catalog.test.ts`).

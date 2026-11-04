@@ -22,6 +22,8 @@ Rules:
 - Sports use cases (group `sports`) apply when the template is for a sports PURPOSE: a club or team, a match, a league or tournament, a race, a camp or coaching, fans, stats and rosters, awards, a sports day, a gym, a workout plan or a fitness challenge (esports and chess count as sport). Individual sports are tags, not use cases. A sport merely shown in a picture does not make a template a sports one; yoga and pilates studios stay `yoga-studio`.
 - When a line has `x` (the uses it carries now), keep the ones that are still right and replace the wrong ones.
 - Event-type use cases (concert-gig, fundraising-event, craft-workshop …) apply to posters/flyers/posts/sites promoting that event.
+- Teaching use cases by subject: painting, drawing and other visual-art lessons -> `art-class`; hands-on craft making (ceramics, textiles, paper, printmaking, woodwork) -> `craft-workshop`; mending, repair cafés and upcycling -> `repair-workshop`; music -> `music-lessons`; dance -> `dance-classes`; photography -> `photography-course`.
+- An organiser's working plan, budget, guest list or checklist -> `event-planning`; the programme or schedule an audience reads -> `event-programme`.
 - Generic content templates (motivational quote, photo collage of a trip, planner page) use the generic ids (`motivational-quote`, `travel-journal`, `personal-planner` …).
 - Prefer the more specific id over the generic one; add the generic one second only if it really also applies.
 
