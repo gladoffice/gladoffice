@@ -64,7 +64,7 @@ export function summaryNamesDelivery(summary, label) {
   )
 }
 
-/** Dot's delivery report (交付报告-O01.txt) or a consolidated package's final report (最终报告-O.md) */
+/** Dot's delivery report (a Chinese-named .txt) or a consolidated package's final report (.md) */
 export const isReportFile = (name) =>
   (name.startsWith('交付报告') && name.endsWith('.txt')) ||
   (name.startsWith('最终报告') && name.endsWith('.md'))
