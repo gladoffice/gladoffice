@@ -936,7 +936,7 @@ export function flowMarkup(
   // a panel follows its column (QA scan 3 and 4, E10): a shape in a solid colour placed
   // behind some of a frame's (or the page's) columns that is hidden, or (narrower than its
   // frame) whose row stacks, at a breakpoint leaves the texts drawn on it on another ground
-  // there. From that breakpoint the columns (and loose texts) lying wholly on it each draw its
+  // there. From that breakpoint the columns (and loose texts) drawn wholly on it each draw its
   // colour (a ground of their own, in its colours in either scheme) and the panel is left out.
   // A frame with a ground of its own is on that ground: the search stops there. The nearest
   // panel claims a column first (a deeper frame's panel paints over a shallower one's).
@@ -946,6 +946,10 @@ export function flowMarkup(
       if (g.autoLayout) frames.push(g)
     })
     const claimed = new Set<string>()
+    // what each element is drawn on (the panel itself, or something nearer: a card's ground)
+    const all = placedElements(page.elements)
+    const at = new Map(all.map((q, i) => [q.el, i]))
+    const drawnOn = (c: CanvasElement) => backdropOf(all, at.get(c)!)
     for (const f of frames.reverse()) {
       for (const d of f.children) {
         if (d.type !== 'shape' || !d.layout?.absolute || d.hidden) continue
@@ -962,23 +966,23 @@ export function flowMarkup(
           x >= d.x - 4 &&
           x + c.width <= d.x + d.width + 4 &&
           Math.min(y + c.height, d.y + d.height) - Math.max(y, d.y) >= 0.6 * c.height
-        /** every text in flow among `els` lies on the panel */
-        const allOn = (els: CanvasElement[], ox: number, oy: number): boolean =>
+        /** every text in flow among `els` is drawn on the panel */
+        const allOn = (els: CanvasElement[]): boolean =>
           els.every(
             (c) =>
               c.layout?.absolute ||
               c.hidden ||
-              (c.type === 'text' ? !c.text.trim() || inside(ox + c.x, oy + c.y, c) : c.type !== 'group' || allOn(c.children, ox + c.x, oy + c.y)),
+              (c.type === 'text' ? !c.text.trim() || drawnOn(c) === d : c.type !== 'group' || allOn(c.children)),
           )
         const held: CanvasElement[] = []
         const find = (els: CanvasElement[], ox: number, oy: number) => {
           for (const c of els) {
             if (c.layout?.absolute || c.hidden || claimed.has(c.id)) continue
-            if (c.type === 'text' && c.text.trim() && inside(ox + c.x, oy + c.y, c)) held.push(c)
+            if (c.type === 'text' && c.text.trim() && inside(ox + c.x, oy + c.y, c) && drawnOn(c) === d) held.push(c)
             if (c.type !== 'group' || !c.autoLayout || groundOf(c)) continue
             const x = ox + c.x
             const y = oy + c.y
-            if (inside(x, y, c) && hasText(c.children) && allOn(c.children, x, y)) held.push(c)
+            if (inside(x, y, c) && hasText(c.children) && allOn(c.children)) held.push(c)
             else find(c.children, x, y)
           }
         }

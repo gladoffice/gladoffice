@@ -219,6 +219,25 @@ describe('flow export (docs/spec/auto-layout.md, CSS export)', () => {
     expect(html).not.toMatch(/data-scheme-owner="paper"/)
   })
 
+  it("a panel never paints a text drawn on a card's own inset ground", () => {
+    const panel = setOverride(
+      {
+        ...createShape({ id: 'band', x: 0, y: 0, width: 1440, height: 600, shapeId: 'rect', fill: '#dde5d3' }),
+        layout: { absolute: true, constraints: { h: 'scale' as const, v: 'scale' as const } },
+      },
+      'tablet',
+      { hidden: true },
+    )
+    const cardBg = {
+      ...createShape({ id: 'card-bg', x: 0, y: 25, width: 1280, height: 250, shapeId: 'rounded-rect', fill: '#fffdf9' }),
+      layout: { absolute: true, constraints: { h: 'left-right' as const, v: 'top-bottom' as const } },
+    }
+    const t = (id: string, y: number) => createText({ id, x: 50, y, width: 400, height: 30, text: 'Words', color: '#2f4a3a' })
+    const card = group('card', [cardBg, t('on-card', 60), t('on-card-2', 200)], { x: 80, y: 200, width: 1280, height: 280, autoLayout: al({ direction: 'column' }) })
+    const sec = group('sec', [panel, card], { height: 600, autoLayout: al({ direction: 'column', padding: { t: 200, r: 80, b: 0, l: 80 } }) })
+    expect(page(site([sec]))).not.toMatch(/data-scheme-owner="band"/)
+  })
+
   it('a page-level panel hidden at a breakpoint follows the columns lying wholly on it', () => {
     const panel = setOverride(
       {
