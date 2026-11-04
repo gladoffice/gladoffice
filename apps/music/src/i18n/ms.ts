@@ -253,7 +253,7 @@ export default {
   part_violin: 'Biola',
   part_viola: 'Viola',
   part_cello: 'Selo',
-  part_doubleBass: 'Double bass',
+  part_doubleBass: 'Kontrabes',
   part_flute: 'Flut',
   part_piccolo: 'Pikolo',
   part_oboe: 'Obo',
