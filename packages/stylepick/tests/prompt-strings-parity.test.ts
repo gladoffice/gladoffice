@@ -63,6 +63,6 @@ it('every prompt strings file matches English structure, function contracts and 
         kind: 'picture',
       }),
       file,
-    ).toMatch(/^\[subject\]/)
+    ).toMatch(/^Memphis design illustration of \[subject\]/)
   }
 })

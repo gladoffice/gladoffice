@@ -70,7 +70,7 @@ it('new prompt languages have readable user and picture prompts', async () => {
   }
   for (const lang of ['de', 'ar']) {
     const text = await stylePrompt(file, 'memphis', { lang, purpose: 'user', kind: 'picture' })
-    expect(text).toMatch(/^\[subject\]/)
+    expect(text.split('[subject]')).toHaveLength(2)
     expect(text).toMatchSnapshot(`${lang} picture`)
   }
 })

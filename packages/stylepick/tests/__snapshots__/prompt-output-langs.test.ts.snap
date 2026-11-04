@@ -1,12 +1,12 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
 exports[`new prompt languages have readable user and picture prompts > ar picture 1`] = `
-"[subject]. بنمط «Memphis». Squiggles, confetti dots, terrazzo and clashing pastels and primaries on playful geometric objects. Build objects from bold geometric volumes, cylinders, cubes, cones and half-circles, and cover them with loud patterns: squiggles, confetti dots, zigzags, terrazzo and black-and-white grids. Clash colours on purpose, pastel pink and mint next to primary yellow and blue, with black outlines and stripes. Objects look like playful furniture or toys rather than realistic things. Risograph. لوحة الألوان: #FFF7EC الخلفية, #1B1B1B آثار الرسم في المقدمة, #F04E7E اللون الرئيسي, #FF5C8A لون الإبراز, #FFD23F أصغر اللمسات اللونية. Memphis design illustration of [subject]: squiggles, confetti dots, terrazzo, black-and-white grids, clashing pastels and primaries, playful geometric objects with black outlines, flat colour. No text, no logos, no people, no faces. نسبة الأبعاد: 3:2 (عدلها حسب الحاجة). تجنب: نصوص أو حروف، شعارات، علامات مائية، علامات تجارية حقيقية، أشخاص حقيقيين; Gradients, realism, muted earth tones, subtle minimalism.
+"Memphis design illustration of [subject]: squiggles, confetti dots, terrazzo, black-and-white grids, clashing pastels and primaries, playful geometric objects with black outlines, flat colour. No text, no logos, no people, no faces. بنمط «Memphis». Squiggles, confetti dots, terrazzo and clashing pastels and primaries on playful geometric objects. Build objects from bold geometric volumes, cylinders, cubes, cones and half-circles, and cover them with loud patterns: squiggles, confetti dots, zigzags, terrazzo and black-and-white grids. Clash colours on purpose, pastel pink and mint next to primary yellow and blue, with black outlines and stripes. Objects look like playful furniture or toys rather than realistic things. Risograph. لوحة الألوان: #FFF7EC الخلفية, #1B1B1B آثار الرسم في المقدمة, #F04E7E اللون الرئيسي, #FF5C8A لون الإبراز, #FFD23F أصغر اللمسات اللونية. نسبة الأبعاد: 3:2 (عدلها حسب الحاجة). تجنب: علامات مائية, علامات تجارية حقيقية; Gradients, realism, muted earth tones, subtle minimalism.
 "
 `;
 
 exports[`new prompt languages have readable user and picture prompts > de picture 1`] = `
-"[subject]. Stil „Memphis“. Squiggles, confetti dots, terrazzo and clashing pastels and primaries on playful geometric objects. Build objects from bold geometric volumes, cylinders, cubes, cones and half-circles, and cover them with loud patterns: squiggles, confetti dots, zigzags, terrazzo and black-and-white grids. Clash colours on purpose, pastel pink and mint next to primary yellow and blue, with black outlines and stripes. Objects look like playful furniture or toys rather than realistic things. Risograph. Farbpalette: #FFF7EC Hintergrund, #1B1B1B Striche im Vordergrund, #F04E7E Hauptfarbe, #FF5C8A Akzentfarbe, #FFD23F kleinste Farbakzente. Memphis design illustration of [subject]: squiggles, confetti dots, terrazzo, black-and-white grids, clashing pastels and primaries, playful geometric objects with black outlines, flat colour. No text, no logos, no people, no faces. Seitenverhältnis: 3:2 (bei Bedarf anpassen). Vermeiden: Text oder Schriftzüge, Logos, Wasserzeichen, reale Marken, reale Personen; Gradients, realism, muted earth tones, subtle minimalism.
+"Memphis design illustration of [subject]: squiggles, confetti dots, terrazzo, black-and-white grids, clashing pastels and primaries, playful geometric objects with black outlines, flat colour. No text, no logos, no people, no faces. Stil „Memphis“. Squiggles, confetti dots, terrazzo and clashing pastels and primaries on playful geometric objects. Build objects from bold geometric volumes, cylinders, cubes, cones and half-circles, and cover them with loud patterns: squiggles, confetti dots, zigzags, terrazzo and black-and-white grids. Clash colours on purpose, pastel pink and mint next to primary yellow and blue, with black outlines and stripes. Objects look like playful furniture or toys rather than realistic things. Risograph. Farbpalette: #FFF7EC Hintergrund, #1B1B1B Striche im Vordergrund, #F04E7E Hauptfarbe, #FF5C8A Akzentfarbe, #FFD23F kleinste Farbakzente. Seitenverhältnis: 3:2 (bei Bedarf anpassen). Vermeiden: Wasserzeichen, reale Marken; Gradients, realism, muted earth tones, subtle minimalism.
 "
 `;
 
@@ -142,25 +142,25 @@ Borrow only a squiggle, a confetti-dot pattern or a terrazzo panel.
 
 exports[`style prompt output > new prompt languages keep their output across every purpose, kind and option 1`] = `
 {
-  "ar ink-wash": "36b9d9c0fce7d03f",
-  "ar memphis": "fd089771b5cecba9",
-  "ar pixel-8bit": "72e67ab1033db7ef",
-  "ar prof-record-label": "9a532a962e072093",
-  "de ink-wash": "aaa941ce0a252bb2",
-  "de memphis": "3f19b28907fee259",
-  "de pixel-8bit": "7d6d0a355a0699ed",
-  "de prof-record-label": "67ea0569ac80fb23",
-  "ru ink-wash": "528be25e06f414eb",
-  "ru memphis": "5935647123a28fde",
-  "ru pixel-8bit": "9bcdcbcc3ddc3502",
-  "ru prof-record-label": "73dcf7f49b872864",
-  "th ink-wash": "8cc472cc88bc9029",
-  "th memphis": "8e53c25853c3cf59",
-  "th pixel-8bit": "a7a83e5396df0d12",
-  "th prof-record-label": "3cb604d5f45eb277",
-  "zh-TW ink-wash": "10a98381053e2199",
-  "zh-TW memphis": "fb22b8671f7ff085",
-  "zh-TW pixel-8bit": "bac1be3daad1186a",
-  "zh-TW prof-record-label": "b9d93637303b9309",
+  "ar ink-wash": "5892af8d8a869b3d",
+  "ar memphis": "edaad3462a53d1e0",
+  "ar pixel-8bit": "aedbf8462638bd01",
+  "ar prof-record-label": "f05ef7830eb279f9",
+  "de ink-wash": "b918ff23baa61e2f",
+  "de memphis": "52ca09a9f7cca9f8",
+  "de pixel-8bit": "723bc4b05b558da3",
+  "de prof-record-label": "f27c6008f1c415e4",
+  "ru ink-wash": "02c8973e41283a8b",
+  "ru memphis": "358a1008416891cb",
+  "ru pixel-8bit": "b9800882a6fb2e80",
+  "ru prof-record-label": "574ee67460ec8f9a",
+  "th ink-wash": "30c2a8431187b18c",
+  "th memphis": "21217246b526de0e",
+  "th pixel-8bit": "df09bc784be9b7f9",
+  "th prof-record-label": "29d35828918177f3",
+  "zh-TW ink-wash": "334f2c7d2044a71d",
+  "zh-TW memphis": "ef74f79885417721",
+  "zh-TW pixel-8bit": "dc4dcf3d30ca5d40",
+  "zh-TW prof-record-label": "222908e60fd59936",
 }
 `;

@@ -36,7 +36,13 @@ export const PROMPT_FR: PromptStrings = {
     },
     aspect: 'Format\u202f: 3:2 (modifiable selon les besoins)',
     avoid: 'À éviter',
-    exclusions: 'texte ou lettres, logos, filigranes, marques réelles, personnes réelles',
+    exclusions: {
+      text: 'texte ou lettres',
+      logos: 'logos',
+      watermarks: 'filigranes',
+      brands: 'marques réelles',
+      people: 'personnes réelles',
+    },
   },
   forKind: (name, kind) =>
     `Créez un modèle ${kind === 'poster' ? 'd’' : 'de '}${KIND_FR[kind]} dans le style ${name}.`,

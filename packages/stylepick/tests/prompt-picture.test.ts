@@ -16,7 +16,7 @@ it('picture prompts are one paragraph with a subject, image palette, aspect rati
     for (const id of STYLES) {
       const data = promptData(id, lang)
       const text = await stylePrompt({ [id]: data }, id, { lang, purpose: 'user', kind: 'picture' })
-      expect(text, `${lang} ${id}`).toMatch(/^\[subject\]/)
+      expect(text.split('[subject]'), `${lang} ${id}`).toHaveLength(2)
       expect(text.trim().split('\n')).toHaveLength(1)
       expect(text).not.toMatch(
         /^\s*#|https?:|\{subject\}|\b(?:Fonts|Type|Layout|Craft|Composition):/m,
@@ -30,7 +30,12 @@ it('picture prompts are one paragraph with a subject, image palette, aspect rati
       expect(text).toContain(data.name)
       expect(text).toContain('3:2')
       expect(text).toContain(strings.picture.aspect)
-      expect(text).toContain(strings.picture.exclusions)
+      // the pattern says no text and no logos itself; the Avoid list adds only the rest
+      expect(text.split(/\bno (?:readable )?text\b/i), `${lang} ${id}`).toHaveLength(2)
+      expect(text.split(/\bno logos\b/i), `${lang} ${id}`).toHaveLength(2)
+      expect(text).not.toContain(strings.picture.exclusions.text)
+      for (const key of ['watermarks', 'brands'] as const)
+        expect(text).toContain(strings.picture.exclusions[key])
       for (const role of ['ground', 'text', 'primary', 'accent', 'accent2'] as const) {
         expect(text).toContain(data.palette[data.lead][role])
         expect(text).toContain(strings.picture.roles[role])
@@ -107,7 +112,7 @@ it('picture prompt output stays stable in all six languages', async () => {
         purpose: 'user',
         kind: 'picture',
       })
-      expect(text).toMatch(/^\[subject\]/)
+      expect(text.split('[subject]')).toHaveLength(2)
       if (lang === 'en') english[id] = text
       else
         translated[`${lang} ${id}`] = createHash('sha256').update(text).digest('hex').slice(0, 16)

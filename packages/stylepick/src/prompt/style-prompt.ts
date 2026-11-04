@@ -130,7 +130,8 @@ export interface PromptStrings {
     roles: Record<'ground' | 'text' | 'primary' | 'accent' | 'accent2', string>
     aspect: string
     avoid: string
-    exclusions: string
+    /** the default avoid items, each dropped when the image pattern already rules it out */
+    exclusions: Record<Exclusion, string>
   }
   subject: string
   reference: string
@@ -339,6 +340,15 @@ function paletteLines(d: StylePromptData, s: PromptStrings, both: boolean): stri
 const PAGE_WORDS =
   /\b(?:pages?|slides?|web(?:site)?s?|layouts?|fonts?|typefaces?|typography|headings?|titles?|text|navigation|buttons?|panels?|catalogue numbers|track lists?|sans|CSS|HTML|polices?|titres?|textes?|numéros de catalogue|tipograf\w*|títulos?|letra|catálogo|páginas?)\b|字体|字号|标题|无衬线|导航|编号|書体|タイトル|サンセリフ|ナビゲーション|カタログ番号|文字|ページ|서체|제목|산세리프|탐색|카탈로그|글자|페이지|乱到没有中心/i
 const NEUTRAL_PHOTOS = /^(?:Natural|Naturel|自然|ナチュラル|자연스럽게)$/i
+type Exclusion = 'text' | 'logos' | 'watermarks' | 'brands' | 'people'
+// How an (always English) image pattern rules out each default avoid item.
+const STATED: Record<Exclusion, RegExp> = {
+  text: /\bno (?:readable )?(?:text|letter(?:s|ing))\b/i,
+  logos: /\bno logos?\b/i,
+  watermarks: /\bno watermarks?\b/i,
+  brands: /\bno (?:real )?brands?\b/i,
+  people: /\bno (?:real )?people\b/i,
+}
 const sentences = (text: string) => text.split(/(?<=[.!?])\s+|(?<=[。！？])/u)
 
 function picturePrompt(d: StylePromptData, s: PromptStrings): string {
@@ -362,21 +372,22 @@ function picturePrompt(d: StylePromptData, s: PromptStrings): string {
     .join(space ? ', ' : '、')
   // Shapes describes picture-frame masks and corners; geometry inside the image is in look/image.
   const photos = NEUTRAL_PHOTOS.test(d.photos) ? '' : relevant(d.photos)
+  const exclusions = (Object.keys(STATED) as Exclusion[])
+    .filter((key) => !STATED[key].test(pattern))
+    .map((key) => p.exclusions[key])
+    .join(space ? ', ' : '、')
+  const avoid = [exclusions, relevant(d.avoid, true)].filter(Boolean).join(space ? '; ' : '；')
+  // The pattern names the subject and leads; the rest adds only what it does not say.
   return (
     [
-      end('[subject]'),
+      end(pattern.includes('[subject]') ? pattern : `[subject]${stop}${space}${pattern}`),
       end(p.lead.replace('{name}', d.name)),
       end(relevant(d.summary, PAGE_WORDS.test(d.summary))),
       end(relevant(d.look)),
       end(photos),
       palette && end(p.palette + colon + palette),
-      end(pattern),
       end(p.aspect),
-      end(
-        p.avoid +
-          colon +
-          [p.exclusions, relevant(d.avoid, true)].filter(Boolean).join(space ? '; ' : '；'),
-      ),
+      avoid && end(p.avoid + colon + avoid),
     ]
       .filter(Boolean)
       .join(space) + '\n'

@@ -114,7 +114,8 @@ export async function withExamples(
   lang: string,
   examples: readonly PromptExample[],
 ): Promise<string> {
-  if (!prompt || prompt.startsWith('[subject]') || !examples.length) return prompt
+  // a picture prompt is one paragraph; only page prompts start with their `# name` heading
+  if (!prompt.startsWith('#') || !examples.length) return prompt
   const links = examplesSection(await promptStrings(lang), examples)
   return prompt && links ? `${prompt}\n${links}` : prompt
 }

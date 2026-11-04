@@ -2,38 +2,38 @@
 
 exports[`picture prompt output stays stable in all six languages > English picture prompts 1`] = `
 {
-  "ink-wash": "[subject]. Chinese ink wash style. Mood built from ink tones and wide empty paper; few strokes, full meaning. Everything is made with ink: dense, pale, dry and wet, with at least four distinct steps between black and light grey. Describe the subject in a few precise strokes and leave the rest to empty paper and mist. Keep at least half of the image unpainted; the empty paper is the sky, the water or the fog, so never fill it with colour. Soft black and white. Palette: #F4F1EA ground, #2B2B2B foreground marks, #2B2B2B main colour, #767373 accent, #5E5C5C smallest colour touches. Chinese ink-wash painting on xuan rice paper of [subject]. Ink ranging from dense black to pale grey wash, dry-brush texture, soft mist between layers, generous empty space, few precise strokes, monochrome. No seals, no calligraphy, no text, no logos, no human faces. Aspect ratio: 3:2 (change as needed). Avoid: text or lettering, logos, watermarks, real brands, real people; Seals and calligraphy, coloured fills, Western single-point realism, digital gradients posing as ink, every element at the same density.
+  "ink-wash": "Chinese ink-wash painting on xuan rice paper of [subject]. Ink ranging from dense black to pale grey wash, dry-brush texture, soft mist between layers, generous empty space, few precise strokes, monochrome. No seals, no calligraphy, no text, no logos, no human faces. Chinese ink wash style. Mood built from ink tones and wide empty paper; few strokes, full meaning. Everything is made with ink: dense, pale, dry and wet, with at least four distinct steps between black and light grey. Describe the subject in a few precise strokes and leave the rest to empty paper and mist. Keep at least half of the image unpainted; the empty paper is the sky, the water or the fog, so never fill it with colour. Soft black and white. Palette: #F4F1EA ground, #2B2B2B foreground marks, #2B2B2B main colour, #767373 accent, #5E5C5C smallest colour touches. Aspect ratio: 3:2 (change as needed). Avoid: watermarks, real brands, real people; Seals and calligraphy, coloured fills, Western single-point realism, digital gradients posing as ink, every element at the same density.
 ",
-  "memphis": "[subject]. Memphis style. Squiggles, confetti dots, terrazzo and clashing pastels and primaries on playful geometric objects. Build objects from bold geometric volumes, cylinders, cubes, cones and half-circles, and cover them with loud patterns: squiggles, confetti dots, zigzags, terrazzo and black-and-white grids. Clash colours on purpose, pastel pink and mint next to primary yellow and blue, with black outlines and stripes. Objects look like playful furniture or toys rather than realistic things. Risograph. Palette: #FFF7EC ground, #1B1B1B foreground marks, #F04E7E main colour, #FF5C8A accent, #FFD23F smallest colour touches. Memphis design illustration of [subject]: squiggles, confetti dots, terrazzo, black-and-white grids, clashing pastels and primaries, playful geometric objects with black outlines, flat colour. No text, no logos, no people, no faces. Aspect ratio: 3:2 (change as needed). Avoid: text or lettering, logos, watermarks, real brands, real people; Gradients, realism, muted earth tones, subtle minimalism.
+  "memphis": "Memphis design illustration of [subject]: squiggles, confetti dots, terrazzo, black-and-white grids, clashing pastels and primaries, playful geometric objects with black outlines, flat colour. No text, no logos, no people, no faces. Memphis style. Squiggles, confetti dots, terrazzo and clashing pastels and primaries on playful geometric objects. Build objects from bold geometric volumes, cylinders, cubes, cones and half-circles, and cover them with loud patterns: squiggles, confetti dots, zigzags, terrazzo and black-and-white grids. Clash colours on purpose, pastel pink and mint next to primary yellow and blue, with black outlines and stripes. Objects look like playful furniture or toys rather than realistic things. Risograph. Palette: #FFF7EC ground, #1B1B1B foreground marks, #F04E7E main colour, #FF5C8A accent, #FFD23F smallest colour touches. Aspect ratio: 3:2 (change as needed). Avoid: watermarks, real brands; Gradients, realism, muted earth tones, subtle minimalism.
 ",
-  "pixel-8bit": "[subject]. 8-bit pixel art style. Chunky visible pixels, a few colours per sprite and flat backgrounds, like a mid-1980s home game console. Work on a very small grid, about 128 pixels wide, and scale up with nearest-neighbour so each pixel is a hard square. Give each sprite three colours plus transparency from a fixed palette of about 25, with no anti-aliasing and no dithered gradients. Backgrounds are flat colour or simple repeating tiles; the subject is a readable silhouette a few dozen pixels tall. Generated images are downscaled, quantised and enlarged the same way. Palette: #F8F8F0 ground, #101020 foreground marks, #E04830 main colour, #58C838 accent, #3870E0 smallest colour touches. 8-bit pixel art of [subject]: very low resolution, chunky square pixels, three colours per sprite from a limited palette, no anti-aliasing, no dithering, flat colour background or simple tiles, readable silhouette. No text, no logos, no faces. Aspect ratio: 3:2 (change as needed). Avoid: text or lettering, logos, watermarks, real brands, real people; Blurred or uneven pixels, smooth gradients, more than four colours per sprite, mixed pixel sizes, high-resolution detail.
+  "pixel-8bit": "8-bit pixel art of [subject]: very low resolution, chunky square pixels, three colours per sprite from a limited palette, no anti-aliasing, no dithering, flat colour background or simple tiles, readable silhouette. No text, no logos, no faces. 8-bit pixel art style. Chunky visible pixels, a few colours per sprite and flat backgrounds, like a mid-1980s home game console. Work on a very small grid, about 128 pixels wide, and scale up with nearest-neighbour so each pixel is a hard square. Give each sprite three colours plus transparency from a fixed palette of about 25, with no anti-aliasing and no dithered gradients. Backgrounds are flat colour or simple repeating tiles; the subject is a readable silhouette a few dozen pixels tall. Generated images are downscaled, quantised and enlarged the same way. Palette: #F8F8F0 ground, #101020 foreground marks, #E04830 main colour, #58C838 accent, #3870E0 smallest colour touches. Aspect ratio: 3:2 (change as needed). Avoid: watermarks, real brands, real people; Blurred or uneven pixels, smooth gradients, more than four colours per sprite, mixed pixel sizes, high-resolution detail.
 ",
-  "prof-record-label": "[subject]. Record label style. Album covers as heroes on near-black grounds. Colour comes from each release; the frame stays black, off-white and grey. Photography is grainy, flash-lit or on film. Palette: #111111 ground, #EEEEEE foreground marks, #E4412B main colour, #F08D7B accent, #A66559 smallest colour touches. Record-label visual style showing [subject]: square album-cover composition, grainy flash-lit film photograph, bold graphic shapes, near-black ground with one strong colour, vinyl sleeve and paper textures. No readable text, no logos, no faces. Aspect ratio: 3:2 (change as needed). Avoid: text or lettering, logos, watermarks, real brands, real people; Headphones, spinning vinyl, sound waves, equaliser bars, microphones, neon on black for every genre.
+  "prof-record-label": "Record-label visual style showing [subject]: square album-cover composition, grainy flash-lit film photograph, bold graphic shapes, near-black ground with one strong colour, vinyl sleeve and paper textures. No readable text, no logos, no faces. Record label style. Album covers as heroes on near-black grounds. Colour comes from each release; the frame stays black, off-white and grey. Photography is grainy, flash-lit or on film. Palette: #111111 ground, #EEEEEE foreground marks, #E4412B main colour, #F08D7B accent, #A66559 smallest colour touches. Aspect ratio: 3:2 (change as needed). Avoid: watermarks, real brands, real people; Headphones, spinning vinyl, sound waves, equaliser bars, microphones, neon on black for every genre.
 ",
 }
 `;
 
 exports[`picture prompt output stays stable in all six languages > Translated picture prompts 1`] = `
 {
-  "es ink-wash": "a91b9874ff7079eb",
-  "es memphis": "c1201e9bb162c5d4",
-  "es pixel-8bit": "740d05be84c9afeb",
-  "es prof-record-label": "483e6fb2e2458b74",
-  "fr ink-wash": "c3f19b1f8c56b467",
-  "fr memphis": "214f9208ebf1857f",
-  "fr pixel-8bit": "3215d184559c723d",
-  "fr prof-record-label": "81e558c39318c532",
-  "ja ink-wash": "0c66cd51b1318bc0",
-  "ja memphis": "0c058ccc45a39559",
-  "ja pixel-8bit": "8dff91ea946933a1",
-  "ja prof-record-label": "936f993b3203254a",
-  "ko ink-wash": "a93b9de60eb933d4",
-  "ko memphis": "325ddb930c5afe93",
-  "ko pixel-8bit": "5462ac5aa9ffa664",
-  "ko prof-record-label": "6dde4a8da3e254be",
-  "zh ink-wash": "2b19aa81371d59d6",
-  "zh memphis": "382273c9f5145e99",
-  "zh pixel-8bit": "bb3c42eeec22271b",
-  "zh prof-record-label": "9c0dd45f83af4fa0",
+  "es ink-wash": "9fa221482f3b5e06",
+  "es memphis": "79000cc3865c30e2",
+  "es pixel-8bit": "f01e7d481dba5e2f",
+  "es prof-record-label": "495e3caff58fd617",
+  "fr ink-wash": "dd90784ef3e76a60",
+  "fr memphis": "49ad56cfa8b3e37e",
+  "fr pixel-8bit": "4d1fba09987c82eb",
+  "fr prof-record-label": "9288a07726489be5",
+  "ja ink-wash": "a84a2331c10fcb98",
+  "ja memphis": "af03ff16d7cd5635",
+  "ja pixel-8bit": "f568c9997938cb1a",
+  "ja prof-record-label": "a806ee3c643e58cc",
+  "ko ink-wash": "b4a4a351d22eaa02",
+  "ko memphis": "a467baec0c9ccb1e",
+  "ko pixel-8bit": "0374c7dae2dc7d84",
+  "ko prof-record-label": "64c90cde06463f00",
+  "zh ink-wash": "b424ddda7ef44dd0",
+  "zh memphis": "2a117422bfc6ec89",
+  "zh pixel-8bit": "475e6c9086081e45",
+  "zh prof-record-label": "167143f93a7acad3",
 }
 `;

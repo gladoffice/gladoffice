@@ -36,7 +36,13 @@ export const PROMPT_DE: PromptStrings = {
     },
     aspect: 'Seitenverhältnis: 3:2 (bei Bedarf anpassen)',
     avoid: 'Vermeiden',
-    exclusions: 'Text oder Schriftzüge, Logos, Wasserzeichen, reale Marken, reale Personen',
+    exclusions: {
+      text: 'Text oder Schriftzüge',
+      logos: 'Logos',
+      watermarks: 'Wasserzeichen',
+      brands: 'reale Marken',
+      people: 'reale Personen',
+    },
   },
   forKind: (name, kind) =>
     `Erstellen Sie eine Vorlage im Stil „${name}“ für das Format „${KIND_DE[kind]}“.`,

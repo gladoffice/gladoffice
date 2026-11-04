@@ -1142,12 +1142,14 @@ the catalogue in the repo`.
 - **`ai`**: the in-app AI. It has no picture prompts.
 
 **Picture purpose** (owner decision, 2026-11-04). `kind: 'picture'` makes one short,
-plain-text paragraph for an image-generation model. It starts with the literal `[subject]`
-for the reader to replace, then the style name and summary, image-relevant parts of
-`look`, `photos` and `shapes` (medium, texture, stroke, material and appearance), the
-leading palette's existing hex values (`ground`, `text` as foreground marks, `primary`,
-`accent`, `accent2`, without page or control roles), and the existing `StylePromptData.image`
-pattern with every `{subject}` replaced by `[subject]`. Composition and lighting come
+plain-text paragraph for an image-generation model. It starts with the existing
+`StylePromptData.image` pattern, used once, with its `{subject}` replaced by the literal
+`[subject]` for the reader to replace (a pattern without `{subject}` gets a leading
+`[subject]`), so `[subject]` appears exactly once. It then adds only what the pattern lacks:
+the style name and summary, image-relevant parts of `look`, `photos` and `shapes` (medium,
+texture, stroke, material and appearance), the leading palette's existing hex values
+(`ground`, `text` as foreground marks, `primary`, `accent`, `accent2`, without page or
+control roles). Composition and lighting come
 only from that data; no page layouts or invented image directions. Sentences already in
 the pattern are not repeated. The pattern stays English, including in translated prompts:
 `tools/prompts/data.ts` reads the style definition's `prompt` section, the same source
@@ -1155,8 +1157,9 @@ used for the Dot showcase prompts recorded in `stimuli/plan.json` and
 `stimuli/manifest.json`. Do not introduce another image-pattern catalogue.
 
 The paragraph ends with a changeable default aspect ratio of `3:2` and an avoid list:
-text or lettering, logos, watermarks, real brands and real people, plus image-relevant
-parts of the style's own `avoid`. For the four regression styles: Memphis keeps gradients,
+text or lettering, logos, watermarks, real brands and real people, each left out when the
+(English) pattern already rules it out (`no text`, `no logos`, `no people`…), plus
+image-relevant parts of the style's own `avoid`. For the four regression styles: Memphis keeps gradients,
 realism, muted earth tones and subtle minimalism, dropping its busy-page clause (including
 the translated equivalent); ink wash keeps its whole list (seals/calligraphy, coloured
 fills, perspective realism, false digital ink and uniform density); 8-bit pixel art keeps

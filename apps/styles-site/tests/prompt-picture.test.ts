@@ -87,7 +87,7 @@ it('Picture is last and hides page controls while composing, copying and restori
   expect(screen.queryByRole('combobox', { name: en.promptFonts })).toBeNull()
   expect(screen.queryByRole('checkbox', { name: en.promptExamples })).toBeNull()
   expect(screen.getByRole('combobox', { name: en.promptLanguage })).toBeTruthy()
-  expect(area.value).toMatch(/^\[subject\]/)
+  expect(area.value.split('[subject]')).toHaveLength(2)
   expect(area.value).not.toMatch(/Fonts|https?:/)
   await fireEvent.input(area, { target: { value: `${picture} Edited subject.` } })
   await fireEvent.click(screen.getByRole('button', { name: 'Copy' }))
