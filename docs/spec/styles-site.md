@@ -9,7 +9,8 @@ each a link that opens the template in the app. It is built from the repository'
 
 Owner decision, 2026-10-31: the site moves from `styles.gladoffice.com` to
 `https://gladoffice.com/styles/` and is deployed **with the main site**, in the same
-Cloudflare Pages project (architecture.md, Build and hosting). The thumbnails stay on their
+origin (architecture.md, Build and hosting); the 2026-11-04 hosting decision below splits
+the files across two Cloudflare Pages projects. The thumbnails stay on their
 own site (`thumb0`) and the live previews on theirs (`preview0`). Pages wear the main site's
 top bar (Pages, below), and the theme choice is shared with the app, being one origin now.
 
@@ -28,11 +29,18 @@ top bar (Pages, below), and the theme choice is shared with the app, being one o
 - **Deploying with the main site.** A deploy runs `bun run build:web`, then `bun run
 build:styles-site`, then `node tools/add-styles-site.mjs`, then `node
 tools/check-web-build.mjs` (`bun run build:site` runs the first three). `add-styles-site`
-  copies `dist-styles/` into `dist/` (`styles/` and the sitemaps), appends the style site's
-  header rules to `dist/_headers` and rewrites `dist/sitemap.xml`, the sitemap index, to list
-  the style sitemaps beside the app's. `build:web` alone stays as fast as before and never
+  splits `dist-styles/` by language between `dist/` (the app and the first group) and
+  `dist-styles2/` (the second group, under the same `styles/<lang>/` paths). It counts
+  every language's files, places larger groups first into the smaller project (ties by
+  language code, then the first project), and refuses either project above 19,000 files,
+  leaving 1,000 files below the 20,000 host limit. English has no language segment;
+  English pages, shared assets, `404.html` and every file outside a language directory
+  stay in `dist/`. Shared assets are reached through the Worker and are never duplicated.
+  Both projects get the app's headers followed by the style site's `/styles/*` rules.
+  All `sitemap-styles-<lang>.xml` stay at the first project's root; `dist/sitemap.xml`
+  lists them beside the app's sitemap. `build:web` alone stays as fast as before and never
   builds the style site; the style site's build reads nothing of `dist/`. Decided this way so
-  the long style-site build (renders, eleven thousand pages) never slows the app's everyday
+  the long style-site build (renders and all language pages) never slows the app's everyday
   builds and tests. `add-styles-site` refuses a `dist-styles/` that cannot be deployed: one
   built with `--local-assets` (`styles/_img`, `styles/_font`), and one built without
   `GLADOFFICE_STYLES_THUMBS_URL` or `GLADOFFICE_STYLES_PREVIEWS_URL`, which still holds
@@ -51,21 +59,20 @@ tools/check-web-build.mjs` (`bun run build:site` runs the first three). `add-sty
     and `tools/serve-static.mjs` read `! Name` the same way: a rule first takes the header
     away from the rules matched before it (`apps/web/config/static-headers.ts`;
     `a rule detaches what other matching rules set, as Cloudflare Pages does`).
-  - _File count._ The style pages count toward the main project's 20,000 files (main site
-    about 1,600 plus the style site about 11,500 in a deploy). `check-web-build` counts
-    `dist/styles/` with the main site, and when the style site is not merged yet it counts
-    `dist-styles/` as if it were, so a local build checks the limit a deploy meets; it fails
-    above 20,000. A style site built without the thumbnail or preview site (Addresses, below)
+  - _File count._ `check-web-build` counts `dist/` and `dist-styles2/` as separate Pages
+    projects, each at most 20,000 files and 25 MiB per file. Only the style files assigned
+    to the first project count with the app. Before splitting, an unsplit local
+    `dist-styles/` is still counted with the app; the full 21-language build must run
+    `add-styles-site` before the check. The check compares the generated routing table
+    with both projects: each language belongs to exactly one project, each second-project
+    file is reached through its language route, and English and shared files stay in the
+    first project. A style site built without the thumbnail or preview site (Addresses, below)
     keeps them in `styles/thumb/` and `styles/preview/`; the check counts each of these
     folders as the site it stands for, as it counts a local build's `templates/` and `fonts/`
     (architecture.md, Cloudflare Pages limits), and counts `dist-styles-thumb/` and
     `dist-styles-preview/` as sites of their own when they exist, failing either above 20,000
     (`a style site without its thumbnail and preview sites counts those folders as their own
-sites`). A deploy build of 2026-10-31, with both sites set, has 13,526 files in `dist`
-    (1,635 of the app, 11,891 of the style site, 384 of them prompt buckets); today's style adds 776 files to the style site (766 theme sheets, ten calendar files), well within the limit, 10,652 in
-    `dist-styles-thumb` and 7,612 in `dist-styles-preview` (237 previews not rendered yet).
-    Without the two sites the style site's thumbnails and previews add 18,263 files, which a
-    check that counted them with the main site reported as `dist has 31,552 files`.
+sites`). Thumbnails and previews remain on their existing projects.
   - _The app's service worker_ neither precaches nor answers anything under `/styles/`: the
     build leaves the folder out of its file list, and the worker returns at once for any
     request under `<scope>styles/`, so the style pages always come from the network.
@@ -153,6 +160,18 @@ for Arabic, Hebrew, Devanagari and Thai as well as the existing Latin and CJK fa
 Hosting (owner decision, 2026-11-04): the 21-language site (26,145 pages, more files with
 assets) is over one Cloudflare Pages project's file limit, so it is split into two Pages
 projects behind a Worker that routes by language and keeps every `/styles/*` URL. The
+router lives in `workers/styles-router/`: dependency-free JavaScript and `wrangler.toml`.
+The owner sets `ORIGIN_A` and `ORIGIN_B` to the two Pages origins in that config, then
+`add-styles-site` writes `wrangler.generated.toml` with `LANGUAGES_B` from the actual
+file split. Never edit the generated table. Deploy the two output folders and the Worker
+with that generated config together. The Worker route is `gladoffice.com/styles/*`;
+the root sitemaps need no Worker route because all stay in the first project. GET and
+HEAD keep the path, query and request headers; the response status, headers and body pass
+through, and upstream redirects are not followed. Other methods return 405 with
+`Allow: GET, HEAD`. All paths without a second-project language segment go to the first
+origin, including English, assets, unknown paths and the root sitemaps. The two Pages
+projects and the Worker route/variables are configured and deployed by the owner;
+repository work does not deploy them. The
 English-fallback note under a prompt in a language without its own prompts stays (owner,
 2026-11-04).
 
@@ -1024,6 +1043,19 @@ facts, the fonts, the palette) wraps and hyphenates in the page's language (`lan
 above the value when their column is narrow (a container query).
 
 ## Acceptance (test names)
+
+Hosting unit tests (`tools/tests/styles-site-split.test.mjs`, synthetic files only):
+
+- `the split keeps every style file in exactly one project and every old URL reaches it`
+- `language file counts balance both projects with room below the host limit`
+- `an oversized split is refused before changing the output`
+- `both projects keep the style headers and all sitemaps stay in the first project`
+- `splitting again removes stale languages and regenerates the routing table`
+- `the Worker routes only complete language segments and preserves the query`
+- `the Worker passes GET and HEAD headers, status and redirects through`
+- `the Worker refuses methods other than GET and HEAD`
+- `the build check rejects either style project over the host limits`
+- `the build check rejects a routing table that disagrees with the folders`
 
 Build (`apps/styles-site/tests/build.test.ts`, against a built `dist-styles/`):
 

@@ -28,7 +28,8 @@
 | `packages/bridge-protocol` | Browser bridge protocol v1 shared by the page, the extension and the CLI: messages, framing, chunking, endpoint discovery ([browser-bridge.md](browser-bridge.md))                 | Apache-2.0              |
 | `packages/markdown-docx`   | Markdown ↔ HTML ↔ Word through a headless Tiptap editor; used by the CLI and Code & Text                                                                                           | Apache-2.0       |
 | Engines                    | `docx-engine`, `pptx-engine`, `pptx-render`, `pptx-ops`, `xlsx-gateway`, `xlsx-wasm`, `pdf2docx`, `html2docx`, `file-parse`, `font-metrics`, `zip-gate`. Upstream code, kept as is | Apache-2.0       |
-| `apps/styles-site`         | The style site styles.gladoffice.com: Astro, static, a page per style in ten languages ([styles-site.md](styles-site.md))                                                          | Apache-2.0              |
+| `apps/styles-site`         | The style site gladoffice.com/styles: Astro, static, a page per style in 21 languages ([styles-site.md](styles-site.md))                                                            | Apache-2.0              |
+| `workers/styles-router`    | Cloudflare Worker routing the style site's two Pages projects by language                                                                                                      | Apache-2.0              |
 | `apps/desktop`             | Tauri 2 shell around the static build (phase 10)                                                                                                                                   | Apache-2.0              |
 
 Removed:
@@ -574,7 +575,7 @@ does not reload`, `a chunk that stays missing reloads once, then shows the notic
     after the user presses Preview; nothing in the editor loads them by default.
 
   `check-web-build` fails when `dist`, `dist-tmpl`, `dist-img` (and each further
-  `dist-img<N>`), `dist-font`, `dist-styles-thumb` or `dist-styles-preview` exceeds either limit
+  `dist-img<N>`), `dist-font`, `dist-styles2`, `dist-styles-thumb` or `dist-styles-preview` exceeds either limit
   (`tools/tests/check-web-build.test.mjs`: `a site over the host's file limits fails the
 build check`). A build without the template, picture or font site keeps those files in
   `dist/templates/`, `dist/templates/img/` and `dist/fonts/`; the check then counts each
@@ -588,18 +589,33 @@ own sites`). The style site's `styles/thumb/` and `styles/preview/`, there when 
 - **Fonts.** GladOffice fonts are self-hosted and served from our own domain; device
   fonts make no request. One catalogue, loader and picker serve every editor
   ([fonts.md](fonts.md)). A family is loaded when it is first used.
-- **Style site** (owner decisions, 2026-10-28; moved 2026-10-31). `https://gladoffice.com/styles/`,
-  deployed with the main site in its Cloudflare Pages project: `bun run build:styles-site`
+- **Style site** (owner decisions, 2026-10-28; moved 2026-10-31; split 2026-11-04).
+  `https://gladoffice.com/styles/`, deployed with the main site across two Cloudflare Pages
+  projects: `bun run build:styles-site`
   builds it into `dist-styles/styles/` (template thumbnails into `dist-styles-thumb/` for
   `thumb0.gladoffice.com` when `GLADOFFICE_STYLES_THUMBS_URL` is set, the live website
   previews in each of their languages into `dist-styles-preview/` for
   `preview0.gladoffice.com` when `GLADOFFICE_STYLES_PREVIEWS_URL` is set), and
-  `node tools/add-styles-site.mjs` merges it into `dist/` after `build:web` (`bun run
-build:site` runs all three): `dist/styles/`, its `/styles/*` header rules appended to
-  `dist/_headers`, its sitemaps added to the sitemap index. The style pages count toward the
-  main project's 20,000 files (`check-web-build`: `the style site counts toward the main
-site's files`), and the app's service worker leaves `/styles/` alone. A static page for
-  every style in ten languages, wearing the main site's top bar, its pictures from the
+  `node tools/add-styles-site.mjs` splits its language directories into `dist/` and
+  `dist-styles2/` after `build:web` (`bun run build:site` runs all three). Actual file
+  counts assign the largest languages first to the smaller project, with a 19,000-file
+  ceiling per output (1,000 below the host limit). English, shared assets and all root
+  sitemaps stay with the app in `dist/`; both outputs get the style header rules.
+  `workers/styles-router/index.js` is the dependency-free Cloudflare Worker for
+  `gladoffice.com/styles/*`. Its `wrangler.toml` holds the owner's `ORIGIN_A` and
+  `ORIGIN_B` Pages origins; the split writes `wrangler.generated.toml` with the
+  actual `LANGUAGES_B` routing table. Deploy the Worker using that generated config.
+  It selects the second origin only for `/styles/<assigned-language>/...`, preserving
+  the path, query, GET/HEAD request headers and upstream response, without following
+  redirects. Other paths go to the first origin, so shared assets need no copies and
+  root sitemaps need no Worker route. `check-web-build` checks both project limits and
+  the table against their folders. Acceptance (`tools/tests/styles-site-split.test.mjs`):
+  `the split keeps every style file in exactly one project and every old URL reaches it`,
+  `the build check rejects either style project over the host limits`,
+  `the build check rejects a routing table that disagrees with the folders`.
+  Cloudflare setup and actual deployment remain with the owner. The app's service
+  worker leaves `/styles/` alone. A static page for every style in all 21 languages,
+  wearing the main site's top bar, its pictures from the
   picture sites and its fonts from the font site, linking into the app with same-origin deep
   links (shell.md, Deep links). [styles-site.md](styles-site.md).
 - **Fonts site** (decided 2026-10-15). The GladOffice fonts are about 12,400 files
