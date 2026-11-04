@@ -465,6 +465,7 @@ test('web design exports a zip with index.html and assets', async ({ page }, tes
   await frame.getByRole('menuitem', { name: /^Export design/ }).click()
   const dialog = frame.getByRole('dialog', { name: 'Export' })
   await dialog.getByTitle('Export as HTML').click()
+  await dialog.getByRole('button', { name: 'Website folder (.zip)' }).click()
   const next = page.waitForEvent('download')
   await dialog.getByRole('button', { name: 'Export', exact: true }).click()
   const download = await next

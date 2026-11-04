@@ -79,6 +79,7 @@ test('an embed loads nothing until Preview', async ({ page }, testInfo) => {
   await frame.getByRole('menuitem', { name: /^Export design/ }).click()
   const exportDialog = frame.getByRole('dialog', { name: 'Export' })
   await exportDialog.getByTitle('Export as HTML').click()
+  await exportDialog.getByRole('button', { name: 'Website folder (.zip)' }).click()
   const next = page.waitForEvent('download')
   await exportDialog.getByRole('button', { name: 'Export', exact: true }).click()
   const download = await next

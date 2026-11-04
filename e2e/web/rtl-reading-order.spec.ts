@@ -43,6 +43,7 @@ test("an Arabic template's export has the brand at the right and its DOM order i
   await frame.getByRole('menuitem', { name: /^Export design/ }).click()
   const dialog = frame.getByRole('dialog', { name: 'Export' })
   await dialog.getByTitle('Export as HTML').click()
+  await dialog.getByRole('button', { name: 'Website folder (.zip)' }).click()
   const next = page.waitForEvent('download')
   await dialog.getByRole('button', { name: 'Export', exact: true }).click()
   const download = await next

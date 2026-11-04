@@ -52,6 +52,7 @@ test("editing a button's label and ground colour exports one link that carries b
   await frame.getByRole('menuitem', { name: /^Export design/ }).click()
   const dialog = frame.getByRole('dialog', { name: 'Export' })
   await dialog.getByTitle('Export as HTML').click()
+  await dialog.getByRole('button', { name: 'Website folder (.zip)' }).click()
   const next = page.waitForEvent('download')
   await dialog.getByRole('button', { name: 'Export', exact: true }).click()
   const download = await next

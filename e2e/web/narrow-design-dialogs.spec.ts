@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { expect, test } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
-import { unzipSync, strFromU8 } from 'fflate'
+import { strFromU8, unzipSync } from 'fflate'
 import { editor, repoRoot } from './helpers'
 import { resolve } from 'node:path'
 import {
@@ -37,12 +37,15 @@ for (const kind of ['Design', 'Web'] as const) {
       await clickReachable(output.getByTitle(`Export as ${format}`, { exact: true }))
       await inspectPhoneDialog(output)
     }
+    // a design exports one HTML file by default, a website a zip folder (docs/spec/editors.md, HTML export formats)
     const next = page.waitForEvent('download')
     await clickReachable(output.getByRole('button', { name: 'Export', exact: true }))
     const download = await next
-    const path = info.outputPath('phone.zip')
+    const path = info.outputPath(download.suggestedFilename())
     await download.saveAs(path)
-    expect(strFromU8(unzipSync(await readFile(path))['index.html']!)).toContain('<html')
+    const bytes = new Uint8Array(await readFile(path))
+    const page1 = path.endsWith('.zip') ? unzipSync(bytes)['index.html']! : bytes
+    expect(strFromU8(page1)).toContain('<html')
     await clickReachable(frame.locator('.gladoffice-file-menu-trigger'))
     await clickReachable(frame.getByRole('menuitem', { name: /^Print/ }))
     const print = frame.getByRole('dialog', { name: 'Print', exact: true })

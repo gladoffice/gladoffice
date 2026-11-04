@@ -38,6 +38,8 @@ async function exportHtml(page: Page, testInfo: TestInfo, doc: ArtboardDocument)
   const download = await next
   const zip = testInfo.outputPath(download.suggestedFilename())
   await download.saveAs(zip)
+  // a deck or design exports one HTML file by default, a website or app a zip folder
+  if (zip.endsWith('.html')) return pathToFileURL(zip).href
   const { unzipSync } = await import('fflate')
   const dir = testInfo.outputPath('site')
   for (const [name, bytes] of Object.entries(unzipSync(new Uint8Array(readFileSync(zip))))) {
@@ -181,7 +183,9 @@ test.describe('an exported website', () => {
     await expect.poll(lifted).toBeLessThan(-5)
   })
 
-  test('continuous motion on an exported website has a pause toggle', async ({
+  // bounded loops (docs/spec/motion.md, 1.5): a website's loop plays a few periods and rests,
+  // so no pause toggle is needed; only motion that never ends carries one
+  test('a loop on an exported website is bounded and needs no pause toggle', async ({
     page,
     context,
   }, testInfo) => {
@@ -190,22 +194,15 @@ test.describe('an exported website', () => {
     const url = await exportHtml(page, testInfo, s.doc)
     const web = await context.newPage()
     await web.goto(url)
-    const toggle = web.getByRole('button', { name: 'Pause' })
-    await expect(toggle).toHaveAttribute('aria-pressed', 'false')
-    const loops = () =>
-      web.evaluate(() =>
-        document
-          .getAnimations()
-          .filter((a) => a.effect?.getTiming().iterations === Infinity)
-          .map((a) => a.playState),
+    await frames(web)
+    await expect(web.getByRole('button', { name: 'Pause' })).toHaveCount(0)
+    const endless = () =>
+      web.evaluate(
+        () =>
+          document.getAnimations().filter((a) => a.effect?.getTiming().iterations === Infinity)
+            .length,
       )
-    expect(await loops()).toEqual(['running'])
-    await toggle.click()
-    await expect(toggle).toHaveAttribute('aria-pressed', 'true')
-    expect(await loops()).toEqual(['paused'])
-    await toggle.press('Enter')
-    await expect(toggle).toHaveAttribute('aria-pressed', 'false')
-    expect(await loops()).toEqual(['running'])
+    expect(await endless()).toBe(0)
   })
 })
 

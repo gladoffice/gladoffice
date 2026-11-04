@@ -39,7 +39,7 @@ function siteDoc(policy?: MotionPolicy): ArtboardDocument {
       width: 120,
       height: 120,
       fill: '#cc6633',
-      animation: fx('float', { trigger: 'loop', duration: 5000 }),
+      animation: fx('float', { trigger: 'loop', duration: 1500 }),
     }),
     createShape({
       id: 'below',
@@ -103,9 +103,10 @@ const state = (site: FrameLocator) =>
     waiting: [...document.querySelectorAll('.artboard-anim-hidden')].map((n) =>
       n.getAttribute('data-el-id'),
     ),
+    // a loop plays a few periods and rests (docs/spec/motion.md, 1.5): never endless
     loops: document
       .getAnimations()
-      .filter((a) => a.effect?.getTiming().iterations === Infinity && a.playState === 'running')
+      .filter((a) => (a.effect?.getTiming().iterations ?? 1) > 1 && a.playState === 'running')
       .length,
     pause: document.querySelectorAll('button[aria-pressed]').length,
     smooth: getComputedStyle(document.documentElement).scrollBehavior,
@@ -121,14 +122,15 @@ test.describe('Present shows a website under its motion policy', () => {
     expect(s.pause).toBe(0)
   })
 
-  test('system: a viewer who does not ask for less gets reveals, loops and the toggle', async ({
+  test('system: a viewer who does not ask for less gets reveals and loops', async ({
     page,
   }) => {
     const site = await presentSite(page, siteDoc())
     await expect.poll(async () => (await state(site)).loops).toBeGreaterThan(0)
     const s = await state(site)
     expect(s.waiting).toContain('below')
-    expect(s.pause).toBeGreaterThan(0)
+    // bounded loops need no pause toggle
+    expect(s.pause).toBe(0)
   })
 
   test('system: a viewer who asks for reduced motion gets no reveals or loops', async ({
@@ -142,7 +144,7 @@ test.describe('Present shows a website under its motion policy', () => {
     expect(s.loops).toBe(0)
   })
 
-  test('always: loops, reveals and the pause toggle although the viewer asks for reduced motion', async ({
+  test('always: loops and reveals although the viewer asks for reduced motion', async ({
     page,
   }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
@@ -151,7 +153,7 @@ test.describe('Present shows a website under its motion policy', () => {
     const s = await state(site)
     // the card below the fold waits for its scroll reveal
     expect(s.waiting).toContain('below')
-    expect(s.pause).toBeGreaterThan(0)
+    expect(s.pause).toBe(0)
   })
 })
 
@@ -231,11 +233,11 @@ test('every kind that animates offers the motion policy', async ({ page }) => {
   await page.goto('/')
   for (const kind of ['Slides', 'Website', 'Design'] as const) {
     await page.getByRole('button', { name: 'GladOffice home' }).click()
-    await page.getByRole('button', { name: `New ${kind}`, exact: true }).click()
+    await page.getByRole('link', { name: `New ${kind}`, exact: true }).click()
     const frame = await editor(page, kind === 'Slides' ? 'slides' : 'design')
     await page.keyboard.press('Escape')
     await frame.getByRole('button', { name: 'Animate', exact: true }).first().click()
     await expect(frame.locator('[data-motion-policy]'), kind).toBeVisible()
-    await expect(frame.locator('[data-motion-policy] input[type="radio"]')).toHaveCount(3)
+    await expect(frame.locator('[data-motion-policy] input[type="radio"]')).toHaveCount(4)
   }
 })

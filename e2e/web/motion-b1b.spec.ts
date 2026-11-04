@@ -42,6 +42,8 @@ async function exportHtml(page: Page, testInfo: TestInfo, doc: ArtboardDocument)
   const download = await next
   const zip = testInfo.outputPath(download.suggestedFilename())
   await download.saveAs(zip)
+  // a deck or design exports one HTML file by default, a website or app a zip folder
+  if (zip.endsWith('.html')) return pathToFileURL(zip).href
   const { unzipSync } = await import('fflate')
   const dir = testInfo.outputPath(`site-${doc.kind}`)
   for (const [name, bytes] of Object.entries(unzipSync(new Uint8Array(readFileSync(zip))))) {

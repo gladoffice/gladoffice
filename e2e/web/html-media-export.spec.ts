@@ -53,6 +53,7 @@ test('a deck exported as HTML plays its video and audio', async ({ page, context
   await frame.getByRole('menuitem', { name: /^Export design/ }).click()
   const dialog = frame.getByRole('dialog', { name: 'Export' })
   await dialog.getByTitle('Export as HTML').click()
+  await dialog.getByRole('button', { name: 'Website folder (.zip)' }).click()
   const next = page.waitForEvent('download')
   await dialog.getByRole('button', { name: 'Export', exact: true }).click()
   const download = await next
@@ -115,6 +116,7 @@ test("a deck exported as HTML declares its text's language", async ({
   await frame.getByRole('menuitem', { name: /^Export design/ }).click()
   const dialog = frame.getByRole('dialog', { name: 'Export' })
   await dialog.getByTitle('Export as HTML').click()
+  await dialog.getByRole('button', { name: 'Website folder (.zip)' }).click()
   const next = page.waitForEvent('download')
   await dialog.getByRole('button', { name: 'Export', exact: true }).click()
   const zipPath = testInfo.outputPath('arabic-html.zip')
