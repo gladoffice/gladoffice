@@ -1,12 +1,10 @@
 # SPDX-License-Identifier: Apache-2.0
-# Set the two Pages origins, then run tools/add-styles-site.mjs.
-# Deploy with wrangler.generated.toml; its language table is generated from the split.
+# Set the second Pages origin, then run tools/add-styles-site.mjs.
+# Deploy with wrangler.generated.toml; its routes are generated from the split.
 name = "gladoffice-styles-router"
 main = "index.js"
 compatibility_date = "2026-11-04"
 workers_dev = false
-routes = [{ pattern = "gladoffice.com/styles/*", zone_name = "gladoffice.com" }]
 
 [vars]
-ORIGIN_A = ""
 ORIGIN_B = ""

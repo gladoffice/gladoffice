@@ -29,7 +29,7 @@
 | `packages/markdown-docx`   | Markdown ↔ HTML ↔ Word through a headless Tiptap editor; used by the CLI and Code & Text                                                                                           | Apache-2.0       |
 | Engines                    | `docx-engine`, `pptx-engine`, `pptx-render`, `pptx-ops`, `xlsx-gateway`, `xlsx-wasm`, `pdf2docx`, `html2docx`, `file-parse`, `font-metrics`, `zip-gate`. Upstream code, kept as is | Apache-2.0       |
 | `apps/styles-site`         | The style site gladoffice.com/styles: Astro, static, a page per style in 21 languages ([styles-site.md](styles-site.md))                                                            | Apache-2.0              |
-| `workers/styles-router`    | Cloudflare Worker routing the style site's two Pages projects by language                                                                                                      | Apache-2.0              |
+| `workers/styles-router`    | Cloudflare Worker proxying only second-group style language paths to the second Pages project                                                                                  | Apache-2.0              |
 | `apps/desktop`             | Tauri 2 shell around the static build (phase 10)                                                                                                                                   | Apache-2.0              |
 
 Removed:
@@ -601,18 +601,24 @@ own sites`). The style site's `styles/thumb/` and `styles/preview/`, there when 
   counts assign the largest languages first to the smaller project, with a 19,000-file
   ceiling per output (1,000 below the host limit). English, shared assets and all root
   sitemaps stay with the app in `dist/`; both outputs get the style header rules.
-  `workers/styles-router/index.js` is the dependency-free Cloudflare Worker for
-  `gladoffice.com/styles/*`. Its `wrangler.toml` holds the owner's `ORIGIN_A` and
-  `ORIGIN_B` Pages origins; the split writes `wrangler.generated.toml` with the
-  actual `LANGUAGES_B` routing table. Deploy the Worker using that generated config.
-  It selects the second origin only for `/styles/<assigned-language>/...`, preserving
-  the path, query, GET/HEAD request headers and upstream response, without following
-  redirects. Other paths go to the first origin, so shared assets need no copies and
-  root sitemaps need no Worker route. `check-web-build` checks both project limits and
-  the table against their folders. Acceptance (`tools/tests/styles-site-split.test.mjs`):
+  Workers Free allows 100,000 requests per day; static Pages asset requests are free and
+  unlimited. The dependency-free `workers/styles-router/index.js` therefore serves only
+  the second group's language paths. English, the first group, shared assets, `404.html`,
+  sitemaps and everything else are served directly by the main Pages project.
+  `wrangler.toml` holds only the owner's `ORIGIN_B` Pages origin and no routes. The split
+  writes `wrangler.generated.toml` with two top-level routes per second-group language,
+  `gladoffice.com/styles/<lang>` and `gladoffice.com/styles/<lang>/*`, both in the
+  `gladoffice.com` zone. Deploy the Worker using that generated config. It proxies to
+  `ORIGIN_B`, preserving path, query, GET/HEAD request headers and the upstream response
+  without following redirects. `check-web-build` checks both project limits, routes
+  against folders and second-project HTML references to shared files in `dist/`.
+  If traffic grows, a Workers Paid plan raises the request allowance; a Pages paid plan
+  allows 100,000 files per project, removing the need for the split and Worker.
+  Acceptance (`tools/tests/styles-site-split.test.mjs`):
   `the split keeps every style file in exactly one project and every old URL reaches it`,
   `the build check rejects either style project over the host limits`,
-  `the build check rejects a routing table that disagrees with the folders`.
+  `the build check rejects a routing table that disagrees with the folders`,
+  `the shared-asset check rejects missing assets and unrouted second-project-only files`.
   Cloudflare setup and actual deployment remain with the owner. The app's service
   worker leaves `/styles/` alone. A static page for every style in all 21 languages,
   wearing the main site's top bar, its pictures from the

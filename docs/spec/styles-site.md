@@ -35,7 +35,12 @@ tools/check-web-build.mjs` (`bun run build:site` runs the first three). `add-sty
   language code, then the first project), and refuses either project above 19,000 files,
   leaving 1,000 files below the 20,000 host limit. English has no language segment;
   English pages, shared assets, `404.html` and every file outside a language directory
-  stay in `dist/`. Shared assets are reached through the Worker and are never duplicated.
+  stay in `dist/` and are served directly by the main Pages project without the Worker.
+  The split generates two Worker routes per second-group language: the bare
+  `gladoffice.com/styles/<lang>` and `gladoffice.com/styles/<lang>/*`, both in the
+  `gladoffice.com` zone. Shared assets are never duplicated. `check-web-build` verifies
+  that second-project HTML references to unrouted `/styles/` paths resolve in `dist/`
+  as a file, `.html` or `/index.html`; second-project-only files need a language route.
   Both projects get the app's headers followed by the style site's `/styles/*` rules.
   All `sitemap-styles-<lang>.xml` stay at the first project's root; `dist/sitemap.xml`
   lists them beside the app's sitemap. `build:web` alone stays as fast as before and never
@@ -158,22 +163,24 @@ template's original language. Share pictures cover every site language with host
 for Arabic, Hebrew, Devanagari and Thai as well as the existing Latin and CJK faces.
 
 Hosting (owner decision, 2026-11-04): the 21-language site (26,145 pages, more files with
-assets) is over one Cloudflare Pages project's file limit, so it is split into two Pages
-projects behind a Worker that routes by language and keeps every `/styles/*` URL. The
-router lives in `workers/styles-router/`: dependency-free JavaScript and `wrangler.toml`.
-The owner sets `ORIGIN_A` and `ORIGIN_B` to the two Pages origins in that config, then
-`add-styles-site` writes `wrangler.generated.toml` with `LANGUAGES_B` from the actual
-file split. Never edit the generated table. Deploy the two output folders and the Worker
-with that generated config together. The Worker route is `gladoffice.com/styles/*`;
-the root sitemaps need no Worker route because all stay in the first project. GET and
-HEAD keep the path, query and request headers; the response status, headers and body pass
-through, and upstream redirects are not followed. Other methods return 405 with
-`Allow: GET, HEAD`. All paths without a second-project language segment go to the first
-origin, including English, assets, unknown paths and the root sitemaps. The two Pages
-projects and the Worker route/variables are configured and deployed by the owner;
-repository work does not deploy them. The
-English-fallback note under a prompt in a language without its own prompts stays (owner,
-2026-11-04).
+assets) exceeds one Cloudflare Pages project's file limit, so it is split into two Pages
+projects with unchanged URLs. Workers Free allows 100,000 requests per day; static Pages
+asset requests are free and unlimited. The Worker is therefore routed only on the second
+group's language paths. English, the first group, shared assets, `404.html`, sitemaps and
+everything else are served directly by the main Pages project without the Worker.
+The owner sets only `ORIGIN_B` in `workers/styles-router/wrangler.toml`.
+`add-styles-site` generates `wrangler.generated.toml` from the actual split, with two
+patterns per second-group language: `gladoffice.com/styles/<lang>` and
+`gladoffice.com/styles/<lang>/*`, both with `zone_name = "gladoffice.com"`. The source
+config has no routes; generated routes are a top-level key before `[vars]`. Never edit
+the generated routes. Deploy the two outputs and the Worker with that config together.
+The Worker proxies to `ORIGIN_B`, preserving the path, query and GET/HEAD request headers;
+response status, headers and body pass through without following redirects. Other
+methods return 405 with `Allow: GET, HEAD`. If traffic grows, use a Workers Paid plan
+for a higher request allowance, or a Pages paid plan (100,000 files per project) to
+remove the split and Worker. Cloudflare setup and actual deployment remain with the
+owner; repository work does not deploy them. The English-fallback note under prompts
+without their own language stays (owner, 2026-11-04).
 
 ## Pages
 
@@ -1050,12 +1057,16 @@ Hosting unit tests (`tools/tests/styles-site-split.test.mjs`, synthetic files on
 - `language file counts balance both projects with room below the host limit`
 - `an oversized split is refused before changing the output`
 - `both projects keep the style headers and all sitemaps stay in the first project`
-- `splitting again removes stale languages and regenerates the routing table`
-- `the Worker routes only complete language segments and preserves the query`
-- `the Worker passes GET and HEAD headers, status and redirects through`
+- `generated routes exactly cover the second group's languages with bare and subtree patterns`
+- `generated routes exclude English, the first group, assets and sitemaps`
+- `generated routes are top-level before vars and the config only needs ORIGIN_B`
+- `splitting again removes stale languages and regenerates the routes`
+- `the Worker proxies GET and HEAD to ORIGIN_B preserving path, query, headers, status and redirects`
 - `the Worker refuses methods other than GET and HEAD`
 - `the build check rejects either style project over the host limits`
 - `the build check rejects a routing table that disagrees with the folders`
+- `the shared-asset check resolves HTML references through the first project or a language route`
+- `the shared-asset check rejects missing assets and unrouted second-project-only files`
 
 Build (`apps/styles-site/tests/build.test.ts`, against a built `dist-styles/`):
 

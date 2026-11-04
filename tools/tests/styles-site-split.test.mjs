@@ -4,14 +4,16 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { afterEach, expect, it, vi } from 'vitest'
 import { addStyleSite, splitStyleFiles } from '../add-styles-site.mjs'
-import { siteFiles, styleProjectErrors, styleSiteHeaderErrors } from '../check-web-build.mjs'
-import router, { projectForPath, upstreamUrl } from '../../workers/styles-router/index.js'
+import { projectForPath, siteFiles, styleProjectErrors, styleReferenceErrors, styleSiteHeaderErrors } from '../check-web-build.mjs'
+import router from '../../workers/styles-router/index.js'
 
 const APP = "/*\n  Content-Security-Policy: default-src 'self'\n  Cross-Origin-Embedder-Policy: require-corp\n"
 const STYLES = "# The style site (hosting)\n/styles/*\n  ! Content-Security-Policy\n  ! Cross-Origin-Embedder-Policy\n  Content-Security-Policy: default-src 'self'\n"
 const roots = []
 const files = (prefix, count) => Array.from({ length: count }, (_, i) => ({ path: `${prefix}${i}.html`, size: 1 }))
-const env = { ORIGIN_A: 'https://main.pages.dev', ORIGIN_B: 'https://styles2.pages.dev', LANGUAGES_B: ['fr', 'zh-TW'] }
+const env = { ORIGIN_B: 'https://styles2.pages.dev' }
+
+const routeConfig = (languages) => `routes = [${languages.flatMap((lang) => [lang, `${lang}/*`]).map((path) => `{ pattern = "gladoffice.com/styles/${path}", zone_name = "gladoffice.com" }`).join(', ')}]\n[vars]\nORIGIN_B = "${env.ORIGIN_B}"\n`
 
 function put(root, path, text = path) {
   mkdirSync(dirname(join(root, path)), { recursive: true })
@@ -36,14 +38,25 @@ function fixture() {
     put(styles, `styles/${lang}/c/art/page/2/index.html`)
     put(styles, `sitemap-styles-${lang}.xml`, '<urlset/>')
   }
+  for (let i = 0; i < 7; i++) put(styles, `styles/zh-TW/more-${i}.html`)
   put(styles, 'sitemap-styles-en.xml', '<urlset/>')
   put(styles, '_headers', STYLES)
   return { root, dist, styles, second, routerConfig, siteUrl: 'https://gladoffice.com/' }
 }
 
-function table(root) {
-  const config = readFileSync(join(root, 'workers/styles-router/wrangler.generated.toml'), 'utf8')
-  return JSON.parse(/^LANGUAGES_B = (\[.*\])$/m.exec(config)[1])
+function generatedConfig(root) {
+  return readFileSync(join(root, 'workers/styles-router/wrangler.generated.toml'), 'utf8')
+}
+
+function routes(config) {
+  const list = /^routes = \[(.*)\]$/m.exec(config)?.[1] ?? ''
+  return [...list.matchAll(/\{ pattern = "([^"]+)", zone_name = "([^"]+)" \}/g)]
+    .map(([, pattern, zone_name]) => ({ pattern, zone_name }))
+}
+
+function htmlPages(root) {
+  return siteFiles(root).filter(({ path }) => path.endsWith('.html'))
+    .map(({ path }) => ({ path, html: readFileSync(join(root, path), 'utf8') }))
 }
 
 afterEach(() => {
@@ -54,8 +67,7 @@ afterEach(() => {
 it('the split keeps every style file in exactly one project and every old URL reaches it', () => {
   const f = fixture()
   const source = siteFiles(f.styles)
-  addStyleSite(f)
-  const languagesB = table(f.root)
+  const { languagesB } = addStyleSite(f)
   expect(languagesB.length).toBeGreaterThan(0)
   for (const { path } of source.filter(({ path }) => path !== '_headers')) {
     const copies = [f.dist, f.second].filter((root) => siteFiles(root).some((file) => file.path === path))
@@ -68,7 +80,7 @@ it('the split keeps every style file in exactly one project and every old URL re
     }
     expect(readFileSync(join(copies[0], path), 'utf8')).toBe(readFileSync(join(f.styles, path), 'utf8'))
   }
-  expect(styleProjectErrors(siteFiles(f.dist), siteFiles(f.second), languagesB)).toEqual([])
+  expect(styleProjectErrors(siteFiles(f.dist), siteFiles(f.second), generatedConfig(f.root))).toEqual([])
 })
 
 it('language file counts balance both projects with room below the host limit', () => {
@@ -113,30 +125,65 @@ it('both projects keep the style headers and all sitemaps stay in the first proj
   expect(readdirSync(f.second)).toEqual(['_headers', 'styles'])
 })
 
-it('splitting again removes stale languages and regenerates the routing table', () => {
+it('splitting again removes stale languages and regenerates the routes', () => {
   const f = fixture()
-  addStyleSite(f)
-  const old = table(f.root)
+  const { languagesB: old } = addStyleSite(f)
   expect(old.length).toBeGreaterThan(0)
   for (const lang of ['fr', 'zh-TW', 'de']) {
     rmSync(join(f.styles, 'styles', lang), { recursive: true })
     rmSync(join(f.styles, `sitemap-styles-${lang}.xml`))
   }
   addStyleSite(f)
-  expect(table(f.root)).toEqual([])
+  expect(routes(generatedConfig(f.root))).toEqual([])
+  expect(generatedConfig(f.root)).toContain('routes = []')
   expect(siteFiles(f.second).map(({ path }) => path)).toEqual(['_headers'])
   expect(siteFiles(f.dist).some(({ path }) => old.some((lang) => path.startsWith(`styles/${lang}/`)))).toBe(false)
   expect(readFileSync(join(f.dist, 'sitemap.xml'), 'utf8')).not.toContain('sitemap-styles-fr.xml')
 })
 
-it('the Worker routes only complete language segments and preserves the query', () => {
-  for (const path of ['/styles/fr', '/styles/fr/', '/styles/fr/woodcut', '/styles/zh-TW/calendar/']) expect(projectForPath(path, env.LANGUAGES_B), path).toBe('B')
-  for (const path of ['/styles/', '/styles/woodcut/', '/styles/en/woodcut/', '/styles/_astro/a.js', '/styles/france/', '/styles/fr.html', '/styles/de/fr/', '/other/styles/fr/', '/sitemap-styles-fr.xml', '/404.html', '/']) expect(projectForPath(path, env.LANGUAGES_B), path).toBe('A')
-  expect(upstreamUrl('https://gladoffice.com/styles/fr/woodcut?q=a%20b&x=1', env)).toBe('https://styles2.pages.dev/styles/fr/woodcut?q=a%20b&x=1')
-  expect(upstreamUrl('https://gladoffice.com/styles/_astro/a.js?v=2', env)).toBe('https://main.pages.dev/styles/_astro/a.js?v=2')
+it("generated routes exactly cover the second group's languages with bare and subtree patterns", () => {
+  const f = fixture()
+  const { languagesB } = addStyleSite(f)
+  const actual = routes(generatedConfig(f.root))
+  expect(languagesB).toContain('zh-TW')
+  expect(actual).toHaveLength(languagesB.length * 2)
+  expect(new Set(actual.map(({ pattern }) => pattern))).toEqual(new Set(
+    languagesB.flatMap((lang) => [`gladoffice.com/styles/${lang}`, `gladoffice.com/styles/${lang}/*`]),
+  ))
+  expect(new Set(actual.map(({ zone_name }) => zone_name))).toEqual(new Set(['gladoffice.com']))
 })
 
-it('the Worker passes GET and HEAD headers, status and redirects through', async () => {
+it('generated routes exclude English, the first group, assets and sitemaps', () => {
+  const f = fixture()
+  const { languagesB } = addStyleSite(f)
+  const patterns = routes(generatedConfig(f.root)).map(({ pattern }) => pattern)
+  const covered = (path) => patterns.some((pattern) => pattern.endsWith('/*')
+    ? `gladoffice.com${path}`.startsWith(pattern.slice(0, -1)) : pattern === `gladoffice.com${path}`)
+  expect(patterns.length).toBeGreaterThan(0)
+  for (const lang of languagesB) {
+    for (const path of [`/styles/${lang}`, `/styles/${lang}/`, `/styles/${lang}/woodcut`]) expect(covered(path), path).toBe(true)
+    for (const path of [`/styles/${lang}ance`, `/styles/${lang}.html`]) expect(covered(path), path).toBe(false)
+  }
+  const firstGroup = ['fr', 'zh-TW', 'de'].filter((lang) => !languagesB.includes(lang))
+  expect(firstGroup.length).toBeGreaterThan(0)
+  for (const path of ['/styles/', '/styles/woodcut/', '/styles/en', '/styles/en/woodcut/', '/styles/_astro/a.js', '/styles/favicon.svg', '/styles/hero/a.webp', '/styles/404.html', '/styles/unknown/', '/sitemap.xml', '/sitemap-styles-fr.xml', '/404.html', ...firstGroup.flatMap((lang) => [`/styles/${lang}`, `/styles/${lang}/woodcut/`])]) expect(covered(path), path).toBe(false)
+})
+
+it('generated routes are top-level before vars and the config only needs ORIGIN_B', () => {
+  const f = fixture()
+  addStyleSite(f)
+  const source = readFileSync(f.routerConfig, 'utf8')
+  const config = generatedConfig(f.root)
+  expect(source).not.toMatch(/^routes\s*=/m)
+  expect(config.match(/^routes\s*=/gm)).toHaveLength(1)
+  expect(config.indexOf('routes =')).toBeLessThan(config.search(/^\s*\[/m))
+  expect(config).not.toMatch(/ORIGIN_A|LANGUAGES_B/)
+  expect(config.slice(config.indexOf('[vars]'))).toMatch(/^\[vars\]\s+ORIGIN_B = ""\s*$/)
+  const list = /^routes = \[(.*)\]$/m.exec(config)[1]
+  expect(list.replace(/\{ pattern = "[^"]+", zone_name = "gladoffice\.com" \}/g, '').replace(/[,\s]/g, '')).toBe('')
+})
+
+it('the Worker proxies GET and HEAD to ORIGIN_B preserving path, query, headers, status and redirects', async () => {
   const requests = []
   const responses = []
   vi.stubGlobal('fetch', async (request) => {
@@ -146,9 +193,9 @@ it('the Worker passes GET and HEAD headers, status and redirects through', async
     return response
   })
   for (const method of ['GET', 'HEAD']) {
-    const response = await router.fetch(new Request('https://gladoffice.com/styles/fr/woodcut?x=1', { method, headers: { 'If-None-Match': 'tag', Accept: 'text/html' } }), env)
+    const response = await router.fetch(new Request('https://gladoffice.com/styles/fr/woodcut?q=a%20b&x=1', { method, headers: { 'If-None-Match': 'tag', Accept: 'text/html' } }), env)
     const upstream = requests.at(-1)
-    expect(upstream.url).toBe('https://styles2.pages.dev/styles/fr/woodcut?x=1')
+    expect(upstream.url).toBe('https://styles2.pages.dev/styles/fr/woodcut?q=a%20b&x=1')
     expect(upstream.method).toBe(method)
     expect(upstream.headers.get('If-None-Match')).toBe('tag')
     expect(upstream.headers.get('Accept')).toBe('text/html')
@@ -162,28 +209,96 @@ it('the Worker passes GET and HEAD headers, status and redirects through', async
 })
 
 it('the Worker refuses methods other than GET and HEAD', async () => {
-  const response = await router.fetch(new Request('https://gladoffice.com/styles/fr/', { method: 'POST' }), env)
-  expect(response.status).toBe(405)
-  expect(response.headers.get('Allow')).toBe('GET, HEAD')
+  const fetch = vi.fn()
+  vi.stubGlobal('fetch', fetch)
+  for (const method of ['POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS']) {
+    const response = await router.fetch(new Request('https://gladoffice.com/styles/fr/', { method }), env)
+    expect(response.status).toBe(405)
+    expect(response.headers.get('Allow')).toBe('GET, HEAD')
+    expect(await response.text()).toBe('Use GET or HEAD to read the style site.')
+  }
+  expect(fetch).not.toHaveBeenCalled()
 })
 
 it('the build check rejects either style project over the host limits', () => {
   const first = [{ path: 'sitemap-styles-en.xml', size: 1 }, { path: 'styles/index.html', size: 1 }]
   const second = [{ path: '_headers', size: 1 }]
-  expect(styleProjectErrors(first, second, [])).toEqual([])
-  expect(styleProjectErrors(files('assets/', 20_001), second, []).join()).toMatch(/dist has 20,001 files/)
-  expect(styleProjectErrors(first, files('styles/fr/', 20_001), ['fr']).join()).toMatch(/dist-styles2 has 20,001 files/)
-  expect(styleProjectErrors(first, [{ path: 'styles/fr/large.html', size: 25 * 1024 * 1024 + 1 }], ['fr']).join()).toMatch(/dist-styles2\/styles\/fr\/large.html is over 25 MiB/)
+  expect(styleProjectErrors(first, second, routeConfig([]))).toEqual([])
+  expect(styleProjectErrors(files('assets/', 20_001), second, routeConfig([])).join()).toMatch(/dist has 20,001 files/)
+  expect(styleProjectErrors(first, files('styles/fr/', 20_001), routeConfig(['fr'])).join()).toMatch(/dist-styles2 has 20,001 files/)
+  expect(styleProjectErrors(first, [{ path: 'styles/fr/large.html', size: 25 * 1024 * 1024 + 1 }], routeConfig(['fr'])).join()).toMatch(/dist-styles2\/styles\/fr\/large.html is over 25 MiB/)
 })
 
 it('the build check rejects a routing table that disagrees with the folders', () => {
   const first = [{ path: 'sitemap-styles-fr.xml', size: 1 }, { path: 'sitemap-styles-de.xml', size: 1 }, { path: 'sitemap-styles-en.xml', size: 1 }, { path: 'styles/index.html', size: 1 }, { path: 'styles/de/index.html', size: 1 }]
   const second = [{ path: '_headers', size: 1 }, { path: 'styles/fr/index.html', size: 1 }]
-  expect(styleProjectErrors(first, second, ['fr'])).toEqual([])
-  expect(styleProjectErrors(first, second, []).join()).toMatch(/styles\/fr\/index.html.*route/i)
-  expect(styleProjectErrors(first, second, ['de']).join()).toMatch(/styles\/de\/index.html.*route/i)
-  expect(styleProjectErrors([...first, ...second.slice(1)], second, ['fr']).join()).toMatch(/both projects/i)
-  expect(styleProjectErrors([...first, { path: 'styles/fr/other.html', size: 1 }], second, ['fr']).join()).toMatch(/Language fr is in both projects/)
-  for (const path of ['styles/woodcut/index.html', 'styles/_astro/a.css', '404.html', 'sitemap-styles-fr.xml', 'styles/en/index.html']) expect(styleProjectErrors(first, [...second, { path, size: 1 }], ['fr']).join(), path).toMatch(/first project/i)
-  for (const languages of [['en'], ['unknown'], ['fr', 'fr']]) expect(styleProjectErrors(first, second, languages).length).toBeGreaterThan(0)
+  expect(styleProjectErrors(first, second, routeConfig(['fr']))).toEqual([])
+  expect(styleProjectErrors(first, second, routeConfig([])).join()).toMatch(/styles\/fr\/index.html.*route/i)
+  expect(styleProjectErrors(first, second, routeConfig(['de'])).join()).toMatch(/styles\/de\/index.html.*route/i)
+  expect(styleProjectErrors([...first, ...second.slice(1)], second, routeConfig(['fr'])).join()).toMatch(/both projects/i)
+  expect(styleProjectErrors([...first, { path: 'styles/fr/other.html', size: 1 }], second, routeConfig(['fr'])).join()).toMatch(/Language fr is in both projects/)
+  for (const path of ['styles/woodcut/index.html', 'styles/_astro/a.css', '404.html', 'sitemap-styles-fr.xml', 'styles/en/index.html']) expect(styleProjectErrors(first, [...second, { path, size: 1 }], routeConfig(['fr'])).join(), path).toMatch(/first project/i)
+  for (const config of [
+    '[vars]\n' + routeConfig(['fr']),
+    routeConfig(['fr']).replace(', { pattern = "gladoffice.com/styles/fr/*", zone_name = "gladoffice.com" }', ''),
+    routeConfig(['fr']).replace('gladoffice.com/styles/fr/*', 'gladoffice.com/styles/fr*'),
+    routeConfig(['fr']).replace('zone_name = "gladoffice.com"', 'zone_name = "other.com"'),
+  ]) expect(styleProjectErrors(first, second, config).join()).toMatch(/route/i)
+  for (const languages of [['en'], ['unknown'], ['fr', 'fr']]) expect(styleProjectErrors(first, second, routeConfig(languages)).length).toBeGreaterThan(0)
+})
+
+it('the shared-asset check resolves HTML references through the first project or a language route', () => {
+  const f = fixture()
+  put(f.styles, 'styles/favicon.svg')
+  put(f.styles, 'styles/hero/b.webp')
+  put(f.styles, 'styles/hero/c.webp')
+  put(f.styles, 'styles/hero/d.webp')
+  put(f.styles, 'styles/hero/e.webp')
+  const { languagesB } = addStyleSite(f)
+  const lang = languagesB[0]
+  put(f.second, `styles/${lang}/index.html`, `
+    <link rel="stylesheet" href="/styles/_astro/main.css?v=1&amp;x=2">
+    <link rel=icon href=/styles/favicon.svg>
+    <a href='/styles/woodcut'>English</a><a href="/styles/">Home</a>
+    <a href="/styles/${lang}">Language</a><a href="/styles/${lang}/woodcut">Style</a>
+    <a href="/styles/${lang}/c/art/page/2/">Next</a>
+    <img src='/styles/hero/a.webp#image' srcset="/styles/hero/b.webp 1x, /styles/hero/c.webp 2x">
+    <div style="background: url('/styles/hero/d.webp')"></div>
+    <style>.hero { background: url(/styles/hero/e.webp) } .other { background: url("/styles/hero/a.webp") }</style>
+    <meta property="og:image" content="/styles/hero/a.webp">
+    <img src="https://gladoffice.com/styles/_astro/ignored.css">
+  `)
+  put(f.dist, 'styles/flat.html')
+  put(f.second, `styles/${lang}/flat.html`)
+  put(f.second, `styles/${lang}/links.html`, `<a href="/styles/flat">Flat</a><a href="/styles/${lang}/flat">Routed</a>`)
+  const first = siteFiles(f.dist)
+  const second = siteFiles(f.second)
+  const pages = htmlPages(f.second)
+  expect(styleReferenceErrors(first, second, languagesB, pages)).toEqual([])
+  expect(styleProjectErrors(first, second, generatedConfig(f.root), [], pages)).toEqual([])
+})
+
+it('the shared-asset check rejects missing assets and unrouted second-project-only files', () => {
+  const f = fixture()
+  const { languagesB } = addStyleSite(f)
+  const page = `styles/${languagesB[0]}/index.html`
+  for (const reference of [
+    '<link rel="stylesheet" href="/styles/_astro/missing.css">',
+    "<img src='/styles/hero/missing.webp'>",
+    '<img srcset="/styles/hero/a.webp 1x, /styles/hero/missing.webp 2x">',
+    '<style>.hero { background: url(/styles/hero/missing.webp) }</style>',
+    '<meta property="og:image" content="/styles/hero/missing.webp">',
+  ]) {
+    put(f.second, page, reference)
+    const errors = styleReferenceErrors(siteFiles(f.dist), siteFiles(f.second), languagesB, htmlPages(f.second))
+    expect(errors.join(), reference).toMatch(/missing.*dist\//)
+    expect(errors.join()).toContain(page)
+  }
+  put(f.second, 'styles/_astro/only-second.css')
+  put(f.second, page, '<link href="/styles/_astro/only-second.css">')
+  const first = siteFiles(f.dist)
+  const second = siteFiles(f.second)
+  const pages = htmlPages(f.second)
+  expect(styleReferenceErrors(first, second, languagesB, pages).join()).toMatch(/only-second.*no Worker route/)
+  expect(styleProjectErrors(first, second, generatedConfig(f.root), [], pages).join()).toMatch(/only-second.*no Worker route/)
 })

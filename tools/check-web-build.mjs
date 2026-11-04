@@ -7,7 +7,6 @@ import { promisify } from 'node:util'
 import { categoryFileBudget } from '../packages/templates/scripts/catalog-files.mjs'
 import { pictureSite } from '../packages/templates/scripts/picture-sites.mjs'
 import { libraryBudget, musicLibraryErrors } from '../packages/music-library/scripts/budgets.mjs'
-import { projectForPath } from '../workers/styles-router/index.js'
 
 export { musicLibraryErrors }
 
@@ -332,13 +331,59 @@ export function siteLimitErrors(files, ownSites) {
   return [...sites].flatMap(([site, list]) => hostLimitErrors(site, list))
 }
 
+/** The split and its checks share the same complete language segment rule. */
+export function projectForPath(pathname, languagesB) {
+  const language = /^\/styles\/([^/]+)(?:\/|$)/.exec(pathname)?.[1]
+  return language !== 'en' && languagesB.includes(language) ? 'B' : 'A'
+}
+
+/** Unrouted /styles/ references in second-project HTML must resolve in the first project. */
+export function styleReferenceErrors(first, second, languagesB, pages) {
+  const firstPaths = new Set(first.map(({ path }) => path))
+  const secondPaths = new Set(second.map(({ path }) => path))
+  const errors = []
+  for (const { path: page, html } of pages) {
+    const references = /\b(?:href|src|srcset|content)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))|url\(\s*["']?([^"')\s]+)["']?\s*\)/gi
+    const paths = new Set()
+    for (const match of html.matchAll(references))
+      for (const value of (match[1] ?? match[2] ?? match[3] ?? match[4]).split(/[\s,]+/)) {
+        if (!value.startsWith('/styles/')) continue
+        const pathname = new URL(value, 'https://gladoffice.com').pathname
+        if (projectForPath(pathname, languagesB) !== 'B') paths.add(pathname.slice(1))
+      }
+    for (const path of paths) {
+      const candidates = [path, `${path}.html`, `${path.replace(/\/$/, '')}/index.html`]
+      if (candidates.some((candidate) => firstPaths.has(candidate))) continue
+      errors.push(`${page}: /${path} is missing from dist/${candidates.some((candidate) => secondPaths.has(candidate)) ? '; it exists only in dist-styles2 and has no Worker route' : '; put shared files in the first project'}`)
+    }
+  }
+  return errors
+}
+
 /** Both Pages projects and the generated Worker's routes must describe the same split. */
-export function styleProjectErrors(first, second, languagesB, ownSites = []) {
+export function styleProjectErrors(first, second, config, ownSites = [], pages = []) {
   const errors = [...siteLimitErrors(first, ownSites), ...hostLimitErrors('dist-styles2', second)]
-  const languages = new Set(first.flatMap(({ path }) => /^sitemap-styles-(.+)\.xml$/.exec(path)?.[1] ?? []))
-  if (new Set(languagesB).size !== languagesB.length) errors.push('The style routing table repeats a language')
+  const table = /^routes = \[(.*)\]$/m.exec(config)
+  const entry = /\{ pattern = "([^"]+)", zone_name = "([^"]+)" \}/g
+  if (!table || /^\s*\[/m.test(config.slice(0, table.index)))
+    errors.push('The generated style Worker config needs top-level routes before [vars]: run node tools/add-styles-site.mjs')
+  if (table && table[1].replace(entry, '').replace(/[,\s]/g, ''))
+    errors.push('The generated style Worker routes are invalid: run node tools/add-styles-site.mjs')
+  const patterns = new Set()
+  const languagesB = []
+  for (const [, pattern, zone] of (table?.[1] ?? '').matchAll(entry)) {
+    const language = /^gladoffice\.com\/styles\/([a-zA-Z-]+)(?:\/\*)?$/.exec(pattern)?.[1]
+    if (!language || zone !== 'gladoffice.com') errors.push(`Invalid style Worker route: ${pattern} in zone ${zone}`)
+    if (patterns.has(pattern)) errors.push(`The style routes repeat ${pattern}`)
+    patterns.add(pattern)
+    if (language && !languagesB.includes(language)) languagesB.push(language)
+  }
   for (const language of languagesB)
-    if (language === 'en' || !languages.has(language)) errors.push(`The style routing table names ${language}, which must stay in the first project or has no sitemap`)
+    for (const path of [language, `${language}/*`])
+      if (!patterns.has(`gladoffice.com/styles/${path}`)) errors.push(`The style routes lack gladoffice.com/styles/${path}`)
+  const languages = new Set(first.flatMap(({ path }) => /^sitemap-styles-(.+)\.xml$/.exec(path)?.[1] ?? []))
+  for (const language of languagesB)
+    if (language === 'en' || !languages.has(language)) errors.push(`The style routes name ${language}, which must stay in the first project or has no sitemap`)
   const firstPaths = new Set(first.map(({ path }) => path))
   const firstLanguages = new Set()
   const secondLanguages = new Set()
@@ -354,7 +399,8 @@ export function styleProjectErrors(first, second, languagesB, ownSites = []) {
   for (const language of firstLanguages)
     if (secondLanguages.has(language)) errors.push(`Language ${language} is in both projects`)
   for (const language of languagesB)
-    if (!secondLanguages.has(language)) errors.push(`The style routing table names ${language} but dist-styles2 has no files for it`)
+    if (!secondLanguages.has(language)) errors.push(`The style routes name ${language} but dist-styles2 has no files for it`)
+  errors.push(...styleReferenceErrors(first, second, languagesB, pages))
   return errors
 }
 
@@ -616,9 +662,11 @@ async function main() {
       errors.push('Missing workers/styles-router/wrangler.generated.toml: run node tools/add-styles-site.mjs')
       errors.push(...siteLimitErrors(deployed, ownSites), ...hostLimitErrors('dist-styles2', second))
     } else {
-      const table = /^LANGUAGES_B = (\[.*\])$/m.exec(readFileSync(routerConfig, 'utf8'))
-      if (!table) errors.push('The generated style Worker config has no LANGUAGES_B table: run node tools/add-styles-site.mjs')
-      errors.push(...styleProjectErrors(deployed, second, table ? JSON.parse(table[1]) : [], ownSites))
+      function* pages() {
+        for (const { path } of second)
+          if (path.endsWith('.html')) yield { path, html: readFileSync(resolve(styles2, path), 'utf8') }
+      }
+      errors.push(...styleProjectErrors(deployed, second, readFileSync(routerConfig, 'utf8'), ownSites, pages()))
     }
     if (!existsSync(resolve(styles2, '_headers'))) errors.push('Missing style site dist-styles2/_headers')
     else errors.push(...styleSiteHeaderErrors(readFileSync(resolve(styles2, '_headers'), 'utf8'), true, 'dist-styles2'))
