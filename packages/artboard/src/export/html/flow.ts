@@ -915,17 +915,23 @@ export function flowMarkup(
     n.style.setProperty('--stick', `${Math.max(0, Math.round((abs.get(st.id) ?? 0) - st.from))}px`)
   }
 
-  // a panel follows its column (QA scan 3, E10): a plain rectangle placed behind some of a
-  // frame's columns (narrower than the frame) that is hidden, or whose row stacks, at a
-  // breakpoint leaves the texts drawn on it on another ground there. From that breakpoint
-  // the columns (and loose texts) it held each draw its colour (a ground of their own, in its colours in either
-  // scheme) and the panel is left out.
-  if (!opts.app)
-    walkGroups(page.elements, (f) => {
-      if (!f.autoLayout) return
+  // a panel follows its column (QA scan 3 and 4, E10): a shape in a solid colour placed
+  // behind some of a frame's (or the page's) columns that is hidden, or (narrower than its
+  // frame) whose row stacks, at a breakpoint leaves the texts drawn on it on another ground
+  // there. From that breakpoint the columns (and loose texts) lying wholly on it each draw its
+  // colour (a ground of their own, in its colours in either scheme) and the panel is left out.
+  // A frame with a ground of its own is on that ground: the search stops there. The nearest
+  // panel claims a column first (a deeper frame's panel paints over a shallower one's).
+  if (!opts.app) {
+    const frames: GroupElement[] = [{ id: '', width: designWidth, autoLayout: page.autoLayout, children: page.elements } as unknown as GroupElement]
+    walkGroups(page.elements, (g) => {
+      if (g.autoLayout) frames.push(g)
+    })
+    const claimed = new Set<string>()
+    for (const f of frames.reverse()) {
       for (const d of f.children) {
-        if (d.type !== 'shape' || !d.layout?.absolute || d.hidden || d.rotation || d.path) continue
-        if ((d.shapeId !== 'rect' && d.shapeId !== 'rounded-rect') || !isPlainColor(d.fill) || /^transparent$/i.test(d.fill)) continue
+        if (d.type !== 'shape' || !d.layout?.absolute || d.hidden) continue
+        if (!isPlainColor(d.fill) || /^transparent$/i.test(d.fill) || (d.fillImage && !d.fillImage.texture)) continue
         const breaks = BPS.map((bp, i) => {
           if (!i) return false
           if (overrideAt(d.responsive, bp).hidden) return true
@@ -938,15 +944,24 @@ export function flowMarkup(
           x >= d.x - 4 &&
           x + c.width <= d.x + d.width + 4 &&
           Math.min(y + c.height, d.y + d.height) - Math.max(y, d.y) >= 0.6 * c.height
+        /** every text in flow among `els` lies on the panel */
+        const allOn = (els: CanvasElement[], ox: number, oy: number): boolean =>
+          els.every(
+            (c) =>
+              c.layout?.absolute ||
+              c.hidden ||
+              (c.type === 'text' ? !c.text.trim() || inside(ox + c.x, oy + c.y, c) : c.type !== 'group' || allOn(c.children, ox + c.x, oy + c.y)),
+          )
         const held: CanvasElement[] = []
         const find = (els: CanvasElement[], ox: number, oy: number) => {
           for (const c of els) {
-            if (c.layout?.absolute || c.hidden) continue
+            if (c.layout?.absolute || c.hidden || claimed.has(c.id)) continue
             if (c.type === 'text' && c.text.trim() && inside(ox + c.x, oy + c.y, c)) held.push(c)
-            if (c.type !== 'group' || !c.autoLayout) continue
-            if (inside(ox + c.x, oy + c.y, c)) {
-              if (!groundOf(c) && hasText(c.children)) held.push(c)
-            } else find(c.children, ox + c.x, oy + c.y)
+            if (c.type !== 'group' || !c.autoLayout || groundOf(c)) continue
+            const x = ox + c.x
+            const y = oy + c.y
+            if (inside(x, y, c) && hasText(c.children) && allOn(c.children, x, y)) held.push(c)
+            else find(c.children, x, y)
           }
         }
         find(f.children, 0, 0)
@@ -954,6 +969,7 @@ export function flowMarkup(
         for (const c of held) {
           const n = nodes.get(c.id)
           if (!n) continue
+          claimed.add(c.id)
           const g = doc.createElement('div')
           g.setAttribute('data-gl-col', '')
           // its colours are the panel's in either scheme (schemeMarkup)
@@ -966,7 +982,8 @@ export function flowMarkup(
         }
         rules.push({ sel: elSel(d.id), decls: breaks.map((b) => (b ? { display: 'none' } : {})) as [Decls, Decls, Decls] })
       }
-    })
+    }
+  }
 
   // the breakpoints: what each changes from the width above it
   const media = opts.app
