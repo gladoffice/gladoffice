@@ -88,8 +88,9 @@ Word agrees with LibreOffice (GladOffice is wrong):
   and the manual sidebar break follow Word (fixture unit tests; PDF export not rerun).
 - `15-hyperlinks-bookmarks.docx`: the PAGEREF without a cached result shows 2.
 - `19-tabs-leaders.docx`: the bar tab draws its vertical line (LibreOffice does not either).
-- `21-page-borders-watermark.docx`: both pages have the cream page colour; section 2's
-  orange thick-thin border sits about half an inch outside the text.
+- `21-page-borders-watermark.docx`: fixed 2026-11-04: both preview/PDF sheets keep the
+  cream page colour; section 2's border matches Word's measured outer edges within
+  0.3 pt, including the header. Asymmetric strokes remain a CSS double approximation.
 - `24-chinese-official-document.docx`: 13 body lines on page 1, as in LibreOffice; GladOffice
   fits fewer. The attachment (fujian) line is spread over the grid.
 - `25-rtl-arabic-hebrew.docx`: `arabicAbjad` shows أ. ب. ج.

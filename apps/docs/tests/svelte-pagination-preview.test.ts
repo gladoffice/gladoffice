@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { parseDocx, readSections } from '@gladoffice/docx-engine'
+import { parseDocx, readPageColor, readSections } from '@gladoffice/docx-engine'
 import { insertParityBlanks, pageNumbers, sectionGeoms } from '@gladoffice/docs-core/pagination'
 import { syncColumnSeparators } from '@gladoffice/docs-core/editor/pagination-gaps'
 import { copySheet, createHolder } from '../src/web/pdf-export/sheets'
@@ -512,5 +512,67 @@ it('Docs parity blanks omit headers and footers while preserving ten pages', asy
     expect(sheets[9].querySelector('.page-hf-footer')?.textContent).toContain('B')
   } finally {
     holder.remove()
+  }
+})
+
+it('Docs preview and PDF copies paint the Word fixture page colour on every page', async () => {
+  const parsed = await parseDocx(
+    readFileSync(join(__dirname, '../../../fixtures/docs/21-page-borders-watermark.docx')),
+  )
+  const sections = readSections(parsed)
+  vi.mocked(sliceWithLineSplit).mockReturnValue([
+    { start: 0, end: 800, section: 0 },
+    { start: 800, end: 1600, section: 1 },
+  ])
+  const pm = source()
+  pm.innerHTML = parsed.blocks.map((_, i) => `<p data-idx="${i}">Body ${i}</p>`).join('')
+  const ui = await setup({ source: pm, sections, pageColor: readPageColor(parsed) })
+  const sheets = [...ui.target.querySelectorAll<HTMLElement>('.pv-page')]
+  expect(sheets).toHaveLength(2)
+  const holder = createHolder(ui.target.querySelector('.pagination-preview')!)
+  for (const sheet of sheets) {
+    // Word's PDF paints #FBF8EF right to every page edge.
+    expect(getComputedStyle(sheet).backgroundColor).toBe('rgb(251, 248, 239)')
+    const exported = await copySheet(sheet, holder)
+    expect(getComputedStyle(exported).backgroundColor).toBe('rgb(251, 248, 239)')
+  }
+})
+
+it('Docs preview and PDF copies place the Word fixture text-relative border outside the header and body', async () => {
+  // jsdom has no image decoder; retain the real watermark and page-copy path.
+  Object.defineProperty(HTMLImageElement.prototype, 'decode', {
+    configurable: true,
+    value: async () => {},
+  })
+  disposers.push(async () => {
+    Reflect.deleteProperty(HTMLImageElement.prototype, 'decode')
+  })
+  const parsed = await parseDocx(
+    readFileSync(join(__dirname, '../../../fixtures/docs/21-page-borders-watermark.docx')),
+  )
+  const sections = readSections(parsed)
+  vi.mocked(sliceWithLineSplit).mockReturnValue([
+    { start: 0, end: 800, section: 0 },
+    { start: 800, end: 1600, section: 1 },
+  ])
+  const pm = source()
+  pm.innerHTML = parsed.blocks.map((_, i) => `<p data-idx="${i}">Body ${i}</p>`).join('')
+  const ui = await setup({ source: pm, sections, hfParts: parsed.hfParts ?? {} })
+  const sheets = [...ui.target.querySelectorAll<HTMLElement>('.pv-page')]
+  const holder = createHolder(ui.target.querySelector('.pagination-preview')!)
+  for (const sheet of [sheets[1], await copySheet(sheets[1], holder)]) {
+    const border = sheet.querySelector<HTMLElement>('.pv-page-border')!
+    // Word PDF outer edges, in points; allow the existing CSS stroke approximation.
+    for (const [side, points] of [
+      ['top', 25.56],
+      ['left', 67.104],
+      ['right', 66.98],
+      ['bottom', 62.064],
+    ] as const)
+      expect(Math.abs(Number.parseFloat(border.style[side]) * 0.75 - points)).toBeLessThan(0.3)
+    expect(border.style.borderTopStyle).toBe('double')
+    expect(border.style.borderLeftColor).toBe('rgb(197, 90, 17)')
+    // The page-edge border of section 1 remains 24 pt from the paper edge.
+    expect(sheets[0].querySelector<HTMLElement>('.pv-page-border')!.style.top).toBe('32px')
   }
 })

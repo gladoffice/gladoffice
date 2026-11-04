@@ -796,8 +796,22 @@ describe('pageBorderStyleOf', () => {
         sides: { left: { val: 'single', widthPt: 0.75, spacePt: 10 } },
       },
     })
-    // 1080 twips = 72px margin, minus 10pt (13.33px) space
-    expect(style!.sides.left!.insetPx).toBeCloseTo(72 - (10 * 96) / 72, 5)
+    // 1080 twips = 72px margin, minus 10pt (13.33px) space and the 1px stroke.
+    expect(style!.sides.left!.insetPx).toBeCloseTo(72 - (10 * 96) / 72 - 1, 5)
+  })
+
+  it('text-relative page border spacing is capped at 31 points', () => {
+    const style = pageBorderStyleOf({
+      ...margins,
+      pageBorder: true,
+      pageBorderProps: {
+        offsetFrom: 'text',
+        spacePt: 40,
+        widthPt: 0.75,
+        sides: { left: { val: 'single', widthPt: 0.75, spacePt: 40 } },
+      },
+    })
+    expect(style!.sides.left!.insetPx).toBeCloseTo(72 - (31 * 96) / 72 - 1, 5)
   })
 
   it('pageBorder without parse-side details falls back to a plain box', () => {
