@@ -77,8 +77,8 @@ Word agrees with GladOffice (LibreOffice differs):
 Word agrees with LibreOffice (GladOffice is wrong):
 
 - `07-images-floating.docx`: tight wrap round the logo wraps the first line like a square.
-- `08-textboxes-shapes.docx`: the rounded callout has its pointer; the VML text box is
-  taller, the next paragraph does not overlap it.
+- `08-textboxes-shapes.docx`: the rounded callout pointer now matches Word; the VML text
+  box is still too short and the next paragraph overlaps it (not fixed).
 - `10-columns.docx`: separator lines are drawn; the columns break as in LibreOffice.
 - `15-hyperlinks-bookmarks.docx`: the PAGEREF without a cached result shows 2.
 - `19-tabs-leaders.docx`: the bar tab draws its vertical line (LibreOffice does not either).

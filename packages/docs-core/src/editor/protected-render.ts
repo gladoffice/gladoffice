@@ -1697,11 +1697,19 @@ export function textboxBoxStyle(box: TextboxDisplay, opts?: { inCell?: boolean }
   const geomCss = box.pathData
     ? custGeomBackgroundCss(box.pathData, boxW, boxH, box.fill, box.borderColor)
     : box.prst
-      ? shapeBackgroundCss(box.prst, boxW, boxH, box.fill, box.borderColor, {
-          diag: box.lineDiag,
-          flipH: box.flipH,
-          flipV: box.flipV,
-        })
+      ? shapeBackgroundCss(
+          box.prst,
+          boxW,
+          boxH,
+          box.fill,
+          box.borderColor,
+          {
+            diag: box.lineDiag,
+            flipH: box.flipH,
+            flipV: box.flipV,
+          },
+          box.adjust,
+        )
       : null
   const waStyle = box.wordArtId ? WORDART_CSS[box.wordArtId] : undefined
   // picture fill (photo boxes / a:blipFill): tiles repeat at natural size,
