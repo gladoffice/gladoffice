@@ -3488,7 +3488,8 @@ export function createDocumentController(options: DocumentControllerOptions) {
   const exportPdf = (take?: PdfTake, onPage?: ExportProgress) =>
     exportPdfImpl(fileCtxRef.current, take, onPage)
 
-  const exportHtml = () => exportHtmlImpl(fileCtxRef.current)
+  const exportHtml = (format: 'single' | 'folder' = 'single') =>
+    exportHtmlImpl(fileCtxRef.current, undefined, format)
 
   const exportImages = () => exportImagesImpl(fileCtxRef.current)
 
@@ -3502,7 +3503,7 @@ export function createDocumentController(options: DocumentControllerOptions) {
         print: printDoc,
         exportPdf: () => exportPdf(),
         exportImages: () => exportImages(),
-        exportHtml: () => exportHtml(),
+        exportHtml: (format) => exportHtml(format),
         preferences: () => setShowPreferences(true),
         shortcuts: () => setShowShortcuts(true),
         zoom: (direction) =>

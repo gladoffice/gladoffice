@@ -315,6 +315,8 @@ export default {
   'Space + drag / two fingers': 'مفتاح المسافة + سحب / إصبعان',
   'Animate…': 'تحريك…',
   HTML: 'HTML',
+  'Website folder (.zip)': 'مجلد موقع ويب (.zip)',
+  'Single HTML file': 'ملف HTML واحد',
   SVG: 'SVG',
   'Web page': 'صفحة ويب',
   'Editable vector': 'متجه قابل للتحرير',

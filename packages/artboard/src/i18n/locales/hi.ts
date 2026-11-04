@@ -316,6 +316,8 @@ export default {
   'Space + drag / two fingers': 'Space + खींचें / दो उँगलियाँ',
   'Animate…': 'एनिमेट करें…',
   HTML: 'HTML',
+  'Website folder (.zip)': 'वेबसाइट फ़ोल्डर (.zip)',
+  'Single HTML file': 'एक HTML फ़ाइल',
   SVG: 'SVG',
   'Web page': 'वेब पेज',
   'Editable vector': 'संपादन योग्य वेक्टर',

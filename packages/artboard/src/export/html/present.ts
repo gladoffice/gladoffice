@@ -69,7 +69,7 @@ function normalize(path: string): string {
 const CSS_URL = /url\(\s*(?:"([^"]*)"|'([^']*)'|([^)\s'"]*))\s*\)/gi
 
 /** Self-contained pages from the export's files (`exportHtmlFiles`). */
-export function presentedExport(files: ExportFiles, pages: string[]): PresentedExport {
+function inlinedExport(files: ExportFiles, pages: string[], download: boolean): PresentedExport {
   const dataUrls = new Map<string, string>()
   const sheets = new Map<string, string>()
   const blobs = new Map<string, Blob>()
@@ -92,7 +92,7 @@ export function presentedExport(files: ExportFiles, pages: string[]): PresentedE
       const bytes = typeof body === 'string' ? new TextEncoder().encode(body) : body
       const ext = path.slice(path.lastIndexOf('.') + 1).toLowerCase()
       const type = MIME[ext] ?? 'application/octet-stream'
-      if (bytes.length >= BLOB_BYTES) {
+      if (!download && bytes.length >= BLOB_BYTES) {
         // a big file: a token the frame swaps for a blob URL (`files`)
         url = `gladoffice-file:${blobs.size}:`
         blobs.set(url, new Blob([bytes as Uint8Array<ArrayBuffer>], { type }))
@@ -155,8 +155,26 @@ export function presentedExport(files: ExportFiles, pages: string[]): PresentedE
           const path = fileOf(el.getAttribute(attr), '')
           if (path) el.setAttribute(attr, dataUrl(path))
         }
+      if (download)
+        for (const script of Array.from(doc.querySelectorAll('script'))) {
+          const path = fileOf(script.getAttribute('src'), '')
+          if (path) {
+            script.removeAttribute('src')
+            const body = files.get(path)!
+            script.textContent = typeof body === 'string' ? body : new TextDecoder().decode(body)
+          }
+          // Slide sounds live in the runtime's JSON map rather than in media elements.
+          for (const path of files.keys())
+            if (path.startsWith('sounds/'))
+              script.textContent = (script.textContent ?? '').replaceAll(
+                JSON.stringify(path),
+                JSON.stringify(dataUrl(path)),
+              )
+        }
       // an embed loads nothing here: its placeholder, linked to its address
-      for (const frame of Array.from(doc.querySelectorAll('.artboard-embed-frame'))) {
+      for (const frame of download
+        ? []
+        : Array.from(doc.querySelectorAll('.artboard-embed-frame'))) {
         const box = frame.closest<HTMLElement>('[data-el-id]')
         const px = (v: string | undefined) => parseFloat(v ?? '') || 0
         frame.outerHTML = presentEmbed(frame, px(box?.style.width), px(box?.style.height))
@@ -164,6 +182,109 @@ export function presentedExport(files: ExportFiles, pages: string[]): PresentedE
       return `<!doctype html>\n${doc.documentElement.outerHTML}`
     },
   }
+}
+
+/** Present limits large inline payloads and shows placeholders for remote embeds. */
+export function presentedExport(files: ExportFiles, pages: string[]): PresentedExport {
+  return inlinedExport(files, pages, false)
+}
+
+/** A downloadable document: Present's inlining, without its frame-only restrictions. */
+export function singleHtmlFile(files: ExportFiles, pageFiles: string[]): string {
+  const pages = [...new Set(pageFiles)]
+  const inline = inlinedExport(files, pages, true)
+  if (pages.length === 1) return inline.page(pages[0]!)!
+  const docs = pages.map((file) => new DOMParser().parseFromString(inline.page(file)!, 'text/html'))
+  const output = docs[0]!.cloneNode(true) as Document
+  const covered = docs
+    .map((doc) => doc.querySelector<HTMLMetaElement>('meta[name="viewport"]')!)
+    .find((meta) => meta.content.includes('viewport-fit=cover'))
+  if (covered)
+    output.querySelector<HTMLMetaElement>('meta[name="viewport"]')!.content = covered.content
+  output.body.replaceChildren()
+  output.head.querySelectorAll('style,script').forEach((el) => el.remove())
+  const reset = [...docs[0]!.head.querySelectorAll('style')].find((style) =>
+    style.textContent?.includes('*{box-sizing:border-box}'),
+  )
+  if (reset) output.head.appendChild(reset.cloneNode(true))
+  const roots = pages.map((_, i) => `html-page-${i + 1}`)
+  const ids = docs.map(
+    (doc, i) =>
+      new Map(
+        [...doc.querySelectorAll<HTMLElement>('[id]')].map((el) => [
+          el.id,
+          `s-${roots[i]}-${el.id}`,
+        ]),
+      ),
+  )
+  const shared = new Set<string>()
+  for (const [i, doc] of docs.entries()) {
+    const root = output.createElement('section')
+    root.id = roots[i]!
+    root.setAttribute('data-html-page', '')
+    for (const attr of doc.body.attributes) root.setAttribute(attr.name, attr.value)
+    const cssIds = (text: string) =>
+      text.replace(/#([\w:-]+)/g, (whole, id: string) =>
+        ids[i]!.has(id) ? `#${ids[i]!.get(id)}` : whole,
+      )
+    for (const style of doc.querySelectorAll('style')) {
+      let css = style.textContent ?? ''
+      if (css.includes('@font-face')) {
+        if (!shared.has(css)) {
+          shared.add(css)
+          output.head.appendChild(style.cloneNode(true))
+        }
+        style.remove()
+        continue
+      }
+      // Native CSS scopes keep each page's media queries and layout independent.
+      css = cssIds(css).replace(/:root|(?<![\w-])(?:html|body)(?=[\s,.#:[>{])/g, ':scope')
+      style.textContent = `@scope (#${roots[i]}) {\n${css}\n}`
+      root.appendChild(style)
+    }
+    for (const script of [...doc.head.querySelectorAll('script')]) {
+      const source = script.textContent ?? ''
+      if (!shared.has(source)) {
+        shared.add(source)
+        output.head.appendChild(script.cloneNode(true))
+      }
+    }
+    for (const el of doc.body.querySelectorAll<HTMLElement>('*')) {
+      if (el.id) el.id = ids[i]!.get(el.id)!
+      for (const attr of [...el.attributes]) {
+        if (attr.name === 'style' || attr.value.includes('url(#'))
+          el.setAttribute(attr.name, cssIds(attr.value))
+        if (attr.name === 'for' || attr.name === 'aria-controls' || attr.name === 'aria-labelledby')
+          el.setAttribute(
+            attr.name,
+            attr.value
+              .split(' ')
+              .map((id) => ids[i]!.get(id) ?? id)
+              .join(' '),
+          )
+        if (attr.name !== 'href' && attr.name !== 'xlink:href' && attr.name !== 'data-href')
+          continue
+        const match = /^([^?#]*)(?:\?([^#]*))?(?:#(.*))?$/.exec(attr.value)
+        if (!match || /^[a-z][a-z0-9+.-]*:|^\//i.test(attr.value)) continue
+        const target = match[1] ? pages.indexOf(match[1]) : i
+        if (target < 0) continue
+        const anchor = match[3] && ids[target]!.get(match[3])
+        el.setAttribute(attr.name, `#${anchor || roots[target]}`)
+        if (match[2]) el.setAttribute('data-arrive', match[2])
+      }
+    }
+    for (const script of doc.body.querySelectorAll('script'))
+      script.textContent = `(function(){\n${script.textContent}\n})();`
+    root.append(...doc.body.childNodes)
+    output.body.appendChild(root)
+  }
+  // Theme variables are scoped per page; the existing toggle still controls the whole site.
+  if (output.querySelector('[data-scheme-toggle]')) {
+    const script = output.createElement('script')
+    script.textContent = `(function(){var r=document.documentElement;function sync(){document.querySelectorAll('[data-html-page]').forEach(function(p){var t=r.getAttribute('data-theme');if(t)p.setAttribute('data-theme',t);else p.removeAttribute('data-theme')})}sync();new MutationObserver(sync).observe(r,{attributes:true,attributeFilter:['data-theme']})})();`
+    output.body.appendChild(script)
+  }
+  return `<!doctype html>\n${output.documentElement.outerHTML}`
 }
 
 /** Present's pages for a website or an app: the HTML export, built as for the zip. */

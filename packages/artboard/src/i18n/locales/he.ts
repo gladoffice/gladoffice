@@ -314,6 +314,8 @@ export default {
   'Space + drag / two fingers': 'מקש רווח + גרירה / שתי אצבעות',
   'Animate…': 'הנפשה…',
   HTML: 'HTML',
+  'Website folder (.zip)': 'תיקיית אתר (.zip)',
+  'Single HTML file': 'קובץ HTML יחיד',
   SVG: 'SVG',
   'Web page': 'דף אינטרנט',
   'Editable vector': 'וקטור הניתן לעריכה',

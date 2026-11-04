@@ -3,6 +3,7 @@
 import { describe, expect, it } from 'vitest'
 import { LANGS } from '@gladoffice/i18n'
 import { en } from '../src/i18n/app/en'
+import { translate } from '../src/i18n/locale'
 
 const modules = import.meta.glob<Record<string, Record<string, string>>>('../src/i18n/app/*.ts')
 const keys = [
@@ -42,3 +43,27 @@ describe('Docs format conversion diagnostics in supported locales', () => {
     },
   )
 })
+
+it.each(LANGS)(
+  'HTML export choices and font errors use the selected interface language (%s)',
+  async (language) => {
+    const module = await modules[`../src/i18n/app/${language}.ts`]()
+    const dictionary = module[language === 'zh-TW' ? 'zhTW' : language]
+    for (const key of [
+      'appExport',
+      'appExportHtmlSingle',
+      'appExportHtmlFolder',
+      'appExportHtmlFontUnavailable',
+    ] as const) {
+      const text = translate(language, key)
+      expect(text, `${language}:${key}`).toBe(dictionary[key])
+      expect(text.trim(), `${language}:${key}`).not.toBe('')
+      if (language !== 'en' && key !== 'appExport')
+        expect(text, `${language}:${key}`).not.toBe(en[key])
+      expect(placeholders(text)).toEqual(placeholders(en[key]))
+    }
+    expect(translate(language, 'appExportHtmlSingle')).toContain('HTML')
+    expect(translate(language, 'appExportHtmlFolder')).toContain('HTML')
+    expect(translate(language, 'appExportHtmlFolder')).toContain('.zip')
+  },
+)

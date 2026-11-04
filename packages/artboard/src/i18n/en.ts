@@ -500,6 +500,8 @@ export const en = {
   'Space + drag / two fingers': 'Space + drag / two fingers',
   'Animate…': 'Animate…',
   HTML: 'HTML',
+  'Website folder (.zip)': 'Website folder (.zip)',
+  'Single HTML file': 'Single HTML file',
   SVG: 'SVG',
   'Web page': 'Web page',
   'Editable vector': 'Editable vector',

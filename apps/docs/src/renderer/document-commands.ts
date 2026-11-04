@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { createCommandRegistry, type DocsCommandRegistry } from '@gladoffice/docs-core/commands'
 import { SHORTCUTS } from './shortcuts'
+import { t } from '@gladoffice/docs-core/i18n/locale'
 
 interface DocumentActions {
   hasDocument(): boolean
@@ -8,7 +9,7 @@ interface DocumentActions {
   /** Hosts that write PDF bytes themselves (docs/spec/docs-pdf-export.md) */
   exportPdf?(): Promise<boolean | void>
   exportImages?(): Promise<boolean | void>
-  exportHtml(): Promise<boolean | void>
+  exportHtml(format?: 'single' | 'folder'): Promise<boolean | void>
   preferences(): void
   shortcuts(): void
   zoom(direction: -1 | 0 | 1): void
@@ -51,10 +52,17 @@ export function createDocumentCommands(actions: DocumentActions): DocsCommandReg
       : []),
     {
       id: 'export-html',
-      labelKey: 'appExportHtml',
+      labelKey: 'appExportHtmlSingle',
       scope: 'document',
       enabled: actions.hasDocument,
-      run: actions.exportHtml,
+      run: () => actions.exportHtml('single'),
+    },
+    {
+      id: 'export-html-folder',
+      labelKey: 'appExportHtmlFolder',
+      scope: 'document',
+      enabled: actions.hasDocument,
+      run: () => actions.exportHtml('folder'),
     },
     {
       id: 'preferences',
@@ -103,23 +111,44 @@ const FILE_ITEMS = [
   'export-pdf',
   'export-images',
   'export-html',
+  'export-html-folder',
   'preferences',
   'shortcuts',
 ]
 /** File menu items that act on the open document (the rest work without one). */
-const DOCUMENT_ITEMS = new Set(['print', 'export-pdf', 'export-images', 'export-html'])
+const DOCUMENT_ITEMS = new Set([
+  'print',
+  'export-pdf',
+  'export-images',
+  'export-html',
+  'export-html-folder',
+])
 
 export function documentFileItems(commands: DocsCommandRegistry) {
   const present = new Set(commands.list().map((state) => state.id))
-  return FILE_ITEMS.filter((id) => present.has(id)).map((id, index) => {
+  const item = (id: string) => {
     const state = commands.state(id)
     return {
       label: state.label,
       disabled: !state.enabled,
       shortcut: SHORTCUTS.find((shortcut) => shortcut.id === id)?.keys,
-      separatorBefore: index === 0 || id === 'preferences',
+      separatorBefore: id === 'print' || id === 'preferences',
       document: DOCUMENT_ITEMS.has(id),
       onSelect: () => commands.execute(id),
     }
-  })
+  }
+  const children = ['export-html', 'export-html-folder'].map(item)
+  return FILE_ITEMS.filter((id) => id !== 'export-html-folder' && present.has(id)).map((id) =>
+    id === 'export-html'
+      ? {
+          label: t('appExport'),
+          disabled: children.every((child) => child.disabled),
+          document: true,
+          children,
+          onSelect: async () => false,
+          separatorBefore: false,
+          shortcut: undefined,
+        }
+      : { ...item(id), children: undefined },
+  )
 }

@@ -315,6 +315,8 @@ export default {
   'Space + drag / two fingers': '스페이스바 + 드래그 / 두 손가락',
   'Animate…': '애니메이션…',
   HTML: 'HTML',
+  'Website folder (.zip)': '웹사이트 폴더 (.zip)',
+  'Single HTML file': '단일 HTML 파일',
   SVG: 'SVG',
   'Web page': '웹 페이지',
   'Editable vector': '편집 가능한 벡터',

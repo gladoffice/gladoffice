@@ -1520,6 +1520,34 @@ export shows its error in the dialog` (`panels.test.ts`).
 English design`, `the HTML export falls back to the interface language when the text
 cannot tell` (`html.test.ts`), `a deck exported as HTML declares its text's language`
   (E2E, `e2e/web/html-media-export.spec.ts`).
+- **HTML export formats** (owner, 2026-11-02). Every artboard kind (website, app,
+  design and slides) exports either **Website folder (.zip)** or **Single HTML file**.
+  The folder contains `index.html`, the other pages, shared `css/site.css`, per-page
+  CSS, `js/site.js`, `tokens.css`, and the used `fonts/` and `assets/` files. Relative
+  references work after extraction; fonts keep their licences. The single file
+  carries all styles, scripts, fonts, pictures, clips and slide sounds inline, including
+  large files. It reuses Present's inlining, while keeping live embeds as exports do.
+  Multiple website, app or design pages become sections of one HTML document, with
+  links to pages and elements rewritten to in-page links. Each section keeps its own
+  layout, colours and motion; external links retain their existing behaviour. A combined
+  app keeps viewport coverage when any screen reaches under the device's bars.
+  The export dialog has a two-way choice directly under its HTML tile, remembered
+  across openings and sessions. Until the user chooses, websites/apps default to the
+  folder and designs/slides to the single file. No additional controls are introduced.
+  Acceptance:
+  - `HTML website folders carry shared CSS and JavaScript plus page styles and assets`
+  - `single HTML exports inline fonts, pictures, large clips and slide sounds`
+  - `single HTML exports join pages with in-page links and independent page runtimes`
+  - `single HTML exports keep embeds live while Present keeps placeholders`
+  - `each page in a single HTML export plays its own motion and follows in-page links`
+  - `single HTML app links play their destination screen's arrival`
+  - `the HTML format choice uses kind defaults and exports the remembered choice: site`
+  - `the HTML format choice uses kind defaults and exports the remembered choice: app`
+  - `the HTML format choice uses kind defaults and exports the remembered choice: design`
+  - `the HTML format choice uses kind defaults and exports the remembered choice: deck`
+  (`packages/artboard/src/export/html/formats.test.ts`,
+  `packages/artboard/src/export/html/runtime.test.ts` and
+  `packages/artboard/src/components/panels/panels.test.ts`).
 - **Templates:** 3,490 templates in 31 categories, searchable from Home and inside the
   editor. Inside the editor, "Replace the whole design" never moves a document between
   editors: a deck stays a deck (Slides) and a design, website or app stays in Design.
@@ -4906,8 +4934,8 @@ PowerPoint's tints and shades` (`packages/artboard/src/utils/themeColors.test.ts
     `form controls carry their fonts and colours through export`,
     `SVG draws form controls with their labels and initial state`.
 - **Export:**
-  - HTML as a zip, from File › Export design › HTML (one file per page for a website, one
-    app for an app). Pages with auto layout export responsive (flexbox and media queries,
+  - HTML in either format described under HTML export formats above, from File › Export
+    design › HTML. Pages with auto layout export responsive (flexbox and media queries,
     docs/spec/auto-layout.md); other pages, or every page with **Exact layout** ticked,
     export pixel-accurate (absolute layout, CSS-scaled).
   - **Website and app exports never use JavaScript for layout or scaling** (owner

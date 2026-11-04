@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { readImageBytes } from './image-bytes'
 import { flushSync, mount, unmount } from 'svelte'
 import { htmlDir, htmlLang, isLang } from '@gladoffice/i18n'
 import {
@@ -28,7 +29,6 @@ import {
   isByteBuffer,
   applyBrowserPreferences,
   requestShellSave,
-  readImageBytes,
   signal,
 } from './shared'
 import type { DocsHost } from './host'

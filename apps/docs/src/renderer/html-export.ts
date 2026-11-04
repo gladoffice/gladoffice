@@ -1,6 +1,101 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 /** Standalone HTML export: live editor DOM re-emitted with computed styles inlined, no app CSS needed. */
+import { fromBase64, toBase64 } from '@gladoffice/platform/base64'
+import { readImageBytes } from '../web/image-bytes'
+
+/** The same serialized document and resources, inline or laid out as a website folder. */
+export async function htmlExportFiles(
+  html: string,
+  fontCss: string,
+  format: 'single' | 'folder',
+): Promise<Map<string, string | Uint8Array>> {
+  const doc = new DOMParser().parseFromString(html, 'text/html')
+  const files = new Map<string, string | Uint8Array>()
+  const paths = new Map<string, string>()
+  const image = async (src: string): Promise<string> => {
+    let path = paths.get(src)
+    if (!path) {
+      const { bytes, mime } = await readImageBytes(src)
+      const ext = mime === 'image/svg+xml' ? 'svg' : mime === 'image/jpeg' ? 'jpg' : mime.slice(6)
+      path =
+        format === 'single'
+          ? `data:${mime};base64,${toBase64(bytes)}`
+          : `assets/${paths.size + 1}.${ext}`
+      if (format === 'folder') files.set(path, bytes)
+      paths.set(src, path)
+    }
+    return path
+  }
+  for (const [selector, attribute] of [
+    ['img[src]', 'src'],
+    ['image[href]', 'href'],
+    ['image[xlink\\:href]', 'xlink:href'],
+  ] as const)
+    for (const img of doc.querySelectorAll(selector))
+      img.setAttribute(attribute, await image(img.getAttribute(attribute)!))
+  for (const el of doc.querySelectorAll('[style]')) {
+    let css = el.getAttribute('style')!
+    for (const match of css.matchAll(/url\(\s*(?:"([^"]*)"|'([^']*)'|([^)\s'"]*))\s*\)/gi)) {
+      const src = match[1] ?? match[2] ?? match[3] ?? ''
+      if (src && !src.startsWith('#')) css = css.replace(match[0], `url("${await image(src)}")`)
+    }
+    el.setAttribute('style', css)
+  }
+  if (format === 'single') {
+    if (fontCss) {
+      const style = doc.createElement('style')
+      style.textContent = fontCss.replace(/<\/style/gi, '<\\/style')
+      doc.head.appendChild(style)
+    }
+  } else {
+    let count = 0
+    const fonts = new Map<string, string>()
+    const css = fontCss.replace(
+      /url\(\s*(["']?)(data:([^;,]+);base64,([^)'"\s]+))\1\s*\)/g,
+      (_whole, _quote: string, url: string, mime: string, base64: string) => {
+        let path = fonts.get(url)
+        if (!path) {
+          const ext =
+            mime === 'font/woff'
+              ? 'woff'
+              : mime === 'font/ttf'
+                ? 'ttf'
+                : mime === 'font/otf'
+                  ? 'otf'
+                  : 'woff2'
+          path = `fonts/${++count}.${ext}`
+          files.set(path, fromBase64(base64))
+          fonts.set(url, path)
+        }
+        return `url("../${path}")`
+      },
+    )
+    let baseCss = [...doc.querySelectorAll('style')]
+      .map((style) => style.textContent ?? '')
+      .join('\n')
+    const pageCss = baseCss.match(/\.doc\{[^}]*\}/)?.[0] ?? ''
+    const printCss = baseCss.match(/@media print\{\.doc\{[^}]*\}\}/)?.[0] ?? ''
+    const width = /max-width:([^;]+)/.exec(pageCss)?.[1] ?? '8.5in'
+    baseCss = baseCss.replace(pageCss, '').replace(printCss, '')
+    doc.querySelectorAll('style').forEach((style) => style.remove())
+    files.set('css/site.css', `${baseCss}\n${css}`)
+    files.set(
+      'css/index.css',
+      `${pageCss.replace(/max-width:[^;]+/, 'max-width:var(--document-width)')}\n${printCss}`,
+    )
+    files.set('tokens.css', `:root{--document-width:${width};color-scheme:light}\n`)
+    files.set('js/site.js', '')
+    for (const href of ['tokens.css', 'css/site.css', 'css/index.css']) {
+      const link = doc.createElement('link')
+      link.rel = 'stylesheet'
+      link.href = href
+      doc.head.appendChild(link)
+    }
+  }
+  files.set('index.html', `<!DOCTYPE html>\n${doc.documentElement.outerHTML}`)
+  return files
+}
 
 const SKIP_CLASSES = new Set([
   'ProseMirror-widget',

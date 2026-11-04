@@ -2,8 +2,6 @@
 import { expect, it, vi } from 'vitest'
 import { createDocumentCommands, documentFileItems } from '../src/renderer/document-commands'
 import { setModuleLang } from '@gladoffice/docs-core/i18n/locale'
-import { strings } from '@gladoffice/docs-core/i18n/strings'
-import type { Lang } from '@gladoffice/i18n'
 
 vi.mock('react', () => {
   throw new Error('Document commands must not import React')
@@ -36,19 +34,20 @@ it('Docs document command launchers share enabled state and dispatch', async () 
   const items = documentFileItems(commands)
   expect(items.map((item) => item.label)).toEqual([
     'Print',
-    'Export HTML…',
+    'Export',
     'Preferences',
     'Keyboard Shortcuts',
   ])
-  for (const item of items) await item.onSelect()
-  for (const action of [
-    actions.print,
-    actions.exportHtml,
-    actions.preferences,
-    actions.shortcuts,
-  ]) {
+  for (const item of items) {
+    if (item.children) for (const child of item.children) await child.onSelect()
+    else await item.onSelect()
+  }
+  for (const action of [actions.print, actions.preferences, actions.shortcuts]) {
     expect(action).toHaveBeenCalledOnce()
   }
+  expect(actions.exportHtml).toHaveBeenCalledTimes(2)
+  expect(actions.exportHtml).toHaveBeenNthCalledWith(1, 'single')
+  expect(actions.exportHtml).toHaveBeenNthCalledWith(2, 'folder')
   unload()
   expect(documentFileItems(commands).map((item) => item.disabled)).toEqual([
     true,
@@ -59,7 +58,7 @@ it('Docs document command launchers share enabled state and dispatch', async () 
   expect(await commands.execute('print')).toBe(false)
   expect(await commands.execute('export-html')).toBe(false)
   expect(actions.print).toHaveBeenCalledOnce()
-  expect(actions.exportHtml).toHaveBeenCalledOnce()
+  expect(actions.exportHtml).toHaveBeenCalledTimes(2)
 })
 
 it('Docs document shortcuts claim print, help and zoom before browser handling', async () => {
@@ -88,22 +87,6 @@ it('Docs document shortcuts claim print, help and zoom before browser handling',
   })
   expect(await commands.dispatchShortcut(superscript, { inEditor: true })).toBe(false)
   expect(superscript.defaultPrevented).toBe(false)
-})
-
-it('Docs HTML export label keeps its key and placeholders in all 21 languages', () => {
-  const { commands } = setup()
-  const locales = Object.keys(strings) as Lang[]
-  expect(locales).toHaveLength(21)
-  for (const lang of locales) {
-    const label = strings[lang].appExportHtml
-    expect(typeof label, lang).toBe('string')
-    expect(label.length, lang).toBeGreaterThan(0)
-    expect(label.length, lang).toBeLessThan(80)
-    expect(label.match(/\{[^}]+\}/g) ?? [], lang).toEqual([])
-    setModuleLang(lang)
-    expect(commands.state('export-html').label, lang).toBe(label)
-  }
-  setModuleLang('en')
 })
 
 it('Docs hanging indent claims editor keys while leaving browser tab shortcuts alone', async () => {
@@ -153,19 +136,16 @@ it('Docs File menu offers Export PDF and Export Pages as Images when the host ca
     'Print',
     'Export PDF',
     'Export Pages as Images…',
-    'Export HTML…',
+    'Export',
     'Preferences',
     'Keyboard Shortcuts',
   ])
-  expect(items.map((item) => item.document)).toEqual([true, true, true, true, false, false])
-  expect(items.map((item) => item.separatorBefore)).toEqual([
-    true,
-    false,
-    false,
-    false,
-    true,
-    false,
+  expect(items[3]!.children!.map((item) => item.label)).toEqual([
+    'HTML (single file)',
+    'HTML (website folder .zip)',
   ])
+  expect(items.map((item) => item.document)).toEqual([true, true, true, true, false, false])
+  expect(items.map((item) => item.separatorBefore)).toEqual([true, false, false, false, true, false])
   await items[1]!.onSelect()
   await items[2]!.onSelect()
   expect(actions.exportPdf).toHaveBeenCalledOnce()

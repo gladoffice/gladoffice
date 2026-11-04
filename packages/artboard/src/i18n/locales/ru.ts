@@ -318,6 +318,8 @@ export default {
   'Space + drag / two fingers': 'Пробел + перетаскивание / два пальца',
   'Animate…': 'Анимация…',
   HTML: 'HTML',
+  'Website folder (.zip)': 'Папка сайта (.zip)',
+  'Single HTML file': 'Один HTML-файл',
   SVG: 'SVG',
   'Web page': 'Веб-страница',
   'Editable vector': 'Редактируемая векторная графика',

@@ -7,6 +7,7 @@ import { createDocument, createImage, createLine, createShape, createText } from
 import { buildHtmlFiles } from './bundle'
 import { schemeExport } from './scheme'
 import { contrastRatio } from '../../utils/color'
+import { MENU_SOURCE } from './links'
 
 const al = (more: Partial<AutoLayout> = {}): AutoLayout => ({
   direction: 'row',
@@ -389,7 +390,12 @@ describe('flow export (docs/spec/auto-layout.md, CSS export)', () => {
 
     it('Esc closes an open menu', () => {
       const html = page(bar('#F3F6EE', '#153E41'))
-      expect(html).toContain("if(e.key!=='Escape')return;var m=document.querySelectorAll('details.al-menu[open],details.r-menu[open]')")
+      const doc = new DOMParser().parseFromString(html, 'text/html')
+      const menu = doc.querySelector<HTMLDetailsElement>('details.al-menu')!
+      menu.open = true
+      new Function('document', MENU_SOURCE)(doc)
+      doc.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }))
+      expect(menu.open).toBe(false)
       expect(page(site([createShape({ id: 'a' })]))).not.toContain("e.key!=='Escape'")
     })
   })

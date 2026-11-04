@@ -317,6 +317,8 @@ export default {
   'Space + drag / two fingers': 'Barra spaziatrice + trascina / due dita',
   'Animate…': 'Anima…',
   HTML: 'HTML',
+  'Website folder (.zip)': 'Cartella del sito web (.zip)',
+  'Single HTML file': 'File HTML unico',
   SVG: 'SVG',
   'Web page': 'Pagina web',
   'Editable vector': 'Vettoriale modificabile',
