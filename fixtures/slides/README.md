@@ -46,8 +46,12 @@ item GladOffice draws differently from LibreOffice, so all of them are GladOffic
   spacing, first-line indent and tab stops; gradient text with outline and shadow; the
   bodyPr rot 90° text.
 - `03-shapes-fills-lines.pptx`: line widths, oval line end, compound and gradient outlines,
-  both connectors and the two-wave freeform. LibreOffice draws the pattern fills wrong.
-- `04-tables.pptx`: dashed inner borders, the diagonal line and the gradient fill.
+  both connectors and the two-wave freeform. Fixed import/rendering: exact preset dash
+  lengths, sized triangle/arrow/stealth/diamond/oval ends, axis-aligned connectors and
+  both wave paths. Widths and compound outlines already draw; unequal thick-thin bands
+  remain approximate. LibreOffice draws the pattern fills wrong.
+- `04-tables.pptx`: fixed import/rendering and save: dashed inner borders, the
+  top-left to bottom-right diagonal line and the gradient cell fill.
 - `05-charts.pptx`: scatter x values per series (axis 0-150) with markers and trendline;
   doughnut with two rings; pie labels "Retail, 38%" outside the slices; secondary axis in %;
   line markers; column axis to 2,000; stacked-bar legend order On time, Late, Lost.

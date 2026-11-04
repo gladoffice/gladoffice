@@ -192,9 +192,9 @@ const DATE_FIELD_TYPE = /^datetime(?:[1-9]|1[0-3])$/
 const ARROW_CAPS: Record<ArrowEndRender['type'], LineCap> = {
   arrow: 'arrow',
   triangle: 'triangle',
-  stealth: 'triangle',
+  stealth: 'stealth',
   oval: 'circle',
-  diamond: 'none',
+  diamond: 'diamond',
 }
 
 interface SlideContext {
@@ -347,6 +347,9 @@ const strokeStyle = (s: RenderStroke): 'solid' | 'dashed' | 'dotted' | 'dash-dot
 function strokeLook(s: RenderStroke): Partial<ShapeElement> {
   const g = s.gradient
   return {
+    ...(s.dash && s.dashPreset
+      ? { strokeDash: { preset: s.dashPreset, values: s.dash.map((v) => v / s.widthPx) } }
+      : {}),
     ...(g && g.stops.length >= 2
       ? {
           strokeGradient: {
@@ -746,7 +749,8 @@ function shapeNode(node: ShapeRenderNode, ctx: SlideContext): CanvasElement | nu
   const shapeId = pill ? 'pill' : (library ?? 'rect')
   const path = exact ? undefined : outline(node, w, h)
   if (!exact && !path) note(ctx, 'shape.preset', 'approx')
-  if (!exact && (node.fillPathData || node.strokePathData)) note(ctx, 'shape.open-path', 'approx')
+  if (!exact && node.fill.kind !== 'none' && (node.fillPathData || node.strokePathData))
+    note(ctx, 'shape.open-path', 'approx')
   // a picture or texture fill (docs/spec/editors.md, Picture and texture fill)
   const picture = node.fill.kind === 'image' ? pictureFill(node.fill, ctx, 'fill') : undefined
   // a pattern fill: PowerPoint's preset in its two colours
@@ -827,7 +831,10 @@ function shapeNode(node: ShapeRenderNode, ctx: SlideContext): CanvasElement | nu
 /** a shape's outline from the render tree, as a path in the 0 0 100 100 viewBox */
 function outline(node: ShapeRenderNode, w: number, h: number): string | undefined {
   if (w <= 0 || h <= 0) return undefined
-  const d = node.pathData ?? node.fillPathData ?? node.strokePathData
+  const d =
+    node.fill.kind === 'none'
+      ? [node.pathData, node.fillPathData, node.strokePathData].filter(Boolean).join(' ')
+      : (node.pathData ?? node.fillPathData ?? node.strokePathData)
   if (d) return viewBoxPath(d, w, h)
   if (node.polygonPoints?.length) return polygonPath(node.polygonPoints, w, h)
   if (node.cornerRadiusPx) return roundRectPath(node.cornerRadiusPx, w, h)
@@ -857,8 +864,6 @@ function lineNode(node: ShapeRenderNode, ctx: SlideContext): CanvasElement | nul
   const height = Math.max(24, width * 4)
   const head = node.line!.headEnd
   const tail = node.line!.tailEnd
-  if ((head && head.type === 'diamond') || (tail && tail.type === 'diamond'))
-    note(ctx, 'line.cap', 'approx')
   // PowerPoint's connectors: elbows and curves keep their kind, a glued line its glue
   const preset = src?.presetGeometry ?? ''
   const kind = /^bentConnector/.test(preset)
@@ -884,6 +889,12 @@ function lineNode(node: ShapeRenderNode, ctx: SlideContext): CanvasElement | nul
       ...lineCompound(node.stroke),
       startCap: head ? ARROW_CAPS[head.type] : 'none',
       endCap: tail ? ARROW_CAPS[tail.type] : 'none',
+      ...(head
+        ? { startCapSize: { length: head.lengthPx / width, width: head.widthPx / width } }
+        : {}),
+      ...(tail
+        ? { endCapSize: { length: tail.lengthPx / width, width: tail.widthPx / width } }
+        : {}),
       connector: {
         kind,
         ...(quarter && kind !== 'straight' ? { vertical: true } : {}),
@@ -910,14 +921,22 @@ function lineNode(node: ShapeRenderNode, ctx: SlideContext): CanvasElement | nul
     ...lineCompound(node.stroke),
     startCap: head ? ARROW_CAPS[head.type] : 'none',
     endCap: tail ? ARROW_CAPS[tail.type] : 'none',
+    ...(head
+      ? { startCapSize: { length: head.lengthPx / width, width: head.widthPx / width } }
+      : {}),
+    ...(tail ? { endCapSize: { length: tail.lengthPx / width, width: tail.widthPx / width } } : {}),
     ...(src?.name ? { name: src.name } : {}),
   })
   return line
 }
 
 /** a line's compound type (`a:ln cmpd`): a double or triple rule, as on shapes */
-const lineCompound = (s: RenderStroke): Partial<LineElement> =>
-  s.compound && s.compound !== 'sng' ? { strokeCompound: s.compound } : {}
+const lineCompound = (s: RenderStroke): Partial<LineElement> => ({
+  ...(s.compound && s.compound !== 'sng' ? { strokeCompound: s.compound } : {}),
+  ...(s.dash && s.dashPreset
+    ? { strokeDash: { preset: s.dashPreset, values: s.dash.map((v) => v / s.widthPx) } }
+    : {}),
+})
 
 /** the adjustments a preset names, from the file's values */
 function pick(
@@ -1175,9 +1194,14 @@ function tableNode(node: TableRenderNode, ctx: SlideContext): CanvasElement | nu
     const solid =
       style?.look.fill ??
       (styled.definitionXml ? undefined : typeof f === 'string' ? f : f.stops[0]?.color)
-    if (typeof f !== 'string') note(ctx, 'table.cell-gradient', 'approx')
     const side = (s: RenderStroke | undefined) =>
-      s ? { color: css(s.color), width: round(s.widthPx) } : undefined
+      s
+        ? {
+            color: css(s.color),
+            width: round(s.widthPx),
+            ...(s.dash ? { strokeDash: strokeLook(s).strokeDash } : {}),
+          }
+        : undefined
     const b = cell.borders ?? {}
     const insets = cell.text?.insets
     return {
@@ -1188,7 +1212,11 @@ function tableNode(node: TableRenderNode, ctx: SlideContext): CanvasElement | nu
       rowSpan: cell.rowSpan ?? 1,
       text,
       verticalAlign: cell.text?.anchor ?? 'top',
-      ...(solid && solid !== 'transparent' ? { fill: solid } : {}),
+      ...(typeof f !== 'string'
+        ? { fill: f }
+        : solid && solid !== 'transparent'
+          ? { fill: solid }
+          : {}),
       borders:
         style && styled.definitionXml
           ? style.look.borders

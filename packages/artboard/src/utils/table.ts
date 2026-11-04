@@ -4,6 +4,7 @@
 // its columns and rows.
 import type {
   CellBorder,
+  Fill,
   TableCell,
   TableElement,
   TableStyleId,
@@ -81,7 +82,7 @@ interface CellBox {
   w: number
   h: number
   /** the fill drawn: the cell's own, else the table style's */
-  fill?: string
+  fill?: Fill
   cell: TableCell
 }
 

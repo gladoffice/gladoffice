@@ -59,8 +59,8 @@ function mapElementColors(el: CanvasElement, fn: ColorFn) {
       el.borderColor = fn(el.borderColor)
       for (const row of el.rows)
         for (const cell of row.cells) {
-          if (cell.fill) cell.fill = fn(cell.fill)
-          for (const side of ['top', 'right', 'bottom', 'left'] as const) {
+          if (cell.fill) cell.fill = mapFill(cell.fill, fn)
+          for (const side of ['top', 'right', 'bottom', 'left', 'tlToBr'] as const) {
             const b = cell.borders?.[side]
             if (b) cell.borders![side] = { ...b, color: fn(b.color) }
           }
@@ -161,7 +161,7 @@ function forEachColor(doc: ArtboardDocument, cb: (color: string) => void) {
         cb(el.borderColor)
         for (const row of el.rows)
           for (const cell of row.cells) {
-            if (cell.fill) cb(cell.fill)
+            if (cell.fill) fill(cell.fill)
             for (const b of Object.values(cell.borders ?? {})) if (b) cb(b.color)
             runs((cell.paragraphs ?? []).flatMap((p) => p.runs))
           }

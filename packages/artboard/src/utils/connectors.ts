@@ -174,6 +174,7 @@ export function lineCapSvg(
   size: number,
   sw: number,
   stroke: string,
+  width?: number,
 ): string {
   // this markup goes through {@html}: only the colour's own characters, only numbers
   const paint = stroke.replace(/["<>&]/g, '')
@@ -183,10 +184,16 @@ export function lineCapSvg(
   const back = cx - (dir * s) / 2
   switch (kind) {
     case 'arrow':
-      return `<path d="M${back} ${y - s * 0.5}L${tip} ${y}L${back} ${y + s * 0.5}" fill="none" stroke="${paint}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"/>`
+      return `<path d="M${back} ${y - (width ?? s) * 0.5}L${tip} ${y}L${back} ${y + (width ?? s) * 0.5}" fill="none" stroke="${paint}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"/>`
+    case 'stealth':
+      return `<path d="M${back} ${y - (width ?? s) * 0.5}L${tip} ${y}L${back} ${y + (width ?? s) * 0.5}L${tip - dir * s * 0.65} ${y}Z" fill="${paint}"/>`
+    case 'diamond':
+      return `<path d="M${tip - (dir * s) / 2} ${y}L${tip} ${y - (width ?? s) / 2}L${tip + (dir * s) / 2} ${y}L${tip} ${y + (width ?? s) / 2}Z" fill="${paint}"/>`
     case 'triangle':
-      return `<path d="M${back} ${y - s * 0.45}L${tip} ${y}L${back} ${y + s * 0.45}Z" fill="${paint}"/>`
+      return `<path d="M${back} ${y - (width === undefined ? s * 0.45 : width / 2)}L${tip} ${y}L${back} ${y + (width === undefined ? s * 0.45 : width / 2)}Z" fill="${paint}"/>`
     case 'circle':
+      if (width !== undefined)
+        return `<ellipse cx="${tip}" cy="${y}" rx="${s / 2}" ry="${width / 2}" fill="${paint}"/>`
       return `<circle cx="${cx}" cy="${y}" r="${s * 0.4}" fill="${paint}"/>`
     case 'square':
       return `<rect x="${cx - s * 0.4}" y="${y - s * 0.4}" width="${s * 0.8}" height="${s * 0.8}" fill="${paint}"/>`
@@ -211,22 +218,18 @@ export function connectorSvg(el: LineElement, dash?: string, maskId?: string): s
   const stroke = el.stroke.replace(/["<>&]/g, '')
   const cap = (kind: LineCap, at: Point, angle: number) => {
     if (kind === 'none') return ''
-    const s = size
-    // drawn pointing along +x, its tip at the end point
-    const shape =
-      kind === 'arrow'
-        ? `<path d="M${-s} ${-s * 0.5}L0 0L${-s} ${s * 0.5}" fill="none" stroke="${stroke}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"/>`
-        : kind === 'triangle'
-          ? `<path d="M${-s} ${-s * 0.45}L0 0L${-s} ${s * 0.45}Z" fill="${stroke}"/>`
-          : kind === 'circle'
-            ? `<circle cx="${-s * 0.4}" cy="0" r="${s * 0.4}" fill="${stroke}"/>`
-            : kind === 'square'
-              ? `<rect x="${-s * 0.8}" y="${-s * 0.4}" width="${s * 0.8}" height="${s * 0.8}" fill="${stroke}"/>`
-              : `<line x1="0" y1="${-s * 0.5}" x2="0" y2="${s * 0.5}" stroke="${stroke}" stroke-width="${sw}" stroke-linecap="round"/>`
-    return `<g transform="translate(${at.x - el.x} ${at.y - el.y}) rotate(${angle})">${shape}</g>`
+    const dimensions = at === start ? el.startCapSize : el.endCapSize
+    const tip = dimensions
+      ? 0
+      : kind === 'bar'
+        ? size / 2
+        : kind === 'circle' || kind === 'square'
+          ? size * 0.1
+          : 0
+    return `<g transform="translate(${at.x - el.x} ${at.y - el.y}) rotate(${angle})">${lineCapSvg(kind, tip, 0, 1, dimensions ? dimensions.length * sw : size, sw, stroke, dimensions ? dimensions.width * sw : undefined)}</g>`
   }
   const d = connectorPath(el)
-  const linecap = el.strokeStyle === 'dotted' ? 'round' : 'butt'
+  const linecap = !el.strokeDash && el.strokeStyle === 'dotted' ? 'round' : 'butt'
   const bands = maskId && !el.strokeKind && sw > 0 ? compoundBands(el.strokeCompound) : []
   const safeId = maskId?.replace(/[^\w-]/g, '')
   let path: string

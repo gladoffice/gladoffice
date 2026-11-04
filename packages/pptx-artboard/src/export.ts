@@ -433,7 +433,7 @@ async function shape(
   }
   // dashes, a gradient line, caps, joins and compound lines go through the engine's stroke
   const lineGradient = stroke && el.strokeGradient ? gradient(el.strokeGradient) : null
-  const dash = el.strokeStyle ? DASH[el.strokeStyle] : undefined
+  const dash = el.strokeDash?.preset ?? (el.strokeStyle ? DASH[el.strokeStyle] : undefined)
   if (stroke && (dash || lineGradient || el.strokeCap || el.strokeJoin || el.strokeCompound)) {
     added.stroke = {
       fill: lineGradient
@@ -488,17 +488,17 @@ function addBevel(slide: Slide, id: string, bevel: NonNullable<ShapeElement['bev
 }
 
 /** Arrowheads PowerPoint can draw; square and bar caps have no equivalent. */
-const ENDS: Partial<Record<LineCap, 'arrow' | 'triangle' | 'oval'>> = {
+const ENDS: Partial<Record<LineCap, 'arrow' | 'triangle' | 'stealth' | 'diamond' | 'oval'>> = {
   arrow: 'arrow',
   triangle: 'triangle',
   circle: 'oval',
+  stealth: 'stealth',
+  diamond: 'diamond',
 }
 
 function line(opened: OpenedPptx, index: number, slide: Slide, el: LineElement): void {
-  const head = ENDS[el.startCap]
-  const tail = ENDS[el.endCap]
   const color = hexColor(el.stroke)?.slice(0, 7) ?? '#000000'
-  if (el.connector) return connector(slide, el, color, head, tail)
+  if (el.connector) return connector(slide, el, color)
   const drawn = drawnLineFreeform(el)
   if (drawn) {
     const parts = freeform(slide, drawn, el.stroke, el.opacity, el.rotation)
@@ -512,19 +512,11 @@ function line(opened: OpenedPptx, index: number, slide: Slide, el: LineElement):
     return
   }
   const added = addElement(slide, {
-    kind: head && tail ? 'lineArrowDouble' : head || tail ? 'lineArrow' : 'line',
+    kind: 'line',
     // the segment runs through the middle of the element's box
     offset: { x: emu(el.x), y: emu(el.y + el.height / 2), cx: Math.max(1, emu(el.width)), cy: 0 },
     stroke: { color, widthEmu: emu(el.strokeWidth) },
-    // an arrow only at the start points the other way
-    ...(head && !tail ? { flipH: true } : {}),
   })
-  // the engine writes triangles; name the actual ends in the new fragment
-  let xml = added.anchor.originalXml
-  if (head && tail) xml = xml.replace('<a:headEnd type="triangle"', `<a:headEnd type="${head}"`)
-  if (tail || head)
-    xml = xml.replace('<a:tailEnd type="triangle"', `<a:tailEnd type="${tail ?? head}"`)
-  added.anchor.originalXml = xml
   lineStroke(added, el)
   rotate(added, el.rotation)
 }
@@ -593,7 +585,21 @@ function freeformLayer(
 
 /** a line's dash and compound type (a double or triple rule) through the engine's stroke */
 function lineStroke(added: ReturnType<typeof addElement>, el: LineElement): void {
-  const dash = DASH[el.strokeStyle]
+  const size = (px: number) => (px < 2.5 ? 'sm' : px > 4 ? 'lg' : 'med')
+  const ends = (
+    [
+      ['headEnd', el.startCap, el.startCapSize],
+      ['tailEnd', el.endCap, el.endCapSize],
+    ] as const
+  )
+    .map(([tag, kind, dimensions]) =>
+      ENDS[kind]
+        ? `<a:${tag} type="${ENDS[kind]}" w="${dimensions ? size(dimensions.width) : 'med'}" len="${dimensions ? size(dimensions.length) : 'med'}"/>`
+        : '',
+    )
+    .join('')
+  if (ends) added.anchor.originalXml = added.anchor.originalXml.replace('</a:ln>', `${ends}</a:ln>`)
+  const dash = el.strokeDash?.preset ?? DASH[el.strokeStyle]
   if (!dash && !el.strokeCompound) return
   added.stroke = {
     ...added.stroke!,
@@ -608,13 +614,7 @@ function lineStroke(added: ReturnType<typeof addElement>, el: LineElement): void
  * `curvedConnector3`. A vertical one is PowerPoint's connector turned 90°, its box the
  * page box turned back about the center.
  */
-function connector(
-  slide: Slide,
-  el: LineElement,
-  color: string,
-  head: (typeof ENDS)[LineCap],
-  tail: (typeof ENDS)[LineCap],
-): void {
+function connector(slide: Slide, el: LineElement, color: string): void {
   const c = el.connector!
   const vertical = !!c.vertical && c.kind !== 'straight'
   const { start, end } = connectorEnds(el)
@@ -631,10 +631,6 @@ function connector(
     ...(flipH ? { flipH: true } : {}),
     ...(flipV ? { flipV: true } : {}),
   })
-  const ends =
-    (head ? `<a:headEnd type="${head}" w="med" len="med"/>` : '') +
-    (tail ? `<a:tailEnd type="${tail}" w="med" len="med"/>` : '')
-  if (ends) added.anchor.originalXml = added.anchor.originalXml.replace('</a:ln>', `${ends}</a:ln>`)
   lineStroke(added, el)
   if (vertical) rotate(added, 90)
 }

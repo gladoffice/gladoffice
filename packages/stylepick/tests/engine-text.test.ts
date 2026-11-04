@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { CanvasElement, Page, TableElement, TextElement } from '@gladoffice/artboard/model'
 import { describe, expect, it } from 'vitest'
-import { resolveStyle } from '../src/engine/resolve'
+import { createDocument } from '../../artboard/src/utils/factory'
+import { resolveStyle, restyle } from '../src/engine/resolve'
 import { ROLE_TABLE } from '../src/engine/roles'
 import { onAccent, rolesOf } from '../src/engine/scheme'
 import { scriptOf, writeCopy, writeTable, writeText, type WriteCtx } from '../src/engine/text'
@@ -257,6 +258,27 @@ describe('tables', () => {
       { style: 'banded-blue', header: true, banded: true },
       '{guid}',
     ])
+  })
+
+  it('restyles plain-colour table cells and preserves gradient fills', () => {
+    const t = table()
+    t.role = 'table'
+    const gradient = {
+      type: 'linear' as const,
+      angle: 45,
+      stops: [
+        { offset: 0, color: '#ff0000' },
+        { offset: 1, color: '#0000ff80' },
+      ],
+    }
+    t.rows[0]!.cells[1]!.fill = gradient
+    const doc = createDocument({ width: 1000, height: 600, name: 'Table fills' })
+    doc.pages = [{ ...ctxFor([t]).page, background: roles.ground }]
+
+    const page = restyle(doc, style).doc.pages[0]!
+    const out = page.elements.find((el) => el.id === t.id) as TableElement
+
+    expect(out.rows[0]!.cells.map((cell) => cell.fill)).toEqual([roles.surface, gradient])
   })
 
   it('keeps cells the user styled', () => {

@@ -30,7 +30,9 @@
           : ''}"
       >
         <span class="text-ink-400">{side}</span>
-        <span class="capitalize">{t(value)}</span>
+        <span class="capitalize"
+          >{t(value === 'stealth' || value === 'diamond' ? 'Custom' : value)}</span
+        >
         <Icon icon={ChevronDown} size={12} class="text-ink-400" />
       </button>
     {/snippet}
@@ -75,7 +77,7 @@
 <Segmented
   options={STROKE_STYLES.map((o) => ({ ...o, label: t(o.label) }))}
   value={l.strokeStyle}
-  onChange={(v) => set({ strokeStyle: v })}
+  onChange={(v) => set({ strokeStyle: v, strokeDash: undefined })}
   disabled={isLayeredKind(l.strokeKind)}
 />
 <select

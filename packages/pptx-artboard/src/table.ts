@@ -7,6 +7,7 @@ import {
   createTable,
   setCellText,
   type CellBorder,
+  type Fill,
   type TableCell,
   type PptxTableCellSource,
   type TableElement,
@@ -19,7 +20,16 @@ import { TABLE_FLAGS, tableProvenance, cellProvenance, tableStyleId } from './ta
 /** PowerPoint's built-in "No Style, No Grid": the cells' own fills and lines are all there is */
 const NO_STYLE = '{2D5ABB26-0587-4C30-8999-92F81FD0307C}'
 
-const solid = (css: string) => {
+const solid = (css: Fill): string => {
+  if (typeof css !== 'string') {
+    const stops = css.stops
+      .map(
+        (s) =>
+          `<a:gs pos="${Math.round(s.offset * 100000)}">${solid(s.color).replace(/<\/?a:solidFill>/g, '')}</a:gs>`,
+      )
+      .join('')
+    return `<a:gradFill><a:gsLst>${stops}</a:gsLst>${css.type === 'radial' ? '<a:path path="circle"/>' : `<a:lin ang="${Math.round(((css.angle + 270) % 360) * 60000)}" scaled="0"/>`}</a:gradFill>`
+  }
   const hex = hexColor(css)
   if (!hex) return '<a:noFill/>'
   const alpha = hex.length === 9 ? Math.round((parseInt(hex.slice(7), 16) / 255) * 100000) : 100000
@@ -28,7 +38,7 @@ const solid = (css: string) => {
 
 function line(tag: string, b: CellBorder | undefined): string {
   if (!b || b.width <= 0) return `<a:${tag} w="0"><a:noFill/></a:${tag}>`
-  return `<a:${tag} w="${emu(b.width)}" cap="flat" cmpd="sng" algn="ctr">${solid(b.color)}<a:prstDash val="solid"/></a:${tag}>`
+  return `<a:${tag} w="${emu(b.width)}" cap="flat" cmpd="sng" algn="ctr">${solid(b.color)}<a:prstDash val="${escapeXmlAttr(b.strokeDash?.preset ?? 'solid')}"/></a:${tag}>`
 }
 
 const SIDES = ['top', 'right', 'bottom', 'left'] as const
@@ -72,7 +82,7 @@ export function tableXml(
               : line(tag, current)
           }
           const cellFill =
-            source && (box.fill ?? '') === (source.fill ?? '')
+            source && JSON.stringify(box.fill ?? '') === JSON.stringify(source.fill ?? '')
               ? (source.fillXml ?? '')
               : box.fill
                 ? solid(box.fill)
@@ -83,6 +93,7 @@ export function tableXml(
             border('right', 'lnR') +
             border('top', 'lnT') +
             border('bottom', 'lnB') +
+            (sides.tlToBr ? line('lnTlToBr', sides.tlToBr) : '') +
             cellFill +
             '</a:tcPr>'
           return `<a:tc${span}>${body}${tcPr}</a:tc>`
@@ -108,6 +119,7 @@ export function tableXml(
 
 const sameBorder = (a: CellBorder | undefined, b: CellBorder | undefined) =>
   (a?.width ?? 0) === (b?.width ?? 0) &&
+  JSON.stringify(a?.strokeDash) === JSON.stringify(b?.strokeDash) &&
   (!a?.width || a.color.toLowerCase() === b?.color.toLowerCase())
 
 /** Keep untouched text XML, and preserve inherited run defaults through ordinary edits. */
@@ -230,8 +242,8 @@ export interface ImportedCell {
   rowSpan: number
   text: TextElement | null
   verticalAlign: 'top' | 'middle' | 'bottom'
-  fill?: string
-  borders: Partial<Record<'top' | 'right' | 'bottom' | 'left', CellBorder>>
+  fill?: Fill
+  borders: NonNullable<TableCell['borders']>
   padding: number
 }
 
@@ -297,8 +309,9 @@ export function tableFrom(
     if (c.verticalAlign !== 'top') cell.verticalAlign = c.verticalAlign
     const own: NonNullable<TableCell['borders']> = {}
     for (const side of SIDES)
-      if (key(c.borders[side]) !== usual)
+      if (c.borders[side]?.strokeDash || key(c.borders[side]) !== usual)
         own[side] = c.borders[side] ?? { color: t.borderColor, width: 0 }
+    if (c.borders.tlToBr) own.tlToBr = c.borders.tlToBr
     if (Object.keys(own).length) cell.borders = own
   }
   return t

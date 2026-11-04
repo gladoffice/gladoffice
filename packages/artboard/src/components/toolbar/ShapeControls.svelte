@@ -240,7 +240,7 @@
         <Segmented
           options={STROKE_STYLES.map((o) => ({ ...o, label: t(o.label) }))}
           value={s.strokeStyle ?? 'solid'}
-          onChange={(v) => set({ strokeStyle: v })}
+          onChange={(v) => set({ strokeStyle: v, strokeDash: undefined })}
           disabled={isLayeredKind(s.strokeKind)}
         />
       </div>

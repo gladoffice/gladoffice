@@ -8,6 +8,8 @@ import {
   createDocument,
   createTable,
   mergeCells,
+  parseGladOfficeFile,
+  serializeDoc,
   type TableElement,
 } from '@gladoffice/artboard/model'
 import { openPptx, type TableElement as PptxTable } from '@gladoffice/pptx-engine'
@@ -99,4 +101,33 @@ describe('pptx tables import and export as tables', () => {
     expect(table.rows[0]!.cells.map((c) => c.text).join(' ')).toMatch(/Region/)
     expect(report.items.some((i) => i.code === 'table.as-group')).toBe(false)
   })
+})
+
+it('PowerPoint table keeps dashed borders, diagonal and gradient through save', async () => {
+  const { doc } = await importPptx(
+    new Uint8Array(readFileSync(resolve(repo, 'fixtures/slides/04-tables.pptx'))),
+  )
+  const table = (d: typeof doc) =>
+    d.pages[2]!.elements.find((e) => e.type === 'table') as TableElement
+  const check = (t: TableElement) => {
+    // Office PDF, 144 dpi: grey dashes 8 px on / 6 px off; diagonal width 3 px.
+    for (const side of ['top', 'right', 'bottom', 'left'] as const)
+      expect(t.rows[1]!.cells[1]!.borders?.[side]).toMatchObject({
+        color: '#b8c2cc',
+        width: 2,
+        strokeDash: { preset: 'dash', values: [4, 3] },
+      })
+    expect(t.rows[1]!.cells[2]!.borders?.tlToBr).toEqual({ color: '#1b2430', width: 3 })
+    expect(t.rows[2]!.cells[2]!.fill).toEqual({
+      type: 'linear',
+      angle: 90,
+      stops: [
+        { offset: 0, color: '#fff3c4' },
+        { offset: 1, color: '#e07a1f' },
+      ],
+    })
+  }
+  check(table(doc))
+  check(table(parseGladOfficeFile(serializeDoc(doc))))
+  check(table((await importPptx((await exportPptx(doc)).bytes)).doc))
 })
