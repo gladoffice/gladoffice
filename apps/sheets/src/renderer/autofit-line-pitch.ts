@@ -248,7 +248,7 @@ function uniformDocStyle(doc: IDocumentData, style: IStyleData): IStyleData | nu
   return merged
 }
 
-/// Only wrapped cells in a single font are rescaled: plain text, and
+/// Cells in a single font use Excel pitch: plain text, and
 /// documents (manual line breaks, uniform rich text) whose runs agree on
 /// family and size. Mixed-font rich text, rotated text and
 /// interceptor-provided heights keep Univer's value.
@@ -265,12 +265,17 @@ export function installAutofitLinePitch(
       (ICellData & { interceptorAutoHeight?: unknown }) | null | undefined
     if (!cell || cell.interceptorAutoHeight) return measured
     const style = this.worksheet.getComposedCellStyleByCellData(row, col, cell)
-    if (!style || style.tb !== WrapStrategy.WRAP || style.tr?.a || style.tr?.v) return measured
+    if (!style || style.tr?.a || style.tr?.v) return measured
     if (cell.p) {
       const docStyle = uniformDocStyle(cell.p, style)
       return docStyle ? excelWrapHeight(measured, docStyle, true) : measured
     }
     if (cell.v === undefined || cell.v === null) return measured
-    return excelWrapHeight(measured, style)
+    if (style.tb === WrapStrategy.WRAP) return excelWrapHeight(measured, style)
+    const { fontCache, fontFamily, fontSize } = getFontStyleString(style)
+    return (
+      excelRowPitchPx(fontFamily, style.fs ?? fontSize, FontCache.getMeasureText('A', fontCache)) ||
+      measured
+    )
   }
 }

@@ -3,14 +3,17 @@
  * clip box, anchored on the aligned edge, so scrolling a grid of paragraph
  * cells no longer shapes megabytes of text per frame.
  */
-import { HorizontalAlign } from '@univerjs/core'
+import { HorizontalAlign, type IStyleData } from '@univerjs/core'
 import { describe, expect, it } from 'vitest'
 
 import {
+  installLongTextRender,
   LONG_TEXT_MIN_CHARS,
   truncateDocForLayout,
   visibleSlice,
 } from '../src/renderer/long-text-render'
+
+import { Font, FontCache } from '@univerjs/engine-render'
 
 const long = Array.from({ length: 10_000 }, (_, i) => String.fromCharCode(97 + (i % 26))).join('')
 // 6 px per character, so 10k chars measure 60k px.
@@ -126,4 +129,70 @@ describe('right-to-left paragraphs', () => {
       `${arabic.slice(0, 300)}\r\n`,
     )
   })
+})
+
+it('accounting underlines draw across the cell with one or two strokes', () => {
+  installLongTextRender()
+  const metrics = {
+    width: 30,
+    fontBoundingBoxAscent: 10,
+    fontBoundingBoxDescent: 3,
+    actualBoundingBoxAscent: 10,
+    actualBoundingBoxDescent: 3,
+  }
+  ;(FontCache as unknown as { _context: unknown })._context = { measureText: () => metrics }
+  for (const kind of ['singleAccounting', 'doubleAccounting']) {
+    const lines: number[][] = []
+    const texts: string[] = []
+    const ctx = {
+      save() {},
+      restore() {},
+      beginPath() {},
+      stroke() {},
+      closePath() {},
+      setLineDash() {},
+      moveTo(x: number, y: number) {
+        lines.push([x, y])
+      },
+      lineTo(x: number, y: number) {
+        lines.at(-1)!.push(x, y)
+      },
+      fillText(text: string) {
+        texts.push(text)
+      },
+    }
+    const render = (Font.prototype as unknown as { _renderText: (...args: unknown[]) => void })
+      ._renderText
+    render.call(
+      {},
+      ctx,
+      0,
+      0,
+      {
+        startX: 100,
+        endX: 300,
+        startY: 40,
+        endY: 60,
+        fontCache: {
+          cellData: { v: 'Cash', t: 1, custom: { accountingUnderline: kind } },
+          style: { ul: { s: 1 } } as IStyleData,
+          fontString: '11pt Calibri',
+          vertexAngle: 0,
+          horizontalAlign: 1,
+          verticalAlign: 3,
+          wrapStrategy: 1,
+        },
+      },
+      null,
+    )
+    expect(texts).toEqual(['Cash'])
+    expect(lines).toEqual(
+      kind === 'singleAccounting'
+        ? [[2, 17, 198, 17]]
+        : [
+            [2, 15, 198, 15],
+            [2, 17, 198, 17],
+          ],
+    )
+  }
 })

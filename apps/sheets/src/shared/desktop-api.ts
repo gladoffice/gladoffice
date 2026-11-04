@@ -332,6 +332,8 @@ const cellStyleSchema = z
     bold: z.boolean(),
     italic: z.boolean(),
     underline: z.boolean(),
+    underlineStyle: z.enum(['double', 'singleAccounting', 'doubleAccounting']).optional(),
+    vertAlign: z.enum(['subscript', 'superscript']).optional(),
     strikethrough: z.boolean(),
     wrapText: z.boolean(),
     /// alignment/@shrinkToFit; omitted by the sidecar when false.

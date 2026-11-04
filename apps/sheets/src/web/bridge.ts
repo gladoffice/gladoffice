@@ -142,11 +142,12 @@ type Session = {
 }
 /** The engine's open result plus what the browser knows about the file, checked strictly. */
 export async function workbookMetadata(
+  client: XlsxWorkerClient,
   raw: Record<string, unknown>,
   file: Pick<OfficeFile, 'id' | 'name' | 'bytes'>,
   isNew = false,
 ): Promise<WorkbookFile> {
-  return workbookFileSchema.parse({
+  const metadata = workbookFileSchema.parse({
     ...raw,
     name: file.name,
     path: file.id,
@@ -155,6 +156,32 @@ export async function workbookMetadata(
     readOnly: false,
     unsavedNew: isNew,
   })
+  // Read font effects omitted by the engine without changing the upstream wire format.
+  const source = await browserEntrySource(client, file.bytes)
+  if (await source.has('xl/styles.xml')) {
+    const xml = await source.readText('xl/styles.xml')
+    const fonts = [
+      ...(xml.match(/<fonts\b[^>]*>([\s\S]*?)<\/fonts>/)?.[1] ?? '').matchAll(
+        /<font\b[^>]*\/>|<font\b[^>]*>[\s\S]*?<\/font>/g,
+      ),
+    ].map(([font]) => ({
+      vertAlign: /<vertAlign\b[^>]*\bval=["'](subscript|superscript)["']/.exec(font)?.[1],
+      underlineStyle: /<u\b[^>]*\bval=["'](double|singleAccounting|doubleAccounting)["']/.exec(
+        font,
+      )?.[1],
+    }))
+    const xfs = (xml.match(/<cellXfs\b[^>]*>([\s\S]*?)<\/cellXfs>/)?.[1] ?? '').matchAll(
+      /<xf\b[^>]*>/g,
+    )
+    let index = 0
+    for (const [xf] of xfs) {
+      Object.assign(
+        metadata.styles[index++]!,
+        fonts[Number(/\bfontId=["'](\d+)["']/.exec(xf)?.[1] ?? 0)],
+      )
+    }
+  }
+  return workbookFileSchema.parse(metadata)
 }
 
 /**
@@ -287,7 +314,7 @@ export async function createSheetsBridge(
         ...(opened.truncatedColumns ? { truncatedColumns: true } : {}),
       }
     } else raw = await client.open<Record<string, unknown>>(file.bytes, file.name, 'en')
-    const metadata = await workbookMetadata(raw, file, isNew)
+    const metadata = await workbookMetadata(client, raw, file, isNew)
     const session = {
       file,
       metadata,

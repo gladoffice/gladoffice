@@ -97,7 +97,7 @@ describe('workbook corpus findings', () => {
       )
       elapsed = performance.now() - started
       // the bridge's own check of the engine's result
-      const meta: WorkbookFile = await workbookMetadata(opened.metadata, {
+      const meta: WorkbookFile = await workbookMetadata(client, opened.metadata, {
         id: 'ip',
         name: 'ip-to-country.xlsx',
         bytes: opened.bytes,
@@ -167,7 +167,7 @@ describe('workbook corpus findings', () => {
       new Uint8Array(await blankXlsxBuffer('prices')),
       'prices.xlsx',
     )
-    const meta = await workbookMetadata(opened.metadata, {
+    const meta = await workbookMetadata(client, opened.metadata, {
       id: 'prices',
       name: 'prices.xlsx',
       bytes: opened.bytes,

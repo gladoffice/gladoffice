@@ -61,7 +61,7 @@ vi.mock('@gladoffice/xlsx-gateway/gateway/csv-import', async (importOriginal) =>
   csvToXlsxBufferForOpen: vi.fn(),
 }))
 vi.mock('../src/web/archive-source', () => ({
-  browserEntrySource: async () => ({}),
+  browserEntrySource: async () => ({ has: async () => false }),
   applyBrowserPlan: async () => worker.planned,
 }))
 vi.mock('../src/web/save-plan', () => ({

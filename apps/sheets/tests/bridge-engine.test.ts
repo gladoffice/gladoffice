@@ -53,7 +53,7 @@ async function fixture(name: string) {
 
 async function open(bytes: Uint8Array, name: string) {
   const raw = await client.open<Record<string, unknown>>(bytes, name, 'en')
-  return workbookMetadata(raw, { id: name, name, bytes })
+  return workbookMetadata(client, raw, { id: name, name, bytes })
 }
 
 it('a chart sheet at a custom package path refuses cell edits and survives saving', async () => {
