@@ -19,6 +19,7 @@ import {
   TEXTURE_KINDS,
   type ArtboardDocument,
   type CanvasElement,
+  type CellBorder,
   type ChartElement,
   type ImageElement,
   type ImageFilters,
@@ -630,15 +631,15 @@ function sanitizeTable(t: TableElement) {
         const paragraphs = cleanParagraphs(c.paragraphs, cell.text)
         if (paragraphs) cell.paragraphs = paragraphs
       }
-      if (isPlainColor(c.fill)) cell.fill = c.fill
+      if (validFill(c.fill)) cell.fill = c.fill as TableCell['fill']
       if (VERTICAL_ALIGN.has(c.verticalAlign as string))
         cell.verticalAlign = c.verticalAlign as TableCell['verticalAlign']
       for (const k of ['colSpan', 'rowSpan'] as const)
         if (Number.isInteger(c[k]) && (c[k] as number) > 1) cell[k] = c[k] as number
       if (c.merged === true) cell.merged = true
-      const borders = c.borders as Record<string, { color?: unknown; width?: unknown }> | undefined
+      const borders = c.borders as TableCell['borders']
       if (borders && typeof borders === 'object')
-        for (const side of BORDER_SIDES) {
+        for (const side of [...BORDER_SIDES, 'tlToBr'] as const) {
           const b = borders[side]
           if (
             b &&
@@ -646,8 +647,16 @@ function sanitizeTable(t: TableElement) {
             isPlainColor(b.color) &&
             isFiniteNumber(b.width) &&
             b.width >= 0
-          )
-            (cell.borders ??= {})[side] = { color: b.color, width: b.width }
+          ) {
+            const border: CellBorder = { color: b.color, width: b.width }
+            if (
+              typeof b.strokeDash?.preset === 'string' &&
+              Array.isArray(b.strokeDash.values) &&
+              b.strokeDash.values.every((v) => isFiniteNumber(v) && v >= 0)
+            )
+              border.strokeDash = { preset: b.strokeDash.preset, values: b.strokeDash.values }
+            ;(cell.borders ??= {})[side] = border
+          }
         }
       return cell
     })

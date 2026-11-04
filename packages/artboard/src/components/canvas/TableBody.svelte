@@ -2,6 +2,8 @@
 <script lang="ts">
   import type { CellBorder, TableElement } from '../../types'
   import { cellBoxes, cellText } from '../../utils/table'
+  import { fillToCss } from '../../utils/fills'
+  import { strokeDash } from '../../utils/outline'
   import TextBody from './TextBody.svelte'
 
   /**
@@ -21,6 +23,9 @@
         { ...side('bottom'), x: b.x, y: b.y + b.h, w: b.w, h: 0 },
         { ...side('left'), x: b.x, y: b.y, w: 0, h: b.h },
         { ...side('right'), x: b.x + b.w, y: b.y, w: 0, h: b.h },
+        ...(b.cell.borders?.tlToBr
+          ? [{ ...b.cell.borders.tlToBr, x: b.x, y: b.y, w: b.w, h: b.h }]
+          : []),
       ].filter((l) => l.width > 0)
     }),
   )
@@ -36,7 +41,7 @@
       style:top="{b.y}px"
       style:width="{b.w}px"
       style:height="{b.h}px"
-      style:background={b.fill}
+      style:background={b.fill ? fillToCss(b.fill) : undefined}
     >
       <div
         style:position="absolute"
@@ -49,14 +54,20 @@
       </div>
     </div>
   {/each}
-  {#each lines as l, i (i)}
-    <div
-      style:position="absolute"
-      style:left="{l.x - (l.h ? l.width / 2 : 0)}px"
-      style:top="{l.y - (l.w ? l.width / 2 : 0)}px"
-      style:width="{l.h ? l.width : l.w}px"
-      style:height="{l.w ? l.width : l.h}px"
-      style:background={l.color}
-    ></div>
-  {/each}
+  <svg
+    style="position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none"
+    aria-hidden="true"
+  >
+    {#each lines as l, i (i)}
+      <line
+        x1={l.x}
+        y1={l.y}
+        x2={l.x + l.w}
+        y2={l.y + l.h}
+        stroke={l.color}
+        stroke-width={l.width}
+        stroke-dasharray={strokeDash({ strokeWidth: l.width, strokeDash: l.strokeDash })}
+      />
+    {/each}
+  </svg>
 </div>

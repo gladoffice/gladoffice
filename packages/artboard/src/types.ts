@@ -1212,6 +1212,7 @@ export interface GroupElement extends ElementBase {
 }
 
 export interface CellBorder {
+  strokeDash?: ShapeElement['strokeDash']
   color: string
   /** px; 0 draws no line */
   width: number
@@ -1222,14 +1223,14 @@ export interface TableCell {
   /** plain text, \n between paragraphs; always the paragraphs' text */
   text: string
   paragraphs?: TextParagraph[]
-  fill?: string
+  fill?: Fill
   verticalAlign?: 'top' | 'middle' | 'bottom'
   /** on the top-left cell of a merge */
   colSpan?: number
   rowSpan?: number
   /** a cell covered by a merge (drawn by the cell that spans it) */
   merged?: boolean
-  borders?: { top?: CellBorder; right?: CellBorder; bottom?: CellBorder; left?: CellBorder }
+  borders?: Partial<Record<'top' | 'right' | 'bottom' | 'left' | 'tlToBr', CellBorder>>
 }
 
 export interface TableRow {
@@ -1268,7 +1269,7 @@ export interface TableLook {
 
 /** Imported table formatting before editing, used to keep style inheritance on export. */
 export interface PptxTableCellSource {
-  fill?: string
+  fill?: Fill
   borders: NonNullable<TableCell['borders']>
   /** The resolved text look, without geometry. */
   text: TableTextStyle & Pick<TextElement, 'text' | 'paragraphs'>

@@ -1171,9 +1171,14 @@ function tableNode(node: TableRenderNode, ctx: SlideContext): CanvasElement | nu
     const solid =
       style?.look.fill ??
       (styled.definitionXml ? undefined : typeof f === 'string' ? f : f.stops[0]?.color)
-    if (typeof f !== 'string') note(ctx, 'table.cell-gradient', 'approx')
     const side = (s: RenderStroke | undefined) =>
-      s ? { color: css(s.color), width: round(s.widthPx) } : undefined
+      s
+        ? {
+            color: css(s.color),
+            width: round(s.widthPx),
+            ...(s.dash ? { strokeDash: strokeLook(s).strokeDash } : {}),
+          }
+        : undefined
     const b = cell.borders ?? {}
     const insets = cell.text?.insets
     return {
@@ -1184,7 +1189,11 @@ function tableNode(node: TableRenderNode, ctx: SlideContext): CanvasElement | nu
       rowSpan: cell.rowSpan ?? 1,
       text,
       verticalAlign: cell.text?.anchor ?? 'top',
-      ...(solid && solid !== 'transparent' ? { fill: solid } : {}),
+      ...(typeof f !== 'string'
+        ? { fill: f }
+        : solid && solid !== 'transparent'
+          ? { fill: solid }
+          : {}),
       borders:
         style && styled.definitionXml
           ? style.look.borders

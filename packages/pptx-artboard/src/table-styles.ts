@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Table-region resolution and reversible canvas formatting. No engine changes.
+import { resolveStroke, makeViewport } from '@gladoffice/pptx-render'
 import { XMLBuilder, XMLParser, XMLValidator } from 'fast-xml-parser'
 import {
   cellBoxes,
@@ -33,7 +34,13 @@ export const TABLE_FLAGS = [
   'bandCol',
 ] as const
 const SIDES = ['top', 'right', 'bottom', 'left'] as const
-const LINE_TAGS = { top: 'a:lnT', right: 'a:lnR', bottom: 'a:lnB', left: 'a:lnL' } as const
+const LINE_TAGS = {
+  top: 'a:lnT',
+  right: 'a:lnR',
+  bottom: 'a:lnB',
+  left: 'a:lnL',
+  tlToBr: 'a:lnTlToBr',
+} as const
 const A = 'http://schemas.openxmlformats.org/drawingml/2006/main'
 type Node = Record<string, unknown>
 const node = (v: unknown): Node =>
@@ -257,8 +264,16 @@ function readLine(value: unknown, theme?: Theme): CellBorder | undefined {
   if (!Object.keys(n).length) return undefined
   const color = readFill(n, theme)
   if (color === 'transparent') return { color: '#000000', width: 0 }
+  if (!color) return undefined
   const width = Number(n['@_w'] ?? 12700) / EMU_PER_PX
-  return color ? { color, width: Number.isFinite(width) ? width : 2 } : undefined
+  const preset = node(n['a:prstDash'])['@_val'] as string | undefined
+  const dash = resolveStroke(
+    { width: 9525, fill: { type: 'solid', color }, dash: preset },
+    makeViewport({ cx: 9525, cy: 9525 }, 1),
+  )?.dash
+  const line: CellBorder = { color, width: Number.isFinite(width) ? width : 2 }
+  if (dash && preset) line.strokeDash = { preset, values: dash }
+  return line
 }
 function readRegion(value: unknown): Region {
   const n = node(value),
@@ -482,7 +497,7 @@ export function styledTable(src: PptxTable, context: TableStyleContext): StyledT
       const ownFill = readFill(props, context.theme)
       if (ownFill !== undefined) look.fill = ownFill
       look.fill = overBackground(look.fill, bg)
-      for (const side of SIDES) {
+      for (const side of [...SIDES, 'tlToBr'] as const) {
         const raw = node(props[LINE_TAGS[side]])
         // PowerPoint ignores a zero-width colored cell border; noFill is the explicit removal.
         if (Number(raw['@_w']) === 0 && !('a:noFill' in raw)) continue

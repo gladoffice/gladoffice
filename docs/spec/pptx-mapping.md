@@ -364,8 +364,9 @@ Source: `TableElement` (E/types.ts:651) and `TableRenderNode` (R/render-tree.ts:
   - column widths and row heights are the steps of `gridX` and `gridY`;
   - each rendered cell (`TableCellRender`, R/render-tree.ts:392) gives its text (the
     cell paragraphs, as a text box would, re-expressed against the table style), its
-    resolved fill (table style applied; a gradient keeps its first stop,
-    `table.cell-gradient`, approx), its four borders, its `gridSpan`/`rowSpan` (cut at
+    resolved fill (table style applied; explicit cell gradients retain their stops and
+    direction), its four borders with preset dashes, its top-left to bottom-right
+    diagonal border, its `gridSpan`/`rowSpan` (cut at
     the grid's edge) and its vertical anchor; cells a merge covers are `merged`;
   - an unchanged cell exports its original `a:txBody`, matched to the parsed cell by
     position; a merged cell may be self-closing (`<a:tc hMerge="1"/>`), and a row whose
@@ -377,6 +378,10 @@ Source: `TableElement` (E/types.ts:651) and `TableRenderNode` (R/render-tree.ts:
   with its insets, anchor, four `a:ln*` and fill, `gridSpan`/`rowSpan`/`hMerge`/`vMerge`,
   and paragraphs from the same writer as text boxes. A table style's header and band fills
   are written as the cells' fills; `rtl` as `a:tblPr rtl="1"` (and read back).
+- Office fixture acceptance: `PowerPoint table keeps dashed borders, diagonal and gradient through save`
+  and `PowerPoint table details draw on the canvas and in SVG`. At 144 dpi the 1 pt
+  borders use 8 px dashes and 6 px gaps; the 1.5 pt diagonal spans the cell; the
+  gradient runs from #FFF3C4 at the left to #E07A1F at the right.
 - A complex table (see the rules) is a hard trigger.
 
 ### Charts, SmartArt, OLE, media, unknown objects

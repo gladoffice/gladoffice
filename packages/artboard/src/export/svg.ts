@@ -637,7 +637,7 @@ function tableSvg(el: TableElement, defs: Defs, opts: SvgOptions): string {
     .filter((b) => b.fill)
     .map(
       (b) =>
-        `<rect x="${n(b.x)}" y="${n(b.y)}" width="${n(b.w)}" height="${n(b.h)}" fill="${esc(b.fill!)}"/>`,
+        `<rect x="${n(b.x)}" y="${n(b.y)}" width="${n(b.w)}" height="${n(b.h)}" fill="${paint(defs, b.fill!)}"/>`,
     )
   const texts = boxes.map((b) => {
     const text = cellText(el, b)
@@ -652,12 +652,15 @@ function tableSvg(el: TableElement, defs: Defs, opts: SvgOptions): string {
         [side('bottom'), b.x, b.y + b.h, b.x + b.w, b.y + b.h],
         [side('left'), b.x, b.y, b.x, b.y + b.h],
         [side('right'), b.x + b.w, b.y, b.x + b.w, b.y + b.h],
+        ...(b.cell.borders?.tlToBr
+          ? [[b.cell.borders.tlToBr, b.x, b.y, b.x + b.w, b.y + b.h] as const]
+          : []),
       ] as const
     )
       .filter(([s]) => s.width > 0)
       .map(
         ([s, x1, y1, x2, y2]) =>
-          `<line x1="${n(x1)}" y1="${n(y1)}" x2="${n(x2)}" y2="${n(y2)}" stroke="${esc(s.color)}" stroke-width="${n(s.width)}"/>`,
+          `<line x1="${n(x1)}" y1="${n(y1)}" x2="${n(x2)}" y2="${n(y2)}" stroke="${esc(s.color)}" stroke-width="${n(s.width)}"${s.strokeDash ? ` stroke-dasharray="${strokeDash({ strokeWidth: s.width, strokeDash: s.strokeDash })}"` : ''}/>`,
       )
   })
   return [...fills, ...texts, ...lines].join('')
