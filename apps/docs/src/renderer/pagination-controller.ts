@@ -78,6 +78,7 @@ import {
   syncCutOverlays,
   syncFloatShifts,
   syncPageBorders,
+  syncColumnSeparators,
   syncPageSheets,
   clampCellBoxTops,
   clampCellImageTops,
@@ -1535,6 +1536,13 @@ export function mountPagination(context: PaginationContext): () => void {
           ? { left: pageLeftOf(pbSec), width: twipsToPx(pbSec.pageWidth) }
           : undefined
         syncPageBorders(wrapEl, borderStyle, factor, firstFrame)
+        syncColumnSeparators(
+          wrapEl,
+          slices,
+          secList ?? [],
+          sectionGeoms(secList ?? [], hfHs ?? undefined),
+          factor,
+        )
         stage('pageBorders')
         syncLineNumbers(wrapEl, pm, blocks, secList ?? [], factor, blockMetaOf, firstFrame)
         stage('lineNumbers')

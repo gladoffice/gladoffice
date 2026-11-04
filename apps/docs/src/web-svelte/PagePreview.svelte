@@ -15,6 +15,7 @@
     pageNumbers,
     sectionBidi,
     sectionColGeom,
+    columnSeparatorStyles,
     sectionFirstPages,
     sectionVertical,
     sectionPageBox,
@@ -389,6 +390,9 @@
             ...(markupOn ? markupTransform : {}),
           })}
         >
+          {#each columnSeparatorStyles(slice, secs, mTop) as rule}
+            <div class="doc-column-separator" aria-hidden="true" style={rule}></div>
+          {/each}
           {#if !slice.parityBlank && watermark && watermarkDirty}<div
               class="page-watermark"
               aria-hidden="true"

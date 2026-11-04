@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { Editor } from '@tiptap/core'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { TextSelection } from '@tiptap/pm/state'
 import JSZip from 'jszip'
 import { parseDocx, saveDocx } from '@gladoffice/docx-engine'
@@ -31,6 +33,43 @@ async function openDoc() {
 }
 
 describe('break-only runs keep their rPr', () => {
+  it('10-columns starts the manual sidebar without a blank first line', async () => {
+    const parsed = await parseDocx(
+      new Uint8Array(readFileSync(join(__dirname, '../../../fixtures/docs/10-columns.docx'))),
+    )
+    const editor = new Editor({
+      element: document.body.appendChild(document.createElement('div')),
+      extensions: editorExtensions,
+      content: blocksToPmDoc(parsed.blocks) as never,
+    })
+    editor.view.dom.classList.add('doc-page')
+    const style = document.head.appendChild(document.createElement('style'))
+    // Only column-break rules are needed; unrelated modern stylesheet syntax
+    // is outside jsdom's CSS parser.
+    const css = readFileSync(join(__dirname, '../src/renderer/styles.css'), 'utf8')
+    style.textContent = [
+      ...css.matchAll(/([^{}]*\.doc-page[^{}]*br\.doc-col-br[^{}]*)\{([^}]*)\}/g),
+    ]
+      .map((m) => `${m[1]}{${m[2]}}`)
+      .join('\n')
+    try {
+      const br = editor.view.dom.querySelector<HTMLElement>('br.doc-col-br')!
+      expect(br.parentElement!.textContent).toBe('Sidebar column')
+      // Word puts the text at y=72pt on page 2, without a break line above it.
+      expect(getComputedStyle(br).display, br.parentElement!.outerHTML).toBe('none')
+      expect(
+        (editor.getJSON() as PmNode).content!.some((p) =>
+          p.content?.some((n) => n.attrs?.colBreak),
+        ),
+      ).toBe(true)
+    } finally {
+      style.remove()
+      const host = editor.options.element as HTMLElement
+      editor.destroy()
+      host.remove()
+    }
+  })
+
   it('untouched page-break paragraphs stay on the original-bytes path', async () => {
     const { bytes, parsed, editor } = await openDoc()
     const plan = pmDocToSavePlan(editor.getJSON() as PmNode, parsed.blocks)
