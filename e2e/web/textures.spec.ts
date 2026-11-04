@@ -4,8 +4,8 @@
 // PowerPoint and HTML exports. With GLADOFFICE_SHOTS=<dir> the run keeps its screenshots
 // and exports there.
 import { expect, test, type Page } from '@playwright/test'
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
+import { mkdirSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { editor, fallbackFileApis, insertSlideShape } from './helpers'
 
@@ -95,16 +95,11 @@ test('a texture on the background and shades on shapes reach PNG, PowerPoint and
 
   // HTML: the page's texture is a CSS background, and the textures add no script
   const html = await exportAs(page, frame, 'HTML')
-  const zipPath = join(out, 'export-html.zip')
-  await html.saveAs(zipPath)
-  const files = unzipSync(new Uint8Array(readFileSync(zipPath)))
-  const dir = join(out, 'html')
-  for (const [name, bytes] of Object.entries(files)) {
-    mkdirSync(dirname(join(dir, name)), { recursive: true })
-    writeFileSync(join(dir, name), bytes)
-  }
+  // slides export one HTML file by default (docs/spec/editors.md, HTML export formats)
+  const htmlPath = join(out, 'export-html.html')
+  await html.saveAs(htmlPath)
   const exported = await context.newPage()
-  await exported.goto(pathToFileURL(join(dir, 'index.html')).href)
+  await exported.goto(pathToFileURL(htmlPath).href)
   const ground = exported.locator('.artboard-slide [data-bg-image="tile"]').first()
   await expect(ground).toHaveCSS('background-repeat', 'repeat')
   await expect(ground).toHaveCSS('background-image', /data:image\/png/)

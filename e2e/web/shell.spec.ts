@@ -467,7 +467,7 @@ test('the Home template search opens the gallery with its results', async ({ pag
 test('the gallery has its address: a category in it, Back closes it', async ({ page }) => {
   await page.goto('/')
   const gallery = page.locator('#template-gallery')
-  await page.getByRole('link', { name: /See all/ }).click()
+  await page.locator('.templates-section').getByRole('link', { name: /See all/ }).click()
   await expect(gallery).toBeVisible()
   await expect(page).toHaveURL(/#\/templates$/)
   // the gallery's own heading is its only title; no language or photo filter
@@ -701,7 +701,7 @@ test("Use this template in a card's preview opens the design", async ({ page }) 
   // from the gallery: one Back reaches the gallery on its category, a second leaves it
   await page.goto('/')
   const gallery = page.locator('#template-gallery')
-  await page.getByRole('link', { name: /See all/ }).click()
+  await page.locator('.templates-section').getByRole('link', { name: /See all/ }).click()
   await expect(gallery).toBeVisible()
   await gallery.getByRole('link', { name: 'Poster', exact: true }).first().click()
   await expect(page).toHaveURL(/#\/templates\?category=poster$/)

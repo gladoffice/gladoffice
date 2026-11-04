@@ -12,7 +12,7 @@ test.beforeEach(async ({ page }) => {
 })
 
 async function newDocument(page: Page, kind: 'Design' | 'Website' | 'Slides') {
-  await page.getByRole('button', { name: `New ${kind}`, exact: true }).click()
+  await page.getByRole('link', { name: `New ${kind}`, exact: true }).click()
   return editor(page, kind === 'Slides' ? 'slides' : 'design')
 }
 
