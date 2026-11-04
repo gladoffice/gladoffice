@@ -70,7 +70,23 @@ The preview draws the marker in its font as a quoted CSS family, so names such a
 `Wingdings 2` apply. Cancel and Escape still close a dialog whose OK the host did
 not close.
 
+Imported list geometry follows Word's numbering removal and default tab behavior.
+A direct `w:numId w:val="0"` cancels inherited left and first-line list indents;
+direct `w:ind` values still win, and paragraphs without that cancellation keep
+their style indents. Corpus `16-numbered-list.docx` has no numbering part and
+only a style left indent of 720 twips: Word places its text at the 90 pt margin.
+When a numbering level has no `w:ind`, absent paragraph/style indents mean zero
+left and first-line indent, not the renderer's guessed list geometry. Its tab
+suffix advances to the next document default tab stop (720 twips when absent).
+In `kitchen-sink.docx`, Word places the marker at 72 pt and text at 108 pt.
+The existing per-property paragraph, level and style indent precedence remains.
+
 Acceptance criteria:
+
+- `numId zero cancels the corpus list style indent at Word's margin`
+- `numId zero preserves direct indents and leaves uncancelled style indents alone`
+- `kitchen-sink levels without indents place markers at the margin and text at Word's default tab`
+- `levels without indents use the document tab grid and preserve paragraph and style indents`
 
 - `Svelte bullet dialog preserves symbols and marker formatting at the caret level`
 - `Svelte bullet dialog keeps picture bytes private until confirmation`

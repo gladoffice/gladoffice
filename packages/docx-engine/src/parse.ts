@@ -3492,6 +3492,13 @@ function extractParaFormat(
   styleBidi?: boolean,
 ): ParaFormat | undefined {
   const format: ParaFormat = {}
+  // Word's explicit numbering removal also cancels inherited list indents.
+  // Direct w:ind attributes below still override these zero defaults.
+  const numPr = findChild(pPr, 'w:numPr')
+  if (numPr && attrsOf(findChild(numPr, 'w:numId') ?? {})['w:val'] === '0') {
+    format.indentLeft = 0
+    format.indentFirstLine = 0
+  }
   const bidiOwn = onOffOf(pPr, 'w:bidi')
   if (bidiOwn) format.bidi = true
   const jc = attrsOf(findChild(pPr, 'w:jc') ?? {})['w:val']
