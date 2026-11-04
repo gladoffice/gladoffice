@@ -15,14 +15,14 @@ export interface DocsAgentPreset {
 }
 type Dictionary = Record<string, string>
 
-/** Each dictionary shard exports its dictionary under the language's name. */
+/** Each dictionary shard exports one object named after its language. */
 async function shard(kind: 'ai' | 'app' | 'ribbon', lang: Lang): Promise<Dictionary> {
   const module = (await (kind === 'ai'
     ? import(`../i18n/ai/${lang}.ts`)
     : kind === 'app'
       ? import(`../i18n/app/${lang}.ts`)
       : import(`../i18n/ribbon/${lang}.ts`))) as Record<string, Dictionary>
-  return module[lang === 'zh-TW' ? 'zhTW' : lang]!
+  return Object.values(module)[0] ?? {}
 }
 async function dictionary(lang: Lang): Promise<Dictionary> {
   const [ai, app, ribbon] = await Promise.all([
