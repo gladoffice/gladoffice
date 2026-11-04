@@ -48,7 +48,7 @@ export function compareLabels(a, b) {
 /**
  * Whether summary.json names this delivery: `"delivery": "A01"` (with `"series": "A"`), or
  * the number of a numbered delivery (`12` or `"012"`).
- * @param {{ delivery?: unknown, series?: unknown }} summary
+ * @param {{ delivery?: unknown, series?: unknown, packageType?: unknown }} summary
  * @param {string} label
  */
 export function summaryNamesDelivery(summary, label) {
