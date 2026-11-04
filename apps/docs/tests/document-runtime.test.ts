@@ -8,6 +8,30 @@ import { runtimeRoot } from './document-runtime-harness.svelte'
 import { currentDocGeneration } from '../src/renderer/file-actions'
 import { createDocumentController } from '../src/renderer/document-controller.svelte'
 import { SPELLCHECK_KEY } from '../src/renderer/spellcheck-pref'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+
+it('passes inherited corpus footnote spacing from the opened document to page notes', async () => {
+  const { controller } = runtime({
+    initialFile: {
+      path: '06-with-footnotes.docx',
+      name: '06-with-footnotes.docx',
+      hash: '',
+      bytes: new Uint8Array(
+        readFileSync(join(__dirname, 'pagination-corpus/docx/06-with-footnotes.docx')),
+      ),
+    },
+  })
+  await vi.waitFor(() => expect(controller.doc).not.toBeNull())
+  flushSync()
+  const paragraph = controller.doc!.parsed.blocks.find((b) => b.runs?.some((r) => r.noteRef))!
+  const notes = controller.pageFootnotesOf(
+    [{ docxIndex: paragraph.docxIndex!, top: 0, height: 30 }],
+    [{ start: 0, end: 900, section: 0 }],
+  )
+  expect(notes[0][0].spaceAfterPx).toBeCloseTo((8 * 96) / 72)
+  expect(notes[0][0].lineHeightPx).toBeGreaterThan(20)
+})
 
 ;(globalThis as { CSS?: unknown }).CSS ??= { escape: (value: string) => value }
 

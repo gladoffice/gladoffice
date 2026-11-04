@@ -340,6 +340,35 @@ it('Docs Svelte preview opens with focus on Close, not Export PDF', async () => 
   ;(document.activeElement as HTMLElement).click()
   expect(ui.exportPdf).not.toHaveBeenCalled()
 })
+it('Docs preview renders inherited footnote spacing and superscript runs', async () => {
+  const parsed = await parseDocx(
+    readFileSync(join(__dirname, 'pagination-corpus/docx/06-with-footnotes.docx')),
+  )
+  const note = parsed.footnotes[0]
+  const ui = await setup({
+    pageFootnotesOf: () => [
+      [
+        {
+          ...note,
+          no: 1,
+          height: 40,
+          lineHeightPx: 24,
+          spaceBeforePx: 0,
+          spaceAfterPx: 160 / 15,
+        },
+      ],
+    ],
+  })
+  const row = ui.target.querySelector<HTMLElement>('.pv-footnote')!
+  expect(row.textContent?.trim()).toBe(note.text)
+  const paragraph = row.querySelector<HTMLElement>(':scope > div > span')!
+  expect(paragraph.style.display).toBe('block')
+  expect(parseFloat(paragraph.style.paddingBottom)).toBeCloseTo((8 * 96) / 72)
+  const number = paragraph.querySelector<HTMLElement>('[style*="vertical-align"]')!
+  expect(number?.textContent).toBe('1')
+  expect(number.style.verticalAlign).toBe('super')
+  expect(number.style.fontSize).toBe('0.65em')
+})
 it('Docs Svelte preview keeps page clones and focus through all 21 languages', async () => {
   const ui = await setup()
   const page = ui.target.querySelector('.pv-page')

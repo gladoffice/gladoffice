@@ -532,6 +532,9 @@ export interface PageNoteItem {
   /** note body has no self-reference mark run: Word draws the entry without a numeral */
   noRefMark?: true
   height: number
+  /** Resolved paragraph spacing, also applied by the hidden DOM measurer. */
+  spaceBeforePx?: number
+  spaceAfterPx?: number
   /** resolved note-style line height (px): the renderers set it inline so the entry's line boxes match the reservation model */
   lineHeightPx?: number
   /** resolved note-style base font size (pt) */
@@ -542,6 +545,7 @@ export interface PageNoteItem {
   richParas?: Array<
     Array<{
       text: string
+      vertAlign?: 'superscript' | 'subscript'
       bold?: boolean
       italic?: boolean
       underline?: boolean

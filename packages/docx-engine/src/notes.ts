@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import { decodeEntities, onOffTagIn } from './parse-xml-text'
 import { patchParagraphTexts } from './text-patch'
 import type { NoteInfo, NoteRun, TextOutline } from './types'
@@ -84,6 +86,7 @@ export function parseNotesXml(xml: string, kind: NoteKind): NoteInfo[] {
           r.sizeHalfPoints ||
           r.caps ||
           r.fontAscii ||
+          r.vertAlign ||
           r.textOutline,
       ),
     )
@@ -144,6 +147,8 @@ function noteRichParas(entryXml: string): NoteRun[][] {
       if (!text) continue
       const rPr = /<w:rPr>[\s\S]*?<\/w:rPr>/.exec(inner)?.[0] ?? ''
       const run: NoteRun = { text }
+      const vertAlign = /<w:vertAlign\b[^>]*w:val="(superscript|subscript)"/.exec(rPr)?.[1]
+      if (vertAlign) run.vertAlign = vertAlign as NoteRun['vertAlign']
       if (flag(rPr, 'b')) run.bold = true
       if (flag(rPr, 'i')) run.italic = true
       // w:u is not a boolean prop: underline needs an explicit non-"none" w:val
@@ -251,6 +256,7 @@ function noteRunXml(run: NoteRun): string {
   if (run.italic) props.push('<w:i/>')
   if (run.underline) props.push('<w:u w:val="single"/>')
   if (run.strike) props.push('<w:strike/>')
+  if (run.vertAlign) props.push(`<w:vertAlign w:val="${run.vertAlign}"/>`)
   if (run.color) props.push(`<w:color w:val="${escapeXmlAttr(run.color)}"/>`)
   if (run.sizeHalfPoints) {
     props.push(`<w:sz w:val="${run.sizeHalfPoints}"/><w:szCs w:val="${run.sizeHalfPoints}"/>`)

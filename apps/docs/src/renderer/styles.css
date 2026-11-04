@@ -4337,7 +4337,7 @@ th.cell-rev-del {
   display: block;
   width: min(2in, 100%);
   height: 11px;
-  border-bottom: 1px solid var(--docs-paper-ink-faint);
+  border-bottom: 1px solid var(--docs-paper-ink);
   margin-bottom: 4px;
 }
 
@@ -4373,7 +4373,7 @@ th.cell-rev-del {
   display: block;
   width: min(2in, 100%);
   height: 11px;
-  border-bottom: 1px solid var(--docs-paper-ink-faint);
+  border-bottom: 1px solid var(--docs-paper-ink);
   margin-bottom: 4px;
 }
 
