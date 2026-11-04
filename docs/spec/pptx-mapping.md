@@ -196,7 +196,7 @@ Its `shapeId` keys into `SHAPES` (A/data/shapes.ts:105); each entry is one path 
 | Custom geometry                                                   | `customGeometry {path, fillPath, strokePath}`, normalised 0..1 (E/types.ts:498) | `ShapeElement.path` (`path` scaled by 100); `fillPath` and `strokePath`                                                                                                                                                                                                 | (b) `path`. Without it: `rect` and a hard trigger. Stroke-only subpaths are approx.                                                                                                                                                                                                                                                                                                                                           |
 | No geometry, text only                                            | `noGeometry`                                                                    | text element only                                                                                                                                                                                                                                                       | (a)                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | Fill                                                              | `fill` solid, gradient or image (`blipFill`)                                    | `fill`; an image fill `fillImage`                                                                                                                                                                                                                                       | (a). An image fill is `fillImage` (stretch or tile; tile offsets and alignment approx; recolouring approx). A pattern fill is `fillPattern` (preset, `fg`, `bg`) both ways; `<a:grpFill/>` takes the group's fill.                                                                                                                                                                                                            |
-| Line                                                              | `stroke {fill, width, dash, cap, join, compound}` (E/types.ts:97)               | `stroke`, `strokeWidth`, `strokeStyle`, `strokeGradient`, `strokeCap`, `strokeJoin`, `strokeCompound`                                                                                                                                                                   | (a) both ways. `dash`: `sysDot`/`dot` → `'dotted'`, `dashDot` presets → `'dash-dot'`, other non-solid presets → `'dashed'`. A gradient line is `strokeGradient` (`stroke` keeps its first stop). Caps `flat`/`rnd`/`sq`, joins and `cmpd` copy. A drawn line (`strokeKind`) exports as a filled freeform, grouped with its shape for a drawn outline, and imports as a plain freeform (editors.md, Drawn and compound lines). |
+| Line                                                              | `stroke {fill, width, dash, cap, join, compound}` (E/types.ts:97)               | `stroke`, `strokeWidth`, `strokeStyle`, `strokeGradient`, `strokeCap`, `strokeJoin`, `strokeCompound`                                                                                                                                                                   | (a) both ways. `strokeDash` keeps the imported preset and dash lengths in stroke-width multiples; `strokeStyle` keeps the nearest editor preset. A gradient line is `strokeGradient` (`stroke` keeps its first stop). Caps `flat`/`rnd`/`sq`, joins and `cmpd` copy. A drawn line (`strokeKind`) exports as a filled freeform, grouped with its shape for a drawn outline, and imports as a plain freeform (editors.md, Drawn and compound lines). |
 | Flip                                                              | `transform.flipH`/`flipV`                                                       | `flipH`/`flipV`                                                                                                                                                                                                                                                         | (a)                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | Shadow                                                            | `shadow` (outer, inner, perspective `sx`/`sy`/`kx`/`ky`/`algn`)                 | `shadow` with `inner`, `sx`, `sy`, `kx`, `ky`, `align`                                                                                                                                                                                                                  | (a) both ways (`<a:outerShdw>`, `<a:innerShdw>` in `effectLst`).                                                                                                                                                                                                                                                                                                                                                              |
 | Glow, reflection, soft edge, fill overlay                         | `glow`, `reflection`, `softEdge`, `fillOverlay` (E/types.ts:547-556)            | none                                                                                                                                                                                                                                                                    | (c) approx.                                                                                                                                                                                                                                                                                                                                                                                                                   |
@@ -223,9 +223,20 @@ node has `line { points, bezier, headEnd, tailEnd }` (R/render-tree.ts:296), and
 | pptx                         | Artboard                                                                                                                                             | Class / notes                                                                                                                                                                                                                                                                                                                                 |
 | ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `line`, `straightConnector1` | `LineElement` (A/types.ts:219): the segment runs horizontally through the box centre and is rotated; a glued one is a `connector` of kind `straight` | (a). The endpoints are the box corners `(x,y)` and `(x+w,y+h)`, swapped by `flipH`/`flipV` and rotated by `rot`. Keep the centre; `width = hypot(w,h)`; `rotation = atan2(dy,dx)`; `height = max(24, 4 × strokeWidth)`, the artboard's line box, which leaves room for the arrowheads.                                                        |
-| Arrowheads                   | `stroke.headEnd`/`tailEnd` (E/types.ts:88) → `startCap`/`endCap`                                                                                     | (a) `triangle`→`triangle`, `arrow`→`arrow`, `oval`→`circle`. `stealth` → `triangle`, approx. `diamond` → none, approx. Head and tail sizes are approx.                                                                                                                                                                                        |
+| Arrowheads                   | `stroke.headEnd`/`tailEnd` (E/types.ts:88) → `startCap`/`endCap`                                                                                     | (a) `triangle`, `arrow`, `stealth` and `diamond` keep their type; `oval`→`circle`. Imported end dimensions are kept in `startCapSize`/`endCapSize` as stroke-width multiples.                                                                                                                                                                                        |
 | Bent and curved connectors   | `LineElement.connector { kind: "elbow" \| "curved", vertical?, flipH?, flipV? }` (A/utils/connectors.ts): drawn between the box corners              | (a) for `bentConnector3`/`curvedConnector3`; a connector turned 90° or 270° is `vertical`. `bentConnector2/4/5` and `curvedConnector2/4/5` draw as the three-segment form, approx. Export writes `p:cxnSp` with `bentConnector3`/`curvedConnector3`, the flips and, for `vertical`, the page box turned back about its centre with `rot` 90°. |
 | Connection sites             | `connector.start`/`end { id, site }`: glued ends follow the element (`routeConnectors` after every edit)                                             | (a) on import when our site (the middle of the top, left, bottom or right side, PowerPoint's order for a rectangle) is where PowerPoint drew the end; otherwise info, and the end is not glued. Export writes `a:stCxn`/`a:endCxn` to elements written on the same slide.                                                                     |
+
+The Office fixture `03-shapes-fills-lines.pptx` keeps its EMU line widths and
+compound outlines. Import retains each preset's dash lengths and arrow-end type and
+size; SVG drawing and PPTX saving use those values. Axis-aligned connectors use a
+nonzero SVG viewport without moving their endpoints. A transparent freeform retains
+all stroked subpaths. Acceptance:
+
+- `PowerPoint line fixture keeps widths, dash presets and sized arrowheads`
+- `PowerPoint freeform keeps both wave paths`
+- `axis-aligned connectors have a nonzero SVG viewport`
+- `PowerPoint line details reach the exported SVG and canvas`
 
 ### Pictures
 
@@ -353,8 +364,9 @@ Source: `TableElement` (E/types.ts:651) and `TableRenderNode` (R/render-tree.ts:
   - column widths and row heights are the steps of `gridX` and `gridY`;
   - each rendered cell (`TableCellRender`, R/render-tree.ts:392) gives its text (the
     cell paragraphs, as a text box would, re-expressed against the table style), its
-    resolved fill (table style applied; a gradient keeps its first stop,
-    `table.cell-gradient`, approx), its four borders, its `gridSpan`/`rowSpan` (cut at
+    resolved fill (table style applied; explicit cell gradients retain their stops and
+    direction), its four borders with preset dashes, its top-left to bottom-right
+    diagonal border, its `gridSpan`/`rowSpan` (cut at
     the grid's edge) and its vertical anchor; cells a merge covers are `merged`;
   - an unchanged cell exports its original `a:txBody`, matched to the parsed cell by
     position; a merged cell may be self-closing (`<a:tc hMerge="1"/>`), and a row whose
@@ -366,9 +378,23 @@ Source: `TableElement` (E/types.ts:651) and `TableRenderNode` (R/render-tree.ts:
   with its insets, anchor, four `a:ln*` and fill, `gridSpan`/`rowSpan`/`hMerge`/`vMerge`,
   and paragraphs from the same writer as text boxes. A table style's header and band fills
   are written as the cells' fills; `rtl` as `a:tblPr rtl="1"` (and read back).
+- Office fixture acceptance: `PowerPoint table keeps dashed borders, diagonal and gradient through save`
+  and `PowerPoint table details draw on the canvas and in SVG`. At 144 dpi the 1 pt
+  borders use 8 px dashes and 6 px gaps; the 1.5 pt diagonal spans the cell; the
+  gradient runs from #FFF3C4 at the left to #E07A1F at the right.
 - A complex table (see the rules) is a hard trigger.
 
 ### Charts, SmartArt, OLE, media, unknown objects
+
+Office chart fidelity (fixtures/slides/05-charts.pptx): charts whose scatter data,
+series markers, rings, labels or axis settings exceed the editable model use the
+existing SVG picture path. Acceptance in `packages/pptx-artboard/tests/chart.test.ts`:
+`Office scatter keeps each series x values, markers and linear trendline`,
+`Office doughnut keeps two rings and a 45 percent hole`,
+`Office pie labels keep categories, percent format and the authored separator`,
+`Office combo keeps the secondary percent axis`, and
+`Office line markers and fixed column maximum survive import`.
+Pie outside-label positioning remains separate from this fix.
 
 | pptx                                    | Engine source                                                                                             | Class                                                                                                                                                                                                                                                                                                                                                   |
 | --------------------------------------- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -1025,6 +1051,13 @@ E/../tests/ooxml-schema.test.ts:25-28. Locally, put
   Design → Themes will not recolour it.
 
 ## PowerPoint adapter additions (2026-10-10)
+
+- Imported paragraphs retain the existing PPTX layout's resolved marker (glyph, font,
+  colour, size, picture and hanging indent), including master bodyStyle levels and
+  mixed numbering schemes. Markers stay separate from editable body text and survive
+  `.glad` save. Acceptance: `PowerPoint fixture markers survive import and glad save`,
+  `PowerPoint master bodyStyle markers retain each level`, and `imported paragraph
+markers draw on the canvas and in SVG exports`.
 
 The task-specific specifications below supersede earlier unsupported classifications
 only for the implemented adapter behavior. Rendering and UI integration remain with

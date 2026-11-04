@@ -23,6 +23,7 @@ import {
   IUndoRedoService,
   LifecycleStages,
   RANGE_TYPE,
+  TextDecoration,
   VerticalAlign,
   WrapStrategy,
 } from '@univerjs/core'
@@ -4227,7 +4228,7 @@ export function inheritedWrapLookup(
 /// (no customHeight — a cached ht alone does not opt out: Excel live-probes
 /// re-fit ht="30" rows to 16pt on open), the sheet
 /// default is not user-fixed (sheetFormatPr customHeight), the cached ht is
-/// not a sub-default spacer, and at least one loaded cell wraps real text.
+/// not a sub-default spacer, and a loaded cell wraps text or needs more font height.
 /// User-fixed heights keep their stored value verbatim (#884); numeric wrap
 /// cells and no-wrap manual breaks never change the line count, so neither
 /// counts.
@@ -4290,6 +4291,8 @@ export function wrapAutoFitCells(
     if (!intervals) return false
     return intervals.some(([start, end]) => column >= start && column <= end)
   }
+  const storedHeights = new Map(rows.map((row) => [row.row, row.height]))
+  const rowStyles = new Map(rows.map((row) => [row.row, row.styleIndex]))
   const lockedHeights = new Set<number>()
   const defaultPt = defaultRowHeight ?? 15
   for (const row of rows) {
@@ -4302,11 +4305,27 @@ export function wrapAutoFitCells(
     if (cell.column < range.startColumn || cell.column > range.endColumn) continue
     if (lockedHeights.has(cell.row)) continue
     if (inMerge(cell.row, cell.column)) continue
-    const style = cell.styleIndex === undefined ? undefined : styles[cell.styleIndex]
-    const wraps = style ? style.wrapText === true : inheritedWrap(cell.row, cell.column)
-    if (!wraps) continue
+    let index = cell.styleIndex ?? rowStyles.get(cell.row)
+    for (const span of index === undefined ? columnWidths : []) {
+      if (
+        cell.column >= span.startColumn &&
+        cell.column <= span.endColumn &&
+        span.styleIndex !== undefined
+      )
+        index = span.styleIndex
+    }
+    const style = styles[index ?? 0]
+    const wraps =
+      index === undefined ? inheritedWrap(cell.row, cell.column) : style?.wrapText === true
+    const size = Math.max(style?.fontSize ?? 11, ...(cell.rich ?? []).map((run) => run.size ?? 0))
+    const pitch =
+      excelRowPitchPx(style?.fontFamily ?? 'Calibri', size, {
+        fontBoundingBoxAscent: 0,
+        fontBoundingBoxDescent: 0,
+      }) || (size * 4) / 3 + 2
+    const grows = pitch > ((storedHeights.get(cell.row) ?? defaultPt) * 4) / 3
     const value = cell.value ?? ''
-    if (typeof value !== 'string' || value === '') continue
+    if (value === '' || !(grows || (wraps && typeof value === 'string'))) continue
     let columns = qualifying.get(cell.row)
     if (!columns) qualifying.set(cell.row, (columns = []))
     columns.push(cell.column)
@@ -4700,7 +4719,7 @@ export function patchWorksheetRangeInner(
         ? displayValue
         : typeof displayValue === 'number'
           ? formatForMeasure(style?.numberFormat, displayValue)
-          : ''
+          : String(displayValue)
     const shrinks = shrinkToFitApplies(style, shrinkText, Boolean(useFormulas && cell.formula))
     const shrinkScale = shrinks
       ? shrinkScaleFor(
@@ -4723,16 +4742,19 @@ export function patchWorksheetRangeInner(
       row[cell.column - range.startColumn] = {
         // Explicit string typing: bare `v` lets Univer coerce numeric-looking
         // text ("007", phone numbers) into numbers.
-        ...(cell.rich && typeof displayValue === 'string'
+        ...((cell.rich || effectiveStyle?.vertAlign) &&
+        displayValue !== '' &&
+        (cell.rich || !(useFormulas && cell.formula && !keepsCache))
           ? {
               p: toRichTextDocument(
-                joinLines ? joinManualBreaks(displayValue) : displayValue,
+                joinLines ? joinManualBreaks(shrinkText) : shrinkText,
                 joinLines
-                  ? cell.rich.map((run) => ({ ...run, text: joinManualBreaks(run.text) }))
+                  ? cell.rich?.map((run) => ({ ...run, text: joinManualBreaks(run.text) }))
                   : cell.rich,
                 cellFontTextStyle(effectiveStyle),
                 shrinkScale,
               ),
+              ...(typeof displayValue !== 'string' ? { v: displayValue } : {}),
               // Excel joins manual breaks only visually — CHAR(10) stays in
               // the stored value; keep v raw so formulas and copies see it.
               ...(joinLines ? { v: displayValue, t: CellValueType.STRING } : {}),
@@ -4809,6 +4831,10 @@ export function patchWorksheetRangeInner(
               },
             }
           : {}),
+      }
+      if (effectiveStyle?.underlineStyle?.endsWith('Accounting')) {
+        const data = row[cell.column - range.startColumn]!
+        data.custom = { ...data.custom, accountingUnderline: effectiveStyle.underlineStyle }
       }
       // Only cells with their own xf override row/col defaults.
       if (effectiveStyle && rowColStyleKeys?.size) {
@@ -5195,7 +5221,7 @@ export function applyPivotStyling(
 /// without rPr uses the cell font).
 export function cellFontTextStyle(style: WorkbookCellStyle | undefined): IStyleData {
   if (!style) return {}
-  return {
+  const font: IStyleData = {
     ...(style.fontFamily ? { ff: escapeCssLeadingDigit(style.fontFamily) } : {}),
     ...(style.fontSize ? { fs: style.fontSize } : {}),
     ...(style.bold ? { bl: BooleanNumber.TRUE } : {}),
@@ -5204,6 +5230,13 @@ export function cellFontTextStyle(style: WorkbookCellStyle | undefined): IStyleD
     ...(style.strikethrough ? { st: { s: BooleanNumber.TRUE } } : {}),
     ...(style.fontColor ? { cl: { rgb: style.fontColor } } : {}),
   }
+  if (style.underlineStyle === 'double')
+    font.ul = { s: BooleanNumber.TRUE, t: TextDecoration.DOUBLE }
+  if (style.vertAlign) {
+    font.va =
+      style.vertAlign === 'subscript' ? BaselineOffset.SUBSCRIPT : BaselineOffset.SUPERSCRIPT
+  }
+  return font
 }
 
 /// The font subset of an already-composed Univer style — the rich-document
@@ -7012,6 +7045,21 @@ function buildHighlightCondition(
       return builder.setDuplicateValues()
     case 'uniqueValues':
       return builder.setUniqueValues()
+    case 'aboveAverage': {
+      const areas = rule.ranges
+        .map(
+          (range) =>
+            `$${columnLetter(range.startColumn)}$${range.startRow + 1}:$${columnLetter(range.endColumn)}$${range.endRow + 1}`,
+        )
+        .join(',')
+      const direction = rule.aboveAverage === false ? '<' : '>'
+      const deviation = rule.stdDev
+        ? `${rule.aboveAverage === false ? '-' : '+'}${rule.stdDev}*STDEV.P(${areas})`
+        : ''
+      return builder.whenFormulaSatisfied(
+        `=AND(ISNUMBER(${anchor}),${anchor}${direction}${rule.equalAverage ? '=' : ''}AVERAGE(${areas})${deviation})`,
+      )
+    }
     case 'top10':
       return rule.rank === undefined
         ? null
@@ -7173,7 +7221,7 @@ export function toUniverStyle(style: WorkbookCellStyle): IStyleData {
     ...(style.fontSize ? { fs: style.fontSize } : {}),
     bl: style.bold ? BooleanNumber.TRUE : BooleanNumber.FALSE,
     it: style.italic ? BooleanNumber.TRUE : BooleanNumber.FALSE,
-    ...(style.underline ? { ul: { s: BooleanNumber.TRUE } } : {}),
+    ...(style.underline ? { ul: cellFontTextStyle(style).ul! } : {}),
     ...(style.strikethrough ? { st: { s: BooleanNumber.TRUE } } : {}),
     // xf alignment is fully resolved in the file: an explicit non-wrap cell
     // must override a WRAP column/row style at compose time.

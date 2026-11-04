@@ -2,6 +2,21 @@
 // Modified by GladOffice.
 use super::*;
 
+#[test]
+fn differential_fonts_keep_baselines_and_accounting_underline_variants() {
+    for underline in ["double", "singleAccounting", "doubleAccounting"] {
+        let xml = format!(
+            r#"<dxf><font><vertAlign val="subscript"/><u val="{underline}"/></font></dxf>"#
+        );
+        let doc = Document::parse(&xml).unwrap();
+        let style = parse_dxf(doc.root_element(), &ColorContext::default());
+        let wire = serde_json::to_value(&style).unwrap();
+        assert_eq!(wire["vertAlign"], "subscript");
+        assert_eq!(wire["underlineStyle"], underline);
+        assert!(style.underline);
+    }
+}
+
 fn row_kinds(pivot_fields: &str, row_fields: &str, row_items: &str) -> String {
     let xml = format!(
         r#"<pivotTableDefinition xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" name="P" cacheId="1"><location ref="A1:D11" firstHeaderRow="1" firstDataRow="2" firstDataCol="1"/><pivotFields>{pivot_fields}</pivotFields><rowFields>{row_fields}</rowFields><rowItems>{row_items}</rowItems></pivotTableDefinition>"#
@@ -54,6 +69,46 @@ fn pivot_row_kinds_tabular_and_single_field_are_data() {
 
 fn metadata_with(body: &str, colors: &ColorContext) -> ChartMetadata {
     metadata_linked(body, colors, &mut |_| None)
+}
+
+#[test]
+fn imports_scatter_trendline_label_flags_from_excel_fixture() {
+    let bytes = include_bytes!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../../../fixtures/sheets/20-charts-line-pie-scatter.xlsx"
+    ));
+    let mut archive = ZipArchive::new(File::new(std::sync::Arc::from(bytes.as_slice()))).unwrap();
+    let xml = read_xml(&mut archive, "xl/charts/chart4.xml").unwrap();
+    for (equation, squared) in [
+        (Some("1"), Some("1")),
+        (Some("0"), Some("1")),
+        (Some("1"), Some("0")),
+        (None, None),
+    ] {
+        let mut input = xml.clone();
+        for (flag, value) in [("dispEq", equation), ("dispRSqr", squared)] {
+            input = input.replace(
+                &format!(r#"<c:{flag} val="1"/>"#),
+                &value.map(|v| format!(r#"<c:{flag} val="{v}"/>"#)).unwrap_or_default(),
+            );
+        }
+        let chart = chart_metadata(
+            &Document::parse(&input).unwrap(),
+            &ColorContext::default(),
+            &mut |_| None,
+        );
+        let series = serde_json::to_value(&chart.series[0]).unwrap();
+        assert_eq!(series["trendline"], "linear");
+        for (field, value) in [
+            ("trendlineShowEquation", equation),
+            ("trendlineShowRSquared", squared),
+        ] {
+            assert_eq!(
+                series[field],
+                value.map(|v| serde_json::json!(v == "1")).unwrap_or(serde_json::Value::Null)
+            );
+        }
+    }
 }
 
 fn metadata_linked(

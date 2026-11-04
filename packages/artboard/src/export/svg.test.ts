@@ -2,12 +2,77 @@
 // From artboard (MIT, same author as GladOffice); see NOTICE.
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest'
-import type { GroupElement, LineElement } from '../types'
+import { render, cleanup } from '@testing-library/svelte'
+import LineBody from '../components/canvas/LineBody.svelte'
+import ShapeBody from '../components/canvas/ShapeBody.svelte'
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { importPptx } from '@gladoffice/pptx-artboard'
+import type { GroupElement, LineElement, ShapeElement } from '../types'
 import { createDocument, createImage, createLine, createShape, createText } from '../utils/factory'
 import { pageToSvg, scalePath } from './svg'
 import { styleRange } from '../text/runs'
 import { parseGladOfficeFile, serializeDoc } from './gladoffice-file'
 import { connectorSvg } from '../utils/connectors'
+import { flushSync, mount, unmount } from 'svelte'
+import TextBody from '../components/canvas/TextBody.svelte'
+import type { CanvasElement, TextElement } from '../types'
+import { usage } from '../fonts/embed'
+
+it('imported paragraph markers draw on the canvas and in SVG exports', async () => {
+  const { doc } = await importPptx(
+    new Uint8Array(
+      readFileSync(
+        resolve(
+          import.meta.dirname,
+          '../../../../fixtures/slides/02-text-autofit-columns-bullets.pptx',
+        ),
+      ),
+    ),
+  )
+  const flat = (els: CanvasElement[]): TextElement[] =>
+    els.flatMap((e) => (e.type === 'group' ? flat(e.children) : e.type === 'text' ? [e] : []))
+  const boxes = flat(doc.pages[2]!.elements)
+  for (const [prefix, expected] of [
+    ['Custom character', ['➤', '✓', '–', 'o', '', '']],
+    ['Arabic with', ['1.', '2.', '(a)', '(b)', '3.', 'IV.', 'V.', '①', '②']],
+  ] as const) {
+    const el = boxes.find((e) => e.text.startsWith(prefix))!
+    const host = document.body.appendChild(document.createElement('div'))
+    const app = mount(TextBody, { target: host, props: { el } })
+    flushSync()
+    try {
+      const markers = [...host.querySelectorAll<HTMLElement>('[data-list-marker]')]
+      expect(markers.map((m) => m.textContent)).toEqual(expected)
+      if (prefix === 'Custom character') {
+        expect(markers[2]!.style.fontSize).toBe('24px')
+        expect(markers[2]!.parentElement!.style.paddingInlineStart).toBe('72px')
+        const img = markers[4]!.querySelector('img')!
+        expect(img.src).toMatch(/^data:image\/png;base64,/)
+        expect(img.height).toBe(36)
+      }
+      const one = createDocument({ width: doc.width, height: doc.height })
+      one.pages[0]!.elements = [el]
+      const svg = parse(pageToSvg(one, 0))
+      if (prefix === 'Custom character') {
+        expect(usage(one.pages).get('Courier New')?.chars.has(111)).toBe(true)
+        expect(usage(one.pages).get('Arial')?.chars.has(8211)).toBe(true)
+      }
+      for (const m of expected.filter(Boolean)) expect(svg.documentElement.textContent).toContain(m)
+      if (prefix === 'Custom character') {
+        expect(svg.querySelector('image')!.getAttribute('href')).toMatch(/^data:image\/png;base64,/)
+        expect(
+          [...svg.querySelectorAll('tspan')]
+            .find((s) => s.textContent === '–')!
+            .getAttribute('font-size'),
+        ).toBe('24')
+      }
+    } finally {
+      await unmount(app)
+      host.remove()
+    }
+  }
+})
 
 function parse(svg: string) {
   const dom = new DOMParser().parseFromString(svg, 'image/svg+xml')
@@ -609,4 +674,48 @@ describe('untrusted numbers never reach markup', () => {
     expect(markup).not.toContain('<image')
     expect(markup).toContain('stroke-width="1"')
   })
+})
+
+it('axis-aligned connectors have a nonzero SVG viewport', () => {
+  for (const [width, height] of [
+    [200, 0],
+    [0, 200],
+  ]) {
+    const el = createLine({ width, height, connector: { kind: 'straight' }, endCap: 'triangle' })
+    const { container } = render(LineBody, { el })
+    const svg = container.querySelector('svg')!
+    expect(Number(svg.getAttribute('width'))).toBeGreaterThan(0)
+    expect(Number(svg.getAttribute('height'))).toBeGreaterThan(0)
+    expect(svg.querySelector('path')!.getAttribute('d')).toBe(`M0 0L${width} ${height}`)
+    cleanup()
+  }
+})
+
+it('PowerPoint line details reach the exported SVG and canvas', async () => {
+  const { doc } = await importPptx(
+    new Uint8Array(
+      readFileSync(
+        resolve(import.meta.dirname, '../../../../fixtures/slides/03-shapes-fills-lines.pptx'),
+      ),
+    ),
+  )
+  const svg = pageToSvg(doc, 2)
+  expect(svg).toContain('stroke-dasharray="100 37.5 12.5 37.5 12.5 37.5"')
+  expect(svg).toContain('rx="12.5" ry="12.5"')
+  const lines = doc.pages[2]!.elements.filter((e): e is LineElement => e.type === 'line')
+  const { container } = render(LineBody, { el: lines[7]! })
+  expect(container.querySelector('line[stroke-dasharray]')?.getAttribute('stroke-dasharray')).toBe(
+    '100 37.5 12.5 37.5 12.5 37.5',
+  )
+  cleanup()
+  const ends = render(LineBody, { el: lines[11]! })
+  expect(ends.container.querySelector('path')!.getAttribute('d')).toBe(
+    'M7.5 12L0 4.5L-7.5 12L0 19.5Z',
+  )
+  cleanup()
+  const wave = doc.pages[4]!.elements.find((e) => e.name === 'Bezier wave') as ShapeElement
+  const drawn = render(ShapeBody, { el: wave })
+  expect(drawn.container.querySelector('path')!.getAttribute('d')!.match(/M/g)).toHaveLength(2)
+  expect(pageToSvg(doc, 4)).toContain('M0 216')
+  cleanup()
 })

@@ -794,6 +794,8 @@ export interface TextRun extends TextRunStyle {
 
 /** the properties a paragraph may set for itself (schema 3); absent = the box's */
 export interface ParagraphProps {
+  /** Resolved imported list marker, separate from editable text; positions in px. */
+  marker?: TextRun & { x: number; indent: number; image?: string; width: number; height: number }
   align?: TextAlign
   /** px */
   spaceBefore?: number
@@ -1113,6 +1115,8 @@ export interface ShapeElement extends ElementBase, Effects {
   strokeWidth: number
   /** dash pattern preset */
   strokeStyle?: 'solid' | 'dashed' | 'dotted' | 'dash-dot'
+  /** Imported PowerPoint dash lengths in stroke widths, with the source preset for saving. */
+  strokeDash?: { preset: string; values: number[] }
   /** a gradient outline (schema 3); `stroke` keeps its first stop */
   strokeGradient?: GradientFill
   /** PowerPoint's cap, join and compound types (schema 3); flat, round and single when absent */
@@ -1153,7 +1157,8 @@ export type ShapeDefaults = Partial<
   Pick<ShapeElement, 'fill' | 'stroke' | 'strokeWidth' | 'strokeStyle' | 'shadow'>
 >
 
-export type LineCap = 'none' | 'arrow' | 'triangle' | 'circle' | 'square' | 'bar'
+export type LineCap =
+  'none' | 'arrow' | 'triangle' | 'stealth' | 'diamond' | 'circle' | 'square' | 'bar'
 
 /** A connector end glued to an element: its id and connection site (`connectionSites`). */
 export interface ConnectorEnd {
@@ -1184,6 +1189,7 @@ export interface LineElement extends ElementBase {
   stroke: string
   strokeWidth: number
   strokeStyle: 'solid' | 'dashed' | 'dotted' | 'dash-dot'
+  strokeDash?: ShapeElement['strokeDash']
   /** a double or triple rule, as on shapes (schema 3) */
   strokeCompound?: StrokeCompound
   /** a drawn line, as on shapes */
@@ -1191,6 +1197,9 @@ export interface LineElement extends ElementBase {
   strokeParams?: StrokeParams
   startCap: LineCap
   endCap: LineCap
+  /** Imported arrow-end dimensions in stroke widths. */
+  startCapSize?: { length: number; width: number }
+  endCapSize?: { length: number; width: number }
 }
 
 export interface GroupElement extends ElementBase {
@@ -1205,6 +1214,7 @@ export interface GroupElement extends ElementBase {
 }
 
 export interface CellBorder {
+  strokeDash?: ShapeElement['strokeDash']
   color: string
   /** px; 0 draws no line */
   width: number
@@ -1215,14 +1225,14 @@ export interface TableCell {
   /** plain text, \n between paragraphs; always the paragraphs' text */
   text: string
   paragraphs?: TextParagraph[]
-  fill?: string
+  fill?: Fill
   verticalAlign?: 'top' | 'middle' | 'bottom'
   /** on the top-left cell of a merge */
   colSpan?: number
   rowSpan?: number
   /** a cell covered by a merge (drawn by the cell that spans it) */
   merged?: boolean
-  borders?: { top?: CellBorder; right?: CellBorder; bottom?: CellBorder; left?: CellBorder }
+  borders?: Partial<Record<'top' | 'right' | 'bottom' | 'left' | 'tlToBr', CellBorder>>
 }
 
 export interface TableRow {
@@ -1261,7 +1271,7 @@ export interface TableLook {
 
 /** Imported table formatting before editing, used to keep style inheritance on export. */
 export interface PptxTableCellSource {
-  fill?: string
+  fill?: Fill
   borders: NonNullable<TableCell['borders']>
   /** The resolved text look, without geometry. */
   text: TableTextStyle & Pick<TextElement, 'text' | 'paragraphs'>

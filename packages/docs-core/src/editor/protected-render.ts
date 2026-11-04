@@ -910,14 +910,16 @@ function drawAxes(svg: SVGElement, chart: ChartDisplay, geom: ChartGeom): void {
   const values = stacked
     ? [...sums!.pos.map(norm), ...sums!.neg.map(norm)]
     : chart.series.flatMap((s) => s.values).filter((v): v is number => v !== null)
-  // "nice" axis bounds (1/2/5×10ⁿ step, integer-friendly labels like Word/LO)
+  // Non-negative clustered columns: Word leaves 5% headroom with at most ten intervals.
   const rawMax = maxNum(values, 0)
   const rawMin = minNum(values, 0)
-  const step = niceStep((rawMax - rawMin) / 5 || 1)
+  const autoColumn = chart.kind === 'bar' && !stacked && rawMin === 0
+  const targetMax = autoColumn ? rawMax * 1.05 : rawMax
+  const step = niceStep((targetMax - rawMin) / (autoColumn ? 10 : 5) || 1)
   const min = Math.floor(rawMin / step) * step
   // Word/LO leave headroom: the top tick sits strictly above the data maximum
   // (percent axes stop at 100%)
-  let max = Math.ceil(rawMax / step) * step || step
+  let max = Math.ceil(targetMax / step) * step || step
   if (!pct && rawMax > 0 && max <= rawMax + 1e-9) max += step
   const span = max - min || 1
   const plotW = geom.width - geom.left - geom.right
@@ -1556,7 +1558,8 @@ function drawPie(svg: SVGElement, chart: ChartDisplay, geom: ChartGeom): void {
     const text = parts.join(', ')
     const labelPx = labels.fontPt !== undefined ? labels.fontPt * PT_TO_PX : 10
     // bestFit: inside the slice when the arc at the label radius fits the text, else just outside
-    const inside = sweep * r * 0.65 >= text.length * labelPx * 0.6 && !single
+    const inside =
+      labels.position !== 'outEnd' && sweep * r * 0.65 >= text.length * labelPx * 0.6 && !single
     const lr = inside ? Math.max(ri, r * 0.65) : r + 10
     svgEl(
       svg,
@@ -1697,11 +1700,19 @@ export function textboxBoxStyle(box: TextboxDisplay, opts?: { inCell?: boolean }
   const geomCss = box.pathData
     ? custGeomBackgroundCss(box.pathData, boxW, boxH, box.fill, box.borderColor)
     : box.prst
-      ? shapeBackgroundCss(box.prst, boxW, boxH, box.fill, box.borderColor, {
-          diag: box.lineDiag,
-          flipH: box.flipH,
-          flipV: box.flipV,
-        })
+      ? shapeBackgroundCss(
+          box.prst,
+          boxW,
+          boxH,
+          box.fill,
+          box.borderColor,
+          {
+            diag: box.lineDiag,
+            flipH: box.flipH,
+            flipV: box.flipV,
+          },
+          box.adjust,
+        )
       : null
   const waStyle = box.wordArtId ? WORDART_CSS[box.wordArtId] : undefined
   // picture fill (photo boxes / a:blipFill): tiles repeat at natural size,

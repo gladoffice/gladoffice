@@ -943,6 +943,7 @@ export interface HfPartInfo {
 /** One display run of footnote/endnote body text (for page-bottom rendering; editing still uses plain text) */
 export interface NoteRun {
   text: string
+  vertAlign?: 'superscript' | 'subscript'
   bold?: boolean
   italic?: boolean
   underline?: boolean
@@ -1113,6 +1114,8 @@ export interface ChartDisplay {
   explosionPct?: number
   /** data labels (c:dLbls show* flags, label text size/color, c:numFmt); absent = none */
   dataLabels?: {
+    /** c:dLblPos="outEnd"; absent = existing best-fit placement */
+    position?: 'outEnd'
     val?: boolean
     pct?: boolean
     cat?: boolean
@@ -1751,6 +1754,8 @@ export interface TextboxDisplay {
    * Absent for plain rectangular textboxes (rect = default).
    */
   prst?: string
+  /** Rounded callout preset adjustments from a:avLst. */
+  adjust?: Record<string, number>
   /**
    * a:custGeom outline as normalized SVG path channels (coords 0..1, scaled to
    * the box by the renderer), display-only. Wins over prst when present.

@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { parseChartPartXml, type ChartDisplay } from '@gladoffice/docx-engine'
-import { describe, expect, it } from 'vitest'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { parseChartPartXml, parseDocx, type ChartDisplay } from '@gladoffice/docx-engine'
+import { beforeAll, describe, expect, it } from 'vitest'
 import {
   CHART_TITLE_ROW_PX,
   chartTitleRowPx,
@@ -17,6 +19,53 @@ function draw(chart: ChartDisplay): HTMLElement {
   drawChartSvg(dom, chart)
   return dom
 }
+
+describe('Word chart fixture', () => {
+  let charts: ChartDisplay[]
+  beforeAll(async () => {
+    const parsed = await parseDocx(
+      readFileSync(join(__dirname, '../../../fixtures/docs/30-charts.docx')),
+    )
+    charts = parsed.blocks.flatMap((b) => (b.chartDisplay ? [b.chartDisplay] : []))
+  })
+
+  it('Docs opens 30-charts with every outEnd pie label outside its slice like Word', () => {
+    const chart = charts.find((c) => c.kind === 'pie')!
+    const dom = draw(chart)
+    const slices = [...dom.querySelectorAll('path')]
+    const labels = [...dom.querySelectorAll('.doc-chart-axis-label')].filter((label) =>
+      /^\d/.test(label.textContent ?? ''),
+    )
+    expect(labels).toHaveLength(5)
+    // Word's PDF puts all five values beyond the pie edge, including the large slices.
+    labels.forEach((label, i) => {
+      const path = slices[i].getAttribute('d')!.split(' ')
+      const cx = Number(path[1])
+      const cy = Number(path[2])
+      const radius = Number(path[7])
+      const x = Number(label.getAttribute('x'))
+      const y = Number(label.getAttribute('y'))
+      expect(Math.hypot(x - cx, y - cy)).toBeGreaterThan(radius)
+    })
+  })
+
+  it("Docs opens 30-charts with Word's automatic 0 to 70 column axis", () => {
+    const chart = charts.find((c) => c.kind === 'bar')!
+    expect(Math.max(...chart.series.flatMap((s) => s.values).filter((v) => v !== null))).toBe(58.2)
+    const dom = draw(chart)
+    const ticks = [...dom.querySelectorAll('.doc-chart-axis-label[text-anchor="end"]')]
+      .map((label) => label.textContent)
+      .filter((text) => /^\d+$/.test(text ?? ''))
+    expect(ticks).toEqual(['0', '10', '20', '30', '40', '50', '60', '70'])
+    const gridY = [...dom.querySelectorAll('.doc-chart-grid')].map((line) =>
+      Number(line.getAttribute('y1')),
+    )
+    const tallestBar = Math.max(
+      ...[...dom.querySelectorAll('rect')].map((rect) => Number(rect.getAttribute('height'))),
+    )
+    expect(tallestBar / (gridY[0] - gridY.at(-1)!)).toBeCloseTo(58.2 / 70)
+  })
+})
 
 describe('chart svg drawing', () => {
   it('skips scatter points with a null cached x and keeps labels on their own points', () => {

@@ -147,7 +147,7 @@ export function measureTextLines(el: TextElement): TextLine[] {
       }
     })
     const rows = groupGlyphs(glyphs, el.fontSize)
-    return rows.map((row) => ({
+    const lines: TextLine[] = rows.map((row) => ({
       y: row.baseline - origin.top,
       segments: row.segs
         .map((s) => ({
@@ -157,6 +157,14 @@ export function measureTextLines(el: TextElement): TextLine[] {
         }))
         .filter((s) => s.text),
     }))
+    for (const img of box.querySelectorAll<HTMLImageElement>('[data-list-marker] img')) {
+      const { left, bottom, width, height } = img.getBoundingClientRect()
+      lines.push({
+        y: bottom - origin.top,
+        segments: [{ x: left - origin.left, text: '', image: img.src, width, height }],
+      })
+    }
+    return lines
   } finally {
     void unmount(app)
     host.remove()

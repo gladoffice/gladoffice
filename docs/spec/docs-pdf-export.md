@@ -20,6 +20,16 @@ export waits or renders cancels it.
   orientations keep them in one file. Margins, columns, headers and footers (with
   their page numbers and first/even variants), notes, tables, images, shapes,
   watermarks and borders appear as laid out in the preview.
+- Every sheet paints the document's page colour, including `w:background` in an
+  opened DOCX, in both the preview and the PDF copy. Text-relative page borders
+  measure `w:space` in points (at most 31) to the border's inner edge. A header
+  above the body extends the bordered text area to the header distance.
+  In `21-page-borders-watermark.docx`, Word paints both pages `#FBF8EF`; section 2's
+  outer border edges are approximately 25.56 pt from the top, 67.10 pt from the
+  left, 66.98 pt from the right, and 62.06 pt from the bottom (the existing CSS
+  line-style approximation may differ by 0.3 pt).
+  Other known limits: asymmetric thick/thin strokes use CSS `double`; the continuous
+  editor canvas still uses the first section's border overlay for all pages.
 - Blank sheets inserted for odd/even section parity count toward pagination but have
   no header or footer, including images; an ordinary empty page keeps its strips.
   Acceptance: `Docs parity blanks omit headers and footers while preserving ten pages`.
@@ -167,6 +177,12 @@ Unit (`apps/docs/tests/docs-pdf-export.test.ts`, `apps/docs/tests/document-comma
 - `a piecewise brace opens with a stretchy { and has no closing delimiter`
 - `Docs browser PDF export renders preview pages in one pass and opens the preview first`
 - `Docs File menu offers Export PDF and Export Pages as Images when the host can`
+
+Unit (`apps/docs/tests/svelte-pagination-preview.test.ts`, `apps/docs/tests/pagination-gaps.test.ts`):
+
+- `Docs preview and PDF copies paint the Word fixture page colour on every page`
+- `Docs preview and PDF copies place the Word fixture text-relative border outside the header and body`
+- `text-relative page border spacing is capped at 31 points`
 
 Unit (`packages/pdf-text/tests/page-dom.test.ts`):
 

@@ -1,6 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { describe, expect, it } from 'vitest'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { buildDocx } from '../../../packages/docx-engine/tests/helpers/build-docx'
+import { Editor } from '@tiptap/core'
+import { parseDocx } from '@gladoffice/docx-engine'
+import { blocksToPmDoc } from '@gladoffice/docs-core/editor/convert'
+import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import {
   shapeBackgroundImage,
   shapePaths,
@@ -80,4 +87,75 @@ describe('textboxBoxStyle geometry padding', () => {
     const style = textboxBoxStyle({ paras: [] })
     expect(style).toContain('padding:4.8px 9.6px 4.8px 9.6px')
   })
+})
+
+async function openCallout(adjustments?: string) {
+  let doc = await parseDocx(
+    new Uint8Array(
+      readFileSync(join(__dirname, '../../../fixtures/docs/08-textboxes-shapes.docx')),
+    ),
+  )
+  if (adjustments) {
+    const { documentXml, bodyContentStart, bodyContentEnd } = doc.internal
+    doc = await parseDocx(
+      await buildDocx({
+        bodyXml: documentXml
+          .slice(bodyContentStart, bodyContentEnd)
+          .replace(
+            /(<a:prstGeom prst="wedgeRoundRectCallout">)[\s\S]*?<\/a:prstGeom>/,
+            `$1<a:avLst>${adjustments}</a:avLst></a:prstGeom>`,
+          ),
+      }),
+    )
+  }
+  const editor = new Editor({
+    element: document.createElement('div'),
+    extensions: editorExtensions,
+  })
+  editor.commands.setContent(blocksToPmDoc(doc.blocks) as never)
+  const box = [...editor.view.dom.querySelectorAll<HTMLElement>('.doc-textbox')].find((el) =>
+    el.textContent?.includes('Callout pointing at the text'),
+  )!
+  return { editor, box }
+}
+
+it("opening the textboxes fixture renders Word's rounded callout pointer outside the text box", async () => {
+  const { editor, box } = await openCallout()
+  try {
+    // Word: body 158.4 × 64.8 pt; tip (46.2, 72.9), base x 26.4..66 pt.
+    expect(box.style.borderImageSource).toBeTruthy()
+    const svg = decodeURIComponent(box.style.borderImageSource)
+    expect(svg).toContain('viewBox="-1 -1 213 98.75"')
+    expect(svg).toContain('L 87.92 86 L 61.54 96.75 L 35.17 86')
+    expect(svg.match(/M /g) ?? []).toHaveLength(1)
+    expect(box.style.borderImageSlice).toBe('0 fill')
+    expect(box.style.borderImageOutset).toBe('1px 1px 11.75px 1px')
+    expect(box.style.width).toBe('211px')
+    expect(box.style.height).toBe('86px')
+  } finally {
+    editor.destroy()
+  }
+})
+
+it('rounded callout adjustments place the pointer on every facing edge', async () => {
+  for (const [x, y, point] of [
+    [-100000, 0, 'L -105.5 43'],
+    [100000, 0, 'L 316.5 43'],
+    [0, -100000, 'L 105.5 -43'],
+    [0, 100000, 'L 105.5 129'],
+  ] as const) {
+    const { editor, box } = await openCallout(
+      `<a:gd name="adj1" fmla="val ${x}"/><a:gd name="adj2" fmla="val ${y}"/>` +
+        '<a:gd name="adj3" fmla="val 25000"/>',
+    )
+    try {
+      expect(box.style.borderImageSource).toBeTruthy()
+      const svg = decodeURIComponent(box.style.borderImageSource)
+      expect(svg).toContain(point)
+      expect(svg).toContain('M 0 21.5 C')
+      expect(svg.match(/M /g) ?? []).toHaveLength(1)
+    } finally {
+      editor.destroy()
+    }
+  }
 })

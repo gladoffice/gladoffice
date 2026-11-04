@@ -62,6 +62,11 @@ Word 2024 (16.0.17932, Windows, PDF export, 2026-11-03) against GladOffice Docs 
 Export PDF, main at cffe502f01) and LibreOffice 26.2. Every file opens in Word without a
 repair prompt. Page counts match Word except 31.
 
+Pagination corpus `simple.docx` and `fixture-simple.docx`: absent default run properties
+use Aptos / DengXian at 12 pt (measured from Word's PDF, correcting the review's
+approximate 11 pt). Saving preserves absent defaults instead of inserting empty
+`rPrDefault` / `docDefaults`; existing font fallback chains supply both faces.
+
 Word agrees with GladOffice (LibreOffice differs):
 
 - `09-sections-orientation.docx`: the title page is centred vertically.
@@ -79,11 +84,16 @@ Word agrees with LibreOffice (GladOffice is wrong):
 - `07-images-floating.docx`: tight wrap round the logo wraps the first line like a square.
 - `08-textboxes-shapes.docx`: the rounded callout has its pointer; the VML text box is
   taller, the next paragraph does not overlap it.
+- `10-columns.docx`: fixed: separator rules, balanced column starts, unequal widths
+  and the manual sidebar break follow Word (fixture unit tests; PDF export not rerun).
+- `08-textboxes-shapes.docx`: the rounded callout pointer now matches Word; the VML text
+  box is still too short and the next paragraph overlaps it (not fixed).
 - `10-columns.docx`: separator lines are drawn; the columns break as in LibreOffice.
 - `15-hyperlinks-bookmarks.docx`: the PAGEREF without a cached result shows 2.
 - `19-tabs-leaders.docx`: the bar tab draws its vertical line (LibreOffice does not either).
-- `21-page-borders-watermark.docx`: both pages have the cream page colour; section 2's
-  orange thick-thin border sits about half an inch outside the text.
+- `21-page-borders-watermark.docx`: fixed 2026-11-04: both preview/PDF sheets keep the
+  cream page colour; section 2's border matches Word's measured outer edges within
+  0.3 pt, including the header. Asymmetric strokes remain a CSS double approximation.
 - `24-chinese-official-document.docx`: 13 body lines on page 1, as in LibreOffice; GladOffice
   fits fewer. The attachment (fujian) line is spread over the grid.
 - `25-rtl-arabic-hebrew.docx`: `arabicAbjad` shows أ. ب. ج.
@@ -91,7 +101,7 @@ Word agrees with LibreOffice (GladOffice is wrong):
   on pages 1-4, "12 Outlook" on page 38); GladOffice prints the cached "Contents" on every
   page. 38 pages in all three.
 - `29-content-controls-forms.docx`: the FORMDROPDOWN shows "Engineering".
-- `30-charts.docx`: pie labels outside the slices; bar axis maximum 70.
+- `30-charts.docx`: outside pie labels and column axis maximum 70 now match Word in fixture unit tests (PDF export not rerun); pie label number formatting still differs.
 - `31-newsletter-layout.docx`: 2 pages; the floating picture has no text beside it and the
   footer box goes to page 2 (LibreOffice: 1 page, also wrong).
 
@@ -106,6 +116,14 @@ Word differs from both:
   it prints (Figure 1 on page 1); GladOffice prints the cached values.
 - `32-page-numbering.docx`: the blank pages added by odd-page breaks have no header or
   footer; GladOffice prints a page number on them.
+
+Pagination corpus list-indent corrections:
+
+- `16-numbered-list.docx`: `numId=0` cancels the style's 720-twip left indent;
+  GladOffice now places the unnumbered text at the margin, as Word and LibreOffice do.
+- `kitchen-sink.docx` (Word's repaired copy): levels without `w:ind` put the marker
+  at the margin and text at the next 720-twip default tab; GladOffice now uses Word's
+  geometry. Other differences remain in the Office comparison report.
 
 ## Licence
 

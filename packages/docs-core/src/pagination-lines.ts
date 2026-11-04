@@ -514,6 +514,12 @@ export function fillLineBoxes(
     // the ANSI table after a 3-col region). A block on a
     // section's FIRST page likewise has only the titlePg capacity.
     const capH = capWindows.capAt(block.top, contentH)
+    // A continuous close may cut anywhere in this section, including inside
+    // paragraphs that the provisional whole-block balance never crosses.
+    const si = block.section ?? 0
+    const closing = geoms[si + 1]
+    const balances =
+      (geomOf(si)?.cols ?? 1) > 1 && closing && !closing.forceBreak && !closing.colBreakStart
     // a block already carrying the renderer-baked oversize clip measures at the
     // clipped (fitting) height, so it must bypass the fit gates to re-qualify —
     // otherwise the flag drops, the clip clears, and the layout oscillates
@@ -523,6 +529,7 @@ export function fillLineBoxes(
       block.height <= capH &&
       !crossing &&
       !atPageTop &&
+      !balances &&
       // a mid-paragraph page break splits the block at a line boundary
       !block.innerBreaks?.length &&
       // chain anchors always need line/row data: the chain only keeps with the

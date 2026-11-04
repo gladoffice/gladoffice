@@ -45,8 +45,20 @@ explicit `source` editor element; its print sheet receives `previewRoot` and
 so the current App and ribbon need no wiring changes. Preview-specific rules also
 match the inert print-sheet clone without matching another editor's pages.
 
+Footnote runs retain direct superscript formatting, including literal numbers
+without a self-reference mark. Paragraphs use their resolved style/docDefaults
+spacing (corpus 06: 8 pt after and 1.15 lines) in both DOM measurement and display.
+The default footnote separator uses black document ink. Splitting a note from its
+reference onto a continuation page is not supported; corpus 06 page 1 therefore
+does not yet match Word's body through paragraph 13 with only notes 1–12.
+
 ## Acceptance tests
 
+- `renders corpus 06 literal footnote numbers as superscript`
+- `measures and renders inherited footnote paragraph spacing`
+- `passes inherited corpus footnote spacing from the opened document to page notes`
+- `Docs preview renders inherited footnote spacing and superscript runs`
+- `footnote separators use Word's default black ink`
 - `Docs Svelte print fits source pages and validates all current and custom ranges`
 - `Docs Svelte print keeps cancelled drafts and cleans successful and failed jobs`
 - `Docs Svelte print scopes pages and releases pending jobs on disposal`

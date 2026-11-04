@@ -2568,6 +2568,13 @@ function extractTextboxes(
       }
       const prst = prstOf
       if (prst && prst !== 'rect') box.prst = prst
+      if (prst === 'wedgeRoundRectCallout') {
+        const avLst = findChild(findChild(spPr, 'a:prstGeom') ?? {}, 'a:avLst')
+        for (const gd of childrenOf(avLst ?? {})) {
+          const { name, fmla } = attrsOf(gd)
+          if (name && fmla?.startsWith('val ')) (box.adjust ??= {})[name] = Number(fmla.slice(4))
+        }
+      }
       const xfrm = findChild(spPr, 'a:xfrm')
       if (custGeomNode) {
         const extAttrs = attrsOf(findChild(xfrm ?? {}, 'a:ext') ?? {})
@@ -3492,6 +3499,13 @@ function extractParaFormat(
   styleBidi?: boolean,
 ): ParaFormat | undefined {
   const format: ParaFormat = {}
+  // Word's explicit numbering removal also cancels inherited list indents.
+  // Direct w:ind attributes below still override these zero defaults.
+  const numPr = findChild(pPr, 'w:numPr')
+  if (numPr && attrsOf(findChild(numPr, 'w:numId') ?? {})['w:val'] === '0') {
+    format.indentLeft = 0
+    format.indentFirstLine = 0
+  }
   const bidiOwn = onOffOf(pPr, 'w:bidi')
   if (bidiOwn) format.bidi = true
   const jc = attrsOf(findChild(pPr, 'w:jc') ?? {})['w:val']

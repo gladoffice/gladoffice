@@ -861,6 +861,7 @@
       delSectBreaks={vm.delSectBreaks}
       hfParts={vm.doc.parsed.hfParts ?? {}}
       styles={vm.doc.parsed.styles}
+      pageColor={vm.pageColor}
       colMode={vm.viewMode === 'print' ? vm.colMode : 'none'}
       hf={{
         header: vm.hfPhantom

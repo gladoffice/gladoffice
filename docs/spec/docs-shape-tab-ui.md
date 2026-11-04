@@ -100,3 +100,17 @@ The extracted glyph paths come from the existing Apache-2.0 Docs icons module;
 alignment glyphs already migrated for Picture Format are reused. New tests and the
 adapter are GladOffice Apache-2.0; extracted actions retain Apache-2.0. The integration owner records the global
 progress and asset provenance entries after merging this independent block.
+
+## Rounded callout pointer
+
+`wedgeRoundRectCallout` follows ECMA-376 presetShapeDefinitions: `adj1` and
+`adj2` place the tip relative to the centre in fractions of width and height;
+`adj3` sets the radius as a fraction of the shorter side. Empty `avLst` uses
+-20833, 62500 and 16667. The pointer joins the facing edge as one closed outline
+with no stroke across its base and remains visible outside the clipped text box.
+Word's `08-textboxes-shapes.pdf` has a 158.4 × 64.8 pt body, a tip 46.2 pt
+from the left and 8.1 pt below the body, and a bottom-edge base from 26.4 to
+66 pt. The VML text box height and following paragraph overlap are out of scope.
+
+- `opening the textboxes fixture renders Word's rounded callout pointer outside the text box`
+- `rounded callout adjustments place the pointer on every facing edge`

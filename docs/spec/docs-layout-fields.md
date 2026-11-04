@@ -2,9 +2,33 @@
 
 # Docs line boxes and layout-time fields
 
-Two places where the Docs canvas must follow Word's layout rather than the browser's
+The Docs canvas must follow Word's layout rather than the browser's
 or the file's cached values (Word 2024 on Windows, PDF export, owner check 2026-11-03;
 `fixtures/docs/README.md` → Checked in Word).
+
+## Absent default run properties
+
+With styles.xml present but no default run properties (`w:docDefaults/w:rPrDefault/w:rPr`),
+Word uses Aptos / DengXian at 12 pt. The Office `corpus-simple.pdf` and
+`corpus-fixture-simple.pdf` embed those faces; `pdftotext -bbox` measures the four
+body glyphs at 48 pt wide, and `pdftohtml -xml -zoom 1` reports 12 pt (the review's
+11 pt was approximate). Existing font fallback chains provide both faces.
+Explicit run, character-style and paragraph-style sizes still override this
+display default. A present, empty `w:rPr` retains the existing 10 pt fallback.
+Saving an empty font patch must not create empty default run properties or an
+empty docDefaults; existing defaults remain unchanged without a font edit.
+
+Acceptance:
+
+- `an empty font patch preserves absent defaults in simple.docx` (docx-engine)
+- `an empty font patch preserves absent defaults in fixture-simple.docx`
+- `clearing absent font slots does not create default run properties`
+- `an empty font patch preserves existing default properties`
+- `renders simple.docx with Word's 12pt absent-run defaults` (Docs)
+- `renders fixture-simple.docx with Word's 12pt absent-run defaults`
+- `explicit sizes override absent-run defaults at every level`
+- `present empty run defaults keep the 10pt fallback`
+- `absent run properties use Word defaults without changing paragraph defaults`
 
 ## East Asian line boxes
 

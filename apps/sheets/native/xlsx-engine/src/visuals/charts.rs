@@ -765,6 +765,12 @@ pub(crate) fn parse_chart_series(
         .find(|node| node.has_tag_name("trendlineType"))
         .and_then(|node| node.attribute("val"))
         .map(ToOwned::to_owned);
+    let trendline_flag = |name| {
+        direct_child(series, "trendline")
+            .and_then(|node| direct_child(node, name))
+            .and_then(|node| node.attribute("val"))
+            .map(|value| value == "1" || value == "true")
+    };
     let explosion_pct = direct_child(series, "explosion")
         .and_then(|node| node.attribute("val"))
         .and_then(|value| value.parse::<u32>().ok());
@@ -834,6 +840,8 @@ pub(crate) fn parse_chart_series(
         category_format,
         color,
         trendline,
+        trendline_show_equation: trendline_flag("dispEq"),
+        trendline_show_r_squared: trendline_flag("dispRSqr"),
         values_ref,
         categories_ref,
         point_colors: (!point_colors.is_empty()).then_some(point_colors),

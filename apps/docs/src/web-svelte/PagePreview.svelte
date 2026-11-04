@@ -15,6 +15,7 @@
     pageNumbers,
     sectionBidi,
     sectionColGeom,
+    columnSeparatorStyles,
     sectionFirstPages,
     sectionVertical,
     sectionPageBox,
@@ -23,20 +24,14 @@
     type PageSlice,
   } from '@gladoffice/docs-core/pagination'
   import { pageMargins } from '@gladoffice/docs-core/page-margins'
-  import {
-    cssFontFamily,
-    hfHeaderGeom,
-    FOOTNOTE_SEPARATOR_H,
-  } from '@gladoffice/docs-core/line-metrics'
+  import { hfHeaderGeom, FOOTNOTE_SEPARATOR_H } from '@gladoffice/docs-core/line-metrics'
   import { syncPreviewLineNumbers } from '@gladoffice/docs-core/editor/line-numbers'
 
   import {
     pageBorderArtStripStyle,
     pageBorderStyleOf,
   } from '@gladoffice/docs-core/editor/pagination-gaps'
-  import { textColorValue } from '@gladoffice/docs-core/editor/text-color'
-  import { textOutlineCssValue } from '@gladoffice/docs-core/editor/text-outline'
-  import { noteMarkText } from '@gladoffice/docs-core/note-format'
+  import { appendNoteRuns } from '../renderer/note-dom'
   import {
     hfFloatPagePos,
     hfImageHangsOnPara,
@@ -82,6 +77,7 @@
     colMode,
     hf,
     watermark,
+    pageColor,
     watermarkDirty,
     watermarkPicture,
     blockMetaOf,
@@ -268,32 +264,13 @@
       ...(n.fontFamily ? { fontFamily: n.fontFamily } : {}),
     })}
   >
-    {#if separator}<div class="pv-endnote-separator"></div>{/if}{#if !n.noRefMark}<sup
-        >{noteMarkText(kind, n.no)}</sup
-      >{/if}{#if n.richParas}{#each n.richParas as para, pi}
-        <span
-          >{#if pi > 0}<br />{/if}{#each para as run}
-            <span
-              style={previewStyle({
-                fontWeight: run.bold ? 600 : undefined,
-                fontStyle: run.italic ? 'italic' : undefined,
-                textDecoration:
-                  [run.underline && 'underline', run.strike && 'line-through']
-                    .filter(Boolean)
-                    .join(' ') || undefined,
-                color: run.color ? textColorValue(run.color) : undefined,
-                fontSize: run.sizeHalfPoints ? `${run.sizeHalfPoints / 2}pt` : undefined,
-                fontFamily: run.fontAscii ? cssFontFamily(run.fontAscii) : undefined,
-                WebkitTextStroke: run.textOutline
-                  ? textOutlineCssValue(run.textOutline)
-                  : undefined,
-                textTransform: run.caps === 'all' ? 'uppercase' : undefined,
-                fontVariantCaps: run.caps === 'small' ? 'small-caps' : undefined,
-              })}>{run.text}</span
-            >
-          {/each}</span
-        >
-      {/each}{:else}{n.text}{/if}
+    {#if separator}<div class="pv-endnote-separator"></div>{/if}
+    <div
+      {@attach (el) => {
+        appendNoteRuns(el, n, kind)
+        return () => el.replaceChildren()
+      }}
+    ></div>
   </div>
 {/snippet}
 
@@ -373,7 +350,13 @@
         nums[i],
         secs[Math.min(slice.section, secs.length - 1)]?.pageNumberFmt,
       )}
-      {@const pageBorder = pageBorderStyleOf(s)}
+      {@const pageBorder = pageBorderStyleOf({
+        ...s,
+        marginTop:
+          parts.header || parts.headerImages?.length
+            ? Math.min(s.marginTop, s.headerDist ?? 720)
+            : s.marginTop,
+      })}
       {@const firstOfSection = i === 0 || slices[i - 1].section !== slice.section}
       {@const drawPageBorder =
         pageBorder &&
@@ -395,6 +378,7 @@
         style={previewStyle({
           width: pageW,
           height: pageH,
+          backgroundColor: pageColor ? `#${pageColor}` : undefined,
           '--pv-page-h': `${pageH}px`,
           '--page-w': `${pageW}px`,
           '--page-h': `${pageH}px`,
@@ -414,6 +398,9 @@
             ...(markupOn ? markupTransform : {}),
           })}
         >
+          {#each columnSeparatorStyles(slice, secs, mTop) as rule}
+            <div class="doc-column-separator" aria-hidden="true" style={rule}></div>
+          {/each}
           {#if !slice.parityBlank && watermark && watermarkDirty}<div
               class="page-watermark"
               aria-hidden="true"

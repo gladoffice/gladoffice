@@ -37,7 +37,9 @@
   const editing = $derived(!sheen && bridge?.editingTextId === el.id)
   /** the box as it draws: a shrinking box at its scale (the editor shows nominal sizes) */
   const view = $derived(editing ? el : fitted(el))
-  const list = $derived(el.listStyle && el.listStyle !== 'none' ? el.listStyle : null)
+  const list = $derived(
+    el.paragraphs?.some((p) => p.marker) || (el.listStyle && el.listStyle !== 'none'),
+  )
   /** WordArt warp: the text along its path (docs/spec/editors.md, WordArt) */
   const warp = $derived(!editing && el.warp ? warpPath(view) : null)
   /** an envelope warp: each glyph stretched between the preset's lines */
@@ -77,7 +79,8 @@
         line,
         runs: p.runs,
         para: paragraphCss(p) || undefined,
-        marker: blank ? '' : listMarker(view, n),
+        marker: blank ? '' : (p.marker?.text ?? listMarker(view, n)),
+        ownMarker: p.marker,
       }
     })
   })
@@ -451,13 +454,26 @@
   </svg>
 {:else if list}
   <div bind:this={node} style={boxCss}>
-    {#each rows as row, i (i)}<div data-para-index={own(i)} style={row.para} style:display="flex">
+    {#each rows as row, i (i)}<div
+        data-para-index={own(i)}
+        style={row.para}
+        style:display="flex"
+        style:align-items={row.ownMarker ? 'baseline' : undefined}
+      >
         <span
           data-list-marker
-          style:width={LIST_INDENT}
+          style:width={row.ownMarker ? `${row.ownMarker.indent - row.ownMarker.x}px` : LIST_INDENT}
           style:flex-shrink="0"
           style:text-align="left"
-          style={markerCss(view) || undefined}>{row.marker}</span
+          style:line-height={row.ownMarker ? '0' : undefined}
+          data-run={row.ownMarker ? own(runData(row.ownMarker)) : undefined}
+          style={row.ownMarker ? runCss(view, row.ownMarker) : markerCss(view) || undefined}
+          >{#if row.ownMarker?.image}<img
+              src={row.ownMarker.image}
+              alt=""
+              width={row.ownMarker.width}
+              height={row.ownMarker.height}
+            />{:else}{row.marker}{/if}</span
         ><span style:flex="1" style:min-width="0"
           >{#if paragraphs && row.line}{#each row.runs as run, j (j)}{#if run.text}<span
                   data-run={own(runData(run))}

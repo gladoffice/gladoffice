@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /**
  * Preset geometry → draw points (local px, relative to the element box top-left).
  *
@@ -1389,21 +1391,37 @@ export function presetPath(
       return { path: b.d() }
     }
     case 'wedgeRoundRectCallout': {
-      const r = ss * frac('adj3', 16667)
-      const tipX = cx + w * adjRaw(adjust, 'adj1', -20833)
-      const tipY = cy + h * adjRaw(adjust, 'adj2', 62500)
-      const b = new PathB()
-      b.M(r, 0)
+      // ECMA-376: choose the facing edge by the aspect-normalized tip offset.
+      // The base occupies 2/12..5/12 or 7/12..10/12 of that edge.
+      const dx = (w * (adjust?.adj1 ?? -20833)) / 100000
+      const dy = (h * (adjust?.adj2 ?? 62500)) / 100000
+      const tipX = cx + dx
+      const tipY = cy + dy
+      const vertical = Math.abs(dy) > Math.abs((dx * h) / w)
+      const x1 = (w * (dx > 0 ? 7 : 2)) / 12
+      const x2 = (w * (dx > 0 ? 10 : 5)) / 12
+      const y1 = (h * (dy > 0 ? 7 : 2)) / 12
+      const y2 = (h * (dy > 0 ? 10 : 5)) / 12
+      const r = (ss * (adjust?.adj3 ?? 16667)) / 100000
+      const b = new PathB().M(0, r).arc(r, r, r, r, 180, 90)
+      b.L(x1, 0)
+      if (vertical && dy <= 0) b.L(tipX, tipY)
+      b.L(x2, 0)
         .L(w - r, 0)
         .arc(w - r, r, r, r, 270, 90)
+        .L(w, y1)
+      if (!vertical && dx > 0) b.L(tipX, tipY)
+      b.L(w, y2)
         .L(w, h - r)
-      b.arc(w - r, h - r, r, r, 0, 90)
+        .arc(w - r, h - r, r, r, 0, 90)
+        .L(x2, h)
+      if (vertical && dy > 0) b.L(tipX, tipY)
+      b.L(x1, h)
         .L(r, h)
         .arc(r, h - r, r, r, 90, 90)
-        .L(0, r)
-      b.arc(r, r, r, r, 180, 90).Z()
-      appendWedgeTail(b, w, h, tipX, tipY)
-      return { path: b.d() }
+        .L(0, y2)
+      if (!vertical && dx <= 0) b.L(tipX, tipY)
+      return { path: b.L(0, y1).Z().d() }
     }
     case 'wedgeEllipseCallout': {
       const tipX = cx + w * adjRaw(adjust, 'adj1', -20833)
@@ -1557,28 +1575,5 @@ export function presetPath(
     }
     default:
       return null
-  }
-}
-
-/** Appends a callout tail triangle to an existing path (same positioning rules as wedgeCalloutPolygon). */
-function appendWedgeTail(b: PathB, w: number, h: number, tipX: number, tipY: number) {
-  const g = Math.min(w, h) * 0.1
-  const clamp = (v: number, lo: number, hi: number) => Math.min(Math.max(v, lo), hi)
-  const nx = (tipX - w / 2) / w
-  const ny = (tipY - h / 2) / h
-  if (Math.abs(ny) >= Math.abs(nx)) {
-    const bx = clamp(tipX, 2 * g, w - 2 * g)
-    const ey = ny >= 0 ? h : 0
-    b.M(bx - g, ey)
-      .L(tipX, tipY)
-      .L(bx + g, ey)
-      .Z()
-  } else {
-    const by = clamp(tipY, 2 * g, h - 2 * g)
-    const ex = nx >= 0 ? w : 0
-    b.M(ex, by - g)
-      .L(tipX, tipY)
-      .L(ex, by + g)
-      .Z()
   }
 }

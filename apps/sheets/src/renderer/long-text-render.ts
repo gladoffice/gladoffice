@@ -365,6 +365,31 @@ export function installLongTextRender(): void {
       renderFontCtx.fontCache = cache
     }
   }
+  for (const method of ['_renderText', '_renderDocuments']) {
+    const render = fontProto[method]
+    fontProto[method] = function (ctx: any, row: number, col: number, box: any, overflow: unknown) {
+      const cache = box.fontCache
+      const kind = cache?.cellData?.custom?.accountingUnderline
+      if (!kind || !cache.style?.ul?.s) return render.call(this, ctx, row, col, box, overflow)
+      box.fontCache = { ...cache, style: { ...cache.style, ul: undefined } }
+      try {
+        render.call(this, ctx, row, col, box, overflow)
+      } finally {
+        box.fontCache = cache
+      }
+      ctx.save()
+      ctx.strokeStyle = cache.style.cl?.rgb ?? '#000000'
+      ctx.lineWidth = 1
+      ctx.beginPath()
+      for (const offset of kind === 'doubleAccounting' ? [5, 3] : [3]) {
+        const y = box.endY - box.startY - offset
+        ctx.moveTo(2, y)
+        ctx.lineTo(box.endX - box.startX - 2, y)
+      }
+      ctx.stroke()
+      ctx.restore()
+    }
+  }
 }
 
 /**

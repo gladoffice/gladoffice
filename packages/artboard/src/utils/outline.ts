@@ -3,7 +3,10 @@ import type { ShapeElement } from '../types'
 
 /** A shape's outline as SVG draws it (docs/spec/editors.md, Shape outline). */
 
-export function strokeDash(el: Pick<ShapeElement, 'strokeStyle'>): string | undefined {
+export function strokeDash(
+  el: Pick<ShapeElement, 'strokeStyle' | 'strokeDash' | 'strokeWidth'>,
+): string | undefined {
+  if (el.strokeDash) return el.strokeDash.values.map((v) => v * el.strokeWidth).join(' ')
   return el.strokeStyle === 'dashed'
     ? '8 6'
     : el.strokeStyle === 'dotted'

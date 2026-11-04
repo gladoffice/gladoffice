@@ -83,20 +83,23 @@ values.
 - `15-cf-formula-rules.xlsx`: Excel bands the even rows and highlights 'High' on rows 8,
   9 and 14, as GladOffice does; LibreOffice highlights row 9 only.
 - `02-fonts-fills-borders.xlsx`: Excel grows the rows with larger fonts, draws whole-cell
-  superscript/subscript, double and accounting underlines. GladOffice does not.
+  superscript/subscript, double and accounting underlines. GladOffice now does too.
 - `03-alignment-wrap-rotation.xlsx`: Excel repeats 'fill' text, wraps 'justify' and spreads
   'distributed'. GladOffice now repeats fill and wraps/justifies justify; distributed
   remains unsupported (out of scope, owner decision 2026-11-04).
 - `10-text-date-functions.xlsx`: Excel's YEARFRAC is 0.7562; GladOffice 0.7578.
-- `13-cf-cell-rules.xlsx`: Excel applies both aboveAverage rules; GladOffice none.
+- `13-cf-cell-rules.xlsx`: Excel applies both aboveAverage rules; fixed in GladOffice
+  2026-11-04 (matching highlighted rows covered by unit tests).
 - `16-data-validation.xlsx`: Excel lets the A6 note overflow into B6; GladOffice now
   does too (empty list-validation cells no longer block overflow, 2026-11-04).
-- `19-charts-column-bar.xlsx`: Excel draws the highlighted December bar red; GladOffice blue.
+- `19-charts-column-bar.xlsx`: Excel draws the highlighted December bar red; fixed in
+  GladOffice 2026-11-04 (real workbook import and SVG fill covered by unit tests).
 - `20-charts-line-pie-scatter.xlsx`: Excel smooths the Online line and draws the scatter
-  trendline with equation and R²; GladOffice does neither (markers are now drawn).
+  trendline with equation and R²; fixed in GladOffice 2026-11-04 (native import and
+  SVG unit tests; equation `y = 0.7266x + 4.0516`, `R² = 0.9351`).
 - `21-charts-combo-chartsheet.xlsx`: Excel prints the chartsheet as a page of its own.
 - `22-images-shapes.xlsx`: Excel draws the connector's arrowhead; GladOffice does not.
-- `27-cjk-rtl.xlsx`: Excel shows 12345 in Chinese financial numerals ([DBNum2]) and grows the title row.
+- `27-cjk-rtl.xlsx`: GladOffice now grows the title row like Excel; [DBNum2] financial numerals still differ.
 - `30-date-system-1904.xlsx`: Excel gives DATE(2026,11,3) = 44867, durations -1:00,
   -1:15, -1:30 and 0:00; GladOffice 46329 and ########.
 - `06-views-freeze-split.xlsx`, `14-cf-scales-bars-icons.xlsx`,

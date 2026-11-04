@@ -40,6 +40,10 @@ pub struct CellStyle {
     pub bold: bool,
     pub italic: bool,
     pub underline: bool,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub underline_style: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub vert_align: Option<String>,
     pub strikethrough: bool,
     pub wrap_text: bool,
     /// alignment/@shrinkToFit — Excel scales the font down to fit the column
@@ -117,6 +121,8 @@ impl CellStyle {
             || self.bold != default.bold
             || self.italic != default.italic
             || self.underline != default.underline
+            || self.underline_style != default.underline_style
+            || self.vert_align != default.vert_align
             || self.strikethrough != default.strikethrough
             || self.font_color != default.font_color
             || self.horizontal_alignment != default.horizontal_alignment
@@ -178,6 +184,10 @@ pub struct ChartSeries {
     pub color: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub trendline: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub trendline_show_equation: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub trendline_show_r_squared: Option<bool>,
     /// `c:f` range references, so the renderer can offer data-range editing.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub values_ref: Option<String>,
@@ -604,6 +614,8 @@ pub(crate) struct FontStyle {
     bold: bool,
     italic: bool,
     underline: bool,
+    underline_style: Option<String>,
+    vert_align: Option<String>,
     strikethrough: bool,
     color: Option<String>,
     color_theme: Option<usize>,

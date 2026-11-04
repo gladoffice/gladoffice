@@ -438,7 +438,19 @@ parts along`, `whole-part reads above the engine's allocation limit are refused`
   Acceptance: `yearfrac_matches_excel_cached_whole_days`, `live date formulas use the
   workbook epoch`, `YEARFRAC truncates times and uses actual/actual`, `1904 formula
   durations display negatives and rounded zero`.
+- **Excel cell display:** Auto rows grow for fonts and wrapping; fixed and spacer heights
+  stay unchanged, and unwrapped fonts never shrink stored heights. Whole-cell baseline
+  shifts, double and cell-wide accounting underlines render in the grid and print.
+  Acceptance: `Excel fixture fonts grow auto rows while fixed and stored heights survive`,
+  `excel_fixture_cell_font_effects_reach_the_wire`, `Excel whole-cell font effects reach the grid`,
+  `whole-cell font effects print with shifted baselines and double accounting lines`,
+  `accounting underlines draw across the cell with one or two strokes`.
 - **Phase 7:**
+  - Imported `aboveAverage` conditional formats compare numeric cells against the
+    range mean, offset by `stdDev` population standard deviations when requested;
+    `aboveAverage` chooses the direction and `equalAverage` includes equality.
+    Acceptance: `imports_excel_above_average_attributes`,
+    `highlights the same above-average and below-standard-deviation cells as Excel`.
   - The toolbar, menus, dialogs and status bar move to Svelte. Univer stays as the grid
     engine.
 - **Formats and output (to do, Claude; parity with Excel, user decision 2026-10-10):**

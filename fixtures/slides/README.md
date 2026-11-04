@@ -38,19 +38,30 @@ PowerPoint 2024 (16.0.17932, Windows, PDF export, 2026-11-03) against GladOffice
 PDF, main at cffe502f01) and LibreOffice 26.2. Slide counts match. PowerPoint confirms each
 item GladOffice draws differently from LibreOffice, so all of them are GladOffice bugs:
 
-- `01-masters-layouts.pptx`: level 2-3 bullets are the master's orange en dash and small
-  dot; titles are Georgia (serif). The footer date field reads 2026-11-03 (GladOffice:
+- `01-masters-layouts.pptx`: level 2-3 master bullets fixed (orange en dash and small
+  dot); titles are Georgia (serif). The footer date field reads 2026-11-03 (GladOffice:
   11/3/2026).
-- `02-text-autofit-columns-bullets.pptx`: the Wingdings check, en dash, hollow-circle and
-  picture bullets; alphaLcParenBoth, romanUcPeriod from IV and circled numbers; exact line
+- `02-text-autofit-columns-bullets.pptx`: fixed Wingdings check, en dash, hollow-circle and
+  picture bullets; fixed alphaLcParenBoth, romanUcPeriod from IV and circled numbers. Remaining: exact line
   spacing, first-line indent and tab stops; gradient text with outline and shadow; the
   bodyPr rot 90° text.
 - `03-shapes-fills-lines.pptx`: line widths, oval line end, compound and gradient outlines,
-  both connectors and the two-wave freeform. LibreOffice draws the pattern fills wrong.
-- `04-tables.pptx`: dashed inner borders, the diagonal line and the gradient fill.
+  both connectors and the two-wave freeform. Fixed import/rendering: exact preset dash
+  lengths, sized triangle/arrow/stealth/diamond/oval ends, axis-aligned connectors and
+  both wave paths. Widths and compound outlines already draw; unequal thick-thin bands
+  remain approximate. LibreOffice draws the pattern fills wrong.
+- `04-tables.pptx`: fixed import/rendering and save: dashed inner borders, the
+  top-left to bottom-right diagonal line and the gradient cell fill.
 - `05-charts.pptx`: scatter x values per series (axis 0-150) with markers and trendline;
   doughnut with two rings; pie labels "Retail, 38%" outside the slices; secondary axis in %;
   line markers; column axis to 2,000; stacked-bar legend order On time, Late, Lost.
+  both connectors and the two-wave freeform. LibreOffice draws the pattern fills wrong.
+- `04-tables.pptx`: dashed inner borders, the diagonal line and the gradient fill.
+- `05-charts.pptx`: fixed: scatter x values per series (axis 0-150), markers and linear
+  trendline; two doughnut rings with a 45 % hole; pie label text "Retail, 38%" (authored
+  separators retained); secondary axis in %; line markers; column axis to 2,000.
+  Still open: pie labels outside the slices, the trendline legend entry, and stacked-bar
+  legend order On time, Late, Lost. These charts use the existing SVG picture import path.
 - `06-smartart.pptx`: the labels and child bullets are drawn.
 - `07-images-crop-rotate-mask.pptx`: brightness/contrast (a:lum), soft edges and the
   reflection are applied.

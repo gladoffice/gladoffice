@@ -7,7 +7,7 @@ import {
   Worksheet,
   WrapStrategy,
 } from '@univerjs/core'
-import { DEFAULT_PADDING_DATA, FontCache, SpreadsheetSkeleton } from '@univerjs/engine-render'
+import { FontCache, SpreadsheetSkeleton } from '@univerjs/engine-render'
 import { beforeAll, describe, expect, it } from 'vitest'
 
 import { excelRowPitchPx, installAutofitLinePitch } from '../src/renderer/autofit-line-pitch'
@@ -182,11 +182,18 @@ describe('installAutofitLinePitch on the real SpreadsheetSkeleton', () => {
     ).toEqual([{ row: 0, autoHeight: DEFAULT_ROW_HEIGHT }])
   })
 
-  it('leaves non-wrap cells on the stock measure', () => {
+  it('measures an unwrapped 20pt Calibri row at the Excel font pitch', () => {
+    // Office PDF 02: the 20pt row is 25.92pt row box rounds to 35px at 96 DPI.
+    const skeleton = skeletonFor({ 0: { 0: { v: word, s: { ff: 'Calibri', fs: 20 } } } })
+    expect(
+      skeleton.calculateAutoHeightInRange([
+        { startRow: 0, endRow: 0, startColumn: 0, endColumn: 1 },
+      ]),
+    ).toEqual([{ row: 0, autoHeight: 35 }])
+  })
+
+  it('measures non-wrap cells with single-line Excel pitch', () => {
     const skeleton = skeletonFor({ 0: { 0: { v: word, s: { ff: 'Calibri', fs: 10 } } } })
-    const em = (10 * 96) / 72
-    expect(skeleton.calculateAutoHeightForCell(0, 0)).toBeCloseTo(
-      em + DEFAULT_PADDING_DATA.t + DEFAULT_PADDING_DATA.b,
-    )
+    expect(skeleton.calculateAutoHeightForCell(0, 0)).toBe(17)
   })
 })

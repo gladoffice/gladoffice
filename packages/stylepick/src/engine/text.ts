@@ -203,7 +203,7 @@ export function writeTable(el: TableElement, ctx: WriteCtx): boolean {
   if (skip(el, 'rows')) return changed
   const runHex = backdrop === 'accent' ? text : roles.primary
   for (const cell of cells) {
-    if (cell.fill !== undefined) cell.fill = paint(roles, 'surface', cell.fill)
+    if (typeof cell.fill === 'string') cell.fill = paint(roles, 'surface', cell.fill)
     for (const b of Object.values(cell.borders ?? {}))
       if (b) b.color = paint(roles, 'line', b.color)
     if (!skip(el, 'runs'))

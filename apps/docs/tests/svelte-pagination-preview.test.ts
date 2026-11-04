@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { parseDocx, readSections } from '@gladoffice/docx-engine'
+import { parseDocx, readPageColor, readSections } from '@gladoffice/docx-engine'
 import { insertParityBlanks, pageNumbers, sectionGeoms } from '@gladoffice/docs-core/pagination'
+import { syncColumnSeparators } from '@gladoffice/docs-core/editor/pagination-gaps'
 import { copySheet, createHolder } from '../src/web/pdf-export/sheets'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { flushSync, mount, tick, unmount } from 'svelte'
@@ -108,6 +109,65 @@ async function setup(extra: Partial<PreviewProps> = {}) {
   disposers.push(dispose)
   return { target, props, pm, close, exportPdf, clear, opener, dispose }
 }
+it('10-columns draws Word separator rules in the editor and PDF sheet', async () => {
+  const parsed = await parseDocx(
+    new Uint8Array(readFileSync(join(__dirname, '../../../fixtures/docs/10-columns.docx'))),
+  )
+  const sections = readSections(parsed)
+  const si = sections.findIndex((s) => s.settings.columns === 3)
+  // Word page 1: the three-column area is y=427.1..664.7pt;
+  // separators x=219.43/375.87pt, centred in the 18pt gaps.
+  const page: PageSlice = {
+    start: 0,
+    end: 1400,
+    section: 0,
+    regions: [
+      { top: 0, height: 473.47, section: 0, columns: [{ start: 0, end: 300 }] },
+      {
+        top: 473.47,
+        height: 316.8,
+        section: si,
+        columns: [
+          { start: 300, end: 650 },
+          { start: 650, end: 1000 },
+          { start: 1000, end: 1300 },
+        ],
+      },
+      { top: 790.27, height: 140, section: si + 1, columns: [{ start: 1300, end: 1400 }] },
+    ],
+  }
+  vi.mocked(sliceWithLineSplit).mockReturnValue([page])
+  const pm = source()
+  pm.replaceChildren(
+    ...parsed.blocks.map((b) => {
+      const p = document.createElement('p')
+      p.dataset.idx = String(b.docxIndex)
+      p.textContent = b.runs?.map((r) => r.text).join('') ?? ''
+      return p
+    }),
+  )
+  const ui = await setup({ source: pm, sections, section: sections[0].settings })
+  const sheet = ui.target.querySelector<HTMLElement>('.pv-page')!
+  const rules = [...sheet.querySelectorAll<HTMLElement>('.doc-column-separator')]
+  expect(rules).toHaveLength(2)
+  expect(rules.map((r) => Math.round(parseFloat(r.style.left) * 75) / 100)).toEqual([
+    219.43, 375.87,
+  ])
+  for (const rule of rules) expect(parseFloat(rule.style.height)).toBeCloseTo(316.8)
+  expect(rules[0].style.borderLeft).toBe('0.5pt solid rgb(0, 0, 0)')
+  const wrap = document.body.appendChild(document.createElement('div'))
+  wrap.innerHTML = '<div class="doc-page"></div>'
+  syncColumnSeparators(wrap, [page], sections, sectionGeoms(sections), 1)
+  const canvas = [...wrap.querySelectorAll<HTMLElement>('.doc-column-separator')]
+  expect(canvas.map((r) => r.style.cssText)).toEqual(rules.map((r) => r.style.cssText))
+  const holder = createHolder(ui.target)
+  const copy = await copySheet(sheet, holder)
+  expect(
+    [...copy.querySelectorAll<HTMLElement>('.doc-column-separator')].map((r) => r.style.cssText),
+  ).toEqual(rules.map((r) => r.style.cssText))
+  syncColumnSeparators(wrap, [], sections, sectionGeoms(sections), 1)
+  expect(wrap.querySelector('.doc-column-separator')).toBeNull()
+})
 it('Docs print preview links never navigate the editor frame', async () => {
   const onOpenLink = vi.fn()
   const ui = await setup({
@@ -340,6 +400,35 @@ it('Docs Svelte preview opens with focus on Close, not Export PDF', async () => 
   ;(document.activeElement as HTMLElement).click()
   expect(ui.exportPdf).not.toHaveBeenCalled()
 })
+it('Docs preview renders inherited footnote spacing and superscript runs', async () => {
+  const parsed = await parseDocx(
+    readFileSync(join(__dirname, 'pagination-corpus/docx/06-with-footnotes.docx')),
+  )
+  const note = parsed.footnotes[0]
+  const ui = await setup({
+    pageFootnotesOf: () => [
+      [
+        {
+          ...note,
+          no: 1,
+          height: 40,
+          lineHeightPx: 24,
+          spaceBeforePx: 0,
+          spaceAfterPx: 160 / 15,
+        },
+      ],
+    ],
+  })
+  const row = ui.target.querySelector<HTMLElement>('.pv-footnote')!
+  expect(row.textContent?.trim()).toBe(note.text)
+  const paragraph = row.querySelector<HTMLElement>(':scope > div > span')!
+  expect(paragraph.style.display).toBe('block')
+  expect(parseFloat(paragraph.style.paddingBottom)).toBeCloseTo((8 * 96) / 72)
+  const number = paragraph.querySelector<HTMLElement>('[style*="vertical-align"]')!
+  expect(number?.textContent).toBe('1')
+  expect(number.style.verticalAlign).toBe('super')
+  expect(number.style.fontSize).toBe('0.65em')
+})
 it('Docs Svelte preview keeps page clones and focus through all 21 languages', async () => {
   const ui = await setup()
   const page = ui.target.querySelector('.pv-page')
@@ -423,5 +512,67 @@ it('Docs parity blanks omit headers and footers while preserving ten pages', asy
     expect(sheets[9].querySelector('.page-hf-footer')?.textContent).toContain('B')
   } finally {
     holder.remove()
+  }
+})
+
+it('Docs preview and PDF copies paint the Word fixture page colour on every page', async () => {
+  const parsed = await parseDocx(
+    readFileSync(join(__dirname, '../../../fixtures/docs/21-page-borders-watermark.docx')),
+  )
+  const sections = readSections(parsed)
+  vi.mocked(sliceWithLineSplit).mockReturnValue([
+    { start: 0, end: 800, section: 0 },
+    { start: 800, end: 1600, section: 1 },
+  ])
+  const pm = source()
+  pm.innerHTML = parsed.blocks.map((_, i) => `<p data-idx="${i}">Body ${i}</p>`).join('')
+  const ui = await setup({ source: pm, sections, pageColor: readPageColor(parsed) })
+  const sheets = [...ui.target.querySelectorAll<HTMLElement>('.pv-page')]
+  expect(sheets).toHaveLength(2)
+  const holder = createHolder(ui.target.querySelector('.pagination-preview')!)
+  for (const sheet of sheets) {
+    // Word's PDF paints #FBF8EF right to every page edge.
+    expect(getComputedStyle(sheet).backgroundColor).toBe('rgb(251, 248, 239)')
+    const exported = await copySheet(sheet, holder)
+    expect(getComputedStyle(exported).backgroundColor).toBe('rgb(251, 248, 239)')
+  }
+})
+
+it('Docs preview and PDF copies place the Word fixture text-relative border outside the header and body', async () => {
+  // jsdom has no image decoder; retain the real watermark and page-copy path.
+  Object.defineProperty(HTMLImageElement.prototype, 'decode', {
+    configurable: true,
+    value: async () => {},
+  })
+  disposers.push(async () => {
+    Reflect.deleteProperty(HTMLImageElement.prototype, 'decode')
+  })
+  const parsed = await parseDocx(
+    readFileSync(join(__dirname, '../../../fixtures/docs/21-page-borders-watermark.docx')),
+  )
+  const sections = readSections(parsed)
+  vi.mocked(sliceWithLineSplit).mockReturnValue([
+    { start: 0, end: 800, section: 0 },
+    { start: 800, end: 1600, section: 1 },
+  ])
+  const pm = source()
+  pm.innerHTML = parsed.blocks.map((_, i) => `<p data-idx="${i}">Body ${i}</p>`).join('')
+  const ui = await setup({ source: pm, sections, hfParts: parsed.hfParts ?? {} })
+  const sheets = [...ui.target.querySelectorAll<HTMLElement>('.pv-page')]
+  const holder = createHolder(ui.target.querySelector('.pagination-preview')!)
+  for (const sheet of [sheets[1], await copySheet(sheets[1], holder)]) {
+    const border = sheet.querySelector<HTMLElement>('.pv-page-border')!
+    // Word PDF outer edges, in points; allow the existing CSS stroke approximation.
+    for (const [side, points] of [
+      ['top', 25.56],
+      ['left', 67.104],
+      ['right', 66.98],
+      ['bottom', 62.064],
+    ] as const)
+      expect(Math.abs(Number.parseFloat(border.style[side]) * 0.75 - points)).toBeLessThan(0.3)
+    expect(border.style.borderTopStyle).toBe('double')
+    expect(border.style.borderLeftColor).toBe('rgb(197, 90, 17)')
+    // The page-edge border of section 1 remains 24 pt from the paper edge.
+    expect(sheets[0].querySelector<HTMLElement>('.pv-page-border')!.style.top).toBe('32px')
   }
 })

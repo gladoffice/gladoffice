@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 //! `styles.xml` reader: cellXfs / dxf resolution into `CellStyle`, plus the
 //! font, fill and border element parsers it is built from.
 
@@ -109,6 +111,8 @@ pub fn read_styles(
                         bold: font.bold,
                         italic: font.italic,
                         underline: font.underline,
+                        underline_style: font.underline_style,
+                        vert_align: font.vert_align,
                         strikethrough: font.strikethrough,
                         wrap_text: alignment
                             .and_then(|node| node.attribute("wrapText"))
@@ -214,6 +218,8 @@ pub(crate) fn parse_dxf(dxf: Node<'_, '_>, colors: &ColorContext) -> CellStyle {
         bold: font.bold,
         italic: font.italic,
         underline: font.underline,
+        underline_style: font.underline_style,
+        vert_align: font.vert_align,
         strikethrough: font.strikethrough,
         wrap_text: false,
         shrink_to_fit: false,
@@ -242,6 +248,7 @@ pub(crate) fn parse_dxf(dxf: Node<'_, '_>, colors: &ColorContext) -> CellStyle {
 }
 
 pub(crate) fn parse_font(font: Node<'_, '_>, colors: &ColorContext) -> FontStyle {
+    let underline = font.children().find(|node| node.has_tag_name("u"));
     let color_node = font.children().find(|node| node.has_tag_name("color"));
     let color = color_node.and_then(|node| parse_color(node, colors));
     let (color_theme, color_tint) = color_node
@@ -267,10 +274,17 @@ pub(crate) fn parse_font(font: Node<'_, '_>, colors: &ColorContext) -> FontStyle
             .children()
             .find(|node| node.has_tag_name("i"))
             .is_some_and(|node| !matches!(node.attribute("val"), Some("0") | Some("false"))),
-        underline: font
+        underline: underline.is_some_and(|node| node.attribute("val") != Some("none")),
+        underline_style: underline
+            .and_then(|node| node.attribute("val"))
+            .filter(|value| matches!(*value, "double" | "singleAccounting" | "doubleAccounting"))
+            .map(ToOwned::to_owned),
+        vert_align: font
             .children()
-            .find(|node| node.has_tag_name("u"))
-            .is_some_and(|node| node.attribute("val") != Some("none")),
+            .find(|node| node.has_tag_name("vertAlign"))
+            .and_then(|node| node.attribute("val"))
+            .filter(|value| matches!(*value, "subscript" | "superscript"))
+            .map(ToOwned::to_owned),
         strikethrough: font
             .children()
             .find(|node| node.has_tag_name("strike"))

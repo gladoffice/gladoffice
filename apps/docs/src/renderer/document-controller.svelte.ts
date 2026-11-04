@@ -3837,19 +3837,23 @@ export function createDocumentController(options: DocumentControllerOptions) {
     return (() => {
       const cache = new Map<
         string,
-        { height: number; lineHeightPx: number; fontSizePt: number; fontFamily?: string }
+        {
+          height: number
+          lineHeightPx: number
+          fontSizePt: number
+          fontFamily?: string
+          spaceBeforePx: number
+          spaceAfterPx: number
+        }
       >()
-      return (
-        fn: NoteInfo | undefined,
-        no: number,
-        sec: SectionSettings,
-        kind: NoteKind,
-      ): { height: number; lineHeightPx: number; fontSizePt: number; fontFamily?: string } => {
+      return (fn: NoteInfo | undefined, no: number, sec: SectionSettings, kind: NoteKind) => {
         const contentW = twipsToPx(sec.pageWidth - sec.marginLeft - sec.marginRight)
         const key = `${kind}|${fn?.id ?? ''}|${no}|${Math.round(contentW)}|${fn?.styleId ?? ''}|${fn?.text ?? ''}`
         let v = cache.get(key)
         if (!v) {
           const style = noteStyleOf(fn)
+          const spaceBeforePx = twipsToPx(style.spaceBeforeTwips ?? 0)
+          const spaceAfterPx = twipsToPx(style.spaceAfterTwips ?? 0)
           const lineHeightPx = noteLineHeightPx(sec.docGrid, style)
           const fontSizePt = style.sizeHalfPoints ? style.sizeHalfPoints / 2 : 10
           const fontFamily = style.fontFamily ? cssFontFamily(style.fontFamily) : undefined
@@ -3858,6 +3862,8 @@ export function createDocumentController(options: DocumentControllerOptions) {
               {
                 no,
                 text: fn?.text ?? '',
+                spaceBeforePx,
+                spaceAfterPx,
                 ...(fn?.richParas ? { richParas: fn.richParas } : {}),
                 ...(fn?.noRefMark ? { noRefMark: true as const } : {}),
               },
@@ -3875,7 +3881,14 @@ export function createDocumentController(options: DocumentControllerOptions) {
               style,
               fn?.richParas,
             )
-          v = { height, lineHeightPx, fontSizePt, ...(fontFamily ? { fontFamily } : {}) }
+          v = {
+            height,
+            lineHeightPx,
+            fontSizePt,
+            spaceBeforePx,
+            spaceAfterPx,
+            ...(fontFamily ? { fontFamily } : {}),
+          }
           cache.set(key, v)
         }
         return v
@@ -4137,6 +4150,8 @@ export function createDocumentController(options: DocumentControllerOptions) {
             ...(fn.richParas ? { richParas: fn.richParas } : {}),
             ...(fn.noRefMark ? { noRefMark: true as const } : {}),
             height: info.height,
+            spaceBeforePx: info.spaceBeforePx,
+            spaceAfterPx: info.spaceAfterPx,
             lineHeightPx: info.lineHeightPx,
             fontSizePt: info.fontSizePt,
             ...(info.fontFamily ? { fontFamily: info.fontFamily } : {}),
@@ -4162,6 +4177,8 @@ export function createDocumentController(options: DocumentControllerOptions) {
           ...(n.richParas ? { richParas: n.richParas } : {}),
           ...(n.noRefMark ? { noRefMark: true as const } : {}),
           height: info.height,
+          spaceBeforePx: info.spaceBeforePx,
+          spaceAfterPx: info.spaceAfterPx,
           lineHeightPx: info.lineHeightPx,
           fontSizePt: info.fontSizePt,
           ...(info.fontFamily ? { fontFamily: info.fontFamily } : {}),

@@ -13,7 +13,7 @@ lays them out:
   break inside that region turns balancing off. The end of the document does not
   balance: the last page fills column 1 first.
 - A column break moves the text after it to the top of the next column, or to
-  column 1 of the next page from the last column.
+  column 1 of the next page from the last column, without a blank break line.
 
 ## Canvas
 
@@ -28,7 +28,12 @@ while page 2 began in column 2 (owner check against Word, 2026-11-03).
 
 The page preview, print and PDF export use the same column regions.
 
-Not yet supported: the line between columns (`w:sep`).
+Sections with `w:sep="1"` or `w:sep="true"` draw a black 0.5 pt rule in
+the middle of each column gap, spanning that section's column area on the page.
+The editor and preview/PDF use the same separator geometry. Explicit unequal
+widths also apply when `w:equalWidth="false"`. Balancing samples paragraph lines
+inside the closing region, even if no current column boundary crosses them,
+and selects the smallest common height that fits all columns.
 
 ## Acceptance
 
@@ -39,3 +44,8 @@ flow` (filling, page turns, column breaks, balancing at a continuous section end
   balancing at the document end) and the `columnLayoutSpecs` placements.
 - `apps/docs/tests/pagination-parity.test.ts`: `22-two-columns` takes one page, as in
   Word (`pagination-corpus/baseline-word.json`).
+
+- `10-columns keeps Word column widths and the manual sidebar break`.
+- `10-columns balances the three-column section at Word line starts`.
+- `10-columns draws Word separator rules in the editor and PDF sheet`.
+- `10-columns starts the manual sidebar without a blank first line`.

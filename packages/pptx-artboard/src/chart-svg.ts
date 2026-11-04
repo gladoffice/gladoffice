@@ -87,7 +87,10 @@ function grouped(marks: { i: number; svg: string }[], style: string): string {
 }
 
 function marker(m: ChartRenderNode['markers'][number], shape: ChartSvgOptions['marker']): string {
+  shape = (m.symbol ?? shape) as typeof shape
   const fill = color(m.color)
+  if (m.symbol === 'triangle')
+    return `<polygon points="${n(m.x)},${n(m.y - m.r)} ${n(m.x + m.r)},${n(m.y + m.r)} ${n(m.x - m.r)},${n(m.y + m.r)}" fill="${fill}"/>`
   if (shape === 'square') {
     // the same area as the circle
     const h = m.r * 0.886

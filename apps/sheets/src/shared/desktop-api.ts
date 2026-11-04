@@ -288,6 +288,9 @@ const conditionalRuleSchema = z
     rank: z.number().int().nonnegative().optional(),
     percent: z.boolean(),
     bottom: z.boolean(),
+    aboveAverage: z.boolean().optional(),
+    equalAverage: z.boolean().optional(),
+    stdDev: z.number().int().nonnegative().optional(),
     cfvos: z.array(
       z
         .object({
@@ -332,6 +335,8 @@ const cellStyleSchema = z
     bold: z.boolean(),
     italic: z.boolean(),
     underline: z.boolean(),
+    underlineStyle: z.enum(['double', 'singleAccounting', 'doubleAccounting']).optional(),
+    vertAlign: z.enum(['subscript', 'superscript']).optional(),
     strikethrough: z.boolean(),
     wrapText: z.boolean(),
     /// alignment/@shrinkToFit; omitted by the sidecar when false.
@@ -428,6 +433,8 @@ const visualObjectSchema = z
               categoryFormat: z.string().optional(),
               color: z.string().optional(),
               trendline: z.string().optional(),
+              trendlineShowEquation: z.boolean().optional(),
+              trendlineShowRSquared: z.boolean().optional(),
               /// `c:f` range references (groundwork for E5 data-range editing).
               valuesRef: z.string().optional(),
               categoriesRef: z.string().optional(),

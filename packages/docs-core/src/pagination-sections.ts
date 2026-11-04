@@ -156,7 +156,7 @@ export function sectionColGeom(s: SectionInfo): {
   let equalWidth = true
   let widths = Array.from({ length: cols }, () => even)
   let gaps = Array.from({ length: Math.max(cols - 1, 0) }, () => gapPx)
-  if (cols > 1 && /<w:cols[^>]*w:equalWidth="0"/.test(s.sectPrXml ?? '')) {
+  if (cols > 1 && /<w:cols[^>]*w:equalWidth="(?:0|false)"/.test(s.sectPrXml ?? '')) {
     const colsXml = /<w:cols\b[^>]*>([\s\S]*?)<\/w:cols>/.exec(s.sectPrXml ?? '')?.[1] ?? ''
     const list = Array.from(colsXml.matchAll(/<w:col\b([^>]*)\/?>/g), (m) => ({
       w: twipsToPx(parseInt(/w:w="(\d+)"/.exec(m[1])?.[1] ?? '0', 10)),
@@ -176,6 +176,34 @@ export function sectionBidi(s: SectionInfo): boolean {
   const xml = s.sectPrXml ?? ''
   if (/<w:bidi\b[^>]*w:val="(?:0|false|off)"/i.test(xml)) return false
   return /<w:bidi(?:\s*\/>|\s*>[\s\S]*?<\/w:bidi\s*>|\s+w:val="(?:1|true|on)"[^>]*\/?>)/i.test(xml)
+}
+
+/** Word's 0.5pt column rules, in page coordinates; shared by canvas and PDF preview. */
+export function columnSeparatorStyles(
+  slice: PageSlice,
+  sections: SectionInfo[],
+  bodyTop: number,
+): string[] {
+  const styles: string[] = []
+  for (const [i, region] of (slice.regions ?? []).entries()) {
+    const sec = sections[region.section]
+    if (!sec || !/<w:cols\b[^>]*\bw:sep="(?:1|true)"/.test(sec.sectPrXml)) continue
+    const geom = sectionColGeom(sec)
+    const height = Math.min(region.height, (slice.regions?.[i + 1]?.top ?? Infinity) - region.top)
+    const contentW = sectionPageBox(sec.settings).contentWidth
+    let x = 0
+    for (let c = 0; c < geom.cols - 1; c++) {
+      x += geom.widths[c]
+      const middle = x + geom.gaps[c] / 2
+      const left =
+        twipsToPx(sec.settings.marginLeft) + (sectionBidi(sec) ? contentW - middle : middle)
+      styles.push(
+        `position:absolute;pointer-events:none;left:${left}px;top:${bodyTop + region.top}px;height:${height}px;border-left:0.5pt solid #000`,
+      )
+      x += geom.gaps[c]
+    }
+  }
+  return styles
 }
 
 /**

@@ -551,6 +551,91 @@ describe('computeListMarkers', () => {
   })
 })
 
+describe('Office list indent defaults', () => {
+  it("numId zero cancels the corpus list style indent at Word's margin", async () => {
+    const parsed = await parseDocx(
+      readFileSync(
+        join(
+          dirname(fileURLToPath(import.meta.url)),
+          'pagination-corpus/docx/16-numbered-list.docx',
+        ),
+      ),
+    )
+    expect(parsed.numbering.size).toBe(0)
+    expect(parsed.styles.get('ListParagraph')?.display?.indentLeftTwips).toBe(720)
+    const editor = new Editor({
+      element: document.createElement('div'),
+      extensions: editorExtensions,
+      content: blocksToPmDoc(parsed.blocks) as never,
+    })
+    try {
+      const items = [
+        ...editor.view.dom.querySelectorAll<HTMLElement>('[data-style="ListParagraph"]'),
+      ]
+      expect(items.length).toBeGreaterThan(0)
+      // Word PDF: x=90.024pt, equal to the 1800-twip page margin, not x=126pt.
+      expect(items.map((item) => item.style.marginInlineStart)).toEqual(items.map(() => '0pt'))
+      expect(items.every((item) => !item.classList.contains('doc-li'))).toBe(true)
+    } finally {
+      editor.destroy()
+    }
+  })
+
+  it('numId zero preserves direct indents and leaves uncancelled style indents alone', async () => {
+    const item = (pPr: string) =>
+      `<w:p><w:pPr><w:pStyle w:val="Indented"/>${pPr}</w:pPr><w:r><w:t>text</w:t></w:r></w:p>`
+    const cancel = '<w:numPr><w:numId w:val="0"/></w:numPr>'
+    const parsed = await parseDocx(
+      await buildDocx({
+        bodyXml:
+          item(cancel) +
+          item(`${cancel}<w:ind w:left="240" w:firstLine="120" w:right="80"/>`) +
+          item(''),
+        extraStylesXml:
+          '<w:style w:type="paragraph" w:styleId="Indented"><w:name w:val="Indented"/>' +
+          '<w:pPr><w:ind w:left="720" w:hanging="360" w:right="160"/></w:pPr></w:style>',
+      }),
+    )
+    expect(parsed.blocks[0].format).toMatchObject({ indentLeft: 0, indentFirstLine: 0 })
+    expect(parsed.blocks[0].format?.indentRight).toBeUndefined()
+    expect(parsed.blocks[1].format).toMatchObject({
+      indentLeft: 240,
+      indentFirstLine: 120,
+      indentRight: 80,
+    })
+    expect(parsed.blocks[2].format?.indentLeft).toBeUndefined()
+    expect(parsed.blocks[2].format?.indentFirstLine).toBeUndefined()
+    expect(parsed.styles.get('Indented')?.display?.indentLeftTwips).toBe(720)
+  })
+
+  it("kitchen-sink levels without indents place markers at the margin and text at Word's default tab", async () => {
+    const parsed = await parseDocx(
+      readFileSync(
+        join(dirname(fileURLToPath(import.meta.url)), 'pagination-corpus/docx/kitchen-sink.docx'),
+      ),
+    )
+    const editor = new Editor({
+      element: document.createElement('div'),
+      extensions: editorExtensions,
+    })
+    Object.assign(editor.storage.listNumbering, { defs: parsed.numbering, styles: parsed.styles })
+    editor.commands.setContent(blocksToPmDoc(parsed.blocks) as never)
+    try {
+      const items = [...editor.view.dom.querySelectorAll<HTMLElement>('.doc-li')]
+      expect(items).toHaveLength(3)
+      // Word PDF: number x=72.024pt, text x=108.020pt (720 twips later).
+      for (const item of items) {
+        expect(item.style.getPropertyValue('--li-left')).toBe('0pt')
+        expect(item.style.getPropertyValue('--li-hang')).toBe('0pt')
+        expect(item.style.getPropertyValue('--li-tab')).toBe('36pt')
+      }
+      expect(items[2].getAttribute('data-marker')).toBe('0.')
+    } finally {
+      editor.destroy()
+    }
+  })
+})
+
 describe('list marker decorations', () => {
   const XML_DECL = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n'
   const numberingXml = (lvl: string) =>
@@ -579,6 +664,54 @@ describe('list marker decorations', () => {
     editor.commands.setContent(blocksToPmDoc(parsed.blocks) as never)
     return { el: editor.view.dom.querySelector('.doc-li')!, destroy: () => editor.destroy() }
   }
+
+  it('levels without indents use the document tab grid and preserve paragraph and style indents', async () => {
+    const item = (pPr: string) => li.replace('</w:pPr>', `${pPr}</w:pPr>`)
+    const parsed = await parseDocx(
+      await buildDocx({
+        bodyXml:
+          item('') +
+          item('<w:ind w:left="240" w:firstLine="120"/>') +
+          item('<w:pStyle w:val="Indented"/>'),
+        numberingXml: numberingXml(
+          '<w:start w:val="1"/><w:numFmt w:val="decimal"/><w:lvlText w:val="%1."/>',
+        ),
+        extraStylesXml:
+          '<w:style w:type="paragraph" w:styleId="Indented"><w:name w:val="Indented"/>' +
+          '<w:pPr><w:ind w:left="840" w:hanging="420"/></w:pPr></w:style>',
+        extraParts: [
+          {
+            path: 'word/settings.xml',
+            contentType:
+              'application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml',
+            xml: '<w:settings xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:defaultTabStop w:val="960"/></w:settings>',
+          },
+        ],
+      }),
+    )
+    const editor = new Editor({
+      element: document.createElement('div'),
+      extensions: editorExtensions,
+    })
+    Object.assign(editor.storage.listNumbering, {
+      defs: parsed.numbering,
+      styles: parsed.styles,
+      defaultTabTwips: parsed.defaultTabStopTwips,
+    })
+    editor.commands.setContent(blocksToPmDoc(parsed.blocks) as never)
+    try {
+      const items = [...editor.view.dom.querySelectorAll<HTMLElement>('.doc-li')]
+      expect(items[0].style.getPropertyValue('--li-left')).toBe('0pt')
+      expect(items[0].style.getPropertyValue('--li-tab')).toBe('48pt')
+      expect(items[1].style.getPropertyValue('--li-left')).toBe('12pt')
+      expect(items[1].style.textIndent).toBe('6pt')
+      expect(items[1].style.getPropertyValue('--li-tab')).toBe('30pt')
+      expect(items[2].style.getPropertyValue('--li-left')).not.toBe('0pt')
+      expect(items[2].style.getPropertyValue('--li-hang')).toBe('21pt')
+    } finally {
+      editor.destroy()
+    }
+  })
 
   // 8px per char: predictable widths for the tab-advance assertions;
   // measuredFonts records the ctx font of each measurement

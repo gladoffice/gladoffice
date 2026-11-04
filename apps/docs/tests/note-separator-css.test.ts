@@ -23,6 +23,11 @@ function ruleOf(selector: string): string {
 const SEPARATORS = ['.page-gap-notes::before', '.pv-footnotes::before', '.pv-endnote-separator']
 
 describe('note separator CSS', () => {
+  it("footnote separators use Word's default black ink", () => {
+    for (const selector of ['.page-gap-notes::before', '.pv-footnotes::before']) {
+      expect(ruleOf(selector)).toContain('border-bottom: 1px solid var(--docs-paper-ink)')
+    }
+  })
   it.each(SEPARATORS)('%s draws Word’s 2in rule at the bottom of the reserved row', (sel) => {
     const rule = ruleOf(sel)
     expect(rule).toContain('width: min(2in, 100%)')

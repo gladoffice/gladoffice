@@ -15,13 +15,15 @@
   const sw = $derived(el.strokeWidth)
   const capSize = $derived(Math.max(sw * 3, 10))
   const dash = $derived(
-    el.strokeStyle === 'dashed'
-      ? `${sw * 3} ${sw * 2.2}`
-      : el.strokeStyle === 'dotted'
-        ? `${sw * 0.1} ${sw * 2}`
-        : el.strokeStyle === 'dash-dot'
-          ? `${sw * 3} ${sw * 1.5} ${sw} ${sw * 1.5}`
-          : undefined,
+    el.strokeDash
+      ? el.strokeDash.values.map((v) => v * el.strokeWidth).join(' ')
+      : el.strokeStyle === 'dashed'
+        ? `${sw * 3} ${sw * 2.2}`
+        : el.strokeStyle === 'dotted'
+          ? `${sw * 0.1} ${sw * 2}`
+          : el.strokeStyle === 'dash-dot'
+            ? `${sw * 3} ${sw * 1.5} ${sw} ${sw * 1.5}`
+            : undefined,
   )
   const inset = (cap: LineCap) => (cap === 'none' ? 0 : capSize * 0.55)
   /** a drawn line (utils/drawn.ts) in place of the plain one */
@@ -44,14 +46,14 @@
   )
   /** a compound line: the stroke cut into bands by a mask, as a shape's outline */
   const bands = $derived(!drawn && sw > 0 ? compoundBands(el.strokeCompound) : [])
-  const linecap = $derived(el.strokeStyle === 'dotted' ? 'round' : 'butt')
+  const linecap = $derived(!el.strokeDash && el.strokeStyle === 'dotted' ? 'round' : 'butt')
 </script>
 
 {#if el.connector}
   <!-- a connector: page px, its ends at the box corners (the box can be 0 high) -->
   <svg
-    width={el.width}
-    height={el.height}
+    width={Math.max(el.width, 1)}
+    height={Math.max(el.height, 1)}
     style:display="block"
     style:overflow="visible"
     data-connector={el.connector.kind}
@@ -106,7 +108,25 @@
       />
     {/if}
     <!-- built from the cap kinds and numbers by lineCapSvg, which strips the colour -->
-    {@html lineCapSvg(el.startCap, 0, y, -1, capSize, sw, el.stroke) +
-      lineCapSvg(el.endCap, w, y, 1, capSize, sw, el.stroke)}
+    {@html lineCapSvg(
+      el.startCap,
+      0,
+      y,
+      -1,
+      el.startCapSize ? el.startCapSize.length * sw : capSize,
+      sw,
+      el.stroke,
+      el.startCapSize ? el.startCapSize.width * sw : undefined,
+    ) +
+      lineCapSvg(
+        el.endCap,
+        w,
+        y,
+        1,
+        el.endCapSize ? el.endCapSize.length * sw : capSize,
+        sw,
+        el.stroke,
+        el.endCapSize ? el.endCapSize.width * sw : undefined,
+      )}
   </svg>
 {/if}
