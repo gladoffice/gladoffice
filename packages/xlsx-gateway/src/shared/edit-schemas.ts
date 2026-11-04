@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 // Zod schemas and limits shared by the xlsx gateway and the sheets app IPC surface.
 import { z } from 'zod'
 
@@ -284,12 +286,17 @@ export const workbookChartEditSchema = z
 /// Edit to a visual that already lives in the file, located by the sidecar's
 /// (drawingPath, anchor index) pair. `remove` deletes the anchor (charts
 /// fail closed in the gateway); `anchor` rewrites its from/to markers.
+/// `image` replaces the picture's source with a PNG, retaining its drawing.
 export const workbookVisualEditSchema = z
   .object({
     drawingPath: z.string().regex(/^xl\/drawings\/[A-Za-z0-9._/-]+\.xml$/),
     drawingIndex: z.number().int().nonnegative().max(10_000),
     remove: z.literal(true).optional(),
     anchor: drawingAnchorSchema.optional(),
+    image: z
+      .object({ mediaType: z.literal('image/png'), base64: z.string().min(1) })
+      .strict()
+      .optional(),
     /// New xfrm ext in EMU — sent with `anchor` when a rotated shape is
     /// resized (its anchor stores the rotated AABB, not the true frame).
     frameSize: z
@@ -301,8 +308,8 @@ export const workbookVisualEditSchema = z
       .optional(),
   })
   .strict()
-  .refine((edit) => edit.remove === true || edit.anchor !== undefined, {
-    message: 'A visual edit needs a removal or a new anchor.',
+  .refine((edit) => edit.remove === true || edit.anchor !== undefined || edit.image !== undefined, {
+    message: 'A visual edit needs a removal, a new anchor or a replacement picture.',
   })
 
 export type WorkbookStyleEdit = z.infer<typeof workbookStyleEditSchema>

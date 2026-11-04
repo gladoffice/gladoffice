@@ -7,6 +7,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import Dialogs from '@/app/components/dialogs/Dialogs.svelte';
 import { uiStore } from '@/app/stores/uiStore';
 import { initI18n } from '@/app/i18n';
+import Toasts from '@/app/components/Toasts.svelte';
 const mounted: ReturnType<typeof mount>[] = [];
 const captured = vi.hoisted(() => ({
   target: undefined as unknown,
@@ -69,4 +70,26 @@ it('PDF image dialogs bind the exact captured session and localized mode', () =>
   expect(captured.props!.session).toBe(session);
   flushSync(() => fireEvent.click(screen.getByRole('button', { name: 'Cancel' })));
   expect(uiStore.getState().dialog).toBeNull();
+});
+it('PDF reports an unreadable picture and tells the user to select it again', async () => {
+  uiStore.setState({ toasts: [] });
+  const apply = vi.fn();
+  const session = {
+    isCurrent: () => true,
+    load: async () => null,
+    preview: () => null,
+    apply,
+    dispose() {},
+  };
+  uiStore.getState().openDialog('imageTools', { session, mode: 'cutout' });
+  setup();
+  mounted.push(mount(Toasts, { target: document.body }));
+  await vi.waitFor(() =>
+    expect(
+      screen.getByRole('button', {
+        name: 'The image can no longer be edited. Select it again and retry.',
+      }),
+    ).toBeVisible(),
+  );
+  expect(apply).not.toHaveBeenCalled();
 });

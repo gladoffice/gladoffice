@@ -464,14 +464,25 @@ export function applyShapeEdit(
     clearVisualSelection(visualId)
   } else if (!updateVisualAdd(state.editJournal, visualId, changes)) {
     const visual = state.file.visuals.find((candidate) => candidate.id === visualId)
-    if (changes.text !== undefined || changes.anchor === undefined) {
+    if (
+      changes.text !== undefined ||
+      (changes.anchor === undefined && changes.imageDataUrl === undefined)
+    ) {
       ctx.setMessage(t('appFileVisualMoveDeleteOnly'))
       return
     }
     if (
       !visual ||
       !recordVisualEdit(state.editJournal, visual, {
-        anchor: changes.anchor,
+        ...(changes.anchor ? { anchor: changes.anchor } : {}),
+        ...(changes.imageDataUrl
+          ? {
+              image: {
+                mediaType: 'image/png' as const,
+                base64: changes.imageDataUrl.split(',')[1]!,
+              },
+            }
+          : {}),
         ...(changes.frameSize ? { frameSize: changes.frameSize } : {}),
       })
     ) {
@@ -494,12 +505,13 @@ export function applyShapeEdit(
       queueChartRefResync(ctx, state, visualId)
     },
   })
-  ctx.setMessage(
-    changes.remove
-      ? t('appVisualDeleted')
-      : changes.text !== undefined
-        ? t('appShapeTextUpdated')
-        : t('appShapeMoved'),
-  )
+  if (changes.imageDataUrl === undefined)
+    ctx.setMessage(
+      changes.remove
+        ? t('appVisualDeleted')
+        : changes.text !== undefined
+          ? t('appShapeTextUpdated')
+          : t('appShapeMoved'),
+    )
   ctx.refreshLazyVisuals(state)
 }

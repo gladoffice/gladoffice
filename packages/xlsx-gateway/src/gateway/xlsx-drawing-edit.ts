@@ -1,10 +1,20 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /// Surgical edits to visuals that already live in the file: remove an
-/// anchor, or move/resize one by rewriting its from/to markers. Visuals are
+/// anchor, replace its picture source, or move/resize its from/to markers. Visuals are
 /// located by the sidecar's (drawingPath, drawingIndex) pair — the index
 /// counts every anchor element in document order, matching visuals.rs.
 
 import type { WorkbookVisualEdit } from '../shared/edit-schemas'
-import { relsPathFor, resolveRelTarget, type MutablePackage } from './xlsx-drawing-add'
+import {
+  allocatePartPath,
+  appendRelationship,
+  registerContentTypeOverride,
+  relativeTarget,
+  relsPathFor,
+  resolveRelTarget,
+  type MutablePackage,
+} from './xlsx-drawing-add'
 import {
   parseRelationships,
   partPathForRels,
@@ -62,7 +72,34 @@ export async function applyVisualEdits(
         throw new VisualEditError('Duplicate edits target the same drawing anchor.')
       }
       seen.add(edit.drawingIndex)
-      xml = applyOneEdit(xml, edit, removedRelationships)
+      if (edit.image && !edit.remove) {
+        const anchor = [...xml.matchAll(ANCHOR_PATTERN)][edit.drawingIndex]
+        const blip =
+          anchor && /<(?:[\w.-]+:)?blip\b[^>]*\s([\w.-]+):embed="([^"]+)"/.exec(anchor[0])
+        if (!anchor || !anchor[0].includes(`<${anchor[1] ?? ''}pic`) || !blip)
+          throw new VisualEditError('The selected drawing is not an embedded picture.')
+        const mediaPath = await allocatePartPath(pkg, 'xl/media/image', '.png')
+        pkg.addBinary(
+          mediaPath,
+          Uint8Array.from(atob(edit.image.base64), (char) => char.charCodeAt(0)),
+        )
+        touchedEntries.add(mediaPath)
+        await registerContentTypeOverride(pkg, mediaPath, 'image/png', touchedEntries)
+        const relsPath = relsPathFor(drawingPath)
+        const relId = await appendRelationship(
+          pkg,
+          relsPath,
+          'http://schemas.openxmlformats.org/officeDocument/2006/relationships/image',
+          relativeTarget(drawingPath, mediaPath),
+        )
+        touchedEntries.add(relsPath)
+        const replacement = anchor[0].replace(blip[0], () =>
+          blip[0].replace(`${blip[1]}:embed="${blip[2]}"`, `${blip[1]}:embed="${relId}"`),
+        )
+        xml = xml.slice(0, anchor.index) + replacement + xml.slice(anchor.index + anchor[0].length)
+        removedRelationships.push({ id: blip[2]!, kind: 'image' })
+      }
+      if (edit.remove || edit.anchor) xml = applyOneEdit(xml, edit, removedRelationships)
     }
     if (removedRelationships.length > 0) {
       await cleanupRemovedAnchorRelationships(

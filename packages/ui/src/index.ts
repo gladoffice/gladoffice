@@ -61,13 +61,6 @@ export {
 } from './shape-library'
 export { shapeClipCss } from './shape-clip'
 export {
-  removeBackground,
-  sampleBackgroundColors,
-  type CutoutResult,
-  type PixelImage,
-  type RGB,
-} from './cutout'
-export {
   NOTCH,
   clampZoom,
   createWheelPager,

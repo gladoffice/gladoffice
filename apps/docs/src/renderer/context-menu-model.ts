@@ -123,6 +123,7 @@ export function contextMenuItems(
     items.push(
       item('viewImage', 'appViewImage', { run: () => props.onViewImage(menu.imageSrc!) }),
       item('saveImage', 'appSaveImageAs', { run: () => props.onSaveImageAs(menu.imageSrc!) }),
+      edit('removeBackground', 'ribbonRemoveBg', { run: props.onRemoveBackground }),
       separator('image'),
     )
   const { from, to } = editor.state.selection

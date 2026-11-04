@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import { onMount, tick, untrack } from 'svelte';
+  import { onMount, tick } from 'svelte';
   import { htmlDir, htmlLang, type Lang } from '@gladoffice/i18n';
   import type { ImageToolsSession, ImageToolEdit } from '@/app/editor/image-tools-session';
   import type { PixelCrop } from '@/app/editor/image-tools-pixels';
@@ -15,7 +15,6 @@
     topRight: string;
     bottomLeft: string;
     bottomRight: string;
-    tolerance: string;
     opacityValue: string;
     unavailable: string;
     apply: string;
@@ -30,7 +29,7 @@
     returnFocus,
   }: {
     session: ImageToolsSession;
-    mode: 'crop' | 'cutout' | 'opacity';
+    mode: 'crop' | 'opacity';
     labels: Labels;
     lang: Lang;
     onClose: () => void;
@@ -39,7 +38,7 @@
   const owner = $derived(session);
   let source = $state.raw<ImagePixels | null>(null);
   let crop = $state<PixelCrop>({ x: 0, y: 0, width: 1, height: 1 });
-  let value = $state(untrack(() => (mode === 'opacity' ? 100 : 20)));
+  let value = $state(100);
   let failed = $state(false);
   let dialog: HTMLDivElement;
   let preview = $state<HTMLDivElement>();
@@ -282,8 +281,8 @@
       </div>
       {#if mode !== 'crop'}
         <label class="range"
-          ><span>{mode === 'cutout' ? labels.tolerance : labels.opacityValue}</span><input
-            aria-label={mode === 'cutout' ? labels.tolerance : labels.opacityValue}
+          ><span>{labels.opacityValue}</span><input
+            aria-label={labels.opacityValue}
             type="range"
             min="0"
             max="100"

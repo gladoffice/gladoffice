@@ -2,6 +2,7 @@
 // Modified by GladOffice.
 import { createContext, useContext, useEffect, useState } from 'react'
 import type { ReactNode } from 'react'
+import { createSubscriber } from 'svelte/reactivity'
 import { htmlDir, htmlLang, type Lang, type Params } from '@gladoffice/i18n'
 import { translateSheets as translate, type StringKey } from './strings'
 
@@ -11,9 +12,20 @@ type TFunc = (key: StringKey, params?: Params) => string
 // mirror for non-React modules (edit-journal, lazy-plan, AI tools …);
 // set before first render and on every language switch
 let moduleLang: Lang = 'zh'
-export const getLang = (): Lang => moduleLang
+let languageChanged = () => {}
+const subscribeLanguage = createSubscriber((update) => {
+  languageChanged = update
+  return () => {
+    languageChanged = () => {}
+  }
+})
+export const getLang = (): Lang => {
+  subscribeLanguage()
+  return moduleLang
+}
 export const setModuleLang = (lang: Lang): void => {
   moduleLang = lang
+  languageChanged()
 }
 /** module-level translator — components should prefer useI18n().t so they re-render on switch */
 export const t: TFunc = (key, params) => translate(moduleLang, key, params)

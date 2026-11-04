@@ -4056,18 +4056,25 @@ round-trip through PowerPoint`.
   `{ dataUrl, pixels }` (a transparent PNG and its `ImageData`) on Apply and `null` on
   Cancel, Escape, a click outside or the editor's abort. The editor applies the result
   through its own undoable change. The dialog, its strings (21 languages, its own
-  dictionaries) and both methods load on first use. This branch wires the artboard
-  editors (Design, Slides and the others that share it); Docs, PDF and Sheets follow
-  (TODO.md).
+  dictionaries) and both methods load on first use. The artboard editors, Docs, PDF
+  and Sheets use this dialog; the former `@gladoffice/ui/cutout` and Docs-only
+  `CutoutDialog.svelte` are retired.
 - **Opening it:** Picture Tools › Remove Background (the picture toolbar and its menu)
-  and the picture's right-click menu.
+  and the picture's right-click menu in the artboard editors; the Docs Picture tab
+  and picture right-click menu; the PDF Edit-mode picture toolbar and right-click
+  menu; and the Sheets picture right-click menu. Docs replaces the captured picture
+  through its existing picture edit transaction; PDF uses its image replacement
+  command; Sheets uses its visual journal and undo stack. Cancel changes nothing.
+  Sheets saves the replacement PNG in the selected picture's drawing relationship,
+  preserving its anchor, crop, transforms and other pictures sharing the source.
 - **The dialog:** a segmented choice at the top, **One-click remove** (the default) and
   **By color**; the original picture on the left and the result on a checkerboard on the
   right; Apply and Cancel. Apply replaces the picture with the transparent PNG (one undo
   step); pictures from other sites that the browser will not let us read say so. The
   dialog works on, and Apply saves, the picture at most 2048 px on its longer side (a
   larger one is scaled down, as PowerPoint compresses pictures), so every change
-  previews at once. Its pixels are kept only while the dialog is open; a picture or a
+  previews at once. Opening it moves focus into the dialog once; closing returns focus
+  to the opener. Its pixels are kept only while the dialog is open; a picture or a
   result that arrives after it closed is dropped.
 - **One-click remove** starts by itself when the dialog opens: U²-Net small (`u2netp`,
   fp16 weights, 2.4 MB) finds the subject and everything else becomes transparent. It
@@ -4101,7 +4108,18 @@ the dialog closed is not read`, `one-click remove is the default and starts at o
 Apply hands back the cut-out`, `By color removes the corner colour without the model, and
 Cancel gives nothing`, `says so when one-click remove cannot run`;
   (`packages/artboard`) `applies the cut-out picture as one undoable change`, `a cancelled
-dialog changes nothing, and one the editor closes is aborted`; (`packages/pptx-artboard`) `a
+dialog changes nothing, and one the editor closes is aborted`;
+  (`apps/docs`) `Docs Picture tab removes the background through the shared dialog and undo restores the picture`,
+  `Docs picture right-click removes the background through the shared dialog and undo restores the picture`,
+  `Docs cancels background removal when its document closes`;
+  (`apps/pdf`) `PDF picture toolbar removes the background through the shared dialog and undo restores the picture`,
+  `PDF picture right-click removes the background through the shared dialog and undo restores the picture`,
+  `PDF picture right-click waits for release before opening the menu`,
+  `PDF cancels background removal without changing the picture`,
+  `PDF reports an unreadable picture and tells the user to select it again`;
+  (`apps/sheets`) `Sheets picture right-click removes the background and undo restores the picture`;
+  (`packages/xlsx-gateway`) `a cut-out replaces only its picture source and preserves the drawing on save`;
+  (`packages/pptx-artboard`) `a
 cut-out picture saves as its transparent PNG`; (E2E, `e2e/web/remove-background.spec.ts`, Chromium) `one-click
 remove makes the background transparent and undo restores the picture`, `remove background
 by color makes a transparent picture` (`e2e/web/slides-editing.spec.ts`).
