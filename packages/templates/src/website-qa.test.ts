@@ -255,6 +255,21 @@ describe('website QA scan', () => {
       expect(kinds(f, 'card-partly-linked').sort()).toEqual(['one', 'two'])
     }, 120_000)
 
+    it('sees a hover that plays on the card around its link, not a card that never changes', async () => {
+      const card = (id: string, link: string) =>
+        `<div data-el-id="${id}" data-el-type="group" style="position:relative;width:300px;height:120px;background:#eee"><a data-el-id="${link}" data-el-type="text" href="#${link}" style="text-decoration:none;color:#111">${link}</a></div>`
+      const url = page(
+        'cards',
+        // the runtime plays the card's lift while its link is hovered
+        '[data-el-id="lifted"]:has(a:hover){filter:drop-shadow(0 8px 13px rgba(0,0,0,.27))}',
+        `<section>${card('lifted', 'go')}${card('still', 'stay')}</section>` +
+          '<script>var TIMELINE={auto:[],clicks:[],hover:[{id:"lifted",effect:"hover-lift",duration:160,delay:0,kind:"hover",on:["go"]},{id:"still",effect:"hover-lift",duration:160,delay:0,kind:"hover",on:["stay"]}]}</script>',
+      )
+      const f = await structureFindings(browser, url)
+      expect(kinds(f, 'link-without-hover')).not.toContain('go')
+      expect(kinds(f, 'link-without-hover')).toContain('stay')
+    }, 120_000)
+
     it('passes a row or a frame part moved by its one link\'s hover, not one in a frame of several links', async () => {
       const band = (id: string, ground: string, inner: string) =>
         `<div data-el-id="${id}" data-el-type="group" style="position:relative;height:120px"><div data-el-id="${ground}" data-el-type="shape" style="position:absolute;left:0;right:0;top:60px;height:60px;background:#123"></div>${inner}</div>`

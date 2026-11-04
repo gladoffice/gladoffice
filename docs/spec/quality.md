@@ -344,7 +344,8 @@ opens every page in headless Chromium:
   and a part of a frame with one destination whose hover the export moved onto that link,
   pass, owner decision 2026-11-03; a press, `tap-press`, may press the box that holds its link); `nested-interactive` (a link, button or
   `[role=link]`/`[tabindex]` element inside another); `link-without-hover` (a link, a run link
-  inside a text included, whose own and descendants' computed style, pseudo-elements and the parts its hover moves are the same
+  inside a text included, whose own and descendants' computed style, pseudo-elements, the parts its hover moves and the
+  elements a hover listening on it plays on (a card or row around it, QA scan 4) are the same
   with the pointer on it as at rest); `button-label-off-centre` (a painted link or button up
   to 160 px tall with one text whose glyphs' centre is more than 3 px from the button's,
   down, or across when the text is centred); `button-without-link` (a `<button>` the export

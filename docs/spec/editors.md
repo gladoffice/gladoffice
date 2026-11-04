@@ -3646,7 +3646,11 @@ replaces, and only colours switch.
   Without a scheme (the editor's service could not work one out) the page is written as
   before. Decks, designs and an app's overview page carry no scheme. `exportHtmlFiles(doc,
 kind, { scheme })`: the editor passes the document's scheme or the one the service works
-  out.
+  out. A text that keeps its colours for the picture it lies on, at a breakpoint where that
+  picture is hidden or placed in flow (a hero photo above its text on a phone), is on the
+  page's ground there: from that breakpoint its colour is written as its role's variable, so
+  the other scheme draws it as the page draws its text (QA scan 4, E10; `flow.test.ts`: `a text
+  kept for its picture follows the scheme where the picture leaves it`).
 - **Acceptance** (`packages/artboard/src/utils/scheme.test.ts`): `a scheme map sends each role
 colour of the shown set to the other set, the first role winning a shared colour`,
   `swapping the scheme repaints role colours everywhere and keeps alpha and other colours`,

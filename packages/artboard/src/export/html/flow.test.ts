@@ -129,6 +129,16 @@ describe('flow export (docs/spec/auto-layout.md, CSS export)', () => {
     expect(html).toMatch(/@media \(max-width:639\.98px\)\{\n[^}]*\[data-el-id="row"\]>\.al-in\{flex-direction:column!important/)
   })
 
+  it('orders at a breakpoint start at 0, so grounds and the page texture stay behind a section moved first', () => {
+    const a = group('a', [createText({ id: 'a-t', text: 'A' })], { autoLayout: al({ direction: 'column' }) })
+    const b = setOverride(group('b', [createText({ id: 'b-t', text: 'B' })], { autoLayout: al({ direction: 'column' }) }), 'phone', { order: -5 })
+    const html = page(site([a, b]))
+    const phone = html.slice(html.indexOf('@media (max-width:639.98px){'))
+    expect(phone).toMatch(/\[data-el-id="b"\]\{[^}]*order:0!important/)
+    expect(phone).toMatch(/\[data-el-id="a"\]\{[^}]*order:5!important/)
+    expect(phone).not.toMatch(/order:-/)
+  })
+
   it("a panel behind a row's column follows the column where the row stacks", () => {
     const panel = {
       ...createShape({ id: 'panel', x: 720, y: 0, width: 720, height: 600, shapeId: 'rect', fill: '#274d62' }),
@@ -159,6 +169,96 @@ describe('flow export (docs/spec/auto-layout.md, CSS export)', () => {
     expect(phone).toMatch(/\[data-el-id="panel"\]\{display:none!important/)
     // and nowhere wider
     expect(html.slice(0, html.indexOf('@media (max-width:639.98px){'))).not.toMatch(/\[data-gl-col\]\{display:block/)
+  })
+
+  it('a tilted or shaped panel follows its column too', () => {
+    const panel = {
+      ...createShape({ id: 'panel', x: 720, y: 0, width: 720, height: 600, shapeId: 'ticket', fill: '#274d62' }),
+      rotation: 2,
+      layout: { absolute: true, constraints: { h: 'scale' as const, v: 'scale' as const } },
+    }
+    const col = (id: string, x: number) =>
+      group(id, [createText({ id: `${id}-t`, x: 0, y: 0, width: 600, height: 40, text: 'Words', color: '#ffffff' })], {
+        x,
+        y: 10,
+        width: 660,
+        height: 580,
+        autoLayout: al({ direction: 'column' }),
+      })
+    const row = setOverride(group('row', [col('left', 20), col('right', 740)], { height: 600, autoLayout: al() }), 'phone', {
+      autoLayout: { direction: 'column' },
+    })
+    const sec = group('sec', [panel, row], { height: 600, autoLayout: al({ direction: 'column', padding: { t: 0, r: 0, b: 0, l: 0 } }) })
+    const dom = new DOMParser().parseFromString(page(site([sec])), 'text/html')
+    expect(dom.querySelector('[data-el-id="right"] > [data-gl-col]')?.getAttribute('style')).toMatch(/background-color:#274d62/i)
+  })
+
+  it("a panel never paints a column that lies on a nearer frame's own ground", () => {
+    const panel = {
+      ...createShape({ id: 'paper', x: 60, y: 0, width: 1320, height: 900, shapeId: 'rect', fill: '#edf0e8' }),
+      layout: { absolute: true, constraints: { h: 'left-right' as const, v: 'top-bottom' as const } },
+    }
+    const ground = {
+      ...createShape({ id: 'band-ground', x: 0, y: 0, width: 1440, height: 300, shapeId: 'rect', fill: '#255485' }),
+      layout: { absolute: true, constraints: { h: 'left-right' as const, v: 'top-bottom' as const } },
+    }
+    const cols = setOverride(
+      group('cols', [createText({ id: 'on-band', x: 0, y: 0, width: 600, height: 40, text: 'Words', color: '#edf0e8' })], {
+        x: 80,
+        y: 40,
+        width: 1280,
+        height: 200,
+        autoLayout: al(),
+      }),
+      'phone',
+      { autoLayout: { direction: 'column' } },
+    )
+    const band = group('band', [ground, cols], { y: 500, height: 300, autoLayout: al({ direction: 'column', padding: { t: 40, r: 0, b: 0, l: 0 } }) })
+    const sec = group('sec', [panel, band], { height: 900, autoLayout: al({ direction: 'column', padding: { t: 500, r: 0, b: 0, l: 0 } }) })
+    const html = page(site([sec]))
+    expect(html).not.toMatch(/data-scheme-owner="paper"/)
+  })
+
+  it("a panel never paints a text drawn on a card's own inset ground", () => {
+    const panel = setOverride(
+      {
+        ...createShape({ id: 'band', x: 0, y: 0, width: 1440, height: 600, shapeId: 'rect', fill: '#dde5d3' }),
+        layout: { absolute: true, constraints: { h: 'scale' as const, v: 'scale' as const } },
+      },
+      'tablet',
+      { hidden: true },
+    )
+    const cardBg = {
+      ...createShape({ id: 'card-bg', x: 0, y: 25, width: 1280, height: 250, shapeId: 'rounded-rect', fill: '#fffdf9' }),
+      layout: { absolute: true, constraints: { h: 'left-right' as const, v: 'top-bottom' as const } },
+    }
+    const t = (id: string, y: number) => createText({ id, x: 50, y, width: 400, height: 30, text: 'Words', color: '#2f4a3a' })
+    const card = group('card', [cardBg, t('on-card', 60), t('on-card-2', 200)], { x: 80, y: 200, width: 1280, height: 280, autoLayout: al({ direction: 'column' }) })
+    const sec = group('sec', [panel, card], { height: 600, autoLayout: al({ direction: 'column', padding: { t: 200, r: 80, b: 0, l: 80 } }) })
+    expect(page(site([sec]))).not.toMatch(/data-scheme-owner="band"/)
+  })
+
+  it('a page-level panel hidden at a breakpoint follows the columns lying wholly on it', () => {
+    const panel = setOverride(
+      {
+        ...createShape({ id: 'dark-field', x: 0, y: 400, width: 1440, height: 800, shapeId: 'rect', fill: '#164236' }),
+        layout: { absolute: true, constraints: { h: 'left' as const, v: 'top' as const } },
+      },
+      'tablet',
+      { hidden: true },
+    )
+    const t = (id: string, y: number, color: string) => createText({ id, x: 0, y, width: 600, height: 40, text: 'Words', color })
+    const top = group('top', [t('on-page', 0, '#164236')], { x: 40, y: 40, width: 1360, height: 100, autoLayout: al({ direction: 'column' }) })
+    const low = group('low', [t('on-field', 0, '#ffffff')], { x: 40, y: 600, width: 1360, height: 100, autoLayout: al({ direction: 'column' }) })
+    const sec = group('sec', [top, low], { height: 1200, autoLayout: al({ direction: 'column', padding: { t: 40, r: 40, b: 0, l: 40 } }) })
+    const html = page(site([panel, sec]))
+    const dom = new DOMParser().parseFromString(html, 'text/html')
+    expect(dom.querySelector('[data-el-id="low"] > [data-gl-col]')?.getAttribute('style')).toMatch(/background-color:#164236/i)
+    // the section is partly on the page's own colour: neither it nor its first column takes the panel's
+    expect(dom.querySelector('[data-el-id="sec"] > [data-gl-col]')).toBeNull()
+    expect(dom.querySelector('[data-el-id="top"] > [data-gl-col]')).toBeNull()
+    const tablet = html.slice(html.indexOf('@media (max-width:1023.98px){'))
+    expect(tablet).toMatch(/\[data-el-id="low"\]>\[data-gl-col\]\{display:block!important/)
   })
 
   it('a hug group with only absolute children exports its design aspect ratio', () => {
@@ -236,6 +336,24 @@ describe('flow export (docs/spec/auto-layout.md, CSS export)', () => {
       expect(v['--menu-ink-l']).toBe('#f3f6ee')
       // the scheme export leaves the menu's colours as written
       expect(withScheme(doc)).toMatch(/<details class="al-menu" data-scheme-owner="gc-kept"/)
+    })
+
+    it('a text kept for its picture follows the scheme where the picture leaves it', () => {
+      const doc = site([])
+      const pic = setOverride(
+        { ...createImage({ id: 'hero-pic', x: 0, y: 0, width: 1440, height: 600, src: 'data:image/png;base64,AA==' }), layout: { absolute: true, constraints: { h: 'left-right' as const, v: 'top-bottom' as const } } },
+        'phone',
+        { layout: { absolute: false } },
+      )
+      const title = { ...createText({ id: 'title', x: 80, y: 200, width: 600, height: 60, text: 'Hello' }), color: LIGHT.text }
+      doc.pages[0]!.elements = [group('hero', [pic, title], { height: 600, autoLayout: al({ direction: 'column', padding: { t: 200, r: 80, b: 40, l: 80 } }) })]
+      const html = withScheme(doc)
+      // on the picture it keeps its colour in both schemes
+      expect(html).toMatch(/<div data-el-id="title"[^>]*>\s*<div style="[^"]*color: rgb\(21, 62, 65\)/)
+      // where the picture is in flow, it is the page's text colour in either scheme
+      const phone = html.slice(html.indexOf('@media (max-width:639.98px){'))
+      expect(phone).toMatch(/\[data-el-id="title"\][^{]*\{color:var\(--gc-text\)!important/)
+      expect(html.slice(0, html.indexOf('@media (max-width:639.98px){'))).not.toMatch(/\[data-el-id="title"\][^{]*\{color:var/)
     })
 
     it('a menu without a scheme falls back to black or white on its panel', () => {
