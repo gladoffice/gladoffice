@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSyn
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { afterEach, expect, it, vi } from 'vitest'
-import { addStyleSite, splitStyleFiles } from '../add-styles-site.mjs'
+import { addStyleSite, SECOND_GROUP, splitStyleFiles } from '../add-styles-site.mjs'
 import { projectForPath, siteFiles, styleProjectErrors, styleReferenceErrors, styleSiteHeaderErrors } from '../check-web-build.mjs'
 import router from '../../workers/styles-router/index.js'
 
@@ -32,7 +32,7 @@ function fixture() {
   put(dist, '_headers', APP)
   put(dist, 'sitemap-app.xml', '<urlset/>')
   for (const path of ['styles/index.html', 'styles/woodcut/index.html', 'styles/_astro/main.css', 'styles/hero/a.webp', '404.html']) put(styles, path)
-  for (const lang of ['fr', 'zh-TW', 'de']) {
+  for (const lang of ['fr', 'zh-TW', 'nl', 'it']) {
     put(styles, `styles/${lang}/index.html`)
     put(styles, `styles/${lang}/woodcut/index.html`)
     put(styles, `styles/${lang}/c/art/page/2/index.html`)
@@ -83,29 +83,36 @@ it('the split keeps every style file in exactly one project and every old URL re
   expect(styleProjectErrors(siteFiles(f.dist), siteFiles(f.second), generatedConfig(f.root))).toEqual([])
 })
 
-it('language file counts balance both projects with room below the host limit', () => {
+it('the second project gets exactly the fixed group, whatever the file counts', () => {
   const main = files('assets/', 6)
   const source = [
     { path: '_headers', size: 1 },
-    ...['en', 'fr', 'de', 'ja'].map((lang) => ({ path: `sitemap-styles-${lang}.xml`, size: 1 })),
+    ...['en', 'fr', 'de', 'ja', 'it', 'id'].map((lang) => ({ path: `sitemap-styles-${lang}.xml`, size: 1 })),
     ...files('styles/', 3),
     ...files('styles/fr/', 12),
     ...files('styles/de/', 8),
     ...files('styles/ja/', 4),
+    ...files('styles/it/', 2),
+    ...files('styles/id/', 30),
   ]
   const split = splitStyleFiles(main, source)
-  expect(split.languagesB).toEqual(['de', 'fr'])
+  expect(split.languagesB).toEqual(['id', 'it'])
+  expect(split.second).toHaveLength(1 + 32)
+  expect(split.first.map(({ path }) => path)).toContain('sitemap-styles-it.xml')
   expect(split.first.length).toBeLessThanOrEqual(19_000)
   expect(split.second.length).toBeLessThanOrEqual(19_000)
-  expect(Math.abs(split.first.length - split.second.length)).toBeLessThanOrEqual(8)
   expect(splitStyleFiles([...main].reverse(), [...source].reverse())).toMatchObject({ languagesB: split.languagesB })
+  expect(SECOND_GROUP).toEqual(['it', 'nl', 'pl', 'cs', 'ms', 'he', 'th', 'vi', 'id'])
 })
 
 it('an oversized split is refused before changing the output', () => {
   expect(() => splitStyleFiles(files('assets/', 19_001), [])).toThrow(/19,000.*reduc|reduc.*19,000/i)
   expect(() => splitStyleFiles([], [
+    { path: 'sitemap-styles-it.xml', size: 1 }, ...files('styles/it/', 19_000),
+  ])).toThrow(/dist-styles2.*19,000/)
+  expect(() => splitStyleFiles([], [
     { path: 'sitemap-styles-fr.xml', size: 1 }, ...files('styles/fr/', 19_000),
-  ])).toThrow(/19,000/)
+  ])).toThrow(/dist would hold.*19,000/)
   const f = fixture()
   put(f.dist, 'styles/stale.html', 'old')
   put(f.styles, 'styles/_font/font.css')
@@ -118,7 +125,7 @@ it('both projects keep the style headers and all sitemaps stay in the first proj
   addStyleSite(f)
   for (const project of [f.dist, f.second]) expect(styleSiteHeaderErrors(readFileSync(join(project, '_headers'), 'utf8'), true)).toEqual([])
   const index = readFileSync(join(f.dist, 'sitemap.xml'), 'utf8')
-  for (const lang of ['en', 'fr', 'zh-TW', 'de']) {
+  for (const lang of ['en', 'fr', 'zh-TW', 'nl', 'it']) {
     expect(index).toContain(`https://gladoffice.com/sitemap-styles-${lang}.xml`)
     expect(readFileSync(join(f.dist, `sitemap-styles-${lang}.xml`), 'utf8')).toBe('<urlset/>')
   }
@@ -129,7 +136,7 @@ it('splitting again removes stale languages and regenerates the routes', () => {
   const f = fixture()
   const { languagesB: old } = addStyleSite(f)
   expect(old.length).toBeGreaterThan(0)
-  for (const lang of ['fr', 'zh-TW', 'de']) {
+  for (const lang of ['fr', 'zh-TW', 'nl', 'it']) {
     rmSync(join(f.styles, 'styles', lang), { recursive: true })
     rmSync(join(f.styles, `sitemap-styles-${lang}.xml`))
   }
@@ -145,7 +152,7 @@ it("generated routes exactly cover the second group's languages with bare and su
   const f = fixture()
   const { languagesB } = addStyleSite(f)
   const actual = routes(generatedConfig(f.root))
-  expect(languagesB).toContain('zh-TW')
+  expect(languagesB).toEqual(['it', 'nl'])
   expect(actual).toHaveLength(languagesB.length * 2)
   expect(new Set(actual.map(({ pattern }) => pattern))).toEqual(new Set(
     languagesB.flatMap((lang) => [`gladoffice.com/styles/${lang}`, `gladoffice.com/styles/${lang}/*`]),
@@ -164,7 +171,7 @@ it('generated routes exclude English, the first group, assets and sitemaps', () 
     for (const path of [`/styles/${lang}`, `/styles/${lang}/`, `/styles/${lang}/woodcut`]) expect(covered(path), path).toBe(true)
     for (const path of [`/styles/${lang}ance`, `/styles/${lang}.html`]) expect(covered(path), path).toBe(false)
   }
-  const firstGroup = ['fr', 'zh-TW', 'de'].filter((lang) => !languagesB.includes(lang))
+  const firstGroup = ['fr', 'zh-TW'].filter((lang) => !languagesB.includes(lang))
   expect(firstGroup.length).toBeGreaterThan(0)
   for (const path of ['/styles/', '/styles/woodcut/', '/styles/en', '/styles/en/woodcut/', '/styles/_astro/a.js', '/styles/favicon.svg', '/styles/hero/a.webp', '/styles/404.html', '/styles/unknown/', '/sitemap.xml', '/sitemap-styles-fr.xml', '/404.html', ...firstGroup.flatMap((lang) => [`/styles/${lang}`, `/styles/${lang}/woodcut/`])]) expect(covered(path), path).toBe(false)
 })

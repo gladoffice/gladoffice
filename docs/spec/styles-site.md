@@ -30,10 +30,12 @@ top bar (Pages, below), and the theme choice is shared with the app, being one o
 build:styles-site`, then `node tools/add-styles-site.mjs`, then `node
 tools/check-web-build.mjs` (`bun run build:site` runs the first three). `add-styles-site`
   splits `dist-styles/` by language between `dist/` (the app and the first group) and
-  `dist-styles2/` (the second group, under the same `styles/<lang>/` paths). It counts
-  every language's files, places larger groups first into the smaller project (ties by
-  language code, then the first project), and refuses either project above 19,000 files,
-  leaving 1,000 files below the 20,000 host limit. English has no language segment;
+  `dist-styles2/` (the second group, under the same `styles/<lang>/` paths). The second
+  group is a fixed list (`SECOND_GROUP` in `tools/add-styles-site.mjs`; see Hosting
+  below): `it`, `nl`, `pl`, `cs`, `ms`, `he`, `th`, `vi`, `id`. Each language stays whole in
+  one project. The script counts the files of each project and refuses either above 19,000,
+  leaving 1,000 files below the 20,000 host limit, with a message that names the project
+  and the list to change. English has no language segment;
   English pages, shared assets, `404.html` and every file outside a language directory
   stay in `dist/` and are served directly by the main Pages project without the Worker.
   The split generates two Worker routes per second-group language: the bare
@@ -169,6 +171,11 @@ projects with unchanged URLs. Workers Free allows 100,000 requests per day; stat
 asset requests are free and unlimited. The Worker is therefore routed only on the second
 group's language paths. English, the first group, shared assets, `404.html`, sitemaps and
 everything else are served directly by the main Pages project without the Worker.
+The second group is fixed (owner decision, 2026-11-04): `it`, `nl`, `pl`, `cs`, `ms`, `he`,
+`th`, `vi`, `id`. The Worker counts requests, so the second group holds the less-visited
+languages; `en`, `zh`, `zh-TW`, `ja`, `ko`, `fr`, `es`, `de`, `pt`, `ru`, `ar` and `hi` stay
+in the main project, where static asset requests cost nothing. The assignment does not
+follow file counts, so it stays stable when pages are added.
 The owner sets only `ORIGIN_B` in `workers/styles-router/wrangler.toml`.
 `add-styles-site` generates `wrangler.generated.toml` from the actual split, with two
 patterns per second-group language: `gladoffice.com/styles/<lang>` and
@@ -1062,7 +1069,7 @@ above the value when their column is narrow (a container query).
 Hosting unit tests (`tools/tests/styles-site-split.test.mjs`, synthetic files only):
 
 - `the split keeps every style file in exactly one project and every old URL reaches it`
-- `language file counts balance both projects with room below the host limit`
+- `the second project gets exactly the fixed group, whatever the file counts`
 - `an oversized split is refused before changing the output`
 - `both projects keep the style headers and all sitemaps stay in the first project`
 - `generated routes exactly cover the second group's languages with bare and subtree patterns`

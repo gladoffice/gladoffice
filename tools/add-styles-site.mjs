@@ -16,33 +16,30 @@ import { hostLimitErrors, projectForPath, siteFiles } from './check-web-build.mj
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const MAX_FILES = 19_000
 
-/** Count real files, keeping each language together and 1,000 files below the host limit. */
+/**
+ * The second Pages project's languages (owner decision, 2026-11-04): the Worker counts requests, so
+ * the less-visited languages go there; English and the twelve others stay with the app in `dist/`.
+ */
+export const SECOND_GROUP = ['it', 'nl', 'pl', 'cs', 'ms', 'he', 'th', 'vi', 'id']
+
+/** Put the second group's languages in `dist-styles2/`, each language whole; refuse a project over 19,000 files. */
 export function splitStyleFiles(main, styles) {
-  const languages = styles.flatMap(({ path }) => /^sitemap-styles-(.+)\.xml$/.exec(path)?.[1] ?? [])
-  const byLanguage = new Map(languages.filter((lang) => lang !== 'en').map((lang) => [lang, []]))
   const first = new Map(main.filter(({ path }) => !path.startsWith('styles/') && !/^sitemap-styles-.+\.xml$/.test(path)).map((file) => [file.path, file]))
   if (!first.has('sitemap.xml')) first.set('sitemap.xml', { path: 'sitemap.xml', size: 0 })
   const second = [{ path: '_headers', size: 0 }]
+  const languagesB = new Set()
   for (const file of styles) {
     if (file.path === '_headers') continue
     const lang = /^styles\/([^/]+)\//.exec(file.path)?.[1]
-    if (byLanguage.has(lang)) byLanguage.get(lang).push(file)
-    else first.set(file.path, file)
+    if (SECOND_GROUP.includes(lang)) {
+      languagesB.add(lang)
+      second.push(file)
+    } else first.set(file.path, file)
   }
-  const languagesB = []
-  const groups = [...byLanguage].sort(([a, af], [b, bf]) => bf.length - af.length || (a < b ? -1 : a > b ? 1 : 0))
-  for (const [lang, files] of groups) {
-    if (!files.length) continue
-    if (first.size <= second.length) for (const file of files) first.set(file.path, file)
-    else {
-      languagesB.push(lang)
-      second.push(...files)
-    }
-  }
-  const result = { first: [...first.values()], second, languagesB: languagesB.sort() }
+  const result = { first: [...first.values()], second, languagesB: [...languagesB].sort() }
   for (const [name, files] of [['dist', result.first], ['dist-styles2', result.second]]) {
     if (files.length > MAX_FILES)
-      throw new Error(`${name} needs ${files.length.toLocaleString('en')} files: reduce it to at most 19,000 files before deploying (1,000 below the host limit).`)
+      throw new Error(`${name} would hold ${files.length.toLocaleString('en')} files, over the 19,000 limit (1,000 below the host limit): move a language to the other project (SECOND_GROUP in tools/add-styles-site.mjs) or reduce the site before deploying.`)
     const errors = hostLimitErrors(name, files)
     if (errors.length) throw new Error(errors.join('\n'))
   }

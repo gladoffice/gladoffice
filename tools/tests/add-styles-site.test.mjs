@@ -32,13 +32,13 @@ test('the style site is split beside dist with its sitemaps in the index', () =>
     writeFileSync(join(dist, 'index.html'), 'app')
     writeFileSync(join(dist, '_headers'), APP)
     writeFileSync(join(dist, 'sitemap-app.xml'), '<urlset/>')
-    mkdirSync(join(styles, 'styles', 'zh'), { recursive: true })
-    writeFileSync(join(styles, 'styles', 'zh', 'woodcut.html'), 'page')
+    mkdirSync(join(styles, 'styles', 'nl'), { recursive: true })
+    writeFileSync(join(styles, 'styles', 'nl', 'woodcut.html'), 'page')
     writeFileSync(join(styles, 'sitemap-styles-en.xml'), '<urlset/>')
-    writeFileSync(join(styles, 'sitemap-styles-zh.xml'), '<urlset/>')
+    writeFileSync(join(styles, 'sitemap-styles-nl.xml'), '<urlset/>')
     writeFileSync(join(styles, '_headers'), STYLES)
     addStyleSite({ dist, styles, siteUrl: 'https://gladoffice.com/' })
-    assert.equal(readFileSync(join(root, 'dist-styles2', 'styles', 'zh', 'woodcut.html'), 'utf8'), 'page')
+    assert.equal(readFileSync(join(root, 'dist-styles2', 'styles', 'nl', 'woodcut.html'), 'utf8'), 'page')
     assert.equal(existsSync(join(dist, 'styles', 'stale.html')), false)
     assert.equal(existsSync(join(dist, 'styles', '_headers')), false)
     assert.deepEqual(styleSiteHeaderErrors(readFileSync(join(dist, '_headers'), 'utf8'), true), [])
@@ -48,7 +48,7 @@ test('the style site is split beside dist with its sitemaps in the index', () =>
       [
         'https://gladoffice.com/sitemap-app.xml',
         'https://gladoffice.com/sitemap-styles-en.xml',
-        'https://gladoffice.com/sitemap-styles-zh.xml',
+        'https://gladoffice.com/sitemap-styles-nl.xml',
       ],
     )
     // a build for local review (pictures and fonts linked from the repository) is refused
