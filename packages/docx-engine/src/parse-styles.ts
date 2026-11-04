@@ -90,12 +90,15 @@ export async function parseStyles(
   const root = parsed.find((n) => nameOf(n) === 'w:styles')
   if (!root) return { styles, docDefaults: { ...BUILT_IN_DOC_DEFAULTS } }
 
-  let docDefaults: DocDefaults | undefined
   const defaultsNode = findChild(root, 'w:docDefaults')
-  if (!defaultsNode) docDefaults = { ...BUILT_IN_PARA_DEFAULTS }
+  const rPr = findChild(findChild(defaultsNode ?? {}, 'w:rPrDefault') ?? {}, 'w:rPr')
+  // Word's absent-run defaults differ from a present, empty w:rPr (10pt).
+  let docDefaults: DocDefaults | undefined = rPr
+    ? {}
+    : { asciiFont: 'Aptos', eastAsiaFont: 'DengXian', sizeHalfPoints: 24 }
+  if (!defaultsNode) Object.assign(docDefaults, BUILT_IN_PARA_DEFAULTS)
   else {
-    const dd: DocDefaults = {}
-    const rPr = findChild(findChild(defaultsNode, 'w:rPrDefault') ?? {}, 'w:rPr')
+    const dd = docDefaults
     const sz = rPr ? attrsOf(findChild(rPr, 'w:sz') ?? {})['w:val'] : undefined
     if (sz) dd.sizeHalfPoints = parseInt(sz, 10) || undefined
     const ddRf = themedRFonts(rPr ? attrsOf(findChild(rPr, 'w:rFonts') ?? {}) : {}, themeFonts)
@@ -161,7 +164,7 @@ export async function parseStyles(
       dd.spaceAfterAuto =
         spacingAttrs['w:afterAutospacing'] === '1' || spacingAttrs['w:afterAutospacing'] === 'true'
     if (pPr && onOffOf(pPr, 'w:suppressAutoHyphens')) dd.suppressAutoHyphens = true
-    if (Object.keys(dd).length > 0) docDefaults = dd
+    docDefaults = Object.keys(dd).length > 0 ? dd : undefined
   }
 
   const basedOnIds = new Map<string, string>()

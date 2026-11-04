@@ -62,6 +62,11 @@ Word 2024 (16.0.17932, Windows, PDF export, 2026-11-03) against GladOffice Docs 
 Export PDF, main at cffe502f01) and LibreOffice 26.2. Every file opens in Word without a
 repair prompt. Page counts match Word except 31.
 
+Pagination corpus `simple.docx` and `fixture-simple.docx`: absent default run properties
+use Aptos / DengXian at 12 pt (measured from Word's PDF, correcting the review's
+approximate 11 pt). Saving preserves absent defaults instead of inserting empty
+`rPrDefault` / `docDefaults`; existing font fallback chains supply both faces.
+
 Word agrees with GladOffice (LibreOffice differs):
 
 - `09-sections-orientation.docx`: the title page is centred vertically.

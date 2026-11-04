@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import { PPR_CHILD_ORDER, RPR_CHILD_ORDER, splitXmlChildren } from './generate'
 import { escapeXmlAttr } from './xml-utils'
 
@@ -374,6 +376,7 @@ export function upsertStyleXml(xml: string, up: StyleUpsert): string {
 /** Patch only the requested default font slots, preserving all other defaults. */
 export type DefaultFonts = Pick<StyleRunProps, 'font' | 'eastAsiaFont'>
 export function mergeDefaultFontsXml(xml: string, fonts: DefaultFonts): string {
+  if (fonts.font === undefined && fonts.eastAsiaFont === undefined) return xml
   const declaration = xml.slice(0, xml.indexOf('<w:styles'))
   const root = xml.slice(xml.indexOf('<w:styles'))
   const styles = new Children(splitXmlChildren(innerOf(root)), [
@@ -394,6 +397,7 @@ export function mergeDefaultFontsXml(xml: string, fonts: DefaultFonts): string {
     RPR_CHILD_ORDER,
   )
   patchRun(run, fonts)
+  if (!run.size && !runDefault.get('w:rPr')) return xml
   runDefault.set('w:rPr', `<w:rPr>${run.toXml()}</w:rPr>`)
   defaults.set('w:rPrDefault', `<w:rPrDefault>${runDefault.toXml()}</w:rPrDefault>`)
   styles.set('w:docDefaults', `<w:docDefaults>${defaults.toXml()}</w:docDefaults>`)

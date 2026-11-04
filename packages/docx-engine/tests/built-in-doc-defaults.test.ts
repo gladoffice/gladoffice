@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 import JSZip from 'jszip'
 import { describe, expect, it } from 'vitest'
 import { parseDocx } from '../src/index'
@@ -27,7 +29,14 @@ describe('package without styles.xml', () => {
   })
 
   it('a present styles part keeps its own docDefaults', async () => {
-    const doc = await parseDocx(await buildDocx({ bodyXml: BODY }))
+    const doc = await parseDocx(
+      await buildDocx({
+        bodyXml: BODY,
+        stylesXml:
+          '<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Arial"/><w:sz w:val="22"/></w:rPr></w:rPrDefault></w:docDefaults></w:styles>',
+      }),
+    )
     expect(doc.docDefaults?.asciiFont).not.toBe('Aptos')
+    expect(doc.docDefaults?.sizeHalfPoints).toBe(22)
   })
 })
