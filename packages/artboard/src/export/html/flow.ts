@@ -576,6 +576,9 @@ export function flowMarkup(
     // a reorder at a breakpoint: every sibling gets its place there (its index by default),
     // as the engine sorts them; CSS would put an unordered sibling first
     const ordered = BPS.map((bp) => bp !== 'desktop' && els.some((e) => overrideAt(e.responsive, bp).order !== undefined))
+    // shifted so the least is 0: the browser paints an absolute child (a ground, the page's
+    // texture) as order 0, so a negative order would paint the section under it
+    const least = BPS.map((bp, i) => (ordered[i] ? Math.min(0, ...els.map((e, k) => overrideAt(e.responsive, bp).order ?? k)) : 0))
     for (const [index, el] of els.entries()) {
       const n = nodes.get(el.id)
       if (!n) continue
@@ -591,7 +594,8 @@ export function flowMarkup(
         const decls = BPS.map((bp, i) => {
           const o = overrideAt(el.responsive, bp)
           const hidden = bp === 'desktop' ? !!el.hidden : (o.hidden ?? !!el.hidden)
-          const d = childDecls(eff[i]!, hidden, bp === 'desktop' ? undefined : (o.order ?? (ordered[i] ? index : undefined)), parent(bp), design)
+          const order = bp === 'desktop' ? undefined : (o.order ?? (ordered[i] ? index : undefined))
+          const d = childDecls(eff[i]!, hidden, order === undefined ? undefined : order - least[i]!, parent(bp), design)
           // an auto-layout group's box is a column its container fills, so a min-height on the
           // group reaches the container and the absolute children (a ground) placed in it
           if (!hidden && el.type === 'group' && el.autoLayout) Object.assign(d, { display: 'flex', 'flex-direction': 'column' })

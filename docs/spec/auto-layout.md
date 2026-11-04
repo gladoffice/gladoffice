@@ -589,7 +589,9 @@ designWidth), 1px)` for desktop display type and `breakpointSize/size px` below.
   (`@media (min-width:640px) and (max-width:1023.98px)`) and the phone block states the
   phone's, so a phone can turn off what the tablet turned on. Where any sibling has an
   `order` at a breakpoint, every sibling exports its order there (its index when it has
-  none), as the engine sorts them. An element hidden on desktop and shown at a breakpoint
+  none), as the engine sorts them, shifted so the least is 0: the browser paints an absolute
+  child of a flex container as `order: 0`, so a section moved first with a negative order
+  would paint under the page's texture and its frame's grounds (QA scan 4, E10). An element hidden on desktop and shown at a breakpoint
   is in the markup, hidden on desktop by its CSS. Element ids in selectors are CSS-escaped
   (every character but a letter, a digit, `-` and `_`), so no id can end the `<style>`
   block.

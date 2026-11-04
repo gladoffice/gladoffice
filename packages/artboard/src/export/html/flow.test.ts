@@ -129,6 +129,16 @@ describe('flow export (docs/spec/auto-layout.md, CSS export)', () => {
     expect(html).toMatch(/@media \(max-width:639\.98px\)\{\n[^}]*\[data-el-id="row"\]>\.al-in\{flex-direction:column!important/)
   })
 
+  it('orders at a breakpoint start at 0, so grounds and the page texture stay behind a section moved first', () => {
+    const a = group('a', [createText({ id: 'a-t', text: 'A' })], { autoLayout: al({ direction: 'column' }) })
+    const b = setOverride(group('b', [createText({ id: 'b-t', text: 'B' })], { autoLayout: al({ direction: 'column' }) }), 'phone', { order: -5 })
+    const html = page(site([a, b]))
+    const phone = html.slice(html.indexOf('@media (max-width:639.98px){'))
+    expect(phone).toMatch(/\[data-el-id="b"\]\{[^}]*order:0!important/)
+    expect(phone).toMatch(/\[data-el-id="a"\]\{[^}]*order:5!important/)
+    expect(phone).not.toMatch(/order:-/)
+  })
+
   it("a panel behind a row's column follows the column where the row stacks", () => {
     const panel = {
       ...createShape({ id: 'panel', x: 720, y: 0, width: 720, height: 600, shapeId: 'rect', fill: '#274d62' }),
