@@ -154,6 +154,8 @@ function pathsBackgroundImage(
   h: number,
   fillHex?: string,
   borderHex?: string,
+  x = -1,
+  y = -1,
 ): string {
   const fill = fillHex ? `#${fillHex}` : 'none'
   const stroke = borderHex ? `#${borderHex}` : 'none'
@@ -167,7 +169,7 @@ function pathsBackgroundImage(
         `stroke="${stroke === 'none' ? fill : stroke}" stroke-width="2.5"/>`,
     )
   const svg =
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="-1 -1 ${w} ${h}">` +
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="${x} ${y} ${w} ${h}">` +
     parts.join('') +
     '</svg>'
   return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`
@@ -223,7 +225,23 @@ export function shapeBackgroundCss(
   fillHex?: string,
   borderHex?: string,
   line?: LineRenderOpts,
+  adjust?: Record<string, number>,
 ): string | null {
+  if (prst === 'wedgeRoundRectCallout') {
+    const paths = presetPath(prst, w, h, adjust)!
+    const tipX = w / 2 + (w * (adjust?.adj1 ?? -20833)) / 100000
+    const tipY = h / 2 + (h * (adjust?.adj2 ?? 62500)) / 100000
+    const l = Math.min(0, tipX) - 1
+    const t = Math.min(0, tipY) - 1
+    const r = Math.max(w, tipX) + 1
+    const b = Math.max(h, tipY) + 1
+    const image = pathsBackgroundImage({ main: paths.path }, r - l, b - t, fillHex, borderHex, l, t)
+    // Border images paint outside the box without relaxing its text clipping.
+    return (
+      `border-image-source:${image};border-image-slice:0 fill;border-image-width:0;` +
+      `border-image-outset:${R(-t)}px ${R(r - w)}px ${R(b - h)}px ${R(-l)}px`
+    )
+  }
   const image = shapeBackgroundImage(prst, w, h, fillHex, borderHex, line)
   if (!image) return null
   return `background-image:${image};background-size:100% 100%;background-repeat:no-repeat`

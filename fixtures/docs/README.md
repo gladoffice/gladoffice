@@ -86,6 +86,9 @@ Word agrees with LibreOffice (GladOffice is wrong):
   taller, the next paragraph does not overlap it.
 - `10-columns.docx`: fixed: separator rules, balanced column starts, unequal widths
   and the manual sidebar break follow Word (fixture unit tests; PDF export not rerun).
+- `08-textboxes-shapes.docx`: the rounded callout pointer now matches Word; the VML text
+  box is still too short and the next paragraph overlaps it (not fixed).
+- `10-columns.docx`: separator lines are drawn; the columns break as in LibreOffice.
 - `15-hyperlinks-bookmarks.docx`: the PAGEREF without a cached result shows 2.
 - `19-tabs-leaders.docx`: the bar tab draws its vertical line (LibreOffice does not either).
 - `21-page-borders-watermark.docx`: fixed 2026-11-04: both preview/PDF sheets keep the

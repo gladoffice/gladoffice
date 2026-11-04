@@ -2568,6 +2568,13 @@ function extractTextboxes(
       }
       const prst = prstOf
       if (prst && prst !== 'rect') box.prst = prst
+      if (prst === 'wedgeRoundRectCallout') {
+        const avLst = findChild(findChild(spPr, 'a:prstGeom') ?? {}, 'a:avLst')
+        for (const gd of childrenOf(avLst ?? {})) {
+          const { name, fmla } = attrsOf(gd)
+          if (name && fmla?.startsWith('val ')) (box.adjust ??= {})[name] = Number(fmla.slice(4))
+        }
+      }
       const xfrm = findChild(spPr, 'a:xfrm')
       if (custGeomNode) {
         const extAttrs = attrsOf(findChild(xfrm ?? {}, 'a:ext') ?? {})

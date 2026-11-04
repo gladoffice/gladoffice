@@ -1752,6 +1752,8 @@ export interface TextboxDisplay {
    * Absent for plain rectangular textboxes (rect = default).
    */
   prst?: string
+  /** Rounded callout preset adjustments from a:avLst. */
+  adjust?: Record<string, number>
   /**
    * a:custGeom outline as normalized SVG path channels (coords 0..1, scaled to
    * the box by the renderer), display-only. Wins over prst when present.
