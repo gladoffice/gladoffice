@@ -54,6 +54,7 @@ import {
   mergeRelayout,
   normalizeAuthor,
   parseMergeNote,
+  isReportFile,
   parseReportSections,
   pathLines,
   planCopy,
@@ -230,7 +231,7 @@ function loadState(work) {
   const state = readJson(path)
   // work folders of imports before the series labels name deliveries by number only
   for (const d of state.deliveries)
-    d.label ??= d.zip.match(/^gladoffice-templates-delta-([A-EGN]?\d+)-/)[1]
+    d.label ??= d.zip.match(/^gladoffice-templates-delta-([A-EGNO]?\d+)-/)[1]
   return state
 }
 function saveState(work, state) {
@@ -893,7 +894,7 @@ const steps = {
     const reportText = state.deliveries
       .flatMap((d) =>
         (existsSync(join(d.dir, 'notes')) ? readdirSync(join(d.dir, 'notes')) : [])
-          .filter((f) => f.startsWith('交付报告') && f.endsWith('.txt'))
+          .filter(isReportFile)
           .map((f) => readFileSync(join(d.dir, 'notes', f), 'utf8')),
       )
       .join('\n')
