@@ -11,6 +11,16 @@ const placeholders = (s: string) => [...s.matchAll(/\{\w+\}/g)].map((m) => m[0])
 
 const markup = (s: string) => [...s.matchAll(/<[^>]+>/g)].map((m) => m[0])
 
+it('every site language names the Picture prompt choice', async () => {
+  expect(en.promptKindPicture).toBe('Picture')
+  for (const lang of LANGS) {
+    const dictionary = (await import(`../src/i18n/${lang}.ts`)).default as Record<string, string>
+    expect(dictionary.promptKindPicture?.trim(), lang).toBeTruthy()
+    if (lang === 'zh') expect(dictionary.promptKindPicture).toBe('图片')
+    if (lang === 'zh-TW') expect(dictionary.promptKindPicture).toBe('圖片')
+  }
+})
+
 it('the site supports all 21 interface languages in menu order', () => {
   expect(SITE_LANGS).toEqual(LANGS)
 })

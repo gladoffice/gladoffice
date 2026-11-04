@@ -447,11 +447,20 @@ and sharing data of Search engines, below.
       page's language selected, else English; English on a page whose language has no
       prompt strings keeps the "answer in the user's language" line.
     - _Made for_: Any (the default, the style-only prompt above) or one of the prompt kinds
-      (`PromptKind`: slide deck, website, poster, document, social media post, card). A kind
+      (`PromptKind`: slide deck, website, poster, document, social media post, card, picture,
+      in that order after Any). A page kind
       gives the user prompt that kind's opening line, page plan and the kind's block of the
       design guide (`stylePrompt` with `kind` and `plan: true`; stylepick.md 8.1), still
       without the template maker's CJK and picture-subject notes. Any gives the design
-      guide's common part only.
+      guide's common part only. Picture (Chinese: 图片; owner decision, 2026-11-04) gives
+      the single-paragraph image prompt of stylepick.md 8.1. Its Fonts source select and
+      example-links checkbox are hidden; their values do not affect a picture prompt.
+      Language, Copy and Restore work as before. There are no picture examples or other
+      new controls, text or styles. `promptKindPicture` is present in all 21 site
+      dictionaries (Traditional Chinese generated). Acceptance (unit,
+      `tests/prompt-picture.test.ts`): `Picture is last and hides page controls while
+composing, copying and restoring an image prompt`; `tests/i18n.test.ts`: `every site
+language names the Picture prompt choice`.
     - _Include example links for the AI to study_ (owner decision, 2026-11-02): a checkbox,
       on by default (the page's own text has the links too). It ends the prompt with
       "Examples to study" (stylepick.md 8.1): one line telling an AI that can open web links

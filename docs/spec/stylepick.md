@@ -1141,10 +1141,48 @@ and all three elsewhere`, `know every prompt font on Google Fonts by its exact n
 the catalogue in the repo`.
 - **`ai`**: the in-app AI. It has no picture prompts.
 
+**Picture purpose** (owner decision, 2026-11-04). `kind: 'picture'` makes one short,
+plain-text paragraph for an image-generation model. It starts with the literal `[subject]`
+for the reader to replace, then the style name and summary, image-relevant parts of
+`look`, `photos` and `shapes` (medium, texture, stroke, material and appearance), the
+leading palette's existing hex values (`ground`, `text` as foreground marks, `primary`,
+`accent`, `accent2`, without page or control roles), and the existing `StylePromptData.image`
+pattern with every `{subject}` replaced by `[subject]`. Composition and lighting come
+only from that data; no page layouts or invented image directions. Sentences already in
+the pattern are not repeated. The pattern stays English, including in translated prompts:
+`tools/prompts/data.ts` reads the style definition's `prompt` section, the same source
+used for the Dot showcase prompts recorded in `stimuli/plan.json` and
+`stimuli/manifest.json`. Do not introduce another image-pattern catalogue.
+
+The paragraph ends with a changeable default aspect ratio of `3:2` and an avoid list:
+text or lettering, logos, watermarks, real brands and real people, plus image-relevant
+parts of the style's own `avoid`. For the four regression styles: Memphis keeps gradients,
+realism, muted earth tones and subtle minimalism, dropping its busy-page clause (including
+the translated equivalent); ink wash keeps its whole list (seals/calligraphy, coloured
+fills, perspective realism, false digital ink and uniform density); 8-bit pixel art keeps
+its whole list (blur, gradients, excess colours, mixed pixel sizes and high-resolution
+detail); record label keeps its whole list (headphones, vinyl, waves, equaliser bars,
+microphones and generic neon). Mixed summary/look clauses about typography, navigation,
+page layout or the web are omitted. Picture-frame masks and neutral photo treatment add
+no image directions; use substantive treatments such as film or risograph only.
+
+`plan`, `length`, `fonts`, `examples` and `purpose` have no effect for `picture`;
+`withExamples` leaves the result unchanged. There are no headings, sections, font
+instructions, links, page-design directions or reference/rule-book line. Fixed words
+live in one `PromptStrings.picture` block; per-kind page plans and guides use
+`PageKind = Exclude<PromptKind, 'picture'>`. The app picker, AI surfaces and CLI/MCP
+retain only their existing page kinds. The developer prompt-printing CLI accepts picture.
+Acceptance (`tests/prompt-picture.test.ts`): `picture prompts are one paragraph with a
+subject, image palette, aspect ratio and avoid list`, `picture prompts ignore page options
+and appended examples`, `picture prompts reuse image data without page directions or
+duplicate sentences`, `picture prompt output stays stable in all six languages`.
+Acceptance (`tests/prompt-strings-parity.test.ts`): `every prompt strings file matches
+English structure, function contracts and tokens`.
+
 ```ts
 // @gladoffice/stylepick/prompt
 promptPath(id, lang)   // <hash>/prompt/<lang>/<NN>.json: { [styleId]: StylePromptData }, the brief buckets
-stylePrompt(file, id, { lang, purpose: 'template' | 'user' | 'ai', kind?: 'deck' | 'poster' | 'site' | 'doc' | 'social' | 'card', plan?: boolean, length?: 'short' | 'full' }) → Promise<string>  // loads the language's strings on demand
+stylePrompt(file, id, { lang, purpose: 'template' | 'user' | 'ai', kind?: 'deck' | 'poster' | 'site' | 'doc' | 'social' | 'card' | 'picture', plan?: boolean, length?: 'short' | 'full' }) → Promise<string>  // loads the language's strings on demand
 withExamples(prompt, lang, examples) → Promise<string>
 // bun tools/prompts/style-prompt.ts <id> --purpose template --kind deck [--lang zh] [--short] [--plan]
 ```
