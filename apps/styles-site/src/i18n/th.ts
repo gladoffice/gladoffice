@@ -103,7 +103,6 @@ export default {
   promptFontsGladoffice: 'ลิงก์แบบอักษร GladOffice',
   promptFontsGoogle: 'ลิงก์ Google Fonts',
   promptFontsDownload: 'ดาวน์โหลดไฟล์แบบอักษร',
-  promptEnglishNote: 'พรอมต์นี้เป็นภาษาอังกฤษ ขอให้ AI ตอบเป็นภาษาของคุณได้',
   promptNote:
     'เมื่อคัดลอกพรอมต์แล้ว ให้วางลงในแชต AI แอป หรือสภาพแวดล้อมการทำงาน (เครื่องมือเขียนโค้ด/เอเจนต์) ใดก็ได้เพื่อใช้งาน',
   filtersButton: 'ตัวกรอง',

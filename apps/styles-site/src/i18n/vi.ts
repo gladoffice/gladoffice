@@ -105,7 +105,6 @@ export default {
   promptFontsGladoffice: 'Liên kết phông chữ GladOffice',
   promptFontsGoogle: 'Liên kết Google Fonts',
   promptFontsDownload: 'Tải tệp phông chữ',
-  promptEnglishNote: 'Câu lệnh này bằng tiếng Anh. Hãy yêu cầu AI trả lời bằng ngôn ngữ của bạn.',
   promptNote:
     'Sau khi sao chép câu lệnh, hãy dán vào cuộc trò chuyện AI, ứng dụng hoặc môi trường làm việc (công cụ lập trình/tác tử) bất kỳ để sử dụng.',
   filtersButton: 'Bộ lọc',

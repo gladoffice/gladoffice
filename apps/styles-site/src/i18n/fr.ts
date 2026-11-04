@@ -109,8 +109,6 @@ export default {
   promptFontsGladoffice: 'Lier les polices de GladOffice',
   promptFontsGoogle: 'Lier Google Fonts',
   promptFontsDownload: 'Télécharger les fichiers de polices',
-  promptEnglishNote:
-    'Cette consigne est en anglais. Demandez à l’IA de répondre dans votre langue.',
   promptNote:
     'Après avoir copié l’instruction, collez-la dans un chat avec une IA, une application ou un harness (outil de programmation/agent) de votre choix pour l’utiliser.',
   filtersButton: 'Filtres',

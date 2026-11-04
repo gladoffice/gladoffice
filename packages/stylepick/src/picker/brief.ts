@@ -8,8 +8,7 @@ export const BRIEF_LANGS = ['en', 'zh', 'fr', 'es', 'ja', 'ko'] as const
 const NOTE = "Answer in the user's language."
 const BRIEF_BUCKETS = 64
 
-const briefLang = (lang: string) =>
-  (BRIEF_LANGS as readonly string[]).includes(lang) ? lang : 'en'
+export const briefLang = (lang: string) => BRIEF_LANGS.find((data) => data === lang) ?? 'en'
 export const briefBucket = (id: string) => fnv1a(id) % BRIEF_BUCKETS
 
 /** `<hash>/brief/<lang>/<bucket>.json`: `{ [styleId]: text }` for the styles in that bucket. */

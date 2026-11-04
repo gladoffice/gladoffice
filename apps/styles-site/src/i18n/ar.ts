@@ -103,7 +103,6 @@ export default {
   promptFontsGladoffice: 'ربط خطوط GladOffice',
   promptFontsGoogle: 'ربط Google Fonts',
   promptFontsDownload: 'تنزيل ملفات الخطوط',
-  promptEnglishNote: 'هذا التوجيه باللغة الإنجليزية. اطلب من الذكاء الاصطناعي الرد بلغتك.',
   promptNote:
     'بعد نسخ التوجيه، الصقه في أي دردشة مع ذكاء اصطناعي أو تطبيق أو بيئة تشغيل له (أداة برمجة أو وكيل) لاستخدامه.',
   filtersButton: 'عوامل التصفية',

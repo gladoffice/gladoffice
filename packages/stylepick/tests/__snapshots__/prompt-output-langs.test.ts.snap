@@ -1,0 +1,166 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`new prompt languages have readable user and picture prompts > ar picture 1`] = `
+"[subject]. بنمط «Memphis». Squiggles, confetti dots, terrazzo and clashing pastels and primaries on playful geometric objects. Build objects from bold geometric volumes, cylinders, cubes, cones and half-circles, and cover them with loud patterns: squiggles, confetti dots, zigzags, terrazzo and black-and-white grids. Clash colours on purpose, pastel pink and mint next to primary yellow and blue, with black outlines and stripes. Objects look like playful furniture or toys rather than realistic things. Risograph. لوحة الألوان: #FFF7EC الخلفية, #1B1B1B آثار الرسم في المقدمة, #F04E7E اللون الرئيسي, #FF5C8A لون الإبراز, #FFD23F أصغر اللمسات اللونية. Memphis design illustration of [subject]: squiggles, confetti dots, terrazzo, black-and-white grids, clashing pastels and primaries, playful geometric objects with black outlines, flat colour. No text, no logos, no people, no faces. نسبة الأبعاد: 3:2 (عدلها حسب الحاجة). تجنب: نصوص أو حروف، شعارات، علامات مائية، علامات تجارية حقيقية، أشخاص حقيقيين; Gradients, realism, muted earth tones, subtle minimalism.
+"
+`;
+
+exports[`new prompt languages have readable user and picture prompts > de picture 1`] = `
+"[subject]. Stil „Memphis“. Squiggles, confetti dots, terrazzo and clashing pastels and primaries on playful geometric objects. Build objects from bold geometric volumes, cylinders, cubes, cones and half-circles, and cover them with loud patterns: squiggles, confetti dots, zigzags, terrazzo and black-and-white grids. Clash colours on purpose, pastel pink and mint next to primary yellow and blue, with black outlines and stripes. Objects look like playful furniture or toys rather than realistic things. Risograph. Farbpalette: #FFF7EC Hintergrund, #1B1B1B Striche im Vordergrund, #F04E7E Hauptfarbe, #FF5C8A Akzentfarbe, #FFD23F kleinste Farbakzente. Memphis design illustration of [subject]: squiggles, confetti dots, terrazzo, black-and-white grids, clashing pastels and primaries, playful geometric objects with black outlines, flat colour. No text, no logos, no people, no faces. Seitenverhältnis: 3:2 (bei Bedarf anpassen). Vermeiden: Text oder Schriftzüge, Logos, Wasserzeichen, reale Marken, reale Personen; Gradients, realism, muted earth tones, subtle minimalism.
+"
+`;
+
+exports[`new prompt languages have readable user and picture prompts > de user 1`] = `
+"# Memphis
+
+Gestalten Sie den Entwurf im Stil „Memphis“. Squiggles, confetti dots, terrazzo and clashing pastels and primaries on playful geometric objects.
+Nutzen Sie diese Angaben als Orientierung: Bewahren Sie den Charakter des Stils und passen Sie die Einzelheiten an den Inhalt an, statt alles als feste Vorschrift zu verstehen.
+
+## Visuelle Gestaltung
+Build objects from bold geometric volumes, cylinders, cubes, cones and half-circles, and cover them with loud patterns: squiggles, confetti dots, zigzags, terrazzo and black-and-white grids. Clash colours on purpose, pastel pink and mint next to primary yellow and blue, with black outlines and stripes. Objects look like playful furniture or toys rather than realistic things.
+Tonalität der Texte: Direct and confident. Active verbs, short sentences, no hedging.
+
+## Farbpalette
+Helle Seiten:
+- #FFF7EC Seitenhintergrund
+- #EFE8DE Flächen und Karten
+- #1B1B1B Text
+- #797375 nachgeordneter Text
+- #F04E7E Hauptfarbe: Überschriften, zentrale Formen, Schaltflächen
+- #FF5C8A zweite Farbe auf kleineren Flächen
+- #FFD23F dritte Farbe für die kleinsten Akzente
+- #D1CAC2 Trennlinien und Umrandungen
+
+## Typografie
+- Überschriften: Syne 700
+- Fließtext: Inter 400
+
+## Linien, Formen und Bilder
+- Linien: Heavy (8 px starke Linien)
+- Formen und Bildrahmen: Star (Bilder in dieser Form zugeschnitten)
+- Fotobearbeitung: Risograph
+- Symbole: Filled in colour (Phosphor, fill)
+
+## Komposition
+Gestaltungsdichte: Medium. A balanced rhythm of content and space.
+Layouts zum Abwechseln:
+- **Editorial.** Let the headline take most of the space, set very large, and place the image smaller and slightly off the grid, overlapping the headline or a margin. Use asymmetric columns and generous white space. Body text sits in a narrow column with clear rhythm.
+- **Full bleed.** Let the image cover the whole view and place text in the calm 40 percent, usually on the left. If the area behind the text is busy, add a scrim of the ground colour at 35 to 70 percent opacity. Keep text compact so the image breathes.
+- **Centred.** Centre the headline and a short line of text when the message itself is the design, like a manifesto, an invitation or a launch. Place the image below or as a wide band. Keep line lengths short so centred text stays readable.
+
+## Bilder
+\`Memphis design illustration of {subject}: squiggles, confetti dots, terrazzo, black-and-white grids, clashing pastels and primaries, playful geometric objects with black outlines, flat colour. No text, no logos, no people, no faces.\`
+
+## Vermeiden
+Gradients, realism, muted earth tones, subtle minimalism, a page so busy that nothing is the centre.
+
+## Sparsam als Akzent
+Borrow only a squiggle, a confetti-dot pattern or a terrazzo panel.
+
+## Vorgehensweise
+1. Halten Sie vor dem Layout fest, was Sie gestalten, wer es wo nutzt, was innerhalb von drei Sekunden verständlich sein muss und welches charakteristische Gestaltungsmittel dieses Stils im Gedächtnis bleiben soll.
+2. Stellen Sie sich den Entwurf vor, den jeder machen würde, und gestalten Sie dann einen anderen: Lassen Sie den Stil die Komposition bestimmen, statt nur ein Standardlayout umzufärben.
+3. Verwenden Sie echte, konkrete Inhalte (Namen, Orte, Daten, Preise). Kein Lorem ipsum, Acme oder Jane Doe, keine erfundenen Kundenstimmen, Auszeichnungen oder Statistiken. Lassen Sie nicht mitgeteilte Fakten weg, statt sie zu erfinden; keine Leerstellen oder Vermerke wie „noch zu bestätigen“.
+4. Prüfen Sie den Entwurf einmal vor Ihrer Antwort. Fällt das Hauptelement auch bei unscharfer Ansicht zuerst ins Auge? Würde der Entwurf unverändert zu einem anderen Thema passen? Hat jedes Element eine Aufgabe? Wurde der Stil abgeschwächt? Korrigieren Sie alles in einem Durchgang und schließen Sie dann ab.
+
+## Gestalterische Umsetzung
+- Typografie: nur die oben genannten Schriftarten; jede Hierarchiestufe mindestens 1.3-mal so groß wie die nächstkleinere; Überschriften auf höchstens drei Zeilen; Zeilenhöhe im Fließtext 1.4 bis 1.6 (1.6 bis 1.8 für Chinesisch, Japanisch und Koreanisch), 45 bis 75 Zeichen pro Zeile; Hervorhebung durch Schriftstärke oder Größe, niemals durch ein einzelnes umgefärbtes Wort.
+- Abstände: eine Skala (4, 8, 16, 24, 32, 48, 64, 96 px); eng innerhalb von Gruppen, großzügig dazwischen, über Überschriften mehr als darunter; wenige gemeinsame Ausrichtungskanten.
+- Farben: die oben genannten Rollen der Farbpalette einhalten. Fließtext mit mindestens 4.5:1 Kontrast zum tatsächlichen Hintergrund, großer Text mit 3:1; Text auf Bildern nur über ruhigen Bereichen oder einer halbtransparenten Kontrastfläche.
+- Texte: kurz und konkret, eine Überschrift, die nur zu diesem Thema passt, Schaltflächen, die ihre Aktion benennen. Keine Floskeln wie „auf ein neues Niveau heben“, „nahtlos“, „entfesseln“, „nächste Generation“ und keine Slogans nach dem Muster „Nicht X. Y.“.
+- Bilder: im stiltypischen Medium und mit einheitlicher Bildsprache; wenige, große Bilder, jedes mit einer Aufgabe; einzelne Objekte freigestellt; nichts Wichtiges angeschnitten. Kein Text, keine Logos, realen Marken oder realen Personen; keine aus Grundformen zusammengesetzten Bilder. Falls Sie keine Bilder erzeugen können, schreiben Sie für jedes einen Prompt nach dem obigen Muster und lassen Sie einen beschrifteten Rahmen stehen.
+- Vermeiden Sie die üblichen Erkennungszeichen von AI-Entwürfen, außer der Stil verlangt danach: eine Beschriftung in Großbuchstaben über jeder Überschrift, dekorative „01 —“ oder „02 / 06“, Streifen mit „A · B · C“, angehängte Pfeile auf Schaltflächen, drei identische Karten mit Symbolen nebeneinander, Karten in Karten, Verläufe von Violett zu Blau, Leuchteffekte, Emoji-Symbole.
+- Abwechslung: Variieren Sie die Komposition zwischen Seiten und Abschnitten, nie zweimal hintereinander dasselbe Layout; kein zentrierter Einstiegsbereich, Kartenraster oder Layout mit zwei gleich großen Hälften als Standard.
+- Falls Sie Bilder anhängen können, fügen Sie zwei oder drei Beispielbilder dieses Stils als Referenz für Medium, Farbe und Textur hinzu, ohne deren Motive zu übernehmen.
+"
+`;
+
+exports[`new prompt languages have readable user and picture prompts > zh-TW user 1`] = `
+"# Memphis
+
+以Memphis風格進行設計。Squiggles, confetti dots, terrazzo and clashing pastels and primaries on playful geometric objects.
+這些說明僅供參考，並非硬性規則：保留風格的精髓，根據內容調整細節。
+
+## 整體觀感
+Build objects from bold geometric volumes, cylinders, cubes, cones and half-circles, and cover them with loud patterns: squiggles, confetti dots, zigzags, terrazzo and black-and-white grids. Clash colours on purpose, pastel pink and mint next to primary yellow and blue, with black outlines and stripes. Objects look like playful furniture or toys rather than realistic things.
+文案語氣：Direct and confident. Active verbs, short sentences, no hedging.
+
+## 配色
+淺色頁面：
+- #FFF7EC 頁面底色
+- #EFE8DE 面板和卡片
+- #1B1B1B 文字
+- #797375 次要文字
+- #F04E7E 主色：標題、主要圖案和按鈕
+- #FF5C8A 第二色，用於較小區域
+- #FFD23F 第三色，僅用於細微點綴
+- #D1CAC2 分隔線和框線
+
+## 字型
+- 標題：Syne 700
+- 正文：Inter 400
+
+## 線條、圖案和圖片
+- 線條：Heavy（寬8px的分隔線）
+- 圖案和圖片框：Star（圖片按此圖案裁切）
+- 照片處理：Risograph
+- 圖示：Filled in colour（Phosphor, fill）
+
+## 構圖
+資訊密度：Medium。A balanced rhythm of content and space.
+交替使用以下版面配置：
+- **Editorial。**Let the headline take most of the space, set very large, and place the image smaller and slightly off the grid, overlapping the headline or a margin. Use asymmetric columns and generous white space. Body text sits in a narrow column with clear rhythm.
+- **Full bleed。**Let the image cover the whole view and place text in the calm 40 percent, usually on the left. If the area behind the text is busy, add a scrim of the ground colour at 35 to 70 percent opacity. Keep text compact so the image breathes.
+- **Centred。**Centre the headline and a short line of text when the message itself is the design, like a manifesto, an invitation or a launch. Place the image below or as a wide band. Keep line lengths short so centred text stays readable.
+
+## 配圖
+\`Memphis design illustration of {subject}: squiggles, confetti dots, terrazzo, black-and-white grids, clashing pastels and primaries, playful geometric objects with black outlines, flat colour. No text, no logos, no people, no faces.\`
+
+## 避免使用
+Gradients, realism, muted earth tones, subtle minimalism, a page so busy that nothing is the centre.
+
+## 輕量點綴
+Borrow only a squiggle, a confetti-dot pattern or a terrazzo panel.
+
+## 工作方法
+1. 開始排版前，先寫明這是什麼、供誰在何處使用、受眾在三秒內必須明白什麼，以及這種風格中一個能讓人記住的標誌性手法。
+2. 先想像人人都會做出的版本，再做一個不同的版本：讓風格塑造構圖，而非只給現成版面配置換色。
+3. 使用真實、具體的內容（姓名、地點、日期、價格）。不用lorem ipsum、Acme或Jane Doe，不編造評價、獎項或統計資料。未提供的事實寧可省略，也不要杜撰；不留空白，也不寫「待確認」。
+4. 回覆前檢查一次。將畫面模糊後，主要元素是否仍最先映入眼簾？原樣套用到另一個主題也合適嗎？每個元素是否都有作用？風格是否被削弱了？一次改完所有問題，然後停止。
+
+## 設計細節
+- 字型：只用上方指定的字型；每一級字型大小至少為下一級的1.3倍；大標題最多三行；正文行高1.4至1.6（中文、日文、韓文為1.6至1.8），每行45至75個字元；用字重或字型大小突出重點，不要只給單個詞換色。
+- 間距：統一使用一套尺度（4、8、16、24、32、48、64、96px）；組內緊湊，組間寬裕，標題上方留白多於下方；沿少數幾條共同邊線對齊。
+- 配色：遵循上方的配色用途。正文與其實際背景的對比度至少為4.5:1，大字至少為3:1；圖片上的文字只放在乾淨區域或半透明遮罩上。
+- 文案：簡短、具體，寫出只適用於本主題的大標題，按鈕文字說明點選後的作用。不用空話（「elevate」、「seamless」、「unleash」、「next-gen」），不寫「Not X. Y.」式口號。
+- 圖片：採用此風格的表現媒介，保持統一的視覺語言；少而大，每張都有作用；單獨物件摳圖呈現；不裁掉重要部分。不得出現文字、標誌、真實品牌或真實人物，不用基本圖案拼湊影像。若無法制作圖片，就按上方格式為每張編寫提示詞，並留一個帶說明標籤的圖片框。
+- 除非風格需要，否則去掉常見的AI痕跡：每個標題上方都有全大寫標籤、裝飾性的「01 —」或「02 / 06」、「A · B · C」條帶、按鈕上硬加的箭號、一排三張相同的圖示卡片、卡片套卡片、紫藍漸變、發光、表情符號圖示。
+- 變化：頁面之間、區塊之間要改變構圖，不能連續兩次使用同一版面配置；不要預設採用置中首屏、卡片網格或對半分割。
+- 若能附圖，請附上兩三張此風格的示例圖片，用來參考媒介、配色和質感，而非畫面主體。
+"
+`;
+
+exports[`style prompt output > new prompt languages keep their output across every purpose, kind and option 1`] = `
+{
+  "ar ink-wash": "36b9d9c0fce7d03f",
+  "ar memphis": "fd089771b5cecba9",
+  "ar pixel-8bit": "72e67ab1033db7ef",
+  "ar prof-record-label": "9a532a962e072093",
+  "de ink-wash": "aaa941ce0a252bb2",
+  "de memphis": "3f19b28907fee259",
+  "de pixel-8bit": "7d6d0a355a0699ed",
+  "de prof-record-label": "67ea0569ac80fb23",
+  "ru ink-wash": "528be25e06f414eb",
+  "ru memphis": "5935647123a28fde",
+  "ru pixel-8bit": "9bcdcbcc3ddc3502",
+  "ru prof-record-label": "73dcf7f49b872864",
+  "th ink-wash": "8cc472cc88bc9029",
+  "th memphis": "8e53c25853c3cf59",
+  "th pixel-8bit": "a7a83e5396df0d12",
+  "th prof-record-label": "3cb604d5f45eb277",
+  "zh-TW ink-wash": "10a98381053e2199",
+  "zh-TW memphis": "fb22b8671f7ff085",
+  "zh-TW pixel-8bit": "bac1be3daad1186a",
+  "zh-TW prof-record-label": "b9d93637303b9309",
+}
+`;

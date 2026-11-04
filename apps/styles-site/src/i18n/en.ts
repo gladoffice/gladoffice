@@ -111,7 +111,6 @@ export default {
   promptFontsGladoffice: 'Link GladOffice fonts',
   promptFontsGoogle: 'Link Google Fonts',
   promptFontsDownload: 'Download font files',
-  promptEnglishNote: 'This prompt is in English. Ask the AI to reply in your language.',
   promptNote:
     'After copying the prompt, paste it into any AI chat, app, or harness (coding tool/agent) to use it.',
   filtersButton: 'Filters',

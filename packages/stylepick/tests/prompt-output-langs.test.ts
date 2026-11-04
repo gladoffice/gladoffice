@@ -10,7 +10,16 @@ import { promptData } from '../tools/prompts/data'
 const LANGS = ['de', 'ar', 'th', 'zh-TW', 'ru'] as const
 const STYLES = ['memphis', 'ink-wash', 'pixel-8bit', 'prof-record-label']
 const PURPOSES: PromptPurpose[] = ['template', 'user', 'ai']
-const KINDS: (PromptKind | undefined)[] = [undefined, 'deck', 'poster', 'site', 'doc', 'social', 'card', 'picture']
+const KINDS: (PromptKind | undefined)[] = [
+  undefined,
+  'deck',
+  'poster',
+  'site',
+  'doc',
+  'social',
+  'card',
+  'picture',
+]
 const SOURCES: (FontSource | undefined)[] = [undefined, 'gladoffice', 'google', 'download']
 const EXAMPLES: PromptExample[] = [
   { kind: 'page', url: 'https://preview0.gladoffice.com/en/website-x.html' },
@@ -51,7 +60,6 @@ describe('style prompt output', () => {
     expect(hashes).toMatchSnapshot()
   })
 })
-
 
 it('new prompt languages have readable user and picture prompts', async () => {
   const file = { memphis: promptData('memphis', 'en') }

@@ -106,7 +106,6 @@ export default {
   promptFontsGladoffice: 'GladOffice-lettertypen koppelen',
   promptFontsGoogle: 'Google Fonts koppelen',
   promptFontsDownload: 'Lettertypebestanden downloaden',
-  promptEnglishNote: 'Deze prompt is in het Engels. Vraag de AI om in jouw taal te antwoorden.',
   promptNote:
     'Kopieer de prompt en plak hem in een AI-chat, app of werkomgeving (programmeertool/agent) om hem te gebruiken.',
   filtersButton: 'Filters',

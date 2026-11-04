@@ -156,7 +156,9 @@ it('the page layout sets the reading direction for Arabic and Hebrew', () => {
 it('every page language gets its own prompt frame with the data language', async () => {
   const prompts = await buildPrompts(['woodcut'])
   const buckets = buildPromptBuckets(['woodcut'])
-  expect([...new Set(Object.keys(buckets).map((k) => k.split('/')[0]))].sort()).toEqual([...BRIEF_LANGS].sort())
+  expect([...new Set(Object.keys(buckets).map((k) => k.split('/')[0]))].sort()).toEqual(
+    [...BRIEF_LANGS].sort(),
+  )
   for (const lang of LANGS) {
     const strings = await ownPromptStrings(lang)
     expect(strings, lang).toBeDefined()

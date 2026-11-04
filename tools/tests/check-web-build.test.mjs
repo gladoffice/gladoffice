@@ -451,15 +451,25 @@ test('prompt chunks stay within their gzip budget', () => {
     sizes: [{ file: 'assets/stylepick-prompt.js', gzip }],
     modules: { 'assets/stylepick-prompt.js': ['/repo/packages/stylepick/src/prompt/index.ts'] },
   })
-  const registry = readFileSync(new URL('../../packages/stylepick/src/prompt/index.ts', import.meta.url), 'utf8')
+  const registry = readFileSync(
+    new URL('../../packages/stylepick/src/prompt/index.ts', import.meta.url),
+    'utf8',
+  )
   const languages = [...registry.matchAll(/import\('\.\/(strings-[^']+)'\)/g)].map((m) => m[1])
   assert.equal(languages.length, 20)
   for (const module of ['index', ...languages]) {
-    const languageBuild = (gzip) => ({ ...build(gzip), modules: {
-      'assets/stylepick-prompt.js': [`/repo/packages/stylepick/src/prompt/${module}.ts`],
-    } })
+    const languageBuild = (gzip) => ({
+      ...build(gzip),
+      modules: {
+        'assets/stylepick-prompt.js': [`/repo/packages/stylepick/src/prompt/${module}.ts`],
+      },
+    })
     assert.deepEqual(pickerErrors(languageBuild(PROMPT_GZIP)), [], module)
-    assert.match(pickerErrors(languageBuild(PROMPT_GZIP + 1)).join(), /prompt.*budget of 20 KB/, module)
+    assert.match(
+      pickerErrors(languageBuild(PROMPT_GZIP + 1)).join(),
+      /prompt.*budget of 20 KB/,
+      module,
+    )
   }
   assert.match(pickerErrors(build(1, true)).join(), /entered the initial shell/)
 })

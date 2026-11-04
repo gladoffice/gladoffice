@@ -106,7 +106,6 @@ export default {
   promptFontsGladoffice: 'Dodaj odnośniki do krojów GladOffice',
   promptFontsGoogle: 'Dodaj odnośniki do Google Fonts',
   promptFontsDownload: 'Pobierz pliki krojów pisma',
-  promptEnglishNote: 'Ten prompt jest po angielsku. Poproś AI o odpowiedź w swoim języku.',
   promptNote:
     'Po skopiowaniu promptu wklej go do dowolnego czatu AI, aplikacji lub środowiska pracy (narzędzia do programowania/agenta), aby go użyć.',
   filtersButton: 'Filtry',

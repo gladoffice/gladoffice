@@ -104,7 +104,6 @@ export default {
   promptFontsGladoffice: 'קישור לגופני GladOffice',
   promptFontsGoogle: 'קישור ל־Google Fonts',
   promptFontsDownload: 'הורדת קובצי גופנים',
-  promptEnglishNote: 'ההנחיה הזו באנגלית. אפשר לבקש מה־AI להשיב בשפה שלך.',
   promptNote:
     "לאחר העתקת ההנחיה, יש להדביק אותה בצ'אט עם AI, באפליקציה או בסביבת עבודה (כלי תכנות או סוכן) כדי להשתמש בה.",
   filtersButton: 'מסננים',

@@ -15,7 +15,9 @@ describe('the prompt adapter', () => {
     for (const purpose of ['user', 'ai'] as const) {
       const options = { lang: 'fr', purpose, kind: 'poster' as const }
       const result = await prompt('woodcut', options)
-      expect(result).toBe(await stylePrompt(bucket(promptPath('woodcut', 'fr')), 'woodcut', options))
+      expect(result).toBe(
+        await stylePrompt(bucket(promptPath('woodcut', 'fr')), 'woodcut', options),
+      )
       expect(result).toMatch(/^# /)
       expect(result.includes('{subject}')).toBe(purpose === 'user')
     }
@@ -28,7 +30,12 @@ describe('the prompt adapter', () => {
     expect(read).toHaveBeenCalledWith(promptPath('woodcut', 'en'))
     expect(result).toContain('Linocut and woodcut')
     expect(result).not.toContain("Answer in the user's language.")
-    expect(result).toBe(await stylePrompt(bucket(promptPath('woodcut', 'en')), 'woodcut', { lang: 'de', purpose: 'user' }))
+    expect(result).toBe(
+      await stylePrompt(bucket(promptPath('woodcut', 'en')), 'woodcut', {
+        lang: 'de',
+        purpose: 'user',
+      }),
+    )
   })
 
   it('the prompt adapter uses English with a language note and rejects missing prompts', async () => {

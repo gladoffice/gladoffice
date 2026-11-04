@@ -105,7 +105,6 @@ export default {
   promptFontsGladoffice: 'Odkázat na písma GladOffice',
   promptFontsGoogle: 'Odkázat na Google Fonts',
   promptFontsDownload: 'Stáhnout soubory písem',
-  promptEnglishNote: 'Tento prompt je v angličtině. Požádejte AI, aby odpověděla ve vašem jazyce.',
   promptNote:
     'Zkopírovaný prompt vložte do libovolného AI chatu, aplikace nebo pracovního prostředí (programovacího nástroje/agenta), kde ho chcete použít.',
   filtersButton: 'Filtry',

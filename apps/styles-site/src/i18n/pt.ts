@@ -106,7 +106,6 @@ export default {
   promptFontsGladoffice: 'Vincular fontes do GladOffice',
   promptFontsGoogle: 'Vincular Google Fonts',
   promptFontsDownload: 'Baixar arquivos de fontes',
-  promptEnglishNote: 'Este prompt está em inglês. Peça à IA que responda no seu idioma.',
   promptNote:
     'Depois de copiar o prompt, cole-o em qualquer chat de IA, aplicativo ou harness (ferramenta de programação/agente) para usá-lo.',
   filtersButton: 'Filtros',

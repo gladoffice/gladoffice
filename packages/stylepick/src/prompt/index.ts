@@ -6,7 +6,7 @@
  * of their own (quality.md, Budgets: stylepick prompt).
  */
 import { DATA_HASH } from '../engine/data-hash'
-import { BRIEF_LANGS, briefBucket } from '../picker/brief'
+import { briefLang, briefBucket } from '../picker/brief'
 import { PROMPT_EN } from './strings'
 import {
   composePrompt,
@@ -29,18 +29,34 @@ export type {
   StylePromptData,
 } from './style-prompt'
 
-/** Prompts are written in the six fragment languages; others get English and a note. */
-export const PROMPT_LANGS = BRIEF_LANGS
 /** each prompt language's own strings, English at once and the others on demand */
 const STRINGS: Partial<Record<string, () => Promise<PromptStrings>>> = {
   en: async () => PROMPT_EN,
-  zh: () => import('./strings-zh').then((m) => m.PROMPT_ZH),
   fr: () => import('./strings-fr').then((m) => m.PROMPT_FR),
+  zh: () => import('./strings-zh').then((m) => m.PROMPT_ZH),
+  // Generated from strings-zh.ts; the converter keeps the PROMPT_ZH export name.
+  'zh-TW': () => import('./strings-zh-TW').then((m) => m.PROMPT_ZH),
+  de: () => import('./strings-de').then((m) => m.PROMPT_DE),
   es: () => import('./strings-es').then((m) => m.PROMPT_ES),
   ja: () => import('./strings-ja').then((m) => m.PROMPT_JA),
   ko: () => import('./strings-ko').then((m) => m.PROMPT_KO),
+  pt: () => import('./strings-pt').then((m) => m.PROMPT_PT),
+  it: () => import('./strings-it').then((m) => m.PROMPT_IT),
+  ru: () => import('./strings-ru').then((m) => m.PROMPT_RU),
+  ar: () => import('./strings-ar').then((m) => m.PROMPT_AR),
+  hi: () => import('./strings-hi').then((m) => m.PROMPT_HI),
+  id: () => import('./strings-id').then((m) => m.PROMPT_ID),
+  vi: () => import('./strings-vi').then((m) => m.PROMPT_VI),
+  th: () => import('./strings-th').then((m) => m.PROMPT_TH),
+  nl: () => import('./strings-nl').then((m) => m.PROMPT_NL),
+  pl: () => import('./strings-pl').then((m) => m.PROMPT_PL),
+  cs: () => import('./strings-cs').then((m) => m.PROMPT_CS),
+  ms: () => import('./strings-ms').then((m) => m.PROMPT_MS),
+  he: () => import('./strings-he').then((m) => m.PROMPT_HE),
 }
-const promptLang = (lang: string) => (STRINGS[lang] ? lang : 'en')
+// Prompt text covers every site language; style data remains in the six brief languages.
+export const PROMPT_LANGS = Object.keys(STRINGS)
+export { briefLang as promptDataLang } from '../picker/brief'
 
 /** A prompt language's own strings, as written; undefined for a language without them. */
 export const ownPromptStrings = (lang: string): Promise<PromptStrings | undefined> =>
@@ -48,7 +64,7 @@ export const ownPromptStrings = (lang: string): Promise<PromptStrings | undefine
 
 /** `<hash>/prompt/<lang>/<bucket>.json`: `{ [styleId]: StylePromptData }` for that bucket. */
 export const promptPath = (id: string, lang: string) =>
-  `${DATA_HASH}/prompt/${promptLang(lang)}/${String(briefBucket(id)).padStart(2, '0')}.json`
+  `${DATA_HASH}/prompt/${briefLang(lang)}/${String(briefBucket(id)).padStart(2, '0')}.json`
 
 /** The prompt from a fetched bucket file; '' for a style the file does not hold. */
 export async function stylePrompt(

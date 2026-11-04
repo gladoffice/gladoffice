@@ -106,7 +106,6 @@ export default {
   promptFontsGladoffice: 'Collega i caratteri di GladOffice',
   promptFontsGoogle: 'Collega Google Fonts',
   promptFontsDownload: 'Scarica i file dei caratteri',
-  promptEnglishNote: 'Questo prompt è in inglese. Chiedi all’IA di rispondere nella tua lingua.',
   promptNote:
     'Dopo aver copiato il prompt, incollalo in qualsiasi chat IA, app o harness (strumento di programmazione/agente) per usarlo.',
   filtersButton: 'Filtri',

@@ -104,7 +104,6 @@ export default {
   promptFontsGladoffice: 'Ссылки на шрифты GladOffice',
   promptFontsGoogle: 'Ссылки на Google Fonts',
   promptFontsDownload: 'Скачать файлы шрифтов',
-  promptEnglishNote: 'Этот промпт на английском. Попросите ИИ ответить на вашем языке.',
   promptNote:
     'Скопируйте промпт и вставьте его в любой чат с ИИ, приложение или среду для работы с ИИ (инструмент программирования или агент).',
   filtersButton: 'Фильтры',

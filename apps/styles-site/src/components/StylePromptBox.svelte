@@ -7,13 +7,14 @@
   import { onMount } from 'svelte'
   import { briefBucket } from '../../../../packages/stylepick/src/picker/brief'
   import {
+    promptDataLang,
     stylePrompt,
     type FontSource,
     type PromptExample,
     type PromptKind,
     type StylePromptData,
   } from '../../../../packages/stylepick/src/prompt/index'
-  import { PROMPT_LANGS, isPromptLang } from '../lib/types'
+  import { SITE_LANGS } from '../lib/types'
 
   interface Props {
     /** the page's language */
@@ -35,7 +36,6 @@
       selected: string
       restore: string
       language: string
-      englishNote: string
       madeFor: string
       any: string
       examples: string
@@ -55,7 +55,7 @@
   // svelte-ignore state_referenced_locally
   let value = $state(text)
   // svelte-ignore state_referenced_locally
-  let promptLang = $state<string>(isPromptLang(lang) ? lang : 'en')
+  let promptLang = $state(lang)
   let kind = $state<PromptKind | 'any'>('any')
   let fontSource = $state<FontSource>('gladoffice')
   let withLinks = $state(true)
@@ -65,7 +65,7 @@
 
   const files = new Map<string, Promise<Record<string, StylePromptData>>>()
   const file = (l: string) => {
-    const url = `${base}${l}/${String(briefBucket(id)).padStart(2, '0')}.json`
+    const url = `${base}${promptDataLang(l)}/${String(briefBucket(id)).padStart(2, '0')}.json`
     let got = files.get(url)
     if (!got) {
       got = fetch(url).then((r) => (r.ok ? r.json() : {}))
@@ -78,10 +78,8 @@
   let request = 0
   async function compose() {
     const mine = ++request
-    // English on a page whose language has no prompt strings keeps its "answer in" line
-    const asked = promptLang === 'en' && !isPromptLang(lang) ? lang : promptLang
     const next = await stylePrompt(await file(promptLang), id, {
-      lang: asked,
+      lang: promptLang,
       purpose: 'user',
       ...(kind === 'any' ? {} : { kind, plan: true }),
       ...(withLinks ? { examples: examples[kind] } : {}),
@@ -122,7 +120,7 @@
       onchange={compose}
       autocomplete="off"
     >
-      {#each PROMPT_LANGS as l (l)}
+      {#each SITE_LANGS as l (l)}
         <option value={l} lang={l}>{langNames[l]}</option>
       {/each}
     </select>
@@ -176,7 +174,4 @@
   aria-labelledby="prompt"
   bind:this={area}
   bind:value></textarea>
-{#if promptLang === 'en' && !isPromptLang(lang)}
-  <p class="note">{strings.englishNote}</p>
-{/if}
 <p class="prompt-status sr" aria-live="polite">{status}</p>

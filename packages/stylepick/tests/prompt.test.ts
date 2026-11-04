@@ -7,7 +7,13 @@ import { PROMPT_EN } from '../src/prompt/strings'
 import { PROMPT_ZH } from '../src/prompt/strings-zh'
 import { composePrompt } from '../src/prompt/style-prompt'
 import { faceDownloads, promptData } from '../tools/prompts/data'
-import { PROMPT_LANGS, ownPromptStrings, promptPath, stylePrompt, withExamples } from '../src/prompt'
+import {
+  PROMPT_LANGS,
+  ownPromptStrings,
+  promptPath,
+  stylePrompt,
+  withExamples,
+} from '../src/prompt'
 import { staticFiles } from '../tools/engine/build-static'
 import { readJson } from '../tools/lib/data'
 import { readFileSync } from 'node:fs'
@@ -29,15 +35,20 @@ describe('style prompts', () => {
       expect(promptPath('memphis', lang)).toBe(promptPath('memphis', dataLang))
       const file = JSON.parse(files.get(promptPath('memphis', lang))!)
       const text = await stylePrompt(file, 'memphis', { lang, purpose: 'user' })
-      expect(text, lang).toBe(composePrompt(promptData('memphis', dataLang), strings!, { purpose: 'user' }))
+      expect(text, lang).toBe(
+        composePrompt(promptData('memphis', dataLang), strings!, { purpose: 'user' }),
+      )
       expect(text, lang).not.toContain("Answer in the user's language.")
     }
     // Locale tags were never normalized here; unknown and regional codes keep the fallback.
     for (const lang of ['xx', 'de-XX', 'zh-Hant']) {
       expect(await ownPromptStrings(lang)).toBeUndefined()
-      expect(await stylePrompt({ memphis: promptData('memphis', 'en') }, 'memphis', {
-        lang, purpose: 'user',
-      })).toContain("Answer in the user's language.")
+      expect(
+        await stylePrompt({ memphis: promptData('memphis', 'en') }, 'memphis', {
+          lang,
+          purpose: 'user',
+        }),
+      ).toContain("Answer in the user's language.")
     }
   })
 
@@ -147,7 +158,11 @@ describe('style prompts', () => {
     )
     expect(linked).toBe(await withExamples(plain, 'en', examples))
     expect(
-      await stylePrompt(file, 'memphis', { lang: 'en', purpose: 'template', examples: [...examples] }),
+      await stylePrompt(file, 'memphis', {
+        lang: 'en',
+        purpose: 'template',
+        examples: [...examples],
+      }),
     ).not.toContain('Examples to study')
     const unknown = await stylePrompt(file, 'memphis', {
       lang: 'xx',

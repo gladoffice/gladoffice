@@ -106,7 +106,6 @@ export default {
   promptFontsGladoffice: 'Pautkan fon GladOffice',
   promptFontsGoogle: 'Pautkan Google Fonts',
   promptFontsDownload: 'Muat turun fail fon',
-  promptEnglishNote: 'Prompt ini dalam bahasa Inggeris. Minta AI menjawab dalam bahasa anda.',
   promptNote:
     'Selepas menyalin prompt, tampalkannya dalam mana-mana sembang AI, aplikasi atau persekitaran kerja (alat pengekodan/ejen) untuk menggunakannya.',
   filtersButton: 'Penapis',
