@@ -35,6 +35,7 @@
       selected: string
       restore: string
       language: string
+      englishNote: string
       madeFor: string
       any: string
       examples: string
@@ -167,9 +168,13 @@
 <textarea
   class="prompt-text"
   lang={promptLang}
+  dir="ltr"
   rows="16"
   spellcheck="false"
   aria-labelledby="prompt"
   bind:this={area}
   bind:value></textarea>
+{#if promptLang === 'en' && !isPromptLang(lang)}
+  <p class="note">{strings.englishNote}</p>
+{/if}
 <p class="prompt-status sr" aria-live="polite">{status}</p>

@@ -102,6 +102,7 @@ export default {
   promptFontsGladoffice: '链接GladOffice字体',
   promptFontsGoogle: '链接Google Fonts字体',
   promptFontsDownload: '下载字体文件',
+  promptEnglishNote: '此提示词为英文。请让AI用你的语言回复。',
   promptNote: '复制提示词后，粘贴到任何AI聊天窗口、App、编程工具/智能体/harness中，即可使用。',
   filtersButton: '筛选',
   subcategoriesLabel: '子类别',

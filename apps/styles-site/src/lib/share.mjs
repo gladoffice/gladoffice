@@ -14,8 +14,8 @@ const SHARE_VERSION = 1
 /** how many style pictures a list's mosaic shows */
 const MOSAIC = 6
 
-/** the languages whose Han characters take their own fallback face; the rest share one */
-const OWN_SCRIPT = new Set(['zh', 'zh-TW', 'ja', 'ko'])
+/** Languages that need a script-specific hosted face; the rest share Noto Sans. */
+const OWN_SCRIPT = new Set(['zh', 'zh-TW', 'ja', 'ko', 'ar', 'he', 'hi', 'th'])
 const scriptOf = (lang) => (OWN_SCRIPT.has(lang) ? lang : 'latin')
 
 /**

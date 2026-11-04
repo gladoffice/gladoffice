@@ -21,8 +21,10 @@ export default {
   favouriteRemove: 'Retirer {name} des favoris',
   favouritesTitle: 'Vos styles favoris',
   favouritesDescription: 'Les styles visuels que vous gardez dans vos favoris dans ce navigateur.',
-  favouritesEmpty: 'Aucun favori pour le moment. Marquez un style d’une étoile pour le conserver ici.',
-  favouritesNoScript: 'Vos favoris sont enregistrés dans ce navigateur. Leur affichage nécessite JavaScript.',
+  favouritesEmpty:
+    'Aucun favori pour le moment. Marquez un style d’une étoile pour le conserver ici.',
+  favouritesNoScript:
+    'Vos favoris sont enregistrés dans ce navigateur. Leur affichage nécessite JavaScript.',
   alsoCalled: 'Aussi appelé',
   family: 'Famille',
   era: 'Époque',
@@ -106,6 +108,8 @@ export default {
   promptFontsGladoffice: 'Lier les polices de GladOffice',
   promptFontsGoogle: 'Lier Google Fonts',
   promptFontsDownload: 'Télécharger les fichiers de polices',
+  promptEnglishNote:
+    'Cette consigne est en anglais. Demandez à l’IA de répondre dans votre langue.',
   promptNote:
     'Après avoir copié l’instruction, collez-la dans un chat avec une IA, une application ou un harness (outil de programmation/agent) de votre choix pour l’utiliser.',
   filtersButton: 'Filtres',

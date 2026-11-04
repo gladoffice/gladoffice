@@ -4,7 +4,7 @@
   "private": true,
   "license": "Apache-2.0",
   "type": "module",
-  "description": "gladoffice.com/styles: a static page for every visual style, in ten languages",
+  "description": "gladoffice.com/styles: a static page for every visual style, in all 21 interface languages",
   "scripts": {
     "render": "node scripts/render.mjs",
     "build": "node scripts/build.mjs",

@@ -4,7 +4,6 @@
 // .cache/chrome.json. Run with Bun, by scripts/data.ts.
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import type { Lang } from '../../../packages/i18n/src/index'
 import { buildVersion } from '../../web/config/build-version'
 import { siteChrome } from '../../web/config/site-pages'
 import type { Strings } from '../src/i18n/types'
@@ -22,8 +21,8 @@ const dictionaries = Object.fromEntries(
 
 const chrome = await siteChrome({
   version: buildVersion(REPO),
-  langs: SITE_LANGS as unknown as Lang[],
-  // a language without the app's static pages (pt, it): the style site's own labels
+  langs: [...SITE_LANGS],
+  // a language without the app's static pages (including pt and it): the style site's own labels
   labels: (lang) => {
     const s = dictionaries[lang as keyof typeof dictionaries]!
     return {

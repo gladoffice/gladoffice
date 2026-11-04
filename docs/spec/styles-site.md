@@ -3,7 +3,7 @@
 # The style site: gladoffice.com/styles
 
 Owner decisions, 2026-10-28. A static site with one page for every visual style of the
-catalogue (stylepick.md §3) in ten languages: what the style looks like (its colours, fonts,
+catalogue (stylepick.md §3) in all 21 interface languages: what the style looks like (its colours, fonts,
 sample pictures and a live website made in it) and every GladOffice template that lists it,
 each a link that opens the template in the app. It is built from the repository's data.
 
@@ -128,17 +128,32 @@ style sitemaps from dist-styles`.
 ## Languages
 
 English, French, Simplified Chinese, Traditional Chinese, German, Spanish, Japanese,
-Korean, Portuguese and Italian (`SITE_LANGS`, in this order), the languages of the style
-descriptions (stylepick.md §7.2). The site's own strings are `apps/styles-site/src/i18n/<lang>.ts`,
+Korean, Portuguese, Italian, Russian, Arabic, Hindi, Indonesian, Vietnamese, Thai, Dutch,
+Polish, Czech, Malay and Hebrew (`SITE_LANGS`, matching `LANGS` from `@gladoffice/i18n`
+in menu order). Arabic and Hebrew pages have `dir="rtl"`; all others have
+`dir="ltr"`. Layout spacing follows the reading direction. The site's own strings are `apps/styles-site/src/i18n/<lang>.ts`,
 English the source, the others translated by Codex `gpt-6.1-sol` at xhigh with i18n.md's
 glossary; `zh-TW.ts` is generated from `zh.ts` (`tools/zh-tw.mjs`). Style names and search
 terms come from `packages/templates/styles` (English from `styles.json` and stylepick's
 keywords), category, era and use names from stylepick's taxonomy, template names from the
-catalogue (the template's own name where it has none in the page's language), category
+catalogue (its English base name where it has no name in the page's language), category
 labels from the artboard dictionaries; Traditional Chinese is converted from Simplified
 at build time wherever a source has no zh-TW. The description is
 `packages/stylepick/data/descriptions/<lang>.json` (stylepick.md §7.2); until that data lands
 a page leaves the description out, and it shows up on the next build with no code change.
+
+Every dictionary has every English key with identical placeholders and markup; there are
+no pending keys. Prompts remain in the six `PROMPT_LANGS`; other page languages show the
+English prompt with its existing instruction to answer in the user's language, and a
+localized note (`promptEnglishNote`) explaining the English fallback beside the prompt.
+Live template previews use the page's language when available, then English, then the
+template's original language. Share pictures cover every site language with hosted faces
+for Arabic, Hebrew, Devanagari and Thai as well as the existing Latin and CJK faces.
+
+Owner decision pending: the 21-language page count is computed from the page generators
+without an Astro build and recorded in `TODO.md`. Choose hosting separately: a Pages
+project behind a Worker preserving `/styles/*`, or a paid plan with an adequate current
+file limit. This language change does not select or implement either hosting option.
 
 ## Pages
 
@@ -165,11 +180,11 @@ and sharing data of Search engines, below.
     Styles link (to `/styles/` in their language). Paths are absolute (`/about`,
     `/zh/privacy`; a language without static pages links the English ones, as the About
     dialog does).
-  - _Language menu:_ the style site's ten languages, each a link to the same page in that
+  - _Language menu:_ the style site's 21 languages, each a link to the same page in that
     language.
   - _Labels_ are the app's own strings: the shell's top-bar and About-dialog strings
-    (`apps/web/src/i18n`, all ten languages) and the static pages' link labels
-    (`apps/web/site`, `navStyles` new); Portuguese and Italian, which have no static pages,
+    (`apps/web/src/i18n`, all 21 languages) and the static pages' link labels
+    (`apps/web/site`, `navStyles` new); languages without static pages
     take the link labels from the style site's own dictionaries (`navAbout`, `navPrivacy`,
     `navStyles`, `licences`, `openGladOffice`).
   - _The style site's section and search_ (owner decision, 2026-10-31: the style site's own
@@ -953,7 +968,7 @@ Owner decision, 2026-10-31 (architecture.md, Site metadata):
   Privacy, Licences & credits and the connector page in every page language) and one
   sitemap per style-site language, `sitemap-styles-<lang>.xml`: that language's home, its
   static list pages, the calendar, its family pages (each of their pages), its sub-category pages and every style page, each URL with its `hreflang` alternates in the
-  ten languages and `x-default` (English). One file per language keeps each one small and
+  21 languages and `x-default` (English). One file per language keeps each one small and
   easy to read (about 1,210 URLs; the limits are 50,000 URLs and 50 MB a file, which the
   build tests check). `robots.txt` names only `/sitemap.xml` and disallows nothing under
   `/styles/`. The old subdomain's own robots and sitemap are gone (it had none of its own
@@ -1061,7 +1076,15 @@ Unit (`apps/styles-site/tests/*.test.ts`):
 - `site paths all come from one base`
 - `every path lives under /styles/`
 - `a style page's prompt is the picker's and its similar styles the picker's`
-- `every language has every English key with the same placeholders, the pending ones aside`
+- `every language has every English key with the same placeholders and markup`
+- `the site supports all 21 interface languages in menu order`
+- `the page layout sets the reading direction for Arabic and Hebrew`
+- `the generated data has localized style names, descriptions, facets and occasions in all 21 languages`
+- `searching in each added language finds a localized style and its page`
+- `prompts stay in six languages and other pages explain the English fallback`
+- `the English prompt note follows the selected prompt language`
+- `template names fall back to English before the original language`
+- `share cards cover all 21 languages with a face for each script`
 - `the website-template label puts the colon as each language writes it`
 - `the prompt note is in every language, the Chinese the owner's own`
 - `the Use titles name GladOffice untranslated`

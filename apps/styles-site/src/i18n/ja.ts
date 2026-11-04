@@ -103,7 +103,9 @@ export default {
   promptFontsGladoffice: 'GladOfficeのフォントを読み込む',
   promptFontsGoogle: 'Google Fontsから読み込む',
   promptFontsDownload: 'フォントファイルをダウンロード',
-  promptNote: 'プロンプトをコピーしたら、お好みのAIチャット、アプリ、harness（コーディングツール/エージェント）に貼り付けて使えます。',
+  promptEnglishNote: 'このプロンプトは英語です。AIに自分の言語で回答するよう伝えてください。',
+  promptNote:
+    'プロンプトをコピーしたら、お好みのAIチャット、アプリ、harness（コーディングツール/エージェント）に貼り付けて使えます。',
   filtersButton: 'フィルター',
   subcategoriesLabel: 'サブカテゴリー',
   showSubcategories: '{family}のサブカテゴリーを表示',

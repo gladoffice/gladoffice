@@ -127,3 +127,12 @@ describe('templates in this style', () => {
     ).toEqual(['e', 'c', 'd', 'f'])
   })
 })
+
+it('template names fall back to English before the original language', async () => {
+  const { templateName } = await import('../src/lib/template-groups')
+  const t = { name: 'English name', names: { fr: 'French name' } }
+  expect(templateName(t, 'fr')).toBe('French name')
+  expect(templateName(t, 'ru')).toBe('English name')
+  expect(templateName(t, 'en')).toBe('English name')
+  expect(templateName({ name: 'English name', names: {} }, 'he')).toBe('English name')
+})

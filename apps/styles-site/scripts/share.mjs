@@ -1,4 +1,3 @@
-#!/usr/bin/env node
 // SPDX-License-Identifier: Apache-2.0
 /**
  * The share pictures (docs/spec/styles-site.md, Search engines): one 1200 × 630 JPEG per page
@@ -14,6 +13,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { gladofficeLogo } from '../../web/src/logo.ts'
+import { SITE_LANGS } from '../src/lib/types.ts'
 import { orderStyles } from '../src/lib/order.ts'
 import { CACHE, REPO, TEMPLATES } from '../src/lib/paths.mjs'
 import {
@@ -25,7 +25,6 @@ import {
   styleCard,
 } from '../src/lib/share.mjs'
 
-const SITE_LANGS = ['en', 'fr', 'zh', 'zh-TW', 'de', 'es', 'ja', 'ko', 'pt', 'it']
 const ORIGIN = 'https://share.invalid/'
 const PICTURES = join(TEMPLATES, 'assets', 'img')
 const FONTS = join(REPO, 'packages', 'fonts', 'hosted')
@@ -37,6 +36,10 @@ const SCRIPT_FACE = {
   'zh-TW': ['Noto Sans TC', 'notosanstc'],
   ja: ['Noto Sans JP', 'notosansjp'],
   ko: ['Noto Sans KR', 'notosanskr'],
+  ar: ['Noto Sans Arabic', 'notosansarabic'],
+  he: ['Heebo', 'heebo'],
+  hi: ['Noto Sans Devanagari', 'notosansdevanagari'],
+  th: ['Noto Sans Thai', 'notosansthai'],
 }
 
 /**
@@ -93,7 +96,7 @@ function faces(family, slug, weight) {
 }
 
 /** the page a card is drawn on */
-function cardHtml(card, fontSlugs) {
+export function cardHtml(card, fontSlugs) {
   const [fallback, fallbackSlug] = SCRIPT_FACE[card.script] ?? SCRIPT_FACE.latin
   const own = card.font && fontSlugs[card.font.family]
   const css = [
@@ -106,7 +109,7 @@ function cardHtml(card, fontSlugs) {
   const lang = card.script === 'latin' ? 'en' : card.script
   const style = card.kind === 'style'
   const c = card.colours
-  return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><style>${css}
+  return `<!doctype html><html lang="${lang}" dir="${lang === 'ar' || lang === 'he' ? 'rtl' : 'ltr'}"><head><meta charset="utf-8"><style>${css}
 html,body{margin:0;width:${SHARE_WIDTH}px;height:${SHARE_HEIGHT}px;overflow:hidden}
 body{display:grid;grid-template-columns:${style ? '480px 720px' : '520px 680px'};font-family:${face};
   background:${style ? c.ground : 'var(--brand-paper)'};color:${style ? c.text : 'var(--brand-navy)'}}

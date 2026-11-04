@@ -19,6 +19,17 @@ const LOCALES: Record<SiteLang, string> = {
   ko: 'ko_KR',
   pt: 'pt_BR',
   it: 'it_IT',
+  ru: 'ru_RU',
+  ar: 'ar_SA',
+  hi: 'hi_IN',
+  id: 'id_ID',
+  vi: 'vi_VN',
+  th: 'th_TH',
+  nl: 'nl_NL',
+  pl: 'pl_PL',
+  cs: 'cs_CZ',
+  ms: 'ms_MY',
+  he: 'he_IL',
 }
 /** Open Graph's locale of a page language */
 export const ogLocale = (lang: SiteLang) => LOCALES[lang]
