@@ -103,7 +103,9 @@ export default {
   promptFontsGladoffice: 'GladOffice 글꼴 연결',
   promptFontsGoogle: 'Google Fonts 연결',
   promptFontsDownload: '글꼴 파일 다운로드',
-  promptNote: '프롬프트를 복사한 뒤 원하는 AI 채팅창, 앱 또는 harness(코딩 도구/에이전트)에 붙여넣어 사용하세요.',
+  promptEnglishNote: '이 프롬프트는 영어입니다. AI에게 원하는 언어로 답해 달라고 요청하세요.',
+  promptNote:
+    '프롬프트를 복사한 뒤 원하는 AI 채팅창, 앱 또는 harness(코딩 도구/에이전트)에 붙여넣어 사용하세요.',
   filtersButton: '필터',
   subcategoriesLabel: '하위 분류',
   showSubcategories: '{family} 하위 분류 표시',

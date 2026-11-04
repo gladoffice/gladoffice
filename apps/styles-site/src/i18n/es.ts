@@ -22,7 +22,8 @@ export default {
   favouritesTitle: 'Tus estilos favoritos',
   favouritesDescription: 'Los estilos visuales que guardas como favoritos en este navegador.',
   favouritesEmpty: 'Aún no hay favoritos. Marca un estilo con una estrella para guardarlo aquí.',
-  favouritesNoScript: 'Tus favoritos se guardan en este navegador y se necesita JavaScript para mostrarlos.',
+  favouritesNoScript:
+    'Tus favoritos se guardan en este navegador y se necesita JavaScript para mostrarlos.',
   alsoCalled: 'También llamado',
   family: 'Familia',
   era: 'Época',
@@ -106,6 +107,7 @@ export default {
   promptFontsGladoffice: 'Enlazar fuentes de GladOffice',
   promptFontsGoogle: 'Enlazar Google Fonts',
   promptFontsDownload: 'Descargar archivos de fuentes',
+  promptEnglishNote: 'Este prompt está en inglés. Pide a la IA que responda en tu idioma.',
   promptNote:
     'Después de copiar la instrucción, pégala en cualquier chat de IA, aplicación o harness (herramienta de programación/agente) para usarla.',
   filtersButton: 'Filtros',

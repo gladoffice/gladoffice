@@ -21,8 +21,10 @@ export default {
   favouriteRemove: '{name} aus Favoriten entfernen',
   favouritesTitle: 'Ihre Lieblingsstile',
   favouritesDescription: 'Die visuellen Stile, die Sie in diesem Browser als Favoriten speichern.',
-  favouritesEmpty: 'Noch keine Favoriten. Markieren Sie einen Stil mit einem Stern, um ihn hier zu behalten.',
-  favouritesNoScript: 'Ihre Favoriten werden in diesem Browser gespeichert. Um sie anzuzeigen, wird JavaScript benötigt.',
+  favouritesEmpty:
+    'Noch keine Favoriten. Markieren Sie einen Stil mit einem Stern, um ihn hier zu behalten.',
+  favouritesNoScript:
+    'Ihre Favoriten werden in diesem Browser gespeichert. Um sie anzuzeigen, wird JavaScript benötigt.',
   alsoCalled: 'Auch bekannt als',
   family: 'Stilfamilie',
   era: 'Epoche',
@@ -104,6 +106,8 @@ export default {
   promptFontsGladoffice: 'GladOffice-Schriften verlinken',
   promptFontsGoogle: 'Google Fonts verlinken',
   promptFontsDownload: 'Schriftdateien herunterladen',
+  promptEnglishNote:
+    'Dieser Prompt ist auf Englisch. Bitte die KI, in deiner Sprache zu antworten.',
   promptNote:
     'Fügen Sie die kopierte Anweisung in einen beliebigen KI-Chat, eine App oder ein Harness (Programmierwerkzeug/Agent) ein, um sie zu verwenden.',
   filtersButton: 'Filter',

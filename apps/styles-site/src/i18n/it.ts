@@ -22,7 +22,8 @@ export default {
   favouritesTitle: 'I tuoi stili preferiti',
   favouritesDescription: 'Gli stili visivi che salvi tra i preferiti in questo browser.',
   favouritesEmpty: 'Non hai ancora preferiti. Aggiungi una stella a uno stile per conservarlo qui.',
-  favouritesNoScript: 'I tuoi preferiti sono salvati in questo browser e per mostrarli serve JavaScript.',
+  favouritesNoScript:
+    'I tuoi preferiti sono salvati in questo browser e per mostrarli serve JavaScript.',
   alsoCalled: 'Noto anche come',
   family: 'Famiglia',
   era: 'Epoca',
@@ -104,6 +105,7 @@ export default {
   promptFontsGladoffice: 'Collega i caratteri di GladOffice',
   promptFontsGoogle: 'Collega Google Fonts',
   promptFontsDownload: 'Scarica i file dei caratteri',
+  promptEnglishNote: 'Questo prompt è in inglese. Chiedi all’IA di rispondere nella tua lingua.',
   promptNote:
     'Dopo aver copiato il prompt, incollalo in qualsiasi chat IA, app o harness (strumento di programmazione/agente) per usarlo.',
   filtersButton: 'Filtri',
