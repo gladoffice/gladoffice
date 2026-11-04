@@ -5,6 +5,9 @@ import { Plugin, PluginKey } from '@tiptap/pm/state'
 import { Decoration, DecorationSet } from '@tiptap/pm/view'
 import type { EditorView } from '@tiptap/pm/view'
 import type { LineAnchor } from '../pagination'
+import type { PageSlice, SectionGeom } from '../pagination-types'
+import type { SectionInfo } from '@gladoffice/docx-engine'
+import { columnSeparatorStyles } from '../pagination-sections'
 import { rangeSlot } from '../dom-range'
 import { autoLineMultOf } from '../line-metrics'
 import { TopLevelPositions } from './top-level-pos'
@@ -1072,6 +1075,37 @@ export function syncPageBorders(
     }
     layer.appendChild(el)
   }
+}
+
+/** Per-page column-rule overlay, outside the editor's owned content DOM. */
+export function syncColumnSeparators(
+  wrap: HTMLElement,
+  slices: PageSlice[],
+  sections: SectionInfo[],
+  geoms: SectionGeom[],
+  zoomFactor: number,
+): void {
+  wrap.querySelector(':scope > .page-column-separators')?.remove()
+  const layer = document.createElement('div')
+  layer.className = 'page-column-separators'
+  layer.style.cssText = 'position:absolute;inset:0;pointer-events:none'
+  layer.setAttribute('aria-hidden', 'true')
+  const first = sections[0] && { left: 0, width: sections[0].settings.pageWidth / 15 }
+  const frames = pageFramesFromGaps(wrap, zoomFactor, first)
+  slices.forEach((slice, i) => {
+    const styles = columnSeparatorStyles(slice, sections, geoms[slice.section]?.topPx ?? 0)
+    if (!styles.length) return
+    const page = document.createElement('div')
+    page.style.cssText = `position:absolute;left:${frames[i].left}px;top:${frames[i].top}px`
+    for (const style of styles) {
+      const rule = document.createElement('div')
+      rule.className = 'doc-column-separator'
+      rule.style.cssText = style
+      page.appendChild(rule)
+    }
+    layer.appendChild(page)
+  })
+  if (layer.childElementCount) wrap.appendChild(layer)
 }
 
 /**

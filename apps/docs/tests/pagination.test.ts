@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import type { SectionInfo } from '@gladoffice/docx-engine'
+import { parseDocx, readSections, type SectionInfo } from '@gladoffice/docx-engine'
 import {
   type SliceOutputs,
   appendEndnotesBlock,
@@ -51,6 +51,7 @@ import {
   applyRowNotes,
   fillLineBoxes,
   measureBlocks,
+  sliceWithLineSplit,
   sectionFirstPages,
   sectionGeoms,
   sectionPageBox,
@@ -3249,6 +3250,91 @@ describe('appendEndnotesBlock — endnote layout', () => {
 
 describe('computeSectionedSlicesF2 — multi-column flow', () => {
   const twoCol = [{ contentHeight: 200, forceBreak: false, cols: 2 }]
+
+  it('10-columns keeps Word column widths and the manual sidebar break', async () => {
+    const parsed = await parseDocx(
+      new Uint8Array(readFileSync(join(__dirname, '../../../fixtures/docs/10-columns.docx'))),
+    )
+    const sections = readSections(parsed)
+    const unequal = sections.findIndex((s) => s.sectPrXml.includes('w:equalWidth="false"'))
+    const geometry = sectionColGeom(sections[unequal])
+    // Word PDF: left text x=72pt, sidebar x=376pt (5600+480 twips).
+    expect(geometry.widths).toEqual([5600 / 15, 2946 / 15])
+    expect(geometry.gaps).toEqual([32])
+    const sidebar = parsed.blocks.find((b) =>
+      b.runs?.some((r) => r.text?.includes('Sidebar column')),
+    )!
+    expect(sidebar.originalXml).toContain('<w:br w:type="column"')
+    const blocks = [
+      lineBlock(0, [20]),
+      lineBlock(20, [20], { colBreakBefore: true }),
+      lineBlock(40, [20]),
+    ].map((b) => ({ ...b, section: unequal }))
+    const slices = computeSectionedSlicesF2(blocks, sectionGeoms(sections), 60)
+    expect(slices[0].regions![0].columns.map((c) => c.start)).toEqual([0, 20])
+    const els = blocks.map(() => document.createElement('p'))
+    const placements = columnLayoutSpecs(
+      blocks.map((b, i) => ({ ...b, el: els[i] })),
+      slices,
+      sections,
+    )
+    expect(placements[1].dx).toBeCloseTo(((376 - 72) * 4) / 3)
+    expect(placements[1].widthPx).toBeCloseTo(2946 / 15)
+  })
+
+  it('10-columns balances the three-column section at Word line starts', async () => {
+    const parsed = await parseDocx(
+      new Uint8Array(readFileSync(join(__dirname, '../../../fixtures/docs/10-columns.docx'))),
+    )
+    const sections = readSections(parsed)
+    const si = sections.findIndex((s) => s.settings.columns === 3)
+    const paragraphs = parsed.blocks.filter(
+      (b) =>
+        b.docxIndex! >= sections[si].firstBlockIndex && b.docxIndex! <= sections[si].lastBlockIndex,
+    )
+    // Word bbox: heading 2 lines; body 8, 7, 9, 9, 8 lines, 14.76pt pitch.
+    const counts = [2, 8, 7, 9, 9, 8]
+    let top = 100
+    const blocks: BlockBox[] = [{ top: 0, height: 100, section: si - 1 }]
+    for (const [i, p] of paragraphs.entries()) {
+      const pitch = i === 0 ? 23.2 : 19.68
+      const after = i === 0 ? 80 / 15 : 160 / 15
+      const el = document.createElement('p')
+      el.textContent = p.runs?.map((r) => r.text).join('') ?? ''
+      el.dataset.pitch = String(pitch)
+      el.dataset.lines = String(counts[i])
+      el.dataset.top = String(top)
+      const y = top
+      el.getBoundingClientRect = () => ({ top: y, width: 192.58 }) as DOMRect
+      blocks.push({ top, height: counts[i] * pitch + after, spaceAfterPx: after, el, section: si })
+      top += counts[i] * pitch + after
+    }
+    blocks.push({ top, height: 20, section: si + 1 })
+    const orig = Range.prototype.getClientRects
+    Range.prototype.getClientRects = function () {
+      const el = this.startContainer.parentElement!
+      const pitch = Number(el.dataset.pitch)
+      return Array.from({ length: Number(el.dataset.lines) }, (_, i) => ({
+        top: Number(el.dataset.top) + i * pitch,
+        bottom: Number(el.dataset.top) + (i + 1) * pitch,
+        height: pitch,
+        width: 100,
+        left: 0,
+      })) as unknown as DOMRectList
+    }
+    try {
+      const slices = sliceWithLineSplit(blocks, sectionGeoms(sections), top + 20, 1)
+      const region = slices[0].regions!.find((r) => r.section === si)!
+      // Word starts columns 2/3 with "worked, and every site" / "approved in the previous".
+      expect(region.columns.map((c) => Math.round(c.start * 100) / 100)).toEqual([
+        100,
+        Math.round((blocks[3].top + 4 * 19.68) * 100) / 100,
+        Math.round((blocks[5].top + 3 * 19.68) * 100) / 100,
+      ])
+    } finally {
+      Range.prototype.getClientRects = orig
+    }
+  })
 
   it('single-column document outputs no regions (compatible with existing consumers)', () => {
     const slices = computeSectionedSlicesF2([lineBlock(0, [50, 50])], geoms1, 100)

@@ -507,8 +507,8 @@ export function computeSectionedSlicesF2(
   /**
    * Word column balancing: a multi-column region closed mid-page by a continuous
    * column-count change redistributes its single-column content across the columns.
-   * Word fills line quotas left to right — target = ceil(visible lines / cols) per
-   * column, empty paragraph marks flow but don't count, and widow/orphan atomicity
+   * Word fills left to right at the smallest height that fits all columns.
+   * Empty paragraph marks flow but don't count, and widow/orphan atomicity
    * keeps short paragraphs whole (trailing columns may stay empty). Explicit column
    * breaks disable it ("any effective page breaks stop the balancing act"), as do
    * tables (row structure, v1). Mutates the current region's entries/height;
@@ -558,19 +558,36 @@ export function computeSectionedSlicesF2(
     }
     const countedH = units.reduce((s, u) => s + u.h, 0)
     if (countedH <= 0.01 || contentEnd - startY <= 0.01) return null
-    const target = countedH / region.cols
-    const cuts: number[] = []
+    // Find the smallest common height that fits all columns. Rounding each
+    // column up from the average can leave the final one several lines short.
+    const edges = [{ y: startY, h: 0 }]
     let acc = 0
-    let prevCut = startY
     for (const u of units) {
-      if (cuts.length >= region.cols - 1) break
-      if (acc >= target - 0.01 && u.cut && u.y > prevCut + 0.01) {
-        cuts.push(u.y)
-        prevCut = u.y
-        acc = 0
-      }
+      if (u.cut && u.y > startY + 0.01) edges.push({ y: u.y, h: acc })
       acc += u.h
     }
+    edges.push({ y: endY, h: countedH })
+    const cutsAt = (height: number): number[] | null => {
+      const cuts: number[] = []
+      let from = 0
+      for (let c = 0; c < region.cols - 1 && from < edges.length - 1; c++) {
+        let next = from
+        while (next + 1 < edges.length && edges[next + 1].h - edges[from].h <= height + 0.001)
+          next++
+        if (next === from) return null
+        if (next < edges.length - 1) cuts.push(edges[next].y)
+        from = next
+      }
+      return countedH - edges[from].h <= height + 0.001 ? cuts : null
+    }
+    let low = countedH / region.cols
+    let high = countedH
+    while (high - low > 0.001) {
+      const mid = (low + high) / 2
+      if (cutsAt(mid)) high = mid
+      else low = mid
+    }
+    const cuts = cutsAt(high)!
     while (cuts.length < region.cols - 1) cuts.push(endY) // trailing empty columns
     region.entries = [region.entries[0], ...cuts.map((y) => ({ y }))]
     // column extents measured to the content end (trailing whitespace excluded)

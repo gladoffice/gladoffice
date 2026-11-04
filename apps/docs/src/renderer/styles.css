@@ -6208,6 +6208,12 @@ body.docs-crop-active .doc-protected[data-doc-protected='image'] .doc-img-wrap {
   clear: both;
 }
 
+/* A leading column break moves the text without adding a blank line. */
+.doc-page > * > br.doc-col-br:first-child,
+.doc-page > * > .ProseMirror-separator:first-child + br.doc-col-br {
+  display: none;
+}
+
 /* a column break ending a paragraph is one line in Word (the mark opens the
    next column); the trailing-break phantom after it would add a second */
 .doc-page br.doc-col-br + br.ProseMirror-trailingBreak {

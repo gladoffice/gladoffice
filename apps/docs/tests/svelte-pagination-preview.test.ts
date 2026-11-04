@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { parseDocx, readSections } from '@gladoffice/docx-engine'
 import { insertParityBlanks, pageNumbers, sectionGeoms } from '@gladoffice/docs-core/pagination'
+import { syncColumnSeparators } from '@gladoffice/docs-core/editor/pagination-gaps'
 import { copySheet, createHolder } from '../src/web/pdf-export/sheets'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { flushSync, mount, tick, unmount } from 'svelte'
@@ -108,6 +109,65 @@ async function setup(extra: Partial<PreviewProps> = {}) {
   disposers.push(dispose)
   return { target, props, pm, close, exportPdf, clear, opener, dispose }
 }
+it('10-columns draws Word separator rules in the editor and PDF sheet', async () => {
+  const parsed = await parseDocx(
+    new Uint8Array(readFileSync(join(__dirname, '../../../fixtures/docs/10-columns.docx'))),
+  )
+  const sections = readSections(parsed)
+  const si = sections.findIndex((s) => s.settings.columns === 3)
+  // Word page 1: the three-column area is y=427.1..664.7pt;
+  // separators x=219.43/375.87pt, centred in the 18pt gaps.
+  const page: PageSlice = {
+    start: 0,
+    end: 1400,
+    section: 0,
+    regions: [
+      { top: 0, height: 473.47, section: 0, columns: [{ start: 0, end: 300 }] },
+      {
+        top: 473.47,
+        height: 316.8,
+        section: si,
+        columns: [
+          { start: 300, end: 650 },
+          { start: 650, end: 1000 },
+          { start: 1000, end: 1300 },
+        ],
+      },
+      { top: 790.27, height: 140, section: si + 1, columns: [{ start: 1300, end: 1400 }] },
+    ],
+  }
+  vi.mocked(sliceWithLineSplit).mockReturnValue([page])
+  const pm = source()
+  pm.replaceChildren(
+    ...parsed.blocks.map((b) => {
+      const p = document.createElement('p')
+      p.dataset.idx = String(b.docxIndex)
+      p.textContent = b.runs?.map((r) => r.text).join('') ?? ''
+      return p
+    }),
+  )
+  const ui = await setup({ source: pm, sections, section: sections[0].settings })
+  const sheet = ui.target.querySelector<HTMLElement>('.pv-page')!
+  const rules = [...sheet.querySelectorAll<HTMLElement>('.doc-column-separator')]
+  expect(rules).toHaveLength(2)
+  expect(rules.map((r) => Math.round(parseFloat(r.style.left) * 75) / 100)).toEqual([
+    219.43, 375.87,
+  ])
+  for (const rule of rules) expect(parseFloat(rule.style.height)).toBeCloseTo(316.8)
+  expect(rules[0].style.borderLeft).toBe('0.5pt solid rgb(0, 0, 0)')
+  const wrap = document.body.appendChild(document.createElement('div'))
+  wrap.innerHTML = '<div class="doc-page"></div>'
+  syncColumnSeparators(wrap, [page], sections, sectionGeoms(sections), 1)
+  const canvas = [...wrap.querySelectorAll<HTMLElement>('.doc-column-separator')]
+  expect(canvas.map((r) => r.style.cssText)).toEqual(rules.map((r) => r.style.cssText))
+  const holder = createHolder(ui.target)
+  const copy = await copySheet(sheet, holder)
+  expect(
+    [...copy.querySelectorAll<HTMLElement>('.doc-column-separator')].map((r) => r.style.cssText),
+  ).toEqual(rules.map((r) => r.style.cssText))
+  syncColumnSeparators(wrap, [], sections, sectionGeoms(sections), 1)
+  expect(wrap.querySelector('.doc-column-separator')).toBeNull()
+})
 it('Docs print preview links never navigate the editor frame', async () => {
   const onOpenLink = vi.fn()
   const ui = await setup({
