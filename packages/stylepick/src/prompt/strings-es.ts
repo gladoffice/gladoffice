@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 /** The fixed text of style prompts in Spanish (docs/spec/stylepick.md 8.1). */
-import type { PromptKind, PromptStrings } from './style-prompt'
+import type { PageKind, PromptStrings } from './style-prompt'
 
-const KIND_ES: Record<PromptKind, string> = {
+const KIND_ES: Record<PageKind, string> = {
   deck: 'presentación de diapositivas',
   poster: 'póster',
   site: 'sitio web',

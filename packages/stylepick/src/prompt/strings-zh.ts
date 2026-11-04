@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 /** The fixed text of style prompts in Simplified Chinese (docs/spec/stylepick.md 8.1). */
-import type { PromptKind, PromptStrings } from './style-prompt'
+import type { PageKind, PromptStrings } from './style-prompt'
 
-const KIND_ZH: Record<PromptKind, string> = {
+const KIND_ZH: Record<PageKind, string> = {
   deck: '演示文稿',
   poster: '海报',
   site: '网站',

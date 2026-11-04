@@ -21,7 +21,7 @@ it('the English prompt note follows the selected prompt language', async () => {
     id: 'woodcut',
     text: 'English initial prompt',
     base: '/styles/prompt/',
-    examples: { any: [], deck: [], site: [], poster: [], doc: [], social: [], card: [] },
+    examples: { any: [], deck: [], site: [], poster: [], doc: [], social: [], card: [], picture: [] },
     fontBase: 'https://font0.gladoffice.com/',
     langNames: {
       en: 'English',
@@ -54,6 +54,7 @@ it('the English prompt note follows the selected prompt language', async () => {
         doc: ru.promptKindDoc,
         social: ru.promptKindSocial,
         card: ru.promptKindCard,
+        picture: ru.promptKindPicture,
       },
     },
   })

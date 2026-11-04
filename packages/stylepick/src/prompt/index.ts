@@ -22,6 +22,7 @@ import {
 
 export type {
   FontSource,
+  PageKind,
   PromptExample,
   PromptKind,
   PromptPurpose,
@@ -97,7 +98,7 @@ export async function withExamples(
   lang: string,
   examples: readonly PromptExample[],
 ): Promise<string> {
-  if (!prompt || !examples.length) return prompt
+  if (!prompt || prompt.startsWith('[subject]') || !examples.length) return prompt
   const links = examplesSection(await promptStrings(lang), examples)
   return prompt && links ? `${prompt}\n${links}` : prompt
 }

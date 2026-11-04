@@ -46,7 +46,7 @@
   }
   let { lang, id, text, base, examples, fontBase, langNames, strings }: Props = $props()
 
-  const KINDS: PromptKind[] = ['deck', 'site', 'poster', 'doc', 'social', 'card']
+  const KINDS: PromptKind[] = ['deck', 'site', 'poster', 'doc', 'social', 'card', 'picture']
   const FONT_SOURCES: FontSource[] = ['gladoffice', 'google', 'download']
   let ready = $state(false)
   // the page's own prompt until the reader chooses another
@@ -136,24 +136,26 @@
       {/each}
     </select>
   </label>
-  <label class="prompt-field">
-    <span class="sr">{strings.fonts}</span>
-    <select
-      class="prompt-fonts"
-      title={strings.fonts}
-      bind:value={fontSource}
-      onchange={compose}
-      autocomplete="off"
-    >
-      {#each FONT_SOURCES as f (f)}
-        <option value={f}>{strings.fontSources[f]}</option>
-      {/each}
-    </select>
-  </label>
-  <label class="prompt-field prompt-links">
-    <input type="checkbox" bind:checked={withLinks} onchange={compose} />
-    <span>{strings.examples}</span>
-  </label>
+  {#if kind !== 'picture'}
+    <label class="prompt-field">
+      <span class="sr">{strings.fonts}</span>
+      <select
+        class="prompt-fonts"
+        title={strings.fonts}
+        bind:value={fontSource}
+        onchange={compose}
+        autocomplete="off"
+      >
+        {#each FONT_SOURCES as f (f)}
+          <option value={f}>{strings.fontSources[f]}</option>
+        {/each}
+      </select>
+    </label>
+    <label class="prompt-field prompt-links">
+      <input type="checkbox" bind:checked={withLinks} onchange={compose} />
+      <span>{strings.examples}</span>
+    </label>
+  {/if}
   <span class="prompt-actions">
     {#if edited}
       <button class="prompt-restore" type="button" onclick={() => (value = original)}
