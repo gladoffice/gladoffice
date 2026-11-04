@@ -2,6 +2,7 @@
 // Modified by GladOffice.
 /** app strings, zh: defines the key set every other locale shard must match. */
 export const zh = {
+  appRemoveBackground: '删除背景',
   appDelimitedSaveTitle: '保存为{format}？',
   appDelimitedSaveBody:
     '{format}仅保留当前工作表的值。公式结果将保留为值；公式、格式、其他功能和其他工作表都会丢失。保存为.xlsx可保留工作簿功能。',

@@ -27,6 +27,7 @@ import type { ViewMode } from './doc-state'
 import type { WindowCommands } from './view-controls'
 
 export interface RibbonActions {
+  removeBackground(): void
   stepFontSize(direction: 1 | -1): void
   nudgeFontSize(direction: 1 | -1): void
 }

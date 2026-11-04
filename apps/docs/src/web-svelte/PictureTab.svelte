@@ -91,7 +91,7 @@
       <button
         class="rb-big"
         {disabled}
-        data-tip={t('ribbonRemoveBgTip')}
+        data-tip={t('ribbonRemoveBg')}
         onclick={() => open('cutout')}
       >
         <span class="rb-big-icon"><Icon kind="RemoveBg" size={28} /></span><span

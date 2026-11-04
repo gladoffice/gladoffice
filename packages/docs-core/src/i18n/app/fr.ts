@@ -82,10 +82,15 @@ export const fr = {
   appPgNumHintBlank:
     'Laissez « À partir de » vide pour continuer à partir de la section précédente',
   appPgNumAppliesTo: " ; s'applique à la section {n}",
+  appExport: 'Exporter',
   appExportingPdf: 'Exportation du PDF…',
   appExportingHtml: 'Exportation du HTML…',
   appExportPdf: 'Exporter en PDF',
   appExportHtml: 'Exporter en HTML…',
+  appExportHtmlSingle: 'HTML (fichier unique)',
+  appExportHtmlFolder: 'HTML (dossier du site web .zip)',
+  appExportHtmlFontUnavailable:
+    'Impossible d’intégrer une police du document. Attendez la fin du chargement des polices, puis exportez à nouveau.',
   appExportPdfFailed: "Échec de l'exportation PDF : {error}",
   appExportHtmlFailed: "Échec de l'exportation HTML : {error}",
   appPrintTitle: 'Imprimer',

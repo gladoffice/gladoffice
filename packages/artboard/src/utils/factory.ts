@@ -3,6 +3,7 @@
 import type {
   ArtboardDocument,
   CanvasElement,
+  FormControlElement,
   ImageElement,
   LineElement,
   Page,
@@ -177,6 +178,40 @@ export function createLine(partial: Partial<LineElement> = {}): LineElement {
     strokeStyle: 'solid',
     startCap: 'none',
     endCap: 'none',
+    ...partial,
+  }
+}
+
+export function createFormControl(
+  control: FormControlElement['control'],
+  partial: Partial<FormControlElement> = {},
+): FormControlElement {
+  const toggle = control === 'checkbox' || control === 'radio'
+  const id = uid()
+  return {
+    id,
+    type: 'form',
+    control,
+    x: 100,
+    y: 100,
+    width: control === 'button' ? 160 : 280,
+    height: toggle ? 32 : control === 'button' ? 44 : control === 'textarea' ? 140 : 76,
+    ...baseDefaults,
+    label: control,
+    fieldName: id,
+    value: '',
+    placeholder: '',
+    checked: false,
+    step: 1,
+    options: control === 'select' ? ['1', '2', '3'] : [],
+    fontFamily: 'Inter',
+    fontSize: 16,
+    fontWeight: 400,
+    color: '#1f232d',
+    fill: '#ffffff',
+    stroke: '#8b909a',
+    strokeWidth: 1,
+    radius: 4,
     ...partial,
   }
 }

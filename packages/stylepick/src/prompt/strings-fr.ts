@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 /** The fixed text of style prompts in French (docs/spec/stylepick.md 8.1). */
-import type { PromptKind, PromptStrings } from './style-prompt'
+import type { PageKind, PromptStrings } from './style-prompt'
 
-const KIND_FR: Record<PromptKind, string> = {
+const KIND_FR: Record<PageKind, string> = {
   deck: 'présentation',
   poster: 'affiche',
   site: 'site web',
@@ -24,6 +24,20 @@ export const PROMPT_FR: PromptStrings = {
   pictures: 'Images',
   avoid: 'À éviter',
   accentOnly: 'Par petites touches',
+  picture: {
+    lead: 'Style {name}',
+    palette: 'Palette',
+    roles: {
+      ground: 'fond',
+      text: 'traits au premier plan',
+      primary: 'couleur principale',
+      accent: 'accent',
+      accent2: 'petites touches de couleur',
+    },
+    aspect: 'Format\u202f: 3:2 (modifiable selon les besoins)',
+    avoid: 'À éviter',
+    exclusions: 'texte ou lettres, logos, filigranes, marques réelles, personnes réelles',
+  },
   forKind: (name, kind) =>
     `Créez un modèle ${kind === 'poster' ? 'd’' : 'de '}${KIND_FR[kind]} dans le style ${name}.`,
   forUser: (name) => `Concevez le visuel dans le style ${name}.`,
@@ -98,6 +112,7 @@ export const PROMPT_FR: PromptStrings = {
       `${l[0]} pour le recto\u00a0; ${l[1] ?? l[0]} pour le verso, avec un traitement plus sobre.`,
   },
   examples: {
+    colon: '\u202f: ',
     title: 'Exemples à étudier',
     intro:
       'Si vous pouvez ouvrir des liens web, étudiez d’abord ces exemples : ils montrent ce style en situation. Reprenez leur traitement visuel (couleurs, typographie, lignes, texture, composition) ; ne copiez jamais leur contenu, leurs textes ou leurs images. Sans accès au web, ignorez-les.',
@@ -106,6 +121,7 @@ export const PROMPT_FR: PromptStrings = {
     preview: 'Un visuel dans ce style',
   },
   fonts: {
+    colon: '\u202f: ',
     title: 'Polices',
     roles: {
       heading: 'Titres',

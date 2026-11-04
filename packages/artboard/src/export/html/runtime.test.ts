@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+// @vitest-environment jsdom
 // The exported runtimes run (motion code review, 2026-10-22): a deck and a website page
 // played in jsdom with a stand-in for Web Animations.
 import { createRequire } from 'node:module'
@@ -6,6 +7,7 @@ import { describe, expect, it } from 'vitest'
 import type { Step, Timeline } from '../../animation/timeline'
 import { deckHtml, pageHtml } from './shells'
 import type { RevealItem } from '../../animation/reveal'
+import { singleHtmlFile } from './present'
 
 /** a page's window in jsdom (the package has no types of its own here) */
 type PageWindow = Window &
@@ -108,6 +110,70 @@ function run(
 }
 const key = (w: PageWindow, k: string) =>
   w.dispatchEvent(new w.KeyboardEvent('keydown', { key: k, bubbles: true }))
+
+it('each page in a single HTML export plays its own motion and follows in-page links', () => {
+  const files = new Map<string, string | Uint8Array>()
+  for (const [i, name] of ['index.html', 'second.html'].entries())
+    files.set(
+      name,
+      pageHtml({
+        ...HEAD,
+        width: 800,
+        height: 600,
+        mode: 'design',
+        markup: `<div id="s-title" data-el-id="title">Page ${i + 1}</div><a href="${i ? 'index.html' : 'second.html'}#s-title">Other page</a>`,
+        timeline: { auto: [fade('title')], clicks: [] },
+        policy: 'always',
+      }),
+    )
+  const scrolled: Element[] = []
+  const { window, started } = run(singleHtmlFile(files, [...files.keys()]), undefined, (window) => {
+    window.Element.prototype.scrollIntoView = function () {
+      scrolled.push(this)
+    }
+    window.matchMedia = (() => ({ matches: false })) as never
+  })
+  const pages = [...window.document.querySelectorAll('[data-html-page]')]
+  expect(pages).toHaveLength(2)
+  for (const page of pages)
+    expect(started.some((animation) => page.contains(animation.target))).toBe(true)
+  const link = pages[0]!.querySelector('a')!
+  // Both cross-page and local fragments reach the destination page's runtime.
+  expect(link.getAttribute('href')).toBe(`#${pages[1]!.querySelector('[data-el-id="title"]')!.id}`)
+  link.click()
+  expect(scrolled.at(-1)).toBe(pages[1]!.querySelector('[data-el-id="title"]'))
+  link.setAttribute('href', `#${pages[0]!.querySelector('[data-el-id="title"]')!.id}`)
+  link.click()
+  expect(scrolled.at(-1)).toBe(pages[0]!.querySelector('[data-el-id="title"]'))
+  window.close()
+})
+
+it("single HTML app links play their destination screen's arrival", () => {
+  const files = new Map<string, string | Uint8Array>()
+  for (const file of ['index.html', 'second.html'])
+    files.set(
+      file,
+      pageHtml({
+        ...HEAD,
+        width: 390,
+        height: 844,
+        mode: 'app',
+        policy: 'always',
+        markup:
+          '<div data-artboard-page id="s-title">Screen</div><a href="second.html?tr=shared-axis-y&ms=420">Next screen</a>',
+        timeline: { auto: [], clicks: [] },
+        arrivals: ['shared-axis-y'],
+      }),
+    )
+  const { window } = run(singleHtmlFile(files, [...files.keys()]), undefined, (window) => {
+    window.Element.prototype.scrollIntoView = () => {}
+  })
+  window.document.querySelector<HTMLAnchorElement>('[data-html-page] a')!.click()
+  const page = window.document.querySelectorAll<HTMLElement>('[data-artboard-page]')[1]!
+  expect(page.classList.contains('artboard-arrive-shared-axis-y')).toBe(true)
+  expect(page.style.getPropertyValue('--arrive-ms')).toBe('420ms')
+  window.close()
+})
 
 describe('the exported deck', () => {
   const deck = (timelines: Timeline[]) =>

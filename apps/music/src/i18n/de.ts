@@ -262,7 +262,7 @@ export default {
   part_cello: 'Cello',
   part_doubleBass: 'Kontrabass',
   part_flute: 'Querflöte',
-  part_piccolo: 'Piccolo',
+  part_piccolo: 'Piccoloflöte',
   part_oboe: 'Oboe',
   part_englishHorn: 'Englischhorn',
   part_clarinet: 'Klarinette',

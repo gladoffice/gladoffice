@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 /** The fixed text of style prompts in Simplified Chinese (docs/spec/stylepick.md 8.1). */
-import type { PromptKind, PromptStrings } from './style-prompt'
+import type { PageKind, PromptStrings } from './style-prompt'
 
-const KIND_ZH: Record<PromptKind, string> = {
+const KIND_ZH: Record<PageKind, string> = {
   deck: '演示文稿',
   poster: '海报',
   site: '网站',
@@ -24,6 +24,20 @@ export const PROMPT_ZH: PromptStrings = {
   pictures: '配图',
   avoid: '避免使用',
   accentOnly: '轻量点缀',
+  picture: {
+    lead: '{name}风格',
+    palette: '配色',
+    roles: {
+      ground: '底色',
+      text: '前景笔触',
+      primary: '主色',
+      accent: '点缀色',
+      accent2: '细微点缀色',
+    },
+    aspect: '宽高比：3:2（可按需更改）',
+    avoid: '避免',
+    exclusions: '文字或字母、标志、水印、真实品牌、真实人物',
+  },
   forKind: (name, kind) => `制作${name}风格的${KIND_ZH[kind]}模板。`,
   forUser: (name) => `以${name}风格进行设计。`,
   forAi: (name) => `风格：${name}。按此风格完成设计。`,
@@ -85,6 +99,7 @@ export const PROMPT_ZH: PromptStrings = {
     card: (l) => `正面采用${l[0]}；背面采用${l[1] ?? l[0]}，视觉表现更克制。`,
   },
   examples: {
+    colon: '：',
     title: '参考示例',
     intro:
       '若能打开网页链接，请先研究以下示例，了解此风格的实际运用。参照其视觉表现（配色、字体、线条、质感、构图），不得照搬内容、文字或图片。无法访问网页时跳过。',
@@ -93,6 +108,7 @@ export const PROMPT_ZH: PromptStrings = {
     preview: '此风格的设计作品',
   },
   fonts: {
+    colon: '：',
     title: '字体',
     roles: {
       heading: '标题',

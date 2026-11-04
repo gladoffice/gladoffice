@@ -84,10 +84,15 @@ export const ko = {
   appPgNumHintBlank: '시작 번호를 비워 두면 이전 구역에 이어서 매깁니다',
   appPgNumAppliesTo: '; {n}구역에 적용',
   // Export PDF
+  appExport: '내보내기',
   appExportingPdf: 'PDF 내보내는 중…',
   appExportingHtml: 'HTML 내보내는 중…',
   appExportPdf: 'PDF 내보내기',
   appExportHtml: 'HTML 내보내기…',
+  appExportHtmlSingle: 'HTML (단일 파일)',
+  appExportHtmlFolder: 'HTML (웹사이트 폴더 .zip)',
+  appExportHtmlFontUnavailable:
+    '문서의 글꼴을 포함하지 못했습니다. 글꼴 로드가 완료될 때까지 기다린 후 다시 내보내세요.',
   appExportPdfFailed: 'PDF 내보내기 실패: {error}',
   appExportHtmlFailed: 'HTML 내보내기 실패: {error}',
   appPrintTitle: '인쇄',

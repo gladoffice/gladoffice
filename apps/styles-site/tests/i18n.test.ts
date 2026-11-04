@@ -1,32 +1,52 @@
 // SPDX-License-Identifier: Apache-2.0
 // The site's strings (docs/spec/styles-site.md, Languages).
-import { readdirSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
+import { LANGS, htmlDir } from '../../../packages/i18n/src/index'
 import { expect, it } from 'vitest'
 import en from '../src/i18n/en'
-import { PENDING_KEYS } from '../src/i18n/types'
+import { ownPromptStrings } from '../../../packages/stylepick/src/prompt'
+import { BRIEF_LANGS } from '../../../packages/stylepick/src/picker/brief'
+import { promptData } from '../../../packages/stylepick/tools/prompts/data'
 import { SITE_LANGS } from '../src/lib/types'
+import { buildPrompts, buildPromptBuckets } from '../src/lib/build-data'
 
 const placeholders = (s: string) => [...s.matchAll(/\{\w+\}/g)].map((m) => m[0]).sort()
 
-it('every language has every English key with the same placeholders, the pending ones aside', async () => {
-  const pending = new Set<string>(PENDING_KEYS)
+const markup = (s: string) => [...s.matchAll(/<[^>]+>/g)].map((m) => m[0])
+
+it('every site language names the Picture prompt choice', async () => {
+  expect(en.promptKindPicture).toBe('Picture')
+  for (const lang of LANGS) {
+    const dictionary = (await import(`../src/i18n/${lang}.ts`)).default as Record<string, string>
+    expect(dictionary.promptKindPicture?.trim(), lang).toBeTruthy()
+    if (lang === 'zh') expect(dictionary.promptKindPicture).toBe('图片')
+    if (lang === 'zh-TW') expect(dictionary.promptKindPicture).toBe('圖片')
+  }
+})
+
+it('the site supports all 21 interface languages in menu order', () => {
+  expect(SITE_LANGS).toEqual(LANGS)
+})
+
+it('every language has every English key with the same placeholders and markup', async () => {
   const files = readdirSync(new URL('../src/i18n/', import.meta.url))
-  for (const lang of SITE_LANGS) {
+  for (const lang of LANGS) {
     if (lang === 'en') continue
     expect(files, lang).toContain(`${lang}.ts`)
     const dictionary = (await import(`../src/i18n/${lang}.ts`)).default as Record<string, string>
-    const keys = Object.keys(en).filter((k) => !pending.has(k) || k in dictionary)
-    expect(Object.keys(dictionary).sort(), lang).toEqual(keys.sort())
-    for (const [key, text] of Object.entries(en))
-      if (key in dictionary)
-        expect(placeholders(dictionary[key]!), `${lang} ${key}`).toEqual(placeholders(text))
+    expect(Object.keys(dictionary).sort(), lang).toEqual(Object.keys(en).sort())
+    for (const [key, text] of Object.entries(en)) {
+      expect(dictionary[key]?.trim(), `${lang} ${key}`).toBeTruthy()
+      expect(placeholders(dictionary[key]!), `${lang} ${key}`).toEqual(placeholders(text))
+      expect(markup(dictionary[key]!), `${lang} ${key}`).toEqual(markup(text))
+    }
   }
 })
 
 /** "Website template: {name}" with the colon as each language writes it (Style page, The preview bar) */
 const COLON: Record<string, RegExp> = {
   en: /^[^:：]+: \{name\}$/,
-  fr: /^[^:：\s]+(?: [^:：\s]+)* : \{name\}$/,
+  fr: /^[^:：\s]+(?: [^:：\s]+)*\u00a0: \{name\}$/,
   zh: /^[^:：\s]+：\{name\}$/,
   'zh-TW': /^[^:：\s]+：\{name\}$/,
   ja: /^[^:：\s]+：\{name\}$/,
@@ -38,14 +58,16 @@ const COLON: Record<string, RegExp> = {
 }
 
 it('the website-template label puts the colon as each language writes it', async () => {
-  for (const lang of SITE_LANGS) {
+  for (const lang of LANGS) {
     const dictionary = (await import(`../src/i18n/${lang}.ts`)).default as Record<string, string>
-    expect(dictionary.websiteTemplateName, lang).toMatch(COLON[lang]!)
+    expect(dictionary.websiteTemplateName, lang).toMatch(
+      COLON[lang] ?? /^[^:：]*[^\s:：]: \{name\}$/,
+    )
   }
 })
 
 it('the Use titles name GladOffice untranslated', async () => {
-  for (const lang of SITE_LANGS) {
+  for (const lang of LANGS) {
     const dictionary = (await import(`../src/i18n/${lang}.ts`)).default as Record<string, string>
     expect(dictionary.useTemplate, lang).toContain('GladOffice')
     expect(dictionary.useWebsiteTemplate, lang).toContain('GladOffice')
@@ -73,9 +95,9 @@ const QUOTED: Record<string, string> = {
 }
 
 it('the occasion strings put the colon and the quotes as each language writes them', async () => {
-  for (const lang of SITE_LANGS) {
+  for (const lang of LANGS) {
     const dictionary = (await import(`../src/i18n/${lang}.ts`)).default as Record<string, string>
-    expect(dictionary.occasionStyle, lang).toMatch(COLON[lang]!)
+    expect(dictionary.occasionStyle, lang).toMatch(COLON[lang] ?? /^[^:：]*[^\s:：]: \{name\}$/)
     expect(dictionary.occasionInUse, lang).toMatch(END_COLON[lang] ?? /[^\s:：]:$/)
     if (QUOTED[lang]) expect(dictionary.occasionShort, lang).toBe(QUOTED[lang])
     expect(dictionary.occasionTemplateIn, lang).toMatch(END_COLON[lang] ?? /[^\s:：]:$/)
@@ -113,7 +135,7 @@ it("the prompt note is in every language, the Chinese the owner's own", async ()
   expect(en.promptNote).toBe(
     'After copying the prompt, paste it into any AI chat, app, or harness (coding tool/agent) to use it.',
   )
-  for (const lang of SITE_LANGS) {
+  for (const lang of LANGS) {
     const dictionary = (await import(`../src/i18n/${lang}.ts`)).default as Record<string, string>
     expect(dictionary.promptNote?.trim(), lang).toBeTruthy()
     if (lang !== 'en') expect(dictionary.promptNote, lang).not.toBe(en.promptNote)
@@ -122,4 +144,29 @@ it("the prompt note is in every language, the Chinese the owner's own", async ()
   expect(zh.promptNote).toBe(
     '复制提示词后，粘贴到任何AI聊天窗口、App、编程工具/智能体/harness中，即可使用。',
   )
+})
+
+it('the page layout sets the reading direction for Arabic and Hebrew', () => {
+  const layout = readFileSync(new URL('../src/layouts/Page.astro', import.meta.url), 'utf8')
+  expect(layout).toContain('dir={htmlDir(lang)}')
+  for (const lang of LANGS)
+    expect(htmlDir(lang), lang).toBe(['ar', 'he'].includes(lang) ? 'rtl' : 'ltr')
+})
+
+it('every page language gets its own prompt frame with the data language', async () => {
+  const prompts = await buildPrompts(['woodcut'])
+  const buckets = buildPromptBuckets(['woodcut'])
+  expect([...new Set(Object.keys(buckets).map((k) => k.split('/')[0]))].sort()).toEqual(
+    [...BRIEF_LANGS].sort(),
+  )
+  for (const lang of LANGS) {
+    const strings = await ownPromptStrings(lang)
+    expect(strings, lang).toBeDefined()
+    const text = prompts[lang].woodcut!
+    expect(text, lang).not.toContain("Answer in the user's language.")
+    expect(text, lang).toContain(`## ${strings!.look}`)
+    expect(text, lang).toContain(`## ${strings!.palette}`)
+    const dataLang = BRIEF_LANGS.find((data) => data === lang) ?? 'en'
+    expect(text, lang).toContain(promptData('woodcut', dataLang).summary)
+  }
 })

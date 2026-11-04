@@ -22,7 +22,8 @@ export default {
   favouritesTitle: 'Tus estilos favoritos',
   favouritesDescription: 'Los estilos visuales que guardas como favoritos en este navegador.',
   favouritesEmpty: 'Aún no hay favoritos. Marca un estilo con una estrella para guardarlo aquí.',
-  favouritesNoScript: 'Tus favoritos se guardan en este navegador y se necesita JavaScript para mostrarlos.',
+  favouritesNoScript:
+    'Tus favoritos se guardan en este navegador y se necesita JavaScript para mostrarlos.',
   alsoCalled: 'También llamado',
   family: 'Familia',
   era: 'Época',
@@ -100,6 +101,7 @@ export default {
   promptKindPoster: 'Cartel',
   promptKindDoc: 'Documento',
   promptKindSocial: 'Publicación para redes sociales',
+  promptKindPicture: 'Imagen',
   promptKindCard: 'Tarjeta',
   promptExamples: 'Incluir enlaces de ejemplo para que la AI los estudie',
   promptFonts: 'Fuentes',

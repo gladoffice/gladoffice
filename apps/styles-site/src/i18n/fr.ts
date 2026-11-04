@@ -21,8 +21,10 @@ export default {
   favouriteRemove: 'Retirer {name} des favoris',
   favouritesTitle: 'Vos styles favoris',
   favouritesDescription: 'Les styles visuels que vous gardez dans vos favoris dans ce navigateur.',
-  favouritesEmpty: 'Aucun favori pour le moment. Marquez un style d’une étoile pour le conserver ici.',
-  favouritesNoScript: 'Vos favoris sont enregistrés dans ce navigateur. Leur affichage nécessite JavaScript.',
+  favouritesEmpty:
+    'Aucun favori pour le moment. Marquez un style d’une étoile pour le conserver ici.',
+  favouritesNoScript:
+    'Vos favoris sont enregistrés dans ce navigateur. Leur affichage nécessite JavaScript.',
   alsoCalled: 'Aussi appelé',
   family: 'Famille',
   era: 'Époque',
@@ -100,6 +102,7 @@ export default {
   promptKindPoster: 'Affiche',
   promptKindDoc: 'Document',
   promptKindSocial: 'Publication sur les réseaux sociaux',
+  promptKindPicture: 'Image',
   promptKindCard: 'Carte',
   promptExamples: 'Inclure des liens d’exemple pour que l’AI les étudie',
   promptFonts: 'Polices',

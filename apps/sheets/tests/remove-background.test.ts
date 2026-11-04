@@ -1,0 +1,160 @@
+// SPDX-License-Identifier: Apache-2.0
+// @vitest-environment jsdom
+import { act, createElement, type ComponentType } from 'react'
+import { createRoot } from 'react-dom/client'
+import { ICommandService, IUndoRedoService } from '@univerjs/core'
+import { flushSync } from 'svelte'
+import { afterEach, expect, it, vi } from 'vitest'
+import { installCutoutCanvas, cutoutPng } from '../../../packages/cutout/tests/canvas'
+import { queueVisualInstall } from '../src/renderer/univer-sync'
+import { applyShapeEdit, type VisualSyncContext } from '../src/renderer/visual-edit-sync'
+import {
+  createEditJournal,
+  recordVisualAdd,
+  toSaveVisualEdits,
+  toSaveVisualAdds,
+} from '../src/renderer/edit-journal'
+import type { WorkbookVisualObject } from '../src/shared/desktop-api'
+import type { LazyWorkbookState, UniverRuntime } from '../src/renderer/univer-state'
+import { setModuleLang } from '../src/renderer/i18n/locale'
+
+afterEach(() => {
+  vi.restoreAllMocks()
+  vi.unstubAllGlobals()
+  document.body.replaceChildren()
+})
+it('Sheets picture right-click removes the background and undo restores the picture', async () => {
+  setModuleLang('en')
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
+  installCutoutCanvas()
+  for (const added of [false, true]) {
+    const visual: WorkbookVisualObject = {
+      id: added ? 'added-image-1' : 'image-1',
+      sheetId: 'sheet-1',
+      kind: 'image',
+      mediaDataUrl: 'data:image/png;base64,b3JpZ2luYWw=',
+      mediaType: 'image/png',
+      drawingPath: 'xl/drawings/drawing1.xml',
+      drawingIndex: 0,
+      anchor: {
+        fromRow: 0,
+        fromColumn: 0,
+        fromRowOffset: 0,
+        fromColumnOffset: 0,
+        toRow: 4,
+        toColumn: 4,
+        toRowOffset: 0,
+        toColumnOffset: 0,
+      },
+    }
+    const journal = createEditJournal()
+    if (added) recordVisualAdd(journal, visual)
+    const state = {
+      file: { sessionId: 'test', visuals: added ? [] : [visual] },
+      editJournal: journal,
+    } as unknown as LazyWorkbookState
+    const host = document.body.appendChild(document.createElement('div'))
+    const root = createRoot(host)
+    const disposables = { current: [] as { dispose(): void }[] }
+    const timer = { current: null as ReturnType<typeof setTimeout> | null }
+    let handler!: (_accessor: unknown, params: { token: number; direction: string }) => boolean
+    const steps: { token: number; direction: string }[] = []
+    const worksheet = {
+      getSheetId: () => 'sheet-1',
+      getMaxRows: () => 100,
+      getMaxColumns: () => 100,
+      getColumnWidth: () => 80,
+      getRowHeight: () => 20,
+      getRange: () => ({}),
+      getSheet: () => ({ getConfig: () => ({}) }),
+      addFloatDomToRange: () => ({ dispose() {} }),
+    }
+    const runtime = {
+      univerAPI: {
+        getActiveWorkbook: () => ({
+          getId: () => 'wb',
+          getSheetBySheetId: () => worksheet,
+          getActiveSheet: () => worksheet,
+          getSheets: () => [],
+        }),
+        registerComponent: (_key: string, view: ComponentType) => {
+          act(() => root.render(createElement(view)))
+          return { dispose() {} }
+        },
+      },
+      univer: {
+        __getInjector: () => ({
+          get: (token: unknown) => {
+            if (token === ICommandService)
+              return {
+                registerCommand: (command: { handler: typeof handler }) => {
+                  handler = command.handler
+                },
+              }
+            if (token === IUndoRedoService)
+              return {
+                pushUndoRedo: (step: { undoMutations: { params: (typeof steps)[number] }[] }) =>
+                  steps.push(step.undoMutations[0]!.params),
+              }
+            return {
+              getRenderById: () => ({
+                mainComponent: {},
+                engine: { getCanvasElement: () => host },
+                with: () => ({ getCurrentParam: () => ({ sheetId: 'sheet-1' }) }),
+              }),
+            }
+          },
+        }),
+      },
+    } as unknown as UniverRuntime
+    const ctx = {
+      lazyWorkbookRef: { current: state },
+      univerRef: { current: runtime },
+      setMessage: vi.fn(),
+      refreshLazyVisuals: () =>
+        queueVisualInstall(runtime, { current: state }, disposables, timer, undefined, undefined, {
+          current: (id, changes) => applyShapeEdit(ctx, id, changes),
+        }),
+    } as unknown as VisualSyncContext
+    try {
+      ctx.refreshLazyVisuals(state)
+      await vi.waitFor(() => expect(host.querySelector('img')).not.toBeNull())
+      await act(async () =>
+        host
+          .querySelector('img')!
+          .dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true })),
+      )
+      const remove = [...document.querySelectorAll<HTMLButtonElement>('button')].find(
+        (button) => button.textContent === 'Remove background',
+      )
+      expect(remove).toBeDefined()
+      await act(async () => remove!.click())
+      await vi.waitFor(() =>
+        expect(document.querySelector('[data-cutout-method="colour"]')).not.toBeNull(),
+      )
+      flushSync(() =>
+        document.querySelector<HTMLButtonElement>('[data-cutout-method="colour"]')!.click(),
+      )
+      flushSync(() => document.querySelector<HTMLButtonElement>('[data-cutout-apply]')!.click())
+      await vi.waitFor(() => expect(steps).toHaveLength(1))
+      const saved = () =>
+        added
+          ? toSaveVisualAdds(journal)[0]!.image?.base64
+          : (toSaveVisualEdits(journal)[0] as { image?: { base64: string } } | undefined)?.image
+              ?.base64
+      expect(saved()).toBe(cutoutPng.split(',')[1])
+      await vi.waitFor(() => expect(host.querySelector('img')!.src).toBe(cutoutPng))
+      expect(handler(null, steps[0]!)).toBe(true)
+      expect(saved()).toBe(added ? visual.mediaDataUrl!.split(',')[1] : undefined)
+      await vi.waitFor(() => expect(host.querySelector('img')!.src).toBe(visual.mediaDataUrl))
+      expect(handler(null, { ...steps[0]!, direction: 'redo' })).toBe(true)
+      expect(saved()).toBe(cutoutPng.split(',')[1])
+      await vi.waitFor(() => expect(host.querySelector('img')!.src).toBe(cutoutPng))
+    } finally {
+      if (timer.current) clearTimeout(timer.current)
+      for (const disposable of disposables.current) disposable.dispose()
+      await act(async () => root.unmount())
+      host.remove()
+    }
+  }
+})

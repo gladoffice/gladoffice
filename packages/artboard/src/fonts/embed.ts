@@ -137,6 +137,12 @@ export function usage(pages: Page[]): Map<string, FamilyUsage> {
         }
       }
       if (el.type === 'group') visit(el.children)
+      if (el.type === 'form')
+        add(
+          el.fontFamily,
+          el.fontWeight,
+          [el.label, el.value, el.placeholder, ...el.options].join(' '),
+        )
       if (el.type === 'table') visit(tableTexts(el))
       if (el.type === 'chart' && el.chart.fontFamily) {
         const c = el.chart

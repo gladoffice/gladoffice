@@ -2,18 +2,31 @@
 // The shape of the style site's data (src/lib/build-data.ts writes it, the pages read it).
 import type { Variant } from './variant'
 
-/** The site's languages, in menu order (the languages of the style descriptions). */
-export const SITE_LANGS = ['en', 'fr', 'zh', 'zh-TW', 'de', 'es', 'ja', 'ko', 'pt', 'it'] as const
+/** Every interface language, in the shared language-menu order. */
+export const SITE_LANGS = [
+  'en',
+  'fr',
+  'zh',
+  'zh-TW',
+  'de',
+  'es',
+  'ja',
+  'ko',
+  'pt',
+  'it',
+  'ru',
+  'ar',
+  'hi',
+  'id',
+  'vi',
+  'th',
+  'nl',
+  'pl',
+  'cs',
+  'ms',
+  'he',
+] as const
 export type SiteLang = (typeof SITE_LANGS)[number]
-/**
- * The languages a style's prompt is written in (stylepick's prompt strings), in the site's
- * order: the prompt's language picker (Style page, Prompt). Others get English with a note.
- */
-export const PROMPT_LANGS = ['en', 'fr', 'zh', 'es', 'ja', 'ko'] as const
-type PromptLang = (typeof PROMPT_LANGS)[number]
-export const isPromptLang = (lang: string): lang is PromptLang =>
-  (PROMPT_LANGS as readonly string[]).includes(lang)
-
 /** the app's style picker strings the site reuses (packages/artboard/src/i18n) */
 export const PICKER_KEYS = [
   'Any',
@@ -90,7 +103,7 @@ export interface Style {
 export interface TemplateCard {
   id: string
   category: string
-  /** the template's own name */
+  /** the catalogue's English base name */
   name: string
   /** its names in other languages, where the catalogue has them */
   names: Partial<Record<SiteLang, string>>

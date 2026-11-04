@@ -276,7 +276,8 @@ tab` (`e2e/web/site-pages.spec.ts`).
   and the whole template strip (its title row, category chips and cards) span the
   whole panel, inside the same side gutter. On a 1366 × 657 window (a common laptop) the template strip's
   heading shows without scrolling. On narrow phones, the template search shrinks beside
-  See all so Home has no horizontal page scroll. Acceptance: `the create cards and template rows
+  See all; at 340 px and below the tools can wrap so Home has no horizontal page scroll.
+  Acceptance: `the create cards and template rows
 span the window on a wide screen`, `Templates show without scrolling on a laptop
 window` (`e2e/web/layout.spec.ts`).
 - **Heading:**
@@ -884,7 +885,8 @@ and tags link to the gallery filtered by them` (`packages/artboard/src/gallery/T
   its inline end (owner, 2026-10-31). The **search box** is the Home template search's
   (Template search, below): the same markup (a `role="search"` form, the field with its
   faint bottom border and an inset magnifier submit button), sizes and narrow-phone
-  handling (it shrinks beside See all, no horizontal page scroll), its placeholder and
+  handling (it shrinks beside See all, and can wrap at 340 px and below, with no horizontal
+  page scroll), its placeholder and
   accessible name "Search music". Enter or the magnifier opens the music library over Home
   with the words, trimmed, as its search (`#/music-library?q=<words>`; empty words open
   it unfiltered). **See all {n} pieces** has the template strip's decorative arrow
@@ -1736,15 +1738,21 @@ Editor wrappers supply commands only. Only the trigger's background colours vary
 The shared component owns the font, size, padding, radius, border, text colour,
 hover/active/focus effects, transitions, opening and closing motion, positioning,
 menu width, item height, separators, checked items and keyboard behaviour. No editor
-overrides these styles. Menu command lists may differ; there are currently no nested
-File menus, and any future submenu must be implemented in this shared component.
+overrides these styles. Menu command lists may differ. File menus and submenus are
+implemented in this shared component. Docs' File › Export
+submenu contains the two HTML formats; PDF and page-image exports keep their File entries
+([docs-export-lifecycle.md](docs-export-lifecycle.md)). Opening with a click or the
+directional arrow focuses the first enabled export; the opposite arrow or Escape
+returns to Export, and choosing a format closes both menus. Acceptance:
+`Docs File Export submenu supports keyboard entry, return and format selection`
+(`apps/docs/tests/svelte-file-menu.test.ts`).
 
 The menu opens in the browser top layer, above the ribbon, formula bar, grid and
 panels, outside ancestor clipping and stacking contexts. It aligns to the trigger's
 inline start with a 4 px gap and stays inside the viewport, scrolling when needed.
 These rules apply at desktop, tablet and phone widths, in both themes and directions.
 Enter, Space or ArrowDown opens at the first enabled item; ArrowUp opens at the last.
-Up/Down wrap past disabled items; Home/End select the first/last enabled item. Escape
+Up/Down wrap past disabled items; Home/End select the first/last enabled item. Escape in the main menu
 closes and returns focus to File; Tab closes and continues normal focus traversal;
 outside presses, window blur and shell chrome presses close it. Selecting an item
 closes before dispatching its command. As in the Docs reference, the trigger is plain

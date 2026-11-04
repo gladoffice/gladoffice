@@ -76,6 +76,7 @@ packages/templates/.render/
 /packages/docs-core/src/i18n/editor/zh-TW.ts
 /packages/docs-core/src/i18n/ribbon/zh-TW.ts
 /packages/docs-core/src/i18n/table/zh-TW.ts
+/packages/stylepick/src/prompt/strings-zh-TW.ts
 # Template translation shards, zh-TW included (scripts/build-translations.mjs)
 packages/templates/generated/
 
@@ -88,5 +89,7 @@ packages/stylepick/review/
 /apps/styles-site/.cache/
 /apps/styles-site/.astro/
 /dist-styles/
+/dist-styles2/
+/workers/styles-router/wrangler.generated.toml
 /dist-styles-thumb/
 /dist-styles-preview/

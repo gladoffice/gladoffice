@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 /** The fixed text of style prompts in Korean (docs/spec/stylepick.md 8.1). */
-import type { PromptKind, PromptStrings } from './style-prompt'
+import type { PageKind, PromptStrings } from './style-prompt'
 
-const KIND_KO: Record<PromptKind, string> = {
+const KIND_KO: Record<PageKind, string> = {
   deck: '슬라이드 자료',
   poster: '포스터',
   site: '웹사이트',
@@ -24,6 +24,20 @@ export const PROMPT_KO: PromptStrings = {
   pictures: '이미지',
   avoid: '피할 요소',
   accentOnly: '은은한 포인트로 활용',
+  picture: {
+    lead: '{name} 스타일',
+    palette: '색상 팔레트',
+    roles: {
+      ground: '바탕색',
+      text: '전경의 선',
+      primary: '주조색',
+      accent: '강조색',
+      accent2: '세부 강조색',
+    },
+    aspect: '가로세로비: 3:2 (필요에 따라 변경 가능)',
+    avoid: '피할 요소',
+    exclusions: '글자나 레터링, 로고, 워터마크, 실제 브랜드, 실제 인물',
+  },
   forKind: (name, kind) => `${name} 스타일의 ${KIND_KO[kind]} 템플릿을 만드세요.`,
   forUser: (name) => `${name} 스타일로 디자인하세요.`,
   forAi: (name) => `스타일: ${name}. 이 스타일로 디자인하세요.`,
@@ -94,6 +108,7 @@ export const PROMPT_KO: PromptStrings = {
       `앞면에는 ${l[0]}, 뒷면에는 ${l[1] ?? l[0]} 레이아웃을 사용하되 뒷면은 더 차분하게 구성하세요.`,
   },
   examples: {
+    colon: ': ',
     title: '참고할 예시',
     intro:
       '웹 링크를 열 수 있다면 먼저 다음 예시를 살펴보세요. 이 스타일을 실제로 적용한 사례입니다. 색상, 서체, 선, 질감, 구성 등 시각적 특징을 따르되, 콘텐츠나 문구, 이미지는 복사하지 마세요. 웹에 접속할 수 없다면 건너뛰세요.',
@@ -102,6 +117,7 @@ export const PROMPT_KO: PromptStrings = {
     preview: '이 스타일의 디자인',
   },
   fonts: {
+    colon: ': ',
     title: '글꼴',
     roles: {
       heading: '제목',

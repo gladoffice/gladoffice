@@ -2,6 +2,22 @@
 import type { MessageKey } from '../en'
 
 export default {
+  // ── website and app form controls
+  'Form controls': '양식 컨트롤',
+  'Form control': '양식 컨트롤',
+  'Text input': '텍스트 입력란',
+  'Number input': '숫자 입력란',
+  Textarea: '여러 줄 입력란',
+  Checkbox: '확인란',
+  Radio: '라디오 단추',
+  Select: '드롭다운 목록',
+  Label: '레이블',
+  'Field name': '필드 이름',
+  'Initial value': '초기값',
+  Placeholder: '자리 표시자',
+  Checked: '선택됨',
+  Step: '증감 단위',
+  'Options (one per line)': '옵션(한 줄에 하나씩)',
   'Copy prompt': '프롬프트 복사',
   // ── animation
   none: '없음',
@@ -299,6 +315,8 @@ export default {
   'Space + drag / two fingers': '스페이스바 + 드래그 / 두 손가락',
   'Animate…': '애니메이션…',
   HTML: 'HTML',
+  'Website folder (.zip)': '웹사이트 폴더 (.zip)',
+  'Single HTML file': '단일 HTML 파일',
   SVG: 'SVG',
   'Web page': '웹 페이지',
   'Editable vector': '편집 가능한 벡터',

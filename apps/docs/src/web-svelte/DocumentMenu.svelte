@@ -29,6 +29,11 @@
     return (commands ? documentFileItems(commands) : []).map((item) => ({
       ...item,
       disabled: item.disabled || (!canSave && item.document),
+      children: item.children?.map((child) => ({
+        ...child,
+        disabled: child.disabled || !canSave,
+        onSelect: () => child.onSelect().catch(onError),
+      })),
       onSelect: () =>
         item.onSelect().catch((error) => {
           onError(error)

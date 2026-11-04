@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The site's strings in each language (docs/spec/styles-site.md, Languages).
 /// <reference types="astro/client" />
-import type { PendingKey, Strings } from '../i18n/types'
+import type { Strings } from '../i18n/types'
 import type { DayStrings } from './day-card'
 import type { OccasionStrings } from './occasion.svelte'
 import type { SiteFormatId } from './formats'
@@ -9,9 +9,9 @@ import type { SiteLang } from './types'
 
 const dictionaries = import.meta.glob<{ default: Strings }>('../i18n/*.ts', { eager: true })
 
-/** The dictionary of `lang`; English for a language not yet translated. */
+/** The complete dictionary of the page's language. */
 export function stringsFor(lang: SiteLang): Strings {
-  return (dictionaries[`../i18n/${lang}.ts`] ?? dictionaries['../i18n/en.ts'])!.default
+  return dictionaries[`../i18n/${lang}.ts`]!.default
 }
 
 /** `{name}` placeholders filled in */
@@ -112,7 +112,7 @@ const FORMAT_KEYS: Record<SiteFormatId, string> = {
 export function formatStrings(s: Strings, id: SiteFormatId): { label: string; named: string } {
   const key = FORMAT_KEYS[id]
   return {
-    label: s[`format${key}` as Exclude<keyof Strings, PendingKey>],
-    named: s[`start${key}` as Exclude<keyof Strings, PendingKey>],
+    label: s[`format${key}` as keyof Strings],
+    named: s[`start${key}` as keyof Strings],
   }
 }

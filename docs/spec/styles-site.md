@@ -3,13 +3,14 @@
 # The style site: gladoffice.com/styles
 
 Owner decisions, 2026-10-28. A static site with one page for every visual style of the
-catalogue (stylepick.md §3) in ten languages: what the style looks like (its colours, fonts,
+catalogue (stylepick.md §3) in all 21 interface languages: what the style looks like (its colours, fonts,
 sample pictures and a live website made in it) and every GladOffice template that lists it,
 each a link that opens the template in the app. It is built from the repository's data.
 
 Owner decision, 2026-10-31: the site moves from `styles.gladoffice.com` to
 `https://gladoffice.com/styles/` and is deployed **with the main site**, in the same
-Cloudflare Pages project (architecture.md, Build and hosting). The thumbnails stay on their
+origin (architecture.md, Build and hosting); the 2026-11-04 hosting decision below splits
+the files across two Cloudflare Pages projects. The thumbnails stay on their
 own site (`thumb0`) and the live previews on theirs (`preview0`). Pages wear the main site's
 top bar (Pages, below), and the theme choice is shared with the app, being one origin now.
 
@@ -28,11 +29,23 @@ top bar (Pages, below), and the theme choice is shared with the app, being one o
 - **Deploying with the main site.** A deploy runs `bun run build:web`, then `bun run
 build:styles-site`, then `node tools/add-styles-site.mjs`, then `node
 tools/check-web-build.mjs` (`bun run build:site` runs the first three). `add-styles-site`
-  copies `dist-styles/` into `dist/` (`styles/` and the sitemaps), appends the style site's
-  header rules to `dist/_headers` and rewrites `dist/sitemap.xml`, the sitemap index, to list
-  the style sitemaps beside the app's. `build:web` alone stays as fast as before and never
+  splits `dist-styles/` by language between `dist/` (the app and the first group) and
+  `dist-styles2/` (the second group, under the same `styles/<lang>/` paths). It counts
+  every language's files, places larger groups first into the smaller project (ties by
+  language code, then the first project), and refuses either project above 19,000 files,
+  leaving 1,000 files below the 20,000 host limit. English has no language segment;
+  English pages, shared assets, `404.html` and every file outside a language directory
+  stay in `dist/` and are served directly by the main Pages project without the Worker.
+  The split generates two Worker routes per second-group language: the bare
+  `gladoffice.com/styles/<lang>` and `gladoffice.com/styles/<lang>/*`, both in the
+  `gladoffice.com` zone. Shared assets are never duplicated. `check-web-build` verifies
+  that second-project HTML references to unrouted `/styles/` paths resolve in `dist/`
+  as a file, `.html` or `/index.html`; second-project-only files need a language route.
+  Both projects get the app's headers followed by the style site's `/styles/*` rules.
+  All `sitemap-styles-<lang>.xml` stay at the first project's root; `dist/sitemap.xml`
+  lists them beside the app's sitemap. `build:web` alone stays as fast as before and never
   builds the style site; the style site's build reads nothing of `dist/`. Decided this way so
-  the long style-site build (renders, eleven thousand pages) never slows the app's everyday
+  the long style-site build (renders and all language pages) never slows the app's everyday
   builds and tests. `add-styles-site` refuses a `dist-styles/` that cannot be deployed: one
   built with `--local-assets` (`styles/_img`, `styles/_font`), and one built without
   `GLADOFFICE_STYLES_THUMBS_URL` or `GLADOFFICE_STYLES_PREVIEWS_URL`, which still holds
@@ -51,21 +64,20 @@ tools/check-web-build.mjs` (`bun run build:site` runs the first three). `add-sty
     and `tools/serve-static.mjs` read `! Name` the same way: a rule first takes the header
     away from the rules matched before it (`apps/web/config/static-headers.ts`;
     `a rule detaches what other matching rules set, as Cloudflare Pages does`).
-  - _File count._ The style pages count toward the main project's 20,000 files (main site
-    about 1,600 plus the style site about 11,500 in a deploy). `check-web-build` counts
-    `dist/styles/` with the main site, and when the style site is not merged yet it counts
-    `dist-styles/` as if it were, so a local build checks the limit a deploy meets; it fails
-    above 20,000. A style site built without the thumbnail or preview site (Addresses, below)
+  - _File count._ `check-web-build` counts `dist/` and `dist-styles2/` as separate Pages
+    projects, each at most 20,000 files and 25 MiB per file. Only the style files assigned
+    to the first project count with the app. Before splitting, an unsplit local
+    `dist-styles/` is still counted with the app; the full 21-language build must run
+    `add-styles-site` before the check. The check compares the generated routing table
+    with both projects: each language belongs to exactly one project, each second-project
+    file is reached through its language route, and English and shared files stay in the
+    first project. A style site built without the thumbnail or preview site (Addresses, below)
     keeps them in `styles/thumb/` and `styles/preview/`; the check counts each of these
     folders as the site it stands for, as it counts a local build's `templates/` and `fonts/`
     (architecture.md, Cloudflare Pages limits), and counts `dist-styles-thumb/` and
     `dist-styles-preview/` as sites of their own when they exist, failing either above 20,000
     (`a style site without its thumbnail and preview sites counts those folders as their own
-sites`). A deploy build of 2026-10-31, with both sites set, has 13,526 files in `dist`
-    (1,635 of the app, 11,891 of the style site, 384 of them prompt buckets); today's style adds 776 files to the style site (766 theme sheets, ten calendar files), well within the limit, 10,652 in
-    `dist-styles-thumb` and 7,612 in `dist-styles-preview` (237 previews not rendered yet).
-    Without the two sites the style site's thumbnails and previews add 18,263 files, which a
-    check that counted them with the main site reported as `dist has 31,552 files`.
+sites`). Thumbnails and previews remain on their existing projects.
   - _The app's service worker_ neither precaches nor answers anything under `/styles/`: the
     build leaves the folder out of its file list, and the worker returns at once for any
     request under `<scope>styles/`, so the style pages always come from the network.
@@ -128,17 +140,47 @@ style sitemaps from dist-styles`.
 ## Languages
 
 English, French, Simplified Chinese, Traditional Chinese, German, Spanish, Japanese,
-Korean, Portuguese and Italian (`SITE_LANGS`, in this order), the languages of the style
-descriptions (stylepick.md §7.2). The site's own strings are `apps/styles-site/src/i18n/<lang>.ts`,
+Korean, Portuguese, Italian, Russian, Arabic, Hindi, Indonesian, Vietnamese, Thai, Dutch,
+Polish, Czech, Malay and Hebrew (`SITE_LANGS`, matching `LANGS` from `@gladoffice/i18n`
+in menu order). Arabic and Hebrew pages have `dir="rtl"`; all others have
+`dir="ltr"`. Layout spacing follows the reading direction. The site's own strings are `apps/styles-site/src/i18n/<lang>.ts`,
 English the source, the others translated by Codex `gpt-6.1-sol` at xhigh with i18n.md's
 glossary; `zh-TW.ts` is generated from `zh.ts` (`tools/zh-tw.mjs`). Style names and search
 terms come from `packages/templates/styles` (English from `styles.json` and stylepick's
 keywords), category, era and use names from stylepick's taxonomy, template names from the
-catalogue (the template's own name where it has none in the page's language), category
+catalogue (its English base name where it has no name in the page's language), category
 labels from the artboard dictionaries; Traditional Chinese is converted from Simplified
 at build time wherever a source has no zh-TW. The description is
 `packages/stylepick/data/descriptions/<lang>.json` (stylepick.md §7.2); until that data lands
 a page leaves the description out, and it shows up on the next build with no code change.
+
+Every dictionary has every English key with identical placeholders and markup; there are
+no pending keys. Prompts use each of the 21 site languages' own strings (owner decision,
+2026-11-04), with zh-TW generated from zh. Style data stays in the six `BRIEF_LANGS`;
+the other 15 prompt frames use English style data. No site prompt needs an English-fallback
+note or an instruction to answer in the user's language.
+Live template previews use the page's language when available, then English, then the
+template's original language. Share pictures cover every site language with hosted faces
+for Arabic, Hebrew, Devanagari and Thai as well as the existing Latin and CJK faces.
+
+Hosting (owner decision, 2026-11-04): the 21-language site (26,145 pages, more files with
+assets) exceeds one Cloudflare Pages project's file limit, so it is split into two Pages
+projects with unchanged URLs. Workers Free allows 100,000 requests per day; static Pages
+asset requests are free and unlimited. The Worker is therefore routed only on the second
+group's language paths. English, the first group, shared assets, `404.html`, sitemaps and
+everything else are served directly by the main Pages project without the Worker.
+The owner sets only `ORIGIN_B` in `workers/styles-router/wrangler.toml`.
+`add-styles-site` generates `wrangler.generated.toml` from the actual split, with two
+patterns per second-group language: `gladoffice.com/styles/<lang>` and
+`gladoffice.com/styles/<lang>/*`, both with `zone_name = "gladoffice.com"`. The source
+config has no routes; generated routes are a top-level key before `[vars]`. Never edit
+the generated routes. Deploy the two outputs and the Worker with that config together.
+The Worker proxies to `ORIGIN_B`, preserving the path, query and GET/HEAD request headers;
+response status, headers and body pass through without following redirects. Other
+methods return 405 with `Allow: GET, HEAD`. If traffic grows, use a Workers Paid plan
+for a higher request allowance, or a Pages paid plan (100,000 files per project) to
+remove the split and Worker. Cloudflare setup and actual deployment remain with the
+owner; repository work does not deploy them.
 
 ## Pages
 
@@ -165,11 +207,11 @@ and sharing data of Search engines, below.
     Styles link (to `/styles/` in their language). Paths are absolute (`/about`,
     `/zh/privacy`; a language without static pages links the English ones, as the About
     dialog does).
-  - _Language menu:_ the style site's ten languages, each a link to the same page in that
+  - _Language menu:_ the style site's 21 languages, each a link to the same page in that
     language.
   - _Labels_ are the app's own strings: the shell's top-bar and About-dialog strings
-    (`apps/web/src/i18n`, all ten languages) and the static pages' link labels
-    (`apps/web/site`, `navStyles` new); Portuguese and Italian, which have no static pages,
+    (`apps/web/src/i18n`, all 21 languages) and the static pages' link labels
+    (`apps/web/site`, `navStyles` new); languages without static pages
     take the link labels from the style site's own dictionaries (`navAbout`, `navPrivacy`,
     `navStyles`, `licences`, `openGladOffice`).
   - _The style site's section and search_ (owner decision, 2026-10-31: the style site's own
@@ -392,24 +434,32 @@ and sharing data of Search engines, below.
   - _Prompt_ (owner decisions, 2026-10-31). The style's prompt for an AI. By default exactly
     what the app's picker copies with Copy prompt (`stylePrompt` over `promptData`, purpose
     `user`, packages/stylepick/src/prompt; stylepick.md 8.1), made at build time in the
-    page's language (languages without prompt strings get the English prompt with its
-    "answer in the user's language" line, as in the app). It is shown in a resizable
+    page's own language with the data of its data language (English outside `BRIEF_LANGS`). It is shown in a resizable
     `<textarea>` the reader may edit, readable without JavaScript. The rest is a Svelte
     island (`StylePrompt.svelte`), its controls hidden until it runs:
     - _Copy prompt_ copies the text as it now stands, edits included (the Clipboard API,
       then "Copied"; where that fails the text is selected instead).
     - _Restore original prompt_ appears once the text differs from the prompt for the
       current choices and puts that prompt back.
-    - _Language_: a select of the six prompt languages (`PROMPT_LANGS`: English, French,
-      Simplified Chinese, Spanish, Japanese, Korean, each named in its own language), the
-      page's language selected, else English; English on a page whose language has no
-      prompt strings keeps the "answer in the user's language" line.
+    - _Language_: a select of all 21 `SITE_LANGS`, in site order, each named in its own
+      language, initially the page's language. The box fetches the selected language's
+      data bucket (`promptDataLang`), sharing one cached English bucket across the 15
+      languages without their own style data. Only the six data languages get buckets.
     - _Made for_: Any (the default, the style-only prompt above) or one of the prompt kinds
-      (`PromptKind`: slide deck, website, poster, document, social media post, card). A kind
+      (`PromptKind`: slide deck, website, poster, document, social media post, card, picture,
+      in that order after Any). A page kind
       gives the user prompt that kind's opening line, page plan and the kind's block of the
       design guide (`stylePrompt` with `kind` and `plan: true`; stylepick.md 8.1), still
       without the template maker's CJK and picture-subject notes. Any gives the design
-      guide's common part only.
+      guide's common part only. Picture (owner decision, 2026-11-04) gives
+      the single-paragraph image prompt of stylepick.md 8.1. Its Fonts source select and
+      example-links checkbox are hidden; their values do not affect a picture prompt.
+      Language, Copy and Restore work as before. There are no picture examples or other
+      new controls, text or styles. `promptKindPicture` is present in all 21 site
+      dictionaries (Traditional Chinese generated). Acceptance (unit,
+      `tests/prompt-picture.test.ts`): `Picture is last and hides page controls while
+composing, copying and restoring an image prompt`; `tests/i18n.test.ts`: `every site
+language names the Picture prompt choice`.
     - _Include example links for the AI to study_ (owner decision, 2026-11-02): a checkbox,
       on by default (the page's own text has the links too). It ends the prompt with
       "Examples to study" (stylepick.md 8.1): one line telling an AI that can open web links
@@ -953,7 +1003,7 @@ Owner decision, 2026-10-31 (architecture.md, Site metadata):
   Privacy, Licences & credits and the connector page in every page language) and one
   sitemap per style-site language, `sitemap-styles-<lang>.xml`: that language's home, its
   static list pages, the calendar, its family pages (each of their pages), its sub-category pages and every style page, each URL with its `hreflang` alternates in the
-  ten languages and `x-default` (English). One file per language keeps each one small and
+  21 languages and `x-default` (English). One file per language keeps each one small and
   easy to read (about 1,210 URLs; the limits are 50,000 URLs and 50 MB a file, which the
   build tests check). `robots.txt` names only `/sitemap.xml` and disallows nothing under
   `/styles/`. The old subdomain's own robots and sitemap are gone (it had none of its own
@@ -1009,6 +1059,23 @@ above the value when their column is narrow (a container query).
 
 ## Acceptance (test names)
 
+Hosting unit tests (`tools/tests/styles-site-split.test.mjs`, synthetic files only):
+
+- `the split keeps every style file in exactly one project and every old URL reaches it`
+- `language file counts balance both projects with room below the host limit`
+- `an oversized split is refused before changing the output`
+- `both projects keep the style headers and all sitemaps stay in the first project`
+- `generated routes exactly cover the second group's languages with bare and subtree patterns`
+- `generated routes exclude English, the first group, assets and sitemaps`
+- `generated routes are top-level before vars and the config only needs ORIGIN_B`
+- `splitting again removes stale languages and regenerates the routes`
+- `the Worker proxies GET and HEAD to ORIGIN_B preserving path, query, headers, status and redirects`
+- `the Worker refuses methods other than GET and HEAD`
+- `the build check rejects either style project over the host limits`
+- `the build check rejects a routing table that disagrees with the folders`
+- `the shared-asset check resolves HTML references through the first project or a language route`
+- `the shared-asset check rejects missing assets and unrouted second-project-only files`
+
 Build (`apps/styles-site/tests/build.test.ts`, against a built `dist-styles/`):
 
 - `every style has a page in every language`
@@ -1031,7 +1098,7 @@ Build (`apps/styles-site/tests/build.test.ts`, against a built `dist-styles/`):
 - `every page names its share picture, 1200 × 630 JPEG, at an absolute address beside the previews`
 - `a style page offers a blank in its style in every format, ordered by its uses, under In GladOffice`
 - `the header rules keep the app's policy and give /styles/ its own`
-- `the prompt data buckets hold every style's prompt data in the six prompt languages`
+- `the prompt data buckets hold every style's prompt data in the six data languages`
 - `a style page's prompt box ends with the note in its language`
 
 Unit (`apps/styles-site/tests/*.test.ts`):
@@ -1061,7 +1128,15 @@ Unit (`apps/styles-site/tests/*.test.ts`):
 - `site paths all come from one base`
 - `every path lives under /styles/`
 - `a style page's prompt is the picker's and its similar styles the picker's`
-- `every language has every English key with the same placeholders, the pending ones aside`
+- `every language has every English key with the same placeholders and markup`
+- `the site supports all 21 interface languages in menu order`
+- `the page layout sets the reading direction for Arabic and Hebrew`
+- `the generated data has localized style names, descriptions, facets and occasions in all 21 languages`
+- `searching in each added language finds a localized style and its page`
+- `every page language gets its own prompt frame with the data language`
+- `the prompt language select lists all 21 languages and shares data buckets`
+- `template names fall back to English before the original language`
+- `share cards cover all 21 languages with a face for each script`
 - `the website-template label puts the colon as each language writes it`
 - `the prompt note is in every language, the Chinese the owner's own`
 - `the Use titles name GladOffice untranslated`
@@ -1140,7 +1215,8 @@ port 4263 at `/styles/`):
 - `search finds a style and opens its page`
 - `a style page reads without JavaScript and switches language`
 - `the theme toggle switches the style's light and dark colours`
-- `pages fit a 320 px wide screen`
+- `pages have no sideways scrolling at 320 px`
+- `pages have no sideways scrolling at 280 px`
 - `long words never widen a page, in any language, from 390 to 1440 px`
 - `the preview bar switches the preview's colour scheme`
 - `the preview goes full screen with its bar and back`

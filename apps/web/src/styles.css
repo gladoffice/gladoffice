@@ -257,6 +257,9 @@ input:focus-visible {
   border-color: var(--accent-dark);
 }
 .home-open {
+  max-width: 100%;
+  flex-wrap: wrap;
+  white-space: normal;
   transition:
     background-color 180ms ease,
     border-color 180ms ease;
@@ -304,6 +307,7 @@ input:focus-visible {
   --home-gutter: 54px;
   height: 100%;
   overflow: auto;
+  overflow-wrap: anywhere;
   /* Content keeps to a centred column; the create cards and the templates span the
      whole panel, inside the same gutter. */
   display: grid;
@@ -785,9 +789,6 @@ a.card-templates {
 .recent-section .section-heading {
   flex-wrap: wrap;
   row-gap: 10px;
-}
-.recent-section .section-heading h2 {
-  white-space: nowrap;
 }
 .search-field {
   display: flex;

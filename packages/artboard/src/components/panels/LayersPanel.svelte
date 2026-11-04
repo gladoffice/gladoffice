@@ -51,6 +51,7 @@
     chart: ChartColumnBig,
     media: Film,
     embed: AppWindow,
+    form: Type,
   }
   const INDENT = 12
 
@@ -68,6 +69,7 @@
     if (el.type === 'chart') return t('Chart')
     if (el.type === 'media') return el.kind === 'video' ? t('Video') : t('Audio')
     if (el.type === 'embed') return el.host || t('Embed')
+    if (el.type === 'form') return el.label || t('Form control')
     return t('Group')
   }
 

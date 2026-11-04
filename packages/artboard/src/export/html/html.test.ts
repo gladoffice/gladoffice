@@ -532,7 +532,7 @@ describe('exportHtml', () => {
   // the first export loads the font URL table (thousands of entries; slow under vitest)
   it('zips the files', { timeout: 60_000 }, async () => {
     const d = doc()
-    const blob = await exportHtml(d)
+    const blob = await exportHtml(d, undefined, { format: 'folder' })
     const { unzipSync } = await import('fflate')
     const entries = unzipSync(new Uint8Array(await blob.arrayBuffer()))
     expect(Object.keys(entries)).toContain('index.html')
@@ -688,8 +688,8 @@ describe('scroll motion and in-page links in the HTML export (docs/spec/motion.m
     expect(html(files)).toContain('var artboardScroll = ')
     expect(html(files)).toContain('var scrollMath = ')
     expect(html(files, 'page-2.html')).not.toContain('var artboardScroll = ')
-    // in-page links scroll smoothly, unless the viewer asks for less motion
-    expect(html(files)).toContain("go(to, MOTION === 'full')")
+    // in-page links scroll smoothly at full motion, except screen arrivals
+    expect(html(files)).toContain("go(to, MOTION === 'full' && !query)")
   })
 
   it('an in-page link is an anchor and its target has the id', () => {

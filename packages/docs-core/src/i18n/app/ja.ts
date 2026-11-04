@@ -84,10 +84,15 @@ export const ja = {
   appPgNumHintBlank: '開始番号を空欄にすると前のセクションから継続します',
   appPgNumAppliesTo: '。セクション{n}に適用',
   // Export PDF
+  appExport: 'エクスポート',
   appExportingPdf: 'PDFをエクスポートしています…',
   appExportingHtml: 'HTMLをエクスポートしています…',
   appExportPdf: 'PDFのエクスポート',
   appExportHtml: 'HTMLのエクスポート…',
+  appExportHtmlSingle: 'HTML（単一ファイル）',
+  appExportHtmlFolder: 'HTML（ウェブサイトのフォルダー、.zip）',
+  appExportHtmlFontUnavailable:
+    '文書のフォントを埋め込めませんでした。フォントの読み込みが完了してから、もう一度エクスポートしてください。',
   appExportPdfFailed: 'PDFのエクスポートに失敗しました: {error}',
   appExportHtmlFailed: 'HTMLのエクスポートに失敗しました: {error}',
   appPrintTitle: '印刷',

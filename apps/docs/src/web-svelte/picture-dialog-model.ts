@@ -4,7 +4,6 @@ import type { Lang } from '@gladoffice/i18n'
 import type { CropRect } from '@gladoffice/docs-core/editor/image-actions'
 
 export const PREVIEW_MAX = 520
-export const DEFAULT_TOLERANCE = 30
 const MIN_CROP_PX = 16
 export interface PictureDialogProps {
   dataUrl: string

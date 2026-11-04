@@ -8,8 +8,12 @@ import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { browse } from '../../../../packages/stylepick/src/picker/browse'
 import { packBrowse } from '../../../../packages/stylepick/src/picker/pack'
-import { briefBucket } from '../../../../packages/stylepick/src/picker/brief'
-import { stylePrompt, type StylePromptData } from '../../../../packages/stylepick/src/prompt/index'
+import { BRIEF_LANGS, briefBucket } from '../../../../packages/stylepick/src/picker/brief'
+import {
+  promptDataLang,
+  stylePrompt,
+  type StylePromptData,
+} from '../../../../packages/stylepick/src/prompt/index'
 import { browseData } from '../../../../packages/stylepick/tools/picker/data'
 import { promptData } from '../../../../packages/stylepick/tools/prompts/data'
 import { TEMPLATE_CATEGORIES } from '../../../../packages/templates/src/categories'
@@ -26,9 +30,7 @@ import { movableDates } from './today.mjs'
 import { todayTheme, type TemplateJson, type ThemeOverride, type TodayTheme } from './today-theme'
 import {
   PICKER_KEYS,
-  PROMPT_LANGS,
   SITE_LANGS,
-  isPromptLang,
   type Design,
   type SiteData,
   type SiteLang,
@@ -545,14 +547,14 @@ function perLangList(ids: string[], name: (id: string, lang: SiteLang) => string
 /**
  * Each style's prompt in each language, as the picker's Copy prompt makes it (Style page,
  * Prompt): `stylePrompt` over `promptData` in the page's language, the English data for a
- * language without prompt strings, with the Fonts section linking the GladOffice fonts.
+ * language without its own style data, with the Fonts section linking the GladOffice fonts.
  */
 export async function buildPrompts(
   ids: readonly string[],
 ): Promise<Record<SiteLang, Record<string, string>>> {
   const out = {} as Record<SiteLang, Record<string, string>>
   for (const lang of SITE_LANGS) {
-    const data = isPromptLang(lang) ? lang : 'en'
+    const data = promptDataLang(lang)
     out[lang] = Object.fromEntries(
       await Promise.all(
         ids.map(async (id) => [
@@ -570,12 +572,12 @@ export async function buildPrompts(
   return out
 }
 
-/** the address of a style's prompt data in a prompt language, under the site (Style page, Prompt) */
+/** the address of a style's prompt data in a data language, under the site (Style page, Prompt) */
 const promptBucket = (lang: string, id: string) =>
   `${lang}/${String(briefBucket(id)).padStart(2, '0')}`
 
 /**
- * Every style's prompt data in the six prompt languages, in the stylepick brief buckets
+ * Every style's prompt data in the six data languages, in the stylepick brief buckets
  * (`<lang>/<NN>` → `{ [styleId]: StylePromptData }`), from which the page's prompt island
  * composes the prompt for another language or kind (Style page, Prompt).
  */
@@ -583,7 +585,7 @@ export function buildPromptBuckets(
   ids: readonly string[],
 ): Record<string, Record<string, StylePromptData>> {
   const out: Record<string, Record<string, StylePromptData>> = {}
-  for (const lang of PROMPT_LANGS)
+  for (const lang of BRIEF_LANGS)
     for (const id of ids) (out[promptBucket(lang, id)] ??= {})[id] = promptData(id, lang)
   return out
 }

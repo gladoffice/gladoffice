@@ -331,12 +331,79 @@ export function siteLimitErrors(files, ownSites) {
   return [...sites].flatMap(([site, list]) => hostLimitErrors(site, list))
 }
 
-/**
- * The files of `dist` as a deploy publishes them (docs/spec/styles-site.md, Deploying with
- * the main site): the style site is merged into `dist/` (`styles/`, `sitemap-styles-*.xml`)
- * by tools/add-styles-site.mjs; before that, a local build counts `dist-styles/` (`styles`:
- * its paths) as if it were. Its `_headers` is joined to the main site's, not a file.
- */
+/** The split and its checks share the same complete language segment rule. */
+export function projectForPath(pathname, languagesB) {
+  const language = /^\/styles\/([^/]+)(?:\/|$)/.exec(pathname)?.[1]
+  return language !== 'en' && languagesB.includes(language) ? 'B' : 'A'
+}
+
+/** Unrouted /styles/ references in second-project HTML must resolve in the first project. */
+export function styleReferenceErrors(first, second, languagesB, pages) {
+  const firstPaths = new Set(first.map(({ path }) => path))
+  const secondPaths = new Set(second.map(({ path }) => path))
+  const errors = []
+  for (const { path: page, html } of pages) {
+    const references = /\b(?:href|src|srcset|content)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))|url\(\s*["']?([^"')\s]+)["']?\s*\)/gi
+    const paths = new Set()
+    for (const match of html.matchAll(references))
+      for (const value of (match[1] ?? match[2] ?? match[3] ?? match[4]).split(/[\s,]+/)) {
+        if (!value.startsWith('/styles/')) continue
+        const pathname = new URL(value, 'https://gladoffice.com').pathname
+        if (projectForPath(pathname, languagesB) !== 'B') paths.add(pathname.slice(1))
+      }
+    for (const path of paths) {
+      const candidates = [path, `${path}.html`, `${path.replace(/\/$/, '')}/index.html`]
+      if (candidates.some((candidate) => firstPaths.has(candidate))) continue
+      errors.push(`${page}: /${path} is missing from dist/${candidates.some((candidate) => secondPaths.has(candidate)) ? '; it exists only in dist-styles2 and has no Worker route' : '; put shared files in the first project'}`)
+    }
+  }
+  return errors
+}
+
+/** Both Pages projects and the generated Worker's routes must describe the same split. */
+export function styleProjectErrors(first, second, config, ownSites = [], pages = []) {
+  const errors = [...siteLimitErrors(first, ownSites), ...hostLimitErrors('dist-styles2', second)]
+  const table = /^routes = \[(.*)\]$/m.exec(config)
+  const entry = /\{ pattern = "([^"]+)", zone_name = "([^"]+)" \}/g
+  if (!table || /^\s*\[/m.test(config.slice(0, table.index)))
+    errors.push('The generated style Worker config needs top-level routes before [vars]: run node tools/add-styles-site.mjs')
+  if (table && table[1].replace(entry, '').replace(/[,\s]/g, ''))
+    errors.push('The generated style Worker routes are invalid: run node tools/add-styles-site.mjs')
+  const patterns = new Set()
+  const languagesB = []
+  for (const [, pattern, zone] of (table?.[1] ?? '').matchAll(entry)) {
+    const language = /^gladoffice\.com\/styles\/([a-zA-Z-]+)(?:\/\*)?$/.exec(pattern)?.[1]
+    if (!language || zone !== 'gladoffice.com') errors.push(`Invalid style Worker route: ${pattern} in zone ${zone}`)
+    if (patterns.has(pattern)) errors.push(`The style routes repeat ${pattern}`)
+    patterns.add(pattern)
+    if (language && !languagesB.includes(language)) languagesB.push(language)
+  }
+  for (const language of languagesB)
+    for (const path of [language, `${language}/*`])
+      if (!patterns.has(`gladoffice.com/styles/${path}`)) errors.push(`The style routes lack gladoffice.com/styles/${path}`)
+  const languages = new Set(first.flatMap(({ path }) => /^sitemap-styles-(.+)\.xml$/.exec(path)?.[1] ?? []))
+  for (const language of languagesB)
+    if (language === 'en' || !languages.has(language)) errors.push(`The style routes name ${language}, which must stay in the first project or has no sitemap`)
+  const firstPaths = new Set(first.map(({ path }) => path))
+  const firstLanguages = new Set()
+  const secondLanguages = new Set()
+  for (const [project, files, found] of [['A', first, firstLanguages], ['B', second, secondLanguages]])
+    for (const { path } of files) {
+      if (path === '_headers') continue
+      const language = /^styles\/([^/]+)\//.exec(path)?.[1]
+      if (languages.has(language)) found.add(language)
+      if (project === 'B' && firstPaths.has(path)) errors.push(`${path} is in both projects`)
+      if (projectForPath(`/${path}`, languagesB) !== project)
+        errors.push(`${path}: Worker route disagrees with project ${project}${project === 'B' ? '; this path belongs in the first project unless its language is routed here' : ''}`)
+    }
+  for (const language of firstLanguages)
+    if (secondLanguages.has(language)) errors.push(`Language ${language} is in both projects`)
+  for (const language of languagesB)
+    if (!secondLanguages.has(language)) errors.push(`The style routes name ${language} but dist-styles2 has no files for it`)
+  errors.push(...styleReferenceErrors(first, second, languagesB, pages))
+  return errors
+}
+
 /**
  * The style site's folders that a deploy serves from sites of their own: a style site built
  * without `GLADOFFICE_STYLES_THUMBS_URL` or `GLADOFFICE_STYLES_PREVIEWS_URL` keeps its
@@ -345,6 +412,7 @@ export function siteLimitErrors(files, ownSites) {
  */
 export const styleSiteOwnFolders = ['styles/thumb/', 'styles/preview/']
 
+/** Before the split, count the unsplit local style build with the app, without another header file. */
 export function withStyleSite(files, styles) {
   if (files.some(({ path }) => path.startsWith('styles/'))) return files
   return [...files, ...styles.filter(({ path }) => path !== '_headers')]
@@ -363,19 +431,19 @@ const headerRule = (source, path) => {
  * detaches the app's policy and isolation and sets its own policy, and the app's own rule
  * still `require-corp` (docs/spec/styles-site.md, Header rules).
  */
-export function styleSiteHeaderErrors(source, merged) {
+export function styleSiteHeaderErrors(source, merged, site = 'dist') {
   if (!merged) return []
   const errors = []
   const styles = headerRule(source, '/styles/*')
-  if (!styles) return ['dist/_headers has no /styles/* rule for the style site']
+  if (!styles) return [`${site}/_headers has no /styles/* rule for the style site`]
   for (const line of [
     '! Content-Security-Policy',
     '! Cross-Origin-Embedder-Policy',
     'Content-Security-Policy:',
   ])
-    if (!styles.includes(line)) errors.push(`dist/_headers: /styles/* lacks "${line}"`)
+    if (!styles.includes(line)) errors.push(`${site}/_headers: /styles/* lacks "${line}"`)
   if (!headerRule(source, '/*')?.includes('Cross-Origin-Embedder-Policy: require-corp'))
-    errors.push("dist/_headers: the app's /* rule lost Cross-Origin-Embedder-Policy: require-corp")
+    errors.push(`${site}/_headers: the app's /* rule lost Cross-Origin-Embedder-Policy: require-corp`)
   return errors
 }
 
@@ -445,7 +513,7 @@ export function fontStylesheetErrors(name, site, base) {
 const faceKey = ({ weight: [lo, hi], italic }) =>
   `${lo === hi ? lo : `${lo}-${hi}`}${italic ? '-italic' : ''}`
 
-function siteFiles(root) {
+export function siteFiles(root) {
   const walk = (directory) =>
     readdirSync(directory, { withFileTypes: true }).flatMap((entry) =>
       entry.isDirectory() ? walk(resolve(directory, entry.name)) : [resolve(directory, entry.name)],
@@ -586,7 +654,26 @@ async function main() {
       ? []
       : siteFiles(styleSite),
   )
-  errors.push(...siteLimitErrors(deployed, ownSites))
+  const styles2 = resolve(dist, '..', 'dist-styles2')
+  const routerConfig = resolve(root, 'workers/styles-router/wrangler.generated.toml')
+  if (existsSync(styles2)) {
+    const second = siteFiles(styles2)
+    if (!existsSync(routerConfig)) {
+      errors.push('Missing workers/styles-router/wrangler.generated.toml: run node tools/add-styles-site.mjs')
+      errors.push(...siteLimitErrors(deployed, ownSites), ...hostLimitErrors('dist-styles2', second))
+    } else {
+      function* pages() {
+        for (const { path } of second)
+          if (path.endsWith('.html')) yield { path, html: readFileSync(resolve(styles2, path), 'utf8') }
+      }
+      errors.push(...styleProjectErrors(deployed, second, readFileSync(routerConfig, 'utf8'), ownSites, pages()))
+    }
+    if (!existsSync(resolve(styles2, '_headers'))) errors.push('Missing style site dist-styles2/_headers')
+    else errors.push(...styleSiteHeaderErrors(readFileSync(resolve(styles2, '_headers'), 'utf8'), true, 'dist-styles2'))
+  } else {
+    errors.push(...siteLimitErrors(deployed, ownSites))
+    if (existsSync(resolve(dist, 'styles'))) errors.push('Missing style site dist-styles2: run node tools/add-styles-site.mjs')
+  }
   errors.push(
     ...styleSiteHeaderErrors(
       readFileSync(resolve(dist, '_headers'), 'utf8'),
@@ -610,7 +697,7 @@ async function main() {
     const { site } = siteOfFile(file.path, deepestFirst)
     counts[site] = (counts[site] ?? 0) + 1
   }
-  // of which the style site's pages, merged or still in dist-styles/
+  // Only the first project's style pages count with the app after the split.
   counts['dist: of which the style site'] = deployed.filter(
     ({ path }) =>
       (path.startsWith('styles/') &&
@@ -621,6 +708,7 @@ async function main() {
     'dist-tmpl',
     'dist-font',
     ...pictureSites.map((_, n) => (n ? `dist-img${n}` : 'dist-img')),
+    'dist-styles2',
     'dist-styles-thumb',
     'dist-styles-preview',
   ]) {

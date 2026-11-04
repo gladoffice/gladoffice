@@ -2,10 +2,6 @@
 
 exports[`style prompt output > style prompts are unchanged for every language, purpose, kind and option 1`] = `
 {
-  "de ink-wash": "039e2d5f2ac8833a",
-  "de memphis": "7a4be70864eb64ee",
-  "de pixel-8bit": "870f9e7e5b10ce3e",
-  "de prof-record-label": "c8ef3c8c249df32d",
   "en ink-wash": "5ab2b9f814ace8ec",
   "en memphis": "2d43c464b859425c",
   "en pixel-8bit": "1f5e5910fcbbb5d4",
@@ -30,9 +26,5 @@ exports[`style prompt output > style prompts are unchanged for every language, p
   "zh memphis": "3a9103343ac354c0",
   "zh pixel-8bit": "881c1d4ad4fa811c",
   "zh prof-record-label": "96674ddd003372dd",
-  "zh-TW ink-wash": "4f4dd60a766e1228",
-  "zh-TW memphis": "c43eff891ba05f92",
-  "zh-TW pixel-8bit": "8e0776113f04acb3",
-  "zh-TW prof-record-label": "72d5377a290ae3b6",
 }
 `;

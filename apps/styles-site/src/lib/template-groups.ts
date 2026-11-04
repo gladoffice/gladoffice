@@ -3,6 +3,11 @@
 // fixed category order, the categories with one template together in a last group, each group
 // in the app gallery's default order.
 import { rankByLanguage } from '../../../../packages/artboard/src/utils/lang'
+import type { SiteLang, TemplateCard } from './types'
+
+/** The name in the page language, else the catalogue's English base name. */
+export const templateName = (t: Pick<TemplateCard, 'name' | 'names'>, lang: SiteLang) =>
+  t.names[lang] ?? t.name
 
 /** a group shows this many templates at most (owner, 2026-11-02)... */
 const GROUP_SIZE = 5

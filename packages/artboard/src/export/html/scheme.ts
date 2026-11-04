@@ -67,7 +67,8 @@ export const SCHEME_KEY = 'gladoffice-color-scheme'
 const TOKEN = /url\((?:"[^"]*"|'[^']*'|[^)]*)\)|(#[0-9a-f]{3,8}\b|rgba?\([^()]*\))/gi
 
 /** CSS properties whose colour is a text's ink; every other colour is a fill's */
-const INK = /^(color|caret-color|text-decoration-color|-webkit-text-fill-color|column-rule-color)$/i
+const INK =
+  /^(color|caret-color|accent-color|text-decoration-color|-webkit-text-fill-color|column-rule-color)$/i
 
 /** the property a declaration at `offset` of CSS text sets (`prop` of a lone value) */
 function propertyAt(text: string, offset: number, prop?: string): string {

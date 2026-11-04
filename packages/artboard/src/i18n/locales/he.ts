@@ -2,6 +2,22 @@
 import type { MessageKey } from '../en'
 
 export default {
+  // ── website and app form controls
+  'Form controls': 'פקדי טופס',
+  'Form control': 'פקד טופס',
+  'Text input': 'שדה טקסט',
+  'Number input': 'שדה מספרי',
+  Textarea: 'אזור טקסט',
+  Checkbox: 'תיבת סימון',
+  Radio: 'לחצן בחירה',
+  Select: 'רשימה נפתחת',
+  Label: 'תווית',
+  'Field name': 'שם השדה',
+  'Initial value': 'ערך התחלתי',
+  Placeholder: 'טקסט מציין מיקום',
+  Checked: 'מסומן',
+  Step: 'גודל הצעד',
+  'Options (one per line)': 'אפשרויות (אחת בכל שורה)',
   'Copy prompt': 'העתקת ההנחיה',
   // ── animation
   none: 'ללא',
@@ -298,6 +314,8 @@ export default {
   'Space + drag / two fingers': 'מקש רווח + גרירה / שתי אצבעות',
   'Animate…': 'הנפשה…',
   HTML: 'HTML',
+  'Website folder (.zip)': 'תיקיית אתר (.zip)',
+  'Single HTML file': 'קובץ HTML יחיד',
   SVG: 'SVG',
   'Web page': 'דף אינטרנט',
   'Editable vector': 'וקטור הניתן לעריכה',

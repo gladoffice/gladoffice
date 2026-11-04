@@ -3,6 +3,7 @@
 import type { zh } from './zh'
 
 export const ko = {
+  appRemoveBackground: '배경 제거',
   appDelimitedSaveTitle: '{format} 형식으로 저장하시겠습니까?',
   appDelimitedSaveBody:
     '{format} 형식은 현재 시트의 값만 유지합니다. 수식 결과는 값으로 유지되지만 수식, 서식, 기타 기능과 다른 시트는 손실됩니다. 통합 문서 기능을 유지하려면 .xlsx 형식으로 저장하세요.',

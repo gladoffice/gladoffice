@@ -93,7 +93,8 @@ import { adoptEmbeddedFonts } from './embedded-fonts'
 import { documentFonts, loadGladOfficeFonts, gladofficeFamily } from './gladoffice-fonts'
 import { defaultEastAsiaFontFor } from '@gladoffice/docs-core/font-list'
 import { showToast } from '@gladoffice/docs-core/components/toast-bus'
-import { buildStandaloneHtml } from './html-export'
+import { buildStandaloneHtml, htmlExportFiles } from './html-export'
+import { pictureFonts } from '@gladoffice/fonts/picture'
 import { documentLanguage } from '@gladoffice/templates/detect-lang'
 
 /** Receives the rendered PDF instead of the shell's export (Export Pages as Images). */
@@ -1064,7 +1065,9 @@ export async function exportFile(
   return file
 }
 
-async function zipFiles(files: { name: string; bytes: Uint8Array }[]): Promise<Uint8Array> {
+async function zipFiles(
+  files: { name: string; bytes: string | Uint8Array }[],
+): Promise<Uint8Array> {
   const { default: JSZip } = await import('jszip')
   const zip = new JSZip()
   for (const file of files) zip.file(file.name, file.bytes)
@@ -1075,6 +1078,7 @@ async function zipFiles(files: { name: string; bytes: Uint8Array }[]): Promise<U
 export async function exportHtml(
   ctx: Pick<FileActionContext, 'doc' | 'editor' | 'setStatus' | 'host'>,
   take?: ExportTake,
+  format: 'single' | 'folder' = 'single',
 ): Promise<boolean> {
   const { doc, editor } = ctx
   if (!doc || !editor || editor.isDestroyed) return false
@@ -1095,12 +1099,24 @@ export async function exportHtml(
     ),
     textWidthPx: Number.isFinite(textWidthPx) ? textWidthPx : root.clientWidth,
   })
-  const name = `${fileStem(doc.fileName)}.html`
+  const name =
+    format === 'folder' ? `${fileStem(doc.fileName)}-html.zip` : `${fileStem(doc.fileName)}.html`
   try {
+    const fonts = await pictureFonts()(root)
+    if (!isCurrent()) return false
+    if (fonts && /url\(\s*["']?(?!data:)[^"')\s]/i.test(fonts.cssText))
+      throw new Error(t('appExportHtmlFontUnavailable'))
+    const files = await htmlExportFiles(html, fonts ? fonts.cssText : '', format)
+    if (!isCurrent()) return false
+    const bytes =
+      format === 'single'
+        ? new TextEncoder().encode(files.get('index.html') as string)
+        : await zipFiles([...files].map(([name, bytes]) => ({ name, bytes })))
+    if (!isCurrent()) return false
     const ok = await (take ?? ctx.host.exportFile)({
       name,
-      bytes: new TextEncoder().encode(html),
-      mimeType: 'text/html',
+      bytes,
+      mimeType: format === 'single' ? 'text/html' : 'application/zip',
     })
     if (!isCurrent()) return false
     ctx.setStatus(ok ? t('appExportedHtml', { path: name }) : t('appExportHtmlCanceled'))

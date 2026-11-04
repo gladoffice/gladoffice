@@ -19,6 +19,7 @@ import type {
   BackgroundImage,
   CanvasElement,
   Fill,
+  FormControlElement,
   GradientFill,
   ImageElement,
   LineElement,
@@ -43,6 +44,7 @@ import { scalePath } from '../utils/pathCommands'
 import { maskOutline } from '../utils/mask'
 import { drawnGeometry, drawnSvg } from '../utils/drawn'
 import { embedPlaceholderSvg } from '../embed/embed'
+import { createText } from '../utils/factory'
 
 /**
  * Editable vector SVG of a page: shapes are real paths, text is real <text> (Google Fonts
@@ -698,6 +700,85 @@ function tableSvg(el: TableElement, defs: Defs, opts: SvgOptions): string {
   return [...fills, ...texts, ...lines].join('')
 }
 
+/** Static controls in a vector export: their label, field and initial state. */
+function formSvg(el: FormControlElement, defs: Defs, opts: SvgOptions): string {
+  const toggle = el.control === 'checkbox' || el.control === 'radio'
+  const button = el.control === 'button'
+  const size = el.fontSize
+  const labelHeight = size * 1.25
+  const gap = size * 0.35
+  const top = toggle || button ? 0 : labelHeight + gap
+  const fieldHeight = Math.max(0, el.height - top)
+  const label = (
+    text: string,
+    x: number,
+    y: number,
+    width: number,
+    height: number,
+    center = false,
+  ) =>
+    `<g transform="translate(${n(x)} ${n(y)})">${textSvg(
+      createText({
+        text,
+        width,
+        height,
+        fontFamily: el.fontFamily,
+        fontSize: size,
+        fontWeight: el.fontWeight,
+        color: el.color,
+        autoHeight: false,
+        align: center ? 'center' : 'left',
+        verticalAlign: center ? 'middle' : 'top',
+      }),
+      defs,
+      opts.measure,
+    )}</g>`
+  if (toggle) {
+    const y = (el.height - size) / 2
+    const outline =
+      el.control === 'radio'
+        ? `<circle cx="${n(size / 2)}" cy="${n(el.height / 2)}" r="${n(size / 2)}"`
+        : `<rect y="${n(y)}" width="${n(size)}" height="${n(size)}" rx="${n(Math.min(el.radius, size / 4))}"`
+    const mark = !el.checked
+      ? ''
+      : el.control === 'radio'
+        ? `<circle cx="${n(size / 2)}" cy="${n(el.height / 2)}" r="${n(size / 4)}" fill="${esc(el.color)}"/>`
+        : `<path d="M${n(size * 0.2)} ${n(y + size * 0.5)}l${n(size * 0.2)} ${n(size * 0.2)}l${n(size * 0.4)} ${n(-size * 0.45)}" fill="none" stroke="${esc(el.color)}" stroke-width="${n(size / 8)}"/>`
+    return `${outline} fill="${esc(el.fill)}" stroke="${esc(el.stroke)}" stroke-width="${n(el.strokeWidth)}"/>${mark}${label(el.label, size + gap, (el.height - labelHeight) / 2, Math.max(0, el.width - size - gap), labelHeight)}`
+  }
+  const box = `<rect y="${n(top)}" width="${n(el.width)}" height="${n(fieldHeight)}" rx="${n(el.radius)}" fill="${esc(el.fill)}" stroke="${esc(el.stroke)}" stroke-width="${n(el.strokeWidth)}"/>`
+  const content = button
+    ? el.label
+    : el.control === 'select'
+      ? el.options.includes(el.value)
+        ? el.value
+        : (el.options[0] ?? '')
+      : el.value || el.placeholder
+  const inset = button ? 0 : size * 0.65
+  let body =
+    box +
+    (button ? '' : label(el.label, 0, 0, el.width, labelHeight)) +
+    label(
+      content,
+      inset,
+      top + (button ? 0 : size * 0.5),
+      Math.max(0, el.width - inset * 2),
+      Math.max(0, fieldHeight - (button ? 0 : size)),
+      button,
+    )
+  if (el.control === 'select' || el.control === 'number') {
+    const x = el.width - size
+    const y = top + fieldHeight / 2
+    const down = `M${n(x - size / 4)} ${n(y)}l${n(size / 4)} ${n(size / 4)}l${n(size / 4)} ${n(-size / 4)}`
+    const up =
+      el.control === 'number'
+        ? `M${n(x - size / 4)} ${n(y - size / 4)}l${n(size / 4)} ${n(-size / 4)}l${n(size / 4)} ${n(size / 4)}`
+        : ''
+    body += `<path d="${down}${up}" fill="none" stroke="${esc(el.color)}" stroke-width="1.5"/>`
+  }
+  return body
+}
+
 function elementSvg(el: CanvasElement, defs: Defs, opts: SvgOptions): string {
   if (el.hidden) return ''
   let body = ''
@@ -710,6 +791,7 @@ function elementSvg(el: CanvasElement, defs: Defs, opts: SvgOptions): string {
   else if (el.type === 'table') body = tableSvg(el, defs, opts)
   else if (el.type === 'chart') body = chartSvgNow(el) ?? ''
   else if (el.type === 'embed') body = embedPlaceholderSvg(el, undefined, true)
+  else if (el.type === 'form') body = formSvg(el, defs, opts)
   const transform = `translate(${n(el.x)} ${n(el.y)})${el.rotation ? ` rotate(${n(el.rotation)} ${n(el.width / 2)} ${n(el.height / 2)})` : ''}`
   const opacity = el.opacity !== undefined && el.opacity < 1 ? ` opacity="${n(el.opacity)}"` : ''
   return `<g transform="${transform}"${opacity} data-el-id="${esc(el.id)}">${body}</g>`

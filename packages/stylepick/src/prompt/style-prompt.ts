@@ -5,7 +5,8 @@
  */
 
 export type PromptPurpose = 'template' | 'user' | 'ai'
-export type PromptKind = 'deck' | 'poster' | 'site' | 'doc' | 'social' | 'card'
+export type PromptKind = 'deck' | 'poster' | 'site' | 'doc' | 'social' | 'card' | 'picture'
+export type PageKind = Exclude<PromptKind, 'picture'>
 
 export interface PromptLines {
   name: string
@@ -102,7 +103,7 @@ export interface PromptStrings {
   pictures: string
   avoid: string
   accentOnly: string
-  forKind: (name: string, kind: PromptKind) => string
+  forKind: (name: string, kind: PageKind) => string
   forUser: (name: string) => string
   forAi: (name: string) => string
   roles: Record<string, string>
@@ -121,7 +122,16 @@ export interface PromptStrings {
   lineDetail: (l: PromptLines) => string
   shapeDetail: (s: PromptShapes) => string
   vary: string
-  plan: Record<PromptKind, (layouts: string[]) => string>
+  plan: Record<PageKind, (layouts: string[]) => string>
+  /** One paragraph for an image model; the source image pattern remains English. */
+  picture: {
+    lead: string
+    palette: string
+    roles: Record<'ground' | 'text' | 'primary' | 'accent' | 'accent2', string>
+    aspect: string
+    avoid: string
+    exclusions: string
+  }
   subject: string
   reference: string
   answerIn?: string
@@ -161,7 +171,7 @@ export interface PromptStrings {
     colon?: string
   }
   /** a user prompt made for a kind opens with this line; absent, with `forKind` */
-  forUserKind?: (name: string, kind: PromptKind) => string
+  forUserKind?: (name: string, kind: PageKind) => string
   /**
    * The design guide a user prompt ends with (8.1): how to work and the craft rules for any
    * piece, then the chosen kind's own block. Absent in a language not yet translated.
@@ -171,7 +181,7 @@ export interface PromptStrings {
     processLines: string[]
     craft: string
     craftLines: string[]
-    kind: Record<PromptKind, { title: string; lines: string[] }>
+    kind: Record<PageKind, { title: string; lines: string[] }>
   }
 }
 
@@ -325,8 +335,57 @@ function paletteLines(d: StylePromptData, s: PromptStrings, both: boolean): stri
     ])
 }
 
-/** The prompt text: markdown with short sections, in the data's language. */
+// These clauses describe pages or typography, not an image's medium or appearance.
+const PAGE_WORDS =
+  /\b(?:pages?|slides?|web(?:site)?s?|layouts?|fonts?|typefaces?|typography|headings?|titles?|text|navigation|buttons?|panels?|catalogue numbers|track lists?|sans|CSS|HTML|polices?|titres?|textes?|numéros de catalogue|tipograf\w*|títulos?|letra|catálogo|páginas?)\b|字体|字号|标题|无衬线|导航|编号|書体|タイトル|サンセリフ|ナビゲーション|カタログ番号|文字|ページ|서체|제목|산세리프|탐색|카탈로그|글자|페이지|乱到没有中心/i
+const NEUTRAL_PHOTOS = /^(?:Natural|Naturel|自然|ナチュラル|자연스럽게)$/i
+const sentences = (text: string) => text.split(/(?<=[.!?])\s+|(?<=[。！？])/u)
+
+function picturePrompt(d: StylePromptData, s: PromptStrings): string {
+  const p = s.picture
+  const { colon, stop, space } = s.punct
+  const pattern = d.image.replaceAll('{subject}', '[subject]').replace(/\s+/g, ' ').trim()
+  const end = (text: string) => text && (/[.!?。！？]$/.test(text) ? text : text + stop)
+  const relevant = (text: string, list = false) => {
+    const parts = list ? text.split(/[,;，；、]|\s+y\s+(?=las páginas)/u) : sentences(text)
+    return parts
+      .map((part) => part.trim())
+      .filter(
+        (part) =>
+          part && !PAGE_WORDS.test(part) && !pattern.toLowerCase().includes(part.toLowerCase()),
+      )
+      .join(list ? (space ? ', ' : '、') : space)
+  }
+  const palette = (['ground', 'text', 'primary', 'accent', 'accent2'] as const)
+    .filter((role) => d.palette[d.lead][role])
+    .map((role) => `${d.palette[d.lead][role]}${space}${p.roles[role]}`)
+    .join(space ? ', ' : '、')
+  // Shapes describes picture-frame masks and corners; geometry inside the image is in look/image.
+  const photos = NEUTRAL_PHOTOS.test(d.photos) ? '' : relevant(d.photos)
+  return (
+    [
+      end('[subject]'),
+      end(p.lead.replace('{name}', d.name)),
+      end(relevant(d.summary, PAGE_WORDS.test(d.summary))),
+      end(relevant(d.look)),
+      end(photos),
+      palette && end(p.palette + colon + palette),
+      end(pattern),
+      end(p.aspect),
+      end(
+        p.avoid +
+          colon +
+          [p.exclusions, relevant(d.avoid, true)].filter(Boolean).join(space ? '; ' : '；'),
+      ),
+    ]
+      .filter(Boolean)
+      .join(space) + '\n'
+  )
+}
+
+/** A picture paragraph, or markdown with short sections, in the data's language. */
 export function composePrompt(d: StylePromptData, s: PromptStrings, o: PromptOptions): string {
+  if (o.kind === 'picture') return picturePrompt(d, s)
   const full = o.length !== 'short'
   const kind = o.kind ?? 'deck'
   /** the kind's opening line and page plan: always for a template, for a user when asked */

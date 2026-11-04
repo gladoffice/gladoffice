@@ -2,6 +2,22 @@
 import type { MessageKey } from '../en'
 
 export default {
+  // ── website and app form controls
+  'Form controls': 'Formulierbesturingselementen',
+  'Form control': 'Formulierbesturingselement',
+  'Text input': 'Tekstveld',
+  'Number input': 'Numeriek veld',
+  Textarea: 'Tekstgebied',
+  Checkbox: 'Selectievakje',
+  Radio: 'Keuzerondje',
+  Select: 'Keuzelijst',
+  Label: 'Label',
+  'Field name': 'Veldnaam',
+  'Initial value': 'Beginwaarde',
+  Placeholder: 'Plaatsaanduiding',
+  Checked: 'Aangevinkt',
+  Step: 'Stapgrootte',
+  'Options (one per line)': 'Opties (één per regel)',
   'Copy prompt': 'Prompt kopiëren',
   // ── animation
   none: 'geen',
@@ -302,6 +318,8 @@ export default {
   'Space + drag / two fingers': 'Spatie + slepen / twee vingers',
   'Animate…': 'Animeren…',
   HTML: 'HTML',
+  'Website folder (.zip)': 'Map met website (.zip)',
+  'Single HTML file': 'Eén HTML-bestand',
   SVG: 'SVG',
   'Web page': 'Webpagina',
   'Editable vector': 'Bewerkbare vector',

@@ -296,6 +296,20 @@ Owner decision, 2026-11-01. Widths are CSS pixels of the viewport.
   page.
 - Phone screenshots for UI work include 320 px; site-page work also checks 280 px.
 - `hscroll` findings of the language layout matrix are checked at 320 px as well.
+- The matrix includes `phone320` (320 × 640, touch, alongside the existing 390 px
+  `phone`) by default; `--viewports` can select it on its own.
+- Home headings and actions wrap within their column. The template library's search
+  can shrink within the dialog, including at 280 px. Filter controls and preview
+  toolbars wrap to keep their actions reachable; deliberately wide preview content
+  and category strips keep their own scrolling frames. Static site pages already use
+  fluid widths and wrap long text, including licence links and connector commands.
+- Acceptance (`e2e/web/narrow-site-pages.spec.ts`): `Home and the template library have
+no sideways scrolling at 320 px`, `Home and the template library have no sideways
+scrolling at 280 px`, `site pages have no sideways scrolling at 320 px`, `site pages
+have no sideways scrolling at 280 px`. Style-site acceptance
+  (`e2e/styles-site/styles-site.spec.ts`): `pages have no sideways scrolling at 320 px`,
+  `pages have no sideways scrolling at 280 px`. Run these with the final all-browser
+  E2E block; feature work uses static layout inspection, unit tests and typechecks only.
 
 ### Website template QA scan
 
@@ -411,11 +425,11 @@ pages under `<dir>/<id>/site/`. Tests: `src/website-qa.test.ts`.
 ## Language layout matrix
 
 A release check (Release process, step 1): every interface language on a desktop
-(1280×800) and a phone (390×844), in Chromium, against a running build:
+(1280×800) and phones (390×844 and 320×640), in Chromium, against a running build:
 
 ```bash
 node tools/i18n-matrix.mjs --url http://127.0.0.1:4174 --out ../i18n-matrix-<date> \
-  [--langs en,ar] [--viewports desktop,phone] [--screens home,docs] [--jobs 3]
+  [--langs en,ar] [--viewports desktop,phone,phone320] [--screens home,docs] [--jobs 3]
 ```
 
 - **Screens.** Home, the command palette, About, AI settings, the About page, the shared
@@ -587,8 +601,9 @@ shards of the query's writing system`.
 dialog stay out of the shell and the catalogue index`.
 - Stylepick prompts (stylepick.md §8.1): the code-only prompt entry loads on the first
   copy or AI tool call through `apps/web/src/stylepick-prompt.ts`, at most **20 KB gzip**.
-  It holds the English strings; each other prompt language's strings are a chunk of their
-  own, loaded when a prompt in that language is made, each within the same budget. Its bucket hash helper is shared outside the engine so prompting does not split or
+  It holds the English strings; each of the other 20 prompt languages' strings is a chunk
+  of its own, loaded when a prompt in that language is made, each within the same budget
+  (owner decision, 2026-11-04). Checks cover every language from the strings registry. Its bucket hash helper is shared outside the engine so prompting does not split or
   load engine code. It stays out of the initial JavaScript and the template catalogue index, covered by
   the same stylepick checks. Acceptance: `prompt chunks stay within their gzip budget`.
 - Picture library (editors.md › Library pictures; packages/templates/IMAGES.md §12): the

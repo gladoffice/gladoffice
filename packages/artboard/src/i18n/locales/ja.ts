@@ -2,6 +2,22 @@
 import type { MessageKey } from '../en'
 
 export default {
+  // ── website and app form controls
+  'Form controls': 'フォームコントロール',
+  'Form control': 'フォームコントロール',
+  'Text input': 'テキスト入力欄',
+  'Number input': '数値入力欄',
+  Textarea: 'テキストエリア',
+  Checkbox: 'チェックボックス',
+  Radio: 'ラジオボタン',
+  Select: 'ドロップダウン',
+  Label: 'ラベル',
+  'Field name': 'フィールド名',
+  'Initial value': '初期値',
+  Placeholder: 'プレースホルダー',
+  Checked: 'チェック済み',
+  Step: '増分',
+  'Options (one per line)': '選択肢（1行に1つ）',
   'Copy prompt': 'プロンプトをコピー',
   // ── animation
   none: 'なし',
@@ -300,6 +316,8 @@ export default {
   'Space + drag / two fingers': 'Space +ドラッグ / 2本指ドラッグ',
   'Animate…': 'アニメーション…',
   HTML: 'HTML',
+  'Website folder (.zip)': 'ウェブサイトのフォルダー（.zip）',
+  'Single HTML file': '単一のHTMLファイル',
   SVG: 'SVG',
   'Web page': 'ウェブページ',
   'Editable vector': '編集できるベクター',

@@ -22,7 +22,8 @@ export default {
   favouritesTitle: 'I tuoi stili preferiti',
   favouritesDescription: 'Gli stili visivi che salvi tra i preferiti in questo browser.',
   favouritesEmpty: 'Non hai ancora preferiti. Aggiungi una stella a uno stile per conservarlo qui.',
-  favouritesNoScript: 'I tuoi preferiti sono salvati in questo browser e per mostrarli serve JavaScript.',
+  favouritesNoScript:
+    'I tuoi preferiti sono salvati in questo browser e per mostrarli serve JavaScript.',
   alsoCalled: 'Noto anche come',
   family: 'Famiglia',
   era: 'Epoca',
@@ -98,6 +99,7 @@ export default {
   promptKindPoster: 'Poster',
   promptKindDoc: 'Documento',
   promptKindSocial: 'Post per i social media',
+  promptKindPicture: 'Immagine',
   promptKindCard: 'Biglietto',
   promptExamples: 'Includi link di esempio da far analizzare all’IA',
   promptFonts: 'Caratteri',

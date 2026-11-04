@@ -1520,6 +1520,34 @@ export shows its error in the dialog` (`panels.test.ts`).
 English design`, `the HTML export falls back to the interface language when the text
 cannot tell` (`html.test.ts`), `a deck exported as HTML declares its text's language`
   (E2E, `e2e/web/html-media-export.spec.ts`).
+- **HTML export formats** (owner, 2026-11-02). Every artboard kind (website, app,
+  design and slides) exports either **Website folder (.zip)** or **Single HTML file**.
+  The folder contains `index.html`, the other pages, shared `css/site.css`, per-page
+  CSS, `js/site.js`, `tokens.css`, and the used `fonts/` and `assets/` files. Relative
+  references work after extraction; fonts keep their licences. The single file
+  carries all styles, scripts, fonts, pictures, clips and slide sounds inline, including
+  large files. It reuses Present's inlining, while keeping live embeds as exports do.
+  Multiple website, app or design pages become sections of one HTML document, with
+  links to pages and elements rewritten to in-page links. Each section keeps its own
+  layout, colours and motion; external links retain their existing behaviour. A combined
+  app keeps viewport coverage when any screen reaches under the device's bars.
+  The export dialog has a two-way choice directly under its HTML tile, remembered
+  across openings and sessions. Until the user chooses, websites/apps default to the
+  folder and designs/slides to the single file. No additional controls are introduced.
+  Acceptance:
+  - `HTML website folders carry shared CSS and JavaScript plus page styles and assets`
+  - `single HTML exports inline fonts, pictures, large clips and slide sounds`
+  - `single HTML exports join pages with in-page links and independent page runtimes`
+  - `single HTML exports keep embeds live while Present keeps placeholders`
+  - `each page in a single HTML export plays its own motion and follows in-page links`
+  - `single HTML app links play their destination screen's arrival`
+  - `the HTML format choice uses kind defaults and exports the remembered choice: site`
+  - `the HTML format choice uses kind defaults and exports the remembered choice: app`
+  - `the HTML format choice uses kind defaults and exports the remembered choice: design`
+  - `the HTML format choice uses kind defaults and exports the remembered choice: deck`
+  (`packages/artboard/src/export/html/formats.test.ts`,
+  `packages/artboard/src/export/html/runtime.test.ts` and
+  `packages/artboard/src/components/panels/panels.test.ts`).
 - **Templates:** 3,490 templates in 31 categories, searchable from Home and inside the
   editor. Inside the editor, "Replace the whole design" never moves a document between
   editors: a deck stays a deck (Slides) and a design, website or app stays in Design.
@@ -4056,18 +4084,25 @@ round-trip through PowerPoint`.
   `{ dataUrl, pixels }` (a transparent PNG and its `ImageData`) on Apply and `null` on
   Cancel, Escape, a click outside or the editor's abort. The editor applies the result
   through its own undoable change. The dialog, its strings (21 languages, its own
-  dictionaries) and both methods load on first use. This branch wires the artboard
-  editors (Design, Slides and the others that share it); Docs, PDF and Sheets follow
-  (TODO.md).
+  dictionaries) and both methods load on first use. The artboard editors, Docs, PDF
+  and Sheets use this dialog; the former `@gladoffice/ui/cutout` and Docs-only
+  `CutoutDialog.svelte` are retired.
 - **Opening it:** Picture Tools › Remove Background (the picture toolbar and its menu)
-  and the picture's right-click menu.
+  and the picture's right-click menu in the artboard editors; the Docs Picture tab
+  and picture right-click menu; the PDF Edit-mode picture toolbar and right-click
+  menu; and the Sheets picture right-click menu. Docs replaces the captured picture
+  through its existing picture edit transaction; PDF uses its image replacement
+  command; Sheets uses its visual journal and undo stack. Cancel changes nothing.
+  Sheets saves the replacement PNG in the selected picture's drawing relationship,
+  preserving its anchor, crop, transforms and other pictures sharing the source.
 - **The dialog:** a segmented choice at the top, **One-click remove** (the default) and
   **By color**; the original picture on the left and the result on a checkerboard on the
   right; Apply and Cancel. Apply replaces the picture with the transparent PNG (one undo
   step); pictures from other sites that the browser will not let us read say so. The
   dialog works on, and Apply saves, the picture at most 2048 px on its longer side (a
   larger one is scaled down, as PowerPoint compresses pictures), so every change
-  previews at once. Its pixels are kept only while the dialog is open; a picture or a
+  previews at once. Opening it moves focus into the dialog once; closing returns focus
+  to the opener. Its pixels are kept only while the dialog is open; a picture or a
   result that arrives after it closed is dropped.
 - **One-click remove** starts by itself when the dialog opens: U²-Net small (`u2netp`,
   fp16 weights, 2.4 MB) finds the subject and everything else becomes transparent. It
@@ -4101,7 +4136,18 @@ the dialog closed is not read`, `one-click remove is the default and starts at o
 Apply hands back the cut-out`, `By color removes the corner colour without the model, and
 Cancel gives nothing`, `says so when one-click remove cannot run`;
   (`packages/artboard`) `applies the cut-out picture as one undoable change`, `a cancelled
-dialog changes nothing, and one the editor closes is aborted`; (`packages/pptx-artboard`) `a
+dialog changes nothing, and one the editor closes is aborted`;
+  (`apps/docs`) `Docs Picture tab removes the background through the shared dialog and undo restores the picture`,
+  `Docs picture right-click removes the background through the shared dialog and undo restores the picture`,
+  `Docs cancels background removal when its document closes`;
+  (`apps/pdf`) `PDF picture toolbar removes the background through the shared dialog and undo restores the picture`,
+  `PDF picture right-click removes the background through the shared dialog and undo restores the picture`,
+  `PDF picture right-click waits for release before opening the menu`,
+  `PDF cancels background removal without changing the picture`,
+  `PDF reports an unreadable picture and tells the user to select it again`;
+  (`apps/sheets`) `Sheets picture right-click removes the background and undo restores the picture`;
+  (`packages/xlsx-gateway`) `a cut-out replaces only its picture source and preserves the drawing on save`;
+  (`packages/pptx-artboard`) `a
 cut-out picture saves as its transparent PNG`; (E2E, `e2e/web/remove-background.spec.ts`, Chromium) `one-click
 remove makes the background transparent and undo restores the picture`, `remove background
 by color makes a transparent picture` (`e2e/web/slides-editing.spec.ts`).
@@ -4844,9 +4890,52 @@ PowerPoint's tints and shades` (`packages/artboard/src/utils/themeColors.test.ts
   and components. Home's Website & App card opens it on a blank 1440 × 1024 website
   (`homeCategories` in `apps/web/src/file-kind.ts`); mobile-app screens start from the
   Mobile App templates or Resize.
+- **Form controls** (Alpha, owner decision, 2026-11-02): Elements has a Form controls
+  section on websites and apps: text input, email input, number input with the browser's
+  stepper, textarea, checkbox, radio, select and button. Each is one ordinary canvas
+  element (`type: 'form'`, `control` names the kind), with position, size, rotation,
+  opacity, selection, grouping, duplication, deletion and undo like other elements.
+  The canvas draws the labelled control without accepting form input; the toolbar edits
+  its label, field name, initial value, placeholder (text, email, number, textarea),
+  checked state (checkbox, radio), step (number, positive, default 1) and options (select,
+  one value per line). Radios with the same field name form one native group. A button's
+  label is its caption and it exports as `type="button"`. No submission setup, validation
+  settings, event handlers or form JavaScript are added.
+  Controls start with a 16 px font on website and app canvases; textarea's initial value
+  is edited as multiline text.
+  - The existing font picker, font size and colour pickers style the control's text.
+    Text fields, textarea, select and button also have fill, border, border width and
+    corner radius controls. Native checkboxes and radios use the text colour as their
+    accent. Labels sit above text fields, textarea and select, and beside checkboxes and
+    radios. The element's box includes its label.
+    These are document colours, independent of the editor's light/dark chrome.
+  - `.glad` saves the settings and look. The reader requires a known control kind and
+    string label; it resets malformed optional settings and style values using the
+    same plain-colour, plain-family and finite-number rules as the other elements.
+  - HTML exports (exact and responsive, website and app) contain real `input`,
+    `textarea`, `select`/`option` and `button` elements. Every field has an associated
+    visible `label` and a unique id based on its element id; buttons are named by their
+    caption. Initial values (including multiline textarea content), selected options,
+    checked states and number steps survive. A visitor can type, step, toggle and select
+    with JavaScript disabled. Content is
+    escaped as text/attributes. Fonts and the two exported colour schemes follow the
+    existing export paths. SVG draws a static representation of the controls.
+  - Acceptance (unit, `packages/artboard/src/form/controls.test.ts` and
+    `packages/artboard/src/components/panels/form-controls.test.ts`):
+    `website Elements insert every form control with undo and redo`,
+    `app Elements insert every form control with undo and redo`,
+    `the form toolbar edits labels, initial settings and styles on the canvas`,
+    `form controls save and reopen with their settings`,
+    `exact website HTML exports labelled native controls without JavaScript`,
+    `responsive website HTML exports labelled native controls without JavaScript`,
+    `exact app HTML exports labelled native controls without JavaScript`,
+    `responsive app HTML exports labelled native controls without JavaScript`,
+    `form labels, values and options are escaped in HTML`,
+    `form controls carry their fonts and colours through export`,
+    `SVG draws form controls with their labels and initial state`.
 - **Export:**
-  - HTML as a zip, from File › Export design › HTML (one file per page for a website, one
-    app for an app). Pages with auto layout export responsive (flexbox and media queries,
+  - HTML in either format described under HTML export formats above, from File › Export
+    design › HTML. Pages with auto layout export responsive (flexbox and media queries,
     docs/spec/auto-layout.md); other pages, or every page with **Exact layout** ticked,
     export pixel-accurate (absolute layout, CSS-scaled).
   - **Website and app exports never use JavaScript for layout or scaling** (owner

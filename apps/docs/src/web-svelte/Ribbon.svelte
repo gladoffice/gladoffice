@@ -2,6 +2,7 @@
 <!-- Modified by GladOffice. -->
 <script lang="ts">
   import { onDestroy, onMount, untrack, type Snippet } from 'svelte'
+  import { openRemoveBackground } from '@gladoffice/cutout'
   import { createCommandRegistry } from '@gladoffice/docs-core/commands'
   import { translate, type TFunc, type StringKey } from '@gladoffice/docs-core/i18n/locale'
   import { isRtlUiLang } from '@gladoffice/docs-core/editor/direction'
@@ -42,7 +43,6 @@
   import PictureTab from './PictureTab.svelte'
   import ShapeFormatTab from './ShapeFormatTab.svelte'
   import CropDialog from './CropDialog.svelte'
-  import CutoutDialog from './CutoutDialog.svelte'
   import Icon from './RibbonIcon.svelte'
   import ViewIcon from './ViewIcon.svelte'
   import './ribbon.css'
@@ -97,7 +97,8 @@
   let fontStepper: ReturnType<typeof createFontStepper> | null = null
   let painterControl: ReturnType<typeof createFormatPainter> | null = null
   let pictureSession = $state.raw<ReturnType<typeof capturePictureTarget> | null>(null)
-  let pictureDialog = $state<'crop' | 'cutout' | null>(null)
+  let pictureDialog = $state<'crop' | null>(null)
+  let pictureAbort: AbortController | null = null
   // The controller's editor getter also tracks transactions, including dialog focus.
   // Ownership effects must react only to actual editor or document replacements.
   const ownerIdentity = $derived(props.editor)
@@ -252,6 +253,7 @@
     fontStepper?.step(change)
   }
   const actions: RibbonActions = {
+    removeBackground: () => openPictureDialog('cutout'),
     stepFontSize: (direction) =>
       applyFontStep((base) => stepSizeInList(base, direction, props.lang)),
     nudgeFontSize: (direction) =>
@@ -402,6 +404,8 @@
       })
   })
   function closePictureDialog() {
+    pictureAbort?.abort()
+    pictureAbort = null
     pictureSession?.dispose()
     pictureSession = null
     pictureDialog = null
@@ -412,7 +416,7 @@
     closePictureDialog()
   }
   $effect(() => {
-    if (!canEdit) untrack(() => pictureSession?.dispose())
+    if (!canEdit) untrack(closePictureDialog)
   })
   function capturePicture() {
     closePictureDialog()
@@ -427,7 +431,24 @@
   }
   function openPictureDialog(kind: 'crop' | 'cutout') {
     const session = capturePicture()
-    if (session.canApply() && session.dataUrl) pictureDialog = kind
+    if (!session.canApply() || !session.dataUrl) return
+    if (kind === 'crop') {
+      pictureDialog = kind
+      return
+    }
+    const closed = new AbortController()
+    pictureAbort = closed
+    void openRemoveBackground({
+      src: session.dataUrl,
+      lang: () => props.lang,
+      signal: closed.signal,
+    })
+      .then(async (result) => {
+        if (closed.signal.aborted) return
+        if (result) await session.apply(result.dataUrl)
+        if (pictureSession === session) cancelPictureDialog()
+      })
+      .catch(report)
   }
   async function applyPicture(dataUrl: string) {
     const session = pictureSession
@@ -763,8 +784,7 @@
   </div>
 </div>
 {#if pictureDialog && pictureSession?.dataUrl}
-  {@const PictureDialog = pictureDialog === 'crop' ? CropDialog : CutoutDialog}
-  <PictureDialog
+  <CropDialog
     dataUrl={pictureSession.dataUrl}
     lang={props.lang}
     {canEdit}

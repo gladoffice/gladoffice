@@ -2,6 +2,22 @@
 import type { MessageKey } from '../en'
 
 export default {
+  // ── website and app form controls
+  'Form controls': 'Formularsteuerelemente',
+  'Form control': 'Formularsteuerelement',
+  'Text input': 'Textfeld',
+  'Number input': 'Zahlenfeld',
+  Textarea: 'Mehrzeiliges Textfeld',
+  Checkbox: 'Kontrollkästchen',
+  Radio: 'Optionsfeld',
+  Select: 'Auswahlliste',
+  Label: 'Beschriftung',
+  'Field name': 'Feldname',
+  'Initial value': 'Anfangswert',
+  Placeholder: 'Platzhalter',
+  Checked: 'Ausgewählt',
+  Step: 'Schrittweite',
+  'Options (one per line)': 'Optionen (eine pro Zeile)',
   'Copy prompt': 'Prompt kopieren',
   // ── animation
   none: 'keine',
@@ -299,6 +315,8 @@ export default {
   'Space + drag / two fingers': 'Leertaste + Ziehen / zwei Finger',
   'Animate…': 'Animieren…',
   HTML: 'HTML',
+  'Website folder (.zip)': 'Website-Ordner (.zip)',
+  'Single HTML file': 'Einzelne HTML-Datei',
   SVG: 'SVG',
   'Web page': 'Webseite',
   'Editable vector': 'Bearbeitbare Vektorgrafik',

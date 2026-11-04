@@ -21,8 +21,10 @@ export default {
   favouriteRemove: '{name} aus Favoriten entfernen',
   favouritesTitle: 'Ihre Lieblingsstile',
   favouritesDescription: 'Die visuellen Stile, die Sie in diesem Browser als Favoriten speichern.',
-  favouritesEmpty: 'Noch keine Favoriten. Markieren Sie einen Stil mit einem Stern, um ihn hier zu behalten.',
-  favouritesNoScript: 'Ihre Favoriten werden in diesem Browser gespeichert. Um sie anzuzeigen, wird JavaScript benötigt.',
+  favouritesEmpty:
+    'Noch keine Favoriten. Markieren Sie einen Stil mit einem Stern, um ihn hier zu behalten.',
+  favouritesNoScript:
+    'Ihre Favoriten werden in diesem Browser gespeichert. Um sie anzuzeigen, wird JavaScript benötigt.',
   alsoCalled: 'Auch bekannt als',
   family: 'Stilfamilie',
   era: 'Epoche',
@@ -98,6 +100,7 @@ export default {
   promptKindPoster: 'Poster',
   promptKindDoc: 'Dokument',
   promptKindSocial: 'Social-Media-Beitrag',
+  promptKindPicture: 'Bild',
   promptKindCard: 'Karte',
   promptExamples: 'Beispiellinks zur Analyse durch die KI einfügen',
   promptFonts: 'Schriften',

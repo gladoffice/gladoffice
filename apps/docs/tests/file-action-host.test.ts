@@ -1,9 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 import { afterEach, expect, it, vi } from 'vitest'
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { flushSync, mount, tick, unmount } from 'svelte'
 import { Editor } from '@tiptap/core'
 import { buildBlankDocx, parseDocx } from '@gladoffice/docx-engine'
 import type { DocsHost } from '../src/web/host'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
+import { blocksToPmDoc } from '@gladoffice/docs-core/editor/convert'
 import { setModuleLang } from '@gladoffice/docs-core/i18n/locale'
 import {
   exportHtml,
@@ -11,6 +15,15 @@ import {
   noteDocumentSwapped,
   type FileActionContext,
 } from '../src/renderer/file-actions'
+import { toBase64 } from '@gladoffice/platform/base64'
+import DocumentMenu from '../src/web-svelte/DocumentMenu.svelte'
+import { createDocumentCommands } from '../src/renderer/document-commands'
+
+const fontBytes = new Uint8Array(
+  readFileSync(resolve('../../packages/fonts/hosted/quattrocento/51408a14450566cb.woff2')),
+)
+const picture =
+  'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLbtAAAAABJRU5ErkJggg=='
 
 vi.mock('react', () => {
   throw new Error('File actions must load without React')
@@ -33,6 +46,7 @@ afterEach(() => {
   for (const editor of editors.splice(0)) editor.destroy()
   vi.restoreAllMocks()
   document.body.replaceChildren()
+  document.head.querySelectorAll('[data-html-fixture]').forEach((el) => el.remove())
 })
 
 async function exportContext(text = 'Exported content') {
@@ -72,6 +86,184 @@ it('Docs HTML export uses the injected host and preserves document content', asy
   expect(html).not.toContain('contenteditable')
   expect(second.host.exportFile).not.toHaveBeenCalled()
   expect(first.setStatus).toHaveBeenLastCalledWith(expect.stringContaining('Report.html'))
+})
+
+function addResources(
+  context: Awaited<ReturnType<typeof exportContext>>,
+  fontSource = `data:font/woff2;base64,${toBase64(fontBytes)}`,
+) {
+  const style = document.head.appendChild(document.createElement('style'))
+  style.dataset.htmlFixture = ''
+  style.textContent = `@font-face{font-family:Quattrocento;src:url("${fontSource}");font-weight:400}`
+  // jsdom drops the src descriptor from its CSSOM; preserve the browser's rule text.
+  Object.defineProperty(style.sheet!.cssRules[0]!, 'cssText', { value: style.textContent })
+  context.editor.view.dom.style.fontFamily = 'Quattrocento'
+  context.editor.commands.setContent({
+    type: 'doc',
+    content: [
+      {
+        type: 'docParagraph',
+        content: [
+          {
+            type: 'text',
+            text: 'Exported content',
+            marks: [{ type: 'docTextStyle', attrs: { font: 'Quattrocento' } }],
+          },
+          { type: 'docInlineImage', attrs: { dataUrl: picture, widthPx: 1, heightPx: 1 } },
+        ],
+      },
+    ],
+  })
+}
+
+async function exportFromMenu(
+  context: Awaited<ReturnType<typeof exportContext>>,
+  format: 'single' | 'folder',
+) {
+  let saving: Promise<boolean> | undefined
+  const target = document.body.appendChild(document.createElement('div'))
+  const menu = mount(DocumentMenu, {
+    target,
+    props: {
+      commands: createDocumentCommands({
+        hasDocument: () => true,
+        print() {},
+        exportHtml: (chosen) => (saving = exportHtml(context, undefined, chosen)),
+        preferences() {},
+        shortcuts() {},
+        zoom() {},
+        canIndent: () => false,
+        hangingIndent() {},
+      }),
+      lang: 'en',
+      canSave: true,
+      onOpen() {},
+      onSave() {},
+      onSaveAs() {},
+      onError(error: unknown) {
+        throw error
+      },
+    },
+  })
+  try {
+    flushSync()
+    target.querySelector<HTMLButtonElement>('.gladoffice-file-menu-trigger')!.click()
+    await tick()
+    const pick = (label: string) =>
+      [...target.querySelectorAll<HTMLButtonElement>('[role="menuitem"]')]
+        .find((item) => item.textContent?.trim() === label)!
+        .click()
+    pick('Export')
+    await tick()
+    pick(format === 'folder' ? 'HTML (website folder .zip)' : 'HTML (single file)')
+    expect(saving).toBeDefined()
+    expect(await saving, JSON.stringify(context.setStatus.mock.calls)).toBe(true)
+    expect(context.host.exportFile).toHaveBeenCalledOnce()
+  } finally {
+    await unmount(menu)
+    target.remove()
+  }
+}
+
+it('Docs HTML website folder exports real document content, styles, fonts and pictures', async () => {
+  const context = await exportContext()
+  addResources(context)
+  await exportFromMenu(context, 'folder')
+  const file = context.host.exportFile.mock.calls[0]![0]
+  expect(file).toMatchObject({ name: 'Report-html.zip', mimeType: 'application/zip' })
+  const { default: JSZip } = await import('jszip')
+  const zip = await JSZip.loadAsync(file.bytes)
+  for (const path of ['index.html', 'css/site.css', 'css/index.css', 'js/site.js', 'tokens.css'])
+    expect(zip.file(path), path).not.toBeNull()
+  const html = new DOMParser().parseFromString(
+    await zip.file('index.html')!.async('string'),
+    'text/html',
+  )
+  expect(html.body.textContent).toContain('Exported content')
+  expect(html.querySelector('style')).toBeNull()
+  expect(html.querySelector('img')!.getAttribute('src')).toMatch(/^assets\//)
+  const fonts = Object.keys(zip.files).filter((path) => path.endsWith('.woff2'))
+  expect(fonts).toHaveLength(1)
+  expect(await zip.file(fonts[0]!)!.async('uint8array')).toEqual(fontBytes)
+  const css = await zip.file('css/site.css')!.async('string')
+  expect(css).toContain('../fonts/')
+  expect(await zip.file(html.querySelector('img')!.getAttribute('src')!)!.async('base64')).toBe(
+    picture.split(',')[1],
+  )
+})
+
+it('Docs single HTML embeds local pictures and used web fonts', async () => {
+  const context = await exportContext()
+  addResources(context)
+  await exportFromMenu(context, 'single')
+  const html = exportedText(context.host)
+  expect(html.includes(`data:font/woff2;base64,${toBase64(fontBytes)}`)).toBe(true)
+  expect(html).toContain(picture)
+  expect(context.host.exportFile.mock.calls[0]![0].name).toBe('Report.html')
+})
+
+it('Docs HTML export reports a font that could not be embedded and offers a retry', async () => {
+  const context = await exportContext()
+  addResources(context, `${location.origin}/document-font.woff2`)
+  const fetcher = vi
+    .spyOn(globalThis, 'fetch')
+    .mockResolvedValue(new Response(null, { status: 503 }))
+  expect(await exportHtml(context)).toBe(false)
+  expect(context.host.exportFile).not.toHaveBeenCalled()
+  expect(context.setStatus).toHaveBeenLastCalledWith(expect.stringContaining('then export again'))
+  fetcher.mockImplementation(
+    async () => new Response(fontBytes, { headers: { 'content-type': 'font/woff2' } }),
+  )
+  expect(await exportHtml(context)).toBe(true)
+  expect(exportedText(context.host)).not.toContain('/document-font.woff2')
+})
+
+it('Docs HTML resource preparation cancels after source replacement', async () => {
+  const context = await exportContext()
+  context.editor.commands.insertContent({
+    type: 'docInlineImage',
+    attrs: { dataUrl: `${location.origin}/local-picture.png`, widthPx: 1, heightPx: 1 },
+  })
+  let release!: (response: Response) => void
+  const fetching = new Promise<Response>((resolve) => {
+    release = resolve
+  })
+  const fetcher = vi.spyOn(globalThis, 'fetch').mockImplementation(() => fetching)
+  const pending = exportHtml(context, undefined, 'folder')
+  await vi.waitFor(() =>
+    expect(fetcher, JSON.stringify(context.setStatus.mock.calls)).toHaveBeenCalled(),
+  )
+  noteDocumentSwapped(context.editor)
+  release(
+    new Response(
+      Uint8Array.from(atob(picture.split(',')[1]!), (char) => char.charCodeAt(0)),
+      { headers: { 'content-type': 'image/png' } },
+    ),
+  )
+  expect(await pending).toBe(false)
+  expect(context.host.exportFile).not.toHaveBeenCalled()
+})
+
+it('Docs exports a real DOCX fixture in both HTML formats', async () => {
+  const context = await exportContext()
+  const bytes = new Uint8Array(
+    readFileSync(resolve('tests/pagination-corpus/docx/17-single-page.docx')),
+  )
+  context.doc.parsed = await parseDocx(bytes)
+  context.editor.commands.setContent(blocksToPmDoc(context.doc.parsed.blocks) as never)
+  const text = context.editor.state.doc.textContent
+  expect(text.length).toBeGreaterThan(10)
+  for (const format of ['single', 'folder'] as const) {
+    expect(await exportHtml(context, undefined, format)).toBe(true)
+    const file = context.host.exportFile.mock.calls.at(-1)![0]
+    let html: string
+    if (format === 'single') html = new TextDecoder().decode(file.bytes)
+    else {
+      const { default: JSZip } = await import('jszip')
+      html = await (await JSZip.loadAsync(file.bytes)).file('index.html')!.async('string')
+    }
+    expect(new DOMParser().parseFromString(html, 'text/html').body.textContent).toContain(text)
+  }
 })
 
 it('Docs HTML export declares the language of a Chinese, an Arabic and an English document', async () => {

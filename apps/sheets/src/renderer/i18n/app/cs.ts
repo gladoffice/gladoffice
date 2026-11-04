@@ -3,6 +3,7 @@
 import type { zh } from './zh'
 
 export const cs = {
+  appRemoveBackground: 'Odstranit pozadí',
   appDelimitedSaveTitle: 'Uložit jako {format}?',
   appDelimitedSaveBody:
     '{format} zachová pouze hodnoty aktuálního listu. Výsledky vzorců se zachovají jako hodnoty; vzorce, formátování, další funkce a ostatní listy budou ztraceny. Uložte jako .xlsx, chcete-li zachovat funkce sešitu.',

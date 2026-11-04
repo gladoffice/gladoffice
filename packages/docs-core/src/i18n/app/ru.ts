@@ -81,10 +81,15 @@ export const ru = {
   appPgNumHintBlank:
     'Оставьте поле «Начать с» пустым, чтобы продолжить нумерацию предыдущего раздела',
   appPgNumAppliesTo: '; применяется к разделу {n}',
+  appExport: 'Экспорт',
   appExportingPdf: 'Экспорт PDF…',
   appExportingHtml: 'Экспорт HTML…',
   appExportPdf: 'Экспорт в PDF',
   appExportHtml: 'Экспорт в HTML…',
+  appExportHtmlSingle: 'HTML (один файл)',
+  appExportHtmlFolder: 'HTML (папка сайта .zip)',
+  appExportHtmlFontUnavailable:
+    'Не удалось встроить один из шрифтов документа. Дождитесь загрузки шрифтов и повторите экспорт.',
   appExportPdfFailed: 'Не удалось экспортировать PDF: {error}',
   appExportHtmlFailed: 'Не удалось экспортировать HTML: {error}',
   appPrintTitle: 'Печать',

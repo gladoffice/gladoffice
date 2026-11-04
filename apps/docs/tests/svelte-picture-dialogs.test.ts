@@ -4,7 +4,6 @@ import { flushSync, mount, unmount, type Component } from 'svelte'
 import { LANGS } from '@gladoffice/i18n'
 import { translate } from '@gladoffice/docs-core/i18n/locale'
 import Crop from '../src/web-svelte/CropDialog.svelte'
-import Cutout from '../src/web-svelte/CutoutDialog.svelte'
 import { createComponentProps } from '@gladoffice/ui/svelte/component-props'
 import {
   moveCrop,
@@ -195,46 +194,33 @@ it('Svelte Crop applies Enter inside its preview', () => {
   key(host.querySelector('[data-crop-handle="move"]')!, 'Enter')
   expect(props.onApply).toHaveBeenCalledOnce()
 })
-it.each([Crop, Cutout])(
-  'Svelte picture dialogs translate live across all 21 languages',
-  (component) => {
-    const { host, props } = render(component)
-    loaded()
-    const cancel = host.querySelector<HTMLButtonElement>('.modal-actions button')!
-    cancel.focus()
-    if (component === Crop) drag(host, 'nw', 20, 20)
-    else
-      flushSync(() => {
-        const slider = host.querySelector('input')!
-        slider.value = '43'
-        slider.dispatchEvent(new Event('input', { bubbles: true }))
-      })
-    const focus = document.activeElement
-    const cropStyle = host.querySelector('[data-crop-handle="move"]')?.getAttribute('style')
-    for (const code of LANGS) {
-      flushSync(() => {
-        props.lang = code
-      })
-      expect(host.querySelector('[role="dialog"]')!.getAttribute('aria-label')).toBe(
-        translate(code, component === Crop ? 'ribbonCrop' : 'ribbonRemoveBg'),
-      )
-      expect(host.querySelector('.primary')!.textContent).toBe(translate(code, 'ribbonApply'))
-      expect(document.activeElement).toBe(focus)
-      if (component === Crop)
-        expect(host.querySelector('[data-crop-handle="move"]')?.getAttribute('style')).toBe(
-          cropStyle,
-        )
-      else expect(host.querySelector('input')!.value).toBe('43')
-      expect(host.querySelector('.modal-actions button')!.textContent).toBe(
-        translate(code, 'ribbonCancel'),
-      )
-    }
-  },
-)
+it.each([Crop])('Svelte picture dialogs translate live across all 21 languages', (component) => {
+  const { host, props } = render(component)
+  loaded()
+  const cancel = host.querySelector<HTMLButtonElement>('.modal-actions button')!
+  cancel.focus()
+  drag(host, 'nw', 20, 20)
+  const focus = document.activeElement
+  const cropStyle = host.querySelector('[data-crop-handle="move"]')?.getAttribute('style')
+  for (const code of LANGS) {
+    flushSync(() => {
+      props.lang = code
+    })
+    expect(host.querySelector('[role="dialog"]')!.getAttribute('aria-label')).toBe(
+      translate(code, 'ribbonCrop'),
+    )
+    expect(host.querySelector('.primary')!.textContent).toBe(translate(code, 'ribbonApply'))
+    expect(document.activeElement).toBe(focus)
+    expect(host.querySelector('[data-crop-handle="move"]')?.getAttribute('style')).toBe(cropStyle)
+    expect(host.querySelector('.modal-actions button')!.textContent).toBe(
+      translate(code, 'ribbonCancel'),
+    )
+  }
+})
 it.each(['source', 'document', 'permission', 'target'] as const)(
   'Svelte picture dialogs reject stale sources, documents and permissions (%s)',
   async (reason) => {
-    for (const component of [Crop, Cutout]) {
+    for (const component of [Crop]) {
       vi.useFakeTimers()
       const { host, props, dispose } = render(component, {
         documentKey: 'first',
@@ -256,69 +242,7 @@ it.each(['source', 'document', 'permission', 'target'] as const)(
     }
   },
 )
-it('Svelte Cutout previews and applies the same border colors at full resolution', async () => {
-  vi.useFakeTimers()
-  const { host, props } = render(Cutout)
-  loaded(1040, 800)
-  const preview = host.querySelector('canvas')!
-  expect([preview.width, preview.height]).toEqual([520, 400])
-  const rendered = put.mock.calls[0][0]
-  expect(rendered.data[3]).toBe(0)
-  expect(rendered.data[(200 * 520 + 260) * 4 + 3]).toBe(255)
-  const slider = host.querySelector('input')!
-  flushSync(() => {
-    slider.value = '100'
-    slider.dispatchEvent(new Event('input', { bubbles: true }))
-  })
-  await vi.advanceTimersByTimeAsync(20)
-  expect(
-    put.mock.calls.at(-1)![0].data.every((v: number, i: number) => i % 4 !== 3 || v === 0),
-  ).toBe(true)
-  click(host)
-  expect(host.querySelector('.primary')!.textContent).toBe(translate('en', 'ribbonProcessing'))
-  await vi.advanceTimersByTimeAsync(30)
-  expect(put.mock.calls.at(-1)![0]).toMatchObject({ width: 1040, height: 800 })
-  expect(props.onApply).toHaveBeenCalledExactlyOnceWith('data:image/png;base64,processed')
-})
-it.each(['cancel', 'escape', 'unmount', 'stale'] as const)(
-  'Svelte Cutout cancels deferred processing and preview frames (%s)',
-  async (reason) => {
-    vi.useFakeTimers()
-    const { host, props, dispose } = render(Cutout)
-    loaded()
-    const slider = host.querySelector('input')!
-    flushSync(() => {
-      slider.value = '80'
-      slider.dispatchEvent(new Event('input', { bubbles: true }))
-    })
-    click(host)
-    const paints = put.mock.calls.length
-    if (reason === 'cancel') click(host, '.modal-actions button')
-    if (reason === 'escape') key(host.querySelector('.modal-actions button')!, 'Escape')
-    if (reason === 'unmount') await dispose()
-    if (reason === 'stale')
-      flushSync(() => {
-        props.documentKey = 'changed'
-      })
-    await vi.runAllTimersAsync()
-    expect(props.onApply).not.toHaveBeenCalled()
-    expect(put).toHaveBeenCalledTimes(paints)
-  },
-)
-it('Svelte Cutout leaves Processing when its apply cannot run', async () => {
-  vi.useFakeTimers()
-  let allowed = true
-  const { host, props } = render(Cutout, { canApply: () => allowed })
-  loaded()
-  click(host)
-  expect(host.querySelector('.primary')!.textContent).toBe(translate('en', 'ribbonProcessing'))
-  allowed = false
-  await vi.advanceTimersByTimeAsync(30)
-  flushSync()
-  expect(props.onApply).not.toHaveBeenCalled()
-  expect(host.querySelector('.primary')!.textContent).toBe(translate('en', 'ribbonApply'))
-})
-it.each([Crop, Cutout])(
+it.each([Crop])(
   'Svelte picture dialogs show load and processing errors without applying',
   async (component) => {
     const first = render(component)
@@ -341,7 +265,7 @@ it.each([Crop, Cutout])(
   },
 )
 it('Svelte picture dialogs ignore late image loads after cancellation and disposal', async () => {
-  for (const component of [Crop, Cutout]) {
+  for (const component of [Crop]) {
     const { host, props, dispose } = render(component)
     const lateLoad = images.at(-1)!.onload!
     click(host, '.modal-actions button')
@@ -352,7 +276,7 @@ it('Svelte picture dialogs ignore late image loads after cancellation and dispos
   }
 })
 
-it.each([Crop, Cutout])(
+it.each([Crop])(
   'Svelte picture dialogs can cancel while the host decodes replacement bytes',
   async (component) => {
     vi.useFakeTimers()
@@ -375,7 +299,7 @@ it.each([Crop, Cutout])(
   },
 )
 
-it.each([Crop, Cutout])(
+it.each([Crop])(
   'Svelte picture dialogs handle zero-size images and unavailable canvas contexts',
   async (component) => {
     const first = render(component)
@@ -384,10 +308,9 @@ it.each([Crop, Cutout])(
     expect(first.host.querySelector<HTMLButtonElement>('.primary')!.disabled).toBe(true)
     await first.dispose()
     const second = render(component)
-    if (component === Crop) loaded()
+    loaded()
     vi.mocked(HTMLCanvasElement.prototype.getContext).mockReturnValue(null)
-    if (component === Cutout) loaded()
-    else click(second.host)
+    click(second.host)
     expect(second.host.textContent).toContain(translate('en', 'ribbonImageProcessFail'))
     expect(second.props.onApply).not.toHaveBeenCalled()
   },
@@ -409,29 +332,4 @@ it('crop geometry moves each of the eight handles independently', () => {
     const rect = moveCrop(start, handle as CropHandle, 10, 20, { w: 100, h: 100 })
     Object.values(rect).forEach((value, index) => expect(value).toBeCloseTo(coordinates[index]))
   }
-})
-
-it('Svelte Cutout samples the full-resolution border when preview pixels differ', async () => {
-  vi.useFakeTimers()
-  vi.mocked(HTMLCanvasElement.prototype.getContext).mockImplementation(
-    () =>
-      ({
-        drawImage: draw,
-        getImageData: (_x: number, _y: number, w: number, h: number) => {
-          const image = pixels(w, h)
-          if (w === 520) for (let i = 0; i < image.data.length; i += 4) image.data.set([0, 0, 0], i)
-          return image
-        },
-        putImageData: put,
-      }) as unknown as CanvasRenderingContext2D,
-  )
-  const { host, props } = render(Cutout)
-  loaded(1040, 800)
-  expect(put.mock.calls[0][0].data[3]).toBe(255)
-  click(host)
-  await vi.advanceTimersByTimeAsync(30)
-  const applied = put.mock.calls.at(-1)![0]
-  expect(applied.data[3]).toBe(0)
-  expect(applied.data[(400 * 1040 + 520) * 4 + 3]).toBe(255)
-  expect(props.onApply).toHaveBeenCalledOnce()
 })

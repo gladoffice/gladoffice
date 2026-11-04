@@ -2,6 +2,22 @@
 import type { MessageKey } from '../en'
 
 export default {
+  // ── website and app form controls
+  'Form controls': 'Kawalan borang',
+  'Form control': 'Kawalan borang',
+  'Text input': 'Medan teks',
+  'Number input': 'Medan nombor',
+  Textarea: 'Kawasan teks',
+  Checkbox: 'Kotak semak',
+  Radio: 'Butang radio',
+  Select: 'Senarai juntai bawah',
+  Label: 'Label',
+  'Field name': 'Nama medan',
+  'Initial value': 'Nilai awal',
+  Placeholder: 'Teks pemegang tempat',
+  Checked: 'Ditandakan',
+  Step: 'Saiz langkah',
+  'Options (one per line)': 'Pilihan (satu setiap baris)',
   'Copy prompt': 'Salin gesaan',
   // ── animation
   none: 'tiada',
@@ -299,6 +315,8 @@ export default {
   'Space + drag / two fingers': 'Space + seret / dua jari',
   'Animate…': 'Animasikan…',
   HTML: 'HTML',
+  'Website folder (.zip)': 'Folder tapak web (.zip)',
+  'Single HTML file': 'Fail HTML tunggal',
   SVG: 'SVG',
   'Web page': 'Halaman web',
   'Editable vector': 'Vektor boleh edit',

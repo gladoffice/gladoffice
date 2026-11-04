@@ -48,6 +48,7 @@ export const SOURCES = [
   'packages/docs-core/src/i18n/editor/zh.ts',
   'packages/docs-core/src/i18n/ribbon/zh.ts',
   'packages/docs-core/src/i18n/table/zh.ts',
+  'packages/stylepick/src/prompt/strings-zh.ts',
 ]
 
 export const README = ['docs/i18n/README.zh-CN.md', 'docs/i18n/README.zh-TW.md']
@@ -436,7 +437,7 @@ export function convertMarkdown(source, from) {
   return toTraditional(source).replace(header, `$1<!-- ${notice(from)} -->\n`)
 }
 
-const targetOf = (source) => source.replace(/\/zh\.(ts|json)$/, '/zh-TW.$1')
+const targetOf = (source) => source.replace(/zh\.(ts|json)$/, 'zh-TW.$1')
 
 /** [target path, generated text] for every generated file */
 export function generated() {

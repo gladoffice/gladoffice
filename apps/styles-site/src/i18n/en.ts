@@ -22,7 +22,8 @@ export default {
   favouritesTitle: 'Your favourite styles',
   favouritesDescription: 'The visual styles you keep as favourites in this browser.',
   favouritesEmpty: 'No favourites yet. Star a style to keep it here.',
-  favouritesNoScript: 'Your favourites are kept in this browser, and showing them needs JavaScript.',
+  favouritesNoScript:
+    'Your favourites are kept in this browser, and showing them needs JavaScript.',
   alsoCalled: 'Also called',
   family: 'Family',
   era: 'Era',
@@ -103,6 +104,7 @@ export default {
   promptKindPoster: 'Poster',
   promptKindDoc: 'Document',
   promptKindSocial: 'Social media post',
+  promptKindPicture: 'Picture',
   promptKindCard: 'Card',
   promptExamples: 'Include example links for the AI to study',
   promptFonts: 'Fonts',
@@ -203,7 +205,7 @@ export default {
   termDongzhi: 'Winter Solstice',
   templateCardPreview: '{name}, {category}: preview this template in GladOffice',
   openGladOffice: 'Open GladOffice',
-  // the main site's top bar links, for languages without the app's static pages (pt, it)
+  // the main site's top bar links, for languages without the app's static pages (including pt and it)
   navAbout: 'About',
   navPrivacy: 'Privacy',
   navStyles: 'Styles',

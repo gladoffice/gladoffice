@@ -28,16 +28,10 @@ import {
 } from './share.mjs'
 import { calendarData, movableDays, themeSheet, todayHead } from './today.mjs'
 import { calendarPath, pagePath, site } from './urls'
-import {
-  SITE_LANGS,
-  type Hero,
-  type SiteData,
-  type SiteLang,
-  type Style,
-  type TemplateCard,
-} from './types'
+import { SITE_LANGS, type Hero, type SiteData, type SiteLang, type Style } from './types'
 
 export { SITE_LANGS, type SiteLang, type Style }
+export { templateName } from './template-groups'
 export type { Design } from './types'
 
 const data = JSON.parse(
@@ -56,6 +50,17 @@ const LANG_NAMES: Record<SiteLang, string> = {
   ko: '한국어',
   pt: 'Português',
   it: 'Italiano',
+  ru: 'Русский',
+  ar: 'العربية',
+  hi: 'हिन्दी',
+  id: 'Bahasa Indonesia',
+  vi: 'Tiếng Việt',
+  th: 'ไทย',
+  nl: 'Nederlands',
+  pl: 'Polski',
+  cs: 'Čeština',
+  ms: 'Bahasa Melayu',
+  he: 'עברית',
 }
 
 /** a language's name in its own language and script: the site's own, else the platform's */
@@ -174,8 +179,6 @@ export const STYLE_BY_ID = new Map(STYLES.map((s) => [s.id, s]))
 export const familyName = (id: string, lang: SiteLang) =>
   FAMILIES.find((f) => f.id === id)?.name[lang] ?? id
 export const categoryLabel = (id: string, lang: SiteLang) => data.categoryLabels[lang][id] ?? id
-/** a template's name in `lang`, else its own */
-export const templateName = (t: TemplateCard, lang: SiteLang) => t.names[lang] ?? t.name
 
 export const fontSlug = (family: string) => data.fonts[family]?.slug
 export const fontStack = (family: string) =>

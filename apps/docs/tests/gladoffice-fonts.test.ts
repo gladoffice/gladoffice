@@ -170,6 +170,11 @@ it('a document naming GladOffice fonts loads them on open and leaves them out of
     `<w:r><w:rPr><w:rFonts w:ascii="${font}" w:hAnsi="${font}"/></w:rPr><w:t>${text}</w:t></w:r>`
   const bytes = await buildDocx({
     bodyXml: `<w:p>${run('Lato', 'GladOffice')}${run('Garamond', 'Device')}${run('Montserrat', 'Calibrated')}</w:p>`,
+    // Keep the fixture's defaults among the fonts named by its runs.
+    stylesXml:
+      '<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">' +
+      '<w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Garamond" w:hAnsi="Garamond" w:eastAsia="Garamond" w:cs="Garamond"/></w:rPr></w:rPrDefault></w:docDefaults>' +
+      '<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style></w:styles>',
   })
   const setStatus = vi.fn()
   const known: Partial<FileActionContext> = {
@@ -187,8 +192,9 @@ it('a document naming GladOffice fonts loads them on open and leaves them out of
   expect(ensured).toContain('Lato')
   expect(ensured).not.toContain('Montserrat')
   // the calibrated Montserrat is still substituted; the GladOffice Lato is not missing
+  // absent run defaults add Aptos and DengXian; the notice lists only the first three
   expect(setStatus).toHaveBeenLastCalledWith(
-    translate('en', 'appFontsMissing', { names: 'Garamond, Montserrat' }),
+    translate('en', 'appFontsMissing', { names: 'Garamond, Montserrat, Aptos…' }),
   )
   const status = setStatus.mock.calls.at(-1)![0] as string
   expect(status).not.toContain('Lato')

@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 /** The fixed text of style prompts (docs/spec/stylepick.md 8.1). Other languages: Sol, reviewed. */
-import type { PromptKind, PromptStrings } from './style-prompt'
+import type { PageKind, PromptStrings } from './style-prompt'
 
-const KIND_EN: Record<PromptKind, string> = {
+const KIND_EN: Record<PageKind, string> = {
   deck: 'slide deck',
   poster: 'poster',
   site: 'website',
@@ -24,6 +24,20 @@ export const PROMPT_EN: PromptStrings = {
   pictures: 'Pictures',
   avoid: 'Avoid',
   accentOnly: 'As a light touch',
+  picture: {
+    lead: '{name} style',
+    palette: 'Palette',
+    roles: {
+      ground: 'ground',
+      text: 'foreground marks',
+      primary: 'main colour',
+      accent: 'accent',
+      accent2: 'smallest colour touches',
+    },
+    aspect: 'Aspect ratio: 3:2 (change as needed)',
+    avoid: 'Avoid',
+    exclusions: 'text or lettering, logos, watermarks, real brands, real people',
+  },
   forKind: (name, kind) => `Make a ${KIND_EN[kind]} template in the ${name} style.`,
   forUser: (name) => `Design in the ${name} style.`,
   forAi: (name) => `Style: ${name}. Make the design in this style.`,

@@ -466,6 +466,71 @@ describe('design panels', () => {
     expect(alert()).toBeNull()
   })
 
+  it.each(['site', 'app', 'design', 'deck'] as const)(
+    'the HTML format choice uses kind defaults and exports the remembered choice: %s',
+    async (kind) => {
+      exportFile = vi.fn(async () => false)
+      await open({ blank: { width: 800, height: 600, kind } })
+      editor.loadDoc({ ...createDocument({ width: 800, height: 600 }), kind })
+      editor.addElements([createText({ text: 'A complete exported page', fontFamily: 'Arial' })])
+      ui.dialog = 'export'
+      flushSync()
+      const dialog = () => document.body.querySelector('[role="dialog"]')!
+      const pick = (label: string) =>
+        [...dialog().querySelectorAll<HTMLButtonElement>('button')].find(
+          (b) => b.title === label || b.textContent?.trim() === label,
+        )!
+      pick('Export as HTML').click()
+      flushSync()
+      const folder = kind === 'site' || kind === 'app'
+      await vi.waitFor(() =>
+        expect(
+          pick(folder ? 'Website folder (.zip)' : 'Single HTML file').getAttribute('aria-pressed'),
+        ).toBe('true'),
+      )
+      pick('Export').click()
+      await vi.waitFor(() => expect(exportFile).toHaveBeenCalledTimes(1))
+      expect(exportFile.mock.calls[0]![0]).toMatchObject({
+        name: expect.stringMatching(folder ? /\.zip$/ : /\.html$/),
+        mimeType: folder ? 'application/zip' : 'text/html',
+      })
+      const first = exportFile.mock.calls[0]![0] as { bytes: Uint8Array }
+      const html = folder
+        ? new TextDecoder().decode(
+            (await import('fflate')).unzipSync(first.bytes)[
+              kind === 'app' ? 'screen-1-page-1.html' : 'index.html'
+            ]!,
+          )
+        : new TextDecoder().decode(first.bytes)
+      expect(html).toContain('A complete exported page')
+      await tick()
+      pick(folder ? 'Single HTML file' : 'Website folder (.zip)').click()
+      flushSync()
+      await vi.waitFor(() =>
+        expect(stored.get('gladoffice-html-format')).toBe(folder ? 'single' : 'folder'),
+      )
+      dispose?.()
+      dispose = undefined
+      document.body.replaceChildren()
+      await open({ blank: { width: 800, height: 600, kind } })
+      ui.dialog = 'export'
+      flushSync()
+      pick('Export as HTML').click()
+      flushSync()
+      await vi.waitFor(() =>
+        expect(
+          pick(folder ? 'Single HTML file' : 'Website folder (.zip)').getAttribute('aria-pressed'),
+        ).toBe('true'),
+      )
+      pick('Export').click()
+      await vi.waitFor(() => expect(exportFile).toHaveBeenCalledTimes(2))
+      expect(exportFile.mock.calls[1]![0]).toMatchObject({
+        name: expect.stringMatching(folder ? /\.html$/ : /\.zip$/),
+        mimeType: folder ? 'text/html' : 'application/zip',
+      })
+    },
+  )
+
   it('the pages of one picture export share their fonts', async () => {
     exportFile = vi.fn(async () => true)
     rasterized.on = true

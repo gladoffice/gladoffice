@@ -5,7 +5,7 @@
  * the cascade itself is exercised on the real app).
  */
 import { describe, expect, it } from 'vitest'
-import { buildStandaloneHtml, resolveContent } from '../src/renderer/html-export'
+import { buildStandaloneHtml, htmlExportFiles, resolveContent } from '../src/renderer/html-export'
 
 function mount(html: string): HTMLElement {
   const root = document.createElement('div')
@@ -16,6 +16,26 @@ function mount(html: string): HTMLElement {
 }
 
 describe('buildStandaloneHtml', () => {
+  it('Docs HTML formats carry CSS and SVG picture resources', async () => {
+    const image =
+      'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLbtAAAAABJRU5ErkJggg=='
+    const root = mount(
+      `<p style="background-image:url('${image}')">Picture ground</p><svg xmlns="http://www.w3.org/2000/svg"><image href="${image}" width="1" height="1"/></svg>`,
+    )
+    for (const format of ['single', 'folder'] as const) {
+      const files = await htmlExportFiles(
+        buildStandaloneHtml(root, { title: 'Pictures' }),
+        '',
+        format,
+      )
+      const html = files.get('index.html') as string
+      const output = new DOMParser().parseFromString(html, 'text/html')
+      const href = output.querySelector('image')!.getAttribute('href')!
+      expect(href).toMatch(format === 'single' ? /^data:image\/png;base64,/ : /^assets\//)
+      expect(output.querySelector('p')!.getAttribute('style')).toContain(href)
+      if (format === 'folder') expect(files.get(href)).toBeInstanceOf(Uint8Array)
+    }
+  })
   it('drops widgets and tracked deletions, unwraps comments and insertions', () => {
     const root = mount(
       '<p class="doc-p">Hello <span class="doc-comment">noted</span> ' +

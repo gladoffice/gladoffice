@@ -3467,7 +3467,9 @@ section) of a page. The HTML export gives the target an `id` (`s-` and its id, c
 other than letters, digits, `-` and `_` as `_`) and the link the `href` `#s-…`, or
 `page.html#s-…` on another page; a click scrolls there, smoothly unless the viewer asks
 for reduced motion (the page runtime; other scrolling stays instant), and a page opened at
-`#s-…` starts there. Present follows them inside the frame, and a
+`#s-…` starts there. In a single-file app, a link carrying a screen-arrival transition
+jumps to the screen before playing its arrival, without smooth scrolling (9.12).
+Present follows them inside the frame, and a
 link to another page opens that page at the element. Deck shows, PowerPoint (a link to the
 slide) and the other exports go to the page; PDF and PNG write no page links (as before).
 The link popover offers the target page's sections. The validator checks that the element

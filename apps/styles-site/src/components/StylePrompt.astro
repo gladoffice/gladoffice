@@ -20,7 +20,7 @@ import {
   type Style,
 } from '../lib/data'
 import { promptExamples } from '../lib/prompt-examples'
-import { PROMPT_LANGS } from '../lib/types'
+import { SITE_LANGS } from '../lib/types'
 import { stringsFor } from '../lib/strings'
 import { site } from '../lib/urls'
 
@@ -55,7 +55,7 @@ const text = await withExamples(plain, lang, examples.any)
         base={site('prompt/')}
         examples={examples}
         fontBase={PROMPT_FONTS_URL}
-        langNames={Object.fromEntries(PROMPT_LANGS.map((l) => [l, langName(l)]))}
+        langNames={Object.fromEntries(SITE_LANGS.map((l) => [l, langName(l)]))}
         strings={{
           copy: pickerLabels(lang)['Copy prompt'],
           copied: s.promptCopied,
@@ -78,6 +78,7 @@ const text = await withExamples(plain, lang, examples.any)
             doc: s.promptKindDoc,
             social: s.promptKindSocial,
             card: s.promptKindCard,
+            picture: s.promptKindPicture,
           },
         }}
       />

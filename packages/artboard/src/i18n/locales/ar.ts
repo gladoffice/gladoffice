@@ -2,6 +2,22 @@
 import type { MessageKey } from '../en'
 
 export default {
+  // ── website and app form controls
+  'Form controls': 'عناصر النموذج',
+  'Form control': 'عنصر نموذج',
+  'Text input': 'حقل نصي',
+  'Number input': 'حقل رقمي',
+  Textarea: 'منطقة نص',
+  Checkbox: 'خانة اختيار',
+  Radio: 'زر خيار',
+  Select: 'قائمة منسدلة',
+  Label: 'تسمية',
+  'Field name': 'اسم الحقل',
+  'Initial value': 'القيمة الأولية',
+  Placeholder: 'نص إرشادي',
+  Checked: 'محدد',
+  Step: 'مقدار الزيادة',
+  'Options (one per line)': 'خيارات (خيار لكل سطر)',
   'Copy prompt': 'نسخ نص التوجيه',
   // ── animation
   none: 'بلا',
@@ -299,6 +315,8 @@ export default {
   'Space + drag / two fingers': 'مفتاح المسافة + سحب / إصبعان',
   'Animate…': 'تحريك…',
   HTML: 'HTML',
+  'Website folder (.zip)': 'مجلد موقع ويب (.zip)',
+  'Single HTML file': 'ملف HTML واحد',
   SVG: 'SVG',
   'Web page': 'صفحة ويب',
   'Editable vector': 'متجه قابل للتحرير',

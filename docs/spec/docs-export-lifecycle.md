@@ -8,6 +8,15 @@ A canceled picker or false shell result returns cancellation without invoking a
 save fallback. Neither route changes the source file identity, dirty state,
 undo history, recovery copy, recent-file list or user-save receipts.
 
+File › Export offers **HTML (single file)** and **HTML (website folder .zip)**
+(owner, 2026-11-02). Single file is the default for programmatic HTML export. Both
+serialize the same document content and computed styles. The single file embeds its
+pictures and used web fonts; the folder writes `index.html`, `css/site.css`,
+`css/index.css`, `js/site.js`, `tokens.css`, and its used `fonts/` and `assets/` files,
+with relative references. No other UI is added. Both formats follow the lifecycle
+rules below, including when reading embedded resources takes time. Format labels use
+the selected interface language and retain the HTML and .zip format names.
+
 An export belongs to the editor that started it. HTML export captures the owning
 editor and document generation before waiting for progressive loading. Closing
 or replacing that document while waiting cancels the export before reading its
@@ -32,6 +41,14 @@ rules; headless export remains a desktop capability.
 
 Acceptance criteria:
 
+- `Docs File Export offers both HTML formats and dispatches the chosen format: loaded=true`
+- `Docs File Export offers both HTML formats and dispatches the chosen format: loaded=false`
+- `Docs HTML website folder exports real document content, styles, fonts and pictures`
+- `Docs single HTML embeds local pictures and used web fonts`
+- `Docs HTML resource preparation cancels after source replacement`
+- `Docs exports a real DOCX fixture in both HTML formats`
+- `Docs HTML formats carry CSS and SVG picture resources`
+- `Docs HTML export reports a font that could not be embedded and offers a retry`
 - `Docs HTML export rejects closed and replaced sources before reading content`
 - `Docs HTML export ignores stale completion and failure status`
 - `Docs HTML export snapshots its bytes before later document edits`

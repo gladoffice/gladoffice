@@ -7,12 +7,14 @@ import { LANGS } from '@gladoffice/i18n'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { translate, type StringKey } from '@gladoffice/docs-core/i18n/locale'
 import Ribbon from '../src/web-svelte/Ribbon.svelte'
+import ContextMenu from '../src/web-svelte/ContextMenu.svelte'
 import type { RibbonActions, RibbonProps, RibbonSlotHosts } from '../src/renderer/ribbon-props'
 import { computeFormatState } from '../src/renderer/components/ribbon-format-state'
 import { createComponentProps } from '@gladoffice/ui/svelte/component-props'
 import { ribbonProps } from './helpers/ribbon-props'
 import { createDocumentCommands } from '../src/renderer/document-commands'
 import type { PickImageResult } from '@gladoffice/docs-core/shared/ipc'
+import { installCutoutCanvas, cutoutPng } from '../../../packages/cutout/tests/canvas'
 
 vi.mock('react', () => {
   throw new Error('The complete Svelte Ribbon must not import React')
@@ -402,7 +404,9 @@ it('reuses injected File commands and preserves their error reporting', async ()
   expect(print).toHaveBeenCalledOnce()
   await settle()
   await openMenu()
-  view.button('appExportHtml').click()
+  view.button('appExport').click()
+  await settle()
+  view.button('appExportHtmlSingle').click()
   await settle()
   expect(onError).toHaveBeenCalledWith(failure)
 })
@@ -632,6 +636,77 @@ function pictureEditor() {
   editor.commands.setNodeSelection(0)
   return editor
 }
+it.each(['Picture tab', 'picture right-click'] as const)(
+  'Docs %s removes the background through the shared dialog and undo restores the picture',
+  async (entry) => {
+    const { paints } = installCutoutCanvas()
+    const editor = pictureEditor()
+    const before = editor.getJSON()
+    const view = ui({ editor })
+    await settle()
+    if (entry === 'Picture tab') view.button('ribbonRemoveBg').click()
+    else {
+      const host = document.body.appendChild(document.createElement('div'))
+      let menu: ReturnType<typeof mount>
+      let closed = false
+      const dispose = async () => {
+        if (closed) return
+        closed = true
+        await unmount(menu)
+      }
+      menu = flushSync(() =>
+        mount(ContextMenu, {
+          target: host,
+          props: {
+            editor,
+            lang: 'en',
+            menu: { x: 5, y: 5, imageSrc: editor.state.doc.firstChild!.attrs.imageDataUrl },
+            onClose: () => void dispose(),
+            onRemoveBackground: () => view.actions()!.removeBackground(),
+            onFontDialog: vi.fn(),
+            onParagraphDialog: vi.fn(),
+            onLink: vi.fn(),
+            onNewComment: vi.fn(),
+            onViewImage: vi.fn(),
+            onSaveImageAs: vi.fn(),
+            onAiPreset: vi.fn(),
+          },
+        }),
+      )
+      cleanups.push(dispose)
+      flushSync(() =>
+        host.querySelector<HTMLButtonElement>('[data-menu-id="removeBackground"]')!.click(),
+      )
+    }
+    await vi.waitFor(() =>
+      expect(document.querySelector('[data-cutout-method="colour"]')).not.toBeNull(),
+    )
+    flushSync(() =>
+      document.querySelector<HTMLButtonElement>('[data-cutout-method="colour"]')!.click(),
+    )
+    expect(paints.at(-1)!.data[3]).toBe(0)
+    expect(paints.at(-1)!.data[23]).toBe(255)
+    flushSync(() => document.querySelector<HTMLButtonElement>('[data-cutout-apply]')!.click())
+    await vi.waitFor(() => expect(editor.state.doc.firstChild!.attrs.imageDataUrl).toBe(cutoutPng))
+    expect(editor.commands.undo()).toBe(true)
+    expect(editor.getJSON()).toEqual(before)
+    expect(editor.commands.redo()).toBe(true)
+    expect(editor.state.doc.firstChild!.attrs.imageDataUrl).toBe(cutoutPng)
+  },
+)
+it('Docs cancels background removal when its document closes', async () => {
+  installCutoutCanvas()
+  const editor = pictureEditor()
+  const before = editor.getJSON()
+  const view = ui({ editor })
+  await settle()
+  view.button('ribbonRemoveBg').click()
+  await vi.waitFor(() => expect(document.querySelector('[data-cutout-apply]')).not.toBeNull())
+  view.props.documentKey = {}
+  await settle()
+  expect(document.querySelector('[data-cutout-apply]')).toBeNull()
+  expect(editor.getJSON()).toEqual(before)
+})
 for (const change of ['document', 'permission', 'target', 'dispose'] as const) {
   it(`fences a pending picture picker after ${change} changes`, async () => {
     let resolve!: (value: PickImageResult) => void

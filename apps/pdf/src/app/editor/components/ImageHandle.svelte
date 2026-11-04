@@ -4,6 +4,9 @@
   // Derived from frontend/editor/src/core/tools/pdfTextEditor of https://github.com/Stirling-Tools/stirling-pdf (commit 21b53c2).
   import type { ImageObjectSnapshot, PageRect } from '@/engine/text/types';
   import type { DisplayTransform } from '@/engine/text/model/DisplayTransform';
+  import ActionMenu from '@/web-svelte/ActionMenu.svelte';
+  import { openImageTools } from '@/app/editor/open-image-tools';
+  import { t } from '@/web-svelte/reactive';
 
   interface ImageHandleProps {
     image: ImageObjectSnapshot;
@@ -25,6 +28,7 @@
     onTransformCommit,
   }: ImageHandleProps = $props();
   let hovered = $state(false);
+  let imageMenu: ActionMenu;
   let preview = $state<PageRect | null>(null);
   let gesture: { id: number; x: number; y: number; corner: string; parent: DOMRect } | null = null;
   const locked = $derived(image.locked === true);
@@ -144,6 +148,18 @@
   onpointerup={(e) => finish(e, true)}
   onpointercancel={(e) => finish(e, false)}
   onlostpointercapture={(e) => finish(e, false)}
+  oncontextmenu={(event) => {
+    if (locked) return;
+    event.preventDefault();
+    event.stopPropagation();
+    onSelect();
+    const at = { x: event.clientX, y: event.clientY };
+    if (event.buttons)
+      window.addEventListener('pointerup', () => setTimeout(() => imageMenu?.open(at)), {
+        once: true,
+      });
+    else imageMenu.open(at);
+  }}
   onclick={(e) => {
     e.stopPropagation();
     if (!locked) onSelect();
@@ -177,3 +193,14 @@
     {/each}
   {/if}
 </div>
+<ActionMenu
+  bind:this={imageMenu}
+  entries={[
+    {
+      label: t('imageTools.cutout'),
+      onSelect: () => {
+        openImageTools('cutout');
+      },
+    },
+  ]}
+/>

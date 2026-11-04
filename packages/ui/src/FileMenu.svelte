@@ -14,11 +14,14 @@
      * middle, Ctrl or ⌘ click opens it in a new tab; a plain click still runs onSelect
      */
     href?: string
+    /** One submenu, used by Docs File › Export. */
+    children?: FileMenuItem[]
     onSelect: () => void
   }
 </script>
 
 <script lang="ts">
+  import { untrack } from 'svelte'
   import { isLang, platformShortcuts } from '@gladoffice/i18n'
   import { FILE_MENU_LABELS } from './strings-file-menu'
   import { installPopoverDismiss } from './popover-dismiss'
@@ -52,6 +55,10 @@
   let root: HTMLDivElement
   let trigger: HTMLButtonElement
   let panel: HTMLDivElement
+  let childPanel: HTMLDivElement
+  let submenu = $state<number | null>(null)
+  let submenuTrigger: HTMLButtonElement | undefined
+  let focusSubmenu = false
   let startAtEnd = false
   const menuId = $props.id()
   const labels = $derived(FILE_MENU_LABELS[isLang(lang) ? lang : 'en'])
@@ -62,12 +69,14 @@
     ...extraItems,
   ])
 
-  const enabled = () => [
-    ...panel.querySelectorAll<HTMLElement>(':scope > button:not(:disabled), :scope > a[href]'),
+  const enabled = (menu = submenu === null ? panel : childPanel) => [
+    ...menu.querySelectorAll<HTMLElement>(':scope > button:not(:disabled), :scope > a[href]'),
   ]
 
   function close(restoreFocus = false): void {
     panel.hidePopover()
+    childPanel.hidePopover()
+    submenu = null
     open = false
     if (restoreFocus) trigger.focus()
   }
@@ -80,6 +89,16 @@
     panel.style.left = `${Math.max(0, Math.min(left, window.innerWidth - panel.offsetWidth))}px`
     panel.style.top = `${top}px`
     panel.style.maxHeight = `${Math.max(0, window.innerHeight - top - 6)}px`
+    if (submenu !== null && submenuTrigger) {
+      const rect = submenuTrigger.getBoundingClientRect()
+      const left =
+        getComputedStyle(trigger).direction === 'rtl'
+          ? rect.left - childPanel.offsetWidth - 4
+          : rect.right + 4
+      childPanel.style.left = `${Math.max(0, Math.min(left, window.innerWidth - childPanel.offsetWidth))}px`
+      childPanel.style.top = `${Math.max(0, Math.min(rect.top, window.innerHeight - childPanel.offsetHeight - 6))}px`
+      childPanel.style.maxHeight = `${window.innerHeight - 12}px`
+    }
   }
 
   $effect(() => {
@@ -88,8 +107,8 @@
       return
     }
     panel.showPopover()
-    position()
-    const buttons = enabled()
+    untrack(position)
+    const buttons = enabled(panel)
     ;(startAtEnd ? buttons.at(-1) : buttons[0])?.focus()
     const dismiss = installPopoverDismiss(() => close(), { inside: () => [root] })
     window.addEventListener('resize', position)
@@ -104,6 +123,28 @@
     }
   })
 
+  $effect(() => {
+    if (!open || submenu === null) {
+      childPanel.hidePopover()
+      return
+    }
+    childPanel.showPopover()
+    position()
+    if (focusSubmenu) enabled(childPanel)[0]?.focus()
+  })
+
+  function openSubmenu(index: number, owner: HTMLButtonElement, focus = true): void {
+    submenuTrigger = owner
+    focusSubmenu = focus
+    if (submenu === index && focus) enabled(childPanel)[0]?.focus()
+    submenu = index
+  }
+
+  function returnToParent(): void {
+    submenu = null
+    submenuTrigger?.focus()
+  }
+
   function triggerKeydown(event: KeyboardEvent): void {
     if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return
     event.preventDefault()
@@ -115,6 +156,22 @@
   function menuKeydown(event: KeyboardEvent): void {
     const buttons = enabled()
     const at = buttons.indexOf(document.activeElement as HTMLElement)
+    const rtl = getComputedStyle(trigger).direction === 'rtl'
+    if (event.key === (rtl ? 'ArrowLeft' : 'ArrowRight') && submenu === null) {
+      const button = document.activeElement as HTMLButtonElement
+      const index = Number(button.dataset.submenu)
+      if (!button.hasAttribute('data-submenu') || button.disabled) return
+      openSubmenu(index, button)
+      event.preventDefault()
+      event.stopPropagation()
+      return
+    }
+    if (event.key === (rtl ? 'ArrowRight' : 'ArrowLeft') && submenu !== null) {
+      returnToParent()
+      event.preventDefault()
+      event.stopPropagation()
+      return
+    }
     switch (event.key) {
       case 'ArrowDown':
         buttons[(at + 1) % buttons.length]?.focus()
@@ -129,7 +186,8 @@
         buttons.at(-1)?.focus()
         break
       case 'Escape':
-        close(true)
+        if (submenu !== null) returnToParent()
+        else close(true)
         break
       case 'Tab':
         close(true)
@@ -155,6 +213,13 @@
       >{platformShortcuts(item.shortcut, isLang(lang) ? lang : 'en')}</span
     >
   {/if}
+  {#if item.children}<svg
+      class="gladoffice-file-menu-arrow"
+      width="12"
+      height="12"
+      viewBox="0 0 12 12"
+      aria-hidden="true"><path d="m4 2 4 4-4 4" fill="none" stroke="currentColor" /></svg
+    >{/if}
 {/snippet}
 
 <div
@@ -210,13 +275,43 @@
           type="button"
           role={open ? (item.checked === undefined ? 'menuitem' : 'menuitemcheckbox') : undefined}
           aria-checked={item.checked}
+          aria-haspopup={item.children ? 'menu' : undefined}
+          aria-expanded={item.children ? submenu === index : undefined}
+          data-submenu={item.children ? index : undefined}
           disabled={item.disabled}
-          onclick={() => {
+          onpointerenter={(event) => {
+            if (item.children && !item.disabled) openSubmenu(index, event.currentTarget, false)
+            else submenu = null
+          }}
+          onclick={(event) => {
+            if (item.children) {
+              openSubmenu(index, event.currentTarget)
+              return
+            }
             close(true)
             item.onSelect()
           }}>{@render content(item)}</button
         >
       {/if}
+    {/each}
+  </div>
+  <div
+    bind:this={childPanel}
+    class="gladoffice-file-menu-panel"
+    popover="manual"
+    role={open && submenu !== null ? 'menu' : undefined}
+    aria-label={submenu !== null ? items[submenu]?.label : undefined}
+  >
+    {#each submenu !== null ? (items[submenu]?.children ?? []) : [] as item, index (index)}
+      <button
+        type="button"
+        role={open && submenu !== null ? 'menuitem' : undefined}
+        disabled={item.disabled}
+        onclick={() => {
+          close(true)
+          item.onSelect()
+        }}>{@render content(item)}</button
+      >
     {/each}
   </div>
 </div>

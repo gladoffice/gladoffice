@@ -14,6 +14,7 @@ import {
   STROKE_KINDS,
   STROKE_PARAMS,
   DESIGN_ITEMS,
+  FORM_CONTROLS,
   SCHEME_ROLES,
   STYLE_ITEMS,
   TEXTURE_KINDS,
@@ -25,6 +26,7 @@ import {
   type ImageFilters,
   type MediaElement,
   type EmbedElement,
+  type FormControlElement,
   type TableCell,
   type TableElement,
 } from '../types'
@@ -79,6 +81,7 @@ export function serializeDoc(doc: ArtboardDocument): string {
 const ELEMENT_TYPES = new Set<string>(GLAD_ELEMENT_TYPES)
 const MEDIA_KINDS = new Set<unknown>(GLAD_MEDIA_KINDS)
 const EMBED_KINDS = new Set<unknown>(GLAD_EMBED_KINDS)
+const FORM_KINDS = new Set<unknown>(FORM_CONTROLS)
 
 function isFiniteNumber(v: unknown): v is number {
   return typeof v === 'number' && Number.isFinite(v)
@@ -122,6 +125,7 @@ function isValidElement(el: unknown, depth = 0): boolean {
       typeof e.mimeType === 'string'
     )
   if (e.type === 'embed') return EMBED_KINDS.has(e.kind) && typeof e.code === 'string'
+  if (e.type === 'form') return FORM_KINDS.has(e.control) && typeof e.label === 'string'
   if (e.type === 'chart') {
     const c = e.chart as Record<string, unknown> | undefined
     return (
@@ -134,6 +138,23 @@ function isValidElement(el: unknown, depth = 0): boolean {
     )
   }
   return true
+}
+
+/** Form settings and style values read from a .glad file, as for text and shapes. */
+function sanitizeForm(el: FormControlElement) {
+  for (const key of ['fieldName', 'value', 'placeholder'] as const)
+    if (typeof el[key] !== 'string') el[key] = ''
+  el.checked = el.checked === true
+  if (!(isFiniteNumber(el.step) && el.step > 0)) el.step = 1
+  el.options = Array.isArray(el.options) ? el.options.filter((s) => typeof s === 'string') : []
+  if (!isFontWeight(el.fontWeight)) el.fontWeight = 400
+  if (!isFontFamilyName(el.fontFamily)) el.fontFamily = 'Inter'
+  if (!(isFiniteNumber(el.fontSize) && el.fontSize > 0)) el.fontSize = 16
+  if (!isPlainColor(el.color)) el.color = '#1f232d'
+  if (!isPlainColor(el.fill)) el.fill = '#ffffff'
+  if (!isPlainColor(el.stroke)) el.stroke = '#8b909a'
+  if (!(isFiniteNumber(el.strokeWidth) && el.strokeWidth >= 0)) el.strokeWidth = 1
+  if (!(isFiniteNumber(el.radius) && el.radius >= 0)) el.radius = 4
 }
 
 /** Keep a media element's options in shape; a poster must be a picture data URL. */
@@ -1117,6 +1138,7 @@ function sanitizeExtras(doc: ArtboardDocument) {
       if (el.type === 'chart') sanitizeChart(el)
       if (el.type === 'media') sanitizeMedia(el)
       if (el.type === 'embed') sanitizeEmbed(el)
+      if (el.type === 'form') sanitizeForm(el)
       const e = el as unknown as Record<string, unknown>
       if (e.master !== undefined && typeof e.master !== 'boolean') delete e.master
       // a shadow's inner and perspective parts: well-formed or gone

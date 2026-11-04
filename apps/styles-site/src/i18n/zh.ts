@@ -96,6 +96,7 @@ export default {
   promptKindPoster: '海报',
   promptKindDoc: '文档',
   promptKindSocial: '社交媒体帖子',
+  promptKindPicture: '图片',
   promptKindCard: '卡片',
   promptExamples: '附上示例链接供AI参考',
   promptFonts: '字体',
