@@ -37,7 +37,7 @@ const INTENTS =
 ramadan, eid, diwali, easter, halloween, valentine, mother's day, father's day, thanksgiving, black friday, sale,
 discount, coupon, promotion, grand opening, hiring, job, recruitment, event, conference, workshop, webinar, meetup,
 concert, festival, exhibition, menu, restaurant, cafe, coffee, bakery, bar, food, recipe, real estate, travel,
-hotel, tourism, fitness, gym, yoga, sports, football, american football, golf, tennis, cricket, baseball, boxing, gymnastics, running, beauty, salon, spa, fashion, wellness, health,
+hotel, tourism, fitness, gym, yoga, sports, football, american football, golf, tennis, cricket, baseball, boxing, gymnastics, alpine skiing, australian rules football, beach volleyball, billiards, bmx, bodybuilding, cheerleading, cross-country skiing, curling, dancesport and breaking, darts, disc golf, equestrian, fencing, field hockey, figure skating, flag football, functional fitness, gaelic games, horse racing, ice hockey, jiu-jitsu, judo, kabaddi, kickboxing, kung fu, lacrosse, lawn bowls, mixed martial arts, mountain biking, obstacle course racing, paddleboarding, padel, pickleball, professional wrestling, rugby, scuba diving, shooting, snowboarding, softball, sport fishing, taekwondo, ten-pin bowling, triathlon, ultimate frisbee, volleyball, wakeboarding, running, beauty, salon, spa, fashion, wellness, health,
 medical, dental, pharmacy, education, school, university, kids, course, class, lesson, worksheet, certificate,
 award, thank you, invitation, announcement, newsletter, report, annual report, proposal, pitch, portfolio,
 business, startup, marketing, branding, logo, product launch, e-commerce, shop, store, online store, landing page,
