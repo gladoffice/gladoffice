@@ -72,3 +72,24 @@ it('Sheets marks overwriting many cells that have content and leaves them unchan
   expect(sheet.getRange('A12').getValue()).toBe(12)
   await f.end()
 })
+
+it('a batch that would be refused is not asked about', async () => {
+  const { f, assess } = setup()
+  await f.begin()
+  // a PivotTable reads its source from Data: deleting rows there is refused on apply
+  ;(f.state as { pivotDefinitions: Map<string, unknown> }).pivotDefinitions.set(
+    'xl/pivotTables/pivotTable1.xml',
+    { sourceSheet: 'Data' },
+  )
+  expect(await assess([{ op: 'delete_rows', sheetId: 'data', row: 1, count: 12 }])).toBeNull()
+  // invalid DSL is refused too
+  expect(await assess([{ op: 'delete_rows', sheetId: 'data', row: 0, count: 12 }])).toBeNull()
+  // the same deletion elsewhere is still asked about
+  expect(await assess([{ op: 'delete_rows', sheetId: 'total', row: 2, count: 12 }])).toEqual({
+    kind: 'delete-rows',
+    count: 12,
+  })
+  // and nothing changed
+  expect(f.state.editJournal.structuralOps.size).toBe(0)
+  await f.end()
+})
