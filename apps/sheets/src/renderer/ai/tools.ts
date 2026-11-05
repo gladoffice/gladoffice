@@ -10,6 +10,7 @@ import {
 } from '@gladoffice/xlsx-gateway/domain/workbook-dsl'
 import {
   columnLabel,
+  parseAddress,
   parseRange,
   rangeCellCount,
   formatAddress,
@@ -208,6 +209,8 @@ export interface SheetsSkillDeps {
   aggregateRange?(
     sheetId: string | undefined,
     range: RangeBounds,
+    /** Only rows whose cell in this zero-based column equals `equals`. */
+    where?: { column: number; equals: CellScalar },
   ): Promise<{ ok: true; aggregate: RangeAggregate } | { ok: false; error: string }>
   /** `applied` resolves with the real apply result (the lazy path applies async);
    * the tool awaits it so the model never hears "applied" for a batch that failed */
@@ -268,10 +271,21 @@ export const WORKBOOK_TOOLS: AgentToolDef[] = [
       'numeric sum/average/min/max, and the most frequent values. Handles very large ranges (up to 1,000,000 cells) efficiently. ' +
       'ALWAYS use this for questions like "how many distinct suppliers/customers", value distributions, or column totals on large sheets — ' +
       'never loop read_range over big data and never write COUNTIF/SUMPRODUCT distinct-count formulas (they are rejected as too expensive). ' +
-      'Aggregate one column at a time for meaningful distinct counts.',
+      'Aggregate one column at a time for meaningful distinct counts. ' +
+      'For a conditional total (SUMIF/COUNTIF/AVERAGEIF) pass where: only rows whose cell in where.column equals where.equals count — never copy or extract rows to compute it.',
     inputSchema: {
       type: 'object',
       properties: {
+        where: {
+          type: 'object',
+          description:
+            'Criteria: {column: "D", equals: "North"} (text compared case-insensitively); range must then be one column',
+          properties: {
+            column: { type: 'string' },
+            equals: { type: ['string', 'number', 'boolean'] },
+          },
+          required: ['column', 'equals'],
+        },
         range: {
           type: 'string',
           description: 'Range like "D2:D88588" (typically one column, excluding the header)',
@@ -857,15 +871,37 @@ export function executeWorkbookTool(
       )
       if ('fail' in parsedSheet) return parsedSheet.fail
       const sheetId = parsedSheet.sheetId
+      let where: { column: number; equals: CellScalar } | undefined
+      const rawWhere = call.input.where as { column?: unknown; equals?: unknown } | undefined
+      if (rawWhere !== undefined) {
+        const column =
+          typeof rawWhere?.column === 'string' && /^[A-Za-z]{1,3}$/.test(rawWhere.column.trim())
+            ? parseAddress(`${rawWhere.column.trim().toUpperCase()}1`).column
+            : undefined
+        const equals = rawWhere?.equals
+        if (
+          column === undefined ||
+          !['string', 'number', 'boolean'].includes(typeof equals) ||
+          bounds.startColumn !== bounds.endColumn
+        )
+          return fail(
+            t('aiToolAggregate'),
+            'where needs {column: a column letter, equals: a text, number or boolean}, and range must be one column.',
+          )
+        where = { column, equals: equals as CellScalar }
+      }
       const topRaw = call.input.topValues
       const topValues =
         typeof topRaw === 'number' && Number.isFinite(topRaw)
           ? Math.min(Math.max(Math.floor(topRaw), 0), MAX_AGGREGATE_TOP_VALUES)
           : DEFAULT_AGGREGATE_TOP_VALUES
-      return deps.aggregateRange(sheetId, bounds).then((outcome) =>
+      const label = where
+        ? `${rangeLabel} where column ${columnLabel(where.column)} = ${JSON.stringify(where.equals)}`
+        : rangeLabel
+      return deps.aggregateRange(sheetId, bounds, where).then((outcome) =>
         outcome.ok
           ? {
-              output: formatRangeAggregate(rangeLabel, outcome.aggregate, topValues),
+              output: formatRangeAggregate(label, outcome.aggregate, topValues),
               mutated: false,
               summary: t('aiToolAggregateOf', { range: rangeLabel }),
             }

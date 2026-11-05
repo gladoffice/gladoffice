@@ -339,6 +339,39 @@ describe('executeWorkbookTool: aggregate_range', () => {
     expect(deps.aggregateRange).not.toHaveBeenCalled()
   })
 
+  it('passes a where criterion on and names it in the output', async () => {
+    const aggregateRange = vi.fn().mockResolvedValue({
+      ok: true,
+      aggregate: {
+        cells: 2,
+        nonEmpty: 2,
+        distinct: 2,
+        numericCount: 2,
+        sum: 30,
+        min: 10,
+        max: 20,
+        average: 15,
+        topValues: [],
+      },
+    })
+    const result = await executeWorkbookTool(
+      call('aggregate_range', { range: 'I2:I50001', where: { column: 'd', equals: 'North' } }),
+      fakeDeps({ aggregateRange }),
+    )
+    expect(aggregateRange).toHaveBeenCalledWith(
+      undefined,
+      { startRow: 1, endRow: 50000, startColumn: 8, endColumn: 8 },
+      { column: 3, equals: 'North' },
+    )
+    expect(result.output).toContain('Statistics for I2:I50001 where column D = "North"')
+    const bad = await executeWorkbookTool(
+      call('aggregate_range', { range: 'I2:J9', where: { column: 'D', equals: 'North' } }),
+      fakeDeps({ aggregateRange }),
+    )
+    expect(bad.isError).toBe(true)
+    expect(bad.output).toContain('one column')
+  })
+
   it('formats the aggregate returned by the dep', async () => {
     const aggregateRange = vi.fn().mockResolvedValue({
       ok: true,
@@ -365,6 +398,7 @@ describe('executeWorkbookTool: aggregate_range', () => {
     expect(aggregateRange).toHaveBeenCalledWith(
       'sheet-1',
       expect.objectContaining({ startRow: 1, endRow: 88_587, startColumn: 3, endColumn: 3 }),
+      undefined,
     )
     expect(result.output).toContain('distinct values: 312')
     expect(result.output).toContain('供应商A: 900')

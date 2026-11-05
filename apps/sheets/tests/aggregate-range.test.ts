@@ -496,3 +496,73 @@ describe('aggregateWorkbookRange: lazy workbook', () => {
     }
   })
 })
+
+describe('aggregateWorkbookRange: filtered by a criteria column', () => {
+  it('sums only the rows whose criteria cell matches, across file cells, fills and edits', async () => {
+    // A: region, C: amount; rows 1-5 (row 0 is the header)
+    stubReadWorkbookRange([
+      { row: 0, column: 0, value: 'Region' },
+      { row: 0, column: 2, value: 'Amount' },
+      { row: 1, column: 0, value: 'North' },
+      { row: 1, column: 2, value: 10 },
+      { row: 2, column: 0, value: 'south' },
+      { row: 2, column: 2, value: 20 },
+      { row: 3, column: 0, value: 'north' },
+      { row: 3, column: 2, value: 30 },
+      { row: 4, column: 0, value: 'East' },
+      { row: 4, column: 2, value: 40 },
+      { row: 5, column: 0, value: 'East' },
+      { row: 5, column: 2, value: 50 },
+    ])
+    const ctx = lazyCtx({
+      rowCount: 6,
+      columnCount: 3,
+      // an edit made row 4 North; a fill set row 5's amount to 7
+      journal: [{ row: 4, column: 0, hasValue: true, value: 'North' }],
+      fills: [{ startRow: 5, endRow: 5, startColumn: 2, endColumn: 2, value: 7 }],
+    })
+    const result = await aggregateWorkbookRange(ctx, 'sheet-1', parseRange('C2:C6'), {
+      where: { column: 0, equals: 'NORTH' },
+    })
+    expect(result.ok).toBe(true)
+    if (result.ok) {
+      expect(result.aggregate.cells).toBe(3)
+      expect(result.aggregate.sum).toBe(80)
+      expect(result.aggregate.average).toBeCloseTo(80 / 3)
+    }
+  })
+
+  it('filters the demo workbook the same way', async () => {
+    const sheets = [
+      {
+        id: 'sheet-1',
+        name: 'Data',
+        cells: {
+          A1: { value: 'North' },
+          B1: { value: 5 },
+          A2: { value: 'South' },
+          B2: { value: 6 },
+          A3: { value: 'North' },
+          B3: { value: 7 },
+        },
+      },
+    ]
+    const result = await aggregateWorkbookRange(demoCtx(sheets), 'sheet-1', parseRange('B1:B3'), {
+      where: { column: 0, equals: 'North' },
+    })
+    expect(result.ok && [result.aggregate.cells, result.aggregate.sum]).toEqual([2, 12])
+  })
+
+  it('stops with a clear error when it runs past its time limit', async () => {
+    stubReadWorkbookRange([{ row: 0, column: 0, value: 1 }])
+    const ctx = lazyCtx({ rowCount: 40_000, columnCount: 1 })
+    const result = await aggregateWorkbookRange(ctx, 'sheet-1', parseRange('A1:A40000'), {
+      timeLimitMs: 0,
+    })
+    expect(result).toEqual({
+      ok: false,
+      error:
+        'aggregate_range stopped after 0 s without an answer: the range is too large to read in time. Aggregate a smaller block of rows at a time.',
+    })
+  })
+})
