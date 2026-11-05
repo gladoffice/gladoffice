@@ -164,7 +164,12 @@ test('static page themes spread from the toggle with Home timing', async ({ page
         // View Transition group positions round the half-pixel button centre.
         expect(Math.abs((Number(x) * width) / 100 - (box.x + box.width / 2))).toBeLessThanOrEqual(1)
         expect(Math.abs((Number(y) * 844) / 100 - (box.y + box.height / 2))).toBeLessThanOrEqual(1)
-        expect(parseFloat(reveal.endCircle.slice(7))).toBeGreaterThan(90)
+        // the circle ends past the farthest corner from where it starts (a circle's
+        // percentage is of the window's diagonal over the square root of two)
+        const [cx, cy] = [box.x + box.width / 2, box.y + box.height / 2]
+        const corner = Math.hypot(Math.max(cx, width - cx), Math.max(cy, 844 - cy))
+        const reach = (corner / (Math.hypot(width, 844) / Math.SQRT2)) * 100
+        expect(parseFloat(reveal.endCircle.slice(7))).toBeGreaterThanOrEqual(reach - 1)
         await expect(page.locator('html')).not.toHaveClass(/theme-reveal/)
         await expect(page.locator('.theme-reveal-origin')).toHaveCount(0)
         expect(await page.evaluate(() => localStorage.getItem('gladoffice-theme'))).toBe(next)
