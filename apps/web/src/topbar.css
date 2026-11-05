@@ -339,6 +339,11 @@ summary.language-button::-webkit-details-marker {
   overflow-x: auto;
   scrollbar-width: thin;
 }
+/* Open tabs claim room before the icon buttons stop narrowing, so a phone's bar still
+   shows them (docs/spec/shell.md, Header). */
+.tab-strip:has(.tab) {
+  flex-basis: 64px;
+}
 /* The GitHub link stays at every width: the narrowest phones tighten the bar and let its
    icon buttons narrow instead (docs/spec/shell.md, Header; owner decision 2026-11-01). */
 @media (max-width: 380px) {
