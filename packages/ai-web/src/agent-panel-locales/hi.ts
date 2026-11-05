@@ -51,6 +51,8 @@ export default {
   tools: 'टूल गतिविधि',
   toolFailed: 'चरण विफल हुआ',
   stepRunning: 'काम जारी है…',
+  phaseThinking: 'सोच-विचार जारी है…',
+  phaseWritingStep: 'अगला चरण लिखा जा रहा है…',
   stepProgress: 'काम जारी है… {total} में से {done}',
   stepRead: 'दस्तावेज़ देखा गया',
   stepChanged: 'दस्तावेज़ बदला गया',

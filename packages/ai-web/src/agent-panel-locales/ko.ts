@@ -51,6 +51,8 @@ export default {
   tools: '도구 활동',
   toolFailed: '단계 실패',
   stepRunning: '작업 중…',
+  phaseThinking: '생각 중…',
+  phaseWritingStep: '다음 단계 작성 중…',
   stepProgress: '작업 중… {done}/{total}',
   stepRead: '문서를 확인했습니다',
   stepChanged: '문서를 변경했습니다',

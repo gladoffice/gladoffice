@@ -51,6 +51,8 @@ export default {
   tools: 'Активность инструментов',
   toolFailed: 'Ошибка шага',
   stepRunning: 'Выполняется…',
+  phaseThinking: 'Думаю…',
+  phaseWritingStep: 'Пишу следующий шаг…',
   stepProgress: 'Выполняется… {done} из {total}',
   stepRead: 'Документ просмотрен',
   stepChanged: 'Документ изменён',

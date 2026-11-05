@@ -50,6 +50,8 @@ export const agentPanelEnglish = {
   tools: 'Tool activity',
   toolFailed: 'Step failed',
   stepRunning: 'Working…',
+  phaseThinking: 'Thinking…',
+  phaseWritingStep: 'Writing the next step…',
   stepProgress: 'Working… {done} of {total}',
   stepRead: 'Looked at the document',
   stepChanged: 'Changed the document',

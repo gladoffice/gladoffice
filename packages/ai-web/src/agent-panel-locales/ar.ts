@@ -52,6 +52,8 @@ export default {
   tools: 'نشاط الأدوات',
   toolFailed: 'فشلت الخطوة',
   stepRunning: 'جارٍ العمل…',
+  phaseThinking: 'جارٍ التفكير…',
+  phaseWritingStep: 'جارٍ كتابة الخطوة التالية…',
   stepProgress: 'جارٍ العمل… {done} من {total}',
   stepRead: 'تم الاطلاع على المستند',
   stepChanged: 'تم تغيير المستند',

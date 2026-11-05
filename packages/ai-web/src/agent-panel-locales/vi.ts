@@ -51,6 +51,8 @@ export default {
   tools: 'Hoạt động công cụ',
   toolFailed: 'Bước thất bại',
   stepRunning: 'Đang làm việc…',
+  phaseThinking: 'Đang suy nghĩ…',
+  phaseWritingStep: 'Đang viết bước tiếp theo…',
   stepProgress: 'Đang làm việc… {done}/{total}',
   stepRead: 'Đã xem tài liệu',
   stepChanged: 'Đã thay đổi tài liệu',

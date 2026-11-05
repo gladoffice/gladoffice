@@ -43,6 +43,9 @@ const rejected = (reason: string): ToolExecution => ({
   isError: true,
 })
 const EDITOR_LOST = 'The editor did not respond.'
+/** A call the editor did not answer in time: a tool error, never a stop of the run. */
+export const EDITOR_TIMEOUT_OUTPUT =
+  'The editor did not respond in time, so this step may not have finished. Read the document again before you retry it.'
 const execution = (value: unknown): value is ToolExecution =>
   !!value &&
   typeof value === 'object' &&
@@ -55,8 +58,9 @@ const execution = (value: unknown): value is ToolExecution =>
 export function createSurfaceAgentSkill(options: SurfaceAgentSkillOptions): AgentSkill {
   const context = structuredClone(options.context)
   const attachments = structuredClone(options.attachments ?? [])
+  // only a closed editor ends the run; a slow one fails its call (timedOut)
   const lost = (reply: Reply<unknown>) => {
-    if (reply.ok || (reply.code !== 'timeout' && reply.code !== 'disposed')) return false
+    if (reply.ok || reply.code !== 'disposed') return false
     options.onEditorLost?.()
     return true
   }
@@ -98,6 +102,7 @@ export function createSurfaceAgentSkill(options: SurfaceAgentSkillOptions): Agen
         onProgress ? { onProgress: (progress) => onProgress(call, progress) } : {},
       )
       if (lost(reply)) return rejected(EDITOR_LOST)
+      if (!reply.ok && reply.code === 'timeout') return rejected(EDITOR_TIMEOUT_OUTPUT)
       if (!reply.ok)
         return rejected(
           `The editor refused this action (${reply.code}): ${reply.message.slice(0, 500)}`,

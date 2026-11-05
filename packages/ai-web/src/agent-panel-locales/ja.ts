@@ -52,6 +52,8 @@ export default {
   tools: 'ツールの動作',
   toolFailed: 'ステップの実行に失敗',
   stepRunning: '処理中…',
+  phaseThinking: '考え中…',
+  phaseWritingStep: '次のステップを作成中…',
   stepProgress: '処理中…（{done}/{total}）',
   stepRead: 'ドキュメントを確認しました',
   stepChanged: 'ドキュメントを変更しました',

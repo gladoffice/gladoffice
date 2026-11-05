@@ -51,6 +51,8 @@ export default {
   tools: 'Aktivita nástrojů',
   toolFailed: 'Krok selhal',
   stepRunning: 'Pracuji…',
+  phaseThinking: 'Přemýšlím…',
+  phaseWritingStep: 'Píšu další krok…',
   stepProgress: 'Pracuji… {done} z {total}',
   stepRead: 'Nahlédnutí do dokumentu',
   stepChanged: 'Změna dokumentu',

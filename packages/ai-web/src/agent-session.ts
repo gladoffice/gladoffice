@@ -25,7 +25,12 @@ import {
   type AgentAttachmentCapture,
   type AgentAttachmentRegistry,
 } from './agent-attachments'
-import { createAgentTransport, providerFailureKind } from './agent-transport'
+import {
+  createAgentTransport,
+  providerFailureKind,
+  providerFailureProblem,
+} from './agent-transport'
+import type { ProviderProblem } from './provider-problems'
 import type { ProviderErrorKind } from './client'
 import {
   getAgentAccess,
@@ -82,6 +87,8 @@ export type AgentDisplayEntry =
       runId: string
       /** `failed`: the provider failure, when it was one. */
       errorKind?: ProviderErrorKind | null
+      /** `failed`: what exactly went wrong with the provider request, when known. */
+      problem?: ProviderProblem | null
       /** `final`: the summaries of what the run changed. */
       changes?: readonly string[]
     }
@@ -122,6 +129,10 @@ export interface AgentSessionSnapshot {
   outputLimit?: boolean
   /** The last run was stopped by the user (Stop, Esc, a tab switch). */
   stopped?: boolean
+  /** The provider problem of the last run's error, when it was one. */
+  problem?: ProviderProblem | null
+  /** What the model is doing before its text shows: thinking or writing a step. */
+  phase?: 'thinking' | 'tool-input' | null
   /**
    * A destructive call waits for the user's Allow once or Deny (docs/spec/ai.md,
    * Confirming destructive actions); answered with `confirm(id, allow)`.
@@ -309,6 +320,8 @@ export function createAgentSession(options: AgentSessionOptions): AgentSession {
     incomplete: false,
     outputLimit: false,
     stopped: false,
+    phase: null,
+    problem: null,
     confirm: null,
   }
   // One read-only snapshot per change, shared by every listener: nothing is
@@ -467,7 +480,17 @@ export function createAgentSession(options: AgentSessionOptions): AgentSession {
     // the transcript keeps what the run said, then why it ended without an answer
     const said = loopResult?.text || (error ? (run.partial?.() ?? '') : '')
     if (said) show({ role: 'assistant', text: said, runId: run.id })
-    if (error) show({ role: 'note', note: 'failed', text: '', runId: run.id, errorKind })
+    state.phase = null
+    state.problem = error && errorKind ? providerFailureProblem(error) : null
+    if (error)
+      show({
+        role: 'note',
+        note: 'failed',
+        text: '',
+        runId: run.id,
+        errorKind,
+        problem: state.problem,
+      })
     else if (canceled) show({ role: 'note', note: 'stopped', text: '', runId: run.id })
     else if (!said)
       show({ role: 'note', note: 'final', text: '', runId: run.id, changes: [...run.changes] })
@@ -563,6 +586,8 @@ export function createAgentSession(options: AgentSessionOptions): AgentSession {
       incomplete: false,
       outputLimit: false,
       stopped: false,
+      phase: null,
+      problem: null,
       confirm: null,
     }
     // the user's words show at once, and stay whatever happens to the run
@@ -699,12 +724,21 @@ export function createAgentSession(options: AgentSessionOptions): AgentSession {
                   systemSuffix: () =>
                     REPLY_LANGUAGE_DIRECTIVE + (options.systemSuffix?.() ?? '') + standing,
                   events: {
+                    onPhase: (phase) => {
+                      const next =
+                        phase.kind === 'thinking' || phase.kind === 'tool-input' ? phase.kind : null
+                      if (next === state.phase) return
+                      state.phase = next
+                      notify()
+                    },
                     onText: (text) => {
+                      state.phase = null
                       state.text = text
                       syncMessages()
                       notify()
                     },
                     onToolStart: (call) => {
+                      state.phase = null
                       syncMessages()
                       state.tools = [...state.tools, { call: clone(call) }]
                       notify()
@@ -876,6 +910,8 @@ export function createAgentSession(options: AgentSessionOptions): AgentSession {
         incomplete: false,
         outputLimit: false,
         stopped: false,
+        phase: null,
+        problem: null,
       }
       notify()
       return true

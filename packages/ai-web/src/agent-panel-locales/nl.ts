@@ -52,6 +52,8 @@ export default {
   tools: 'Toolactiviteit',
   toolFailed: 'Stap mislukt',
   stepRunning: 'Bezig…',
+  phaseThinking: 'Denkt na…',
+  phaseWritingStep: 'Schrijft de volgende stap…',
   stepProgress: 'Bezig… {done} van {total}',
   stepRead: 'Document bekeken',
   stepChanged: 'Document gewijzigd',

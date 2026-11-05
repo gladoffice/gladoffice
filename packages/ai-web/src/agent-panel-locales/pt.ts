@@ -52,6 +52,8 @@ export default {
   tools: 'Atividade das ferramentas',
   toolFailed: 'Falha na etapa',
   stepRunning: 'Trabalhando…',
+  phaseThinking: 'Pensando…',
+  phaseWritingStep: 'Escrevendo a próxima etapa…',
   stepProgress: 'Trabalhando… {done} de {total}',
   stepRead: 'Documento consultado',
   stepChanged: 'Documento alterado',

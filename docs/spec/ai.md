@@ -55,12 +55,12 @@ Inputs are still validated against the full schema when they run.
     applies (`DeepSeek thinking is off unless the configuration turns it on`).
   - **Test connection** (a button in the settings dialog; the dialog's only request, sent
     only on that click): one cheap request with the form's values, not saved: `GET
-    /models/<model>` for Anthropic, OpenAI and Gemini, `GET <base>/models` for custom
+/models/<model>` for Anthropic, OpenAI and Gemini, `GET <base>/models` for custom
     endpoints (a custom endpoint without `/models` gets one completion of at most 16
     tokens instead). It answers in plain words: connected and the model is available
     (and whether it reads pictures, when the provider says), connected but the model is
     not listed, or one of the provider problems below (`Test connection reports key,
-    address and model problems in plain words`). Provider response text is never shown.
+address and model problems in plain words`). Provider response text is never shown.
   - Help texts avoid protocol jargon; the saved line says that nothing is sent until
     Send or Test connection.
   - The key stays in memory unless the user ticks "remember". In that case it is stored
@@ -87,8 +87,16 @@ panel language, never as host text`.
     the assistant's text before the error (`the user message shows at once and stays,
 with the failure, after a failed send`).
   - A failed request ends with a note in the panel's language: "This request did not
-    finish." and the cause the provider client classified (key rejected, rate limit,
-    connection, endpoint; any other failure a generic line), with Retry on the latest.
+    finish." and the provider problem the transport classified (Provider problems:
+    `providerFailureProblem`, then `providerProblemText` in the panel's language; the
+    coarse kind when no problem is known; any other failure a generic line), with Retry
+    on the latest. An editor that does not answer a call in time (the RPC `timeout`)
+    fails that call with a tool error ("The editor did not respond in time…"); the run
+    goes on and is never recorded as stopped (`an editor that does not answer in time
+fails the call, and the run goes on`). Only an editor that closed ends the run.
+  - While the model works before any text shows, the status line says "Thinking…" or
+    "Writing the next step…" from the stream's phases (`the status line says what the
+model is doing, and a failure names the provider problem`).
     A failed Send that produced nothing gives the composer its text back when the
     composer is empty (`a failed Send that said nothing gives the draft back and offers
 Retry`). A failed run whose tools had already changed the document keeps its calls and
@@ -873,10 +881,10 @@ it unedited, applies it and writes content into it`
   `provider-problems.test.ts`, `run-budget.test.ts`): `presets fill the base URL and
 suggest model ids`, `changing the provider keeps the key`, `a pasted chat/completions
 suffix is stripped`, `DeepSeek thinking is off unless the configuration turns it on`,
-`Test connection reports key, address and model problems in plain words`, `provider
+  `Test connection reports key, address and model problems in plain words`, `provider
 failures are classified by status and body`, `a long run is asked to finish and ask the
 user`, `a long answer without visible text reports thinking and the tool being written`,
-`a decision never thinks and gives up after its own deadline`; agent-core: `the conversation keeps the 2 newest tool pictures`
+  `a decision never thinks and gives up after its own deadline`; agent-core: `the conversation keeps the 2 newest tool pictures`
 - `the dock asks before a destructive call and runs it only when allowed` (unit:
   `packages/ai-web/tests/agent-session-confirm.test.ts`; E2E: `e2e/web/agent-confirm.spec.ts`)
 - `a denied call changes nothing and tells the model the user declined`

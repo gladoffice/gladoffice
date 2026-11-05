@@ -804,3 +804,34 @@ it('a call the editor could not check and another tab are asked about in plain w
   flushSync()
   expect(ui.getByText('Delete pages: 4, 5')).toBeTruthy()
 })
+
+it('the status line says what the model is doing, and a failure names the provider problem', async () => {
+  const { session, ui } = setup()
+  session.emit({ status: 'running', runId: 'r1', phase: 'thinking' })
+  flushSync()
+  expect(ui.getByRole('status').textContent).toContain('Thinking…')
+  session.emit({ phase: 'tool-input' })
+  flushSync()
+  expect(ui.getByRole('status').textContent).toContain('Writing the next step…')
+  session.emit({
+    status: 'idle',
+    phase: null,
+    displayMessages: [
+      { role: 'user', text: 'Hi', runId: 'r1' },
+      {
+        role: 'note',
+        note: 'failed',
+        text: '',
+        runId: 'r1',
+        errorKind: 'endpoint',
+        problem: 'model',
+      },
+    ],
+  })
+  await vi.waitFor(() => {
+    flushSync()
+    expect(ui.getByText(/This request did not finish\./).textContent).toContain(
+      'does not know this model ID',
+    )
+  })
+})

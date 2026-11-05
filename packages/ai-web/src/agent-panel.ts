@@ -8,7 +8,6 @@ import type {
 } from '@gladoffice/platform'
 import type {
   AgentDisplayEntry,
-  AgentRunRecord,
   AgentSession,
   AgentSessionAttachment,
   AgentSessionSnapshot,
@@ -184,12 +183,6 @@ export function agentFinalSummary(
     list: changes.length > 5 ? `${shown}; …` : shown,
   })
 }
-/** The run record that holds a run (its own, or the one its Continue joined). */
-export const agentRunRecord = (
-  runs: readonly AgentRunRecord[],
-  runId: string,
-): AgentRunRecord | undefined =>
-  runs.find((record) => record.runId === runId || record.parts?.includes(runId))
 /** The run's own entries in the transcript said something (an answer or a step). */
 const runSaid = (entries: readonly AgentDisplayEntry[] | undefined, runId: string) =>
   !!entries?.some((entry) => entry.runId === runId && entry.role === 'assistant')

@@ -6,7 +6,6 @@
     agentFinalSummary,
     agentPanelBusy,
     agentPanelErrorKey,
-    agentRunRecord,
     agentStepLabel,
     CONFIRM_KEYS,
     CONFIRM_NAMED_KEYS,
@@ -17,6 +16,8 @@
   import type { AgentPanelKey } from './agent-panel-strings'
   import type { AgentPanelQueueKey } from './agent-panel-queue-strings'
   import { agentAttachmentEnglish } from './agent-attachments-strings'
+  import { providerProblemText, type ProviderProblem } from './provider-problems'
+  import { isDesktopAi } from './settings'
 
   let {
     model,
@@ -107,6 +108,34 @@
       ? stripBidiControls(first.text.replace(/^\[[^\]\n]*\]\n?/, ''))
       : ''
   })
+  // provider problems in the panel's language (the settings dictionary, loaded on demand)
+  let problemTexts = $state.raw<Partial<Record<ProviderProblem, string>>>({})
+  let problemLang = ''
+  $effect(() => {
+    const wanted = new Set<ProviderProblem>()
+    for (const entry of messages)
+      if (entry.role === 'note' && entry.problem) wanted.add(entry.problem)
+    if (snapshot.session.problem) wanted.add(snapshot.session.problem)
+    const current = lang
+    if (current !== problemLang) {
+      problemLang = current
+      problemTexts = {}
+    }
+    for (const problem of wanted) {
+      if (untrack(() => problemTexts[problem])) continue
+      void providerProblemText(problem, current, isDesktopAi()).then(
+        (text) => {
+          if (alive && problemLang === current) problemTexts = { ...problemTexts, [problem]: text }
+        },
+        () => {},
+      )
+    }
+  })
+  /** A failure in words: the provider problem when known, else the coarse kind. */
+  const failureText = (
+    problem: ProviderProblem | null | undefined,
+    kind: Parameters<typeof agentPanelErrorKey>[0],
+  ) => (problem && problemTexts[problem]) || t(agentPanelErrorKey(kind))
   // long prompts fold after this many lines
   const FOLD_LINES = 20
   const queueDisabled = $derived(
@@ -374,7 +403,7 @@
             <div class="note failed row" data-note="failed">
               <p>
                 {t('failedNote')}
-                {t(agentPanelErrorKey(message.errorKind))}
+                {failureText(message.problem, message.errorKind)}
               </p>
               {#if index === lastFailed && snapshot.hasLastRequest && available}
                 <button
@@ -537,6 +566,9 @@
     <div class="status" role="status" aria-live="polite">
       {#if snapshot.queueCanceled}{t('stopping')}
       {:else if snapshot.undoPending}{t('undoPending')}
+      {:else if snapshot.session.status === 'running' && snapshot.session.phase}{t(
+          snapshot.session.phase === 'thinking' ? 'phaseThinking' : 'phaseWritingStep',
+        )}
       {:else if snapshot.session.status !== 'idle'}{t(snapshot.session.status)}
       {:else if snapshot.queuePending}{t('preparing')}
       {:else if snapshot.queueError}{tq('unavailable')}
@@ -545,7 +577,10 @@
           snapshot.attachmentError
         ]}
       {:else if snapshot.notice}{t(snapshot.notice)}
-      {:else if snapshot.session.error}{t(agentPanelErrorKey(snapshot.session.errorKind))}
+      {:else if snapshot.session.error}{failureText(
+          snapshot.session.problem,
+          snapshot.session.errorKind,
+        )}
       {:else if snapshot.session.stopped}{t('stopped')}{/if}
     </div>
     {#if available}

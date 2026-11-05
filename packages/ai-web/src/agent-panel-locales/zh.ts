@@ -48,6 +48,8 @@ export default {
   tools: '工具活动',
   toolFailed: '步骤失败',
   stepRunning: '正在处理…',
+  phaseThinking: '正在思考…',
+  phaseWritingStep: '正在编写下一个步骤…',
   stepProgress: '正在处理…（{done}/{total}）',
   stepRead: '已查看文档',
   stepChanged: '已更改文档',

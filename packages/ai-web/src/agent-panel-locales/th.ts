@@ -50,6 +50,8 @@ export default {
   tools: 'กิจกรรมของเครื่องมือ',
   toolFailed: 'ขั้นตอนล้มเหลว',
   stepRunning: 'กำลังทำงาน…',
+  phaseThinking: 'กำลังคิด…',
+  phaseWritingStep: 'กำลังเขียนขั้นตอนถัดไป…',
   stepProgress: 'กำลังทำงาน… {done} จาก {total}',
   stepRead: 'ดูเอกสารแล้ว',
   stepChanged: 'เปลี่ยนแปลงเอกสารแล้ว',

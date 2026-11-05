@@ -52,6 +52,8 @@ export default {
   tools: 'Aktivitas alat',
   toolFailed: 'Langkah gagal',
   stepRunning: 'Sedang bekerja…',
+  phaseThinking: 'Sedang berpikir…',
+  phaseWritingStep: 'Sedang menulis langkah berikutnya…',
   stepProgress: 'Sedang bekerja… {done} dari {total}',
   stepRead: 'Melihat dokumen',
   stepChanged: 'Mengubah dokumen',

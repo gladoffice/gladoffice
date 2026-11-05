@@ -84,13 +84,14 @@ describe('session over the MessagePort RPC', () => {
     expect(fetch).toHaveBeenCalledOnce()
     expect(session.snapshot.status).toBe('idle')
   })
-  it('a frame that never answers ends the run with a clear error', async () => {
+  it('a frame that never answers fails the call as slow, never as stopped', async () => {
     await setConfiguration(config)
     const editorState = editor()
     editorState.prepare.pending = deferred<void>()
-    const { session } = overPort(editorState, 50)
+    const { session, fetch } = overPort(editorState, 50)
     const result = await session.send({ text: 'Append' })
-    expect(result).toMatchObject({ outcome: 'error', error: 'The editor did not respond.' })
+    expect(result).toMatchObject({ outcome: 'finished', text: 'Done' })
+    expect(String(fetch.mock.calls[1]![1].body)).toContain('did not respond in time')
     expect(session.snapshot.status).toBe('idle')
   })
 })

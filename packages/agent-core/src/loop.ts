@@ -4,6 +4,7 @@ import { IMAGE_DROPPED_NOTE, MAX_HISTORY_IMAGES, boundToolImages, imagesLeftOut 
 import type { AgentSkill, ExecutedToolCall } from './skill'
 import type {
   AgentImage,
+  AgentPhase,
   AgentMessage,
   AgentStreamHandle,
   AgentToolCall,
@@ -36,6 +37,8 @@ export interface AgentRunResult {
 export interface AgentLoopEvents<TSnapshot> {
   /** cumulative assistant text of the current turn (call per delta) */
   onText?(text: string): void
+  /** what the model is doing before visible text: thinking, writing a tool call */
+  onPhase?(phase: AgentPhase): void
   /** a tool is about to execute (UI shows a live "running" indicator; onToolExecuted always follows) */
   onToolStart?(call: AgentToolCall): void
   onToolExecuted?(event: ToolExecutedEvent<TSnapshot>): void
@@ -942,6 +945,14 @@ export class AgentLoop<TSnapshot = unknown> {
           onReasoning: (text) => {
             if (generation !== this.generation || settled) return
             this.turnReasoning += text
+          },
+          onPhase: (phase) => {
+            if (generation !== this.generation || settled) return
+            try {
+              this.options.events?.onPhase?.(phase)
+            } catch {
+              /* A status line cannot end the run. */
+            }
           },
           onToolCall: (call) => {
             if (generation !== this.generation || settled) return

@@ -50,6 +50,8 @@ export default {
   tools: 'פעילות כלים',
   toolFailed: 'השלב נכשל',
   stepRunning: 'העבודה מתבצעת…',
+  phaseThinking: 'חושב…',
+  phaseWritingStep: 'כותב את השלב הבא…',
   stepProgress: 'העבודה מתבצעת… {done} מתוך {total}',
   stepRead: 'עיין במסמך',
   stepChanged: 'שינה את המסמך',

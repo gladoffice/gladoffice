@@ -1,6 +1,7 @@
 export type {
   AgentImage,
   AgentMessage,
+  AgentPhase,
   AgentStreamCallbacks,
   AgentStreamHandle,
   AgentStreamRequest,

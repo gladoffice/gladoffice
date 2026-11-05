@@ -768,6 +768,26 @@ describe('AgentLoop', () => {
     expect(loop.messages.map((m) => m.role)).toEqual(['user', 'assistant'])
   })
 
+  it('the loop forwards what the model is doing before its text', async () => {
+    const transport = scriptedTransport([
+      (cb) => {
+        cb.onPhase?.({ kind: 'thinking' })
+        cb.onPhase?.({ kind: 'tool-input', toolName: 'do_thing' })
+        cb.onDelta('ok')
+        cb.onDone()
+      },
+    ])
+    const phases: string[] = []
+    const loop = new AgentLoop({
+      transport,
+      skill: makeSkill(),
+      events: { onPhase: (phase) => phases.push(phase.kind) },
+    })
+    loop.run('q')
+    await flush()
+    expect(phases).toEqual(['thinking', 'tool-input'])
+  })
+
   it('a failed run whose tools changed the document keeps them, closed by a failure marker', async () => {
     const transport = scriptedTransport([
       (cb) => {

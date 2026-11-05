@@ -128,7 +128,7 @@ describe('shared agent session with the real loop', () => {
     storage.resolve()
     await forgetting
   })
-  it('an editor that stops answering ends the run with a clear error', async () => {
+  it('an editor that does not answer in time fails the call, and the run goes on', async () => {
     await setConfiguration(config)
     const editorState = editor()
     vi.mocked(editorState.surface.execute).mockResolvedValueOnce({
@@ -142,10 +142,13 @@ describe('shared agent session with the real loop', () => {
       .mockResolvedValue(response('More'))
     const agent = session(editorState.surface, fetch)
     const result = await agent.send({ text: 'Append' })
-    expect(result).toMatchObject({ outcome: 'error', error: 'The editor did not respond.' })
+    expect(result).toMatchObject({ outcome: 'finished', text: 'More' })
     expect(agent.snapshot.status).toBe('idle')
     expect(editorState.surface.endRun).toHaveBeenCalledOnce()
-    expect(fetch).toHaveBeenCalledOnce()
+    // the model heard the editor was slow, never that the user stopped
+    const second = String((fetch.mock.calls[1]![1] as RequestInit).body)
+    expect(second).toContain('did not respond in time')
+    expect(second).not.toContain('the user stopped')
     expect((await agent.send({ text: 'Again' })).accepted).toBe(true)
   })
   it('Undo run reports not-latest when a later edit came first', async () => {
