@@ -321,7 +321,12 @@ test('PDF phone image tools keep crop cutout and opacity controls reachable', as
       await dialog
         .getByRole('button', { name: 'Top-left crop handle', exact: true })
         .press('ArrowRight')
-    } else await dialog.getByRole('slider').fill('50')
+    } else {
+      // the shared Remove background dialog starts on one click; its tolerance is the
+      // By colour method's (docs/spec/editors.md)
+      if (mode === 'cutout') await clickReachable(dialog.locator('[data-cutout-method="colour"]'))
+      await dialog.getByRole('slider').fill('50')
+    }
     await dismissPhoneDialog(dialog)
     await expect(frame.getByTestId('edit-undo')).toBeDisabled()
   }
