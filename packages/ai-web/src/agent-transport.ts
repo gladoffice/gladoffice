@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { AgentTransport } from '@gladoffice/agent-core'
 import { ProviderError, streamCompletion, type ProviderErrorKind } from './client'
-import { getAgentAccess, getConfiguration, onAgentAccessChange } from './settings'
+import type { AgentDomain } from '@gladoffice/platform'
+import { EDITOR_THINKS, getAgentAccess, getConfiguration, onAgentAccessChange } from './settings'
 import { withRunBudget } from './run-budget'
 import {
   KIND_PROBLEM,
@@ -33,6 +34,8 @@ export const providerFailureProblem = providerProblemOf
 export interface AgentTransportOptions {
   /** Captured by an explicit Send, never renewed by a background request. */
   accessGeneration: number
+  /** The editor the run belongs to: Auto thinks as it needs (docs/spec/ai.md, Thinking). */
+  domain?: AgentDomain
   fetch?: typeof fetch
 }
 
@@ -88,7 +91,11 @@ export function createAgentTransport(options: AgentTransportOptions): AgentTrans
           callbacks.onPhase?.({ kind: 'requesting' })
           const completion = await streamCompletion(
             configuration,
-            { ...request, messages: withRunBudget(request.messages) },
+            {
+              ...request,
+              messages: withRunBudget(request.messages),
+              ...(options.domain ? { thinking: EDITOR_THINKS[options.domain] } : {}),
+            },
             {
               onDelta(text) {
                 if (finished || controller.signal.aborted) return

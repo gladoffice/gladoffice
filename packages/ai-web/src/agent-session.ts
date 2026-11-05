@@ -705,6 +705,7 @@ export function createAgentSession(options: AgentSessionOptions): AgentSession {
                   maxHistory: MAX_HISTORY_MESSAGES,
                   transport: createAgentTransport({
                     accessGeneration: run.generation,
+                    domain: context.manifest.domain,
                     ...(options.fetch ? { fetch: options.fetch } : {}),
                   }),
                   skill: (() => {

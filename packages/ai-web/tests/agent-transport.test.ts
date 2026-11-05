@@ -209,3 +209,29 @@ describe('shared loop provider transport', () => {
     }
   })
 })
+
+describe("the dock tells the transport its editor's domain", () => {
+  const deepseek = {
+    provider: 'custom' as const,
+    apiKey: 'PRIVATE_KEY_SENTINEL',
+    model: 'deepseek-flash',
+    baseUrl: 'https://api.deepseek.com',
+    remember: false,
+  }
+  it.each([
+    ['sheets', 'enabled'],
+    ['artboard', 'disabled'],
+    [undefined, 'disabled'],
+  ] as const)('%s asks DeepSeek for thinking %s under Auto', async (domain, type) => {
+    await setConfiguration(deepseek)
+    const fetch = vi.fn().mockResolvedValue(response())
+    const cb = callbacks()
+    createAgentTransport({
+      accessGeneration: getAgentAccess().generation,
+      fetch,
+      ...(domain ? { domain } : {}),
+    }).stream(request, cb)
+    await vi.waitFor(() => expect(cb.onDone).toHaveBeenCalledOnce())
+    expect(JSON.parse(fetch.mock.calls[0]![1].body).thinking).toEqual({ type })
+  })
+})

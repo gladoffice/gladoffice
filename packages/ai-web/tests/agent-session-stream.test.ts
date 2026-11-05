@@ -168,3 +168,19 @@ it.each([
     expect(session.snapshot).toMatchObject({ error: null, errorKind: null })
   },
 )
+
+it("the dock tells the transport its editor's domain", async () => {
+  // the fake editor is a PDF editor: Auto thinks there (docs/spec/ai.md, Thinking)
+  await setConfiguration({
+    ...config,
+    provider: 'custom',
+    model: 'deepseek-flash',
+    baseUrl: 'https://api.deepseek.com',
+  })
+  const fetch = vi.fn().mockResolvedValue(response('Done'))
+  const state = editor()
+  const session = createAgentSession({ surface: state.surface, sessionId: 'session', fetch })
+  sessions.push(session)
+  await session.send({ text: 'hello' })
+  expect(JSON.parse(fetch.mock.calls[0]![1].body).thinking).toEqual({ type: 'enabled' })
+})

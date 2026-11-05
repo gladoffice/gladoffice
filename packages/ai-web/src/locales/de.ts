@@ -105,9 +105,12 @@ export default {
     'Anfragen gehen direkt an api.deepseek.com. Einen Schlüssel erstellen Sie unter platform.deepseek.com. deepseek-flash kann Bilder lesen und sich daher gerenderte Seiten ansehen; deepseek-v4-pro liest nur Text.',
   help_openrouter:
     'Anfragen gehen direkt an openrouter.ai, das sie an das von Ihnen gewählte Modell weitergibt. Einen Schlüssel erstellen Sie unter openrouter.ai; Verbindung testen listet die Modell-IDs auf.',
-  thinking: 'Das Modell vor der Antwort nachdenken lassen',
-  thinkingNote:
-    'Langsamer, und lange Aufgaben können abbrechen, bevor sie fertig sind. Für die meisten Arbeiten besser ausgeschaltet lassen.',
+  thinkingMode: 'Nachdenken',
+  thinkingAuto: 'Automatisch (je nach Editor)',
+  thinkingOn: 'Immer an',
+  thinkingOff: 'Immer aus',
+  thinkingModeNote:
+    'Nachdenken ist langsamer, macht aber weniger Fehler. Automatisch denkt das Modell in Dokumenten, Tabellen, PDF und Code nach, wo es auf Genauigkeit ankommt, und antwortet in Designs, Websites, Apps, Präsentationen und Musik schneller.',
   pictures: 'Dieses Modell kann Bilder lesen',
   picturesNote:
     'Aktivieren Sie das Kontrollkästchen, wenn das Modell Bilder verarbeitet (gerenderte Seiten, angehängte Bilder, Anmerkungen). Verbindung testen aktiviert es, wenn der Anbieter es angibt.',

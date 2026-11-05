@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { platform } from '@gladoffice/platform'
+import type { AgentDomain } from '@gladoffice/platform'
 import type { AiConfiguration } from './types'
 import { PROVIDERS } from './types'
 import { en } from './locales/en'
@@ -128,6 +129,19 @@ async function writeRemembered(configuration: AiConfiguration | null): Promise<v
   return keychain.delete(KEYCHAIN_ENTRY)
 }
 
+/**
+ * Whether Auto thinks, per editor (docs/spec/ai.md, Thinking): where accuracy matters
+ * (sums, cleaning, document facts, code) it does; where speed matters it does not.
+ */
+export const EDITOR_THINKS: Readonly<Record<AgentDomain, boolean>> = Object.freeze({
+  sheets: true,
+  docs: true,
+  pdf: true,
+  text: true,
+  artboard: false,
+  music: false,
+})
+
 /** DeepSeek's own API: it thinks unless told not to (docs/spec/ai.md, Thinking). */
 export function isDeepSeekEndpoint(baseUrl: string | undefined): boolean {
   try {
@@ -192,7 +206,7 @@ export function validateConfiguration(value: AiConfiguration): AiConfiguration {
       apiKey: value.apiKey.trim(),
       model: value.model.trim(),
       baseUrl: url.href.replace(/\/+$/, ''),
-      ...(value.thinking === true ? { thinking: true } : {}),
+      ...(typeof value.thinking === 'boolean' ? { thinking: value.thinking } : {}),
       ...(typeof value.pictures === 'boolean' ? { pictures: value.pictures } : {}),
       remember: value.remember === true,
     }

@@ -287,25 +287,21 @@ export function buildRequest(
       },
     }
   const deepseek = config.provider === 'custom' && isDeepSeekEndpoint(config.baseUrl)
+  // Always on or off, else as the editor asks (docs/spec/ai.md, Thinking)
+  const thinks = deepseek && (config.thinking ?? request.thinking ?? false)
   return {
     url: `${config.provider === 'custom' ? config.baseUrl : 'https://api.openai.com/v1'}/chat/completions`,
     headers: { 'content-type': 'application/json', authorization: `Bearer ${config.apiKey}` },
     body: {
       model: config.model,
-      messages: openAiMessages(
-        request,
-        deepseek && config.thinking === true,
-        modelReadsPictures(config) !== false,
-      ),
+      messages: openAiMessages(request, thinks, modelReadsPictures(config) !== false),
       ...(config.provider === 'custom'
         ? { max_tokens: limit }
         : explicit
           ? { max_completion_tokens: explicit }
           : {}),
       // DeepSeek thinks by default and spends the output limit on it (docs/spec/ai.md, Thinking)
-      ...(deepseek
-        ? { thinking: { type: config.thinking === true ? 'enabled' : 'disabled' } }
-        : {}),
+      ...(deepseek ? { thinking: { type: thinks ? 'enabled' : 'disabled' } } : {}),
       stream,
       // OpenAI reports usage, cache hits included, in a stream only on request; custom
       // endpoints may reject the field.

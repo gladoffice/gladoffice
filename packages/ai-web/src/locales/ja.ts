@@ -104,9 +104,12 @@ export default {
     'リクエストはapi.deepseek.comに直接送信されます。キーはplatform.deepseek.comで作成してください。deepseek-flashは画像を読み取れるため、描画したページを見ることができます。deepseek-v4-proはテキストのみ読み取ります。',
   help_openrouter:
     'リクエストはopenrouter.aiに直接送信され、選択したモデルに転送されます。キーはopenrouter.aiで作成してください。「接続をテスト」で、そのモデルIDの一覧を表示できます。',
-  thinking: '回答する前にモデルに考えさせる',
-  thinkingNote:
-    '処理が遅くなり、長いタスクは完了前に止まることがあります。ほとんどの作業ではオフのままにしてください。',
+  thinkingMode: '思考',
+  thinkingAuto: '自動（エディターごと）',
+  thinkingOn: '常にオン',
+  thinkingOff: '常にオフ',
+  thinkingModeNote:
+    '思考は時間がかかりますが、ミスが減ります。「自動」では、正確さが重要なドキュメント、スプレッドシート、PDF、コードでは思考し、デザイン、Webサイト、アプリ、プレゼンテーション、音楽ではより速く回答します。',
   pictures: 'このモデルは画像を読み取れます',
   picturesNote:
     'モデルが画像（描画したページ、添付した画像、注釈）を受け付ける場合はオンにしてください。プロバイダーが対応を示す場合は、「接続をテスト」で自動的にオンになります。',

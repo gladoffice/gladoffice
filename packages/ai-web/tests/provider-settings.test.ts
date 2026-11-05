@@ -6,6 +6,7 @@ import { readProviderStream } from '../src/provider-stream'
 import { mountAiPanel } from '../src/panel'
 import { en } from '../src/locales/en'
 import {
+  EDITOR_THINKS,
   forgetConfiguration,
   getConfiguration,
   modelReadsPictures,
@@ -52,10 +53,28 @@ const choose = (select: HTMLSelectElement, value: string) => {
   select.dispatchEvent(new Event('change'))
 }
 
-describe('DeepSeek thinking is off unless the configuration turns it on', () => {
-  it('sends thinking disabled to DeepSeek by default and enabled when ticked', () => {
-    expect(body(deepseek).thinking).toEqual({ type: 'disabled' })
-    expect(body({ ...deepseek, thinking: true }).thinking).toEqual({ type: 'enabled' })
+describe('DeepSeek thinking follows the editor unless the configuration says always', () => {
+  const thinking = (config: AiConfiguration, editorThinks?: boolean) =>
+    body(config, { ...request, ...(editorThinks === undefined ? {} : { thinking: editorThinks }) })
+      .thinking
+  it('Auto thinks as the editor asks, and not without an editor', () => {
+    expect(thinking(deepseek)).toEqual({ type: 'disabled' })
+    expect(thinking(deepseek, true)).toEqual({ type: 'enabled' })
+    expect(thinking(deepseek, false)).toEqual({ type: 'disabled' })
+  })
+  it('Always on and Always off win over the editor', () => {
+    expect(thinking({ ...deepseek, thinking: true }, false)).toEqual({ type: 'enabled' })
+    expect(thinking({ ...deepseek, thinking: false }, true)).toEqual({ type: 'disabled' })
+  })
+  it('thinks in Sheets, Docs, PDF and Code & Text, not in Design, Slides, Website or Music', () => {
+    expect(EDITOR_THINKS).toEqual({
+      sheets: true,
+      docs: true,
+      pdf: true,
+      text: true,
+      artboard: false,
+      music: false,
+    })
   })
   it('sends no thinking field to other endpoints and providers', () => {
     expect(body({ ...deepseek, baseUrl: 'https://openrouter.ai/api/v1' })).not.toHaveProperty(
@@ -63,9 +82,33 @@ describe('DeepSeek thinking is off unless the configuration turns it on', () => 
     )
     expect(body({ ...deepseek, provider: 'openai', thinking: true })).not.toHaveProperty('thinking')
   })
-  it('keeps the setting through validation', () => {
+  it('keeps Always on and Always off through validation; Auto stores nothing', () => {
     expect(validateConfiguration({ ...deepseek, thinking: true }).thinking).toBe(true)
+    expect(validateConfiguration({ ...deepseek, thinking: false }).thinking).toBe(false)
     expect(validateConfiguration(deepseek)).not.toHaveProperty('thinking')
+  })
+  it('the settings dialog offers Auto, Always on and Always off and keeps the old box', async () => {
+    // the earlier box stored true only when ticked (Always on), nothing by default (Auto)
+    for (const [saved, shown] of [
+      [true, 'on'],
+      [undefined, 'auto'],
+      [false, 'off'],
+    ] as const) {
+      await setConfiguration({ ...deepseek, ...(saved === undefined ? {} : { thinking: saved }) })
+      const { get } = await mount()
+      const select = get<HTMLSelectElement>('thinking')
+      expect([...select.options].map((o) => o.value)).toEqual(['auto', 'on', 'off'])
+      expect(select.value).toBe(shown)
+      dispose?.()
+      document.body.replaceChildren()
+    }
+    const { get } = await mount()
+    choose(get<HTMLSelectElement>('thinking'), 'off')
+    get('settings').dispatchEvent(new Event('submit', { cancelable: true }))
+    await vi.waitFor(async () => expect((await getConfiguration())?.thinking).toBe(false))
+    choose(get<HTMLSelectElement>('thinking'), 'auto')
+    get('settings').dispatchEvent(new Event('submit', { cancelable: true }))
+    await vi.waitFor(async () => expect(await getConfiguration()).not.toHaveProperty('thinking'))
   })
   it('echoes reasoning_content on DeepSeek assistant turns and reads it from the stream', async () => {
     const withReasoning: CompletionRequest = {
@@ -186,7 +229,7 @@ describe('AI settings dialog', () => {
 
   // shell re-test 2026-11-05: the preset picked before the settings loaded left the hidden
   // address empty and Save said "Enter the service's full base URL"
-  it("a preset saves its own address even when the endpoint field is empty", async () => {
+  it('a preset saves its own address even when the endpoint field is empty', async () => {
     const { get } = await mount()
     const provider = get<HTMLSelectElement>('provider')
     provider.value = 'deepseek'
@@ -203,7 +246,7 @@ describe('AI settings dialog', () => {
     await setConfiguration({ ...deepseek, thinking: true })
     const { get } = await mount()
     expect(get<HTMLSelectElement>('provider').value).toBe('deepseek')
-    expect(get<HTMLInputElement>('thinking').checked).toBe(true)
+    expect(get<HTMLSelectElement>('thinking').value).toBe('on')
   })
 
   it('changing the provider keeps the key', async () => {

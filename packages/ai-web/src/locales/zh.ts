@@ -95,8 +95,12 @@ export default {
     '请求会直接发送到api.deepseek.com。请在platform.deepseek.com创建密钥。deepseek-flash能读取图片，所以可以查看渲染后的页面；deepseek-v4-pro只能读取文字。',
   help_openrouter:
     '请求会直接发送到openrouter.ai，由它转交给你选择的模型。请在openrouter.ai创建密钥；“测试连接”会列出它的模型ID。',
-  thinking: '让模型先思考再回答',
-  thinkingNote: '速度更慢，较长的任务可能在完成前就停止。大多数工作请保持关闭。',
+  thinkingMode: '思考',
+  thinkingAuto: '自动（按编辑器）',
+  thinkingOn: '始终开启',
+  thinkingOff: '始终关闭',
+  thinkingModeNote:
+    '思考更慢，但出错更少。选择“自动”时，模型会在文档、表格、PDF和代码中思考，因为这些场景更看重准确性；在设计、网站、应用、幻灯片和音乐中则回答得更快。',
   pictures: '此模型能读取图片',
   picturesNote:
     '如果模型支持图片（渲染后的页面、附加的图片、标注），请勾选。服务商声明支持时，“测试连接”会自动勾选。',

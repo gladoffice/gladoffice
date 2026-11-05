@@ -104,9 +104,12 @@ export default {
     'Yêu cầu được gửi thẳng đến api.deepseek.com. Hãy tạo khóa tại platform.deepseek.com. deepseek-flash đọc được hình ảnh nên có thể xem các trang đã hiển thị; deepseek-v4-pro chỉ đọc văn bản.',
   help_openrouter:
     'Yêu cầu được gửi thẳng đến openrouter.ai, nơi chuyển tiếp chúng đến mô hình bạn chọn. Hãy tạo khóa tại openrouter.ai; Kiểm tra kết nối sẽ liệt kê các ID mô hình của nhà cung cấp.',
-  thinking: 'Để mô hình suy nghĩ trước khi trả lời',
-  thinkingNote:
-    'Chậm hơn, và các tác vụ dài có thể dừng trước khi hoàn tất. Với phần lớn công việc, hãy để tắt.',
+  thinkingMode: 'Suy nghĩ',
+  thinkingAuto: 'Tự động (theo trình chỉnh sửa)',
+  thinkingOn: 'Luôn bật',
+  thinkingOff: 'Luôn tắt',
+  thinkingModeNote:
+    'Suy nghĩ chậm hơn nhưng ít sai sót hơn. Ở chế độ Tự động, mô hình suy nghĩ trong tài liệu, bảng tính, PDF và mã, nơi độ chính xác quan trọng, và trả lời nhanh hơn trong thiết kế, trang web, ứng dụng, bản trình bày và âm nhạc.',
   pictures: 'Mô hình này đọc được hình ảnh',
   picturesNote:
     'Hãy chọn nếu mô hình nhận được hình ảnh (trang đã hiển thị, hình ảnh đính kèm, chú thích). Kiểm tra kết nối sẽ tự chọn khi nhà cung cấp cho biết.',

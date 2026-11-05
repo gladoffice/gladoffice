@@ -104,9 +104,12 @@ export default {
     'Požadavky jdou přímo na api.deepseek.com. Klíč vytvoříte na platform.deepseek.com. deepseek-flash umí číst obrázky, takže se dokáže podívat na vykreslené stránky; deepseek-v4-pro čte jen text.',
   help_openrouter:
     'Požadavky jdou přímo na openrouter.ai, který je předá modelu, který si vyberete. Klíč vytvoříte na openrouter.ai; Otestovat připojení vypíše jeho ID modelů.',
-  thinking: 'Nechat model před odpovědí přemýšlet',
-  thinkingNote:
-    'Je to pomalejší a dlouhé úlohy se mohou zastavit dřív, než skončí. Pro většinu práce nechte vypnuté.',
+  thinkingMode: 'Přemýšlení',
+  thinkingAuto: 'Automaticky (podle editoru)',
+  thinkingOn: 'Vždy zapnuto',
+  thinkingOff: 'Vždy vypnuto',
+  thinkingModeNote:
+    'Přemýšlení je pomalejší, ale model dělá méně chyb. Automaticky model přemýšlí v dokumentech, tabulkách, PDF a kódu, kde záleží na přesnosti, a rychleji odpovídá v návrzích, webech, aplikacích, prezentacích a hudbě.',
   pictures: 'Tento model umí číst obrázky',
   picturesNote:
     'Zaškrtněte, pokud model přijímá obrázky (vykreslené stránky, přiložené obrázky, poznámky). Otestovat připojení volbu zaškrtne, když to poskytovatel uvede.',

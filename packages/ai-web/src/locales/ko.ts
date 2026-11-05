@@ -103,8 +103,12 @@ export default {
     '요청은 api.deepseek.com으로 바로 전송됩니다. 키는 platform.deepseek.com에서 만드세요. deepseek-flash는 이미지를 읽을 수 있어 렌더링된 페이지를 볼 수 있고, deepseek-v4-pro는 텍스트만 읽습니다.',
   help_openrouter:
     '요청은 openrouter.ai로 바로 전송되고, openrouter.ai가 선택한 모델에 전달합니다. 키는 openrouter.ai에서 만드세요. 연결 테스트를 누르면 모델 ID 목록이 표시됩니다.',
-  thinking: '답하기 전에 모델이 생각하게 하기',
-  thinkingNote: '더 느리며, 긴 작업은 끝나기 전에 멈출 수 있습니다. 대부분의 작업에서는 꺼 두세요.',
+  thinkingMode: '생각',
+  thinkingAuto: '자동(편집기별)',
+  thinkingOn: '항상 켜짐',
+  thinkingOff: '항상 꺼짐',
+  thinkingModeNote:
+    '생각하면 더 느리지만 실수가 줄어듭니다. 자동으로 두면 정확성이 중요한 문서, 스프레드시트, PDF, 코드에서는 모델이 생각하고, 디자인, 웹사이트, 앱, 프레젠테이션, 음악에서는 더 빠르게 답합니다.',
   pictures: '이 모델은 이미지를 읽을 수 있음',
   picturesNote:
     '모델이 이미지(렌더링된 페이지, 첨부한 이미지, 주석)를 받을 수 있으면 켜세요. 제공업체가 알려 주면 연결 테스트가 자동으로 켭니다.',

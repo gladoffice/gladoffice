@@ -104,9 +104,12 @@ export default {
     'Permintaan terus ke api.deepseek.com. Cipta kunci di platform.deepseek.com. deepseek-flash boleh membaca gambar, jadi ia boleh melihat halaman yang telah dirender; deepseek-v4-pro hanya membaca teks.',
   help_openrouter:
     'Permintaan terus ke openrouter.ai, yang meneruskannya kepada model pilihan anda. Cipta kunci di openrouter.ai; Uji sambungan menyenaraikan ID modelnya.',
-  thinking: 'Biarkan model berfikir sebelum menjawab',
-  thinkingNote:
-    'Lebih perlahan, dan tugas panjang mungkin berhenti sebelum selesai. Biarkan dimatikan untuk kebanyakan kerja.',
+  thinkingMode: 'Pemikiran',
+  thinkingAuto: 'Auto (mengikut editor)',
+  thinkingOn: 'Sentiasa hidup',
+  thinkingOff: 'Sentiasa mati',
+  thinkingModeNote:
+    'Pemikiran lebih perlahan tetapi mengurangkan kesilapan. Auto membolehkan model berfikir dalam dokumen, hamparan, PDF dan kod, yang mementingkan ketepatan, dan menjawab lebih pantas dalam reka bentuk, tapak web, apl, persembahan dan muzik.',
   pictures: 'Model ini boleh membaca gambar',
   picturesNote:
     'Tandakan jika model menerima gambar (halaman yang dirender, gambar yang dilampirkan, anotasi). Uji sambungan menandakannya apabila pembekal menyatakannya.',

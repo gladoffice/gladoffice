@@ -49,12 +49,27 @@ Inputs are still validated against the full schema when they run.
   - A custom base URL loses a pasted `/chat/completions` (and trailing slashes)
     (`a pasted chat/completions suffix is stripped`).
   - **Thinking** (custom endpoints on `api.deepseek.com` only; `thinking` in the
-    configuration): off unless the user ticks it, because DeepSeek's thinking spends the
-    output limit before the answer and makes long tool runs slow or cut off. Off sends
-    `thinking: {type: "disabled"}`, on sends `{type: "enabled"}` and echoes the turn's
-    `reasoning_content` back on its assistant messages within the run, as DeepSeek
-    requires with tools. Other endpoints get no thinking field; the model's default
-    applies (`DeepSeek thinking is off unless the configuration turns it on`).
+    configuration): a three-way setting, "Auto (by editor)" (the default), "Always on"
+    and "Always off" (owner decision, 2026-11-05). DeepSeek's thinking is 1.2 to 2 times
+    slower but more accurate: with it off a Sheets total came out wrong (57,060.65 for
+    56,660.65) and a cleaning step was claimed verified when it was not; with it on both
+    were right. Auto therefore thinks where accuracy matters and answers fast where it
+    does not, by the editor's agent domain (`EDITOR_THINKS`):
+    - on: Sheets, Docs, PDF, and Code & Text (code and data edits need the same care);
+    - off: Design, Website & App and Slides (the `artboard` domain: quality was as good
+      with it off) and Music (composition works either way, so the faster setting).
+
+    The dock passes its editor's domain to the transport (the Docs writer counts as
+    Docs), which puts the Auto choice on the request; a request without one does not
+    think. The configuration
+    stores `thinking: true` for Always on, `false` for Always off, and nothing for Auto,
+    so no migration is needed: the earlier on/off box stored `true` only when the user
+    ticked it, which stays Always on, and nothing for its default (off), which becomes
+    Auto. Off sends `thinking: {type: "disabled"}`, on sends `{type: "enabled"}` and
+    echoes the turn's `reasoning_content` back on its assistant messages within the run,
+    as DeepSeek requires with tools. Other endpoints get no thinking field; the model's
+    default applies (`DeepSeek thinking follows the editor unless the configuration says
+    always`, `the dock tells the transport its editor's domain`).
   - **Test connection** (a button in the settings dialog; the dialog's only request, sent
     only on that click): one cheap request with the form's values, not saved: `GET
 /models/<model>` for Anthropic, OpenAI and Gemini, `GET <base>/models` for custom
@@ -431,7 +446,7 @@ choice`).
   - The request leaves room for the model's reasoning: `maxTokens` 4,096 plus 64 per
     question; a reasoning model spends hundreds of tokens before the call.
   - A decision never thinks (DeepSeek gets `thinking: {type: "disabled"}` even when the
-    configuration turns Thinking on) and gives up after 20 seconds with a
+    configuration says Always on, and whatever the editor) and gives up after 20 seconds with a
     `ProviderError`: decisions run inside an editor tool call, which the dock waits 30
     seconds for, and every caller falls back to its rules on an error, so a slow model
     never ends the run (`a decision never thinks and gives up after its own deadline`).
@@ -1033,7 +1048,8 @@ it unedited, applies it and writes content into it`
 - AI settings and providers (`packages/ai-web/tests/provider-settings.test.ts`,
   `provider-problems.test.ts`, `run-budget.test.ts`): `presets fill the base URL and
 suggest model ids`, `changing the provider keeps the key`, `a pasted chat/completions
-suffix is stripped`, `DeepSeek thinking is off unless the configuration turns it on`,
+suffix is stripped`, `DeepSeek thinking follows the editor unless the configuration says
+always`, `the dock tells the transport its editor's domain`,
   `Test connection reports key, address and model problems in plain words`, `provider
 failures are classified by status and body`, `a long run is asked to finish and ask the
 user`, `a long answer without visible text reports thinking and the tool being written`,

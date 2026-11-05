@@ -223,7 +223,7 @@ export async function decide<const Q extends DecisionQuestions>(
   options: DecideOptions,
 ): Promise<DecisionResult<Q>> {
   // a decision never thinks: DeepSeek's thinking takes longer than the deadline
-  const { thinking: _thinking, ...configuration } = validateConfiguration(options.configuration)
+  const configuration = { ...validateConfiguration(options.configuration), thinking: false }
   if (!validQuestions(questions))
     throw new ProviderError('endpoint', 'The decision request was invalid.')
   const deadline = new AbortController()
