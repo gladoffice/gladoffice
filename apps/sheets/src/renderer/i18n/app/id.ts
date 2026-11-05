@@ -355,6 +355,8 @@ export const id = {
   appTableNameUsed: 'Nama tabel "{name}" sudah dipakai pada sesi ini.',
   appTableOverlapsSession:
     'Rentang tumpang-tindih dengan tabel "{name}" yang dibuat pada sesi ini.',
+  appTableOverlapsFilter:
+    'Rentang tumpang-tindih dengan Filter Otomatis lembar ({range}) — matikan filter dahulu; tabel sudah memiliki tombol filter sendiri.',
   appTablesNeedFile: 'Buka file XLSX dahulu — tabel ditulis ke file.',
   appTableSelectRange: 'Pilih rentang data dahulu — header di baris pertamanya.',
   appTableCreated: 'Tabel dibuat — simpan dengan ⌘S.',

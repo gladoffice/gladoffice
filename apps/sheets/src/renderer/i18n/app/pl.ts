@@ -373,6 +373,8 @@ export const pl = {
   appTableTooWide: 'Tabela może obejmować maksymalnie 1000 kolumn.',
   appTableNameUsed: 'Nazwa tabeli „{name}” została już użyta w tej sesji.',
   appTableOverlapsSession: 'Zakres nakłada się na tabelę „{name}” utworzoną w tej sesji.',
+  appTableOverlapsFilter:
+    'Zakres nakłada się na Autofiltr arkusza ({range}) — najpierw wyłącz filtr; tabela ma własne przyciski filtrów.',
   appTablesNeedFile: 'Najpierw otwórz plik XLSX — tabele są zapisywane w pliku.',
   appTableSelectRange: 'Najpierw zaznacz zakres danych — nagłówki w pierwszym wierszu.',
   appTableCreated: 'Utworzono tabelę — zapisz za pomocą ⌘S.',

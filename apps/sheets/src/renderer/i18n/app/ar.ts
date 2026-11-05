@@ -343,6 +343,8 @@ export const ar = {
   appTableTooWide: 'يمكن أن يمتد الجدول على 1,000 عمود كحد أقصى.',
   appTableNameUsed: 'اسم الجدول «{name}» مستخدم بالفعل في هذه الجلسة.',
   appTableOverlapsSession: 'يتداخل النطاق مع الجدول «{name}» الذي أُنشئ في هذه الجلسة.',
+  appTableOverlapsFilter:
+    'يتداخل النطاق مع التصفية التلقائية للورقة ({range}) — أوقف التصفية أولاً؛ فللجدول أزرار تصفية خاصة به.',
   appTablesNeedFile: 'افتح ملف XLSX أولاً — تُكتب الجداول في الملف.',
   appTableSelectRange: 'حدد نطاق بيانات أولاً — الرؤوس في صفه الأول.',
   appTableCreated: 'تم إنشاء الجدول — احفظ بـ ⌘S.',

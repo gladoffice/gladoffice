@@ -78,6 +78,7 @@ import {
   collectStreamedFormulaPrecedents,
   lazyGateFailure,
   streamedRefSheetList,
+  tableOverlapping,
   type StreamedRefSheet,
 } from './plan-operations'
 import { structuralDeleteFormulaError } from './structural-delete-formulas'
@@ -838,8 +839,24 @@ async function executeOp(op: PlannedOp, run: OpRun): Promise<void> {
       throw new Error(t('appAutoFilterRemoveFailed'))
     }
   } else if (op.op === 'set_filter_criteria') {
+    const target = sheetById(op.sheetId)
+    if (!target.getFilter()) {
+      const column = columnIndex(op.column)
+      const table = tableOverlapping(state, op.sheetId, {
+        startRow: 0,
+        endRow: target.getMaxRows() - 1,
+        startColumn: column,
+        endColumn: column,
+      })
+      if (table !== null) {
+        throw new Error(
+          `Column ${op.column} is in table "${table}", whose own filter cannot be set yet, and ` +
+            'a sheet auto-filter cannot overlap a table. Nothing was filtered.',
+        )
+      }
+    }
     applyFilterCriteria(
-      sheetById(op.sheetId),
+      target,
       op.column,
       op.values === null ? null : { values: op.values },
     )

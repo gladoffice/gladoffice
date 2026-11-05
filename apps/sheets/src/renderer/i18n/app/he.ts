@@ -327,6 +327,8 @@ export const he = {
   appTableTooWide: 'טבלה יכולה להשתרע על 1,000 עמודות לכל היותר.',
   appTableNameUsed: 'שם הטבלה "{name}" כבר שימש בהפעלה זו.',
   appTableOverlapsSession: 'הטווח חופף לטבלה "{name}" שנוצרה בהפעלה זו.',
+  appTableOverlapsFilter:
+    'הטווח חופף לסינון האוטומטי של הגיליון ({range}) — כבה תחילה את הסינון; לטבלה יש לחצני סינון משלה.',
   appTablesNeedFile: 'פתח תחילה קובץ XLSX — טבלאות נכתבות לקובץ.',
   appTableSelectRange: 'בחר תחילה את טווח הנתונים — כותרות בשורה הראשונה.',
   appTableCreated: 'הטבלה נוצרה — שמור עם ⌘S.',

@@ -163,4 +163,9 @@ describe('Sheets token budget', () => {
     expect(systemPrompt).toContain('Never save, export, download')
     expect(systemPrompt).not.toContain('temporary COUNTIFS helper cell')
   })
+  it('the dock prompt asks for the destructive change before preparing it', async () => {
+    const f = fixture()
+    const { systemPrompt } = value(await f.surface.inspect({})).manifest
+    expect(systemPrompt).toContain('Do not prepare a destructive change')
+  })
 })

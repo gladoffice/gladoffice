@@ -393,6 +393,8 @@ export const fr = {
   appTableTooWide: 'Un tableau peut comporter au maximum 1 000 colonnes.',
   appTableNameUsed: 'Le nom de tableau « {name} » a déjà été utilisé pendant cette session.',
   appTableOverlapsSession: 'La plage chevauche le tableau « {name} » créé pendant cette session.',
+  appTableOverlapsFilter:
+    "La plage chevauche le filtre automatique de la feuille ({range}) — désactivez d'abord le filtre ; le tableau apporte ses propres boutons de filtre.",
   appTablesNeedFile: "Ouvrez d'abord un fichier XLSX — les tableaux sont écrits dans le fichier.",
   appTableSelectRange:
     "Sélectionnez d'abord la plage de données — les en-têtes dans sa première ligne.",

@@ -319,6 +319,8 @@ export const zh = {
   appTableTooWide: '表格最多1,000列。',
   appTableNameUsed: '表名“{name}”本次会话已使用过。',
   appTableOverlapsSession: '该区域与本次会话创建的表格“{name}”重叠。',
+  appTableOverlapsFilter:
+    '该区域与工作表的自动筛选（{range}）重叠——请先关闭筛选；表格自带筛选按钮。',
   appTablesNeedFile: '请先打开XLSX文件——表格会写入文件。',
   appTableSelectRange: '请先选中数据区域——首行为表头。',
   appTableCreated: '表格已创建——⌘S保存。',

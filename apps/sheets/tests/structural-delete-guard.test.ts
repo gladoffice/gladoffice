@@ -72,14 +72,42 @@ describe('structuralDeleteFormulaError', () => {
   })
 
   it('flags deleted rows the same way', async () => {
-    stubFormulas({ sh1: ['=SUM($A$7:$C$7)'] })
+    // the formula sits in row 7 and reads only row 8
+    stubFormulas({ sh1: ['=SUM($A$8:$C$8)'] })
     const error = await structuralDeleteFormulaError(state(), workbook, {
       op: 'delete_rows',
       sheetId: 'sh1',
-      row: 7,
+      row: 8,
       count: 1,
     })
     expect(error).toContain('deleted rows')
+  })
+
+  it('formulas inside the deleted rows do not block the deletion', async () => {
+    // stubFormulas puts the formulas at rows 7 and 8 (0-based 6 and 7) of column A
+    stubFormulas({ sh1: ['=E7*F7', '=E8*F8'] })
+    const delRows = { op: 'delete_rows', sheetId: 'sh1', row: 7, count: 2 } as const
+    expect(await structuralDeleteFormulaError(state(), workbook, delRows)).toBeNull()
+    // the same text in a row that stays still blocks it
+    stubFormulas({ sh1: ['=E7*F7', '=E8*F8', '=E8*F8'] })
+    expect(await structuralDeleteFormulaError(state(), workbook, delRows)).toContain(
+      'deleted rows',
+    )
+    // a session formula inside the deleted span does not count either
+    stubFormulas({ sh1: [] })
+    const journaled = state({
+      editJournal: {
+        cells: new Map([
+          ['sh1', new Map([['6:3', { row: 6, column: 3, formula: '=E7*F7' }]])],
+        ]),
+        structuralOps: new Map(),
+        sheets: { added: new Set(), removed: new Set() },
+      },
+    })
+    expect(await structuralDeleteFormulaError(journaled, workbook, delRows)).toBeNull()
+    // on another sheet the cell position is not deleted
+    stubFormulas({ sh1: [], sh2: ['=Data!E7*Data!F7'] })
+    expect(await structuralDeleteFormulaError(state(), workbook, delRows)).not.toBeNull()
   })
 
   it('only considers qualified references on other sheets', async () => {
@@ -199,6 +227,17 @@ describe('structuralDeleteFormulaErrorSync (UI gate)', () => {
       },
     })
     expect(structuralDeleteFormulaErrorSync(streamedShifted, wb, delD)).toBeNull()
+  })
+
+  it('formulas inside the deleted columns do not block the deletion (UI gate)', () => {
+    // full-load: column D (index 3) holds a formula that references only column D
+    const wb = syncWorkbook({ sh1: [['', '', '', '=D2*2']], sh2: [[]] })
+    expect(structuralDeleteFormulaErrorSync(state({ formulaMode: true }), wb, delD)).toBeNull()
+    const streamed = state({
+      formulaMode: false,
+      formulaText: new Map([['sh1', new Map([['0:3', '=D2*2']])]]),
+    })
+    expect(structuralDeleteFormulaErrorSync(streamed, syncWorkbook({ sh1: [[]], sh2: [[]] }), delD)).toBeNull()
   })
 
   it('uses the harvested formula index on streamed workbooks', () => {

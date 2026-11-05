@@ -379,6 +379,8 @@ export const nl = {
   appTableTooWide: 'Een tabel kan maximaal 1.000 kolommen beslaan.',
   appTableNameUsed: 'Tabelnaam "{name}" is in deze sessie al gebruikt.',
   appTableOverlapsSession: 'Het bereik overlapt tabel "{name}" die in deze sessie is gemaakt.',
+  appTableOverlapsFilter:
+    'Het bereik overlapt het AutoFilter van het werkblad ({range}) — schakel het filter eerst uit; de tabel heeft zijn eigen filterknoppen.',
   appTablesNeedFile: 'Open eerst een XLSX-bestand — tabellen worden in het bestand geschreven.',
   appTableSelectRange: 'Selecteer eerst het gegevensbereik — veldnamen in de eerste rij.',
   appTableCreated: 'Tabel gemaakt — sla op met ⌘S.',

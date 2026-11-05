@@ -54,6 +54,7 @@
     "@univerjs/sheets-formula": "^0.25.1",
     "@univerjs/sheets-formula-ui": "^0.25.1",
     "@univerjs/sheets-numfmt-ui": "^0.25.1",
+    "@univerjs/sheets-table": "^0.25.1",
     "@univerjs/sheets-ui": "^0.25.1",
     "@univerjs/themes": "^0.25.1",
     "@univerjs/ui": "^0.25.1",

@@ -353,6 +353,8 @@ export const vi = {
   appTableTooWide: 'Một bảng có thể mở rộng tối đa 1.000 cột.',
   appTableNameUsed: 'Tên bảng "{name}" đã được sử dụng trong phiên này.',
   appTableOverlapsSession: 'Vùng chọn chồng chéo với bảng "{name}" được tạo trong phiên này.',
+  appTableOverlapsFilter:
+    'Vùng chọn chồng chéo với Tự động lọc của trang tính ({range}) — trước tiên hãy tắt bộ lọc; bảng có sẵn các nút lọc riêng.',
   appTablesNeedFile: 'Trước tiên hãy mở tệp XLSX — các bảng sẽ được ghi vào tệp.',
   appTableSelectRange: 'Trước tiên hãy chọn vùng dữ liệu — hàng đầu tiên là tiêu đề.',
   appTableCreated: 'Đã tạo bảng — lưu bằng ⌘S.',

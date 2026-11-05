@@ -377,6 +377,8 @@ export const es = {
   appTableTooWide: 'Una tabla puede abarcar como máximo 1.000 columnas.',
   appTableNameUsed: 'El nombre de tabla "{name}" ya se usó en esta sesión.',
   appTableOverlapsSession: 'El rango se superpone con la tabla "{name}" creada en esta sesión.',
+  appTableOverlapsFilter:
+    'El rango se superpone con el autofiltro de la hoja ({range}) — desactiva primero el filtro; la tabla trae sus propios botones de filtro.',
   appTablesNeedFile: 'Abre primero un archivo XLSX — las tablas se escriben en el archivo.',
   appTableSelectRange:
     'Selecciona primero el rango de datos — con los encabezados en su primera fila.',

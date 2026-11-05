@@ -35,12 +35,19 @@ import {
   recordPivotCacheRefresh,
   recordPivotRefreshUpdate,
   recordTableAdd,
+  removeTableAdd,
   updateTableAdd,
 } from './edit-journal'
 import { t } from './i18n/locale'
 import type { OoXmlPivotConfig, PivotField } from './dialog-models'
 import type { PivotDefinition } from '@gladoffice/xlsx-gateway/gateway/xlsx-pivot'
-import { applyFormatPatchToRange, nextSessionPivotName, nextSessionTableName } from './univer-sync'
+import {
+  applyFormatPatchToRange,
+  attachVisualUndoToLastStep,
+  nextSessionPivotName,
+  nextSessionTableName,
+  topUndoElement,
+} from './univer-sync'
 import type { LazyWorkbookState, UniverRuntime, UniverWorksheet } from './univer-state'
 
 export function applyAiTableAdd(
@@ -73,6 +80,21 @@ export function applyAiTableAdd(
       throw new Error(t('appTableOverlapsSession', { name: table.name }))
     }
   }
+  // The save refuses a table over the sheet auto-filter (a table keeps its own
+  // filter), so it is refused here, before anything changes.
+  const filter = worksheet.getFilter()
+  if (filter) {
+    const filterBounds = filter.getRange().getRange()
+    if (
+      bounds.startRow <= filterBounds.endRow &&
+      filterBounds.startRow <= bounds.endRow &&
+      bounds.startColumn <= filterBounds.endColumn &&
+      filterBounds.startColumn <= bounds.endColumn
+    ) {
+      throw new Error(t('appTableOverlapsFilter', { range: filter.getRange().getA1Notation() }))
+    }
+  }
+  const before = topUndoElement(runtime)
   const headerValues =
     worksheet.getRange(bounds.startRow, bounds.startColumn, 1, width).getValues()[0] ?? []
   const columnNames: string[] = []
@@ -104,7 +126,7 @@ export function applyAiTableAdd(
     },
     `ai-table-${state.editJournal.tableAdds.length + 1}-${Date.now().toString(36)}`,
   )
-  recordTableAdd(state.editJournal, {
+  const entry = {
     sheetId: op.sheetId,
     area: {
       startRow: bounds.startRow,
@@ -116,7 +138,25 @@ export function applyAiTableAdd(
     columnNames,
     ...(op.style === undefined ? {} : { style: op.style }),
     bandedRows: op.bandedRows ?? true,
-  })
+  }
+  recordTableAdd(state.editJournal, entry)
+  // Undo (Ctrl/Cmd+Z, or an AI plan rolled back after a later failure) also
+  // drops the table from the save, which frees its name and range again.
+  const journal = state.editJournal
+  attachVisualUndoToLastStep(
+    runtime,
+    {
+      undo: () => {
+        removeTableAdd(journal, op.sheetId, name)
+      },
+      redo: () => {
+        if (!journal.tableAdds.some((table) => table.name.toLowerCase() === name.toLowerCase())) {
+          recordTableAdd(journal, entry)
+        }
+      },
+    },
+    before,
+  )
 }
 
 /// AI add_table_row: inserts one or more rows into a session-added table.

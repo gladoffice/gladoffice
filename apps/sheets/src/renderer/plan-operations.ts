@@ -1063,6 +1063,18 @@ export function lazyGateFailure(
         messageKey: 'appTableFilterNoEdit',
       }
     }
+    // A table keeps its own filter; the save refuses a sheet auto-filter over
+    // one. Re-checked per op at apply time, so a table earlier in the batch counts.
+    if (operation.op === 'set_filter') {
+      const table = tableOverlapping(state, sheetId, parseRange(operation.range))
+      if (table !== null) {
+        return {
+          reason:
+            `The range overlaps table "${table}", which has its own filter — a sheet auto-filter ` +
+            'cannot overlap a table. Filter a range outside the table.',
+        }
+      }
+    }
     return null
   }
   // Same data-dependency gate as the ribbon's Remove Duplicates: partially
@@ -1097,7 +1109,7 @@ export function lazyGateFailure(
 /// journaled structural ops by the same rule shiftTablePart applies at save
 /// (not fileRangeToScreenRange, which drops rows inserted inside the table);
 /// session-added tables are recorded in current coordinates already.
-function tableOverlapping(
+export function tableOverlapping(
   state: LazyWorkbookState,
   sheetId: string,
   bounds: RangeBounds,

@@ -383,6 +383,8 @@ export const it = {
   appTableNameUsed: 'Il nome di tabella "{name}" è già stato usato in questa sessione.',
   appTableOverlapsSession:
     'L\'intervallo si sovrappone alla tabella "{name}" creata in questa sessione.',
+  appTableOverlapsFilter:
+    "L'intervallo si sovrappone al filtro automatico del foglio ({range}) — disattiva prima il filtro; la tabella ha già i propri pulsanti di filtro.",
   appTablesNeedFile: 'Apri prima un file XLSX — le tabelle vengono scritte nel file.',
   appTableSelectRange: "Seleziona prima l'intervallo di dati — intestazioni nella prima riga.",
   appTableCreated: 'Tabella creata — salva con ⌘S.',

@@ -383,6 +383,8 @@ export const de = {
   appTableNameUsed: 'Der Tabellenname „{name}“ wurde in dieser Sitzung bereits verwendet.',
   appTableOverlapsSession:
     'Der Bereich überschneidet sich mit der in dieser Sitzung erstellten Tabelle „{name}“.',
+  appTableOverlapsFilter:
+    'Der Bereich überschneidet sich mit dem AutoFilter des Blatts ({range}) — schalten Sie den Filter zuerst aus; die Tabelle bringt eigene Filterschaltflächen mit.',
   appTablesNeedFile:
     'Öffnen Sie zuerst eine XLSX-Datei — Tabellen werden in die Datei geschrieben.',
   appTableSelectRange:

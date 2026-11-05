@@ -348,6 +348,8 @@ export const en = {
   appTableTooWide: 'A table can span at most 1,000 columns.',
   appTableNameUsed: 'Table name "{name}" was already used this session.',
   appTableOverlapsSession: 'The range overlaps table "{name}" created this session.',
+  appTableOverlapsFilter:
+    "The range overlaps the sheet's auto-filter ({range}) — turn the filter off first; the table brings its own filter buttons.",
   appTablesNeedFile: 'Open an XLSX file first — tables are written into the file.',
   appTableSelectRange: 'Select the data range first — headers in its first row.',
   appTableCreated: 'Table created — save with ⌘S.',
