@@ -125,6 +125,25 @@ describe('shrinking in stages', () => {
     expect(ribbon.classList.contains('compact')).toBe(false)
   })
 
+  it('keeps the AI button labels until every other group is folded', async () => {
+    mounted = mountChromePart(Chrome, {})
+    const ribbon = mounted.target.querySelector<HTMLElement>('.ribbon')!
+    layOut(ribbon)
+    const count = groups(mounted.target).length
+    // three groups fold: the AI labels stay
+    available = 160 * count - 200
+    resize!()
+    await settle()
+    expect(ribbon.classList.contains('compact')).toBe(true)
+    expect(ribbon.classList.contains('compact-ai')).toBe(false)
+    expect(groups(mounted.target)[0]!.querySelector('.ai-entry')).not.toBeNull()
+    // too narrow for anything but folded groups: the AI labels go before the AI group folds
+    available = 80 * (count - 1) + 150
+    resize!()
+    await settle()
+    expect(ribbon.classList.contains('compact-ai')).toBe(true)
+  })
+
   it('folds every group when even one is too wide for the window', async () => {
     mounted = mountChromePart(Chrome, {})
     const ribbon = mounted.target.querySelector<HTMLElement>('.ribbon')!

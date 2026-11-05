@@ -947,8 +947,11 @@ note`, `only remote IMAGE() sources are replaced`.
   button that opens the whole group below it, as in Excel; the band never scrolls a
   command out of reach. The open group keeps 8px inside the window: it moves left
   as far as the window's left edge, and a group wider than the window wraps onto more
-  rows. Acceptance: `a folded group wider than the window clamps to the left edge
-without an effect loop`. A new workbook (and a new deck) starts clean.
+  rows. Before folding, large buttons drop their labels, except the AI buttons (AI
+assistant, AI Check, AI Analyze), which keep theirs until every other group is
+folded. Acceptance: `a folded group wider than the window clamps to the left edge
+without an effect loop`, `keeps the AI button labels until every other group is
+folded`. A new workbook (and a new deck) starts clean.
   On a phone a dialog card fits the window: below its 420px floor it takes the window's
   width less 8px each side, and a tab row that does not fit wraps (Format Cells: Number,
   Alignment, Font, Border, Fill, Protection) instead of pushing the buttons past the
