@@ -50,6 +50,19 @@ function deleteSpanSpec(
   }
 }
 
+/// True for a cell inside the deleted span of the edited sheet: the save drops
+/// such cells before it rewrites formulas, so their own references never matter.
+function insideDeletedSpan(
+  spec: ReturnType<typeof deleteSpanSpec>,
+  onEditedSheet: boolean,
+  row: number,
+  column: number,
+): boolean {
+  if (!onEditedSheet) return false
+  const position = spec.axis === 'row' ? row : column
+  return position >= spec.shift.deleted.start && position <= spec.shift.deleted.end
+}
+
 function deletedSpanTextError(
   texts: readonly string[],
   spec: ReturnType<typeof deleteSpanSpec>,
@@ -89,10 +102,14 @@ export async function structuralDeleteFormulaError(
   for (const sheet of sheets) {
     const sheetId = sheet.getSheetId()
     if (isSheetRemoved(state.editJournal, sheetId)) continue
+    const edited = sheetId === operation.sheetId
     const journalCells = state.editJournal.cells.get(sheetId)
     const texts: string[] = []
     if (journalCells) {
-      for (const entry of journalCells.values()) if (entry.formula) texts.push(entry.formula)
+      for (const entry of journalCells.values()) {
+        if (entry.formula && !insideDeletedSpan(spec, edited, entry.row, entry.column))
+          texts.push(entry.formula)
+      }
     }
     if (fileSheetIds.has(sheetId)) {
       let result
@@ -106,7 +123,7 @@ export async function structuralDeleteFormulaError(
       }
       if (result.truncated || !result.indexingComplete) return null
       for (const cell of result.cells) {
-        if (!cell.formula) continue
+        if (!cell.formula || insideDeletedSpan(spec, edited, cell.row, cell.column)) continue
         // Only a CONTENT overwrite supersedes the file's formula text — a
         // style-only journal entry leaves the formula in force.
         const entry = journalCells?.get(`${cell.row}:${cell.column}`)
@@ -116,7 +133,7 @@ export async function structuralDeleteFormulaError(
     }
     // Formulas on other sheets only shift through explicit qualifiers —
     // the same split the save applies.
-    const error = deletedSpanTextError(texts, spec, sheetId !== operation.sheetId)
+    const error = deletedSpanTextError(texts, spec, !edited)
     if (error) return error
   }
   return null
@@ -163,26 +180,36 @@ export function structuralDeleteFormulaErrorSync(
   for (const sheet of sheets) {
     const sheetId = sheet.getSheetId()
     if (isSheetRemoved(state.editJournal, sheetId)) continue
+    const edited = sheetId === operation.sheetId
     const texts: string[] = []
     if (state.formulaMode) {
       // the live model already reflects every session edit
       const formulas = sheet.getRange(0, 0, sheet.getMaxRows(), sheet.getMaxColumns()).getFormulas()
-      for (const row of formulas) for (const formula of row) if (formula) texts.push(formula)
+      formulas.forEach((cells, row) =>
+        cells.forEach((formula, column) => {
+          if (formula && !insideDeletedSpan(spec, edited, row, column)) texts.push(formula)
+        }),
+      )
     } else {
       const journalCells = state.editJournal.cells.get(sheetId)
       if (journalCells) {
-        for (const entry of journalCells.values()) if (entry.formula) texts.push(entry.formula)
+        for (const entry of journalCells.values()) {
+          if (entry.formula && !insideDeletedSpan(spec, edited, entry.row, entry.column))
+            texts.push(entry.formula)
+        }
       }
       const harvested = state.formulaText.get(sheetId)
       if (harvested) {
         for (const [key, text] of harvested) {
           const entry = journalCells?.get(key)
           if (entry && (entry.hasValue || entry.formula)) continue
+          const [row = -1, column = -1] = key.split(':').map(Number)
+          if (insideDeletedSpan(spec, edited, row, column)) continue
           texts.push(text)
         }
       }
     }
-    const error = deletedSpanTextError(texts, spec, sheetId !== operation.sheetId)
+    const error = deletedSpanTextError(texts, spec, !edited)
     if (error) return error
   }
   return null
