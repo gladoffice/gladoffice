@@ -5,7 +5,7 @@ export default {
   settingsSummary: 'AI 제공업체와 로컬 키 설정',
   byokTitle: '내 키 사용하기',
   byokNote:
-    'GladOffice에는 AI 서버, 계정, 크레딧이 없습니다. 보내기를 클릭할 때만 선택한 제공업체에 연결되며, 해당 API 요금이 발생할 수 있습니다.',
+    'GladOffice에는 AI 서버, 계정, 크레딧이 없습니다. 보내기와 연결 테스트를 누를 때만 선택한 제공업체에 연결되며, 제공업체가 사용 요금을 부과할 수 있습니다.',
   provider: '제공업체',
   customProvider: '사용자 지정(OpenAI 호환)',
   customBaseUrl: '사용자 지정 API 기본 URL',
@@ -20,8 +20,10 @@ export default {
   askTitle: 'AI에게 묻기',
   storageUnavailable:
     '브라우저 저장소를 사용할 수 없습니다. 허용되는 경우 키를 메모리에서만 사용할 수 있습니다.',
-  savedRemembered: '이 브라우저에 저장했습니다. 네트워크 요청은 없었습니다.',
-  savedSession: '이번 세션에서 사용할 수 있습니다. 네트워크 요청은 없었습니다.',
+  savedRemembered:
+    '이 브라우저에 저장했습니다. 보내기 또는 연결 테스트를 누르기 전에는 아무것도 전송되지 않습니다.',
+  savedSession:
+    '사용할 수 있습니다. 키는 이 페이지를 닫거나 새로고침할 때까지 유지됩니다. 보내기 또는 연결 테스트를 누르기 전에는 아무것도 전송되지 않습니다.',
   sessionNotStored:
     '이번 세션에서 사용할 수 있습니다. 새 키는 저장되지 않았지만, 이전에 저장한 키가 브라우저 저장소에 남아 있다가 새로고침 후 다시 나타날 수 있습니다. 지우려면 브라우저 설정에서 이 사이트의 데이터를 삭제하세요.',
   saveFailed: '설정을 저장할 수 없습니다.',
@@ -31,18 +33,18 @@ export default {
   forgetFailed:
     '브라우저 저장소를 지울 수 없습니다. 브라우저 설정에서 이 사이트의 데이터를 삭제하세요.',
   help_anthropic:
-    '직접 요청에는 Anthropic이 요구하는 direct-browser-access 헤더가 포함됩니다. 키와 선택한 텍스트는 api.anthropic.com으로만 전송됩니다.',
+    '요청은 api.anthropic.com으로 바로 전송됩니다. 키와 보내는 텍스트는 그곳으로만 전송됩니다.',
   help_openai:
-    '직접 요청은 api.openai.com으로 전송됩니다. OpenAI는 키를 서버 측에 두도록 권장합니다. 브라우저에서 개인 키를 쓰면 스크립트와 확장 프로그램에 키가 노출될 수 있습니다. CORS 지원은 엔드포인트나 계정에 따라 다를 수 있습니다.',
+    '요청은 api.openai.com으로 바로 전송됩니다. 키는 이 브라우저에 남으며, 이 사이트의 다른 스크립트와 확장 프로그램이 읽을 수 있으므로 폐기할 수 있는 키를 사용하세요.',
   help_gemini:
-    '직접 요청은 generativelanguage.googleapis.com으로 전송되며, 키는 URL이 아닌 헤더에 담깁니다. Google은 운영용 키를 서버 측에 두도록 권장합니다.',
+    '요청은 generativelanguage.googleapis.com으로 바로 전송됩니다. 키는 주소가 아니라 헤더에 담겨 전송됩니다.',
   help_custom:
-    '신뢰할 수 있는 엔드포인트를 사용하세요. POST /chat/completions와, 이 출처·Content-Type·Authorization을 허용하는 OPTIONS 사전 요청을 지원해야 합니다. GladOffice는 CORS를 우회할 수 없습니다. HTTP는 localhost 또는 127.0.0.1에서만 허용되며 브라우저의 로컬 네트워크 권한을 따릅니다.',
+    'OpenAI의 채팅 API처럼 작동하는 모든 서비스에 사용할 수 있습니다. 서비스의 기본 URL을 입력하세요. 보통 /v1로 끝납니다. 서비스는 웹 페이지의 요청을 받아야 하며, 그렇지 않으면 연결 테스트에서 알려 줍니다. 암호화되지 않은 http://는 localhost에서만 작동합니다.',
   error_provider: '지원되는 AI 제공업체를 선택하세요.',
   error_key: '내 API 키를 입력하세요.',
   error_model: '제공업체의 모델 ID를 입력하세요.',
   error_modelSpaces: '모델 ID에는 공백을 넣을 수 없습니다.',
-  error_baseUrl: '사용자 지정 API 기본 URL 전체를 입력하세요.',
+  error_baseUrl: '서비스의 기본 URL 전체를 입력하세요. 예: https://api.example.com/v1',
   error_ipv6:
     '로컬 HTTP 엔드포인트에는 http://localhost 또는 http://127.0.0.1을 사용하세요. IPv6 HTTP는 브라우저 보안 정책으로 차단됩니다.',
   error_https: '사용자 지정 엔드포인트는 HTTPS를 사용해야 합니다(localhost에서는 HTTP 가능).',
@@ -68,7 +70,8 @@ export default {
     '선택 안 함: 메모리에만 보관되며 GladOffice를 닫거나 이 창을 새로고침하면 지워집니다. 선택함: 키를 지울 때까지 시스템 키체인(macOS는 Keychain, Windows는 자격 증명 관리자, Linux는 Secret Service)에 저장됩니다. 공유 키는 절대 사용하지 마세요.',
   storageUnavailableDesktop:
     '시스템 키체인을 사용할 수 없습니다. 키를 메모리에서만 사용할 수 있습니다.',
-  savedRememberedDesktop: '시스템 키체인에 저장했습니다. 네트워크 요청은 없었습니다.',
+  savedRememberedDesktop:
+    '시스템 키체인에 저장했습니다. 보내기 또는 연결 테스트를 누르기 전에는 아무것도 전송되지 않습니다.',
   sessionNotStoredDesktop:
     '이번 세션에서 사용할 수 있습니다. 새 키는 저장되지 않았지만, 이전에 저장한 키가 시스템 키체인에 남아 있다가 다시 시작한 후 나타날 수 있습니다. 지우려면 키체인 앱에서 GladOffice 항목을 삭제하세요.',
   forgetPartialDesktop:
@@ -76,7 +79,7 @@ export default {
   forgetFailedDesktop:
     '시스템 키체인을 지울 수 없습니다. 키체인 앱에서 GladOffice 항목을 삭제하세요.',
   help_customDesktop:
-    '신뢰할 수 있는 엔드포인트를 사용하세요. POST /chat/completions를 지원해야 합니다. 데스크톱 앱이 요청을 직접 보내므로 CORS는 적용되지 않습니다. HTTP는 localhost 또는 127.0.0.1에서만 허용됩니다.',
+    'OpenAI의 채팅 API처럼 작동하는 모든 서비스에 사용할 수 있습니다. 서비스의 기본 URL을 입력하세요. 보통 /v1로 끝납니다. 암호화되지 않은 http://는 localhost에서만 작동합니다.',
   instructionsNoteApp:
     'AI가 한 편집기에서 항상 따르는 지침입니다(예: 숫자 형식, 브랜드 규칙). 이 기기의 GladOffice에 저장되며 해당 편집기의 모든 요청과 함께 전송됩니다.',
   instructionsSavedApp: '이 기기에 저장했습니다.',
@@ -85,7 +88,8 @@ export default {
     '선택 안 함: 메모리에만 보관되며 GladOffice를 닫으면 지워집니다. 선택함: 키를 지울 때까지 이 기기의 보안 저장소(Android Keystore 또는 iOS Keychain)에 저장됩니다. 공유 키는 절대 사용하지 마세요.',
   storageUnavailableMobile:
     '이 기기의 보안 저장소를 사용할 수 없습니다. 키를 메모리에서만 사용할 수 있습니다.',
-  savedRememberedMobile: '이 기기의 보안 저장소에 저장했습니다. 네트워크 요청은 없었습니다.',
+  savedRememberedMobile:
+    '이 기기의 보안 저장소에 저장했습니다. 보내기 또는 연결 테스트를 누르기 전에는 아무것도 전송되지 않습니다.',
   sessionNotStoredMobile:
     '이번 세션에서 사용할 수 있습니다. 새 키는 저장되지 않았지만, 이전에 저장한 키가 이 기기에 남아 있다가 다시 시작한 후 나타날 수 있습니다. 지우려면 기기 설정에서 GladOffice 저장 공간을 비우세요.',
   forgetPartialMobile:
@@ -93,5 +97,41 @@ export default {
   forgetFailedMobile:
     '이 기기의 보안 저장소를 지울 수 없습니다. 기기 설정에서 GladOffice 저장 공간을 비우세요.',
   help_customMobile:
-    '신뢰할 수 있는 엔드포인트를 사용하세요. POST /chat/completions를 지원해야 합니다. 앱이 요청을 직접 보내므로 CORS는 적용되지 않습니다. HTTP는 localhost 또는 127.0.0.1에서만 허용됩니다.',
+    'OpenAI의 채팅 API처럼 작동하는 모든 서비스에 사용할 수 있습니다. 서비스의 기본 URL을 입력하세요. 보통 /v1로 끝납니다. 암호화되지 않은 http://는 localhost에서만 작동합니다.',
+  // Presets, thinking and Test connection (docs/spec/ai.md, Settings).
+  help_deepseek:
+    '요청은 api.deepseek.com으로 바로 전송됩니다. 키는 platform.deepseek.com에서 만드세요. deepseek-flash는 이미지를 읽을 수 있어 렌더링된 페이지를 볼 수 있고, deepseek-v4-pro는 텍스트만 읽습니다.',
+  help_openrouter:
+    '요청은 openrouter.ai로 바로 전송되고, openrouter.ai가 선택한 모델에 전달합니다. 키는 openrouter.ai에서 만드세요. 연결 테스트를 누르면 모델 ID 목록이 표시됩니다.',
+  thinking: '답하기 전에 모델이 생각하게 하기',
+  thinkingNote: '더 느리며, 긴 작업은 끝나기 전에 멈출 수 있습니다. 대부분의 작업에서는 꺼 두세요.',
+  modelReadsPictures: '이미지 읽기 가능',
+  modelTextOnly: '텍스트 전용',
+  testConnection: '연결 테스트',
+  testing: '연결을 테스트하는 중…',
+  testOk: '연결되었습니다. 키가 작동하며 “{model}” 모델이 사용 가능합니다.',
+  testPictures: '이미지를 읽을 수 있어 렌더링된 페이지를 볼 수 있습니다.',
+  testNoPictures: '이미지를 읽을 수 없어 렌더링된 페이지를 볼 수 없습니다.',
+  testModelMissing:
+    '연결되었고 키도 작동하지만, 이 제공업체의 목록에 “{model}” 모델이 없습니다. 제공업체의 모델 ID 중에서 선택하세요.',
+  // What went wrong with a provider request (docs/spec/ai.md, Provider problems).
+  problem_key:
+    '제공업체가 API 키를 거부했습니다. 키 전체를 복사했는지, 키가 아직 유효한지 확인하세요.',
+  problem_rateLimit:
+    '제공업체의 요청 한도 또는 할당량에 도달했습니다. 잠시 기다리거나 제공업체에서 요금제와 잔액을 확인하세요.',
+  problem_notFound:
+    '이 주소에서 아무것도 찾지 못했습니다. 기본 URL을 확인하세요. 보통 /v1로 끝나며 /chat/completions는 붙이지 않습니다.',
+  problem_model: '제공업체가 이 모델 ID를 알지 못합니다. AI 설정에서 모델 ID를 확인하세요.',
+  problem_tooLarge:
+    '요청이 모델에 비해 너무 큽니다. 새 대화를 시작하거나 첨부 파일 수를 줄이거나 더 작은 파일을 첨부하세요.',
+  problem_badRequest:
+    '제공업체가 요청을 거부했습니다. AI 설정에서 모델 ID를 확인하세요. 일부 모델은 이미지나 도구를 받지 않습니다.',
+  problem_server: '제공업체 쪽에 문제가 생겼습니다. 잠시 후 다시 시도하세요.',
+  problem_unreachable:
+    '제공업체에 연결할 수 없습니다. 연결 상태와 주소를 확인하세요. 일부 서비스는 웹 페이지의 요청을 받지 않습니다.',
+  problem_unreachableDesktop:
+    '제공업체에 연결할 수 없습니다. 연결 상태와 AI 설정의 주소를 확인하세요.',
+  problem_connectionLost: '답변이 끝나기 전에 제공업체와의 연결이 끊어졌습니다. 다시 시도하세요.',
+  problem_invalidResponse:
+    '제공업체가 GladOffice에서 읽을 수 없는 답변을 보냈습니다. 다시 시도하고, 계속 발생하면 다른 모델을 사용해 보세요.',
 } satisfies AiPanelStrings

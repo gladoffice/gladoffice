@@ -1,5 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { AiConfiguration, Completion, CompletionUsage, Provider, ToolCall } from './types'
+import {
+  KIND_PROBLEM,
+  PROVIDER_PROBLEMS,
+  type ProviderErrorKind,
+  type ProviderProblem,
+} from './provider-problems'
 
 /** Lenient readers of provider JSON: a missing or wrong-typed field reads as empty. */
 export type Json = Record<string, unknown>
@@ -31,20 +37,27 @@ const mergeUsage = (
   next: CompletionUsage | undefined,
 ): CompletionUsage | undefined => (next ? { ...previous, ...next } : previous)
 
-/** How a provider request failed; the panel shows one localized message per kind. */
-export type ProviderErrorKind = 'unauthorized' | 'rate-limit' | 'network' | 'endpoint'
-/** A failure of the provider request itself. Its message is fixed text, never provider data. */
+export type { ProviderErrorKind, ProviderProblem } from './provider-problems'
+/**
+ * A failure of the provider request itself. Its message is fixed text, never provider
+ * data; `kind` is coarse, `problem` says what went wrong (docs/spec/ai.md, Provider problems).
+ */
 export class ProviderError extends Error {
+  readonly problem: ProviderProblem
   constructor(
     readonly kind: ProviderErrorKind,
     message: string,
+    problem?: ProviderProblem,
   ) {
     super(message)
     this.name = 'ProviderError'
+    this.problem = problem ?? KIND_PROBLEM[kind]
   }
 }
 const invalid = () =>
   new ProviderError('endpoint', 'The provider returned an invalid or incomplete stream.')
+const connectionLost = () =>
+  new ProviderError('network', PROVIDER_PROBLEMS['connection-lost'], 'connection-lost')
 const checkAbort = (signal?: AbortSignal) => {
   if (signal?.aborted) throw new Error('Request canceled.')
 }
@@ -100,7 +113,13 @@ async function readBody(
   try {
     checkAbort(signal)
     while (true) {
-      const next = await reader.read()
+      let next: ReadableStreamReadResult<Uint8Array>
+      try {
+        next = await reader.read()
+      } catch {
+        checkAbort(signal)
+        throw connectionLost()
+      }
       checkAbort(signal)
       if (next.done) {
         consume(decoder.decode())
@@ -110,8 +129,9 @@ async function readBody(
       if (total > MAX_STREAM_BYTES) throw invalid()
       if (consume(decoder.decode(next.value, { stream: true }))) return
     }
-  } catch {
+  } catch (error) {
     checkAbort(signal)
+    if (error instanceof ProviderError && error.problem === 'connection-lost') throw error
     // Reader failures and callback exceptions may contain provider data.
     throw invalid()
   } finally {
@@ -259,13 +279,26 @@ interface AnthropicBlock {
 }
 
 /** Parse native provider SSE; tool calls are returned only after full validation. */
+/** What a stream is busy with before any visible text: thinking, or writing a tool call. */
+export type StreamProgress = { kind: 'thinking' } | { kind: 'tool-input'; toolName: string }
+
 export async function readProviderStream(
   config: AiConfiguration,
   response: Response,
   onText: (text: string) => void,
   signal?: AbortSignal,
+  onProgress?: (progress: StreamProgress) => void,
 ): Promise<Completion> {
+  let lastProgress = ''
+  /** Reported once per change, so a long silent answer shows what it is doing. */
+  const progress = (next: StreamProgress) => {
+    const key = next.kind === 'thinking' ? 'thinking' : `tool:${next.toolName}`
+    if (key === lastProgress || !onProgress) return
+    lastProgress = key
+    onProgress(next)
+  }
   let text = ''
+  let reasoning = ''
   let stopReason = ''
   let terminal = false
   let anthropicStarted = false
@@ -314,6 +347,8 @@ export async function readProviderStream(
           }
           blocks.set(i, entry)
           if (block.type === 'text') append(block.text)
+          else if (block.type === 'thinking') progress({ kind: 'thinking' })
+          else if (entry.call) progress({ kind: 'tool-input', toolName: entry.call.name })
         } else if (type === 'content_block_delta') {
           const block = blocks.get(index(json.index))
           if (!block || block.closed || stopReason) throw invalid()
@@ -348,7 +383,8 @@ export async function readProviderStream(
         const parts = array(object(candidate.content).parts).map(object)
         if (stopReason && parts.length) throw invalid()
         for (const part of parts) {
-          if (!part.thought) append(part.text)
+          if (part.thought) progress({ kind: 'thinking' })
+          else append(part.text)
           if (part.functionCall) {
             const call = object(part.functionCall)
             geminiCalls.push({
@@ -372,6 +408,10 @@ export async function readProviderStream(
         const delta = object(choice.delta)
         if (stopReason && (delta.content || array(delta.tool_calls).length)) throw invalid()
         append(delta.content)
+        if (config.provider === 'custom' && delta.reasoning_content) {
+          reasoning += string(delta.reasoning_content)
+          progress({ kind: 'thinking' })
+        }
         for (const raw of array(delta.tool_calls)) {
           const call = inputObject(raw)
           const i = index(call.index)
@@ -381,6 +421,8 @@ export async function readProviderStream(
           pending.name += optionalFragment(fn.name)
           pending.arguments += optionalFragment(fn.arguments)
           calls.set(i, pending)
+          if (pending.name && pending.arguments)
+            progress({ kind: 'tool-input', toolName: pending.name })
         }
         const reason = string(choice.finish_reason)
         if (reason) stopReason = reason === 'length' ? 'max_tokens' : reason
@@ -422,7 +464,13 @@ export async function readProviderStream(
                 ? cutOff({ id: call.id, name: call.name })
                 : { id: call.id, name: call.name, input: parseInput(call.arguments) },
             )
-  const completion: Completion = { text, toolCalls, stopReason, ...(usage ? { usage } : {}) }
+  const completion: Completion = {
+    text,
+    toolCalls,
+    stopReason,
+    ...(usage ? { usage } : {}),
+    ...(reasoning ? { reasoning } : {}),
+  }
   assertCompletedTools(config.provider, completion)
   assertNoKey(completion, config.apiKey)
   return completion

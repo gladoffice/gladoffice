@@ -13,8 +13,8 @@ export const MAX_TOOL_IMAGES = 4
 export const MAX_TOOL_IMAGE_BASE64 = 4 * 1024 * 1024
 /** Base64 characters of all images of one tool result. */
 export const MAX_TOOL_IMAGES_BASE64 = 8 * 1024 * 1024
-/** Images the conversation keeps; older ones are replaced by a note. */
-export const MAX_HISTORY_IMAGES = 8
+/** Tool pictures the conversation keeps; an older one becomes a note when a newer one arrives. */
+export const MAX_HISTORY_IMAGES = 2
 /** Appended to a tool output whose images were left out of the conversation. */
 export const IMAGE_DROPPED_NOTE =
   '[image no longer in the conversation; render again to see the current state]'

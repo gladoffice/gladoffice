@@ -128,15 +128,17 @@ async function writeRemembered(configuration: AiConfiguration | null): Promise<v
   return keychain.delete(KEYCHAIN_ENTRY)
 }
 
+/** DeepSeek's own API: it thinks unless told not to (docs/spec/ai.md, Thinking). */
+export function isDeepSeekEndpoint(baseUrl: string | undefined): boolean {
+  try {
+    return new URL(baseUrl ?? '').hostname === 'api.deepseek.com'
+  } catch {
+    return false
+  }
+}
+
 export type AiConfigurationProblem =
-  | 'provider'
-  | 'key'
-  | 'model'
-  | 'modelSpaces'
-  | 'baseUrl'
-  | 'ipv6'
-  | 'https'
-  | 'endpointParts'
+  'provider' | 'key' | 'model' | 'modelSpaces' | 'baseUrl' | 'ipv6' | 'https' | 'endpointParts'
 /** A rejected setting; the panel shows `problem` in the reader's language. */
 export class AiConfigurationError extends Error {
   constructor(readonly problem: AiConfigurationProblem) {
@@ -152,7 +154,13 @@ export function validateConfiguration(value: AiConfiguration): AiConfiguration {
   if (value.provider === 'custom') {
     let url: URL
     try {
-      url = new URL(value.baseUrl ?? '')
+      // a pasted request URL is cut back to its base
+      url = new URL(
+        (value.baseUrl ?? '')
+          .trim()
+          .replace(/\/+$/, '')
+          .replace(/\/chat\/completions$/i, ''),
+      )
     } catch {
       throw new AiConfigurationError('baseUrl')
     }
@@ -167,6 +175,7 @@ export function validateConfiguration(value: AiConfiguration): AiConfiguration {
       apiKey: value.apiKey.trim(),
       model: value.model.trim(),
       baseUrl: url.href.replace(/\/+$/, ''),
+      ...(value.thinking === true ? { thinking: true } : {}),
       remember: value.remember === true,
     }
   }
@@ -262,7 +271,15 @@ export async function forgetConfiguration(): Promise<ForgetConfigurationResult> 
 
 const INSTRUCTIONS_KEY = 'gladoffice.ai.instructions.v1'
 /** The editors that take their own instructions: `EditorKind` of `@gladoffice/platform`. */
-export const INSTRUCTION_EDITORS = ['docs', 'sheets', 'slides', 'pdf', 'design', 'code', 'music'] as const
+export const INSTRUCTION_EDITORS = [
+  'docs',
+  'sheets',
+  'slides',
+  'pdf',
+  'design',
+  'code',
+  'music',
+] as const
 export type InstructionEditor = (typeof INSTRUCTION_EDITORS)[number]
 /** The longest instructions one editor keeps. */
 export const MAX_INSTRUCTIONS = 4000

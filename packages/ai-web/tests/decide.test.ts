@@ -194,6 +194,37 @@ describe("decisions answer with the user's model", () => {
     ).rejects.toBeInstanceOf(ProviderError)
   })
 
+  it('a decision never thinks and gives up after its own deadline', async () => {
+    const one = {
+      pick: { type: 'choice', instructions: 'Pick', criteria: { Yes: null, No: null } },
+    } as const
+    // the provider never answers: the decision fails on its own, well before the
+    // editor's 30-second call deadline, so the caller's rules can take over
+    const hanging = vi.fn(
+      (_url: string, init: Init) =>
+        new Promise<Response>((_resolve, reject) =>
+          init.signal!.addEventListener('abort', () => reject(new DOMException('', 'AbortError'))),
+        ),
+    )
+    const started = Date.now()
+    await expect(
+      decide('text', one, {
+        configuration: {
+          ...chat,
+          provider: 'custom',
+          model: 'deepseek-v4-pro',
+          baseUrl: 'https://api.deepseek.com',
+          thinking: true,
+        },
+        fetch: hanging as typeof fetch,
+        timeoutMs: 50,
+      }),
+    ).rejects.toBeInstanceOf(ProviderError)
+    expect(Date.now() - started).toBeLessThan(5000)
+    const body = JSON.parse(hanging.mock.calls[0]![1].body as string)
+    expect(body.thinking).toEqual({ type: 'disabled' })
+  })
+
   it('rejects an answer outside the options', async () => {
     const fetch = vi.fn(async () =>
       json({
