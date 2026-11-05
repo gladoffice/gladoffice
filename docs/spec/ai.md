@@ -84,7 +84,11 @@ address and model problems in plain words`). Provider response text is never sho
     unencrypted in IndexedDB, and the UI says so; in the desktop app it goes to the
     system keychain instead ([Desktop](#desktop)), in the mobile app to the device's
     secure storage ([mobile.md](mobile.md#in-app-ai)).
-  - Until a provider is configured, no AI control is visible anywhere.
+  - Until a provider is configured, no AI control is visible anywhere. Document
+    content is never hidden with them: a Docs block an outside AI edited carries the AI
+    highlight class `ai-changed`, and the gate (`apps/web/src/ai-gate.css`) leaves it
+    visible (`a Docs block an outside client wrote shows at once with no AI provider
+set`).
   - The settings dialog (`panel.ts`) holds only the provider, model, key, Thinking,
     Remember, Forget and Test connection, and, once a provider is configured, the
     Instructions (below). It has no chat and sends a request only when Test connection is
