@@ -4,6 +4,8 @@ import { describe, expect, it, vi } from 'vitest'
 import {
   AgentLoop,
   COMPLETED_VIA_TOOLS_TEXT,
+  FAILED_NOTE,
+  STOPPED_NOTE,
   TOOL_ABORTED_OUTPUT,
   composeSkills,
   invalidArgumentFields,
@@ -444,7 +446,8 @@ describe('AgentLoop', () => {
     expect(executed).toHaveLength(0)
     expect(onDone).toHaveBeenCalledWith({ text: 'partial', cancelled: true, turnLimit: false })
     // assistant message stored without toolCalls (no results would follow)
-    expect(loop.messages[1]).toEqual({ role: 'assistant', text: 'partial' })
+    // the stopped run says so in model history: the task is not finished
+    expect(loop.messages[1]).toEqual({ role: 'assistant', text: `partial\n\n${STOPPED_NOTE}` })
   })
 
   it('cancel during tool execution aborts the signal, skips remaining tools and starts no new turn', async () => {
@@ -765,7 +768,7 @@ describe('AgentLoop', () => {
     expect(loop.messages.map((m) => m.role)).toEqual(['user', 'assistant'])
   })
 
-  it('a mid-run failure after tool turns rolls back the whole run', async () => {
+  it('a failed run whose tools changed the document keeps them, closed by a failure marker', async () => {
     const transport = scriptedTransport([
       (cb) => {
         cb.onToolCall({ id: 't1', name: 'do_thing', input: {} })
@@ -775,6 +778,28 @@ describe('AgentLoop', () => {
     ])
     const onError = vi.fn()
     const loop = new AgentLoop({ transport, skill: makeSkill(), events: { onError } })
+    loop.run('do more work')
+    await flush()
+    await flush()
+    expect(onError).toHaveBeenCalledWith('network dropped')
+    expect(loop.messages.map((m) => m.role)).toEqual(['user', 'assistant', 'tool', 'assistant'])
+    expect(loop.messages.at(-1)).toEqual({ role: 'assistant', text: FAILED_NOTE })
+  })
+
+  it('a mid-run failure after read-only tool turns rolls back the whole run', async () => {
+    const transport = scriptedTransport([
+      (cb) => {
+        cb.onToolCall({ id: 't1', name: 'do_thing', input: {} })
+        cb.onDone()
+      },
+      (cb) => cb.onError('network dropped'),
+    ])
+    const onError = vi.fn()
+    const loop = new AgentLoop({
+      transport,
+      skill: makeSkill(() => ({ output: 'read', summary: 'read' })),
+      events: { onError },
+    })
     loop.restore([
       { role: 'user', text: 'earlier question' },
       { role: 'assistant', text: 'earlier answer' },
@@ -1073,8 +1098,9 @@ describe('AgentLoop', () => {
     await flush()
     expect(onToolExecuted).toHaveBeenCalled()
     expect(onError).toHaveBeenCalledWith(expect.stringContaining('ui boom'))
-    // the failed instruction is rolled back, like any other failed run
-    expect(loop.messages).toHaveLength(0)
+    // the tool had changed the document: the run stays, its calls answered and closed
+    expect(loop.messages.map((m) => m.role)).toEqual(['user', 'assistant', 'tool', 'assistant'])
+    expect(loop.messages.at(-1)).toEqual({ role: 'assistant', text: FAILED_NOTE })
     // running was cleared, so the next run is not silently dropped
     loop.run('q again')
     await flush()
