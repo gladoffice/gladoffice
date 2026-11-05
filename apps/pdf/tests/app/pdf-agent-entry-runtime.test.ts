@@ -64,9 +64,7 @@ afterEach(async () => {
 async function setup(tool: string, input: Record<string, unknown>) {
   await initI18n();
   await changeLanguage('en');
-  await documentStore
-    .getState()
-    .openBytes({ name: 'scope.pdf', bytes: await makeFixture('text') });
+  await documentStore.getState().openBytes({ name: 'scope.pdf', bytes: await makeFixture('text') });
   viewStore.getState().setTool('select');
   const requests: Record<string, unknown>[] = [];
   const fetch = vi.fn<typeof globalThis.fetch>(async (_url, init) => {
@@ -151,7 +149,9 @@ it('mounted PDF Ask AI composes its captured native scope in the real shared mod
   expect(results).toMatchObject([{ ok: true, value: { kind: 'composed' } }]);
   expect(onOpen).toHaveBeenCalledOnce();
   expect(screen.getByRole('textbox')).toHaveFocus();
-  expect(model!.snapshot.queue).toEqual([expect.objectContaining({ summary: 'One True' })]);
+  expect(model!.snapshot.queue).toEqual([
+    expect.objectContaining({ summary: 'Page 1, 8 characters: “One True”' }),
+  ]);
   expect(fetch).not.toHaveBeenCalled();
   expect(getPlatform).not.toHaveBeenCalled();
 });

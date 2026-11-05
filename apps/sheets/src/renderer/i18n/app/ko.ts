@@ -291,6 +291,11 @@ export const ko = {
   appFormulaTooExpensive:
     '이 수식은 큰 범위를 요소마다 평가하므로 계산으로 앱이 멈춥니다 — 취소되었습니다. 참조 범위를 줄인 뒤 다시 시도하세요.',
   appPivotSheetNoStructural: '이 시트에는 피벗 테이블이 있어 아직 구조 변경을 지원하지 않습니다.',
+  appPivotSourceNoStructural:
+    '피벗 테이블은 이 시트에서 데이터를 가져옵니다 — 여기서는 행, 열, 셀을 삽입하거나 삭제할 수 없습니다. 값은 그 자리에서 변경하거나, 다른 시트에 복사본을 만들어 작업하세요.',
+  appSaveErrPivotSourceShift:
+    '피벗 테이블은 행 또는 열이 삽입되거나 삭제된 시트에서 데이터를 가져옵니다 — 이 상태로는 저장할 수 없습니다. 해당 변경을 실행 취소한 후 저장하세요.',
+  appSaveSerializeFailed: '통합 문서를 저장할 수 없습니다. 편집 내용은 열린 상태로 유지됩니다',
   appDeleteSpanFormulas:
     '삭제할 행/열만 참조하는 수식이 있습니다 — 먼저 해당 수식을 수정하거나 삭제하세요.',
   appIconSetUnsupported:

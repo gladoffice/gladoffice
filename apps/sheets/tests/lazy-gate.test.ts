@@ -73,6 +73,22 @@ describe('lazyGateError', () => {
     },
   )
 
+  it.each([
+    { op: 'delete_rows', row: 20, count: 12 },
+    { op: 'insert_rows', row: 2, count: 1 },
+    { op: 'delete_cols', column: 'B', count: 1 },
+    { op: 'insert_cols', column: 'B', count: 1 },
+  ] as const)('blocks $op on the source sheet of a PivotTable, which the save refuses', (op) => {
+    const state = lazyState({
+      pivotDefinitions: new Map([['xl/pivotTables/pivotTable1.xml', { sourceSheet: 'data' }]]),
+    })
+    const gate = lazyGateFailure(state, { ...op, sheetId: 'sh1' } as WorkbookOperation)
+    expect(gate?.reason).toContain('PivotTable reads its source data from "Data"')
+    expect(gate?.messageKey).toBe('appPivotSourceNoStructural')
+    // without loaded definitions, or on another sheet, nothing is blocked
+    expect(lazyGateFailure(lazyState(), { ...op, sheetId: 'sh1' } as WorkbookOperation)).toBeNull()
+  })
+
   it('blocks merges on a pivot sheet regardless of the pivot region', () => {
     const error = lazyGateError(lazyState(), {
       op: 'merge_cells',

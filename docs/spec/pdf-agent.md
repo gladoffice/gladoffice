@@ -68,7 +68,12 @@ URL, save or download argument.
 
 Text tools replace or redact one unique occurrence of exact text within a single
 editable text run; an ambiguous, missing or cross-run match is refused and
-nothing changes. Redaction refuses pending manual redaction marks, passes the
+nothing changes. Text of several lines (a selection over line breaks) is replaced
+line by line: the replacement must have the same number of lines, each line
+replaces its own line in its run, and all lines change in one history entry; a
+different number of lines is refused with a message that says how many lines to
+give. `pdf_redact_text` takes either one `page` and `find` or a `targets` list
+(at most 50) of them, redacted in one history entry and confirmed once. Redaction refuses pending manual redaction marks, passes the
 exact phrase as `sensitiveTerms` ([pdf-redaction-text-scope.md](pdf-redaction-text-scope.md)),
 and reopens its output to check that every character outside the phrase is still
 where it was; otherwise nothing changes.
@@ -186,6 +191,29 @@ the tool accepts; these tools are left out of the catalog when the host cannot
 read attachments. Pictures attach whether or not the dock's text recognition (OCR)
 switch is on ([ai-local-attachments.md](ai-local-attachments.md), Pictures).
 
+### Context, summaries and confirmations
+
+- **Context.** Without a selection the run's document context is the text of the
+  first 8 pages together with `pageCount`; when the PDF is longer it also says
+  which pages are not included and that `pdf_read_pages` reads them. A page
+  number outside the document is refused with a message that names the page
+  count. With a selection the context is the captured text; the selection's
+  summary (the dock's chip) is a short label (page, length and the first words),
+  so the text is not shown twice.
+- **Summaries.** Each tool result carries a short English summary of what it did,
+  with its pages and names ("Filled Email", "Deleted pages 1, 9", "Redacted
+  “phone number” (2 places)"), never the tool's description.
+- **Confirmations.** The destructive notice of page deletion names the pages
+  (`count` and `name`, for example 2 and "4, 5"), redaction names the quoted
+  phrases and how many places (`name` and `count`).
+- **Authors.** Notes, markup and replies the agent adds carry the user's
+  annotation author name, or "AI" when none is set.
+- **Prompt.** The system prompt tells the model to answer questions without
+  editing the document or opening tabs, to ask (or propose a plan) when a request
+  is vague, to ask the user to turn on text recognition when an attachment needs
+  OCR, and to cite pages with labels in the user's language.
+- **Presets.** Fill form is disabled when the PDF has no form.
+
 ## Render
 
 `render {pages?, scale?}` draws one-based pages (default: the page in view) with
@@ -256,6 +284,13 @@ Surface (`apps/pdf/tests/app/pdf-agent-surface.test.ts`):
 - `PDF agent runs a hundred runs in one tab without reaching a limit`
 - `PDF agent output opens a background tab and leaves the source unchanged`
 - `PDF agent stops a run when the source is replaced`
+- `PDF agent context of a long PDF gives the page count and says which pages are left out`
+- `PDF agent refuses a page outside the document naming the page count`
+- `PDF agent tool results carry short summaries of what they did`
+- `PDF agent confirmations name the deleted pages and the redacted phrases`
+- `PDF agent selection summary is a short label, not the text again`
+- `PDF agent notes carry the author name or AI`
+- `PDF Fill form is offered only when the PDF has a form` (`pdf-agent-entry.test.ts`)
 - `PDF agent preserves manual text entered during an asynchronous AI replacement`
 - `PDF captured selection refuses another matching run after manual edits`
 - `PDF captured selection follows its own successful replacements`
@@ -268,6 +303,9 @@ Tools (`apps/pdf/tests/app/pdf-agent-*.test.ts`):
 - `PDF selected-text replacement uses real editor commands and preserves text outside the scope`
 - `PDF selected-text redaction removes only captured content from saved PDF bytes`
 - `PDF agent redaction refuses a signed source with a message`
+- `PDF agent replaces a multi-line selection line by line in one history entry`
+- `PDF agent refuses a multi-line replacement with a different number of lines`
+- `PDF agent redacts a batch of targets in one history entry`
 - `PDF agent edits keep a signed source's signature`
 - `PDF agent fills real fields through manual validation and saves exact values`
 - `PDF agent does not expose or fill password fields`

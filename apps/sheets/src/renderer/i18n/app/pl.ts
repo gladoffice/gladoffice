@@ -303,6 +303,12 @@ export const pl = {
     'Ta formuła przelicza duży zakres osobno dla każdego elementu — obliczenia zawiesiłyby aplikację, więc zostały anulowane. Zawęź zakres odwołań i spróbuj ponownie.',
   appPivotSheetNoStructural:
     'Ten arkusz zawiera tabelę przestawną — zmiany strukturalne nie są jeszcze obsługiwane.',
+  appPivotSourceNoStructural:
+    'Tabela przestawna czyta dane z tego arkusza — nie można tu wstawiać ani usuwać wierszy, kolumn i komórek. Zmieniaj wartości w miejscu albo pracuj na kopii w innym arkuszu.',
+  appSaveErrPivotSourceShift:
+    'Tabela przestawna czyta dane z arkusza, w którym wstawiono lub usunięto wiersze albo kolumny — nie można tego zapisać. Cofnij te zmiany, a potem zapisz.',
+  appSaveSerializeFailed:
+    'Nie można zapisać skoroszytu; wprowadzone zmiany pozostają w otwartym dokumencie',
   appDeleteSpanFormulas:
     'Formuła odwołuje się wyłącznie do usuwanych wierszy/kolumn — najpierw ją zaktualizuj lub usuń.',
   appIconSetUnsupported:

@@ -320,6 +320,12 @@ export const fr = {
     "Cette formule évalue une grande plage élément par élément — le calcul figerait l'application, elle a donc été annulée. Réduisez la plage référencée et réessayez.",
   appPivotSheetNoStructural:
     'Cette feuille contient un tableau croisé dynamique — les modifications structurelles ne sont pas encore prises en charge.',
+  appPivotSourceNoStructural:
+    "Un tableau croisé dynamique lit ses données dans cette feuille — il est impossible d'y insérer ou d'y supprimer des lignes, des colonnes ou des cellules. Modifiez les valeurs sur place, ou travaillez sur une copie dans une autre feuille.",
+  appSaveErrPivotSourceShift:
+    'Un tableau croisé dynamique lit ses données dans une feuille où des lignes ou des colonnes ont été insérées ou supprimées — cela ne peut pas être enregistré. Annulez ces modifications, puis enregistrez.',
+  appSaveSerializeFailed:
+    "Impossible d'enregistrer le classeur ; vos modifications restent dans le document ouvert",
   appDeleteSpanFormulas:
     'Une formule ne référence que les lignes/colonnes supprimées — mettez-la à jour ou supprimez-la d’abord.',
   appIconSetUnsupported:

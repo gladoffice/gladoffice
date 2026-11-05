@@ -397,3 +397,15 @@ export const BORDER_COMMAND_TYPES: Record<string, BorderType> = {
   right: BorderType.RIGHT,
   none: BorderType.NONE,
 }
+
+/**
+ * The name of `sheetId` when a file PivotTable reads its data from it (definitions
+ * load at open, `pivotDefinitions`), else null.
+ */
+export function pivotSourceSheetName(state: LazyWorkbookState, sheetId: string): string | null {
+  const name = state.file.sheets.find((sheet) => sheet.id === sheetId)?.name
+  if (name === undefined || state.editJournal.sheets.added.has(sheetId)) return null
+  for (const definition of state.pivotDefinitions?.values() ?? [])
+    if (definition.sourceSheet.toLowerCase() === name.toLowerCase()) return name
+  return null
+}

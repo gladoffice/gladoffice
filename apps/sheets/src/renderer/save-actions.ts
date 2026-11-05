@@ -279,6 +279,7 @@ const SAVE_ERROR_PATTERNS = [
   ['data-bar extension format (x14)', 'appSaveErrX14Cf'],
   ['A new pivot cannot be saved together with sheet management', 'appSaveErrPivotWithSheetOps'],
   ['A new pivot cannot be saved together with row/column', 'appSaveErrPivotWithRowCol'],
+  ['reads its source data from', 'appSaveErrPivotSourceShift'],
   ['A new table cannot be saved together with row/column', 'appSaveErrTableWithRowCol'],
   ['Defined-name edits cannot be saved together', 'appSaveErrNamesWithStructural'],
   // Only the mid-save race from the gateway: the pre-save disk-changed error

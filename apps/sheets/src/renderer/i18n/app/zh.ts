@@ -260,6 +260,11 @@ export const zh = {
   appFormulaTooExpensive:
     '该公式要对大区间做逐元素统计，计算量过大会导致界面卡死——已取消。请缩小引用区间后重试。',
   appPivotSheetNoStructural: '该工作表含数据透视表——暂不支持结构变更。',
+  appPivotSourceNoStructural:
+    '数据透视表的数据来自该工作表——这里不能插入或删除行、列和单元格。请直接修改单元格里的值，或在另一个工作表里处理副本。',
+  appSaveErrPivotSourceShift:
+    '数据透视表的数据来自一个行或列被插入或删除过的工作表——这样无法保存。请先撤销这些改动，再保存。',
+  appSaveSerializeFailed: '无法保存工作簿；你的改动仍保留在打开的文档中',
   appDeleteSpanFormulas: '有公式仅引用被删除的行/列——请先更新或删除这些公式。',
   appIconSetUnsupported: '该图标组合无法保存为xlsx文件，请换用其他图标集。',
   appNeedFullLoadSort:

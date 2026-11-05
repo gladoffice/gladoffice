@@ -18,6 +18,26 @@ undo batching and structural formula-deletion checks remain available at startup
 A failed module load reports its error and a later request can retry. Closing the
 editor while loading disposes the eventual controller without launching the dock.
 
+## Prompt
+
+The dock's system prompt is the workbook guidance in `ai/prompts/base.md` (also the
+dev hook's skill prompt) plus the editor's limits (never save or export; only
+`create_document` makes a new unsaved CSV). It tells the model to read before
+writing, to answer questions in text, to compute counts and totals with
+`aggregate_range` (with `where` for a conditional total) instead of copying rows,
+never to write scratch, probe or helper cells into the user's workbook, to stay on
+the active sheet or the requested scope, to ask or propose a plan when a request is
+vague, to read a topic's guide for its DSL field names, and to cite places as
+`sheetnav://` links.
+
+## Large ranges
+
+`aggregate_range {range, sheetId?, topValues?, where?}` with `where {column, equals}`
+counts only the rows whose cell in that column equals the value (text compared
+case-insensitively, as SUMIF does); the range is then one column. It reads the file
+in batches, yields to the page between batches, and stops with an error after 20
+seconds rather than freezing the tab.
+
 ## Edits and undo
 
 - A run captures the selection and active sheet when the dock inspects.
@@ -28,6 +48,21 @@ editor while loading disposes the eventual controller without launching the dock
   journal and the history unchanged. Formulas recalculate as for a manual edit, in
   fully loaded and streaming (lazy) workbooks alike.
 - Stop is checked between operations of a plan; operations already applied stay.
+- A plan that fails part-way (an operation the grid refuses after others landed) is
+  rolled back with the batch's own undo item: the workbook is unchanged and the tool
+  says so. Only when the batch was too large for the undo history does the result
+  say that the part before the failure stayed.
+- `format_range` alignment maps to the grid's own values (`right` is the facade's
+  `normal`); a null alignment clears it.
+- Inserting or deleting rows, columns or cells on a sheet a file PivotTable reads
+  its data from is refused before it applies (AI ops and the grid's own row/column
+  commands alike, from the pivot definitions loaded at open): the save cannot
+  rewrite the pivot cache's source range, so such a change used to leave the
+  workbook unsaveable (recovery and Save As failed). The save's own refusal, as a
+  backstop, is shown translated.
+- `read_range` over cells past the sheet's data extent answers with the part inside
+  the extent and says the rest is empty; a range wholly outside the extent, or an
+  empty sheet, answers that every cell is empty. Neither is an error.
 - Undo: Univer's history has no public way to merge entries, so each tool call is
   one undo step and a run is that run's steps. "Undo run" replays the editor's
   native undo for them while they are still the newest entries of the workbook's
@@ -199,3 +234,14 @@ editable and the shell host can read run attachments.
 - Chromium `the dock merges attached spreadsheets into the open workbook`
 - Chromium `editor operations an AI run applies survive Save As and reopening`
 - Chromium `an AI run edits a saved pivot table and the new layout survives reopening`
+- `format_range aligns right and a null alignment clears it`
+- `a plan that fails part-way leaves the workbook unchanged and says so`
+- `reads a range past the data extent as its part inside, not as an error`
+- `answers an empty result for a range wholly outside the extent or an empty sheet`
+- `the dock prompt is the workbook guidance: citations, no scratch cells, asking, scope`
+- `sums only the rows whose criteria cell matches, across file cells, fills and edits`
+- `filters the demo workbook the same way`
+- `stops with a clear error when it runs past its time limit`
+- `passes a where criterion on and names it in the output`
+- `blocks $op on the source sheet of a PivotTable, which the save refuses`
+- `a run continued under the same id undoes all its edits in one step`

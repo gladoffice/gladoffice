@@ -6,7 +6,7 @@
  * records. Extracted from App.tsx so ribbon actions can run the same ops the
  * AI proposes; every function receives its App-scope context explicitly.
  */
-import { ICommandService } from '@univerjs/core'
+import { ICommandService, IUniverInstanceService } from '@univerjs/core'
 import { SplitDelimiterEnum } from '@univerjs/sheets'
 import { beginUndoBatch } from './undo-batch'
 import { nextSheetName } from './workbook-ops'
@@ -577,6 +577,18 @@ async function applyChangePlanNow(
     // Settle here, not just in finally: the return value is computed first,
     // and a budget-dropped batch must not advertise the ⌘Z rollback.
     undoBatch.settle()
+    // An AI plan is all or nothing: undo the part that landed, so the model never
+    // works on a half-applied batch (docs/spec/sheets-agent.md, Edits and undo).
+    if (anyApplied && options.agentGuard && !aiBulkUndoGate.dropped && undoBatch.pushed()) {
+      try {
+        runtime.univer.__getInjector().get(IUniverInstanceService).focusUnit(workbook.getId())
+        await runtime.univerAPI.undo()
+        setPendingEdits(journalSize(state.editJournal))
+        if (!undoBatch.pushed()) return { ok: false, reason }
+      } catch {
+        // fall through: report the partial apply
+      }
+    }
     return anyApplied
       ? { ok: false, reason, partiallyApplied: true, undoDropped: aiBulkUndoGate.dropped }
       : { ok: false, reason }
