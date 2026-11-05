@@ -395,6 +395,18 @@ it('the PDF guide spells out what the compact tools leave out; inputs are still 
   expect(historyStore.getState().past).toEqual([]);
 });
 
+it('the PDF prompt cites pages with a language-neutral example label', async () => {
+  // docs/spec/pdf-agent.md, Prompt: the label follows the user's language
+  const agent = await setup();
+  const context = await agent.inspect({});
+  if (!context.ok) throw new Error(context.message);
+  const { systemPrompt } = context.value.manifest;
+  expect(systemPrompt).toContain('[page 3](pagenav://3)');
+  expect(systemPrompt).toContain("the user's language");
+  // an example in one language makes answers in another language copy it
+  expect(systemPrompt).not.toMatch(/[\u3000-\u9fff]/);
+});
+
 it('the PDF manifest stays within its byte budget', async () => {
   // every optional tool offered: the largest PDF catalog (docs/spec/agent-editors.md)
   await setup();
