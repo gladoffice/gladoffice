@@ -43,7 +43,7 @@
 
 <div
   data-testid="status-bar"
-  class="flex h-7 shrink-0 items-center gap-2 overflow-hidden border-t border-slate-300 bg-slate-100 px-2 text-[12px] text-slate-700 sm:gap-3 sm:px-3"
+  class="flex h-7 shrink-0 items-center gap-1.5 overflow-hidden border-t border-slate-300 bg-slate-100 px-2 text-[12px] text-slate-700 sm:gap-3 sm:px-3"
 >
   {#if pageCount > 0}
     <span class="flex shrink-0 items-center gap-1">
