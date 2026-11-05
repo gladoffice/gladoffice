@@ -216,7 +216,10 @@ follow the interface language with one-based pages`). A fill names the field by 
   editing the document or opening tabs, to ask (or propose a plan) when a request
   is vague, to ask the user to turn on text recognition when an attachment needs
   OCR, and to cite pages with labels in the user's language.
-- **Presets.** Fill form is disabled when the PDF has no form.
+- **Presets.** Fill form is disabled when the PDF has no form. Summarize without a
+  selection covers the whole PDF: when the context holds only the first pages, it reads
+  the rest with `pdf_read_pages` without asking (`the PDF Summarize preset reads every
+  page of a long PDF without asking`).
 
 ## Render
 

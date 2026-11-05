@@ -91,3 +91,11 @@ it('PDF explicit launches mint independent action identities', () => {
     requestAgent.mock.calls[1]![0].requestId,
   );
 });
+
+// docs/spec/pdf-agent.md, Presets: the context holds only the first pages of a long PDF
+it('the PDF Summarize preset reads every page of a long PDF without asking', () => {
+  const prompt = PDF_AGENT_PRESETS.find((preset) => preset.id === 'pdf.summarize')!.prompt;
+  expect(prompt).toMatch(/^Summarize the captured selection, or the PDF/);
+  expect(prompt).toContain('pdf_read_pages');
+  expect(prompt).toContain('without asking');
+});
