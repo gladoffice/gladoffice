@@ -203,7 +203,7 @@ export default {
   tocIntro: 'Pengenalan',
   newTab: 'dibuka dalam tab baharu',
   licences: 'Lesen',
-  shareStyleAlt: '{name}: gambar contoh dalam gaya ini, dengan namanya',
+  shareStyleAlt: '{name}: gambar contoh dalam gaya ini',
   shareListAlt: '{title}: gambar contoh gaya visual',
   notFoundTitle: 'Gaya tidak ditemui',
   notFoundText: 'Halaman ini tidak wujud. Nama gaya mungkin telah berubah.',

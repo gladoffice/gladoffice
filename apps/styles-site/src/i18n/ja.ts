@@ -210,7 +210,7 @@ export default {
   tocIntro: '概要',
   newTab: '新しいタブで開きます',
   licences: 'ライセンス',
-  shareStyleAlt: '{name}：このスタイルのサンプル画像とスタイル名',
+  shareStyleAlt: '{name}：このスタイルのサンプル画像',
   shareListAlt: '{title}：ビジュアルスタイルのサンプル画像',
   notFoundTitle: 'スタイルが見つかりません',
   notFoundText: 'このページは存在しません。スタイルの名前が変わった可能性があります。',

@@ -204,7 +204,7 @@ export default {
   tocIntro: 'Inleiding',
   newTab: 'opent in een nieuw tabblad',
   licences: 'Licenties',
-  shareStyleAlt: '{name}: een voorbeeldafbeelding in deze stijl, met de naam',
+  shareStyleAlt: '{name}: een voorbeeldafbeelding in deze stijl',
   shareListAlt: '{title}: voorbeeldafbeeldingen van visuele stijlen',
   notFoundTitle: 'Stijl niet gevonden',
   notFoundText: 'Deze pagina bestaat niet. De stijl heeft mogelijk een nieuwe naam.',

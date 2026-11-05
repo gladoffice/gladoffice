@@ -24,12 +24,12 @@ export const getStaticPaths = () =>
 const { lang } = Astro.props as { lang: SiteLang }
 const s = stringsFor(lang)
 const title = `${s.calendarTitle} · GladOffice`
-/** the sharing picture: the calendar's title beside Home's first styles */
+/** the sharing picture: Home's, a mosaic of its first styles */
 const firstStill = homeOrder()
   .flatMap((st) => st.pictures)
   .find((pic) => pic.theme === 'still')
 const share = shareImage(
-  listCard(lang, s.calendarTitle, homeOrder()),
+  listCard(homeOrder()),
   fill(s.shareListAlt, { title: s.calendarTitle }),
   firstStill?.name,
 )

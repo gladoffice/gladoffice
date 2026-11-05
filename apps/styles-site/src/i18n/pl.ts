@@ -203,7 +203,7 @@ export default {
   tocIntro: 'Wprowadzenie',
   newTab: 'otwiera się w nowej karcie',
   licences: 'Licencje',
-  shareStyleAlt: '{name}: przykładowy obraz w tym stylu z jego nazwą',
+  shareStyleAlt: '{name}: przykładowy obraz w tym stylu',
   shareListAlt: '{title}: przykładowe obrazy stylów wizualnych',
   notFoundTitle: 'Nie znaleziono stylu',
   notFoundText: 'Ta strona nie istnieje. Styl mógł zmienić nazwę.',

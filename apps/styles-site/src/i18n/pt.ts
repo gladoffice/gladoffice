@@ -212,7 +212,7 @@ export default {
   tocIntro: 'Introdução',
   newTab: 'abre em uma nova aba',
   licences: 'Licenças',
-  shareStyleAlt: '{name}: uma imagem de exemplo neste estilo, com o nome do estilo',
+  shareStyleAlt: '{name}: uma imagem de exemplo neste estilo',
   shareListAlt: '{title}: imagens de exemplo de estilos visuais',
   notFoundTitle: 'Estilo não encontrado',
   notFoundText: 'Esta página não existe. O estilo pode ter mudado de nome.',

@@ -162,8 +162,8 @@ no pending keys. Prompts use each of the 21 site languages' own strings (owner d
 the other 15 prompt frames use English style data. No site prompt needs an English-fallback
 note or an instruction to answer in the user's language.
 Live template previews use the page's language when available, then English, then the
-template's original language. Share pictures cover every site language with hosted faces
-for Arabic, Hebrew, Devanagari and Thai as well as the existing Latin and CJK faces.
+template's original language. Share pictures have no text, so one picture serves every
+site language (Search engines, Share pictures).
 
 Hosting (owner decision, 2026-11-04): the 21-language site (26,145 pages, more files with
 assets) exceeds one Cloudflare Pages project's file limit, so it is split into two Pages
@@ -1022,25 +1022,25 @@ Owner decision, 2026-10-31 (architecture.md, Site metadata):
   `twitter:image` and `twitter:image:alt`. The image is the page's share picture (below), the
   calendar's included (owner decision, 2026-11-02); a page whose picture is not drawn yet
   names its first still life from the picture site instead (`image/webp`, no size), as before.
-- **Share pictures** (owner decision, 2026-11-02). One 1200 × 630 JPEG per page and language,
-  drawn at build time without AI (`scripts/share.mjs`, Chromium through Playwright, as the
-  renders; cards and names in `src/lib/share.mjs`): a style page's shows the style's landscape
-  (else its first picture) on the right and, on its light ground at the left, the GladOffice
-  logo and the style's name in its display face and text colour over a rule in its primary
-  colour; Home's (its further pages name it too), a family's (the same), a sub-category's and
-  the calendar's show their title (`homeTitle`, the family's or the sub-category's name, `calendarTitle`) with the logo on the
-  brand's paper beside a mosaic of the still lifes of their first six styles in the default
-  order. Text a face lacks falls back to Noto Sans, or its SC, TC, JP or KR cut for those
-  languages, from the repository's font files; the colours of the logo and the lists are the
-  brand tokens of `tokens.css`. A card's file is named by a hash of what it shows
-  (`<hash>.jpg`), so languages that name a style alike share one file (10,953 files for
-  11,060 style pages, 830 sub-category pages, ten homes and ten calendars) and a picture is
-  drawn once, kept in `.cache/share/` (`--no-render` draws none). The files go beside the
-  previews: `share/` on the preview site (`<previews>share/<hash>.jpg`), else
-  `/styles/preview/share/`; the page names them by their absolute address. Alternative text:
-  `shareStyleAlt` for a style, `shareListAlt` for the others. A deploy build of 2026-11-02 has 18,894 files in
-  `dist-styles-preview` (7,940 previews, 10,953 share pictures of 1.1 GB), under the 20,000
-  limit.
+- **Share pictures** (owner decisions, 2026-11-02 and 2026-11-05). One 1200 × 630 JPEG per
+  page, the same in every language: a share picture has no text. A link preview shows the
+  page's `og:title` as text beside the picture, so a name or title drawn into it only repeated
+  that title, and it made one file per page and language (23,069 files for 21 languages, which
+  took `dist-styles-preview` past the 20,000-file limit). Drawn at build time without AI
+  (`scripts/share.mjs`, Chromium through Playwright, as the renders; cards and names in
+  `src/lib/share.mjs`): a style page's is the style's landscape (else its first picture) over
+  the whole picture; Home's (its further pages name it too), a family's (the same), a
+  sub-category's and the calendar's are a mosaic of the still lifes of their first six styles in
+  the default order (Home and the calendar share one). Each carries the GladOffice logo as it is
+  (`apps/web/src/logo.ts`, its wordmark drawn as shapes, no font) on the brand's paper in the
+  top corner, in the brand tokens of `tokens.css`; no face is loaded. A card's file is named by
+  a hash of what it shows (`<hash>.jpg`), which holds no language, so every language of a page
+  names one file, and a picture is drawn once, kept in `.cache/share/` (`--no-render` draws
+  none). The files go beside the previews: `share/` on the preview site
+  (`<previews>share/<hash>.jpg`), else `/styles/preview/share/`; the page names them by their
+  absolute address. `og:title` and `twitter:title` stay in the page's language, and so does the
+  alternative text, which describes the picture: `shareStyleAlt` for a style, `shareListAlt`
+  for the others.
 - **JSON-LD** (`<script type="application/ld+json">`, data the browser never runs, so the
   policy's `script-src` is unchanged). A style page: a `DefinedTerm` (the style as a term of
   the GladOffice styles set: `name` in the page language, `alternateName` the other names,
@@ -1143,7 +1143,8 @@ Unit (`apps/styles-site/tests/*.test.ts`):
 - `every page language gets its own prompt frame with the data language`
 - `the prompt language select lists all 21 languages and shares data buckets`
 - `template names fall back to English before the original language`
-- `share cards cover all 21 languages with a face for each script`
+- `a share card has no text and is the same file in every language`
+- `there is one share card per page, not per page and language`
 - `the website-template label puts the colon as each language writes it`
 - `the prompt note is in every language, the Chinese the owner's own`
 - `the Use titles name GladOffice untranslated`

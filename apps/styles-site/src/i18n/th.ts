@@ -200,7 +200,7 @@ export default {
   tocIntro: 'บทนำ',
   newTab: 'เปิดในแท็บใหม่',
   licences: 'สัญญาอนุญาต',
-  shareStyleAlt: '{name}: ภาพตัวอย่างในสไตล์นี้พร้อมชื่อ',
+  shareStyleAlt: '{name}: ภาพตัวอย่างในสไตล์นี้',
   shareListAlt: '{title}: ภาพตัวอย่างของสไตล์ภาพต่าง ๆ',
   notFoundTitle: 'ไม่พบสไตล์',
   notFoundText: 'ไม่มีหน้านี้อยู่ สไตล์อาจเปลี่ยนชื่อแล้ว',

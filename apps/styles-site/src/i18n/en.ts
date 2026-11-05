@@ -221,7 +221,7 @@ export default {
   licences: 'Licenses',
   // the share pictures' text alternatives (Search engines): a style page's, and the others'
   // ({title}: the words the picture shows)
-  shareStyleAlt: '{name}: a sample picture in this style, with its name',
+  shareStyleAlt: '{name}: a sample picture in this style',
   shareListAlt: '{title}: sample pictures of visual styles',
   notFoundTitle: 'Style not found',
   notFoundText: 'This page does not exist. The style may have a new name.',

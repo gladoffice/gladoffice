@@ -112,13 +112,13 @@ const jsonLd = favourites ? [] : [
       ]
     : []),
 ]
-/** the sharing picture: the page's title beside its first styles (a list's first page's for its further pages) */
+/** the sharing picture: a mosaic of its first styles (a list's first page's for its further pages) */
 const shared = listed
 const shareTitle = sub ? shared[0]?.subcategory[lang] ?? '' : familyId ? family!.name : s.homeTitle
 const firstStill = shared.flatMap((st) => st.pictures).find((pic) => pic.theme === 'still')
 /** the Favourites page is noindex and has no share picture: its list is the visitor's own */
 const share = favourites ? undefined : shareImage(
-  listCard(lang, shareTitle, shared),
+  listCard(shared),
   fill(s.shareListAlt, { title: shareTitle }),
   firstStill?.name,
 )

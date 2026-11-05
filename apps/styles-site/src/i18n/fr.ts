@@ -215,7 +215,7 @@ export default {
   tocIntro: 'Introduction',
   newTab: 's’ouvre dans un nouvel onglet',
   licences: 'Licences',
-  shareStyleAlt: '{name} : une image d’exemple dans ce style, avec le nom du style',
+  shareStyleAlt: '{name} : une image d’exemple dans ce style',
   shareListAlt: '{title} : des images d’exemple de styles visuels',
   notFoundTitle: 'Style introuvable',
   notFoundText: 'Cette page n’existe pas. Le style a peut-être changé de nom.',

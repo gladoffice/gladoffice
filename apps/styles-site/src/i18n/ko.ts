@@ -210,7 +210,7 @@ export default {
   tocIntro: '개요',
   newTab: '새 탭에서 열립니다',
   licences: '라이선스',
-  shareStyleAlt: '{name}: 이 스타일의 예시 이미지와 스타일 이름',
+  shareStyleAlt: '{name}: 이 스타일의 예시 이미지',
   shareListAlt: '{title}: 시각적 스타일의 예시 이미지',
   notFoundTitle: '스타일을 찾을 수 없습니다',
   notFoundText: '이 페이지는 존재하지 않습니다. 스타일의 이름이 바뀌었을 수 있습니다.',
