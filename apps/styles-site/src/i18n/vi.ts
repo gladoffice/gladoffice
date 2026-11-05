@@ -202,7 +202,7 @@ export default {
   tocIntro: 'Giới thiệu',
   newTab: 'mở trong thẻ mới',
   licences: 'Giấy phép',
-  shareStyleAlt: '{name}: hình minh họa theo phong cách này, kèm tên phong cách',
+  shareStyleAlt: '{name}: hình minh họa theo phong cách này',
   shareListAlt: '{title}: hình minh họa các phong cách hình ảnh',
   notFoundTitle: 'Không tìm thấy phong cách',
   notFoundText: 'Trang này không tồn tại. Phong cách có thể đã đổi tên.',

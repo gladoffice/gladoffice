@@ -43,7 +43,7 @@ const wide = style.pictures.find((p) => p.theme === 'scene') ?? style.pictures[0
 const vars = `${styleVars(style.design)}${wide ? `\n:root{--poster-picture:url(${JSON.stringify(pictureUrl(wide.name))})}` : ''}`
 const still = style.pictures.find((p) => p.theme === 'still') ?? style.pictures[0]
 const image = still && absolute(pictureUrl(still.name))
-const share = shareImage(styleCard(style, lang), fill(s.shareStyleAlt, { name }), still?.name)
+const share = shareImage(styleCard(style), fill(s.shareStyleAlt, { name }), still?.name)
 const jsonLd = styleJsonLd({
   name,
   alternateName: style.terms[lang].filter((t) => t !== name).slice(0, 8),

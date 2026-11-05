@@ -207,7 +207,7 @@ export default {
   tocIntro: '简介',
   newTab: '在新标签页中打开',
   licences: '许可证',
-  shareStyleAlt: '{name}：一张此风格的示例图片，附有风格名称',
+  shareStyleAlt: '{name}：一张此风格的示例图片',
   shareListAlt: '{title}：各种视觉风格的示例图片',
   notFoundTitle: '未找到风格',
   notFoundText: '此页面不存在，该风格可能已更名。',

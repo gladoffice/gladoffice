@@ -201,7 +201,7 @@ export default {
   tocIntro: 'מבוא',
   newTab: 'נפתח בלשונית חדשה',
   licences: 'רישיונות',
-  shareStyleAlt: '{name}: תמונה לדוגמה בסגנון הזה, עם שמו',
+  shareStyleAlt: '{name}: תמונה לדוגמה בסגנון הזה',
   shareListAlt: '{title}: תמונות לדוגמה של סגנונות חזותיים',
   notFoundTitle: 'הסגנון לא נמצא',
   notFoundText: 'העמוד הזה לא קיים. ייתכן ששם הסגנון השתנה.',

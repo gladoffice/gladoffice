@@ -202,7 +202,7 @@ export default {
   tocIntro: 'Úvod',
   newTab: 'otevře se na nové kartě',
   licences: 'Licence',
-  shareStyleAlt: '{name}: ukázkový obrázek v tomto stylu s jeho názvem',
+  shareStyleAlt: '{name}: ukázkový obrázek v tomto stylu',
   shareListAlt: '{title}: ukázkové obrázky vizuálních stylů',
   notFoundTitle: 'Styl nenalezen',
   notFoundText: 'Tato stránka neexistuje. Styl mohl změnit název.',

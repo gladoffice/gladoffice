@@ -204,7 +204,7 @@ export default {
   tocIntro: 'परिचय',
   newTab: 'नए टैब में खुलता है',
   licences: 'लाइसेंस',
-  shareStyleAlt: '{name}: इस शैली में नमूना चित्र, उसके नाम के साथ',
+  shareStyleAlt: '{name}: इस शैली में नमूना चित्र',
   shareListAlt: '{title}: दृश्य शैलियों के नमूना चित्र',
   notFoundTitle: 'शैली नहीं मिली',
   notFoundText: 'यह पृष्ठ मौजूद नहीं है। शैली का नाम बदल गया हो सकता है।',

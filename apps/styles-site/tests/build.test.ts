@@ -549,6 +549,11 @@ describe.skipIf(!full)('the built style site', () => {
     }
     // Home's further pages name Home's picture
     expect(meta(read('ko/page/2.html'), 'og:image')).toBe(meta(read('ko/index.html'), 'og:image'))
+    // a picture has no text, so every language of a page names the same one
+    expect(meta(read(pageFile('zh', style.id)), 'og:image')).toBe(
+      meta(read(pageFile('en', style.id)), 'og:image'),
+    )
+    expect(meta(read(pageFile('fr')), 'og:image')).toBe(meta(read(pageFile('ko')), 'og:image'))
   })
 
   it("the header rules keep the app's policy and give /styles/ its own", () => {

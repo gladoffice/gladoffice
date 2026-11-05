@@ -200,7 +200,7 @@ export default {
   tocIntro: 'مقدمة',
   newTab: 'يفتح في علامة تبويب جديدة',
   licences: 'التراخيص',
-  shareStyleAlt: '{name}: صورة توضيحية بهذا النمط مع اسمه',
+  shareStyleAlt: '{name}: صورة توضيحية بهذا النمط',
   shareListAlt: '{title}: صور توضيحية لأنماط مرئية',
   notFoundTitle: 'النمط غير موجود',
   notFoundText: 'هذه الصفحة غير موجودة. ربما تغيّر اسم النمط.',

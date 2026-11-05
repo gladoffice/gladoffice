@@ -1,70 +1,44 @@
 // SPDX-License-Identifier: Apache-2.0
-// The share pictures (docs/spec/styles-site.md, Search engines): a 1200 × 630 JPEG per page and
-// language that link previews show, drawn at build time (scripts/share.mjs) from a card that
-// says what it shows. A card's file is named by its content, so pages whose pictures would be
-// the same (a style named alike in several languages) share one file. Pure: the pages, the
-// build and the renderer use it.
+// The share pictures (docs/spec/styles-site.md, Search engines): a 1200 × 630 JPEG per page
+// that link previews show, drawn at build time (scripts/share.mjs) from a card that says what
+// it shows. A card holds no text and no language, so every language of a page names the same
+// file. Pure: the pages, the build and the renderer use it.
 import { createHash } from 'node:crypto'
 import { join } from 'node:path'
 
 export const SHARE_WIDTH = 1200
 export const SHARE_HEIGHT = 630
 /** raised when the drawing changes, so every picture is drawn again */
-const SHARE_VERSION = 1
+const SHARE_VERSION = 2
 /** how many style pictures a list's mosaic shows */
 const MOSAIC = 6
 
-/** Languages that need a script-specific hosted face; the rest share Noto Sans. */
-const OWN_SCRIPT = new Set(['zh', 'zh-TW', 'ja', 'ko', 'ar', 'he', 'hi', 'th'])
-const scriptOf = (lang) => (OWN_SCRIPT.has(lang) ? lang : 'latin')
+/** @typedef {{ kind: 'style' | 'list'; pictures: string[] }} ShareCard */
 
 /**
- * @typedef {{
- *   kind: 'style' | 'list'
- *   script: string
- *   title: string
- *   pictures: string[]
- *   colours?: { ground: string; text: string; muted: string; primary: string }
- *   font?: { family: string; weight: number }
- * }} ShareCard
- */
-
-/**
- * A style page's card: its landscape (else its first picture) beside its name in its display
- * face and light colours, with the GladOffice logo.
+ * A style page's card: its landscape (else its first picture) with the GladOffice logo.
  * @param {import('./types').Style} style
- * @param {string} lang
  * @returns {ShareCard}
  */
-export function styleCard(style, lang) {
+export function styleCard(style) {
   const picture = style.pictures.find((p) => p.theme === 'scene') ?? style.pictures[0]
-  const { ground, text, muted, primary } = style.design.light
-  return {
-    kind: 'style',
-    script: scriptOf(lang),
-    title: style.names[lang],
-    pictures: picture ? [picture.name] : [],
-    colours: { ground, text, muted, primary },
-    font: { family: style.design.display.family, weight: style.design.display.weight },
-  }
+  return { kind: 'style', pictures: picture ? [picture.name] : [] }
 }
 
 /**
- * Home's, a sub-category's or the calendar's card: its title with the GladOffice logo beside a
- * mosaic of the still lifes of its first styles (in the order given).
- * @param {string} lang
- * @param {string} title
+ * Home's, a family's, a sub-category's or the calendar's card: a mosaic of the still lifes of
+ * its first styles (in the order given) with the GladOffice logo.
  * @param {readonly import('./types').Style[]} styles
  * @returns {ShareCard}
  */
-export function listCard(lang, title, styles) {
+export function listCard(styles) {
   const pictures = []
   for (const style of styles) {
     const still = style.pictures.find((p) => p.theme === 'still')
     if (still) pictures.push(still.name)
     if (pictures.length === MOSAIC) break
   }
-  return { kind: 'list', script: scriptOf(lang), title, pictures }
+  return { kind: 'list', pictures }
 }
 
 /** @param {ShareCard} card the file a card's picture is in, named by its content */

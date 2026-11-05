@@ -8,7 +8,7 @@ import { shareCards, cardHtml } from '../scripts/share.mjs'
 import Search from '../src/components/Search.svelte'
 import { buildSiteData } from '../src/lib/build-data'
 import { entryOf } from '../src/lib/search-core'
-import { listCard } from '../src/lib/share.mjs'
+import { listCard, styleCard } from '../src/lib/share.mjs'
 import { stringsFor } from '../src/lib/strings'
 import { templateName } from '../src/lib/template-groups'
 import type { SiteData, SiteLang } from '../src/lib/types'
@@ -79,25 +79,22 @@ it('searching in each added language finds a localized style and its page', asyn
   }
 })
 
-it('share cards cover all 21 languages with a face for each script', async () => {
-  const cards = [...(await shareCards(data)).values()]
-  for (const lang of LANGS) {
-    const s = stringsFor(lang as SiteLang)
-    expect(
-      cards.some((c) => c.title === s.homeTitle),
-      lang,
-    ).toBe(true)
+it('a share card has no text and is the same file in every language', async () => {
+  const woodcut = data.styles.find((st) => st.id === 'woodcut')!
+  for (const card of [styleCard(woodcut), listCard(data.styles)]) {
+    const json = JSON.stringify(card)
+    for (const lang of LANGS) expect(json, lang).not.toContain(woodcut.names[lang as SiteLang])
+    const doc = new DOMParser().parseFromString(cardHtml(card), 'text/html')
+    expect(doc.body.textContent?.trim()).toBe('')
+    expect(doc.querySelector('.gladoffice-logo')).not.toBeNull()
+    expect(cardHtml(card)).not.toContain('@font-face')
   }
-  for (const [lang, face] of [
-    ['ar', 'Noto Sans Arabic'],
-    ['he', 'Heebo'],
-    ['hi', 'Noto Sans Devanagari'],
-    ['th', 'Noto Sans Thai'],
-  ]) {
-    const card = listCard(lang!, 'Title', data.styles)
-    expect(card.script).toBe(lang)
-    const html = cardHtml(card, {})
-    expect(html).toContain(`font-family:${JSON.stringify(face)}`)
-    expect(html).toContain(`dir="${['ar', 'he'].includes(lang!) ? 'rtl' : 'ltr'}"`)
-  }
+})
+
+it('there is one share card per page, not per page and language', async () => {
+  const cards = await shareCards(data)
+  const families = data.browse.en!.families.length
+  const subs = new Set(data.styles.map((st) => st.category)).size
+  expect(cards.size).toBeGreaterThanOrEqual(data.styles.length)
+  expect(cards.size).toBeLessThanOrEqual(data.styles.length + families + subs + 2)
 })
