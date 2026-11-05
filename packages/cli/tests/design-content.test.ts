@@ -206,7 +206,41 @@ describe('design template tools', () => {
       expect(j.status).toBe('partial')
       expect(j.summary).toContain(`${errors} check error(s)`)
       expect(j.detail.check.issues.length).toBeGreaterThan(0)
-    } else expect(j.status).toBe('ok')
+    } else expect(j.status).toBe(j.detail.unplaced ? 'partial' : 'ok')
+  })
+
+  it('design write and apply-template report partial when content found no slot', async () => {
+    // the text left out is in detail.unplaced: the result is not ok (docs/spec/ai.md, Outside agents)
+    const dir = tempDir()
+    const file = join(dir, 'tea.glad')
+    await run(['design', 'create', '--blank', '1440x900', '--kind', 'site', '--out', file])
+    const content = join(dir, 'content.json')
+    const nav = Array.from({ length: 30 }, (_, i) => `Link ${i + 1}`)
+    const items = Array.from({ length: 30 }, (_, i) => ({ heading: `Tea ${i + 1}`, body: 'Roasted', price: `${i}` }))
+    writeFileSync(
+      content,
+      JSON.stringify([
+        { role: 'home', brand: 'Tea', nav, eyebrow: 'Taipei', title: 'Slow tea', subtitle: 'Daily', cta: 'Menu' },
+        { role: 'services', brand: 'Tea', nav, title: 'Today', items },
+        { role: 'contact', brand: 'Tea', nav, title: 'Visit', body: 'Daily 10-21', contact: 'hi@tea.example', cta: 'Book' },
+      ]),
+    )
+    const template = 'website-quiet-kettle-seasonal-table-g30061'
+    const r = await run(['design', 'write', file, '--content', content, '--template', template, '--json'])
+    expect(r.code, r.stdout).toBe(0)
+    const j = r.json()
+    const left = (j.detail.unplaced as { texts: string[] }[]).flatMap((u) => u.texts).length
+    expect(left).toBeGreaterThan(0)
+    expect(j.status).toBe('partial')
+    expect(j.summary).toContain(`${left} text(s) found no slot`)
+    // keeping that content in another template of its kind reports it the same way
+    const kept = await run(['design', 'apply-template', file, '--template', 'website-fujian-tea-garden-table-g8142', '--json'])
+    expect(kept.code, kept.stdout).toBe(0)
+    const k = kept.json()
+    if (k.detail.unplaced) {
+      expect(k.status).toBe('partial')
+      expect(k.summary).toContain('found no slot')
+    } else if (k.detail.check.errors === 0) expect(k.status).toBe('ok')
   })
 
   it('design write lays a website out with a website template', async () => {

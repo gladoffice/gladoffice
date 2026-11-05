@@ -753,7 +753,9 @@ also ships without Node as a standalone installer and inside the desktop app, an
     errors the result is `partial` (not `ok`), the summary says how many, and
     `detail.check` lists the first ten; the summary counts slides for a deck and pages
     otherwise (`design write reports partial, with the check errors, when the written
-    file does not validate`).
+    file does not validate`). Text that found no slot (`detail.unplaced`) makes the
+    result `partial` too, and the summary says how many texts (`design write and
+apply-template report partial when content found no slot`).
   - `music read|apply|check|create|render|harmonize|search|open` for `.gladmusic` and
     the music library, and `convert` between `.gladmusic`, MusicXML and MIDI; MCP
     `music_read`, `music_apply`, `music_check`, `create_music`, `music_render`,

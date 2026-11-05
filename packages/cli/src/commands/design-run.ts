@@ -343,10 +343,20 @@ function checkReport(errors: { message: string }[]) {
     : { errors: 0 }
 }
 
-/** ` (with N check error(s))` and the partial status when the written file does not validate */
-function checkOutcome(errors: number) {
-  return errors
-    ? { status: 'partial' as const, note: `, with ${errors} check error(s)` }
+/**
+ * The partial status, and what the summary adds, when the written file does not validate
+ * or some content found no slot (`detail.unplaced`).
+ */
+function checkOutcome(errors: number, detail: Record<string, unknown>) {
+  const unplaced = Array.isArray(detail.unplaced)
+    ? (detail.unplaced as { texts: unknown[] }[]).reduce((sum, u) => sum + u.texts.length, 0)
+    : 0
+  const notes = [
+    ...(unplaced ? [`${unplaced} text(s) found no slot (detail.unplaced)`] : []),
+    ...(errors ? [`${errors} check error(s)`] : []),
+  ]
+  return notes.length
+    ? { status: 'partial' as const, note: `, with ${notes.join(' and ')}` }
     : { status: 'ok' as const, note: '' }
 }
 
@@ -402,7 +412,7 @@ async function applyTemplate(
     })
   const result = applyTemplateTo(doc, template, flagBool(args, 'sample-content'))
   const { output, errors, check } = await save(path, result.doc, args, ctx)
-  const outcome = checkOutcome(errors)
+  const outcome = checkOutcome(errors, result.detail)
   return {
     status: outcome.status,
     summary: `applied the template ${template.id ?? template.name} to ${basename(output)}${result.detail.keptContent ? ', keeping its content' : ''}${outcome.note}`,
@@ -427,7 +437,7 @@ async function write(file: string | undefined, args: ParsedArgs, ctx: CommandCon
   }
   const result = writeContentTo(doc, input, templateFlag(args, ctx))
   const { output, errors, check } = await save(path, result.doc, args, ctx)
-  const outcome = checkOutcome(errors)
+  const outcome = checkOutcome(errors, result.detail)
   const deck = typeof result.detail.slides === 'number'
   const count = deck ? result.detail.slides : result.detail.pages
   return {
