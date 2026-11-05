@@ -178,9 +178,17 @@ panel language, never as host text`.
     levels) answers `{type, score, legend, probabilities}`, levels counted from 0. The
     chosen option has probability 1. At most 255 options and 2 to 10 levels; malformed
     questions are refused before any request.
-  - The chat model answers all questions in one forced tool call
-    (`decisions answer with the user's model`). An answer outside the options is an
-    error, never passed on.
+  - The chat model answers all questions in one tool call
+    (`decisions answer with the user's model`). An answer outside the options, or no
+    call, is an error, never passed on.
+  - Anthropic, OpenAI and Gemini are forced to call the tool. A custom endpoint is not:
+    reasoning models behind them reject a forced tool choice in thinking mode (DeepSeek
+    answers HTTP 400 "Thinking mode does not support this tool_choice", for a named tool
+    and for `required` alike), so it gets no `tool_choice` (the model chooses) and the system prompt's
+    instruction to call the tool (`a custom endpoint decides without a forced tool
+    choice`).
+  - The request leaves room for the model's reasoning: `maxTokens` 4,096 plus 64 per
+    question; a reasoning model spends hundreds of tokens before the call.
 - **Network.** The only outgoing requests are the user's provider, after Send. The CLI
   calls no AI or decision service. Tests use a mocked provider;
   real CORS against each provider is a manual release check.
@@ -669,6 +677,7 @@ it unedited, applies it and writes content into it`
 - `the agent searches templates and applies one keeping the content`
 - `no request leaves the page without a configured provider`
 - `requests mark a stable prefix for caching`
+- `a custom endpoint decides without a forced tool choice`
 - `the dock asks before a destructive call and runs it only when allowed` (unit:
   `packages/ai-web/tests/agent-session-confirm.test.ts`; E2E: `e2e/web/agent-confirm.spec.ts`)
 - `a denied call changes nothing and tells the model the user declined`

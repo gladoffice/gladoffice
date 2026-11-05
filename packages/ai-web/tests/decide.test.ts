@@ -145,6 +145,55 @@ describe("decisions answer with the user's model", () => {
     })
   })
 
+  it('a custom endpoint decides without a forced tool choice', async () => {
+    const custom = vi.fn(async (_url: string, _init: Init) =>
+      json({
+        choices: [
+          {
+            message: {
+              content: '',
+              tool_calls: [
+                {
+                  id: 'c1',
+                  type: 'function',
+                  function: { name: 'answer', arguments: '{"q0":"Yes"}' },
+                },
+              ],
+            },
+            finish_reason: 'tool_calls',
+          },
+        ],
+      }),
+    )
+    const one = {
+      pick: { type: 'choice', instructions: 'Pick', criteria: { Yes: null, No: null } },
+    } as const
+    const answer = await decide('text', one, {
+      configuration: {
+        ...chat,
+        provider: 'custom',
+        model: 'deepseek-flash',
+        baseUrl: 'https://api.deepseek.com/v1',
+      },
+      fetch: custom as typeof fetch,
+    })
+    expect(answer.answers.pick.choice).toBe('Yes')
+    const body = JSON.parse(custom.mock.calls[0]![1].body as string)
+    expect(body.tool_choice).toBeUndefined()
+    // a reasoning model thinks before it calls: room for that, not a few hundred tokens
+    expect(body.max_tokens).toBeGreaterThanOrEqual(4096)
+    // no call at all is an error, never a guess
+    const silent = vi.fn(async () =>
+      json({ choices: [{ message: { content: 'Yes' }, finish_reason: 'stop' }] }),
+    )
+    await expect(
+      decide('text', one, {
+        configuration: { ...chat, provider: 'custom', baseUrl: 'https://api.deepseek.com/v1' },
+        fetch: silent as typeof fetch,
+      }),
+    ).rejects.toBeInstanceOf(ProviderError)
+  })
+
   it('rejects an answer outside the options', async () => {
     const fetch = vi.fn(async () =>
       json({

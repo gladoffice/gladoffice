@@ -165,8 +165,11 @@ async function decideWithModel<Q extends DecisionQuestions>(
       system: SYSTEM,
       messages: [{ role: 'user', text: prompt(state, ids, questions) }],
       tools: [answerTool(ids, questions)],
-      toolChoice: ANSWER_TOOL,
-      maxTokens: 256 + 32 * ids.length,
+      // Reasoning models behind custom endpoints refuse a forced tool choice
+      // (docs/spec/ai.md, Decisions); the system prompt asks for the call instead.
+      ...(options.configuration.provider === 'custom' ? {} : { toolChoice: ANSWER_TOOL }),
+      // room for the reasoning a thinking model does before it calls
+      maxTokens: 4096 + 64 * ids.length,
     },
     {
       ...(options.fetch ? { fetch: options.fetch } : {}),
