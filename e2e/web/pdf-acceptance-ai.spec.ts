@@ -48,7 +48,6 @@ test('PDF AI controls appear only with a provider, send presets only on click an
     textReply('Key points reply.'),
     textReply('Review reply.'),
     textReply('Process reply.'),
-    textReply('Form reply.'),
   ])
   const frame = await openPdf(page)
   await expect(frame.getByTestId('tab-home')).toBeVisible()
@@ -62,6 +61,8 @@ test('PDF AI controls appear only with a provider, send presets only on click an
   await ribbon.locator('summary').click()
   for (const id of Object.keys(DOCUMENT_PRESETS))
     await expect(frame.getByTestId(`pdf-ai-preset-${id}`)).toBeVisible()
+  // Fill form is disabled when the PDF has no form (docs/spec/pdf-agent.md, Presets).
+  await expect(frame.getByTestId('pdf-ai-preset-pdf.fill-form')).toBeDisabled()
   // Selection presets need a captured selection.
   await expect(frame.getByTestId('pdf-ai-preset-pdf.explain')).toHaveCount(0)
   await ribbon.locator('summary').click()
@@ -70,16 +71,17 @@ test('PDF AI controls appear only with a provider, send presets only on click an
   let sent = 0
   for (const [id, prompt] of Object.entries(DOCUMENT_PRESETS)) {
     if (id === 'pdf.summarize') continue // agent-dock.spec.ts covers it.
+    if (id === 'pdf.fill-form') continue // disabled: the sample has no form
     await ribbon.locator('summary').click()
     await frame.getByTestId(`pdf-ai-preset-${id}`).click()
     await expect(dock(page)).toBeVisible()
     await expect.poll(() => requests.length).toBe(++sent)
     expect(requests.at(-1)).toContain(prompt)
     // The request carries the PDF tools, not another editor's.
-    expect(requests.at(-1)).toContain('pdf_read_pages')
+    expect(requests.at(-1)).toContain('"name":"pdf_read_pages"')
     await expect(dock(page).getByRole('button', { name: 'Send', exact: true })).toBeVisible()
   }
-  await expect(transcript(page)).toContainText('Form reply.')
+  await expect(transcript(page)).toContainText('Process reply.')
 
   // Forgetting the key hides the PDF entry live.
   await page.locator('#ai-button').click()
@@ -108,9 +110,10 @@ test('PDF Ask AI on a text selection keeps the captured selection as scope after
   expect(requests[0]).toContain('Explain only the captured selected text')
   expect(requests[0]).toContain('Sample page 1')
   expect(requests[0]).not.toContain('Sample page 2')
-  // The run is scoped to the captured selection: no whole-document page reader.
-  expect(requests[0]).toContain('pdf_read_selection')
-  expect(requests[0]).not.toContain('pdf_read_pages')
+  // The run is scoped to the captured selection: no whole-document page reader among
+  // its tools (the system prompt still names pdf_read_pages).
+  expect(requests[0]).toContain('"name":"pdf_read_selection"')
+  expect(requests[0]).not.toContain('"name":"pdf_read_pages"')
 
   // Ask AI moves focus to the composer; nothing is sent until the user sends.
   selection = await selectHeading(page, frame)
