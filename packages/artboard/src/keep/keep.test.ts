@@ -688,6 +688,30 @@ describe('keeping content', () => {
     expect(p.elements.some((e) => e.type === 'image' && e.src === 'asset:sample.webp')).toBe(true)
   })
 
+  // write_content into website templates left groups without children (schema errors)
+  it('a group whose sample texts all went goes too', () => {
+    const tpl = template()
+    tpl.pages[1]!.elements.push(
+      group(
+        [
+          group([text('label', 'Sample tag', { x: 10, y: 10, width: 200, height: 40 })], {
+            x: 0,
+            y: 0,
+            width: 300,
+            height: 100,
+          }),
+        ],
+        { x: 1400, y: 900, width: 300, height: 100 },
+      ),
+    )
+    const source = deck([page([text('title', 'Plan'), text('body', 'First body')])])
+    const p = keepContent(source, { ...tpl, pages: [tpl.pages[1]!] }).pages[0]!
+    const empty = (els: CanvasElement[]): boolean =>
+      els.some((e) => e.type === 'group' && (!e.children.length || empty(e.children)))
+    expect(empty(p.elements)).toBe(false)
+    expect(textOf(p)).toEqual(['Plan', 'First body'])
+  })
+
   // an imported PowerPoint deck: the footer text became a heading on the new design
   it('Header and Footer boxes are not content: they stay on the page, the template keeps none', () => {
     const footer = (kind: TextElement['footer'], value: string, x: number) =>

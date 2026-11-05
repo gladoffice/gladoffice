@@ -90,6 +90,10 @@ function score(
 /** text goes to the notes; pictures and objects at least stay on the page */
 const lost = (item: ContentItem) => item.kind === 'text' || item.kind === 'collection'
 
+/** the fewest texts, or characters, with no slot that get a new page of their own (`spill`) */
+const SPILL_MIN = 3
+const SPILL_CHARS = 300
+
 /** Redesign a deck's pages with a template, keeping their content. */
 export function keepContent(doc: Pages, template: Pages, opts: KeepOptions = {}): KeepResult {
   const size: Size = { width: doc.width, height: doc.height }
@@ -148,7 +152,11 @@ export function keepContent(doc: Pages, template: Pages, opts: KeepOptions = {})
       roles.copies,
       opts.reflow,
     )
-    const spilt = opts.spill && report.notes.length > 0
+    // a little left-out text makes no page of its own (a page with one line is junk): it
+    // is reported as unplaced and kept in the page's notes
+    const spilt =
+      opts.spill &&
+      (report.notes.length >= SPILL_MIN || report.notes.join('').length >= SPILL_CHARS)
     if (report.notes.length)
       result.unplaced.push({
         page: result.pages.length,

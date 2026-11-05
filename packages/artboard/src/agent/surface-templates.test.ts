@@ -344,18 +344,25 @@ describe('artboard agent template tools', () => {
     const run = await begin('keep-design')
     const history = editor.past.length
     const applied = await run.call('apply_template', { id: 'jazz-poster' })
-    expect(out(applied)).toMatchObject({ applied: true, keptContent: true, added: 1, moved: 1 })
+    // one short left-out text makes no page of its own: it is reported
+    expect(out(applied)).toMatchObject({
+      applied: true,
+      keptContent: true,
+      added: 0,
+      moved: 1,
+      unplaced: [{ texts: ['Best scones in town'] }],
+    })
     expect(editor.past.length).toBe(history + 1)
-    expect(editor.doc.pages).toHaveLength(2)
+    expect(editor.doc.pages).toHaveLength(1)
     expect(editor.doc.pages[0]!.background).toBe('#fdf6e3')
     expect(textsOf(editor.doc.pages[0]!).map((t) => t.text)).toEqual([
       'Bake sale',
       'Saturday at the school hall, cakes and bread for the roof fund.',
     ])
-    expect(textsOf(editor.doc.pages[1]!).map((t) => t.text)).toEqual(['Best scones in town'])
+    expect(editor.doc.pages[0]!.notes).toBe('Best scones in town')
     await run.end()
     expect(await undo('keep-design')).toBe('undone')
-    expect(editor.doc.pages).toHaveLength(1)
+    expect(textsOf(editor.doc.pages[0]!).map((t) => t.text)).toContain('Best scones in town')
   })
 
   it('a website generated from a topic is content applied to a website template', async () => {

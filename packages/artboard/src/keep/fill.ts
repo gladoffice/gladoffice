@@ -173,6 +173,16 @@ export function dropsWhenUnused(slot: Slot): boolean {
   return el.type !== 'group' || !!slot.items
 }
 
+/** Remove the groups left without children, innermost first. */
+function pruneEmptyGroups(list: CanvasElement[]): void {
+  for (let i = list.length - 1; i >= 0; i--) {
+    const el = list[i]!
+    if (el.type !== 'group') continue
+    pruneEmptyGroups(el.children)
+    if (!el.children.length) list.splice(i, 1)
+  }
+}
+
 function remove(list: CanvasElement[], el: CanvasElement) {
   const i = list.indexOf(el)
   if (i >= 0) list.splice(i, 1)
@@ -715,6 +725,8 @@ export function fillPage(
   }
   fillLevel(slots, items, page.elements, height - height * 0.04, ctx, slotRooms(slots, page, size))
   for (const [original, fs] of ctx.copies) for (const f of fs) follow(original, f, ctx)
+  // a group whose slots all went goes too (a group needs children)
+  pruneEmptyGroups(page.elements)
   page.elements.push(...report.placed)
   return report
 }

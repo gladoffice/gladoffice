@@ -461,7 +461,7 @@ describe('content first for designs, websites and apps', () => {
     expect(roleQuestions([{ title: 'Jazz night' }], 'design')).toEqual({})
   })
 
-  it("a design's content goes into a design template with its overflow on a new page", () => {
+  it("a design's content goes into a design template; a little overflow is reported, not a page", () => {
     const poster = posterTemplate('jazz-poster', 'Jazz', '#aa3300')
     const parsed = parseContent(
       {
@@ -483,8 +483,8 @@ describe('content first for designs, websites and apps', () => {
     const size = { width: 1080, height: 1350 }
     const roles = slideRoles(parsed.slides, {}, 'design')
     const result = writeContent(parsed.slides, roles, size, poster, halfEmMeasurer, 'design')
-    expect(result.pages).toHaveLength(2)
-    expect(result.added).toBe(1)
+    expect(result.pages).toHaveLength(1)
+    expect(result.added).toBe(0)
     expect(textsOf(result.pages[0]!).map((t) => t.text)).toEqual([
       'Live music',
       'Jazz night',
@@ -493,7 +493,9 @@ describe('content first for designs, websites and apps', () => {
       'Standards with the Harbour Trio.',
       'Get tickets',
     ])
-    expect(textsOf(result.pages[1]!).map((t) => t.text)).toEqual(['Doors at seven\nBar open late'])
+    expect(result.unplaced).toMatchObject([
+      { to: 'notes', texts: ['Doors at seven\nBar open late'] },
+    ])
     expect(result.pages[0]!.role).toBeUndefined()
   })
 

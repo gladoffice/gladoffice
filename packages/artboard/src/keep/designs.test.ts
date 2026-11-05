@@ -191,9 +191,11 @@ describe('keeping content in designs, websites and apps', () => {
     expect(grown.autofit).not.toBe('shrink')
     expect(more.height).toBeGreaterThan(1600)
     expect(more.height).toBeGreaterThanOrEqual(grown.y + grown.height)
-    // a little text: a page of the window's height, not the template page's
-    const short = keepContent(sitePage(3), site, { measurer: halfEmMeasurer, spill: true })
-    expect(short.pages[1]!.height).toBe(900)
+    // a little text makes no page of its own: it is reported and kept in the notes
+    const short = keepContent(sitePage(2), site, { measurer: halfEmMeasurer, spill: true })
+    expect(short.pages).toHaveLength(1)
+    expect(short.unplaced).toMatchObject([{ to: 'notes' }])
+    expect(short.pages[0]!.notes).toContain(short.unplaced[0]!.texts[0])
   })
 
   it("a write-in line stays the template's design", () => {

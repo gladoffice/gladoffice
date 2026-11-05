@@ -808,6 +808,9 @@ design brings the template's text in the chosen language` (E2E,
   are decoration. On a page with roles, elements without one are decoration. A `blank`
   is the form's design, as decoration is: it stays on a template page and is not
   carried from the user's page.
+- **Groups left empty:** a template group whose slots all went (unused sample text) goes
+  too, innermost first: a group needs children (`a group whose sample texts all went
+  goes too`; websites written with `write_content` had 9–11 such schema errors).
 - **Header and Footer boxes** (`TextElement.footer`: the date, the footer text, the slide
   number; PowerPoint's `dt`, `ftr` and `sldNum` placeholders import as them) are not
   content: no slot takes them, and the redesigned page keeps the source page's boxes in
@@ -894,8 +897,11 @@ design brings the template's text in the chosen language` (E2E,
   and then B gives B's animations. The `custom` marks of what is carried come along.
   Tables, charts and media are kept whole, so theirs stay too.
 - **Nothing is lost:** in a deck, text with no slot goes to the page's notes. Designs,
-  websites and apps show no notes, so there it goes to a new page right after the page
-  it came from: the template page's background, one text box with the text in reading
+  websites and apps show no notes, so there, when it is three texts or more or 300
+  characters or more, it goes to a new page right after the page it came from (less
+  made junk pages of one line, 2026-11-05: it stays in the notes and is reported as
+  `unplaced`, for the AI to place or name; `a design's content goes into a design
+  template; a little overflow is reported, not a page`). The new page: the template page's background, one text box with the text in reading
   order (one paragraph per line of it) in the style of the template page's first body
   text (else its first text), inside a margin of 6 % of the width. A website's page grows
   from the window height to hold it; a fixed page (a design, an app screen) keeps its size and the box
