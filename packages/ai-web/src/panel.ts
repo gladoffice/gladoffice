@@ -215,9 +215,7 @@ export async function mountAiPanel(
   }
   const updateHelp = () => {
     const choice = provider.value as Choice
-    get('provider-help').textContent = t(
-      PRESETS[choice] ? `help_${choice as 'deepseek'}` : `help_${choice as Provider}`,
-    )
+    get('provider-help').textContent = t(`help_${choice}`)
     get('endpoint-label').hidden = choice !== 'custom'
     get('thinking-label').hidden = !isDeepSeekEndpoint(endpoint.value)
   }
