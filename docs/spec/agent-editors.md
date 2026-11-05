@@ -254,6 +254,11 @@ a host: prompt, tools, bounded context, selection, tool execution and run undo.
   A batch that adds validator errors (a remote picture, a fill that is not a colour)
   is refused with them and changes nothing; errors the design already had stay
   allowed (page numbers aside). `gladoffice design apply` refuses to write the same way.
+  A batch that leaves a text reading below 3:1 against what is behind it (its own
+  highlight, the topmost opaque shape under it, else the page; not over a picture), where
+  it read well before, is applied and its result lists those texts as `lowContrast`
+  (`page`, `id`, `color`, `backdrop`, `contrast`) with a `hint` to use a lighter or darker
+  shade or say why not (`design_apply tells the model which texts it made hard to read`).
   The op schemas take plain colours only (fills, gradient stops, text and run colours).
   Optional rendering styles, picture fills and nested table/chart styles are checked
   too, before any edit is installed. Shape `setFill` replaces picture and pattern
@@ -369,7 +374,9 @@ later ops of the batch use it`).
   of shrinking the 1440 px page (`write_design keeps the ids the model gave its
   elements`, `write_design lays a website out as auto layout, as templates are`).
 - `restyle_design {items?, palette?, mode?, font?}` ("Restyle") maps the design onto a
-  palette with the Recolor panel's mapping (and contrast repair for whole mode) and
+  palette with the Recolor panel's mapping and its contrast repair, in both modes (an
+  accent can land on a headline over a dark band: `restyle_design accents mode keeps text
+  readable`), and
   optionally sets one self-hosted font family. `items` (design item → option id) changes
   those design items as the Design panel does (editors.md, Changing design items), before
   the palette and font; it needs the app's design service. "Fill content" is

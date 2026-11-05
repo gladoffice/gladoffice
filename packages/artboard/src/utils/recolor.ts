@@ -6,6 +6,7 @@ import type {
   Fill,
   GradientFill,
   Page,
+  TextElement,
   TextRunStyle,
 } from '../types'
 import { isGradient } from './fills'
@@ -313,51 +314,98 @@ function flatten(els: CanvasElement[], dx = 0, dy = 0, out: Placed[] = []): Plac
 }
 
 /**
+ * Each text of the page with what is behind it: its own solid highlight, else the
+ * topmost opaque shape under its center, else the page background. Text over an image
+ * is left out (its backdrop is unknown).
+ */
+function textBackdrops(page: Page): { el: TextElement; backdrop: string }[] {
+  const placed = flatten(page.elements)
+  const out: { el: TextElement; backdrop: string }[] = []
+  placed.forEach(({ el, x, y }, i) => {
+    if (el.type !== 'text') return
+    const cx = x + el.width / 2
+    const cy = y + el.height / 2
+    let backdrop: string | null = null
+    // a solid highlight behind the text is its backdrop
+    const own = el.backgroundColor ? parseColor(el.backgroundColor) : null
+    if (own && own.a >= OPAQUE_ENOUGH) backdrop = formatColor({ ...own, a: 1 })
+    for (let k = i - 1; k >= 0 && !backdrop; k--) {
+      const b = placed[k]
+      if (cx < b.x || cx > b.x + b.el.width || cy < b.y || cy > b.y + b.el.height) continue
+      if (b.el.hidden) continue
+      if (b.el.type === 'image') return // unknown backdrop
+      if (b.el.type !== 'shape') continue
+      const alpha = isGradient(b.el.fill)
+        ? Math.min(...b.el.fill.stops.map((s) => parseColor(s.color)?.a ?? 1))
+        : (parseColor(b.el.fill)?.a ?? 0)
+      if (alpha * b.el.opacity < OPAQUE_ENOUGH) continue
+      backdrop = fillColor(b.el.fill)
+      break
+    }
+    backdrop ??= fillColor(page.background)
+    if (backdrop) out.push({ el, backdrop })
+  })
+  return out
+}
+
+/**
  * After a recolor, make every text element readable against what is behind
- * it: the topmost opaque shape under its center, else the page background.
- * Text over an image is left alone (its backdrop is unknown).
+ * it (`textBackdrops`), with the candidate that stands out most.
  */
 export function fixTextContrast(doc: ArtboardDocument, candidates: string[]): void {
   if (!candidates.length) return
-  for (const page of doc.pages) {
-    const placed = flatten(page.elements)
-    placed.forEach(({ el, x, y }, i) => {
-      if (el.type !== 'text') return
-      const cx = x + el.width / 2
-      const cy = y + el.height / 2
-      let backdrop: string | null = null
-      // a solid highlight behind the text is its backdrop
-      const own = el.backgroundColor ? parseColor(el.backgroundColor) : null
-      if (own && own.a >= OPAQUE_ENOUGH) backdrop = formatColor({ ...own, a: 1 })
-      for (let k = i - 1; k >= 0 && !backdrop; k--) {
-        const b = placed[k]
-        if (cx < b.x || cx > b.x + b.el.width || cy < b.y || cy > b.y + b.el.height) continue
-        if (b.el.hidden) continue
-        if (b.el.type === 'image') return // unknown backdrop
-        if (b.el.type !== 'shape') continue
-        const alpha = isGradient(b.el.fill)
-          ? Math.min(...b.el.fill.stops.map((s) => parseColor(s.color)?.a ?? 1))
-          : (parseColor(b.el.fill)?.a ?? 0)
-        if (alpha * b.el.opacity < OPAQUE_ENOUGH) continue
-        backdrop = fillColor(b.el.fill)
-        break
-      }
-      backdrop ??= fillColor(page.background)
-      if (!backdrop) return
+  for (const page of doc.pages)
+    for (const { el, backdrop } of textBackdrops(page)) {
       const best = [...candidates].sort(
-        (a, b) => contrastRatio(b, backdrop!) - contrastRatio(a, backdrop!),
+        (a, b) => contrastRatio(b, backdrop) - contrastRatio(a, backdrop),
       )[0]
       // the base colour and every run colour that is hard to read
       const readable = (color: string) => {
-        if (contrastRatio(color, backdrop!) >= MIN_TEXT_CONTRAST) return color
+        if (contrastRatio(color, backdrop) >= MIN_TEXT_CONTRAST) return color
         const src = parseColor(color)
         const dst = parseColor(best)
         return src && dst ? formatColor({ ...dst, a: src.a }) : color
       }
       el.color = readable(el.color)
       mapRunColors(el, readable)
-    })
-  }
+    }
+}
+
+/** A text that is hard to read against what is behind it. */
+export interface LowContrast {
+  page: number
+  id: string
+  color: string
+  backdrop: string
+  contrast: number
+}
+
+/**
+ * The texts of `doc` whose colour (or a run's) reads below 3:1 against their backdrop
+ * (docs/spec/ai.md, Contrast), the worst colour of each.
+ */
+export function lowContrastTexts(doc: Pick<ArtboardDocument, 'pages'>): LowContrast[] {
+  const out: LowContrast[] = []
+  doc.pages.forEach((page, index) => {
+    for (const { el, backdrop } of textBackdrops(page)) {
+      if (!el.text.trim()) continue
+      const colors = [el.color, ...allRuns(el).flatMap((r) => (r.color ? [r.color] : []))]
+      let worst: { color: string; contrast: number } | null = null
+      for (const color of colors) {
+        const contrast = contrastRatio(color, backdrop)
+        if (!worst || contrast < worst.contrast) worst = { color, contrast }
+      }
+      if (worst && worst.contrast < MIN_TEXT_CONTRAST)
+        out.push({
+          page: index,
+          id: el.id,
+          color: worst.color,
+          backdrop,
+          contrast: Math.round(worst.contrast * 100) / 100,
+        })
+    }
+  })
+  return out
 }
 
 export function mappingFn(map: Map<string, string>): ColorFn {

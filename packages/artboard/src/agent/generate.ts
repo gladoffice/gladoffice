@@ -139,8 +139,8 @@ interface RestyleInput {
 }
 
 /**
- * Map the design onto a palette as the Recolor panel does (whole mode also keeps
- * text readable) and optionally set every text box's font family. Mutates `doc`
+ * Map the design onto a palette as the Recolor panel does, keeping text readable, and
+ * optionally set every text box's font family. Mutates `doc`
  * (an immer draft); returns how many colors moved and texts changed font.
  */
 export function restyle(
@@ -159,7 +159,8 @@ export function restyle(
     colors = map.size
     if (map.size) {
       mapDocColors(doc, mappingFn(map))
-      if (mode === 'whole') fixTextContrast(doc, extendedPalette(input.palette))
+      // either mode keeps text readable: an accent can land on a text over a dark band
+      fixTextContrast(doc, extendedPalette(input.palette))
     }
   }
   if (input.font) {

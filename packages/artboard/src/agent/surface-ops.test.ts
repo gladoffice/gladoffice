@@ -960,3 +960,17 @@ describe('design ops refuse what the editor would not make', () => {
     expect(out.theme.name).toBe('Office')
   })
 })
+
+it('design_apply tells the model which texts it made hard to read', async () => {
+  const pale = await apply('contrast', [
+    { op: 'updateElement', id: 't', set: { color: '#f4f4f4' } },
+  ])
+  expect(pale.output.lowContrast).toEqual([
+    expect.objectContaining({ page: 0, id: 't', color: '#f4f4f4' }),
+  ])
+  expect(pale.output.hint).toContain('3:1')
+  const dark = await apply('readable', [
+    { op: 'updateElement', id: 't', set: { color: '#0f766e' } },
+  ])
+  expect(dark.output).not.toHaveProperty('lowContrast')
+})

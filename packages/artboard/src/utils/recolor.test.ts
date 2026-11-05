@@ -6,6 +6,7 @@ import {
   designPalette,
   fixTextContrast,
   isNeutral,
+  lowContrastTexts,
   mapDocColors,
   mappingFn,
   paletteMapping,
@@ -15,6 +16,7 @@ import {
 import { colorKey, contrastRatio, formatColor, luminance, parseColor } from './color'
 import type { TextElement } from '../types'
 import { styleRange } from '../text/runs'
+import { restyle } from '../agent/generate'
 
 describe('color parsing', () => {
   it('normalizes hex and rgba', () => {
@@ -206,5 +208,36 @@ describe('recolour with text runs', () => {
     mapDocColors(d, replaceColorFn('#ff0000', '#fefefe'))
     fixTextContrast(d, ['#000000', '#ffffff'])
     expect(el().paragraphs?.[0].runs[1].color).toBe('#000000')
+  })
+})
+
+describe('contrast after a brand colour', () => {
+  /** a lime headline on a near-black band */
+  const banded = () => {
+    const d = createDocument({ width: 400, height: 300 })
+    d.pages[0]!.background = '#ffffff'
+    d.pages[0]!.elements.push(
+      createShape({ x: 0, y: 0, width: 400, height: 150, fill: '#0b0f1a' }),
+      createText({ x: 20, y: 40, width: 300, height: 60, text: 'Code Club', color: '#c6f432' }),
+    )
+    return d
+  }
+
+  it('restyle_design accents mode keeps text readable', () => {
+    const d = banded()
+    restyle(d, { palette: ['#134e4a', '#042f2e'], mode: 'accents' })
+    const text = d.pages[0]!.elements[1] as TextElement
+    expect(text.color).not.toBe('#c6f432')
+    expect(contrastRatio(text.color, '#0b0f1a')).toBeGreaterThanOrEqual(3)
+    expect(lowContrastTexts(d)).toEqual([])
+  })
+
+  it('lists the texts that read below 3:1 against their backdrop', () => {
+    const d = banded()
+    const text = d.pages[0]!.elements[1] as TextElement
+    text.color = '#134e4a'
+    expect(lowContrastTexts(d)).toEqual([
+      expect.objectContaining({ page: 0, id: text.id, color: '#134e4a', backdrop: '#0b0f1a' }),
+    ])
   })
 })

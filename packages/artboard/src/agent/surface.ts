@@ -31,6 +31,7 @@ import {
 import { docKindFor, forEachElement } from '../utils/pages'
 import { imageSlot, picturesShown } from '../utils/pictureSlots'
 import { sameAspect } from '../utils/lang'
+import { lowContrastTexts } from '../utils/recolor'
 import { holdsContent, keepInTemplate, keepsContent, takeTemplate } from '../utils/take-template'
 import {
   contentDeck,
@@ -223,6 +224,10 @@ function plainPages(deck: Pick<ArtboardDocument, 'pages'>): WriteResult {
     fonts: fitScriptFonts(deck.pages),
   }
 }
+
+/** after a design edit that left text hard to read (docs/spec/ai.md, Contrast) */
+const LOW_CONTRAST_HINT =
+  'These texts now read below 3:1 against what is behind them. Use a lighter or darker shade of the colour (or change the backdrop) so they stay readable, or tell the user why not.'
 
 /** after a template is taken whole (docs/spec/ai.md, Sample text is never the result) */
 const SAMPLE_NEXT =
@@ -699,8 +704,20 @@ export function createArtboardAgentSurface(
             )
           const names = [...new Set(outcome.records.map((r) => r.op))].join(', ')
           const summary = `Design edit (${names})`
+          // text the batch made hard to read (a brand colour on a dark band): the model is told
+          const unreadable = new Set(lowContrastTexts(store.doc).map((low) => low.id))
+          const lowContrast = lowContrastTexts(next).filter((low) => !unreadable.has(low.id))
           edit(run.id, () => install(next))
-          return edited({ applied: true, records: outcome.records }, summary)
+          return edited(
+            {
+              applied: true,
+              records: outcome.records,
+              ...(lowContrast.length
+                ? { lowContrast: lowContrast.slice(0, 10), hint: LOW_CONTRAST_HINT }
+                : {}),
+            },
+            summary,
+          )
         }
         case 'write_design': {
           const built = buildDesign(store.doc, input.document)
