@@ -96,6 +96,9 @@ export default {
   confirmDeleteContent: 'ドキュメントの大部分の削除または置き換え（項目：{count}）',
   confirmReplaceDocument: 'ドキュメントの内容をすべて置き換え',
   confirmRedact: '内容の墨消し。墨消しした文字は、保存したファイルから復元できません。',
+  confirmDeletePagesNamed: 'ページの削除：{name}',
+  confirmRedactNamed:
+    '{name}の墨消し（{count}箇所）。墨消しした文字は、保存したファイルから復元できません。',
   confirmFlattenForm: 'フォームの統合。フィールドに入力できなくなります。',
   confirmCompress: 'PDFの圧縮。画像の品質が下がる場合があります。',
   confirmCloseDiscard: '「{name}」を閉じて、未保存の変更を破棄',

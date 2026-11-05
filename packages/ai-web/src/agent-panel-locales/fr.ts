@@ -99,6 +99,9 @@ export default {
   confirmReplaceDocument: 'Remplacer tout le contenu du document',
   confirmRedact:
     'Caviarder le contenu. Le texte caviardé est irrécupérable dans le fichier enregistré.',
+  confirmDeletePagesNamed: 'Supprimer des pages : {name}',
+  confirmRedactNamed:
+    'Caviarder {name} (occurrences : {count}). Le texte caviardé est irrécupérable dans le fichier enregistré.',
   confirmFlattenForm: 'Aplatir le formulaire. Ses champs ne pourront plus être remplis.',
   confirmCompress: 'Compresser le PDF. La qualité des images peut diminuer.',
   confirmCloseDiscard: 'Fermer « {name} » et abandonner ses modifications non enregistrées',

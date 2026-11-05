@@ -95,6 +95,9 @@ export default {
   confirmDeleteContent: 'حذف جزء كبير من المستند أو استبداله (العناصر: {count})',
   confirmReplaceDocument: 'استبدال كل محتوى المستند',
   confirmRedact: 'حجب المحتوى. لا يمكن استرداد النص المحجوب من الملف المحفوظ.',
+  confirmDeletePagesNamed: 'حذف الصفحات: {name}',
+  confirmRedactNamed:
+    'حجب {name} (عدد المواضع: {count}). لا يمكن استرداد النص المحجوب من الملف المحفوظ.',
   confirmFlattenForm: 'تسطيح النموذج. لن يمكن ملء حقوله بعد ذلك.',
   confirmCompress: 'ضغط ملف PDF. قد تفقد الصور بعض جودتها.',
   confirmCloseDiscard: 'إغلاق «{name}» وتجاهل تغييراته غير المحفوظة',

@@ -93,6 +93,8 @@ export default {
   confirmDeleteContent: 'מחיקה או החלפה של חלק גדול מהמסמך (פריטים: {count})',
   confirmReplaceDocument: 'החלפת כל תוכן המסמך',
   confirmRedact: 'השחרת תוכן. אי אפשר לשחזר טקסט מושחר מהקובץ השמור.',
+  confirmDeletePagesNamed: 'מחיקת עמודים: {name}',
+  confirmRedactNamed: 'השחרת {name} (מקומות: {count}). אי אפשר לשחזר טקסט מושחר מהקובץ השמור.',
   confirmFlattenForm: 'שיטוח הטופס. אי אפשר יהיה למלא את השדות שלו יותר.',
   confirmCompress: 'דחיסת ה-PDF. איכות התמונות עלולה לרדת.',
   confirmCloseDiscard: 'סגירת “{name}” וביטול השינויים שלא נשמרו בו',

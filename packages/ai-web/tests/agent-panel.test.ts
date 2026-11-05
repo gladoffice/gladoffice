@@ -793,4 +793,14 @@ it('a call the editor could not check and another tab are asked about in plain w
   })
   flushSync()
   expect(ui.getByText('Read and change another tab: “Q3.xlsx”')).toBeTruthy()
+  // a notice that names what it acts on says so
+  session.emit({
+    confirm: {
+      id: 'c3',
+      tool: 'pdf_pages_delete',
+      notice: { kind: 'delete-pages', count: 2, name: '4, 5' },
+    },
+  })
+  flushSync()
+  expect(ui.getByText('Delete pages: 4, 5')).toBeTruthy()
 })

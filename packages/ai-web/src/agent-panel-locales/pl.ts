@@ -97,6 +97,9 @@ export default {
   confirmDeleteContent: 'Usuń lub zastąp dużą część dokumentu (elementy: {count})',
   confirmReplaceDocument: 'Zastąp całą zawartość dokumentu',
   confirmRedact: 'Trwale usuń treść. Usuniętego tekstu nie można odzyskać z zapisanego pliku.',
+  confirmDeletePagesNamed: 'Usuń strony: {name}',
+  confirmRedactNamed:
+    'Trwale usuń {name} (liczba miejsc: {count}). Usuniętego tekstu nie można odzyskać z zapisanego pliku.',
   confirmFlattenForm: 'Spłaszcz formularz. Jego pól nie będzie już można wypełniać.',
   confirmCompress: 'Skompresuj plik PDF. Obrazy mogą stracić na jakości.',
   confirmCloseDiscard: 'Zamknij „{name}” i odrzuć jego niezapisane zmiany',

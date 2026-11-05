@@ -95,6 +95,9 @@ export default {
   confirmDeleteContent: 'Odstranit nebo nahradit velkou část dokumentu (položek: {count})',
   confirmReplaceDocument: 'Nahradit veškerý obsah dokumentu',
   confirmRedact: 'Začernit obsah. Začerněný text nelze z uloženého souboru obnovit.',
+  confirmDeletePagesNamed: 'Odstranit stránky: {name}',
+  confirmRedactNamed:
+    'Začernit {name} (počet míst: {count}). Začerněný text nelze z uloženého souboru obnovit.',
   confirmFlattenForm: 'Sloučit formulář. Jeho pole pak nepůjde vyplnit.',
   confirmCompress: 'Komprimovat PDF. Obrázky mohou ztratit kvalitu.',
   confirmCloseDiscard: 'Zavřít „{name}“ a zahodit jeho neuložené změny',

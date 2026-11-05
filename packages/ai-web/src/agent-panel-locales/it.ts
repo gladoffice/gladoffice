@@ -98,6 +98,9 @@ export default {
   confirmReplaceDocument: 'Sostituisci tutto il contenuto del documento',
   confirmRedact:
     'Oscura il contenuto. Il testo oscurato non può essere recuperato dal file salvato.',
+  confirmDeletePagesNamed: 'Elimina pagine: {name}',
+  confirmRedactNamed:
+    'Oscura {name} (occorrenze: {count}). Il testo oscurato non può essere recuperato dal file salvato.',
   confirmFlattenForm: 'Appiattisci il modulo. I suoi campi non potranno più essere compilati.',
   confirmCompress: 'Comprimi il PDF. Le immagini possono perdere qualità.',
   confirmCloseDiscard: 'Chiudi «{name}» e scarta le modifiche non salvate',

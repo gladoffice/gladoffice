@@ -80,7 +80,11 @@ and emphasis`, `hostile markup, links and bidi tricks stay inert text`).
     rows. A row says what the step did in the editor's own words (its summary), or in
     the dock's: "Looked at the document", "Changed the document", "You declined this
     step", "The editor did not complete this step"; a running step says "Working…" with
-    its progress. Raw tool names and tool descriptions never show. Only the newest
+    its progress. Raw tool names and tool descriptions never show. An editor's summary
+    is shown as given, so editors write it in the interface language, one-based (Docs
+    in its own dictionaries); the dock's words cover only a summary that is a raw tool
+    name or missing. A confirmation whose notice names its target uses it ("Delete
+    pages: 4, 5", "Redact “ACME” (places: 3) …"). Only the newest
     run's change list is open; older runs are one line with their Undo run. The
     conversation takes the rest of the height.
   - Compaction shows one collapsed note, "Earlier conversation summarized", before the
@@ -143,8 +147,9 @@ asks before deleting a sheet`). The workspace control's own tools carry the same
 fails closed: the dock asks the user`).
   - Other tabs: before a run first reads or edits another tab (`tab_inspect`,
     `tab_execute`), the dock asks once per tab and run: "Read and change another tab:
-    “name”" (`use-other-tab`) (`the dock asks once per run before reading or editing
-another tab`).
+    “name”" (`use-other-tab`); a document the run made itself (`document_new`,
+    `music_library_open`) is not asked about (`the dock asks once per run before reading or
+editing another tab`).
   - Kinds and thresholds: PDF `pdf_pages_delete` (`delete-pages`), `pdf_redact_text` and
     `pdf_redact_selection` (`redact`), `pdf_fields_flatten` (`flatten-form`) and
     `pdf_compress` (`compress`); Sheets `propose_operations` deleting a sheet

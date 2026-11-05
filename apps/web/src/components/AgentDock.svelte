@@ -245,7 +245,8 @@
     return chips
       ? all.filter((preset) => chips.includes(preset.id))
       : kind === 'pdf'
-        ? all.filter((preset) => !preset.requiresSelection)
+        ? // Fill form needs a form: the PDF's own AI actions know whether it has one
+          all.filter((preset) => !preset.requiresSelection && preset.id !== 'pdf.fill-form')
         : []
   })
 </script>

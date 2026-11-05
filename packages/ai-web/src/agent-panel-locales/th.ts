@@ -93,6 +93,9 @@ export default {
   confirmDeleteContent: 'ลบหรือแทนที่เนื้อหาส่วนใหญ่ของเอกสาร (รายการ: {count})',
   confirmReplaceDocument: 'แทนที่เนื้อหาทั้งหมดของเอกสาร',
   confirmRedact: 'ปกปิดข้อมูล ข้อความที่ปกปิดจะกู้คืนจากไฟล์ที่บันทึกไม่ได้',
+  confirmDeletePagesNamed: 'ลบหน้า: {name}',
+  confirmRedactNamed:
+    'ปกปิด {name} (จำนวนตำแหน่ง: {count}) ข้อความที่ปกปิดจะกู้คืนจากไฟล์ที่บันทึกไม่ได้',
   confirmFlattenForm: 'รวมแบบฟอร์มเป็นเลเยอร์เดียว ฟิลด์ของแบบฟอร์มจะกรอกไม่ได้อีก',
   confirmCompress: 'บีบอัด PDF คุณภาพของรูปภาพอาจลดลง',
   confirmCloseDiscard: 'ปิด “{name}” และทิ้งการเปลี่ยนแปลงที่ยังไม่ได้บันทึก',

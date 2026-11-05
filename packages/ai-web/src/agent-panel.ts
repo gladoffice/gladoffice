@@ -140,6 +140,11 @@ export const CONFIRM_KEYS: Record<DestructiveKind, AgentPanelKey> = {
   'overwrite-file': 'confirmOverwriteFile',
   'use-other-tab': 'confirmUseOtherTab',
 }
+/** The wording when the notice names what it acts on (PDF pages, redacted phrases). */
+export const CONFIRM_NAMED_KEYS: Partial<Record<DestructiveKind, AgentPanelKey>> = {
+  'delete-pages': 'confirmDeletePagesNamed',
+  redact: 'confirmRedactNamed',
+}
 /** A tool name as the model sees it: the dock never shows one. */
 const RAW_TOOL_NAME = /^[a-z][a-z0-9]*(_[a-z0-9]+)+$/
 /**

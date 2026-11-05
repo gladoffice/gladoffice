@@ -90,6 +90,8 @@ export default {
   confirmDeleteContent: '删除或替换文档的大部分内容（项目：{count}）',
   confirmReplaceDocument: '替换文档的全部内容',
   confirmRedact: '涂黑内容。涂黑的文字无法从保存的文件中恢复。',
+  confirmDeletePagesNamed: '删除页面：{name}',
+  confirmRedactNamed: '涂黑{name}（共{count}处）。涂黑的文字无法从保存的文件中恢复。',
   confirmFlattenForm: '展平表单。其字段将无法再填写。',
   confirmCompress: '压缩PDF。图片质量可能下降。',
   confirmCloseDiscard: '关闭“{name}”并放弃未保存的更改',

@@ -96,6 +96,9 @@ export default {
   confirmDeleteContent: 'Excluir ou substituir uma grande parte do documento (itens: {count})',
   confirmReplaceDocument: 'Substituir todo o conteúdo do documento',
   confirmRedact: 'Tarjar o conteúdo. O texto tarjado não pode ser recuperado do arquivo salvo.',
+  confirmDeletePagesNamed: 'Excluir páginas: {name}',
+  confirmRedactNamed:
+    'Tarjar {name} (ocorrências: {count}). O texto tarjado não pode ser recuperado do arquivo salvo.',
   confirmFlattenForm: 'Achatar o formulário. Os campos não poderão mais ser preenchidos.',
   confirmCompress: 'Compactar o PDF. As imagens podem perder qualidade.',
   confirmCloseDiscard: 'Fechar “{name}” e descartar as alterações não salvas',

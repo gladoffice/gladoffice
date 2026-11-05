@@ -97,6 +97,9 @@ export default {
   confirmReplaceDocument: 'Alle inhoud van het document vervangen',
   confirmRedact:
     'Inhoud weglakken. Weggelakte tekst kan niet worden hersteld uit het opgeslagen bestand.',
+  confirmDeletePagesNamed: 'Pagina’s verwijderen: {name}',
+  confirmRedactNamed:
+    '{name} weglakken (plaatsen: {count}). Weggelakte tekst kan niet worden hersteld uit het opgeslagen bestand.',
   confirmFlattenForm: 'Het formulier afvlakken. De velden kunnen daarna niet meer worden ingevuld.',
   confirmCompress: 'PDF comprimeren. Afbeeldingen kunnen aan kwaliteit inboeten.',
   confirmCloseDiscard: '‘{name}’ sluiten en de niet-opgeslagen wijzigingen negeren',

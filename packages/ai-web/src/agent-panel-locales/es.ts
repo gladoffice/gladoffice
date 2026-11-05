@@ -97,6 +97,9 @@ export default {
   confirmReplaceDocument: 'Reemplazar todo el contenido del documento',
   confirmRedact:
     'Censurar contenido. El texto censurado no se puede recuperar del archivo guardado.',
+  confirmDeletePagesNamed: 'Eliminar páginas: {name}',
+  confirmRedactNamed:
+    'Censurar {name} (apariciones: {count}). El texto censurado no se puede recuperar del archivo guardado.',
   confirmFlattenForm: 'Acoplar el formulario. Sus campos ya no se podrán rellenar.',
   confirmCompress: 'Comprimir el PDF. Las imágenes pueden perder calidad.',
   confirmCloseDiscard: 'Cerrar «{name}» y descartar sus cambios sin guardar',

@@ -93,6 +93,9 @@ export const agentPanelEnglish = {
   confirmDeleteContent: 'Delete or replace a large part of the document (items: {count})',
   confirmReplaceDocument: 'Replace all of the document’s content',
   confirmRedact: 'Redact content. Redacted text cannot be recovered from the saved file.',
+  confirmDeletePagesNamed: 'Delete pages: {name}',
+  confirmRedactNamed:
+    'Redact {name} (places: {count}). Redacted text cannot be recovered from the saved file.',
   confirmFlattenForm: 'Flatten the form. Its fields can no longer be filled in.',
   confirmCompress: 'Compress the PDF. Images may lose quality.',
   confirmCloseDiscard: 'Close “{name}” and discard its unsaved changes',

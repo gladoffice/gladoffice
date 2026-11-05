@@ -1115,6 +1115,10 @@ export function createWorkspaceControl(
 
 // ---- the dock's skill ----
 
+/** Workspace tools a dock leaves out (docs/spec/agent-rpc.md, The dock): the music library outside Music. */
+const dockOffers = (name: string, kind: string | undefined): boolean =>
+  !name.startsWith('music_library_') || kind === undefined || kind === 'music'
+
 /**
  * The dock's workspace tools for one run, composed beside the editor's own skill
  * (docs/spec/agent-rpc.md, Workspace control › The dock). Results never count as
@@ -1128,6 +1132,8 @@ export function createControlSkill(
   confirm?: (call: AgentToolCall, notice: DestructiveNotice | null) => Promise<boolean>,
   /** The dock's own tab: reading or editing any other tab asks once per run. */
   ownTabId?: string,
+  /** The dock's editor: tools it has no use for are left out (dockToolNames). */
+  ownKind?: string,
 ): AgentSkill {
   /** Other tabs the user allowed this run to read and edit. */
   const allowedTabs = new Set<string>()
@@ -1154,7 +1160,7 @@ export function createControlSkill(
   }
   const tools = control
     .listTools()
-    .tools.filter((tool) => !reserved.includes(tool.name))
+    .tools.filter((tool) => !reserved.includes(tool.name) && dockOffers(tool.name, ownKind))
     .map(({ effect: _effect, destructive: _destructive, ...tool }) => tool)
   return {
     id: 'workspace',
@@ -1179,6 +1185,10 @@ export function createControlSkill(
           ? { onProgress: (progress: AgentProgress) => onProgress(call, progress) }
           : {}),
       })
+      // a new document this run made is its own, not another tab to ask about
+      const made = (reply.ok ? reply.value : null) as { tabId?: unknown } | null
+      if ((call.name === 'document_new' || call.name === 'music_library_open') && made)
+        if (typeof made.tabId === 'string') allowedTabs.add(made.tabId)
       if (!reply.ok)
         return {
           output: `The workspace refused this action (${reply.code}): ${reply.message.slice(0, 500)}`,

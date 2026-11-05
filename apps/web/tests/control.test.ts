@@ -917,6 +917,18 @@ describe('workspace control', () => {
     ])
   })
 
+  it('a dock offers only the workspace tools its editor uses', () => {
+    const { host } = setup()
+    const control = createWorkspaceControl(host, { caller: 'dock', tabId: 'a' })
+    const names = (kind: string) =>
+      createControlSkill(control, () => true, [], undefined, undefined, 'a', kind).tools.map(
+        (tool) => tool.name,
+      )
+    expect(names('sheets')).not.toContain('music_library_search')
+    expect(names('sheets')).toContain('tab_execute')
+    expect(names('music')).toContain('music_library_open')
+  })
+
   it('the dock asks once per run before reading or editing another tab', async () => {
     const { host } = setup()
     const control = createWorkspaceControl(host, { caller: 'dock', tabId: 'a' })
@@ -941,6 +953,12 @@ describe('workspace control', () => {
     // allowed once: the rest of the run is not asked again, nor about its own tab
     expect(await execute('b')).toEqual({ output: 'ran append', summary: 'Edited' })
     await skill.executeTool({ id: 'd', name: 'tab_inspect', input: { tabId: 'a' } })
+    expect(asked).toHaveLength(2)
+    // a document the run made itself is not asked about
+    const made = JSON.parse(
+      (await skill.executeTool({ id: 'n', name: 'document_new', input: { kind: 'code' } })).output,
+    ) as { tabId: string }
+    await skill.executeTool({ id: 'm', name: 'tab_inspect', input: { tabId: made.tabId } })
     expect(asked).toHaveLength(2)
     // the next run asks again
     const next = createControlSkill(control, () => true, [], undefined, confirm, 'a')

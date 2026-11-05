@@ -1707,7 +1707,10 @@ docs/spec/ai-panel-runtime-ui.md) is mounted by the shell in one dock,
   `createAgentPanelLauncher` per tab session; the launcher inspects the captured
   selection itself. Launch requests for an inactive tab are ignored by the workspace. A failed
   launch shows a notice and leaves the composer untouched. PDF tabs get the trusted,
-  localized PDF presets; other editors' launches without a preset compose only.
+  localized PDF presets; other editors' launches without a preset compose only. The
+  dock's PDF composer chips are the whole-document presets except Fill form: whether a
+  PDF has a form is known in the editor, whose own AI actions offer Fill form only then
+  (docs/spec/pdf-agent.md).
 - **Attachments.** The panel's Attach button and paste accept only files the user picks
   or pastes. They are registered with the tab session's
   `createAgentAttachmentRegistry` (docs/spec/ai-local-attachments.md); a refused file

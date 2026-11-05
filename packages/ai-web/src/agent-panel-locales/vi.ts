@@ -95,6 +95,9 @@ export default {
   confirmDeleteContent: 'Xóa hoặc thay thế phần lớn tài liệu (mục: {count})',
   confirmReplaceDocument: 'Thay thế toàn bộ nội dung tài liệu',
   confirmRedact: 'Che giấu nội dung. Văn bản đã che giấu không thể khôi phục từ tệp đã lưu.',
+  confirmDeletePagesNamed: 'Xóa trang: {name}',
+  confirmRedactNamed:
+    'Che giấu {name} (số vị trí: {count}). Văn bản đã che giấu không thể khôi phục từ tệp đã lưu.',
   confirmFlattenForm: 'Làm phẳng biểu mẫu. Các trường của biểu mẫu sẽ không thể điền nữa.',
   confirmCompress: 'Nén PDF. Chất lượng hình ảnh có thể giảm.',
   confirmCloseDiscard: 'Đóng “{name}” và bỏ các thay đổi chưa lưu',

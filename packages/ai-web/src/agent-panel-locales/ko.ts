@@ -95,6 +95,9 @@ export default {
   confirmDeleteContent: '문서의 상당 부분 삭제 또는 교체(항목: {count})',
   confirmReplaceDocument: '문서의 모든 내용 교체',
   confirmRedact: '내용 가림 처리. 가림 처리된 텍스트는 저장된 파일에서 복구할 수 없습니다.',
+  confirmDeletePagesNamed: '페이지 삭제: {name}',
+  confirmRedactNamed:
+    '{name} 가림 처리 (위치 수: {count}). 가림 처리된 텍스트는 저장된 파일에서 복구할 수 없습니다.',
   confirmFlattenForm: '양식 병합. 필드를 더 이상 입력할 수 없습니다.',
   confirmCompress: 'PDF 압축. 이미지 품질이 떨어질 수 있습니다.',
   confirmCloseDiscard: '“{name}” 닫기 및 저장하지 않은 변경 내용 버리기',

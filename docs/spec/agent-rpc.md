@@ -415,11 +415,16 @@ progress report, at most 10 minutes.
 (`createControlSkill`) beside the editor's skill and the attachment skill: the
 dock-profile tools with the same names and schemas, each call answered by
 `control.call` and shown as a tool row. Workspace results never count as changes of
-the dock tab's run, so Undo AI in the dock never touches them.
+the dock tab's run, so Undo AI in the dock never touches them. A dock leaves out the
+workspace tools its editor has no use for: outside Music, the music library tools. The
+tab, file, history and navigation tools stay in every dock: they act on other tabs too
+(`a dock offers only the workspace tools its editor uses`).
 
 Acceptance (`apps/web/tests/control.test.ts` unless noted):
 
 - `control lists one versioned catalog and leaves bridge-only parts out of the dock`
+- `a dock offers only the workspace tools its editor uses`
+- `the dock asks once per run before reading or editing another tab`
 - `control validates input before it reaches the workspace`
 - `control lists tabs and recent files as plain JSON`
 - `control refuses to close a tab with unsaved changes unless told to discard`

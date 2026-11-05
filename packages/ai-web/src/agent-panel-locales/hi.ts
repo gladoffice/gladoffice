@@ -96,6 +96,9 @@ export default {
   confirmReplaceDocument: 'दस्तावेज़ की पूरी सामग्री बदलें',
   confirmRedact:
     'सामग्री का रिडैक्शन। रिडैक्ट किया गया टेक्स्ट सहेजी गई फ़ाइल से वापस नहीं पाया जा सकता।',
+  confirmDeletePagesNamed: 'पेज हटाएँ: {name}',
+  confirmRedactNamed:
+    '{name} का रिडैक्शन (स्थान: {count})। रिडैक्ट किया गया टेक्स्ट सहेजी गई फ़ाइल से वापस नहीं पाया जा सकता।',
   confirmFlattenForm: 'फ़ॉर्म को समतल करें। इसके फ़ील्ड फिर भरे नहीं जा सकेंगे।',
   confirmCompress: 'PDF को कंप्रेस करें। इमेज की क्वालिटी घट सकती है।',
   confirmCloseDiscard: '“{name}” बंद करें और उसके बिना सहेजे बदलाव छोड़ दें',

@@ -100,6 +100,9 @@ export default {
   confirmReplaceDocument: 'Den gesamten Inhalt des Dokuments ersetzen',
   confirmRedact:
     'Inhalt schwärzen. Geschwärzter Text lässt sich aus der gespeicherten Datei nicht wiederherstellen.',
+  confirmDeletePagesNamed: 'Seiten löschen: {name}',
+  confirmRedactNamed:
+    '{name} schwärzen (Stellen: {count}). Geschwärzter Text lässt sich aus der gespeicherten Datei nicht wiederherstellen.',
   confirmFlattenForm: 'Formular reduzieren. Die Felder lassen sich danach nicht mehr ausfüllen.',
   confirmCompress: 'PDF komprimieren. Bilder können an Qualität verlieren.',
   confirmCloseDiscard: '„{name}“ schließen und die nicht gespeicherten Änderungen verwerfen',

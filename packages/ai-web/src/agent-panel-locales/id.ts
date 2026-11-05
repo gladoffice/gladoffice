@@ -97,6 +97,9 @@ export default {
   confirmReplaceDocument: 'Ganti seluruh isi dokumen',
   confirmRedact:
     'Sensor konten. Teks yang disensor tidak dapat dipulihkan dari file yang disimpan.',
+  confirmDeletePagesNamed: 'Hapus halaman: {name}',
+  confirmRedactNamed:
+    'Sensor {name} (jumlah tempat: {count}). Teks yang disensor tidak dapat dipulihkan dari file yang disimpan.',
   confirmFlattenForm: 'Ratakan formulir. Bidangnya tidak dapat diisi lagi.',
   confirmCompress: 'Kompres PDF. Kualitas gambar dapat menurun.',
   confirmCloseDiscard: 'Tutup “{name}” dan buang perubahannya yang belum disimpan',

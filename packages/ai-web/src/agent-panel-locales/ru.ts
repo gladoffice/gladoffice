@@ -95,6 +95,9 @@ export default {
   confirmDeleteContent: 'Удаление или замена большой части документа (элементов: {count})',
   confirmReplaceDocument: 'Замена всего содержимого документа',
   confirmRedact: 'Скрытие содержимого. Скрытый текст нельзя восстановить из сохранённого файла.',
+  confirmDeletePagesNamed: 'Удаление страниц: {name}',
+  confirmRedactNamed:
+    'Скрытие {name} (мест: {count}). Скрытый текст нельзя восстановить из сохранённого файла.',
   confirmFlattenForm: 'Сведение формы. Заполнить её поля после этого будет нельзя.',
   confirmCompress: 'Сжатие PDF. Качество изображений может снизиться.',
   confirmCloseDiscard: 'Закрытие «{name}» с отказом от несохранённых изменений',

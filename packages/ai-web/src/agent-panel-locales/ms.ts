@@ -96,6 +96,9 @@ export default {
   confirmReplaceDocument: 'Gantikan semua kandungan dokumen',
   confirmRedact:
     'Pemadaman kandungan. Teks yang dipadam tidak boleh dipulihkan daripada fail yang disimpan.',
+  confirmDeletePagesNamed: 'Padam halaman: {name}',
+  confirmRedactNamed:
+    'Pemadaman {name} (bilangan tempat: {count}). Teks yang dipadam tidak boleh dipulihkan daripada fail yang disimpan.',
   confirmFlattenForm: 'Ratakan borang. Medannya tidak boleh diisi lagi.',
   confirmCompress: 'Mampatkan PDF. Kualiti imej mungkin menurun.',
   confirmCloseDiscard: 'Tutup “{name}” dan buang perubahannya yang belum disimpan',
