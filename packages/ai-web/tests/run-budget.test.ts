@@ -49,4 +49,26 @@ describe('a long run is asked to finish and ask the user', () => {
     ]
     expect(lastOutput(withRunBudget(messages))).toBe('ok')
   })
+
+  it('a building run is not cut short before its first version is checked', () => {
+    const reads = Array.from({ length: 4 }, () => ['guide', 'measure_text', 'measure_text', 'measure_text', 'measure_text'])
+    // 20 reads, the build, then a check, edit, check, edit … rebuild of 7 slides
+    const fixes = Array.from({ length: 5 }, () => [['design_check'], ['design_apply', 'design_apply']]).flat()
+    const building = run([...reads, ['write_content'], ...fixes])
+    expect(lastOutput(withRunBudget(building))).toBe('ok')
+    // the same calls without a build are a long run
+    expect(lastOutput(withRunBudget(run([...reads, ['design_apply'], ...fixes])))).toContain(RUN_BUDGET_NOTE)
+  })
+  it('a building run is asked after 6 look turns or 40 calls after its first build', () => {
+    const fixes = (n: number) => Array.from({ length: n }, () => [['render'], ['design_apply']]).flat()
+    expect(lastOutput(withRunBudget(run([['write_design'], ...fixes(5)])))).toBe('ok')
+    expect(lastOutput(withRunBudget(run([['write_design'], ...fixes(6)])))).toContain(RUN_BUDGET_NOTE)
+    const edits = Array.from({ length: 8 }, () => ['a', 'b', 'c', 'd', 'e'])
+    expect(lastOutput(withRunBudget(run([['deck_build'], ...edits])))).toContain(RUN_BUDGET_NOTE)
+    expect(lastOutput(withRunBudget(run([['deck_build'], ...edits.slice(1)])))).toBe('ok')
+    // a second build does not start the count again
+    expect(lastOutput(withRunBudget(run([['write_content'], ...fixes(3), ['write_content'], ...fixes(3)])))).toContain(
+      RUN_BUDGET_NOTE,
+    )
+  })
 })

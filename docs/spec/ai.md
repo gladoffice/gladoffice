@@ -337,6 +337,11 @@ reports thinking and the tool being written`).
   changed): finish now, say what was done and what is left, and ask the user whether to
   continue. Continue or any new message starts the count again; the loop's turn limit
   stays the hard bound (`a long run is asked to finish and ask the user`).
+  A run that builds a document (a whole-document write: `write_*`,
+  `apply_template`, `create_*`, `deck_build`) is not cut short while it
+  builds: only the calls after its first build count, and the limits there are 40 tool
+  calls and 6 render/check/audit turns; the guides, measurements and the build itself are
+  free (`a building run is not cut short before its first version is checked`).
 - **Images in tool results** ([agent-rpc.md](agent-rpc.md#images-in-tool-results)):
   each provider gets a tool's pictures as close to the result as it allows.
   - Anthropic: the `tool_result` content becomes a text block and `image` blocks

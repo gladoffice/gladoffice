@@ -2,7 +2,8 @@
 /**
  * Run budget (docs/spec/ai.md, Run budget): a run that has gone on for long without the
  * user is asked to finish and ask whether to continue. The loop's turn limit stays the
- * hard bound; this only keeps vague requests from running unbounded.
+ * hard bound; this only keeps vague requests from running unbounded. A run that builds a
+ * document counts only after its first build, so the build itself is never cut short.
  */
 import type { AgentMessage } from '@gladoffice/agent-core'
 
@@ -10,7 +11,12 @@ import type { AgentMessage } from '@gladoffice/agent-core'
 const MAX_TOOL_CALLS = 25
 /** Turns with a render, check or audit call (look, fix, look again) before it is asked. */
 const MAX_LOOK_TURNS = 3
+/** A building run counts only after its first build, with these limits. */
+const MAX_BUILD_TOOL_CALLS = 40
+const MAX_BUILD_LOOK_TURNS = 6
 const LOOK = /(^|_)(render|check|audit)$/
+/** A whole-document write: the run is making the document's first version. */
+const BUILD = /^(write_\w+|apply_template|create_\w+|deck_build)$/
 
 export const RUN_BUDGET_NOTE =
   '[Run budget] This run has gone on for a while without the user. Do not call more tools now: say briefly what is done and what is left, and ask the user whether to continue.'
@@ -20,17 +26,28 @@ export const RUN_BUDGET_NOTE =
  * ends with the note. The history itself is never changed, so its cached prefix stays.
  */
 export function withRunBudget(messages: AgentMessage[]): AgentMessage[] {
+  let start = messages.length
+  while (start > 0 && messages[start - 1]!.role !== 'user') start--
   let calls = 0
   let looks = 0
-  for (let i = messages.length - 1; i >= 0; i--) {
-    const message = messages[i]!
-    if (message.role === 'user') break
+  let built = false
+  for (const message of messages.slice(start)) {
     if (message.role !== 'assistant' || !message.toolCalls?.length) continue
+    if (!built && message.toolCalls.some((call) => BUILD.test(call.name))) {
+      // the reads before the build and the build itself are free
+      built = true
+      calls = 0
+      looks = 0
+      continue
+    }
     calls += message.toolCalls.length
     if (message.toolCalls.some((call) => LOOK.test(call.name))) looks++
   }
   const last = messages.at(-1)
-  if ((calls < MAX_TOOL_CALLS && looks < MAX_LOOK_TURNS) || last?.role !== 'tool') return messages
+  const over = built
+    ? calls >= MAX_BUILD_TOOL_CALLS || looks >= MAX_BUILD_LOOK_TURNS
+    : calls >= MAX_TOOL_CALLS || looks >= MAX_LOOK_TURNS
+  if (!over || last?.role !== 'tool') return messages
   const results = last.results.map((result, i, all) =>
     i === all.length - 1 ? { ...result, output: `${result.output}\n\n${RUN_BUDGET_NOTE}` } : result,
   )
