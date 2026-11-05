@@ -1099,6 +1099,20 @@ describe('UI ops: the ribbon issues the same ops as the model', () => {
     expect(cellPara(ui, 0).attrs.align).toBeNull()
   })
 
+  it('findReplace and setMatchedFont reach the text inside table cells', () => {
+    const editor = createEditor([para([text('A1 intro')]), cellTable()])
+    const replaced = executeOps(editor, [{ op: 'findReplace', find: 'B1', replace: 'Beta' }])
+    expect(replaced.ok).toBe(true)
+    expect(replaced.results[0]).toMatchObject({ matched: 1, changed: 1 })
+    expect(cellPara(editor, 1).textContent).toBe('Beta')
+    const styled = executeOps(editor, [
+      { op: 'setMatchedFont', text: 'A1', bold: true, target: { blockIndexes: [1] } },
+    ])
+    expect(styled.results[0]).toMatchObject({ matched: 1, changed: 1 })
+    expect(cellPara(editor, 0).child(0).marks.map((m) => m.type.name)).toContain('bold')
+    expect(editor.state.doc.child(0).child(0).marks).toEqual([])
+  })
+
   it('UI alignment also lands on selected images as their w:jc; the model op skips them as protected', async () => {
     const { runUiOps } = await import('@gladoffice/docs-core/ai/ops')
     const image = (): JsonNode => ({

@@ -887,13 +887,17 @@ function runFindReplace(op: Op, env: RunEnv): OpResult {
       if (blockText(b.node).includes(find)) skippedProtected++
       continue
     }
-    for (const match of textMatches(b.node, find, matchCase, isTrackedDeleted(b.node))) {
-      const from = b.pos + 1 + match.offset
-      if (match.struck) {
-        skippedDeleted++
-      } else if (insideClip(b, from, from + find.length)) {
-        replacements.push({ from, to: from + find.length, marks: match.marks })
-        touchedIndexes.add(b.index)
+    // a table's paragraphs one by one: matching never crosses a cell or paragraph
+    for (const p of paragraphsIn(b, null)) {
+      const deleted = isTrackedDeleted(b.node) || isTrackedDeleted(p.node)
+      for (const match of textMatches(p.node, find, matchCase, deleted)) {
+        const from = p.pos + 1 + match.offset
+        if (match.struck) {
+          skippedDeleted++
+        } else if (insideClip(b, from, from + find.length)) {
+          replacements.push({ from, to: from + find.length, marks: match.marks })
+          touchedIndexes.add(b.index)
+        }
       }
     }
   }
@@ -935,16 +939,19 @@ function runSetMatchedFont(op: Op, env: RunEnv): OpResult {
       if (blockText(b.node).includes(text)) skippedProtected++
       continue
     }
-    const contentFrom = b.pos + 1
-    for (const match of textMatches(b.node, text, matchCase, isTrackedDeleted(b.node))) {
-      const from = contentFrom + match.offset
-      const to = from + text.length
-      if (match.struck) {
-        skippedDeleted++
-      } else if (insideClip(b, from, to)) {
-        applyFontRange(env, op, boolKeys, markPatch, from, to, b.node, contentFrom)
-        styledCount++
-        touched.add(b.index)
+    for (const p of paragraphsIn(b, null)) {
+      const contentFrom = p.pos + 1
+      const deleted = isTrackedDeleted(b.node) || isTrackedDeleted(p.node)
+      for (const match of textMatches(p.node, text, matchCase, deleted)) {
+        const from = contentFrom + match.offset
+        const to = from + text.length
+        if (match.struck) {
+          skippedDeleted++
+        } else if (insideClip(b, from, to)) {
+          applyFontRange(env, op, boolKeys, markPatch, from, to, p.node, contentFrom)
+          styledCount++
+          touched.add(b.index)
+        }
       }
     }
   }
@@ -1381,7 +1388,7 @@ register({
 register({
   name: 'findReplace',
   signature:
-    '{ op: "findReplace", find, replace, matchCase?, target? }  // plain-text find & replace within one block, also across bold/italic runs (no cross-block matching); the replacement takes the formatting of the run the match starts in — the right op for small in-place fixes; target narrows the scanned blocks (blockIndexes / scope:"selection" / nodeType), omitted = whole document',
+    '{ op: "findReplace", find, replace, matchCase?, target? }  // plain-text find & replace within one paragraph (table cells included), also across bold/italic runs (no cross-paragraph matching); the replacement takes the formatting of the run the match starts in — the right op for small in-place fixes; target narrows the scanned blocks (blockIndexes / scope:"selection" / nodeType), omitted = whole document',
   keys: ['find', 'replace', 'matchCase'],
   target: 'optional',
   validate(op, where) {

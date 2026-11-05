@@ -179,8 +179,8 @@ From the MCP test pass of 2026-10-28 (Docs and document conversions):
   paragraph mark marked in `w:pPr/w:rPr`), never as a `w:del` around a `w:p`, which Word
   reports as damaged and LibreOffice drops. The parser reads that form back as one block
   revision. Tables keep the block-level wrapper for now.
-- `findReplace` and `setMatchedFont` match text across formatting runs inside one block;
-  the replacement takes the formatting of the run the match starts in (Word's rule). A
+- `findReplace` and `setMatchedFont` match text across formatting runs inside one
+  paragraph, table cells included (each cell paragraph on its own); the replacement takes the formatting of the run the match starts in (Word's rule). A
   search that finds nothing says the text does not occur, not "No matching blocks".
 - `docs apply` rejects an op field the op does not take, naming the closest allowed
   field (`colour` → `color`), as `design_apply` does. `reply_comment` takes `author`.
