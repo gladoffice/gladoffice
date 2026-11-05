@@ -150,7 +150,17 @@ describe('Sheets token budget', () => {
     expect(manifest.tools.map((tool) => tool.name)).toContain('guide')
     expect(manifest.systemPrompt).toContain('guide <topic>')
     const bytes = JSON.stringify(manifest).length
-    // 14.1 KB (its guides were read on demand already)
-    expect(bytes).toBeLessThanOrEqual(15_500)
+    // 19.1 KB with the workbook prompt (14.1 KB with a one-paragraph prompt, 2026-10-17)
+    expect(bytes).toBeLessThanOrEqual(20_000)
+  })
+  it('the dock prompt is the workbook guidance: citations, no scratch cells, asking, scope', async () => {
+    const f = fixture()
+    const { systemPrompt } = value(await f.surface.inspect({})).manifest
+    expect(systemPrompt).toContain('sheetnav://')
+    expect(systemPrompt).toContain('Never write scratch, probe or helper cells')
+    expect(systemPrompt).toContain('When a request is vague')
+    expect(systemPrompt).toContain('Work on the active sheet')
+    expect(systemPrompt).toContain('Never save, export, download')
+    expect(systemPrompt).not.toContain('temporary COUNTIFS helper cell')
   })
 })
