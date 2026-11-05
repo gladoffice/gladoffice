@@ -138,7 +138,8 @@ export const PDF_FILE_OPS: readonly PdfOpDefinition[] = [
     needs: ['modify'],
     effect: 'source-edit',
     async execute(input, context) {
-      const before = documentStore.getState().file?.bytes.length ?? 0;
+      const original = documentStore.getState().file?.bytes;
+      const before = original?.length ?? 0;
       const applied = await compressPdf(
         input.quality as 'high' | 'medium' | 'low',
         {
@@ -148,8 +149,18 @@ export const PDF_FILE_OPS: readonly PdfOpDefinition[] = [
         },
         context.guard,
       );
-      const after = documentStore.getState().file?.bytes.length ?? 0;
-      return edited(applied, `Compressed the PDF from ${before} to ${after} bytes.`);
+      const file = documentStore.getState().file;
+      const after = file?.bytes.length ?? 0;
+      if (!applied || after < before)
+        return edited(applied, `Compressed the PDF from ${before} to ${after} bytes.`);
+      if (file?.bytes === original)
+        return {
+          output: `The compressed file was not smaller, so nothing changed: kept the original (${before} bytes).`,
+        };
+      return edited(
+        applied,
+        `Removed what was asked, but the file is not smaller: ${before} bytes before, ${after} after.`,
+      );
     },
   },
   {
