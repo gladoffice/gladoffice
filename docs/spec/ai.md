@@ -553,6 +553,11 @@ also ships without Node as a standalone installer and inside the desktop app, an
     document's kind is the file's own (`kind`), else the template's (a blank file
     written with a website template becomes a website), else what the file looks like
     (`resolveKind`).
+    `design write` and `design apply-template` check the file they wrote: with check
+    errors the result is `partial` (not `ok`), the summary says how many, and
+    `detail.check` lists the first ten; the summary counts slides for a deck and pages
+    otherwise (`design write reports partial, with the check errors, when the written
+    file does not validate`).
   - `music read|apply|check|create|render|harmonize|search|open` for `.gladmusic` and
     the music library, and `convert` between `.gladmusic`, MusicXML and MIDI; MCP
     `music_read`, `music_apply`, `music_check`, `create_music`, `music_render`,

@@ -182,6 +182,33 @@ describe('design template tools', () => {
     expect(texts(file)).not.toContain('Bake sale')
   })
 
+  it('design write reports partial, with the check errors, when the written file does not validate', async () => {
+    // a template whose unused slots leave empty groups (docs/spec/ai.md, Outside agents)
+    const dir = tempDir()
+    const file = join(dir, 'tea.glad')
+    await run(['design', 'create', '--blank', '1440x900', '--kind', 'site', '--out', file])
+    const content = join(dir, 'content.json')
+    writeFileSync(
+      content,
+      JSON.stringify([
+        { role: 'home', brand: 'Tea', nav: ['Home', 'Menu', 'Shops', 'Contact'], eyebrow: 'Taipei', title: 'Slow tea', cta: 'Menu' },
+        { role: 'services', title: 'Today', items: [{ heading: 'Oolong', body: 'Roasted', price: '48' }, { heading: 'Black', body: 'Malty', price: '52' }, { heading: 'White', body: 'Light', price: '68' }] },
+        { role: 'contact', title: 'Visit', body: 'Daily 10-21', contact: 'hi@tea.example' },
+      ]),
+    )
+    const r = await run(['design', 'write', file, '--content', content, '--template', 'website-fujian-tea-garden-table-g8142', '--json'])
+    expect(r.code, r.stdout).toBe(0)
+    const j = r.json()
+    expect(j.summary).toMatch(/^wrote \d+ page\(s\) to tea\.glad/)
+    expect(j.summary).not.toContain('undefined')
+    const errors = j.detail.check.errors as number
+    if (errors > 0) {
+      expect(j.status).toBe('partial')
+      expect(j.summary).toContain(`${errors} check error(s)`)
+      expect(j.detail.check.issues.length).toBeGreaterThan(0)
+    } else expect(j.status).toBe('ok')
+  })
+
   it('design write lays a website out with a website template', async () => {
     const dir = tempDir()
     const file = join(dir, 'site.glad')
