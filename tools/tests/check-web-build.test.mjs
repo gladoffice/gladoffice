@@ -109,6 +109,21 @@ test('Sheets first open excludes the function catalogue and AI surface', () => {
   }
 })
 
+test('Sheets first open excludes the print layout', () => {
+  for (const module of [
+    'apps/sheets/src/renderer/print-html.ts',
+    'apps/sheets/src/renderer/print-visuals.ts',
+  ]) {
+    const build = {
+      ...report([]),
+      firstOpen: { sheets: ['assets/sheets.js'] },
+      sizes: [{ file: 'assets/sheets.js', brotli: 1024 }],
+      modules: { 'assets/sheets.js': [module] },
+    }
+    assert.match(checkModuleGraph(build).join(), /entered Sheets first open/)
+  }
+})
+
 test("a site over the host's file limits fails the build check", () => {
   const files = (count, size = 10) =>
     Array.from({ length: count }, (_, i) => ({ path: `f${i}`, size }))

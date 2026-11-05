@@ -34,17 +34,13 @@ import {
   type ThemeFontScheme,
 } from './themes'
 import { loadVisibleRange } from './univer-sync'
-import {
-  buildSheetPrintPayload,
-  type HeaderFooterPictureImage,
-  type PrintWorksheet,
-} from './print-html'
+// the print layout loads on the first print, PDF export or AI render (quality.md, Budgets)
+import type { HeaderFooterPictureImage, PrintWorksheet } from './print-html'
 import {
   clampTitleRows,
   resolveEffectivePageSetup,
   type HeaderFooterPictureSlot,
 } from './print-settings'
-import { settleVisualNodes, snapshotPrintVisuals } from './print-visuals'
 import { installedVisualFrames, type InstalledVisualFrame } from './WorkbookVisuals'
 import type { LazyWorkbookState, UniverRuntime, UniverWorksheet } from './univer-state'
 
@@ -373,7 +369,11 @@ export async function sheetPrintPayload(
   const pictures = state
     ? await loadHeaderFooterPictures(state.file.sessionId, setup.headerFooterPictures)
     : new Map<string, HeaderFooterPictureImage>()
-  const frames = await settledVisualFrames(ctx, state, sheetId)
+  const [frames, { buildSheetPrintPayload }, { snapshotPrintVisuals }] = await Promise.all([
+    settledVisualFrames(ctx, state, sheetId),
+    import('./print-html'),
+    import('./print-visuals'),
+  ])
   return buildSheetPrintPayload(
     worksheet as unknown as PrintWorksheet,
     printAreas ? { ...setup, printAreas } : setup,
@@ -482,6 +482,7 @@ async function settledVisualFrames(
     }
   }
   const frames = installedVisualFrames(sheetId)
+  const { settleVisualNodes } = await import('./print-visuals')
   await settleVisualNodes(document, frames)
   return frames
 }
