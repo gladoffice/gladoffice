@@ -465,7 +465,9 @@ every edit is the same undoable operation the Design panel runs.
   with purpose `ai`, the live interface language and optional kind (`deck`, `poster`,
   `site`, `doc`, `social`, `card`). It is offered only when the host supplies picker data,
   the same condition as the gallery's Style filter. It neither changes the document nor
-  adds an undo entry; missing styles or unavailable data return an actionable error.
+  adds an undo entry; missing styles or unavailable data return an actionable error. An
+  unknown id (models guess words such as "vintage" or "retro") names up to 8 style ids
+  whose id, names or keywords hold a word of it, from the English search chunk.
   The prompt module and its bucket load only when the tool runs. The CLI already reads
   the same static data, so MCP offers the same read-only `style_prompt` tool without a
   file parameter, with optional `lang` (default `en`). It invokes
@@ -476,7 +478,8 @@ every edit is the same undoable operation the Design panel runs.
   `MCP style_prompt returns Markdown from the shared local data`.
   Acceptance: `style_prompt reads a localized AI prompt without changing the document`,
   `style_prompt is offered only with picker data`, `style_prompt rejects invalid inputs
-and reports missing prompt data` (`packages/artboard/src/agent/surface-styles.test.ts`).
+and reports missing prompt data`, `style_prompt with an unknown style id lists the style ids
+that match it` (`packages/artboard/src/agent/surface-styles.test.ts`).
 - **Content by role.** `write_content` writes content by role (ai.md, Content first); on a
   document with recorded items the written pages take those items again (the same
   `redesignDocument` path, before the commit, so it stays one undo step). On a single

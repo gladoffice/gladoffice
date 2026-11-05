@@ -71,7 +71,11 @@ import { artboardGuideTopics, artboardTools } from './tools'
 import { destructiveDesignCall } from './destructive'
 import { checkDesign, fontFamilies } from './validate'
 import { redesignDocument, shareUnchanged } from '../restyle/restyle'
-import { STYLE_PROMPT_KINDS, type StylePromptKind } from '../stylepicker/types'
+import {
+  STYLE_PROMPT_KINDS,
+  type StylePickerService,
+  type StylePromptKind,
+} from '../stylepicker/types'
 import type { DesignItems } from '../restyle/service'
 import { toBase64 } from '@gladoffice/platform/base64'
 
@@ -181,6 +185,27 @@ const TEMPLATE_PROMPT = [
 ]
 const DECK_PROMPT =
   'This document is a presentation: pages are slides. add_slide adds a slide from a layout; set_slide_notes writes speaker notes; placeholder boxes take text with setText. design_apply also sets transitions, animations, layouts, slide order, hidden slides, backgrounds, the theme, Header and Footer and sections. On a 1920 px wide slide titles are 56-80 px and body text 28-40 px (scale with the width), never under 24 px.'
+
+/** Up to 8 style ids whose id, names or keywords hold a word of `query`. */
+async function matchingStyles(service: StylePickerService, query: string): Promise<string[]> {
+  const words = query
+    .toLowerCase()
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter((w) => w.length > 2)
+  if (!words.length) return []
+  const docs = await service.searchDocs('en')
+  return docs
+    .map((doc) => ({
+      id: doc.id,
+      hits: words.filter((word) =>
+        [doc.id, ...doc.terms].some((term) => term.toLowerCase().includes(word)),
+      ).length,
+    }))
+    .filter((doc) => doc.hits > 0)
+    .sort((a, b) => b.hits - a.hits)
+    .slice(0, 8)
+    .map((doc) => doc.id)
+}
 
 /** pages written without a template: nothing moved, fonts fitted to their scripts */
 function plainPages(deck: Pick<ArtboardDocument, 'pages'>): WriteResult {
@@ -504,9 +529,13 @@ export function createArtboardAgentSurface(
             })
             return { output, summary: `Read the ${input.style} style prompt` }
           } catch (error) {
+            // a guessed id ("vintage"): name the style ids whose names or keywords match it
+            const near = await matchingStyles(service, input.style).catch(() => [])
             return rejected(
               {
-                error: 'Could not read the style prompt. Check the style id and try again.',
+                error: near.length
+                  ? `There is no style "${input.style}". Style ids that match it: ${near.join(', ')}. Call style_prompt with one of them.`
+                  : `Could not read the style prompt of "${input.style}". Check the style id (such as woodcut, bauhaus or risograph) and try again.`,
                 detail: error instanceof Error ? error.message : String(error),
               },
               'Style prompt unavailable',

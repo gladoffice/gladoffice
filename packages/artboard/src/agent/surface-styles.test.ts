@@ -96,6 +96,23 @@ describe('design items and the AI', () => {
     expect(editor.past.length).toBe(steps)
   })
 
+  // the model guessed "vintage" and "retro", which are no style ids: name real ones
+  it('style_prompt with an unknown style id lists the style ids that match it', async () => {
+    const session = open(deck())
+    const prompt = vi.fn(async (style: string) => {
+      throw new Error(`no prompt for ${style}`)
+    })
+    editor.setStylePicker(testPickerService({ prompt }))
+    const run = await session.begin('style-unknown')
+    const answer = await run.call('style_prompt', { style: 'print' })
+    expect(answer.isError).toBe(true)
+    const error = out(answer).error as string
+    expect(error).toContain('woodcut')
+    expect(error).toContain('risograph')
+    expect(error).not.toContain('ink-wash')
+    await run.end()
+  })
+
   it('style_prompt is offered only with picker data', async () => {
     const session = open(deck(), { design: false })
     const missing = await session.begin('no-picker')
