@@ -157,6 +157,34 @@ describe('Code & Text agent surface', () => {
     value(await agent.endRun({ runId: 'assess' }))
   })
 
+  it('text surface does not ask about a rename that rewrites many lines but keeps them', async () => {
+    const lines = Array.from(
+      { length: 90 },
+      (_, i) => `    total = compute_total(items, order.get("discount", ${i}))`,
+    )
+    const { agent, value } = await open(file('orders.py', utf8(`${lines.join('\n')}\n`)))
+    value(await agent.beginRun({ runId: 'rename', attachmentIds: [] }))
+    const assess = async (ops: Record<string, unknown>[]) =>
+      value(
+        await agent.assess!({
+          runId: 'rename',
+          call: { id: 'a', name: 'text_apply', input: { ops } },
+        }),
+      )
+    // every line changed, but each is still there in its new form
+    expect(
+      await assess([
+        { op: 'replaceText', find: 'compute_total', replace: 'calculate_total', all: true },
+      ]),
+    ).toBeNull()
+    // the same lines replaced by other text are gone
+    expect(await assess([{ op: 'replaceLines', from: 1, to: 90, text: 'pass' }])).toEqual({
+      kind: 'delete-content',
+      count: 90,
+    })
+    value(await agent.endRun({ runId: 'rename' }))
+  })
+
   it('text surface rejects an invalid batch without changing the document', async () => {
     const { view, run, undo } = await open(file('a.txt', utf8('one\ntwo\n')))
     const [result] = await run('bad', [

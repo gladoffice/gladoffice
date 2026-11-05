@@ -221,7 +221,9 @@ editing another tab`).
     document that holds content (`replace-document`); Code & Text `text_apply`
     removing or rewriting 50 or more lines, counted from the text before and after the
     batch whatever its ops (`replaceLines`, `replaceText`, `applyDiff`)
-    (`delete-content`); Music `music_apply` deleting or clearing 8 or more bars
+    (`delete-content`), where a line edited in place (a rename: the new line shares at
+    least half of the longer one at its start and end) is kept, not rewritten (`text
+surface does not ask about a rename that rewrites many lines but keeps them`); Music `music_apply` deleting or clearing 8 or more bars
     (`delete_bar`, `delete_section` with its bars, `clear_bars`) or every bar the score
     can lose (`delete-content`) (`music asks before deleting all or many bars`); the
     workspace's `tab_close` with
