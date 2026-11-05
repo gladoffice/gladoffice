@@ -409,6 +409,27 @@ describe('mcp server', () => {
     expect(live.json()).toMatchObject({ error: 'unknown_parameter' })
   })
 
+  it('refuses two ways of giving the same content, and an output of another type', async () => {
+    const both = await call('create_docx', {
+      markdown: '# a',
+      html: '<p>b</p>',
+      out: join(dir, 'both.docx'),
+    })
+    expect(both.json()).toMatchObject({ error: 'invalid_argument', detail: { given: ['markdown', 'html'] } })
+    expect(existsSync(join(dir, 'both.docx'))).toBe(false)
+    const deck = await call('create_pptx', {
+      ops: [{ op: 'addSlide' }],
+      spec: { pages: [] },
+      out: join(dir, 'both.pptx'),
+    })
+    expect(deck.json()).toMatchObject({ error: 'invalid_argument' })
+    expect(deck.json().message).toContain('not both')
+    const txt = await call('create_docx', { markdown: '# a', out: join(dir, 'a.txt') })
+    expect(txt.json()).toMatchObject({ error: 'invalid_argument' })
+    expect(txt.json().message).toContain('writes a .docx file')
+    expect(existsSync(join(dir, 'a.txt'))).toBe(false)
+  })
+
   it('applies inline ops to a document without any file from the client', async () => {
     const copy = join(dir, 'edit.docx')
     copyFileSync(DOCX, copy)

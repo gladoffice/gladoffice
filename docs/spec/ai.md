@@ -528,9 +528,9 @@ also ships without Node as a standalone installer and inside the desktop app, an
     (`refuses a browser page from another origin, so a website cannot fill the disk`,
     `still serves the MCP SDK client without a token`).
 - **Added:**
-  - `design read|apply|check|create` for `.glad`. Ops: `addElement`, `updateElement`,
-    `removeElement`, `setText`, `setRichText`, `setFill`, `move`, `resize`, `addPage`, `removePage`,
-    `fillFields`. `check` is `validateDocument` from
+  - `design read|apply|check|create` for `.glad`. 47 ops in 8 groups (`guide design`
+    lists them), among them `addElement`, `updateElement`, `removeElement`, `setText`,
+    `setRichText`, `setFill`, `move`, `resize`, `addPage`, `removePage` and `fillFields`. `check` is `validateDocument` from
     `packages/templates/scripts/validate-core.mjs`, the template validator CI runs.
     `create` takes a template (library id in a checkout, or a template file) or
     `--blank WxH`.
@@ -592,8 +592,8 @@ also ships without Node as a standalone installer and inside the desktop app, an
   - The same ops as MCP tools (`design_*`, `text_*`) and `guide design|text`. The
     MCP `*_apply` tools list their ops by name; the model reads a group's fields with
     `guide` before its first op ([agent-editors.md](agent-editors.md#guides-and-the-token-budget)).
-    The tool list is about 46 KB (about 11k tokens; it was 114 KB with every op's
-    schema advertised).
+    The list of 44 tools (the live ones come after `live_connect`) is about 57 KB
+    (about 14k tokens; it was 114 KB with every op's schema advertised).
   - **The live app** ([browser-bridge.md](browser-bridge.md), CLI): `gladoffice live …`
     commands and the MCP `live_pages`, `live_connect` and `live_<tool>` tools work in
     the GladOffice tab the user has open (through the extension) or the desktop app
@@ -663,7 +663,10 @@ also ships without Node as a standalone installer and inside the desktop app, an
   `cells` and `create` tables (`invalid_argument`); everything else, including functions
   the local engine does not know, goes to the engine
   (`refuses an unparseable formula and writes nothing, in ops, cells and new workbooks`).
-  `create_xlsx` over MCP names the sheet of a 2-D array `Sheet1`. `convert --to csv`
+  `create_xlsx` over MCP names the sheet of a 2-D array `Sheet1`. `create` refuses an
+  `--out` whose extension is not the type's (`.txt` for a docx), and `--ops` together
+  with `--spec`; over MCP two parameters that give one option (`markdown` and `html`)
+  are refused (`refuses two ways of giving the same content, and an output of another type`). `convert --to csv`
   writes the displayed text on purpose (editors.md, Export CSV).
 - **Slide pictures.** `addPicture`, `replacePicture` and `setImageFill`, which the
   app's agent cannot call (it inserts web pictures with its own tools), are in the CLI

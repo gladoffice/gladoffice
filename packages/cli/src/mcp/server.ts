@@ -23,7 +23,7 @@ import {
 } from './run'
 import { musicLibraryDir, templatesDir } from '../resources'
 import { buildArgv, resolveTools, toolShape, type ResolvedTool } from './tools'
-import { strictInput, unknownParameters } from './strict'
+import { rivalParameters, strictInput, unknownParameters } from './strict'
 import { mcpEnvelope, mcpWording } from './wording'
 
 const ABOUT =
@@ -194,8 +194,9 @@ export async function createMcpServer(
         },
       },
       async (args) => {
-        const unknown = unknownParameters(tool.name, args, Object.keys(shape))
-        if (unknown) return toResult({ error: unknown }, { ctx, tools })
+        const refused =
+          unknownParameters(tool.name, args, Object.keys(shape)) ?? rivalParameters(tool, args)
+        if (refused) return toResult({ error: refused }, { ctx, tools })
         const outcome = await runTool(tool, { ...(args as Record<string, unknown>) }, ctx)
         return toResult(outcome, { images: tool.images, plainText: tool.plainText, ctx, tools })
       },

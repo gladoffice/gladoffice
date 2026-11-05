@@ -55,7 +55,22 @@ export const run: CommandDef['run'] = async (args, ctx) => {
       { reason: 'invalid_argument' },
     )
   }
-  const output = resolveOutput(flagString(args, 'out'), ctx, {
+  const out = flagString(args, 'out')
+  if (out && extname(out).toLowerCase() !== `.${type}`)
+    throw new CliError(
+      EXIT.usage,
+      `--out ${basename(out)}: create --type ${type} writes a .${type} file`,
+      undefined,
+      { reason: 'invalid_argument', suggestion: `name the output .${type}` },
+    )
+  if (type === 'pptx' && flagString(args, 'spec') !== undefined && args.flags.ops !== undefined)
+    throw new CliError(
+      EXIT.usage,
+      'give --ops or --spec, not both: a deck is built from one of them',
+      undefined,
+      { reason: 'invalid_argument' },
+    )
+  const output = resolveOutput(out, ctx, {
     force: flagBool(args, 'force'),
     fresh: true,
   })

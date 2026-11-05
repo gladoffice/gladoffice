@@ -180,6 +180,10 @@ copy of the document (atomic):
 | `removePage`    | `page`                                                                                                                                |
 | `fillFields`    | `values: { Field: value }`, `page?` (fills `{{Field}}` placeholders)                                                                  |
 
+These are the most used of the 47 design ops, in 8 groups (elements, arrange, format,
+tables, animation, pages, document, content); `gladoffice guide design` lists them all
+with their fields.
+
 `page` is a 0-based index or a page id. `design check` runs
 `validateDocument` from `packages/templates/scripts/validate-core.mjs`, the
 validator the template library runs in CI (a font that is not a GladOffice font,
@@ -244,7 +248,13 @@ The tool table is `src/mcp/tools.ts`: one tool per command verb (`docs_read`,
 cell lists, specs and Markdown are passed inline. The apply tools list their
 ops by name only and the model reads a group's fields with the `guide` tool
 before its first op (`guide <domain> --json` has each op's JSON schema), so the
-tool list stays near 55 KB; `cells` and `data` keep their schemas. The op
+list of 44 tools stays near 57 KB (about 14k tokens); `cells` and `data` keep their
+schemas. Every tool's schema is closed (`additionalProperties: false`): a parameter
+the tool does not have is refused with `unknown_parameter` and the closest name, and
+nothing runs. Two parameters that give the same content (`create_docx` `markdown` and
+`html`; `create_pptx` `ops` and `spec`) are refused together. In the npm package,
+which carries neither library, `template_search` and the `music_library_*` tools are
+not listed and the server's instructions say so. The op
 references are also resources (`gladoffice://guide/docs`, `…/sheets`,
 `…/slides`, `…/design`, `…/music`, `…/text`, `…/slides/design`, `…/slides/spec`). A new
 deck goes through `deck_start`, `deck_page`, `deck_build` and `deck_replace`
@@ -292,8 +302,13 @@ own undo group (`tab_undo_run`).
 
 Over MCP, `live_pages` lists the apps and tabs without asking the user and
 `live_connect [app] [pageId]` connects, then adds one `live_<tool>` per control tool
-(the live catalog, announced with `tools/list_changed`); `live_tab_inspect` gives each
-editor's own tools. `live_file_open` takes a `path`; `live_document_save`,
+(the live catalog, announced with `tools/list_changed`): `live_tabs_list`,
+`live_tab_activate`, `live_tab_close`, `live_recent_list`, `live_templates_search`,
+`live_music_library_search`, `live_music_library_open`, `live_document_new`,
+`live_file_open`, `live_document_save`, `live_document_save_as`,
+`live_document_export`, `live_document_mark_saved`, `live_undo`, `live_redo`,
+`live_navigate`, `live_tab_inspect`, `live_tab_execute`, `live_tab_end_run` and
+`live_tab_undo_run`; `live_tab_inspect` gives each editor's own tools. `live_file_open` takes a `path`; `live_document_save`,
 `live_document_save_as` and `live_document_export` write the file to `path` (its
 extension must match the delivered file) and mark the tab saved in its own format.
 `live_tab_execute` answers the editor's output as text and its pictures as MCP image
@@ -302,7 +317,8 @@ blocks (compact JPEG, long side 1,280 px; `pictures: "full"` for the editor's ow
 loading is tried once more. In a design (Design, Website & App, Slides) the tab's tools
 include `measure_text` (a text's size before placing it), the `arrange` op (a row,
 column or grid in a box), `renameDocument`, `picture_search` and `picture_replace` (the
-GladOffice picture library; nothing is generated) and `guide fonts`; `write_content`
+GladOffice picture library; nothing is generated) and the tab's `guide` with its
+`fonts` topic (the in-app guide; the CLI `guide` has no fonts topic); `write_content`
 splits pages whose lists outnumber the template's slots and lists what found no slot as
 `unplaced`. A tab the user allowed reconnects after a reload without asking again.
 

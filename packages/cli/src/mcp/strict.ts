@@ -6,7 +6,7 @@
 import { z } from 'zod'
 import { EXIT, type JsonError } from '../result'
 import { didYouMean } from '../suggest'
-import type { ZodShape } from './tools'
+import type { ResolvedTool, ZodShape } from './tools'
 
 /**
  * The tool's input schema. The zod object lets extra keys through so the handler can answer
@@ -43,4 +43,31 @@ export function unknownParameters(
       : `use only the parameters the tool lists: ${list}`,
     detail: { unknown, parameters: names },
   }
+}
+
+/**
+ * Parameters that are ways of giving one command option (create_docx: markdown, html or
+ * from): more than one in a call is refused instead of one being dropped silently.
+ */
+export function rivalParameters(
+  tool: ResolvedTool,
+  args: Record<string, unknown> | undefined,
+): JsonError | undefined {
+  const given = (key: string) => args?.[key] !== undefined && args[key] !== null
+  const byOption = new Map<string, string[]>()
+  for (const p of tool.params) byOption.set(p.option, [...(byOption.get(p.option) ?? []), p.key])
+  for (const keys of byOption.values()) {
+    const both = keys.filter(given)
+    if (both.length < 2) continue
+    return {
+      status: 'error',
+      command: tool.name,
+      code: EXIT.usage,
+      error: 'invalid_argument',
+      message: `${tool.name} takes one of ${keys.join(', ')}; this call gave ${both.join(' and ')}; nothing was run`,
+      suggestion: `send only one of ${keys.join(', ')}`,
+      detail: { given: both },
+    }
+  }
+  return undefined
 }

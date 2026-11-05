@@ -511,7 +511,8 @@ export const TOOLS: ToolSpec[] = [
     positionals: [
       {
         key: 'query',
-        description: 'a topic, style or kind of document, in any language',
+        description:
+          'a topic, style or kind of document, in any language (required unless category is given)',
         optional: true,
       },
     ],
