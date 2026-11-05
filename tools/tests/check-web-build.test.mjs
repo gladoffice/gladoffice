@@ -443,6 +443,23 @@ test('the engine chunk is one file shared with the preview worker, within its gz
   )
   // a worker with its own copy is an error
   assert.match(engineChecks(build(1, true)).errors.join(), /worker:assets\/previews\.js bundles/)
+  // Start blank (engine/blank.ts) may be one chunk of its own beside the entry, within budget
+  const withBlank = (extra = {}) => {
+    const report = build(1)
+    report.sizes.push({ file: 'assets/blank.js', raw: 4, gzip: 1, brotli: 1 })
+    report.modules['assets/blank.js'] = ['/repo/packages/stylepick/src/engine/blank.ts']
+    Object.assign(report.modules, extra)
+    return report
+  }
+  assert.deepEqual(engineChecks(withBlank()).errors, [])
+  assert.equal(engineChecks(withBlank()).sizes.length, 2)
+  // any other split of the engine is an error
+  assert.match(
+    engineChecks(
+      withBlank({ 'assets/other.js': ['/repo/packages/stylepick/src/engine/scheme.ts'] }),
+    ).errors.join(),
+    /stylepick's engine is in 2 chunks besides Start blank/,
+  )
 })
 
 test('prompt chunks stay within their gzip budget', () => {

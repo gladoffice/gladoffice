@@ -617,8 +617,13 @@ dialog stay out of the shell and the catalogue index`.
 - Stylepick engine chunk (editors.md › Changing design items): `@gladoffice/stylepick/engine` is
   code only (its style data is static files, stylepick.md 5.8.11) and loads on demand as one
   chunk (`apps/web/src/stylepick-engine.ts`) of at most **40 KB gzip**. The preview worker
-  imports that same file by the URL the page sends it, so its load is an HTTP cache hit. A
-  worker that bundles its own copy, the engine in two chunks, or a chunk over budget fails
+  imports that same file by the URL the page sends it, so its load is an HTTP cache hit. Start
+  blank (`@gladoffice/stylepick/engine/blank`, stylepick.md 5.8.13) is the one part allowed a
+  chunk of its own beside it, loaded on the first Start blank: only the style site's `/new` link
+  uses it, the preview worker never does, and the entry's size moves with Rollup's shared chunks
+  (40.9 KB gzip on 2026-11-03, 19.7 KB on 2026-11-05), so editing does not carry it. A
+  worker that bundles its own copy, the engine entry in two chunks, a second Start blank
+  chunk, or a chunk over budget fails
   `tools/check-web-build.mjs`. Acceptance: `the engine chunk is one file shared with the
 preview worker, within its gzip budget`.
 - Sheets opens without the English function-description catalogue or AI planning and

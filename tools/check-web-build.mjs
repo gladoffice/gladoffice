@@ -53,6 +53,8 @@ const stylepickOrPicker =
 export const ENGINE_GZIP = 40 * 1024
 // its data hash is shared with the picker entry, so it may be a chunk of its own
 const engineModule = /packages\/stylepick\/src\/engine\/(?!data-hash\.)/
+// Start blank (stylepick.md 5.8.13): its own entry, loaded on the first Start blank
+const blankModule = /packages\/stylepick\/src\/engine\/blank\./
 const catalogueIndex = /packages\/templates\/src\/index\.json(?:$|\?)/
 
 /**
@@ -234,8 +236,9 @@ export function pickerDataErrors(files) {
 /**
  * stylepick's engine (quality.md, Budgets: the engine chunk): errors when a worker bundles
  * its own copy (the preview worker imports the page's chunk, so the second load is a cache
- * hit), when more than one chunk holds it, or when its chunk is over 40 KB gzip (the entry
- * is code only; the style data is static files); `sizes` for the build's summary.
+ * hit), when more than one chunk holds it (Start blank, `engine/blank.ts`, may be one chunk of
+ * its own beside the entry), or when a chunk is over 40 KB gzip (the entry is code only; the
+ * style data is static files); `sizes` for the build's summary.
  */
 export function engineChecks(report) {
   const errors = []
@@ -257,9 +260,17 @@ export function engineChecks(report) {
         `${chunk} (stylepick's engine) is ${(size.gzip / 1024).toFixed(1)} KB gzip, over its budget of ${ENGINE_GZIP / 1024} KB.`,
       )
   }
-  if (chunks.filter(([chunk]) => !chunk.startsWith('worker:')).length > 1)
+  // a chunk whose only engine module is Start blank's may stand beside the entry's
+  const page = chunks.filter(([chunk]) => !chunk.startsWith('worker:'))
+  const onlyBlank = ([, modules]) =>
+    modules
+      .map((id) => id.replaceAll('\\', '/'))
+      .every((id) => !engineModule.test(id) || blankModule.test(id))
+  const blank = page.filter(onlyBlank).length
+  const entry = page.length - blank
+  if (entry > 1 || blank > 1)
     errors.push(
-      `stylepick's engine is in ${chunks.length} chunks: ${chunks.map(([c]) => c).join(', ')}`,
+      `stylepick's engine is in ${entry} chunks besides Start blank (${blank}): ${page.map(([c]) => c).join(', ')}`,
     )
   return { errors, sizes }
 }
