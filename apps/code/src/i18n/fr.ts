@@ -40,4 +40,13 @@ export default {
   searchReplacedOnLine: 'Occurrence remplacée à la ligne {line}',
   goToLine: 'Atteindre la ligne',
   goToLineGo: 'Aller',
+  // the AI's steps as the dock shows them
+  aiInsertedLines: '{count} ligne(s) insérée(s) à la ligne {line}',
+  aiDeletedLines: '{count} ligne(s) supprimée(s) à la ligne {line}',
+  aiChangedLines: '{count} ligne(s) modifiée(s) à la ligne {line}',
+  aiTextUnchanged: 'Le texte était déjà identique',
+  aiEditRejected: 'Modification du texte refusée',
+  aiReadLines: 'Lignes {from}–{to} lues',
+  aiReadPastEnd: 'Lecture au-delà de la fin',
+  aiRenderedPreview: 'Aperçu généré',
 } satisfies CodeStrings

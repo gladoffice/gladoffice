@@ -177,6 +177,34 @@ describe('Docs shared agent surface', () => {
     expect(f.text(0)).toBe('AI change.')
   })
 
+  // the dock shows step summaries as given: paragraphs and headings, never block indexes
+  it('step summaries count paragraphs and name the heading they are under', async () => {
+    const { setModuleLang } = await import('@gladoffice/docs-core/i18n/locale')
+    setModuleLang('en')
+    const f = fixture()
+    f.editor.commands.setContent({
+      type: 'doc',
+      content: [
+        { type: 'docHeading', attrs: { level: 1 }, content: [{ type: 'text', text: 'Results' }] },
+        paragraph('First finding.'),
+        paragraph('Second finding.'),
+      ],
+    })
+    await f.inspect()
+    await f.begin()
+    const read = value(await f.call('read_blocks', { startBlockIndex: 1, endBlockIndex: 2 }))
+    expect(read.summary).toBe('Read 2 paragraph(s) under “Results”')
+    const replaced = value(
+      await f.call('replace_blocks', {
+        startBlockIndex: 1,
+        endBlockIndex: 2,
+        html: '<p>One finding.</p>',
+      }),
+    )
+    expect(replaced.summary).toBe('Replaced 2 paragraph(s) under “Results”')
+    expect(replaced.summary).not.toMatch(/\d+-\d+|block/)
+  })
+
   it('invalid operations reject atomically and unsupported hosted tools cannot run', async () => {
     const f = fixture()
     await f.begin()

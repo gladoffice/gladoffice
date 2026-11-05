@@ -38,4 +38,13 @@ export default {
   searchReplacedOnLine: 'تم استبدال التطابق في السطر {line}',
   goToLine: 'انتقال إلى سطر',
   goToLineGo: 'انتقال',
+  // the AI's steps as the dock shows them
+  aiInsertedLines: 'تم إدراج {count} سطر عند السطر {line}',
+  aiDeletedLines: 'تم حذف {count} سطر عند السطر {line}',
+  aiChangedLines: 'تم تغيير {count} سطر عند السطر {line}',
+  aiTextUnchanged: 'كان النص بهذه الصيغة بالفعل',
+  aiEditRejected: 'تم رفض تعديل النص',
+  aiReadLines: 'قراءة الأسطر {from}–{to}',
+  aiReadPastEnd: 'القراءة تجاوزت نهاية الملف',
+  aiRenderedPreview: 'تم عرض المعاينة',
 } satisfies CodeStrings

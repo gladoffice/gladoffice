@@ -39,4 +39,13 @@ export default {
   searchReplacedOnLine: '{line}行目の一致を置換しました',
   goToLine: '指定行へ移動',
   goToLineGo: '移動',
+  // the AI's steps as the dock shows them
+  aiInsertedLines: '{line}行目に{count}行を挿入',
+  aiDeletedLines: '{line}行目の{count}行を削除',
+  aiChangedLines: '{line}行目の{count}行を変更',
+  aiTextUnchanged: 'テキストはすでにその内容でした',
+  aiEditRejected: 'テキストの編集は拒否されました',
+  aiReadLines: '{from}–{to}行目を読み取り',
+  aiReadPastEnd: '末尾を超えて読み取り',
+  aiRenderedPreview: 'プレビューをレンダリング',
 } satisfies CodeStrings

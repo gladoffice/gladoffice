@@ -8,6 +8,8 @@ import {
   createAgentSurface,
   type HostedAgentSurface,
 } from '@gladoffice/platform/agent-surface'
+import type { Params } from '@gladoffice/i18n'
+import { en, translate, type CodeKey } from '../strings'
 import { applyTextOps, type TextFile } from './text-ops'
 import { textTools } from './tools'
 
@@ -69,6 +71,31 @@ interface TextAgentOptions {
   file: () => { name: string; encoding: string; bom: boolean }
   /** The preview pane's frame or SVG picture; null while hidden, undefined for a file type without one. */
   preview?: () => HTMLElement | null | undefined
+  /** A step summary in the interface language (the dock shows it as given); English by default. */
+  say?: (key: CodeKey, params?: Params) => string
+}
+
+/** What one edit did, for the dock: lines inserted, deleted or changed, from which line. */
+function editSummary(
+  say: (key: CodeKey, params?: Params) => string,
+  before: readonly string[],
+  after: readonly string[],
+): string {
+  let head = 0
+  while (head < before.length && head < after.length && before[head] === after[head]) head++
+  let tail = 0
+  while (
+    tail < before.length - head &&
+    tail < after.length - head &&
+    before[before.length - 1 - tail] === after[after.length - 1 - tail]
+  )
+    tail++
+  const removed = before.length - head - tail
+  const added = after.length - head - tail
+  const line = head + 1
+  if (!removed) return say('aiInsertedLines', { count: added, line })
+  if (!added) return say('aiDeletedLines', { count: removed, line })
+  return say('aiChangedLines', { count: Math.max(added, removed), line })
 }
 
 /** One run's history events: how many, and the document and history depth after the last. */
@@ -84,6 +111,7 @@ export function createTextAgentSurface(
   options: TextAgentOptions,
 ): HostedAgentSurface<TextSelection> {
   const runs = new Map<string, RunEdits>()
+  const say = options.say ?? ((key: CodeKey, params?: Params) => translate(en, key, params))
 
   const view = (): EditorView => {
     const live = options.view()
@@ -146,7 +174,7 @@ export function createTextAgentSurface(
       return {
         output: JSON.stringify({ applied: false, failure: result.failure }),
         isError: true,
-        summary: 'Text edit rejected',
+        summary: say('aiEditRejected'),
       }
     const next = result.file
     const lines = [...next.lines, ...(next.finalNewline && next.lines.length ? [''] : [])]
@@ -161,13 +189,12 @@ export function createTextAgentSurface(
       oldText[oldText.length - 1 - end] === newText[newText.length - 1 - end]
     )
       end++
-    const names = [...new Set(result.records.map((r) => r.op))].join(', ')
-    const summary = `Text edit (${names})`
     if (start === oldText.length - end && start === newText.length - end)
       return {
         output: JSON.stringify({ applied: true, changed: false, lines: before.lines.length }),
-        summary,
+        summary: say('aiTextUnchanged'),
       }
+    const summary = editSummary(say, before.lines, next.lines)
     const changes = ChangeSet.of(
       {
         from: start,
@@ -241,7 +268,7 @@ export function createTextAgentSurface(
     },
     execute(call, run) {
       if (call.name === TEXT_RENDER.tool.name)
-        return renderPreview(options.preview?.() ?? null, call.input)
+        return renderPreview(options.preview?.() ?? null, call.input, say('aiRenderedPreview'))
       const live = view()
       if (call.name === 'text_read') {
         const from = Math.max(1, Math.floor(Number(call.input.from ?? 1)) || 1)
@@ -254,7 +281,7 @@ export function createTextAgentSurface(
           return {
             output: `line ${from} is past the end (the file has ${lineCount(doc)} lines)`,
             isError: true,
-            summary: 'Read past the end',
+            summary: say('aiReadPastEnd'),
           }
         const { out, last, total } = numbered(doc, from, count, READ_LIMITS.chars)
         return {
@@ -263,7 +290,7 @@ export function createTextAgentSurface(
             ...out,
             ...(last < total ? [`next: text_read {"from": ${last + 1}}`] : []),
           ].join('\n'),
-          summary: `Read lines ${from}-${last}`,
+          summary: say('aiReadLines', { from, to: last }),
         }
       }
       return apply(live, call.input.ops, run.id)

@@ -56,7 +56,7 @@ describe('no-op command summary', () => {
     ])
     expect(outcome.ok, outcome.error).toBe(true)
     expect(outcome.results[0]).toMatchObject({ matched: 2, changed: 0, skippedProtected: 0 })
-    expect(outcome.summary).toContain('2 matching block(s) were left unchanged')
+    expect(outcome.summary).toContain('2 matching paragraph(s) were left unchanged')
     expect(outcome.summary).not.toContain('No matching')
   })
 
@@ -84,7 +84,7 @@ describe('no-op command summary', () => {
     expect(outcome.results[0]).toMatchObject({ matched: 2, changed: 0 })
     // findReplace counts struck-through hits, not blocks, and leaves them out of `matched`
     expect(outcome.results[1]).toMatchObject({ matched: 0, changed: 0, skippedDeleted: 3 })
-    expect(outcome.summary).toContain('2 matching block(s) were left unchanged')
+    expect(outcome.summary).toContain('2 matching paragraph(s) were left unchanged')
     expect(outcome.summary).not.toContain('No matching')
   })
 })

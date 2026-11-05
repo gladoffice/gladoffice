@@ -40,4 +40,13 @@ export default {
   searchReplacedOnLine: 'Treffer in Zeile {line} ersetzt',
   goToLine: 'Gehe zu Zeile',
   goToLineGo: 'Los',
+  // the AI's steps as the dock shows them
+  aiInsertedLines: 'Zeilen eingefügt: {count} (ab Zeile {line})',
+  aiDeletedLines: 'Zeilen gelöscht: {count} (ab Zeile {line})',
+  aiChangedLines: 'Zeilen geändert: {count} (ab Zeile {line})',
+  aiTextUnchanged: 'Der Text war bereits so',
+  aiEditRejected: 'Textänderung abgelehnt',
+  aiReadLines: 'Zeilen {from}–{to} gelesen',
+  aiReadPastEnd: 'Über das Dateiende hinaus gelesen',
+  aiRenderedPreview: 'Vorschau gerendert',
 } satisfies CodeStrings

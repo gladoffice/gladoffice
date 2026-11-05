@@ -39,4 +39,13 @@ export default {
   searchReplacedOnLine: '{line}번째 줄의 일치 항목을 바꿨습니다',
   goToLine: '줄로 이동',
   goToLineGo: '이동',
+  // the AI's steps as the dock shows them
+  aiInsertedLines: '{line}번째 줄에 {count}줄을 삽입했습니다',
+  aiDeletedLines: '{line}번째 줄에서 {count}줄을 삭제했습니다',
+  aiChangedLines: '{line}번째 줄에서 {count}줄을 변경했습니다',
+  aiTextUnchanged: '텍스트가 이미 그 내용이었습니다',
+  aiEditRejected: '텍스트 편집이 거부되었습니다',
+  aiReadLines: '{from}–{to}번째 줄을 읽었습니다',
+  aiReadPastEnd: '끝을 넘어 읽었습니다',
+  aiRenderedPreview: '미리보기를 렌더링했습니다',
 } satisfies CodeStrings

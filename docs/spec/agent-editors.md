@@ -219,7 +219,10 @@ a host: prompt, tools, bounded context, selection, tool execution and run undo.
 - `text_apply {ops}` validates the whole batch with the shared `applyTextOps`, then
   installs one CodeMirror transaction (common prefix and suffix trimmed) isolated in
   the editor history, so Ctrl/Cmd+Z undoes it too. Encoding, BOM and line endings
-  stay with the mount's save path.
+  stay with the mount's save path. Its step summary, which the dock shows as given, is
+  in the interface language and says what changed where ("Inserted 3 lines at line 12",
+  "Deleted …", "Changed …"), as are the read and render summaries (`text step summaries
+  say which lines changed, in the interface language`).
 - Run undo: CodeMirror joins history events only by time, so each `text_apply` is
   one isolated history event and a run is that run's events. "Undo run" undoes them
   with the editor's own undo while the document and history still end with them;

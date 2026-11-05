@@ -39,4 +39,13 @@ export default {
   searchReplacedOnLine: 'Padanan pada baris {line} diganti',
   goToLine: 'Pergi ke baris',
   goToLineGo: 'Pergi',
+  // the AI's steps as the dock shows them
+  aiInsertedLines: '{count} baris disisipkan pada baris {line}',
+  aiDeletedLines: '{count} baris dipadam pada baris {line}',
+  aiChangedLines: '{count} baris diubah pada baris {line}',
+  aiTextUnchanged: 'Teks sudah seperti itu',
+  aiEditRejected: 'Pengeditan teks ditolak',
+  aiReadLines: 'Baris {from}–{to} dibaca',
+  aiReadPastEnd: 'Bacaan melepasi hujung fail',
+  aiRenderedPreview: 'Pratonton dirender',
 } satisfies CodeStrings

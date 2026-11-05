@@ -40,4 +40,13 @@ export default {
   searchReplacedOnLine: 'Corrispondenza sostituita alla riga {line}',
   goToLine: 'Vai alla riga',
   goToLineGo: 'Vai',
+  // the AI's steps as the dock shows them
+  aiInsertedLines: '{count} riga/righe inserita/e alla riga {line}',
+  aiDeletedLines: '{count} riga/righe eliminata/e alla riga {line}',
+  aiChangedLines: '{count} riga/righe modificata/e alla riga {line}',
+  aiTextUnchanged: 'Il testo era già così',
+  aiEditRejected: 'Modifica del testo rifiutata',
+  aiReadLines: 'Righe {from}–{to} lette',
+  aiReadPastEnd: 'Lettura oltre la fine',
+  aiRenderedPreview: 'Anteprima renderizzata',
 } satisfies CodeStrings

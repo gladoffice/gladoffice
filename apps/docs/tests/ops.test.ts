@@ -492,7 +492,7 @@ describe('protected blocks', () => {
     expect(outcome.ok).toBe(true)
     expect(outcome.results[0]).toMatchObject({ matched: 1, changed: 0, skippedProtected: 1 })
     expect(JSON.stringify(editor.getJSON())).toBe(before)
-    expect(outcome.summary).toContain('protected block')
+    expect(outcome.summary).toContain('protected item')
   })
 
   it('deleteBlocks does delete docProtected', () => {

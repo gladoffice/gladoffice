@@ -38,4 +38,13 @@ export default {
   searchReplacedOnLine: 'Đã thay kết quả ở dòng {line}',
   goToLine: 'Đến dòng',
   goToLineGo: 'Đến',
+  // the AI's steps as the dock shows them
+  aiInsertedLines: 'Đã chèn {count} dòng tại dòng {line}',
+  aiDeletedLines: 'Đã xóa {count} dòng tại dòng {line}',
+  aiChangedLines: 'Đã thay đổi {count} dòng tại dòng {line}',
+  aiTextUnchanged: 'Văn bản đã như vậy rồi',
+  aiEditRejected: 'Chỉnh sửa văn bản bị từ chối',
+  aiReadLines: 'Đã đọc dòng {from}–{to}',
+  aiReadPastEnd: 'Đọc vượt quá phần cuối',
+  aiRenderedPreview: 'Đã kết xuất bản xem trước',
 } satisfies CodeStrings

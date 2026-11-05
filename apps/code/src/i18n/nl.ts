@@ -40,4 +40,13 @@ export default {
   searchReplacedOnLine: 'Overeenkomst op regel {line} vervangen',
   goToLine: 'Ga naar regel',
   goToLineGo: 'Ga',
+  // the AI's steps as the dock shows them
+  aiInsertedLines: '{count} regel(s) ingevoegd op regel {line}',
+  aiDeletedLines: '{count} regel(s) verwijderd op regel {line}',
+  aiChangedLines: '{count} regel(s) gewijzigd op regel {line}',
+  aiTextUnchanged: 'De tekst was al zo',
+  aiEditRejected: 'Tekstwijziging geweigerd',
+  aiReadLines: 'Regels {from}–{to} gelezen',
+  aiReadPastEnd: 'Voorbij het einde gelezen',
+  aiRenderedPreview: 'Voorbeeld weergegeven',
 } satisfies CodeStrings

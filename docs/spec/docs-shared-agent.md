@@ -141,6 +141,11 @@ never refused this way.
 
 - `an edit by block index after the user changed the blocks is refused until the model reads again`
 
+Step summaries (the dock shows them as given) are in the interface language and never
+show block indexes: they count paragraphs and name the heading the range sits under
+("Replaced 2 paragraphs under “Results”"; `step summaries count paragraphs and name the
+heading they are under`). The tool output for the model keeps the indexes.
+
 Block indexes are tool vocabulary: the prompt tells the model never to write them to
 the user ("block 126") and to name a place by its heading or a short quote instead
 (`the Docs prompt keeps block numbers out of replies to the user`).

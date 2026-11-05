@@ -302,7 +302,7 @@ export const AGENT_TOOLS: AgentToolDef[] = [
   {
     name: 'reply_comment',
     description:
-      'Add a reply to a comment thread: before making a requested change (summarize the change; a reply needs the comment\'s anchor, which rewriting the anchored text removes), or to answer/ask back when the comment is a question or is ambiguous.',
+      "Add a reply to a comment thread: before making a requested change (summarize the change; a reply needs the comment's anchor, which rewriting the anchored text removes), or to answer/ask back when the comment is a question or is ambiguous.",
     inputSchema: {
       type: 'object',
       properties: {
@@ -722,6 +722,26 @@ const INDEX_WRITE_SUMMARIES: Record<string, () => string> = {
   insert_footnote: () => t('aiSumInsertFootnote'),
   insert_endnote: () => t('aiSumInsertEndnote'),
   add_comment: () => t('aiSumAddComment'),
+}
+
+/**
+ * A step's summary for the user (the dock shows it as given): how many paragraphs, and the
+ * heading they sit under, never block indexes.
+ */
+function placeSummary(
+  doc: ProseMirrorNode,
+  index: number,
+  count: number,
+  key: 'aiSumReadParagraphs' | 'aiSumInsertedParagraphs' | 'aiSumReplacedParagraphs',
+): string {
+  let heading = ''
+  for (let i = Math.min(index, doc.childCount - 1); i >= 0 && !heading; i--) {
+    const node = doc.child(i)
+    if (node.type.name === 'docHeading') heading = node.textContent.trim()
+  }
+  if (!heading) return t(key, { count })
+  const short = heading.length > 40 ? `${heading.slice(0, 39)}…` : heading
+  return t(`${key}Under` as const, { count, heading: short })
 }
 
 /** set_page_setup only addresses the document by index through blockIndex; section / all-sections stay valid */
@@ -1256,7 +1276,12 @@ function executeSyncTool(
       return {
         output: slice ? slice + note : empty,
         mutated: false,
-        summary: t('aiSumReadBlocksRange', { start: range.start, end: range.end }),
+        summary: placeSummary(
+          editor.state.doc,
+          range.start,
+          range.end - range.start + 1,
+          'aiSumReadParagraphs',
+        ),
       }
     }
 
@@ -1285,7 +1310,7 @@ function executeSyncTool(
         return {
           output: `Inserted ${nodes.length} block(s) (the document was empty). Block indexes have changed; use get_document_context if needed.`,
           mutated: true,
-          summary: t('aiSumInsertedBlocks', { count: nodes.length }),
+          summary: t('aiSumInsertedParagraphs', { count: nodes.length }),
         }
       }
       const cursorScope = call.input.afterBlockIndex === undefined
@@ -1298,7 +1323,12 @@ function executeSyncTool(
       return {
         output: `Inserted ${nodes.length} block(s) after block ${after}. Subsequent block indexes have shifted; use get_document_context if needed.`,
         mutated: true,
-        summary: t('aiSumInsertedBlocks', { count: nodes.length }),
+        summary: placeSummary(
+          editor.state.doc,
+          Math.max(after, 0),
+          nodes.length,
+          'aiSumInsertedParagraphs',
+        ),
       }
     }
 
@@ -1316,11 +1346,18 @@ function executeSyncTool(
       }
       if (nodes.length === 0)
         return fail(t('aiSumReplaceContent'), 'html did not parse into any content blocks')
+      // named before the edit: the heading the replaced range starts with, or sits under
+      const summary = placeSummary(
+        editor.state.doc,
+        range.start,
+        range.end - range.start + 1,
+        'aiSumReplacedParagraphs',
+      )
       replaceBlockRange(editor, range.start, range.end, nodes, track)
       return {
         output: `Replaced blocks ${range.start}-${range.end} with ${nodes.length} block(s); the new blocks kept the replaced blocks' formatting. Block indexes have changed; use get_document_context if needed.`,
         mutated: true,
-        summary: t('aiSumReplacedBlocks', { start: range.start, end: range.end }),
+        summary,
       }
     }
 
@@ -1525,7 +1562,7 @@ function executeSyncTool(
       return {
         output: `Updated the data of chart "${next.title ?? ''}" (changes are written back to the chart on save).`,
         mutated: true,
-        summary: t('aiSumEditedChart', { index: idx }),
+        summary: t('aiSumEditedChartData'),
       }
     }
 

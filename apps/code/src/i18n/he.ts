@@ -38,4 +38,13 @@ export default {
   searchReplacedOnLine: 'ההתאמה בשורה {line} הוחלפה',
   goToLine: 'מעבר לשורה',
   goToLineGo: 'מעבר',
+  // the AI's steps as the dock shows them
+  aiInsertedLines: 'נוספו {count} שורות בשורה {line}',
+  aiDeletedLines: 'נמחקו {count} שורות בשורה {line}',
+  aiChangedLines: 'שונו {count} שורות בשורה {line}',
+  aiTextUnchanged: 'הטקסט כבר היה כך',
+  aiEditRejected: 'עריכת הטקסט נדחתה',
+  aiReadLines: 'נקראו השורות {from}–{to}',
+  aiReadPastEnd: 'הקריאה חרגה מסוף הקובץ',
+  aiRenderedPreview: 'נוצרה תצוגה מקדימה',
 } satisfies CodeStrings

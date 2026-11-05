@@ -23,6 +23,8 @@ export const TEXT_RENDER = renderTool(
 export async function renderPreview(
   preview: HTMLElement | null,
   input: Record<string, unknown>,
+  /** the step's summary in the interface language */
+  summary = 'Rendered the preview',
 ): Promise<ToolExecution> {
   const scale = renderScale(input)
   if (!preview)
@@ -45,7 +47,7 @@ export async function renderPreview(
     context.drawImage(preview, 0, 0, canvas.width, canvas.height)
     return {
       output: `Rendered the SVG preview (${width}×${height}) at ${canvas.width}×${canvas.height}.`,
-      summary: 'Rendered the preview',
+      summary,
       images: [await canvasImage(canvas)],
     }
   }
@@ -77,7 +79,7 @@ export async function renderPreview(
   const canvas = await svgCanvas(svg, width, height, ratio)
   return {
     output: `Rendered the preview in view (${width}×${height} CSS px, scrolled ${Math.round(top)} of ${total}) at ${canvas.width}×${canvas.height}.`,
-    summary: 'Rendered the preview',
+    summary,
     images: [await canvasImage(canvas)],
   }
 }

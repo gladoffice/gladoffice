@@ -39,4 +39,13 @@ export default {
   searchReplacedOnLine: 'แทนที่รายการที่ตรงกันในบรรทัด {line} แล้ว',
   goToLine: 'ไปที่บรรทัด',
   goToLineGo: 'ไป',
+  // the AI's steps as the dock shows them
+  aiInsertedLines: 'แทรก {count} บรรทัดที่บรรทัด {line}',
+  aiDeletedLines: 'ลบ {count} บรรทัดที่บรรทัด {line}',
+  aiChangedLines: 'เปลี่ยน {count} บรรทัดที่บรรทัด {line}',
+  aiTextUnchanged: 'ข้อความเป็นแบบนั้นอยู่แล้ว',
+  aiEditRejected: 'การแก้ไขข้อความถูกปฏิเสธ',
+  aiReadLines: 'อ่านบรรทัด {from}–{to}',
+  aiReadPastEnd: 'อ่านเกินท้ายไฟล์',
+  aiRenderedPreview: 'เรนเดอร์ตัวอย่างแล้ว',
 } satisfies CodeStrings

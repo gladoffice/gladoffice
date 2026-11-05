@@ -41,6 +41,15 @@ export const en = {
   searchReplacedOnLine: 'Replaced the match on line {line}',
   goToLine: 'Go to line',
   goToLineGo: 'Go',
+  // the AI's steps as the dock shows them
+  aiInsertedLines: 'Inserted {count} line(s) at line {line}',
+  aiDeletedLines: 'Deleted {count} line(s) at line {line}',
+  aiChangedLines: 'Changed {count} line(s) at line {line}',
+  aiTextUnchanged: 'The text was already like that',
+  aiEditRejected: 'Text edit rejected',
+  aiReadLines: 'Read lines {from}–{to}',
+  aiReadPastEnd: 'Read past the end',
+  aiRenderedPreview: 'Rendered the preview',
 }
 export type CodeKey = keyof typeof en
 export type CodeStrings = Record<CodeKey, string>

@@ -40,4 +40,13 @@ export default {
   searchReplacedOnLine: 'Заменено совпадение в строке {line}',
   goToLine: 'Перейти к строке',
   goToLineGo: 'Перейти',
+  // the AI's steps as the dock shows them
+  aiInsertedLines: 'Вставлено строк: {count} (со строки {line})',
+  aiDeletedLines: 'Удалено строк: {count} (со строки {line})',
+  aiChangedLines: 'Изменено строк: {count} (со строки {line})',
+  aiTextUnchanged: 'Текст уже был таким',
+  aiEditRejected: 'Правка текста отклонена',
+  aiReadLines: 'Прочитаны строки {from}–{to}',
+  aiReadPastEnd: 'Чтение за пределами конца файла',
+  aiRenderedPreview: 'Предпросмотр отрисован',
 } satisfies CodeStrings

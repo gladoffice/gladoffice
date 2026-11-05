@@ -38,4 +38,13 @@ export default {
   searchReplacedOnLine: '已替换第{line}行的匹配项',
   goToLine: '转到行',
   goToLineGo: '转到',
+  // the AI's steps as the dock shows them
+  aiInsertedLines: '在第{line}行插入{count}行',
+  aiDeletedLines: '在第{line}行删除{count}行',
+  aiChangedLines: '在第{line}行修改{count}行',
+  aiTextUnchanged: '文本本来就是这样',
+  aiEditRejected: '文本编辑被拒绝',
+  aiReadLines: '读取第{from}–{to}行',
+  aiReadPastEnd: '读取超出末尾',
+  aiRenderedPreview: '已渲染预览',
 } satisfies CodeStrings

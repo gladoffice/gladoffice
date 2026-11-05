@@ -40,4 +40,13 @@ export default {
   searchReplacedOnLine: 'Nahrazena shoda na řádku {line}',
   goToLine: 'Přejít na řádek',
   goToLineGo: 'Přejít',
+  // the AI's steps as the dock shows them
+  aiInsertedLines: 'Vloženo řádků: {count} na řádku {line}',
+  aiDeletedLines: 'Smazáno řádků: {count} na řádku {line}',
+  aiChangedLines: 'Změněno řádků: {count} na řádku {line}',
+  aiTextUnchanged: 'Text už takto vypadal',
+  aiEditRejected: 'Úprava textu odmítnuta',
+  aiReadLines: 'Přečteny řádky {from}–{to}',
+  aiReadPastEnd: 'Čtení za koncem souboru',
+  aiRenderedPreview: 'Náhled vykreslen',
 } satisfies CodeStrings

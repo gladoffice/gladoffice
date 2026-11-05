@@ -128,6 +128,8 @@ export async function mountEditor(
     agent = createTextAgentSurface({
       view: () => view,
       file: () => ({ name, encoding: decoded.encoding, bom: decoded.bom }),
+      // step summaries follow the interface language
+      say: (key, params) => translate(props.strings, key, params),
       // the preview pane of a file type that has one (docs/spec/agent-editors.md, Render)
       preview: () =>
         previewKindFor(name) === null

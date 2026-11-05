@@ -103,6 +103,24 @@ describe('Code & Text agent surface', () => {
     expect(view.state.doc.toString()).toBe('# Title\n\nold text\n')
   })
 
+  // the dock shows step summaries as given: what changed and where, not op names
+  it('text step summaries say which lines changed, in the interface language', async () => {
+    const { handle, run } = await open(file('a.txt', utf8('one\ntwo\nthree\n')))
+    const [inserted, deleted, changed] = await run('summaries', [
+      { name: 'text_apply', input: { ops: [{ op: 'insert', line: 2, text: 'a\nb\nc' }] } },
+      { name: 'text_apply', input: { ops: [{ op: 'replaceLines', from: 6, to: 6, text: '' }] } },
+      { name: 'text_apply', input: { ops: [{ op: 'replaceText', find: 'one', replace: 'ONE' }] } },
+    ])
+    expect(inserted!.summary).toBe('Inserted 3 line(s) at line 2')
+    expect(deleted!.summary).toBe('Deleted 1 line(s) at line 6')
+    expect(changed!.summary).toBe('Changed 1 line(s) at line 1')
+    handle.setLang?.('zh')
+    await vi.waitFor(async () => {
+      const [read] = await run('read-zh', [{ name: 'text_read', input: {} }])
+      expect(read!.summary).not.toBe('Read lines 1–5')
+    })
+  })
+
   it('text surface marks deleting a long run of lines for the dock to confirm', async () => {
     const lines = Array.from({ length: 80 }, (_, i) => `line ${i + 1}`)
     const { view, agent, value } = await open(file('long.txt', utf8(`${lines.join('\n')}\n`)))

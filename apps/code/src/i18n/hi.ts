@@ -40,4 +40,13 @@ export default {
   searchReplacedOnLine: 'पंक्ति {line} का मिलान बदला गया',
   goToLine: 'पंक्ति पर जाएँ',
   goToLineGo: 'जाएँ',
+  // the AI's steps as the dock shows them
+  aiInsertedLines: 'पंक्ति {line} पर {count} पंक्ति सम्मिलित की गईं',
+  aiDeletedLines: 'पंक्ति {line} पर {count} पंक्ति हटाई गईं',
+  aiChangedLines: 'पंक्ति {line} पर {count} पंक्ति बदली गईं',
+  aiTextUnchanged: 'पाठ पहले से ऐसा ही था',
+  aiEditRejected: 'पाठ संपादन अस्वीकृत',
+  aiReadLines: 'पंक्तियाँ {from}–{to} पढ़ी गईं',
+  aiReadPastEnd: 'फ़ाइल के अंत से आगे पढ़ा गया',
+  aiRenderedPreview: 'पूर्वावलोकन रेंडर किया गया',
 } satisfies CodeStrings

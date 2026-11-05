@@ -40,4 +40,13 @@ export default {
   searchReplacedOnLine: 'Zamieniono dopasowanie w wierszu {line}',
   goToLine: 'Przejdź do wiersza',
   goToLineGo: 'Przejdź',
+  // the AI's steps as the dock shows them
+  aiInsertedLines: 'Wstawiono wierszy: {count} (od wiersza {line})',
+  aiDeletedLines: 'Usunięto wierszy: {count} (od wiersza {line})',
+  aiChangedLines: 'Zmieniono wierszy: {count} (od wiersza {line})',
+  aiTextUnchanged: 'Tekst już tak wyglądał',
+  aiEditRejected: 'Edycja tekstu odrzucona',
+  aiReadLines: 'Odczytano wiersze {from}–{to}',
+  aiReadPastEnd: 'Odczyt poza końcem pliku',
+  aiRenderedPreview: 'Wyrenderowano podgląd',
 } satisfies CodeStrings
