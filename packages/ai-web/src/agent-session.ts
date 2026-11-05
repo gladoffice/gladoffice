@@ -33,9 +33,12 @@ import {
 } from './agent-transport'
 import type { ProviderProblem } from './provider-problems'
 import type { ProviderErrorKind } from './client'
+import { agentStyleLine, createDocumentReview, type AgentStyleChoice } from './agent-review'
+import { withRunBudget } from './run-budget'
 import {
   getAgentAccess,
   getConfiguration,
+  modelReadsPictures,
   onAgentAccessChange,
   type AgentAccess,
   type AgentAccessChangeReason,
@@ -59,6 +62,13 @@ export interface AgentSessionSendInput {
   continues?: boolean
   /** Retry of the failed run before it: its words and failure note leave the transcript. */
   retries?: boolean
+  /**
+   * The style chosen in a visual editor's dock: the model-facing text names it
+   * (docs/spec/ai.md, Style and self-review in the dock).
+   */
+  style?: AgentStyleChoice
+  /** Review before finishing, where the editor has `design_check` and `render`. */
+  review?: boolean
 }
 /** One run that changed the document: its change summaries, undone as one group. */
 export interface AgentRunRecord {
@@ -700,7 +710,57 @@ export function createAgentSession(options: AgentSessionOptions): AgentSession {
                 const syncMessages = () => {
                   state.messages = Object.freeze([...loop.messages].map(publicMessage))
                 }
-                const loop = new AgentLoop({
+                const runSkill = (() => {
+                  const editorTools = context.manifest.tools.map((tool) => tool.name)
+                  const skills: AgentSkill[] = [
+                    skill,
+                    ...(run.workspace
+                      ? [
+                          run.workspace.skill(
+                            () => current(run),
+                            [...editorTools, 'read_attachment'],
+                            progressed,
+                            confirm,
+                          ),
+                        ]
+                      : []),
+                    ...(attachments.length
+                      ? [createAttachmentSkill(attachments, attachmentCapture, () => current(run))]
+                      : []),
+                  ]
+                  return skills.length > 1
+                    ? composeSkills(context.manifest.domain, '', skills)
+                    : skill
+                })()
+                // Review before finishing: only where the editor can check and draw its result
+                const ownTools = new Set(context.manifest.tools.map((tool) => tool.name))
+                const review =
+                  frozen.review && ownTools.has('design_check') && ownTools.has('render')
+                    ? createDocumentReview({
+                        execute: (call, signal) => runSkill.executeTool(call, signal),
+                        pictures: await getConfiguration().then(
+                          (configuration) =>
+                            !configuration || modelReadsPictures(configuration) !== false,
+                          () => true,
+                        ),
+                        overBudget: (): boolean => {
+                          const messages: AgentMessage[] = [...loop.messages]
+                          return withRunBudget(messages) !== messages
+                        },
+                        onStep: (call, execution) => {
+                          if (!current(run)) return
+                          state.tools = execution
+                            ? state.tools.map((row) =>
+                                row.call.id === call.id
+                                  ? { call: clone(call), execution: clone(execution) }
+                                  : row,
+                              )
+                            : [...state.tools, { call: clone(call) }]
+                          notify()
+                        },
+                      })
+                    : undefined
+                const loop: AgentLoop = new AgentLoop({
                   compaction: { maxMessages: COMPACT_MESSAGES },
                   maxHistory: MAX_HISTORY_MESSAGES,
                   transport: createAgentTransport({
@@ -708,32 +768,8 @@ export function createAgentSession(options: AgentSessionOptions): AgentSession {
                     domain: context.manifest.domain,
                     ...(options.fetch ? { fetch: options.fetch } : {}),
                   }),
-                  skill: (() => {
-                    const editorTools = context.manifest.tools.map((tool) => tool.name)
-                    const skills: AgentSkill[] = [
-                      skill,
-                      ...(run.workspace
-                        ? [
-                            run.workspace.skill(
-                              () => current(run),
-                              [...editorTools, 'read_attachment'],
-                              progressed,
-                              confirm,
-                            ),
-                          ]
-                        : []),
-                      ...(attachments.length
-                        ? [
-                            createAttachmentSkill(attachments, attachmentCapture, () =>
-                              current(run),
-                            ),
-                          ]
-                        : []),
-                    ]
-                    return skills.length > 1
-                      ? composeSkills(context.manifest.domain, '', skills)
-                      : skill
-                  })(),
+                  skill: runSkill,
+                  ...(review ? { review } : {}),
                   // the reply follows the user's latest message, then their standing instructions
                   systemSuffix: () =>
                     REPLY_LANGUAGE_DIRECTIVE +
@@ -799,7 +835,9 @@ export function createAgentSession(options: AgentSessionOptions): AgentSession {
                 // the acceptance notification, before loop.run has begun.
                 if (current(run)) {
                   loop.run(
-                    frozen.text,
+                    frozen.style
+                      ? `${frozen.text}\n\n${agentStyleLine(frozen.style)}`
+                      : frozen.text,
                     // Already a private copy: `frozen` cloned the input at Send.
                     attachments.flatMap((attachment) =>
                       attachment.image ? [attachment.image] : [],

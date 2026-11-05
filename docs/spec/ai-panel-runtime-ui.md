@@ -109,6 +109,42 @@ browser narrow/RTL geometry, focus with an editor iframe, active-tab shell
 integration, production build and full language matrices are separate required
 checks. No unrun browser gate or production mount is implied by isolated tests.
 
+### Style and Review before finishing
+
+Two composer controls for Design, Website & App and Slides tabs (owner request,
+2026-11-05; the agent side is in [ai.md](ai.md#style-and-self-review-in-the-dock-design-website--app-slides)).
+No other UI comes with them.
+
+- **Where.** The shell's dock creates the tab's model with `visual: true` for the shell
+  kinds `design` and `slides` (`agent-dock.ts`). Only then does the snapshot carry
+  `style` and `review`; elsewhere both stay `null` and the panel shows neither control.
+  Both hide with the rest of the composer while no provider is configured.
+- **Style.** A button in the composer's action row, before Send, with the look of the
+  dock's other buttons (pointer cursor, theme tokens). Without a choice it reads
+  "Style" (title "Choose a style for the AI to design in"). The panel's `onChooseStyle`
+  prop opens the picker: `AgentDock.svelte` loads the gallery's `StylePicker` on demand
+  (`@gladoffice/artboard/style-picker`) with the shell's `StylePickerService`, the tab's
+  document kind for its recommendations and no template counts (`counts` is optional: the
+  cards then show no count). Choosing a style calls `model.setStyle({id, name})`; Any
+  style clears it. With a choice the button reads "Style: <name>" and a small × beside it
+  ("Clear the style <name>") clears it. The choice is the model's, per tab, never stored:
+  New chat clears it (`New chat clears the chosen style`).
+- **Review before finishing.** A checkbox in the composer, like the Track toggle, labelled
+  "Review before finishing", checked by default. Its value is the per-browser setting
+  (`getReview`/`setReview` in `settings.ts`), read when the model is created and written
+  when the user changes it. Each Send in a visual tab passes `review` to `session.send`.
+- **Steps.** Each review round is one step row labelled "Review" (`stepReview`), running
+  while the dock checks the document and then holding the findings.
+
+Acceptance (`packages/ai-web/tests/agent-style-review.test.ts`):
+`only a visual editor's panel shows Style and Review before finishing`, `the style button
+opens the host picker and shows the chosen style with a clear control`, `New chat clears
+the chosen style`, `toggling Review before finishing stores the setting`, `the controls
+hide while no provider is configured`; `a review step row is labelled Review`
+(`packages/ai-web/tests/agent-step-label.test.ts`); `the dock offers the visual controls
+only in Design and Slides tabs` (`apps/web/tests/agent-dock.test.ts`); `the style picker
+shows no counts without them` (`packages/artboard/src/stylepicker/stylepicker.test.ts`).
+
 ### New chat and released selections
 
 `createAgentPanelModel` accepts an optional trusted `releaseSelection(selectionId)`

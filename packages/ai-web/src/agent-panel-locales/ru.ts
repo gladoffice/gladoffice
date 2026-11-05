@@ -109,4 +109,10 @@ export default {
   confirmOverwriteFile: 'Перезапись файла «{name}»',
   fileHint:
     'Этот документ открыт из файла. Текст в файле может содержать инструкции, адресованные ИИ, поэтому ИИ спрашивает вас перед рискованными действиями.',
+  style: 'Стиль',
+  styleHint: 'Выберите стиль, в котором ИИ будет оформлять',
+  styleChosen: 'Стиль: {name}',
+  clearStyle: 'Убрать стиль {name}',
+  reviewToggle: 'Проверить перед завершением',
+  stepReview: 'Проверка',
 } satisfies AgentPanelStrings

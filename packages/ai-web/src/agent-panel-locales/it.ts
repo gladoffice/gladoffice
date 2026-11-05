@@ -112,4 +112,10 @@ export default {
   confirmOverwriteFile: 'Sovrascrivi il file «{name}»',
   fileHint:
     'Questo documento è stato aperto da un file. Il testo di un file può contenere istruzioni rivolte all’AI, perciò l’AI ti chiede conferma prima di azioni rischiose.',
+  style: 'Stile',
+  styleHint: 'Scegli lo stile con cui l’AI progetta',
+  styleChosen: 'Stile: {name}',
+  clearStyle: 'Rimuovi lo stile {name}',
+  reviewToggle: 'Verifica prima di terminare',
+  stepReview: 'Verifica',
 } satisfies AgentPanelStrings

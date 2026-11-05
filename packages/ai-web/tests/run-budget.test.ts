@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
-import type { AgentMessage } from '@gladoffice/agent-core'
+import { REVIEW_PREFIX, type AgentMessage } from '@gladoffice/agent-core'
 import { RUN_BUDGET_NOTE, withRunBudget } from '../src/run-budget'
+import { LAST_ROUND } from '../src/agent-review'
 
 const turn = (names: string[], i: number): AgentMessage[] => [
   {
@@ -70,5 +71,52 @@ describe('a long run is asked to finish and ask the user', () => {
     expect(lastOutput(withRunBudget(run([['write_content'], ...fixes(3), ['write_content'], ...fixes(3)])))).toContain(
       RUN_BUDGET_NOTE,
     )
+  })
+  it('a review round restarts the count in build mode', () => {
+    const fixes = (n: number) => Array.from({ length: n }, () => [['render'], ['design_apply']]).flat()
+    const review = (turns: string[][]): AgentMessage[] => [
+      { role: 'assistant', text: 'Done.' },
+      { role: 'user', text: `${REVIEW_PREFIX}\nFindings` },
+      ...turns.flatMap((names, i) => turn(names, 100 + i)),
+    ]
+    // five look turns before and five after the round: neither stretch is over 6
+    const built = [...run([['write_design'], ...fixes(5)]), ...review(fixes(5))]
+    expect(lastOutput(withRunBudget(built))).toBe('ok')
+    expect(lastOutput(withRunBudget([...built, ...turn(['render'], 200)]))).toContain(RUN_BUDGET_NOTE)
+    // an edit run that never built: after the round the build limits apply (3 looks are fine)
+    const edited = [...run([['design_apply'], ['render']]), ...review(fixes(3))]
+    expect(lastOutput(withRunBudget(edited))).toBe('ok')
+  })
+  it('a page built with design ops counts as the first full build', () => {
+    const created = (n: number) => JSON.stringify({ applied: true, records: Array.from({ length: n }, (_, i) => ({ op: 'addElement', created: `e${i}` })) })
+    const adding = (i: number, n: number): AgentMessage[] => [
+      { role: 'assistant', text: '', toolCalls: [{ id: `a${i}`, name: 'design_apply', input: {} }] },
+      { role: 'tool', results: [{ id: `a${i}`, name: 'design_apply', output: created(n) }] },
+    ]
+    const looks = (n: number) => Array.from({ length: n }, () => [['render'], ['design_apply']]).flat()
+    // two batches of 5 new elements, then 5 look turns: built, under the build limit of 6
+    const built: AgentMessage[] = [
+      { role: 'user', text: 'make a site' },
+      ...turn(['render'], 0),
+      ...adding(1, 5),
+      ...adding(2, 5),
+      ...looks(5).flatMap((names, i) => turn(names, 10 + i)),
+    ]
+    expect(lastOutput(withRunBudget(built))).toBe('ok')
+    // small edits that add fewer than 8 elements are not a build: 3 look turns are the limit
+    const edits: AgentMessage[] = [{ role: 'user', text: 'fix it' }, ...adding(1, 2), ...looks(3).flatMap((names, i) => turn(names, 10 + i))]
+    expect(lastOutput(withRunBudget(edits))).toContain(RUN_BUDGET_NOTE)
+  })
+  it('a budget-exempt review round does not restart the count', () => {
+    const fixes = (n: number) => Array.from({ length: n }, () => [['render'], ['design_apply']]).flat()
+    const over = run([['write_design'], ...fixes(6)])
+    expect(lastOutput(withRunBudget(over))).toContain(RUN_BUDGET_NOTE)
+    const last: AgentMessage[] = [
+      ...over,
+      { role: 'assistant', text: 'Shall I continue?' },
+      { role: 'user', text: `${REVIEW_PREFIX}\n${LAST_ROUND} Findings` },
+      ...turn(['design_apply'], 300),
+    ]
+    expect(lastOutput(withRunBudget(last))).toContain(RUN_BUDGET_NOTE)
   })
 })

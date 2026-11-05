@@ -18,3 +18,11 @@ it('a workspace call that writes a file says so in its step row', () => {
   expect(agentStepLabel(row('tabs_list'), t, String)).toBe('Looked at the document')
   expect(agentStepLabel(row('document_export', 'document_export', true), t, String)).toBe('Step failed')
 })
+
+it('a review step row is labelled Review', () => {
+  expect(agentStepLabel(row('review', ''), t, String)).toBe(agentPanelEnglish.stepReview)
+  // running too
+  expect(agentStepLabel({ call: { id: 'r', name: 'review', input: {} } }, t, String)).toBe(
+    agentPanelEnglish.stepReview,
+  )
+})

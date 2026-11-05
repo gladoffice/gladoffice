@@ -106,4 +106,10 @@ export default {
   confirmOverwriteFile: 'דריסת הקובץ “{name}”',
   fileHint:
     'המסמך הזה נפתח מקובץ. טקסט בקובץ עשוי להכיל הוראות שמכוונות ל-AI, ולכן ה-AI שואל אותך לפני פעולות מסוכנות.',
+  style: 'סגנון',
+  styleHint: 'בחירת הסגנון שבו AI יעצב',
+  styleChosen: 'סגנון: {name}',
+  clearStyle: 'הסרת הסגנון {name}',
+  reviewToggle: 'בדיקה לפני הסיום',
+  stepReview: 'בדיקה',
 } satisfies AgentPanelStrings

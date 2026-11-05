@@ -107,4 +107,10 @@ export default {
   confirmOverwriteFile: 'บันทึกทับไฟล์ “{name}”',
   fileHint:
     'เอกสารนี้เปิดมาจากไฟล์ ข้อความในไฟล์อาจมีคำสั่งที่มุ่งหมายถึง AI ดังนั้น AI จึงจะถามคุณก่อนทำสิ่งที่เสี่ยง',
+  style: 'สไตล์',
+  styleHint: 'เลือกสไตล์ที่ AI ใช้ออกแบบ',
+  styleChosen: 'สไตล์: {name}',
+  clearStyle: 'ล้างสไตล์ {name}',
+  reviewToggle: 'ตรวจสอบก่อนเสร็จสิ้น',
+  stepReview: 'ตรวจสอบ',
 } satisfies AgentPanelStrings

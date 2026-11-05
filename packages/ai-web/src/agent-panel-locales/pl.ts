@@ -111,4 +111,10 @@ export default {
   confirmOverwriteFile: 'Nadpisz plik „{name}”',
   fileHint:
     'Ten dokument został otwarty z pliku. Tekst w pliku może zawierać polecenia skierowane do AI, dlatego AI pyta cię o zgodę przed ryzykownymi czynnościami.',
+  style: 'Styl',
+  styleHint: 'Wybierz styl, w którym AI ma projektować',
+  styleChosen: 'Styl: {name}',
+  clearStyle: 'Usuń styl {name}',
+  reviewToggle: 'Sprawdź przed zakończeniem',
+  stepReview: 'Sprawdzenie',
 } satisfies AgentPanelStrings

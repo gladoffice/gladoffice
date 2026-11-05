@@ -110,4 +110,10 @@ export default {
   confirmOverwriteFile: 'Tulis ganti fail “{name}”',
   fileHint:
     'Dokumen ini dibuka daripada fail. Teks dalam fail mungkin mengandungi arahan yang ditujukan kepada AI, jadi AI bertanya kepada anda sebelum tindakan berisiko.',
+  style: 'Gaya',
+  styleHint: 'Pilih gaya yang digunakan AI untuk mereka bentuk',
+  styleChosen: 'Gaya: {name}',
+  clearStyle: 'Alih keluar gaya {name}',
+  reviewToggle: 'Semak sebelum selesai',
+  stepReview: 'Semakan',
 } satisfies AgentPanelStrings

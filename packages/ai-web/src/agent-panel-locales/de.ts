@@ -114,4 +114,10 @@ export default {
   confirmOverwriteFile: 'Datei „{name}“ überschreiben',
   fileHint:
     'Dieses Dokument wurde aus einer Datei geöffnet. Text in einer Datei kann Anweisungen enthalten, die sich an die KI richten. Deshalb fragt die KI vor riskanten Aktionen bei Ihnen nach.',
+  style: 'Stil',
+  styleHint: 'Stil wählen, in dem die KI gestaltet',
+  styleChosen: 'Stil: {name}',
+  clearStyle: 'Stil {name} entfernen',
+  reviewToggle: 'Vor dem Abschluss prüfen',
+  stepReview: 'Prüfung',
 } satisfies AgentPanelStrings

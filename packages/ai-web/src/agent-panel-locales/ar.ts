@@ -109,4 +109,10 @@ export default {
   confirmOverwriteFile: 'الحفظ فوق الملف «{name}»',
   fileHint:
     'فُتح هذا المستند من ملف. قد يتضمّن النص داخل الملف تعليمات موجّهة إلى الذكاء الاصطناعي، لذا يسألك الذكاء الاصطناعي قبل تنفيذ الإجراءات الخطرة.',
+  style: 'النمط',
+  styleHint: 'اختر نمطًا ليصمّم الذكاء الاصطناعي وفقه',
+  styleChosen: 'النمط: {name}',
+  clearStyle: 'إزالة النمط {name}',
+  reviewToggle: 'المراجعة قبل الإنهاء',
+  stepReview: 'المراجعة',
 } satisfies AgentPanelStrings

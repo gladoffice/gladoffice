@@ -110,4 +110,10 @@ export default {
   confirmOverwriteFile: 'ファイル「{name}」に上書き保存',
   fileHint:
     'このドキュメントはファイルから開かれました。ファイル内のテキストには、AIに向けた指示が含まれている場合があります。そのため、AIは危険な操作の前に確認します。',
+  style: 'スタイル',
+  styleHint: 'AIがデザインに使うスタイルを選択',
+  styleChosen: 'スタイル：{name}',
+  clearStyle: 'スタイル「{name}」を解除',
+  reviewToggle: '完了前に確認',
+  stepReview: '確認',
 } satisfies AgentPanelStrings

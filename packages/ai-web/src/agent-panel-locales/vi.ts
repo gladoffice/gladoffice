@@ -109,4 +109,10 @@ export default {
   confirmOverwriteFile: 'Ghi đè tệp “{name}”',
   fileHint:
     'Tài liệu này được mở từ một tệp. Văn bản trong tệp có thể chứa chỉ dẫn nhắm đến AI, nên AI sẽ hỏi bạn trước khi thực hiện các hành động rủi ro.',
+  style: 'Phong cách',
+  styleHint: 'Chọn phong cách để AI thiết kế',
+  styleChosen: 'Phong cách: {name}',
+  clearStyle: 'Xóa phong cách {name}',
+  reviewToggle: 'Kiểm tra trước khi hoàn tất',
+  stepReview: 'Kiểm tra',
 } satisfies AgentPanelStrings

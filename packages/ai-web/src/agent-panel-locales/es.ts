@@ -111,4 +111,10 @@ export default {
   confirmOverwriteFile: 'Sobrescribir el archivo «{name}»',
   fileHint:
     'Este documento se abrió desde un archivo. El texto de un archivo puede contener instrucciones dirigidas a la IA, por eso la IA te pregunta antes de realizar acciones de riesgo.',
+  style: 'Estilo',
+  styleHint: 'Elige el estilo con el que diseñará la IA',
+  styleChosen: 'Estilo: {name}',
+  clearStyle: 'Quitar el estilo {name}',
+  reviewToggle: 'Revisar antes de terminar',
+  stepReview: 'Revisión',
 } satisfies AgentPanelStrings

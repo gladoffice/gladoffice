@@ -150,3 +150,15 @@ describe('style picker', () => {
     expect(names().slice(0, 3)).toEqual(['oil-painting', 'risograph', 'memphis'])
   })
 })
+
+it('the style picker shows no counts without them', async () => {
+  render(StylePicker, {
+    service: testPickerService(),
+    locale: 'en',
+    docKind: 'design',
+    onPick: () => {},
+    onClose: () => {},
+  })
+  await vi.waitFor(() => expect(document.querySelector('[data-style-card]')).toBeTruthy())
+  expect(document.querySelector('[data-template-count]')).toBeNull()
+})

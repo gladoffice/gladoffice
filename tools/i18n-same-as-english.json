@@ -874,6 +874,7 @@
   "apps/web/src/i18n|versionLabel": ["fr", "de"],
   "packages/ai-web/src/agent-panel-locales|assistant": ["fr"],
   "packages/ai-web/src/agent-panel-locales|conversation": ["fr"],
+  "packages/ai-web/src/agent-panel-locales|style": ["fr"],
   "packages/ai-web/src/agent-panel-queue-locales|instruction": ["fr"],
   "packages/ai-web/src/locales|editor_docs": ["fr"],
   "packages/ai-web/src/locales|editor_sheets": ["nl"],

@@ -20,7 +20,9 @@
   import { loadPdfAgentPresets } from '@gladoffice/ai-web/agent-panel-pdf-presets'
   import { loadSheetsAgentPresets } from '@gladoffice/ai-web/agent-panel-sheets-presets'
   import { loadDocsAgentPresets } from '@gladoffice/docs-core/ai/agent-presets'
-  import { createAgentDockController } from '../agent-dock'
+  import type { StylePickerService } from '@gladoffice/artboard/style-picker'
+  import { createAgentDockController, VISUAL_KINDS } from '../agent-dock'
+  import { stylePickerService } from '../style-service'
   import { icon } from '../icons'
   import { currentLang, t } from '../i18n/runtime.svelte'
   import { theme } from '../lib/theme.svelte'
@@ -238,6 +240,32 @@
       live = false
     }
   })
+  // The Style button of Design, Website & App and Slides opens the gallery's style picker
+  // (docs/spec/ai-panel-runtime-ui.md, Style and Review before finishing), loaded when asked.
+  type PickerView = typeof import('./AgentStylePicker.svelte').default
+  let Picker = $state.raw<PickerView>()
+  let pickerService = $state.raw<StylePickerService>()
+  let pickerTab = $state<string>()
+  async function chooseStyle() {
+    const current = tab
+    if (!current) return
+    try {
+      ;[Picker, pickerService] = await Promise.all([
+        Picker ?? import('./AgentStylePicker.svelte').then((module) => module.default),
+        pickerService ?? stylePickerService(),
+      ])
+      if (workspace.active === current.id) pickerTab = current.id
+    } catch {
+      notify(() => t('agentLaunchFailed'), true)
+    }
+  }
+  const chooser = $derived(tab && VISUAL_KINDS.has(tab.kind) ? () => void chooseStyle() : undefined)
+  const pickerKind = $derived(tab?.kind === 'slides' ? 'deck' : (tab?.docKind ?? 'design'))
+  // a tab switch closes the picker
+  $effect(() => {
+    if (pickerTab && pickerTab !== tab?.id) pickerTab = undefined
+  })
+
   const presets = $derived.by(() => {
     const kind = tab?.kind ?? ''
     const all = registry[kind] ?? []
@@ -265,6 +293,7 @@
         {presets}
         focusRequest={panelFocus}
         pictures={ai.pictures}
+        onChooseStyle={chooser}
         onClose={closeAgentDock}
         onNavigate={(href) => {
           if (tab) controller.navigate(tab.id, href)
@@ -281,6 +310,18 @@
         onclick={closeAgentDock}>{@html icon('close')}</button
       >
     </div>
+  {/if}
+  {#if Picker && pickerService && model && pickerTab === tab?.id}
+    <Picker
+      service={pickerService}
+      docKind={pickerKind}
+      current={snapshot?.style ?? undefined}
+      onPick={(choice) => {
+        model.setStyle(choice ? { id: choice.id, name: choice.name ?? choice.id } : null)
+        pickerTab = undefined
+      }}
+      onClose={() => (pickerTab = undefined)}
+    />
   {/if}
   <div class="agent-dock-footer">
     {#if model}

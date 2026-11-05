@@ -111,4 +111,10 @@ export default {
   confirmOverwriteFile: 'Timpa file “{name}”',
   fileHint:
     'Dokumen ini dibuka dari file. Teks dalam file dapat berisi instruksi yang ditujukan kepada AI, sehingga AI bertanya kepada Anda sebelum melakukan tindakan berisiko.',
+  style: 'Gaya',
+  styleHint: 'Pilih gaya yang dipakai AI untuk mendesain',
+  styleChosen: 'Gaya: {name}',
+  clearStyle: 'Hapus gaya {name}',
+  reviewToggle: 'Periksa sebelum selesai',
+  stepReview: 'Pemeriksaan',
 } satisfies AgentPanelStrings

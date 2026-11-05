@@ -109,4 +109,10 @@ export default {
   confirmOverwriteFile: 'Přepsat soubor „{name}“',
   fileHint:
     'Tento dokument byl otevřen ze souboru. Text v souboru může obsahovat pokyny určené AI, proto se vás AI před rizikovými akcemi zeptá.',
+  style: 'Styl',
+  styleHint: 'Vyberte styl, ve kterém bude AI navrhovat',
+  styleChosen: 'Styl: {name}',
+  clearStyle: 'Odebrat styl {name}',
+  reviewToggle: 'Zkontrolovat před dokončením',
+  stepReview: 'Kontrola',
 } satisfies AgentPanelStrings

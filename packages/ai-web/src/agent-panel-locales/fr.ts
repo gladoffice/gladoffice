@@ -113,4 +113,10 @@ export default {
   confirmOverwriteFile: 'Écraser le fichier « {name} »',
   fileHint:
     'Ce document a été ouvert à partir d’un fichier. Le texte d’un fichier peut contenir des instructions destinées à l’IA ; elle vous demande donc confirmation avant toute action risquée.',
+  style: 'Style',
+  styleHint: 'Choisir le style dans lequel l’IA conçoit',
+  styleChosen: 'Style : {name}',
+  clearStyle: 'Retirer le style {name}',
+  reviewToggle: 'Vérifier avant de terminer',
+  stepReview: 'Vérification',
 } satisfies AgentPanelStrings
