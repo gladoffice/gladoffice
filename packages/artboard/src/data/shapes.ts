@@ -954,6 +954,47 @@ export function shapeById(id: string): ShapeDef {
   return byId.get(id) ?? SHAPES[0]!
 }
 
+/** The library's own shapes by name, for the AI guide and errors (presets are `prst:<preset>`). */
+export const SHAPE_NAMES: readonly string[] = SHAPES.filter(
+  (s) => !s.hidden && !s.id.startsWith('prst:'),
+).map((s) => s.id)
+
+const squash = (name: string) => name.toLowerCase().replace(/[\s_-]+/g, '')
+/** everyday names a model writes for a library shape (docs/spec/agent-editors.md, Shape names) */
+const ALIASES: Record<string, string> = {
+  rectangle: 'rect',
+  square: 'rect',
+  box: 'rect',
+  roundrect: 'rounded-rect',
+  roundedrect: 'rounded-rect',
+  roundrectangle: 'rounded-rect',
+  roundedrectangle: 'rounded-rect',
+  roundedsquare: 'rounded-rect',
+  roundedbox: 'rounded-rect',
+  ellipse: 'circle',
+  oval: 'circle',
+  capsule: 'pill',
+  stadium: 'pill',
+  star: 'star-5',
+  plus: 'cross',
+  bolt: 'lightning',
+  lightningbolt: 'lightning',
+  tick: 'check',
+  checkmark: 'check',
+}
+const SQUASHED = new Map(SHAPE_NAMES.map((id) => [squash(id), id]))
+
+/**
+ * The shape id a name means: an id of the library, an everyday name (rectangle, oval,
+ * roundRect, …) or an OOXML preset name; undefined when it names no shape.
+ */
+export function resolveShapeId(name: string): string | undefined {
+  if (byId.has(name)) return name
+  const key = squash(name)
+  const id = ALIASES[key] ?? SQUASHED.get(key) ?? shapeForPreset(name)
+  return id && byId.has(id) ? id : undefined
+}
+
 /** library shapes that draw a preset exactly and have no adjustments (the rest are in adjust.ts) */
 const TWINS: Record<string, string> = {
   rect: 'rect',

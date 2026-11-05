@@ -263,6 +263,17 @@ font size, 0.5..4)`, `rotation (degrees)`, …), and a refused value names the f
   unit and its range: `set.letterSpacing: Too big: expected number to be <=2
 (letterSpacing: em, -1..2)`; a string where a number goes says so the same way
   (`a refused field names its unit and range`).
+- **Shape names.** `shapeId` takes a shape of the library (`rect`, `rounded-rect`,
+  `circle`, `star-5`, …) or a PowerPoint preset as `prst:<preset>`; `guide elements`
+  lists the library's names (`the elements guide lists the valid shape names`). The
+  everyday names a model writes resolve to the library shape that draws them
+  (`common shape names resolve to library shapes`), case, spaces, hyphens and
+  underscores aside: rectangle, rect, square, box → `rect`; rounded rectangle,
+  roundRect, roundedRect → `rounded-rect`; ellipse, oval, circle → `circle`; capsule,
+  stadium → `pill`; star → `star-5`; plus → `cross`; bolt, lightning bolt →
+  `lightning`; tick, checkmark → `check`; an OOXML preset name (`roundRect`, `star7`,
+  `flowChartDecision`) → the shape that draws it. Any other name is refused with the
+  list of names (`an unknown shape name is refused with the valid names`).
 - **Your own ids.** `addElement`'s `element.id` names the new element (unique in the
   document, else the op is refused); later ops of the same batch may target it, so a
   batch that adds a card and styles it needs no second call. Each record of a batch
@@ -728,6 +739,9 @@ and pretty wrapping` in `packages/artboard/src/components/canvas/bridge.test.ts`
 - `text surface keeps UTF-16 encoding through an agent edit`
 - `design surface applies catalog ops and undoes the run as one step`
 - `design_apply refuses ops that leave the design invalid, such as a remote picture or a CSS fill`
+- `the elements guide lists the valid shape names`
+- `common shape names resolve to library shapes`
+- `an unknown shape name is refused with the valid names`
 - `design validation rejects invalid edits even when IDs or values contain warning text`
 - `opening default shapes cannot inject resource URLs into inserted shapes or exports`
 - `design_apply rejects remote picture fills and unsafe optional rendering styles`

@@ -84,7 +84,13 @@ function deck(): ArtboardDocument {
           x: 100,
           y: 300,
           width: 410,
-          autoLayout: { direction: 'row', gap: 10, padding: { t: 0, r: 0, b: 0, l: 0 }, align: 'start', justify: 'start' },
+          autoLayout: {
+            direction: 'row',
+            gap: 10,
+            padding: { t: 0, r: 0, b: 0, l: 0 },
+            align: 'start',
+            justify: 'start',
+          },
           children: [shape('st1', 0), shape('st2', 110)],
         },
       ],
@@ -170,9 +176,7 @@ const CASES: [string, unknown[], () => void][] = [
   ],
   [
     'fixPositions',
-    [
-      { op: 'fixPositions', id: 'st' },
-    ],
+    [{ op: 'fixPositions', id: 'st' }],
     () => {
       expect('autoLayout' in el('st')).toBe(false)
       expect(el('st2').x).toBe((find('st1')!.width ?? 0) + 10)
@@ -680,6 +684,61 @@ describe('design ops refuse what the editor would not make', () => {
     }
     const { DESIGN_ELEMENT_FIELDS } = await import('./design-ops')
     expect(DESIGN_ELEMENT_FIELDS.join('\n')).toContain('fontStretch (%, 50..200)')
+  })
+
+  it('common shape names resolve to library shapes', async () => {
+    const names: [string, string][] = [
+      ['rectangle', 'rect'],
+      ['Square', 'rect'],
+      ['roundRect', 'rounded-rect'],
+      ['roundedRect', 'rounded-rect'],
+      ['rounded rectangle', 'rounded-rect'],
+      ['roundedRectangle', 'rounded-rect'],
+      ['ellipse', 'circle'],
+      ['oval', 'circle'],
+      ['star', 'star-5'],
+      ['star5', 'star-5'],
+      ['bolt', 'lightning'],
+      ['star7', 'prst:star7'],
+      ['flowChartDecision', 'prst:flowChartDecision'],
+      ['hexagon', 'hexagon'],
+    ]
+    const { output } = await apply(
+      'shape names',
+      names.map(([shapeId], i) => ({
+        op: 'addElement',
+        page: 0,
+        element: { type: 'shape', id: `s${i}`, shapeId },
+      })),
+    )
+    expect(output.applied, JSON.stringify(output)).toBe(true)
+    expect(names.map((_, i) => el<ShapeElement>(`s${i}`).shapeId)).toEqual(
+      names.map(([, id]) => id),
+    )
+    const { output: updated } = await apply('shape names update', [
+      { op: 'updateElement', id: 'a', set: { shapeId: 'oval' } },
+    ])
+    expect(updated.applied, JSON.stringify(updated)).toBe(true)
+    expect(el<ShapeElement>('a').shapeId).toBe('circle')
+  })
+
+  it('an unknown shape name is refused with the valid names', async () => {
+    const { result } = await apply('unknown shape', [
+      { op: 'addElement', page: 0, element: { type: 'shape', shapeId: 'flame' } },
+    ])
+    expect(result.isError).toBe(true)
+    const error = (JSON.parse(result.output) as { failure: { error: string } }).failure.error
+    expect(error).toMatch(/unknown shape "flame"/)
+    expect(error).toContain('rounded-rect')
+    expect(error).toContain('star-5')
+    expect(error).toContain('prst:')
+  })
+
+  it('the elements guide lists the valid shape names', async () => {
+    const { DESIGN_ELEMENT_FIELDS } = await import('./design-ops')
+    const guide = DESIGN_ELEMENT_FIELDS.join('\n')
+    for (const id of ['rect', 'rounded-rect', 'circle', 'pill', 'star-5', 'heart', 'arrow-right'])
+      expect(guide).toMatch(new RegExp(`shapeId[^\\n]*\\b${id}\\b`))
   })
 
   it("addElement takes the caller's id and later ops of the batch use it", async () => {

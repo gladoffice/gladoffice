@@ -38,7 +38,7 @@ import { lookSnapshot, markChanges } from '../utils/custom'
 import { setBackgroundFill } from '../utils/background'
 import { addRamp } from '../utils/ramp'
 import { parseColor } from '../utils/color'
-import { isShapeId } from '../data/shapes'
+import { isShapeId, resolveShapeId, SHAPE_NAMES } from '../data/shapes'
 import { ARRANGE_OP_SCHEMAS, applyArrangeOp } from './arrange-ops'
 import {
   color,
@@ -338,6 +338,9 @@ const textStyle = {
  * needs more than a field (effects, animations, links, picture fills, table and chart
  * contents) has an op of its own.
  */
+/** the shape names of the guide and of an unknown name's error */
+const SHAPE_ID_NOTE = `shapeId takes ${SHAPE_NAMES.join(', ')}; or a PowerPoint preset as prst:<preset> (prst:star7, prst:flowChartDecision, prst:wedgeRectCallout, …)`
+
 const SETTABLE = {
   x: z.number().describe('px'),
   y: z.number().describe('px'),
@@ -378,7 +381,15 @@ const SETTABLE = {
   numberStart: z.number().int().min(1),
   vertical: z.enum(['vert', 'vert270', 'stacked']),
   // shapes and lines
-  shapeId: z.string().min(1),
+  shapeId: z
+    .string()
+    .min(1)
+    .transform((name, ctx) => {
+      const id = resolveShapeId(name)
+      if (id) return id
+      ctx.addIssue({ code: 'custom', message: `unknown shape "${name}"; ${SHAPE_ID_NOTE}` })
+      return z.NEVER
+    }),
   fill,
   stroke: color,
   strokeWidth: z.number().min(0).describe('px'),
@@ -852,6 +863,7 @@ export const DESIGN_ELEMENT_FIELDS = [
   ...(['text', 'shape', 'line', 'image', 'table', 'media'] as const).map(
     (type) => `  ${type}: ${TYPE_KEYS[type].map(fieldLabel).join(', ')}`,
   ),
+  `  ${SHAPE_ID_NOTE}. Everyday names (rectangle, square, oval, ellipse, roundRect, star) mean the closest of these.`,
   '  addElement: give element.id to name the new element yourself (unique); later ops of the same batch can target it. Each record answers in op order with the created id.',
   '  Effects, animations, links, picture fills, table cells and chart data have ops of their own.',
 ]
