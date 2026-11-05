@@ -24,6 +24,7 @@ import { refreshGenerated } from './generated'
 import { hexToOklch, oklchToHex } from './ramp'
 import { retintTile } from '../textures/tile'
 import { tileColour } from '../textures/procedural'
+import { navFill, navInk } from '../text/nav-state'
 
 export const shownSet = (scheme: ColorScheme): SchemeName => scheme.shown ?? 'light'
 const otherSet = (set: SchemeName): SchemeName => (set === 'light' ? 'dark' : 'light')
@@ -197,6 +198,20 @@ const SHADOW_KEYS = new Set(['shadow', 'glow'])
 const kindAt = (k: string, kind: PaintKind, stops: boolean): PaintKind =>
   !stops && TEXT_KEYS.has(k) ? 'text' : kind
 
+/**
+ * a nav state drawn as a chip the glyphs lie on (a pill or a block, motion.md 9.30): its
+ * colour is a fill that carries the text, never an ink; the other styles' marks follow the
+ * text as inks
+ */
+const isNavDevice = (k: string, v: unknown) =>
+  k === 'navState' &&
+  !!v &&
+  typeof v === 'object' &&
+  CHIPS.has(String((v as { style?: unknown }).style))
+
+/** the nav-state styles drawn as a chip under the glyphs */
+const CHIPS = new Set(['pill', 'invert'])
+
 function walk<T>(value: T, maps: SchemeMaps, kind: PaintKind, shadow = false, stops = false): T {
   if (typeof value === 'string') return swapColour(value, maps[kind], maps.curve, shadow) as T
   if (Array.isArray(value)) {
@@ -212,7 +227,10 @@ function walk<T>(value: T, maps: SchemeMaps, kind: PaintKind, shadow = false, st
     let out: Record<string, unknown> | null = null
     for (const [k, v] of Object.entries(value)) {
       if (SKIP.has(k)) continue
-      const w = walk(v, maps, kindAt(k, kind, stops), shadow || SHADOW_KEYS.has(k), k === 'stops')
+      // a gradient's stops and a nav device's colour are fills (no key under them is an ink)
+      const fills = k === 'stops' || isNavDevice(k, v)
+      const at = isNavDevice(k, v) ? 'fill' : kindAt(k, kind, stops)
+      const w = walk(v, maps, at, shadow || SHADOW_KEYS.has(k), fills)
       if (w !== v) (out ??= { ...(value as Record<string, unknown>) })[k] = w
     }
     return (out ?? value) as T
@@ -711,6 +729,14 @@ function readableTexts<P extends Page>(shown: P, other: P, kept: Set<string>): P
     const bgsB = chip(el, behindTextAll(b, i, baseB))
     if (!bgsA || !bgsB) return
     const need = isLarge(el) ? 3 : 4.5
+    // a chip carries its text: its glyphs are drawn in the text's colour where it reads on
+    // the chip, else in white or near black (`navInk`); as drawn, they keep their contrast
+    const fill = navFill(el)
+    const wasFill = navFill(was)
+    if (fill && wasFill) {
+      const target = Math.min(need, inkContrast(navInk(was) ?? was.color, wasFill))
+      if (inkContrast(navInk(el) ?? el.color, fill) >= target - 0.01) return
+    }
     const before = inksOf(was)
     /** the least contrast `ink` has on any of `bgs`, and that colour */
     const worst = (ink: string, bgs: string[]) =>
@@ -905,8 +931,9 @@ function pairColours(
       // an effect's colours (a hover fill's) are fills of their own: the same colour as the
       // text's ink may take another colour there (hoverReadable)
       const fx = motion || k === 'animation' || k === 'animations'
-      const at = fx ? 'fill' : kindAt(k, kind, stops)
-      pairColours(v, (b as Record<string, unknown>)[k], at, out, k === 'stops', fx)
+      const device = isNavDevice(k, v)
+      const at = fx || device ? 'fill' : kindAt(k, kind, stops)
+      pairColours(v, (b as Record<string, unknown>)[k], at, out, k === 'stops' || device, fx)
     }
 }
 
@@ -920,6 +947,16 @@ export function schemePairs(shown: Page, other: Page): ColourPairs {
   const b = placedElements(other.elements)
   const add = (id: string, x: unknown, y: unknown, kind: PaintKind) => {
     const maps = byKind(() => new Map<string, string>())
+    // an active nav link's glyphs are drawn on its chip in `navInk`, worked out in the shown
+    // set: that colour's pair is the other set's `navInk`, written even when it stays (a
+    // white that is also a role's colour must not take the role's pair)
+    const text = (v: unknown) => (v && typeof v === 'object' && (v as CanvasElement).type === 'text' ? (v as TextElement) : null)
+    const [tx, ty] = [text(x), text(y)]
+    if (tx && ty && navFill(tx) && navFill(ty)) {
+      const from = colorKey(navInk(tx) ?? '')
+      const to = colorKey(navInk(ty) ?? '')
+      if (from && to) maps.text.set(from, to)
+    }
     pairColours(x, y, kind, maps)
     if (KINDS.some((k) => maps[k].size)) out.set(id, maps)
   }

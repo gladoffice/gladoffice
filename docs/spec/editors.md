@@ -3567,7 +3567,9 @@ replaces, and only colours switch.
   stand for: a text's ink (its colour, run and bullet colours) text, muted, primary, accent,
   accent2 or ground; a card's or ground's fill (and the page background) ground or surface;
   any other fill ground, surface, primary, accent, accent2 or line (a gradient's stops are
-  its fill's colours, never inks). Two roles with one colour:
+  its fill's colours, never inks; so is a nav link's chip, the pill or block of motion.md 9.30
+  that its glyphs lie on: a fill that carries text, owner decision 2026-11-02, g30864). Two
+  roles with one colour:
   the first in that order wins. So a band filled with the text colour, or a card in an accent
   colour, is not a role and stays. Pictures, clips, QR codes and colours inside a picture
   never change, and neither does anything that lies on what stays (`keptElements`): an
@@ -3603,8 +3605,11 @@ replaces, and only colours switch.
   and texture over what lies under that, as the design critic measures, stylepick.md
   5.10; on a gradient, every stop; text on a picture is skipped): an ink below AA (4.5:1, 3:1 for large text) in the
   other set, where it met AA in the shown one, or below its shown contrast where it did not,
-  moves in OKLCH lightness away from that colour, keeping its hue, until it passes. Hover
-  fills and nav-state accents are held to the same (motion.md, 9.32).
+  moves in OKLCH lightness away from that colour, keeping its hue, until it passes. An
+  active nav link's glyphs are measured on its chip as drawn (`navInk`: the text's colour
+  where it reads on the chip, else white or near black), so a chip keeps its text's contrast
+  without its ink moving. Hover fills and nav-state accents are held to the same (motion.md,
+  9.32).
 - **Written out** (owner decision, 2026-11-01: like a design tool's variable modes, both
   values explicit): `colorScheme.map` holds the other set's colours of a document, once:
   per page id, per element id (`''` the page background), per kind (`text`, `fill`,

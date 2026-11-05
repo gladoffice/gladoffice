@@ -20,6 +20,7 @@ import {
   useScheme,
 } from './scheme'
 import { contrastRatio, mixColors } from './color'
+import { navInk } from '../text/nav-state'
 import { hexToOklch } from './ramp'
 import { textureFill, textureSrc } from '../textures/procedural'
 import type { TextureSpec } from '../types'
@@ -450,6 +451,40 @@ describe('light and dark colours', () => {
     doc.pages[0]!.elements = [nav]
     const gold: ColorScheme = { light: { ...scheme.light, accent: '#c9a24a' }, dark: { ...scheme.dark, accent: '#c9a24a' } }
     const dark = pageInScheme(doc.pages[0]!, gold, 'dark').elements[0] as TextElement
-    expect(contrastRatio(dark.color, '#c9a24a')).toBeGreaterThanOrEqual(4.5)
+    expect(contrastRatio(navInk(dark)!, '#c9a24a')).toBeGreaterThanOrEqual(4.5)
+  })
+
+  it('a nav chip is a fill that carries its text: a fill role pairs it and the text keeps its contrast', () => {
+    // the chip's colour is also an ink role (muted): as a fill it takes the fill role's pair
+    // (primary), not the ink's, and the link's ink is the text's pair (g30864)
+    const red: ColorScheme = {
+      light: { ...scheme.light, text: '#1c1c1c', muted: '#c8372d', primary: '#c8372d', accent: '#c8372d' },
+      dark: { ...scheme.dark, text: '#ebebeb', muted: '#cab1ad', primary: '#ec594b', accent: '#ec594b' },
+    }
+    const doc = sample()
+    const nav = (id: string, active: boolean) => {
+      const t = createText({ id, text: 'Visit', color: '#1c1c1c', fontSize: 16, x: 20, y: 20, width: 100, height: 30 })
+      t.navState = { style: 'invert', ...(active ? { active } : {}), color: '#c8372d' }
+      return t
+    }
+    doc.pages[0]!.elements = [nav('here', true), nav('there', false)]
+    const [here, there] = pageInScheme(doc.pages[0]!, red, 'dark').elements as TextElement[]
+    for (const t of [here!, there!]) {
+      expect(t.navState!.color).toBe('#ec594b')
+      expect(t.color).toBe('#ebebeb')
+    }
+    // the glyphs as drawn on the chip read in both sets
+    const shown = doc.pages[0]!.elements[0] as TextElement
+    expect(contrastRatio(navInk(shown)!, '#c8372d')).toBeGreaterThanOrEqual(4.5)
+    expect(contrastRatio(navInk(here!)!, '#ec594b')).toBeGreaterThanOrEqual(4.5)
+    // written out as the chip's fill pair and the ink's text pair
+    doc.colorScheme = red
+    const map = schemeColourMap(doc)[doc.pages[0]!.id]!
+    // the glyphs' colour as drawn (white on the dark red) pairs with theirs in the other set
+    expect(map.here).toEqual({
+      text: { '#1c1c1c': '#ebebeb', [navInk(shown)!]: navInk(here!)! },
+      fill: { '#c8372d': '#ec594b' },
+    })
+    expect(map.there).toEqual({ text: { '#1c1c1c': '#ebebeb' }, fill: { '#c8372d': '#ec594b' } })
   })
 })
