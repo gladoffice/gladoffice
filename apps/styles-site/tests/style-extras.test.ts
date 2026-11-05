@@ -30,14 +30,15 @@ it.skipIf(!existsSync(DATA) || !existsSync(PROMPTS))(
       const style = data.styles.find((s) => s.id === id)!
       expect(style.similar).toEqual(picker.similar(id, 8))
       expect(style.similar).toHaveLength(8)
-      // the page's language; English data (with its "answer in" line) where there is none
+      // the page's language; English style data where there is none, with no English-fallback
+      // note (styles-site.md: no site prompt needs one)
       expect(prompts.fr![id]).toBe(
         await stylePrompt({ [id]: promptData(id, 'fr') }, id, { lang: 'fr', purpose: 'user', fonts }),
       )
       expect(prompts.de![id]).toBe(
         await stylePrompt({ [id]: promptData(id, 'en') }, id, { lang: 'de', purpose: 'user', fonts }),
       )
-      expect(prompts.de![id]).toContain("Answer in the user's language.")
+      expect(prompts.de![id]).not.toContain("Answer in the user's language.")
       expect(prompts.en![id]!.length).toBeGreaterThan(500)
       expect(prompts.en![id]).toContain('href="{FONTS}')
     }

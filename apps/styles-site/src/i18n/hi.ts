@@ -195,7 +195,7 @@ export default {
   openGladOffice: 'GladOffice खोलें',
   navAbout: 'परिचय',
   navPrivacy: 'गोपनीयता',
-  navStyles: 'शैलियाँ',
+  navStyles: 'स्टाइल',
   language: 'भाषा',
   themeToLight: 'हल्की थीम पर जाएँ',
   themeToDark: 'गहरी थीम पर जाएँ',

@@ -33,6 +33,16 @@ if (built) {
 const read = (file: string) => readFileSync(join(OUT, file), 'utf8')
 const pageFile = (lang: string, style?: string) =>
   `${lang === 'en' ? '' : `${lang}/`}${style ? `${style}.html` : 'index.html'}`
+/**
+ * The preview site the build wrote to (GLADOFFICE_STYLES_PREVIEWS_URL at build time), read
+ * from the built Home's share picture so a plain test run checks a deploy build too; none
+ * when the previews sit in the style site's own `preview/`.
+ */
+const previewSite = (() => {
+  if (!built) return undefined
+  const og = /<meta property="og:image" content="([^"]*)"/.exec(read('index.html'))?.[1]
+  return og && !og.startsWith(`${PROD}preview/`) ? og.slice(0, og.lastIndexOf('share/')) : undefined
+})()
 /** the sub-categories that have styles, as `<family>/<sub>` */
 const subs = () => [...new Set(data!.styles.map((s) => s.category))]
 const hreflang = (lang: string) => (lang === 'zh' ? 'zh-Hans' : lang === 'zh-TW' ? 'zh-Hant' : lang)
@@ -249,7 +259,7 @@ describe.skipIf(!full)('the built style site', () => {
   })
 
   it('every preview language is copied with the preview bar', () => {
-    const site = process.env.GLADOFFICE_STYLES_PREVIEWS_URL?.trim() || undefined
+    const site = previewSite
     let checked = 0
     for (const s of data!.styles) {
       if (s.hero?.kind !== 'site') continue
@@ -507,7 +517,7 @@ describe.skipIf(!full)('the built style site', () => {
   })
 
   it('every page names its share picture, 1200 × 630 JPEG, at an absolute address beside the previews', () => {
-    const previews = process.env.GLADOFFICE_STYLES_PREVIEWS_URL?.trim() || undefined
+    const previews = previewSite
     const base = previews
       ? `${previews.endsWith('/') ? previews : `${previews}/`}share/`
       : `${PROD}preview/share/`
