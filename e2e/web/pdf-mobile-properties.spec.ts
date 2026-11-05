@@ -29,9 +29,18 @@ for (const viewport of [
       const preference = await frame
         .locator('html')
         .evaluate(() => localStorage.getItem('gladoffice-pdf-view-preferences'))
+      // a narrow strip moves the tabs that do not fit into its "…" menu
       const edit = frame.getByTestId('tab-edit')
-      await expectReachable(edit)
-      await edit.tap()
+      if (await edit.isVisible()) {
+        await expectReachable(edit)
+        await edit.tap()
+      } else {
+        const more = frame.getByTestId('tab-more')
+        await expectReachable(more)
+        await more.tap()
+        await frame.getByTestId('tab-more-edit').tap()
+      }
+      await expect(edit).toHaveAttribute('aria-selected', 'true')
       const properties = frame.getByTestId('properties-panel')
       const body = frame.getByTestId('properties-body')
       const toggle = frame.getByTestId('properties-toggle')

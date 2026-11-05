@@ -97,6 +97,10 @@ interface Ribbon {
   tabList: Locator
   tabs: Locator
   panel: Locator
+  /** The ribbon's tab count, overflowed tabs included. */
+  count: () => Promise<number>
+  /** Shows the i-th tab, from the strip's overflow menu if it is there, and returns it. */
+  reach: (i: number) => Promise<Locator>
   /** Moves keyboard focus from the first tab to the last one, then back. */
   walkTabsByKeyboard: (page: Page, count: number) => Promise<void>
 }
@@ -143,6 +147,9 @@ async function expectFocusOnScreen(frame: FrameLocator, expected: Locator) {
   expect(await frame.locator(':focus').count()).toBe(1)
 }
 
+/** docs/spec/editors.md, PDF ribbon and adding pages */
+const PDF_TABS = ['home', 'pages', 'convert', 'edit', 'review', 'forms', 'protect']
+
 const RIBBON_EDITORS = {
   Docs: {
     open: openDocs,
@@ -152,6 +159,11 @@ const RIBBON_EDITORS = {
         tabList: frame.locator('.docs-ribbon-tab-list'),
         tabs,
         panel: frame.locator('.docs-ribbon .ribbon-body'),
+        count: () => tabs.count(),
+        reach: async (i) => {
+          await expectReachable(tabs.nth(i))
+          return tabs.nth(i)
+        },
         // Roving tabindex: Home and End are direction-neutral in RTL.
         walkTabsByKeyboard: async (page, count) => {
           await tabs.and(frame.locator('[aria-selected="true"]')).focus()
@@ -168,13 +180,25 @@ const RIBBON_EDITORS = {
   PDF: {
     open: openPdf,
     ribbon: (frame: FrameLocator): Ribbon => {
+      // the shown tabs and the "…" button that holds the tabs that do not fit
       const tabs = frame.locator('[role="tablist"] [data-testid^="tab-"]')
       return {
         tabList: frame.locator('[role="tablist"]:has([data-testid^="tab-"])'),
         tabs,
         panel: frame.locator('#pdf-ribbon-panel'),
-        // Every tab is in the Tab order.
-        walkTabsByKeyboard: async (page, count) => {
+        count: async () => PDF_TABS.length,
+        reach: async (i) => {
+          const tab = frame.getByTestId(`tab-${PDF_TABS[i]}`)
+          if (!(await tab.isVisible())) {
+            await clickReachable(frame.getByTestId('tab-more'))
+            await clickReachable(frame.getByTestId(`tab-more-${PDF_TABS[i]}`))
+          }
+          await expectReachable(tab)
+          return tab
+        },
+        // Every shown tab and the "…" button are in the Tab order.
+        walkTabsByKeyboard: async (page) => {
+          const count = await tabs.count()
           await tabs.first().focus()
           await expectFocusOnScreen(frame, tabs.first())
           for (let i = 1; i < count; i++) {
@@ -192,12 +216,11 @@ const RIBBON_EDITORS = {
 } as const
 
 async function walkRibbon(page: Page, frame: FrameLocator, ribbon: Ribbon) {
-  const count = await ribbon.tabs.count()
+  const count = await ribbon.count()
   expect(count, 'the ribbon must expose its tabs').toBeGreaterThan(4)
   await expectMobileShell(page, frame)
   for (let i = 0; i < count; i++) {
-    const tab = ribbon.tabs.nth(i)
-    await expectReachable(tab)
+    const tab = await ribbon.reach(i)
     // Pressing the active tab toggles the band, so only press another tab.
     if ((await tab.getAttribute('aria-selected')) !== 'true') await tab.click()
     await expect(tab).toHaveAttribute('aria-selected', 'true')
