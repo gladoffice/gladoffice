@@ -548,9 +548,14 @@ by the app (canvas pixels) and the CLI (pngjs).
 
 - Design, Website & App and Slides: `render {rulers?, grid?}`, rulers on by default,
   grid off.
-- The MCP `render` (PDF): `rulers` on by default (`rulers: false` turns them off),
-  `ruler_grid` off; the CLI `render --rulers [--ruler-grid]` is off by default, as people read its
-  PNGs too. `detail.rulers` gives the unit and the band sizes.
+- The MCP `render` and the CLI `render --rulers [--ruler-grid]`: rulers off by default on
+  both, so a picture's pixels are the page's at `scale` and both give the same picture
+  for the same call (2026-11-05: the MCP default was on, which an outside agent did not
+  expect); `rulers: true` adds them. `detail.rulers` gives the unit and the band sizes.
+  A picture the MCP result carries inline is the PNG on disk when its long side is at
+  most 1568 px and it is at most 1 MB, else a downscaled copy (box filter, then 0.7
+  steps until it fits), as the app's render tool limits its pictures; the files keep
+  their full size (`attaches a large picture smaller than the PNG on disk`).
 - Docs, Sheets, PDF in the app and Code & Text draw no rulers yet.
 
 Pages outside the document, more than four pages, a malformed range or a scale out of

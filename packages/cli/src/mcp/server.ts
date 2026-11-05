@@ -256,10 +256,10 @@ async function runTool(
   return runWithInline(argv, inline, ctx)
 }
 
-function toResult(
+async function toResult(
   outcome: Outcome,
   opts: { images?: boolean; plainText?: boolean; ctx: McpContext; tools: ResolvedTool[] },
-): CallToolResult {
+): Promise<CallToolResult> {
   if (outcome.error) {
     const error = mcpEnvelope(outcome.error, opts.tools)
     return { isError: true, content: [{ type: 'text', text: JSON.stringify(error) }] }
@@ -275,8 +275,13 @@ function toResult(
     ...outputs,
   ]
   if (opts.images) {
-    const { images, omitted } = imageBlocks(raw)
+    const { images, omitted, scaled } = await imageBlocks(raw)
     content.push(...images)
+    if (scaled)
+      content.push({
+        type: 'text',
+        text: `${scaled} picture(s) attached smaller than the PNG on disk (long side at most 1568 px, 1 MB); the files keep their full size`,
+      })
     if (omitted)
       content.push({
         type: 'text',

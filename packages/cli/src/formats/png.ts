@@ -81,3 +81,39 @@ function downscaleInto(src: PNG, dst: PNG, dx: number, dy: number, w: number, h:
     }
   }
 }
+
+/** The longest side of a picture a tool result carries inline (as the app's render tool). */
+export const INLINE_LONG_SIDE = 1568
+/** At most this many bytes per inline picture; a larger one is made smaller until it fits. */
+export const INLINE_BYTES = 1024 * 1024
+
+/**
+ * A PNG for a tool result: the file's own bytes when it fits, else downscaled to a long side
+ * of at most `longSide`, then by 0.7 until it is under `budget` bytes. The file on disk
+ * keeps its full size.
+ */
+export function compactPng(
+  bytes: Buffer,
+  longSide = INLINE_LONG_SIDE,
+  budget = INLINE_BYTES,
+): { png: Buffer; width: number; height: number; scaled: boolean } {
+  // the size from the IHDR chunk, without decoding a picture that fits
+  const header = bytes.byteLength >= 24 && bytes.toString('latin1', 12, 16) === 'IHDR'
+  const width = header ? bytes.readUInt32BE(16) : 0
+  const height = header ? bytes.readUInt32BE(20) : 0
+  if (Math.max(width, height) <= longSide && bytes.byteLength <= budget)
+    return { png: bytes, width, height, scaled: false }
+  const src = PNG.sync.read(bytes)
+  const long = Math.max(src.width, src.height)
+  let ratio = Math.min(1, longSide / long)
+  for (;;) {
+    const w = Math.max(1, Math.round(src.width * ratio))
+    const h = Math.max(1, Math.round(src.height * ratio))
+    const out = new PNG({ width: w, height: h })
+    downscaleInto(src, out, 0, 0, w, h)
+    const png = PNG.sync.write(out)
+    if (png.byteLength <= budget || Math.max(w, h) <= 256)
+      return { png, width: w, height: h, scaled: true }
+    ratio *= 0.7
+  }
+}
