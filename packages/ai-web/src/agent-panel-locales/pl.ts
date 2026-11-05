@@ -59,6 +59,8 @@ export default {
   copied: 'Skopiowano',
   continue: 'Kontynuuj',
   incomplete: 'Generowanie odpowiedzi zostało przerwane.',
+  outputLimit:
+    'Generowanie odpowiedzi zostało przerwane po osiągnięciu limitu danych wyjściowych modelu.',
   trackRevisions: 'Śledź edycje AI jako zmiany',
   confirmTitle: 'Zezwolić na tę czynność?',
   confirmAllow: 'Zezwól raz',

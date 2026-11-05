@@ -58,6 +58,7 @@ export default {
   copied: 'Disalin',
   continue: 'Teruskan',
   incomplete: 'Jawapan terhenti sebelum selesai.',
+  outputLimit: 'Jawapan mencapai had output model sebelum selesai.',
   trackRevisions: 'Jejak suntingan AI sebagai perubahan',
   confirmTitle: 'Benarkan tindakan ini?',
   confirmAllow: 'Benarkan sekali',

@@ -83,6 +83,8 @@ export interface AgentSessionSnapshot {
   tools: readonly { call: AgentToolCall; execution?: ToolExecution; progress?: AgentProgress }[]
   /** The last run ended at its turn limit or the provider's output limit; Continue may finish it. */
   incomplete?: boolean
+  /** The incomplete run's answer was cut off by the provider's output limit. */
+  outputLimit?: boolean
   /**
    * A destructive call waits for the user's Allow once or Deny (docs/spec/ai.md,
    * Confirming destructive actions); answered with `confirm(id, allow)`.
@@ -254,6 +256,7 @@ export function createAgentSession(options: AgentSessionOptions): AgentSession {
     errorKind: null,
     tools: [],
     incomplete: false,
+    outputLimit: false,
     confirm: null,
   }
   // One read-only snapshot per change, shared by every listener: nothing is
@@ -386,6 +389,7 @@ export function createAgentSession(options: AgentSessionOptions): AgentSession {
       !!loopResult &&
       !loopResult.cancelled &&
       (loopResult.turnLimit || !!loopResult.truncated)
+    state.outputLimit = state.incomplete && !loopResult?.turnLimit
     state.text = loopResult?.text ?? state.text
     const result: AgentSessionRunResult = {
       runId: run.id,
@@ -459,6 +463,7 @@ export function createAgentSession(options: AgentSessionOptions): AgentSession {
       errorKind: null,
       tools: [],
       incomplete: false,
+      outputLimit: false,
       confirm: null,
     }
     notify()
@@ -770,6 +775,7 @@ export function createAgentSession(options: AgentSessionOptions): AgentSession {
         errorKind: null,
         tools: [],
         incomplete: false,
+        outputLimit: false,
       }
       notify()
       return true

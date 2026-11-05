@@ -290,7 +290,9 @@
       {/if}
       {#if snapshot.session.incomplete && available && !busy}
         <div class="row incomplete">
-          <p class="muted">{t('incomplete')}</p>
+          <p class="muted">
+            {t(snapshot.session.outputLimit ? 'outputLimit' : 'incomplete')}
+          </p>
           <button
             type="button"
             disabled={snapshot.submitting || snapshot.queuePending || snapshot.undoPending}

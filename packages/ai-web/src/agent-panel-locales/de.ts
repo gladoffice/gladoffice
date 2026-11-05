@@ -61,6 +61,8 @@ export default {
   copied: 'Kopiert',
   continue: 'Fortsetzen',
   incomplete: 'Die Antwort wurde vor ihrem Abschluss abgebrochen.',
+  outputLimit:
+    'Die Antwort hat das Ausgabelimit des Modells erreicht, bevor sie abgeschlossen war.',
   trackRevisions: 'KI-Bearbeitungen als Änderungen nachverfolgen',
   confirmTitle: 'Diese Aktion zulassen?',
   confirmAllow: 'Einmal zulassen',

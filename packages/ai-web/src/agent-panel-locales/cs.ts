@@ -58,6 +58,7 @@ export default {
   copied: 'Zkopírováno',
   continue: 'Pokračovat',
   incomplete: 'Odpověď byla přerušena před dokončením.',
+  outputLimit: 'Odpověď narazila na limit výstupu modelu před dokončením.',
   trackRevisions: 'Sledovat úpravy AI jako změny',
   confirmTitle: 'Povolit tuto akci?',
   confirmAllow: 'Povolit jednou',

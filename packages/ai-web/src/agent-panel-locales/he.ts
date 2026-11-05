@@ -57,6 +57,7 @@ export default {
   copied: 'הועתק',
   continue: 'המשך',
   incomplete: 'התשובה נעצרה לפני שהסתיימה.',
+  outputLimit: 'התשובה הגיעה למגבלת הפלט של המודל לפני שהסתיימה.',
   trackRevisions: 'מעקב אחר עריכות AI כשינויים',
   confirmTitle: 'לאשר את הפעולה הזו?',
   confirmAllow: 'אישור חד-פעמי',

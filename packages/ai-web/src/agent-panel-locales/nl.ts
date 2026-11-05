@@ -59,6 +59,7 @@ export default {
   copied: 'Gekopieerd',
   continue: 'Doorgaan',
   incomplete: 'Het antwoord is gestopt voordat het klaar was.',
+  outputLimit: 'Het antwoord heeft de uitvoerlimiet van het model bereikt voordat het klaar was.',
   trackRevisions: 'AI-bewerkingen als wijzigingen bijhouden',
   confirmTitle: 'Deze actie toestaan?',
   confirmAllow: 'Eenmalig toestaan',

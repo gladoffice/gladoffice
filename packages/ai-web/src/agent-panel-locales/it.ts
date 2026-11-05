@@ -59,6 +59,8 @@ export default {
   copied: 'Copiato',
   continue: 'Continua',
   incomplete: 'La risposta si è interrotta prima di essere completata.',
+  outputLimit:
+    'La risposta ha raggiunto il limite di output del modello prima di essere completata.',
   trackRevisions: 'Registra le modifiche dell’AI come revisioni',
   confirmTitle: 'Consentire questa azione?',
   confirmAllow: 'Consenti una volta',

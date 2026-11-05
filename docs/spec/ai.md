@@ -151,6 +151,20 @@ panel language, never as host text`.
     cache reads (Anthropic `cache_read_input_tokens`, OpenAI
     `prompt_tokens_details.cached_tokens`, Gemini `cachedContentTokenCount`) and cache
     writes (Anthropic `cache_creation_input_tokens`). There is no usage UI.
+- **Output limit.** Reasoning models count their thinking against the output limit, so
+  an agent turn asks for a large one (`requests leave room for long answers and
+  reasoning`): Anthropic and custom endpoints `max_tokens` 32,000 (Anthropic requires the
+  field; a custom endpoint's own default is often 4,096); OpenAI and Gemini send no limit,
+  so the model's own maximum applies (a fixed number over some models' maximum is a 400).
+  A caller's explicit `maxTokens` is sent as given, up to 65,536.
+  - A turn that stops at the limit (`length`, `max_tokens`, `MAX_TOKENS`) releases its
+    tool calls marked `truncated`, never run: the agent loop answers each with "arguments
+    cut off, split into smaller calls" and the run goes on (`a tool call cut off by the
+    output limit goes back to the model to split`). It is never a provider error.
+  - A text answer cut off by the limit ends the run with the line "The answer hit the
+    model's output limit before it was finished." (`outputLimit`) and Continue; a run
+    that ran out of turns keeps "The answer stopped before it was finished."
+    (`the dock says when an answer hit the output limit`).
 - **Images in tool results** ([agent-rpc.md](agent-rpc.md#images-in-tool-results)):
   each provider gets a tool's pictures as close to the result as it allows.
   - Anthropic: the `tool_result` content becomes a text block and `image` blocks
@@ -677,7 +691,10 @@ it unedited, applies it and writes content into it`
 - `the agent searches templates and applies one keeping the content`
 - `no request leaves the page without a configured provider`
 - `requests mark a stable prefix for caching`
+- `requests leave room for long answers and reasoning`
 - `a custom endpoint decides without a forced tool choice`
+- `a tool call cut off by the output limit goes back to the model to split`
+- `the dock says when an answer hit the output limit`
 - `the dock asks before a destructive call and runs it only when allowed` (unit:
   `packages/ai-web/tests/agent-session-confirm.test.ts`; E2E: `e2e/web/agent-confirm.spec.ts`)
 - `a denied call changes nothing and tells the model the user declined`

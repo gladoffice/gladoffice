@@ -59,6 +59,7 @@ export default {
   copied: 'Tersalin',
   continue: 'Lanjutkan',
   incomplete: 'Jawaban berhenti sebelum selesai.',
+  outputLimit: 'Jawaban mencapai batas output model sebelum selesai.',
   trackRevisions: 'Lacak suntingan AI sebagai perubahan',
   confirmTitle: 'Izinkan tindakan ini?',
   confirmAllow: 'Izinkan sekali',

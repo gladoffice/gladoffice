@@ -94,6 +94,18 @@ it('the dock copies a reply and continues a truncated run', async () => {
   expect(f.target.textContent).toContain('Second half')
 })
 
+it('the dock says when an answer hit the output limit', async () => {
+  const f = await setup([reply('First half', 'length')])
+  f.model.setDraft('Write a long answer')
+  await f.model.send()
+  flushSync()
+  expect(f.session.snapshot.incomplete).toBe(true)
+  expect(f.session.snapshot.outputLimit).toBe(true)
+  expect(f.target.textContent).toContain(agentPanelEnglish.outputLimit)
+  expect(f.target.textContent).not.toContain(agentPanelEnglish.incomplete)
+  expect(f.ui.getByRole('button', { name: 'Continue' })).toBeTruthy()
+})
+
 it('citation links navigate the editor and never render other markup', async () => {
   const onNavigate = vi.fn()
   const f = await setup(

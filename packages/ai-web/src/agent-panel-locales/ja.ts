@@ -59,6 +59,7 @@ export default {
   copied: 'コピーしました',
   continue: '続ける',
   incomplete: '回答が完了する前に停止しました。',
+  outputLimit: '回答が完了する前に、モデルの出力上限に達しました。',
   trackRevisions: 'AIの編集を変更履歴として記録',
   confirmTitle: 'この操作を許可しますか？',
   confirmAllow: '今回のみ許可',

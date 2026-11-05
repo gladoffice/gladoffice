@@ -207,6 +207,13 @@ export function geminiToolInput(call: Json): Json {
     )
   return toolInput(call.args === undefined ? {} : call.args)
 }
+/**
+ * A call of a turn cut off by the output limit: released unrunnable, without its partial
+ * arguments, so the agent loop asks the model to split it (docs/spec/ai.md, Output limit).
+ */
+export function cutOff(call: Omit<ToolCall, 'input' | 'truncated'>): ToolCall {
+  return { ...call, input: {}, truncated: true }
+}
 export function assertCompletedTools(provider: Provider, completion: Completion): void {
   const calls = completion.toolCalls
   if (
@@ -220,7 +227,8 @@ export function assertCompletedTools(provider: Provider, completion: Completion)
       : provider === 'anthropic'
         ? ['tool_use', 'end_turn', 'stop_sequence']
         : ['stop', 'tool_calls']
-  if (calls.length && !successfulReasons.includes(completion.stopReason)) throw invalid()
+  const cut = completion.stopReason === 'max_tokens' && calls.every((call) => call.truncated)
+  if (calls.length && !cut && !successfulReasons.includes(completion.stopReason)) throw invalid()
 }
 function parseInput(value: string): Json {
   try {
@@ -383,30 +391,37 @@ export async function readProviderStream(
   )
   checkAbort(signal)
   if (!terminal) throw invalid()
+  const cut = stopReason === 'max_tokens'
   const toolCalls =
     config.provider === 'gemini'
-      ? geminiCalls
+      ? cut
+        ? geminiCalls.map(({ input: _input, ...call }) => cutOff(call))
+        : geminiCalls
       : config.provider === 'anthropic'
         ? [...blocks.entries()]
             .sort(([a], [b]) => a - b)
             .flatMap(([, block]): ToolCall[] =>
               block.call
-                ? [
-                    {
-                      id: block.call.id,
-                      name: block.call.name,
-                      input: block.call.arguments ? parseInput(block.call.arguments) : block.input!,
-                    },
-                  ]
+                ? cut
+                  ? [cutOff({ id: block.call.id, name: block.call.name })]
+                  : [
+                      {
+                        id: block.call.id,
+                        name: block.call.name,
+                        input: block.call.arguments
+                          ? parseInput(block.call.arguments)
+                          : block.input!,
+                      },
+                    ]
                 : [],
             )
         : [...calls.entries()]
             .sort(([a], [b]) => a - b)
-            .map(([, call]) => ({
-              id: call.id,
-              name: call.name,
-              input: parseInput(call.arguments),
-            }))
+            .map(([, call]) =>
+              cut
+                ? cutOff({ id: call.id, name: call.name })
+                : { id: call.id, name: call.name, input: parseInput(call.arguments) },
+            )
   const completion: Completion = { text, toolCalls, stopReason, ...(usage ? { usage } : {}) }
   assertCompletedTools(config.provider, completion)
   assertNoKey(completion, config.apiKey)

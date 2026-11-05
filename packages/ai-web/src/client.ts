@@ -3,6 +3,7 @@ import { isDesktopAi, providerFetch, validateConfiguration } from './settings'
 import {
   assertNoKey,
   assertCompletedTools,
+  cutOff,
   guardedText,
   readProviderJson,
   readProviderStream,
@@ -182,13 +183,22 @@ function geminiMessages(messages: Message[]): Json[] {
     return { role: m.role === 'assistant' ? 'model' : 'user', parts }
   })
 }
+/**
+ * Anthropic requires a limit and many custom endpoints default to 4,096 tokens, which a
+ * reasoning model spends before its answer; OpenAI and Gemini default to the model's own.
+ */
+const DEFAULT_OUTPUT_LIMIT = 32000
 export function buildRequest(
   input: AiConfiguration,
   request: CompletionRequest,
   stream = false,
 ): { url: string; headers: Record<string, string>; body: Json } {
   const config = validateConfiguration(input)
-  const limit = Math.min(65536, Math.max(1, request.maxTokens ?? 4096))
+  // A caller's limit is sent as given; otherwise room for reasoning and long tool
+  // arguments (docs/spec/ai.md, Output limit).
+  const explicit =
+    request.maxTokens === undefined ? undefined : Math.min(65536, Math.max(1, request.maxTokens))
+  const limit = explicit ?? DEFAULT_OUTPUT_LIMIT
   if (config.provider === 'anthropic')
     return {
       url: 'https://api.anthropic.com/v1/messages',
@@ -224,7 +234,7 @@ export function buildRequest(
       body: {
         systemInstruction: { parts: [{ text: request.system }] },
         contents: geminiMessages(request.messages),
-        generationConfig: { maxOutputTokens: limit },
+        ...(explicit ? { generationConfig: { maxOutputTokens: explicit } } : {}),
         ...(request.tools?.length
           ? {
               tools: [
@@ -253,7 +263,11 @@ export function buildRequest(
     body: {
       model: config.model,
       messages: openAiMessages(request),
-      ...(config.provider === 'custom' ? { max_tokens: limit } : { max_completion_tokens: limit }),
+      ...(config.provider === 'custom'
+        ? { max_tokens: limit }
+        : explicit
+          ? { max_completion_tokens: explicit }
+          : {}),
       stream,
       // OpenAI reports usage, cache hits included, in a stream only on request; custom
       // endpoints may reject the field.
@@ -288,9 +302,14 @@ function normalizeResponse(config: AiConfiguration, data: unknown): Completion {
         .filter((b) => b.type === 'text')
         .map((b) => string(b.text))
         .join(''),
-      toolCalls: blocks
-        .filter((b) => b.type === 'tool_use')
-        .map((b) => ({ id: string(b.id), name: string(b.name), input: toolInput(b.input) })),
+      toolCalls:
+        json.stop_reason === 'max_tokens'
+          ? blocks
+              .filter((b) => b.type === 'tool_use')
+              .map((b) => cutOff({ id: string(b.id), name: string(b.name) }))
+          : blocks
+              .filter((b) => b.type === 'tool_use')
+              .map((b) => ({ id: string(b.id), name: string(b.name), input: toolInput(b.input) })),
       stopReason: string(json.stop_reason),
     })
   }
@@ -311,12 +330,14 @@ function normalizeResponse(config: AiConfiguration, data: unknown): Completion {
         .filter((b) => b.functionCall)
         .map((b, i) => {
           const c = object(b.functionCall)
-          return {
+          const call = {
             id: string(c.id) || `call-${i}`,
             name: string(c.name),
-            input: geminiToolInput(c),
             signature: string(b.thoughtSignature) || undefined,
           }
+          return candidate.finishReason === 'MAX_TOKENS'
+            ? cutOff(call)
+            : { ...call, input: geminiToolInput(c) }
         }),
       stopReason:
         candidate.finishReason === 'MAX_TOKENS'
@@ -330,6 +351,8 @@ function normalizeResponse(config: AiConfiguration, data: unknown): Completion {
   const toolCalls: ToolCall[] = array(message.tool_calls).map((raw) => {
     const t = object(raw)
     const fn = object(t.function)
+    if (choice.finish_reason === 'length')
+      return cutOff({ id: string(t.id), name: string(fn.name) })
     let input: unknown
     try {
       input = JSON.parse(string(fn.arguments))

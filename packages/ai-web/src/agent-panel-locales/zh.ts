@@ -55,6 +55,7 @@ export default {
   copied: '已复制',
   continue: '继续',
   incomplete: '回复在完成前已中断。',
+  outputLimit: '回复在完成前已达到模型的输出上限。',
   trackRevisions: '将AI编辑记录为修订',
   confirmTitle: '允许此操作吗？',
   confirmAllow: '仅允许一次',

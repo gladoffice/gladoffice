@@ -57,6 +57,7 @@ export const agentPanelEnglish = {
   copied: 'Copied',
   continue: 'Continue',
   incomplete: 'The answer stopped before it was finished.',
+  outputLimit: 'The answer hit the model’s output limit before it was finished.',
   trackRevisions: 'Track AI edits as revisions',
   confirmTitle: 'Allow this action?',
   confirmAllow: 'Allow once',

@@ -61,6 +61,7 @@ export default {
   copied: 'Copié',
   continue: 'Continuer',
   incomplete: 'La réponse s’est arrêtée avant d’être terminée.',
+  outputLimit: 'La réponse a atteint la limite de sortie du modèle avant d’être terminée.',
   trackRevisions: 'Enregistrer les modifications de l’IA dans le suivi des modifications',
   confirmTitle: 'Autoriser cette action ?',
   confirmAllow: 'Autoriser une fois',

@@ -58,6 +58,7 @@ export default {
   copied: 'Đã sao chép',
   continue: 'Tiếp tục',
   incomplete: 'Câu trả lời đã dừng trước khi hoàn tất.',
+  outputLimit: 'Câu trả lời đã đạt giới hạn đầu ra của mô hình trước khi hoàn tất.',
   trackRevisions: 'Theo dõi chỉnh sửa của AI dưới dạng thay đổi',
   confirmTitle: 'Cho phép hành động này?',
   confirmAllow: 'Cho phép một lần',

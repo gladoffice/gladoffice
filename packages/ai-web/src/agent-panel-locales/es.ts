@@ -59,6 +59,7 @@ export default {
   copied: 'Copiado',
   continue: 'Continuar',
   incomplete: 'La respuesta se detuvo antes de terminar.',
+  outputLimit: 'La respuesta alcanzó el límite de salida del modelo antes de terminar.',
   trackRevisions: 'Registrar las ediciones de la IA con control de cambios',
   confirmTitle: '¿Permitir esta acción?',
   confirmAllow: 'Permitir una vez',

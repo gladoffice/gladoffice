@@ -621,17 +621,15 @@ describe('incremental direct-provider streaming', () => {
   )
 
   it.each([
-    ['openai', 'length'],
     ['openai', 'content_filter'],
     ['openai', 'unknown'],
-    ['anthropic', 'max_tokens'],
     ['anthropic', 'refusal'],
-    ['gemini', 'MAX_TOKENS'],
     ['gemini', 'SAFETY'],
     ['gemini', 'MALFORMED_FUNCTION_CALL'],
     ['gemini', 'UNEXPECTED_TOOL_CALL'],
   ] as const)(
-    'failed refused or truncated terminal reasons never release complete tools: %s %s',
+    // a turn cut off by the output limit releases its calls marked truncated (output-limit.test.ts)
+    'failed or refused terminal reasons never release complete tools: %s %s',
     async (provider, reason) => {
       const s = await transport({ ...config, provider })
       if (provider === 'openai') {

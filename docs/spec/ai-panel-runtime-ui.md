@@ -285,12 +285,15 @@ successful provider completion.
 Parsed arguments alone never authorize a tool after a failed, refused or truncated
 provider turn. Tool release requires a successful terminal reason: OpenAI/custom
 `stop` or `tool_calls`, Anthropic `tool_use`, `end_turn` or `stop_sequence`, and
-Gemini `STOP`. Missing, unknown, safety/refusal, malformed-function, unexpected-tool
-and token-limit terminal reasons reject every buffered tool. Text-only token-limit
-responses still complete with normalized `max_tokens` for the existing truncated
-text UI. This rule applies equally to SSE and JSON-only responses.
+Gemini `STOP`. Missing, unknown, safety/refusal, malformed-function and unexpected-tool
+terminal reasons reject every buffered tool. A token-limit terminal reason releases
+every call of the turn marked `truncated`, with empty arguments and never run, so the
+agent loop asks the model to split it ([ai.md](ai.md), Output limit). Text-only
+token-limit responses complete with normalized `max_tokens` for the truncated text UI.
+This rule applies equally to SSE and JSON-only responses.
 
-- `failed refused or truncated terminal reasons never release complete tools`
+- `failed or refused terminal reasons never release complete tools`
+- `a tool call cut off by the output limit goes back to the model to split`
 - `text-only token limits retain normalized truncation without tool calls`
 
 Known tool-fragment fields are type-checked rather than string-coerced: present

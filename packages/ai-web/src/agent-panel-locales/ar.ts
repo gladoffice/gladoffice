@@ -59,6 +59,7 @@ export default {
   copied: 'تم النسخ',
   continue: 'متابعة',
   incomplete: 'توقفت الإجابة قبل اكتمالها.',
+  outputLimit: 'بلغت الإجابة الحد الأقصى لمخرجات النموذج قبل اكتمالها.',
   trackRevisions: 'تعقب تعديلات الذكاء الاصطناعي كتغييرات',
   confirmTitle: 'هل تسمح بهذا الإجراء؟',
   confirmAllow: 'السماح مرة واحدة',

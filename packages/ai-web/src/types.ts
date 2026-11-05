@@ -18,6 +18,8 @@ export interface ToolCall {
   name: string
   input: Record<string, unknown>
   signature?: string | undefined
+  /** Cut off by the output limit: never run; the agent loop asks for smaller calls. */
+  truncated?: boolean | undefined
 }
 export type Message =
   | { role: 'user'; text: string; images?: { base64: string; mime: string }[] | undefined }

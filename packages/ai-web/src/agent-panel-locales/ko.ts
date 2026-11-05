@@ -58,6 +58,7 @@ export default {
   copied: '복사됨',
   continue: '계속',
   incomplete: '답변이 완료되기 전에 중단되었습니다.',
+  outputLimit: '답변이 완료되기 전에 모델의 출력 한도에 도달했습니다.',
   trackRevisions: 'AI 편집을 변경 내용 추적으로 기록',
   confirmTitle: '이 작업을 허용할까요?',
   confirmAllow: '한 번 허용',
