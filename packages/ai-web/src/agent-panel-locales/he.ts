@@ -55,6 +55,7 @@ export default {
   stepProgress: 'העבודה מתבצעת… {done} מתוך {total}',
   stepRead: 'עיין במסמך',
   stepChanged: 'שינה את המסמך',
+  stepFile: 'כתב קובץ',
   stepDeclined: 'דחית את השלב הזה',
   stepNotCompleted: 'העורך לא השלים את השלב הזה',
   steps: 'שלבים: {count}',

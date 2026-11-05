@@ -56,6 +56,7 @@ export default {
   stepProgress: 'Đang làm việc… {done}/{total}',
   stepRead: 'Đã xem tài liệu',
   stepChanged: 'Đã thay đổi tài liệu',
+  stepFile: 'Đã ghi tệp',
   stepDeclined: 'Bạn đã từ chối bước này',
   stepNotCompleted: 'Trình chỉnh sửa chưa hoàn tất bước này',
   steps: 'Bước: {count}',

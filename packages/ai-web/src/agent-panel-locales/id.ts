@@ -57,6 +57,7 @@ export default {
   stepProgress: 'Sedang bekerja… {done} dari {total}',
   stepRead: 'Melihat dokumen',
   stepChanged: 'Mengubah dokumen',
+  stepFile: 'Menulis file',
   stepDeclined: 'Anda menolak langkah ini',
   stepNotCompleted: 'Editor tidak menyelesaikan langkah ini',
   steps: 'Langkah: {count}',

@@ -53,6 +53,7 @@ export default {
   stepProgress: '正在处理…（{done}/{total}）',
   stepRead: '已查看文档',
   stepChanged: '已更改文档',
+  stepFile: '已写入文件',
   stepDeclined: '你已拒绝此步骤',
   stepNotCompleted: '编辑器未完成此步骤',
   steps: '步骤：{count}',

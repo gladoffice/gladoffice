@@ -55,6 +55,7 @@ export const agentPanelEnglish = {
   stepProgress: 'Working… {done} of {total}',
   stepRead: 'Looked at the document',
   stepChanged: 'Changed the document',
+  stepFile: 'Wrote a file',
   stepDeclined: 'You declined this step',
   stepNotCompleted: 'The editor did not complete this step',
   steps: 'Steps: {count}',

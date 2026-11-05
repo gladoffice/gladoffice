@@ -56,6 +56,7 @@ export default {
   stepProgress: 'Выполняется… {done} из {total}',
   stepRead: 'Документ просмотрен',
   stepChanged: 'Документ изменён',
+  stepFile: 'Файл записан',
   stepDeclined: 'Вы отклонили этот шаг',
   stepNotCompleted: 'Редактор не завершил этот шаг',
   steps: 'Шаги: {count}',

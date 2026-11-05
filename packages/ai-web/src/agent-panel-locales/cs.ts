@@ -56,6 +56,7 @@ export default {
   stepProgress: 'Pracuji… {done} z {total}',
   stepRead: 'Nahlédnutí do dokumentu',
   stepChanged: 'Změna dokumentu',
+  stepFile: 'Zápis souboru',
   stepDeclined: 'Tento krok byl zamítnut',
   stepNotCompleted: 'Editor tento krok nedokončil',
   steps: 'Kroky: {count}',

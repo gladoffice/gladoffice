@@ -56,6 +56,7 @@ export default {
   stepProgress: '작업 중… {done}/{total}',
   stepRead: '문서를 확인했습니다',
   stepChanged: '문서를 변경했습니다',
+  stepFile: '파일을 작성했습니다',
   stepDeclined: '이 단계를 거부했습니다',
   stepNotCompleted: '편집기가 이 단계를 완료하지 못했습니다',
   steps: '단계: {count}',

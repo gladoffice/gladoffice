@@ -969,6 +969,14 @@ describe('workspace control', () => {
     expect(asked).toHaveLength(3)
   })
 
+  it('the dock skill keeps saving and exporting to what the user asked', () => {
+    const { host } = setup()
+    const control = createWorkspaceControl(host, { caller: 'dock', tabId: 'a' })
+    const prompt = createControlSkill(control, () => true, []).systemPrompt ?? ''
+    expect(prompt).toContain('only when the user asked for exactly that')
+    expect(prompt).toMatch(/e-mailing or sharing is not something you can do.*never export a file instead/)
+  })
+
   it('the dock skill answers workspace calls as tool results without changes', async () => {
     const { host } = setup()
     const control = createWorkspaceControl(host, { caller: 'dock', tabId: 'a' })

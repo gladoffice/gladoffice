@@ -57,6 +57,7 @@ export default {
   stepProgress: 'Bezig… {done} van {total}',
   stepRead: 'Document bekeken',
   stepChanged: 'Document gewijzigd',
+  stepFile: 'Bestand geschreven',
   stepDeclined: 'Je hebt deze stap geweigerd',
   stepNotCompleted: 'De editor heeft deze stap niet voltooid',
   steps: 'Stappen: {count}',

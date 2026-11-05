@@ -148,6 +148,8 @@ export const CONFIRM_NAMED_KEYS: Partial<Record<DestructiveKind, AgentPanelKey>>
 }
 /** A tool name as the model sees it: the dock never shows one. */
 const RAW_TOOL_NAME = /^[a-z][a-z0-9]*(_[a-z0-9]+)+$/
+/** Workspace calls that write a file (an export read "Looked at the document"). */
+const FILE_WRITES = new Set(['document_save', 'document_save_as', 'document_export'])
 /**
  * The activity row of a tool call, in the panel's language: the editor's own summary
  * of what it did, or a plain description of the step when it gave none (a raw tool
@@ -170,6 +172,7 @@ export function agentStepLabel(
   if (execution.summary === NOT_COMPLETED_SUMMARY) return t('stepNotCompleted')
   const summary = execution.summary.trim()
   if (summary && summary !== row.call.name && !RAW_TOOL_NAME.test(summary)) return summary
+  if (!execution.isError && FILE_WRITES.has(row.call.name)) return t('stepFile')
   return t(execution.isError ? 'toolFailed' : execution.mutated ? 'stepChanged' : 'stepRead')
 }
 /** The final line of a run that ended without a text answer: what it changed, or nothing. */

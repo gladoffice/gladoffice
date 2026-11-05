@@ -1168,7 +1168,7 @@ export function createControlSkill(
   return {
     id: 'workspace',
     systemPrompt:
-      'Workspace tools act on the whole app: list, open, create, save, export and close tabs, undo and redo, and move an editor to a place. Documents you create or open appear as background tabs; fill them with tab_inspect and tab_execute. Save, close or discard only when the user asked for it. Saving may wait for the user to confirm a prompt.',
+      'Workspace tools act on the whole app: list, open, create, save, export and close tabs, undo and redo, and move an editor to a place. Documents you create or open appear as background tabs; fill them with tab_inspect and tab_execute. Save, export, close or discard only when the user asked for exactly that in their message: sending, e-mailing or sharing is not something you can do, so say so and never export a file instead. Saving may wait for the user to confirm a prompt.',
     tools,
     async executeTool(call, signal): Promise<ToolExecution> {
       if (signal?.aborted || !isCurrent())

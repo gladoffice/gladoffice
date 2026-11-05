@@ -261,6 +261,10 @@ createWorkspaceControl(host, { caller: 'dock', tabId } | { caller: 'bridge' })
   (fail closed: `confirm(null)`, the dock says the editor could not check the call).
   `listTools()` marks these three `destructive: true`. The dock's skill also asks once
   per tab and run before the run first reads or edits another tab (`use-other-tab`).
+  Its prompt allows saving, exporting, closing or discarding only when the user's
+  message asks for exactly that: sending, e-mailing or sharing is not possible and is
+  said so, never answered with an export ("Email this deck to …" exported a PDF without
+  a word, 2026-11-05; `the dock skill keeps saving and exporting to what the user asked`).
   In the shared surface (`createAgentSurface`), an edit tool whose predicate throws
   answers `invalid` from `assess`, so the dock asks. A **bridge** caller is never asked and its `confirm` is
   ignored: the outside harness (Claude Code, Codex, …) has its own permission system.

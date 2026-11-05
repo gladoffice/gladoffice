@@ -59,6 +59,7 @@ export default {
   stepProgress: 'Traitement en cours… {done} sur {total}',
   stepRead: 'Document consulté',
   stepChanged: 'Document modifié',
+  stepFile: 'Fichier écrit',
   stepDeclined: 'Vous avez refusé cette étape',
   stepNotCompleted: 'L’éditeur n’a pas terminé cette étape',
   steps: 'Étapes : {count}',

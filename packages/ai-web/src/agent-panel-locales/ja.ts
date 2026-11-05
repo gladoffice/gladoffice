@@ -57,6 +57,7 @@ export default {
   stepProgress: '処理中…（{done}/{total}）',
   stepRead: 'ドキュメントを確認しました',
   stepChanged: 'ドキュメントを変更しました',
+  stepFile: 'ファイルを書き出しました',
   stepDeclined: 'このステップを拒否しました',
   stepNotCompleted: 'エディターがこのステップを完了しませんでした',
   steps: 'ステップ：{count}',

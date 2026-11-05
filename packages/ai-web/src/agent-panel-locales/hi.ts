@@ -56,6 +56,7 @@ export default {
   stepProgress: 'काम जारी है… {total} में से {done}',
   stepRead: 'दस्तावेज़ देखा गया',
   stepChanged: 'दस्तावेज़ बदला गया',
+  stepFile: 'फ़ाइल लिखी गई',
   stepDeclined: 'आपने इस चरण को अस्वीकार किया',
   stepNotCompleted: 'संपादक ने यह चरण पूरा नहीं किया',
   steps: 'चरण: {count}',

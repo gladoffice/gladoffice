@@ -57,6 +57,7 @@ export default {
   stepProgress: 'جارٍ العمل… {done} من {total}',
   stepRead: 'تم الاطلاع على المستند',
   stepChanged: 'تم تغيير المستند',
+  stepFile: 'تمت كتابة ملف',
   stepDeclined: 'رفضت هذه الخطوة',
   stepNotCompleted: 'لم يُكمل المحرر هذه الخطوة',
   steps: 'الخطوات: {count}',

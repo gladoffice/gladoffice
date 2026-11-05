@@ -134,8 +134,10 @@ and emphasis`, `hostile markup, links and bidi tricks stay inert text`).
   - A prompt over 20 lines shows its first 20 until the user unfolds it.
   - Tool activity is one line, "Steps: N" or "Steps: N · failed: M", that opens to the
     rows. A row says what the step did in the editor's own words (its summary), or in
-    the dock's: "Looked at the document", "Changed the document", "You declined this
-    step", "The editor did not complete this step"; a running step says "Working…" with
+    the dock's: "Looked at the document", "Changed the document", "Wrote a file" (a
+    workspace save or export; an export read "Looked at the document", 2026-11-05),
+    "You declined this step", "The editor did not complete this step"
+    (`a workspace call that writes a file says so in its step row`); a running step says "Working…" with
     its progress. Raw tool names and tool descriptions never show. An editor's summary
     is shown as given, so editors write it in the interface language, one-based (Docs
     in its own dictionaries); the dock's words cover only a summary that is a raw tool

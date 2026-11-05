@@ -57,6 +57,7 @@ export default {
   stepProgress: 'Trabalhando… {done} de {total}',
   stepRead: 'Documento consultado',
   stepChanged: 'Documento alterado',
+  stepFile: 'Arquivo gravado',
   stepDeclined: 'Você recusou esta etapa',
   stepNotCompleted: 'O editor não concluiu esta etapa',
   steps: 'Etapas: {count}',

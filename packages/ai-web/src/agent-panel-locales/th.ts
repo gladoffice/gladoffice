@@ -55,6 +55,7 @@ export default {
   stepProgress: 'กำลังทำงาน… {done} จาก {total}',
   stepRead: 'ดูเอกสารแล้ว',
   stepChanged: 'เปลี่ยนแปลงเอกสารแล้ว',
+  stepFile: 'เขียนไฟล์แล้ว',
   stepDeclined: 'คุณปฏิเสธขั้นตอนนี้',
   stepNotCompleted: 'ตัวแก้ไขไม่ได้ทำขั้นตอนนี้ให้เสร็จ',
   steps: 'ขั้นตอน: {count}',
