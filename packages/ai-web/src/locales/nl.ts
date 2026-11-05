@@ -103,9 +103,12 @@ export default {
     'Verzoeken gaan rechtstreeks naar api.deepseek.com. Maak een sleutel aan op platform.deepseek.com. deepseek-flash kan afbeeldingen lezen en dus gerenderde pagina’s bekijken; deepseek-v4-pro leest alleen tekst.',
   help_openrouter:
     'Verzoeken gaan rechtstreeks naar openrouter.ai, dat ze doorgeeft aan het model dat je kiest. Maak een sleutel aan op openrouter.ai; Verbinding testen toont de model-ID’s.',
-  thinking: 'Laat het model nadenken voordat het antwoordt',
-  thinkingNote:
-    'Langzamer, en lange taken kunnen stoppen voordat ze klaar zijn. Laat dit voor het meeste werk uit.',
+  thinkingMode: 'Nadenken',
+  thinkingAuto: 'Automatisch (per editor)',
+  thinkingOn: 'Altijd aan',
+  thinkingOff: 'Altijd uit',
+  thinkingModeNote:
+    'Nadenken is langzamer, maar levert minder fouten op. Bij Automatisch denkt het model na in documenten, spreadsheets, PDF en code, waar nauwkeurigheid telt, en antwoordt het sneller in ontwerpen, websites, apps, presentaties en muziek.',
   pictures: 'Dit model kan afbeeldingen lezen',
   picturesNote:
     'Vink dit aan als het model afbeeldingen accepteert (gerenderde pagina’s, bijgevoegde afbeeldingen, annotaties). Verbinding testen vinkt het aan wanneer de provider het aangeeft.',

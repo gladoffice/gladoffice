@@ -104,9 +104,12 @@ export default {
     'Żądania trafiają prosto do api.deepseek.com. Klucz utworzysz na platform.deepseek.com. deepseek-flash potrafi czytać obrazy, więc może patrzeć na wyrenderowane strony; deepseek-v4-pro czyta tylko tekst.',
   help_openrouter:
     'Żądania trafiają prosto do openrouter.ai, skąd są przekazywane do wybranego modelu. Klucz utworzysz na openrouter.ai; Przetestuj połączenie pokazuje listę jego identyfikatorów modeli.',
-  thinking: 'Pozwól modelowi myśleć przed odpowiedzią',
-  thinkingNote:
-    'Wolniej, a długie zadania mogą zatrzymać się przed ukończeniem. W większości prac zostaw wyłączone.',
+  thinkingMode: 'Myślenie',
+  thinkingAuto: 'Automatycznie (zależnie od edytora)',
+  thinkingOn: 'Zawsze włączone',
+  thinkingOff: 'Zawsze wyłączone',
+  thinkingModeNote:
+    'Myślenie jest wolniejsze, ale model popełnia mniej błędów. W trybie automatycznym model myśli w dokumentach, arkuszach kalkulacyjnych, plikach PDF i kodzie, gdzie liczy się dokładność, a w projektach, stronach internetowych, aplikacjach, prezentacjach i muzyce odpowiada szybciej.',
   pictures: 'Ten model potrafi czytać obrazy',
   picturesNote:
     'Zaznacz, jeśli model przyjmuje obrazy (wyrenderowane strony, załączone obrazy, adnotacje). Przetestuj połączenie zaznacza to, gdy dostawca to potwierdza.',

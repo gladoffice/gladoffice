@@ -130,7 +130,7 @@ export async function mountAiPanel(
     <label>${h('modelId')}<input id="model" required list="models" placeholder="${h('modelPlaceholder')}" autocomplete="off" dir="ltr"></label>
     <datalist id="models"></datalist>
     <label>${h('apiKey')}<input id="key" type="password" required autocomplete="off" spellcheck="false" dir="ltr"></label>
-    <label id="thinking-label" hidden><input id="thinking" type="checkbox"> ${h('thinking')}<span class="muted" style="display:block">${h('thinkingNote')}</span></label>
+    <label id="thinking-label" hidden>${h('thinkingMode')}<select id="thinking"><option value="auto">${h('thinkingAuto')}</option><option value="on">${h('thinkingOn')}</option><option value="off">${h('thinkingOff')}</option></select><span class="muted" style="display:block">${h('thinkingModeNote')}</span></label>
     <label id="pictures-label" hidden><input id="pictures" type="checkbox"> ${h('pictures')}<span class="muted" style="display:block">${h('picturesNote')}</span></label>
     <label><input id="remember" type="checkbox"> ${h('remember')}</label>
     <p class="muted">${h('rememberNote')}</p>
@@ -150,7 +150,7 @@ export async function mountAiPanel(
   const model = get<HTMLInputElement>('model')
   const key = get<HTMLInputElement>('key')
   const remember = get<HTMLInputElement>('remember')
-  const thinking = get<HTMLInputElement>('thinking')
+  const thinking = get<HTMLSelectElement>('thinking')
   const pictures = get<HTMLInputElement>('pictures')
   const models = get<HTMLDataListElement>('models')
   const status = get('settings-status')
@@ -227,7 +227,8 @@ export async function mountAiPanel(
       model.value = saved.model
       key.value = saved.apiKey
       endpoint.value = saved.baseUrl ?? ''
-      thinking.checked = saved.thinking === true
+      // absent is Auto (docs/spec/ai.md, Thinking)
+      thinking.value = saved.thinking === undefined ? 'auto' : saved.thinking ? 'on' : 'off'
       pictures.checked = modelReadsPictures(saved) !== false
       remember.checked = saved.remember
     }
@@ -267,7 +268,9 @@ export async function mountAiPanel(
     ...(provider.value === 'anthropic' || provider.value === 'openai' || provider.value === 'gemini'
       ? {}
       : { baseUrl: baseUrl() }),
-    ...(thinking.checked && isDeepSeekEndpoint(baseUrl()) ? { thinking: true } : {}),
+    ...(thinking.value !== 'auto' && isDeepSeekEndpoint(baseUrl())
+      ? { thinking: thinking.value === 'on' }
+      : {}),
     ...(providerOf(provider.value as Choice) === 'custom' ? { pictures: pictures.checked } : {}),
   })
   let settingsRevision = 0

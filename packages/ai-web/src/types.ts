@@ -6,7 +6,10 @@ export interface AiConfiguration {
   model: string
   /** Only custom endpoints accept a base URL, ending at the API version, e.g. /v1. */
   baseUrl?: string
-  /** DeepSeek endpoints only: let the model think first (docs/spec/ai.md, Thinking). */
+  /**
+   * DeepSeek endpoints only: true Always on, false Always off, absent Auto, where the
+   * editor decides (docs/spec/ai.md, Thinking).
+   */
   thinking?: boolean
   /**
    * Custom endpoints only: whether the model reads pictures, as the user ticked it (or Test
@@ -56,6 +59,8 @@ export interface CompletionRequest {
   /** Force a call of this tool (a structured answer); omitted, the model chooses. */
   toolChoice?: string | undefined
   maxTokens?: number | undefined
+  /** Whether the editor wants the model to think, when the configuration says Auto. */
+  thinking?: boolean | undefined
 }
 /** Token counts as the provider reported them; a count it did not report is absent. */
 export interface CompletionUsage {

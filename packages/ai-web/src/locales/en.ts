@@ -105,8 +105,12 @@ export const en = {
     'Requests go straight to api.deepseek.com. Create a key at platform.deepseek.com. deepseek-flash can read pictures, so it can look at rendered pages; deepseek-v4-pro reads text only.',
   help_openrouter:
     'Requests go straight to openrouter.ai, which passes them on to the model you choose. Create a key at openrouter.ai; Test connection lists its model IDs.',
-  thinking: 'Let the model think before it answers',
-  thinkingNote: 'Slower, and long tasks may stop before they finish. Leave it off for most work.',
+  thinkingMode: 'Thinking',
+  thinkingAuto: 'Auto (by editor)',
+  thinkingOn: 'Always on',
+  thinkingOff: 'Always off',
+  thinkingModeNote:
+    'Thinking is slower but makes fewer mistakes. Auto lets the model think in documents, spreadsheets, PDF and code, where accuracy matters, and answers faster in designs, websites, apps, presentations and music.',
   pictures: 'This model can read pictures',
   picturesNote:
     'Tick it if the model takes pictures (rendered pages, attached pictures, annotations). Test connection ticks it when the provider says.',

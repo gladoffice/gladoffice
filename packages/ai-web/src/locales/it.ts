@@ -105,9 +105,12 @@ export default {
     'Le richieste vanno direttamente a api.deepseek.com. Crea una chiave su platform.deepseek.com. deepseek-flash sa leggere le immagini, quindi può guardare le pagine renderizzate; deepseek-v4-pro legge solo testo.',
   help_openrouter:
     'Le richieste vanno direttamente a openrouter.ai, che le passa al modello che scegli. Crea una chiave su openrouter.ai; Prova connessione elenca i suoi ID modello.',
-  thinking: 'Lascia che il modello rifletta prima di rispondere',
-  thinkingNote:
-    'È più lento e le attività lunghe possono fermarsi prima di finire. Lascialo disattivato per la maggior parte del lavoro.',
+  thinkingMode: 'Ragionamento',
+  thinkingAuto: 'Automatico (in base all’editor)',
+  thinkingOn: 'Sempre attivo',
+  thinkingOff: 'Sempre disattivato',
+  thinkingModeNote:
+    'Il ragionamento è più lento ma commette meno errori. In automatico il modello ragiona nei documenti, nei fogli di calcolo, nei PDF e nel codice, dove conta la precisione, e risponde più in fretta in design, siti web, app, presentazioni e musica.',
   pictures: 'Questo modello sa leggere le immagini',
   picturesNote:
     'Selezionala se il modello accetta immagini (pagine renderizzate, immagini allegate, annotazioni). Prova connessione la seleziona quando il fornitore lo indica.',

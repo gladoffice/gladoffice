@@ -68,7 +68,7 @@ export function createAgentWriterHost(options: AgentWriterHostOptions): AgentWri
   const access = options.access ?? getAgentAccess
   const transport =
     options.createTransport ??
-    ((accessGeneration: number) => createAgentTransport({ accessGeneration }))
+    ((accessGeneration: number) => createAgentTransport({ accessGeneration, domain: 'docs' }))
   let disposed = false
   let active: Active | undefined
   const post = (message: AgentWriterEvent) => {
