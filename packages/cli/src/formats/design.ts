@@ -20,6 +20,7 @@ import {
   type PageSummary,
 } from '../../../artboard/src/agent/design-ops'
 import { loadCatalog, validateDocument } from '../../../templates/scripts/validate-core.mjs'
+import { SCRIPTS } from '../../../fonts/src/scripts.mjs'
 import type { IssueDraft } from '../check'
 import { renderGroups, signatureFromSchema, withFingerprint, type OpCatalog } from '../op-catalog'
 import { templatesDir } from '../resources'
@@ -103,6 +104,34 @@ function designCatalog(): Catalog {
     catalog = loadCatalog() as Catalog
   }
   return catalog
+}
+
+/** At most this many families are named for a script. */
+const SCRIPT_FONTS_LISTED = 10
+
+/**
+ * For "font X cannot render Han text" findings: the GladOffice families that draw each
+ * script named, its fallback first (docs/spec/ai.md, Outside agents), or undefined.
+ */
+export function scriptFontHint(messages: readonly string[]): string | undefined {
+  const named = new Set(
+    messages.flatMap((m) => [...m.matchAll(/cannot render (\S+) text/g)].map((x) => x[1]!)),
+  )
+  if (!named.size) return undefined
+  const { FONT_SCRIPTS } = designCatalog()
+  const parts = SCRIPTS.filter((c) => named.has(c.name)).map((c) => {
+    // the fallback, then by the script's first tag a family has (Han: simplified Chinese first)
+    const rank = (family: string, tags: Set<string>) =>
+      family === c.fallback ? -1 : c.tags.findIndex((t) => tags.has(t))
+    const families = [...FONT_SCRIPTS]
+      .filter(([, tags]) => c.tags.some((t) => tags.has(t)))
+      .sort(([a, at], [b, bt]) => rank(a, at) - rank(b, bt) || a.localeCompare(b))
+      .map(([family]) => family)
+    const listed = families.slice(0, SCRIPT_FONTS_LISTED).join(', ')
+    const more = families.length > SCRIPT_FONTS_LISTED ? ` (${families.length} in all)` : ''
+    return `${c.name}: ${listed}${more}`
+  })
+  return parts.length ? `fonts that draw it — ${parts.join('; ')}` : undefined
 }
 
 /** The template validator's verdict; layout estimates and fonts that are not GladOffice fonts warn. */

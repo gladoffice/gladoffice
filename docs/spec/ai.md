@@ -569,7 +569,12 @@ also ships without Node as a standalone installer and inside the desktop app, an
   chunks, entry `dist/gladoffice.mjs` (engines load on first use;
   [agent-connector.md](agent-connector.md#startup)), and copies the runtime assets beside it (PDFium and the
   spreadsheet WASM, the skill, the design validator catalog, licenses and
-  `THIRD-PARTY-LICENSES.txt`). jsdom is the only runtime dependency. Spreadsheets run
+  `THIRD-PARTY-LICENSES.txt`). jsdom is the only runtime dependency. A CommonJS package
+  that a chunk loads with `import()` is bundled from its ES build (`pdf-lib`,
+  `@pdf-lib/fontkit`): split into a chunk of its own, a CommonJS module exports only
+  `default`, and the score export found no `PDFDocument`
+  (`loads no CommonJS-only chunk with import(), whose named exports would be missing`,
+  `renders a score PDF from the built dist`). Spreadsheets run
   on `packages/xlsx-wasm` in process (the browser's engine).
 - **Kept:**
   - `info`, `convert`, `create`, `merge`;
@@ -582,9 +587,9 @@ also ships without Node as a standalone installer and inside the desktop app, an
     (`refuses a browser page from another origin, so a website cannot fill the disk`,
     `still serves the MCP SDK client without a token`).
 - **Added:**
-  - `design read|apply|check|create` for `.glad`. Ops: `addElement`, `updateElement`,
-    `removeElement`, `setText`, `setRichText`, `setFill`, `move`, `resize`, `addPage`, `removePage`,
-    `fillFields`. `check` is `validateDocument` from
+  - `design read|apply|check|create` for `.glad`. 47 ops in 8 groups (`guide design`
+    lists them), among them `addElement`, `updateElement`, `removeElement`, `setText`,
+    `setRichText`, `setFill`, `move`, `resize`, `addPage`, `removePage` and `fillFields`. `check` is `validateDocument` from
     `packages/templates/scripts/validate-core.mjs`, the template validator CI runs.
     `create` takes a template (library id in a checkout, or a template file) or
     `--blank WxH`.
@@ -607,11 +612,28 @@ also ships without Node as a standalone installer and inside the desktop app, an
     document's kind is the file's own (`kind`), else the template's (a blank file
     written with a website template becomes a website), else what the file looks like
     (`resolveKind`).
+    `design write` and `design apply-template` check the file they wrote: with check
+    errors the result is `partial` (not `ok`), the summary says how many, and
+    `detail.check` lists the first ten; the summary counts slides for a deck and pages
+    otherwise (`design write reports partial, with the check errors, when the written
+    file does not validate`).
   - `music read|apply|check|create|render|harmonize|search|open` for `.gladmusic` and
     the music library, and `convert` between `.gladmusic`, MusicXML and MIDI; MCP
     `music_read`, `music_apply`, `music_check`, `create_music`, `music_render`,
     `music_harmonize`, `music_library_search`, `music_library_open` and
     `guide("music", <group>)` (music.md › Command line and MCP).
+  - **Fonts for a script.** When `design apply` refuses ops because a font cannot draw a
+    script ("cannot render Han text"), its suggestion names the GladOffice families that
+    draw it: the script's fallback first, then by the script's first catalogue tag
+    (Han: simplified Chinese first), ten at most with the total; `design check` gives
+    the same list as `detail.script_fonts`
+    (`a font that cannot draw Han text names the fonts that can`).
+  - **Libraries.** The template library and the music library ship in a checkout, not in
+    the npm package. Where one is missing the MCP server lists no tool that needs it
+    (`template_search`; `music_library_search`, `music_library_open`) and its
+    instructions say so once: the template tools take a template `.json` path, a new
+    song starts with `create_music`
+    (`hides the library tools and says so in the instructions`). No downloader yet.
   - **Decisions** (In-app agent, Decisions) by the rules only: `design write` gives a
     page without a role the rules' role, `design search` recommends no hit, and no
     command sends a request (`the CLI sends no decision request`).
@@ -629,8 +651,8 @@ also ships without Node as a standalone installer and inside the desktop app, an
   - The same ops as MCP tools (`design_*`, `text_*`) and `guide design|text`. The
     MCP `*_apply` tools list their ops by name; the model reads a group's fields with
     `guide` before its first op ([agent-editors.md](agent-editors.md#guides-and-the-token-budget)).
-    The tool list is about 46 KB (about 11k tokens; it was 114 KB with every op's
-    schema advertised).
+    The list of 44 tools (the live ones come after `live_connect`) is about 57 KB
+    (about 14k tokens; it was 114 KB with every op's schema advertised).
   - **The live app** ([browser-bridge.md](browser-bridge.md), CLI): `gladoffice live …`
     commands and the MCP `live_pages`, `live_connect` and `live_<tool>` tools work in
     the GladOffice tab the user has open (through the extension) or the desktop app
@@ -642,7 +664,9 @@ also ships without Node as a standalone installer and inside the desktop app, an
     messaging relay the browser starts, and `mcp install|uninstall|list` also handle
     its native host registration for Chrome, Chromium, Edge, Brave and Firefox.
 - **Removed:**
-  - Genspark cloud commands: `search`, `image`, `media`, `capabilities`.
+  - Genspark cloud commands: `search`, `image`, `media`, `capabilities`. No guide names
+    them on either surface; the deck design guide tells both to use the material and
+    pictures the agent has (`name only commands the CLI has (no capabilities, search or image)`).
   - `selection`, `open` and `install-cli`, which needed the desktop app.
   - Everything that printed through the app: PDF output (`convert --to pdf`,
     `create --type pdf`), `html→docx`, `render` of Office documents, `slides render`
@@ -651,6 +675,15 @@ also ships without Node as a standalone installer and inside the desktop app, an
 - The bundled skill (`skills/gladoffice`) teaches agents the workflow: read, apply ops,
   check, re-read; and, for a file open in the app, the live tools
   ([agent-connector.md](agent-connector.md#the-skill)).
+- **Strict inputs.** Every MCP tool's input schema says `additionalProperties: false`
+  (the command tools, the deck tools, `live_pages`, `live_connect` and the mirrored
+  `live_*` tools), and a call with a parameter the tool does not have runs nothing: it
+  answers `unknown_parameter` with the closest name (`did you mean`) and the tool's
+  parameters in `detail.parameters`, so a misspelt `dry_run` never edits a file in place
+  (`refuses an unknown parameter with did-you-mean and leaves the file alone`). The
+  command line already refuses an unknown option (`unknown_option`); a boolean flag
+  given a value (`--full=true`) is a usage error in the same JSON envelope, never a
+  stack trace (`answers a JSON usage error, not a stack trace`).
 - **Files open in the app.** A write to a file a running GladOffice tab has open is
   refused with `file_open_in_app` ([agent-connector.md](agent-connector.md#open-files)).
 - **Spreadsheet caches.** After `sheet apply`, evaluate formulas in the resulting
@@ -681,8 +714,18 @@ also ships without Node as a standalone installer and inside the desktop app, an
   (a row total `=SUM(B2:D2)`, absolute references outside the sorted rows) with their
   rows, shifted as Excel shifts them; a formula that refers to another row of the
   block, or to a row of another sheet, is refused. A formula the batch wrote that
-  evaluates to `#REF!` (a missing sheet or cell) is reported (`formula_errors`).
-  `create_xlsx` over MCP names the sheet of a 2-D array `Sheet1`. `convert --to csv`
+  evaluates to `#REF!` (a missing sheet or cell) is reported (`formula_errors`), and so
+  is one that evaluates to another error value (`#DIV/0!`, `#VALUE!`, `#N/A`…) with the
+  cell and the value (`warns when a written formula evaluates to #DIV/0!`). A formula no
+  spreadsheet parses (an unclosed `(` or quote, a `)` too many, nothing after `=`, a
+  trailing operator) is refused before anything is written, in ops (`op_rejected`),
+  `cells` and `create` tables (`invalid_argument`); everything else, including functions
+  the local engine does not know, goes to the engine
+  (`refuses an unparseable formula and writes nothing, in ops, cells and new workbooks`).
+  `create_xlsx` over MCP names the sheet of a 2-D array `Sheet1`. `create` refuses an
+  `--out` whose extension is not the type's (`.txt` for a docx), and `--ops` together
+  with `--spec`; over MCP two parameters that give one option (`markdown` and `html`)
+  are refused (`refuses two ways of giving the same content, and an output of another type`). `convert --to csv`
   writes the displayed text on purpose (editors.md, Export CSV).
 - **Slide pictures.** `addPicture`, `replacePicture` and `setImageFill`, which the
   app's agent cannot call (it inserts web pictures with its own tools), are in the CLI
@@ -695,6 +738,10 @@ also ships without Node as a standalone installer and inside the desktop app, an
 overlaps no other text`, `packages/pipelines/tests/layout-audit.test.ts`).
 - **Slide state in reads.** `slides read` gives a slide's `transition`, `advanceMs` and
   `hidden` when set, and with `full` its review `comments` (author, date, text).
+- **Deck start.** `deck_start` checks the outline (with its style sheet) in the session's
+  scratch folder before it writes anything: an outline with errors leaves an existing
+  deck's `outline.json` and `style.md` as they were and says nothing was written
+  (`walks the deck stages in order and refuses to skip one`).
 - **Rebuilt slides.** `slides replace` and `deck_replace` build the slide as a new part,
   so it gets a new id: the result gives it as `detail.id` (and the old one as
   `replaced_id`); the other slides keep theirs.
@@ -703,6 +750,16 @@ overlaps no other text`, `packages/pipelines/tests/layout-audit.test.ts`).
   keeping an existing file's permissions. If a locked target still refuses replacement
   after retrying, the edit fails without truncating the original. The temporary file is
   removed, and the error tells the user to close the locking program or choose `--out`.
+- **Inputs.** A path starting with `~` is under the home folder (a harness passes paths
+  without a shell; `expands ~ in paths given without a shell`). The commands that read an
+  Office file (`docs`, `sheet`, `slides`, `info`, `convert`, `merge`) look at its bytes
+  first and answer `invalid_file` with one sentence: empty, plain text, cut off (no ZIP
+  directory), a legacy or password-protected OLE file, a ZIP without an Office main part
+  (`says a file is empty, plain text, cut off or a legacy OLE file`), or another kind
+  than the command reads or the extension says, with the tools for it
+  (`names the kind of a file given to the wrong tools, or under the wrong extension`).
+  The package limits are checked before (`resource_limit`); `render` and the live tools
+  leave the bytes to the renderer and the app.
 - **Path policy.** `GLADOFFICE_ALLOWED_ROOTS` confines every file the CLI reads or writes,
   including the images next to a template file given to `design create --template`
   (`a template file's images outside the allowed roots are refused`).

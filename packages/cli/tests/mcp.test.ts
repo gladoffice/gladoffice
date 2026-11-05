@@ -91,11 +91,10 @@ describe('mcp tool table', () => {
       '2',
       '--scale',
       '1.5',
-      // rulers are on by default for an AI (docs/spec/agent-editors.md, Render, Rulers)
-      '--rulers',
     ])
-    const plain = buildArgv(tools.get('render')!, { file: 'd.pdf', out: 'shots', rulers: false })
-    expect(plain.argv).toEqual(['render', 'd.pdf', '--out', 'shots'])
+    // rulers only on request, as on the command line (docs/spec/agent-editors.md, Render, Rulers)
+    const ruled = buildArgv(tools.get('render')!, { file: 'd.pdf', out: 'shots', rulers: true })
+    expect(ruled.argv).toEqual(['render', 'd.pdf', '--out', 'shots', '--rulers'])
 
     const guide = buildArgv(tools.get('guide')!, { domain: 'slides' })
     expect(guide.argv).toEqual(['guide', '--surface', 'mcp', 'slides'])
@@ -126,6 +125,30 @@ describe('mcp tool table', () => {
     const names = TOOLS.map((t) => t.name)
     for (const gone of ['open', 'selection', 'create_pdf', 'slides_render']) {
       expect(names).not.toContain(gone)
+    }
+  })
+})
+
+describe('mcp server without the libraries (the npm package)', () => {
+  it('hides the library tools and says so in the instructions', async () => {
+    const ctx = createContext({ cwd: tempDir(), env: { ...process.env, GLADOFFICE_AUDIT_LOG: 'off' }, log: () => {} })
+    const server = await createMcpServer(ctx, { registry, libraries: { templates: false, music: false } })
+    const [a, b] = InMemoryTransport.createLinkedPair()
+    await server.connect(a)
+    const client = new Client({ name: 'test', version: '0' })
+    await client.connect(b)
+    try {
+      const names = (await client.listTools()).tools.map((t) => t.name)
+      for (const hidden of ['template_search', 'music_library_search', 'music_library_open'])
+        expect(names).not.toContain(hidden)
+      expect(names).toEqual(expect.arrayContaining(['apply_template', 'write_content', 'create_music']))
+      const instructions = client.getInstructions() ?? ''
+      expect(instructions).toContain('no template library')
+      expect(instructions).toContain('no music library')
+      expect(instructions).not.toContain('music_library_search +')
+    } finally {
+      await client.close()
+      disposeContext(ctx)
     }
   })
 })
@@ -269,8 +292,9 @@ describe('mcp server', () => {
     // The apply tools list their ops by name and the guide tool gives the fields
     // (docs/spec/agent-editors.md, Guides and the token budget): 45 KB, about 11k tokens,
     // down from 114 KB when every op's schema was advertised (2026-10-17). The eight music
-    // tools add 7.6 KB (2026-10-25: 55.0 KB).
-    expect(bytes).toBeLessThanOrEqual(56 * 1024)
+    // tools add 7.6 KB (2026-10-25: 55.0 KB); every schema closed with
+    // additionalProperties: false adds 1.4 KB (2026-11-05: 44 tools, 56.6 KB).
+    expect(bytes).toBeLessThanOrEqual(58 * 1024)
     expect(bytes).toBeGreaterThan(30 * 1024)
   })
 
@@ -351,6 +375,59 @@ describe('mcp server', () => {
     const r = await call('info', { file: join(dir, 'missing.docx') })
     expect(r.isError).toBe(true)
     expect(r.json()).toMatchObject({ status: 'error', code: 2, error: 'file_not_found' })
+  })
+
+  it('advertises every tool with additionalProperties false', async () => {
+    const { tools } = await client.listTools()
+    for (const tool of tools)
+      expect(tool.inputSchema, tool.name).toMatchObject({ additionalProperties: false })
+  })
+
+  it('refuses an unknown parameter with did-you-mean and leaves the file alone', async () => {
+    const copy = join(dir, 'strict.docx')
+    copyFileSync(DOCX, copy)
+    const before = readFileSync(copy)
+    for (const typo of ['dryrun', 'dryRun']) {
+      const r = await call('docs_apply', {
+        file: copy,
+        ops: [{ op: 'findReplace', find: 'a', replace: 'b' }],
+        [typo]: true,
+      })
+      expect(r.isError).toBe(true)
+      expect(r.json()).toMatchObject({
+        status: 'error',
+        error: 'unknown_parameter',
+        detail: { unknown: [typo] },
+      })
+      expect(r.json().suggestion).toContain('`dry_run`')
+    }
+    expect(readFileSync(copy).equals(before)).toBe(true)
+    const deck = await call('deck_build', { dir: join(dir, 'nodeck'), outt: 'x.pptx' })
+    expect(deck.json()).toMatchObject({ error: 'unknown_parameter' })
+    expect(deck.json().suggestion).toContain('`out`')
+    const live = await call('live_pages', { ap: 'web' })
+    expect(live.json()).toMatchObject({ error: 'unknown_parameter' })
+  })
+
+  it('refuses two ways of giving the same content, and an output of another type', async () => {
+    const both = await call('create_docx', {
+      markdown: '# a',
+      html: '<p>b</p>',
+      out: join(dir, 'both.docx'),
+    })
+    expect(both.json()).toMatchObject({ error: 'invalid_argument', detail: { given: ['markdown', 'html'] } })
+    expect(existsSync(join(dir, 'both.docx'))).toBe(false)
+    const deck = await call('create_pptx', {
+      ops: [{ op: 'addSlide' }],
+      spec: { pages: [] },
+      out: join(dir, 'both.pptx'),
+    })
+    expect(deck.json()).toMatchObject({ error: 'invalid_argument' })
+    expect(deck.json().message).toContain('not both')
+    const txt = await call('create_docx', { markdown: '# a', out: join(dir, 'a.txt') })
+    expect(txt.json()).toMatchObject({ error: 'invalid_argument' })
+    expect(txt.json().message).toContain('writes a .docx file')
+    expect(existsSync(join(dir, 'a.txt'))).toBe(false)
   })
 
   it('applies inline ops to a document without any file from the client', async () => {
@@ -550,6 +627,18 @@ describe('mcp server', () => {
     expect(started.detail.pages.map((p: { title: string }) => p.title)).toEqual(['Cover', 'Close'])
     expect(started.detail.guides.design).toContain('style')
     expect(existsSync(join(deck, 'style.md'))).toBe(true)
+
+    // an outline that fails its check leaves the deck's files as they were
+    const outlineBefore = readFileSync(join(deck, 'outline.json'), 'utf8')
+    const styleBefore = readFileSync(join(deck, 'style.md'), 'utf8')
+    const badStart = await call('deck_start', {
+      dir: deck,
+      style: '# Other style',
+      outline: { core_hook: 'x', pages: [outlinePage('Cover', 'cover', 'no_such_layout')] },
+    })
+    expect(badStart.isError).toBe(true)
+    expect(readFileSync(join(deck, 'outline.json'), 'utf8')).toBe(outlineBefore)
+    expect(readFileSync(join(deck, 'style.md'), 'utf8')).toBe(styleBefore)
 
     const blocked = await call('deck_build', { dir: deck })
     expect(blocked.isError).toBe(true)

@@ -37,7 +37,7 @@ import { describeRoutes, ROUTES } from './convert'
 import { escapeHtml } from '../escape-html'
 
 export const run: CommandDef['run'] = async (args, ctx) => {
-  const input = resolveInput(args.positionals[0], ctx)
+  const input = resolveInput(args.positionals[0], ctx, 'any')
   const from = extension(input)
   const to = flagString(args, 'to')?.toLowerCase()
   if (!to)

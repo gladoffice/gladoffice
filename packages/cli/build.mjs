@@ -146,6 +146,13 @@ async function bundle() {
     legalComments: 'none',
     metafile: true,
     external: ['jsdom'],
+    // The ES builds of the CommonJS packages a chunk loads with `await import(…)`: a CommonJS
+    // module split into its own chunk exports only `default`, so `const { PDFDocument } =
+    // await import('pdf-lib')` found nothing (tests/dist.test.ts).
+    alias: {
+      'pdf-lib': 'pdf-lib/es/index.js',
+      '@pdf-lib/fontkit': '@pdf-lib/fontkit/dist/fontkit.es.js',
+    },
     loader: {
       '.css': 'empty',
       '.ttf': 'empty',

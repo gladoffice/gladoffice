@@ -13,6 +13,7 @@ import { VERSION } from '../cli'
 import type { PathContext } from '../fs'
 import { CONTROL_UNAVAILABLE } from '../live/client'
 import { CliError, toJsonError } from '../result'
+import { strictInput, unknownParameters } from './strict'
 import {
   exportToPath,
   liveStatus,
@@ -190,11 +191,20 @@ export function registerLiveTools(server: McpServer, ctx: PathContext): void {
           name,
           {
             description,
-            // the control validates the input again; the schema is advertised as it is
-            inputSchema: z.looseObject({}).meta(inputSchema),
+            // the control validates the input again; the schema is advertised as it is, closed
+            inputSchema: z.looseObject({}).meta({ additionalProperties: false, ...inputSchema }),
             annotations: liveAnnotations(tool),
           },
-          async (args, extra) => run(tool.name, args as JsonObject, extra.signal),
+          async (args, extra) => {
+            const known = Object.keys((inputSchema.properties as Schema | undefined) ?? {})
+            const unknown =
+              inputSchema.additionalProperties === undefined ||
+              inputSchema.additionalProperties === false
+                ? unknownParameters(name, args, known)
+                : undefined
+            if (unknown) return failure(unknown)
+            return run(tool.name, args as JsonObject, extra.signal)
+          },
         ),
       )
     }
@@ -270,10 +280,12 @@ export function registerLiveTools(server: McpServer, ctx: PathContext): void {
     {
       description:
         'List the GladOffice apps running on this computer (browser tabs through the extension, the desktop app) and their open pages, without asking the user. Then live_connect.',
-      inputSchema: { app: APP },
+      inputSchema: strictInput({ app: APP }),
       annotations: { readOnlyHint: true, openWorldHint: false },
     },
     async (args) => {
+      const unknown = unknownParameters('live_pages', args, ['app'])
+      if (unknown) return failure(unknown)
       try {
         const status = await liveStatus(ctx.env, args.app)
         return text({
@@ -293,17 +305,19 @@ export function registerLiveTools(server: McpServer, ctx: PathContext): void {
     'live_connect',
     {
       description:
-        "Connect to the GladOffice app the user has open (the user approves once per page load). Adds the live_* tools: the workspace (tabs, open, save, export, undo) and each tab's own tools through live_tab_inspect and live_tab_execute.",
-      inputSchema: {
+        "Connect to the GladOffice app the user has open (the user approves once per page load). Adds the live_* tools: the workspace (live_tabs_list, live_file_open, live_document_save, live_document_save_as, live_document_export, undo and redo…) and each tab's own tools through live_tab_inspect and live_tab_execute.",
+      inputSchema: strictInput({
         app: APP,
         pageId: z
           .string()
           .optional()
           .describe('A page id from live_pages (default: the last focused tab)'),
-      },
+      }),
       annotations: { readOnlyHint: false, openWorldHint: false },
     },
     async (args) => {
+      const unknown = unknownParameters('live_connect', args, ['app', 'pageId'])
+      if (unknown) return failure(unknown)
       try {
         const { session: live, tools } = await connect({
           ...(args.app ? { app: args.app } : {}),

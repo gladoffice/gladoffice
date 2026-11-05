@@ -486,6 +486,11 @@ Three releases, each a `##` section: Alpha (`1.0.0-alpha.N`, the first public la
 - [ ] Desktop app comeback: rebuild the deb, test file associations and saving in place (2026-10-17)
 - [ ] Verify the Firefox extension in the browser (2026-10-17)
 - [ ] Rewrite `docs/HANDOVER.md`: music, motion, template site, bridge (2026-10-25)
+- [ ] CLI/MCP: large files are slow: a 200,000-row CSV took 68 s through create_xlsx/sheet tools; measure where the time goes and speed it up (outside-agent evaluation, 2026-11-05) — spec: docs/spec/ai.md (Outside agents: CLI and MCP)
+- [ ] CLI/MCP: render Word and Excel files headless (offline), today `unsupported` outside the app (outside-agent evaluation, 2026-11-05) — spec: docs/spec/ai.md (Outside agents: CLI and MCP)
+- [ ] CLI/MCP: Chinese queries in `template_search` find weak hits; tune the catalogue search for Chinese (outside-agent evaluation, 2026-11-05) — spec: docs/spec/ai.md (Content first and template tools)
+- [ ] CLI/MCP: a table-cell edit op in docs_apply; check `findReplace` in table cells after the in-app fix (fix/ai agent 4) is merged (outside-agent evaluation, 2026-11-05) — spec: docs/spec/ai.md (Outside agents: CLI and MCP)
+- [ ] CLI/MCP: a downloader for the template and music libraries in the npm package; until then the MCP server hides their tools (2026-11-05) — spec: docs/spec/ai.md (Outside agents: CLI and MCP, Libraries)
 
 ### In progress
 

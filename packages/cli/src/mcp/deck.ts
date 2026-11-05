@@ -9,9 +9,9 @@ import {
   rmSync,
   writeFileSync,
 } from 'node:fs'
-import { basename, isAbsolute, join, resolve } from 'node:path'
+import { basename, join } from 'node:path'
 import { z } from 'zod'
-import { assertAllowed } from '../fs'
+import { absolutePath, assertAllowed } from '../fs'
 import { CliError, EXIT, toJsonError, type JsonError } from '../result'
 import { runJson, type McpContext, type Outcome } from './run'
 import type { ZodShape } from './tools'
@@ -81,11 +81,33 @@ export const DECK_TOOLS: DeckTool[] = [
     },
     async run(args, ctx) {
       const dir = deckDir(args.dir, ctx)
+      // checked first, in the scratch dir: an outline with errors leaves the deck as it was
+      const outline = JSON.stringify(args.outline, null, 2)
+      const drafts = join(ctx.scratchDir, `deck-start-${Date.now()}`)
+      mkdirSync(drafts, { recursive: true })
+      writeFileSync(join(drafts, 'outline.json'), outline)
+      writeFileSync(join(drafts, 'style.md'), String(args.style))
+      let check: Outcome
+      try {
+        check = await runJson(['slides', 'check', join(drafts, 'outline.json')], ctx)
+      } finally {
+        rmSync(drafts, { recursive: true, force: true })
+      }
+      if (check.error) {
+        const { next: _next, notes: _notes, ...detail } = check.error.detail ?? {}
+        return {
+          error: {
+            ...check.error,
+            command: 'deck',
+            detail,
+            suggestion:
+              'fix every outline error in detail.issues and call deck_start again; nothing was written',
+          },
+        }
+      }
       mkdirSync(join(dir, 'pages'), { recursive: true })
       writeFileSync(join(dir, 'style.md'), String(args.style))
-      writeFileSync(join(dir, 'outline.json'), JSON.stringify(args.outline, null, 2))
-      const check = await runJson(['slides', 'check', join(dir, 'outline.json')], ctx)
-      if (check.error) return check
+      writeFileSync(join(dir, 'outline.json'), outline)
       const [design, spec] = await Promise.all([
         runJson(['guide', 'slides', 'design', '--surface', 'mcp'], ctx),
         runJson(['guide', 'slides', 'spec', '--surface', 'mcp'], ctx),
@@ -298,7 +320,7 @@ async function checkPending(
 }
 
 function resolvePath(path: string, ctx: McpContext): string {
-  return isAbsolute(path) ? path : resolve(ctx.cwd, path)
+  return absolutePath(path, ctx)
 }
 
 /** The deck folder, inside GLADOFFICE_ALLOWED_ROOTS when that is set: everything the tools write lives under it. */

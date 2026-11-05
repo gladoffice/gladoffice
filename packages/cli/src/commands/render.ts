@@ -19,7 +19,7 @@ export const renderCommand: CommandDef = {
       name: 'scale',
       value: 'n',
       description:
-        'pixels per PDF point or design px, 0 < n <= 4 (default 1: 72 dpi for a PDF, a 1280 px wide slide)',
+        'pixels per PDF point, or per page px of a .pptx or .glad, 0 < n <= 4 (default 1: 72 dpi for a PDF, a deck or design at its own page size, such as 1280 px for a 16:9 .pptx slide)',
     },
     {
       name: 'grid',
@@ -35,7 +35,7 @@ export const renderCommand: CommandDef = {
     {
       name: 'rulers',
       description:
-        'draw coordinate rulers (PDF points, or page px for a .pptx or .glad) along the top and left of each PNG (the MCP tool draws them by default)',
+        'draw coordinate rulers (PDF points, or page px for a .pptx or .glad) along the top and left of each PNG',
     },
     { name: 'ruler-grid', description: '--rulers: also a faint grid on the major ticks' },
   ],

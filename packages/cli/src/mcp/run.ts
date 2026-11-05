@@ -126,7 +126,9 @@ const MAX_IMAGE_BYTES = 6 * 1024 * 1024
  * `detail.files` also carries plain page-file names for deck-spec directory
  * builds, so only object entries with a path count.
  */
-export function imageBlocks(ok: JsonOk): { images: ImageBlock[]; omitted: number } {
+export async function imageBlocks(
+  ok: JsonOk,
+): Promise<{ images: ImageBlock[]; omitted: number; scaled: number }> {
   // a contact sheet stands for its pages: they stay on disk (detail.files)
   const grid = ok.detail?.grid as { path?: unknown } | undefined
   const files = (
@@ -140,21 +142,26 @@ export function imageBlocks(ok: JsonOk): { images: ImageBlock[]; omitted: number
     return !!f && typeof f === 'object' && typeof (f as { path?: unknown }).path === 'string'
   })
   const images: ImageBlock[] = []
+  if (!files.length) return { images, omitted: 0, scaled: 0 }
+  // pictures go inline at most as large as the app's own render tool sends them
+  const { compactPng } = await import('../formats/png')
   let bytes = 0
   let omitted = 0
+  let scaled = 0
   for (const f of files) {
     if (!f.path) continue
     if (images.length >= MAX_IMAGES) {
       omitted++
       continue
     }
-    const buf = readFileSync(f.path)
-    if (bytes + buf.byteLength > MAX_IMAGE_BYTES) {
+    const compact = compactPng(readFileSync(f.path))
+    if (bytes + compact.png.byteLength > MAX_IMAGE_BYTES) {
       omitted++
       continue
     }
-    bytes += buf.byteLength
-    images.push({ type: 'image', data: buf.toString('base64'), mimeType: 'image/png' })
+    if (compact.scaled) scaled++
+    bytes += compact.png.byteLength
+    images.push({ type: 'image', data: compact.png.toString('base64'), mimeType: 'image/png' })
   }
-  return { images, omitted }
+  return { images, omitted, scaled }
 }

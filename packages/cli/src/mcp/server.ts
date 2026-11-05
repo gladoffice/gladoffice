@@ -21,7 +21,9 @@ import {
   type McpContext,
   type Outcome,
 } from './run'
+import { musicLibraryDir, templatesDir } from '../resources'
 import { buildArgv, resolveTools, toolShape, type ResolvedTool } from './tools'
+import { rivalParameters, strictInput, unknownParameters } from './strict'
 import { mcpEnvelope, mcpWording } from './wording'
 
 const ABOUT =
@@ -32,21 +34,64 @@ const WORKFLOW = [
   'A new presentation: a short deck (up to about 5 slides, or concrete content without a design brief) is one create_pptx call with ops or a spec, then slides_audit. Longer or design-sensitive decks a person will present: deck_start (style sheet + outline), deck_page once per page in order, deck_build, then slides_audit for geometry and slides_read to confirm, deck_replace to fix a page. Edits to an existing deck: slides_read + slides_apply, keeping its design.',
 ]
 
+/** The libraries a checkout has and the npm package does not (docs/spec/ai.md, Outside agents). */
+interface Libraries {
+  templates: boolean
+  music: boolean
+}
+
+/** The tools that only work with a library, by the library they need. */
+const LIBRARY_TOOLS: Record<keyof Libraries, readonly string[]> = {
+  templates: ['template_search'],
+  music: ['music_library_search', 'music_library_open'],
+}
+
+/** What this installation lacks, said once so the model does not look for it. */
+function missingLibraries(libraries: Libraries): string[] {
+  return [
+    ...(libraries.templates
+      ? []
+      : [
+          'This installation has no template library (it ships only in a checkout of the GladOffice repository): there is no template_search, and design_create, apply_template and write_content take a template .json file path, not a library id; write_content without a template lays the content out with the file\'s own design.',
+        ]),
+    ...(libraries.music
+      ? []
+      : [
+          'This installation has no music library: there is no music_library_search or music_library_open; start a song with create_music.',
+        ]),
+  ]
+}
+
+function workflow(libraries: Libraries): string[] {
+  return libraries.music
+    ? WORKFLOW
+    : WORKFLOW.map((line) =>
+        line.replace(
+          ' or music_library_search + music_library_open (a copy of a ready-made piece)',
+          '',
+        ),
+      )
+}
+
 /** What the client shows the model about this server before any tool is called. */
-const INSTRUCTIONS = [
-  ABOUT,
-  'Paths are absolute, or relative to the working directory the server was started in.',
-  ...WORKFLOW,
-].join('\n')
+function localInstructions(libraries: Libraries): string {
+  return [
+    ABOUT,
+    'Paths are absolute, or relative to the working directory the server was started in.',
+    ...workflow(libraries),
+    ...missingLibraries(libraries),
+  ].join('\n')
+}
 
 /** The http-mode variant: the client is on another machine, so files travel as URLs and result content. */
-function remoteInstructions(baseUrl: string): string {
+function remoteInstructions(baseUrl: string, libraries: Libraries): string {
   const base = baseUrl.replace(/\/$/, '')
   return [
     ABOUT,
     `This server runs on another machine: paths you know are not visible to it. To work on a file you have, upload it first (curl -T report.docx ${base}/files/ — the reply carries its url) and pass that url wherever a tool takes a file; any other http(s) URL the server can reach works too. Relative paths and deck folders live in a private scratch directory of this session.`,
     'Omit out: the file a tool writes comes back in the result as output_url (download it with curl -o) and, when small, as an embedded resource with the bytes.',
-    ...WORKFLOW,
+    ...workflow(libraries),
+    ...missingLibraries(libraries),
   ].join('\n')
 }
 
@@ -103,6 +148,8 @@ const GUIDES: { uri: string; name: string; argv: string[]; description: string }
 
 interface ServerOptions {
   registry?: CommandRegistry
+  /** which libraries are installed (default: looked up on disk) */
+  libraries?: Libraries
 }
 
 let typedSchemas: Promise<TypedSchemas> | undefined
@@ -114,25 +161,42 @@ export async function createMcpServer(
   const registry = opts.registry ?? defaultRegistry()
   const remote = ctx.mode === 'http'
   const typed = await (typedSchemas ??= loadTypedSchemas())
+  const libraries = opts.libraries ?? {
+    templates: templatesDir() !== null,
+    music: musicLibraryDir(ctx.env) !== null,
+  }
   const server = new McpServer(
     { name: 'gladoffice', version: VERSION },
-    { instructions: remote ? remoteInstructions(ctx.baseUrl ?? '') : INSTRUCTIONS },
+    {
+      instructions: remote
+        ? remoteInstructions(ctx.baseUrl ?? '', libraries)
+        : localInstructions(libraries),
+    },
   )
 
-  const tools = resolveTools(registry)
+  const absent = new Set(
+    (Object.keys(LIBRARY_TOOLS) as (keyof Libraries)[]).flatMap((library) =>
+      libraries[library] ? [] : LIBRARY_TOOLS[library],
+    ),
+  )
+  const tools = resolveTools(registry).filter((tool) => !absent.has(tool.name))
   for (const tool of tools) {
+    const shape = toolShape(tool, ctx.mode, typed)
     // there is no GladOffice window in front of a remote client
     server.registerTool(
       tool.name,
       {
         description: tool.description,
-        inputSchema: toolShape(tool, ctx.mode, typed),
+        inputSchema: strictInput(shape),
         annotations: {
           readOnlyHint: tool.readOnly === true,
           openWorldHint: false,
         },
       },
       async (args) => {
+        const refused =
+          unknownParameters(tool.name, args, Object.keys(shape)) ?? rivalParameters(tool, args)
+        if (refused) return toResult({ error: refused }, { ctx, tools })
         const outcome = await runTool(tool, { ...(args as Record<string, unknown>) }, ctx)
         return toResult(outcome, { images: tool.images, plainText: tool.plainText, ctx, tools })
       },
@@ -144,11 +208,17 @@ export async function createMcpServer(
       tool.name,
       {
         description: tool.description,
-        inputSchema: tool.shape,
+        inputSchema: strictInput(tool.shape),
         annotations: { readOnlyHint: tool.readOnly === true, openWorldHint: false },
       },
-      async (args) =>
-        toResult(await runDeckTool(tool, args as Record<string, unknown>, ctx), { ctx, tools }),
+      async (args) => {
+        const unknown = unknownParameters(tool.name, args, Object.keys(tool.shape))
+        if (unknown) return toResult({ error: unknown }, { ctx, tools })
+        return toResult(await runDeckTool(tool, args as Record<string, unknown>, ctx), {
+          ctx,
+          tools,
+        })
+      },
     )
   }
 
@@ -187,10 +257,10 @@ async function runTool(
   return runWithInline(argv, inline, ctx)
 }
 
-function toResult(
+async function toResult(
   outcome: Outcome,
   opts: { images?: boolean; plainText?: boolean; ctx: McpContext; tools: ResolvedTool[] },
-): CallToolResult {
+): Promise<CallToolResult> {
   if (outcome.error) {
     const error = mcpEnvelope(outcome.error, opts.tools)
     return { isError: true, content: [{ type: 'text', text: JSON.stringify(error) }] }
@@ -206,8 +276,13 @@ function toResult(
     ...outputs,
   ]
   if (opts.images) {
-    const { images, omitted } = imageBlocks(raw)
+    const { images, omitted, scaled } = await imageBlocks(raw)
     content.push(...images)
+    if (scaled)
+      content.push({
+        type: 'text',
+        text: `${scaled} picture(s) attached smaller than the PNG on disk (long side at most 1568 px, 1 MB); the files keep their full size`,
+      })
     if (omitted)
       content.push({
         type: 'text',

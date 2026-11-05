@@ -13,6 +13,7 @@ import {
   designFromTemplate,
   loadTemplate,
   parseDesign,
+  scriptFontHint,
   serializeDesign,
   type ArtboardDocument,
   type ElementSummary,
@@ -161,7 +162,10 @@ async function apply(file: string | undefined, args: ParsedArgs, ctx: CommandCon
       EXIT.usage,
       `the ops leave the design invalid: ${fresh[0]}`,
       { ...detail, check: { ...check, new: fresh.slice(0, 10) } },
-      { reason: 'op_rejected', suggestion: 'fix the ops; `--dry-run` shows the verdict' },
+      {
+        reason: 'op_rejected',
+        suggestion: withFontHint('fix the ops; `--dry-run` shows the verdict', fresh),
+      },
     )
   const out = flagString(args, 'out')
   const output = resolveOutput(out, ctx, {
@@ -213,6 +217,8 @@ async function check(file: string | undefined, args: ParsedArgs, ctx: CommandCon
     })),
   ]
   const result = checkResult(path, drafts, DESIGN_CHECKS, CRITIC_NOTE)
+  const fonts = scriptFontHint(drafts.map((d) => d.message))
+  if (fonts) result.detail = { ...result.detail, script_fonts: fonts }
   const dir = flagString(args, 'overlay')
   if (dir !== undefined) {
     const out = outputDirectory(dir, ctx)
@@ -323,7 +329,25 @@ async function save(path: string, doc: ArtboardDocument, args: ParsedArgs, ctx: 
   })
   const errors = checkDesign(doc).filter((i) => i.level === 'error')
   await writeChecked(output, serializeDesign(doc))
-  return { output, errors: errors.length }
+  return { output, errors: errors.length, check: checkReport(errors) }
+}
+
+/** The written file's check errors: a template tool whose result does not validate is partial, not ok. */
+function checkReport(errors: { message: string }[]) {
+  return errors.length
+    ? {
+        errors: errors.length,
+        issues: errors.slice(0, 10).map((e) => e.message),
+        next: 'run `gladoffice design check` for every issue, then fix them with design apply',
+      }
+    : { errors: 0 }
+}
+
+/** ` (with N check error(s))` and the partial status when the written file does not validate */
+function checkOutcome(errors: number) {
+  return errors
+    ? { status: 'partial' as const, note: `, with ${errors} check error(s)` }
+    : { status: 'ok' as const, note: '' }
 }
 
 async function search(
@@ -377,11 +401,13 @@ async function applyTemplate(
       reason: 'missing_argument',
     })
   const result = applyTemplateTo(doc, template, flagBool(args, 'sample-content'))
-  const { output, errors } = await save(path, result.doc, args, ctx)
+  const { output, errors, check } = await save(path, result.doc, args, ctx)
+  const outcome = checkOutcome(errors)
   return {
-    summary: `applied the template ${template.id ?? template.name} to ${basename(output)}${result.detail.keptContent ? ', keeping its content' : ''}`,
+    status: outcome.status,
+    summary: `applied the template ${template.id ?? template.name} to ${basename(output)}${result.detail.keptContent ? ', keeping its content' : ''}${outcome.note}`,
     outputPath: output,
-    detail: { template: template.id, ...result.detail, check: { errors } },
+    detail: { template: template.id, ...result.detail, check },
   }
 }
 
@@ -400,14 +426,24 @@ async function write(file: string | undefined, args: ParsedArgs, ctx: CommandCon
     )
   }
   const result = writeContentTo(doc, input, templateFlag(args, ctx))
-  const { output, errors } = await save(path, result.doc, args, ctx)
+  const { output, errors, check } = await save(path, result.doc, args, ctx)
+  const outcome = checkOutcome(errors)
+  const deck = typeof result.detail.slides === 'number'
+  const count = deck ? result.detail.slides : result.detail.pages
   return {
-    summary: `wrote ${String(result.detail.slides)} slide(s) to ${basename(output)}`,
+    status: outcome.status,
+    summary: `wrote ${String(count)} ${deck ? 'slide' : 'page'}(s) to ${basename(output)}${outcome.note}`,
     outputPath: output,
     detail: {
       ...result.detail,
-      check: { errors },
+      check,
       next: 'run `gladoffice design read` to see the slides; text that did not fit is in the notes',
     },
   }
+}
+
+/** A finding of a font that cannot draw a script names the families that can (set fontFamily). */
+function withFontHint(suggestion: string, messages: readonly string[]): string {
+  const hint = scriptFontHint(messages)
+  return hint ? `set fontFamily on those texts to a family that draws the script; ${hint}` : suggestion
 }

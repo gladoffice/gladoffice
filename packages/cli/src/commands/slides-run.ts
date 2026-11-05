@@ -99,7 +99,7 @@ async function read(
   ctx: CommandContext,
 ): Promise<CommandResult> {
   const unit = unitsFlag(args)
-  const path = resolveInput(file, ctx)
+  const path = resolveInput(file, ctx, 'pptx')
   const opened = await openDeck(readInput(path))
   const index = slideFlag(args, opened.deck.slides.length)
   const deck = describeDeck(
@@ -144,7 +144,7 @@ async function apply(
   args: Parameters<CommandDef['run']>[0],
   ctx: CommandContext,
 ): Promise<CommandResult> {
-  const path = resolveInput(file, ctx)
+  const path = resolveInput(file, ctx, 'pptx')
   const mode = batchMode(args)
   const { text, source } = readOpsInput(args, ctx)
   const ops = inlineLocalFiles(parseOps(text, source), ctx)
@@ -206,7 +206,7 @@ async function audit(
   args: Parameters<CommandDef['run']>[0],
   ctx: CommandContext,
 ): Promise<CommandResult> {
-  const path = resolveInput(file, ctx)
+  const path = resolveInput(file, ctx, 'pptx')
   const bytes = readInput(path)
   const opened = await openDeck(bytes)
   const index = slideFlag(args, opened.deck.slides.length)
@@ -348,7 +348,7 @@ async function replace(
 ): Promise<CommandResult> {
   if (slideFlagValue(args) === undefined)
     throw new CliError(EXIT.usage, 'missing --slide <n>', undefined, { reason: 'missing_argument' })
-  const path = resolveInput(file, ctx)
+  const path = resolveInput(file, ctx, 'pptx')
   const specFile = flagString(args, 'spec')
   if (!specFile)
     throw new CliError(EXIT.usage, 'missing --spec <page.json>', undefined, {

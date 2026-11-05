@@ -323,7 +323,7 @@ describe('Design over MCP', () => {
   }, 60_000)
 
   it('finds a template, checks it unedited, applies it and writes content into it', async () => {
-    const hits = (await ok('template_search', { query: 'bakery', kind: 'design', limit: 20 }))
+    const hits = (await ok('template_search', { query: 'bakery poster', kind: 'design', limit: 20 }))
       .detail
     expect(JSON.stringify(hits)).toContain('poster-sauerteig-48-stunden-tl026')
 
