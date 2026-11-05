@@ -185,7 +185,7 @@ const barCells = (doc: MusicDoc) =>
  * or deleted, else the bars whose notes changed (in one track, or in several), else the
  * bars whose chords changed, else "Changed the score".
  */
-export function editSummary(before: MusicDoc, after: MusicDoc, strings: MusicStrings): string {
+function editSummary(before: MusicDoc, after: MusicDoc, strings: MusicStrings): string {
   const t = (key: MusicKey, params?: Record<string, string | number>) =>
     translate(strings, key, params)
   const was = barCells(before)
