@@ -13,6 +13,7 @@ import {
   designFromTemplate,
   loadTemplate,
   parseDesign,
+  scriptFontHint,
   serializeDesign,
   type ArtboardDocument,
   type ElementSummary,
@@ -161,7 +162,10 @@ async function apply(file: string | undefined, args: ParsedArgs, ctx: CommandCon
       EXIT.usage,
       `the ops leave the design invalid: ${fresh[0]}`,
       { ...detail, check: { ...check, new: fresh.slice(0, 10) } },
-      { reason: 'op_rejected', suggestion: 'fix the ops; `--dry-run` shows the verdict' },
+      {
+        reason: 'op_rejected',
+        suggestion: withFontHint('fix the ops; `--dry-run` shows the verdict', fresh),
+      },
     )
   const out = flagString(args, 'out')
   const output = resolveOutput(out, ctx, {
@@ -213,6 +217,8 @@ async function check(file: string | undefined, args: ParsedArgs, ctx: CommandCon
     })),
   ]
   const result = checkResult(path, drafts, DESIGN_CHECKS, CRITIC_NOTE)
+  const fonts = scriptFontHint(drafts.map((d) => d.message))
+  if (fonts) result.detail = { ...result.detail, script_fonts: fonts }
   const dir = flagString(args, 'overlay')
   if (dir !== undefined) {
     const out = outputDirectory(dir, ctx)
@@ -434,4 +440,10 @@ async function write(file: string | undefined, args: ParsedArgs, ctx: CommandCon
       next: 'run `gladoffice design read` to see the slides; text that did not fit is in the notes',
     },
   }
+}
+
+/** A finding of a font that cannot draw a script names the families that can (set fontFamily). */
+function withFontHint(suggestion: string, messages: readonly string[]): string {
+  const hint = scriptFontHint(messages)
+  return hint ? `set fontFamily on those texts to a family that draws the script; ${hint}` : suggestion
 }

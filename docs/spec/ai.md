@@ -563,6 +563,12 @@ also ships without Node as a standalone installer and inside the desktop app, an
     `music_read`, `music_apply`, `music_check`, `create_music`, `music_render`,
     `music_harmonize`, `music_library_search`, `music_library_open` and
     `guide("music", <group>)` (music.md › Command line and MCP).
+  - **Fonts for a script.** When `design apply` refuses ops because a font cannot draw a
+    script ("cannot render Han text"), its suggestion names the GladOffice families that
+    draw it: the script's fallback first, then by the script's first catalogue tag
+    (Han: simplified Chinese first), ten at most with the total; `design check` gives
+    the same list as `detail.script_fonts`
+    (`a font that cannot draw Han text names the fonts that can`).
   - **Libraries.** The template library and the music library ship in a checkout, not in
     the npm package. Where one is missing the MCP server lists no tool that needs it
     (`template_search`; `music_library_search`, `music_library_open`) and its

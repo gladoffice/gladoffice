@@ -288,6 +288,24 @@ describe('gladoffice design', () => {
     expect(readFileSync(file, 'utf8')).toBe(before)
   })
 
+  it('a font that cannot draw Han text names the fonts that can', async () => {
+    const file = await blank(tempDir())
+    const add = (fontFamily: string) => [
+      {
+        op: 'addElement',
+        page: 0,
+        element: { type: 'text', id: 't', text: '夜市音乐节', x: 80, y: 80, width: 900, fontSize: 64, fontFamily },
+      },
+    ]
+    const bad = (await apply(file, add('Bree Serif'))).json()
+    expect(bad).toMatchObject({ error: 'op_rejected' })
+    expect(bad.message).toContain('cannot render Han text')
+    expect(bad.suggestion).toMatch(/fonts that draw it — Han: Noto Sans SC, /)
+    const family = /Han: Noto Sans SC, ([^,;(]+)/.exec(bad.suggestion)![1]!.trim()
+    // the families named do draw it
+    expect((await apply(file, add(family))).json().status).toBe('ok')
+  })
+
   it('design apply rejects invalid warning-like IDs and rendering styles without changing the file', async () => {
     const file = await blank(tempDir())
     const added = await apply(file, [
