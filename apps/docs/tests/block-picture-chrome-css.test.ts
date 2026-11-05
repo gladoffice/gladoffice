@@ -30,4 +30,14 @@ describe('block picture wrapper takes no layout space beyond the picture', () =>
     expect(body).toMatch(/outline: 1px solid var\(--border\)/)
     expect(body).not.toMatch(/\bborder(?:-color)?:/)
   })
+
+  it('a picture text wraps around stays above the following paragraphs, so a click selects it', () => {
+    // paragraphs are positioned (the leading shift), so later ones would paint over the float
+    for (const side of ['left', 'right']) {
+      const body = ruleBody(
+        `.doc-protected.img-wrap-square-${side},\n.doc-protected.img-wrap-tight-${side},\n.doc-protected.img-wrap-through-${side}`,
+      )
+      expect(body).toMatch(/\n\s*z-index: 1;/)
+    }
+  })
 })
