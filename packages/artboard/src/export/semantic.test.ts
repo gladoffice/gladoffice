@@ -1,7 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it, vi } from 'vitest'
+import { pagePicture } from '../annotate/draw'
 import { createDocument, createText } from '../utils/factory'
 import { extractHtml, generateSemanticCode, semanticPrompt, type SemanticRequest } from './semantic'
+
+// drawing the page needs a browser: the picture is a stand-in here
+vi.mock('../annotate/draw', () => ({
+  pagePicture: vi.fn(async () => ({ base64: '/9j/', mime: 'image/jpeg' })),
+}))
 
 function site() {
   const doc = createDocument({ width: 1440, height: 1024, name: 'Bakery' })
@@ -32,6 +38,15 @@ describe('semantic code from a web design', () => {
     expect(request.system).toMatch(/semantic/i)
     expect(request.text).toContain('Fresh bread daily')
     expect(request.image).toEqual({ base64: 'iVBOR', mime: 'image/png' })
+  })
+
+  // a full-size picture of a long page was 10 MB, and the provider refused it
+  it('sends the first page as a model picture by default (long side at most 1,568 px)', async () => {
+    const complete = vi.fn(async (_request: SemanticRequest) => '<!doctype html><p>x</p>')
+    const doc = site()
+    await generateSemanticCode(doc, 'site', { complete })
+    expect(pagePicture).toHaveBeenCalledWith(doc, 0)
+    expect(complete.mock.calls[0]![0].image).toEqual({ base64: '/9j/', mime: 'image/jpeg' })
   })
 
   it('takes a bare HTML reply, and refuses a reply without one', async () => {

@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // "Generate semantic code" for Website & App designs: the design's structured
-// description (the HTML export's README) and a render of its first page go to the
-// user's own AI provider, which answers with one responsive, semantic HTML file.
+// description (the HTML export's README) and a picture of its first page (at most
+// 1,568 px on its long side, like the render tool's) go to the user's own AI provider,
+// which answers with one responsive, semantic HTML file.
 import type { ArtboardDocument, DocKind } from '../types'
 import { documentFamilies } from '../fonts/loader'
 import { designPalette } from '../utils/recolor'
@@ -52,10 +53,13 @@ export async function generateSemanticCode(
   kind: DocKind,
   io: {
     complete: (request: SemanticRequest) => Promise<string>
-    renderFirstPage: () => Promise<{ base64: string; mime: string } | undefined>
+    /** the first page's picture; by default the model picture of `pagePicture` */
+    renderFirstPage?: () => Promise<{ base64: string; mime: string } | undefined>
   },
 ): Promise<string> {
-  const image = await io.renderFirstPage().catch(() => undefined)
+  const render =
+    io.renderFirstPage ?? (async () => (await import('../annotate/draw')).pagePicture(doc, 0))
+  const image = await render().catch(() => undefined)
   const reply = await io.complete({
     system: SEMANTIC_SYSTEM,
     text: semanticPrompt(doc, kind),

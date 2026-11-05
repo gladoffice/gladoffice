@@ -132,7 +132,11 @@ panel language, never as host text`.
   - The result is validated with the same validator CI uses.
   - Images are placeholders unless the user supplies them.
 - **Website & App.** "Generate semantic code" sends the design's structured description and
-  a rendered PNG. It returns HTML and CSS, which open in Code & Text.
+  a picture of its first page, drawn like the `render` tool's (long side at most 1,568 px,
+  PNG or JPEG within the per-image budget: a full-size picture of a long page was 10 MB
+  and providers refused it), with room for a reasoning model's thinking (32,000 output
+  tokens). It returns HTML and CSS, which open in Code & Text
+  (`sends the first page as a model picture by default (long side at most 1,568 px)`).
 - **Prompt caching.** Requests keep a stable prefix and mark it for caching
   (`requests mark a stable prefix for caching`):
   - Order: tool definitions, then the system prompt, then the conversation, whose user

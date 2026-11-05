@@ -25,7 +25,6 @@
   import { fontsSettled } from '../../fonts/loader'
   import { pageHeight } from '../../utils/pages'
   import { frameCount, gifEstimate, outputSize, planVideo } from '../../export/video/plan'
-  import { toBase64 } from '@gladoffice/platform/base64'
   import type { DocKind, Page } from '../../types'
   import { getEditorConfig } from '../config'
   import { confirmExportFonts, errorToast, toast } from '../overlays.svelte'
@@ -200,13 +199,7 @@
     generating = true
     try {
       const { generateSemanticCode } = await import('../../export/semantic')
-      const html = await generateSemanticCode(doc, kind, {
-        complete: config.askAi,
-        renderFirstPage: async () => {
-          const blob = await rasterize(doc.pages[0], false, 'png')
-          return { base64: toBase64(new Uint8Array(await blob.arrayBuffer())), mime: 'image/png' }
-        },
-      })
+      const html = await generateSemanticCode(doc, kind, { complete: config.askAi })
       config.onOpenCode(`${safeFileName(doc.name)}.html`, html)
       close()
     } catch (err) {

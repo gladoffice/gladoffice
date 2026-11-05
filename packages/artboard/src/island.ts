@@ -188,7 +188,8 @@ export async function askAi(request: SemanticRequest): Promise<string> {
       messages: [
         { role: 'user', text: request.text, images: request.image ? [request.image] : undefined },
       ],
-      maxTokens: 16_000,
+      // a reasoning model spends much of it thinking before the HTML file
+      maxTokens: 32_000,
     })
     return reply.text
   } catch (error) {
