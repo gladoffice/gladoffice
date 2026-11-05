@@ -726,7 +726,7 @@ export const de = {
   ribbonAiCommentsTip:
     'Die KI arbeitet die {count} offenen Kommentare ab: ändern, antworten, erledigen',
   ribbonAiCommentsPrompt:
-    'Bearbeite alle offenen Kommentare im Dokument: Wende je Kommentar die gewünschte Änderung an, antworte mit einer kurzen Beschreibung der Änderung und markiere ihn dann als erledigt; bei Fragen oder unklaren Kommentaren nur antworten, nichts ändern.',
+    'Bearbeite alle offenen Kommentare im Dokument: Antworte je Kommentar zuerst mit einer kurzen Beschreibung der geplanten Änderung, wende die Änderung dann an und markiere den Kommentar anschließend als erledigt; bei Fragen oder unklaren Kommentaren nur antworten, nichts ändern.',
   ribbonShowCommentsTip: 'Kommentare anzeigen ({count})',
   ribbonTrackChanges: 'Änderungen nachverfolgen',
   ribbonTrackChangesTip:

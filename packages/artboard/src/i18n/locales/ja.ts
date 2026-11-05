@@ -1492,6 +1492,7 @@ export default {
   '{color}, Lighter {percent}%': '{color}、{percent}%明るく',
   '{color}, Darker {percent}%': '{color}、{percent}%暗く',
   // ── Check spelling and Translate slide (AI)
+  'AI review': 'AI校閲',
   'Spelling and translation (AI)': 'スペルチェックと翻訳（AI）',
   'Check spelling or translate this slide with your AI provider':
     '利用中のAIプロバイダーでこのスライドのスペルチェックや翻訳を行います',

@@ -717,7 +717,7 @@ export const cs = {
   ribbonAiCommentsTip:
     'AI projde nevyřešené komentáře (počet: {count}): u každého provede úpravu, odpoví, co se změnilo, a poté ho vyřeší',
   ribbonAiCommentsPrompt:
-    'Vyřiďte všechny nevyřešené komentáře v dokumentu: u každého proveďte požadovanou změnu, odpovězte popisem toho, co se změnilo, a poté ho vyřešte; pokud je komentář otázkou nebo je nejednoznačný, odpovězte bez úpravy dokumentu.',
+    'Vyřiďte všechny nevyřešené komentáře v dokumentu: u každého nejprve odpovězte, co hodláte změnit, poté změnu proveďte a komentář vyřešte; pokud je komentář otázkou nebo je nejednoznačný, odpovězte bez úpravy dokumentu.',
   ribbonShowCommentsTip: 'Zobrazit komentáře ({count})',
   ribbonTrackChanges: 'Sledování změn',
   ribbonTrackChangesTip:

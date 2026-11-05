@@ -1497,6 +1497,7 @@ export default {
   '{color}, Lighter {percent}%': '{color}, светлее на {percent}%',
   '{color}, Darker {percent}%': '{color}, темнее на {percent}%',
   // ── Check spelling and Translate slide (AI)
+  'AI review': 'ИИ-проверка',
   'Spelling and translation (AI)': 'Правописание и перевод (ИИ)',
   'Check spelling or translate this slide with your AI provider':
     'Проверить правописание или перевести этот слайд с помощью вашего ИИ-провайдера',

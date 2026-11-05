@@ -728,7 +728,7 @@ export const fr = {
   ribbonAiCommentsTip:
     "L'IA traite les {count} commentaires non résolus : modification, réponse, puis résolution",
   ribbonAiCommentsPrompt:
-    'Traitez tous les commentaires non résolus du document : pour chacun, appliquez la modification demandée, répondez en décrivant le changement, puis marquez-le comme résolu ; si un commentaire est une question ou est ambigu, répondez sans modifier le document.',
+    'Traitez tous les commentaires non résolus du document : pour chacun, répondez en indiquant ce que vous allez modifier, appliquez la modification, puis marquez-le comme résolu ; si un commentaire est une question ou est ambigu, répondez sans modifier le document.',
   ribbonShowCommentsTip: 'Afficher les commentaires ({count})',
   ribbonTrackChanges: 'Suivi des modifications',
   ribbonTrackChangesTip:

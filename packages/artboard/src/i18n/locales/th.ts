@@ -1485,6 +1485,7 @@ export default {
   '{color}, Lighter {percent}%': '{color} อ่อนลง {percent}%',
   '{color}, Darker {percent}%': '{color} เข้มขึ้น {percent}%',
   // ── Check spelling and Translate slide (AI)
+  'AI review': 'ตรวจทานด้วย AI',
   'Spelling and translation (AI)': 'การสะกดและการแปล (AI)',
   'Check spelling or translate this slide with your AI provider':
     'ตรวจการสะกดหรือแปลสไลด์นี้ด้วยผู้ให้บริการ AI ของคุณ',

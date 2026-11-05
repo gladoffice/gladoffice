@@ -1493,6 +1493,7 @@ export default {
   '{color}, Lighter {percent}%': '{color}, světlejší o {percent} %',
   '{color}, Darker {percent}%': '{color}, tmavší o {percent} %',
   // ── Check spelling and Translate slide (AI)
+  'AI review': 'Revize AI',
   'Spelling and translation (AI)': 'Pravopis a překlad (AI)',
   'Check spelling or translate this slide with your AI provider':
     'Zkontrolovat pravopis nebo přeložit tento snímek pomocí vašeho poskytovatele AI',

@@ -722,7 +722,7 @@ export const id = {
   ribbonAiCommentsTip:
     'AI memproses {count} komentar yang belum selesai: ubah, balas, lalu selesaikan',
   ribbonAiCommentsPrompt:
-    'Tangani semua komentar yang belum selesai di dokumen: untuk tiap komentar, terapkan perubahan yang diminta, balas dengan menjelaskan perubahannya, lalu tandai selesai; jika komentar berupa pertanyaan atau ambigu, balas tanpa mengubah dokumen.',
+    'Tangani semua komentar yang belum selesai di dokumen: untuk tiap komentar, balas dengan menjelaskan apa yang akan Anda ubah, terapkan perubahannya, lalu tandai selesai; jika komentar berupa pertanyaan atau ambigu, balas tanpa mengubah dokumen.',
   ribbonShowCommentsTip: 'Tampilkan komentar ({count})',
   ribbonTrackChanges: 'Lacak Perubahan',
   ribbonTrackChangesTip:

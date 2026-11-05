@@ -721,7 +721,7 @@ export const pl = {
   ribbonAiCommentsTip:
     'AI przetwarza nierozwiązane komentarze ({count}): zmiana, odpowiedź, rozwiązanie',
   ribbonAiCommentsPrompt:
-    'Obsłuż wszystkie nierozwiązane komentarze w dokumencie: dla każdego wprowadź żądaną zmianę, odpowiedz z opisem zmiany i oznacz jako rozwiązany; jeśli komentarz jest pytaniem lub jest niejednoznaczny, tylko odpowiedz, nie zmieniając dokumentu.',
+    'Obsłuż wszystkie nierozwiązane komentarze w dokumencie: dla każdego odpowiedz, co zamierzasz zmienić, wprowadź zmianę i oznacz komentarz jako rozwiązany; jeśli komentarz jest pytaniem lub jest niejednoznaczny, tylko odpowiedz, nie zmieniając dokumentu.',
   ribbonShowCommentsTip: 'Pokaż komentarze ({count})',
   ribbonTrackChanges: 'Śledź zmiany',
   ribbonTrackChangesTip:

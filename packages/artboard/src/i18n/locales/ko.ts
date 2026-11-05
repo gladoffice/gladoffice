@@ -1493,6 +1493,7 @@ export default {
   '{color}, Lighter {percent}%': '{color}, {percent}% 더 밝게',
   '{color}, Darker {percent}%': '{color}, {percent}% 더 어둡게',
   // ── Check spelling and Translate slide (AI)
+  'AI review': 'AI 검토',
   'Spelling and translation (AI)': '맞춤법 검사 및 번역 (AI)',
   'Check spelling or translate this slide with your AI provider':
     '사용 중인 AI 제공자로 이 슬라이드의 맞춤법을 검사하거나 번역합니다',

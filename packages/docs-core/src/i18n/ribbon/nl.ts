@@ -724,7 +724,7 @@ export const nl = {
   ribbonAiCommentsTip:
     'De AI verwerkt de {count} onopgeloste opmerkingen: wijzigen, beantwoorden, oplossen',
   ribbonAiCommentsPrompt:
-    'Handel alle onopgeloste opmerkingen in het document af: pas per opmerking de gevraagde wijziging toe, antwoord met wat er is veranderd en markeer die daarna als opgelost; is een opmerking een vraag of onduidelijk, antwoord dan zonder het document te wijzigen.',
+    'Handel alle onopgeloste opmerkingen in het document af: antwoord per opmerking eerst met wat je gaat wijzigen, pas de wijziging toe en markeer de opmerking daarna als opgelost; is een opmerking een vraag of onduidelijk, antwoord dan zonder het document te wijzigen.',
   ribbonShowCommentsTip: 'Opmerkingen weergeven ({count})',
   ribbonTrackChanges: 'Wijzigingen bijhouden',
   ribbonTrackChangesTip:

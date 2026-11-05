@@ -727,7 +727,7 @@ export const it = {
     'Riassumi tutte le revisioni in sospeso del documento: inizia con le statistiche generali (numero di inserimenti/eliminazioni, autori, intervallo di date), poi descrivi le modifiche sezione per sezione (cita gli indici dei blocchi) e chiudi con i punti di attenzione (obblighi o riserve eliminati, numeri/date/importi modificati). Solo riassunto: non modificare il documento né accettare/rifiutare alcuna revisione.',
   ribbonAiCommentsTip: "L'AI elabora i {count} commenti non risolti: modifica, risponde e risolve",
   ribbonAiCommentsPrompt:
-    'Gestisci tutti i commenti non risolti del documento: per ciascuno applica la modifica richiesta, rispondi descrivendo il cambiamento e contrassegnalo come risolto; se un commento è una domanda o è ambiguo, rispondi senza modificare il documento.',
+    'Gestisci tutti i commenti non risolti del documento: per ciascuno rispondi indicando cosa modificherai, applica la modifica e contrassegnalo come risolto; se un commento è una domanda o è ambiguo, rispondi senza modificare il documento.',
   ribbonShowCommentsTip: 'Mostra commenti ({count})',
   ribbonTrackChanges: 'Revisioni',
   ribbonTrackChangesTip:

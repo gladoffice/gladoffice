@@ -721,7 +721,7 @@ export const pt = {
   ribbonAiCommentsTip:
     'A IA processa os {count} comentários não resolvidos: edita, responde e resolve',
   ribbonAiCommentsPrompt:
-    'Trate todos os comentários não resolvidos do documento: para cada um, aplique a alteração pedida, responda descrevendo a mudança e marque-o como resolvido; se um comentário for uma pergunta ou for ambíguo, responda sem alterar o documento.',
+    'Trate todos os comentários não resolvidos do documento: para cada um, responda dizendo o que vai alterar, aplique a alteração e marque-o como resolvido; se um comentário for uma pergunta ou for ambíguo, responda sem alterar o documento.',
   ribbonShowCommentsTip: 'Mostrar comentários ({count})',
   ribbonTrackChanges: 'Controlar Alterações',
   ribbonTrackChangesTip:

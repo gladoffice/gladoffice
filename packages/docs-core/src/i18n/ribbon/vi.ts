@@ -718,7 +718,7 @@ export const vi = {
   ribbonAiCommentsTip:
     'AI xử lý {count} nhận xét chưa giải quyết: chỉnh sửa theo từng nhận xét, trả lời nội dung đã thay đổi, sau đó giải quyết',
   ribbonAiCommentsPrompt:
-    'Xử lý mọi nhận xét chưa được giải quyết trong tài liệu: với mỗi nhận xét, áp dụng thay đổi được yêu cầu, phản hồi mô tả những gì đã thay đổi, sau đó giải quyết; nếu nhận xét là một câu hỏi hoặc chưa rõ ràng, hãy trả lời mà không sửa đổi tài liệu.',
+    'Xử lý mọi nhận xét chưa được giải quyết trong tài liệu: với mỗi nhận xét, phản hồi nêu những gì sẽ thay đổi, áp dụng thay đổi đó, rồi giải quyết nhận xét; nếu nhận xét là một câu hỏi hoặc chưa rõ ràng, hãy trả lời mà không sửa đổi tài liệu.',
   ribbonShowCommentsTip: 'Hiện nhận xét ({count})',
   ribbonTrackChanges: 'Theo dõi thay đổi',
   ribbonTrackChangesTip:

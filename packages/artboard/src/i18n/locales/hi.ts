@@ -1495,6 +1495,7 @@ export default {
   '{color}, Lighter {percent}%': '{color}, {percent}% हल्का',
   '{color}, Darker {percent}%': '{color}, {percent}% गहरा',
   // ── Check spelling and Translate slide (AI)
+  'AI review': 'AI समीक्षा',
   'Spelling and translation (AI)': 'वर्तनी और अनुवाद (AI)',
   'Check spelling or translate this slide with your AI provider':
     'अपने AI प्रदाता से इस स्लाइड की वर्तनी जाँचें या अनुवाद करें',

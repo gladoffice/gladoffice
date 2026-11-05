@@ -723,7 +723,7 @@ export const ms = {
   ribbonAiCommentsTip:
     'AI memproses {count} komen yang belum selesai: ubah, balas, kemudian selesaikan',
   ribbonAiCommentsPrompt:
-    'Uruskan semua komen yang belum selesai dalam dokumen: bagi setiap satu, buat perubahan yang diminta, balas dengan menerangkan perubahan, kemudian tandakan selesai; jika komen berupa soalan atau kabur, balas sahaja tanpa mengubah dokumen.',
+    'Uruskan semua komen yang belum selesai dalam dokumen: bagi setiap satu, balas dengan menyatakan perubahan yang akan dibuat, buat perubahan itu, kemudian tandakan selesai; jika komen berupa soalan atau kabur, balas sahaja tanpa mengubah dokumen.',
   ribbonShowCommentsTip: 'Tunjukkan komen ({count})',
   ribbonTrackChanges: 'Jejak Perubahan',
   ribbonTrackChangesTip:
