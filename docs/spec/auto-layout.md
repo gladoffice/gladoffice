@@ -793,7 +793,7 @@ the editor can change or remove it per breakpoint. All are CSS.
 
 | Pattern | Model | Converter applies it to | Export |
 | --- | --- | --- | --- |
-| **Swipe row** | `autoLayout.swipe: true` on a row (an override) | a wide row of three or more similar cards (groups within 30 % of each other's size, or a `collection`), on phone instead of stacking | `overflow-x: auto; scroll-snap-type: x mandatory`; each child `flex: 0 0 min(80%, 320px)`, `scroll-snap-align: start`; the engine lays children out the same, past the right edge |
+| **Swipe row** | `autoLayout.swipe: true` on a row (an override) | a wide row of three or more similar cards (groups within 30 % of each other's size, or a `collection`), on phone instead of stacking | `overflow-x: auto; scroll-snap-type: x mandatory`; each child `flex: 0 0 min(80%, 320px)`, `scroll-snap-align: start`; on phone the row runs to the screen edges (below); the engine lays children out the same, past the right edge |
 | **Art direction** | `layout.ratio` (width / height) overrides a picture's stored ratio; the crop pan (`cropX`, `cropY`) is its focal point | a picture taller than 4:5 or wider than 16:9, on phone: clamped into 4:5 … 16:9 | `aspect-ratio`; the picture covers, `object-position` from the focal point |
 | **Picture first** | `order` | a stacking row of a picture and its text: on phone the picture comes first | `order` |
 | **Quiet decoration** | `hidden` | on phone, ornaments and decoration riding on text (`deco` ornament, accent or texture, and floaters on a text) | `display: none` |
@@ -801,6 +801,21 @@ the editor can change or remove it per breakpoint. All are CSS.
 | **Sticky call to action** | `responsive.phone.ctaBar` on a page: the id of its primary call to action | a website's first page with a call to action (a `cta` text, or a box holding one) in its first two sections | a copy of the link in `.al-cta-bar`, `position: sticky; bottom: 0` as the page's last block (so at the end it rests after the footer and covers nothing), shown only on phone, under the menu (z-index 15 < 20); where scroll-driven animations exist it fades in only once the page's own call to action has scrolled out (`view-timeline` on the source, `timeline-scope` on the page, range `exit`); `scroll-padding-bottom` keeps anchors clear of it |
 | **Accordion** | `accordion: true` on a stack (an override) | on phone, a `faq` section's stack, or a stack of three or more heading-and-text pairs | each pair becomes `<details>` (the heading the `<summary>`); the designed stack is hidden there |
 
+- **A phone swipe row runs to the screen edges** (owner, 2026-11-06). The row bleeds past
+  the page's side padding to both edges of the screen, so the peeking next card is cut by the
+  screen edge itself and reads as "swipe for more". At rest the first card still lines up with
+  the page content's start edge, and at the end the last card scrolls fully into view with the
+  same gutter after it; right-to-left pages mirror. The export knows the gutters from the model:
+  on each side, the sum of the side paddings and side margins of the row's ancestors at phone
+  (page included). The row's box takes those as negative side margins (stretched, no maximum
+  width); its scrolling container takes them, plus the row's own side margin and padding, as its
+  side padding and its `scroll-padding`, so snapping keeps the first card on the content edge.
+  CSS only, no new elements; desktop and tablet are unchanged. Only a row whose ancestors all
+  flow in columns at phone, each filling its line (fill, or fixed at least as wide as the phone
+  range, with no narrower maximum width), bleeds; any other keeps its padded box. Acceptance:
+  `a phone swipe row runs to the screen edges with the first card on the content edge`,
+  `a right-to-left phone swipe row mirrors its bleed`, `a swipe row inside a narrow box keeps its
+  padded box` (`flow.test.ts`).
 - `LayoutOverride` gains `lineHeight`, `accordion` (groups) and `ctaBar` (pages);
   `AutoLayout` gains `swipe`; `LayoutChild` gains `ratio`. The parser and validator accept
   them on the same terms as the other fields.

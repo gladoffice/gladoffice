@@ -622,4 +622,47 @@ describe('flow export, pictures cut to a shape (docs/spec/auto-layout.md, CSS ex
     expect(html).toContain('calc(calc(120 * var(--s, 1px)) + max(0px, calc(50% - 720px)))')
     expect(html).toContain('[data-el-id="title2"]{margin:0px 0px 0px calc(120 * var(--s, 1px))!important')
   })
+
+  describe('a phone swipe row runs to the screen edges (Mobile patterns, owner 2026-11-06)', () => {
+    const card = (id: string) => ({ ...createShape({ id, width: 400, height: 300 }), layout: { width: 'fill' as const } })
+    /** page > section (phone sides 20/24) > column (start margin 6 at phone) > row (swipe at phone, start padding 4) */
+    const swipeSite = (rowMore: object = {}, colMore: object = {}, lead: CanvasElement[] = []) => {
+      let row = group('row', [card('c1'), card('c2'), card('c3')], { autoLayout: al({ padding: { t: 0, r: 0, b: 0, l: 0 } }), layout: { width: 'fill' }, ...rowMore })
+      row = setOverride(row, 'phone', { autoLayout: { swipe: true, gap: 16, padding: { t: 0, r: 0, b: 0, l: 4 } } })
+      let col = group('col', [row], { autoLayout: al({ direction: 'column', padding: { t: 0, r: 0, b: 0, l: 0 } }), layout: { width: 'fill' }, ...colMore })
+      col = setOverride(col, 'phone', { layout: { margin: { t: 0, r: 0, b: 0, l: 6 } } })
+      let sec = group('sec', [...lead, col], { autoLayout: al({ direction: 'column', padding: { t: 80, r: 120, b: 80, l: 120 } }), layout: { width: 'fill' } })
+      sec = setOverride(sec, 'phone', { autoLayout: { padding: { t: 40, r: 24, b: 40, l: 20 } } })
+      return site([sec])
+    }
+    const phoneCss = (html: string) => html.slice(html.indexOf('@media (max-width:639.98px){'))
+    const desktopCss = (html: string) => html.slice(0, html.indexOf('@media (max-width:1023.98px){'))
+
+    it('a phone swipe row runs to the screen edges with the first card on the content edge', () => {
+      const html = page(swipeSite())
+      const phone = phoneCss(html)
+      // the row's box: out past the section's padding and the column's start margin to both edges
+      expect(phone).toMatch(/\[data-el-id="row"\]\{[^}]*align-self:stretch!important;width:auto!important;max-width:none!important;margin:0px -24px 0px -26px!important/)
+      // its scroller: the gutters back as padding and scroll padding (start: 20 + 6 + 4)
+      expect(phone).toMatch(/\[data-el-id="row"\]>\.al-in\{padding:0px 24px 0px 30px!important;scroll-padding-left:30px!important;scroll-padding-right:24px!important\}/)
+      // desktop and tablet are untouched
+      expect(desktopCss(html)).not.toMatch(/-26px|scroll-padding-left/)
+      expect(html.slice(html.indexOf('@media (max-width:1023.98px){'), html.indexOf('@media (max-width:639.98px){'))).not.toMatch(/scroll-padding-left/)
+    })
+
+    it('a right-to-left phone swipe row mirrors its bleed', () => {
+      // an Arabic page: the start side is the right
+      const t = { ...createText({ id: 't', text: 'مرحبا بكم في معرض الكتاب السنوي', width: 400 }), layout: { width: 'fixed' as const } }
+      const phone = phoneCss(page(swipeSite({}, {}, [t])))
+      expect(phone).toMatch(/\[data-el-id="row"\]\{[^}]*margin:0px -26px 0px -24px!important/)
+      expect(phone).toMatch(/\[data-el-id="row"\]>\.al-in\{padding:0px 30px 0px 24px!important;scroll-padding-left:24px!important;scroll-padding-right:30px!important\}/)
+    })
+
+    it('a swipe row inside a narrow box keeps its padded box', () => {
+      const col = { width: 300, layout: { width: 'fixed' } }
+      const phone = phoneCss(page(swipeSite({}, col)))
+      expect(phone).not.toMatch(/scroll-padding-left/)
+      expect(phone).toMatch(/\[data-el-id="row"\]>\.al-in>\[data-el-id\]\{flex:0 0 min\(80%, 320px\)/)
+    })
+  })
 })
