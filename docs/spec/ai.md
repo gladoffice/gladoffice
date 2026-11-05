@@ -599,7 +599,9 @@ also ships without Node as a standalone installer and inside the desktop app, an
     messaging relay the browser starts, and `mcp install|uninstall|list` also handle
     its native host registration for Chrome, Chromium, Edge, Brave and Firefox.
 - **Removed:**
-  - Genspark cloud commands: `search`, `image`, `media`, `capabilities`.
+  - Genspark cloud commands: `search`, `image`, `media`, `capabilities`. No guide names
+    them on either surface; the deck design guide tells both to use the material and
+    pictures the agent has (`name only commands the CLI has (no capabilities, search or image)`).
   - `selection`, `open` and `install-cli`, which needed the desktop app.
   - Everything that printed through the app: PDF output (`convert --to pdf`,
     `create --type pdf`), `html→docx`, `render` of Office documents, `slides render`
