@@ -40,7 +40,7 @@ test('an embed loads nothing until Preview', async ({ page }, testInfo) => {
       body: '<!doctype html><title>Test player</title><p id="player">Embedded test player</p>',
     }),
   )
-  const { frame } = await newWebsite(page)
+  const { frame, inner } = await newWebsite(page)
   await frame.getByRole('button', { name: 'Elements', exact: true }).first().click()
   await frame.locator('[data-insert-embed]').click()
   const dialog = frame.locator('[data-embed-dialog]')
@@ -61,14 +61,28 @@ test('an embed loads nothing until Preview', async ({ page }, testInfo) => {
   expect(requests).toEqual([])
 
   await embed.locator('[data-embed-preview]').click()
-  const player = embed.locator('iframe[data-embed-frame="iframe"]')
-  await expect(player).toHaveAttribute('src', `https://${HOST}/embed/abc`)
-  await expect(player).toHaveAttribute('referrerpolicy', 'strict-origin-when-cross-origin')
-  await expect(
-    frame.frameLocator('.artboard-viewport iframe[data-embed-frame]').locator('#player'),
-  ).toHaveText('Embedded test player')
-  // the script around the iframe was dropped: only the player loaded
-  expect(requests).toEqual([`https://${HOST}/embed/abc`])
+  // the isolated editor frames another site only as a credentialless frame (Chromium);
+  // elsewhere Preview says so and offers the address in a new tab (docs/spec/editors.md)
+  const framed = await inner.evaluate(
+    () => !window.crossOriginIsolated || 'credentialless' in HTMLIFrameElement.prototype,
+  )
+  if (framed) {
+    const player = embed.locator('iframe[data-embed-frame="iframe"]')
+    await expect(player).toHaveAttribute('src', `https://${HOST}/embed/abc`)
+    await expect(player).toHaveAttribute('referrerpolicy', 'strict-origin-when-cross-origin')
+    await expect(
+      frame.frameLocator('.artboard-viewport iframe[data-embed-frame]').locator('#player'),
+    ).toHaveText('Embedded test player')
+    // the script around the iframe was dropped: only the player loaded
+    expect(requests).toEqual([`https://${HOST}/embed/abc`])
+  } else {
+    const notice = embed.locator('[data-embed-unsupported]')
+    await expect(notice).toBeVisible()
+    await expect(notice.getByRole('link')).toHaveAttribute('href', `https://${HOST}/embed/abc`)
+    await expect(notice.getByRole('link')).toHaveAttribute('target', '_blank')
+    await expect(embed.locator('iframe')).toHaveCount(0)
+    expect(requests).toEqual([])
+  }
 
   // another selection returns to the placeholder
   await frame.locator('.artboard-viewport').click({ position: { x: 5, y: 5 } })
@@ -93,7 +107,7 @@ test('an embed loads nothing until Preview', async ({ page }, testInfo) => {
     ),
   )
   expect(html).not.toContain('tracker.js')
-  expect(requests).toHaveLength(1)
+  expect(requests).toHaveLength(framed ? 1 : 0)
 })
 
 /** Drop files on the canvas, as from the desktop. */
