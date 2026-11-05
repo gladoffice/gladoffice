@@ -223,9 +223,13 @@ editing another tab`).
     batch whatever its ops (`replaceLines`, `replaceText`, `applyDiff`)
     (`delete-content`), where a line edited in place (a rename: the new line shares at
     least half of the longer one at its start and end) is kept, not rewritten (`text
-surface does not ask about a rename that rewrites many lines but keeps them`); Music `music_apply` deleting or clearing 8 or more bars
-    (`delete_bar`, `delete_section` with its bars, `clear_bars`) or every bar the score
-    can lose (`delete-content`) (`music asks before deleting all or many bars`); the
+surface does not ask about a rename that rewrites many lines but keeps them`); Music
+    `music_apply` losing 8 or more bars or every bar the score can lose
+    (`delete-content`) (`music asks before deleting all or many bars`), counted from the
+    score before and after the batch: the bars removed, or the most bars one track or the
+    chord symbols no longer fill, so bars cleared and written again in the same batch are
+    kept (`music does not ask about rewriting bars it fills again, or keeping half of
+them`); the
     workspace's `tab_close` with
     `discard` on a tab with unsaved changes (`close-discard`) and `document_save` of a
     tab that has a file (`overwrite-file`). Smaller edits run at once: every AI run is

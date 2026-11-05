@@ -29,33 +29,47 @@ import type { Address, MusicController } from '../controller.svelte'
 
 /** Deleting or clearing this many bars in one batch is confirmed. */
 const LARGE_BAR_COUNT = 8
+/** Per notes track, and for the chord symbols, how many bars hold any of it. */
+function filledBars(doc: MusicDoc): Map<string, number> {
+  const out = new Map<string, number>()
+  const add = (key: string) => out.set(key, (out.get(key) ?? 0) + 1)
+  for (const section of doc.sections)
+    for (const bar of section.bars) {
+      for (const [track, events] of Object.entries(bar.notes))
+        if (events.some((event) => event.pitch !== null)) add(track)
+      if (bar.chords?.length) add('\u0000chords')
+    }
+  return out
+}
+
+const barCount = (doc: MusicDoc) =>
+  doc.sections.reduce((sum, section) => sum + section.bars.length, 0)
+
 /**
- * The bars a music_apply batch deletes or clears (delete_bar, delete_section with its
- * bars, clear_bars), for the dock's confirm (docs/spec/ai.md): 8 or more, or every
- * bar the score can lose (each section keeps one); null for a batch the score refuses.
- * Read-only: the batch is tried on a copy.
+ * The bars a music_apply batch loses, for the dock's confirm (docs/spec/ai.md): the batch
+ * is tried on a copy, and the count is the bars removed, or the most bars one track (or the
+ * chord symbols) no longer fills, whichever is more. Bars cleared and written again in the
+ * same batch are kept. 8 or more asks, as does every bar the score can lose (each section
+ * keeps one); a batch the score refuses is not asked about. Read-only.
  */
 export function deletedBars(
   doc: MusicController['doc'],
   input: Record<string, unknown>,
 ): DestructiveNotice | null {
-  const sizes = new Map(doc.sections.map((section) => [section.id, section.bars.length]))
-  let count = 0
-  for (const op of Array.isArray(input.ops) ? input.ops : []) {
-    if (!op || typeof op !== 'object') continue
-    const { op: name, section, bar, toBar } = op as Record<string, unknown>
-    const size = typeof section === 'string' ? (sizes.get(section) ?? 0) : 0
-    if (name === 'delete_bar') count += size > 1 ? 1 : 0
-    else if (name === 'delete_section') count += size
-    else if (name === 'clear_bars' && typeof bar === 'number')
-      count += Math.max(1, Math.min(size, typeof toBar === 'number' ? toBar : bar) - bar + 1)
-  }
-  const total = [...sizes.values()].reduce((sum, size) => sum + size, 0)
-  if (count < LARGE_BAR_COUNT && !(count > 0 && count >= total - sizes.size)) return null
+  if (!Array.isArray(input.ops)) return null
+  const result = applyMusicOps(doc, input.ops)
   // a batch the score refuses anyway (the only section, a bad op) is not asked about
-  return 'failure' in applyMusicOps(doc, input.ops as unknown[])
-    ? null
-    : { kind: 'delete-content', count }
+  if ('failure' in result) return null
+  const total = barCount(doc)
+  const removed = Math.max(0, total - barCount(result.doc))
+  const after = filledBars(result.doc)
+  let emptied = 0
+  for (const [key, filled] of filledBars(doc))
+    emptied = Math.max(emptied, filled - (after.get(key) ?? 0))
+  const count = Math.max(removed, emptied)
+  return count >= LARGE_BAR_COUNT || (count > 0 && count >= total - doc.sections.length)
+    ? { kind: 'delete-content', count }
+    : null
 }
 
 export const MUSIC_SYSTEM_PROMPT = [
