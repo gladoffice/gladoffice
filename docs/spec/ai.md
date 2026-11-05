@@ -592,6 +592,15 @@ also ships without Node as a standalone installer and inside the desktop app, an
 - The bundled skill (`skills/gladoffice`) teaches agents the workflow: read, apply ops,
   check, re-read; and, for a file open in the app, the live tools
   ([agent-connector.md](agent-connector.md#the-skill)).
+- **Strict inputs.** Every MCP tool's input schema says `additionalProperties: false`
+  (the command tools, the deck tools, `live_pages`, `live_connect` and the mirrored
+  `live_*` tools), and a call with a parameter the tool does not have runs nothing: it
+  answers `unknown_parameter` with the closest name (`did you mean`) and the tool's
+  parameters in `detail.parameters`, so a misspelt `dry_run` never edits a file in place
+  (`refuses an unknown parameter with did-you-mean and leaves the file alone`). The
+  command line already refuses an unknown option (`unknown_option`); a boolean flag
+  given a value (`--full=true`) is a usage error in the same JSON envelope, never a
+  stack trace (`answers a JSON usage error, not a stack trace`).
 - **Files open in the app.** A write to a file a running GladOffice tab has open is
   refused with `file_open_in_app` ([agent-connector.md](agent-connector.md#open-files)).
 - **Spreadsheet caches.** After `sheet apply`, evaluate formulas in the resulting

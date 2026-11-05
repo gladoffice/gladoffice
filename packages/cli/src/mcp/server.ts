@@ -22,6 +22,7 @@ import {
   type Outcome,
 } from './run'
 import { buildArgv, resolveTools, toolShape, type ResolvedTool } from './tools'
+import { strictInput, unknownParameters } from './strict'
 import { mcpEnvelope, mcpWording } from './wording'
 
 const ABOUT =
@@ -121,18 +122,21 @@ export async function createMcpServer(
 
   const tools = resolveTools(registry)
   for (const tool of tools) {
+    const shape = toolShape(tool, ctx.mode, typed)
     // there is no GladOffice window in front of a remote client
     server.registerTool(
       tool.name,
       {
         description: tool.description,
-        inputSchema: toolShape(tool, ctx.mode, typed),
+        inputSchema: strictInput(shape),
         annotations: {
           readOnlyHint: tool.readOnly === true,
           openWorldHint: false,
         },
       },
       async (args) => {
+        const unknown = unknownParameters(tool.name, args, Object.keys(shape))
+        if (unknown) return toResult({ error: unknown }, { ctx, tools })
         const outcome = await runTool(tool, { ...(args as Record<string, unknown>) }, ctx)
         return toResult(outcome, { images: tool.images, plainText: tool.plainText, ctx, tools })
       },
@@ -144,11 +148,17 @@ export async function createMcpServer(
       tool.name,
       {
         description: tool.description,
-        inputSchema: tool.shape,
+        inputSchema: strictInput(tool.shape),
         annotations: { readOnlyHint: tool.readOnly === true, openWorldHint: false },
       },
-      async (args) =>
-        toResult(await runDeckTool(tool, args as Record<string, unknown>, ctx), { ctx, tools }),
+      async (args) => {
+        const unknown = unknownParameters(tool.name, args, Object.keys(tool.shape))
+        if (unknown) return toResult({ error: unknown }, { ctx, tools })
+        return toResult(await runDeckTool(tool, args as Record<string, unknown>, ctx), {
+          ctx,
+          tools,
+        })
+      },
     )
   }
 

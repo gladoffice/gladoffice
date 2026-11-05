@@ -269,8 +269,9 @@ describe('mcp server', () => {
     // The apply tools list their ops by name and the guide tool gives the fields
     // (docs/spec/agent-editors.md, Guides and the token budget): 45 KB, about 11k tokens,
     // down from 114 KB when every op's schema was advertised (2026-10-17). The eight music
-    // tools add 7.6 KB (2026-10-25: 55.0 KB).
-    expect(bytes).toBeLessThanOrEqual(56 * 1024)
+    // tools add 7.6 KB (2026-10-25: 55.0 KB); every schema closed with
+    // additionalProperties: false adds 1.4 KB (2026-11-05: 44 tools, 56.6 KB).
+    expect(bytes).toBeLessThanOrEqual(58 * 1024)
     expect(bytes).toBeGreaterThan(30 * 1024)
   })
 
@@ -351,6 +352,38 @@ describe('mcp server', () => {
     const r = await call('info', { file: join(dir, 'missing.docx') })
     expect(r.isError).toBe(true)
     expect(r.json()).toMatchObject({ status: 'error', code: 2, error: 'file_not_found' })
+  })
+
+  it('advertises every tool with additionalProperties false', async () => {
+    const { tools } = await client.listTools()
+    for (const tool of tools)
+      expect(tool.inputSchema, tool.name).toMatchObject({ additionalProperties: false })
+  })
+
+  it('refuses an unknown parameter with did-you-mean and leaves the file alone', async () => {
+    const copy = join(dir, 'strict.docx')
+    copyFileSync(DOCX, copy)
+    const before = readFileSync(copy)
+    for (const typo of ['dryrun', 'dryRun']) {
+      const r = await call('docs_apply', {
+        file: copy,
+        ops: [{ op: 'findReplace', find: 'a', replace: 'b' }],
+        [typo]: true,
+      })
+      expect(r.isError).toBe(true)
+      expect(r.json()).toMatchObject({
+        status: 'error',
+        error: 'unknown_parameter',
+        detail: { unknown: [typo] },
+      })
+      expect(r.json().suggestion).toContain('`dry_run`')
+    }
+    expect(readFileSync(copy).equals(before)).toBe(true)
+    const deck = await call('deck_build', { dir: join(dir, 'nodeck'), outt: 'x.pptx' })
+    expect(deck.json()).toMatchObject({ error: 'unknown_parameter' })
+    expect(deck.json().suggestion).toContain('`out`')
+    const live = await call('live_pages', { ap: 'web' })
+    expect(live.json()).toMatchObject({ error: 'unknown_parameter' })
   })
 
   it('applies inline ops to a document without any file from the client', async () => {

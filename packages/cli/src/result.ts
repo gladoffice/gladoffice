@@ -18,6 +18,7 @@ export type ExitCode = (typeof EXIT)[keyof typeof EXIT]
 export type ErrorReason =
   | 'unknown_command'
   | 'unknown_option'
+  | 'unknown_parameter'
   | 'missing_argument'
   | 'invalid_argument'
   | 'invalid_json'
@@ -38,6 +39,7 @@ export type ErrorReason =
   | 'file_open_in_app'
   | 'invalid_usage'
   | 'setup_failed'
+  | 'restart_required'
 
 export interface ErrorHints {
   reason?: ErrorReason
