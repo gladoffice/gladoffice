@@ -516,6 +516,34 @@ export function flowMarkup(
       }
   }
   for (const el of page.elements) centre(el, D)
+
+  /**
+   * A phone swipe row's way to the screen edges (docs/spec/auto-layout.md, Mobile patterns):
+   * on each side the side paddings and margins of its ancestors at phone, the page's included.
+   * Only where every ancestor flows in a column and fills its line (null otherwise).
+   */
+  const bleed = (row: GroupElement): { l: number; r: number } | null => {
+    const wide = BREAKPOINTS.phone.below
+    let l = 0
+    let r = 0
+    for (let x: CanvasElement = row; ; ) {
+      const up = parentOf.get(x.id)
+      const al = up ? ((effectiveElement(up, 'phone') as GroupElement).autoLayout ?? up.autoLayout) : pages[2]!.autoLayout
+      const e = effectiveElement(x, 'phone')
+      const lay = e.layout ?? {}
+      if (!al || al.direction !== 'column' || lay.absolute || lay.pin === 'stay') return null
+      if (x !== row) {
+        const w = lay.width ?? 'fixed'
+        if (!(w === 'fill' || (w === 'fixed' && e.width >= wide)) || (lay.maxWidth !== undefined && lay.maxWidth < wide)) return null
+        l += lay.margin?.l ?? 0
+        r += lay.margin?.r ?? 0
+      }
+      l += al.padding.l
+      r += al.padding.r
+      if (!up) return { l, r }
+      x = up
+    }
+  }
   /** how far a grown child's content moves in: its width beyond its design width */
   const grownBy = (el: CanvasElement) => {
     const gr = grows.get(el.id)!
@@ -843,6 +871,20 @@ export function flowMarkup(
             sel: `${sel}>.al-in>[data-el-id]`,
             decls: swipe.map((on) => (on ? { flex: '0 0 min(80%, 320px)', 'scroll-snap-align': 'start', 'max-width': 'none' } : {})) as [Decls, Decls, Decls],
           })
+        // on phone it runs to the screen edges, the first card still on the content edge
+        const edges = swipe[2] ? bleed(g) : null
+        if (edges) {
+          const m = eff[2]!.layout?.margin ?? { t: 0, r: 0, b: 0, l: 0 }
+          const p = al0(2).padding
+          const l = edges.l + m.l + p.l
+          const r = edges.r + m.r + p.r
+          const phone = (d: Decls) => [{}, {}, d] as [Decls, Decls, Decls]
+          rules.push({ sel, decls: phone({ 'align-self': 'stretch', width: 'auto', 'max-width': 'none', margin: `${sp(m.t)} ${px(-edges.r)} ${sp(m.b)} ${px(-edges.l)}` }) })
+          rules.push({
+            sel: `${sel}>.al-in`,
+            decls: phone({ padding: `${sp(p.t)} ${px(r)} ${sp(p.b)} ${px(l)}`, 'scroll-padding-left': px(l), 'scroll-padding-right': px(r) }),
+          })
+        }
         // an accordion: each heading and what follows it as <details>, the stack hidden there
         const acc = BPS.map((bp) => bp !== 'desktop' && !!overrideAt(el.responsive, bp).accordion)
         const pairs = acc.some(Boolean) ? accordionPairs(g.children) : []
