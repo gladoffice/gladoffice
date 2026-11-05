@@ -9,6 +9,7 @@ import type { ArtboardDocument } from '../types'
 import { categoryId, filterCards, isFiltering } from './filter'
 import {
   createStylePreviews,
+  moduleWith,
   serveStylePreviews,
   PREVIEW_DOCS,
   type PreviewPort,
@@ -276,6 +277,19 @@ describe('preview worker', () => {
     // an unknown option fails its own request only
     await expect(previews.apply(doc, look('broken'), [0])).rejects.toThrow('broken')
     await expect(previews.apply(doc, look('memphis'), [0])).resolves.toHaveLength(1)
+  })
+
+  it('the worker finds the engine module in its chunk, named or as a shared namespace', () => {
+    const createEngine = () => undefined
+    // the chunk is the module: its own export names
+    const own = { createEngine, engineUrl: 'u' }
+    expect(moduleWith(own, 'createEngine')).toBe(own)
+    // the bundler shares the chunk with other modules: short names, the module a namespace
+    const namespace = Object.freeze({ createEngine, engineUrl: 'u' })
+    expect(moduleWith({ a: () => 1, b: namespace, s: 'x', v: null }, 'createEngine')).toBe(
+      namespace,
+    )
+    expect(() => moduleWith({ a: () => 1 }, 'createEngine')).toThrow('createEngine')
   })
 
   it('a design look previews one item through applyItems', async () => {

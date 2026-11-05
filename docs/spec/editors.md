@@ -3527,7 +3527,10 @@ value }` sends a document once (the client keeps the last 32 and tells the worke
 message }`, one at a time in the order asked; `{ type: 'cancel', id }` drops a request
   not yet started (an option scrolled away). The client caches answers by document, look
   and pages. Previews are drawn small with the canvas renderer (`PageThumbnail`), their
-  fonts requested as the gallery's cards request theirs; no text is refitted.
+  fonts requested as the gallery's cards request theirs; no text is refitted. The worker
+  imports the engine's chunk at the URL the page sends and finds the engine in it by
+  `createEngine`: the chunk's own exports, or the engine's namespace among them when the
+  build shares the chunk with other modules (`moduleWith`).
 - **Bundles.** Nothing in the initial JavaScript or the editor's first load: the picker
   data and the engine load when the panel first opens (quality.md, Budgets).
 - **Acceptance** (`packages/artboard/src/components/panels/DesignPanel.test.ts`):
@@ -3538,7 +3541,8 @@ template's design re-applies the source template keeping content in one undo ste
   `back to the template's design is disabled without a source template`, `change layout
 opens the Templates panel`, `the preview worker answers each request with the asked pages
 in order`, `a cancelled preview request is never applied`, `a document is sent to the
-worker once`, `a design look previews one item through applyItems`.
+worker once`, `a design look previews one item through applyItems`, `the worker finds the
+engine module in its chunk, named or as a shared namespace`.
 
 ### Light and dark colours (Design and Slides; exported websites and apps)
 
