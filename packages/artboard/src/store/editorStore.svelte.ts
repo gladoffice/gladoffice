@@ -1253,6 +1253,17 @@ class EditorStore {
     )
     this.zoom = z
     this.pan = { x: (vw - width * z) / 2, y: long ? FIT_MARGIN : (vh - height * z) / 2 }
+    this.#fitted = { zoom: z, ...this.pan }
+  }
+
+  /** the zoom and pan the last fit gave */
+  #fitted: { zoom: number; x: number; y: number } | null = null
+
+  /** whether the canvas still shows the last fit: nothing has zoomed, scrolled or panned it */
+  isFitted(): boolean {
+    const f = this.#fitted
+    const near = (a: number, b: number) => Math.abs(a - b) < 0.5
+    return !!f && f.zoom === this.zoom && near(f.x, this.pan.x) && near(f.y, this.pan.y)
   }
 
   /** zoom about a viewport point (default: its center) */

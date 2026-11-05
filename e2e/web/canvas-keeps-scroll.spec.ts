@@ -136,6 +136,17 @@ async function addText(page: Page, frame: FrameLocator) {
   // the panel closed, the canvas is wide enough for the zoomed-in text box
   await frame.getByRole('button', { name: 'Text', exact: true }).first().click()
   await expect(frame.getByRole('button', { name: 'Add a little body text' })).toHaveCount(0)
+  // a canvas nobody zoomed fits its new width: wait until the text box stays put
+  const box = frame.locator(`${canvas} [data-el-type="text"]`).last()
+  let last = ''
+  await expect
+    .poll(async () => {
+      const now = JSON.stringify(await box.boundingBox())
+      const settled = now === last
+      last = now
+      return settled
+    })
+    .toBe(true)
 }
 
 for (const kind of ['design', 'slides'] as const) {
@@ -153,7 +164,11 @@ for (const kind of ['design', 'slides'] as const) {
     const text = (await frame.locator(`${canvas} [data-el-type="text"]`).last().boundingBox())!
     await page.mouse.move(text.x + text.width / 2, text.y + text.height / 2)
     await page.keyboard.down('Control')
-    for (let i = 0; i < 3; i++) await page.mouse.wheel(0, -100)
+    // the square design fits the width the closed panel left (a page taller than the
+    // window's shape fits its width): two steps keep its wide text inside the window; a
+    // slide takes three, so its empty title prompt leaves the window
+    const steps = kind === 'design' ? 2 : 3
+    for (let i = 0; i < steps; i++) await page.mouse.wheel(0, -100)
     await page.keyboard.up('Control')
     await scrollDown(page, frame, 200)
     await editsKeepTheScroll(page, frame)

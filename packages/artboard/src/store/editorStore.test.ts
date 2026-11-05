@@ -30,6 +30,24 @@ describe('gestures and undo', () => {
   })
 })
 
+describe('fit', () => {
+  it('the canvas is fitted until a zoom or pan moves it', () => {
+    store().viewportSize = { width: 1200, height: 900 }
+    store().fit()
+    expect(store().isFitted()).toBe(true)
+    // the viewport shrinks (a side panel opens): fitting again keeps it fitted
+    store().viewportSize = { width: 800, height: 900 }
+    store().fit()
+    expect(store().isFitted()).toBe(true)
+    expect(store().zoom * 1000).toBeLessThanOrEqual(800)
+    store().zoomBy(1.5)
+    expect(store().isFitted()).toBe(false)
+    store().fit()
+    store().pan = { x: store().pan.x, y: store().pan.y - 40 }
+    expect(store().isFitted()).toBe(false)
+  })
+})
+
 describe('no-op commands', () => {
   it('a command that changes nothing makes no undo step and leaves the deck saved', () => {
     const id = store().addSection('A')

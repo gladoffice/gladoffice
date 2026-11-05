@@ -2652,12 +2652,17 @@ typing a few characters, threw the canvas back to the top. The canvas fits the p
 scroll) only when another document, another page or another document size comes up, or when
 the user asks (Fit, the Resize dialog); never because of an edit. Every edit makes a new
 document object, and a hugging website page changes its height as it is edited: neither
-re-fits. The canvas has no autoscroll while dragging.
+re-fits. The canvas has no autoscroll while dragging. While nobody has zoomed, scrolled or
+panned since the last fit, a canvas whose size changes (a side panel or the speaker notes
+open or close, the window resizes) fits again, so the page never sits under the chrome;
+otherwise it keeps its zoom and scroll and stays centred across.
 
 **Acceptance** (`e2e/web/canvas-keeps-scroll.spec.ts`, Chromium): `Website: edits after
 scrolling down leave the canvas where it is`, `Design: edits after zooming in and scrolling
 down leave the canvas where it is`, `Slides: edits after zooming in and scrolling down leave
-the canvas where it is`.
+the canvas where it is`; (`store/editorStore.test.ts`) `the canvas is fitted until a zoom or
+pan moves it`; (`e2e/web/slides-text.spec.ts`) `WordArt and Themes`;
+(`e2e/web/slides-master.spec.ts`) `slide master view edits a layout and the slides follow`.
 
 ### Canvas navigation: a middle-button drag pans and never pastes (Design, Website & App, Slides, Whiteboard)
 
