@@ -652,7 +652,11 @@ fix}`, `n` numbered from 1 in severity order (error, warn, info), page px; at mo
     above the first and below the last; error from a fifth of the smaller, else warn),
     and text hidden under an opaque shape or picture drawn above it (half its glyphs or
     more; error, reported once). Text over a shape, a card or a ground is by design and
-    never reported.
+    never reported. A visible shape not marked as a template's decoration (no `deco`)
+    whose edge crosses a text, holding a twelfth or more of its glyphs but not all of
+    them (a wave band through a title, a ring half over a heading), is a warn, over or
+    behind the text; a panel holding the whole text and a highlight inside it are not
+    (real-model designs 09-11, 2026-11-05).
   - `text-on-picture`: text over a picture with no scrim between: warn when the
     picture is busy behind it (luminance spread) or parts of it fail the contrast
     ratio (measured as for `contrast`); info "not measured" where no pixels are
@@ -733,6 +737,7 @@ fixture per check):
 - `overflow flags a fixed box its text outgrows and passes one it fits`
 - `off-page flags text past the page edge and passes a bleeding picture`
 - `overlap flags text over text and passes text on its own card`
+- `overlap flags a decoration whose edge crosses a text and passes a panel, a highlight and a far shape`
 - `text-on-picture flags busy pixels without a scrim and passes a scrimmed picture`
 - `contrast flags grey on grey and passes AA-large headings against the real ground`
 - `contrast measures text on a card inside a turned group against the card`

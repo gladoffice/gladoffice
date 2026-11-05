@@ -70,6 +70,21 @@ describe('design critic', () => {
     expect(issues[0]!.severity).toBe('error')
   })
 
+  // a wave band through a title, a ring half over a heading (real-model designs 09-11)
+  it('overlap flags a decoration whose edge crosses a text and passes a panel, a highlight and a far shape', () => {
+    const title = text({ id: 'title', text: 'Taco Tuesday', fontSize: 120, x: 60, y: 100, width: 1000 })
+    const wave = createShape({ id: 'wave', shapeId: 'wave', x: -80, y: 150, width: 1240, height: 220, fill: '#2fa24a' })
+    const panel = createShape({ id: 'panel', x: 40, y: 500, width: 1200, height: 300, fill: '#1e1b3a' })
+    const inPanel = text({ id: 'inPanel', text: 'Inside its panel', color: '#ffffff', x: 80, y: 560, width: 800 })
+    const mark = createShape({ id: 'mark', x: 1400, y: 118, width: 200, height: 24, fill: '#ffe14d' })
+    const marked = text({ id: 'marked', text: 'Highlighted words here', x: 1300, y: 100, width: 600 })
+    const far = createShape({ id: 'far', shapeId: 'ellipse', x: 1500, y: 800, width: 200, height: 200, fill: '#ff5a5f' })
+    const issues = only(critique(doc('design', [wave, panel, mark, far, title, inPanel, marked])), 'overlap')
+    expect(issues.map((i) => i.ids)).toEqual([['title', 'wave']])
+    expect(issues[0]!.severity).toBe('warn')
+    expect(issues[0]!.message).toMatch(/crossed/)
+  })
+
   it('text-on-picture flags busy pixels without a scrim and passes a scrimmed picture', () => {
     const photo = createImage({ id: 'photo', src: png(3000, 2000), x: 0, y: 0, width: 1920, height: 1080 })
     const title = text({ id: 'title', text: 'Over the photo', color: '#ffffff', x: 200, y: 200, width: 800 })

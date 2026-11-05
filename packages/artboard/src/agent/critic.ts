@@ -578,6 +578,43 @@ function checkCovered(c: Ctx, t: TextInfo): boolean {
   return false
 }
 
+/** a box inside another, give or take a pixel */
+const inside = (a: Box, b: Box) =>
+  a[0] >= b[0] - 1 && a[1] >= b[1] - 1 && a[0] + a[2] <= b[0] + b[2] + 1 && a[1] + a[3] <= b[1] + b[3] + 1
+
+/**
+ * A visible shape that holds part of a text and not the rest (a wave band through a title,
+ * a ring half over a heading): the text sits across its edge. A panel holding the whole
+ * text, a highlight inside it and a template's marked decoration (`deco`) are not reported.
+ */
+function checkCrossed(c: Ctx, t: TextInfo): void {
+  if (t.item.turned || t.item.opacity < 0.5) return
+  const glyphs = glyphBox(t)
+  for (const it of c.items) {
+    const el = it.el
+    // a template's marked decoration (a card, an accent) is its designer's choice
+    if (el.type !== 'shape' || it.chrome || el.deco) continue
+    const fill = fillColor(el.fill)
+    const stroke = el.strokeWidth ? parse(el.stroke) : undefined
+    const seen = Math.max(fill?.a ?? (el.fillImage?.src ? 1 : 0), stroke?.a ?? 0) * it.opacity
+    if (seen < 0.15 || area(it.box) >= 0.5 * c.W * c.H) continue
+    const core = paintedCore(it)
+    if (inside(glyphs, it.box) || inside(core, glyphs)) continue
+    const cut = intersect(core, glyphs)
+    if (cut[2] <= 0 || cut[3] <= 0 || area(cut) < 0.08 * area(glyphs)) continue
+    const over = it.order > t.item.order
+    push(c, {
+      check: 'overlap',
+      severity: 'warn',
+      ids: [t.el.id, el.id],
+      box: cut,
+      message: `text "${t.text.slice(0, 24)}" is crossed by the edge of shape ${el.id} (${over ? 'over' : 'behind'} it): part of the text is on it, part off`,
+      fix: `move or resize ${el.id} so it clears the text or holds all of it, or move the text`,
+    })
+    return
+  }
+}
+
 function checkOverlaps(c: Ctx, hidden: Set<TextInfo>): void {
   // a hidden text is reported once, as hidden
   const ts = c.texts.filter((t) => !hidden.has(t) && !t.item.turned && t.item.opacity >= 0.5 && area(t.ink) > 0)
@@ -1234,6 +1271,7 @@ export function critiqueDesign(doc: ArtboardDocument, opts: CriticOptions): Crit
         hidden.add(t)
         continue
       }
+      checkCrossed(c, t)
       checkContrast(c, t)
       checkSmall(c, t)
       checkOrphans(c, t, body)
