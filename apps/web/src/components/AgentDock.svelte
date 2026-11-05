@@ -92,6 +92,7 @@
               releaseSelection: (id: string) => mount.releaseSelection(id),
               navigate: (href: string) => mount.navigate(href),
               abandonWriter: () => mount.abandonWriter(),
+              stopWriter: () => mount.stopWriter(),
               setOcr: (enabled: boolean) => mount.setOcr(enabled),
             }
           : {}),
@@ -122,6 +123,7 @@
   const history = $derived(
     !!snapshot &&
       (snapshot.session.messages.length > 0 ||
+        !!snapshot.session.displayMessages?.length ||
         snapshot.session.runs.length > 0 ||
         snapshot.session.status !== 'idle'),
   )
@@ -133,6 +135,7 @@
       !snapshot.undoPending &&
       !['stopping', 'disposed'].includes(snapshot.session.status) &&
       (snapshot.session.messages.length > 0 ||
+        !!snapshot.session.displayMessages?.length ||
         snapshot.session.status !== 'idle' ||
         snapshot.queue.length > 0 ||
         snapshot.hasLastRequest),
@@ -362,7 +365,8 @@
       inset-block-end: 0;
       inline-size: auto;
       max-inline-size: 100vw;
-      block-size: 60dvh;
+      /* a phone gets most of the screen, the conversation first */
+      block-size: 85dvh;
       border-inline-start: 0;
       border-block-start: 1px solid var(--border);
       border-start-start-radius: var(--radius-lg);

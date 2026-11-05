@@ -3,13 +3,16 @@
   import { onMount, tick, untrack } from 'svelte'
   import { format, htmlDir, normalizeLang, platformShortcuts } from '@gladoffice/i18n'
   import {
+    agentFinalSummary,
     agentPanelBusy,
     agentPanelErrorKey,
-    agentReplySegments,
+    agentRunRecord,
+    agentStepLabel,
     CONFIRM_KEYS,
     type AgentPanelProps,
     type AgentPanelSnapshot,
   } from './agent-panel'
+  import { agentMarkdown, stripBidiControls, type AgentInline } from './agent-panel-markdown'
   import type { AgentPanelKey } from './agent-panel-strings'
   import type { AgentPanelQueueKey } from './agent-panel-queue-strings'
   import { agentAttachmentEnglish } from './agent-attachments-strings'
@@ -38,6 +41,9 @@
   let queueDraft = $state('')
   let manualFold: boolean | null = $state(null)
   let copiedIndex: number | null = $state(null)
+  /** Long prompts the user unfolded, by transcript index. */
+  let unfolded = $state.raw<ReadonlySet<number>>(new Set())
+  let confirmBox: HTMLElement | undefined = $state()
   let copiedTimer: ReturnType<typeof setTimeout> | undefined
   let alive = true
   let previousFocus: Element | null = null
@@ -50,7 +56,11 @@
       snapshot.session.status !== 'disposed',
   )
   const visible = $derived(
-    available || snapshot.session.messages.length > 0 || snapshot.session.runs.length > 0 || busy,
+    available ||
+      snapshot.session.messages.length > 0 ||
+      !!snapshot.session.displayMessages?.length ||
+      snapshot.session.runs.length > 0 ||
+      busy,
   )
   const canSend = $derived(
     available &&
@@ -60,6 +70,10 @@
       !snapshot.preparingAttachments &&
       !snapshot.queuePending &&
       !!snapshot.draft.trim(),
+  )
+  const stopping = $derived(snapshot.queuePreparing || busy)
+  const primaryDisabled = $derived(
+    stopping ? snapshot.queueCanceled || snapshot.session.status === 'stopping' : !canSend,
   )
   const undoDisabled = $derived(
     busy ||
@@ -71,8 +85,29 @@
   )
   const selected = $derived(snapshot.queue.find((item) => item.id === snapshot.activeId))
   const groups = $derived(snapshot.session.runs)
-  const messages = $derived(snapshot.session.displayMessages ?? snapshot.session.messages)
-  const lastMessage = $derived(messages.at(-1))
+  const messages = $derived(snapshot.session.displayMessages ?? [])
+  const number = (value: number) => new Intl.NumberFormat(lang).format(value)
+  // the activity of the current or last run: one line until the user opens it
+  const failedSteps = $derived(
+    snapshot.session.tools.filter((tool) => tool.execution?.isError).length,
+  )
+  const lastFailed = $derived.by(() => {
+    for (let i = messages.length - 1; i >= 0; i--) {
+      const entry = messages[i]!
+      if (entry.role === 'user') return -1
+      if (entry.role === 'note' && entry.note === 'failed') return i
+    }
+    return -1
+  })
+  // the model's summary of a folded conversation, without its header line
+  const summaryText = $derived.by(() => {
+    const first = snapshot.session.messages[0]
+    return first?.role === 'user' && first.text.startsWith('[Summary of earlier conversation')
+      ? stripBidiControls(first.text.replace(/^\[[^\]\n]*\]\n?/, ''))
+      : ''
+  })
+  // long prompts fold after this many lines
+  const FOLD_LINES = 20
   const queueDisabled = $derived(
     busy || snapshot.submitting || snapshot.queuePending || snapshot.undoPending,
   )
@@ -83,9 +118,7 @@
       !!snapshot.editQueue?.items.some((item) => item.live),
   )
   const streaming = $derived(
-    ['running', 'stopping'].includes(snapshot.session.status) &&
-      snapshot.session.text &&
-      !(lastMessage?.role === 'assistant' && lastMessage.text === snapshot.session.text),
+    ['running', 'stopping'].includes(snapshot.session.status) && !!snapshot.session.text,
   )
   const t = (key: AgentPanelKey, values?: Record<string, string>) =>
     format(platformShortcuts(strings[key], normalizeLang(lang)), values)
@@ -94,11 +127,23 @@
   const confirmText = $derived.by(() => {
     const request = snapshot.session.confirm
     if (!request) return ''
+    if (!request.notice) return t('confirmUnchecked')
     const { kind, count, name } = request.notice
     return t(CONFIRM_KEYS[kind] ?? 'confirmTitle', {
-      count: new Intl.NumberFormat(lang).format(count ?? 0),
-      name: name ?? '',
+      count: number(count ?? 0),
+      name: stripBidiControls(name ?? ''),
     })
+  })
+  // the prompt takes focus from the panel (never from the editor), so it is not missed
+  let askedId = ''
+  $effect(() => {
+    const id = snapshot.session.confirm?.id ?? ''
+    if (id === askedId) return
+    askedId = id
+    if (!id) return
+    const active = document.activeElement
+    if (active && active !== document.body && !panel?.contains(active)) return
+    void tick().then(() => confirmBox?.focus({ preventScroll: false }))
   })
   const tq = (key: AgentPanelQueueKey, values?: Record<string, string>) =>
     format(queueStrings[key], values)
@@ -208,6 +253,12 @@
     model.selectQueued(id)
     composer?.focus({ preventScroll: true })
   }
+  function unfold(index: number) {
+    const next = new Set(unfolded)
+    if (next.has(index)) next.delete(index)
+    else next.add(index)
+    unfolded = next
+  }
   function copyReply(text: string, index: number) {
     void navigator.clipboard?.writeText(text).catch(() => {})
     copiedIndex = index
@@ -228,6 +279,57 @@
     input.value = ''
   }
 </script>
+
+{#snippet inline(
+  nodes: AgentInline[],
+)}{#each nodes as node, part (part)}{#if node.kind === 'text'}{node.text}{:else if node.kind === 'code'}<code
+        >{node.text}</code
+      >{:else if node.kind === 'strong'}<strong>{@render inline(node.children)}</strong
+      >{:else if node.kind === 'em'}<em>{@render inline(node.children)}</em
+      >{:else if node.kind === 'link'}{#if onNavigate}<button
+          type="button"
+          class="citation"
+          onclick={() => onNavigate(node.href)}><bdi>{node.label}</bdi></button
+        >{:else}<bdi>{node.label}</bdi>{/if}{/if}{/each}{/snippet}
+
+{#snippet markdown(text: string)}
+  {#each agentMarkdown(text) as block, part (part)}
+    {#if block.kind === 'heading'}
+      <p class="md-heading md-h{block.level}">{@render inline(block.children)}</p>
+    {:else if block.kind === 'paragraph'}
+      <p>{@render inline(block.children)}</p>
+    {:else if block.kind === 'code'}
+      <pre dir="ltr"><code>{block.text}</code></pre>
+    {:else if block.kind === 'list'}
+      {#if block.ordered}
+        <ol start={block.start}>
+          {#each block.items as item, row (row)}<li>{@render inline(item)}</li>{/each}
+        </ol>
+      {:else}
+        <ul>
+          {#each block.items as item, row (row)}<li>{@render inline(item)}</li>{/each}
+        </ul>
+      {/if}
+    {:else}
+      <div class="md-table">
+        <table>
+          <thead>
+            <tr>
+              {#each block.header as cell, column (column)}<th>{@render inline(cell)}</th>{/each}
+            </tr>
+          </thead>
+          <tbody>
+            {#each block.rows as cells, row (row)}
+              <tr>
+                {#each cells as cell, column (column)}<td>{@render inline(cell)}</td>{/each}
+              </tr>
+            {/each}
+          </tbody>
+        </table>
+      </div>
+    {/if}
+  {/each}
+{/snippet}
 
 {#if visible}
   <aside
@@ -252,23 +354,49 @@
       role="log"
       aria-label={t('conversation')}
       aria-live="polite"
-      aria-relevant="additions text"
+      aria-relevant="additions"
     >
-      {#if !snapshot.session.messages.length && !snapshot.session.text}<p class="muted">
+      {#if !messages.length && !snapshot.session.text}<p class="muted">
           {t('empty')}
         </p>{/if}
       {#each messages as message, index (index)}
-        {#if (message.role === 'user' || message.role === 'assistant') && message.text}
+        {#if message.role === 'note'}
+          {#if message.note === 'summarized'}
+            <details class="note">
+              <summary>{t('summarized')}</summary>
+              {#if summaryText}<p class="message" dir="auto">{summaryText}</p>{/if}
+            </details>
+          {:else if message.note === 'stopped'}
+            <p class="note stopped" data-note="stopped">{t('stoppedNote')}</p>
+          {:else if message.note === 'failed'}
+            <div class="note failed row" data-note="failed">
+              <p>
+                {t('failedNote')}
+                {t(agentPanelErrorKey(message.errorKind))}
+              </p>
+              {#if index === lastFailed && snapshot.hasLastRequest && available}
+                <button
+                  type="button"
+                  disabled={busy || snapshot.submitting || snapshot.undoPending}
+                  onclick={() => model.retry()}>{t('retry')}</button
+                >
+              {/if}
+            </div>
+          {:else}
+            <article data-note="final">
+              <h3>{t('assistant')}</h3>
+              <p class="message" dir="auto">
+                {agentFinalSummary(message.changes ?? [], t, number)}
+              </p>
+            </article>
+          {/if}
+        {:else if message.text}
           <article class:from-user={message.role === 'user'}>
             <h3>{t(message.role === 'user' ? 'you' : 'assistant')}</h3>
             {#if message.role === 'assistant'}
-              <p class="message" dir="auto">
-                {#each agentReplySegments(message.text) as segment, part (part)}{#if 'href' in segment && onNavigate}<button
-                      type="button"
-                      class="citation"
-                      onclick={() => onNavigate(segment.href)}>{segment.label}</button
-                    >{:else if 'href' in segment}{segment.label}{:else}{segment.text}{/if}{/each}
-              </p>
+              <div class="message answer" dir="auto">
+                {@render markdown(message.text)}
+              </div>
               <button
                 type="button"
                 class="copy"
@@ -277,15 +405,28 @@
                 >{t(copiedIndex === index ? 'copied' : 'copyReply')}</button
               >
             {:else}
-              <p class="message" dir="auto">{message.text}</p>
+              {@const lines = message.text.split('\n')}
+              {@const folded = lines.length > FOLD_LINES && !unfolded.has(index)}
+              <p class="message" dir="auto">
+                {folded ? `${lines.slice(0, FOLD_LINES).join('\n')}\n…` : message.text}
+              </p>
+              {#if lines.length > FOLD_LINES}
+                <button
+                  type="button"
+                  class="copy"
+                  aria-expanded={!folded}
+                  onclick={() => unfold(index)}>{t(folded ? 'showMore' : 'showLess')}</button
+                >
+              {/if}
             {/if}
           </article>
         {/if}
       {/each}
       {#if streaming}
-        <article data-streaming="true">
+        <!-- busy while it streams: the finished answer is announced once, as a new entry -->
+        <article data-streaming="true" aria-busy="true">
           <h3>{t('assistant')}</h3>
-          <p class="message" dir="auto">{snapshot.session.text}</p>
+          <div class="message answer" dir="auto">{@render markdown(snapshot.session.text)}</div>
         </article>
       {/if}
       {#if snapshot.session.incomplete && available && !busy}
@@ -302,46 +443,54 @@
       {/if}
     </div>
     {#if snapshot.session.tools.length}
-      <section class="activity" aria-label={t('tools')}>
-        {#each snapshot.session.tools as tool, index (index)}
-          {#if tool.execution}
-            <details>
-              <summary
-                >{tool.execution.summary || tool.call.name}{#if tool.execution.isError}
-                  · {t('toolFailed')}{/if}</summary
-              >
-              <pre dir="auto">{tool.execution.output}</pre>
-              {#if tool.execution.display?.kind === 'text'}<p class="message" dir="auto">
-                  {tool.execution.display.text}
-                </p>{/if}
-            </details>
-          {:else}
-            <!-- a long tool reports how far it has come: it is still working -->
-            <p role="status">
-              {tool.progress?.total
-                ? t('toolProgress', {
-                    name: tool.call.name,
-                    done: String(Math.min(tool.progress.done ?? 0, tool.progress.total)),
-                    total: String(tool.progress.total),
-                  })
-                : t('toolRunning', { name: tool.call.name })}
-            </p>
-          {/if}
-        {/each}
-      </section>
+      <details class="activity">
+        <summary
+          >{failedSteps
+            ? t('stepsFailed', {
+                count: number(snapshot.session.tools.length),
+                failed: number(failedSteps),
+              })
+            : t('steps', {
+                count: number(snapshot.session.tools.length),
+              })}{#if busy && snapshot.session.tools.at(-1) && !snapshot.session.tools.at(-1)?.execution}
+            · {agentStepLabel(snapshot.session.tools.at(-1)!, t, number)}{/if}</summary
+        >
+        <ol aria-label={t('tools')}>
+          {#each snapshot.session.tools as tool, index (index)}
+            {#if tool.execution}
+              <li>
+                <details>
+                  <summary dir="auto"
+                    >{agentStepLabel(
+                      tool,
+                      t,
+                      number,
+                    )}{#if tool.execution.isError && agentStepLabel(tool, t, number) !== t('toolFailed')}
+                      · {t('toolFailed')}{/if}</summary
+                  >
+                  <pre dir="auto">{stripBidiControls(tool.execution.output)}</pre>
+                  {#if tool.execution.display?.kind === 'text'}<p class="message" dir="auto">
+                      {stripBidiControls(tool.execution.display.text ?? '')}
+                    </p>{/if}
+                </details>
+              </li>
+            {:else}
+              <!-- a long step reports how far it has come: it is still working -->
+              <li role="status">{agentStepLabel(tool, t, number)}</li>
+            {/if}
+          {/each}
+        </ol>
+      </details>
     {/if}
     {#if groups.length}
       <section class="changes" aria-label={t('changes')}>
-        {#each groups as group (group.runId)}
-          <div class="run" data-run-id={group.runId}>
+        {#each groups as group, index (group.runId)}
+          {@const newest = index === groups.length - 1}
+          <div class="run" class:older={!newest} data-run-id={group.runId}>
             <div class="row">
-              <strong
-                >{t('changeCount', {
-                  count: new Intl.NumberFormat(lang).format(group.changes.length),
-                })}</strong
-              >
+              <strong>{t('changeCount', { count: number(group.changes.length) })}</strong>
               {#if group.undone}
-                <span class="muted">{t('undone')}</span>
+                <span class="muted">{t(group.partial ? 'partlyUndone' : 'undone')}</span>
               {:else}
                 <button
                   type="button"
@@ -350,11 +499,13 @@
                 >
               {/if}
             </div>
-            {#each group.changes as change, index (index)}
-              <div class="receipt" data-change-index={index}>
-                <p dir="auto">{change}</p>
-              </div>
-            {/each}
+            {#if newest}
+              {#each group.changes as change, changeIndex (changeIndex)}
+                <div class="receipt" data-change-index={changeIndex}>
+                  <p dir="auto">{stripBidiControls(change)}</p>
+                </div>
+              {/each}
+            {/if}
           </div>
         {/each}
       </section>
@@ -362,8 +513,11 @@
     {#if snapshot.fileHint}
       <p class="muted file-hint" role="note">{t('fileHint')}</p>
     {/if}
+    {#if snapshot.attachments.length}
+      <p class="muted file-hint" role="note">{t('attachmentHint')}</p>
+    {/if}
     {#if snapshot.session.confirm}
-      <section class="confirm" aria-label={t('confirmTitle')}>
+      <section class="confirm" aria-label={t('confirmTitle')} tabindex="-1" bind:this={confirmBox}>
         <p aria-live="assertive">
           <strong>{t('confirmTitle')}</strong>
           <span dir="auto">{confirmText}</span>
@@ -389,7 +543,8 @@
           snapshot.attachmentError
         ]}
       {:else if snapshot.notice}{t(snapshot.notice)}
-      {:else if snapshot.session.error}{t(agentPanelErrorKey(snapshot.session.errorKind))}{/if}
+      {:else if snapshot.session.error}{t(agentPanelErrorKey(snapshot.session.errorKind))}
+      {:else if snapshot.session.stopped}{t('stopped')}{/if}
     </div>
     {#if available}
       {#if snapshot.editQueue?.items.length}
@@ -575,16 +730,19 @@
               disabled={busy || snapshot.submitting}
               onclick={() => model.restoreLastRequest()}>{t('restorePrompt')}</button
             >{/if}
-          {#if snapshot.queuePreparing || busy}
-            <button
-              class="primary"
-              type="button"
-              disabled={snapshot.queueCanceled || snapshot.session.status === 'stopping'}
-              onclick={() => model.stop()}>{t('stop')}</button
-            >
-          {:else}
-            <button class="primary" type="submit" disabled={!canSend}>{t('send')}</button>
-          {/if}
+          <!-- one button for Send and Stop, so focus stays on it when it changes -->
+          <button
+            class="primary"
+            type={stopping ? 'button' : 'submit'}
+            aria-disabled={primaryDisabled}
+            onclick={(event) => {
+              if (primaryDisabled) event.preventDefault()
+              else if (stopping) {
+                event.preventDefault()
+                void model.stop()
+              }
+            }}>{t(stopping ? 'stop' : 'send')}</button
+          >
         </div>
         <p class="muted" id={`${id}-hint`}>{t('keyboardHint')}</p>
       </form>
@@ -664,10 +822,11 @@
     overflow-wrap: anywhere;
     cursor: pointer;
   }
-  button:hover:enabled {
+  button:hover:enabled:not([aria-disabled='true']) {
     background: var(--hover);
   }
-  button:disabled {
+  button:disabled,
+  button[aria-disabled='true'] {
     opacity: 0.55;
     cursor: default;
   }
@@ -683,13 +842,96 @@
     background: var(--color-ai-action);
     margin-inline-start: auto;
   }
-  .primary:hover:enabled {
+  .primary:hover:enabled:not([aria-disabled='true']) {
     background: var(--color-ai-action-hover);
   }
   .transcript {
     flex: 1 0 6rem;
     overflow: auto;
     min-block-size: 6rem;
+  }
+  /* model text never reorders what is around it */
+  .message,
+  .answer :global(bdi),
+  .receipt p {
+    unicode-bidi: isolate;
+  }
+  .answer {
+    white-space: normal;
+  }
+  .answer > :global(*) {
+    margin-block: 0 var(--space-2);
+  }
+  .answer :global(p) {
+    white-space: pre-wrap;
+  }
+  .answer :global(ul),
+  .answer :global(ol) {
+    padding-inline-start: var(--space-5);
+  }
+  .answer :global(.md-heading) {
+    font-weight: 600;
+  }
+  .answer :global(.md-h1) {
+    font-size: var(--text-lg);
+  }
+  .answer :global(code) {
+    font-family: monospace;
+    font-size: var(--text-sm);
+    background: var(--surface-subtle);
+    border-radius: var(--radius-sm);
+    padding-inline: 0.2em;
+  }
+  .answer :global(pre code) {
+    padding: 0;
+    background: transparent;
+  }
+  .answer :global(pre) {
+    padding: var(--space-2);
+    background: var(--surface-subtle);
+    border-radius: var(--radius-md);
+  }
+  .answer :global(.md-table) {
+    overflow-x: auto;
+  }
+  .answer :global(table) {
+    border-collapse: collapse;
+    font-size: var(--text-sm);
+  }
+  .answer :global(th),
+  .answer :global(td) {
+    border: 1px solid var(--border);
+    padding: var(--space-1) var(--space-2);
+    text-align: start;
+    vertical-align: top;
+  }
+  .note {
+    margin-block-end: var(--space-3);
+    color: var(--text-secondary);
+    font-size: var(--text-sm);
+  }
+  .note.failed {
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--danger-border);
+    border-radius: var(--radius-md);
+    background: var(--danger-bg);
+    color: var(--text-primary);
+  }
+  .activity > summary {
+    color: var(--text-secondary);
+    font-size: var(--text-sm);
+  }
+  .activity ol {
+    margin: var(--space-2) 0 0;
+    padding-inline-start: var(--space-5);
+    display: grid;
+    gap: var(--space-1);
+    max-block-size: 12rem;
+    overflow: auto;
+  }
+  .run.older {
+    padding-block: var(--space-1);
+    font-size: var(--text-sm);
   }
   article {
     margin-block-end: var(--space-4);
@@ -733,7 +975,6 @@
     color: var(--text-secondary);
     font-size: var(--text-sm);
   }
-  .activity,
   .changes,
   .queue,
   .edit-queue {
@@ -741,6 +982,9 @@
     gap: var(--space-2);
     max-block-size: 13rem;
     overflow: auto;
+  }
+  .activity {
+    flex: 0 0 auto;
   }
   .run {
     border-block-start: 1px solid var(--border);
@@ -843,6 +1087,25 @@
   }
   .no-save {
     padding-block-end: var(--space-1);
+  }
+  /* touch: every control is at least 44 px tall and wide */
+  @media (pointer: coarse) {
+    button,
+    summary {
+      min-block-size: 44px;
+    }
+    button {
+      min-inline-size: 44px;
+    }
+    .citation {
+      min-block-size: 0;
+      min-inline-size: 0;
+      padding-block: var(--space-2);
+    }
+    .ocr-toggle input {
+      inline-size: 24px;
+      block-size: 24px;
+    }
   }
   @media (max-width: 360px) {
     .agent-panel {

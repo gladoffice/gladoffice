@@ -335,6 +335,24 @@ describe('agent dock controller', () => {
     expect(controller.model('c')!.snapshot.canOcr).toBe(false)
   })
 
+  it('Music and Code tabs offer no OCR toggle', () => {
+    const { controller } = setup()
+    const registry = (id: string) => createAgentAttachmentRegistry(id)
+    controller.sync(
+      ['music', 'code', 'slides'].map((kind) => ({
+        ...source(kind, fakeSession(`s-${kind}`).session, {
+          attachments: registry(`s-${kind}`),
+          setOcr: vi.fn(),
+        }),
+        kind,
+      })),
+      'music',
+    )
+    expect(controller.model('music')!.snapshot.canOcr).toBe(false)
+    expect(controller.model('code')!.snapshot.canOcr).toBe(false)
+    expect(controller.model('slides')!.snapshot.canOcr).toBe(true)
+  })
+
   it('dispose releases every model', () => {
     const { controller } = setup()
     const a = fakeSession('s-a')

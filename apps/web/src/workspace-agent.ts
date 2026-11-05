@@ -77,6 +77,8 @@ export interface WorkspaceAgentMount {
   setOcr(enabled: boolean): void
   /** Hard-cancel an active Docs write (New chat or other shell-side invalidation). */
   abandonWriter(): void
+  /** Stop an active Docs write for the user's Keep or Discard; false without one. */
+  stopWriter(): boolean
   deactivate(): Promise<void>
   dispose(): Promise<void>
 }
@@ -273,6 +275,7 @@ export function createWorkspaceAgentMount(options: {
     abandonWriter() {
       writer?.abandon()
     },
+    stopWriter: () => writer?.stop() ?? false,
     async deactivate() {
       writer?.abandon()
       await session?.deactivate()

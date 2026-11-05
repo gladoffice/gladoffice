@@ -4,7 +4,8 @@ import { afterEach, expect, it, vi } from 'vitest'
 import { fireEvent, within } from '@testing-library/dom'
 import { flushSync, mount, unmount } from 'svelte'
 import PanelHost from './agent-panel-host/PanelHost.svelte'
-import { agentReplySegments, createAgentPanelModel } from '../src/agent-panel'
+import { createAgentPanelModel } from '../src/agent-panel'
+import { agentInlines } from '../src/agent-panel-markdown'
 import type {
   AgentSession,
   AgentSessionSnapshot,
@@ -193,9 +194,9 @@ it('streaming updates preserve the next draft and do not duplicate transcript te
   expect(target.querySelector('[data-streaming]')?.textContent).toContain('Partial answer')
   session.emit({
     status: 'idle',
-    messages: [
-      { role: 'user', text: 'First request' },
-      { role: 'assistant', text: 'Partial answer' },
+    displayMessages: [
+      { role: 'user', text: 'First request', runId: 'run-1' },
+      { role: 'assistant', text: 'Partial answer', runId: 'run-1' },
     ],
   })
   sending.resolve(finished())
@@ -221,7 +222,8 @@ it('Stop stays pending until the run ends and keeps its changes listed', async (
   fireEvent.click(ui.getByRole('button', { name: 'Stop' }))
   flushSync()
   expect(ui.getByRole('status').textContent).toContain('checking completed changes')
-  expect((ui.getByRole('button', { name: 'Stop' }) as HTMLButtonElement).disabled).toBe(true)
+  // Stop keeps its place (and focus) while it waits, but does nothing more
+  expect(ui.getByRole('button', { name: 'Stop' }).getAttribute('aria-disabled')).toBe('true')
   expect((ui.getByRole('button', { name: 'Undo run' }) as HTMLButtonElement).disabled).toBe(true)
   session.emit({ status: 'idle' })
   stopped.resolve()
@@ -356,7 +358,7 @@ it('panel text escapes model content and never starts resource requests', () => 
   const { session, target, ui } = setup()
   const untrusted = '<img src="https://invalid.example/private" onerror="alert(1)">'
   session.emit({
-    messages: [{ role: 'assistant', text: untrusted }],
+    displayMessages: [{ role: 'assistant', text: untrusted, runId: 'run-1' }],
     tools: [
       {
         call: { id: 'call-1', name: 'read', input: {} },
@@ -632,10 +634,12 @@ it('a running tool row shows how far the tool has come', () => {
   const call = { id: 'call-1', name: 'pdf_ocr', input: {} }
   session.emit({ status: 'running', tools: [{ call }] })
   flushSync()
-  expect(ui.getByText('Running pdf_ocr…')).toBeTruthy()
+  // the step is described, never by its tool name
+  expect(document.body.textContent).not.toContain('pdf_ocr')
+  expect(ui.getAllByText('Working…').length).toBeGreaterThan(0)
   session.emit({ status: 'running', tools: [{ call, progress: { done: 3, total: 12 } }] })
   flushSync()
-  expect(ui.getByText('Running pdf_ocr… 3 of 12')).toBeTruthy()
+  expect(ui.getAllByText('Working… 3 of 12').length).toBeGreaterThan(0)
 })
 
 it('a destructive call waits in the panel for Allow once or Deny', async () => {
@@ -667,9 +671,9 @@ it('a destructive call waits in the panel for Allow once or Deny', async () => {
   expect(ui.queryByText('Allow this action?')).toBeNull()
 })
 
-it('the first Send of a document opened from a file shows the file hint once', async () => {
+it('a document opened from a file shows the file hint before the first Send', async () => {
   const opened = setup({ fromFile: () => true })
-  expect(opened.ui.queryByText(agentPanelEnglish.fileHint)).toBeNull()
+  expect(opened.ui.getByText(agentPanelEnglish.fileHint)).toBeTruthy()
   opened.model.setDraft('Summarize')
   await opened.model.send()
   flushSync()
@@ -685,16 +689,108 @@ it('the first Send of a document opened from a file shows the file hint once', a
 
 it('page citations of PDF, Slides and Design answers are links like Docs and Sheets ones', () => {
   expect(
-    agentReplySegments(
+    agentInlines(
       'See [page 3](pagenav://3), [slide 12](pagenav://12) and [B2](sheetnav://B2); not [x](pagenav://0) or [y](https://example.com).',
     ),
   ).toEqual([
-    { text: 'See ' },
-    { label: 'page 3', href: 'pagenav://3' },
-    { text: ', ' },
-    { label: 'slide 12', href: 'pagenav://12' },
-    { text: ' and ' },
-    { label: 'B2', href: 'sheetnav://B2' },
-    { text: '; not [x](pagenav://0) or [y](https://example.com).' },
+    { kind: 'text', text: 'See ' },
+    { kind: 'link', label: 'page 3', href: 'pagenav://3' },
+    { kind: 'text', text: ', ' },
+    { kind: 'link', label: 'slide 12', href: 'pagenav://12' },
+    { kind: 'text', text: ' and ' },
+    { kind: 'link', label: 'B2', href: 'sheetnav://B2' },
+    { kind: 'text', text: '; not [x](pagenav://0) or [y](https://example.com).' },
   ])
+})
+
+it('a failed Send that said nothing gives the draft back and offers Retry', async () => {
+  const { session, model, ui } = setup()
+  const user = { role: 'user' as const, text: 'Fix it', runId: 'r1' }
+  const failed = {
+    role: 'note' as const,
+    note: 'failed' as const,
+    text: '' as const,
+    runId: 'r1',
+    errorKind: 'network' as const,
+  }
+  session.send.mockImplementation(async () => {
+    session.emit({ status: 'running', runId: 'r1', displayMessages: [user] })
+    session.emit({ status: 'idle', error: 'down', displayMessages: [user, failed] })
+    return {
+      accepted: true,
+      runId: 'r1',
+      outcome: 'error',
+      text: '',
+      changes: [],
+      error: 'down',
+      errorKind: 'network',
+    }
+  })
+  model.setDraft('Fix it')
+  await model.send()
+  flushSync()
+  // the words stay in the transcript, with the cause, and the composer has them back
+  expect(ui.getByText('Fix it')).toBeTruthy()
+  expect(ui.getByText(/This request did not finish\./).textContent).toContain(
+    agentPanelEnglish.providerUnreachable,
+  )
+  expect(model.snapshot.draft).toBe('Fix it')
+  await fireEvent.click(ui.getByRole('button', { name: 'Retry' }))
+  expect(session.send).toHaveBeenCalledTimes(2)
+  expect(session.send).toHaveBeenLastCalledWith(expect.objectContaining({ text: 'Fix it' }))
+})
+
+it('a run without an answer, a stopped run and a long prompt read clearly in the dock', () => {
+  const { session, ui } = setup()
+  const prompt = Array.from({ length: 30 }, (_, line) => `line ${line + 1}`).join('\n')
+  session.emit({
+    stopped: true,
+    displayMessages: [
+      { role: 'user', text: prompt, runId: 'r1' },
+      { role: 'note', note: 'final', text: '', runId: 'r1', changes: ['Inserted 2 blocks'] },
+      { role: 'user', text: 'More', runId: 'r2' },
+      { role: 'note', note: 'stopped', text: '', runId: 'r2' },
+    ],
+  })
+  flushSync()
+  expect(ui.getByText('Finished. Changes made (1): Inserted 2 blocks')).toBeTruthy()
+  expect(ui.getByText(agentPanelEnglish.stoppedNote)).toBeTruthy()
+  expect(ui.getByRole('status').textContent).toContain('Stopped')
+  // the long prompt shows its first 20 lines until the user unfolds it
+  expect(document.body.textContent).toContain('line 20')
+  expect(document.body.textContent).not.toContain('line 21')
+  fireEvent.click(ui.getByRole('button', { name: 'Show more' }))
+  flushSync()
+  expect(document.body.textContent).toContain('line 30')
+})
+
+it('the dock Stop of a long-form write stops the write itself, for Keep or Discard', async () => {
+  const stopWriter = vi.fn(() => true)
+  const { session, ui } = setup({ stopWriter })
+  session.emit({ status: 'running', runId: 'r1' })
+  flushSync()
+  const stop = ui.getByRole('button', { name: 'Stop' })
+  stop.focus()
+  await fireEvent.click(stop)
+  expect(stopWriter).toHaveBeenCalledOnce()
+  expect(session.stop).not.toHaveBeenCalled()
+  // Send and Stop are one control: focus stays on it when the run ends
+  session.emit({ status: 'idle' })
+  flushSync()
+  expect(document.activeElement?.textContent).toBe('Send')
+})
+
+it('a call the editor could not check and another tab are asked about in plain words', () => {
+  const { session, ui } = setup()
+  session.emit({
+    status: 'running',
+    confirm: { id: 'c1', tool: 'append', notice: null },
+  })
+  flushSync()
+  expect(ui.getByText(agentPanelEnglish.confirmUnchecked)).toBeTruthy()
+  session.emit({
+    confirm: { id: 'c2', tool: 'tab_execute', notice: { kind: 'use-other-tab', name: 'Q3.xlsx' } },
+  })
+  flushSync()
+  expect(ui.getByText('Read and change another tab: “Q3.xlsx”')).toBeTruthy()
 })

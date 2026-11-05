@@ -16,12 +16,19 @@ function deferred<T>() {
 }
 
 it('the panel English key set has stable name and count placeholders', () => {
-  expect(Object.keys(agentPanelEnglish)).toHaveLength(71)
+  expect(Object.keys(agentPanelEnglish)).toHaveLength(91)
   expect(agentPanelEnglish.changeCount).toBe('Changes: {count}')
   const placeholders = new Set(
     Object.values(agentPanelEnglish).flatMap((value) => value.match(/\{\w+\}/g) ?? []),
   )
-  expect([...placeholders].sort()).toEqual(['{count}', '{done}', '{name}', '{total}'])
+  expect([...placeholders].sort()).toEqual([
+    '{count}',
+    '{done}',
+    '{failed}',
+    '{list}',
+    '{name}',
+    '{total}',
+  ])
 })
 
 it('locale loading keeps the prior dictionary until one atomic language switch', async () => {
