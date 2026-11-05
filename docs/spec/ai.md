@@ -314,6 +314,13 @@ output limit goes back to the model to split`). It is never a provider error.
     model's output limit before it was finished." (`outputLimit`) and Continue; a run
     that ran out of turns keeps "The answer stopped before it was finished."
     (`the dock says when an answer hit the output limit`).
+  - A finished turn whose tool call's arguments are not valid JSON (DeepSeek wrote
+    `{"element": {…}, {"element": …` in a `design_apply` call, 2026-11-05) releases
+    that call with `inputError` ("the arguments are not valid JSON", and the position),
+    never run: the agent loop answers it with "fix the arguments and call again" and the
+    run goes on. It is never a provider error; before, the whole answer was
+    `invalid-response` and the run ended (14 times in the showcase)
+    (`a tool call whose arguments are not valid JSON goes back to the model`).
 - **Provider problems** (`ProviderError.problem`, `packages/ai-web/src/provider-problems.ts`;
   `kind` stays the coarse `unauthorized`, `rate-limit`, `network` or `endpoint`): `key`
   (HTTP 401 or 403), `rate-limit` (429), `not-found` (404 on a custom endpoint: the base

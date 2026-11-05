@@ -266,7 +266,6 @@ describe('incremental direct-provider streaming', () => {
     'malformed',
     'error',
     'named-error',
-    'invalid-tool',
     'array-tool',
   ] as const)(
     'truncated malformed and failed streams release no tools and sanitize errors: %s',
@@ -276,7 +275,6 @@ describe('incremental direct-provider streaming', () => {
       if (kind === 'malformed') s.write(event('broken JSON ' + config.apiKey))
       if (kind === 'error') s.write(event({ error: { message: config.apiKey } }))
       if (kind === 'named-error') s.write(event({ message: 'provider failure' }, 'error'))
-      if (kind === 'invalid-tool') s.write(tool(1, 'invalid', 'edit', '{broken}'))
       if (kind === 'array-tool') s.write(tool(1, 'invalid', 'edit', '[]'))
       if (kind !== 'truncated') s.write(stopped('tool_calls') + event('[DONE]'))
       s.close()
@@ -774,5 +772,42 @@ describe('incremental direct-provider streaming', () => {
     expect((await streamCompletion(config, request, { fetch, onDelta })).text).toBe('JSON only')
     expect(onDelta.mock.calls).toEqual([['JSON only']])
     expect(fetch).toHaveBeenCalledTimes(2)
+  })
+})
+
+// docs/spec/ai.md, Output limit: DeepSeek wrote broken JSON in a design_apply call (showcase 2026-11-05)
+describe('a tool call whose arguments are not valid JSON goes back to the model', () => {
+  const broken = '{"ops": [{"element": {"id": "date", "op": "removeElement"}, {"element": {"id": "rule"}}]}'
+  it('in a stream', async () => {
+    const s = await transport()
+    s.write(tool(0, 'call-a', 'design_apply', broken) + tool(1, 'call-b', 'render', '{}'))
+    s.write(stopped('tool_calls') + event('[DONE]'))
+    await vi.waitFor(() => expect(s.cb.onDone).toHaveBeenCalledOnce())
+    expect(s.cb.onError).not.toHaveBeenCalled()
+    const [[first], [second]] = s.cb.onToolCall.mock.calls
+    expect(first).toMatchObject({ id: 'call-a', name: 'design_apply', input: {} })
+    expect(first.inputError).toMatch(/not valid JSON.*position \d+/)
+    expect(second).toEqual({ id: 'call-b', name: 'render', input: {} })
+  })
+  it('in a JSON-only answer', async () => {
+    const fetch = vi.fn().mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          choices: [
+            {
+              message: {
+                content: null,
+                tool_calls: [{ id: 'c1', function: { name: 'design_apply', arguments: broken } }],
+              },
+              finish_reason: 'tool_calls',
+            },
+          ],
+        }),
+        { headers: { 'content-type': 'application/json' } },
+      ),
+    )
+    const completion = await complete(config, request, { fetch })
+    expect(completion.toolCalls[0]).toMatchObject({ id: 'c1', name: 'design_apply', input: {} })
+    expect(completion.toolCalls[0]!.inputError).toMatch(/not valid JSON/)
   })
 })

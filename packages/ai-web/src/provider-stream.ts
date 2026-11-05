@@ -250,12 +250,24 @@ export function assertCompletedTools(provider: Provider, completion: Completion)
   const cut = completion.stopReason === 'max_tokens' && calls.every((call) => call.truncated)
   if (calls.length && !cut && !successfulReasons.includes(completion.stopReason)) throw invalid()
 }
-function parseInput(value: string): Json {
+/**
+ * A finished call's arguments parsed, or `inputError` when they are not valid JSON (a
+ * model's slip, never run: the agent loop asks for the call again; docs/spec/ai.md, Output
+ * limit). The error names only the position, never the provider's text.
+ */
+export function parsedArguments(value: string): { value: unknown } | { inputError: string } {
   try {
-    return inputObject(JSON.parse(value))
-  } catch {
-    throw invalid()
+    return { value: JSON.parse(value) }
+  } catch (error) {
+    const at = /position (\d+)/.exec(error instanceof Error ? error.message : '')
+    return { inputError: `the arguments are not valid JSON${at ? ` (at position ${at[1]})` : ''}` }
   }
+}
+function parsedInput(value: string): { input: Json; inputError?: string } {
+  const parsed = parsedArguments(value)
+  return 'inputError' in parsed
+    ? { input: {}, inputError: parsed.inputError }
+    : { input: inputObject(parsed.value) }
 }
 function optionalFragment(value: unknown): string {
   if (value === undefined) return ''
@@ -450,9 +462,9 @@ export async function readProviderStream(
                       {
                         id: block.call.id,
                         name: block.call.name,
-                        input: block.call.arguments
-                          ? parseInput(block.call.arguments)
-                          : block.input!,
+                        ...(block.call.arguments
+                          ? parsedInput(block.call.arguments)
+                          : { input: block.input! }),
                       },
                     ]
                 : [],
@@ -462,7 +474,7 @@ export async function readProviderStream(
             .map(([, call]) =>
               cut
                 ? cutOff({ id: call.id, name: call.name })
-                : { id: call.id, name: call.name, input: parseInput(call.arguments) },
+                : { id: call.id, name: call.name, ...parsedInput(call.arguments) },
             )
   const completion: Completion = {
     text,

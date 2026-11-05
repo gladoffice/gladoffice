@@ -14,6 +14,7 @@ import {
   readProviderJson,
   readProviderStream,
   toolInput,
+  parsedArguments,
   geminiToolInput,
   usageOf,
   ProviderError,
@@ -390,16 +391,10 @@ function normalizeResponse(config: AiConfiguration, data: unknown): Completion {
     const fn = object(t.function)
     if (choice.finish_reason === 'length')
       return cutOff({ id: string(t.id), name: string(fn.name) })
-    let input: unknown
-    try {
-      input = JSON.parse(string(fn.arguments))
-    } catch {
-      throw new ProviderError(
-        'endpoint',
-        'The provider returned invalid tool arguments. No document action was applied.',
-      )
-    }
-    return { id: string(t.id), name: string(fn.name), input: toolInput(input) }
+    const parsed = parsedArguments(string(fn.arguments))
+    return 'inputError' in parsed
+      ? { id: string(t.id), name: string(fn.name), input: {}, inputError: parsed.inputError }
+      : { id: string(t.id), name: string(fn.name), input: toolInput(parsed.value) }
   })
   const reasoning = config.provider === 'custom' ? string(message.reasoning_content) : ''
   return withUsage({

@@ -27,6 +27,8 @@ export interface ToolCall {
   signature?: string | undefined
   /** Cut off by the output limit: never run; the agent loop asks for smaller calls. */
   truncated?: boolean | undefined
+  /** Arguments that are not valid JSON: never run; the agent loop asks for them again. */
+  inputError?: string | undefined
 }
 export type Message =
   | { role: 'user'; text: string; images?: { base64: string; mime: string }[] | undefined }
