@@ -28,7 +28,7 @@ import {
   type Template,
   type TemplateMeta,
 } from '../types'
-import { docKindFor, forEachElement } from '../utils/pages'
+import { docKindFor, forEachElement, pageHeight } from '../utils/pages'
 import { imageSlot, picturesShown } from '../utils/pictureSlots'
 import { sameAspect } from '../utils/lang'
 import { lowContrastTexts } from '../utils/recolor'
@@ -223,6 +223,20 @@ function plainPages(deck: Pick<ArtboardDocument, 'pages'>): WriteResult {
     unplaced: [],
     split: 0,
     fonts: fitScriptFonts(deck.pages),
+  }
+}
+
+/**
+ * A website's fixed page grows to hold what is placed below its end (a page laid out
+ * automatically grows by itself): there is no op to set a page's height, so a site built
+ * element by element on a blank page ran off its 1024 px.
+ */
+function growSitePages(doc: ArtboardDocument): void {
+  if (resolveKind(doc) !== 'site') return
+  for (const page of doc.pages) {
+    if (page.autoLayout || !page.elements.length) continue
+    const bottom = Math.max(...page.elements.map((el) => el.y + el.height))
+    if (bottom > pageHeight(doc, page)) page.height = Math.ceil(bottom)
   }
 }
 
@@ -769,6 +783,7 @@ export function createArtboardAgentSurface(
               outcome = applyDesignOpsInPlace(draft as ArtboardDocument, input.ops as unknown[])
               // a rejected batch discards the draft: the document stays as it was
               if ('failure' in outcome) throw REJECTED
+              growSitePages(draft as ArtboardDocument)
             })
           } catch (value) {
             if (value !== REJECTED) throw value

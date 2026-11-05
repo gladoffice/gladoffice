@@ -271,6 +271,10 @@ a host: prompt, tools, bounded context, selection, tool execution and run undo.
   it read well before, is applied and its result lists those texts as `lowContrast`
   (`page`, `id`, `color`, `backdrop`, `contrast`) with a `hint` to use a lighter or darker
   shade or say why not (`design_apply tells the model which texts it made hard to read`).
+  On a website, a fixed page (not laid out automatically) grows to hold what a batch
+  places below its end (`design_apply grows a website's page to hold what it places below
+  its end`; a site built element by element on a blank page ran off its 1024 px and the
+  model tried to resize the page as an element, 2026-11-05).
   A batch that hides a text under an element drawn above it (half its glyphs or more, as
   `design_check`'s `overlap`), where it was not hidden before, lists it as `hidden`
   (`page`, `id`, `under`) with a `hiddenHint` to move the cover below it (`design_apply

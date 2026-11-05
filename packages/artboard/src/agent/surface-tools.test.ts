@@ -294,3 +294,27 @@ describe('design_apply and text it hides', () => {
     expect(result.hiddenHint).toMatch(/reorderElement/)
   })
 })
+
+// showcase 07 (2026-11-05): a site built element by element on a blank page ran off its
+// 1024 px and the model tried to resize the page as an element
+describe('a website page and what is placed below it', () => {
+  it("design_apply grows a website's page to hold what it places below its end", async () => {
+    const doc = createDocument({ name: 'Site', width: 1440, height: 1024 })
+    doc.kind = 'site'
+    editor.loadDoc(doc)
+    const agent = createArtboardAgentSurface({})
+    const value = <T>(reply: Reply<T>): T => {
+      if (!reply.ok) throw new Error(`${reply.code}: ${reply.message}`)
+      return reply.value
+    }
+    value(await agent.beginRun({ runId: 'r', attachmentIds: [] }))
+    const element = { type: 'shape', id: 'band', x: 0, y: 1800, width: 1440, height: 600, fill: '#eeeeee' }
+    value(
+      await agent.execute({
+        runId: 'r',
+        call: { id: 'c', name: 'design_apply', input: { ops: [{ op: 'addElement', page: 0, element }] } },
+      }),
+    )
+    expect(editor.doc.pages[0]!.height).toBe(2400)
+  })
+})
