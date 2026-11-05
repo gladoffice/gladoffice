@@ -694,7 +694,7 @@ export async function applyDocOps(
       )
       // the in-app executor reports a target that matched nothing as a soft result; for a
       // scripted batch that is a wrong index, so the op counts as rejected
-      if (exec.isError || /^No matching blocks/i.test(exec.output))
+      if (exec.isError || /^No matching (blocks|paragraphs)/i.test(exec.output))
         failed = rejected(executorError(exec.output, op))
       else results.push({ index, op: name, output: exec.output })
     }
@@ -714,7 +714,7 @@ function executorError(output: string, op: Record<string, unknown>): string {
   // a text search that found nothing is not a wrong block index
   const searched =
     op.op === 'findReplace' ? op.find : op.op === 'setMatchedFont' ? op.text : undefined
-  if (typeof searched === 'string' && /^No matching blocks/i.test(output))
+  if (typeof searched === 'string' && /^No matching (blocks|paragraphs)/i.test(output))
     return `No matching text: ${JSON.stringify(searched)} does not occur in the ${op.target ? 'target blocks' : 'document text'} (tracked deletions and protected blocks are not searched).`
   return output
     .replace(/^op #0 /, '')

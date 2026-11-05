@@ -54,7 +54,7 @@ export function classifyOpError(index: number, op: string, error: string): OpFai
     f.valid_range = [0, Number(blocks[1]) - 1]
   } else if (
     available ||
-    /\bno (?:element|slide|group|master\/layout part|matching blocks?)\b/i.test(error)
+    /\bno (?:element|slide|group|master\/layout part|matching (?:blocks?|paragraphs?))\b/i.test(error)
   ) {
     f.reason = 'target_not_found'
     if (available) {

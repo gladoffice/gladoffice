@@ -93,6 +93,10 @@ describe('structured errors', () => {
       'target_not_found',
     )
     expect(
+      classifyOpError(0, 'delete_blocks', 'No matching paragraphs; the document was not changed.')
+        .reason,
+    ).toBe('target_not_found')
+    expect(
       classifyOpError(
         0,
         'replace_blocks',

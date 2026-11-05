@@ -203,7 +203,7 @@ From the MCP test pass of 2026-10-28 (Docs and document conversions):
   revision. Tables keep the block-level wrapper for now.
 - `findReplace` and `setMatchedFont` match text across formatting runs inside one
   paragraph, table cells included (each cell paragraph on its own); the replacement takes the formatting of the run the match starts in (Word's rule). A
-  search that finds nothing says the text does not occur, not "No matching blocks".
+  search that finds nothing says the text does not occur, not "No matching paragraphs".
 - `docs apply` rejects an op field the op does not take, naming the closest allowed
   field (`colour` → `color`), as `design_apply` does. `reply_comment` takes `author`.
 - Comments: a reply joins the comment's anchor, and an edit that rewrites the anchored

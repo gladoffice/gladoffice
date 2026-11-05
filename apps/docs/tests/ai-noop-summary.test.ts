@@ -67,7 +67,7 @@ describe('no-op command summary', () => {
     ])
     expect(outcome.ok, outcome.error).toBe(true)
     expect(outcome.results[0]).toMatchObject({ matched: 0, changed: 0 })
-    expect(outcome.summary).toBe('No matching blocks; the document was not changed.')
+    expect(outcome.summary).toBe('No matching paragraphs; the document was not changed.')
   })
 
   it('does not let tracked-deleted hits cancel out another op’s matches', () => {

@@ -92,7 +92,7 @@ export const en = {
   aiSumCropPicture: 'Cropped picture',
   aiSumInsertBreak: 'Inserted break',
   aiSumSetDesign: 'Updated design',
-  aiCmdNone: 'No matching blocks; the document was not changed.',
+  aiCmdNone: 'No matching paragraphs; the document was not changed.',
   aiCmdNoneSkipped:
     'No editable paragraphs; the document was not changed ({count} protected items skipped — tables and pictures cannot be changed by style commands).',
   aiCmdNoneUnchanged:
