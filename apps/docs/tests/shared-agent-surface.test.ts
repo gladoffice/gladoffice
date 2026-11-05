@@ -126,7 +126,11 @@ describe('Docs shared agent surface', () => {
       await assess('apply_ops', { ops: [{ op: 'deleteBlocks', target: { blockIndexes } }] }),
     ).toEqual({ kind: 'delete-content', count: 12 })
     expect(
-      await assess('replace_blocks', { startBlockIndex: 0, endBlockIndex: 11, html: '<p></p>' }),
+      await assess('replace_blocks', {
+        startBlockIndex: 0,
+        endBlockIndex: 11,
+        html: '<p><br></p>',
+      }),
     ).toEqual({ kind: 'delete-content', count: 12 })
     expect(await assess('write_document', { plan: 'A new report', replaceDocument: true })).toEqual(
       { kind: 'replace-document' },
@@ -141,6 +145,31 @@ describe('Docs shared agent surface', () => {
       await assess('replace_blocks', { startBlockIndex: 0, endBlockIndex: 11, html: '<p>New</p>' }),
     ).toBeNull()
     expect(await assess('write_document', { plan: 'A new chapter', afterBlockIndex: 3 })).toBeNull()
+    expect(f.editor.state.doc.childCount).toBe(12)
+  })
+
+  it('does not ask about a replace_blocks call the tool refuses anyway', async () => {
+    const f = fixture()
+    f.editor.commands.setContent({
+      type: 'doc',
+      content: Array.from({ length: 12 }, (_, index) => paragraph(`Paragraph ${index}.`)),
+    })
+    await f.begin()
+    const assess = async (input: Record<string, unknown>) =>
+      value(
+        await f.surface.assess!({
+          runId: 'run-1',
+          call: { id: 'a', name: 'replace_blocks', input },
+        }),
+      )
+    // html that parses into no blocks, and a range past the end, are refused by the tool
+    expect(await assess({ startBlockIndex: 0, endBlockIndex: 11, html: '' })).toBeNull()
+    expect(await assess({ startBlockIndex: 0, endBlockIndex: 11, html: '<p></p>' })).toBeNull()
+    expect(await assess({ startBlockIndex: 0, endBlockIndex: 40, html: '<p><br></p>' })).toBeNull()
+    const refused = value(
+      await f.call('replace_blocks', { startBlockIndex: 0, endBlockIndex: 11, html: '' }),
+    )
+    expect(refused.isError).toBe(true)
     expect(f.editor.state.doc.childCount).toBe(12)
   })
 

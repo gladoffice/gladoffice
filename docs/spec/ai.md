@@ -228,6 +228,11 @@ editing another tab`).
     `discard` on a tab with unsaved changes (`close-discard`) and `document_save` of a
     tab that has a file (`overwrite-file`). Smaller edits run at once: every AI run is
     undone with Undo run.
+  - A call the tool refuses anyway is not asked about: the predicate answers null and
+    the tool returns its own error (Docs `replace_blocks` whose range is past the end or
+    whose html parses into no blocks: `does not ask about a replace_blocks call the tool
+refuses anyway`; Music a batch the score rejects, such as deleting its only section:
+    `music does not ask about a batch the score refuses anyway`).
   - An outside harness over the bridge is never asked: it has its own permission
     system. The control's callers say so explicitly (agent-rpc.md, Callers).
 - **Instructions in files.** When the tab's document came from a file (opened, dropped,

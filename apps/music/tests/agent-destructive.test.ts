@@ -30,7 +30,9 @@ describe('music destructive predicate', () => {
     expect(
       deletedBars(doc, { ops: [{ op: 'clear_bars', section: 'a', bar: 1, toBar: 8 }] }),
     ).toEqual({ kind: 'delete-content', count: 8 })
-    expect(deletedBars(doc, { ops: [{ op: 'delete_section', section: 'a' }] })).toEqual({
+    const two = applyMusicOps(doc, [{ op: 'add_section', name: 'B', id: 'b', bars: 1 }])
+    if ('failure' in two) throw new Error(JSON.stringify(two.failure))
+    expect(deletedBars(two.doc, { ops: [{ op: 'delete_section', section: 'a' }] })).toEqual({
       kind: 'delete-content',
       count: size,
     })
@@ -47,5 +49,17 @@ describe('music destructive predicate', () => {
     const ops = Array.from({ length: size - 1 }, () => ({ op: 'delete_bar', section: 'a', bar: 1 }))
     expect(size).toBeGreaterThan(1)
     expect(deletedBars(doc, { ops })).toMatchObject({ kind: 'delete-content' })
+  })
+
+  it('music does not ask about a batch the score refuses anyway', () => {
+    // a score keeps at least one section, so deleting the only one is refused
+    const doc = score(12)
+    expect(doc.sections).toHaveLength(1)
+    const ops = [{ op: 'delete_section', section: 'a' }]
+    expect(deletedBars(doc, { ops })).toBeNull()
+    expect(applyMusicOps(doc, ops)).toHaveProperty('failure')
+    // a later rejected op refuses the whole batch
+    const many = [{ op: 'clear_bars', section: 'a', bar: 1, toBar: 8 }, { op: 'nope' }]
+    expect(deletedBars(doc, { ops: many })).toBeNull()
   })
 })

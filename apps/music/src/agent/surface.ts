@@ -5,6 +5,7 @@
  * run is undone while its steps are still the latest ones.
  */
 import {
+  applyMusicOps,
   checkScore,
   musicOpCatalogBody,
   scoreText,
@@ -31,7 +32,8 @@ const LARGE_BAR_COUNT = 8
 /**
  * The bars a music_apply batch deletes or clears (delete_bar, delete_section with its
  * bars, clear_bars), for the dock's confirm (docs/spec/ai.md): 8 or more, or every
- * bar the score can lose (each section keeps one). Read-only.
+ * bar the score can lose (each section keeps one); null for a batch the score refuses.
+ * Read-only: the batch is tried on a copy.
  */
 export function deletedBars(
   doc: MusicController['doc'],
@@ -49,9 +51,11 @@ export function deletedBars(
       count += Math.max(1, Math.min(size, typeof toBar === 'number' ? toBar : bar) - bar + 1)
   }
   const total = [...sizes.values()].reduce((sum, size) => sum + size, 0)
-  return count >= LARGE_BAR_COUNT || (count > 0 && count >= total - sizes.size)
-    ? { kind: 'delete-content', count }
-    : null
+  if (count < LARGE_BAR_COUNT && !(count > 0 && count >= total - sizes.size)) return null
+  // a batch the score refuses anyway (the only section, a bad op) is not asked about
+  return 'failure' in applyMusicOps(doc, input.ops as unknown[])
+    ? null
+    : { kind: 'delete-content', count }
 }
 
 export const MUSIC_SYSTEM_PROMPT = [
