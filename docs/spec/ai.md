@@ -515,10 +515,10 @@ label}`), items (`{heading, body, price}`: cards, features, steps, pricing tiers
   text element per filled field with that field's role, top to bottom in the order
   above; list entries stand side by side, one row per role: the stats' `stat` row, then
   their `stat-label` row; the items' `heading` row, then `body`; the people's `name`,
-  `role-title` and `body` rows; bullets are one `list` text. They are flat, not
-  `collection` groups, because templates mark repeated cards as flat headings and bodies
-  (no template carries a collection yet); Keeping content then fills the i-th stat slot
-  with the i-th stat. A field the template page has no slot for goes to the notes in a
+  `role-title` and `body` rows; bullets are one `list` text. Each entry's texts are one
+  `item` group (a card), not a `collection`, because templates mark repeated cards as
+  item groups or flat headings and bodies; Keeping content then fills the i-th card (or
+  stat slot) with the i-th entry. A field the template page has no slot for goes to the notes in a
   deck and to a new page after its page elsewhere, as in Keeping content. The fields
   come in this order: brand, nav (one row), eyebrow, title, subtitle, date, time,
   location, body, bullets, cta, price, quote, attribution, contact, stats, items,
@@ -547,8 +547,10 @@ label}`), items (`{heading, body, price}`: cards, features, steps, pricing tiers
     entries written in rows (every heading, then every price, then every body) fill
     the cards entry by entry even where one card's heading sits higher than the next
     card's (`each entry lands whole in one item group and no sample text stays`, with the
-    real template `presentation-brisa-santiago-launch-g34038`). A page's title, subtitle
-    and eyebrow never take a slot inside a card.
+    real template `presentation-brisa-santiago-launch-g34038`). With entries on the page,
+    the page's own texts (its title, a body above the entries) never take a slot inside
+    a card, and an entry's texts try the cards first; a text looks for room only in the
+    first free card of its role, so a long body does not jump to a bigger card.
   - **Nothing moves silently.** The result lists what still had no slot: `unplaced`, one
     entry per page with the page index, where the text went (`notes`, or the index of the
     page added for it outside a deck) and the texts (each cut to 80 characters), plus a

@@ -58,16 +58,17 @@ describe('content first', () => {
     expect(deck.pages.map((p) => p.role)).toEqual(['title', 'content', 'stats', 'closing'])
     const stats = pageContent(deck.pages[2]!, SIZE, 2, 4)
     expect(stats.ownRole).toBe(true)
-    // flat, in order: each stat before its label is not needed; stats then labels by row
+    // in order, entry by entry: each entry's texts are one item (a card)
     expect(stats.items.map((i) => `${i.role}:${i.kind === 'text' ? i.text : ''}`)).toEqual([
       'title:Traction',
       'stat:1,200',
-      'stat:$3.1M',
-      'stat:42%',
       'stat-label:roofs',
+      'stat:$3.1M',
       'stat-label:revenue',
+      'stat:42%',
       'stat-label:margin',
     ])
+    expect(stats.items.slice(1).every((i) => i.kind === 'text' && i.card)).toBe(true)
     const bullets = pageContent(deck.pages[1]!, SIZE, 1, 4).items.find((i) => i.role === 'list')
     expect(bullets?.kind === 'text' && bullets.list?.style).toBe('bullet')
     expect(bullets?.kind === 'text' && bullets.paragraphs.length).toBe(3)

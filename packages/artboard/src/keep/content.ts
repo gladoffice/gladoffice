@@ -51,6 +51,8 @@ export interface ContentText {
   text: string
   list?: { style: 'bullet' | 'number'; numberStyle?: NumberStyle; numberStart?: number }
   link?: ElementLink
+  /** it belongs to one entry of the page (an item group outside a collection) */
+  card?: true
 }
 
 export interface ContentPicture {
@@ -173,7 +175,8 @@ function item(slot: Slot, page: Box, copies: Map<TextElement, TextElement>): Con
       items: items.filter((i) => i.length),
     }
   }
-  if (el.type === 'text') return textContent(el, role, box)
+  if (el.type === 'text')
+    return { ...textContent(el, role, box), ...(slot.card ? { card: true as const } : {}) }
   if (el.type === 'image' && role === 'picture' && !el.generated && !el.equation && !el.zoom)
     return {
       kind: 'picture',

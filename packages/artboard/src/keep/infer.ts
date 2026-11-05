@@ -24,8 +24,8 @@ export interface Slot {
   list: CanvasElement[]
   /** a collection: its items (groups) */
   items?: GroupElement[]
-  /** it sits in an item group (a card) outside a collection */
-  card?: true
+  /** the box of the item group (a card) it sits in, outside a collection */
+  card?: Box
 }
 
 export interface PageRoles {
@@ -265,7 +265,7 @@ function slotsOf(
       box,
       list,
       ...(items ? { items } : {}),
-      ...(item ? { card: true as const } : {}),
+      ...(item ? { card: item } : {}),
     }))
 }
 

@@ -142,11 +142,22 @@ export function assign(
   const used = new Set<Slot>()
   const pairs: Assignment['pairs'] = []
   const rest: ContentItem[] = []
+  // with entries (cards) in the content, the page's other texts stay out of the cards
+  // and an entry's texts try the cards first
+  const entries = items.some((item) => item.kind === 'text' && item.card)
+  const cardsFirst = [...slots].sort((a, b) => Number(!a.card) - Number(!b.card))
   const place = (item: ContentItem): boolean => {
+    const card = item.kind === 'text' && item.card
+    const order = card ? cardsFirst : slots
     let best: { slot: Slot; rank: number; cost: number } | null = null
     for (const [rank, role] of chainOf(item).entries()) {
-      for (const slot of slots) {
+      // a text looks for room in the first free card only: entries fill cards in order
+      let first: Box | undefined
+      for (const slot of order) {
         if (used.has(slot) || slot.role !== role || !fits(item, slot)) continue
+        if (entries && !card && slot.card) continue
+        if (first && slot.card && slot.card !== first) continue
+        first ??= slot.card
         const cost = rank + (room ? overflowCost(item, slot, room(slot)) : 0)
         if (!best || cost < best.cost) best = { slot, rank, cost }
         // without room, or when it fits, the first slot of a role is the one

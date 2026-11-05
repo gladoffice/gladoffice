@@ -398,7 +398,8 @@ const groupBase = (tag: string) => ({
 
 /**
  * The pages as role-carrying text (docs/spec/ai.md, Content as slides): stacked in the
- * order of the fields, list entries in rows (each row one role), so reading order is the
+ * order of the fields, list entries in rows (each row one role) and each entry one item
+ * group (a card), so reading order is the
  * order the model wrote. Without a template they are the document: sizes scale with the
  * page width and a website's page grows to hold its content.
  */
@@ -443,7 +444,7 @@ export function contentDeck(
       els.push(el)
       y += el.height + gap
     }
-    /** one row per role, entries side by side; or, for a template page with a collection, one item each */
+    /** one row per role, entries side by side, each entry one item group (a card); or, for a template page with a collection, one item each */
     const rows = (entries: Record<string, string>[], fields: [string, ElementRole][]) => {
       const space = Math.round(32 * k)
       const w = (width - space * (entries.length - 1)) / entries.length
@@ -480,14 +481,33 @@ export function contentDeck(
         y += height + gap
         return
       }
+      // rows of one role each, every entry's texts then grouped as one item (a card)
+      const top = y
+      const columns: TextElement[][] = entries.map(() => [])
       for (const [field, role] of fields) {
-        const row = entries.flatMap((entry, n) =>
-          entry[field] ? [box(role, entry[field]!, margin + n * (w + space), w)] : [],
-        )
+        const row = entries.flatMap((entry, n) => {
+          if (!entry[field]) return []
+          const el = box(role, entry[field]!, margin + n * (w + space), w)
+          columns[n]!.push(el)
+          return [el]
+        })
         if (!row.length) continue
-        els.push(...row)
         y += Math.max(...row.map((el) => el.height)) + gap
       }
+      columns.forEach((children, n) => {
+        if (!children.length) return
+        const x = margin + n * (w + space)
+        const bottom = Math.max(...children.map((el) => el.y + el.height))
+        els.push({
+          ...groupBase(`entry-${i}-${n}`),
+          role: 'item',
+          x,
+          y: top,
+          width: w,
+          height: Math.max(1, bottom - top),
+          children: children.map((el) => ({ ...el, x: el.x - x, y: el.y - top })),
+        })
+      })
     }
     add('brand', slide.brand)
     if (slide.nav)
