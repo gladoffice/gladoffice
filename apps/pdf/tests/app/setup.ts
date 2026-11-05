@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import '@testing-library/jest-dom/vitest';
+import { initI18n } from '@/app/i18n';
 
 if (!HTMLElement.prototype.showPopover)
   HTMLElement.prototype.showPopover = function () {
@@ -17,3 +18,6 @@ if (!HTMLDialogElement.prototype.close)
   HTMLDialogElement.prototype.close = function () {
     this.open = false;
   };
+
+// step summaries and other strings outside components read the interface language
+await initI18n();

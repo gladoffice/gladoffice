@@ -321,6 +321,8 @@
   "apps/music/src/i18n|unit_cents": ["fr", "es", "pt", "nl", "vi"],
   "apps/music/src/i18n|unit_Hz": "*",
   "apps/music/src/i18n|unit_s": "*",
+  "apps/pdf/src/locales|aiSteps.pageOne": ["fr"],
+  "apps/pdf/src/locales|aiSteps.pageMany": ["fr"],
   "apps/pdf/src/locales|addFiles.kinds.markdown": "*",
   "apps/pdf/src/locales|addFiles.margin": ["id"],
   "apps/pdf/src/locales|addFiles.pages_few": ["fr"],

@@ -4,6 +4,8 @@
  * (docs/spec/pdf-agent.md, Context, summaries and confirmations).
  */
 
+import { t } from 'i18next';
+
 type Input = Record<string, unknown>;
 
 /** One-based page numbers as "1, 9", sorted and without repeats; null when absent. */
@@ -12,17 +14,30 @@ export function pageList(pages: unknown): string | null {
   const numbers = [...new Set(pages.filter((page): page is number => Number.isSafeInteger(page)))];
   return numbers.length ? numbers.sort((a, b) => a - b).join(', ') : null;
 }
+/** A step summary string in the interface language (src/locales, aiSteps). */
+const say = (key: string, params?: Record<string, unknown>) => t(`aiSteps.${key}`, params);
 /** "page 3" or "pages 1, 9"; an empty string when the input names no page. */
 function pagesOf(input: Input): string {
-  if (Number.isSafeInteger(input.page)) return `page ${String(input.page)}`;
+  if (Number.isSafeInteger(input.page)) return say('pageOne', { pages: input.page });
   const list = pageList(input.pages);
   if (!list) return '';
-  return `${list.includes(',') ? 'pages' : 'page'} ${list}`;
+  return say(list.includes(',') ? 'pageMany' : 'pageOne', { pages: list });
 }
-const on = (input: Input) => (pagesOf(input) ? ` on ${pagesOf(input)}` : '');
+/** `step`, with " on page 3" when the input names pages. */
+const withPages = (input: Input, step: string) => {
+  const pages = pagesOf(input);
+  return pages ? say('onPages', { step, pages }) : step;
+};
+const on = (input: Input, key: string, params?: Record<string, unknown>) =>
+  withPages(input, say(key, params));
+/** The step with the input's pages, or `whole` when it names none. */
+const at = (input: Input, key: string, whole: string) => {
+  const pages = pagesOf(input);
+  return pages ? say(key, { pages }) : say(whole);
+};
 const quote = (text: unknown) => {
   const value = typeof text === 'string' ? text.replace(/\s+/g, ' ').trim() : '';
-  return `“${value.length > 40 ? `${value.slice(0, 39)}…` : value}”`;
+  return say('quote', { text: value.length > 40 ? `${value.slice(0, 39)}…` : value });
 };
 /** The quoted phrases of a redaction and how many places: `["“a”, “b”", 3]`. */
 export function redactionTargets(input: Input): [string, number] {
@@ -33,77 +48,84 @@ export function redactionTargets(input: Input): [string, number] {
   return [phrases.join(', '), targets.length];
 }
 
+const named = (input: Input, key: string, any: string) =>
+  typeof input.name === 'string' ? say(key, { name: input.name }) : say(any);
+
 const SUMMARIES: Record<string, (input: Input) => string> = {
-  pdf_read_pages: (input) => `Read ${pagesOf(input) || 'pages'}`,
-  pdf_read_selection: () => 'Read the selected text',
-  pdf_pages_list: (input) => `Read the size of ${pagesOf(input) || 'pages'}`,
-  pdf_text_search: (input) => `Searched for ${quote(input.query)}`,
-  pdf_metadata_read: () => 'Read the document properties',
-  pdf_decorations_list: () => 'Read the watermarks, headers and footers',
-  pdf_fields_list: (input) => `Read the form fields${on(input)}`,
-  pdf_notes_list: (input) => `Read the notes${on(input)}`,
-  pdf_images_list: (input) => `Read the pictures${on(input)}`,
-  pdf_bookmarks_list: () => 'Read the bookmarks',
-  pdf_navigate: (input) => `Went to ${pagesOf(input)}`,
-  pdf_pages_rotate: (input) => `Rotated ${pagesOf(input)}`,
-  pdf_pages_delete: (input) => `Deleted ${pagesOf(input)}`,
+  guide: () => say('guide'),
+  render: (input) => at(input, 'render', 'renderAll'),
+  pdf_read_pages: (input) => at(input, 'readPages', 'readAllPages'),
+  pdf_read_selection: () => say('readSelection'),
+  pdf_pages_list: (input) => at(input, 'pagesList', 'pagesListAll'),
+  pdf_text_search: (input) => say('textSearch', { text: quote(input.query) }),
+  pdf_metadata_read: () => say('metadataRead'),
+  pdf_decorations_list: () => say('decorationsList'),
+  pdf_fields_list: (input) => on(input, 'fieldsList'),
+  pdf_notes_list: (input) => on(input, 'notesList'),
+  pdf_images_list: (input) => on(input, 'imagesList'),
+  pdf_bookmarks_list: () => say('bookmarksList'),
+  pdf_navigate: (input) => say('navigate', { pages: pagesOf(input) }),
+  pdf_pages_rotate: (input) => say('rotate', { pages: pagesOf(input) }),
+  pdf_pages_delete: (input) => say('delete', { pages: pagesOf(input) }),
   pdf_pages_insert_blank: (input) =>
-    `Inserted ${String(input.count)} blank page${input.count === 1 ? '' : 's'} before page ${String(input.beforePage)}`,
-  pdf_pages_duplicate: (input) => `Duplicated ${pagesOf(input)}`,
-  pdf_pages_reorder: () => 'Reordered the pages',
-  pdf_pages_reverse: () => 'Reversed the page order',
-  pdf_pages_resize: () => 'Resized the pages',
-  pdf_pages_crop: (input) => `${input.reset ? 'Restored' : 'Cropped'} ${pagesOf(input)}`,
-  pdf_pages_nup: () => 'Opened a new PDF with several pages per sheet',
-  pdf_pages_split_grid: () => 'Opened a new PDF with the pages cut into cells',
-  pdf_pages_extract: (input) => `Copied ${pagesOf(input)} into a new PDF`,
-  pdf_pages_split: () => 'Split the PDF into new tabs',
-  pdf_pages_insert_file: (input) => `Inserted pages after page ${String(input.after)}`,
-  pdf_metadata_set: () => 'Changed the document properties',
-  pdf_metadata_remove: () => 'Removed the document properties',
-  pdf_watermark_add: (input) => `Added a watermark${on(input)}`,
-  pdf_header_footer_add: (input) => `Added a header and footer${on(input)}`,
-  pdf_decoration_remove: () => 'Removed a watermark, header or footer',
-  pdf_page_numbers_add: (input) => `Added page numbers${on(input)}`,
-  pdf_bates_add: (input) => `Added Bates numbers${on(input)}`,
-  pdf_background_add: (input) => `Added a background${on(input)}`,
-  pdf_text_replace: (input) => `Replaced ${quote(input.find)}${on(input)}`,
-  pdf_replace_selection: () => 'Replaced the selected text',
-  pdf_text_insert: (input) => `Added text${on(input)}`,
+    say('insertBlank', { count: input.count, page: input.beforePage }),
+  pdf_pages_duplicate: (input) => say('duplicate', { pages: pagesOf(input) }),
+  pdf_pages_reorder: () => say('reorder'),
+  pdf_pages_reverse: () => say('reverse'),
+  pdf_pages_resize: () => say('resize'),
+  pdf_pages_crop: (input) => say(input.reset ? 'cropReset' : 'crop', { pages: pagesOf(input) }),
+  pdf_pages_nup: () => say('nup'),
+  pdf_pages_split_grid: () => say('splitGrid'),
+  pdf_pages_extract: (input) => say('extract', { pages: pagesOf(input) }),
+  pdf_pages_split: () => say('split'),
+  // after = 0 inserts before page 1
+  pdf_pages_insert_file: (input) =>
+    input.after ? say('insertFile', { page: input.after }) : say('insertFileStart'),
+  pdf_metadata_set: () => say('metadataSet'),
+  pdf_metadata_remove: () => say('metadataRemove'),
+  pdf_watermark_add: (input) => on(input, 'watermark'),
+  pdf_header_footer_add: (input) => on(input, 'headerFooter'),
+  pdf_decoration_remove: () => say('decorationRemove'),
+  pdf_page_numbers_add: (input) => on(input, 'pageNumbers'),
+  pdf_bates_add: (input) => on(input, 'bates'),
+  pdf_background_add: (input) => on(input, 'background'),
+  pdf_text_replace: (input) => on(input, 'textReplace', { text: quote(input.find) }),
+  pdf_replace_selection: () => say('replaceSelection'),
+  pdf_text_insert: (input) => on(input, 'textInsert'),
   pdf_redact_text: (input) => {
-    const [phrases, places] = redactionTargets(input);
-    return places > 1
-      ? `Redacted ${phrases} (${places} places)`
-      : `Redacted ${phrases}${on(input)}`;
+    const [text, count] = redactionTargets(input);
+    return count > 1 ? say('redactPlaces', { text, count }) : on(input, 'redact', { text });
   },
-  pdf_redact_selection: () => 'Redacted the selected text',
-  pdf_image_opacity: (input) => `Changed a picture’s opacity${on(input)}`,
-  pdf_image_cutout: (input) => `Removed a picture’s background${on(input)}`,
-  pdf_image_crop: (input) => `Cropped a picture${on(input)}`,
-  pdf_image_insert: (input) => `Added a picture${on(input)}`,
-  pdf_image_replace: (input) => `Replaced a picture${on(input)}`,
-  pdf_fields_set: (input) => `Filled ${typeof input.name === 'string' ? input.name : 'a field'}`,
-  pdf_field_create: (input) =>
-    `Added ${typeof input.name === 'string' ? `the field ${input.name}` : 'a form field'}${on(input)}`,
-  pdf_field_update: (input) => `Changed the field ${String(input.name)}`,
-  pdf_field_delete: (input) => `Deleted the field ${String(input.name)}`,
-  pdf_fields_reset: () => 'Cleared the form',
-  pdf_fields_flatten: () => 'Flattened the form',
-  pdf_notes_add: (input) => `Added a note${on(input)}`,
-  pdf_notes_reply: (input) => `Replied to a note${on(input)}`,
-  pdf_markup_add: (input) => `Marked ${quote(input.query)}${on(input)}`,
-  pdf_markup_selection: () => 'Marked the selected text',
-  pdf_shape_add: (input) => `Drew a ${String(input.shape)}${on(input)}`,
-  pdf_textbox_add: (input) => `Added a text box${on(input)}`,
-  pdf_stamp_add: (input) => `Added the stamp ${quote(input.text)}${on(input)}`,
-  pdf_annotation_remove: (input) => `Removed an annotation${on(input)}`,
-  pdf_signature_place: (input) => `Placed a signature${on(input)}`,
-  pdf_bookmarks_set: () => 'Replaced the bookmarks',
-  pdf_compress: () => 'Compressed the PDF',
-  pdf_ocr: (input) => `Recognized the text${on(input) || ' of the pages'}`,
+  pdf_redact_selection: () => say('redactSelection'),
+  pdf_image_opacity: (input) => on(input, 'imageOpacity'),
+  pdf_image_cutout: (input) => on(input, 'imageCutout'),
+  pdf_image_crop: (input) => on(input, 'imageCrop'),
+  pdf_image_insert: (input) => on(input, 'imageInsert'),
+  pdf_image_replace: (input) => on(input, 'imageReplace'),
+  pdf_fields_set: (input) => named(input, 'fieldFill', 'fieldFillAny'),
+  pdf_field_create: (input) => withPages(input, named(input, 'fieldCreate', 'fieldCreateAny')),
+  pdf_field_update: (input) => say('fieldUpdate', { name: String(input.name) }),
+  pdf_field_delete: (input) => say('fieldDelete', { name: String(input.name) }),
+  pdf_fields_reset: () => say('fieldsReset'),
+  pdf_fields_flatten: () => say('fieldsFlatten'),
+  pdf_notes_add: (input) => on(input, 'noteAdd'),
+  pdf_notes_reply: (input) => on(input, 'noteReply'),
+  pdf_markup_add: (input) => on(input, 'markup', { text: quote(input.query) }),
+  pdf_markup_selection: () => say('markupSelection'),
+  pdf_shape_add: (input) => on(input, 'shape'),
+  pdf_textbox_add: (input) => on(input, 'textbox'),
+  pdf_stamp_add: (input) => on(input, 'stamp', { text: quote(input.text) }),
+  pdf_annotation_remove: (input) => on(input, 'annotationRemove'),
+  pdf_signature_place: (input) => on(input, 'signature'),
+  pdf_bookmarks_set: () => say('bookmarksSet'),
+  pdf_compress: () => say('compress'),
+  pdf_ocr: (input) => on(input, 'ocr'),
 };
 
-/** A short English summary of the call; the tool name when there is none. */
+/**
+ * A short summary of the call in the interface language, with one-based pages; the tool
+ * name when there is none.
+ */
 export function pdfToolSummary(name: string, input: Input): string {
   return SUMMARIES[name]?.(input) ?? name;
 }

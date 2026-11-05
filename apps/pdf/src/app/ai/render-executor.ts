@@ -16,6 +16,7 @@ import { documentStore } from '@/app/stores/documentStore';
 import { viewStore } from '@/app/stores/viewStore';
 import { renderPage } from '@/engine/pdfium/render';
 import { PdfAgentFailure } from './page-executor';
+import { pdfToolSummary } from './summaries';
 
 export const PDF_RENDER = renderTool(
   'Picture of PDF pages as the viewer draws them (annotations and form fields included). pages lists one-based page numbers, up to 4 (default: the page in view).',
@@ -62,7 +63,7 @@ export async function renderPdfPages(
   }
   return {
     output: `Rendered ${sizes.join('; ')}.`,
-    summary: indexes.length === 1 ? `Rendered page ${indexes[0]! + 1}` : 'Rendered PDF pages',
+    summary: pdfToolSummary('render', { pages: indexes.map((index) => index + 1) }),
     images,
   };
 }

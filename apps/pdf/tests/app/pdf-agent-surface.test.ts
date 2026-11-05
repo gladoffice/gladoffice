@@ -21,6 +21,8 @@ import { PdfDocument } from '@/engine/pdfium/document';
 import { extractPageText } from '@/engine/pdfium/text';
 import { readAnnotations } from '@/engine/pdfium/annots';
 import { annotationStore } from '@/app/stores/annotationStore';
+import { changeLanguage } from '@/app/i18n';
+import { pdfToolSummary } from '@/app/ai/summaries';
 
 let surface: PdfAgentSurface | undefined;
 afterEach(() => {
@@ -471,6 +473,21 @@ it('PDF agent tool results carry short summaries of what they did', async () => 
     'Deleted pages 1, 9',
     'Added a note on page 1',
   ]);
+});
+
+it('PDF step summaries follow the interface language with one-based pages', async () => {
+  expect(pdfToolSummary('pdf_pages_insert_file', { after: 0 })).toBe('Inserted pages at the start');
+  expect(pdfToolSummary('render', { pages: [3] })).toBe('Rendered page 3');
+  expect(pdfToolSummary('guide', {})).toBe('Read the PDF guide');
+  await changeLanguage('fr');
+  try {
+    const rotated = pdfToolSummary('pdf_pages_rotate', { pages: [3] });
+    expect(rotated).not.toBe('Rotated page 3');
+    expect(rotated).toContain('3');
+    expect(pdfToolSummary('pdf_notes_add', { page: 2 })).not.toContain('Added a note');
+  } finally {
+    await changeLanguage('en');
+  }
 });
 
 it('PDF agent confirmations name the deleted pages and the redacted phrases', async () => {

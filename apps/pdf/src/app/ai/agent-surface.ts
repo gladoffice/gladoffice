@@ -330,7 +330,7 @@ export function createPdfAgentSurface(options: PdfAgentSurfaceOptions = {}): Pdf
     if (call.name === GUIDE_TOOL)
       return {
         ...readGuide(guideTopics(catalog(run.selection)), call.input),
-        summary: 'Read the PDF guide',
+        summary: pdfToolSummary(GUIDE_TOOL, {}),
       };
     const listed = catalog(run.selection).find((c) => c.tool.name === call.name);
     const needs = listed?.needs ?? [];
