@@ -141,3 +141,37 @@ it('a marker without its partner stays text', () => {
     { kind: 'text', text: '2 * 3 = 6 and **open' },
   ])
 })
+
+// Sheets re-test 2026-11-05: "- Row 3: … **$42,144.85**" showed raw under a numbered item
+it('bullets under a paragraph line and nested under a numbered item render as lists', () => {
+  expect(agentMarkdown('Totals:\n    - Row 3: **$42,144.85**')).toEqual([
+    { kind: 'paragraph', children: [{ kind: 'text', text: 'Totals:' }] },
+    {
+      kind: 'list',
+      ordered: false,
+      start: 1,
+      items: [[{ kind: 'text', text: 'Row 3: ' }, { kind: 'strong', children: [{ kind: 'text', text: '$42,144.85' }] }]],
+    },
+  ])
+  const [list] = agentMarkdown('1. Checked rows\n   - Row 3: **$42,144.85**\n2. Done')
+  expect(list).toEqual({
+    kind: 'list',
+    ordered: true,
+    start: 1,
+    items: [
+      [
+        { kind: 'text', text: 'Checked rows' },
+        { kind: 'text', text: '\n• ' },
+        { kind: 'text', text: 'Row 3: ' },
+        { kind: 'strong', children: [{ kind: 'text', text: '$42,144.85' }] },
+      ],
+      [{ kind: 'text', text: 'Done' }],
+    ],
+  })
+})
+
+it('an escaped bracket or star is text, never a citation or emphasis', () => {
+  expect(agentInlines('\\[x\\](docnav://block/1) and \\*not\\*')).toEqual([
+    { kind: 'text', text: '[x](docnav://block/1) and *not*' },
+  ])
+})

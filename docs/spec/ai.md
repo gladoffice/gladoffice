@@ -130,7 +130,11 @@ with a final note listing its changes`).
     embedding and override controls (U+202A–202E, U+2066–2069) are removed from model
     text and every message, receipt and citation label is isolated
     (`unicode-bidi: isolate`, `<bdi>`) (`the dock renders headings, lists, tables, code
-and emphasis`, `hostile markup, links and bidi tricks stay inert text`).
+and emphasis`, `hostile markup, links and bidi tricks stay inert text`). A list starts at
+    any indent, right under a paragraph line; a bullet nested in a numbered item is a
+    bullet line of that item, with its emphasis; a backslash-escaped `[ ] * \` _` is that
+    character (`bullets under a paragraph line and nested under a numbered item render as
+    lists`, `an escaped bracket or star is text, never a citation or emphasis`).
   - A prompt over 20 lines shows its first 20 until the user unfolds it.
   - Tool activity is one line, "Steps: N" or "Steps: N · failed: M", that opens to the
     rows. A row says what the step did in the editor's own words (its summary), or in

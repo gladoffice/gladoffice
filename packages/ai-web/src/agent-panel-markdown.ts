@@ -37,6 +37,12 @@ export function agentInlines(text: string): AgentInline[] {
   let i = 0
   while (i < text.length) {
     const char = text[i]!
+    // an escaped marker is the character itself (`\[x\](docnav://…)` is no citation)
+    if (char === '\\' && /[[\]*`_\\]/.test(text[i + 1] ?? '')) {
+      plain += text[i + 1]
+      i += 2
+      continue
+    }
     if (char === '[') {
       CITATION.lastIndex = i
       const match = CITATION.exec(text)
@@ -82,8 +88,8 @@ export function agentInlines(text: string): AgentInline[] {
 }
 
 const HEADING = /^(#{1,6})\s+(.+?)\s*#*\s*$/
-const BULLET = /^\s{0,3}[-*+]\s+(.*)$/
-const NUMBERED = /^\s{0,3}(\d{1,6})[.)]\s+(.*)$/
+const BULLET = /^\s*[-*+•]\s+(.*)$/
+const NUMBERED = /^\s*(\d{1,6})[.)]\s+(.*)$/
 const FENCE = /^\s{0,3}(```|~~~)/
 const TABLE_RULE = /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/
 const cells = (line: string) =>
@@ -147,9 +153,14 @@ export function agentMarkdown(source: string): AgentBlock[] {
       for (; i < lines.length; i++) {
         const item = ordered ? NUMBERED.exec(lines[i]!) : BULLET.exec(lines[i]!)
         if (item) items.push(agentInlines(item[ordered ? 2 : 1]!))
-        // an indented line continues the item before it
-        else if (/^\s{2,}\S/.test(lines[i]!) && items.length)
-          items[items.length - 1]!.push({ kind: 'text', text: `\n${lines[i]!.trim()}` })
+        // an indented line continues the item before it, a nested bullet as a bullet line
+        else if (/^\s{2,}\S/.test(lines[i]!) && items.length) {
+          const nested = BULLET.exec(lines[i]!)
+          items[items.length - 1]!.push(
+            { kind: 'text', text: nested ? '\n• ' : '\n' },
+            ...agentInlines(nested ? nested[1]! : lines[i]!.trim()),
+          )
+        }
         else break
       }
       i--
