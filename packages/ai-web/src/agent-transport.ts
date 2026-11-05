@@ -2,6 +2,7 @@
 import type { AgentTransport } from '@gladoffice/agent-core'
 import { ProviderError, streamCompletion, type ProviderErrorKind } from './client'
 import { getAgentAccess, getConfiguration, onAgentAccessChange } from './settings'
+import { withRunBudget } from './run-budget'
 import {
   KIND_PROBLEM,
   PROBLEM_KIND,
@@ -85,26 +86,30 @@ export function createAgentTransport(options: AgentTransportOptions): AgentTrans
             return
           }
           callbacks.onPhase?.({ kind: 'requesting' })
-          const completion = await streamCompletion(configuration, request, {
-            onDelta(text) {
-              if (finished || controller.signal.aborted) return
-              if (!current()) {
-                cancel()
-                return
-              }
-              try {
-                callbacks.onPhase?.({ kind: 'responding' })
-                if (finished || !current()) return
-                callbacks.onDelta(text)
-              } catch (error) {
-                // The stream reader reports this as an invalid stream; it was ours.
-                consumerFailed = true
-                throw error
-              }
+          const completion = await streamCompletion(
+            configuration,
+            { ...request, messages: withRunBudget(request.messages) },
+            {
+              onDelta(text) {
+                if (finished || controller.signal.aborted) return
+                if (!current()) {
+                  cancel()
+                  return
+                }
+                try {
+                  callbacks.onPhase?.({ kind: 'responding' })
+                  if (finished || !current()) return
+                  callbacks.onDelta(text)
+                } catch (error) {
+                  // The stream reader reports this as an invalid stream; it was ours.
+                  consumerFailed = true
+                  throw error
+                }
+              },
+              signal: controller.signal,
+              ...(options.fetch ? { fetch: options.fetch } : {}),
             },
-            signal: controller.signal,
-            ...(options.fetch ? { fetch: options.fetch } : {}),
-          })
+          )
           if (finished || controller.signal.aborted) return
           if (!current()) {
             cancel()
