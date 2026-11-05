@@ -51,6 +51,21 @@ it('the user message shows at once and stays, with the failure, after a failed s
   expect(agent.snapshot.messages).toEqual([])
 })
 
+// shell re-test 2026-11-05: Retry showed the prompt twice and kept the failure note
+it('Retry replaces the failed request in the transcript', async () => {
+  await setConfiguration(config)
+  const fetch = vi
+    .fn<typeof globalThis.fetch>()
+    .mockResolvedValueOnce(new Response('{"error":"busy"}', { status: 503 }))
+    .mockImplementation(async () => response('Done'))
+  const { agent } = session(fetch)
+  await agent.send({ text: 'Summarize this' })
+  expect(shown(agent)).toEqual(['user:Summarize this', 'note:failed'])
+  await agent.send({ text: 'Summarize this', retries: true })
+  expect(shown(agent).filter((line) => line.startsWith('user:'))).toEqual(['user:Summarize this'])
+  expect(shown(agent)).not.toContain('note:failed')
+})
+
 it('a failed run whose tools changed the document keeps them in model history', async () => {
   await setConfiguration(config)
   const fetch = vi.fn<typeof globalThis.fetch>()

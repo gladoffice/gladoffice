@@ -109,7 +109,9 @@ with the failure, after a failed send`).
     finish." and the provider problem the transport classified (Provider problems:
     `providerFailureProblem`, then `providerProblemText` in the panel's language; the
     coarse kind when no problem is known; any other failure a generic line), with Retry
-    on the latest. An editor that does not answer a call in time (the RPC `timeout`)
+    on the latest. Retry sends the request again in place of the failed one: its words
+    and failure note leave the transcript (`Retry replaces the failed request in the
+    transcript`; it showed the prompt twice, 2026-11-05). An editor that does not answer a call in time (the RPC `timeout`)
     fails that call with a tool error ("The editor did not respond in time…"); the run
     goes on and is never recorded as stopped (`an editor that does not answer in time
 fails the call, and the run goes on`). Only an editor that closed ends the run.

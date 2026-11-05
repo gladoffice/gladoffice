@@ -57,6 +57,8 @@ export interface AgentSessionSendInput {
    * record, so Undo run takes both back (docs/spec/ai.md, Edits).
    */
   continues?: boolean
+  /** Retry of the failed run before it: its words and failure note leave the transcript. */
+  retries?: boolean
 }
 /** One run that changed the document: its change summaries, undone as one group. */
 export interface AgentRunRecord {
@@ -594,6 +596,12 @@ export function createAgentSession(options: AgentSessionOptions): AgentSession {
       phase: null,
       problem: null,
       confirm: null,
+    }
+    // a Retry replaces the failed request in the transcript instead of repeating it
+    const last = transcript.at(-1)
+    if (frozen.retries && last?.role === 'note' && last.note === 'failed') {
+      transcript = transcript.filter((entry) => entry.runId !== last.runId)
+      state.displayMessages = Object.freeze(transcript)
     }
     // the user's words show at once, and stay whatever happens to the run
     const images = attachments.flatMap((attachment) => (attachment.image ? [attachment.image] : []))

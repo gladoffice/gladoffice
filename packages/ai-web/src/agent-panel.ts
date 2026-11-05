@@ -518,7 +518,7 @@ export function createAgentPanelModel(session: AgentSession, options: AgentPanel
         emit({ submitting: false })
       }
     },
-    async send() {
+    async send(retry = false) {
       if (
         blocked() ||
         state.preparingAttachments ||
@@ -531,6 +531,7 @@ export function createAgentPanelModel(session: AgentSession, options: AgentPanel
         text: state.draft.trim(),
         ...(selected ? { selectionId: selected.selectionId } : {}),
         attachments: state.attachments.map(cloneAttachment),
+        ...(retry ? { retries: true } : {}),
       }
       pending = {
         input,
@@ -697,7 +698,7 @@ export function createAgentPanelModel(session: AgentSession, options: AgentPanel
     async retry() {
       if (!lastRequest || blocked() || state.preparingAttachments) return
       model.restoreLastRequest()
-      await model.send()
+      await model.send(true)
     },
     restoreLastRequest() {
       if (!lastRequest || agentPanelBusy(state.session.status) || state.submitting) return
