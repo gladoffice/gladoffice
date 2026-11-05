@@ -220,8 +220,8 @@ test('the gallery style picker loads thumbnails and guide pictures', async ({
   // A direct image request can succeed even when the worker-controlled picker fails.
   await serviceWorkerInControl(page)
   await page
+    .locator('.templates-section')
     .getByRole('link', { name: /^See all / })
-    .first()
     .click()
   const gallery = page.getByRole('dialog', { name: 'Template library' })
   await gallery.getByRole('button', { name: 'Style', exact: true }).click()

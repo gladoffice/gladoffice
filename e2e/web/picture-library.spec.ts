@@ -56,8 +56,8 @@ test.beforeEach(async ({ page }) => {
 
 test('replace picture suggests pictures for the template', async ({ page }, testInfo) => {
   await page
+    .locator('.templates-section')
     .getByRole('link', { name: /^See all / })
-    .first()
     .click()
   const gallery = page.locator('#template-gallery')
   await expect(gallery.getByTestId('template-card').first()).toBeVisible({ timeout: 30_000 })
