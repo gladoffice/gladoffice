@@ -470,3 +470,42 @@ export function continueNumbering(ctx: NumberingContext): void {
   rewriteNumIdForward(ctx, String(curNumId), prevNumId)
   ctx.setStatus(t('appNumberingContinued'))
 }
+
+/**
+ * Gives list items without a numId (a list made where the document had none) the
+ * document's list of their kind, or a new one. The fill joins the history event of the
+ * edit that made the items: a separate event would be undone on its own and filled
+ * again at once, so Undo (and the AI's Undo run) could never get past it.
+ */
+export function installListNumIdFill(
+  editor: Editor,
+  allocate: (kind: 'bullet' | 'ordered') => string | null,
+): () => void {
+  const fill = ({ transaction }: { transaction: Transaction }) => {
+    const missing: Array<{ pos: number; attrs: Record<string, unknown> }> = []
+    const reuse: Partial<Record<'bullet' | 'ordered', string>> = {}
+    editor.state.doc.descendants((node, pos) => {
+      if (node.type.name !== 'docListItem') return
+      const kind = (node.attrs.kind as 'bullet' | 'ordered') ?? 'bullet'
+      if (node.attrs.numId !== null) {
+        if (!reuse[kind]) reuse[kind] = String(node.attrs.numId)
+        return
+      }
+      missing.push({ pos, attrs: node.attrs })
+    })
+    if (missing.length === 0) return
+    const idOf: Partial<Record<'bullet' | 'ordered', string | null>> = {}
+    let tr = editor.state.tr
+    for (const item of missing) {
+      const kind = (item.attrs.kind as 'bullet' | 'ordered') ?? 'bullet'
+      if (!(kind in idOf)) idOf[kind] = reuse[kind] ?? allocate(kind)
+      const numId = idOf[kind]
+      if (numId) tr = tr.setNodeMarkup(item.pos, undefined, { ...item.attrs, numId })
+    }
+    if (tr.docChanged) editor.view.dispatch(tr.setMeta('appendedTransaction', transaction))
+  }
+  editor.on('update', fill)
+  return () => {
+    editor.off('update', fill)
+  }
+}

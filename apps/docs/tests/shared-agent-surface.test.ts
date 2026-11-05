@@ -9,6 +9,7 @@ import { AGENT_TOOLS } from '@gladoffice/docs-core/ai/tools'
 import { createDocsAgentSurface, type DocsAgentOptions } from '../src/renderer/ai/agent-surface'
 import { addQueueAnchor, queueAnchorRange } from '@gladoffice/docs-core/editor/ai-queue-anchors'
 import { parseDocx } from '@gladoffice/docx-engine'
+import { installListNumIdFill } from '../src/renderer/numbering-actions'
 
 const disposers: Array<() => void> = []
 afterEach(() =>
@@ -431,6 +432,64 @@ describe('Docs shared agent surface', () => {
     expect(f.editor.getText()).toContain('AI third.')
     expect(await f.undo()).toBe('undone')
     expect(f.editor.getText()).toBe('Alpha original.\n\nBeta original.\n\nManual area.')
+  })
+
+  // A document without lists has no numId for setList: the controller's fill gives the
+  // new list items one. Its edit joins the run's history event, so neither Undo run nor
+  // the editor's Undo is undone by the fill again (docs/spec/docs-shared-agent.md).
+  it('Undo run after a list conversion restores the paragraphs', async () => {
+    const f = fixture()
+    disposers.push(installListNumIdFill(f.editor, (kind) => (kind === 'bullet' ? '7' : '8')))
+    f.editor.commands.setContent({
+      type: 'doc',
+      content: ['Update', 'Summary', 'Body text.', 'Wins', '- One', '- Two', 'Next', '1) A', '2) B'].map(
+        paragraph,
+      ),
+    })
+    await f.begin()
+    const before = f.editor.getJSON()
+    value(
+      await f.call('apply_ops', {
+        ops: [
+          { op: 'setHeadingLevel', target: { blockIndexes: [0] }, level: 1 },
+          { op: 'setHeadingLevel', target: { blockIndexes: [1, 3, 6] }, level: 2 },
+          { op: 'findReplace', find: '- ', replace: '' },
+          { op: 'setList', target: { blockIndexes: [4, 5] }, kind: 'bullet' },
+          { op: 'setList', target: { blockIndexes: [7, 8] }, kind: 'number' },
+          // the batch ends away from the lists
+          { op: 'setParagraphFormat', target: { blockIndexes: [2] }, spaceAfter: 120 },
+        ],
+      }),
+    )
+    expect(f.editor.state.doc.child(4).attrs).toMatchObject({ numId: '7' })
+    await f.end()
+    expect(await f.undo()).toBe('undone')
+    expect(f.editor.getJSON()).toEqual(before)
+    // the editor's own Undo and Redo treat the conversion as one step too
+    expect(f.editor.commands.redo()).toBe(true)
+    expect(f.editor.state.doc.child(5).attrs).toMatchObject({ numId: '7' })
+    expect(f.editor.commands.undo()).toBe(true)
+    expect(f.editor.getJSON()).toEqual(before)
+  })
+
+  it('Undo run ends when an undone edit redoes itself at once', async () => {
+    const f = fixture()
+    await f.begin()
+    value(await f.replace(0, 'AI first.'))
+    // an outside listener that marks every change as its own history event
+    const mark = () => {
+      const doc = f.editor.state.doc
+      if (doc.child(2).textContent.endsWith('!')) return
+      const end = doc.content.size - 1
+      f.editor.view.dispatch(closeHistory(f.editor.state.tr.insertText('!', end)))
+    }
+    f.editor.on('update', mark)
+    disposers.push(() => f.editor.off('update', mark))
+    value(await f.replace(1, 'AI second.'))
+    await f.end()
+    // the walk stops instead of spinning; the document stays usable
+    await f.surface.undoRun({ runId: 'run-1' })
+    expect(f.editor.isDestroyed).toBe(false)
   })
 
   it('Undo run answers not-latest after a later manual edit', async () => {

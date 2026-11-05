@@ -182,6 +182,13 @@ editor's normal undo while the run's group is still the latest event; after a la
 manual edit it answers `not-latest`. Comments, notes, headers, sections, styles and
 watermarks are in the same history steps, so they undo together with the body.
 
+An edit the editor makes in reaction to the run's edit joins the run's event: list
+items made where the document had no list get their list (numId) from the
+controller's fill, which appends to the edit that made them. A separate event would
+be undone alone and filled again at once, so neither Undo run nor the editor's Undo
+could get past it. Undo run walks back to the depth before the run's first edit and
+stops at an undo that does not lower the depth, so it never spins.
+
 ## Selection queues
 
 The editor-owned queue port uses existing queue anchors and canonical queue helpers.
@@ -263,6 +270,10 @@ Acceptance:
 - `Stop keeps edits already installed in the run`
 - `a run is one undo group and Undo run reverts it`
 - `Undo run answers not-latest after a later manual edit`
+- `Undo run after a list conversion restores the paragraphs`
+- `Undo run ends when an undone edit redoes itself at once`
+- `Undo run after a formatting run restores the document` (E2E,
+  `e2e/web/docs-ai-undo-run.spec.ts`)
 - `body tools preserve track changes and mapped edit queues`
 - `a manual edit while a tool prepares refuses the call`
 - `a captured selection follows manual edits made before and between tool calls`
