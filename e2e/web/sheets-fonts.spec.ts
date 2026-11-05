@@ -68,10 +68,13 @@ async function fontWorkbook(): Promise<Buffer> {
 <cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs>
 </styleSheet>`,
   )
+  // column A fits the text: with B1 filled, a longer text is cut at the cell edge as
+  // in Excel, and the PDF keeps only the characters that show (packages/pdf-text)
   zip.file(
     'xl/worksheets/sheet1.xml',
     `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">
+<cols><col min="1" max="1" width="24" customWidth="1"/></cols>
 <sheetData><row r="1"><c r="A1" s="1" t="inlineStr"><is><t>GladOffice</t></is></c><c r="B1" s="2" t="inlineStr"><is><t>Elsewhere</t></is></c></row></sheetData>
 </worksheet>`,
   )

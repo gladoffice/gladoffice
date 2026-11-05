@@ -73,8 +73,10 @@ function xlsx(text: string): Uint8Array {
       `${xml}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">` +
         `<Relationship Id="rId1" Type="${rel}/worksheet" Target="worksheets/sheet1.xml"/></Relationships>`,
     ),
+    // column A fits the text: with B1 filled, a longer text is cut at the cell edge as
+    // in Excel, and the PDF keeps only the characters that show (packages/pdf-text)
     'xl/worksheets/sheet1.xml': strToU8(
-      `${xml}<worksheet xmlns="${main}"><sheetData><row r="1">` +
+      `${xml}<worksheet xmlns="${main}"><cols><col min="1" max="1" width="30" customWidth="1"/></cols><sheetData><row r="1">` +
         `<c r="A1" t="inlineStr"><is><t>${text}</t></is></c><c r="B1"><v>42</v></c>` +
         '</row></sheetData></worksheet>',
     ),
