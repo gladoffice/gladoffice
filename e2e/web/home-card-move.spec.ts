@@ -31,20 +31,24 @@ test('a moved Home card glides to its new place and keeps focus and its link', a
       .evaluateAll((cards) => cards.map((card) => card.getAttribute('data-kind')))
   const start = await boxes(page, 'docs')
   const target = await boxes(page, 'sheets')
-  // Move with Enter's effect, then look once the 300 ms glide is about 60 ms under way
+  // Move with Enter's effect, then hold the 300 ms glide 60 ms under way (a headless
+  // engine may draw only every 200 ms, past the moment to look)
   await page.getByRole('button', { name: 'Move Document right' }).focus()
   await page.evaluate(
     () =>
       new Promise<void>((resolve) => {
         ;(document.activeElement as HTMLButtonElement).click()
         const slot = document.querySelector('.create-card.docs')!.closest('.create-slot')!
-        const frames = 30
         const look = (left: number) => {
-          const time = Number(slot.getAnimations()[0]?.currentTime ?? 0)
-          if (time >= 60 || left === 0) resolve()
+          const glide = slot.getAnimations()[0]
+          if (glide) {
+            glide.pause()
+            glide.currentTime = 60
+          }
+          if (glide || left === 0) resolve()
           else requestAnimationFrame(() => look(left - 1))
         }
-        requestAnimationFrame(() => look(frames))
+        look(30)
       }),
   )
   // on its way: the card is between its old and new places, at its own size
@@ -64,6 +68,13 @@ test('a moved Home card glides to its new place and keeps focus and its link', a
   await expect(page.locator('.create-card.docs')).toHaveAttribute('href', '#/new/doc')
   expect((await order()).slice(0, 2)).toEqual(['sheets', 'docs'])
   // and it settles in its new place
+  await page.evaluate(() =>
+    document
+      .querySelector('.create-card.docs')!
+      .closest('.create-slot')!
+      .getAnimations()
+      .forEach((glide) => glide.play()),
+  )
   await expect.poll(async () => (await boxes(page, 'docs')).running).toBe(0)
   const end = await boxes(page, 'docs')
   expect(end.slot.left).toBeCloseTo(target.slot.left, 0)
