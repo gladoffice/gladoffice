@@ -3,7 +3,7 @@
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { basename, dirname, extname, isAbsolute, resolve } from 'node:path'
 import { flagBool, flagString } from '../args'
-import { assertAllowed, resolveInput, resolveOutput, writeChecked } from '../fs'
+import { absolutePath, assertAllowed, resolveInput, resolveOutput, writeChecked } from '../fs'
 import { applyOps, blankDeck, inlineLocalFiles, parseOps, saveDeck } from '../formats/pptx'
 import {
   auditDeckBytes,
@@ -169,7 +169,7 @@ async function createPptxFromSpec(
 }
 
 function specDirectory(spec: string, ctx: CommandContext): string | null {
-  const abs = isAbsolute(spec) ? spec : resolve(ctx.cwd, spec)
+  const abs = absolutePath(spec, ctx)
   if (!existsSync(abs) || !statSync(abs).isDirectory()) return null
   return assertAllowed(abs, ctx.env, 'read')
 }

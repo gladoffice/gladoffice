@@ -64,7 +64,7 @@ type Args = Parameters<CommandDef['run']>[0]
 
 /** Findings never fail the command: the exit code is 0 and the agent decides what to fix. */
 async function check(file: string | undefined, ctx: CommandContext): Promise<CommandResult> {
-  const path = resolveInput(file, ctx)
+  const path = resolveInput(file, ctx, 'xlsx')
   const { issues } = await checkWorkbook(readInput(path))
   return checkResult(
     path,
@@ -79,7 +79,7 @@ async function read(
   args: Args,
   ctx: CommandContext,
 ): Promise<CommandResult> {
-  const path = resolveInput(file, ctx)
+  const path = resolveInput(file, ctx, 'xlsx')
   const where = readWhere(flagString(args, 'where'))
   const stats = flagBool(args, 'stats')
   const { rows, formulas, ...data } = await readSheet(path, {
@@ -149,7 +149,7 @@ async function apply(
   args: Args,
   ctx: CommandContext,
 ): Promise<CommandResult> {
-  const path = resolveInput(file, ctx)
+  const path = resolveInput(file, ctx, 'xlsx')
   const cellsSpec = flagString(args, 'cells')
   const opsSpec = flagString(args, 'ops')
   if (!cellsSpec && !opsSpec)

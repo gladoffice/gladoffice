@@ -40,6 +40,7 @@ export type ErrorReason =
   | 'invalid_usage'
   | 'setup_failed'
   | 'restart_required'
+  | 'invalid_file'
 
 export interface ErrorHints {
   reason?: ErrorReason

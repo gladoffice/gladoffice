@@ -671,6 +671,16 @@ overlaps no other text`, `packages/pipelines/tests/layout-audit.test.ts`).
   keeping an existing file's permissions. If a locked target still refuses replacement
   after retrying, the edit fails without truncating the original. The temporary file is
   removed, and the error tells the user to close the locking program or choose `--out`.
+- **Inputs.** A path starting with `~` is under the home folder (a harness passes paths
+  without a shell; `expands ~ in paths given without a shell`). The commands that read an
+  Office file (`docs`, `sheet`, `slides`, `info`, `convert`, `merge`) look at its bytes
+  first and answer `invalid_file` with one sentence: empty, plain text, cut off (no ZIP
+  directory), a legacy or password-protected OLE file, a ZIP without an Office main part
+  (`says a file is empty, plain text, cut off or a legacy OLE file`), or another kind
+  than the command reads or the extension says, with the tools for it
+  (`names the kind of a file given to the wrong tools, or under the wrong extension`).
+  The package limits are checked before (`resource_limit`); `render` and the live tools
+  leave the bytes to the renderer and the app.
 - **Path policy.** `GLADOFFICE_ALLOWED_ROOTS` confines every file the CLI reads or writes,
   including the images next to a template file given to `design create --template`
   (`a template file's images outside the allowed roots are refused`).

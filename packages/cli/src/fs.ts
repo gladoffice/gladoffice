@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { randomBytes } from 'node:crypto'
+import { homedir } from 'node:os'
 import {
   chmodSync,
   existsSync,
@@ -24,6 +25,7 @@ import {
   sep,
 } from 'node:path'
 import { assertPackageWithinLimits } from './limits'
+import { assertOfficeInput, type OfficeFamily } from './sniff'
 import { assertNotOpen, noteInput, type OwnTab } from './open-files'
 import { CliError, EXIT, type ErrorHints } from './result'
 
@@ -92,13 +94,35 @@ export function assertAllowed(
   return abs
 }
 
-export function resolveInput(path: string | undefined, ctx: PathContext): string {
+/**
+ * A path as the user means it: `~` and `~/…` are the home folder (a harness passes the
+ * path without a shell to expand it), a relative path is under the working directory.
+ */
+export function absolutePath(path: string, ctx: PathContext): string {
+  const home = ctx.env.HOME || ctx.env.USERPROFILE || homedir()
+  const expanded =
+    path === '~' ? home : /^~[\\/]/.test(path) ? join(home, path.slice(2)) : path
+  return isAbsolute(expanded) ? expanded : resolve(ctx.cwd, expanded)
+}
+
+/**
+ * An input file, checked: inside the allowed roots, present, and within the package
+ * limits. A command that reads an Office file passes `office`: its kind (`docx`, `xlsx`,
+ * `pptx`), or `any` for the kind the extension says; the file must then be a package of
+ * that kind (sniff.ts).
+ */
+export function resolveInput(
+  path: string | undefined,
+  ctx: PathContext,
+  office?: OfficeFamily | 'any',
+): string {
   if (!path) throw new CliError(EXIT.usage, 'missing <file> argument', undefined, MISSING)
-  const abs = isAbsolute(path) ? path : resolve(ctx.cwd, path)
+  const abs = absolutePath(path, ctx)
   assertAllowed(abs, ctx.env, 'read')
   if (!existsSync(abs)) throw new CliError(EXIT.file, `file not found: ${abs}`)
   if (!statSync(abs).isFile()) throw new CliError(EXIT.file, `not a file: ${abs}`)
   assertPackageWithinLimits(abs, extension(abs))
+  if (office) assertOfficeInput(abs, extension(abs), office === 'any' ? undefined : office)
   noteInput(realizedPath(abs))
   return abs
 }
@@ -188,7 +212,7 @@ export function resolveOutput(
   // the fallback would redirect the write onto the input file, so refuse the
   // empty value the way the fallback's absence is refused
   if (spec === '') throw new CliError(EXIT.usage, 'missing --out <path>', undefined, MISSING)
-  const abs = spec ? (isAbsolute(spec) ? spec : resolve(ctx.cwd, spec)) : opts.fallback
+  const abs = spec ? absolutePath(spec, ctx) : opts.fallback
   if (!abs) throw new CliError(EXIT.usage, 'missing --out <path>', undefined, MISSING)
   assertAllowed(abs, ctx.env, 'write')
   if (opts.fresh && !opts.force && existsSync(abs)) {

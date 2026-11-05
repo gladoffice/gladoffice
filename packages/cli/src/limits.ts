@@ -28,7 +28,7 @@ export const PACKAGE_LIMITS: Record<'docx' | 'pptx' | 'xlsx', PackageLimits> = {
   xlsx: { maxParts: 10_000, maxPartBytes: 256 * MB, maxTotalBytes: 256 * MB },
 }
 
-const FAMILY: Record<string, keyof typeof PACKAGE_LIMITS> = {
+export const FAMILY: Record<string, keyof typeof PACKAGE_LIMITS> = {
   docx: 'docx',
   docm: 'docx',
   dotx: 'docx',

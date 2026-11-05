@@ -59,7 +59,7 @@ interface Merged {
 }
 
 export const run: CommandDef['run'] = async (args, ctx) => {
-  const path = resolveInput(args.positionals[0], ctx)
+  const path = resolveInput(args.positionals[0], ctx, 'any')
   const format = extension(path)
   if (!(FORMATS as readonly string[]).includes(format)) {
     throw new CliError(

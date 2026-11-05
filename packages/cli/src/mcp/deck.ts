@@ -11,7 +11,7 @@ import {
 } from 'node:fs'
 import { basename, isAbsolute, join, resolve } from 'node:path'
 import { z } from 'zod'
-import { assertAllowed } from '../fs'
+import { absolutePath, assertAllowed } from '../fs'
 import { CliError, EXIT, toJsonError, type JsonError } from '../result'
 import { runJson, type McpContext, type Outcome } from './run'
 import type { ZodShape } from './tools'
@@ -298,7 +298,7 @@ async function checkPending(
 }
 
 function resolvePath(path: string, ctx: McpContext): string {
-  return isAbsolute(path) ? path : resolve(ctx.cwd, path)
+  return absolutePath(path, ctx)
 }
 
 /** The deck folder, inside GLADOFFICE_ALLOWED_ROOTS when that is set: everything the tools write lives under it. */
