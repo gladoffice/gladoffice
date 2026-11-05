@@ -275,7 +275,7 @@ export function dockWorkspace(tabId: string): AgentSessionWorkspace {
   const control = createShellControl({ caller: 'dock', tabId })
   return {
     skill: (isCurrent, reserved, onProgress, confirm) =>
-      createControlSkill(control, isCurrent, reserved, onProgress, confirm),
+      createControlSkill(control, isCurrent, reserved, onProgress, confirm, tabId),
     endRun: () => control.endRuns(),
   }
 }

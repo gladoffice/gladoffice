@@ -166,6 +166,9 @@ export function createDocsAgentMount(controller: DocumentController, context: Ed
     execute: (request) => adapter.surface.execute(request),
     endRun: (request) => adapter.surface.endRun(request),
     undoRun: (request) => adapter.surface.undoRun(request),
+    // the dock asks before a destructive call (docs/spec/ai.md) and checks claims
+    assess: (request) => adapter.surface.assess!(request),
+    verifyResponse: (request) => adapter.surface.verifyResponse!(request),
   }
   const mount = {
     surface,

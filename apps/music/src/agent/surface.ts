@@ -11,7 +11,12 @@ import {
   suggestChords,
   type VoiceNo,
 } from '@gladoffice/music-core'
-import type { AgentToolCapability, ToolExecution, UndoStatus } from '@gladoffice/platform'
+import type {
+  AgentToolCapability,
+  DestructiveNotice,
+  ToolExecution,
+  UndoStatus,
+} from '@gladoffice/platform'
 import {
   AgentSurfaceError,
   createAgentSurface,
@@ -19,6 +24,34 @@ import {
 } from '@gladoffice/platform/agent-surface'
 import { guideTool, opGroupTopics, opNamesArray, readGuide } from '@gladoffice/platform/op-catalog'
 import type { Address, MusicController } from '../controller.svelte'
+
+/** Deleting or clearing this many bars in one batch is confirmed. */
+const LARGE_BAR_COUNT = 8
+/**
+ * The bars a music_apply batch deletes or clears (delete_bar, delete_section with its
+ * bars, clear_bars), for the dock's confirm (docs/spec/ai.md): 8 or more, or every
+ * bar the score can lose (each section keeps one). Read-only.
+ */
+export function deletedBars(
+  doc: MusicController['doc'],
+  input: Record<string, unknown>,
+): DestructiveNotice | null {
+  const sizes = new Map(doc.sections.map((section) => [section.id, section.bars.length]))
+  let count = 0
+  for (const op of Array.isArray(input.ops) ? input.ops : []) {
+    if (!op || typeof op !== 'object') continue
+    const { op: name, section, bar, toBar } = op as Record<string, unknown>
+    const size = typeof section === 'string' ? (sizes.get(section) ?? 0) : 0
+    if (name === 'delete_bar') count += size > 1 ? 1 : 0
+    else if (name === 'delete_section') count += size
+    else if (name === 'clear_bars' && typeof bar === 'number')
+      count += Math.max(1, Math.min(size, typeof toBar === 'number' ? toBar : bar) - bar + 1)
+  }
+  const total = [...sizes.values()].reduce((sum, size) => sum + size, 0)
+  return count >= LARGE_BAR_COUNT || (count > 0 && count >= total - sizes.size)
+    ? { kind: 'delete-content', count }
+    : null
+}
 
 const SYSTEM_PROMPT = [
   'You edit one music score open in the GladOffice music editor: sections of bars, a melody (notes tracks) and accompaniment generated from chord symbols (auto tracks), with synthesized instruments.',
@@ -166,7 +199,16 @@ export function createMusicAgentSurface(
   return createAgentSurface<Address[]>({
     domain: 'music',
     systemPrompt: () => SYSTEM_PROMPT,
-    tools: () => musicTools(),
+    // deleting many bars asks the dock's user first
+    tools: () =>
+      musicTools().map((entry) =>
+        entry.tool.name === 'music_apply'
+          ? {
+              ...entry,
+              destructive: (input: Record<string, unknown>) => deletedBars(controller.doc, input),
+            }
+          : entry,
+      ),
     selection: () => {
       const selected = controller.selected()
       return selected.length ? selected : null

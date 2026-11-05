@@ -14,8 +14,12 @@ function editor() {
       tool: { name: 'append', description: 'append', inputSchema: {} },
       effect: 'edit',
       // appending many lines at once asks first
-      destructive: (input) =>
-        Array.isArray(input.many) ? { kind: 'delete-content', count: input.many.length } : null,
+      destructive: (input) => {
+        if (input.unreadable) throw new Error('cannot judge')
+        return Array.isArray(input.many)
+          ? { kind: 'delete-content', count: input.many.length }
+          : null
+      },
     },
     { tool: { name: 'explode', description: 'explode', inputSchema: {} }, effect: 'edit' },
     { tool: { name: 'refuse', description: 'refuse', inputSchema: {} }, effect: 'edit' },
@@ -224,6 +228,10 @@ describe('agent surface helper', () => {
       ok: true,
       value: null,
     })
+    // an edit the predicate cannot judge fails closed: the dock asks the user
+    expect(
+      await surface.assess!({ runId: 'r1', call: call('append', { unreadable: true }) }),
+    ).toMatchObject({ ok: false, code: 'invalid' })
     // a read-only document refuses the edit itself, so there is nothing to confirm
     doc.readOnly = true
     expect(await surface.assess!({ runId: 'r1', call: call('append', { many: [1] }) })).toEqual({

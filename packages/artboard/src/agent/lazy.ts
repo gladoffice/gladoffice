@@ -45,6 +45,7 @@ export function createLazyArtboardAgentSurface(
     endRun: call('endRun'),
     undoRun: call('undoRun'),
     verifyResponse: call('verifyResponse'),
+    assess: call('assess'),
     dispose() {
       if (disposed) return
       disposed = true

@@ -255,8 +255,12 @@ createWorkspaceControl(host, { caller: 'dock', tabId } | { caller: 'bridge' })
   without `confirm` is `forbidden` too. Destructive: `tab_close` with `discard` on a tab
   with unsaved changes (`close-discard`), `document_save` of a tab that has a file
   (`overwrite-file`; a new document's first save picks a place and is not asked), and
-  `tab_execute` when the tab's `AgentSurface.assess` says so. `listTools()` marks these
-  three `destructive: true`. A **bridge** caller is never asked and its `confirm` is
+  `tab_execute` when the tab's `AgentSurface.assess` says so, or when that assess fails
+  (fail closed: `confirm(null)`, the dock says the editor could not check the call).
+  `listTools()` marks these three `destructive: true`. The dock's skill also asks once
+  per tab and run before the run first reads or edits another tab (`use-other-tab`).
+  In the shared surface (`createAgentSurface`), an edit tool whose predicate throws
+  answers `invalid` from `assess`, so the dock asks. A **bridge** caller is never asked and its `confirm` is
   ignored: the outside harness (Claude Code, Codex, …) has its own permission system.
 - **Tab ids** are the workspace's tab ids, as `tabs_list` reports them.
 

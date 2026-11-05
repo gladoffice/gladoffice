@@ -88,6 +88,16 @@ export function createSheetsAgentBinding(
       execute: (request) => forward((surface) => surface.execute(request)),
       endRun: (request) => forward((surface) => surface.endRun(request)),
       undoRun: (request) => forward((surface) => surface.undoRun(request)),
+      assess: (request) =>
+        forward(
+          (surface) =>
+            surface.assess?.(request) ??
+            Promise.resolve({
+              ok: false as const,
+              code: 'unsupported' as const,
+              message: 'The editor cannot assess calls.',
+            }),
+        ),
       verifyResponse: (request) =>
         forward(
           (surface) =>

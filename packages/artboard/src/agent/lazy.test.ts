@@ -32,6 +32,19 @@ describe('lazy artboard agent surface', () => {
     expect(await agent.inspect({})).toMatchObject({ ok: false, code: 'disposed' })
   }, 30_000) // the first use imports the whole surface module cold
 
+  it('forwards assess, so the dock asks before removing a slide', async () => {
+    editor.loadDoc(createDocument({ name: 'Poster', width: 1080, height: 1080 }))
+    const agent = createLazyArtboardAgentSurface()
+    const call = {
+      id: 'c',
+      name: 'design_apply',
+      input: { ops: [{ op: 'removePage', page: 0 }] },
+    }
+    const reply = await agent.assess!({ runId: 'r', call })
+    expect(reply).toMatchObject({ ok: true, value: { kind: 'delete-pages', count: 1 } })
+    agent.dispose()
+  }, 30_000)
+
   it('a surface that failed to load is loaded again on the next use', async () => {
     vi.resetModules()
     vi.doMock('./surface', () => {

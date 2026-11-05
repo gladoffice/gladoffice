@@ -59,6 +59,17 @@ describe('dock confirm', () => {
     expect(agent.snapshot.confirm).toBeNull()
   })
 
+  it('a call the editor could not check fails closed: the dock asks the user', async () => {
+    await setConfiguration(config)
+    const { state, assess, agent } = setup()
+    assess.mockResolvedValue({ ok: false, code: 'unsupported', message: 'cannot assess' })
+    const seen = answer(agent, false)
+    const result = await agent.send({ text: 'Append' })
+    expect(seen).toEqual([{ id: expect.any(String), tool: 'append', notice: null }])
+    expect(result).toMatchObject({ outcome: 'finished', changes: [] })
+    expect(state.surface.execute).not.toHaveBeenCalled()
+  })
+
   it('a denied call changes nothing and tells the model the user declined', async () => {
     await setConfiguration(config)
     const { state, fetch, agent } = setup()
