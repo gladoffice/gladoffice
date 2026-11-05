@@ -59,6 +59,8 @@ export type DestructiveKind =
   | 'compress'
   | 'close-discard'
   | 'overwrite-file'
+  /** The dock's run reads or edits another tab (`name`: its title); asked once per tab and run. */
+  | 'use-other-tab'
 export interface DestructiveNotice {
   kind: DestructiveKind
   count?: number

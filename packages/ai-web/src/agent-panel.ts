@@ -1,6 +1,18 @@
 // SPDX-License-Identifier: Apache-2.0
-import type { AgentTrackPort, AgentTrackState, DestructiveKind } from '@gladoffice/platform'
-import type { AgentSession, AgentSessionAttachment, AgentSessionSnapshot } from './agent-session'
+import type { AgentToolCall, ToolExecution } from '@gladoffice/agent-core'
+import type {
+  AgentProgress,
+  AgentTrackPort,
+  AgentTrackState,
+  DestructiveKind,
+} from '@gladoffice/platform'
+import type {
+  AgentDisplayEntry,
+  AgentSession,
+  AgentSessionAttachment,
+  AgentSessionSnapshot,
+} from './agent-session'
+import { DECLINED_OUTPUT, NOT_COMPLETED_SUMMARY } from './agent-skill'
 import type { AgentPanelKey, AgentPanelStrings } from './agent-panel-strings'
 import type { ProviderErrorKind } from './client'
 import { isDesktopAi } from './settings'
@@ -34,7 +46,13 @@ export interface AgentPanelPreset {
   prompt: string
 }
 export type AgentPanelNotice =
-  'undone' | 'undoConflict' | 'undoExpired' | 'requestFailed' | 'attachmentFailed' | 'actionFailed'
+  | 'undone'
+  | 'undonePartly'
+  | 'undoConflict'
+  | 'undoExpired'
+  | 'requestFailed'
+  | 'attachmentFailed'
+  | 'actionFailed'
 export interface AgentPanelModelOptions {
   editQueue?: { port: AgentPanelEditQueuePort; confirmClear?: (count: number) => Promise<boolean> }
   /** Registers explicit local files with the host's trusted attachment resolver. */
@@ -48,10 +66,15 @@ export interface AgentPanelModelOptions {
   /** The editor's "Track AI edits as revisions" state (Docs). */
   track?: AgentTrackPort
   /**
-   * The document was opened from a file, not created here: the first Send shows a
-   * one-line hint that a file's text can carry instructions (docs/spec/ai.md).
+   * The document was opened from a file, not created here: the dock shows a one-line
+   * hint, before the first Send, that a file's text can carry instructions (docs/spec/ai.md).
    */
   fromFile?: () => boolean
+  /**
+   * Stop the tab's long-form write the way its own Stop does, so the user keeps or
+   * discards the partial text (Docs); true when a write was stopped.
+   */
+  stopWriter?: () => boolean
 }
 export interface AgentPanelSnapshot {
   session: AgentSessionSnapshot
@@ -114,32 +137,61 @@ export const CONFIRM_KEYS: Record<DestructiveKind, AgentPanelKey> = {
   compress: 'confirmCompress',
   'close-discard': 'confirmCloseDiscard',
   'overwrite-file': 'confirmOverwriteFile',
+  'use-other-tab': 'confirmUseOtherTab',
 }
+/** The wording when the notice names what it acts on (PDF pages, redacted phrases). */
+export const CONFIRM_NAMED_KEYS: Partial<Record<DestructiveKind, AgentPanelKey>> = {
+  'delete-pages': 'confirmDeletePagesNamed',
+  redact: 'confirmRedactNamed',
+}
+/** A tool name as the model sees it: the dock never shows one. */
+const RAW_TOOL_NAME = /^[a-z][a-z0-9]*(_[a-z0-9]+)+$/
+/**
+ * The activity row of a tool call, in the panel's language: the editor's own summary
+ * of what it did, or a plain description of the step when it gave none (a raw tool
+ * name or a dock-side refusal).
+ */
+export function agentStepLabel(
+  row: { call: AgentToolCall; execution?: ToolExecution; progress?: AgentProgress },
+  t: (key: AgentPanelKey, values?: Record<string, string>) => string,
+  number: (value: number) => string,
+): string {
+  const { execution, progress } = row
+  if (!execution)
+    return progress?.total
+      ? t('stepProgress', {
+          done: number(Math.min(progress.done ?? 0, progress.total)),
+          total: number(progress.total),
+        })
+      : t('stepRunning')
+  if (execution.output === DECLINED_OUTPUT) return t('stepDeclined')
+  if (execution.summary === NOT_COMPLETED_SUMMARY) return t('stepNotCompleted')
+  const summary = execution.summary.trim()
+  if (summary && summary !== row.call.name && !RAW_TOOL_NAME.test(summary)) return summary
+  return t(execution.isError ? 'toolFailed' : execution.mutated ? 'stepChanged' : 'stepRead')
+}
+/** The final line of a run that ended without a text answer: what it changed, or nothing. */
+export function agentFinalSummary(
+  changes: readonly string[],
+  t: (key: AgentPanelKey, values?: Record<string, string>) => string,
+  number: (value: number) => string,
+): string {
+  if (!changes.length) return t('finalNoChanges')
+  const shown = changes.slice(0, 5).join('; ')
+  return t('finalChanges', {
+    count: number(changes.length),
+    list: changes.length > 5 ? `${shown}; …` : shown,
+  })
+}
+/** The run's own entries in the transcript said something (an answer or a step). */
+const runSaid = (entries: readonly AgentDisplayEntry[] | undefined, runId: string) =>
+  !!entries?.some((entry) => entry.runId === runId && entry.role === 'assistant')
 
 type SendInput = Parameters<AgentSession['send']>[0]
 const cloneAttachment = (item: AgentSessionAttachment): AgentSessionAttachment => ({
   ...item,
   ...(item.image ? { image: { ...item.image } } : {}),
 })
-export type AgentReplySegment = { text: string } | { label: string; href: string }
-/**
- * Split an answer into plain text and trusted citation links, `[label](docnav://block/N)`
- * (Docs), `[label](sheetnav://Sheet!A1)` (Sheets) or `[label](pagenav://N)` (a one-based
- * page of a PDF or a design, a slide of a deck). Everything else stays text.
- */
-export function agentReplySegments(text: string): AgentReplySegment[] {
-  const segments: AgentReplySegment[] = []
-  const link =
-    /\[([^\]\n]{1,200})\]\(((?:docnav:\/\/block\/\d{1,6})|(?:pagenav:\/\/[1-9]\d{0,5})|(?:sheetnav:\/\/[^)\s]{1,200}))\)/g
-  let last = 0
-  for (const match of text.matchAll(link)) {
-    if (match.index > last) segments.push({ text: text.slice(last, match.index) })
-    segments.push({ label: match[1]!, href: match[2]! })
-    last = match.index + match[0].length
-  }
-  if (last < text.length) segments.push({ text: text.slice(last) })
-  return segments
-}
 /**
  * The panel message for a session error: localized per provider failure kind. The desktop
  * app sends requests itself, so its unreachable provider is never a CORS matter.
@@ -163,6 +215,13 @@ export function agentPanelBusy(status: AgentSessionSnapshot['status']): boolean 
 
 /** UI state only. Execution, provider authority, transcripts and undo stay in AgentSession. */
 export function createAgentPanelModel(session: AgentSession, options: AgentPanelModelOptions = {}) {
+  const fromFile = () => {
+    try {
+      return !!options.fromFile?.()
+    } catch {
+      return false
+    }
+  }
   let state: AgentPanelSnapshot = {
     session: session.snapshot,
     draft: '',
@@ -186,7 +245,7 @@ export function createAgentPanelModel(session: AgentSession, options: AgentPanel
     ocrEnabled: false,
     attachmentError: null,
     track: options.track?.snapshot ?? null,
-    fileHint: false,
+    fileHint: fromFile(),
   }
   const listeners = new Set<(snapshot: AgentPanelSnapshot) => void>()
   let actionGeneration = 0
@@ -207,17 +266,6 @@ export function createAgentPanelModel(session: AgentSession, options: AgentPanel
     consumption?: Promise<void>
   } | null = null
   let heldAttachments = new Set<string>()
-  /** The file hint is shown once per tab, at its first Send. */
-  let hinted = false
-  function hintOnce() {
-    if (hinted || state.disposed) return
-    hinted = true
-    try {
-      if (options.fromFile?.()) emit({ fileHint: true })
-    } catch {
-      /* The hint is advisory. */
-    }
-  }
   function emit(next: Partial<AgentPanelSnapshot> = {}) {
     if (state.disposed) return
     state = { ...state, ...next }
@@ -286,6 +334,20 @@ export function createAgentPanelModel(session: AgentSession, options: AgentPanel
   const unsubscribeTrack = options.track?.subscribe((track) => {
     emit({ track: { ...track } })
   })
+  /** A failed Send that said nothing gives the composer its text back, when it is empty. */
+  const keepDraft = (input: SendInput, runId: string) => {
+    if (
+      state.disposed ||
+      state.draft ||
+      state.attachments.length ||
+      runSaid(state.session.displayMessages, runId) ||
+      state.session.tools.length
+    )
+      return
+    draftVersion++
+    attachmentVersion++
+    emit({ draft: input.text, attachments: (input.attachments ?? []).map(cloneAttachment) })
+  }
   const release = (items: readonly AgentPanelQueueItem[]) => {
     for (const item of items) {
       try {
@@ -434,7 +496,6 @@ export function createAgentPanelModel(session: AgentSession, options: AgentPanel
     ) {
       if (blocked() || state.preparingAttachments || !state.session.access.available)
         return undefined
-      hintOnce()
       emit({ submitting: true, notice: null })
       try {
         const result = await session.send({
@@ -475,13 +536,13 @@ export function createAgentPanelModel(session: AgentSession, options: AgentPanel
         accepted: false,
       }
       sendingAttachments = input.attachments ?? []
-      hintOnce()
       emit({ submitting: true, notice: null })
       try {
         const result = await session.send(input)
         if (state.disposed) return
         if (result.accepted) acceptPending()
         if (!result.accepted) emit({ notice: 'requestFailed' })
+        else if (result.outcome === 'error') keepDraft(input, result.runId)
       } catch {
         emit({ notice: 'requestFailed' })
       } finally {
@@ -579,7 +640,6 @@ export function createAgentPanelModel(session: AgentSession, options: AgentPanel
           accepted: false,
           batch,
         }
-        hintOnce()
         emit({ submitting: true, queuePending: false, queuePreparing: false })
         const result = await session.send(input)
         if (result.accepted) acceptPending()
@@ -610,7 +670,11 @@ export function createAgentPanelModel(session: AgentSession, options: AgentPanel
       if (blocked() || !state.session.incomplete || !state.session.access.available) return
       emit({ submitting: true, notice: null })
       try {
-        const result = await session.send({ text: AGENT_CONTINUE_INSTRUCTION, displayText })
+        const result = await session.send({
+          text: AGENT_CONTINUE_INSTRUCTION,
+          displayText,
+          continues: true,
+        })
         if (!result.accepted) emit({ notice: 'requestFailed' })
       } catch {
         emit({ notice: 'requestFailed' })
@@ -623,6 +687,12 @@ export function createAgentPanelModel(session: AgentSession, options: AgentPanel
       const request = state.session.confirm
       if (state.disposed || !request) return
       session.confirm(request.id, allow)
+    },
+    /** Send the last request again after it failed; the user chose it. */
+    async retry() {
+      if (!lastRequest || blocked() || state.preparingAttachments) return
+      model.restoreLastRequest()
+      await model.send()
     },
     restoreLastRequest() {
       if (!lastRequest || agentPanelBusy(state.session.status) || state.submitting) return
@@ -656,7 +726,7 @@ export function createAgentPanelModel(session: AgentSession, options: AgentPanel
       const queued = state.queue
       lastRequest = null
       lastSelection = null
-      emit({ queue: [], activeId: null, hasLastRequest: false, notice: null, fileHint: false })
+      emit({ queue: [], activeId: null, hasLastRequest: false, notice: null })
       release(queued)
       return true
     },
@@ -676,6 +746,12 @@ export function createAgentPanelModel(session: AgentSession, options: AgentPanel
         return
       }
       if (state.disposed || !['preparing', 'running'].includes(state.session.status)) return
+      // a long-form write stops like its own Stop: the user keeps or discards its text
+      try {
+        if (options.stopWriter?.()) return
+      } catch {
+        /* Stop the run instead. */
+      }
       try {
         await session.stop()
       } catch {
@@ -700,6 +776,7 @@ export function createAgentPanelModel(session: AgentSession, options: AgentPanel
         }
         const notice = {
           undone: 'undone',
+          partial: 'undonePartly',
           'not-latest': 'undoConflict',
           gone: 'undoExpired',
         } as const

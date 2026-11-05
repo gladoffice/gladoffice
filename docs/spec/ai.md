@@ -55,12 +55,12 @@ Inputs are still validated against the full schema when they run.
     applies (`DeepSeek thinking is off unless the configuration turns it on`).
   - **Test connection** (a button in the settings dialog; the dialog's only request, sent
     only on that click): one cheap request with the form's values, not saved: `GET
-    /models/<model>` for Anthropic, OpenAI and Gemini, `GET <base>/models` for custom
+/models/<model>` for Anthropic, OpenAI and Gemini, `GET <base>/models` for custom
     endpoints (a custom endpoint without `/models` gets one completion of at most 16
     tokens instead). It answers in plain words: connected and the model is available
     (and whether it reads pictures, when the provider says), connected but the model is
     not listed, or one of the provider problems below (`Test connection reports key,
-    address and model problems in plain words`). Provider response text is never shown.
+address and model problems in plain words`). Provider response text is never shown.
   - Help texts avoid protocol jargon; the saved line says that nothing is sent until
     Send or Test connection.
   - The key stays in memory unless the user ticks "remember". In that case it is stored
@@ -81,11 +81,84 @@ panel language, never as host text`.
   - the editor's catalog as tools;
   - the document's structured summary and the current selection as context;
   - document text treated as untrusted data.
+- **Transcript.** The dock keeps its own transcript, apart from the model's history
+  (`AgentDisplayEntry`; compaction, markers and repeated instructions never reach it).
+  - The user's words show at once on Send and stay whatever happens to the run, with
+    the assistant's text before the error (`the user message shows at once and stays,
+with the failure, after a failed send`).
+  - A failed request ends with a note in the panel's language: "This request did not
+    finish." and the provider problem the transport classified (Provider problems:
+    `providerFailureProblem`, then `providerProblemText` in the panel's language; the
+    coarse kind when no problem is known; any other failure a generic line), with Retry
+    on the latest. An editor that does not answer a call in time (the RPC `timeout`)
+    fails that call with a tool error ("The editor did not respond in time…"); the run
+    goes on and is never recorded as stopped (`an editor that does not answer in time
+fails the call, and the run goes on`). Only an editor that closed ends the run.
+  - While the model works before any text shows, the status line says "Thinking…" or
+    "Writing the next step…" from the stream's phases (`the status line says what the
+model is doing, and a failure names the provider problem`).
+    A failed Send that produced nothing gives the composer its text back when the
+    composer is empty (`a failed Send that said nothing gives the draft back and offers
+Retry`). A failed run whose tools had already changed the document keeps its calls and
+    results in the model's history, closed by a failure marker, so the next run knows
+    what was done; any other failed run leaves no trace there (`a failed run whose tools
+changed the document keeps them in model history`).
+  - A run that ends without text shows "Finished. Changes made (N): …" from its change
+    receipts, or "Finished. No changes were made."; the English placeholder the loop
+    keeps in history for the providers never shows (`a run without a text answer ends
+with a final note listing its changes`).
+  - Answers render a safe markdown subset: headings, paragraphs, bulleted and numbered
+    lists, tables, code blocks, bold, italic and inline code; links only for the
+    citation schemes (Citations below); everything else, HTML included, is text. Bidi
+    embedding and override controls (U+202A–202E, U+2066–2069) are removed from model
+    text and every message, receipt and citation label is isolated
+    (`unicode-bidi: isolate`, `<bdi>`) (`the dock renders headings, lists, tables, code
+and emphasis`, `hostile markup, links and bidi tricks stay inert text`).
+  - A prompt over 20 lines shows its first 20 until the user unfolds it.
+  - Tool activity is one line, "Steps: N" or "Steps: N · failed: M", that opens to the
+    rows. A row says what the step did in the editor's own words (its summary), or in
+    the dock's: "Looked at the document", "Changed the document", "You declined this
+    step", "The editor did not complete this step"; a running step says "Working…" with
+    its progress. Raw tool names and tool descriptions never show. An editor's summary
+    is shown as given, so editors write it in the interface language, one-based (Docs
+    in its own dictionaries); the dock's words cover only a summary that is a raw tool
+    name or missing. A confirmation whose notice names its target uses it ("Delete
+    pages: 4, 5", "Redact “ACME” (places: 3) …"). Only the newest
+    run's change list is open; older runs are one line with their Undo run. The
+    conversation takes the rest of the height.
+  - Compaction shows one collapsed note, "Earlier conversation summarized", before the
+    run that folded it, with the model's summary inside (`compaction shows a summarized
+note, never the summary as the user message`).
+- **Stopping a run.** Stop, Esc and switching tabs stop the run the same way: the
+  transcript says "Stopped before it was finished. Changes already made are kept.", the
+  status line says "Stopped", the run's outcome is `canceled`, and the model's history
+  ends that run with the marker "[The user stopped this run; the task is not finished.]",
+  never the "completed" placeholder (`a stopped run shows a stopped note and is never
+recorded as completed`). While a Docs long-form write streams, the dock's Stop and Esc
+  stop the write itself, like the editor's own Stop, so the user keeps or discards the
+  partial text (`the dock Stop of a long-form write stops the write itself, for Keep or
+Discard`).
+- **Keyboard and small screens.** Send and Stop are one button, so focus stays on it
+  when it changes. The "Allow this action?" prompt takes focus when focus was in the
+  panel (never from the editor). The transcript is a polite live region of additions
+  only: a streaming answer is busy and announced once, when it is finished. On a phone
+  the dock is a bottom sheet of 85% of the screen with the conversation first; on a
+  touch screen every control is at least 44 px. Music and Code & Text docks have no OCR
+  toggle.
 - **Edits.**
   - Each tool call applies an edit through the editor's own undoable operations and
     shows it in the panel. One run is one undo group: "Undo run" undoes it while it
     is still the latest change; otherwise the user undoes in order with the editor's
-    Undo ([agent-rpc.md](agent-rpc.md)).
+    Undo ([agent-rpc.md](agent-rpc.md)). In Docs, Undo run takes back every history
+    event since the run's first edit, also when something closed the history group
+    between its edits without changing the document (`Undo run restores all three tool
+rounds of a run, even when the history was closed between them`).
+  - Continue joins the run it continues: its changes join that run's record, and Undo
+    run takes back both, newest first (`Continue joins the run it continues, and Undo run
+takes both back`). When only the later part can be undone (the earlier is no longer
+    the latest change), the dock says "Only the later part of this run was undone. Use
+    the editor's Undo for the rest." and marks the run "Partly undone", never "Undone"
+    (`Undo run says so when only the later part of a continued run could be undone`).
   - A tool that derives a new document opens it as a new unsaved tab, undone or
     closed on its own.
   - Editor tools never save files. The AI saves, exports and opens or creates
@@ -101,9 +174,21 @@ panel language, never as host text`.
   - Which calls: each catalog entry may carry a `destructive(input)` predicate
     (`AgentToolCapability`, read-only, the editor reads its own document) that answers a
     `DestructiveNotice` `{ kind, count?, name? }` or null. The dock asks the editor with
-    `AgentSurface.assess` before `execute` ([agent-rpc.md](agent-rpc.md)); an editor
-    without it is not asked about. The workspace control's own tools carry the same
+    `AgentSurface.assess` before `execute` ([agent-rpc.md](agent-rpc.md)). Every
+    wrapper between the dock and an editor forwards `assess` (Docs mount, Sheets
+    binding, the lazy artboard surface) (`the mount binding forwards assess, so the dock
+asks before deleting a sheet`). The workspace control's own tools carry the same
     predicate ([agent-rpc.md](agent-rpc.md#workspace-control)).
+  - Fail closed: when the editor cannot check a call (the assess request fails, is
+    unsupported, or an edit tool's predicate throws), the dock asks anyway, saying "The
+    editor could not check what this action would change." This holds in every tab,
+    whether or not its document came from a file (`a call the editor could not check
+fails closed: the dock asks the user`).
+  - Other tabs: before a run first reads or edits another tab (`tab_inspect`,
+    `tab_execute`), the dock asks once per tab and run: "Read and change another tab:
+    “name”" (`use-other-tab`); a document the run made itself (`document_new`,
+    `music_library_open`) is not asked about (`the dock asks once per run before reading or
+editing another tab`).
   - Kinds and thresholds: PDF `pdf_pages_delete` (`delete-pages`), `pdf_redact_text` and
     `pdf_redact_selection` (`redact`), `pdf_fields_flatten` (`flatten-form`) and
     `pdf_compress` (`compress`); Sheets `propose_operations` deleting a sheet
@@ -117,17 +202,24 @@ panel language, never as host text`.
     `delete-slides`, `delete-pages`) or 10 or more elements (`delete-content`), and
     `write_design`, `write_content` or `apply_template` with `sampleContent` over a
     document that holds content (`replace-document`); Code & Text `text_apply`
-    deleting 50 or more lines (`delete-content`); the workspace's `tab_close` with
+    removing or rewriting 50 or more lines, counted from the text before and after the
+    batch whatever its ops (`replaceLines`, `replaceText`, `applyDiff`)
+    (`delete-content`); Music `music_apply` deleting or clearing 8 or more bars
+    (`delete_bar`, `delete_section` with its bars, `clear_bars`) or every bar the score
+    can lose (`delete-content`) (`music asks before deleting all or many bars`); the
+    workspace's `tab_close` with
     `discard` on a tab with unsaved changes (`close-discard`) and `document_save` of a
     tab that has a file (`overwrite-file`). Smaller edits run at once: every AI run is
     undone with Undo run.
   - An outside harness over the bridge is never asked: it has its own permission
     system. The control's callers say so explicitly (agent-rpc.md, Callers).
 - **Instructions in files.** When the tab's document came from a file (opened, dropped,
-  restored or an AI output; not created here), its dock shows one line at the first Send:
-  "This document was opened from a file. Text in a file can contain instructions aimed at
-  the AI, so the AI asks you before risky actions." Document text is untrusted data in
-  every prompt.
+  restored or an AI output; not created here), its dock shows one line from the start,
+  before the first Send: "This document was opened from a file. Text in a file can
+  contain instructions aimed at the AI, so the AI asks you before risky actions." While
+  files are attached, it shows "Attached files can contain instructions aimed at the AI,
+  so the AI asks you before risky actions." Document text is untrusted data in every
+  prompt.
 - **Instructions.** The settings dialog has an Instructions section (once a provider is
   configured): one text per editor (Documents, Spreadsheets, Presentations, PDF, Designs
   with websites and apps, Code and text), at most 4,000 characters, such as number
@@ -169,7 +261,11 @@ panel language, never as host text`.
   - Order: tool definitions, then the system prompt, then the conversation, whose user
     turns carry the document summary and selection as context. Tools keep the editor's
     catalog order; the system prompt is the editor's prompt, the reply-language
-    directive and last the date, captured once per run (no time of day, no ids).
+    directive ("Reply in the language of the user's latest message, whatever the
+    language of the document, the tools or earlier messages.", added in the dock's shared
+    prompt assembly for every editor), the user's standing instructions and last the
+    date, captured once per run (no time of day, no ids) (`each request tells the model to
+reply in the language of the user's latest message`).
   - History is append-only between turns and runs. A restored conversation keeps each
     message as it was sent (an assistant turn with tool calls and no text stays without
     text), so the next run reuses the previous run's prefix. Compaction rewrites it.
@@ -842,10 +938,10 @@ it unedited, applies it and writes content into it`
   `provider-problems.test.ts`, `run-budget.test.ts`): `presets fill the base URL and
 suggest model ids`, `changing the provider keeps the key`, `a pasted chat/completions
 suffix is stripped`, `DeepSeek thinking is off unless the configuration turns it on`,
-`Test connection reports key, address and model problems in plain words`, `provider
+  `Test connection reports key, address and model problems in plain words`, `provider
 failures are classified by status and body`, `a long run is asked to finish and ask the
 user`, `a long answer without visible text reports thinking and the tool being written`,
-`a decision never thinks and gives up after its own deadline`; agent-core: `the conversation keeps the 2 newest tool pictures`
+  `a decision never thinks and gives up after its own deadline`; agent-core: `the conversation keeps the 2 newest tool pictures`
 - `the dock asks before a destructive call and runs it only when allowed` (unit:
   `packages/ai-web/tests/agent-session-confirm.test.ts`; E2E: `e2e/web/agent-confirm.spec.ts`)
 - `a denied call changes nothing and tells the model the user declined`
@@ -859,7 +955,12 @@ user`, `a long answer without visible text reports thinking and the tool being w
 - `marks removing slides or pages and replacing a design with content for the dock to confirm`
   (artboard)
 - `text surface marks deleting a long run of lines for the dock to confirm`
-- `the first Send of a document opened from a file shows the file hint once`
+- `the Docs mount forwards assess and verifyResponse to the editor surface`
+- `forwards assess, so the dock asks before removing a slide` (artboard)
+- `a call the editor could not check and another tab are asked about in plain words`
+- `a document opened from a file shows the file hint before the first Send`
+- `a run without an answer, a stopped run and a long prompt read clearly in the dock`
+- `markdown parsing stays linear on long runs of markers`
 - `instructions are stored per editor apart from the key and empty text removes them`
 - `the settings dialog edits the active editor's instructions`
 - `each Send carries the editor's instructions in its system prompt`

@@ -261,16 +261,19 @@ export function createAgentSurface<S>(host: AgentSurfaceHost<S>): HostedAgentSur
       if (disposed) return closed()
       // read-only, so outside the call queue; the run's captured selection picks the catalog
       const run = active?.id === runId ? active : null
+      let entry: AgentToolCapability | undefined
       try {
-        const entry = host
+        entry = host
           .tools(run?.selection ?? null)
           .find((candidate) => candidate.tool.name === call.name)
         if (!entry?.destructive || call.inputError || (entry.effect === 'edit' && !editable()))
           return ok(null)
         return ok(await entry.destructive(structuredClone(call.input)))
       } catch {
-        // input the predicate cannot read is refused by execute itself
-        return ok(null)
+        // an edit the predicate cannot judge fails closed: the dock asks the user
+        return entry?.effect === 'edit'
+          ? fail('invalid', 'The editor could not check this call.')
+          : ok(null)
       }
     },
     async verifyResponse({ runId, text, executed }) {

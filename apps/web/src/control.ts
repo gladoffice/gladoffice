@@ -87,16 +87,7 @@ export interface MusicLibraryRequest {
   limit: number
 }
 /** Home's create cards (docs/spec/shell.md, Create). */
-const NEW_KINDS = [
-  'docs',
-  'sheets',
-  'slides',
-  'pdf',
-  'design',
-  'web',
-  'code',
-  'music',
-] as const
+const NEW_KINDS = ['docs', 'sheets', 'slides', 'pdf', 'design', 'web', 'code', 'music'] as const
 export type NewKind = (typeof NEW_KINDS)[number]
 export interface SaveOutcome {
   saved: boolean
@@ -176,9 +167,10 @@ export interface ControlCallOptions {
   /**
    * Dock callers: ask the user before a destructive call (Allow once or Deny). A dock
    * call that would be destructive without it is refused (`forbidden`). Ignored for a
-   * bridge caller, which is never asked.
+   * bridge caller, which is never asked. The notice is null when the editor could not
+   * check the call: the dock fails closed and asks.
    */
-  confirm?(notice: DestructiveNotice): Promise<boolean>
+  confirm?(notice: DestructiveNotice | null): Promise<boolean>
   signal?: AbortSignal
   /**
    * Progress of a long editor call (`tab_execute`, `document_export`): each report
@@ -786,8 +778,9 @@ export function createWorkspaceControl(
   const confirmed = async (
     notice: DestructiveNotice | null,
     confirm: ControlCallOptions['confirm'],
+    unchecked = false,
   ): Promise<void> => {
-    if (!notice || bridge) return
+    if ((!notice && !unchecked) || bridge) return
     if (!confirm)
       throw new ControlError('forbidden', 'This action needs the user to confirm it first.')
     if (!(await confirm(notice))) throw new ControlError('forbidden', DECLINED)
@@ -1053,8 +1046,8 @@ export function createWorkspaceControl(
       // assessed inside the run, so a selection run's own catalog decides
       if (!bridge && surface.assess) {
         const assessed = await surface.assess({ runId: run.runId, call })
-        // an editor that cannot tell (unsupported) runs the call as before
-        await confirmed(assessed.ok ? assessed.value : null, confirm)
+        // a call the editor could not check fails closed: the user decides
+        await confirmed(assessed.ok ? assessed.value : null, confirm, !assessed.ok)
         if (signal?.aborted) throw new ControlError('stale', 'The request was canceled.')
       }
       const reply = await surface.execute({ runId: run.runId, call }, progressOptions(onProgress))
@@ -1122,6 +1115,10 @@ export function createWorkspaceControl(
 
 // ---- the dock's skill ----
 
+/** Workspace tools a dock leaves out (docs/spec/agent-rpc.md, The dock): the music library outside Music. */
+const dockOffers = (name: string, kind: string | undefined): boolean =>
+  !name.startsWith('music_library_') || kind === undefined || kind === 'music'
+
 /**
  * The dock's workspace tools for one run, composed beside the editor's own skill
  * (docs/spec/agent-rpc.md, Workspace control › The dock). Results never count as
@@ -1132,11 +1129,38 @@ export function createControlSkill(
   isCurrent: () => boolean,
   reserved: readonly string[] = [],
   onProgress?: (call: AgentToolCall, progress: AgentProgress) => void,
-  confirm?: (call: AgentToolCall, notice: DestructiveNotice) => Promise<boolean>,
+  confirm?: (call: AgentToolCall, notice: DestructiveNotice | null) => Promise<boolean>,
+  /** The dock's own tab: reading or editing any other tab asks once per run. */
+  ownTabId?: string,
+  /** The dock's editor: tools it has no use for are left out (dockToolNames). */
+  ownKind?: string,
 ): AgentSkill {
+  /** Other tabs the user allowed this run to read and edit. */
+  const allowedTabs = new Set<string>()
+  /** Ask before this run first reads or edits another tab (docs/spec/ai.md). */
+  const otherTabAllowed = async (call: AgentToolCall): Promise<boolean> => {
+    const tabId = call.input.tabId
+    if (
+      !confirm ||
+      ownTabId === undefined ||
+      (call.name !== 'tab_inspect' && call.name !== 'tab_execute') ||
+      typeof tabId !== 'string' ||
+      tabId === ownTabId ||
+      allowedTabs.has(tabId)
+    )
+      return true
+    const list = await control.call('tabs_list', {})
+    const title = list.ok
+      ? (list.value as { tabs?: ControlTabInfo[] }).tabs?.find((entry) => entry.id === tabId)?.title
+      : undefined
+    if (!(await confirm(call, { kind: 'use-other-tab', ...(title ? { name: title } : {}) })))
+      return false
+    allowedTabs.add(tabId)
+    return true
+  }
   const tools = control
     .listTools()
-    .tools.filter((tool) => !reserved.includes(tool.name))
+    .tools.filter((tool) => !reserved.includes(tool.name) && dockOffers(tool.name, ownKind))
     .map(({ effect: _effect, destructive: _destructive, ...tool }) => tool)
   return {
     id: 'workspace',
@@ -1148,13 +1172,23 @@ export function createControlSkill(
         return { output: 'The run was canceled.', isError: true, summary: call.name }
       if (!tools.some((tool) => tool.name === call.name))
         return { output: `Unknown tool: ${call.name}`, isError: true, summary: call.name }
+      if (!(await otherTabAllowed(call)))
+        return { output: DECLINED, isError: true, summary: call.name }
+      if (signal?.aborted || !isCurrent())
+        return { output: 'The run was canceled.', isError: true, summary: call.name }
       const reply = await control.call(call.name, call.input, {
-        ...(confirm ? { confirm: (notice: DestructiveNotice) => confirm(call, notice) } : {}),
+        ...(confirm
+          ? { confirm: (notice: DestructiveNotice | null) => confirm(call, notice) }
+          : {}),
         ...(signal ? { signal } : {}),
         ...(onProgress
           ? { onProgress: (progress: AgentProgress) => onProgress(call, progress) }
           : {}),
       })
+      // a new document this run made is its own, not another tab to ask about
+      const made = (reply.ok ? reply.value : null) as { tabId?: unknown } | null
+      if ((call.name === 'document_new' || call.name === 'music_library_open') && made)
+        if (typeof made.tabId === 'string') allowedTabs.add(made.tabId)
       if (!reply.ok)
         return {
           output: `The workspace refused this action (${reply.code}): ${reply.message.slice(0, 500)}`,

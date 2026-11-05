@@ -4,6 +4,7 @@ import { IMAGE_DROPPED_NOTE, MAX_HISTORY_IMAGES, boundToolImages, imagesLeftOut 
 import type { AgentSkill, ExecutedToolCall } from './skill'
 import type {
   AgentImage,
+  AgentPhase,
   AgentMessage,
   AgentStreamHandle,
   AgentToolCall,
@@ -36,6 +37,8 @@ export interface AgentRunResult {
 export interface AgentLoopEvents<TSnapshot> {
   /** cumulative assistant text of the current turn (call per delta) */
   onText?(text: string): void
+  /** what the model is doing before visible text: thinking, writing a tool call */
+  onPhase?(phase: AgentPhase): void
   /** a tool is about to execute (UI shows a live "running" indicator; onToolExecuted always follows) */
   onToolStart?(call: AgentToolCall): void
   onToolExecuted?(event: ToolExecutedEvent<TSnapshot>): void
@@ -338,6 +341,18 @@ async function awaitToolOrAbort<T>(
 export const COMPLETED_VIA_TOOLS_TEXT = '(completed tool actions; no text reply)'
 
 /**
+ * Model-facing marker of a run the user stopped (Stop, Esc, a tab switch): the next
+ * run must not take the task for done (docs/spec/ai.md, Stopping a run).
+ */
+export const STOPPED_NOTE = '[The user stopped this run; the task is not finished.]'
+/**
+ * Model-facing marker of a run that failed after it had already run tools: its calls and
+ * results stay in history so the next run knows what changed.
+ */
+export const FAILED_NOTE =
+  '[This run ended with an error before it finished; the task is not finished. The tool results above are what was done.]'
+
+/**
  * Models default to their training-cutoff year without this (e.g. web searches
  * for "... 2024"). Spells out the year: measured against claude-opus-4-7 with the
  * docs prompt, the date alone (front or tail) still produced cutoff-year searches
@@ -358,6 +373,9 @@ const SUMMARIZE_SYSTEM =
 
 /** Prefix of the synthetic user message that carries the compacted-history summary */
 const COMPACT_SUMMARY_PREFIX = '[Summary of earlier conversation'
+/** The synthetic user message that carries a compacted-history summary (never the user's own words). */
+export const isCompactionSummary = (message: AgentMessage): boolean =>
+  message.role === 'user' && message.text.startsWith(COMPACT_SUMMARY_PREFIX)
 const COMPACT_SUMMARY_HEADER = '[Summary of earlier conversation (auto-compacted)]'
 const COMPACT_SUMMARY_ACK = 'Understood, continuing from the progress so far.'
 
@@ -644,7 +662,32 @@ export class AgentLoop<TSnapshot = unknown> {
     this.runUserMsg = null
     if (!msg) return
     const i = this.history.lastIndexOf(msg)
-    if (i >= 0) this.history.splice(i)
+    if (i < 0) return
+    // A run whose tools already changed the document keeps its calls and results,
+    // closed by a failure marker, so the next run knows what was done. Any other
+    // failed run leaves no trace.
+    if (!this.mutationSeen) {
+      this.history.splice(i)
+      return
+    }
+    while (this.history.at(-1)?.role === 'user') this.history.pop()
+    this.pairOpenToolCalls()
+    this.history.push({ role: 'assistant', text: FAILED_NOTE })
+  }
+
+  /** Answer the last assistant turn's tool calls that got no results (an interrupted turn). */
+  private pairOpenToolCalls(): void {
+    const last = this.history.at(-1)
+    if (last?.role !== 'assistant' || !last.toolCalls?.length) return
+    this.history.push({
+      role: 'tool',
+      results: last.toolCalls.map((call) => ({
+        id: call.id,
+        name: call.name,
+        output: TOOL_ABORTED_OUTPUT,
+        isError: true,
+      })),
+    })
   }
 
   // ── Context compaction: fold old conversation into a summary, keep recent messages verbatim ──
@@ -903,6 +946,14 @@ export class AgentLoop<TSnapshot = unknown> {
             if (generation !== this.generation || settled) return
             this.turnReasoning += text
           },
+          onPhase: (phase) => {
+            if (generation !== this.generation || settled) return
+            try {
+              this.options.events?.onPhase?.(phase)
+            } catch {
+              /* A status line cannot end the run. */
+            }
+          },
           onToolCall: (call) => {
             if (generation !== this.generation || settled) return
             this.toolCalls.push(call)
@@ -1020,7 +1071,15 @@ export class AgentLoop<TSnapshot = unknown> {
       // read-only empty turns poison follow-ups just the same. onDone still
       // reports the raw turn text so app UIs keep their localized fallbacks
       // instead of surfacing this English placeholder.
-      this.history.push({ role: 'assistant', text: this.turnText || COMPLETED_VIA_TOOLS_TEXT })
+      // A stopped run says so: the next run must not take the task for done.
+      this.history.push({
+        role: 'assistant',
+        text: this.cancelled
+          ? this.turnText
+            ? `${this.turnText}\n\n${STOPPED_NOTE}`
+            : STOPPED_NOTE
+          : this.turnText || COMPLETED_VIA_TOOLS_TEXT,
+      })
       this.running = false
       this.runUserMsg = null
       events?.onDone?.({
@@ -1151,6 +1210,7 @@ export class AgentLoop<TSnapshot = unknown> {
 
     // Cancelled while tools were executing: finish immediately, no further model request
     if (this.cancelled) {
+      this.history.push({ role: 'assistant', text: STOPPED_NOTE })
       this.running = false
       this.runUserMsg = null
       events?.onDone?.({ text: this.turnText, cancelled: true, turnLimit: false })

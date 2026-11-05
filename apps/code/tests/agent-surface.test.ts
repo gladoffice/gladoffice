@@ -118,8 +118,23 @@ describe('Code & Text agent surface', () => {
       kind: 'delete-content',
       count: 60,
     })
-    expect(await assess([{ op: 'replaceLines', from: 1, to: 60, text: 'new' }])).toBeNull()
+    // rewriting 60 lines removes them as surely as deleting them
+    expect(await assess([{ op: 'replaceLines', from: 1, to: 60, text: 'new' }])).toEqual({
+      kind: 'delete-content',
+      count: 60,
+    })
     expect(await assess([{ op: 'replaceLines', from: 1, to: 3, text: '' }])).toBeNull()
+    // replaceText and applyDiff count the lines they remove from the text before and after
+    const block = lines.slice(0, 60).join('\n')
+    expect(await assess([{ op: 'replaceText', find: block, replace: '' }])).toEqual({
+      kind: 'delete-content',
+      count: 60,
+    })
+    const diff = ['@@ -1,60 +1,0 @@', ...lines.slice(0, 60).map((line) => `-${line}`)].join('\n')
+    expect(await assess([{ op: 'applyDiff', diff }])).toEqual({ kind: 'delete-content', count: 60 })
+    expect(
+      await assess([{ op: 'replaceText', find: 'line 7\n', replace: 'line seven\n' }]),
+    ).toBeNull()
     expect(view.state.doc.lines).toBe(81)
     value(await agent.endRun({ runId: 'assess' }))
   })

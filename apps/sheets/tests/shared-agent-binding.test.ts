@@ -30,6 +30,23 @@ describe('Sheets mount binding', () => {
     expect(dispatchEvent).not.toHaveBeenCalled()
     vi.unstubAllGlobals()
   })
+  it('the mount binding forwards assess, so the dock asks before deleting a sheet', async () => {
+    const f = workbookFixture()
+    fixtures.push(f)
+    const binding = createSheetsAgentBinding('tab')
+    binding.register(async () => f.surface)
+    await f.begin()
+    const call = {
+      id: 'call',
+      name: 'propose_operations',
+      input: { summary: 'Edit', operations: [{ op: 'delete_sheet', sheetId: 'total' }] },
+    }
+    expect(value(await binding.surface.assess!({ runId: 'run', call }))).toEqual({
+      kind: 'delete-sheets',
+      count: 1,
+    })
+    binding.dispose()
+  })
   it('launches a captured selection through the supplied host without a provider or save action', async () => {
     const f = workbookFixture()
     fixtures.push(f)

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it, vi } from 'vitest'
 import type { AgentContext, AgentSurface, Reply, ToolExecution } from '@gladoffice/platform'
-import { createSurfaceAgentSkill } from '../src/agent-skill'
+import { EDITOR_TIMEOUT_OUTPUT, createSurfaceAgentSkill } from '../src/agent-skill'
 const context: AgentContext = {
   document: 'untrusted document',
   selection: { id: 'selection', summary: 'frozen selection' },
@@ -51,14 +51,19 @@ describe('surface-backed agent skill', () => {
     })
     expect(onExecuted).toHaveBeenCalledOnce()
   })
-  it('turns an editor refusal into a tool error and a lost editor into a stopped run', async () => {
+  it('turns an editor refusal or timeout into a tool error and a closed editor into a stopped run', async () => {
     const refused = setup({ ok: false, code: 'forbidden', message: 'The document is read-only.' })
     const execution = await refused.skill.executeTool({ id: 'a', name: 'edit', input: {} })
     expect(execution).toMatchObject({ isError: true })
     expect(execution.output).toContain('The document is read-only.')
     expect(refused.onEditorLost).not.toHaveBeenCalled()
-    const lost = setup({ ok: false, code: 'timeout', message: 'The editor did not respond.' })
-    expect((await lost.skill.executeTool({ id: 'b', name: 'edit', input: {} })).isError).toBe(true)
+    // a slow editor fails the call, in words that never say the user stopped
+    const slow = setup({ ok: false, code: 'timeout', message: 'The editor did not respond.' })
+    const late = await slow.skill.executeTool({ id: 'b', name: 'edit', input: {} })
+    expect(late).toMatchObject({ isError: true, output: EDITOR_TIMEOUT_OUTPUT })
+    expect(slow.onEditorLost).not.toHaveBeenCalled()
+    const lost = setup({ ok: false, code: 'disposed', message: 'The editor was closed.' })
+    expect((await lost.skill.executeTool({ id: 'c', name: 'edit', input: {} })).isError).toBe(true)
     expect(lost.onEditorLost).toHaveBeenCalledOnce()
   })
   it('awaits the editor verifier and rejects unknown tools without editor execution', async () => {

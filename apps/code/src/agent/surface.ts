@@ -13,12 +13,24 @@ import { textTools } from './tools'
 
 /** Deleting this many lines in one batch is confirmed. */
 const LARGE_LINE_DELETION = 50
-/** The lines a text_apply batch deletes outright (replaceLines with no text). */
-function deletedLines(input: Record<string, unknown>): DestructiveNotice | null {
+/**
+ * The lines a text_apply batch removes or rewrites, whatever its ops (replaceLines,
+ * replaceText, applyDiff): the batch is tried on a copy of the text and every line of
+ * the text before that the text after no longer holds counts. Read-only.
+ */
+function deletedLines(before: TextFile, input: Record<string, unknown>): DestructiveNotice | null {
+  if (!Array.isArray(input.ops)) return null
+  const result = applyTextOps(before, input.ops)
+  // a batch that cannot apply is refused by execute itself
+  if ('failure' in result) return null
+  const left = new Map<string, number>()
+  for (const line of result.file.lines) left.set(line, (left.get(line) ?? 0) + 1)
   let count = 0
-  for (const op of Array.isArray(input.ops) ? (input.ops as Record<string, unknown>[]) : [])
-    if (op?.op === 'replaceLines' && op.text === '')
-      count += Math.max(0, Number(op.to) - Number(op.from) + 1) || 0
+  for (const line of before.lines) {
+    const kept = left.get(line) ?? 0
+    if (kept > 0) left.set(line, kept - 1)
+    else count++
+  }
   return count >= LARGE_LINE_DELETION ? { kind: 'delete-content', count } : null
 }
 import { TEXT_RENDER, renderPreview } from './render'
@@ -109,7 +121,15 @@ export function createTextAgentSurface(
 
   // deleting a long run of lines asks the dock's user first (docs/spec/ai.md)
   const tools = textTools().map((entry) =>
-    entry.tool.name === 'text_apply' ? { ...entry, destructive: deletedLines } : entry,
+    entry.tool.name === 'text_apply'
+      ? {
+          ...entry,
+          destructive: (input: Record<string, unknown>) => {
+            const state = view().state
+            return deletedLines(textFile(state.doc, state.lineBreak), input)
+          },
+        }
+      : entry,
   )
 
   function apply(live: EditorView, ops: unknown, runId: string): ToolExecution {

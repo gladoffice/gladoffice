@@ -187,14 +187,17 @@ describe('AgentDock', () => {
     workspace.active = 'a'
     agentDock.open = true
     render()
-    a.fake.emit({ messages: [{ role: 'user', text: 'Earlier request' }] })
+    a.fake.emit({
+      messages: [{ role: 'user', text: 'Earlier request' }],
+      displayMessages: [{ role: 'user', text: 'Earlier request', runId: 'r' }],
+    })
     flushSync()
     ai.available = false
     flushSync()
     // Transcript and runs stay reachable after Forget.
     expect(dock().hidden).toBe(false)
     expect(within(dock()).getByText('Earlier request')).toBeTruthy()
-    a.fake.emit({ messages: [] })
+    a.fake.emit({ messages: [], displayMessages: [] })
     flushSync()
     expect(dock().hidden).toBe(true)
     expect(agentDock.open).toBe(false)
@@ -229,7 +232,10 @@ describe('AgentDock', () => {
     render()
     const button = within(dock()).getByRole('button', { name: 'shell:agentNewChat' })
     expect((button as HTMLButtonElement).disabled).toBe(true)
-    a.fake.emit({ messages: [{ role: 'user', text: 'Earlier request' }] })
+    a.fake.emit({
+      messages: [{ role: 'user', text: 'Earlier request' }],
+      displayMessages: [{ role: 'user', text: 'Earlier request', runId: 'r' }],
+    })
     fireEvent.input(composer(), { target: { value: 'Next draft' } })
     flushSync()
     expect((button as HTMLButtonElement).disabled).toBe(false)
