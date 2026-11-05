@@ -365,7 +365,9 @@ choice`).
     never ends the run (`a decision never thinks and gives up after its own deadline`).
 - **Network.** The only outgoing requests are the user's provider, after Send. The CLI
   calls no AI or decision service. Tests use a mocked provider;
-  real CORS against each provider is a manual release check.
+  real CORS against each provider is a manual release check
+  (`e2e/web/ai-live-deepseek.spec.ts` drives every editor against DeepSeek; it runs only
+  with `GLADOFFICE_TEST_DEEPSEEK_KEY_FILE` set).
 
 The editor side is the `AgentSurface` in [agent-rpc.md](agent-rpc.md): inspect,
 begin a run, execute a tool, end the run, undo the run.
