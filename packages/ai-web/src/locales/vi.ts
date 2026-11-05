@@ -5,7 +5,7 @@ export default {
   settingsSummary: 'Nhà cung cấp AI và cài đặt khóa cục bộ',
   byokTitle: 'Dùng khóa của riêng bạn',
   byokNote:
-    'GladOffice không có máy chủ AI, tài khoản hay điểm sử dụng AI. Chỉ khi bạn nhấp Gửi thì yêu cầu mới được gửi đến nhà cung cấp đã chọn và có thể phát sinh phí API.',
+    'GladOffice không có máy chủ AI, tài khoản hay điểm sử dụng AI. Chỉ Gửi và Kiểm tra kết nối mới liên hệ với nhà cung cấp bạn chọn, và nhà cung cấp đó có thể tính phí khi sử dụng.',
   provider: 'Nhà cung cấp',
   customProvider: 'Tùy chỉnh, tương thích OpenAI',
   customBaseUrl: 'URL gốc của API tùy chỉnh',
@@ -20,8 +20,10 @@ export default {
   askTitle: 'Hỏi AI',
   storageUnavailable:
     'Không dùng được bộ nhớ trình duyệt. Khóa vẫn có thể được dùng trong bộ nhớ tạm khi được phép.',
-  savedRemembered: 'Đã lưu trong trình duyệt này. Không có yêu cầu mạng nào được gửi.',
-  savedSession: 'Sẵn sàng cho phiên này. Không có yêu cầu mạng nào được gửi.',
+  savedRemembered:
+    'Đã lưu trong trình duyệt này. Không có gì được gửi cho đến khi bạn nhấn Gửi hoặc Kiểm tra kết nối.',
+  savedSession:
+    'Sẵn sàng. Khóa được giữ cho đến khi trang này đóng hoặc tải lại. Không có gì được gửi cho đến khi bạn nhấn Gửi hoặc Kiểm tra kết nối.',
   sessionNotStored:
     'Sẵn sàng cho phiên này. Khóa mới chưa được lưu, nhưng khóa đã lưu trước đó có thể vẫn còn trong bộ nhớ trình duyệt và xuất hiện lại sau khi tải lại. Hãy xóa dữ liệu của trang này trong cài đặt trình duyệt để gỡ bỏ.',
   saveFailed: 'Không lưu được cài đặt.',
@@ -31,18 +33,18 @@ export default {
   forgetFailed:
     'Không xóa được bộ nhớ trình duyệt. Hãy xóa dữ liệu của trang này trong cài đặt trình duyệt.',
   help_anthropic:
-    'Yêu cầu trực tiếp có kèm tiêu đề direct-browser-access mà Anthropic yêu cầu. Khóa và văn bản đã chọn chỉ được gửi đến api.anthropic.com.',
+    'Yêu cầu được gửi thẳng đến api.anthropic.com. Khóa của bạn và văn bản bạn gửi chỉ đến đó.',
   help_openai:
-    'Yêu cầu trực tiếp được gửi đến api.openai.com. OpenAI khuyên giữ khóa ở phía máy chủ; dùng khóa riêng trong trình duyệt sẽ để lộ khóa cho tập lệnh và tiện ích mở rộng. Hỗ trợ CORS có thể khác nhau tùy điểm cuối hoặc tài khoản.',
+    'Yêu cầu được gửi thẳng đến api.openai.com. Khóa nằm trong trình duyệt này, nơi các tập lệnh và tiện ích mở rộng khác trên trang web này có thể đọc được, vì vậy hãy dùng khóa mà bạn có thể thu hồi.',
   help_gemini:
-    'Yêu cầu trực tiếp được gửi đến generativelanguage.googleapis.com, khóa nằm trong tiêu đề, không bao giờ trong URL. Google khuyên giữ khóa dùng thật ở phía máy chủ.',
+    'Yêu cầu được gửi thẳng đến generativelanguage.googleapis.com. Khóa được truyền trong tiêu đề, không bao giờ nằm trong địa chỉ.',
   help_custom:
-    'Hãy dùng điểm cuối bạn tin cậy. Điểm cuối phải hỗ trợ POST /chat/completions và yêu cầu kiểm tra trước OPTIONS cho phép nguồn gốc của bạn, Content-Type và Authorization. GladOffice không thể vượt qua CORS. HTTP chỉ được phép cho localhost hoặc 127.0.0.1, tùy theo quyền mạng cục bộ của trình duyệt.',
+    'Dành cho mọi dịch vụ hoạt động như API trò chuyện của OpenAI. Hãy nhập URL gốc của dịch vụ, thường kết thúc bằng /v1. Dịch vụ phải chấp nhận yêu cầu từ trang web; Kiểm tra kết nối sẽ cho bạn biết nếu không. http:// thông thường chỉ hoạt động với localhost.',
   error_provider: 'Hãy chọn một nhà cung cấp AI được hỗ trợ.',
   error_key: 'Hãy nhập khóa API của riêng bạn.',
   error_model: 'Hãy nhập ID mô hình của nhà cung cấp.',
   error_modelSpaces: 'ID mô hình không được chứa dấu cách.',
-  error_baseUrl: 'Hãy nhập đầy đủ URL gốc của API tùy chỉnh.',
+  error_baseUrl: 'Hãy nhập đầy đủ URL gốc của dịch vụ, chẳng hạn https://api.example.com/v1.',
   error_ipv6:
     'Với điểm cuối HTTP cục bộ, hãy dùng http://localhost hoặc http://127.0.0.1. Chính sách bảo mật của trình duyệt chặn HTTP qua IPv6.',
   error_https: 'Điểm cuối tùy chỉnh phải dùng HTTPS (hoặc HTTP trên localhost).',
@@ -69,7 +71,8 @@ export default {
     'Không chọn: chỉ trong bộ nhớ, bị xóa khi đóng GladOffice hoặc tải lại cửa sổ này. Có chọn: lưu trong chuỗi khóa hệ thống (Keychain trên macOS, Credential Manager trên Windows, Secret Service trên Linux) cho đến khi bạn xóa khóa. Đừng bao giờ dùng khóa dùng chung.',
   storageUnavailableDesktop:
     'Không dùng được chuỗi khóa hệ thống. Khóa vẫn có thể được dùng trong bộ nhớ tạm.',
-  savedRememberedDesktop: 'Đã lưu trong chuỗi khóa hệ thống. Không có yêu cầu mạng nào được gửi.',
+  savedRememberedDesktop:
+    'Đã lưu trong chuỗi khóa hệ thống. Không có gì được gửi cho đến khi bạn nhấn Gửi hoặc Kiểm tra kết nối.',
   sessionNotStoredDesktop:
     'Sẵn sàng cho phiên này. Khóa mới chưa được lưu, nhưng khóa đã lưu trước đó có thể vẫn còn trong chuỗi khóa hệ thống và xuất hiện lại sau khi khởi động lại. Hãy xóa mục GladOffice trong ứng dụng chuỗi khóa của bạn để gỡ bỏ.',
   forgetPartialDesktop:
@@ -77,7 +80,7 @@ export default {
   forgetFailedDesktop:
     'Không xóa được chuỗi khóa hệ thống. Hãy xóa mục GladOffice trong ứng dụng chuỗi khóa của bạn.',
   help_customDesktop:
-    'Hãy dùng điểm cuối bạn tin cậy. Điểm cuối phải hỗ trợ POST /chat/completions. Ứng dụng máy tính tự gửi yêu cầu nên CORS không áp dụng. HTTP chỉ được phép cho localhost hoặc 127.0.0.1.',
+    'Dành cho mọi dịch vụ hoạt động như API trò chuyện của OpenAI. Hãy nhập URL gốc của dịch vụ, thường kết thúc bằng /v1. http:// thông thường chỉ hoạt động với localhost.',
   instructionsNoteApp:
     'Hướng dẫn cố định mà AI tuân theo trong một trình chỉnh sửa, như định dạng số hoặc quy tắc thương hiệu. Chúng được lưu trong GladOffice trên thiết bị này và gửi kèm mọi yêu cầu từ trình chỉnh sửa đó.',
   instructionsSavedApp: 'Đã lưu trên thiết bị này.',
@@ -87,7 +90,7 @@ export default {
   storageUnavailableMobile:
     'Không dùng được kho lưu trữ an toàn trên thiết bị này. Khóa vẫn có thể được dùng trong bộ nhớ tạm.',
   savedRememberedMobile:
-    'Đã lưu trong kho lưu trữ an toàn của thiết bị này. Không có yêu cầu mạng nào được gửi.',
+    'Đã lưu trong kho lưu trữ an toàn của thiết bị này. Không có gì được gửi cho đến khi bạn nhấn Gửi hoặc Kiểm tra kết nối.',
   sessionNotStoredMobile:
     'Sẵn sàng cho phiên này. Khóa mới chưa được lưu, nhưng khóa đã lưu trước đó có thể vẫn còn trên thiết bị này và xuất hiện lại sau khi khởi động lại. Hãy xóa dữ liệu lưu trữ của GladOffice trong phần cài đặt thiết bị để gỡ bỏ.',
   forgetPartialMobile:
@@ -95,5 +98,44 @@ export default {
   forgetFailedMobile:
     'Không xóa được kho lưu trữ an toàn trên thiết bị này. Hãy xóa dữ liệu lưu trữ của GladOffice trong phần cài đặt thiết bị.',
   help_customMobile:
-    'Hãy dùng điểm cuối bạn tin cậy. Điểm cuối phải hỗ trợ POST /chat/completions. Ứng dụng tự gửi yêu cầu nên CORS không áp dụng. HTTP chỉ được phép cho localhost hoặc 127.0.0.1.',
+    'Dành cho mọi dịch vụ hoạt động như API trò chuyện của OpenAI. Hãy nhập URL gốc của dịch vụ, thường kết thúc bằng /v1. http:// thông thường chỉ hoạt động với localhost.',
+  // Presets, thinking and Test connection (docs/spec/ai.md, Settings).
+  help_deepseek:
+    'Yêu cầu được gửi thẳng đến api.deepseek.com. Hãy tạo khóa tại platform.deepseek.com. deepseek-flash đọc được hình ảnh nên có thể xem các trang đã hiển thị; deepseek-v4-pro chỉ đọc văn bản.',
+  help_openrouter:
+    'Yêu cầu được gửi thẳng đến openrouter.ai, nơi chuyển tiếp chúng đến mô hình bạn chọn. Hãy tạo khóa tại openrouter.ai; Kiểm tra kết nối sẽ liệt kê các ID mô hình của nhà cung cấp.',
+  thinking: 'Để mô hình suy nghĩ trước khi trả lời',
+  thinkingNote:
+    'Chậm hơn, và các tác vụ dài có thể dừng trước khi hoàn tất. Với phần lớn công việc, hãy để tắt.',
+  modelReadsPictures: 'đọc được hình ảnh',
+  modelTextOnly: 'chỉ văn bản',
+  testConnection: 'Kiểm tra kết nối',
+  testing: 'Đang kiểm tra kết nối…',
+  testOk: 'Đã kết nối. Khóa hoạt động và mô hình “{model}” khả dụng.',
+  testPictures: 'Mô hình đọc được hình ảnh nên có thể xem các trang đã hiển thị.',
+  testNoPictures: 'Mô hình không đọc được hình ảnh nên không thể xem các trang đã hiển thị.',
+  testModelMissing:
+    'Đã kết nối và khóa hoạt động, nhưng nhà cung cấp này không liệt kê mô hình “{model}”. Hãy chọn một trong các ID mô hình của nhà cung cấp.',
+  // What went wrong with a provider request (docs/spec/ai.md, Provider problems).
+  problem_key:
+    'Nhà cung cấp đã từ chối khóa API. Hãy kiểm tra xem bạn đã sao chép toàn bộ khóa chưa và khóa còn hiệu lực không.',
+  problem_rateLimit:
+    'Đã đạt giới hạn tốc độ hoặc hạn mức của nhà cung cấp. Hãy đợi một lát, hoặc kiểm tra gói và số dư của bạn với nhà cung cấp.',
+  problem_notFound:
+    'Không tìm thấy gì ở địa chỉ này. Hãy kiểm tra URL gốc: thường kết thúc bằng /v1, không có /chat/completions.',
+  problem_model:
+    'Nhà cung cấp không nhận ra ID mô hình này. Hãy kiểm tra ID mô hình trong Cài đặt AI.',
+  problem_tooLarge:
+    'Yêu cầu quá lớn so với mô hình. Hãy bắt đầu cuộc trò chuyện mới, hoặc đính kèm ít tệp hơn hay tệp nhỏ hơn.',
+  problem_badRequest:
+    'Nhà cung cấp đã từ chối yêu cầu. Hãy kiểm tra ID mô hình trong Cài đặt AI; một số mô hình không nhận hình ảnh hoặc công cụ.',
+  problem_server: 'Nhà cung cấp gặp sự cố ở phía họ. Hãy thử lại sau ít phút.',
+  problem_unreachable:
+    'Không thể kết nối đến nhà cung cấp. Hãy kiểm tra kết nối và địa chỉ. Một số dịch vụ không chấp nhận yêu cầu từ trang web.',
+  problem_unreachableDesktop:
+    'Không thể kết nối đến nhà cung cấp. Hãy kiểm tra kết nối và địa chỉ trong Cài đặt AI.',
+  problem_connectionLost:
+    'Kết nối đến nhà cung cấp bị mất trước khi câu trả lời hoàn tất. Hãy thử lại.',
+  problem_invalidResponse:
+    'Nhà cung cấp đã gửi một câu trả lời mà GladOffice không đọc được. Hãy thử lại; nếu vẫn xảy ra, hãy thử mô hình khác.',
 } satisfies AiPanelStrings

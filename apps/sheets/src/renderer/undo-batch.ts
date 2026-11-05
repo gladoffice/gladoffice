@@ -18,7 +18,7 @@ import { preserveStyleReplay } from './style-replay-undo'
 export function beginUndoBatch(
   runtime: UniverRuntime,
   options: { userAction?: boolean } = {},
-): { settle(): void } {
+): { settle(): void; pushed(): boolean } {
   const batchUnitId = runtime.univerAPI.getActiveWorkbook()?.getId()
   const service = batchUnitId ? runtime.univer.__getInjector().get(IUndoRedoService) : null
   const previous = service?.pitchTopUndoElement()
@@ -32,7 +32,7 @@ export function beginUndoBatch(
     // run's undo item, and one Undo reverts both. The AI paths keep failing
     // loudly.
     if (!options.userAction) throw error
-    return { settle() {} }
+    return { settle() {}, pushed: () => false }
   }
   let entry: ReturnType<IUndoRedoService['pitchTopUndoElement']> = null
   let undoCount = 0
@@ -61,6 +61,10 @@ export function beginUndoBatch(
   }
   let settled = false
   return {
+    /** Whether the batch's own undo item is the newest in the history. */
+    pushed() {
+      return !!entry && service?.pitchTopUndoElement() === entry
+    },
     settle() {
       if (settled) return
       settled = true

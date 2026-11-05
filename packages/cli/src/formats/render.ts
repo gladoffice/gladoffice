@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { mkdirSync } from 'node:fs'
-import { basename, extname, isAbsolute, join, resolve } from 'node:path'
-import { assertAllowed, readInput, writeChecked, type PathContext } from '../fs'
+import { basename, extname, join } from 'node:path'
+import { absolutePath, assertAllowed, readInput, writeChecked, type PathContext } from '../fs'
 import { CliError, EXIT } from '../result'
 import { rasterizePdf } from './slide-spec'
 
@@ -40,7 +40,7 @@ export function outputDirectory(spec: string | undefined, ctx: PathContext): str
     throw new CliError(EXIT.usage, 'missing --out <directory>', undefined, {
       reason: 'missing_argument',
     })
-  const dir = isAbsolute(spec) ? spec : resolve(ctx.cwd, spec)
+  const dir = absolutePath(spec, ctx)
   return assertAllowed(dir, ctx.env, 'write')
 }
 

@@ -244,6 +244,80 @@ interface AggregateRangeOptions {
    * read from the per-batch row properties so never-loaded windows count too.
    */
   skipFileHiddenRows?: boolean
+  /**
+   * Count only the rows whose cell in `column` (zero-based) equals `equals`, text
+   * compared case-insensitively as SUMIF does; the range must be one column.
+   */
+  where?: { column: number; equals: CellScalar }
+  /** Give up with an error after this long (default 20 s); the reads yield between batches. */
+  timeLimitMs?: number
+}
+
+const DEFAULT_TIME_LIMIT_MS = 20_000
+const sameCriterion = (value: CellScalar, wanted: CellScalar): boolean =>
+  typeof value === 'string' && typeof wanted === 'string'
+    ? value.trim().toLowerCase() === wanted.trim().toLowerCase()
+    : value === wanted || (value === null && wanted === '') || (value === '' && wanted === null)
+
+/**
+ * Where the cells go: straight into the aggregator, or, with a criteria column, into
+ * per-row maps that are matched and aggregated at the end.
+ */
+function createSink(bounds: RangeBounds, where: AggregateRangeOptions['where']) {
+  const aggregator = createRangeAggregator()
+  const values = new Map<number, CellScalar>()
+  const keys = new Map<number, CellScalar>()
+  let counted = 0
+  return {
+    /** The block to read: the range, widened to the criteria column. */
+    readBounds: where
+      ? {
+          ...bounds,
+          startColumn: Math.min(bounds.startColumn, where.column),
+          endColumn: Math.max(bounds.endColumn, where.column),
+        }
+      : bounds,
+    cell(row: number, column: number, value: CellScalar) {
+      if (row < bounds.startRow || row > bounds.endRow) return
+      if (!where) {
+        if (column < bounds.startColumn || column > bounds.endColumn) return
+        aggregator.add(value)
+        counted += 1
+        return
+      }
+      if (column === bounds.startColumn) values.set(row, value)
+      if (column === where.column) keys.set(row, value)
+    },
+    /** A constant over a fill segment's cells, less the cells edits override. */
+    fill(
+      rows: { startRow: number; endRow: number },
+      segment: FillSegment,
+      repetitions: number,
+      skip: (row: number, column: number) => boolean,
+    ) {
+      if (!where) {
+        aggregator.addRepeated(segment.value, repetitions)
+        counted += repetitions
+        return
+      }
+      for (const column of new Set([bounds.startColumn, where.column])) {
+        if (column < segment.startColumn || column > segment.endColumn) continue
+        for (let row = rows.startRow; row <= rows.endRow; row += 1)
+          if (!skip(row, column)) this.cell(row, column, segment.value)
+      }
+    },
+    finish(clamped: RangeBounds, hiddenRows: ReadonlySet<number>): RangeAggregate {
+      if (!where) {
+        const hiddenCells = hiddenRows.size * (clamped.endColumn - clamped.startColumn + 1)
+        aggregator.addEmpty(rangeCellCount(clamped) - hiddenCells - counted)
+        return aggregator.finish(50)
+      }
+      for (let row = bounds.startRow; row <= Math.min(bounds.endRow, clamped.endRow); row += 1)
+        if (!hiddenRows.has(row) && sameCriterion(keys.get(row) ?? null, where.equals))
+          aggregator.add(values.get(row) ?? null)
+      return aggregator.finish(50)
+    },
+  }
 }
 
 export async function aggregateWorkbookRange(
@@ -252,7 +326,10 @@ export async function aggregateWorkbookRange(
   bounds: RangeBounds,
   options: AggregateRangeOptions = {},
 ): Promise<{ ok: true; aggregate: RangeAggregate } | { ok: false; error: string }> {
-  const aggregator = createRangeAggregator()
+  if (options.where && bounds.startColumn !== bounds.endColumn)
+    return { ok: false, error: 'With where, aggregate one column at a time.' }
+  const sink = createSink(bounds, options.where)
+  const readBounds = sink.readBounds
   const state = ctx.lazyWorkbookRef.current
   const workbook = ctx.univerRef.current?.univerAPI.getActiveWorkbook()
   const activeSheetId = workbook?.getActiveSheet()?.getSheetId()
@@ -271,14 +348,13 @@ export async function aggregateWorkbookRange(
       }
     }
     const worksheet = workbook?.getSheetBySheetId(sheet.id)
-    let counted = 0
     for (const [address, cell] of Object.entries(sheet.cells)) {
       const position = parseAddress(address)
       if (
-        position.row < bounds.startRow ||
-        position.row > bounds.endRow ||
-        position.column < bounds.startColumn ||
-        position.column > bounds.endColumn
+        position.row < readBounds.startRow ||
+        position.row > readBounds.endRow ||
+        position.column < readBounds.startColumn ||
+        position.column > readBounds.endColumn
       ) {
         continue
       }
@@ -292,11 +368,9 @@ export async function aggregateWorkbookRange(
           /* fail-open: count the cell as empty */
         }
       }
-      aggregator.add(value)
-      counted += 1
+      sink.cell(position.row, position.column, value)
     }
-    aggregator.addEmpty(rangeCellCount(bounds) - counted)
-    return { ok: true, aggregate: aggregator.finish(50) }
+    return { ok: true, aggregate: sink.finish(bounds, new Set()) }
   }
   const sheetId = sheetIdArg ?? activeSheetId
   if (!sheetId) return { ok: false, error: 'No workbook is open.' }
@@ -333,10 +407,10 @@ export async function aggregateWorkbookRange(
     extentColumns = Math.max(extentColumns, fill.endColumn + 1)
   }
   const clamped = {
-    startRow: bounds.startRow,
-    endRow: Math.min(bounds.endRow, extentRows - 1),
-    startColumn: bounds.startColumn,
-    endColumn: Math.min(bounds.endColumn, extentColumns - 1),
+    startRow: readBounds.startRow,
+    endRow: Math.min(readBounds.endRow, extentRows - 1),
+    startColumn: readBounds.startColumn,
+    endColumn: Math.min(readBounds.endColumn, extentColumns - 1),
   }
   if (clamped.startRow > clamped.endRow || clamped.startColumn > clamped.endColumn) {
     return {
@@ -369,7 +443,8 @@ export async function aggregateWorkbookRange(
     })
   }
 
-  let counted = 0
+  const timeLimit = options.timeLimitMs ?? DEFAULT_TIME_LIMIT_MS
+  const started = Date.now()
   const fileEndRow = Math.min(clamped.endRow, sheetMeta.rowCount - 1)
   const fileEndColumn = Math.min(clamped.endColumn, sheetMeta.columnCount - 1)
   const hiddenRows = new Set<number>()
@@ -377,6 +452,15 @@ export async function aggregateWorkbookRange(
     const width = fileEndColumn - clamped.startColumn + 1
     const batchRows = Math.max(1, Math.floor(18_000 / width))
     for (let startRow = clamped.startRow; startRow <= fileEndRow; startRow += batchRows) {
+      // Let the page paint and respond between batches; give up past the limit.
+      if (startRow > clamped.startRow) {
+        await new Promise((resolve) => setTimeout(resolve, 0))
+        if (Date.now() - started >= timeLimit)
+          return {
+            ok: false,
+            error: `aggregate_range stopped after ${Math.round(timeLimit / 1000)} s without an answer: the range is too large to read in time. Aggregate a smaller block of rows at a time.`,
+          }
+      }
       const endRow = Math.min(startRow + batchRows - 1, fileEndRow)
       const batchBounds = {
         startRow,
@@ -428,8 +512,7 @@ export async function aggregateWorkbookRange(
         ) {
           continue
         }
-        aggregator.add(cell.value)
-        counted += 1
+        sink.cell(cell.row, cell.column, cell.value)
       }
     }
   }
@@ -440,6 +523,8 @@ export async function aggregateWorkbookRange(
     const segment = fillSegmentAt(fillBands, entry.row, entry.column)
     if (segment) fillOverrideCounts.set(segment, (fillOverrideCounts.get(segment) ?? 0) + 1)
   }
+  const overridden = (row: number, column: number) =>
+    hiddenRows.has(row) || journalValues.has(`${row}:${column}`)
   for (const band of fillBands) {
     let rowCount = band.endRow - band.startRow + 1
     for (const row of hiddenRows) if (row >= band.startRow && row <= band.endRow) rowCount -= 1
@@ -447,16 +532,12 @@ export async function aggregateWorkbookRange(
       const repetitions =
         rowCount * (segment.endColumn - segment.startColumn + 1) -
         (fillOverrideCounts.get(segment) ?? 0)
-      aggregator.addRepeated(segment.value, repetitions)
-      counted += repetitions
+      sink.fill(band, segment, repetitions, overridden)
     }
   }
-  for (const { row, value } of journalValues.values()) {
+  for (const { row, column, value } of journalValues.values()) {
     if (hiddenRows.has(row)) continue
-    aggregator.add(value)
-    counted += 1
+    sink.cell(row, column, value)
   }
-  const hiddenCells = hiddenRows.size * (clamped.endColumn - clamped.startColumn + 1)
-  aggregator.addEmpty(rangeCellCount(clamped) - hiddenCells - counted)
-  return { ok: true, aggregate: aggregator.finish(50) }
+  return { ok: true, aggregate: sink.finish(clamped, hiddenRows) }
 }

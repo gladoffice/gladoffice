@@ -107,7 +107,9 @@ describe('tool result images', () => {
     expect(tool.role === 'tool' && tool.results[0]!.output).toMatch(/1 image\(s\) left out/)
   })
 
-  it('the conversation keeps only the newest images', async () => {
+  it('the conversation keeps the 2 newest tool pictures', async () => {
+    // a render loop resends a few pictures, not megabytes (docs/spec/agent-rpc.md, History)
+    expect(MAX_HISTORY_IMAGES).toBe(2)
     const turns = MAX_HISTORY_IMAGES + 2
     const transport = recordingTransport(renderTurns(turns))
     let n = 0
@@ -135,9 +137,9 @@ describe('tool result images', () => {
   })
 
   it('real-size render pictures do not fill the compaction budget', async () => {
-    // three 400 KB pictures: over the default 256 KB budget by base64 length, but each
+    // two 400 KB pictures: over the default 256 KB budget by base64 length, but each
     // counts for its token cost, so none is squashed out of the run
-    const turns = 3
+    const turns = MAX_HISTORY_IMAGES
     const transport = recordingTransport(renderTurns(turns))
     let n = 0
     const loop = new AgentLoop({
@@ -148,7 +150,7 @@ describe('tool result images', () => {
         images: [png(String.fromCharCode(65 + n++), 400 * 1024)],
       })),
     })
-    loop.run('look three times')
+    loop.run('look twice')
     await flush()
     const tools = loop.messages.filter((m) => m.role === 'tool')
     expect(tools).toHaveLength(turns)

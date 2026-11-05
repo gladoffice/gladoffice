@@ -5,7 +5,7 @@ export default {
   settingsSummary: 'Poskytovatel AI a nastavení místního klíče',
   byokTitle: 'Použijte vlastní klíč',
   byokNote:
-    'GladOffice nemá žádný server AI, účet ani kredity. Vybraného poskytovatele kontaktuje jen kliknutí na Odeslat, což může znamenat poplatky za jeho API.',
+    'GladOffice nemá žádný server AI, účet ani kredity. Vybraného poskytovatele kontaktují jen tlačítka Odeslat a Otestovat připojení. Poskytovatel si může za používání účtovat poplatky.',
   provider: 'Poskytovatel',
   customProvider: 'Vlastní (kompatibilní s OpenAI)',
   customBaseUrl: 'Základní URL vlastního API',
@@ -20,8 +20,10 @@ export default {
   askTitle: 'Zeptat se AI',
   storageUnavailable:
     'Úložiště prohlížeče není k dispozici. Klíče lze tam, kde je to povoleno, stále používat v paměti.',
-  savedRemembered: 'Uloženo v tomto prohlížeči. Neproběhl žádný síťový požadavek.',
-  savedSession: 'Připraveno pro tuto relaci. Neproběhl žádný síťový požadavek.',
+  savedRemembered:
+    'Uloženo v tomto prohlížeči. Nic se neodešle, dokud nestisknete Odeslat nebo Otestovat připojení.',
+  savedSession:
+    'Připraveno. Klíč zůstane zachován, dokud se tato stránka nezavře nebo nenačte znovu. Nic se neodešle, dokud nestisknete Odeslat nebo Otestovat připojení.',
   sessionNotStored:
     'Připraveno pro tuto relaci. Nový klíč nebyl uložen, ale dříve uložený klíč může zůstat v úložišti prohlížeče a po obnovení se vrátit. Chcete-li ho odstranit, vymažte data tohoto webu v nastavení prohlížeče.',
   saveFailed: 'Nastavení se nepodařilo uložit.',
@@ -31,18 +33,18 @@ export default {
   forgetFailed:
     'Úložiště prohlížeče se nepodařilo vymazat. Vymažte data tohoto webu v nastavení prohlížeče.',
   help_anthropic:
-    'Přímé požadavky obsahují hlavičku direct-browser-access, kterou Anthropic vyžaduje. Váš klíč a vybraný text jdou jen na api.anthropic.com.',
+    'Požadavky jdou přímo na api.anthropic.com. Váš klíč a text, který odešlete, jdou jen tam.',
   help_openai:
-    'Přímé požadavky jdou na api.openai.com. OpenAI doporučuje uchovávat klíče na serveru; vlastní klíč v prohlížeči je viditelný pro skripty a rozšíření. Podpora CORS se může lišit podle koncového bodu nebo účtu.',
+    'Požadavky jdou přímo na api.openai.com. Klíč zůstává v tomto prohlížeči, kde by ho mohly přečíst jiné skripty a rozšíření na tomto webu, proto použijte klíč, který lze zrušit.',
   help_gemini:
-    'Přímé požadavky jdou na generativelanguage.googleapis.com, s klíčem v hlavičce, nikdy v URL. Google doporučuje uchovávat produkční klíče na serveru.',
+    'Požadavky jdou přímo na generativelanguage.googleapis.com. Klíč putuje v hlavičce, nikdy v adrese.',
   help_custom:
-    'Používejte koncový bod, kterému důvěřujete. Musí podporovat POST /chat/completions a předběžné požadavky OPTIONS povolující váš původ, Content-Type a Authorization. GladOffice nemůže obejít CORS. HTTP je povoleno jen pro localhost nebo 127.0.0.1 a podléhá oprávněním prohlížeče pro místní síť.',
+    'Pro jakoukoli službu, která funguje jako chatové API od OpenAI. Zadejte její základní URL, která obvykle končí na /v1. Služba musí přijímat požadavky z webových stránek; Otestovat připojení vám řekne, jestli je nepřijímá. Prosté http:// funguje jen pro localhost.',
   error_provider: 'Vyberte podporovaného poskytovatele AI.',
   error_key: 'Zadejte svůj vlastní klíč API.',
   error_model: 'Zadejte ID modelu od svého poskytovatele.',
   error_modelSpaces: 'ID modelu nesmí obsahovat mezery.',
-  error_baseUrl: 'Zadejte úplnou základní URL vlastního API.',
+  error_baseUrl: 'Zadejte úplnou základní URL služby, například https://api.example.com/v1.',
   error_ipv6:
     'Pro místní koncové body HTTP použijte http://localhost nebo http://127.0.0.1. HTTP přes IPv6 blokují bezpečnostní zásady prohlížeče.',
   error_https: 'Vlastní koncové body musí používat HTTPS (nebo HTTP na localhost).',
@@ -69,7 +71,8 @@ export default {
     'Nezaškrtnuto: jen v paměti, smaže se při zavření GladOffice nebo obnovení tohoto okna. Zaškrtnuto: uložen v systémové klíčence (Keychain v macOS, Správce pověření ve Windows, Secret Service v Linuxu), dokud ho nezapomenete. Nikdy nepoužívejte sdílený klíč.',
   storageUnavailableDesktop:
     'Systémová klíčenka není k dispozici. Klíče lze stále používat v paměti.',
-  savedRememberedDesktop: 'Uloženo v systémové klíčence. Neproběhl žádný síťový požadavek.',
+  savedRememberedDesktop:
+    'Uloženo v systémové klíčence. Nic se neodešle, dokud nestisknete Odeslat nebo Otestovat připojení.',
   sessionNotStoredDesktop:
     'Připraveno pro tuto relaci. Nový klíč nebyl uložen, ale dříve uložený klíč může zůstat v systémové klíčence a po restartu se vrátit. Chcete-li ho odstranit, smažte položku GladOffice v aplikaci pro správu klíčenky.',
   forgetPartialDesktop:
@@ -77,7 +80,7 @@ export default {
   forgetFailedDesktop:
     'Systémovou klíčenku se nepodařilo vymazat. Smažte položku GladOffice v aplikaci pro správu klíčenky.',
   help_customDesktop:
-    'Používejte koncový bod, kterému důvěřujete. Musí podporovat POST /chat/completions. Desktopová aplikace posílá požadavky sama, takže CORS se neuplatňuje. HTTP je povoleno jen pro localhost nebo 127.0.0.1.',
+    'Pro jakoukoli službu, která funguje jako chatové API od OpenAI. Zadejte její základní URL, která obvykle končí na /v1. Prosté http:// funguje jen pro localhost.',
   instructionsNoteApp:
     'Trvalé pokyny, které AI dodržuje v jednom editoru, například formáty čísel nebo pravidla značky. Ukládají se v GladOffice v tomto zařízení a odesílají se s každým požadavkem z tohoto editoru.',
   instructionsSavedApp: 'Uloženo v tomto zařízení.',
@@ -87,7 +90,7 @@ export default {
   storageUnavailableMobile:
     'Zabezpečené úložiště v tomto zařízení není k dispozici. Klíče lze stále používat v paměti.',
   savedRememberedMobile:
-    'Uloženo v zabezpečeném úložišti tohoto zařízení. Neproběhl žádný síťový požadavek.',
+    'Uloženo v zabezpečeném úložišti tohoto zařízení. Nic se neodešle, dokud nestisknete Odeslat nebo Otestovat připojení.',
   sessionNotStoredMobile:
     'Připraveno pro tuto relaci. Nový klíč nebyl uložen, ale dříve uložený klíč může zůstat v tomto zařízení a po restartu se vrátit. Chcete-li ho odstranit, vymažte úložiště aplikace GladOffice v nastavení zařízení.',
   forgetPartialMobile:
@@ -95,5 +98,43 @@ export default {
   forgetFailedMobile:
     'Zabezpečené úložiště v tomto zařízení se nepodařilo vymazat. Vymažte úložiště aplikace GladOffice v nastavení zařízení.',
   help_customMobile:
-    'Používejte koncový bod, kterému důvěřujete. Musí podporovat POST /chat/completions. Aplikace posílá požadavky sama, takže CORS se neuplatňuje. HTTP je povoleno jen pro localhost nebo 127.0.0.1.',
+    'Pro jakoukoli službu, která funguje jako chatové API od OpenAI. Zadejte její základní URL, která obvykle končí na /v1. Prosté http:// funguje jen pro localhost.',
+  // Presets, thinking and Test connection (docs/spec/ai.md, Settings).
+  help_deepseek:
+    'Požadavky jdou přímo na api.deepseek.com. Klíč vytvoříte na platform.deepseek.com. deepseek-flash umí číst obrázky, takže se dokáže podívat na vykreslené stránky; deepseek-v4-pro čte jen text.',
+  help_openrouter:
+    'Požadavky jdou přímo na openrouter.ai, který je předá modelu, který si vyberete. Klíč vytvoříte na openrouter.ai; Otestovat připojení vypíše jeho ID modelů.',
+  thinking: 'Nechat model před odpovědí přemýšlet',
+  thinkingNote:
+    'Je to pomalejší a dlouhé úlohy se mohou zastavit dřív, než skončí. Pro většinu práce nechte vypnuté.',
+  modelReadsPictures: 'čte obrázky',
+  modelTextOnly: 'jen text',
+  testConnection: 'Otestovat připojení',
+  testing: 'Připojení se testuje…',
+  testOk: 'Připojeno. Klíč funguje a model “{model}” je k dispozici.',
+  testPictures: 'Umí číst obrázky, takže se dokáže podívat na vykreslené stránky.',
+  testNoPictures: 'Neumí číst obrázky, takže se nedokáže podívat na vykreslené stránky.',
+  testModelMissing:
+    'Připojeno a klíč funguje, ale tento poskytovatel model “{model}” nenabízí. Vyberte jedno z jeho ID modelů.',
+  // What went wrong with a provider request (docs/spec/ai.md, Provider problems).
+  problem_key:
+    'Poskytovatel odmítl klíč API. Zkontrolujte, že jste zkopírovali celý klíč a že je stále aktivní.',
+  problem_rateLimit:
+    'Byl dosažen limit četnosti požadavků nebo kvóta poskytovatele. Chvíli počkejte, nebo si u poskytovatele zkontrolujte tarif a zůstatek.',
+  problem_notFound:
+    'Na této adrese se nic nenašlo. Zkontrolujte základní URL: obvykle končí na /v1, bez /chat/completions.',
+  problem_model: 'Poskytovatel toto ID modelu nezná. Zkontrolujte ID modelu v nastavení AI.',
+  problem_tooLarge:
+    'Požadavek byl pro model příliš velký. Začněte novou konverzaci nebo přiložte méně nebo menší soubory.',
+  problem_badRequest:
+    'Poskytovatel požadavek odmítl. Zkontrolujte ID modelu v nastavení AI; některé modely nepřijímají obrázky ani nástroje.',
+  problem_server: 'Poskytovatel měl problém na své straně. Zkuste to za chvíli znovu.',
+  problem_unreachable:
+    'Poskytovatele se nepodařilo kontaktovat. Zkontrolujte připojení a adresu. Některé služby nepřijímají požadavky z webových stránek.',
+  problem_unreachableDesktop:
+    'Poskytovatele se nepodařilo kontaktovat. Zkontrolujte připojení a adresu v nastavení AI.',
+  problem_connectionLost:
+    'Spojení s poskytovatelem se přerušilo dřív, než odpověď skončila. Zkuste to znovu.',
+  problem_invalidResponse:
+    'Poskytovatel poslal odpověď, kterou GladOffice nedokázal přečíst. Zkuste to znovu; pokud se to opakuje, zkuste jiný model.',
 } satisfies AiPanelStrings

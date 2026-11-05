@@ -26,3 +26,20 @@ describe('boolean flags reject =values', () => {
     expect(b.flags.out).toBe('x.docx')
   })
 })
+
+describe('a boolean flag given a value on the command line', () => {
+  it('answers a JSON usage error, not a stack trace', async () => {
+    const { run } = await import('./helpers')
+    const r = await run(['docs', 'read', 'a.docx', '--full=true', '--json'])
+    expect(r.code).toBe(1)
+    expect(r.json()).toMatchObject({
+      status: 'error',
+      command: 'docs',
+      error: 'invalid_argument',
+      message: '--full is a boolean flag; use --full, not --full=<value>',
+    })
+    const human = await run(['docs', 'read', 'a.docx', '--full=true'])
+    expect(human.code).toBe(1)
+    expect(human.stderr).toContain('--full is a boolean flag')
+  })
+})

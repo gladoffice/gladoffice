@@ -647,7 +647,9 @@ html.gladoffice-popover-open .ribbon-tabs {
    opens the whole group below it (Excel's narrow-window behaviour). */
 /* A narrow window first drops the labels under large buttons;
    they stay the buttons' accessible names and appear in the tooltip. */
-.ribbon.compact .ribbon-tool.large > span:not(.tool-icon-row) {
+/* The AI buttons keep their names until nothing else is left to fold. */
+.ribbon.compact .ribbon-tool.large:not(.ai-entry) > span:not(.tool-icon-row),
+.ribbon.compact-ai .ribbon-tool.ai-entry > span:not(.tool-icon-row) {
   position: absolute;
   width: 1px;
   height: 1px;

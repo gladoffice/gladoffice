@@ -54,11 +54,11 @@ describe('create --audit', () => {
     expect(r.json().message).toContain('--type pptx')
   })
 
-  it('MCP image blocks pick up detail.previews, not just detail.files', () => {
+  it('MCP image blocks pick up detail.previews, not just detail.files', async () => {
     const dir = tempDir()
     const png = join(dir, 'preview.png')
     writeFileSync(png, Buffer.from([0x89, 0x50, 0x4e, 0x47]))
-    const { images, omitted } = imageBlocks({
+    const { images, omitted } = await imageBlocks({
       status: 'ok',
       command: 'create',
       summary: 'created deck',

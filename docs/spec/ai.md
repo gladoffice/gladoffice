@@ -31,16 +31,47 @@ Inputs are still validated against the full schema when they run.
 
 ## In-app agent (BYOK)
 
-- **Settings.** Users pick a provider (Anthropic, OpenAI, Gemini, or a custom
-  OpenAI-compatible endpoint), a model and a key, all in `packages/ai-web`.
+- **Settings.** Users pick a provider (Anthropic, OpenAI, Google Gemini, DeepSeek,
+  OpenRouter, or a custom OpenAI-compatible endpoint), a model and a key, all in
+  `packages/ai-web`.
+  - DeepSeek and OpenRouter are presets of the custom endpoint: picking one fills its
+    base URL (`https://api.deepseek.com`, `https://openrouter.ai/api/v1`) and is stored
+    as `provider: 'custom'` with that URL; a saved configuration with that URL shows the
+    preset again. The model field suggests the preset's model ids (DeepSeek:
+    `deepseek-flash`, which reads pictures, and `deepseek-v4-pro`, text only, as its
+    `/models` lists them); Test connection adds the ids the provider lists
+    (`presets fill the base URL and suggest model ids`).
+  - Provider names show as brands ("OpenAI", "Google Gemini"), never derived from ids.
+    Changing the provider keeps the key the user typed and clears only the model
+    (`changing the provider keeps the key`).
+  - A custom base URL loses a pasted `/chat/completions` (and trailing slashes)
+    (`a pasted chat/completions suffix is stripped`).
+  - **Thinking** (custom endpoints on `api.deepseek.com` only; `thinking` in the
+    configuration): off unless the user ticks it, because DeepSeek's thinking spends the
+    output limit before the answer and makes long tool runs slow or cut off. Off sends
+    `thinking: {type: "disabled"}`, on sends `{type: "enabled"}` and echoes the turn's
+    `reasoning_content` back on its assistant messages within the run, as DeepSeek
+    requires with tools. Other endpoints get no thinking field; the model's default
+    applies (`DeepSeek thinking is off unless the configuration turns it on`).
+  - **Test connection** (a button in the settings dialog; the dialog's only request, sent
+    only on that click): one cheap request with the form's values, not saved: `GET
+    /models/<model>` for Anthropic, OpenAI and Gemini, `GET <base>/models` for custom
+    endpoints (a custom endpoint without `/models` gets one completion of at most 16
+    tokens instead). It answers in plain words: connected and the model is available
+    (and whether it reads pictures, when the provider says), connected but the model is
+    not listed, or one of the provider problems below (`Test connection reports key,
+    address and model problems in plain words`). Provider response text is never shown.
+  - Help texts avoid protocol jargon; the saved line says that nothing is sent until
+    Send or Test connection.
   - The key stays in memory unless the user ticks "remember". In that case it is stored
     unencrypted in IndexedDB, and the UI says so; in the desktop app it goes to the
     system keychain instead ([Desktop](#desktop)), in the mobile app to the device's
     secure storage ([mobile.md](mobile.md#in-app-ai)).
   - Until a provider is configured, no AI control is visible anywhere.
-  - The settings dialog (`panel.ts`) holds only the provider, model, key, Remember and
-    Forget, and, once a provider is configured, the Instructions (below). It has no chat and never sends a request; conversations run in
-    the agent panel.
+  - The settings dialog (`panel.ts`) holds only the provider, model, key, Thinking,
+    Remember, Forget and Test connection, and, once a provider is configured, the
+    Instructions (below). It has no chat and sends a request only when Test connection is
+    clicked; conversations run in the agent panel.
   - Its status messages are in the panel's language: a known configuration problem
     names the problem, any other failure says the settings could not be saved, never
     with host exception text. Test: `an unexpected settings failure is shown in the
@@ -170,6 +201,29 @@ output limit goes back to the model to split`). It is never a provider error.
     model's output limit before it was finished." (`outputLimit`) and Continue; a run
     that ran out of turns keeps "The answer stopped before it was finished."
     (`the dock says when an answer hit the output limit`).
+- **Provider problems** (`ProviderError.problem`, `packages/ai-web/src/provider-problems.ts`;
+  `kind` stays the coarse `unauthorized`, `rate-limit`, `network` or `endpoint`): `key`
+  (HTTP 401 or 403), `rate-limit` (429), `not-found` (404 on a custom endpoint: the base
+  URL is wrong), `model` (a 400, 404 or 422 whose body talks about the model, or a 404
+  from a fixed provider), `too-large` (413, or a 400 about the context length or request
+  size), `bad-request` (any other 4xx), `server` (5xx: try again), `unreachable` (no
+  answer at all), `connection-lost` (the stream broke off) and `invalid-response`. The
+  body of a failed response is read (at most 8 KB) only to classify it; its text is
+  never shown or passed on. Each problem has one fixed English message (the transport's
+  error) and one localized text (`providerProblemText`, the settings dictionaries'
+  `problem_*` keys) that the dock and Test connection show
+  (`provider failures are classified by status and body`).
+- **Stream progress.** While an answer shows no text yet, the stream reports what it is
+  doing, once per change: `thinking` (Anthropic thinking blocks, Gemini thought parts,
+  DeepSeek `reasoning_content`) or `tool-input` with the tool's name. The transport
+  passes them on as `AgentStreamCallbacks.onPhase` (`a long answer without visible text
+reports thinking and the tool being written`).
+- **Run budget.** A run that has made 25 tool calls, or called a render, check or audit
+  tool in 3 turns, since the user's last message, gets one line with each further
+  request, appended to the newest tool output of the request (the history itself is not
+  changed): finish now, say what was done and what is left, and ask the user whether to
+  continue. Continue or any new message starts the count again; the loop's turn limit
+  stays the hard bound (`a long run is asked to finish and ask the user`).
 - **Images in tool results** ([agent-rpc.md](agent-rpc.md#images-in-tool-results)):
   each provider gets a tool's pictures as close to the result as it allows.
   - Anthropic: the `tool_result` content becomes a text block and `image` blocks
@@ -208,6 +262,11 @@ output limit goes back to the model to split`). It is never a provider error.
 choice`).
   - The request leaves room for the model's reasoning: `maxTokens` 4,096 plus 64 per
     question; a reasoning model spends hundreds of tokens before the call.
+  - A decision never thinks (DeepSeek gets `thinking: {type: "disabled"}` even when the
+    configuration turns Thinking on) and gives up after 20 seconds with a
+    `ProviderError`: decisions run inside an editor tool call, which the dock waits 30
+    seconds for, and every caller falls back to its rules on an error, so a slow model
+    never ends the run (`a decision never thinks and gives up after its own deadline`).
 - **Network.** The only outgoing requests are the user's provider, after Send. The CLI
   calls no AI or decision service. Tests use a mocked provider;
   real CORS against each provider is a manual release check.
@@ -517,7 +576,12 @@ also ships without Node as a standalone installer and inside the desktop app, an
   chunks, entry `dist/gladoffice.mjs` (engines load on first use;
   [agent-connector.md](agent-connector.md#startup)), and copies the runtime assets beside it (PDFium and the
   spreadsheet WASM, the skill, the design validator catalog, licenses and
-  `THIRD-PARTY-LICENSES.txt`). jsdom is the only runtime dependency. Spreadsheets run
+  `THIRD-PARTY-LICENSES.txt`). jsdom is the only runtime dependency. A CommonJS package
+  that a chunk loads with `import()` is bundled from its ES build (`pdf-lib`,
+  `@pdf-lib/fontkit`): split into a chunk of its own, a CommonJS module exports only
+  `default`, and the score export found no `PDFDocument`
+  (`loads no CommonJS-only chunk with import(), whose named exports would be missing`,
+  `renders a score PDF from the built dist`). Spreadsheets run
   on `packages/xlsx-wasm` in process (the browser's engine).
 - **Kept:**
   - `info`, `convert`, `create`, `merge`;
@@ -530,9 +594,9 @@ also ships without Node as a standalone installer and inside the desktop app, an
     (`refuses a browser page from another origin, so a website cannot fill the disk`,
     `still serves the MCP SDK client without a token`).
 - **Added:**
-  - `design read|apply|check|create` for `.glad`. Ops: `addElement`, `updateElement`,
-    `removeElement`, `setText`, `setRichText`, `setFill`, `move`, `resize`, `addPage`, `removePage`,
-    `fillFields`. `check` is `validateDocument` from
+  - `design read|apply|check|create` for `.glad`. 47 ops in 8 groups (`guide design`
+    lists them), among them `addElement`, `updateElement`, `removeElement`, `setText`,
+    `setRichText`, `setFill`, `move`, `resize`, `addPage`, `removePage` and `fillFields`. `check` is `validateDocument` from
     `packages/templates/scripts/validate-core.mjs`, the template validator CI runs.
     `create` takes a template (library id in a checkout, or a template file) or
     `--blank WxH`.
@@ -555,11 +619,28 @@ also ships without Node as a standalone installer and inside the desktop app, an
     document's kind is the file's own (`kind`), else the template's (a blank file
     written with a website template becomes a website), else what the file looks like
     (`resolveKind`).
+    `design write` and `design apply-template` check the file they wrote: with check
+    errors the result is `partial` (not `ok`), the summary says how many, and
+    `detail.check` lists the first ten; the summary counts slides for a deck and pages
+    otherwise (`design write reports partial, with the check errors, when the written
+    file does not validate`).
   - `music read|apply|check|create|render|harmonize|search|open` for `.gladmusic` and
     the music library, and `convert` between `.gladmusic`, MusicXML and MIDI; MCP
     `music_read`, `music_apply`, `music_check`, `create_music`, `music_render`,
     `music_harmonize`, `music_library_search`, `music_library_open` and
     `guide("music", <group>)` (music.md › Command line and MCP).
+  - **Fonts for a script.** When `design apply` refuses ops because a font cannot draw a
+    script ("cannot render Han text"), its suggestion names the GladOffice families that
+    draw it: the script's fallback first, then by the script's first catalogue tag
+    (Han: simplified Chinese first), ten at most with the total; `design check` gives
+    the same list as `detail.script_fonts`
+    (`a font that cannot draw Han text names the fonts that can`).
+  - **Libraries.** The template library and the music library ship in a checkout, not in
+    the npm package. Where one is missing the MCP server lists no tool that needs it
+    (`template_search`; `music_library_search`, `music_library_open`) and its
+    instructions say so once: the template tools take a template `.json` path, a new
+    song starts with `create_music`
+    (`hides the library tools and says so in the instructions`). No downloader yet.
   - **Decisions** (In-app agent, Decisions) by the rules only: `design write` gives a
     page without a role the rules' role, `design search` recommends no hit, and no
     command sends a request (`the CLI sends no decision request`).
@@ -577,8 +658,8 @@ also ships without Node as a standalone installer and inside the desktop app, an
   - The same ops as MCP tools (`design_*`, `text_*`) and `guide design|text`. The
     MCP `*_apply` tools list their ops by name; the model reads a group's fields with
     `guide` before its first op ([agent-editors.md](agent-editors.md#guides-and-the-token-budget)).
-    The tool list is about 46 KB (about 11k tokens; it was 114 KB with every op's
-    schema advertised).
+    The list of 44 tools (the live ones come after `live_connect`) is about 57 KB
+    (about 14k tokens; it was 114 KB with every op's schema advertised).
   - **The live app** ([browser-bridge.md](browser-bridge.md), CLI): `gladoffice live …`
     commands and the MCP `live_pages`, `live_connect` and `live_<tool>` tools work in
     the GladOffice tab the user has open (through the extension) or the desktop app
@@ -590,7 +671,9 @@ also ships without Node as a standalone installer and inside the desktop app, an
     messaging relay the browser starts, and `mcp install|uninstall|list` also handle
     its native host registration for Chrome, Chromium, Edge, Brave and Firefox.
 - **Removed:**
-  - Genspark cloud commands: `search`, `image`, `media`, `capabilities`.
+  - Genspark cloud commands: `search`, `image`, `media`, `capabilities`. No guide names
+    them on either surface; the deck design guide tells both to use the material and
+    pictures the agent has (`name only commands the CLI has (no capabilities, search or image)`).
   - `selection`, `open` and `install-cli`, which needed the desktop app.
   - Everything that printed through the app: PDF output (`convert --to pdf`,
     `create --type pdf`), `html→docx`, `render` of Office documents, `slides render`
@@ -599,6 +682,15 @@ also ships without Node as a standalone installer and inside the desktop app, an
 - The bundled skill (`skills/gladoffice`) teaches agents the workflow: read, apply ops,
   check, re-read; and, for a file open in the app, the live tools
   ([agent-connector.md](agent-connector.md#the-skill)).
+- **Strict inputs.** Every MCP tool's input schema says `additionalProperties: false`
+  (the command tools, the deck tools, `live_pages`, `live_connect` and the mirrored
+  `live_*` tools), and a call with a parameter the tool does not have runs nothing: it
+  answers `unknown_parameter` with the closest name (`did you mean`) and the tool's
+  parameters in `detail.parameters`, so a misspelt `dry_run` never edits a file in place
+  (`refuses an unknown parameter with did-you-mean and leaves the file alone`). The
+  command line already refuses an unknown option (`unknown_option`); a boolean flag
+  given a value (`--full=true`) is a usage error in the same JSON envelope, never a
+  stack trace (`answers a JSON usage error, not a stack trace`).
 - **Files open in the app.** A write to a file a running GladOffice tab has open is
   refused with `file_open_in_app` ([agent-connector.md](agent-connector.md#open-files)).
 - **Spreadsheet caches.** After `sheet apply`, evaluate formulas in the resulting
@@ -629,8 +721,18 @@ also ships without Node as a standalone installer and inside the desktop app, an
   (a row total `=SUM(B2:D2)`, absolute references outside the sorted rows) with their
   rows, shifted as Excel shifts them; a formula that refers to another row of the
   block, or to a row of another sheet, is refused. A formula the batch wrote that
-  evaluates to `#REF!` (a missing sheet or cell) is reported (`formula_errors`).
-  `create_xlsx` over MCP names the sheet of a 2-D array `Sheet1`. `convert --to csv`
+  evaluates to `#REF!` (a missing sheet or cell) is reported (`formula_errors`), and so
+  is one that evaluates to another error value (`#DIV/0!`, `#VALUE!`, `#N/A`…) with the
+  cell and the value (`warns when a written formula evaluates to #DIV/0!`). A formula no
+  spreadsheet parses (an unclosed `(` or quote, a `)` too many, nothing after `=`, a
+  trailing operator) is refused before anything is written, in ops (`op_rejected`),
+  `cells` and `create` tables (`invalid_argument`); everything else, including functions
+  the local engine does not know, goes to the engine
+  (`refuses an unparseable formula and writes nothing, in ops, cells and new workbooks`).
+  `create_xlsx` over MCP names the sheet of a 2-D array `Sheet1`. `create` refuses an
+  `--out` whose extension is not the type's (`.txt` for a docx), and `--ops` together
+  with `--spec`; over MCP two parameters that give one option (`markdown` and `html`)
+  are refused (`refuses two ways of giving the same content, and an output of another type`). `convert --to csv`
   writes the displayed text on purpose (editors.md, Export CSV).
 - **Slide pictures.** `addPicture`, `replacePicture` and `setImageFill`, which the
   app's agent cannot call (it inserts web pictures with its own tools), are in the CLI
@@ -643,6 +745,10 @@ also ships without Node as a standalone installer and inside the desktop app, an
 overlaps no other text`, `packages/pipelines/tests/layout-audit.test.ts`).
 - **Slide state in reads.** `slides read` gives a slide's `transition`, `advanceMs` and
   `hidden` when set, and with `full` its review `comments` (author, date, text).
+- **Deck start.** `deck_start` checks the outline (with its style sheet) in the session's
+  scratch folder before it writes anything: an outline with errors leaves an existing
+  deck's `outline.json` and `style.md` as they were and says nothing was written
+  (`walks the deck stages in order and refuses to skip one`).
 - **Rebuilt slides.** `slides replace` and `deck_replace` build the slide as a new part,
   so it gets a new id: the result gives it as `detail.id` (and the old one as
   `replaced_id`); the other slides keep theirs.
@@ -651,6 +757,16 @@ overlaps no other text`, `packages/pipelines/tests/layout-audit.test.ts`).
   keeping an existing file's permissions. If a locked target still refuses replacement
   after retrying, the edit fails without truncating the original. The temporary file is
   removed, and the error tells the user to close the locking program or choose `--out`.
+- **Inputs.** A path starting with `~` is under the home folder (a harness passes paths
+  without a shell; `expands ~ in paths given without a shell`). The commands that read an
+  Office file (`docs`, `sheet`, `slides`, `info`, `convert`, `merge`) look at its bytes
+  first and answer `invalid_file` with one sentence: empty, plain text, cut off (no ZIP
+  directory), a legacy or password-protected OLE file, a ZIP without an Office main part
+  (`says a file is empty, plain text, cut off or a legacy OLE file`), or another kind
+  than the command reads or the extension says, with the tools for it
+  (`names the kind of a file given to the wrong tools, or under the wrong extension`).
+  The package limits are checked before (`resource_limit`); `render` and the live tools
+  leave the bytes to the renderer and the app.
 - **Path policy.** `GLADOFFICE_ALLOWED_ROOTS` confines every file the CLI reads or writes,
   including the images next to a template file given to `design create --template`
   (`a template file's images outside the allowed roots are refused`).
@@ -729,6 +845,14 @@ it unedited, applies it and writes content into it`
 - `write_content after apply_template leaves no sample text`
 - `a tool call cut off by the output limit goes back to the model to split`
 - `the dock says when an answer hit the output limit`
+- AI settings and providers (`packages/ai-web/tests/provider-settings.test.ts`,
+  `provider-problems.test.ts`, `run-budget.test.ts`): `presets fill the base URL and
+suggest model ids`, `changing the provider keeps the key`, `a pasted chat/completions
+suffix is stripped`, `DeepSeek thinking is off unless the configuration turns it on`,
+`Test connection reports key, address and model problems in plain words`, `provider
+failures are classified by status and body`, `a long run is asked to finish and ask the
+user`, `a long answer without visible text reports thinking and the tool being written`,
+`a decision never thinks and gives up after its own deadline`; agent-core: `the conversation keeps the 2 newest tool pictures`
 - `the dock asks before a destructive call and runs it only when allowed` (unit:
   `packages/ai-web/tests/agent-session-confirm.test.ts`; E2E: `e2e/web/agent-confirm.spec.ts`)
 - `a denied call changes nothing and tells the model the user declined`

@@ -45,6 +45,7 @@ import JSZip from 'jszip'
 import type { PathContext } from '../fs'
 import { classifyOpError } from '../op-errors'
 import { CliError, EXIT, type ErrorHints, type ErrorReason } from '../result'
+import { formulaSyntaxError } from './formula-syntax'
 import { didYouMean, sheetNotFoundHints } from '../suggest'
 import { chartPathsById, computedValues } from './xlsx'
 import { sortWithFormulas } from './xlsx-sort'
@@ -896,6 +897,7 @@ function normalizeOp(
     op.formula = op.value
     delete op.value
   }
+  rejectMalformedFormulas(op, index)
   const resolve = (wanted: string): string => {
     const id =
       idByName.get(wanted) ?? ([...idByName.values()].includes(wanted) ? wanted : undefined)
@@ -924,6 +926,27 @@ function normalizeOp(
   }
   rejectUnknownField(op, index)
   return op
+}
+
+/** A formula no spreadsheet parses (`=SUM(B2:B3`) is refused before anything is written. */
+function rejectMalformedFormulas(op: NormalizedOp, index: number): void {
+  const formulas: string[] = []
+  if (op.op === 'set_formula' && typeof op.formula === 'string') formulas.push(op.formula)
+  if (op.op === 'set_range' && Array.isArray(op.values))
+    for (const row of op.values as unknown[])
+      if (Array.isArray(row))
+        for (const v of row) if (typeof v === 'string' && v.startsWith('=')) formulas.push(v)
+  for (const formula of formulas) {
+    const problem = formulaSyntaxError(formula)
+    if (!problem) continue
+    const message = `formula "${formula}" cannot be parsed: ${problem}`
+    throw new CliError(
+      EXIT.usage,
+      `ops[${index}] (${op.op}) rejected: ${message}`,
+      pinned(index, op.op, message, 'op_rejected'),
+      { reason: 'op_rejected', suggestion: 'fix the formula and resend the whole batch' },
+    )
+  }
 }
 
 /** A misspelt field (colour for color) is refused with the closest one, as design apply does. */

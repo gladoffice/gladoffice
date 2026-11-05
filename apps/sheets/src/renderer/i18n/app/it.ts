@@ -310,6 +310,12 @@ export const it = {
     "Questa formula valuta un intervallo ampio per ogni elemento: il calcolo bloccherebbe l'app ed è stato annullato. Riduci l'intervallo di riferimento e riprova.",
   appPivotSheetNoStructural:
     'Questo foglio contiene una tabella pivot — le modifiche strutturali non sono ancora supportate.',
+  appPivotSourceNoStructural:
+    'Una tabella pivot legge i suoi dati da questo foglio — qui non è possibile inserire o eliminare righe, colonne e celle. Modifica i valori direttamente, oppure lavora su una copia in un altro foglio.',
+  appSaveErrPivotSourceShift:
+    'Una tabella pivot legge i suoi dati da un foglio in cui sono state inserite o eliminate righe o colonne — in questo stato non è possibile salvare. Annulla queste modifiche, poi salva.',
+  appSaveSerializeFailed:
+    'Impossibile salvare la cartella di lavoro; le tue modifiche restano nel documento aperto',
   appDeleteSpanFormulas:
     'Una formula fa riferimento solo alle righe/colonne eliminate — aggiornala o rimuovila prima.',
   appIconSetUnsupported:

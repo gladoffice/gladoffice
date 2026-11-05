@@ -80,7 +80,7 @@ async function read(
   args: Args,
   ctx: CommandContext,
 ): Promise<CommandResult> {
-  const path = resolveInput(file, ctx)
+  const path = resolveInput(file, ctx, 'docx')
   const doc = await openDocument(readInput(path))
   try {
     const count = doc.editor.state.doc.childCount
@@ -111,7 +111,7 @@ async function read(
 }
 
 async function check(file: string | undefined, ctx: CommandContext): Promise<CommandResult> {
-  const path = resolveInput(file, ctx)
+  const path = resolveInput(file, ctx, 'docx')
   const doc = await openDocument(readInput(path))
   try {
     return checkResult(path, checkDocument(doc), DOCS_CHECKS)
@@ -130,7 +130,7 @@ async function apply(
   args: Args,
   ctx: CommandContext,
 ): Promise<CommandResult> {
-  const path = resolveInput(file, ctx)
+  const path = resolveInput(file, ctx, 'docx')
   const { text, source } = readOpsInput(args, ctx)
   let parsed: unknown
   try {

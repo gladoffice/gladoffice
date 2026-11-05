@@ -142,3 +142,22 @@ describe('op catalogs', () => {
     expect(typo.json().error).toBe('invalid_argument')
   })
 })
+
+describe('guides on the command line', () => {
+  it('name only commands the CLI has (no capabilities, search or image)', async () => {
+    const { defaultRegistry } = await import('../src/cli')
+    const registry = defaultRegistry()
+    const guides: string[][] = [
+      ['docs'], ['sheets'], ['slides'], ['design'], ['text'], ['music'],
+      ['slides', 'design'], ['slides', 'spec'], ['design', 'check'],
+    ]
+    const missing: string[] = []
+    for (const guide of guides) {
+      const r = await run(['guide', ...guide, '--json'])
+      const text = r.json().summary as string
+      for (const m of text.matchAll(/`gladoffice ([a-z][\w-]*)/g))
+        if (!registry.get(m[1]!)) missing.push(`guide ${guide.join(' ')}: gladoffice ${m[1]}`)
+    }
+    expect(missing).toEqual([])
+  })
+})

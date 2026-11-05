@@ -14,7 +14,7 @@ import { CliError, EXIT } from '../result'
 const EMU_PER_INCH = 914400
 
 export const run: CommandDef['run'] = async (args, ctx) => {
-  const path = resolveInput(args.positionals[0], ctx)
+  const path = resolveInput(args.positionals[0], ctx, 'any')
   const ext = extension(path)
   const stat = statSync(path)
   const base = { path, format: ext, size_bytes: stat.size, modified: stat.mtime.toISOString() }

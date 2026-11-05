@@ -47,6 +47,7 @@ import {
   journalSuppression,
   lazySheetMeta,
   lazySheetScreenExtent,
+  pivotSourceSheetName,
   type ActiveCellEditor,
   type ActiveWorkbook,
   type LazyWorkbookState,
@@ -1933,6 +1934,16 @@ export function App({
           if (sheet && sheet.pivotRanges.length > 0) {
             event.cancel = true
             setMessage(t('appPivotSheetNoStructural'))
+            return
+          }
+          // The save refuses shifts on a sheet a file PivotTable reads its data from.
+          if (
+            sheet &&
+            /^sheet\.command\.(insert|remove)-(row|col)/.test(event.id) &&
+            pivotSourceSheetName(state, sheet.id) !== null
+          ) {
+            event.cancel = true
+            setMessage(t('appPivotSourceNoStructural'))
             return
           }
           // The save aborts when a formula references only the deleted span;

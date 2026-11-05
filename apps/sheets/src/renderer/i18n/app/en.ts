@@ -283,6 +283,11 @@ export const en = {
     'This formula evaluates a large range once per element — the computation would freeze the app, so it was cancelled. Narrow the referenced range and try again.',
   appPivotSheetNoStructural:
     'This sheet contains a PivotTable — structural changes are not supported yet.',
+  appPivotSourceNoStructural:
+    'A PivotTable reads its data from this sheet — rows, columns and cells cannot be inserted or deleted here. Change values in place, or work on a copy on another sheet.',
+  appSaveErrPivotSourceShift:
+    'A PivotTable reads its data from a sheet whose rows or columns were inserted or deleted — this cannot be saved. Undo those changes, then save.',
+  appSaveSerializeFailed: 'The spreadsheet could not be saved; your edits remain open',
   appDeleteSpanFormulas:
     'A formula references only the deleted rows/columns — update or remove it first.',
   appIconSetUnsupported:

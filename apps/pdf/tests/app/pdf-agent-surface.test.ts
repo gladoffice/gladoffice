@@ -19,6 +19,8 @@ import { readPage } from '@/engine/text/session';
 import { EditTextCommand } from '@/engine/text/commands/EditTextCommand';
 import { PdfDocument } from '@/engine/pdfium/document';
 import { extractPageText } from '@/engine/pdfium/text';
+import { readAnnotations } from '@/engine/pdfium/annots';
+import { annotationStore } from '@/app/stores/annotationStore';
 
 let surface: PdfAgentSurface | undefined;
 afterEach(() => {
@@ -352,11 +354,11 @@ it('PDF agent marks page deletion, redaction, flattening and compression for the
     agent.assess!({ runId: 'assess', call: call(name, input) });
   expect(await assess('pdf_pages_delete', { pages: [1, 1, 2] })).toEqual({
     ok: true,
-    value: { kind: 'delete-pages', count: 2 },
+    value: { kind: 'delete-pages', count: 2, name: '1, 2' },
   });
   expect(await assess('pdf_redact_text', { page: 1, find: 'Page one' })).toEqual({
     ok: true,
-    value: { kind: 'redact' },
+    value: { kind: 'redact', count: 1, name: '“Page one”' },
   });
   expect(await assess('pdf_compress')).toEqual({ ok: true, value: { kind: 'compress' } });
   expect(await assess('pdf_fields_flatten')).toEqual({ ok: true, value: { kind: 'flatten-form' } });
@@ -405,4 +407,120 @@ it('the PDF manifest stays within its byte budget', async () => {
   const bytes = JSON.stringify(manifest).length;
   // 23.7 KB (35.2 KB before the guide, 2026-10-17)
   expect(bytes).toBeLessThanOrEqual(26_000);
+});
+
+it('PDF agent context of a long PDF gives the page count and says which pages are left out', async () => {
+  const agent = await setup({ bytes: await numberedPages(25) });
+  const context = await agent.inspect({});
+  if (!context.ok) throw new Error(context.message);
+  const document = JSON.parse(context.value.document) as {
+    pageCount: number;
+    pages: { page: number }[];
+    notIncluded: string;
+  };
+  expect(document.pageCount).toBe(25);
+  expect(document.pages.map((page) => page.page)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
+  expect(document.notIncluded).toBe(
+    'Pages 9–25 are not included here; read them with pdf_read_pages.',
+  );
+  // a short PDF has nothing left out
+  surface?.dispose();
+  documentStore.getState().close();
+  const short = await setup();
+  const shortContext = await short.inspect({});
+  expect(shortContext.ok && JSON.parse(shortContext.value.document)).toMatchObject({
+    pageCount: 2,
+  });
+  expect(shortContext.ok && shortContext.value.document).not.toContain('notIncluded');
+});
+
+it('PDF agent refuses a page outside the document naming the page count', async () => {
+  const agent = await setup();
+  const [read, rotated, note] = await run(agent, 'run', [
+    call('pdf_read_pages', { pages: [9] }),
+    rotate(5),
+    call('pdf_notes_add', {
+      page: 4,
+      rect: { left: 1, bottom: 1, right: 20, top: 20 },
+      contents: 'x',
+    }),
+  ]);
+  for (const reply of [read, rotated, note])
+    expect(reply).toMatchObject({
+      ok: false,
+      code: 'invalid',
+      message: expect.stringContaining('The PDF has 2 pages'),
+    });
+});
+
+it('PDF agent tool results carry short summaries of what they did', async () => {
+  const agent = await setup({ bytes: await numberedPages(10) });
+  const replies = await run(agent, 'run', [
+    call('pdf_read_pages', { pages: [1, 2, 3] }),
+    call('pdf_pages_rotate', { pages: [2], quarterTurns: 1 }),
+    call('pdf_pages_delete', { pages: [9, 1] }),
+    call('pdf_notes_add', {
+      page: 1,
+      rect: { left: 1, bottom: 1, right: 20, top: 20 },
+      contents: 'Check',
+    }),
+  ]);
+  expect(replies.map((reply) => reply.ok && reply.value.summary)).toEqual([
+    'Read pages 1, 2, 3',
+    'Rotated page 2',
+    'Deleted pages 1, 9',
+    'Added a note on page 1',
+  ]);
+});
+
+it('PDF agent confirmations name the deleted pages and the redacted phrases', async () => {
+  const agent = await setup();
+  await agent.beginRun({ runId: 'assess', attachmentIds: [] });
+  const assess = (name: string, input: Record<string, unknown> = {}) =>
+    agent.assess!({ runId: 'assess', call: call(name, input) });
+  expect(await assess('pdf_pages_delete', { pages: [5, 4] })).toEqual({
+    ok: true,
+    value: { kind: 'delete-pages', count: 2, name: '4, 5' },
+  });
+  expect(
+    await assess('pdf_redact_text', {
+      targets: [
+        { page: 1, find: 'phone number' },
+        { page: 2, find: 'phone number' },
+      ],
+    }),
+  ).toEqual({ ok: true, value: { kind: 'redact', count: 2, name: '“phone number”' } });
+  await agent.endRun({ runId: 'assess' });
+});
+
+it('PDF agent selection summary is a short label, not the text again', async () => {
+  const agent = await setup();
+  const long = `Page one ${'word '.repeat(60)}`;
+  const selectionId = agent.captureSelection(pdfSelection(long, [1]))!;
+  const context = await agent.inspect({ selectionId });
+  if (!context.ok) throw new Error(context.message);
+  expect(context.value.document).toBe(long);
+  const summary = context.value.selection!.summary;
+  expect(summary.startsWith(`Page 1, ${long.length} characters: “Page one word`)).toBe(true);
+  expect(summary.length).toBeLessThan(120);
+});
+
+it('PDF agent notes carry the author name or AI', async () => {
+  const agent = await setup();
+  const author = annotationStore.getState().author;
+  const note = (contents: string) =>
+    call('pdf_notes_add', { page: 1, rect: { left: 1, bottom: 1, right: 20, top: 20 }, contents });
+  try {
+    annotationStore.getState().setAuthor('');
+    await run(agent, 'first', [note('One')]);
+    annotationStore.getState().setAuthor('Tom');
+    await run(agent, 'second', [note('Two')]);
+    const notes = readAnnotations(documentStore.getState().doc!, 0);
+    expect(notes.map((item) => [item.contents, item.author])).toEqual([
+      ['One', 'AI'],
+      ['Two', 'Tom'],
+    ]);
+  } finally {
+    annotationStore.getState().setAuthor(author);
+  }
 });

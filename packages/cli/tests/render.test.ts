@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest'
 import { PNG } from 'pngjs'
 import { findBrowser } from '../src/formats/diagrams'
 import { imageBlocks } from '../src/mcp/run'
+import { INLINE_BYTES, INLINE_LONG_SIDE } from '../src/formats/png'
 import { run, tempDir, writeMinimalPdf } from './helpers'
 
 describe('gladoffice render', () => {
@@ -169,11 +170,33 @@ describe('gladoffice render', () => {
     const pdf = writeMinimalPdf(join(dir, 'deck.pdf'), ['one', 'two'])
     const r = await run(['render', pdf, '--out', join(dir, 'shots'), '--grid', '--json'])
     const ok = r.json()
-    expect(imageBlocks(ok)).toMatchObject({ images: [{ type: 'image' }], omitted: 0 })
-    expect(imageBlocks(ok).images[0]!.data).toBe(
+    expect(await imageBlocks(ok)).toMatchObject({ images: [{ type: 'image' }], omitted: 0 })
+    expect((await imageBlocks(ok)).images[0]!.data).toBe(
       readFileSync(ok.detail.grid.path).toString('base64'),
     )
     delete ok.detail.grid
-    expect(imageBlocks(ok).images).toHaveLength(2)
+    expect((await imageBlocks(ok)).images).toHaveLength(2)
+  })
+
+  it('attaches a large picture smaller than the PNG on disk', async () => {
+    const dir = tempDir()
+    // a noisy 1300 x 1800 poster: well over a megabyte as PNG
+    const big = new PNG({ width: 1300, height: 1800 })
+    for (let i = 0; i < big.data.length; i++) big.data[i] = (i * 2654435761) >>> 24
+    const path = join(dir, 'poster.png')
+    writeFileSync(path, PNG.sync.write(big))
+    const { images, scaled } = await imageBlocks({
+      status: 'ok',
+      command: 'render',
+      summary: '',
+      detail: { files: [{ path }] },
+    })
+    expect(scaled).toBe(1)
+    const inline = Buffer.from(images[0]!.data, 'base64')
+    expect(inline.byteLength).toBeLessThanOrEqual(INLINE_BYTES)
+    const decoded = PNG.sync.read(inline)
+    expect(Math.max(decoded.width, decoded.height)).toBeLessThanOrEqual(INLINE_LONG_SIDE)
+    expect(decoded.width / decoded.height).toBeCloseTo(1300 / 1800, 1)
+    expect(PNG.sync.read(readFileSync(path)).width).toBe(1300)
   })
 })

@@ -36,8 +36,6 @@ interface ParamSpec {
   typed?: TypedKey
   description?: string
   required?: boolean
-  /** a boolean flag passed unless the call sets it to false */
-  defaultOn?: true
   /** inline parameters: the file name the command sees (a sheet is named after it) */
   stem?: string
 }
@@ -70,7 +68,6 @@ export interface ResolvedParam extends Required<Pick<ParamSpec, 'key' | 'option'
   required: boolean
   choices?: readonly string[]
   typed?: TypedKey
-  defaultOn?: true
   stem?: string
 }
 
@@ -411,7 +408,7 @@ export const TOOLS: ToolSpec[] = [
     readOnly: true,
     images: true,
     description:
-      "One PNG per page, written to a directory and returned as images, to look at your own output: a PDF rasterized with PDFium (rulers in points), a PowerPoint deck (.pptx) or a GladOffice design (.glad) drawn by the editor's renderer in a local Chrome, Chromium or Edge (rulers in page px; the machine's fonts). Word and Excel files cannot be rendered outside the GladOffice app. page renders one page; grid adds a contact sheet of every page.",
+      "One PNG per page, written to a directory and returned as images, to look at your own output: a PDF rasterized with PDFium, a PowerPoint deck (.pptx) or a GladOffice design (.glad) drawn by the editor's renderer in a local Chrome, Chromium or Edge (the machine's fonts). Large pictures come back smaller than the PNGs on disk. Word and Excel files cannot be rendered outside the GladOffice app. page renders one page; grid adds a contact sheet of every page.",
     positionals: [{ key: 'file', description: 'path of the .pdf, .pptx or .glad' }],
     options: [
       { key: 'out', description: 'directory for the PNGs (required)', required: true },
@@ -420,8 +417,8 @@ export const TOOLS: ToolSpec[] = [
       {
         key: 'rulers',
         kind: 'boolean',
-        defaultOn: true,
-        description: 'rulers in points (default true)',
+        description:
+          'coordinate rulers along the top and left: PDF points, or page px for a .pptx or .glad (default false)',
       },
       {
         key: 'ruler_grid',
@@ -514,7 +511,8 @@ export const TOOLS: ToolSpec[] = [
     positionals: [
       {
         key: 'query',
-        description: 'a topic, style or kind of document, in any language',
+        description:
+          'a topic, style or kind of document, in any language (required unless category is given)',
         optional: true,
       },
     ],
@@ -797,7 +795,6 @@ export function resolveTool(tool: ToolSpec, registry: CommandRegistry): Resolved
       required: spec.required ?? false,
       ...(spec.choices ? { choices: spec.choices } : {}),
       ...(spec.typed ? { typed: spec.typed } : {}),
-      ...(spec.defaultOn ? { defaultOn: true as const } : {}),
       ...(spec.stem ? { stem: spec.stem } : {}),
     }
   })
@@ -915,10 +912,6 @@ export function buildArgv(tool: ResolvedTool, args: Record<string, unknown>): Bu
   const inline: InlineFile[] = []
   for (const p of tool.params) {
     const v = args[p.key]
-    if (p.kind === 'boolean' && p.defaultOn && v === undefined) {
-      argv.push(`--${p.option}`)
-      continue
-    }
     if (v === undefined || v === null) continue
     if (p.kind === 'boolean') {
       if (v === true) argv.push(`--${p.option}`)

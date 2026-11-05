@@ -66,6 +66,11 @@ const revision = () => {
   const state = documentStore.getState();
   return JSON.stringify([state.revision, state.pageRevisions]);
 };
+/** Whether the open PDF has an interactive form (an AcroForm or XFA form). */
+const hasForm = () => {
+  const { doc } = documentStore.getState();
+  return !!doc && !doc.isDisposed && doc.m.FPDF_GetFormType(doc.handle) !== 0;
+};
 const sameSelection = (a: TextSelection | null, b: TextSelection) =>
   !!a && a.pageIndex === b.pageIndex && a.start === b.start && a.count === b.count;
 
@@ -147,8 +152,8 @@ export function installPdfAgentEntry(options: {
     const permissions = pdfPermissions();
     if ((preset?.id === 'pdf.rewrite' || preset?.id === 'pdf.redact') && !permissions.modify)
       return failure('forbidden', 'The PDF cannot be modified');
-    if (preset?.id === 'pdf.fill-form' && !permissions.fillForms)
-      return failure('forbidden', 'PDF form filling is not permitted');
+    if (preset?.id === 'pdf.fill-form' && !(permissions.fillForms && hasForm()))
+      return failure('forbidden', 'The PDF has no form to fill');
     // Consume before the synchronous host call, including reentrant event handlers.
     consumed.add(prepared);
     return requestPdfAgentAction({
@@ -172,7 +177,8 @@ export function installPdfAgentEntry(options: {
       Object.freeze({
         available: live(),
         canModify: permissions.modify,
-        canFillForms: permissions.fillForms,
+        // Fill form needs a form as well as the permission.
+        canFillForms: permissions.fillForms && hasForm(),
         selection,
         prepare,
         request,

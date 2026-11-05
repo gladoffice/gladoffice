@@ -23,7 +23,8 @@ export function createSheetsSkillDeps(
 ): SheetsSkillDeps {
   return {
     getActiveSheetInfo: () => getActiveSheetInfo(ctx),
-    aggregateRange: (sheetId, bounds) => aggregateWorkbookRange(ctx, sheetId, bounds),
+    aggregateRange: (sheetId, bounds, where) =>
+      aggregateWorkbookRange(ctx, sheetId, bounds, where ? { where } : {}),
     ensureRangeLoaded: async (range, sheetId) => {
       const state = ctx.lazyWorkbookRef.current
       if (!state) return true

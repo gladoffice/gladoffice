@@ -78,9 +78,7 @@ it('PDF selected-text redaction removes only captured content from saved PDF byt
 });
 
 it('PDF text replacement rejects ambiguous same-text targets without a source mutation', async () => {
-  await documentStore
-    .getState()
-    .openBytes({ name: 'text.pdf', bytes: await makeFixture('text') });
+  await documentStore.getState().openBytes({ name: 'text.pdf', bytes: await makeFixture('text') });
   await runDocumentOp('duplicate text', (doc) => {
     addDisplayedText(doc, 0, 'Hello GladOffice PDF', 40, 300);
   });
@@ -153,4 +151,72 @@ it("PDF agent edits keep a signed source's signature", async () => {
   });
   expect(documentStore.getState().pages[0]!.rotation).toBe(1);
   expect(signatureIntact()).toBe(true);
+});
+
+async function twoLines(): Promise<Uint8Array> {
+  const fixture = await PdfDocument.open(await makeFixture('two-pages'));
+  addDisplayedText(fixture, 0, 'The first line of text,', 40, 100);
+  addDisplayedText(fixture, 0, 'and the second line.', 40, 114);
+  addDisplayedText(fixture, 1, 'Call the phone number today', 40, 100);
+  const bytes = fixture.save();
+  fixture.dispose();
+  return bytes;
+}
+
+it('PDF agent replaces a multi-line selection line by line in one history entry', async () => {
+  await documentStore.getState().openBytes({ name: 'lines.pdf', bytes: await twoLines() });
+  surface = createPdfAgentSurface();
+  const selectionId = surface.captureSelection(
+    pdfSelection('first line of text,\r\nand the second line.', [1]),
+  )!;
+  await surface.beginRun({ runId: 'run', attachmentIds: [], selectionId });
+  expect(
+    await execute('pdf_replace_selection', {
+      replacement: 'opening line, reworded,\nand the closing one.',
+    }),
+  ).toMatchObject({ ok: true, value: { mutated: true } });
+  const text = await savedText();
+  expect(text).toContain('The opening line, reworded,');
+  expect(text).toContain('and the closing one.');
+  expect(historyStore.getState().past).toHaveLength(1);
+});
+
+it('PDF agent refuses a multi-line replacement with a different number of lines', async () => {
+  await documentStore.getState().openBytes({ name: 'lines.pdf', bytes: await twoLines() });
+  surface = createPdfAgentSurface();
+  const selectionId = surface.captureSelection(
+    pdfSelection('first line of text,\r\nand the second line.', [1]),
+  )!;
+  await surface.beginRun({ runId: 'run', attachmentIds: [], selectionId });
+  expect(
+    await execute('pdf_replace_selection', { replacement: 'one long rewritten sentence.' }),
+  ).toMatchObject({
+    ok: false,
+    code: 'invalid',
+    message: expect.stringContaining('exactly 2 lines'),
+  });
+  expect(historyStore.getState().past).toHaveLength(0);
+});
+
+it('PDF agent redacts a batch of targets in one history entry', async () => {
+  await setup({ bytes: await twoLines() });
+  const reply = await execute('pdf_redact_text', {
+    targets: [
+      { page: 1, find: 'second line' },
+      { page: 2, find: 'phone number' },
+    ],
+  });
+  expect(reply).toMatchObject({
+    ok: true,
+    value: { mutated: true, summary: 'Redacted “second line”, “phone number” (2 places)' },
+  });
+  expect(historyStore.getState().past).toHaveLength(1);
+  const saved = await PdfDocument.open(documentStore.getState().file!.bytes);
+  try {
+    expect(extractPageText(saved, 0)).not.toContain('second line');
+    expect(extractPageText(saved, 1)).not.toContain('phone number');
+    expect(extractPageText(saved, 1)).toContain('Call the');
+  } finally {
+    saved.dispose();
+  }
 });

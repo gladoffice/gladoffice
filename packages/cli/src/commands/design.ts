@@ -43,7 +43,11 @@ export const designCommand: CommandDef = {
       description: "apply-template: take the template's pages with their sample content",
     },
     { name: 'category', value: 'id', description: 'search: only this catalogue category' },
-    { name: 'limit', value: 'n', description: 'search: at most this many hits (default 8, 20)' },
+    {
+      name: 'limit',
+      value: 'n',
+      description: 'search: at most this many hits, 1 to 20 (default 8)',
+    },
     {
       name: 'blank',
       value: 'WxH',

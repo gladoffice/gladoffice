@@ -40,8 +40,8 @@ it.each([
     // the Instructions section is a setting too, shown once a provider is configured
     expect(buttons).toEqual(
       configured
-        ? [en.useSettings, en.forgetKey, en.saveInstructions]
-        : [en.useSettings, en.forgetKey],
+        ? [en.useSettings, en.testConnection, en.forgetKey, en.saveInstructions]
+        : [en.useSettings, en.testConnection, en.forgetKey],
     )
     expect(shown('textarea').map((element) => element.id)).toEqual(
       configured ? ['instructions-text'] : [],
