@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { fitScriptFonts } from './script-fonts'
 import type { ArtboardDocument, CanvasElement, Page, TextElement } from '../types'
 import { clearRunStyles } from '../text/runs'
 import { createPage } from '../utils/factory'
@@ -51,7 +52,14 @@ export const GENERATED_DESIGN_SCHEMA = {
 } as const
 
 type BuiltDesign =
-  { ok: true; doc: ArtboardDocument; verdict: DesignVerdict } | { ok: false; errors: string[] }
+  | {
+      ok: true
+      doc: ArtboardDocument
+      verdict: DesignVerdict
+      /** the families changed to draw their text's script */
+      fonts: ReturnType<typeof fitScriptFonts>
+    }
+  | { ok: false; errors: string[] }
 
 const plainObject = (value: unknown): value is Record<string, unknown> =>
   !!value && typeof value === 'object' && !Array.isArray(value)
@@ -61,6 +69,9 @@ const plainObject = (value: unknown): value is Record<string, unknown> =>
  * checked with the template validator. Images are placeholders; groups, ids and
  * unknown element types are not accepted. Schema errors reject the whole design.
  */
+/** an id a model may give its element: a short name of letters, digits, - and _ */
+const OWN_ID = /^[A-Za-z][\w-]{0,63}$/
+
 export function buildDesign(current: ArtboardDocument, input: unknown): BuiltDesign {
   if (!plainObject(input) || !Array.isArray(input.pages) || !input.pages.length)
     return { ok: false, errors: ['document.pages must be a non-empty array'] }
@@ -71,6 +82,7 @@ export function buildDesign(current: ArtboardDocument, input: unknown): BuiltDes
   const size = (value: unknown, fallback: number) =>
     !deck && typeof value === 'number' && Number.isFinite(value) ? Math.round(value) : fallback
   let count = 0
+  const ids = new Set<string>()
   const pages: Page[] = input.pages.map((raw, index) => {
     const spec = plainObject(raw) ? raw : {}
     const page = createPage(typeof spec.background === 'string' ? spec.background : '#ffffff')
@@ -84,8 +96,8 @@ export function buildDesign(current: ArtboardDocument, input: unknown): BuiltDes
         errors.push(`${where}: must be an object`)
         return []
       }
-      // ids are the editor's; images are placeholders until the user supplies a picture
-      const { type, id: _id, src: _src, ...fields } = value
+      // images are placeholders until the user supplies a picture
+      const { type, id, src: _src, ...fields } = value
       if (typeof type !== 'string' || !['text', 'shape', 'image', 'line'].includes(type)) {
         errors.push(`${where}: type must be text, shape, image or line`)
         return []
@@ -96,11 +108,17 @@ export function buildDesign(current: ArtboardDocument, input: unknown): BuiltDes
         errors.push(`${where}: ${el}`)
         return []
       }
+      // the model's own id stays when usable and unique, so its later edits find the
+      // element by the name it chose; otherwise the editor's id
+      if (typeof id === 'string' && OWN_ID.test(id) && !ids.has(id)) el.id = id
+      ids.add(el.id)
       return [el]
     })
     return page
   })
   if (count > MAX_ELEMENTS) errors.push(`a design has at most ${MAX_ELEMENTS} elements`)
+  // a family that does not draw the text's script (Inter for Chinese) takes one that does
+  const fonts = fitScriptFonts(pages)
   if (errors.length) return { ok: false, errors: errors.slice(0, 20) }
   const doc: ArtboardDocument = {
     ...current,
@@ -111,7 +129,7 @@ export function buildDesign(current: ArtboardDocument, input: unknown): BuiltDes
   }
   const verdict = checkDesign(doc)
   if (verdict.errors.length) return { ok: false, errors: verdict.errors.slice(0, 20) }
-  return { ok: true, doc, verdict }
+  return { ok: true, doc, verdict, fonts }
 }
 
 interface RestyleInput {

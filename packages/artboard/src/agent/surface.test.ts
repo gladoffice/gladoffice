@@ -156,6 +156,67 @@ describe('artboard agent surface', () => {
     expect(editor.doc.name).toBe('Poster')
   })
 
+  // the model named its elements, then edited "heroTrack" and got "no element heroTrack"
+  it('write_design keeps the ids the model gave its elements', async () => {
+    const { begin } = open(design())
+    const run = await begin('ids')
+    const result = await run.call('write_design', {
+      document: {
+        pages: [
+          {
+            elements: [
+              { type: 'text', id: 'heroTitle', text: 'Hello', color: '#111111' },
+              { type: 'text', id: 'heroTitle', text: 'Twice', color: '#111111' },
+              { type: 'shape', id: 'bad id!', x: 0, y: 0, width: 10, height: 10 },
+            ],
+          },
+        ],
+      },
+    })
+    expect(result.ok && result.value.isError).toBeFalsy()
+    const ids = editor.doc.pages[0]!.elements.map((el) => el.id)
+    expect(ids[0]).toBe('heroTitle')
+    // a repeated or unusable id gets the editor's own
+    expect(ids[1]).not.toBe('heroTitle')
+    expect(ids[2]).not.toBe('bad id!')
+    expect(new Set(ids).size).toBe(3)
+    // Latin Inter for Chinese text takes a family that draws Chinese
+    const zh = await run.call('write_design', {
+      document: {
+        pages: [{ elements: [{ type: 'text', text: '山间小筑', fontFamily: 'Inter' }] }],
+      },
+    })
+    expect(zh.ok && JSON.parse(zh.value.output)).toMatchObject({ fonts: [{ from: 'Inter' }] })
+    expect((editor.doc.pages[0]!.elements[0] as TextElement).fontFamily).not.toBe('Inter')
+    await run.end()
+  })
+
+  // AI-written websites exported as the 1440 px page shrunk on a phone: the export
+  // reflows only auto-layout pages (responsive-web.md)
+  it('write_design lays a website out as auto layout, as templates are', async () => {
+    const site = createDocument({ name: 'Site', width: 1440, height: 1024 })
+    site.kind = 'site'
+    const { begin } = open(site)
+    const run = await begin('site')
+    const text = (id: string, y: number) => ({
+      type: 'text',
+      id,
+      x: 100,
+      y,
+      width: 600,
+      height: 80,
+      text: `Text ${id}`,
+      fontSize: 40,
+      color: '#111111',
+    })
+    const result = await run.call('write_design', {
+      document: { pages: [{ elements: [text('a', 100), text('b', 300)] }] },
+    })
+    expect(result.ok && JSON.parse(result.value.output).responsive).toMatch(/every screen width/)
+    expect(editor.doc.pages[0]!.autoLayout).toBeTruthy()
+    await run.end()
+  })
+
   it('generated design is schema-valid or rejected with a message', async () => {
     const { begin } = open(design())
     const run = await begin('bad')

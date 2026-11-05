@@ -357,7 +357,13 @@ later ops of the batch use it`).
   editor factory (missing fields take the editor defaults, images become
   placeholders), checked with the shared validator. Schema errors reject the call
   with their messages; layout heuristics are reported as warnings. A valid design
-  replaces the current pages in one undo step.
+  replaces the current pages in one undo step. The model's own element ids stay when
+  they are short names (letters, digits, `-`, `_`) used once, so its later edits find
+  them; a text whose family does not draw its script (Inter for Chinese) takes one that
+  does, listed as `fonts`. A website's or app's pages are converted to auto layout
+  (auto-layout.md, Converter), as templates are, so the export reflows with CSS instead
+  of shrinking the 1440 px page (`write_design keeps the ids the model gave its
+  elements`, `write_design lays a website out as auto layout, as templates are`).
 - `restyle_design {items?, palette?, mode?, font?}` ("Restyle") maps the design onto a
   palette with the Recolor panel's mapping (and contrast repair for whole mode) and
   optionally sets one self-hosted font family. `items` (design item → option id) changes

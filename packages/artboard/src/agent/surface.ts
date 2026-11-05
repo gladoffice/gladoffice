@@ -50,6 +50,8 @@ import { measureText } from './measure-text'
 import { fitScriptFonts } from './script-fonts'
 import { locate } from './op-common'
 import { designCheck } from './design-check'
+import { convertPage } from '../layout/convert'
+import { storedMeasure } from '../components/responsive/measure'
 import { ARTBOARD_RENDER, renderArtboard } from './render'
 import { annotate as annotations, type AnnotateState } from '../annotate/state.svelte'
 import {
@@ -712,8 +714,25 @@ export function createArtboardAgentSurface(
               'Generated design rejected',
             )
           const summary = `Described design (${built.doc.pages.length} ${deck() ? 'slides' : 'pages'})`
+          // a website's or app's pages become auto layout, as templates are, so the export
+          // reflows with CSS instead of shrinking the 1440 px page (responsive-web.md)
+          const kind = resolveKind(store.doc)
+          let moved = 0
+          const pages =
+            kind === 'site' || kind === 'app'
+              ? built.doc.pages.map((p) => {
+                  const c = convertPage(
+                    { ...p, height: p.height ?? built.doc.height },
+                    built.doc.width,
+                    storedMeasure,
+                    { kind },
+                  )
+                  moved += c.moved.length
+                  return c.page
+                })
+              : built.doc.pages
           const next = produce(store.doc, (draft) => {
-            draft.pages = built.doc.pages
+            draft.pages = pages
             draft.width = built.doc.width
             draft.height = built.doc.height
             draft.name = built.doc.name
@@ -721,7 +740,17 @@ export function createArtboardAgentSurface(
           edit(run.id, () => install(next))
           store.setPageIndex(0)
           return edited(
-            { applied: true, pages: built.doc.pages.length, warnings: built.verdict.warnings },
+            {
+              applied: true,
+              pages: built.doc.pages.length,
+              warnings: built.verdict.warnings,
+              ...(built.fonts.length ? { fonts: built.fonts } : {}),
+              ...(pages !== built.doc.pages
+                ? {
+                    responsive: `pages laid out for every screen width${moved ? `; ${moved} element(s) moved to line up with their row or column` : ''}`,
+                  }
+                : {}),
+            },
             summary,
           )
         }
