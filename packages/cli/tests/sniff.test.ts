@@ -43,6 +43,20 @@ describe('Office inputs', () => {
     expect((await run(['slides', 'read', PPTX, '--json'])).json().status).toBe('ok')
   })
 
+  it('info describes a file by its bytes when its extension says another kind', async () => {
+    const dir = tempDir()
+    const asText = join(dir, 'report.txt')
+    copyFileSync(DOCX, asText)
+    const j = (await run(['info', asText, '--json'])).json()
+    expect(j.status).toBe('ok')
+    expect(j.summary).toMatch(/^docx \(named \.txt\) · \d+ blocks/)
+    expect(j.detail).toMatchObject({ format: 'docx', extension: 'txt' })
+    // a real text file is still text
+    const plain = join(dir, 'notes.txt')
+    writeFileSync(plain, 'one\ntwo\n')
+    expect((await run(['info', plain, '--json'])).json().summary).toMatch(/^txt · /)
+  })
+
   it('expands ~ in paths given without a shell', async () => {
     const home = tempDir()
     mkdirSync(join(home, 'docs'))

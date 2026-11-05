@@ -8,18 +8,32 @@ import { csvInfo } from '../formats/csv'
 import { pdfInfo } from '../formats/pdf'
 import { workbookSummary } from '../formats/xlsx'
 import { extension, readInput, resolveInput } from '../fs'
+import { FAMILY, assertPackageWithinLimits } from '../limits'
 import type { CommandDef } from '../registry'
 import { CliError, EXIT } from '../result'
+import { sniffFormat } from '../sniff'
 
 const EMU_PER_INCH = 914400
 
 export const run: CommandDef['run'] = async (args, ctx) => {
   const path = resolveInput(args.positionals[0], ctx, 'any')
-  const ext = extension(path)
+  const named = extension(path)
+  // a file whose bytes say another kind (a .docx saved as .txt) is described as what it is
+  const sniffed = FAMILY[named] || named === 'pdf' ? undefined : sniffFormat(path)
+  const ext = sniffed ?? named
+  // the package limits of the kind it is, which its extension did not apply
+  if (sniffed && sniffed !== 'pdf') assertPackageWithinLimits(path, sniffed)
   const stat = statSync(path)
-  const base = { path, format: ext, size_bytes: stat.size, modified: stat.mtime.toISOString() }
+  const base = {
+    path,
+    format: ext,
+    ...(sniffed ? { extension: named } : {}),
+    size_bytes: stat.size,
+    modified: stat.mtime.toISOString(),
+  }
   const detail = await describe(path, ext, flagString(args, 'password'))
-  return { summary: `${ext} · ${detail.headline}`, detail: { ...base, ...detail.fields } }
+  const kind = sniffed ? `${ext} (named .${named})` : ext
+  return { summary: `${kind} · ${detail.headline}`, detail: { ...base, ...detail.fields } }
 }
 
 interface Description {

@@ -897,7 +897,10 @@ overlaps no other text`, `packages/pipelines/tests/layout-audit.test.ts`).
   (`says a file is empty, plain text, cut off or a legacy OLE file`), or another kind
   than the command reads or the extension says, with the tools for it
   (`names the kind of a file given to the wrong tools, or under the wrong extension`).
-  The package limits are checked before (`resource_limit`); `render` and the live tools
+  `info` of a file whose extension is not an Office one or .pdf but whose bytes are (a
+  .docx saved as .txt) describes it as what it is: `format` is the real kind,
+  `extension` the name's, and the summary says `docx (named .txt)` (`info describes a
+file by its bytes when its extension says another kind`). The package limits are checked before (`resource_limit`); `render` and the live tools
   leave the bytes to the renderer and the app.
 - **Path policy.** `GLADOFFICE_ALLOWED_ROOTS` confines every file the CLI reads or writes,
   including the images next to a template file given to `design create --template`
