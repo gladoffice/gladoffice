@@ -3,6 +3,7 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { CommandRegistry } from '../src/registry'
 import { classifyOpError } from '../src/op-errors'
 import { makeWorkbook, run, tempDir } from './helpers'
 
@@ -210,5 +211,27 @@ describe('did-you-mean for ops', () => {
       'op "setText": no element "e_22" on slide 0. Available: [sp_0 (e_2), sp_1 (e_3)].',
     )
     expect(el.did_you_mean).toBe('e_2')
+  })
+})
+
+describe('a bundle replaced under a running process', () => {
+  it('a chunk deleted by a rebuild answers restart_required, not conversion_failed', async () => {
+    const registry = new CommandRegistry().register({
+      name: 'lazy',
+      summary: 'test command',
+      usage: 'lazy',
+      async run() {
+        // what Node throws when bin/gladoffice rebuilt dist/ and pruned the chunk this process wants
+        throw Object.assign(
+          new Error(
+            "Cannot find module '/x/node_modules/gladoffice/dist/chunk-ABC123.mjs' imported from /x/node_modules/gladoffice/dist/gladoffice.mjs",
+          ),
+          { code: 'ERR_MODULE_NOT_FOUND' },
+        )
+      },
+    })
+    const j = (await run(['lazy', '--json'], { registry })).json()
+    expect(j).toMatchObject({ status: 'error', error: 'restart_required' })
+    expect(j.message).toBe('gladoffice was updated while running; restart the MCP server')
   })
 })

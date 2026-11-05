@@ -197,10 +197,31 @@ export async function runCli(argv: readonly string[], opts: RunOptions = {}): Pr
     const error =
       err instanceof CliError
         ? err
-        : new CliError(EXIT.conversion, err instanceof Error ? err.message : String(err))
+        : (staleBundle(err) ??
+          new CliError(EXIT.conversion, err instanceof Error ? err.message : String(err)))
     audit('error', error.code)
     return fail(error)
   }
+}
+
+/**
+ * Engines load on first use from dist/chunk-*.mjs; a rebuild (bin/gladoffice in a checkout,
+ * an npm update) replaces those files under a long-running MCP server, whose next import of
+ * an old chunk fails. Only a restart loads the new entry.
+ */
+function staleBundle(err: unknown): CliError | undefined {
+  const e = err as { code?: unknown; message?: unknown } | null
+  if (e?.code !== 'ERR_MODULE_NOT_FOUND' || typeof e.message !== 'string') return undefined
+  if (!/[\\/]chunk-[A-Z0-9]+\.mjs/.test(e.message)) return undefined
+  return new CliError(
+    EXIT.conversion,
+    'gladoffice was updated while running; restart the MCP server',
+    { cause: e.message },
+    {
+      reason: 'restart_required',
+      suggestion: 'restart the MCP server (or the agent harness that started it), then call again',
+    },
+  )
 }
 
 const SECRET_FLAG = /^--(password|api[-_]?key|token|secret)$/i

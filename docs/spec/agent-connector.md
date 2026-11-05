@@ -136,6 +136,12 @@ Every other command, and every MCP tool call that runs one, loads its engine chu
 first use. An engine constant the entry needs (the package size limits) is copied into
 the CLI, with a test that keeps it equal to the engine's.
 
+A rebuild (`bin/gladoffice` in a checkout, an npm update) replaces the chunks under a
+running MCP server; its next first use of an engine then finds its old chunk gone. That
+call answers `restart_required` with "gladoffice was updated while running; restart the
+MCP server" instead of a `conversion_failed` naming a missing file
+(`a chunk deleted by a rebuild answers restart_required, not conversion_failed`).
+
 Measured on the development machine before the split (one 29 MB CommonJS bundle):
 `gladoffice --version` took 0.9–1.5 s (up to 6 s under load) and about 210 MB; an MCP
 `initialize` and `tools/list` round trip took 2.2 s and 530 MB, because it loaded every
