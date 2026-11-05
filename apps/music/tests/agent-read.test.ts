@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
 import { applyMusicOps, newScore } from '@gladoffice/music-core'
-import { scoreText } from '../src/agent/surface'
+import { MUSIC_SYSTEM_PROMPT, scoreText, selectionLabel } from '../src/agent/surface'
 
 describe('music agent read', () => {
   it('music surface reads lyrics and blended chords', () => {
@@ -25,5 +25,37 @@ describe('music agent read', () => {
     expect(text).toContain('C4/2 lyric="Hel"- lyric2="Oh"')
     expect(text).toContain('D4/2 lyric="lo"_')
     expect(text).toContain('C4+E4+G4/1 blend')
+  })
+})
+
+// docs/spec/music.md, Agent surface: the real-model review of 2026-11-05
+describe('music agent prompt and labels', () => {
+  it('the score text names each section by id so the model uses the id', () => {
+    const text = scoreText(newScore())
+    expect(text).toMatch(/^Section id "a", name "[^"]+" \(\d+ bars\)$/m)
+  })
+
+  it('the prompt keeps batches short and the tempo global', () => {
+    expect(MUSIC_SYSTEM_PROMPT).toContain('at most 4 bars per music_apply')
+    expect(MUSIC_SYSTEM_PROMPT).toContain('set_global')
+    expect(MUSIC_SYSTEM_PROMPT).toContain('never its name')
+  })
+
+  it('a selection reads as track, section and bars, once', () => {
+    const doc = newScore()
+    const track = doc.tracks.find((t) => t.kind === 'notes')!
+    const section = doc.sections[0]!
+    const label = selectionLabel(doc, track.id, [
+      { section: section.id, bar: 1, note: 1 },
+      { section: section.id, bar: 1, note: 4 },
+    ])
+    expect(label).toBe(`${track.name}, ${section.name} (section "${section.id}"): bar 1, notes 1–4`)
+    expect(
+      selectionLabel(doc, track.id, [
+        { section: section.id, bar: 1, note: 2 },
+        { section: section.id, bar: 2, note: 1 },
+        { section: section.id, bar: 3, note: 1 },
+      ]),
+    ).toBe(`${track.name}, ${section.name} (section "${section.id}"): bars 1–3, 3 notes`)
   })
 })

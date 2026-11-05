@@ -2753,7 +2753,16 @@ Created with `createAgentSurface` only when `context.agentSessionId` is present,
 - The workspace control's `music_library_search` and `music_library_open` are in the same
   dock (music-library.md › Agent tools); the prompt names them for "find a piece" requests.
 - `scoreText` lives in `music-core` (`score-text.ts`), so the CLI's `music_read` gives the
-  same text. Acceptance: `music surface checks the score and suggests chords without
+  same text. A section's line names its id as such (`Section id "a", name "Verse" (8
+  bars)`): models used the name where ops take the id.
+- The prompt (real-model review, 2026-11-05) also says: at most 4 bars per `music_apply`
+  call, then the next call; the whole song's tempo is `set_global` (a `set_bar` tempo only
+  for a change mid-song the user asked for); sections by id, never by name. The selection
+  chip reads `Melody, Verse (section "a"): bar 1, notes 1–4` (or `bars 1–3, 9 notes`).
+  Acceptance (`apps/music/tests/agent-read.test.ts`): `the score text names each section by
+id so the model uses the id`, `the prompt keeps batches short and the tempo global`, `a
+selection reads as track, section and bars, once`.
+- Acceptance: `music surface checks the score and suggests chords without
 editing` (`apps/music/tests/surface.test.ts`).
 - Run undo undoes a run's batches while they are still the latest changes, and answers
   `not-latest` after a later edit, as Code & Text does.

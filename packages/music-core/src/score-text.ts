@@ -82,7 +82,8 @@ export function scoreText(doc: MusicDoc, only?: string): string {
   ]
   const notes = doc.tracks.filter((t) => t.kind === 'notes')
   const section = (s: Section) => {
-    lines.push(`Section ${s.id} "${s.name}" (${s.bars.length} bars)`)
+    // ops address a section by id: the id comes first and is named as such
+    lines.push(`Section id "${s.id}", name "${s.name}" (${s.bars.length} bars)`)
     for (const [track, pattern] of Object.entries(s.patterns ?? {}))
       lines.push(`  ${track} in this section: ${patternText(pattern)}`)
     const contexts = sectionContexts(doc, s)
