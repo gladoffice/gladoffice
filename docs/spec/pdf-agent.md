@@ -204,7 +204,9 @@ switch is on ([ai-local-attachments.md](ai-local-attachments.md), Pictures).
   interface language (`aiSteps` in `src/locales`), with its one-based pages and names
   ("Filled Email", "Deleted pages 1, 9", "Redacted “phone number” (2 places)",
   "Inserted pages at the start"), never the tool's description (`PDF step summaries
-follow the interface language with one-based pages`).
+follow the interface language with one-based pages`). A fill names the field by its
+  label (the tooltip the form gives it), else by its name (`a PDF fill step names the
+  field by its label, not its id`).
 - **Confirmations.** The destructive notice of page deletion names the pages
   (`count` and `name`, for example 2 and "4, 5"), redaction names the quoted
   phrases and how many places (`name` and `count`).

@@ -22,6 +22,7 @@ import {
   type HostedAgentSurface,
 } from '@gladoffice/platform/agent-surface';
 import { documentStore } from '@/app/stores/documentStore';
+import { readFields } from '@/engine/pdfium/forms';
 import { historyStore } from '@/app/stores/historyStore';
 import { uiStore } from '@/app/stores/uiStore';
 import {
@@ -246,6 +247,22 @@ export function pdfSelection(
   };
 }
 
+/** A fill names the field as the form labels it (its tooltip), else by its name. */
+function labelled(tool: string, input: Record<string, unknown>): Record<string, unknown> {
+  const doc = documentStore.getState().doc;
+  if (tool !== 'pdf_fields_set' || !doc || !Number.isSafeInteger(input.page)) return input;
+  try {
+    const field = readFields(doc, (input.page as number) - 1).find(
+      (candidate) => candidate.index === input.fieldIndex,
+    );
+    const label = field?.alternateName.trim();
+    return label ? { ...input, name: label } : input;
+  } catch {
+    // a page out of range: the fill itself reports it
+    return input;
+  }
+}
+
 export function createPdfAgentSurface(options: PdfAgentSurfaceOptions = {}): PdfAgentSurface {
   const runs = new Map<string, RunEdits>();
   /** Counts edits that bypass the PDF history (text typed in edit mode). */
@@ -361,7 +378,7 @@ export function createPdfAgentSurface(options: PdfAgentSurfaceOptions = {}): Pdf
         recordEdit(run.id, sourceGeneration);
       },
     };
-    const summary = pdfToolSummary(call.name, call.input);
+    const summary = pdfToolSummary(call.name, labelled(call.name, call.input));
     /** The outcome of one edit through the user's own command. */
     const edit = (applied: boolean, done: string): ToolExecution => {
       if (committed) return { output: done, summary, mutated: true };

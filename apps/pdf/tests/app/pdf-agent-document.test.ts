@@ -33,6 +33,12 @@ async function setup() {
     flags: FIELD_FLAG.PASSWORD,
     rect: { left: 50, bottom: 100, right: 200, top: 130 },
   });
+  createField(doc, 0, {
+    type: FIELD.TEXTFIELD,
+    name: 'full_name',
+    alternateName: 'Full name',
+    rect: { left: 50, bottom: 150, right: 200, top: 180 },
+  });
   createAnnotation(doc, 0, {
     subtype: ANNOT.TEXT,
     name: 'original-note',
@@ -72,6 +78,19 @@ it('PDF agent fills real fields through manual validation and saves exact values
   await surface!.endRun({ runId: 'run' });
   expect(await surface!.undoRun({ runId: 'run' })).toEqual({ ok: true, value: 'undone' });
   expect(field('Name').value).toBe('Before');
+});
+
+// docs/spec/pdf-agent.md, summaries: a fill names the field as the form labels it
+it('a PDF fill step names the field by its label, not its id', async () => {
+  await setup();
+  const fill = (target: { index: number; name: string }) =>
+    execute('pdf_fields_set', { page: 1, fieldIndex: target.index, name: target.name, value: 'Ada' });
+  expect(await fill(field('full_name'))).toMatchObject({
+    ok: true,
+    value: { summary: 'Filled Full name' },
+  });
+  // a field without a label keeps its name
+  expect(await fill(field('Name'))).toMatchObject({ ok: true, value: { summary: 'Filled Name' } });
 });
 
 it('PDF agent does not expose or fill password fields', async () => {
