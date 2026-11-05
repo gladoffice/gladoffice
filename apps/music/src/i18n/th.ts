@@ -43,6 +43,13 @@ export default {
     'เรนเดอร์เพลงไม่สำเร็จ แก้ไขความเร็วเพลงหรือการตั้งค่าเสียงที่ระบุในรายการปัญหาของโน้ตเพลง แล้วลองใหม่',
   ai: 'AI',
   aiOpenAssistant: 'เปิดผู้ช่วย AI',
+  aiWroteBars: 'เขียน {count} ห้องเพลงในแทร็ก {track}',
+  aiWroteBarsTracks: 'เขียน {count} ห้องเพลงใน {tracks} แทร็ก',
+  aiChangedChords: 'เปลี่ยนคอร์ดใน {count} ห้องเพลง',
+  aiAddedBars: 'เพิ่ม {count} ห้องเพลง',
+  aiDeletedBars: 'ลบ {count} ห้องเพลง',
+  aiChangedScore: 'เปลี่ยนโน้ตเพลง',
+  aiEditRejected: 'การแก้ไขดนตรีถูกปฏิเสธ',
   // transport
   transport: 'การเล่น',
   play: 'เล่น',

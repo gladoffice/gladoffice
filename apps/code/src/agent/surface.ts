@@ -16,9 +16,25 @@ import { textTools } from './tools'
 /** Deleting this many lines in one batch is confirmed. */
 const LARGE_LINE_DELETION = 50
 /**
- * The lines a text_apply batch removes or rewrites, whatever its ops (replaceLines,
- * replaceText, applyDiff): the batch is tried on a copy of the text and every line of
- * the text before that the text after no longer holds counts. Read-only.
+ * Whether `after` is `before` edited in place (a rename, a changed argument): what they
+ * share at the start and the end is at least half of the longer line.
+ */
+function editedLine(before: string, after: string): boolean {
+  const max = Math.max(before.length, after.length)
+  const short = Math.min(before.length, after.length)
+  let start = 0
+  while (start < short && before[start] === after[start]) start++
+  let end = 0
+  while (end < short - start && before[before.length - 1 - end] === after[after.length - 1 - end])
+    end++
+  return (start + end) * 2 >= max
+}
+
+/**
+ * The lines a text_apply batch removes or rewrites into other text, whatever its ops
+ * (replaceLines, replaceText, applyDiff): the batch is tried on a copy of the text and
+ * every line of the text before that the text after no longer holds counts, unless the
+ * new line in its place is that line edited (a rename of 90 lines keeps them). Read-only.
  */
 function deletedLines(before: TextFile, input: Record<string, unknown>): DestructiveNotice | null {
   if (!Array.isArray(input.ops)) return null
@@ -27,12 +43,19 @@ function deletedLines(before: TextFile, input: Record<string, unknown>): Destruc
   if ('failure' in result) return null
   const left = new Map<string, number>()
   for (const line of result.file.lines) left.set(line, (left.get(line) ?? 0) + 1)
-  let count = 0
+  const gone: string[] = []
   for (const line of before.lines) {
     const kept = left.get(line) ?? 0
     if (kept > 0) left.set(line, kept - 1)
-    else count++
+    else gone.push(line)
   }
+  // the lines the text after has new, in order, stand in for the gone ones in order
+  const added = result.file.lines.filter((line) => {
+    const fresh = left.get(line) ?? 0
+    if (fresh > 0) left.set(line, fresh - 1)
+    return fresh > 0
+  })
+  const count = gone.filter((line, i) => !(i < added.length && editedLine(line, added[i]!))).length
   return count >= LARGE_LINE_DELETION ? { kind: 'delete-content', count } : null
 }
 import { TEXT_RENDER, renderPreview } from './render'

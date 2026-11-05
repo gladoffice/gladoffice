@@ -49,6 +49,13 @@ export default {
     'Die Musik konnte nicht gerendert werden. Korrigieren Sie das Tempo oder die Klangeinstellungen, die unter den Partiturproblemen aufgeführt sind, und versuchen Sie es erneut.',
   ai: 'AI',
   aiOpenAssistant: 'KI-Assistenten öffnen',
+  aiWroteBars: 'Takte in {track} geschrieben: {count}',
+  aiWroteBarsTracks: 'Takte geschrieben: {count} (Spuren: {tracks})',
+  aiChangedChords: 'Takte mit geänderten Akkorden: {count}',
+  aiAddedBars: 'Takte hinzugefügt: {count}',
+  aiDeletedBars: 'Takte gelöscht: {count}',
+  aiChangedScore: 'Partitur geändert',
+  aiEditRejected: 'Musikbearbeitung abgelehnt',
   // transport
   transport: 'Wiedergabe',
   play: 'Wiedergeben',

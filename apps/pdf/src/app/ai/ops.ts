@@ -26,7 +26,7 @@ export interface PdfOpContext {
    */
   progress(done: number, total: number): void;
 }
-/** `applied` is set by edits; reads and new-tab outputs leave it out. */
+/** `applied` is set by edits; reads, new-tab outputs and edits that kept the file leave it out. */
 export interface PdfOpResult {
   output: string;
   applied?: boolean;

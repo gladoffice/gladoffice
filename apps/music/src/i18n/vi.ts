@@ -43,6 +43,13 @@ export default {
     'Không thể kết xuất âm thanh. Hãy sửa nhịp độ hoặc cài đặt âm thanh được nêu trong danh sách vấn đề của bản nhạc, rồi thử lại.',
   ai: 'AI',
   aiOpenAssistant: 'Mở trợ lý AI',
+  aiWroteBars: 'Đã viết {count} ô nhịp vào rãnh {track}',
+  aiWroteBarsTracks: 'Đã viết {count} ô nhịp vào {tracks} rãnh',
+  aiChangedChords: 'Đã thay đổi hợp âm trong {count} ô nhịp',
+  aiAddedBars: 'Đã thêm {count} ô nhịp',
+  aiDeletedBars: 'Đã xóa {count} ô nhịp',
+  aiChangedScore: 'Đã thay đổi bản nhạc',
+  aiEditRejected: 'Chỉnh sửa nhạc bị từ chối',
   // transport
   transport: 'Phát nhạc',
   play: 'Phát',

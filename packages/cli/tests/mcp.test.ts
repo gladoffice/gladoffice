@@ -430,6 +430,21 @@ describe('mcp server', () => {
     expect(existsSync(join(dir, 'a.txt'))).toBe(false)
   })
 
+  it('words command errors in MCP terms: parameter names, never a scratch path', async () => {
+    const copy = join(dir, 'terms.docx')
+    copyFileSync(DOCX, copy)
+    const empty = await call('docs_apply', { file: copy, ops: [] })
+    expect(empty.isError).toBe(true)
+    expect(empty.text).not.toContain(ctx.scratchDir)
+    expect(empty.text).not.toContain('gladoffice-mcp-')
+    expect(empty.json().message).toBe('ops: expected a non-empty array of ops')
+    const range = await call('docs_read', { file: copy, range: 'x' })
+    expect(range.json().message).toMatch(/^`range` must look like/)
+    const exists = await call('create_docx', { markdown: '# a', out: copy })
+    expect(exists.json().message).toContain('(use `force` to overwrite)')
+    expect(exists.text).not.toMatch(/--[a-z]/)
+  })
+
   it('applies inline ops to a document without any file from the client', async () => {
     const copy = join(dir, 'edit.docx')
     copyFileSync(DOCX, copy)

@@ -77,6 +77,8 @@ interface DocumentOpOptions extends DocumentOpGuard {
   save?: (doc: PdfDocument) => Uint8Array;
   /** Password to reopen the result with: undefined keeps the current one, null clears it. */
   password?: string | null;
+  /** Whether to commit the result; false keeps the current bytes and commits nothing. */
+  keep?: (before: Uint8Array, after: Uint8Array) => boolean;
 }
 
 function captureDocumentOp(guard: DocumentOpGuard): () => void {
@@ -210,7 +212,8 @@ export function runDocumentOp(
         assertCurrent();
         await op(doc);
         assertCurrent();
-        return opts.save ? opts.save(doc) : saveDocument(doc);
+        const after = opts.save ? opts.save(doc) : saveDocument(doc);
+        return !opts.keep || opts.keep(before, after) ? after : before;
       } finally {
         doc.dispose();
       }

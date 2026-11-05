@@ -42,6 +42,13 @@ export default {
   renderInvalidSettings: '无法渲染音频。请根据乐谱问题提示修正速度或声音设置后重试。',
   ai: 'AI',
   aiOpenAssistant: '打开AI助手',
+  aiWroteBars: '已在{track}中写入{count}个小节',
+  aiWroteBarsTracks: '已在{tracks}个音轨中写入{count}个小节',
+  aiChangedChords: '已修改{count}个小节中的和弦',
+  aiAddedBars: '已添加{count}个小节',
+  aiDeletedBars: '已删除{count}个小节',
+  aiChangedScore: '已修改乐谱',
+  aiEditRejected: '音乐编辑已被拒绝',
   // transport
   transport: '播放',
   play: '播放',

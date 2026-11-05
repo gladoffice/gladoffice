@@ -166,3 +166,36 @@ export function mcpEnvelope<T>(value: T, tools: ResolvedTool[], key = ''): T {
     ) as T
   return value
 }
+
+const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+
+/**
+ * A command error as the MCP tool's caller sees it: a file the server wrote for an inline
+ * parameter is that parameter's name (never the server's scratch path), and a command-line
+ * flag of the tool is its parameter in backticks (`--force` → `force`).
+ */
+export function mcpErrorTerms<T extends { message: string; suggestion?: string }>(
+  error: T,
+  tool: ResolvedTool,
+  scratchDir: string,
+): T {
+  const byOption = new Map(tool.params.map((p) => [p.option, p.key]))
+  const scratch = new RegExp(`${escapeRegExp(scratchDir)}[\\\\/][^\\s:"'\`]*`, 'g')
+  const words = (text: string) =>
+    text
+      .replace(scratch, (path) => {
+        // an inline parameter's file is <option>-<id>.<ext>; a named one keeps its file name
+        const name = path.split(/[\\/]/).pop() ?? ''
+        const option = /^([a-z][a-z-]*)-[0-9a-f]{8}\.\w+$/.exec(name)?.[1]
+        return (option && byOption.get(option)) ?? name
+      })
+      .replace(/(^|[\s(])--([a-z][a-z-]*)\b/g, (whole, lead: string, option: string) => {
+        const key = byOption.get(option)
+        return key ? `${lead}\`${key}\`` : whole
+      })
+  return {
+    ...error,
+    message: words(error.message),
+    ...(error.suggestion !== undefined ? { suggestion: words(error.suggestion) } : {}),
+  }
+}

@@ -107,6 +107,40 @@ test('an outside client edits a document through the page bridge', async ({ page
   expect((await answer(page, 'result', 'c3')).reply).toMatchObject({ ok: false, code: 'forbidden' })
 })
 
+test('a Docs block an outside client wrote shows at once with no AI provider set', async ({
+  page,
+}) => {
+  await page.goto('/')
+  await answer(page, 'page_ready')
+  await send(page, hello('Test Harness'))
+  await page.locator('#bridge-dialog').getByRole('button', { name: 'Allow' }).click()
+  await answer(page, 'welcome', 'h')
+  await send(page, {
+    type: 'call',
+    id: 'd1',
+    session: 's1',
+    tool: 'document_new',
+    input: { kind: 'docs' },
+  })
+  const created = (await answer(page, 'result', 'd1')).reply as { value: { tabId: string } }
+  await send(page, {
+    type: 'call',
+    id: 'd2',
+    session: 's1',
+    tool: 'tab_execute',
+    input: {
+      tabId: created.value.tabId,
+      tool: 'insert_content',
+      input: { html: '<h1>From outside</h1><p>Written by the harness.</p>' },
+    },
+  })
+  expect((await answer(page, 'result', 'd2')).reply).toMatchObject({ ok: true })
+  // the edited blocks carry the AI highlight class; the AI gate never hides document content
+  const docs = await editor(page, 'docs')
+  await expect(docs.locator('.ProseMirror h1.ai-changed')).toBeVisible()
+  await expect(docs.locator('.ProseMirror p', { hasText: 'Written by the harness.' })).toBeVisible()
+})
+
 test('the page bridge ignores another origin and another frame', async ({ page }) => {
   await page.goto('/')
   await answer(page, 'page_ready')

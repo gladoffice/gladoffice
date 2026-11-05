@@ -47,6 +47,13 @@ export default {
     'Impossibile eseguire il rendering audio. Correggi il tempo o le impostazioni audio segnalate nei problemi dello spartito e riprova.',
   ai: 'AI',
   aiOpenAssistant: 'Apri assistente AI',
+  aiWroteBars: 'Battute scritte in {track}: {count}',
+  aiWroteBarsTracks: 'Battute scritte: {count} (tracce: {tracks})',
+  aiChangedChords: 'Battute con accordi modificati: {count}',
+  aiAddedBars: 'Battute aggiunte: {count}',
+  aiDeletedBars: 'Battute eliminate: {count}',
+  aiChangedScore: 'Spartito modificato',
+  aiEditRejected: 'Modifica musicale rifiutata',
   // transport
   transport: 'Riproduzione',
   play: 'Riproduci',

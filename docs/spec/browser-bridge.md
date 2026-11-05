@@ -241,6 +241,7 @@ E2E (`e2e/web/page-bridge.spec.ts`, a fake content script injected with Playwrig
 `addInitScript`; the real extension is tested by the browser-bridge E2E below):
 
 - `an outside client edits a document through the page bridge`
+- `a Docs block an outside client wrote shows at once with no AI provider set`
 - `the page bridge ignores another origin and another frame`
 - `the page bridge prompt and indicator fit a phone`
 

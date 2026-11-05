@@ -47,6 +47,13 @@ export default {
     'Zvuk se nepodařilo vygenerovat. Opravte tempo nebo nastavení zvuku uvedené v problémech partitury a zkuste to znovu.',
   ai: 'AI',
   aiOpenAssistant: 'Otevřít asistenta AI',
+  aiWroteBars: 'Zapsáno taktů ve stopě {track}: {count}',
+  aiWroteBarsTracks: 'Zapsáno taktů: {count} (počet stop: {tracks})',
+  aiChangedChords: 'Změněny akordy v taktech: {count}',
+  aiAddedBars: 'Přidáno taktů: {count}',
+  aiDeletedBars: 'Odstraněno taktů: {count}',
+  aiChangedScore: 'Partitura byla změněna',
+  aiEditRejected: 'Úprava hudby byla zamítnuta',
   // transport
   transport: 'Přehrávání',
   play: 'Přehrát',

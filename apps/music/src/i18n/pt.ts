@@ -49,6 +49,13 @@ export default {
     'Não foi possível renderizar o áudio. Corrija o andamento ou os ajustes de som indicados nos problemas da partitura e tente novamente.',
   ai: 'AI',
   aiOpenAssistant: 'Abrir assistente de IA',
+  aiWroteBars: 'Compassos escritos em {track}: {count}',
+  aiWroteBarsTracks: 'Compassos escritos: {count} (faixas: {tracks})',
+  aiChangedChords: 'Compassos com acordes alterados: {count}',
+  aiAddedBars: 'Compassos adicionados: {count}',
+  aiDeletedBars: 'Compassos excluídos: {count}',
+  aiChangedScore: 'Partitura alterada',
+  aiEditRejected: 'Edição musical rejeitada',
   // transport
   transport: 'Reprodução',
   play: 'Reproduzir',

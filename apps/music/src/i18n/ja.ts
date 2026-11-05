@@ -47,6 +47,13 @@ export default {
     '音声をレンダリングできませんでした。楽譜の問題一覧に表示されたテンポやサウンド設定を修正して、再試行してください。',
   ai: 'AI',
   aiOpenAssistant: 'AIアシスタントを開く',
+  aiWroteBars: '{track}に{count}小節を書き込みました',
+  aiWroteBarsTracks: '{tracks}トラックに{count}小節を書き込みました',
+  aiChangedChords: '{count}小節のコードを変更しました',
+  aiAddedBars: '{count}小節を追加しました',
+  aiDeletedBars: '{count}小節を削除しました',
+  aiChangedScore: '楽譜を変更しました',
+  aiEditRejected: '音楽の編集が拒否されました',
   // transport
   transport: '再生',
   play: '再生',

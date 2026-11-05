@@ -45,6 +45,13 @@ export default {
     'Gagal merender muzik. Betulkan tempo atau tetapan bunyi yang disenaraikan dalam masalah skor, kemudian cuba lagi.',
   ai: 'AI',
   aiOpenAssistant: 'Buka pembantu AI',
+  aiWroteBars: '{count} bar ditulis dalam {track}',
+  aiWroteBarsTracks: '{count} bar ditulis dalam {tracks} trek',
+  aiChangedChords: 'Kord diubah dalam {count} bar',
+  aiAddedBars: '{count} bar ditambah',
+  aiDeletedBars: '{count} bar dipadam',
+  aiChangedScore: 'Skor diubah',
+  aiEditRejected: 'Suntingan muzik ditolak',
   // transport
   transport: 'Main balik',
   play: 'Main',

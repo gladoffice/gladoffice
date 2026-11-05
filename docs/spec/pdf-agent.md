@@ -160,7 +160,11 @@ is one tagged history entry like the tools above.
   mailto. `pdf_metadata_remove` is Remove metadata
   (`protectActions.removeMetadata`). `pdf_compress` is the Compress command
   (`compressPdf`, the dialog's three quality presets and options); it reports each
-  page it has gone through. `pdf_ocr` is Convert › OCR (`convertActions.ocr`, the
+  page it has gone through. A result that is not smaller is dropped: the file and its
+  history stay as they were and the tool says it kept the original (`PDF compress
+keeps the original when the result is not smaller`); with `removeMetadata` or
+  `flattenAnnotations` the result is kept, and the tool says the file did not get
+  smaller. `pdf_ocr` is Convert › OCR (`convertActions.ocr`, the
   dialog's action): it recognizes the listed pages (default all) and adds their
   invisible text layer as one history entry. Pages that already have text are left
   alone unless `skipPagesWithText` is false; when every page has text nothing

@@ -48,6 +48,13 @@ export default {
     'Не удалось выполнить рендеринг музыки. Исправьте темп или параметры звука, указанные в списке проблем партитуры, и повторите попытку.',
   ai: 'ИИ',
   aiOpenAssistant: 'Открыть ИИ-помощника',
+  aiWroteBars: 'Записано тактов в дорожке {track}: {count}',
+  aiWroteBarsTracks: 'Записано тактов: {count} (дорожек: {tracks})',
+  aiChangedChords: 'Изменены аккорды в тактах: {count}',
+  aiAddedBars: 'Добавлено тактов: {count}',
+  aiDeletedBars: 'Удалено тактов: {count}',
+  aiChangedScore: 'Партитура изменена',
+  aiEditRejected: 'Изменение музыки отклонено',
   // transport
   transport: 'Воспроизведение',
   play: 'Воспроизвести',

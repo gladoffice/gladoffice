@@ -44,6 +44,13 @@ export default {
     '음악을 렌더링할 수 없습니다. 악보 문제 목록에 표시된 템포나 사운드 설정을 수정한 후 다시 시도하세요.',
   ai: 'AI',
   aiOpenAssistant: 'AI 도우미 열기',
+  aiWroteBars: '{track}에 {count}마디를 작성했습니다',
+  aiWroteBarsTracks: '{tracks}개 트랙에 {count}마디를 작성했습니다',
+  aiChangedChords: '{count}마디의 코드를 변경했습니다',
+  aiAddedBars: '{count}마디를 추가했습니다',
+  aiDeletedBars: '{count}마디를 삭제했습니다',
+  aiChangedScore: '악보를 변경했습니다',
+  aiEditRejected: '음악 편집이 거부되었습니다',
   // transport
   transport: '재생',
   play: '재생',

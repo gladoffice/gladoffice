@@ -86,7 +86,11 @@ address and model problems in plain words`). Provider response text is never sho
     unencrypted in IndexedDB, and the UI says so; in the desktop app it goes to the
     system keychain instead ([Desktop](#desktop)), in the mobile app to the device's
     secure storage ([mobile.md](mobile.md#in-app-ai)).
-  - Until a provider is configured, no AI control is visible anywhere.
+  - Until a provider is configured, no AI control is visible anywhere. Document
+    content is never hidden with them: a Docs block an outside AI edited carries the AI
+    highlight class `ai-changed`, and the gate (`apps/web/src/ai-gate.css`) leaves it
+    visible (`a Docs block an outside client wrote shows at once with no AI provider
+set`).
   - The settings dialog (`panel.ts`) holds only the provider, model, key, Thinking,
     Remember, Forget and Test connection, and, once a provider is configured, the
     Instructions (below). It has no chat and sends a request only when Test connection is
@@ -240,13 +244,24 @@ editing another tab`).
     all content", 2026-11-05); Code & Text `text_apply`
     removing or rewriting 50 or more lines, counted from the text before and after the
     batch whatever its ops (`replaceLines`, `replaceText`, `applyDiff`)
-    (`delete-content`); Music `music_apply` deleting or clearing 8 or more bars
-    (`delete_bar`, `delete_section` with its bars, `clear_bars`) or every bar the score
-    can lose (`delete-content`) (`music asks before deleting all or many bars`); the
+    (`delete-content`), where a line edited in place (a rename: the new line shares at
+    least half of the longer one at its start and end) is kept, not rewritten (`text
+surface does not ask about a rename that rewrites many lines but keeps them`); Music
+    `music_apply` losing 8 or more bars or every bar the score can lose
+    (`delete-content`) (`music asks before deleting all or many bars`), counted from the
+    score before and after the batch: the bars removed, or the most bars one track or the
+    chord symbols no longer fill, so bars cleared and written again in the same batch are
+    kept (`music does not ask about rewriting bars it fills again, or keeping half of
+them`); the
     workspace's `tab_close` with
     `discard` on a tab with unsaved changes (`close-discard`) and `document_save` of a
     tab that has a file (`overwrite-file`). Smaller edits run at once: every AI run is
     undone with Undo run.
+  - A call the tool refuses anyway is not asked about: the predicate answers null and
+    the tool returns its own error (Docs `replace_blocks` whose range is past the end or
+    whose html parses into no blocks: `does not ask about a replace_blocks call the tool
+refuses anyway`; Music a batch the score rejects, such as deleting its only section:
+    `music does not ask about a batch the score refuses anyway`).
   - An outside harness over the bridge is never asked: it has its own permission
     system. The control's callers say so explicitly (agent-rpc.md, Callers).
 - **Instructions in files.** When the tab's document came from a file (opened, dropped,
@@ -788,7 +803,9 @@ also ships without Node as a standalone installer and inside the desktop app, an
     errors the result is `partial` (not `ok`), the summary says how many, and
     `detail.check` lists the first ten; the summary counts slides for a deck and pages
     otherwise (`design write reports partial, with the check errors, when the written
-    file does not validate`).
+    file does not validate`). Text that found no slot (`detail.unplaced`) makes the
+    result `partial` too, and the summary says how many texts (`design write and
+apply-template report partial when content found no slot`).
   - `music read|apply|check|create|render|harmonize|search|open` for `.gladmusic` and
     the music library, and `convert` between `.gladmusic`, MusicXML and MIDI; MCP
     `music_read`, `music_apply`, `music_check`, `create_music`, `music_render`,
@@ -930,7 +947,10 @@ overlaps no other text`, `packages/pipelines/tests/layout-audit.test.ts`).
   (`says a file is empty, plain text, cut off or a legacy OLE file`), or another kind
   than the command reads or the extension says, with the tools for it
   (`names the kind of a file given to the wrong tools, or under the wrong extension`).
-  The package limits are checked before (`resource_limit`); `render` and the live tools
+  `info` of a file whose extension is not an Office one or .pdf but whose bytes are (a
+  .docx saved as .txt) describes it as what it is: `format` is the real kind,
+  `extension` the name's, and the summary says `docx (named .txt)` (`info describes a
+file by its bytes when its extension says another kind`). The package limits are checked before (`resource_limit`); `render` and the live tools
   leave the bytes to the renderer and the app.
 - **Path policy.** `GLADOFFICE_ALLOWED_ROOTS` confines every file the CLI reads or writes,
   including the images next to a template file given to `design create --template`

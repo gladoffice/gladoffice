@@ -57,6 +57,43 @@ const firstNote = (doc: Awaited<ReturnType<typeof parseMusicFile>>) =>
   doc.sections.find((s) => s.id === 'a')!.bars[0]!.notes.melody![0]!.pitch
 
 describe('music agent surface', () => {
+  // the dock shows step summaries as given: what changed and where, not op names
+  it('music step summaries say what changed in plain words, in the interface language', async () => {
+    const { handle, run } = await open()
+    const notes = (pitch: string) =>
+      [1, 2, 3, 4].map((bar) => ({ op: 'set_note', section: 'a', bar, note: 1, pitch, dur: '4' }))
+    const [wrote, chords, added, deleted, rejected] = await run('summaries', [
+      { name: 'music_apply', input: { ops: notes('E5') } },
+      {
+        name: 'music_apply',
+        input: { ops: [{ op: 'set_chord', section: 'a', bar: 2, beat: 1, symbol: 'Em7' }] },
+      },
+      {
+        name: 'music_apply',
+        input: {
+          ops: [
+            { op: 'add_bar', section: 'a' },
+            { op: 'add_bar', section: 'a' },
+          ],
+        },
+      },
+      { name: 'music_apply', input: { ops: [{ op: 'delete_bar', section: 'a', bar: 9 }] } },
+      { name: 'music_apply', input: { ops: [{ op: 'nope' }] } },
+    ])
+    expect(wrote!.summary).toBe('Wrote 4 bar(s) in Melody')
+    expect(chords!.summary).toBe('Changed the chords in 1 bar(s)')
+    expect(added!.summary).toBe('Added 2 bar(s)')
+    expect(deleted!.summary).toBe('Deleted 1 bar(s)')
+    expect(rejected!.summary).toBe('Music edit rejected')
+    handle.setLang?.('de')
+    await vi.waitFor(async () => {
+      const [again] = await run('summaries-de', [
+        { name: 'music_apply', input: { ops: notes('G5') } },
+      ])
+      expect(again!.summary).not.toBe('Wrote 4 bar(s) in Melody')
+    })
+  })
+
   it('reads the score and lists its tools', async () => {
     const { agent, value, run, handle } = await open()
     const context = value(await agent.inspect({}))

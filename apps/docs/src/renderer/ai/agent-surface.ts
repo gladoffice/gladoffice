@@ -26,6 +26,7 @@ import {
   AGENT_SYSTEM_PROMPT,
   buildDocContext,
   getSelectionScope,
+  parseHtmlFragment,
   type AiTrack,
   type NumIds,
   type SelectionScope,
@@ -157,13 +158,26 @@ const DESTRUCTIVE: Partial<
     const count = deletedBlockCount(editor, input.ops)
     return count >= LARGE_BLOCKS ? { kind: 'delete-content', count } : null
   },
-  replace_blocks(input) {
+  replace_blocks(input, editor) {
     // a replacement with no content is a deletion
-    const count = Number(input.endBlockIndex) - Number(input.startBlockIndex) + 1
-    const empty = typeof input.html === 'string' && !input.html.replace(/<[^>]*>|&nbsp;|\s/g, '')
-    return empty && count >= LARGE_BLOCKS ? { kind: 'delete-content', count } : null
+    const { startBlockIndex: start, endBlockIndex: end, html } = input
+    const count = Number(end) - Number(start) + 1
+    const empty = typeof html === 'string' && !html.replace(/<[^>]*>|&nbsp;|\s/g, '')
+    if (!empty || count < LARGE_BLOCKS) return null
+    // a call the tool refuses (a range past the end, html with no blocks) is not asked about
+    const inRange =
+      Number.isInteger(start) && Number(start) >= 0 && Number(end) < editor.state.doc.childCount
+    return inRange && parsesToBlocks(html) ? { kind: 'delete-content', count } : null
   },
   write_document: (input) => (input.replaceDocument === true ? { kind: 'replace-document' } : null),
+}
+/** Whether replace_blocks would get any blocks from this html; a parse error is a refusal too. */
+function parsesToBlocks(html: string): boolean {
+  try {
+    return parseHtmlFragment(html, { bullet: null, ordered: null }).length > 0
+  } catch {
+    return false
+  }
 }
 const WRITES = new Set([
   'insert_content',

@@ -25,6 +25,11 @@ export function compressPdf(
     async (doc) => {
       await compressDocument(doc, { ...COMPRESS_PRESETS[preset], ...options }, encodeJpegInBrowser);
     },
-    guard,
+    {
+      ...guard,
+      // a result that is not smaller is dropped, unless it also removes metadata or flattens
+      keep: (before, after) =>
+        after.length < before.length || options.removeMetadata || options.flattenAnnotations,
+    },
   );
 }

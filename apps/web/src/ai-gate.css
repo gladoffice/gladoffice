@@ -4,11 +4,13 @@
    UI with ai-* classes (panels, rails, ribbon entries, popovers, chat) and a
    .copilot panel; copilot-* names are matched exactly because layout roots
    carry state classes such as copilot-collapsed. The few AI controls without
-   such a class carry .gladoffice-ai. Nothing here depends on the UI language. */
+   such a class carry .gladoffice-ai. Nothing here depends on the UI language.
+   Document content is never hidden: a Docs block an outside AI edited carries
+   .ai-changed (its highlight) and stays visible with no provider set. */
 :root[data-gladoffice-ai='off']
   :is(
-    [class^='ai-'],
-    [class*=' ai-'],
+    [class^='ai-']:not(.ai-changed),
+    [class*=' ai-']:not(.ai-changed),
     .gladoffice-ai,
     .copilot,
     .copilot-badge,

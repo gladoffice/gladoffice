@@ -51,6 +51,14 @@ export const en = {
     'Could not render the music. Correct the tempo or sound settings reported in the score issues, then try again.',
   ai: 'AI',
   aiOpenAssistant: 'Open AI assistant',
+  // AI step summaries in the dock (docs/spec/music.md, Agent surface)
+  aiWroteBars: 'Wrote {count} bar(s) in {track}',
+  aiWroteBarsTracks: 'Wrote {count} bar(s) in {tracks} tracks',
+  aiChangedChords: 'Changed the chords in {count} bar(s)',
+  aiAddedBars: 'Added {count} bar(s)',
+  aiDeletedBars: 'Deleted {count} bar(s)',
+  aiChangedScore: 'Changed the score',
+  aiEditRejected: 'Music edit rejected',
   // transport
   transport: 'Playback',
   play: 'Play',

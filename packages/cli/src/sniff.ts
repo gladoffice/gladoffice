@@ -72,6 +72,17 @@ function sniffOffice(path: string): { family: OfficeFamily } | { problem: string
 }
 
 /**
+ * The kind a file's bytes say when they are an Office package or a PDF, else undefined
+ * (text, or anything else). `info` describes a .docx saved as .txt as the docx it is.
+ */
+export function sniffFormat(path: string): OfficeFamily | 'pdf' | undefined {
+  if (statSync(path).size === 0) return undefined
+  if (head(path, 5).toString('latin1') === '%PDF-') return 'pdf'
+  const found = sniffOffice(path)
+  return 'family' in found ? found.family : undefined
+}
+
+/**
  * Refuses an Office input that is broken or of another kind than `expected` (the command's)
  * or than its own extension says. A file whose extension is not an Office one and that is not
  * a ZIP package is left to the command (sheet read takes a CSV).
