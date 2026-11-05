@@ -308,12 +308,19 @@ test('Docs phone picture dialogs preserve images on cancellation', async ({ page
   const image = frame.locator('.editor-scroll .tiptap .doc-img-wrap img').first()
   await expect(image).toBeVisible()
   const original = await image.getAttribute('src')
-  for (const name of ['Crop', 'Remove Background']) {
+  // the shared Remove background dialog names itself (docs/spec/editors.md, Remove Background)
+  for (const [name, title] of [
+    ['Crop', 'Crop'],
+    ['Remove Background', 'Remove background'],
+  ]) {
     await image.click()
     await clickRibbonButton(frame, name)
-    const dialog = frame.getByRole('dialog', { name, exact: true })
+    const dialog = frame.getByRole('dialog', { name: title, exact: true })
     await inspectPhoneDialog(dialog)
-    if (name === 'Remove Background') await dialog.getByRole('slider').fill('50')
+    if (name === 'Remove Background') {
+      await clickReachable(dialog.getByRole('radio', { name: 'By color', exact: true }))
+      await dialog.getByRole('slider').fill('50')
+    }
     await dismissPhoneDialog(dialog)
     await expect(image).toHaveAttribute('src', original!)
   }

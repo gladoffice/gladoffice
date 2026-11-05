@@ -90,8 +90,10 @@ test('Docs removes a picture background and reopens transparent pixels', async (
 }, testInfo) => {
   const { frame, picture } = await openPicture(page)
   await frame.getByRole('button', { name: 'Remove Background', exact: true }).click()
-  const dialog = frame.getByRole('dialog', { name: 'Remove Background', exact: true })
-  await expect(dialog.getByRole('slider')).toHaveValue('30')
+  // the shared dialog (docs/spec/editors.md, Remove Background): By color, without the model
+  const dialog = frame.getByRole('dialog', { name: 'Remove background', exact: true })
+  await dialog.getByRole('radio', { name: 'By color', exact: true }).click()
+  await expect(dialog.getByRole('slider')).toHaveValue('15')
   await dialog.getByRole('slider').fill('35')
   await dialog.getByRole('button', { name: 'Apply', exact: true }).click()
   await expect(dialog).toHaveCount(0)

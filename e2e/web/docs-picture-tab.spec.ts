@@ -117,9 +117,13 @@ test('Docs Picture Format resets intrinsic size and preserves picture dialog lau
   expect(
     (await parseDocx(saved.bytes)).blocks.find((block) => block.type === 'image'),
   ).toMatchObject({ imageWidthPx: 120, imageHeightPx: 80 })
-  for (const label of ['Crop', 'Remove Background']) {
+  // the shared Remove background dialog names itself (docs/spec/editors.md, Remove Background)
+  for (const [label, title] of [
+    ['Crop', 'Crop'],
+    ['Remove Background', 'Remove background'],
+  ]) {
     await tab.getByRole('button', { name: label, exact: true }).click()
-    const dialog = frame.getByRole('dialog', { name: label, exact: true })
+    const dialog = frame.getByRole('dialog', { name: title, exact: true })
     await expect(dialog).toBeVisible()
     await dialog.getByRole('button', { name: 'Cancel', exact: true }).click()
     await expect(dialog).toHaveCount(0)
