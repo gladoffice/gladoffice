@@ -66,6 +66,16 @@ function readingOrder(a: Box, b: Box): number {
   const line = Math.min(a.height, b.height) * 0.5
   return Math.abs(a.y - b.y) < line ? a.x - b.x : a.y - b.y
 }
+/**
+ * Slots in reading order, the slots of one item group together in its place: entries
+ * written in rows (every heading, then every body) fill the cards entry by entry even
+ * where one card's heading sits a little higher than the next card's.
+ */
+function slotOrder(a: { box: Box; item?: Box }, b: { box: Box; item?: Box }): number {
+  if (a.item && b.item && a.item !== b.item)
+    return readingOrder(a.item, b.item) || readingOrder(a.box, b.box)
+  return readingOrder(a.box, b.box)
+}
 
 /** any element in the list (or its groups) has a role of its own */
 function hasOwnRoles(els: CanvasElement[]): boolean {
@@ -99,6 +109,8 @@ interface Found {
   list: CanvasElement[]
   role?: ElementRole
   items?: GroupElement[]
+  /** the box of the item group (role `item`) it sits in, outside a collection */
+  item?: Box
 }
 
 /**
@@ -113,13 +125,14 @@ function find(
   page: Box,
   out: Found[],
   copies?: ReadonlyMap<CanvasElement, unknown>,
+  item?: Box,
 ) {
   for (const el of els) {
     // slide-master shapes are the deck's old design; a text's copy follows the text;
     // the Header and Footer boxes (date, footer text, number) are furniture, not content
     if (el.master || copies?.has(el) || (el.type === 'text' && el.footer)) continue
     const box = { x: origin.x + el.x, y: origin.y + el.y, width: el.width, height: el.height }
-    const at = { el, box, list: els }
+    const at = { el, box, list: els, ...(item ? { item } : {}) }
     if (own) {
       const role =
         el.role ??
@@ -132,8 +145,10 @@ function find(
         )
         out.push({ ...at, role, items })
       } else if (role && role !== 'section' && role !== 'item') out.push({ ...at, role })
-      // a page band or a decorative group may hold elements with roles
-      else if (el.type === 'group') find(el.children, box, side, own, page, out, copies)
+      // a page band or a decorative group may hold elements with roles; an item group's
+      // slots read as one entry (a card's heading, price and body together)
+      else if (el.type === 'group')
+        find(el.children, box, side, own, page, out, copies, role === 'item' ? box : item)
       // the user's own text box among the roles (not a number or a sign: decoration)
       else if (side === 'source' && el.type === 'text' && hasText(el) && LETTER.test(el.text))
         out.push(at)
@@ -241,7 +256,7 @@ function slotsOf(
   textRoles(found, top ? page : origin, top)
   return found
     .filter((f): f is Found & { role: ElementRole } => !!f.role)
-    .sort((a, b) => readingOrder(a.box, b.box))
+    .sort(slotOrder)
     .map(({ el, role, box, list, items }) => ({ el, role, box, list, ...(items ? { items } : {}) }))
 }
 

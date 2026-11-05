@@ -542,6 +542,12 @@ label}`), items (`{heading, body, price}`: cards, features, steps, pricing tiers
     that layout is kept, so a three-item agenda fills the agenda page's three items
     instead of being split over three pages. A template page without a collection keeps
     the loose layout (its stat slots), so the entries are not run together into one list.
+  - **Cards stay whole.** A template page's item groups (cards) that are not a
+    collection read slot by slot as one entry each, in the order of the cards, so
+    entries written in rows (every heading, then every price, then every body) fill
+    the cards entry by entry even where one card's heading sits higher than the next
+    card's (`each entry lands whole in one item group and no sample text stays`, with the
+    real template `presentation-brisa-santiago-launch-g34038`).
   - **Nothing moves silently.** The result lists what still had no slot: `unplaced`, one
     entry per page with the page index, where the text went (`notes`, or the index of the
     page added for it outside a deck) and the texts (each cut to 80 characters), plus a
