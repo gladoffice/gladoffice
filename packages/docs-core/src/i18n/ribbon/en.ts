@@ -719,7 +719,7 @@ export const en = {
   ribbonAiCommentsTip:
     'AI works through the {count} unresolved comments: edits per comment, replies with what changed, then resolves',
   ribbonAiCommentsPrompt:
-    'Address every unresolved comment in the document: for each one, apply the requested change, reply describing what changed, then resolve it; if a comment is a question or ambiguous, reply without modifying the document.',
+    'Address every unresolved comment in the document: for each one, reply saying what you will change, apply the change, then resolve it; if a comment is a question or ambiguous, reply without modifying the document.',
   ribbonShowCommentsTip: 'Show comments ({count})',
   ribbonTrackChanges: 'Track Changes',
   ribbonTrackChangesTip:

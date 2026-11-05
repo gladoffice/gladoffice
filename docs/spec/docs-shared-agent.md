@@ -184,6 +184,10 @@ From the MCP test pass of 2026-10-28 (Docs and document conversions):
   search that finds nothing says the text does not occur, not "No matching blocks".
 - `docs apply` rejects an op field the op does not take, naming the closest allowed
   field (`colour` → `color`), as `design_apply` does. `reply_comment` takes `author`.
+- Comments: a reply joins the comment's anchor, and an edit that rewrites the anchored
+  text (`replace_blocks`) removes it. The prompt and the Resolve Comments preset have
+  the model reply first, then edit (preferring `findReplace`, which keeps the anchor),
+  then resolve; a reply whose anchor is gone says so and that resolving still works.
 - `docs read` shows table cells separated by ` | ` and rows by new lines, inline
   equations as `$LaTeX$`, line breaks, a protected block's visible text (TOC lines,
   field results) and each list item's `list: {kind, level}`. `info` counts the same

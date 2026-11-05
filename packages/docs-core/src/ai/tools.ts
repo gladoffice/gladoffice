@@ -302,7 +302,7 @@ export const AGENT_TOOLS: AgentToolDef[] = [
   {
     name: 'reply_comment',
     description:
-      'Add a reply to a comment thread: after completing a requested change (summarize what changed), or to answer/ask back when the comment is a question or is ambiguous.',
+      'Add a reply to a comment thread: before making a requested change (summarize the change; a reply needs the comment\'s anchor, which rewriting the anchored text removes), or to answer/ask back when the comment is a question or is ambiguous.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -1589,7 +1589,7 @@ function executeSyncTool(
       if (!comments.reply(rootId, text)) {
         return fail(
           t('aiSumReplyComment'),
-          'the comment anchor no longer exists in the document; the reply was not added',
+          'the comment anchor no longer exists in the document (an edit rewrote the anchored text); the reply was not added. resolve_comment still works; for the next comments reply before editing',
         )
       }
       return {

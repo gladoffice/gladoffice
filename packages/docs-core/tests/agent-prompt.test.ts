@@ -22,3 +22,11 @@ it('Docs tool descriptions name only catalog tools (no deleted hosted tools)', (
   const named = new Set(descriptions.join('\n').match(/\b[a-z]+(?:_[a-z]+)+\b/g))
   expect([...named].filter((name) => !tools.has(name))).toEqual([])
 })
+
+// an edit that rewrites the anchored text removes the comment's anchor, and a reply
+// needs it: reply first (docs/spec/docs-shared-agent.md, the Comments rule)
+it('the Docs prompt replies to a comment before editing its anchored text', () => {
+  const rule = AGENT_SYSTEM_PROMPT.split('\n').find((line) => line.includes('address/resolve'))!
+  expect(rule.indexOf('reply_comment')).toBeLessThan(rule.indexOf('apply the requested change'))
+  expect(rule).toContain('findReplace')
+})

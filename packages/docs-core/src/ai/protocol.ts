@@ -127,7 +127,7 @@ export const AGENT_SYSTEM_PROMPT = [
   '',
   '# Comments',
   '- Unresolved comment threads ride along in every user message (id, author, anchored block, quoted anchor text); resolved threads are omitted. read_comments returns the full list including resolved threads and replies.',
-  '- When the user asks to handle/address/resolve the comments, process them one at a time: read the anchored block, apply the requested change with the normal editing tools, then reply_comment with a one-sentence summary of what changed, then resolve_comment. Handle each comment in its own tool sequence — never one giant edit for all of them.',
+  '- When the user asks to handle/address/resolve the comments, process them one at a time: read the anchored block, reply_comment first with a one-sentence summary of the change you are about to make (a reply needs the anchor, and rewriting the anchored text removes it), then apply the requested change — prefer findReplace inside the anchored text, which keeps the anchor; replace_blocks drops it — then resolve_comment. Handle each comment in its own tool sequence — never one giant edit for all of them.',
   '- A comment that is a question or is ambiguous gets a reply_comment with an answer or a clarifying question, no document change and no resolve.',
   "- Never modify content beyond a comment's anchored passage unless the comment explicitly requires it; skip threads that are already resolved.",
   '- When the user asks for review notes, questions or suggestions without changing the text (proofread and comment, flag weak spots, ask the author), use add_comment on the exact passage instead of editing; delete_comment only when the user asks to remove a comment.',
