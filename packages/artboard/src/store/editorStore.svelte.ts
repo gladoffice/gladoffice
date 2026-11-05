@@ -262,7 +262,11 @@ class EditorStore {
     if (next === this.doc) return
     // auto layout: the stored geometry is the layout at the document's width, kept in the
     // same step as the change (docs/spec/auto-layout.md, Principles 1)
-    next = relaidOut(next, this.pageIndex)
+    // every page the change touched, not only the one on show (an AI edit of page 3)
+    const before = new Map(this.doc.pages.map((page) => [page.id, page]))
+    next.pages.forEach((page, index) => {
+      if (index === this.pageIndex || before.get(page.id) !== page) next = relaidOut(next, index)
+    })
     // a change the relayout undid (a measured text height below the box's minimum height)
     // is no change: a new document would redraw the canvas, which measures again, forever
     if (sameTree(next, this.doc)) return

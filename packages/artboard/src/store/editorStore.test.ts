@@ -499,6 +499,30 @@ describe('auto layout', () => {
     expect(findElement(page, 'b')!.x).toBe(1030)
   })
 
+  // design t06 (2026-11-05): the AI added an FAQ to page 3 while page 1 was on show; the
+  // page kept its 4400 px and the section fell below its edge
+  it('an edit on a page not on show lays that page out too: a section added at the end grows it', () => {
+    const doc = createDocument({ width: 1440, height: 900 })
+    doc.kind = 'site'
+    const column = { direction: 'column' as const, gap: 0, padding: { t: 0, r: 0, b: 0, l: 0 }, align: 'start' as const, justify: 'start' as const }
+    const band = (id: string, y: number): ShapeElement =>
+      createShape({ id, x: 0, y, width: 1440, height: 400, layout: { width: 'fill', height: 'fixed' } })
+    doc.pages = [
+      { ...doc.pages[0]!, id: 'p1', height: 400, autoLayout: column, elements: [band('a', 0)] },
+      { ...doc.pages[0]!, id: 'p2', height: 800, autoLayout: column, elements: [band('b', 0), band('c', 400)] },
+    ]
+    store().loadDoc(doc)
+    const first = store().doc.pages[0]
+    const next = { ...store().doc, pages: [first!, structuredClone(store().doc.pages[1]!)] }
+    next.pages[1]!.elements.push(band('faq', 900))
+    store().replaceDocument(next)
+    const page = store().doc.pages[1]!
+    expect(findElement(page, 'faq')!.y).toBe(800)
+    expect(page.height).toBe(1200)
+    // a page the edit did not touch is left as it was
+    expect(store().doc.pages[0]).toBe(first)
+  })
+
   it("a text height the layout's minimum height overrides leaves the document as it was", () => {
     const text = createText({
       x: 0,
