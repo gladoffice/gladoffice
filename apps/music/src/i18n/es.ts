@@ -48,6 +48,13 @@ export default {
     'No se pudo generar el audio. Corrige el tempo o los ajustes de sonido indicados en los problemas de la partitura e inténtalo de nuevo.',
   ai: 'AI',
   aiOpenAssistant: 'Abrir asistente de IA',
+  aiWroteBars: 'Compases escritos en {track}: {count}',
+  aiWroteBarsTracks: 'Compases escritos: {count} (pistas: {tracks})',
+  aiChangedChords: 'Compases con acordes cambiados: {count}',
+  aiAddedBars: 'Compases añadidos: {count}',
+  aiDeletedBars: 'Compases eliminados: {count}',
+  aiChangedScore: 'Partitura modificada',
+  aiEditRejected: 'Edición musical rechazada',
   // transport
   transport: 'Reproducción',
   play: 'Reproducir',

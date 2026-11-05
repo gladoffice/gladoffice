@@ -43,6 +43,13 @@ export default {
     'Musik tidak dapat dirender. Perbaiki tempo atau pengaturan suara yang tercantum dalam masalah partitur, lalu coba lagi.',
   ai: 'AI',
   aiOpenAssistant: 'Buka asisten AI',
+  aiWroteBars: '{count} birama ditulis di {track}',
+  aiWroteBarsTracks: '{count} birama ditulis di {tracks} trek',
+  aiChangedChords: 'Akor diubah di {count} birama',
+  aiAddedBars: '{count} birama ditambahkan',
+  aiDeletedBars: '{count} birama dihapus',
+  aiChangedScore: 'Partitur diubah',
+  aiEditRejected: 'Pengeditan musik ditolak',
   // transport
   transport: 'Pemutaran',
   play: 'Putar',

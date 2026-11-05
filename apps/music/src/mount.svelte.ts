@@ -374,7 +374,7 @@ export async function mountEditor(
   // The agent surface exists only for a shell-minted mount session (docs/spec/music.md).
   if (context.agentSessionId) {
     flushSync()
-    agent = createMusicAgentSurface(controller)
+    agent = createMusicAgentSurface(controller, () => props.strings)
   }
 
   return {

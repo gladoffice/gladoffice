@@ -43,6 +43,13 @@ export default {
     'تعذر توليد الصوت. صحح السرعة أو إعدادات الصوت المشار إليها في مشكلات المدونة، ثم حاول مجددًا.',
   ai: 'الذكاء الاصطناعي',
   aiOpenAssistant: 'فتح مساعد الذكاء الاصطناعي',
+  aiWroteBars: 'الموازير المكتوبة في {track}: {count}',
+  aiWroteBarsTracks: 'الموازير المكتوبة: {count} (عدد المسارات: {tracks})',
+  aiChangedChords: 'الموازير التي تغيّرت تآلفاتها: {count}',
+  aiAddedBars: 'الموازير المضافة: {count}',
+  aiDeletedBars: 'الموازير المحذوفة: {count}',
+  aiChangedScore: 'تم تغيير المدونة الموسيقية',
+  aiEditRejected: 'تم رفض تعديل الموسيقى',
   // transport
   transport: 'التشغيل',
   play: 'تشغيل',

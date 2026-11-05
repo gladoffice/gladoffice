@@ -26,6 +26,8 @@ import {
 import { guideTool, opGroupTopics, opNamesArray, readGuide } from '@gladoffice/platform/op-catalog'
 import type { MusicDoc } from '@gladoffice/music-core'
 import type { Address, MusicController } from '../controller.svelte'
+import { trackName } from '../names'
+import { en, translate, type MusicKey, type MusicStrings } from '../strings'
 
 /** Deleting or clearing this many bars in one batch is confirmed. */
 const LARGE_BAR_COUNT = 8
@@ -173,29 +175,74 @@ export function musicTools(): AgentToolCapability[] {
   return tools
 }
 
+const barCells = (doc: MusicDoc) =>
+  doc.sections.flatMap((section) =>
+    section.bars.map((bar, i) => ({ key: `${section.id}:${i}`, bar })),
+  )
+
+/**
+ * A music_apply step's summary for the dock, from the score before and after: bars added
+ * or deleted, else the bars whose notes changed (in one track, or in several), else the
+ * bars whose chords changed, else "Changed the score".
+ */
+export function editSummary(before: MusicDoc, after: MusicDoc, strings: MusicStrings): string {
+  const t = (key: MusicKey, params?: Record<string, string | number>) =>
+    translate(strings, key, params)
+  const was = barCells(before)
+  const now = barCells(after)
+  if (now.length > was.length) return t('aiAddedBars', { count: now.length - was.length })
+  if (now.length < was.length) return t('aiDeletedBars', { count: was.length - now.length })
+  const changedTracks = new Set<string>()
+  const noteBars = new Set<string>()
+  const chordBars = new Set<string>()
+  const old = new Map(was.map(({ key, bar }) => [key, bar]))
+  for (const { key, bar } of now) {
+    const prior = old.get(key)
+    if (!prior) continue
+    for (const track of new Set([...Object.keys(prior.notes), ...Object.keys(bar.notes)]))
+      if (JSON.stringify(prior.notes[track]) !== JSON.stringify(bar.notes[track])) {
+        changedTracks.add(track)
+        noteBars.add(key)
+      }
+    if (JSON.stringify(prior.chords) !== JSON.stringify(bar.chords)) chordBars.add(key)
+  }
+  if (noteBars.size) {
+    if (changedTracks.size > 1)
+      return t('aiWroteBarsTracks', { count: noteBars.size, tracks: changedTracks.size })
+    const id = [...changedTracks][0]!
+    const track = after.tracks.find((candidate) => candidate.id === id)
+    return t('aiWroteBars', { count: noteBars.size, track: track ? trackName(track, strings) : id })
+  }
+  if (chordBars.size) return t('aiChangedChords', { count: chordBars.size })
+  return t('aiChangedScore')
+}
+
 export function createMusicAgentSurface(
   controller: MusicController,
+  /** the interface strings, for step summaries in the dock (English by default) */
+  strings: () => MusicStrings = () => en,
 ): HostedAgentSurface<Address[]> {
   /** the history steps of each run */
   const runs = new Map<string, number[]>()
   const topics = opGroupTopics(musicOpCatalogBody())
 
   function apply(ops: unknown, runId: string): ToolExecution {
+    const rejected = translate(strings(), 'aiEditRejected')
     if (!Array.isArray(ops) || !ops.length)
       return {
         output: 'ops must be a non-empty array of music ops',
         isError: true,
-        summary: 'Rejected',
+        summary: rejected,
       }
+    const before = controller.doc
     const result = controller.apply(ops)
     if ('failure' in result)
       return {
         output: JSON.stringify({ applied: false, failure: result.failure }),
         isError: true,
-        summary: 'Music edit rejected',
+        summary: rejected,
       }
     runs.set(runId, [...(runs.get(runId) ?? []), result.step])
-    const names = [...new Set(ops.map((op) => String((op as { op?: unknown }).op)))].join(', ')
     return {
       mutated: true,
       output: JSON.stringify({
@@ -203,7 +250,7 @@ export function createMusicAgentSurface(
         summary: result.summary,
         issues: checkScore(controller.doc).length,
       }),
-      summary: `Music edit (${names})`,
+      summary: editSummary(before, controller.doc, strings()),
     }
   }
 

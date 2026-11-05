@@ -45,6 +45,13 @@ export default {
     'संगीत रेंडर नहीं हो सका। स्वरलिपि की समस्याओं में बताई गई लय या ध्वनि सेटिंग ठीक करके फिर कोशिश करें।',
   ai: 'AI',
   aiOpenAssistant: 'AI सहायक खोलें',
+  aiWroteBars: '{track} में लिखे गए बार: {count}',
+  aiWroteBarsTracks: 'लिखे गए बार: {count} (ट्रैक: {tracks})',
+  aiChangedChords: 'कॉर्ड बदले गए बार: {count}',
+  aiAddedBars: 'जोड़े गए बार: {count}',
+  aiDeletedBars: 'हटाए गए बार: {count}',
+  aiChangedScore: 'स्वरलिपि बदली गई',
+  aiEditRejected: 'संगीत का संपादन अस्वीकार किया गया',
   // transport
   transport: 'प्लेबैक',
   play: 'चलाएँ',

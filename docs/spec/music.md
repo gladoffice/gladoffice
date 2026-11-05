@@ -2743,7 +2743,11 @@ Created with `createAgentSurface` only when `context.agentSessionId` is present,
 - `music_apply {ops}`: one batch of `applyMusicOps`, one undo step. Every op of the
   catalog: notes, expression marks, lyrics, clipboard (`paste`, `delete_notes`,
   `clear_bars`), harmony, structure, tracks (add, delete, copy, move, freeze), sound
-  (instruments, mix, patterns, master) and song.
+  (instruments, mix, patterns, master) and song. Its step summary in the dock says what
+  changed, in the interface language, from the score before and after: "Added 2 bar(s)",
+  "Deleted 1 bar(s)", "Wrote 4 bar(s) in Melody" (or "in 2 tracks"), "Changed the chords
+  in 1 bar(s)", else "Changed the score"; never op names (`music step summaries say what
+changed in plain words, in the interface language`).
 - `music_check {}`: the checker's findings as JSON (`code`, `severity`, section, bar,
   note, track, message), the same list `music_check` gives outside agents.
 - `music_harmonize {section, bar?, toBar?, track?, voice?}`: chord suggestions from the

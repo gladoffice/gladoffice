@@ -49,6 +49,13 @@ export default {
     'Impossible d’effectuer le rendu audio. Corrigez le tempo ou les réglages du son signalés dans les problèmes de la partition, puis réessayez.',
   ai: 'AI',
   aiOpenAssistant: 'Ouvrir l’assistant IA',
+  aiWroteBars: 'Mesures écrites dans {track} : {count}',
+  aiWroteBarsTracks: 'Mesures écrites : {count} (pistes : {tracks})',
+  aiChangedChords: 'Mesures aux accords modifiés : {count}',
+  aiAddedBars: 'Mesures ajoutées : {count}',
+  aiDeletedBars: 'Mesures supprimées : {count}',
+  aiChangedScore: 'Partition modifiée',
+  aiEditRejected: 'Modification musicale refusée',
   // transport
   transport: 'Lecture',
   play: 'Lire',

@@ -43,6 +43,13 @@ export default {
     'לא ניתן לעבד את המוזיקה. תקנו את הטמפו או את הגדרות הצליל שצוינו ברשימת הבעיות בפרטיטורה, ונסו שוב.',
   ai: 'AI',
   aiOpenAssistant: 'פתיחת עוזר AI',
+  aiWroteBars: 'תיבות שנכתבו ברצועה {track}: {count}',
+  aiWroteBarsTracks: 'תיבות שנכתבו: {count} (מספר הרצועות: {tracks})',
+  aiChangedChords: 'תיבות שהאקורדים בהן שונו: {count}',
+  aiAddedBars: 'תיבות שנוספו: {count}',
+  aiDeletedBars: 'תיבות שנמחקו: {count}',
+  aiChangedScore: 'הפרטיטורה שונתה',
+  aiEditRejected: 'עריכת המוזיקה נדחתה',
   // transport
   transport: 'השמעה',
   play: 'נגן',
