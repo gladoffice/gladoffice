@@ -448,3 +448,36 @@ describe('artboard agent template tools', () => {
     expect(bytes, `${bytes} UTF-8 bytes`).toBeLessThanOrEqual(15_100)
   })
 })
+
+// real-model showcase 2026-11-05: a thank-you slide kept the template's e-mail link (01),
+// fashion photos stayed on a launch deck (03) and one boat photo on every slide (04)
+describe('the sample content a template leaves', () => {
+  it("write_content and apply_template report the template's contacts and pictures left", async () => {
+    const { sampleTextOf } = await import('./surface')
+    const { createImage } = await import('../utils/factory')
+    const tpl = createDocument({ width: W, height: H })
+    tpl.pages[0]!.elements = [
+      createText({ text: 'Book at www.atelier.example or +44 20 7946 0000' }),
+      Object.assign(createText({ text: 'Write to us' }), { link: { url: 'mailto:hi@atelier.example' } }),
+    ]
+    const doc = createDocument({ width: W, height: H })
+    const photo = (id: string) =>
+      Object.assign(createImage({ src: 'https://tmpl0.gladoffice.com/img/coat.webp' }), {
+        id,
+        picture: 'coat.webp',
+        pictureOrigin: 'coat.webp',
+      })
+    doc.pages[0]!.elements = [
+      Object.assign(createText({ text: 'Join the beta: www.atelier.example' }), { id: 'cta' }),
+      Object.assign(createText({ text: 'Thank you' }), { id: 'thanks', link: { url: 'mailto:hi@atelier.example' } }),
+      Object.assign(createText({ text: 'Call +1 206 555 0142' }), { id: 'own' }),
+      photo('coat'),
+    ]
+    const left = sampleTextOf(doc, tpl, new Set(['Call +1 206 555 0142']))
+    expect(left.templateContacts!.contacts).toEqual([
+      { page: 0, id: 'cta', contact: 'www.atelier.example' },
+      { page: 0, id: 'thanks', contact: 'hi@atelier.example' },
+    ])
+    expect(left.templatePictures!.pictures).toEqual([{ picture: 'coat.webp', ids: ['coat'], pages: [0] }])
+  })
+})

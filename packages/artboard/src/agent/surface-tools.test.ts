@@ -231,3 +231,33 @@ describe('design_read on a design too large to read at once', () => {
     expect(read.note).toMatch(/design_read \{ ?page/)
   })
 })
+
+// real-model showcase 2026-11-05: every template picture was a design_check error, so the
+// model deleted them (05) or kept off-topic ones and the same photo on every slide (03, 04)
+describe('design_check and the pictures a template brought', () => {
+  it("design_check accepts the template's pictures and lists those still in place", async () => {
+    const doc = design()
+    const picture = (id: string, y: number) =>
+      Object.assign(
+        createImage({ src: 'https://tmpl0.gladoffice.com/img/boat.webp', x: 0, y, width: 300, height: 200 }),
+        { id, picture: 'boat.webp', pictureOrigin: 'boat.webp' },
+      )
+    doc.pages[0]!.elements.push(picture('boat1', 900))
+    doc.pages.push({ ...structuredClone(doc.pages[0]!), id: 'p2', elements: [picture('boat2', 100)] })
+    editor.loadDoc(doc)
+    const agent = createArtboardAgentSurface({})
+    const value = <T>(reply: Reply<T>): T => {
+      if (!reply.ok) throw new Error(`${reply.code}: ${reply.message}`)
+      return reply.value
+    }
+    value(await agent.beginRun({ runId: 'r', attachmentIds: [] }))
+    const check = out(
+      value(await agent.execute({ runId: 'r', call: { id: 'c', name: 'design_check', input: {} } })),
+    )
+    expect(check.errors.filter((e: string) => /image src/.test(e))).toEqual([])
+    expect(check.templatePictures).toMatchObject({
+      pictures: [{ picture: 'boat.webp', ids: ['boat1', 'boat2'], pages: [0, 1] }],
+    })
+    expect(check.templatePictures.hint).toMatch(/picture_replace/)
+  })
+})

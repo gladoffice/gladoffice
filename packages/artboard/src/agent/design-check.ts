@@ -22,6 +22,7 @@ import {
 } from './critic'
 import { drawPage } from './render'
 import { checkDesign } from './validate'
+import { forEachPictureSource } from '../../../templates/scripts/picture-sources.mjs'
 
 /** issues listed in a result */
 const MAX_LISTED = 60
@@ -189,11 +190,55 @@ export async function critiqueInApp(
   return { issues, estimate: !pretext }
 }
 
+/**
+ * The document as the validator reads it: a picture the editor placed from GladOffice's
+ * template or picture site (an address no design op can give) counts as present.
+ */
+function withPlacedPictures(doc: ArtboardDocument): ArtboardDocument {
+  let placed = false
+  forEachPictureSource(doc, ({ holder }) => {
+    if (holder.src && !/^(data|asset):/i.test(holder.src)) placed = true
+  })
+  if (!placed) return doc
+  const copy = structuredClone(doc)
+  forEachPictureSource(copy, ({ field, holder }) => {
+    if (holder.src && !/^(data|asset):/i.test(holder.src))
+      holder.src = field === 'image' ? '' : 'data:image/png;base64,'
+  })
+  return copy
+}
+
+const TEMPLATE_PICTURES_HINT =
+  "These frames still show the template's own pictures. Keep one only if it shows this topic; otherwise replace it with a library picture (picture_search, then picture_replace) or empty the frame (src \"\"). The same picture on several pages repeats: give each page its own or empty the frames."
+
+/** The template's own pictures still in place (never replaced), by picture. */
+export function templatePictures(doc: ArtboardDocument) {
+  const byName = new Map<string, { picture: string; ids: string[]; pages: number[] }>()
+  doc.pages.forEach((page, index) => {
+    const walk = (els: CanvasElement[]) => {
+      for (const el of els) {
+        if (el.type === 'group') walk(el.children)
+        if (el.type !== 'image' || !el.src || !el.pictureOrigin) continue
+        if (el.picture !== el.pictureOrigin || el.src.startsWith('data:')) continue
+        const entry = byName.get(el.picture) ?? { picture: el.picture, ids: [], pages: [] }
+        entry.ids.push(el.id)
+        if (!entry.pages.includes(index)) entry.pages.push(index)
+        byName.set(el.picture, entry)
+      }
+    }
+    walk(page.elements)
+  })
+  const pictures = [...byName.values()]
+  return pictures.length
+    ? { templatePictures: { pictures: pictures.slice(0, 12), hint: TEMPLATE_PICTURES_HINT } }
+    : {}
+}
+
 export async function designCheck(
   doc: ArtboardDocument,
   input: Record<string, unknown>,
 ): Promise<ToolExecution> {
-  const verdict = checkDesign(doc)
+  const verdict = checkDesign(withPlacedPictures(doc))
   const pages = pagesInput(input, doc.pages.length)
   const { issues, estimate } = await critiqueInApp(doc, pages)
   const counts = { error: 0, warn: 0, info: 0 }
@@ -218,6 +263,7 @@ export async function designCheck(
     ...(issues.length > listed.length ? { truncated: `${issues.length - listed.length} more issue(s); check fewer pages` } : {}),
     ...(drawnPages.length ? { overlay: `pictures of pages ${drawnPages.join(', ')}: issues boxed and numbered, rulers in page px` } : {}),
     ...(estimate ? { estimate: true } : {}),
+    ...templatePictures(doc),
   }
   const problems = counts.error + counts.warn
   return {

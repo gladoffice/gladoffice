@@ -241,14 +241,26 @@ a host: prompt, tools, bounded context, selection, tool execution and run undo.
   `body`, …; template-semantics.md) when it has one, so the model can write the text of
   a role with `setText` without touching its look.
 - The prompt (real-model review, 2026-11-05) also: cites `[slide N]` in a deck and
-  `[page N]` elsewhere; allows at most 3 render or `design_check` rounds a request, then
-  a report of what is left; has the reply list numbers, names, dates or quotes the user
+  `[page N]` elsewhere; once the design is written, allows at most 6 render or
+  `design_check` rounds a request, then a report of what is left (3 counted from the
+  start cut builds short, showcase 2026-11-05; ai.md, Run budget); has the reply list numbers, names, dates or quotes the user
   did not give as placeholders; after a template or `write_content` on existing content,
   says which sections or texts were left out; in a deck, sizes text for the slide (on a
   1920 px wide slide titles 56–80 px, body 28–40 px, never under 24 px); replaces a
-  template's photos that do not match the topic through `picture_search`. One template
-  per request was already a rule (`the prompt cites pages by their name, bounds checks
-  and flags invented facts`).
+  template's photos that do not match the topic through `picture_search`; on a website,
+  describes a one-page site (a landing page with several sections) with `write_design`,
+  since `write_content` makes one page per entry (it made a six-page site of section
+  bands, 2026-11-05). One template per request was already a rule (`the prompt cites
+  pages by their name, bounds checks and flags invented facts`).
+- `write_content`, `apply_template` and `design_check` name the template's sample
+  content left: `sampleText` (texts), `templateContacts` (its e-mail and web addresses
+  and phone numbers in a text or a link) and `templatePictures` (its pictures still in
+  their frames, by picture, with the pages each is on), each with what to do next.
+  `design_check` counts a picture the editor placed from the template or picture site as
+  present, not as a remote address (every template photo was an error, so the model
+  deleted them) (`design_check accepts the template's pictures and lists those still in
+  place`, `write_content and apply_template report the template's contacts and pictures
+  left`).
 - `design_apply {ops}` runs the shared ops atomically on an immer draft of the
   current document and installs the result with one `mapDocument` (one undo step).
   A batch that adds validator errors (a remote picture, a fill that is not a colour)

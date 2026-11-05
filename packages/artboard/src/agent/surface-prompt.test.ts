@@ -90,10 +90,11 @@ describe.each(variants)('$kind prompt (templates: $templates)', ({ kind, templat
     const text = await prompt()
     expect(text).toContain(kind === 'deck' ? '[slide 3](pagenav://3)' : '[page 3](pagenav://3)')
     expect(text).not.toContain(kind === 'deck' ? '[page 3]' : '[slide 3]')
-    expect(text).toContain('at most 3 render or design_check rounds a request')
+    expect(text).toContain('once the design is written, at most 6 render or design_check rounds a request')
     expect(text).toContain('numbers, names, dates or quotes the user did not give')
     if (kind === 'deck') expect(text).toMatch(/body text 28.40 px/)
     if (templates) expect(text).toContain('say which sections or texts it left out')
+    if (templates) expect(text).toContain('a one-page website (a landing page with several sections) is one page, so describe it with write_design')
   })
 })
 
