@@ -24,7 +24,10 @@ because its dock is hidden.
 Editor selection/preset requests must capture an editor-owned selection ID before
 moving focus. `model.enqueue({ id, selectionId, summary, prompt? })` preserves that
 handle. `model.selectQueued(id)` chooses its original target; moving the editor's
-live selection cannot retarget it. A preset only fills the draft. Both queued
+live selection cannot retarget it. The chosen selection shows once, as the
+composer's scope chip; the queue above lists only the other queued selections
+(`the selected context shows once, as the scope chip, and the queue lists the
+others`). A preset only fills the draft. Both queued
 selection and preset compose actions require a later explicit Send, unless the
 shell separately handles an already-authorized `send-preset` action by invoking
 `model.send()` directly. Merely rendering, changing provider settings, inspecting

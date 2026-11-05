@@ -476,7 +476,7 @@ it('queued selection removal and replacement stay disabled while a run is active
   session.emit({ status: 'running', runId: 'run-1' })
   flushSync()
   expect(
-    (ui.getByRole('button', { name: 'Remove queued selection Selection A' }) as HTMLButtonElement)
+    (ui.getByRole('button', { name: 'Remove queued selection Selection B' }) as HTMLButtonElement)
       .disabled,
   ).toBe(true)
   expect((ui.getByRole('button', { name: 'Use Selection B' }) as HTMLButtonElement).disabled).toBe(
@@ -834,4 +834,20 @@ it('the status line says what the model is doing, and a failure names the provid
       'does not know this model ID',
     )
   })
+})
+
+it('the selected context shows once, as the scope chip, and the queue lists the others', () => {
+  const { model, ui } = setup()
+  model.enqueue({ id: 'a', selectionId: 'selection-a', summary: 'Bar 1 note 1 to 4' })
+  model.selectQueued('a')
+  flushSync()
+  expect(ui.getAllByText('Bar 1 note 1 to 4')).toHaveLength(1)
+  expect(ui.queryByRole('region', { name: 'Selection queue' })).toBeNull()
+  model.enqueue({ id: 'b', selectionId: 'selection-b', summary: 'Bar 2' })
+  flushSync()
+  expect(ui.getAllByText('Bar 1 note 1 to 4')).toHaveLength(1)
+  expect(ui.getByRole('button', { name: 'Use Bar 2' })).toBeTruthy()
+  model.clearSelection()
+  flushSync()
+  expect(ui.getByRole('button', { name: 'Use Bar 1 note 1 to 4' })).toBeTruthy()
 })

@@ -86,6 +86,8 @@
       snapshot.session.status === 'disposed',
   )
   const selected = $derived(snapshot.queue.find((item) => item.id === snapshot.activeId))
+  // the selected item shows once, as the scope chip; the queue lists the others
+  const waiting = $derived(snapshot.queue.filter((item) => item.id !== snapshot.activeId))
   const groups = $derived(snapshot.session.runs)
   const messages = $derived(snapshot.session.displayMessages ?? [])
   const number = (value: number) => new Intl.NumberFormat(lang).format(value)
@@ -658,15 +660,14 @@
           </div>
         </section>
       {/if}
-      {#if snapshot.queue.length}
+      {#if waiting.length}
         <section class="queue" aria-label={t('queue')}>
-          {#each snapshot.queue as item (item.id)}
+          {#each waiting as item (item.id)}
             <div class="row">
               <button
                 class="queue-item"
                 type="button"
                 disabled={busy || snapshot.submitting}
-                aria-pressed={item.id === snapshot.activeId}
                 aria-label={t('useSelection', { name: item.summary })}
                 onclick={() => choose(item.id)}>{item.summary}</button
               >
@@ -1054,9 +1055,6 @@
   .queue-item {
     flex: 1 1 8rem;
     text-align: start;
-  }
-  .queue-item[aria-pressed='true'] {
-    border-color: var(--color-border-brand);
   }
   form {
     display: grid;
