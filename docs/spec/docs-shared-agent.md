@@ -288,6 +288,9 @@ The editor-local binding owns capture/launch and queue ports for later shared UI
 integration. Launch is an explicit method, never an effect of mounting or provider
 availability. Without an injected host, it cannot request shell UI. The browser
 mount advertises `write_document` only when the shell supplied
-`EditorContext.agentWriter`; image tools wait for a trusted attachment port.
+`EditorContext.agentWriter`; the picture tools (`insert_picture`, `replace_picture`,
+the watermark picture) are offered when the shell host can read run attachments
+(`AgentHostPort.readAttachment`): the mount resolves `attachment:ID` (or the attachment
+list's index, `attachment:0`) through it, PNG, JPEG or GIF only.
 This exposes the production document authority, not a mounted shared panel; legacy
 surfaces remain intact until the shared UI and full queue/preset bridge are ready.

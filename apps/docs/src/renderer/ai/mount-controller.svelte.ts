@@ -14,7 +14,7 @@ import { resolveQueue } from '@gladoffice/docs-core/ai/edit-queue'
 import { t } from '@gladoffice/docs-core/i18n/locale'
 import type { DocumentController } from '../document-controller.svelte'
 import { currentDocGeneration } from '../file-actions'
-import { createDocsAgentSurface } from './agent-surface'
+import { createDocsAgentSurface, hostAttachmentResolver } from './agent-surface'
 import { createDocsAgentQueue } from './agent-queue'
 import { createDocsAgentWriter, type WriterRun } from './agent-writer.svelte'
 
@@ -100,6 +100,14 @@ export function createDocsAgentMount(controller: DocumentController, context: Ed
         }
       : {}),
     getTrack: () => (trackState().track ? { author: 'AI Assistant' } : undefined),
+    // pictures the user attached to the run, read through the shell host
+    ...(context.agentHost?.readAttachment
+      ? {
+          resolveAttachment: hostAttachmentResolver(
+            context.agentHost.readAttachment.bind(context.agentHost),
+          ),
+        }
+      : {}),
     pagePreview: {
       get shown() {
         return controller.showPagePreview

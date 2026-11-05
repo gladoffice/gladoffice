@@ -5,6 +5,7 @@ import type { Node as ProseMirrorNode } from '@tiptap/pm/model'
 import { Step, type Mappable } from '@tiptap/pm/transform'
 import type {
   AgentErrorCode,
+  AgentHostPort,
   AgentProgress,
   AgentToolCapability,
   AgentToolDef,
@@ -56,6 +57,7 @@ import {
 } from '@gladoffice/docs-core/ai/edit-queue'
 import type { DocsAgentStorePort } from './store-access'
 import { GUIDE_TOOL } from '@gladoffice/platform/op-catalog'
+import { toBase64 } from '@gladoffice/platform/base64'
 import { DOCS_RENDER, renderDocs, type DocsPagePreview } from './render'
 import { advertiseDocsTools, readDocsGuide } from './guide'
 import {
@@ -83,7 +85,7 @@ export interface DocsAgentOptions {
   getReads?(): DocsAgentReads
   stores?: DocsAgentStorePort
   /** Trusted resolver, called only for an ID explicitly attached to this run. */
-  resolveAttachment?(id: string, signal: AbortSignal): Promise<{ dataUrl: string }>
+  resolveAttachment?(id: string, signal: AbortSignal, runId: string): Promise<{ dataUrl: string }>
   /** Uses the current provider's existing writer; never receives file/save APIs. */
   getWriter?(run: {
     runId: string
@@ -273,6 +275,37 @@ function remap(
 }
 
 /** The Docs document authority behind the shared agent (docs/spec/docs-shared-agent.md). */
+const PICTURE_TYPES: Record<string, string> = {
+  png: 'image/png',
+  jpg: 'image/jpeg',
+  jpeg: 'image/jpeg',
+  gif: 'image/gif',
+}
+
+/** The attachment resolver over the shell host's run attachments (PNG, JPEG or GIF). */
+export function hostAttachmentResolver(
+  readAttachment: NonNullable<AgentHostPort['readAttachment']>,
+): NonNullable<DocsAgentOptions['resolveAttachment']> {
+  return async (attachmentId, _signal, runId) => {
+    const reply = await readAttachment({
+      runId,
+      attachmentId,
+      accept: Object.keys(PICTURE_TYPES),
+    })
+    if (!reply.ok)
+      throw new AgentSurfaceError(
+        'invalid',
+        reply.code === 'unsupported'
+          ? 'The attachment is not a PNG, JPEG or GIF picture.'
+          : reply.message,
+      )
+    const type = PICTURE_TYPES[reply.value.name.split('.').pop()?.toLowerCase() ?? '']
+    if (!type)
+      throw new AgentSurfaceError('invalid', 'The attachment is not a PNG, JPEG or GIF picture.')
+    return { dataUrl: `data:${type};base64,${toBase64(reply.value.bytes)}` }
+  }
+}
+
 export function createDocsAgentSurface(options: DocsAgentOptions) {
   let editor = options.getEditor()
   let generation = options.getSourceGeneration()
@@ -478,16 +511,21 @@ export function createDocsAgentSurface(options: DocsAgentOptions) {
           : null
     if (imageField) {
       const reference = call.input[imageField]
-      const attachmentId =
+      const named =
         typeof reference === 'string' && reference.startsWith('attachment:')
           ? reference.slice(11)
           : null
+      // the attachment list shows an index too: attachment:0 names the first one
+      const attachmentId =
+        named && !run.attachmentIds.includes(named) && /^\d{1,3}$/.test(named)
+          ? (run.attachmentIds[Number(named)] ?? named)
+          : named
       if (!attachmentId || !run.attachmentIds.includes(attachmentId))
         throw new AgentSurfaceError('forbidden', 'Only explicitly attached images can be inserted.')
       if (!options.resolveAttachment)
         throw new AgentSurfaceError('unsupported', 'An attachment resolver is unavailable.')
       const resolved = await whileActive(
-        options.resolveAttachment(attachmentId, run.signal),
+        options.resolveAttachment(attachmentId, run.signal, run.id),
         run.signal,
       )
       gate()

@@ -24,7 +24,7 @@ const value = <T>(reply: Reply<T>): T => {
   if (!reply.ok) throw new Error(reply.message)
   return reply.value
 }
-async function fixture() {
+async function fixture(hostExtras: Partial<AgentHostPort> = {}) {
   const api = testHost()
   const target = document.body.appendChild(document.createElement('div'))
   let controller!: ReturnType<typeof createDocumentController>
@@ -52,15 +52,15 @@ async function fixture() {
   })
   flushSync()
   const requestAgent = vi.fn()
-  const host = { requestAgent } as unknown as AgentHostPort
+  const host = { requestAgent, ...hostExtras } as unknown as AgentHostPort
   const context = { agentSessionId: 'mount-session', agentHost: host } as EditorContext
   const binding = createDocsAgentMount(controller, context)!
   disposals.push(() => binding.dispose())
   flushSync()
   let sequence = 0
-  const begin = async () => {
+  const begin = async (attachmentIds: string[] = []) => {
     const runId = `run-${++sequence}`
-    value(await binding.surface.beginRun({ runId, attachmentIds: [] }))
+    value(await binding.surface.beginRun({ runId, attachmentIds }))
     return { runId }
   }
   return { controller, context, binding, requestAgent, begin }
@@ -285,4 +285,51 @@ it('citation links navigate the editor and never render other markup: Docs selec
   f.binding.dispose()
   f.binding.navigate('docnav://block/0')
   expect(f.controller.editor.state.selection.from).toBe(from)
+})
+
+// docs/spec/docs-shared-agent.md, Browser adapter mount: the dock-hosted Docs reads
+// attached pictures through the shell host
+it('the dock-hosted Docs inserts a picture attached to the run through the shell host', async () => {
+  const original = globalThis.Image
+  class DecodedImage {
+    naturalWidth = 1
+    naturalHeight = 1
+    onload: (() => void) | null = null
+    onerror: (() => void) | null = null
+    set src(_value: string) {
+      queueMicrotask(() => this.onload?.())
+    }
+  }
+  globalThis.Image = DecodedImage as unknown as typeof Image
+  disposals.push(() => {
+    globalThis.Image = original
+  })
+  const png = Uint8Array.from(
+    atob(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLbtAAAAABJRU5ErkJggg==',
+    ),
+    (c) => c.charCodeAt(0),
+  )
+  const readAttachment = vi.fn(async () => ({
+    ok: true as const,
+    value: { name: 'photo.PNG', bytes: png },
+  }))
+  const f = await fixture({ readAttachment })
+  const run = await f.begin(['pic'])
+  const result = await f.binding.surface.execute({
+    runId: run.runId,
+    call: { id: 'p', name: 'insert_picture', input: { url: 'attachment:pic', afterBlockIndex: 0 } },
+  })
+  expect(result).toMatchObject({ ok: true })
+  expect(readAttachment).toHaveBeenCalledWith(
+    expect.objectContaining({ runId: run.runId, attachmentId: 'pic' }),
+  )
+  expect(f.controller.editor.state.doc.child(1).attrs.blockType).toBe('image')
+  // the attachment list's index names the same picture
+  const byIndex = await f.binding.surface.execute({
+    runId: run.runId,
+    call: { id: 'q', name: 'insert_picture', input: { url: 'attachment:0', afterBlockIndex: 0 } },
+  })
+  expect(byIndex).toMatchObject({ ok: true })
+  expect(readAttachment).toHaveBeenCalledTimes(2)
 })
