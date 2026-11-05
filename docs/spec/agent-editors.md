@@ -105,7 +105,7 @@ its fields (design: `Usage: … (fields: guide <topic>)`; the CLI: `gladoffice g
   | MCP tool list with music (2026-10-25, +8 tools) |          | 55.0 KB | 56 KiB     |
   | Docs                                            | 57.1 KB  | 32.7 KB | 36,000     |
   | PDF                                             | 35.2 KB  | 23.7 KB | 26,000     |
-  | Design, Website & App, Slides                   | 27.4 KB  | 12.3 KB | 15,100     |
+  | Design, Website & App, Slides                   | 27.4 KB  | 12.3 KB | 15,250     |
   | the same, styled, with a brief                  | —        | 14.9 KB | 15,500     |
   | Sheets                                          | 14.2 KB  | 14.1 KB | 15,500     |
   | Sheets with the workbook prompt (2026-11-05)    |          | 19.1 KB | 20,000     |

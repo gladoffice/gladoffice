@@ -78,6 +78,8 @@ export interface AgentToolCapability {
    */
   destructive?(
     input: Record<string, unknown>,
+    /** the run asking: what the run itself made is not the user's to lose */
+    runId?: string,
   ): DestructiveNotice | null | Promise<DestructiveNotice | null>
 }
 export interface AgentManifest {

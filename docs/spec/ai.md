@@ -222,7 +222,12 @@ editing another tab`).
     `design_apply` removing slides or pages (also `removeSection` with its slides:
     `delete-slides`, `delete-pages`) or 10 or more elements (`delete-content`), and
     `write_design`, `write_content` or `apply_template` with `sampleContent` over a
-    document that holds content (`replace-document`); Code & Text `text_apply`
+    document that holds content (`replace-document`). Only what was there when the run
+    began counts: pages, elements and content the run made itself (a template it applied
+    to a blank site, the pages it wrote) are not asked about, and nor are ids that do not
+    exist or an unknown template, which the tool refuses (`the run's own output and calls
+    that name nothing are not asked about`; a site build on a blank document asked "Replace
+    all content", 2026-11-05); Code & Text `text_apply`
     removing or rewriting 50 or more lines, counted from the text before and after the
     batch whatever its ops (`replaceLines`, `replaceText`, `applyDiff`)
     (`delete-content`); Music `music_apply` deleting or clearing 8 or more bars

@@ -531,8 +531,15 @@ export function createArtboardAgentSurface(
         entry.effect === 'edit'
           ? {
               ...entry,
-              destructive: (input: Record<string, unknown>) =>
-                destructiveDesignCall(entry.tool.name, input, store.documentNow),
+              destructive: (input: Record<string, unknown>, runId?: string) =>
+                destructiveDesignCall(
+                  entry.tool.name,
+                  input,
+                  store.documentNow,
+                  // the document before the run's first change: its own output is not asked about
+                  (runId ? runs.get(runId)?.first : undefined) ?? store.documentNow,
+                  (id) => !library || library.index.some((meta) => meta.id === id),
+                ),
             }
           : entry,
       ),

@@ -268,7 +268,7 @@ export function createAgentSurface<S>(host: AgentSurfaceHost<S>): HostedAgentSur
           .find((candidate) => candidate.tool.name === call.name)
         if (!entry?.destructive || call.inputError || (entry.effect === 'edit' && !editable()))
           return ok(null)
-        return ok(await entry.destructive(structuredClone(call.input)))
+        return ok(await entry.destructive(structuredClone(call.input), runId))
       } catch {
         // an edit the predicate cannot judge fails closed: the dock asks the user
         return entry?.effect === 'edit'

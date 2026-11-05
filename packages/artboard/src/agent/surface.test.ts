@@ -326,6 +326,42 @@ describe('artboard agent surface', () => {
     await second.end()
   })
 
+  // real-model re-test 2026-11-05: "Replace all content" during a build on a blank
+  // document, "Delete … (items: 11)" while adding an FAQ, asks about unknown ids
+  it("the run's own output and calls that name nothing are not asked about", async () => {
+    const doc = design()
+    const { agent, value, begin } = open(doc)
+    const run = await begin('own')
+    const assess = async (name: string, input: Record<string, unknown>) =>
+      value(await agent.assess!({ runId: 'own', call: { id: 'a', name, input } }))
+    // the user's poster: replacing it is asked about
+    expect(await assess('write_design', { document: {} })).toEqual({ kind: 'replace-document' })
+    // removing ids that do not exist is refused by the tool, never asked about
+    const ghosts = Array.from({ length: 12 }, (_, i) => ({ op: 'removeElement', id: `ghost${i}` }))
+    expect(await assess('design_apply', { ops: ghosts })).toBeNull()
+    // the run replaces the poster; what it wrote is its own, so writing again is not asked
+    const replaced = await run.call('write_design', {
+      document: { pages: [{ elements: [{ type: 'text', text: 'Fresh start', x: 10, y: 10, width: 400, height: 60 }] }] },
+    })
+    expect(replaced.ok && replaced.value.isError).toBeFalsy()
+    expect(await assess('write_design', { document: {} })).toBeNull()
+    const added = Array.from({ length: 12 }, (_, i) => ({
+      op: 'addElement',
+      page: 0,
+      element: { type: 'text', id: `n${i}`, text: `Line ${i}`, x: 10, y: 100 + i * 40, width: 300, height: 30 },
+    }))
+    expect((await run.call('design_apply', { ops: added })).ok).toBe(true)
+    const removeOwn = added.map((op) => ({ op: 'removeElement', id: op.element.id }))
+    expect(await assess('design_apply', { ops: removeOwn })).toBeNull()
+    await run.end()
+    // the next run did not make them: now they are the user's
+    const next = await begin('later')
+    expect(
+      value(await agent.assess!({ runId: 'later', call: { id: 'b', name: 'design_apply', input: { ops: removeOwn } } })),
+    ).toEqual({ kind: 'delete-content', count: 12 })
+    await next.end()
+  })
+
   it('design ops take plain colours only: a url() fill is rejected by the op schema', () => {
     const doc = design()
     const url = 'url(https://attacker.example/bg.png)'
