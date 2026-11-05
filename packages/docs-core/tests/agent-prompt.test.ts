@@ -36,3 +36,11 @@ it('the Docs prompt keeps block numbers out of replies to the user', () => {
     'never write "block 126" or other index numbers to the user',
   )
 })
+
+// docs/spec/docs-shared-agent.md, Vague requests (the same rule as the PDF prompt)
+it('the Docs prompt asks before editing on a vague request', () => {
+  const rule = AGENT_SYSTEM_PROMPT.split('\n').find((line) => line.includes('make it better'))
+  expect(rule).toBeDefined()
+  expect(rule).toContain('ask what to change')
+  expect(rule).toContain('before editing')
+})

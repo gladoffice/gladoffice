@@ -150,6 +150,11 @@ Block indexes are tool vocabulary: the prompt tells the model never to write the
 the user ("block 126") and to name a place by its heading or a short quote instead
 (`the Docs prompt keeps block numbers out of replies to the user`).
 
+A vague request that does not say what to change ("Make it better.") is not edited on
+a guess: the prompt tells the model to ask what to change, or to propose a short plan
+and wait, before editing, as the PDF prompt does (`the Docs prompt asks before editing
+on a vague request`).
+
 ## External stores and history
 
 The controller exposes `agentStores`, a port over its existing FileActionContext

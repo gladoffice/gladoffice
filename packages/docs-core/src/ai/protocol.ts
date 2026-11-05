@@ -106,6 +106,7 @@ export const AGENT_SYSTEM_PROMPT = [
   '- The user is asking a question or consulting (word count, structure, "what is this about", writing advice, etc.) → answer directly in plain text without calling modification tools;',
   '- For statistics such as word count or block count, quote the "full-text stats" from the "document block list" directly — do not count yourself;',
   '- When intent is unclear, read the document first (the block list in the message, and read_blocks for full text if needed), then decide.',
+  '- A vague request that does not say what to change (for example "make it better" or "improve this") → ask what to change, or propose a short plan and wait for the user, before editing; never edit on a guess;',
   '',
   '# Tool usage',
   '- Every user message carries the latest "document block list" (index|type|content preview; previews may be truncated); after modifications, call get_document_context if you need the latest state;',
