@@ -244,3 +244,4 @@ editable and the shell host can read run attachments.
 - `stops with a clear error when it runs past its time limit`
 - `passes a where criterion on and names it in the output`
 - `blocks $op on the source sheet of a PivotTable, which the save refuses`
+- `a run continued under the same id undoes all its edits in one step`

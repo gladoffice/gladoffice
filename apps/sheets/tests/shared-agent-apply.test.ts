@@ -67,3 +67,18 @@ it('a plan that fails part-way leaves the workbook unchanged and says so', async
   await f.end()
   expect(await f.undo()).toBe('gone')
 })
+
+it('a run continued under the same id undoes all its edits in one step', async () => {
+  const f = fixture()
+  const sheet = f.workbook.getSheetBySheetId('data')!
+  await f.begin()
+  value(await f.execute(run([{ op: 'set_cell', sheetId: 'data', address: 'B1', value: 'one' }])))
+  await f.end()
+  // Continue: the dock sends the next turn under the same run id
+  await f.begin()
+  value(await f.execute(run([{ op: 'set_cell', sheetId: 'data', address: 'B2', value: 'two' }])))
+  await f.end()
+  expect(await f.undo()).toBe('undone')
+  expect(sheet.getRange('B1').getValue() ?? null).toBeNull()
+  expect(sheet.getRange('B2').getValue() ?? null).toBeNull()
+})
