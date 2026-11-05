@@ -51,8 +51,10 @@ describe('write_content with a real template', () => {
         ],
       },
       {
-        role: 'comparison',
-        title: 'Pricing',
+        // priced entries are tiers: a comparison page by the rules (a long title stays the
+        // page's, never a card's heading)
+        eyebrow: 'Pricing',
+        title: 'Simple pricing for solo researchers and field teams',
         items: [
           { heading: 'Solo', price: '$6 / month', body: 'For one researcher.' },
           { heading: 'Team', price: '$10 per user / month', body: 'For labs and survey teams.' },
@@ -68,6 +70,7 @@ describe('write_content with a real template', () => {
       for (const entry of slide.items) {
         const values = Object.values(entry)
         const holder = groups.find((texts) => texts.includes(entry.heading!))
+        expect(groups.flat()).not.toContain(slide.title)
         expect(holder, `${entry.heading} has an item group`).toBeDefined()
         for (const value of values)
           expect(holder!.join('\n'), `${entry.heading}: ${value}`).toContain(value)

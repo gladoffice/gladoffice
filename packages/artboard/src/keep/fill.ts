@@ -57,11 +57,14 @@ function chainOf(item: ContentItem): ElementRole[] {
   return CHAINS[item.role] ?? (item.kind === 'text' ? [item.role, 'label', 'body'] : [item.role])
 }
 
+/** the page's own texts: never in one of its cards */
+const PAGE_TEXT = new Set<ElementRole>(['title', 'subtitle', 'eyebrow'])
+
 /** the slot can hold the item */
 function fits(item: ContentItem, slot: Slot): boolean {
   switch (item.kind) {
     case 'text':
-      return slot.el.type === 'text'
+      return slot.el.type === 'text' && !(slot.card && PAGE_TEXT.has(item.role))
     case 'picture':
       return slot.el.type === 'image'
     case 'collection':

@@ -244,6 +244,8 @@ export function ruleRole(
   if (slide.quote) return 'quote'
   if (slide.stats) return 'stats'
   if (slide.people) return 'team'
+  // priced entries are tiers set side by side
+  if (slide.items?.some((i) => i.price)) return 'comparison'
   const listed = !!(slide.bullets || slide.items)
   if (count > 1 && index === count - 1 && !listed) return 'closing'
   if (!slide.body && !listed) return 'section'

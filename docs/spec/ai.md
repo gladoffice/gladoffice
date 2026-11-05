@@ -547,7 +547,8 @@ label}`), items (`{heading, body, price}`: cards, features, steps, pricing tiers
     entries written in rows (every heading, then every price, then every body) fill
     the cards entry by entry even where one card's heading sits higher than the next
     card's (`each entry lands whole in one item group and no sample text stays`, with the
-    real template `presentation-brisa-santiago-launch-g34038`).
+    real template `presentation-brisa-santiago-launch-g34038`). A page's title, subtitle
+    and eyebrow never take a slot inside a card.
   - **Nothing moves silently.** The result lists what still had no slot: `unplaced`, one
     entry per page with the page index, where the text went (`notes`, or the index of the
     page added for it outside a deck) and the texts (each cut to 80 characters), plus a
@@ -635,7 +636,8 @@ apply_template leaves no sample text`). `unplaced` keeps listing what found no
 - **Decisions** (In-app agent, Decisions) choose, rules first, the model's answer when
   it gives one: a slide without a valid page role gets one (`choice` over the deck page
   roles; rules: the first slide is the title, a quote makes a quote slide, stats a stats
-  slide, people a team slide, the last slide the closing slide unless it holds bullets,
+  slide, people a team slide, items with a price a comparison slide (pricing tiers side
+  by side), the last slide the closing slide unless it holds bullets,
   stats, items or people, a slide with no body, bullets or items a section, anything
   else content); a website page likewise over the site page roles (rules: the first
   page is home, items with a price make pricing, people about, contact details without

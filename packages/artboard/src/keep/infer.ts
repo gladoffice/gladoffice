@@ -24,6 +24,8 @@ export interface Slot {
   list: CanvasElement[]
   /** a collection: its items (groups) */
   items?: GroupElement[]
+  /** it sits in an item group (a card) outside a collection */
+  card?: true
 }
 
 export interface PageRoles {
@@ -257,7 +259,14 @@ function slotsOf(
   return found
     .filter((f): f is Found & { role: ElementRole } => !!f.role)
     .sort(slotOrder)
-    .map(({ el, role, box, list, items }) => ({ el, role, box, list, ...(items ? { items } : {}) }))
+    .map(({ el, role, box, list, items, item }) => ({
+      el,
+      role,
+      box,
+      list,
+      ...(items ? { items } : {}),
+      ...(item ? { card: true as const } : {}),
+    }))
 }
 
 /** the slots of a collection item (group child coordinates, offset to the page) */
