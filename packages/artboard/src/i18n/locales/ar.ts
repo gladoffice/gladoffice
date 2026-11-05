@@ -1487,7 +1487,6 @@ export default {
   '{color}, Lighter {percent}%': '{color}، أفتح بنسبة {percent}%',
   '{color}, Darker {percent}%': '{color}، أغمق بنسبة {percent}%',
   // ── Check spelling and Translate slide (AI)
-  Review: 'مراجعة',
   'Spelling and translation (AI)': 'التدقيق الإملائي والترجمة (الذكاء الاصطناعي)',
   'Check spelling or translate this slide with your AI provider':
     'تدقيق إملاء هذه الشريحة أو ترجمتها باستخدام مزوّد الذكاء الاصطناعي لديك',

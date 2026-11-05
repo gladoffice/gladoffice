@@ -70,8 +70,10 @@
         <button
           type="button"
           onclick={() => {
+            // `action` derives from the toast: read it before the toast goes
+            const run = action.onClick
             overlays.toast = null
-            action.onClick()
+            run()
           }}
           class="rounded-full bg-on-scrim/15 px-3 py-1 text-xs font-semibold text-on-scrim transition-colors hover:bg-on-scrim/25"
         >

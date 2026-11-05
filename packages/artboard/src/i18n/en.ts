@@ -1543,7 +1543,7 @@ export const en = {
   '{color}, Lighter {percent}%': '{color}, Lighter {percent}%',
   '{color}, Darker {percent}%': '{color}, Darker {percent}%',
   // ── Check spelling and Translate slide (AI)
-  Review: 'Review',
+  'AI review': 'AI review',
   'Spelling and translation (AI)': 'Spelling and translation (AI)',
   'Check spelling or translate this slide with your AI provider':
     'Check spelling or translate this slide with your AI provider',

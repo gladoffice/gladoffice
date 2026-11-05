@@ -34,7 +34,7 @@
         spelling
           ? t('Spelling checked. Paragraphs changed: {count}.', { count: result.changed })
           : t('Slide translated. Paragraphs changed: {count}.', { count: result.changed }),
-        { action: { label: t('Undo'), onClick: () => editor.undo() } },
+        { action: { label: t('Undo'), onClick: () => editor.undo() }, duration: 10_000 },
       )
     } finally {
       busy = false
@@ -59,7 +59,7 @@
             : ''}"
         >
           <Icon icon={SpellCheck} size={14} />
-          {busy ? t('Working…') : t('Review')}
+          {busy ? t('Working…') : t('AI review')}
         </button>
       {/snippet}
       {#snippet children(close)}

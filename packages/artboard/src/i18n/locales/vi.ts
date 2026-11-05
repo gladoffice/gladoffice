@@ -1491,7 +1491,6 @@ export default {
   '{color}, Lighter {percent}%': '{color}, sáng hơn {percent}%',
   '{color}, Darker {percent}%': '{color}, tối hơn {percent}%',
   // ── Check spelling and Translate slide (AI)
-  Review: 'Xem lại',
   'Spelling and translation (AI)': 'Chính tả và dịch thuật (AI)',
   'Check spelling or translate this slide with your AI provider':
     'Kiểm tra chính tả hoặc dịch trang chiếu này bằng nhà cung cấp AI của bạn',

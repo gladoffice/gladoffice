@@ -1495,7 +1495,6 @@ export default {
   '{color}, Lighter {percent}%': '{color}, lebih terang {percent}%',
   '{color}, Darker {percent}%': '{color}, lebih gelap {percent}%',
   // ── Check spelling and Translate slide (AI)
-  Review: 'Tinjau',
   'Spelling and translation (AI)': 'Ejaan dan terjemahan (AI)',
   'Check spelling or translate this slide with your AI provider':
     'Periksa ejaan atau terjemahkan slide ini dengan penyedia AI Anda',

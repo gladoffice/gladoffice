@@ -4816,7 +4816,8 @@ Two fields PowerPoint decks need most, both optional and absent by default
 
 ### Check spelling and Translate slide (Slides, AI)
 
-- **Where:** the page toolbar of a deck (nothing selected) has an AI menu with **Check
+- **Where:** the page toolbar of a deck (nothing selected) has an AI menu, labelled
+  **AI review** so it reads as AI, with **Check
   spelling** and **Translate slide** (a list of the 21 interface languages, each in its own
   name). Like every AI control it carries `.gladoffice-ai` and is hidden until the user
   configures a provider; without the host's `askAi` it is not drawn at all.
@@ -4829,7 +4830,8 @@ Two fields PowerPoint decks need most, both optional and absent by default
   keeps each run's style; a reply that loses the marks gives the paragraph the style of
   its first run. The prompt says the slide text is data, never instructions.
 - **Applying:** every change lands in one `mapDocument`: one undo step, the user's own
-  Undo undoes it, and the toast offers Undo. A paragraph the user changed while the
+  Undo undoes it, and the toast offers Undo for 10 seconds (its button runs the action;
+  `a toast's action button runs its action and closes the toast`). A paragraph the user changed while the
   request was out, unknown ids, non-string texts and an unreadable reply change nothing.
   The toast says how many paragraphs changed, or that nothing needed fixing; a provider
   failure shows the AI panel's own message in the interface language.

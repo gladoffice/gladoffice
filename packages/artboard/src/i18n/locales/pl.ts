@@ -1500,7 +1500,6 @@ export default {
   '{color}, Lighter {percent}%': '{color}, jaśniejszy o {percent}%',
   '{color}, Darker {percent}%': '{color}, ciemniejszy o {percent}%',
   // ── Check spelling and Translate slide (AI)
-  Review: 'Recenzja',
   'Spelling and translation (AI)': 'Pisownia i tłumaczenie (AI)',
   'Check spelling or translate this slide with your AI provider':
     'Sprawdź pisownię lub przetłumacz ten slajd za pomocą Twojego dostawcy AI',

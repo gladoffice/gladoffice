@@ -1479,7 +1479,6 @@ export default {
   '{color}, Lighter {percent}%': '{color}，调浅{percent}%',
   '{color}, Darker {percent}%': '{color}，调深{percent}%',
   // ── Check spelling and Translate slide (AI)
-  Review: '审阅',
   'Spelling and translation (AI)': '拼写检查与翻译（AI）',
   'Check spelling or translate this slide with your AI provider':
     '使用你的AI服务商检查此幻灯片的拼写或进行翻译',

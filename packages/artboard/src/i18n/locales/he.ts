@@ -1484,7 +1484,6 @@ export default {
   '{color}, Lighter {percent}%': '{color}, בהיר יותר ב-{percent}%',
   '{color}, Darker {percent}%': '{color}, כהה יותר ב-{percent}%',
   // ── Check spelling and Translate slide (AI)
-  Review: 'סקירה',
   'Spelling and translation (AI)': 'איות ותרגום (AI)',
   'Check spelling or translate this slide with your AI provider':
     'בדיקת איות או תרגום של השקופית הזו באמצעות ספק ה-AI שלך',
