@@ -242,3 +242,20 @@ it('marks on a responsive preview are sent as the preview draws the page', async
     handle.dispose()
   }
 })
+
+it('the annotate bar sits beside the canvas, not over the page, and its pins scroll', async () => {
+  const handle = await open()
+  handle.setAi(true)
+  flushSync()
+  await fireEvent.click($('[data-annotate-open]')!)
+  flushSync()
+  const bar = $('[data-annotate-bar]')!
+  // outside the canvas area: the page is fitted beside it, nothing covers its top
+  expect(bar.closest('[data-canvas-area]')).toBeNull()
+  expect($('[data-canvas-area]')).not.toBeNull()
+  await fireEvent.click($('[data-annotate-tool="pin"]')!, { detail: 0 })
+  flushSync()
+  // the pin notes scroll inside the bar instead of growing it
+  expect($('[data-annotate-pins]')!.className).toContain('overflow-y-auto')
+  handle.dispose()
+})

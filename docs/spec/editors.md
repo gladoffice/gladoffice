@@ -2716,14 +2716,16 @@ has the rules and the payload).
   `lg` up), only while an AI is reachable. It toggles annotate mode; Esc, the bar's Done or
   the button again leave it. Leaving keeps unsent marks for the next time (hidden
   meanwhile); sent marks stay visible, faded.
-- **While annotating** the canvas shows a bar at its top centre: the chip text
+- **While annotating** a bar stands beside the canvas, at its end (a column 18rem wide;
+  on a phone a band below it), so it never covers the page: the canvas fits the page in
+  the room left. It holds the chip text
   "Annotating · Esc to finish", the tools (Marker, Rectangle, Ellipse, Pin; one is armed,
   Marker first), the three colours (radio buttons named Red, Blue, Green), Clear, Done,
   and below them the comment field, one note field per pin ("Note for pin {n}", with a
   remove button) and Send. The canvas does not select or edit while annotating: a drag
   draws the armed mark, a click with Pin places the next numbered pin and focuses its
-  note. The cursor is a crosshair over the page; buttons show the pointer. On a phone the
-  bar wraps under the top edge and stays within the canvas.
+  note. The cursor is a crosshair over the page; buttons show the pointer. The pin notes
+  scroll inside the bar; adding pins never grows it.
 - **Keyboard:** every control is reachable with Tab. Pin activated from the keyboard (not
   a click) places a pin at the centre of the selected elements, or of the page, and
   focuses its note. Esc in a field or on the canvas leaves annotate mode.
@@ -2735,7 +2737,8 @@ has the rules and the payload).
 - Marks are drawn in screen space over the page and follow zoom and pan; they are not in
   the slide rail, thumbnails, the show, print or any export.
 - **Acceptance:** `the annotate bar arms tools, places pins with notes and leaves with
-Esc`, `the annotate button shows only while an AI is reachable`
+Esc`, `the annotate button shows only while an AI is reachable`, `the annotate bar sits
+beside the canvas, not over the page, and its pins scroll`
   (`annotate/AnnotateBar.test.ts`).
 
 ### Font width and variable axes (Design, Website & App, Slides)

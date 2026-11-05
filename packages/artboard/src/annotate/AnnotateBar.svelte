@@ -24,9 +24,11 @@
   } from './payload'
 
   /**
-   * Annotate for AI (docs/spec/editors.md): the bar over the canvas while annotating:
+   * Annotate for AI (docs/spec/editors.md): the bar beside the canvas while annotating:
    * tools, colours, the comment, one note per pin, Clear, Done and Send.
    */
+  /** beside the canvas (a column at its end); else a band below it (phones) */
+  let { side = true }: { side?: boolean } = $props()
   const config = getEditorConfig()
   let root = $state<HTMLElement>()
   let sending = $state(false)
@@ -161,7 +163,9 @@
 
 <div
   bind:this={root}
-  class="absolute inset-x-2 top-2 z-20 mx-auto flex max-w-[44rem] flex-col gap-2 rounded-2xl border border-ink-100 bg-surface p-2 text-xs text-ink-700 shadow-lg"
+  class="z-20 flex shrink-0 flex-col gap-2 border-ink-100 bg-surface p-2 text-xs text-ink-700 {side
+    ? 'w-72 border-s'
+    : 'max-h-[45%] border-t'}"
   role="toolbar"
   tabindex="-1"
   aria-label={t('Annotate for AI')}
@@ -227,7 +231,10 @@
     </div>
   </div>
   {#if set?.pins.length}
-    <ol class="flex flex-col gap-1">
+    <ol
+      class="flex min-h-0 flex-col gap-1 overflow-y-auto {side ? 'flex-1' : 'max-h-24'}"
+      data-annotate-pins
+    >
       {#each set.pins as pin, i (i)}
         <li class="flex items-center gap-1.5">
           <span
@@ -256,7 +263,7 @@
       {/each}
     </ol>
   {/if}
-  <div class="flex items-end gap-2">
+  <div class="mt-auto flex items-end gap-2 {side ? 'flex-col items-stretch' : ''}">
     <textarea
       rows="1"
       class="min-h-8 min-w-0 flex-1 resize-y rounded-lg border border-ink-200 bg-surface px-2 py-1.5 text-xs text-ink-900 outline-none focus:border-brand-400"

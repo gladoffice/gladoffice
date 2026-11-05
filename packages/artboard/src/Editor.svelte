@@ -30,12 +30,7 @@
   import PagesBar from './components/panels/PagesBar.svelte'
   import Splitter from './components/panels/Splitter.svelte'
   import { t } from './i18n'
-  import {
-    CANVAS_MIN_HEIGHT,
-    ICON_RAIL,
-    RAIL,
-    rowRoom,
-  } from './components/panels/paneSize'
+  import { CANVAS_MIN_HEIGHT, ICON_RAIL, RAIL, rowRoom } from './components/panels/paneSize'
   import SlideSorter from './components/canvas/SlideSorter.svelte'
   import OutlineView from './components/canvas/OutlineView.svelte'
   import MasterViewBar from './components/canvas/MasterViewBar.svelte'
@@ -154,12 +149,19 @@
         />{/if}
       <div class="flex min-w-0 flex-1 flex-col">
         {#if editor.masterView}<MasterViewBar />{/if}
-        <div class="relative min-h-0 flex-1" bind:clientHeight={canvasHeight}>
-          {#if deck && ui.sorter}<SlideSorter />{:else if deck && ui.outline}<OutlineView
-            />{:else}<CanvasViewport />{/if}
-          {#if ui.find}<FindBar />{/if}
-          {#if ui.pen}<PenChip />{/if}
-          {#if annotate.active}<AnnotateBar />{/if}
+        <!-- the annotate bar sits beside the canvas (below it on a phone): never over the page -->
+        <div class="flex min-h-0 flex-1 {narrow.current ? 'flex-col' : ''}">
+          <div
+            class="relative min-h-0 min-w-0 flex-1"
+            data-canvas-area
+            bind:clientHeight={canvasHeight}
+          >
+            {#if deck && ui.sorter}<SlideSorter />{:else if deck && ui.outline}<OutlineView
+              />{:else}<CanvasViewport />{/if}
+            {#if ui.find}<FindBar />{/if}
+            {#if ui.pen}<PenChip />{/if}
+          </div>
+          {#if annotate.active}<AnnotateBar side={!narrow.current} />{/if}
         </div>
         {#if deck}
           {#if narrow.current && !ui.pagesCollapsed}<PagesBar />{/if}
