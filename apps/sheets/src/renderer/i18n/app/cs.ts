@@ -360,6 +360,8 @@ export const cs = {
   appTableTooWide: 'Tabulka může mít nejvýše 1 000 sloupců.',
   appTableNameUsed: 'Název tabulky „{name}“ už byl v této relaci použit.',
   appTableOverlapsSession: 'Oblast se překrývá s tabulkou „{name}“ vytvořenou v této relaci.',
+  appTableOverlapsFilter:
+    'Oblast se překrývá s automatickým filtrem listu ({range}) — nejprve filtr vypněte; tabulka má vlastní tlačítka filtru.',
   appTablesNeedFile: 'Nejprve otevřete soubor XLSX — tabulky se zapisují do souboru.',
   appTableSelectRange: 'Nejprve vyberte oblast dat — záhlaví v jejím prvním řádku.',
   appTableCreated: 'Tabulka vytvořena — uložte pomocí ⌘S.',

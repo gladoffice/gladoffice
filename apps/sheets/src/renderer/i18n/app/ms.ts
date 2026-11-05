@@ -356,6 +356,8 @@ export const ms = {
   appTableTooWide: 'Jadual boleh merangkumi paling banyak 1,000 lajur.',
   appTableNameUsed: 'Nama jadual "{name}" telah digunakan dalam sesi ini.',
   appTableOverlapsSession: 'Julat bertindih dengan jadual "{name}" yang dicipta dalam sesi ini.',
+  appTableOverlapsFilter:
+    'Julat bertindih dengan AutoPenapis helaian ({range}) — matikan penapis dahulu; jadual mempunyai butang penapis sendiri.',
   appTablesNeedFile: 'Buka fail XLSX dahulu — jadual ditulis ke dalam fail.',
   appTableSelectRange: 'Pilih julat data dahulu — pengepala pada baris pertamanya.',
   appTableCreated: 'Jadual dicipta — simpan dengan ⌘S.',

@@ -376,6 +376,8 @@ export const ja = {
   appTableTooWide: 'テーブルは最大1,000列までです。',
   appTableNameUsed: 'テーブル名"{name}"はこのセッションで既に使用されています。',
   appTableOverlapsSession: 'この範囲は、このセッションで作成したテーブル"{name}"と重なっています。',
+  appTableOverlapsFilter:
+    'この範囲はシートのオートフィルター（{range}）と重なっています。先にフィルターをオフにしてください。テーブルには専用のフィルターボタンがあります。',
   appTablesNeedFile: '先にXLSXファイルを開いてください。テーブルはファイルに書き込まれます。',
   appTableSelectRange: '先にデータ範囲を選択してください。先頭行がヘッダーになります。',
   appTableCreated: 'テーブルを作成しました — ⌘Sで保存します。',

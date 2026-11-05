@@ -339,6 +339,8 @@ export const th = {
   appTableTooWide: 'ตารางมีได้สูงสุด 1,000 คอลัมน์',
   appTableNameUsed: 'ชื่อตาราง "{name}" ถูกใช้ไปแล้วในเซสชันนี้',
   appTableOverlapsSession: 'ช่วงนี้ทับซ้อนกับตาราง "{name}" ที่สร้างในเซสชันนี้',
+  appTableOverlapsFilter:
+    'ช่วงนี้ทับซ้อนกับตัวกรองอัตโนมัติของแผ่นงาน ({range}) — ปิดตัวกรองก่อน เพราะตารางมีปุ่มตัวกรองของตัวเองอยู่แล้ว',
   appTablesNeedFile: 'เปิดไฟล์ XLSX ก่อน — ตารางจะถูกเขียนลงไฟล์',
   appTableSelectRange: 'เลือกช่วงข้อมูลก่อน — แถวแรกเป็นหัวเรื่อง',
   appTableCreated: 'สร้างตารางแล้ว — บันทึกด้วย ⌘S',
