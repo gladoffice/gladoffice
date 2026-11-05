@@ -587,9 +587,7 @@ test("the preview's Uses row links to the gallery filtered by that use", async (
   await expect(page).toHaveURL(/#\/templates\?use=product-launch$/)
   await expect(preview).toHaveCount(0)
   // the gallery shows the use as its chosen filter
-  await expect(page.locator('[data-filter-chip="use"]')).toContainText(
-    'Product and service launch',
-  )
+  await expect(page.locator('[data-filter-chip="use"]')).toContainText('Product and service launch')
 })
 
 // docs/spec/shell.md, Home › Templates › Preview language
