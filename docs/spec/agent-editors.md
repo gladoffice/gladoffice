@@ -653,7 +653,7 @@ fix}`, `n` numbered from 1 in severity order (error, warn, info), page px; at mo
     and text hidden under an opaque shape or picture drawn above it (half its glyphs or
     more; error, reported once). Text over a shape, a card or a ground is by design and
     never reported. A visible shape not marked as a template's decoration (no `deco`)
-    whose edge crosses a text, holding a twelfth or more of its glyphs but not all of
+    whose edge crosses a text, holding 8 % or more of its glyphs but not all of
     them (a wave band through a title, a ring half over a heading), is a warn, over or
     behind the text; a panel holding the whole text and a highlight inside it are not
     (real-model designs 09-11, 2026-11-05).
