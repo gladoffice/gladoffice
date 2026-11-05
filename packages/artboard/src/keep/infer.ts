@@ -115,8 +115,9 @@ function find(
   copies?: ReadonlyMap<CanvasElement, unknown>,
 ) {
   for (const el of els) {
-    // slide-master shapes are the deck's old design; a text's copy follows the text
-    if (el.master || copies?.has(el)) continue
+    // slide-master shapes are the deck's old design; a text's copy follows the text;
+    // the Header and Footer boxes (date, footer text, number) are furniture, not content
+    if (el.master || copies?.has(el) || (el.type === 'text' && el.footer)) continue
     const box = { x: origin.x + el.x, y: origin.y + el.y, width: el.width, height: el.height }
     const at = { el, box, list: els }
     if (own) {

@@ -1643,6 +1643,13 @@ function deckLayouts(infos: SlideLayoutInfo[], width: number, height: number): S
   })
 }
 
+/** PowerPoint's date, footer and slide number placeholders as Header and Footer boxes */
+const FOOTER_PLACEHOLDERS: Record<string, TextElement['footer']> = {
+  dt: 'date',
+  ftr: 'text',
+  sldNum: 'number',
+}
+
 /** imported placeholder text boxes keep their role (title, subtitle, bodies); an empty
  * one without a role (a footer's, a picture's) shows nothing and goes */
 function markPlaceholders(
@@ -1670,6 +1677,9 @@ function markPlaceholders(
     const spid = elementSpid(p.e)
     const el = spid != null ? ctx.bySpid.get(spid) : undefined
     if (role && el?.type === 'text' && elements.includes(el)) el.placeholder = role
+    // PowerPoint's Header and Footer boxes stay what they are (keeping content skips them)
+    const footer = FOOTER_PLACEHOLDERS[p.type]
+    if (footer && el?.type === 'text' && elements.includes(el)) el.footer = footer
   })
   for (let i = elements.length - 1; i >= 0; i--) {
     const el = elements[i]!

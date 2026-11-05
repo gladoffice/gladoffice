@@ -259,10 +259,19 @@ function redesigned(source: Page, design: Page, moved: string[], content: PageCo
         JSON.stringify({ background: source.background, backgroundImage: source.backgroundImage }),
       ) as Pick<Page, 'background' | 'backgroundImage'>)
     : design
+  // the page's Header and Footer boxes (date, footer text, number) stay, in place of the
+  // template page's own
+  const footers = source.elements.filter((e) => e.type === 'text' && e.footer)
+  const elements = footers.length
+    ? [
+        ...design.elements.filter((e) => !(e.type === 'text' && e.footer)),
+        ...(JSON.parse(JSON.stringify(footers)) as typeof footers),
+      ]
+    : design.elements
   return {
     id: source.id,
     background,
-    elements: design.elements,
+    elements,
     ...(backgroundImage ? { backgroundImage } : {}),
     ...(design.height !== undefined ? { height: design.height } : {}),
     ...(design.layout ? { layout: design.layout } : {}),

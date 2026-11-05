@@ -688,6 +688,34 @@ describe('keeping content', () => {
     expect(p.elements.some((e) => e.type === 'image' && e.src === 'asset:sample.webp')).toBe(true)
   })
 
+  // an imported PowerPoint deck: the footer text became a heading on the new design
+  it('Header and Footer boxes are not content: they stay on the page, the template keeps none', () => {
+    const footer = (kind: TextElement['footer'], value: string, x: number) =>
+      text(undefined, value, { footer: kind, x, y: 1001, width: 400, height: 40, fontSize: 18 })
+    const source = deck([
+      page([
+        text(undefined, 'Where we stand', { placeholder: 'title', fontSize: 48 }),
+        text(undefined, 'Volume up 14 %\nHub at 92 %', { placeholder: 'body', y: 250 }),
+        footer('date', '3 November 2026', 80),
+        footer('text', 'Harbour Logistics · Quarterly review', 760),
+      ]),
+    ])
+    const tpl = { width: W, height: H, pages: [template().pages[1]!] }
+    const result = keepContent(source, tpl)
+    const p = result.pages[0]!
+    expect(pageContent(source.pages[0]!, SIZE, 0, 1).items.map((i) => i.role)).toEqual([
+      'title',
+      'body',
+    ])
+    expect(result.unplaced).toEqual([])
+    const kept = texts(p).filter((t) => t.footer)
+    expect(kept.map((t) => [t.footer, t.text, t.y])).toEqual([
+      ['date', '3 November 2026', 1001],
+      ['text', 'Harbour Logistics · Quarterly review', 1001],
+    ])
+    expect(texts(p).find((t) => t.text.startsWith('Volume'))!.footer).toBeUndefined()
+  })
+
   it('redesigns one page only', () => {
     const source = threeSlides()
     const result = keepContent(source, template(), { only: 2 })

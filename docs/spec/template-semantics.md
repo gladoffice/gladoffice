@@ -808,6 +808,13 @@ design brings the template's text in the chosen language` (E2E,
   are decoration. On a page with roles, elements without one are decoration. A `blank`
   is the form's design, as decoration is: it stays on a template page and is not
   carried from the user's page.
+- **Header and Footer boxes** (`TextElement.footer`: the date, the footer text, the slide
+  number; PowerPoint's `dt`, `ftr` and `sldNum` placeholders import as them) are not
+  content: no slot takes them, and the redesigned page keeps the source page's boxes in
+  place of the template page's own (`Header and Footer boxes are not content: they stay
+  on the page, the template keeps none`). Before (2026-11-05) an imported deck's footer
+  text was matched as a label or subtitle, took a heading's or body's slot and pushed the
+  body text into a small one.
 - **Content of a page:** its elements with a role, in reading order (top to bottom,
   then left to right): text with its paragraphs, list levels and inline emphasis (bold,
   italic, underline, links; not fonts, sizes or colours), pictures with their crop

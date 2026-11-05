@@ -134,3 +134,18 @@ describe('metafiles on the slide master', () => {
     })
   })
 })
+
+// docs/spec/pptx-mapping.md, Import: keeping content on another template skips them
+describe('Header and Footer placeholders', () => {
+  it('a slide’s date, footer and slide number boxes import as Header and Footer boxes', async () => {
+    const bytes = readFileSync(resolve(repo, 'fixtures/slides/01-masters-layouts.pptx'))
+    const { doc } = await importPptx(new Uint8Array(bytes))
+    const boxes = doc.pages[1]!.elements.filter((e): e is TextElement => e.type === 'text')
+    expect(boxes.filter((e) => e.footer).map((e) => [e.footer, e.text])).toEqual([
+      ['date', '3 November 2026'],
+      ['text', 'Harbour Logistics · Quarterly review'],
+      ['number', '‹#›'],
+    ])
+    expect(boxes.find((e) => e.placeholder === 'body')!.footer).toBeUndefined()
+  })
+})
