@@ -90,6 +90,27 @@ describe('Docs shared agent surface', () => {
     expect(f.text(1)).toBe('Beta original.')
   })
 
+  // docs/spec/docs-shared-agent.md, Edits by block index
+  it('an edit by block index after the user changed the blocks is refused until the model reads again', async () => {
+    const f = fixture()
+    await f.inspect()
+    await f.begin()
+    value(await f.replace(0, 'AI first.'))
+    // the run's own edits never count as a change by the user
+    value(await f.replace(1, 'AI second.'))
+    // the user inserts a paragraph at the top: block 1 is now another paragraph
+    f.editor.commands.insertContentAt(0, paragraph('Typed by the user.'))
+    const refused = await f.replace(1, 'Overwrites the wrong block.')
+    expect(refused).toMatchObject({ ok: false, code: 'stale' })
+    expect(!refused.ok && refused.message).toContain('read')
+    expect(f.text(1)).toBe('AI first.')
+    // reading the blocks again allows the edit
+    value(await f.call('read_blocks', { startBlockIndex: 0, endBlockIndex: 3 }))
+    value(await f.replace(2, 'AI second, again.'))
+    expect(f.text(0)).toBe('Typed by the user.')
+    expect(f.text(2)).toBe('AI second, again.')
+  })
+
   it('marks deleting many blocks and rewriting the whole document for the dock to confirm', async () => {
     const f = fixture({ getWriter: () => undefined as never })
     f.editor.commands.setContent({

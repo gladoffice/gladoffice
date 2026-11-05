@@ -118,7 +118,17 @@ interface RunEdits {
   doc?: ProseMirrorNode
   depth?: number
   stores?: DocsStoreSnapshot
+  /** The blocks as the model last saw them (`blockTexts`): its context, a read or its own edit. */
+  seen?: string
 }
+/** Each top-level block's kind and text: what a block index addresses. */
+function blockTexts(doc: ProseMirrorNode): string {
+  const blocks: string[] = []
+  doc.forEach((node) => blocks.push(`${node.type.name}:${node.textContent}`))
+  return blocks.join('\u0001')
+}
+/** A call that addresses blocks by index (startBlockIndex, afterBlockIndex, blockIndexes…). */
+const BY_INDEX = /"\w*[bB]lockIndex(?:es)?"\s*:/
 const READS = new Set([
   'get_document_context',
   'read_blocks',
@@ -318,6 +328,8 @@ export function createDocsAgentSurface(options: DocsAgentOptions) {
   /** Only the active run needs position mapping; ended runs retain their undo data. */
   let activeEdits: RunEdits | undefined
   let ownEdit = false
+  /** The blocks the last document context showed the model. */
+  let contextSeen: string | undefined
   const follow = ({ transaction, appendedTransactions = [] }: EditorEvents['transaction']) => {
     for (const tr of [transaction, ...appendedTransactions])
       if (tr.docChanged) {
@@ -456,6 +468,7 @@ export function createDocsAgentSurface(options: DocsAgentOptions) {
         scope: { ...start.scope },
         ...(start.ranges ? { ranges: start.ranges.map((range) => ({ ...range })) } : {}),
         events: 0,
+        ...(contextSeen === undefined ? {} : { seen: contextSeen }),
       }
       runs.set(run.id, edits)
     }
@@ -500,9 +513,21 @@ export function createDocsAgentSurface(options: DocsAgentOptions) {
         available.notes,
       )
       gate()
+      edits.seen = blockTexts(editor.state.doc)
       return { ...execution, mutated: false }
     }
     if (!editable()) throw new AgentSurfaceError('forbidden', 'The document is read-only.')
+    // The user typed or inserted blocks since the model last saw them: an index may now
+    // name another paragraph, or the edit would overwrite the user's words.
+    if (
+      edits.seen !== undefined &&
+      BY_INDEX.test(JSON.stringify(call.input)) &&
+      blockTexts(editor.state.doc) !== edits.seen
+    )
+      throw new AgentSurfaceError(
+        'stale',
+        'The document changed since you last read it (the user edited it during the run), so block indexes may point elsewhere. Nothing was changed; read the blocks again (read_blocks or find_text), then edit.',
+      )
     const imageField =
       call.name === 'insert_picture' || call.name === 'replace_picture'
         ? 'url'
@@ -649,6 +674,7 @@ export function createDocsAgentSurface(options: DocsAgentOptions) {
         ownEdit = false
       }
       edits.doc = editor.state.doc
+      edits.seen = blockTexts(editor.state.doc)
       edits.depth = undoDepth(editor.state)
       if (options.stores) edits.stores = options.stores.capture()
       return { ...execution, mutated: true }
@@ -674,6 +700,7 @@ export function createDocsAgentSurface(options: DocsAgentOptions) {
     },
     document(captured) {
       const { scope, batch } = live(captured)
+      contextSeen = blockTexts(editor.state.doc)
       const available = reads()
       return [
         batch?.context ?? '',

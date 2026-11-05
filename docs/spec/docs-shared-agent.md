@@ -128,6 +128,19 @@ export, never shows the editor's yellow AI-change highlight (`.ai-changed`): the
 read it as document formatting and tried to remove it. See
 [agent-editors.md](agent-editors.md#render).
 
+## Edits by block index
+
+The model addresses blocks by index, as it last saw them: in the document context of
+the message, in a read (`read_blocks`, `find_text` and the other read tools) or after
+its own edit. When the user typed, inserted, deleted or undid blocks since then, a call
+whose input holds a block index (`startBlockIndex`, `afterBlockIndex`, `blockIndexes`…)
+is refused as `stale` with "the document changed since you last read it … read the
+blocks again", and nothing changes. A read clears it. Attribute-only changes (such as
+the AI-change highlight going away) do not count; selection-based edits are mapped and
+never refused this way.
+
+- `an edit by block index after the user changed the blocks is refused until the model reads again`
+
 ## External stores and history
 
 The controller exposes `agentStores`, a port over its existing FileActionContext
