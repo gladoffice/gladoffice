@@ -97,8 +97,16 @@ export interface AgentLoopOptions<TSnapshot = unknown> {
 export interface AgentReviewTurn {
   text: string
   images?: AgentImage[]
+  /**
+   * The last round (over the run budget): the model gets one more turn, then a closing
+   * note and a request without tools end the run; the hook is not asked again.
+   */
+  final?: boolean
 }
 
+/** Sent after the fixing turn of a last review round; the request that follows has no tools. */
+export const REVIEW_CLOSING_NOTE =
+  '[System] The review is over and this run must end now; no more tools may be called. Say briefly what is done and what is left.'
 /** The first line of every review message; such a message is not the user's own. */
 export const REVIEW_PREFIX = '[Review before finishing]'
 const isReview = (message: AgentMessage): boolean =>
@@ -525,6 +533,11 @@ export class AgentLoop<TSnapshot = unknown> {
   /** review rounds asked in this run, and whether the document changed since the last */
   private reviewRounds = 0
   private changedSinceReview = false
+  /** a last round was sent: no more rounds; after the next tool turn the run closes */
+  private reviewDone = false
+  private closeAfterTurn = false
+  /** the closing request: no tools */
+  private closing = false
   /** user message of the in-flight run; a failed run rolls it (and everything after) back out of history */
   private runUserMsg: AgentMessage | null = null
   /** invalidates stale transport callbacks after cancel/reset */
@@ -631,6 +644,9 @@ export class AgentLoop<TSnapshot = unknown> {
     this.verifyRetryUsed = false
     this.reviewRounds = 0
     this.changedSinceReview = false
+    this.reviewDone = false
+    this.closeAfterTurn = false
+    this.closing = false
     this.abortController = new AbortController()
     // buildContext and formatUserMessage are consumer-supplied and run before any
     // turn exists, so a throw here would escape run() with `running` still true:
@@ -959,7 +975,7 @@ export class AgentLoop<TSnapshot = unknown> {
             '\n\n' +
             this.runDate,
           messages: [...this.history],
-          tools: this.finalizing ? [] : this.options.skill.tools,
+          tools: this.finalizing || this.closing ? [] : this.options.skill.tools,
         },
         {
           onDelta: (text) => {
@@ -1053,7 +1069,7 @@ export class AgentLoop<TSnapshot = unknown> {
     // check the claims in it against the tools that actually ran this run.
     // A returned correction forces one more model turn (tools stay available,
     // so the model can perform the missing action or reword its claim).
-    if (toolCalls.length === 0 && !this.cancelled && !this.finalizing) {
+    if (toolCalls.length === 0 && !this.cancelled && !this.finalizing && !this.closing) {
       // snapshot copy: the live array keeps growing if the corrective turn
       // runs more tools, and the hook must see the state at check time
       const generation = this.generation
@@ -1077,7 +1093,7 @@ export class AgentLoop<TSnapshot = unknown> {
       }
       // Review before finishing: the run changed the document since it began or the
       // last round, so the caller may check the result and send its findings back.
-      if (this.options.review && this.changedSinceReview && !this.cancelled) {
+      if (this.options.review && this.changedSinceReview && !this.reviewDone && !this.cancelled) {
         this.changedSinceReview = false
         let turn: AgentReviewTurn | null | typeof TOOL_ABORTED
         try {
@@ -1090,6 +1106,10 @@ export class AgentLoop<TSnapshot = unknown> {
         }
         if (generation !== this.generation) return
         if (turn && turn !== TOOL_ABORTED && !this.cancelled) {
+          if (turn.final) {
+            this.reviewDone = true
+            this.closeAfterTurn = true
+          }
           this.history = dropReviewImages(this.history)
           this.history.push({
             role: 'assistant',
@@ -1112,15 +1132,15 @@ export class AgentLoop<TSnapshot = unknown> {
     // final turn: no tools requested, the user stopped the run, or the
     // no-tools finalizing turn after hitting the limit
     // (a cancelled turn drops its tool calls — no results would follow)
-    if (toolCalls.length === 0 || this.cancelled || this.finalizing) {
+    if (toolCalls.length === 0 || this.cancelled || this.finalizing || this.closing) {
       // The turn-limit note has served its purpose once the finalizing turn
       // ends. Left in history it would tell every later run "no more tools may
       // be called" — a stale directive models obey (or worse, echo verbatim
       // over and over; see public issue about BYOK models repeating it).
-      if (this.finalizing) {
+      if (this.finalizing || this.closing) {
         for (let i = this.history.length - 1; i >= 0; i--) {
           const m = this.history[i]!
-          if (m.role === 'user' && m.text === TURN_LIMIT_NOTE) {
+          if (m.role === 'user' && (m.text === TURN_LIMIT_NOTE || m.text === REVIEW_CLOSING_NOTE)) {
             this.history.splice(i, 1)
             break
           }
@@ -1331,7 +1351,12 @@ export class AgentLoop<TSnapshot = unknown> {
     }
 
     this.turns++
-    if (this.turns >= (this.options.maxTurns ?? DEFAULT_MAX_TURNS)) {
+    // the fixing turn after a last review round ran: one closing request without tools
+    if (this.closeAfterTurn) {
+      this.closeAfterTurn = false
+      this.closing = true
+      this.history.push({ role: 'user', text: REVIEW_CLOSING_NOTE })
+    } else if (this.turns >= (this.options.maxTurns ?? DEFAULT_MAX_TURNS)) {
       // Don't throw away the context already gathered: append one no-tools turn for a partial answer
       this.finalizing = true
       this.history.push({ role: 'user', text: TURN_LIMIT_NOTE })

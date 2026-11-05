@@ -3,10 +3,12 @@
  * Run budget (docs/spec/ai.md, Run budget): a run that has gone on for long without the
  * user is asked to finish and ask whether to continue. The loop's turn limit stays the
  * hard bound; this only keeps vague requests from running unbounded. A run that builds a
- * document counts only after its first build, so the build itself is never cut short. A
- * review round (Review before finishing) starts the count again in build mode.
+ * document counts only after its first full build, so the build itself is never cut short;
+ * a full build is judged by what the run added, not by the tool. A review round (Review
+ * before finishing) starts the count again in build mode, except a budget-exempt last one.
  */
 import { REVIEW_PREFIX, type AgentMessage } from '@gladoffice/agent-core'
+import { LAST_ROUND } from './agent-review'
 
 /** Tool calls since the user's newest message before the run is asked to stop. */
 const MAX_TOOL_CALLS = 25
@@ -18,6 +20,9 @@ const MAX_BUILD_LOOK_TURNS = 6
 const LOOK = /(^|_)(render|check|audit)$/
 /** A whole-document write: the run is making the document's first version. */
 const BUILD = /^(write_\w+|apply_template|create_\w+|deck_build)$/
+/** Elements or slides created by the run's edits (design and slides ops) that make a full build. */
+const BUILD_CREATED = 8
+const CREATED = /"created"\s*:/g
 
 const userSaid = (message: AgentMessage) =>
   message.role === 'user' && !message.text.startsWith(REVIEW_PREFIX)
@@ -36,12 +41,26 @@ export function withRunBudget(messages: AgentMessage[]): AgentMessage[] {
   let calls = 0
   let looks = 0
   let built = false
+  let created = 0
   for (const message of messages.slice(start)) {
     if (message.role === 'user') {
-      // a review round starts the count again with the build limits
+      // a review round starts the count again with the build limits; a last round does not
+      if (message.text.includes(`\n${LAST_ROUND}`)) continue
       built = true
       calls = 0
       looks = 0
+      continue
+    }
+    if (message.role === 'tool') {
+      // edits that added enough content are the first full build, whatever the tool
+      if (built) continue
+      for (const result of message.results)
+        if (!result.isError) created += result.output.match(CREATED)?.length ?? 0
+      if (created >= BUILD_CREATED) {
+        built = true
+        calls = 0
+        looks = 0
+      }
       continue
     }
     if (message.role !== 'assistant' || !message.toolCalls?.length) continue

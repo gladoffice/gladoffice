@@ -3,6 +3,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import {
   AgentLoop,
+  REVIEW_CLOSING_NOTE,
   REVIEW_PREFIX,
   type AgentImage,
   type AgentLoopOptions,
@@ -195,5 +196,35 @@ describe('review before finishing', () => {
     await flush()
     const later = reviews(transport.requests.at(-1)!.messages)
     expect(later.every((m) => !('images' in m) || !m.images?.length)).toBe(true)
+  })
+
+  it('a last review round allows one fixing turn, then the run ends without tools', async () => {
+    const review = vi
+      .fn()
+      .mockResolvedValueOnce({ text: 'Last look.', final: true })
+      .mockResolvedValue({ text: 'again' })
+    const { loop, transport, onDone } = setup(
+      [edit, answer('A'), edit, answer('Closed.'), answer('Next run.')],
+      review,
+    )
+    loop.run('build')
+    await flush()
+    // no second round although the fixing turn changed the document
+    expect(review).toHaveBeenCalledTimes(1)
+    expect(transport.requests).toHaveLength(4)
+    const closing = transport.requests[3]!
+    expect(closing.tools).toEqual([])
+    expect(closing.messages.at(-1)).toEqual({ role: 'user', text: REVIEW_CLOSING_NOTE })
+    expect(transport.requests[2]!.tools.length).toBeGreaterThan(0)
+    expect(onDone).toHaveBeenCalledOnce()
+    expect(onDone.mock.calls[0]![0]).toMatchObject({ text: 'Closed.', turnLimit: false })
+    // the closing note does not stay to poison the next run
+    loop.run('and now?')
+    await flush()
+    expect(
+      transport.requests[4]!.messages.some(
+        (m) => m.role === 'user' && m.text === REVIEW_CLOSING_NOTE,
+      ),
+    ).toBe(false)
   })
 })

@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest'
 import type { AgentToolCall, ToolExecution } from '@gladoffice/agent-core'
 import {
   MAX_REVIEW_ROUNDS,
+  LAST_ROUND,
   REVIEW_STEP,
   agentStyleLine,
   createDocumentReview,
@@ -118,15 +119,17 @@ describe('review before finishing', () => {
     expect(execute).toHaveBeenCalledTimes(1)
   })
 
-  it('no review once the run budget asked to finish', async () => {
-    const { review, execute, steps } = setup(
+  it('over the budget one last round runs, then none', async () => {
+    const { review, execute } = setup(
       { design_check: () => ({ output: issues, summary: '2 issues' }) },
-      true,
+      false,
       true,
     )
-    expect(await review(1)).toBeNull()
-    expect(execute).not.toHaveBeenCalled()
-    expect(steps).toEqual([])
+    const turn = await review(1)
+    expect(turn?.final).toBe(true)
+    expect(turn?.text.startsWith(LAST_ROUND)).toBe(true)
+    expect(await review(2)).toBeNull()
+    expect(execute).toHaveBeenCalledTimes(1)
   })
 
   it('no round when neither tool gives a result', async () => {

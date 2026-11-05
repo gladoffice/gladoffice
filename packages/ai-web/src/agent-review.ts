@@ -16,6 +16,8 @@ import {
 export const MAX_REVIEW_ROUNDS = 2
 /** The step row of a review round (agentStepLabel shows it as "Review"). */
 export const REVIEW_STEP = 'review'
+/** The first line of the one budget-exempt round run after the run budget fired. */
+export const LAST_ROUND = '[Last round]'
 /** The check's findings sent to the model, in characters. */
 const MAX_FINDINGS = 8000
 
@@ -35,7 +37,7 @@ interface DocumentReviewOptions {
   execute(call: AgentToolCall, signal?: AbortSignal): ToolExecution | Promise<ToolExecution>
   /** The configured model reads pictures. */
   pictures: boolean
-  /** The run budget has already asked the run to finish. */
+  /** The run budget has already asked the run to finish: one last round, then none. */
   overBudget(): boolean
   /** A review step started (no execution) or finished. */
   onStep?(call: AgentToolCall, execution?: ToolExecution): void
@@ -65,8 +67,12 @@ function isClean(output: string): boolean {
 /** The loop's `review` hook for an editor with `design_check` and `render`. */
 export function createDocumentReview(options: DocumentReviewOptions) {
   let sequence = 0
+  let lastRound = false
   return async (round: number, signal?: AbortSignal): Promise<AgentReviewTurn | null> => {
-    if (round > MAX_REVIEW_ROUNDS || options.overBudget()) return null
+    if (round > MAX_REVIEW_ROUNDS || lastRound) return null
+    // over the budget: one budget-exempt round, then the run ends (docs/spec/ai.md, Run budget)
+    const final = options.overBudget()
+    if (final) lastRound = true
     const step: AgentToolCall = { id: `review-${++sequence}`, name: REVIEW_STEP, input: { round } }
     const run = async (name: string, input: Record<string, unknown>) => {
       try {
@@ -92,6 +98,11 @@ export function createDocumentReview(options: DocumentReviewOptions) {
     })
     if (skip) return null
     const text = [
+      ...(final
+        ? [
+            `${LAST_ROUND} The run budget is used up, so this is the only review: fix what matters most in one turn of tool calls; the run then ends.`,
+          ]
+        : []),
       `Round ${round} of ${MAX_REVIEW_ROUNDS}. The app checked the result${images.length ? ' and drew it' : ''}.`,
       `design_check: ${findings}`,
       ...(images.length
@@ -101,6 +112,6 @@ export function createDocumentReview(options: DocumentReviewOptions) {
         : []),
       'Look at it as the user will. Fix only real problems with your tools: the errors and warnings above, text that overlaps, is cut off or hard to read, empty or placeholder content, a broken layout, a chosen style not followed. Do not redo or restyle what works. When nothing needs fixing, reply in one short sentence that the work is done, without calling tools.',
     ].join('\n\n')
-    return { text, ...(images.length ? { images } : {}) }
+    return { text, ...(images.length ? { images } : {}), ...(final ? { final } : {}) }
   }
 }
