@@ -130,6 +130,30 @@ describe('mcp tool table', () => {
   })
 })
 
+describe('mcp server without the libraries (the npm package)', () => {
+  it('hides the library tools and says so in the instructions', async () => {
+    const ctx = createContext({ cwd: tempDir(), env: { ...process.env, GLADOFFICE_AUDIT_LOG: 'off' }, log: () => {} })
+    const server = await createMcpServer(ctx, { registry, libraries: { templates: false, music: false } })
+    const [a, b] = InMemoryTransport.createLinkedPair()
+    await server.connect(a)
+    const client = new Client({ name: 'test', version: '0' })
+    await client.connect(b)
+    try {
+      const names = (await client.listTools()).tools.map((t) => t.name)
+      for (const hidden of ['template_search', 'music_library_search', 'music_library_open'])
+        expect(names).not.toContain(hidden)
+      expect(names).toEqual(expect.arrayContaining(['apply_template', 'write_content', 'create_music']))
+      const instructions = client.getInstructions() ?? ''
+      expect(instructions).toContain('no template library')
+      expect(instructions).toContain('no music library')
+      expect(instructions).not.toContain('music_library_search +')
+    } finally {
+      await client.close()
+      disposeContext(ctx)
+    }
+  })
+})
+
 describe('mcp server', () => {
   let ctx: McpContext
   let client: Client

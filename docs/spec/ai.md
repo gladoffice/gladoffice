@@ -563,6 +563,12 @@ also ships without Node as a standalone installer and inside the desktop app, an
     `music_read`, `music_apply`, `music_check`, `create_music`, `music_render`,
     `music_harmonize`, `music_library_search`, `music_library_open` and
     `guide("music", <group>)` (music.md › Command line and MCP).
+  - **Libraries.** The template library and the music library ship in a checkout, not in
+    the npm package. Where one is missing the MCP server lists no tool that needs it
+    (`template_search`; `music_library_search`, `music_library_open`) and its
+    instructions say so once: the template tools take a template `.json` path, a new
+    song starts with `create_music`
+    (`hides the library tools and says so in the instructions`). No downloader yet.
   - **Decisions** (In-app agent, Decisions) by the rules only: `design write` gives a
     page without a role the rules' role, `design search` recommends no hit, and no
     command sends a request (`the CLI sends no decision request`).
