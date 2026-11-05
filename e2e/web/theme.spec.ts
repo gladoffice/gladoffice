@@ -132,7 +132,12 @@ test('static page themes spread from the toggle with Home timing', async ({ page
       await page.emulateMedia({ colorScheme, reducedMotion: 'no-preference' })
       for (const path of ['/', '/about', '/privacy', '/licenses', '/404.html']) {
         await page.goto(path)
-        const button = page.locator('#theme-button')
+        // on a phone a site page's theme switch is in its site links' menu (shell.md, Top bar)
+        let button = page.locator('#theme-button')
+        if (!(await button.isVisible())) {
+          await page.locator('.site-navigation summary').click()
+          button = page.locator('.site-nav [data-theme-item]')
+        }
         const box = (await button.boundingBox())!
         await button.click()
         const next = colorScheme === 'light' ? 'dark' : 'light'
