@@ -7,6 +7,7 @@ import {
   getConfiguration,
   getInstructions,
   INSTRUCTION_EDITORS,
+  isDeepSeekEndpoint,
   isDesktopAi,
   isMobileAi,
   MAX_INSTRUCTIONS,
@@ -16,8 +17,10 @@ import {
   type AiInstructions,
   type InstructionEditor,
 } from './settings'
-import { PROVIDERS, type Provider } from './types'
-import { en, type AiPanelKey, type AiPanelStrings } from './locales/en'
+import type { AiConfiguration, Provider } from './types'
+import { en, type AiPanelKey } from './locales/en'
+import { aiSettingsStrings, providerProblemKey } from './provider-problems'
+import { testConnection } from './provider-test'
 
 type Wording = Partial<Record<AiPanelKey, AiPanelKey>>
 /** The desktop app's wording: keys in the system keychain, requests without CORS. */
@@ -32,6 +35,7 @@ const DESKTOP: Wording = {
   forgetPartial: 'forgetPartialDesktop',
   forgetFailed: 'forgetFailedDesktop',
   help_custom: 'help_customDesktop',
+  problem_unreachable: 'problem_unreachableDesktop',
 }
 /** The mobile app's: the desktop's, with keys in the device's secure storage (docs/spec/mobile.md). */
 const MOBILE: Wording = {
@@ -46,20 +50,47 @@ const MOBILE: Wording = {
   help_custom: 'help_customMobile',
 }
 
+/** What the Provider menu offers: the providers, and presets of the custom endpoint. */
+type Choice = Exclude<Provider, 'custom'> | 'deepseek' | 'openrouter' | 'custom'
+const CHOICES: readonly Choice[] = [
+  'anthropic',
+  'openai',
+  'gemini',
+  'deepseek',
+  'openrouter',
+  'custom',
+]
+/** Brand names, shown as written (never translated). */
+const NAMES: Partial<Record<Choice, string>> = {
+  anthropic: 'Anthropic',
+  openai: 'OpenAI',
+  gemini: 'Google Gemini',
+  deepseek: 'DeepSeek',
+  openrouter: 'OpenRouter',
+}
+/** Custom-endpoint presets: base URL and known model ids with whether they read pictures. */
+const PRESETS: Partial<Record<Choice, { baseUrl: string; models: [string, boolean][] }>> = {
+  deepseek: {
+    baseUrl: 'https://api.deepseek.com',
+    models: [
+      ['deepseek-flash', true],
+      ['deepseek-v4-pro', false],
+    ],
+  },
+  openrouter: { baseUrl: 'https://openrouter.ai/api/v1', models: [] },
+}
+const providerOf = (choice: Choice): Provider => (PRESETS[choice] ? 'custom' : (choice as Provider))
+function choiceOf(configuration: AiConfiguration): Choice {
+  if (configuration.provider !== 'custom') return configuration.provider
+  const preset = CHOICES.find((c) => PRESETS[c]?.baseUrl === configuration.baseUrl)
+  return preset ?? 'custom'
+}
+
 export interface AiPanelOptions {
   /** An @gladoffice/i18n language code; English when absent or not translated. */
   lang?: string
   /** The editor whose instructions the Instructions section shows first (the active tab's). */
   editor?: string
-}
-
-async function panelStrings(lang = 'en'): Promise<AiPanelStrings> {
-  if (lang === 'en' || !/^[a-z]{2}(?:-TW)?$/.test(lang)) return en
-  try {
-    return ((await import(`./locales/${lang}.ts`)) as { default: AiPanelStrings }).default
-  } catch {
-    return en
-  }
 }
 
 // Every string written into markup is escaped, though the dictionaries are trusted.
@@ -70,7 +101,7 @@ export async function mountAiPanel(
   container: HTMLElement,
   options: AiPanelOptions = {},
 ): Promise<{ dispose(): void }> {
-  const strings = await panelStrings(options.lang)
+  const strings = await aiSettingsStrings(options.lang)
   const wording: Wording = isMobileAi() ? MOBILE : isDesktopAi() ? DESKTOP : {}
   const t = (key: AiPanelKey, params?: Record<string, string>) => {
     const own = wording[key] ?? key
@@ -96,12 +127,14 @@ export async function mountAiPanel(
     <p class="muted">${h('byokNote')}</p>
     <label>${h('provider')}<select id="provider"></select></label>
     <label id="endpoint-label" hidden>${h('customBaseUrl')}<input id="endpoint" type="url" placeholder="https://example.com/v1" autocomplete="off" dir="ltr"></label>
-    <label>${h('modelId')}<input id="model" required placeholder="${h('modelPlaceholder')}" autocomplete="off" dir="ltr"></label>
+    <p id="provider-help" class="muted"></p>
+    <label>${h('modelId')}<input id="model" required list="models" placeholder="${h('modelPlaceholder')}" autocomplete="off" dir="ltr"></label>
+    <datalist id="models"></datalist>
     <label>${h('apiKey')}<input id="key" type="password" required autocomplete="off" spellcheck="false" dir="ltr"></label>
+    <label id="thinking-label" hidden><input id="thinking" type="checkbox"> ${h('thinking')}<span class="muted" style="display:block">${h('thinkingNote')}</span></label>
     <label><input id="remember" type="checkbox"> ${h('remember')}</label>
     <p class="muted">${h('rememberNote')}</p>
-    <p id="provider-help" class="muted"></p>
-    <div class="buttons"><button type="submit">${h('useSettings')}</button><button id="forget" type="button">${h('forgetKey')}</button></div>
+    <div class="buttons"><button type="submit">${h('useSettings')}</button><button id="test" type="button">${h('testConnection')}</button><button id="forget" type="button">${h('forgetKey')}</button></div>
     <p id="settings-status" role="status"></p>
     <fieldset id="instructions" hidden><legend>${h('instructionsTitle')}</legend>
       <p class="muted">${h('instructionsNote')}</p>
@@ -117,6 +150,9 @@ export async function mountAiPanel(
   const model = get<HTMLInputElement>('model')
   const key = get<HTMLInputElement>('key')
   const remember = get<HTMLInputElement>('remember')
+  const thinking = get<HTMLInputElement>('thinking')
+  const models = get<HTMLDataListElement>('models')
+  const status = get('settings-status')
   // Like every AI control, the Instructions appear once a provider is configured.
   const showInstructionsSection = () => {
     get('instructions').hidden = !getAgentAccess().available
@@ -156,27 +192,47 @@ export async function mountAiPanel(
     }
   })
   const stopListening = onConfigurationChange(showInstructionsSection)
-  for (const id of PROVIDERS) {
+  for (const id of CHOICES) {
     const option = document.createElement('option')
     option.value = id
-    option.textContent = id === 'custom' ? t('customProvider') : id[0]!.toUpperCase() + id.slice(1)
+    option.textContent = NAMES[id] ?? t('customProvider')
     provider.append(option)
   }
+  /** The model suggestions: the preset's, then any the provider listed in a test. */
+  const suggest = (listed: string[] = []) => {
+    const known = new Map(PRESETS[provider.value as Choice]?.models ?? [])
+    const ids = [...known.keys(), ...listed.filter((id) => !known.has(id))]
+    models.replaceChildren(
+      ...ids.map((id) => {
+        const option = document.createElement('option')
+        option.value = id
+        const pictures = known.get(id)
+        if (pictures !== undefined)
+          option.label = t(pictures ? 'modelReadsPictures' : 'modelTextOnly')
+        return option
+      }),
+    )
+  }
   const updateHelp = () => {
-    get('provider-help').textContent = t(`help_${provider.value as Provider}`)
-    get('endpoint-label').hidden = provider.value !== 'custom'
+    const choice = provider.value as Choice
+    get('provider-help').textContent = t(
+      PRESETS[choice] ? `help_${choice as 'deepseek'}` : `help_${choice as Provider}`,
+    )
+    get('endpoint-label').hidden = choice !== 'custom'
+    get('thinking-label').hidden = !isDeepSeekEndpoint(endpoint.value)
   }
   try {
     const saved = await getConfiguration()
     if (saved) {
-      provider.value = saved.provider
+      provider.value = choiceOf(saved)
       model.value = saved.model
       key.value = saved.apiKey
       endpoint.value = saved.baseUrl ?? ''
+      thinking.checked = saved.thinking === true
       remember.checked = saved.remember
     }
   } catch {
-    get('settings-status').textContent = t('storageUnavailable')
+    status.textContent = t('storageUnavailable')
   }
   try {
     instructions = await getInstructions()
@@ -184,28 +240,36 @@ export async function mountAiPanel(
     instructions = {}
   }
   showInstructions()
+  suggest()
   updateHelp()
   showInstructionsSection()
+  // The key the user typed stays: only the model belongs to the provider.
   provider.addEventListener('change', () => {
-    key.value = ''
     model.value = ''
+    endpoint.value = PRESETS[provider.value as Choice]?.baseUrl ?? ''
+    suggest()
     updateHelp()
+  })
+  endpoint.addEventListener('input', updateHelp)
+  const formConfiguration = (): AiConfiguration => ({
+    provider: providerOf(provider.value as Choice),
+    apiKey: key.value,
+    model: model.value,
+    remember: remember.checked,
+    ...(provider.value === 'anthropic' || provider.value === 'openai' || provider.value === 'gemini'
+      ? {}
+      : { baseUrl: endpoint.value }),
+    ...(thinking.checked && isDeepSeekEndpoint(endpoint.value) ? { thinking: true } : {}),
   })
   let settingsRevision = 0
   get<HTMLFormElement>('settings').addEventListener('submit', async (event) => {
     event.preventDefault()
     const revision = ++settingsRevision
     try {
-      const result = await setConfiguration({
-        provider: provider.value as Provider,
-        apiKey: key.value,
-        model: model.value,
-        remember: remember.checked,
-        ...(provider.value === 'custom' ? { baseUrl: endpoint.value } : {}),
-      })
+      const result = await setConfiguration(formConfiguration())
       showInstructionsSection()
       if (revision !== settingsRevision) return
-      get('settings-status').textContent = t(
+      status.textContent = t(
         result.warning
           ? 'sessionNotStored'
           : result.configuration.remember
@@ -215,8 +279,40 @@ export async function mountAiPanel(
     } catch (error) {
       if (revision !== settingsRevision) return
       // host exception text is never shown: it is not in the panel's language
-      get('settings-status').textContent =
+      status.textContent =
         error instanceof AiConfigurationError ? t(`error_${error.problem}`) : t('saveFailed')
+    }
+  })
+  // The dialog's only request, and only on this click (docs/spec/ai.md, Test connection).
+  get<HTMLButtonElement>('test').addEventListener('click', async () => {
+    const revision = ++settingsRevision
+    const button = get<HTMLButtonElement>('test')
+    status.textContent = t('testing')
+    button.disabled = true
+    try {
+      const configuration = formConfiguration()
+      const result = await testConnection(configuration)
+      if (revision !== settingsRevision) return
+      if (!result.ok) {
+        status.textContent = t(providerProblemKey(result.problem))
+        return
+      }
+      if (result.models) suggest(result.models)
+      const params = { model: configuration.model.trim() }
+      status.textContent = result.listed
+        ? [
+            t('testOk', params),
+            ...(result.pictures === undefined
+              ? []
+              : [t(result.pictures ? 'testPictures' : 'testNoPictures')]),
+          ].join(' ')
+        : t('testModelMissing', params)
+    } catch (error) {
+      if (revision !== settingsRevision) return
+      status.textContent =
+        error instanceof AiConfigurationError ? t(`error_${error.problem}`) : t('saveFailed')
+    } finally {
+      button.disabled = false
     }
   })
   get('forget').addEventListener('click', async () => {
@@ -225,10 +321,10 @@ export async function mountAiPanel(
     try {
       const result = await forgetConfiguration()
       if (revision !== settingsRevision) return
-      get('settings-status').textContent = t(result.warning ? 'forgetPartial' : 'forgotten')
+      status.textContent = t(result.warning ? 'forgetPartial' : 'forgotten')
     } catch {
       if (revision !== settingsRevision) return
-      get('settings-status').textContent = t('forgetFailed')
+      status.textContent = t('forgetFailed')
     }
   })
   return {

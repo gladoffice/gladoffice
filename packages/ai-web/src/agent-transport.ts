@@ -2,22 +2,32 @@
 import type { AgentTransport } from '@gladoffice/agent-core'
 import { ProviderError, streamCompletion, type ProviderErrorKind } from './client'
 import { getAgentAccess, getConfiguration, onAgentAccessChange } from './settings'
+import {
+  KIND_PROBLEM,
+  PROBLEM_KIND,
+  PROVIDER_PROBLEMS,
+  providerProblemOf,
+} from './provider-problems'
 
-/** One fixed message per provider failure kind; provider text is never passed on. */
+/** One fixed message per coarse provider failure kind; provider text is never passed on. */
 export const PROVIDER_FAILURES: Readonly<Record<ProviderErrorKind, string>> = Object.freeze({
-  unauthorized: 'The provider rejected the API key. Check the key and its permissions.',
-  'rate-limit': 'The provider rate limit or quota was reached.',
-  network: 'The provider could not be reached (offline, CORS or a blocked request).',
-  endpoint: 'The provider returned an error. Check the model ID and endpoint.',
+  unauthorized: PROVIDER_PROBLEMS[KIND_PROBLEM.unauthorized],
+  'rate-limit': PROVIDER_PROBLEMS[KIND_PROBLEM['rate-limit']],
+  network: PROVIDER_PROBLEMS[KIND_PROBLEM.network],
+  endpoint: PROVIDER_PROBLEMS[KIND_PROBLEM.endpoint],
 })
 const GENERIC_FAILURE = 'The AI request failed. Check the provider settings and try again.'
 
 /** The kind of a transport error message, or null when it is not a provider failure. */
 export function providerFailureKind(message: string): ProviderErrorKind | null {
-  for (const [kind, text] of Object.entries(PROVIDER_FAILURES))
-    if (text === message) return kind as ProviderErrorKind
-  return null
+  const problem = providerProblemOf(message)
+  return problem ? PROBLEM_KIND[problem] : null
 }
+/**
+ * What went wrong, for a transport error message (docs/spec/ai.md, Provider problems), or
+ * null when it is not a provider failure. `providerProblemText` words it for the reader.
+ */
+export const providerFailureProblem = providerProblemOf
 
 export interface AgentTransportOptions {
   /** Captured by an explicit Send, never renewed by a background request. */
@@ -100,6 +110,8 @@ export function createAgentTransport(options: AgentTransportOptions): AgentTrans
             cancel()
             return
           }
+          // the loop keeps it on the assistant turn, echoed back within the run
+          if (completion.reasoning) callbacks.onReasoning?.(completion.reasoning)
           for (const call of completion.toolCalls) {
             if (finished || !current()) return
             callbacks.onToolCall(call)
@@ -114,7 +126,7 @@ export function createAgentTransport(options: AgentTransportOptions): AgentTrans
           else
             fail(
               error instanceof ProviderError && !consumerFailed
-                ? PROVIDER_FAILURES[error.kind]
+                ? PROVIDER_PROBLEMS[error.problem]
                 : GENERIC_FAILURE,
             )
         }

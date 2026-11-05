@@ -1,0 +1,166 @@
+// SPDX-License-Identifier: Apache-2.0
+// @vitest-environment jsdom
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { complete, ProviderError } from '../src/client'
+import { en } from '../src/locales/en'
+import { mountAiPanel } from '../src/panel'
+import { classifyStatus, providerProblemText } from '../src/provider-problems'
+import { readProviderStream } from '../src/provider-stream'
+import { testConnection } from '../src/provider-test'
+import { forgetConfiguration } from '../src/settings'
+import type { AiConfiguration } from '../src/types'
+
+const store = vi.hoisted(() => ({ get: vi.fn(), set: vi.fn() }))
+vi.mock('@gladoffice/platform', () => ({ platform: { settings: store } }))
+afterEach(async () => {
+  vi.unstubAllGlobals()
+  document.body.replaceChildren()
+  await forgetConfiguration()
+})
+const custom: AiConfiguration = {
+  provider: 'custom',
+  apiKey: 'PRIVATE_KEY_SENTINEL',
+  model: 'deepseek-flash',
+  baseUrl: 'https://api.deepseek.com',
+  remember: false,
+}
+const json = (data: unknown, status = 200) =>
+  new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json' } })
+
+describe('provider failures are classified by status and body', () => {
+  it.each([
+    [401, '', 'key'],
+    [403, '', 'key'],
+    [429, '', 'rate-limit'],
+    [404, '<html>Not Found</html>', 'not-found'],
+    [404, '{"error":{"message":"The model `x` does not exist"}}', 'model'],
+    [400, '{"error":{"message":"Model Not Exist"}}', 'model'],
+    [400, "This model's maximum context length is 131072 tokens", 'too-large'],
+    [413, '', 'too-large'],
+    [400, '{"error":{"message":"invalid tool_choice"}}', 'bad-request'],
+    [422, '', 'bad-request'],
+    [500, '', 'server'],
+    [503, '', 'server'],
+  ] as const)('HTTP %i %s → %s', (status, body, problem) => {
+    expect(classifyStatus(status, body)).toBe(problem)
+  })
+  it('a 404 from a fixed provider is the model', () => {
+    expect(classifyStatus(404, '', true)).toBe('model')
+  })
+  it('the client error carries the problem and never the body text', async () => {
+    const fetch = vi
+      .fn()
+      .mockResolvedValue(json({ error: { message: 'Model Not Exist PRIVATE_KEY_SENTINEL' } }, 400))
+    const error = await complete(custom, { system: 's', messages: [] }, { fetch }).catch(
+      (e: unknown) => e,
+    )
+    expect(error).toBeInstanceOf(ProviderError)
+    expect(error).toMatchObject({ kind: 'endpoint', problem: 'model' })
+    expect((error as Error).message).not.toMatch(/PRIVATE_KEY|Not Exist/)
+  })
+  it('a stream that breaks off is a lost connection', async () => {
+    const body = new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.enqueue(
+          new TextEncoder().encode('data: {"choices":[{"index":0,"delta":{"content":"Hi"}}]}\n\n'),
+        )
+      },
+      pull(controller) {
+        controller.error(new TypeError('network error'))
+      },
+    })
+    const error = await readProviderStream(
+      custom,
+      new Response(body, { headers: { 'content-type': 'text/event-stream' } }),
+      () => undefined,
+    ).catch((e: unknown) => e)
+    expect(error).toMatchObject({ kind: 'network', problem: 'connection-lost' })
+  })
+  it('each problem has a localized text', async () => {
+    expect(await providerProblemText('not-found')).toBe(en.problem_notFound)
+    expect(await providerProblemText('unreachable', 'en', true)).toBe(en.problem_unreachableDesktop)
+    expect(await providerProblemText('rate-limit', 'xx')).toBe(en.problem_rateLimit)
+  })
+})
+
+describe('Test connection reports key, address and model problems in plain words', () => {
+  it('lists a custom endpoint’s models and says whether the model reads pictures', async () => {
+    const fetch = vi.fn().mockImplementation(() =>
+      Promise.resolve(
+        json({
+          data: [
+            { id: 'deepseek-flash', input_modalities: ['text', 'image'] },
+            { id: 'deepseek-v4-pro', input_modalities: ['text'] },
+          ],
+        }),
+      ),
+    )
+    vi.stubGlobal('fetch', fetch)
+    expect(await testConnection(custom)).toEqual({
+      ok: true,
+      listed: true,
+      pictures: true,
+      models: ['deepseek-flash', 'deepseek-v4-pro'],
+    })
+    expect(fetch.mock.calls[0]![0]).toBe('https://api.deepseek.com/models')
+    expect(fetch.mock.calls[0]![1].method).toBeUndefined()
+    expect(await testConnection({ ...custom, model: 'deepseek-v4-pro' })).toMatchObject({
+      pictures: false,
+    })
+    expect(await testConnection({ ...custom, model: 'deepseek-chat' })).toMatchObject({
+      ok: true,
+      listed: false,
+    })
+  })
+  it('falls back to one tiny completion where /models does not exist', async () => {
+    const fetch = vi
+      .fn()
+      .mockResolvedValueOnce(new Response('', { status: 404 }))
+      .mockResolvedValueOnce(
+        json({ choices: [{ message: { content: 'Hi' }, finish_reason: 'stop' }] }),
+      )
+    vi.stubGlobal('fetch', fetch)
+    expect(await testConnection({ ...custom, baseUrl: 'https://llm.example/v1' })).toEqual({
+      ok: true,
+      listed: true,
+    })
+    expect(JSON.parse(fetch.mock.calls[1]![1].body as string).max_tokens).toBe(16)
+  })
+  it.each([
+    [() => Promise.resolve(new Response('', { status: 401 })), 'key'],
+    [() => Promise.resolve(new Response('', { status: 429 })), 'rate-limit'],
+    [() => Promise.reject(new TypeError('Failed to fetch')), 'unreachable'],
+  ] as const)('reports a failure as a problem (%#)', async (reply, problem) => {
+    vi.stubGlobal('fetch', vi.fn().mockImplementation(reply))
+    expect(await testConnection(custom)).toEqual({ ok: false, problem })
+  })
+  it('asks a fixed provider about the model itself', async () => {
+    const fetch = vi.fn().mockResolvedValue(new Response('', { status: 404 }))
+    vi.stubGlobal('fetch', fetch)
+    expect(await testConnection({ ...custom, provider: 'openai', model: 'gpt-x' })).toEqual({
+      ok: false,
+      problem: 'model',
+    })
+    expect(fetch.mock.calls[0]![0]).toBe('https://api.openai.com/v1/models/gpt-x')
+  })
+  it('the dialog sends nothing until the button is clicked, then shows the result', async () => {
+    const fetch = vi.fn().mockResolvedValue(new Response('', { status: 401 }))
+    vi.stubGlobal('fetch', fetch)
+    store.get.mockResolvedValue(null)
+    const container = document.createElement('div')
+    document.body.append(container)
+    const panel = await mountAiPanel(container)
+    const root = container.firstElementChild!.shadowRoot!
+    const get = <T extends HTMLElement>(id: string) => root.getElementById(id) as T
+    const provider = get<HTMLSelectElement>('provider')
+    provider.value = 'deepseek'
+    provider.dispatchEvent(new Event('change'))
+    get<HTMLInputElement>('model').value = 'deepseek-flash'
+    get<HTMLInputElement>('key').value = 'k'
+    expect(fetch).not.toHaveBeenCalled()
+    get('test').click()
+    await vi.waitFor(() => expect(get('settings-status').textContent).toBe(en.problem_key))
+    expect(fetch).toHaveBeenCalledOnce()
+    panel.dispose()
+  })
+})

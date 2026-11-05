@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-import { isDesktopAi, providerFetch, validateConfiguration } from './settings'
+import { isDeepSeekEndpoint, isDesktopAi, providerFetch, validateConfiguration } from './settings'
 import {
   assertNoKey,
   assertCompletedTools,
@@ -16,9 +16,10 @@ import {
   string,
   type Json,
 } from './provider-stream'
+import { classifyStatus, PROBLEM_KIND, PROVIDER_PROBLEMS, readErrorBody } from './provider-problems'
 import type { AiConfiguration, Completion, CompletionRequest, Message, ToolCall } from './types'
 
-export { ProviderError, type ProviderErrorKind } from './provider-stream'
+export { ProviderError, type ProviderErrorKind, type ProviderProblem } from './provider-stream'
 
 type ToolResults = Extract<Message, { role: 'tool' }>['results']
 /** The line before a tool's pictures where a provider cannot put them in the result itself. */
@@ -48,7 +49,7 @@ function openAiToolMessages(results: ToolResults): Json[] {
     })
   return messages
 }
-function openAiMessages(request: CompletionRequest): Json[] {
+function openAiMessages(request: CompletionRequest, echoReasoning = false): Json[] {
   return [
     { role: 'system', content: request.system },
     ...request.messages.flatMap((message): Json[] => {
@@ -58,6 +59,8 @@ function openAiMessages(request: CompletionRequest): Json[] {
           {
             role: 'assistant',
             content: message.text || null,
+            // DeepSeek in thinking mode wants a tool turn's reasoning back
+            ...(echoReasoning && message.reasoning ? { reasoning_content: message.reasoning } : {}),
             ...(message.toolCalls?.length
               ? {
                   tool_calls: message.toolCalls.map((t) => ({
@@ -257,17 +260,22 @@ export function buildRequest(
           : {}),
       },
     }
+  const deepseek = config.provider === 'custom' && isDeepSeekEndpoint(config.baseUrl)
   return {
     url: `${config.provider === 'custom' ? config.baseUrl : 'https://api.openai.com/v1'}/chat/completions`,
     headers: { 'content-type': 'application/json', authorization: `Bearer ${config.apiKey}` },
     body: {
       model: config.model,
-      messages: openAiMessages(request),
+      messages: openAiMessages(request, deepseek && config.thinking === true),
       ...(config.provider === 'custom'
         ? { max_tokens: limit }
         : explicit
           ? { max_completion_tokens: explicit }
           : {}),
+      // DeepSeek thinks by default and spends the output limit on it (docs/spec/ai.md, Thinking)
+      ...(deepseek
+        ? { thinking: { type: config.thinking === true ? 'enabled' : 'disabled' } }
+        : {}),
       stream,
       // OpenAI reports usage, cache hits included, in a stream only on request; custom
       // endpoints may reject the field.
@@ -364,8 +372,10 @@ function normalizeResponse(config: AiConfiguration, data: unknown): Completion {
     }
     return { id: string(t.id), name: string(fn.name), input: toolInput(input) }
   })
+  const reasoning = config.provider === 'custom' ? string(message.reasoning_content) : ''
   return withUsage({
     text: string(message.content),
+    ...(reasoning ? { reasoning } : {}),
     toolCalls,
     stopReason: choice.finish_reason === 'length' ? 'max_tokens' : string(choice.finish_reason),
   })
@@ -409,15 +419,18 @@ async function fetchCompletion(
     throw new Error('Request canceled.')
   }
   if (!response.ok) {
-    void response.body?.cancel().catch(() => undefined)
-    // Never reflect provider response bodies: they may echo keys, prompts, or untrusted markup.
-    const [kind, reason] =
-      response.status === 401 || response.status === 403
-        ? (['unauthorized', 'Check your API key and provider permissions.'] as const)
-        : response.status === 429
-          ? (['rate-limit', 'The provider rate limit or quota was reached.'] as const)
-          : (['endpoint', 'Check the model ID and endpoint in AI settings.'] as const)
-    throw new ProviderError(kind, `Provider returned HTTP ${response.status}. ${reason}`)
+    // The body is read only to classify the failure, never reflected: it may echo keys,
+    // prompts, or untrusted markup (docs/spec/ai.md, Provider problems).
+    const problem = classifyStatus(
+      response.status,
+      await readErrorBody(response),
+      config.provider !== 'custom',
+    )
+    throw new ProviderError(
+      PROBLEM_KIND[problem],
+      `Provider returned HTTP ${response.status}. ${PROVIDER_PROBLEMS[problem]}`,
+      problem,
+    )
   }
   return response
 }
