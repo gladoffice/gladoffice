@@ -13,9 +13,10 @@ import type {
   AgentSessionSnapshot,
 } from './agent-session'
 import { DECLINED_OUTPUT, NOT_COMPLETED_SUMMARY } from './agent-skill'
+import { REVIEW_STEP, type AgentStyleChoice } from './agent-review'
 import type { AgentPanelKey, AgentPanelStrings } from './agent-panel-strings'
 import type { ProviderErrorKind } from './client'
-import { isDesktopAi } from './settings'
+import { getReview, isDesktopAi, setReview } from './settings'
 import {
   agentAttachmentEnglish,
   attachmentErrorMessage,
@@ -75,6 +76,11 @@ export interface AgentPanelModelOptions {
    * discards the partial text (Docs); true when a write was stopped.
    */
   stopWriter?: () => boolean
+  /**
+   * A visual editor (Design, Website & App, Slides): the composer offers Style and Review
+   * before finishing (docs/spec/ai-panel-runtime-ui.md, Style and Review before finishing).
+   */
+  visual?: boolean
 }
 export interface AgentPanelSnapshot {
   session: AgentSessionSnapshot
@@ -104,6 +110,10 @@ export interface AgentPanelSnapshot {
   track: AgentTrackState | null
   /** Show the hint about instructions inside files (a document opened from a file). */
   fileHint: boolean
+  /** The style the user chose for this conversation; null without one or outside a visual editor. */
+  style: AgentStyleChoice | null
+  /** Review before finishing in a visual editor; null elsewhere. */
+  review: boolean | null
 }
 export interface AgentPanelProps {
   model: AgentPanelModel
@@ -122,6 +132,8 @@ export interface AgentPanelProps {
   onClose?: () => void
   /** Follow a trusted citation link (docnav://, sheetnav:// or pagenav://) in the tab's editor. */
   onNavigate?: (href: string) => void
+  /** Open the host's style picker (a visual editor); it answers with `model.setStyle`. */
+  onChooseStyle?: () => void
 }
 /** The panel string that says what a destructive call would do. */
 export const CONFIRM_KEYS: Record<DestructiveKind, AgentPanelKey> = {
@@ -161,6 +173,7 @@ export function agentStepLabel(
   number: (value: number) => string,
 ): string {
   const { execution, progress } = row
+  if (row.call.name === REVIEW_STEP) return t('stepReview')
   if (!execution)
     return progress?.total
       ? t('stepProgress', {
@@ -251,8 +264,19 @@ export function createAgentPanelModel(session: AgentSession, options: AgentPanel
     attachmentError: null,
     track: options.track?.snapshot ?? null,
     fileHint: fromFile(),
+    style: null,
+    review: options.visual ? true : null,
   }
   const listeners = new Set<(snapshot: AgentPanelSnapshot) => void>()
+  // the stored Review before finishing setting; the user's own change wins over a late read
+  let reviewChosen = false
+  if (options.visual)
+    void getReview().then(
+      (on) => {
+        if (!reviewChosen) emit({ review: on })
+      },
+      () => {},
+    )
   let actionGeneration = 0
   let draftVersion = 0
   let attachmentVersion = 0
@@ -362,6 +386,11 @@ export function createAgentPanelModel(session: AgentSession, options: AgentPanel
       }
     }
   }
+  /** What a visual editor's Send carries: the chosen style and Review before finishing. */
+  const visualInput = (): Pick<SendInput, 'style' | 'review'> =>
+    options.visual
+      ? { ...(state.style ? { style: { ...state.style } } : {}), review: state.review !== false }
+      : {}
   /** Another action is in flight, a run is active, or the panel has closed. */
   const blocked = () =>
     state.disposed ||
@@ -440,6 +469,18 @@ export function createAgentPanelModel(session: AgentSession, options: AgentPanel
       options.ocr.set(enabled)
       emit({ ocrEnabled: enabled, attachmentError: null })
     },
+    /** The style chosen in the host's picker, or null to clear it (a visual editor only). */
+    setStyle(style: AgentStyleChoice | null) {
+      if (state.disposed || !options.visual) return
+      emit({ style: style ? { id: style.id, name: style.name } : null })
+    },
+    /** Review before finishing: the user's choice, stored for this browser. */
+    setReview(on: boolean) {
+      if (state.disposed || !options.visual) return
+      reviewChosen = true
+      emit({ review: on })
+      void setReview(on).catch(() => {})
+    },
     /** The user's per-tab choice; a forcing document keeps tracking on. */
     setTrack(track: boolean) {
       if (state.disposed || !options.track || (state.track?.forced && !track)) return
@@ -508,6 +549,7 @@ export function createAgentPanelModel(session: AgentSession, options: AgentPanel
           ...(input.selectionId ? { selectionId: input.selectionId } : {}),
           ...(input.displayText ? { displayText: input.displayText } : {}),
           ...(input.attachments?.length ? { attachments: input.attachments } : {}),
+          ...visualInput(),
         })
         if (!result.accepted) emit({ notice: 'requestFailed' })
         return result
@@ -532,6 +574,7 @@ export function createAgentPanelModel(session: AgentSession, options: AgentPanel
         ...(selected ? { selectionId: selected.selectionId } : {}),
         attachments: state.attachments.map(cloneAttachment),
         ...(retry ? { retries: true } : {}),
+        ...visualInput(),
       }
       pending = {
         input,
@@ -732,7 +775,7 @@ export function createAgentPanelModel(session: AgentSession, options: AgentPanel
       const queued = state.queue
       lastRequest = null
       lastSelection = null
-      emit({ queue: [], activeId: null, hasLastRequest: false, notice: null })
+      emit({ queue: [], activeId: null, hasLastRequest: false, notice: null, style: null })
       release(queued)
       return true
     },

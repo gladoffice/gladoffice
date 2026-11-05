@@ -407,6 +407,8 @@ reports thinking and the tool being written`).
   builds: only the calls after its first build count, and the limits there are 40 tool
   calls and 6 render/check/audit turns; the guides, measurements and the build itself are
   free (`a building run is not cut short before its first version is checked`).
+  A review round's message (Style and self-review in the dock) is not a new user message:
+  it starts the count again in build mode (`a review round restarts the count in build mode`).
 - **Images in tool results** ([agent-rpc.md](agent-rpc.md#images-in-tool-results)):
   each provider gets a tool's pictures as close to the result as it allows.
   - Anthropic: the `tool_result` content becomes a text block and `image` blocks
@@ -575,6 +577,67 @@ places pins with notes and leaves with Esc` (`annotate/AnnotateBar.test.ts`)
   (`packages/ai-web/tests/agent-panel-launch.test.ts`)
 - `the shell drops an annotation launch out of bounds` (`apps/web/tests/agent-host-rpc.test.ts`)
 - E2E (`e2e/web/annotate.spec.ts`): `annotating a slide sends the marks and pictures to the dock`
+
+## Style and self-review in the dock (Design, Website & App, Slides)
+
+Two dock controls for the visual editors (owner request, 2026-11-05); the UI is in
+[ai-panel-runtime-ui.md](ai-panel-runtime-ui.md#style-and-review-before-finishing). Both
+exist only in Design, Website & App and Slides tabs (shell kinds `design` and `slides`)
+and, like every AI control, only while a provider is configured.
+
+- **Choose a style first.** The dock's **Style** button opens the existing style picker
+  (editors.md, Style picker; the same `StylePicker` the template gallery opens, with its
+  pictures). The choice belongs to the tab's conversation: it stays until the user clears
+  it, picks Any style or starts a New chat, and is never stored. While a style is chosen,
+  every Send (and Retry) carries it: the model-facing text of the user's message ends with
+  one line (`agentStyleLine`) naming the style's id and name and telling the agent to read
+  `style_prompt {style: <id>}` once in the conversation and design in that style, without
+  picking another one unless the user asks. The transcript shows only the user's words.
+  Without a chosen style nothing is added and the agent picks a style as before.
+  Acceptance (`packages/ai-web/tests/agent-style-review.test.ts`): `a chosen style is
+  carried to the agent in the model-facing text only`, `without a style the request is
+  unchanged`.
+- **Review before finishing.** A per-browser setting, on by default, stored with the
+  other AI settings without the key (`gladoffice.ai.review.v1`; `getReview`,
+  `setReview`). When it is on, a run in those editors reviews its own result before it
+  ends (`AgentLoopOptions.review`, `packages/ai-web/src/agent-review.ts`):
+  - **Trigger.** The model ends a turn with no tool calls (its final answer), the run was
+    not stopped and is not in its turn-limit turn, the claimed-action check (verifyResponse)
+    accepted the answer, and the run changed the document since it began or since the
+    previous review round. A run that only read never reviews.
+  - **The round.** The dock runs the editor's own check, `design_check` (with
+    `overlay: true` when the model reads pictures, so the problem pages come back drawn
+    with their issues boxed), and, when the model reads pictures and the check drew none,
+    `render` of the first page. It then sends one user message that starts with
+    `[Review before finishing]`: the round (1 of 2), the check's findings (its JSON, at
+    most 8,000 characters), the pictures (at most 4) as inline images when the model reads
+    pictures (docs/spec/ai.md, Pictures; text only for a text-only model such as
+    `deepseek-v4-pro`), and the request to fix only real problems with the tools, or to
+    reply in one short sentence that the work is done. The model's answer before the
+    round stays in the transcript; the round shows as one **Review** step in the steps row
+    (its output is the findings).
+  - **Skips.** At most 2 rounds per run. A round is skipped when the check finds no errors
+    or warnings and the model cannot read pictures (nothing to look at), when neither tool
+    gave a result, and when the run budget below has already asked the run to finish.
+  - **Budget.** A review message starts the run budget's count again in its build mode (40
+    tool calls, 6 render/check/audit turns), so a review round never trips the budget early;
+    the 2-round cap keeps the run bounded. The review's own check and render are not model
+    tool calls and do not count.
+  - **History.** Review pictures are model context only: an older round's pictures leave
+    the history when the next round or the next run starts. The review messages never
+    appear in the transcript.
+  - When the setting is off, or in any other editor, runs end exactly as before.
+  Acceptance (`packages/agent-core/tests/review.test.ts`): `a final answer after a change
+  starts a review round with the hook's message and pictures`, `a run that changed nothing
+  is never reviewed`, `review rounds stop when the hook returns null`, `a stopped run is
+  not reviewed`, `older review pictures leave the history`; (`packages/ai-web/tests/agent-review.test.ts`):
+  `the review runs design_check with overlays and renders the first page when it drew none`,
+  `a text-only model gets the findings without pictures`, `a clean check is skipped for a
+  text-only model`, `at most two review rounds run`, `no review once the run budget asked to
+  finish`; (`packages/ai-web/tests/run-budget.test.ts`): `a review round restarts the count
+  in build mode`; (`packages/ai-web/tests/agent-style-review.test.ts`): `the review setting
+  is on by default and persists`, `a review-on Send in a visual editor reviews and shows a
+  Review step`, `review off ends the run as before`.
 
 ## Content first and template tools (2026-10-14)
 

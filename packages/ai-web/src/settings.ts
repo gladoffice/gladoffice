@@ -352,3 +352,15 @@ export async function instructionsPrompt(editor: string): Promise<string> {
     ? `\n\nThe user's standing instructions for this editor (from AI settings; follow them unless the user asks otherwise in this conversation):\n${text}`
     : ''
 }
+
+// ---- Review before finishing (docs/spec/ai.md, Style and self-review in the dock) ----
+
+const REVIEW_KEY = 'gladoffice.ai.review.v1'
+/** Whether runs in the visual editors review their result before finishing; on by default. */
+export async function getReview(): Promise<boolean> {
+  return (await platform.settings.get<unknown>(REVIEW_KEY, null)) !== false
+}
+/** Stored per browser with the other AI settings, without the key. */
+export async function setReview(on: boolean): Promise<void> {
+  await platform.settings.set(REVIEW_KEY, on)
+}

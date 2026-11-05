@@ -52,10 +52,10 @@
     current?: StyleChoice
     lists?: StyleLists
     /**
-     * style id → its number of templates: only those styles are listed, each with its
-     * count, All styles by count
+     * style id → its number of templates: each card shows its count, All styles by count.
+     * Without it (the AI dock's Style button) the cards show no count.
      */
-    counts: Map<string, number>
+    counts?: Map<string, number>
     /** a style, or undefined: Any style */
     onPick: (choice: StyleChoice | undefined) => void
     onClose: () => void
@@ -109,7 +109,7 @@
 
   // every style: the ones with templates first, most templates first, then the rest in
   // the catalogue's order (a stable sort keeps it)
-  const count = (id: string) => counts.get(id) ?? 0
+  const count = (id: string) => counts?.get(id) ?? 0
   const cards = $derived(
     (browse?.listStyles() ?? []).slice().sort((a, b) => count(b.id) - count(a.id)),
   )
@@ -647,7 +647,7 @@
                           url={thumb}
                           favourite={lists.isFavourite(entry.card.id)}
                           current={isCurrent(entry)}
-                          count={count(entry.card.id)}
+                          count={counts ? count(entry.card.id) : undefined}
                           href={service.stylePage?.(entry.card.id, locale)}
                           onPick={pick}
                           onFavourite={() => lists.toggleFavourite(entry.card.id)}

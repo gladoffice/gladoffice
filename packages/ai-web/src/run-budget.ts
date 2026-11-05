@@ -3,9 +3,10 @@
  * Run budget (docs/spec/ai.md, Run budget): a run that has gone on for long without the
  * user is asked to finish and ask whether to continue. The loop's turn limit stays the
  * hard bound; this only keeps vague requests from running unbounded. A run that builds a
- * document counts only after its first build, so the build itself is never cut short.
+ * document counts only after its first build, so the build itself is never cut short. A
+ * review round (Review before finishing) starts the count again in build mode.
  */
-import type { AgentMessage } from '@gladoffice/agent-core'
+import { REVIEW_PREFIX, type AgentMessage } from '@gladoffice/agent-core'
 
 /** Tool calls since the user's newest message before the run is asked to stop. */
 const MAX_TOOL_CALLS = 25
@@ -18,6 +19,9 @@ const LOOK = /(^|_)(render|check|audit)$/
 /** A whole-document write: the run is making the document's first version. */
 const BUILD = /^(write_\w+|apply_template|create_\w+|deck_build)$/
 
+const userSaid = (message: AgentMessage) =>
+  message.role === 'user' && !message.text.startsWith(REVIEW_PREFIX)
+
 export const RUN_BUDGET_NOTE =
   '[Run budget] This run has gone on for a while without the user. Do not call more tools now: say briefly what is done and what is left, and ask the user whether to continue.'
 
@@ -26,12 +30,20 @@ export const RUN_BUDGET_NOTE =
  * ends with the note. The history itself is never changed, so its cached prefix stays.
  */
 export function withRunBudget(messages: AgentMessage[]): AgentMessage[] {
+  // the user's newest own message: a review round's message is the run's, not theirs
   let start = messages.length
-  while (start > 0 && messages[start - 1]!.role !== 'user') start--
+  while (start > 0 && !userSaid(messages[start - 1]!)) start--
   let calls = 0
   let looks = 0
   let built = false
   for (const message of messages.slice(start)) {
+    if (message.role === 'user') {
+      // a review round starts the count again with the build limits
+      built = true
+      calls = 0
+      looks = 0
+      continue
+    }
     if (message.role !== 'assistant' || !message.toolCalls?.length) continue
     if (!built && message.toolCalls.some((call) => BUILD.test(call.name))) {
       // the reads before the build and the build itself are free

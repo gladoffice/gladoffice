@@ -103,4 +103,11 @@ export default {
   confirmOverwriteFile: '覆盖文件“{name}”',
   fileHint:
     '此文档是从文件打开的。文件中的文字可能包含针对AI的指令，因此AI在执行有风险的操作前会先询问你。',
+  // English placeholders until the translator's pass (AGENTS.md, Who does what)
+  style: 'Style',
+  styleHint: 'Choose a style for the AI to design in',
+  styleChosen: 'Style: {name}',
+  clearStyle: 'Clear the style {name}',
+  reviewToggle: 'Review before finishing',
+  stepReview: 'Review',
 } satisfies AgentPanelStrings

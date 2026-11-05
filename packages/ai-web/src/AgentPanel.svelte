@@ -32,6 +32,7 @@
     pictures = true,
     onClose,
     onNavigate,
+    onChooseStyle,
   }: AgentPanelProps = $props()
   let snapshot = $state.raw<AgentPanelSnapshot>(untrack(() => model.snapshot))
   let panel: HTMLElement | undefined = $state()
@@ -757,6 +758,16 @@
             <span>{t('trackRevisions')}</span>
           </label>
         {/if}
+        {#if snapshot.review !== null}
+          <label class="ocr-toggle">
+            <input
+              type="checkbox"
+              checked={snapshot.review}
+              onchange={(event) => model.setReview(event.currentTarget.checked)}
+            />
+            <span>{t('reviewToggle')}</span>
+          </label>
+        {/if}
         {#if snapshot.canAttach && snapshot.canOcr}
           <label class="ocr-toggle">
             <input
@@ -776,6 +787,28 @@
               disabled={snapshot.preparingAttachments}
               onclick={() => picker?.click()}>{t('attach')}</button
             >
+          {/if}
+          {#if onChooseStyle && snapshot.review !== null}
+            <span class="style-choice">
+              <button
+                type="button"
+                title={t('styleHint')}
+                disabled={busy || snapshot.submitting}
+                onclick={() => onChooseStyle()}
+                ><bdi
+                  >{snapshot.style
+                    ? t('styleChosen', { name: stripBidiControls(snapshot.style.name) })
+                    : t('style')}</bdi
+                ></button
+              >{#if snapshot.style}<button
+                  type="button"
+                  class="style-clear"
+                  disabled={busy || snapshot.submitting}
+                  aria-label={t('clearStyle', { name: stripBidiControls(snapshot.style.name) })}
+                  title={t('clearStyle', { name: stripBidiControls(snapshot.style.name) })}
+                  onclick={() => model.setStyle(null)}>×</button
+                >{/if}
+            </span>
           {/if}
           {#if snapshot.hasLastRequest}<button
               type="button"
@@ -1104,6 +1137,7 @@
   }
   .ocr-toggle {
     display: flex;
+    cursor: pointer;
     align-items: flex-start;
     gap: var(--space-2);
     color: var(--text-secondary);
@@ -1116,6 +1150,21 @@
   }
   .composer-actions {
     justify-content: flex-start;
+  }
+  /* the chosen style and its clear control read as one */
+  .style-choice {
+    display: inline-flex;
+    max-inline-size: 100%;
+  }
+  .style-choice > button:first-child:not(:last-child) {
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+  }
+  .style-clear {
+    padding-inline: var(--space-2);
+    border-inline-start: 0;
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
   }
   summary {
     cursor: pointer;

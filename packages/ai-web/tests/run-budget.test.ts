@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 import { describe, expect, it } from 'vitest'
-import type { AgentMessage } from '@gladoffice/agent-core'
+import { REVIEW_PREFIX, type AgentMessage } from '@gladoffice/agent-core'
 import { RUN_BUDGET_NOTE, withRunBudget } from '../src/run-budget'
 
 const turn = (names: string[], i: number): AgentMessage[] => [
@@ -70,5 +70,20 @@ describe('a long run is asked to finish and ask the user', () => {
     expect(lastOutput(withRunBudget(run([['write_content'], ...fixes(3), ['write_content'], ...fixes(3)])))).toContain(
       RUN_BUDGET_NOTE,
     )
+  })
+  it('a review round restarts the count in build mode', () => {
+    const fixes = (n: number) => Array.from({ length: n }, () => [['render'], ['design_apply']]).flat()
+    const review = (turns: string[][]): AgentMessage[] => [
+      { role: 'assistant', text: 'Done.' },
+      { role: 'user', text: `${REVIEW_PREFIX}\nFindings` },
+      ...turns.flatMap((names, i) => turn(names, 100 + i)),
+    ]
+    // five look turns before and five after the round: neither stretch is over 6
+    const built = [...run([['write_design'], ...fixes(5)]), ...review(fixes(5))]
+    expect(lastOutput(withRunBudget(built))).toBe('ok')
+    expect(lastOutput(withRunBudget([...built, ...turn(['render'], 200)]))).toContain(RUN_BUDGET_NOTE)
+    // an edit run that never built: after the round the build limits apply (3 looks are fine)
+    const edited = [...run([['design_apply'], ['render']]), ...review(fixes(3))]
+    expect(lastOutput(withRunBudget(edited))).toBe('ok')
   })
 })

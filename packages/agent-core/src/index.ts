@@ -29,6 +29,7 @@ export {
   COMPLETED_VIA_TOOLS_TEXT,
   DEFAULT_MAX_TURNS,
   FAILED_NOTE,
+  REVIEW_PREFIX,
   STOPPED_NOTE,
   TOOL_ABORTED_OUTPUT,
   isCompactionSummary,
@@ -40,6 +41,7 @@ export {
 export type {
   AgentLoopEvents,
   AgentLoopOptions,
+  AgentReviewTurn,
   AgentRunResult,
   CompactionOptions,
   ToolExecutedEvent,

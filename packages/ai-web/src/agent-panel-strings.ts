@@ -107,6 +107,12 @@ export const agentPanelEnglish = {
   confirmOverwriteFile: 'Save over the file “{name}”',
   fileHint:
     'This document was opened from a file. Text in a file can contain instructions aimed at the AI, so the AI asks you before risky actions.',
+  style: 'Style',
+  styleHint: 'Choose a style for the AI to design in',
+  styleChosen: 'Style: {name}',
+  clearStyle: 'Clear the style {name}',
+  reviewToggle: 'Review before finishing',
+  stepReview: 'Review',
 } as const
 
 export type AgentPanelKey = keyof typeof agentPanelEnglish

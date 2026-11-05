@@ -111,4 +111,11 @@ export default {
   confirmOverwriteFile: 'Timpa file “{name}”',
   fileHint:
     'Dokumen ini dibuka dari file. Teks dalam file dapat berisi instruksi yang ditujukan kepada AI, sehingga AI bertanya kepada Anda sebelum melakukan tindakan berisiko.',
+  // English placeholders until the translator's pass (AGENTS.md, Who does what)
+  style: 'Style',
+  styleHint: 'Choose a style for the AI to design in',
+  styleChosen: 'Style: {name}',
+  clearStyle: 'Clear the style {name}',
+  reviewToggle: 'Review before finishing',
+  stepReview: 'Review',
 } satisfies AgentPanelStrings

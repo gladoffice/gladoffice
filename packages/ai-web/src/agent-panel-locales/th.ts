@@ -107,4 +107,11 @@ export default {
   confirmOverwriteFile: 'บันทึกทับไฟล์ “{name}”',
   fileHint:
     'เอกสารนี้เปิดมาจากไฟล์ ข้อความในไฟล์อาจมีคำสั่งที่มุ่งหมายถึง AI ดังนั้น AI จึงจะถามคุณก่อนทำสิ่งที่เสี่ยง',
+  // English placeholders until the translator's pass (AGENTS.md, Who does what)
+  style: 'Style',
+  styleHint: 'Choose a style for the AI to design in',
+  styleChosen: 'Style: {name}',
+  clearStyle: 'Clear the style {name}',
+  reviewToggle: 'Review before finishing',
+  stepReview: 'Review',
 } satisfies AgentPanelStrings

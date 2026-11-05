@@ -68,6 +68,16 @@ const compose = (sessionId: string, requestId: string, selectionId?: string) =>
   }) satisfies AgentLaunchRequest
 
 describe('agent dock controller', () => {
+  it('the dock offers the visual controls only in Design and Slides tabs', () => {
+    const { controller } = setup()
+    const kinds = ['docs', 'sheets', 'pdf', 'design', 'slides', 'code', 'music']
+    controller.sync(
+      kinds.map((kind) => source(kind, fakeSession(`s-${kind}`).session, { kind })),
+      'docs',
+    )
+    const offered = kinds.filter((kind) => controller.model(kind)?.snapshot.review !== null)
+    expect(offered).toEqual(['design', 'slides'])
+  })
   it('dock creates one model per session and disposes it when the session ends', () => {
     const { controller } = setup()
     const first = fakeSession('s-a')

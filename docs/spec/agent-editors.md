@@ -521,6 +521,12 @@ every edit is the same undoable operation the Design panel runs.
   `style_prompt is offered only with picker data`, `style_prompt rejects invalid inputs
 and reports missing prompt data`, `style_prompt with an unknown style id lists the style ids
 that match it` (`packages/artboard/src/agent/surface-styles.test.ts`).
+- **A style chosen in the dock.** In Design, Website & App and Slides the dock's Style
+  button hands the agent a style the user chose in the style picker: each request then
+  ends with a line naming the style id and asking the agent to read `style_prompt` for it
+  and design in it (ai.md, Style and self-review in the dock). With Review before
+  finishing on, the dock runs `design_check` (and `render`) after the agent's final answer
+  and asks it to fix what they find, at most twice per run.
 - **Content by role.** `write_content` writes content by role (ai.md, Content first); on a
   document with recorded items the written pages take those items again (the same
   `redesignDocument` path, before the commit, so it stays one undo step). On a single
