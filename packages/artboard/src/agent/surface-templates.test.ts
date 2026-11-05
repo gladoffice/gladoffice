@@ -261,6 +261,58 @@ describe('artboard agent template tools', () => {
     expect(poster.isError).toBe(true)
   })
 
+  it('apply_template on an empty document lists the sample text it brought in', async () => {
+    const { begin } = open(blankDeck())
+    const run = await begin('sample')
+    const result = out(await run.call('apply_template', { id: 'sunrise-pitch' }))
+    expect(result).toMatchObject({ applied: true, keptContent: false })
+    expect(result.sampleText.count).toBeGreaterThan(3)
+    expect(result.sampleText.texts[0]).toMatchObject({ page: 0, text: 'Sample deck title' })
+    expect(typeof result.sampleText.texts[0].id).toBe('string')
+    expect(result.next).toMatch(/write_content/)
+    expect(result.next).toMatch(/one template/)
+  })
+
+  it('a second template on an untouched sample document replaces it', async () => {
+    const { begin } = open(blankDeck())
+    const run = await begin('second')
+    await run.call('apply_template', { id: 'sunrise-pitch' })
+    const second = out(await run.call('apply_template', { id: 'forest-pitch' }))
+    // the first template's sample text is not the user's content
+    expect(second).toMatchObject({ applied: true, keptContent: false })
+    expect(second.sampleText.count).toBeGreaterThan(0)
+    expect(fills(editor.doc)).toContain('#0b6e4f')
+    expect(fills(editor.doc)).not.toContain('#ff7a00')
+    // an edit since makes it content again
+    const title = textsOf(editor.doc.pages[0]!)[0]!
+    await run.call('design_apply', {
+      ops: [{ op: 'setText', id: title.id, text: 'Harbor Notes' }],
+    })
+    const third = out(await run.call('apply_template', { id: 'sunrise-pitch' }))
+    expect(third).toMatchObject({ applied: true, keptContent: true })
+  })
+
+  it('write_content after apply_template leaves no sample text', async () => {
+    const { begin } = open(blankDeck(), async () => null)
+    const run = await begin('fill')
+    const applied = out(await run.call('apply_template', { id: 'sunrise-pitch' }))
+    const samples = new Set(
+      sunrise.pages.flatMap((p) => textsOf(p).map((t) => t.text.trim())).filter(Boolean),
+    )
+    expect(applied.sampleText.count).toBeGreaterThan(0)
+    const written = out(await run.call('write_content', { pages: slides }))
+    expect(written).toMatchObject({ applied: true })
+    expect(written.sampleText).toBeUndefined()
+    // the user's own words may equal a sample ('Thank you'); every other sample is gone
+    const own = new Set(slides.flatMap((s) => Object.values(s).flat()))
+    const left = editor.doc.pages.flatMap((p) =>
+      textsOf(p)
+        .map((t) => t.text.trim())
+        .filter((t) => samples.has(t) && !own.has(t)),
+    )
+    expect(left).toEqual([])
+  })
+
   it("apply_template keeps content only with a template of the document's kind", async () => {
     const doc = createDocument({ name: 'Flyer', width: 1080, height: 1350 })
     doc.pages[0]!.elements = [createText({ text: 'Bake sale' })]
@@ -383,7 +435,7 @@ describe('artboard agent template tools', () => {
     const bytes = new TextEncoder().encode(JSON.stringify(manifest)).byteLength
     // 13,460 UTF-8 bytes with the creation brief and local-edit rules (2026-10-20);
     // 14,186 with measure_text, arrange, renameDocument and the shorter fonts line (2026-10-23);
-    // 14,527 with fixPositions (2026-11-01).
-    expect(bytes, `${bytes} UTF-8 bytes`).toBeLessThanOrEqual(14_550)
+    // 14,527 with fixPositions (2026-11-01); 14,644 with the sample-text rule (2026-11-05).
+    expect(bytes, `${bytes} UTF-8 bytes`).toBeLessThanOrEqual(14_700)
   })
 })

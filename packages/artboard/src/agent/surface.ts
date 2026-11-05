@@ -176,7 +176,7 @@ const DOMAIN_PROMPT = [
   'Cite a page or slide as a markdown link [slide 3](pagenav://3) (one-based) so the user can click it.',
 ]
 const TEMPLATE_PROMPT = [
-  'template_search finds templates; apply_template changes layout when requested, keeping content for the same document kind. Never switch templates for a local edit.',
+  'template_search finds templates; apply_template changes layout when requested, keeping content for the same document kind; on an empty document it brings sample text, so write_content follows. One template per request; never switch templates for a local edit.',
   "For new content, outline only the requested sections/modules, then use write_content with each page's role and text, never coordinates or styles. Pass a same-kind template id from template_search, or omit it to keep the open design or let GladOffice pick. Use write_design for free-form designs described element by element; both writing tools replace every page, never use them for local edits.",
 ]
 const DECK_PROMPT =
@@ -195,6 +195,45 @@ function plainPages(deck: Pick<ArtboardDocument, 'pages'>): WriteResult {
     split: 0,
     fonts: fitScriptFonts(deck.pages),
   }
+}
+
+/** after a template is taken whole (docs/spec/ai.md, Sample text is never the result) */
+const SAMPLE_NEXT =
+  "These text boxes hold the template's own sample text, not the user's content. Next call write_content with the user's content: it lays it out in this design and removes every sample text it does not fill. Apply one template per request; do not apply others to compare them unless the user asks."
+
+/**
+ * The texts of `doc` that still read as a sample text of `template` and are not among
+ * `own` (the user's): page, id and the text cut to 60 characters, the first 12.
+ */
+function sampleTextOf(
+  doc: Pick<ArtboardDocument, 'pages'>,
+  template: Pick<ArtboardDocument, 'pages'>,
+  own: ReadonlySet<string> = new Set(),
+) {
+  const textsOf = (page: Page) => {
+    const out: string[] = []
+    forEachElement(page, (el) => {
+      if (el.type === 'text' && !el.master) out.push(el.text.trim())
+    })
+    return out
+  }
+  const samples = new Set(template.pages.flatMap(textsOf).filter((t) => t && !own.has(t)))
+  const texts: { page: number; id: string; text: string }[] = []
+  doc.pages.forEach((page, index) =>
+    forEachElement(page, (el) => {
+      if (el.type === 'text' && !el.master && samples.has(el.text.trim()))
+        texts.push({ page: index, id: el.id, text: el.text.trim().slice(0, 60) })
+    }),
+  )
+  return texts.length ? { sampleText: { count: texts.length, texts: texts.slice(0, 12) } } : {}
+}
+
+/** every string of a value: the user's own words in a write_content input */
+function wordsOf(value: unknown, out = new Set<string>()): Set<string> {
+  if (typeof value === 'string') out.add(value.trim())
+  else if (Array.isArray(value)) for (const v of value) wordsOf(v, out)
+  else if (value && typeof value === 'object') for (const v of Object.values(value)) wordsOf(v, out)
+  return out
 }
 
 /** a fetched picture as the data URL a document keeps */
@@ -231,6 +270,8 @@ export function createArtboardAgentSurface(
   const decider = options.decide ?? userDecider
   const marks = options.annotate ?? annotations
   const runs = new Map<string, RunSteps>()
+  /** the document as the last template taken whole left it: its text is sample text */
+  let sampleDoc: ArtboardDocument | undefined
 
   const deck = () => store.documentNow.kind === 'deck'
   const { common, pictures, slides, templates, styles } = artboardTools()
@@ -746,16 +787,27 @@ export function createArtboardAgentSurface(
           if (store.masterView)
             throw new AgentSurfaceError('forbidden', 'Close Slide Master view before editing.')
           const doc = store.doc
+          // an untouched sample document holds no content of the user's
           const sample =
-            input.sampleContent === true || !doc.pages.some((p) => holdsContent(p.elements))
+            input.sampleContent === true ||
+            doc === sampleDoc ||
+            !doc.pages.some((p) => holdsContent(p.elements))
           if (sample) {
             const next = produce(doc, (d) =>
               takeTemplate(d as ArtboardDocument, template, store.untitledName),
             )
             edit(run.id, () => install(next))
             store.setPageIndex(0)
+            sampleDoc = store.doc
+            const listed = sampleTextOf(store.doc, template)
             return edited(
-              { applied: true, keptContent: false, pages: template.pages.length },
+              {
+                applied: true,
+                keptContent: false,
+                pages: template.pages.length,
+                ...listed,
+                ...(listed.sampleText ? { next: SAMPLE_NEXT } : {}),
+              },
               `Applied the template ${template.name}`,
             )
           }
@@ -776,6 +828,7 @@ export function createArtboardAgentSurface(
           const next = produce(store.doc, (d) =>
             keepInTemplate(d as ArtboardDocument, result.pages, template.id),
           )
+          const own = wordsOf(store.doc.pages.map((p) => p.elements))
           edit(run.id, () => install(next))
           store.checkTextFit(result.fit)
           store.setPageIndex(0)
@@ -783,6 +836,7 @@ export function createArtboardAgentSurface(
             {
               applied: true,
               keptContent: true,
+              ...sampleTextOf(next, template, own),
               chosen: result.chosen,
               moved: result.moved,
               added: result.added,
@@ -902,6 +956,7 @@ export function createArtboardAgentSurface(
               ...(kept && store.designService ? { design: kept.items } : {}),
               [kind === 'deck' ? 'slides' : 'pages']: n,
               roles,
+              ...(template ? sampleTextOf(next, template, wordsOf(content)) : {}),
               moved: result.moved,
               added: result.added,
               placed: result.placed,

@@ -153,14 +153,14 @@ panel language, never as host text`.
     writes (Anthropic `cache_creation_input_tokens`). There is no usage UI.
 - **Output limit.** Reasoning models count their thinking against the output limit, so
   an agent turn asks for a large one (`requests leave room for long answers and
-  reasoning`): Anthropic and custom endpoints `max_tokens` 32,000 (Anthropic requires the
+reasoning`): Anthropic and custom endpoints `max_tokens` 32,000 (Anthropic requires the
   field; a custom endpoint's own default is often 4,096); OpenAI and Gemini send no limit,
   so the model's own maximum applies (a fixed number over some models' maximum is a 400).
   A caller's explicit `maxTokens` is sent as given, up to 65,536.
   - A turn that stops at the limit (`length`, `max_tokens`, `MAX_TOKENS`) releases its
     tool calls marked `truncated`, never run: the agent loop answers each with "arguments
     cut off, split into smaller calls" and the run goes on (`a tool call cut off by the
-    output limit goes back to the model to split`). It is never a provider error.
+output limit goes back to the model to split`). It is never a provider error.
   - A text answer cut off by the limit ends the run with the line "The answer hit the
     model's output limit before it was finished." (`outputLimit`) and Continue; a run
     that ran out of turns keeps "The answer stopped before it was finished."
@@ -200,7 +200,7 @@ panel language, never as host text`.
     answers HTTP 400 "Thinking mode does not support this tool_choice", for a named tool
     and for `required` alike), so it gets no `tool_choice` (the model chooses) and the system prompt's
     instruction to call the tool (`a custom endpoint decides without a forced tool
-    choice`).
+choice`).
   - The request leaves room for the model's reasoning: `maxTokens` 4,096 plus 64 per
     question; a reasoning model spends hundreds of tokens before the call.
 - **Network.** The only outgoing requests are the user's provider, after Send. The CLI
@@ -426,6 +426,30 @@ title` (`packages/artboard/src/agent/content.test.ts`).
     kind, as the Templates panel's "Use the template's sample content"). Keeping content
     with a template of another kind is refused with a message; `sampleContent` works
     there.
+  - **Sample text is never the result** (2026-11-05, after a DeepSeek run that left a
+    product-launch brief as the template's French watch deck, and one that applied 12
+    templates in a row to a guesthouse site, carrying the first one's sample text from
+    template to template):
+    - In the app, a template taken whole reports the text boxes that hold its sample text,
+      `sampleText` `{count, texts}` (page index, element id and the text cut to 60
+      characters, the first 12), with `next`: the text is the template's, not the
+      user's; call `write_content` with the user's content (it lays it out in this
+      design and removes every sample text it does not fill), and apply one template
+      per request unless the user asks to compare (`apply_template on an empty document
+lists the sample text it brought in`).
+    - A document still exactly as the run's last whole template left it holds no
+      content of the user's: another `apply_template` takes the new template whole
+      instead of keeping the first one's sample text as content (`a second template on
+an untouched sample document replaces it`). An edit since (the AI's or the
+      user's) makes it content again.
+    - `write_content` and `apply_template` keeping content report `sampleText` too when
+      a text of the result still equals a sample text of the template it used (and is
+      not the user's own), so the model can fill or remove it (`write_content after
+apply_template leaves no sample text`). `unplaced` keeps listing what found no
+      slot, and its hint asks the model to tell the user.
+    - The system prompt says the same: `apply_template` on an empty document brings
+      sample text, so content goes in with `write_content`, and one template per
+      request.
   - `write_content {pages, template?, topic?}`: replaces every page of the open
     document with the content, laid out with, in order: the library template
     `template` (of the document's kind); else the open document's own design when it
@@ -693,6 +717,9 @@ it unedited, applies it and writes content into it`
 - `requests mark a stable prefix for caching`
 - `requests leave room for long answers and reasoning`
 - `a custom endpoint decides without a forced tool choice`
+- `apply_template on an empty document lists the sample text it brought in`
+- `a second template on an untouched sample document replaces it`
+- `write_content after apply_template leaves no sample text`
 - `a tool call cut off by the output limit goes back to the model to split`
 - `the dock says when an answer hit the output limit`
 - `the dock asks before a destructive call and runs it only when allowed` (unit:

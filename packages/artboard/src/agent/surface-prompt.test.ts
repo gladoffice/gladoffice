@@ -74,7 +74,10 @@ describe.each(variants)('$kind prompt (templates: $templates)', ({ kind, templat
     )
     expect(text).toContain('write_design replaces every page')
     if (templates) {
-      expect(text).toContain('Never switch templates for a local edit')
+      expect(text).toContain('never switch templates for a local edit')
+      // docs/spec/ai.md, Sample text is never the result
+      expect(text).toContain('on an empty document it brings sample text, so write_content follows')
+      expect(text).toContain('One template per request')
       expect(text).toContain(
         'both writing tools replace every page, never use them for local edits',
       )

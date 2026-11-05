@@ -683,4 +683,4 @@ export function unplacedReport(result: Pick<KeepResult, 'unplaced'>) {
 }
 
 export const UNPLACED_HINT =
-  'These texts found no slot on their template page. Use fewer or shorter entries, another template, or design_apply to add elements for them.'
+  'These texts found no slot on their template page. Use fewer or shorter entries, another template, or design_apply to add elements for them, or tell the user which texts were left out.'
