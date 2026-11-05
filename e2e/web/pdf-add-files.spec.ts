@@ -89,7 +89,8 @@ test("PDF inserts a Word document's pages after page 1", async ({ page }, info) 
 async function verticalOverflow(frame: FrameLocator) {
   return frame.getByTestId('ribbon-panel').evaluate((panel) => ({
     overflowY: getComputedStyle(panel).overflowY,
-    fits: panel.scrollHeight <= panel.clientHeight,
+    // Firefox rounds the band's subpixel content up to one more pixel than it shows
+    fits: panel.scrollHeight <= panel.clientHeight + 1,
   }))
 }
 

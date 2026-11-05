@@ -195,7 +195,8 @@ for (const profile of mobileProfiles) {
       }
       await walk()
       await clickReachable(frame.locator('.gladoffice-file-menu-trigger'))
-      const fileMenu = frame.locator('.gladoffice-file-menu-panel')
+      // the first panel is the File menu; the second holds an item's submenu
+      const fileMenu = frame.locator('.gladoffice-file-menu-panel').first()
       await expectChromeRegion(fileMenu)
       await inspectControls(fileMenu)
       await clickReachable(

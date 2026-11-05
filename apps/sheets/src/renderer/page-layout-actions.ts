@@ -431,7 +431,9 @@ export async function activeSheetPdfRequest(
       },
       { notLoaded, preparing: t('appPdfRendering') },
     )
-    return payload ?? (reason === notLoaded ? { loading: reason } : reason)
+    // no runtime or sheet yet: Univer is still making the workbook
+    const opening = reason === notLoaded || reason === t('appActiveSheetUnavailable')
+    return payload ?? (opening ? { loading: reason } : reason)
   } catch (error: unknown) {
     // layout errors (empty print area, oversized sheet, bad titles) name the cause
     return error instanceof Error ? error.message : reason

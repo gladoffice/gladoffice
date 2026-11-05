@@ -176,4 +176,20 @@ describe('Sheets workspace control hooks', () => {
       expect((failure as Error).message).toMatch(/load/i)
     }
   })
+
+  it('a PDF asked for before the workbook has a sheet can be asked for again', async () => {
+    const f = fixture()
+    const ref = f.refs.univerRef as { current: unknown }
+    const runtime = ref.current
+    // the editor answers before Univer has made the workbook (a slower browser)
+    ref.current = null
+    const hooks = sheetsControlHooks(
+      () => appActions(f),
+      writer,
+      () => false,
+    )
+    const failure = await hooks.exportAs('pdf').catch((error: unknown) => error)
+    expect(failure).toMatchObject({ code: 'stale' })
+    ref.current = runtime
+  })
 })
