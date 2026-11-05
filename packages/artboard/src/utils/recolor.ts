@@ -372,7 +372,7 @@ export function fixTextContrast(doc: ArtboardDocument, candidates: string[]): vo
 }
 
 /** A text that is hard to read against what is behind it. */
-export interface LowContrast {
+interface LowContrast {
   page: number
   id: string
   color: string
