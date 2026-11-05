@@ -23,5 +23,5 @@ it('Details opens the style page in the interface language or English in a new t
   expect(styleSitePagePath('woodcut', 'en')).toBe('styles/woodcut')
   expect(styleSitePagePath('woodcut', 'fr')).toBe('styles/fr/woodcut')
   expect(styleSitePagePath('woodcut', 'zh-TW')).toBe('styles/zh-TW/woodcut')
-  expect(styleSitePagePath('woodcut', 'ru')).toBe('styles/woodcut')
+  expect(styleSitePagePath('woodcut', 'ru')).toBe('styles/ru/woodcut')
 })

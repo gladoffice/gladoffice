@@ -16,7 +16,29 @@ export function sitePagePath(
 }
 
 /** the style site's languages, in its order (docs/spec/styles-site.md, Languages) */
-export const STYLE_SITE_LANGS = ['en', 'fr', 'zh', 'zh-TW', 'de', 'es', 'ja', 'ko', 'pt', 'it']
+export const STYLE_SITE_LANGS = [
+  'en',
+  'fr',
+  'zh',
+  'zh-TW',
+  'de',
+  'es',
+  'ja',
+  'ko',
+  'pt',
+  'it',
+  'ru',
+  'ar',
+  'hi',
+  'id',
+  'vi',
+  'th',
+  'nl',
+  'pl',
+  'cs',
+  'ms',
+  'he',
+]
 
 /** the style site's home in `lang`, or in English when it has none, from the site root */
 export function stylesSitePath(lang: Lang): string {
