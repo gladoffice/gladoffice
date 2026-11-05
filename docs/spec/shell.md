@@ -27,9 +27,7 @@ From the start of the line to the end:
   padding and gaps, never by hiding the link. On touch screens (`pointer: coarse`) the
   bar's icon buttons are 44 px tall and up to 44 px wide, narrowing only as far as the
   bar needs and never below the 32 px of a mouse screen from 320 px up; no page scrolls
-  sideways from 320 px (280 px best effort). Open tabs claim room first (a 64 px start
-  for the tab strip, which scrolls), so on a phone the bar's icon buttons narrow and the
-  tabs stay visible and closable (`e2e/web/narrow-shell-dialogs.spec.ts`).
+  sideways from 320 px (280 px best effort).
 
 In right-to-left languages the order mirrors.
 
