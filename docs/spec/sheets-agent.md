@@ -27,8 +27,10 @@ writing, to answer questions in text, to compute counts and totals with
 `aggregate_range` (with `where` for a conditional total) instead of copying rows,
 never to write scratch, probe or helper cells into the user's workbook, to stay on
 the active sheet or the requested scope, to ask or propose a plan when a request is
-vague, to read a topic's guide for its DSL field names, and to cite places as
-`sheetnav://` links.
+vague, to read a topic's guide for its DSL field names, to cite places as
+`sheetnav://` links, and not to prepare a destructive change (freezing formulas to
+values, clearing or moving data for it) before the user has allowed it: the destructive
+operation goes first, or in the same batch as its preparation.
 
 ## Large ranges
 
@@ -51,7 +53,18 @@ seconds rather than freezing the tab.
 - A plan that fails part-way (an operation the grid refuses after others landed) is
   rolled back with the batch's own undo item: the workbook is unchanged and the tool
   says so. Only when the batch was too large for the undo history does the result
-  say that the part before the failure stayed.
+  say that the part before the failure stayed. The rollback also drops what the plan
+  registered for the save: a table it added frees its name and range again, as Ctrl/Cmd+Z
+  on an added table does.
+- A table and the sheet's auto-filter never overlap: a table keeps its own filter, and
+  the save refuses a table over the sheet auto-filter. `add_table` (and Home › Format as
+  Table) over the auto-filter is refused with the workbook unchanged, `set_filter` over a
+  table is refused, and `set_filter_criteria` on a sheet whose only filter is a table's
+  says that table filters cannot be set yet. Such a batch used to leave the workbook
+  unsaveable (recovery and Save As failed).
+- Deleting rows or columns is refused before it applies when a formula outside the
+  deleted span references only that span (the save cannot rewrite it to `#REF!` yet).
+  Formulas inside the deleted span go with it and do not count.
 - `format_range` alignment maps to the grid's own values (`right` is the facade's
   `normal`); a null alignment clears it.
 - Inserting or deleting rows, columns or cells on a sheet a file PivotTable reads
@@ -69,6 +82,10 @@ seconds rather than freezing the tab.
   history; after a manual edit it answers `not-latest` and the user undoes with
   Ctrl/Cmd+Z in order. Replacing the source (opening another file in the tab)
   makes earlier runs `gone`.
+- The dock asks "Allow this action?" for a large deletion or overwrite only when the
+  batch passes the same checks `propose_operations` applies (the DSL, the pivot-source
+  and other gates, the formula check of a deletion); a batch that would be refused is
+  refused without asking.
 - An edit is not a save: the adapter never calls save, Save As, download or export.
   The shell's recovery capture keeps its existing policy.
 
@@ -236,6 +253,13 @@ editable and the shell host can read run attachments.
 - Chromium `an AI run edits a saved pivot table and the new layout survives reopening`
 - `format_range aligns right and a null alignment clears it`
 - `a plan that fails part-way leaves the workbook unchanged and says so`
+- `a failed plan drops the table it added, so the name and range are free again`
+- `undoing add_table drops the table from the save`
+- `add_table over the sheet auto-filter is refused with the workbook unchanged`
+- `set_filter over a table and criteria on a table's filter are refused`
+- `formulas inside the deleted rows do not block the deletion`
+- `a batch that would be refused is not asked about`
+- `the dock prompt asks for the destructive change before preparing it`
 - `reads a range past the data extent as its part inside, not as an error`
 - `answers an empty result for a range wholly outside the extent or an empty sheet`
 - `the dock prompt is the workbook guidance: citations, no scratch cells, asking, scope`
