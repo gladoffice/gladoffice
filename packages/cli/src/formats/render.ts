@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { mkdirSync } from 'node:fs'
-import { basename, extname, isAbsolute, join, resolve } from 'node:path'
+import { basename, extname, join } from 'node:path'
 import { absolutePath, assertAllowed, readInput, writeChecked, type PathContext } from '../fs'
 import { CliError, EXIT } from '../result'
 import { rasterizePdf } from './slide-spec'

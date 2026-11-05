@@ -9,7 +9,7 @@ import {
   rmSync,
   writeFileSync,
 } from 'node:fs'
-import { basename, isAbsolute, join, resolve } from 'node:path'
+import { basename, join } from 'node:path'
 import { z } from 'zod'
 import { absolutePath, assertAllowed } from '../fs'
 import { CliError, EXIT, toJsonError, type JsonError } from '../result'

@@ -37,7 +37,7 @@ function head(path: string, length: number): Buffer {
 }
 
 /** The family the file's own parts say, or what is wrong with it. */
-export function sniffOffice(path: string): { family: OfficeFamily } | { problem: string } {
+function sniffOffice(path: string): { family: OfficeFamily } | { problem: string } {
   if (statSync(path).size === 0) return { problem: 'is empty (0 bytes)' }
   const start = head(path, 512)
   if (start[0] === 0x50 && start[1] === 0x4b) {

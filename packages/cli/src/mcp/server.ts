@@ -35,7 +35,7 @@ const WORKFLOW = [
 ]
 
 /** The libraries a checkout has and the npm package does not (docs/spec/ai.md, Outside agents). */
-export interface Libraries {
+interface Libraries {
   templates: boolean
   music: boolean
 }
