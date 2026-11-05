@@ -31,16 +31,47 @@ Inputs are still validated against the full schema when they run.
 
 ## In-app agent (BYOK)
 
-- **Settings.** Users pick a provider (Anthropic, OpenAI, Gemini, or a custom
-  OpenAI-compatible endpoint), a model and a key, all in `packages/ai-web`.
+- **Settings.** Users pick a provider (Anthropic, OpenAI, Google Gemini, DeepSeek,
+  OpenRouter, or a custom OpenAI-compatible endpoint), a model and a key, all in
+  `packages/ai-web`.
+  - DeepSeek and OpenRouter are presets of the custom endpoint: picking one fills its
+    base URL (`https://api.deepseek.com`, `https://openrouter.ai/api/v1`) and is stored
+    as `provider: 'custom'` with that URL; a saved configuration with that URL shows the
+    preset again. The model field suggests the preset's model ids (DeepSeek:
+    `deepseek-flash`, which reads pictures, and `deepseek-v4-pro`, text only, as its
+    `/models` lists them); Test connection adds the ids the provider lists
+    (`presets fill the base URL and suggest model ids`).
+  - Provider names show as brands ("OpenAI", "Google Gemini"), never derived from ids.
+    Changing the provider keeps the key the user typed and clears only the model
+    (`changing the provider keeps the key`).
+  - A custom base URL loses a pasted `/chat/completions` (and trailing slashes)
+    (`a pasted chat/completions suffix is stripped`).
+  - **Thinking** (custom endpoints on `api.deepseek.com` only; `thinking` in the
+    configuration): off unless the user ticks it, because DeepSeek's thinking spends the
+    output limit before the answer and makes long tool runs slow or cut off. Off sends
+    `thinking: {type: "disabled"}`, on sends `{type: "enabled"}` and echoes the turn's
+    `reasoning_content` back on its assistant messages within the run, as DeepSeek
+    requires with tools. Other endpoints get no thinking field; the model's default
+    applies (`DeepSeek thinking is off unless the configuration turns it on`).
+  - **Test connection** (a button in the settings dialog; the dialog's only request, sent
+    only on that click): one cheap request with the form's values, not saved: `GET
+    /models/<model>` for Anthropic, OpenAI and Gemini, `GET <base>/models` for custom
+    endpoints (a custom endpoint without `/models` gets one completion of at most 16
+    tokens instead). It answers in plain words: connected and the model is available
+    (and whether it reads pictures, when the provider says), connected but the model is
+    not listed, or one of the provider problems below (`Test connection reports key,
+    address and model problems in plain words`). Provider response text is never shown.
+  - Help texts avoid protocol jargon; the saved line says that nothing is sent until
+    Send or Test connection.
   - The key stays in memory unless the user ticks "remember". In that case it is stored
     unencrypted in IndexedDB, and the UI says so; in the desktop app it goes to the
     system keychain instead ([Desktop](#desktop)), in the mobile app to the device's
     secure storage ([mobile.md](mobile.md#in-app-ai)).
   - Until a provider is configured, no AI control is visible anywhere.
-  - The settings dialog (`panel.ts`) holds only the provider, model, key, Remember and
-    Forget, and, once a provider is configured, the Instructions (below). It has no chat and never sends a request; conversations run in
-    the agent panel.
+  - The settings dialog (`panel.ts`) holds only the provider, model, key, Thinking,
+    Remember, Forget and Test connection, and, once a provider is configured, the
+    Instructions (below). It has no chat and sends a request only when Test connection is
+    clicked; conversations run in the agent panel.
   - Its status messages are in the panel's language: a known configuration problem
     names the problem, any other failure says the settings could not be saved, never
     with host exception text. Test: `an unexpected settings failure is shown in the
@@ -165,6 +196,24 @@ output limit goes back to the model to split`). It is never a provider error.
     model's output limit before it was finished." (`outputLimit`) and Continue; a run
     that ran out of turns keeps "The answer stopped before it was finished."
     (`the dock says when an answer hit the output limit`).
+- **Provider problems** (`ProviderError.problem`, `packages/ai-web/src/provider-problems.ts`;
+  `kind` stays the coarse `unauthorized`, `rate-limit`, `network` or `endpoint`): `key`
+  (HTTP 401 or 403), `rate-limit` (429), `not-found` (404 on a custom endpoint: the base
+  URL is wrong), `model` (a 400, 404 or 422 whose body talks about the model, or a 404
+  from a fixed provider), `too-large` (413, or a 400 about the context length or request
+  size), `bad-request` (any other 4xx), `server` (5xx: try again), `unreachable` (no
+  answer at all), `connection-lost` (the stream broke off) and `invalid-response`. The
+  body of a failed response is read (at most 8 KB) only to classify it; its text is
+  never shown or passed on. Each problem has one fixed English message (the transport's
+  error) and one localized text (`providerProblemText`, the settings dictionaries'
+  `problem_*` keys) that the dock and Test connection show
+  (`provider failures are classified by status and body`).
+- **Run budget.** A run that has made 25 tool calls, or called a render, check or audit
+  tool in 3 turns, since the user's last message, gets one line with each further
+  request, appended to the newest tool output of the request (the history itself is not
+  changed): finish now, say what was done and what is left, and ask the user whether to
+  continue. Continue or any new message starts the count again; the loop's turn limit
+  stays the hard bound (`a long run is asked to finish and ask the user`).
 - **Images in tool results** ([agent-rpc.md](agent-rpc.md#images-in-tool-results)):
   each provider gets a tool's pictures as close to the result as it allows.
   - Anthropic: the `tool_result` content becomes a text block and `image` blocks
@@ -722,6 +771,13 @@ it unedited, applies it and writes content into it`
 - `write_content after apply_template leaves no sample text`
 - `a tool call cut off by the output limit goes back to the model to split`
 - `the dock says when an answer hit the output limit`
+- AI settings and providers (`packages/ai-web/tests/provider-settings.test.ts`,
+  `provider-problems.test.ts`, `run-budget.test.ts`): `presets fill the base URL and
+suggest model ids`, `changing the provider keeps the key`, `a pasted chat/completions
+suffix is stripped`, `DeepSeek thinking is off unless the configuration turns it on`,
+`Test connection reports key, address and model problems in plain words`, `provider
+failures are classified by status and body`, `a long run is asked to finish and ask the
+user`; agent-core: `the conversation keeps the 2 newest tool pictures`
 - `the dock asks before a destructive call and runs it only when allowed` (unit:
   `packages/ai-web/tests/agent-session-confirm.test.ts`; E2E: `e2e/web/agent-confirm.spec.ts`)
 - `a denied call changes nothing and tells the model the user declined`
