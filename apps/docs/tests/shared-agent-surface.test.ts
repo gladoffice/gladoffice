@@ -206,6 +206,50 @@ describe('Docs shared agent surface', () => {
     expect(replaced.summary).not.toMatch(/\d+-\d+|block/)
   })
 
+  // docs/spec/docs-shared-agent.md, step summaries: a long batch reads as one line
+  it('a large apply_ops step summary collapses to the paragraphs it changed', async () => {
+    const { setModuleLang } = await import('@gladoffice/docs-core/i18n/locale')
+    setModuleLang('en')
+    const f = fixture()
+    f.editor.commands.setContent({
+      type: 'doc',
+      content: ['Title', 'Summary', 'Body teh one.', 'Item a', 'Item b', 'Next'].map(paragraph),
+    })
+    await f.begin()
+    const formatted = value(
+      await f.call('apply_ops', {
+        ops: [
+          { op: 'setHeadingLevel', target: { blockIndexes: [0] }, level: 1 },
+          { op: 'setHeadingLevel', target: { blockIndexes: [1] }, level: 2 },
+          { op: 'setParagraphFormat', target: { blockIndexes: [2] }, align: 'justify' },
+          { op: 'setList', target: { blockIndexes: [3, 4] }, kind: 'bullet' },
+          { op: 'setFont', target: { blockIndexes: [5] }, bold: true },
+        ],
+      }),
+    )
+    expect(formatted.summary).toBe('Formatted 6 paragraph(s)')
+    // the model still reads every op's result
+    expect(formatted.output).toContain('Adjusted heading level on 1 paragraph(s)')
+    const edited = value(
+      await f.call('apply_ops', {
+        ops: [
+          { op: 'findReplace', find: 'teh', replace: 'the' },
+          { op: 'setFont', target: { blockIndexes: [0] }, italic: true },
+          { op: 'setFont', target: { blockIndexes: [1] }, italic: true },
+          { op: 'setFont', target: { blockIndexes: [2] }, italic: true },
+        ],
+      }),
+    )
+    expect(edited.summary).toBe('Edited 3 paragraph(s)')
+    // a short batch keeps its own wording
+    const short = value(
+      await f.call('apply_ops', {
+        ops: [{ op: 'setFont', target: { blockIndexes: [2] }, bold: true }],
+      }),
+    )
+    expect(short.summary).toBe('Updated text style on 1 paragraph(s)')
+  })
+
   it('invalid operations reject atomically and unsupported hosted tools cannot run', async () => {
     const f = fixture()
     await f.begin()

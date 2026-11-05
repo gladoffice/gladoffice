@@ -144,7 +144,12 @@ never refused this way.
 Step summaries (the dock shows them as given) are in the interface language and never
 show block indexes: they count paragraphs and name the heading the range sits under
 ("Replaced 2 paragraphs under “Results”"; `step summaries count paragraphs and name the
-heading they are under`). The tool output for the model keeps the indexes.
+heading they are under`). The tool output for the model keeps the indexes. An
+`apply_ops` batch with more than three changing ops reads as one line, "Formatted 12
+paragraphs" (formatting ops only) or "Edited 12 paragraphs", counting the top-level
+blocks it changed or removed; the model still gets every op's result (`a large
+apply_ops step summary collapses to the paragraphs it changed`). The Render step reads
+"Rendered page 3" in the interface language.
 
 Block indexes are tool vocabulary: the prompt tells the model never to write them to
 the user ("block 126") and to name a place by its heading or a short quote instead

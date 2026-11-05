@@ -197,6 +197,8 @@ describe('define_style', () => {
 
 describe('applyStyle op', () => {
   it('switches block types with heading styles and keeps the styleId on save', async () => {
+    const { setModuleLang } = await import('@gladoffice/docs-core/i18n/locale')
+    setModuleLang('en')
     const editor = createEditor([
       heading('Title', 1),
       para('Body one'),
@@ -217,6 +219,10 @@ describe('applyStyle op', () => {
       extras,
     )
     expect(exec.isError).toBeUndefined()
+    // the step summary says what happened in words, never the op name
+    expect(exec.summary).toBe(
+      'Applied a paragraph style to 1 paragraph(s);Applied a paragraph style to 1 paragraph(s);Applied a paragraph style to 1 paragraph(s)',
+    )
     const doc = editor.getJSON() as PmNode
     expect(doc.content![1]).toMatchObject({
       type: 'docHeading',

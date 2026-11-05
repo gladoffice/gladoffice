@@ -86,6 +86,8 @@ export const fr = {
   aiSumApplyCommands: 'Appliquer des commandes de mise en forme',
   aiSumFindText: 'Recherche effectuée dans le document',
   aiSumReadGuide: 'Guide de modification consulté',
+  aiSumRenderedPage: 'Page {pages} rendue',
+  aiSumRenderedPages: 'Pages {pages} rendues',
   aiSumTrackChangesOn: 'Suivi des modifications activé',
   aiSumTrackChangesOff: 'Suivi des modifications désactivé',
   aiSumReplacePicture: 'Image remplacée',
@@ -110,5 +112,8 @@ export const fr = {
   aiCmdToBody: '{count} élément(s) de liste reconverti(s) en corps de texte',
   aiCmdImages: '{count} image(s) mise(s) à jour',
   aiCmdToc: 'Table des matières insérée ({count} entrées)',
+  aiCmdStyleApplied: 'Style de paragraphe appliqué à {count} paragraphe(s)',
+  aiCmdFormatted: '{count} paragraphe(s) mis en forme',
+  aiCmdEdited: '{count} paragraphe(s) modifié(s)',
   aiCmdSkipped: ' ({count} élément(s) protégé(s) ignoré(s))',
 } satisfies Record<keyof typeof zh, string>

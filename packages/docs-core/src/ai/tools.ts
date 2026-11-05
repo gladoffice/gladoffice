@@ -2029,7 +2029,7 @@ function executeSyncTool(
       return {
         output: outcome.summary + deletedNote,
         mutated: changed > 0,
-        summary: outcome.summary,
+        summary: outcome.receipt ?? outcome.summary,
       }
     }
 
