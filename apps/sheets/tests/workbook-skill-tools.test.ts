@@ -395,26 +395,47 @@ describe('executeWorkbookTool: read_range', () => {
     expect(result.output).toContain('2000')
   })
 
-  it('rejects a range outside the authoritative worksheet extent before loading it', () => {
-    const ensureRangeLoaded = vi.fn()
-    const readCells = vi.fn()
-    const result = execSync(
-      call('read_range', { range: 'A1:F10' }),
-      fakeDeps({
-        getActiveSheetInfo: () => ({
-          mode: 'lazy',
-          sheetId: 'sheet-1',
-          sheetName: 'Data',
-          knownAddresses: [],
-          sheets: [{ id: 'sheet-1', name: 'Data', rows: 10, columns: 5 }],
-        }),
-        ensureRangeLoaded,
-        readCells,
+  const extentDeps = (rows: number, columns: number, extra: Partial<SheetsSkillDeps> = {}) =>
+    fakeDeps({
+      getActiveSheetInfo: () => ({
+        mode: 'lazy',
+        sheetId: 'sheet-1',
+        sheetName: 'Data',
+        knownAddresses: [],
+        sheets: [{ id: 'sheet-1', name: 'Data', rows, columns }],
       }),
+      ...extra,
+    })
+
+  it('reads a range past the data extent as its part inside, not as an error', () => {
+    const ensureRangeLoaded = vi.fn().mockReturnValue(true)
+    const readCells = vi.fn().mockReturnValue({ E10: { value: 5 } })
+    const result = execSync(
+      call('read_range', { range: 'D9:F12' }),
+      extentDeps(10, 5, { ensureRangeLoaded, readCells }),
     )
-    expect(result.isError).toBe(true)
-    expect(result.output).toContain('outside the worksheet data extent A1:E10')
-    expect(ensureRangeLoaded).not.toHaveBeenCalled()
+    expect(result.isError).not.toBe(true)
+    expect(result.output).toContain('outside the worksheet data extent A1:E10 is empty')
+    expect(ensureRangeLoaded).toHaveBeenCalledWith(
+      { startRow: 8, startColumn: 3, endRow: 9, endColumn: 4 },
+      undefined,
+    )
+    expect(readCells).toHaveBeenCalledWith(['D9', 'E9', 'D10', 'E10'], undefined)
+  })
+
+  it('answers an empty result for a range wholly outside the extent or an empty sheet', () => {
+    const readCells = vi.fn()
+    const outside = execSync(
+      call('read_range', { range: 'A20:B30' }),
+      extentDeps(10, 5, { readCells }),
+    )
+    expect(outside.isError).not.toBe(true)
+    expect(outside.output).toBe(
+      'A20:B30 is outside the worksheet data extent A1:E10: every cell there is empty.',
+    )
+    const empty = execSync(call('read_range', { range: 'A1:B2' }), extentDeps(0, 0, { readCells }))
+    expect(empty.isError).not.toBe(true)
+    expect(empty.output).toContain('The worksheet has no data')
     expect(readCells).not.toHaveBeenCalled()
   })
 

@@ -28,6 +28,15 @@ editor while loading disposes the eventual controller without launching the dock
   journal and the history unchanged. Formulas recalculate as for a manual edit, in
   fully loaded and streaming (lazy) workbooks alike.
 - Stop is checked between operations of a plan; operations already applied stay.
+- A plan that fails part-way (an operation the grid refuses after others landed) is
+  rolled back with the batch's own undo item: the workbook is unchanged and the tool
+  says so. Only when the batch was too large for the undo history does the result
+  say that the part before the failure stayed.
+- `format_range` alignment maps to the grid's own values (`right` is the facade's
+  `normal`); a null alignment clears it.
+- `read_range` over cells past the sheet's data extent answers with the part inside
+  the extent and says the rest is empty; a range wholly outside the extent, or an
+  empty sheet, answers that every cell is empty. Neither is an error.
 - Undo: Univer's history has no public way to merge entries, so each tool call is
   one undo step and a run is that run's steps. "Undo run" replays the editor's
   native undo for them while they are still the newest entries of the workbook's
@@ -199,3 +208,7 @@ editable and the shell host can read run attachments.
 - Chromium `the dock merges attached spreadsheets into the open workbook`
 - Chromium `editor operations an AI run applies survive Save As and reopening`
 - Chromium `an AI run edits a saved pivot table and the new layout survives reopening`
+- `format_range aligns right and a null alignment clears it`
+- `a plan that fails part-way leaves the workbook unchanged and says so`
+- `reads a range past the data extent as its part inside, not as an error`
+- `answers an empty result for a range wholly outside the extent or an empty sheet`

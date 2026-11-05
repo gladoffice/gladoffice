@@ -743,18 +743,34 @@ export function executeWorkbookTool(
       if ('fail' in parsedSheet) return parsedSheet.fail
       const sheetId = parsedSheet.sheetId
       const target = info.sheets.find((sheet) => sheet.id === (sheetId ?? info.sheetId))
+      // Cells past the data extent are empty: an empty answer, not an error.
+      let clipped = ''
       if (target?.rows !== undefined && target.columns !== undefined) {
-        if (target.rows === 0 || target.columns === 0) {
-          return fail(t('aiToolReadRange'), 'The worksheet has no data (empty extent).')
-        }
-        if (bounds.endRow >= target.rows || bounds.endColumn >= target.columns) {
-          return fail(
-            t('aiToolReadRange'),
-            `The requested range is outside the worksheet data extent A1:${columnLabel(target.columns - 1)}${target.rows}.`,
+        const requested = raw.trim().toUpperCase()
+        const empty = (output: string): ToolExecution => ({
+          output,
+          mutated: false,
+          summary: t('aiToolReadRangeOf', { range: requested }),
+        })
+        if (target.rows === 0 || target.columns === 0)
+          return empty(`The worksheet has no data: every cell of ${requested} is empty.`)
+        const extent = `A1:${columnLabel(target.columns - 1)}${target.rows}`
+        if (bounds.startRow >= target.rows || bounds.startColumn >= target.columns)
+          return empty(
+            `${requested} is outside the worksheet data extent ${extent}: every cell there is empty.`,
           )
+        if (bounds.endRow >= target.rows || bounds.endColumn >= target.columns) {
+          bounds = {
+            ...bounds,
+            endRow: Math.min(bounds.endRow, target.rows - 1),
+            endColumn: Math.min(bounds.endColumn, target.columns - 1),
+          }
+          clipped = `The part of ${requested} outside the worksheet data extent ${extent} is empty and left out.`
         }
       }
+      const readBounds = bounds
       const executeRead = (): ToolExecution => {
+        const bounds = readBounds
         const normalizedRange = `${formatAddress(bounds.startRow, bounds.startColumn)}:${formatAddress(bounds.endRow, bounds.endColumn)}`
         const metadata =
           target?.rows && target.columns
@@ -773,7 +789,7 @@ export function executeWorkbookTool(
             columnLabel(bounds.startColumn + offset),
           ),
         ].join('\t')
-        const rows: string[] = [metadata, header]
+        const rows: string[] = [clipped ? `${metadata} ${clipped}` : metadata, header]
         for (let row = bounds.startRow; row <= bounds.endRow; row += 1) {
           const columns: string[] = [String(row + 1)]
           for (let column = bounds.startColumn; column <= bounds.endColumn; column += 1) {
