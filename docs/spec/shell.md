@@ -22,12 +22,26 @@ From the start of the line to the end:
   is active (see Agent dock);
 - AI settings;
 - About GladOffice (an info icon), which opens the About dialog;
-- the GitHub link (https://github.com/gladoffice/gladoffice), shown at every width
-  (owner decision, 2026-11-01): on narrow screens the bar makes room by tightening its
-  padding and gaps, never by hiding the link. On touch screens (`pointer: coarse`) the
-  bar's icon buttons are 44 px tall and up to 44 px wide, narrowing only as far as the
-  bar needs and never below the 32 px of a mouse screen from 320 px up; no page scrolls
-  sideways from 320 px (280 px best effort).
+- the GitHub link (https://github.com/gladoffice/gladoffice), in the bar from 640 px
+  wide (owner decision, 2026-11-01, amended 2026-11-05). Below 640 px it leaves the bar
+  for the menu that bar already has, never for a new control: on a bar with the site
+  links' menu (the static pages and the style site) it is that menu's last item, after
+  About and the theme switch, with the GitHub mark and its own label ("GladOffice on
+  GitHub", `github`); in the app it leaves the bar while a document tab is open and stays
+  one tap away in the About dialog, which links the source on GitHub (About below). The
+  app's Home with no document open keeps it in the bar. On touch screens
+  (`pointer: coarse`) the bar's icon buttons are 44 px tall and up to 44 px wide,
+  narrowing only as far as the bar needs and never below the 32 px of a mouse screen from
+  320 px up; no page scrolls sideways from 320 px (280 px best effort).
+- **Phones with documents open** (owner decision, 2026-11-05). Below 640 px, while at
+  least one document tab is open, the logo shows its mark only (no wordmark) and the
+  GitHub link is out of the bar (above), so that at 320 and 390 px the tab strip has room
+  for at least the active tab: its title truncated and its close button wholly in view
+  and not covered. On touch screens the tab's close button is a 44 px target. CSS does
+  this from the open tabs (`:has`); nothing measures the bar.
+  Acceptance (`e2e/web/shell-phone-topbar.spec.ts`): `on a phone with a document open
+the active tab and its close button fit beside the bar's controls`, `the app's Home
+keeps the GitHub link and the wordmark on a phone until a document opens`.
 
 In right-to-left languages the order mirrors.
 
@@ -61,7 +75,9 @@ dialog (an `<a href>` to `#/about`, as the icon), and the theme item, a button w
 and "Switch to dark theme" in the light theme or the sun and "Switch to light theme" in the
 dark one (the toggle's own `switchToDark` and `switchToLight` strings; CSS shows the one
 that fits, so it never flashes), which switches the theme as the toggle does. The menu stays
-open behind the dialog and after a switch; its arrow keys reach these items too. Items are
+open behind the dialog and after a switch; its arrow keys reach these items too. Below
+640 px the GitHub link follows them as the menu's last item, the GitHub mark and "GladOffice
+on GitHub", opening in a new tab like the bar's link (Header above). Items are
 at least 44 px tall. Wider, the items are hidden and the bar keeps its controls. The app's
 own Home passes no site links, so its bar has no such menu and keeps every control at
 every width.
@@ -76,7 +92,9 @@ Acceptance (`e2e/web/site-pages.spec.ts`): `static top bars share Home controls 
 `static top bar navigation works on desktop and folds into a keyboard and touch menu on phones`,
 `static site links have no underline, the current page is bold without shifting and body link underlines slide in on hover`,
 `the shared top bar fits desktop and phone widths in both themes and text directions`,
-`on a phone About and the theme switch are in the site links' menu`.
+`on a phone About and the theme switch are in the site links' menu`,
+`the GitHub link is in the top bar from 640 px and in the site links' menu below, with
+touch-size targets on phones`.
 
 Every HTTP or HTTPS link to another origin in app chrome, dialogs, help text,
 AI settings, installation instructions and error reports uses `target="_blank"`

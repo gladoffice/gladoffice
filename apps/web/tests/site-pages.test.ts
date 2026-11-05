@@ -232,7 +232,8 @@ describe('site pages', () => {
       const bar = doc.querySelector('header')!
       const nav = bar.querySelector('.site-nav')!
       expect(nav, file).not.toBeNull()
-      // the site links; the bar's About and theme switch follow them, for phones (shell.md)
+      // the site links; the bar's About, theme switch and GitHub link follow them, for
+      // phones (shell.md)
       const links = [...nav.querySelectorAll<HTMLAnchorElement>('a:not(.site-nav-tool)')]
       expect(
         [...nav.querySelectorAll('.site-nav-tool')].map((item) => item.textContent),
@@ -240,7 +241,12 @@ describe('site pages', () => {
       ).toEqual([
         shellStrings[fileLang(file)].aboutGladOffice,
         `${shellStrings[fileLang(file)].switchToDark}${shellStrings[fileLang(file)].switchToLight}`,
+        shellStrings[fileLang(file)].github,
       ])
+      const githubItem = nav.querySelector<HTMLAnchorElement>('.site-nav-tool[data-github]')!
+      expect(githubItem.href, file).toBe('https://github.com/gladoffice/gladoffice')
+      expect(githubItem.target, file).toBe('_blank')
+      expect(githubItem.rel, file).toBe('noopener noreferrer')
       const lang = fileLang(file)
       const strings = SITE_DICTIONARIES[lang]!
       expect(links.map((a) => a.textContent)).toEqual([

@@ -487,8 +487,8 @@ test('static page themes paint correctly before content and work from local file
 test('the shared top bar fits desktop and phone widths in both themes and text directions', async ({
   page,
 }) => {
-  // every control, GitHub too, stays in the bar down to 320 px, About and the theme switch
-  // in the site links' menu from 650 px (shell.md, Top bar)
+  // every control stays in the bar down to 320 px, About and the theme switch in the site
+  // links' menu from 650 px, GitHub below 640 px (shell.md, Top bar)
   for (const width of [1280, 390, 320]) {
     await page.setViewportSize({ width, height: 844 })
     for (const colorScheme of ['light', 'dark'] as const) {
@@ -505,12 +505,12 @@ test('the shared top bar fits desktop and phone widths in both themes and text d
           expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
           // on a phone About and the theme switch move into the site links' menu
           const phone = width <= 650
-          for (const control of ['#theme-button', '#about-button'])
+          for (const control of ['#theme-button', '#about-button', '#github-link'])
             if (phone) await expect(page.locator(control), control).toBeHidden()
           for (const control of await page
             .locator(
               phone
-                ? '.brand, .language-button, #github-link'
+                ? '.brand, .language-button'
                 : '.brand, .language-button, #theme-button, #about-button, #github-link',
             )
             .all()) {
@@ -770,17 +770,28 @@ test('static navigation works without JavaScript on desktop and phones', async (
   await context.close()
 })
 
-test('the GitHub link stays in the top bar at every width, with touch-size targets on phones', async ({
+test("the GitHub link is in the top bar from 640 px and in the site links' menu below, with touch-size targets on phones", async ({
   browser,
   baseURL,
 }) => {
   const context = await browser.newContext({ hasTouch: true })
   const page = await context.newPage()
-  for (const width of [390, 320, 280]) {
+  for (const width of [640, 639, 390, 320, 280]) {
     await page.setViewportSize({ width, height: 844 })
     for (const path of ['/', '/about', '/zh/privacy']) {
       await page.goto(`${baseURL}${path}`)
-      const github = page.locator('header #github-link')
+      const inMenu = width < 640 && path !== '/'
+      let github = page.locator('header #github-link')
+      if (inMenu) {
+        // the bar's link is hidden; the site links' menu ends with it (shell.md, Top bar)
+        await expect(github, `${width} ${path}`).toBeHidden()
+        await page.locator('.site-navigation summary').click()
+        github = page.locator('header .site-nav .site-nav-tool').last()
+        await expect(github).toHaveAttribute('href', 'https://github.com/gladoffice/gladoffice')
+        await expect(github).toHaveAttribute('target', '_blank')
+        await expect(github).toHaveAttribute('rel', 'noopener noreferrer')
+        await expect(github.locator('svg')).toBeVisible()
+      }
       await expect(github, `${width} ${path}`).toBeVisible()
       const box = (await github.boundingBox())!
       expect(box.x + box.width, `${width} ${path}`).toBeLessThanOrEqual(width)

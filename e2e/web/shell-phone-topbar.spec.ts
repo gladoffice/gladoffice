@@ -1,0 +1,83 @@
+// SPDX-License-Identifier: Apache-2.0
+// The app's top bar on phones (docs/spec/shell.md, Header › Phones with documents open).
+import { expect, test, type Page } from '@playwright/test'
+import { dropFile, editor } from './helpers'
+import { clickReachable, expectReachable, startMobile } from './mobile-reachability-helpers'
+
+test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, actionTimeout: 10_000 })
+
+const coarse = (page: Page) => page.evaluate(() => matchMedia('(pointer: coarse)').matches)
+const box = async (page: Page, selector: string) =>
+  (await page.locator(selector).first().boundingBox())!
+
+test('on a phone with a document open the active tab and its close button fit beside the bar controls', async ({
+  page,
+}) => {
+  await startMobile(page, 'en')
+  await dropFile(
+    page,
+    `Phone-${'long-filename-'.repeat(8)}.txt`,
+    Buffer.from('Phone text'),
+    'text/plain',
+  )
+  await editor(page, 'code')
+  for (const width of [390, 320]) {
+    for (const colorScheme of ['light', 'dark'] as const) {
+      await page.emulateMedia({ colorScheme })
+      await page.setViewportSize({ width, height: 844 })
+      const label = `${width} ${colorScheme}`
+      // the logo shows its mark only and the GitHub link has left the bar
+      expect((await box(page, '.brand')).width, label).toBeLessThanOrEqual(40)
+      await expect(page.locator('header #github-link'), label).toBeHidden()
+      const strip = await box(page, '.tab-strip')
+      const tab = await box(page, '.tab[aria-selected="true"]')
+      const close = await box(page, '.tab[aria-selected="true"] .tab-close')
+      // the active tab, close button included, lies wholly inside the strip
+      expect(tab.x, label).toBeGreaterThanOrEqual(strip.x - 0.5)
+      expect(tab.x + tab.width, label).toBeLessThanOrEqual(strip.x + strip.width + 0.5)
+      expect(close.x + close.width, label).toBeLessThanOrEqual(tab.x + tab.width + 0.5)
+      await expectReachable(page.locator('.tab[aria-selected="true"] .tab-close'))
+      // its title is truncated, not gone
+      const title = page.locator('.tab[aria-selected="true"] .tab-title')
+      expect((await title.boundingBox())!.width, label).toBeGreaterThan(10)
+      expect(await title.evaluate((el) => el.scrollWidth > el.clientWidth), label).toBe(true)
+      // every remaining control is in the window, after the strip
+      for (const control of await page
+        .locator('.shell-tools > .icon-button:visible, .shell-tools > details')
+        .all()) {
+        const rect = (await control.boundingBox())!
+        expect(rect.x, label).toBeGreaterThanOrEqual(strip.x + strip.width - 0.5)
+        expect(rect.x + rect.width, label).toBeLessThanOrEqual(width + 0.5)
+        if (await coarse(page)) expect(Math.round(rect.width), label).toBeGreaterThanOrEqual(32)
+      }
+      if (await coarse(page)) {
+        expect(Math.round(close.width), label).toBeGreaterThanOrEqual(44)
+        expect(Math.round(close.height), label).toBeGreaterThanOrEqual(44)
+      }
+      expect(await page.evaluate(() => document.documentElement.scrollWidth), label).toBe(width)
+    }
+  }
+  await clickReachable(page.locator('.tab[aria-selected="true"] .tab-close'))
+  await expect(page.locator('.tab')).toHaveCount(0)
+  await expect(page.locator('header #github-link')).toBeVisible()
+})
+
+test("the app's Home keeps the GitHub link and the wordmark on a phone until a document opens", async ({
+  page,
+}) => {
+  await startMobile(page, 'en')
+  for (const width of [390, 320]) {
+    await page.setViewportSize({ width, height: 844 })
+    await expect(page.locator('header #github-link'), `${width}`).toBeVisible()
+    expect((await box(page, '.brand')).width, `${width}`).toBeGreaterThan(80)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
+  }
+  // from 640 px the bar keeps both with a document open
+  await dropFile(page, 'Wide.txt', Buffer.from('Wide text'), 'text/plain')
+  await editor(page, 'code')
+  await page.setViewportSize({ width: 640, height: 844 })
+  await expect(page.locator('header #github-link')).toBeVisible()
+  expect((await box(page, '.brand')).width).toBeGreaterThan(80)
+  await page.setViewportSize({ width: 639, height: 844 })
+  await expect(page.locator('header #github-link')).toBeHidden()
+})

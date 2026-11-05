@@ -108,8 +108,8 @@
             aria-current={link.current ? 'page' : undefined}>{link.label}</a
           >
         {/each}
-        <!-- on a phone the bar's About and theme switch move into this menu (shell.md, Top
-             bar); the bar's own controls are hidden there by CSS -->
+        <!-- on a phone the bar's About, theme switch and GitHub link move into this menu
+             (shell.md, Top bar); the bar's own controls are hidden there by CSS -->
         <a
           class="site-nav-tool"
           href={aboutHref}
@@ -121,6 +121,14 @@
           >{@html icon('moon', 'theme-to-dark')}{@html icon('sun', 'theme-to-light')}<span
             class="theme-to-dark">{labels.switchToDark}</span
           ><span class="theme-to-light">{labels.switchToLight}</span></button
+        >
+        <a
+          class="site-nav-tool"
+          href="https://github.com/gladoffice/gladoffice"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-describedby={staticPage ? 'site-external-link-hint' : undefined}
+          data-github>{@html githubMark()}<span>{labels.github}</span></a
         >
       </nav>
     {/if}

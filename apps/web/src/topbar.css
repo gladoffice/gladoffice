@@ -339,8 +339,8 @@ summary.language-button::-webkit-details-marker {
   overflow-x: auto;
   scrollbar-width: thin;
 }
-/* The GitHub link stays at every width: the narrowest phones tighten the bar and let its
-   icon buttons narrow instead (docs/spec/shell.md, Header; owner decision 2026-11-01). */
+/* The narrowest phones tighten the bar and let its icon buttons narrow (docs/spec/shell.md,
+   Header). */
 @media (max-width: 380px) {
   .shell-bar {
     gap: 8px;
@@ -511,4 +511,31 @@ summary.language-button::-webkit-details-marker {
 :root.theme-reveal::view-transition-group(theme-origin) {
   animation: none;
   opacity: 0;
+}
+
+/* Below 640 px the GitHub link leaves the bar (docs/spec/shell.md, Header; owner decision
+   2026-11-05): into the site links' menu, or, in the app while a document tab is open, to
+   the About dialog. With a document open the logo shows its mark only and the tab strip
+   keeps room for the active tab, its close button included; the icon buttons narrow. */
+@media (max-width: 639.98px) {
+  .shell-bar:has(.site-nav) #github-link,
+  .shell-bar:has(.tab-strip > .tab) #github-link {
+    display: none;
+  }
+  .shell-bar:has(.tab-strip > .tab) .brand:not(.brand-section) {
+    box-sizing: content-box;
+    width: 24px;
+    overflow: hidden;
+  }
+  .shell-bar:has(.tab-strip > .tab) .brand:not(.brand-section) .gladoffice-logo {
+    flex: none;
+  }
+  .tab-strip:has(> .tab) {
+    min-width: 120px;
+  }
+}
+@media (min-width: 640px) {
+  .site-nav .site-nav-tool[data-github] {
+    display: none;
+  }
 }

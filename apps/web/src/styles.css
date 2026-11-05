@@ -149,6 +149,19 @@ input:focus-visible {
   width: 13px;
   height: 13px;
 }
+/* touch: the close button is a 44 px target reaching the tab's end (docs/spec/shell.md,
+   Header) */
+@media (pointer: coarse) {
+  .tab:has(.tab-close) {
+    padding-inline-end: 0;
+  }
+  .tab-close {
+    flex-shrink: 0;
+    min-width: 44px;
+    min-height: 44px;
+    margin-inline: -8px 0;
+  }
+}
 /* the document makes sound (docs/spec/shell.md, Tabs › Playing) */
 .tab-playing {
   display: grid;
