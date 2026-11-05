@@ -15,6 +15,7 @@ import {
   array,
   string,
   type Json,
+  type StreamProgress,
 } from './provider-stream'
 import { classifyStatus, PROBLEM_KIND, PROVIDER_PROBLEMS, readErrorBody } from './provider-problems'
 import type { AiConfiguration, Completion, CompletionRequest, Message, ToolCall } from './types'
@@ -473,7 +474,11 @@ export async function complete(
 export async function streamCompletion(
   input: AiConfiguration,
   request: CompletionRequest,
-  options: RequestOptions & { onDelta: (text: string) => void },
+  options: RequestOptions & {
+    onDelta: (text: string) => void
+    /** Thinking or a tool call being written, before any visible text. */
+    onProgress?: (progress: StreamProgress) => void
+  },
 ): Promise<Completion> {
   const config = validateConfiguration(input)
   const ensureActive = () => {
@@ -490,7 +495,13 @@ export async function streamCompletion(
     response.headers.get('content-type')?.split(';')[0]?.trim().toLowerCase() ===
     'text/event-stream'
   const completion = streaming
-    ? await readProviderStream(config, response, (delta) => text.append(delta), options.signal)
+    ? await readProviderStream(
+        config,
+        response,
+        (delta) => text.append(delta),
+        options.signal,
+        options.onProgress,
+      )
     : await readCompletion(config, response, options.signal, true)
   ensureActive()
   assertNoKey(completion, config.apiKey)

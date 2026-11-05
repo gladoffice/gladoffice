@@ -99,7 +99,14 @@ export interface DecideOptions {
   configuration: AiConfiguration
   fetch?: typeof fetch
   signal?: AbortSignal
+  /** Milliseconds before the decision gives up (default DECIDE_TIMEOUT_MS). */
+  timeoutMs?: number
 }
+/**
+ * A decision runs inside an editor tool call, which the dock waits 30 seconds for: it
+ * gives up first, so the caller's rules decide instead (docs/spec/ai.md, Decisions).
+ */
+const DECIDE_TIMEOUT_MS = 20_000
 
 const ANSWER_TOOL = 'answer'
 const SYSTEM =
@@ -215,8 +222,27 @@ export async function decide<const Q extends DecisionQuestions>(
   questions: Q,
   options: DecideOptions,
 ): Promise<DecisionResult<Q>> {
-  const configuration = validateConfiguration(options.configuration)
+  // a decision never thinks: DeepSeek's thinking takes longer than the deadline
+  const { thinking: _thinking, ...configuration } = validateConfiguration(options.configuration)
   if (!validQuestions(questions))
     throw new ProviderError('endpoint', 'The decision request was invalid.')
-  return decideWithModel(state, questions, { ...options, configuration })
+  const deadline = new AbortController()
+  const timer = setTimeout(() => deadline.abort(), options.timeoutMs ?? DECIDE_TIMEOUT_MS)
+  const cancel = () => deadline.abort()
+  options.signal?.addEventListener('abort', cancel, { once: true })
+  if (options.signal?.aborted) cancel()
+  try {
+    return await decideWithModel(state, questions, {
+      ...options,
+      configuration,
+      signal: deadline.signal,
+    })
+  } catch (error) {
+    if (deadline.signal.aborted && !options.signal?.aborted)
+      throw new ProviderError('network', 'The decision took too long. Nothing was decided.')
+    throw error
+  } finally {
+    clearTimeout(timer)
+    options.signal?.removeEventListener('abort', cancel)
+  }
 }

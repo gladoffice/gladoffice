@@ -106,6 +106,11 @@ export function createAgentTransport(options: AgentTransportOptions): AgentTrans
                   throw error
                 }
               },
+              // a long answer with no visible text yet says what it is doing
+              onProgress(progress) {
+                if (finished || controller.signal.aborted || !current()) return
+                callbacks.onPhase?.(progress)
+              },
               signal: controller.signal,
               ...(options.fetch ? { fetch: options.fetch } : {}),
             },

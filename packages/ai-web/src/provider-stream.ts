@@ -279,12 +279,24 @@ interface AnthropicBlock {
 }
 
 /** Parse native provider SSE; tool calls are returned only after full validation. */
+/** What a stream is busy with before any visible text: thinking, or writing a tool call. */
+export type StreamProgress = { kind: 'thinking' } | { kind: 'tool-input'; toolName: string }
+
 export async function readProviderStream(
   config: AiConfiguration,
   response: Response,
   onText: (text: string) => void,
   signal?: AbortSignal,
+  onProgress?: (progress: StreamProgress) => void,
 ): Promise<Completion> {
+  let lastProgress = ''
+  /** Reported once per change, so a long silent answer shows what it is doing. */
+  const progress = (next: StreamProgress) => {
+    const key = next.kind === 'thinking' ? 'thinking' : `tool:${next.toolName}`
+    if (key === lastProgress || !onProgress) return
+    lastProgress = key
+    onProgress(next)
+  }
   let text = ''
   let reasoning = ''
   let stopReason = ''
@@ -335,6 +347,8 @@ export async function readProviderStream(
           }
           blocks.set(i, entry)
           if (block.type === 'text') append(block.text)
+          else if (block.type === 'thinking') progress({ kind: 'thinking' })
+          else if (entry.call) progress({ kind: 'tool-input', toolName: entry.call.name })
         } else if (type === 'content_block_delta') {
           const block = blocks.get(index(json.index))
           if (!block || block.closed || stopReason) throw invalid()
@@ -369,7 +383,8 @@ export async function readProviderStream(
         const parts = array(object(candidate.content).parts).map(object)
         if (stopReason && parts.length) throw invalid()
         for (const part of parts) {
-          if (!part.thought) append(part.text)
+          if (part.thought) progress({ kind: 'thinking' })
+          else append(part.text)
           if (part.functionCall) {
             const call = object(part.functionCall)
             geminiCalls.push({
@@ -393,7 +408,10 @@ export async function readProviderStream(
         const delta = object(choice.delta)
         if (stopReason && (delta.content || array(delta.tool_calls).length)) throw invalid()
         append(delta.content)
-        if (config.provider === 'custom') reasoning += string(delta.reasoning_content)
+        if (config.provider === 'custom' && delta.reasoning_content) {
+          reasoning += string(delta.reasoning_content)
+          progress({ kind: 'thinking' })
+        }
         for (const raw of array(delta.tool_calls)) {
           const call = inputObject(raw)
           const i = index(call.index)
@@ -403,6 +421,8 @@ export async function readProviderStream(
           pending.name += optionalFragment(fn.name)
           pending.arguments += optionalFragment(fn.arguments)
           calls.set(i, pending)
+          if (pending.name && pending.arguments)
+            progress({ kind: 'tool-input', toolName: pending.name })
         }
         const reason = string(choice.finish_reason)
         if (reason) stopReason = reason === 'length' ? 'max_tokens' : reason

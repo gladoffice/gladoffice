@@ -164,3 +164,42 @@ describe('Test connection reports key, address and model problems in plain words
     panel.dispose()
   })
 })
+
+it('a long answer without visible text reports thinking and the tool being written', async () => {
+  const events = [
+    { choices: [{ index: 0, delta: { reasoning_content: 'a' } }] },
+    { choices: [{ index: 0, delta: { reasoning_content: 'b' } }] },
+    {
+      choices: [
+        {
+          index: 0,
+          delta: {
+            tool_calls: [{ index: 0, id: 'c1', function: { name: 'write', arguments: '{"a"' } }],
+          },
+        },
+      ],
+    },
+    {
+      choices: [
+        {
+          index: 0,
+          delta: { tool_calls: [{ index: 0, function: { arguments: ':1}' } }] },
+          finish_reason: 'tool_calls',
+        },
+      ],
+    },
+  ]
+  const sse = events.map((e) => `data: ${JSON.stringify(e)}\n\n`).join('') + 'data: [DONE]\n\n'
+  const progress = vi.fn()
+  await readProviderStream(
+    custom,
+    new Response(sse, { headers: { 'content-type': 'text/event-stream' } }),
+    () => undefined,
+    undefined,
+    progress,
+  )
+  expect(progress.mock.calls.map((c) => c[0])).toEqual([
+    { kind: 'thinking' },
+    { kind: 'tool-input', toolName: 'write' },
+  ])
+})

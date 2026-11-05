@@ -208,6 +208,11 @@ output limit goes back to the model to split`). It is never a provider error.
   error) and one localized text (`providerProblemText`, the settings dictionaries'
   `problem_*` keys) that the dock and Test connection show
   (`provider failures are classified by status and body`).
+- **Stream progress.** While an answer shows no text yet, the stream reports what it is
+  doing, once per change: `thinking` (Anthropic thinking blocks, Gemini thought parts,
+  DeepSeek `reasoning_content`) or `tool-input` with the tool's name. The transport
+  passes them on as `AgentStreamCallbacks.onPhase` (`a long answer without visible text
+reports thinking and the tool being written`).
 - **Run budget.** A run that has made 25 tool calls, or called a render, check or audit
   tool in 3 turns, since the user's last message, gets one line with each further
   request, appended to the newest tool output of the request (the history itself is not
@@ -252,6 +257,11 @@ output limit goes back to the model to split`). It is never a provider error.
 choice`).
   - The request leaves room for the model's reasoning: `maxTokens` 4,096 plus 64 per
     question; a reasoning model spends hundreds of tokens before the call.
+  - A decision never thinks (DeepSeek gets `thinking: {type: "disabled"}` even when the
+    configuration turns Thinking on) and gives up after 20 seconds with a
+    `ProviderError`: decisions run inside an editor tool call, which the dock waits 30
+    seconds for, and every caller falls back to its rules on an error, so a slow model
+    never ends the run (`a decision never thinks and gives up after its own deadline`).
 - **Network.** The only outgoing requests are the user's provider, after Send. The CLI
   calls no AI or decision service. Tests use a mocked provider;
   real CORS against each provider is a manual release check.
@@ -777,7 +787,8 @@ suggest model ids`, `changing the provider keeps the key`, `a pasted chat/comple
 suffix is stripped`, `DeepSeek thinking is off unless the configuration turns it on`,
 `Test connection reports key, address and model problems in plain words`, `provider
 failures are classified by status and body`, `a long run is asked to finish and ask the
-user`; agent-core: `the conversation keeps the 2 newest tool pictures`
+user`, `a long answer without visible text reports thinking and the tool being written`,
+`a decision never thinks and gives up after its own deadline`; agent-core: `the conversation keeps the 2 newest tool pictures`
 - `the dock asks before a destructive call and runs it only when allowed` (unit:
   `packages/ai-web/tests/agent-session-confirm.test.ts`; E2E: `e2e/web/agent-confirm.spec.ts`)
 - `a denied call changes nothing and tells the model the user declined`
