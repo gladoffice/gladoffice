@@ -51,6 +51,7 @@ import { measureText } from './measure-text'
 import { fitScriptFonts } from './script-fonts'
 import { locate } from './op-common'
 import { designCheck, templatePictures } from './design-check'
+import { critiqueDesign, estimateLayouter } from './critic'
 import { convertPage } from '../layout/convert'
 import { storedMeasure } from '../components/responsive/measure'
 import { ARTBOARD_RENDER, renderArtboard } from './render'
@@ -223,6 +224,33 @@ function plainPages(deck: Pick<ArtboardDocument, 'pages'>): WriteResult {
     split: 0,
     fonts: fitScriptFonts(deck.pages),
   }
+}
+
+/** after a design edit that drew a shape or picture over text */
+const HIDDEN_HINT =
+  'These texts are now hidden under an element drawn above them. Move the covering element below the text (reorderElement), or move one of them, so no text is lost.'
+
+/** The texts `next` hides under an element drawn above them that `before` did not, page by page. */
+function hiddenTexts(next: ArtboardDocument, before: ArtboardDocument) {
+  const old = new Map(before.pages.map((page) => [page.id, page]))
+  const pages = next.pages.flatMap((page, i) => (old.get(page.id) === page ? [] : [i]))
+  if (!pages.length) return []
+  const covered = (doc: ArtboardDocument, at: number[]) =>
+    critiqueDesign(doc, { layouter: estimateLayouter, pages: at }).filter(
+      (issue) => issue.check === 'overlap' && issue.message.includes('is hidden under'),
+    )
+  const was = new Set(
+    covered(
+      before,
+      pages.flatMap((i) => {
+        const j = before.pages.findIndex((page) => page.id === next.pages[i]!.id)
+        return j >= 0 ? [j] : []
+      }),
+    ).map((issue) => issue.ids[0]),
+  )
+  return covered(next, pages)
+    .filter((issue) => !was.has(issue.ids[0]))
+    .map((issue) => ({ page: issue.page, id: issue.ids[0], under: issue.ids[1] }))
 }
 
 /** after a design edit that left text hard to read (docs/spec/ai.md, Contrast) */
@@ -759,6 +787,8 @@ export function createArtboardAgentSurface(
           // text the batch made hard to read (a brand colour on a dark band): the model is told
           const unreadable = new Set(lowContrastTexts(store.doc).map((low) => low.id))
           const lowContrast = lowContrastTexts(next).filter((low) => !unreadable.has(low.id))
+          // text the batch hid under a new card or shape ("look more modern" covered slides)
+          const hidden = hiddenTexts(next, store.doc)
           edit(run.id, () => install(next))
           return edited(
             {
@@ -767,6 +797,7 @@ export function createArtboardAgentSurface(
               ...(lowContrast.length
                 ? { lowContrast: lowContrast.slice(0, 10), hint: LOW_CONTRAST_HINT }
                 : {}),
+              ...(hidden.length ? { hidden: hidden.slice(0, 10), hiddenHint: HIDDEN_HINT } : {}),
             },
             summary,
           )

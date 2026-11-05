@@ -261,3 +261,36 @@ describe('design_check and the pictures a template brought', () => {
     expect(check.templatePictures.hint).toMatch(/picture_replace/)
   })
 })
+
+// slides t05 (2026-11-05): "make this deck look more modern" put new cards over the text
+describe('design_apply and text it hides', () => {
+  it('design_apply names the texts a new element hides', async () => {
+    editor.loadDoc(design())
+    const agent = createArtboardAgentSurface({})
+    const value = <T>(reply: Reply<T>): T => {
+      if (!reply.ok) throw new Error(`${reply.code}: ${reply.message}`)
+      return reply.value
+    }
+    value(await agent.beginRun({ runId: 'r', attachmentIds: [] }))
+    const title = editor.doc.pages[0]!.elements.find((e) => e.id === 'title')!
+    const card = {
+      type: 'shape',
+      id: 'card',
+      x: title.x - 20,
+      y: title.y - 20,
+      width: title.width + 40,
+      height: title.height + 40,
+      fill: '#ffffff',
+    }
+    const result = out(
+      value(
+        await agent.execute({
+          runId: 'r',
+          call: { id: 'c', name: 'design_apply', input: { ops: [{ op: 'addElement', page: 0, element: card }] } },
+        }),
+      ),
+    )
+    expect(result.hidden).toEqual([{ page: 0, id: 'title', under: 'card' }])
+    expect(result.hiddenHint).toMatch(/reorderElement/)
+  })
+})

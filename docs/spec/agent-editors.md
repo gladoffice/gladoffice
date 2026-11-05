@@ -271,6 +271,11 @@ a host: prompt, tools, bounded context, selection, tool execution and run undo.
   it read well before, is applied and its result lists those texts as `lowContrast`
   (`page`, `id`, `color`, `backdrop`, `contrast`) with a `hint` to use a lighter or darker
   shade or say why not (`design_apply tells the model which texts it made hard to read`).
+  A batch that hides a text under an element drawn above it (half its glyphs or more, as
+  `design_check`'s `overlap`), where it was not hidden before, lists it as `hidden`
+  (`page`, `id`, `under`) with a `hiddenHint` to move the cover below it (`design_apply
+  names the texts a new element hides`; "make this deck look more modern" put cards over
+  the text of slides 3 and 4, 2026-11-05).
   The op schemas take plain colours only (fills, gradient stops, text and run colours).
   Optional rendering styles, picture fills and nested table/chart styles are checked
   too, before any edit is installed. Shape `setFill` replaces picture and pattern
