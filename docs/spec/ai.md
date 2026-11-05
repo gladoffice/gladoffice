@@ -301,7 +301,13 @@ editing another tab`).
     text: before or between tool calls write at most one short sentence, and keep tool
     names, ids and deliberation out of every reply.", added in the dock's shared prompt
     assembly for every editor; DeepSeek V4 with thinking off wrote its deliberation as
-    the answer, 2026-11-05), the user's standing instructions and last the
+    the answer, 2026-11-05), followed, when the user's latest own message (not a
+    Continue) plainly is in one language, by "The user's latest message is in Chinese:
+    reply in Chinese." (a script names its language; Latin text only English, by its
+    common words; `reply-language.ts`; replies still flipped to Chinese at the end of tool
+    runs, 2026-11-05) (`the reply-language line names the language of the latest
+    message`, `each request names the language of the latest message when it is plain`),
+    the user's standing instructions and last the
     date, captured once per run (no time of day, no ids) (`each request tells the model to
 reply in the language of the user's latest message`).
   - History is append-only between turns and runs. A restored conversation keeps each

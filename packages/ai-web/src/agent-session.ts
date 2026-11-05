@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+import { replyLanguageLine } from './reply-language'
 import {
   AgentLoop,
   composeSkills,
@@ -525,12 +526,16 @@ export function createAgentSession(options: AgentSessionOptions): AgentSession {
     run.resolve(result)
     return result
   }
+  /** names the language of the user's latest message for the reply (reply-language.ts) */
+  let replyLine = ''
   const send: AgentSession['send'] = (input) => {
     if (disposed) return Promise.resolve(blocked('This editor session is closed.'))
     if (active || pendingUndo)
       return Promise.resolve(blocked('Wait for the current editor action to finish.'))
     if (!input.text.trim()) return Promise.resolve(blocked('Enter a message before sending.'))
     const frozen = clone(input)
+    // the language the reply takes: the user's own words (a Continue says nothing new)
+    if (!frozen.continues) replyLine = replyLanguageLine(frozen.displayText ?? frozen.text)
     const attachments = frozen.attachments ?? []
     if (
       attachments.some((attachment) => !attachment.id) ||
@@ -722,7 +727,10 @@ export function createAgentSession(options: AgentSessionOptions): AgentSession {
                   })(),
                   // the reply follows the user's latest message, then their standing instructions
                   systemSuffix: () =>
-                    REPLY_LANGUAGE_DIRECTIVE + (options.systemSuffix?.() ?? '') + standing,
+                    REPLY_LANGUAGE_DIRECTIVE +
+                    replyLine +
+                    (options.systemSuffix?.() ?? '') +
+                    standing,
                   events: {
                     onPhase: (phase) => {
                       const next =

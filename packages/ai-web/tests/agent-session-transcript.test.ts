@@ -179,6 +179,18 @@ it("each request tells the model to reply in the language of the user's latest m
   expect(system).toContain('Never think aloud in visible text')
 })
 
+it('each request names the language of the latest message when it is plain', async () => {
+  await setConfiguration(config)
+  const fetch = vi.fn<typeof globalThis.fetch>(async () => response('好的'))
+  const { agent } = session(fetch)
+  await agent.send({ text: '把标题放大一些' })
+  const body = JSON.parse(String((fetch.mock.calls[0]![1] as RequestInit).body)) as {
+    messages: { role: string; content: unknown }[]
+  }
+  const system = String(body.messages.find((message) => message.role === 'system')?.content)
+  expect(system).toContain("The user's latest message is in Chinese: reply in Chinese.")
+})
+
 it('compaction shows a summarized note, never the summary as the user message', async () => {
   await setConfiguration(config)
   const fetch = vi.fn<typeof globalThis.fetch>(async () => response('Noted.'))
