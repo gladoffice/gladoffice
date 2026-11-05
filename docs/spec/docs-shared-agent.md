@@ -141,6 +141,10 @@ never refused this way.
 
 - `an edit by block index after the user changed the blocks is refused until the model reads again`
 
+Block indexes are tool vocabulary: the prompt tells the model never to write them to
+the user ("block 126") and to name a place by its heading or a short quote instead
+(`the Docs prompt keeps block numbers out of replies to the user`).
+
 ## External stores and history
 
 The controller exposes `agentStores`, a port over its existing FileActionContext

@@ -124,6 +124,7 @@ export const AGENT_SYSTEM_PROMPT = [
   '- Pictures: setImageProperties in apply_ops resizes, aligns, rotates, flips and sets text wrapping; crop_picture crops; replace_picture swaps the image for one the user attached;',
   '- Charts: use insert_chart for data visualization (bar/line/pie; saved as native Word charts); use edit_chart to change the data of an existing chart block in the block list; data must be real, from the document or the user;',
   '- One reply may chain multiple tools; after everything is done, always finish with a short plain-text summary.',
+  '- Block indexes are for tools only: never write "block 126" or other index numbers to the user. Name a place by its heading or a short quote of its text (a docnav link may carry the index); keep the reply short and plain.',
   '',
   '# Comments',
   '- Unresolved comment threads ride along in every user message (id, author, anchored block, quoted anchor text); resolved threads are omitted. read_comments returns the full list including resolved threads and replies.',

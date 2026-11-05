@@ -30,3 +30,9 @@ it('the Docs prompt replies to a comment before editing its anchored text', () =
   expect(rule.indexOf('reply_comment')).toBeLessThan(rule.indexOf('apply the requested change'))
   expect(rule).toContain('findReplace')
 })
+
+it('the Docs prompt keeps block numbers out of replies to the user', () => {
+  expect(AGENT_SYSTEM_PROMPT).toContain(
+    'never write "block 126" or other index numbers to the user',
+  )
+})
