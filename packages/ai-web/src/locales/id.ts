@@ -5,7 +5,7 @@ export default {
   settingsSummary: 'Penyedia AI dan pengaturan kunci lokal',
   byokTitle: 'Gunakan kunci Anda sendiri',
   byokNote:
-    'GladOffice tidak memiliki server AI, akun, atau kredit. Hanya mengeklik Kirim yang menghubungi penyedia pilihan Anda dan dapat dikenai biaya API-nya.',
+    'GladOffice tidak memiliki server AI, akun, atau kredit. Hanya Kirim dan Uji koneksi yang menghubungi penyedia pilihan Anda, dan penyedia itu mungkin memungut biaya atas penggunaannya.',
   provider: 'Penyedia',
   customProvider: 'Kustom kompatibel OpenAI',
   customBaseUrl: 'URL dasar API kustom',
@@ -20,8 +20,10 @@ export default {
   askTitle: 'Tanya AI',
   storageUnavailable:
     'Penyimpanan browser tidak tersedia. Kunci masih dapat digunakan di memori jika diizinkan.',
-  savedRemembered: 'Disimpan di browser ini. Tidak ada permintaan jaringan yang dibuat.',
-  savedSession: 'Siap untuk sesi ini. Tidak ada permintaan jaringan yang dibuat.',
+  savedRemembered:
+    'Disimpan di browser ini. Tidak ada yang dikirim sampai Anda menekan Kirim atau Uji koneksi.',
+  savedSession:
+    'Siap. Kunci disimpan sampai halaman ini ditutup atau dimuat ulang. Tidak ada yang dikirim sampai Anda menekan Kirim atau Uji koneksi.',
   sessionNotStored:
     'Siap untuk sesi ini. Kunci baru tidak disimpan, tetapi kunci yang disimpan sebelumnya mungkin masih ada di penyimpanan browser dan kembali setelah dimuat ulang. Hapus data situs ini di pengaturan browser untuk menghapusnya.',
   saveFailed: 'Tidak dapat menyimpan pengaturan.',
@@ -31,18 +33,18 @@ export default {
   forgetFailed:
     'Penyimpanan browser tidak dapat dibersihkan. Hapus data situs ini di pengaturan browser.',
   help_anthropic:
-    'Permintaan langsung menyertakan header direct-browser-access yang diwajibkan Anthropic. Kunci dan teks pilihan Anda hanya dikirim ke api.anthropic.com.',
+    'Permintaan langsung menuju api.anthropic.com. Kunci Anda dan teks yang Anda kirim hanya menuju ke sana.',
   help_openai:
-    'Permintaan langsung dikirim ke api.openai.com. OpenAI menyarankan agar kunci disimpan di sisi server; memakai kunci pribadi di browser membuatnya terlihat oleh skrip dan ekstensi. Dukungan CORS dapat berbeda menurut endpoint atau akun.',
+    'Permintaan langsung menuju api.openai.com. Kunci tetap berada di browser ini, tempat skrip dan ekstensi lain di situs ini dapat membacanya, jadi gunakan kunci yang dapat Anda cabut.',
   help_gemini:
-    'Permintaan langsung dikirim ke generativelanguage.googleapis.com, dengan kunci di header, tidak pernah di URL. Google menyarankan agar kunci produksi disimpan di sisi server.',
+    'Permintaan langsung menuju generativelanguage.googleapis.com. Kunci dikirim lewat header, tidak pernah lewat alamat.',
   help_custom:
-    'Gunakan endpoint yang Anda percayai. Endpoint harus mendukung POST /chat/completions dan permintaan preflight OPTIONS yang mengizinkan origin Anda, Content-Type, dan Authorization. GladOffice tidak dapat melewati CORS. HTTP hanya diizinkan untuk localhost atau 127.0.0.1, sesuai izin jaringan lokal browser.',
+    'Untuk layanan apa pun yang bekerja seperti API chat OpenAI. Masukkan URL dasarnya, yang biasanya berakhir dengan /v1. Layanan harus menerima permintaan dari halaman web; Uji koneksi akan memberi tahu Anda jika tidak. http:// biasa hanya berfungsi untuk localhost.',
   error_provider: 'Pilih penyedia AI yang didukung.',
   error_key: 'Masukkan kunci API Anda sendiri.',
   error_model: 'Masukkan ID model dari penyedia Anda.',
   error_modelSpaces: 'ID model tidak boleh berisi spasi.',
-  error_baseUrl: 'Masukkan URL dasar API kustom secara lengkap.',
+  error_baseUrl: 'Masukkan URL dasar layanan secara lengkap, misalnya https://api.example.com/v1.',
   error_ipv6:
     'Untuk endpoint HTTP lokal, gunakan http://localhost atau http://127.0.0.1. HTTP melalui IPv6 diblokir oleh kebijakan keamanan browser.',
   error_https: 'Endpoint kustom harus menggunakan HTTPS (atau HTTP di localhost).',
@@ -68,7 +70,8 @@ export default {
     'Tidak dicentang: hanya di memori, dihapus saat GladOffice ditutup atau jendela ini dimuat ulang. Dicentang: disimpan di keychain sistem (Keychain di macOS, Credential Manager di Windows, Secret Service di Linux) sampai Anda melupakannya. Jangan pernah menggunakan kunci bersama.',
   storageUnavailableDesktop:
     'Keychain sistem tidak tersedia. Kunci masih dapat digunakan di memori.',
-  savedRememberedDesktop: 'Disimpan di keychain sistem. Tidak ada permintaan jaringan yang dibuat.',
+  savedRememberedDesktop:
+    'Disimpan di keychain sistem. Tidak ada yang dikirim sampai Anda menekan Kirim atau Uji koneksi.',
   sessionNotStoredDesktop:
     'Siap untuk sesi ini. Kunci baru tidak disimpan, tetapi kunci yang disimpan sebelumnya mungkin masih ada di keychain sistem dan kembali setelah dimulai ulang. Hapus entri GladOffice di aplikasi keychain Anda untuk menghapusnya.',
   forgetPartialDesktop:
@@ -76,7 +79,7 @@ export default {
   forgetFailedDesktop:
     'Keychain sistem tidak dapat dibersihkan. Hapus entri GladOffice di aplikasi keychain Anda.',
   help_customDesktop:
-    'Gunakan endpoint yang Anda percayai. Endpoint harus mendukung POST /chat/completions. Aplikasi desktop mengirim permintaan sendiri, sehingga CORS tidak berlaku. HTTP hanya diizinkan untuk localhost atau 127.0.0.1.',
+    'Untuk layanan apa pun yang bekerja seperti API chat OpenAI. Masukkan URL dasarnya, yang biasanya berakhir dengan /v1. http:// biasa hanya berfungsi untuk localhost.',
   instructionsNoteApp:
     'Instruksi tetap yang diikuti AI di satu editor, misalnya format angka atau aturan merek. Instruksi disimpan di GladOffice pada perangkat ini dan dikirim bersama setiap permintaan dari editor tersebut.',
   instructionsSavedApp: 'Disimpan di perangkat ini.',
@@ -86,7 +89,7 @@ export default {
   storageUnavailableMobile:
     'Penyimpanan aman di perangkat ini tidak tersedia. Kunci masih dapat digunakan di memori.',
   savedRememberedMobile:
-    'Disimpan di penyimpanan aman perangkat ini. Tidak ada permintaan jaringan yang dibuat.',
+    'Disimpan di penyimpanan aman perangkat ini. Tidak ada yang dikirim sampai Anda menekan Kirim atau Uji koneksi.',
   sessionNotStoredMobile:
     'Siap untuk sesi ini. Kunci baru tidak disimpan, tetapi kunci yang disimpan sebelumnya mungkin masih ada di perangkat ini dan kembali setelah dimulai ulang. Bersihkan penyimpanan GladOffice di pengaturan perangkat Anda untuk menghapusnya.',
   forgetPartialMobile:
@@ -94,5 +97,43 @@ export default {
   forgetFailedMobile:
     'Penyimpanan aman di perangkat ini tidak dapat dibersihkan. Bersihkan penyimpanan GladOffice di pengaturan perangkat Anda.',
   help_customMobile:
-    'Gunakan endpoint yang Anda percayai. Endpoint harus mendukung POST /chat/completions. Aplikasi mengirim permintaan sendiri, sehingga CORS tidak berlaku. HTTP hanya diizinkan untuk localhost atau 127.0.0.1.',
+    'Untuk layanan apa pun yang bekerja seperti API chat OpenAI. Masukkan URL dasarnya, yang biasanya berakhir dengan /v1. http:// biasa hanya berfungsi untuk localhost.',
+  // Presets, thinking and Test connection (docs/spec/ai.md, Settings).
+  help_deepseek:
+    'Permintaan langsung menuju api.deepseek.com. Buat kunci di platform.deepseek.com. deepseek-flash dapat membaca gambar, jadi ia bisa melihat halaman yang sudah dirender; deepseek-v4-pro hanya membaca teks.',
+  help_openrouter:
+    'Permintaan langsung menuju openrouter.ai, yang meneruskannya ke model pilihan Anda. Buat kunci di openrouter.ai; Uji koneksi menampilkan daftar ID modelnya.',
+  thinking: 'Biarkan model berpikir sebelum menjawab',
+  thinkingNote:
+    'Lebih lambat, dan tugas yang panjang bisa berhenti sebelum selesai. Biarkan nonaktif untuk sebagian besar pekerjaan.',
+  modelReadsPictures: 'membaca gambar',
+  modelTextOnly: 'hanya teks',
+  testConnection: 'Uji koneksi',
+  testing: 'Menguji koneksi…',
+  testOk: 'Terhubung. Kunci berfungsi dan model “{model}” tersedia.',
+  testPictures: 'Model ini dapat membaca gambar, jadi bisa melihat halaman yang sudah dirender.',
+  testNoPictures:
+    'Model ini tidak dapat membaca gambar, jadi tidak bisa melihat halaman yang sudah dirender.',
+  testModelMissing:
+    'Terhubung dan kunci berfungsi, tetapi penyedia ini tidak mencantumkan model “{model}”. Pilih salah satu ID modelnya.',
+  // What went wrong with a provider request (docs/spec/ai.md, Provider problems).
+  problem_key:
+    'Penyedia menolak kunci API. Periksa apakah Anda menyalin seluruh kunci dan kunci itu masih aktif.',
+  problem_rateLimit:
+    'Batas laju atau kuota penyedia tercapai. Tunggu sebentar, atau periksa paket dan saldo Anda di penyedia.',
+  problem_notFound:
+    'Tidak ada yang ditemukan di alamat ini. Periksa URL dasar: biasanya berakhir dengan /v1, tanpa /chat/completions.',
+  problem_model: 'Penyedia tidak mengenal ID model ini. Periksa ID model di Pengaturan AI.',
+  problem_tooLarge:
+    'Permintaan terlalu besar untuk model. Mulai percakapan baru, atau lampirkan lebih sedikit file atau file yang lebih kecil.',
+  problem_badRequest:
+    'Penyedia menolak permintaan. Periksa ID model di Pengaturan AI; beberapa model tidak menerima gambar atau alat.',
+  problem_server: 'Penyedia mengalami masalah di sisinya. Coba lagi sebentar lagi.',
+  problem_unreachable:
+    'Penyedia tidak dapat dihubungi. Periksa koneksi dan alamatnya. Beberapa layanan tidak menerima permintaan dari halaman web.',
+  problem_unreachableDesktop:
+    'Penyedia tidak dapat dihubungi. Periksa koneksi dan alamatnya di Pengaturan AI.',
+  problem_connectionLost: 'Koneksi ke penyedia terputus sebelum jawaban selesai. Coba lagi.',
+  problem_invalidResponse:
+    'Penyedia mengirim jawaban yang tidak dapat dibaca GladOffice. Coba lagi; jika terus terjadi, coba model lain.',
 } satisfies AiPanelStrings

@@ -2,6 +2,7 @@
 import { afterEach, expect, it, vi } from 'vitest'
 import { createAgentSession, type AgentSession } from '../src/agent-session'
 import { PROVIDER_FAILURES } from '../src/agent-transport'
+import { PROVIDER_PROBLEMS } from '../src/provider-problems'
 import { forgetConfiguration, setConfiguration } from '../src/settings'
 import { config, editor, response } from './agent-session-fixtures'
 
@@ -151,13 +152,15 @@ it.each([
     const session = createAgentSession({ surface: state.surface, sessionId: 'session', fetch })
     sessions.push(session)
     const result = await session.send({ text: 'hello' })
+    // a 404 naming the model is the finer `model` problem (docs/spec/ai.md, Provider problems)
+    const error = kind === 'endpoint' ? PROVIDER_PROBLEMS.model : PROVIDER_FAILURES[kind]
     expect(result).toMatchObject({
       accepted: true,
       outcome: 'error',
-      error: PROVIDER_FAILURES[kind],
+      error,
       errorKind: kind,
     })
-    expect(session.snapshot).toMatchObject({ error: PROVIDER_FAILURES[kind], errorKind: kind })
+    expect(session.snapshot).toMatchObject({ error, errorKind: kind })
     expect(JSON.stringify(session.snapshot)).not.toMatch(/PRIVATE_KEY|missing model|slow down/)
     // The next Send starts clean.
     fetch.mockReset().mockResolvedValue(response('Fine'))

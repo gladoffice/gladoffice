@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
-  PROVIDER_FAILURES,
   createAgentTransport,
   providerFailureKind,
+  providerFailureProblem,
 } from '../src/agent-transport'
+import { PROBLEM_KIND, PROVIDER_PROBLEMS } from '../src/provider-problems'
 import { forgetConfiguration, getAgentAccess, setConfiguration } from '../src/settings'
 const store = vi.hoisted(() => ({ get: vi.fn(), set: vi.fn() }))
 vi.mock('@gladoffice/platform', () => ({ platform: { settings: store } }))
@@ -154,18 +155,15 @@ describe('shared loop provider transport', () => {
     }
   })
   it.each([
-    [
-      'unauthorized',
-      () => new Response('{"error":"bad key PRIVATE_KEY_SENTINEL"}', { status: 401 }),
-    ],
-    ['unauthorized', () => new Response('denied', { status: 403 })],
+    ['key', () => new Response('{"error":"bad key PRIVATE_KEY_SENTINEL"}', { status: 401 })],
+    ['key', () => new Response('denied', { status: 403 })],
     ['rate-limit', () => new Response('slow down', { status: 429 })],
-    ['endpoint', () => new Response('<html>model not found</html>', { status: 404 })],
-    ['endpoint', () => new Response('not json', { status: 200 })],
-    ['network', () => Promise.reject(new TypeError('Failed to fetch PRIVATE_KEY_SENTINEL'))],
+    ['model', () => new Response('<html>model not found</html>', { status: 404 })],
+    ['invalid-response', () => new Response('not json', { status: 200 })],
+    ['unreachable', () => Promise.reject(new TypeError('Failed to fetch PRIVATE_KEY_SENTINEL'))],
   ] as const)(
     'provider failures reach the panel as their kind, never as provider text: %s',
-    async (kind, reply) => {
+    async (problem, reply) => {
       await setConfiguration(config)
       const cb = callbacks()
       createAgentTransport({
@@ -173,8 +171,9 @@ describe('shared loop provider transport', () => {
         fetch: vi.fn().mockImplementation(reply),
       }).stream(request, cb)
       await vi.waitFor(() => expect(cb.onDone).toHaveBeenCalledOnce())
-      expect(cb.onError).toHaveBeenCalledExactlyOnceWith(PROVIDER_FAILURES[kind])
-      expect(providerFailureKind(cb.onError.mock.calls[0]![0])).toBe(kind)
+      expect(cb.onError).toHaveBeenCalledExactlyOnceWith(PROVIDER_PROBLEMS[problem])
+      expect(providerFailureProblem(cb.onError.mock.calls[0]![0])).toBe(problem)
+      expect(providerFailureKind(cb.onError.mock.calls[0]![0])).toBe(PROBLEM_KIND[problem])
       expect(JSON.stringify(cb.onError.mock.calls)).not.toMatch(
         /PRIVATE_KEY|model not found|denied/,
       )

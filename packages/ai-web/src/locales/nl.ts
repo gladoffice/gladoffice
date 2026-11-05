@@ -5,7 +5,7 @@ export default {
   settingsSummary: 'AI-provider en lokale sleutelinstellingen',
   byokTitle: 'Gebruik je eigen sleutel',
   byokNote:
-    'GladOffice heeft geen AI-server, account of tegoed. Alleen een klik op Verzenden neemt contact op met de gekozen provider en kan API-kosten veroorzaken.',
+    'GladOffice heeft geen AI-server, account of tegoed. Alleen Verzenden en Verbinding testen nemen contact op met de gekozen provider, die kosten voor het gebruik kan rekenen.',
   provider: 'Provider',
   customProvider: 'Aangepast, OpenAI-compatibel',
   customBaseUrl: 'Basis-URL van aangepaste API',
@@ -20,8 +20,10 @@ export default {
   askTitle: 'AI vragen',
   storageUnavailable:
     'Browseropslag is niet beschikbaar. Sleutels kunnen nog in het geheugen worden gebruikt waar dat is toegestaan.',
-  savedRemembered: 'Opgeslagen in deze browser. Er is geen netwerkverzoek gedaan.',
-  savedSession: 'Klaar voor deze sessie. Er is geen netwerkverzoek gedaan.',
+  savedRemembered:
+    'Opgeslagen in deze browser. Er wordt niets verzonden totdat je op Verzenden of Verbinding testen drukt.',
+  savedSession:
+    'Klaar. De sleutel blijft bewaard totdat deze pagina sluit of opnieuw laadt. Er wordt niets verzonden totdat je op Verzenden of Verbinding testen drukt.',
   sessionNotStored:
     'Klaar voor deze sessie. De nieuwe sleutel is niet opgeslagen, maar een eerder opgeslagen sleutel kan in de browseropslag achterblijven en na opnieuw laden terugkomen. Wis de gegevens van deze site in de browserinstellingen om hem te verwijderen.',
   saveFailed: 'Instellingen konden niet worden opgeslagen.',
@@ -31,18 +33,18 @@ export default {
   forgetFailed:
     'De browseropslag kon niet worden gewist. Wis de gegevens van deze site in de browserinstellingen.',
   help_anthropic:
-    'Directe verzoeken bevatten de door Anthropic vereiste header direct-browser-access. Je sleutel en gekozen tekst gaan alleen naar api.anthropic.com.',
+    'Verzoeken gaan rechtstreeks naar api.anthropic.com. Je sleutel en de tekst die je verstuurt gaan alleen daarheen.',
   help_openai:
-    'Directe verzoeken gaan naar api.openai.com. OpenAI raadt aan sleutels op de server te houden; je eigen sleutel in een browser is zichtbaar voor scripts en extensies. CORS-ondersteuning kan per endpoint of account verschillen.',
+    'Verzoeken gaan rechtstreeks naar api.openai.com. De sleutel blijft in deze browser, waar andere scripts en extensies op deze site hem kunnen lezen. Gebruik daarom een sleutel die je kunt intrekken.',
   help_gemini:
-    'Directe verzoeken gaan naar generativelanguage.googleapis.com, met de sleutel in een header en nooit in de URL. Google raadt aan productiesleutels op de server te houden.',
+    'Verzoeken gaan rechtstreeks naar generativelanguage.googleapis.com. De sleutel gaat mee in een header, nooit in het adres.',
   help_custom:
-    'Gebruik een endpoint dat je vertrouwt. Het moet POST /chat/completions ondersteunen en OPTIONS-preflightverzoeken die je oorsprong, Content-Type en Authorization toestaan. GladOffice kan CORS niet omzeilen. HTTP is alleen toegestaan voor localhost of 127.0.0.1, afhankelijk van de lokale netwerkrechten van de browser.',
+    'Voor elke dienst die werkt zoals de chat-API van OpenAI. Voer de basis-URL in, die meestal eindigt op /v1. De dienst moet verzoeken van webpagina’s accepteren; Verbinding testen laat je weten als dat niet zo is. Gewoon http:// werkt alleen voor localhost.',
   error_provider: 'Kies een ondersteunde AI-provider.',
   error_key: 'Voer je eigen API-sleutel in.',
   error_model: 'Voer een model-ID van je provider in.',
   error_modelSpaces: 'Een model-ID mag geen spaties bevatten.',
-  error_baseUrl: 'Voer de volledige basis-URL van de aangepaste API in.',
+  error_baseUrl: 'Voer de volledige basis-URL van de dienst in, zoals https://api.example.com/v1.',
   error_ipv6:
     'Gebruik voor lokale HTTP-endpoints http://localhost of http://127.0.0.1. HTTP via IPv6 wordt geblokkeerd door het beveiligingsbeleid van de browser.',
   error_https: 'Aangepaste endpoints moeten HTTPS gebruiken (of HTTP op localhost).',
@@ -69,7 +71,7 @@ export default {
   storageUnavailableDesktop:
     'De sleutelhanger van het systeem is niet beschikbaar. Sleutels kunnen nog in het geheugen worden gebruikt.',
   savedRememberedDesktop:
-    'Opgeslagen in de sleutelhanger van het systeem. Er is geen netwerkverzoek gedaan.',
+    'Opgeslagen in de sleutelhanger van het systeem. Er wordt niets verzonden totdat je op Verzenden of Verbinding testen drukt.',
   sessionNotStoredDesktop:
     'Klaar voor deze sessie. De nieuwe sleutel is niet opgeslagen, maar een eerder opgeslagen sleutel kan in de sleutelhanger van het systeem achterblijven en na een herstart terugkomen. Verwijder het GladOffice-item in je sleutelhanger-app om hem te wissen.',
   forgetPartialDesktop:
@@ -77,7 +79,7 @@ export default {
   forgetFailedDesktop:
     'De sleutelhanger van het systeem kon niet worden gewist. Verwijder het GladOffice-item in je sleutelhanger-app.',
   help_customDesktop:
-    'Gebruik een endpoint dat je vertrouwt. Het moet POST /chat/completions ondersteunen. De desktop-app verstuurt verzoeken zelf, dus CORS is niet van toepassing. HTTP is alleen toegestaan voor localhost of 127.0.0.1.',
+    'Voor elke dienst die werkt zoals de chat-API van OpenAI. Voer de basis-URL in, die meestal eindigt op /v1. Gewoon http:// werkt alleen voor localhost.',
   instructionsNoteApp:
     'Vaste instructies die de AI volgt in één editor, zoals getalnotaties of merkregels. Ze worden in GladOffice op dit apparaat opgeslagen en met elk verzoek vanuit die editor meegestuurd.',
   instructionsSavedApp: 'Opgeslagen op dit apparaat.',
@@ -87,7 +89,7 @@ export default {
   storageUnavailableMobile:
     'De beveiligde opslag van dit apparaat is niet beschikbaar. Sleutels kunnen nog in het geheugen worden gebruikt.',
   savedRememberedMobile:
-    'Opgeslagen in de beveiligde opslag van dit apparaat. Er is geen netwerkverzoek gedaan.',
+    'Opgeslagen in de beveiligde opslag van dit apparaat. Er wordt niets verzonden totdat je op Verzenden of Verbinding testen drukt.',
   sessionNotStoredMobile:
     'Klaar voor deze sessie. De nieuwe sleutel is niet opgeslagen, maar een eerder opgeslagen sleutel kan op dit apparaat achterblijven en na een herstart terugkomen. Wis de opslag van GladOffice in de instellingen van je apparaat om hem te verwijderen.',
   forgetPartialMobile:
@@ -95,5 +97,44 @@ export default {
   forgetFailedMobile:
     'De beveiligde opslag van dit apparaat kon niet worden gewist. Wis de opslag van GladOffice in de instellingen van je apparaat.',
   help_customMobile:
-    'Gebruik een endpoint dat je vertrouwt. Het moet POST /chat/completions ondersteunen. De app verstuurt verzoeken zelf, dus CORS is niet van toepassing. HTTP is alleen toegestaan voor localhost of 127.0.0.1.',
+    'Voor elke dienst die werkt zoals de chat-API van OpenAI. Voer de basis-URL in, die meestal eindigt op /v1. Gewoon http:// werkt alleen voor localhost.',
+  // Presets, thinking and Test connection (docs/spec/ai.md, Settings).
+  help_deepseek:
+    'Verzoeken gaan rechtstreeks naar api.deepseek.com. Maak een sleutel aan op platform.deepseek.com. deepseek-flash kan afbeeldingen lezen en dus gerenderde pagina’s bekijken; deepseek-v4-pro leest alleen tekst.',
+  help_openrouter:
+    'Verzoeken gaan rechtstreeks naar openrouter.ai, dat ze doorgeeft aan het model dat je kiest. Maak een sleutel aan op openrouter.ai; Verbinding testen toont de model-ID’s.',
+  thinking: 'Laat het model nadenken voordat het antwoordt',
+  thinkingNote:
+    'Langzamer, en lange taken kunnen stoppen voordat ze klaar zijn. Laat dit voor het meeste werk uit.',
+  modelReadsPictures: 'leest afbeeldingen',
+  modelTextOnly: 'alleen tekst',
+  testConnection: 'Verbinding testen',
+  testing: 'Verbinding wordt getest…',
+  testOk: 'Verbonden. De sleutel werkt en het model “{model}” is beschikbaar.',
+  testPictures: 'Het kan afbeeldingen lezen en dus gerenderde pagina’s bekijken.',
+  testNoPictures: 'Het kan geen afbeeldingen lezen en dus geen gerenderde pagina’s bekijken.',
+  testModelMissing:
+    'Verbonden en de sleutel werkt, maar deze provider vermeldt het model “{model}” niet. Kies een van de model-ID’s van de provider.',
+  // What went wrong with a provider request (docs/spec/ai.md, Provider problems).
+  problem_key:
+    'De provider heeft de API-sleutel geweigerd. Controleer of je de hele sleutel hebt gekopieerd en of hij nog actief is.',
+  problem_rateLimit:
+    'De limiet of het quotum van de provider is bereikt. Wacht even, of controleer je abonnement en saldo bij de provider.',
+  problem_notFound:
+    'Op dit adres is niets gevonden. Controleer de basis-URL: die eindigt meestal op /v1, zonder /chat/completions.',
+  problem_model:
+    'De provider kent deze model-ID niet. Controleer de model-ID in de AI-instellingen.',
+  problem_tooLarge:
+    'Het verzoek was te groot voor het model. Begin een nieuw gesprek, of voeg minder of kleinere bestanden toe.',
+  problem_badRequest:
+    'De provider heeft het verzoek geweigerd. Controleer de model-ID in de AI-instellingen; sommige modellen accepteren geen afbeeldingen of tools.',
+  problem_server: 'De provider had een probleem aan zijn kant. Probeer het zo meteen opnieuw.',
+  problem_unreachable:
+    'De provider was niet bereikbaar. Controleer je verbinding en het adres. Sommige diensten accepteren geen verzoeken van webpagina’s.',
+  problem_unreachableDesktop:
+    'De provider was niet bereikbaar. Controleer je verbinding en het adres in de AI-instellingen.',
+  problem_connectionLost:
+    'De verbinding met de provider is verbroken voordat het antwoord klaar was. Probeer het opnieuw.',
+  problem_invalidResponse:
+    'De provider stuurde een antwoord dat GladOffice niet kon lezen. Probeer het opnieuw; als het blijft gebeuren, probeer dan een ander model.',
 } satisfies AiPanelStrings

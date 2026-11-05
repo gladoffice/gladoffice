@@ -1,0 +1,119 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * Test connection (docs/spec/ai.md, Settings): one cheap request, only on the user's
+ * click, that says whether the key, the address and the model work.
+ */
+import { complete, ProviderError } from './client'
+import { classifyStatus, readErrorBody, type ProviderProblem } from './provider-problems'
+import { object, array, string } from './provider-stream'
+import { providerFetch, validateConfiguration } from './settings'
+import type { AiConfiguration } from './types'
+
+export type ConnectionTest =
+  | {
+      ok: true
+      /** The provider lists the model (always true where only that model was asked for). */
+      listed: boolean
+      /** Whether the model takes pictures, when the provider says. */
+      pictures?: boolean
+      /** The model ids the provider lists (custom endpoints). */
+      models?: string[]
+    }
+  | { ok: false; problem: ProviderProblem }
+
+/** Whether a model entry says it takes pictures; undefined when it does not say. */
+function picturesOf(entry: Record<string, unknown>): boolean | undefined {
+  const modalities = array(entry.input_modalities ?? object(entry.architecture).input_modalities)
+  return modalities.length ? modalities.includes('image') : undefined
+}
+
+async function get(url: string, headers: Record<string, string>, signal?: AbortSignal) {
+  try {
+    return await providerFetch()(url, {
+      headers,
+      credentials: 'omit',
+      redirect: 'error',
+      cache: 'no-store',
+      referrerPolicy: 'no-referrer',
+      mode: 'cors',
+      ...(signal ? { signal } : {}),
+    })
+  } catch {
+    return null
+  }
+}
+
+/** Throws `AiConfigurationError` for invalid settings, before any request. */
+export async function testConnection(
+  input: AiConfiguration,
+  signal?: AbortSignal,
+): Promise<ConnectionTest> {
+  const config = validateConfiguration(input)
+  const model = encodeURIComponent(config.model.replace(/^models\//, ''))
+  const [url, headers]: [string, Record<string, string>] =
+    config.provider === 'anthropic'
+      ? [
+          `https://api.anthropic.com/v1/models/${model}`,
+          {
+            'x-api-key': config.apiKey,
+            'anthropic-version': '2023-06-01',
+            'anthropic-dangerous-direct-browser-access': 'true',
+          },
+        ]
+      : config.provider === 'gemini'
+        ? [
+            `https://generativelanguage.googleapis.com/v1beta/models/${model}`,
+            { 'x-goog-api-key': config.apiKey },
+          ]
+        : config.provider === 'openai'
+          ? [
+              `https://api.openai.com/v1/models/${model}`,
+              { authorization: `Bearer ${config.apiKey}` },
+            ]
+          : [`${config.baseUrl}/models`, { authorization: `Bearer ${config.apiKey}` }]
+  const response = await get(url, headers, signal)
+  if (!response) return { ok: false, problem: 'unreachable' }
+  if (!response.ok) {
+    const problem = classifyStatus(
+      response.status,
+      await readErrorBody(response),
+      config.provider !== 'custom',
+    )
+    // a custom endpoint without a model list: one tiny completion instead
+    if (problem === 'not-found' && config.provider === 'custom')
+      return completionTest(config, signal)
+    return { ok: false, problem }
+  }
+  if (config.provider !== 'custom') return { ok: true, listed: true }
+  let entries: Record<string, unknown>[]
+  try {
+    entries = array(object(await response.json()).data).map(object)
+  } catch {
+    return { ok: true, listed: false }
+  }
+  const models = entries.map((entry) => string(entry.id)).filter(Boolean)
+  const entry = entries.find((e) => e.id === config.model)
+  const pictures = entry && picturesOf(entry)
+  return {
+    ok: true,
+    listed: !!entry,
+    ...(pictures === undefined ? {} : { pictures }),
+    models,
+  }
+}
+
+async function completionTest(
+  config: AiConfiguration,
+  signal?: AbortSignal,
+): Promise<ConnectionTest> {
+  try {
+    await complete(
+      config,
+      { system: 'Answer with one word.', messages: [{ role: 'user', text: 'Hi' }], maxTokens: 16 },
+      signal ? { signal } : {},
+    )
+    return { ok: true, listed: true }
+  } catch (error) {
+    return { ok: false, problem: error instanceof ProviderError ? error.problem : 'unreachable' }
+  }
+}

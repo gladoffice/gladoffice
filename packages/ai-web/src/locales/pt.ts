@@ -5,7 +5,7 @@ export default {
   settingsSummary: 'Provedor de IA e configurações da chave local',
   byokTitle: 'Use sua própria chave',
   byokNote:
-    'O GladOffice não tem servidor de IA, conta nem créditos. Só ao clicar em Enviar o provedor escolhido é contatado, o que pode gerar cobranças de API.',
+    'O GladOffice não tem servidor de IA, conta nem créditos. Só Enviar e Testar conexão contatam o provedor escolhido, que pode cobrar pelo uso.',
   provider: 'Provedor',
   customProvider: 'Personalizado compatível com OpenAI',
   customBaseUrl: 'URL base da API personalizada',
@@ -20,8 +20,10 @@ export default {
   askTitle: 'Perguntar à IA',
   storageUnavailable:
     'O armazenamento do navegador não está disponível. As chaves ainda podem ser usadas na memória quando permitido.',
-  savedRemembered: 'Salvo neste navegador. Nenhuma solicitação de rede foi feita.',
-  savedSession: 'Pronto para esta sessão. Nenhuma solicitação de rede foi feita.',
+  savedRemembered:
+    'Salvo neste navegador. Nada é enviado até você pressionar Enviar ou Testar conexão.',
+  savedSession:
+    'Pronto. A chave é mantida até esta página ser fechada ou recarregada. Nada é enviado até você pressionar Enviar ou Testar conexão.',
   sessionNotStored:
     'Pronto para esta sessão. A nova chave não foi armazenada, mas uma chave salva antes pode continuar no armazenamento do navegador e voltar após recarregar. Limpe os dados deste site nas configurações do navegador para removê-la.',
   saveFailed: 'Não foi possível salvar as configurações.',
@@ -31,18 +33,18 @@ export default {
   forgetFailed:
     'Não foi possível limpar o armazenamento do navegador. Limpe os dados deste site nas configurações do navegador.',
   help_anthropic:
-    'As solicitações diretas incluem o cabeçalho direct-browser-access exigido pela Anthropic. Sua chave e o texto escolhido vão apenas para api.anthropic.com.',
+    'As solicitações vão direto para api.anthropic.com. Sua chave e o texto que você envia vão só para lá.',
   help_openai:
-    'As solicitações diretas vão para api.openai.com. A OpenAI recomenda manter as chaves no servidor; usar sua própria chave em um navegador a expõe a scripts e extensões. O suporte a CORS pode variar conforme o endpoint ou a conta.',
+    'As solicitações vão direto para api.openai.com. A chave fica neste navegador, onde outros scripts e extensões deste site poderiam lê-la, então use uma chave que você possa revogar.',
   help_gemini:
-    'As solicitações diretas vão para generativelanguage.googleapis.com, com a chave em um cabeçalho, nunca na URL. O Google recomenda manter as chaves de produção no servidor.',
+    'As solicitações vão direto para generativelanguage.googleapis.com. A chave viaja em um cabeçalho, nunca no endereço.',
   help_custom:
-    'Use um endpoint confiável. Ele precisa aceitar POST /chat/completions e solicitações prévias OPTIONS que permitam sua origem, Content-Type e Authorization. O GladOffice não consegue contornar o CORS. HTTP só é permitido para localhost ou 127.0.0.1, sujeito às permissões de rede local do navegador.',
+    'Para qualquer serviço que funcione como a API de chat da OpenAI. Digite a URL base dele, que normalmente termina em /v1. O serviço precisa aceitar solicitações de páginas da web; Testar conexão avisa se ele não aceitar. O http:// simples só funciona com localhost.',
   error_provider: 'Escolha um provedor de IA compatível.',
   error_key: 'Digite sua própria chave de API.',
   error_model: 'Digite um ID de modelo do seu provedor.',
   error_modelSpaces: 'Um ID de modelo não pode conter espaços.',
-  error_baseUrl: 'Digite a URL base completa da API personalizada.',
+  error_baseUrl: 'Digite a URL base completa do serviço, como https://api.example.com/v1.',
   error_ipv6:
     'Para endpoints HTTP locais, use http://localhost ou http://127.0.0.1. HTTP via IPv6 é bloqueado pela política de segurança do navegador.',
   error_https: 'Endpoints personalizados devem usar HTTPS (ou HTTP em localhost).',
@@ -69,7 +71,8 @@ export default {
     'Desmarcado: apenas na memória, apagada ao fechar o GladOffice ou recarregar esta janela. Marcado: armazenada no chaveiro do sistema (Keychain no macOS, Gerenciador de Credenciais no Windows, Secret Service no Linux) até você esquecê-la. Nunca use uma chave compartilhada.',
   storageUnavailableDesktop:
     'O chaveiro do sistema não está disponível. As chaves ainda podem ser usadas na memória.',
-  savedRememberedDesktop: 'Salvo no chaveiro do sistema. Nenhuma solicitação de rede foi feita.',
+  savedRememberedDesktop:
+    'Salvo no chaveiro do sistema. Nada é enviado até você pressionar Enviar ou Testar conexão.',
   sessionNotStoredDesktop:
     'Pronto para esta sessão. A nova chave não foi armazenada, mas uma chave salva antes pode continuar no chaveiro do sistema e voltar após reiniciar. Remova a entrada do GladOffice no app de chaveiro para excluí-la.',
   forgetPartialDesktop:
@@ -77,7 +80,7 @@ export default {
   forgetFailedDesktop:
     'Não foi possível limpar o chaveiro do sistema. Remova a entrada do GladOffice no app de chaveiro.',
   help_customDesktop:
-    'Use um endpoint confiável. Ele precisa aceitar POST /chat/completions. O app para desktop envia as solicitações por conta própria, então o CORS não se aplica. HTTP só é permitido para localhost ou 127.0.0.1.',
+    'Para qualquer serviço que funcione como a API de chat da OpenAI. Digite a URL base dele, que normalmente termina em /v1. O http:// simples só funciona com localhost.',
   instructionsNoteApp:
     'Instruções permanentes que a IA segue em um editor, como formatos de número ou regras de marca. Elas ficam salvas no GladOffice neste dispositivo e são enviadas a cada solicitação desse editor.',
   instructionsSavedApp: 'Salvo neste dispositivo.',
@@ -87,7 +90,7 @@ export default {
   storageUnavailableMobile:
     'O armazenamento seguro deste dispositivo não está disponível. As chaves ainda podem ser usadas na memória.',
   savedRememberedMobile:
-    'Salvo no armazenamento seguro deste dispositivo. Nenhuma solicitação de rede foi feita.',
+    'Salvo no armazenamento seguro deste dispositivo. Nada é enviado até você pressionar Enviar ou Testar conexão.',
   sessionNotStoredMobile:
     'Pronto para esta sessão. A nova chave não foi armazenada, mas uma chave salva antes pode continuar neste dispositivo e voltar após reiniciar. Limpe o armazenamento do GladOffice nas configurações do dispositivo para excluí-la.',
   forgetPartialMobile:
@@ -95,5 +98,44 @@ export default {
   forgetFailedMobile:
     'Não foi possível limpar o armazenamento seguro deste dispositivo. Limpe o armazenamento do GladOffice nas configurações do dispositivo.',
   help_customMobile:
-    'Use um endpoint confiável. Ele precisa aceitar POST /chat/completions. O app envia as solicitações por conta própria, então o CORS não se aplica. HTTP só é permitido para localhost ou 127.0.0.1.',
+    'Para qualquer serviço que funcione como a API de chat da OpenAI. Digite a URL base dele, que normalmente termina em /v1. O http:// simples só funciona com localhost.',
+  // Presets, thinking and Test connection (docs/spec/ai.md, Settings).
+  help_deepseek:
+    'As solicitações vão direto para api.deepseek.com. Crie uma chave em platform.deepseek.com. O deepseek-flash lê imagens, então consegue olhar páginas renderizadas; o deepseek-v4-pro lê apenas texto.',
+  help_openrouter:
+    'As solicitações vão direto para openrouter.ai, que as repassa ao modelo que você escolher. Crie uma chave em openrouter.ai; Testar conexão lista os IDs de modelo dele.',
+  thinking: 'Deixar o modelo pensar antes de responder',
+  thinkingNote:
+    'Fica mais lento, e tarefas longas podem parar antes de terminar. Deixe desativado na maior parte do trabalho.',
+  modelReadsPictures: 'lê imagens',
+  modelTextOnly: 'somente texto',
+  testConnection: 'Testar conexão',
+  testing: 'Testando a conexão…',
+  testOk: 'Conectado. A chave funciona e o modelo “{model}” está disponível.',
+  testPictures: 'Ele lê imagens, então consegue olhar páginas renderizadas.',
+  testNoPictures: 'Ele não lê imagens, então não consegue olhar páginas renderizadas.',
+  testModelMissing:
+    'Conectado e a chave funciona, mas este provedor não lista o modelo “{model}”. Escolha um dos IDs de modelo dele.',
+  // What went wrong with a provider request (docs/spec/ai.md, Provider problems).
+  problem_key:
+    'O provedor rejeitou a chave de API. Confira se você copiou a chave inteira e se ela ainda está ativa.',
+  problem_rateLimit:
+    'O limite de requisições ou a cota do provedor foi atingido. Aguarde um momento ou confira seu plano e seu saldo no provedor.',
+  problem_notFound:
+    'Nada foi encontrado neste endereço. Confira a URL base: ela normalmente termina em /v1, sem /chat/completions.',
+  problem_model:
+    'O provedor não conhece este ID de modelo. Confira o ID do modelo nas configurações de IA.',
+  problem_tooLarge:
+    'A solicitação era grande demais para o modelo. Inicie uma nova conversa ou anexe menos arquivos ou arquivos menores.',
+  problem_badRequest:
+    'O provedor recusou a solicitação. Confira o ID do modelo nas configurações de IA; alguns modelos não aceitam imagens nem ferramentas.',
+  problem_server: 'O provedor teve um problema do lado dele. Tente novamente em instantes.',
+  problem_unreachable:
+    'Não foi possível acessar o provedor. Confira sua conexão e o endereço. Alguns serviços não aceitam solicitações de páginas da web.',
+  problem_unreachableDesktop:
+    'Não foi possível acessar o provedor. Confira sua conexão e o endereço nas configurações de IA.',
+  problem_connectionLost:
+    'A conexão com o provedor foi perdida antes de a resposta terminar. Tente novamente.',
+  problem_invalidResponse:
+    'O provedor enviou uma resposta que o GladOffice não conseguiu ler. Tente novamente; se continuar acontecendo, tente outro modelo.',
 } satisfies AiPanelStrings

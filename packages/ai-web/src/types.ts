@@ -6,6 +6,8 @@ export interface AiConfiguration {
   model: string
   /** Only custom endpoints accept a base URL, ending at the API version, e.g. /v1. */
   baseUrl?: string
+  /** DeepSeek endpoints only: let the model think first (docs/spec/ai.md, Thinking). */
+  thinking?: boolean
   remember: boolean
 }
 export interface ToolDefinition {
@@ -62,5 +64,7 @@ export interface Completion {
   toolCalls: ToolCall[]
   stopReason: string
   usage?: CompletionUsage
+  /** The turn's reasoning text, where the endpoint wants it echoed back (DeepSeek). */
+  reasoning?: string
 }
 export const PROVIDERS: readonly Provider[] = ['anthropic', 'openai', 'gemini', 'custom']
