@@ -5,6 +5,8 @@ import { documentStore } from '@/app/stores/documentStore';
 import { annotationStore } from '@/app/stores/annotationStore';
 import { createPdfAgentSurface } from '@/app/ai/agent-surface';
 import { makeFixture } from '../engine/helpers/fixtures';
+import { PdfDocument } from '@/engine/pdfium/document';
+import { createField, FIELD } from '@/engine/pdfium/forms';
 import type { AgentHostPort } from '@gladoffice/platform';
 import {
   installPdfAgentEntry,
@@ -16,9 +18,7 @@ let surface: ReturnType<typeof createPdfAgentSurface>;
 let entry: ReturnType<typeof installPdfAgentEntry>;
 const requestAgent = vi.fn();
 beforeEach(async () => {
-  await documentStore
-    .getState()
-    .openBytes({ name: 'entry.pdf', bytes: await makeFixture('text') });
+  await documentStore.getState().openBytes({ name: 'entry.pdf', bytes: await makeFixture('text') });
   surface = createPdfAgentSurface();
   entry = installPdfAgentEntry({
     surface,
@@ -84,9 +84,7 @@ it('PDF entry rejects source, revision, permission and provider changes after ca
   select();
   const swapped = getPdfAgentEntry().prepare();
   if (!swapped.ok) throw new Error('Missing captured action');
-  await documentStore
-    .getState()
-    .openBytes({ name: 'other.pdf', bytes: await makeFixture('text') });
+  await documentStore.getState().openBytes({ name: 'other.pdf', bytes: await makeFixture('text') });
   expect(
     getPdfAgentEntry().request(swapped.value, { intent: 'send-preset', presetId: 'pdf.summarize' })
       .ok,
@@ -161,4 +159,28 @@ it('PDF entry rejects a superseded selection instead of sending an older prepare
     code: 'stale',
   });
   expect(requestAgent).not.toHaveBeenCalled();
+});
+
+it('PDF Fill form is offered only when the PDF has a form', async () => {
+  entry.setAvailable(true);
+  expect(getPdfAgentEntry().canFillForms).toBe(false);
+  const prepared = getPdfAgentEntry().prepare();
+  if (!prepared.ok) throw new Error(prepared.message);
+  expect(
+    getPdfAgentEntry().request(prepared.value, {
+      intent: 'send-preset',
+      presetId: 'pdf.fill-form',
+    }),
+  ).toMatchObject({ ok: false, code: 'forbidden' });
+  const doc = await PdfDocument.open(await makeFixture('text'));
+  createField(doc, 0, {
+    type: FIELD.TEXTFIELD,
+    name: 'Email',
+    value: '',
+    rect: { left: 300, bottom: 500, right: 450, top: 524 },
+  });
+  const bytes = doc.save();
+  doc.dispose();
+  await documentStore.getState().openBytes({ name: 'form.pdf', bytes });
+  expect(getPdfAgentEntry().canFillForms).toBe(true);
 });

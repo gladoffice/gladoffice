@@ -65,6 +65,11 @@ export function pdfPermissions(): PdfAgentPermissions {
 }
 
 export async function readPdfPages(indices: number[], assertCurrent: () => void): Promise<string> {
+  return JSON.stringify(await readPdfPageTexts(indices, assertCurrent));
+}
+
+/** The text of `indices` (zero-based), bounded to 24,000 characters in all. */
+export async function readPdfPageTexts(indices: number[], assertCurrent: () => void) {
   assertCurrent();
   const bytes = await currentDocumentBytes();
   assertCurrent();
@@ -77,7 +82,7 @@ export async function readPdfPages(indices: number[], assertCurrent: () => void)
     remaining -= text.length;
     return { page: index + 1, text, truncated: fullText.length > text.length || remaining === 0 };
   });
-  return JSON.stringify({ pages, limit: 24000 });
+  return { pages, limit: 24000 };
 }
 
 /** One source page edit through the user's own page commands. */

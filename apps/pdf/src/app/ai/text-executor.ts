@@ -28,7 +28,7 @@ export const PDF_TEXT_TOOLS: readonly AgentToolDef[] = [
   {
     name: 'pdf_replace_selection',
     description:
-      'Replace only the exact user-captured text selection. Text outside that scope is retained; ambiguous or cross-run selections are rejected.',
+      'Replace only the exact user-captured text selection. Text outside that scope is retained; ambiguous selections are rejected. A selection of several lines is replaced line by line: give the replacement as the same number of lines separated by \\n, each line replacing its own line and keeping its closing punctuation.',
     inputSchema: {
       type: 'object',
       properties: { replacement: { type: 'string', maxLength: 4096 } },
@@ -42,14 +42,27 @@ export const PDF_REDACTION_TOOLS: readonly AgentToolDef[] = [
   {
     name: 'pdf_redact_text',
     description:
-      'Permanently remove one unique occurrence of exact text on a one-based page from the working PDF. Refuses other pending redactions and signed documents. Never saves or exports.',
+      'Permanently remove one unique occurrence of exact text on a one-based page from the working PDF: page and find, or targets (a list of them) to redact several in one step with one confirmation. Refuses other pending redactions and signed documents. Never saves or exports.',
     inputSchema: {
       type: 'object',
       properties: {
         page: { type: 'integer', minimum: 1 },
         find: { type: 'string', minLength: 1, maxLength: 4096 },
+        targets: {
+          type: 'array',
+          minItems: 1,
+          maxItems: 50,
+          items: {
+            type: 'object',
+            properties: {
+              page: { type: 'integer', minimum: 1 },
+              find: { type: 'string', minLength: 1, maxLength: 4096 },
+            },
+            required: ['page', 'find'],
+            additionalProperties: false,
+          },
+        },
       },
-      required: ['page', 'find'],
       additionalProperties: false,
     },
   },
@@ -96,14 +109,46 @@ export function preparePdfTextOperation(
   return { index: (page as number) - 1, find, replacement: input.replacement };
 }
 
+/** One redaction, or a batch of `targets` redacted as one history entry. */
 export function preparePdfRedaction(
   input: Record<string, unknown>,
   count: number,
   selection?: { text: string; pages: number[] } | null,
-): PdfTextOperation {
-  if (Object.keys(input).sort().join(',') !== (selection ? '' : 'find,page'))
+): PdfTextOperation[] {
+  const keys = Object.keys(input).sort().join(',');
+  if (!selection && keys === 'targets' && Array.isArray(input.targets)) {
+    if (!input.targets.length || input.targets.length > 50)
+      throw new PdfAgentFailure('invalid', 'Supply 1 to 50 redaction targets');
+    return (input.targets as unknown[])
+      .map((target) =>
+        preparePdfRedaction(
+          target && typeof target === 'object' ? (target as Record<string, unknown>) : {},
+          count,
+        ),
+      )
+      .flat();
+  }
+  if (keys !== (selection ? '' : 'find,page'))
     throw new PdfAgentFailure('invalid', 'Supply the exact redaction arguments');
-  return preparePdfTextOperation({ ...input, replacement: '' }, count, selection);
+  return [preparePdfTextOperation({ ...input, replacement: '' }, count, selection)];
+}
+
+/**
+ * The find/replacement pairs of an operation: one pair, or one per line when the text
+ * spans line breaks (each line lives in its own text run or line of a run).
+ */
+function linePairs(operation: PdfTextOperation): [string, string][] {
+  const finds = operation.find.split(/\r?\n/);
+  if (finds.length === 1) return [[operation.find, operation.replacement]];
+  const replacements = operation.replacement.split(/\r?\n/);
+  if (replacements.length !== finds.length)
+    throw new PdfAgentFailure(
+      'invalid',
+      `The text spans ${finds.length} lines; give the replacement as exactly ${finds.length} lines separated by line breaks, each replacing its own line, with each line's closing punctuation kept at its end.`,
+    );
+  return finds
+    .map((find, line): [string, string] => [find.trim(), replacements[line]!.trim()])
+    .filter(([find, replacement]) => find || replacement);
 }
 
 /** Replace the text in an isolated editing session with the editor's own command. */
@@ -113,30 +158,36 @@ async function replaceText(
   password: string | undefined,
   assertCurrent: () => void,
 ): Promise<Uint8Array> {
+  const pairs = linePairs(operation);
   await ensureFontsForText(operation.replacement);
   assertCurrent();
   const session = await openForEditing(bytes, password);
   try {
     assertCurrent();
-    const page = readPage(session.store, operation.index);
-    const matches = page.runs.filter((run) => !run.locked && run.text.includes(operation.find));
-    const run = matches[0];
-    if (
-      matches.length !== 1 ||
-      !run ||
-      run.text.indexOf(operation.find) !== run.text.lastIndexOf(operation.find)
-    )
-      throw new PdfAgentFailure(
-        'unsupported',
-        'The text target is missing, ambiguous or spans multiple runs',
+    let changed = false;
+    for (const [find, replacement] of pairs) {
+      if (!find) throw new PdfAgentFailure('invalid', 'Every replaced line needs text to replace');
+      const page = readPage(session.store, operation.index);
+      const matches = page.runs.filter((run) => !run.locked && run.text.includes(find));
+      const run = matches[0];
+      if (matches.length !== 1 || !run || run.text.indexOf(find) !== run.text.lastIndexOf(find))
+        throw new PdfAgentFailure(
+          'unsupported',
+          'The text target is missing, ambiguous or spans multiple runs',
+        );
+      const nextText = run.text.replace(find, replacement);
+      if (nextText === run.text) continue;
+      session.store.dispatch(
+        new EditTextCommand({ pageIndex: operation.index, runId: run.id, nextText }),
       );
-    const nextText = run.text.replace(operation.find, operation.replacement);
-    if (nextText === run.text) return bytes;
-    session.store.dispatch(
-      new EditTextCommand({ pageIndex: operation.index, runId: run.id, nextText }),
-    );
-    if (session.doc.page(operation.index).findRun(run.id)?.text !== nextText)
-      throw new PdfAgentFailure('unsupported', 'The text editor could not apply this replacement');
+      if (session.doc.page(operation.index).findRun(run.id)?.text !== nextText)
+        throw new PdfAgentFailure(
+          'unsupported',
+          'The text editor could not apply this replacement',
+        );
+      changed = true;
+    }
+    if (!changed) return bytes;
     const output = await serialize(session.doc);
     assertCurrent();
     return output;
@@ -158,8 +209,9 @@ export function executePdfTextOperation(
   );
 }
 
+/** Redacts the operations in order, all in one history entry. */
 export function executePdfRedaction(
-  operation: PdfTextOperation,
+  operations: PdfTextOperation[],
   guard: DocumentOpGuard & { assertCurrent(): void },
 ): Promise<boolean> {
   const { password } = documentStore.getState();
@@ -167,8 +219,11 @@ export function executePdfRedaction(
     'redactApply',
     async (bytes) => {
       try {
-        const output = await redactExactText(bytes, operation.index, operation.find, password);
-        guard.assertCurrent();
+        let output = bytes;
+        for (const operation of operations) {
+          output = await redactExactText(output, operation.index, operation.find, password);
+          guard.assertCurrent();
+        }
         return output;
       } catch (error) {
         // The engine's refusals are application-written messages.

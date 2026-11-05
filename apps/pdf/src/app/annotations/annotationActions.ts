@@ -110,7 +110,7 @@ export const annotationActions = {
     select = true,
     guard: DocumentOpGuard = {},
   ): Promise<boolean> {
-    const author = annotationStore.getState().author;
+    const author = authorFor(guard);
     let name = '';
     const ok = await runDocumentOp(
       'annotate',
@@ -136,7 +136,7 @@ export const annotationActions = {
     items: { pageIndex: number; spec: AnnotationSpec }[],
     guard: DocumentOpGuard = {},
   ): Promise<boolean> {
-    const author = annotationStore.getState().author;
+    const author = authorFor(guard);
     return runDocumentOp(
       'annotate',
       (doc) => {
@@ -176,7 +176,7 @@ export const annotationActions = {
     contents: string,
     guard: DocumentOpGuard = {},
   ): Promise<boolean> {
-    const author = annotationStore.getState().author;
+    const author = authorFor(guard);
     return runDocumentOp(
       'annotate',
       (doc) => {
@@ -186,6 +186,11 @@ export const annotationActions = {
     );
   },
 };
+
+/** The user's annotation author; an AI run's edits say "AI" when none is set. */
+function authorFor(guard: DocumentOpGuard): string {
+  return annotationStore.getState().author || (guard.run ? 'AI' : '');
+}
 
 /** Re-find the selected annotation after a document swap (indices may shift). */
 function reconcileSelection(): void {
