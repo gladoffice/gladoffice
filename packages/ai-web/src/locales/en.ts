@@ -107,6 +107,9 @@ export const en = {
     'Requests go straight to openrouter.ai, which passes them on to the model you choose. Create a key at openrouter.ai; Test connection lists its model IDs.',
   thinking: 'Let the model think before it answers',
   thinkingNote: 'Slower, and long tasks may stop before they finish. Leave it off for most work.',
+  pictures: 'This model can read pictures',
+  picturesNote:
+    'Tick it if the model takes pictures (rendered pages, attached pictures, annotations). Test connection ticks it when the provider says.',
   modelReadsPictures: 'reads pictures',
   modelTextOnly: 'text only',
   testConnection: 'Test connection',

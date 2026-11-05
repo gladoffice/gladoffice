@@ -97,6 +97,9 @@ export default {
     '请求会直接发送到openrouter.ai，由它转交给你选择的模型。请在openrouter.ai创建密钥；“测试连接”会列出它的模型ID。',
   thinking: '让模型先思考再回答',
   thinkingNote: '速度更慢，较长的任务可能在完成前就停止。大多数工作请保持关闭。',
+  pictures: '此模型能读取图片',
+  picturesNote:
+    '如果模型支持图片（渲染后的页面、附加的图片、标注），请勾选。服务商声明支持时，“测试连接”会自动勾选。',
   modelReadsPictures: '可读取图片',
   modelTextOnly: '仅文字',
   testConnection: '测试连接',

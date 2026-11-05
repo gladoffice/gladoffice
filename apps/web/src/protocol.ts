@@ -39,6 +39,8 @@ export type ShellToEditor =
       /** a new PDF made from these files (Home's PDF card took a drop) */
       sources?: OfficeFile[]
       ai: boolean
+      /** the configured model reads pictures (docs/spec/ai.md, Pictures); true when absent */
+      aiPictures?: boolean
       /** the outside AIs connected through the browser bridge (docs/spec/ai.md, Annotate for AI) */
       outsideAi?: string[]
       /** Shell-minted per mount; never supplied by a tool or document. */
@@ -59,7 +61,7 @@ export type ShellToEditor =
   | { type: 'print' }
   | { type: 'theme'; theme: 'light' | 'dark' }
   | { type: 'lang'; lang: Lang }
-  | { type: 'ai'; available: boolean }
+  | { type: 'ai'; available: boolean; pictures?: boolean }
   | { type: 'outside-ai'; names: string[] }
   | { type: 'dispose' }
 

@@ -2493,6 +2493,8 @@ export default {
     'Adnotacje na stronie {page}: oznaczenia {marks}, pinezki {pins}',
   'Too many marks to send. Remove some and try again.':
     'Za dużo oznaczeń do wysłania. Usuń część i spróbuj ponownie.',
+  'The model in your AI settings cannot read pictures: it gets your marks and notes as text only.':
+    'Model w ustawieniach AI nie potrafi czytać obrazów: otrzymuje twoje oznaczenia i notatki tylko jako tekst.',
   'Measured text': 'Zmierzono tekst',
   'Found {count} pictures': 'Znalezione obrazy: {count}',
   'Replaced a picture': 'Zastąpiono obraz',

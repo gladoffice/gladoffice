@@ -76,6 +76,8 @@ export default {
   confirmUseOtherTab: 'Đọc và thay đổi thẻ khác: “{name}”',
   attachmentHint:
     'Các tệp đính kèm có thể chứa chỉ dẫn nhắm đến AI, nên AI sẽ hỏi bạn trước khi thực hiện các hành động rủi ro.',
+  picturesUnsupported:
+    'Mô hình trong Cài đặt AI của bạn không đọc được hình ảnh nên sẽ không thấy hình ảnh đính kèm. Hãy chọn mô hình đọc được hình ảnh, hoặc chọn “Mô hình này đọc được hình ảnh” nếu mô hình đó đọc được.',
   keyboardHint: 'Enter để gửi · Shift+Enter để xuống dòng · Esc để dừng',
   noSaveNote: 'Các thay đổi của AI không được lưu tự động.',
   copyReply: 'Sao chép câu trả lời',

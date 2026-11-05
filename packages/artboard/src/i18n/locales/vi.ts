@@ -2457,6 +2457,8 @@ export default {
     'Chú thích trên trang {page}: {marks} dấu, {pins} ghim',
   'Too many marks to send. Remove some and try again.':
     'Có quá nhiều dấu để gửi. Hãy xóa bớt rồi thử lại.',
+  'The model in your AI settings cannot read pictures: it gets your marks and notes as text only.':
+    'Mô hình trong Cài đặt AI của bạn không đọc được hình ảnh: nó chỉ nhận các dấu và ghi chú của bạn dưới dạng văn bản.',
   'Measured text': 'Đã đo văn bản',
   'Found {count} pictures': 'Đã tìm thấy {count} ảnh',
   'Replaced a picture': 'Đã thay một ảnh',

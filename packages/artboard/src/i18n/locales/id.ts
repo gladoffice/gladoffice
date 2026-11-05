@@ -2489,6 +2489,8 @@ export default {
     'Anotasi di halaman {page}: {marks} tanda, {pins} pin',
   'Too many marks to send. Remove some and try again.':
     'Terlalu banyak tanda untuk dikirim. Hapus sebagian lalu coba lagi.',
+  'The model in your AI settings cannot read pictures: it gets your marks and notes as text only.':
+    'Model di Pengaturan AI Anda tidak dapat membaca gambar: tanda dan catatan Anda hanya diterima sebagai teks.',
   'Measured text': 'Teks telah diukur',
   'Found {count} pictures': 'Menemukan {count} gambar',
   'Replaced a picture': 'Satu gambar telah diganti',

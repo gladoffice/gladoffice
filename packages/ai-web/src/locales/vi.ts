@@ -107,6 +107,9 @@ export default {
   thinking: 'Để mô hình suy nghĩ trước khi trả lời',
   thinkingNote:
     'Chậm hơn, và các tác vụ dài có thể dừng trước khi hoàn tất. Với phần lớn công việc, hãy để tắt.',
+  pictures: 'Mô hình này đọc được hình ảnh',
+  picturesNote:
+    'Hãy chọn nếu mô hình nhận được hình ảnh (trang đã hiển thị, hình ảnh đính kèm, chú thích). Kiểm tra kết nối sẽ tự chọn khi nhà cung cấp cho biết.',
   modelReadsPictures: 'đọc được hình ảnh',
   modelTextOnly: 'chỉ văn bản',
   testConnection: 'Kiểm tra kết nối',

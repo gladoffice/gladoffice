@@ -2481,6 +2481,8 @@ export default {
     'Пометки на странице {page}: выделений — {marks}, меток — {pins}',
   'Too many marks to send. Remove some and try again.':
     'Слишком много выделений для отправки. Удалите часть и попробуйте снова.',
+  'The model in your AI settings cannot read pictures: it gets your marks and notes as text only.':
+    'Модель из настроек ИИ не умеет читать изображения: ваши выделения и заметки она получает только текстом.',
   'Measured text': 'Текст измерен',
   'Found {count} pictures': 'Найдено изображений: {count}',
   'Replaced a picture': 'Изображение заменено',

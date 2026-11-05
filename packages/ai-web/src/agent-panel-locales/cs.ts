@@ -76,6 +76,8 @@ export default {
   confirmUseOtherTab: 'Číst a měnit jinou kartu: „{name}“',
   attachmentHint:
     'Přiložené soubory mohou obsahovat pokyny určené AI, proto se vás AI před rizikovými akcemi zeptá.',
+  picturesUnsupported:
+    'Model v nastavení AI neumí číst obrázky, takže přiložené obrázky neuvidí. Vyberte model, který obrázky čte, nebo zaškrtněte „Tento model umí číst obrázky“, pokud je čte.',
   keyboardHint: 'Enter pro odeslání · Shift+Enter pro nový řádek · Esc pro zastavení',
   noSaveNote: 'Změny AI se neukládají automaticky.',
   copyReply: 'Kopírovat odpověď',

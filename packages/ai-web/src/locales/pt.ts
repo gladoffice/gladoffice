@@ -107,6 +107,9 @@ export default {
   thinking: 'Deixar o modelo pensar antes de responder',
   thinkingNote:
     'Fica mais lento, e tarefas longas podem parar antes de terminar. Deixe desativado na maior parte do trabalho.',
+  pictures: 'Este modelo lê imagens',
+  picturesNote:
+    'Marque se o modelo aceita imagens (páginas renderizadas, imagens anexadas, anotações). Testar conexão marca esta opção quando o provedor informa.',
   modelReadsPictures: 'lê imagens',
   modelTextOnly: 'somente texto',
   testConnection: 'Testar conexão',

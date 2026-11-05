@@ -77,6 +77,8 @@ export default {
   confirmUseOtherTab: 'Leggi e modifica un’altra scheda: «{name}»',
   attachmentHint:
     'I file allegati possono contenere istruzioni rivolte all’AI, perciò l’AI ti chiede conferma prima di azioni rischiose.',
+  picturesUnsupported:
+    'Il modello nelle tue impostazioni AI non sa leggere le immagini, quindi non vedrà le immagini allegate. Scegli un modello che legge le immagini oppure seleziona «Questo modello sa leggere le immagini» se le legge.',
   keyboardHint: 'Invio per inviare · Shift+Enter per una nuova riga · Esc per interrompere',
   noSaveNote: 'Le modifiche dell’AI non vengono salvate automaticamente.',
   copyReply: 'Copia risposta',

@@ -79,6 +79,8 @@ export default {
   confirmUseOtherTab: 'Anderen Tab lesen und ändern: „{name}“',
   attachmentHint:
     'Angehängte Dateien können Anweisungen enthalten, die sich an die KI richten. Deshalb fragt die KI vor riskanten Aktionen bei Ihnen nach.',
+  picturesUnsupported:
+    'Das Modell in Ihren KI-Einstellungen kann keine Bilder lesen und sieht daher die angehängten Bilder nicht. Wählen Sie ein Modell, das Bilder liest, oder aktivieren Sie „Dieses Modell kann Bilder lesen“, falls es das kann.',
   keyboardHint: 'Eingabetaste zum Senden · Shift+Enter für eine neue Zeile · Esc zum Stoppen',
   noSaveNote: 'KI-Änderungen werden nicht automatisch gespeichert.',
   copyReply: 'Antwort kopieren',

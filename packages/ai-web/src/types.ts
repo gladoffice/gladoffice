@@ -8,6 +8,11 @@ export interface AiConfiguration {
   baseUrl?: string
   /** DeepSeek endpoints only: let the model think first (docs/spec/ai.md, Thinking). */
   thinking?: boolean
+  /**
+   * Custom endpoints only: whether the model reads pictures, as the user ticked it (or Test
+   * connection found it); absent, a known model id decides (docs/spec/ai.md, Pictures).
+   */
+  pictures?: boolean
   remember: boolean
 }
 export interface ToolDefinition {

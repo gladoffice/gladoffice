@@ -61,6 +61,23 @@ Inputs are still validated against the full schema when they run.
     (and whether it reads pictures, when the provider says), connected but the model is
     not listed, or one of the provider problems below (`Test connection reports key,
 address and model problems in plain words`). Provider response text is never shown.
+  - **Pictures** (`pictures` in the configuration): whether the model reads pictures.
+    Anthropic, OpenAI and Gemini models do. For a custom endpoint the dialog shows a
+    "This model can read pictures" box: a model id the app knows sets it
+    (`deepseek-flash` yes, `deepseek-v4-pro` no), Test connection sets it when the
+    provider's model list says, and the user can tick it; a saved configuration without
+    it falls back to the known ids, else counts as able (`modelReadsPictures`; `the configuration says
+    whether the model reads pictures`, `Test connection ticks the pictures box when the
+    provider says the model reads pictures`). The shell passes it to the dock and, with
+    the AI availability, to the editors (`EditorHandle.setAi(available, pictures)`). The
+    dock warns under the attachments when one carries a picture and the model cannot
+    read pictures (`the dock warns when a picture is attached for a model that cannot
+    read pictures`); the annotate bar says the marks go as text only (`the annotate bar
+    warns when the in-app model cannot read pictures`). Nothing is blocked: the text
+    still goes, and the request carries a line saying how many pictures were not sent
+    instead of the pictures (DeepSeek's text-only model drops them silently and then
+    guesses what they show) (`a model that cannot read pictures gets a line instead of
+    them`).
   - Help texts avoid protocol jargon; the saved line says that nothing is sent until
     Send or Test connection.
   - The key stays in memory unless the user ticks "remember". In that case it is stored

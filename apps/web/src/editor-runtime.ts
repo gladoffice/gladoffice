@@ -155,7 +155,7 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
   })
   const agentHost = createAgentHostClient({ sessionId, send })
   const agentWriter = createAgentWriterClient({ sessionId, send })
-  agentEndpoint.setAi(message.ai)
+  agentEndpoint.setAi(message.ai, message.aiPictures)
   // the editor's Copy error details: the click is in this frame, so the copy is too
   // (docs/spec/quality.md, Bug reports); the shell says where to send it
   setEditorErrorHandler(async (error) => {
@@ -247,7 +247,7 @@ window.addEventListener('message', async (event: MessageEvent<ShellToEditor>) =>
       window.dispatchEvent(
         new CustomEvent('gladoffice-lang-changed', { detail: { lang: data.lang } }),
       )
-    } else if (data.type === 'ai') agentEndpoint.setAi(data.available)
+    } else if (data.type === 'ai') agentEndpoint.setAi(data.available, data.pictures)
     else if (data.type === 'outside-ai') {
       outsideAi = outsideNames(data.names)
       handle?.setOutsideAi?.(outsideAi)

@@ -2463,6 +2463,8 @@ export default {
   'Annotations on page {page}: marks {marks}, pins {pins}': 'पेज {page}: {marks} निशान, {pins} पिन',
   'Too many marks to send. Remove some and try again.':
     'भेजने के लिए बहुत ज़्यादा निशान हैं। कुछ हटाकर फिर कोशिश करें।',
+  'The model in your AI settings cannot read pictures: it gets your marks and notes as text only.':
+    'आपकी AI सेटिंग का मॉडल तस्वीरें नहीं पढ़ सकता: उसे आपके निशान और नोट केवल टेक्स्ट के रूप में मिलते हैं।',
   'Measured text': 'टेक्स्ट का माप लिया गया',
   'Found {count} pictures': '{count} चित्र मिले',
   'Replaced a picture': 'एक चित्र बदला गया',

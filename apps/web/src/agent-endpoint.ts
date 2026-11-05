@@ -104,6 +104,7 @@ export function editorControlFor(handle: () => EditorHandle | undefined): Editor
 export function createEditorAgentEndpoint(options: EditorAgentEndpointOptions) {
   let disposed = false
   let available = false
+  let pictures = true
   const { sessionId } = options
   const control = editorControlFor(options.handle)
   const server = createAgentRpcServer({
@@ -158,16 +159,17 @@ export function createEditorAgentEndpoint(options: EditorAgentEndpointOptions) {
       }
       return true
     },
-    setAi(value: boolean) {
+    setAi(value: boolean, readsPictures = true) {
       if (disposed) return
       available = value
+      pictures = readsPictures
       options.setAvailability(value)
-      options.handle()?.setAi?.(value)
+      options.handle()?.setAi?.(value, pictures)
     },
     ready() {
       if (disposed) return
       const handle = options.handle()
-      handle?.setAi?.(available)
+      handle?.setAi?.(available, pictures)
       options.send({
         type: 'agent-ready',
         sessionId,

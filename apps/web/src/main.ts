@@ -132,10 +132,13 @@ window.addEventListener(STALE_BUILD_EVENT, onStaleChunk)
 
 // Loaded after first paint: the shell bundle never carries the AI client.
 void import('@gladoffice/ai-web/settings')
-  .then(({ getConfiguration, onConfigurationChange }) => {
+  .then(({ getConfiguration, modelReadsPictures, onConfigurationChange }) => {
     const refresh = () =>
       void getConfiguration()
-        .then((configuration) => (ai.available = configuration !== null))
+        .then((configuration) => {
+          ai.available = configuration !== null
+          ai.pictures = !configuration || modelReadsPictures(configuration) !== false
+        })
         .catch(() => (ai.available = false))
     onConfigurationChange(refresh)
     refresh()

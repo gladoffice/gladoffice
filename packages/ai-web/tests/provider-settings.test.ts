@@ -8,6 +8,7 @@ import { en } from '../src/locales/en'
 import {
   forgetConfiguration,
   getConfiguration,
+  modelReadsPictures,
   setConfiguration,
   validateConfiguration,
 } from '../src/settings'
@@ -150,6 +151,37 @@ describe('AI settings dialog', () => {
     expect(get('thinking-label').hidden).toBe(true)
     choose(provider, 'custom')
     expect(get('endpoint-label').hidden).toBe(false)
+  })
+
+  it('the configuration says whether the model reads pictures', async () => {
+    expect(modelReadsPictures(deepseek)).toBe(true)
+    expect(modelReadsPictures({ ...deepseek, model: 'deepseek-v4-pro' })).toBe(false)
+    expect(modelReadsPictures({ ...deepseek, model: 'my-model' })).toBeUndefined()
+    expect(modelReadsPictures({ ...deepseek, model: 'my-model', pictures: false })).toBe(false)
+    expect(modelReadsPictures({ ...deepseek, model: 'my-model', pictures: true })).toBe(true)
+    expect(modelReadsPictures({ provider: 'anthropic', model: 'claude-x' })).toBe(true)
+    const { get } = await mount()
+    const box = get<HTMLInputElement>('pictures')
+    choose(get<HTMLSelectElement>('provider'), 'openai')
+    expect(get('pictures-label').hidden).toBe(true)
+    choose(get<HTMLSelectElement>('provider'), 'deepseek')
+    expect(get('pictures-label').hidden).toBe(false)
+    const model = get<HTMLInputElement>('model')
+    model.value = 'deepseek-v4-pro'
+    model.dispatchEvent(new Event('input'))
+    expect(box.checked).toBe(false)
+    model.value = 'deepseek-flash'
+    model.dispatchEvent(new Event('input'))
+    expect(box.checked).toBe(true)
+    choose(get<HTMLSelectElement>('provider'), 'custom')
+    get<HTMLInputElement>('endpoint').value = 'https://example.com/v1'
+    model.value = 'local-vision'
+    box.checked = true
+    get<HTMLInputElement>('key').value = 'private-test-value'
+    get('settings').dispatchEvent(new Event('submit', { cancelable: true }))
+    await vi.waitFor(async () =>
+      expect(await getConfiguration()).toMatchObject({ model: 'local-vision', pictures: true }),
+    )
   })
 
   it('shows a saved DeepSeek configuration as the DeepSeek preset', async () => {

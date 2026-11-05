@@ -851,3 +851,19 @@ it('the selected context shows once, as the scope chip, and the queue lists the 
   flushSync()
   expect(ui.getByRole('button', { name: 'Use Bar 1 note 1 to 4' })).toBeTruthy()
 })
+
+it('the dock warns when a picture is attached for a model that cannot read pictures', () => {
+  const { model, component, ui } = setup()
+  model.addAttachments([
+    { id: 'image-1', name: 'image.png', image: { mime: 'image/png', base64: 'aGVsbG8=' } },
+  ])
+  flushSync()
+  expect(ui.queryByText(agentPanelEnglish.picturesUnsupported)).toBeNull()
+  component.update({ pictures: false })
+  flushSync()
+  expect(ui.getByText(agentPanelEnglish.picturesUnsupported)).toBeTruthy()
+  model.removeAttachment('image-1')
+  model.addAttachments([{ id: 'notes', name: 'notes.txt' }])
+  flushSync()
+  expect(ui.queryByText(agentPanelEnglish.picturesUnsupported)).toBeNull()
+})

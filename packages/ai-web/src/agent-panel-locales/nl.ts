@@ -77,6 +77,8 @@ export default {
   confirmUseOtherTab: 'Een ander tabblad lezen en wijzigen: ‘{name}’',
   attachmentHint:
     'Bijgevoegde bestanden kunnen instructies voor de AI bevatten, daarom vraagt de AI je om bevestiging vóór riskante acties.',
+  picturesUnsupported:
+    'Het model in je AI-instellingen kan geen afbeeldingen lezen en ziet de bijgevoegde afbeeldingen dus niet. Kies een model dat afbeeldingen leest, of vink ‘Dit model kan afbeeldingen lezen’ aan als dat zo is.',
   keyboardHint: 'Enter om te verzenden · Shift+Enter voor een nieuwe regel · Esc om te stoppen',
   noSaveNote: 'AI-wijzigingen worden niet automatisch opgeslagen.',
   copyReply: 'Antwoord kopiëren',

@@ -166,7 +166,8 @@ export interface EditorHandle {
   /** Live language switch (an @gladoffice/i18n code); the page is never reloaded. */
   setLang?(lang: string): void
   setTheme?(theme: 'light' | 'dark'): void
-  setAi?(available: boolean): void
+  /** `pictures`: the configured model reads pictures (docs/spec/ai.md, Pictures). */
+  setAi?(available: boolean, pictures?: boolean): void
   /** The outside AIs connected through the browser bridge, by name (docs/spec/ai.md, Annotate for AI). */
   setOutsideAi?(names: string[]): void
   /**

@@ -79,6 +79,8 @@ export default {
   confirmUseOtherTab: 'Lire et modifier un autre onglet : « {name} »',
   attachmentHint:
     'Les pièces jointes peuvent contenir des instructions destinées à l’IA ; elle vous demande donc confirmation avant toute action risquée.',
+  picturesUnsupported:
+    'Le modèle choisi dans vos paramètres de l’IA ne sait pas lire les images et ne verra donc pas les images jointes. Choisissez un modèle qui lit les images, ou cochez « Ce modèle sait lire les images » s’il en est capable.',
   keyboardHint: 'Entrée pour envoyer · Shift+Enter pour un saut de ligne · Échap pour arrêter',
   noSaveNote: 'Les modifications de l’IA ne sont pas enregistrées automatiquement.',
   copyReply: 'Copier la réponse',

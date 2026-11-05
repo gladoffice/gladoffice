@@ -90,6 +90,22 @@ it('the annotate button shows only while an AI is reachable', async () => {
   handle.dispose()
 })
 
+it('the annotate bar warns when the in-app model cannot read pictures', async () => {
+  const handle = await open()
+  handle.setAi(true)
+  flushSync()
+  await fireEvent.click($('[data-annotate-open]')!)
+  flushSync()
+  expect($('[data-annotate-no-pictures]')).toBeNull()
+  handle.setAi(true, false)
+  flushSync()
+  expect($('[data-annotate-no-pictures]')!.textContent).toContain('cannot read pictures')
+  handle.setAi(true, true)
+  flushSync()
+  expect($('[data-annotate-no-pictures]')).toBeNull()
+  handle.dispose()
+})
+
 it('the annotate bar arms tools, places pins with notes and leaves with Esc', async () => {
   const requestAgent = vi.fn<(request: AgentLaunchRequest) => void>()
   const handle = await open({ agentSessionId: 's1', agentHost: { requestAgent } })

@@ -41,7 +41,7 @@ it('editor endpoint forwards the latest AI availability when an asynchronous mou
   state.current = handle()
   endpoint.ready()
   expect(gate.mock.calls).toEqual([[true], [false]])
-  expect(state.current.setAi).toHaveBeenCalledExactlyOnceWith(false)
+  expect(state.current.setAi).toHaveBeenCalledExactlyOnceWith(false, true)
   expect(send).toHaveBeenCalledExactlyOnceWith({
     type: 'agent-ready',
     sessionId: 'mount-a',
@@ -60,8 +60,11 @@ it('editor runtime forwards AI availability and disposes its agent endpoint firs
   })
   endpoint.setAi(true)
   endpoint.setAi(false)
-  expect(current.setAi).toHaveBeenNthCalledWith(1, true)
-  expect(current.setAi).toHaveBeenNthCalledWith(2, false)
+  expect(current.setAi).toHaveBeenNthCalledWith(1, true, true)
+  expect(current.setAi).toHaveBeenNthCalledWith(2, false, true)
+  // whether the model reads pictures goes along (docs/spec/ai.md, Pictures)
+  endpoint.setAi(true, false)
+  expect(current.setAi).toHaveBeenNthCalledWith(3, true, false)
   expect(current.agent!.inspect).not.toHaveBeenCalled()
 })
 

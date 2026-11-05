@@ -77,6 +77,8 @@ export default {
   confirmUseOtherTab: 'Leer y cambiar otra pestaña: «{name}»',
   attachmentHint:
     'Los archivos adjuntos pueden contener instrucciones dirigidas a la IA, por eso la IA te pregunta antes de realizar acciones de riesgo.',
+  picturesUnsupported:
+    'El modelo de tus ajustes de IA no puede leer imágenes, así que no verá las imágenes adjuntas. Elige un modelo que lea imágenes o marca «Este modelo puede leer imágenes» si las lee.',
   keyboardHint: 'Entrar para enviar · Shift+Enter para una nueva línea · Esc para detener',
   noSaveNote: 'Los cambios de la IA no se guardan automáticamente.',
   copyReply: 'Copiar respuesta',

@@ -106,6 +106,9 @@ export default {
   thinking: 'Biarkan model berpikir sebelum menjawab',
   thinkingNote:
     'Lebih lambat, dan tugas yang panjang bisa berhenti sebelum selesai. Biarkan nonaktif untuk sebagian besar pekerjaan.',
+  pictures: 'Model ini dapat membaca gambar',
+  picturesNote:
+    'Centang jika model menerima gambar (halaman yang dirender, gambar terlampir, anotasi). Uji koneksi mencentangnya jika penyedia menyatakannya.',
   modelReadsPictures: 'membaca gambar',
   modelTextOnly: 'hanya teks',
   testConnection: 'Uji koneksi',

@@ -137,6 +137,23 @@ export function isDeepSeekEndpoint(baseUrl: string | undefined): boolean {
   }
 }
 
+/** Custom-endpoint model ids the app knows, with whether they read pictures. */
+export const KNOWN_MODEL_PICTURES: Readonly<Record<string, boolean>> = {
+  'deepseek-flash': true,
+  'deepseek-v4-pro': false,
+}
+/**
+ * Whether the configured model reads pictures (docs/spec/ai.md, Pictures): Anthropic,
+ * OpenAI and Gemini models do; a custom endpoint's model as the user ticked it, else as
+ * the app knows its id; undefined when nobody said (treated as able).
+ */
+export function modelReadsPictures(
+  configuration: Pick<AiConfiguration, 'provider' | 'model' | 'pictures'>,
+): boolean | undefined {
+  if (configuration.provider !== 'custom') return true
+  return configuration.pictures ?? KNOWN_MODEL_PICTURES[configuration.model.trim()]
+}
+
 export type AiConfigurationProblem =
   'provider' | 'key' | 'model' | 'modelSpaces' | 'baseUrl' | 'ipv6' | 'https' | 'endpointParts'
 /** A rejected setting; the panel shows `problem` in the reader's language. */
@@ -176,6 +193,7 @@ export function validateConfiguration(value: AiConfiguration): AiConfiguration {
       model: value.model.trim(),
       baseUrl: url.href.replace(/\/+$/, ''),
       ...(value.thinking === true ? { thinking: true } : {}),
+      ...(typeof value.pictures === 'boolean' ? { pictures: value.pictures } : {}),
       remember: value.remember === true,
     }
   }

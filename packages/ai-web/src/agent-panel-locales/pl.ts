@@ -77,6 +77,8 @@ export default {
   confirmUseOtherTab: 'Odczytaj i zmień inną kartę: „{name}”',
   attachmentHint:
     'Załączone pliki mogą zawierać polecenia skierowane do AI, dlatego AI pyta cię o zgodę przed ryzykownymi czynnościami.',
+  picturesUnsupported:
+    'Model w ustawieniach AI nie potrafi czytać obrazów, więc nie zobaczy załączonych obrazów. Wybierz model, który czyta obrazy, albo zaznacz „Ten model potrafi czytać obrazy”, jeśli je czyta.',
   keyboardHint: 'Enter, aby wysłać · Shift+Enter, aby dodać nowy wiersz · Esc, aby zatrzymać',
   noSaveNote: 'Zmiany AI nie są zapisywane automatycznie.',
   copyReply: 'Kopiuj odpowiedź',

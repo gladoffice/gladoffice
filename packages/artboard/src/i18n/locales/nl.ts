@@ -2491,6 +2491,8 @@ export default {
     'Annotaties op pagina {page}: {marks} markeringen, {pins} spelden',
   'Too many marks to send. Remove some and try again.':
     'Te veel markeringen om te verzenden. Verwijder er een paar en probeer het opnieuw.',
+  'The model in your AI settings cannot read pictures: it gets your marks and notes as text only.':
+    'Het model in je AI-instellingen kan geen afbeeldingen lezen: het krijgt je markeringen en notities alleen als tekst.',
   'Measured text': 'Tekst opgemeten',
   'Found {count} pictures': '{count} afbeeldingen gevonden',
   'Replaced a picture': 'Een afbeelding vervangen',

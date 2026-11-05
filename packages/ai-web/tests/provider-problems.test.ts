@@ -163,6 +163,25 @@ describe('Test connection reports key, address and model problems in plain words
     expect(fetch).toHaveBeenCalledOnce()
     panel.dispose()
   })
+  it('Test connection ticks the pictures box when the provider says the model reads pictures', async () => {
+    const list = { data: [{ id: 'vision-x', input_modalities: ['text', 'image'] }] }
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json(list)))
+    store.get.mockResolvedValue(null)
+    const container = document.createElement('div')
+    document.body.append(container)
+    const panel = await mountAiPanel(container)
+    const root = container.firstElementChild!.shadowRoot!
+    const get = <T extends HTMLElement>(id: string) => root.getElementById(id) as T
+    const provider = get<HTMLSelectElement>('provider')
+    provider.value = 'openrouter'
+    provider.dispatchEvent(new Event('change'))
+    get<HTMLInputElement>('model').value = 'vision-x'
+    get<HTMLInputElement>('key').value = 'k'
+    expect(get<HTMLInputElement>('pictures').checked).toBe(false)
+    get('test').click()
+    await vi.waitFor(() => expect(get<HTMLInputElement>('pictures').checked).toBe(true))
+    panel.dispose()
+  })
 })
 
 it('a long answer without visible text reports thinking and the tool being written', async () => {

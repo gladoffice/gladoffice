@@ -263,6 +263,13 @@
       {/each}
     </ol>
   {/if}
+  {#if annotate.app && !annotate.pictures}
+    <p class="text-ink-500" role="note" data-annotate-no-pictures>
+      {t(
+        'The model in your AI settings cannot read pictures: it gets your marks and notes as text only.',
+      )}
+    </p>
+  {/if}
   <div class="mt-auto flex items-end gap-2 {side ? 'flex-col items-stretch' : ''}">
     <textarea
       rows="1"

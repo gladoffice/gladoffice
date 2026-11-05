@@ -106,6 +106,9 @@ export default {
   thinking: 'Laat het model nadenken voordat het antwoordt',
   thinkingNote:
     'Langzamer, en lange taken kunnen stoppen voordat ze klaar zijn. Laat dit voor het meeste werk uit.',
+  pictures: 'Dit model kan afbeeldingen lezen',
+  picturesNote:
+    'Vink dit aan als het model afbeeldingen accepteert (gerenderde pagina’s, bijgevoegde afbeeldingen, annotaties). Verbinding testen vinkt het aan wanneer de provider het aangeeft.',
   modelReadsPictures: 'leest afbeeldingen',
   modelTextOnly: 'alleen tekst',
   testConnection: 'Verbinding testen',

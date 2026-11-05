@@ -29,6 +29,7 @@
     presets = [],
     focusRequest = 0,
     spellcheck = true,
+    pictures = true,
     onClose,
     onNavigate,
   }: AgentPanelProps = $props()
@@ -718,6 +719,9 @@
               </li>
             {/each}
           </ul>
+          {#if !pictures && snapshot.attachments.some((attachment) => attachment.image)}
+            <p class="muted" role="note">{t('picturesUnsupported')}</p>
+          {/if}
         {/if}
         <label for={`${id}-prompt`}>{t('prompt')}</label>
         <textarea

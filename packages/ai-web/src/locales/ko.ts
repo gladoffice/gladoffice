@@ -105,6 +105,9 @@ export default {
     '요청은 openrouter.ai로 바로 전송되고, openrouter.ai가 선택한 모델에 전달합니다. 키는 openrouter.ai에서 만드세요. 연결 테스트를 누르면 모델 ID 목록이 표시됩니다.',
   thinking: '답하기 전에 모델이 생각하게 하기',
   thinkingNote: '더 느리며, 긴 작업은 끝나기 전에 멈출 수 있습니다. 대부분의 작업에서는 꺼 두세요.',
+  pictures: '이 모델은 이미지를 읽을 수 있음',
+  picturesNote:
+    '모델이 이미지(렌더링된 페이지, 첨부한 이미지, 주석)를 받을 수 있으면 켜세요. 제공업체가 알려 주면 연결 테스트가 자동으로 켭니다.',
   modelReadsPictures: '이미지 읽기 가능',
   modelTextOnly: '텍스트 전용',
   testConnection: '연결 테스트',

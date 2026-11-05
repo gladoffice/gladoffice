@@ -87,7 +87,7 @@
     untrack(() => broadcast(message))
   })
   $effect(() => {
-    const message = { type: 'ai', available: ai.available } as const
+    const message = { type: 'ai', available: ai.available, pictures: ai.pictures } as const
     untrack(() => broadcast(message))
   })
   // annotate mode is offered while an outside AI is connected (docs/spec/ai.md, Annotate for AI)

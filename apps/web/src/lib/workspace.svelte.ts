@@ -223,7 +223,8 @@ export const recent = $state<{
   sort: 'date',
 })
 /** Whether an AI provider is configured; editors hide all AI until it is. */
-export const ai = $state({ available: false })
+/** AI is configured; `pictures`: its model reads pictures (docs/spec/ai.md, Pictures). */
+export const ai = $state({ available: false, pictures: true })
 
 const requests = new Map<
   string,
@@ -1023,6 +1024,7 @@ function initialize(tab: Tab, port: MessagePort): void {
       ...(tab.blank && !tab.file && !tab.template ? { blank: tab.blank } : {}),
       ...(tab.sources?.length && !tab.file ? { sources: tab.sources } : {}),
       ai: ai.available,
+      aiPictures: ai.pictures,
       outsideAi: [...pageBridge.clients],
     } satisfies ShellToEditor,
     location.origin,
@@ -1089,7 +1091,7 @@ export async function mountInPage(
         })()
       } else if (message.type === 'saved') handle?.saved?.(message.file)
       else if (message.type === 'lang') handle?.setLang?.(message.lang)
-      else if (message.type === 'ai') endpoint.setAi(message.available)
+      else if (message.type === 'ai') endpoint.setAi(message.available, message.pictures)
       else if (message.type === 'outside-ai') handle?.setOutsideAi?.(message.names)
       else if (message.type === 'theme') handle?.setTheme?.(theme.effective)
       else if (message.type === 'focus') handle?.focus?.()
@@ -1105,7 +1107,7 @@ export async function mountInPage(
     close() {},
   } as unknown as MessagePort
   const agentMount = attachAgent(tab)
-  endpoint.setAi(ai.available)
+  endpoint.setAi(ai.available, ai.pictures)
   try {
     const { mountEditor } = await load()
     if (disposed) return

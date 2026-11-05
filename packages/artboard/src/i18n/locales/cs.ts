@@ -2470,6 +2470,8 @@ export default {
     'Poznámky na stránce {page}: značky {marks}, špendlíky {pins}',
   'Too many marks to send. Remove some and try again.':
     'Příliš mnoho značek k odeslání. Některé odstraňte a zkuste to znovu.',
+  'The model in your AI settings cannot read pictures: it gets your marks and notes as text only.':
+    'Model v nastavení AI neumí číst obrázky: vaše značky a poznámky dostane jen jako text.',
   'Measured text': 'Text změřen',
   'Found {count} pictures': 'Nalezené obrázky: {count}',
   'Replaced a picture': 'Obrázek nahrazen',

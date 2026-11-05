@@ -26,6 +26,8 @@ export interface SentAnnotation {
 export class AnnotateState {
   /** the shell has an in-app provider configured */
   app = $state(false)
+  /** the in-app provider's model reads pictures (docs/spec/ai.md, Pictures) */
+  pictures = $state(true)
   /** the outside AIs connected through the browser bridge */
   outside = $state<string[]>([])
   /** annotate mode is on: the canvas draws marks instead of editing */
@@ -45,8 +47,9 @@ export class AnnotateState {
     return this.app || this.outside.length > 0
   }
 
-  setApp(available: boolean) {
+  setApp(available: boolean, pictures = true) {
     this.app = available
+    this.pictures = pictures
     if (!this.available) this.reset()
   }
 

@@ -2479,6 +2479,8 @@ export const en = {
     'Annotations on page {page}: marks {marks}, pins {pins}',
   'Too many marks to send. Remove some and try again.':
     'Too many marks to send. Remove some and try again.',
+  'The model in your AI settings cannot read pictures: it gets your marks and notes as text only.':
+    'The model in your AI settings cannot read pictures: it gets your marks and notes as text only.',
   // ── agent activity (the AI panel's tool summaries)
   'Measured text': 'Measured text',
   'Found {count} pictures': 'Found {count} pictures',

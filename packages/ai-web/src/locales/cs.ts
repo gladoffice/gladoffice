@@ -107,6 +107,9 @@ export default {
   thinking: 'Nechat model před odpovědí přemýšlet',
   thinkingNote:
     'Je to pomalejší a dlouhé úlohy se mohou zastavit dřív, než skončí. Pro většinu práce nechte vypnuté.',
+  pictures: 'Tento model umí číst obrázky',
+  picturesNote:
+    'Zaškrtněte, pokud model přijímá obrázky (vykreslené stránky, přiložené obrázky, poznámky). Otestovat připojení volbu zaškrtne, když to poskytovatel uvede.',
   modelReadsPictures: 'čte obrázky',
   modelTextOnly: 'jen text',
   testConnection: 'Otestovat připojení',

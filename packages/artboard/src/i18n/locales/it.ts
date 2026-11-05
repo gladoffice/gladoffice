@@ -2505,6 +2505,8 @@ export default {
     'Annotazioni sulla pagina {page}: segni {marks}, segnaposti {pins}',
   'Too many marks to send. Remove some and try again.':
     'Troppi segni da inviare. Rimuovine alcuni e riprova.',
+  'The model in your AI settings cannot read pictures: it gets your marks and notes as text only.':
+    'Il modello nelle tue impostazioni AI non sa leggere le immagini: riceve i tuoi segni e le tue note solo come testo.',
   'Measured text': 'Testo misurato',
   'Found {count} pictures': '{count} immagini trovate',
   'Replaced a picture': 'Un’immagine sostituita',

@@ -108,6 +108,9 @@ export default {
   thinking: 'Das Modell vor der Antwort nachdenken lassen',
   thinkingNote:
     'Langsamer, und lange Aufgaben können abbrechen, bevor sie fertig sind. Für die meisten Arbeiten besser ausgeschaltet lassen.',
+  pictures: 'Dieses Modell kann Bilder lesen',
+  picturesNote:
+    'Aktivieren Sie das Kontrollkästchen, wenn das Modell Bilder verarbeitet (gerenderte Seiten, angehängte Bilder, Anmerkungen). Verbindung testen aktiviert es, wenn der Anbieter es angibt.',
   modelReadsPictures: 'liest Bilder',
   modelTextOnly: 'nur Text',
   testConnection: 'Verbindung testen',

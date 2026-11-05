@@ -2422,6 +2422,8 @@ export default {
     'คำอธิบายประกอบในหน้า {page}: เครื่องหมาย {marks}, หมุด {pins}',
   'Too many marks to send. Remove some and try again.':
     'มีเครื่องหมายมากเกินกว่าจะส่งได้ ลบบางส่วนแล้วลองอีกครั้ง',
+  'The model in your AI settings cannot read pictures: it gets your marks and notes as text only.':
+    'โมเดลในการตั้งค่า AI ของคุณอ่านรูปภาพไม่ได้: จะได้รับเครื่องหมายและบันทึกของคุณเป็นข้อความเท่านั้น',
   'Measured text': 'วัดขนาดข้อความแล้ว',
   'Found {count} pictures': 'พบ {count} ภาพ',
   'Replaced a picture': 'แทนที่ภาพแล้ว',

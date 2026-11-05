@@ -2416,6 +2416,8 @@ export default {
     'توضيحات الصفحة {page} — العلامات: {marks}، الدبابيس: {pins}',
   'Too many marks to send. Remove some and try again.':
     'العلامات كثيرة جدًا ولا يمكن إرسالها. احذف بعضها وحاول مجددًا.',
+  'The model in your AI settings cannot read pictures: it gets your marks and notes as text only.':
+    'النموذج المحدد في إعدادات الذكاء الاصطناعي لا يستطيع قراءة الصور: تصله العلامات والملاحظات التي وضعتها كنص فقط.',
   'Measured text': 'تم قياس النص',
   'Found {count} pictures': 'الصور التي تم العثور عليها: {count}',
   'Replaced a picture': 'تم استبدال صورة',

@@ -264,6 +264,7 @@
         theme={theme.effective}
         {presets}
         focusRequest={panelFocus}
+        pictures={ai.pictures}
         onClose={closeAgentDock}
         onNavigate={(href) => {
           if (tab) controller.navigate(tab.id, href)

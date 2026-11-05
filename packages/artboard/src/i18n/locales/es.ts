@@ -2505,6 +2505,8 @@ export default {
     'Anotaciones en la página {page}: {marks} marcas, {pins} chinchetas',
   'Too many marks to send. Remove some and try again.':
     'Hay demasiadas marcas para enviarlas. Elimina algunas e inténtalo de nuevo.',
+  'The model in your AI settings cannot read pictures: it gets your marks and notes as text only.':
+    'El modelo de tus ajustes de IA no puede leer imágenes: recibe tus marcas y notas solo como texto.',
   'Measured text': 'Texto medido',
   'Found {count} pictures': '{count} imágenes encontradas',
   'Replaced a picture': 'Una imagen reemplazada',

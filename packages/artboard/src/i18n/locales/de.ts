@@ -2505,6 +2505,8 @@ export default {
     'Anmerkungen auf Seite {page}: {marks} Markierungen, {pins} Pins',
   'Too many marks to send. Remove some and try again.':
     'Zu viele Markierungen zum Senden. Entfernen Sie einige und versuchen Sie es erneut.',
+  'The model in your AI settings cannot read pictures: it gets your marks and notes as text only.':
+    'Das Modell in Ihren KI-Einstellungen kann keine Bilder lesen: Es erhält Ihre Markierungen und Notizen nur als Text.',
   'Measured text': 'Text vermessen',
   'Found {count} pictures': '{count} Bilder gefunden',
   'Replaced a picture': 'Ein Bild ersetzt',

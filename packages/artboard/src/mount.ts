@@ -146,7 +146,7 @@ export interface ArtboardEditorHandle extends EditorHandle {
   focus(): void
   setLang(lang: string): Promise<void>
   setTheme(theme: Theme): void
-  setAi(available: boolean): void
+  setAi(available: boolean, pictures?: boolean): void
   setOutsideAi(names: string[]): void
 }
 
@@ -584,7 +584,7 @@ export async function mountEditor(
     setTheme,
     // the shell's agent panel drives the agent surface, and "Generate semantic code"
     // goes through `askAi`; annotate mode follows whether an AI is reachable
-    setAi: (available) => annotate.setApp(available),
+    setAi: (available, pictures) => annotate.setApp(available, pictures),
     setOutsideAi: (names) => annotate.setOutside(names),
   }
 }

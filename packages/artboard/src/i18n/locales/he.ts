@@ -2402,6 +2402,8 @@ export default {
     'הערות בעמוד {page}: {marks} סימונים, {pins} סיכות',
   'Too many marks to send. Remove some and try again.':
     'יש יותר מדי סימונים לשליחה. מחקו חלק מהם ונסו שוב.',
+  'The model in your AI settings cannot read pictures: it gets your marks and notes as text only.':
+    'המודל בהגדרות AI אינו יכול לקרוא תמונות: הוא מקבל את הסימונים וההערות שלך כטקסט בלבד.',
   'Measured text': 'הטקסט נמדד',
   'Found {count} pictures': 'נמצאו {count} תמונות',
   'Replaced a picture': 'תמונה הוחלפה',

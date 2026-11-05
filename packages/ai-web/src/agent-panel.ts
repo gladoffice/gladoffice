@@ -117,6 +117,8 @@ export interface AgentPanelProps {
   /** Increment only for an explicit user action that opens/focuses this panel. */
   focusRequest?: number
   spellcheck?: boolean
+  /** Whether the configured model reads pictures (docs/spec/ai.md, Pictures); true when absent. */
+  pictures?: boolean
   onClose?: () => void
   /** Follow a trusted citation link (docnav://, sheetnav:// or pagenav://) in the tab's editor. */
   onNavigate?: (href: string) => void

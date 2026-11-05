@@ -96,3 +96,24 @@ describe('tool result images per provider', () => {
     expect(turn.parts).toHaveLength(2)
   })
 })
+
+it('a model that cannot read pictures gets a line instead of them', () => {
+  const textOnly = { ...config('custom'), model: 'deepseek-v4-pro' }
+  const withPicture: CompletionRequest = {
+    ...request,
+    messages: [
+      { role: 'user', text: 'What is this?', images: [png] },
+      ...request.messages.slice(1),
+    ],
+  }
+  const body = buildRequest(textOnly, withPicture).body as Body
+  expect(JSON.stringify(body)).not.toContain(png.base64)
+  expect(body.messages![1]!.content).toBe(
+    'What is this?\n[1 picture not sent: this model cannot read pictures. Say so if the task needs them.]',
+  )
+  expect(body.messages!.at(-1)).toMatchObject({ role: 'tool', tool_call_id: 'call-2' })
+  expect(body.messages!.at(-2)!.content).toContain('[1 picture not sent')
+  // ticked in the settings, or an unknown model: the pictures go
+  const ticked = buildRequest({ ...textOnly, pictures: true }, withPicture).body as Body
+  expect(JSON.stringify(ticked)).toContain(png.base64)
+})

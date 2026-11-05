@@ -2455,6 +2455,8 @@ export default {
     '{page}ページの注釈：マーク{marks}個、ピン{pins}個',
   'Too many marks to send. Remove some and try again.':
     'マークが多すぎて送信できません。いくつか削除して、もう一度お試しください。',
+  'The model in your AI settings cannot read pictures: it gets your marks and notes as text only.':
+    'AI設定のモデルは画像を読み取れないため、マークとメモはテキストとしてのみ渡されます。',
   'Measured text': 'テキストを計測しました',
   'Found {count} pictures': '{count}件の画像が見つかりました',
   'Replaced a picture': '画像を置き換えました',

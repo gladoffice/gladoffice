@@ -2454,6 +2454,8 @@ export default {
     '{page}페이지의 주석: 표시 {marks}개, 핀 {pins}개',
   'Too many marks to send. Remove some and try again.':
     '표시가 너무 많아 보낼 수 없습니다. 일부를 지우고 다시 시도하세요.',
+  'The model in your AI settings cannot read pictures: it gets your marks and notes as text only.':
+    'AI 설정의 모델은 이미지를 읽을 수 없어 표시와 메모를 텍스트로만 받습니다.',
   'Measured text': '텍스트를 측정했습니다',
   'Found {count} pictures': '사진 {count}개를 찾았습니다',
   'Replaced a picture': '사진을 교체했습니다',

@@ -2367,6 +2367,8 @@ export default {
   'Annotations on page {page}: marks {marks}, pins {pins}':
     '第{page}页的标注：{marks}处标记，{pins}个图钉',
   'Too many marks to send. Remove some and try again.': '标记太多，无法发送。请删除一些后重试。',
+  'The model in your AI settings cannot read pictures: it gets your marks and notes as text only.':
+    'AI设置中的模型不能读取图片：它只会以文本形式收到你的标记和备注。',
   'Measured text': '已测量文本',
   'Found {count} pictures': '找到{count}张图片',
   'Replaced a picture': '已替换一张图片',

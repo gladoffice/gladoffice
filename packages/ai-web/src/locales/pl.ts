@@ -107,6 +107,9 @@ export default {
   thinking: 'Pozwól modelowi myśleć przed odpowiedzią',
   thinkingNote:
     'Wolniej, a długie zadania mogą zatrzymać się przed ukończeniem. W większości prac zostaw wyłączone.',
+  pictures: 'Ten model potrafi czytać obrazy',
+  picturesNote:
+    'Zaznacz, jeśli model przyjmuje obrazy (wyrenderowane strony, załączone obrazy, adnotacje). Przetestuj połączenie zaznacza to, gdy dostawca to potwierdza.',
   modelReadsPictures: 'czyta obrazy',
   modelTextOnly: 'tylko tekst',
   testConnection: 'Przetestuj połączenie',

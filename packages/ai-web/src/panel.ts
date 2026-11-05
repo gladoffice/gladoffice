@@ -10,7 +10,9 @@ import {
   isDeepSeekEndpoint,
   isDesktopAi,
   isMobileAi,
+  KNOWN_MODEL_PICTURES,
   MAX_INSTRUCTIONS,
+  modelReadsPictures,
   onConfigurationChange,
   setConfiguration,
   setInstructions,
@@ -68,14 +70,11 @@ const NAMES: Partial<Record<Choice, string>> = {
   deepseek: 'DeepSeek',
   openrouter: 'OpenRouter',
 }
-/** Custom-endpoint presets: base URL and known model ids with whether they read pictures. */
-const PRESETS: Partial<Record<Choice, { baseUrl: string; models: [string, boolean][] }>> = {
+/** Custom-endpoint presets: base URL and known model ids (KNOWN_MODEL_PICTURES says which read pictures). */
+const PRESETS: Partial<Record<Choice, { baseUrl: string; models: string[] }>> = {
   deepseek: {
     baseUrl: 'https://api.deepseek.com',
-    models: [
-      ['deepseek-flash', true],
-      ['deepseek-v4-pro', false],
-    ],
+    models: ['deepseek-flash', 'deepseek-v4-pro'],
   },
   openrouter: { baseUrl: 'https://openrouter.ai/api/v1', models: [] },
 }
@@ -132,6 +131,7 @@ export async function mountAiPanel(
     <datalist id="models"></datalist>
     <label>${h('apiKey')}<input id="key" type="password" required autocomplete="off" spellcheck="false" dir="ltr"></label>
     <label id="thinking-label" hidden><input id="thinking" type="checkbox"> ${h('thinking')}<span class="muted" style="display:block">${h('thinkingNote')}</span></label>
+    <label id="pictures-label" hidden><input id="pictures" type="checkbox"> ${h('pictures')}<span class="muted" style="display:block">${h('picturesNote')}</span></label>
     <label><input id="remember" type="checkbox"> ${h('remember')}</label>
     <p class="muted">${h('rememberNote')}</p>
     <div class="buttons"><button type="submit">${h('useSettings')}</button><button id="test" type="button">${h('testConnection')}</button><button id="forget" type="button">${h('forgetKey')}</button></div>
@@ -151,6 +151,7 @@ export async function mountAiPanel(
   const key = get<HTMLInputElement>('key')
   const remember = get<HTMLInputElement>('remember')
   const thinking = get<HTMLInputElement>('thinking')
+  const pictures = get<HTMLInputElement>('pictures')
   const models = get<HTMLDataListElement>('models')
   const status = get('settings-status')
   // Like every AI control, the Instructions appear once a provider is configured.
@@ -200,15 +201,14 @@ export async function mountAiPanel(
   }
   /** The model suggestions: the preset's, then any the provider listed in a test. */
   const suggest = (listed: string[] = []) => {
-    const known = new Map(PRESETS[provider.value as Choice]?.models ?? [])
-    const ids = [...known.keys(), ...listed.filter((id) => !known.has(id))]
+    const known = PRESETS[provider.value as Choice]?.models ?? []
+    const ids = [...known, ...listed.filter((id) => !known.includes(id))]
     models.replaceChildren(
       ...ids.map((id) => {
         const option = document.createElement('option')
         option.value = id
-        const pictures = known.get(id)
-        if (pictures !== undefined)
-          option.label = t(pictures ? 'modelReadsPictures' : 'modelTextOnly')
+        const reads = KNOWN_MODEL_PICTURES[id]
+        if (reads !== undefined) option.label = t(reads ? 'modelReadsPictures' : 'modelTextOnly')
         return option
       }),
     )
@@ -217,6 +217,7 @@ export async function mountAiPanel(
     const choice = provider.value as Choice
     get('provider-help').textContent = t(`help_${choice}`)
     get('endpoint-label').hidden = choice !== 'custom'
+    get('pictures-label').hidden = providerOf(choice) !== 'custom'
     get('thinking-label').hidden = !isDeepSeekEndpoint(endpoint.value)
   }
   try {
@@ -227,6 +228,7 @@ export async function mountAiPanel(
       key.value = saved.apiKey
       endpoint.value = saved.baseUrl ?? ''
       thinking.checked = saved.thinking === true
+      pictures.checked = modelReadsPictures(saved) !== false
       remember.checked = saved.remember
     }
   } catch {
@@ -249,6 +251,11 @@ export async function mountAiPanel(
     updateHelp()
   })
   endpoint.addEventListener('input', updateHelp)
+  // a model id the app knows sets the pictures box; the user can still change it
+  model.addEventListener('input', () => {
+    const reads = KNOWN_MODEL_PICTURES[model.value.trim()]
+    if (reads !== undefined) pictures.checked = reads
+  })
   const formConfiguration = (): AiConfiguration => ({
     provider: providerOf(provider.value as Choice),
     apiKey: key.value,
@@ -258,6 +265,7 @@ export async function mountAiPanel(
       ? {}
       : { baseUrl: endpoint.value }),
     ...(thinking.checked && isDeepSeekEndpoint(endpoint.value) ? { thinking: true } : {}),
+    ...(providerOf(provider.value as Choice) === 'custom' ? { pictures: pictures.checked } : {}),
   })
   let settingsRevision = 0
   get<HTMLFormElement>('settings').addEventListener('submit', async (event) => {
@@ -296,6 +304,7 @@ export async function mountAiPanel(
         return
       }
       if (result.models) suggest(result.models)
+      if (result.pictures !== undefined) pictures.checked = result.pictures
       const params = { model: configuration.model.trim() }
       status.textContent = result.listed
         ? [

@@ -107,6 +107,9 @@ export default {
   thinking: 'Biarkan model berfikir sebelum menjawab',
   thinkingNote:
     'Lebih perlahan, dan tugas panjang mungkin berhenti sebelum selesai. Biarkan dimatikan untuk kebanyakan kerja.',
+  pictures: 'Model ini boleh membaca gambar',
+  picturesNote:
+    'Tandakan jika model menerima gambar (halaman yang dirender, gambar yang dilampirkan, anotasi). Uji sambungan menandakannya apabila pembekal menyatakannya.',
   modelReadsPictures: 'membaca gambar',
   modelTextOnly: 'teks sahaja',
   testConnection: 'Uji sambungan',

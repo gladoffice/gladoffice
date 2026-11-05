@@ -1,5 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
-import { isDeepSeekEndpoint, isDesktopAi, providerFetch, validateConfiguration } from './settings'
+import {
+  isDeepSeekEndpoint,
+  isDesktopAi,
+  modelReadsPictures,
+  providerFetch,
+  validateConfiguration,
+} from './settings'
 import {
   assertNoKey,
   assertCompletedTools,
@@ -25,18 +31,29 @@ export { ProviderError, type ProviderErrorKind, type ProviderProblem } from './p
 type ToolResults = Extract<Message, { role: 'tool' }>['results']
 /** The line before a tool's pictures where a provider cannot put them in the result itself. */
 const imagesOf = (r: ToolResults[number]) => `Images returned by tool call ${r.id} (${r.name}):`
+/**
+ * What a model that cannot read pictures gets instead of them (docs/spec/ai.md, Pictures):
+ * a provider that drops them silently leaves the model guessing what they show.
+ */
+const NO_PICTURES = (count: number) =>
+  `[${count} picture${count === 1 ? '' : 's'} not sent: this model cannot read pictures. Say so if the task needs them.]`
+type Image = { base64: string; mime: string }
+/** Without pictures: the images become one line of text. */
+const withoutImages = (images: Image[] | undefined, pictures: boolean) =>
+  pictures || !images?.length
+    ? { images, note: '' }
+    : { images: undefined, note: NO_PICTURES(images.length) }
 
 /**
  * Chat Completions tool messages take text only: the turn's tool pictures follow in one
  * user message, after every tool message of the turn (they must follow the call).
  */
-function openAiToolMessages(results: ToolResults): Json[] {
-  const messages: Json[] = results.map((r) => ({
-    role: 'tool',
-    tool_call_id: r.id,
-    content: r.output,
-  }))
-  const pictured = results.filter((r) => r.images?.length)
+function openAiToolMessages(results: ToolResults, pictures: boolean): Json[] {
+  const messages: Json[] = results.map((r) => {
+    const { note } = withoutImages(r.images, pictures)
+    return { role: 'tool', tool_call_id: r.id, content: note ? `${r.output}\n${note}` : r.output }
+  })
+  const pictured = pictures ? results.filter((r) => r.images?.length) : []
   if (pictured.length)
     messages.push({
       role: 'user',
@@ -50,11 +67,15 @@ function openAiToolMessages(results: ToolResults): Json[] {
     })
   return messages
 }
-function openAiMessages(request: CompletionRequest, echoReasoning = false): Json[] {
+function openAiMessages(
+  request: CompletionRequest,
+  echoReasoning = false,
+  pictures = true,
+): Json[] {
   return [
     { role: 'system', content: request.system },
     ...request.messages.flatMap((message): Json[] => {
-      if (message.role === 'tool') return openAiToolMessages(message.results)
+      if (message.role === 'tool') return openAiToolMessages(message.results, pictures)
       if (message.role === 'assistant')
         return [
           {
@@ -73,18 +94,21 @@ function openAiMessages(request: CompletionRequest, echoReasoning = false): Json
               : {}),
           },
         ]
+      const { images, note } = withoutImages(message.images, pictures)
       return [
         {
           role: 'user',
-          content: message.images?.length
+          content: images?.length
             ? [
                 { type: 'text', text: message.text },
-                ...message.images.map((i) => ({
+                ...images.map((i) => ({
                   type: 'image_url',
                   image_url: { url: `data:${i.mime};base64,${i.base64}` },
                 })),
               ]
-            : message.text,
+            : note
+              ? `${message.text}\n${note}`
+              : message.text,
         },
       ]
     }),
@@ -267,7 +291,11 @@ export function buildRequest(
     headers: { 'content-type': 'application/json', authorization: `Bearer ${config.apiKey}` },
     body: {
       model: config.model,
-      messages: openAiMessages(request, deepseek && config.thinking === true),
+      messages: openAiMessages(
+        request,
+        deepseek && config.thinking === true,
+        modelReadsPictures(config) !== false,
+      ),
       ...(config.provider === 'custom'
         ? { max_tokens: limit }
         : explicit
