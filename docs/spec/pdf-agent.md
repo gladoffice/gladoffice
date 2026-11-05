@@ -204,7 +204,9 @@ switch is on ([ai-local-attachments.md](ai-local-attachments.md), Pictures).
   interface language (`aiSteps` in `src/locales`), with its one-based pages and names
   ("Filled Email", "Deleted pages 1, 9", "Redacted “phone number” (2 places)",
   "Inserted pages at the start"), never the tool's description (`PDF step summaries
-follow the interface language with one-based pages`).
+follow the interface language with one-based pages`). A fill names the field by its
+  label (the tooltip the form gives it), else by its name (`a PDF fill step names the
+  field by its label, not its id`).
 - **Confirmations.** The destructive notice of page deletion names the pages
   (`count` and `name`, for example 2 and "4, 5"), redaction names the quoted
   phrases and how many places (`name` and `count`).
@@ -214,7 +216,10 @@ follow the interface language with one-based pages`).
   editing the document or opening tabs, to ask (or propose a plan) when a request
   is vague, to ask the user to turn on text recognition when an attachment needs
   OCR, and to cite pages with labels in the user's language.
-- **Presets.** Fill form is disabled when the PDF has no form.
+- **Presets.** Fill form is disabled when the PDF has no form. Summarize without a
+  selection covers the whole PDF: when the context holds only the first pages, it reads
+  the rest with `pdf_read_pages` without asking (`the PDF Summarize preset reads every
+  page of a long PDF without asking`).
 
 ## Render
 

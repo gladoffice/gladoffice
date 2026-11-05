@@ -87,6 +87,8 @@ export const nl = {
   aiSumApplyCommands: 'Opmaakopdrachten toepassen',
   aiSumFindText: 'Document doorzocht',
   aiSumReadGuide: 'Bewerkingsgids gelezen',
+  aiSumRenderedPage: 'Pagina {pages} gerenderd',
+  aiSumRenderedPages: "Pagina's {pages} gerenderd",
   aiSumTrackChangesOn: 'Wijzigingen bijhouden ingeschakeld',
   aiSumTrackChangesOff: 'Wijzigingen bijhouden uitgeschakeld',
   aiSumReplacePicture: 'Afbeelding vervangen',
@@ -111,5 +113,8 @@ export const nl = {
   aiCmdToBody: '{count} lijstitem(s) teruggezet naar hoofdtekst',
   aiCmdImages: '{count} afbeelding(en) bijgewerkt',
   aiCmdToc: 'Inhoudsopgave ingevoegd ({count} vermeldingen)',
+  aiCmdStyleApplied: "Alineastijl toegepast (alinea's: {count})",
+  aiCmdFormatted: "Alinea's opgemaakt: {count}",
+  aiCmdEdited: "Alinea's bewerkt: {count}",
   aiCmdSkipped: ' (beveiligde items overgeslagen: {count})',
 } satisfies Record<keyof typeof zh, string>

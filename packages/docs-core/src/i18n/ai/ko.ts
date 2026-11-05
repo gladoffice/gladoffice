@@ -84,6 +84,8 @@ export const ko = {
   aiSumApplyCommands: '서식 명령 실행',
   aiSumFindText: '문서 검색',
   aiSumReadGuide: '편집 가이드 읽기',
+  aiSumRenderedPage: '페이지 {pages} 렌더링',
+  aiSumRenderedPages: '페이지 {pages} 렌더링',
   aiSumTrackChangesOn: '변경 내용 추적 켜기',
   aiSumTrackChangesOff: '변경 내용 추적 끄기',
   aiSumReplacePicture: '그림 바꾸기',
@@ -107,5 +109,8 @@ export const ko = {
   aiCmdToBody: '목록 항목 {count}개를 본문으로 되돌렸습니다',
   aiCmdImages: '이미지 {count}장을 업데이트했습니다',
   aiCmdToc: '목차를 삽입했습니다({count}개 항목)',
+  aiCmdStyleApplied: '단락 {count}개에 단락 스타일을 적용했습니다',
+  aiCmdFormatted: '단락 {count}개의 서식을 지정했습니다',
+  aiCmdEdited: '단락 {count}개를 편집했습니다',
   aiCmdSkipped: ' (보호된 항목 {count}개 건너뜀)',
 } satisfies Record<keyof typeof zh, string>

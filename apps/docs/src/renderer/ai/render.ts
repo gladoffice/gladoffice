@@ -15,6 +15,7 @@ import {
   renderTool,
 } from '@gladoffice/platform/agent-render'
 import { waitForFullContent } from '@gladoffice/docs-core/phased-content'
+import { t } from '@gladoffice/docs-core/i18n/locale'
 import { documentFonts } from '../gladoffice-fonts'
 
 /** The page preview's switch (the View menu's Page preview). */
@@ -106,7 +107,9 @@ export async function renderDocs(
     const numbers = indexes.map((index) => index + 1)
     return {
       output: `Rendered page${numbers.length > 1 ? 's' : ''} ${numbers.join(', ')} of ${pages.length}.`,
-      summary: numbers.length === 1 ? `Rendered page ${numbers[0]}` : 'Rendered pages',
+      summary: t(numbers.length === 1 ? 'aiSumRenderedPage' : 'aiSumRenderedPages', {
+        pages: numbers.join(', '),
+      }),
       images,
     }
   } finally {

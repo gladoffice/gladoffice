@@ -84,6 +84,8 @@ export const he = {
   aiSumApplyCommands: 'החלת פקודות עיצוב',
   aiSumFindText: 'בוצע חיפוש במסמך',
   aiSumReadGuide: 'נקרא מדריך העריכה',
+  aiSumRenderedPage: 'רונדר עמוד {pages}',
+  aiSumRenderedPages: 'רונדרו עמודים {pages}',
   aiSumTrackChangesOn: 'מעקב אחר שינויים הופעל',
   aiSumTrackChangesOff: 'מעקב אחר שינויים כובה',
   aiSumReplacePicture: 'התמונה הוחלפה',
@@ -107,5 +109,8 @@ export const he = {
   aiCmdToBody: 'הוחזרו {count} פריטי רשימה לטקסט רגיל',
   aiCmdImages: 'עודכנו {count} תמונות',
   aiCmdToc: 'הוסף תוכן עניינים ({count} ערכים)',
+  aiCmdStyleApplied: 'הוחל סגנון פסקה על {count} פסקאות',
+  aiCmdFormatted: 'עוצבו {count} פסקאות',
+  aiCmdEdited: 'נערכו {count} פסקאות',
   aiCmdSkipped: ' (דולגו {count} פריטים מוגנים)',
 } satisfies Record<keyof typeof zh, string>

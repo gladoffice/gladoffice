@@ -118,7 +118,10 @@ export interface OpResult {
 export interface ExecuteOutcome {
   ok: boolean
   results: OpResult[]
+  /** every op's result, for the model */
   summary: string
+  /** the step summary for the dock: the summary, or one line for a long batch */
+  receipt?: string
   error?: string
   /** one line per op, in order (always on success, alone on dryRun) */
   plan?: string[]
@@ -1676,6 +1679,9 @@ function summarize(results: OpResult[]): string {
       case 'insertToc':
         part = t('aiCmdToc', { count: r.matched })
         break
+      case 'applyStyle':
+        part = t('aiCmdStyleApplied', { count: r.changed })
+        break
       default:
         part = `${r.op}: ${r.changed}`
     }
@@ -1683,6 +1689,46 @@ function summarize(results: OpResult[]): string {
     return part
   })
   return parts.join(';')
+}
+
+/** Ops that change only how blocks look: a long batch of them reads "Formatted …". */
+const FORMAT_OPS = new Set([
+  'setFont',
+  'setMatchedFont',
+  'setParagraphFormat',
+  'setHeadingLevel',
+  'setList',
+  'clearList',
+  'applyStyle',
+  'changeCase',
+  'setImageProperties',
+  'setTableCellFormat',
+  'setTableStyle',
+  'setTableLayout',
+])
+/** More op results than this read as one line in the dock. */
+const RECEIPT_PARTS = 3
+/**
+ * The step summary the dock shows (docs/spec/docs-shared-agent.md, Step summaries): a
+ * long batch reads as the number of top-level blocks it changed or removed, not one
+ * clause per op; the model still gets every op's result.
+ */
+function receipt(
+  results: OpResult[],
+  summary: string,
+  before: PmDocNode,
+  after: PmDocNode,
+): string {
+  if (results.filter((r) => r.changed > 0).length <= RECEIPT_PARTS) return summary
+  // unchanged blocks keep their node identity through a transaction
+  const kept = new Set<PmDocNode>()
+  after.forEach((node) => kept.add(node))
+  let count = 0
+  before.forEach((node) => {
+    if (!kept.has(node)) count++
+  })
+  const formatting = results.every((r) => r.changed === 0 || FORMAT_OPS.has(r.op))
+  return t(formatting ? 'aiCmdFormatted' : 'aiCmdEdited', { count })
 }
 
 const failure = (error: string): ExecuteOutcome => ({ ok: false, results: [], summary: '', error })
@@ -1782,7 +1828,8 @@ export function executeOps(editor: Editor, ops: unknown, ctx: OpContext = {}): E
       editor.view.dispatch(tr)
     }
   }
-  return { ok: true, results, summary: summarize(results), plan }
+  const summary = summarize(results)
+  return { ok: true, results, summary, receipt: receipt(results, summary, tr.before, tr.doc), plan }
 }
 
 /**

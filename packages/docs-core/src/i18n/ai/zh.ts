@@ -83,6 +83,8 @@ export const zh = {
   aiSumApplyCommands: '执行格式命令',
   aiSumFindText: '搜索文档',
   aiSumReadGuide: '阅读编辑指南',
+  aiSumRenderedPage: '渲染第{pages}页',
+  aiSumRenderedPages: '渲染第{pages}页',
   aiSumTrackChangesOn: '开启修订',
   aiSumTrackChangesOff: '关闭修订',
   aiSumReplacePicture: '替换图片',
@@ -106,5 +108,8 @@ export const zh = {
   aiCmdToBody: '已将{count}个列表项转回正文',
   aiCmdImages: '已更新{count}张图片',
   aiCmdToc: '已插入目录({count}个条目)',
+  aiCmdStyleApplied: '已为{count}个段落应用段落样式',
+  aiCmdFormatted: '已设置{count}个段落的格式',
+  aiCmdEdited: '已编辑{count}个段落',
   aiCmdSkipped: '(跳过{count}个受保护项)',
 }

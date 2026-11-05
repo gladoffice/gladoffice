@@ -84,6 +84,8 @@ export const ar = {
   aiSumApplyCommands: 'تنفيذ أوامر التنسيق',
   aiSumFindText: 'تم البحث في المستند',
   aiSumReadGuide: 'تمت قراءة دليل التحرير',
+  aiSumRenderedPage: 'تم تصيير الصفحة {pages}',
+  aiSumRenderedPages: 'تم تصيير الصفحات {pages}',
   aiSumTrackChangesOn: 'تم تشغيل تعقب التغييرات',
   aiSumTrackChangesOff: 'تم إيقاف تعقب التغييرات',
   aiSumReplacePicture: 'تم استبدال الصورة',
@@ -107,5 +109,8 @@ export const ar = {
   aiCmdToBody: 'تمت إعادة {count} عنصر قائمة إلى النص الأساسي',
   aiCmdImages: 'تم تحديث {count} صورة',
   aiCmdToc: 'تم إدراج جدول محتويات ({count} إدخالًا)',
+  aiCmdStyleApplied: 'تم تطبيق نمط فقرة على {count} فقرة',
+  aiCmdFormatted: 'تم تنسيق {count} فقرة',
+  aiCmdEdited: 'تم تعديل {count} فقرة',
   aiCmdSkipped: ' (تم تخطي {count} عنصر محمي)',
 } satisfies Record<keyof typeof zh, string>

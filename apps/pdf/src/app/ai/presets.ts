@@ -21,7 +21,7 @@ export const PDF_AGENT_PRESETS: readonly PdfAgentPreset[] = Object.freeze(
       id: 'pdf.summarize',
       label: 'Summarize',
       prompt:
-        'Summarize the captured selection, or the PDF if no selection was captured. Read more pages only when the scope permits. Keep the PDF unchanged.',
+        'Summarize the captured selection, or the PDF if no selection was captured. Without a selection, summarize the whole PDF: when the document context holds only the first pages, read the remaining pages with pdf_read_pages first, without asking. Keep the PDF unchanged.',
       requiresSelection: false,
     },
     {

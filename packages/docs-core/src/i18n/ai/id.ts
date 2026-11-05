@@ -84,6 +84,8 @@ export const id = {
   aiSumApplyCommands: 'Terapkan perintah pemformatan',
   aiSumFindText: 'Dokumen ditelusuri',
   aiSumReadGuide: 'Panduan penyuntingan dibaca',
+  aiSumRenderedPage: 'Halaman {pages} dirender',
+  aiSumRenderedPages: 'Halaman {pages} dirender',
   aiSumTrackChangesOn: 'Lacak Perubahan diaktifkan',
   aiSumTrackChangesOff: 'Lacak Perubahan dinonaktifkan',
   aiSumReplacePicture: 'Gambar diganti',
@@ -108,5 +110,8 @@ export const id = {
   aiCmdToBody: '{count} item daftar dikembalikan menjadi teks isi',
   aiCmdImages: '{count} gambar diperbarui',
   aiCmdToc: 'Daftar isi disisipkan ({count} entri)',
+  aiCmdStyleApplied: 'Gaya paragraf diterapkan pada {count} paragraf',
+  aiCmdFormatted: '{count} paragraf diformat',
+  aiCmdEdited: '{count} paragraf disunting',
   aiCmdSkipped: ' ({count} item terlindungi dilewati)',
 } satisfies Record<keyof typeof zh, string>

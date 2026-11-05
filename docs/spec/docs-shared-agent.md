@@ -144,11 +144,21 @@ never refused this way.
 Step summaries (the dock shows them as given) are in the interface language and never
 show block indexes: they count paragraphs and name the heading the range sits under
 ("Replaced 2 paragraphs under “Results”"; `step summaries count paragraphs and name the
-heading they are under`). The tool output for the model keeps the indexes.
+heading they are under`). The tool output for the model keeps the indexes. An
+`apply_ops` batch with more than three changing ops reads as one line, "Formatted 12
+paragraphs" (formatting ops only) or "Edited 12 paragraphs", counting the top-level
+blocks it changed or removed; the model still gets every op's result (`a large
+apply_ops step summary collapses to the paragraphs it changed`). The Render step reads
+"Rendered page 3" in the interface language.
 
 Block indexes are tool vocabulary: the prompt tells the model never to write them to
 the user ("block 126") and to name a place by its heading or a short quote instead
 (`the Docs prompt keeps block numbers out of replies to the user`).
+
+A vague request that does not say what to change ("Make it better.") is not edited on
+a guess: the prompt tells the model to ask what to change, or to propose a short plan
+and wait, before editing, as the PDF prompt does (`the Docs prompt asks before editing
+on a vague request`).
 
 ## External stores and history
 
@@ -176,6 +186,13 @@ between starts a new event). Ending the run closes the group. "Undo run" runs th
 editor's normal undo while the run's group is still the latest event; after a later
 manual edit it answers `not-latest`. Comments, notes, headers, sections, styles and
 watermarks are in the same history steps, so they undo together with the body.
+
+An edit the editor makes in reaction to the run's edit joins the run's event: list
+items made where the document had no list get their list (numId) from the
+controller's fill, which appends to the edit that made them. A separate event would
+be undone alone and filled again at once, so neither Undo run nor the editor's Undo
+could get past it. Undo run walks back to the depth before the run's first edit and
+stops at an undo that does not lower the depth, so it never spins.
 
 ## Selection queues
 
@@ -258,6 +275,10 @@ Acceptance:
 - `Stop keeps edits already installed in the run`
 - `a run is one undo group and Undo run reverts it`
 - `Undo run answers not-latest after a later manual edit`
+- `Undo run after a list conversion restores the paragraphs`
+- `Undo run ends when an undone edit redoes itself at once`
+- `Undo run after a formatting run restores the document` (E2E,
+  `e2e/web/docs-ai-undo-run.spec.ts`)
 - `body tools preserve track changes and mapped edit queues`
 - `a manual edit while a tool prepares refuses the call`
 - `a captured selection follows manual edits made before and between tool calls`

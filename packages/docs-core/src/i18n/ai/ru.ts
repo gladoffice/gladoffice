@@ -85,6 +85,8 @@ export const ru = {
   aiSumApplyCommands: 'Применение команд форматирования',
   aiSumFindText: 'Выполнен поиск по документу',
   aiSumReadGuide: 'Прочитано руководство по редактированию',
+  aiSumRenderedPage: 'Отрисована страница {pages}',
+  aiSumRenderedPages: 'Отрисованы страницы {pages}',
   aiSumTrackChangesOn: 'Исправления включены',
   aiSumTrackChangesOff: 'Исправления выключены',
   aiSumReplacePicture: 'Рисунок заменён',
@@ -108,5 +110,8 @@ export const ru = {
   aiCmdToBody: 'Возвращено элементов списка в основной текст: {count}',
   aiCmdImages: 'Обновлено изображений: {count}',
   aiCmdToc: 'Вставлено оглавление (элементов: {count})',
+  aiCmdStyleApplied: 'Стиль абзаца применен к абзацам: {count}',
+  aiCmdFormatted: 'Отформатировано абзацев: {count}',
+  aiCmdEdited: 'Отредактировано абзацев: {count}',
   aiCmdSkipped: ' (пропущено защищенных элементов: {count})',
 } satisfies Record<keyof typeof zh, string>

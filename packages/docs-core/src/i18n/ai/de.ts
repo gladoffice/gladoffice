@@ -86,6 +86,8 @@ export const de = {
   aiSumApplyCommands: 'Formatierungsbefehle anwenden',
   aiSumFindText: 'Dokument durchsucht',
   aiSumReadGuide: 'Bearbeitungsleitfaden gelesen',
+  aiSumRenderedPage: 'Seite {pages} gerendert',
+  aiSumRenderedPages: 'Seiten {pages} gerendert',
   aiSumTrackChangesOn: 'Änderungen nachverfolgen eingeschaltet',
   aiSumTrackChangesOff: 'Änderungen nachverfolgen ausgeschaltet',
   aiSumReplacePicture: 'Bild ersetzt',
@@ -110,5 +112,8 @@ export const de = {
   aiCmdToBody: '{count} Listenelement(e) in Fließtext zurückverwandelt',
   aiCmdImages: '{count} Bild(er) aktualisiert',
   aiCmdToc: 'Inhaltsverzeichnis eingefügt ({count} Einträge)',
+  aiCmdStyleApplied: 'Absatzformatvorlage angewendet (Absätze: {count})',
+  aiCmdFormatted: 'Absätze formatiert: {count}',
+  aiCmdEdited: 'Absätze bearbeitet: {count}',
   aiCmdSkipped: ' ({count} geschützte Elemente übersprungen)',
 } satisfies Record<keyof typeof zh, string>

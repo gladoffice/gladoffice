@@ -85,6 +85,8 @@ export const ms = {
   aiSumApplyCommands: 'Guna perintah pemformatan',
   aiSumFindText: 'Carian dokumen dilakukan',
   aiSumReadGuide: 'Panduan penyuntingan dibaca',
+  aiSumRenderedPage: 'Halaman {pages} dirender',
+  aiSumRenderedPages: 'Halaman {pages} dirender',
   aiSumTrackChangesOn: 'Jejak Perubahan dihidupkan',
   aiSumTrackChangesOff: 'Jejak Perubahan dimatikan',
   aiSumReplacePicture: 'Gambar diganti',
@@ -108,5 +110,8 @@ export const ms = {
   aiCmdToBody: '{count} item senarai dikembalikan kepada teks isi',
   aiCmdImages: '{count} imej dikemas kini',
   aiCmdToc: 'Jadual kandungan disisipkan ({count} entri)',
+  aiCmdStyleApplied: 'Gaya perenggan digunakan pada {count} perenggan',
+  aiCmdFormatted: '{count} perenggan diformatkan',
+  aiCmdEdited: '{count} perenggan disunting',
   aiCmdSkipped: ' ({count} item dilindungi dilangkau)',
 } satisfies Record<keyof typeof zh, string>

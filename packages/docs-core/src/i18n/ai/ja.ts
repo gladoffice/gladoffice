@@ -85,6 +85,8 @@ export const ja = {
   aiSumApplyCommands: '書式コマンドを実行',
   aiSumFindText: '文書内を検索',
   aiSumReadGuide: '編集ガイドを参照',
+  aiSumRenderedPage: 'ページ{pages}をレンダリング',
+  aiSumRenderedPages: 'ページ{pages}をレンダリング',
   aiSumTrackChangesOn: '変更履歴の記録をオンに設定',
   aiSumTrackChangesOff: '変更履歴の記録をオフに設定',
   aiSumReplacePicture: '画像を置換',
@@ -108,5 +110,8 @@ export const ja = {
   aiCmdToBody: '{count}個のリスト項目を本文に戻しました',
   aiCmdImages: '{count}枚の画像を更新しました',
   aiCmdToc: '目次を挿入しました({count}項目)',
+  aiCmdStyleApplied: '{count}個の段落に段落スタイルを適用しました',
+  aiCmdFormatted: '{count}個の段落を書式設定しました',
+  aiCmdEdited: '{count}個の段落を編集しました',
   aiCmdSkipped: '({count}個の保護された項目をスキップ)',
 } satisfies Record<keyof typeof zh, string>

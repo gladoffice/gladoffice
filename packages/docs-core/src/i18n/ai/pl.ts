@@ -85,6 +85,8 @@ export const pl = {
   aiSumApplyCommands: 'Zastosuj polecenia formatowania',
   aiSumFindText: 'Przeszukano dokument',
   aiSumReadGuide: 'Przeczytano przewodnik edycji',
+  aiSumRenderedPage: 'Wyrenderowano stronę {pages}',
+  aiSumRenderedPages: 'Wyrenderowano strony {pages}',
   aiSumTrackChangesOn: 'Włączono śledzenie zmian',
   aiSumTrackChangesOff: 'Wyłączono śledzenie zmian',
   aiSumReplacePicture: 'Zastąpiono obraz',
@@ -109,5 +111,8 @@ export const pl = {
   aiCmdToBody: 'Przywrócono elementów listy do tekstu podstawowego: {count}',
   aiCmdImages: 'Zaktualizowano obrazów: {count}',
   aiCmdToc: 'Wstawiono spis treści (pozycji: {count})',
+  aiCmdStyleApplied: 'Zastosowano styl akapitu w akapitach: {count}',
+  aiCmdFormatted: 'Sformatowano akapitów: {count}',
+  aiCmdEdited: 'Edytowano akapitów: {count}',
   aiCmdSkipped: ' (pominięto chronione elementy: {count})',
 } satisfies Record<keyof typeof zh, string>

@@ -84,6 +84,8 @@ export const th = {
   aiSumApplyCommands: 'ใช้คำสั่งการจัดรูปแบบ',
   aiSumFindText: 'ค้นหาในเอกสารแล้ว',
   aiSumReadGuide: 'อ่านคู่มือการแก้ไขแล้ว',
+  aiSumRenderedPage: 'เรนเดอร์หน้า {pages} แล้ว',
+  aiSumRenderedPages: 'เรนเดอร์หน้า {pages} แล้ว',
   aiSumTrackChangesOn: 'เปิดการติดตามการเปลี่ยนแปลงแล้ว',
   aiSumTrackChangesOff: 'ปิดการติดตามการเปลี่ยนแปลงแล้ว',
   aiSumReplacePicture: 'แทนที่รูปภาพแล้ว',
@@ -107,5 +109,8 @@ export const th = {
   aiCmdToBody: 'แปลงรายการ {count} รายการกลับเป็นเนื้อความแล้ว',
   aiCmdImages: 'อัปเดตรูปภาพ {count} รูปแล้ว',
   aiCmdToc: 'แทรกสารบัญแล้ว ({count} รายการ)',
+  aiCmdStyleApplied: 'ใช้สไตล์ย่อหน้ากับ {count} ย่อหน้าแล้ว',
+  aiCmdFormatted: 'จัดรูปแบบ {count} ย่อหน้าแล้ว',
+  aiCmdEdited: 'แก้ไข {count} ย่อหน้าแล้ว',
   aiCmdSkipped: ' (ข้ามรายการที่ได้รับการป้องกัน {count} รายการ)',
 } satisfies Record<keyof typeof zh, string>

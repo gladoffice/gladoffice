@@ -85,6 +85,8 @@ export const cs = {
   aiSumApplyCommands: 'Použít příkazy formátování',
   aiSumFindText: 'Dokument prohledán',
   aiSumReadGuide: 'Průvodce úpravami přečten',
+  aiSumRenderedPage: 'Vykreslena stránka {pages}',
+  aiSumRenderedPages: 'Vykresleny stránky {pages}',
   aiSumTrackChangesOn: 'Sledování změn zapnuto',
   aiSumTrackChangesOff: 'Sledování změn vypnuto',
   aiSumReplacePicture: 'Obrázek nahrazen',
@@ -108,5 +110,8 @@ export const cs = {
   aiCmdToBody: 'Počet položek seznamu převedených zpět na běžný text: {count}',
   aiCmdImages: 'Aktualizováno obrázků: {count}',
   aiCmdToc: 'Vložen obsah (počet položek: {count})',
+  aiCmdStyleApplied: 'Použit styl odstavce u odstavců: {count}',
+  aiCmdFormatted: 'Naformátováno odstavců: {count}',
+  aiCmdEdited: 'Upraveno odstavců: {count}',
   aiCmdSkipped: ' (přeskočeno chráněných položek: {count})',
 } satisfies Record<keyof typeof zh, string>

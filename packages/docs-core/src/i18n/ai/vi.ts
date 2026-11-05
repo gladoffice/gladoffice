@@ -85,6 +85,8 @@ export const vi = {
   aiSumApplyCommands: 'Áp dụng các lệnh định dạng',
   aiSumFindText: 'Đã tìm trong tài liệu',
   aiSumReadGuide: 'Đã đọc hướng dẫn chỉnh sửa',
+  aiSumRenderedPage: 'Đã kết xuất trang {pages}',
+  aiSumRenderedPages: 'Đã kết xuất trang {pages}',
   aiSumTrackChangesOn: 'Đã bật Theo dõi thay đổi',
   aiSumTrackChangesOff: 'Đã tắt Theo dõi thay đổi',
   aiSumReplacePicture: 'Đã thay ảnh',
@@ -108,5 +110,8 @@ export const vi = {
   aiCmdToBody: 'Đã chuyển đổi {count} mục danh sách trở lại thành văn bản nội dung',
   aiCmdImages: 'Đã cập nhật {count} hình ảnh',
   aiCmdToc: 'Đã chèn mục lục ({count} mục)',
+  aiCmdStyleApplied: 'Đã áp dụng kiểu đoạn văn cho {count} đoạn văn',
+  aiCmdFormatted: 'Đã định dạng {count} đoạn văn',
+  aiCmdEdited: 'Đã chỉnh sửa {count} đoạn văn',
   aiCmdSkipped: ' (đã bỏ qua {count} mục được bảo vệ)',
 } satisfies Record<keyof typeof zh, string>

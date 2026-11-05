@@ -84,6 +84,8 @@ export const hi = {
   aiSumApplyCommands: 'स्वरूपण आदेश लागू करें',
   aiSumFindText: 'दस्तावेज़ में खोजा गया',
   aiSumReadGuide: 'संपादन गाइड पढ़ी गई',
+  aiSumRenderedPage: 'पृष्ठ {pages} रेंडर किया गया',
+  aiSumRenderedPages: 'पृष्ठ {pages} रेंडर किए गए',
   aiSumTrackChangesOn: 'परिवर्तन ट्रैक करें चालू किया गया',
   aiSumTrackChangesOff: 'परिवर्तन ट्रैक करें बंद किया गया',
   aiSumReplacePicture: 'चित्र बदला गया',
@@ -107,5 +109,8 @@ export const hi = {
   aiCmdToBody: '{count} सूची आइटम मुख्य टेक्स्ट में वापस बदले गए',
   aiCmdImages: '{count} चित्र अपडेट किए गए',
   aiCmdToc: 'विषय-सूची सम्मिलित की गई ({count} प्रविष्टियाँ)',
+  aiCmdStyleApplied: '{count} अनुच्छेद पर अनुच्छेद शैली लागू की गई',
+  aiCmdFormatted: '{count} अनुच्छेद स्वरूपित किए गए',
+  aiCmdEdited: '{count} अनुच्छेद संपादित किए गए',
   aiCmdSkipped: ' ({count} सुरक्षित आइटम छोड़े गए)',
 } satisfies Record<keyof typeof zh, string>

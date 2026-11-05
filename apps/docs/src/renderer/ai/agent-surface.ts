@@ -751,8 +751,11 @@ export function createDocsAgentSurface(options: DocsAgentOptions) {
       if (!editable()) throw new AgentSurfaceError('forbidden', 'The document is read-only.')
       // every history event since the run's first edit is the run's own (latest)
       const start = edits.startDepth ?? undoDepth(editor.state) - 1
-      while (undoDepth(editor.state) > start && editor.commands.undo()) {
-        /* one history event per step */
+      for (let depth = undoDepth(editor.state); depth > start; ) {
+        // an undo that leaves the depth where it was (an edit that redoes itself) ends
+        // the walk instead of spinning forever
+        if (!editor.commands.undo() || undoDepth(editor.state) >= depth) break
+        depth = undoDepth(editor.state)
       }
       runs.delete(runId)
       return 'undone'

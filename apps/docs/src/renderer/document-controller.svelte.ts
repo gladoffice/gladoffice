@@ -262,6 +262,7 @@ import {
   continueNumbering as continueNumberingImpl,
   currentListTarget as currentListTargetImpl,
   createCustomListDef as createCustomListDefImpl,
+  installListNumIdFill,
   restartNumbering as restartNumberingImpl,
   type NumberingContext,
 } from './numbering-actions'
@@ -3387,36 +3388,7 @@ export function createDocumentController(options: DocumentControllerOptions) {
 
   $effect(() => {
     void [editor, allocateListNumId]
-    return untrack(() => {
-      if (!editor) return
-      const fill = () => {
-        const missing: Array<{ pos: number; attrs: Record<string, unknown> }> = []
-        const reuse: Partial<Record<'bullet' | 'ordered', string>> = {}
-        editor.state.doc.descendants((node, pos) => {
-          if (node.type.name !== 'docListItem') return
-          const kind = (node.attrs.kind as 'bullet' | 'ordered') ?? 'bullet'
-          if (node.attrs.numId !== null) {
-            if (!reuse[kind]) reuse[kind] = String(node.attrs.numId)
-            return
-          }
-          missing.push({ pos, attrs: node.attrs })
-        })
-        if (missing.length === 0) return
-        const idOf: Partial<Record<'bullet' | 'ordered', string | null>> = {}
-        let tr = editor.state.tr
-        for (const item of missing) {
-          const kind = (item.attrs.kind as 'bullet' | 'ordered') ?? 'bullet'
-          if (!(kind in idOf)) idOf[kind] = reuse[kind] ?? allocateListNumId(kind)
-          const numId = idOf[kind]
-          if (numId) tr = tr.setNodeMarkup(item.pos, undefined, { ...item.attrs, numId })
-        }
-        if (tr.docChanged) editor.view.dispatch(tr)
-      }
-      editor.on('update', fill)
-      return () => {
-        editor.off('update', fill)
-      }
-    })
+    return untrack(() => (editor ? installListNumIdFill(editor, allocateListNumId) : undefined))
   })
 
   function pgNumTargetIsCurrent(): boolean {
