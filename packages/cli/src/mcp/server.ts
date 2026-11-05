@@ -24,7 +24,7 @@ import {
 import { musicLibraryDir, templatesDir } from '../resources'
 import { buildArgv, resolveTools, toolShape, type ResolvedTool } from './tools'
 import { rivalParameters, strictInput, unknownParameters } from './strict'
-import { mcpEnvelope, mcpWording } from './wording'
+import { mcpEnvelope, mcpErrorTerms, mcpWording } from './wording'
 
 const ABOUT =
   'GladOffice: create, read, convert and edit documents locally (docx, xlsx, pptx, pdf, md, html, csv, GladOffice designs .glad, GladOffice music .gladmusic, plain text). Everything runs in this process; nothing is sent anywhere.'
@@ -198,7 +198,13 @@ export async function createMcpServer(
           unknownParameters(tool.name, args, Object.keys(shape)) ?? rivalParameters(tool, args)
         if (refused) return toResult({ error: refused }, { ctx, tools })
         const outcome = await runTool(tool, { ...(args as Record<string, unknown>) }, ctx)
-        return toResult(outcome, { images: tool.images, plainText: tool.plainText, ctx, tools })
+        return toResult(outcome, {
+          images: tool.images,
+          plainText: tool.plainText,
+          ctx,
+          tools,
+          tool,
+        })
       },
     )
   }
@@ -259,10 +265,18 @@ async function runTool(
 
 async function toResult(
   outcome: Outcome,
-  opts: { images?: boolean; plainText?: boolean; ctx: McpContext; tools: ResolvedTool[] },
+  opts: {
+    images?: boolean
+    plainText?: boolean
+    ctx: McpContext
+    tools: ResolvedTool[]
+    /** the command tool that ran: its errors are worded with its parameter names */
+    tool?: ResolvedTool
+  },
 ): Promise<CallToolResult> {
   if (outcome.error) {
-    const error = mcpEnvelope(outcome.error, opts.tools)
+    const worded = mcpEnvelope(outcome.error, opts.tools)
+    const error = opts.tool ? mcpErrorTerms(worded, opts.tool, opts.ctx.scratchDir) : worded
     return { isError: true, content: [{ type: 'text', text: JSON.stringify(error) }] }
   }
   // downloads (they add their URLs to the result) and images come first, from the

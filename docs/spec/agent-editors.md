@@ -152,7 +152,10 @@ gets only names it can call (2026-10-28, MCP test pass: the MCP guides named
   `gladoffice …` command turned into its tool call, found from the tool table
   (`slides_check {"file":"deck/outline.json"}`; inline ops and specs as `[…]`), and the
   Docs assistant's `get_document_context` named `docs_read`. Document content (text,
-  cells, runs, HTML, Markdown) is never rewritten.
+  cells, runs, HTML, Markdown) is never rewritten. A command tool's error names its
+  parameters, not the command's flags (`--force` → `` `force` ``), and the file the server
+  wrote for an inline parameter by that parameter's name, never its scratch path
+  (`words command errors in MCP terms: parameter names, never a scratch path`).
 - **`guide <domain> --index`** lists each group's ops with one line each, for every
   domain (it was slides only); the music guide lists the instrument presets once.
 
