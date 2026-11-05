@@ -123,7 +123,9 @@ user did not make (AGENTS.md) and most image hosts refuse cross-origin reads any
 `render {pages?, scale?}` draws one-based pages of the pagination preview with the
 PDF export's page-picture pipeline (`sheetPictures` in `web/pdf-export/render.ts`),
 text included. A closed preview opens for the render and closes again; the mount
-passes the preview switch as `DocsAgentOptions.pagePreview`. See
+passes the preview switch as `DocsAgentOptions.pagePreview`. The picture, like the PDF
+export, never shows the editor's yellow AI-change highlight (`.ai-changed`): the model
+read it as document formatting and tried to remove it. See
 [agent-editors.md](agent-editors.md#render).
 
 ## External stores and history

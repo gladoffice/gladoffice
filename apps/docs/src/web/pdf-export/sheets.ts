@@ -46,6 +46,7 @@ const CHROME_CSS = `
 .docs-pdf-copy .page-hf-header,
 .docs-pdf-copy .page-hf-footer { border-color: transparent !important; }
 .docs-pdf-copy .doc-protected { background: none !important; }
+.docs-pdf-copy .ai-changed { background: none !important; box-shadow: none !important; }
 .docs-pdf-copy .pv-page { margin: 0 !important; box-shadow: none !important; }
 `
 

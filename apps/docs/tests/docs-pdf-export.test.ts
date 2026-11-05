@@ -245,6 +245,19 @@ describe('Docs PDF equations', () => {
     expect(hiding.map((rule) => rule.style.getPropertyValue('display'))).toEqual(['none'])
   })
 
+  // docs/spec/docs-shared-agent.md, Render: the model took the highlight for formatting
+  it('the PDF copy and the render picture leave out the AI-change highlight', () => {
+    const preview = document.body.appendChild(document.createElement('div'))
+    preview.className = 'pagination-preview'
+    const holder = createHolder(preview)
+    const rules = Array.from(holder.querySelector('style')!.sheet!.cssRules) as CSSStyleRule[]
+    const plain = rules.filter((rule) =>
+      rule.selectorText.split(',').some((part) => part.trim() === '.docs-pdf-copy .ai-changed'),
+    )
+    expect(plain.map((rule) => rule.style.getPropertyValue('background'))).toEqual(['none'])
+    expect(plain.map((rule) => rule.style.getPropertyValue('box-shadow'))).toEqual(['none'])
+  })
+
   // docs/spec/fonts.md, The math font (jsdom drops an @font-face's src, so the face itself)
   it('a page picture with an equation carries the math font whole', async () => {
     const woff2 = new Uint8Array([0x77, 0x4f, 0x46, 0x32, 1, 2, 3])
