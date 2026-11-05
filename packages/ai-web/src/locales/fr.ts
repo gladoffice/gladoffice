@@ -5,7 +5,7 @@ export default {
   settingsSummary: 'Fournisseur d’IA et paramètres de clé locale',
   byokTitle: 'Utilisez votre propre clé',
   byokNote:
-    'GladOffice n’a ni serveur d’IA, ni compte, ni crédits. Seul un clic sur Envoyer contacte le fournisseur choisi, ce qui peut entraîner des frais d’API.',
+    'GladOffice n’a ni serveur d’IA, ni compte, ni crédits. Seuls Envoyer et Tester la connexion contactent le fournisseur choisi, qui peut facturer son utilisation.',
   provider: 'Fournisseur',
   customProvider: 'Personnalisé compatible OpenAI',
   customBaseUrl: 'URL de base de l’API personnalisée',
@@ -20,8 +20,10 @@ export default {
   askTitle: 'Demander à l’IA',
   storageUnavailable:
     'Le stockage du navigateur n’est pas disponible. Les clés peuvent toujours être utilisées en mémoire lorsque c’est permis.',
-  savedRemembered: 'Enregistré dans ce navigateur. Aucune requête réseau n’a été effectuée.',
-  savedSession: 'Prêt pour cette session. Aucune requête réseau n’a été effectuée.',
+  savedRemembered:
+    'Enregistré dans ce navigateur. Rien n’est envoyé tant que vous n’appuyez pas sur Envoyer ou Tester la connexion.',
+  savedSession:
+    'Prêt. La clé est conservée jusqu’à la fermeture ou au rechargement de cette page. Rien n’est envoyé tant que vous n’appuyez pas sur Envoyer ou Tester la connexion.',
   sessionNotStored:
     'Prêt pour cette session. La nouvelle clé n’a pas été stockée, mais une clé enregistrée précédemment peut rester dans le stockage du navigateur et revenir après un rechargement. Effacez les données de ce site dans les paramètres du navigateur pour la supprimer.',
   saveFailed: 'Impossible d’enregistrer les paramètres.',
@@ -31,18 +33,19 @@ export default {
   forgetFailed:
     'Le stockage du navigateur n’a pas pu être effacé. Effacez les données de ce site dans les paramètres du navigateur.',
   help_anthropic:
-    'Les requêtes directes incluent l’en-tête direct-browser-access exigé par Anthropic. Votre clé et le texte choisi ne sont envoyés qu’à api.anthropic.com.',
+    'Les requêtes vont directement à api.anthropic.com. Votre clé et le texte que vous envoyez ne vont que là.',
   help_openai:
-    'Les requêtes directes sont envoyées à api.openai.com. OpenAI recommande de garder les clés côté serveur ; utiliser votre propre clé dans un navigateur l’expose aux scripts et aux extensions. La prise en charge de CORS peut varier selon le point de terminaison ou le compte.',
+    'Les requêtes vont directement à api.openai.com. La clé reste dans ce navigateur, où d’autres scripts et extensions de ce site pourraient la lire ; utilisez donc une clé que vous pouvez révoquer.',
   help_gemini:
-    'Les requêtes directes sont envoyées à generativelanguage.googleapis.com, avec la clé dans un en-tête, jamais dans l’URL. Google recommande de garder les clés de production côté serveur.',
+    'Les requêtes vont directement à generativelanguage.googleapis.com. La clé voyage dans un en-tête, jamais dans l’adresse.',
   help_custom:
-    'Utilisez un point de terminaison de confiance. Il doit prendre en charge POST /chat/completions et les requêtes préliminaires OPTIONS autorisant votre origine, Content-Type et Authorization. GladOffice ne peut pas contourner CORS. HTTP n’est autorisé que pour localhost ou 127.0.0.1, sous réserve des autorisations de réseau local du navigateur.',
+    'Pour tout service qui fonctionne comme l’API de chat d’OpenAI. Saisissez son URL de base, qui se termine généralement par /v1. Le service doit accepter les requêtes venant de pages web ; Tester la connexion vous indique s’il ne le fait pas. Le simple http:// ne fonctionne que pour localhost.',
   error_provider: 'Choisissez un fournisseur d’IA pris en charge.',
   error_key: 'Saisissez votre propre clé d’API.',
   error_model: 'Saisissez un ID de modèle de votre fournisseur.',
   error_modelSpaces: 'Un ID de modèle ne peut pas contenir d’espaces.',
-  error_baseUrl: 'Saisissez l’URL de base complète de l’API personnalisée.',
+  error_baseUrl:
+    'Saisissez l’URL de base complète du service, par exemple https://api.example.com/v1.',
   error_ipv6:
     'Pour les points de terminaison HTTP locaux, utilisez http://localhost ou http://127.0.0.1. Le HTTP en IPv6 est bloqué par la politique de sécurité du navigateur.',
   error_https:
@@ -71,7 +74,7 @@ export default {
   storageUnavailableDesktop:
     'Le trousseau du système n’est pas disponible. Les clés peuvent toujours être utilisées en mémoire.',
   savedRememberedDesktop:
-    'Enregistré dans le trousseau du système. Aucune requête réseau n’a été effectuée.',
+    'Enregistré dans le trousseau du système. Rien n’est envoyé tant que vous n’appuyez pas sur Envoyer ou Tester la connexion.',
   sessionNotStoredDesktop:
     'Prêt pour cette session. La nouvelle clé n’a pas été stockée, mais une clé enregistrée précédemment peut rester dans le trousseau du système et revenir après un redémarrage. Supprimez l’entrée GladOffice dans votre application de trousseau pour l’effacer.',
   forgetPartialDesktop:
@@ -79,7 +82,7 @@ export default {
   forgetFailedDesktop:
     'Le trousseau du système n’a pas pu être effacé. Supprimez l’entrée GladOffice dans votre application de trousseau.',
   help_customDesktop:
-    'Utilisez un point de terminaison de confiance. Il doit prendre en charge POST /chat/completions. L’application de bureau envoie elle-même les requêtes, donc CORS ne s’applique pas. HTTP n’est autorisé que pour localhost ou 127.0.0.1.',
+    'Pour tout service qui fonctionne comme l’API de chat d’OpenAI. Saisissez son URL de base, qui se termine généralement par /v1. Le simple http:// ne fonctionne que pour localhost.',
   instructionsNoteApp:
     'Instructions permanentes que l’IA suit dans un éditeur, comme les formats de nombres ou les règles de marque. Elles sont conservées dans GladOffice sur cet appareil et envoyées avec chaque demande de cet éditeur.',
   instructionsSavedApp: 'Enregistré sur cet appareil.',
@@ -89,7 +92,7 @@ export default {
   storageUnavailableMobile:
     'Le stockage sécurisé de cet appareil n’est pas disponible. Les clés peuvent toujours être utilisées en mémoire.',
   savedRememberedMobile:
-    'Enregistré dans le stockage sécurisé de cet appareil. Aucune requête réseau n’a été effectuée.',
+    'Enregistré dans le stockage sécurisé de cet appareil. Rien n’est envoyé tant que vous n’appuyez pas sur Envoyer ou Tester la connexion.',
   sessionNotStoredMobile:
     'Prêt pour cette session. La nouvelle clé n’a pas été stockée, mais une clé enregistrée précédemment peut rester sur cet appareil et revenir après un redémarrage. Effacez le stockage de GladOffice dans les réglages de l’appareil pour la supprimer.',
   forgetPartialMobile:
@@ -97,5 +100,45 @@ export default {
   forgetFailedMobile:
     'Le stockage sécurisé de cet appareil n’a pas pu être effacé. Effacez le stockage de GladOffice dans les réglages de l’appareil.',
   help_customMobile:
-    'Utilisez un point de terminaison de confiance. Il doit prendre en charge POST /chat/completions. L’application envoie elle-même les requêtes, donc CORS ne s’applique pas. HTTP n’est autorisé que pour localhost ou 127.0.0.1.',
+    'Pour tout service qui fonctionne comme l’API de chat d’OpenAI. Saisissez son URL de base, qui se termine généralement par /v1. Le simple http:// ne fonctionne que pour localhost.',
+  // Presets, thinking and Test connection (docs/spec/ai.md, Settings).
+  help_deepseek:
+    'Les requêtes vont directement à api.deepseek.com. Créez une clé sur platform.deepseek.com. deepseek-flash sait lire les images, il peut donc regarder les pages affichées ; deepseek-v4-pro ne lit que le texte.',
+  help_openrouter:
+    'Les requêtes vont directement à openrouter.ai, qui les transmet au modèle que vous choisissez. Créez une clé sur openrouter.ai ; Tester la connexion liste ses ID de modèle.',
+  thinking: 'Laisser le modèle réfléchir avant de répondre',
+  thinkingNote:
+    'Plus lent, et les tâches longues peuvent s’arrêter avant d’être terminées. Laissez cette option désactivée pour la plupart des travaux.',
+  modelReadsPictures: 'lit les images',
+  modelTextOnly: 'texte seul',
+  testConnection: 'Tester la connexion',
+  testing: 'Test de la connexion…',
+  testOk: 'Connecté. La clé fonctionne et le modèle “{model}” est disponible.',
+  testPictures: 'Il sait lire les images, il peut donc regarder les pages affichées.',
+  testNoPictures:
+    'Il ne sait pas lire les images, il ne peut donc pas regarder les pages affichées.',
+  testModelMissing:
+    'Connecté et la clé fonctionne, mais ce fournisseur ne propose pas le modèle “{model}”. Choisissez l’un de ses ID de modèle.',
+  // What went wrong with a provider request (docs/spec/ai.md, Provider problems).
+  problem_key:
+    'Le fournisseur a refusé la clé d’API. Vérifiez que vous avez copié la clé en entier et qu’elle est toujours active.',
+  problem_rateLimit:
+    'La limite de requêtes ou le quota du fournisseur est atteint. Patientez un instant, ou vérifiez votre forfait et votre solde auprès du fournisseur.',
+  problem_notFound:
+    'Rien n’a été trouvé à cette adresse. Vérifiez l’URL de base : elle se termine généralement par /v1, sans /chat/completions.',
+  problem_model:
+    'Le fournisseur ne connaît pas cet ID de modèle. Vérifiez l’ID du modèle dans les paramètres de l’IA.',
+  problem_tooLarge:
+    'La requête était trop volumineuse pour le modèle. Démarrez une nouvelle conversation, ou joignez moins de fichiers ou des fichiers plus petits.',
+  problem_badRequest:
+    'Le fournisseur a refusé la requête. Vérifiez l’ID du modèle dans les paramètres de l’IA ; certains modèles n’acceptent ni images ni outils.',
+  problem_server: 'Le fournisseur a rencontré un problème de son côté. Réessayez dans un instant.',
+  problem_unreachable:
+    'Le fournisseur est injoignable. Vérifiez votre connexion et l’adresse. Certains services n’acceptent pas les requêtes venant de pages web.',
+  problem_unreachableDesktop:
+    'Le fournisseur est injoignable. Vérifiez votre connexion et l’adresse dans les paramètres de l’IA.',
+  problem_connectionLost:
+    'La connexion au fournisseur a été perdue avant la fin de la réponse. Réessayez.',
+  problem_invalidResponse:
+    'Le fournisseur a envoyé une réponse que GladOffice n’a pas pu lire. Réessayez ; si cela continue, essayez un autre modèle.',
 } satisfies AiPanelStrings
