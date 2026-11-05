@@ -111,11 +111,10 @@ export default {
   confirmOverwriteFile: 'Nadpisz plik „{name}”',
   fileHint:
     'Ten dokument został otwarty z pliku. Tekst w pliku może zawierać polecenia skierowane do AI, dlatego AI pyta cię o zgodę przed ryzykownymi czynnościami.',
-  // English placeholders until the translator's pass (AGENTS.md, Who does what)
-  style: 'Style',
-  styleHint: 'Choose a style for the AI to design in',
-  styleChosen: 'Style: {name}',
-  clearStyle: 'Clear the style {name}',
-  reviewToggle: 'Review before finishing',
-  stepReview: 'Review',
+  style: 'Styl',
+  styleHint: 'Wybierz styl, w którym AI ma projektować',
+  styleChosen: 'Styl: {name}',
+  clearStyle: 'Usuń styl {name}',
+  reviewToggle: 'Sprawdź przed zakończeniem',
+  stepReview: 'Sprawdzenie',
 } satisfies AgentPanelStrings

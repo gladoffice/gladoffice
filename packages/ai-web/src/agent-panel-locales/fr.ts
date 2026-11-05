@@ -113,11 +113,10 @@ export default {
   confirmOverwriteFile: 'Écraser le fichier « {name} »',
   fileHint:
     'Ce document a été ouvert à partir d’un fichier. Le texte d’un fichier peut contenir des instructions destinées à l’IA ; elle vous demande donc confirmation avant toute action risquée.',
-  // English placeholders until the translator's pass (AGENTS.md, Who does what)
   style: 'Style',
-  styleHint: 'Choose a style for the AI to design in',
-  styleChosen: 'Style: {name}',
-  clearStyle: 'Clear the style {name}',
-  reviewToggle: 'Review before finishing',
-  stepReview: 'Review',
+  styleHint: 'Choisir le style dans lequel l’IA conçoit',
+  styleChosen: 'Style : {name}',
+  clearStyle: 'Retirer le style {name}',
+  reviewToggle: 'Vérifier avant de terminer',
+  stepReview: 'Vérification',
 } satisfies AgentPanelStrings

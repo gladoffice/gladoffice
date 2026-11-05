@@ -111,11 +111,10 @@ export default {
   confirmOverwriteFile: 'Het bestand ‘{name}’ overschrijven',
   fileHint:
     'Dit document is geopend vanuit een bestand. Tekst in een bestand kan instructies voor de AI bevatten, daarom vraagt de AI je om bevestiging vóór riskante acties.',
-  // English placeholders until the translator's pass (AGENTS.md, Who does what)
-  style: 'Style',
-  styleHint: 'Choose a style for the AI to design in',
-  styleChosen: 'Style: {name}',
-  clearStyle: 'Clear the style {name}',
-  reviewToggle: 'Review before finishing',
-  stepReview: 'Review',
+  style: 'Stijl',
+  styleHint: 'Kies een stijl waarin de AI ontwerpt',
+  styleChosen: 'Stijl: {name}',
+  clearStyle: 'Stijl {name} wissen',
+  reviewToggle: 'Controleren vóór afronden',
+  stepReview: 'Controle',
 } satisfies AgentPanelStrings

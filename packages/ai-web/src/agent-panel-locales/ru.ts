@@ -109,11 +109,10 @@ export default {
   confirmOverwriteFile: 'Перезапись файла «{name}»',
   fileHint:
     'Этот документ открыт из файла. Текст в файле может содержать инструкции, адресованные ИИ, поэтому ИИ спрашивает вас перед рискованными действиями.',
-  // English placeholders until the translator's pass (AGENTS.md, Who does what)
-  style: 'Style',
-  styleHint: 'Choose a style for the AI to design in',
-  styleChosen: 'Style: {name}',
-  clearStyle: 'Clear the style {name}',
-  reviewToggle: 'Review before finishing',
-  stepReview: 'Review',
+  style: 'Стиль',
+  styleHint: 'Выберите стиль, в котором ИИ будет оформлять',
+  styleChosen: 'Стиль: {name}',
+  clearStyle: 'Убрать стиль {name}',
+  reviewToggle: 'Проверить перед завершением',
+  stepReview: 'Проверка',
 } satisfies AgentPanelStrings

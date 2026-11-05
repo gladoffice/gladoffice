@@ -109,11 +109,10 @@ export default {
   confirmOverwriteFile: 'Přepsat soubor „{name}“',
   fileHint:
     'Tento dokument byl otevřen ze souboru. Text v souboru může obsahovat pokyny určené AI, proto se vás AI před rizikovými akcemi zeptá.',
-  // English placeholders until the translator's pass (AGENTS.md, Who does what)
-  style: 'Style',
-  styleHint: 'Choose a style for the AI to design in',
-  styleChosen: 'Style: {name}',
-  clearStyle: 'Clear the style {name}',
-  reviewToggle: 'Review before finishing',
-  stepReview: 'Review',
+  style: 'Styl',
+  styleHint: 'Vyberte styl, ve kterém bude AI navrhovat',
+  styleChosen: 'Styl: {name}',
+  clearStyle: 'Odebrat styl {name}',
+  reviewToggle: 'Zkontrolovat před dokončením',
+  stepReview: 'Kontrola',
 } satisfies AgentPanelStrings

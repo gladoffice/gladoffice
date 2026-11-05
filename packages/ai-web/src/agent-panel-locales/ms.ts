@@ -110,11 +110,10 @@ export default {
   confirmOverwriteFile: 'Tulis ganti fail “{name}”',
   fileHint:
     'Dokumen ini dibuka daripada fail. Teks dalam fail mungkin mengandungi arahan yang ditujukan kepada AI, jadi AI bertanya kepada anda sebelum tindakan berisiko.',
-  // English placeholders until the translator's pass (AGENTS.md, Who does what)
-  style: 'Style',
-  styleHint: 'Choose a style for the AI to design in',
-  styleChosen: 'Style: {name}',
-  clearStyle: 'Clear the style {name}',
-  reviewToggle: 'Review before finishing',
-  stepReview: 'Review',
+  style: 'Gaya',
+  styleHint: 'Pilih gaya yang digunakan AI untuk mereka bentuk',
+  styleChosen: 'Gaya: {name}',
+  clearStyle: 'Alih keluar gaya {name}',
+  reviewToggle: 'Semak sebelum selesai',
+  stepReview: 'Semakan',
 } satisfies AgentPanelStrings

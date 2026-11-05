@@ -110,11 +110,10 @@ export default {
   confirmOverwriteFile: 'फ़ाइल “{name}” को ओवरराइट करें',
   fileHint:
     'यह दस्तावेज़ किसी फ़ाइल से खोला गया है। फ़ाइल के टेक्स्ट में AI को दिए गए निर्देश हो सकते हैं, इसलिए जोखिम भरी कार्रवाइयों से पहले AI आपसे पूछता है।',
-  // English placeholders until the translator's pass (AGENTS.md, Who does what)
-  style: 'Style',
-  styleHint: 'Choose a style for the AI to design in',
-  styleChosen: 'Style: {name}',
-  clearStyle: 'Clear the style {name}',
-  reviewToggle: 'Review before finishing',
-  stepReview: 'Review',
+  style: 'स्टाइल',
+  styleHint: 'वह स्टाइल चुनें जिसमें AI डिज़ाइन करे',
+  styleChosen: 'स्टाइल: {name}',
+  clearStyle: 'स्टाइल {name} हटाएँ',
+  reviewToggle: 'पूरा करने से पहले जाँच करें',
+  stepReview: 'जाँच',
 } satisfies AgentPanelStrings

@@ -109,11 +109,10 @@ export default {
   confirmOverwriteFile: '“{name}” 파일 덮어쓰기',
   fileHint:
     '이 문서는 파일에서 열렸습니다. 파일 안의 텍스트에는 AI를 겨냥한 지침이 들어 있을 수 있으므로, AI는 위험한 작업 전에 먼저 확인합니다.',
-  // English placeholders until the translator's pass (AGENTS.md, Who does what)
-  style: 'Style',
-  styleHint: 'Choose a style for the AI to design in',
-  styleChosen: 'Style: {name}',
-  clearStyle: 'Clear the style {name}',
-  reviewToggle: 'Review before finishing',
-  stepReview: 'Review',
+  style: '스타일',
+  styleHint: 'AI가 디자인에 사용할 스타일 선택',
+  styleChosen: '스타일: {name}',
+  clearStyle: '{name} 스타일 해제',
+  reviewToggle: '완료 전에 검토',
+  stepReview: '검토',
 } satisfies AgentPanelStrings

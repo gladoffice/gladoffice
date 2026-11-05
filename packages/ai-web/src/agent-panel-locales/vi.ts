@@ -109,11 +109,10 @@ export default {
   confirmOverwriteFile: 'Ghi đè tệp “{name}”',
   fileHint:
     'Tài liệu này được mở từ một tệp. Văn bản trong tệp có thể chứa chỉ dẫn nhắm đến AI, nên AI sẽ hỏi bạn trước khi thực hiện các hành động rủi ro.',
-  // English placeholders until the translator's pass (AGENTS.md, Who does what)
-  style: 'Style',
-  styleHint: 'Choose a style for the AI to design in',
-  styleChosen: 'Style: {name}',
-  clearStyle: 'Clear the style {name}',
-  reviewToggle: 'Review before finishing',
-  stepReview: 'Review',
+  style: 'Phong cách',
+  styleHint: 'Chọn phong cách để AI thiết kế',
+  styleChosen: 'Phong cách: {name}',
+  clearStyle: 'Xóa phong cách {name}',
+  reviewToggle: 'Kiểm tra trước khi hoàn tất',
+  stepReview: 'Kiểm tra',
 } satisfies AgentPanelStrings
