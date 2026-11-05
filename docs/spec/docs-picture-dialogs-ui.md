@@ -32,7 +32,10 @@ a lasting Processing. A callback cannot run twice. Cancelling a still-valid pict
 the owning editor view before removing the modal, preserving its NodeSelection
 and Picture Format context in browsers whose native contenteditable focus would
 otherwise place a body caret. Passive disposal or an invalid target does not
-request that editor-view focus. Loading and canvas failures are visible and cannot apply stale
+request that editor-view focus. Remove Background opens with focus out of the editor
+(WebKit leaves it there on a button click, and the shared dialog would give it back natively,
+placing a caret and dropping the picture's selection); the editor view takes it back after.
+Loading and canvas failures are visible and cannot apply stale
 pixels. Crop receives canEdit, documentKey and canApply guards and a returnFocus
 element. Remove Background receives the captured source, a live language getter and
 an AbortSignal; its result goes through that same captured target.
@@ -47,6 +50,7 @@ Acceptance tests:
 - `Docs Picture tab removes the background through the shared dialog and undo restores the picture`
 - `Docs picture right-click removes the background through the shared dialog and undo restores the picture`
 - `Docs cancels background removal when its document closes`
+- `Docs background removal keeps its picture when the editor had focus at the click`
 - `Svelte Crop drags its handles with touch and pen as well as a mouse`
 - `Svelte picture dialogs show load and processing errors without applying`
 - `picture replacement preserves image identity and is one undoable operation`
