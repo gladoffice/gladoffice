@@ -123,7 +123,8 @@ panel language, never as host text`.
   the chat.
 - **Citations.** An answer cites places as markdown links the dock turns into buttons:
   Docs `[label](docnav://block/N)`, Sheets `[B12](sheetnav://Data!B12)`, PDF, Slides and
-  Design `[page 3](pagenav://3)` (one-based page or slide). A page citation goes to the
+  Design `[page 3](pagenav://3)` (one-based page or slide; the artboard prompt says
+  "slide" for a deck and "page" for every other kind). A page citation goes to the
   editor's `navigate` hook (the same as the workspace control's `navigate`); any other
   link stays text.
 - **Generation.**

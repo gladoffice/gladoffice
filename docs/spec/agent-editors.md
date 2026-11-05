@@ -105,7 +105,7 @@ its fields (design: `Usage: … (fields: guide <topic>)`; the CLI: `gladoffice g
   | MCP tool list with music (2026-10-25, +8 tools) |          | 55.0 KB | 56 KiB     |
   | Docs                                            | 57.1 KB  | 32.7 KB | 36,000     |
   | PDF                                             | 35.2 KB  | 23.7 KB | 26,000     |
-  | Design, Website & App, Slides                   | 27.4 KB  | 12.3 KB | 14,700     |
+  | Design, Website & App, Slides                   | 27.4 KB  | 12.3 KB | 15,100     |
   | the same, styled, with a brief                  | —        | 14.9 KB | 15,500     |
   | Sheets                                          | 14.2 KB  | 14.1 KB | 15,500     |
   | Code & Text                                     | 2.8 KB   | 2.8 KB  | none       |
@@ -236,6 +236,15 @@ a host: prompt, tools, bounded context, selection, tool execution and run undo.
   Each page shows its page role and each element its role (`title`, `subtitle`,
   `body`, …; template-semantics.md) when it has one, so the model can write the text of
   a role with `setText` without touching its look.
+- The prompt (real-model review, 2026-11-05) also: cites `[slide N]` in a deck and
+  `[page N]` elsewhere; allows at most 3 render or `design_check` rounds a request, then
+  a report of what is left; has the reply list numbers, names, dates or quotes the user
+  did not give as placeholders; after a template or `write_content` on existing content,
+  says which sections or texts were left out; in a deck, sizes text for the slide (on a
+  1920 px wide slide titles 56–80 px, body 28–40 px, never under 24 px); replaces a
+  template's photos that do not match the topic through `picture_search`. One template
+  per request was already a rule (`the prompt cites pages by their name, bounds checks
+  and flags invented facts`).
 - `design_apply {ops}` runs the shared ops atomically on an immer draft of the
   current document and installs the result with one `mapDocument` (one undo step).
   A batch that adds validator errors (a remote picture, a fill that is not a colour)

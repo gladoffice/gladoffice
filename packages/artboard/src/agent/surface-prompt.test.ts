@@ -84,6 +84,17 @@ describe.each(variants)('$kind prompt (templates: $templates)', ({ kind, templat
       expect(text).not.toContain('To change the look, apply another template')
     }
   })
+
+  // docs/spec/agent-editors.md, Design and Slides: the real-model review of 2026-11-05
+  it('the prompt cites pages by their name, bounds checks and flags invented facts', async () => {
+    const text = await prompt()
+    expect(text).toContain(kind === 'deck' ? '[slide 3](pagenav://3)' : '[page 3](pagenav://3)')
+    expect(text).not.toContain(kind === 'deck' ? '[page 3]' : '[slide 3]')
+    expect(text).toContain('at most 3 render or design_check rounds a request')
+    expect(text).toContain('numbers, names, dates or quotes the user did not give')
+    if (kind === 'deck') expect(text).toMatch(/body text 28.40 px/)
+    if (templates) expect(text).toContain('say which sections or texts it left out')
+  })
 })
 
 it('the generation tools preserve the requested scope instead of suggesting extra modules', () => {

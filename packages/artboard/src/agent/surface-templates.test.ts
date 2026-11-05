@@ -435,7 +435,9 @@ describe('artboard agent template tools', () => {
     const bytes = new TextEncoder().encode(JSON.stringify(manifest)).byteLength
     // 13,460 UTF-8 bytes with the creation brief and local-edit rules (2026-10-20);
     // 14,186 with measure_text, arrange, renameDocument and the shorter fonts line (2026-10-23);
-    // 14,527 with fixPositions (2026-11-01); 14,644 with the sample-text rule (2026-11-05).
-    expect(bytes, `${bytes} UTF-8 bytes`).toBeLessThanOrEqual(14_700)
+    // 14,527 with fixPositions (2026-11-01); 14,644 with the sample-text rule (2026-11-05);
+    // 15,045 with the real-model review rules: check rounds, placeholders, slide text
+    // sizes, left-out content, topic pictures (2026-11-05).
+    expect(bytes, `${bytes} UTF-8 bytes`).toBeLessThanOrEqual(15_100)
   })
 })
