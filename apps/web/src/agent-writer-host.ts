@@ -25,6 +25,11 @@ export interface AgentWriterHost {
   receive(message: unknown): boolean
   /** Hard cancel: New chat, Forget, deactivation or source invalidation. */
   abandon(): void
+  /**
+   * Stop the active write the way the editor's own Stop does: the partial text waits
+   * for the user's Keep or Discard. False when no write is streaming.
+   */
+  stop(): boolean
   dispose(): void
 }
 interface Active {
@@ -207,6 +212,7 @@ export function createAgentWriterHost(options: AgentWriterHostOptions): AgentWri
       cancel(active)
       controller.abandon()
     },
+    stop: () => !!active && current(active) && controller.stop(),
     dispose() {
       if (disposed) return
       cancel(active)

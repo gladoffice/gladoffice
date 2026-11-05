@@ -99,6 +99,8 @@ export function editor(_sessionId?: string) {
       ok: true,
       value: null,
     })),
+    // nothing this editor does needs the user's Allow once
+    assess: vi.fn<NonNullable<AgentSurface['assess']>>(async () => ({ ok: true, value: null })),
   }
   return {
     surface,

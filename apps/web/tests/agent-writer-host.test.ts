@@ -224,6 +224,20 @@ describe('Docs writer host and channel', () => {
     },
   )
 
+  it('the dock Stop stops the write for Keep or Discard like the editor Stop', async () => {
+    const f = fixture()
+    expect(f.host.stop()).toBe(false)
+    const write = f.start()
+    await flush()
+    f.stream.onDelta('<p>Partial</p>')
+    expect(f.host.stop()).toBe(true)
+    await flush()
+    expect(f.updates.at(-1)).toMatchObject({ status: 'partial', reason: 'stopped' })
+    // a second Stop has no write left to stop
+    expect(f.host.stop()).toBe(false)
+    expect(await write.decide(1, false)).toBe(true)
+  })
+
   it('writer host rejects stale and duplicate decisions', async () => {
     const f = fixture()
     const write = f.start()

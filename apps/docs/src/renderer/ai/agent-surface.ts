@@ -117,6 +117,12 @@ interface RunEdits {
   events: number
   doc?: ProseMirrorNode
   depth?: number
+  /**
+   * History depth before the run's first edit. A step-less closeHistory from elsewhere
+   * (a ribbon refresh) can split the run into several history events without any
+   * other change between them; Undo run undoes down to this depth.
+   */
+  startDepth?: number
   stores?: DocsStoreSnapshot
   /** The blocks as the model last saw them (`blockTexts`): its context, a read or its own edit. */
   seen?: string
@@ -665,6 +671,7 @@ export function createDocsAgentSurface(options: DocsAgentOptions) {
       else {
         closeHistory(tr)
         edits.events++
+        edits.startDepth ??= undoDepth(editor.state)
       }
       // The run's scope grows over text this edit inserts at its edges.
       ownEdit = true
@@ -742,7 +749,11 @@ export function createDocsAgentSurface(options: DocsAgentOptions) {
       if (!edits?.doc) return 'gone'
       if (edits.events !== 1 || !latest(edits)) return 'not-latest'
       if (!editable()) throw new AgentSurfaceError('forbidden', 'The document is read-only.')
-      editor.commands.undo()
+      // every history event since the run's first edit is the run's own (latest)
+      const start = edits.startDepth ?? undoDepth(editor.state) - 1
+      while (undoDepth(editor.state) > start && editor.commands.undo()) {
+        /* one history event per step */
+      }
       runs.delete(runId)
       return 'undone'
     },

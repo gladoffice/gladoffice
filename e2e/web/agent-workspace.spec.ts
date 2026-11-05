@@ -139,7 +139,10 @@ test('the workspace control undoes a Sheets user edit, then the AI edit, and eac
   }
   const save = async (name: string) => savedText((await saveDownload(page, testInfo, name)).bytes)
 
-  await ask('Write 4242 in B1 of the workbook.', 'Written.')
+  // using another tab asks once per run
+  const asking = ask('Write 4242 in B1 of the workbook.', 'Written.')
+  await page.locator('#agent-dock').getByRole('button', { name: 'Allow once' }).click()
+  await asking
   // the user's own edit after the AI's: A1, the active cell
   let frame = await inWorkbook()
   await expect.poll(() => cell(frame, 'B1')).toBe(4242)

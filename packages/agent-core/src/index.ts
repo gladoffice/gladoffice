@@ -1,6 +1,7 @@
 export type {
   AgentImage,
   AgentMessage,
+  AgentPhase,
   AgentStreamCallbacks,
   AgentStreamHandle,
   AgentStreamRequest,
@@ -27,7 +28,10 @@ export {
   AgentLoop,
   COMPLETED_VIA_TOOLS_TEXT,
   DEFAULT_MAX_TURNS,
+  FAILED_NOTE,
+  STOPPED_NOTE,
   TOOL_ABORTED_OUTPUT,
+  isCompactionSummary,
   invalidArgumentFields,
   missingRequiredFields,
   runtimePreamble,

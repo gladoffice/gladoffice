@@ -2,8 +2,8 @@
 import {
   AgentLoop,
   composeSkills,
+  isCompactionSummary,
   type AgentSkill,
-  sanitizeAgentPayload,
   type AgentImage,
   type AgentMessage,
   type AgentRunResult,
@@ -25,7 +25,12 @@ import {
   type AgentAttachmentCapture,
   type AgentAttachmentRegistry,
 } from './agent-attachments'
-import { createAgentTransport, providerFailureKind } from './agent-transport'
+import {
+  createAgentTransport,
+  providerFailureKind,
+  providerFailureProblem,
+} from './agent-transport'
+import type { ProviderProblem } from './provider-problems'
 import type { ProviderErrorKind } from './client'
 import {
   getAgentAccess,
@@ -46,13 +51,50 @@ export interface AgentSessionSendInput {
   displayText?: string
   selectionId?: string
   attachments?: AgentSessionAttachment[]
+  /**
+   * The user's Continue of the incomplete run before it: its changes join that run's
+   * record, so Undo run takes both back (docs/spec/ai.md, Edits).
+   */
+  continues?: boolean
 }
 /** One run that changed the document: its change summaries, undone as one group. */
 export interface AgentRunRecord {
   runId: string
+  /** Later runs that continued this one (Continue), oldest first; undone with it. */
+  parts?: readonly string[]
   changes: readonly string[]
   undone: boolean
+  /** Undo run took back only the later parts: the rest needs the editor's Undo. */
+  partial?: boolean
 }
+/**
+ * What the dock shows, kept apart from the model's history (compaction, markers and
+ * repeated instructions never reach it): the user's words, the assistant's text and
+ * notes for a stopped or failed run, a run without a text answer and a summarized
+ * stretch of conversation.
+ */
+export type AgentDisplayEntry =
+  | {
+      role: 'user' | 'assistant'
+      text: string
+      runId: string
+      images?: readonly AgentImage[]
+    }
+  | {
+      role: 'note'
+      note: 'stopped' | 'failed' | 'final' | 'summarized'
+      text: ''
+      runId: string
+      /** `failed`: the provider failure, when it was one. */
+      errorKind?: ProviderErrorKind | null
+      /** `failed`: what exactly went wrong with the provider request, when known. */
+      problem?: ProviderProblem | null
+      /** `final`: the summaries of what the run changed. */
+      changes?: readonly string[]
+    }
+/** Model-facing directive at the end of each editor's prompt (docs/spec/ai.md, Prompt caching). */
+export const REPLY_LANGUAGE_DIRECTIVE =
+  "\n\nReply in the language of the user's latest message, whatever the language of the document, the tools or earlier messages."
 export interface AgentSessionRunResult {
   runId: string
   accepted: boolean
@@ -69,8 +111,8 @@ export interface AgentSessionSnapshot {
   access: AgentAccess
   context: AgentContext | null
   messages: readonly AgentMessage[]
-  /** UI projection with clean user echoes; never restored into model history. */
-  displayMessages?: readonly AgentMessage[]
+  /** The dock's transcript; never restored into model history. */
+  displayMessages?: readonly AgentDisplayEntry[]
   /** Runs that changed the document, oldest first; kept by New chat. */
   runs: readonly AgentRunRecord[]
   runId: string | null
@@ -85,6 +127,12 @@ export interface AgentSessionSnapshot {
   incomplete?: boolean
   /** The incomplete run's answer was cut off by the provider's output limit. */
   outputLimit?: boolean
+  /** The last run was stopped by the user (Stop, Esc, a tab switch). */
+  stopped?: boolean
+  /** The provider problem of the last run's error, when it was one. */
+  problem?: ProviderProblem | null
+  /** What the model is doing before its text shows: thinking or writing a step. */
+  phase?: 'thinking' | 'tool-input' | null
   /**
    * A destructive call waits for the user's Allow once or Deny (docs/spec/ai.md,
    * Confirming destructive actions); answered with `confirm(id, allow)`.
@@ -95,7 +143,8 @@ export interface AgentConfirmRequest {
   id: string
   /** The tool's name, as on its activity row. */
   tool: string
-  notice: DestructiveNotice
+  /** What the call would do; null when the editor could not check it (fail closed). */
+  notice: DestructiveNotice | null
 }
 export interface AgentSession {
   readonly snapshot: AgentSessionSnapshot
@@ -105,8 +154,11 @@ export interface AgentSession {
   stop(): Promise<void>
   deactivate(): Promise<void>
   dispose(): Promise<void>
-  /** Undo a run as one group while it is the latest change in the editor. */
-  undo(runId: string): Promise<Reply<UndoStatus>>
+  /**
+   * Undo a run as one group while it is the latest change in the editor; `partial` when
+   * only its later Continue parts could be taken back.
+   */
+  undo(runId: string): Promise<Reply<UndoStatus | 'partial'>>
   /** Answer the pending confirm: run the call once, or deny it. Unknown ids are ignored. */
   confirm(id: string, allow: boolean): void
   /** New chat: drop the conversation and the stored context; runs stay undoable. */
@@ -134,7 +186,7 @@ export interface AgentSessionWorkspace {
     isCurrent: () => boolean,
     reserved: readonly string[],
     onProgress?: (call: AgentToolCall, progress: AgentProgress) => void,
-    confirm?: (call: AgentToolCall, notice: DestructiveNotice) => Promise<boolean>,
+    confirm?: (call: AgentToolCall, notice: DestructiveNotice | null) => Promise<boolean>,
   ): AgentSkill
   /** The run ended: end the editor runs its tools began in other tabs. */
   endRun(): Promise<void>
@@ -161,11 +213,14 @@ interface ActiveRun {
   begun: boolean
   accepted: boolean
   canceled: boolean
+  continues: boolean
   changes: string[]
   attachmentCapture?: AgentAttachmentCapture
   workspace?: AgentSessionWorkspace
   loop?: AgentLoop
   syncMessages?(): void
+  /** The text of the turn that failed, kept in the transcript after an error. */
+  partial?(): string
   done: Promise<AgentSessionRunResult>
   resolve(result: AgentSessionRunResult): void
 }
@@ -205,11 +260,16 @@ const frozenCopy = <T>(value: T): T => {
 export function createAgentSession(options: AgentSessionOptions): AgentSession {
   const attachmentRegistry =
     options.attachments?.sessionId === options.sessionId ? options.attachments : undefined
-  const displayLabels = new WeakMap<AgentMessage, string>()
+  let transcript: AgentDisplayEntry[] = []
+  /** The compaction summary already noted in the transcript. */
+  let summarized: string | null = null
+  const show = (entry: AgentDisplayEntry) => {
+    transcript = [...transcript, Object.freeze(entry)]
+    state.displayMessages = Object.freeze(transcript)
+  }
   // The loop owns its messages and may replace their fields (compaction), so each
   // published copy remembers the field values it was made from.
   const messageCopies = new WeakMap<AgentMessage, { fields: unknown[]; copy: AgentMessage }>()
-  const displayCopies = new WeakMap<AgentMessage, AgentMessage>()
   const publicMessage = (message: AgentMessage): AgentMessage => {
     const fields = Object.values(message)
     const cached = messageCopies.get(message)
@@ -232,6 +292,8 @@ export function createAgentSession(options: AgentSessionOptions): AgentSession {
   let disposed = false
   let pendingUndo: Promise<unknown> | null = null
   let active: ActiveRun | null = null
+  /** The record of the latest run, which a Continue joins. */
+  let continuable: string | null = null
   /** The confirm waiting for the user; a run asks one at a time (calls are serialized). */
   let asking: { id: string; run: ActiveRun; resolve(allow: boolean): void } | null = null
   let confirmSequence = 0
@@ -257,6 +319,9 @@ export function createAgentSession(options: AgentSessionOptions): AgentSession {
     tools: [],
     incomplete: false,
     outputLimit: false,
+    stopped: false,
+    phase: null,
+    problem: null,
     confirm: null,
   }
   // One read-only snapshot per change, shared by every listener: nothing is
@@ -374,12 +439,67 @@ export function createAgentSession(options: AgentSessionOptions): AgentSession {
       await run.workspace?.endRun().catch(() => {
         /* Each editor ends its run on disposal too. */
       })
-    if (run.changes.length)
-      state.runs = [...state.runs, { runId: run.id, changes: [...run.changes], undone: false }]
+    if (run.changes.length) {
+      // a Continue joins the run it continues while that is still the latest record
+      const last = state.runs.at(-1)
+      state.runs =
+        run.continues && last && !last.undone && last.runId === continuable
+          ? [
+              ...state.runs.slice(0, -1),
+              {
+                ...last,
+                parts: [...(last.parts ?? []), run.id],
+                changes: [...last.changes, ...run.changes],
+              },
+            ]
+          : [...state.runs, { runId: run.id, changes: [...run.changes], undone: false }]
+    }
     if (run.loop) {
       history = [...run.loop.messages]
       run.syncMessages?.()
+      // a folded conversation is noted once, before the run that folded it
+      const summary = history[0]
+      if (summary && isCompactionSummary(summary) && summary.role === 'user') {
+        if (summary.text !== summarized) {
+          summarized = summary.text
+          const at = transcript.findIndex((entry) => entry.runId === run.id)
+          if (at >= 0) {
+            const note: AgentDisplayEntry = Object.freeze({
+              role: 'note',
+              note: 'summarized',
+              text: '',
+              runId: run.id,
+            })
+            transcript = [...transcript.slice(0, at), note, ...transcript.slice(at)]
+            state.displayMessages = Object.freeze(transcript)
+          }
+        }
+      }
     }
+    const canceled = !error && (run.canceled || !!loopResult?.cancelled)
+    // the transcript keeps what the run said, then why it ended without an answer
+    const said = loopResult?.text || (error ? (run.partial?.() ?? '') : '')
+    if (said) show({ role: 'assistant', text: said, runId: run.id })
+    state.phase = null
+    state.problem = error && errorKind ? providerFailureProblem(error) : null
+    if (error)
+      show({
+        role: 'note',
+        note: 'failed',
+        text: '',
+        runId: run.id,
+        errorKind,
+        problem: state.problem,
+      })
+    else if (canceled) show({ role: 'note', note: 'stopped', text: '', runId: run.id })
+    else if (!said)
+      show({ role: 'note', note: 'final', text: '', runId: run.id, changes: [...run.changes] })
+    // the record a later Continue may join: the one this run made or joined
+    const record = state.runs.at(-1)
+    if (record && (record.runId === run.id || record.parts?.includes(run.id)))
+      continuable = record.runId
+    else if (!run.continues) continuable = null
+    state.stopped = canceled
     state.status = disposed ? 'disposed' : 'idle'
     state.error = error
     state.errorKind = errorKind
@@ -447,6 +567,7 @@ export function createAgentSession(options: AgentSessionOptions): AgentSession {
       begun: false,
       accepted: false,
       canceled: false,
+      continues: frozen.continues === true,
       changes: [],
       ...(attachmentCapture ? { attachmentCapture } : {}),
       done,
@@ -464,8 +585,19 @@ export function createAgentSession(options: AgentSessionOptions): AgentSession {
       tools: [],
       incomplete: false,
       outputLimit: false,
+      stopped: false,
+      phase: null,
+      problem: null,
       confirm: null,
     }
+    // the user's words show at once, and stay whatever happens to the run
+    const images = attachments.flatMap((attachment) => (attachment.image ? [attachment.image] : []))
+    show({
+      role: 'user',
+      text: frozen.displayText ?? frozen.text,
+      runId: run.id,
+      ...(images.length ? { images } : {}),
+    })
     notify()
     void (async () => {
       let result: AgentRunResult | null = null
@@ -504,13 +636,17 @@ export function createAgentSession(options: AgentSessionOptions): AgentSession {
               run.begun = true
               if (current(run)) {
                 // a destructive call waits for Allow once or Deny; Stop denies it
-                const confirm = (call: AgentToolCall, notice: DestructiveNotice) =>
+                const confirm = (call: AgentToolCall, notice: DestructiveNotice | null) =>
                   new Promise<boolean>((resolve) => {
                     if (!current(run)) return resolve(false)
                     settleConfirm()
                     const id = `${run.id}:confirm:${++confirmSequence}`
                     asking = { id, run, resolve }
-                    state.confirm = { id, tool: call.name, notice: clone(notice) }
+                    state.confirm = {
+                      id,
+                      tool: call.name,
+                      notice: notice ? clone(notice) : null,
+                    }
                     notify()
                   })
                 // a running tool's latest report, shown on its row until it finishes
@@ -548,35 +684,8 @@ export function createAgentSession(options: AgentSessionOptions): AgentSession {
                 const loopDone = new Promise<AgentRunResult | null>((complete) => {
                   resolveLoop = complete
                 })
-                let submittedText = ''
-                let labeled = false
                 const syncMessages = () => {
-                  const messages = [...loop.messages]
-                  if (!labeled && submittedText) {
-                    for (let i = messages.length - 1; i >= 0; i--) {
-                      const message = messages[i]!
-                      if (message.role === 'user' && message.text === submittedText) {
-                        displayLabels.set(message, frozen.displayText ?? frozen.text)
-                        labeled = true
-                        break
-                      }
-                    }
-                  }
-                  const copies = messages.map(publicMessage)
-                  state.messages = Object.freeze(copies)
-                  state.displayMessages = Object.freeze(
-                    messages.map((message, index) => {
-                      const copy = copies[index]!
-                      const label = message.role === 'user' && displayLabels.get(message)
-                      if (!label) return copy
-                      let display = displayCopies.get(copy)
-                      if (!display) {
-                        display = Object.freeze({ ...copy, text: label })
-                        displayCopies.set(copy, display)
-                      }
-                      return display
-                    }),
-                  )
+                  state.messages = Object.freeze([...loop.messages].map(publicMessage))
                 }
                 const loop = new AgentLoop({
                   compaction: { maxMessages: COMPACT_MESSAGES },
@@ -611,21 +720,25 @@ export function createAgentSession(options: AgentSessionOptions): AgentSession {
                       ? composeSkills(context.manifest.domain, '', skills)
                       : skill
                   })(),
-                  formatUserMessage: (instruction, context) => {
-                    const text = context ? `${instruction}\n\n${context}` : instruction
-                    submittedText = sanitizeAgentPayload(text)
-                    return text
-                  },
-                  ...(options.systemSuffix || standing
-                    ? { systemSuffix: () => (options.systemSuffix?.() ?? '') + standing }
-                    : {}),
+                  // the reply follows the user's latest message, then their standing instructions
+                  systemSuffix: () =>
+                    REPLY_LANGUAGE_DIRECTIVE + (options.systemSuffix?.() ?? '') + standing,
                   events: {
+                    onPhase: (phase) => {
+                      const next =
+                        phase.kind === 'thinking' || phase.kind === 'tool-input' ? phase.kind : null
+                      if (next === state.phase) return
+                      state.phase = next
+                      notify()
+                    },
                     onText: (text) => {
+                      state.phase = null
                       state.text = text
                       syncMessages()
                       notify()
                     },
                     onToolStart: (call) => {
+                      state.phase = null
                       syncMessages()
                       state.tools = [...state.tools, { call: clone(call) }]
                       notify()
@@ -642,6 +755,8 @@ export function createAgentSession(options: AgentSessionOptions): AgentSession {
                       notify()
                     },
                     onTurnEnd: () => {
+                      // what the model said before its tool calls stays in the transcript
+                      if (state.text) show({ role: 'assistant', text: state.text, runId: run.id })
                       state.text = ''
                       syncMessages()
                       notify()
@@ -659,6 +774,7 @@ export function createAgentSession(options: AgentSessionOptions): AgentSession {
                 loop.restore(history, { deferCompaction: true })
                 run.loop = loop
                 run.syncMessages = syncMessages
+                run.partial = () => state.text
                 run.accepted = true
                 state.status = 'running'
                 notify()
@@ -703,14 +819,28 @@ export function createAgentSession(options: AgentSessionOptions): AgentSession {
     state.error = null
     state.errorKind = null
     notify()
-    const pending = options.surface.undoRun({ runId })
+    // a run and its Continue parts, newest first: each is its own group in the editor
+    const parts = [record.runId, ...(record.parts ?? [])].reverse()
+    const pending = (async (): Promise<Reply<UndoStatus | 'partial'>> => {
+      let taken = 0
+      for (const part of parts) {
+        const reply = await options.surface.undoRun({ runId: part })
+        if (!reply.ok || reply.value === 'not-latest')
+          return taken ? { ok: true, value: 'partial' } : reply
+        if (reply.value === 'undone') taken++
+      }
+      return { ok: true, value: taken ? 'undone' : 'gone' }
+    })()
     pendingUndo = pending
     try {
       const reply = await pending
-      if (reply.ok && (reply.value === 'undone' || reply.value === 'gone'))
+      if (reply.ok && reply.value !== 'not-latest')
         state.runs = state.runs.map((entry) =>
-          entry.runId === runId ? { ...entry, undone: true } : entry,
+          entry.runId === runId
+            ? { ...entry, undone: true, ...(reply.value === 'partial' ? { partial: true } : {}) }
+            : entry,
         )
+      if (state.runs.at(-1)?.undone) continuable = null
       return reply.ok
         ? reply
         : failure(
@@ -763,6 +893,9 @@ export function createAgentSession(options: AgentSessionOptions): AgentSession {
       token++
       inspectSequence++
       history = []
+      transcript = []
+      summarized = null
+      continuable = null
       state = {
         ...state,
         status: 'idle',
@@ -776,6 +909,9 @@ export function createAgentSession(options: AgentSessionOptions): AgentSession {
         tools: [],
         incomplete: false,
         outputLimit: false,
+        stopped: false,
+        phase: null,
+        problem: null,
       }
       notify()
       return true

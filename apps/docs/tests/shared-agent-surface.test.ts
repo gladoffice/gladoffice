@@ -2,6 +2,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { Editor } from '@tiptap/core'
 import { NodeSelection } from '@tiptap/pm/state'
+import { closeHistory } from '@tiptap/pm/history'
 import type { AgentContext, Reply, ToolExecution } from '@gladoffice/platform'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { AGENT_TOOLS } from '@gladoffice/docs-core/ai/tools'
@@ -384,6 +385,24 @@ describe('Docs shared agent surface', () => {
     expect(f.text(1)).toBe('Beta original.')
     expect(f.editor.commands.redo()).toBe(true)
     expect(f.text(1)).toBe('AI second.')
+  })
+
+  it('Undo run restores all three tool rounds of a run, even when the history was closed between them', async () => {
+    const f = fixture()
+    await f.begin()
+    // a ribbon refresh closes the history group without changing anything
+    const close = () => f.editor.view.dispatch(closeHistory(f.editor.state.tr))
+    value(
+      await f.call('apply_ops', { ops: [{ op: 'findReplace', find: 'Alpha', replace: 'Omega' }] }),
+    )
+    close()
+    value(await f.replace(1, 'AI second.'))
+    close()
+    value(await f.call('insert_content', { afterBlockIndex: 2, html: '<p>AI third.</p>' }))
+    await f.end()
+    expect(f.editor.getText()).toContain('AI third.')
+    expect(await f.undo()).toBe('undone')
+    expect(f.editor.getText()).toBe('Alpha original.\n\nBeta original.\n\nManual area.')
   })
 
   it('Undo run answers not-latest after a later manual edit', async () => {

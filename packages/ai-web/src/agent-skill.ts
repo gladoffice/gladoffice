@@ -22,9 +22,10 @@ export interface SurfaceAgentSkillOptions {
   onProgress?(call: AgentToolCall, progress: AgentProgress): void
   /**
    * Ask the user before a destructive call (docs/spec/ai.md, Confirming destructive
-   * actions); false when they deny it or the run ends first.
+   * actions); false when they deny it or the run ends first. The notice is null when
+   * the editor could not check the call: the dock fails closed and asks.
    */
-  confirm?(call: AgentToolCall, notice: DestructiveNotice): Promise<boolean>
+  confirm?(call: AgentToolCall, notice: DestructiveNotice | null): Promise<boolean>
 }
 /** The tool result of a call the user denied in the dock. */
 export const DECLINED_OUTPUT =
@@ -34,12 +35,17 @@ export const declined = (): ToolExecution => ({
   summary: 'Declined by the user',
   isError: true,
 })
+/** The summary of a call the editor did not complete; the dock shows its own words. */
+export const NOT_COMPLETED_SUMMARY = 'Editor action was not completed.'
 const rejected = (reason: string): ToolExecution => ({
   output: reason,
-  summary: 'Editor action was not completed.',
+  summary: NOT_COMPLETED_SUMMARY,
   isError: true,
 })
 const EDITOR_LOST = 'The editor did not respond.'
+/** A call the editor did not answer in time: a tool error, never a stop of the run. */
+export const EDITOR_TIMEOUT_OUTPUT =
+  'The editor did not respond in time, so this step may not have finished. Read the document again before you retry it.'
 const execution = (value: unknown): value is ToolExecution =>
   !!value &&
   typeof value === 'object' &&
@@ -52,8 +58,9 @@ const execution = (value: unknown): value is ToolExecution =>
 export function createSurfaceAgentSkill(options: SurfaceAgentSkillOptions): AgentSkill {
   const context = structuredClone(options.context)
   const attachments = structuredClone(options.attachments ?? [])
+  // only a closed editor ends the run; a slow one fails its call (timedOut)
   const lost = (reply: Reply<unknown>) => {
-    if (reply.ok || (reply.code !== 'timeout' && reply.code !== 'disposed')) return false
+    if (reply.ok || reply.code !== 'disposed') return false
     options.onEditorLost?.()
     return true
   }
@@ -81,8 +88,9 @@ export function createSurfaceAgentSkill(options: SurfaceAgentSkillOptions): Agen
           call: structuredClone(call),
         })
         if (lost(assessed)) return rejected(EDITOR_LOST)
-        // an editor that cannot tell (unsupported) runs the call as before
-        if (assessed.ok && assessed.value && !(await confirm(call, assessed.value)))
+        // a call the editor could not check fails closed: the user decides
+        const notice = assessed.ok ? assessed.value : null
+        if ((!assessed.ok || notice) && !(await confirm(call, notice)))
           return signal?.aborted || !options.isCurrent()
             ? rejected('The run was canceled.')
             : declined()
@@ -94,6 +102,7 @@ export function createSurfaceAgentSkill(options: SurfaceAgentSkillOptions): Agen
         onProgress ? { onProgress: (progress) => onProgress(call, progress) } : {},
       )
       if (lost(reply)) return rejected(EDITOR_LOST)
+      if (!reply.ok && reply.code === 'timeout') return rejected(EDITOR_TIMEOUT_OUTPUT)
       if (!reply.ok)
         return rejected(
           `The editor refused this action (${reply.code}): ${reply.message.slice(0, 500)}`,

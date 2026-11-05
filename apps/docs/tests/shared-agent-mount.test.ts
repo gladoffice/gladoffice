@@ -66,6 +66,32 @@ async function fixture(hostExtras: Partial<AgentHostPort> = {}) {
   return { controller, context, binding, requestAgent, begin }
 }
 
+it('the Docs mount forwards assess and verifyResponse to the editor surface', async () => {
+  const f = await fixture()
+  f.controller.editor.commands.setContent({
+    type: 'doc',
+    content: Array.from({ length: 12 }, (_, index) => ({
+      type: 'docParagraph',
+      content: [{ type: 'text', text: `Paragraph ${index}.` }],
+    })),
+  })
+  const run = await f.begin()
+  const blockIndexes = Array.from({ length: 12 }, (_, index) => index)
+  const call = {
+    id: 'c',
+    name: 'apply_ops',
+    input: { ops: [{ op: 'deleteBlocks', target: { blockIndexes } }] },
+  }
+  expect(value(await f.binding.surface.assess!({ runId: run.runId, call }))).toEqual({
+    kind: 'delete-content',
+    count: 12,
+  })
+  expect(
+    (await f.binding.surface.verifyResponse!({ runId: run.runId, text: 'Done.', executed: [] })).ok,
+  ).toBe(true)
+  await f.binding.surface.endRun({ runId: run.runId })
+})
+
 it('mount policy rejects loading and refuses edits in read mode', async () => {
   const f = await fixture()
   const run = await f.begin()

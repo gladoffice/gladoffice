@@ -33,6 +33,8 @@ export interface AgentDockSource {
   releaseSelection?(selectionId: string): void
   /** Hard-cancel the tab's Docs write (New chat). */
   abandonWriter?(): void
+  /** Stop the tab's Docs write for Keep or Discard (the dock's Stop). */
+  stopWriter?(): boolean
   /** The session's opt-in to on-device OCR for attachments. */
   setOcr?(enabled: boolean): void
   /** The editor's "Track AI edits as revisions" state (Docs). */
@@ -68,6 +70,9 @@ const fail = (code: 'stale' | 'disposed', message: string): LaunchReply => ({
   message,
 })
 
+/** Editors whose attachments are never pictures to read (no OCR toggle). */
+const NO_OCR = new Set(['music', 'code'])
+
 export function createAgentDockController(deps: AgentDockDependencies) {
   const entries = new Map<string, Entry>()
   let active: string | null = null
@@ -87,7 +92,9 @@ export function createAgentDockController(deps: AgentDockDependencies) {
       ...(release ? { releaseSelection: (id: string) => release(id) } : {}),
       ...(source.track ? { track: source.track } : {}),
       ...(source.fromFile ? { fromFile: source.fromFile } : {}),
-      ...(registry && source.setOcr
+      ...(source.stopWriter ? { stopWriter: () => source.stopWriter!() } : {}),
+      // text recognition is offered where pictures can matter, never in Music or Code
+      ...(registry && source.setOcr && !NO_OCR.has(source.kind)
         ? { ocr: { set: (enabled: boolean) => source.setOcr!(enabled) } }
         : {}),
       ...(source.editQueue
