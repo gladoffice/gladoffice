@@ -228,8 +228,11 @@ a host: prompt, tools, bounded context, selection, tool execution and run undo.
 
 - Edits are refused in Slide Master view.
 - Context: name, kind, size, page count, current page and the selected elements.
-  `design_read {page?}` returns `describeDesign` (bounded; a large document asks for
-  a page); decks add each slide's layout, notes and hidden state and the layout list.
+  `design_read {page?}` returns `describeDesign` (bounded at 48,000 characters). A
+  document too large to read whole, read without a page, gives the page in view in full
+  plus `pageIndex` (each page's index, name, role and element count) and a note to read
+  another page with `page` (`gives the page in view in full and an index of the others`);
+  only a single page over the bound is refused. Decks add each slide's layout, notes and hidden state and the layout list.
   Each page shows its page role and each element its role (`title`, `subtitle`,
   `body`, …; template-semantics.md) when it has one, so the model can write the text of
   a role with `setText` without touching its look.

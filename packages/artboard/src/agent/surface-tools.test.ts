@@ -195,3 +195,39 @@ describe('artboard agent helpers for outside harnesses', () => {
     expect(guide.output).toMatch(/^Latin, sans: .*Inter/m)
   })
 })
+
+// docs/spec/agent-editors.md, design_read: a long multi-page site read whole fails
+describe('design_read on a design too large to read at once', () => {
+  it('gives the page in view in full and an index of the others', async () => {
+    const doc = createDocument({ name: 'Site', width: 1440, height: 1024 })
+    doc.kind = 'site'
+    const long = 'A sentence of website copy that fills the page. '.repeat(12)
+    doc.pages = Array.from({ length: 6 }, (_, p) => ({
+      ...structuredClone(doc.pages[0]!),
+      id: `page-${p}`,
+      name: `Page ${p}`,
+      elements: Array.from({ length: 40 }, (_, i) =>
+        Object.assign(createText({ text: long, fontFamily: 'Inter', fontSize: 18 }), {
+          id: `t${p}-${i}`,
+        }),
+      ),
+    }))
+    editor.loadDoc(doc)
+    const agent = createArtboardAgentSurface({})
+    const value = <T>(reply: Reply<T>): T => {
+      if (!reply.ok) throw new Error(`${reply.code}: ${reply.message}`)
+      return reply.value
+    }
+    value(await agent.beginRun({ runId: 'r', attachmentIds: [] }))
+    const result = value(
+      await agent.execute({ runId: 'r', call: { id: 'c', name: 'design_read', input: {} } }),
+    )
+    expect(result.isError).toBeFalsy()
+    const read = out(result)
+    expect(read.pages).toHaveLength(1)
+    expect(read.pages[0].index).toBe(0)
+    expect(read.pageIndex).toHaveLength(6)
+    expect(read.pageIndex[5]).toMatchObject({ index: 5, name: 'Page 5', elements: 40 })
+    expect(read.note).toMatch(/design_read \{ ?page/)
+  })
+})

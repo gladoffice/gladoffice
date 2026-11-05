@@ -515,6 +515,22 @@ export function createArtboardAgentSurface(
           const doc = store.documentNow
           const page = input.page === undefined ? undefined : pageIndexOf(doc, input.page)
           const text = json(describe(page))
+          // too large whole: the page in view in full, the others as an index
+          if (text.length > READ_CHARS && page === undefined) {
+            const shown = Math.min(Math.max(store.pageIndex, 0), doc.pages.length - 1)
+            const index = json({
+              ...describe(shown),
+              pageIndex: doc.pages.map((p, i) => ({
+                index: i,
+                ...(p.name ? { name: p.name } : {}),
+                ...(p.role ? { role: p.role } : {}),
+                elements: p.elements.length,
+              })),
+              note: `The design is too large to read at once: only page ${shown} is described in full. Read another page with design_read { page: N }.`,
+            })
+            if (index.length <= READ_CHARS)
+              return { output: index, summary: `Read page ${shown} and the page list` }
+          }
           if (text.length > READ_CHARS)
             return rejected(
               {
