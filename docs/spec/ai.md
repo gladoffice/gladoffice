@@ -649,7 +649,14 @@ also ships without Node as a standalone installer and inside the desktop app, an
   (a row total `=SUM(B2:D2)`, absolute references outside the sorted rows) with their
   rows, shifted as Excel shifts them; a formula that refers to another row of the
   block, or to a row of another sheet, is refused. A formula the batch wrote that
-  evaluates to `#REF!` (a missing sheet or cell) is reported (`formula_errors`).
+  evaluates to `#REF!` (a missing sheet or cell) is reported (`formula_errors`), and so
+  is one that evaluates to another error value (`#DIV/0!`, `#VALUE!`, `#N/A`…) with the
+  cell and the value (`warns when a written formula evaluates to #DIV/0!`). A formula no
+  spreadsheet parses (an unclosed `(` or quote, a `)` too many, nothing after `=`, a
+  trailing operator) is refused before anything is written, in ops (`op_rejected`),
+  `cells` and `create` tables (`invalid_argument`); everything else, including functions
+  the local engine does not know, goes to the engine
+  (`refuses an unparseable formula and writes nothing, in ops, cells and new workbooks`).
   `create_xlsx` over MCP names the sheet of a 2-D array `Sheet1`. `convert --to csv`
   writes the displayed text on purpose (editors.md, Export CSV).
 - **Slide pictures.** `addPicture`, `replacePicture` and `setImageFill`, which the

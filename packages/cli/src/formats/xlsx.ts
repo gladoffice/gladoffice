@@ -45,6 +45,7 @@ import { readFile } from 'node:fs/promises'
 import { writeChecked } from '../fs'
 import { cellKey, changedFormulas, type FormulaCell, type SheetCell } from './formula-dependents'
 import { XlsxEngineClient } from './xlsx-engine'
+import { formulaSyntaxError } from './formula-syntax'
 import { CliError, EXIT } from '../result'
 import { didYouMean, sheetNotFoundHints } from '../suggest'
 import { xlsxWasmPath } from '../resources'
@@ -1100,10 +1101,22 @@ export function cellEditsFromTable(
     row.forEach((raw, c) => {
       if (raw === null || raw === undefined || raw === '') return
       const numberFormat = formats[`${r}:${c}`]
+      assertFormulaParses(raw, `${sheet}!${columnLabel(c)}${r + 1}`)
       edits.push(cellEdit(sheet, r, c, raw, numberFormat ? { numberFormat } : undefined))
     })
   })
   return edits
+}
+
+/** A value starting with "=" that no spreadsheet parses is refused, naming where it is. */
+function assertFormulaParses(raw: Scalar, where: string): void {
+  if (typeof raw !== 'string' || !raw.startsWith('=')) return
+  const problem = formulaSyntaxError(raw)
+  if (!problem) return
+  throw new CliError(EXIT.usage, `${where}: formula "${raw}" cannot be parsed: ${problem}`, undefined, {
+    reason: 'invalid_argument',
+    suggestion: 'fix the formula, or give type: "text" for text that starts with "="',
+  })
 }
 
 function cellEdit(
@@ -1146,6 +1159,7 @@ export function cellEditsFromInputs(inputs: CellInput[], defaultSheet: string): 
           : `=${input.formula}`
         : (input.value ?? null)
     checkCellFields(input, i)
+    if (input.type !== 'text' || input.formula !== undefined) assertFormulaParses(raw, `cells[${i}]`)
     const styleOnly = input.value === undefined && input.formula === undefined
     const edit =
       input.type === 'text' && input.formula === undefined
@@ -1307,12 +1321,25 @@ export async function writeWorkbook(
         .filter((e) => e.cell.formula)
         .map((e) => cellKey({ sheetName: e.sheetName, row: e.row, column: e.column })),
     )
-    const broken = evaluated.refErrors
-      .filter((c) => written.has(cellKey(c)))
+    const failing = evaluated.errorCells.filter((c) => written.has(cellKey(c)))
+    const broken = failing
+      .filter((c) => c.error === '#REF!')
       .map((c) => `${c.sheetName}!${toA1Address(c.row, c.column)}`)
-    const brokenNote = broken.length
-      ? `${broken.length} formula(s) written by this batch evaluate to #REF! (${list(broken)}): a reference to a missing sheet or cell`
-      : undefined
+    // #DIV/0!, #VALUE!, #N/A…: the formula is valid, its inputs give no result
+    const erring = failing
+      .filter((c) => c.error !== '#REF!')
+      .map((c) => `${c.sheetName}!${toA1Address(c.row, c.column)} ${c.error}`)
+    const brokenNote =
+      [
+        broken.length
+          ? `${broken.length} formula(s) written by this batch evaluate to #REF! (${list(broken)}): a reference to a missing sheet or cell`
+          : '',
+        erring.length
+          ? `${erring.length} formula(s) written by this batch evaluate to an error (${list(erring)}): check the values they use (a divisor of 0, text in arithmetic, a lookup that finds nothing)`
+          : '',
+      ]
+        .filter(Boolean)
+        .join('; ') || undefined
     if (uncached.length === 0 && unparsed.length === 0) {
       return { ...base, cachedValues: true, ...(brokenNote ? { formulaError: brokenNote } : {}) }
     }
@@ -1424,7 +1451,8 @@ async function evaluateFormulas(
   values: SheetFormulaValues[]
   uncached: SheetCell[]
   unparsed: SheetCell[]
-  refErrors: SheetCell[]
+  /** every other error result (#REF!, #DIV/0!, #VALUE!, #N/A…), with its text */
+  errorCells: (SheetCell & { error: string })[]
 }> {
   const bySheet = new Map<string, FormulaCell[]>()
   for (const cell of formulaCells) {
@@ -1440,7 +1468,7 @@ async function evaluateFormulas(
     const out: SheetFormulaValues[] = []
     const uncached: SheetCell[] = []
     const unparsed: SheetCell[] = []
-    const refErrors: SheetCell[] = []
+    const errorCells: (SheetCell & { error: string })[] = []
     for (const [sheet, cells] of bySheet) {
       const evaluated = await recalcRange(client, path, renames[sheet] ?? sheet, boundingBox(cells))
       const values = evaluated
@@ -1458,8 +1486,12 @@ async function evaluateFormulas(
             return { row: cell.row, column: cell.column, value: null }
           }
           if (cell.isError) {
-            if (cell.formatted === '#REF!')
-              refErrors.push({ sheetName: sheet, row: cell.row, column: cell.column })
+            errorCells.push({
+              sheetName: sheet,
+              row: cell.row,
+              column: cell.column,
+              error: cell.formatted,
+            })
             return { row: cell.row, column: cell.column, value: { error: cell.formatted } }
           }
           return {
@@ -1471,7 +1503,7 @@ async function evaluateFormulas(
       // the refresh is keyed like the edits, by the file's original sheet name
       if (values.length) out.push({ sheetName: sheet, cells: values })
     }
-    return { values: out, uncached, unparsed, refErrors }
+    return { values: out, uncached, unparsed, errorCells }
   })
 }
 
