@@ -48,7 +48,9 @@ test('Docs File commands and browser shortcuts reach print, export and preferenc
   await expect(frame.getByRole('menuitem', { name: /^Print/ })).toBeEnabled()
   await expect(frame.getByRole('menuitem', { name: /^Keyboard Shortcuts/ })).toBeEnabled()
   const next = page.waitForEvent('download')
-  await frame.getByRole('menuitem', { name: 'Export HTML…', exact: true }).click()
+  // File › Export holds the two HTML formats (docs/spec/shell.md, File menu)
+  await frame.getByRole('menuitem', { name: 'Export', exact: true }).click()
+  await frame.getByRole('menuitem', { name: 'HTML (single file)', exact: true }).click()
   const download = await next
   expect(download.suggestedFilename()).toBe('Commands.html')
   expect(await readFile((await download.path())!, 'utf8')).toContain('Document command content')

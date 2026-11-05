@@ -102,6 +102,20 @@ export function serveStylePreviews(
   return () => port.removeEventListener('message', listener)
 }
 
+/**
+ * The module in a chunk the worker imports by URL, found by one of its exports (`key`):
+ * the chunk itself when it is the module, else the module's namespace among the chunk's
+ * exports, as a bundler exports it when other chunks share the module's chunk.
+ */
+export function moduleWith<T>(chunk: Record<string, unknown>, key: string): T {
+  if (key in chunk) return chunk as T
+  const found = Object.values(chunk).find(
+    (value) => typeof value === 'object' && value !== null && key in value,
+  )
+  if (!found) throw new Error(`no module with ${key} in the chunk`)
+  return found as T
+}
+
 /** Pages of a document with a look, from the worker. */
 export interface StylePreviewService {
   /** the `pages` (0-based) of `doc` with `look`; aborting drops a request not yet started */

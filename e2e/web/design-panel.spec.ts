@@ -40,8 +40,8 @@ async function artboard(page: Page): Promise<FrameLocator> {
 /** a template by name, from the gallery's search, as a new document */
 async function openTemplate(page: Page, name: string): Promise<FrameLocator> {
   await page
+    .locator('.templates-section')
     .getByRole('link', { name: /^See all / })
-    .first()
     .click()
   const gallery = page.locator('#template-gallery')
   await expect(gallery.getByTestId('template-card').first()).toBeVisible({ timeout: 30_000 })

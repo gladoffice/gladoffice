@@ -177,9 +177,12 @@
     let prev = el.clientWidth
     editor.viewportSize = { width: el.clientWidth, height: el.clientHeight }
     const ro = new ResizeObserver(() => {
+      const fitted = editor.isFitted()
       editor.viewportSize = { width: el.clientWidth, height: el.clientHeight }
-      // keep the page horizontally centered as the viewport resizes (panel drawer)
-      editor.pan = { x: editor.pan.x + (el.clientWidth - prev) / 2, y: editor.pan.y }
+      // a canvas nobody zoomed or scrolled fits the new size (a panel or the notes opened);
+      // else the page stays horizontally centred as the viewport resizes (panel drawer)
+      if (fitted && !preview.active) editor.fit()
+      else editor.pan = { x: editor.pan.x + (el.clientWidth - prev) / 2, y: editor.pan.y }
       prev = el.clientWidth
     })
     ro.observe(el)

@@ -310,6 +310,8 @@ test('the site language dropdown navigates the same page with and without JavaSc
   browser,
   baseURL,
 }) => {
+  // four pages in every site language, with and without scripts: a slow budget
+  test.setTimeout(300_000)
   for (const javaScriptEnabled of [true, false]) {
     const context = await browser.newContext({ javaScriptEnabled })
     const page = await context.newPage()

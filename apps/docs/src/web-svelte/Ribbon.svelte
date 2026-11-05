@@ -436,6 +436,11 @@
       pictureDialog = kind
       return
     }
+    // WebKit leaves focus in the editor on a button click, and the dialog gives focus back
+    // to where it was: in the editor that puts a caret and drops the picture's selection, so
+    // the result could not apply. The editor view takes focus back after the dialog.
+    const active = document.activeElement
+    if (active instanceof HTMLElement && session.editor.view.dom.contains(active)) active.blur()
     const closed = new AbortController()
     pictureAbort = closed
     void openRemoveBackground({

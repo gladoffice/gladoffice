@@ -132,7 +132,12 @@ test('static page themes spread from the toggle with Home timing', async ({ page
       await page.emulateMedia({ colorScheme, reducedMotion: 'no-preference' })
       for (const path of ['/', '/about', '/privacy', '/licenses', '/404.html']) {
         await page.goto(path)
-        const button = page.locator('#theme-button')
+        // on a phone a site page's theme switch is in its site links' menu (shell.md, Top bar)
+        let button = page.locator('#theme-button')
+        if (!(await button.isVisible())) {
+          await page.locator('.site-navigation summary').click()
+          button = page.locator('.site-nav [data-theme-item]')
+        }
         const box = (await button.boundingBox())!
         await button.click()
         const next = colorScheme === 'light' ? 'dark' : 'light'
@@ -159,7 +164,12 @@ test('static page themes spread from the toggle with Home timing', async ({ page
         // View Transition group positions round the half-pixel button centre.
         expect(Math.abs((Number(x) * width) / 100 - (box.x + box.width / 2))).toBeLessThanOrEqual(1)
         expect(Math.abs((Number(y) * 844) / 100 - (box.y + box.height / 2))).toBeLessThanOrEqual(1)
-        expect(parseFloat(reveal.endCircle.slice(7))).toBeGreaterThan(90)
+        // the circle ends past the farthest corner from where it starts (a circle's
+        // percentage is of the window's diagonal over the square root of two)
+        const [cx, cy] = [box.x + box.width / 2, box.y + box.height / 2]
+        const corner = Math.hypot(Math.max(cx, width - cx), Math.max(cy, 844 - cy))
+        const reach = (corner / (Math.hypot(width, 844) / Math.SQRT2)) * 100
+        expect(parseFloat(reveal.endCircle.slice(7))).toBeGreaterThanOrEqual(reach - 1)
         await expect(page.locator('html')).not.toHaveClass(/theme-reveal/)
         await expect(page.locator('.theme-reveal-origin')).toHaveCount(0)
         expect(await page.evaluate(() => localStorage.getItem('gladoffice-theme'))).toBe(next)

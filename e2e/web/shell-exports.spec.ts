@@ -167,7 +167,14 @@ test('Docs Export HTML goes through the shell and stays out of recent files', as
   await page.getByRole('link', { name: 'New Doc', exact: true }).click()
   const frame = await editor(page, 'docs')
   await expect(frame.locator('.tiptap').first()).toBeVisible()
-  await exportsThroughShell(page, () => fileMenu(frame, /^Export HTML…/), /\.html$/)
+  await exportsThroughShell(
+    page,
+    async () => {
+      await fileMenu(frame, /^Export$/)
+      await frame.getByRole('menuitem', { name: 'HTML (single file)', exact: true }).click()
+    },
+    /\.html$/,
+  )
 })
 
 test('Sheets Export CSV goes through the shell and stays out of recent files', async ({ page }) => {

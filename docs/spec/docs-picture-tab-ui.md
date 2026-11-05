@@ -34,6 +34,9 @@ the saved document bytes and does not change the selected picture.
 The browser fixture includes complete inline picture metadata and rectangular
 geometry with `pic:spPr/a:xfrm`; the minimal parser fixture alone cannot represent
 rotation or mirror transforms. Save/reopen assertions retain those transforms.
+A picture that text wraps around (square, tight or through) paints above the
+paragraphs beside it, which are positioned for the leading shift, so a click on the
+picture selects it after reopening as before.
 
 The tab uses shared wrap choices, the existing Svelte dropdown and LengthInput,
 current theme tokens and original ribbon glyphs. All labels use existing translation
@@ -53,4 +56,5 @@ Acceptance tests:
 - `Svelte Picture Format translates all 21 languages without losing focused drafts`
 - `picture attribute updates share the captured target guard and isolate undo`
 - `Docs Picture Format saves rotation flip alignment wrap and exact sizes`
+- `a picture text wraps around stays above the following paragraphs, so a click selects it`
 - `Docs Picture Format resets intrinsic size and preserves picture dialog launchers`

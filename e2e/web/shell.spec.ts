@@ -471,7 +471,14 @@ test('the gallery has its address: a category in it, Back closes it', async ({ p
   await expect(gallery).toBeVisible()
   await expect(page).toHaveURL(/#\/templates$/)
   // the gallery's own heading is its only title; no language or photo filter
-  await expect(gallery.getByText('Template library', { exact: true })).toHaveCount(2)
+  // the sidebar's first entry reads All (c940e70b67); the heading is Template library
+  await expect(gallery.getByRole('heading', { name: 'Template library', exact: true })).toHaveCount(
+    1,
+  )
+  await expect(gallery.getByRole('link', { name: 'All', exact: true }).first()).toHaveAttribute(
+    'href',
+    '#/templates',
+  )
   await expect(gallery.getByLabel('Language of the design')).toHaveCount(0)
   await expect(gallery.getByText('No photos needed')).toHaveCount(0)
   await gallery.getByRole('link', { name: 'Poster', exact: true }).first().click()
@@ -573,13 +580,14 @@ test("the preview's Uses row links to the gallery filtered by that use", async (
   await expect(preview).toBeVisible({ timeout: 15_000 })
   const uses = preview.locator('[data-uses]')
   await expect(uses.locator('dt')).toHaveText('Use')
-  await expect(uses.getByRole('link')).toHaveText(['AI product', 'Product launch'])
+  // the use names of the reviewed vocabulary (packages/templates/uses/uses.json)
+  await expect(uses.getByRole('link')).toHaveText(['AI product', 'Product and service launch'])
   await expect(preview).not.toContainText('Photos to add')
-  await uses.getByRole('link', { name: 'Product launch' }).click()
+  await uses.getByRole('link', { name: 'Product and service launch' }).click()
   await expect(page).toHaveURL(/#\/templates\?use=product-launch$/)
   await expect(preview).toHaveCount(0)
   // the gallery shows the use as its chosen filter
-  await expect(page.locator('[data-filter-chip="use"]')).toContainText('Product launch')
+  await expect(page.locator('[data-filter-chip="use"]')).toContainText('Product and service launch')
 })
 
 // docs/spec/shell.md, Home › Templates › Preview language

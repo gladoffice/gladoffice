@@ -315,6 +315,9 @@ test('PDF phone image tools keep crop cutout and opacity controls reachable', as
     await tab(frame, 'edit')
     await clickReachable(frame.getByTestId(`edit-image-${mode}`))
     const dialog = frame.getByRole('dialog')
+    // the shared Remove background dialog (editors.md): its slider is By color's tolerance
+    if (mode === 'cutout')
+      await clickReachable(dialog.getByRole('radio', { name: 'By color', exact: true }))
     await expect(dialog.getByRole('button', { name: 'Apply', exact: true })).toBeEnabled()
     await inspectPhoneDialog(dialog)
     if (mode === 'crop') {

@@ -130,7 +130,11 @@ test('Docs status bar opens statistics and Go To and records tracked edits', asy
   page,
 }, info) => {
   const { frame } = await openView(page)
-  await expect(frame.locator('.status-msg')).toContainText('Opened Views.docx')
+  // the open's one status line: a package without run defaults is in Word's Aptos and
+  // DengXian (docs-layout-fields.md), so a machine without them hears about those instead
+  await expect(frame.locator('.status-msg')).toContainText(
+    /Opened Views\.docx|Missing document fonts: Aptos, DengXian/,
+  )
   await frame.locator('.status-wordcount').click()
   const stats = frame.getByRole('dialog', { name: 'Word Count', exact: true })
   await expect(stats.locator('tr')).toHaveCount(8)

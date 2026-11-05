@@ -6934,6 +6934,8 @@ body.docs-crop-active .doc-protected[data-doc-protected='image'] .doc-img-wrap {
   width: fit-content;
   max-width: 60%;
   margin: 0 12px 0 0;
+  /* above the following positioned paragraphs, so a click on the picture selects it */
+  z-index: 1;
 }
 
 .doc-protected.img-wrap-square-right,
@@ -6943,6 +6945,8 @@ body.docs-crop-active .doc-protected[data-doc-protected='image'] .doc-img-wrap {
   width: fit-content;
   max-width: 60%;
   margin: 0 0 0 12px;
+  /* above the following positioned paragraphs, so a click on the picture selects it */
+  z-index: 1;
 }
 
 .doc-protected.img-wrap-topBottom {

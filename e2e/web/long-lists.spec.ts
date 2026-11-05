@@ -207,8 +207,8 @@ test('the template gallery keeps live renders near the viewport', async ({ page 
   test.setTimeout(120_000)
   await page.goto('/')
   await page
+    .locator('.templates-section')
     .getByRole('link', { name: /See all/ })
-    .first()
     .click()
   const gallery = page.locator('#template-gallery')
   await gallery.getByTestId('template-card').first().waitFor()
@@ -225,8 +225,8 @@ test('the template gallery keeps live renders near the viewport', async ({ page 
 test('scrolling templates keeps earlier fonts loaded', async ({ page }) => {
   await page.goto('/')
   await page
+    .locator('.templates-section')
     .getByRole('link', { name: /See all/ })
-    .first()
     .click()
   const gallery = page.locator('#template-gallery')
   const first = gallery.getByTestId('template-card').first().locator('[data-artboard-page]')

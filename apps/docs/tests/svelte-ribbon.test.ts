@@ -694,6 +694,28 @@ it.each(['Picture tab', 'picture right-click'] as const)(
     expect(editor.state.doc.firstChild!.attrs.imageDataUrl).toBe(cutoutPng)
   },
 )
+it('Docs background removal keeps its picture when the editor had focus at the click', async () => {
+  installCutoutCanvas()
+  const editor = pictureEditor()
+  const view = ui({ editor })
+  await settle()
+  // WebKit leaves focus in the editor on a button click; focusing the editor again there
+  // puts a caret in it and the picture's selection is gone
+  editor.view.dom.focus()
+  expect(document.activeElement).toBe(editor.view.dom)
+  const caret = () => editor.commands.setTextSelection(editor.state.doc.content.size - 1)
+  editor.view.dom.addEventListener('focus', caret)
+  view.button('ribbonRemoveBg').click()
+  await vi.waitFor(() =>
+    expect(document.querySelector('[data-cutout-method="colour"]')).not.toBeNull(),
+  )
+  flushSync(() =>
+    document.querySelector<HTMLButtonElement>('[data-cutout-method="colour"]')!.click(),
+  )
+  flushSync(() => document.querySelector<HTMLButtonElement>('[data-cutout-apply]')!.click())
+  await vi.waitFor(() => expect(editor.state.doc.firstChild!.attrs.imageDataUrl).toBe(cutoutPng))
+  editor.view.dom.removeEventListener('focus', caret)
+})
 it('Docs cancels background removal when its document closes', async () => {
   installCutoutCanvas()
   const editor = pictureEditor()

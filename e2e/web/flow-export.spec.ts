@@ -16,6 +16,10 @@ declare global {
   }
 }
 
+// An exported site carries its runtime inline and is hosted on its own; served here from the
+// app's preview, the app's own Content-Security-Policy (public/_headers) would block it.
+test.use({ bypassCSP: true })
+
 const exportFolder = () => `flow-export/${test.info().testId.replace(/[^a-z0-9-]/gi, '-')}`
 test.afterEach(() =>
   rmSync(join(process.cwd(), 'dist', exportFolder()), { recursive: true, force: true }),

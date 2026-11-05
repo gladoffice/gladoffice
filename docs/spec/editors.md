@@ -2652,12 +2652,17 @@ typing a few characters, threw the canvas back to the top. The canvas fits the p
 scroll) only when another document, another page or another document size comes up, or when
 the user asks (Fit, the Resize dialog); never because of an edit. Every edit makes a new
 document object, and a hugging website page changes its height as it is edited: neither
-re-fits. The canvas has no autoscroll while dragging.
+re-fits. The canvas has no autoscroll while dragging. While nobody has zoomed, scrolled or
+panned since the last fit, a canvas whose size changes (a side panel or the speaker notes
+open or close, the window resizes) fits again, so the page never sits under the chrome;
+otherwise it keeps its zoom and scroll and stays centred across.
 
 **Acceptance** (`e2e/web/canvas-keeps-scroll.spec.ts`, Chromium): `Website: edits after
 scrolling down leave the canvas where it is`, `Design: edits after zooming in and scrolling
 down leave the canvas where it is`, `Slides: edits after zooming in and scrolling down leave
-the canvas where it is`.
+the canvas where it is`; (`store/editorStore.test.ts`) `the canvas is fitted until a zoom or
+pan moves it`; (`e2e/web/slides-text.spec.ts`) `WordArt and Themes`;
+(`e2e/web/slides-master.spec.ts`) `slide master view edits a layout and the slides follow`.
 
 ### Canvas navigation: a middle-button drag pans and never pastes (Design, Website & App, Slides, Whiteboard)
 
@@ -3527,7 +3532,10 @@ value }` sends a document once (the client keeps the last 32 and tells the worke
 message }`, one at a time in the order asked; `{ type: 'cancel', id }` drops a request
   not yet started (an option scrolled away). The client caches answers by document, look
   and pages. Previews are drawn small with the canvas renderer (`PageThumbnail`), their
-  fonts requested as the gallery's cards request theirs; no text is refitted.
+  fonts requested as the gallery's cards request theirs; no text is refitted. The worker
+  imports the engine's chunk at the URL the page sends and finds the engine in it by
+  `createEngine`: the chunk's own exports, or the engine's namespace among them when the
+  build shares the chunk with other modules (`moduleWith`).
 - **Bundles.** Nothing in the initial JavaScript or the editor's first load: the picker
   data and the engine load when the panel first opens (quality.md, Budgets).
 - **Acceptance** (`packages/artboard/src/components/panels/DesignPanel.test.ts`):
@@ -3538,7 +3546,8 @@ template's design re-applies the source template keeping content in one undo ste
   `back to the template's design is disabled without a source template`, `change layout
 opens the Templates panel`, `the preview worker answers each request with the asked pages
 in order`, `a cancelled preview request is never applied`, `a document is sent to the
-worker once`, `a design look previews one item through applyItems`.
+worker once`, `a design look previews one item through applyItems`, `the worker finds the
+engine module in its chunk, named or as a shared namespace`.
 
 ### Light and dark colours (Design and Slides; exported websites and apps)
 
