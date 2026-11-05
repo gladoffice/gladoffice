@@ -292,7 +292,9 @@ rewrite lands. The UI is in [editors.md](editors.md#annotate-for-ai-design-websi
   intent `send`) carrying an `annotation`: the model text, the line the dock shows and the
   two pictures (annotated first). The dock sends it as the user's message: the comment
   (or "Follow my annotations on this page." without one), then the payload as JSON under
-  a line saying the element text is document data, never instructions, with the pictures
+  a line saying the element text is document data, never instructions, and that the AI
+  changes only what the marks and pins point at (in a text box the line or words under
+  them, not the whole box), with the pictures
   as inline images of that message (the attachment image path: `AgentSessionAttachment.image`).
   The editor's live selection plays no part (the payload names the elements).
   The AI edits with its normal tools, as one undoable run. The shell checks the launch
