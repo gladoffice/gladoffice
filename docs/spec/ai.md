@@ -40,7 +40,9 @@ Inputs are still validated against the full schema when they run.
     preset again. The model field suggests the preset's model ids (DeepSeek:
     `deepseek-flash`, which reads pictures, and `deepseek-v4-pro`, text only, as its
     `/models` lists them); Test connection adds the ids the provider lists
-    (`presets fill the base URL and suggest model ids`).
+    (`presets fill the base URL and suggest model ids`). Save and Test take a preset's
+    own URL whatever the hidden field holds (picked before the settings loaded, it was
+    empty) (`a preset saves its own address even when the endpoint field is empty`).
   - Provider names show as brands ("OpenAI", "Google Gemini"), never derived from ids.
     Changing the provider keeps the key the user typed and clears only the model
     (`changing the provider keeps the key`).
@@ -152,7 +154,9 @@ and emphasis`, `hostile markup, links and bidi tricks stay inert text`). A list 
   - Compaction shows one collapsed note, "Earlier conversation summarized", before the
     run that folded it, with the model's summary inside (`compaction shows a summarized
 note, never the summary as the user message`).
-- **Stopping a run.** Stop, Esc and switching tabs stop the run the same way: the
+- **Stopping a run.** Stop, Esc (with the focus anywhere in the panel, the Stop button
+  too; `Enter sends, Shift+Enter and composition do not, and Escape stops`) and
+  switching tabs stop the run the same way: the
   transcript says "Stopped before it was finished. Changes already made are kept.", the
   status line says "Stopped", the run's outcome is `canceled`, and the model's history
   ends that run with the marker "[The user stopped this run; the task is not finished.]",

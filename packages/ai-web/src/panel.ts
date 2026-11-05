@@ -218,7 +218,7 @@ export async function mountAiPanel(
     get('provider-help').textContent = t(`help_${choice}`)
     get('endpoint-label').hidden = choice !== 'custom'
     get('pictures-label').hidden = providerOf(choice) !== 'custom'
-    get('thinking-label').hidden = !isDeepSeekEndpoint(endpoint.value)
+    get('thinking-label').hidden = !isDeepSeekEndpoint(PRESETS[choice]?.baseUrl ?? endpoint.value)
   }
   try {
     const saved = await getConfiguration()
@@ -256,6 +256,9 @@ export async function mountAiPanel(
     const reads = KNOWN_MODEL_PICTURES[model.value.trim()]
     if (reads !== undefined) pictures.checked = reads
   })
+  // a preset's address is its own (its field is hidden: a preset picked before the
+  // settings finished loading left it empty)
+  const baseUrl = () => PRESETS[provider.value as Choice]?.baseUrl ?? endpoint.value
   const formConfiguration = (): AiConfiguration => ({
     provider: providerOf(provider.value as Choice),
     apiKey: key.value,
@@ -263,8 +266,8 @@ export async function mountAiPanel(
     remember: remember.checked,
     ...(provider.value === 'anthropic' || provider.value === 'openai' || provider.value === 'gemini'
       ? {}
-      : { baseUrl: endpoint.value }),
-    ...(thinking.checked && isDeepSeekEndpoint(endpoint.value) ? { thinking: true } : {}),
+      : { baseUrl: baseUrl() }),
+    ...(thinking.checked && isDeepSeekEndpoint(baseUrl()) ? { thinking: true } : {}),
     ...(providerOf(provider.value as Choice) === 'custom' ? { pictures: pictures.checked } : {}),
   })
   let settingsRevision = 0

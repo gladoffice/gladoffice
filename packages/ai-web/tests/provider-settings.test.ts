@@ -184,6 +184,21 @@ describe('AI settings dialog', () => {
     )
   })
 
+  // shell re-test 2026-11-05: the preset picked before the settings loaded left the hidden
+  // address empty and Save said "Enter the service's full base URL"
+  it("a preset saves its own address even when the endpoint field is empty", async () => {
+    const { get } = await mount()
+    const provider = get<HTMLSelectElement>('provider')
+    provider.value = 'deepseek'
+    get<HTMLInputElement>('endpoint').value = ''
+    get<HTMLInputElement>('model').value = 'deepseek-flash'
+    get<HTMLInputElement>('key').value = 'private-test-value'
+    get('settings').dispatchEvent(new Event('submit', { cancelable: true }))
+    await vi.waitFor(async () =>
+      expect(await getConfiguration()).toMatchObject({ baseUrl: 'https://api.deepseek.com' }),
+    )
+  })
+
   it('shows a saved DeepSeek configuration as the DeepSeek preset', async () => {
     await setConfiguration({ ...deepseek, thinking: true })
     const { get } = await mount()

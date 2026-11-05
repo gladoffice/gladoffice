@@ -320,6 +320,9 @@ it('Enter sends, Shift+Enter and composition do not, and Escape stops', async ()
   flushSync()
   fireEvent.keyDown(input, { key: 'Escape' })
   expect(session.stop).toHaveBeenCalledTimes(1)
+  // focus on the Stop button (or anywhere in the panel) stops too
+  fireEvent.keyDown(ui.getByRole('button', { name: 'Stop' }), { key: 'Escape' })
+  expect(session.stop).toHaveBeenCalledTimes(2)
 })
 
 it('live locale and theme preserve focus and use RTL direction', () => {

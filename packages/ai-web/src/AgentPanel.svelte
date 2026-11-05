@@ -258,6 +258,13 @@
       else if (!busy) close()
     }
   }
+  function panelKeydown(event: KeyboardEvent) {
+    if (event.key !== 'Escape' || event.defaultPrevented) return
+    if (snapshot.queuePreparing || ['preparing', 'running'].includes(snapshot.session.status)) {
+      event.preventDefault()
+      void model.stop()
+    }
+  }
   function editQueue(id: string, instruction: string) {
     if (queueDisabled) return
     editingQueueId = id
@@ -366,8 +373,11 @@
 {/snippet}
 
 {#if visible}
+  <!-- Escape stops a run wherever the focus is in the panel (the Stop button too) -->
+  <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
   <aside
     bind:this={panel}
+    onkeydown={panelKeydown}
     class="agent-panel"
     aria-label={t('title')}
     {lang}
