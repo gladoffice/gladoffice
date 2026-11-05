@@ -670,6 +670,10 @@ also ships without Node as a standalone installer and inside the desktop app, an
 overlaps no other text`, `packages/pipelines/tests/layout-audit.test.ts`).
 - **Slide state in reads.** `slides read` gives a slide's `transition`, `advanceMs` and
   `hidden` when set, and with `full` its review `comments` (author, date, text).
+- **Deck start.** `deck_start` checks the outline (with its style sheet) in the session's
+  scratch folder before it writes anything: an outline with errors leaves an existing
+  deck's `outline.json` and `style.md` as they were and says nothing was written
+  (`walks the deck stages in order and refuses to skip one`).
 - **Rebuilt slides.** `slides replace` and `deck_replace` build the slide as a new part,
   so it gets a new id: the result gives it as `detail.id` (and the old one as
   `replaced_id`); the other slides keep theirs.

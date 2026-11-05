@@ -608,6 +608,18 @@ describe('mcp server', () => {
     expect(started.detail.guides.design).toContain('style')
     expect(existsSync(join(deck, 'style.md'))).toBe(true)
 
+    // an outline that fails its check leaves the deck's files as they were
+    const outlineBefore = readFileSync(join(deck, 'outline.json'), 'utf8')
+    const styleBefore = readFileSync(join(deck, 'style.md'), 'utf8')
+    const badStart = await call('deck_start', {
+      dir: deck,
+      style: '# Other style',
+      outline: { core_hook: 'x', pages: [outlinePage('Cover', 'cover', 'no_such_layout')] },
+    })
+    expect(badStart.isError).toBe(true)
+    expect(readFileSync(join(deck, 'outline.json'), 'utf8')).toBe(outlineBefore)
+    expect(readFileSync(join(deck, 'style.md'), 'utf8')).toBe(styleBefore)
+
     const blocked = await call('deck_build', { dir: deck })
     expect(blocked.isError).toBe(true)
     expect(blocked.json().detail.missing_pages).toEqual([0, 1])
