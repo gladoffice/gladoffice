@@ -339,16 +339,11 @@ summary.language-button::-webkit-details-marker {
   overflow-x: auto;
   scrollbar-width: thin;
 }
-/* With open tabs a phone's bar shows the logo's mark only, so a tab and its close button
-   fit beside the icon buttons (docs/spec/shell.md, Header) */
-@media (max-width: 480px) {
-  .shell-bar:has(.tab) .brand:not(.brand-section) {
-    box-sizing: content-box;
-    width: 21px;
-    overflow: hidden;
-  }
-  .shell-bar:has(.tab) .brand:not(.brand-section) .gladoffice-logo {
-    flex: none;
+/* Open tabs claim room before the icon buttons stop narrowing, so a phone's bar still
+   shows them (docs/spec/shell.md, Header); narrower, the buttons need all the room. */
+@media (min-width: 360px) {
+  .tab-strip:has(.tab) {
+    flex-basis: 64px;
   }
 }
 /* The GitHub link stays at every width: the narrowest phones tighten the bar and let its
