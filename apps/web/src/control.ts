@@ -1150,10 +1150,13 @@ export function createControlSkill(
     )
       return true
     const list = await control.call('tabs_list', {})
-    const title = list.ok
-      ? (list.value as { tabs?: ControlTabInfo[] }).tabs?.find((entry) => entry.id === tabId)?.title
+    const tab = list.ok
+      ? (list.value as { tabs?: ControlTabInfo[] }).tabs?.find((entry) => entry.id === tabId)
       : undefined
-    if (!(await confirm(call, { kind: 'use-other-tab', ...(title ? { name: title } : {}) })))
+    // no such tab: nothing to ask about, the tool itself says so (an empty name was shown)
+    if (list.ok && !tab) return true
+    const name = tab?.title || tab?.kind
+    if (!(await confirm(call, { kind: 'use-other-tab', ...(name ? { name } : {}) })))
       return false
     allowedTabs.add(tabId)
     return true

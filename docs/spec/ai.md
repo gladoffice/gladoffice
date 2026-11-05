@@ -204,7 +204,9 @@ fails closed: the dock asks the user`).
   - Other tabs: before a run first reads or edits another tab (`tab_inspect`,
     `tab_execute`), the dock asks once per tab and run: "Read and change another tab:
     “name”" (`use-other-tab`); a document the run made itself (`document_new`,
-    `music_library_open`) is not asked about (`the dock asks once per run before reading or
+    `music_library_open`) is not asked about, nor a tab id that names no open tab (the
+    tool says there is none; it was asked about with an empty name); a tab without a
+    title is named by its kind (`the dock asks once per run before reading or
 editing another tab`).
   - Kinds and thresholds: PDF `pdf_pages_delete` (`delete-pages`), `pdf_redact_text` and
     `pdf_redact_selection` (`redact`), `pdf_fields_flatten` (`flatten-form`) and
@@ -284,8 +286,11 @@ editing another tab`).
     turns carry the document summary and selection as context. Tools keep the editor's
     catalog order; the system prompt is the editor's prompt, the reply-language
     directive ("Reply in the language of the user's latest message, whatever the
-    language of the document, the tools or earlier messages.", added in the dock's shared
-    prompt assembly for every editor), the user's standing instructions and last the
+    language of the document, the tools or earlier messages. Never think aloud in visible
+    text: before or between tool calls write at most one short sentence, and keep tool
+    names, ids and deliberation out of every reply.", added in the dock's shared prompt
+    assembly for every editor; DeepSeek V4 with thinking off wrote its deliberation as
+    the answer, 2026-11-05), the user's standing instructions and last the
     date, captured once per run (no time of day, no ids) (`each request tells the model to
 reply in the language of the user's latest message`).
   - History is append-only between turns and runs. A restored conversation keeps each

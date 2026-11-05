@@ -175,6 +175,8 @@ it("each request tells the model to reply in the language of the user's latest m
   }
   const system = String(body.messages.find((message) => message.role === 'system')?.content)
   expect(system).toContain(REPLY_LANGUAGE_DIRECTIVE.trim())
+  // a model without thinking otherwise writes its deliberation as the answer
+  expect(system).toContain('Never think aloud in visible text')
 })
 
 it('compaction shows a summarized note, never the summary as the user message', async () => {

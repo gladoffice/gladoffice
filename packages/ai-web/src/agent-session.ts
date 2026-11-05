@@ -94,7 +94,7 @@ export type AgentDisplayEntry =
     }
 /** Model-facing directive at the end of each editor's prompt (docs/spec/ai.md, Prompt caching). */
 export const REPLY_LANGUAGE_DIRECTIVE =
-  "\n\nReply in the language of the user's latest message, whatever the language of the document, the tools or earlier messages."
+  "\n\nReply in the language of the user's latest message, whatever the language of the document, the tools or earlier messages. Never think aloud in visible text: before or between tool calls write at most one short sentence, and keep tool names, ids and deliberation out of every reply."
 export interface AgentSessionRunResult {
   runId: string
   accepted: boolean

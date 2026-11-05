@@ -964,6 +964,9 @@ describe('workspace control', () => {
     const next = createControlSkill(control, () => true, [], undefined, confirm, 'a')
     await next.executeTool({ id: 'e', name: 'tab_inspect', input: { tabId: 'b' } })
     expect(asked).toHaveLength(3)
+    // a tab that does not exist is not asked about with an empty name: the tool says so
+    await next.executeTool({ id: 'f', name: 'tab_inspect', input: { tabId: 'nowhere' } })
+    expect(asked).toHaveLength(3)
   })
 
   it('the dock skill answers workspace calls as tool results without changes', async () => {
