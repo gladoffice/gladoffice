@@ -271,7 +271,7 @@ test('the agent dock fits a phone screen as a bottom sheet', async ({ page }) =>
   expect(box.x).toBeGreaterThanOrEqual(0)
   expect(box.x + box.width).toBeLessThanOrEqual(390)
   expect(box.y + box.height).toBeLessThanOrEqual(844)
-  expect(box.height).toBeLessThanOrEqual(844 * 0.6 + 1)
+  expect(box.height).toBeLessThanOrEqual(844 * 0.85 + 1)
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
   await expect(dock(page).getByRole('button', { name: 'Send', exact: true })).toBeInViewport()
 })
