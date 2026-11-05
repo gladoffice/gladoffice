@@ -307,6 +307,11 @@ export const es = {
     'Esta fórmula evalúa un rango grande elemento por elemento — el cálculo congelaría la aplicación, así que se canceló. Reduce el rango referenciado y vuelve a intentarlo.',
   appPivotSheetNoStructural:
     'Esta hoja contiene una tabla dinámica — los cambios estructurales aún no se admiten.',
+  appPivotSourceNoStructural:
+    'Una tabla dinámica lee sus datos de esta hoja — aquí no se pueden insertar ni eliminar filas, columnas ni celdas. Cambia los valores directamente o trabaja con una copia en otra hoja.',
+  appSaveErrPivotSourceShift:
+    'Una tabla dinámica lee sus datos de una hoja en la que se insertaron o eliminaron filas o columnas — esto no se puede guardar. Deshaz esos cambios y luego guarda.',
+  appSaveSerializeFailed: 'No se pudo guardar el libro; tus cambios siguen en el documento abierto',
   appDeleteSpanFormulas:
     'Una fórmula solo hace referencia a las filas/columnas eliminadas: actualízala o elimínala primero.',
   appIconSetUnsupported:

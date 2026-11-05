@@ -303,6 +303,12 @@ export const nl = {
     'Deze formule evalueert een groot bereik per element — de berekening zou de app laten vastlopen, dus is deze geannuleerd. Verklein het bereik en probeer het opnieuw.',
   appPivotSheetNoStructural:
     'Dit werkblad bevat een draaitabel — structuurwijzigingen worden nog niet ondersteund.',
+  appPivotSourceNoStructural:
+    'Een draaitabel haalt zijn gegevens uit dit werkblad — rijen, kolommen en cellen kunnen hier niet worden ingevoegd of verwijderd. Wijzig waarden ter plekke, of werk met een kopie op een ander werkblad.',
+  appSaveErrPivotSourceShift:
+    'Een draaitabel haalt zijn gegevens uit een werkblad waarin rijen of kolommen zijn ingevoegd of verwijderd — dit kan niet worden opgeslagen. Maak die wijzigingen ongedaan en sla daarna op.',
+  appSaveSerializeFailed:
+    'De werkmap kan niet worden opgeslagen; je wijzigingen blijven in het geopende document staan',
   appDeleteSpanFormulas:
     'Een formule verwijst alleen naar de verwijderde rijen/kolommen — werk deze eerst bij of verwijder deze.',
   appIconSetUnsupported:

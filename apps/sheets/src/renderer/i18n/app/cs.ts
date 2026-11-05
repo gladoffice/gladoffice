@@ -293,6 +293,11 @@ export const cs = {
     'Tento vzorec vyhodnocuje velkou oblast jednou pro každý prvek — výpočet by aplikaci zamrazil, proto byl zrušen. Zúžte odkazovanou oblast a zkuste to znovu.',
   appPivotSheetNoStructural:
     'Tento list obsahuje kontingenční tabulku — strukturální změny zatím nejsou podporovány.',
+  appPivotSourceNoStructural:
+    'Kontingenční tabulka čte data z tohoto listu — řádky, sloupce a buňky zde nelze vkládat ani odstraňovat. Měňte hodnoty přímo, nebo pracujte s kopií na jiném listu.',
+  appSaveErrPivotSourceShift:
+    'Kontingenční tabulka čte data z listu, ve kterém byly vloženy nebo odstraněny řádky či sloupce — to nelze uložit. Vraťte tyto změny zpět a poté uložte.',
+  appSaveSerializeFailed: 'Sešit nelze uložit; vaše úpravy zůstávají v otevřeném dokumentu',
   appDeleteSpanFormulas:
     'Některý vzorec odkazuje pouze na odstraňované řádky/sloupce — nejprve ho upravte nebo odeberte.',
   appIconSetUnsupported:

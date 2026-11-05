@@ -308,6 +308,12 @@ export const de = {
     'Diese Formel wertet einen großen Bereich pro Element aus — die Berechnung würde die App einfrieren, daher wurde sie abgebrochen. Verkleinern Sie den referenzierten Bereich und versuchen Sie es erneut.',
   appPivotSheetNoStructural:
     'Dieses Blatt enthält eine PivotTable — Strukturänderungen werden noch nicht unterstützt.',
+  appPivotSourceNoStructural:
+    'Eine PivotTable liest ihre Daten aus diesem Blatt — Zeilen, Spalten und Zellen können hier nicht eingefügt oder gelöscht werden. Ändern Sie Werte direkt oder arbeiten Sie mit einer Kopie auf einem anderen Blatt.',
+  appSaveErrPivotSourceShift:
+    'Eine PivotTable liest ihre Daten aus einem Blatt, in dem Zeilen oder Spalten eingefügt oder gelöscht wurden — das lässt sich nicht speichern. Machen Sie diese Änderungen rückgängig und speichern Sie dann.',
+  appSaveSerializeFailed:
+    'Die Arbeitsmappe konnte nicht gespeichert werden; Ihre Änderungen bleiben im geöffneten Dokument erhalten',
   appDeleteSpanFormulas:
     'Eine Formel verweist nur auf die gelöschten Zeilen/Spalten — aktualisieren oder entfernen Sie sie zuerst.',
   appIconSetUnsupported:

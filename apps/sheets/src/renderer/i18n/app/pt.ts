@@ -309,6 +309,12 @@ export const pt = {
     'Esta fórmula avalia um intervalo grande elemento por elemento — o cálculo congelaria o aplicativo, então foi cancelada. Reduza o intervalo referenciado e tente novamente.',
   appPivotSheetNoStructural:
     'Esta planilha contém uma Tabela Dinâmica — alterações estruturais ainda não são suportadas.',
+  appPivotSourceNoStructural:
+    'Uma Tabela Dinâmica lê seus dados desta planilha — não é possível inserir nem excluir linhas, colunas ou células aqui. Altere os valores diretamente ou trabalhe em uma cópia em outra planilha.',
+  appSaveErrPivotSourceShift:
+    'Uma Tabela Dinâmica lê seus dados de uma planilha em que linhas ou colunas foram inseridas ou excluídas — isso não pode ser salvo. Desfaça essas alterações e depois salve.',
+  appSaveSerializeFailed:
+    'Não foi possível salvar a pasta de trabalho; suas alterações continuam no documento aberto',
   appDeleteSpanFormulas:
     'Uma fórmula referencia apenas as linhas/colunas excluídas — atualize-a ou remova-a primeiro.',
   appIconSetUnsupported:
