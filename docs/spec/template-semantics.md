@@ -810,7 +810,15 @@ design brings the template's text in the chosen language` (E2E,
   carried from the user's page.
 - **Groups left empty:** a template group whose slots all went (unused sample text) goes
   too, innermost first: a group needs children (`a group whose sample texts all went
-  goes too`; websites written with `write_content` had 9–11 such schema errors).
+  goes too`; websites written with `write_content` had 9–11 such schema errors). A group
+  that held text or pictures and is left with only its decoration (a section's
+  background band, a card's fill, divider lines) goes too, while a group that never held
+  any stays (`a group left with only its background goes too`; a website written with
+  `write_content` was a stack of empty colour bands, 2026-11-05).
+- **Template links:** a filled text takes the content's link; the template's own web, mail
+  or phone link (`{url}`) goes with its sample text, while links to its pages stay
+  (`a filled text drops the template's own web or mail link`; a thank-you slide mailed
+  the template's address).
 - **Header and Footer boxes** (`TextElement.footer`: the date, the footer text, the slide
   number; PowerPoint's `dt`, `ftr` and `sldNum` placeholders import as them) are not
   content: no slot takes them, and the redesigned page keeps the source page's boxes in

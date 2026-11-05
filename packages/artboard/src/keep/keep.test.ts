@@ -712,6 +712,47 @@ describe('keeping content', () => {
     expect(textOf(p)).toEqual(['Plan', 'First body'])
   })
 
+  // a thank-you slide said the user's words but still mailed the template's address
+  it("a filled text drops the template's own web or mail link", () => {
+    const tpl = template()
+    const body = texts(tpl.pages[1]!).find((t) => t.role === 'body')!
+    body.link = { url: 'mailto:hello@template.example' }
+    const source = deck([page([text('title', 'Plan'), text('body', 'Questions? Ask us')])])
+    const p = keepContent(source, { ...tpl, pages: [tpl.pages[1]!] }).pages[0]!
+    const filled = texts(p).find((t) => t.text === 'Questions? Ask us')!
+    expect(filled.link).toBeUndefined()
+  })
+
+  // a website written with write_content kept every emptied section as a bare colour band
+  it('a group left with only its background goes too', () => {
+    const tpl = template()
+    tpl.pages[1]!.elements.push(
+      group(
+        [
+          createShape({ shapeId: 'rect', x: 0, y: 0, width: 1920, height: 300, fill: '#c93521' }),
+          text('label', 'Sample section', { x: 100, y: 100, width: 600, height: 40 }),
+          text('caption', 'Sample words', { x: 100, y: 160, width: 600, height: 40 }),
+        ],
+        { x: 0, y: 760, width: 1920, height: 300 },
+      ),
+      // a decoration that never held text stays
+      group([createShape({ shapeId: 'ellipse', x: 0, y: 0, width: 50, height: 50 })], {
+        x: 1800,
+        y: 20,
+        width: 50,
+        height: 50,
+      }),
+    )
+    const source = deck([page([text('title', 'Plan'), text('body', 'First body')])])
+    const p = keepContent(source, { ...tpl, pages: [tpl.pages[1]!] }).pages[0]!
+    const bands = p.elements.filter(
+      (e) => e.type === 'group' && e.children.some((c) => c.type === 'shape' && c.width === 1920),
+    )
+    expect(bands).toEqual([])
+    expect(p.elements.some((e) => e.type === 'group' && e.x === 1800)).toBe(true)
+    expect(textOf(p)).toEqual(['Plan', 'First body'])
+  })
+
   // an imported PowerPoint deck: the footer text became a heading on the new design
   it('Header and Footer boxes are not content: they stay on the page, the template keeps none', () => {
     const footer = (kind: TextElement['footer'], value: string, x: number) =>

@@ -187,13 +187,34 @@ export function dropsWhenUnused(slot: Slot): boolean {
   return el.type !== 'group' || !!slot.items
 }
 
-/** Remove the groups left without children, innermost first. */
-function pruneEmptyGroups(list: CanvasElement[]): void {
+/** a text with words or a picture, at any depth */
+const holdsContent = (el: CanvasElement): boolean =>
+  el.type === 'text'
+    ? !!(el.text || el.paragraphs?.length)
+    : el.type === 'image'
+      ? true
+      : el.type === 'group' && el.children.some(holdsContent)
+
+/** the groups of the list, at any depth, that hold content */
+function contentGroups(list: CanvasElement[], out = new Set<CanvasElement>()): Set<CanvasElement> {
+  for (const el of list)
+    if (el.type === 'group') {
+      if (holdsContent(el)) out.add(el)
+      contentGroups(el.children, out)
+    }
+  return out
+}
+
+/**
+ * Remove the groups left without children, and those that held content and now hold only
+ * decoration (a section's background band), innermost first.
+ */
+function pruneEmptyGroups(list: CanvasElement[], held: Set<CanvasElement>): void {
   for (let i = list.length - 1; i >= 0; i--) {
     const el = list[i]!
     if (el.type !== 'group') continue
-    pruneEmptyGroups(el.children)
-    if (!el.children.length) list.splice(i, 1)
+    pruneEmptyGroups(el.children, held)
+    if (!el.children.length || (held.has(el) && !holdsContent(el))) list.splice(i, 1)
   }
 }
 
@@ -303,7 +324,9 @@ function fillText(el: TextElement, item: ContentText) {
     else delete el.numberStart
   } else if (el.listStyle && el.listStyle !== 'none' && item.paragraphs.length < 2)
     delete el.listStyle
+  // the template's own web, mail or phone link is sample content; links to its pages stay
   if (item.link) el.link = item.link
+  else if (el.link && 'url' in el.link) delete el.link
   setParagraphs(el, paragraphs)
 }
 
@@ -737,10 +760,12 @@ export function fillPage(
     filled: new Map(),
     reflow,
   }
+  const held = contentGroups(page.elements)
   fillLevel(slots, items, page.elements, height - height * 0.04, ctx, slotRooms(slots, page, size))
   for (const [original, fs] of ctx.copies) for (const f of fs) follow(original, f, ctx)
-  // a group whose slots all went goes too (a group needs children)
-  pruneEmptyGroups(page.elements)
+  // a group whose slots all went goes too (a group needs children), and so does one left
+  // with only its decoration
+  pruneEmptyGroups(page.elements, held)
   page.elements.push(...report.placed)
   return report
 }
