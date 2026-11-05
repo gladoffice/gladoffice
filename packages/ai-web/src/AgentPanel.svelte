@@ -1008,7 +1008,8 @@
   }
   .activity ol {
     margin: var(--space-2) 0 0;
-    padding-inline-start: var(--space-5);
+    /* room for two- and three-digit step numbers: the scroller clips list markers */
+    padding-inline-start: calc(var(--space-5) + 2ch);
     display: grid;
     gap: var(--space-1);
     max-block-size: 12rem;
