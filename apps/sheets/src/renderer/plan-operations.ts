@@ -51,7 +51,12 @@ import {
   normalizeLinkTarget,
   protectSheetGuard,
 } from './univer-sync'
-import { CLOSURE_MAX_CELLS, type LazyWorkbookState, type UniverRuntime } from './univer-state'
+import {
+  CLOSURE_MAX_CELLS,
+  pivotSourceSheetName,
+  type LazyWorkbookState,
+  type UniverRuntime,
+} from './univer-state'
 import { convertibleType } from './WorkbookVisuals'
 
 /** App-scope state the plan builders need, threaded explicitly. */
@@ -891,6 +896,16 @@ export function proposeOperations(
   }
 }
 
+/** Ops that shift cells, which the save refuses on a file pivot's source sheet. */
+const PIVOT_SOURCE_SHIFT_OPS = new Set([
+  'insert_rows',
+  'delete_rows',
+  'insert_cols',
+  'delete_cols',
+  'insert_cells',
+  'delete_cells',
+])
+
 const PIVOT_GATED_OPS = new Set([
   'insert_rows',
   'delete_rows',
@@ -992,6 +1007,16 @@ export function lazyGateFailure(
       reason: `${operation.op} is blocked on a sheet with a PivotTable: shifting cells would desync the pivot output.`,
       messageKey: 'appPivotSheetNoMove',
     }
+  }
+  if (PIVOT_SOURCE_SHIFT_OPS.has(operation.op)) {
+    const source = pivotSourceSheetName(state, sheetId)
+    if (source !== null)
+      return {
+        reason:
+          `A PivotTable reads its source data from "${source}" — inserting or deleting rows, ` +
+          'columns or cells there cannot be saved. Change the values in place, or work on a copy of the data on another sheet.',
+        messageKey: 'appPivotSourceNoStructural',
+      }
   }
   if (PIVOT_GATED_OPS.has(operation.op)) {
     const sheetMeta = state.file.sheets.find((sheet) => sheet.id === sheetId)

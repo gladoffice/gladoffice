@@ -485,8 +485,7 @@ export async function createSheetsBridge(
       if (!exporting) return
       if (ok) {
         saveResolve?.(selectWorkbookSnapshot(current.file, serializedFile, useOriginal))
-      } else
-        saveReject?.(new Error('The spreadsheet could not be serialized. Your edits remain open.'))
+      } else saveReject?.(new Error(t('appSaveSerializeFailed')))
     },
     readLocalImage: async ({ path }: { path: string }) => {
       const image = await services.readImage(path)

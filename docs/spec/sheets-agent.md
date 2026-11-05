@@ -54,6 +54,12 @@ seconds rather than freezing the tab.
   say that the part before the failure stayed.
 - `format_range` alignment maps to the grid's own values (`right` is the facade's
   `normal`); a null alignment clears it.
+- Inserting or deleting rows, columns or cells on a sheet a file PivotTable reads
+  its data from is refused before it applies (AI ops and the grid's own row/column
+  commands alike, from the pivot definitions loaded at open): the save cannot
+  rewrite the pivot cache's source range, so such a change used to leave the
+  workbook unsaveable (recovery and Save As failed). The save's own refusal, as a
+  backstop, is shown translated.
 - `read_range` over cells past the sheet's data extent answers with the part inside
   the extent and says the rest is empty; a range wholly outside the extent, or an
   empty sheet, answers that every cell is empty. Neither is an error.
@@ -237,3 +243,4 @@ editable and the shell host can read run attachments.
 - `filters the demo workbook the same way`
 - `stops with a clear error when it runs past its time limit`
 - `passes a where criterion on and names it in the output`
+- `blocks $op on the source sheet of a PivotTable, which the save refuses`
