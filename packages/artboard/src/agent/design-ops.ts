@@ -329,7 +329,7 @@ const textStyle = {
   strike: z.boolean(),
   align: z.enum(['left', 'center', 'right', 'justify']),
   lineHeight: z.number().min(0.5).max(4).describe('× the font size'),
-  letterSpacing: z.number().min(-1).max(2).describe('em'),
+  letterSpacing: z.number().min(-0.5).max(0.8).describe('em'),
   color,
 }
 

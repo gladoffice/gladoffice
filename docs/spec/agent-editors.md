@@ -234,7 +234,12 @@ a host: prompt, tools, bounded context, selection, tool execution and run undo.
 ## Design and Slides
 
 - Edits are refused in Slide Master view.
-- Context: name, kind, size, page count, current page and the selected elements.
+- Context: name, kind, size, page count, current page and the selected elements. The
+  document context names the selection in a line of its own (page, ids and text) and
+  says that "this", "it" or "the selected …" in the request mean those elements, so an
+  edit changes only them unless the user asks for more (`the context names the selected
+  elements and scopes "this" to them`; "make this shorter" with the title selected
+  rewrote every text of the flyer, t03, 2026-11-05).
   `design_read {page?}` returns `describeDesign` (bounded at 48,000 characters). A
   document too large to read whole, read without a page, gives the page in view in full
   plus `pageIndex` (each page's index, name, role and element count) and a note to read
@@ -278,6 +283,16 @@ a host: prompt, tools, bounded context, selection, tool execution and run undo.
   places below its end (`design_apply grows a website's page to hold what it places below
   its end`; a site built element by element on a blank page ran off its 1024 px and the
   model tried to resize the page as an element, 2026-11-05).
+  On a page laid out automatically (every template website page), the elements a batch
+  adds at the page's top level become one section in reading order instead of one
+  layout item each: when they all fall inside one section's box they join that section
+  (out of its auto layout, where they were placed); otherwise they become a new section
+  group (their union box, the page's width), placed before the first section that
+  starts below their top and never after the footer section (`section: 'footer'`);
+  the result names it as `sectioned` (`design_apply adds a page's new elements as one
+  section in reading order, before the footer`; "add an FAQ at the bottom" stacked a
+  navy band, a rule and six texts as separate blocks after the footer, t06,
+  2026-11-05).
   A batch that hides a text under an element drawn above it (half its glyphs or more, as
   `design_check`'s `overlap`), where it was not hidden before, lists it as `hidden`
   (`page`, `id`, `under`) with a `hiddenHint` to move the cover below it (`design_apply
@@ -303,11 +318,14 @@ a host: prompt, tools, bounded context, selection, tool execution and run undo.
   `guide elements` in the app and `guide design elements` in the CLI); the fields are
   checked as the op runs.
 - **Units and ranges.** `guide elements` lists each field with its unit and range where
-  it has one (`letterSpacing (em, -1..2)`, `fontSize (px, 6..600)`, `lineHeight (× the
+  it has one (`letterSpacing (em, -0.5..0.8)`, `fontSize (px, 6..600)`, `lineHeight (× the
 font size, 0.5..4)`, `rotation (degrees)`, …), and a refused value names the field, its
-  unit and its range: `set.letterSpacing: Too big: expected number to be <=2
-(letterSpacing: em, -1..2)`; a string where a number goes says so the same way
-  (`a refused field names its unit and range`).
+  unit and its range: `set.letterSpacing: Too big: expected number to be <=0.8
+(letterSpacing: em, -0.5..0.8)`; a string where a number goes says so the same way
+  (`a refused field names its unit and range`). Letter spacing is a share of the font
+  size: the templates use -0.08 to 0.61 em; a model writing pixels (2 for "2 px") spread
+  an eyebrow's letters a font size apart over two lines (showcase 04, 2026-11-05), so the
+  range is -0.5..0.8 em, for runs and `measure_text` too.
 - **Shape names.** `shapeId` takes a shape of the library (`rect`, `rounded-rect`,
   `circle`, `star-5`, …) or a PowerPoint preset as `prst:<preset>`; `guide elements`
   lists the library's names (`the elements guide lists the valid shape names`). The
@@ -676,10 +694,19 @@ fix}`, `n` numbered from 1 in severity order (error, warn, info), page px; at mo
 - **Checks** (`check` code: what, severity):
   - `overflow`: a fixed-height text taller than its box (shrinking boxes at the
     smallest shrink step), a line that does not wrap wider than its box (error); a
-    word wider than its box, so it breaks inside the word (warn).
+    word wider than its box, so it breaks inside the word (warn); a paragraph that wraps
+    one or two letters a line (three lines or more, most of them that short, not CJK)
+    (error).
+  - `letter-spacing`: letter spacing over 0.5 em, so the letters read one by one instead
+    of as words (warn).
   - `off-page`: text ink past the page edge (error). Shapes and pictures may bleed.
   - `overlap`: the glyphs of two texts overlapping (their lines without the leading
     above the first and below the last; error from a fifth of the smaller, else warn),
+    or touching: side by side over the width of a word and less than a tenth of the
+    smaller size apart from above or below, their boxes overlapping too (warn; two lines of separate texts that run
+    into each other, as a job title into a skills list, showcase 13, 2026-11-05). A
+    list's glyphs reach to its markers, drawn at the box's left inset whatever the
+    alignment (a right-aligned list's bullets ran through a label, showcase 03),
     and text hidden under an opaque shape or picture drawn above it (half its glyphs or
     more; error, reported once). Text over a shape, a card or a ground is by design and
     never reported. A visible shape not marked as a template's decoration (no `deco`)
@@ -767,6 +794,10 @@ fixture per check):
 - `overflow flags a fixed box its text outgrows and passes one it fits`
 - `off-page flags text past the page edge and passes a bleeding picture`
 - `overlap flags text over text and passes text on its own card`
+- `overlap flags texts that touch and passes a tight stack with its gap`
+- `overlap counts a right-aligned list's markers as its glyphs`
+- `overflow flags a paragraph wrapped a letter or two a line`
+- `letter-spacing flags tracking over half an em`
 - `overlap flags a decoration whose edge crosses a text and passes a panel, a highlight and a far shape`
 - `text-on-picture flags busy pixels without a scrim and passes a scrimmed picture`
 - `contrast flags grey on grey and passes AA-large headings against the real ground`

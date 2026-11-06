@@ -82,9 +82,9 @@ describe('artboard agent helpers for outside harnesses', () => {
     // an element's own style, with the text overridden
     const own = out(await call('measure_text', { id: 'title', text: 'Hi' }))
     expect(own).toMatchObject({ fontFamily: 'Inter', fontSize: 40, lines: 1 })
-    const bad = await call('measure_text', { text: 'x', letterSpacing: 4 })
+    const bad = await call('measure_text', { text: 'x', letterSpacing: 2 })
     expect(bad.isError).toBe(true)
-    expect(out(bad).error).toMatch(/letterSpacing must be a number from -1 to 2 \(em\)/)
+    expect(out(bad).error).toMatch(/letterSpacing must be a number from -0.5 to 0.8 \(em\)/)
   })
 
   it("measure_text's natural width is the text's own advance, not the narrowest box", async () => {

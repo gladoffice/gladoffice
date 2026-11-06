@@ -20,7 +20,7 @@ const RANGES = {
   fontSize: [6, 600, 'px'],
   fontWeight: [1, 1000, ''],
   lineHeight: [0.5, 4, '× the font size'],
-  letterSpacing: [-1, 2, 'em'],
+  letterSpacing: [-0.5, 0.8, 'em'],
 } as const
 
 const fail = (error: string): ToolExecution => ({

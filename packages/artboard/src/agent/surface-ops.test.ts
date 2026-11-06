@@ -635,21 +635,21 @@ describe('design ops refuse what the editor would not make', () => {
 
   it('a refused field names its unit and range', async () => {
     const { output } = await apply('units', [
-      { op: 'updateElement', id: 't', set: { letterSpacing: 4 } },
+      { op: 'updateElement', id: 't', set: { letterSpacing: 2 } },
     ])
     const failure = output.failure as { error: string }
-    expect(failure.error).toMatch(/^set\.letterSpacing: .*\(letterSpacing: em, -1\.\.2\)$/)
+    expect(failure.error).toMatch(/^set\.letterSpacing: .*\(letterSpacing: em, -0\.5\.\.0\.8\)$/)
     const { output: px } = await apply('px', [
       { op: 'addElement', page: 0, element: { type: 'text', text: 'x', letterSpacing: '4px' } },
     ])
     expect((px.failure as { error: string }).error).toMatch(
-      /letterSpacing: .*number.*\(letterSpacing: em, -1\.\.2\)/,
+      /letterSpacing: .*number.*\(letterSpacing: em, -0\.5\.\.0\.8\)/,
     )
     // the guide lists the units and ranges
     const guide = designOpCatalogBody()
     expect(guide).toBeTruthy()
     const { DESIGN_ELEMENT_FIELDS } = await import('./design-ops')
-    expect(DESIGN_ELEMENT_FIELDS.join('\n')).toContain('letterSpacing (em, -1..2)')
+    expect(DESIGN_ELEMENT_FIELDS.join('\n')).toContain('letterSpacing (em, -0.5..0.8)')
   })
 
   it('the AI sets font width and variable axes within the file ranges', async () => {
