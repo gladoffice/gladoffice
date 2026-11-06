@@ -20,6 +20,8 @@ let site = templateSite
 const pictureSites = process.env.GLADOFFICE_TEST_IMAGES_URL?.split(',').map((url) => url.trim())
 const pictureSite = pictureSites?.[0]
 let pictureBase = pictureSite
+/** every site a picture may come from: the picture sites, else the template site's img/ */
+const pictureBases = () => pictureSites ?? [pictureBase!]
 test.skip(
   !!process.env.GLADOFFICE_TEST_DEV && !templateSite,
   'The dev server reads templates from the package, not as files',
@@ -253,17 +255,21 @@ test('gallery previews and opened templates load their pictures from the picture
   const fromPictures: string[] = []
   page.on('requestfinished', (request) => {
     if (request.url().startsWith(site!)) fromSite.push(request.url())
-    if (request.url().startsWith(pictureBase!)) fromPictures.push(request.url())
+    if (pictureBases().some((base) => request.url().startsWith(base)))
+      fromPictures.push(request.url())
   })
   await page.goto('/')
   await page
     .locator('.templates-section')
     .getByRole('link', { name: 'Website', exact: true })
     .click()
-  // gallery previews show pictures straight from the picture site
-  const previews = page
-    .getByRole('dialog', { name: 'Template library' })
-    .locator(`img[src^="${pictureBase}"]`)
+  // gallery previews show pictures straight from the picture sites (the newest templates'
+  // pictures are on a further site, img1)
+  const previews = page.getByRole('dialog', { name: 'Template library' }).locator(
+    pictureBases()
+      .map((base) => `img[src^="${base}"]`)
+      .join(', '),
+  )
   await expect.poll(() => previews.count(), { timeout: 30_000 }).toBeGreaterThan(0)
   await expect
     .poll(() =>

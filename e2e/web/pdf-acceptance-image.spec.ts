@@ -32,6 +32,9 @@ async function openImageTool(page: Page, frame: FrameLocator, mode: 'crop' | 'cu
   await frame.getByTestId(`edit-image-${mode}`).click()
   const dialog = frame.getByRole('dialog')
   await expect(dialog).toBeVisible()
+  // the shared dialog (docs/spec/editors.md, Remove Background): By color takes the
+  // edge-connected paper without the model, at once in every browser
+  if (mode === 'cutout') await dialog.getByRole('radio', { name: 'By color', exact: true }).click()
   // The preview draws once the original pixels have been read.
   await expect(dialog.getByRole('button', { name: 'Apply', exact: true })).toBeEnabled()
   return dialog

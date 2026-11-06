@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // The dock's transcript (docs/spec/ai.md, Transcript): a failed request keeps the user's
-// words with its cause and Retry; an answer renders its markdown. The provider is
+// words with its cause and Retry, which takes its place; an answer renders its markdown. The provider is
 // mocked: no request leaves the machine.
 import { expect, test } from '@playwright/test'
 import { editor } from './helpers'
@@ -56,6 +56,7 @@ test('a failed request keeps the message, says why and retries', async ({ page }
   await expect(log.locator('strong', { hasText: 'First' })).toBeVisible()
   await expect(log.locator('li')).toHaveCount(2)
   await expect(log).not.toContainText('**')
-  // the failed attempt stays above the answer
-  await expect(log).toContainText('This request did not finish.')
+  // Retry takes the failed attempt's place: the words once, no failure note (ai.md, Transcript)
+  await expect(log).not.toContainText('This request did not finish.')
+  await expect(log.getByText('Summarize this file.')).toHaveCount(1)
 })

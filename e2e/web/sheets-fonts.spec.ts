@@ -151,10 +151,11 @@ test('a cell pasted in a GladOffice font draws in that font', async ({ page, bro
   await frame
     .locator('canvas[id^="univer-sheet-main-canvas"]')
     .click({ position: { x: 200, y: 120 } })
-  // Univer takes a paste from its hidden editor, the focus a grid click leaves
+  // Univer takes a paste from its hidden editor, the focus a grid click leaves; Firefox
+  // may keep the focus on the grid canvas, where the paste still reaches the sheet
   await expect
     .poll(() => sheets.evaluate(() => (document.activeElement as HTMLElement).dataset.uComp))
-    .toBe('editor')
+    .toMatch(/^(editor|render-canvas)$/)
   // Linux WebKit drops clipboard HTML, so pass the same payload to its paste handler.
   if (browserName === 'webkit') {
     await sheets.evaluate((html) => {

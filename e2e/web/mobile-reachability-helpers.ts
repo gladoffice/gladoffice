@@ -113,89 +113,92 @@ async function openCollapsedGroup(control: Locator) {
   )
 }
 
+/**
+ * What keeps a control from being reached, run in the page (self-contained: Playwright
+ * sends its source). `clip`: an overflow-hidden ancestor cuts it (scrollIntoView is
+ * permitted inside real scroll containers; it must not manufacture reachability by
+ * programmatically scrolling a clipped ancestor). `hit`: off the window, zero-sized, or
+ * its centre clipped or covered. `fast`: both, or null when the control is not yet in the
+ * window and hit (or is not the one match), so the caller takes the slow path (wait,
+ * open a collapsed group, scroll, poll).
+ */
+function reachIssues(target: Element | Element[], check: 'clip' | 'hit' | 'fast'): string[] | null {
+  // the fast check takes every match and answers only for exactly one
+  if (Array.isArray(target) && target.length !== 1) return null
+  const element = Array.isArray(target) ? target[0]! : target
+  const view = element.ownerDocument.defaultView!
+  const box = element.getBoundingClientRect()
+  const name = element.getAttribute('aria-label') ?? element.textContent?.trim()
+  const hitIssues: string[] = []
+  if (check !== 'clip') {
+    const root = element.getRootNode() as Document | ShadowRoot
+    const hit = root.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2)
+    if (
+      box.width <= 0 ||
+      box.height <= 0 ||
+      box.left < -1 ||
+      box.right > view.innerWidth + 1 ||
+      box.top < -1 ||
+      box.bottom > view.innerHeight + 1
+    )
+      hitIssues.push(`unreachable ${name}: ${JSON.stringify(box.toJSON())}`)
+    if (!hit || !element.contains(hit)) hitIssues.push('control center is clipped or covered')
+    if (check === 'hit') return hitIssues
+    if (hitIssues.length) return null
+  }
+  const issues: string[] = []
+  let scrollsX = false
+  let scrollsY = false
+  let fixedToViewport = view.getComputedStyle(element).position === 'fixed'
+  for (let owner = element.parentElement; owner; owner = owner.parentElement) {
+    const css = view.getComputedStyle(owner)
+    const bounds = owner.getBoundingClientRect()
+    // Fixed ribbon/menu popups escape ordinary ancestor overflow. A transformed
+    // or containing ancestor establishes their containing block again.
+    if (
+      css.transform !== 'none' ||
+      css.perspective !== 'none' ||
+      css.filter !== 'none' ||
+      /paint|layout|strict|content/.test(css.contain)
+    )
+      fixedToViewport = false
+    if (
+      !fixedToViewport &&
+      !scrollsX &&
+      ['hidden', 'clip'].includes(css.overflowX) &&
+      (box.left < bounds.left - 1 || box.right > bounds.right + 1)
+    )
+      issues.push(`horizontal clipping of ${name} by ${owner.className}: ${box.left}..${box.right}`)
+    if (
+      !fixedToViewport &&
+      !scrollsY &&
+      ['hidden', 'clip'].includes(css.overflowY) &&
+      (box.top < bounds.top - 1 || box.bottom > bounds.bottom + 1)
+    )
+      issues.push(`vertical clipping of ${name} by ${owner.className}: ${box.top}..${box.bottom}`)
+    scrollsX ||=
+      !fixedToViewport &&
+      ['auto', 'scroll'].includes(css.overflowX) &&
+      owner.scrollWidth > owner.clientWidth + 1
+    scrollsY ||=
+      !fixedToViewport &&
+      ['auto', 'scroll'].includes(css.overflowY) &&
+      owner.scrollHeight > owner.clientHeight + 1
+    if (css.position === 'fixed') fixedToViewport = true
+  }
+  return issues
+}
+
 export async function expectReachable(control: Locator) {
+  // A control already in the window with its centre hit is visible and needs no scroll:
+  // one round trip checks it (a slow browser pays for each, hundreds of times a test).
+  const fast = await control.evaluateAll(reachIssues, 'fast' as const)
+  if (fast) return expect(fast).toEqual([])
   await openCollapsedGroup(control)
   await expect(control).toBeVisible()
-  // scrollIntoView is permitted inside real scroll containers. It must not manufacture
-  // reachability by programmatically scrolling a clipped/overflow-hidden ancestor.
-  expect(
-    await control.evaluate((element) => {
-      const view = element.ownerDocument.defaultView!
-      const box = element.getBoundingClientRect()
-      const issues: string[] = []
-      const name = element.getAttribute('aria-label') ?? element.textContent?.trim()
-      let scrollsX = false
-      let scrollsY = false
-      let fixedToViewport = view.getComputedStyle(element).position === 'fixed'
-      for (let owner = element.parentElement; owner; owner = owner.parentElement) {
-        const css = view.getComputedStyle(owner)
-        const bounds = owner.getBoundingClientRect()
-        // Fixed ribbon/menu popups escape ordinary ancestor overflow. A transformed
-        // or containing ancestor establishes their containing block again.
-        if (
-          css.transform !== 'none' ||
-          css.perspective !== 'none' ||
-          css.filter !== 'none' ||
-          /paint|layout|strict|content/.test(css.contain)
-        )
-          fixedToViewport = false
-        if (
-          !fixedToViewport &&
-          !scrollsX &&
-          ['hidden', 'clip'].includes(css.overflowX) &&
-          (box.left < bounds.left - 1 || box.right > bounds.right + 1)
-        )
-          issues.push(
-            `horizontal clipping of ${name} by ${owner.className}: ${box.left}..${box.right}`,
-          )
-        if (
-          !fixedToViewport &&
-          !scrollsY &&
-          ['hidden', 'clip'].includes(css.overflowY) &&
-          (box.top < bounds.top - 1 || box.bottom > bounds.bottom + 1)
-        )
-          issues.push(
-            `vertical clipping of ${name} by ${owner.className}: ${box.top}..${box.bottom}`,
-          )
-        scrollsX ||=
-          !fixedToViewport &&
-          ['auto', 'scroll'].includes(css.overflowX) &&
-          owner.scrollWidth > owner.clientWidth + 1
-        scrollsY ||=
-          !fixedToViewport &&
-          ['auto', 'scroll'].includes(css.overflowY) &&
-          owner.scrollHeight > owner.clientHeight + 1
-        if (css.position === 'fixed') fixedToViewport = true
-      }
-      return issues
-    }),
-  ).toEqual([])
+  expect(await control.evaluate(reachIssues, 'clip' as const)).toEqual([])
   await control.scrollIntoViewIfNeeded()
-  await expect
-    .poll(() =>
-      control.evaluate((element) => {
-        const document = element.ownerDocument
-        const view = document.defaultView!
-        const box = element.getBoundingClientRect()
-        const root = element.getRootNode() as Document | ShadowRoot
-        const hit = root.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2)
-        const issues: string[] = []
-        if (
-          box.width <= 0 ||
-          box.height <= 0 ||
-          box.left < -1 ||
-          box.right > view.innerWidth + 1 ||
-          box.top < -1 ||
-          box.bottom > view.innerHeight + 1
-        )
-          issues.push(
-            `unreachable ${element.getAttribute('aria-label') ?? element.textContent?.trim()}: ${JSON.stringify(box.toJSON())}`,
-          )
-        if (!hit || !element.contains(hit)) issues.push('control center is clipped or covered')
-        return issues
-      }),
-    )
-    .toEqual([])
+  await expect.poll(() => control.evaluate(reachIssues, 'hit' as const)).toEqual([])
 }
 
 export async function clickReachable(control: Locator) {
