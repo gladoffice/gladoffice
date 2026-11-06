@@ -249,7 +249,10 @@ editing another tab`).
     (`delete-sheets`), 10 or more rows or columns (`delete-rows`, `delete-columns`), a
     range of 100 or more cells (`delete_cells`, `clear_range`: `delete-cells`), or
     writing over 10 or more cells that have content (`overwrite-cells`; at most 2,000
-    cells read per written range); Docs `apply_ops` deleting 10 or more blocks and
+    cells read per written range), freezing 10 or more formulas to values
+    (`convert_to_values`, `overwrite-cells`: the step a model takes before a gated sheet
+    deletion is asked about itself, so Deny leaves the formulas; `freezing many formulas
+to values is asked about before anything changes`, T14 2026-11-05); Docs `apply_ops` deleting 10 or more blocks and
     `replace_blocks` replacing 10 or more blocks with nothing (`delete-content`),
     `write_document` with `replaceDocument` (`replace-document`); Slides and Design
     `design_apply` removing slides or pages (also `removeSection` with its slides:
