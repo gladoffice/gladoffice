@@ -850,12 +850,16 @@ test('the style site wears the static top bar and shares the theme choice', asyn
   const about = await bar('/zh/about')
   const styles = await bar('/styles/zh/woodcut')
   expect(styles.controls).toEqual(about.controls)
-  expect(styles.bar).toEqual(about.bar)
+  // the same height and type; a style page's bar wears its style's colours
+  // (docs/spec/styles-site.md, Top bar, The bar wears the style)
+  const shape = (bar: string[]) => [bar[0], bar[3]]
+  expect(shape(styles.bar)).toEqual(shape(about.bar))
   // the same links, only the current one differs: About there, Styles here
   expect(styles.links.map((l) => l[0])).toEqual(about.links.map((l) => l[0]))
-  // a plain link looks the same on both, and so does the current one (About there, Styles here)
-  expect(styles.links[0]!.slice(1)).toEqual(about.links[1]!.slice(1))
-  expect(styles.links[3]!.slice(1)).toEqual(about.links[0]!.slice(1))
+  // a plain link has the same weight and underline on both, and so does the current one
+  // (About there, Styles here); their colours are the style's
+  expect(styles.links[0]!.slice(2)).toEqual(about.links[1]!.slice(2))
+  expect(styles.links[3]!.slice(2)).toEqual(about.links[0]!.slice(2))
   // the theme choice is one for the origin
   await page.goto('/zh/about')
   await page.locator('#theme-button').click()
