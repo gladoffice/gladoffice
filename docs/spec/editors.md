@@ -5116,8 +5116,12 @@ pins' scroll length in CSS`, `the runtime reads the scale back from the laid-out
       mail or phone link) is underlined (0.07 em, 0.2 em below the baseline), and so is a link
       on a run of text inside a sentence (`a[data-run]`, `gl-hr`, inline) unless its text has a
       hover of its own; a button's fill
-      takes 12 % of the lightness opposite its label's (`oklch(from <label> calc(1 - l) 0 h)`:
-      a light label darkens the fill, a dark one lightens it), under the label; a picture or a card lifts 3 px (under reduced motion it brightens instead, without
+      takes 12 % of white or black, whichever is opposite its label (`oklch(from <label>
+      clamp(0, calc((0.56 - l) * 1000), 1) 0 h)`: a label that reads better on white, OKLCH
+      lightness under 0.56, lightens the fill, a lighter one darkens it), under the label. (Until
+      2026-11-06 it was `calc(1 - l)`, the label's own lightness mirrored: a mid-tone label got a
+      mid-grey tint that moved the fill towards the label, so a teal label on a cream button
+      fell from 4.9 to 4.2 : 1 on hover; QA scan 4, E4.) a picture or a card lifts 3 px (under reduced motion it brightens instead, without
       moving). A collapsed menu's links are underlined too. The browser's own focus ring stays.
       A link with a hover of its own also carries its kind's default as a still fallback
       (`gl-oht`, `gl-ohr`, `gl-ohb`, `gl-ohc`), shown where its own hover does not play
