@@ -10,8 +10,10 @@ import { fallbackFileApis } from './helpers'
 const KEY = 'gladoffice-style-favourites'
 
 test.beforeEach(async ({ page, request }) => {
+  // a server without the style site answers with the app's own page (its SPA fallback)
   const site = await request.get('/styles/woodcut')
-  test.skip(!site.ok(), 'the style site is not served on this origin')
+  const served = site.ok() && (await site.text()).includes('top-fav')
+  test.skip(!served, 'the style site is not served on this origin')
   await fallbackFileApis(page)
 })
 
