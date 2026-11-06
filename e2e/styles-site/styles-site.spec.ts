@@ -5,6 +5,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import { LANGS } from '../../packages/i18n/src/index'
+import { allowClipboard, clipboardTestOptions } from '../web/helpers'
 import { parseGladOfficeFile } from '../../packages/artboard/src/export/gladoffice-file'
 import { resolveStyle } from '../../packages/stylepick/src/engine/resolve'
 import zhStyles from '../../apps/styles-site/src/i18n/zh'
@@ -24,6 +25,9 @@ async function guard(page: Page): Promise<string[]> {
   })
   return foreign
 }
+
+// Firefox reads the clipboard through its testing preference, not a permission
+test.use(clipboardTestOptions)
 
 test('search finds a style and opens its page', async ({ page }) => {
   const foreign = await guard(page)
@@ -1175,7 +1179,7 @@ test('a style page shows its prompt, copies it, and links similar styles', async
   context,
 }) => {
   await guard(page)
-  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  await allowClipboard(context)
   await page.goto('/styles/woodcut')
   const text = page.locator('.prompt-text')
   await expect(text).toHaveValue(/## Palette/)
@@ -1212,7 +1216,7 @@ test('the prompt can be edited, restored, and shown in another language or for a
   context,
 }) => {
   const foreign = await guard(page)
-  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  await allowClipboard(context)
   await page.goto('/styles/rubberhose')
   const section = page.locator('section.prompt')
   await section.scrollIntoViewIfNeeded()
@@ -1515,11 +1519,13 @@ test('on a wide screen the filters sit in a sidebar beside the results', async (
       .evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(' ').length)
     expect(columns).toBeGreaterThanOrEqual(width === 1440 ? 4 : 6)
     expect(width - (results.x + results.width)).toBeLessThan(80)
-    // it stays in view while the results scroll
-    await page.mouse.wheel(0, 2500)
-    await expect
-      .poll(async () => (await page.locator('.browse-side').boundingBox())!.y)
-      .toBeLessThan(40)
+    // it stays where it starts, under the top bar, while the results scroll (sticky where
+    // it starts; docs/spec/styles-site.md, `the sticky sidebar and day card show their
+    // last item when scrolled to their end`)
+    await page.evaluate(() => window.scrollTo(0, 600))
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(600)
+    expect((await page.locator('.browse-side').boundingBox())!.y).toBeCloseTo(side.y, 0)
+    await page.evaluate(() => window.scrollTo(0, 0))
   }
 })
 
