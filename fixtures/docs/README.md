@@ -115,7 +115,9 @@ Word differs from both:
   radical signs and fraction bars and prints the editor's "Edit" label beside display
   equations.
 - `18-paragraph-formatting.docx`: distributed alignment spreads the space between letters
-  (GladOffice and LibreOffice: between words).
+  (GladOffice and LibreOffice: between words). Fixed 2026-11-06: the editor already
+  spread the letters; the PDF export drew each word whole and stretched its glyphs, and
+  now draws distributed text one letter at a time at natural width.
 - `28-fields-captions.docx`: Word refreshes TIME and the table-of-figures page numbers when
   it prints (Figure 1 on page 1); GladOffice prints the cached values.
 - `32-page-numbering.docx`: the blank pages added by odd-page breaks have no header or

@@ -189,6 +189,7 @@ Unit (`packages/pdf-text/tests/page-dom.test.ts`):
 - `reads only the words visible on the page and hides only those`
 - `measured spaces remain in PDF text without moving adjacent words`
 - `a word the browser wraps in the middle is read as two pieces`
+- `a distributed line is read one character at a time`
 - `RTL words stay together with their browser bounds`
 - `draws the page picture in this document until two drawings match`
 - `a word no single face draws is split where its face changes`

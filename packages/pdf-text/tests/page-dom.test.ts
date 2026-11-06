@@ -197,6 +197,35 @@ describe('Export PDF page DOM', () => {
     expect(words.every((word) => word.face === face)).toBe(true)
   })
 
+  it('a distributed line is read one character at a time', async () => {
+    // w:jc="distribute" spreads the letters (text-justify: inter-character): drawn as
+    // whole words, each word's glyphs were stretched to its spread width
+    layOut()
+    Range.prototype.getClientRects = function (this: Range) {
+      const left = this.startOffset * 20
+      const rect = { x: left, y: 0, left, top: 0, width: 10, height: 12 }
+      return [{ ...rect, right: left + 10, bottom: 12 }] as unknown as DOMRectList
+    }
+    document.body.innerHTML =
+      `<div id="page" data-rect="0,0,200,100" style="${text}">` +
+      `<p data-rect="0,0,200,12" style="${text}; text-align: justify; text-justify: inter-character">` +
+      `ab cd</p></div>`
+    const words = await readWords(
+      document.getElementById('page')!,
+      () => [face],
+      async () => loaded,
+    )
+    expect(words.map((word) => [word.text, word.x, word.width])).toEqual([
+      ['a', 0, 10],
+      ['b', 20, 10],
+      [' ', 40, 10],
+      ['c', 60, 10],
+      ['d', 80, 10],
+    ])
+    // each letter keeps its natural width; the spacing stays beside it
+    expect(words.every((word) => word.spread)).toBe(true)
+  })
+
   it('a combining mark with no advance of its own stays in its word', async () => {
     layOut()
     // decomposed "été rose\u0301": each accent draws over the letter before it, 0 px wide
