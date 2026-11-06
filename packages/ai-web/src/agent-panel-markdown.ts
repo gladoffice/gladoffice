@@ -10,10 +10,16 @@ export type AgentInline =
   | { kind: 'strong' | 'em'; children: AgentInline[] }
   | { kind: 'code'; text: string }
   | { kind: 'link'; label: string; href: string }
+/** A list item: its text and, for a nested list under it, that list. */
+export interface AgentListItem {
+  content: AgentInline[]
+  list?: AgentList
+}
+export type AgentList = { kind: 'list'; ordered: boolean; start: number; items: AgentListItem[] }
 type AgentBlock =
   | { kind: 'heading'; level: 1 | 2 | 3; children: AgentInline[] }
   | { kind: 'paragraph'; children: AgentInline[] }
-  | { kind: 'list'; ordered: boolean; start: number; items: AgentInline[][] }
+  | AgentList
   | { kind: 'code'; text: string }
   | { kind: 'table'; header: AgentInline[][]; rows: AgentInline[][][] }
 
@@ -100,6 +106,58 @@ const cells = (line: string) =>
     .split('|')
     .map((cell) => agentInlines(cell.trim()))
 
+/** The indent of a line in columns, a tab as four. */
+const indentOf = (line: string) => {
+  let width = 0
+  for (const char of line) {
+    if (char === ' ') width++
+    else if (char === '\t') width += 4
+    else break
+  }
+  return width
+}
+/**
+ * The list that starts at `lines[from]` and the index after it. A marker line indented
+ * two or more columns past the list's own starts a list nested in the item before it; an
+ * indented line without a marker continues that item; anything else ends the list.
+ */
+function parseList(lines: readonly string[], from: number): [AgentList, number] {
+  const first = lines[from]!
+  const indent = indentOf(first)
+  const ordered = !BULLET.test(first)
+  const list: AgentList = {
+    kind: 'list',
+    ordered,
+    start: ordered ? Number(NUMBERED.exec(first)![1]) : 1,
+    items: [],
+  }
+  let i = from
+  while (i < lines.length) {
+    const line = lines[i]!
+    if (!line.trim()) break
+    const lineIndent = indentOf(line)
+    const bullet = BULLET.exec(line)
+    const numbered = bullet ? null : NUMBERED.exec(line)
+    const last = list.items[list.items.length - 1]
+    if ((bullet || numbered) && lineIndent < indent + 2) {
+      if (lineIndent < indent || !!numbered !== ordered) break
+      list.items.push({ content: agentInlines((bullet ?? numbered)![bullet ? 1 : 2]!) })
+      i++
+    } else if ((bullet || numbered) && last) {
+      const [nested, next] = parseList(lines, i)
+      if (last.list && last.list.ordered === nested.ordered) last.list.items.push(...nested.items)
+      else last.list = nested
+      i = next
+    } else if (last && lineIndent >= 2 && lineIndent > indent) {
+      // continuation text of the item; after a nested list it continues the nested item
+      const target = last.list?.items[last.list.items.length - 1] ?? last
+      target.content.push({ kind: 'text', text: '\n' }, ...agentInlines(line.trim()))
+      i++
+    } else break
+  }
+  return [list, i]
+}
+
 /** The blocks of an answer. Bidi controls are removed before anything else. */
 export function agentMarkdown(source: string): AgentBlock[] {
   const lines = stripBidiControls(source).replace(/\r\n?/g, '\n').split('\n')
@@ -143,28 +201,11 @@ export function agentMarkdown(source: string): AgentBlock[] {
       blocks.push({ kind: 'table', header, rows })
       continue
     }
-    const bullet = BULLET.exec(line)
-    const numbered = bullet ? null : NUMBERED.exec(line)
-    if (bullet || numbered) {
+    if (BULLET.test(line) || NUMBERED.test(line)) {
       endParagraph()
-      const ordered = !!numbered
-      const items: AgentInline[][] = []
-      const start = numbered ? Number(numbered[1]) : 1
-      for (; i < lines.length; i++) {
-        const item = ordered ? NUMBERED.exec(lines[i]!) : BULLET.exec(lines[i]!)
-        if (item) items.push(agentInlines(item[ordered ? 2 : 1]!))
-        // an indented line continues the item before it, a nested bullet as a bullet line
-        else if (/^\s{2,}\S/.test(lines[i]!) && items.length) {
-          const nested = BULLET.exec(lines[i]!)
-          items[items.length - 1]!.push(
-            { kind: 'text', text: nested ? '\n• ' : '\n' },
-            ...agentInlines(nested ? nested[1]! : lines[i]!.trim()),
-          )
-        }
-        else break
-      }
-      i--
-      blocks.push({ kind: 'list', ordered, start, items })
+      const [list, next] = parseList(lines, i)
+      blocks.push(list)
+      i = next - 1
       continue
     }
     paragraph.push(line)

@@ -12,7 +12,12 @@
     type AgentPanelProps,
     type AgentPanelSnapshot,
   } from './agent-panel'
-  import { agentMarkdown, stripBidiControls, type AgentInline } from './agent-panel-markdown'
+  import {
+    agentMarkdown,
+    stripBidiControls,
+    type AgentInline,
+    type AgentList,
+  } from './agent-panel-markdown'
   import type { AgentPanelKey } from './agent-panel-strings'
   import type { AgentPanelQueueKey } from './agent-panel-queue-strings'
   import { agentAttachmentEnglish } from './agent-attachments-strings'
@@ -334,6 +339,24 @@
           onclick={() => onNavigate(node.href)}><bdi>{node.label}</bdi></button
         >{:else}<bdi>{node.label}</bdi>{/if}{/if}{/each}{/snippet}
 
+{#snippet list(block: AgentList)}
+  {#if block.ordered}
+    <ol start={block.start}>
+      {#each block.items as item, row (row)}<li
+        ><span class="md-item">{@render inline(item.content)}</span
+        >{#if item.list}{@render list(item.list)}{/if}</li
+      >{/each}
+    </ol>
+  {:else}
+    <ul>
+      {#each block.items as item, row (row)}<li
+        ><span class="md-item">{@render inline(item.content)}</span
+        >{#if item.list}{@render list(item.list)}{/if}</li
+      >{/each}
+    </ul>
+  {/if}
+{/snippet}
+
 {#snippet markdown(text: string)}
   {#each agentMarkdown(text) as block, part (part)}
     {#if block.kind === 'heading'}
@@ -343,15 +366,7 @@
     {:else if block.kind === 'code'}
       <pre dir="ltr"><code>{block.text}</code></pre>
     {:else if block.kind === 'list'}
-      {#if block.ordered}
-        <ol start={block.start}>
-          {#each block.items as item, row (row)}<li>{@render inline(item)}</li>{/each}
-        </ol>
-      {:else}
-        <ul>
-          {#each block.items as item, row (row)}<li>{@render inline(item)}</li>{/each}
-        </ul>
-      {/if}
+      {@render list(block)}
     {:else}
       <div class="md-table">
         <table>
@@ -947,7 +962,8 @@
   .answer > :global(*) {
     margin-block: 0 var(--space-2);
   }
-  .answer :global(p) {
+  .answer :global(p),
+  .answer :global(.md-item) {
     white-space: pre-wrap;
   }
   .answer :global(ul),

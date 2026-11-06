@@ -154,8 +154,9 @@ with a final note listing its changes`).
     text and every message, receipt and citation label is isolated
     (`unicode-bidi: isolate`, `<bdi>`) (`the dock renders headings, lists, tables, code
 and emphasis`, `hostile markup, links and bidi tricks stay inert text`). A list starts at
-    any indent, right under a paragraph line; a bullet nested in a numbered item is a
-    bullet line of that item, with its emphasis; a backslash-escaped `[ ] * \` _` is that
+    any indent, right under a paragraph line; a list item indented two or more columns
+    past its list's own is a list nested in the item before it, at any depth (`nested
+    bullets stay nested under their item`); a backslash-escaped `[ ] * \` _` is that
     character (`bullets under a paragraph line and nested under a numbered item render as
     lists`, `an escaped bracket or star is text, never a citation or emphasis`).
   - A prompt over 20 lines shows its first 20 until the user unfolds it.
