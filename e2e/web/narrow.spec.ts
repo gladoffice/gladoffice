@@ -61,29 +61,44 @@ test.beforeEach(async ({ page }) => {
   await page.goto('/')
 })
 
+async function fitsAPhone(page: Page, kind: (typeof EDITORS)[number], width: number) {
+  await page.locator(`.create-card.${kind}`).click()
+  const host =
+    kind === 'code'
+      ? page.locator('.editor-panel:not([hidden]) .editor-page[data-editor-kind="code"]')
+      : page.locator(`iframe[data-editor-kind="${kind === 'web' ? 'design' : kind}"]`).last()
+  await expect(host).toBeVisible({ timeout: 30_000 })
+  const frame =
+    kind === 'code' ? page.mainFrame() : (await (await host.elementHandle())!.contentFrame())!
+  const trigger = frame.locator('.gladoffice-file-menu-trigger').first()
+  await expect(trigger).toBeVisible({ timeout: 30_000 })
+  await page.evaluate(() => document.fonts.ready)
+  expect(await misfits(page.mainFrame())).toEqual([])
+  if (kind !== 'code') expect(await misfits(frame)).toEqual([])
+
+  await trigger.click()
+  const menu = frame.locator('[role="menu"]').first()
+  await expect(menu).toBeVisible()
+  const box = (await menu.boundingBox())!
+  expect(box.x).toBeGreaterThanOrEqual(-1)
+  expect(box.x + box.width).toBeLessThanOrEqual(width + 1)
+}
+
 for (const kind of EDITORS)
   test(`${kind} fits a phone and its File menu opens inside the window`, async ({ page }) => {
-    await page.locator(`.create-card.${kind}`).click()
-    const host =
-      kind === 'code'
-        ? page.locator('.editor-panel:not([hidden]) .editor-page[data-editor-kind="code"]')
-        : page.locator(`iframe[data-editor-kind="${kind === 'web' ? 'design' : kind}"]`).last()
-    await expect(host).toBeVisible({ timeout: 30_000 })
-    const frame =
-      kind === 'code' ? page.mainFrame() : (await (await host.elementHandle())!.contentFrame())!
-    const trigger = frame.locator('.gladoffice-file-menu-trigger').first()
-    await expect(trigger).toBeVisible({ timeout: 30_000 })
-    await page.evaluate(() => document.fonts.ready)
-    expect(await misfits(page.mainFrame())).toEqual([])
-    if (kind !== 'code') expect(await misfits(frame)).toEqual([])
-
-    await trigger.click()
-    const menu = frame.locator('[role="menu"]').first()
-    await expect(menu).toBeVisible()
-    const box = (await menu.boundingBox())!
-    expect(box.x).toBeGreaterThanOrEqual(-1)
-    expect(box.x + box.width).toBeLessThanOrEqual(390 + 1)
+    await fitsAPhone(page, kind, 390)
   })
+
+// docs/spec/quality.md, Narrow screens: 320 px is required everywhere
+test.describe('320 px', () => {
+  test.use({ viewport: { width: 320, height: 640 } })
+  for (const kind of EDITORS)
+    test(`${kind} fits a 320 px phone and its File menu opens inside the window`, async ({
+      page,
+    }) => {
+      await fitsAPhone(page, kind, 320)
+    })
+})
 
 // Docs and PDF ribbons: every tab and top-level command, in both directions and themes.
 const profiles = (['en', 'ar'] as const).flatMap((lang) =>

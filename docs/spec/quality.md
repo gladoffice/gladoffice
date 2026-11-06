@@ -303,6 +303,11 @@ Owner decision, 2026-11-01. Widths are CSS pixels of the viewport.
   toolbars wrap to keep their actions reachable; deliberately wide preview content
   and category strips keep their own scrolling frames. Static site pages already use
   fluid widths and wrap long text, including licence links and connector commands.
+- An editor's top bar fits 320 px: on a phone the right-hand cluster of the design
+  editor (Slides, Design, Web) shrinks and slides inside its own row instead of pushing
+  the page sideways, and Presenter view (a second window) is left out below 640 px.
+  Acceptance (`e2e/web/narrow.spec.ts`): `<editor> fits a 320 px phone and its File menu
+  opens inside the window`, for every editor.
 - Acceptance (`e2e/web/narrow-site-pages.spec.ts`): `Home and the template library have
 no sideways scrolling at 320 px`, `Home and the template library have no sideways
 scrolling at 280 px`, `site pages have no sideways scrolling at 320 px`, `site pages
