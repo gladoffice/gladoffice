@@ -406,7 +406,14 @@ describe('ensureLazyRangeLoaded', () => {
       getSheetId: () => 'sheet-1',
       getSheet: () => ({ getRowManager: () => ({ getRow: () => undefined }) }),
       getRange: (row: number, column: number) => ({
-        setValues: (values: unknown[][]) => written.push({ row, column, data: values[0]?.[0] }),
+        // a matrix from the range's corner, or sparse cells at absolute coordinates
+        setValues: (values: unknown[][] | Record<number, Record<number, unknown>>) => {
+          if (Array.isArray(values)) written.push({ row, column, data: values[0]?.[0] })
+          else
+            for (const [r, cells] of Object.entries(values))
+              for (const [c, data] of Object.entries(cells))
+                written.push({ row: Number(r), column: Number(c), data })
+        },
         clearContent: () => written.push({ row, column, data: null }),
         clearFormat: () => undefined,
       }),

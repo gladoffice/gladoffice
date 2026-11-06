@@ -2,6 +2,7 @@
 // A reload re-installs the journal over the file's cells (applyJournalOverlay). A cell
 // whose journal holds a formula and a style must keep its formula: a style-only write
 // after the formula makes Univer's formula controller drop it.
+import { ICommandService } from '@univerjs/core'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createEditJournal, recordSetRangeValues } from '../src/renderer/edit-journal'
 import { applyJournalOverlay } from '../src/renderer/univer-sync'
@@ -26,5 +27,25 @@ describe('applyJournalOverlay', () => {
     expect(sheet.getRange('B4').getCellStyleData()?.bl).toBe(1)
     expect(sheet.getRange('C4').getValue()).toBe('x')
     expect(sheet.getRange('C4').getCellStyleData()?.it).toBe(1)
+  })
+
+  it('installs a window of journaled cells in one write, not one per cell', async () => {
+    const f = workbookFixture()
+    fixtures.push(f)
+    const sheet = f.workbook.getSheetBySheetId('data')!
+    const journal = createEditJournal()
+    const cells: Record<number, Record<number, { f: string } | { v: number }>> = {}
+    for (let row = 1; row < 31; row += 1) cells[row] = { 1: { v: row }, 2: { f: `=B${row + 1}*2` } }
+    recordSetRangeValues(journal, 'data', cells)
+    const commands = f.runtime.univer.__getInjector().get(ICommandService)
+    let writes = 0
+    const listener = commands.onCommandExecuted((command) => {
+      if (command.id === 'sheet.mutation.set-range-values') writes += 1
+    })
+    applyJournalOverlay(sheet, journal, { startRow: 0, endRow: 39, startColumn: 0, endColumn: 9 })
+    listener.dispose()
+    expect(writes).toBe(1)
+    await vi.waitFor(() => expect(sheet.getRange('C31').getValue()).toBe(60))
+    expect(sheet.getRange('C2').getFormula()).toBe('=B2*2')
   })
 })
