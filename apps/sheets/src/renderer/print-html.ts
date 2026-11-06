@@ -210,9 +210,15 @@ export function buildSheetPrintPayload(
   sheetName: string,
   pictures: HeaderFooterPictures = new Map(),
   visuals: PrintVisualSnapshot = { visuals: [], css: '' },
+  options: { readonly chartSheet?: boolean } = {},
 ): WorkbookExportPdfRequest {
-  const areas =
-    setup.printAreas.length > 0
+  const margins = setup.margins
+  const pageSize = PAPER_SIZES[setup.paperSize] ?? 'A4'
+  const landscape = setup.orientation === 'landscape'
+  // A chart sheet has no cells: its chart prints alone, as large as the page allows.
+  const areas = options.chartSheet
+    ? []
+    : setup.printAreas.length > 0
       ? setup.printAreas.map(parseArea)
       : [usedArea(worksheet, visuals.visuals)]
   const titles = setup.printTitles ? parseTitleRows(setup.printTitles) : null
@@ -232,6 +238,17 @@ export function buildSheetPrintPayload(
   let maxContentWidthPt = 0
   const tables: string[] = []
   const areaHeights: PrintAreaHeights[] = []
+  if (options.chartSheet) {
+    const paper = paperInches(pageSize, landscape)
+    const page = chartSheetArea(
+      visuals.visuals,
+      (paper.width - margins.left - margins.right) * 72,
+      (paper.height - margins.top - margins.bottom) * 72,
+    )
+    tables.push(page.html)
+    areaHeights.push({ repeatedHeightPt: 0, rowHeightsPt: [page.heightPt] })
+    maxContentWidthPt = page.widthPt
+  }
   for (const area of areas) {
     const rows = area.endRow - area.startRow + 1
     const columns = area.endColumn - area.startColumn + 1
@@ -408,12 +425,11 @@ th.hd { background: #f1f1f1; border: 0.5pt solid #b7b7b7; color: #444;
     tables.join('') +
     `</body></html>`
 
-  const margins = setup.margins
-  const pageSize = PAPER_SIZES[setup.paperSize] ?? 'A4'
-  const landscape = setup.orientation === 'landscape'
   const now = new Date()
   const baseName = fileName.replace(/\.pdf$/, '')
-  const scale = computeScale(setup, pageSize, landscape, margins, maxContentWidthPt, areaHeights)
+  const scale = options.chartSheet
+    ? 1
+    : computeScale(setup, pageSize, landscape, margins, maxContentWidthPt, areaHeights)
   // Excel's "scale with document" (the default) shrinks the header/footer
   // text and pictures by the same factor as the sheet.
   const templateScale = setup.headerFooterScaleWithDoc ? scale : 1
@@ -659,6 +675,38 @@ function usedArea(worksheet: PrintWorksheet, visuals: readonly PrintVisual[]) {
     startColumn: 0,
     endRow: Math.max(worksheet.getLastRow(), 0, ...visuals.map((visual) => visual.toRow)),
     endColumn: Math.max(worksheet.getLastColumn(), 0, ...visuals.map((visual) => visual.toColumn)),
+  }
+}
+
+/// A chart sheet's page: its chart (the first visual) scaled to the printable
+/// area, keeping its shape, at the top left, as Excel prints a chart sheet. The
+/// area is a one-cell table as tall as the chart, so the pages are cut as for cells.
+function chartSheetArea(
+  visuals: readonly PrintVisual[],
+  printableWidthPt: number,
+  printableHeightPt: number,
+): { html: string; widthPt: number; heightPt: number } {
+  const chart = visuals[0]
+  const widthPx = Math.max(finitePt(chart?.widthPx ?? 1, 1), 1)
+  const heightPx = Math.max(finitePt(chart?.heightPx ?? 1, 1), 1)
+  // one CSS px is 0.75pt; a hair under the page height so it never spills onto a second page
+  const fit = Math.min(
+    printableWidthPt / (widthPx * 0.75),
+    (printableHeightPt - 1) / (heightPx * 0.75),
+  )
+  const widthPt = round(widthPx * 0.75 * fit)
+  const heightPt = round(heightPx * 0.75 * fit)
+  const box = chart
+    ? `<div class="pv" style="left:0pt;top:0pt;width:${widthPt}pt;height:${heightPt}pt">` +
+      `<div style="width:${round(widthPx)}px;height:${round(heightPx)}px;transform:scale(${Math.round(fit * 10000) / 10000});transform-origin:0 0">` +
+      `${chart.html}</div></div>`
+    : ''
+  return {
+    html:
+      `<div class="area"><table style="width:${widthPt}pt"><colgroup><col style="width:${widthPt}pt"></colgroup>` +
+      `<thead></thead><tbody><tr style="height:${heightPt}pt"><td></td></tr></tbody></table>${box}</div>`,
+    widthPt,
+    heightPt,
   }
 }
 

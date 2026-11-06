@@ -445,6 +445,21 @@ parts along`, `whole-part reads above the engine's allocation limit are refused`
   `excel_fixture_cell_font_effects_reach_the_wire`, `Excel whole-cell font effects reach the grid`,
   `whole-cell font effects print with shifted baselines and double accounting lines`,
   `accounting underlines draw across the cell with one or two strokes`.
+- **Chinese numerals (2026-11-06, checked against Excel 2024's PDF of
+  `fixtures/sheets/27`):** a number under a `General` format with `[DBNum1]` or
+  `[DBNum2]` shows as Excel reads it out in Chinese: 12345 under
+  `[DBNum2][$-804]General` is 壹万贰仟叁佰肆拾伍, under `[DBNum1]` 一万二千三百四十五
+  (units 十百千 and 万/亿 for each four digits, one zero for a run of zeros, `-` and the
+  decimal point kept, decimals digit by digit). `[$-404]`, `[$-C04]` and `[$-1404]` give
+  the Traditional forms (貳, 參, 萬, 億); a Japanese or Korean locale tag, `[DBNum3]`,
+  digit placeholders (`0`, `#`) and dates keep Arabic digits. Display only: the
+  formula bar, copies and the file keep the number. Acceptance (unit,
+  `apps/sheets/tests/numfmt-dbnum.test.ts`):
+  `[DBNum2] General reads a number out in financial numerals`,
+  `[DBNum1] General reads a number out in ordinary numerals`,
+  `zeros, decimals and signs read as Excel shows them`,
+  `Traditional locales use Traditional numerals`,
+  `formats without General or with a non-Chinese locale are left alone`.
 - **Phase 7:**
   - Imported `aboveAverage` conditional formats compare numeric cells against the
     range mean, offset by `stdDev` population standard deviations when requested;
@@ -675,8 +690,13 @@ MiB and decodes the whole file with it` (`csv-import.test.ts`); unit
       one ("This is a chart sheet — its cells cannot be edited."), the save plan refuses
       cell, format and structure edits addressed to one with the same reason, and
       every save keeps the chart sheet's parts byte for byte, like any other part the
-      editor does not change. Acceptance: `an xlsx with a chart sheet opens and keeps
-the chart sheet on save`, `a chart sheet's cells cannot be edited`
+      editor does not change. Print and Export PDF of a chart sheet give one page
+      holding its chart, scaled to the printable area with its shape kept, in
+      landscape unless the page setup says otherwise (as Excel prints it; checked
+      against Excel 2024's PDF of `fixtures/sheets/21`, 2026-11-06). Acceptance: `an
+      xlsx with a chart sheet opens and keeps the chart sheet on save`, `a chart
+      sheet prints its chart on one page, scaled to the printable area`
+      (`print-pages.test.ts`), `a chart sheet's cells cannot be edited`
       (`sheet-edit-guard.test.ts`); Rust:
       `chartsheet_keeps_its_tab_and_renders_its_chart`.
     - The browser bridge builds a workbook's metadata from the engine's open result and
@@ -795,6 +815,15 @@ passes the strict metadata check`.
   the parameters in file form. Acceptance (Rust, `tests.rs`):
   `spill and implicit intersection storage forms read as Excel shows them`,
   `let and lambda parameters read without _xlpm`; and the repair's tests.
+- **Dynamic-array marking on save (2026-11-06):** Excel 365 spills a stored formula only
+  when it is marked as a dynamic array (`t="array"` on the `<f>`, `cm="1"` on the cell).
+  The gateway marks an edited formula that calls a spilling function (FILTER, SORT,
+  UNIQUE, SEQUENCE…) and one whose own result is a spill reference: `F2#`, `Sheet1!F2#`,
+  `F2#*2` (a spill reference outside every function call). A spill reference only read
+  by a function, as in `ROWS(F2#)`, stays an ordinary formula. Acceptance
+  (`packages/xlsx-gateway/tests/formula-shift.test.ts`):
+  `a formula whose result is a spill reference is marked as a dynamic array`,
+  `a spill reference inside a function call does not mark the formula`.
 - **Pasted HTML (2026-10-15):** a paste requests nothing from another origin, whatever
   headers the host serves. Univer reads clipboard HTML in an inert document, but its grid
   converter then puts the HTML's `<style>` into the live page to read the rules, and an

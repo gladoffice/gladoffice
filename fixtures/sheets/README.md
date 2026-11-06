@@ -74,8 +74,10 @@ values.
   (no repair offered). It stored the spill reference and the LET name as typed
   (`ROWS(F2#)`, `LET(avg,…)`); Excel's file form is `ROWS(_xlfn.ANCHORARRAY(F2))` and
   `_xlfn.LET(_xlpm.avg,…,_xlpm.avg)`. Fixed 2026-11-03; the fixed file still has to be
-  opened in Excel once. GladOffice's save writes a typed `F2#`, LET name or `@` the same
-  invalid way, and its formula bar shows `ANCHORARRAY(F2)` and `_xlpm.avg`.
+  opened in Excel once. GladOffice's save wrote a typed `F2#`, LET name or `@` the same
+  invalid way, and its formula bar showed `ANCHORARRAY(F2)` and `_xlpm.avg`; both fixed
+  2026-11-03 (file form on save, Excel's form on open). A typed `=F2#` alone is saved as
+  a dynamic array (`t="array"`, `cm="1"`) since 2026-11-06, so Excel spills it.
 - `17-tables.xlsx`: Excel shows `#NAME?` for `COUNTA(SalesTbl[#Data])/COLUMNS(SalesTbl)`
   (K4): the file stores the bare table name, Excel's file form is `SalesTbl[]`.
   GladOffice computes 24. The totals-row SUBTOTAL references give Excel's values, as in
@@ -97,9 +99,14 @@ values.
 - `20-charts-line-pie-scatter.xlsx`: Excel smooths the Online line and draws the scatter
   trendline with equation and R²; fixed in GladOffice 2026-11-04 (native import and
   SVG unit tests; equation `y = 0.7266x + 4.0516`, `R² = 0.9351`).
-- `21-charts-combo-chartsheet.xlsx`: Excel prints the chartsheet as a page of its own.
+- `21-charts-combo-chartsheet.xlsx`: Excel prints the chartsheet as a page of its own
+  (landscape, the chart filling the page, a data table below the plot). GladOffice opens
+  the chart sheet as a tab and keeps it on save; its print and PDF were an empty page
+  and are now one landscape page with the chart (2026-11-06). The data table below the
+  plot is not drawn.
 - `22-images-shapes.xlsx`: Excel draws the connector's arrowhead; GladOffice does not.
-- `27-cjk-rtl.xlsx`: GladOffice now grows the title row like Excel; [DBNum2] financial numerals still differ.
+- `27-cjk-rtl.xlsx`: GladOffice now grows the title row like Excel and shows the [DBNum2]
+  financial numerals (壹万贰仟叁佰肆拾伍, 2026-11-06).
 - `30-date-system-1904.xlsx`: Excel gives DATE(2026,11,3) = 44867, durations -1:00,
   -1:15, -1:30 and 0:00; GladOffice 46329 and ########.
 - `06-views-freeze-split.xlsx`, `14-cf-scales-bars-icons.xlsx`,
