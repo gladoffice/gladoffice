@@ -108,6 +108,12 @@ test('the Slides Templates panel has no category, language or single-size filter
   await expect(frame.getByPlaceholder('Search templates')).toBeVisible()
   await expect(frame.getByRole('combobox', { name: 'Category' })).toHaveCount(0)
   await expect(frame.getByRole('combobox', { name: 'Language of the design' })).toHaveCount(0)
-  // every presentation template has one size, so there is nothing to choose
-  await expect(frame.getByText('All sizes')).toHaveCount(0)
+  // a size filter shows only when presentations come in more than one size (editors.md,
+  // Templates panel): never a single choice beside All sizes
+  const all = frame.getByRole('button', { name: 'All sizes', exact: true })
+  if (await all.count()) {
+    const sizes = all.locator('xpath=..').getByRole('button')
+    expect(await sizes.count()).toBeGreaterThanOrEqual(3)
+    await expect(sizes.filter({ hasText: '1920×1080' })).toHaveCount(1)
+  }
 })

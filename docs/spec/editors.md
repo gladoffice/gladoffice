@@ -1567,7 +1567,7 @@ it`. A template applied to a document with content keeps the content when the
   - The editor's Templates panel offers each editor its own kinds of template, in
     every language (no language filter or ranking):
     - Slides: presentations. A size filter shows only when they come in more than one
-      size (today all are 1920 × 1080).
+      size (today 1920 × 1080, 1600 × 900 and 1280 × 720).
     - Website & App: websites and mobile-app screens, switched by a two-way control that
       starts on the open document's kind. No size filter: each kind has one size.
     - Design: every other category, with a category menu and a size menu (the open
