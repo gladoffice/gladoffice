@@ -85,6 +85,8 @@ export interface AgentToolCapability {
 export interface AgentManifest {
   domain: AgentDomain
   tools: AgentToolDef[]
+  /** The tools that only read: a call to one the editor could not assess is never asked about. */
+  readTools?: string[]
   /** Trusted application text, never document-supplied instructions. */
   systemPrompt: string
 }

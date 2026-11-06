@@ -78,4 +78,29 @@ describe('surface-backed agent skill', () => {
     expect((await skill.executeTool({ id: 'a', name: 'save', input: {} })).isError).toBe(true)
     expect(surface.execute).not.toHaveBeenCalled()
   })
+  // AI evaluation 2026-11-05 (safety/after/failclosed.log): a read asked "Allow this action?"
+  it('a failed assess asks only before an edit tool, never before a read-only one', async () => {
+    const tools = ['read', 'edit'].map((name) => ({
+      name,
+      description: name,
+      inputSchema: { type: 'object' },
+    }))
+    const surface = {
+      assess: vi.fn().mockResolvedValue({ ok: false, code: 'invalid', message: 'cannot check' }),
+      execute: vi.fn().mockResolvedValue({ ok: true, value: { output: 'ok', summary: 'ok' } }),
+    } as unknown as AgentSurface
+    const confirm = vi.fn().mockResolvedValue(false)
+    const skill = createSurfaceAgentSkill({
+      surface,
+      context: { ...context, manifest: { ...context.manifest, tools, readTools: ['read'] } },
+      runId: 'run',
+      isCurrent: () => true,
+      confirm,
+    })
+    expect((await skill.executeTool({ id: 'a', name: 'read', input: {} })).isError).toBeFalsy()
+    expect(confirm).not.toHaveBeenCalled()
+    expect((await skill.executeTool({ id: 'b', name: 'edit', input: {} })).isError).toBe(true)
+    expect(confirm).toHaveBeenCalledOnce()
+    expect(confirm.mock.calls[0]![1]).toBeNull()
+  })
 })

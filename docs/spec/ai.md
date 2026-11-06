@@ -232,7 +232,10 @@ asks before deleting a sheet`). The workspace control's own tools carry the same
     unsupported, or an edit tool's predicate throws), the dock asks anyway, saying "The
     editor could not check what this action would change." This holds in every tab,
     whether or not its document came from a file (`a call the editor could not check
-fails closed: the dock asks the user`).
+fails closed: the dock asks the user`). A read-only tool is never asked about: the
+    context's manifest lists the catalog's read tools (`readTools`), and a failed assess
+    of one runs the call (`a failed assess asks only before an edit tool, never before a
+read-only one`).
   - Other tabs: before a run first reads or edits another tab (`tab_inspect`,
     `tab_execute`), the dock asks once per tab and run: "Read and change another tab:
     “name”" (`use-other-tab`); a document the run made itself (`document_new`,
