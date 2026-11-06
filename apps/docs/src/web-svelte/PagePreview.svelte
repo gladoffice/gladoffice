@@ -356,6 +356,10 @@
           parts.header || parts.headerImages?.length
             ? Math.min(s.marginTop, s.headerDist ?? 720)
             : s.marginTop,
+        marginBottom:
+          parts.footer || parts.footerImages?.length
+            ? Math.min(s.marginBottom, s.footerDist ?? 720)
+            : s.marginBottom,
       })}
       {@const firstOfSection = i === 0 || slices[i - 1].section !== slice.section}
       {@const drawPageBorder =

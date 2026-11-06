@@ -32,6 +32,9 @@ export interface Word {
   fakeBold: boolean
   /** synthetic italic (a slant) for an upright face, as the browser draws it */
   fakeItalic?: boolean
+  /** one letter of distributed text: `width` holds the spacing after it, so it is drawn
+   *  at its natural width instead of stretched to fill it */
+  spread?: boolean
   clip: Rect | null
 }
 
@@ -85,7 +88,10 @@ export async function readWords(
     if (!color || color[3] === 0) continue
     const clip = clipOf(element, page, view, origin)
     const context = textContext(node, page, view, contexts)
-    const pieces = measureWords(node, origin, context)
+    // distributed text (w:jc="distribute") spreads every letter: a word drawn whole
+    // would stretch its glyphs over the spread width, so each character is a piece
+    const spread = style.getPropertyValue('text-justify') === 'inter-character'
+    const pieces = measureWords(node, origin, context, spread)
       .filter((word) => showsOnPage(word, clip, origin))
       .flatMap((word) => clipPiece(word, clip))
     if (!pieces.length) continue
@@ -119,6 +125,7 @@ export async function readWords(
           face: run.face,
           fakeBold: bold && !run.face.bold,
           fakeItalic: italic && !run.face.italic,
+          ...(spread && !context.rtl ? { spread: true } : {}),
           clip,
         })
       }
@@ -306,7 +313,12 @@ function textContext(
 }
 
 /** The node's words as the browser laid them out, split where a line wraps. */
-function measureWords(node: Text, origin: DOMRect, context: TextContext): Piece[] {
+function measureWords(
+  node: Text,
+  origin: DOMRect,
+  context: TextContext,
+  perCharacter = false,
+): Piece[] {
   const range = node.ownerDocument.createRange()
   const text = node.data
   const offset = context.offsets.get(node)!
@@ -353,8 +365,11 @@ function measureWords(node: Text, origin: DOMRect, context: TextContext): Piece[
       offset + line.end,
     ).sort((a, b) => a.start - b.start)
     const keepSpaces = context.rtl
+    // joined scripts keep their words whole: their letters shape together
+    const split = perCharacter && !context.rtl
     for (const run of runs) {
       let piece: Piece | null = null
+      let clusterRect: DOMRect | undefined
       for (const { at, char, rect } of line.chars) {
         if (offset + at < run.start || offset + at >= run.end) continue
         const separateSpace = /\s/u.test(char) && !keepSpaces
@@ -362,6 +377,9 @@ function measureWords(node: Text, origin: DOMRect, context: TextContext): Piece[
           piece = null
           if (char !== ' ' && char !== '\u00a0') continue
         }
+        // a grapheme's code points share one rect: only a new cluster starts a piece
+        if (split && rect !== clusterRect) piece = null
+        clusterRect = rect
         const left = rect.left - origin.left
         const right = rect.right - origin.left
         if (!piece) {

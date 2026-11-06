@@ -2676,9 +2676,15 @@ export function estimateFootnoteHeight(
  * set this as the entry's CSS line-height so estimate, reservation, and
  * rendering share one line-box truth.
  */
-export function noteLineHeightPx(docGrid: DocGrid | undefined, style?: NoteStyleOpts): number {
+export function noteLineHeightPx(
+  docGrid: DocGrid | undefined,
+  style?: NoteStyleOpts,
+  /** East Asian line factor of a note holding CJK text: Word takes the tallest font in the line */
+  eaFactor = 0,
+): number {
   const sizePt = style?.sizeHalfPoints ? style.sizeHalfPoints / 2 : 10
-  const naturalH = sizePt * (96 / 72) * lineHeightFactor(style?.fontFamily ?? DEFAULT_FONT_FAMILY)
+  const factor = Math.max(lineHeightFactor(style?.fontFamily ?? DEFAULT_FONT_FAMILY), eaFactor)
+  const naturalH = sizePt * (96 / 72) * factor
   return computeLineHeight(naturalH, style?.lineRule, style?.lineRawTwips, docGrid)
 }
 

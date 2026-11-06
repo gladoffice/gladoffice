@@ -190,6 +190,24 @@ colour only as six hex digits and its sizes only as finite numbers.
 - `Docs tracked paragraph format shows its original shading only as hex`
 - `Docs horizontal rules draw document and pasted colours only as hex`
 
+Text beside a square, tight or through wrapped picture never splits a word to fit the
+gap: when a line's first word is wider than the space beside the picture, the line
+moves down below the picture, as in Word. In `31-newsletter-layout.docx` the Leeds
+picture leaves 63 pt in its 168 pt column, narrower than "Environmental", so Word
+starts the text under the picture. The words of the paragraph that holds the picture
+(and of the paragraph after a picture-only block) are therefore never broken.
+
+- `a line whose first word does not fit beside a wrapped picture moves below it`
+
+A wrapped picture at the start of a paragraph shortens the paragraph's first line when
+the picture reaches into it, even when it sits a little below the paragraph top. In
+`07-images-floating.docx` the tight-wrapped logo starts 4 pt down and Word sets the first
+line beside it. (ProseMirror puts a caret separator image before a paragraph's leading
+picture; Chromium then ignores a float with a `shape-outside` on the line it starts on,
+so that separator is not displayed before a floated picture.)
+
+- `a picture floated at the start of a paragraph wraps the first line beside it`
+
 Embedded charts use the Docs core SVG renderer in the editor and CLI. Pie data
 labels with `c:dLblPos="outEnd"` stay outside every slice, regardless of whether
 the text would fit inside. Non-negative clustered columns use automatic value-axis
