@@ -68,8 +68,18 @@ for (const { subject, path, javaScriptEnabled } of [
           for (const animation of event.target.getAnimations()) animation.pause()
         })
       })
-      await button.press('ArrowDown')
-      if (!javaScriptEnabled) await button.press('Enter')
+      if (javaScriptEnabled) await button.press('ArrowDown')
+      // With JavaScript off the page runs no listener of the test, so the 0.2 s transition
+      // could end before it is seen (Firefox): open the disclosure as Enter does and pause
+      // its transition in one call. The reduced-motion test opens it with Enter.
+      else
+        await button.evaluate((summary) => {
+          summary.closest('details')!.open = true
+          const list = summary.parentElement!.querySelector<HTMLElement>('.language-list')!
+          void getComputedStyle(list).opacity
+          for (const animation of [...list.getAnimations(), ...list.parentElement!.getAnimations()])
+            animation.pause()
+        })
       await expect(popup).toBeVisible()
       expect(
         await popup.evaluate((element) => {
