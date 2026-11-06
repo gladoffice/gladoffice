@@ -17,6 +17,8 @@ export function appendNoteRuns(
   if (!it.noRefMark) {
     const sup = document.createElement('sup')
     sup.textContent = noteMarkText(kind, it.no)
+    // a raised run never lifts its line in Word (body text: doc-style-css)
+    sup.style.lineHeight = '0'
     row.append(sup)
   }
   if (it.richParas || it.text.includes('\n')) {
@@ -43,6 +45,7 @@ export function appendNoteRuns(
         if (run.vertAlign) {
           span.style.verticalAlign = run.vertAlign === 'superscript' ? 'super' : 'sub'
           span.style.fontSize = '0.65em'
+          span.style.lineHeight = '0'
         }
         if (run.fontAscii) span.style.fontFamily = cssFontFamily(run.fontAscii)
         if (run.textOutline) span.style.webkitTextStroke = textOutlineCssValue(run.textOutline)

@@ -69,6 +69,38 @@ it('measures and renders inherited footnote paragraph spacing', async () => {
   }
 })
 
+it('a raised note number does not lift its note line', async () => {
+  const parsed = await parseDocx(
+    readFileSync(join(__dirname, 'pagination-corpus/docx/06-with-footnotes.docx')),
+  )
+  const note = parsed.footnotes[0]
+  // literal superscript run (corpus 06) and the generated reference mark alike
+  for (const entry of [
+    { ...note, no: 1, height: 40 },
+    { no: 2, id: 'x', text: 'plain', height: 40 },
+  ]) {
+    const area = makeGapNotesEl([entry], 0, 600, 56, 24, () => {})
+    const raised = area.querySelector<HTMLElement>('sup, [style*="vertical-align"]')!
+    expect(raised.style.lineHeight).toBe('0')
+  }
+})
+
+it('a CJK note line takes the document East Asian line factor', async () => {
+  const parsed = await parseDocx(
+    readFileSync(join(__dirname, 'pagination-corpus/docx/06-with-footnotes.docx')),
+  )
+  const note = parsed.footnotes[0]
+  const style = resolveNoteStyle(parsed, note.styleId, note.spacing)
+  const latin = noteLineHeightPx(undefined, style)
+  // 12 pt x 1.15 lines: Word's PDF pitches the SimSun note lines like the body
+  // (25.92 pt with 8 pt after = 17.92 pt lines), not at Calibri's 16.8 pt
+  const cjk = noteLineHeightPx(undefined, style, 1.3029)
+  expect(cjk).toBeCloseTo(16 * 1.3029 * 1.15, 2)
+  expect(cjk).toBeGreaterThan(latin)
+  // a shorter East Asian factor never shrinks the line
+  expect(noteLineHeightPx(undefined, style, 1)).toBe(latin)
+})
+
 describe('note numbering', () => {
   it('endnotes number in lowercase roman, footnotes stay arabic', () => {
     expect(toRoman(1)).toBe('i')
