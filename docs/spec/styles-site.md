@@ -256,7 +256,9 @@ and sharing data of Search engines, below.
     secondary text and icons the style's `muted` (both checked at 4.5:1 on `surface`, Each
     style page wears its own style), hover and pressed fills the text colour mixed into the
     surface (12 % and 20 %), the current link and the hovered link the text colour, a
-    bottom rule in the style's `primary`, and the menus that drop from it (site links,
+    2 px bottom rule in the style's `primary` (the bar's 1 px border and a 1 px inset
+    shadow above it, so the controls stay exactly where `/zh/about` has them; site-pages.spec.ts,
+    `the style site wears the static top bar and shares the theme choice`), and the menus that drop from it (site links,
     language list, search results) on the style's `ground` with its `text`. Every other page
     keeps the neutral GladOffice bar without JavaScript and wears the occasion's style with it
     (Today's style).
