@@ -11,6 +11,7 @@ import {
 } from '@gladoffice/fonts'
 import { fallbackRuns } from '@gladoffice/fonts/fallback'
 import { resolveStyle } from '../text/runs'
+import { paragraphMarkers } from '../text/list'
 import { cleanVariation, variationSettings } from '../text/axes'
 import { toBase64 } from '@gladoffice/platform/base64'
 import { isDeckFont } from './deck-fonts'
@@ -129,8 +130,10 @@ export function usage(pages: Page[]): Map<string, FamilyUsage> {
         if (!el.paragraphs) add(el.fontFamily, look(el), el.text, cased(el.textTransform))
         else if (el.listStyle && el.listStyle !== 'none')
           add(el.fontFamily, look(el), '•0123456789.')
-        for (const run of el.paragraphs?.flatMap((p) =>
-          p.marker ? [p.marker, ...p.runs] : p.runs,
+        // an imported marker draws in its own font, a numbered one with its live number
+        const own = el.paragraphs ? paragraphMarkers(el.paragraphs) : []
+        for (const run of el.paragraphs?.flatMap((p, i) =>
+          p.marker ? [{ ...p.marker, text: own[i] ?? '' }, ...p.runs] : p.runs,
         ) ?? []) {
           const s = resolveStyle(el, run)
           add(s.fontFamily, look(s), run.text, cased(s.textTransform))

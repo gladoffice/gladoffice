@@ -2777,8 +2777,8 @@ function buildHBarNode(
     })
   }
 
-  // legend order mirrors the series stacking: bottom-up (Series N first) unless a reversed
-  // category axis put series 1 on top
+  // a side legend mirrors the series stacking: bottom-up (Series N first) unless a reversed
+  // category axis put series 1 on top; above or below the plot it goes in series order
   addSeriesLegend(
     node,
     model,
@@ -2788,7 +2788,7 @@ function buildHBarNode(
     measure,
     pad,
     seriesColor,
-    !model.catAxis?.reversed,
+    !model.catAxis?.reversed && sideLegendPos(model.legendPos),
   )
   return node
 }
@@ -2862,7 +2862,42 @@ function buildScatterNode(
 
   const pad = Math.max(4, box.w * 0.01)
   const legendPos = model.legendPos
-  const legendH = legendPos === 't' || legendPos === 'b' ? labelSizePx * 1.6 : 0
+  // a series drawn as markers only shows its marker colour in the legend
+  const legendColor = (i: number) =>
+    (model.series[i]?.noLine && model.series[i]?.markerColor) || seriesColor(i)
+  // each linear trendline is listed after the series, under its own name or PowerPoint's
+  const trendEntries: LineLegendEntry[] = model.series.flatMap((s, i) => {
+    const t = s.linearTrendline
+    if (!t) return []
+    const widthPx = ptToPx(t.widthPt ?? 1.5, vp.scale)
+    return [
+      {
+        label: t.name ?? `Linear (${s.name ?? `Series${i + 1}`})`,
+        color: t.color ?? seriesColor(i),
+        widthPx,
+        ...(t.dash ? { dash: dashArray(t.dash, widthPx) } : {}),
+      },
+    ]
+  })
+  // a top or bottom legend too wide for one row takes more
+  const legendRowCount =
+    (legendPos === 't' || legendPos === 'b') && model.series.some((s) => s.name)
+      ? legendRows(
+          legendItemWidths(
+            [
+              ...model.series.map((s) => ({ label: s.name ?? '' })),
+              ...trendEntries.map((line) => ({ label: line.label, line })),
+            ],
+            labelSizePx,
+            measure,
+          ),
+          box.w - 2 * pad,
+        ).length
+      : 1
+  const legendH =
+    legendPos === 't' || legendPos === 'b'
+      ? labelSizePx * 1.6 + labelSizePx * 1.2 * (legendRowCount - 1)
+      : 0
   const yLabelW = arrayMax(
     yTicksR.ticks.map((t) => measure(fmtNum(t), labelSizePx)),
     0,
@@ -3049,7 +3084,18 @@ function buildScatterNode(
     }
   })
 
-  addSeriesLegend(node, model, box, plot, labelSizePx, measure, pad, seriesColor)
+  addSeriesLegend(
+    node,
+    model,
+    box,
+    plot,
+    labelSizePx,
+    measure,
+    pad,
+    legendColor,
+    false,
+    trendEntries,
+  )
   return node
 }
 
@@ -3404,7 +3450,51 @@ function emptyChartNode(id: string, sourceId: string, box: PlacedBox): ChartRend
   }
 }
 
-/** Series legend (shared by the newer chart types; t/b centered horizontally, l/r/tr as a top-right column). */
+const sideLegendPos = (pos: ChartModel['legendPos']): boolean =>
+  pos === 'r' || pos === 'l' || pos === 'tr'
+
+/** A legend entry that is not a series: a trendline, drawn as a sample of its line. */
+interface LineLegendEntry {
+  label: string
+  color: string
+  widthPx: number
+  dash?: number[]
+}
+
+/** The rows of a top or bottom legend: entries wrap onto another row when they do not fit. */
+function legendRows(widths: number[], avail: number): number[][] {
+  const rows: number[][] = []
+  let used = Infinity
+  widths.forEach((w, i) => {
+    if (used + w > avail && rows.length && rows[rows.length - 1]!.length) used = Infinity
+    if (used === Infinity) {
+      rows.push([])
+      used = 0
+    }
+    rows[rows.length - 1]!.push(i)
+    used += w
+  })
+  return rows
+}
+
+/** Each legend entry's width: its swatch (or line sample), the gap and its text. */
+function legendItemWidths(
+  items: Array<{ label: string; line?: unknown }>,
+  labelSizePx: number,
+  measure: (text: string, sizePx: number) => number,
+): number[] {
+  return items.map(
+    (it) =>
+      (it.line ? labelSizePx * 1.5 : labelSizePx * 0.5) +
+      4 +
+      measure(it.label, labelSizePx) +
+      labelSizePx * 0.5,
+  )
+}
+
+/** Series legend (shared by the newer chart types; t/b centered horizontally and wrapped
+ * onto more rows when too wide, l/r/tr as a top-right column). `lines` follow the series:
+ * PowerPoint lists trendlines after them, each with a sample of its line. */
 function addSeriesLegend(
   node: ChartRenderNode,
   model: ChartModel,
@@ -3415,22 +3505,33 @@ function addSeriesLegend(
   pad: number,
   seriesColor: (i: number) => string,
   reverse = false,
+  lines: LineLegendEntry[] = [],
 ): void {
   const legendPos = model.legendPos
   if (!legendPos || !model.series.some((s) => s.name)) return
   const sw = labelSizePx * 0.5
-  const items = (model.legendOrder ?? model.series.map((_, i) => i)).map((i) => ({
+  const series = (model.legendOrder ?? model.series.map((_, i) => i)).map((i) => ({
     label: model.series[i]?.name ?? '',
     color: seriesColor(i),
   }))
-  if (reverse && !model.legendOrder) items.reverse()
-  const itemWs = items.map((it) => sw + 4 + measure(it.label, labelSizePx) + labelSizePx * 0.5)
+  if (reverse && !model.legendOrder) series.reverse()
+  const items: Array<{ label: string; color: string; line?: LineLegendEntry }> = [
+    ...series,
+    ...lines.map((line) => ({ label: line.label, color: line.color, line })),
+  ]
+  // a line sample is wider than a swatch
+  const sampleW = (it: (typeof items)[number]) => (it.line ? labelSizePx * 1.5 : sw)
+  const itemWs = legendItemWidths(items, labelSizePx, measure)
   const labelColor = model.valAxis?.labelColor ?? chartLabelDefault(model)
-  if (legendPos === 't' || legendPos === 'b') {
-    const total = itemWs.reduce((a, b) => a + b, 0)
-    let x = Math.max((box.w - total) / 2, pad)
-    const y = legendPos === 't' ? pad : box.h - pad - labelSizePx * 1.2
-    items.forEach((it, i) => {
+  const entry = (it: (typeof items)[number], x: number, y: number) => {
+    if (it.line)
+      node.polylines.push({
+        points: [x, y + labelSizePx * 0.55, x + sampleW(it), y + labelSizePx * 0.55],
+        color: it.color,
+        widthPx: it.line.widthPx,
+        ...(it.line.dash ? { dash: it.line.dash } : {}),
+      })
+    else
       node.swatches.push({
         x,
         y: y + labelSizePx * 0.3,
@@ -3438,33 +3539,31 @@ function addSeriesLegend(
         h: labelSizePx * 0.5,
         color: it.color,
       })
-      node.labels.push({
-        text: it.label,
-        x: x + sw + 4,
-        y,
-        fontSizePx: labelSizePx,
-        color: labelColor,
-      })
-      x += itemWs[i]!
+    node.labels.push({
+      text: it.label,
+      x: x + sampleW(it) + 4,
+      y,
+      fontSizePx: labelSizePx,
+      color: labelColor,
+    })
+  }
+  if (legendPos === 't' || legendPos === 'b') {
+    const rows = legendRows(itemWs, box.w - 2 * pad)
+    const rowH = labelSizePx * 1.2
+    const top = legendPos === 't' ? pad : box.h - pad - rowH * rows.length
+    rows.forEach((row, r) => {
+      const total = row.reduce((a, i) => a + itemWs[i]!, 0)
+      let x = Math.max((box.w - total) / 2, pad)
+      for (const i of row) {
+        entry(items[i]!, x, top + r * rowH)
+        x += itemWs[i]!
+      }
     })
   } else {
     let y = plot.y
     const x = plot.x + plot.w + 8
     items.forEach((it) => {
-      node.swatches.push({
-        x,
-        y: y + labelSizePx * 0.3,
-        w: sw,
-        h: labelSizePx * 0.5,
-        color: it.color,
-      })
-      node.labels.push({
-        text: it.label,
-        x: x + sw + 4,
-        y,
-        fontSizePx: labelSizePx,
-        color: labelColor,
-      })
+      entry(it, x, y)
       y += labelSizePx * 1.5
     })
   }

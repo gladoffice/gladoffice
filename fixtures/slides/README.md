@@ -42,7 +42,8 @@ item GladOffice draws differently from LibreOffice, so all of them are GladOffic
   dot); titles are Georgia (serif). The footer date field reads 2026-11-03 (GladOffice:
   11/3/2026).
 - `02-text-autofit-columns-bullets.pptx`: fixed Wingdings check, en dash, hollow-circle and
-  picture bullets; fixed alphaLcParenBoth, romanUcPeriod from IV and circled numbers. Remaining: exact line
+  picture bullets; fixed alphaLcParenBoth, romanUcPeriod from IV and circled numbers, which
+  renumber when paragraphs are added, deleted or moved. Remaining: exact line
   spacing, first-line indent and tab stops; gradient text with outline and shadow; the
   bodyPr rot 90° text.
 - `03-shapes-fills-lines.pptx`: line widths, oval line end, compound and gradient outlines,
@@ -52,17 +53,18 @@ item GladOffice draws differently from LibreOffice, so all of them are GladOffic
   remain approximate. LibreOffice draws the pattern fills wrong.
 - `04-tables.pptx`: fixed import/rendering and save: dashed inner borders, the
   top-left to bottom-right diagonal line and the gradient cell fill.
-- `05-charts.pptx`: scatter x values per series (axis 0-150) with markers and trendline;
-  doughnut with two rings; pie labels "Retail, 38%" outside the slices; secondary axis in %;
-  line markers; column axis to 2,000; stacked-bar legend order On time, Late, Lost.
-  both connectors and the two-wave freeform. LibreOffice draws the pattern fills wrong.
-- `04-tables.pptx`: dashed inner borders, the diagonal line and the gradient fill.
 - `05-charts.pptx`: fixed: scatter x values per series (axis 0-150), markers and linear
   trendline; two doughnut rings with a 45 % hole; pie label text "Retail, 38%" (authored
-  separators retained); secondary axis in %; line markers; column axis to 2,000.
-  Still open: pie labels outside the slices, the trendline legend entry, and stacked-bar
-  legend order On time, Late, Lost. These charts use the existing SVG picture import path.
-- `06-smartart.pptx`: the labels and child bullets are drawn.
+  separators retained); secondary axis in %; line markers; column axis to 2,000; the
+  trendline's legend entry "Linear (Urban routes)" after the series, with its dashed line,
+  and the scatter legend in the marker colours; the stacked-bar legend above the plot in
+  series order On time, Late, Lost (only a side legend lists horizontal bars bottom-up).
+  Still open: pie labels outside the slices; legend entries show swatches where PowerPoint
+  shows the scatter markers.
+- `06-smartart.pptx`: the labels and child bullets are drawn; the child bullets are
+  paragraph markers (saved as PowerPoint bullets when a diagram is edited), and the block
+  labels are centred in their blocks as the drawing part says (PowerPoint's PDF, laid out
+  again from the diagram, puts them left).
 - `07-images-crop-rotate-mask.pptx`: brightness/contrast (a:lum), soft edges and the
   reflection are applied.
 - `08-groups-zorder.pptx`: the flipH group is flipped. Shape text is covered by later

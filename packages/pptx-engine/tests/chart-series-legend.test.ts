@@ -1,3 +1,4 @@
+// Modified by GladOffice.
 import { describe, it, expect } from 'vitest'
 import { parseChartXml } from '../src/chart'
 
@@ -52,16 +53,20 @@ describe('chart parsing: pie of pie, legend order, spacer series, label preceden
     expect(m.legendOrder).toBeUndefined()
   })
 
-  it('horizontal bars list the legend bottom-up; deletions count in that order', () => {
-    const m = parseChartXml(
-      space(
-        `<c:barChart><c:barDir val="bar"/><c:grouping val="clustered"/>${ser(0, 'S1', [1])}${ser(1, 'S2', [2])}${ser(2, 'S3', [3])}</c:barChart>`,
-      ).replace(
-        '</c:plotArea>',
-        '</c:plotArea><c:legend><c:legendPos val="b"/><c:legendEntry><c:idx val="1"/><c:delete val="1"/></c:legendEntry></c:legend>',
-      ),
-    )!
-    expect(m.legendOrder).toEqual([2, 0])
+  it('horizontal bars list a side legend bottom-up; deletions count in that order', () => {
+    const bars = (pos: string) =>
+      parseChartXml(
+        space(
+          `<c:barChart><c:barDir val="bar"/><c:grouping val="clustered"/>${ser(0, 'S1', [1])}${ser(1, 'S2', [2])}${ser(2, 'S3', [3])}</c:barChart>`,
+        ).replace(
+          '</c:plotArea>',
+          `</c:plotArea><c:legend><c:legendPos val="${pos}"/><c:legendEntry><c:idx val="1"/><c:delete val="1"/></c:legendEntry></c:legend>`,
+        ),
+      )!
+    expect(bars('r').legendOrder).toEqual([2, 0])
+    // above or below the plot they go in series order (PowerPoint's PDF of
+    // fixtures/slides/05-charts.pptx)
+    expect(bars('b').legendOrder).toEqual([0, 2])
   })
 
   it('a bar series with <a:noFill/> is an invisible spacer', () => {

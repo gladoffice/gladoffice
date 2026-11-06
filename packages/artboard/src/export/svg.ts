@@ -7,7 +7,7 @@ import { cropGeometry } from '../utils/crop'
 import { recolorFilter } from '../utils/recolor-filter'
 import { shapeGeometry, SHADES } from '../data/shapes'
 import { collectFonts, embeddedFontCss, fontDataUrl, type EmbeddedFont } from '../fonts/embed'
-import { listMarker } from '../text/list'
+import { listMarker, paragraphMarkers } from '../text/list'
 import { cleanVariation, variationSettings } from '../text/axes'
 import { fitted } from '../text/autofit'
 import { warpGlyphs, warpLength, warpPath, type WarpGlyph } from '../text/warp'
@@ -460,6 +460,7 @@ function simpleLines(el: TextElement): TextLine[] {
   const lh = el.fontSize * el.lineHeight
   let item = 0
   const paragraphs = textParagraphs(el)
+  const own = paragraphMarkers(paragraphs)
   const content = paragraphs.reduce(
     (h, p) => h + lh + (p.spaceBefore ?? 0) + (p.spaceAfter ?? 0),
     0,
@@ -469,7 +470,7 @@ function simpleLines(el: TextElement): TextLine[] {
   const width = el.width - ins.l - ins.r
   // a fixed-height box places its text as the canvas does (vertical alignment)
   let top = ins.t + (el.height - ins.t - ins.b - content) * verticalShift(el)
-  return paragraphs.map((p) => {
+  return paragraphs.map((p, i) => {
     // a paragraph's own alignment, spacing and list level (schema 3)
     const align = p.align ?? el.align
     const indent = p.marker?.indent ?? (p.level ?? 0) * 1.4 * el.fontSize
@@ -499,7 +500,7 @@ function simpleLines(el: TextElement): TextLine[] {
       ? [
           {
             x: ins.l + p.marker.x,
-            text: p.marker.text,
+            text: own[i] ?? '',
             style: p.marker,
             image: p.marker.image,
             width: p.marker.width,

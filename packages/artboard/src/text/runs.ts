@@ -132,6 +132,12 @@ export function paragraphProps(
     }
     if (typeof m.image === 'string' && /^data:image\/(png|jpeg|gif);base64,/i.test(m.image))
       out.marker.image = m.image
+    if (m.soft === true) out.marker.soft = true
+    if (typeof m.numType === 'string' && /^[a-zA-Z0-9]{1,32}$/.test(m.numType)) {
+      out.marker.numType = m.numType
+      if (Number.isInteger(m.startAt) && m.startAt! > 1 && m.startAt! <= 32767)
+        out.marker.startAt = m.startAt
+    }
   }
   if (ALIGNS.has(p.align as string) && p.align !== el?.align)
     out.align = p.align as TextParagraph['align']

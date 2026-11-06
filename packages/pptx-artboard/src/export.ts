@@ -38,6 +38,7 @@ import {
   type Shadow,
   type ShapeElement,
   type TextElement,
+  type TextParagraph,
   imageMask,
   shapeById,
   shapeGeometry,
@@ -919,12 +920,51 @@ const markerLook = (el: TextElement) => ({
   ...(el.bulletSize && el.bulletSize !== 100 ? { sizePct: el.bulletSize } : {}),
 })
 
+/** An imported paragraph's own marker as PowerPoint's (docs/spec/pptx-mapping.md): its
+ * scheme or character, font, colour and size, and its hanging indent. A picture marker is
+ * written as a bullet in its colour. */
+function ownMarker(m: NonNullable<TextParagraph['marker']>): Partial<Paragraph> {
+  const color = m.color && hexColor(m.color) ? { color: hexColor(m.color)!.slice(0, 7) } : {}
+  const look = {
+    ...(m.fontFamily ? { font: m.fontFamily } : {}),
+    ...color,
+    ...(m.fontSize ? { sizePt: ptFromPx(m.fontSize) } : {}),
+  }
+  const bullet: Paragraph['bullet'] = m.numType
+    ? {
+        type: 'number',
+        numType: m.numType,
+        ...(m.startAt && m.startAt > 1 ? { startAt: m.startAt } : {}),
+        ...look,
+      }
+    : m.text || m.image
+      ? { type: 'char', char: m.text || '•', ...look }
+      : { type: 'none' }
+  return { marL: emu(m.indent), indent: emu(m.x - m.indent), bullet }
+}
+
 /** Every run written in full: the blank master has no text styles to inherit. */
 function paragraphs(
   el: TextElement,
   hyperlink: (href: string) => string | undefined = () => undefined,
 ): Paragraph[] {
-  return textParagraphs(el).map((paragraph) => ({
+  const out: Paragraph[] = []
+  for (const [i, p] of textParagraphs(el).entries()) {
+    const written = writtenParagraph(el, p, hyperlink)
+    // the line after a soft break goes back into its paragraph, after an <a:br/>
+    const prev = out[out.length - 1]
+    if (p.marker?.soft && prev && i > 0) prev.runs.push({ text: '\n' }, ...written.runs)
+    else out.push(written)
+  }
+  return out
+}
+
+function writtenParagraph(
+  el: TextElement,
+  paragraph: TextParagraph,
+  hyperlink: (href: string) => string | undefined,
+): Paragraph {
+  return {
     align: paragraph.align ?? el.align,
     // a paragraph's own spacing (px) and list level (schema 3)
     ...(paragraph.spaceBefore ? { spaceBefore: ptFromPx(paragraph.spaceBefore) } : {}),
@@ -951,6 +991,7 @@ function paragraphs(
           },
         }
       : {}),
+    ...(paragraph.marker ? ownMarker(paragraph.marker) : {}),
     // a run is split where its script fallback changes (docs/spec/fonts.md, Script fallback)
     runs: paragraph.runs.flatMap((run): TextRun[] => {
       const style = resolveStyle(el, run)
@@ -991,7 +1032,7 @@ function paragraphs(
         fontFamily: piece.family,
       }))
     }),
-  }))
+  }
 }
 
 /** The layout placeholder a text box is written as (`<p:ph type idx>`). */
@@ -1033,7 +1074,7 @@ function text(
     ? written.map((p) => ({
         ...p,
         marL: p.marL ?? 0,
-        indent: 0,
+        indent: p.indent ?? 0,
         spaceBefore: p.spaceBefore ?? 0,
         spaceAfter: p.spaceAfter ?? 0,
         bullet: p.bullet ?? { type: 'none' as const },
