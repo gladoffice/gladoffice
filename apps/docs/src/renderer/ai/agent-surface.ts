@@ -22,6 +22,7 @@ import {
 } from '@gladoffice/platform/agent-surface'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { TRACK_IGNORE } from '@gladoffice/docs-core/editor/revisions'
+import { LAYOUT_ONLY_META } from '@gladoffice/docs-core/editor/toc-refresh'
 import {
   AGENT_SYSTEM_PROMPT,
   buildDocContext,
@@ -357,6 +358,11 @@ export function createDocsAgentSurface(options: DocsAgentOptions) {
       if (tr.docChanged) {
         surface.forEachSelection((selection) => remap(selection, tr.mapping, tr.doc, ownEdit))
         if (activeEdits) remap(activeEdits, tr.mapping, tr.doc, ownEdit)
+        // a layout-only update (contents page numbers) is no one's edit: a run it
+        // followed is still the latest
+        if (tr.getMeta(LAYOUT_ONLY_META))
+          for (const edits of runs.values())
+            if (edits.doc && (edits.doc === tr.before || edits.doc.eq(tr.before))) edits.doc = tr.doc
       }
   }
   editor.on('transaction', follow)

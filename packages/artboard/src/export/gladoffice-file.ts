@@ -87,57 +87,68 @@ function isFiniteNumber(v: unknown): v is number {
   return typeof v === 'number' && Number.isFinite(v)
 }
 
-function isValidElement(el: unknown, depth = 0): boolean {
-  if (typeof el !== 'object' || el === null) return false
+function isValidElement(el: unknown): boolean {
+  return elementProblem(el) === null
+}
+
+/** What makes an element unreadable, in words for the person opening the file; null when it reads. */
+function elementProblem(el: unknown, depth = 0): string | null {
+  if (typeof el !== 'object' || el === null) return 'is not an object'
   const e = el as Record<string, unknown>
-  if (typeof e.type !== 'string' || !ELEMENT_TYPES.has(e.type)) return false
+  if (typeof e.type !== 'string' || !ELEMENT_TYPES.has(e.type)) return 'has no known type'
   if (
     !isFiniteNumber(e.x) ||
     !isFiniteNumber(e.y) ||
     !isFiniteNumber(e.width) ||
     !isFiniteNumber(e.height)
   ) {
-    return false
+    return 'has no position or size'
   }
   if (e.type === 'group') {
     // deeper nesting is refused before anything recurses into it (a stack overflow)
-    return (
-      depth < MAX_GROUP_DEPTH &&
-      Array.isArray(e.children) &&
-      e.children.every((child) => isValidElement(child, depth + 1))
-    )
+    if (depth >= MAX_GROUP_DEPTH) return `nests groups more than ${MAX_GROUP_DEPTH} deep`
+    if (!Array.isArray(e.children)) return 'has no children'
+    for (const child of e.children) {
+      const problem = elementProblem(child, depth + 1)
+      if (problem) return `holds an element that ${problem}`
+    }
+    return null
   }
-  if (e.type === 'table') {
-    return (
-      Array.isArray(e.columns) &&
+  if (e.type === 'table')
+    return Array.isArray(e.columns) &&
       e.columns.length > 0 &&
       e.columns.every((w) => isFiniteNumber(w) && w > 0) &&
       Array.isArray(e.rows) &&
       e.rows.length > 0 &&
       e.rows.every((r) => isFiniteNumber((r as { height?: unknown })?.height))
-    )
+      ? null
+      : 'has no readable columns and rows'
+  if (e.type === 'media') {
+    if (!MEDIA_KINDS.has(e.kind)) return 'has no known kind'
+    if (typeof e.src !== 'string' || !GLAD_MEDIA_SRC.test(e.src))
+      return 'plays from outside the file; a design file carries its own video and audio and never loads a remote address'
+    return typeof e.mimeType === 'string' ? null : 'has no media type'
   }
-  if (e.type === 'media')
-    return (
-      MEDIA_KINDS.has(e.kind) &&
-      typeof e.src === 'string' &&
-      GLAD_MEDIA_SRC.test(e.src) &&
-      typeof e.mimeType === 'string'
-    )
-  if (e.type === 'embed') return EMBED_KINDS.has(e.kind) && typeof e.code === 'string'
-  if (e.type === 'form') return FORM_KINDS.has(e.control) && typeof e.label === 'string'
+  if (e.type === 'embed') {
+    if (!EMBED_KINDS.has(e.kind)) return 'has no known kind'
+    return typeof e.code === 'string' ? null : 'has no embed code'
+  }
+  if (e.type === 'form')
+    return FORM_KINDS.has(e.control) && typeof e.label === 'string'
+      ? null
+      : 'is not a known form control with a label'
   if (e.type === 'chart') {
     const c = e.chart as Record<string, unknown> | undefined
-    return (
-      !!c &&
+    return !!c &&
       typeof c === 'object' &&
       CHART_TYPE_SET.has(c.type as string) &&
       Array.isArray(c.categories) &&
       Array.isArray(c.series) &&
       c.series.length > 0
-    )
+      ? null
+      : 'has no readable chart data'
   }
-  return true
+  return null
 }
 
 /** Form settings and style values read from a .glad file, as for text and shapes. */
@@ -1390,35 +1401,45 @@ function sanitizeExtras(doc: ArtboardDocument) {
 
 /** Parse + validate a .glad file. Throws on anything malformed. */
 export function parseGladOfficeFile(text: string): ArtboardDocument {
-  const fail = (): never => {
-    throw new Error('Not a valid .glad design file')
+  /** The refusal names what is wrong, so the person (or the AI) opening it knows why. */
+  const fail = (reason: string): never => {
+    throw new Error(`Not a valid .glad design file: ${reason}`)
   }
 
   let raw: unknown
   try {
     raw = JSON.parse(text)
   } catch {
-    fail()
+    fail('not JSON')
   }
 
-  if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) fail()
+  if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) fail('not a JSON object')
   const d = raw as Record<string, unknown>
 
-  if (d.schema !== GLAD_SCHEMA_VERSION) fail()
-  if (typeof d.name !== 'string') fail()
-  if (!isFiniteNumber(d.width) || d.width <= 0) fail()
-  if (!isFiniteNumber(d.height) || d.height <= 0) fail()
-  if (!Array.isArray(d.pages) || d.pages.length === 0) fail()
+  if (d.schema !== GLAD_SCHEMA_VERSION) fail(`schema is not ${GLAD_SCHEMA_VERSION}`)
+  if (typeof d.name !== 'string') fail('no name')
+  if (!isFiniteNumber(d.width) || d.width <= 0) fail('no width')
+  if (!isFiniteNumber(d.height) || d.height <= 0) fail('no height')
+  if (!Array.isArray(d.pages) || d.pages.length === 0) fail('no pages')
 
-  for (const p of d.pages as unknown[]) {
-    if (typeof p !== 'object' || p === null) fail()
+  ;(d.pages as unknown[]).forEach((p, index) => {
+    const page = `page ${index + 1}`
+    if (typeof p !== 'object' || p === null) fail(`${page} is not an object`)
     const pg = p as Record<string, unknown>
-    if (typeof pg.id !== 'string') fail()
+    if (typeof pg.id !== 'string') fail(`${page} has no id`)
     const bg = pg.background
-    if (typeof bg !== 'string' && (typeof bg !== 'object' || bg === null)) fail()
-    if (!Array.isArray(pg.elements)) fail()
-    if (!(pg.elements as unknown[]).every((el) => isValidElement(el))) fail()
-  }
+    if (typeof bg !== 'string' && (typeof bg !== 'object' || bg === null))
+      fail(`${page} has no background`)
+    if (!Array.isArray(pg.elements)) fail(`${page} has no elements list`)
+    for (const el of pg.elements as unknown[]) {
+      const problem = elementProblem(el)
+      if (!problem) continue
+      const e = (typeof el === 'object' && el ? el : {}) as Record<string, unknown>
+      const id = typeof e.id === 'string' ? ` "${e.id.slice(0, 40)}"` : ''
+      const type = typeof e.type === 'string' ? ` (${e.type.slice(0, 20)})` : ''
+      fail(`${page}, element${id}${type} ${problem}`)
+    }
+  })
 
   const now = Date.now()
   const doc = raw as ArtboardDocument

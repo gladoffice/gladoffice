@@ -4,11 +4,30 @@ import { createI18n, type Lang, type Params } from '@gladoffice/i18n'
 import { strings } from './strings'
 import { AI_LANG_DIRECTIVES } from '../ai/lang-directive'
 
-/** translator over the whole docs string table; the React and Svelte layers bind it to their live language */
-export const translate = createI18n(strings)
+const lookup = createI18n(strings)
 
 export type StringKey = keyof typeof strings.zh
 export type TFunc = (key: StringKey, params?: Params) => string
+
+// the most recent translation, so a message shown later (the status line) can be
+// translated again after a language switch (docs/spec/docs-cross-cutting-ui.md)
+let lastText: string | undefined
+let lastKey: StringKey | undefined
+let lastParams: Params | undefined
+/** translator over the whole docs string table; the React and Svelte layers bind it to their live language */
+export const translate = (lang: Lang, key: StringKey, params?: Params): string => {
+  const text = lookup(lang, key, params)
+  lastText = text
+  lastKey = key
+  lastParams = params
+  return text
+}
+/** The key and values of the latest translation when it produced `text`, else undefined. */
+export function translationOf(text: string): { key: StringKey; params?: Params } | undefined {
+  return text && text === lastText && lastKey !== undefined
+    ? { key: lastKey, ...(lastParams ? { params: lastParams } : {}) }
+    : undefined
+}
 
 // mirror for non-React modules (pagination, editor extensions, AI tools …);
 // set before first render and on every language switch
