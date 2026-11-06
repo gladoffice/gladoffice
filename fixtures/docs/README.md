@@ -95,6 +95,8 @@ Word agrees with LibreOffice (GladOffice is wrong):
 - `21-page-borders-watermark.docx`: fixed 2026-11-04: both preview/PDF sheets keep the
   cream page colour; section 2's border matches Word's measured outer edges within
   0.3 pt, including the header. Asymmetric strokes remain a CSS double approximation.
+  A section with a footer now extends the text-relative border round the footer
+  (2026-11-06; the fixture has no footer, so its pages are unchanged).
 - `24-chinese-official-document.docx`: 13 body lines on page 1, as in LibreOffice; GladOffice
   fits fewer. The attachment (fujian) line is spread over the grid.
 - `25-rtl-arabic-hebrew.docx`: `arabicAbjad` shows أ. ب. ج.

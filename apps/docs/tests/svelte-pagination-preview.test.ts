@@ -538,6 +538,40 @@ it('Docs preview and PDF copies paint the Word fixture page colour on every page
   }
 })
 
+it('Docs preview and PDF copies extend a text-relative border round the footer', async () => {
+  Object.defineProperty(HTMLImageElement.prototype, 'decode', {
+    configurable: true,
+    value: async () => {},
+  })
+  disposers.push(async () => {
+    Reflect.deleteProperty(HTMLImageElement.prototype, 'decode')
+  })
+  const parsed = await parseDocx(
+    readFileSync(join(__dirname, '../../../fixtures/docs/21-page-borders-watermark.docx')),
+  )
+  // section 2 of the Word fixture with a footer: its header part serves as one
+  const sections = readSections(parsed).map((s, i) =>
+    i === 1 ? { ...s, footerRefs: { default: s.headerRefs!.default! } } : s,
+  )
+  vi.mocked(sliceWithLineSplit).mockReturnValue([
+    { start: 0, end: 800, section: 0 },
+    { start: 800, end: 1600, section: 1 },
+  ])
+  const pm = source()
+  pm.innerHTML = parsed.blocks.map((_, i) => `<p data-idx="${i}">Body ${i}</p>`).join('')
+  const ui = await setup({ source: pm, sections, hfParts: parsed.hfParts ?? {} })
+  const sheets = [...ui.target.querySelectorAll<HTMLElement>('.pv-page')]
+  const holder = createHolder(ui.target.querySelector('.pagination-preview')!)
+  for (const sheet of [sheets[1], await copySheet(sheets[1], holder)]) {
+    const border = sheet.querySelector<HTMLElement>('.pv-page-border')!
+    // the bottom mirrors the header side: footer distance 35.4 pt less the same
+    // 4 pt space and stroke (62.06 pt edge for the 72 pt margin without a footer)
+    expect(Math.abs(Number.parseFloat(border.style.bottom) * 0.75 - (35.4 - 9.936))).toBeLessThan(
+      0.3,
+    )
+  }
+})
+
 it('Docs preview and PDF copies place the Word fixture text-relative border outside the header and body', async () => {
   // jsdom has no image decoder; retain the real watermark and page-copy path.
   Object.defineProperty(HTMLImageElement.prototype, 'decode', {
