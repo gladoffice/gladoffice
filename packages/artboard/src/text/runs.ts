@@ -395,6 +395,8 @@ export function mapRunColors(el: TextElement, fn: (color: string) => string): vo
     el.paragraphs.map((p) => ({
       ...p,
       runs: p.runs.map((r) => mapRunColor(r, fn)),
+      // an imported list marker carries its own colour
+      ...(p.marker ? { marker: mapRunColor(p.marker, fn) } : {}),
     })),
   )
 }

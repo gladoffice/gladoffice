@@ -2335,6 +2335,11 @@ that changes nothing makes no undo step and leaves the deck saved`.
   size; blank lines take no number. The SVG export writes the same markers.
 - **PowerPoint:** `buChar`, `buAutoNum type startAt`, `buClr`, `buSzPct` import and export
   as these (picture bullets import as •, approx).
+- **Imported markers:** a paragraph's own resolved marker (`ParagraphProps.marker`) keeps
+  its colour; a palette restyle (Recolor, the agent's `restyle`) maps it like any run, and
+  setting `bulletColor` on the box (`updateElement`) recolours these markers too, so the
+  model's "orange bullets" are orange (`a palette restyle maps the colour of a paragraph’s
+own marker`, `updateElement bulletColor recolours the paragraphs’ own markers`; 2026-11-05).
 - **Acceptance:** `list markers follow the numbering style and start`, `bullets and
 numbering round-trip through PowerPoint`.
 

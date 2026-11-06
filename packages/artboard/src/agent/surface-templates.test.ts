@@ -439,7 +439,9 @@ describe('artboard agent template tools', () => {
   it('the artboard manifest stays within its byte budget', async () => {
     // a deck with the template tools: the largest artboard catalog (docs/spec/agent-editors.md)
     const { manifest } = (await open(deckWithContent()).begin('budget')).context
-    const bytes = new TextEncoder().encode(JSON.stringify(manifest)).byteLength
+    // what the model is sent: the dock keeps the read-tool list (readTools) to itself
+    const { readTools: _readTools, ...sent } = manifest
+    const bytes = new TextEncoder().encode(JSON.stringify(sent)).byteLength
     // 13,460 UTF-8 bytes with the creation brief and local-edit rules (2026-10-20);
     // 14,186 with measure_text, arrange, renameDocument and the shorter fonts line (2026-10-23);
     // 14,527 with fixPositions (2026-11-01); 14,644 with the sample-text rule (2026-11-05);
