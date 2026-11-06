@@ -105,7 +105,8 @@ values.
   and are now one landscape page with the chart (2026-11-06). The data table below the
   plot is not drawn.
 - `22-images-shapes.xlsx`: Excel draws the connector's arrowhead; GladOffice does not.
-- `27-cjk-rtl.xlsx`: GladOffice now grows the title row like Excel; [DBNum2] financial numerals still differ.
+- `27-cjk-rtl.xlsx`: GladOffice now grows the title row like Excel and shows the [DBNum2]
+  financial numerals (壹万贰仟叁佰肆拾伍, 2026-11-06).
 - `30-date-system-1904.xlsx`: Excel gives DATE(2026,11,3) = 44867, durations -1:00,
   -1:15, -1:30 and 0:00; GladOffice 46329 and ########.
 - `06-views-freeze-split.xlsx`, `14-cf-scales-bars-icons.xlsx`,

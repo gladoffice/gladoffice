@@ -445,6 +445,21 @@ parts along`, `whole-part reads above the engine's allocation limit are refused`
   `excel_fixture_cell_font_effects_reach_the_wire`, `Excel whole-cell font effects reach the grid`,
   `whole-cell font effects print with shifted baselines and double accounting lines`,
   `accounting underlines draw across the cell with one or two strokes`.
+- **Chinese numerals (2026-11-06, checked against Excel 2024's PDF of
+  `fixtures/sheets/27`):** a number under a `General` format with `[DBNum1]` or
+  `[DBNum2]` shows as Excel reads it out in Chinese: 12345 under
+  `[DBNum2][$-804]General` is 壹万贰仟叁佰肆拾伍, under `[DBNum1]` 一万二千三百四十五
+  (units 十百千 and 万/亿 for each four digits, one zero for a run of zeros, `-` and the
+  decimal point kept, decimals digit by digit). `[$-404]`, `[$-C04]` and `[$-1404]` give
+  the Traditional forms (貳, 參, 萬, 億); a Japanese or Korean locale tag, `[DBNum3]`,
+  digit placeholders (`0`, `#`) and dates keep Arabic digits. Display only: the
+  formula bar, copies and the file keep the number. Acceptance (unit,
+  `apps/sheets/tests/numfmt-dbnum.test.ts`):
+  `[DBNum2] General reads a number out in financial numerals`,
+  `[DBNum1] General reads a number out in ordinary numerals`,
+  `zeros, decimals and signs read as Excel shows them`,
+  `Traditional locales use Traditional numerals`,
+  `formats without General or with a non-Chinese locale are left alone`.
 - **Phase 7:**
   - Imported `aboveAverage` conditional formats compare numeric cells against the
     range mean, offset by `stdDev` population standard deviations when requested;
