@@ -48,9 +48,13 @@ match the inert print-sheet clone without matching another editor's pages.
 Footnote runs retain direct superscript formatting, including literal numbers
 without a self-reference mark. Paragraphs use their resolved style/docDefaults
 spacing (corpus 06: 8 pt after and 1.15 lines) in both DOM measurement and display.
-The default footnote separator uses black document ink. Splitting a note from its
-reference onto a continuation page is not supported; corpus 06 page 1 therefore
-does not yet match Word's body through paragraph 13 with only notes 1–12.
+The default footnote separator uses black document ink. A raised or lowered note run
+(the note number) never lifts its line, as in body text, and a note line holding CJK
+text takes the document's East Asian line factor when it is taller than the note
+font's (Word takes the tallest font in the line): corpus 06 notes pitch 25.9 pt like
+its body lines, not 28.1 pt. Splitting a note from its reference onto a continuation
+page is not supported; corpus 06 page 1 therefore does not yet match Word's body
+through paragraph 13 with only notes 1–12.
 
 ## Acceptance tests
 
@@ -59,6 +63,8 @@ does not yet match Word's body through paragraph 13 with only notes 1–12.
 - `passes inherited corpus footnote spacing from the opened document to page notes`
 - `Docs preview renders inherited footnote spacing and superscript runs`
 - `footnote separators use Word's default black ink`
+- `a raised note number does not lift its note line`
+- `a CJK note line takes the document East Asian line factor`
 - `Docs Svelte print fits source pages and validates all current and custom ranges`
 - `Docs Svelte print keeps cancelled drafts and cleans successful and failed jobs`
 - `Docs Svelte print scopes pages and releases pending jobs on disposal`

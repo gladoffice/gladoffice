@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { untrack } from 'svelte'
+  import { useMathFont } from '@gladoffice/fonts'
   import { editor, findElement } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
   import { createImage } from '../../utils/factory'
@@ -37,6 +38,8 @@
   // each opening starts from the selected equation, or empty
   $effect.pre(() => {
     if (!open) return
+    // a device without Cambria Math previews (and draws) in the hosted math font
+    void useMathFont()
     untrack(() => (latex = editing?.equation ?? ''))
   })
   const close = () => {
@@ -48,6 +51,7 @@
     if (busy || !preview || !('mathml' in preview) || !previewNode) return
     busy = true
     // the preview has the picture's style, so its box is the picture's box
+    await document.fonts?.ready
     const rect = previewNode.getBoundingClientRect()
     const width = Math.ceil(rect.width) + MATH_PAD * 2
     const height = Math.ceil(rect.height) + MATH_PAD * 2

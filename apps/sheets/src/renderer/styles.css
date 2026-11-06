@@ -3950,7 +3950,7 @@ textarea:focus {
   border: 1px solid var(--border);
   border-radius: var(--radius-small);
   background: none;
-  font-family: 'STIX Two Math', 'Cambria Math', 'Latin Modern Math', serif;
+  font-family: 'Cambria Math', 'STIX Two Math', serif;
   font-size: 13px;
 }
 

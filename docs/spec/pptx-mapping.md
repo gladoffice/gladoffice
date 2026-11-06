@@ -396,6 +396,13 @@ existing SVG picture path. Acceptance in `packages/pptx-artboard/tests/chart.tes
 `Office pie labels keep categories, percent format and the authored separator`,
 `Office combo keeps the secondary percent axis`, and
 `Office line markers and fixed column maximum survive import`.
+The legend follows PowerPoint (2026-11-06): a linear trendline is listed after the series,
+under its own `c:name` or as "Linear (series name)", with a sample of its line; a series
+drawn as markers only shows its marker colour; a top or bottom legend too wide for one row
+wraps onto more. Horizontal bars (and stacked groups) list bottom-up only beside a side
+legend (left, right, top right); above or below the plot they go in series order.
+Acceptance: `Office scatter lists its trendline in the legend, after the series` and
+`Office horizontal bars list the legend in series order above or below, bottom-up beside`.
 Pie outside-label positioning remains separate from this fix.
 
 | pptx                                    | Engine source                                                                                             | Class                                                                                                                                                                                                                                                                                                                                                   |
@@ -409,6 +416,12 @@ Pie outside-label positioning remains separate from this fix.
 
 SmartArt drawing shapes import with their `dsp:txBody` text through the existing shape text parser.
 Acceptance: `imports SmartArt drawing labels and child text from the Office fixture`.
+Their child points keep their bullets as paragraph markers (as any imported paragraph does,
+PowerPoint adapter additions below), never as literal text: a diagram changed and saved as
+shapes writes them as `buChar` bullets. A centred or right-aligned paragraph takes its
+marker indents from its `marL` and `indent`, not from where the layout put its text, so a
+centred label stays centred in the whole box (2026-11-06). Acceptance: `SmartArt child
+bullets are markers, saved as PowerPoint bullets`.
 
 ### Animations
 
@@ -1060,6 +1073,18 @@ E/../tests/ooxml-schema.test.ts:25-28. Locally, put
   `.glad` save. Acceptance: `PowerPoint fixture markers survive import and glad save`,
   `PowerPoint master bodyStyle markers retain each level`, and `imported paragraph
 markers draw on the canvas and in SVG exports`.
+- A numbered marker keeps its scheme (`buAutoNum` type) and `startAt`, not only the number
+  it showed: the number is counted again whenever the box draws, as PowerPoint counts it
+  (consecutive numbered paragraphs at one level continue; a deeper level neither resets nor
+  advances the outer count; an outer paragraph restarts the levels below it; a paragraph
+  without a number, a new scheme or another `startAt` restarts its level; blank paragraphs
+  show nothing and change nothing). Adding, deleting or reordering paragraphs renumbers
+  the list (2026-11-06). A changed box is saved with each paragraph's own marker
+  (`buAutoNum` with its scheme and `startAt`, or `buChar`, with its font, colour, size and
+  hanging indent); a picture marker is saved as a `•` in its colour. Acceptance:
+  `imported numbering renumbers after paragraphs are added, deleted or reordered`,
+  `an edited imported list saves each paragraph's marker`, and `markers are counted as
+  PowerPoint counts them`.
 
 The task-specific specifications below supersede earlier unsupported classifications
 only for the implemented adapter behavior. Rendering and UI integration remain with

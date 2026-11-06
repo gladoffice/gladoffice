@@ -6059,6 +6059,32 @@ body.docs-crop-active .doc-protected[data-doc-protected='image'] .doc-img-wrap {
   margin: 2px auto;
 }
 
+/* Word moves a line below a side float when its first word does not fit beside it;
+   the editor's inherited break-word would shatter the word into the gap instead */
+.doc-page
+  p:has(
+    :is(
+      .doc-inline-img--wrap-square-left,
+      .doc-inline-img--wrap-tight-left,
+      .doc-inline-img--wrap-through-left,
+      .doc-inline-img--wrap-square-right,
+      .doc-inline-img--wrap-tight-right,
+      .doc-inline-img--wrap-through-right
+    )
+  ),
+.doc-page
+  :is(
+    .doc-protected.img-wrap-square-left,
+    .doc-protected.img-wrap-tight-left,
+    .doc-protected.img-wrap-through-left,
+    .doc-protected.img-wrap-square-right,
+    .doc-protected.img-wrap-tight-right,
+    .doc-protected.img-wrap-through-right
+  )
+  + p {
+  overflow-wrap: normal;
+}
+
 /* invisible drawing paragraph: Word still lays out its (empty) line */
 .doc-protected.doc-protected-anchor-line {
   border: none;
@@ -6201,6 +6227,21 @@ body.docs-crop-active .doc-protected[data-doc-protected='image'] .doc-img-wrap {
    inline with !important) */
 .doc-inline-rule + .ProseMirror-separator,
 .doc-inline-rule + .ProseMirror-separator + .ProseMirror-trailingBreak {
+  display: none !important;
+}
+
+/* ProseMirror's caret separator before a paragraph's leading picture is line content:
+   Chromium then ignores a float with a shape-outside on the line it starts on, so the
+   first line ran under a tight-wrapped logo (Word sets it beside the picture) */
+.doc-page
+  .ProseMirror-separator:first-child:has(
+    + .doc-inline-img--wrap-square-left,
+    + .doc-inline-img--wrap-tight-left,
+    + .doc-inline-img--wrap-through-left,
+    + .doc-inline-img--wrap-square-right,
+    + .doc-inline-img--wrap-tight-right,
+    + .doc-inline-img--wrap-through-right
+  ) {
   display: none !important;
 }
 

@@ -23,7 +23,8 @@ export waits or renders cancels it.
 - Every sheet paints the document's page colour, including `w:background` in an
   opened DOCX, in both the preview and the PDF copy. Text-relative page borders
   measure `w:space` in points (at most 31) to the border's inner edge. A header
-  above the body extends the bordered text area to the header distance.
+  above the body extends the bordered text area to the header distance, and a footer
+  below it extends the area to the footer distance (Word surrounds both by default).
   In `21-page-borders-watermark.docx`, Word paints both pages `#FBF8EF`; section 2's
   outer border edges are approximately 25.56 pt from the top, 67.10 pt from the
   left, 66.98 pt from the right, and 62.06 pt from the bottom (the existing CSS
@@ -33,8 +34,19 @@ export waits or renders cancels it.
 - Blank sheets inserted for odd/even section parity count toward pagination but have
   no header or footer, including images; an ordinary empty page keeps its strips.
   Acceptance: `Docs parity blanks omit headers and footers while preserving ten pages`.
-- Each sheet is copied into an invisible holder inside the preview, so neither the
-  editor nor the visible preview changes during an export. Editor-only chrome that
+- Each sheet is copied into an invisible holder, so neither the
+  editor nor the visible preview changes during an export. The holder hangs from the
+  editor document's body, outside the app: the sheets' rules do not depend on their
+  ancestors (the copy's computed styles match the sheet's), while a holder inside the
+  preview made Chromium restyle every sheet (about 120,000 elements in a 38-page
+  document, through the editor's `:has()` rules) on each change to the copy
+  (`the PDF copy holder sits outside the app, so a copy never restyles the preview`).
+  Each sheet holds much of the document; the copy keeps only the blocks near its page,
+  with spacers for the rest. Each spacer is then adjusted, top down, until the next
+  kept block sits where it was (a spacer after a picture block landed a pixel or so
+  off); only a copy whose blocks still moved keeps the whole document
+  (`a PDF copy keeps only the blocks near its page when a spacer lands a pixel off`).
+  Editor-only chrome that
   the print stylesheet hides (section-break and protected-block labels, content-control
   boxes, page-break bands, header and footer guide lines, resize handles and anchor
   markers, and the display equation's Edit button) is hidden in the copy too;
@@ -182,6 +194,7 @@ Unit (`apps/docs/tests/svelte-pagination-preview.test.ts`, `apps/docs/tests/pagi
 
 - `Docs preview and PDF copies paint the Word fixture page colour on every page`
 - `Docs preview and PDF copies place the Word fixture text-relative border outside the header and body`
+- `Docs preview and PDF copies extend a text-relative border round the footer`
 - `text-relative page border spacing is capped at 31 points`
 
 Unit (`packages/pdf-text/tests/page-dom.test.ts`):
@@ -189,6 +202,7 @@ Unit (`packages/pdf-text/tests/page-dom.test.ts`):
 - `reads only the words visible on the page and hides only those`
 - `measured spaces remain in PDF text without moving adjacent words`
 - `a word the browser wraps in the middle is read as two pieces`
+- `a distributed line is read one character at a time`
 - `RTL words stay together with their browser bounds`
 - `draws the page picture in this document until two drawings match`
 - `a word no single face draws is split where its face changes`

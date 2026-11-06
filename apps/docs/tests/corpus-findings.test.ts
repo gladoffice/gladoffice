@@ -263,6 +263,32 @@ describe('docx corpus findings', () => {
     expect(xml).toMatch(/<w:tc>(?:(?!<\/w:tc>)[\s\S])*<w:pStyle w:val="BodyText"\/>/)
   })
 
+  // pagination corpus 23: a rewritten table rounded 4000-twip columns through whole pixels
+  // and saved 4005 (Word then drew the table 10 twips wider)
+  it('a rewritten table keeps column widths that do not fall on whole pixels', async () => {
+    const cell = (text: string) =>
+      `<w:tc><w:tcPr><w:tcW w:w="4000" w:type="dxa"/></w:tcPr><w:p><w:r><w:t>${text}</w:t></w:r></w:p></w:tc>`
+    const { editor, save } = await open(
+      `<w:tbl><w:tblPr/><w:tr>${cell('A')}${cell('B')}</w:tr><w:tr>${cell('C')}${cell('D')}</w:tr></w:tbl><w:p/>`,
+    )
+    let at = -1
+    editor.state.doc.descendants((node, pos) => {
+      if (at < 0 && node.type.name === 'docTableCell') at = pos
+      return at < 0
+    })
+    const node = editor.state.doc.nodeAt(at)!
+    editor.view.dispatch(
+      editor.state.tr.setNodeMarkup(at, undefined, { ...node.attrs, fill: 'FF0000' }),
+    )
+    const { changed, xml } = await save()
+    editor.destroy()
+    expect(changed).toBe(1)
+    expect(xml).toContain('FF0000')
+    const widths = [...xml.matchAll(/<w:(?:gridCol|tcW) w:w="(\d+)"/g)].map((m) => m[1])
+    expect(widths.length).toBeGreaterThan(0)
+    expect(new Set(widths)).toEqual(new Set(['4000']))
+  })
+
   // tdf151704_thinColumnHeight.docx: typing in another style in a cell rewrote the table,
   // dropping the VML text box in that cell
   it('bolding a word in a table cell keeps the rest of the table as written', async () => {

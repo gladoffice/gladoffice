@@ -3167,6 +3167,8 @@ export const DocTable = Node.create({
     return {
       docxIndex: { default: null as number | null },
       colWidthsPct: { default: null as number[] | null },
+      /** the w:tblGrid widths read from the file, so unresized columns save exactly */
+      colWidthsTwips: { default: null as number[] | null },
       widthPx: { default: null as number | null },
       widthPct: { default: null as number | null },
       cellMar: { default: null as Record<string, number> | null },

@@ -254,8 +254,14 @@ serif`, so a machine with Cambria Math draws in that and never fetches the file.
 - The Docs PDF export's page pictures carry it whole when a page's equations name it
   (docs-pdf-export.md), so the PDF draws the same tall brace.
 - Slides, Design and Sheets draw an inserted equation once, into a picture from a
-  `data:` SVG, which sees no web font; they keep their own stack until that picture
-  carries the face (TODO.md).
+  `data:` SVG, which sees no web font. Their Equation dialogs use the same stack as Docs
+  (`MATH_STACK`, `@gladoffice/fonts`) and declare the math font when they open, so the
+  preview draws as the picture will. Their `<math>` element inherits that stack: the
+  browser's own `math { font-family: math }` would otherwise skip it (until 2026-11-06
+  their pictures drew in the browser's default math font, never in the stack). When the preview drew in the math font (the device
+  has no Cambria Math), the picture's SVG carries that face whole as a data URL
+  (`mathPictureCss`); otherwise it carries none and draws in the device's Cambria Math.
+  The face is fetched once per page.
 
 Acceptance:
 
@@ -264,6 +270,8 @@ Acceptance:
 - `the math font is declared only when the document has an equation` (Docs)
 - `the font site carries the math font with its stylesheet and download`
 - `a page picture with an equation carries the math font whole` (Docs PDF)
+- `an equation picture carries the math font only after the page drew in it`
+- `the equation picture's SVG holds the math font face`
 - `a piecewise brace grows to its rows in the math font` (E2E, Chromium:
   `fixtures/docs/16-equations.docx`)
 

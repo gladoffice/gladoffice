@@ -31,6 +31,7 @@ import { ConditionalFormattingService } from '@univerjs/preset-sheets-conditiona
 import { INTERCEPTOR_POINT, SheetInterceptorService } from '@univerjs/sheets'
 
 import { getWorkbookMdw } from './app-constants'
+import { chineseNumerals } from './numfmt-dbnum'
 import { isSubstitutedCellFamily } from './cell-font-fallback'
 import type { UniverRuntime } from './univer-state'
 
@@ -643,6 +644,9 @@ export function fixFormattedValue(
   // Empty section (e.g. `#,##0;(#,##0);` for 0, or `;;;`): Univer fell back
   // to the raw value; Excel renders an empty cell.
   if (text === '') return displayed === '' ? null : ''
+  // [DBNum1]/[DBNum2] General: Excel reads the number out in Chinese numerals.
+  const chinese = chineseNumerals(pattern, text)
+  if (chinese !== null) return chinese === String(displayed ?? '') ? null : chinese
   const repaired = exponentialDecimalRepair(pattern, raw)
   if (repaired !== null) {
     return repaired === String(displayed ?? '') ? null : repaired

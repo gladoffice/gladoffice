@@ -374,13 +374,19 @@ export async function sheetPrintPayload(
     import('./print-html'),
     import('./print-visuals'),
   ])
+  const chartSheet = fileSheet?.chartSheet === true
+  // Excel prints a chart sheet in landscape unless its page setup says otherwise.
+  const orientation = chartSheet
+    ? (journal.orientation ?? fileSetup?.orientation ?? 'landscape')
+    : setup.orientation
   return buildSheetPrintPayload(
     worksheet as unknown as PrintWorksheet,
-    printAreas ? { ...setup, printAreas } : setup,
+    { ...setup, orientation, ...(printAreas ? { printAreas } : {}) },
     `${baseName}.pdf`,
     worksheet.getSheetName(),
     pictures,
     snapshotPrintVisuals(document, frames),
+    { chartSheet },
   )
 }
 

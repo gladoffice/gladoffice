@@ -2,7 +2,7 @@
 // Bullets and numbering (docs/spec/editors.md, Bullets and numbering).
 import { describe, expect, it } from 'vitest'
 import { createText } from '../utils/factory'
-import { formatNumber, listMarker } from './list'
+import { autoNumber, formatNumber, listMarker, paragraphMarkers } from './list'
 
 describe('list markers follow the numbering style and start', () => {
   it('formats numbers as PowerPoint does', () => {
@@ -26,4 +26,82 @@ describe('list markers follow the numbering style and start', () => {
     expect(listMarker(createText({ listStyle: 'bullet', bulletChar: '➢' }), 1)).toBe('➢')
     expect(listMarker(createText({ listStyle: 'bullet' }), 1)).toBe('•')
   })
+})
+
+describe('imported markers', () => {
+  const m = (numType?: string, startAt?: number) => ({
+    text: numType ? '?' : '•',
+    x: 0,
+    indent: 40,
+    width: 10,
+    height: 10,
+    ...(numType ? { numType } : {}),
+    ...(startAt ? { startAt } : {}),
+  })
+  const p = (text: string, marker?: ReturnType<typeof m>, level?: number) => ({
+    runs: [{ text }],
+    ...(marker ? { marker } : {}),
+    ...(level ? { level } : {}),
+  })
+  it('markers are counted as PowerPoint counts them', () => {
+    expect(
+      paragraphMarkers([
+        p('one', m('arabicPeriod')),
+        p('', m('arabicPeriod')),
+        p('two', m('arabicPeriod')),
+        p('a', m('alphaLcParenBoth'), 1),
+        p('b', m('alphaLcParenBoth'), 1),
+        p('three', m('arabicPeriod')),
+        p('four', m('romanUcPeriod', 4)),
+        p('five', m('romanUcPeriod', 4)),
+        p('circled', m('circleNumDbPlain')),
+        p('bullet', m()),
+        p('again', m('circleNumDbPlain')),
+        p('plain'),
+        p('restart', m('arabicPeriod')),
+      ]),
+    ).toEqual(['1.', '', '2.', '(a)', '(b)', '3.', 'IV.', 'V.', '①', '•', '①', undefined, '1.'])
+  })
+  it('an outer paragraph restarts the levels below it', () => {
+    expect(
+      paragraphMarkers([
+        p('one', m('arabicPeriod')),
+        p('a', m('alphaLcPeriod'), 1),
+        p('two', m('arabicPeriod')),
+        p('a again', m('alphaLcPeriod'), 1),
+      ]),
+    ).toEqual(['1.', 'a.', '2.', 'a.'])
+  })
+  it('formats every PowerPoint scheme family', () => {
+    expect(
+      [
+        'arabicParenBoth',
+        'romanLcParenR',
+        'alphaUcPeriod',
+        'arabicPlain',
+        'circleNumWdBlackPlain',
+        'arabicDbPeriod',
+        'ea1ChsPeriod',
+      ].map((s) => autoNumber(12, s)),
+    ).toEqual(['(12)', 'xii)', 'L.', '12', '⓬', '１２.', '十二.'])
+    expect(autoNumber(21, 'circleNumDbPlain')).toBe('21')
+  })
+})
+
+it('the line after a soft break neither counts nor restarts', () => {
+  const m = (soft?: boolean) => ({
+    text: '',
+    x: 0,
+    indent: 40,
+    width: 0,
+    height: 0,
+    ...(soft ? { soft } : { numType: 'arabicPeriod' }),
+  })
+  expect(
+    paragraphMarkers([
+      { runs: [{ text: 'one' }], marker: m() },
+      { runs: [{ text: 'line two' }], marker: m(true) },
+      { runs: [{ text: 'two' }], marker: m() },
+    ]),
+  ).toEqual(['1.', '', '2.'])
 })

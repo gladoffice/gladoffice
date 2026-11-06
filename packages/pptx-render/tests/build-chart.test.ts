@@ -411,15 +411,28 @@ describe('buildChartNode', () => {
       ],
       catAxis: { reversed },
       valAxis: { min: 0, max: 6 },
-      legendPos: 'b',
+      legendPos: 'r',
     })
     const legendY = (node: ReturnType<typeof buildChartNode>, name: string) =>
-      node!.labels.find((l) => l.text === name)!.x
+      node!.labels.find((l) => l.text === name)!.y
     const normal = buildChartNode('r_lg1', 'elg1', mk(false), box, vp, metrics)
     const flipped = buildChartNode('r_lg2', 'elg2', mk(true), box, vp, metrics)
-    // bottom-up stacking lists Second first; the reversed axis restores document order
+    // a side legend: bottom-up stacking lists Second first; the reversed axis restores
+    // document order
     expect(legendY(normal, 'Second')).toBeLessThan(legendY(normal, 'First'))
     expect(legendY(flipped, 'First')).toBeLessThan(legendY(flipped, 'Second'))
+    // below the plot the legend goes in series order (PowerPoint's PDF of
+    // fixtures/slides/05-charts.pptx)
+    const below = buildChartNode(
+      'r_lg3',
+      'elg3',
+      { ...mk(false), legendPos: 'b' },
+      box,
+      vp,
+      metrics,
+    )
+    const x = (name: string) => below!.labels.find((l) => l.text === name)!.x
+    expect(x('First')).toBeLessThan(x('Second'))
   })
 
   it('a point dLbl txPr color and size apply to bar labels', () => {

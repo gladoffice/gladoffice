@@ -3805,7 +3805,7 @@ export function createDocumentController(options: DocumentControllerOptions) {
   })
 
   const noteRenderInfoOf = $derived.by(() => {
-    void [footnotes, endnotes, noteStyleOf]
+    void [doc, footnotes, endnotes, noteStyleOf]
     return (() => {
       const cache = new Map<
         string,
@@ -3826,7 +3826,9 @@ export function createDocumentController(options: DocumentControllerOptions) {
           const style = noteStyleOf(fn)
           const spaceBeforePx = twipsToPx(style.spaceBeforeTwips ?? 0)
           const spaceAfterPx = twipsToPx(style.spaceAfterTwips ?? 0)
-          const lineHeightPx = noteLineHeightPx(sec.docGrid, style)
+          const eaFactor =
+            doc && fn?.text && textHasCjk(fn.text) ? docLineFactor(doc.parsed, true) : 0
+          const lineHeightPx = noteLineHeightPx(sec.docGrid, style, eaFactor)
           const fontSizePt = style.sizeHalfPoints ? style.sizeHalfPoints / 2 : 10
           const fontFamily = style.fontFamily ? cssFontFamily(style.fontFamily) : undefined
           const height =

@@ -77,7 +77,7 @@ export async function drawWords(
     const natural = shape
       ? (shape.advance * sizePt) / shape.unitsPerEm
       : font.widthOfTextAtSize(word.text, sizePt)
-    const squeeze = natural > 0 ? (word.width * pxToPt * 100) / natural : 100
+    const squeeze = natural > 0 && !word.spread ? (word.width * pxToPt * 100) / natural : 100
     const baseline = (word.top + word.height * face.baseline) * pxToPt
     const [r, g, b, a] = word.color
     const draw = [ops.pushGraphicsState()]
@@ -128,7 +128,9 @@ export async function drawWords(
       )
     draw.push(ops.endText())
     if (shape) {
-      const horizontal = (word.width * pxToPt) / (shape.advance || 1)
+      const horizontal = word.spread
+        ? sizePt / shape.unitsPerEm
+        : (word.width * pxToPt) / (shape.advance || 1)
       const vertical = sizePt / shape.unitsPerEm
       for (const [index, path] of shape.outlines) {
         const glyph = shape.glyphs[index]!

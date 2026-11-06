@@ -63,6 +63,10 @@ rules those cases hold:
 - A table rewritten because its formatting changed keeps each cell paragraph's style
   (`w:pStyle`).
   - `bolding a word in a table cell keeps the cell paragraph's style`
+- A rewritten table keeps the column widths it was read with, to the twip: the editor
+  holds widths in whole pixels (15 twips), so a column the user did not resize saves
+  its original `w:gridCol`/`w:tcW` (4000, not 4005; pagination corpus 23 in Word).
+  - `a rewritten table keeps column widths that do not fall on whole pixels`
 - Character formatting changed in a cell (bold, a colour, typing in another style) patches
   only the paragraphs whose runs changed: the table, its other cells and what a cell
   holds besides text (drawings, text boxes) stay as written. Only a change to the table,

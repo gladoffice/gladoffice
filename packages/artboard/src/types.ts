@@ -794,8 +794,22 @@ export interface TextRun extends TextRunStyle {
 
 /** the properties a paragraph may set for itself (schema 3); absent = the box's */
 export interface ParagraphProps {
-  /** Resolved imported list marker, separate from editable text; positions in px. */
-  marker?: TextRun & { x: number; indent: number; image?: string; width: number; height: number }
+  /**
+   * Resolved imported list marker, separate from editable text; positions in px. A
+   * numbered one keeps its PowerPoint scheme (`buAutoNum` type) and start: its number is
+   * counted again where it draws (`paragraphMarkers`), `text` is the number it had. A
+   * `soft` one is the line after a soft break (`<a:br>`): no marker, and the count goes on.
+   */
+  marker?: TextRun & {
+    x: number
+    indent: number
+    image?: string
+    width: number
+    height: number
+    numType?: string
+    startAt?: number
+    soft?: boolean
+  }
   align?: TextAlign
   /** px */
   spaceBefore?: number

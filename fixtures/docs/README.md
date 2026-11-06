@@ -82,6 +82,7 @@ Word agrees with GladOffice (LibreOffice differs):
 Word agrees with LibreOffice (GladOffice is wrong):
 
 - `07-images-floating.docx`: tight wrap round the logo wraps the first line like a square.
+  Fixed 2026-11-06: the first line starts beside the logo at Word's x (163.5 pt).
 - `08-textboxes-shapes.docx`: the rounded callout has its pointer; the VML text box is
   taller, the next paragraph does not overlap it.
 - `10-columns.docx`: fixed: separator rules, balanced column starts, unequal widths
@@ -94,6 +95,8 @@ Word agrees with LibreOffice (GladOffice is wrong):
 - `21-page-borders-watermark.docx`: fixed 2026-11-04: both preview/PDF sheets keep the
   cream page colour; section 2's border matches Word's measured outer edges within
   0.3 pt, including the header. Asymmetric strokes remain a CSS double approximation.
+  A section with a footer now extends the text-relative border round the footer
+  (2026-11-06; the fixture has no footer, so its pages are unchanged).
 - `24-chinese-official-document.docx`: 13 body lines on page 1, as in LibreOffice; GladOffice
   fits fewer. The attachment (fujian) line is spread over the grid.
 - `25-rtl-arabic-hebrew.docx`: `arabicAbjad` shows أ. ب. ج.
@@ -103,7 +106,11 @@ Word agrees with LibreOffice (GladOffice is wrong):
 - `29-content-controls-forms.docx`: the FORMDROPDOWN shows "Engineering".
 - `30-charts.docx`: outside pie labels and column axis maximum 70 now match Word in fixture unit tests (PDF export not rerun); pie label number formatting still differs.
 - `31-newsletter-layout.docx`: 2 pages; the floating picture has no text beside it and the
-  footer box goes to page 2 (LibreOffice: 1 page, also wrong).
+  footer box goes to page 2 (LibreOffice: 1 page, also wrong). Fixed 2026-11-06: the
+  text starts under the picture. Still 1 page: Word keeps the first three lines of the
+  paragraph that anchors the pull-quote box in column 1 and moves the box to the top of
+  column 2; GladOffice moves the whole paragraph with its box, so column 1 is shorter
+  and the footer box still fits on page 1.
 
 Word differs from both:
 
@@ -111,7 +118,9 @@ Word differs from both:
   radical signs and fraction bars and prints the editor's "Edit" label beside display
   equations.
 - `18-paragraph-formatting.docx`: distributed alignment spreads the space between letters
-  (GladOffice and LibreOffice: between words).
+  (GladOffice and LibreOffice: between words). Fixed 2026-11-06: the editor already
+  spread the letters; the PDF export drew each word whole and stretched its glyphs, and
+  now draws distributed text one letter at a time at natural width.
 - `28-fields-captions.docx`: Word refreshes TIME and the table-of-figures page numbers when
   it prints (Figure 1 on page 1); GladOffice prints the cached values.
 - `32-page-numbering.docx`: the blank pages added by odd-page breaks have no header or

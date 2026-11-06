@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /// Excel stores post-2007 function names in file formulas behind an
 /// `_xlfn.` marker (worksheet-scope dynamic-array functions behind
 /// `_xlfn._xlws.`) and shows the plain name in the UI. The sidecar strips
@@ -269,7 +271,51 @@ function functionCalls(formula: string): FormulaCall[] {
 }
 
 export function spillsDynamicArray(formula: string): boolean {
-  return functionCalls(formula).some((call) => SPILL_FUNCTIONS.has(call.name.toUpperCase()))
+  return (
+    functionCalls(formula).some((call) => SPILL_FUNCTIONS.has(call.name.toUpperCase())) ||
+    returnsSpillReference(formula)
+  )
+}
+
+/// True when a spill reference (`F2#`, `Sheet1!F2#`) stands outside every
+/// function call, so the formula's own result spills. Inside a call
+/// (`ROWS(F2#)`) the function consumes the array. Error literals (`#N/A`),
+/// strings, quoted sheet names and bracketed references are not spill
+/// references.
+function returnsSpillReference(formula: string): boolean {
+  const parens: boolean[] = [] // true for a call's parenthesis, false for a group
+  let cursor = 0
+  while (cursor < formula.length) {
+    const character = formula[cursor]!
+    if (character === '"' || character === "'") {
+      cursor = quotedEnd(formula, cursor)
+      continue
+    }
+    if (character === '[') {
+      let depth = 0
+      while (cursor < formula.length) {
+        if (formula[cursor] === '[') depth += 1
+        else if (formula[cursor] === ']' && --depth === 0) break
+        cursor += 1
+      }
+      cursor += 1
+      continue
+    }
+    if (character === '(') {
+      parens.push(cursor > 0 && isNameCharacter(formula[cursor - 1]!))
+    } else if (character === ')') {
+      parens.pop()
+    } else if (
+      character === '#' &&
+      cursor > 0 &&
+      isNameCharacter(formula[cursor - 1]!) &&
+      !parens.includes(true)
+    ) {
+      return true
+    }
+    cursor += 1
+  }
+  return false
 }
 
 /// Prefixes future-function calls with their storage markers, outside

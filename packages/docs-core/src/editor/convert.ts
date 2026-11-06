@@ -982,6 +982,7 @@ export function tableModelToPmNode(
       docxIndex,
       blockRevision,
       colWidthsPct: model.colWidthsPct ?? null,
+      colWidthsTwips: model.colWidthsTwips ?? null,
       // never narrower than the grid: Word's autofit columns hold their widest
       // line with zero slack, so rounding the table down wraps that line
       widthPx:
@@ -1407,7 +1408,13 @@ export function pmTableToModel(table: PmNode): TableModel {
   if (explicit.length === maximumColumns && explicit.every((width) => width > 0)) {
     const total = explicit.reduce((sum, width) => sum + width, 0)
     colWidthsPct = explicit.map((width) => (width / total) * 100)
-    colWidthsTwips = explicit.map((width) => Math.round(width * 15))
+    // a column still at its read width (in whole pixels) keeps its exact twips
+    const read = table.attrs?.colWidthsTwips as number[] | null | undefined
+    colWidthsTwips = explicit.map((width, i) =>
+      read?.length === explicit.length && Math.max(1, Math.round(read[i]! / 15)) === width
+        ? read[i]!
+        : Math.round(width * 15),
+    )
   } else if (colWidthsPct?.length !== maximumColumns) {
     colWidthsPct = Array.from({ length: maximumColumns }, () => 100 / maximumColumns)
   }

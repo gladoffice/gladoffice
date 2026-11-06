@@ -16,7 +16,7 @@ import type { DocsHost, ExportedFile } from '../src/web/host'
 import * as fontkitModule from '@pdf-lib/fontkit'
 import { exportFonts } from '../src/web/pdf-export/export-fonts'
 import { NO_EXPORT_FONTS, faceChooser, type ExportFace } from '../src/web/pdf-export/faces'
-import { createHolder, sheetPoints } from '../src/web/pdf-export/sheets'
+import { copySheet, createHolder, sheetPoints } from '../src/web/pdf-export/sheets'
 import { pictureFace } from '../src/web/pdf-export/picture-fonts'
 import { ommlToMathML } from '@gladoffice/docx-engine'
 import { serveOwnOrigin, weightClass } from '../../../packages/fonts/tests/helpers'
@@ -227,6 +227,64 @@ describe('Docs PDF pages', () => {
     const a4 = sheetPoints(sheet(`${11906 / 15}px`, `${16838 / 15}px`))
     expect(a4.width).toBeCloseTo(595.3, 2)
     expect(a4.height).toBeCloseTo(841.9, 2)
+  })
+
+  // docs/spec/docs-pdf-export.md, Pages: a copy inside the app restyled every sheet
+  it('the PDF copy holder sits outside the app, so a copy never restyles the preview', () => {
+    const app = document.body.appendChild(document.createElement('div'))
+    app.className = 'app'
+    const preview = app.appendChild(document.createElement('div'))
+    preview.className = 'pagination-preview'
+    const holder = createHolder(preview)
+    try {
+      expect(holder.parentElement).toBe(document.body)
+      expect(app.contains(holder)).toBe(false)
+    } finally {
+      holder.remove()
+      app.remove()
+    }
+  })
+
+  // docs/spec/docs-pdf-export.md, Pages: a pruned copy whose spacer lays out a pixel
+  // short (rounding, margins the computed style does not show) once fell back to the
+  // whole document on that page, a picture of thousands of elements
+  it('a PDF copy keeps only the blocks near its page when a spacer lands a pixel off', async () => {
+    const BLOCK = 50
+    // a stand-in layout: blocks stack, each spacer 0.7 px taller than its height says
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (
+      this: HTMLElement,
+    ) {
+      const box = (top: number, height: number) =>
+        ({ top, bottom: top + height, height, left: 0, right: 600, width: 600 }) as DOMRect
+      if (this.classList.contains('pv-clip')) return box(0, 1000)
+      // the page window starts 2000 px into the document
+      if (this.classList.contains('pv-content')) return box(-2000, 5000)
+      const content = this.parentElement
+      if (!content?.classList.contains('pv-content')) return box(0, 0)
+      let y = -2000
+      for (const child of content.children) {
+        const height = child.classList.contains('pv-prune-spacer')
+          ? Number.parseFloat((child as HTMLElement).style.height) + 0.7
+          : BLOCK
+        if (child === this) return box(y, height)
+        y += height
+      }
+      return box(0, 0)
+    })
+    const sheet = document.createElement('div')
+    sheet.className = 'pv-page'
+    // the first block holds a picture, so it is kept from further away
+    sheet.innerHTML = `<div class="pv-clip"><div class="pv-content">${Array.from(
+      { length: 100 },
+      (_, i) => (i === 0 ? '<p><svg></svg></p>' : `<p>Block ${i}</p>`),
+    ).join('')}</div></div>`
+    document.body.append(sheet)
+    const holder = createHolder(sheet)
+    const copy = await copySheet(sheet, holder)
+    const kept = copy.querySelectorAll('.pv-content > p')
+    // the picture block and the blocks within a line or two of the 2000-3000 window
+    expect(kept.length).toBeLessThan(30)
+    expect(kept[1]?.textContent).toBe('Block 38')
   })
 })
 
