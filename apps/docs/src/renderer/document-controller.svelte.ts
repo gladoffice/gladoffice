@@ -291,6 +291,7 @@ import {
 } from './review-actions'
 import { commentAnchors } from '@gladoffice/docs-core/editor/comments'
 import { twipsToPx } from './units'
+import { createStatusLine } from './status-line.svelte'
 const WORD_COUNT_THROTTLE_MS = 400
 const IS_MAC = navigator.platform.toLowerCase().includes('mac')
 export const EMPTY_BLOCKS: Block[] = []
@@ -530,13 +531,10 @@ export function createDocumentController(options: DocumentControllerOptions) {
         : value
   }
 
-  let status = $state.raw('')
-  const setStatus = (value: typeof status | ((previous: typeof status) => typeof status)): void => {
-    status =
-      typeof value === 'function'
-        ? (value as (previous: typeof status) => typeof status)(status)
-        : value
-  }
+  // a message translated from a key follows a live language switch
+  const statusLine = createStatusLine(t)
+  const status = $derived(statusLine.text)
+  const setStatus = (value: string | ((previous: string) => string)): void => statusLine.set(value)
 
   let zoom = $state.raw(100)
   const setZoom = (value: typeof zoom | ((previous: typeof zoom) => typeof zoom)): void => {
