@@ -2,8 +2,8 @@
 // Keeping content in Design and Website & App (docs/spec/template-semantics.md, Keeping
 // content): a design's or website's text and pictures survive a template of their kind
 // from the Templates panel, whose tiles draw the page's own content once switched to it
-// (Preview); text with no slot
-// goes to a new page, and one undo brings the document back.
+// (Preview); text with no slot goes to a new page when it is three texts or more (less
+// stays in the notes), and one undo brings the document back.
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { expect, test, type FrameLocator, type Page } from '@playwright/test'
@@ -77,6 +77,7 @@ test("applying a design template keeps a design's content", async ({ page }, tes
   const extra = [
     'Extra one: the bar stays open late and the kitchen serves small plates.',
     'Extra two: tickets at the door, members free, students half price.',
+    'Extra three: the last set starts at eleven and ends with a jam session.',
   ]
   doc.pages[0]!.elements = [
     createText({ text: 'Jazz night', x: 40, y: 40, width: 700, height: 120, fontSize: 96 }),
@@ -135,7 +136,7 @@ test("applying a design template keeps a design's content", async ({ page }, tes
   // one undo brings the design back
   await frame.getByRole('button', { name: /^Undo/ }).first().click()
   await expect(pages).toHaveCount(1)
-  await expect(pages.nth(0).locator('[data-el-type="text"]')).toHaveCount(5)
+  await expect(pages.nth(0).locator('[data-el-type="text"]')).toHaveCount(6)
 })
 
 test("applying a website template keeps a site's content", async ({ page }, testInfo) => {
