@@ -207,6 +207,8 @@ test.describe('narrow site pages', () => {
 })
 
 test('long words never widen a page, in any language, from 390 to 1440 px', async ({ page }) => {
+  // 21 page loads at six widths: WebKit takes about 2 min on a busy machine
+  test.setTimeout(240_000)
   await guard(page)
   // gaussian-splat's narrow facts column (the screen composition) and prof-law's long
   // German labels overflowed once
@@ -1177,6 +1179,7 @@ test('a style page notes that its defaults and its templates can be changed', as
 test('a style page shows its prompt, copies it, and links similar styles', async ({
   page,
   context,
+  browserName,
 }) => {
   await guard(page)
   await allowClipboard(context)
@@ -1189,8 +1192,9 @@ test('a style page shows its prompt, copies it, and links similar styles', async
   await expect(button).toHaveCSS('cursor', 'pointer')
   await button.click()
   await expect(page.locator('[data-prompt-copy]')).toHaveText('Copied')
-  const copied = await page.evaluate(() => navigator.clipboard.readText())
-  expect(copied).toBe(await text.inputValue())
+  // Playwright's WebKit never lets a page read the clipboard back
+  if (browserName !== 'webkit')
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(await text.inputValue())
   // in French, the French prompt
   await page.goto('/styles/fr/woodcut')
   await expect(page.locator('.prompt-text')).toHaveValue(/## Palette/)
@@ -1214,6 +1218,7 @@ test('a style page shows its prompt, copies it, and links similar styles', async
 test('the prompt can be edited, restored, and shown in another language or for a kind', async ({
   page,
   context,
+  browserName,
 }) => {
   const foreign = await guard(page)
   await allowClipboard(context)
@@ -1231,9 +1236,10 @@ test('the prompt can be edited, restored, and shown in another language or for a
   await expect(restore).toBeVisible()
   await expect(restore).toHaveCSS('cursor', 'pointer')
   await section.getByRole('button', { name: 'Copy prompt' }).click()
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
-    `${original}\nMy own line.`,
-  )
+  if (browserName !== 'webkit')
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+      `${original}\nMy own line.`,
+    )
   await restore.click()
   await expect(text).toHaveValue(original)
   await expect(restore).toBeHidden()
