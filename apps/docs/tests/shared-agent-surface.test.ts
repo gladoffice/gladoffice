@@ -10,6 +10,7 @@ import { createDocsAgentSurface, type DocsAgentOptions } from '../src/renderer/a
 import { addQueueAnchor, queueAnchorRange } from '@gladoffice/docs-core/editor/ai-queue-anchors'
 import { parseDocx } from '@gladoffice/docx-engine'
 import { installListNumIdFill } from '../src/renderer/numbering-actions'
+import { applyTocPageDisplays } from '@gladoffice/docs-core/editor/toc-refresh'
 
 const disposers: Array<() => void> = []
 afterEach(() =>
@@ -563,6 +564,37 @@ describe('Docs shared agent surface', () => {
     // the walk stops instead of spinning; the document stays usable
     await f.surface.undoRun({ runId: 'run-1' })
     expect(f.editor.isDestroyed).toBe(false)
+  })
+
+  // After a big delete the pagination pass rewrites the contents page numbers outside
+  // the history; that is layout, not a later edit (docs/spec/docs-shared-agent.md).
+  it("a contents page-number refresh after the run's edit is not a later edit", async () => {
+    const f = fixture()
+    const toc = (right: string) => ({
+      type: 'docProtected',
+      attrs: { fieldDisplay: { kind: 'tocLine', left: 'Gamma', right } },
+    })
+    f.editor.commands.setContent({
+      type: 'doc',
+      content: [toc('3'), ...['Alpha original.', 'Beta original.', 'Gamma'].map(paragraph)],
+    })
+    const repaginate = (page: string) => {
+      const tr = f.editor.state.tr
+      const heading = { text: 'Gamma', level: 1, pos: 0 }
+      if (applyTocPageDisplays(f.editor.state.doc, tr, [heading], [page])) {
+        tr.setMeta('addToHistory', false)
+        f.editor.view.dispatch(tr)
+      }
+    }
+    await f.begin()
+    value(await f.replace(1, 'AI first.'))
+    repaginate('2')
+    value(await f.replace(2, 'AI second.'))
+    repaginate('1')
+    await f.end()
+    expect(await f.undo()).toBe('undone')
+    expect(f.text(1)).toBe('Alpha original.')
+    expect(f.text(2)).toBe('Beta original.')
   })
 
   it('Undo run answers not-latest after a later manual edit', async () => {
