@@ -852,7 +852,8 @@ test('the style site wears the static top bar and shares the theme choice', asyn
   expect(styles.controls).toEqual(about.controls)
   // the same height and type; a style page's bar wears its style's colours
   // (docs/spec/styles-site.md, Top bar, The bar wears the style)
-  const shape = (bar: string[]) => [bar[0], bar[3]]
+  // (Firefox serializes the style site's minified font stack without its quotes)
+  const shape = (bar: string[]) => [bar[0], bar[3]!.replaceAll('"', '')]
   expect(shape(styles.bar)).toEqual(shape(about.bar))
   // the same links, only the current one differs: About there, Styles here
   expect(styles.links.map((l) => l[0])).toEqual(about.links.map((l) => l[0]))
