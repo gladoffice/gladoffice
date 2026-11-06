@@ -657,7 +657,8 @@ leaves them out on request` (artboard), `render adds rulers to the PNGs on reque
 - `PDF render draws the listed pages with PDFium at the default size`,
   `PDF render defaults to the page in view and refuses pages outside the document`
 - `Docs render opens the page preview for the pages and closes it again`,
-  `Docs render leaves an open preview open and refuses pages it does not have`
+  `Docs render leaves an open preview open and refuses pages it does not have`,
+  `Docs render reports each page it draws, which keeps a slow render alive`
 - `Sheets render lays a range out as it prints and returns its pages`,
   `Sheets render returns the first four printed pages and says how many there are`,
   `Sheets render refuses a malformed range and a grid that is not on screen`

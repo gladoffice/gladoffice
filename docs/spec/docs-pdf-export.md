@@ -50,7 +50,11 @@ export waits or renders cancels it.
   the print stylesheet hides (section-break and protected-block labels, content-control
   boxes, page-break bands, header and footer guide lines, resize handles and anchor
   markers, and the display equation's Edit button) is hidden in the copy too;
-  the sheet's on-screen page number is removed.
+  the sheet's on-screen page number is removed. The copy then waits for the font faces
+  that are loading in the editor's document (each face's own `loaded`, at most 10 s),
+  never for `document.fonts.ready`: WebKit keeps that font set "loading" with no face
+  loading, which held one page 30 s to several minutes (`the PDF copy waits only for
+  faces that are loading`, `the PDF copy stops waiting for a face that never settles`).
 - The page is a picture of everything but its text (`modern-screenshot`'s
   foreignObject SVG, drawn at 192 dpi into a JPEG, on white in either theme, by
   `@gladoffice/pdf-text`'s `pagePicture`, shared with Sheets: the SVG is decoded in the
@@ -186,6 +190,8 @@ Unit (`apps/docs/tests/docs-pdf-export.test.ts`, `apps/docs/tests/document-comma
 - `Docs PDF export ignores a document replaced while its content loads`
 - `Docs page-image export renders the PDF in memory and writes one PNG or one ZIP`
 - `the PDF copy hides the display equation's Edit button`
+- `the PDF copy waits only for faces that are loading`
+- `the PDF copy stops waiting for a face that never settles`
 - `a piecewise brace opens with a stretchy { and has no closing delimiter`
 - `Docs browser PDF export renders preview pages in one pass and opens the preview first`
 - `Docs File menu offers Export PDF and Export Pages as Images when the host can`

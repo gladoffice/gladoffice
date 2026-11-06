@@ -117,6 +117,8 @@ export async function sheetPictures(
   isCurrent: () => boolean,
   documentFamilies: readonly string[],
   ratio: (width: number, height: number) => number,
+  /** each page drawn */
+  onPage?: (done: number, total: number) => void,
 ): Promise<Uint8Array[]> {
   const preview = sheets[0]?.closest<HTMLElement>('.pagination-preview')
   if (!preview) throw new PdfExportCancelled()
@@ -125,6 +127,7 @@ export async function sheetPictures(
   }
   const { font } = await pictureFonts(sheets, documentFamilies)
   check()
+  onPage?.(0, sheets.length)
   const pictures: Uint8Array[] = []
   const holder = createHolder(preview)
   try {
@@ -135,6 +138,7 @@ export async function sheetPictures(
       const { width, height } = copy.getBoundingClientRect()
       const svg = await domToForeignObjectSvg(copy, { fetchFn: ownOriginOnly, font })
       pictures.push(await pagePicture(copy, svg, ratio(width, height)))
+      onPage?.(pictures.length, sheets.length)
     }
   } finally {
     holder.remove()

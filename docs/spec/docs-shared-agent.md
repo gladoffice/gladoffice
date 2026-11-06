@@ -126,7 +126,10 @@ text included. A closed preview opens for the render and closes again; the mount
 passes the preview switch as `DocsAgentOptions.pagePreview`. The picture, like the PDF
 export, never shows the editor's yellow AI-change highlight (`.ai-changed`): the model
 read it as document formatting and tried to remove it. See
-[agent-editors.md](agent-editors.md#render).
+[agent-editors.md](agent-editors.md#render). The render reports progress once the pages
+are chosen and after each page it draws, so a render that is slow but working keeps
+its call alive past the 30-second deadline ([agent-rpc.md](agent-rpc.md), Long calls;
+`Docs render reports each page it draws, which keeps a slow render alive`).
 
 A blank page is never reported as a plain success. Each page picture is checked for
 ink (any pixel that differs from the page's own colour). When the one page of a

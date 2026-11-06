@@ -40,6 +40,15 @@ case-insensitively, as SUMIF does); the range is then one column. It reads the f
 in batches, yields to the page between batches, and stops with an error after 20
 seconds rather than freezing the tab.
 
+A bulk write over a streamed workbook (a formula filled down 50,000 rows) loads the
+target in windows; each window gets the session's edits and recalculated values laid
+over the file's cells again. Those overlays go into the grid as one write per step (one
+sparse set-range-values for the window), never one per cell: Univer rebuilds the whole
+workbook's formula map on every write, so a cell-by-cell overlay of a 50,000-row window
+froze the tab for over ten minutes and failed the step; one write per window keeps the
+whole fill at about 20 seconds with the page responsive
+(`installs a window of journaled cells in one write, not one per cell`).
+
 ## Edits and undo
 
 - A run captures the selection and active sheet when the dock inspects.

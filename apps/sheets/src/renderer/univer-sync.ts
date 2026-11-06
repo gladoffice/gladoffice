@@ -3908,6 +3908,7 @@ function applyPinnedOverlay(
     row <= candidate.endRow &&
     column >= candidate.startColumn &&
     column <= candidate.endColumn
+  const cells = new SparseCells()
   for (const [key, cell] of pinned) {
     const [rowText, columnText] = key.split(':')
     const row = Number(rowText)
@@ -3915,17 +3916,53 @@ function applyPinnedOverlay(
     if (!covers(range, row, column) && !(previousRange && covers(previousRange, row, column))) {
       continue
     }
+    cells.set(
+      row,
+      column,
+      cell.f !== undefined
+        ? cachedFormulaCellData(cell.f, cell.v)
+        : typeof cell.v === 'string' && cell.v !== ''
+          ? { v: cell.v, t: CellValueType.STRING }
+          : { v: cell.v ?? null },
+    )
+  }
+  cells.write(worksheet)
+}
+
+/**
+ * Cells for one sparse write. Every set-range-values write makes Univer rebuild the
+ * whole workbook's formula map (FormulaDataModel.updateFormulaData), so an overlay
+ * written cell by cell cost (cells x workbook cells): a 50,000-row window of pinned
+ * formulas froze the tab for minutes. One write per step costs one rebuild.
+ */
+class SparseCells {
+  private readonly rows = new Map<number, Map<number, ICellData>>()
+  private top = Infinity
+  private bottom = -Infinity
+  private left = Infinity
+  private right = -Infinity
+
+  set(row: number, column: number, cell: ICellData): void {
+    let cells = this.rows.get(row)
+    if (!cells) this.rows.set(row, (cells = new Map()))
+    cells.set(column, cell)
+    this.top = Math.min(this.top, row)
+    this.bottom = Math.max(this.bottom, row)
+    this.left = Math.min(this.left, column)
+    this.right = Math.max(this.right, column)
+  }
+
+  /** One set-range-values write of the cells (absolute coordinates), then empty. */
+  write(worksheet: UniverWorksheet): void {
+    if (this.rows.size === 0) return
+    const matrix: Record<number, Record<number, ICellData>> = {}
+    for (const [row, cells] of this.rows) matrix[row] = Object.fromEntries(cells)
     worksheet
-      .getRange(row, column, 1, 1)
-      .setValues([
-        [
-          cell.f !== undefined
-            ? cachedFormulaCellData(cell.f, cell.v)
-            : typeof cell.v === 'string' && cell.v !== ''
-              ? { v: cell.v, t: CellValueType.STRING }
-              : { v: cell.v ?? null },
-        ],
-      ])
+      .getRange(this.top, this.left, this.bottom - this.top + 1, this.right - this.left + 1)
+      .setValues(matrix)
+    this.rows.clear()
+    this.top = this.left = Infinity
+    this.bottom = this.right = -Infinity
   }
 }
 
@@ -3957,8 +3994,15 @@ export function applyJournalOverlay(
     )
     worksheet.getRange(startRow, startColumn, rows, columns).setValues(matrix)
   }
+  // Each cell's steps keep their order (a style reset before its formula, a style
+  // after its value); steps of different cells are independent, so each step is one
+  // write for the whole window (SparseCells).
+  const resetsFirst = new SparseCells()
+  const contents = new SparseCells()
+  const resetsAfter = new SparseCells()
+  const styles = new SparseCells()
+  const cleared: { row: number; column: number }[] = []
   for (const entry of journalEntriesInRange(journal, sheetId, range)) {
-    const cellRange = worksheet.getRange(entry.row, entry.column, 1, 1)
     // The set-range-values mutation merges style patches, so re-applying the
     // delta over the just-installed original reproduces the edited look. A
     // formula takes its delta in the same write (after any reset): a
@@ -3966,28 +4010,34 @@ export function applyJournalOverlay(
     // drop the formula.
     const style = entry.style ? { s: fromNeutralStyle(entry.style) as IStyleData } : null
     const formula = entry.hasValue && entry.formula ? entry.formula : null
+    const { row, column } = entry
     if (formula !== null) {
-      if (entry.styleReset) cellRange.setValues([[{ s: null } as unknown as ICellData]])
-      cellRange.setValues([[{ f: formula, ...style }]])
+      if (entry.styleReset) resetsFirst.set(row, column, { s: null } as unknown as ICellData)
+      contents.set(row, column, { f: formula, ...style })
       continue
     }
     if (entry.hasValue) {
       // Replayed rich/multiline docs need the same cell-font base as the
       // load path; the cell's composed style is already installed here.
       const baseFont = (): IStyleData =>
-        fontTextStyleOf(worksheet.getSheet().getComposedCellStyle(entry.row, entry.column))
-      if (entry.value === null) cellRange.clearContent()
+        fontTextStyleOf(worksheet.getSheet().getComposedCellStyle(row, column))
+      if (entry.value === null) cleared.push({ row, column })
       else if (entry.rich && typeof entry.value === 'string') {
-        cellRange.setValues([[{ p: toRichTextDocument(entry.value, [...entry.rich], baseFont()) }]])
+        contents.set(row, column, {
+          p: toRichTextDocument(entry.value, [...entry.rich], baseFont()),
+        })
       } else if (typeof entry.value === 'string' && entry.value.includes('\n')) {
-        cellRange.setValues([[{ p: toRichTextDocument(entry.value, [], baseFont()) }]])
-      } else cellRange.setValues([[{ v: entry.value }]])
+        contents.set(row, column, { p: toRichTextDocument(entry.value, [], baseFont()) })
+      } else contents.set(row, column, { v: entry.value })
     }
-    if (entry.styleReset) {
-      cellRange.setValues([[{ s: null } as unknown as ICellData]])
-    }
-    if (style) cellRange.setValues([[style]])
+    if (entry.styleReset) resetsAfter.set(row, column, { s: null } as unknown as ICellData)
+    if (style) styles.set(row, column, style)
   }
+  resetsFirst.write(worksheet)
+  for (const { row, column } of cleared) worksheet.getRange(row, column, 1, 1).clearContent()
+  contents.write(worksheet)
+  resetsAfter.write(worksheet)
+  styles.write(worksheet)
 }
 
 /// Formulas that use defined names (or external refs) recalculate as #NAME?

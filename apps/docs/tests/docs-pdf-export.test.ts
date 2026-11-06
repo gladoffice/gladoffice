@@ -16,7 +16,7 @@ import type { DocsHost, ExportedFile } from '../src/web/host'
 import * as fontkitModule from '@pdf-lib/fontkit'
 import { exportFonts } from '../src/web/pdf-export/export-fonts'
 import { NO_EXPORT_FONTS, faceChooser, type ExportFace } from '../src/web/pdf-export/faces'
-import { copySheet, createHolder, sheetPoints } from '../src/web/pdf-export/sheets'
+import { copySheet, createHolder, facesLoaded, sheetPoints } from '../src/web/pdf-export/sheets'
 import { pictureFace } from '../src/web/pdf-export/picture-fonts'
 import { ommlToMathML } from '@gladoffice/docx-engine'
 import { serveOwnOrigin, weightClass } from '../../../packages/fonts/tests/helpers'
@@ -285,6 +285,49 @@ describe('Docs PDF pages', () => {
     // the picture block and the blocks within a line or two of the 2000-3000 window
     expect(kept.length).toBeLessThan(30)
     expect(kept[1]?.textContent).toBe('Block 38')
+  })
+})
+
+describe('Docs PDF copy fonts', () => {
+  /** A document whose font set never reports ready, as WebKit's editor frame does. */
+  const stuckDocument = (faces: Partial<FontFace>[]) =>
+    ({
+      fonts: Object.assign(faces, { ready: new Promise(() => {}), status: 'loading' }),
+    }) as unknown as Document
+
+  it('the PDF copy waits only for faces that are loading', async () => {
+    let finish!: () => void
+    const face: { status: FontFaceLoadStatus; loaded?: Promise<unknown> } = { status: 'loading' }
+    face.loaded = new Promise((resolve) => {
+      finish = () => {
+        face.status = 'loaded'
+        resolve(face)
+      }
+    })
+    let done = false
+    const wait = facesLoaded(stuckDocument([face as FontFace, { status: 'unloaded' }])).then(
+      () => (done = true),
+    )
+    await new Promise((resolve) => setTimeout(resolve, 20))
+    expect(done).toBe(false)
+    finish()
+    await wait
+    expect(done).toBe(true)
+    // nothing loading: no wait for the font set's ready
+    await facesLoaded(stuckDocument([{ status: 'loaded' }, { status: 'error' }]))
+  })
+
+  it('the PDF copy stops waiting for a face that never settles', async () => {
+    const stuck = { status: 'loading', loaded: new Promise(() => {}) } as unknown as FontFace
+    const started = Date.now()
+    await facesLoaded(stuckDocument([stuck]), 50)
+    expect(Date.now() - started).toBeLessThan(1000)
+    // a face that has loaded while its loaded promise stays pending, as in WebKit
+    const settled = { status: 'loading' as FontFaceLoadStatus, loaded: new Promise(() => {}) }
+    setTimeout(() => (settled.status = 'loaded'), 20)
+    const again = Date.now()
+    await facesLoaded(stuckDocument([settled as unknown as FontFace]), 5000)
+    expect(Date.now() - again).toBeLessThan(1000)
   })
 })
 
