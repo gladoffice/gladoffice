@@ -19,6 +19,7 @@ export {
 } from './catalog'
 export { CJK_STYLE_LABELS, cjkStyleOf, type CjkStyle } from './cjkStyles'
 export { HOSTED, MATH_FAMILY, type HostedFace, type HostedFaces, type HostedFamily } from './hosted'
+export { MATH_STACK, mathPictureCss, useMathFont } from './math'
 export {
   declareFontFaces,
   ensureFont,

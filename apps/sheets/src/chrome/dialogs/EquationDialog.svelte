@@ -5,6 +5,7 @@
      to a transparent PNG for the picture pipeline. -->
 <script lang="ts" module>
   import { latexToOmml, ommlToMathML } from '@gladoffice/docx-engine/math'
+  import { MATH_STACK, mathPictureCss, useMathFont } from '@gladoffice/fonts'
 
   const PRESETS = [
     'A = \\pi r^2',
@@ -14,7 +15,8 @@
     'e^x = 1 + \\frac{x}{1!} + \\frac{x^2}{2!} + \\frac{x^3}{3!} + \\cdots',
     'f(x) = a_0 + \\sum_{n=1}^{\\infty} \\left( a_n \\cos \\frac{n\\pi x}{L} + b_n \\sin \\frac{n\\pi x}{L} \\right)',
   ]
-  const MATH_FONT = "'STIX Two Math', 'Cambria Math', 'Latin Modern Math', serif"
+  /// As Docs draws equations; the hosted math font where the device has no Cambria Math.
+  const MATH_FONT = MATH_STACK
   const FONT_PX = 30
   /// Rasterise at 2x and anchor at the measured CSS size: sharp on dense displays.
   const RASTER_SCALE = 2
@@ -26,7 +28,10 @@
     try {
       const omml = latexToOmml(latex)
       const mathml = ommlToMathML(`<m:oMath>${omml}</m:oMath>`)
-      return mathml ? { mathml } : { error: latex }
+      // the browser's own `math { font-family: math }` would skip MATH_FONT
+      return mathml
+        ? { mathml: mathml.replace(/<math(?=[\s>])/g, '<math style="font-family:inherit"') }
+        : { error: latex }
     } catch (error) {
       return { error: error instanceof Error ? error.message : String(error) }
     }
@@ -34,7 +39,9 @@
 
   /// MathML paints inside <foreignObject> even in SVG-in-<img> mode. The subtree is
   /// XML-parsed, so <math> needs an explicit namespace or it renders as unknown.
-  function rasterizeMathml(mathml: string, width: number, height: number): Promise<string> {
+  async function rasterizeMathml(mathml: string, width: number, height: number): Promise<string> {
+    // the data: SVG sees no web font: it carries the math face the preview drew in
+    const fontCss = await mathPictureCss()
     const namespaced = mathml.replace(
       /<math(?=[\s>])/g,
       '<math xmlns="http://www.w3.org/1998/Math/MathML"',
@@ -46,6 +53,7 @@
     const svg =
       `<svg xmlns="http://www.w3.org/2000/svg" width="${width * RASTER_SCALE}" ` +
       `height="${height * RASTER_SCALE}" viewBox="0 0 ${width} ${height}">` +
+      (fontCss ? `<style>${fontCss}</style>` : '') +
       `<foreignObject width="${width}" height="${height}">` +
       `<div xmlns="http://www.w3.org/1999/xhtml" style="${style}">${namespaced}</div>` +
       `</foreignObject></svg>`
@@ -80,14 +88,16 @@
   let busy = $state(false)
   let previewNode: HTMLSpanElement | undefined = $state()
   const preview = $derived(mathmlOf(latex))
+  void useMathFont()
 
-  function insert(): void {
+  async function insert(): Promise<void> {
     if (busy || !preview || !('mathml' in preview) || !previewNode) return
+    busy = true
     // The preview uses the raster's exact style, so its box is the raster's box.
+    await document.fonts?.ready
     const rect = previewNode.getBoundingClientRect()
     const width = Math.ceil(rect.width) + PADDING_PX * 2
     const height = Math.ceil(rect.height) + PADDING_PX * 2
-    busy = true
     rasterizeMathml(preview.mathml, width, height)
       .then((dataUrl) => {
         chrome.actions.insertEquation(dataUrl, width, height)
