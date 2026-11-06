@@ -4,6 +4,8 @@
 // to an origin that is not ours fails the test.
 import { expect, test, type Page } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
+import { LANGS } from '../../packages/i18n/src/index'
+import { allowClipboard, clipboardTestOptions } from '../web/helpers'
 import { parseGladOfficeFile } from '../../packages/artboard/src/export/gladoffice-file'
 import { resolveStyle } from '../../packages/stylepick/src/engine/resolve'
 import zhStyles from '../../apps/styles-site/src/i18n/zh'
@@ -23,6 +25,9 @@ async function guard(page: Page): Promise<string[]> {
   })
   return foreign
 }
+
+// Firefox reads the clipboard through its testing preference, not a permission
+test.use(clipboardTestOptions)
 
 test('search finds a style and opens its page', async ({ page }) => {
   const foreign = await guard(page)
@@ -202,6 +207,8 @@ test.describe('narrow site pages', () => {
 })
 
 test('long words never widen a page, in any language, from 390 to 1440 px', async ({ page }) => {
+  // 21 page loads at six widths: WebKit takes about 2 min on a busy machine
+  test.setTimeout(240_000)
   await guard(page)
   // gaussian-splat's narrow facts column (the screen composition) and prof-law's long
   // German labels overflowed once
@@ -1172,9 +1179,10 @@ test('a style page notes that its defaults and its templates can be changed', as
 test('a style page shows its prompt, copies it, and links similar styles', async ({
   page,
   context,
+  browserName,
 }) => {
   await guard(page)
-  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  await allowClipboard(context)
   await page.goto('/styles/woodcut')
   const text = page.locator('.prompt-text')
   await expect(text).toHaveValue(/## Palette/)
@@ -1184,8 +1192,9 @@ test('a style page shows its prompt, copies it, and links similar styles', async
   await expect(button).toHaveCSS('cursor', 'pointer')
   await button.click()
   await expect(page.locator('[data-prompt-copy]')).toHaveText('Copied')
-  const copied = await page.evaluate(() => navigator.clipboard.readText())
-  expect(copied).toBe(await text.inputValue())
+  // Playwright's WebKit never lets a page read the clipboard back
+  if (browserName !== 'webkit')
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(await text.inputValue())
   // in French, the French prompt
   await page.goto('/styles/fr/woodcut')
   await expect(page.locator('.prompt-text')).toHaveValue(/## Palette/)
@@ -1209,9 +1218,10 @@ test('a style page shows its prompt, copies it, and links similar styles', async
 test('the prompt can be edited, restored, and shown in another language or for a kind', async ({
   page,
   context,
+  browserName,
 }) => {
   const foreign = await guard(page)
-  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  await allowClipboard(context)
   await page.goto('/styles/rubberhose')
   const section = page.locator('section.prompt')
   await section.scrollIntoViewIfNeeded()
@@ -1226,13 +1236,15 @@ test('the prompt can be edited, restored, and shown in another language or for a
   await expect(restore).toBeVisible()
   await expect(restore).toHaveCSS('cursor', 'pointer')
   await section.getByRole('button', { name: 'Copy prompt' }).click()
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
-    `${original}\nMy own line.`,
-  )
+  if (browserName !== 'webkit')
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+      `${original}\nMy own line.`,
+    )
   await restore.click()
   await expect(text).toHaveValue(original)
   await expect(restore).toBeHidden()
-  // another language: the six prompt languages, each in its own name
+  // another language: all 21 interface languages in menu order (docs/spec/styles-site.md,
+  // `the prompt language select lists all 21 languages and shares data buckets`)
   const language = section.getByRole('combobox', { name: 'Language of the prompt' })
   await expect(language).toHaveValue('en')
   await expect(language).toHaveCSS('cursor', 'pointer')
@@ -1240,30 +1252,31 @@ test('the prompt can be edited, restored, and shown in another language or for a
     await language
       .locator('option')
       .evaluateAll((list) => list.map((o) => (o as HTMLOptionElement).value)),
-  ).toEqual(['en', 'fr', 'zh', 'es', 'ja', 'ko'])
+  ).toEqual([...LANGS])
   await language.selectOption('ja')
   await expect(text).toHaveValue(/## /)
   await expect(text).not.toHaveValue(original)
   await expect(text).toHaveValue(/[ぁ-んァ-ン一-龯]/)
-  // made for a kind: that kind's opening line and page plan
+  // made for a kind: that kind's opening line and page plan (docs/spec/stylepick.md, the
+  // `user` prompt: "Design a website in the … style.")
   const kind = section.getByRole('combobox', { name: 'Made for' })
   await expect(kind).toHaveValue('any')
   await language.selectOption('en')
   await expect(text).toHaveValue(original)
   await kind.selectOption('site')
-  await expect(text).toHaveValue(/Make a website template in the .+ style\./)
+  await expect(text).toHaveValue(/Design a website in the .+ style\./)
   await expect(text).toHaveValue(/The hero as /)
   await kind.selectOption('deck')
   await expect(text).toHaveValue(/Plan the slides/)
   await kind.selectOption('any')
   await expect(text).toHaveValue(original)
-  // a page language without prompt strings keeps the "answer in" line for English
+  // every page language has its own prompt (docs/spec/styles-site.md, `every page language
+  // gets its own prompt frame with the data language`)
   await page.goto('/styles/de/rubberhose')
   await page.locator('section.prompt').scrollIntoViewIfNeeded()
-  await expect(page.locator('.prompt-lang')).toHaveValue('en')
+  await expect(page.locator('.prompt-lang')).toHaveValue('de')
   await page.locator('.prompt-kind').selectOption('poster')
-  await expect(page.locator('.prompt-text')).toHaveValue(/Answer in the user's language\.\n$/)
-  await expect(page.locator('.prompt-text')).toHaveValue(/Make a poster template/)
+  await expect(page.locator('.prompt-text')).toHaveValue(/Gestalten Sie ein Plakat im Stil /)
   expect(foreign).toEqual([])
 })
 
@@ -1463,10 +1476,11 @@ test("the top bar is the main site's: language menu, theme switch, About in plac
   ])
   await expect(nav.locator('[aria-current="page"]')).toHaveAttribute('href', '/styles/zh/')
   await expect(nav.locator('a').first()).toHaveAttribute('href', '/zh/about')
-  // the language menu lists the style site's ten languages, each the same page
+  // the language menu lists the style site's 21 languages, each the same page
+  // (docs/spec/styles-site.md, `the site supports all 21 interface languages in menu order`)
   await bar.locator('#language-button').hover()
   const languages = bar.locator('#language-list a')
-  await expect(languages).toHaveCount(10)
+  await expect(languages).toHaveCount(LANGS.length)
   await expect(languages.filter({ hasText: 'Italiano' })).toHaveAttribute(
     'href',
     '/styles/it/woodcut',
@@ -1511,11 +1525,13 @@ test('on a wide screen the filters sit in a sidebar beside the results', async (
       .evaluate((el) => getComputedStyle(el).gridTemplateColumns.split(' ').length)
     expect(columns).toBeGreaterThanOrEqual(width === 1440 ? 4 : 6)
     expect(width - (results.x + results.width)).toBeLessThan(80)
-    // it stays in view while the results scroll
-    await page.mouse.wheel(0, 2500)
-    await expect
-      .poll(async () => (await page.locator('.browse-side').boundingBox())!.y)
-      .toBeLessThan(40)
+    // it stays where it starts, under the top bar, while the results scroll (sticky where
+    // it starts; docs/spec/styles-site.md, `the sticky sidebar and day card show their
+    // last item when scrolled to their end`)
+    await page.evaluate(() => window.scrollTo(0, 600))
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(600)
+    expect((await page.locator('.browse-side').boundingBox())!.y).toBeCloseTo(side.y, 0)
+    await page.evaluate(() => window.scrollTo(0, 0))
   }
 })
 
@@ -1555,15 +1571,11 @@ test('the top bar names the style site and holds its search, folding to an icon 
     const field = bar.getByRole('combobox', { name: 'Search styles' })
     const folded = (await field.boundingBox())!
     expect(folded.width, `${width}`).toBeLessThanOrEqual(40)
-    for (const control of [
-      '#language-button',
-      '#github-link',
-      '.site-navigation-button',
-      '.toc-button',
-    ])
+    for (const control of ['#language-button', '.site-navigation-button', '.toc-button'])
       await expect(bar.locator(control), control).toBeVisible()
-    // About and the theme switch are in the site links' menu on a phone
-    for (const control of ['#theme-button', '#about-button'])
+    // About, the theme switch and GitHub are in the site links' menu on a phone
+    // (docs/spec/shell.md, Header: GitHub leaves the bar below 640 px)
+    for (const control of ['#theme-button', '#about-button', '#github-link'])
       await expect(bar.locator(control), control).toBeHidden()
     const overflow = await page.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
@@ -1614,8 +1626,10 @@ test("the brand link goes to the style site's home in the page language", async 
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     )
     expect(overflow, `${width} ${path}`).toBeLessThanOrEqual(0)
-    // the GitHub link never folds away
-    await expect(page.locator('#github-link'), `${width}`).toBeVisible()
+    // the GitHub link is in the bar from 640 px, in the site links' menu below
+    // (docs/spec/shell.md, Header)
+    if (width >= 640) await expect(page.locator('#github-link'), `${width}`).toBeVisible()
+    else await expect(page.locator('#github-link'), `${width}`).toBeHidden()
   }
   expect(foreign).toEqual([])
 })

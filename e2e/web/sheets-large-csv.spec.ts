@@ -18,9 +18,19 @@ test.beforeEach(async ({ page }) => {
 test.use({ trace: 'off' })
 
 // editors.md, Large CSVs: 1,048,576 rows produce a 190 MiB worksheet part.
-test('a 40 MB CSV edits saves and reopens within its time budget', async ({ page }, testInfo) => {
-  test.setTimeout(240_000)
-  const TIME_BUDGET_MS = 25_000
+test('a 40 MB CSV edits saves and reopens within its time budget', async ({
+  page,
+  browserName,
+}, testInfo) => {
+  // Firefox gets 3x every budget (owner decision, 2026-11-06): Playwright's Firefox runs
+  // pages under its debugger, so WebAssembly runs without the optimizing compiler and the
+  // engine's open_csv takes 15.3 s there against 3.2 s in the same Firefox without
+  // Playwright (../tmp/perf-alpha/). The app is not slow in Firefox; the harness is.
+  const scale = browserName === 'firefox' ? 3 : 1
+  test.setTimeout(240_000 * scale)
+  const TIME_BUDGET_MS = 25_000 * scale
+  // the other reads, the first after reopening among them (the config's expect timeout)
+  const READ_MS = 30_000 * scale
   const rows = 1_048_576
   const countries = ['AU","AUS","Australia', 'CN","CHN","China', 'FR","FRA","France']
   const lines: string[] = []
@@ -32,7 +42,7 @@ test('a 40 MB CSV edits saves and reopens within its time budget', async ({ page
   const started = Date.now()
   const frame = await openSheet(page, path)
   await expect.poll(() => cell(frame, 'A1'), { timeout: TIME_BUDGET_MS }).toBe(16777216)
-  await expect.poll(() => rowCount(frame)).toBeGreaterThanOrEqual(rows)
+  await expect.poll(() => rowCount(frame), { timeout: READ_MS }).toBeGreaterThanOrEqual(rows)
   const elapsed = Date.now() - started
   testInfo.annotations.push({ type: 'open time', description: `${elapsed} ms` })
   console.info(`a 47 MB CSV opened in ${elapsed} ms`)
@@ -44,16 +54,16 @@ test('a 40 MB CSV edits saves and reopens within its time budget', async ({ page
   await frame.locator('#univer-container [contenteditable="true"]').first().focus()
   await page.keyboard.type('large sheet edit')
   await page.keyboard.press('Enter')
-  await expect.poll(() => cell(frame, 'A1')).toBe('large sheet edit')
+  await expect.poll(() => cell(frame, 'A1'), { timeout: READ_MS }).toBe('large sheet edit')
   const saved = await saveDownload(page, testInfo, 'ip-to-country.xlsx', 'xlsx')
   const zip = await JSZip.loadAsync(saved.bytes)
   const sst = await zip.file('xl/sharedStrings.xml')!.async('string')
   expect(sst).toContain('Australia')
   await closeActive(page)
   const reopened = await openSheet(page, saved.path)
-  await expect.poll(() => cell(reopened, 'A1')).toBe('large sheet edit')
-  await expect.poll(() => cell(reopened, 'B1')).toBe(16777471)
+  await expect.poll(() => cell(reopened, 'A1'), { timeout: READ_MS }).toBe('large sheet edit')
+  await expect.poll(() => cell(reopened, 'B1'), { timeout: READ_MS }).toBe(16777471)
   const totalMs = Date.now() - started
   console.info(`large CSV edit/save/reopen: ${totalMs} ms`)
-  expect(totalMs).toBeLessThan(90_000)
+  expect(totalMs).toBeLessThan(90_000 * scale)
 })

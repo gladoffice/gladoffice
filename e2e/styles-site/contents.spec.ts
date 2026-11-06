@@ -116,7 +116,8 @@ test("About and the theme switch are in the site links' menu on a phone and in t
   await page.goto('/styles/gouache-flat')
   await expect(bar.locator('#about-button')).toBeVisible()
   await expect(bar.locator('#theme-button')).toBeVisible()
-  await expect(bar.locator('.site-nav-tool')).toHaveCount(2)
+  // About, the theme switch and, below 640 px, GitHub (docs/spec/shell.md, Header)
+  await expect(bar.locator('.site-nav-tool')).toHaveCount(3)
   for (const tool of await bar.locator('.site-nav-tool').all()) await expect(tool).toBeHidden()
 
   await page.setViewportSize({ width: 390, height: 844 })
@@ -147,8 +148,11 @@ test("About and the theme switch are in the site links' menu on a phone and in t
   await expect(page.locator('#about-dialog')).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(page.locator('#about-dialog')).toBeHidden()
-  // the menu's arrow keys reach them
+  // the menu's arrow keys reach them; GitHub is the last item below 640 px
+  // (docs/spec/shell.md, Header)
   await bar.locator('.site-navigation-button').focus()
   await page.keyboard.press('End')
+  await expect(bar.locator('.site-nav [data-github]')).toBeFocused()
+  await page.keyboard.press('ArrowUp')
   await expect(theme).toBeFocused()
 })

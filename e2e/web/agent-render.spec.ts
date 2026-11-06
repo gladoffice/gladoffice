@@ -72,14 +72,18 @@ async function render(page: Page, requests: string[]) {
     { timeout: 60_000 },
   )
   expect(requests[0]).toContain('"name":"render"')
-  const messages = (JSON.parse(requests.at(-1)!) as { messages: { content: unknown }[] }).messages
-  const blocks = messages.at(-1)!.content as {
-    type: string
-    tool_use_id?: string
-    is_error?: boolean
-    content: unknown
-  }[]
-  const result = blocks.find((block) => block.tool_use_id === 'toolu_render')!
+  // the request right after the render call; a run that changed the document sends one
+  // more, its Review before finishing round (docs/spec/ai.md, Style and self-review)
+  type Block = { type: string; tool_use_id?: string; is_error?: boolean; content: unknown }
+  const resultOf = (body: string) => {
+    const messages = (JSON.parse(body) as { messages: { content: unknown }[] }).messages
+    const blocks = messages.at(-1)!.content
+    return Array.isArray(blocks)
+      ? (blocks as Block[]).find((block) => block.tool_use_id === 'toolu_render')
+      : undefined
+  }
+  const result = requests.map(resultOf).find(Boolean)!
+  expect(result, 'no request carried the render result').toBeDefined()
   expect(result.is_error, JSON.stringify(result.content).slice(0, 300)).toBe(false)
   const content = result.content as {
     type: string

@@ -192,9 +192,9 @@ it('a document naming GladOffice fonts loads them on open and leaves them out of
   expect(ensured).toContain('Lato')
   expect(ensured).not.toContain('Montserrat')
   // the calibrated Montserrat is still substituted; the GladOffice Lato is not missing
-  // absent run defaults add Aptos and DengXian; the notice lists only the first three
+  // the fixture's run defaults are Garamond, so no Aptos or DengXian joins the list
   expect(setStatus).toHaveBeenLastCalledWith(
-    translate('en', 'appFontsMissing', { names: 'Garamond, Montserrat, Aptos…' }),
+    translate('en', 'appFontsMissing', { names: 'Garamond, Montserrat' }),
   )
   const status = setStatus.mock.calls.at(-1)![0] as string
   expect(status).not.toContain('Lato')

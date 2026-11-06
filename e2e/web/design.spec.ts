@@ -101,13 +101,15 @@ test('fonts load only from our origin', async ({ page }) => {
   // the template, picture and font sites are ours too (docs/spec/architecture.md,
   // Templates, Pictures site and Fonts site)
   const templateSite = process.env.GLADOFFICE_TEST_TEMPLATES_URL
-  const pictureSite = process.env.GLADOFFICE_TEST_IMAGES_URL
+  // one or more picture sites, comma-separated (AGENTS.md, picture-site mode)
+  const pictureSites = process.env.GLADOFFICE_TEST_IMAGES_URL?.split(',').filter(Boolean) ?? []
   const fontSite = process.env.GLADOFFICE_TEST_FONTS_URL
   const foreign: string[] = []
   page.on('request', (request) => {
     const url = request.url()
     if (templateSite && url.startsWith(templateSite) && request.resourceType() !== 'font') return
-    if (pictureSite && url.startsWith(pictureSite) && request.resourceType() !== 'font') return
+    if (pictureSites.some((site) => url.startsWith(site)) && request.resourceType() !== 'font')
+      return
     if (fontSite && url.startsWith(fontSite)) return
     if (!url.startsWith(new URL(page.url()).origin) && /^https?:/.test(url)) foreign.push(url)
   })

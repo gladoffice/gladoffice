@@ -273,6 +273,12 @@ it('a design with content is asked whether to keep it', async () => {
 
 it('applying a template to one page of a design is one undo step', async () => {
   const doc = designWithContent(2)
+  // 300 characters or more with no slot get a page of their own; less stays in the notes
+  // (docs/spec/template-semantics.md, Nothing is lost)
+  const long = `Bring a friend. ${'Tickets at the door. '.repeat(15)}`.trim()
+  const third = doc.pages[0]!.elements[2]!
+  if (third.type === 'text') third.text = long
+  editor.loadDoc(doc)
   const before = editor.doc
   editor.setPageIndex(0)
   const applying = chooseAndApply(posterTemplate())
@@ -285,7 +291,7 @@ it('applying a template to one page of a design is one undo step', async () => {
   expect(editor.doc.pages[0]!.id).toBe(doc.pages[0]!.id)
   expect(editor.doc.pages[0]!.background).toBe('#fdf6e3')
   expect(texts(0)).toEqual(['Jazz night', 'Doors at seven'])
-  expect(texts(1)).toEqual(['Bring a friend'])
+  expect(texts(1)).toEqual([long])
   expect(editor.doc.pages[2]).toBe(before.pages[1])
   expect(overlays.toast?.message).toBe(
     'Template applied. Text with no place in it is on new pages: 1.',

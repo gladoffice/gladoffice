@@ -355,7 +355,9 @@ body:not(.home) > .shell-bar {
   --brand-wordmark: var(--s-text);
   --color-border-brand: var(--s-text);
   --surface: var(--s-ground);
-  border-bottom: 2px solid var(--s-primary);
+  /* a 2 px rule laid out as the plain bar's 1 px border, so no control moves */
+  border-bottom-color: var(--s-primary);
+  box-shadow: inset 0 -1px 0 var(--s-primary);
 }
 .style-page .shell-bar :is(.icon-button, .brand):active,
 :root[data-today] .shell-bar :is(.icon-button, .brand):active {
