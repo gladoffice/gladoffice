@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 // Chinese numerals for [DBNum1]/[DBNum2] General formats (docs/spec/editors.md, Chinese
 // numerals). numfmt parses the token and ignores it, so the formatted text keeps Arabic
-// digits; Excel reads a General number out: 12345 under [DBNum2][$-804]General is
-// 壹万贰仟叁佰肆拾伍.
+// digits; Excel reads a General number out in the financial numerals (12345 under
+// [DBNum2][$-804]General: one ten-thousand, two thousand, three hundred, four ten, five).
 
 interface Numerals {
   readonly digits: string
-  /** 十百千 */
+  /** ten, hundred, thousand */
   readonly units: readonly [string, string, string]
-  /** 万, 亿 */
+  /** ten thousand, hundred million */
   readonly groups: readonly [string, string]
 }
 
@@ -51,7 +51,7 @@ function numeralsFor(pattern: string): Numerals | null {
   return table ? table[kind === '1' ? 1 : 2] : null
 }
 
-/** An integer's digits read out: units within each four digits, 万/亿 between them. */
+/** An integer's digits read out: units within each four digits, the ten-thousand and hundred-million units between them. */
 function readInteger(digits: string, numerals: Numerals): string {
   const trimmed = digits.replace(/^0+(?=\d)/, '')
   if (trimmed === '0') return numerals.digits[0]!
@@ -71,7 +71,7 @@ function readInteger(digits: string, numerals: Numerals): string {
     }
     if (place % 4 === 0 && place > 0) {
       if (groupHasDigit) {
-        // General shows at most 11 digits, so 万 and 亿 are all it needs
+        // General shows at most 11 digits, so ten thousand and hundred million are all it needs
         out += numerals.groups[place === 8 ? 1 : 0]
       }
       groupHasDigit = false

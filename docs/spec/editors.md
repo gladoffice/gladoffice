@@ -448,10 +448,11 @@ parts along`, `whole-part reads above the engine's allocation limit are refused`
 - **Chinese numerals (2026-11-06, checked against Excel 2024's PDF of
   `fixtures/sheets/27`):** a number under a `General` format with `[DBNum1]` or
   `[DBNum2]` shows as Excel reads it out in Chinese: 12345 under
-  `[DBNum2][$-804]General` is 壹万贰仟叁佰肆拾伍, under `[DBNum1]` 一万二千三百四十五
-  (units 十百千 and 万/亿 for each four digits, one zero for a run of zeros, `-` and the
+  `[DBNum2][$-804]General` reads in the financial numerals (U+58F9 U+4E07 U+8D30 ...),
+  under `[DBNum1]` in the plain ones (units ten, hundred, thousand within each four
+  digits, ten thousand and hundred million between them, one zero for a run of zeros, `-` and the
   decimal point kept, decimals digit by digit). `[$-404]`, `[$-C04]` and `[$-1404]` give
-  the Traditional forms (貳, 參, 萬, 億); a Japanese or Korean locale tag, `[DBNum3]`,
+  the Traditional forms; a Japanese or Korean locale tag, `[DBNum3]`,
   digit placeholders (`0`, `#`) and dates keep Arabic digits. Display only: the
   formula bar, copies and the file keep the number. Acceptance (unit,
   `apps/sheets/tests/numfmt-dbnum.test.ts`):
