@@ -561,13 +561,19 @@ test('the Style row shows its names together with Made with', async ({ page }) =
       : null,
   )
   expect(await seen.jsonValue()).toBe('together')
-  const shown = Date.now()
+  const shown = await page.evaluate(() => performance.now())
   const styles = preview.locator('[data-styles]')
   await expect(styles).toContainText('Style')
-  // its names, links to the gallery, follow at once (never an id)
+  // its names, links to the gallery, follow at once (never an id); timed in the page, so
+  // a slow browser's round trips do not count
+  const linked = await page.waitForFunction(
+    () => document.querySelector('[data-styles] a') && performance.now(),
+    undefined,
+    { timeout: 5_000 },
+  )
+  expect((await linked.jsonValue()) as number).toBeLessThan(shown + 1_000)
   const first = styles.getByRole('link').first()
-  await expect(first).toBeVisible({ timeout: 5_000 })
-  expect(Date.now() - shown).toBeLessThan(1_000)
+  await expect(first).toBeVisible()
   expect(await first.getAttribute('href')).toMatch(/^#\/templates\?style=[a-z0-9-]+$/)
   expect((await styles.innerText()).replace('Style', '')).not.toMatch(/\b[a-z0-9]+(-[a-z0-9]+)+\b/)
   expect(picker).toEqual(['style-names-en.json'])
