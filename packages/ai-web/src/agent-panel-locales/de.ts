@@ -102,6 +102,10 @@ export default {
   confirmDeleteCells: 'Zellen löschen oder leeren: {count}',
   confirmOverwriteCells: 'Zellen mit Inhalt überschreiben: {count}',
   confirmDeleteContent: 'Einen großen Teil des Dokuments löschen oder ersetzen (Elemente: {count})',
+  confirmDeleteParagraphs: 'Delete or replace paragraphs: {count}',
+  confirmDeleteLines: 'Delete or replace lines: {count}',
+  confirmDeleteBars: 'Delete or empty bars: {count}',
+  confirmDeleteElements: 'Delete elements: {count}',
   confirmReplaceDocument: 'Den gesamten Inhalt des Dokuments ersetzen',
   confirmRedact:
     'Inhalt schwärzen. Geschwärzter Text lässt sich aus der gespeicherten Datei nicht wiederherstellen.',

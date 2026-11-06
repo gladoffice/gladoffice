@@ -61,10 +61,13 @@ export type DestructiveKind =
   | 'overwrite-file'
   /** The dock's run reads or edits another tab (`name`: its title); asked once per tab and run. */
   | 'use-other-tab'
+/** What a `delete-content` count counts, so the dock names it. */
+export type DestructiveUnit = 'paragraphs' | 'lines' | 'bars' | 'elements'
 export interface DestructiveNotice {
   kind: DestructiveKind
   count?: number
   name?: string
+  unit?: DestructiveUnit
 }
 /** An editor catalog entry: the tool and whether it only reads. */
 export interface AgentToolCapability {

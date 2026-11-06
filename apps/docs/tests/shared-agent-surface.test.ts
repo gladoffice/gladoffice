@@ -125,14 +125,14 @@ describe('Docs shared agent surface', () => {
     const blockIndexes = Array.from({ length: 12 }, (_, index) => index)
     expect(
       await assess('apply_ops', { ops: [{ op: 'deleteBlocks', target: { blockIndexes } }] }),
-    ).toEqual({ kind: 'delete-content', count: 12 })
+    ).toEqual({ kind: 'delete-content', count: 12, unit: 'paragraphs' })
     expect(
       await assess('replace_blocks', {
         startBlockIndex: 0,
         endBlockIndex: 11,
         html: '<p><br></p>',
       }),
-    ).toEqual({ kind: 'delete-content', count: 12 })
+    ).toEqual({ kind: 'delete-content', count: 12, unit: 'paragraphs' })
     expect(await assess('write_document', { plan: 'A new report', replaceDocument: true })).toEqual(
       { kind: 'replace-document' },
     )

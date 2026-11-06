@@ -5,6 +5,7 @@ import type {
   AgentTrackPort,
   AgentTrackState,
   DestructiveKind,
+  DestructiveUnit,
 } from '@gladoffice/platform'
 import type {
   AgentDisplayEntry,
@@ -152,6 +153,13 @@ export const CONFIRM_KEYS: Record<DestructiveKind, AgentPanelKey> = {
   'close-discard': 'confirmCloseDiscard',
   'overwrite-file': 'confirmOverwriteFile',
   'use-other-tab': 'confirmUseOtherTab',
+}
+/** The wording of a `delete-content` notice that says what it counts. */
+export const CONFIRM_UNIT_KEYS: Record<DestructiveUnit, AgentPanelKey> = {
+  paragraphs: 'confirmDeleteParagraphs',
+  lines: 'confirmDeleteLines',
+  bars: 'confirmDeleteBars',
+  elements: 'confirmDeleteElements',
 }
 /** The wording when the notice names what it acts on (PDF pages, redacted phrases). */
 export const CONFIRM_NAMED_KEYS: Partial<Record<DestructiveKind, AgentPanelKey>> = {

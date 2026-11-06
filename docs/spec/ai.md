@@ -276,6 +276,10 @@ them`); the
     `discard` on a tab with unsaved changes (`close-discard`) and `document_save` of a
     tab that has a file (`overwrite-file`). Smaller edits run at once: every AI run is
     undone with Undo run.
+  - A `delete-content` notice says what it counts (`unit`: Docs `paragraphs`, Code &
+    Text `lines`, Music `bars`, Slides and Design `elements`), and the dock names it:
+    "Delete or replace paragraphs: 12", "Delete elements: 11" (`a large deletion names what
+it counts`; "items: 11" read as nothing in particular, 2026-11-05).
   - A call the tool refuses anyway is not asked about: the predicate answers null and
     the tool returns its own error (Docs `replace_blocks` whose range is past the end or
     whose html parses into no blocks: `does not ask about a replace_blocks call the tool

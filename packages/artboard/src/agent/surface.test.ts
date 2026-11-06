@@ -358,7 +358,7 @@ describe('artboard agent surface', () => {
     const next = await begin('later')
     expect(
       value(await agent.assess!({ runId: 'later', call: { id: 'b', name: 'design_apply', input: { ops: removeOwn } } })),
-    ).toEqual({ kind: 'delete-content', count: 12 })
+    ).toEqual({ kind: 'delete-content', count: 12, unit: 'elements' })
     await next.end()
   })
 

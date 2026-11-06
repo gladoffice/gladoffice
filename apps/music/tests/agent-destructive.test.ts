@@ -39,15 +39,17 @@ describe('music destructive predicate', () => {
     expect(deletedBars(doc, { ops: deleteAll })).toEqual({
       kind: 'delete-content',
       count: size - 1,
+      unit: 'bars',
     })
     expect(
       deletedBars(doc, { ops: [{ op: 'clear_bars', section: 'a', bar: 1, toBar: 8 }] }),
-    ).toEqual({ kind: 'delete-content', count: 8 })
+    ).toEqual({ kind: 'delete-content', count: 8, unit: 'bars' })
     const two = applyMusicOps(doc, [{ op: 'add_section', name: 'B', id: 'b', bars: 1 }])
     if ('failure' in two) throw new Error(JSON.stringify(two.failure))
     expect(deletedBars(two.doc, { ops: [{ op: 'delete_section', section: 'a' }] })).toEqual({
       kind: 'delete-content',
       count: size,
+      unit: 'bars',
     })
     // a bar or two of a long score runs at once
     expect(deletedBars(doc, { ops: [{ op: 'delete_bar', section: 'a', bar: 2 }] })).toBeNull()
@@ -76,7 +78,7 @@ describe('music destructive predicate', () => {
     // clearing the melody of all 8 bars still asks
     expect(
       deletedBars(doc, { ops: [{ op: 'clear_bars', section: 'a', bar: 1, toBar: 8 }] }),
-    ).toEqual({ kind: 'delete-content', count: 8 })
+    ).toEqual({ kind: 'delete-content', count: 8, unit: 'bars' })
   })
 
   it('music does not ask about a batch the score refuses anyway', () => {

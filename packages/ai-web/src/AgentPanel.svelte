@@ -9,6 +9,7 @@
     agentStepLabel,
     CONFIRM_KEYS,
     CONFIRM_NAMED_KEYS,
+    CONFIRM_UNIT_KEYS,
     type AgentPanelProps,
     type AgentPanelSnapshot,
   } from './agent-panel'
@@ -167,8 +168,12 @@
     const request = snapshot.session.confirm
     if (!request) return ''
     if (!request.notice) return t('confirmUnchecked')
-    const { kind, count, name } = request.notice
-    const key = (name && CONFIRM_NAMED_KEYS[kind]) || CONFIRM_KEYS[kind] || 'confirmTitle'
+    const { kind, count, name, unit } = request.notice
+    const key =
+      (name && CONFIRM_NAMED_KEYS[kind]) ||
+      (kind === 'delete-content' && unit && CONFIRM_UNIT_KEYS[unit]) ||
+      CONFIRM_KEYS[kind] ||
+      'confirmTitle'
     return t(key, {
       count: number(count ?? 0),
       name: stripBidiControls(name ?? ''),

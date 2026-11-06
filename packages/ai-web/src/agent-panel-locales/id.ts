@@ -99,6 +99,10 @@ export default {
   confirmDeleteCells: 'Hapus atau kosongkan sel: {count}',
   confirmOverwriteCells: 'Timpa sel yang berisi: {count}',
   confirmDeleteContent: 'Hapus atau ganti sebagian besar dokumen (item: {count})',
+  confirmDeleteParagraphs: 'Delete or replace paragraphs: {count}',
+  confirmDeleteLines: 'Delete or replace lines: {count}',
+  confirmDeleteBars: 'Delete or empty bars: {count}',
+  confirmDeleteElements: 'Delete elements: {count}',
   confirmReplaceDocument: 'Ganti seluruh isi dokumen',
   confirmRedact:
     'Sensor konten. Teks yang disensor tidak dapat dipulihkan dari file yang disimpan.',

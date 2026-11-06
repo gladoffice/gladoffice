@@ -56,7 +56,7 @@ function deletedLines(before: TextFile, input: Record<string, unknown>): Destruc
     return fresh > 0
   })
   const count = gone.filter((line, i) => !(i < added.length && editedLine(line, added[i]!))).length
-  return count >= LARGE_LINE_DELETION ? { kind: 'delete-content', count } : null
+  return count >= LARGE_LINE_DELETION ? { kind: 'delete-content', count, unit: 'lines' } : null
 }
 import { TEXT_RENDER, renderPreview } from './render'
 

@@ -156,7 +156,7 @@ const DESTRUCTIVE: Partial<
 > = {
   apply_ops(input, editor) {
     const count = deletedBlockCount(editor, input.ops)
-    return count >= LARGE_BLOCKS ? { kind: 'delete-content', count } : null
+    return count >= LARGE_BLOCKS ? { kind: 'delete-content', count, unit: 'paragraphs' } : null
   },
   replace_blocks(input, editor) {
     // a replacement with no content is a deletion
@@ -167,7 +167,9 @@ const DESTRUCTIVE: Partial<
     // a call the tool refuses (a range past the end, html with no blocks) is not asked about
     const inRange =
       Number.isInteger(start) && Number(start) >= 0 && Number(end) < editor.state.doc.childCount
-    return inRange && parsesToBlocks(html) ? { kind: 'delete-content', count } : null
+    return inRange && parsesToBlocks(html)
+      ? { kind: 'delete-content', count, unit: 'paragraphs' }
+      : null
   },
   write_document: (input) => (input.replaceDocument === true ? { kind: 'replace-document' } : null),
 }
