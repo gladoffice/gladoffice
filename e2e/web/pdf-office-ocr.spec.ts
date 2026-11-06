@@ -74,7 +74,7 @@ test('scanned PDF exports editable Word and PowerPoint using same-origin OCR', a
   // the template, picture and font sites are ours too (docs/spec/architecture.md)
   const ours = [
     process.env.GLADOFFICE_TEST_TEMPLATES_URL,
-    process.env.GLADOFFICE_TEST_IMAGES_URL,
+    ...(process.env.GLADOFFICE_TEST_IMAGES_URL?.split(',') ?? []),
     process.env.GLADOFFICE_TEST_FONTS_URL,
   ]
   page.on('request', (request) => {
