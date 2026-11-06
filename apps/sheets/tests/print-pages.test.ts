@@ -82,7 +82,12 @@ function measure(area: HTMLElement): AreaMetrics {
     top += box.height
     return box
   })
-  return { headPx, rows, visuals: [] }
+  const visuals = Array.from(area.querySelectorAll(':scope > .pv'), (visual) => {
+    const style = visual.getAttribute('style') ?? ''
+    const pt = (name: string) => Number(new RegExp(`${name}:\\s*([\\d.]+)pt`).exec(style)?.[1] ?? 0)
+    return { top: pt('top') * PT, height: pt('height') * PT }
+  })
+  return { headPx, rows, visuals }
 }
 
 function pages(html: string): HTMLElement[] {
@@ -221,6 +226,51 @@ describe('buildPrintPages', () => {
       measure,
     )
     expect(html).toContain('size:8.27in 11.69in')
+  })
+})
+
+describe('chart sheet print', () => {
+  it('a chart sheet prints its chart on one page, scaled to the printable area', () => {
+    const chart = {
+      id: 'chart',
+      fromRow: 0,
+      fromColumn: 0,
+      toRow: 0,
+      toColumn: 0,
+      offsetXPx: 0,
+      offsetYPx: 0,
+      widthPx: 977,
+      heightPx: 638,
+      html: '<figure class="xlsx-chart">Revenue</figure>',
+    }
+    const request = buildSheetPrintPayload(
+      worksheet(1, [], 1),
+      setup({ orientation: 'landscape' }),
+      'Book.pdf',
+      'Chart',
+      new Map(),
+      { visuals: [chart], css: '' },
+      { chartSheet: true },
+    )
+    const source = new DOMParser().parseFromString(request.html, 'text/html')
+    const printed = pages(buildPrintPages(source, request, measure))
+    expect(printed).toHaveLength(1)
+    expect(printed[0]!.textContent).toContain('Revenue')
+    // A4 landscape less 0.7in side margins: the chart fills the width, keeping its shape
+    const box = /width:\s*([\d.]+)pt;\s*height:\s*([\d.]+)pt/.exec(
+      printed[0]!.querySelector<HTMLElement>('.pv')!.getAttribute('style')!,
+    )!
+    const printableWidthPt = (11.69 - 1.4) * 72
+    expect(Number(box[1])).toBeCloseTo(printableWidthPt, 0)
+    expect(Number(box[1]) / Number(box[2])).toBeCloseTo(977 / 638, 2)
+    // the page shows the whole chart, not one row of the grid
+    const clip = printed[0]!.querySelector<HTMLElement>('.sheet-page-clip')!
+    expect(Number(/height:([\d.]+)px/.exec(clip.getAttribute('style')!)![1])).toBeCloseTo(
+      Number(box[2]) * PT,
+      0,
+    )
+    // no cell text or gridlines of the empty grid
+    expect(printed[0]!.textContent).not.toContain('R1C1')
   })
 })
 

@@ -99,7 +99,11 @@ values.
 - `20-charts-line-pie-scatter.xlsx`: Excel smooths the Online line and draws the scatter
   trendline with equation and R²; fixed in GladOffice 2026-11-04 (native import and
   SVG unit tests; equation `y = 0.7266x + 4.0516`, `R² = 0.9351`).
-- `21-charts-combo-chartsheet.xlsx`: Excel prints the chartsheet as a page of its own.
+- `21-charts-combo-chartsheet.xlsx`: Excel prints the chartsheet as a page of its own
+  (landscape, the chart filling the page, a data table below the plot). GladOffice opens
+  the chart sheet as a tab and keeps it on save; its print and PDF were an empty page
+  and are now one landscape page with the chart (2026-11-06). The data table below the
+  plot is not drawn.
 - `22-images-shapes.xlsx`: Excel draws the connector's arrowhead; GladOffice does not.
 - `27-cjk-rtl.xlsx`: GladOffice now grows the title row like Excel; [DBNum2] financial numerals still differ.
 - `30-date-system-1904.xlsx`: Excel gives DATE(2026,11,3) = 44867, durations -1:00,

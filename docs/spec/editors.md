@@ -675,8 +675,13 @@ MiB and decodes the whole file with it` (`csv-import.test.ts`); unit
       one ("This is a chart sheet — its cells cannot be edited."), the save plan refuses
       cell, format and structure edits addressed to one with the same reason, and
       every save keeps the chart sheet's parts byte for byte, like any other part the
-      editor does not change. Acceptance: `an xlsx with a chart sheet opens and keeps
-the chart sheet on save`, `a chart sheet's cells cannot be edited`
+      editor does not change. Print and Export PDF of a chart sheet give one page
+      holding its chart, scaled to the printable area with its shape kept, in
+      landscape unless the page setup says otherwise (as Excel prints it; checked
+      against Excel 2024's PDF of `fixtures/sheets/21`, 2026-11-06). Acceptance: `an
+      xlsx with a chart sheet opens and keeps the chart sheet on save`, `a chart
+      sheet prints its chart on one page, scaled to the printable area`
+      (`print-pages.test.ts`), `a chart sheet's cells cannot be edited`
       (`sheet-edit-guard.test.ts`); Rust:
       `chartsheet_keeps_its_tab_and_renders_its_chart`.
     - The browser bridge builds a workbook's metadata from the engine's open result and
