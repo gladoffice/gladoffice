@@ -32,9 +32,8 @@ test('the dock asks before a destructive call and runs it only when allowed', as
   await composer.press('Enter')
   // writing new lines ran at once; the deletion waits for the user
   await expect(dock.getByText('Allow this action?')).toBeVisible()
-  await expect(
-    dock.getByText('Delete or replace a large part of the document (items: 60)'),
-  ).toBeVisible()
+  // the reason names what it counts (docs/spec/ai.md, `a large deletion names what it counts`)
+  await expect(dock.getByText('Delete or replace lines: 60')).toBeVisible()
   await expect(code.locator('.cm-content')).toContainText('row 1')
   await dock.getByRole('button', { name: 'Deny' }).click()
   await expect(conversation).toContainText('I kept the lines.')
