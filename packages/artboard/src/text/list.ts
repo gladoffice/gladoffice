@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Bullets and numbering (docs/spec/editors.md, Bullets and numbering): a list item's marker.
-import type { NumberStyle, TextElement } from '../types'
+import type { NumberStyle, TextElement, TextParagraph } from '../types'
 
 export const BULLETS = ['•', '○', '■', '□', '◆', '➢', '✓', '–']
 export const NUMBER_STYLES: NumberStyle[] = [
@@ -79,4 +79,66 @@ export function markerCss(el: TextElement): string {
   ]
     .filter(Boolean)
     .join(';')
+}
+
+const CJK_DIGITS = '〇一二三四五六七八九'
+/** 1–99 in Chinese numerals (PowerPoint's ea1Chs / ea1Cht); larger numbers in digits */
+const cjk = (n: number): string => {
+  if (n < 10) return CJK_DIGITS[n]!
+  if (n < 100) {
+    const tens = Math.floor(n / 10)
+    return `${tens > 1 ? CJK_DIGITS[tens] : ''}十${n % 10 ? CJK_DIGITS[n % 10] : ''}`
+  }
+  return String(n)
+}
+
+/**
+ * The number `n` in a PowerPoint numbering scheme (`buAutoNum` type, ST_TextAutonumberScheme).
+ * Circled numbers stop at 20, roman numerals at 3999; past them, and for schemes without
+ * their own digits, the number is written in Arabic digits.
+ */
+export function autoNumber(n: number, scheme: string): string {
+  if (scheme.startsWith('circleNum')) {
+    if (n < 1 || n > 20) return String(n)
+    if (scheme === 'circleNumWdBlackPlain')
+      return String.fromCodePoint(n <= 10 ? 0x2775 + n : 0x24eb + n - 11)
+    return String.fromCodePoint(0x245f + n)
+  }
+  let body = String(n)
+  if (/^alpha(Lc|Uc)/.test(scheme) && n >= 1) body = alpha(n)
+  else if (/^roman(Lc|Uc)/.test(scheme) && n >= 1 && n <= 3999) body = roman(n)
+  else if (scheme.startsWith('arabicDb'))
+    body = [...body].map((d) => String.fromCodePoint(0xff10 + Number(d))).join('')
+  else if (/^ea1Ch[st]/.test(scheme)) body = cjk(n)
+  if (/^(alpha|roman)Uc/.test(scheme)) body = body.toUpperCase()
+  if (scheme.endsWith('ParenBoth')) return `(${body})`
+  if (scheme.endsWith('ParenR')) return `${body})`
+  if (scheme.endsWith('Plain')) return body
+  return `${body}.`
+}
+
+/**
+ * Each paragraph's own marker as it draws (undefined: the paragraph has none). A numbered
+ * marker is counted as PowerPoint counts it: consecutive numbered paragraphs at one level
+ * continue; a deeper level neither resets nor advances the outer count; a paragraph at an
+ * outer level restarts the levels below it; a paragraph without a number, another scheme
+ * or another start restarts its level. A blank paragraph, or the line after a soft break,
+ * shows nothing and changes nothing.
+ */
+export function paragraphMarkers(paragraphs: TextParagraph[]): (string | undefined)[] {
+  const runs: { n: number; scheme: string; start: number }[] = []
+  return paragraphs.map((p) => {
+    const m = p.marker
+    if (m?.soft || !p.runs.some((r) => r.text.trim())) return m && ''
+    const level = Math.max(0, Math.min(8, Math.trunc(p.level ?? 0)))
+    // this paragraph ends the sequences below it, and its own unless it is numbered
+    runs.length = Math.min(runs.length, m?.numType ? level + 1 : level)
+    if (!m?.numType) return m?.text
+    const start = m.startAt ?? 1
+    const at = runs[level]
+    const n = at && at.scheme === m.numType && at.start === start ? at.n + 1 : start
+    for (let l = runs.length; l < level; l++) runs[l] = { n: 0, scheme: '', start: 0 }
+    runs[level] = { n, scheme: m.numType, start }
+    return autoNumber(n, m.numType)
+  })
 }

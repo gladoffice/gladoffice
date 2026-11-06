@@ -667,6 +667,14 @@ function textElement(
     const glyph = first ? laid?.runs.find((r) => r.isBullet) : undefined
     // Wingdings' check code has no glyph in ordinary fonts; keep its Unicode equivalent.
     const check = glyph?.fontFamily === 'Wingdings' && glyph.text === '\uf0fc'
+    // where the layout put a centred or right-aligned line is not its indent: take the
+    // paragraph's own (docs/spec/pptx-mapping.md, SmartArt)
+    const aligned = !p.align || p.align === 'left' || p.align === 'justify'
+    const marL = (p.marL ?? 0) / EMU_PER_PX
+    const at = {
+      x: round(aligned ? (glyph?.x ?? 0) : Math.max(0, marL + (p.indent ?? 0) / EMU_PER_PX)),
+      indent: round(aligned ? (laid?.runs.find((r) => !r.isBullet)?.x ?? 0) : marL),
+    }
     const marker =
       hasMarkers && laid
         ? {
@@ -678,11 +686,17 @@ function textElement(
                 : (glyph?.fontFamily ?? base.fontFamily),
             fontSize: (glyph?.fontSizePx ?? base.fontSize) / (layout?.fontScale ?? 1),
             color: css(glyph?.color ?? base.color),
-            x: round(glyph?.x ?? 0),
-            indent: round(laid.runs.find((r) => !r.isBullet)?.x ?? 0),
+            ...at,
             width: round(glyph?.widthPx ?? 0),
             height: round(glyph?.ascentPx ?? 0),
             ...(glyph?.image ? { image: glyph.image } : {}),
+            // the line after a soft break has no marker and keeps the count
+            ...(first ? {} : { soft: true }),
+            // a number keeps its scheme and start: it is counted again where it draws
+            ...(glyph?.numType ? { numType: glyph.numType } : {}),
+            ...(glyph?.numType && glyph.startAt && glyph.startAt > 1
+              ? { startAt: glyph.startAt }
+              : {}),
           }
         : undefined
     return {

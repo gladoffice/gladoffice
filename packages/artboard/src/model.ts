@@ -29,7 +29,7 @@ export { connectionSites, connectorBox, connectorEnds } from './utils/connectors
 export { ADJUSTABLE, adjustmentsOf, ROUNDED_RECT_ADJ, roundedRectRadius } from './data/adjust'
 export { masterGraphicsFor, propagateMasters } from './masters/masters'
 export { sectionRanges } from './sections/sections'
-export { NUMBER_STYLES } from './text/list'
+export { NUMBER_STYLES, paragraphMarkers } from './text/list'
 export { effectsOf } from './animation/effects'
 export { buildTimeline, pageContext, paragraphBuild } from './animation/timeline'
 export { effectOf } from './animation/effects/index'

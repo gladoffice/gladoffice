@@ -17,7 +17,7 @@
     paragraphData,
   } from '../../text/dom'
   import { getRenderBridge, hasRenderBridge, LIST_INDENT, textCss, type TextToggle } from './bridge'
-  import { listMarker, markerCss } from '../../text/list'
+  import { listMarker, markerCss, paragraphMarkers } from '../../text/list'
   import { fitted, nextShrinkStep } from '../../text/autofit'
   import { warpGlyphs, warpLength, warpPath } from '../../text/warp'
   import { effectsOf } from '../../animation/effects'
@@ -71,7 +71,9 @@
   /** list rows: blank lines separate items without consuming a number */
   const rows = $derived.by(() => {
     let n = 0
-    return textParagraphs(view).map((p) => {
+    const all = textParagraphs(view)
+    const own = paragraphMarkers(all)
+    return all.map((p, i) => {
       const line = p.runs.map((r) => r.text).join('')
       const blank = !line.trim()
       if (!blank) n++
@@ -79,7 +81,7 @@
         line,
         runs: p.runs,
         para: paragraphCss(p) || undefined,
-        marker: blank ? '' : (p.marker?.text ?? listMarker(view, n)),
+        marker: blank ? '' : (own[i] ?? listMarker(view, n)),
         ownMarker: p.marker,
       }
     })

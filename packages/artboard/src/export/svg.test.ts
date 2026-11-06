@@ -74,6 +74,59 @@ it('imported paragraph markers draw on the canvas and in SVG exports', async () 
   }
 })
 
+it('imported numbering renumbers after paragraphs are added, deleted or reordered', async () => {
+  const { doc } = await importPptx(
+    new Uint8Array(
+      readFileSync(
+        resolve(
+          import.meta.dirname,
+          '../../../../fixtures/slides/02-text-autofit-columns-bullets.pptx',
+        ),
+      ),
+    ),
+  )
+  const flat = (els: CanvasElement[]): TextElement[] =>
+    els.flatMap((e) => (e.type === 'group' ? flat(e.children) : e.type === 'text' ? [e] : []))
+  const el = flat(doc.pages[2]!.elements).find((e) => e.text.startsWith('Arabic with'))!
+  const ps = el.paragraphs!
+  // delete "2.", add a paragraph after "IV." (Enter copies its marker), move "①" to the top
+  const edited: TextElement = {
+    ...el,
+    paragraphs: [
+      ps[7]!,
+      ps[0]!,
+      ps[2]!,
+      ps[3]!,
+      ps[4]!,
+      ps[5]!,
+      structuredClone(ps[5]!),
+      ps[6]!,
+      ps[8]!,
+    ],
+  }
+  edited.text = edited.paragraphs!.map((p) => p.runs.map((r) => r.text).join('')).join('\n')
+  const expected = ['①', '1.', '(a)', '(b)', '2.', 'IV.', 'V.', 'VI.', '①']
+  const host = document.body.appendChild(document.createElement('div'))
+  const app = mount(TextBody, { target: host, props: { el: edited } })
+  flushSync()
+  try {
+    const markers = [...host.querySelectorAll<HTMLElement>('[data-list-marker]')]
+    expect(markers.map((m) => m.textContent)).toEqual(expected)
+  } finally {
+    await unmount(app)
+    host.remove()
+  }
+  const one = createDocument({ width: doc.width, height: doc.height })
+  one.pages[0]!.elements = [edited]
+  const svg = parse(pageToSvg(one, 0))
+  const spans = [...svg.querySelectorAll('tspan')].map((s) => s.textContent)
+  for (const m of expected) expect(spans).toContain(m)
+  expect(spans).not.toContain('3.')
+  // the marker glyphs drawn are the ones embedded: "10." needs a 0
+  one.pages[0]!.elements = [{ ...el, paragraphs: Array.from({ length: 10 }, () => ps[0]!) }]
+  expect(usage(one.pages).get(ps[0]!.marker!.fontFamily!)?.chars.has(48)).toBe(true)
+})
+
 function parse(svg: string) {
   const dom = new DOMParser().parseFromString(svg, 'image/svg+xml')
   expect(dom.querySelector('parsererror')).toBeNull()

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Superscript and subscript (docs/spec/editors.md, Rich text).
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
 import { describe, expect, it, vi } from 'vitest'
@@ -10,6 +10,7 @@ import {
   parseGladOfficeFile,
   serializeDoc,
   withPageNumber,
+  paragraphMarkers,
   type TextElement,
 } from '@gladoffice/artboard/model'
 import { openPptx, type TextElement as PptxText } from '@gladoffice/pptx-engine'
@@ -437,6 +438,97 @@ describe('bullets and numbering', () => {
     expect(markers).toContainEqual(
       expect.objectContaining({ text: '•', fontSize: 48, x: 144, indent: 180 }),
     )
+  })
+
+  const fixture = (name: string) =>
+    new Uint8Array(readFileSync(resolve(repo, 'fixtures/slides', name)))
+  type Elements = Awaited<ReturnType<typeof importPptx>>['doc']['pages'][0]['elements']
+  const texts = (els: Elements): TextElement[] =>
+    els.flatMap((e) => (e.type === 'group' ? texts(e.children) : e.type === 'text' ? [e] : []))
+
+  it('imported markers count as PowerPoint numbered them', async () => {
+    for (const name of readdirSync(resolve(repo, 'fixtures/slides')).filter((f) =>
+      f.endsWith('.pptx'),
+    )) {
+      const { doc } = await importPptx(fixture(name))
+      for (const page of doc.pages)
+        for (const el of texts(page.elements)) {
+          if (!el.paragraphs?.some((p) => p.marker)) continue
+          const live = paragraphMarkers(el.paragraphs)
+          el.paragraphs.forEach((p, i) => {
+            if (p.marker) expect(live[i], `${name}: ${el.text}`).toBe(p.marker.text)
+          })
+        }
+    }
+  })
+
+  it('a soft line break inside a numbered paragraph keeps the count', async () => {
+    const parts = unzipSync(fixture('02-text-autofit-columns-bullets.pptx'))
+    parts['ppt/slides/slide3.xml'] = strToU8(
+      strFromU8(parts['ppt/slides/slide3.xml']!).replace(
+        'Arabic with period: 1.</a:t></a:r>',
+        'Arabic with period: 1.</a:t></a:r><a:br><a:rPr lang="en-US" sz="1600"/></a:br><a:r><a:rPr lang="en-US" sz="1600"/><a:t>second line</a:t></a:r>',
+      ),
+    )
+    const bytes = zipSync(parts)
+    const opened = await importPptx(bytes)
+    const find = (doc: typeof opened.doc) =>
+      texts(doc.pages[2]!.elements).find((e) => e.text.startsWith('Arabic with'))!
+    const el = find(opened.doc)
+    expect(paragraphMarkers(el.paragraphs!).slice(0, 4)).toEqual(['1.', '', '2.', '(a)'])
+    // saved after an edit, the second line stays in its numbered paragraph
+    const snapshot = structuredClone(opened.doc)
+    el.paragraphs!.splice(2, 1)
+    el.text = el.paragraphs!.map((p) => p.runs.map((r) => r.text).join('')).join('\n')
+    const saved = await savePptxOnto(opened.doc, { bytes, source: opened.source, snapshot })
+    const back = find((await importPptx(saved.bytes)).doc)
+    expect(back.paragraphs!.map((p) => p.runs.map((r) => r.text).join(''))[1]).toBe('second line')
+    expect(paragraphMarkers(back.paragraphs!).slice(0, 4)).toEqual(['1.', '', '(a)', '(b)'])
+  })
+
+  it("an edited imported list saves each paragraph's marker", async () => {
+    const bytes = fixture('02-text-autofit-columns-bullets.pptx')
+    const opened = await importPptx(bytes)
+    const snapshot = structuredClone(opened.doc)
+    const boxes = texts(opened.doc.pages[2]!.elements)
+    const numbers = boxes.find((e) => e.text.startsWith('Arabic with'))!
+    const bullets = boxes.find((e) => e.text.startsWith('Custom character'))!
+    // delete "2." and change a bullet's text
+    numbers.paragraphs!.splice(1, 1)
+    numbers.text = numbers.paragraphs!.map((p) => p.runs.map((r) => r.text).join('')).join('\n')
+    bullets.paragraphs![0]!.runs = [{ ...bullets.paragraphs![0]!.runs[0]!, text: 'Edited' }]
+    bullets.text = bullets.paragraphs!.map((p) => p.runs.map((r) => r.text).join('')).join('\n')
+    const saved = await savePptxOnto(opened.doc, { bytes, source: opened.source, snapshot })
+    const xml = strFromU8(unzipSync(saved.bytes)['ppt/slides/slide3.xml']!)
+    expect(xml).toContain('<a:buAutoNum type="alphaLcParenBoth"/>')
+    expect(xml).toContain('<a:buAutoNum type="romanUcPeriod" startAt="4"/>')
+    expect(xml).toContain('<a:buAutoNum type="circleNumDbPlain"/>')
+    const back = texts((await importPptx(saved.bytes)).doc.pages[2]!.elements)
+    const n2 = back.find((e) => e.text.startsWith('Arabic with'))!
+    expect(paragraphMarkers(n2.paragraphs!)).toEqual([
+      '1.',
+      '(a)',
+      '(b)',
+      '2.',
+      'IV.',
+      'V.',
+      '①',
+      '②',
+    ])
+    n2.paragraphs!.forEach((p, i) => {
+      const { x, indent, color } = numbers.paragraphs![i]!.marker!
+      expect(p.marker, `numbers ${i}`).toMatchObject({ x, indent, color })
+    })
+    const b2 = back.find((e) => e.text.startsWith('Edited'))!
+    expect(b2.paragraphs!.map((p) => p.marker?.text)).toEqual(['➤', '✓', '–', 'o', '•', ''])
+    expect(b2.paragraphs![0]!.marker).toMatchObject({ color: '#e07a1f', fontSize: 40 })
+    expect(b2.paragraphs![1]!.marker).toMatchObject({ color: '#0b7a75' })
+    expect(b2.paragraphs![2]!.marker).toMatchObject({ fontFamily: 'Arial', x: 72, indent: 126 })
+    expect(b2.paragraphs![3]!.marker).toMatchObject({
+      fontFamily: 'Courier New',
+      x: 144,
+      indent: 198,
+    })
   })
 
   it('bullets and numbering round-trip through PowerPoint', async () => {
