@@ -103,7 +103,11 @@ Word agrees with LibreOffice (GladOffice is wrong):
 - `29-content-controls-forms.docx`: the FORMDROPDOWN shows "Engineering".
 - `30-charts.docx`: outside pie labels and column axis maximum 70 now match Word in fixture unit tests (PDF export not rerun); pie label number formatting still differs.
 - `31-newsletter-layout.docx`: 2 pages; the floating picture has no text beside it and the
-  footer box goes to page 2 (LibreOffice: 1 page, also wrong).
+  footer box goes to page 2 (LibreOffice: 1 page, also wrong). Fixed 2026-11-06: the
+  text starts under the picture. Still 1 page: Word keeps the first three lines of the
+  paragraph that anchors the pull-quote box in column 1 and moves the box to the top of
+  column 2; GladOffice moves the whole paragraph with its box, so column 1 is shorter
+  and the footer box still fits on page 1.
 
 Word differs from both:
 

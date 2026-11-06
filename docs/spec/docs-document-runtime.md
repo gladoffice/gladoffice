@@ -190,6 +190,15 @@ colour only as six hex digits and its sizes only as finite numbers.
 - `Docs tracked paragraph format shows its original shading only as hex`
 - `Docs horizontal rules draw document and pasted colours only as hex`
 
+Text beside a square, tight or through wrapped picture never splits a word to fit the
+gap: when a line's first word is wider than the space beside the picture, the line
+moves down below the picture, as in Word. In `31-newsletter-layout.docx` the Leeds
+picture leaves 63 pt in its 168 pt column, narrower than "Environmental", so Word
+starts the text under the picture. The words of the paragraph that holds the picture
+(and of the paragraph after a picture-only block) are therefore never broken.
+
+- `a line whose first word does not fit beside a wrapped picture moves below it`
+
 Embedded charts use the Docs core SVG renderer in the editor and CLI. Pie data
 labels with `c:dLblPos="outEnd"` stay outside every slice, regardless of whether
 the text would fit inside. Non-negative clustered columns use automatic value-axis
