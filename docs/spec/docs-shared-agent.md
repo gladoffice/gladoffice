@@ -128,13 +128,13 @@ export, never shows the editor's yellow AI-change highlight (`.ai-changed`): the
 read it as document formatting and tried to remove it. See
 [agent-editors.md](agent-editors.md#render).
 
-A blank page is never reported as a plain success. When every page the preview laid
-out is blank (no visible block) while the document has content, the preview has not
-caught up: the render fails with "the page preview showed no content" and the model
-renders again later (`a render whose preview pages are all blank while the document
-has content fails`). A requested page that is blank in a document that has content
-elsewhere, or the one page of an empty document, is rendered and the output says so
-("Page 2 is blank.", "The document is empty, so the page is blank.";
+A blank page is never reported as a plain success. Each page picture is checked for
+ink (any pixel that differs from the page's own colour). When the one page of a
+document that has content comes out blank, the preview had not caught up: the render
+tries once more and then fails with "the page preview showed no content", so the model
+does not describe a page it did not see (`a render whose only page is blank while the
+document has content fails`). Otherwise a blank page is rendered and the output says
+so ("Page 2 is blank.", "The document is empty, so the page is blank.";
 `a render of a blank page says the page is blank`).
 
 ## Edits by block index

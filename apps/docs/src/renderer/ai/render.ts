@@ -17,6 +17,7 @@ import {
 import { waitForFullContent } from '@gladoffice/docs-core/phased-content'
 import { t } from '@gladoffice/docs-core/i18n/locale'
 import { documentFonts } from '../gladoffice-fonts'
+import { isBlankPicture } from './blank-picture'
 
 /** The page preview's switch (the View menu's Page preview). */
 export interface DocsPagePreview {
@@ -60,6 +61,21 @@ async function laidOutPages(doc: Document, signal: AbortSignal): Promise<HTMLEle
   }
 }
 
+/** How long a blank render of a document with content waits before it tries again. */
+const RETRY_MS = 1500
+
+/** No text and no picture, table or other object: a blank page is all there is. */
+function documentIsEmpty(editor: Editor): boolean {
+  let empty = true
+  editor.state.doc.descendants((node) => {
+    if (!empty) return false
+    if ((node.isText && node.text!.trim()) || (node.isLeaf && !node.isText && node.isAtom))
+      empty = false
+    return empty
+  })
+  return empty
+}
+
 /** The first preview page on screen, else the first page (0-based). */
 function pageInView(pages: readonly HTMLElement[]): number {
   const view = pages[0]?.ownerDocument.defaultView
@@ -87,26 +103,51 @@ export async function renderDocs(
     const pages = await laidOutPages(doc, signal)
     const indexes = renderPages(input, pages.length, opened ? 0 : pageInView(pages), 1)
     const { sheetPictures } = await import('../../web/pdf-export/render')
-    let pictures: Uint8Array[]
-    try {
-      pictures = await sheetPictures(
-        indexes.map((index) => pages[index]!),
-        () => isCurrent() && !signal.aborted,
-        documentFonts(editor),
-        (width, height) => renderRatio(width, height, scale),
-      )
-    } catch (error) {
-      if (error instanceof Error && error.name === 'PdfExportCancelled')
+    const draw = async () => {
+      try {
+        return await sheetPictures(
+          indexes.map((index) => pages[index]!),
+          () => isCurrent() && !signal.aborted,
+          documentFonts(editor),
+          (width, height) => renderRatio(width, height, scale),
+        )
+      } catch (error) {
+        if (error instanceof Error && error.name === 'PdfExportCancelled')
+          throw new AgentSurfaceError(
+            'stale',
+            'The document or its preview changed during the render.',
+          )
+        throw error
+      }
+    }
+    const blanks = async (pictures: Uint8Array[]) =>
+      Promise.all(pictures.map((jpeg) => isBlankPicture(jpeg)))
+    let pictures = await draw()
+    let blank = await blanks(pictures)
+    const empty = documentIsEmpty(editor)
+    // the one page of a document with content came out blank: the preview had not
+    // caught up with the document, so it tries once more and then says so
+    if (!empty && pages.length === 1 && blank.every(Boolean)) {
+      await new Promise((resolve) => setTimeout(resolve, RETRY_MS))
+      if (signal.aborted) throw new AgentSurfaceError('stale', 'The run was stopped.')
+      pictures = await draw()
+      blank = await blanks(pictures)
+      if (blank.every(Boolean))
         throw new AgentSurfaceError(
           'stale',
-          'The document or its preview changed during the render.',
+          'The page preview showed no content although the document has content; nothing was rendered. Render again in a moment, and do not describe the page until a render shows it.',
         )
-      throw error
     }
     const images: AgentImage[] = pictures.map((jpeg) => bytesImage(jpeg, 'image/jpeg'))
     const numbers = indexes.map((index) => index + 1)
+    const blankNumbers = numbers.filter((_, i) => blank[i])
+    const note = !blankNumbers.length
+      ? ''
+      : empty
+        ? ' The document is empty, so the page is blank.'
+        : ` Page${blankNumbers.length > 1 ? 's' : ''} ${blankNumbers.join(', ')} ${blankNumbers.length > 1 ? 'are' : 'is'} blank.`
     return {
-      output: `Rendered page${numbers.length > 1 ? 's' : ''} ${numbers.join(', ')} of ${pages.length}.`,
+      output: `Rendered page${numbers.length > 1 ? 's' : ''} ${numbers.join(', ')} of ${pages.length}.${note}`,
       summary: t(numbers.length === 1 ? 'aiSumRenderedPage' : 'aiSumRenderedPages', {
         pages: numbers.join(', '),
       }),
