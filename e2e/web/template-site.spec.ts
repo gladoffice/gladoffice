@@ -325,15 +325,16 @@ test('a template opened once opens again offline', async ({ page, context, brows
   await expect
     .poll(() =>
       page.evaluate(
-        async ([origin, pictureOrigin]) => {
+        // a template's pictures may all be on a further picture site
+        async ([origin, pictureOrigins]) => {
           const cache = await caches.open('gladoffice-templates')
           const urls = (await cache.keys()).map((request) => request.url)
           return (
             urls.some((url) => url.startsWith(origin!) && url.endsWith('.json')) &&
-            urls.some((url) => url.startsWith(pictureOrigin!))
+            urls.some((url) => pictureOrigins.some((base) => url.startsWith(base)))
           )
         },
-        [site, pictureBase],
+        [site, pictureBases()] as const,
       ),
     )
     .toBe(true)
