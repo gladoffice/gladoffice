@@ -543,10 +543,16 @@ export function createArtboardAgentSurface(
       }
     },
     summarize: (selection) => selection.summary,
-    document: () => {
+    document: (selection) => {
       const doc = store.documentNow
       const head = [
         `Design "${doc.name}" (${doc.kind ?? 'design'}, ${doc.width}x${doc.height} px, ${doc.pages.length} ${doc.kind === 'deck' ? 'slides' : 'pages'}); current page ${store.pageIndex}.`,
+        // what the user selected is what "this" means (t03: the title selected, every text rewritten)
+        ...(selection?.ids.length
+          ? [
+              `Selected by the user: ${selection.summary}. "this", "it" or "the selected …" in the request mean these elements: change only them unless the user asks for more.`,
+            ]
+          : []),
         ...(store.masterView
           ? ['Slide Master view is open: editing is unavailable until it closes.']
           : []),
