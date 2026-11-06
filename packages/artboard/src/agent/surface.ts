@@ -66,6 +66,8 @@ import {
 } from '../annotate/tool'
 import {
   CHOICE_HITS,
+  ONE_PAGE_HINT,
+  onePageQuery,
   ROLE_HITS,
   hitOf,
   pickTemplate,
@@ -1028,7 +1030,13 @@ export function createArtboardAgentSurface(
             metas.slice(0, ROLE_HITS).map((m) => loadTemplate(m.id).catch(() => undefined)),
           )
           const hits = metas.map((m, i) => hitOf(m, loaded[i]))
-          const choices = metas.slice(0, CHOICE_HITS)
+          // a landing page is one page: not a multi-page site template (showcase 06)
+          const onePage =
+            onePageQuery(q.query) &&
+            (q.kind === 'site' ||
+              q.category === 'website' ||
+              (!q.kind && !q.category && resolveKind(store.doc) === 'site'))
+          const choices = onePage ? [] : metas.slice(0, CHOICE_HITS)
           const answers =
             choices.length > 1
               ? await ask(
@@ -1042,7 +1050,11 @@ export function createArtboardAgentSurface(
             output: json({
               hits,
               ...(recommended ? { recommended } : {}),
-              ...(hits.length ? {} : { hint: 'nothing matched: try fewer or other words' }),
+              ...(onePage
+                ? { hint: ONE_PAGE_HINT }
+                : hits.length
+                  ? {}
+                  : { hint: 'nothing matched: try fewer or other words' }),
             }),
             summary: `Found ${hits.length} templates`,
           }

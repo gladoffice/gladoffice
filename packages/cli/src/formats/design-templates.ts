@@ -14,6 +14,8 @@ import {
 } from '../../../artboard/src/agent/content'
 import {
   hitOf,
+  ONE_PAGE_HINT_CLI,
+  onePageQuery,
   ROLE_HITS,
   templateHits,
   type TemplateHit,
@@ -90,7 +92,7 @@ function library(): TemplateCatalog {
 export async function searchTemplates(
   q: TemplateQuery,
   load: (id: string) => LoadedTemplate,
-): Promise<{ hits: TemplateHit[] }> {
+): Promise<{ hits: TemplateHit[]; hint?: string }> {
   const catalog = library()
   const scope = catalogCategories(catalog).filter(
     (c) => (!q.category || c === q.category) && (!q.kind || docKindFor(c) === q.kind),
@@ -98,7 +100,10 @@ export async function searchTemplates(
   const index = await loadCatalog(catalog, scope)
   const ranked = q.query ? await searchCatalog(catalog, q.query, 'en', scope) : null
   const metas = templateHits(index, ranked, q)
-  return { hits: metas.map((m, i) => (i < ROLE_HITS ? hitOf(m, load(m.id)) : hitOf(m))) }
+  const hits = metas.map((m, i) => (i < ROLE_HITS ? hitOf(m, load(m.id)) : hitOf(m)))
+  // a landing page is one page: not a multi-page site template (showcase 06)
+  const site = q.kind === 'site' || q.category === 'website'
+  return { hits, ...(site && onePageQuery(q.query) ? { hint: ONE_PAGE_HINT_CLI } : {}) }
 }
 
 /** a library template with its pictures inlined, as a template to lay pages out with */

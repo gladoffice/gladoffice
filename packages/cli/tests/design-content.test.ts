@@ -72,6 +72,15 @@ describe('design template tools', () => {
     expect(none.json().error).toBe('missing_argument')
   })
 
+  // showcase 06 (2026-11-05): a SaaS landing page written into a four-page site template
+  it('a landing-page search steers to one blank page instead of a multi-page site template', async () => {
+    const r = await run(['design', 'search', 'SaaS landing page', '--kind', 'site', '--json'])
+    expect(r.code, r.stdout).toBe(0)
+    expect(r.json().detail.hint).toMatch(/one page.*--blank/)
+    const plain = await run(['design', 'search', 'SaaS website', '--kind', 'site', '--json'])
+    expect(plain.json().detail.hint).toBeUndefined()
+  })
+
   it('design write fills a template with content by role', async () => {
     const dir = tempDir()
     const file = await blankDeck(dir)

@@ -751,7 +751,9 @@ title` (`packages/artboard/src/agent/content.test.ts`).
     common words) answers without `recommended` and with a `hint`: the website templates
     are multi-page sites, so a landing page is written with `write_design` as one page
     (`a landing-page search steers to write_design instead of a multi-page site
-    template`; deepseek-v4-pro wrote a SaaS landing page into the four-page colour-band
+    template`); `gladoffice design search` and MCP `template_search` give the same hint,
+    naming one blank page (`design create --blank`) and `design apply` (`a landing-page
+    search steers to one blank page instead of a multi-page site template`; deepseek-v4-pro wrote a SaaS landing page into the four-page colour-band
     template website-local1000-saas-landing-hero-g20270, six mostly empty 4,324 px pages,
     showcase 06, 2026-11-05).
   - `apply_template {id, sampleContent?}`: applies a library template. A document with
