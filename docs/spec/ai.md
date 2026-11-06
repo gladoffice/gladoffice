@@ -208,6 +208,9 @@ takes both back`). When only the later part can be undone (the earlier is no lon
     the latest change), the dock says "Only the later part of this run was undone. Use
     the editor's Undo for the rest." and marks the run "Partly undone", never "Undone"
     (`Undo run says so when only the later part of a continued run could be undone`).
+  - The editor's Redo right after Undo run gives back exactly what the run left, in one
+    step; in Slides and Design a slide or page the redo brings back is the one shown
+    (`Redo after Undo run restores exactly what the run left`; Slides t04, 2026-11-05).
   - A tool that derives a new document opens it as a new unsaved tab, undone or
     closed on its own.
   - Editor tools never save files. The AI saves, exports and opens or creates

@@ -595,6 +595,25 @@ describe('artboard agent surface', () => {
     expect(editor.doc.pages).toHaveLength(1)
   })
 
+  // AI evaluation 2026-11-05 (slides t04): Redo after Undo run did not give the run's deck back
+  it('Redo after Undo run restores exactly what the run left', async () => {
+    const { begin, undo } = open(deck())
+    const run = await begin('closing')
+    await run.call('add_slide', { layout: 'Title and Content' })
+    const title = editor.doc.pages[1]!.elements.find((el) => el.type === 'text')!.id
+    await run.call('design_apply', { ops: [{ op: 'setText', id: title, text: 'Thank you' }] })
+    await run.call('design_apply', { ops: [{ op: 'move', id: title, x: 20, y: 30 }] })
+    await run.end()
+    const after = editor.doc
+    const shown = editor.pageIndex
+    expect(await undo('closing')).toBe('undone')
+    expect(editor.doc.pages).toHaveLength(1)
+    editor.redo()
+    expect(editor.doc).toBe(after)
+    expect(editor.pageIndex).toBe(shown)
+    expect(editor.future).toHaveLength(0)
+  })
+
   it('design surface refuses edits in Slide Master view', async () => {
     const { agent, value } = open(deck())
     editor.enterMasterView()
