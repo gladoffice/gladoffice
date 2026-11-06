@@ -6230,6 +6230,21 @@ body.docs-crop-active .doc-protected[data-doc-protected='image'] .doc-img-wrap {
   display: none !important;
 }
 
+/* ProseMirror's caret separator before a paragraph's leading picture is line content:
+   Chromium then ignores a float with a shape-outside on the line it starts on, so the
+   first line ran under a tight-wrapped logo (Word sets it beside the picture) */
+.doc-page
+  .ProseMirror-separator:first-child:has(
+    + .doc-inline-img--wrap-square-left,
+    + .doc-inline-img--wrap-tight-left,
+    + .doc-inline-img--wrap-through-left,
+    + .doc-inline-img--wrap-square-right,
+    + .doc-inline-img--wrap-tight-right,
+    + .doc-inline-img--wrap-through-right
+  ) {
+  display: none !important;
+}
+
 .doc-page br.doc-wrap-br {
   clear: both;
 }

@@ -26,4 +26,13 @@ describe('floating picture word gap', () => {
         )
       }
   })
+
+  it('a picture floated at the start of a paragraph wraps the first line beside it', () => {
+    const rule = /([^{}]*)\{[^}]*display:\s*none\s*!important[^}]*\}/g
+    const selectors = [...css.matchAll(rule)].map((m) => m[1]).join(' ')
+    expect(selectors).toContain('.ProseMirror-separator:first-child:has(')
+    for (const mode of ['square', 'tight', 'through'])
+      for (const side of ['left', 'right'])
+        expect(selectors, `${mode}-${side}`).toContain(`+ .doc-inline-img--wrap-${mode}-${side}`)
+  })
 })

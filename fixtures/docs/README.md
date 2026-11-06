@@ -82,6 +82,7 @@ Word agrees with GladOffice (LibreOffice differs):
 Word agrees with LibreOffice (GladOffice is wrong):
 
 - `07-images-floating.docx`: tight wrap round the logo wraps the first line like a square.
+  Fixed 2026-11-06: the first line starts beside the logo at Word's x (163.5 pt).
 - `08-textboxes-shapes.docx`: the rounded callout has its pointer; the VML text box is
   taller, the next paragraph does not overlap it.
 - `10-columns.docx`: fixed: separator rules, balanced column starts, unequal widths

@@ -199,6 +199,15 @@ starts the text under the picture. The words of the paragraph that holds the pic
 
 - `a line whose first word does not fit beside a wrapped picture moves below it`
 
+A wrapped picture at the start of a paragraph shortens the paragraph's first line when
+the picture reaches into it, even when it sits a little below the paragraph top. In
+`07-images-floating.docx` the tight-wrapped logo starts 4 pt down and Word sets the first
+line beside it. (ProseMirror puts a caret separator image before a paragraph's leading
+picture; Chromium then ignores a float with a `shape-outside` on the line it starts on,
+so that separator is not displayed before a floated picture.)
+
+- `a picture floated at the start of a paragraph wraps the first line beside it`
+
 Embedded charts use the Docs core SVG renderer in the editor and CLI. Pie data
 labels with `c:dLblPos="outEnd"` stay outside every slice, regardless of whether
 the text would fit inside. Non-negative clustered columns use automatic value-axis
