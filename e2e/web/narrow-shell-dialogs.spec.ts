@@ -64,7 +64,7 @@ test('Shell phone AI settings apply and forget a custom provider', async ({ page
   await dialog.locator('#model').fill('phone-model')
   await dialog.locator('#key').fill('phone-test-key')
   await clickReachable(dialog.locator('button[type="submit"]'))
-  await expect(dialog.locator('#settings-status')).toContainText(/session/i)
+  await expect(dialog.locator('#settings-status')).toContainText(/until this page closes or reloads/)
   await expect(dialog.locator('#instructions')).toBeVisible()
   await inspectPhoneDialog(dialog)
   await clickReachable(dialog.locator('#forget'))
