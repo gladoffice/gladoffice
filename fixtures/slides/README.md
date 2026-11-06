@@ -52,16 +52,14 @@ item GladOffice draws differently from LibreOffice, so all of them are GladOffic
   remain approximate. LibreOffice draws the pattern fills wrong.
 - `04-tables.pptx`: fixed import/rendering and save: dashed inner borders, the
   top-left to bottom-right diagonal line and the gradient cell fill.
-- `05-charts.pptx`: scatter x values per series (axis 0-150) with markers and trendline;
-  doughnut with two rings; pie labels "Retail, 38%" outside the slices; secondary axis in %;
-  line markers; column axis to 2,000; stacked-bar legend order On time, Late, Lost.
-  both connectors and the two-wave freeform. LibreOffice draws the pattern fills wrong.
-- `04-tables.pptx`: dashed inner borders, the diagonal line and the gradient fill.
 - `05-charts.pptx`: fixed: scatter x values per series (axis 0-150), markers and linear
   trendline; two doughnut rings with a 45 % hole; pie label text "Retail, 38%" (authored
-  separators retained); secondary axis in %; line markers; column axis to 2,000.
-  Still open: pie labels outside the slices, the trendline legend entry, and stacked-bar
-  legend order On time, Late, Lost. These charts use the existing SVG picture import path.
+  separators retained); secondary axis in %; line markers; column axis to 2,000; the
+  trendline's legend entry "Linear (Urban routes)" after the series, with its dashed line,
+  and the scatter legend in the marker colours; the stacked-bar legend above the plot in
+  series order On time, Late, Lost (only a side legend lists horizontal bars bottom-up).
+  Still open: pie labels outside the slices; legend entries show swatches where PowerPoint
+  shows the scatter markers.
 - `06-smartart.pptx`: the labels and child bullets are drawn.
 - `07-images-crop-rotate-mask.pptx`: brightness/contrast (a:lum), soft edges and the
   reflection are applied.

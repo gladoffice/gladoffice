@@ -70,7 +70,8 @@ describe('Office chart fidelity', () => {
     expect(s).toContain('#0B7A75')
     expect(s).toContain('#E07A1F')
     const n = node(7)
-    expect(n.polylines).toHaveLength(1) // noFill series; only the trendline connects points
+    // noFill series: only the trendline connects points; the second line is its legend sample
+    expect(n.polylines).toHaveLength(2)
     expect(n.polylines[0]!.dash).toBeDefined()
     const [x1, y1, x2, y2] = n.polylines[0]!.points
     const urban = n.markers.slice(0, 8)
@@ -85,6 +86,65 @@ describe('Office chart fidelity', () => {
     const y = (v: number) => urban[0]!.y + ((v - 31) * (urban[7]!.y - urban[0]!.y)) / 61
     expect(y1).toBeCloseTo(y(31.150494222469717))
     expect(y2).toBeCloseTo(y(93.82430739245441))
+  })
+
+  it('Office scatter lists its trendline in the legend, after the series', () => {
+    expect(svg(3, 'Route length vs. time')).toContain('>Linear (Urban routes)</text>')
+    const n = node(7)
+    const texts = n.labels.map((l) => l.text)
+    const at = (t: string) => texts.indexOf(t)
+    expect(at('Urban routes')).toBeLessThan(at('Rural routes'))
+    expect(at('Rural routes')).toBeLessThan(at('Linear (Urban routes)'))
+    // the entry's sample is the trendline's own dashed line, inside the chart
+    const sample = n.polylines[1]!
+    expect(sample.dash).toEqual(n.polylines[0]!.dash)
+    expect(sample.color.toUpperCase()).toBe('#0B7A75')
+    expect(sample.points[1]).toBe(sample.points[3])
+    const label = n.labels[at('Linear (Urban routes)')]!
+    expect(label.x).toBeGreaterThan(sample.points[2]!)
+    expect(label.y).toBeLessThan(600)
+    // marker-only series show their marker colours
+    expect(n.swatches.map((s) => s.color.toUpperCase())).toEqual(['#0B7A75', '#E07A1F'])
+    // a named trendline shows its own name
+    const named = parseChartXml(
+      xml(7).replace(
+        '<c:trendlineType val="linear"/>',
+        '<c:name>Fit</c:name><c:trendlineType val="linear"/>',
+      ),
+    )!
+    expect(
+      buildChartNode(
+        'c',
+        'c',
+        named,
+        n.box,
+        { widthPx: 900, heightPx: 600, scale: 1.5 },
+        new HeuristicMetrics(),
+      )!.labels.some((l) => l.text === 'Fit'),
+    ).toBe(true)
+  })
+
+  it('Office horizontal bars list the legend in series order above or below, bottom-up beside', () => {
+    const order = (labels: { text: string; x: number; y: number }[]) =>
+      labels
+        .filter((l) => ['On time', 'Late', 'Lost'].includes(l.text))
+        .sort((a, b) => a.y - b.y || a.x - b.x)
+        .map((l) => l.text)
+    expect(order(node(2).labels)).toEqual(['On time', 'Late', 'Lost'])
+    const s = svg(0, 'Delivery outcome by mode (100 % stacked bar)')
+    const xs = ['On time', 'Late', 'Lost'].map((t) => s.indexOf(`>${t}</text>`))
+    expect(xs.every((i) => i > 0)).toBe(true)
+    expect(xs).toEqual([...xs].sort((a, b) => a - b))
+    const side = parseChartXml(xml(2).replace('<c:legendPos val="t"/>', '<c:legendPos val="r"/>'))!
+    const n = buildChartNode(
+      'c',
+      'c',
+      side,
+      node(2).box,
+      { widthPx: 900, heightPx: 600, scale: 1.5 },
+      new HeuristicMetrics(),
+    )!
+    expect(order(n.labels)).toEqual(['Lost', 'Late', 'On time'])
   })
 
   it('Office doughnut keeps two rings and a 45 percent hole', () => {

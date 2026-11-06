@@ -88,7 +88,8 @@ export interface ChartSeries {
   markerSizePt?: number
   markerColor?: string
   noLine?: boolean
-  linearTrendline?: { color?: string; widthPt?: number; dash?: string }
+  /** name: the trendline's own <c:name> (PowerPoint's legend shows "Linear (series)" without one) */
+  linearTrendline?: { color?: string; widthPt?: number; dash?: string; name?: string }
   /** Explicit per-point colors <c:dPt> (common for pies; render layer palette otherwise) */
   pointColors?: Array<string | undefined>
   /** Per-point picture/gradient/pattern fills <c:dPt><c:spPr> (bars painted with a bitmap) */
@@ -503,6 +504,9 @@ export function parseChartXml(
           color: resolveColorNode(ln?.['a:solidFill'], theme),
           widthPt: ln?.['@_w'] ? Number(ln['@_w']) / 12700 : undefined,
           dash: ln?.['a:prstDash']?.['@_val'],
+          ...(typeof trend['c:name'] === 'string' || typeof trend['c:name'] === 'number'
+            ? { name: String(trend['c:name']) }
+            : {}),
         }
       }
       const serDash = serLn?.['a:prstDash']?.['@_val']
@@ -818,8 +822,10 @@ export function parseChartXml(
     const order = plotGroups.flatMap((g) => {
       const idx: number[] = []
       for (let i = g.start; i < g.end; i++) idx.push(i)
-      // horizontal bars list bottom-up (Series N first), like the renderer stacks them
-      return (g.hbar && !catReversed) || (g.stacked && sideLegend) ? idx.reverse() : idx
+      // horizontal bars beside a side legend list bottom-up (Series N first), like the
+      // renderer stacks them; above or below the plot they go in series order (PowerPoint's
+      // PDF of fixtures/slides/05-charts.pptx)
+      return ((g.hbar && !catReversed) || g.stacked) && sideLegend ? idx.reverse() : idx
     })
     const entriesRaw = legendNode['c:legendEntry']
     const entries: any[] = Array.isArray(entriesRaw) ? entriesRaw : entriesRaw ? [entriesRaw] : []
