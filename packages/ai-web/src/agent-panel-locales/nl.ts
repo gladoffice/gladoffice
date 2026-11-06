@@ -99,6 +99,10 @@ export default {
   confirmDeleteCells: 'Cellen verwijderen of wissen: {count}',
   confirmOverwriteCells: 'Cellen met inhoud overschrijven: {count}',
   confirmDeleteContent: 'Een groot deel van het document verwijderen of vervangen (items: {count})',
+  confirmDeleteParagraphs: 'Delete or replace paragraphs: {count}',
+  confirmDeleteLines: 'Delete or replace lines: {count}',
+  confirmDeleteBars: 'Delete or empty bars: {count}',
+  confirmDeleteElements: 'Delete elements: {count}',
   confirmReplaceDocument: 'Alle inhoud van het document vervangen',
   confirmRedact:
     'Inhoud weglakken. Weggelakte tekst kan niet worden hersteld uit het opgeslagen bestand.',

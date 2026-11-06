@@ -112,6 +112,8 @@ describe('agent surface helper', () => {
       'read',
       'render',
     ])
+    // the dock asks before an unchecked edit only: the manifest names the read tools
+    expect(context.ok && context.value.manifest.readTools).toEqual(['read', 'render'])
     await surface.endRun({ runId: 'r1' })
     expect(await surface.execute({ runId: 'r1', call: call('read') })).toMatchObject({
       ok: false,

@@ -85,6 +85,7 @@ it('the Docs mount forwards assess and verifyResponse to the editor surface', as
   expect(value(await f.binding.surface.assess!({ runId: run.runId, call }))).toEqual({
     kind: 'delete-content',
     count: 12,
+    unit: 'paragraphs',
   })
   expect(
     (await f.binding.surface.verifyResponse!({ runId: run.runId, text: 'Done.', executed: [] })).ok,

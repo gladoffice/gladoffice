@@ -160,7 +160,7 @@ export const DESIGN_CHECKS = [
   'fonts are GladOffice fonts (in a saved design, another family is a warning) and cover the text scripts',
   'shape ids, line caps, image sources, links and animations',
   'text overflow and off-page elements (estimates)',
-  'layout critic: overflow, off-page, overlap, text on pictures, contrast, small text, orphans, kinsoku, alignment, gaps, empty areas, fonts, colours, stretched and upscaled pictures (guide design check)',
+  'layout critic: overflow, letter spacing, off-page, overlap, text on pictures, contrast, small text, orphans, kinsoku, alignment, gaps, empty areas, fonts, colours, stretched and upscaled pictures (guide design check)',
 ]
 
 // ── creating ───────────────────────────────────────────────────────────

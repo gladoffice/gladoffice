@@ -154,8 +154,9 @@ with a final note listing its changes`).
     text and every message, receipt and citation label is isolated
     (`unicode-bidi: isolate`, `<bdi>`) (`the dock renders headings, lists, tables, code
 and emphasis`, `hostile markup, links and bidi tricks stay inert text`). A list starts at
-    any indent, right under a paragraph line; a bullet nested in a numbered item is a
-    bullet line of that item, with its emphasis; a backslash-escaped `[ ] * \` _` is that
+    any indent, right under a paragraph line; a list item indented two or more columns
+    past its list's own is a list nested in the item before it, at any depth (`nested
+    bullets stay nested under their item`); a backslash-escaped `[ ] * \` _` is that
     character (`bullets under a paragraph line and nested under a numbered item render as
     lists`, `an escaped bracket or star is text, never a citation or emphasis`).
   - A prompt over 20 lines shows its first 20 until the user unfolds it.
@@ -207,6 +208,9 @@ takes both back`). When only the later part can be undone (the earlier is no lon
     the latest change), the dock says "Only the later part of this run was undone. Use
     the editor's Undo for the rest." and marks the run "Partly undone", never "Undone"
     (`Undo run says so when only the later part of a continued run could be undone`).
+  - The editor's Redo right after Undo run gives back exactly what the run left, in one
+    step; in Slides and Design a slide or page the redo brings back is the one shown
+    (`Redo after Undo run restores exactly what the run left`; Slides t04, 2026-11-05).
   - A tool that derives a new document opens it as a new unsaved tab, undone or
     closed on its own.
   - Editor tools never save files. The AI saves, exports and opens or creates
@@ -231,7 +235,10 @@ asks before deleting a sheet`). The workspace control's own tools carry the same
     unsupported, or an edit tool's predicate throws), the dock asks anyway, saying "The
     editor could not check what this action would change." This holds in every tab,
     whether or not its document came from a file (`a call the editor could not check
-fails closed: the dock asks the user`).
+fails closed: the dock asks the user`). A read-only tool is never asked about: the
+    context's manifest lists the catalog's read tools (`readTools`), and a failed assess
+    of one runs the call (`a failed assess asks only before an edit tool, never before a
+read-only one`).
   - Other tabs: before a run first reads or edits another tab (`tab_inspect`,
     `tab_execute`), the dock asks once per tab and run: "Read and change another tab:
     “name”" (`use-other-tab`); a document the run made itself (`document_new`,
@@ -245,7 +252,10 @@ editing another tab`).
     (`delete-sheets`), 10 or more rows or columns (`delete-rows`, `delete-columns`), a
     range of 100 or more cells (`delete_cells`, `clear_range`: `delete-cells`), or
     writing over 10 or more cells that have content (`overwrite-cells`; at most 2,000
-    cells read per written range); Docs `apply_ops` deleting 10 or more blocks and
+    cells read per written range), freezing 10 or more formulas to values
+    (`convert_to_values`, `overwrite-cells`: the step a model takes before a gated sheet
+    deletion is asked about itself, so Deny leaves the formulas; `freezing many formulas
+to values is asked about before anything changes`, T14 2026-11-05); Docs `apply_ops` deleting 10 or more blocks and
     `replace_blocks` replacing 10 or more blocks with nothing (`delete-content`),
     `write_document` with `replaceDocument` (`replace-document`); Slides and Design
     `design_apply` removing slides or pages (also `removeSection` with its slides:
@@ -272,6 +282,10 @@ them`); the
     `discard` on a tab with unsaved changes (`close-discard`) and `document_save` of a
     tab that has a file (`overwrite-file`). Smaller edits run at once: every AI run is
     undone with Undo run.
+  - A `delete-content` notice says what it counts (`unit`: Docs `paragraphs`, Code &
+    Text `lines`, Music `bars`, Slides and Design `elements`), and the dock names it:
+    "Delete or replace paragraphs: 12", "Delete elements: 11" (`a large deletion names what
+it counts`; "items: 11" read as nothing in particular, 2026-11-05).
   - A call the tool refuses anyway is not asked about: the predicate answers null and
     the tool returns its own error (Docs `replace_blocks` whose range is past the end or
     whose html parses into no blocks: `does not ask about a replace_blocks call the tool
@@ -745,7 +759,17 @@ title` (`packages/artboard/src/agent/content.test.ts`).
     (`deck`, `design`, `site`, `app`); at most `limit` (default 8, at most 20) hits with
     id, name, category, size, page count, description and tags, and for the first five
     their page roles (the templates are loaded for that). In the app, more than one hit
-    also gets `recommended`: the hit a decision picks for the query (below).
+    also gets `recommended`: the hit a decision picks for the query (below). The
+    decision sees each hit's page count. A website search for a one-page site (the query
+    says landing page, one-page or single page, in English or the other UI languages'
+    common words) answers without `recommended` and with a `hint`: the website templates
+    are multi-page sites, so a landing page is written with `write_design` as one page
+    (`a landing-page search steers to write_design instead of a multi-page site
+    template`); `gladoffice design search` and MCP `template_search` give the same hint,
+    naming one blank page (`design create --blank`) and `design apply` (`a landing-page
+    search steers to one blank page instead of a multi-page site template`; deepseek-v4-pro wrote a SaaS landing page into the four-page colour-band
+    template website-local1000-saas-landing-hero-g20270, six mostly empty 4,324 px pages,
+    showcase 06, 2026-11-05).
   - `apply_template {id, sampleContent?}`: applies a library template. A document with
     content and a template of its kind (a presentation template on a deck, a design
     template on a design, a website template on a website, an app template on an app)

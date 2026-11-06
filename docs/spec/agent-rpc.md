@@ -51,7 +51,7 @@ interface AgentProgress {
   waiting?: true // the tool waits on the user; this time is not counted toward the cap
 }
 interface AgentContext {
-  manifest: { domain: AgentDomain; tools: AgentToolDef[]; systemPrompt: string }
+  manifest: { domain: AgentDomain; tools: AgentToolDef[]; readTools?: string[]; systemPrompt: string }
   document: string // bounded, untrusted document data
   selection: { id: string; summary: string } | null
 }

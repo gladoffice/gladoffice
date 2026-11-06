@@ -17,6 +17,7 @@ import { colorKey, contrastRatio, formatColor, luminance, parseColor } from './c
 import type { TextElement } from '../types'
 import { styleRange } from '../text/runs'
 import { restyle } from '../agent/generate'
+import { applyDesignOps } from '../agent/design-ops'
 
 describe('color parsing', () => {
   it('normalizes hex and rgba', () => {
@@ -239,5 +240,34 @@ describe('contrast after a brand colour', () => {
     expect(lowContrastTexts(d)).toEqual([
       expect.objectContaining({ page: 0, id: text.id, color: '#134e4a', backdrop: '#0b0f1a' }),
     ])
+  })
+})
+
+// AI evaluation 2026-11-05 (slides t07): imported bullet squares kept their teal after a
+// warm restyle and after updateElement bulletColor, while the reply said they were orange
+describe('imported list markers', () => {
+  const marked = () => {
+    const d = createDocument({ width: 100, height: 100 })
+    d.pages[0].background = '#ffffff'
+    const text = createText({ text: 'One\nTwo', color: '#222222' }) as TextElement
+    const marker = { text: '■', x: 0, indent: 20, width: 10, height: 10, color: '#0e7490' }
+    text.paragraphs = ['One', 'Two'].map((line) => ({ runs: [{ text: line }], marker }))
+    d.pages[0].elements.push(text)
+    return { d, text: () => d.pages[0].elements[0] as TextElement }
+  }
+  it('a palette restyle maps the colour of a paragraph’s own marker', () => {
+    const { d, text } = marked()
+    expect(designPalette(d)).toContain('#0e7490')
+    mapDocColors(d, (c) => (colorKey(c) === '#0e7490' ? '#ea580c' : c))
+    expect(text().paragraphs!.map((p) => p.marker?.color)).toEqual(['#ea580c', '#ea580c'])
+  })
+  it('updateElement bulletColor recolours the paragraphs’ own markers', () => {
+    const { d } = marked()
+    const id = d.pages[0].elements[0]!.id
+    const result = applyDesignOps(d, [{ op: 'updateElement', id, set: { bulletColor: '#ea580c' } }])
+    if ('failure' in result) throw new Error(JSON.stringify(result.failure))
+    const el = result.doc.pages[0].elements[0] as TextElement
+    expect(el.bulletColor).toBe('#ea580c')
+    expect(el.paragraphs!.map((p) => p.marker?.color)).toEqual(['#ea580c', '#ea580c'])
   })
 })

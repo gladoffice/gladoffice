@@ -100,6 +100,10 @@ export default {
   confirmDeleteCells: 'Elimina o cancella celle: {count}',
   confirmOverwriteCells: 'Sovrascrivi celle con contenuto: {count}',
   confirmDeleteContent: 'Elimina o sostituisci gran parte del documento (elementi: {count})',
+  confirmDeleteParagraphs: 'Delete or replace paragraphs: {count}',
+  confirmDeleteLines: 'Delete or replace lines: {count}',
+  confirmDeleteBars: 'Delete or empty bars: {count}',
+  confirmDeleteElements: 'Delete elements: {count}',
   confirmReplaceDocument: 'Sostituisci tutto il contenuto del documento',
   confirmRedact:
     'Oscura il contenuto. Il testo oscurato non può essere recuperato dal file salvato.',

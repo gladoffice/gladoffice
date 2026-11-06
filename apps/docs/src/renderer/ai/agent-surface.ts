@@ -22,6 +22,7 @@ import {
 } from '@gladoffice/platform/agent-surface'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { TRACK_IGNORE } from '@gladoffice/docs-core/editor/revisions'
+import { LAYOUT_ONLY_META } from '@gladoffice/docs-core/editor/toc-refresh'
 import {
   AGENT_SYSTEM_PROMPT,
   buildDocContext,
@@ -156,7 +157,7 @@ const DESTRUCTIVE: Partial<
 > = {
   apply_ops(input, editor) {
     const count = deletedBlockCount(editor, input.ops)
-    return count >= LARGE_BLOCKS ? { kind: 'delete-content', count } : null
+    return count >= LARGE_BLOCKS ? { kind: 'delete-content', count, unit: 'paragraphs' } : null
   },
   replace_blocks(input, editor) {
     // a replacement with no content is a deletion
@@ -167,7 +168,9 @@ const DESTRUCTIVE: Partial<
     // a call the tool refuses (a range past the end, html with no blocks) is not asked about
     const inRange =
       Number.isInteger(start) && Number(start) >= 0 && Number(end) < editor.state.doc.childCount
-    return inRange && parsesToBlocks(html) ? { kind: 'delete-content', count } : null
+    return inRange && parsesToBlocks(html)
+      ? { kind: 'delete-content', count, unit: 'paragraphs' }
+      : null
   },
   write_document: (input) => (input.replaceDocument === true ? { kind: 'replace-document' } : null),
 }
@@ -355,6 +358,11 @@ export function createDocsAgentSurface(options: DocsAgentOptions) {
       if (tr.docChanged) {
         surface.forEachSelection((selection) => remap(selection, tr.mapping, tr.doc, ownEdit))
         if (activeEdits) remap(activeEdits, tr.mapping, tr.doc, ownEdit)
+        // a layout-only update (contents page numbers) is no one's edit: a run it
+        // followed is still the latest
+        if (tr.getMeta(LAYOUT_ONLY_META))
+          for (const edits of runs.values())
+            if (edits.doc && (edits.doc === tr.before || edits.doc.eq(tr.before))) edits.doc = tr.doc
       }
   }
   editor.on('transaction', follow)

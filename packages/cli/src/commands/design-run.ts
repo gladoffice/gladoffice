@@ -375,7 +375,7 @@ async function search(
     throw new CliError(EXIT.usage, q, undefined, {
       reason: query === undefined ? 'missing_argument' : 'invalid_argument',
     })
-  const { hits } = await searchTemplates(q, (id) =>
+  const { hits, hint } = await searchTemplates(q, (id) =>
     loadTemplate(
       id,
       (p) => resolveInput(p, ctx),
@@ -394,6 +394,7 @@ async function search(
       : 'no template matched: try fewer or other words',
     detail: {
       hits,
+      ...(hint ? { hint } : {}),
       next: 'apply one with `gladoffice design apply-template`, or lay out content with `gladoffice design write --template <id>`',
     },
   }

@@ -58,6 +58,7 @@ const execution = (value: unknown): value is ToolExecution =>
 export function createSurfaceAgentSkill(options: SurfaceAgentSkillOptions): AgentSkill {
   const context = structuredClone(options.context)
   const attachments = structuredClone(options.attachments ?? [])
+  const readTools = new Set(context.manifest.readTools ?? [])
   // only a closed editor ends the run; a slow one fails its call (timedOut)
   const lost = (reply: Reply<unknown>) => {
     if (reply.ok || reply.code !== 'disposed') return false
@@ -88,9 +89,10 @@ export function createSurfaceAgentSkill(options: SurfaceAgentSkillOptions): Agen
           call: structuredClone(call),
         })
         if (lost(assessed)) return rejected(EDITOR_LOST)
-        // a call the editor could not check fails closed: the user decides
+        // an edit the editor could not check fails closed: the user decides
         const notice = assessed.ok ? assessed.value : null
-        if ((!assessed.ok || notice) && !(await confirm(call, notice)))
+        const unchecked = !assessed.ok && !readTools.has(call.name)
+        if ((unchecked || notice) && !(await confirm(call, notice)))
           return signal?.aborted || !options.isCurrent()
             ? rejected('The run was canceled.')
             : declined()

@@ -144,14 +144,13 @@ it('a marker without its partner stays text', () => {
 
 // Sheets re-test 2026-11-05: "- Row 3: … **$42,144.85**" showed raw under a numbered item
 it('bullets under a paragraph line and nested under a numbered item render as lists', () => {
+  const row3 = [
+    { kind: 'text', text: 'Row 3: ' },
+    { kind: 'strong', children: [{ kind: 'text', text: '$42,144.85' }] },
+  ]
   expect(agentMarkdown('Totals:\n    - Row 3: **$42,144.85**')).toEqual([
     { kind: 'paragraph', children: [{ kind: 'text', text: 'Totals:' }] },
-    {
-      kind: 'list',
-      ordered: false,
-      start: 1,
-      items: [[{ kind: 'text', text: 'Row 3: ' }, { kind: 'strong', children: [{ kind: 'text', text: '$42,144.85' }] }]],
-    },
+    { kind: 'list', ordered: false, start: 1, items: [{ content: row3 }] },
   ])
   const [list] = agentMarkdown('1. Checked rows\n   - Row 3: **$42,144.85**\n2. Done')
   expect(list).toEqual({
@@ -159,15 +158,52 @@ it('bullets under a paragraph line and nested under a numbered item render as li
     ordered: true,
     start: 1,
     items: [
-      [
-        { kind: 'text', text: 'Checked rows' },
-        { kind: 'text', text: '\n• ' },
-        { kind: 'text', text: 'Row 3: ' },
-        { kind: 'strong', children: [{ kind: 'text', text: '$42,144.85' }] },
-      ],
-      [{ kind: 'text', text: 'Done' }],
+      {
+        content: [{ kind: 'text', text: 'Checked rows' }],
+        list: { kind: 'list', ordered: false, start: 1, items: [{ content: row3 }] },
+      },
+      { content: [{ kind: 'text', text: 'Done' }] },
     ],
   })
+})
+
+// AI evaluation 2026-11-05: "- Fruit\n  - Apple" showed Apple as a sibling of Fruit
+it('nested bullets stay nested under their item', () => {
+  const text = (value: string) => ({ content: [{ kind: 'text', text: value }] })
+  expect(agentMarkdown('- Fruit\n  - Apple\n    - Green\n  - Pear\n- Bread\n  more bread')).toEqual([
+    {
+      kind: 'list',
+      ordered: false,
+      start: 1,
+      items: [
+        {
+          ...text('Fruit'),
+          list: {
+            kind: 'list',
+            ordered: false,
+            start: 1,
+            items: [
+              {
+                ...text('Apple'),
+                list: { kind: 'list', ordered: false, start: 1, items: [text('Green')] },
+              },
+              text('Pear'),
+            ],
+          },
+        },
+        {
+          content: [
+            { kind: 'text', text: 'Bread' },
+            { kind: 'text', text: '\n' },
+            { kind: 'text', text: 'more bread' },
+          ],
+        },
+      ],
+    },
+  ])
+  const answer = render('- Fruit\n  - Apple\n- Bread').querySelector('.answer')!
+  expect([...answer.querySelectorAll('ul ul li')].map((li) => li.textContent)).toEqual(['Apple'])
+  expect(answer.querySelectorAll(':scope > ul > li')).toHaveLength(2)
 })
 
 it('an escaped bracket or star is text, never a citation or emphasis', () => {

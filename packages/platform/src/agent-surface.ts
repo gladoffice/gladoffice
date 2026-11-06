@@ -166,10 +166,14 @@ export function createAgentSurface<S>(host: AgentSurfaceHost<S>): HostedAgentSur
           selection = host.selection()
           id = capture(selection)
         }
+        const entries = catalog(selection)
         const context: AgentContext = {
           manifest: {
             domain: host.domain,
-            tools: catalog(selection).map((entry) => entry.tool),
+            tools: entries.map((entry) => entry.tool),
+            readTools: entries
+              .filter((entry) => entry.effect === 'read')
+              .map((entry) => entry.tool.name),
             systemPrompt: await host.systemPrompt(),
           },
           document: await host.document(selection),

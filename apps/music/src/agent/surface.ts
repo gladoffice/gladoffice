@@ -70,7 +70,7 @@ export function deletedBars(
     emptied = Math.max(emptied, filled - (after.get(key) ?? 0))
   const count = Math.max(removed, emptied)
   return count >= LARGE_BAR_COUNT || (count > 0 && count >= total - doc.sections.length)
-    ? { kind: 'delete-content', count }
+    ? { kind: 'delete-content', count, unit: 'bars' }
     : null
 }
 

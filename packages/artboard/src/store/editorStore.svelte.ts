@@ -412,7 +412,11 @@ class EditorStore {
   #restore(doc: ArtboardDocument) {
     // a gesture left open (Edit Points, a drag) would swallow every later edit's undo step
     this.#gestureStart = null
-    const pi = clamp(this.pageIndex, 0, doc.pages.length - 1)
+    // a page an undo or redo brings back is shown again (Redo after an AI run's Undo run
+    // shows the slide the run added)
+    const prev = new Set(this.doc.pages.map((page) => page.id))
+    const back = doc.pages.findIndex((page) => !prev.has(page.id))
+    const pi = clamp(back >= 0 ? back : this.pageIndex, 0, doc.pages.length - 1)
     const valid = allIds(doc.pages[pi])
     this.doc = doc
     this.pageIndex = pi

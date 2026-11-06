@@ -20,10 +20,18 @@ vi.mock('../src/web/pdf-export/render', () => ({
   },
 }))
 
+/** Pages whose picture has no ink, by their 0-based preview index. */
+const blank = vi.hoisted(() => new Set<string>())
+vi.mock('../src/renderer/ai/blank-picture', () => ({
+  isBlankPicture: async (bytes: Uint8Array) =>
+    blank.has(new TextDecoder().decode(bytes).replace('page ', '')),
+}))
+
 const disposers: Array<() => void> = []
 afterEach(() => {
   disposers.splice(0).forEach((dispose) => dispose())
   drawn.length = 0
+  blank.clear()
   document.body.replaceChildren()
 })
 const value = <T>(reply: Reply<T>): T => {
@@ -57,13 +65,13 @@ function preview(count: number) {
     },
   }
 }
-async function setup(count = 3) {
+async function setup(count = 3, text = 'A') {
   const editor = new Editor({
     element: document.createElement('div'),
     extensions: editorExtensions,
     content: {
       type: 'doc',
-      content: [{ type: 'docParagraph', content: [{ type: 'text', text: 'A' }] }],
+      content: [{ type: 'docParagraph', content: text ? [{ type: 'text', text }] : [] }],
     },
   })
   const pages = preview(count)
@@ -111,5 +119,26 @@ describe('Docs render', () => {
     value(await render({ scale: 0.5 }))
     expect(drawn[0]!.ratio).toBeCloseTo(784 / 1056)
     expect(pages.state.shown).toBe(true)
+  })
+
+  it('a render of a blank page says the page is blank', async () => {
+    const { render } = await setup(3)
+    blank.add('1')
+    const result = value(await render({ pages: [1, 2] }))
+    expect(result.output).toBe('Rendered pages 1, 2 of 3. Page 2 is blank.')
+    expect(result.images).toHaveLength(2)
+    const empty = await setup(1, '')
+    blank.add('0')
+    expect(value(await empty.render({})).output).toBe(
+      'Rendered page 1 of 1. The document is empty, so the page is blank.',
+    )
+  })
+
+  it('a render whose only page is blank while the document has content fails', async () => {
+    const { render } = await setup(1)
+    blank.add('0')
+    expect(await render({})).toMatchObject({ ok: false, code: 'stale' })
+    // the render tried again before it gave up
+    expect(drawn).toHaveLength(2)
   })
 })

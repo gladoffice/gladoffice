@@ -98,6 +98,10 @@ export default {
   confirmDeleteCells: 'सेल हटाएँ या साफ़ करें: {count}',
   confirmOverwriteCells: 'सामग्री वाले सेल ओवरराइट करें: {count}',
   confirmDeleteContent: 'दस्तावेज़ का बड़ा हिस्सा हटाएँ या बदलें (आइटम: {count})',
+  confirmDeleteParagraphs: 'Delete or replace paragraphs: {count}',
+  confirmDeleteLines: 'Delete or replace lines: {count}',
+  confirmDeleteBars: 'Delete or empty bars: {count}',
+  confirmDeleteElements: 'Delete elements: {count}',
   confirmReplaceDocument: 'दस्तावेज़ की पूरी सामग्री बदलें',
   confirmRedact:
     'सामग्री का रिडैक्शन। रिडैक्ट किया गया टेक्स्ट सहेजी गई फ़ाइल से वापस नहीं पाया जा सकता।',

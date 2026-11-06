@@ -70,6 +70,43 @@ describe('design critic', () => {
     expect(issues[0]!.severity).toBe('error')
   })
 
+  // a job title running into a skills list in the next column (showcase 13, 2026-11-05)
+  it('overlap flags texts that touch and passes a tight stack with its gap', () => {
+    const role = text({ id: 'role', text: 'Product Designer · 2018 – 2021', fontSize: 13, lineHeight: 1.2, x: 528, y: 468, width: 300, height: 16 })
+    const skill = text({ id: 'skill', text: 'Figma', fontSize: 13, lineHeight: 1.2, x: 564, y: 478, width: 200, height: 16 })
+    // a heading and its body one line apart, as templates stack them
+    const head = text({ id: 'head', text: 'Experience', fontSize: 13, lineHeight: 1.2, x: 100, y: 600, width: 300, height: 16 })
+    const body = text({ id: 'body', text: 'Lead Product Designer', fontSize: 13, lineHeight: 1.2, x: 100, y: 620, width: 300, height: 16 })
+    const issues = only(critique(doc('design', [role, skill, head, body], [816, 1056])), 'overlap')
+    expect(issues.map((i) => i.ids.sort())).toEqual([['role', 'skill']])
+    expect(issues[0]!.severity).toBe('warn')
+  })
+
+  // bullets drawn at the box's left while the text sits right (showcase 03, 2026-11-05)
+  it("overlap counts a right-aligned list's markers as its glyphs", () => {
+    const label = text({ id: 'label', text: 'The solution', fontSize: 40, x: 120, y: 500, width: 180, align: 'right' })
+    const list = text({ id: 'list', text: 'Everything is captured.\nSync happens when it can.\nEach entry keeps its time.', fontSize: 32, x: 130, y: 520, width: 1700, align: 'right', listStyle: 'bullet' })
+    const issues = only(critique(doc('deck', [label, list])), 'overlap')
+    expect(issues.map((i) => i.ids.sort())).toEqual([['label', 'list']])
+  })
+
+  it('overflow flags a paragraph wrapped a letter or two a line', () => {
+    const narrow = text({ id: 'narrow', text: 'AGENDA', fontSize: 40, x: 100, y: 100, width: 40 })
+    const fine = text({ id: 'fine', text: 'A heading that wraps over two lines', fontSize: 40, x: 100, y: 400, width: 500 })
+    const issues = only(critique(doc('deck', [narrow, fine])), 'overflow').filter((i) => /letter/.test(i.message))
+    expect(issues.map((i) => i.ids)).toEqual([['narrow']])
+    expect(issues[0]!.severity).toBe('error')
+  })
+
+  // letterSpacing 2 (meant as px) spread an eyebrow's letters a font size apart (showcase 04)
+  it('letter-spacing flags tracking over half an em', () => {
+    const wide = text({ id: 'wide', text: 'THE PROBLEM', fontSize: 26, letterSpacing: 2, x: 140, y: 110, width: 600 })
+    const tracked = text({ id: 'tracked', text: 'THE SOLUTION', fontSize: 26, letterSpacing: 0.2, x: 140, y: 300, width: 600 })
+    const issues = only(critique(doc('deck', [wide, tracked])), 'letter-spacing')
+    expect(issues.map((i) => i.ids)).toEqual([['wide']])
+    expect(issues[0]!.severity).toBe('warn')
+  })
+
   // a wave band through a title, a ring half over a heading (real-model designs 09-11)
   it('overlap flags a decoration whose edge crosses a text and passes a panel, a highlight and a far shape', () => {
     const title = text({ id: 'title', text: 'Taco Tuesday', fontSize: 120, x: 60, y: 100, width: 1000 })

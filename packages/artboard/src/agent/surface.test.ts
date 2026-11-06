@@ -61,6 +61,21 @@ const byId = (id: string) => page().elements.find((el) => el.id === id)
 describe('artboard agent surface', () => {
   beforeEach(() => editor.loadDoc(createDocument({ width: 100, height: 100 })))
 
+  // "make this shorter" with the title selected rewrote every text (t03, 2026-11-05)
+  it('the context names the selected elements and scopes "this" to them', async () => {
+    const { agent, value } = open(design())
+    const none = value(await agent.inspect({}))
+    expect(none.document).not.toMatch(/^Selected/m)
+    editor.select(['title'])
+    const context = value(await agent.inspect({}))
+    expect(context.selection?.summary).toContain('Hello {{Name}}')
+    const line = context.document.split('\n').find((l) => l.startsWith('Selected'))
+    expect(line).toContain('title')
+    expect(line).toContain('Hello {{Name}}')
+    expect(line).toMatch(/"this"/)
+    expect(line).toMatch(/only/)
+  })
+
   it('design surface applies catalog ops and undoes the run as one step', async () => {
     const { begin, undo } = open(design())
     const run = await begin('run-1')
@@ -358,7 +373,7 @@ describe('artboard agent surface', () => {
     const next = await begin('later')
     expect(
       value(await agent.assess!({ runId: 'later', call: { id: 'b', name: 'design_apply', input: { ops: removeOwn } } })),
-    ).toEqual({ kind: 'delete-content', count: 12 })
+    ).toEqual({ kind: 'delete-content', count: 12, unit: 'elements' })
     await next.end()
   })
 
@@ -593,6 +608,25 @@ describe('artboard agent surface', () => {
     await run.end()
     expect(await undo('slides')).toBe('undone')
     expect(editor.doc.pages).toHaveLength(1)
+  })
+
+  // AI evaluation 2026-11-05 (slides t04): Redo after Undo run did not give the run's deck back
+  it('Redo after Undo run restores exactly what the run left', async () => {
+    const { begin, undo } = open(deck())
+    const run = await begin('closing')
+    await run.call('add_slide', { layout: 'Title and Content' })
+    const title = editor.doc.pages[1]!.elements.find((el) => el.type === 'text')!.id
+    await run.call('design_apply', { ops: [{ op: 'setText', id: title, text: 'Thank you' }] })
+    await run.call('design_apply', { ops: [{ op: 'move', id: title, x: 20, y: 30 }] })
+    await run.end()
+    const after = editor.doc
+    const shown = editor.pageIndex
+    expect(await undo('closing')).toBe('undone')
+    expect(editor.doc.pages).toHaveLength(1)
+    editor.redo()
+    expect(editor.doc).toBe(after)
+    expect(editor.pageIndex).toBe(shown)
+    expect(editor.future).toHaveLength(0)
   })
 
   it('design surface refuses edits in Slide Master view', async () => {

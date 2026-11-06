@@ -73,6 +73,25 @@ it('Sheets marks overwriting many cells that have content and leaves them unchan
   await f.end()
 })
 
+// AI evaluation 2026-11-05 (T14): the model froze 18 links to the monthly sheets before
+// the gated sheet deletion, and Deny left them frozen
+it('freezing many formulas to values is asked about before anything changes', async () => {
+  const { f, assess } = setup()
+  const sheet = f.workbook.getSheetBySheetId('data')!
+  sheet.getRange('A1:A12').setValues(Array.from({ length: 12 }, (_, row) => [{ v: row + 1 }]))
+  sheet.getRange('B1:B12').setValues(Array.from({ length: 12 }, (_, row) => [{ f: `=A${row + 1}*2` }]))
+  await f.begin()
+  expect(await assess([{ op: 'convert_to_values', sheetId: 'data', range: 'A1:B12' }])).toEqual({
+    kind: 'overwrite-cells',
+    count: 12,
+  })
+  // a few formulas, or plain values, are not
+  expect(await assess([{ op: 'convert_to_values', sheetId: 'data', range: 'B1:B3' }])).toBeNull()
+  expect(await assess([{ op: 'convert_to_values', sheetId: 'data', range: 'A1:A12' }])).toBeNull()
+  expect(sheet.getRange('B12').getFormula()).toBe('=A12*2')
+  await f.end()
+})
+
 it('a batch that would be refused is not asked about', async () => {
   const { f, assess } = setup()
   await f.begin()

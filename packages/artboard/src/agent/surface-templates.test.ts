@@ -132,6 +132,28 @@ describe('artboard agent template tools', () => {
     expect(fills(editor.doc)).not.toContain('#0b6e4f')
   })
 
+  // showcase 06 (2026-11-05): a SaaS landing page written into a four-page site template
+  it('a landing-page search steers to write_design instead of a multi-page site template', async () => {
+    const decide = vi.fn<Decider>(async () => ({ template: { type: 'choice', choice: 'harbour-site' } }))
+    const site = createDocument({ name: 'Site', width: 1440, height: 900 })
+    site.kind = 'site'
+    const { begin } = open(site, decide)
+    const run = await begin('landing')
+    for (const query of ['bakery landing page', 'one-page website for a bakery', '面包店落地页']) {
+      const found = out(await run.call('template_search', { query, kind: 'site' }))
+      expect(found.recommended).toBeUndefined()
+      expect(found.hint).toMatch(/write_design/)
+    }
+    expect(decide).not.toHaveBeenCalled()
+    // a site search that is not for one page is decided as before, and the decision sees page counts
+    const found = out(await run.call('template_search', { query: 'website', kind: 'site' }))
+    expect(found.hint).toBeUndefined()
+    expect(found.recommended).toBe('harbour-site')
+    const question = decide.mock.calls[0]![1].template as { criteria: Record<string, string> }
+    expect(Object.values(question.criteria).every((c) => /\d+ pages?/.test(c))).toBe(true)
+    await run.end()
+  })
+
   it("apply_template keeping content takes the template's style, not the old design items", async () => {
     // docs/spec/ai.md, apply_template (owner decision, 2026-10-25)
     const doc = deckWithContent()
@@ -439,7 +461,9 @@ describe('artboard agent template tools', () => {
   it('the artboard manifest stays within its byte budget', async () => {
     // a deck with the template tools: the largest artboard catalog (docs/spec/agent-editors.md)
     const { manifest } = (await open(deckWithContent()).begin('budget')).context
-    const bytes = new TextEncoder().encode(JSON.stringify(manifest)).byteLength
+    // what the model is sent: the dock keeps the read-tool list (readTools) to itself
+    const { readTools: _readTools, ...sent } = manifest
+    const bytes = new TextEncoder().encode(JSON.stringify(sent)).byteLength
     // 13,460 UTF-8 bytes with the creation brief and local-edit rules (2026-10-20);
     // 14,186 with measure_text, arrange, renameDocument and the shorter fonts line (2026-10-23);
     // 14,527 with fixPositions (2026-11-01); 14,644 with the sample-text rule (2026-11-05);

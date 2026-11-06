@@ -97,7 +97,9 @@ export function destructiveDesignCall(
           .map((op) => op.id)
           .filter((id): id is string => typeof id === 'string' && now.has(id) && before.has(id)),
       ).size
-      return elements >= LARGE_ELEMENT_COUNT ? { kind: 'delete-content', count: elements } : null
+      return elements >= LARGE_ELEMENT_COUNT
+        ? { kind: 'delete-content', count: elements, unit: 'elements' }
+        : null
     }
     case 'write_design':
     case 'write_content':

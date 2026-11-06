@@ -98,6 +98,10 @@ export default {
   confirmDeleteCells: 'Padam atau kosongkan sel: {count}',
   confirmOverwriteCells: 'Tulis ganti sel yang ada kandungan: {count}',
   confirmDeleteContent: 'Padam atau gantikan sebahagian besar dokumen (item: {count})',
+  confirmDeleteParagraphs: 'Delete or replace paragraphs: {count}',
+  confirmDeleteLines: 'Delete or replace lines: {count}',
+  confirmDeleteBars: 'Delete or empty bars: {count}',
+  confirmDeleteElements: 'Delete elements: {count}',
   confirmReplaceDocument: 'Gantikan semua kandungan dokumen',
   confirmRedact:
     'Pemadaman kandungan. Teks yang dipadam tidak boleh dipulihkan daripada fail yang disimpan.',

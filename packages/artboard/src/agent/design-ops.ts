@@ -329,7 +329,7 @@ const textStyle = {
   strike: z.boolean(),
   align: z.enum(['left', 'center', 'right', 'justify']),
   lineHeight: z.number().min(0.5).max(4).describe('× the font size'),
-  letterSpacing: z.number().min(-1).max(2).describe('em'),
+  letterSpacing: z.number().min(-0.5).max(0.8).describe('em'),
   color,
 }
 
@@ -526,6 +526,15 @@ function writeFields(el: CanvasElement, set: Record<string, unknown>): void {
     delete el.pictureOrigin
   }
   if (text !== undefined && el.type === 'text') setPlainText(el, text as string)
+  // an imported paragraph's own marker wins over the box's bullet colour: recolour it too
+  const bulletColor = set.bulletColor
+  if (typeof bulletColor === 'string' && el.type === 'text' && el.paragraphs?.some((p) => p.marker))
+    setParagraphs(
+      el,
+      el.paragraphs.map((p) =>
+        p.marker ? { ...p, marker: { ...p.marker, color: bulletColor } } : p,
+      ),
+    )
   if (shapeFill !== undefined && el.type === 'shape') setShapeFill(el, shapeFill as Fill)
 }
 

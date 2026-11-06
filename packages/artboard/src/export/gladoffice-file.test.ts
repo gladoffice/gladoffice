@@ -107,6 +107,46 @@ describe('.glad group nesting', () => {
   })
 })
 
+describe('.glad refusal reasons', () => {
+  const file = (elements: unknown[]) =>
+    JSON.stringify({
+      schema: 3,
+      name: 'x',
+      width: 100,
+      height: 100,
+      pages: [
+        { id: 'p1', background: '#fff', elements: [] },
+        { id: 'p2', background: '#fff', elements },
+      ],
+    })
+  const box = { x: 0, y: 0, width: 10, height: 10 }
+
+  it('a refused design file names the page, the element and the reason', () => {
+    expect(() =>
+      parseGladOfficeFile(
+        file([{ id: 'rembed', type: 'embed', src: 'https://example.com/e', code: '', ...box }]),
+      ),
+    ).toThrow('Not a valid .glad design file: page 2, element "rembed" (embed) has no known kind')
+    expect(() =>
+      parseGladOfficeFile(
+        file([
+          {
+            id: 'clip',
+            type: 'media',
+            kind: 'video',
+            src: 'https://example.com/v.mp4',
+            mimeType: 'video/mp4',
+            ...box,
+          },
+        ]),
+      ),
+    ).toThrow(
+      'Not a valid .glad design file: page 2, element "clip" (media) plays from outside the file; a design file carries its own video and audio and never loads a remote address',
+    )
+    expect(() => parseGladOfficeFile('{')).toThrow('Not a valid .glad design file: not JSON')
+  })
+})
+
 describe('safeFileName', () => {
   it('strips hostile characters and never returns empty', () => {
     expect(safeFileName('a/b\\c:d*e?f"g<h>i|j')).toBe('abcdefghij')

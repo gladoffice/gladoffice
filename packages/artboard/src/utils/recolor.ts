@@ -152,6 +152,8 @@ function forEachColor(doc: ArtboardDocument, cb: (color: string) => void) {
       case 'text':
         cb(el.color)
         runs(el.paragraphs ? allRuns(el) : [])
+        // imported list markers carry their own colour
+        for (const p of el.paragraphs ?? []) if (p.marker?.color) cb(p.marker.color)
         if (el.backgroundColor) cb(el.backgroundColor)
         if (el.strokeColor) cb(el.strokeColor)
         if (el.bulletColor) cb(el.bulletColor)

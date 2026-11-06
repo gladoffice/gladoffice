@@ -2,7 +2,8 @@
 /**
  * Which `propose_operations` batches the dock confirms first (docs/spec/ai.md,
  * Confirming destructive actions): deleting a sheet, many rows or columns, a large
- * range, or overwriting many cells that have content. Read-only and bounded: at most
+ * range, or overwriting many cells that have content (freezing many formulas to values
+ * among them). Read-only and bounded: at most
  * MAX_CHECKED_CELLS cells are read per written range.
  */
 import type { DestructiveNotice } from '@gladoffice/platform'
@@ -59,8 +60,16 @@ function writtenRange(op: Operation): RangeBounds | null {
   }
 }
 
-/** Cells with content in `bounds` (the first MAX_CHECKED_CELLS cells of a larger range). */
-async function filledCells(readers: Readers, sheetId: string, bounds: RangeBounds) {
+/**
+ * Cells with content in `bounds` (the first MAX_CHECKED_CELLS cells of a larger range);
+ * with `formulas`, only the cells that hold a formula.
+ */
+async function filledCells(
+  readers: Readers,
+  sheetId: string,
+  bounds: RangeBounds,
+  formulas = false,
+) {
   let checked = bounds
   if (rangeCellCount(bounds) > MAX_CHECKED_CELLS) {
     const width = bounds.endColumn - bounds.startColumn + 1
@@ -74,7 +83,7 @@ async function filledCells(readers: Readers, sheetId: string, bounds: RangeBound
   if ((await readers.ensureRangeLoaded?.(checked, sheetId)) === false) return 0
   const cells = readers.readCells(rangeAddresses(checked), sheetId)
   return Object.values(cells).filter(
-    (cell) => !!cell.formula || (cell.value !== null && cell.value !== ''),
+    (cell) => !!cell.formula || (!formulas && cell.value !== null && cell.value !== ''),
   ).length
 }
 
@@ -100,10 +109,12 @@ export async function destructiveOperations(
       else if (op.op === 'delete_cells' || op.op === 'clear_range')
         cells += rangeCellCount(parseRange(String(op.range)))
       else {
-        const written = writtenRange(op)
+        // freezing formulas to values overwrites them (the formulas are gone)
+        const freeze = op.op === 'convert_to_values'
+        const written = freeze ? parseRange(String(op.range)) : writtenRange(op)
         if (written && checked < MAX_BATCH_CHECKED_CELLS) {
           checked += Math.min(rangeCellCount(written), MAX_CHECKED_CELLS)
-          overwritten += await filledCells(readers, sheetId, written)
+          overwritten += await filledCells(readers, sheetId, written, freeze)
         }
       }
     } catch {

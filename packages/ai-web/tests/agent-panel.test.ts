@@ -808,6 +808,30 @@ it('a call the editor could not check and another tab are asked about in plain w
   expect(ui.getByText('Delete pages: 4, 5')).toBeTruthy()
 })
 
+// AI evaluation 2026-11-05: "Delete or replace a large part of the document (items: 11)"
+it('a large deletion names what it counts', () => {
+  const { session, ui } = setup()
+  const units = {
+    paragraphs: 'Delete or replace paragraphs: 12',
+    lines: 'Delete or replace lines: 60',
+    bars: 'Delete or empty bars: 8',
+    elements: 'Delete elements: 11',
+  } as const
+  for (const [unit, text] of Object.entries(units)) {
+    const count = Number(text.split(': ')[1])
+    session.emit({
+      status: 'running',
+      confirm: {
+        id: unit,
+        tool: 'apply_ops',
+        notice: { kind: 'delete-content', count, unit: unit as keyof typeof units },
+      },
+    })
+    flushSync()
+    expect(ui.getByText(text)).toBeTruthy()
+  }
+})
+
 it('the status line says what the model is doing, and a failure names the provider problem', async () => {
   const { session, ui } = setup()
   session.emit({ status: 'running', runId: 'r1', phase: 'thinking' })
