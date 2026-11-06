@@ -4803,6 +4803,10 @@ Two fields PowerPoint decks need most, both optional and absent by default
   schemas never shipped). Unknown values are dropped. Groups nest at most 64 deep, the
   cap PowerPoint import keeps: grouping does not nest deeper, and a deeper file is not a
   design file, refused before anything recurses into it (it overflowed the stack).
+- A refused file says why: the error reads "Not a valid .glad design file: " and names
+  the page, the element and what is wrong, such as an embed with no known kind or a
+  video or audio whose src is not inside the file (a remote address is never loaded).
+  The user sees it in the open error and an agent sees it in the tool result.
 - PPTX import reads both (no more `text.vertical-align` approximation); export writes
   `anchor` and `show="0"`.
 - **Acceptance:**
@@ -4811,6 +4815,7 @@ Two fields PowerPoint decks need most, both optional and absent by default
   - `opens groups nested 64 deep, as PowerPoint import keeps them`,
     `rejects groups nested 65 deep as not a design file`,
     `grouping stops where a group would nest deeper than a design file holds`
+  - `a refused design file names the page, the element and the reason`
   - `a fixed-height text box aligns its text top, middle or bottom`
   - `hidden slides are skipped when presenting`
   - `pptx anchors and hidden slides round-trip`
