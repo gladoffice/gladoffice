@@ -106,8 +106,11 @@
     <Icon icon={Redo2} size={16} />
   </IconBtn>
 
-  <!-- right cluster: tighter on a phone, so a long File label (ファイル) leaves Export on screen -->
-  <div class="ml-auto flex shrink-0 items-center gap-1 sm:gap-2">
+  <!-- right cluster: tighter on a phone, so a long File label (ファイル) leaves Export on screen;
+       below 640 px it may shrink and slide in its own row, never the page (320 px) -->
+  <div
+    class="ml-auto flex min-w-0 items-center gap-1 overflow-x-auto sm:shrink-0 sm:gap-2 sm:overflow-x-visible"
+  >
     {#if preview.offered}
       <!-- a website's preview width (loaded when first shown) -->
       {#await import('../responsive/WidthSwitch.svelte') then { default: WidthSwitch }}
@@ -239,7 +242,7 @@
         title={t('Presenter view: notes and the next slide here, slides in a second window')}
         aria-label={t('Presenter view')}
         onclick={() => (ui.presenter = true)}
-        class="flex h-8 shrink-0 items-center justify-center rounded-lg border border-ink-200 px-2 text-ink-700 transition-colors hover:bg-ink-50"
+        class="hidden h-8 shrink-0 items-center justify-center rounded-lg sm:flex border border-ink-200 px-2 text-ink-700 transition-colors hover:bg-ink-50"
       >
         <Icon icon={Presentation} size={14} />
       </button>

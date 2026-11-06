@@ -91,6 +91,15 @@ describe('flow export (docs/spec/auto-layout.md, CSS export)', () => {
     expect(html).toMatch(/data-el-id="b"[^]*?font-size: ?calc\(16 \* var\(--fu, ?1px\)\)/)
   })
 
+  it("a breakpoint's text size never computes under its designed size", () => {
+    // 12 / 14 = 0.857142…: rounded down to 0.8571 the phone size read 11.9994 px
+    const label = setOverride({ ...createText({ id: 'l', text: 'TIME', fontSize: 14 }), layout: { width: 'fill' as const } }, 'phone', { fontSize: 12 })
+    const html = page(site([group('col', [label], { autoLayout: al({ direction: 'column' }) })]))
+    const fu = [...html.matchAll(/\[data-el-id="l"\]\{[^}]*--fu: ?([0-9.]+)px/g)].map((m) => Number(m[1]))
+    expect(fu.length).toBeGreaterThan(0)
+    for (const k of fu) expect(14 * k).toBeGreaterThanOrEqual(12)
+  })
+
   it('a section picture under its text shows whole above the text on a phone', () => {
     const fullBleed = { absolute: true, constraints: { h: 'left-right', v: 'top-bottom' } } as const
     const ground = { ...createShape({ id: 'ground', x: 0, y: 0, width: 1440, height: 760 }), layout: fullBleed }

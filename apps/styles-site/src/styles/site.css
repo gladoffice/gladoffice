@@ -1031,6 +1031,8 @@ body > .site-footer {
 }
 .browse-axis input {
   width: 100%;
+  /* a range input's own 2 px side margins would push it past the panel at 320 px */
+  margin-inline: 0;
   accent-color: var(--a);
 }
 .browse-poles {

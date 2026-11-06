@@ -125,7 +125,7 @@ type Kind = 'ht' | 'hr' | 'hb' | 'hc'
 const hoverRules = (k: (kind: Kind) => string, still: boolean) => `
 ${k('ht')}:is(:hover,:focus-visible) [style*="text-decoration"]{text-decoration-line:underline!important;text-decoration-thickness:.07em!important;text-underline-offset:.2em!important}
 ${k('hr')}:is(:hover,:focus-visible),${k('hr')}:is(:hover,:focus-visible) *{text-decoration-line:underline!important;text-decoration-thickness:.07em!important;text-underline-offset:.2em!important}
-${k('hb')}::before{content:"";position:absolute;inset:0;border-radius:inherit;background:oklch(from var(--gl-ink,currentColor) calc(1 - l) 0 h);opacity:0;transition:${still ? 'none' : 'opacity .16s'};pointer-events:none}
+${k('hb')}::before{content:"";position:absolute;inset:0;border-radius:inherit;background:oklch(from var(--gl-ink,currentColor) clamp(0, calc((0.56 - l) * 1000), 1) 0 h);opacity:0;transition:${still ? 'none' : 'opacity .16s'};pointer-events:none}
 ${k('hb')}:is(:hover,:focus-visible)::before{opacity:.12}
 ${
   still
@@ -142,7 +142,8 @@ const both = (kind: Kind) => `:is(.gl-${kind},.gl-o${kind})`
  * The default hovers (`gl-ht` text links, `gl-hr` links on a run of text, `gl-hb` buttons,
  * `gl-hc` pictures and cards) and a collapsed menu's links, under the document's motion
  * policy (docs/spec/motion.md, 1.5 and 9.27). A button's fill moves away from its label's
- * lightness (a light label darkens it, a dark one lightens it), so its contrast only grows,
+ * lightness to white or black (a light label darkens it, a dark or mid-tone one, OKLCH
+ * lightness under 0.56, lightens it), so its contrast only grows,
  * in both schemes. A link with a hover of its own also carries its kind's still default
  * (`gl-o<kind>`), shown where its own hover does not play: always under `never`, under
  * reduced motion under `system` and `hover-only` (whose hovers move as designed otherwise),

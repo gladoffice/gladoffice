@@ -703,7 +703,8 @@ export function flowMarkup(
               ? { '--fu': `clamp(${Math.round((fluidFloor(el) / size) * 1e4) / 1e4}px, calc(100vw / ${designWidth}), 1px)` }
               : { '--fu': '1px' }
           const k = e.type === 'text' ? e.fontSize / size : 1
-          return { '--fu': `${Math.round(k * 1e4) / 1e4}px` }
+          // rounded up: a designed breakpoint size never reads a fraction under it (11.9994 px)
+          return { '--fu': `${Math.ceil(k * 1e4 - 1e-6) / 1e4}px` }
         }) as unknown as [Decls, Decls, Decls]
         n.style.setProperty('--fu', fu[0]['--fu']!)
         rules.push({ sel, decls: fu })

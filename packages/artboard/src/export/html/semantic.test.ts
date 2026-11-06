@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 import type { ArtboardDocument, AutoLayout, CanvasElement, ElementAnimation } from '../../types'
 import { createDocument, createImage, createLine, createShape, createText } from '../../utils/factory'
 import { buildHtmlFiles } from './bundle'
-import { gradientCss } from './semantic'
+import { gradientCss, linkCss } from './semantic'
 
 const al = (more: Partial<AutoLayout> = {}): AutoLayout => ({
   direction: 'column',
@@ -58,6 +58,25 @@ function exported(doc: ArtboardDocument) {
   const timeline = JSON.parse(/var TIMELINE = (.*);\n/.exec(html)![1]!)
   return { html, dom, timeline, el: (id: string) => dom.querySelector<HTMLElement>(`[data-el-id="${id}"]`) }
 }
+
+describe('the default button hover', () => {
+  it('tints a button with pure white or black, away from its label, never a mid grey', () => {
+    const css = linkCss()
+    const tint = css.match(/\.gl-hb::before\{[^}]*background:oklch\(from var\(--gl-ink,currentColor\) ([^ ]+(?: [^ ]+)*?) 0 h\)/)
+    expect(tint).not.toBeNull()
+    // the lightness the rule computes for a label of OKLCH lightness l
+    const lightness = (l: number) => {
+      const m = tint![1]!.match(/^clamp\(0, calc\(\(([0-9.]+) - l\) \* (\d+)\), 1\)$/)
+      expect(m).not.toBeNull()
+      return Math.min(1, Math.max(0, (Number(m![1]) - l) * Number(m![2])))
+    }
+    // a dark label lightens the fill, a light one darkens it; a mid-tone teal (l 0.49) as well
+    expect(lightness(0.2)).toBe(1)
+    expect(lightness(0.49)).toBe(1)
+    expect(lightness(0.62)).toBe(0)
+    expect(lightness(0.95)).toBe(0)
+  })
+})
 
 describe('semantic boxes and links', () => {
   it('a plain rounded rectangle exports as a div with CSS and no SVG', () => {

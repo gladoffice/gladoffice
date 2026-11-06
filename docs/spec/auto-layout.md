@@ -581,8 +581,11 @@ designWidth), 1px)` for desktop display type and `breakpointSize/size px` below.
   390 px no text reads under 12 px: a size under 12 px at some breakpoint is written
   `max(var(--fmin, 0px), calc(N * var(--fu)))`, with `--fmin: 12px` on `.al-page` only under
   390 px, so 390 px and up keep the design (2026-11-03: 2,610 texts in 453 templates read
-  9–11 px at 320 px). Acceptance (`flow.test.ts`): `text under 12 px reads at least 12 px
-  below 390 px and as designed from 390 px up`.
+  9–11 px at 320 px). A breakpoint's `--fu` is rounded up to four decimals, never down,
+  so a designed breakpoint size is never read a fraction under it (14 px set to 12 px on a
+  phone read 11.9994 px: QA scan 4, 42 texts in 12 templates). Acceptance (`flow.test.ts`):
+  `text under 12 px reads at least 12 px below 390 px and as designed from 390 px up`,
+  `a breakpoint's text size never computes under its designed size`.
 - **Breakpoints**: one `@media (max-width:1023.98px)` and one `@media (max-width:639.98px)`
   block per page. Every element's declarations are computed at desktop, tablet and phone
   from the effective model (its own overrides and its parent's), and each block holds what
