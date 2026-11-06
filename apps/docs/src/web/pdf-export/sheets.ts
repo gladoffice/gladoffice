@@ -83,8 +83,35 @@ export async function copySheet(sheet: HTMLElement, holder: HTMLElement): Promis
   await Promise.all(
     Array.from(copy.querySelectorAll('img'), (image) => image.decode().catch(() => undefined)),
   )
-  await copy.ownerDocument.fonts?.ready
+  // laying the copy out starts loading the faces it draws
+  copy.getBoundingClientRect()
+  await facesLoaded(copy.ownerDocument)
   return copy
+}
+
+/** The longest a copy waits for its faces; a face still loading then draws as it is. */
+const FACES_WAIT_MS = 10_000
+
+/**
+ * Once no font face in `doc` is loading any more (each loaded or failed), at most
+ * `limit` ms. Not `document.fonts.ready`: WebKit keeps the editor frame's font set
+ * "loading" with no face loading, for 30 s to minutes, which held a one-page render
+ * past the AI step's deadline (docs/spec/docs-pdf-export.md, Pages). The faces' status
+ * is polled as well: there a face's `loaded` can stay pending after it has loaded.
+ */
+export async function facesLoaded(doc: Document, limit = FACES_WAIT_MS): Promise<void> {
+  const faces = doc.fonts as (FontFaceSet & Iterable<FontFace>) | undefined
+  if (!faces) return
+  const deadline = Date.now() + limit
+  for (;;) {
+    const loading = Array.from(faces).filter((face) => face.status === 'loading')
+    const left = deadline - Date.now()
+    if (loading.length === 0 || left <= 0) return
+    await Promise.race([
+      Promise.all(loading.map((face) => face.loaded.catch(() => undefined))),
+      new Promise((resolve) => setTimeout(resolve, Math.min(50, left))),
+    ])
+  }
 }
 
 /** Blocks without positioned or floating content cannot reach a page from further away. */

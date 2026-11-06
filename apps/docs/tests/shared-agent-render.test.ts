@@ -3,7 +3,7 @@
 // are stand-ins and the page pictures are stubbed; the browser test draws real ones.
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { Editor } from '@tiptap/core'
-import type { Reply, ToolExecution } from '@gladoffice/platform'
+import type { AgentProgress, Reply, ToolExecution } from '@gladoffice/platform'
 import { editorExtensions } from '@gladoffice/docs-core/editor/extensions'
 import { createDocsAgentSurface } from '../src/renderer/ai/agent-surface'
 
@@ -14,8 +14,10 @@ vi.mock('../src/web/pdf-export/render', () => ({
     _isCurrent: () => boolean,
     _families: string[],
     ratio: (width: number, height: number) => number,
+    onPage?: (done: number, total: number) => void,
   ) => {
     drawn.push({ pages: sheets.map((sheet) => sheet.dataset.pvPage!), ratio: ratio(816, 1056) })
+    sheets.forEach((_, i) => onPage?.(i + 1, sheets.length))
     return sheets.map((sheet) => new TextEncoder().encode(`page ${sheet.dataset.pvPage}`))
   },
 }))
@@ -90,8 +92,14 @@ async function setup(count = 3, text = 'A') {
   // a read tool: offered on a read-only document
   expect(context.manifest.tools.map((tool) => tool.name)).toContain('render')
   value(await adapter.surface.beginRun({ runId: 'r', attachmentIds: [] }))
-  const render = (input: Record<string, unknown>): Promise<Reply<ToolExecution>> =>
-    adapter.surface.execute({ runId: 'r', call: { id: 'c', name: 'render', input } })
+  const render = (
+    input: Record<string, unknown>,
+    onProgress?: (progress: AgentProgress) => void,
+  ): Promise<Reply<ToolExecution>> =>
+    adapter.surface.execute(
+      { runId: 'r', call: { id: 'c', name: 'render', input } },
+      { onProgress },
+    )
   return { pages, render }
 }
 
@@ -140,5 +148,16 @@ describe('Docs render', () => {
     expect(await render({})).toMatchObject({ ok: false, code: 'stale' })
     // the render tried again before it gave up
     expect(drawn).toHaveLength(2)
+  })
+
+  it('Docs render reports each page it draws, which keeps a slow render alive', async () => {
+    const { render } = await setup(3)
+    const reports: AgentProgress[] = []
+    value(await render({ pages: [1, 3] }, (progress) => reports.push(progress)))
+    expect(reports).toEqual([
+      { done: 0, total: 2 },
+      { done: 1, total: 2 },
+      { done: 2, total: 2 },
+    ])
   })
 })

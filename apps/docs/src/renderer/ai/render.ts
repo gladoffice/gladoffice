@@ -5,7 +5,7 @@
  * text. A closed preview opens for the render and closes again.
  */
 import type { Editor } from '@tiptap/core'
-import type { AgentImage, ToolExecution } from '@gladoffice/platform'
+import type { AgentImage, AgentProgress, ToolExecution } from '@gladoffice/platform'
 import { AgentSurfaceError } from '@gladoffice/platform/agent-surface'
 import {
   bytesImage,
@@ -92,6 +92,8 @@ export async function renderDocs(
   input: Record<string, unknown>,
   signal: AbortSignal,
   isCurrent: () => boolean,
+  /** Each step reports, which keeps a slow render's call alive (agent-rpc.md, Long calls). */
+  progress: (progress: AgentProgress) => void = () => {},
 ): Promise<ToolExecution> {
   const scale = renderScale(input)
   const doc = editor.view.dom.ownerDocument
@@ -102,6 +104,7 @@ export async function renderDocs(
   try {
     const pages = await laidOutPages(doc, signal)
     const indexes = renderPages(input, pages.length, opened ? 0 : pageInView(pages), 1)
+    progress({ done: 0, total: indexes.length })
     const { sheetPictures } = await import('../../web/pdf-export/render')
     const draw = async () => {
       try {
@@ -110,6 +113,7 @@ export async function renderDocs(
           () => isCurrent() && !signal.aborted,
           documentFonts(editor),
           (width, height) => renderRatio(width, height, scale),
+          (done, total) => progress({ done, total }),
         )
       } catch (error) {
         if (error instanceof Error && error.name === 'PdfExportCancelled')

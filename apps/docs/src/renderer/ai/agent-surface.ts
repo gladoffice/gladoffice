@@ -517,13 +517,20 @@ export function createDocsAgentSurface(options: DocsAgentOptions) {
         mutated: false,
       }
     if (call.name === DOCS_RENDER.tool.name && options.pagePreview)
-      return renderDocs(editor, options.pagePreview, call.input, run.signal, () => {
-        try {
-          return current() === edits.source
-        } catch {
-          return false
-        }
-      })
+      return renderDocs(
+        editor,
+        options.pagePreview,
+        call.input,
+        run.signal,
+        () => {
+          try {
+            return current() === edits.source
+          } catch {
+            return false
+          }
+        },
+        run.progress,
+      )
     if (READS.has(call.name)) {
       const available = reads()
       const execution = await executeTool(
