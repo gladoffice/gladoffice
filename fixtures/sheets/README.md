@@ -74,8 +74,10 @@ values.
   (no repair offered). It stored the spill reference and the LET name as typed
   (`ROWS(F2#)`, `LET(avg,…)`); Excel's file form is `ROWS(_xlfn.ANCHORARRAY(F2))` and
   `_xlfn.LET(_xlpm.avg,…,_xlpm.avg)`. Fixed 2026-11-03; the fixed file still has to be
-  opened in Excel once. GladOffice's save writes a typed `F2#`, LET name or `@` the same
-  invalid way, and its formula bar shows `ANCHORARRAY(F2)` and `_xlpm.avg`.
+  opened in Excel once. GladOffice's save wrote a typed `F2#`, LET name or `@` the same
+  invalid way, and its formula bar showed `ANCHORARRAY(F2)` and `_xlpm.avg`; both fixed
+  2026-11-03 (file form on save, Excel's form on open). A typed `=F2#` alone is saved as
+  a dynamic array (`t="array"`, `cm="1"`) since 2026-11-06, so Excel spills it.
 - `17-tables.xlsx`: Excel shows `#NAME?` for `COUNTA(SalesTbl[#Data])/COLUMNS(SalesTbl)`
   (K4): the file stores the bare table name, Excel's file form is `SalesTbl[]`.
   GladOffice computes 24. The totals-row SUBTOTAL references give Excel's values, as in

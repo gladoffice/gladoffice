@@ -304,6 +304,25 @@ describe('future function markers', () => {
     expect(spillsDynamicArray('Budget_xlfn.FILTER(A1)')).toBe(false)
   })
 
+  it('a formula whose result is a spill reference is marked as a dynamic array', () => {
+    expect(spillsDynamicArray('F2#')).toBe(true)
+    expect(spillsDynamicArray('$F$2#')).toBe(true)
+    expect(spillsDynamicArray('Sheet1!F2#')).toBe(true)
+    expect(spillsDynamicArray("'My sheet'!F2#")).toBe(true)
+    expect(spillsDynamicArray('F2#*2')).toBe(true)
+    expect(spillsDynamicArray('(F2#)')).toBe(true)
+  })
+
+  it('a spill reference inside a function call does not mark the formula', () => {
+    expect(spillsDynamicArray('ROWS(F2#)')).toBe(false)
+    expect(spillsDynamicArray('SUM(Sheet1!F2#)+1')).toBe(false)
+    expect(spillsDynamicArray('IFERROR(A1,#N/A)')).toBe(false)
+    expect(spillsDynamicArray('#REF!')).toBe(false)
+    expect(spillsDynamicArray('"F2#"')).toBe(false)
+    expect(spillsDynamicArray("'F2#'!A1")).toBe(false)
+    expect(spillsDynamicArray('Table1[#Headers]')).toBe(false)
+  })
+
   it('does not treat a marked sheet name as a spill function', () => {
     expect(spillsDynamicArray("'Data_xlfn.FILTER'!A1+FILTER(A1:A2)")).toBe(true)
     expect(withFutureFunctionMarkers("'Data_xlfn.FILTER'!FILTER(A1:A2)")).toBe(

@@ -795,6 +795,15 @@ passes the strict metadata check`.
   the parameters in file form. Acceptance (Rust, `tests.rs`):
   `spill and implicit intersection storage forms read as Excel shows them`,
   `let and lambda parameters read without _xlpm`; and the repair's tests.
+- **Dynamic-array marking on save (2026-11-06):** Excel 365 spills a stored formula only
+  when it is marked as a dynamic array (`t="array"` on the `<f>`, `cm="1"` on the cell).
+  The gateway marks an edited formula that calls a spilling function (FILTER, SORT,
+  UNIQUE, SEQUENCE…) and one whose own result is a spill reference: `F2#`, `Sheet1!F2#`,
+  `F2#*2` (a spill reference outside every function call). A spill reference only read
+  by a function, as in `ROWS(F2#)`, stays an ordinary formula. Acceptance
+  (`packages/xlsx-gateway/tests/formula-shift.test.ts`):
+  `a formula whose result is a spill reference is marked as a dynamic array`,
+  `a spill reference inside a function call does not mark the formula`.
 - **Pasted HTML (2026-10-15):** a paste requests nothing from another origin, whatever
   headers the host serves. Univer reads clipboard HTML in an inert document, but its grid
   converter then puts the HTML's `<style>` into the live page to read the rules, and an

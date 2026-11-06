@@ -89,7 +89,7 @@ describe.each(['12-dynamic-arrays-errors.xlsx', '17-tables.xlsx'])('%s', (name) 
       const meta = await open(name, bytes)
       try {
         const sheet = meta.sheets.find((s) => !s.chartSheet) ?? meta.sheets[0]!
-        const typed = ['ROWS(A2#)', 'LET(avg,AVERAGE(A2:A3),ROUND(avg,1))', 'SUM(@A2:A3)']
+        const typed = ['ROWS(A2#)', 'LET(avg,AVERAGE(A2:A3),ROUND(avg,1))', 'SUM(@A2:A3)', 'A2#']
         const request = saveRequest(
           meta.sessionId,
           typed.map((formula, column) => ({
@@ -110,6 +110,10 @@ describe.each(['12-dynamic-arrays-errors.xlsx', '17-tables.xlsx'])('%s', (name) 
         expect(xml).toContain('<f>ROWS(_xlfn.ANCHORARRAY(A2))</f>')
         expect(xml).toContain('<f>_xlfn.LET(_xlpm.avg,AVERAGE(A2:A3),ROUND(_xlpm.avg,1))</f>')
         expect(xml).toContain('<f>SUM(_xlfn.SINGLE(A2:A3))</f>')
+        // a spill reference alone spills, so it is stored as a dynamic array
+        expect(xml).toMatch(
+          /<c r="D\d+"[^>]*\bcm="1"[^>]*><f t="array" ref="D\d+">_xlfn\.ANCHORARRAY\(A2\)<\/f>/,
+        )
         expect(await validateOoxml(repaired)).toEqual([])
       } finally {
         await client.close(meta.sessionId)
