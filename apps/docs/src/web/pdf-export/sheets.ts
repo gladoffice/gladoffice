@@ -51,9 +51,12 @@ const CHROME_CSS = `
 `
 
 /**
- * An invisible holder inside the preview for one sheet copy at a time. It sits at the
- * viewport origin, fully transparent, so the copy lays out (and its pictures decode)
- * exactly like the sheet without the user seeing it or the visible preview changing.
+ * An invisible holder for one sheet copy at a time. It sits at the viewport origin,
+ * fully transparent, so the copy lays out (and its pictures decode) exactly like the
+ * sheet without the user seeing it or the visible preview changing. It hangs from the
+ * body, outside the app: the sheets' rules do not depend on their ancestors, while
+ * inside the app every change to the copy made Chromium restyle the whole preview
+ * (the editor's `:has()` rules), seconds per page in a long document.
  */
 export function createHolder(preview: HTMLElement): HTMLElement {
   const holder = preview.ownerDocument.createElement('div')
@@ -64,7 +67,7 @@ export function createHolder(preview: HTMLElement): HTMLElement {
   const style = preview.ownerDocument.createElement('style')
   style.textContent = CHROME_CSS
   holder.append(style)
-  preview.append(holder)
+  preview.ownerDocument.body.append(holder)
   return holder
 }
 
@@ -134,17 +137,29 @@ function pruneOutside(copy: HTMLElement): void {
     // positions against the clip, which stays put (the content box itself may move:
     // a leading spacer stops the first block's margin collapsing through it)
     const clipTop = window.top
+    const top = (child: Element) => (child.getBoundingClientRect().top - clipTop) / k
     const tops = () =>
       Array.from(content.children)
         .filter((child) => !child.classList.contains('pv-prune-spacer'))
-        .map((child) => (child.getBoundingClientRect().top - clipTop) / k)
+        .map(top)
     const before = kept.map((kid) => kid.vTop + (origin - clipTop) / k)
     const original = content.innerHTML
     content.innerHTML = html
-    const lead = content.firstElementChild as HTMLElement | null
-    const shift = (tops()[0] ?? 0) - (before[0] ?? 0)
-    if (lead?.classList.contains('pv-prune-spacer') && Math.abs(shift) > 0.01)
-      lead.style.height = `${Math.max(0, Number.parseFloat(lead.style.height) - shift)}px`
+    // Each spacer, top down, puts the next kept block back where it was: rounding and
+    // margins the computed style does not show (a leading spacer stops the first
+    // block's margin collapsing through the content box) move it by a pixel or so.
+    let seen = 0
+    for (const child of Array.from(content.children) as HTMLElement[]) {
+      if (!child.classList.contains('pv-prune-spacer')) {
+        seen++
+        continue
+      }
+      const next = child.nextElementSibling
+      if (!next || before[seen] === undefined) continue
+      const shift = top(next) - before[seen]!
+      if (Math.abs(shift) > 0.01)
+        child.style.height = `${Math.max(0, Number.parseFloat(child.style.height) - shift)}px`
+    }
     const after = tops()
     if (after.length !== before.length || after.some((y, i) => Math.abs(y - before[i]!) > 0.5))
       content.innerHTML = original

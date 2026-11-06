@@ -34,8 +34,19 @@ export waits or renders cancels it.
 - Blank sheets inserted for odd/even section parity count toward pagination but have
   no header or footer, including images; an ordinary empty page keeps its strips.
   Acceptance: `Docs parity blanks omit headers and footers while preserving ten pages`.
-- Each sheet is copied into an invisible holder inside the preview, so neither the
-  editor nor the visible preview changes during an export. Editor-only chrome that
+- Each sheet is copied into an invisible holder, so neither the
+  editor nor the visible preview changes during an export. The holder hangs from the
+  editor document's body, outside the app: the sheets' rules do not depend on their
+  ancestors (the copy's computed styles match the sheet's), while a holder inside the
+  preview made Chromium restyle every sheet (about 120,000 elements in a 38-page
+  document, through the editor's `:has()` rules) on each change to the copy
+  (`the PDF copy holder sits outside the app, so a copy never restyles the preview`).
+  Each sheet holds much of the document; the copy keeps only the blocks near its page,
+  with spacers for the rest. Each spacer is then adjusted, top down, until the next
+  kept block sits where it was (a spacer after a picture block landed a pixel or so
+  off); only a copy whose blocks still moved keeps the whole document
+  (`a PDF copy keeps only the blocks near its page when a spacer lands a pixel off`).
+  Editor-only chrome that
   the print stylesheet hides (section-break and protected-block labels, content-control
   boxes, page-break bands, header and footer guide lines, resize handles and anchor
   markers, and the display equation's Edit button) is hidden in the copy too;
