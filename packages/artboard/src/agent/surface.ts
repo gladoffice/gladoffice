@@ -23,12 +23,14 @@ import {
   type ArtboardDocument,
   type CanvasElement,
   type DesignItem,
+  type GroupElement,
   type ImageElement,
   type Page,
   type Template,
   type TemplateMeta,
 } from '../types'
 import { docKindFor, forEachElement, pageHeight } from '../utils/pages'
+import { uid } from '../utils/id'
 import { imageSlot, picturesShown } from '../utils/pictureSlots'
 import { sameAspect } from '../utils/lang'
 import { lowContrastTexts } from '../utils/recolor'
@@ -64,6 +66,8 @@ import {
 } from '../annotate/tool'
 import {
   CHOICE_HITS,
+  ONE_PAGE_HINT,
+  onePageQuery,
   ROLE_HITS,
   hitOf,
   pickTemplate,
@@ -238,6 +242,72 @@ function growSitePages(doc: ArtboardDocument): void {
     const bottom = Math.max(...page.elements.map((el) => el.y + el.height))
     if (bottom > pageHeight(doc, page)) page.height = Math.ceil(bottom)
   }
+}
+
+/** Where a batch's new elements went on a page laid out automatically. */
+interface Sectioned {
+  page: number
+  section: string
+  ids: string[]
+  /** the section it was placed before (a new section only) */
+  before?: string
+}
+
+/**
+ * On a page laid out automatically, each top-level element is a layout block: the
+ * elements a batch adds there become one section in reading order instead (t06: an FAQ's
+ * band, rule and texts stacked as separate blocks after the footer). Inside one section's
+ * box they join it, out of its layout; otherwise they are a new section of the page's
+ * width, before the first section starting below them and never after the footer.
+ */
+function sectionAdded(doc: ArtboardDocument, created: { page?: string; created?: string }[]): Sectioned[] {
+  const out: Sectioned[] = []
+  doc.pages.forEach((page, index) => {
+    if (!page.autoLayout) return
+    const wanted = new Set(created.filter((r) => r.page === page.id && r.created).map((r) => r.created!))
+    const added = page.elements.filter((el) => wanted.has(el.id))
+    if (!added.length) return
+    const top = Math.min(...added.map((el) => el.y))
+    const bottom = Math.max(...added.map((el) => el.y + el.height))
+    const rest = page.elements.filter((el) => !wanted.has(el.id))
+    const home = rest.find(
+      (el): el is GroupElement =>
+        el.type === 'group' && !el.layout?.absolute && el.y <= top && bottom <= el.y + el.height,
+    )
+    if (home) {
+      for (const el of added)
+        home.children.push({ ...el, x: el.x - home.x, y: el.y - home.y, layout: { ...el.layout, absolute: true } })
+      page.elements = rest
+      out.push({ page: index, section: home.id, ids: added.map((el) => el.id) })
+      return
+    }
+    const group: GroupElement = {
+      id: uid(),
+      type: 'group',
+      role: 'section',
+      x: 0,
+      y: top,
+      width: doc.width,
+      height: bottom - top,
+      rotation: 0,
+      opacity: 1,
+      layout: { width: 'fill' },
+      children: added.map((el) => ({ ...el, y: el.y - top })),
+    }
+    const footer = rest.findIndex((el) => el.type === 'group' && el.section === 'footer')
+    let at = rest.findIndex((el) => !el.layout?.absolute && el.y >= top)
+    if (at < 0) at = rest.length
+    if (footer >= 0 && at > footer) at = footer
+    rest.splice(at, 0, group)
+    page.elements = rest
+    out.push({
+      page: index,
+      section: group.id,
+      ids: added.map((el) => el.id),
+      ...(rest[at + 1] ? { before: rest[at + 1]!.id } : {}),
+    })
+  })
+  return out
 }
 
 /** after a design edit that drew a shape or picture over text */
@@ -543,10 +613,16 @@ export function createArtboardAgentSurface(
       }
     },
     summarize: (selection) => selection.summary,
-    document: () => {
+    document: (selection) => {
       const doc = store.documentNow
       const head = [
         `Design "${doc.name}" (${doc.kind ?? 'design'}, ${doc.width}x${doc.height} px, ${doc.pages.length} ${doc.kind === 'deck' ? 'slides' : 'pages'}); current page ${store.pageIndex}.`,
+        // what the user selected is what "this" means (t03: the title selected, every text rewritten)
+        ...(selection?.ids.length
+          ? [
+              `Selected by the user: ${selection.summary}. "this", "it" or "the selected …" in the request mean these elements: change only them unless the user asks for more.`,
+            ]
+          : []),
         ...(store.masterView
           ? ['Slide Master view is open: editing is unavailable until it closes.']
           : []),
@@ -777,12 +853,14 @@ export function createArtboardAgentSurface(
           if (!Array.isArray(input.ops) || !input.ops.length)
             return rejected({ error: 'ops must be a non-empty array of design ops' }, 'Rejected')
           let outcome: ReturnType<typeof applyDesignOpsInPlace> = { records: [] }
+          let sectioned: Sectioned[] = []
           let next: ArtboardDocument
           try {
             next = produce(store.doc, (draft) => {
               outcome = applyDesignOpsInPlace(draft as ArtboardDocument, input.ops as unknown[])
               // a rejected batch discards the draft: the document stays as it was
               if ('failure' in outcome) throw REJECTED
+              sectioned = sectionAdded(draft as ArtboardDocument, outcome.records)
               growSitePages(draft as ArtboardDocument)
             })
           } catch (value) {
@@ -809,6 +887,7 @@ export function createArtboardAgentSurface(
             {
               applied: true,
               records: outcome.records,
+              ...(sectioned.length ? { sectioned } : {}),
               ...(lowContrast.length
                 ? { lowContrast: lowContrast.slice(0, 10), hint: LOW_CONTRAST_HINT }
                 : {}),
@@ -951,7 +1030,13 @@ export function createArtboardAgentSurface(
             metas.slice(0, ROLE_HITS).map((m) => loadTemplate(m.id).catch(() => undefined)),
           )
           const hits = metas.map((m, i) => hitOf(m, loaded[i]))
-          const choices = metas.slice(0, CHOICE_HITS)
+          // a landing page is one page: not a multi-page site template (showcase 06)
+          const onePage =
+            onePageQuery(q.query) &&
+            (q.kind === 'site' ||
+              q.category === 'website' ||
+              (!q.kind && !q.category && resolveKind(store.doc) === 'site'))
+          const choices = onePage ? [] : metas.slice(0, CHOICE_HITS)
           const answers =
             choices.length > 1
               ? await ask(
@@ -965,7 +1050,11 @@ export function createArtboardAgentSurface(
             output: json({
               hits,
               ...(recommended ? { recommended } : {}),
-              ...(hits.length ? {} : { hint: 'nothing matched: try fewer or other words' }),
+              ...(onePage
+                ? { hint: ONE_PAGE_HINT }
+                : hits.length
+                  ? {}
+                  : { hint: 'nothing matched: try fewer or other words' }),
             }),
             summary: `Found ${hits.length} templates`,
           }

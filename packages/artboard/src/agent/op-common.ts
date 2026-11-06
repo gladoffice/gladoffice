@@ -53,7 +53,7 @@ const textRun = z
     underline: z.boolean().optional(),
     strike: z.boolean().optional(),
     color: color.optional(),
-    letterSpacing: z.number().optional(),
+    letterSpacing: z.number().min(-0.5).max(0.8).optional(),
   })
   .strict()
 export const paragraphs = z

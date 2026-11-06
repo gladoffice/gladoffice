@@ -25,6 +25,7 @@ import { rectCenter, rotatePoint } from '../utils/geometry'
 export type Severity = 'error' | 'warn' | 'info'
 export const CRITIC_CHECKS = [
   'overflow',
+  'letter-spacing',
   'off-page',
   'overlap',
   'text-on-picture',
@@ -274,12 +275,14 @@ interface TextInfo {
   cjk: boolean
   families: Set<string>
   text: string
+  /** the widest letter spacing of its runs, in em */
+  spacing: number
 }
 
 const LAYOUT_WIDE = 100_000
 
 /** the text's paragraphs laid out at its box (with its cached shrink step) */
-function layoutText(el: TextElement, L: TextLayouter): { height: number; paras: Para[]; sizes: number[]; colors: string[]; styles: { color: string; size: number; bold: boolean }[]; families: string[]; bold: boolean } {
+function layoutText(el: TextElement, L: TextLayouter): { height: number; paras: Para[]; sizes: number[]; colors: string[]; styles: { color: string; size: number; bold: boolean }[]; families: string[]; bold: boolean; spacing: number } {
   const f = fitted(el)
   const ins = el.insets ?? { l: 0, t: 0, r: 0, b: 0 }
   const list = !!el.listStyle && el.listStyle !== 'none'
@@ -290,6 +293,7 @@ function layoutText(el: TextElement, L: TextLayouter): { height: number; paras: 
   const styles: { color: string; size: number; bold: boolean }[] = []
   const families: string[] = []
   let bold = f.fontWeight >= 600
+  let spacing = 0
   for (const p of textParagraphs(f)) {
     const runs = p.runs
       .filter((r) => r.text)
@@ -301,6 +305,7 @@ function layoutText(el: TextElement, L: TextLayouter): { height: number; paras: 
           styles.push({ color: s.color, size: s.fontSize, bold: s.fontWeight >= 600 })
           families.push(s.fontFamily)
           if (s.fontWeight >= 600) bold = true
+          spacing = Math.max(spacing, s.letterSpacing)
         }
         return { text: transform(r.text, s.textTransform), font: cssFont(s), size: s.fontSize, letterSpacing: s.letterSpacing * s.fontSize }
       })
@@ -319,7 +324,7 @@ function layoutText(el: TextElement, L: TextLayouter): { height: number; paras: 
   }
   if (!sizes.length) sizes.push(f.fontSize)
   if (!styles.length) styles.push({ color: f.color, size: f.fontSize, bold: f.fontWeight >= 600 })
-  return { height, paras, sizes, colors: colors.length ? colors : [f.color], styles, families: families.length ? families : [f.fontFamily], bold }
+  return { height, paras, sizes, colors: colors.length ? colors : [f.color], styles, families: families.length ? families : [f.fontFamily], bold, spacing }
 }
 
 function textInfo(item: Item, L: TextLayouter): TextInfo | undefined {
@@ -333,12 +338,16 @@ function textInfo(item: Item, L: TextLayouter): TextInfo | undefined {
   const inner = Math.max(0, ...laid.paras.map((p) => p.width))
   const room = el.width - ins.l - ins.r
   const w = Math.min(el.wrap === false ? inner : room, Math.max(inner, 0))
-  const left =
+  const aligned =
     el.align === 'center'
       ? x + ins.l + (room - w) / 2
       : el.align === 'right'
         ? x + el.width - ins.r - w
         : x + ins.l
+  // a list's markers draw at the box's left inset whatever the alignment
+  const list = !!el.listStyle && el.listStyle !== 'none'
+  const left = list ? x + ins.l : aligned
+  const inkWidth = list ? aligned + w - left : w
   const colors = laid.colors.map((c) => parse(c)).filter((c) => !!c)
   const runs = new Map<string, RunPaint>()
   // a nav link on its own page is drawn in its state's colour
@@ -351,7 +360,7 @@ function textInfo(item: Item, L: TextLayouter): TextInfo | undefined {
     item,
     el,
     height: h,
-    ink: [left, top + ins.t, w, Math.max(0, h - ins.t - ins.b)],
+    ink: [left, top + ins.t, inkWidth, Math.max(0, h - ins.t - ins.b)],
     paras: laid.paras,
     minSize: Math.min(...laid.sizes),
     maxSize: Math.max(...laid.sizes),
@@ -361,6 +370,7 @@ function textInfo(item: Item, L: TextLayouter): TextInfo | undefined {
     cjk: CJK_RE.test(el.text),
     families: new Set(laid.families),
     text: el.text,
+    spacing: laid.spacing,
   }
 }
 
@@ -511,6 +521,18 @@ function checkOverflow(c: Ctx, t: TextInfo): void {
     if (!font) continue
     for (const word of longest) {
       const wide = L.layout([{ text: word, font, letterSpacing: p.runs[0]!.letterSpacing }], LAYOUT_WIDE).width
+      // a box narrower than about two letters: the word stacks a letter or two a line
+      if (wide > p.room + 1 && p.room < 2.5 * (wide / [...word].length)) {
+        push(c, {
+          check: 'overflow',
+          severity: 'error',
+          ids: [el.id],
+          box: t.ink,
+          message: `"${word.slice(0, 40)}" wraps a letter or two a line in a ${Math.round(p.room)} px box (it is ${Math.ceil(wide)} px wide)`,
+          fix: `widen the box to ${Math.ceil(wide + el.width - p.room)} px, lower the font size or the letter spacing`,
+        })
+        break
+      }
       if (wide > p.room + 1) {
         push(c, {
           check: 'overflow',
@@ -524,6 +546,21 @@ function checkOverflow(c: Ctx, t: TextInfo): void {
       }
     }
   }
+}
+
+/** tracking past half an em: the letters read one by one, not as words */
+const WIDE_SPACING = 0.5
+
+function checkSpacing(c: Ctx, t: TextInfo): void {
+  if (t.spacing <= WIDE_SPACING) return
+  push(c, {
+    check: 'letter-spacing',
+    severity: 'warn',
+    ids: [t.el.id],
+    box: t.ink,
+    message: `letter spacing ${+t.spacing.toFixed(2)} em puts the letters ${Math.round(t.spacing * t.maxSize)} px apart, so they read one by one`,
+    fix: 'letterSpacing is a share of the font size: spaced capitals take 0.05 to 0.3',
+  })
 }
 
 function checkOffPage(c: Ctx, t: TextInfo): void {
@@ -624,6 +661,21 @@ function checkOverlaps(c: Ctx, hidden: Set<TextInfo>): void {
       const a = ts[i]!
       const b = ts[j]!
       const cut = intersect(glyphs.get(a)!, glyphs.get(b)!)
+      const size = Math.min(a.maxSize, b.maxSize)
+      // side by side over a word's width and closer than a tenth of the size: the lines run into each other
+      // their boxes overlap too: a stack laid out edge to edge is by design (and measured apart)
+      const boxes = intersect(a.item.box, b.item.box)
+      if (cut[2] > 2 * size && cut[3] <= 2 && cut[3] > -0.1 * size && boxes[3] > 1) {
+        push(c, {
+          check: 'overlap',
+          severity: 'warn',
+          ids: [a.el.id, b.el.id],
+          box: [cut[0], Math.min(cut[1], cut[1] + cut[3]), cut[2], Math.max(2, Math.abs(cut[3]))],
+          message: `text "${a.text.slice(0, 24)}" and "${b.text.slice(0, 24)}" touch: ${cut[3] >= 0 ? 'no' : Math.round(-cut[3])} px between their lines`,
+          fix: `move one of them at least ${Math.ceil(0.4 * size + Math.max(0, cut[3]))} px away, or put them in one text box`,
+        })
+        continue
+      }
       if (cut[2] <= 2 || cut[3] <= 2) continue
       // a text inside another's box (a label on a big number) still collides
       const share = area(cut) / Math.min(area(glyphs.get(a)!), area(glyphs.get(b)!))
@@ -1266,6 +1318,7 @@ export function critiqueDesign(doc: ArtboardDocument, opts: CriticOptions): Crit
     const hidden = new Set<TextInfo>()
     for (const t of c.texts) {
       checkOverflow(c, t)
+      checkSpacing(c, t)
       checkOffPage(c, t)
       if (checkCovered(c, t)) {
         hidden.add(t)
@@ -1411,9 +1464,10 @@ export const DESIGN_CHECK_INPUT = {
 /** `guide check`: what each check means and how to fix it */
 export const CRITIC_GUIDE = [
   'design_check: the validator verdict (errors, warnings) plus the critic\'s issues: {n, check, severity, page, ids, box [x,y,w,h] page px, message, fix}. Run it before calling a page done; fix errors and warnings, read infos. overlay: true returns each page with issues drawn with rulers and every issue boxed and numbered (red error, orange warn, blue info).',
-  'overflow: fixed-height text taller than its box, a no-wrap line wider than its box (error), a word wider than its box (warn). Grow the box, shorten, or lower fontSize (measure_text first).',
+  'overflow: fixed-height text taller than its box, a no-wrap line wider than its box, a word stacked a letter or two a line (error), a word wider than its box (warn). Grow the box, shorten, or lower fontSize (measure_text first).',
   'off-page: text past the page edge (error). Move it inside.',
-  'overlap: text over text (error from 20 % of the smaller). Text on a shape, card or ground is fine.',
+  'overlap: text over text (error from 20 % of the smaller), texts whose lines touch (warn), text cut by a shape edge (warn). A list reaches to its bullets at the box\'s left. Text on a shape, card or ground is fine.',
+  'letter-spacing: over 0.5 em (warn): letterSpacing is in em, a share of the font size (0.1 = 10 %), not px.',
   'text-on-picture: text on a busy picture with no scrim (warn); "not measured" (info) where pixels are not available. Add a translucent shape between, move the text to a calm area or give it a shadow.',
   'contrast: WCAG AA against the real ground: 4.5:1 body, 3:1 large (24 px, 18.7 px bold; slides measured at 1280 wide). Below 2:1 is an error.',
   'small-text: slides 24 px at 1920 wide (20 px captions, footers, dates, page numbers), web 14 px (12 px small roles), phone 12 px (11 px), a design 12 px × the short side / 1080.',

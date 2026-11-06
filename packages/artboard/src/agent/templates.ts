@@ -86,6 +86,25 @@ export function hitOf(meta: TemplateMeta, template?: Pick<Template, 'pages'>): T
   }
 }
 
+/**
+ * A query for a one-page website (a landing page), in English and the UI languages'
+ * common words: the website templates are multi-page sites (showcase 06, 2026-11-05).
+ */
+const ONE_PAGE =
+  /\b(landing[- ]?pages?|one[- ]?pager?|single[- ]page)\b|落地页|着陆页|單頁|单页|ランディングページ|랜딩\s?페이지|원페이지|página de aterrizaje|página única|page unique|einseitig|одностранич|лендинг/i
+
+export const ONE_PAGE_HINT =
+  'A landing page is one page with sections, and these website templates are multi-page sites (see pages): write it with write_design as one page, not with a template.'
+
+/** The same outside the app (the CLI and MCP have no write_design). */
+export const ONE_PAGE_HINT_CLI =
+  'A landing page is one page with sections, and these website templates are multi-page sites (see pages): build it as one page (design create --blank 1440x900 --kind site, then design apply), not with a template.'
+
+/** The query asks for a one-page site. */
+export const onePageQuery = (query: string) => ONE_PAGE.test(query)
+
+const pageCount = (n: number | undefined) => (n ? `${n} ${n === 1 ? 'page' : 'pages'}` : '')
+
 /** Which of the hits fits the request best (docs/spec/ai.md, Decisions). */
 export function templateQuestion(request: string, hits: TemplateMeta[]): ChoiceQuestion {
   return {
@@ -97,7 +116,7 @@ export function templateQuestion(request: string, hits: TemplateMeta[]): ChoiceQ
     criteria: Object.fromEntries(
       hits.map((m) => [
         m.id,
-        [m.name, m.category, m.description, m.tags.slice(0, 12).join(', ')]
+        [m.name, m.category, pageCount(m.pageCount), m.description, m.tags.slice(0, 12).join(', ')]
           .filter(Boolean)
           .join('; '),
       ]),

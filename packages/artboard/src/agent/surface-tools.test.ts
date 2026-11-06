@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest'
 import type { Reply, ToolExecution } from '@gladoffice/platform'
 import type { PictureHit, PictureLibrary, TemplateLibrary } from '../components/config'
 import { editor } from '../store/editorStore.svelte'
-import type { ArtboardDocument, ImageElement } from '../types'
+import type { ArtboardDocument, GroupElement, ImageElement } from '../types'
 import { createDocument, createImage, createText } from '../utils/factory'
 import { createArtboardAgentSurface } from './surface'
 
@@ -82,9 +82,9 @@ describe('artboard agent helpers for outside harnesses', () => {
     // an element's own style, with the text overridden
     const own = out(await call('measure_text', { id: 'title', text: 'Hi' }))
     expect(own).toMatchObject({ fontFamily: 'Inter', fontSize: 40, lines: 1 })
-    const bad = await call('measure_text', { text: 'x', letterSpacing: 4 })
+    const bad = await call('measure_text', { text: 'x', letterSpacing: 2 })
     expect(bad.isError).toBe(true)
-    expect(out(bad).error).toMatch(/letterSpacing must be a number from -1 to 2 \(em\)/)
+    expect(out(bad).error).toMatch(/letterSpacing must be a number from -0.5 to 0.8 \(em\)/)
   })
 
   it("measure_text's natural width is the text's own advance, not the narrowest box", async () => {
@@ -316,5 +316,72 @@ describe('a website page and what is placed below it', () => {
       }),
     )
     expect(editor.doc.pages[0]!.height).toBe(2400)
+  })
+})
+
+// t06 (2026-11-05): "add an FAQ at the bottom" stacked a navy band, a rule and six texts
+// as separate layout blocks after the footer of an auto-layout website page
+describe('new elements on a page laid out automatically', () => {
+  const section = (id: string, y: number, height: number, footer = false): GroupElement => ({
+    id,
+    type: 'group',
+    role: 'section',
+    ...(footer ? { section: 'footer' } : {}),
+    x: 0,
+    y,
+    width: 1440,
+    height,
+    rotation: 0,
+    opacity: 1,
+    autoLayout: { direction: 'column', gap: 0, padding: { t: 0, r: 0, b: 0, l: 0 }, align: 'start', justify: 'start' },
+    layout: { width: 'fill', height: 'hug', minHeight: height },
+    children: [Object.assign(createText({ text: `${id} text`, x: 40, y: 20, width: 600 }), { id: `${id}-text` })],
+  })
+  async function site(ops: unknown[]) {
+    const doc = createDocument({ name: 'Site', width: 1440, height: 900 })
+    doc.kind = 'site'
+    doc.pages[0]!.height = 1400
+    doc.pages[0]!.autoLayout = { direction: 'column', gap: 0, padding: { t: 0, r: 0, b: 0, l: 0 }, align: 'start', justify: 'start' }
+    doc.pages[0]!.elements = [section('hero', 0, 600), section('body', 600, 500), section('footer', 1100, 300, true)]
+    editor.loadDoc(doc)
+    const agent = createArtboardAgentSurface({})
+    const value = <T>(reply: Reply<T>): T => {
+      if (!reply.ok) throw new Error(`${reply.code}: ${reply.message}`)
+      return reply.value
+    }
+    value(await agent.beginRun({ runId: 'r', attachmentIds: [] }))
+    const result = value(
+      await agent.execute({ runId: 'r', call: { id: 'c', name: 'design_apply', input: { ops } } }),
+    )
+    return JSON.parse(result.output) as Record<string, unknown>
+  }
+
+  it("design_apply adds a page's new elements as one section in reading order, before the footer", async () => {
+    const out = await site([
+      { op: 'addElement', page: 0, element: { type: 'shape', id: 'faqBand', x: 0, y: 1400, width: 1440, height: 400, fill: '#233B4B' } },
+      { op: 'addElement', page: 0, element: { type: 'text', id: 'faqTitle', x: 70, y: 1430, width: 600, text: 'Quick answers' } },
+      { op: 'addElement', page: 0, element: { type: 'text', id: 'faqQ1', x: 70, y: 1520, width: 600, text: 'Is it free?' } },
+    ])
+    const elements = editor.doc.pages[0]!.elements
+    expect(elements.map((el) => el.id).slice(0, 2)).toEqual(['hero', 'body'])
+    expect(elements.at(-1)!.id).toBe('footer')
+    expect(elements).toHaveLength(4)
+    const added = elements[2] as GroupElement
+    expect(added.type).toBe('group')
+    expect(added.role).toBe('section')
+    expect(added.children.map((el) => [el.id, el.y])).toEqual([
+      ['faqBand', 0],
+      ['faqTitle', 30],
+      ['faqQ1', 120],
+    ])
+    expect(out.sectioned).toEqual([{ page: 0, section: added.id, ids: ['faqBand', 'faqTitle', 'faqQ1'], before: 'footer' }])
+  })
+
+  it('an element placed inside a section joins it, out of its layout', async () => {
+    await site([{ op: 'addElement', page: 0, element: { type: 'text', id: 'note', x: 900, y: 650, width: 300, text: 'Free entry' } }])
+    const body = editor.doc.pages[0]!.elements.find((el) => el.id === 'body') as GroupElement
+    expect(editor.doc.pages[0]!.elements).toHaveLength(3)
+    const note = body.children.find((el) => el.id === 'note')!
+    expect([note.x, note.y, note.layout?.absolute]).toEqual([900, 50, true])
   })
 })

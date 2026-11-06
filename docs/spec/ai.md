@@ -759,7 +759,17 @@ title` (`packages/artboard/src/agent/content.test.ts`).
     (`deck`, `design`, `site`, `app`); at most `limit` (default 8, at most 20) hits with
     id, name, category, size, page count, description and tags, and for the first five
     their page roles (the templates are loaded for that). In the app, more than one hit
-    also gets `recommended`: the hit a decision picks for the query (below).
+    also gets `recommended`: the hit a decision picks for the query (below). The
+    decision sees each hit's page count. A website search for a one-page site (the query
+    says landing page, one-page or single page, in English or the other UI languages'
+    common words) answers without `recommended` and with a `hint`: the website templates
+    are multi-page sites, so a landing page is written with `write_design` as one page
+    (`a landing-page search steers to write_design instead of a multi-page site
+    template`); `gladoffice design search` and MCP `template_search` give the same hint,
+    naming one blank page (`design create --blank`) and `design apply` (`a landing-page
+    search steers to one blank page instead of a multi-page site template`; deepseek-v4-pro wrote a SaaS landing page into the four-page colour-band
+    template website-local1000-saas-landing-hero-g20270, six mostly empty 4,324 px pages,
+    showcase 06, 2026-11-05).
   - `apply_template {id, sampleContent?}`: applies a library template. A document with
     content and a template of its kind (a presentation template on a deck, a design
     template on a design, a website template on a website, an app template on an app)
