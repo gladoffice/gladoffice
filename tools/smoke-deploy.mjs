@@ -169,7 +169,7 @@ function directives(csp) {
 /** the public headers every file of the font, template and picture sites carries */
 function expectPublic(headers, where) {
   expectHeader(headers, 'access-control-allow-origin', '*', where)
-  expectHeader(headers, 'cross-origin-resource-policy', 'same-site', where)
+  expectHeader(headers, 'cross-origin-resource-policy', 'cross-origin', where)
 }
 
 const CHECKS = {

@@ -8,13 +8,14 @@ import { pictureSite } from '../../../packages/templates/scripts/picture-sites.m
  * served from subdomains of our own domain so neither the main site nor the template
  * site reaches the host's file limit. Public data: any page may read them (CORS, which
  * gallery previews with `crossorigin` and the bytes inlined on opening need), and the
- * main site's COEP accepts them (CORP same-site). Picture names are not content hashes,
+ * main site's COEP accepts them, as do pages of other sites and no-cors loads such as a
+ * CSS background picture (CORP cross-origin since 2026-11-06). Picture names are not content hashes,
  * so browsers revalidate them, as on the template site.
  */
 const PICTURE_SITE_HEADERS = `# SPDX-License-Identifier: Apache-2.0
 /*
   Access-Control-Allow-Origin: *
-  Cross-Origin-Resource-Policy: same-site
+  Cross-Origin-Resource-Policy: cross-origin
   X-Content-Type-Options: nosniff
   Cache-Control: no-cache
 `

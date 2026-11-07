@@ -50,7 +50,7 @@ const pickerModule = /packages\/stylepick\/src\/picker\//
 const stylepickOrPicker =
   /packages\/stylepick\/|packages\/artboard\/src\/stylepicker\/(?:StylePicker|StyleCardView|search|filter|virtual|storage)\b/
 /** quality.md (Budgets): stylepick's engine chunk, gzip */
-export const ENGINE_GZIP = 40 * 1024
+export const ENGINE_GZIP = 42 * 1024
 // its data hash is shared with the picker entry, so it may be a chunk of its own
 const engineModule = /packages\/stylepick\/src\/engine\/(?!data-hash\.)/
 // Start blank (stylepick.md 5.8.13): its own entry, loaded on the first Start blank
@@ -237,7 +237,7 @@ export function pickerDataErrors(files) {
  * stylepick's engine (quality.md, Budgets: the engine chunk): errors when a worker bundles
  * its own copy (the preview worker imports the page's chunk, so the second load is a cache
  * hit), when more than one chunk holds it (Start blank, `engine/blank.ts`, may be one chunk of
- * its own beside the entry), or when a chunk is over 40 KB gzip (the entry is code only; the
+ * its own beside the entry), or when a chunk is over 42 KB gzip (the entry is code only; the
  * style data is static files); `sizes` for the build's summary.
  */
 export function engineChecks(report) {

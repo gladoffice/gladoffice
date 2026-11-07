@@ -28,7 +28,7 @@ Elsewhere add the `.html` extension yourself (nginx: `try_files $uri $uri.html $
 **Thumbnails.** The pages leave no room for 10,000 template thumbnails under Pages' 20,000
 files per project. A deploy build sets `GLADOFFICE_STYLES_THUMBS_URL=https://thumb0.gladoffice.com/`
 and publishes `dist-styles-thumb/` (with its own `_headers`: CORS, `Cross-Origin-Resource-Policy:
-same-site`, `no-cache`) as a project of its own. Without the variable the thumbnails are in
+cross-origin`, `no-cache`) as a project of its own. Without the variable the thumbnails are in
 `dist-styles/styles/thumb/`, for local use.
 
 **Previews.** Each style's live website preview comes in every language its template has (about

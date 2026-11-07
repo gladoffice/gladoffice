@@ -14,12 +14,13 @@ import { resolve } from 'node:path'
  * The template site (docs/spec/architecture.md, Templates): every template JSON and
  * its pictures (or, with picture sites, without them), served from a subdomain of our own domain so the main site stays
  * under the host's file limit. Public data: any page may read it (CORS), and the
- * main site's COEP accepts it (CORP same-site).
+ * main site's COEP accepts it, and so do pages of other sites and no-cors loads such as a
+ * CSS background picture (CORP cross-origin since 2026-11-06, as on the font site).
  */
 const TEMPLATE_SITE_HEADERS = `# SPDX-License-Identifier: Apache-2.0
 /*
   Access-Control-Allow-Origin: *
-  Cross-Origin-Resource-Policy: same-site
+  Cross-Origin-Resource-Policy: cross-origin
   X-Content-Type-Options: nosniff
   Cache-Control: no-cache
 `

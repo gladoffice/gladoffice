@@ -729,7 +729,11 @@ public headers`, `writes the main site's fonts folder without headers of its own
     a picture site serves them, Pictures site below), the template text translations packed per language (`translations/<lang>/<xx>.json`,
     256 shards a language; template-semantics.md, Translations) and a
     `_headers` file (`Access-Control-Allow-Origin: *`, `Cross-Origin-Resource-Policy:
-same-site`, `Cache-Control: no-cache`). Templates are public data. The main site's
+cross-origin`, `Cache-Control: no-cache`). Templates are public data. CORP was `same-site`
+    until 2026-11-06 (owner decision): a picture drawn as a CSS `background-image` is a
+    no-cors load, which `same-site` refuses between origins that are not one site (locally
+    127.0.0.1:4174 and :4175; Chromium: `ERR_BLOCKED_BY_RESPONSE.NotSameSite`), and
+    `cross-origin`, as on the font site, also lets pages of other sites show them. The main site's
     CSP adds the template origin to `img-src` when the pictures are there (not with a
     picture site); `connect-src` already allows `https:`.
     The template JSON files and pictures are then not in `dist` at all.
@@ -800,10 +804,10 @@ templates in the template cache and serves them offline`). The files under
   - Local runs: `node tools/serve-static.mjs dist-tmpl 4175` serves the template site
     with its `_headers`. The different ports on `127.0.0.1` are different origins;
     [Chromium's CORP `same-site` check](https://chromium.googlesource.com/chromium/src/+/main/services/network/public/cpp/cross_origin_resource_policy.cc)
-    excludes IP hosts, so pictures must use CORS
-    (`crossorigin="anonymous"`), as the gallery previews do. The deployed subdomains
-    `gladoffice.com` and `tmpl0.gladoffice.com` are same-site. A Cloudflare preview URL
-    (`*.pages.dev`) is another site, so it also needs CORS.
+    excludes IP hosts; with CORP `cross-origin` (since 2026-11-06) a picture loads there
+    with CORS (`crossorigin="anonymous"`, as the gallery previews do) or without it (a CSS
+    `background-image`), as it does from a Cloudflare preview URL (`*.pages.dev`, another
+    site) and from pages of other sites.
   - Acceptance (`e2e/web/template-site.spec.ts`; with `GLADOFFICE_TEST_TEMPLATES_URL` it
     checks the template site, without it the main site's `templates/`):
     `the template site serves templates and pictures to the main site` (template site
@@ -831,8 +835,8 @@ templates in the template cache and serves them offline`). The files under
   - `bun run build:web` with `GLADOFFICE_IMAGES_URL` set writes every picture of
     `packages/templates/assets/img/` to `dist-img/<name>`, at the site's root, with a
     `_headers` file: every file `Access-Control-Allow-Origin: *`,
-    `Cross-Origin-Resource-Policy: same-site`, `X-Content-Type-Options: nosniff` and
-    `Cache-Control: no-cache`. Picture names are not content hashes (the picture tools
+    `Cross-Origin-Resource-Policy: cross-origin` (`same-site` until 2026-11-06, as on the
+    template site above), `X-Content-Type-Options: nosniff` and `Cache-Control: no-cache`. Picture names are not content hashes (the picture tools
     replace a picture under its name with `--force`, and some were), so a browser
     revalidates each one with its ETag, as on the template site; there is one
     `Cache-Control` rule. The pictures are then neither in `dist` nor in `dist-tmpl`:

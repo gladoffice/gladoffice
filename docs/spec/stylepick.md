@@ -406,8 +406,8 @@ and in artboard for imports.
 ### 5.8 Apply engine (step 3)
 
 Code in `packages/stylepick/src/engine/`, exported from a second entry point
-`@gladoffice/stylepick/engine` that `apps/web` imports lazily. The entry is code only (≤ 40 KB gzip,
-checked): the style data reaches the app as static files (5.8.11). It imports artboard types and
+`@gladoffice/stylepick/engine` that `apps/web` imports lazily. The entry is code only (≤ 42 KB gzip,
+checked; 40 KB until 2026-11-06, owner decision): the style data reaches the app as static files (5.8.11). It imports artboard types and
 pure, DOM-free artboard modules only via `@gladoffice/artboard/model`, never by deep path (constants
 such as `NEUTRAL_FILTERS`, `LOOK_KEYS`, `LUCIDE_STROKE`, `DRAWN_FOOTPRINT`, and the text-copy helper of
 `keep/`, all exported there); artboard never imports stylepick (this replaces §5.7's "types only"). No DOM, `Math.random`, `Date`, `uid()`.
@@ -680,7 +680,7 @@ for documents being edited (5.8.11); this is their one use.
   option of all eleven items (`defaults.json`'s first), no values. `stylePath(id)` names a
   style's bucket. Every option a bucket names has its `option/` file.
 - **`styleBlank(doc, id, items, values)`** (`src/engine/blank.ts`, its own entry `@gladoffice/stylepick/engine/blank` with `stylePath`,
-  outside the engine entry's 40 KB: the app loads it on the first Start blank): each page gets
+  outside the engine entry's 42 KB: the app loads it on the first Start blank): each page gets
   empty ornament boxes (`ornamentSlots`) under its other elements for the first kind the style's
   ornaments have, in this order: four corners (16 % of the shorter side, inset 4 %), a frame
   inset 4 %, an edge band at the top and the bottom, or a divider under the title (at two thirds

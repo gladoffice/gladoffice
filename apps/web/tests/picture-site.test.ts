@@ -27,7 +27,7 @@ describe('picture site build', () => {
     for (const path of ['/sea.webp', '/leaf.svg']) {
       const headers = headersForPath(rules, path)
       expect(headers['Access-Control-Allow-Origin'], path).toBe('*')
-      expect(headers['Cross-Origin-Resource-Policy'], path).toBe('same-site')
+      expect(headers['Cross-Origin-Resource-Policy'], path).toBe('cross-origin')
       expect(headers['X-Content-Type-Options'], path).toBe('nosniff')
       // picture names are not content hashes: revalidate, never keep unasked
       expect(headers['Cache-Control'], path).toBe('no-cache')

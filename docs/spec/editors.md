@@ -3483,7 +3483,7 @@ geometry) and commits the result as one undo step. The code is in
 - **Where it comes from** (`apps/web/src/stylepick-entries.ts`): `loadEngine` is
   `() => import('./stylepick-engine')`, one chunk loaded on the first change, never in
   the initial JavaScript or the template catalogue index's chunk
-  (`tools/check-web-build.mjs`, at most 40 KB gzip). The preview worker bundles no engine:
+  (`tools/check-web-build.mjs`, at most 42 KB gzip). The preview worker bundles no engine:
   the page loads the adapter, then sends the worker its chunk's URL and the data folder
   (`{ type: 'engine', url, data }`) and the worker imports that same file.
 - **Acceptance** (`packages/artboard/src/restyle/restyle.test.ts`, with a fake engine):

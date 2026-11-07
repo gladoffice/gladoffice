@@ -187,7 +187,7 @@ if (THUMBS_SITE)
     [
       '/*',
       '  Access-Control-Allow-Origin: *',
-      '  Cross-Origin-Resource-Policy: same-site',
+      '  Cross-Origin-Resource-Policy: cross-origin',
       '  X-Content-Type-Options: nosniff',
       '  Cache-Control: no-cache',
       '',
