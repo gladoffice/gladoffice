@@ -171,6 +171,20 @@ describe('artboard agent surface', () => {
     expect(editor.doc.name).toBe('Poster')
   })
 
+  // live check 2026-11-07: the step row read "Described design (1 pages)"
+  it('a one-page write_design step says 1 page', async () => {
+    const { begin } = open(design())
+    const run = await begin('one')
+    const one = await run.call('write_design', {
+      document: { pages: [{ elements: [{ type: 'text', text: 'Hello', color: '#111111' }] }] },
+    })
+    expect(one.ok && one.value.summary).toBe('Described design (1 page)')
+    const two = await run.call('write_design', {
+      document: { pages: [{ elements: [] }, { elements: [] }] },
+    })
+    expect(two.ok && two.value.summary).toBe('Described design (2 pages)')
+  })
+
   // the model named its elements, then edited "heroTrack" and got "no element heroTrack"
   it('write_design keeps the ids the model gave its elements', async () => {
     const { begin } = open(design())
