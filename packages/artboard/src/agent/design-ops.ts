@@ -22,6 +22,7 @@ import type {
   DocTheme,
   ElementAnimation,
   Fill,
+  GroupElement,
   Page,
   Shadow,
   TextParagraph,
@@ -64,6 +65,17 @@ import {
   type EmbedError,
 } from '../embed/embed'
 import { designScaleOf, pageHeight } from '../utils/pages'
+import { isRtlDocument } from '../layout/direction'
+
+/** the group whose children are `list` */
+function ownerGroup(els: CanvasElement[], list: CanvasElement[]): GroupElement | undefined {
+  for (const el of els) {
+    if (el.type !== 'group') continue
+    if (el.children === list) return el
+    const hit = ownerGroup(el.children, list)
+    if (hit) return hit
+  }
+}
 
 /** why addEmbed refused a code, as the Embed dialog says it */
 const EMBED_ERRORS: Record<EmbedError, string> = {
@@ -1002,12 +1014,21 @@ function applyOne(doc: ArtboardDocument, op: Op): DesignOpRecord {
       return { op: op.op, id: el.id }
     }
     case 'move': {
-      const { el } = element(doc, op.id)
+      const { el, list, page } = element(doc, op.id)
       if (op.x === undefined && op.y === undefined && op.dx === undefined && op.dy === undefined) {
         throw new OpError('give x/y or dx/dy')
       }
-      el.x = (op.x ?? el.x) + (op.dx ?? 0)
-      el.y = (op.y ?? el.y) + (op.dy ?? 0)
+      const x = (op.x ?? el.x) + (op.dx ?? 0)
+      const y = (op.y ?? el.y) + (op.dy ?? 0)
+      // a child its parent's auto layout places moves by its margin, or the layout puts it back
+      const parent = list === page.elements ? page : ownerGroup(page.elements, list)
+      if (parent?.autoLayout && !el.layout?.absolute) {
+        const m = el.layout?.margin ?? { t: 0, r: 0, b: 0, l: 0 }
+        const dx = (isRtlDocument(doc) ? -1 : 1) * (x - el.x)
+        el.layout = { ...el.layout, margin: { ...m, t: m.t + (y - el.y), l: m.l + dx } }
+      }
+      el.x = x
+      el.y = y
       return { op: op.op, id: el.id }
     }
     case 'resize': {
