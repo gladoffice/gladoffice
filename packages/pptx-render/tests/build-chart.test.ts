@@ -1054,8 +1054,11 @@ describe('legend swatch metrics (PowerPoint ~0.5em squares)', () => {
   it('side legend swatches are half-em and reserve a tight width', () => {
     const node = buildChartNode('r_1', 'el1', lineModel, box, vp, metrics)!
     for (const sw of node.swatches) {
-      expect(sw.w).toBeLessThan(20)
-      expect(Math.abs(sw.w - sw.h)).toBeLessThan(1)
+      // GladOffice: a line series' key is a sample of its line, three times as wide
+      // (PowerPoint's legend); filled series keep the half-em square
+      const w = sw.line ? sw.w / 3 : sw.w
+      expect(w).toBeLessThan(20)
+      expect(Math.abs(w - sw.h)).toBeLessThan(1)
     }
   })
 })

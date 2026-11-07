@@ -236,6 +236,8 @@ export interface ChartModel {
   dataLabelFmt?: string
   /** c:dLbls/c:separator; absent uses the default comma and space. */
   dataLabelSeparator?: string
+  /** c:dLbls/c:dLblPos (outEnd, bestFit, ctr, inEnd, …); pies draw outEnd and unfitting bestFit labels outside */
+  dataLabelPos?: string
   /** Data-label text size (pt) / bold from c:dLbls/c:txPr */
   dataLabelPt?: number
   dataLabelBold?: boolean
@@ -996,6 +998,7 @@ export function parseChartXml(
     val?: boolean
     fmt?: string
     sizePt?: number
+    pos?: string
     bold?: boolean
   } => {
     const d = owner?.['c:dLbls']
@@ -1019,6 +1022,7 @@ export function parseChartXml(
       ...(typeof fmt === 'string' && fmt && fmt !== 'General' ? { fmt } : {}),
       ...(Number.isFinite(dSz) && dSz > 0 ? { sizePt: dSz / 100 } : {}),
       ...(dRPr?.['@_b'] === '1' ? { bold: true } : {}),
+      ...(typeof d['c:dLblPos']?.['@_val'] === 'string' ? { pos: d['c:dLblPos']['@_val'] } : {}),
     }
   }
   // Series-level c:dLbls override the plot-level block (PowerPoint reads the series first)
@@ -1068,6 +1072,8 @@ export function parseChartXml(
     const sizePt = found.sizePt ?? dLblResults.find((r) => r.sizePt)?.sizePt
     if (sizePt) model.dataLabelPt = sizePt
     if (found.bold ?? dLblResults.some((r) => r.bold)) model.dataLabelBold = true
+    const pos = found.pos ?? dLblResults.find((r) => r.pos)?.pos
+    if (pos) model.dataLabelPos = pos
   }
 
   // Axes: scatter charts have dual value axes (x at the bottom axPos=b, y on the left); the x axis goes in the catAxis slot

@@ -184,10 +184,19 @@ export function chartSvg(node: ChartRenderNode, options: ChartSvgOptions = {}): 
     out.push(
       `<line x1="${n(l.x1)}" y1="${n(l.y1)}" x2="${n(l.x2)}" y2="${n(l.y2)}" stroke="${color(l.color)}" stroke-width="${n(l.widthPx)}"/>`,
     )
-  for (const s of node.swatches)
-    out.push(
-      `<rect x="${n(s.x)}" y="${n(s.y)}" width="${n(s.w)}" height="${n(s.h)}" fill="${color(s.color)}"/>`,
-    )
+  for (const s of node.swatches) {
+    // a line series' key: a sample of its line and/or its marker (PowerPoint's legend)
+    const cy = s.y + s.h / 2
+    if (s.line)
+      out.push(
+        `<line x1="${n(s.x)}" y1="${n(cy)}" x2="${n(s.x + s.w)}" y2="${n(cy)}" stroke="${color(s.color)}" stroke-width="${n(s.line.widthPx)}"${dash(s.line.dash)}/>`,
+      )
+    if (s.marker) out.push(marker({ ...s.marker, x: s.x + s.w / 2, y: cy }, options.marker))
+    if (!s.line && !s.marker)
+      out.push(
+        `<rect x="${n(s.x)}" y="${n(s.y)}" width="${n(s.w)}" height="${n(s.h)}" fill="${color(s.color)}"/>`,
+      )
+  }
   for (const l of node.labels) {
     const family = l.fontFamily ? `'${escapeXmlAttr(l.fontFamily)}', ` : ''
     const box =

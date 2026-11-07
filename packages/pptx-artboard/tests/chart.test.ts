@@ -64,8 +64,9 @@ describe('Office chart fidelity', () => {
   it('Office scatter keeps each series x values, markers and linear trendline', () => {
     const s = svg(3, 'Route length vs. time')
     expect(s).toContain('>150</text>')
-    expect(s.match(/<circle /g)).toHaveLength(8)
-    expect(s.match(/<polygon /g)).toHaveLength(7)
+    // the points plus one legend marker each
+    expect(s.match(/<circle /g)).toHaveLength(9)
+    expect(s.match(/<polygon /g)).toHaveLength(8)
     expect(s).toContain('r="8"') // c:size=8 pt at the Slides scale
     expect(s).toContain('#0B7A75')
     expect(s).toContain('#E07A1F')
@@ -172,6 +173,120 @@ describe('Office chart fidelity', () => {
       new HeuristicMetrics(),
     )!
     expect(chartSvg(n)).toContain('Retail; 38%')
+  })
+
+  it('Office pie labels sit outside the slices', () => {
+    const n = node(5)
+    expect(model(5).dataLabelPos).toBe('outEnd')
+    const w = n.wedges![0]!
+    const texts = n.labels.filter((l) => /%/.test(l.text) || /,$/.test(l.text))
+    expect(texts.length).toBeGreaterThanOrEqual(5)
+    const metrics = new HeuristicMetrics()
+    for (const l of texts) {
+      // the label box's nearest point to the centre lies outside the pie
+      const lw = metrics.measure(l.text, {
+        fontFamily: 'Calibri',
+        fontSizePx: l.fontSizePx,
+        bold: false,
+        italic: false,
+      })
+      const nx = Math.min(Math.max(w.cx, l.x), l.x + lw)
+      const ny = Math.min(Math.max(w.cy, l.y), l.y + l.fontSizePx * 1.2)
+      expect(Math.hypot(nx - w.cx, ny - w.cy), l.text).toBeGreaterThan(w.outerR)
+      expect(l.color.toUpperCase()).not.toBe('#FFFFFF')
+    }
+    // a label wider than a fifth of the chart breaks at its space (PowerPoint: "Industrial,", "15%")
+    const narrow = buildChartNode(
+      'c',
+      'c',
+      model(5),
+      { ...n.box, w: 450, h: 300, centerX: 225, centerY: 150 },
+      { widthPx: 450, heightPx: 300, scale: 0.75 },
+      new HeuristicMetrics(),
+    )!
+    const t = narrow.labels.map((l) => l.text)
+    expect(t).toContain('Industrial,')
+    expect(t).toContain('15%')
+    expect(t).toContain('Other, 6%')
+    const a = narrow.labels.find((l) => l.text === 'Industrial,')!
+    const b = narrow.labels.find((l) => l.text === '15%')!
+    expect(b.y).toBeGreaterThan(a.y)
+    // a pie with outside labels stays a picture: the editable model draws them inside
+    expect(chartRepresentable({ ...model(5), dataLabelCatName: false })).toBe(false)
+    // the inside default is unchanged
+    const inside = parseChartXml(xml(5).replace('<c:dLblPos val="outEnd"/>', ''))!
+    const ni = buildChartNode(
+      'c',
+      'c',
+      inside,
+      n.box,
+      { widthPx: 900, heightPx: 600, scale: 1.5 },
+      new HeuristicMetrics(),
+    )!
+    expect(ni.labels.find((l) => l.text === 'Retail, 38%')!.color.toUpperCase()).toBe('#FFFFFF')
+  })
+
+  it('Office best-fit pie labels go outside only when they do not fit', () => {
+    const m = parseChartXml(xml(5).replace('val="outEnd"', 'val="bestFit"'))!
+    const at = (w: number, h: number) =>
+      buildChartNode(
+        'c',
+        'c',
+        m,
+        { ...node(5).box, w, h, centerX: w / 2, centerY: h / 2 },
+        { widthPx: w, heightPx: h, scale: 1.5 },
+        new HeuristicMetrics(),
+      )!
+    const pieLabels = (n: ReturnType<typeof at>) => n.labels.filter((l) => /\d%$/.test(l.text))
+    // a large pie holds every label inside its slice, in white
+    const big = at(1800, 1200)
+    expect(pieLabels(big)).toHaveLength(5)
+    for (const l of pieLabels(big)) expect(l.color.toUpperCase(), l.text).toBe('#FFFFFF')
+    const w = big.wedges![0]!
+    const l = big.labels.find((x) => x.text === 'Other, 6%')!
+    expect(Math.hypot(l.x - w.cx, l.y - w.cy)).toBeLessThan(w.outerR)
+    // a small one cannot: the 6 % slice's label goes outside, in the text colour
+    expect(
+      at(900, 600)
+        .labels.find((x) => x.text === 'Other, 6%')!
+        .color.toUpperCase(),
+    ).not.toBe('#FFFFFF')
+  })
+
+  it('Office legends show line samples and marker shapes', () => {
+    const key = (n: ReturnType<typeof node>, label: string) => {
+      const l = n.labels.find((x) => x.text === label)!
+      // the entry's key ends just before its text, on the same row
+      return n.swatches.find(
+        (s) => Math.abs(s.x + s.w + 4 - l.x) < 1 && Math.abs(s.y - l.y) < l.fontSizePx,
+      )!
+    }
+    // line chart: each series a sample of its line with its own marker
+    const line = node(3)
+    const k25 = key(line, '2025')
+    expect(k25.line).toBeDefined()
+    expect(k25.line!.dash).toBeDefined()
+    expect(k25.marker?.symbol).toBe('square')
+    expect(key(line, '2026').marker?.symbol).toBe('circle')
+    expect(k25.w).toBeGreaterThan(k25.h)
+    // scatter drawn as markers only: the marker shapes, no line
+    const sc = node(7)
+    expect(key(sc, 'Urban routes').line).toBeUndefined()
+    expect(key(sc, 'Urban routes').marker?.symbol).toBe('circle')
+    expect(key(sc, 'Rural routes').marker?.symbol).toBe('triangle')
+    // combo: the columns keep the square, the line shows its line and marker
+    const combo = node(8)
+    expect(key(combo, 'Revenue (€ m)').line).toBeUndefined()
+    expect(key(combo, 'Revenue (€ m)').marker).toBeUndefined()
+    expect(key(combo, 'Margin %').line).toBeDefined()
+    expect(key(combo, 'Margin %').marker?.symbol).toBe('circle')
+    // drawn: the line chart's legend has a sample line and a square marker for 2025
+    const s = chartSvg(line)
+    const at = (v: number) => String(Math.round(v * 100) / 100)
+    expect(s).toMatch(
+      new RegExp(`<line x1="${at(k25.x)}" y1="${at(k25.y + k25.h / 2)}"[^>]*stroke-dasharray`),
+    )
+    expect(chartSvg(sc).match(/<polygon /g)).toHaveLength(8)
   })
 
   it('Office combo keeps the secondary percent axis', () => {
@@ -405,10 +520,10 @@ describe('chart style fields', () => {
     expect(plain).toContain('<circle')
     expect(styled).not.toContain('<circle')
     expect(styled.match(/<polyline [^>]*stroke-width="7"/g)).toHaveLength(3)
-    // 3 series × 4 points, drawn as squares or diamonds
+    // 3 series × 4 points, drawn as squares or diamonds, and each series' legend marker
     const count = (svg: string, tag: string) => svg.split(`<${tag} `).length - 1
-    expect(count(styled, 'rect') - count(plain, 'rect')).toBe(12)
-    expect(count(chartToSvg({ ...line, marker: 'diamond' }, 960, 540), 'polygon')).toBe(12)
+    expect(count(styled, 'rect') - count(plain, 'rect')).toBe(15)
+    expect(count(chartToSvg({ ...line, marker: 'diamond' }, 960, 540), 'polygon')).toBe(15)
     const none = chartToSvg({ ...line, marker: 'none' }, 960, 540)
     expect(count(none, 'circle') + count(none, 'rect') - count(plain, 'rect')).toBe(0)
     // scatter and radar take the width too
