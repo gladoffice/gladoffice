@@ -162,6 +162,13 @@ export function element(doc: ArtboardDocument, id: string): Located {
   })
 }
 
+/** Elements that must be on one page, at any depth. Returns that page. */
+export function onePage(doc: ArtboardDocument, ids: string[]): Page {
+  const pages = ids.map((id) => element(doc, id).page)
+  if (pages.some((p) => p !== pages[0])) throw new OpError('the elements must be on one page')
+  return pages[0]!
+}
+
 /**
  * Elements that must be top-level elements of one page (arrange acts on the page's own
  * list; group children move with their group). Returns that page.

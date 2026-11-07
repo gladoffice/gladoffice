@@ -348,7 +348,19 @@ later ops of the batch use it`).
   - Arrange (`utils/arrange.ts`, the store's commands): `reorderElement {ids, dir}`,
     `groupElements {ids}`, `ungroupElement {id}` (any depth), `fixPositions {id}`, `alignElements {ids, mode, to?}`,
     `distributeElements {ids, axis}`, on top-level elements of one page (a group child
-    is refused: its group moves it).
+    is refused: its group moves it), except `reorderElement`, which takes elements at any
+    depth of one page: each changes its paint order among its siblings (its group's
+    children or the page's). In an auto layout (a website or app page after
+    `write_design`, a layout frame) the in-flow children keep their order, which is the
+    layout: an out-of-flow child (`absolute`: a ground, a decoration) moves as on a free
+    page, and an in-flow child moves past its out-of-flow siblings instead (`front` above
+    all of them, `back` below all, `forward`/`backward` past one), its in-flow siblings
+    keeping their side of it. Breakpoint `order`s are kept by writing the old index where a
+    sibling had none. Before (live check 2026-11-07, run D) every element of a converted
+    website page was refused as "inside a group" and ungrouping broke the layout, so the
+    model's fixing turn was lost (`reorderElement orders an element inside an auto layout
+    without moving the layout`; `store/editorStore.test.ts`: `reordering in an auto layout
+    keeps the flow order`).
   - Layout helper: `arrange {ids, layout, box?, gap?, columns?, fit?}` places elements in
     order in equal cells of a box: `row` (one row), `column` (one column) or `grid`
     (`columns` per row, default the square root of the count rounded up). `box` (page
@@ -709,7 +721,13 @@ fix}`, `n` numbered from 1 in severity order (error, warn, info), page px; at mo
     list's glyphs reach to its markers, drawn at the box's left inset whatever the
     alignment (a right-aligned list's bullets ran through a label, showcase 03),
     and text hidden under an opaque shape or picture drawn above it (half its glyphs or
-    more; error, reported once). Text over a shape, a card or a ground is by design and
+    more; error, reported once), or partly hidden under an opaque shape drawn above it
+    (across a quarter of its width and a twentieth of its size or more into its glyphs:
+    a card over a title's last line, live check 2026-11-07, run E slide 4, where the
+    cut was 4 % of the title's glyphs and `design_check` came back clean; error; a picture
+    is not counted, as cut-outs overlap a title's edge by design). The fix names what
+    `reorderElement` can order: the text's and the cover's ancestors that share a parent,
+    or, when both are in one auto layout's flow, a move instead. Text over a shape, a card or a ground is by design and
     never reported. A visible shape not marked as a template's decoration (no `deco`)
     whose edge crosses a text, holding 8 % or more of its glyphs but not all of
     them (a wave band through a title, a ring half over a heading), is a warn, over or
@@ -800,6 +818,7 @@ fixture per check):
 - `overflow flags a paragraph wrapped a letter or two a line`
 - `letter-spacing flags tracking over half an em`
 - `overlap flags a decoration whose edge crosses a text and passes a panel, a highlight and a far shape`
+- `overlap flags a card drawn over part of a text and passes a card clear of it`
 - `text-on-picture flags busy pixels without a scrim and passes a scrimmed picture`
 - `contrast flags grey on grey and passes AA-large headings against the real ground`
 - `contrast measures text on a card inside a turned group against the card`

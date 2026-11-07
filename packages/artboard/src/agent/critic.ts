@@ -589,8 +589,8 @@ function glyphBox(t: TextInfo): Box {
   return [t.ink[0], t.ink[1] + top, t.ink[2], Math.max(1, t.ink[3] - top - bottom)]
 }
 
-/** an opaque element painted over most of a text hides it; true when one does */
-function checkCovered(c: Ctx, t: TextInfo): boolean {
+/** an opaque element painted over most of a text hides it, over part of its lines cuts it */
+function checkCovered(c: Ctx, t: TextInfo): 'hidden' | 'partly' | undefined {
   const glyphs = glyphBox(t)
   for (const it of c.items) {
     if (it.order <= t.item.order || it.opacity < 0.9) continue
@@ -601,18 +601,59 @@ function checkCovered(c: Ctx, t: TextInfo): boolean {
         : el.type === 'shape' && (!!el.fillImage?.src || (fillColor(el.fill)?.a ?? 0) >= 0.9)
     if (!opaque) continue
     const cut = intersect(paintedCore(it), glyphs)
-    if (cut[2] <= 0 || cut[3] <= 0 || area(cut) < 0.5 * area(glyphs)) continue
+    if (cut[2] <= 0 || cut[3] <= 0) continue
+    const fix = coverFix(c, t.item, it)
+    if (area(cut) >= 0.5 * area(glyphs)) {
+      push(c, {
+        check: 'overlap',
+        severity: 'error',
+        ids: [t.el.id, el.id],
+        box: glyphs,
+        message: `text "${t.text.slice(0, 24)}" is hidden under ${el.type} ${el.id}, drawn above it`,
+        fix,
+      })
+      return 'hidden'
+    }
+    // part of its lines: a shape (a card, a panel) across a quarter of the text and into its
+    // glyphs by a twentieth of the size (a card over a title's last line, live check
+    // 2026-11-07; a sliver of the area of a long text, so the share of the whole never caught
+    // it). A picture may be a cut-out over a title's edge by design, so only shapes count.
+    if (el.type !== 'shape' || cut[2] < 0.25 * glyphs[2] || cut[3] < Math.max(2, 0.05 * t.maxSize)) continue
     push(c, {
       check: 'overlap',
       severity: 'error',
       ids: [t.el.id, el.id],
-      box: glyphs,
-      message: `text "${t.text.slice(0, 24)}" is hidden under ${el.type} ${el.id}, drawn above it`,
-      fix: `move the text above ${el.id} (reorderElement), or move one of them`,
+      box: cut,
+      message: `text "${t.text.slice(0, 24)}" is partly hidden under ${el.type} ${el.id}, drawn above it (${Math.round(cut[2])}×${Math.round(cut[3])} px of its lines)`,
+      fix,
     })
-    return true
+    return 'partly'
   }
-  return false
+  return undefined
+}
+
+/**
+ * How to bring a text above what covers it. reorderElement orders siblings, so it names
+ * the text's and the cover's ancestors that share a parent; two in one auto layout's flow
+ * keep their order (it is their layout), so one of them has to move.
+ */
+function coverFix(c: Ctx, text: Item, cover: Item): string {
+  const byId = new Map(c.items.map((it) => [it.el.id, it]))
+  const chain = (it: Item) => {
+    const out = [it]
+    for (let p = byId.get(it.parent); p; p = byId.get(p.parent)) out.push(p)
+    return out
+  }
+  const covers = chain(cover)
+  for (const a of chain(text)) {
+    const b = covers.find((x) => x.parent === a.parent)
+    if (!b) continue
+    const flow = (x: Item) => x.auto && !x.el.layout?.absolute && x.el.layout?.pin !== 'stay'
+    if (flow(a) && flow(b)) break
+    const what = a === text ? 'the text' : a.el.id
+    return `move ${what} above ${b.el.id} (reorderElement), or move one of them`
+  }
+  return `move ${text.el.id} or ${cover.el.id} so they no longer overlap`
 }
 
 /** a box inside another, give or take a pixel */
@@ -1320,11 +1361,12 @@ export function critiqueDesign(doc: ArtboardDocument, opts: CriticOptions): Crit
       checkOverflow(c, t)
       checkSpacing(c, t)
       checkOffPage(c, t)
-      if (checkCovered(c, t)) {
+      const covered = checkCovered(c, t)
+      if (covered === 'hidden') {
         hidden.add(t)
         continue
       }
-      checkCrossed(c, t)
+      if (!covered) checkCrossed(c, t)
       checkContrast(c, t)
       checkSmall(c, t)
       checkOrphans(c, t, body)

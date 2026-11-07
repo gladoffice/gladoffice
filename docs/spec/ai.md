@@ -917,6 +917,10 @@ also ships without Node as a standalone installer and inside the desktop app, an
     layout put the element back and the result still said `applied`, so models moved the
     same overlapping text again and again (`a move inside an auto layout shifts the element
     by its margin`).
+    `reorderElement` takes an element at any depth and orders it among its siblings; in an
+    auto layout the flow order stays and an in-flow element moves past its out-of-flow
+    siblings (agent-editors.md, Arrange; run D of the same check lost its fixing turn to
+    nine refusals "inside a group").
   - `design search <query> [--category c] [--kind k] [--limit n]`,
     `design apply-template <file> --template <id|file.json> [--sample-content]` and
     `design write <file> --content <file|-> [--template <id|file.json>]`: the template

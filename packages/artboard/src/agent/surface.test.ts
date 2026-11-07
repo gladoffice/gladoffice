@@ -290,6 +290,46 @@ describe('artboard agent surface', () => {
     await run.end()
   })
 
+  // live check 2026-11-07, run D: nine reorderElement edits refused as "inside a group"
+  it('reorderElement orders an element inside an auto layout without moving the layout', async () => {
+    const site = createDocument({ name: 'Site', width: 1440, height: 1024 })
+    site.kind = 'site'
+    const { begin } = open(site)
+    const run = await begin('reorder')
+    const text = (id: string, y: number) => ({ type: 'text', id, x: 140, y, width: 600, height: 60, text: `Text ${id}`, fontSize: 40, color: '#111111' })
+    await run.call('write_design', {
+      document: {
+        pages: [{
+          elements: [
+            { type: 'shape', id: 'band', x: 0, y: 0, width: 1440, height: 700, fill: '#eeeeee' },
+            text('a', 100),
+            { type: 'shape', id: 'card', x: 100, y: 260, width: 700, height: 300, fill: '#ffffff' },
+            text('b', 300),
+            text('c', 420),
+          ],
+        }],
+      },
+    })
+    const boxes = () => [...resolveLayout(editor.doc.pages[0]!, 1440, storedMeasure).boxes.entries()].sort()
+    const before = boxes()
+    const siblingsOf = (id: string): CanvasElement[] => {
+      const walk = (list: CanvasElement[]): CanvasElement[] | undefined => {
+        if (list.some((e) => e.id === id)) return list
+        for (const e of list) if (e.type === 'group') { const hit = walk(e.children); if (hit) return hit }
+      }
+      return walk(page().elements)!
+    }
+    expect(siblingsOf('b')).not.toBe(page().elements)
+    for (const [id, dir] of [['b', 'front'], ['card', 'back'], ['a', 'forward'], ['c', 'backward'], ['card', 'front']] as const) {
+      const r = await run.call('design_apply', { ops: [{ op: 'reorderElement', ids: [id], dir }] })
+      expect(r.ok && !r.value.isError, `${id} ${dir}: ${JSON.stringify(r)}`).toBe(true)
+      expect(boxes()).toEqual(before)
+    }
+    // the card, out of the flow, is now drawn last among its siblings
+    expect(siblingsOf('card').at(-1)!.id).toBe('card')
+    await run.end()
+  })
+
   it('generated design is schema-valid or rejected with a message', async () => {
     const { begin } = open(design())
     const run = await begin('bad')
