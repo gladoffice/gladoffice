@@ -89,7 +89,9 @@ fn imports_scatter_trendline_label_flags_from_excel_fixture() {
         for (flag, value) in [("dispEq", equation), ("dispRSqr", squared)] {
             input = input.replace(
                 &format!(r#"<c:{flag} val="1"/>"#),
-                &value.map(|v| format!(r#"<c:{flag} val="{v}"/>"#)).unwrap_or_default(),
+                &value
+                    .map(|v| format!(r#"<c:{flag} val="{v}"/>"#))
+                    .unwrap_or_default(),
             );
         }
         let chart = chart_metadata(
@@ -105,7 +107,9 @@ fn imports_scatter_trendline_label_flags_from_excel_fixture() {
         ] {
             assert_eq!(
                 series[field],
-                value.map(|v| serde_json::json!(v == "1")).unwrap_or(serde_json::Value::Null)
+                value
+                    .map(|v| serde_json::json!(v == "1"))
+                    .unwrap_or(serde_json::Value::Null)
             );
         }
     }
@@ -2055,4 +2059,41 @@ fn axis_text_sizes_colors_and_display_units_are_read() {
     .unwrap();
     assert!(json["yAxis"].get("labelSize").is_none());
     assert!(json["yAxis"].get("displayUnit").is_none());
+}
+
+#[test]
+fn chart_data_table_flags_are_read() {
+    let bytes = include_bytes!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../../../fixtures/sheets/21-charts-combo-chartsheet.xlsx"
+    ));
+    let mut archive = ZipArchive::new(File::new(std::sync::Arc::from(bytes.as_slice()))).unwrap();
+    let xml = read_xml(&mut archive, "xl/charts/chart3.xml").unwrap();
+    let parse = |input: &str| {
+        serde_json::to_value(chart_metadata(
+            &Document::parse(input).unwrap(),
+            &ColorContext::default(),
+            &mut |_| None,
+        ))
+        .unwrap()
+    };
+    let chart = parse(&xml);
+    assert_eq!(
+        chart["dataTable"],
+        serde_json::json!({ "horzBorder": true, "vertBorder": true, "outline": true, "keys": true })
+    );
+    let partial = parse(
+        &xml.replace(
+            r#"<c:showVertBorder val="1"/>"#,
+            r#"<c:showVertBorder val="0"/>"#,
+        )
+        .replace(r#"<c:showKeys val="1"/>"#, ""),
+    );
+    assert_eq!(partial["dataTable"]["vertBorder"], false);
+    assert_eq!(partial["dataTable"]["keys"], false);
+    let none = parse(&xml.replace(
+        r#"<c:dTable><c:showHorzBorder val="1"/><c:showVertBorder val="1"/><c:showOutline val="1"/><c:showKeys val="1"/></c:dTable>"#,
+        "",
+    ));
+    assert!(none.get("dataTable").is_none());
 }

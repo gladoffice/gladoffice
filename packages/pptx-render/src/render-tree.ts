@@ -521,8 +521,17 @@ export interface ChartRenderNode extends RenderNodeBase {
   }>
   /** Data-point markers (circles) */
   markers: Array<{ x: number; y: number; r: number; color: string; symbol?: string }>
-  /** Legend swatches */
-  swatches: Array<{ x: number; y: number; w: number; h: number; color: string }>
+  /** Legend keys: a filled square, or (PowerPoint) a line series' sample of its line
+   *  across the box and/or its marker at the box centre */
+  swatches: Array<{
+    x: number
+    y: number
+    w: number
+    h: number
+    color: string
+    line?: { widthPx: number; dash?: number[] }
+    marker?: { r: number; color: string; symbol?: string }
+  }>
   /** Freeform filled paths (SVG data), painter's order — pseudo-3D pie rims / bar extrusion faces */
   paths?: Array<{ d: string; fill: string; stroke?: string; strokeWidthPx?: number; dy?: number }>
   /** Pie/doughnut wedges (angles: 12 o'clock = -90°, clockwise, Konva Arc semantics) */

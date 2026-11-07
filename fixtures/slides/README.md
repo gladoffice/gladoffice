@@ -59,8 +59,9 @@ item GladOffice draws differently from LibreOffice, so all of them are GladOffic
   trendline's legend entry "Linear (Urban routes)" after the series, with its dashed line,
   and the scatter legend in the marker colours; the stacked-bar legend above the plot in
   series order On time, Late, Lost (only a side legend lists horizontal bars bottom-up).
-  Still open: pie labels outside the slices; legend entries show swatches where PowerPoint
-  shows the scatter markers.
+  Fixed 2026-11-07: pie labels outside the slices (`outEnd`; the pie shrinks to make
+  room, long labels break onto two lines); legend entries show each line series' line
+  sample and marker, and the scatter series' marker shapes (circle, triangle).
 - `06-smartart.pptx`: the labels and child bullets are drawn; the child bullets are
   paragraph markers (saved as PowerPoint bullets when a diagram is edited), and the block
   labels are centred in their blocks as the drawing part says (PowerPoint's PDF, laid out

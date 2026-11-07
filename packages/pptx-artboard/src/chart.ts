@@ -194,6 +194,9 @@ export function chartRepresentable(m: ChartModel): boolean {
     return false
   if (m.holePct && (m.holePct !== 50 || m.series.length > 1)) return false
   if (m.dataLabelCatName || m.dataLabelSeparator !== undefined || m.valAxis2?.numFmt) return false
+  // labels outside the slices: the editable model draws them inside
+  if (m.kind === 'pie' && (m.dataLabelPos === 'outEnd' || m.dataLabelPos === 'bestFit'))
+    return false
   if (m.valAxis?.max !== undefined) return false
   if (!['bar', 'line', 'area', 'pie', 'scatter', 'radar'].includes(m.kind)) return false
   if (m.ofPie || m.area3D || m.stock || m.sunburst || m.categoryGroups?.length) return false

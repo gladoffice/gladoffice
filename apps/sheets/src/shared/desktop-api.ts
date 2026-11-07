@@ -558,6 +558,16 @@ const visualObjectSchema = z
         /// c:chartSpace/c:spPr and c:plotArea/c:spPr fills (flat colors).
         chartAreaFill: z.string().optional(),
         plotAreaFill: z.string().optional(),
+        /// c:plotArea/c:dTable — the data table under the plot (an absent flag is off).
+        dataTable: z
+          .object({
+            horzBorder: z.boolean(),
+            vertBorder: z.boolean(),
+            outline: z.boolean(),
+            keys: z.boolean(),
+          })
+          .strict()
+          .optional(),
       })
       .strict()
       .optional(),

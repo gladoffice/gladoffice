@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 //! `chartN.xml` reader: chart kind, series, axes, legend and data labels,
 //! plus the cached value / category extraction the renderer plots from.
 
@@ -287,6 +289,23 @@ pub(crate) fn chart_metadata(
         chart_area_fill,
         plot_area_fill,
         data_label_style,
+        data_table: chart_node
+            .and_then(|chart| direct_child(chart, "plotArea"))
+            .and_then(|plot| direct_child(plot, "dTable"))
+            .map(|table| {
+                // CT_Boolean: a flag without @val is on
+                let flag = |name| {
+                    direct_child(table, name).is_some_and(|node| {
+                        !matches!(node.attribute("val"), Some("0") | Some("false"))
+                    })
+                };
+                ChartDataTable {
+                    horz_border: flag("showHorzBorder"),
+                    vert_border: flag("showVertBorder"),
+                    outline: flag("showOutline"),
+                    keys: flag("showKeys"),
+                }
+            }),
         series,
     }
 }
