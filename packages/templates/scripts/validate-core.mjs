@@ -88,7 +88,7 @@ export function loadCatalog() {
 }
 
 function readTextGaps() {
-  const file = join(here, '..', 'reports', 'text-gaps-measured.json')
+  const file = join(here, 'text-gaps-measured.json')
   const record = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : {}
   return new Map(Object.entries(record).map(([id, keys]) => [id, new Set(keys)]))
 }

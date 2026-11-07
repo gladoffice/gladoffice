@@ -3,7 +3,7 @@
  * bun tools/engine/scheme-check.ts [--limit N] [--show N] — light and dark for every website
  * and mobile-app template (docs/spec/stylepick.md 5.10): each template's scheme worked out
  * from its own colours and the text contrast check in both schemes. Writes
- * packages/templates/reports/color-scheme-check.json and prints the counts; changes no
+ * packages/stylepick/tools/engine/color-scheme-check.json and prints the counts; changes no
  * template.
  *
  * bun tools/engine/scheme-check.ts <id…> — the same check for the named templates only: per
@@ -25,7 +25,7 @@ import { schemeContrast, schemeOf, type ContrastFailure } from '../../src/engine
 import { ROOT } from '../lib/data'
 
 const TEMPLATES = join(ROOT, '../templates/templates')
-const REPORT = join(ROOT, '../templates/reports/color-scheme-check.json')
+const REPORT = join(ROOT, 'tools/engine/color-scheme-check.json')
 const CATEGORIES = new Set(['website', 'mobile-app'])
 
 const argv = process.argv.slice(2)

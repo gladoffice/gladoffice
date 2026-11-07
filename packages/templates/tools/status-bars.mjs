@@ -9,8 +9,9 @@ import { jsonSpans } from './images/shape-pictures-core.mjs'
 const root = fileURLToPath(new URL('..', import.meta.url))
 const member = (node, key) => node.entries.find((e) => e.key === key)?.node
 
-export function reservedTemplate(id, report) {
-  return /-g3[23]\d*$/.test(id) || report.includes('`' + id + '`')
+/** Templates other jobs own: ids ending in g32… or g33…, and the ids in status-bars-reserved.json. */
+export function reservedTemplate(id, reserved) {
+  return /-g3[23]\d*$/.test(id) || reserved.includes(id)
 }
 
 /** Only phone chrome at the top edge; a status badge elsewhere is ordinary content. */
@@ -69,7 +70,7 @@ function main() {
     throw new Error('Use --findings <browser-critic.json> [--write]')
   const findings = JSON.parse(readFileSync(flag('--findings'), 'utf8'))
   const templates = args.includes('--templates') ? flag('--templates') : join(root, 'templates')
-  const reserved = readFileSync(join(root, 'reports/auto-layout-dot-b.md'), 'utf8')
+  const reserved = JSON.parse(readFileSync(join(root, 'tools/status-bars-reserved.json'), 'utf8'))
   let changed = 0
   const skipped = []
   for (const [id, { issues }] of Object.entries(findings)) {

@@ -1513,6 +1513,4 @@ Octaves are semitones applied to the whole named track. Gain lists each adjusted
   refreshed after rendering. All three music-library Chromium tests pass.
 - All eight real MP3 previews pass codec, sample-rate, stereo-channel and duration checks;
   the eighth uses a track that was actually an auto violin pad in the fixed v1 baseline.
-- The repository-wide English guard still reports the pre-existing non-English filename
-  in `packages/templates/reports/dot-a-import.md:19`. That report is unchanged; touched
-  music code and documentation contain no Chinese prose or comments.
+- Touched music code and documentation contain no Chinese prose or comments.

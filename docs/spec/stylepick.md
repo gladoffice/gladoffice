@@ -836,7 +836,7 @@ schemeContrast(doc, scheme) → failures                          // body text b
   is a picture, and the text on it is skipped.
 - **The batch check** (`bun tools/engine/scheme-check.ts`): every website and mobile-app
   template, its derived scheme and the check in both schemes; it writes
-  `packages/templates/reports/color-scheme-check.json` (per template: the scheme and the
+  `packages/stylepick/tools/engine/color-scheme-check.json` (per template: the scheme and the
   failures, light and dark) and prints the counts. It changes no template.
 - **Acceptance** (`packages/stylepick/tests/engine-dark.test.ts`): `a document's roles come
 from its own colours by role`, `a dark document's shown set is dark and its light set is

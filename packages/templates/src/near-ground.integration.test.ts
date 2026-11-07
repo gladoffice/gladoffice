@@ -60,7 +60,7 @@ describe('accepted near-ground cut-outs', () => {
 
 /** The bulk run's placements the owner accepted (2026-10-27): template, page (from 1),
  * element id, cut-out and the element's box. */
-const bulk = read('../reports/near-ground-bulk-accepted.json') as [
+const bulk = read('./near-ground-bulk-accepted.json') as [
   string,
   number,
   string,

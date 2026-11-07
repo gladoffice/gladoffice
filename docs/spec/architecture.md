@@ -891,21 +891,18 @@ templates in the template cache and serves them offline`). The files under
     1,819 new pictures (B01–B06) moved to `img1` as `img1-<old name>`:
     `packages/templates/tools/images/move-to-site.mjs --site 1` renames the files, the
     manifest keys, the library records and every template's `asset:` reference, changing
-    nothing else, and writes the mapping, old name → new
-    (`packages/templates/reports/dot-b-picture-renames.json`). `img0` keeps 15,727
+    nothing else, and writes the mapping, old name → new (`--map <file>`; the import
+    mappings are kept outside the repository). `img0` keeps 15,727
     pictures and 2,594 thumbnails (18,322 files with `_headers`); `img1` has 1,820. Later
     pictures go to `img1` the same way: the picture tools and the delivery import still
     write plain names, so a new batch is moved with the script before it is committed
     (`IMPORT.md`). The deploy build sets
     `GLADOFFICE_IMAGES_URL=https://img0.gladoffice.com/,https://img1.gladoffice.com/` and
     deploys `dist-img/` to `img0` and `dist-img1/` to `img1`. The 1,030 pictures of the
-    package-C templates (Codex, 2026-10-26) moved to `img1` the same way
-    (`reports/codex-c-picture-renames.json`): `img0` then has 17,098 pictures and 2,594
+    package-C templates (Codex, 2026-10-26) moved to `img1` the same way: `img0` then has 17,098 pictures and 2,594
     thumbnails (19,693 files with `_headers`), `img1` 3,188 pictures. The
-    967 pictures of the next 197 package-C templates (2026-10-28) went to `img1` too (same
-    mapping file), and the 16 pictures of the last 3 templates of that run after them. The
-    1,676 pictures of the first 349 codex-d templates (2026-10-29) moved the same way
-    (`reports/codex-d-picture-renames.json`), and the 113 pictures of the 20 Sonnet-sprint
+    967 pictures of the next 197 package-C templates (2026-10-28) went to `img1` too, and the 16 pictures of the last 3 templates of that run after them. The
+    1,676 pictures of the first 349 codex-d templates (2026-10-29) moved the same way, and the 113 pictures of the 20 Sonnet-sprint
     templates (2026-10-30) after them. The 995 pictures of the next 135 codex-d templates and
     the showcase replacements (2026-10-31) followed (the 4 of the old g33501 page were
     deleted), then the 111 of 22 more codex-d templates and the 9 of g33848 (2026-10-31)

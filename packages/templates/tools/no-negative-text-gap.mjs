@@ -8,7 +8,7 @@
  * that puts the designer's own ink gap between them (tools/no-negative-text-gap-core.mjs).
  * Only `layout.margin.t` changes (on the desktop, and at a breakpoint that carried the old
  * value); run tools/settle-geometry.mjs on the changed templates afterwards. With --write the
- * pairs left as they are go into reports/text-gaps-measured.json, which the validator reads.
+ * pairs left as they are go into scripts/text-gaps-measured.json, which the validator reads.
  *
  *   node tools/no-negative-text-gap.mjs [id…] [--write] [--report out.jsonl]
  * Without ids: every website and app template with such a margin. Without --write it only reports.
@@ -32,7 +32,7 @@ const write = flag('--write')
 const report = opt('--report')
 const DIR = join(TEMPLATES_ROOT, 'templates')
 /** the pulled-up pairs measured apart, per template (the validator reads it) */
-const RECORD = join(TEMPLATES_ROOT, 'reports', 'text-gaps-measured.json')
+const RECORD = join(TEMPLATES_ROOT, 'scripts', 'text-gaps-measured.json')
 const record = existsSync(RECORD) ? JSON.parse(readFileSync(RECORD, 'utf8')) : {}
 
 const ids = args.length

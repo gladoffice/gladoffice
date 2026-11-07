@@ -76,9 +76,9 @@ const TEMPLATES = join(PKG, 'templates')
 const MANIFEST = join(PKG, 'assets', 'manifest.json')
 const MARKS = 'packages/templates/partly-restylable.json'
 /** The relayout list of package A (template → the page ids Dot may change), IMPORT.md */
-const RELAYOUT_LIST = join(PKG, 'reports', 'relayout-list.json')
+const RELAYOUT_LIST = join(PKG, 'tools', 'relayout-list.json')
 /** Relaid templates imported so far: Dot's version and ours after the import (IMPORT.md) */
-const RELAYOUT_RECORD = 'packages/templates/reports/relayout-imported.json'
+const RELAYOUT_RECORD = 'packages/templates/tools/relayout-imported.json'
 const T_PREFIX = 'packages/templates/templates/'
 
 /**

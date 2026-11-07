@@ -729,7 +729,7 @@ node tools/auto-animate.mjs --v2 <id…>                      # these templates
 node tools/auto-animate.mjs --v2 --all                      # every template; the gates decide
 node tools/auto-animate.mjs --v2 --family relief-print      # one family, again as its effects land
 node tools/auto-animate.mjs --v2 --category website,banner  # categories
-node tools/auto-animate.mjs --v2 --all --dry-run --report reports/auto-animate-v2.md
+node tools/auto-animate.mjs --v2 --all --dry-run --report ../tmp/auto-animate/auto-animate-v2.md
 ```
 
 - It replans what v1 or an earlier v2 or v3 run wrote (v1's work is recognised by planning v1
