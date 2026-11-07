@@ -268,25 +268,34 @@ function widestGap(
     : null
 }
 
-/** the x extent of an item's own box: a text's ink can be narrower than the box it was drawn in */
+/** the x extent of a centred or right-aligned text's own box: its ink can be narrower than the box */
 function drawnSpan(it: Item): [number, number] {
   const el = it.el
-  if (el.type !== 'text' || tilted(el) || el.vertical || el.width <= it.box.w) return [it.box.x, right(it.box)]
-  const x =
-    el.align === 'center'
-      ? it.box.x + it.box.w / 2 - el.width / 2
-      : el.align === 'right'
-        ? right(it.box) - el.width
-        : it.box.x
+  // a start-aligned text's ink begins where its box does: it already sits in the first column
+  if (el.type !== 'text' || tilted(el) || el.vertical || el.width <= it.box.w || (el.align !== 'center' && el.align !== 'right'))
+    return [it.box.x, right(it.box)]
+  const x = el.align === 'center' ? it.box.x + it.box.w / 2 - el.width / 2 : right(it.box) - el.width
   return [x, x + el.width]
 }
 
-/** a column cut that runs through the box of an item on one side of it */
+/** a column cut under a text above or below columns whose own box spans them all (a heading over the columns) */
 function splitsBox(g: { before: Item[]; after: Item[] }): boolean {
-  const line = (Math.max(...g.before.map((i) => right(i.box))) + Math.min(...g.after.map((i) => i.box.x))) / 2
-  return [...g.before, ...g.after].some((i) => {
+  const all = [...g.before, ...g.after]
+  return all.some((i) => {
     const [a, b] = drawnSpan(i)
-    return a < line - TOL && b > line + TOL
+    if (b - a <= i.box.w) return false
+    const rest = all.filter((o) => o !== i)
+    // above or below all of them, and they are columns of their own
+    const apart =
+      bottom(i.box) <= Math.min(...rest.map((o) => o.box.y)) + TOL ||
+      i.box.y >= Math.max(...rest.map((o) => bottom(o.box))) - TOL
+    return (
+      apart &&
+      a <= Math.min(...rest.map((o) => o.box.x)) + TOL &&
+      b >= Math.max(...rest.map((o) => right(o.box))) - TOL &&
+      rest.length > 1 &&
+      !!widestGap(rest, 'x')
+    )
   })
 }
 
@@ -310,7 +319,7 @@ function cut(items: Item[], opts: CutOptions, stuck: string[]): RNode {
   const gy = widestGap(items, 'y')
   let gx = widestGap(items, 'x')
   // a one-line text narrower than its box (a centred heading over a row of columns) sits in
-  // one column by its ink, but its box spans the columns: it is a row of its own above them
+  // one column by its ink, but its box spans all the columns: it is a row of its own above them
   if (gy && gx && splitsBox(gx)) gx = null
   if (gy && (!gx || gy.size >= gx.size))
     return flat('rows', [cut(gy.before, opts, stuck), cut(gy.after, opts, stuck)])

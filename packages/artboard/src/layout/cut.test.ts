@@ -153,3 +153,25 @@ describe('responsive layout', () => {
     expect(r.sections[0]!.nav).toBe(true)
   })
 })
+
+// docs/spec/auto-layout.md, Converter, Headings over columns
+describe('headings over columns', () => {
+  const columns = () => [150, 570, 990].map((x) => text(x, 1240, 300, 34, { text: 'Review automatically', fontSize: 20 }))
+  it('a centred heading whose box spans the columns is a row above them', () => {
+    const head = text(80, 1140, 1280, 48, { text: 'How it works', fontSize: 38, align: 'center' })
+    const cols = columns()
+    const s = layout([head, ...cols], false, 1500).sections
+    expect(s.map((x) => sketch(x.content))).toEqual([`[${head.id} (${cols.map((c) => c.id).join(' ')})]`])
+  })
+  it('a start-aligned heading, or a text over one item, keeps the column cut', () => {
+    const head = text(150, 1140, 1140, 48, { text: 'How it works', fontSize: 38 })
+    const cols = columns()
+    const before = sketch(layout([head, ...cols], false, 1500).sections[0]!.content)
+    expect(before.startsWith('(')).toBe(true)
+    // a right-aligned line in a wide box below a single text (a footer's brand and place)
+    const brand = text(75, 3078, 310, 53, { text: 'Brand', fontSize: 40, align: 'right' })
+    const place = text(75, 3179, 565, 25, { text: 'A small shop, Tunis', fontSize: 18, align: 'right' })
+    const footer = sketch(layout([brand, place], true, 3400).sections.at(-1)!.content)
+    expect(footer.startsWith('(')).toBe(true)
+  })
+})
