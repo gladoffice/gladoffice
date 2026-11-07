@@ -696,3 +696,31 @@ background or fill picture may be a shipped picture, checked like an image`);
 `src/assets-runtime.test.ts` (`resolves page backgrounds and picture or texture fills, dropping
 one it cannot resolve`); `packages/artboard/src/utils/inlineImages.test.ts` (`inlines page
 backgrounds and picture or texture fills, dropping one that failed`).
+
+## 15. Pictures outside git
+
+The pictures in `assets/img/` are not in git: they live in packs attached to GitHub releases,
+and `packs.json` at the repository root pins each file to its SHA-256 and pack (the hosted fonts
+work the same way; docs/spec/architecture.md, Large files outside git). The picture sources in
+`assets/src/` (PNG originals, source zips, code-art sources) are neither in git nor published.
+Run these from the repository root:
+
+- **After cloning:** `bun run assets:fetch`. `bun install` says when pictures are missing but
+  does not fetch them. The downloaded packs stay in the machine's cache
+  (`~/.cache/gladoffice/packs` on Linux, or `GLADOFFICE_PACKS_CACHE`), so a new worktree or clone
+  extracts them without downloading again; deleting the cache only costs a new download.
+- **After pulling:** `bun run assets:fetch` again. Files already on disk are kept, even when they
+  differ from their pin; `--replace` takes the pinned bytes when someone regenerated a picture
+  under the same name (`bun run assets:status` lists it as changed, and the build refuses it).
+  `--replace` discards your own edits to pinned files.
+- **After adding or changing pictures** (any tool above), before pushing:
+  ```bash
+  bun run assets:pack     # new packs in .cache/packs-out/<tag>/, pins in packs.json
+  bun run assets:upload   # prints the gh commands; add --run to run them
+  ```
+  Commit `packs.json` with the templates only after the upload: CI fetches by its pins. The
+  validator fails while a picture on disk is in no pack, and `bun run check:binaries` (CI)
+  rejects a commit that adds a picture to git. `node tools/packs/packs.mjs prune <path>` unpins
+  a file you deleted on purpose.
+- Packs are append-only: a changed picture goes into a new pack, and old packs stay on their
+  releases so older commits still build.

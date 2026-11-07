@@ -27,6 +27,7 @@ import { checkPartlyRestylable } from './partly-restylable.mjs'
 import { chineseScriptProblems } from './build-translations.mjs'
 import { pendingMetaProblems, readPendingMeta } from './pending-meta.mjs'
 import { staleCounts, staleTranslations } from './translation-sources.mjs'
+import { REPO_ROOT, readLock, status } from '../../../tools/packs/packs-lib.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const templatesDir = join(here, '..', 'templates')
@@ -112,6 +113,16 @@ if (!only.length) {
     (m) => m.origin === 'stylepick',
   ).length
 }
+
+// pictures live in release packs (IMAGES.md, Pictures outside git): one only on this
+// disk builds here and breaks every other checkout
+const pictures = status(REPO_ROOT, readLock(REPO_ROOT), { hash: false, groups: ['img'] })
+for (const rel of pictures.unpacked)
+  errors.push(`${rel}: not in packs.json (run \`bun run assets:pack\`)`)
+if (pictures.missing.length)
+  errors.push(
+    `${pictures.missing.length} template picture(s) are not fetched (run \`bun run assets:fetch\`)`,
+  )
 
 // translations made from an earlier source (template-semantics.md, Translations, Source hashes)
 const stale = staleTranslations({

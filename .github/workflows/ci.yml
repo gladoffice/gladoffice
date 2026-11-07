@@ -59,6 +59,18 @@ jobs:
 
       - name: Install dependencies
         run: bun install --frozen-lockfile
+      # template pictures and hosted fonts live in release packs, not git (packs.json); the
+      # cache keeps the packs, so a fresh checkout extracts every file from them
+      - name: Packed files cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .cache/packs
+          key: build-packs-${{ hashFiles('packs.json') }}
+          restore-keys: build-packs-
+      - name: Fetch template pictures and hosted fonts
+        run: node tools/packs/packs.mjs fetch --cache .cache/packs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
 
       - name: Check dependency licenses
         run: bun run licenses
@@ -116,6 +128,17 @@ jobs:
           else
             echo "public-hygiene gate not present in this checkout; skipped"
           fi
+
+      # Template pictures and hosted fonts go to release packs; other pictures and
+      # fonts only into the folders that hold the app's own (tools/check-binaries.mjs).
+      - name: Check no pictures or fonts are added
+        env:
+          FORMAT_BASE_REF: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            FORMAT_BASE_REF=$(git rev-parse HEAD^1)
+          fi
+          bun run check:binaries
 
       # Keep tracked code comments and contributor-facing documentation
       # English-only; functional CJK strings and AI prompt examples are allowed.

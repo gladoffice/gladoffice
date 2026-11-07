@@ -33,6 +33,18 @@ jobs:
           targets: wasm32-unknown-unknown
       - name: Install browser dependencies without desktop lifecycle scripts
         run: bun install --frozen-lockfile --ignore-scripts
+      # template pictures and hosted fonts live in release packs, not git (packs.json); the
+      # cache keeps the packs, so a fresh checkout extracts every file from them
+      - name: Packed files cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .cache/packs
+          key: build-packs-${{ hashFiles('packs.json') }}
+          restore-keys: build-packs-
+      - name: Fetch template pictures and hosted fonts
+        run: node tools/packs/packs.mjs fetch --cache .cache/packs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
       - name: Install matching WASM bindings generator
         run: cargo install wasm-bindgen-cli --version 0.2.114 --locked
       - name: Build spreadsheet engine

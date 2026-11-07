@@ -62,6 +62,7 @@ GladOffice.` after their SPDX line (one short sentence, the same everywhere). A 
 
 ```bash
 bun install
+bun run assets:fetch            # template pictures and fonts (kept out of git) after clone or pull
 bun run dev                     # Vite dev server (the user's own, usually :4173)
 bun run build:web               # static build into dist/
 node tools/check-web-build.mjs  # bundle graph and initial-JS budget

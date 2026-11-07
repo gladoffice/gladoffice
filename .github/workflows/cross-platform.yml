@@ -42,6 +42,18 @@ jobs:
           toolchain: stable
           targets: wasm32-unknown-unknown
       - run: bun install --frozen-lockfile --ignore-scripts
+      # template pictures and hosted fonts live in release packs, not git (packs.json); the
+      # cache keeps the packs, so a fresh checkout extracts every file from them
+      - name: Packed files cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .cache/packs
+          key: build-packs-${{ hashFiles('packs.json') }}
+          restore-keys: build-packs-
+      - name: Fetch template pictures and hosted fonts
+        run: node tools/packs/packs.mjs fetch --cache .cache/packs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
       - run: cargo install wasm-bindgen-cli --version 0.2.114 --locked
       - run: bun run --filter @gladoffice/xlsx-wasm build
       - name: Test Music MP3 wrapper and fetch its locked notice sources
@@ -90,6 +102,18 @@ jobs:
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
       - run: bun install --frozen-lockfile --ignore-scripts
+      # template pictures and hosted fonts live in release packs, not git (packs.json); the
+      # cache keeps the packs, so a fresh checkout extracts every file from them
+      - name: Packed files cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .cache/packs
+          key: build-packs-${{ hashFiles('packs.json') }}
+          restore-keys: build-packs-
+      - name: Fetch template pictures and hosted fonts
+        run: node tools/packs/packs.mjs fetch --cache .cache/packs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
       - name: Desktop verification script tests
         run: node --test apps/desktop/scripts/preflight.test.mjs apps/desktop/scripts/verify-deb.test.mjs apps/desktop/scripts/native-notices.test.mjs apps/desktop/scripts/ci.test.mjs apps/desktop/scripts/mobile-web.test.mjs
       # Native prerequisite probes currently cover Linux only. macOS/Windows

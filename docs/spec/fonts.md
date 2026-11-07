@@ -129,6 +129,9 @@ to refresh selected families again; `--plan` lists the requested faces without w
 assets. A selected refresh preserves all other families and the selected families'
 hosted weights and scripts. Obsolete font files are removed after each successful family
 refresh.
+The hosted folder is not in git: after a refresh, `bun run assets:pack` pins the new files
+and `bun run assets:upload` publishes them, and `node tools/packs/packs.mjs prune <path>`
+unpins the removed ones (architecture.md, Large files outside git).
 WOFF2 bytes, OpenType features, hinting and font names stay exactly as Google serves
 them; no local subsetter or renaming is involved. Content hashes name the files,
 `faces.json` retains Google's range order, and each family retains its license.

@@ -1,0 +1,29 @@
+// SPDX-License-Identifier: Apache-2.0
+// docs/spec/architecture.md, Large files outside git: the build needs the packed files.
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { dirname, join } from 'node:path'
+import { expect, it } from 'vitest'
+import { assertPackedFiles } from '../config/packed-files'
+
+it('refuses to build without the packed files fetched', () => {
+  const root = mkdtempSync(join(tmpdir(), 'gladoffice-packed-files-'))
+  const put = (rel: string, body: string) => {
+    mkdirSync(dirname(join(root, rel)), { recursive: true })
+    writeFileSync(join(root, rel), body)
+  }
+  // a checkout without packs.json (a fork that keeps the files in git) builds as before
+  expect(() => assertPackedFiles(root)).not.toThrow()
+  const files = {
+    'packages/templates/assets/img/sea.webp': ['0', 3, 'img-1-01.tar'],
+    'packages/fonts/hosted/manifest.json': ['0', 2, 'fonts-1-01.tar'],
+  }
+  writeFileSync(join(root, 'packs.json'), JSON.stringify({ files }))
+  expect(() => assertPackedFiles(root)).toThrow(/2 packed file\(s\) .*img\/sea\.webp.*assets:fetch/)
+  put('packages/templates/assets/img/sea.webp', 'sea')
+  // other bytes under the pinned name (a regenerated file not fetched again)
+  put('packages/fonts/hosted/manifest.json', '{"a":1}')
+  expect(() => assertPackedFiles(root)).toThrow(/1 packed file\(s\) .*manifest\.json.*--replace/)
+  put('packages/fonts/hosted/manifest.json', '{}')
+  expect(() => assertPackedFiles(root)).not.toThrow()
+})

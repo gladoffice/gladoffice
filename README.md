@@ -10,12 +10,27 @@ optional and uses a key you supply to your chosen provider directly.
 Based on GenOffice by Mainfunc, Inc., Apache-2.0. Original history is preserved
 under the `upstream` remote; see UPSTREAM.md for the exact baseline.
 
+## Set up for development
+
+After cloning, and again after each pull, run both commands from the repository
+root:
+
+    bun install            # dependencies
+    bun run assets:fetch   # template pictures and hosted fonts
+
+Git does not hold the template pictures and hosted fonts (packs.json pins them to
+packs on the repository's `assets-*` releases), so `bun install` alone leaves them
+missing and the build stops with an error. The first fetch downloads about 5.8 GB;
+other clones and worktrees on the same machine reuse the downloaded packs. Then
+`bun run dev` starts the dev server.
+
 ## Build on Ubuntu
 
 Use Node 22.12+ (24 recommended), Bun 1.4+, Rust stable, the wasm32 target, and
 wasm-bindgen-cli 0.2.114:
 
     bun install --frozen-lockfile --ignore-scripts
+    bun run assets:fetch    # template pictures and hosted fonts, kept out of git (packs.json)
     rustup target add wasm32-unknown-unknown
     cargo install wasm-bindgen-cli --version 0.2.114 --locked
     NODE_OPTIONS=--max-old-space-size=4096 bun run build

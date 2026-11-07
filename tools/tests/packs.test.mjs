@@ -1,0 +1,312 @@
+// SPDX-License-Identifier: Apache-2.0
+// Template pictures and hosted fonts live in release packs pinned by packs.json
+// (docs/spec/architecture.md, Large files outside git).
+import assert from 'node:assert/strict'
+import { spawnSync } from 'node:child_process'
+import {
+  createReadStream,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
+import { createServer } from 'node:http'
+import { homedir, tmpdir } from 'node:os'
+import { dirname, join, resolve } from 'node:path'
+import test, { afterEach, describe } from 'node:test'
+import {
+  fetchPacks,
+  formatLock,
+  groupOf,
+  managedOnDisk,
+  pack,
+  planPacks,
+  prune,
+  readLock,
+  rebuildPack,
+  status,
+  userCacheDir,
+  writeLock,
+} from '../packs/packs-lib.mjs'
+
+const dirs = []
+afterEach(() => {
+  for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true })
+})
+
+function temp() {
+  const dir = mkdtempSync(join(tmpdir(), 'gladoffice-packs-'))
+  dirs.push(dir)
+  return dir
+}
+
+const IMG = 'packages/templates/assets/img/'
+const SRC = 'packages/templates/assets/src/'
+const FONTS = 'packages/fonts/hosted/marsh/'
+
+/** a repository tree with files of every group, and files git keeps */
+function tree(files) {
+  const root = temp()
+  for (const [rel, body] of Object.entries(files)) {
+    mkdirSync(dirname(join(root, rel)), { recursive: true })
+    writeFileSync(join(root, rel), body)
+  }
+  return root
+}
+
+const FILES = {
+  [`${IMG}marsh.webp`]: 'marsh bytes '.repeat(100),
+  [`${IMG}kiln.webp`]: 'kiln',
+  [`${IMG}thumb/kiln.webp`]: 'small kiln',
+  [`${FONTS}marsh-latin.woff2`]: 'font slice',
+  [`${FONTS}faces.json`]: '[]',
+  // never published, and kept in git: not packed
+  [`${SRC}marsh.png`]: 'original '.repeat(300),
+  'apps/docs/src/renderer/fonts/Mono.ttf': 'ttf',
+  'node_modules/pkg/dep.woff2': 'a dependency',
+}
+
+describe('packing', () => {
+  test('pins every file of the picture and hosted-font folders, nothing else', () => {
+    const root = tree(FILES)
+    assert.deepEqual(managedOnDisk(root), [
+      `${FONTS}faces.json`,
+      `${FONTS}marsh-latin.woff2`,
+      `${IMG}kiln.webp`,
+      `${IMG}marsh.webp`,
+      `${IMG}thumb/kiln.webp`,
+    ])
+    assert.equal(groupOf(`${IMG}logo.svg`), 'img')
+    assert.equal(groupOf(`${SRC}marsh.png`), null)
+    assert.equal(groupOf('apps/docs/src/renderer/fonts/Mono.ttf'), null)
+    const lock = readLock(root)
+    const made = pack(root, lock, { outDir: temp(), tag: 'assets-20261018' })
+    assert.deepEqual(made, ['img-20261018-01.tar', 'fonts-20261018-01.tar'])
+    assert.equal(lock.files[`${IMG}kiln.webp`][2], 'img-20261018-01.tar')
+    assert.equal(lock.files[`${FONTS}faces.json`][2], 'fonts-20261018-01.tar')
+    assert.equal(lock.packs['img-20261018-01.tar'].tag, 'assets-20261018')
+  })
+
+  test('packs and restores names longer than a tar name field', async () => {
+    const long = `${IMG}${'a-very-long-picture-name-'.repeat(3)}.webp`
+    const root = tree({ [long]: 'long' })
+    const lock = readLock(root)
+    const release = temp()
+    pack(root, lock, { outDir: release, tag: 'assets-1' })
+    const tar = join(release, 'assets-1', 'img-1-01.tar')
+    assert.equal(spawnSync('tar', ['-tf', tar], { encoding: 'utf8' }).stdout.trim(), long)
+    const clone = tree({})
+    assert.equal((await fetchPacks(clone, lock, { source: release, cacheDir: temp() })).files, 1)
+    assert.equal(readFileSync(join(clone, long), 'utf8'), 'long')
+  })
+
+  test('writes the same pack bytes every time, readable by tar', () => {
+    const root = tree(FILES)
+    const a = readLock(root)
+    const b = readLock(root)
+    const out = temp()
+    pack(root, a, { outDir: out, tag: 'assets-1' })
+    pack(root, b, { outDir: temp(), tag: 'assets-1' })
+    assert.deepEqual(a.packs, b.packs)
+    const tar = join(out, 'assets-1', 'img-1-01.tar')
+    const listed = spawnSync('tar', ['-tf', tar], { encoding: 'utf8' })
+    assert.deepEqual(listed.stdout.trim().split('\n'), [
+      `${IMG}kiln.webp`,
+      `${IMG}marsh.webp`,
+      `${IMG}thumb/kiln.webp`,
+    ])
+    const body = spawnSync('tar', ['-xOf', tar, `${IMG}marsh.webp`], { encoding: 'utf8' })
+    assert.equal(body.stdout, FILES[`${IMG}marsh.webp`])
+  })
+
+  test('packs only new and changed files into a new release', () => {
+    const root = tree(FILES)
+    const lock = readLock(root)
+    const out = temp()
+    pack(root, lock, { outDir: out, tag: 'assets-1' })
+    assert.deepEqual(pack(root, lock, { outDir: out, tag: 'assets-2' }), [])
+    writeFileSync(join(root, `${IMG}kiln.webp`), 'kiln, regenerated')
+    writeFileSync(join(root, `${IMG}tide.webp`), 'tide')
+    assert.deepEqual(status(root, lock), {
+      unpacked: [`${IMG}tide.webp`],
+      changed: [`${IMG}kiln.webp`],
+      missing: [],
+    })
+    assert.throws(() => pack(root, lock, { outDir: out, tag: 'assets-1' }), /already/)
+    assert.deepEqual(pack(root, lock, { outDir: out, tag: 'assets-2' }), ['img-2-01.tar'])
+    assert.equal(lock.files[`${IMG}kiln.webp`][2], 'img-2-01.tar')
+    assert.equal(lock.files[`${IMG}marsh.webp`][2], 'img-1-01.tar')
+  })
+
+  test('splits a group into packs under the size limit, in name order', () => {
+    // each entry costs a header block and two data blocks; the end marker two blocks
+    const runs = planPacks(
+      [
+        { name: 'a', size: 1000 },
+        { name: 'b', size: 1000 },
+        { name: 'c', size: 1000 },
+      ],
+      5000,
+    )
+    assert.deepEqual(
+      runs.map((run) => run.map((e) => e.name)),
+      [['a', 'b'], ['c']],
+    )
+  })
+
+  test('rebuilds a pack lost before upload, byte for byte', () => {
+    const root = tree(FILES)
+    const lock = readLock(root)
+    const out = temp()
+    pack(root, lock, { outDir: out, tag: 'assets-1' })
+    const original = readFileSync(join(out, 'assets-1', 'fonts-1-01.tar'))
+    rmSync(join(out, 'assets-1'), { recursive: true })
+    const again = rebuildPack(root, lock, 'fonts-1-01.tar', out)
+    assert.ok(readFileSync(again).equals(original))
+    // a file repacked since then: the old pack cannot be rebuilt
+    writeFileSync(join(root, `${IMG}kiln.webp`), 'kiln, regenerated')
+    pack(root, lock, { outDir: out, tag: 'assets-2' })
+    assert.throws(() => rebuildPack(root, lock, 'img-1-01.tar', out), /no longer pinned/)
+  })
+
+  test('round-trips the lock file, one entry per line', () => {
+    const root = tree(FILES)
+    const lock = readLock(root)
+    pack(root, lock, { outDir: temp(), tag: 'assets-1' })
+    writeLock(root, lock)
+    const text = readFileSync(join(root, 'packs.json'), 'utf8')
+    assert.deepEqual(JSON.parse(text), lock)
+    assert.equal(text, formatLock(lock))
+    assert.equal(text.split('\n').filter((line) => line.includes(IMG)).length, 3)
+  })
+
+  test('unpins only the named files deleted on purpose', () => {
+    const root = tree(FILES)
+    const lock = readLock(root)
+    pack(root, lock, { outDir: temp(), tag: 'assets-1' })
+    rmSync(join(root, `${FONTS}marsh-latin.woff2`))
+    rmSync(join(root, `${FONTS}faces.json`))
+    rmSync(join(root, `${IMG}kiln.webp`))
+    assert.throws(() => prune(root, lock, [`${IMG}marsh.webp`]), /still on disk/)
+    const fonts = [`${FONTS}faces.json`, `${FONTS}marsh-latin.woff2`]
+    assert.deepEqual(prune(root, lock, fonts), { files: fonts, unusedPacks: ['fonts-1-01.tar'] })
+    assert.equal(lock.files[`${FONTS}faces.json`], undefined)
+    // a file only absent (not fetched, or deleted by accident) keeps its pin
+    assert.ok(lock.files[`${IMG}kiln.webp`])
+  })
+})
+
+describe('fetching', () => {
+  /** packs FILES, then returns a fresh clone: packs.json and what git keeps */
+  function packedClone() {
+    const root = tree(FILES)
+    const lock = readLock(root)
+    const release = temp()
+    pack(root, lock, { outDir: release, tag: 'assets-1' })
+    const clone = tree({ 'apps/docs/src/renderer/fonts/Mono.ttf': 'ttf' })
+    writeLock(clone, lock)
+    return { clone, lock: readLock(clone), release }
+  }
+
+  test('restores pictures and fonts from a release directory', async () => {
+    const { clone, lock, release } = packedClone()
+    const cacheDir = temp()
+    assert.deepEqual(status(clone, lock).missing.length, 5)
+    assert.deepEqual(await fetchPacks(clone, lock, { source: release, cacheDir }), {
+      packs: 2,
+      files: 5,
+    })
+    assert.equal(readFileSync(join(clone, `${IMG}marsh.webp`), 'utf8'), FILES[`${IMG}marsh.webp`])
+    assert.equal(readFileSync(join(clone, `${FONTS}faces.json`), 'utf8'), '[]')
+    assert.deepEqual(status(clone, lock), { unpacked: [], changed: [], missing: [] })
+    // nothing left to fetch: no pack is read
+    rmSync(release, { recursive: true })
+    assert.deepEqual(await fetchPacks(clone, lock, { source: release, cacheDir }), {
+      packs: 0,
+      files: 0,
+    })
+  })
+
+  test('keeps a file edited locally unless asked to replace it', async () => {
+    const { clone, lock, release } = packedClone()
+    mkdirSync(join(clone, IMG), { recursive: true })
+    writeFileSync(join(clone, `${IMG}kiln.webp`), 'my edit')
+    await fetchPacks(clone, lock, { source: release, cacheDir: temp() })
+    assert.equal(readFileSync(join(clone, `${IMG}kiln.webp`), 'utf8'), 'my edit')
+    assert.deepEqual(status(clone, lock).changed, [`${IMG}kiln.webp`])
+    // older bytes under the same name (a pull of a regenerated picture)
+    const got = await fetchPacks(clone, lock, { source: release, cacheDir: temp(), replace: true })
+    assert.equal(got.files, 1)
+    assert.equal(readFileSync(join(clone, `${IMG}kiln.webp`), 'utf8'), 'kiln')
+  })
+
+  test('refuses a pack whose bytes differ from the lock', async () => {
+    const { clone, lock, release } = packedClone()
+    writeFileSync(join(release, 'assets-1', 'img-1-01.tar'), 'not the pack')
+    await assert.rejects(
+      fetchPacks(clone, lock, { source: release, cacheDir: temp() }),
+      /does not match/,
+    )
+    assert.ok(status(clone, lock).missing.includes(`${IMG}marsh.webp`))
+  })
+
+  test('a kept cache serves the packs again; a tidied one drops packs no longer needed', async () => {
+    const { clone, lock, release } = packedClone()
+    const cacheDir = temp()
+    writeFileSync(join(cacheDir, 'img-0-01.tar'), 'a superseded pack')
+    // the machine's cache: another worktree may still need that pack
+    await fetchPacks(clone, lock, { source: release, cacheDir, keep: true })
+    assert.deepEqual(readdirSync(cacheDir).sort(), [
+      'fonts-1-01.tar',
+      'img-0-01.tar',
+      'img-1-01.tar',
+    ])
+    rmSync(join(clone, `${IMG}kiln.webp`))
+    await fetchPacks(clone, lock, { source: release, cacheDir, keep: true, tidy: true })
+    assert.deepEqual(readdirSync(cacheDir).sort(), ['fonts-1-01.tar', 'img-1-01.tar'])
+    // a fresh checkout (CI) fetches from the cache alone
+    const fresh = tree({})
+    writeLock(fresh, lock)
+    rmSync(release, { recursive: true })
+    const got = await fetchPacks(fresh, lock, { source: release, cacheDir, keep: true })
+    assert.equal(got.files, 5)
+  })
+
+  test('keeps the packs in the user cache folder of each platform', () => {
+    const home = homedir()
+    assert.equal(
+      userCacheDir({ GLADOFFICE_PACKS_CACHE: '/srv/packs' }, 'linux'),
+      resolve('/srv/packs'),
+    )
+    assert.equal(userCacheDir({}, 'linux'), join(home, '.cache', 'gladoffice', 'packs'))
+    assert.equal(userCacheDir({ XDG_CACHE_HOME: '/x' }, 'linux'), join('/x', 'gladoffice', 'packs'))
+    assert.equal(userCacheDir({}, 'darwin'), join(home, 'Library', 'Caches', 'gladoffice', 'packs'))
+    assert.equal(
+      userCacheDir({ LOCALAPPDATA: 'C:/L' }, 'win32'),
+      join('C:/L', 'gladoffice', 'packs'),
+    )
+  })
+
+  test('downloads packs over HTTP and keeps no copy', async () => {
+    const { clone, lock, release } = packedClone()
+    const server = createServer((req, res) => {
+      const path = join(release, decodeURIComponent(new URL(req.url, 'http://x').pathname))
+      if (!existsSync(path)) return res.writeHead(404).end()
+      createReadStream(path).pipe(res)
+    })
+    await new Promise((done) => server.listen(0, '127.0.0.1', done))
+    const cacheDir = temp()
+    try {
+      // a trailing slash on the source is the same source
+      const source = `http://127.0.0.1:${server.address().port}/`
+      assert.equal((await fetchPacks(clone, lock, { source, cacheDir })).files, 5)
+    } finally {
+      server.close()
+    }
+    assert.equal(readFileSync(join(clone, `${IMG}kiln.webp`), 'utf8'), 'kiln')
+    assert.deepEqual(readdirSync(cacheDir), [])
+  })
+})

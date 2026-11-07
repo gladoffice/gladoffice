@@ -51,7 +51,7 @@ All commands run from `packages/templates/` (workspace `@gladoffice/templates`).
    "Traditional Chinese"; AUTHORING.md). If the session model is Fable, ALL translation and
    translation review goes to subagents with an explicit `model: 'opus'` or `model: 'sonnet'`.
 7. **Ship** — orchestrator only: `node scripts/build-index.mjs` → `node scripts/validate.mjs` →
-   `bun run --filter @gladoffice/templates test` → `bun run --filter @gladoffice/templates typecheck` → commit (one commit per template or per small batch).
+   `bun run --filter @gladoffice/templates test` → `bun run --filter @gladoffice/templates typecheck` → commit (one commit per template or per small batch). New or changed pictures are not committed: `bun run assets:pack` pins them in `packs.json` (IMAGES.md, Pictures outside git).
 
 ## Batches
 

@@ -954,6 +954,45 @@ the picture site`, `a picture's name gives its picture site`).
   AGENTS.md, Commands), with the ports the build was made for.
 - **Large data.** The template catalogue and search resources are split by category.
   OCR language data uses tessdata `fast` models, fetched on demand from our origin.
+- **Large files outside git** (decided 2026-10-18, narrowed 2026-10-29 and 2026-11-07).
+  The template pictures (`packages/templates/assets/img/`, about 5 GB) and the hosted
+  fonts (`packages/fonts/hosted/`, about 0.4 GB, with their `manifest.json`, `faces.json`
+  and licences) would put the repository far past GitHub's 1 GB guideline, so the public
+  repository does not hold these two folders: git ignores them, and they live in
+  uncompressed tar packs attached to GitHub releases of the public repository
+  (`assets-YYYYMMDD` tags, never marked latest; Releases and version numbers, below; each
+  pack under 1.5 GB against the 2 GiB asset cap). `packs.json` at the repository root
+  pins every file of the two folders to its SHA-256, size and pack, so a commit names the
+  exact bytes it builds with. The packs are append-only and deterministic
+  (`tools/packs/`: our own ustar writer, sorted entries, zero mtime and owner), so a pack
+  lost before upload is rebuilt byte for byte from the files it pins.
+  - Stay in git: the editor-bundled fonts (`apps/docs/src/renderer/fonts/`,
+    `apps/pdf/assets/fonts/`, `packages/ui/src/fonts/`, the PDF test fonts) and the OCR
+    data (`apps/pdf/assets/tessdata/`), about 60 MB (owner decision, 2026-10-29).
+  - Never published: the picture sources in `packages/templates/assets/src/` (PNG
+    originals, source zips, code-art sources; about 18 GB). Git ignores the folder; they
+    are kept privately (owner decision, 2026-10-29). Nothing that builds or tests reads it.
+  - `bun run assets:fetch` brings the pinned files that are missing (and only those:
+    files on disk are kept unless `--replace`). The packs stay in the machine's cache
+    (`~/.cache/gladoffice/packs` on Linux, `GLADOFFICE_PACKS_CACHE`), shared by its clones
+    and worktrees. `--from <url|dir>` (or `GLADOFFICE_ASSET_PACKS`) reads the packs from a
+    mirror: a URL, or a local folder laid out like the release downloads
+    (`<dir>/<tag>/<pack>`). `bun install` downloads nothing (its postinstall only prints a
+    hint when files are missing, and installs with `--ignore-scripts` skip even that). CI
+    fetches after `bun install` and caches the packs by the hash of `packs.json`.
+  - `bun run assets:pack` packs new and changed files into new packs and pins them;
+    `bun run assets:upload` prints (with `--run`, runs) the `gh` commands that upload
+    them. `bun run assets:status` lists unpacked, changed and unfetched files.
+  - The web build refuses to start when a pinned file is missing or has another size
+    than its pin, and the template validator refuses a picture on disk that no pack
+    holds. Tests: `refuses to build without the packed files fetched`
+    (`apps/web/tests/packed-files.test.ts`) and `tools/tests/packs.test.mjs`.
+  - `bun run check:binaries` (`tools/check-binaries.mjs`, in CI on every push and pull
+    request) rejects a commit that adds or changes a file in the packed folders or in
+    `assets/src/`, a font file outside the editor-bundled font folders, or a raster picture
+    outside the folders that hold the app's own pictures (icons, README screenshots, test
+    fixtures); a new such folder is a deliberate change to its list
+    (`tools/tests/check-binaries.test.mjs`).
 - **Site metadata** (for launch, 2026-10-23). Machine-readable files beside the app, for
   search engines and AI agents. Each names GladOffice only and links nothing but our own
   site (the JSON-LD's `@context` is `https://schema.org`):
@@ -1101,6 +1140,10 @@ standalone connector's installers ([agent-connector.md](agent-connector.md#stand
 Tauri apps (`apps/desktop/package.json`, `src-tauri/tauri.conf.json` and `Cargo.toml`)
 and Android's `versionName` and `versionCode`, which Tauri derives from that version.
 All of them are `0.1.0` for the Alpha release.
+
+Releases tagged `assets-YYYYMMDD` are not app releases: they carry the packs of the
+template pictures and hosted fonts that `packs.json` pins (Build and hosting, Large files
+outside git), are never marked latest, and stay up as long as a commit pins them.
 
 Nothing is published to npm yet. When the `gladoffice` package is published, a
 prerelease goes out under the `alpha` or `beta` dist-tag (`npm publish --tag alpha`),

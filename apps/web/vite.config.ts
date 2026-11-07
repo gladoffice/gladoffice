@@ -37,6 +37,7 @@ import { newLinks } from './config/new-links'
 import { localStyleSite } from './config/local-style-site'
 import { DEFAULT_SITE_URL, siteLangs, sitePages } from './config/site-pages'
 import { siteMeta } from './config/site-meta'
+import { assertPackedFiles } from './config/packed-files'
 // Template text translation shards, zh-TW generated (docs/spec/template-semantics.md)
 import { translationsPlugin } from '../../packages/templates/scripts/build-translations.mjs'
 // The PDF editor brings its own Tailwind and engine resolution.
@@ -712,6 +713,12 @@ export default defineConfig(({ command }) => ({
   base: './',
   publicDir: resolve(appRoot, 'public'),
   plugins: [
+    // the template pictures and hosted fonts come from release packs: fail before bundling
+    {
+      name: 'gladoffice-packed-files',
+      apply: 'build',
+      buildStart: () => assertPackedFiles(repoRoot),
+    },
     // /styles/ from dist-styles/ on the local servers (docs/spec/styles-site.md, Local review)
     localStyleSite(resolve(repoRoot, 'dist-styles')),
     translationsPlugin(),
