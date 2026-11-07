@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- The shared font picker (docs/spec/fonts.md, Two groups), from the artboard's former
-     FontList (artboard, Apache-2.0, same author as GladOffice). A search box over one virtualized
+     FontList (from the design editor, Apache-2.0, same author as GladOffice). A search box over one virtualized
      listbox: "On this device", "GladOffice fonts", then the document's other fonts. The search
      box keeps focus; ArrowUp and ArrowDown move through the options, Enter picks one.
      A host with its own combobox (Docs' ribbon font box) hides the search box, passes

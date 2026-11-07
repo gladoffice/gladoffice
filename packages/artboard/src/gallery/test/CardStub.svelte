@@ -1,4 +1,4 @@
-<!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. Modified by GladOffice. -->
+<!-- SPDX-License-Identifier: Apache-2.0 — From the design editor (same author as GladOffice); see NOTICE. Modified by GladOffice. -->
 <script lang="ts">
   import type { TemplateMeta } from '../../types'
   import { locale, localized } from '../../i18n'

@@ -156,7 +156,7 @@ describe('PDF export action audit', () => {
     const restricted = documentStore.getState().doc!;
     expect(unlockOwner(restricted, 'owner')).toBe(true);
     expect(await convertActions.toText()).toBe(true);
-    expect(new TextDecoder().decode(saveAs.mock.calls[0]![1])).toContain('Hello GladOffice PDF');
+    expect(new TextDecoder().decode(saveAs.mock.calls[0]![1])).toContain('Hello One True Doc');
     expect(documentStore.getState().dirty).toBe(false);
   });
 
@@ -220,7 +220,7 @@ describe('PDF export action audit', () => {
     expect(Object.keys(parts)).toEqual(['restricted-1-1.pdf']);
     const output = await PdfDocument.open(parts['restricted-1-1.pdf']!);
     documents.push(output);
-    expect(extractPageText(output, 0)).toContain('Hello GladOffice PDF');
+    expect(extractPageText(output, 0)).toContain('Hello One True Doc');
     expect(await currentDocumentBytes()).toEqual(before);
     expect(documentStore.getState().doc).toBe(source);
     expect(documentStore.getState().password).toBe('reader');

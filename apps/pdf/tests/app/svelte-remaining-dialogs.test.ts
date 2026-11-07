@@ -123,7 +123,7 @@ it('PDF compare dialog reports real page differences and switches previews', asy
     ).toBeInTheDocument(),
   );
   select(screen.getByLabelText(i18next.t('compare.view')), 'text');
-  expect(screen.getByText(/GladOffice PDF/)).toBeInTheDocument();
+  expect(screen.getByText(/One True Doc/)).toBeInTheDocument();
   select(screen.getByLabelText(i18next.t('compare.view')), 'sideBySide');
   expect(screen.getByLabelText(i18next.t('compare.before')).tagName).toBe('CANVAS');
   expect(screen.getByLabelText(i18next.t('compare.after')).tagName).toBe('CANVAS');

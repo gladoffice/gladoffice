@@ -282,18 +282,18 @@ it('PDF agent preserves manual text entered during an asynchronous AI replacemen
     call: call('pdf_text_replace', { page: 1, find: 'One True', replacement: 'AI EDIT' }),
   });
   await opened;
-  editText('Hello', 'LATER MANUAL EDIT GladOffice PDF');
+  editText('Hello', 'LATER MANUAL EDIT One True Doc');
   release();
   expect(await pending).toMatchObject({ ok: false, code: 'stale' });
   expect(historyStore.getState().past).toHaveLength(0);
   const saved = await PdfDocument.open((await currentDocumentBytes())!);
   try {
-    expect(extractPageText(saved, 0)).toContain('LATER MANUAL EDIT GladOffice PDF');
+    expect(extractPageText(saved, 0)).toContain('LATER MANUAL EDIT One True Doc');
   } finally {
     saved.dispose();
   }
   editorStore.undo();
-  expect(extractPageText(documentStore.getState().doc!, 0)).toContain('Hello GladOffice PDF');
+  expect(extractPageText(documentStore.getState().doc!, 0)).toContain('Hello One True Doc');
 });
 
 it('PDF captured selection refuses another matching run after manual edits', async () => {
@@ -346,7 +346,7 @@ it('PDF captured selection follows its own successful replacements', async () =>
     { ok: true, value: { mutated: true } },
     { ok: true, value: { mutated: true } },
   ]);
-  expect(extractPageText(documentStore.getState().doc!, 0)).toContain('Hello SECOND PDF');
+  expect(extractPageText(documentStore.getState().doc!, 0)).toContain('Hello SECOND Doc');
 });
 
 it('PDF agent marks page deletion, redaction, flattening and compression for the dock to confirm', async () => {

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// From artboard (MIT, same author as GladOffice); see NOTICE.
+// From the design editor (MIT, same author as GladOffice); see NOTICE.
 /** Canonical template categories — every template uses exactly one */
 export const TEMPLATE_CATEGORIES = [
   {

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// From artboard (same author as GladOffice); see NOTICE.
+// From the design editor (same author as GladOffice); see NOTICE.
 import type { ArtboardDocument, CanvasElement, DocKind, Page } from '../types'
 
 /** page px an inch: a page px is 6350 EMU (PowerPoint's), an inch 914400 */

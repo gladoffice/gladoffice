@@ -105,7 +105,7 @@ export default tseslint.config(
     },
   },
   {
-    // gladoffice-pdf's engine initialises state it then sets on every path
+    // The PDF engine initialises state it then sets on every path
     // (`let ok = false; try { …; ok = true }`); it was linted with oxlint,
     // which has no such rule.
     files: ['apps/pdf/src/**/*.ts'],

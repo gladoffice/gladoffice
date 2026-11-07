@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// From artboard (same author as GladOffice); see NOTICE. Shared by every editor:
+// From the design editor (same author as GladOffice); see NOTICE. Shared by every editor:
 // long lists render what is near the screen (inView: once; nearView: entering and leaving).
 import type { Attachment } from 'svelte/attachments'
 

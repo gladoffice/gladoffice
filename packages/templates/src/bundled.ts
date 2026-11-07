@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// From artboard (MIT, same author as GladOffice); see NOTICE.
+// From the design editor (MIT, same author as GladOffice); see NOTICE.
 // Modified by GladOffice.
 // The package's own template files for dev servers and unit tests, which have no built
 // templates folder. Reached only through import() behind a build-time constant, so no

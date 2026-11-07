@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: Apache-2.0 */
-/* Canvas-critical styles of the artboard editor (from artboard). Colors come from the
+/* Canvas-critical styles of the artboard editor. Colors come from the
    tokens in theme.css; tools/build-css.mjs scopes every rule under .gladoffice-artboard. */
 
 .artboard-viewport {

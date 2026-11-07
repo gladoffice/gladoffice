@@ -63,7 +63,7 @@ describe('PDF derived export platform route', () => {
     expect(Number.isFinite(file.lastModified)).toBe(true);
     const reopened = await PdfDocument.open(file.bytes);
     try {
-      expect(extractPageText(reopened, 0)).toContain('Hello GladOffice PDF');
+      expect(extractPageText(reopened, 0)).toContain('Hello One True Doc');
     } finally {
       reopened.dispose();
     }

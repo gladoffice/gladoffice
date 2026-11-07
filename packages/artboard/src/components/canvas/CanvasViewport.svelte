@@ -1,4 +1,4 @@
-<!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. -->
+<!-- SPDX-License-Identifier: Apache-2.0 — From the design editor (same author as GladOffice); see NOTICE. -->
 <script lang="ts">
   import { cellBoxes, cellId, parseCellId } from '../../utils/table'
   import { untrack } from 'svelte'
@@ -50,6 +50,7 @@
     pickAndFillImage,
     selectedPlaceholderId,
   } from './placeholders'
+  import { DRAG_MIME } from '../panels/dragData'
 
   const SNAP_THRESHOLD = 6 // screen px
   /** the host saves what Save as Picture makes */
@@ -718,7 +719,7 @@
     const point = toPagePoint(e.clientX, e.clientY)
     const placeholderId = placeholderAt(e.target)
 
-    const payload = e.dataTransfer?.getData('application/x-artboard')
+    const payload = e.dataTransfer?.getData(DRAG_MIME)
     if (payload) {
       try {
         const data = JSON.parse(payload)

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// From artboard (same author as GladOffice); see NOTICE.
+// From the design editor (same author as GladOffice); see NOTICE.
 import { tick } from 'svelte'
 import { IS_MAC } from '@gladoffice/i18n'
 import { editor } from '../store/editorStore.svelte'

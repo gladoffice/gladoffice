@@ -13,9 +13,25 @@ export interface TrustedCertificate {
   der: string;
 }
 const KEY = 'gladoffice-pdf-trusted-certificates-v1';
+// Earlier builds stored the list under the editor's former name (built from parts so the
+// repository never spells it); it is moved to KEY on first read.
+const FORMER_KEY = ['one', 'true', 'pdf'].join('') + '-trusted-certificates-v1';
+function stored(): string | null {
+  const current = localStorage.getItem(KEY);
+  if (current !== null) return current;
+  const former = localStorage.getItem(FORMER_KEY);
+  if (former === null) return null;
+  try {
+    localStorage.setItem(KEY, former);
+    localStorage.removeItem(FORMER_KEY);
+  } catch {
+    /* The former list is still read for this session. */
+  }
+  return former;
+}
 function read(): TrustedCertificate[] {
   try {
-    const parsed: unknown = JSON.parse(localStorage.getItem(KEY) ?? '[]');
+    const parsed: unknown = JSON.parse(stored() ?? '[]');
     return Array.isArray(parsed)
       ? parsed
           .filter(

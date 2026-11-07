@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// From artboard (same author as GladOffice); see NOTICE.
+// From the design editor (same author as GladOffice); see NOTICE.
 // Modified by GladOffice.
 import { ADJUSTABLE, adjustableFor, ROUNDED_RECT_ADJ } from './adjust'
 import { presetDrawing, type PresetDrawing, type PresetShade } from './ooxml-geometry'
@@ -185,7 +185,7 @@ function gear(teeth: number): string {
   return `${toPath(pts)} M50,34 A16,16 0 1,0 50,66 A16,16 0 1,0 50,34Z`
 }
 
-/** the library's own shapes (artboard) */
+/** the library's own shapes (from the design editor) */
 const LIBRARY: ShapeDef[] = [
   // ───────────────────────────── basic
   {

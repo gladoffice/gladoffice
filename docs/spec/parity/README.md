@@ -2,7 +2,7 @@
 
 # Feature parity
 
-GladOffice rebuilds the GenOffice, gladoffice-pdf and artboard user interfaces. This
+GladOffice rebuilds the GenOffice user interface and those of the owner's PDF and design editors. This
 directory is the one-time audit (2026-10-09) of every user-visible feature those
 originals had, checked against the code on `next`, and its one re-check against `next` on
 2026-10-14 (rows, tests and summaries updated; the remaining gaps are in `TODO.md`).

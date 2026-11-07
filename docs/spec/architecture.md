@@ -9,13 +9,13 @@
 | `apps/web`                 | Svelte 5 shell, static build, service worker, PWA manifest                                                                                                                         | Apache-2.0              |
 | `apps/docs`                | Word editor UI. React island now, Svelte UI in phase 6b. Its core is `packages/docs-core`                                                                                          | Apache-2.0 + MIT |
 | `apps/sheets`              | Spreadsheet editor. Univer (React) + `xlsx-gateway`/`xlsx-wasm`; Svelte chrome in phase 7                                                                                          | Apache-2.0 + MIT |
-| `apps/pdf`                 | gladoffice-pdf, Svelte 5 UI in an editor frame                                                                                                                                         | Apache-2.0              |
+| `apps/pdf`                 | The owner's PDF editor, Svelte 5 UI in an editor frame                                                                                                                             | Apache-2.0              |
 | `apps/music`               | Music editor (Svelte 5): VexFlow notation, Worker synthesis, agent surface ([music.md](music.md))                                                                                  | Apache-2.0              |
 | `packages/music-core`      | DOM-free score model, `.gladmusic` format, op catalog, arranger, synthesizer, WAV ([music.md](music.md))                                                                           | Apache-2.0              |
 | `apps/code`                | Code & Text editor, CodeMirror 6                                                                                                                                                   | Apache-2.0              |
 | `packages/docs-core`       | Framework-free Docs core: Tiptap schema and extensions, DOCX glue, pagination, the DOCX op catalog, docs strings                                                                   | Apache-2.0 + MIT |
-| `packages/artboard`        | artboard editor (Svelte 5): Design, Website & App and Slides canvas                                                                                                            | Apache-2.0              |
-| `packages/templates`       | artboard template library, validator, search index                                                                                                                             | MIT              |
+| `packages/artboard`        | The owner's design editor (Svelte 5): Design, Website & App and Slides canvas                                                                                                      | Apache-2.0              |
+| `packages/templates`       | The design editor's template library, validator, search index                                                                                                                      | MIT              |
 | `packages/platform`        | Files, recent list, recovery, settings, dialogs; the only browser boundary                                                                                                         | Apache-2.0              |
 | `packages/ui`              | Tokens, shared Svelte components, the File menu used by the React islands                                                                                                          | Apache-2.0 + MIT |
 | `packages/i18n`            | Language list, formatting, shortcut notation                                                                                                                                       | Apache-2.0       |
@@ -28,8 +28,8 @@
 | `packages/bridge-protocol` | Browser bridge protocol v1 shared by the page, the extension and the CLI: messages, framing, chunking, endpoint discovery ([browser-bridge.md](browser-bridge.md))                 | Apache-2.0              |
 | `packages/markdown-docx`   | Markdown ↔ HTML ↔ Word through a headless Tiptap editor; used by the CLI and Code & Text                                                                                           | Apache-2.0       |
 | Engines                    | `docx-engine`, `pptx-engine`, `pptx-render`, `pptx-ops`, `xlsx-gateway`, `xlsx-wasm`, `pdf2docx`, `html2docx`, `file-parse`, `font-metrics`, `zip-gate`. Upstream code, kept as is | Apache-2.0       |
-| `apps/styles-site`         | The style site gladoffice.com/styles: Astro, static, a page per style in 21 languages ([styles-site.md](styles-site.md))                                                            | Apache-2.0              |
-| `workers/styles-router`    | Cloudflare Worker proxying only second-group style language paths to the second Pages project                                                                                  | Apache-2.0              |
+| `apps/styles-site`         | The style site gladoffice.com/styles: Astro, static, a page per style in 21 languages ([styles-site.md](styles-site.md))                                                           | Apache-2.0              |
+| `workers/styles-router`    | Cloudflare Worker proxying only second-group style language paths to the second Pages project                                                                                      | Apache-2.0              |
 | `apps/desktop`             | Tauri 2 shell around the static build (phase 10)                                                                                                                                   | Apache-2.0              |
 
 Removed:
@@ -38,7 +38,7 @@ Removed:
 - Every `src/main` and `src/preload`.
 - The GenOffice Markdown, HTML and PDF editors.
 - `ai-search`, Genspark cloud commands, and the Flatpak, Nix and Docker packaging.
-- The gladoffice-pdf and artboard Tauri shells, CI and npm installer.
+- The imported PDF and design editors' Tauri shells, CI and npm installer.
 
 ## Editor contract
 

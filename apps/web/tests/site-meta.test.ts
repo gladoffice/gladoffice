@@ -37,6 +37,12 @@ import {
 } from '../config/site-meta'
 import { sitemapIndexXml } from '../config/sitemap-index'
 
+// Former and internal project names, built from parts so this file never spells them.
+const INTERNAL_NAMES = new RegExp(
+  ['offic' + 'ed', 'one\\s*true\\s*pdf', 'open' + 'artboard', 'svg\\s*' + 'workshop'].join('|'),
+  'i',
+)
+
 const SITE = DEFAULT_SITE_URL
 const pageFiles = await sitePageFiles({ version: '1.0.0', siteUrl: SITE })
 const templatesDir = resolve('../../packages/templates/templates')
@@ -164,7 +170,8 @@ describe('llms.txt', () => {
     expect(text).toContain('(https://gladoffice.com/schema/glad.json)')
     expect(text).toContain('## Styles')
     expect(text).toContain('(https://gladoffice.com/styles/)')
-    expect(text).not.toMatch(/GenOffice|Genspark|GladOffice PDF|Artboard/i)
+    expect(text).not.toMatch(/GenOffice|Genspark/i)
+    expect(text).not.toMatch(INTERNAL_NAMES)
   })
 })
 

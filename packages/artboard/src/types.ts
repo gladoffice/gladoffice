@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
-// From artboard (same author as GladOffice); see NOTICE.
+// From the design editor (same author as GladOffice); see NOTICE.
 // Modified by GladOffice.
 /**
- * Artboard document model (from artboard, Apache-2.0).
+ * Artboard document model (Apache-2.0).
  *
  * All coordinates are page-space pixels. `x`/`y` are the element's top-left
  * corner before rotation; rotation is degrees clockwise around the element

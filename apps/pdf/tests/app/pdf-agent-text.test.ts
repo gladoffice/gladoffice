@@ -52,7 +52,7 @@ it('PDF selected-text replacement uses real editor commands and preserves text o
     ok: true,
     value: { mutated: true },
   });
-  expect(await savedText()).toBe('Hello Reviewed PDF');
+  expect(await savedText()).toBe('Hello Reviewed Doc');
   // The run keeps working on its own result.
   expect(await execute('pdf_read_selection')).toMatchObject({
     ok: true,
@@ -61,7 +61,7 @@ it('PDF selected-text replacement uses real editor commands and preserves text o
   expect(await execute('pdf_replace_selection', { replacement: 'Checked' })).toMatchObject({
     ok: true,
   });
-  expect(await savedText()).toBe('Hello Checked PDF');
+  expect(await savedText()).toBe('Hello Checked Doc');
   expect(historyStore.getState().past.map((entry) => entry.run)).toEqual(['run', 'run']);
 });
 
@@ -74,13 +74,13 @@ it('PDF selected-text redaction removes only captured content from saved PDF byt
   const text = await savedText();
   expect(text).not.toContain('One True');
   expect(text).toContain('Hello');
-  expect(text).toContain('PDF');
+  expect(text).toContain('Doc');
 });
 
 it('PDF text replacement rejects ambiguous same-text targets without a source mutation', async () => {
   await documentStore.getState().openBytes({ name: 'text.pdf', bytes: await makeFixture('text') });
   await runDocumentOp('duplicate text', (doc) => {
-    addDisplayedText(doc, 0, 'Hello GladOffice PDF', 40, 300);
+    addDisplayedText(doc, 0, 'Hello One True Doc', 40, 300);
   });
   const bytes = documentStore.getState().file!.bytes;
   await setup({ bytes });

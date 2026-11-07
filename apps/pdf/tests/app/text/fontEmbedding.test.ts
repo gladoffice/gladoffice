@@ -104,8 +104,8 @@ describe('PDF editor fonts', { timeout: 30_000 }, () => {
     const session = await openForEditing(await makeFixture('text'));
     const run = readPage(session.store, 0).runs[0]!;
     const page = session.doc.page(0);
-    expect(run.text).toBe('Hello GladOffice PDF');
-    const [first, second] = ['Hello One', 'True PDF'];
+    expect(run.text).toBe('Hello One True Doc');
+    const [first, second] = ['Hello One', 'True Doc'];
     session.store.dispatch(new InsertTextCommand({ pageIndex: 0, x: 72, y: 600, text: second }));
     session.store.dispatch(new InsertTextCommand({ pageIndex: 0, x: 72, y: 500, text: first }));
     const runs = readPage(session.store, 0).runs.filter((r) => r.text !== run.text);

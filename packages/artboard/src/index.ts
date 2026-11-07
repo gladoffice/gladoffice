@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The artboard design editor (from artboard, Apache-2.0, same author). The shell mounts it
+// The artboard design editor (same author as GladOffice). The shell mounts it
 // through `island.ts`; the gallery is at `@gladoffice/artboard/gallery` and the document
 // model without Svelte at `@gladoffice/artboard/model`.
 

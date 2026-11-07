@@ -22,8 +22,8 @@ update. Nothing has been pushed or deployed.
 | Phase | Scope                                                               | State                                                                          |
 | ----- | ------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
 | 0–2   | Electron and cloud removal; Svelte shell; Code & Text               | Done                                                                           |
-| 3     | gladoffice-pdf as the PDF editor                                        | Done; all 28 parity items accepted in the browser on the production build      |
-| 4–5   | Design and Website & App (artboard)                             | Done, including File menu, exports through the shell and the AI surface        |
+| 3     | The owner's PDF editor                                              | Done; all 28 parity items accepted in the browser on the production build      |
+| 4–5   | Design and Website & App (design editor)                            | Done, including File menu, exports through the shell and the AI surface        |
 | 6     | Docs: framework-free core (`packages/docs-core`) and Svelte UI      | Done; three-engine and 21-language milestone passed                            |
 | 7     | Sheets: Svelte chrome around the React/Univer controller            | Done; React stays for the controller and grid overlays                         |
 | 8     | New Slides on the artboard canvas, replacing GenOffice Slides       | Done; 137 of 139 parity rows, 2 dropped; compatibility mode deleted 2026-10-11 |

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// From artboard (same author as GladOffice); see NOTICE.
+// From the design editor (same author as GladOffice); see NOTICE.
 import type { CanvasElement, ElementType } from '../types'
 import { clearRunStyles, RUN_STYLE_KEYS, type RunStyleKey } from '../text/runs'
 

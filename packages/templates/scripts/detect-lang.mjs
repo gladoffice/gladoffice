@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// From artboard (MIT, same author as GladOffice); see NOTICE.
+// From the design editor (MIT, same author as GladOffice); see NOTICE.
 /**
  * Deterministic language detection for template text (no models, no network).
  *

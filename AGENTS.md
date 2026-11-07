@@ -30,7 +30,7 @@ pptx-ops,xlsx-gateway,xlsx-wasm,pdf2docx,html2docx,file-parse,font-metrics,zip-g
 - **Licenses.** New GladOffice files are Apache-2.0 with an `SPDX-License-Identifier: Apache-2.0`
   first line. Files from GenOffice stay Apache-2.0 and, once changed, say `Modified by
 GladOffice.` after their SPDX line (one short sentence, the same everywhere). A file
-  rewritten so that no GenOffice code is left becomes Apache-2.0. Code from the owner's internal projects (gladoffice-pdf, artboard, svg-editor) is Apache-2.0, like the rest of GladOffice.
+  rewritten so that no GenOffice code is left becomes Apache-2.0. Code from the owner's earlier internal projects (the PDF editor, the design editor and the vector editor) is Apache-2.0, like the rest of GladOffice.
   Record copied assets in `ASSET-MODIFICATIONS.md`.
 - **English** in code, comments, commit messages and tracked `.md` files
   (`bun run check:english-comments`). Chat with the user in their language.
@@ -161,10 +161,11 @@ GLADOFFICE_TEST_URL=http://127.0.0.1:4174 bunx playwright test -c e2e/web/playwr
   opens in a new tab with `target="_blank" rel="noopener noreferrer"` (owner decision, 2026-10-26).
 - **AI:** every AI control is hidden until the user configures a provider. AI
   edits go through the same undoable operations as the user's own edits.
-- Brand: GladOffice. The former name GladOffice and the internal names GladOffice PDF,
-  Artboard and SVG Editor (the owner's own unreleased code, merged into GladOffice for
-  good; SVG Editor is the base of the Beta vector editor) never appear in the UI or in
-  public notices. GenOffice and Genspark appear only as attribution: on the
+- Brand: GladOffice. The project's former name and the internal names of the owner's
+  earlier projects (the PDF editor, the design editor and the vector editor: the owner's own
+  unreleased code, merged into GladOffice for good; the vector editor is the base of the Beta
+  one) never appear in the UI or in public notices, and the repository does not spell them;
+  the guard tests build them from parts (`apps/web/tests/site-pages.test.ts`). GenOffice and Genspark appear only as attribution: on the
   Licences & credits page (`/licenses`), in NOTICE and in README (owner decision, 2026-10-25).
 
 ## Repository map

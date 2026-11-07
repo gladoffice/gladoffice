@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// From artboard (same author as GladOffice); see NOTICE.
+// From the design editor (same author as GladOffice); see NOTICE.
 import type { ArtboardDocument, ElementLink } from '../types'
 
 /** A safe link URL from what someone typed, or null (scripts, data URLs, junk) */

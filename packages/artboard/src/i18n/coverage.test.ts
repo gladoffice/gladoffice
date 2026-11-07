@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// From artboard (MIT, same author as GladOffice); see NOTICE.
+// From the design editor (MIT, same author as GladOffice); see NOTICE.
 /// <reference types="node" />
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'

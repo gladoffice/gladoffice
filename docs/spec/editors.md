@@ -436,8 +436,8 @@ parts along`, `whole-part reads above the engine's allocation limit are refused`
   1904 mode. `YEARFRAC` drops time components and basis 1 uses Excel's actual/actual
   denominator. The sidecar recalculation (IronCalc) stays 1900-based (TODO.md).
   Acceptance: `yearfrac_matches_excel_cached_whole_days`, `live date formulas use the
-  workbook epoch`, `YEARFRAC truncates times and uses actual/actual`, `1904 formula
-  durations display negatives and rounded zero`.
+workbook epoch`, `YEARFRAC truncates times and uses actual/actual`, `1904 formula
+durations display negatives and rounded zero`.
 - **Excel cell display:** Auto rows grow for fonts and wrapping; fixed and spacer heights
   stay unchanged, and unwrapped fonts never shrink stored heights. Whole-cell baseline
   shifts, double and cell-wide accounting underlines render in the grid and print.
@@ -695,8 +695,8 @@ MiB and decodes the whole file with it` (`csv-import.test.ts`); unit
       holding its chart, scaled to the printable area with its shape kept, in
       landscape unless the page setup says otherwise (as Excel prints it; checked
       against Excel 2024's PDF of `fixtures/sheets/21`, 2026-11-06). Acceptance: `an
-      xlsx with a chart sheet opens and keeps the chart sheet on save`, `a chart
-      sheet prints its chart on one page, scaled to the printable area`
+xlsx with a chart sheet opens and keeps the chart sheet on save`, `a chart
+sheet prints its chart on one page, scaled to the printable area`
       (`print-pages.test.ts`), `a chart sheet's cells cannot be edited`
       (`sheet-edit-guard.test.ts`); Rust:
       `chartsheet_keeps_its_tab_and_renders_its_chart`.
@@ -989,8 +989,8 @@ note`, `only remote IMAGE() sources are replaced`.
   command out of reach. The open group keeps 8px inside the window: it moves left
   as far as the window's left edge, and a group wider than the window wraps onto more
   rows. Before folding, large buttons drop their labels, except the AI buttons (AI
-assistant, AI Check, AI Analyze), which keep theirs until every other group is
-folded. Acceptance: `a folded group wider than the window clamps to the left edge
+  assistant, AI Check, AI Analyze), which keep theirs until every other group is
+  folded. Acceptance: `a folded group wider than the window clamps to the left edge
 without an effect loop`, `keeps the AI button labels until every other group is
 folded`. A new workbook (and a new deck) starts clean.
   On a phone a dialog card fits the window: below its 420px floor it takes the window's
@@ -1033,10 +1033,10 @@ folded`. A new workbook (and a new deck) starts clean.
 ## Presentation (Slides)
 
 - **New Slides (phase 8).** A Svelte editor on the `packages/artboard` canvas.
-  - Artboard's presentation templates are its starting points. It has its own
+  - The design editor's presentation templates are its starting points. It has its own
     presenter view, transitions and speaker notes.
   - Text has per-run styling: bold, italic, colour, size and font for any span. This
-    fills artboard's missing rich text and changes the document schema (see
+    fills the design editor's missing rich text and changes the document schema (see
     [Rich text](#rich-text-phase-8a) under Design).
   - **PPTX import:** `pptx-engine` maps slides, shapes, text runs, images, tables (as
     groups) and backgrounds into the artboard model (`importPptx` in
@@ -1224,11 +1224,11 @@ original deck`, `a changed element keeps its place in the stacking order`.
 
 ## PDF (`.pdf`)
 
-- **Source:** gladoffice-pdf (React island), with its Tauri and LibreOffice desktop paths
+- **Source:** the owner's PDF editor (React island), with its Tauri and LibreOffice desktop paths
   removed.
 - **It gains from GenOffice:**
   - Browser-only conversion to Word, PowerPoint and Excel through `pdf2docx`
-    (`rebuild`, `rebuild-pptx`, `rebuild-xlsx`). This replaces gladoffice-pdf's
+    (`rebuild`, `rebuild-pptx`, `rebuild-xlsx`). This replaces its
     LibreOffice-only path.
   - One PDFium WASM file, shared with `pdf2docx`.
 - **One document per editor.** The shell owns tabs, recent files and New, Open and Save.
@@ -1311,6 +1311,9 @@ original deck`, `a changed element keeps its place in the stacking order`.
   - `PDF operation failures show a translated message, never the engine text`
   - `PDF open failures show a translated message, never the engine text`
   - `PDF trust store refusals are translated, never engine text`
+  - `PDF trust store moves certificates from the earlier storage key once` (the list lives
+    under `gladoffice-pdf-trusted-certificates-v1`; a list saved by an earlier build under the
+    editor's former key is read when the new key is empty, saved under the new key and removed)
   - `PDF built-in stamp names follow a live language switch` (the names in the Stamp
     menu are translated; the stamp text on the page stays English, because it is drawn in
     a standard PDF font that has only Latin letters)
@@ -1477,7 +1480,7 @@ element took.
 
 ## Design (`.glad`)
 
-- **Source:** artboard's editor, as `packages/artboard`. Its home, gallery and
+- **Source:** the owner's design editor, as `packages/artboard`. Its home, gallery and
   document manager are folded into the GladOffice shell.
 - **Page toolbar:** Bulk create sits at the inline end (right in LTR, left in RTL)
   in Design, Website & App and Slides, after any Make page responsive control.
@@ -1490,7 +1493,7 @@ element took.
   `Slides Bulk create stays at the inline end on desktop`,
   `Slides Bulk create stays at the inline end on phone`.
 - **Storage:** documents are files (`.glad`), with recovery like every other editor.
-  artboard's own IndexedDB "My designs" store is removed.
+  The imported editor's own IndexedDB "My designs" store is removed.
   - A save marks the document saved when the shell confirms the write (`saved(file)`),
     and only if it did not change since it was captured (a `.pptx` is written in a
     worker); a cancelled or failed save leaves it unsaved. An edit made meanwhile stays
@@ -1511,7 +1514,7 @@ extension of its own file`.
     `application/vnd.gladoffice+json`. The document's `kind` decides the editor it opens in:
     a deck opens in Slides, every other kind in Design (Website & App is Design on a website
     or app canvas).
-  - The format began as artboard's `.oab`; it was renamed before any release, so
+  - The format began as the imported editor's `.oab`; it was renamed before any release, so
     `.oab` files are not read.
   - A file is untrusted: what reaches markup is checked when it is read. Rotation,
     opacity and stroke widths are finite numbers (a bad one takes its default), and a
@@ -1589,9 +1592,9 @@ cannot tell` (`html.test.ts`), `a deck exported as HTML declares its text's lang
   - `the HTML format choice uses kind defaults and exports the remembered choice: app`
   - `the HTML format choice uses kind defaults and exports the remembered choice: design`
   - `the HTML format choice uses kind defaults and exports the remembered choice: deck`
-  (`packages/artboard/src/export/html/formats.test.ts`,
-  `packages/artboard/src/export/html/runtime.test.ts` and
-  `packages/artboard/src/components/panels/panels.test.ts`).
+    (`packages/artboard/src/export/html/formats.test.ts`,
+    `packages/artboard/src/export/html/runtime.test.ts` and
+    `packages/artboard/src/components/panels/panels.test.ts`).
 - **Templates:** 3,490 templates in 31 categories, searchable from Home and inside the
   editor. Inside the editor, "Replace the whole design" never moves a document between
   editors: a deck stays a deck (Slides) and a design, website or app stays in Design.
@@ -3744,7 +3747,7 @@ kind, { scheme })`: the editor passes the document's scheme or the one the servi
   picture is hidden or placed in flow (a hero photo above its text on a phone), is on the
   page's ground there: from that breakpoint its colour is written as its role's variable, so
   the other scheme draws it as the page draws its text (QA scan 4, E10; `flow.test.ts`: `a text
-  kept for its picture follows the scheme where the picture leaves it`).
+kept for its picture follows the scheme where the picture leaves it`).
 - **Acceptance** (`packages/artboard/src/utils/scheme.test.ts`): `a scheme map sends each role
 colour of the shown set to the other set, the first role winning a shared colour`,
   `swapping the scheme repaints role colours everywhere and keeps alpha and other colours`,
@@ -5078,7 +5081,7 @@ pins' scroll length in CSS`, `the runtime reads the scale back from the laid-out
       box is clickable, it is the one stop for the keyboard, and its label inside is a plain
       element. A frame holding more texts (a card with a title and a "Read more" link) keeps
       its link where it is. An external link opens in a new tab with `rel="noopener
-      noreferrer"`. A link around links (motion.md, 9.21) keeps the inner links and is not
+noreferrer"`. A link around links (motion.md, 9.21) keeps the inner links and is not
       keyboard focusable itself (no nested interactive elements); it follows a click outside
       the inner links.
     - **A button's label is centred in it** (owner decision, 2026-11-02). In a one-link
@@ -5102,10 +5105,10 @@ pins' scroll length in CSS`, `the runtime reads the scale back from the laid-out
       linking to the same page are one destination), keeps one `<a>`, the title (the picture
       when no text links), and stretches it over the card: the card is `position:relative`
       (`data-gl-card`), the link's `::after` covers it (`gl-stretch`, `position:absolute;
-      inset:0`), the frames between them leave their positioning to the card (`gl-thru`).
+inset:0`), the frames between them leave their positioning to the card (`gl-thru`).
       The other links to that place become plain elements; a button, a run link or any other
       control inside stays above the stretched link (`gl-above`, `position:relative;
-      z-index`) and works on its own, so nothing interactive is nested. Hover effects inside
+z-index`) and works on its own, so nothing interactive is nested. Hover effects inside
       the card listen on its link; the card lifts as a whole (`gl-hc`, also while its link
       has keyboard focus) unless it or what it holds has a hover of its own. A frame with a
       hover effect of its own (a lift, a tilt, a fill; scan3 E3) is such a card too, picture or
@@ -5128,7 +5131,7 @@ pins' scroll length in CSS`, `the runtime reads the scale back from the laid-out
       on a run of text inside a sentence (`a[data-run]`, `gl-hr`, inline) unless its text has a
       hover of its own; a button's fill
       takes 12 % of white or black, whichever is opposite its label (`oklch(from <label>
-      clamp(0, calc((0.56 - l) * 1000), 1) 0 h)`: a label that reads better on white, OKLCH
+clamp(0, calc((0.56 - l) * 1000), 1) 0 h)`: a label that reads better on white, OKLCH
       lightness under 0.56, lightens the fill, a lighter one darkens it), under the label. (Until
       2026-11-06 it was `calc(1 - l)`, the label's own lightness mirrored: a mid-tone label got a
       mid-grey tint that moved the fill towards the label, so a teal label on a cream button

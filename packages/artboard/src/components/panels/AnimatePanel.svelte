@@ -1,4 +1,4 @@
-<!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. -->
+<!-- SPDX-License-Identifier: Apache-2.0 — From the design editor (same author as GladOffice); see NOTICE. -->
 <script lang="ts">
   import { ArrowDown, ArrowUp, Play, Plus, Sparkles, Trash2 } from 'lucide'
   import { ANIMATION_CSS } from '../../animation/keyframes'

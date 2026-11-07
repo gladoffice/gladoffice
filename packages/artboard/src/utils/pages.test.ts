@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// From artboard (MIT, same author as GladOffice); see NOTICE.
+// From the design editor (MIT, same author as GladOffice); see NOTICE.
 import { describe, expect, it } from 'vitest'
 import { docKindFor, pageHeight, remapPageLinks, showOrder, stepShown } from './pages'
 import { createDocument, createPage, createText, docFromTemplate } from './factory'

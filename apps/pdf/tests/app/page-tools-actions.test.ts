@@ -44,7 +44,7 @@ it('PDF paper size survives save and reopen with searchable text and exact undo'
   expect(await pageActions.scaleToPaper({ width: 842, height: 595 })).toBe(true);
   const current = documentStore.getState();
   expect(current.pages[0]).toMatchObject({ width: 842, height: 595 });
-  expect(extractPageText(current.doc!, 0)).toBe('Hello GladOffice PDF');
+  expect(extractPageText(current.doc!, 0)).toBe('Hello One True Doc');
   expect(historyStore.getState().past).toHaveLength(1);
   expect(await undoDocumentOp()).toBe(true);
   expect(documentStore.getState().file!.bytes).toEqual(bytes);

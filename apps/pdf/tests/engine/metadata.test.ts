@@ -14,23 +14,23 @@ describe('metadata', () => {
   it('writes, reads and clears the info dictionary', async () => {
     const doc = await PdfDocument.open(await makeFixture('blank'));
     writeMetadata(doc, {
-      title: 'GladOffice PDF spec',
+      title: 'GladOffice spec',
       author: 'Tom Chen',
       keywords: 'pdf, editor',
       creationDate: 'D:20260905120000Z',
-      custom: { Project: 'gladoffice-pdf', 'bad key!': 'ignored' },
+      custom: { Project: 'GladOffice', 'bad key!': 'ignored' },
     });
     const saved = doc.save();
     doc.dispose();
     const re = await PdfDocument.open(saved);
     const meta = readMetadata(re);
     expect(meta).toMatchObject({
-      title: 'GladOffice PDF spec',
+      title: 'GladOffice spec',
       author: 'Tom Chen',
       keywords: 'pdf, editor',
       creationDate: 'D:20260905120000Z',
     });
-    expect(meta.custom).toEqual({ Project: 'gladoffice-pdf' });
+    expect(meta.custom).toEqual({ Project: 'GladOffice' });
     clearMetadata(re);
     const cleared = readMetadata(re);
     expect(cleared.title).toBe('');
