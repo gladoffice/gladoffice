@@ -137,7 +137,8 @@ export function checkAsset(name, assets) {
   if (isSvg) for (const p of svgProblems(buf.toString('utf8'))) errors.push(`asset "${name}": ${p}`)
   if (!KINDS.has(meta.kind))
     errors.push(`asset "${name}": kind must be one of ${[...KINDS].join('|')}`)
-  if (!METHODS.has(meta.method)) errors.push(`asset "${name}": method must be native|api|code|cutout|extracted`)
+  if (!METHODS.has(meta.method))
+    errors.push(`asset "${name}": method must be native|api|code|cutout|extracted`)
   for (const k of ['generator', 'author', 'license']) {
     if (typeof meta[k] !== 'string' || !meta[k].trim())
       errors.push(`asset "${name}": ${k} required`)
@@ -148,9 +149,18 @@ export function checkAsset(name, assets) {
     errors.push(`asset "${name}": prompt required for ${meta.method} images`)
   if (meta.method === 'cutout') errors.push(...cutoutProblems(name, meta, assets.manifest))
   // a picture a template held as a data URL names that template (IMAGES.md, Embedded pictures)
-  if (meta.method === 'extracted' && !(typeof meta.extractedFrom === 'string' && meta.extractedFrom))
+  if (
+    meta.method === 'extracted' &&
+    !(typeof meta.extractedFrom === 'string' && meta.extractedFrom)
+  )
     errors.push(`asset "${name}": extractedFrom (the template's id) required for extracted images`)
-  if (meta.method === 'code' && (!meta.source || !existsSync(join(assets.root, meta.source))))
+  // the sources are not published (IMAGES.md, Pictures outside git): a checkout without
+  // assets/src/ checks only that one is named
+  const sources = existsSync(join(assets.root, 'src'))
+  if (
+    meta.method === 'code' &&
+    (!meta.source || (sources && !existsSync(join(assets.root, meta.source))))
+  )
     errors.push(
       `asset "${name}": source file required for code images (got "${meta.source ?? ''}")`,
     )
@@ -167,8 +177,12 @@ function cutoutProblems(name, meta, manifest) {
     errors.push(`asset "${name}": derivedFrom "${from}" is itself a cut-out`)
   const box = meta.cutoutBox
   const whole = (v) => Number.isInteger(v) && v >= 0
-  if (!box || !['x', 'y', 'width', 'height'].every((k) => whole(box[k])) || !box.width || !box.height)
+  if (
+    !box ||
+    !['x', 'y', 'width', 'height'].every((k) => whole(box[k])) ||
+    !box.width ||
+    !box.height
+  )
     errors.push(`asset "${name}": cutoutBox {x, y, width, height} required for a cut-out`)
   return errors
 }
-

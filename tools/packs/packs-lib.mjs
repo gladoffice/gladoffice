@@ -38,11 +38,11 @@ const LOCK_NAME = 'packs.json'
 const PACK_LIMIT = 1_500_000_000
 
 /** The packed folders, by group, in pack order */
-export const FOLDERS = {
+const FOLDERS = {
   img: 'packages/templates/assets/img/',
   fonts: 'packages/fonts/hosted/',
 }
-export const GROUPS = Object.keys(FOLDERS)
+const GROUPS = Object.keys(FOLDERS)
 
 /** The group of a repository-relative path, or null when git keeps it */
 export function groupOf(rel) {
@@ -97,7 +97,7 @@ export function managedOnDisk(root) {
   return out.sort()
 }
 
-export function sha256File(path) {
+function sha256File(path) {
   const hash = createHash('sha256')
   const fd = openSync(path, 'r')
   const buf = Buffer.allocUnsafe(CHUNK)
@@ -176,7 +176,7 @@ function header(path, size) {
  * Writes `entries` ({ name, path }) as a tar in the given order. Returns the
  * pack's size and SHA-256 and each entry's.
  */
-export function writeTar(outPath, entries) {
+function writeTar(outPath, entries) {
   mkdirSync(dirname(outPath), { recursive: true })
   const tmp = `${outPath}.part`
   const out = openSync(tmp, 'w')
@@ -223,7 +223,7 @@ export function writeTar(outPath, entries) {
  * checking each against its pinned [sha256, size]. A file is written beside its
  * destination and renamed into place only when it matches. Returns the names written.
  */
-export function extractTar(tarPath, want) {
+function extractTar(tarPath, want) {
   const fd = openSync(tarPath, 'r')
   const head = Buffer.alloc(BLOCK)
   const buf = Buffer.allocUnsafe(CHUNK)
@@ -382,7 +382,7 @@ export function userCacheDir(env = process.env, platform = process.platform) {
  * downloads (`<dir>/<tag>/<name>`), or over HTTPS. With a token and a GitHub
  * source, the release API is used, which also serves private repositories.
  */
-export async function obtainPack(source, lock, name, dest, { token } = {}) {
+async function obtainPack(source, lock, name, dest, { token } = {}) {
   const { tag, sha256, bytes } = lock.packs[name]
   mkdirSync(dirname(dest), { recursive: true })
   if (!/^https?:\/\//.test(source)) {

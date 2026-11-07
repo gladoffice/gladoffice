@@ -702,7 +702,8 @@ backgrounds and picture or texture fills, dropping one that failed`).
 The pictures in `assets/img/` are not in git: they live in packs attached to GitHub releases,
 and `packs.json` at the repository root pins each file to its SHA-256 and pack (the hosted fonts
 work the same way; docs/spec/architecture.md, Large files outside git). The picture sources in
-`assets/src/` (PNG originals, source zips, code-art sources) are neither in git nor published.
+`assets/src/` (PNG originals, source zips, code-art sources) are neither in git nor published;
+without that folder the validator checks only that a code picture names its source.
 Run these from the repository root:
 
 - **After cloning:** `bun run assets:fetch`. `bun install` says when pictures are missing but
