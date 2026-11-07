@@ -138,7 +138,17 @@ const editors = {
     content: '[data-testid^="page-"] canvas',
     scope: '[data-testid="quicksign-dialog"]',
     dialog: async (page, root) => {
-      await root.getByTestId('home-quicksign').click()
+      const sign = root.getByTestId('home-quicksign')
+      // on a phone the ribbon may be closed, and a group without room folds into its menu
+      if (!(await sign.isVisible()) && (await root.locator('#pdf-ribbon-panel').isHidden()))
+        await root.locator('.pdf-ribbon-toggle').click()
+      if (!(await sign.isVisible()))
+        await root
+          .locator('[data-ribbon-group]')
+          .filter({ has: sign })
+          .locator('[data-testid^="group-menu-"]')
+          .click()
+      await sign.click()
       await waitShown(root, '[data-testid="quicksign-dialog"]')
     },
   },
