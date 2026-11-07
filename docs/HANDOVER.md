@@ -50,10 +50,9 @@ Context that `TODO.md` no longer spells out (its old detailed ledger is in the t
   site with `GLADOFFICE_CONVERT_DIR` pointing at the converter package
   (`../convert-release-2026-10-15/convert` until it is
   a release asset). Details: `docs/spec/architecture.md` → Build and hosting.
-- **First push.** The runbook (mirror backup, `feat/assets-packs`, history rewrite,
-  release `assets-20261018`, re-clone) is in
-  `../scratch-assets/RUNBOOK.md`; the dry run took
-  `main` from about 11 GB to 187 MiB.
+- **First push.** The plan, the owner decisions and the full drop list are in the
+  `TODO.md` item "First push"; the runbook and the filters of the 2026-11-07 rehearsal
+  are in `../tmp/push-rehearsal/REPORT.md` (expected result: about 600 MiB).
 - **Templates.** Dot, the outside producer, has about 1,120 templates left; the launch
   does not wait for them. Codex template bursts wait for the Codex quota. Handoff and
   import material lives outside the repository in `../dot-handoff-*`, `../dot-import`,
