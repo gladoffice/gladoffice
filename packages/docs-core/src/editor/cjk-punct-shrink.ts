@@ -107,8 +107,9 @@ const FORCED_CAP = 0.5
 const SHRINK_EPS = 0.5
 /** measurement noise floor (px) */
 const NOISE = 0.25
-/** paragraphs beyond this many characters skip (per-char measurement cost) */
-const PARA_CHAR_BUDGET = 4000
+/** paragraphs beyond this many characters skip (per-char measurement cost); plain East
+ *  Asian ones hang in one pass, so long ones converge too (09-large-paragraph: 5,400) */
+const PARA_CHAR_BUDGET = 20000
 
 const MEASURE_RETRY_MAX = 10
 const MEASURE_SIGS_MAX = 12
@@ -208,6 +209,55 @@ export function decideCjkHang(line: HangLineChars): 'keep' | 'pull' | null {
   if (!line.candEndsWithStop || line.candWidths.length === 0) return null
   const body = line.candWidths.slice(0, -1).reduce((s, w) => s + w, 0)
   return line.natural + body <= line.avail + NOISE ? 'pull' : null
+}
+
+/**
+ * Word's hang rule over a whole paragraph in one pass (`simulateCjkHangs`): the
+ * greedy breaker Chromium runs, with a trailing stop that does not fit hung at zero
+ * advance. Measured line by line, each hang re-broke every later line, so a long
+ * paragraph needed a round per hang and stopped converging after
+ * MEASURE_SIGS_MAX rounds (09-large-paragraph: the 17th stop on page 2 wrapped).
+ * Only plain East Asian text (no spaces, Latin or other scripts, whose break
+ * opportunities this does not model); null otherwise. Returns the hung indexes.
+ */
+export function simulateCjkHangs(
+  chars: ReadonlyArray<{ ch: string; ea: boolean; width: number }>,
+  firstLine: number,
+  otherLines: number,
+): number[] | null {
+  if (chars.some((c) => !c.ea || !(CJK_RE.test(c.ch) || KINSOKU_CLOSE.has(c.ch)))) return null
+  if (chars.some((c) => /\s/.test(c.ch) || /[!%),.:;?\]}([{]/.test(c.ch))) return null
+  const hung: number[] = []
+  let start = 0
+  let x = 0
+  let avail = firstLine
+  let i = 0
+  while (i < chars.length) {
+    const c = chars[i]!
+    if (x + c.width <= avail + NOISE) {
+      x += c.width
+      i++
+      continue
+    }
+    const next = chars[i + 1]
+    if (i > start && COMPRESSIBLE_CLOSE.has(c.ch) && !(next && forbidsLineStart(next.ch))) {
+      hung.push(i)
+      i++
+    } else {
+      // the breaker keeps a closer with its predecessor and an opener with its successor
+      let at = i
+      while (
+        at > start + 1 &&
+        (forbidsLineStart(chars[at]!.ch) || forbidsLineEnd(chars[at - 1]!.ch))
+      )
+        at--
+      i = at > start ? at : i + 1
+    }
+    start = i
+    x = 0
+    avail = otherLines
+  }
+  return hung
 }
 
 /** The glyphs a decided amount lands on: the line's own punctuation (closers
@@ -735,6 +785,17 @@ class CjkPunctShrinkView {
     })
 
     const out: MeasuredShrink[] = []
+    if (!this.storage.enabled && breakPositions.length === 0) {
+      const lineW = contentW
+      const hung = simulateCjkHangs(chars, lineW - textIndent, lineW)
+      if (hung) {
+        for (const k of hung) {
+          const stop = chars[k]!
+          out.push({ from: stop.from, ch: stop.ch, perChar: stop.width, baseLs })
+        }
+        return out
+      }
+    }
     if (!this.storage.enabled) {
       lines.forEach((line, k) => {
         const decision = decideCjkHang(hangModels[k])

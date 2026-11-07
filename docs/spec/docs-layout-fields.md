@@ -100,3 +100,58 @@ Acceptance:
 - `reads a whole field from one run and keeps the text after it` (docx-engine)
 - `a word an overflow clip cuts keeps only the characters inside the clip` (pdf-text:
   the leader of a TOC entry no longer runs over its page number in the PDF text)
+
+## Text boxes
+
+Text box paragraphs (DrawingML and VML) take the document's paragraph spacing like body
+paragraphs: an unstyled one gets Normal's (or the document default's) space before and
+after, and the last paragraph's space after is inside the box. A VML box with
+`mso-fit-shape-to-text` is as tall as that content plus its insets: the sidebar of
+`fixtures/docs/08-textboxes-shapes.docx` is 106 pt in Word (82 pt without the spacing,
+and the next paragraph overlapped it). The paragraph an inline text box sits in keeps
+its own spacing after the box. A paragraph whose text flows beside its side-wrapped box
+keeps its spacing after that text, and gets no second, empty anchor line (that line
+pushed the callout paragraph of fixture 08 17 pt below Word; both pages of fixture 08
+now break where Word's do, every line within 5 pt of Word's).
+
+Acceptance:
+
+- `text box paragraphs take the document default paragraph spacing`
+  (`apps/docs/tests/textbox-paragraph-spacing.test.ts`)
+- `an inline text box's anchor paragraph keeps its paragraph spacing`
+- `the text beside a side-wrapped box keeps its paragraph's spacing`
+- `a side-wrapped box whose paragraph text shows beside it adds no empty anchor line`
+  (`apps/docs/tests/anchor-line-spec.test.ts`)
+
+## East Asian line-end punctuation
+
+Without `compressPunctuation` (`w:characterSpacingControl`), Word hangs a stop or closing
+bracket that does not fit at the end of a line into the right margin (`w:overflowPunct`,
+on by default; `cjk-punct-shrink.ts` has the probes and the alignments it applies to).
+Measured line by line, each hang re-broke every later line, so a long paragraph needed
+one measuring round per hang and stopped converging after twelve rounds; paragraphs over
+4,000 characters were not measured at all. Pagination corpus `09-large-paragraph.docx`
+(one 5,400-character paragraph) therefore wrapped 33 characters and a stop where Word
+sets 34 and hangs the stop, and its pages broke differently from Word's.
+
+- A paragraph of plain East Asian text (ideographs and East Asian punctuation, no spaces,
+  Latin letters or hard breaks) is hung in one pass: the greedy breaker Chromium runs is
+  simulated from the measured advances, hanging each trailing stop that does not fit
+  when the character after it may start a line, and keeping a closer with its
+  predecessor and an opener with its successor. Other paragraphs keep the per-line rule.
+- Paragraphs up to 20,000 characters are measured.
+- The hang is a decoration of the editor's DOM, so the canvas, the pagination preview,
+  printing and the PDF export break the same lines. In fixture 09 all 159 lines of the
+  paragraph now match Word's, and page 2 starts where Word's does. Pages 3 to 5 still
+  start a line early: Word fits 39 lines on a full page where Docs fits 38, because the
+  12 pt SimSun line at 1.15 is 17.98 pt here (the Mac probe above) while Word 2024 on
+  Windows sets 17.90 pt in this file (open).
+
+Acceptance:
+
+- `a long paragraph hangs every line-end stop in one pass`
+  (`apps/docs/tests/cjk-punct-shrink.test.ts`)
+- `a stop dragged by a closing quote does not hang; its predecessor moves down`
+- `a stop that fits the line does not hang`
+- `the first line is shorter by its indent`
+- `a paragraph with non-East-Asian text or a space is not simulated`

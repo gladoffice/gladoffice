@@ -656,8 +656,10 @@ export function docStyleCss(parsed: ParsedDocFull): string {
     // (the static stylesheet's 8pt guess inflated undeclared docs, table cells worst);
     // declared per block so --doc-line-factor set inline on a paragraph re-evaluates
     // the line-height var (it wouldn't through inheritance)
+    // text box paragraphs space like body ones in Word (08-textboxes-shapes: the VML
+    // sidebar is 106 pt tall with Normal's 8 pt after each paragraph, 82 pt without)
     const blockSel =
-      '.doc-page p, .doc-page .doc-li, .doc-page h1, .doc-page h2, .doc-page h3, .doc-page h4, .doc-page h5, .doc-page h6, .doc-page .doc-protected-field, .doc-page .doc-img-para'
+      '.doc-page p, .doc-page .doc-li, .doc-page h1, .doc-page h2, .doc-page h3, .doc-page h4, .doc-page h5, .doc-page h6, .doc-page .doc-protected-field, .doc-page .doc-img-para, .doc-page .doc-textbox-para'
     const beforePt =
       (normal?.spaceBeforeAuto ?? dd?.spaceBeforeAuto)
         ? WORD_AUTO_SPACING_PT
@@ -677,6 +679,11 @@ export function docStyleCss(parsed: ParsedDocFull): string {
     // default after-spacing is 0 (their strut and line-height stay untouched)
     rules.push(
       `.doc-page :is(.doc-protected[data-doc-protected="image"], .doc-protected-chart):not(.doc-img-float) { ${blockDecls.slice(0, 2).join(';')} }`,
+    )
+    // so do the paragraph an inline text box sits in (the next paragraph overlapped it)
+    // and the text of a paragraph beside its side-wrapped box (its own line)
+    rules.push(
+      `.doc-page .doc-protected-textboxes:not(.doc-protected-floating):not(.doc-protected-wrapside), .doc-page .doc-protected-wrapside > .doc-textbox-stray { ${blockDecls.slice(0, 2).join(';')} }`,
     )
     // default-level auto collapses to 0 between two list items like the direct/
     // per-style variants; scoped to unstyled items (styled ones resolve their
