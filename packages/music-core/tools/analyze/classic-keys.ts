@@ -28,11 +28,12 @@ import {
   writeWav,
   type CorpusNote,
   type Dynamic,
+  SAMPLES,
 } from './audio'
 import { distance, SCORES } from './score'
 import { amplitudeDb, demodulate, longSpectrum, sampleGrid } from './spectral-partials'
 
-const FREE = '../samples/free'
+const FREE = join(SAMPLES, 'free')
 const GRID = [0, 5, 10, 20, 40, 70, 120, 200, 350, 550, 800, 1200, 1800, 2600, 4000, 6300, 10000]
 const round = (v: number, n = 2) => Number(v.toFixed(n))
 const key = (s: string) => {
@@ -192,7 +193,7 @@ function fit(preset: string) {
 
 /** Score the earlier voice with today's metric, so before/after use identical floors. */
 async function before(preset: 'organ' | 'bell') {
-  const root = '../samples/prev-synth/packages/music-core'
+  const root = join(SAMPLES, 'prev-synth/packages/music-core')
   const core = await import(join(root, 'src/index.ts'))
   const synth = await import(join(root, 'src/synth/instruments.ts'))
   const prng = await import(join(root, 'src/synth/prng.ts'))

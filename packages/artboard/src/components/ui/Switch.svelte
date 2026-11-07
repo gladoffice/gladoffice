@@ -1,4 +1,4 @@
-<!-- SPDX-License-Identifier: Apache-2.0 — From artboard (same author as GladOffice); see NOTICE. -->
+<!-- SPDX-License-Identifier: Apache-2.0 — From the design editor (same author as GladOffice); see NOTICE. -->
 <script lang="ts">
   let { on, onChange, label }: { on: boolean; onChange: (on: boolean) => void; label: string } =
     $props()

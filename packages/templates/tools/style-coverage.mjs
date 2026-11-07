@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: MIT
 /**
  * How many templates each style of the picker has (docs/spec/template-semantics.md, Styles
- * and looks): writes reports/style-coverage.json and prints a summary.
+ * and looks): writes tools/style-coverage.json and prints a summary.
  *   node tools/style-coverage.mjs
  */
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs'
@@ -78,7 +78,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     readJson(join(stylepick, 'taxonomy.json')).categories,
   )
   writeFileSync(
-    join(root, 'reports', 'style-coverage.json'),
+    join(root, 'tools', 'style-coverage.json'),
     `{\n${Object.entries(report)
       .map(([k, v]) =>
         Array.isArray(v)

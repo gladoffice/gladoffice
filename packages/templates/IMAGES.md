@@ -384,7 +384,7 @@ over today's catalogue: 1,762 pictures through the model (`birefnet-general`, 0 
 only a detail shown, or no clear object). The owner reviewed every page before and after;
 a checked page is accepted, any other page rejected. **Accepted: 433 of 898 pages** (439
 placements in 394 templates, 424 new cut-outs, all on picture site 1 since img0 is full; list:
-`reports/near-ground-bulk-accepted.json`). The apply reran the same rules on the same model
+`src/near-ground-bulk-accepted.json`). The apply reran the same rules on the same model
 results, so the edits match the reviewed ones; the cut-outs are cut from the full-size
 originals. Four cut-outs over the size limits were re-encoded from the original pixels and
 their alpha: two at quality 0.74, two scaled to 1,020 and 875 px high. Nine rows now hold

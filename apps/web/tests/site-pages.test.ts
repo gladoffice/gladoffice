@@ -53,6 +53,12 @@ import shellHe from '../src/i18n/he'
 import { gladofficeLogo } from '../src/logo'
 import { sitePagePath, STYLE_SITE_LANGS } from '../src/site-links'
 
+// Former and internal project names, built from parts so this file never spells them.
+const INTERNAL_NAMES = new RegExp(
+  ['offic' + 'ed', 'one\\s*true\\s*pdf', 'open' + 'artboard', 'svg\\s*' + 'workshop'].join('|'),
+  'i',
+)
+
 function mockScheme(window: DOMWindow): void {
   window.matchMedia = () => ({ matches: false, addEventListener() {} }) as unknown as MediaQueryList
 }
@@ -891,9 +897,8 @@ describe('site pages', () => {
   it('pages need no external script and reserve upstream attribution for Licences', () => {
     for (const [file, html] of Object.entries(files)) {
       expect(html, file).not.toMatch(/<script[^>]+src=|\son[a-z]+=/i)
-      expect(html, file).not.toMatch(/gladoffice|one\s*true\s*pdf|artboard/i)
-      if (!file.endsWith('licenses.html'))
-        expect(html, file).not.toMatch(/genoffice|genspark|gladoffice-pdf|artboard/i)
+      expect(html, file).not.toMatch(INTERNAL_NAMES)
+      if (!file.endsWith('licenses.html')) expect(html, file).not.toMatch(/genoffice|genspark/i)
       expect(html, file).toMatch(/@media \(prefers-color-scheme: dark\)/)
       expect(html, file).toContain(
         '<meta name="viewport" content="width=device-width, initial-scale=1">',

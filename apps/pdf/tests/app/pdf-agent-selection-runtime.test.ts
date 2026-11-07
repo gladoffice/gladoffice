@@ -112,13 +112,13 @@ it.each([
     expect(fetch).toHaveBeenCalledTimes(2);
     const sent = JSON.stringify(requests);
     expect(sent).toContain('One True');
-    expect(sent).not.toContain('Hello GladOffice PDF');
+    expect(sent).not.toContain('Hello One True Doc');
     expect(sent).not.toContain('pdf_pages_delete');
     const saved = await PdfDocument.open(documentStore.getState().file!.bytes);
     try {
       const text = extractPageText(saved, 0);
       expect(text).toContain('Hello');
-      expect(text).toContain('PDF');
+      expect(text).toContain('Doc');
       if (presetId === 'pdf.rewrite') {
         expect(text).toContain('Better');
         expect(text).not.toContain('One True');
@@ -147,7 +147,7 @@ it.each([
       expect(await undoDocumentOp()).toBe(true);
       expect(await agent.undo(result.runId)).toEqual({ ok: true, value: 'undone' });
       const restored = await PdfDocument.open(documentStore.getState().file!.bytes);
-      expect(extractPageText(restored, 0)).toBe('Hello GladOffice PDF');
+      expect(extractPageText(restored, 0)).toBe('Hello One True Doc');
       expect(readAnnotations(restored, 0)).toEqual([]);
       restored.dispose();
       expect(fetch).toHaveBeenCalledTimes(2);

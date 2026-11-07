@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// From artboard (same author as GladOffice); see NOTICE.
+// From the design editor (same author as GladOffice); see NOTICE.
 // Modified by GladOffice.
 // Loaded template content, shared by every card and tile (the gallery and the editor's panel).
 import type { Template, TemplateMeta } from '../types'

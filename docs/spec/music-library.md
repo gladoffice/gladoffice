@@ -35,7 +35,7 @@ and `@gladoffice/i18n`.
 ## Import
 
 `scripts/import.ts [--source <dir>]` reads the generator's output (default
-`../music-library`, outside the repository):
+`GLADOFFICE_MUSIC_LIBRARY`, or `music-library/` beside the checkout):
 `out/<job>/<id>.gladmusic`, `<id>.meta.json` and `<id>.report.json`, `out/<job>/MODEL`
 ("`<model> <effort>`") and the style definitions `styles.json`, `styles-2.json`,
 `styles-3.json` and `styles-4.json`. It rewrites the generated files in `library/`, preserving `LICENSE-CONTENT`, so a second run with the same input
@@ -85,7 +85,7 @@ pieces through `scripts/classical.ts` (`bun run --filter @gladoffice/music-libra
 classical`), which the import also runs at its end, so a re-import keeps them.
 `classical/<id>.json` holds, per piece, the library meta (name, description, style,
 moods, uses) and `from`, the path of its finished `.gladmusic` under the classical
-source folder (default `../music-library/classical`,
+source folder (default `classical/` in that import source folder,
 outside the repository; `--source <dir>`); `classical/<id>.repairs.json` is its repair
 record, the file `meta.source.record` links to. Ids start with `classical-`
 (`classical-pachelbel-canon`).

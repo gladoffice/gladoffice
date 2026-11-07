@@ -10,7 +10,7 @@ and photo treatment in one step; each of those eleven items can then be tuned on
 Every existing template works with every style.
 
 The style catalogue (1,085 styles), palettes, prompt fragments, search keywords and
-stimulus records come from byeskills (`~/githubprojects/glad-ai/byeskills`).
+stimulus records come from byeskills (the byeskills repository).
 Its quiz interface does **not** move: the user flow is designed anew here (section 7).
 byeskills drops its design module once this ships (section 11).
 
@@ -836,7 +836,7 @@ schemeContrast(doc, scheme) → failures                          // body text b
   is a picture, and the text on it is skipped.
 - **The batch check** (`bun tools/engine/scheme-check.ts`): every website and mobile-app
   template, its derived scheme and the check in both schemes; it writes
-  `packages/templates/reports/color-scheme-check.json` (per template: the scheme and the
+  `packages/stylepick/tools/engine/color-scheme-check.json` (per template: the scheme and the
   failures, light and dark) and prints the counts. It changes no template.
 - **Acceptance** (`packages/stylepick/tests/engine-dark.test.ts`): `a document's roles come
 from its own colours by role`, `a dark document's shown set is dark and its light set is

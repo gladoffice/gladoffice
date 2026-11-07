@@ -2,7 +2,7 @@
 /**
  * Compatibility layer for the Stirling-derived editor core: the handful of
  * helpers it imported from Stirling's `pdfiumService`, implemented on top of
- * GladOffice PDF's engine.
+ * the PDF editor's engine.
  */
 import { getPdfium, type Pdfium } from '../pdfium/module';
 import { writeBytes, free } from '../pdfium/memory';

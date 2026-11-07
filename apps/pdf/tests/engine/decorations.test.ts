@@ -100,7 +100,7 @@ describe('decorations', () => {
     const re = await PdfDocument.open(saved);
     const bmp = renderPage(re, 0, { scale: 0.2 });
     expect(bmp.data[2]).toBeLessThan(230); // blue channel of the tint at the top-left pixel
-    expect(extractPageText(re, 0)).toContain('Hello GladOffice PDF');
+    expect(extractPageText(re, 0)).toContain('Hello One True Doc');
     re.dispose();
   });
 });

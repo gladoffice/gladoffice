@@ -89,9 +89,9 @@ it('groups only geometrically selected whitespace into a complete phrase', async
 it('keeps disconnected selected spans separate instead of leaking either sensitive word', async () => {
   const doc = await PdfDocument.open(await makeFixture('text'));
   note(doc, 'One');
-  note(doc, 'PDF', 350);
+  note(doc, 'Doc', 350);
   note(doc, 'True stays unrelated', 400);
-  markTextRedaction(doc, 0, [...characterQuads(doc, 'One'), ...characterQuads(doc, 'PDF')]);
+  markTextRedaction(doc, 0, [...characterQuads(doc, 'One'), ...characterQuads(doc, 'Doc')]);
   applyRedactions(doc);
   expect(await contents(doc)).toEqual(['True stays unrelated']);
   doc.dispose();

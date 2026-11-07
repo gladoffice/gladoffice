@@ -1,0 +1,662 @@
+{
+  "mobile-app-aftertide-evening-ease-g31730": [
+    "tonight/plan-min-0>plan-unit-0@-0.5",
+    "tonight/plan-min-1>plan-unit-1@-0.5"
+  ],
+  "mobile-app-aotearoa-tide-pocket-g8591": [
+    "p3/g8591-p3-4-back>g8591-p3-5-title@-1"
+  ],
+  "mobile-app-bloom-below-zero-g31775": [
+    "home/weather>weather-label@-1"
+  ],
+  "mobile-app-bogota-material-notes-g6529": [
+    "profile/number>unit@-7"
+  ],
+  "mobile-app-busan-making-prep-g6544": [
+    "profile/number>unit@-7"
+  ],
+  "mobile-app-compagnons-du-port-g12521": [
+    "list/heading-2>body-2@-1.3"
+  ],
+  "mobile-app-dot-rally-g31554": [
+    "crew/team-score>team-score-label@-7.5"
+  ],
+  "mobile-app-hae-knot-wedding-g30632": [
+    "family/confirmed-number>confirmed-label@-1"
+  ],
+  "mobile-app-han-river-night-runners-g2266": [
+    "p4/t3>t4@-30"
+  ],
+  "mobile-app-hangzhou-night-walks-g30820": [
+    "walks/distance>distance-label@-1.5"
+  ],
+  "mobile-app-hoi-an-family-gathering-g6534": [
+    "profile/number>unit@-7"
+  ],
+  "mobile-app-ink-talk-workshop-g30132": [
+    "home/issue-label>issue-number@-8.2"
+  ],
+  "mobile-app-izmir-evening-ledger-g6281": [
+    "p4/intro>person@-8"
+  ],
+  "mobile-app-kapadokya-recipe-pages-g6348": [
+    "profile/number>unit@-5"
+  ],
+  "mobile-app-klarpost-g10454": [
+    "home/step-anchor>title@-125"
+  ],
+  "mobile-app-langkah-teluk-g12653": [
+    "routes/routes-intro>routes-caption@-0.6"
+  ],
+  "mobile-app-ligne-soleil-g30760": [
+    "seats/seat-count>seat-count-label@-9"
+  ],
+  "mobile-app-little-tide-club-g31913": [
+    "home/daily-number>daily-flippers@-9.8"
+  ],
+  "mobile-app-local1000-han-river-night-runners-g20022": [
+    "p1/meeting-hour>welcome-title@-4.8",
+    "p2/distance>distance-unit@-54.4",
+    "p3/route-distance>route-unit@-54.4"
+  ],
+  "mobile-app-local1000-plant-care-journal-g20304": [
+    "p1/kicker>header@-15.97",
+    "p1/row1-title>row1-sub@-13.04",
+    "p1/row2-title>row2-sub@-13.04"
+  ],
+  "mobile-app-local1000-thai-herbal-spa-booking-g20132": [
+    "p1/chip-1-day>chip-1-mo@-1.8",
+    "p1/chip-2-day>chip-2-mo@-1.8",
+    "p1/chip-3-day>chip-3-mo@-1.8"
+  ],
+  "mobile-app-marigold-harbor-kitchen-g13102": [
+    "p5/t-eta-144>t-arrive-145@-4.8"
+  ],
+  "mobile-app-marseille-evening-ledger-business-notebook-g4636": [
+    "notes/cta>contact@-5"
+  ],
+  "mobile-app-new-zealand-market-morning-g4275": [
+    "prepare/cb>footer@-0.7",
+    "visit/ab>b@-0.7",
+    "visit/bb>c@-0.7",
+    "visit/cb>footer@-0.7"
+  ],
+  "mobile-app-nigeria-walking-notes-g6540": [
+    "profile/number>unit@-7"
+  ],
+  "mobile-app-osaka-frame-notebook-g6553": [
+    "profile/number>unit@-7"
+  ],
+  "mobile-app-porchlight-festival-g12556": [
+    "event/back>title@-7"
+  ],
+  "mobile-app-prairie-solstice-g4006": [
+    "home/title>hint@-7.3"
+  ],
+  "mobile-app-singapore-market-loop-run-club-g14730": [
+    "today/tr-a-card-big>tr-a-card-small@-0.3"
+  ],
+  "mobile-app-singapore-shared-notebook-g8006": [
+    "home/choice-count>choice-label@-4.7",
+    "home/intro>choice-count@-48.7"
+  ],
+  "mobile-app-tidebasket-harvest-run-g31759": [
+    "today/run-number>run-label@-8.9"
+  ],
+  "mobile-app-tunis-paper-walk-stops-g8002": [
+    "detail/back>title@-7",
+    "detail/brand>back@-12.95",
+    "detail/secondary>caption@-3.9499999999999993",
+    "home/secondary>caption@-3.9499999999999993",
+    "options/back>title@-7",
+    "options/brand>back@-12.95",
+    "options/secondary>caption@-3.9499999999999993",
+    "plan/brand>back@-12.95",
+    "plan/secondary>caption@-3.9499999999999993"
+  ],
+  "mobile-app-vienna-hill-steps-g30650": [
+    "log/step-value-0>step-unit-0@-2.7",
+    "log/step-value-1>step-unit-1@-2.7",
+    "log/step-value-2>step-unit-2@-2.7"
+  ],
+  "website-a-place-for-stories-g32886": [
+    "home/nav-logo-home>nav-caption-home@-0.6",
+    "programme/nav-logo-programme>nav-caption-programme@-0.6",
+    "visit/nav-logo-visit>nav-caption-visit@-0.6"
+  ],
+  "website-asakaze-kite-workshop-g31106": [
+    "visit/vi-title>vi-body@-0.8",
+    "wind/wd-title>wd-body@-0.1"
+  ],
+  "website-atlante-del-vento-g31627": [
+    "session/programme-number>programme-label@-23"
+  ],
+  "website-atlas-wool-ledger-g30053": [
+    "home/t-c-n>t-c-l@-9.6",
+    "plates/hr-n>hr-l@-12"
+  ],
+  "website-bag-free-malmo-g33832": [
+    "programme/prog-count>prog-count-label@-11.6"
+  ],
+  "website-bagh-on-the-water-g31655": [
+    "home/bg-day-0>bg-name-0@-4.6",
+    "home/bg-day-1>bg-name-1@-0.1",
+    "home/bg-day-2>bg-name-2@-0.1"
+  ],
+  "website-bali-reading-veranda-g12415": [
+    "home/row-head3>row-body3@-0.8",
+    "home/row-head4>row-body4@-0.8"
+  ],
+  "website-barranco-three-slabs-g31425": [
+    "home/cure-n>cure-l@-52"
+  ],
+  "website-ben-cham-hue-g30145": [
+    "visit/enquiry-capacity>enquiry-capacity-label@-20"
+  ],
+  "website-bep-mua-g31499": [
+    "menu/menu-hero-title>menu-hero-forty-five@-151"
+  ],
+  "website-between-rows-harvest-g32524": [
+    "collect/collect-note-quote>collect-note-credit@-45.2"
+  ],
+  "website-boteco-do-dado-g31058": [
+    "home/hero-eyebrow>hero-title@-3.2",
+    "home/night-eyebrow>night-heading@-11.9",
+    "home/table-eyebrow>table-heading@-9.9",
+    "menu/top-eyebrow>top-title@-18.9",
+    "visit/count-eyebrow>count-stat@-5.9",
+    "visit/top-eyebrow>top-title@-8.9"
+  ],
+  "website-bruma-night-stories-g32662": [
+    "programme/schedule-heading-0>schedule-host-0@-1",
+    "programme/schedule-heading-1>schedule-host-1@-1",
+    "programme/schedule-heading-2>schedule-host-2@-1"
+  ],
+  "website-calebasse-stamp-nights-g30598": [
+    "home/stat-0>stat-l-0@-8",
+    "home/stat-1>stat-l-1@-8",
+    "home/stat-2>stat-l-2@-8",
+    "home/stat-3>stat-l-3@-8"
+  ],
+  "website-cintas-festival-lima-g31384": [
+    "eat/head-eyebrow>head-title@-6.8",
+    "home/hero-eyebrow>hero-title@-6",
+    "tickets/head-eyebrow>head-title@-6.8"
+  ],
+  "website-city-in-the-margins-g33511": [
+    "home/home-title>home-issue@-193.5"
+  ],
+  "website-comal-notes-oaxaca-g33407": [
+    "home/home-title>hero-note@-247"
+  ],
+  "website-common-floors-pune-g32682": [
+    "home/floor-title-00>floor-copy-00@-2.2",
+    "home/floor-title-01>floor-copy-01@-2.2",
+    "home/floor-title-02>floor-copy-02@-2.2",
+    "home/floor-title-03>floor-copy-03@-2.2"
+  ],
+  "website-common-ground-day-g33584": [
+    "home/home-date>home-month@-6.4"
+  ],
+  "website-common-thread-athens-g32772": [
+    "help/fee-first>fee-first-label@-6.3",
+    "help/fee-review>fee-review-label@-6.3"
+  ],
+  "website-crayon-house-parties-g30774": [
+    "book/bs-0-n>bs-0-h@-0.1",
+    "book/bs-3-n>bs-3-h@-0.1",
+    "home/kd-0-h>kd-0-p@-2.1"
+  ],
+  "website-current-keepers-cebu-g33593": [
+    "programme/programme-title>programme-intro-body@-86.4"
+  ],
+  "website-dakna-bark-cloth-jeju-g32109": [
+    "home/beat-stat>beat-label@-4"
+  ],
+  "website-drop-031-beadworks-g32266": [
+    "home/mk-stat>mk-stat-l@-100.4"
+  ],
+  "website-easy-sunday-movement-g10021": [
+    "home/e8>e9@-31"
+  ],
+  "website-fassung-courtyard-homes-g32741": [
+    "homes/listing-size-0>listing-price-0@-2",
+    "homes/listing-size-1>listing-price-1@-2",
+    "homes/listing-size-2>listing-price-2@-2"
+  ],
+  "website-fatia-boa-neighbours-g32606": [
+    "sale/sale-box-price>sale-box-label@-2.6"
+  ],
+  "website-fieldline-desert-expedition-g32894": [
+    "expedition/exp-lead>exp-caption@-23",
+    "home/home-next-title>home-price@-95.6"
+  ],
+  "website-fold-echo-harbin-g31098": [
+    "room/tm-n1>tm-r1@-0.4"
+  ],
+  "website-fukuoka-logic-day-g33788": [
+    "programme/deb-quote>st0-n@-128"
+  ],
+  "website-fukuoka-pocket-quest-g30264": [
+    "home/hero-title>hero-intro@-4.6"
+  ],
+  "website-gaanth-bandhani-studio-g30687": [
+    "home/stat-0>stat-l-0@-3.2",
+    "home/stat-1>stat-l-1@-3.2",
+    "home/stat-2>stat-l-2@-3.2",
+    "home/stat-3>stat-l-3@-3.2"
+  ],
+  "website-gdansk-woodcut-planes-g31266": [
+    "programme/inc-n>inc-l@-28"
+  ],
+  "website-gomti-patang-wind-g31127": [
+    "home/hero-num>hero-unit@-38"
+  ],
+  "website-hachibansen-brew-g31756": [
+    "home/text-9>text-10@-14.5"
+  ],
+  "website-half-lap-by-sea-g8671": [
+    "home/e14>e15@-7.7"
+  ],
+  "website-hana-row-harvest-g30909": [
+    "home/t1-num>t1-lab@-3.6",
+    "home/t5-num>t5-lab@-4.8"
+  ],
+  "website-hangul-shape-class-g1238": [
+    "home/quote-mark>quote-text@-10"
+  ],
+  "website-harbour-circle-awareness-g33710": [
+    "programme/programme-choice-title>programme-host-heading@-98.5"
+  ],
+  "website-hartklop-love-meter-hire-g31055": [
+    "home/panel-stat>panel-label@-8"
+  ],
+  "website-haus-schief-vienna-g30887": [
+    "home/type0-name>type0-body@-2.2",
+    "home/type1-name>type1-body@-0.5",
+    "visit/date0-d>date0-t@-4.8",
+    "visit/date1-d>date1-t@-4.8",
+    "visit/date2-d>date2-t@-4.8",
+    "visit/date3-d>date3-t@-4.8",
+    "visit/vh-sub>vh-body@-1.7"
+  ],
+  "website-heat-of-ink-g31633": [
+    "home/stat-0>stat-l-0@-0.9",
+    "home/stat-1>stat-l-1@-0.9",
+    "home/stat-2>stat-l-2@-0.9"
+  ],
+  "website-homework-rugs-tainan-g31889": [
+    "home/hero-title>hero-body@-1"
+  ],
+  "website-hotay-ikat-cinema-g30587": [
+    "home/hero-num>hero-eyebrow@-2",
+    "home/stat-0>stat-l-0@-11",
+    "home/stat-1>stat-l-1@-11",
+    "home/stat-2>stat-l-2@-11",
+    "home/stat-3>stat-l-3@-11",
+    "programme/nav-cta-programme>nav-link-home-programme@-42.2",
+    "programme/nav-link-home-programme>nav-link-programme-programme@-40",
+    "programme/nav-link-programme-programme>nav-link-tickets-programme@-40",
+    "programme/nav-link-tickets-programme>phead-num@-4",
+    "programme/nav-logo-programme>nav-cta-programme@-46",
+    "programme/phead-num>phead-eyebrow@-380"
+  ],
+  "website-ifeoma-letterpress-g30309": [
+    "home/st-h>st-b@-1"
+  ],
+  "website-ikat-house-varanasi-g31543": [
+    "archive/nav-brand>nav-tag@-2",
+    "home/nav-brand>nav-tag@-2",
+    "residency/nav-brand>nav-tag@-2"
+  ],
+  "website-international-tea-day-valencia-g33822": [
+    "home/ox-0>ox-note-0@-0.6",
+    "home/ox-1>ox-note-1@-0.6",
+    "home/ox-2>ox-note-2@-0.6",
+    "home/ox-3>ox-note-3@-0.6",
+    "home/ox-4>ox-note-4@-0.6"
+  ],
+  "website-island-dance-day-g32469": [
+    "programme/programme-class-stat>programme-class-label@-4.6"
+  ],
+  "website-jardin-de-saldo-valparaiso-g31220": [
+    "inicio/turns-inicio>turns-label-inicio@-24.5"
+  ],
+  "website-jeju-signal-day-g32490": [
+    "programme/programme-title>programme-intro@-13"
+  ],
+  "website-kata-carved-shutters-g32260": [
+    "home/doors-title>doors-body@-1.3"
+  ],
+  "website-ker-gara-books-g30996": [
+    "home/w0-cw-n>w0-cw-d@-2.2",
+    "home/w2-cw-n>w2-cw-d@-2.2"
+  ],
+  "website-khung-hoi-an-lettings-g32239": [
+    "survey/office-title>office-body@-10"
+  ],
+  "website-kingston-clear-drains-day-g30232": [
+    "home/title>title-shadow@-223.2"
+  ],
+  "website-kitab-kapda-bindery-g30708": [
+    "home/foot-brand-home>foot-tag-home@-2.4",
+    "home/prod-0-title>prod-0-sub@-1.6",
+    "home/prod-1-title>prod-1-sub@-1.6",
+    "home/prod-2-title>prod-2-sub@-1.6",
+    "home/prod-3-title>prod-3-sub@-1.6",
+    "home/step-0-title>step-0-body@-4",
+    "home/step-1-title>step-1-body@-4",
+    "home/step-2-title>step-2-body@-4",
+    "notebooks/foot-brand-notebooks>foot-tag-notebooks@-2.4",
+    "reading/ev-date-0>ev-name-0@-2",
+    "reading/ev-date-1>ev-name-1@-2",
+    "reading/ev-date-2>ev-name-2@-2",
+    "reading/ev-date-3>ev-name-3@-2",
+    "reading/foot-brand-reading>foot-tag-reading@-2.4",
+    "reading/rule-0-title>rule-0-body@-2",
+    "reading/rule-1-title>rule-1-body@-2",
+    "reading/rule-2-title>rule-2-body@-2"
+  ],
+  "website-kloeppel-kragen-atelier-g31941": [
+    "atelier/a-amp>a-eyebrow@-460",
+    "collection/c-number>c-eyebrow@-430",
+    "home/hero-number>hero-number-label@-590"
+  ],
+  "website-kobo-nights-hilltop-g30047": [
+    "home/hero-title>hero-sub@-10.4",
+    "home/hill-n>hill-l@-13"
+  ],
+  "website-krapong-daeng-label-studio-g30542": [
+    "home/card-2-title>card-2-body@-0.40000000000000036",
+    "home/card-4-title>card-4-body@-0.40000000000000036"
+  ],
+  "website-krutilka-spin-studio-g32044": [
+    "home/nb-n>nb-l@-20"
+  ],
+  "website-last-light-snackstop-g31949": [
+    "visit/visit-aside>visit-lead@-57"
+  ],
+  "website-les-mots-de-visite-g31799": [
+    "join/join-one>join-lead@-146",
+    "join/title>join-one@-117.8"
+  ],
+  "website-level-yard-kingston-g32742": [
+    "sessions/sessions-booking-number>sessions-booking-label@-4"
+  ],
+  "website-lipo-rule-engine-g31217": [
+    "home/proof-n2>proof-l2@-7.2",
+    "home/proof-n3>proof-l3@-7.2"
+  ],
+  "website-little-weft-workshops-g32630": [
+    "home/nav-brand-home>nav-note-home@-1",
+    "visit/nav-brand-visit>nav-note-visit@-1",
+    "workshops/nav-brand-workshops>nav-note-workshops@-1"
+  ],
+  "website-local1000-onsen-ryokan-booking-g20082": [
+    "home/nav-logo-home>nav-logo-en-home@-1",
+    "onsen/nav-logo-onsen>nav-logo-en-onsen@-1",
+    "reserve/nav-logo-reserve>nav-logo-en-reserve@-1",
+    "rooms/nav-logo-rooms>nav-logo-en-rooms@-1"
+  ],
+  "website-local1000-vet-pet-grooming-meadow-g20128": [
+    "care/nav-logo-care>nav-sub-care@-2",
+    "grooming/nav-logo-grooming>nav-sub-grooming@-2",
+    "home/nav-logo-home>nav-sub-home@-2",
+    "visit/nav-logo-visit>nav-sub-visit@-2"
+  ],
+  "website-mai-kham-weaving-g32261": [
+    "home/nw-b-label>nw-b-head@-2.5"
+  ],
+  "website-malam-benang-braga-g31115": [
+    "home/hero-title>hero-date@-36"
+  ],
+  "website-malgil-ranch-1276-g31432": [
+    "home/hero-stat-0>hero-stat-label-0@-0.19",
+    "home/hero-stat-1>hero-stat-label-1@-0.19",
+    "home/hero-stat-2>hero-stat-label-2@-0.19"
+  ],
+  "website-mangwon-muscle-club-g32274": [
+    "home/fame-name-2>fame-txt-2@-0.1"
+  ],
+  "website-maple-house-shichi-go-san-g33723": [
+    "home/age-3>age-head-3@-12.2",
+    "home/age-5>age-head-5@-12.2",
+    "home/age-7>age-head-7@-12.2"
+  ],
+  "website-margareten-makers-count-g30225": [
+    "home/col-note2-t>col-note2-b@-1.8",
+    "home/nav-logo-home>nav-sub-home@-3.1",
+    "studios/nav-logo-studios>nav-sub-studios@-3.1",
+    "visit/nav-logo-visit>nav-sub-visit@-3.1"
+  ],
+  "website-market-mornings-yunnan-g32600": [
+    "home/market-caption-heading>market-caption@-3",
+    "walks/lane-caption-heading>lane-caption-body@-4"
+  ],
+  "website-mon-hon-bookplates-g31116": [
+    "workshop/wh-kanji>wh-eyebrow@-484"
+  ],
+  "website-nagelfeld-light-walls-g30620": [
+    "home/day-hour>day-hour-label@-90"
+  ],
+  "website-naha-sagaribana-sanshin-bar-g14735": [
+    "home/hero-glyph>hero-title@-460"
+  ],
+  "website-najma-tent-treks-g30248": [
+    "home/points-title>points-body@-4.4"
+  ],
+  "website-new-zealand-ceramic-gathering-g4271": [
+    "day/title>cta@-113.2",
+    "guests/title>cta@-113.2",
+    "home/title>cta@-38.8"
+  ],
+  "website-nha-xoay-blankets-g31095": [
+    "home/band-text>band-sub@-9"
+  ],
+  "website-nozyce-folk-nights-g32244": [
+    "nights/n-title>n-body@-7.5",
+    "workshop/w-title>w-body@-15.4"
+  ],
+  "website-one-warm-room-g12143": [
+    "home/intro>number@-9.4"
+  ],
+  "website-orbit-day-izmir-g33804": [
+    "home/hero-chip-num>hero-chip-label@-4.8"
+  ],
+  "website-osaka-kitsune-udon-1936-g32014": [
+    "home/text-1>text-2@-108"
+  ],
+  "website-paintbrush-paws-portraits-g31783": [
+    "gallery/card-1-name>card-1-who@-0.2",
+    "gallery/card-2-name>card-2-who@-0.2",
+    "gallery/card-5-name>card-5-who@-1.3",
+    "home/tile-num-1-stat>tile-num-1-lab@-1.6",
+    "home/tile-num-2-stat>tile-num-2-lab@-1.6"
+  ],
+  "website-papan-sign-reader-g31620": [
+    "home/stat-0>stat-l-0@-8",
+    "home/stat-1>stat-l-1@-8",
+    "home/stat-2>stat-l-2@-8"
+  ],
+  "website-pencil-picture-house-g30203": [
+    "home/nb-n>nb-l@-25",
+    "home/ps-1-eyebrow>ps-1-title@-1",
+    "home/sa-0-t>sa-0-h@-3.4",
+    "home/sa-1-t>sa-1-h@-0.8"
+  ],
+  "website-petal-oar-istanbul-g32640": [
+    "first-row/nav-brand-first-row>nav-tag-first-row@-0.2",
+    "home/nav-brand-home>nav-tag-home@-0.2",
+    "outings/nav-brand-outings>nav-tag-outings@-0.2"
+  ],
+  "website-pohela-colour-courtyard-g32367": [
+    "home/home-title>home-salute@-1"
+  ],
+  "website-pyat-let-ryadom-g31566": [
+    "invitation/five>date@-15"
+  ],
+  "website-qigu-spoonbill-count-g30503": [
+    "count/date-d-0>date-w-0@-1.6",
+    "count/date-d-3>date-w-3@-1.6",
+    "home/notes-n1>notes-s1@-0.5",
+    "home/stat-0>stat-l-0@-0.8",
+    "home/stat-1>stat-l-1@-0.8",
+    "home/stat-2>stat-l-2@-0.8",
+    "home/stat-3>stat-l-3@-0.8",
+    "visit/map-km>map-km-l@-4.8"
+  ],
+  "website-quimper-free-law-desk-g31817": [
+    "home/num-0>num-u-0@-72.4",
+    "home/num-1>num-u-1@-72.4"
+  ],
+  "website-rafia-viva-palm-lab-g30265": [
+    "workshops/visit-title>visit-body@-2.6"
+  ],
+  "website-ramlat-sand-station-g30010": [
+    "home/stats-n0>stats-l0@-4",
+    "home/stats-n1>stats-l1@-4",
+    "home/stats-n2>stats-l2@-4",
+    "home/stats-n3>stats-l3@-4",
+    "weekends/wkh-title>wkh-lead@-15.6"
+  ],
+  "website-river-voice-day-g32129": [
+    "home/home-date-number>home-month@-41.5",
+    "visit/visit-ticket-date>visit-ticket-month@-11"
+  ],
+  "website-root-and-remainder-g32180": [
+    "home/zero>zero-caption@-18"
+  ],
+  "website-sala-escura-game-nights-g31616": [
+    "home/stat-0>stat-l-0@-4.2",
+    "home/stat-1>stat-l-1@-4.2",
+    "home/stat-2>stat-l-2@-4.2",
+    "nights/st-value>st-label@-12"
+  ],
+  "website-sao-paulo-caixa-de-rascunhos-g12487": [
+    "method/title>intro@-337.6"
+  ],
+  "website-satellite-milk-bar-adelaide-g30672": [
+    "home/story-year-0>story-text-0@-4.5"
+  ],
+  "website-seed-bank-savings-g31034": [
+    "home/st-0-name>st-0-trade@-1.6"
+  ],
+  "website-seoul-garden-footnotes-g31291": [
+    "visit/min-n>min-l@-46"
+  ],
+  "website-seven-small-kisses-g33834": [
+    "home/hero-date>hero-title@-23.6"
+  ],
+  "website-side-b-milk-bar-wroclaw-g32051": [
+    "setlist/sl-head-title>sl-head-sub@-11.1",
+    "visit/vi-head-title>vi-head-addr@-13.5"
+  ],
+  "website-six-dots-bengaluru-g33503": [
+    "home/nav-brand-home>nav-place-home@-3.5",
+    "pledge/nav-brand-pledge>nav-place-pledge@-3.5",
+    "programme/nav-brand-programme>nav-place-programme@-3.5"
+  ],
+  "website-southerly-receipt-forecast-g32132": [
+    "home/fc-n0>fc-u0@-41.6"
+  ],
+  "website-splot-brass-doors-g32822": [
+    "pieces/pieces-title>pieces-intro-copy@-128.9"
+  ],
+  "website-steuerbord-tax-barge-g32231": [
+    "aboard/head-glyph>head-address@-540"
+  ],
+  "website-sungura-nights-g32002": [
+    "visit/pass-name-0>pass-price-0@-2",
+    "visit/pass-name-1>pass-price-1@-2",
+    "visit/pass-name-2>pass-price-2@-2"
+  ],
+  "website-synerco-staff-zone-g32267": [
+    "events/e0-head>e0-time@-1.8",
+    "events/e2-head>e2-time@-1.8"
+  ],
+  "website-tau-day-fez-circle-g33831": [
+    "home/cta-title>cta-body@-17.6",
+    "home/food-head>food-body@-2.8",
+    "home/foot-brand>foot-about@-9.6",
+    "home/story-head>story-body@-2.8",
+    "join/find-head>find-body@-2.8",
+    "join/foot-brand>foot-about@-9.6",
+    "join/jcta-title>jcta-body@-16",
+    "join/jstep0-num>jstep0-head@-9.2",
+    "join/jstep1-num>jstep1-head@-9.2",
+    "join/jstep2-num>jstep2-head@-9.2",
+    "programme/foot-brand>foot-about@-9.6",
+    "programme/pcta-title>pcta-body@-16",
+    "programme/room0-name>room0-sub@-1.2",
+    "programme/room1-name>room1-sub@-1.2",
+    "programme/room2-name>room2-sub@-1.2"
+  ],
+  "website-the-late-plate-g33423": [
+    "journal/journal-title>journal-issue@-13.6"
+  ],
+  "website-the-supper-corner-g10673": [
+    "home/bottom-heading>link@-45.7"
+  ],
+  "website-the-unfinished-novel-g32441": [
+    "books/nav-logo-books>nav-sub-books@-1",
+    "home/nav-logo-home>nav-sub-home@-1",
+    "readings/nav-logo-readings>nav-sub-readings@-1"
+  ],
+  "website-threadplay-fukuoka-club-g32554": [
+    "nights/nights-price>nights-price-label@-3.4"
+  ],
+  "website-tide-chama-savings-g30954": [
+    "members/tr0-num>tr0-lab@-4.4",
+    "members/tr1-num>tr1-lab@-4.4",
+    "members/tr2-num>tr2-lab@-4.4",
+    "members/tr3-num>tr3-lab@-4.4"
+  ],
+  "website-tiegelprobe-g31842": [
+    "home/sample-count>count-note@-20"
+  ],
+  "website-tuesday-night-works-g31282": [
+    "guide/guide-total>guide-unit@-9"
+  ],
+  "website-twelve-inch-silk-g31075": [
+    "home/nav-logo>nav-sub@-2",
+    "home/s3-sg-n>s3-sg-t@-0.5",
+    "notes/nav-logo>nav-sub@-2",
+    "tracklist/nav-logo>nav-sub@-2"
+  ],
+  "website-twigim-photo-booth-g30889": [
+    "home/how-card-1-head>how-card-1-body@-0.1"
+  ],
+  "website-usa-porchlight-weekend-g12055": [
+    "home/two>two-label@-80"
+  ],
+  "website-wave-rest-breathing-g31302": [
+    "retreats/tc0-name>tc0-role@-2.2"
+  ],
+  "website-wire-coil-gym-g30090": [
+    "classes/day0-t>day0-n@-0.5",
+    "classes/day3-t>day3-n@-0.5",
+    "home/st-n>st-l@-5.2"
+  ],
+  "website-wire-wheels-club-g30577": [
+    "derby/signup-list-head>signup-list@-0.3"
+  ],
+  "website-word-garden-seoul-g32493": [
+    "join/practical-title-1>practical-body-1@-1",
+    "join/practical-title-2>practical-body-2@-1"
+  ],
+  "website-yeoul-earth-day-g32422": [
+    "home/home-title>home-subtitle@-9"
+  ],
+  "website-zigzag-night-train-g30786": [
+    "route/pk0-h>pk0-b@-3.4",
+    "route/pk3-h>pk3-b@-3.4",
+    "route/tl-time0>tl-stop0@-1.6",
+    "route/tl-time1>tl-stop1@-1.6",
+    "route/tl-time2>tl-stop2@-1.6",
+    "route/tl-time3>tl-stop3@-1.6",
+    "route/tl-time4>tl-stop4@-1.6",
+    "route/tl-time5>tl-stop5@-1.6",
+    "route/tl-time6>tl-stop6@-1.6",
+    "tickets/th-glyph>th-eyebrow@-310"
+  ]
+}

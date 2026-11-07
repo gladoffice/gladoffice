@@ -22,12 +22,12 @@ import { renderVoice } from '../../src/synth/instruments'
 import { biquad } from '../../src/synth/instruments/voice'
 import { mulberry32 } from '../../src/synth/prng'
 import { loadDataFromDisk } from '../../src/synth/data-disk'
-import { SR, VELOCITY, corpusAudio, corpusIndex, soundingSeconds } from './audio'
+import { SR, VELOCITY, corpusAudio, corpusIndex, soundingSeconds, SAMPLES } from './audio'
 
 export { soundingSeconds }
 import { melFilters, stft } from './dsp'
 
-export const SCORES = '../samples/scores'
+export const SCORES = join(SAMPLES, 'scores')
 
 const SIZE = 2048
 const HOP = 512

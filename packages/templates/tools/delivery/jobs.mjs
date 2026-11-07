@@ -18,7 +18,7 @@
  *   node tools/delivery/jobs.mjs check-tr --jobs <queue file>       size checks of applied translations
  *
  * Kinds use gpt-6-astra xhigh, template text (`tr`) gpt-6.1-sol xhigh (AGENTS.md). `tr`
- * shards live in the translation jobs folder (default ../tr-jobs,
+ * shards live in the translation jobs folder (default GLADOFFICE_TR_JOBS, or `tr-jobs/` beside the checkout,
  * where tr-helper.mjs and PROMPT-codex-bl.md are) as `<tag>-<lang>-<n>`, queued in
  * `queue-<tag>.txt`; other kinds queue in `<jobs>/queue.txt`. Traditional Chinese is never
  * translated: it is generated from Simplified Chinese (tools/zh-tw.mjs).
@@ -530,7 +530,9 @@ function prepare(kind, flags) {
 }
 
 function prepareTr(given, flags, size) {
-  const root = resolve(flags.jobs ?? '../tr-jobs')
+  const root = resolve(
+    flags.jobs ?? process.env.GLADOFFICE_TR_JOBS ?? join(here, '../../../../../tr-jobs'),
+  )
   const tag = flags.tag ?? fail('prepare tr needs --tag <name>, e.g. d012')
   const brief = readFileSync(join(root, 'PROMPT-codex-bl.md'), 'utf8')
   // --stale: jobs of the stale items only, which `apply` merges (template-semantics.md,

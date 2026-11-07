@@ -2,11 +2,11 @@
 /** Correct the old phrase-sized erhu cuts to actual single-note references (all CC0). */
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { CORPUS, readAudio, SR, writeWav, type CorpusNote } from './audio'
+import { CORPUS, SAMPLES, readAudio, SR, writeWav, type CorpusNote } from './audio'
 import { biquad, fadeIn } from '../../src/synth/instruments/voice'
 
-const free = '../samples/free/erhu'
-const archived = '../samples/erhu-analysis/original-corpus'
+const free = join(SAMPLES, 'free/erhu')
+const archived = join(SAMPLES, 'erhu-analysis/original-corpus')
 const notes: [number, string, number, number][] = [
   [62, join(free, '569841._1_Erhu_D3.hq.ogg'), 0, 4.6],
   [64, join(archived, 'mf-64.wav'), 0.96, 1.91],

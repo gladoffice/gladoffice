@@ -15,7 +15,7 @@
  * gap between the two inks: the median ink gap of the template's other pairs of the same two
  * roles, or else a gap from the type sizes. Pairs whose ink stays apart (or that are drawn
  * one over the other on purpose: a shadow, a backdrop glyph) are left as they are, and
- * recorded with their margin in reports/text-gaps-measured.json; the validator flags
+ * recorded with their margin in scripts/text-gaps-measured.json; the validator flags
  * (`text-overlaps-previous`) every pulled-up text that is not in it
  * (`textOverlapFindings(t, measured)`).
  */
@@ -190,7 +190,7 @@ export const pairKey = (t, p) => `${t.pages[p.page].id}/${p.prev.id}>${p.el.id}@
 /**
  * The validator's check (no browser): every text pulled up into the text above it (a
  * negative top margin) that tools/no-negative-text-gap.mjs has not measured apart, with that
- * margin (`measured`: the template's keys in reports/text-gaps-measured.json)
+ * margin (`measured`: the template's keys in scripts/text-gaps-measured.json)
  */
 export function textOverlapFindings(t, measured = new Set()) {
   return textPairs(t)

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// From artboard (MIT, same author as GladOffice); see NOTICE.
+// From the design editor (MIT, same author as GladOffice); see NOTICE.
 // Modified by GladOffice.
 import MiniSearch from 'minisearch'
 import { describe, expect, it, vi } from 'vitest'

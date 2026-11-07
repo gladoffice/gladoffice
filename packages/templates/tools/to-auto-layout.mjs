@@ -5,7 +5,7 @@
 // than --max-drift px, is left as it is and listed for a hand pass.
 //
 // usage: node tools/to-auto-layout.mjs [--write] [--category website|mobile-app|all]
-//        [--only slug,slug] [--max-drift 16] [--report reports/auto-layout.json]
+//        [--only slug,slug] [--max-drift 16] [--report tools/auto-layout.json]
 import { readFileSync, readdirSync, writeFileSync, mkdirSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { TEMPLATES_ROOT, withRenderPage } from './lib/browser.mjs'
@@ -19,7 +19,7 @@ const write = args.includes('--write')
 const category = flag('--category', 'all')
 const only = flag('--only', '')
 const maxDrift = Number(flag('--max-drift', '16'))
-const report = flag('--report', join(TEMPLATES_ROOT, 'reports', 'auto-layout.json'))
+const report = flag('--report', join(TEMPLATES_ROOT, 'tools', 'auto-layout.json'))
 const DIR = join(TEMPLATES_ROOT, 'templates')
 
 const wanted = (t) =>

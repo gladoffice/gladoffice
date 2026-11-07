@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// From artboard (MIT, same author as GladOffice); see NOTICE.
+// From the design editor (MIT, same author as GladOffice); see NOTICE.
 import { beforeEach, describe, expect, it } from 'vitest'
 import { editor, findElement } from './editorStore.svelte'
 import { createDocument, createShape, createText } from '../utils/factory'

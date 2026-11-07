@@ -1098,7 +1098,7 @@ file by its bytes when its extension says another kind`). The package limits are
 
 ## Authoring prompts (development time)
 
-- `.claude/skills/make-templates/` (from artboard) remains the procedure for adding
+- `.claude/skills/make-templates/` (from the owner's design editor) remains the procedure for adding
   templates with Claude Code or Codex. It writes JSON, runs the validator and builds the
   index.
 - `docs/prompts/` holds reusable prompts:

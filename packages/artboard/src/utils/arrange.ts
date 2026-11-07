@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// From artboard (same author as GladOffice); see NOTICE.
+// From the design editor (same author as GladOffice); see NOTICE.
 /**
  * Arrange: z-order, group and ungroup, align and distribute, and moving slides. Pure
  * edits of a page or document (an immer draft or a plain object), shared by the editor's

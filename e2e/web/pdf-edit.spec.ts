@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Adapted from the imported gladoffice-pdf browser suite (cb677b18).
+// Adapted from the imported PDF editor browser suite (cb677b18).
 import { expect, test } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import { extractPageText, pageTextObjectFonts } from '../../apps/pdf/src/engine/pdfium/text'

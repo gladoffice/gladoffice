@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // SPDX-License-Identifier: MIT
-// From artboard (MIT, same author as GladOffice); see NOTICE.
+// From the design editor (MIT, same author as GladOffice); see NOTICE.
 /**
  * Warn about quality issues the validator cannot see (font weights, subsets,
  * Simplified i18n.zh, Arabic tracking, deck length, duplicate names, artwork…).

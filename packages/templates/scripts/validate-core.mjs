@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// From artboard (MIT, same author as GladOffice); see NOTICE.
+// From the design editor (MIT, same author as GladOffice); see NOTICE.
 // Modified by GladOffice.
 /**
  * Shared template-validation core. Used by both the CLI (scripts/validate.mjs)
@@ -88,7 +88,7 @@ export function loadCatalog() {
 }
 
 function readTextGaps() {
-  const file = join(here, '..', 'reports', 'text-gaps-measured.json')
+  const file = join(here, 'text-gaps-measured.json')
   const record = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : {}
   return new Map(Object.entries(record).map(([id, keys]) => [id, new Set(keys)]))
 }

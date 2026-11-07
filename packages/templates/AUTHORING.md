@@ -34,7 +34,7 @@ later change to them). Never write or edit `colorScheme.map` by hand.
     written alone.
   - Only the authoring model: no notes such as "copy reviewed by …" or "(configured)".
   - Templates made before 2026-10-08 20:42 (Europe/Paris; `created` before
-    `2026-10-08T18:42:00Z`, when the Artboard templates moved into this project) end
+    `2026-10-08T18:42:00Z`, when the design editor's templates moved into this project) end
     with ` O` (old, original: made without the design rules of TASTE.md):
     `Opus 4.8 max O`. Later templates never do (owner decision, 2026-10-29). The validator
     checks both directions. Acceptance (`src/author-format.test.ts`): `accepts the old mark
@@ -729,7 +729,7 @@ node tools/auto-animate.mjs --v2 <id…>                      # these templates
 node tools/auto-animate.mjs --v2 --all                      # every template; the gates decide
 node tools/auto-animate.mjs --v2 --family relief-print      # one family, again as its effects land
 node tools/auto-animate.mjs --v2 --category website,banner  # categories
-node tools/auto-animate.mjs --v2 --all --dry-run --report reports/auto-animate-v2.md
+node tools/auto-animate.mjs --v2 --all --dry-run --report ../tmp/auto-animate/auto-animate-v2.md
 ```
 
 - It replans what v1 or an earlier v2 or v3 run wrote (v1's work is recognised by planning v1

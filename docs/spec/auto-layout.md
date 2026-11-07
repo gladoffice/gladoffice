@@ -360,7 +360,7 @@ that no negative margin pulls together, kept between half and twice a gap from t
 A tablet or phone override that carried the old margin follows (capped at 64 and 40 px, as
 the converter caps them). Only those margins change; run `tools/settle-geometry.mjs` on the
 changed templates afterwards. The pairs left as they are go, with their margins, into
-`reports/text-gaps-measured.json`; the validator warns (`text-overlaps-previous`, an error for
+`scripts/text-gaps-measured.json`; the validator warns (`text-overlaps-previous`, an error for
 a template) about every pulled-up text in a website or app template that is not in it, so a
 new or changed negative margin is measured before it ships.
 

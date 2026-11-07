@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// From artboard (same author as GladOffice); see NOTICE.
+// From the design editor (same author as GladOffice); see NOTICE.
 import type { Pen } from '../utils/ink'
 import { NOTES, RAIL, shownSize, SIDE_PANEL } from './panels/paneSize'
 /** Which editor dialogs / modes are open. Separate from the document store:

@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
-// From artboard (same author as GladOffice); see NOTICE.
+// From the design editor (same author as GladOffice); see NOTICE.
 import { editor, findElement } from '../../store/editorStore.svelte'
 import { importImageFile, pickImageFile } from '../../export/images'
 import type { CanvasElement, ImageElement } from '../../types'
 
 /** marker type on internal image drags (payload data is unreadable during dragover) */
-export const IMAGE_DRAG_MIME = 'application/x-artboard-image'
+export const IMAGE_DRAG_MIME = 'application/x-gladoffice-artboard-image'
 
 /** An image element with no picture yet — the frames templates leave for the user's photos. */
 export function isImagePlaceholder(el: CanvasElement | undefined | null): el is ImageElement {

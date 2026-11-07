@@ -21,7 +21,7 @@ describe('bookmarks', () => {
         pageIndex: 0,
         children: [{ title: 'Section 1.1', pageIndex: 1, y: 300, children: [] }],
       },
-      { title: 'Website', pageIndex: null, uri: 'https://gladoffice-pdf.com', children: [] },
+      { title: 'Website', pageIndex: null, uri: 'https://example.com', children: [] },
     ]);
     const saved = doc.save();
     doc.dispose();
@@ -30,7 +30,7 @@ describe('bookmarks', () => {
     expect(list.map((b) => b.title)).toEqual(['Chapter 1', 'Website']);
     expect(list[0]!.pageIndex).toBe(0);
     expect(list[0]!.children[0]).toMatchObject({ title: 'Section 1.1', pageIndex: 1 });
-    expect(list[1]!.uri).toBe('https://gladoffice-pdf.com');
+    expect(list[1]!.uri).toBe('https://example.com');
     writeBookmarks(re, []);
     expect(readBookmarks(re)).toEqual([]);
     re.dispose();

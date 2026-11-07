@@ -87,7 +87,7 @@ Phone status-bar clocks, battery and signal marks must paint above the header gr
 `tools/status-bars.mjs --findings <critic.json>` previews the mechanical repair;
 `--write` applies it. Only reorder siblings: put the status-bar elements last in their parent, keeping
 all element values, layout and other bytes.
-Skip every template named in `reports/auto-layout-dot-b.md` and ids ending in
+Skip every template listed in `tools/status-bars-reserved.json` and ids ending in
 `g32*` or `g33*`, which other jobs own. Recheck every changed template with the
 validator and browser critic, and visually inspect 20 rendered samples.
 The 2026-10-25 pass finds 296 phone templates with covered status-bar text, beyond
@@ -230,7 +230,7 @@ prepare styles-looks`, IMPORT.md): each shard holds stylepick's style digest
   id), the single renders, the script's evidence and `RULES.md`
   (`tools/delivery/prompts/styles-looks.md`). With `--styles-only` the looks are given as
   fixed and `merge` replaces only `styles`. `node tools/style-coverage.mjs` writes
-  `reports/style-coverage.json`: per style the templates that list it (and list it first),
+  `tools/style-coverage.json`: per style the templates that list it (and list it first),
   per stylepick category how many of its styles have templates. Tests: `renders the first,
 middle and last page and places six templates per contact sheet`, `accepts picker styles
 and looks apart, at most three styles, two looks and one layout look`
@@ -1496,9 +1496,8 @@ translation`, `a Simplified Chinese template gets a generated zh-TW translation`
 smaller than 70%`, `shipped zh-TW sizes name existing texts of a template with zh-TW, no
 smaller than 70%`, and `check` reports no overflow for the shipped translations.
 
-The 2026-10-26 library pass records the remaining export layout failures in
-`packages/templates/reports/translation-fit.md`. They remain check failures for the
-layout follow-up in `TODO.md`.
+The 2026-10-26 library pass found further export layout failures. They remain check
+failures for the layout follow-up in `TODO.md`.
 Batch 1 repairs the template JSON itself: text and panel widths follow their available
 space, rows wrap when needed, text panels grow with their content, and placement works
 in either reading direction. Copy, translation records and type sizes stay unchanged.
@@ -1506,8 +1505,8 @@ Acceptance (`src/translation-fit-overflow-1.test.ts`): `overflow batch 1 layout 
 source and English text inside their HTML exports`. The batch report records the source and every
 shipped translation at 1280, 768 and 390 px.
 
-The overflow batch 2 layout pass repairs the 36 websites listed in
-`packages/templates/reports/translation-fit-overflow-2.md` in template JSON only.
+The overflow batch 2 layout pass repairs 36 websites (the ids are in
+`src/overflow-2.test.ts`) in template JSON only.
 Content, translation records and type sizes stay unchanged; wrapping, flexible
 widths and content-sized groups keep the source and every shipped translation
 readable at 1280, 768 and 390 px. Acceptance:

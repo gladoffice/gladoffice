@@ -19,10 +19,10 @@ import { libraryFile, pieceEntry, sortStyles, type PieceMeta } from './import-co
 import { composerNames } from '../src/composers'
 import { readRegistry } from './composers'
 import { readIndex, writeIndex } from './library-files'
-import { PACKAGE } from './names'
+import { PACKAGE, SOURCES } from './names'
 import { partNames } from './part-names'
 
-export const CLASSICAL_SOURCE = '../music-library/classical'
+export const CLASSICAL_SOURCE = join(SOURCES, 'classical')
 
 /** `classical/<id>.json`: the library meta and where the finished score is */
 export interface ClassicalMeta extends PieceMeta {

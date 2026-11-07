@@ -22,8 +22,8 @@ update. Nothing has been pushed or deployed.
 | Phase | Scope                                                               | State                                                                          |
 | ----- | ------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
 | 0–2   | Electron and cloud removal; Svelte shell; Code & Text               | Done                                                                           |
-| 3     | gladoffice-pdf as the PDF editor                                        | Done; all 28 parity items accepted in the browser on the production build      |
-| 4–5   | Design and Website & App (artboard)                             | Done, including File menu, exports through the shell and the AI surface        |
+| 3     | The owner's PDF editor                                              | Done; all 28 parity items accepted in the browser on the production build      |
+| 4–5   | Design and Website & App (design editor)                            | Done, including File menu, exports through the shell and the AI surface        |
 | 6     | Docs: framework-free core (`packages/docs-core`) and Svelte UI      | Done; three-engine and 21-language milestone passed                            |
 | 7     | Sheets: Svelte chrome around the React/Univer controller            | Done; React stays for the controller and grid overlays                         |
 | 8     | New Slides on the artboard canvas, replacing GenOffice Slides       | Done; 137 of 139 parity rows, 2 dropped; compatibility mode deleted 2026-10-11 |
@@ -50,10 +50,9 @@ Context that `TODO.md` no longer spells out (its old detailed ledger is in the t
   site with `GLADOFFICE_CONVERT_DIR` pointing at the converter package
   (`../convert-release-2026-10-15/convert` until it is
   a release asset). Details: `docs/spec/architecture.md` → Build and hosting.
-- **First push.** The runbook (mirror backup, `feat/assets-packs`, history rewrite,
-  release `assets-20261018`, re-clone) is in
-  `../scratch-assets/RUNBOOK.md`; the dry run took
-  `main` from about 11 GB to 187 MiB.
+- **First push.** The plan, the owner decisions and the full drop list are in the
+  `TODO.md` item "First push"; the runbook and the filters of the 2026-11-07 rehearsal
+  are in `../tmp/push-rehearsal/REPORT.md` (expected result: about 600 MiB).
 - **Templates.** Dot, the outside producer, has about 1,120 templates left; the launch
   does not wait for them. Codex template bursts wait for the Codex quota. Handoff and
   import material lives outside the repository in `../dot-handoff-*`, `../dot-import`,

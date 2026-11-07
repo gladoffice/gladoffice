@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Derived from artboard (same author): dictionaries per language, loaded on demand.
+// Derived from the design editor (same author): dictionaries per language, loaded on demand.
 import {
   format,
   isLang,

@@ -40,10 +40,10 @@ test('raises the phone status bar above its header without changing content or l
 
 test('keeps unrelated status badges and reserved templates untouched', () => {
   assert.equal(repairStatusBars(fixture, [{ ...issue, box: [24, 200, 32, 12] }]), fixture)
-  assert.ok(reservedTemplate('mobile-app-fixture-g32001', ''))
-  assert.ok(reservedTemplate('mobile-app-fixture-g3312', ''))
-  assert.ok(reservedTemplate('website-fixture-g1234', '| `website-fixture-g1234` |'))
-  assert.equal(reservedTemplate('mobile-app-fixture-g1234', ''), false)
+  assert.ok(reservedTemplate('mobile-app-fixture-g32001', []))
+  assert.ok(reservedTemplate('mobile-app-fixture-g3312', []))
+  assert.ok(reservedTemplate('website-fixture-g1234', ['website-fixture-g1234']))
+  assert.equal(reservedTemplate('mobile-app-fixture-g1234', []), false)
 })
 
 test('dry run leaves the template on disk unchanged and write fixes the rendered order', () => {

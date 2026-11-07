@@ -1978,13 +1978,13 @@ node tools/auto-animate.mjs --v2 <id…>                      # these templates
 node tools/auto-animate.mjs --v2 --all                      # every template (the gates decide)
 node tools/auto-animate.mjs --v2 --family relief-print      # one family, as its effects land
 node tools/auto-animate.mjs --v2 --category website,banner  # categories
-node tools/auto-animate.mjs --v2 --all --dry-run --report reports/auto-animate-v2.md
+node tools/auto-animate.mjs --v2 --all --dry-run --report ../tmp/auto-animate/auto-animate-v2.md
 ```
 
 It edits `animation`, `animations`, `depth`, page `transition`, `advanceAfter` and
 `camera`, and the top-level `motion`, in the file's own formatting, validates each
 template it changes and leaves invalid ones as they were. `--exclude <list.json>` leaves
-templates out. The report (`packages/templates/reports/auto-animate-v2.md`) lists per
+templates out. The report (`--report <file>`, kept outside the repository) lists per
 category and family the templates animated, the parallax share, the effects written now
 and chosen later, and the fallbacks in use.
 

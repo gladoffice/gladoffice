@@ -36,9 +36,9 @@ import {
 } from './import-core'
 import { addClassical } from './classical'
 import { readIndex, writeIndex } from './library-files'
-import { PACKAGE } from './names'
+import { PACKAGE, SOURCES } from './names'
 
-const DEFAULT_SOURCE = '../music-library'
+const DEFAULT_SOURCE = SOURCES
 const STYLE_FILES = ['styles.json', 'styles-2.json', 'styles-3.json', 'styles-4.json']
 
 const readJson = <T>(path: string): T | undefined =>

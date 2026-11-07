@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Adapted from the imported gladoffice-pdf browser suite (cb677b18).
+// Adapted from the imported PDF editor browser suite (cb677b18).
 import { expect, test, type Page } from '@playwright/test'
 import { closeActive, editor, fallbackFileApis } from './helpers'
 import { openPdf, subsetPdf } from './pdf-helpers'

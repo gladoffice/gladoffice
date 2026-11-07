@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// From artboard (same author as GladOffice); see NOTICE.
+// From the design editor (same author as GladOffice); see NOTICE.
 // Modified by GladOffice.
 import type { ArtboardDocument, CanvasElement } from '../../types'
 import { fromBase64 } from '@gladoffice/platform/base64'

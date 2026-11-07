@@ -71,16 +71,16 @@ it('PDF edit-mode shortcuts undo manual text then AI edits without leaving edit 
   expect(await surface.undoRun({ runId: 'run' })).toEqual({ ok: true, value: 'not-latest' });
   fireEvent.keyDown(window, { key: 'z', ctrlKey: true });
   flushSync();
-  await waitFor(() => expect(text()).toContain('Hello AI EDIT PDF'));
+  await waitFor(() => expect(text()).toContain('Hello AI EDIT Doc'));
   fireEvent.keyDown(window, { key: 'z', ctrlKey: true });
   flushSync();
-  await waitFor(() => expect(text()).toContain('Hello GladOffice PDF'));
+  await waitFor(() => expect(text()).toContain('Hello One True Doc'));
   await attachToCurrentDocument();
   flushSync();
   expect(viewStore.getState().tool).toBe('edit');
   fireEvent.keyDown(window, { key: 'z', ctrlKey: true, shiftKey: true });
   flushSync();
-  await waitFor(() => expect(text()).toContain('Hello AI EDIT PDF'));
+  await waitFor(() => expect(text()).toContain('Hello AI EDIT Doc'));
   expect(viewStore.getState().tool).toBe('edit');
 });
 
@@ -90,14 +90,14 @@ it('PDF edit ribbon undoes and redoes AI text changes', async () => {
   expect(view.getByTestId('edit-undo')).toBeEnabled();
   fireEvent.click(view.getByTestId('edit-undo'));
   flushSync();
-  await waitFor(() => expect(text()).toContain('Hello GladOffice PDF'));
+  await waitFor(() => expect(text()).toContain('Hello One True Doc'));
   await attachToCurrentDocument();
   flushSync();
   expect(view.getByTestId('edit-undo')).toBeDisabled();
   expect(view.getByTestId('edit-redo')).toBeEnabled();
   fireEvent.click(view.getByTestId('edit-redo'));
   flushSync();
-  await waitFor(() => expect(text()).toContain('Hello AI EDIT PDF'));
+  await waitFor(() => expect(text()).toContain('Hello AI EDIT Doc'));
   await attachToCurrentDocument();
   flushSync();
   expect(view.getByTestId('edit-undo')).toBeEnabled();

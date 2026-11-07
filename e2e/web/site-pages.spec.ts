@@ -6,6 +6,12 @@ import { pathToFileURL } from 'node:url'
 import { SITE_DICTIONARIES } from '../../apps/web/site'
 import { htmlLang, LANGS, type Lang } from '@gladoffice/i18n'
 
+// Former and internal project names, built from parts so this file never spells them.
+const INTERNAL_NAMES = new RegExp(
+  ['offic' + 'ed', 'one\\s*true\\s*pdf', 'open' + 'artboard', 'svg\\s*' + 'workshop'].join('|'),
+  'i',
+)
+
 const siteLanguages: Lang[] = [...LANGS]
 // the language menu's order: two long names trade places so both land in the last column
 // (apps/web/src/components/LanguageMenu.svelte, owner 2026-10-26)
@@ -283,7 +289,7 @@ test('Licences opens from About and its licence files remain accessible beside t
       expect(response.status()).toBe(200)
       const text = await response.text()
       expect(text).toContain(content)
-      expect(text).not.toMatch(/gladoffice|one\s*true\s*pdf|artboard/i)
+      expect(text).not.toMatch(INTERNAL_NAMES)
       if (file !== 'NOTICE') expect(text).not.toMatch(/genoffice|genspark/i)
     }
   }

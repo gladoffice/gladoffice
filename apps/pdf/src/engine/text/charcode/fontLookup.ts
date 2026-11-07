@@ -5,7 +5,7 @@
  * Font lookup helpers shared by the emit path: style classification from
  * /BaseFont names, "does this font have a real program" checks and borrowing
  * a glyph's font from elsewhere on the page. (Stirling kept these next to its
- * backend resolver; the backend itself is not part of GladOffice PDF.)
+ * backend resolver; the backend itself is not part of the PDF editor.)
  */
 import type { ResolverContext } from '@/engine/text/charcode/CharcodeStrategy';
 

@@ -38,7 +38,7 @@ import { didYouMean } from '../suggest'
 
 export type { ArtboardDocument }
 export { applyDesignOps, describeDesign, newErrors }
-export type {    ElementSummary, PageSummary }
+export type { ElementSummary, PageSummary }
 
 // ── files ──────────────────────────────────────────────────────────────
 

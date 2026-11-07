@@ -86,7 +86,7 @@ failure fix the cause and run the same command again. `--redo <step>` runs one s
 `--from <step>` that step and every later one, `--until <step>` stops after it.
 `--rollback` removes every file the import created, restores every file it changed from
 the work folder's backups (the manifest and remakes maps, relaid templates, the translation
-files the size check changed, `partly-restylable.json`, `reports/relayout-imported.json`)
+files the size check changed, `partly-restylable.json`, `tools/relayout-imported.json`)
 and rebuilds the index. Steps that change nothing never fail a rerun.
 
 | step         | what it does and checks                                                                                                                                                                                                                                                                                                        |           20 templates |                    1,400 (estimate) | on failure                                           |
@@ -101,10 +101,10 @@ and rebuilds the index. Steps that change nothing never fail a rerun.
 | ids          | element ids unique within each page: later repeats become `<id>-2`, `<id>-3` … (as in 80277b39b); only ids change                                                                                                                                                                                                              |                  0.1 s |                                 2 s | —                                                    |
 | palette      | colours of fills, strokes and text missing from `palette` appended (AUTHORING.md, Restylable templates rule 4), however many; `tools/complete-palettes.mjs` runs it on any template                                                                                                                                            |                  0.2 s |                                 3 s | —                                                    |
 | nav          | websites whose topbar links lack nav states (the rule of ce91435e1a, after Dot's base) get them through `tools/nav-states.mjs` (`applyNavStates`): drawn active markers removed, one style per family; a site the rule already accepts is left alone                                                                           |                        |                                 2 s | —                                                    |
-| validate     | the validator on the new templates; a page without roles or without `colorScheme` is allowed here                                                                                                                                                                                                                                                       |                  0.6 s |                                10 s | fix the template (it is new and untracked), rerun    |
+| validate     | the validator on the new templates; a page without roles or without `colorScheme` is allowed here                                                                                                                                                                                                                              |                  0.6 s |                                10 s | fix the template (it is new and untracked), rerun    |
 | roles        | `infer-roles --write`; Dot's roles are kept                                                                                                                                                                                                                                                                                    |                  0.5 s |                                15 s | —                                                    |
 | deco         | `infer-deco --write`; Dot's kinds kept, sure kinds written, unsure ones to `deco-unsure.jsonl`                                                                                                                                                                                                                                 |                  0.6 s |                                20 s | —                                                    |
-| schemes      | `bun tools/store-schemes.ts` on the new and relaid templates: both colour schemes and the colour map in `colorScheme` (template-semantics.md, Light and dark); after `deco`, whose kinds decide the map                                                                                                                        | 0.1 s per template     | 5 min                               | fix, `--redo schemes`                                |
+| schemes      | `bun tools/store-schemes.ts` on the new and relaid templates: both colour schemes and the colour map in `colorScheme` (template-semantics.md, Light and dark); after `deco`, whose kinds decide the map                                                                                                                        |     0.1 s per template |                               5 min | fix, `--redo schemes`                                |
 | revalidate   | the validator again, now strict                                                                                                                                                                                                                                                                                                |                  0.5 s |                                10 s | fix, `--redo revalidate`                             |
 | lang         | language detection; `und` listed (`ids-und.txt`) for the tags job                                                                                                                                                                                                                                                              |                  0.1 s |                                 5 s | —                                                    |
 | translations | Dot's translations (package B): `fonts` completed as `translations.mjs apply` sets them and `source` hashes recorded where Dot brings none (`deliveredTranslation`); a file we do not ship (no `texts`, such as Dot's name-and-tags files, or in the template's own language) is removed and listed in `held-translations.tsv` |                        |                                 2 s | —                                                    |
@@ -145,7 +145,7 @@ templates only.
 ### Relaid templates (package A)
 
 Package A relays out monotonous pages of 913 existing templates (3,096 pages). Dot's list is
-tracked at `reports/relayout-list.json` (the `relayout-list.json` of the tasks zip, base
+tracked at `tools/relayout-list.json` (the `relayout-list.json` of the tasks zip, base
 f415828b26: `template`, `pages` = the page ids Dot may change). Dot changes only the
 layout of those pages, plus `looks` and `palette`; texts, element ids, speaker notes,
 pictures (or their cut-outs), page ids and order, translations and every other field stay.
@@ -162,7 +162,7 @@ pictures (or their cut-outs), page ids and order, translations and every other f
 - **relayout** writes the last version of each relaid template of the run:
   - **overwritten** when ours (the file before this import) is the base (`baseSha256`), a
     version an earlier delivery of the run sent, or the version recorded in
-    `reports/relayout-imported.json` (Dot's, or ours right after that import), so a later
+    `tools/relayout-imported.json` (Dot's, or ours right after that import), so a later
     A delivery may redo a template;
   - else **merged** three ways per page (base: the template at `baseCommit`; theirs: Dot's;
     ours): Dot's pages of `pagesChanged`, and Dot's `looks` and `palette`, are taken where
@@ -175,7 +175,7 @@ pictures (or their cut-outs), page ids and order, translations and every other f
   - else a **conflict** (ours changed a page or field Dot changed too, or the page is gone):
     listed in `REPORT.md`, not written. Merge it by hand from the unpacked delivery.
 - The report step records each relaid template in the tracked
-  `reports/relayout-imported.json` (`delivery`, Dot's `sha256`, `imported`: ours after the
+  `tools/relayout-imported.json` (`delivery`, Dot's `sha256`, `imported`: ours after the
   import's steps). Commit it with the templates.
 - **sizes**: the relaid templates keep their translations, which must still fit the new
   layout. Overflowing texts are stepped down (`--fix-sizes`, at least 70 %); what still
@@ -227,7 +227,7 @@ translations, fr and zh catalogue entries without `EN: `), so `translations/pend
 ### Package N
 
 Series N (`N01` … `N30`, package of 2026-11-02) has the same format as series E and G: 438 new design templates
-(no websites, apps or presentations), one per row of the use-case plan (`reports/dot-n-rows.json` maps each suffix
+(no websites, apps or presentations), one per row of the use-case plan (the plan maps each suffix
 `n001` … `n438` to its row). Later deliveries correct earlier ones (same file names). English only: the zh and fr
 catalogue entries are `EN: ` placeholders, so run `node scripts/pending-meta.mjs add <new ids>` between `copy` and
 `validate`; the translation job replaces them later. No animation (added later with `tools/auto-animate.mjs`), no
@@ -237,7 +237,7 @@ for this package: render, fonts, measure, roles/deco overlays and critique run h
 ### Package O
 
 Series O (package of 2026-11-04) is 223 gap templates (design categories, no websites, apps or presentations), one per row of
-`reports/dot-o-rows.json` (suffix `o001` … `o223`, the package's `production-list.json`). Dot sent it as one consolidated zip
+the package's `production-list.json` (suffix `o001` … `o223`). Dot sent it as one consolidated zip
 (`gladoffice-templates-series-O-consolidated-O01-O20.zip`: O01 to O20 replayed, `summary.json` has `"delivery": "O01-O20-consolidated"`,
 `"packageType": "consolidated"`, a final report (a Chinese-named `.md` file in `notes/`) with the three report sections, and `notes/checks.json`).
 Stage a copy of the zip under the name `gladoffice-templates-delta-O01-consolidated.zip` (the bytes are not changed) in a folder of its own and import it
@@ -303,10 +303,10 @@ docs/spec/template-semantics.md, Visual styles).
 
 A picture site holds at most 20,000 files (docs/spec/architecture.md, Pictures site);
 `img0` is full since package B. Before committing, move the batch's new pictures to the
-open site, `img1`, and keep the mapping beside the import's report:
+open site, `img1`, and keep the mapping beside the import's report (outside the repository):
 
 ```bash
-node tools/images/move-to-site.mjs --site 1 --map reports/<import>-picture-renames.json --write @<new pictures>
+node tools/images/move-to-site.mjs --site 1 --map ../tmp/<import>/picture-renames.json --write @<new pictures>
 node scripts/build-index.mjs
 ```
 
@@ -316,7 +316,7 @@ The test `every picture site holds at most 20,000 files` fails while a site is o
 
 ```bash
 git add packages/templates/templates packages/templates/assets packages/templates/remakes \
-  packages/templates/translations packages/templates/reports/relayout-imported.json
+  packages/templates/translations packages/templates/tools/relayout-imported.json
 git commit   # feat(templates): add Dot's deliveries NNN to MMM, N new templates (A: N relaid templates)
 git add packages/templates/src && git commit   # the rebuilt catalogue, as in f17723d08
 ```
@@ -352,7 +352,7 @@ From `packages/templates`, with `W` the work folder and `J=$W/jobs`:
 The styles-looks job also reclassifies the whole library (docs/spec/template-semantics.md,
 Styles and looks): `prepare styles-looks --all --styles-only --ids <all ids> --jobs <dir>
 --parallel 10` keeps every template's looks and `merge` replaces only `styles`; then
-`node tools/style-coverage.mjs` refreshes `reports/style-coverage.json`.
+`node tools/style-coverage.mjs` refreshes `tools/style-coverage.json`.
 
 Launch every prepared kind the same way. Several kinds can run at once; they write
 disjoint fields:

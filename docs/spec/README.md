@@ -47,16 +47,16 @@ runs unchanged inside the new shell as an isolated island, so no feature regress
 1. Prune this repository in place and keep its history and the `upstream` remote.
    Engine packages stay as close to GenOffice as possible, so upstream engine fixes can
    be cherry-picked.
-2. gladoffice-pdf and artboard are imported with their history. GladOffice becomes their
-   only source. svg-editor is not merged in the Alpha release. No code is taken from bento.
-3. **PDF** is gladoffice-pdf. GenOffice PDF strengths (for example the browser PDF-to-DOCX
+2. The owner's PDF editor and design editor are imported with their history. GladOffice
+   becomes their only source. The owner's vector editor is not merged in the Alpha release. No code is taken from bento.
+3. **PDF** is the owner's PDF editor. GenOffice PDF strengths (for example the browser PDF-to-DOCX
    converter) are added to it.
-4. **Slides** is a new Svelte editor built on the artboard canvas, with rich text,
-   PPTX import and export through `pptx-engine`, and artboard's presentation
+4. **Slides** is a new Svelte editor built on the design editor's canvas, with rich text,
+   PPTX import and export through `pptx-engine`, and the design editor's presentation
    templates. It replaced the GenOffice Slides editor, which stayed as a _compatibility
    mode_ for complex PPTX files until the new editor reached parity and was deleted on
    2026-10-11.
-5. **Design** (Canva-like) and **Website & App design** are artboard. Website & App design
+5. **Design** (Canva-like) and **Website & App design** are the owner's design editor. Website & App design
    exports pixel-accurate HTML, and with a configured AI key it can also produce
    semantic, responsive code. The GenOffice HTML editor is dropped.
 6. **Code & Text** is CodeMirror 6, with a split preview (which can be turned off) for
@@ -68,8 +68,8 @@ runs unchanged inside the new shell as an isolated island, so no feature regress
 8. Templates have AI hooks: generation in the app with the user's key, plus prompts and
    skills so Claude Code or Codex can author templates during development.
 9. Theme: two states. The first visit follows the system.
-10. Language: the UI is in all 21 languages, including the gladoffice-pdf and artboard
-    UI. Template text stays in English, French and Chinese. The language menu opens on
+10. Language: the UI is in all 21 languages, including the imported PDF and design
+    editors' UI. Template text stays in English, French and Chinese. The language menu opens on
     hover or tap. Switching is live, without a reload.
 11. Fonts and OCR data are self-hosted. There are no third-party requests.
 12. Packaging: web and PWA first. Tauri desktop builds: Windows `nsis`, macOS `dmg` and
@@ -187,7 +187,7 @@ One line each; the details are in the spec named, and the open questions are in
   for any purpose, including commercial use, without attribution or licence notices; pictures CC0; icons MIT (Phosphor);
   fonts OFL or Apache; music pieces (original and classical) CC0. A Licences & credits page
   (`/licenses`) states this and names GenOffice (by Genspark) as attribution. The former
-  brand and the internal names GladOffice PDF and Artboard never appear in public
+  brand and the internal project names never appear in public
   notices or UI: their unreleased code is GladOffice code (Apache-2.0).
 - 2026-10-26: Jev (TypeSafe's decision model) is removed completely, from the app, the
   desktop app, the CLI and MCP and the development tools; decisions are answered by the
@@ -232,7 +232,7 @@ One line each; the details are in the spec named, and the open questions are in
   that). Vite, Vitest and Playwright still run on Node. The imported pnpm projects are
   converted; `workspace:*` becomes `*`.
 - **Toolchain.** Stay on Vite 7 with `@sveltejs/vite-plugin-svelte` 6 and TypeScript 5.9.
-  artboard used Vite 8 and TypeScript 6; it is moved down. A Vite 8 upgrade is a
+  The imported design editor used Vite 8 and TypeScript 6; it is moved down. A Vite 8 upgrade is a
   separate later step.
 - **Editor isolation.**
   - Docs, Sheets, PDF, Design and Slides run in same-origin editor frames. This keeps their global CSS and `window.*` bridges
@@ -242,8 +242,8 @@ One line each; the details are in the spec named, and the open questions are in
     still have frame-scoped state. Its Svelte controller receives an injected host;
     moving that editor into the shell requires scoping those remaining shared states.
 - **Directory names.** `apps/web` is the shell. `apps/docs`, `apps/sheets`
-  and `apps/pdf` are the editors, and `apps/pdf` is gladoffice-pdf. `apps/code` is the new
-  CodeMirror editor. artboard's editor becomes `packages/artboard` and its templates
+  and `apps/pdf` are the editors, and `apps/pdf` is the imported PDF editor. `apps/code` is the new
+  CodeMirror editor. The imported design editor becomes `packages/artboard` and its templates
   `packages/templates`.
 - **Home categories, in order:** Document, Spreadsheet, Presentation, PDF, Design,
   Website & App, Code & Text.
@@ -256,19 +256,19 @@ One line each; the details are in the spec named, and the open questions are in
 
 The phase ledger with status and next command is in [`/TODO.md`](../../TODO.md).
 
-| Phase | Deliverable                                                                                           |
-| ----- | ----------------------------------------------------------------------------------------------------- |
-| 0     | Specs, `AGENTS.md`, removal of the Electron, Genspark cloud and dead code; build and E2E still green  |
-| 1     | Svelte 5 shell; Docs, Sheets, Slides and the old PDF mounted unchanged; existing E2E ported and green |
-| 2     | Code & Text (CodeMirror 6) replaces the Markdown and HTML editors                                     |
-| 3     | gladoffice-pdf replaces the PDF editor; it gains GenOffice's browser conversions; 21 languages            |
-| 4     | Design (artboard) in the shell; template gallery on Home; self-hosted fonts; AI template hooks    |
-| 5     | Website & App design category with HTML export                                                        |
-| 6     | Docs UI rewritten in Svelte (Tiptap and docx-engine unchanged)                                        |
-| 7     | Sheets chrome in Svelte around Univer                                                                 |
-| 8     | New Slides on the artboard canvas with rich text and PPTX import and export                           |
-| 9     | In-app agent panels; CLI and MCP without cloud or Electron                                            |
-| 10    | Tauri desktop packaging (`nsis`, `dmg`, `deb`); CI on Linux, macOS and Windows                        |
+| Phase | Deliverable                                                                                                     |
+| ----- | --------------------------------------------------------------------------------------------------------------- |
+| 0     | Specs, `AGENTS.md`, removal of the Electron, Genspark cloud and dead code; build and E2E still green            |
+| 1     | Svelte 5 shell; Docs, Sheets, Slides and the old PDF mounted unchanged; existing E2E ported and green           |
+| 2     | Code & Text (CodeMirror 6) replaces the Markdown and HTML editors                                               |
+| 3     | The owner's PDF editor replaces GenOffice's; it gains GenOffice's browser conversions; 21 languages             |
+| 4     | Design (the owner's design editor) in the shell; template gallery on Home; self-hosted fonts; AI template hooks |
+| 5     | Website & App design category with HTML export                                                                  |
+| 6     | Docs UI rewritten in Svelte (Tiptap and docx-engine unchanged)                                                  |
+| 7     | Sheets chrome in Svelte around Univer                                                                           |
+| 8     | New Slides on the artboard canvas with rich text and PPTX import and export                                     |
+| 9     | In-app agent panels; CLI and MCP without cloud or Electron                                                      |
+| 10    | Tauri desktop packaging (`nsis`, `dmg`, `deb`); CI on Linux, macOS and Windows                                  |
 
 ## PDF agent
 

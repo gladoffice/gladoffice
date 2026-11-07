@@ -9,13 +9,13 @@
 | `apps/web`                 | Svelte 5 shell, static build, service worker, PWA manifest                                                                                                                         | Apache-2.0              |
 | `apps/docs`                | Word editor UI. React island now, Svelte UI in phase 6b. Its core is `packages/docs-core`                                                                                          | Apache-2.0 + MIT |
 | `apps/sheets`              | Spreadsheet editor. Univer (React) + `xlsx-gateway`/`xlsx-wasm`; Svelte chrome in phase 7                                                                                          | Apache-2.0 + MIT |
-| `apps/pdf`                 | gladoffice-pdf, Svelte 5 UI in an editor frame                                                                                                                                         | Apache-2.0              |
+| `apps/pdf`                 | The owner's PDF editor, Svelte 5 UI in an editor frame                                                                                                                             | Apache-2.0              |
 | `apps/music`               | Music editor (Svelte 5): VexFlow notation, Worker synthesis, agent surface ([music.md](music.md))                                                                                  | Apache-2.0              |
 | `packages/music-core`      | DOM-free score model, `.gladmusic` format, op catalog, arranger, synthesizer, WAV ([music.md](music.md))                                                                           | Apache-2.0              |
 | `apps/code`                | Code & Text editor, CodeMirror 6                                                                                                                                                   | Apache-2.0              |
 | `packages/docs-core`       | Framework-free Docs core: Tiptap schema and extensions, DOCX glue, pagination, the DOCX op catalog, docs strings                                                                   | Apache-2.0 + MIT |
-| `packages/artboard`        | artboard editor (Svelte 5): Design, Website & App and Slides canvas                                                                                                            | Apache-2.0              |
-| `packages/templates`       | artboard template library, validator, search index                                                                                                                             | MIT              |
+| `packages/artboard`        | The owner's design editor (Svelte 5): Design, Website & App and Slides canvas                                                                                                      | Apache-2.0              |
+| `packages/templates`       | The design editor's template library, validator, search index                                                                                                                      | MIT              |
 | `packages/platform`        | Files, recent list, recovery, settings, dialogs; the only browser boundary                                                                                                         | Apache-2.0              |
 | `packages/ui`              | Tokens, shared Svelte components, the File menu used by the React islands                                                                                                          | Apache-2.0 + MIT |
 | `packages/i18n`            | Language list, formatting, shortcut notation                                                                                                                                       | Apache-2.0       |
@@ -28,8 +28,8 @@
 | `packages/bridge-protocol` | Browser bridge protocol v1 shared by the page, the extension and the CLI: messages, framing, chunking, endpoint discovery ([browser-bridge.md](browser-bridge.md))                 | Apache-2.0              |
 | `packages/markdown-docx`   | Markdown ↔ HTML ↔ Word through a headless Tiptap editor; used by the CLI and Code & Text                                                                                           | Apache-2.0       |
 | Engines                    | `docx-engine`, `pptx-engine`, `pptx-render`, `pptx-ops`, `xlsx-gateway`, `xlsx-wasm`, `pdf2docx`, `html2docx`, `file-parse`, `font-metrics`, `zip-gate`. Upstream code, kept as is | Apache-2.0       |
-| `apps/styles-site`         | The style site gladoffice.com/styles: Astro, static, a page per style in 21 languages ([styles-site.md](styles-site.md))                                                            | Apache-2.0              |
-| `workers/styles-router`    | Cloudflare Worker proxying only second-group style language paths to the second Pages project                                                                                  | Apache-2.0              |
+| `apps/styles-site`         | The style site gladoffice.com/styles: Astro, static, a page per style in 21 languages ([styles-site.md](styles-site.md))                                                           | Apache-2.0              |
+| `workers/styles-router`    | Cloudflare Worker proxying only second-group style language paths to the second Pages project                                                                                      | Apache-2.0              |
 | `apps/desktop`             | Tauri 2 shell around the static build (phase 10)                                                                                                                                   | Apache-2.0              |
 
 Removed:
@@ -38,7 +38,7 @@ Removed:
 - Every `src/main` and `src/preload`.
 - The GenOffice Markdown, HTML and PDF editors.
 - `ai-search`, Genspark cloud commands, and the Flatpak, Nix and Docker packaging.
-- The gladoffice-pdf and artboard Tauri shells, CI and npm installer.
+- The imported PDF and design editors' Tauri shells, CI and npm installer.
 
 ## Editor contract
 
@@ -891,21 +891,18 @@ templates in the template cache and serves them offline`). The files under
     1,819 new pictures (B01–B06) moved to `img1` as `img1-<old name>`:
     `packages/templates/tools/images/move-to-site.mjs --site 1` renames the files, the
     manifest keys, the library records and every template's `asset:` reference, changing
-    nothing else, and writes the mapping, old name → new
-    (`packages/templates/reports/dot-b-picture-renames.json`). `img0` keeps 15,727
+    nothing else, and writes the mapping, old name → new (`--map <file>`; the import
+    mappings are kept outside the repository). `img0` keeps 15,727
     pictures and 2,594 thumbnails (18,322 files with `_headers`); `img1` has 1,820. Later
     pictures go to `img1` the same way: the picture tools and the delivery import still
     write plain names, so a new batch is moved with the script before it is committed
     (`IMPORT.md`). The deploy build sets
     `GLADOFFICE_IMAGES_URL=https://img0.gladoffice.com/,https://img1.gladoffice.com/` and
     deploys `dist-img/` to `img0` and `dist-img1/` to `img1`. The 1,030 pictures of the
-    package-C templates (Codex, 2026-10-26) moved to `img1` the same way
-    (`reports/codex-c-picture-renames.json`): `img0` then has 17,098 pictures and 2,594
+    package-C templates (Codex, 2026-10-26) moved to `img1` the same way: `img0` then has 17,098 pictures and 2,594
     thumbnails (19,693 files with `_headers`), `img1` 3,188 pictures. The
-    967 pictures of the next 197 package-C templates (2026-10-28) went to `img1` too (same
-    mapping file), and the 16 pictures of the last 3 templates of that run after them. The
-    1,676 pictures of the first 349 codex-d templates (2026-10-29) moved the same way
-    (`reports/codex-d-picture-renames.json`), and the 113 pictures of the 20 Sonnet-sprint
+    967 pictures of the next 197 package-C templates (2026-10-28) went to `img1` too, and the 16 pictures of the last 3 templates of that run after them. The
+    1,676 pictures of the first 349 codex-d templates (2026-10-29) moved the same way, and the 113 pictures of the 20 Sonnet-sprint
     templates (2026-10-30) after them. The 995 pictures of the next 135 codex-d templates and
     the showcase replacements (2026-10-31) followed (the 4 of the old g33501 page were
     deleted), then the 111 of 22 more codex-d templates and the 9 of g33848 (2026-10-31)

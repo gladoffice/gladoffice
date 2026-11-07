@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Adapted from the imported gladoffice-pdf browser suite (cb677b18).
+// Adapted from the imported PDF editor browser suite (cb677b18).
 import { resolve } from 'node:path'
 import { repoRoot } from './helpers'
 import { readFileSync } from 'node:fs'

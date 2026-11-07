@@ -43,7 +43,7 @@ export async function makeFixture(kind: FixtureKind): Promise<Uint8Array> {
   if (kind === 'text') {
     const font = m.FPDFText_LoadStandardFont(doc, 'Helvetica');
     const text = m.FPDFPageObj_CreateTextObj(doc, font, 24);
-    withUtf16(m, 'Hello GladOffice PDF', (ptr) => m.FPDFText_SetText(text, ptr));
+    withUtf16(m, 'Hello One True Doc', (ptr) => m.FPDFText_SetText(text, ptr));
     m.FPDFPageObj_Transform(text, 1, 0, 0, 1, 72, 700);
     m.FPDFPage_InsertObject(page, text);
     m.FPDFPage_GenerateContent(page);

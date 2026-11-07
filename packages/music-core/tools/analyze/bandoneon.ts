@@ -7,7 +7,16 @@
  */
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { CORPUS, SR, VELOCITY, corpusIndex, readAudio, writeWav, type CorpusNote } from './audio'
+import {
+  CORPUS,
+  SAMPLES,
+  SR,
+  VELOCITY,
+  corpusIndex,
+  readAudio,
+  writeWav,
+  type CorpusNote,
+} from './audio'
 import { analyse } from './analyze'
 import { biquad, mtof } from '../../src/synth/instruments/voice'
 import { encodeModel, type SpectralNote } from '../../src/synth/spectral/format'
@@ -17,7 +26,7 @@ import { mulberry32 } from '../../src/synth/prng'
 import { spectralAudio } from './spectral-audio'
 import { distance, soundingSeconds } from './score'
 
-const folder = '../samples/free/bandoneon'
+const folder = join(SAMPLES, 'free/bandoneon')
 const file = 'archive-aporee-52765-60284-Cuarentena.mp3'
 const url = 'https://archive.org/details/aporee_52765_60284'
 // Stable dominant harmonic series, inspected in 8192-point / 10 ms-hop spectra.

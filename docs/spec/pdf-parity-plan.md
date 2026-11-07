@@ -9,7 +9,7 @@ It does not change the one-time audit, close ledger items, or drop features.
 No tests, builds, servers, or browsers were run for this plan. Test references
 below identify existing assertions, not newly verified results.
 
-Sources are the current gladoffice-pdf implementation in `apps/pdf`, the original
+Sources are the current implementation in `apps/pdf` (the owner's PDF editor), the original
 import at `cb677b18`, and the GenOffice implementation at `legacy-web-v0`.
 Legacy paths in this document are relative to `apps/pdf/src/renderer`, unless
 prefixed with `main/`; legacy tests are under `apps/pdf/tests` at that tag.
@@ -31,7 +31,7 @@ The separate 18 behavior-test entries in the ledger must not be counted as these
 | ID      | Current evidence and missing behavior                                                                                                                                                                                                                                                                        | Legacy or imported reference; implementation batch                                                                                                                                                                                   |
 | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | PDF-030 | `engine/pdfium/create.ts` creates blank PDFs; `app/hooks/useFileActions.ts` exposes `newBlank` only to `WelcomeScreen.tsx`. The current File menu omits it, while shell Home and `new-pdf` palette commands open a picker. An empty PDF tab can display Welcome, but normal shell entry does not create one. | `cb677b18:app/components/ribbon/FileMenu.tsx` calls `newBlank` and displays the platform shortcut. Restore a real new-document route, preserving the current tab. **P01**.                                                           |
-| PDF-051 | Regional SC/TC/JP fonts, verified cache, and `setCjkRegion` exist. `web/index.ts` chooses from UI/browser language at mount and on every language change; no explicit selector survives that update.                                                                                                         | Imported File menu exposes SC/TC/JP and persists `gladoffice-pdf-cjk-region`. `tests/engine/cjk.test.ts` already checks the selected glyph program. Add preference precedence and UI, not another font loader. **P01**.                  |
+| PDF-051 | Regional SC/TC/JP fonts, verified cache, and `setCjkRegion` exist. `web/index.ts` chooses from UI/browser language at mount and on every language change; no explicit selector survives that update.                                                                                                         | Imported File menu exposes SC/TC/JP and persists `gladoffice-pdf-cjk-region`. `tests/engine/cjk.test.ts` already checks the selected glyph program. Add preference precedence and UI, not another font loader. **P01**.              |
 | PDF-055 | `app/components/panels/LeftPanel.tsx` hard-codes widths of 168/240/300 pixels. No resize handle or persisted width.                                                                                                                                                                                          | `view-config.ts`: persisted width, minimum 120, maximum `min(320, 40% of viewport)`, defensive clamping. Adapt to current panel types and narrow viewports. **P02**.                                                                 |
 | PDF-057 | `BookmarksPanel.tsx` reads/writes actual bookmarks through `engine/pdfium/navigation.ts`; text extraction exists, but no heading fallback.                                                                                                                                                                   | `heading-outline.ts` and its tests: weighted body size, size tiers, wrapped headings, repeated-header rejection, bounded/cancellable scan. Replace its PDF.js input adapter with PDFium text geometry. **P04**.                      |
 | PDF-060 | `PageStage.tsx` virtualizes one page per vertical row; `viewStore.ts` has no spread state.                                                                                                                                                                                                                   | `spread.ts` and tests pair pages 1+2, 3+4, including an odd last page; navigation steps a whole row. **P03**.                                                                                                                        |
@@ -61,7 +61,7 @@ The separate 18 behavior-test entries in the ledger must not be counted as these
 
 ## Reuse and integration contracts
 
-Keep gladoffice-pdf's two mutation authorities. Page/form/annotation/decorations use
+Keep the PDF editor's two mutation authorities. Page/form/annotation/decorations use
 `app/document/runDocumentOp.ts` and `runBytesOp`; they flush text edits, operate
 on a temporary document, commit bytes, and add history. Selected text/image edits
 use `app/editor/editorSession.ts` and the existing command/history model. Image
@@ -190,7 +190,7 @@ No runtime font/CDN requests are added. AI remains hidden until a configured
 provider exists and sends no request before an explicit user action.
 
 Copied GenOffice algorithms retain Apache-2.0 and a `Modified by GladOffice.` line;
-original GladOffice code is Apache-2.0. Existing gladoffice-pdf/Stirling Apache-2.0 notices remain.
+original GladOffice code is Apache-2.0. Existing PDF editor and Stirling Apache-2.0 notices remain.
 Implementation handoffs identify copied assets/code for the integration owner to
 record in `ASSET-MODIFICATIONS.md`. No retained upstream engine package needs
 modification for this plan.
@@ -646,7 +646,7 @@ Firefox and WebKit pass with the fix.
 ‡ **Undo across Save (decided 2026-10-15; PDF-099/100/101 and every text/image
 edit).** Until then Save adopted the written bytes as a new document, which started a
 new text/image editor history, so Edit ▸ Undo lost every text and image edit made
-before a Save (inherited from gladoffice-pdf, `cb677b18:apps/pdf/src/app/hooks/useFileActions.ts`).
+before a Save (inherited from the imported PDF editor, `cb677b18:apps/pdf/src/app/hooks/useFileActions.ts`).
 Now the saved receipt is handled by whether the document is signed:
 
 - **Unsigned:** while the editor is attached, Save keeps the live document and its
@@ -703,9 +703,9 @@ before adding tests or updating the separate ledger; do not rebuild working feat
 | 047                | Shell Home owns recents/open/drop; PDF Welcome owns New/Open in an empty tab. `pdf-shell-lifecycle.spec.ts` tests recents and tab retention. P01 covers the missing New route; retain a direct drop/welcome flow rather than reinstating a second recents store.                                   |
 | 049                | The suite owns the PWA update prompt. Require an actual update lifecycle check with a PDF edit preserved; do not add a second PDF updater.                                                                                                                                                         |
 | 059                | `pdf-open.spec.ts` already asserts total count and that clicking the second thumbnail updates the page input to 2. Add direct page-input edits, invalid input, boundaries and page-count updates rather than repeat thumbnail navigation.                                                          |
-| 068                | `keyboardShortcuts.ts` implements selected-page-text copy. Add clipboard output and editable-field focus assertions; a find/search test is not copy coverage.                                                                                                                                   |
+| 068                | `keyboardShortcuts.ts` implements selected-page-text copy. Add clipboard output and editable-field focus assertions; a find/search test is not copy coverage.                                                                                                                                      |
 | 069, 070           | `pdf-convert.spec.ts` explicitly presses Ctrl/Cmd+P, opens Print, invokes print and asserts two page images. PDF-070 already has direct browser evidence in source; no duplicate shortcut test is needed. Extend PDF-069 with current/custom output-page assertions; default all-pages is covered. |
-| 079, 080           | `AnnotationProperties.svelte` and current color controls exist; `pdf-review.spec.ts` changes note contents and saves. It does not exhaust stroke/fill/opacity/width/size or the picker choices. Test the resulting annotation values.                                                                 |
+| 079, 080           | `AnnotationProperties.svelte` and current color controls exist; `pdf-review.spec.ts` changes note contents and saves. It does not exhaust stroke/fill/opacity/width/size or the picker choices. Test the resulting annotation values.                                                              |
 | 089, 090           | Text move/delete commands and editor interaction exist. Current `pdf-edit.spec.ts` proves replacement/redaction, not these two actions; add saved text/geometry plus undo.                                                                                                                         |
 | 093, 094, 095, 098 | Existing insert, image handles, matrix/transform and delete commands are separate from P06's new pixel edits. Add real image-object save/undo routes rather than accepting `ReplaceImageCommand` mock tests as complete UI evidence.                                                               |
 | 103, 104           | `pdf-review.spec.ts` already types and places a visual signature and verifies a saved stamp. Draw/image/color plus saved-signature reuse/delete still need direct assertions; combine with P07 fixtures without confusing them with digital signing in `pdf-signatures.spec.ts`.                   |

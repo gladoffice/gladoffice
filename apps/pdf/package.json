@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "PDF editor (gladoffice-pdf), Svelte 5 UI in the GladOffice editor frame",
+  "description": "PDF editor, Svelte 5 UI in the GladOffice editor frame",
   "license": "Apache-2.0",
   "scripts": {
     "typecheck": "svelte-check --tsconfig ./tsconfig.json && tsc --noEmit -p tsconfig.json",

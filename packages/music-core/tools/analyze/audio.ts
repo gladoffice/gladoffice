@@ -10,11 +10,14 @@
  */
 import { execFileSync } from 'node:child_process'
 import { readFileSync, writeFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
 import { encodeWav } from '../../src/wav'
 
 export const SR = 44_100
-export const CORPUS = '../samples/notes'
+/** The sample corpora, outside the repository: GLADOFFICE_SAMPLES, or `samples/` beside the checkout. */
+export const SAMPLES =
+  process.env.GLADOFFICE_SAMPLES ?? resolve(import.meta.dirname, '../../../../../samples')
+export const CORPUS = join(SAMPLES, 'notes')
 
 export type Dynamic = 'pp' | 'mf' | 'ff'
 /** The velocity a dynamic marking plays at in our synth. */

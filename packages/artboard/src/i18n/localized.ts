@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Derived from artboard (same author).
+// Derived from the design editor (same author).
 import { templateName } from './template-names'
 
 /**

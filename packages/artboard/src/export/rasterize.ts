@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// From artboard (same author as GladOffice); see NOTICE.
+// From the design editor (same author as GladOffice); see NOTICE.
 // Modified by GladOffice.
 import { flushSync, mount, unmount } from 'svelte'
 import type { Options } from 'modern-screenshot'

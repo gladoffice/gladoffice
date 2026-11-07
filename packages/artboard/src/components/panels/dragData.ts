@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
-// From artboard (same author as GladOffice); see NOTICE.
+// From the design editor (same author as GladOffice); see NOTICE.
 /** payload type of panel items dragged onto the canvas (shapes, text presets, uploads) */
-export const DRAG_MIME = 'application/x-artboard'
+export const DRAG_MIME = 'application/x-gladoffice-artboard'
 
 /** ondragstart for a panel item: carries `data` to the canvas drop */
 export const dragPayload = (data: object) => (e: DragEvent) => {
