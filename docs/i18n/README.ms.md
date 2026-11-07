@@ -6,6 +6,15 @@ Suit pejabat dalam pelayar yang mengutamakan penggunaan setempat, untuk dokumen,
 
 Berasaskan GenOffice oleh Mainfunc, Inc., di bawah Apache-2.0. Sejarah asal dikekalkan melalui remote `upstream`; lihat UPSTREAM.md untuk versi asas yang tepat.
 
+## Menyediakan persekitaran pembangunan
+
+Selepas mengklon, dan sekali lagi selepas setiap pull, jalankan kedua-dua arahan dari akar repositori:
+
+    bun install            # dependencies
+    bun run assets:fetch   # template pictures and hosted fonts
+
+Git tidak menyimpan imej templat dan fon yang dihoskan (packs.json mengikatnya pada pek dalam keluaran `assets-*` repositori), jadi `bun install` sahaja menyebabkannya tiada dan binaan berhenti dengan ralat. Pengambilan pertama memuat turun kira-kira 5.8 GB; klon dan worktree lain pada mesin yang sama menggunakan semula pek yang telah dimuat turun. Selepas itu, `bun run dev` memulakan pelayan pembangunan.
+
 ## Membina pada Ubuntu
 
 Gunakan Node 22.12+ (24 disyorkan), Bun 1.4+, Rust stabil, sasaran wasm32 dan wasm-bindgen-cli 0.2.114:

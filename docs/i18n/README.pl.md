@@ -6,6 +6,15 @@ Pakiet biurowy w przeglądarce, stawiający na pracę lokalną, do dokumentów, 
 
 Oparty na GenOffice firmy Mainfunc, Inc., na licencji Apache-2.0. Oryginalna historia jest zachowana poprzez zdalne repozytorium `upstream`; dokładną wersję bazową opisuje UPSTREAM.md.
 
+## Konfiguracja środowiska deweloperskiego
+
+Po sklonowaniu i ponownie po każdym pull uruchom oba polecenia w katalogu głównym repozytorium:
+
+    bun install            # dependencies
+    bun run assets:fetch   # template pictures and hosted fonts
+
+Git nie przechowuje obrazów szablonów ani hostowanych czcionek (packs.json przypina je do pakietów w wydaniach `assets-*` repozytorium), dlatego samo `bun install` ich nie pobiera, a budowanie zatrzymuje się z błędem. Pierwsze pobranie ściąga około 5,8 GB; inne klony i worktree na tym samym komputerze używają ponownie pobranych pakietów. Potem `bun run dev` uruchamia serwer deweloperski.
+
 ## Budowanie na Ubuntu
 
 Użyj Node 22.12+ (zalecany 24), Bun 1.4+, stabilnego Rust, celu wasm32 i wasm-bindgen-cli 0.2.114:

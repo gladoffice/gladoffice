@@ -6,6 +6,15 @@ Een browserkantoorsuite die lokaal werken vooropstelt, voor documenten, spreadsh
 
 Gebaseerd op GenOffice van Mainfunc, Inc., onder Apache-2.0. De oorspronkelijke geschiedenis blijft bewaard via de remote `upstream`; zie UPSTREAM.md voor de exacte uitgangsversie.
 
+## Ontwikkelomgeving inrichten
+
+Voer na het klonen, en opnieuw na elke pull, beide opdrachten uit vanuit de hoofdmap van de repository:
+
+    bun install            # dependencies
+    bun run assets:fetch   # template pictures and hosted fonts
+
+Git bevat de sjabloonafbeeldingen en gehoste lettertypen niet (packs.json koppelt ze aan pakketten in de `assets-*`-releases van de repository), dus `bun install` alleen laat ze ontbreken en de build stopt met een foutmelding. Het eerste ophalen downloadt ongeveer 5,8 GB; andere klonen en worktrees op dezelfde machine hergebruiken de gedownloade pakketten. Daarna start `bun run dev` de ontwikkelserver.
+
 ## Bouwen op Ubuntu
 
 Gebruik Node 22.12+ (24 aanbevolen), Bun 1.4+, Rust stable, het wasm32-doelplatform en wasm-bindgen-cli 0.2.114:

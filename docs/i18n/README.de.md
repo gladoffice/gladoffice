@@ -6,6 +6,15 @@ Eine lokal ausgerichtete Office-Suite im Browser für Dokumente, Tabellen, Präs
 
 Basiert auf GenOffice von Mainfunc, Inc., unter Apache-2.0. Der ursprüngliche Verlauf bleibt über das Remote `upstream` erhalten; die genaue Ausgangsversion steht in UPSTREAM.md.
 
+## Für die Entwicklung einrichten
+
+Führen Sie nach dem Klonen und erneut nach jedem Pull beide Befehle im Stammverzeichnis des Repositorys aus:
+
+    bun install            # dependencies
+    bun run assets:fetch   # template pictures and hosted fonts
+
+Git enthält die Vorlagenbilder und die gehosteten Schriften nicht (packs.json bindet sie an Pakete der `assets-*`-Releases des Repositorys); `bun install` allein lässt sie deshalb fehlen, und der Build bricht mit einem Fehler ab. Der erste Abruf lädt etwa 5,8 GB herunter; weitere Klone und Worktrees auf demselben Rechner verwenden die heruntergeladenen Pakete wieder. Anschließend startet `bun run dev` den Entwicklungsserver.
+
 ## Unter Ubuntu bauen
 
 Verwenden Sie Node 22.12+ (24 empfohlen), Bun 1.4+, Rust stable, das wasm32-Ziel und wasm-bindgen-cli 0.2.114:

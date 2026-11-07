@@ -6,6 +6,15 @@
 
 基于 Mainfunc, Inc. 的 GenOffice，采用 Apache-2.0 许可证。原始历史通过 `upstream` 远程仓库保留；准确的基线版本见 UPSTREAM.md。
 
+## 配置开发环境
+
+克隆之后，以及每次拉取之后，请在仓库根目录运行这两条命令：
+
+    bun install            # dependencies
+    bun run assets:fetch   # template pictures and hosted fonts
+
+Git中不包含模板图片和托管字体（packs.json将它们固定到仓库`assets-*`发布版中的资源包），因此只运行`bun install`会缺少这些文件，构建会报错并停止。首次获取会下载约5.8 GB；同一台机器上的其他克隆和worktree会复用已下载的资源包。之后运行`bun run dev`即可启动开发服务器。
+
 ## 在 Ubuntu 上构建
 
 使用 Node 22.12+（推荐 24）、Bun 1.4+、Rust 稳定版、wasm32 目标平台以及 wasm-bindgen-cli 0.2.114：
