@@ -21,7 +21,14 @@ import {
 import { exportFonts } from './export-fonts'
 import { faceChooser, type ExportFace } from './faces'
 import { pictureFontCss } from './picture-fonts'
-import { copySheet, createHolder, sheetLinks, sheetPoints, type SheetLink } from './sheets'
+import {
+  copySheet,
+  createHolder,
+  pictureStyleProperties,
+  sheetLinks,
+  sheetPoints,
+  type SheetLink,
+} from './sheets'
 
 /** The export no longer belongs to a live document or preview. */
 class PdfExportCancelled extends Error {
@@ -71,7 +78,7 @@ export async function renderSheets(
       const pxToPt = size.width / copy.getBoundingClientRect().width
       const links = sheetLinks(copy)
       const words = await readWords(copy, chooseFaces, load)
-      const svg = await domToForeignObjectSvg(copy, { fetchFn: ownOriginOnly, font })
+      const svg = await domToForeignObjectSvg(copy, pictureOptions(copy, font))
       const jpeg = await pdf.embedJpg(await pagePicture(copy, svg))
       const page = pdf.addPage([size.width, size.height])
       page.drawImage(jpeg, { x: 0, y: 0, width: size.width, height: size.height })
@@ -136,7 +143,7 @@ export async function sheetPictures(
       const copy = await copySheet(sheet, holder)
       check()
       const { width, height } = copy.getBoundingClientRect()
-      const svg = await domToForeignObjectSvg(copy, { fetchFn: ownOriginOnly, font })
+      const svg = await domToForeignObjectSvg(copy, pictureOptions(copy, font))
       pictures.push(await pagePicture(copy, svg, ratio(width, height)))
       onPage?.(pictures.length, sheets.length)
     }
@@ -145,6 +152,17 @@ export async function sheetPictures(
   }
   check()
   return pictures
+}
+
+/** modern-screenshot's options for a page picture: own-origin fetches, our faces, standard properties. */
+function pictureOptions(copy: HTMLElement, font: { cssText: string } | false) {
+  return {
+    fetchFn: ownOriginOnly,
+    font,
+    includeStyleProperties: pictureStyleProperties(
+      copy.ownerDocument.defaultView!.getComputedStyle(copy),
+    ),
+  }
 }
 
 /** A face file of our own origin. */

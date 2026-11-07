@@ -89,6 +89,21 @@ export async function copySheet(sheet: HTMLElement, holder: HTMLElement): Promis
   return copy
 }
 
+/**
+ * The properties a page picture copies onto each element: the computed standard ones.
+ * Custom properties are left out: every element inherits the app's ~300 tokens, and
+ * the standard values already hold what they resolve to (docs/spec/docs-pdf-export.md,
+ * Pages).
+ */
+export function pictureStyleProperties(computed: CSSStyleDeclaration): string[] {
+  const names: string[] = []
+  for (let i = 0; i < computed.length; i++) {
+    const name = computed.item(i)
+    if (!name.startsWith('--')) names.push(name)
+  }
+  return names
+}
+
 /** The longest a copy waits for its faces; a face still loading then draws as it is. */
 const FACES_WAIT_MS = 10_000
 

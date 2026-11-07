@@ -58,14 +58,24 @@ export waits or renders cancels it.
 - The page is a picture of everything but its text (`modern-screenshot`'s
   foreignObject SVG, drawn at 192 dpi into a JPEG, on white in either theme, by
   `@gladoffice/pdf-text`'s `pagePicture`, shared with Sheets: the SVG is decoded in the
-  app's own document and drawn again until two drawings agree, so the picture's web
-  fonts have loaded). The text is drawn over it as real PDF text with
+  app's own document and drawn small, at a quarter of the picture's resolution, until two
+  drawings agree, so the picture's web fonts have loaded; then the page is drawn once at
+  full size). The SVG carries each element's computed standard properties only: the
+  app's custom properties (about 300 tokens every element inherits) are left out, since
+  the standard values already hold what they resolve to. Copied onto every element, they
+  were half of each page's SVG and most of its style-copying time (2026-11-07, the 38-page
+  `27-long-document.docx`). The text is drawn over it as real PDF text with
   `@gladoffice/pdf-text`: selectable, searchable and sharp at any zoom, each word placed
-  and scaled to where the browser laid it out. Visible spaces are written explicitly,
-  so copying text does not depend on a PDF reader inferring gaps between words.
+  and scaled to where the browser laid it out. The gap `text-autospace` adds between an
+  ideograph and a Latin letter or digit (Chromium adds 1/8 em to the advance of the
+  character before the boundary) is not part of that character's word, so neither is
+  stretched (the row numbers in the table cells of pagination corpus 05 came out a
+  quarter wider). Visible spaces are written explicitly, so copying text does not
+  depend on a PDF reader inferring gaps between words.
   Only words that show on the page are
   read: text outside the sheet or cut away by an overflow clip is neither drawn as text
-  nor found by search. A word an overflow clip cuts keeps only its characters inside the clip
+  nor found by search; a line box that overlaps the page window by less than a pixel
+  (the next page's first line) does not show either. A word an overflow clip cuts keeps only its characters inside the clip
   (a table-of-contents leader runs far past its cell; drawn whole, its text overlapped
   the page number). Each face is embedded once per file, cut by hb-subset to the
   characters the document draws. Text no embedded face can draw, rotated or vertical
@@ -80,6 +90,13 @@ export waits or renders cancels it.
   font). A page whose equations name it carries the STIX Two Math face whole in its
   picture's fonts (a WOFF2 face otherwise goes in only for non-Latin text), so the brace grows in
   the PDF as on screen (`a page picture with an equation carries the math font whole`).
+- The line-box strut faces (`GladOffice Grid Strut`, `GladOffice Strut …`; Docs line
+  boxes, docs/spec/docs-layout-fields.md) go into the picture's fonts whole: they draw
+  no character, so cutting them to the document's characters left them out, and the
+  picture laid CJK lines out taller than the page (27 px instead of 24 for 12 pt SimSun
+  at 1.15 lines). The text of a long paragraph then slid down the picture and lines of
+  the previous page, which are not hidden, showed in it (`09-large-paragraph.docx`,
+  pages 2 to 5).
 - Hyperlinks (`http:`, `https:`, `mailto:`) become PDF link annotations over the
   linked words.
 
@@ -192,6 +209,8 @@ Unit (`apps/docs/tests/docs-pdf-export.test.ts`, `apps/docs/tests/document-comma
 - `the PDF copy hides the display equation's Edit button`
 - `the PDF copy waits only for faces that are loading`
 - `the PDF copy stops waiting for a face that never settles`
+- `the page picture copies standard properties, not the app tokens`
+- `a page picture keeps the glyphless strut face that sizes CJK lines`
 - `a piecewise brace opens with a stretchy { and has no closing delimiter`
 - `Docs browser PDF export renders preview pages in one pass and opens the preview first`
 - `Docs File menu offers Export PDF and Export Pages as Images when the host can`
@@ -210,7 +229,9 @@ Unit (`packages/pdf-text/tests/page-dom.test.ts`):
 - `a word the browser wraps in the middle is read as two pieces`
 - `a distributed line is read one character at a time`
 - `RTL words stay together with their browser bounds`
-- `draws the page picture in this document until two drawings match`
+- `a page picture waits for two small drawings to match, then draws the page once`
+- `the gap text-autospace adds after a character is not part of its word`
+- `a line whose box only grazes the page window is not read`
 - `a word no single face draws is split where its face changes`
 - `text inside MathML is neither read nor wrapped, so the equation keeps its layout`
 

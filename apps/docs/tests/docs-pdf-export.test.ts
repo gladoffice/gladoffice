@@ -16,8 +16,14 @@ import type { DocsHost, ExportedFile } from '../src/web/host'
 import * as fontkitModule from '@pdf-lib/fontkit'
 import { exportFonts } from '../src/web/pdf-export/export-fonts'
 import { NO_EXPORT_FONTS, faceChooser, type ExportFace } from '../src/web/pdf-export/faces'
-import { copySheet, createHolder, facesLoaded, sheetPoints } from '../src/web/pdf-export/sheets'
-import { pictureFace } from '../src/web/pdf-export/picture-fonts'
+import {
+  copySheet,
+  createHolder,
+  facesLoaded,
+  pictureStyleProperties,
+  sheetPoints,
+} from '../src/web/pdf-export/sheets'
+import { isStrutFace, pictureFace } from '../src/web/pdf-export/picture-fonts'
 import { ommlToMathML } from '@gladoffice/docx-engine'
 import { serveOwnOrigin, weightClass } from '../../../packages/fonts/tests/helpers'
 
@@ -230,6 +236,17 @@ describe('Docs PDF pages', () => {
   })
 
   // docs/spec/docs-pdf-export.md, Pages: a copy inside the app restyled every sheet
+  it('the page picture copies standard properties, not the app tokens', () => {
+    // every element inherits ~300 custom properties (theme tokens); copied onto each one,
+    // they were half of a page picture's markup and most of its style-copying time
+    const names = ['color', '--accent', 'font-size', '--doc-line-factor']
+    const computed = {
+      length: names.length,
+      item: (i: number) => names[i]!,
+    } as unknown as CSSStyleDeclaration
+    expect(pictureStyleProperties(computed)).toEqual(['color', 'font-size'])
+  })
+
   it('the PDF copy holder sits outside the app, so a copy never restyles the preview', () => {
     const app = document.body.appendChild(document.createElement('div'))
     app.className = 'app'
@@ -380,6 +397,20 @@ describe('Docs PDF equations', () => {
       { src: 'url(data:font/woff2;base64,d09GMgECAw==) format("woff2")' },
     ])
     expect(subset.subset).not.toHaveBeenCalled()
+  })
+
+  it('a page picture keeps the glyphless strut face that sizes CJK lines', () => {
+    // docs/spec/docs-layout-fields.md, East Asian line boxes: without the strut face the
+    // picture laid 12 pt SimSun lines out 27 px apart instead of 24, so the text of a long
+    // paragraph slid down the page and lines outside the page window showed in it
+    const rule = (descriptors: Record<string, string>) =>
+      ({ style: { getPropertyValue: (name: string) => descriptors[name] ?? '' } }) as never
+    const strut = { 'font-family': '"GladOffice Grid Strut"', 'ascent-override': '86%' }
+    expect(isStrutFace(rule(strut))).toBe(true)
+    expect(isStrutFace(rule({ ...strut, 'font-family': '"GladOffice Strut FangSong"' }))).toBe(true)
+    // ordinary faces are still cut to the document's characters
+    expect(isStrutFace(rule({ ...strut, 'font-family': '"Carlito GO"' }))).toBe(false)
+    expect(isStrutFace(rule({ 'font-family': '"GladOffice Grid Strut"' }))).toBe(false)
   })
 
   it('a piecewise brace opens with a stretchy { and has no closing delimiter', () => {
