@@ -91,7 +91,7 @@ export async function readWords(
     // distributed text (w:jc="distribute") spreads every letter: a word drawn whole
     // would stretch its glyphs over the spread width, so each character is a piece
     const spread = style.getPropertyValue('text-justify') === 'inter-character'
-    const pieces = measureWords(node, origin, context, spread)
+    const pieces = measureWords(node, origin, context, spread, autospaceGap(style))
       .filter((word) => showsOnPage(word, clip, origin))
       .flatMap((word) => clipPiece(word, clip))
     if (!pieces.length) continue
@@ -165,6 +165,9 @@ function clipPiece(piece: Piece, clip: Rect | null): Piece[] {
   ]
 }
 
+/** Less overlap than this (px) with the page window is a line box grazing its edge. */
+const GRAZE = 1
+
 /** Some of the word lies inside both the page and its clip. */
 function showsOnPage(
   word: { x: number; top: number; width: number; height: number },
@@ -178,8 +181,8 @@ function showsOnPage(
   return (
     word.x < right &&
     word.x + word.width > left &&
-    word.top < bottom &&
-    word.top + word.height > top
+    word.top < bottom - GRAZE &&
+    word.top + word.height > top + GRAZE
   )
 }
 
@@ -318,6 +321,8 @@ function measureWords(
   origin: DOMRect,
   context: TextContext,
   perCharacter = false,
+  /** the gap text-autospace adds after a character before an ideograph boundary */
+  gap = 0,
 ): Piece[] {
   const range = node.ownerDocument.createRange()
   const text = node.data
@@ -352,6 +357,12 @@ function measureWords(
     for (const char of segment) {
       line.chars.push({ at, char, rect })
       at += char.length
+    }
+    // the browser puts that gap inside this character's box: the word keeps its glyphs
+    const next = context.text.codePointAt(offset + index + segment.length)
+    if (gap > 0 && next !== undefined && autospaced(segment.codePointAt(0)!, next)) {
+      const trimmed = DOMRect.fromRect({ ...rectFields(rect), width: rect.width - gap })
+      for (const char of line.chars) if (char.rect === rect) char.rect = trimmed
     }
   }
   const out: Piece[] = []
@@ -405,6 +416,38 @@ function measureWords(
     }
   }
   return out
+}
+
+/**
+ * The gap text-autospace puts between ideographs and other letters or digits: 1/8 em,
+ * added to the advance of the character before the boundary (Chromium).
+ */
+function autospaceGap(style: CSSStyleDeclaration): number {
+  const value = style.getPropertyValue('text-autospace')
+  if (!value || value === 'no-autospace') return 0
+  return (parseFloat(style.fontSize) || 0) / 8
+}
+
+const IDEOGRAPH = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Bopomofo}]/u
+/** letters and digits other than ideographs and full- or half-width forms (Hangul is wide) */
+const ALNUM = /[\p{L}\p{Nd}]/u
+const WIDE = /[\p{Script=Hangul}\uff00-\uffef]/u
+
+function autospaceClass(codePoint: number): 'ideograph' | 'alnum' | null {
+  const char = String.fromCodePoint(codePoint)
+  if (IDEOGRAPH.test(char)) return /[\p{L}\p{N}]/u.test(char) ? 'ideograph' : null
+  return ALNUM.test(char) && !WIDE.test(char) ? 'alnum' : null
+}
+
+/** Whether text-autospace spaces the boundary between these two characters. */
+function autospaced(before: number, after: number): boolean {
+  const a = autospaceClass(before)
+  const b = autospaceClass(after)
+  return a !== null && b !== null && a !== b
+}
+
+function rectFields(rect: DOMRect) {
+  return { x: rect.x, y: rect.y, width: rect.width, height: rect.height }
 }
 
 /** Whether `style` makes its element the containing block of positioned descendants. */

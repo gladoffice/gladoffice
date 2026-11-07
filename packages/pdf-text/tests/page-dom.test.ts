@@ -76,6 +76,22 @@ describe('Export PDF page DOM', () => {
     expect(holder('clipped')).toBe('clipped')
   })
 
+  it('a line whose box only grazes the page window is not read', async () => {
+    // the next page's first line starts a fraction of a pixel inside the clip: its
+    // glyphs do not show, but read as text it was found twice by search
+    layOut()
+    document.body.innerHTML =
+      `<div id="page" data-rect="0,0,200,100" style="${text}">` +
+      `<span data-rect="10,10,40,12" style="${text}">Shown</span>` +
+      `<span data-rect="10,99.4,40,12" style="${text}">Grazing</span></div>`
+    const words = await readWords(
+      document.getElementById('page')!,
+      () => [face],
+      async () => loaded,
+    )
+    expect(words.map((word) => word.text)).toEqual(['Shown'])
+  })
+
   it('a word an overflow clip cuts keeps only the characters inside the clip', async () => {
     // a TOC leader (flex cell, overflow hidden) runs far past its cell: drawn whole,
     // its text overlapped the page number and copy/search split the line
@@ -226,6 +242,38 @@ describe('Export PDF page DOM', () => {
     expect(words.every((word) => word.spread)).toBe(true)
   })
 
+  it('the gap text-autospace adds after a character is not part of its word', async () => {
+    // Chromium adds 1/8 em (here 1.25 px) to the advance of the character before an
+    // ideograph-digit boundary; read whole, each word was stretched by its gap
+    layOut()
+    const boxes: Record<string, [number, number]> = {
+      a: [0, 11.25],
+      b: [11.25, 11.25],
+      c: [22.5, 10],
+    }
+    Range.prototype.getClientRects = function (this: Range) {
+      const [left, width] = boxes[(this.startContainer.parentElement as HTMLElement).id]!
+      const rect = { x: left, y: 0, left, top: 0, width, height: 12 }
+      return [{ ...rect, right: left + width, bottom: 12 }] as unknown as DOMRectList
+    }
+    const spaced = `${text}; text-autospace: normal`
+    document.body.innerHTML =
+      `<div id="page" data-rect="0,0,200,100" style="${spaced}">` +
+      `<p data-rect="0,0,200,12" style="${spaced}">` +
+      `<span id="a" style="${spaced}">第</span><span id="b" style="${spaced}">2</span>` +
+      `<span id="c" style="${spaced}">行</span></p></div>`
+    const words = await readWords(
+      document.getElementById('page')!,
+      () => [face],
+      async () => loaded,
+    )
+    expect(words.map((word) => [word.text, word.x, word.width])).toEqual([
+      ['第', 0, 10],
+      ['2', 11.25, 10],
+      ['行', 22.5, 10],
+    ])
+  })
+
   it('a combining mark with no advance of its own stays in its word', async () => {
     layOut()
     // decomposed "été rose\u0301": each accent draws over the letter before it, 0 px wide
@@ -333,7 +381,7 @@ describe('Export PDF page DOM', () => {
     ])
   })
 
-  it('draws the page picture in this document until two drawings match', async () => {
+  it('a page picture waits for two small drawings to match, then draws the page once', async () => {
     layOut()
     // the page lives in another document, like Sheets' script-less print frame
     const frameDocument = document.implementation.createHTMLDocument('print')
@@ -355,12 +403,13 @@ describe('Export PDF page DOM', () => {
       this: HTMLCanvasElement,
     ) {
       canvases.push(this)
+      const { width } = this
       const context = {
         fillStyle: '',
-        fillRect: () => calls.push(`fill ${context.fillStyle}`),
+        fillRect: () => calls.push(`fill ${context.fillStyle} ${width}`),
         drawImage: () => {
           draws += 1
-          calls.push('draw')
+          calls.push(`draw ${width}`)
         },
         // the first drawing still uses a fallback face; later ones agree
         getImageData: () => ({ data: new Uint8ClampedArray(8).fill(Math.min(draws, 2)) }),
@@ -368,7 +417,7 @@ describe('Export PDF page DOM', () => {
       return context as unknown as CanvasRenderingContext2D
     } as unknown as typeof HTMLCanvasElement.prototype.getContext)
     HTMLCanvasElement.prototype.toBlob = function (callback, type, quality) {
-      calls.push(`blob ${type} ${quality}`)
+      calls.push(`blob ${this.width} ${type} ${quality}`)
       callback(new Blob([jpeg]))
     }
 
@@ -379,16 +428,23 @@ describe('Export PDF page DOM', () => {
     expect(decoded[0]!.ownerDocument).toBe(document)
     expect(decodeURIComponent(decoded[0]!.src)).toMatch(/^data:image\/svg\+xml;charset=utf-8,<svg/)
     expect(decodeURIComponent(decoded[0]!.src)).not.toContain('\u0001')
-    // twice the CSS size, on white paper
-    expect([canvases[0]!.width, canvases[0]!.height]).toEqual([200, 100])
+    // the web fonts load once the picture is first drawn: small drawings until two
+    // agree (a full-size one cost a raster and a 14 MB pixel read each), then the page
+    // once at twice the CSS size, on white paper
+    expect(canvases.map((canvas) => [canvas.width, canvas.height])).toEqual([
+      [50, 25],
+      [200, 100],
+    ])
     expect(calls).toEqual([
-      'fill #ffffff',
-      'draw',
-      'fill #ffffff',
-      'draw',
-      'fill #ffffff',
-      'draw',
-      'blob image/jpeg 0.92',
+      'fill #ffffff 50',
+      'draw 50',
+      'fill #ffffff 50',
+      'draw 50',
+      'fill #ffffff 50',
+      'draw 50',
+      'fill #ffffff 200',
+      'draw 200',
+      'blob 200 image/jpeg 0.92',
     ])
   })
 })

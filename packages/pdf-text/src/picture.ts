@@ -26,32 +26,51 @@ export async function pagePicture(
   const image = new Image()
   image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(markup)}`
   await image.decode()
-  const canvas = document.createElement('canvas')
-  canvas.width = Math.ceil(width * scale)
-  canvas.height = Math.ceil(height * scale)
-  const context = canvas.getContext('2d')
-  if (!context) throw new Error('The page picture could not be drawn.')
-  const draw = () => {
-    context.fillStyle = '#ffffff'
-    context.fillRect(0, 0, canvas.width, canvas.height)
-    context.drawImage(image, 0, 0, canvas.width, canvas.height)
-    return fingerprint(context.getImageData(0, 0, canvas.width, canvas.height).data)
-  }
   // The picture's web fonts load only once it is first drawn, and until then its text
-  // lays out in a fallback face (underlines and highlights in the wrong place): draw
-  // again until two drawings agree.
-  let previous = draw()
+  // lays out in a fallback face (underlines and highlights in the wrong place): draw it
+  // small until two drawings agree, then the page once at full size (a full-size probe
+  // cost a raster and a 14 MB pixel read per drawing).
+  const probe = surface(width, height, Math.min(scale, PROBE_SCALE))
+  let previous = fingerprint(probe.draw(image))
   for (const wait of [0, 16, 50, 100, 250, 500]) {
     await new Promise((resolve) => setTimeout(resolve, wait))
-    const next = draw()
+    const next = fingerprint(probe.draw(image))
     if (next === previous) break
     previous = next
   }
+  const { canvas, paint } = surface(width, height, scale)
+  paint(image)
   const blob = await new Promise<Blob | null>((resolve) =>
     canvas.toBlob(resolve, 'image/jpeg', 0.92),
   )
   if (!blob) throw new Error('The page picture could not be encoded.')
   return new Uint8Array(await blob.arrayBuffer())
+}
+
+/** CSS px to probe pixels: a quarter of the page picture's 192 dpi. */
+const PROBE_SCALE = 0.5
+
+/** A canvas `scale` times the CSS size that draws `image` over its whole area on white. */
+function surface(width: number, height: number, scale: number) {
+  const canvas = document.createElement('canvas')
+  canvas.width = Math.max(1, Math.ceil(width * scale))
+  canvas.height = Math.max(1, Math.ceil(height * scale))
+  const context = canvas.getContext('2d')
+  if (!context) throw new Error('The page picture could not be drawn.')
+  const paint = (image: HTMLImageElement) => {
+    context.fillStyle = '#ffffff'
+    context.fillRect(0, 0, canvas.width, canvas.height)
+    context.drawImage(image, 0, 0, canvas.width, canvas.height)
+  }
+  return {
+    canvas,
+    paint,
+    /** the pixels of a fresh drawing */
+    draw(image: HTMLImageElement): Uint8ClampedArray {
+      paint(image)
+      return context.getImageData(0, 0, canvas.width, canvas.height).data
+    },
+  }
 }
 
 /** A cheap hash of RGBA pixels. */

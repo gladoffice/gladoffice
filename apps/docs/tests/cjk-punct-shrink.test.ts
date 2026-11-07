@@ -13,6 +13,7 @@ import type { Node as ProseMirrorNode } from '@tiptap/pm/model'
 import {
   mapTextNodes,
   decideCjkHang,
+  simulateCjkHangs,
   decideCjkShrinks,
   forbidsLineEnd,
   forbidsLineStart,
@@ -166,6 +167,40 @@ describe('decideCjkHang', () => {
   it('keeps a hung stop while the rest of the line fits', () => {
     expect(decideCjkHang(hang({ natural: 644, hungWidth: EM }))).toBe('keep')
     expect(decideCjkHang(hang({ natural: 658, hungWidth: EM }))).toBeNull()
+  })
+})
+
+describe('simulateCjkHangs', () => {
+  // 09-large-paragraph: 16 px glyphs, 554 px lines (34 glyphs and a hung stop in Word)
+  const chars = (text: string) => [...text].map((ch) => ({ ch, ea: true, width: 16 }))
+  const row = '这是一段很长的文字内容用于测试大段落的分页处理行为这是一段很长的文字'
+
+  it('a long paragraph hangs every line-end stop in one pass', () => {
+    // two lines of 34 glyphs, each followed by a stop that does not fit
+    const text = `${row}，${row}。${row}`
+    const hung = simulateCjkHangs(chars(text), 554, 554)
+    expect(hung).toEqual([34, 69])
+  })
+
+  it('a stop dragged by a closing quote does not hang; its predecessor moves down', () => {
+    const text = `${row}。」${row}`
+    expect(simulateCjkHangs(chars(text), 554, 554)).toEqual([])
+  })
+
+  it('a stop that fits the line does not hang', () => {
+    expect(simulateCjkHangs(chars(`${row.slice(0, 20)}，${row}`), 554, 554)).toEqual([])
+  })
+
+  it('the first line is shorter by its indent', () => {
+    const text = `${row.slice(0, 32)}，${row}`
+    expect(simulateCjkHangs(chars(text), 554 - 32, 554)).toEqual([32])
+  })
+
+  it('a paragraph with non-East-Asian text or a space is not simulated', () => {
+    expect(simulateCjkHangs([...chars(row), { ch: 'a', ea: true, width: 8 }], 554, 554)).toBeNull()
+    expect(
+      simulateCjkHangs([...chars(row), { ch: '，', ea: false, width: 16 }], 554, 554),
+    ).toBeNull()
   })
 })
 

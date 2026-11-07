@@ -1,7 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
 import { describe, expect, it } from 'vitest'
-import { DocProtected, anchorLineSpec } from '@gladoffice/docs-core/editor/extensions'
+import {
+  DocProtected,
+  anchorLineSpec,
+  sideAnchorLine,
+} from '@gladoffice/docs-core/editor/extensions'
 
 describe('anchorLineSpec', () => {
   it('lays the line out with the paragraph format but leaves the page break on the picture', () => {
@@ -52,5 +56,20 @@ describe('floating textbox anchor line', () => {
 
   it('falls back to the bare strut without a format', () => {
     expect(childTags(spec(null))).toContainEqual(['div', 'doc-anchor-strut'])
+  })
+})
+
+describe('side-wrapped anchor line', () => {
+  const line = { styleId: null, spaceAfter: 160 }
+  it('a side-wrapped box keeps its empty anchor paragraph line', () => {
+    expect(sideAnchorLine({ anchorLine: line, imageWrap: 'square-left' })).toBe(line)
+  })
+  it('a side-wrapped box whose paragraph text shows beside it adds no empty anchor line', () => {
+    const attrs = {
+      anchorLine: line,
+      imageWrap: 'square-left',
+      strayRuns: [{ text: 'A rounded callout' }],
+    }
+    expect(sideAnchorLine(attrs)).toBeNull()
   })
 })

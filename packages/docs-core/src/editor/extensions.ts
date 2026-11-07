@@ -2494,6 +2494,18 @@ export function anchorLineSpec(line: Record<string, unknown>): DomSpec {
 }
 
 /**
+ * A side-wrapped anchor block gets its paragraph's own empty line, unless the
+ * paragraph's text already shows beside the box (its stray runs are that line:
+ * a second, empty one pushed 08-textboxes-shapes' callout 17 pt below Word).
+ */
+export function sideAnchorLine(attrs: Record<string, unknown>): Record<string, unknown> | null {
+  const line = attrs.anchorLine as Record<string, unknown> | null
+  if (!line || attrs.invisibleMarker) return null
+  if (!/-(?:left|right)$/.test(String(attrs.imageWrap ?? ''))) return null
+  return (attrs.strayRuns as unknown[] | null)?.length ? null : line
+}
+
+/**
  * Word keeps the anchor paragraph's own (empty) line beside a side-wrapped
  * picture. The image block is the CSS float itself, so the line is a
  * display-only block widget right after it (never serialized).
@@ -2505,12 +2517,8 @@ export const AnchorLineExtension = Extension.create({
       const decos: Decoration[] = []
       doc.descendants((node, pos) => {
         if (node.type.name !== 'docProtected') return true
-        const line = node.attrs.anchorLine as Record<string, unknown> | null
-        if (
-          line &&
-          !node.attrs.invisibleMarker &&
-          /-(?:left|right)$/.test(String(node.attrs.imageWrap ?? ''))
-        ) {
+        const line = sideAnchorLine(node.attrs)
+        if (line) {
           decos.push(
             Decoration.widget(
               pos + node.nodeSize,

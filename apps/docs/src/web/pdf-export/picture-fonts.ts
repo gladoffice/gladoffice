@@ -72,10 +72,18 @@ export async function pictureFontCss(
     }
     const base = rule.parentStyleSheet?.href ?? doc.baseURI
     const sources: PictureSource[] = []
-    for (const match of rule.style.getPropertyValue('src').matchAll(/url\((['"]?)([^'")]+)\1\)/g))
-      sources.push(
-        ...(await pictureFace(new URL(match[2]!, base).href, text, load, subset, cjk, math)),
-      )
+    for (const match of rule.style.getPropertyValue('src').matchAll(/url\((['"]?)([^'")]+)\1\)/g)) {
+      const url = new URL(match[2]!, base).href
+      // a strut face (docs/spec/docs-layout-fields.md, East Asian line boxes) draws no
+      // character but sizes the CJK line boxes: without it the picture's lines were
+      // taller than the page's and its text slid down the page; it goes in whole
+      if (isStrutFace(rule)) {
+        const face = await load({ url, bold: false, italic: false })
+        if (face) sources.push({ src: wholeFace(face.bytes) })
+        continue
+      }
+      sources.push(...(await pictureFace(url, text, load, subset, cjk, math)))
+    }
     const rest = (src: string, range?: string) =>
       Array.from(rule.style, (name) =>
         name === 'src'
@@ -122,7 +130,14 @@ export async function pictureFace(
     if (faces && covered.every((char) => drawn.has(char)))
       return faces.map((f) => ({ src: truetype(f.bytes), range: unicodeRange(f.text) }))
   }
-  return [{ src: `url(data:font/woff2;base64,${toBase64(face.bytes)}) format("woff2")` }]
+  return [{ src: wholeFace(face.bytes) }]
+}
+
+/** A face file as a CSS source, uncut. */
+function wholeFace(bytes: Uint8Array): string {
+  return isSfnt(bytes)
+    ? truetype(bytes)
+    : `url(data:font/woff2;base64,${toBase64(bytes)}) format("woff2")`
 }
 
 /** The characters of `text` as a unicode-range value. */
@@ -138,6 +153,14 @@ function truetype(bytes: Uint8Array): string {
 function isSfnt(bytes: Uint8Array): boolean {
   const tag = String.fromCharCode(...bytes.subarray(0, 4))
   return tag === '\0\x01\0\0' || tag === 'OTTO' || tag === 'true'
+}
+
+/** A face that only sets line metrics: the Docs line-box struts (`GladOffice Grid Strut`, `GladOffice Strut …`). */
+export function isStrutFace(rule: Pick<CSSFontFaceRule, 'style'>): boolean {
+  const family = familyName(rule.style.getPropertyValue('font-family'))
+  return (
+    /^gladoffice (grid )?strut\b/.test(family) && !!rule.style.getPropertyValue('ascent-override')
+  )
 }
 
 function fontFaceRules(doc: Document): CSSFontFaceRule[] {
