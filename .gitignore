@@ -61,6 +61,14 @@ _scratch-*
 packages/templates/.cache/
 packages/templates/.render/
 
+# Template pictures and hosted fonts live in release packs pinned by packs.json, and the
+# picture sources are not published (docs/spec/architecture.md, Large files outside git);
+# pack downloads and new packs go to /.cache/
+/.cache/
+/packages/templates/assets/img/
+/packages/templates/assets/src/
+/packages/fonts/hosted/
+
 # Traditional Chinese dictionaries, generated from the zh ones by tools/zh-tw.mjs
 # (docs/spec/i18n.md → Traditional Chinese)
 /apps/code/src/i18n/zh-TW.ts

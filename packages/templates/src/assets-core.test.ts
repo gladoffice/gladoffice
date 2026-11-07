@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 // From the design editor (MIT, same author as GladOffice); see NOTICE.
-import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -119,6 +119,19 @@ describe('checkAsset', () => {
       },
     )
     expect(checkAsset('a.webp', a).join()).toMatch(/prompt/)
+    expect(checkAsset('b.webp', a).join()).toMatch(/source/)
+  })
+  it('names a code source but reads it only where the unpublished sources are', () => {
+    // the public checkout has no assets/src/ (IMAGES.md, Pictures outside git)
+    const a = fixture(
+      { 'img/a.webp': WEBP_1x1, 'img/b.webp': WEBP_1x1 },
+      {
+        'a.webp': entry({ method: 'code', prompt: undefined, source: 'src/nope.html' }),
+        'b.webp': entry({ method: 'code', prompt: undefined }),
+      },
+    )
+    rmSync(join(a.root, 'src'), { recursive: true })
+    expect(checkAsset('a.webp', a)).toEqual([])
     expect(checkAsset('b.webp', a).join()).toMatch(/source/)
   })
   it('fails when manifest bytes/size disagree with the file', () => {

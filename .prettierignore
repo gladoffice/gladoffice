@@ -32,6 +32,8 @@ packages/templates/lexicon/
 packages/templates/styles/
 packages/templates/looks/
 packages/templates/assets/
+# Pins of the files kept out of git, one per line as tools/packs writes them.
+/packs.json
 packages/templates/src/index.json
 packages/templates/src/catalog/
 packages/templates/src/search/
