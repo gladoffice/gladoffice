@@ -268,6 +268,37 @@ function widestGap(
     : null
 }
 
+/** the x extent of a centred or right-aligned text's own box: its ink can be narrower than the box */
+function drawnSpan(it: Item): [number, number] {
+  const el = it.el
+  // a start-aligned text's ink begins where its box does: it already sits in the first column
+  if (el.type !== 'text' || tilted(el) || el.vertical || el.width <= it.box.w || (el.align !== 'center' && el.align !== 'right'))
+    return [it.box.x, right(it.box)]
+  const x = el.align === 'center' ? it.box.x + it.box.w / 2 - el.width / 2 : right(it.box) - el.width
+  return [x, x + el.width]
+}
+
+/** a column cut under a text above or below columns whose own box spans them all (a heading over the columns) */
+function splitsBox(g: { before: Item[]; after: Item[] }): boolean {
+  const all = [...g.before, ...g.after]
+  return all.some((i) => {
+    const [a, b] = drawnSpan(i)
+    if (b - a <= i.box.w) return false
+    const rest = all.filter((o) => o !== i)
+    // above or below all of them, and they are columns of their own
+    const apart =
+      bottom(i.box) <= Math.min(...rest.map((o) => o.box.y)) + TOL ||
+      i.box.y >= Math.max(...rest.map((o) => bottom(o.box))) - TOL
+    return (
+      apart &&
+      a <= Math.min(...rest.map((o) => o.box.x)) + TOL &&
+      b >= Math.max(...rest.map((o) => right(o.box))) - TOL &&
+      rest.length > 1 &&
+      !!widestGap(rest, 'x')
+    )
+  })
+}
+
 /** nested nodes of the same direction become one */
 function flat(kind: 'rows' | 'cols', parts: RNode[]): RNode {
   const children = parts.flatMap((p) => (p.kind === kind ? p.children : [p]))
@@ -286,7 +317,10 @@ interface CutOptions {
 function cut(items: Item[], opts: CutOptions, stuck: string[]): RNode {
   if (items.length === 1) return single(items[0]!, opts, stuck)
   const gy = widestGap(items, 'y')
-  const gx = widestGap(items, 'x')
+  let gx = widestGap(items, 'x')
+  // a one-line text narrower than its box (a centred heading over a row of columns) sits in
+  // one column by its ink, but its box spans all the columns: it is a row of its own above them
+  if (gy && gx && splitsBox(gx)) gx = null
   if (gy && (!gx || gy.size >= gx.size))
     return flat('rows', [cut(gy.before, opts, stuck), cut(gy.after, opts, stuck)])
   if (gx) {

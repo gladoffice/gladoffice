@@ -909,6 +909,14 @@ also ships without Node as a standalone installer and inside the desktop app, an
     `fillFields` uses the artboard's `replaceText`: runs keep their styles when each
     placeholder fits inside a run; placeholders crossing runs use its plain-text
     fallback. Unknown fields remain unchanged.
+    `move` of an element its parent's auto layout places (a website or app page after
+    `write_design`, a template section: [auto-layout.md](auto-layout.md)) shifts it by
+    its `layout.margin`: `dy` (or `y` minus its stored `y`) is added to the top margin and
+    `dx` (or `x` minus its `x`) to the start margin, so the move shows; elements below it
+    in a column follow. Before (live check 2026-11-07) the stored `x`/`y` changed, the
+    layout put the element back and the result still said `applied`, so models moved the
+    same overlapping text again and again (`a move inside an auto layout shifts the element
+    by its margin`).
   - `design search <query> [--category c] [--kind k] [--limit n]`,
     `design apply-template <file> --template <id|file.json> [--sample-content]` and
     `design write <file> --content <file|-> [--template <id|file.json>]`: the template

@@ -2,7 +2,7 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import type { Reply } from '@gladoffice/platform'
 import { editor } from '../store/editorStore.svelte'
-import type { ArtboardDocument, ShapeElement, TextElement } from '../types'
+import type { ArtboardDocument, CanvasElement, ShapeElement, TextElement } from '../types'
 import { createDocument, createImage, createPage, createShape, createText } from '../utils/factory'
 import { layoutElements, layoutsOf } from '../layouts/layouts'
 import { checkDesign } from './validate'
@@ -11,6 +11,8 @@ import { applyDesignOps } from './design-ops'
 import { parseGladOfficeFile, serializeDoc } from '../export/gladoffice-file'
 import { pageToSvg } from '../export/svg'
 import { createChart } from '../chart/data'
+import { resolveLayout } from '../layout/resolve'
+import { storedMeasure } from '../components/responsive/measure'
 import { createTable } from '../utils/table'
 
 function design(kind?: ArtboardDocument['kind']): ArtboardDocument {
@@ -57,6 +59,13 @@ function open(doc: ArtboardDocument) {
 
 const page = () => editor.doc.pages[editor.pageIndex]!
 const byId = (id: string) => page().elements.find((el) => el.id === id)
+const findEl = (id: string, list = page().elements): CanvasElement | undefined => {
+  for (const el of list) {
+    if (el.id === id) return el
+    const hit = el.type === 'group' ? findEl(id, el.children) : undefined
+    if (hit) return hit
+  }
+}
 
 describe('artboard agent surface', () => {
   beforeEach(() => editor.loadDoc(createDocument({ width: 100, height: 100 })))
@@ -243,6 +252,41 @@ describe('artboard agent surface', () => {
     })
     expect(result.ok && JSON.parse(result.value.output).responsive).toMatch(/every screen width/)
     expect(editor.doc.pages[0]!.autoLayout).toBeTruthy()
+    await run.end()
+  })
+
+  // live check 2026-11-07: moves of a text in a written website said "applied" and changed
+  // nothing, so the model moved the same overlapping text again and again
+  it('a move inside an auto layout shifts the element by its margin', async () => {
+    const site = createDocument({ name: 'Site', width: 1440, height: 1024 })
+    site.kind = 'site'
+    const { begin } = open(site)
+    const run = await begin('move')
+    const text = (id: string, y: number) => ({
+      type: 'text',
+      id,
+      x: 100,
+      y,
+      width: 600,
+      height: 80,
+      text: `Text ${id}`,
+      fontSize: 40,
+      color: '#111111',
+    })
+    await run.call('write_design', {
+      document: { pages: [{ elements: [text('a', 100), text('b', 300), text('c', 500)] }] },
+    })
+    const box = (id: string) => resolveLayout(editor.doc.pages[0]!, 1440, storedMeasure).boxes.get(id)!
+    const [b, c] = [box('b'), box('c')]
+    const moved = await run.call('design_apply', { ops: [{ op: 'move', id: 'b', dy: 40, dx: 30 }] })
+    expect(moved.ok && moved.value.isError).toBeFalsy()
+    expect(box('b')).toMatchObject({ x: b.x + 30, y: b.y + 40 })
+    // what comes after it in the flow never moves up
+    const c2 = box('c')
+    expect(c2.y).toBeGreaterThanOrEqual(c.y)
+    // x/y count from the stored position, as on a free page
+    await run.call('design_apply', { ops: [{ op: 'move', id: 'c', y: findEl('c')!.y - 20 }] })
+    expect(box('c')).toMatchObject({ x: c.x, y: c2.y - 20 })
     await run.end()
   })
 
