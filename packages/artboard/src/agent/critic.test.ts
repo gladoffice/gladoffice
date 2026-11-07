@@ -122,6 +122,26 @@ describe('design critic', () => {
     expect(issues[0]!.message).toMatch(/crossed/)
   })
 
+  // a two-line title whose last line runs under the price cards drawn after it (live check
+  // 2026-11-07, run E slide 4): too little of its glyphs to count as hidden, design_check clean
+  it('overlap flags a card drawn over part of a text and passes a card clear of it', () => {
+    const title = (id: string, y: number) =>
+      text({ id, text: 'Two plans, no\nper-seat surprises.', fontFamily: 'Instrument Serif', fontSize: 120, lineHeight: 0.95, x: 100, y, width: 1000, height: 130 })
+    const card = (id: string, y: number) => createShape({ id, x: 100, y, width: 800, height: 580, fill: '#e6e4df' })
+    // Instrument Serif is narrow: each line as wide as the app measured it (878 px for the second)
+    const narrow = { layouter: { layout: (runs: { text: string; font: string }[]) => {
+      const size = Number(/([\d.]+)px/.exec(runs[0]!.font)?.[1] ?? 16)
+      const text = runs.map((r) => r.text).join('')
+      return { lines: [text], width: text.length * 0.385 * size }
+    } } }
+    const cut = only(critique(doc('deck', [title('title', 170), card('card', 380)]), narrow), 'overlap')
+    expect(cut.map((i) => [i.ids, i.severity])).toEqual([[['title', 'card'], 'error']])
+    expect(cut[0]!.message).toMatch(/partly hidden/)
+    // the same title with the card below its last line, and a label on its own card
+    const label = text({ id: 'label', text: 'SOLO', x: 150, y: 470 })
+    expect(only(critique(doc('deck', [title('clear', 170), card('below', 420), label]), narrow), 'overlap')).toEqual([])
+  })
+
   it('text-on-picture flags busy pixels without a scrim and passes a scrimmed picture', () => {
     const photo = createImage({ id: 'photo', src: png(3000, 2000), x: 0, y: 0, width: 1920, height: 1080 })
     const title = text({ id: 'title', text: 'Over the photo', color: '#ffffff', x: 200, y: 200, width: 800 })

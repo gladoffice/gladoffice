@@ -19,6 +19,7 @@ import {
   element,
   elementId,
   elementIds,
+  onePage,
   pageIndex,
   pageRef,
   picture,
@@ -57,7 +58,7 @@ export const ARRANGE_OP_SCHEMAS = {
       ids: elementIds,
       dir: z.enum(['front', 'back', 'forward', 'backward']),
     })
-    .describe('Bring to front, send to back, or one step forward/backward (top-level elements)'),
+    .describe("Bring to front, send to back, or one step forward/backward among the element's siblings (any depth; in an auto layout the flow order stays and an in-flow element moves past its absolute siblings)"),
   groupElements: z
     .object({ op: z.literal('groupElements'), ids: z.array(elementId).min(2) })
     .describe('Group two or more top-level elements of one page. Returns the group id'),
@@ -178,7 +179,8 @@ type ArrangeOp = {
 export function applyArrangeOp(doc: ArtboardDocument, op: ArrangeOp): OpRecord {
   switch (op.op) {
     case 'reorderElement': {
-      const page = topLevelPage(doc, op.ids)
+      // at any depth: each among its siblings (an auto layout keeps its flow order)
+      const page = onePage(doc, op.ids)
       reorderElements(page, op.ids, op.dir)
       return { op: op.op, page: page.id }
     }

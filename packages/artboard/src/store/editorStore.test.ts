@@ -258,6 +258,42 @@ describe('alignment & ordering', () => {
     expect(order()).toEqual([a.id, b.id, c.id])
   })
 
+  // live check 2026-11-07: every element of a converted website page was refused as "inside a group"
+  it('reordering in an auto layout keeps the flow order', () => {
+    const out = (id: string) => createShape({ id, layout: { absolute: true } })
+    const flow = (id: string) => createShape({ id })
+    const group: GroupElement = {
+      ...createShape({ id: 'frame', width: 400, height: 400 }),
+      type: 'group',
+      autoLayout: { direction: 'column', gap: 0, padding: { t: 0, r: 0, b: 0, l: 0 }, align: 'start', justify: 'start' },
+      children: [out('ground'), flow('a'), flow('b'), out('deco'), flow('c')],
+    } as unknown as GroupElement
+    group.children[2]!.responsive = { phone: { order: 9 } }
+    store().addElements([group])
+    const order = () => (findElement(store().doc.pages[0], 'frame') as GroupElement).children.map((e) => e.id)
+    // an in-flow child goes past the out-of-flow ones; its flow siblings keep their side of it
+    store().reorderElements(['a'], 'front')
+    expect(order()).toEqual(['ground', 'deco', 'a', 'b', 'c'])
+    store().reorderElements(['b'], 'backward')
+    expect(order()).toEqual(['ground', 'a', 'b', 'deco', 'c'])
+    store().reorderElements(['c'], 'back')
+    expect(order()).toEqual(['a', 'b', 'c', 'ground', 'deco'])
+    // an out-of-flow child moves as on a free page
+    store().reorderElements(['ground'], 'back')
+    expect(order()).toEqual(['ground', 'a', 'b', 'c', 'deco'])
+    store().reorderElements(['deco'], 'backward')
+    expect(order()).toEqual(['ground', 'a', 'b', 'deco', 'c'])
+    // a phone order beside the indices is kept by writing each sibling's old index
+    const kids = (findElement(store().doc.pages[0], 'frame') as GroupElement).children
+    expect(kids.find((e) => e.id === 'b')!.responsive?.phone?.order).toBe(9)
+    expect(kids.find((e) => e.id === 'c')!.responsive?.phone?.order).toBeTypeOf('number')
+    // a free group's children reorder among themselves
+    const free = { ...group, id: 'free', autoLayout: undefined, children: [flow('x'), flow('y')] } as GroupElement
+    store().addElements([free])
+    store().reorderElements(['x'], 'front')
+    expect((findElement(store().doc.pages[0], 'free') as GroupElement).children.map((e) => e.id)).toEqual(['y', 'x'])
+  })
+
   it('setElementOrder applies an explicit order', () => {
     const a = createShape({})
     const b = createShape({})
