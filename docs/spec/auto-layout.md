@@ -859,6 +859,12 @@ approximation (catalogue reports only).
   is where its line is. Labels in it scale with it; in a template, its reading texts
   (values, headings, captions) are then moved out by hand (Template validator,
   `scaled-text`).
+- **Headings over columns** (live check 2026-11-07). A one-line text narrower than its box
+  (a centred "How it works" in a 1,280 px box over three step columns) is cut by its ink,
+  which can sit inside one column; a column cut that runs through such a text's own box is
+  not taken, so the text is a row of its own above the columns. Before, the heading joined
+  the middle column, which widened to it and moved 112 px left of where it was designed
+  (deepseek-v4-pro's Ledgerly page; `a heading over columns stays a row above them`).
 - **Text partly over art** (a title over the edge of a picture or plain shape) is cut from
   it when the overlap is at most a third of the text's extent on that axis; the overlap
   stays as a negative margin, so the desktop is the design and a phone stacks them apart.

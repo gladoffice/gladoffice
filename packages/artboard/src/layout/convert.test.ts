@@ -68,6 +68,19 @@ describe('convertPage', () => {
     expect(boxes.get(els[2]!.id)).toMatchObject({ x: 760, y: 100, width: 560, height: 300 })
   })
 
+  // live check 2026-11-07: the centred heading joined the middle column, which moved 112 px left
+  it('a heading over columns stays a row above them', () => {
+    const head = text(80, 1140, 1280, 48, { text: 'How it works', fontSize: 38, align: 'center' })
+    const cols = [150, 570, 990].flatMap((x) => [
+      text(x, 1240, 300, 34, { text: '2. Review automatically', fontSize: 20 }),
+      text(x, 1284, 300, 52, { text: 'Transactions reconcile and categorize themselves.', fontSize: 15 }),
+    ])
+    const c = convertPage(page([head, ...cols], 1500), 1440, measure)
+    expect(c.moved).toEqual([])
+    const { boxes } = resolveLayout(c.page, 1440, measure)
+    for (const el of cols) expect(boxes.get(el.id)).toMatchObject({ x: el.x, y: el.y })
+  })
+
   it('columns stack on phone', () => {
     const a = text(120, 100, 560, 30)
     const p = pic(760, 100, 560, 300)

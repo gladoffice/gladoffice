@@ -268,6 +268,28 @@ function widestGap(
     : null
 }
 
+/** the x extent of an item's own box: a text's ink can be narrower than the box it was drawn in */
+function drawnSpan(it: Item): [number, number] {
+  const el = it.el
+  if (el.type !== 'text' || tilted(el) || el.vertical || el.width <= it.box.w) return [it.box.x, right(it.box)]
+  const x =
+    el.align === 'center'
+      ? it.box.x + it.box.w / 2 - el.width / 2
+      : el.align === 'right'
+        ? right(it.box) - el.width
+        : it.box.x
+  return [x, x + el.width]
+}
+
+/** a column cut that runs through the box of an item on one side of it */
+function splitsBox(g: { before: Item[]; after: Item[] }): boolean {
+  const line = (Math.max(...g.before.map((i) => right(i.box))) + Math.min(...g.after.map((i) => i.box.x))) / 2
+  return [...g.before, ...g.after].some((i) => {
+    const [a, b] = drawnSpan(i)
+    return a < line - TOL && b > line + TOL
+  })
+}
+
 /** nested nodes of the same direction become one */
 function flat(kind: 'rows' | 'cols', parts: RNode[]): RNode {
   const children = parts.flatMap((p) => (p.kind === kind ? p.children : [p]))
@@ -286,7 +308,10 @@ interface CutOptions {
 function cut(items: Item[], opts: CutOptions, stuck: string[]): RNode {
   if (items.length === 1) return single(items[0]!, opts, stuck)
   const gy = widestGap(items, 'y')
-  const gx = widestGap(items, 'x')
+  let gx = widestGap(items, 'x')
+  // a one-line text narrower than its box (a centred heading over a row of columns) sits in
+  // one column by its ink, but its box spans the columns: it is a row of its own above them
+  if (gy && gx && splitsBox(gx)) gx = null
   if (gy && (!gx || gy.size >= gx.size))
     return flat('rows', [cut(gy.before, opts, stuck), cut(gy.after, opts, stuck)])
   if (gx) {
