@@ -96,7 +96,7 @@ sites`). Thumbnails and previews remain on their existing projects.
     and test builds), they are in the site's own `/styles/thumb/` folder. A deploy sets it to
     `https://thumb0.gladoffice.com/` and publishes `dist-styles-thumb/` there, with a
     `_headers` file like the picture site's (CORS for every file, `Cross-Origin-Resource-Policy:
-same-site`, `Cache-Control: no-cache`): the pages leave no room under the 20,000-file limit
+cross-origin`, `Cache-Control: no-cache`): the pages leave no room under the 20,000-file limit
     of the main project for 10,000 thumbnails. When the thumbnail site fills, `thumb1` takes the
     next ones, as the template sites do.
   - `GLADOFFICE_STYLES_PREVIEWS_URL`: where the live previews are served (owner decision,

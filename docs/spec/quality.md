@@ -624,7 +624,8 @@ dialog stay out of the shell and the catalogue index`.
   `the picture library stays out of the shell and the catalogue index`.
 - Stylepick engine chunk (editors.md › Changing design items): `@gladoffice/stylepick/engine` is
   code only (its style data is static files, stylepick.md 5.8.11) and loads on demand as one
-  chunk (`apps/web/src/stylepick-engine.ts`) of at most **40 KB gzip**. The preview worker
+  chunk (`apps/web/src/stylepick-engine.ts`) of at most **42 KB gzip** (40 KB until 2026-11-06; owner decision, after the
+  entry reached 41,487 B with the navigation colours of `artboard/src/text/nav-state.ts`). The preview worker
   imports that same file by the URL the page sends it, so its load is an HTTP cache hit. Start
   blank (`@gladoffice/stylepick/engine/blank`, stylepick.md 5.8.13) is the one part allowed a
   chunk of its own beside it, loaded on the first Start blank: only the style site's `/new` link
@@ -737,7 +738,7 @@ library controls are links to the library route that handle only a plain click`
    - `site-metadata`: `llms.txt`, `agents.md`, the `.glad` schema, the web manifest,
      `robots.txt` and `sitemap.xml` with their types.
    - `font-site`: `manifest.json`, a family's `faces.json` and one WOFF2 file, each with
-     `Access-Control-Allow-Origin: *` and `Cross-Origin-Resource-Policy: same-site`; the
+     `Access-Control-Allow-Origin: *` and `Cross-Origin-Resource-Policy: cross-origin`; the
      manifest `no-cache`, the font immutable.
    - `template-site`: the Presentation catalogue and its first template, public and
      `no-cache`.

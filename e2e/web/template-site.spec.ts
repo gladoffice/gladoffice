@@ -2,8 +2,8 @@
 // Templates load as files (docs/spec/architecture.md, Templates). With
 // GLADOFFICE_TEST_TEMPLATES_URL (a build with GLADOFFICE_TEMPLATES_URL) they come from the
 // template site, a same-site subdomain in production. Locally the main site runs on
-// 4174 and the template site on 4175: different origins on an IP host need CORS because
-// Chromium's CORP same-site check excludes IP hosts. Without it they come from the
+// 4174 and the template site on 4175, different origins on an IP host; the sites send
+// CORP cross-origin, so pictures load there with CORS or without. Without it they come from the
 // main site's own templates/ folder. With
 // GLADOFFICE_TEST_IMAGES_URL (a build with GLADOFFICE_IMAGES_URL) the pictures come from
 // the picture site (docs/spec/architecture.md, Pictures site), another origin of the same
@@ -116,7 +116,7 @@ test('the template site serves templates and pictures to the main site', async (
     const response = await request.get(new URL(path, site).href)
     expect(response.status(), path).toBe(200)
     expect(response.headers()['access-control-allow-origin']).toBe('*')
-    expect(response.headers()['cross-origin-resource-policy']).toBe('same-site')
+    expect(response.headers()['cross-origin-resource-policy']).toBe('cross-origin')
   }
   const csp = (await request.get('/')).headers()['content-security-policy']
   // with a picture site the template site holds no picture, and shows none
@@ -131,7 +131,7 @@ test('the picture site serves pictures to the main site', async ({ request }) =>
   const response = await request.get(new URL(encodeURIComponent(firstPicture), pictureBase).href)
   expect(response.status()).toBe(200)
   expect(response.headers()['access-control-allow-origin']).toBe('*')
-  expect(response.headers()['cross-origin-resource-policy']).toBe('same-site')
+  expect(response.headers()['cross-origin-resource-policy']).toBe('cross-origin')
   expect(response.headers()['cache-control']).toBe('no-cache')
   const csp = (await request.get('/')).headers()['content-security-policy']
   const origin = new URL(pictureBase!).origin
@@ -150,7 +150,7 @@ test('pictures of a further picture site come from that site', async ({ page, re
   const response = await request.get(new URL(encodeURIComponent(name), second).href)
   expect(response.status()).toBe(200)
   expect(response.headers()['access-control-allow-origin']).toBe('*')
-  expect(response.headers()['cross-origin-resource-policy']).toBe('same-site')
+  expect(response.headers()['cross-origin-resource-policy']).toBe('cross-origin')
   expect((await request.get(new URL(encodeURIComponent(name), pictureSite).href)).status()).toBe(
     404,
   )

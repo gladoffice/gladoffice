@@ -85,7 +85,7 @@ describe('template site build', () => {
       '/a.json',
     )
     expect(headers['Access-Control-Allow-Origin']).toBe('*')
-    expect(headers['Cross-Origin-Resource-Policy']).toBe('same-site')
+    expect(headers['Cross-Origin-Resource-Policy']).toBe('cross-origin')
   })
 
   it('writes the translation shards (template-semantics.md, Translations)', () => {
