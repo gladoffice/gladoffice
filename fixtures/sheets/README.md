@@ -103,7 +103,8 @@ values.
   (landscape, the chart filling the page, a data table below the plot). GladOffice opens
   the chart sheet as a tab and keeps it on save; its print and PDF were an empty page
   and are now one landscape page with the chart (2026-11-06). The data table below the
-  plot is not drawn.
+  plot is drawn as Excel draws it (categories, then Wholesale, Retail, Online with their
+  keys and values, all borders; 2026-11-07, needs the rebuilt xlsx WASM).
 - `22-images-shapes.xlsx`: Excel draws the connector's arrowhead; GladOffice does not.
 - `27-cjk-rtl.xlsx`: GladOffice now grows the title row like Excel and shows the [DBNum2]
   financial numerals (12345 as Excel shows it, 2026-11-06).

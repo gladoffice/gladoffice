@@ -2243,6 +2243,7 @@ function ChartVisual({
             textBox={textBox}
             categoryAxis={categoryAxisText}
             plotAreaFill={plotAreaFill}
+            dataTable={chart.dataTable}
             onElement={selectElement}
             selectedEl={selectedEl}
           />
@@ -2785,10 +2786,13 @@ export function BarChart({
   textBox,
   categoryAxis,
   plotAreaFill,
+  dataTable,
   onElement,
   selectedEl,
 }: {
   readonly seriesList: readonly ChartSeries[]
+  /// c:dTable: the data table under the plot (column charts).
+  readonly dataTable?: ChartMetadata['dataTable']
   /// chart.series index of each seriesList entry (selection targets).
   readonly seriesIndices?: readonly number[] | undefined
   readonly textBox?: ChartTextBox | undefined
@@ -3229,15 +3233,41 @@ export function BarChart({
     catPt * layoutFor(320).unit,
     (categoryAxis?.titleSize ?? AXIS_TITLE_PT) * layoutFor(320).unit,
   )
-  const viewBoxHeight = bottom.viewBoxHeight
+  // c:dTable (docs/spec/editors.md, chart sheets): Excel's table of the plotted values
+  // under the plot; its header row of categories replaces the axis labels
+  const table = dataTable
+    ? dataTableLayout(
+        dataTable,
+        [
+          ...(isStacked ? [...seriesList.keys()].reverse() : [...seriesList.keys()]).map(
+            (index) => ({
+              series: seriesList[index]!,
+              color: seriesColor(seriesList[index]!, index),
+            }),
+          ),
+          ...lineSeriesList.map((series, lineIndex) => ({
+            series,
+            color:
+              lineStroke(series, seriesList.length + lineIndex) ??
+              seriesColor(series, seriesList.length + lineIndex),
+          })),
+        ],
+        catPt * layoutFor(320).unit,
+      )
+    : null
+  const titleFont0 = (categoryAxis?.titleSize ?? AXIS_TITLE_PT) * layoutFor(320).unit
+  const viewBoxHeight = table
+    ? Math.ceil(table.bottom + (axisTitles?.category ? titleFont0 * 1.6 : 0) + 6)
+    : bottom.viewBoxHeight
   const { unit, extra } = layoutFor(viewBoxHeight)
   const catFont = catPt * unit
   const tickStride = categoryTickStride(categories, visibleCount, columnWidth, CHAR_EM * catFont)
   const textStyle = chartTextStyle(unit, categoryAxis, valueAxis)
+  const left = Math.max(extra, table ? 4 - table.labelLeft : 0)
   return (
     <svg
       className="chart-svg"
-      viewBox={`${-extra} 0 ${600 + extra} ${viewBoxHeight}`}
+      viewBox={`${-left} 0 ${600 + left} ${viewBoxHeight}`}
       role="img"
       style={textStyle}
     >
@@ -3316,7 +3346,7 @@ export function BarChart({
                 </text>
               )
             })}
-            {!categoryHidden && (
+            {!categoryHidden && !table && (
               <CategoryTick
                 x={62 + columnWidth * catSlot(index) + columnWidth / 2}
                 label={categories[index] ?? String(index + 1)}
@@ -3399,17 +3429,150 @@ export function BarChart({
             )}
           </text>
         ))}
+      {table && (
+        <DataTable
+          layout={table}
+          categories={Array.from(
+            { length: visibleCount },
+            (_, index) => categories[index] ?? String(index + 1),
+          )}
+          columnLeft={(index) => 62 + columnWidth * catSlot(index)}
+          columnWidth={columnWidth}
+        />
+      )}
       <TruncationNote shown={visibleCount} total={pointCount} />
       <AxisTitleTexts
         bottom={axisTitles?.category}
         left={axisTitles?.value}
-        bottomY={bottom.bottomY}
+        bottomY={table ? table.bottom + titleFont0 * 1.2 : bottom.bottomY}
         leftEdge={-extra}
         leftUnits={valueAxis?.displayUnitLabel}
         titleFont={(valueAxis?.titleSize ?? AXIS_TITLE_PT) * unit}
         labelFont={(valueAxis?.labelSize ?? AXIS_LABEL_PT) * unit}
       />
     </svg>
+  )
+}
+
+const DATA_TABLE_TOP = 280
+const DATA_TABLE_LINE = '#8c8c8c'
+
+type DataTableLayout = ReturnType<typeof dataTableLayout>
+
+/// A data table's rows and geometry (viewBox units): the header row of categories
+/// starts at the plot's bottom edge, each series row is headed by its key and name in
+/// a column left of the plot.
+function dataTableLayout(
+  flags: NonNullable<ChartMetadata['dataTable']>,
+  rows: readonly { readonly series: ChartSeries; readonly color: string }[],
+  font: number,
+) {
+  const rowHeight = font * 1.6
+  const key = flags.keys ? font * 0.6 : 0
+  const nameWidth = Math.max(0, ...rows.map((row) => row.series.name.length)) * CHAR_EM * font
+  const labelLeft = 62 - (nameWidth + (key ? key + font * 0.4 : 0) + font * 0.8)
+  return {
+    flags,
+    rows,
+    font,
+    rowHeight,
+    key,
+    labelLeft,
+    bottom: DATA_TABLE_TOP + rowHeight * (rows.length + 1),
+  }
+}
+
+function DataTable({
+  layout,
+  categories,
+  columnLeft,
+  columnWidth,
+}: {
+  readonly layout: DataTableLayout
+  readonly categories: readonly string[]
+  readonly columnLeft: (index: number) => number
+  readonly columnWidth: number
+}): React.JSX.Element {
+  const { flags, rows, font, rowHeight, key, labelLeft, bottom } = layout
+  const top = DATA_TABLE_TOP
+  const right = 62 + columnWidth * categories.length
+  const baseline = (row: number): number => top + rowHeight * row + rowHeight * 0.5 + font * 0.35
+  const line = (x1: number, y1: number, x2: number, y2: number, id: string): React.JSX.Element => (
+    <line key={id} x1={x1} y1={y1} x2={x2} y2={y2} stroke={DATA_TABLE_LINE} strokeWidth="0.75" />
+  )
+  const lines: React.JSX.Element[] = []
+  // between rows (the header's top edge is the plot's axis, drawn with the outline)
+  if (flags.horzBorder)
+    for (let row = 1; row <= rows.length; row++) {
+      if (row === rows.length && flags.outline) break
+      const y = top + rowHeight * row
+      lines.push(line(row === 1 ? labelLeft : 62, y, right, y, `h${row}`))
+    }
+  // between columns, the row-name column included
+  if (flags.vertBorder)
+    for (let column = 0; column < categories.length; column++)
+      if (column > 0 || !flags.outline)
+        lines.push(
+          line(62 + columnWidth * column, top, 62 + columnWidth * column, bottom, `v${column}`),
+        )
+  if (flags.outline) {
+    const body = top + rowHeight
+    lines.push(
+      line(62, top, right, top, 'ot'),
+      line(right, top, right, bottom, 'or'),
+      line(labelLeft, bottom, right, bottom, 'ob'),
+      line(labelLeft, body, labelLeft, bottom, 'ol'),
+      line(labelLeft, body, 62, body, 'oh'),
+      line(62, top, 62, bottom, 'oc'),
+    )
+  }
+  return (
+    <g className="chart-data-table" style={{ fontSize: font }}>
+      {lines}
+      {categories.map((category, index) => (
+        <text
+          key={`c${index}`}
+          x={columnLeft(index) + columnWidth / 2}
+          y={baseline(0)}
+          textAnchor="middle"
+        >
+          {category}
+        </text>
+      ))}
+      {rows.flatMap(({ series, color }, row) => [
+        ...(key
+          ? [
+              <rect
+                key={`k${row}`}
+                x={labelLeft + font * 0.4}
+                y={baseline(row + 1) - font * 0.35 - key / 2}
+                width={key}
+                height={key}
+                fill={color}
+              />,
+            ]
+          : []),
+        <text
+          key={`n${row}`}
+          x={labelLeft + font * 0.4 + (key ? key + font * 0.4 : 0)}
+          y={baseline(row + 1)}
+        >
+          {series.name}
+        </text>,
+        ...categories.map((_, index) => (
+          <text
+            key={`v${row}-${index}`}
+            x={columnLeft(index) + columnWidth / 2}
+            y={baseline(row + 1)}
+            textAnchor="middle"
+          >
+            {series.blanks?.includes(index)
+              ? ''
+              : formatLabelValue(series.values[index] ?? 0, undefined, series.numberFormat)}
+          </text>
+        )),
+      ])}
+    </g>
   )
 }
 

@@ -700,6 +700,17 @@ MiB and decodes the whole file with it` (`csv-import.test.ts`); unit
       (`print-pages.test.ts`), `a chart sheet's cells cannot be edited`
       (`sheet-edit-guard.test.ts`); Rust:
       `chartsheet_keeps_its_tab_and_renders_its_chart`.
+    - A chart's data table (`c:plotArea/c:dTable`) is drawn under the plot of a column
+      chart, on a sheet or a chart sheet, as Excel draws it (2026-11-07, checked against
+      Excel 2024's PDF of `fixtures/sheets/21`): a header row of the categories, which
+      replace the category axis labels, then a row per series with its values in the
+      series' number format, headed by the series name and, with `showKeys`, its legend
+      key; stacked columns list the series in stack order, top series first. Lines
+      between rows (`showHorzBorder`), between columns (`showVertBorder`) and round the
+      table (`showOutline`) follow the file. Horizontal bar and line charts do not draw
+      a data table yet. Acceptance: Rust `chart_data_table_flags_are_read`; Sheets
+      `a column chart draws its data table under the plot`
+      (`chart-data-table.test.ts`).
     - The browser bridge builds a workbook's metadata from the engine's open result and
       checks it against the strict schema, with a real engine in its test (the bridge
       test mocks the schema). Acceptance: `a workbook opened through the browser bridge

@@ -454,7 +454,20 @@ pub struct ChartMetadata {
     /// c:dLbls/c:txPr//a:defRPr shorthand (Numbers' white inside labels).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub data_label_style: Option<ChartTitleStyle>,
+    /// `c:plotArea/c:dTable`: the data table Excel draws under the plot.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub data_table: Option<ChartDataTable>,
     pub series: Vec<ChartSeries>,
+}
+
+/// `c:dTable` flags; an absent flag is off.
+#[derive(Clone, Debug, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct ChartDataTable {
+    pub horz_border: bool,
+    pub vert_border: bool,
+    pub outline: bool,
+    pub keys: bool,
 }
 
 #[derive(Clone, Debug, Serialize)]
