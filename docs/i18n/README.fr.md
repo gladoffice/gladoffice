@@ -6,6 +6,15 @@ Une suite bureautique dans le navigateur, conçue pour travailler en local, pour
 
 Basée sur GenOffice de Mainfunc, Inc., sous licence Apache-2.0. L'historique d'origine est conservé via le dépôt distant `upstream` ; consultez UPSTREAM.md pour connaître la version de référence exacte.
 
+## Préparation de l'environnement de développement
+
+Après le clonage, puis de nouveau après chaque pull, exécutez les deux commandes à la racine du dépôt :
+
+    bun install            # dependencies
+    bun run assets:fetch   # template pictures and hosted fonts
+
+Git ne contient pas les images des modèles ni les polices hébergées (packs.json les associe à des paquets des versions `assets-*` du dépôt) ; `bun install` seul les laisse donc manquantes et la compilation s'arrête sur une erreur. Le premier téléchargement représente environ 5,8 Go ; les autres clones et worktrees de la même machine réutilisent les paquets téléchargés. Ensuite, `bun run dev` démarre le serveur de développement.
+
 ## Compilation sur Ubuntu
 
 Utilisez Node 22.12+ (24 recommandé), Bun 1.4+, Rust stable, la cible wasm32 et wasm-bindgen-cli 0.2.114 :

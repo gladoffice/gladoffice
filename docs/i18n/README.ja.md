@@ -6,6 +6,15 @@
 
 Mainfunc, Inc. の GenOffice を基にしており、ライセンスは Apache-2.0 です。元の履歴はリモート `upstream` を通じて保存されています。正確な基準バージョンは UPSTREAM.md を参照してください。
 
+## 開発環境のセットアップ
+
+クローンした後と、プルするたびに、リポジトリのルートで次の2つのコマンドを実行してください。
+
+    bun install            # dependencies
+    bun run assets:fetch   # template pictures and hosted fonts
+
+テンプレートの画像とホストされるフォントはGitに含まれていません（packs.jsonが、リポジトリの`assets-*`リリースにあるパックに固定しています）。そのため`bun install`だけでは取得されず、ビルドがエラーで停止します。最初のフェッチでは約5.8 GBをダウンロードします。同じマシン上の他のクローンやworktreeは、ダウンロード済みのパックを再利用します。そのあと`bun run dev`で開発サーバーが起動します。
+
 ## Ubuntu でのビルド
 
 Node 22.12+（24 推奨）、Bun 1.4+、Rust stable、wasm32 ターゲット、wasm-bindgen-cli 0.2.114 を使用してください。

@@ -6,6 +6,15 @@ Uma suíte de escritório no navegador que prioriza o trabalho local, para docum
 
 Baseada no GenOffice da Mainfunc, Inc., sob Apache-2.0. O histórico original é preservado por meio do remoto `upstream`; consulte UPSTREAM.md para conhecer a versão de referência exata.
 
+## Configurar o ambiente de desenvolvimento
+
+Depois de clonar, e de novo após cada pull, execute os dois comandos na raiz do repositório:
+
+    bun install            # dependencies
+    bun run assets:fetch   # template pictures and hosted fonts
+
+O Git não guarda as imagens dos modelos nem as fontes hospedadas (o packs.json as fixa em pacotes das releases `assets-*` do repositório), então só o `bun install` as deixa ausentes e a compilação para com um erro. A primeira busca baixa cerca de 5,8 GB; outros clones e worktrees na mesma máquina reutilizam os pacotes baixados. Depois, `bun run dev` inicia o servidor de desenvolvimento.
+
 ## Compilar no Ubuntu
 
 Use Node 22.12+ (24 recomendado), Bun 1.4+, Rust estável, o destino wasm32 e wasm-bindgen-cli 0.2.114:

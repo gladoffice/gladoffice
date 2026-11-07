@@ -6,6 +6,15 @@ Kancelářský balík v prohlížeči, který upřednostňuje místní práci, p
 
 Vychází z GenOffice od Mainfunc, Inc., pod licencí Apache-2.0. Původní historie je zachována prostřednictvím vzdáleného repozitáře `upstream`; přesnou výchozí verzi najdete v UPSTREAM.md.
 
+## Příprava prostředí pro vývoj
+
+Po naklonování a znovu po každém stažení změn (pull) spusťte oba příkazy z kořenového adresáře repozitáře:
+
+    bun install            # dependencies
+    bun run assets:fetch   # template pictures and hosted fonts
+
+Git neobsahuje obrázky šablon ani hostovaná písma (packs.json je připíná k balíčkům ve vydáních `assets-*` repozitáře), takže samotné `bun install` je nechá chybět a sestavení skončí chybou. První stažení si vyžádá zhruba 5,8 GB; ostatní klony a worktrees na stejném počítači využijí již stažené balíčky. Poté `bun run dev` spustí vývojový server.
+
 ## Sestavení na Ubuntu
 
 Použijte Node 22.12+ (doporučeno 24), Bun 1.4+, stabilní Rust, cíl wasm32 a wasm-bindgen-cli 0.2.114:

@@ -6,6 +6,15 @@
 
 מבוססת על GenOffice של Mainfunc, Inc., ברישיון Apache-2.0. ההיסטוריה המקורית נשמרת באמצעות המאגר המרוחק `upstream`; ראו UPSTREAM.md לגרסת הבסיס המדויקת.
 
+## הכנת סביבת פיתוח
+
+לאחר השכפול, ושוב לאחר כל pull, הריצו את שתי הפקודות משורש המאגר:
+
+    bun install            # dependencies
+    bun run assets:fetch   # template pictures and hosted fonts
+
+Git אינו מכיל את תמונות התבניות ואת הגופנים המתארחים (packs.json מצמיד אותם לחבילות בגרסאות `assets-*` של המאגר), ולכן `bun install` לבדו משאיר אותם חסרים והבנייה נעצרת עם שגיאה. ה-fetch הראשון מוריד כ-5.8 GB; שכפולים ו-worktrees אחרים באותו מחשב משתמשים מחדש בחבילות שהורדו. לאחר מכן `bun run dev` מפעיל את שרת הפיתוח.
+
 ## בנייה על Ubuntu
 
 השתמשו ב-Node 22.12+ (מומלץ 24), ב-Bun 1.4+, ב-Rust יציב, ביעד wasm32 וב-wasm-bindgen-cli 0.2.114:

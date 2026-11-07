@@ -6,6 +6,15 @@ Paket aplikasi perkantoran di browser yang mengutamakan penggunaan lokal, untuk 
 
 Berbasis GenOffice oleh Mainfunc, Inc., dengan lisensi Apache-2.0. Riwayat asli dipertahankan melalui remote `upstream`; lihat UPSTREAM.md untuk versi dasar yang tepat.
 
+## Menyiapkan lingkungan pengembangan
+
+Setelah mengkloning, dan lagi setelah setiap pull, jalankan kedua perintah ini dari root repositori:
+
+    bun install            # dependencies
+    bun run assets:fetch   # template pictures and hosted fonts
+
+Git tidak menyimpan gambar template dan font yang di-host (packs.json menyematkannya ke paket pada rilis `assets-*` repositori), sehingga `bun install` saja membuatnya hilang dan proses build berhenti dengan kesalahan. Pengambilan pertama mengunduh sekitar 5,8 GB; klon dan worktree lain di mesin yang sama memakai ulang paket yang sudah diunduh. Setelah itu, `bun run dev` menjalankan server pengembangan.
+
 ## Membangun di Ubuntu
 
 Gunakan Node 22.12+ (24 disarankan), Bun 1.4+, Rust stabil, target wasm32, dan wasm-bindgen-cli 0.2.114:
