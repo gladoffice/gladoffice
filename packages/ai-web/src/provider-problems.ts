@@ -66,6 +66,9 @@ export function providerProblemOf(message: string): ProviderProblem | null {
 const TOO_LARGE =
   /context|too (large|long|many tokens)|maximum (context|length|input)|token limit|exceeds?|payload|request entity/
 const MODEL = /model/
+/** an account with no balance, credit or quota left (DeepSeek, OpenRouter, Anthropic, OpenAI) */
+const BALANCE =
+  /insufficient[ _](balance|credits?|funds|quota)|credit balance|exceeded your current quota/
 
 /**
  * The problem of a failed response. `fixedEndpoint`: Anthropic, OpenAI or Gemini, whose
@@ -78,11 +81,12 @@ export function classifyStatus(
 ): ProviderProblem {
   const text = body.toLowerCase()
   if (status === 401 || status === 403) return 'key'
-  if (status === 429) return 'rate-limit'
+  if (status === 429 || status === 402) return 'rate-limit'
   if (status === 413) return 'too-large'
   if (status >= 500) return 'server'
   if (status === 404) return fixedEndpoint || MODEL.test(text) ? 'model' : 'not-found'
   if (status === 400 || status === 422) {
+    if (BALANCE.test(text)) return 'rate-limit'
     if (TOO_LARGE.test(text)) return 'too-large'
     if (MODEL.test(text)) return 'model'
   }

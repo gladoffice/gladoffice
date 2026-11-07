@@ -395,7 +395,11 @@ output limit goes back to the model to split`). It is never a provider error.
     (`a tool call whose arguments are not valid JSON goes back to the model`).
 - **Provider problems** (`ProviderError.problem`, `packages/ai-web/src/provider-problems.ts`;
   `kind` stays the coarse `unauthorized`, `rate-limit`, `network` or `endpoint`): `key`
-  (HTTP 401 or 403), `rate-limit` (429), `not-found` (404 on a custom endpoint: the base
+  (HTTP 401 or 403), `rate-limit` (429; also 402 and a 400 whose body says the account
+  has no balance, credit or quota left, such as DeepSeek's 402 "Insufficient Balance" or
+  Anthropic's "credit balance is too low": its text asks the user to check their plan and
+  balance, where before it was `bad-request` and sent them to the model ID; live check
+  2026-11-07), `not-found` (404 on a custom endpoint: the base
   URL is wrong), `model` (a 400, 404 or 422 whose body talks about the model, or a 404
   from a fixed provider), `too-large` (413, or a 400 about the context length or request
   size), `bad-request` (any other 4xx), `server` (5xx: try again), `unreachable` (no
@@ -404,7 +408,8 @@ output limit goes back to the model to split`). It is never a provider error.
   never shown or passed on. Each problem has one fixed English message (the transport's
   error) and one localized text (`providerProblemText`, the settings dictionaries'
   `problem_*` keys) that the dock and Test connection show
-  (`provider failures are classified by status and body`).
+  (`provider failures are classified by status and body`, `an account out of balance is
+  the rate limit or quota, not a refused request`).
 - **Stream progress.** While an answer shows no text yet, the stream reports what it is
   doing, once per change: `thinking` (Anthropic thinking blocks, Gemini thought parts,
   DeepSeek `reasoning_content`) or `tool-input` with the tool's name. The transport

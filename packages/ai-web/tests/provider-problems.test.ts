@@ -44,6 +44,27 @@ describe('provider failures are classified by status and body', () => {
   ] as const)('HTTP %i %s → %s', (status, body, problem) => {
     expect(classifyStatus(status, body)).toBe(problem)
   })
+  it.each([
+    [
+      402,
+      '{"error":{"message":"Insufficient Balance","type":"insufficient_balance_error","code":"invalid_request_error"}}',
+    ],
+    [402, ''],
+    [
+      402,
+      '{"error":{"message":"Insufficient credits. Add more using https://openrouter.ai/credits"}}',
+    ],
+    [
+      400,
+      '{"type":"error","error":{"type":"invalid_request_error","message":"Your credit balance is too low to access the Anthropic API."}}',
+    ],
+    [400, '{"error":{"message":"You exceeded your current quota","code":"insufficient_quota"}}'],
+  ] as const)(
+    'an account out of balance is the rate limit or quota, not a refused request (HTTP %i %s)',
+    (status, body) => {
+      expect(classifyStatus(status, body)).toBe('rate-limit')
+    },
+  )
   it('a 404 from a fixed provider is the model', () => {
     expect(classifyStatus(404, '', true)).toBe('model')
   })

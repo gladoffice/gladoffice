@@ -907,7 +907,8 @@ export function createArtboardAgentSurface(
               },
               'Generated design rejected',
             )
-          const summary = `Described design (${built.doc.pages.length} ${deck() ? 'slides' : 'pages'})`
+          const count = built.doc.pages.length
+          const summary = `Described design (${count} ${deck() ? 'slide' : 'page'}${count === 1 ? '' : 's'})`
           // a website's or app's pages become auto layout, as templates are, so the export
           // reflows with CSS instead of shrinking the 1440 px page (responsive-web.md)
           const kind = resolveKind(store.doc)
