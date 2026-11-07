@@ -10,7 +10,7 @@ and photo treatment in one step; each of those eleven items can then be tuned on
 Every existing template works with every style.
 
 The style catalogue (1,085 styles), palettes, prompt fragments, search keywords and
-stimulus records come from byeskills (`~/githubprojects/glad-ai/byeskills`).
+stimulus records come from byeskills (the byeskills repository).
 Its quiz interface does **not** move: the user flow is designed anew here (section 7).
 byeskills drops its design module once this ships (section 11).
 

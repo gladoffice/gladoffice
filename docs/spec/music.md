@@ -1027,6 +1027,8 @@ recordings (the University of Iowa Musical Instrument Samples; never CC-BY).
 reference corpus (`tools/analyze/audio.ts`) at its pitch and dynamic and reports the
 loudness-weighted log-mel distance (dB) and MFCC distance to the recording over the first
 3 s. Lower is closer; two copies of the same recording score 0.3-4 dB.
+The recordings stay outside the repository, in `GLADOFFICE_SAMPLES` (default: `samples/`
+beside the checkout); every `samples/...` folder in the music specs is relative to it.
 
 **Analysis** (`tools/analyze/analyze.ts`, helpers `spectral-partials.ts` and
 `spectral-noise.ts`), per corpus note and dynamic:

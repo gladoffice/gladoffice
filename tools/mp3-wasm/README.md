@@ -17,8 +17,10 @@ bun run --filter @gladoffice/music test tests/audio-mp3.test.ts --maxWorkers 2
 The build runs `cargo build --locked --release --target wasm32-unknown-unknown -j 4`,
 then `wasm-opt -Oz` if available, and writes `apps/music/src/rusty_mp3.wasm`.
 No wasm-bindgen glue or runtime downloads from other origins are needed.
-The 2026-10-24 build used rustc 1.94.0 without wasm-opt: 142,030 bytes raw,
-59,271 bytes Brotli quality 11 (previously 135,863 / 57,159 bytes with 1.0.2).
+The build maps the home folder to `~` in the source paths of panic messages
+(`--remap-path-prefix`), so the binary names no local user. The 2026-11-07 build used
+rustc 1.94.0 without wasm-opt: 141,854 bytes raw, 59,165 bytes Brotli quality 11
+(previously 135,863 / 57,159 bytes with 1.0.2).
 The web notice generator includes the pinned crate's full license and the Rust
 standard library inventory. On a clean build machine, run the Rust test command
 first to fetch the locked source for the

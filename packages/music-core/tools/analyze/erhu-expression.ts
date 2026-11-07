@@ -2,10 +2,10 @@
 /** Measure erhu phrase pitch tracks and sustained-note vibrato from the approved CC0 files. */
 import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { readAudio, SR } from './audio'
+import { readAudio, SAMPLES, SR } from './audio'
 import { yin } from './split'
 
-const ROOT = '../samples/free/erhu'
+const ROOT = join(SAMPLES, 'free/erhu')
 export interface PitchFrame {
   t: number
   midi: number

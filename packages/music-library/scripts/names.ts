@@ -13,6 +13,10 @@ import { toTraditional } from '../../../tools/zh-tw.mjs'
 import type { LibraryNames } from '../src/catalog'
 
 export const PACKAGE = join(import.meta.dirname, '..')
+/** The import sources, outside the repository: GLADOFFICE_MUSIC_LIBRARY, or `music-library/`
+ * beside the checkout. */
+export const SOURCES =
+  process.env.GLADOFFICE_MUSIC_LIBRARY ?? join(import.meta.dirname, '../../../../music-library')
 /** the languages translators write; zh-TW follows zh */
 export const TRANSLATED = ['fr', 'zh', 'es', 'ja', 'ko'] as const
 export const LICENSE = 'SPDX-License-Identifier: Apache-2.0'

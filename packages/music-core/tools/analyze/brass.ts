@@ -19,9 +19,10 @@ import {
   soundingSeconds,
   writeWav,
   type CorpusNote,
+  SAMPLES,
 } from './audio'
 
-const PREVIOUS = '../samples/prev-synth/packages/music-core'
+const PREVIOUS = join(SAMPLES, 'prev-synth/packages/music-core')
 
 function compact(model: SpectralModel): SpectralModel {
   return {

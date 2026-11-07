@@ -2,6 +2,7 @@
 /** Build the pinned Rust encoder and commit its standalone WASM, without JS glue. */
 import { copyFileSync } from 'node:fs'
 import { spawnSync } from 'node:child_process'
+import { homedir } from 'node:os'
 import { fileURLToPath } from 'node:url'
 
 const cwd = fileURLToPath(new URL('.', import.meta.url))
@@ -10,8 +11,17 @@ const binary = new URL(
   import.meta.url,
 )
 const output = new URL('../../apps/music/src/rusty_mp3.wasm', import.meta.url)
+// Panic messages carry source paths: map the home folder (cargo registry, rustup) to `~`, so
+// the committed binary names no local user.
+const RUSTFLAGS = [process.env.RUSTFLAGS, `--remap-path-prefix=${homedir()}=~`]
+  .filter(Boolean)
+  .join(' ')
 function run(command, args) {
-  const result = spawnSync(command, args, { cwd, stdio: 'inherit' })
+  const result = spawnSync(command, args, {
+    cwd,
+    stdio: 'inherit',
+    env: { ...process.env, RUSTFLAGS },
+  })
   if (result.error) throw result.error
   if (result.status !== 0) throw new Error(`${command} failed (${result.status})`)
 }

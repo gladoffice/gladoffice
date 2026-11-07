@@ -29,6 +29,7 @@ import {
   soundingSeconds,
   writeWav,
   type CorpusNote,
+  SAMPLES,
 } from './audio'
 import { segments, notePitch } from './split'
 import { spectralAudio } from './spectral-audio'
@@ -43,7 +44,7 @@ import {
 import { distance } from './score'
 import { noiseBands } from './spectral-noise'
 
-const FREE = '../samples/free'
+const FREE = join(SAMPLES, 'free')
 const NAMES = ['dizi', 'shakuhachi', 'quena', 'ney'] as const
 type Name = (typeof NAMES)[number]
 const DIZI = [

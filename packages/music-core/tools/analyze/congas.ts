@@ -13,6 +13,7 @@
  */
 import { readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { SAMPLES } from './audio'
 import type { BandModel } from '../../src/synth/instruments/bands'
 
 const dir = join(import.meta.dirname, '../../models')
@@ -41,8 +42,5 @@ model.modes!.slap = model.modes!.open!.map((modes) =>
 const json = JSON.stringify(model) + '\n'
 writeFileSync(join(dir, 'modes-congas.json'), json)
 // Keep the intermediate analysis outside git for later refits.
-renameSync(
-  input,
-  '../samples/scratch/asia-hand-drums/bands-congas.json',
-)
+renameSync(input, join(SAMPLES, 'scratch/asia-hand-drums/bands-congas.json'))
 console.log(`congas: ${Buffer.byteLength(json)} bytes`)

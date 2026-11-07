@@ -104,10 +104,10 @@ the encoded candidate, preserving the lowest envelope distance.
 The HEAD export has its own data cache, so the demo run preloads its disk loader:
 
 ```sh
-bun --preload ../samples/asia-work/previous-data.ts \
+bun --preload ../../../samples/asia-work/previous-data.ts \
   scripts/realism-demos.ts \
-  ../b-plan/instruments/demos/asia.json \
-  ../music-library/instrument-demos-v2
+  ../../../b-plan/instruments/demos/asia.json \
+  ../../../music-library/instrument-demos-v2
 ```
 
 That external preload imports `src/synth/data-disk.ts` from the configured HEAD root
