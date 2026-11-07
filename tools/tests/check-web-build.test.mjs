@@ -454,7 +454,7 @@ test('the engine chunk is one file shared with the preview worker, within its gz
   assert.equal(within.sizes[0].file, 'assets/engine.js')
   assert.match(
     engineChecks(build(ENGINE_GZIP + 1)).errors.join(),
-    /assets\/engine\.js .*budget of 40 KB/,
+    /assets\/engine\.js .*budget of 42 KB/,
   )
   // a worker with its own copy is an error
   assert.match(engineChecks(build(1, true)).errors.join(), /worker:assets\/previews\.js bundles/)

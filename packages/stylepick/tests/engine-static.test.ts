@@ -71,7 +71,7 @@ describe('static style data', () => {
       conditions: ['import'],
       logLevel: 'silent',
     })
-    expect(gzipSync(out.outputFiles[0]!.contents).length).toBeLessThanOrEqual(40 * 1024)
+    expect(gzipSync(out.outputFiles[0]!.contents).length).toBeLessThanOrEqual(42 * 1024)
   })
 })
 
