@@ -48,6 +48,7 @@ import {
 } from './content'
 import { readGuide } from '@gladoffice/platform/op-catalog'
 import { applyDesignOpsInPlace, describeDesign, newErrors } from './design-ops'
+import { DESIGN_GUIDE } from './design-guide'
 import { DESIGN_RULES } from './design-rules'
 import { buildDesign, restyle } from './generate'
 import { measureText } from './measure-text'
@@ -592,6 +593,7 @@ export function createArtboardAgentSurface(
           : []),
         ...(deck() ? [DECK_PROMPT] : []),
         DESIGN_RULES,
+        `## Full design guide\n\n${DESIGN_GUIDE}`,
         ...(store.stylePicker
           ? [
               'When the user asks for a design in a named style, read style_prompt for that style id first and follow it.',

@@ -4,7 +4,9 @@
  * (docs/spec/ai.md, Design rules): the in-app agent's `guide design` topic, the CLI's and
  * MCP server's `guide design design`, and the styles site's "Full design guide" prompt
  * option (docs/spec/styles-site.md, Prompt). A condensation of packages/templates/TASTE.md
- * for anyone making a design rather than a template; mirror edits of TASTE.md here.
+ * for anyone making a design rather than a template, merged with the style prompts' design
+ * guide (packages/stylepick/src/prompt/strings.ts, `guide`; docs/spec/stylepick.md 8.1);
+ * mirror edits of either here.
  * DESIGN_RULES (design-rules.ts) is its always-on short form.
  * No imports: the CLI bundles this file as it is.
  */
@@ -47,6 +49,7 @@ When the user chose a style, the style decides colour, type and detail; this gui
 - **Emphasis stays in the family:** the italic or bold of the same face, or a size step; never a different font dropped in, never one recoloured word.
 - **Mono is for code, data and measurements**, never a costume for "technical".
 - **Native scripts.** Chinese, Japanese, Korean, Thai, Arabic, Devanagari, Hebrew and Greek text uses a face of that script, chosen for the world (Mincho or Gothic, Kufi or Naskh, looped or loopless Thai). Never a Latin fallback, never missing glyphs.
+- **Reading text.** Body line height 1.4-1.6 (1.6-1.8 for Chinese, Japanese and Korean), 45-75 characters a line.
 - **Minimum sizes.** Slides 1920 wide: nothing under 24 px, body 28-40 px. Social posts 1080 wide: nothing under 22 px. Print pages about 800 px wide: nothing under 11 px.
 - **Hand-drawn faces** are welcome for casual, warm or funny pieces, for the display line or the whole design, in the text's own script.
 
@@ -63,7 +66,8 @@ When the user chose a style, the style decides colour, type and detail; this gui
 
 ### 5. Pictures
 
-- **Real pictures, not chrome.** A design needs at least one real picture (decks and websites more): a photograph or illustration from the library, one the user brings, or a generated one. Where none fits, leave an empty picture frame the user fills, sized and placed as the design intends.
+- **Real pictures, not chrome.** A design needs at least one real picture (decks and websites more): a photograph or illustration from the library, one the user brings, or a generated one. Where none fits, leave an empty picture frame the user fills, sized and placed as the design intends; if you cannot make pictures, label the frame with the prompt you would give an image tool.
+- **Few and large**, each with a job; nothing important cropped.
 - **No pictures built from shapes:** no fish from a blob and a triangle, no product screen faked from rectangles. Geometry is fine when it is geometry: rules, frames, data marks, a seal, a pattern field from the region's print tradition.
 - **One visual language:** the same light, medium and grade on every page.
 - **A signature picture** with a bold composition: extreme top-down, vast negative space, macro texture, cutaway or diorama, with the negative space where the type goes.
@@ -77,8 +81,9 @@ When the user chose a style, the style decides colour, type and detail; this gui
 
 ### 6. Copy
 
-- **Real-sounding content.** Use the user's real content. Where you must invent: plausible names, venues, dates, addresses, handles and prices, local to the language and place. Never lorem ipsum, John or Jane Doe, Acme, "Your title here". Tell the user which invented facts to replace.
-- **Concrete verbs.** Not elevate, seamless, unleash, next-gen, revolutionize, empower, supercharge, cutting-edge, world-class or game-changer.
+- **Only the user's facts.** Use the facts, numbers, dates, platforms and offers the user gave; never add a stage, feature, testimonial, award, statistic or claim. Where a fact the piece needs is missing, leave a visible placeholder naming it ("[date]", "[venue]") and tell the user; never lorem ipsum, John or Jane Doe, Acme or "Your title here". Sample content the user asked for (a template, a mock-up) is plausible and local to the language and place.
+- **Specific.** A headline only this subject could carry; buttons that say what they do.
+- **Short and concrete.** Concrete verbs, Not elevate, seamless, unleash, next-gen, revolutionize, empower, supercharge, cutting-edge, world-class or game-changer.
 - **No aphoristic cadence** ("Not a tool. A partner." / "X. No Y."), no fake precision (99.99 %, 4.1x) unless it is labelled as an example, one register throughout.
 - **Self-audit.** Re-read every visible string; rewrite anything broken, vague, cute-but-wrong, or an AI trying to sound thoughtful. A boring true sentence beats a clever false one.
 
@@ -91,11 +96,14 @@ When the user chose a style, the style decides colour, type and detail; this gui
 
 ### 8. Kinds of pieces
 
-- **Decks.** A story with a beginning, middle and close; each slide one clear job, with text boxes roomy enough for a slightly longer real sentence. At least 4 layout families across 6 slides, never 3 picture-and-text splits in a row. End on a real close (an ask, a contact, a date), not "Thank you". Speaker notes: 2-4 sentences a speaker would actually say. Click builds only where a speaker reveals points; one transition family, 400-700 ms. Charts are data marks with real proportions and labels, never chart-like decoration.
-- **Posters, social posts and cards** read in half a second: the headline and the picture must work at thumbnail size (about 300 px wide). Respect each format's safe areas (stories and reels keep the top 220 px and bottom 300 px free of key text); a video thumbnail carries 3-5 words, huge, at high contrast.
-- **Websites and apps:** the first screen is the thesis; real navigation, sections that each do one job, the same composition rules.
+- **Decks.** 16:9 (1920 × 1080). Outline first: for each slide its role, title, one-sentence point and main visual; a story with a beginning, middle and close, one idea per slide. Titles state the point ("Bookings up 28 % since May", not "Bookings") in one or two lines, 56-96 px; about 40 words a slide at most, and a crowded slide is split rather than shrunk. One grid and margin system on every slide, titles and recurring elements in the same place; text boxes roomy enough for a slightly longer real sentence. At least 4 layout families across 6 slides, never the same layout twice in a row or 3 picture-and-text splits in a row, a quiet slide after a dense one. Three or more numbers become a chart (data marks with real proportions, direct labels, the key value highlighted), steps a flow; one big number can be a whole slide. End on a real close (an ask, a contact, a date), not "Thank you". Speaker notes: 2-4 sentences a speaker would actually say. Click builds only where a speaker reveals points; one transition family, 400-700 ms.
+- **Posters and flyers:** a fixed-size artboard (A3 portrait, 1080 × 1350 px), not a scrolling page. One dominant element and three clear levels (headline, key facts, fine print); a headline of a few words; date, place and how to take part grouped where the eye ends. A visual idea, picture and words in one composition, rather than decoration. Everything important at least 5 % inside the edges; for print 3 mm bleed and fine print at 8 pt or more; contrast that survives printing and daylight.
+- **Social posts:** the platform size (1080 × 1080, 1080 × 1350, or 1080 × 1920 for a story, which keeps key text out of the top 220 and bottom 300 px). One subject, one message, a headline of 3-8 words at 80 px or more; no fine print, links or QR codes nobody can use in a feed. A carousel opens with a hook, gives one idea per slide and ends with the next step, one visual system with a different composition on each slide. A video thumbnail carries 3-5 words, huge, at high contrast.
+- **Posters, social posts and cards** read in half a second: the headline and the picture must work at thumbnail size (about 300 px wide).
+- **Cards:** a fixed small format (an invitation at 5 × 7 in, a business card at 85 × 55 mm), a front and, if needed, a quieter back; one main message, the essentials (names, date, time, place, how to reply) grouped, nothing under 7 pt on a business card or 9 pt elsewhere; text 4 mm inside the trim, 3 mm bleed for print.
+- **Websites and apps:** the first screen is the thesis and offers one main action; real navigation, sections that each do one job and have their own composition, not the reflex hero, three features, testimonials, call to action. Responsive from 320 px with no sideways scrolling, one column on phones; body 16-18 px, nothing under 14 px, section headings at least 32 px on desktop; check at 320, 390, 768 and 1280 px. Whatever goes to an address is a link, even styled as a button; links to other sites open in a new tab. Every link and button has visible hover and focus states that neither move it nor hide its text, and a 44 px target. With light and dark palettes, follow the system setting and check contrast in both. Motion short (150-500 ms, transform and opacity), entrances once, nothing moving endlessly, none under reduced motion; content visible without scripts. Semantic structure, alt text, labels above inputs; icons from one set at one stroke weight.
 - **Logos:** one idea (a monogram with meaning, the product's action, a fused metaphor, negative space, construction geometry); no generic lightning bolts, crests, sparkles or random animals. Show the mark and the wordmark; it must survive at 48 px.
-- **Résumés and documents:** real structure with real-length content; the typography carries it.
+- **Résumés and documents:** real structure with real-length content; the typography carries it. A4 or Letter with 18-25 mm margins, body 10-12 pt; heading levels clearly stepped, as for a table of contents. The style leads on the cover, headings, rules and accents; body pages stay calm and print well in greyscale. Open with a short lead that states the point; pull one quotation or key figure out large as a page's focal point. Tables with header rows, aligned numbers with units, no vertical rules; figures with captions; headings stay with their text, no single line stranded at a page's top or bottom; page numbers and a running header.
 - **Fun pieces** (birthdays, kids' parties, pets, school, clubs, cafés, small shops, hobbies): casual, cute, warm or funny is right, with bright saturated hues on white or a pale ground, hand-drawn type and doodled artwork. A serious subject can still take a surprising, divergent idea.
 
 ### 9. Lines, edges and light depth
@@ -113,5 +121,5 @@ Nearly every generated timeline is a thin straight rule with small dots and thre
 
 - **Build the whole piece, render it, look at every page, fix everything in one batch, render once more, and stop.** Two looking rounds are the ceiling; endless self-review does worse what a fresh reviewer does better. If you can ask a fresh reviewer (a subagent without your transcript), send it the renders, the brief and this guide, ask for the three weakest things, fix them and stop.
 - **Mechanical checks:** no text clipped, running off the page, or touching another text or shape; contrast and minimum sizes met; every picture's subject inside its crop.
-- **Look like a designer**, not a validator: would this stop a scroll? Is the subject in it? Blurred, does the main element still read first? Would it fit another subject unchanged, or could you guess it from its kind alone? Then it failed. Does every element have a job?
+- **Look like a designer**, not a validator: would this stop a scroll? Is the subject in it? Blurred, does the main element still read first? Would it fit another subject unchanged, or could you guess it from its kind alone? Then it failed. Does every element have a job? With a chosen style: has it been toned down?
 `
