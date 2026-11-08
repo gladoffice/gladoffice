@@ -107,7 +107,7 @@ its fields (design: `Usage: … (fields: guide <topic>)`; the CLI: `gladoffice g
   | PDF                                             | 35.2 KB  | 23.7 KB | 26,000     |
   | Design, Website & App, Slides                   | 27.4 KB  | 12.3 KB | 15,250     |
   | the same, styled, with a brief                  | —        | 14.9 KB | 15,500     |
-  | Design, with the design rules and guide (11-08) |          | 37.2 KB | 37,500     |
+  | Design, with the design rules and guide (11-08) |          | 40.7 KB | 41,000     |
   | Sheets                                          | 14.2 KB  | 14.1 KB | 15,500     |
   | Sheets with the workbook prompt (2026-11-05)    |          | 19.1 KB | 20,000     |
   | Code & Text                                     | 2.8 KB   | 2.8 KB  | none       |
