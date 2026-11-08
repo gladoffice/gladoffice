@@ -1244,6 +1244,10 @@ body > .site-footer {
     grid-column: 2;
     min-width: 0;
   }
+  /* the full-bleed title photo stops at the content's edge, short of the contents list */
+  .v-contact .top .top-title {
+    margin-inline-end: 0;
+  }
   /* the popover's own placement undone: in the page's flow, beside the content */
   .toc[popover] {
     grid-column: 3;
@@ -2456,7 +2460,7 @@ body > .site-footer {
 }
 /* contact on a phone: the photograph above the name, fading into the page, never under the text */
 @media (max-width: 860px) {
-  .v-contact .top-title {
+  .v-contact .top .top-title {
     padding-top: 54vw;
     background:
       linear-gradient(to bottom, transparent 34vw, var(--g) 60vw),
