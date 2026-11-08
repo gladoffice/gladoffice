@@ -1,0 +1,19 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * The design rules every GladOffice AI gets for a new design, the in-app agent and the MCP
+ * server alike (docs/spec/ai.md, Design rules): the short form of the style prompts' design
+ * guide (docs/spec/stylepick.md 8.1), which a chosen style's prompt carries in full, and of
+ * packages/templates/TASTE.md.
+ * No imports: the CLI bundles this file as it is.
+ */
+export const DESIGN_RULES = [
+  'When you create a new design, page or deck (not for local edits):',
+  '- First decide what it is, who uses it where, what they must grasp in three seconds, and one signature visual move. Name the look this kind of document always gets, then take the idea from a world the audience knows (its objects, print, signage, places) instead.',
+  '- Without a chosen style, commit to one colour strategy: tinted neutrals with one accent, one saturated colour owning 30-60 % of the surface, a full palette of 3-4 roles, or a dark ground. Colour fills whole areas, not scattered accents; no pure #000000.',
+  '- Type: one heading and one body family, the heading with a point of view (not the reflex Inter, Space Grotesk, Montserrat, Poppins, Playfair Display or Fraunces without a reason); Chinese, Japanese, Korean and other scripts in a face of that script. Each level at least 1.3 times the next; emphasis by weight or size, never one recoloured word. Space from one scale (4, 8, 16, 24, 32, 48, 64, 96 px): tight within groups, generous between them. Body text at least 4.5:1 against what is really behind it.',
+  '- One dominant element per page; nothing else competes at its scale. A grid has as many cells as there is content.',
+  '- Drop the usual AI tells: an all-caps label over every heading, decorative "01 —" or "02 / 06", "A · B · C" strips, arrows tacked onto buttons, three identical icon cards in a row, cards in cards, purple-to-blue gradients, glows, emoji icons. Never draw a picture or a product screen out of basic shapes: use a real picture or leave an empty picture frame.',
+  "- A style's effects (overlaps, overprints, textures, offset shadows) never go over text or cost its legibility.",
+  '- Vary the composition between pages and sections, never one layout twice in a row; no default centred hero, card grid or half-and-half split.',
+  '- Review once before you finish: blurred, does the main element still read first? Would it fit another subject unchanged? Does every element have a job?',
+].join('\n')

@@ -5,7 +5,7 @@ import { LANGS } from '@gladoffice/i18n'
 import { BRIEF_LANGS } from '../src/picker/brief'
 import { PROMPT_EN } from '../src/prompt/strings'
 import { PROMPT_ZH } from '../src/prompt/strings-zh'
-import { composePrompt } from '../src/prompt/style-prompt'
+import { AI_SKIPPED_CRAFT, composePrompt } from '../src/prompt/style-prompt'
 import { faceDownloads, promptData } from '../tools/prompts/data'
 import {
   PROMPT_LANGS,
@@ -127,15 +127,37 @@ describe('style prompts', () => {
     }
   })
 
-  it('leave the design guide out of template and AI prompts and of untranslated languages', () => {
+  it('leave the design guide out of template prompts and of untranslated languages', () => {
     expect(prompt('memphis', 'template')).not.toContain('## How to work')
-    expect(prompt('memphis', 'ai')).not.toContain('## How to work')
     const data = promptData('memphis', 'zh')
     const zh = composePrompt(data, PROMPT_ZH, { purpose: 'user' })
     expect(zh).toContain(`## ${PROMPT_ZH.guide!.process}`)
     // a language without its guide, as a new one starts
     const bare = composePrompt(data, { ...PROMPT_ZH, guide: undefined }, { purpose: 'user' })
     expect(bare).not.toContain(`## ${PROMPT_ZH.guide!.process}`)
+  })
+
+  it('end an AI prompt with the design guide, without the picture lines or the website block', async () => {
+    const ai = prompt('memphis', 'ai')
+    expect(ai).toContain('## How to work')
+    expect(ai).toContain('## Craft')
+    expect(ai).toContain('Drop the usual AI tells')
+    expect(ai).not.toContain('- Pictures:')
+    expect(ai).not.toContain('If you can attach pictures')
+    expect(ai).toContain('## For a slide deck')
+    expect(prompt('memphis', 'ai', 'site' as 'deck')).not.toContain('## For a website')
+    const none = composePrompt(promptData('memphis', 'en'), PROMPT_EN, { purpose: 'ai' })
+    expect(none).toContain('## Craft')
+    expect(none).not.toContain('## For a')
+    // the skipped lines are the same two in every language
+    for (const lang of PROMPT_LANGS) {
+      const lines = (await ownPromptStrings(lang))!.guide!.craftLines
+      expect(lines, lang).toHaveLength(PROMPT_EN.guide!.craftLines.length)
+    }
+    expect(AI_SKIPPED_CRAFT.map((i) => PROMPT_EN.guide!.craftLines[i]!.slice(0, 12))).toEqual([
+      '- Pictures: ',
+      '- If you can',
+    ])
   })
 
   it('end a user prompt with example links when given, in English where a language has no labels', async () => {

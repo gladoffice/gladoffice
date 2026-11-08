@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // `gladoffice guide style <style-id>` (docs/spec/agent-editors.md, Design items and the AI):
 // a visual style's brief, for prompts.
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { promptPath } from '@gladoffice/stylepick/prompt'
@@ -44,6 +44,51 @@ describe('gladoffice guide style', () => {
     )
     expect(invalid.code).not.toBe(0)
     expect(invalid.json().message).toContain('deck, poster, site, doc, social, card')
+  })
+
+  it('design create with a style carries the style prompt with the design guide', async () => {
+    const { dir, env } = setup()
+    const out = join(dir, 'deck.glad')
+    const made = await run(
+      [
+        'design',
+        'create',
+        '--blank',
+        '1920x1080',
+        '--kind',
+        'deck',
+        '--style',
+        'woodcut',
+        '--out',
+        out,
+        '--json',
+      ],
+      { cwd: dir, env },
+    )
+    expect(made.code).toBe(0)
+    const detail = made.json().detail
+    expect(detail.style).toBe('woodcut')
+    expect(detail.stylePrompt).toContain('# Linocut and woodcut')
+    expect(detail.stylePrompt).toContain('## Craft')
+    expect(detail.stylePrompt).toContain('## For a slide deck')
+    // an unknown id fails before anything is written
+    const missing = await run(
+      [
+        'design',
+        'create',
+        '--blank',
+        '800x600',
+        '--style',
+        'woodcutt',
+        '--out',
+        join(dir, 'x.glad'),
+        '--json',
+      ],
+      { cwd: dir, env },
+    )
+    expect(missing.code).not.toBe(0)
+    expect(missing.json().detail.closest).toContain('woodcut')
+    expect(existsSync(join(dir, 'x.glad'))).toBe(false)
   })
 
   it("guide style prints a style's brief", async () => {

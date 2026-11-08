@@ -30,6 +30,7 @@ import { parseOpsArray, readOpsInput } from '../ops-input'
 import type { CommandContext, CommandDef } from '../registry'
 import { CliError, EXIT, type CommandResult } from '../result'
 import { KINDS } from './design'
+import { styleText } from './guide-run'
 
 const VERBS = ['read', 'apply', 'check', 'create', 'search', 'apply-template', 'write']
 
@@ -259,13 +260,23 @@ async function create(args: ParsedArgs, ctx: CommandContext): Promise<CommandRes
       reason: 'invalid_argument',
     })
   }
+  // read before anything is written: an unknown style id fails naming the closest ones
+  const style = flagString(args, 'style')
+  const stylePrompt =
+    style === undefined
+      ? undefined
+      : await styleText(
+          style,
+          { prompt: true, lang: 'en', kind: kind === 'deck' ? 'deck' : undefined },
+          ctx,
+        )
   const output = resolveOutput(flagString(args, 'out'), ctx, {
     force: flagBool(args, 'force'),
     fresh: true,
   })
   const name = flagString(args, 'name')
   let doc: ArtboardDocument
-  const detail: Record<string, unknown> = {}
+  const detail: Record<string, unknown> = stylePrompt === undefined ? {} : { style, stylePrompt }
   if (template !== undefined) {
     const t = loadTemplate(
       template,
@@ -302,7 +313,7 @@ async function create(args: ParsedArgs, ctx: CommandContext): Promise<CommandRes
       pages: s.pageCount,
       elements: s.elementCount,
       fields: s.fields,
-      next: 'run `gladoffice design read` for the element ids, then `gladoffice design apply`',
+      next: `${stylePrompt === undefined ? '' : 'design in the style of detail.stylePrompt; '}run \`gladoffice design read\` for the element ids, then \`gladoffice design apply\``,
     },
   }
 }

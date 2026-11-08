@@ -12,6 +12,7 @@ import type { GuideDomain } from '../src/op-catalog'
 import { forbiddenConstructs } from '../src/mcp/op-schemas'
 import { createContext, disposeContext, runJson, type McpContext } from '../src/mcp/run'
 import { createMcpServer } from '../src/mcp/server'
+import { DESIGN_RULES } from '../../artboard/src/agent/design-rules'
 import {
   buildArgv,
   resolveTool,
@@ -130,6 +131,27 @@ describe('mcp tool table', () => {
 })
 
 describe('mcp server without the libraries (the npm package)', () => {
+  it("gives the in-app agent's design rules in the instructions", async () => {
+    const ctx = createContext({
+      cwd: tempDir(),
+      env: { ...process.env, GLADOFFICE_AUDIT_LOG: 'off' },
+      log: () => {},
+    })
+    const server = await createMcpServer(ctx, { registry })
+    const [a, b] = InMemoryTransport.createLinkedPair()
+    await server.connect(a)
+    const client = new Client({ name: 'rules', version: '0' })
+    await client.connect(b)
+    try {
+      const instructions = client.getInstructions() ?? ''
+      expect(instructions).toContain(DESIGN_RULES)
+      expect(instructions).toContain('style_prompt')
+    } finally {
+      await client.close()
+      disposeContext(ctx)
+    }
+  })
+
   it('hides the library tools and says so in the instructions', async () => {
     const ctx = createContext({ cwd: tempDir(), env: { ...process.env, GLADOFFICE_AUDIT_LOG: 'off' }, log: () => {} })
     const server = await createMcpServer(ctx, { registry, libraries: { templates: false, music: false } })

@@ -4,6 +4,7 @@ import type { TemplateLibrary } from '../components/config'
 import { editor } from '../store/editorStore.svelte'
 import type { DocKind } from '../types'
 import { createDocument } from '../utils/factory'
+import { DESIGN_RULES } from './design-rules'
 import { createArtboardAgentSurface } from './surface'
 import { artboardTools } from './tools'
 
@@ -35,6 +36,10 @@ describe.each(variants)('$kind prompt (templates: $templates)', ({ kind, templat
       agent.dispose()
     }
   }
+
+  it('the prompt carries the shared design rules for a new design', async () => {
+    expect(await prompt()).toContain(DESIGN_RULES)
+  })
 
   it('the creation prompt asks once for only the missing five-element brief', async () => {
     const text = await prompt()
