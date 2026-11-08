@@ -115,7 +115,7 @@ export const PROMPT_ZH: PromptStrings = {
   },
   fonts: {
     colon: '：',
-    title: '字体',
+    title: '加载字体',
     roles: {
       heading: '标题',
       body: '正文',

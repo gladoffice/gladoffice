@@ -121,7 +121,7 @@ export const PROMPT_JA: PromptStrings = {
   },
   fonts: {
     colon: '：',
-    title: 'フォント',
+    title: 'フォントの読み込み',
     roles: {
       heading: '見出し',
       body: '本文',

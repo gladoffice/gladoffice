@@ -124,7 +124,7 @@ export const PROMPT_KO: PromptStrings = {
   },
   fonts: {
     colon: ': ',
-    title: '글꼴',
+    title: '글꼴 불러오기',
     roles: {
       heading: '제목',
       body: '본문',

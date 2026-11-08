@@ -223,24 +223,15 @@ async function fingerprints(
 }
 
 /**
- * `guide style <style-id>` (docs/spec/agent-editors.md, Design items and the AI): the style's
- * brief (tone of copy, layout tendency, what to avoid), for prompts.
+ * A style's brief, or with `prompt` its AI prompt (docs/spec/ai.md, Design rules), from
+ * stylepick's local data; an unknown id fails naming the closest ones.
  */
-async function styleGuide(
-  style: string | undefined,
-  args: ParsedArgs,
+export async function styleText(
+  style: string,
+  o: { prompt: boolean; lang: string; kind?: string | undefined },
   ctx: CommandContext,
-): Promise<CommandResult> {
-  if (!style)
-    throw new CliError(EXIT.usage, 'guide style needs a style id', undefined, {
-      reason: 'invalid_argument',
-      suggestion: 'gladoffice guide style woodcut',
-    })
-  const locale = flagString(args, 'lang') ?? 'en'
-  const prompt = flagBool(args, 'prompt')
-  const kind = flagString(args, 'kind')
-  if (kind !== undefined && !(STYLE_PROMPT_KINDS as readonly string[]).includes(kind))
-    throw new CliError(EXIT.usage, `kind must be one of: ${STYLE_PROMPT_KINDS.join(', ')}`)
+): Promise<string> {
+  const { prompt, lang: locale, kind } = o
   const label = prompt ? 'prompt' : 'brief'
   const data = ctx.env.GLADOFFICE_STYLEPICK_DATA || stylepickDataDir()
   const read = async (path: string): Promise<unknown> => {
@@ -283,8 +274,33 @@ async function styleGuide(
       },
     )
   }
+  return text
+}
+
+/**
+ * `guide style <style-id>` (docs/spec/agent-editors.md, Design items and the AI): the style's
+ * brief (tone of copy, layout tendency, what to avoid), for prompts.
+ */
+async function styleGuide(
+  style: string | undefined,
+  args: ParsedArgs,
+  ctx: CommandContext,
+): Promise<CommandResult> {
+  if (!style)
+    throw new CliError(EXIT.usage, 'guide style needs a style id', undefined, {
+      reason: 'invalid_argument',
+      suggestion: 'gladoffice guide style woodcut',
+    })
+  const locale = flagString(args, 'lang') ?? 'en'
+  const prompt = flagBool(args, 'prompt')
+  const kind = flagString(args, 'kind')
+  if (kind !== undefined && !(STYLE_PROMPT_KINDS as readonly string[]).includes(kind))
+    throw new CliError(EXIT.usage, `kind must be one of: ${STYLE_PROMPT_KINDS.join(', ')}`)
+  const text = await styleText(style, { prompt, lang: locale, kind }, ctx)
   return {
     summary: prompt ? text : `The visual style "${style}":\n${text}`,
-    ...(flagBool(args, 'json') ? { detail: { style, lang: locale, [label]: text } } : {}),
+    ...(flagBool(args, 'json')
+      ? { detail: { style, lang: locale, [prompt ? 'prompt' : 'brief']: text } }
+      : {}),
   }
 }

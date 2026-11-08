@@ -479,12 +479,13 @@ export const TOOLS: ToolSpec[] = [
     command: 'design',
     verb: 'create',
     description:
-      'Create a .glad design from a template (a library id in a checkout of the GladOffice repository, or a template .json path; images are inlined) or an empty page of a given size. Then design_read for the ids and design_apply to fill it.',
+      'Create a .glad design from a template (a library id in a checkout of the GladOffice repository, or a template .json path; images are inlined) or an empty page of a given size. With style, the result carries the prompt of that style (detail.stylePrompt) to design in. Then design_read for the ids and design_apply to fill it.',
     options: [
       'template',
       'blank',
       'name',
       { key: 'kind', choices: ['design', 'deck', 'site', 'app'] },
+      'style',
       { key: 'out', description: 'output .glad path (required)', required: true },
       'force',
     ],

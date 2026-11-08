@@ -8,7 +8,7 @@ export const designCommand: CommandDef = {
   summary:
     'Read, edit, check or create a GladOffice design (.glad: the Design, Website & App and Slides documents): pages, elements with ids, geometry and text; a small op set; the template validator; search and apply templates; write a deck, design, website or app as content by role.',
   usage:
-    'design read <file.glad> [--page n] | design apply <file.glad> --ops <file|-> [--dry-run] [--out <path>] [--force] | design check <file.glad> [--page n] [--overlay <dir>] | design create (--template <id|file.json> | --blank <WxH>) [--name <name>] [--kind <kind>] --out <file.glad> [--force] | design search <query> [--category c] [--kind k] [--limit n] | design apply-template <file.glad> --template <id|file.json> [--sample-content] [--out <path>] [--force] | design write <file.glad> --content <file|-> [--template <id|file.json>] [--out <path>] [--force]',
+    'design read <file.glad> [--page n] | design apply <file.glad> --ops <file|-> [--dry-run] [--out <path>] [--force] | design check <file.glad> [--page n] [--overlay <dir>] | design create (--template <id|file.json> | --blank <WxH>) [--name <name>] [--kind <kind>] [--style <style-id>] --out <file.glad> [--force] | design search <query> [--category c] [--kind k] [--limit n] | design apply-template <file.glad> --template <id|file.json> [--sample-content] [--out <path>] [--force] | design write <file.glad> --content <file|-> [--template <id|file.json>] [--out <path>] [--force]',
   options: [
     { name: 'page', value: 'n', description: 'read/check: only this 0-based page' },
     {
@@ -54,6 +54,12 @@ export const designCommand: CommandDef = {
       description: 'create: an empty one-page design of this size in px',
     },
     { name: 'name', value: 'name', description: 'create: the document name' },
+    {
+      name: 'style',
+      value: 'style-id',
+      description:
+        "create: a style id (its page name on gladoffice.com/styles, such as risograph); the result carries the style's prompt (detail.stylePrompt) to design in",
+    },
     {
       name: 'kind',
       value: 'kind',

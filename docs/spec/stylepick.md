@@ -1084,6 +1084,12 @@ style, never a rigid spec. It has three audiences, and each prompt is worded for
   plus one kind's block stays within about 3.6 KB of English. Sources and the research behind
   it: taste-skill, Impeccable, Hallmark, oil-ui, ai-design-skills, ppt-studio, qiaomu-design
   and huashu-design (all MIT except Impeccable, Apache-2.0); the wording is GladOffice's own.
+  An **AI prompt** (`purpose: 'ai'`, the editors' `style_prompt` and the CLI's `guide style
+  --prompt`) ends with the same guide (owner decision, 2026-11-08, after a blind DeepSeek
+  test: in-app decks 2.0 → 6.5 of 10 with the style prompt), minus the Craft lines on
+  pictures and example pictures (`AI_SKIPPED_CRAFT`: the editors take pictures from the
+  library) and, for `kind: 'site'`, minus the website block (it is about hand-written HTML);
+  another kind adds its block.
   `PromptStrings.guide` is optional: a language without it gets no guide (all 21 prompt
   languages have it as of 2026-11-04, translated by Sol after the owner approved the
   English; zh-TW generated). With `examples`
@@ -1095,8 +1101,9 @@ style, never a rigid spec. It has three audiences, and each prompt is worded for
   template maker's `forKind`.
   Acceptance (`packages/stylepick/tests/prompt.test.ts`): `end a user prompt with the design
 guide, and add only the chosen kind's block`, `keep the design guide and any one kind's
-block within about 3.6 KB of English`, `leave the design guide out of template and AI
-prompts and of untranslated languages`, `end a user prompt with example links when given, in English
+block within about 3.6 KB of English`, `leave the design guide out of template prompts
+and of untranslated languages`, `end an AI prompt with the design guide, without the
+picture lines or the website block`, `end a user prompt with example links when given, in English
 where a language has no labels`.
   **Fonts** (owner decision, 2026-11-02). With `fonts: { source, base? }` a prompt gains a
   "Fonts" section after Type that tells the AI how to load each family it names (the style

@@ -122,7 +122,7 @@ export const PROMPT_VI: PromptStrings = {
     colon: ': ',
   },
   fonts: {
-    title: 'Phông chữ',
+    title: 'Tải phông chữ',
     roles: {
       heading: 'Tiêu đề',
       body: 'Văn bản chính',

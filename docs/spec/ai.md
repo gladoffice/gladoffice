@@ -608,6 +608,28 @@ places pins with notes and leaves with Esc` (`annotate/AnnotateBar.test.ts`)
 - `the shell drops an annotation launch out of bounds` (`apps/web/tests/agent-host-rpc.test.ts`)
 - E2E (`e2e/web/annotate.spec.ts`): `annotating a slide sends the marks and pictures to the dock`
 
+## Design rules
+
+Every AI that designs in GladOffice gets the same short design rules for a new design, page or
+deck (owner decision, 2026-11-08): the in-app agent of Design, Website & App and Slides in its
+system prompt, and outside agents in the MCP server's instructions. They are one English
+constant, `DESIGN_RULES` (`packages/artboard/src/agent/design-rules.ts`, under 2 KB): decide the
+piece and one signature move before layout, taking the idea from a world the audience knows
+rather than the look the kind always gets; one committed colour strategy when no style is
+chosen; a type pair that is not a reflex face, a face of the text's own script, and a type,
+space and contrast floor; one dominant element per page; the usual AI tells and no pictures or
+screens built from shapes; a style's effects never over text; varied composition; one review.
+They are the short form of the style prompts' design guide (stylepick.md 8.1), which a chosen
+style's prompt (`style_prompt`) carries in full, and of `packages/templates/TASTE.md`; the
+template makers' batch quotas, schema and asset rules stay there. The MCP instructions add the style step:
+read `style_prompt` for a named style before designing and write `deck_start`'s style sheet from
+it; `design_create --style <id>` returns that prompt as `detail.stylePrompt` (English; an
+unknown id fails with the closest ids before anything is written).
+Acceptance (`packages/artboard/src/agent/surface-prompt.test.ts`): `the prompt carries the
+shared design rules for a new design`; (`packages/cli/tests/mcp.test.ts`): `gives the in-app
+agent's design rules in the instructions`; (`packages/cli/tests/guide-style.test.ts`): `design
+create with a style carries the style prompt with the design guide`.
+
 ## Style and self-review in the dock (Design, Website & App, Slides)
 
 Two dock controls for the visual editors (owner request, 2026-11-05); the UI is in

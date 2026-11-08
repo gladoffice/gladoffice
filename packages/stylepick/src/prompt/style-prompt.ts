@@ -394,6 +394,9 @@ function picturePrompt(d: StylePromptData, s: PromptStrings): string {
   )
 }
 
+/** the Craft lines an AI prompt leaves out: Pictures and the example pictures (by index) */
+export const AI_SKIPPED_CRAFT: readonly number[] = [4, 7]
+
 /** A picture paragraph, or markdown with short sections, in the data's language. */
 export function composePrompt(d: StylePromptData, s: PromptStrings, o: PromptOptions): string {
   if (o.kind === 'picture') return picturePrompt(d, s)
@@ -455,6 +458,14 @@ export function composePrompt(d: StylePromptData, s: PromptStrings, o: PromptOpt
     section(g.process, ...g.processLines)
     section(g.craft, ...g.craftLines)
     if (planned) section(g.kind[kind].title, ...g.kind[kind].lines)
+  }
+  // an editor's AI gets the guide without the picture lines (it has no picture pattern and
+  // takes pictures from the library) and without the website block, which is about HTML
+  if (o.purpose === 'ai' && s.guide) {
+    const g = s.guide
+    section(g.process, ...g.processLines)
+    section(g.craft, ...g.craftLines.filter((_, i) => !AI_SKIPPED_CRAFT.includes(i)))
+    if (o.kind && o.kind !== 'site') section(g.kind[o.kind].title, ...g.kind[o.kind].lines)
   }
   if (s.answerIn) out.push(s.answerIn, '')
   const links = o.purpose === 'user' ? examplesSection(s, o.examples ?? []) : ''

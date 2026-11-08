@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
+import { DESIGN_RULES } from '../../../artboard/src/agent/design-rules'
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js'
@@ -32,6 +33,12 @@ const WORKFLOW = [
   'Editing: read the file with the *_read tool; the *_apply tools list their ops by name only, so read guide(<domain>, <group>) for the fields of a group before its first op (guide(<domain>) lists the groups; also the gladoffice://guide/* resources); then *_apply. A rejected op names its index, reason and usage; fix that op and resend the whole batch.',
   'Music (.gladmusic): music_read → guide("music", <group>) → music_apply → music_check → music_render (WAV, MP3 or FLAC; the score as PDF, SVG or PNG). A new song is create_music (a starter with chords and a band, the melody left to write) or music_library_search + music_library_open (a copy of a ready-made piece); music_harmonize suggests chords from a melody; convert turns MusicXML, MIDI and ABC notation into .gladmusic and back.',
   'A new presentation: a short deck (up to about 5 slides, or concrete content without a design brief) is one create_pptx call with ops or a spec, then slides_audit. Longer or design-sensitive decks a person will present: deck_start (style sheet + outline), deck_page once per page in order, deck_build, then slides_audit for geometry and slides_read to confirm, deck_replace to fix a page. Edits to an existing deck: slides_read + slides_apply, keeping its design.',
+]
+
+/** the in-app agent's design rules (docs/spec/ai.md, Design rules) and the style step */
+const DESIGN = [
+  'A new design or deck in a named style (a style id is its page name on gladoffice.com/styles, such as risograph): read style_prompt for it first (design_create takes style and returns it), write deck_start\'s style sheet from it, and follow it.',
+  DESIGN_RULES,
 ]
 
 /** The libraries a checkout has and the npm package does not (docs/spec/ai.md, Outside agents). */
@@ -79,6 +86,7 @@ function localInstructions(libraries: Libraries): string {
     ABOUT,
     'Paths are absolute, or relative to the working directory the server was started in.',
     ...workflow(libraries),
+    ...DESIGN,
     ...missingLibraries(libraries),
   ].join('\n')
 }
@@ -91,6 +99,7 @@ function remoteInstructions(baseUrl: string, libraries: Libraries): string {
     `This server runs on another machine: paths you know are not visible to it. To work on a file you have, upload it first (curl -T report.docx ${base}/files/ — the reply carries its url) and pass that url wherever a tool takes a file; any other http(s) URL the server can reach works too. Relative paths and deck folders live in a private scratch directory of this session.`,
     'Omit out: the file a tool writes comes back in the result as output_url (download it with curl -o) and, when small, as an embedded resource with the bytes.',
     ...workflow(libraries),
+    ...DESIGN,
     ...missingLibraries(libraries),
   ].join('\n')
 }
