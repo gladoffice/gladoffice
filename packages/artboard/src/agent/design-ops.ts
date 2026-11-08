@@ -568,13 +568,23 @@ const newElement = z
   }>
 >
 
+/** a horizontal line given height 0 (as models write rules) gets its stroke width as height */
+function zeroHeightRule(raw: unknown): unknown {
+  const el = raw as { type?: unknown; height?: unknown; strokeWidth?: unknown } | null
+  if (el?.type !== 'line' || el.height !== 0) return raw
+  return {
+    ...el,
+    height: typeof el.strokeWidth === 'number' && el.strokeWidth > 0 ? el.strokeWidth : 1,
+  }
+}
+
 /**
  * A new element from a model (addElement, write_design): built with the editor's factory
  * from the checked fields only; a message when a field is unknown, foreign to its type or
  * of a bad value.
  */
 export function newElementOf(raw: unknown): CanvasElement | string {
-  const parsed = newElement.safeParse(raw)
+  const parsed = newElement.safeParse(zeroHeightRule(raw))
   if (!parsed.success) {
     const issue = parsed.error.issues[0]!
     const where = issue.path.join('.')
