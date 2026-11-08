@@ -178,8 +178,10 @@ export function checkTranslation(
     if (!text.includes(code)) errs.push(`code span ${code} changed or missing`)
   for (const url of english.match(/https?:\/\/[^\s)>"'`]+/g) ?? [])
     if (!text.includes(url)) errs.push(`address ${url} changed or missing`)
-  if (english.includes('\n') && count(text, /\n/g) !== count(english, /\n/g))
-    errs.push(`${count(english, /\n/g) + 1} lines expected, got ${count(text, /\n/g) + 1}`)
+  // compared without a trailing newline, which the merge trims from the translation
+  const lines = (t: string) => count(t.trimEnd(), /\n/g) + 1
+  if (english.includes('\n') && lines(text) !== lines(english))
+    errs.push(`${lines(english)} lines expected, got ${lines(text)}`)
   if (!english.includes('\n') && text.includes('\n')) errs.push('line break in a one-line text')
   if (/^(?:## |---)/m.test(text) && !/^(?:## |---)/m.test(english))
     errs.push('a line starts with "## " or "---"')
