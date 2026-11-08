@@ -170,4 +170,10 @@ describe('the full design guide', () => {
     expect(r.json().summary).toBe(DESIGN_GUIDE)
     expect((await run(['guide', 'design'])).stdout).toContain('`gladoffice guide design design`')
   })
+
+  it('guide slides design points to the full design guide first', async () => {
+    expect((await run(['guide', 'slides', 'design'])).stdout).toContain(
+      'First read the full design guide, `gladoffice guide design design`',
+    )
+  })
 })

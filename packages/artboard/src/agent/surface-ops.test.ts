@@ -652,6 +652,15 @@ describe('design ops refuse what the editor would not make', () => {
     expect(DESIGN_ELEMENT_FIELDS.join('\n')).toContain('letterSpacing (em, -0.5..0.8)')
   })
 
+  it('the read shorthand font and line end points name the fields to set instead', async () => {
+    const { output } = await apply('font', [
+      { op: 'addElement', page: 0, element: { type: 'text', text: 'x', font: 'Inter 32px 700' } },
+    ])
+    expect((output.failure as { error: string }).error).toContain(
+      'font (use fontFamily, fontSize, fontWeight)',
+    )
+  })
+
   it('a new line of zero height is a rule as thick as its stroke', async () => {
     const { output } = await apply('rule', [
       {
