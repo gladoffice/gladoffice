@@ -99,6 +99,7 @@ export default {
   promptKindPicture: 'รูปภาพ',
   promptKindCard: 'การ์ด',
   promptExamples: 'ใส่ลิงก์ตัวอย่างให้ AI ศึกษา',
+  promptFullGuide: 'คู่มือออกแบบฉบับเต็ม (ภาษาอังกฤษ)',
   promptFonts: 'แบบอักษร',
   promptFontsGladoffice: 'ลิงก์แบบอักษร GladOffice',
   promptFontsGoogle: 'ลิงก์ Google Fonts',

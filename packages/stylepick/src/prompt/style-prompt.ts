@@ -196,6 +196,12 @@ interface PromptOptions {
   examples?: PromptExample[]
   /** a Fonts section telling the AI how to load the fonts (8.1, Fonts) */
   fonts?: PromptFontOptions
+  /**
+   * The full design guide (English markdown, the caller's copy of artboard's DESIGN_GUIDE): a
+   * full `user` prompt carries it under one English heading instead of the translated guide
+   * (8.1)
+   */
+  fullGuide?: string
 }
 
 export interface PromptFontOptions {
@@ -453,7 +459,9 @@ export function composePrompt(d: StylePromptData, s: PromptStrings, o: PromptOpt
     section(s.pictures, '`' + d.image + '`', o.purpose === 'template' && s.subject)
   section(s.avoid, d.avoid)
   if (full && o.purpose === 'user') section(s.accentOnly, d.accent)
-  if (full && o.purpose === 'user' && s.guide) {
+  if (full && o.purpose === 'user' && o.fullGuide) {
+    out.push('## Design guide', '', o.fullGuide.trim(), '')
+  } else if (full && o.purpose === 'user' && s.guide) {
     const g = s.guide
     section(g.process, ...g.processLines)
     section(g.craft, ...g.craftLines)

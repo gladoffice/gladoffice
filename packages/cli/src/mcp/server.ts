@@ -148,6 +148,13 @@ const GUIDES: { uri: string; name: string; argv: string[]; description: string }
     description: 'the staged deck workflow: style sheet, outline, one page at a time, build, QC',
   },
   {
+    uri: 'gladoffice://guide/design/design',
+    name: 'Design guide',
+    argv: ['guide', 'design', 'design'],
+    description:
+      'the full design guide for a new design, page or deck: brief, colour, type, composition, pictures, copy, review',
+  },
+  {
     uri: 'gladoffice://guide/slides/spec',
     name: 'Deck spec format',
     argv: ['guide', 'slides', 'spec'],

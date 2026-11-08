@@ -3,11 +3,12 @@
  * The design rules every GladOffice AI gets for a new design, the in-app agent and the MCP
  * server alike (docs/spec/ai.md, Design rules): the short form of the style prompts' design
  * guide (docs/spec/stylepick.md 8.1), which a chosen style's prompt carries in full, and of
- * packages/templates/TASTE.md.
+ * packages/templates/TASTE.md, whose condensation for any designer (design-guide.ts) it
+ * points to for a new design.
  * No imports: the CLI bundles this file as it is.
  */
 export const DESIGN_RULES = [
-  'When you create a new design, page or deck (not for local edits):',
+  'When you create a new design, page or deck (not for local edits), read the full design guide first (guide design; where guide takes a domain, guide("design", "design")), then:',
   '- First decide what it is, who uses it where, what they must grasp in three seconds, and one signature visual move. Name the look this kind of document always gets, then take the idea from a world the audience knows (its objects, print, signage, places) instead.',
   '- Without a chosen style, commit to one colour strategy: tinted neutrals with one accent, one saturated colour owning 30-60 % of the surface, a full palette of 3-4 roles, or a dark ground. Colour fills whole areas, not scattered accents; no pure #000000.',
   '- Type: one heading and one body family, the heading with a point of view (not the reflex Inter, Space Grotesk, Montserrat, Poppins, Playfair Display or Fraunces without a reason); Chinese, Japanese, Korean and other scripts in a face of that script. Each level at least 1.3 times the next; emphasis by weight or size, never one recoloured word. Space from one scale (4, 8, 16, 24, 32, 48, 64, 96 px): tight within groups, generous between them. Body text at least 4.5:1 against what is really behind it.',

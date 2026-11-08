@@ -50,6 +50,7 @@ it('the prompt language select lists all 21 languages and shares data buckets', 
       madeFor: ru.promptMadeFor,
       any: ru.promptAny,
       examples: ru.promptExamples,
+      fullGuide: ru.promptFullGuide,
       fonts: ru.promptFonts,
       fontSources: {
         gladoffice: ru.promptFontsGladoffice,

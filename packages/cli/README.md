@@ -189,7 +189,9 @@ with their fields.
 validator the template library runs in CI (a font that is not a GladOffice font,
 such as a device font, text overflow and off-page elements are warnings), then the
 layout critic (overflow, overlap, contrast, small text, alignment, gaps, orphans,
-pictures; `gladoffice guide design check`), its text measured with estimates. Template ids resolve inside
+pictures; `gladoffice guide design check`), its text measured with estimates. Before a new
+design, page or deck, `gladoffice guide design design` prints the full design guide (brief,
+colour, type, composition, pictures, copy, review). Template ids resolve inside
 a checkout of the GladOffice repository; the npm package does not carry the
 library (about 80 MB), so pass a template `.json` path elsewhere.
 

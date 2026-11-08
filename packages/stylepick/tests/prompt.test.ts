@@ -127,6 +127,33 @@ describe('style prompts', () => {
     }
   })
 
+  it('a user prompt with the full guide carries it in English instead of the translated guide', () => {
+    const full = '### 1. Read the brief\n\n- Name the rut.'
+    const data = promptData('memphis', 'zh')
+    for (const strings of [PROMPT_ZH, { ...PROMPT_ZH, guide: undefined }]) {
+      const zh = composePrompt(data, strings, {
+        purpose: 'user',
+        kind: 'site',
+        plan: true,
+        fullGuide: full,
+      })
+      expect(zh).toContain(`## Design guide\n\n${full}\n`)
+      expect(zh).not.toContain(`## ${PROMPT_ZH.guide!.process}`)
+      expect(zh).not.toContain(`## ${PROMPT_ZH.guide!.craft}`)
+      expect(zh).not.toContain(`## ${PROMPT_ZH.guide!.kind.site.title}`)
+      // everything else stays in the prompt's language
+      expect(zh).toContain(`## ${PROMPT_ZH.look}`)
+      expect(zh).toContain(PROMPT_ZH.plan.site(data.layouts.map((l) => l.name)))
+    }
+    // only a full user prompt takes it
+    for (const o of [
+      { purpose: 'template' as const },
+      { purpose: 'ai' as const },
+      { purpose: 'user' as const, length: 'short' as const },
+    ])
+      expect(composePrompt(data, PROMPT_ZH, { ...o, fullGuide: full })).not.toContain(full)
+  })
+
   it('leave the design guide out of template prompts and of untranslated languages', () => {
     expect(prompt('memphis', 'template')).not.toContain('## How to work')
     const data = promptData('memphis', 'zh')

@@ -33,6 +33,7 @@ const GUIDES: [string, string?][] = [
   ['music'],
   ['slides', 'design'],
   ['slides', 'spec'],
+  ['design', 'design'],
   ['slides', 'insert'],
   ['slides', 'element'],
   ['slides', 'slide'],
@@ -193,6 +194,7 @@ describe('guides and hints per surface', () => {
       ['slides', 'design'],
       ['slides', 'spec'],
       ['design', 'check'],
+      ['design', 'design'],
     ]
     for (const domain of DOMAINS) {
       const catalog = await loadCatalog(domain)

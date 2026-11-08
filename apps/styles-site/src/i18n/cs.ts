@@ -101,6 +101,7 @@ export default {
   promptKindPicture: 'Obrázek',
   promptKindCard: 'Přání',
   promptExamples: 'Zahrnout odkazy na příklady, které si AI může prostudovat',
+  promptFullGuide: 'Úplný průvodce designem (anglicky)',
   promptFonts: 'Písma',
   promptFontsGladoffice: 'Odkázat na písma GladOffice',
   promptFontsGoogle: 'Odkázat na Google Fonts',

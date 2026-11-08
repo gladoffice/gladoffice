@@ -461,8 +461,9 @@ and sharing data of Search engines, below.
       design guide (`stylePrompt` with `kind` and `plan: true`; stylepick.md 8.1), still
       without the template maker's CJK and picture-subject notes. Any gives the design
       guide's common part only. Picture (owner decision, 2026-11-04) gives
-      the single-paragraph image prompt of stylepick.md 8.1. Its Fonts source select and
-      example-links checkbox are hidden; their values do not affect a picture prompt.
+      the single-paragraph image prompt of stylepick.md 8.1. Its Fonts source select,
+      example-links checkbox and full-design-guide checkbox are hidden; their values do not
+      affect a picture prompt.
       Language, Copy and Restore work as before. There are no picture examples or other
       new controls, text or styles. `promptKindPicture` is present in all 21 site
       dictionaries (Traditional Chinese generated). Acceptance (unit,
@@ -483,6 +484,18 @@ language names the Picture prompt choice`.
       The label is translated by Sol with the guide (2026-11-03). Acceptance (`tests/prompt-examples.test.ts`): `lists a style's
 live web page, pictures and previews, the chosen kind's first, within eight lines`,
       `lists no live web page for a style without a website hero`.
+    - _Full design guide (English)_ (owner decision, 2026-11-08): a checkbox after the
+      example-links one, off by default (the page's text keeps the translated guide). Checked,
+      the prompt's translated design guide (How to work, Craft and the kind's block) is
+      replaced by the full design guide (`DESIGN_GUIDE`,
+      `packages/artboard/src/agent/design-guide.ts`; ai.md, Design rules) under one English
+      heading, "Design guide", in English whatever the prompt language; every other section
+      stays in the prompt's language (`stylePrompt` with `fullGuide`; stylepick.md 8.1). The
+      guide text (about 16 KB) is loaded with a dynamic import on the first check, never in
+      the page's initial script. The label (`promptFullGuide`) is in all 21 site
+      dictionaries (Traditional Chinese generated). Acceptance (unit,
+      `tests/prompt-full-guide.test.ts`): `the full design guide box puts the English guide
+      in place of the translated one`.
     - _Fonts_ (owner decision, 2026-11-02): a select beside Made for, "Link GladOffice fonts"
       (the default; the page's own text has it), "Link Google Fonts" or "Download font
       files". It adds the prompt's Fonts section (stylepick.md 8.1, Fonts) after Type, with
