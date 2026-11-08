@@ -469,8 +469,10 @@ describe('artboard agent template tools', () => {
     // 14,527 with fixPositions (2026-11-01); 14,644 with the sample-text rule (2026-11-05);
     // 15,045 with the real-model review rules: check rounds, placeholders, slide text
     // sizes, left-out content, topic pictures (2026-11-05); 15,218 with one-page sites
-    // written by write_design and 6 look rounds once written (2026-11-05, showcase).
-    expect(bytes, `${bytes} UTF-8 bytes`).toBeLessThanOrEqual(15_250)
+    // written by write_design and 6 look rounds once written (2026-11-05, showcase);
+    // 17,505 with the shared design rules and the pointer to guide design (2026-11-08,
+    // owner: rules always on, the full guide on demand).
+    expect(bytes, `${bytes} UTF-8 bytes`).toBeLessThanOrEqual(17_750)
   })
 })
 
