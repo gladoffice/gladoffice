@@ -307,7 +307,9 @@ a host: prompt, tools, bounded context, selection, tool execution and run undo.
 - Fields: `updateElement.set`, `addElement.element` and `write_design` elements take
   only the fields an element of their type has in the editor's controls, each value
   checked by the op schema (`design-ops.ts`, `SETTABLE`): position and size,
-  rotation, opacity, name, hidden, locked; text style and list fields; shape, line and
+  rotation, opacity, name, hidden, locked (a new line of height 0, as models write a rule,
+  takes its stroke width as height: `a new line of zero height is a rule as thick as its
+  stroke`); text style and list fields; shape, line and
   picture fields; a table's text style, padding and border; a clip's loop and volume.
   `text` and a shape's `fill` go through the editor's setters (runs cleared, picture
   and pattern fills replaced). Everything else is refused with the op that writes it:

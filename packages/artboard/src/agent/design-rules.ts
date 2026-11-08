@@ -15,5 +15,5 @@ export const DESIGN_RULES = [
   '- Drop the usual AI tells: an all-caps label over every heading, decorative "01 —" or "02 / 06", "A · B · C" strips, arrows tacked onto buttons, three identical icon cards in a row, cards in cards, purple-to-blue gradients, glows, emoji icons. Never draw a picture or a product screen out of basic shapes: use a real picture or leave an empty picture frame.',
   "- A style's effects (overlaps, overprints, textures, offset shadows) never go over text or cost its legibility.",
   '- Vary the composition between pages and sections, never one layout twice in a row; no default centred hero, card grid or half-and-half split.',
-  '- Review once before you finish: blurred, does the main element still read first? Would it fit another subject unchanged? Does every element have a job?',
+  '- Review once before you finish: render the pages and look; no text may be clipped, run off the page or touch another text or shape. Blurred, does the main element still read first? Would it fit another subject unchanged? Does every element have a job?',
 ].join('\n')

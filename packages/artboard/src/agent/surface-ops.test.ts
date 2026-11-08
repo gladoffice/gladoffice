@@ -652,6 +652,19 @@ describe('design ops refuse what the editor would not make', () => {
     expect(DESIGN_ELEMENT_FIELDS.join('\n')).toContain('letterSpacing (em, -0.5..0.8)')
   })
 
+  it('a new line of zero height is a rule as thick as its stroke', async () => {
+    const { output } = await apply('rule', [
+      {
+        op: 'addElement',
+        page: 0,
+        element: { type: 'line', id: 'rule', x: 0, y: 50, width: 80, height: 0, strokeWidth: 3 },
+      },
+    ])
+    expect(output.failure).toBeUndefined()
+    const rule = doc().pages[0]!.elements.find((el) => el.id === 'rule')!
+    expect(rule.height).toBe(3)
+  })
+
   it('the AI sets font width and variable axes within the file ranges', async () => {
     // docs/spec/editors.md, Font width and variable axes (owner decision, 2026-10-25)
     const { output } = await apply('axes', [
