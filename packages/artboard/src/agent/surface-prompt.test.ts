@@ -4,6 +4,7 @@ import type { TemplateLibrary } from '../components/config'
 import { editor } from '../store/editorStore.svelte'
 import type { DocKind } from '../types'
 import { createDocument } from '../utils/factory'
+import { DESIGN_GUIDE } from './design-guide'
 import { DESIGN_RULES } from './design-rules'
 import { createArtboardAgentSurface } from './surface'
 import { artboardTools } from './tools'
@@ -41,8 +42,10 @@ describe.each(variants)('$kind prompt (templates: $templates)', ({ kind, templat
     expect(await prompt()).toContain(DESIGN_RULES)
   })
 
-  it('the design rules say to read the design guide before a new design', () => {
-    expect(DESIGN_RULES.split('\n')[0]).toMatch(/read the full design guide first \(guide design/)
+  it('the prompt carries the full design guide after the rules', async () => {
+    // owner decision, 2026-11-08: the guide is the default, not read on demand
+    expect(await prompt()).toContain(`## Full design guide\n\n${DESIGN_GUIDE}`)
+    expect(DESIGN_RULES.split('\n')[0]).toMatch(/follow the full design guide/)
     expect(DESIGN_RULES.length).toBeLessThan(3000)
   })
 

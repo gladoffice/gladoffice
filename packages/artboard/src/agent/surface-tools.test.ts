@@ -7,7 +7,6 @@ import type { PictureHit, PictureLibrary, TemplateLibrary } from '../components/
 import { editor } from '../store/editorStore.svelte'
 import type { ArtboardDocument, GroupElement, ImageElement } from '../types'
 import { createDocument, createImage, createText } from '../utils/factory'
-import { DESIGN_GUIDE } from './design-guide'
 import { createArtboardAgentSurface } from './surface'
 import { artboardTools } from './tools'
 
@@ -197,14 +196,6 @@ describe('artboard agent helpers for outside harnesses', () => {
     expect(guide.output).toMatch(/^Latin, sans: .*Inter/m)
   })
 
-  // docs/spec/ai.md, Design rules: the full guide is read on demand
-  it('the design guide topic returns the full design guide', async () => {
-    const { agent, value, call } = open(false)
-    value(await agent.beginRun({ runId: 'r', attachmentIds: [] }))
-    const guide = await call('guide', { topic: 'design' })
-    expect(guide.output).toBe(DESIGN_GUIDE)
-    expect(artboardTools().common[0]!.tool.description).toMatch(/design \(the full design guide/)
-  })
 })
 
 // docs/spec/agent-editors.md, design_read: a long multi-page site read whole fails
