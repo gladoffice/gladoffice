@@ -5,7 +5,7 @@ import { LANGS } from '@gladoffice/i18n'
 import { BRIEF_LANGS } from '../src/picker/brief'
 import { PROMPT_EN } from '../src/prompt/strings'
 import { PROMPT_ZH } from '../src/prompt/strings-zh'
-import { AI_SKIPPED_CRAFT, composePrompt } from '../src/prompt/style-prompt'
+import { composePrompt } from '../src/prompt/style-prompt'
 import { faceDownloads, promptData } from '../tools/prompts/data'
 import {
   PROMPT_LANGS,
@@ -13,6 +13,7 @@ import {
   promptPath,
   stylePrompt,
   withExamples,
+  withGuide,
 } from '../src/prompt'
 import { staticFiles } from '../tools/engine/build-static'
 import { readJson } from '../tools/lib/data'
@@ -97,94 +98,41 @@ describe('style prompts', () => {
     expect(deck).not.toContain('The hero as ')
   })
 
-  it("end a user prompt with the design guide, and add only the chosen kind's block", () => {
+  it('end a full user prompt with the given design guide, in English, after everything else', async () => {
+    const guide = { title: 'Design guide', text: '### 1. Read the brief\n\n- Name the rut.' }
+    const section = `## Design guide\n\n${guide.text}\n`
+    const file = { memphis: promptData('memphis', 'zh') }
+    const examples = [
+      { kind: 'page', url: 'https://preview0.gladoffice.com/zh/website-x.html' },
+    ] as const
+    const o = { lang: 'zh', purpose: 'user' as const, kind: 'site' as const, plan: true }
+    const plain = await stylePrompt(file, 'memphis', { ...o, examples: [...examples] })
+    const zh = await stylePrompt(file, 'memphis', { ...o, examples: [...examples], guide })
+    expect(zh).toBe(`${plain}\n${section}`)
+    expect(zh).toBe(withGuide(plain, guide))
+    // everything else stays in the prompt's language
+    expect(zh).toContain(`## ${PROMPT_ZH.look}`)
+    expect(zh).toContain(PROMPT_ZH.plan.site(file.memphis.layouts.map((l) => l.name)))
+    // only a full user prompt takes it; a picture prompt is one paragraph
+    for (const p of ['template', 'ai'] as const)
+      expect(await stylePrompt(file, 'memphis', { lang: 'zh', purpose: p, guide })).not.toContain(
+        section,
+      )
+    const short = { ...o, length: 'short' as const, guide }
+    expect(await stylePrompt(file, 'memphis', short)).not.toContain(section)
+    const picture = await stylePrompt(file, 'memphis', { ...o, kind: 'picture', guide })
+    expect(picture).not.toContain(section)
+    expect(withGuide(picture, guide)).toBe(picture)
+  })
+
+  it('carry no design guide without one: user, template and AI prompts alike', () => {
     const data = promptData('memphis', 'en')
-    const any = composePrompt(data, PROMPT_EN, { purpose: 'user' })
-    expect(any).toContain('## How to work')
-    expect(any).toContain('## Craft')
-    expect(any).toContain("this style's example pictures")
-    expect(any).not.toContain('## For a')
-    const site = composePrompt(data, PROMPT_EN, { purpose: 'user', kind: 'site', plan: true })
-    expect(site).toContain('## For a website')
-    expect(site).toContain('320 px')
-    expect(site).not.toContain('## For a slide deck')
-    const deck = composePrompt(data, PROMPT_EN, { purpose: 'user', kind: 'deck', plan: true })
-    expect(deck).toContain('speaker notes')
-    expect(deck).not.toContain('## For a website')
-    // the guide is about design only: no GladOffice template format
-    for (const p of [any, site, deck]) expect(p).not.toMatch(/template|GladOffice|JSON/)
-  })
-
-  it("keep the design guide and any one kind's block within about 3.6 KB of English", () => {
-    const data = promptData('memphis', 'en')
-    const bare = composePrompt(data, { ...PROMPT_EN, guide: undefined }, { purpose: 'user' })
-    const common = composePrompt(data, PROMPT_EN, { purpose: 'user' }).length - bare.length
-    expect(common).toBeLessThanOrEqual(2500)
-    for (const kind of ['deck', 'poster', 'site', 'doc', 'social', 'card'] as const) {
-      const g = PROMPT_EN.guide!.kind[kind]
-      const block = [g.title, ...g.lines].join('\n').length
-      expect(common + block, kind).toBeLessThanOrEqual(3600)
-    }
-  })
-
-  it('a user prompt with the full guide carries it in English instead of the translated guide', () => {
-    const full = '### 1. Read the brief\n\n- Name the rut.'
-    const data = promptData('memphis', 'zh')
-    for (const strings of [PROMPT_ZH, { ...PROMPT_ZH, guide: undefined }]) {
-      const zh = composePrompt(data, strings, {
-        purpose: 'user',
-        kind: 'site',
-        plan: true,
-        fullGuide: full,
-      })
-      expect(zh).toContain(`## Design guide\n\n${full}\n`)
-      expect(zh).not.toContain(`## ${PROMPT_ZH.guide!.process}`)
-      expect(zh).not.toContain(`## ${PROMPT_ZH.guide!.craft}`)
-      expect(zh).not.toContain(`## ${PROMPT_ZH.guide!.kind.site.title}`)
-      // everything else stays in the prompt's language
-      expect(zh).toContain(`## ${PROMPT_ZH.look}`)
-      expect(zh).toContain(PROMPT_ZH.plan.site(data.layouts.map((l) => l.name)))
-    }
-    // only a full user prompt takes it
-    for (const o of [
-      { purpose: 'template' as const },
-      { purpose: 'ai' as const },
-      { purpose: 'user' as const, length: 'short' as const },
-    ])
-      expect(composePrompt(data, PROMPT_ZH, { ...o, fullGuide: full })).not.toContain(full)
-  })
-
-  it('leave the design guide out of template prompts and of untranslated languages', () => {
-    expect(prompt('memphis', 'template')).not.toContain('## How to work')
-    const data = promptData('memphis', 'zh')
-    const zh = composePrompt(data, PROMPT_ZH, { purpose: 'user' })
-    expect(zh).toContain(`## ${PROMPT_ZH.guide!.process}`)
-    // a language without its guide, as a new one starts
-    const bare = composePrompt(data, { ...PROMPT_ZH, guide: undefined }, { purpose: 'user' })
-    expect(bare).not.toContain(`## ${PROMPT_ZH.guide!.process}`)
-  })
-
-  it('end an AI prompt with the design guide, without the picture lines or the website block', async () => {
-    const ai = prompt('memphis', 'ai')
-    expect(ai).toContain('## How to work')
-    expect(ai).toContain('## Craft')
-    expect(ai).toContain('Drop the usual AI tells')
-    expect(ai).not.toContain('- Pictures:')
-    expect(ai).not.toContain('If you can attach pictures')
-    expect(ai).toContain('## For a slide deck')
-    expect(prompt('memphis', 'ai', 'site' as 'deck')).not.toContain('## For a website')
-    const none = composePrompt(promptData('memphis', 'en'), PROMPT_EN, { purpose: 'ai' })
-    expect(none).toContain('## Craft')
-    expect(none).not.toContain('## For a')
-    // the skipped lines are the same two in every language
-    for (const lang of PROMPT_LANGS) {
-      const lines = (await ownPromptStrings(lang))!.guide!.craftLines
-      expect(lines, lang).toHaveLength(PROMPT_EN.guide!.craftLines.length)
-    }
-    expect(AI_SKIPPED_CRAFT.map((i) => PROMPT_EN.guide!.craftLines[i]!.slice(0, 12))).toEqual([
-      '- Pictures: ',
-      '- If you can',
-    ])
+    for (const purpose of ['user', 'template', 'ai'] as const)
+      for (const kind of [undefined, 'deck', 'site'] as const) {
+        const p = composePrompt(data, PROMPT_EN, { purpose, kind, plan: true })
+        expect(p, `${purpose} ${kind}`).not.toMatch(/## (How to work|Craft|For a )/)
+        expect(p, `${purpose} ${kind}`).not.toContain('Drop the usual AI tells')
+      }
   })
 
   it('end a user prompt with example links when given, in English where a language has no labels', async () => {

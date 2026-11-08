@@ -443,8 +443,10 @@ and sharing data of Search engines, below.
   - _Prompt_ (owner decisions, 2026-10-31). The style's prompt for an AI. By default exactly
     what the app's picker copies with Copy prompt (`stylePrompt` over `promptData`, purpose
     `user`, packages/stylepick/src/prompt; stylepick.md 8.1), made at build time in the
-    page's own language with the data of its data language (English outside `BRIEF_LANGS`). It is shown in a resizable
-    `<textarea>` the reader may edit, readable without JavaScript. The rest is a Svelte
+    page's own language with the data of its data language (English outside `BRIEF_LANGS`),
+    followed by the full design guide (below). It is shown in a resizable
+    `<textarea>` the reader may edit, readable without JavaScript (without the guide, which
+    the island adds when it runs). The rest is a Svelte
     island (`StylePrompt.svelte`), its controls hidden until it runs:
     - _Copy prompt_ copies the text as it now stands, edits included (the Clipboard API,
       then "Copied"; where that fails the text is selected instead).
@@ -457,12 +459,11 @@ and sharing data of Search engines, below.
     - _Made for_: Any (the default, the style-only prompt above) or one of the prompt kinds
       (`PromptKind`: slide deck, website, poster, document, social media post, card, picture,
       in that order after Any). A page kind
-      gives the user prompt that kind's opening line, page plan and the kind's block of the
-      design guide (`stylePrompt` with `kind` and `plan: true`; stylepick.md 8.1), still
-      without the template maker's CJK and picture-subject notes. Any gives the design
-      guide's common part only. Picture (owner decision, 2026-11-04) gives
+      gives the user prompt that kind's opening line and page plan (`stylePrompt` with
+      `kind` and `plan: true`; stylepick.md 8.1), still
+      without the template maker's CJK and picture-subject notes. Picture (owner decision, 2026-11-04) gives
       the single-paragraph image prompt of stylepick.md 8.1. Its Fonts source select,
-      example-links checkbox and full-design-guide checkbox are hidden; their values do not
+      example-links checkbox and short-design-guide checkbox are hidden; their values do not
       affect a picture prompt.
       Language, Copy and Restore work as before. There are no picture examples or other
       new controls, text or styles. `promptKindPicture` is present in all 21 site
@@ -484,18 +485,22 @@ language names the Picture prompt choice`.
       The label is translated by Sol with the guide (2026-11-03). Acceptance (`tests/prompt-examples.test.ts`): `lists a style's
 live web page, pictures and previews, the chosen kind's first, within eight lines`,
       `lists no live web page for a style without a website hero`.
-    - _Full design guide (English)_ (owner decision, 2026-11-08): a checkbox after the
-      example-links one, off by default (the page's text keeps the translated guide). Checked,
-      the prompt's translated design guide (How to work, Craft and the kind's block) is
-      replaced by the full design guide (`DESIGN_GUIDE`,
-      `packages/artboard/src/agent/design-guide.ts`; ai.md, Design rules) under one English
-      heading, "Design guide", in English whatever the prompt language; every other section
-      stays in the prompt's language (`stylePrompt` with `fullGuide`; stylepick.md 8.1). The
-      guide text (about 16 KB) is loaded with a dynamic import on the first check, never in
-      the page's initial script. The label (`promptFullGuide`) is in all 21 site
-      dictionaries (Traditional Chinese generated). Acceptance (unit,
-      `tests/prompt-full-guide.test.ts`): `the full design guide box puts the English guide
-      in place of the translated one`.
+    - _Design guide_ (owner decisions, 2026-11-08, after a blind test where the full guide
+      by default scored best). Every page prompt ends, after the example links, with the
+      full design guide (`DESIGN_GUIDE`, `packages/artboard/src/agent/design-guide.ts`; ai.md,
+      Design rules) under one English heading, "Design guide", in English whatever the prompt
+      language; every other section stays in the prompt's language (`stylePrompt` with
+      `guide`; stylepick.md 8.1). The built prompts and the page's text leave it out (about
+      20 KB a page); the island adds it when it runs (`withGuide`), and Copy and Restore use
+      the prompt with it. _Short design guide (English)_, a checkbox after the example-links
+      one, off by default: checked, the prompt ends with the short design rules
+      (`DESIGN_RULES`, `packages/artboard/src/agent/design-rules.ts`, without its first line,
+      which points the in-app agent to the full guide) under "Design rules" instead. Both
+      texts are dynamic imports (`src/lib/prompt-guide.ts`), never in the page's initial
+      script. The label (`promptShortGuide`) is English in all 21 site dictionaries until the
+      next translation batch (TODO.md). Acceptance (unit, `tests/prompt-short-guide.test.ts`):
+      `the prompt ends with the full design guide, or with the design rules when the short
+      guide is checked`.
     - _Fonts_ (owner decision, 2026-11-02): a select beside Made for, "Link GladOffice fonts"
       (the default; the page's own text has it), "Link Google Fonts" or "Download font
       files". It adds the prompt's Fonts section (stylepick.md 8.1, Fonts) after Type, with

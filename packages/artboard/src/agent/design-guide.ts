@@ -1,12 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * The full design guide an AI reads on demand before it starts a new design, page or deck
- * (docs/spec/ai.md, Design rules): the in-app agent's `guide design` topic, the CLI's and
- * MCP server's `guide design design`, and the styles site's "Full design guide" prompt
- * option (docs/spec/styles-site.md, Prompt). A condensation of packages/templates/TASTE.md
- * for anyone making a design rather than a template, merged with the style prompts' design
- * guide (packages/stylepick/src/prompt/strings.ts, `guide`; docs/spec/stylepick.md 8.1);
- * mirror edits of either here.
+ * The full design guide for a new design, page or deck (docs/spec/ai.md, Design rules): the
+ * in-app agent carries it in its system prompt, the CLI and MCP server give it as `guide
+ * design design`, and a style's prompt on the styles site ends with it by default
+ * (docs/spec/styles-site.md, Prompt). A condensation of packages/templates/TASTE.md for anyone
+ * making a design rather than a template; it supersedes the style prompts' former translated
+ * guide (docs/spec/stylepick.md 8.1). Mirror edits of TASTE.md here.
  * DESIGN_RULES (design-rules.ts) is its always-on short form.
  * No imports: the CLI bundles this file as it is.
  */

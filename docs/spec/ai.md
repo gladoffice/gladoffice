@@ -619,12 +619,14 @@ rather than the look the kind always gets; one committed colour strategy when no
 chosen; a type pair that is not a reflex face, a face of the text's own script, and a type,
 space and contrast floor; one dominant element per page; the usual AI tells and no pictures or
 screens built from shapes; a style's effects never over text; varied composition; one review.
-They are the short form of the style prompts' design guide (stylepick.md 8.1), which a chosen
-style's prompt (`style_prompt`) carries in full, and of `packages/templates/TASTE.md`; the
-template makers' batch quotas, schema and asset rules stay there. The MCP instructions add the style step:
+They are the short form of the full design guide (below) and of `packages/templates/TASTE.md`;
+the template makers' batch quotas, schema and asset rules stay there. The MCP instructions add the style step:
 read `style_prompt` for a named style before designing and write `deck_start`'s style sheet from
 it; `design_create --style <id>` returns that prompt as `detail.stylePrompt` (English; an
-unknown id fails with the closest ids before anything is written).
+unknown id fails with the closest ids before anything is written). A style's prompt
+(`style_prompt`, purpose `ai`) carries the style only, no guide (owner decision, 2026-11-08;
+stylepick.md 8.1): the in-app agent has the full guide in its system prompt, and outside agents
+read it on demand.
 **The full design guide** (owner decisions, 2026-11-08). A blind test showed the
 template makers' `packages/templates/TASTE.md` (25 KB) designs a little better than the short
 rules, but it is too large to send every turn. `DESIGN_GUIDE`
@@ -641,14 +643,15 @@ decision, 2026-11-08, after the round-4 test: read on demand it did no better th
 alone; about 4,000 tokens a turn, a cached prefix with every provider that caches); outside
 agents read it on demand, as the MCP instructions say, with `guide design design` (`guide("design",
 "design")`, also the `gladoffice://guide/design/design` resource; the op listing of `guide
-design` points to it). The style site offers it as an English option of a style's prompt
-(styles-site.md, Prompt).
+design` points to it). It supersedes the style prompts' former translated guide
+(stylepick.md 8.1). On the styles site a style's prompt ends with it by default, or with
+`DESIGN_RULES` when the reader checks "Short design guide" (styles-site.md, Prompt).
 Acceptance (`packages/artboard/src/agent/surface-prompt.test.ts`): `the prompt carries the
 shared design rules for a new design`, `the prompt carries the full design guide after the rules`; (`packages/cli/tests/guide.test.ts`): `guide design design
 returns the full design guide`; (`packages/cli/tests/mcp.test.ts`): `gives the in-app agent's
 design rules in the instructions and guide design design returns the full design guide`;
 (`packages/cli/tests/guide-style.test.ts`): `design create with a style carries the style
-prompt with the design guide`.
+prompt without a design guide`.
 
 ## Style and self-review in the dock (Design, Website & App, Slides)
 

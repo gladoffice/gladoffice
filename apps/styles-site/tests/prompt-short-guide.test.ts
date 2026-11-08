@@ -1,30 +1,40 @@
 // SPDX-License-Identifier: Apache-2.0
 // @vitest-environment jsdom
-// docs/spec/styles-site.md, Prompt: the "Full design guide (English)" option
+// docs/spec/styles-site.md, Prompt: the full design guide by default, the "Short design guide
+// (English)" option
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/svelte'
 import { afterEach, expect, it, vi } from 'vitest'
 import { DESIGN_GUIDE } from '../../../packages/artboard/src/agent/design-guide'
+import { DESIGN_RULES } from '../../../packages/artboard/src/agent/design-rules'
 import { stylePrompt } from '../../../packages/stylepick/src/prompt'
 import { PROMPT_FR } from '../../../packages/stylepick/src/prompt/strings-fr'
 import { promptData } from '../../../packages/stylepick/tools/prompts/data'
 import StylePromptBox from '../src/components/StylePromptBox.svelte'
 import fr from '../src/i18n/fr'
+import { promptGuide } from '../src/lib/prompt-guide'
 
 afterEach(() => {
   cleanup()
   vi.unstubAllGlobals()
 })
 
-it('the full design guide box puts the English guide in place of the translated one', async () => {
+it('the prompt ends with the full design guide, or with the design rules when the short guide is checked', async () => {
   const data = promptData('memphis', 'fr')
   vi.stubGlobal(
     'fetch',
     vi.fn(async () => new Response(JSON.stringify({ memphis: data }))),
   )
+  const options = {
+    lang: 'fr',
+    purpose: 'user' as const,
+    examples: [],
+    fonts: { source: 'gladoffice' as const, base: 'https://font0.gladoffice.com/' },
+  }
   const { container } = render(StylePromptBox, {
     lang: 'fr',
     id: 'memphis',
-    text: 'Initial page prompt',
+    // the page's own text, as built: no guide until the box runs
+    text: await stylePrompt({ memphis: data }, 'memphis', options),
     base: '/styles/prompt/',
     examples: {
       any: [],
@@ -47,7 +57,7 @@ it('the full design guide box puts the English guide in place of the translated 
       madeFor: fr.promptMadeFor,
       any: fr.promptAny,
       examples: fr.promptExamples,
-      fullGuide: fr.promptFullGuide,
+      shortGuide: fr.promptShortGuide,
       fonts: fr.promptFonts,
       fontSources: {
         gladoffice: fr.promptFontsGladoffice,
@@ -66,29 +76,31 @@ it('the full design guide box puts the English guide in place of the translated 
     },
   })
   const area = screen.getByRole('textbox') as HTMLTextAreaElement
-  const box = screen.getByRole('checkbox', { name: fr.promptFullGuide }) as HTMLInputElement
-  expect(box.checked).toBe(false)
-  await fireEvent.click(box)
-  const options = {
-    lang: 'fr',
-    purpose: 'user' as const,
-    examples: [],
-    fonts: { source: 'gladoffice' as const, base: 'https://font0.gladoffice.com/' },
-  }
+  // by default the full guide, in English, after everything in the prompt's language
   const full = await stylePrompt({ memphis: data }, 'memphis', {
     ...options,
-    fullGuide: DESIGN_GUIDE,
+    guide: await promptGuide(false),
   })
   await waitFor(() => expect(area.value).toBe(full))
-  expect(area.value).toContain(`## Design guide\n\n${DESIGN_GUIDE.trim()}`)
-  expect(area.value).not.toContain(`## ${PROMPT_FR.guide!.process}`)
+  expect(area.value.endsWith(`## Design guide\n\n${DESIGN_GUIDE.trim()}\n`)).toBe(true)
   expect(area.value).toContain(`## ${PROMPT_FR.look}`)
+  const box = screen.getByRole('checkbox', { name: fr.promptShortGuide }) as HTMLInputElement
+  expect(box.checked).toBe(false)
+  // checked: the short rules instead, without their pointer to a guide the prompt does not carry
   await fireEvent.click(box)
-  const translated = await stylePrompt({ memphis: data }, 'memphis', options)
-  await waitFor(() => expect(area.value).toBe(translated))
-  expect(area.value).toContain(`## ${PROMPT_FR.guide!.process}`)
+  const short = await stylePrompt({ memphis: data }, 'memphis', {
+    ...options,
+    guide: await promptGuide(true),
+  })
+  await waitFor(() => expect(area.value).toBe(short))
+  expect(area.value).toMatch(/## Design rules\n\n- First decide/)
+  expect(area.value.endsWith(`${DESIGN_RULES.split('\n').at(-1)}\n`)).toBe(true)
+  expect(area.value).not.toContain(DESIGN_RULES.split('\n')[0])
+  expect(area.value).not.toContain('## Design guide')
+  await fireEvent.click(box)
+  await waitFor(() => expect(area.value).toBe(full))
   // hidden for the picture kind, like the other page options
   const kind = container.querySelector<HTMLSelectElement>('.prompt-kind')!
   await fireEvent.change(kind, { target: { value: 'picture' } })
-  expect(screen.queryByRole('checkbox', { name: fr.promptFullGuide })).toBeNull()
+  expect(screen.queryByRole('checkbox', { name: fr.promptShortGuide })).toBeNull()
 })

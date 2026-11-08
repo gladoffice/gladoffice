@@ -173,17 +173,6 @@ export interface PromptStrings {
   }
   /** a user prompt made for a kind opens with this line; absent, with `forKind` */
   forUserKind?: (name: string, kind: PageKind) => string
-  /**
-   * The design guide a user prompt ends with (8.1): how to work and the craft rules for any
-   * piece, then the chosen kind's own block. Absent in a language not yet translated.
-   */
-  guide?: {
-    process: string
-    processLines: string[]
-    craft: string
-    craftLines: string[]
-    kind: Record<PageKind, { title: string; lines: string[] }>
-  }
 }
 
 interface PromptOptions {
@@ -196,13 +185,21 @@ interface PromptOptions {
   examples?: PromptExample[]
   /** a Fonts section telling the AI how to load the fonts (8.1, Fonts) */
   fonts?: PromptFontOptions
-  /**
-   * The full design guide (English markdown, the caller's copy of artboard's DESIGN_GUIDE): a
-   * full `user` prompt carries it under one English heading instead of the translated guide
-   * (8.1)
-   */
-  fullGuide?: string
+  /** the design text a full `user` prompt ends with, after everything else (8.1) */
+  guide?: PromptGuide
 }
+
+/**
+ * A design text in English markdown under its own English heading: the caller's copy of
+ * artboard's DESIGN_GUIDE or DESIGN_RULES, so the stylepick bundles never carry it (8.1).
+ */
+export interface PromptGuide {
+  title: string
+  text: string
+}
+
+/** the section a full user prompt ends with (`composePrompt`, `withGuide`) */
+export const guideSection = (g: PromptGuide) => `## ${g.title}\n\n${g.text.trim()}\n`
 
 export interface PromptFontOptions {
   source: FontSource
@@ -400,9 +397,6 @@ function picturePrompt(d: StylePromptData, s: PromptStrings): string {
   )
 }
 
-/** the Craft lines an AI prompt leaves out: Pictures and the example pictures (by index) */
-export const AI_SKIPPED_CRAFT: readonly number[] = [4, 7]
-
 /** A picture paragraph, or markdown with short sections, in the data's language. */
 export function composePrompt(d: StylePromptData, s: PromptStrings, o: PromptOptions): string {
   if (o.kind === 'picture') return picturePrompt(d, s)
@@ -459,23 +453,8 @@ export function composePrompt(d: StylePromptData, s: PromptStrings, o: PromptOpt
     section(s.pictures, '`' + d.image + '`', o.purpose === 'template' && s.subject)
   section(s.avoid, d.avoid)
   if (full && o.purpose === 'user') section(s.accentOnly, d.accent)
-  if (full && o.purpose === 'user' && o.fullGuide) {
-    out.push('## Design guide', '', o.fullGuide.trim(), '')
-  } else if (full && o.purpose === 'user' && s.guide) {
-    const g = s.guide
-    section(g.process, ...g.processLines)
-    section(g.craft, ...g.craftLines)
-    if (planned) section(g.kind[kind].title, ...g.kind[kind].lines)
-  }
-  // an editor's AI gets the guide without the picture lines (it has no picture pattern and
-  // takes pictures from the library) and without the website block, which is about HTML
-  if (o.purpose === 'ai' && s.guide) {
-    const g = s.guide
-    section(g.process, ...g.processLines)
-    section(g.craft, ...g.craftLines.filter((_, i) => !AI_SKIPPED_CRAFT.includes(i)))
-    if (o.kind && o.kind !== 'site') section(g.kind[o.kind].title, ...g.kind[o.kind].lines)
-  }
   if (s.answerIn) out.push(s.answerIn, '')
   const links = o.purpose === 'user' ? examplesSection(s, o.examples ?? []) : ''
-  return out.join('\n').trim() + '\n' + (links ? `\n${links}` : '')
+  const guide = full && o.purpose === 'user' && o.guide ? guideSection(o.guide) : ''
+  return [out.join('\n').trim() + '\n', links, guide].filter(Boolean).join('\n')
 }
