@@ -11,7 +11,9 @@ import { PROMPT_EN } from './strings'
 import {
   composePrompt,
   examplesSection,
+  guideSection,
   type PromptExample,
+  type PromptGuide,
   type PromptFontOptions,
   type PromptKind,
   type PromptScript,
@@ -24,6 +26,7 @@ export type {
   FontSource,
   PageKind,
   PromptExample,
+  PromptGuide,
   PromptKind,
   PromptPurpose,
   StylePromptData,
@@ -79,8 +82,8 @@ export async function stylePrompt(
     examples?: PromptExample[]
     /** a Fonts section; a user prompt names the CJK faces of its own language only */
     fonts?: PromptFontOptions
-    /** the full design guide in English, instead of the translated guide of a user prompt */
-    fullGuide?: string
+    /** the design text a full user prompt ends with, in English (DESIGN_GUIDE or DESIGN_RULES) */
+    guide?: PromptGuide
   },
 ): Promise<string> {
   const data = file[id]
@@ -121,3 +124,10 @@ export async function withExamples(
   const links = examplesSection(await promptStrings(lang), examples)
   return prompt && links ? `${prompt}\n${links}` : prompt
 }
+
+/**
+ * A full user prompt made without a guide with `guide` added, exactly as `stylePrompt` with
+ * `guide` would end it (8.1); a picture prompt stays as it is.
+ */
+export const withGuide = (prompt: string, guide: PromptGuide): string =>
+  prompt.startsWith('#') ? `${prompt}\n${guideSection(guide)}` : prompt

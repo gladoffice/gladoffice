@@ -46,7 +46,7 @@ describe('gladoffice guide style', () => {
     expect(invalid.json().message).toContain('deck, poster, site, doc, social, card')
   })
 
-  it('design create with a style carries the style prompt with the design guide', async () => {
+  it('design create with a style carries the style prompt without a design guide', async () => {
     const { dir, env } = setup()
     const out = join(dir, 'deck.glad')
     const made = await run(
@@ -69,8 +69,8 @@ describe('gladoffice guide style', () => {
     const detail = made.json().detail
     expect(detail.style).toBe('woodcut')
     expect(detail.stylePrompt).toContain('# Linocut and woodcut')
-    expect(detail.stylePrompt).toContain('## Craft')
-    expect(detail.stylePrompt).toContain('## For a slide deck')
+    // the design guide is the agent's to read once (guide design design), not each style's
+    expect(detail.stylePrompt).not.toMatch(/## (How to work|Craft|For a slide deck)/)
     // an unknown id fails before anything is written
     const missing = await run(
       [

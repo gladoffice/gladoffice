@@ -1075,44 +1075,31 @@ style, never a rigid spec. It has three audiences, and each prompt is worded for
   with that kind's line ("Design a website in the … style.") and gains the kind's page
   plan under Composition; without `plan` the kind changes nothing, as the app's picker
   copies it.
-  It ends with the **design guide** (owner decision, 2026-11-02): "How to work" (decide the
-  piece and its signature move before layout, avoid the version anyone would make, real
-  content without invented facts or visible blanks, one bounded self-review) and "Craft" (type, space, colour, copy, pictures, the
-  usual AI tells, variety, attaching the style's example pictures), then, for a kind with
-  `plan`, that kind's block (website, slide deck, poster, social post, document, card). It is
-  about design only, never GladOffice's template format, so any AI can follow it. The guide
-  plus one kind's block stays within about 3.6 KB of English. Sources and the research behind
-  it: taste-skill, Impeccable, Hallmark, oil-ui, ai-design-skills, ppt-studio, qiaomu-design
-  and huashu-design (all MIT except Impeccable, Apache-2.0); the wording is GladOffice's own.
-  An **AI prompt** (`purpose: 'ai'`, the editors' `style_prompt` and the CLI's `guide style
-  --prompt`) ends with the same guide (owner decision, 2026-11-08, after a blind DeepSeek
-  test: in-app decks 2.0 → 6.5 of 10 with the style prompt), minus the Craft lines on
-  pictures and example pictures (`AI_SKIPPED_CRAFT`: the editors take pictures from the
-  library) and, for `kind: 'site'`, minus the website block (it is about hand-written HTML);
-  another kind adds its block.
-  With `fullGuide` (the text of `DESIGN_GUIDE`, ai.md, Design rules, passed in by the
-  caller so the stylepick bundles never carry it; the style site's "Full design guide
-  (English)" box, styles-site.md, Prompt; owner decision, 2026-11-08) a full user prompt
-  carries that guide under one English heading, "Design guide", in place of How to work,
-  Craft and the kind's block, in every prompt language and whether or not the language has
-  its own guide; template, AI and short prompts ignore it. Acceptance
-  (`packages/stylepick/tests/prompt.test.ts`): `a user prompt with the full guide carries it
-  in English instead of the translated guide`.
-  `PromptStrings.guide` is optional: a language without it gets no guide (all 21 prompt
-  languages have it as of 2026-11-04, translated by Sol after the owner approved the
-  English; zh-TW generated). With `examples`
+  It ends with a **design guide** in English when the caller passes one (`guide: { title,
+  text }`, the caller's copy of `DESIGN_GUIDE` or `DESIGN_RULES`, ai.md, Design rules, so the
+  stylepick bundles never carry it): after everything else, the example links included, under
+  its own English heading, whatever the prompt language; every other section stays in the
+  prompt's language. Template, AI, short and picture prompts never carry one. `withGuide` adds
+  it to a prompt made without it, exactly as `stylePrompt` with `guide` would end it. The
+  styles site passes the full guide by default and the short rules on request (styles-site.md,
+  Prompt; owner decision, 2026-11-08, after a blind test where the full guide by default
+  scored best). The translated guide the prompts carried from 2026-11-02 ("How to work",
+  "Craft" and a block per kind) is gone: `DESIGN_GUIDE` supersedes it. An **AI prompt**
+  (`purpose: 'ai'`, the editors' `style_prompt` and the CLI's `guide style --prompt`) carries
+  the style only (owner decision, 2026-11-08): the in-app agent has the full guide in its
+  system prompt, and the MCP instructions tell outside agents to read `guide("design",
+  "design")` before a new design. Acceptance (`packages/stylepick/tests/prompt.test.ts`): `end
+a full user prompt with the given design guide, in English, after everything else`, `carry no
+design guide without one: user, template and AI prompts alike`.
+  With `examples`
   (absolute addresses: a live web page, style pictures, template previews; the style site's
-  choice, styles-site.md, Prompt) a user prompt ends with "Examples to study"; a language
+  choice, styles-site.md, Prompt) a user prompt ends with "Examples to study", before any design guide; a language
   without its own `examples` strings uses the English ones, with an English colon
   (`withExamples` adds the section to a prompt made without it). Short prompts
   (`length: 'short'`) leave it out. A user prompt for a kind opens with `forUserKind`, not the
   template maker's `forKind`.
-  Acceptance (`packages/stylepick/tests/prompt.test.ts`): `end a user prompt with the design
-guide, and add only the chosen kind's block`, `keep the design guide and any one kind's
-block within about 3.6 KB of English`, `leave the design guide out of template prompts
-and of untranslated languages`, `end an AI prompt with the design guide, without the
-picture lines or the website block`, `end a user prompt with example links when given, in English
-where a language has no labels`.
+  Acceptance (`packages/stylepick/tests/prompt.test.ts`): `end a user prompt with example links
+when given, in English where a language has no labels`.
   **Fonts** (owner decision, 2026-11-02). With `fonts: { source, base? }` a prompt gains a
   "Fonts" section after Type that tells the AI how to load each family it names (the style
   site's Fonts choice, styles-site.md, Prompt; the app's picker passes none). The data
@@ -1187,7 +1174,7 @@ no image directions; use substantive treatments such as film or risograph only.
 `plan`, `length`, `fonts`, `examples` and `purpose` have no effect for `picture`;
 `withExamples` leaves the result unchanged. There are no headings, sections, font
 instructions, links, page-design directions or reference/rule-book line. Fixed words
-live in one `PromptStrings.picture` block; per-kind page plans and guides use
+live in one `PromptStrings.picture` block; per-kind page plans use
 `PageKind = Exclude<PromptKind, 'picture'>`. The app picker, AI surfaces and CLI/MCP
 retain only their existing page kinds. The developer prompt-printing CLI accepts picture.
 Acceptance (`tests/prompt-picture.test.ts`): `picture prompts are one paragraph with a

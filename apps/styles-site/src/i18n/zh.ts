@@ -99,7 +99,7 @@ export default {
   promptKindPicture: '图片',
   promptKindCard: '卡片',
   promptExamples: '附上示例链接供AI参考',
-  promptFullGuide: '完整设计指南（英文）',
+  promptShortGuide: 'Short design guide (English)',
   promptFonts: '字体',
   promptFontsGladoffice: '链接GladOffice字体',
   promptFontsGoogle: '链接Google Fonts字体',

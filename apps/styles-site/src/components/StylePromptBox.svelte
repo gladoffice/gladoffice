@@ -2,26 +2,28 @@
 <script lang="ts">
   // A style's prompt for an AI (docs/spec/styles-site.md, Style page, Prompt): the page's
   // prompt in an editable textarea, readable without JavaScript. Once running: Copy, Restore,
-  // and the prompt in another language or made for a kind, or with the full design guide in
-  // English, composed here from the style's prompt data (one bucket per language, fetched on
-  // the first change).
+  // and the prompt in another language or made for a kind, ending with the full design guide
+  // in English (added when the box runs) or the short rules, composed here from the style's
+  // prompt data (one bucket per language, fetched on the first change).
   import { onMount } from 'svelte'
   import { briefBucket } from '../../../../packages/stylepick/src/picker/brief'
   import {
     promptDataLang,
     stylePrompt,
+    withGuide,
     type FontSource,
     type PromptExample,
     type PromptKind,
     type StylePromptData,
   } from '../../../../packages/stylepick/src/prompt/index'
+  import { promptGuide } from '../lib/prompt-guide'
   import { SITE_LANGS } from '../lib/types'
 
   interface Props {
     /** the page's language */
     lang: string
     id: string
-    /** the page's prompt (Any, in the page's language) */
+    /** the page's prompt (Any, in the page's language), without the design guide */
     text: string
     /** where the prompt data buckets are, `<base><lang>/<NN>.json` */
     base: string
@@ -40,7 +42,7 @@
       madeFor: string
       any: string
       examples: string
-      fullGuide: string
+      shortGuide: string
       fonts: string
       fontSources: Record<FontSource, string>
       kinds: Record<PromptKind, string>
@@ -61,7 +63,7 @@
   let kind = $state<PromptKind | 'any'>('any')
   let fontSource = $state<FontSource>('gladoffice')
   let withLinks = $state(true)
-  let withFullGuide = $state(false)
+  let withShortGuide = $state(false)
   let status = $state('')
   let area: HTMLTextAreaElement | undefined = $state()
   const edited = $derived(value !== original)
@@ -78,13 +80,6 @@
     return got
   }
 
-  // the full design guide (English) loads only when the reader asks for it
-  let guide: Promise<string> | undefined
-  const fullGuide = () =>
-    (guide ??= import('../../../../packages/artboard/src/agent/design-guide').then(
-      (m) => m.DESIGN_GUIDE,
-    ))
-
   let request = 0
   async function compose() {
     const mine = ++request
@@ -93,7 +88,7 @@
       purpose: 'user',
       ...(kind === 'any' ? {} : { kind, plan: true }),
       ...(withLinks ? { examples: examples[kind] } : {}),
-      ...(withFullGuide ? { fullGuide: await fullGuide() } : {}),
+      guide: await promptGuide(withShortGuide),
       fonts: { source: fontSource, base: fontBase },
     })
     if (mine !== request || !next) return
@@ -118,7 +113,16 @@
     clipboard.writeText(value).then(() => say(strings.copied), select)
   }
 
-  onMount(() => (ready = true))
+  onMount(() => {
+    ready = true
+    // the page's own prompt gains the full guide once the box runs
+    const mine = request
+    promptGuide(false).then((guide) => {
+      if (mine !== request) return
+      original = withGuide(text, guide)
+      value = original
+    })
+  })
 </script>
 
 <div class="prompt-tools" hidden={!ready}>
@@ -165,8 +169,8 @@
       <span>{strings.examples}</span>
     </label>
     <label class="prompt-field prompt-links">
-      <input type="checkbox" bind:checked={withFullGuide} onchange={compose} />
-      <span>{strings.fullGuide}</span>
+      <input type="checkbox" bind:checked={withShortGuide} onchange={compose} />
+      <span>{strings.shortGuide}</span>
     </label>
   {/if}
   <span class="prompt-actions">

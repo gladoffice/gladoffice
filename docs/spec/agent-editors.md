@@ -546,7 +546,8 @@ every edit is the same undoable operation the Design panel runs.
   the same static data, so MCP offers the same read-only `style_prompt` tool without a
   file parameter, with optional `lang` (default `en`). It invokes
   `gladoffice guide style <id> --prompt [--kind <kind>] [--lang <lang>]`, which prints
-  the AI prompt as Markdown. Without `--prompt`, the existing command still prints
+  the AI prompt as Markdown: the style only, the full design guide being `guide design
+  design` (ai.md, Design rules). Without `--prompt`, the existing command still prints
   the brief. Missing data names the checkout build or `GLADOFFICE_STYLEPICK_DATA` fix.
   CLI acceptance: `guide style prints an AI prompt from the local data`,
   `MCP style_prompt returns Markdown from the shared local data`.

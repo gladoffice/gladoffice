@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
  * The design rules every GladOffice AI gets for a new design, the in-app agent and the MCP
- * server alike (docs/spec/ai.md, Design rules): the short form of the style prompts' design
- * guide (docs/spec/stylepick.md 8.1), which a chosen style's prompt carries in full, and of
- * packages/templates/TASTE.md, whose condensation for any designer (design-guide.ts) it
- * points to for a new design.
+ * server alike (docs/spec/ai.md, Design rules): the short form of the full design guide
+ * (design-guide.ts) and of packages/templates/TASTE.md, pointing to the guide for a new design.
+ * The styles site's "Short design guide" prompt option ends a style's prompt with them, without
+ * that first line (docs/spec/styles-site.md, Prompt).
  * No imports: the CLI bundles this file as it is.
  */
 export const DESIGN_RULES = [

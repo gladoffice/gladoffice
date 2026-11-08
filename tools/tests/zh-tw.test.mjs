@@ -186,10 +186,10 @@ test("the glossary's Taiwan terms come out of the generator", () => {
     for (const [key, value] of Object.entries(strings(source, text))) {
       for (const retired of ['演示文稿', '手机应用', '跟踪']) {
         if (source === web && key === '.description_slides' && retired === '演示文稿') continue
-        // The original six prompt outputs are frozen; these two source values predate the UI glossary.
+        // The original six prompt outputs are frozen; this source value predates the UI glossary.
         if (
           source === 'packages/stylepick/src/prompt/strings-zh.ts' &&
-          ['.deck', '.guide.kind.deck.title'].includes(key) &&
+          key === '.deck' &&
           retired === '演示文稿'
         )
           continue
@@ -273,7 +273,6 @@ test('zh-TW prompt strings are generated and up to date', () => {
   assert.equal(readFileSync(join(ROOT, target), 'utf8'), entry[1], 'run node tools/zh-tw.mjs')
   assert.match(entry[1], /export const PROMPT_ZH:/)
   assert.match(entry[1], /deck: '簡報'/)
-  assert.match(entry[1], /title: '用於簡報'/)
   assert.doesNotMatch(entry[1], /演示文稿/)
   assert.ok(readFileSync(join(ROOT, '.gitignore'), 'utf8').includes(`/${target}`))
 })

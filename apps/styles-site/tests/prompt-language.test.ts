@@ -7,7 +7,8 @@ import StylePromptBox from '../src/components/StylePromptBox.svelte'
 import ru from '../src/i18n/ru'
 import { SITE_LANGS } from '../src/lib/types'
 import { buildPrompts } from '../src/lib/build-data'
-import { stylePrompt } from '../../../packages/stylepick/src/prompt'
+import { stylePrompt, withGuide } from '../../../packages/stylepick/src/prompt'
+import { promptGuide } from '../src/lib/prompt-guide'
 import { briefBucket } from '../../../packages/stylepick/src/picker/brief'
 
 afterEach(() => {
@@ -50,7 +51,7 @@ it('the prompt language select lists all 21 languages and shares data buckets', 
       madeFor: ru.promptMadeFor,
       any: ru.promptAny,
       examples: ru.promptExamples,
-      fullGuide: ru.promptFullGuide,
+      shortGuide: ru.promptShortGuide,
       fonts: ru.promptFonts,
       fontSources: {
         gladoffice: ru.promptFontsGladoffice,
@@ -75,7 +76,9 @@ it('the prompt language select lists all 21 languages and shares data buckets', 
     SITE_LANGS.map((lang) => names[lang]),
   )
   expect(select.value).toBe('de')
-  expect(area.value).toBe(prompts.de.woodcut)
+  // the page's own prompt, with the full design guide once the box runs
+  const guide = await promptGuide(false)
+  await waitFor(() => expect(area.value).toBe(withGuide(prompts.de.woodcut!, guide)))
   expect(area.getAttribute('lang')).toBe('de')
   for (const lang of ['ru', 'ar', 'zh-TW', 'en']) {
     await fireEvent.change(select, { target: { value: lang } })
@@ -83,6 +86,7 @@ it('the prompt language select lists all 21 languages and shares data buckets', 
       lang,
       purpose: 'user',
       fonts: { source: 'gladoffice', base: 'https://font0.gladoffice.com/' },
+      guide,
     })
     await waitFor(() => expect(area.value).toBe(expected))
     expect(area.getAttribute('lang')).toBe(lang)

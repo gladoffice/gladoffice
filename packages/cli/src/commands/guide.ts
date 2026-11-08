@@ -9,7 +9,11 @@ export const guideCommand: CommandDef = {
   usage:
     'guide <slides|docs|sheets|design|text|music> [group|op|design|spec|check] [--index] [--fingerprint] | guide style <style-id> [--lang <lang>] [--prompt] [--kind <kind>]',
   options: [
-    { name: 'prompt', description: 'guide style: print the AI style prompt instead of the brief' },
+    {
+      name: 'prompt',
+      description:
+        'guide style: print the AI style prompt instead of the brief (the style only; the design craft is in `guide design design`)',
+    },
     {
       name: 'kind',
       value: 'kind',

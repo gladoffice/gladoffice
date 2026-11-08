@@ -56,22 +56,6 @@ Gradients, realism, muted earth tones, subtle minimalism, a page so busy that no
 
 ## Sparsam als Akzent
 Borrow only a squiggle, a confetti-dot pattern or a terrazzo panel.
-
-## Vorgehensweise
-1. Halten Sie vor dem Layout fest, was Sie gestalten, wer es wo nutzt, was innerhalb von drei Sekunden verständlich sein muss und welches charakteristische Gestaltungsmittel dieses Stils im Gedächtnis bleiben soll.
-2. Stellen Sie sich den Entwurf vor, den jeder machen würde, und gestalten Sie dann einen anderen: Lassen Sie den Stil die Komposition bestimmen, statt nur ein Standardlayout umzufärben.
-3. Verwenden Sie echte, konkrete Inhalte (Namen, Orte, Daten, Preise). Kein Lorem ipsum, Acme oder Jane Doe, keine erfundenen Kundenstimmen, Auszeichnungen oder Statistiken. Lassen Sie nicht mitgeteilte Fakten weg, statt sie zu erfinden; keine Leerstellen oder Vermerke wie „noch zu bestätigen“.
-4. Prüfen Sie den Entwurf einmal vor Ihrer Antwort. Fällt das Hauptelement auch bei unscharfer Ansicht zuerst ins Auge? Würde der Entwurf unverändert zu einem anderen Thema passen? Hat jedes Element eine Aufgabe? Wurde der Stil abgeschwächt? Korrigieren Sie alles in einem Durchgang und schließen Sie dann ab.
-
-## Gestalterische Umsetzung
-- Typografie: nur die oben genannten Schriftarten; jede Hierarchiestufe mindestens 1.3-mal so groß wie die nächstkleinere; Überschriften auf höchstens drei Zeilen; Zeilenhöhe im Fließtext 1.4 bis 1.6 (1.6 bis 1.8 für Chinesisch, Japanisch und Koreanisch), 45 bis 75 Zeichen pro Zeile; Hervorhebung durch Schriftstärke oder Größe, niemals durch ein einzelnes umgefärbtes Wort.
-- Abstände: eine Skala (4, 8, 16, 24, 32, 48, 64, 96 px); eng innerhalb von Gruppen, großzügig dazwischen, über Überschriften mehr als darunter; wenige gemeinsame Ausrichtungskanten.
-- Farben: die oben genannten Rollen der Farbpalette einhalten. Fließtext mit mindestens 4.5:1 Kontrast zum tatsächlichen Hintergrund, großer Text mit 3:1; Text auf Bildern nur über ruhigen Bereichen oder einer halbtransparenten Kontrastfläche.
-- Texte: kurz und konkret, eine Überschrift, die nur zu diesem Thema passt, Schaltflächen, die ihre Aktion benennen. Keine Floskeln wie „auf ein neues Niveau heben“, „nahtlos“, „entfesseln“, „nächste Generation“ und keine Slogans nach dem Muster „Nicht X. Y.“.
-- Bilder: im stiltypischen Medium und mit einheitlicher Bildsprache; wenige, große Bilder, jedes mit einer Aufgabe; einzelne Objekte freigestellt; nichts Wichtiges angeschnitten. Kein Text, keine Logos, realen Marken oder realen Personen; keine aus Grundformen zusammengesetzten Bilder. Falls Sie keine Bilder erzeugen können, schreiben Sie für jedes einen Prompt nach dem obigen Muster und lassen Sie einen beschrifteten Rahmen stehen.
-- Vermeiden Sie die üblichen Erkennungszeichen von AI-Entwürfen, außer der Stil verlangt danach: eine Beschriftung in Großbuchstaben über jeder Überschrift, dekorative „01 —“ oder „02 / 06“, Streifen mit „A · B · C“, angehängte Pfeile auf Schaltflächen, drei identische Karten mit Symbolen nebeneinander, Karten in Karten, Verläufe von Violett zu Blau, Leuchteffekte, Emoji-Symbole.
-- Abwechslung: Variieren Sie die Komposition zwischen Seiten und Abschnitten, nie zweimal hintereinander dasselbe Layout; kein zentrierter Einstiegsbereich, Kartenraster oder Layout mit zwei gleich großen Hälften als Standard.
-- Falls Sie Bilder anhängen können, fügen Sie zwei oder drei Beispielbilder dieses Stils als Referenz für Medium, Farbe und Textur hinzu, ohne deren Motive zu übernehmen.
 "
 `;
 
@@ -121,46 +105,30 @@ Gradients, realism, muted earth tones, subtle minimalism, a page so busy that no
 
 ## 輕量點綴
 Borrow only a squiggle, a confetti-dot pattern or a terrazzo panel.
-
-## 工作方法
-1. 開始排版前，先寫明這是什麼、供誰在何處使用、受眾在三秒內必須明白什麼，以及這種風格中一個能讓人記住的標誌性手法。
-2. 先想像人人都會做出的版本，再做一個不同的版本：讓風格塑造構圖，而非只給現成版面配置換色。
-3. 使用真實、具體的內容（姓名、地點、日期、價格）。不用lorem ipsum、Acme或Jane Doe，不編造評價、獎項或統計資料。未提供的事實寧可省略，也不要杜撰；不留空白，也不寫「待確認」。
-4. 回覆前檢查一次。將畫面模糊後，主要元素是否仍最先映入眼簾？原樣套用到另一個主題也合適嗎？每個元素是否都有作用？風格是否被削弱了？一次改完所有問題，然後停止。
-
-## 設計細節
-- 字型：只用上方指定的字型；每一級字型大小至少為下一級的1.3倍；大標題最多三行；正文行高1.4至1.6（中文、日文、韓文為1.6至1.8），每行45至75個字元；用字重或字型大小突出重點，不要只給單個詞換色。
-- 間距：統一使用一套尺度（4、8、16、24、32、48、64、96px）；組內緊湊，組間寬裕，標題上方留白多於下方；沿少數幾條共同邊線對齊。
-- 配色：遵循上方的配色用途。正文與其實際背景的對比度至少為4.5:1，大字至少為3:1；圖片上的文字只放在乾淨區域或半透明遮罩上。
-- 文案：簡短、具體，寫出只適用於本主題的大標題，按鈕文字說明點選後的作用。不用空話（「elevate」、「seamless」、「unleash」、「next-gen」），不寫「Not X. Y.」式口號。
-- 圖片：採用此風格的表現媒介，保持統一的視覺語言；少而大，每張都有作用；單獨物件摳圖呈現；不裁掉重要部分。不得出現文字、標誌、真實品牌或真實人物，不用基本圖案拼湊影像。若無法制作圖片，就按上方格式為每張編寫提示詞，並留一個帶說明標籤的圖片框。
-- 除非風格需要，否則去掉常見的AI痕跡：每個標題上方都有全大寫標籤、裝飾性的「01 —」或「02 / 06」、「A · B · C」條帶、按鈕上硬加的箭號、一排三張相同的圖示卡片、卡片套卡片、紫藍漸變、發光、表情符號圖示。
-- 變化：頁面之間、區塊之間要改變構圖，不能連續兩次使用同一版面配置；不要預設採用置中首屏、卡片網格或對半分割。
-- 若能附圖，請附上兩三張此風格的示例圖片，用來參考媒介、配色和質感，而非畫面主體。
 "
 `;
 
 exports[`style prompt output > new prompt languages keep their output across every purpose, kind and option 1`] = `
 {
-  "ar ink-wash": "fe5da663930362ab",
-  "ar memphis": "46eee8e594a17349",
-  "ar pixel-8bit": "7fc2ee562265f3c7",
-  "ar prof-record-label": "1c18208aef362224",
-  "de ink-wash": "de030f6322b4dd2d",
-  "de memphis": "cf972dc6e6dfbef5",
-  "de pixel-8bit": "9df4ac9608bca50f",
-  "de prof-record-label": "70a6dd429d355a00",
-  "ru ink-wash": "6a28f85d6c7cd014",
-  "ru memphis": "672535da1e0ad57f",
-  "ru pixel-8bit": "0b08957c47c72caa",
-  "ru prof-record-label": "309566a9b4da49c9",
-  "th ink-wash": "9e388e48cba1d752",
-  "th memphis": "11f55e2aaf0e01e9",
-  "th pixel-8bit": "aff262c53b6142db",
-  "th prof-record-label": "30a64365ed4bf40d",
-  "zh-TW ink-wash": "2236bbe4bb5f33b7",
-  "zh-TW memphis": "e123610d1bfce489",
-  "zh-TW pixel-8bit": "5c6363196656bd06",
-  "zh-TW prof-record-label": "ba404d29c3711dfc",
+  "ar ink-wash": "6ec2bc7bed3fca82",
+  "ar memphis": "7f6578b3e1c8d56e",
+  "ar pixel-8bit": "bbc9885b24d546dd",
+  "ar prof-record-label": "6043b02b1966a71a",
+  "de ink-wash": "6c297a1f3264b4a8",
+  "de memphis": "fbbcb4bf4cd63f83",
+  "de pixel-8bit": "16cd26d8496e8d54",
+  "de prof-record-label": "d683bebeea091e61",
+  "ru ink-wash": "0c3ab93d7d7ec610",
+  "ru memphis": "e70b50589a8600ee",
+  "ru pixel-8bit": "1e3cf05938f9b25f",
+  "ru prof-record-label": "fbc60b9ad9d3c297",
+  "th ink-wash": "8b3a5385ae28c556",
+  "th memphis": "5ca742be7ecdfc59",
+  "th pixel-8bit": "4829d023ce3f2910",
+  "th prof-record-label": "d01ac69700958830",
+  "zh-TW ink-wash": "b86a6228055dd796",
+  "zh-TW memphis": "a117e3e58a1129fa",
+  "zh-TW pixel-8bit": "ca4bb22a870bd1e9",
+  "zh-TW prof-record-label": "f8b7177b86872786",
 }
 `;

@@ -107,7 +107,7 @@ export default {
   promptKindPicture: 'Picture',
   promptKindCard: 'Card',
   promptExamples: 'Include example links for the AI to study',
-  promptFullGuide: 'Full design guide (English)',
+  promptShortGuide: 'Short design guide (English)',
   promptFonts: 'Fonts',
   promptFontsGladoffice: 'Link GladOffice fonts',
   promptFontsGoogle: 'Link Google Fonts',
