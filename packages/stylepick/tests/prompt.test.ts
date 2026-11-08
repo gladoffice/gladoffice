@@ -2,7 +2,6 @@
 // Style prompts (docs/spec/stylepick.md 8.1).
 import { describe, expect, it } from 'vitest'
 import { LANGS } from '@gladoffice/i18n'
-import { BRIEF_LANGS } from '../src/picker/brief'
 import { PROMPT_EN } from '../src/prompt/strings'
 import { PROMPT_ZH } from '../src/prompt/strings-zh'
 import { composePrompt } from '../src/prompt/style-prompt'
@@ -21,23 +20,25 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { formatGoogleFonts, googleFonts, GOOGLE_FONTS_FILE } from '../tools/prompts/google-fonts'
 import { ROOT } from '../tools/lib/data'
+import type { DataLang } from '../src/core/i18n'
 
 const prompt = (id: string, purpose: 'template' | 'user' | 'ai', kind = 'deck' as const) =>
   composePrompt(promptData(id, 'en'), PROMPT_EN, { purpose, kind })
 
 describe('style prompts', () => {
-  it('all 21 prompt languages use their own frame and the six data languages', async () => {
+  it('all 21 prompt languages use their own frame and their own data', async () => {
     expect(PROMPT_LANGS).toEqual(LANGS)
     const files = staticFiles()
     for (const lang of LANGS) {
       const strings = await ownPromptStrings(lang)
       expect(strings, lang).toBeDefined()
-      const dataLang = BRIEF_LANGS.find((data) => data === lang) ?? 'en'
-      expect(promptPath('memphis', lang)).toBe(promptPath('memphis', dataLang))
+      expect(promptPath('memphis', lang)).toContain(`/prompt/${lang}/`)
       const file = JSON.parse(files.get(promptPath('memphis', lang))!)
       const text = await stylePrompt(file, 'memphis', { lang, purpose: 'user' })
       expect(text, lang).toBe(
-        composePrompt(promptData('memphis', dataLang), strings!, { purpose: 'user' }),
+        composePrompt(promptData('memphis', lang as DataLang | 'zh-TW'), strings!, {
+          purpose: 'user',
+        }),
       )
       expect(text, lang).not.toContain("Answer in the user's language.")
     }
@@ -301,7 +302,8 @@ describe('style prompts', () => {
     expect(await stylePrompt(file('en'), 'ukiyo-e', { lang: 'en', ...opts })).toBe(
       composePrompt(promptData('ukiyo-e', 'en'), PROMPT_EN, opts),
     )
-    expect(promptPath('ukiyo-e', 'de')).toBe(promptPath('ukiyo-e', 'en'))
+    expect(promptPath('ukiyo-e', 'de')).toBe(promptPath('ukiyo-e', 'en').replace('/en/', '/de/'))
+    expect(promptPath('ukiyo-e', 'xx')).toBe(promptPath('ukiyo-e', 'en'))
     expect(await stylePrompt(file('xx'), 'ukiyo-e', { lang: 'xx', ...opts })).toMatch(
       /Answer in the user's language\.\n$/,
     )

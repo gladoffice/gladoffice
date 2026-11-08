@@ -393,11 +393,10 @@ describe.skipIf(!full)('the built style site', () => {
       }
   })
 
-  it("the prompt data buckets hold every style's prompt data in the six data languages", () => {
-    const langs = ['en', 'fr', 'zh', 'es', 'ja', 'ko']
-    for (const lang of langs) {
+  it("the prompt data buckets hold every style's prompt data in every site language", () => {
+    for (const lang of SITE_LANGS) {
       const seen = new Set<string>()
-      for (let n = 0; n < 64; n++) {
+      for (let n = 0; n < 32; n++) {
         const file = `prompt/${lang}/${String(n).padStart(2, '0')}.json`
         if (!files.includes(file)) continue
         const bucket = JSON.parse(read(file)) as Record<string, { id: string; palette: unknown }>
@@ -409,7 +408,7 @@ describe.skipIf(!full)('the built style site', () => {
       }
       for (const s of data!.styles) expect(seen.has(s.id), `${lang} ${s.id}`).toBe(true)
     }
-    expect(files.some((f) => f.startsWith('prompt/de/'))).toBe(false)
+    expect(files.filter((f) => f.startsWith('prompt/'))).toHaveLength(SITE_LANGS.length * 32)
   })
 
   it("a style page's prompt box ends with the note in its language", async () => {

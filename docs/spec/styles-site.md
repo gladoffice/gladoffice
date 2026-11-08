@@ -73,7 +73,12 @@ tools/check-web-build.mjs` (`bun run build:site` runs the first three). `add-sty
     `add-styles-site` before the check. The check compares the generated routing table
     with both projects: each language belongs to exactly one project, each second-project
     file is reached through its language route, and English and shared files stay in the
-    first project. A style site built without the thumbnail or preview site (Addresses, below)
+    first project. The prompt data buckets (`styles/prompt/<lang>/`, Style page, Prompt) are
+    shared files in the first project: 21 × 32 = 672 since every language has its own data
+    (2026-11-08; 6 × 64 = 384 before). By the local build of 2026-11-08 the first project held
+    about 18,170 files with the old buckets (the app about 1,770, the style site's first group
+    and shared files about 16,400), so about 18,460 with the new ones, under the 19,000 the
+    split allows; the second project held 11,206. A style site built without the thumbnail or preview site (Addresses, below)
     keeps them in `styles/thumb/` and `styles/preview/`; the check counts each of these
     folders as the site it stands for, as it counts a local build's `templates/` and `fonts/`
     (architecture.md, Cloudflare Pages limits), and counts `dist-styles-thumb/` and
@@ -158,9 +163,10 @@ a page leaves the description out, and it shows up on the next build with no cod
 
 Every dictionary has every English key with identical placeholders and markup; there are
 no pending keys. Prompts use each of the 21 site languages' own strings (owner decision,
-2026-11-04), with zh-TW generated from zh. Style data stays in the six `BRIEF_LANGS`;
-the other 15 prompt frames use English style data. No site prompt needs an English-fallback
-note or an instruction to answer in the user's language.
+2026-11-04), with zh-TW generated from zh, and each its own style data (owner decision,
+2026-11-08; stylepick.md 8.1, Style data translations): English for a field until it is
+translated. No site prompt needs an English-fallback note or an instruction to answer in the
+user's language.
 Live template previews use the page's language when available, then English, then the
 template's original language. Share pictures have no text, so one picture serves every
 site language (Search engines, Share pictures).
@@ -443,8 +449,8 @@ and sharing data of Search engines, below.
   - _Prompt_ (owner decisions, 2026-10-31). The style's prompt for an AI. By default exactly
     what the app's picker copies with Copy prompt (`stylePrompt` over `promptData`, purpose
     `user`, packages/stylepick/src/prompt; stylepick.md 8.1), made at build time in the
-    page's own language with the data of its data language (English outside `BRIEF_LANGS`),
-    followed by the full design guide (below). It is shown in a resizable
+    page's own language with that language's data (English for each field not yet
+    translated), followed by the full design guide (below). It is shown in a resizable
     `<textarea>` the reader may edit, readable without JavaScript (without the guide, which
     the island adds when it runs). The rest is a Svelte
     island (`StylePrompt.svelte`), its controls hidden until it runs:
@@ -454,8 +460,7 @@ and sharing data of Search engines, below.
       current choices and puts that prompt back.
     - _Language_: a select of all 21 `SITE_LANGS`, in site order, each named in its own
       language, initially the page's language. The box fetches the selected language's
-      data bucket (`promptDataLang`), sharing one cached English bucket across the 15
-      languages without their own style data. Only the six data languages get buckets.
+      data bucket (`promptDataLang`: every site language has its own), each one once.
     - _Made for_: Any (the default, the style-only prompt above) or one of the prompt kinds
       (`PromptKind`: slide deck, website, poster, document, social media post, card, picture,
       in that order after Any). A page kind
@@ -486,19 +491,30 @@ language names the Picture prompt choice`.
 live web page, pictures and previews, the chosen kind's first, within eight lines`,
       `lists no live web page for a style without a website hero`.
     - _Design guide_ (owner decisions, 2026-11-08, after a blind test where the full guide
-      by default scored best). Every page prompt ends, after the example links, with the
-      full design guide (`DESIGN_GUIDE`, `packages/artboard/src/agent/design-guide.ts`; ai.md,
-      Design rules) under one English heading, "Design guide", in English whatever the prompt
-      language; every other section stays in the prompt's language (`stylePrompt` with
-      `guide`; stylepick.md 8.1). The built prompts and the page's text leave it out (about
+      by default scored best; translated, owner decision 2026-11-08). Every page prompt
+      ends, after the example links, with the full design guide (`DESIGN_GUIDE`,
+      `packages/artboard/src/agent/design-guide.ts`; ai.md, Design rules) under the heading
+      "Design guide", both in the prompt's language where translated, else in English
+      (`stylePrompt` with `guide`; stylepick.md 8.1). The translations are
+      `src/guides/<lang>.json` (`src/lib/guide-source.ts`: the guide, the rules, their
+      headings, and per item the hash of the English it was made from), one per language,
+      each a dynamic import of its own; zh-TW is generated from zh (`tools/zh-tw.mjs`,
+      git-ignored). A language without a file, or a text missing from it, gets the English
+      text under its English heading. English stays the source; the in-app agent, the CLI and
+      the MCP server keep the English guide and rules. Translation jobs and the merge are
+      stylepick's (`tools/prompts/translate.ts`, stylepick.md 8.1, Style data translations);
+      a translation whose English has changed since is stale and fails
+      `tests/prompt-guide-translations.test.ts`, which names the command that lists what to
+      retranslate. The built prompts and the page's text leave it out (about
       20 KB a page); the island adds it when it runs (`withGuide`), and Copy and Restore use
-      the prompt with it. _Short design guide (English)_, a checkbox after the example-links
+      the prompt with it. _Short design guide_, a checkbox after the example-links
       one, off by default: checked, the prompt ends with the short design rules
       (`DESIGN_RULES`, `packages/artboard/src/agent/design-rules.ts`, without its first line,
-      which points the in-app agent to the full guide) under "Design rules" instead. Both
-      texts are dynamic imports (`src/lib/prompt-guide.ts`), never in the page's initial
-      script. The label (`promptShortGuide`) is English in all 21 site dictionaries until the
-      next translation batch (TODO.md). Acceptance (unit, `tests/prompt-short-guide.test.ts`):
+      which points the in-app agent to the full guide) under "Design rules" instead, both
+      translated like the guide. All these texts are dynamic imports
+      (`src/lib/prompt-guide.ts`), never in the page's initial script. The label
+      (`promptShortGuide`) is translated with the guide (its hash in the guide file); until
+      then a dictionary keeps "Short design guide (English)", which is what it gets. Acceptance (unit, `tests/prompt-short-guide.test.ts`):
       `the prompt ends with the full design guide, or with the design rules when the short
       guide is checked`.
     - _Fonts_ (owner decision, 2026-11-02): a select beside Made for, "Link GladOffice fonts"
@@ -511,7 +527,8 @@ live web page, pictures and previews, the chosen kind's first, within eight line
 the picker's and its similar styles the picker's` (with the default Fonts section).
     - A new choice replaces the text, edits included. The island composes it in the browser
       from the style's prompt data, `/styles/prompt/<lang>/<NN>.json` (the stylepick brief
-      buckets, `{ [styleId]: StylePromptData }`, 64 per language, written by the build;
+      buckets, `{ [styleId]: StylePromptData }`, 32 per language in all 21 languages, written by
+      the build;
       fetched on the first change and cached), so pages carry one prompt, not 42.
     - _Note_ (owner decision, 2026-11-03): under the textarea a short muted line
       (`<p class="note prompt-note">`, the site's `.note` style; `promptNote`), in the
@@ -1125,7 +1142,7 @@ Build (`apps/styles-site/tests/build.test.ts`, against a built `dist-styles/`):
 - `every page names its share picture, 1200 × 630 JPEG, at an absolute address beside the previews`
 - `a style page offers a blank in its style in every format, ordered by its uses, under In GladOffice`
 - `the header rules keep the app's policy and give /styles/ its own`
-- `the prompt data buckets hold every style's prompt data in the six data languages`
+- `the prompt data buckets hold every style's prompt data in every site language`
 - `a style page's prompt box ends with the note in its language`
 
 Unit (`apps/styles-site/tests/*.test.ts`):
@@ -1160,8 +1177,10 @@ Unit (`apps/styles-site/tests/*.test.ts`):
 - `the page layout sets the reading direction for Arabic and Hebrew`
 - `the generated data has localized style names, descriptions, facets and occasions in all 21 languages`
 - `searching in each added language finds a localized style and its page`
-- `every page language gets its own prompt frame with the data language`
-- `the prompt language select lists all 21 languages and shares data buckets`
+- `every page language gets its own prompt frame and its own data`
+- `the prompt language select lists all 21 languages and fetches each one's data bucket`
+- `the guide and rules follow the prompt language where translated, else English`
+- `every design guide translation was made from the English as it is now`
 - `template names fall back to English before the original language`
 - `a share card has no text and is the same file in every language`
 - `there is one share card per page, not per page and language`

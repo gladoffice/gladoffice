@@ -15,12 +15,14 @@ import { LANGS } from '@gladoffice/i18n'
 import { ITEMS } from '../../src/items/types'
 import { packBrowse, packSearch } from '../../src/picker/pack'
 import { browseData, searchData } from '../picker/data'
-import { BRIEF_LANGS, briefBucket } from '../../src/picker/brief'
+import { BRIEF_BUCKETS, BRIEF_LANGS, briefBucket } from '../../src/picker/brief'
 import { DESCRIPTION_SERVED } from '../../src/picker/descriptions'
 import { toTraditional } from '../picker/traditional'
 import { briefText } from '../brief/brief'
 import { promptData } from '../prompts/data'
 import type { StylePromptData } from '../../src/prompt/style-prompt'
+import { PROMPT_DATA_LANGS } from '../../src/prompt'
+import type { DataLang } from '../../src/core/i18n'
 import { ROOT, readJson } from '../lib/data'
 import { loadItem } from '../lib/items'
 
@@ -74,7 +76,7 @@ export function staticFiles(): Map<string, string> {
     )
     plain.set(`picker/search-${lang}.json`, JSON.stringify(packSearch(searchData(lang))))
   }
-  // style briefs for the AI (8), 64 buckets per language
+  // style briefs for the AI (8), 32 buckets per language
   for (const lang of BRIEF_LANGS) {
     const buckets = new Map<number, Record<string, string>>()
     for (const { id } of readJson<{ id: string }[]>('data/styles.json'))
@@ -85,8 +87,8 @@ export function staticFiles(): Map<string, string> {
     for (const [b, briefs] of [...buckets].sort(([a], [c]) => a - c))
       plain.set(`brief/${lang}/${String(b).padStart(2, '0')}.json`, JSON.stringify(briefs))
   }
-  // style prompt data (10), bucketed like the briefs
-  for (const lang of BRIEF_LANGS) {
+  // style prompt data (8.1), bucketed like the briefs, in every site language
+  for (const lang of PROMPT_DATA_LANGS as readonly (DataLang | 'zh-TW')[]) {
     const buckets = new Map<number, Record<string, StylePromptData>>()
     for (const { id } of readJson<{ id: string }[]>('data/styles.json'))
       if (defaultsOf(id)) {
@@ -102,7 +104,7 @@ export function staticFiles(): Map<string, string> {
     const texts = existsSync(source)
       ? (JSON.parse(readFileSync(source, 'utf8')) as Record<string, string>)
       : {}
-    const buckets = Array.from({ length: 64 }, () => ({}) as Record<string, string>)
+    const buckets = Array.from({ length: BRIEF_BUCKETS }, () => ({}) as Record<string, string>)
     for (const id of Object.keys(texts).sort())
       buckets[briefBucket(id)]![id] = lang === 'zh-TW' ? toTraditional(texts[id]!) : texts[id]!
     buckets.forEach((b, i) =>

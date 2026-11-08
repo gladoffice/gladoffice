@@ -27,6 +27,6 @@ describe('style briefs', () => {
 
   it('cover every style in a few hundred files', () => {
     const files = [...staticFiles().keys()].filter((p) => p.includes('/brief/'))
-    expect(files.length).toBe(6 * 64)
+    expect(files.length).toBe(6 * 32)
   })
 })

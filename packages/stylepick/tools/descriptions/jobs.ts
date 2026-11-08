@@ -23,29 +23,8 @@ import { ROOT, readJson } from '../lib/data'
 import { loadFragments } from '../lib/fragments'
 import { DESCRIPTION_LANGS, type DescriptionLang } from '../../src/picker/descriptions'
 import { checkDescription } from './check'
+import { LANG_NAMES } from '../lib/lang-names'
 
-const LANG_NAMES: Record<DescriptionLang, string> = {
-  en: 'English',
-  fr: 'French',
-  zh: 'Simplified Chinese',
-  de: 'German',
-  es: 'Spanish',
-  ja: 'Japanese',
-  ko: 'Korean',
-  pt: 'Brazilian Portuguese (pt-BR)',
-  it: 'Italian',
-  ru: 'Russian',
-  ar: 'Arabic',
-  hi: 'Hindi',
-  id: 'Indonesian',
-  vi: 'Vietnamese',
-  th: 'Thai',
-  nl: 'Dutch',
-  pl: 'Polish',
-  cs: 'Czech',
-  ms: 'Malay',
-  he: 'Hebrew',
-}
 const MODEL = 'gpt-6.1-sol'
 const EFFORT = 'xhigh'
 

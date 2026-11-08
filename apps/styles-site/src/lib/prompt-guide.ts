@@ -1,17 +1,31 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { PromptGuide } from '../../../../packages/stylepick/src/prompt/index'
+import { GUIDE_TITLES, rulesText, type GuideTranslation } from './guide-source'
+
+/** each translated language's guide file, loaded on demand */
+const TRANSLATIONS = import.meta.glob<GuideTranslation>('../guides/*.json', { import: 'default' })
 
 /**
  * The design text a style page's prompt ends with (docs/spec/styles-site.md, Prompt): the full
- * design guide by default, the short design rules with "Short design guide". Each is a dynamic
- * import, so neither is in the page's initial script.
+ * design guide by default, the short design rules with "Short design guide", in the prompt's
+ * language where translated, else in English. Each text and translation is a dynamic import,
+ * so none is in the page's initial script.
  */
-export async function promptGuide(short: boolean): Promise<PromptGuide> {
+export async function promptGuide(short: boolean, lang = 'en'): Promise<PromptGuide> {
+  return guideFrom(await TRANSLATIONS[`../guides/${lang}.json`]?.(), short)
+}
+
+/** the text from a language's translation where it has it, else the English with its English heading */
+export async function guideFrom(
+  own: GuideTranslation | undefined,
+  short: boolean,
+): Promise<PromptGuide> {
   if (!short) {
+    if (own?.guide) return { title: own.guideTitle || GUIDE_TITLES.guide, text: own.guide }
     const { DESIGN_GUIDE } = await import('../../../../packages/artboard/src/agent/design-guide')
-    return { title: 'Design guide', text: DESIGN_GUIDE }
+    return { title: GUIDE_TITLES.guide, text: DESIGN_GUIDE }
   }
+  if (own?.rules) return { title: own.rulesTitle || GUIDE_TITLES.rules, text: own.rules }
   const { DESIGN_RULES } = await import('../../../../packages/artboard/src/agent/design-rules')
-  // without the first line, which points the in-app agent to the full guide
-  return { title: 'Design rules', text: DESIGN_RULES.slice(DESIGN_RULES.indexOf('\n') + 1) }
+  return { title: GUIDE_TITLES.rules, text: rulesText(DESIGN_RULES) }
 }

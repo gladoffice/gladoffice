@@ -3,8 +3,9 @@
   // A style's prompt for an AI (docs/spec/styles-site.md, Style page, Prompt): the page's
   // prompt in an editable textarea, readable without JavaScript. Once running: Copy, Restore,
   // and the prompt in another language or made for a kind, ending with the full design guide
-  // in English (added when the box runs) or the short rules, composed here from the style's
-  // prompt data (one bucket per language, fetched on the first change).
+  // (added when the box runs) or the short rules in the prompt's language where translated,
+  // composed here from the style's prompt data (one bucket per language, fetched on the first
+  // change).
   import { onMount } from 'svelte'
   import { briefBucket } from '../../../../packages/stylepick/src/picker/brief'
   import {
@@ -88,7 +89,7 @@
       purpose: 'user',
       ...(kind === 'any' ? {} : { kind, plan: true }),
       ...(withLinks ? { examples: examples[kind] } : {}),
-      guide: await promptGuide(withShortGuide),
+      guide: await promptGuide(withShortGuide, promptLang),
       fonts: { source: fontSource, base: fontBase },
     })
     if (mine !== request || !next) return
@@ -117,7 +118,7 @@
     ready = true
     // the page's own prompt gains the full guide once the box runs
     const mine = request
-    promptGuide(false).then((guide) => {
+    promptGuide(false, lang).then((guide) => {
       if (mine !== request) return
       original = withGuide(text, guide)
       value = original
