@@ -472,8 +472,9 @@ describe('artboard agent template tools', () => {
     // written by write_design and 6 look rounds once written (2026-11-05, showcase);
     // 17,505 with the shared design rules and the pointer to guide design (2026-11-08,
     // owner: rules always on, the full guide on demand); 33,582 with the full design guide
-    // in the prompt (2026-11-08, owner: the guide by default; providers cache the prefix).
-    expect(bytes, `${bytes} UTF-8 bytes`).toBeLessThanOrEqual(34_000)
+    // in the prompt (2026-11-08, owner: the guide by default; providers cache the prefix);
+    // 37,228 with the style prompts' guide merged into it (2026-11-08).
+    expect(bytes, `${bytes} UTF-8 bytes`).toBeLessThanOrEqual(37_500)
   })
 })
 
