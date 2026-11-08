@@ -102,6 +102,7 @@ export default {
   promptKindPicture: 'Afbeelding',
   promptKindCard: 'Kaart',
   promptExamples: 'Voorbeeldlinks toevoegen die de AI kan bestuderen',
+  promptFullGuide: 'Volledige ontwerpgids (Engels)',
   promptFonts: 'Lettertypen',
   promptFontsGladoffice: 'GladOffice-lettertypen koppelen',
   promptFontsGoogle: 'Google Fonts koppelen',

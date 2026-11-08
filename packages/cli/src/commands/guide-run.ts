@@ -64,6 +64,10 @@ async function guide(args: ParsedArgs, ctx: CommandContext): Promise<CommandResu
       },
     )
   }
+  if (domain === 'design' && topic === 'design') {
+    const { DESIGN_GUIDE } = await import('../../../artboard/src/agent/design-guide')
+    return { summary: DESIGN_GUIDE }
+  }
   if (domain === 'design' && topic === 'check') {
     const { CRITIC_GUIDE } = await import('../../../artboard/src/agent/critic')
     return { summary: CRITIC_GUIDE.replace(/overlay: true/, '--overlay <dir> (MCP overlay)') }

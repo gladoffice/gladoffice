@@ -2,8 +2,9 @@
 <script lang="ts">
   // A style's prompt for an AI (docs/spec/styles-site.md, Style page, Prompt): the page's
   // prompt in an editable textarea, readable without JavaScript. Once running: Copy, Restore,
-  // and the prompt in another language or made for a kind, composed here from the style's
-  // prompt data (one bucket per language, fetched on the first change).
+  // and the prompt in another language or made for a kind, or with the full design guide in
+  // English, composed here from the style's prompt data (one bucket per language, fetched on
+  // the first change).
   import { onMount } from 'svelte'
   import { briefBucket } from '../../../../packages/stylepick/src/picker/brief'
   import {
@@ -39,6 +40,7 @@
       madeFor: string
       any: string
       examples: string
+      fullGuide: string
       fonts: string
       fontSources: Record<FontSource, string>
       kinds: Record<PromptKind, string>
@@ -59,6 +61,7 @@
   let kind = $state<PromptKind | 'any'>('any')
   let fontSource = $state<FontSource>('gladoffice')
   let withLinks = $state(true)
+  let withFullGuide = $state(false)
   let status = $state('')
   let area: HTMLTextAreaElement | undefined = $state()
   const edited = $derived(value !== original)
@@ -75,6 +78,13 @@
     return got
   }
 
+  // the full design guide (English) loads only when the reader asks for it
+  let guide: Promise<string> | undefined
+  const fullGuide = () =>
+    (guide ??= import('../../../../packages/artboard/src/agent/design-guide').then(
+      (m) => m.DESIGN_GUIDE,
+    ))
+
   let request = 0
   async function compose() {
     const mine = ++request
@@ -83,6 +93,7 @@
       purpose: 'user',
       ...(kind === 'any' ? {} : { kind, plan: true }),
       ...(withLinks ? { examples: examples[kind] } : {}),
+      ...(withFullGuide ? { fullGuide: await fullGuide() } : {}),
       fonts: { source: fontSource, base: fontBase },
     })
     if (mine !== request || !next) return
@@ -152,6 +163,10 @@
     <label class="prompt-field prompt-links">
       <input type="checkbox" bind:checked={withLinks} onchange={compose} />
       <span>{strings.examples}</span>
+    </label>
+    <label class="prompt-field prompt-links">
+      <input type="checkbox" bind:checked={withFullGuide} onchange={compose} />
+      <span>{strings.fullGuide}</span>
     </label>
   {/if}
   <span class="prompt-actions">

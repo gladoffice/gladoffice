@@ -99,6 +99,7 @@ export default {
   promptKindPicture: 'صورة',
   promptKindCard: 'بطاقة',
   promptExamples: 'تضمين روابط أمثلة ليدرسها الذكاء الاصطناعي',
+  promptFullGuide: 'دليل التصميم الكامل (بالإنجليزية)',
   promptFonts: 'الخطوط',
   promptFontsGladoffice: 'ربط خطوط GladOffice',
   promptFontsGoogle: 'ربط Google Fonts',

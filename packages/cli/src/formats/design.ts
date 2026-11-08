@@ -328,5 +328,10 @@ export function designGuideText(group?: string): string {
     '',
     ...DESIGN_ELEMENT_FIELDS,
     '`gladoffice design check` validates the result (a font that is not a GladOffice font is a warning) and lists layout and type issues with page px and a fix; run it before calling a page done (`gladoffice guide design check`).',
+    ...(group
+      ? []
+      : [
+          'Before a new design, page or deck, read the full design guide (`gladoffice guide design design`): brief, colour, type, composition, pictures, copy and review.',
+        ]),
   ].join('\n')
 }

@@ -613,7 +613,7 @@ places pins with notes and leaves with Esc` (`annotate/AnnotateBar.test.ts`)
 Every AI that designs in GladOffice gets the same short design rules for a new design, page or
 deck (owner decision, 2026-11-08): the in-app agent of Design, Website & App and Slides in its
 system prompt, and outside agents in the MCP server's instructions. They are one English
-constant, `DESIGN_RULES` (`packages/artboard/src/agent/design-rules.ts`, under 2 KB): decide the
+constant, `DESIGN_RULES` (`packages/artboard/src/agent/design-rules.ts`, under 3 KB): decide the
 piece and one signature move before layout, taking the idea from a world the audience knows
 rather than the look the kind always gets; one committed colour strategy when no style is
 chosen; a type pair that is not a reflex face, a face of the text's own script, and a type,
@@ -625,10 +625,30 @@ template makers' batch quotas, schema and asset rules stay there. The MCP instru
 read `style_prompt` for a named style before designing and write `deck_start`'s style sheet from
 it; `design_create --style <id>` returns that prompt as `detail.stylePrompt` (English; an
 unknown id fails with the closest ids before anything is written).
+**The full design guide, on demand** (owner decision, 2026-11-08). A blind test showed the
+template makers' `packages/templates/TASTE.md` (25 KB) designs a little better than the short
+rules, but it is too large to send every turn. `DESIGN_GUIDE`
+(`packages/artboard/src/agent/design-guide.ts`, about 16 KB of English markdown, no imports)
+condenses it for anyone making a new design, page, site, document or deck: brief and concept,
+colour, type, composition, pictures (shaped crops, cut-outs, picture prompts), copy, the banned
+tells, kinds of pieces (decks, posters and social posts, sites, logos, documents, fun pieces),
+lines, edges and light depth, timelines and the bounded review. It leaves out what only template
+makers need: the diagnosis of the template set, batch quotas, the template JSON, schema and
+field names, the asset pipeline and its paths, category ids and repository tools. It never
+contradicts `DESIGN_RULES`; TASTE.md says that edits to it are mirrored there. `DESIGN_RULES`'
+first line tells the AI to read it first for a new design, page or deck: the in-app `guide`
+tool's `design` topic, and over the CLI and MCP `guide design design` (`guide("design",
+"design")`, also the `gladoffice://guide/design/design` resource; the op listing of `guide
+design` points to it). The style site offers it as an English option of a style's prompt
+(styles-site.md, Prompt).
 Acceptance (`packages/artboard/src/agent/surface-prompt.test.ts`): `the prompt carries the
-shared design rules for a new design`; (`packages/cli/tests/mcp.test.ts`): `gives the in-app
-agent's design rules in the instructions`; (`packages/cli/tests/guide-style.test.ts`): `design
-create with a style carries the style prompt with the design guide`.
+shared design rules for a new design`, `the design rules say to read the design guide before a
+new design`; (`packages/artboard/src/agent/surface-tools.test.ts`): `the design guide topic
+returns the full design guide`; (`packages/cli/tests/guide.test.ts`): `guide design design
+returns the full design guide`; (`packages/cli/tests/mcp.test.ts`): `gives the in-app agent's
+design rules in the instructions and guide design design returns the full design guide`;
+(`packages/cli/tests/guide-style.test.ts`): `design create with a style carries the style
+prompt with the design guide`.
 
 ## Style and self-review in the dock (Design, Website & App, Slides)
 

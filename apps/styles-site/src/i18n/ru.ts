@@ -100,6 +100,7 @@ export default {
   promptKindPicture: 'Изображение',
   promptKindCard: 'Карточка',
   promptExamples: 'Добавить ссылки на примеры для изучения ИИ',
+  promptFullGuide: 'Полное руководство по дизайну (на английском)',
   promptFonts: 'Шрифты',
   promptFontsGladoffice: 'Ссылки на шрифты GladOffice',
   promptFontsGoogle: 'Ссылки на Google Fonts',

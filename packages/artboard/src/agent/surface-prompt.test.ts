@@ -41,6 +41,11 @@ describe.each(variants)('$kind prompt (templates: $templates)', ({ kind, templat
     expect(await prompt()).toContain(DESIGN_RULES)
   })
 
+  it('the design rules say to read the design guide before a new design', () => {
+    expect(DESIGN_RULES.split('\n')[0]).toMatch(/read the full design guide first \(guide design/)
+    expect(DESIGN_RULES.length).toBeLessThan(3000)
+  })
+
   it('the creation prompt asks once for only the missing five-element brief', async () => {
     const text = await prompt()
     expect(text).toContain('Before creating a design, page or deck')

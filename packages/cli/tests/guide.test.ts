@@ -7,6 +7,7 @@ import { SHEET_OP_GROUPS, sheetCatalog } from '../src/formats/xlsx-catalog'
 import { SUPPORTED_DSL_OPS } from '../src/formats/xlsx-dsl'
 import { REFUSED_DSL_OPS } from '../src/formats/xlsx-gateway-ops'
 import { FILE_OPS } from '../src/formats/pptx-file-ops'
+import { DESIGN_GUIDE } from '../../artboard/src/agent/design-guide'
 import { run } from './helpers'
 
 describe('op catalogs', () => {
@@ -149,7 +150,7 @@ describe('guides on the command line', () => {
     const registry = defaultRegistry()
     const guides: string[][] = [
       ['docs'], ['sheets'], ['slides'], ['design'], ['text'], ['music'],
-      ['slides', 'design'], ['slides', 'spec'], ['design', 'check'],
+      ['slides', 'design'], ['slides', 'spec'], ['design', 'check'], ['design', 'design'],
     ]
     const missing: string[] = []
     for (const guide of guides) {
@@ -159,5 +160,14 @@ describe('guides on the command line', () => {
         if (!registry.get(m[1]!)) missing.push(`guide ${guide.join(' ')}: gladoffice ${m[1]}`)
     }
     expect(missing).toEqual([])
+  })
+})
+
+// docs/spec/ai.md, Design rules: the full design guide, read on demand for a new design
+describe('the full design guide', () => {
+  it('guide design design returns the full design guide', async () => {
+    const r = await run(['guide', 'design', 'design', '--json'])
+    expect(r.json().summary).toBe(DESIGN_GUIDE)
+    expect((await run(['guide', 'design'])).stdout).toContain('`gladoffice guide design design`')
   })
 })

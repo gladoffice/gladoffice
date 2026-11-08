@@ -12,6 +12,7 @@ import type { GuideDomain } from '../src/op-catalog'
 import { forbiddenConstructs } from '../src/mcp/op-schemas'
 import { createContext, disposeContext, runJson, type McpContext } from '../src/mcp/run'
 import { createMcpServer } from '../src/mcp/server'
+import { DESIGN_GUIDE } from '../../artboard/src/agent/design-guide'
 import { DESIGN_RULES } from '../../artboard/src/agent/design-rules'
 import {
   buildArgv,
@@ -131,7 +132,7 @@ describe('mcp tool table', () => {
 })
 
 describe('mcp server without the libraries (the npm package)', () => {
-  it("gives the in-app agent's design rules in the instructions", async () => {
+  it("gives the in-app agent's design rules in the instructions and guide design design returns the full design guide", async () => {
     const ctx = createContext({
       cwd: tempDir(),
       env: { ...process.env, GLADOFFICE_AUDIT_LOG: 'off' },
@@ -146,6 +147,13 @@ describe('mcp server without the libraries (the npm package)', () => {
       const instructions = client.getInstructions() ?? ''
       expect(instructions).toContain(DESIGN_RULES)
       expect(instructions).toContain('style_prompt')
+      // the full design guide is read on demand
+      expect(instructions).toContain('guide("design", "design")')
+      const guide = await client.callTool({
+        name: 'guide',
+        arguments: { domain: 'design', topic: 'design' },
+      })
+      expect((guide.content as { text: string }[])[0]!.text).toBe(DESIGN_GUIDE)
     } finally {
       await client.close()
       disposeContext(ctx)
@@ -625,6 +633,8 @@ describe('mcp server', () => {
     expect(resources.map((x) => x.uri)).toContain('gladoffice://guide/slides/spec')
     const spec = await client.readResource({ uri: 'gladoffice://guide/slides/spec' })
     expect((spec.contents[0] as { text: string }).text.length).toBeGreaterThan(200)
+    const guide = await client.readResource({ uri: 'gladoffice://guide/design/design' })
+    expect((guide.contents[0] as { text: string }).text).toBe(DESIGN_GUIDE)
   })
 
   it('walks the deck stages in order and refuses to skip one', async () => {

@@ -46,6 +46,7 @@ it('Picture is last and hides page controls while composing, copying and restori
       madeFor: en.promptMadeFor,
       any: en.promptAny,
       examples: en.promptExamples,
+      fullGuide: en.promptFullGuide,
       fonts: en.promptFonts,
       fontSources: {
         gladoffice: en.promptFontsGladoffice,

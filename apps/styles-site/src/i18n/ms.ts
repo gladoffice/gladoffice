@@ -102,6 +102,7 @@ export default {
   promptKindPicture: 'Gambar',
   promptKindCard: 'Kad',
   promptExamples: 'Sertakan pautan contoh untuk dikaji oleh AI',
+  promptFullGuide: 'Panduan reka bentuk penuh (bahasa Inggeris)',
   promptFonts: 'Fon',
   promptFontsGladoffice: 'Pautkan fon GladOffice',
   promptFontsGoogle: 'Pautkan Google Fonts',

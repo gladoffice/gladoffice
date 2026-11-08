@@ -1090,6 +1090,14 @@ style, never a rigid spec. It has three audiences, and each prompt is worded for
   pictures and example pictures (`AI_SKIPPED_CRAFT`: the editors take pictures from the
   library) and, for `kind: 'site'`, minus the website block (it is about hand-written HTML);
   another kind adds its block.
+  With `fullGuide` (the text of `DESIGN_GUIDE`, ai.md, Design rules, passed in by the
+  caller so the stylepick bundles never carry it; the style site's "Full design guide
+  (English)" box, styles-site.md, Prompt; owner decision, 2026-11-08) a full user prompt
+  carries that guide under one English heading, "Design guide", in place of How to work,
+  Craft and the kind's block, in every prompt language and whether or not the language has
+  its own guide; template, AI and short prompts ignore it. Acceptance
+  (`packages/stylepick/tests/prompt.test.ts`): `a user prompt with the full guide carries it
+  in English instead of the translated guide`.
   `PromptStrings.guide` is optional: a language without it gets no guide (all 21 prompt
   languages have it as of 2026-11-04, translated by Sol after the owner approved the
   English; zh-TW generated). With `examples`

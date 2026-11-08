@@ -79,6 +79,8 @@ export async function stylePrompt(
     examples?: PromptExample[]
     /** a Fonts section; a user prompt names the CJK faces of its own language only */
     fonts?: PromptFontOptions
+    /** the full design guide in English, instead of the translated guide of a user prompt */
+    fullGuide?: string
   },
 ): Promise<string> {
   const data = file[id]

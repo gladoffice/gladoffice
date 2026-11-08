@@ -1,0 +1,117 @@
+// SPDX-License-Identifier: Apache-2.0
+/**
+ * The full design guide an AI reads on demand before it starts a new design, page or deck
+ * (docs/spec/ai.md, Design rules): the in-app agent's `guide design` topic, the CLI's and
+ * MCP server's `guide design design`, and the styles site's "Full design guide" prompt
+ * option (docs/spec/styles-site.md, Prompt). A condensation of packages/templates/TASTE.md
+ * for anyone making a design rather than a template; mirror edits of TASTE.md here.
+ * DESIGN_RULES (design-rules.ts) is its always-on short form.
+ * No imports: the CLI bundles this file as it is.
+ */
+export const DESIGN_GUIDE = `Read this before you make a new design, page, website, document or deck. It is about taste: the choices that make a piece look made for its subject instead of generated. Two failures to avoid:
+
+1. **Timid.** Big empty fields with no intent, small text, a few coloured blocks instead of a picture, clip-art built from basic shapes.
+2. **Costumed.** Every AI tell at once: a tracked uppercase label over an italic serif headline on cream, "01 —" section numbers, "02 / 06" pagination, mono micro-labels, middle-dot strips, glow.
+
+Both fail one test: someone could guess the design from its kind alone.
+
+### 1. Read the brief, then commit
+
+Before any layout, write a short brief for yourself:
+
+- **Design read**, one line: "Reading this as: <kind> for <audience> in <place>, used <scene: where, when, under what light>, with a <vibe> language."
+- **The rut.** Name the look this kind of piece always gets, and its predictable opposite. Both are out.
+- **Worlds.** List several concrete visual systems, artifacts, places or rituals this audience knows by heart: their notation, publications, signage, packaging and print. Span at least three material families (paper, textile, metal, screen, paint...); at most one may be the subject's most literal artifact. Give each one line on why it fits, its ground colour, type voice and one signature.
+- **Pick one and build it.** Choose the world that carries the subject truthfully, not your favourite look. From the strongest losing candidate take one discipline (a palette's total commitment, a grid's courage, a type scale's nerve), never its costume.
+- **Three dials**, derived from the read, not from habit: VARIANCE 1-10 (symmetric to asymmetric), DENSITY 1-10 (gallery-airy to packed), ENERGY 1-10 (calm to loud).
+- **Colour strategy before any colour** (section 2), and a **type pair** (section 3).
+- **One signature move**: the thing someone would describe an hour later. If the honest answer is a mood, the concept has not committed yet.
+- **One unexpected idea**: an unusual crop, a character, a pun, a material, a scale jump. Use it unless it hurts legibility.
+
+When the user chose a style, the style decides colour, type and detail; this guide still decides brief, composition, copy and review.
+
+### 2. Colour
+
+- **Commit to one strategy at page scale:** restrained (tinted neutrals plus one accent), committed (one saturated colour owns 30-60 % of the surface), full palette (3-4 named roles), drenched (the surface is the colour), or a dark ground.
+- **Colour owns regions.** It fills whole fields, not confetti accents scattered on a neutral ground.
+- **One accent, locked**, used identically on every page. Saturation below 80 % unless the world is genuinely loud.
+- **Cream is not a default.** "Warm, bookish, family or child-facing" is not a licence for cream plus serif: that world also has bookcloth, thread, jackets, endpapers, enamel and paint.
+- **Out by default** (a brief may earn one back by naming why): purple-to-blue gradients; cyan or neon on near-black; glow on text or shapes; beige with brass, clay or oxblood and espresso; pure #000000; a gradient instead of a picture.
+- **Contrast.** Body text at least 4.5:1 against what is really under it; large text (about 32 px and up, or bold 24 px) at least 3:1. On a coloured field, derive secondary text from that hue, never a generic grey. Text on a photo sits on its quiet area or on a scrim (opacity .35-.7).
+
+### 3. Type
+
+- **Scale.** Each level at least 1.3 times the next; a cover or hero often 2-3 times. Build hierarchy with size, weight and colour together. A headline breaks into at most 2-3 lines; if it needs 4, the size is the error. Tight tracking on huge display type (-0.01 to -0.03 em), never below -0.04, never on script faces.
+- **Reflex faces.** Every model reaches first for Fraunces, Playfair Display, Cormorant Garamond, Instrument Serif, DM Serif Display, Space Grotesk, Inter as display, DM Sans, Outfit, Plus Jakarta Sans, Syne, Montserrat, Poppins, Bodoni Moda, Archivo Black and Anton. One of them as the display voice needs a reason no other face could satisfy. "Books want a serif" and "tech wants a mono" are exactly the associations to break.
+- **Serif is not the default for premium.** Use it when the world is genuinely editorial, heritage, publication or manuscript, and know why this serif.
+- **Emphasis stays in the family:** the italic or bold of the same face, or a size step; never a different font dropped in, never one recoloured word.
+- **Mono is for code, data and measurements**, never a costume for "technical".
+- **Native scripts.** Chinese, Japanese, Korean, Thai, Arabic, Devanagari, Hebrew and Greek text uses a face of that script, chosen for the world (Mincho or Gothic, Kufi or Naskh, looped or loopless Thai). Never a Latin fallback, never missing glyphs.
+- **Minimum sizes.** Slides 1920 wide: nothing under 24 px, body 28-40 px. Social posts 1080 wide: nothing under 22 px. Print pages about 800 px wide: nothing under 11 px.
+- **Hand-drawn faces** are welcome for casual, warm or funny pieces, for the display line or the whole design, in the text's own script.
+
+### 4. Composition
+
+- **Thesis, not header.** The first page (cover, poster, first screen) states the thesis. Show the subject at the scale it has in life.
+- **One dominant move per page.** Material, type and space support it; everything else holds still at real reading size. A second element at the same scale is shouting. Busy is louder, not bolder.
+- **Squint test.** Blurred, you still see the primary element, the secondary element and the groups, in that order.
+- **Spacing.** Tight inside groups, generous between them, more space above a heading than below it. One margin system (6-8 % of the width) and everything aligned to it; spacing from one scale (4, 8, 16, 24, 32, 48, 64, 96 px).
+- **Lazy containers.** Cards are the lazy container: never nest them, never use a row of three or more identical cards (icon, heading, text) as the structure. Group with proximity, one hairline or a colour field.
+- **Against centring.** Centred stacks suit manifestos, invitations, greeting cards, kids' posters and certificates, where the message is the design. Elsewhere use asymmetry: a split field, an offset column, a horizon line, a diagonal, an oversized glyph as the anchor. No default centred hero, card grid or half-and-half split.
+- **No empty cells.** A grid has exactly as many cells as there is content.
+- **Vary.** Never one layout twice in a row. A dense page earns a quiet one.
+
+### 5. Pictures
+
+- **Real pictures, not chrome.** A design needs at least one real picture (decks and websites more): a photograph or illustration from the library, one the user brings, or a generated one. Where none fits, leave an empty picture frame the user fills, sized and placed as the design intends.
+- **No pictures built from shapes:** no fish from a blob and a triangle, no product screen faked from rectangles. Geometry is fine when it is geometry: rules, frames, data marks, a seal, a pattern field from the region's print tradition.
+- **One visual language:** the same light, medium and grade on every page.
+- **A signature picture** with a bold composition: extreme top-down, vast negative space, macro texture, cutaway or diorama, with the negative space where the type goes.
+- **Shaped pictures.** Not every picture is a rectangle: a portrait in a soft ellipse, photos cut into interlocking organic shapes, a scene in a circle. A shape is for photographs and scenes where the shaped crop is the intent.
+- **Cut-outs for objects.** When the subject is one object or a small group (a bowl, a crate, tools, a plant, an animal), stand it on the page as a transparent cut-out, not as a rectangle or circle of its own ground. Never put a circle or shape around an object that has its own outline (a frame, tray, plate, box, book, card).
+- **The subject stays inside the crop**, with at least 5 % clear on every side: heads, beaks, hands, the rim of a bowl, the top of a building. Check the crop at the frame's aspect; when the subject cannot fit, use a cut-out or another picture.
+- **No near-same ground.** A picture whose ground is close to the colour beside it reads as a smudged rectangle: cut the object out, or make the contrast deliberate (another tint or value, a border, a full-bleed panel). Where the picture's own edge cuts through the object, that edge lies on the page edge or under a band, or fades out.
+- **Shadows:** a photographed cut-out may take one soft shadow in the page's light direction; flat illustrations usually take none.
+- **When you ask an image tool:** no text in the picture, no real brands or real people, no named living artist's style. For a cut-out: "isolated object, centred, at least 12 % empty margin on every side, on a plain flat background far from the object's colours, no cast shadow, no floor line, no frame, nothing touching the image edge" (or a transparent background where the tool can). For a scene in a shaped crop: "the subject inside the central 60 %, nothing important near the corners". Always name the frame's aspect and where it crops.
+- **Doodles and stickers are artwork** (stars, squiggles, hearts, confetti, a marker cat): draw or generate them with a real hand-made line, never assemble them from basic shapes.
+
+### 6. Copy
+
+- **Real-sounding content.** Use the user's real content. Where you must invent: plausible names, venues, dates, addresses, handles and prices, local to the language and place. Never lorem ipsum, John or Jane Doe, Acme, "Your title here". Tell the user which invented facts to replace.
+- **Concrete verbs.** Not elevate, seamless, unleash, next-gen, revolutionize, empower, supercharge, cutting-edge, world-class or game-changer.
+- **No aphoristic cadence** ("Not a tool. A partner." / "X. No Y."), no fake precision (99.99 %, 4.1x) unless it is labelled as an example, one register throughout.
+- **Self-audit.** Re-read every visible string; rewrite anything broken, vague, cute-but-wrong, or an AI trying to sound thoughtful. A boring true sentence beats a clever false one.
+
+### 7. Banned tells (default bans; the brief may earn one back in writing)
+
+- **Decorative labels:** a small tracked-uppercase kicker or eyebrow over a headline (delete it and let the headline speak); section numbers ("01 —", "001 · Capabilities") unless the sequence is information (recipe steps, a real agenda); pagination labels ("02 / 06"); version stamps ("v2.0", "BETA").
+- **Punctuation:** em and en dashes as separators in Latin text (use a period, comma, colon, parentheses or a line break; ranges take a hyphen; Chinese "——" and Japanese "―" stay); middle-dot strips ("A · B · C · D"), at most one dot per line.
+- **Decoration:** status dots, crosshairs or hairline grids drawn to feel designed, rotated vertical text, word strips ("BRAND. MOTION. SPATIAL."), pills or tags laid over photos, photo credits as decoration, swatch strips (rows of coloured blocks with nothing in them), arrows tacked onto buttons, emoji as icons.
+- **Effects:** glow, glassmorphism, gradient text, long-shadow 3D, unless the world is literally that. A style's effects (overlaps, overprints, textures, offset shadows) never go over text or cost its legibility.
+
+### 8. Kinds of pieces
+
+- **Decks.** A story with a beginning, middle and close; each slide one clear job, with text boxes roomy enough for a slightly longer real sentence. At least 4 layout families across 6 slides, never 3 picture-and-text splits in a row. End on a real close (an ask, a contact, a date), not "Thank you". Speaker notes: 2-4 sentences a speaker would actually say. Click builds only where a speaker reveals points; one transition family, 400-700 ms. Charts are data marks with real proportions and labels, never chart-like decoration.
+- **Posters, social posts and cards** read in half a second: the headline and the picture must work at thumbnail size (about 300 px wide). Respect each format's safe areas (stories and reels keep the top 220 px and bottom 300 px free of key text); a video thumbnail carries 3-5 words, huge, at high contrast.
+- **Websites and apps:** the first screen is the thesis; real navigation, sections that each do one job, the same composition rules.
+- **Logos:** one idea (a monogram with meaning, the product's action, a fused metaphor, negative space, construction geometry); no generic lightning bolts, crests, sparkles or random animals. Show the mark and the wordmark; it must survive at 48 px.
+- **Résumés and documents:** real structure with real-length content; the typography carries it.
+- **Fun pieces** (birthdays, kids' parties, pets, school, clubs, cafés, small shops, hobbies): casual, cute, warm or funny is right, with bright saturated hues on white or a pale ground, hand-drawn type and doodled artwork. A serious subject can still take a surprising, divergent idea.
+
+### 9. Lines, edges and light depth
+
+- **Lines are a design choice.** Besides solid rules: dotted and dashed lines, drawn kinds (hand-drawn, stitch, yarn, chalk, brush, woodcut, crayon), a dotted trail of small circles, curved paths. Pick by subject (stitch and yarn for crafts, kids and textiles; dotted trails for journeys; chalk for menus and classrooms; brush and woodcut for ink and folk styles) and keep to one or two kinds per piece.
+- **Edges and borders:** torn, deckled or scalloped paper edges, fabric edges, lace and ornamental borders, double rules, corner flourishes. Use real artwork for anything detailed, shapes only for simple ones.
+- **Light depth, never real 3D:** a paper corner curling up, a note overlapping another, tape strips, layered paper-cut leaves, a sticker with a white border. Shadows soft and short (blur 8-24 px, offset 2-12 px, a warm dark at 15-30 % alpha), all falling the same way. Where paper, crafts, scrapbooks or stationery suit the subject; not everywhere.
+- **Luxury invitations:** a vivid gilded ornamental border (bright yellow gold with highlights, not dull brown gold), a flourished script or high-contrast serif title, fine ornament, a generous centred layout.
+
+### 10. Timelines
+
+Nearly every generated timeline is a thin straight rule with small dots and three or four text columns. Use the whole range: an alternating rail (labels above and below); a winding path or snake with numbered or iconed stops; a chevron band; a gradient year band stepping through a colour ramp; a badge row of year pills on a dotted line with icons; a vertical spine with cards alternating left and right (or a left spine for a phone or a résumé); a picture timeline with photos as the nodes; a staircase or mountain rising to a goal; a card chain linked by curved arrows; a road or river drawn as artwork with stops; a hand-drawn line with lettered years; a calendar strip or Gantt bars for schedules. Give each node something to hold (a number, an icon, a year, a small picture) and let the line carry the subject (a thread for a craft fair, a flight path for travel, a vine for a garden).
+
+### 11. Verify in bounded passes
+
+- **Build the whole piece, render it, look at every page, fix everything in one batch, render once more, and stop.** Two looking rounds are the ceiling; endless self-review does worse what a fresh reviewer does better. If you can ask a fresh reviewer (a subagent without your transcript), send it the renders, the brief and this guide, ask for the three weakest things, fix them and stop.
+- **Mechanical checks:** no text clipped, running off the page, or touching another text or shape; contrast and minimum sizes met; every picture's subject inside its crop.
+- **Look like a designer**, not a validator: would this stop a scroll? Is the subject in it? Blurred, does the main element still read first? Would it fit another subject unchanged, or could you guess it from its kind alone? Then it failed. Does every element have a job?
+`

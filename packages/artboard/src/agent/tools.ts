@@ -7,6 +7,7 @@ import { WRITE_CONTENT_INPUT } from './content'
 import { GENERATED_DESIGN_SCHEMA } from './generate'
 import { TEMPLATE_SEARCH_INPUT } from './templates'
 import { CRITIC_GUIDE, DESIGN_CHECK_INPUT } from './critic'
+import { DESIGN_GUIDE } from './design-guide'
 import { fontGuide } from './validate'
 
 /**
@@ -38,9 +39,14 @@ interface ArtboardTools {
 let cache: ArtboardTools | undefined
 let topics: GuideTopic[] | undefined
 
-/** The in-app `guide` topics: the op groups and the fonts. */
+/** The in-app `guide` topics: the full design guide, the op groups and the fonts. */
 export function artboardGuideTopics(): GuideTopic[] {
   topics ??= [
+    {
+      name: 'design',
+      summary: 'the full design guide; read it before a new design, page or deck',
+      text: () => DESIGN_GUIDE,
+    },
     ...designGuideTopics(),
     { name: 'fonts', summary: 'the self-hosted font families by script', text: fontGuide },
     { name: 'check', summary: 'design_check issues and fixes', text: () => CRITIC_GUIDE },
