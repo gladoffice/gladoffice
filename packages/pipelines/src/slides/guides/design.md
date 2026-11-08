@@ -2,6 +2,8 @@
 
 # Designing a deck from a spec
 
+First read the full design guide, <!-- cli -->`gladoffice guide design design`<!-- /cli --><!-- mcp -->`guide("design", "design")`<!-- /mcp -->: it covers the taste of a new deck (concept, colour, type, composition, banned tells); this file covers the workflow.
+
 The same workflow the GladOffice app runs when it generates a presentation, written for an agent that does the thinking itself and lets the engine do the building. In the app every stage is a separate model call; here every stage is a separate file, and <!-- cli -->the CLI checks<!-- /cli --><!-- mcp -->the deck tools check<!-- /mcp --> each file before the next stage may start. Work top-down; never start by placing elements.
 
 Files of one deck, in a folder of their own (`deck/`):

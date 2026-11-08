@@ -512,6 +512,12 @@ const OWN_OP: Record<string, string> = {
   rows: 'setTableCell / tableStructure / tableMerge',
   look: 'setTableStyle',
   chart: 'setChartData',
+  // the read summary's shorthand and a line's end points, as models write them
+  font: 'fontFamily, fontSize, fontWeight',
+  x1: 'x, y, width and rotation',
+  y1: 'x, y, width and rotation',
+  x2: 'x, y, width and rotation',
+  y2: 'x, y, width and rotation',
 }
 
 const settable = z
