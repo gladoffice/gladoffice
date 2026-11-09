@@ -142,7 +142,9 @@
               ? c.danger
                 ? 'bg-danger-strong text-on-danger hover:bg-danger-strong/90'
                 : 'bg-brand-600 text-on-brand hover:bg-brand-700'
-              : 'border border-ink-200 text-ink-700 hover:bg-ink-50'}"
+              : c.danger
+                ? 'border border-danger/40 text-danger hover:bg-danger/5'
+                : 'border border-ink-200 text-ink-700 hover:bg-ink-50'}"
           >
             {c.label}
             {#if c.hint}

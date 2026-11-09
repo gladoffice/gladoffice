@@ -4,7 +4,7 @@
 import { flushSync, mount, unmount } from 'svelte'
 import { afterEach, expect, it, vi } from 'vitest'
 import OverlayHost from './OverlayHost.svelte'
-import { overlays, toast } from './overlays.svelte'
+import { choiceDialog, overlays, toast } from './overlays.svelte'
 
 const apps: ReturnType<typeof mount>[] = []
 afterEach(() => {
@@ -22,4 +22,22 @@ it("a toast's action button runs its action and closes the toast", () => {
   flushSync()
   expect(onClick).toHaveBeenCalledTimes(1)
   expect(overlays.toast).toBeNull()
+})
+
+it('a destructive choice that is not the default shows the danger colour without a fill', () => {
+  apps.push(mount(OverlayHost, { target: document.body }))
+  void choiceDialog({
+    title: 'Use this template',
+    choices: [
+      { id: 'page', label: 'Replace the current page', primary: true },
+      { id: 'design', label: 'Replace the whole design', danger: true },
+    ],
+  })
+  flushSync()
+  const button = [...document.querySelectorAll('button')].find((b) =>
+    b.textContent?.includes('Replace the whole design'),
+  )!
+  expect(button.className).toContain('text-danger')
+  expect(button.className).toContain('border-danger')
+  expect(button.className).not.toContain('bg-danger-strong')
 })

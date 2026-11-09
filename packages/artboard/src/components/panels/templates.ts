@@ -319,6 +319,7 @@ export async function chooseAndApply(template: Template, languages?: TemplateLan
       {
         id: 'design',
         label: t('Replace the whole design'),
+        danger: true,
         hint: differs
           ? t('Changes the size to {width} × {height} px', {
               width: template.width,
