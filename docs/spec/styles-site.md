@@ -159,9 +159,15 @@ Polish, Czech, Malay and Hebrew (`SITE_LANGS`, matching `LANGS` from `@gladoffic
 in menu order). Arabic and Hebrew pages have `dir="rtl"`; all others have
 `dir="ltr"`. Layout spacing follows the reading direction. The site's own strings are `apps/styles-site/src/i18n/<lang>.ts`,
 English the source, the others translated by Codex `gpt-6.1-sol` at xhigh with i18n.md's
-glossary; `zh-TW.ts` is generated from `zh.ts` (`tools/zh-tw.mjs`). Style names and search
-terms come from `packages/templates/styles` (English from `styles.json` and stylepick's
-keywords), category, era and use names from stylepick's taxonomy, template names from the
+glossary; `zh-TW.ts` is generated from `zh.ts` (`tools/zh-tw.mjs`). A style's words come in
+three kinds, kept apart (owner decision, 2026-11-09): its **name** and **aliases** from
+`packages/templates/styles` (English from `styles.json`; the aliases are the names after the
+official one in `styles/i18n/<lang>.json`), its **keywords** from stylepick
+(`packages/stylepick/data/keywords/<lang>.json`: English `styles[id]`, every other language the
+aligned `tr` then the local `extra`), and its **tags** (stylepick's `styles.json` `tags`, such
+as `maturity-childlike`: one pole of a mood axis), named as Home's mood filter names that pole
+and searched also by the tag's keywords (`tags[tag]`, `tr` and `extra`). Keywords leave out
+the name and the aliases; zh-TW's aliases and keywords are converted from zh. Category, era and use names from stylepick's taxonomy, template names from the
 catalogue (its English base name where it has no name in the page's language), category
 labels from the artboard dictionaries; Traditional Chinese is converted from Simplified
 at build time wherever a source has no zh-TW. The description is
@@ -328,12 +334,22 @@ and sharing data of Search engines, below.
   shows a short note (`favouritesNoScript`) where the list would be.
 - **Calendar** (`/styles/calendar`, `/styles/zh/calendar`…; Today's style, The calendar).
 - **Search** (an island over a prebuilt index, `search-<lang>.json`, fetched on first focus):
-  matches the style's name and other names in the page's language and in English, folded
-  for case and accents, and shows the matches as links. On a style page it sits in the top
+  matches the style's name, aliases, keywords and tag words (the tag's name and keywords) in
+  the page's language, and its English name, aliases and keywords on the other languages'
+  pages, folded for case and accents, and shows the matches as links, each with its first
+  alias (else its English name) beside it (owner report 2026-11-09: a Chinese keyword found nothing on the
+  Chinese pages; `search finds a style by its keywords and its tags in the page's language`). On a style page it sits in the top
   bar; Enter opens the first match. On Home the browser's own search box takes its place;
   without JavaScript the bar's form sends `?q=` to Home, which the browser reads.
 - **Style page** (`/styles/<style-id>`): a breadcrumb (family › sub-category › the style),
-  the style's name, its other names (the i18n terms), family and sub-category, era and uses, the description, its showcase pictures (still life,
+  the style's name, then up to three rows under it (owner decision, 2026-11-09): **Also
+  called** (`alsoCalled`, the aliases), **Keywords** (`keywordsLabel`, the keywords) and
+  **Tags** (`tagsLabel`, the tags, each a link to Home with the mood filter leaning to that
+  pole, `?mood=<axis>:±1`, which every style with the tag passes). Each row lists all its
+  items, with no cap, separated as the facts are (`、` in Chinese and Japanese, else `, `);
+  a row with nothing is left out, and on a phone the items wrap within the column
+  (`the style page shows its aliases, keywords and tags, all of them, as three rows`). Then
+  family and sub-category, era and uses, the description, its showcase pictures (still life,
   landscape and person where it has one) shown large, its colours (both sets) and fonts named,
   the live preview (below), then, in this order (owner decision, 2026-10-31), the style in
   GladOffice (In GladOffice, below), the prompt (Prompt for an AI)
@@ -1129,7 +1145,8 @@ Owner decision, 2026-10-31 (architecture.md, Site metadata):
   for the others.
 - **JSON-LD** (`<script type="application/ld+json">`, data the browser never runs, so the
   policy's `script-src` is unchanged). A style page: a `DefinedTerm` (the style as a term of
-  the GladOffice styles set: `name` in the page language, `alternateName` the other names,
+  the GladOffice styles set: `name` in the page language, `alternateName` its aliases, all of
+  them once each (not its keywords; `the JSON-LD alternate names are the aliases only, once each`),
   `description`, `url`, `inLanguage`, `image` the still life, `inDefinedTermSet` the styles
   home) and a `BreadcrumbList` Styles › family › sub-category › style. A family page: a
   `CollectionPage` of that page's styles and a `BreadcrumbList` Styles › family. A sub-category page: a
@@ -1205,6 +1222,10 @@ Unit (`apps/styles-site/tests/*.test.ts`):
 - `each family maps to a composition and loud styles take the louder arrangement`
 - `style text colours meet contrast in both schemes`
 - `search finds a style by any of its names, folded`
+- `search finds a style by its keywords and its tags in the page's language`
+- `the build data keeps aliases, keywords and tags apart in every language`
+- `the style page shows its aliases, keywords and tags, all of them, as three rows`
+- `the JSON-LD alternate names are the aliases only, once each`
 - `the browse index holds every style in the static order with its facets`
 - `the default order lets the families and their sub-categories take turns, each by number of templates, ties by id A to Z`
 - `a style's formats come in the order its uses need them, the app's order for ties`

@@ -24,6 +24,8 @@ export default {
   favouritesEmpty: '아직 즐겨찾기가 없습니다. 스타일에 별표를 표시하면 여기에 보관됩니다.',
   favouritesNoScript: '즐겨찾기는 이 브라우저에 저장되며, 표시하려면 JavaScript가 필요합니다.',
   alsoCalled: '다른 이름',
+  keywordsLabel: 'Keywords',
+  tagsLabel: 'Tags',
   family: '계열',
   era: '시대',
   goodFor: '추천 용도',

@@ -248,6 +248,7 @@ export async function buildSiteData(): Promise<SiteData> {
         temperament: Record<string, number>
         complexity?: number
         regions?: string[]
+        tags?: string[]
       }[]
     >(join(STYLEPICK, 'data', 'styles.json')).map((s) => [s.id, s]),
   )
@@ -257,9 +258,33 @@ export async function buildSiteData(): Promise<SiteData> {
       labels[lang] = readIf(join(TEMPLATES, 'styles', 'i18n', `${lang}.json`)) ?? {}
   const englishLabels =
     readIf<Record<string, string[]>>(join(TEMPLATES, 'styles', 'i18n', 'en.json')) ?? {}
-  const englishTerms =
-    readJson<{ styles?: Record<string, string[]> }>(join(STYLEPICK, 'data', 'keywords', 'en.json'))
-      .styles ?? {}
+  // stylepick's keywords of the styles and the tags in each language (English plain lists;
+  // the others the aligned `tr` then the local `extra`; zh-TW from zh)
+  type Words = Record<string, string[] | { tr?: string[]; extra?: string[] }>
+  const keywordFiles: Partial<Record<SiteLang, { styles?: Words; tags?: Words }>> = {}
+  for (const lang of SITE_LANGS)
+    if (lang !== 'zh-TW')
+      keywordFiles[lang] = readIf(join(STYLEPICK, 'data', 'keywords', `${lang}.json`)) ?? {}
+  const wordsOf = (kind: 'styles' | 'tags', id: string, lang: SiteLang): string[] => {
+    if (lang === 'zh-TW') return wordsOf(kind, id, 'zh').map((w) => toTraditional(w))
+    const entry = keywordFiles[lang]?.[kind]?.[id]
+    return !entry
+      ? []
+      : Array.isArray(entry)
+        ? entry
+        : [...(entry.tr ?? []), ...(entry.extra ?? [])]
+  }
+  // the tags: one pole of a mood axis each, named by its English pole (`maturity-childlike`)
+  const tags: SiteData['tags'] = {}
+  for (const a of pickerData.en.facets.axes)
+    for (const [pole, en] of [
+      [-1, a.low],
+      [1, a.high],
+    ] as const) {
+      const id = `${a.id}-${en}`
+      const words = Object.fromEntries(SITE_LANGS.map((l) => [l, wordsOf('tags', id, l)]))
+      tags[id] = { id, axis: a.id, pole, words: words as Record<SiteLang, string[]> }
+    }
   const descriptions: Partial<Record<SiteLang, Record<string, string>>> = {}
   for (const lang of SITE_LANGS)
     if (lang !== 'zh-TW') {
@@ -299,23 +324,27 @@ export async function buildSiteData(): Promise<SiteData> {
     .map((v) => {
       const r = records.get(v.id)
       const names = {} as Record<SiteLang, string>
-      const terms = {} as Record<SiteLang, string[]>
+      const aliases = {} as Record<SiteLang, string[]>
+      const keywords = {} as Record<SiteLang, string[]>
       for (const lang of SITE_LANGS) {
         const list =
           lang === 'en'
-            ? [v.en, ...(englishLabels[v.id]?.slice(1) ?? []), ...(englishTerms[v.id] ?? [])]
+            ? [v.en, ...(englishLabels[v.id]?.slice(1) ?? [])]
             : lang === 'zh-TW'
               ? (labels.zh?.[v.id] ?? [v.zh]).map((s) => toTraditional(s))
               : (labels[lang]?.[v.id] ?? [])
         const name = list[0] ?? v.en
         names[lang] = name
+        // each word once: the name, then the aliases, then the keywords
         const seen = new Set([name.toLowerCase()])
-        terms[lang] = list.slice(1).filter((t) => {
-          const key = t.toLowerCase()
-          if (seen.has(key)) return false
+        const fresh = (t: string) => {
+          const key = t.trim().toLowerCase()
+          if (!key || seen.has(key)) return false
           seen.add(key)
           return true
-        })
+        }
+        aliases[lang] = list.slice(1).filter(fresh)
+        keywords[lang] = wordsOf('styles', v.id, lang).filter(fresh)
       }
       const description: Partial<Record<SiteLang, string>> = {}
       for (const lang of SITE_LANGS) {
@@ -337,7 +366,9 @@ export async function buildSiteData(): Promise<SiteData> {
         category,
         subcategory: perLang((l) => nameIn(subcategory.get(category), l)),
         names,
-        terms,
+        aliases,
+        keywords,
+        tags: (r?.tags ?? []).filter((t) => t in tags),
         description,
         eras: perLangList(r?.era ?? [], (id, l) => nameIn(eras.get(id), l) || id),
         uses: perLangList(r?.uses ?? [], (id, l) => nameIn(uses.get(id), l) || id),
@@ -399,6 +430,7 @@ export async function buildSiteData(): Promise<SiteData> {
   }
 
   return {
+    tags,
     browse: browseDefs,
     pickerLabels,
     families: taxonomy.categories

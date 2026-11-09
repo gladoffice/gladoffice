@@ -50,7 +50,7 @@ it('searching in each added language finds a localized style and its page', asyn
   for (const lang of ADDED) {
     const s = stringsFor(lang)
     const entries = data.styles.map((st) =>
-      entryOf(st.id, st.names[lang], st.terms[lang], [st.names.en]),
+      entryOf(st.id, st.names[lang], st.aliases[lang], [st.names.en]),
     )
     vi.stubGlobal(
       'fetch',

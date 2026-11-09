@@ -25,6 +25,8 @@ export default {
   favouritesNoScript:
     'पसंदीदा इसी ब्राउज़र में सहेजे जाते हैं। उन्हें दिखाने के लिए JavaScript ज़रूरी है।',
   alsoCalled: 'अन्य नाम',
+  keywordsLabel: 'Keywords',
+  tagsLabel: 'Tags',
   family: 'परिवार',
   era: 'युग',
   goodFor: 'इनके लिए उपयुक्त',

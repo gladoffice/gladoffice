@@ -24,6 +24,8 @@ export default {
   favouritesEmpty: 'В избранном пока пусто. Нажмите звезду у стиля, чтобы сохранить его здесь.',
   favouritesNoScript: 'Избранное хранится в этом браузере. Для его отображения нужен JavaScript.',
   alsoCalled: 'Другие названия',
+  keywordsLabel: 'Keywords',
+  tagsLabel: 'Tags',
   family: 'Семейство',
   era: 'Эпоха',
   goodFor: 'Подходит для',

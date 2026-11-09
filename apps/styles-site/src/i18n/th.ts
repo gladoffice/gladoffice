@@ -24,6 +24,8 @@ export default {
   favouritesEmpty: 'ยังไม่มีรายการโปรด กดดาวที่สไตล์เพื่อเก็บไว้ที่นี่',
   favouritesNoScript: 'รายการโปรดจะเก็บไว้ในเบราว์เซอร์นี้ และต้องใช้ JavaScript เพื่อแสดงผล',
   alsoCalled: 'ชื่ออื่น',
+  keywordsLabel: 'Keywords',
+  tagsLabel: 'Tags',
   family: 'กลุ่ม',
   era: 'ยุค',
   goodFor: 'เหมาะสำหรับ',

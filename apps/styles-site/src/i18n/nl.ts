@@ -25,6 +25,8 @@ export default {
   favouritesNoScript:
     'Je favorieten worden in deze browser bewaard. JavaScript is nodig om ze te tonen.',
   alsoCalled: 'Ook bekend als',
+  keywordsLabel: 'Keywords',
+  tagsLabel: 'Tags',
   family: 'Familie',
   era: 'Tijdperk',
   goodFor: 'Geschikt voor',

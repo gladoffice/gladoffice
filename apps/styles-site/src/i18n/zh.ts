@@ -24,6 +24,8 @@ export default {
   favouritesEmpty: '暂无收藏。为风格标星，即可收藏到这里。',
   favouritesNoScript: '你的收藏保存在此浏览器中，需要启用JavaScript才能显示。',
   alsoCalled: '别称',
+  keywordsLabel: 'Keywords',
+  tagsLabel: 'Tags',
   family: '类别',
   era: '时代',
   goodFor: '适用场景',
