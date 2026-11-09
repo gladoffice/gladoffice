@@ -224,7 +224,11 @@
     "signed": "ลงนามแล้ว",
     "encrypted": "ป้องกันอยู่",
     "previousPage": "หน้าก่อนหน้า",
-    "nextPage": "หน้าถัดไป"
+    "nextPage": "หน้าถัดไป",
+    "zoomLevel": "Zoom level",
+    "resetZoom": "Reset zoom to 100%",
+    "fitWidth": "Fit width",
+    "fitWidthHeight": "Fit width & height"
   },
   "dialogs": {
     "password": {
@@ -927,7 +931,8 @@
     "pageLabel": "หน้า {{page}}",
     "copyImage": "คัดลอกรูปภาพ",
     "saveImageAs": "บันทึกรูปภาพเป็น…",
-    "imageCopied": "คัดลอกรูปภาพไปยังคลิปบอร์ดแล้ว"
+    "imageCopied": "คัดลอกรูปภาพไปยังคลิปบอร์ดแล้ว",
+    "facingPagesNeedsTwo": "Facing pages needs two pages or more"
   },
   "ocrBar": {
     "text": "PDF นี้ดูเหมือนเป็นเอกสารที่สแกน จึงยังค้นหาหรือคัดลอกข้อความไม่ได้",

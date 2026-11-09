@@ -5,7 +5,7 @@ import { createBlankDocument } from '../../apps/pdf/src/engine/pdfium/create'
 import { PdfDocument } from '../../apps/pdf/src/engine/pdfium/document'
 import { rotatePages } from '../../apps/pdf/src/engine/pdfium/pages'
 import { closeActive, editor, fallbackFileApis, saveDownload } from './helpers'
-import { openPdf } from './pdf-helpers'
+import { openPdf, setPdfZoom, zoomPercent } from './pdf-helpers'
 
 test('PDF facing rows, safe keyboard navigation and Save As reading restore preserve the source bytes', async ({
   page,
@@ -33,7 +33,7 @@ test('PDF facing rows, safe keyboard navigation and Save As reading restore pres
   await page.keyboard.press('ArrowLeft')
   await expect(frame.getByTestId('page-input')).toHaveValue('3')
   // Custom zoom makes the final row tall enough for a nonzero fractional position.
-  await frame.getByTestId('zoom-select').selectOption('1.5')
+  await setPdfZoom(frame, 150)
   await stage.evaluate((element) => {
     element.scrollTop = 1300
   })
@@ -52,7 +52,7 @@ test('PDF facing rows, safe keyboard navigation and Save As reading restore pres
     .click()
   const reopened = await editor(page, 'pdf')
   await expect(reopened.getByTestId('view-facing-pages')).toHaveAttribute('aria-pressed', 'true')
-  await expect(reopened.getByTestId('zoom-select')).toHaveValue('1.5')
+  await expect(zoomPercent(reopened)).toHaveText('150%')
   await expect
     .poll(() => reopened.getByTestId('page-stage').evaluate((element) => element.scrollTop))
     .toBeCloseTo(position, 0)

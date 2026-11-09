@@ -2,7 +2,7 @@
 // Adapted from the imported PDF editor browser suite (cb677b18).
 import { expect, test } from '@playwright/test'
 import { fallbackFileApis } from './helpers'
-import { openPdf } from './pdf-helpers'
+import { openPdf, zoomPercent } from './pdf-helpers'
 
 test('pdf opens, paints pages, navigates and zooms', async ({ page }) => {
   await fallbackFileApis(page)
@@ -23,11 +23,11 @@ test('pdf opens, paints pages, navigates and zooms', async ({ page }) => {
     .toBe(true)
   await frame.getByTestId('thumb-1').click()
   await expect(frame.getByTestId('page-input')).toHaveValue('2')
-  const zoom = await frame.getByTestId('zoom-select').inputValue()
+  const zoom = (await zoomPercent(frame).textContent())!
   // Home's Zoom menu holds zoom in and out, fit and the percentages
   await frame.getByTestId('home-zoom').click()
   await frame.getByTestId('zoom-in').click()
-  await expect(frame.getByTestId('zoom-select')).not.toHaveValue(zoom)
+  await expect(zoomPercent(frame)).not.toHaveText(zoom)
   await frame.getByRole('tab', { name: 'Protect' }).click()
   await expect(frame.getByText('Digital signatures', { exact: true })).toBeVisible()
 })
