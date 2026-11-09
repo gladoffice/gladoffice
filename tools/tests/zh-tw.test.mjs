@@ -55,7 +55,9 @@ test('placeholders, markup, URLs and shortcuts survive conversion', () => {
   // the same holds for every string of every generated dictionary
   for (const [target, text] of generated()) {
     if (target.endsWith('.md')) continue
-    const source = SOURCES.find((s) => s.replace(/zh\.(ts|json)$/, 'zh-TW.$1') === target)
+    const source = [...SOURCES, ...OPTIONAL_SOURCES].find(
+      (s) => s.replace(/zh\.(ts|json)$/, 'zh-TW.$1') === target,
+    )
     const zh = strings(source, readFileSync(join(ROOT, source), 'utf8'))
     const tw = strings(target, text)
     assert.deepEqual(Object.keys(tw), Object.keys(zh), target)
