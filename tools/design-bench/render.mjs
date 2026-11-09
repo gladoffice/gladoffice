@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // node render.mjs <round> [RUN...]: render each <section class="slide"> of <round>/runs/<RUN>/deck.html
-// to a W×H PNG (default 1920×1080, clipped from the slide's top-left) and a 3-column contact sheet.
+// to a W×H PNG (arms.mjs: default 1920×1080, 1080×1350 with FORMAT=poster; clipped from the slide's top-left) and a 3-column contact sheet.
 // Without RUN, every run of the round. Output per run: png/slide-NN.png, contact-sheet.png, render.json.
 // SHEET_TILE (default 480) is a sheet tile's width, SHEET_PAD (default 10) the sheet's outer margin;
 // SHEET_TILE=960 SHEET_PAD=0 matches the sheets of the blind folders of rounds 1-21.
@@ -8,7 +8,7 @@ import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { chromium } from 'playwright'
-import { roundDir } from './arms.mjs'
+import { H, W, roundDir } from './arms.mjs'
 
 /* global document, scrollX, scrollY -- page.evaluate callbacks run in the browser */
 
@@ -16,8 +16,6 @@ const [round, ...only] = process.argv.slice(2)
 if (!round) throw new Error('usage: render.mjs <round> [RUN...]')
 const runsDir = join(roundDir(round), 'runs')
 const runs = only.length ? only : readdirSync(runsDir).sort()
-const W = +(process.env.W || 1920),
-  H = +(process.env.H || 1080)
 const TILE = +(process.env.SHEET_TILE || 480),
   PAD = +(process.env.SHEET_PAD ?? 10)
 const browser = await chromium.launch()
@@ -60,12 +58,16 @@ for (const run of runs) {
     files.push(f)
   }
   await page.close()
-  const sheet = await browser.newPage({ viewport: { width: 3 * TILE + 20 + 2 * PAD, height: 400 } })
+  // three columns, fewer for a one- or two-page piece (a poster)
+  const cols = Math.min(3, files.length)
+  const sheet = await browser.newPage({
+    viewport: { width: cols * TILE + (cols - 1) * 10 + 2 * PAD, height: 400 },
+  })
   const imgs = files
     .map((f) => `<img src="data:image/png;base64,${readFileSync(f).toString('base64')}">`)
     .join('')
   await sheet.setContent(
-    `<style>body{margin:0;padding:${PAD}px;background:#888;display:grid;grid-template-columns:repeat(3,${TILE}px);gap:10px}img{width:${TILE}px;height:${Math.round((TILE * H) / W)}px;display:block}</style>${imgs}`,
+    `<style>body{margin:0;padding:${PAD}px;background:#888;display:grid;grid-template-columns:repeat(${cols},${TILE}px);gap:10px}img{width:${TILE}px;height:${Math.round((TILE * H) / W)}px;display:block}</style>${imgs}`,
   )
   await sheet.screenshot({ path: join(dir, 'contact-sheet.png'), fullPage: true })
   await sheet.close()

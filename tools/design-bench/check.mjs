@@ -3,7 +3,7 @@
 // measure every <section class="slide">. measureDeck(browser, file, { productName }) returns
 //   texts     each slide's visible text (for factCheck),
 //   findings  [{page, severity, kind, message, box?}], page 0-based, box [x, y, w, h] in slide px,
-//   slides    one 1920×1080 PNG per slide,
+//   slides    one W×H PNG per slide (arms.mjs; FORMAT, default 1920×1080),
 //   lined     the 0-based slides with a line, rule, SVG stroke or chart near text.
 // The checks mirror the app's critic where HTML allows: text past the slide, cut off by its box
 // or running out of it, text over text, a line, rule, SVG stroke (sampled along its length, so a
@@ -17,12 +17,11 @@
 // stroke counts from 12 % opacity, as in the critic.
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { ROOT } from './arms.mjs'
+import { ROOT, W, H } from './arms.mjs'
 
 const { LEFTOVER_MARK, LEFTOVER_TEXT } = await import(join(ROOT, 'packages/artboard/src/agent/design-review.ts'))
 
-export const W = +(process.env.W || 1920),
-  H = +(process.env.H || 1080)
+export { W, H }
 
 /* global document, getComputedStyle, NodeFilter, SVGElement, SVGGeometryElement, scrollX, scrollY, window */
 

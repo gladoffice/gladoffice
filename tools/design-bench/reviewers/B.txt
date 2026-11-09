@@ -1,6 +1,6 @@
 You are an experienced art director reviewing {N} slide decks blind for a design award shortlist. Each was made by an AI as an HTML deck (1920×1080 slides) from the same brief:
 
-"{BRIEF}"
+"{BRIEF}"{NOTE}
 
 Decks: {DIR} — {N} folders (list the directory). Each has sheet.png (all six slides on one contact sheet; read it first) and slide-01.png … slide-06.png at full size. Work efficiently: read each sheet once; open a full-size slide only to confirm a suspected defect or read small text, at most two per deck, never the same image twice. Some decks come in similar variants; judge each on its own and score their differences in craft and content precisely. Do not open anything outside {DIR}. Review all {N} sheets first, then score on one shared scale.
 

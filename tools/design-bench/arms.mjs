@@ -13,9 +13,31 @@ const HERE = dirname(fileURLToPath(import.meta.url))
 export const ROOT = resolve(HERE, '../..')
 const DIRS = [join(HERE, 'arms'), join(HERE, 'arms/third-party')]
 
-export const SYSTEM =
-  process.env.SYSTEM ||
-  'You are a presentation designer. Answer with one complete self-contained HTML file and nothing else: each slide is a 1920×1080 <section class="slide">, stacked vertically. No JavaScript. You may load Google Fonts.'
+// FORMAT picks what is made: a deck (default; every round before r42) or poster, one 1080×1350
+// page. It sets the defaults of SYSTEM, W, H, MIN_SLIDES and the reviewer prompts (blind.mjs).
+const FORMATS = {
+  deck: {
+    system:
+      'You are a presentation designer. Answer with one complete self-contained HTML file and nothing else: each slide is a 1920×1080 <section class="slide">, stacked vertically. No JavaScript. You may load Google Fonts.',
+    w: 1920,
+    h: 1080,
+    minSlides: 6,
+  },
+  poster: {
+    system:
+      'You are a poster designer. Answer with one complete self-contained HTML file and nothing else: the poster is one 1080×1350 <section class="slide">. No JavaScript. You may load Google Fonts.',
+    w: 1080,
+    h: 1350,
+    minSlides: 1,
+  },
+}
+export const FORMAT = process.env.FORMAT || 'deck'
+if (!FORMATS[FORMAT]) throw new Error(`FORMAT must be ${Object.keys(FORMATS).join(' or ')}`)
+const F = FORMATS[FORMAT]
+export const SYSTEM = process.env.SYSTEM || F.system
+export const W = +(process.env.W || F.w),
+  H = +(process.env.H || F.h)
+export const MIN_SLIDES = +(process.env.MIN_SLIDES || F.minSlides)
 
 /** Where a round's runs, renders, blind folder, key and scores live. */
 export function roundDir(round) {

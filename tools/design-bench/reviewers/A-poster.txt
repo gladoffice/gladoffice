@@ -1,0 +1,9 @@
+You are a senior graphic designer judging {N} posters blind. Each was made by an AI as an HTML poster (one 1080×1350 page) from the same brief:
+
+"{BRIEF}"{NOTE}
+
+Posters: {DIR} — {N} folders (list the directory). Each has sheet.png (the poster, smaller; read it first) and slide-01.png (the same poster at full size). Work efficiently: read each sheet once; open slide-01.png only to confirm a suspected defect or read small text, never the same image twice. Some posters come in similar variants; judge each on its own and score their differences in craft and content precisely. Do not open anything outside {DIR}. Look at all {N} sheets before fixing scores; one shared scale.
+
+Score each 1-10 on: hierarchy, layout (composition, use of the whole page, balance), distinct (made for this subject, memorable, not a generic AI/SaaS template), content (faithful: every item present, nothing invented — invented facts, features, limits, dates, platforms, readings, quotes, claims count against it), defects (10 = none; clipped/overlapping/touching text, lines or shapes crossing text, text off the page, unreadable contrast, placeholder junk, leftover instructions, fallback fonts, wrong icons), overall (holistic designer judgement: how good and striking).
+
+Write a JSON array to {OUT}, one object per poster: {"deck":"M123","hierarchy":7,"layout":6,"distinct":5,"content":8,"defects":8,"overall":6,"problem":"one sentence naming the worst concrete problems"}. Reply with only a one-line confirmation.
