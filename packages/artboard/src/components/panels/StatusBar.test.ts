@@ -31,7 +31,7 @@ const key = (el: HTMLElement, k: string) => {
   flushSync()
 }
 
-it('the status bar zoom group reads Present, zoom out, slider, zoom in, percentage, reset to 100 %, fit width, fit page', () => {
+it('the status bar zoom group reads Present, zoom out, slider, zoom in, percentage, fit width, fit page', () => {
   const names = [...zoomGroup().querySelectorAll<HTMLElement>('button, [role="slider"]')].map(
     (el) => el.getAttribute('aria-label') ?? el.textContent?.trim(),
   )
@@ -41,7 +41,6 @@ it('the status bar zoom group reads Present, zoom out, slider, zoom in, percenta
     'Zoom',
     'Zoom in',
     'Zoom level',
-    'Reset zoom to 100%',
     'Fit width',
     'Fit width & height',
   ])
@@ -141,17 +140,7 @@ it('Escape restores the zoom percentage', async () => {
   expect(editor.zoom).toBe(0.49)
 })
 
-it('Reset zoom to 100% goes to 100 % and is disabled there', async () => {
-  const reset = zoomGroup().querySelector<HTMLButtonElement>('[aria-label="Reset zoom to 100%"]')!
-  expect(reset.disabled).toBe(false)
-  await fireEvent.click(reset)
-  flushSync()
-  expect(editor.zoom).toBe(1)
-  expect(reset.disabled).toBe(true)
-  expect(percent().textContent?.trim()).toBe('100%')
-})
-
-it('the fit and 100 % tooltips show their shortcuts', () => {
+it('the fit tooltips show their shortcuts', () => {
   const title = (name: string) =>
     [...zoomGroup().querySelectorAll('button')]
       .find((b) => b.getAttribute('aria-label') === name)!
@@ -159,5 +148,4 @@ it('the fit and 100 % tooltips show their shortcuts', () => {
   // jsdom is no Mac: Ctrl and Alt
   expect(title('Fit width')).toBe('Fit width (Ctrl+Alt+0)')
   expect(title('Fit width & height')).toBe('Fit width & height (Ctrl+0)')
-  expect(title('Reset zoom to 100%')).toBe('Reset zoom to 100% (Ctrl+Alt+1)')
 })

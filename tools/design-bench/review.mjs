@@ -44,11 +44,12 @@ const MIN_SLIDES = +(process.env.MIN_SLIDES || 6)
 const brief = readBrief()
 
 // The vision prompts of agent-review.ts (critique, comparison) and critiqueDefects, word for word.
-// REVIEW_KEEP_ART=1 (arm P2 on, rounds r34 and later) adds KEEP_ART to the critique and the round
-// message: a crossing is fixed by moving or scaling, never by deleting the drawing, and an emptied
-// area is used again. Without it the messages stay those of the earlier rounds.
+// KEEP_ART (rounds r34 and later; the app's review since 2026-11-09, packages/ai-web/src/agent-review.ts)
+// is in the critique and the round message: a crossing is fixed by moving or scaling, never by
+// deleting the drawing, and an emptied area is used again. REVIEW_KEEP_ART=0 leaves it out, to
+// reproduce rounds before r34.
 const KEEP_ART =
-  process.env.REVIEW_KEEP_ART === '1'
+  process.env.REVIEW_KEEP_ART !== '0'
     ? ' A line, drawing or shape crossing text is fixed by moving or scaling it or the text, never by deleting the drawing; when a fix empties an area, enlarge the main visual or the facts left to use it again.'
     : ''
 const DEFECT_KINDS =

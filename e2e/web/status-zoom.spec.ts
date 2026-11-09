@@ -74,7 +74,6 @@ test('Design: the status bar fits width and page and the slider zooms', async ({
   const s = (await slider.boundingBox())!
   await page.mouse.click(s.x + s.width / 2, s.y + s.height / 2)
   await expect(slider).toHaveAttribute('aria-valuenow', '100')
-  await expect(group(frame).getByRole('button', { name: 'Reset zoom to 100%' })).toBeDisabled()
 
   // the percentage is typed in place
   await group(frame).getByRole('button', { name: 'Zoom level' }).click()
@@ -84,7 +83,9 @@ test('Design: the status bar fits width and page and the slider zooms', async ({
   await page.keyboard.press('Enter')
   await expect(slider).toHaveAttribute('aria-valuenow', '200')
   await expect(group(frame).getByRole('button', { name: 'Zoom level' })).toHaveText('200%')
-  await group(frame).getByRole('button', { name: 'Reset zoom to 100%' }).click()
+  // Ctrl/⌘+Alt+1 is 100 %
+  await frame.locator('.artboard-viewport').click({ position: { x: 10, y: 10 } })
+  await page.keyboard.press(`${MOD}+Alt+Digit1`)
   await expect(slider).toHaveAttribute('aria-valuenow', '100')
 
   // the keyboard shortcut still fits the page

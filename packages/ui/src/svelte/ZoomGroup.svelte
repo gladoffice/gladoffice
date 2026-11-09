@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- The status bar's zoom group, like PowerPoint's: zoom out, the slider with 100 % at its
-     centre tick, zoom in, the editable percentage, reset to 100 %, fit width and fit width &
+     centre tick, zoom in, the editable percentage, fit width and fit width &
      height (docs/spec/editors.md, Status bar zoom group; PDF status bar zoom group).
      Shared by the artboard editors and the PDF editor: the zoom, its limits, the labels, the
      tooltip attributes, the classes and the actions come in as props, so the component knows
@@ -9,8 +9,8 @@
   import { tick, type Snippet } from 'svelte'
   import { positionToZoom, zoomToPosition } from '../zoom-slider'
 
-  /** the shortcuts of the fits and 100 %, in ⌘ notation (`platformShortcuts` shows them) */
-  const ZOOM_KEYS = { reset: '⌥⌘1', fitWidth: '⌥⌘0', fitPage: '⌘0' } as const
+  /** the shortcuts of the fits, in ⌘ notation (`platformShortcuts` shows them) */
+  const ZOOM_KEYS = { fitWidth: '⌥⌘0', fitPage: '⌘0' } as const
 
   interface ZoomGroupLabels {
     /** the slider */
@@ -19,7 +19,6 @@
     zoomIn: string
     /** the percentage */
     zoomLevel: string
-    reset: string
     fitWidth: string
     fitPage: string
   }
@@ -73,7 +72,7 @@
     sliderClass?: string
     percentClass?: string
     fieldClass?: string
-    /** added to Reset to 100 % and Fit width, the controls a very narrow bar may hide */
+    /** added to Fit width, the control a very narrow bar may hide */
     optionalClass?: string
     /** controls before Zoom out (the artboard editors' Present) */
     before?: Snippet
@@ -105,13 +104,6 @@
     ['path', { d: 'm4.5 9.5-2.5 2.5 2.5 2.5' }],
     ['path', { d: 'M19 12h3' }],
     ['path', { d: 'm19.5 9.5 2.5 2.5-2.5 2.5' }],
-  ]
-  /** Reset zoom to 100 %: "100" in a circle, drawn like a lucide icon */
-  const ZOOM_100: IconNode = [
-    ['circle', { cx: '12', cy: '12', r: '10' }],
-    ['path', { d: 'M5.5 9.5 7.5 8v8', 'stroke-width': '1.5' }],
-    ['ellipse', { cx: '11.5', cy: '12', rx: '2', ry: '4', 'stroke-width': '1.5' }],
-    ['ellipse', { cx: '17', cy: '12', rx: '2', ry: '4', 'stroke-width': '1.5' }],
   ]
 
   const percent = $derived(Math.round(zoom * 100))
@@ -255,14 +247,6 @@
       onblur={applyPercent}
     />
   {/if}
-  <button
-    type="button"
-    aria-label={labels.reset}
-    {...tip(labels.reset, ZOOM_KEYS.reset)}
-    disabled={Math.abs(zoom - 1) < 1e-9}
-    class="{buttonClass} {optionalClass}"
-    onclick={() => onZoomTo(1)}>{@render icon(ZOOM_100)}</button
-  >
   <button
     type="button"
     aria-label={labels.fitWidth}

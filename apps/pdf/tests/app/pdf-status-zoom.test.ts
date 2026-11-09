@@ -46,14 +46,13 @@ const click = (el: HTMLElement) => {
   flushSync();
 };
 
-it('PDF status bar zoom group reads zoom out, slider, zoom in, percentage, reset to 100 %, fit width, fit width & height', async () => {
+it('PDF status bar zoom group reads zoom out, slider, zoom in, percentage, fit width, fit width & height', async () => {
   await open(2);
   expect(controls().map((el) => el.getAttribute('aria-label'))).toEqual([
     'Zoom out',
     'Zoom',
     'Zoom in',
     'Zoom level',
-    'Reset zoom to 100%',
     'Fit width',
     'Fit width & height',
   ]);
@@ -139,22 +138,11 @@ it('PDF fit buttons set the zoom mode and show pressed while it holds', async ()
   expect(page().getAttribute('aria-pressed')).toBe('false');
 });
 
-it('PDF Reset zoom to 100% is disabled at 100 %', async () => {
-  await open(2);
-  const reset = named('Reset zoom to 100%') as HTMLButtonElement;
-  expect(reset.disabled).toBe(false);
-  click(reset);
-  expect(zoom()).toBe(1);
-  expect(reset.disabled).toBe(true);
-  expect(percent().textContent?.trim()).toBe('100%');
-});
-
-it('PDF fit and 100 % tooltips show their shortcuts', async () => {
+it('PDF fit tooltips show their shortcuts', async () => {
   await open(2);
   // jsdom is no Mac: Ctrl and Alt
   expect(named('Fit width').getAttribute('data-tip-kbd')).toBe('Ctrl+Alt+0');
   expect(named('Fit width & height').getAttribute('data-tip-kbd')).toBe('Ctrl+0');
-  expect(named('Reset zoom to 100%').getAttribute('data-tip-kbd')).toBe('Ctrl+Alt+1');
   expect(named('Zoom in').hasAttribute('data-tip-kbd')).toBe(false);
 });
 

@@ -173,9 +173,10 @@ async function renderings(page: Page, testInfo: TestInfo, doc: ArtboardDocument)
   if (await close.isVisible()) await close.click()
   const sheet = frame.locator('.artboard-viewport [data-artboard-page]').first()
   await expect(sheet).toBeVisible()
-  // the status bar's 100 % button (disabled when the canvas is at 100 % already)
-  const reset = frame.locator('[aria-label="Reset zoom to 100%"]')
-  if (await reset.isEnabled()) await reset.click()
+  // 100 %: a click on the status bar slider's centre tick
+  const zoomSlider = frame.getByRole('slider', { name: 'Zoom' })
+  const box = (await zoomSlider.boundingBox())!
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
   await expect
     .poll(() => sheet.evaluate((el) => Math.round(el.getBoundingClientRect().width)))
     .toBe(width)

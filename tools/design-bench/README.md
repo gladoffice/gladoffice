@@ -127,9 +127,10 @@ random order, and without a pick the earlier version stays. The kept version sta
 run (`REVIEW_ARM` plus the draft's slot, default the arm plus `R`) holds `deck.html`, the
 `round-N/` files and `meta.json` (measures, the decisions and why, Review lines, tokens, wall
 time).
-`REVIEW_KEEP_ART=1` (rounds r34 and later, arm P2) adds one sentence to the critique and the
-round message: a line, drawing or shape crossing text is moved or scaled, never deleted, and an
-area a fix empties is used again. An arm with its own section 11 keeps it instead of getting the
+The critique and the round message carry one more sentence by default (rounds r34 and later,
+and the app's review since P2 was adopted on 2026-11-09): a line, drawing or shape crossing text
+is moved or scaled, never deleted, and an area a fix empties is used again. `REVIEW_KEEP_ART=0`
+leaves it out, to reproduce rounds before r34. An arm with its own section 11 keeps it instead of getting the
 app's `REVIEW_SHEET` appended.
 
 `blind.mjs` also takes decks rendered elsewhere as `NAME=DIR`, for example an older round's
