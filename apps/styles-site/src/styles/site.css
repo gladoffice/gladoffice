@@ -1682,11 +1682,120 @@ body > .site-footer {
   box-shadow: none;
   transform: none;
 }
-.frame iframe {
+/* the preview under the bar; in full screen a centred window whose right and bottom borders
+   and corner resize it (The preview bar, Full screen, Resizable; .sized from the page's script) */
+.frame-stage {
   flex: 1;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+}
+.frame-box {
+  position: relative;
   width: 100%;
+  height: 100%;
+}
+.frame iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
   border: 0;
   background: var(--g);
+}
+.frame.sized .frame-stage {
+  background: var(--p);
+}
+.frame.sized .frame-box {
+  outline: 1px solid var(--hair);
+  box-shadow: 0 12px 40px -12px var(--soft);
+}
+/* while a border is dragged the pointer stays with it, never with the page */
+.frame.dragging iframe {
+  pointer-events: none;
+}
+.frame-edge,
+.frame-size {
+  display: none;
+}
+.frame.sized .frame-edge {
+  display: block;
+  position: absolute;
+  touch-action: none;
+}
+/* the grip: a pill on the edge, the accent under the pointer, dragged or focused */
+.frame-edge::before {
+  content: '';
+  position: absolute;
+  border-radius: 4px;
+  background: var(--m);
+}
+.frame-edge:hover::before,
+.frame-edge.dragging::before,
+.frame-edge:focus-visible::before {
+  background: var(--a2);
+}
+.frame-edge:focus-visible {
+  outline: 2px solid var(--a2);
+  outline-offset: 2px;
+}
+/* physical right and bottom in every direction: the window is centred */
+.frame-edge-x {
+  left: 100%;
+  top: 0;
+  width: 16px;
+  height: 100%;
+  cursor: ew-resize;
+}
+.frame-edge-x::before {
+  left: 4px;
+  top: 0;
+  width: 6px;
+  height: 100%;
+}
+.frame-edge-y {
+  left: 0;
+  top: 100%;
+  width: 100%;
+  height: 16px;
+  cursor: ns-resize;
+}
+.frame-edge-y::before {
+  left: 0;
+  top: 4px;
+  width: 100%;
+  height: 6px;
+}
+.frame-corner {
+  left: 100%;
+  top: 100%;
+  width: 16px;
+  height: 16px;
+  cursor: nwse-resize;
+}
+.frame-corner::before {
+  left: 4px;
+  top: 4px;
+  width: 6px;
+  height: 6px;
+}
+/* the size, while a border is dragged, under the pointer or focused */
+.frame.sized.dragging .frame-size,
+.frame.sized .frame-box:has(.frame-edge:hover, .frame-edge:focus) .frame-size {
+  display: block;
+}
+.frame-size {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--t);
+  color: var(--g);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 6px 18px var(--soft);
+  pointer-events: none;
 }
 .top-preview figcaption {
   margin-top: 10px;

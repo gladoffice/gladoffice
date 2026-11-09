@@ -200,13 +200,41 @@ const words = name.split(/\s+/)
               {s.useShort}
             </a>
           </div>
-          <iframe
-            src={previewUrl(hero.id, shownLang)}
-            title={fill(s.livePreviewFrame, { name: heroName })}
-            loading="lazy"
-            sandbox="allow-scripts"
-            referrerpolicy="no-referrer"
-          />
+          <div class="frame-stage">
+            <div class="frame-box">
+              <iframe
+                src={previewUrl(hero.id, shownLang)}
+                title={fill(s.livePreviewFrame, { name: heroName })}
+                loading="lazy"
+                sandbox="allow-scripts"
+                referrerpolicy="no-referrer"
+              />
+              {/* in full screen, the window's borders (Full screen, Resizable): shown by the page's script */}
+              <div
+                class="frame-edge frame-edge-x"
+                role="slider"
+                tabindex="0"
+                aria-label={s.previewWidth}
+                aria-orientation="horizontal"
+                aria-valuemin="320"
+                title={s.previewResizeHint}
+                data-preview-width
+              />
+              <div
+                class="frame-edge frame-edge-y"
+                role="slider"
+                tabindex="0"
+                aria-label={s.previewHeight}
+                aria-orientation="vertical"
+                aria-valuemin="320"
+                title={s.previewResizeHint}
+                data-preview-height
+              />
+              {/* the corner is the pointer's: the two sliders cover the keyboard */}
+              <div class="frame-edge frame-corner" aria-hidden="true" title={s.previewResizeHint} data-preview-corner />
+              <span class="frame-size" dir="ltr" aria-hidden="true" />
+            </div>
+          </div>
         </div>
       </figure>
     )
