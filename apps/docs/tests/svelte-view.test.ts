@@ -204,9 +204,8 @@ it('Docs Svelte status bar preserves navigation, statistics and protected tracki
   ui.button('ribbonPrintLayout').click()
   await tick()
   expect(ui.props.readMode).toBe(false)
-  const zoom = ui.target.querySelector<HTMLButtonElement>('.zoom-value')!
-  zoom.click()
-  expect(ui.dialog).toHaveBeenCalledOnce()
+  // the percentage is edited in place (the Zoom dialog is on the View tab)
+  const zoom = ui.target.querySelector<HTMLButtonElement>('[data-zoom-percent]')!
   zoom.focus()
   for (const lang of LANGS) {
     ui.props.lang = lang
@@ -216,7 +215,7 @@ it('Docs Svelte status bar preserves navigation, statistics and protected tracki
   ui.props.hasDoc = false
   await tick()
   expect(ui.target.querySelector('.status-page')).toBeNull()
-  expect(zoom.disabled).toBe(true)
+  expect(ui.target.querySelector('[data-zoom-group]')).toBeNull()
   for (const status of ['Opened Report.docx', 'Saved', 'Warning: missing fonts']) {
     ui.props.status = status
     await tick()

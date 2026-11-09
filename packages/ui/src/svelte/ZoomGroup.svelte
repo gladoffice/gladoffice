@@ -4,7 +4,8 @@
      height (docs/spec/editors.md, Status bar zoom group; PDF status bar zoom group).
      Shared by the artboard editors and the PDF editor: the zoom, its limits, the labels, the
      tooltip attributes, the classes and the actions come in as props, so the component knows
-     neither app's stores, strings nor styling. -->
+     neither app's stores, strings nor styling. Docs and Sheets use it too; a group without
+     fit actions (Sheets) shows no fit buttons. -->
 <script lang="ts">
   import { tick, type Snippet } from 'svelte'
   import { positionToZoom, zoomToPosition } from '../zoom-slider'
@@ -19,8 +20,10 @@
     zoomIn: string
     /** the percentage */
     zoomLevel: string
-    fitWidth: string
-    fitPage: string
+    /** needed with onFitWidth */
+    fitWidth?: string
+    /** needed with onFitPage */
+    fitPage?: string
   }
 
   let {
@@ -57,8 +60,10 @@
     onZoomTo: (zoom: number) => void
     onZoomOut: () => void
     onZoomIn: () => void
-    onFitWidth: () => void
-    onFitPage: () => void
+    /** leave out for no Fit width button */
+    onFitWidth?: () => void
+    /** leave out for no Fit width & height button */
+    onFitPage?: () => void
     /** the fit in force, shown pressed; leave out when fits are one-off actions */
     fit?: 'width' | 'page' | null
     iconSize?: number
@@ -247,22 +252,26 @@
       onblur={applyPercent}
     />
   {/if}
-  <button
-    type="button"
-    aria-label={labels.fitWidth}
-    {...tip(labels.fitWidth, ZOOM_KEYS.fitWidth)}
-    aria-pressed={pressed(fit === 'width')}
-    class="{buttonClass} {optionalClass} {fit === 'width' ? pressedClass : ''}"
-    onclick={onFitWidth}>{@render icon(FIT_WIDTH)}</button
-  >
-  <button
-    type="button"
-    aria-label={labels.fitPage}
-    {...tip(labels.fitPage, ZOOM_KEYS.fitPage)}
-    aria-pressed={pressed(fit === 'page')}
-    class="{buttonClass} {fit === 'page' ? pressedClass : ''}"
-    onclick={onFitPage}>{@render icon(FIT_PAGE)}</button
-  >
+  {#if onFitWidth}
+    <button
+      type="button"
+      aria-label={labels.fitWidth}
+      {...tip(labels.fitWidth ?? '', ZOOM_KEYS.fitWidth)}
+      aria-pressed={pressed(fit === 'width')}
+      class="{buttonClass} {optionalClass} {fit === 'width' ? pressedClass : ''}"
+      onclick={onFitWidth}>{@render icon(FIT_WIDTH)}</button
+    >
+  {/if}
+  {#if onFitPage}
+    <button
+      type="button"
+      aria-label={labels.fitPage}
+      {...tip(labels.fitPage ?? '', ZOOM_KEYS.fitPage)}
+      aria-pressed={pressed(fit === 'page')}
+      class="{buttonClass} {fit === 'page' ? pressedClass : ''}"
+      onclick={onFitPage}>{@render icon(FIT_PAGE)}</button
+    >
+  {/if}
 </div>
 
 <style>

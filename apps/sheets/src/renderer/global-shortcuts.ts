@@ -146,6 +146,9 @@ const BINDINGS: readonly Binding[] = [
     action: command('autofn:SUM'),
   },
   { code: 'KeyP', chord: { mod: true }, gate: 'any', action: command('print') },
+  // 100 % as in every editor (docs/spec/editors.md, Docs and Sheets status bar); by key code,
+  // as Alt+digit types a character on some layouts. Ctrl+0 stays Excel's Hide Columns.
+  { code: 'Digit1', chord: { mod: true, alt: true }, gate: 'sheet', action: command('zoom-reset') },
   { code: 'F9', chord: {}, gate: 'idle', action: command('calculate-now') },
   { code: 'F9', chord: { shift: true }, gate: 'idle', action: command('calculate-sheet') },
   { code: 'PageDown', chord: {}, gate: 'grid', action: command('page-row:1') },

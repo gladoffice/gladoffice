@@ -59,6 +59,7 @@
     "@univerjs/themes": "^0.25.1",
     "@univerjs/ui": "^0.25.1",
     "jszip": "^3.10.1",
+    "lucide": "^1.48.0",
     "modern-screenshot": "^4.7.0",
     "pdf-lib": "^1.17.1",
     "react": "^19.2.4",

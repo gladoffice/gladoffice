@@ -632,7 +632,7 @@
         onViewMode={vm.setViewMode}
         onReadMode={setUiReadMode}
         onZoom={vm.setZoom}
-        onZoomDialog={() => vm.setShowZoomDialog(true)}
+        onZoomFit={vm.zoomFit}
         {lang}
       />
     </div>

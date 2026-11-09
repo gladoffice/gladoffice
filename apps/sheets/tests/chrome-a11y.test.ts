@@ -106,13 +106,122 @@ it('sheet tabs follow the language and footer remounts', async () => {
 })
 
 describe('status bar zoom', () => {
+  const slider = () => document.querySelector<HTMLElement>('.status-bar [role="slider"]')!
+  const percent = () => document.querySelector<HTMLButtonElement>('.status-bar [data-zoom-percent]')!
+
   it('the zoom slider is named and reads its value as a percentage in the app language', () => {
     mounted = mountChromePart(StatusBar, {}, { snapshot: { zoomPercent: 125 }, lang: 'fr' })
-    const slider = document.querySelector<HTMLInputElement>('.zoom-slider')!
-    expect(slider.getAttribute('aria-label')).toBe(mounted.chrome.t('appZoomLabel'))
-    const percent = new Intl.NumberFormat('fr-FR', { style: 'percent' }).format(1.25)
-    expect(slider.getAttribute('aria-valuetext')).toBe(percent)
-    expect(document.querySelector('.zoom-value')!.textContent).toBe(percent)
+    expect(slider().getAttribute('aria-label')).toBe(mounted.chrome.t('appZoomLabel'))
+    expect(slider().getAttribute('aria-valuenow')).toBe('125')
+    expect(slider().getAttribute('aria-valuemin')).toBe('10')
+    expect(slider().getAttribute('aria-valuemax')).toBe('400')
+    expect(percent().textContent?.trim()).toBe('125%')
+    expect(percent().getAttribute('aria-label')).toBe(mounted.chrome.t('appZoomLevel'))
+  })
+
+  it('Sheets status bar zoom group reads zoom out, slider, zoom in, percentage and no fits', async () => {
+    mounted = mountChromePart(StatusBar, {}, { snapshot: { zoomPercent: 100 } })
+    const group = document.querySelector<HTMLElement>('.status-bar [data-zoom-group]')!
+    const names = [...group.querySelectorAll<HTMLElement>('button, [role="slider"]')].map((el) =>
+      el.getAttribute('aria-label'),
+    )
+    expect(names).toEqual(['Zoom out', 'Zoom', 'Zoom in', 'Zoom level'])
+    for (const control of group.querySelectorAll<HTMLElement>('button, [role="slider"]'))
+      expect(control.getAttribute('data-tip')).toBeTruthy()
+    click(button('Zoom out'))
+    click(button('Zoom in'))
+    expect(mounted.commands).toEqual(['zoom-out', 'zoom-in'])
+    // the percentage is edited in place and clamped by the controller's zoom: command
+    click(percent())
+    await tick()
+    const field = document.querySelector<HTMLInputElement>('[data-zoom-percent-field]')!
+    field.value = '900'
+    field.dispatchEvent(new Event('input', { bubbles: true }))
+    field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
+    flushSync()
+    expect(mounted.commands.at(-1)).toBe('zoom:400')
+    // the slider's ends
+    slider().dispatchEvent(new KeyboardEvent('keydown', { key: 'Home', bubbles: true }))
+    expect(mounted.commands.at(-1)).toBe('zoom:10')
+  })
+
+  it('Sheets status bar view icons are lucide icons in 28 px buttons with the checked view', () => {
+    mounted = mountChromePart(StatusBar, {})
+    const views = [...document.querySelectorAll<HTMLButtonElement>('.view-switch button')]
+    expect(views.map((view) => view.getAttribute('aria-label'))).toEqual([
+      mounted.chrome.t('appNormalViewTip'),
+      mounted.chrome.t('appPageBreakPreviewTip'),
+    ])
+    for (const view of views) {
+      expect(view.classList.contains('status-icon-btn')).toBe(true)
+      const svg = view.querySelector('svg')!
+      expect(svg.getAttribute('width')).toBe('14')
+      expect(svg.getAttribute('stroke-width')).toBe('2')
+      expect(view.textContent?.trim()).toBe('')
+    }
+    expect(views[0]!.getAttribute('aria-checked')).toBe('true')
+    expect(views[1]!.getAttribute('aria-checked')).toBe('false')
+  })
+})
+
+describe('status bar checklist', () => {
+  const menu = () => document.querySelector('.status-stats-menu')
+  const contextMenu = (target: Element, init: MouseEventInit = { clientX: 40, clientY: 500 }) => {
+    target.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, ...init }))
+    flushSync()
+  }
+
+  it('the status bar checklist opens only from the status bar and closes on an outside click', async () => {
+    mounted = mountChromePart(Chrome, {}, { actions: { toggleStatusBarFunc: () => {} } })
+    // a cell: Univer's grid area is a section[data-range-selector] holding the canvas
+    const content = document.createElement('section')
+    content.setAttribute('data-range-selector', '')
+    const canvas = document.createElement('canvas')
+    content.append(document.createElement('div'), canvas)
+    document.querySelector('#univer-container')!.append(content)
+    contextMenu(canvas)
+    expect(menu()).toBeNull()
+    // the status bar opens it
+    const bar = document.querySelector('.status-bar')!
+    contextMenu(bar)
+    expect(menu()).not.toBeNull()
+    expect(menu()!.querySelectorAll('[role="menuitemcheckbox"]').length).toBe(6)
+    // a press outside closes it, even one the grid cancels
+    const press = new MouseEvent('pointerdown', { bubbles: true, cancelable: true })
+    canvas.addEventListener('pointerdown', (event) => event.preventDefault(), { once: true })
+    canvas.dispatchEvent(press)
+    flushSync()
+    expect(menu()).toBeNull()
+    // any other context menu closes it
+    contextMenu(bar)
+    contextMenu(canvas)
+    expect(menu()).toBeNull()
+    // the context-menu key on a focused status bar control opens it; Escape closes it and
+    // gives focus back
+    const zoomOut = button('Zoom out')
+    zoomOut.focus()
+    contextMenu(zoomOut, { clientX: 0, clientY: 0 })
+    expect(menu()).not.toBeNull()
+    await tick()
+    expect(menu()!.contains(document.activeElement)).toBe(true)
+    document.activeElement!.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+    )
+    flushSync()
+    expect(menu()).toBeNull()
+    expect(document.activeElement).toBe(zoomOut)
+  })
+
+  it('the checklist still toggles the aggregates', () => {
+    const toggled: string[] = []
+    mounted = mountChromePart(
+      Chrome,
+      {},
+      { actions: { toggleStatusBarFunc: (func: string) => void toggled.push(func) } as never },
+    )
+    contextMenu(document.querySelector('.status-bar')!)
+    click(menu()!.querySelector('[role="menuitemcheckbox"]')!)
+    expect(toggled).toEqual(['AVERAGE'])
   })
 })
 

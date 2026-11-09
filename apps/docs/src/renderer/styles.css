@@ -46,7 +46,6 @@
   --docs-statusbar-bg: #f3f4f6;
   --docs-statusbar-border: #e1e4e8;
   --docs-statusbar-hover: rgb(0 0 0 / 8%);
-  --docs-zoom-slider: #8a8886;
   --docs-ruler-bg: #f3f2f1;
   --docs-ruler-tick: #b9b9b9;
   --docs-ruler-border: #d6d6d6;
@@ -214,7 +213,6 @@
   --docs-statusbar-bg: #252525;
   --docs-statusbar-border: #3a3a3a;
   --docs-statusbar-hover: rgb(255 255 255 / 10%);
-  --docs-zoom-slider: #8a8a8a;
   --docs-ruler-bg: #2d2d2d;
   --docs-ruler-tick: #6a6a6a;
   --docs-ruler-border: #444;
@@ -285,7 +283,6 @@
     --docs-statusbar-bg: #252525;
     --docs-statusbar-border: #3a3a3a;
     --docs-statusbar-hover: rgb(255 255 255 / 10%);
-    --docs-zoom-slider: #8a8a8a;
     --docs-ruler-bg: #2d2d2d;
     --docs-ruler-tick: #6a6a6a;
     --docs-ruler-border: #444;
@@ -7594,7 +7591,7 @@ body.docs-crop-active
   justify-content: space-between;
   align-items: center;
   padding: 0 12px;
-  height: 24px;
+  height: 32px;
   font-size: 11.5px;
   /* neutral chrome, unified with slides/sheets — no app-brand tint */
   color: var(--text-dim);
@@ -7652,76 +7649,81 @@ body.docs-crop-active
   flex-shrink: 0;
 }
 
-.zoom-btn {
+/* The status bar's icon buttons and zoom group, drawn like the artboard editors' (lucide
+   14 px in 28 px buttons) and the same in Docs and Sheets (docs/spec/editors.md, Docs and
+   Sheets status bar icons and zoom group). */
+.status-icon-btn {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
   border: none;
+  border-radius: 8px;
   background: none;
-  color: inherit;
-  font-size: 14px;
+  color: var(--text-secondary);
   cursor: pointer;
-  width: 20px;
-  height: 20px;
-  border-radius: 3px;
-  line-height: 1;
+  transition: background-color 0.15s;
 }
 
-.zoom-btn:hover {
+.status-icon-btn:hover,
+.status-zoom-percent:hover {
   background: var(--docs-statusbar-hover);
 }
 
-.zoom-slider {
-  width: 110px;
-  accent-color: var(--docs-zoom-slider);
-  height: 3px;
+.status-icon-btn[aria-pressed='true'],
+.status-icon-btn[aria-checked='true'] {
+  background: var(--accent-soft);
+  color: var(--accent);
 }
 
-.zoom-value {
-  min-width: 38px;
-  text-align: right;
+.status-icon-btn:focus-visible,
+.status-zoom-percent:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.status-zoom {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.status-zoom-slider {
+  display: flex;
+}
+
+.status-zoom-percent,
+.status-zoom-field {
+  width: 48px;
+  height: 24px;
+  padding: 0;
   border: none;
+  border-radius: 6px;
   background: none;
-  color: inherit;
+  color: var(--text-primary);
   font: inherit;
-  padding: 0 2px;
-  border-radius: 3px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
   cursor: pointer;
 }
 
-.zoom-value:hover:not(:disabled) {
-  background: var(--docs-statusbar-hover);
+.status-zoom-field {
+  border: 1px solid var(--accent);
+  background: var(--surface);
+  cursor: text;
+  outline: none;
 }
 
-.zoom-value:disabled {
-  cursor: default;
-}
-
-/* Word's status bar view switcher, left of the zoom slider */
+/* Word's status bar view switcher, left of the zoom group */
 .status-views {
   display: flex;
   align-items: center;
   gap: 2px;
   margin-right: 6px;
-}
-
-.status-view-btn {
-  border: none;
-  background: none;
-  color: inherit;
-  width: 20px;
-  height: 20px;
-  border-radius: 3px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-}
-
-.status-view-btn:hover {
-  background: var(--docs-statusbar-hover);
-}
-
-.status-view-btn.on {
-  background: var(--active-bg);
-  color: var(--accent);
 }
 
 /* ================= modal ================= */
