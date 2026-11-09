@@ -209,8 +209,9 @@ describe('review before finishing', () => {
     )
     loop.run('build')
     await flush()
-    // no second round although the fixing turn changed the document
-    expect(review).toHaveBeenCalledTimes(1)
+    // no second round although the fixing turn changed the document: the hook is asked
+    // once more only to keep the better version, and what it returns is not sent
+    expect(review.mock.calls.map((call) => call[0])).toEqual([1, 2])
     expect(transport.requests).toHaveLength(4)
     const closing = transport.requests[3]!
     expect(closing.tools).toEqual([])
@@ -226,5 +227,31 @@ describe('review before finishing', () => {
         (m) => m.role === 'user' && m.text === REVIEW_CLOSING_NOTE,
       ),
     ).toBe(false)
+  })
+
+  it("after the last round's fixes the hook is asked once more before the run ends", async () => {
+    let settled = false
+    const review = vi.fn(async (round: number) => {
+      if (round === 2) {
+        // the run has not ended yet while the hook keeps the better version
+        settled = true
+        expect(onDone).not.toHaveBeenCalled()
+      }
+      return round === 1 ? { text: 'Last look.', final: true } : null
+    })
+    const { loop, onDone } = setup([edit, answer('A'), edit, answer('Closed.')], review)
+    loop.run('build')
+    await flush()
+    expect(settled).toBe(true)
+    expect(onDone).toHaveBeenCalledOnce()
+    // a closing turn without a change since the round is not settled again
+    const quiet = vi
+      .fn()
+      .mockResolvedValueOnce({ text: 'Look.', final: true })
+      .mockResolvedValue(null)
+    const second = setup([edit, answer('A'), answer('Nothing to fix.'), answer('Closed.')], quiet)
+    second.loop.run('build')
+    await flush()
+    expect(quiet).toHaveBeenCalledTimes(1)
   })
 })

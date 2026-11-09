@@ -27,7 +27,9 @@ describe('design review fact check', () => {
       ]),
     )
     // given prices and dates are not listed
-    expect(values.some((v) => v.includes('$6') || v.includes('$10') || v.includes('march'))).toBe(false)
+    expect(values.some((v) => v.includes('$6') || v.includes('$10') || v.includes('march'))).toBe(
+      false,
+    )
     expect(notInBrief[0]!.context.length).toBeGreaterThan(0)
   })
 
@@ -35,7 +37,12 @@ describe('design review fact check', () => {
     const { missing } = factCheck(['Harbor Notes', 'Solo $6 a month'], BRIEF)
     const values = missing.map((item) => `${item.type}:${item.value}`)
     expect(values).toEqual(
-      expect.arrayContaining(['price:$10', 'date:March 2027', 'url:harbornotes.app', 'item:map pins']),
+      expect.arrayContaining([
+        'price:$10',
+        'date:March 2027',
+        'url:harbornotes.app',
+        'item:map pins',
+      ]),
     )
     expect(values).not.toContain('price:$6')
   })
@@ -56,7 +63,10 @@ describe('design review fact check', () => {
     expect(
       reviewMeasures({
         errors: 2,
-        facts: { notInBrief: [{ page: 0, type: 'number', value: '5', context: '5' }], missing: [{ type: 'price', value: '$1' }] },
+        facts: {
+          notInBrief: [{ page: 0, type: 'number', value: '5', context: '5' }],
+          missing: [{ type: 'price', value: '$1' }],
+        },
       }),
     ).toEqual({ errors: 2, notInBrief: 1, missing: 1, badness: 5 })
   })

@@ -31,21 +31,96 @@ export interface ReviewMeasures {
   badness: number
 }
 
-const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december']
+const MONTHS = [
+  'january',
+  'february',
+  'march',
+  'april',
+  'may',
+  'june',
+  'july',
+  'august',
+  'september',
+  'october',
+  'november',
+  'december',
+]
 const MONTH =
   '\\b(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\\b\\.?'
-const monthIndex = (word: string) => MONTHS.findIndex((m) => m.startsWith(word.toLowerCase().replace(/\.$/, '').slice(0, 3)))
-const PLATFORMS = ['ios', 'android', 'web app', 'desktop', 'macos', 'mac', 'windows', 'linux', 'tablet', 'ipad', 'iphone', 'apple watch', 'chromebook']
-const OFFERS = ['free', 'unlimited', 'waitlist', 'wait list', 'discount', 'guarantee', 'cancel anytime', 'trial', 'annual', 'annually', 'billed', 'early access', 'lifetime', 'invite-only', 'refund', 'no credit card', 'founding', 'exclusive', 'storage', 'encrypted', 'encryption']
+const monthIndex = (word: string) =>
+  MONTHS.findIndex((m) => m.startsWith(word.toLowerCase().replace(/\.$/, '').slice(0, 3)))
+const PLATFORMS = [
+  'ios',
+  'android',
+  'web app',
+  'desktop',
+  'macos',
+  'mac',
+  'windows',
+  'linux',
+  'tablet',
+  'ipad',
+  'iphone',
+  'apple watch',
+  'chromebook',
+]
+const OFFERS = [
+  'free',
+  'unlimited',
+  'waitlist',
+  'wait list',
+  'discount',
+  'guarantee',
+  'cancel anytime',
+  'trial',
+  'annual',
+  'annually',
+  'billed',
+  'early access',
+  'lifetime',
+  'invite-only',
+  'refund',
+  'no credit card',
+  'founding',
+  'exclusive',
+  'storage',
+  'encrypted',
+  'encryption',
+]
 const UNIT =
   '(?:%|percent|gb|mb|tb|kb|h|hrs?|hours?|min|mins|minutes?|s|sec|seconds?|days?|weeks?|months?|years?|yrs?|users?|seats?|devices?|teams?|notes?|members?|projects?|people|x|×|km|m|ft|mi|miles?|°)'
 const DOMAIN = '\\b[a-z0-9-]+(?:\\.[a-z0-9-]+)*\\.(?:com|org|net|io|app|co|dev)\\b'
 
 const norm = (s: string) =>
-  s.toLowerCase().replace(/[’']/g, "'").replace(/[‐‑‒–—-]/g, '-').replace(/\s+/g, ' ')
+  s
+    .toLowerCase()
+    .replace(/[’']/g, "'")
+    .replace(/[‐‑‒–—-]/g, '-')
+    .replace(/\s+/g, ' ')
 const wordsOf = (s: string) => new Set(norm(s).match(/\p{L}[\p{L}'-]*/gu) ?? [])
 const stem = (w: string) => w.replace(/ies$/, 'y').replace(/(es|s)$/, '')
-const STOP = new Set(['with', 'the', 'and', 'for', 'from', 'across', 'into', 'your', 'their', 'that', 'this', 'per', 'its', 'are', 'not', 'any', 'all', 'one', 'out', 'over'])
+const STOP = new Set([
+  'with',
+  'the',
+  'and',
+  'for',
+  'from',
+  'across',
+  'into',
+  'your',
+  'their',
+  'that',
+  'this',
+  'per',
+  'its',
+  'are',
+  'not',
+  'any',
+  'all',
+  'one',
+  'out',
+  'over',
+])
 
 interface Found {
   value: number
@@ -57,11 +132,20 @@ interface Found {
 /** The numbers of a text with their units and currencies. */
 function numbers(text: string): Found[] {
   const out: Found[] = []
-  const re = new RegExp(`([$€£¥])?[ \\u00a0]?(\\d[\\d,]*(?:\\.\\d+)?)(?:[ \\u00a0]?(${UNIT})(?![a-z]))?(?![\\w.]*\\.[a-z])`, 'gi')
+  const re = new RegExp(
+    `([$€£¥])?[ \\u00a0]?(\\d[\\d,]*(?:\\.\\d+)?)(?:[ \\u00a0]?(${UNIT})(?![a-z]))?(?![\\w.]*\\.[a-z])`,
+    'gi',
+  )
   for (const m of text.matchAll(re)) {
     // digits inside a word (harbor2go) are no fact
     if (/[a-z]/i.test(text[m.index - 1] ?? '') && !m[1]) continue
-    out.push({ value: +m[2]!.replace(/,/g, ''), raw: m[0].trim(), unit: (m[3] ?? '').toLowerCase(), money: !!m[1], index: m.index })
+    out.push({
+      value: +m[2]!.replace(/,/g, ''),
+      raw: m[0].trim(),
+      unit: (m[3] ?? '').toLowerCase(),
+      money: !!m[1],
+      index: m.index,
+    })
   }
   return out
 }
@@ -76,7 +160,8 @@ function givenFacts(given: string) {
   for (const m of given.matchAll(new RegExp(DOMAIN, 'gi'))) facts.push({ type: 'url', value: m[0] })
   for (const m of given.matchAll(/["“]([^"”]{2,40})["”]|(?:^|\s)'([^']{2,40})'/g))
     facts.push({ type: 'name', value: (m[1] ?? m[2])! })
-  for (const m of given.matchAll(/\b([A-Z][a-z]+):?\s+[$€£¥]\d/g)) facts.push({ type: 'tier', value: m[1]! })
+  for (const m of given.matchAll(/\b([A-Z][a-z]+):?\s+[$€£¥]\d/g))
+    facts.push({ type: 'tier', value: m[1]! })
   for (const m of given.matchAll(/\(([^()]+)\)/g))
     for (const item of m[1]!.split(',')) {
       const value = item.trim()
@@ -94,20 +179,27 @@ export function factCheck(pages: readonly string[], given: string): FactCheck {
   const brief = norm(given)
   const briefNumbers = new Set(numbers(given).map((n) => n.value))
   for (const m of given.matchAll(/\b(\d{4})\b/g)) briefNumbers.add(+m[1]!)
-  const briefMonths = new Set([...given.matchAll(new RegExp(MONTH, 'gi'))].map((m) => monthIndex(m[1]!)))
+  const briefMonths = new Set(
+    [...given.matchAll(new RegExp(MONTH, 'gi'))].map((m) => monthIndex(m[1]!)),
+  )
   const notInBrief: FactItem[] = []
   const seen = new Set<string>()
   const add = (page: number, type: string, value: string, text: string, index: number) => {
     const key = `${type}|${value.toLowerCase()}`
     if (seen.has(key)) return
     seen.add(key)
-    const context = text.slice(Math.max(0, index - 30), index + value.length + 30).replace(/\s+/g, ' ').trim()
+    const context = text
+      .slice(Math.max(0, index - 30), index + value.length + 30)
+      .replace(/\s+/g, ' ')
+      .trim()
     notInBrief.push({ page, type, value, context })
   }
   pages.forEach((raw, page) => {
     // page counters ("02 / 06") and list numbers ("01") are enumerations, not facts
     let text = raw.replace(/\b\d{1,2}\s*\/\s*\d{1,2}\b/g, ' ').replace(/(^|\n)\s*0\d\b/g, '$1')
-    for (const m of text.matchAll(/\d{1,3}(?:\.\d+)? ?° ?(?:\d{1,2}(?:\.\d+)? ?['′’] ?)?(?:\d{1,2}(?:\.\d+)? ?["″] ?)?[NSEW]\b/g)) {
+    for (const m of text.matchAll(
+      /\d{1,3}(?:\.\d+)? ?° ?(?:\d{1,2}(?:\.\d+)? ?['′’] ?)?(?:\d{1,2}(?:\.\d+)? ?["″] ?)?[NSEW]\b/g,
+    )) {
       add(page, 'coordinates', m[0].trim(), text, m.index)
       text = text.replace(m[0], ' '.repeat(m[0].length))
     }
@@ -117,7 +209,8 @@ export function factCheck(pages: readonly string[], given: string): FactCheck {
       const year = n.value >= 1900 && n.value <= 2100 && !n.unit && !n.money
       add(page, n.money ? 'price' : year ? 'year' : 'number', n.raw, text, n.index)
     }
-    for (const m of text.matchAll(/\b\d{1,2}:\d{2}\b/g)) if (!brief.includes(m[0])) add(page, 'time', m[0], text, m.index)
+    for (const m of text.matchAll(/\b\d{1,2}:\d{2}\b/g))
+      if (!brief.includes(m[0])) add(page, 'time', m[0], text, m.index)
     for (const m of text.matchAll(new RegExp(MONTH, 'gi'))) {
       // the verb "may"
       if (m[1]!.toLowerCase() === 'may' && !/\d/.test(text.slice(m.index, m.index + 12))) continue
@@ -159,7 +252,9 @@ export function factCheck(pages: readonly string[], given: string): FactCheck {
         !ws.length ||
         all.some((t) => {
           const tw = [...wordsOf(t)].map(stem)
-          return ws.filter((w) => tw.some((x) => x.startsWith(w))).length >= Math.ceil(ws.length * 0.75)
+          return (
+            ws.filter((w) => tw.some((x) => x.startsWith(w))).length >= Math.ceil(ws.length * 0.75)
+          )
         })
     } else shown = joined.includes(norm(fact.value))
     if (!shown && !missing.some((m) => m.type === fact.type && m.value === fact.value))
@@ -172,5 +267,10 @@ export function factCheck(pages: readonly string[], given: string): FactCheck {
 export function reviewMeasures(input: { errors: number; facts: FactCheck }): ReviewMeasures {
   const notInBrief = input.facts.notInBrief.length
   const missing = input.facts.missing.length
-  return { errors: input.errors, notInBrief, missing, badness: input.errors + notInBrief + 2 * missing }
+  return {
+    errors: input.errors,
+    notInBrief,
+    missing,
+    badness: input.errors + notInBrief + 2 * missing,
+  }
 }

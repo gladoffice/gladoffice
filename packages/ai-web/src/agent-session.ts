@@ -32,7 +32,7 @@ import {
   providerFailureProblem,
 } from './agent-transport'
 import type { ProviderProblem } from './provider-problems'
-import type { ProviderErrorKind } from './client'
+import { complete, type ProviderErrorKind } from './client'
 import { agentStyleLine, createDocumentReview, type AgentStyleChoice } from './agent-review'
 import { withRunBudget } from './run-budget'
 import {
@@ -40,6 +40,7 @@ import {
   getConfiguration,
   modelReadsPictures,
   onAgentAccessChange,
+  visionSibling,
   type AgentAccess,
   type AgentAccessChangeReason,
 } from './settings'
@@ -734,32 +735,58 @@ export function createAgentSession(options: AgentSessionOptions): AgentSession {
                 })()
                 // Review before finishing: only where the editor can check and draw its result
                 const ownTools = new Set(context.manifest.tools.map((tool) => tool.name))
-                const review =
+                const reviews =
                   frozen.review && ownTools.has('design_check') && ownTools.has('render')
-                    ? createDocumentReview({
-                        execute: (call, signal) => runSkill.executeTool(call, signal),
-                        pictures: await getConfiguration().then(
-                          (configuration) =>
-                            !configuration || modelReadsPictures(configuration) !== false,
-                          () => true,
-                        ),
-                        overBudget: (): boolean => {
-                          const messages: AgentMessage[] = [...loop.messages]
-                          return withRunBudget(messages) !== messages
-                        },
-                        onStep: (call, execution) => {
-                          if (!current(run)) return
-                          state.tools = execution
-                            ? state.tools.map((row) =>
-                                row.call.id === call.id
-                                  ? { call: clone(call), execution: clone(execution) }
-                                  : row,
-                              )
-                            : [...state.tools, { call: clone(call) }]
-                          notify()
-                        },
-                      })
-                    : undefined
+                const configuration = reviews ? await getConfiguration().catch(() => null) : null
+                const pictures = !configuration || modelReadsPictures(configuration) !== false
+                // the model that looks for the review: the configured one, or its vision sibling
+                const eyes =
+                  configuration && (pictures ? configuration : visionSibling(configuration))
+                const review = reviews
+                  ? createDocumentReview({
+                      execute: (call, signal) => runSkill.executeTool(call, signal),
+                      pictures,
+                      // the user's words in this conversation (docs/spec/ai.md, Design review)
+                      brief: () =>
+                        transcript
+                          .filter((entry) => entry.role === 'user')
+                          .map((entry) => entry.text)
+                          .join('\n'),
+                      ...(eyes
+                        ? {
+                            look: (text: string, images: AgentImage[], signal?: AbortSignal) =>
+                              complete(
+                                eyes,
+                                {
+                                  system: runSkill.systemPrompt,
+                                  messages: [{ role: 'user', text, images }],
+                                  maxTokens: 4096,
+                                  thinking: false,
+                                },
+                                {
+                                  ...(options.fetch ? { fetch: options.fetch } : {}),
+                                  ...(signal ? { signal } : {}),
+                                },
+                              ).then((completion) => completion.text),
+                          }
+                        : {}),
+                      overBudget: (): boolean => {
+                        const messages: AgentMessage[] = [...loop.messages]
+                        return withRunBudget(messages) !== messages
+                      },
+                      onStep: (call, execution) => {
+                        if (!current(run)) return
+                        state.tools = execution
+                          ? state.tools.map((row) =>
+                              row.call.id === call.id
+                                ? { call: clone(call), execution: clone(execution) }
+                                : row,
+                            )
+                          : [...state.tools, { call: clone(call) }]
+                        notify()
+                      },
+                    })
+                  : undefined
                 const loop: AgentLoop = new AgentLoop({
                   compaction: { maxMessages: COMPACT_MESSAGES },
                   maxHistory: MAX_HISTORY_MESSAGES,

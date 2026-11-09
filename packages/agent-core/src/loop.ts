@@ -85,7 +85,8 @@ export interface AgentLoopOptions<TSnapshot = unknown> {
    * when the model gives its final answer after the run changed the document (since the
    * run began or the previous round). A returned turn is sent as a user message marked
    * REVIEW_PREFIX and the run goes on; null ends the run. `round` counts from 1; the
-   * caller bounds the rounds.
+   * caller bounds the rounds. A run that ends otherwise after a round changed the document
+   * asks once more and ignores the result, so the caller can keep the better version.
    */
   review?(
     round: number,
@@ -1137,6 +1138,27 @@ export class AgentLoop<TSnapshot = unknown> {
       // ends. Left in history it would tell every later run "no more tools may
       // be called" — a stale directive models obey (or worse, echo verbatim
       // over and over; see public issue about BYOK models repeating it).
+      // A run ending after a review round changed the document (the last round's closing
+      // turn, the turn limit) asks the hook once more, only so the caller can keep the better
+      // version; what it returns is not sent (docs/spec/ai.md, Review before finishing).
+      if (
+        this.options.review &&
+        this.reviewRounds > 0 &&
+        this.changedSinceReview &&
+        !this.cancelled
+      ) {
+        this.changedSinceReview = false
+        const generation = this.generation
+        try {
+          await awaitToolOrAbort(
+            this.options.review(++this.reviewRounds, this.abortController?.signal),
+            this.abortController?.signal,
+          )
+        } catch {
+          // a failed review never fails the run
+        }
+        if (generation !== this.generation) return
+      }
       if (this.finalizing || this.closing) {
         for (let i = this.history.length - 1; i >= 0; i--) {
           const m = this.history[i]!
