@@ -102,9 +102,9 @@ function isClean(output: string): boolean {
 
 const critique = (brief: string) =>
   [
-    'You are the eyes of a designer who cannot see pictures. The pictures show their design as drawn: first one contact sheet of every page, numbered from 1, then pages with findings boxed and numbered.',
+    'You are the eyes of a designer who cannot see pictures. The pictures show their design as drawn: first one contact sheet of every page, numbered from 1, for fill and variety; then close views of pages with findings or with lines near text, findings boxed and numbered.',
     `The user's words: ${brief.slice(0, MAX_BRIEF) || '(none)'}`,
-    'Review what you see as section 11 of the design guide says: the design checklist and the facts on the pages. Name concrete, visible problems only, page by page, quoting the text you mean, each with one fix. Do not praise and do not invent a problem you cannot see. At most 12 short lines; "none" if nothing.',
+    'Review what you see as section 11 of the design guide says. First list the defects, page by page: text crossed or touched by a line, rule, dot or shape or by other text, text clipped or off the page, leftovers and notes to the maker, placeholders, unreadable text, facts not in the user\'s words or missing. Quote the text you mean and give each one small fix. Only for a page without defects, suggest at most one small design move. Never rebuild a page\'s layout or add new objects. Do not praise and do not invent a problem you cannot see. At most 12 short lines; "none" if nothing.',
   ].join('\n\n')
 
 const comparison = (brief: string) =>
@@ -160,15 +160,12 @@ export function createDocumentReview(options: DocumentReviewOptions) {
       const after = measuresOf(check?.output)
       if (!after || !before.measures) return ''
       const sheet = sheetOf(check)
-      const prefer = look && before.sheet && sheet ? await compare(before.sheet, sheet) : undefined
-      // the measures veto a version with more errors or more missing facts than the other
-      const worse = (x: Measures, y: Measures) => x.errors > y.errors || x.missing > y.missing
-      const keep =
-        prefer === 'after'
-          ? !worse(after, before.measures)
-          : prefer === 'before'
-            ? worse(before.measures, after)
-            : after.badness < before.measures.badness
+      // the lower total badness wins; only a tie goes to the blind comparison, and without
+      // its answer the earlier version stays (keepFixes in packages/artboard/src/agent/design-review.ts)
+      const tie = after.badness === before.measures.badness
+      const prefer =
+        tie && look && before.sheet && sheet ? await compare(before.sheet, sheet) : undefined
+      const keep = tie ? prefer === 'after' : after.badness < before.measures.badness
       const why = `badness ${before.measures.badness} before, ${after.badness} after${prefer ? `; the vision model preferred the version ${prefer} them` : ''}`
       if (keep) return `Round ${before.round}'s fixes were kept (${why}).`
       const restored = parsed((await run('design_check', { restore: true }))?.output)?.restored
@@ -189,9 +186,15 @@ export function createDocumentReview(options: DocumentReviewOptions) {
     const check = await run('design_check', {
       brief,
       snapshot: true,
-      ...(drawn ? { sheet: true, overlay: true } : {}),
+      ...(drawn ? { sheet: true, views: true } : {}),
     })
-    let images: AgentImage[] = drawn ? boundToolImages(check?.images).images : []
+    // every picture for the vision sibling; at most the tool picture limit for the model itself
+    const pictures: AgentImage[] = drawn
+      ? (Array.isArray(check?.images) ? check.images : []).flatMap(
+          (image) => boundToolImages([image]).images,
+        )
+      : []
+    let images: AgentImage[] = options.pictures ? boundToolImages(pictures).images : pictures
     if (options.pictures && !images.length)
       images = boundToolImages((await run('render', { pages: [0] }))?.images).images
     const sheet = sheetOf(check)
@@ -232,7 +235,7 @@ export function createDocumentReview(options: DocumentReviewOptions) {
       ...(shown.length
         ? [
             sheet
-              ? 'The pictures show the result as drawn: first one contact sheet of every page, numbered from 1, then the pages with issues, boxed and numbered.'
+              ? 'The pictures show the result as drawn: first one contact sheet of every page, numbered from 1, then close views of the pages with issues or with lines near text, issues boxed and numbered.'
               : 'The pictures show the result as drawn: the pages with issues, boxed and numbered, or else the first page.',
           ]
         : []),
@@ -241,7 +244,7 @@ export function createDocumentReview(options: DocumentReviewOptions) {
             `A second reviewer that can see looked at the pages for you; it can be wrong, so check each point against the findings and your document:\n${seen}`,
           ]
         : []),
-      'Review the result as section 11 of the design guide says (the review sheet). Start your answer with the one Review line, then fix in one batch of tool calls only what the review names; do not restyle what works. When nothing needs fixing, write the Review line and say the work is done, without calling tools.',
+      'Review the result as section 11 of the design guide says (the review sheet): defects first, then at most one small move on a page without defects. Start your answer with the one Review line, then fix in one batch of tool calls only what the review names; do not restyle what works, never rebuild a page\'s layout or add new objects. When nothing needs fixing, write the Review line and say the work is done, without calling tools.',
     ].join('\n\n')
     return { text, ...(shown.length ? { images: shown } : {}), ...(final ? { final } : {}) }
   }

@@ -110,16 +110,19 @@ SHEET_TILE=960 SHEET_PAD=0 TMPDIR=~/.cache/gladoffice-e2e-tmp node tools/design-
 ```
 
 Per draft and round (at most 2): `check.mjs` renders the deck and measures it (text off the
-slide, clipped or out of its box, text over text, lines and shapes through text, leftovers,
-contrast, small text, web buttons, the cover's name, an empty lower half, missing fonts);
+slide, clipped or out of its box, text over text, lines, rules, SVG strokes (sampled along
+their length, dashes and gaps alike), dots and shapes crossing or touching text over or behind
+it, leftovers and notes to the maker (`LEFTOVER_TEXT`), contrast, small text, web buttons, the
+cover's name, an empty lower half, missing fonts);
 `factCheck` and `reviewMeasures` from `packages/artboard/src/agent/design-review.ts` give the
-facts and `badness`. `deepseek-flash` sees a numbered contact sheet and up to three slides
-with the findings boxed and writes the app's critique; `deepseek-v4-pro` continues the
+facts and `badness`. `deepseek-flash` sees a numbered contact sheet and close views (1280 wide, at
+most 8) of the slides with findings and of those with lines near text, findings boxed, and
+writes the app's critique (defects first, then at most one small move a slide); `deepseek-v4-pro` continues the
 draft's conversation with the app's round message (the arm's text in the system message, plus
 `REVIEW_SHEET` when the arm lacks it) and answers with the Review line and the whole fixed
-deck. The fixed deck is measured again and `deepseek-flash` picks the better of the two
-contact sheets, shown blind in random order; more errors or more missing facts veto its pick,
-and without a pick `badness` must drop. The kept version starts the next round. The output
+deck. The fixed deck is measured again and the lower `badness` wins (`keepFixes`); only on
+equal badness `deepseek-flash` picks the better of the two contact sheets, shown blind in
+random order, and without a pick the earlier version stays. The kept version starts the next round. The output
 run (`REVIEW_ARM` plus the draft's slot, default the arm plus `R`) holds `deck.html`, the
 `round-N/` files and `meta.json` (measures, the decisions and why, Review lines, tokens, wall
 time).

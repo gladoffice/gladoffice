@@ -710,11 +710,15 @@ layouter: in the app Pretext with the faces loaded (as `measure_text` and
   adds `facts` and `measures` to the result; `sheet: true` draws one contact sheet of every
   page (each page drawn as `render` draws it, without rulers, numbered from 1 in a corner, in a
   grid whose long side is 1568 px), returned as the first picture, before the overlays (4
-  pictures in all; `sheet` in the result says so); `snapshot: true` keeps the document as it
+  pictures in all; `sheet` in the result says so); `views: true` (instead of `overlay`) draws close views for the review's vision step:
+  every page with a finding, then every page with a line, rule, outline, chart or diagram
+  within a fifth of the page's short side of a text, at most 8, each 1280 px on its long side
+  with its issues boxed and numbered (`views` in the result lists them); `snapshot: true` keeps the document as it
   is now for the run; `restore: true` puts that snapshot back as one step of the run (an
   edit: refused in Slide Master view; `restored: false` when there is none). Acceptance
   (`packages/artboard/src/agent/render.test.ts`): `design_check with a brief lists the facts
-  and draws a contact sheet first`, `design_check restores the run's snapshot as one undoable
+  and draws a contact sheet first`, `design_check views draw pages with findings or lines near
+  text`, `design_check restores the run's snapshot as one undoable
   step`.
 - **Result.** `issues`: `{n, check, severity, page, ids, box: [x, y, w, h], message,
 fix}`, `n` numbered from 1 in severity order (error, warn, info), page px; at most
@@ -744,11 +748,26 @@ fix}`, `n` numbered from 1 in severity order (error, warn, info), page px; at mo
     is not counted, as cut-outs overlap a title's edge by design). The fix names what
     `reorderElement` can order: the text's and the cover's ancestors that share a parent,
     or, when both are in one auto layout's flow, a move instead. Text over a shape, a card or a ground is by design and
-    never reported. A visible shape not marked as a template's decoration (no `deco`)
-    whose edge crosses a text, holding 8 % or more of its glyphs but not all of
-    them (a wave band through a title, a ring half over a heading), is a warn, over or
-    behind the text; a panel holding the whole text and a highlight inside it are not
-    (real-model designs 09-11, 2026-11-05).
+    never reported.
+  - `crossing`: a line, rule, connector, outline, dot or decorative shape whose drawn area
+    crosses or touches a text's glyphs, over or behind the text (error, a warn with the CLI's
+    estimated text; owner decision,
+    2026-11-09: the commonest defect of blind round 23 was a timeline's dashed line or end
+    circle through "GENERAL AVAILABILITY", and the check did not see it). The geometry is
+    what is drawn: a line's segment (turned by its rotation; a connector between its box's
+    corners, an elbow as its three legs) widened by half its stroke, a shape with a visible
+    outline and no fill by its outline (a rectangle's four sides, an ellipse's curve), a
+    filled shape by its box (an ellipse by its curve, another outline by the middle 70 % of
+    its box). Not reported: a shape that holds the whole text (its background, box or scrim),
+    a highlight inside the text, a rule under the text as wide as it (an underline), a
+    page-sized ground (half the page or more, or `deco` `ground` or `texture`), chrome, a text
+    under 50 % opacity or turned, and what `overlap` already reports as hiding the text. The
+    message quotes the crossed text (a wave band through a title, a ring half over a heading
+    and a dashed route through a label, real-model designs 09-11 and round 23).
+  - `leftover`: visible text that is a note to the maker, not content: "insert photo",
+    "add image", "placeholder", "picture frame", "image here", "Generate:", lorem ipsum, TODO,
+    TBD, `{{…}}` (error; `LEFTOVER_TEXT`, ai.md, Design review). A frame's label names
+    what belongs there ("Harbor Notes on a phone in the field") and passes.
   - `text-on-picture`: text over a picture with no scrim between: warn when the
     picture is busy behind it (luminance spread) or parts of it fail the contrast
     ratio (measured as for `contrast`); info "not measured" where no pixels are
@@ -833,7 +852,9 @@ fixture per check):
 - `overlap counts a right-aligned list's markers as its glyphs`
 - `overflow flags a paragraph wrapped a letter or two a line`
 - `letter-spacing flags tracking over half an em`
-- `overlap flags a decoration whose edge crosses a text and passes a panel, a highlight and a far shape`
+- `crossing flags a decoration whose edge crosses a text and passes a panel, a highlight and a far shape`
+- `crossing flags a dashed line, a ring and a dot on a label and passes an underline, a frame around the text and a full-page ground`
+- `leftover flags a note to the maker and passes a frame label that names its content`
 - `overlap flags a card drawn over part of a text and passes a card clear of it`
 - `text-on-picture flags busy pixels without a scrim and passes a scrimmed picture`
 - `contrast flags grey on grey and passes AA-large headings against the real ground`

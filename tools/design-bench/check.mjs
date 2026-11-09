@@ -3,13 +3,21 @@
 // measure every <section class="slide">. measureDeck(browser, file, { productName }) returns
 //   texts     each slide's visible text (for factCheck),
 //   findings  [{page, severity, kind, message, box?}], page 0-based, box [x, y, w, h] in slide px,
-//   slides    one 1920×1080 PNG per slide.
+//   slides    one 1920×1080 PNG per slide,
+//   lined     the 0-based slides with a line, rule, SVG stroke or chart near text.
 // The checks mirror the app's critic where HTML allows: text past the slide, cut off by its box
-// or running out of it, text over text, a line or shape through text, leftovers, contrast, small
+// or running out of it, text over text, a line, rule, SVG stroke (sampled along its length, so a
+// dashed path counts), dot or shape crossing or touching text whether drawn over or behind it
+// (docs/spec/agent-editors.md, Design critic, crossing), leftovers and notes to the maker
+// (LEFTOVER_TEXT from packages/artboard/src/agent/design-review.ts), contrast, small
 // text and missing fonts are errors as in the critic (contrast under 2:1, text under 18 px);
 // lower contrast, small text, web buttons on a slide, a cover whose largest text is not the
 // product's name and an empty lower half are warnings.
+import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
+import { ROOT } from './arms.mjs'
+
+const { LEFTOVER_TEXT } = await import(join(ROOT, 'packages/artboard/src/agent/design-review.ts'))
 
 export const W = +(process.env.W || 1920),
   H = +(process.env.H || 1080)
@@ -17,7 +25,7 @@ export const W = +(process.env.W || 1920),
 /* global document, getComputedStyle, NodeFilter, SVGElement, SVGGeometryElement, scrollX, scrollY, window */
 
 // Runs inside the page, once per slide, with the slide scrolled to the viewport's top left.
-function inspectSlide({ index, W, H, productName }) {
+function inspectSlide({ index, W, H, productName, leftover }) {
   const slide = document.querySelectorAll('section.slide')[index]
   const out = []
   const sr = slide.getBoundingClientRect()
@@ -261,7 +269,11 @@ function inspectSlide({ index, W, H, productName }) {
       const box = R(b.left, b.top, b.right, b.bottom)
       if (box.width >= 1 && box.height >= 1) {
         if (el instanceof SVGGeometryElement) {
-          const fill = s.fill !== 'none' && (parseColor(s.fill)?.a ?? 1) * +s.fillOpacity > 0.15
+          // a <line> has no inside to fill, whatever its computed fill
+          const fill =
+            tag !== 'line' &&
+            s.fill !== 'none' &&
+            (parseColor(s.fill)?.a ?? 1) * +s.fillOpacity > 0.15
           const stroke =
             s.stroke !== 'none' &&
             (parseColor(s.stroke)?.a ?? 1) * +s.strokeOpacity > 0.15 &&
@@ -359,27 +371,65 @@ function inspectSlide({ index, W, H, productName }) {
   }
   const stackAt = (x, y) =>
     x >= 0 && y >= 0 && x < W && y < H ? document.elementsFromPoint(x, y) : []
-  const svgHits = (d, x) => {
+  // the first point of a filled SVG shape inside a rect, sampled every 3 px
+  const svgFillHit = (d, x) => {
     const g = d.el,
       m = g.getScreenCTM()?.inverse()
-    if (!m) return false
+    if (!m) return null
     const svg = g.ownerSVGElement
     for (let yy = x.top + 0.5; yy < x.bottom; yy += 3)
       for (let xx = x.left + 0.5; xx < x.right; xx += 3) {
         const p = svg.createSVGPoint()
         p.x = xx
         p.y = yy
-        const q = p.matrixTransform(m)
-        if ((d.svg.stroke && g.isPointInStroke(q)) || (d.svg.fill && g.isPointInFill(q)))
-          return true
+        if (g.isPointInFill(p.matrixTransform(m))) return [xx, yy]
       }
-    return false
+    return null
+  }
+  // an SVG shape's stroke on the screen: points every ~3 px along its whole length (dashes and
+  // gaps alike, as a reader sees a dashed line run through) and its half width
+  const strokeCache = new Map()
+  const strokeOf = (g) => {
+    if (strokeCache.has(g)) return strokeCache.get(g)
+    let v = { pts: [], half: 1 }
+    try {
+      const m = g.getScreenCTM()
+      const len = g.getTotalLength()
+      const scale = m ? Math.hypot(m.a, m.b) : 1
+      const n = Math.min(4000, Math.max(2, Math.ceil((len * scale) / 3)))
+      const pts = []
+      for (let k = 0; k <= n; k++) {
+        const p = g.getPointAtLength((len * k) / n)
+        const q = m ? p.matrixTransform(m) : p
+        pts.push([q.x, q.y])
+      }
+      v = { pts, half: Math.max(1, (parseFloat(cs(g).strokeWidth) * scale) / 2) }
+    } catch {
+      // not measurable: no stroke points
+    }
+    strokeCache.set(g, v)
+    return v
   }
   const opaqueBg = (a) => (parseColor(cs(a).backgroundColor)?.a ?? 0) > 0.9
+  /**
+   * Is the drawing visible at a point: undefined when the point does not hit it (a dash's gap),
+   * false when an opaque box painted above it (a label's own ground) hides it there.
+   */
+  const shownAt = (target, [x, y]) => {
+    const stack = stackAt(x, y)
+    const i = stack.indexOf(target)
+    if (i < 0) return undefined
+    return !stack
+      .slice(0, i)
+      .some(
+        (e) =>
+          !e.contains(target) &&
+          (opaqueBg(e) || /^(img|video|canvas)$/.test(e.tagName.toLowerCase())),
+      )
+  }
   const seen = new Set()
   for (const t of solid) {
-    const ancestors = []
-    for (let e = t.el; e && e !== slide; e = e.parentElement) ancestors.push(e)
+    const block = union(t.rects)
     for (const d of drawn) {
       if (d.el === slide) continue
       const host = d.el
@@ -390,63 +440,69 @@ function inspectSlide({ index, W, H, productName }) {
         !(d.pseudo && d.line && host !== t.block && t.block && host.contains(t.block))
       )
         continue
+      const picture = /^(img|canvas|video)$/.test(host.tagName.toLowerCase())
+      // a page-sized ground, and a shape that holds the whole text (its card, box or scrim)
+      if (!d.line && (d.rect.width * d.rect.height >= 0.5 * W * H || contains(d.rect, block, 1)))
+        continue
+      // where it meets the text: points of its stroke, or the corner of the overlap
+      let hit = null
       for (const r of t.rects) {
-        const x = inter(inner(r), d.rect)
-        if (!x || x.width < 1 || x.height < 1) continue
-        if (!d.line && x.width * x.height < 0.12 * r.width * r.height) continue
-        if (d.svg && !svgHits(d, x)) continue
-        const stack = stackAt((x.left + x.right) / 2, (x.top + x.bottom) / 2)
-        const ti = stack.indexOf(t.el)
-        if (hostIsAncestor) {
-          if (
-            ancestors.some(
-              (a) =>
-                isAncestor(host, a) && opaqueBg(a) && contains(a.getBoundingClientRect(), x, 1),
-            )
+        const g = inner(r)
+        if (d.svg?.stroke && d.line) {
+          const { pts, half } = strokeOf(host)
+          const at = pts.filter(
+            ([x, y]) =>
+              x >= g.left - half && x <= g.right + half && y >= g.top - half && y <= g.bottom + half,
           )
-            continue
+          if (at.length) hit = { r, pts: at }
         } else {
-          const di = stack.indexOf(d.el)
-          if (di < 0 && !d.pseudo) continue
-          // a filled shape or picture counts only when it is painted above the text
-          if (!d.line && !d.pseudo && (ti < 0 || di > ti)) continue
-          if (!d.line && d.pseudo) continue
-          if (d.line && ti >= 0) {
-            const di2 = d.pseudo ? stack.indexOf(host) : di
-            // a label with an opaque ground painted above the line hides it
-            const masked = ancestors.some((a) => {
-              const ai = stack.indexOf(a)
-              return (
-                ai >= 0 &&
-                (di2 < 0 || ai < di2) &&
-                opaqueBg(a) &&
-                contains(a.getBoundingClientRect(), x, 1)
-              )
-            })
-            if (masked) continue
-          }
+          const x = inter(g, d.rect)
+          if (!x || x.width < 1 || x.height < 1) continue
+          const p = d.svg ? svgFillHit(d, x) : [(x.left + x.right) / 2, (x.top + x.bottom) / 2]
+          if (p) hit = { r, pts: [p], x }
         }
-        const key = t.node.data + '|' + desc(d.el, d.pseudo)
-        if (seen.has(key)) break
-        seen.add(key)
-        const what = d.what[0].toUpperCase() + d.what.slice(1)
-        push(
-          'error',
-          d.line ? 'line-crosses-text' : 'shape-covers-text',
-          `${what} ${!d.line && !hostIsAncestor ? 'covers' : 'crosses'} the text '${t.text}'.`,
-          r,
-        )
-        break
+        if (hit) break
       }
+      if (!hit) continue
+      if (!d.line) {
+        const stack = stackAt(...hit.pts[0])
+        const ti = stack.indexOf(t.el),
+          di = stack.indexOf(host)
+        const above = ti >= 0 && di >= 0 && di < ti
+        // a picture counts only over the text (behind it, it is text on a picture)
+        if (picture && !above) continue
+        // a highlight inside the text, behind it
+        if (!above && contains(block, d.rect, 1)) continue
+      }
+      // visible at one of its points at least; a pseudo-element's own box is not hit-tested
+      if (!d.pseudo) {
+        const shown = hit.pts.map((p) => shownAt(host, p))
+        if (shown.every((v) => v === false) || (shown.every((v) => v !== true) && d.svg)) continue
+      }
+      const key = t.node.data + '|' + desc(d.el, d.pseudo)
+      if (seen.has(key)) continue
+      seen.add(key)
+      const what = d.what[0].toUpperCase() + d.what.slice(1)
+      const xs = hit.pts.map((p) => p[0]),
+        ys = hit.pts.map((p) => p[1])
+      const box = hit.x ?? R(Math.min(...xs) - 2, Math.min(...ys) - 2, Math.max(...xs) + 2, Math.max(...ys) + 2)
+      push(
+        'error',
+        d.line ? 'line-crosses-text' : 'shape-covers-text',
+        `${what} ${d.line ? 'crosses' : 'overlaps'} the text '${t.text}'.`,
+        box,
+      )
     }
   }
 
   // ---- leftovers and meta text ----
   const LEFT =
     /(\bgenerate:|\bprompts?\b|\bplaceholder\b|\blorem\b|\bipsum\b|\bTBD\b|\bTODO\b|\bsample\s+(?:text|image|photo|picture|copy|content|quote|name|data)\b|^\s*\(?sample\)?\s*$|\bfor layout\b|\[\s*\]|\{\{|\}\})/i
+  // and the app's pattern for notes to the maker (LEFTOVER_TEXT, design-review.ts)
+  const MAKER = new RegExp(leftover.source, leftover.flags)
   const seenLeft = new Set()
   for (const t of runs) {
-    const m = t.node.data.match(LEFT)
+    const m = t.node.data.match(LEFT) || t.node.data.match(MAKER)
     if (!m || seenLeft.has(t.node.data)) continue
     seenLeft.add(t.node.data)
     push(
@@ -612,7 +668,15 @@ function inspectSlide({ index, W, H, productName }) {
       `All content ends ${Math.round(bottom)} px from the top (${Math.round((bottom / H) * 100)} % of the height); the lower half is empty.`,
     )
 
-  return { findings: out, text: slide.innerText }
+  // a line, rule, SVG stroke or chart within a fifth of the height of a text: where a crossing
+  // hides at contact-sheet size, so the review looks at the slide at full size
+  const reach = 0.2 * H
+  const near = (a, b) =>
+    Math.max(a.left - b.right, b.left - a.right, a.top - b.bottom, b.top - a.bottom) <= reach
+  const lined = drawn.some(
+    (d) => d.el !== slide && d.line && solid.some((t) => t.rects.some((r) => near(r, d.rect))),
+  )
+  return { findings: out, text: slide.innerText, lined }
 }
 
 // Runs inside the page once: the families of visible text that did not load.
@@ -702,7 +766,8 @@ export async function measureDeck(browser, file, { productName = null } = {}) {
     })
     findings.push(...(await page.evaluate(inspectFonts)))
     const texts = [],
-      slides = []
+      slides = [],
+      lined = []
     for (let i = 0; i < sizes.length; i++) {
       const at = await page.evaluate((i) => {
         const s = document.querySelectorAll('section.slide')[i]
@@ -713,9 +778,16 @@ export async function measureDeck(browser, file, { productName = null } = {}) {
         return { x: q.left + scrollX, y: q.top + scrollY }
       }, i)
       await page.waitForTimeout(30)
-      const r = await page.evaluate(inspectSlide, { index: i, W, H, productName })
+      const r = await page.evaluate(inspectSlide, {
+        index: i,
+        W,
+        H,
+        productName,
+        leftover: { source: LEFTOVER_TEXT.source, flags: LEFTOVER_TEXT.flags },
+      })
       findings.push(...r.findings.map((f) => ({ page: i, ...f })))
       texts.push(r.text)
+      if (r.lined) lined.push(i)
       slides.push(
         await page.screenshot({
           fullPage: true,
@@ -724,7 +796,7 @@ export async function measureDeck(browser, file, { productName = null } = {}) {
       )
     }
     findings.sort((a, b) => a.page - b.page)
-    return { texts, findings, slides }
+    return { texts, findings, slides, lined }
   } finally {
     await page.close()
   }

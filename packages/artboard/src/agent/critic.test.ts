@@ -3,7 +3,7 @@
 // fixture per check, measured with the estimate layouter (the CLI's).
 import { describe, expect, it } from 'vitest'
 import type { CanvasElement, DocKind, GroupElement } from '../types'
-import { createDocument, createImage, createShape, createText } from '../utils/factory'
+import { createDocument, createImage, createLine, createShape, createText } from '../utils/factory'
 import {
   critiqueDesign,
   estimateLayouter,
@@ -108,7 +108,7 @@ describe('design critic', () => {
   })
 
   // a wave band through a title, a ring half over a heading (real-model designs 09-11)
-  it('overlap flags a decoration whose edge crosses a text and passes a panel, a highlight and a far shape', () => {
+  it('crossing flags a decoration whose edge crosses a text and passes a panel, a highlight and a far shape', () => {
     const title = text({ id: 'title', text: 'Taco Tuesday', fontSize: 120, x: 60, y: 100, width: 1000 })
     const wave = createShape({ id: 'wave', shapeId: 'wave', x: -80, y: 150, width: 1240, height: 220, fill: '#2fa24a' })
     const panel = createShape({ id: 'panel', x: 40, y: 500, width: 1200, height: 300, fill: '#1e1b3a' })
@@ -116,10 +116,37 @@ describe('design critic', () => {
     const mark = createShape({ id: 'mark', x: 1400, y: 118, width: 200, height: 24, fill: '#ffe14d' })
     const marked = text({ id: 'marked', text: 'Highlighted words here', x: 1300, y: 100, width: 600 })
     const far = createShape({ id: 'far', shapeId: 'ellipse', x: 1500, y: 800, width: 200, height: 200, fill: '#ff5a5f' })
-    const issues = only(critique(doc('design', [wave, panel, mark, far, title, inPanel, marked])), 'overlap')
+    const issues = only(critique(doc('design', [wave, panel, mark, far, title, inPanel, marked])), 'crossing')
     expect(issues.map((i) => i.ids)).toEqual([['title', 'wave']])
-    expect(issues[0]!.severity).toBe('warn')
-    expect(issues[0]!.message).toMatch(/crossed/)
+    expect(issues[0]!.severity).toBe('error')
+    expect(issues[0]!.message).toMatch(/Taco Tuesday/)
+  })
+
+  // blind round 23: a timeline's dashed route and end circle through "GENERAL AVAILABILITY"
+  it('crossing flags a dashed line, a ring and a dot on a label and passes an underline, a frame around the text and a full-page ground', () => {
+    const ground = createShape({ id: 'ground', x: 0, y: 0, width: 1920, height: 1080, fill: '#f2efe6' })
+    const ga = text({ id: 'ga', text: 'GENERAL AVAILABILITY', fontSize: 28, x: 1200, y: 600, width: 600 })
+    const route = createLine({ id: 'route', x: 1100, y: 498, width: 400, height: 8, rotation: 90, strokeStyle: 'dashed', strokeWidth: 4 })
+    const date = text({ id: 'date', text: 'MARCH 2027', fontSize: 52, x: 100, y: 300, width: 500 })
+    const ring = createShape({ id: 'ring', shapeId: 'ellipse', x: 60, y: 290, width: 80, height: 80, fill: 'transparent', stroke: '#e8501a', strokeWidth: 4 })
+    const beta = text({ id: 'beta', text: 'Beta opens', x: 100, y: 700, width: 500 })
+    const dot = createShape({ id: 'dot', shapeId: 'ellipse', x: 88, y: 712, width: 24, height: 24, fill: '#e8501a' })
+    const under = text({ id: 'under', text: 'Underlined', x: 900, y: 200, width: 400 })
+    const rule = createLine({ id: 'rule', x: 900, y: 230, width: 400, height: 8, strokeWidth: 3 })
+    const framed = text({ id: 'framed', text: 'Framed', x: 900, y: 820, width: 400 })
+    const frame = createShape({ id: 'frame', x: 870, y: 790, width: 460, height: 110, fill: 'transparent', stroke: '#1a1f1a', strokeWidth: 3 })
+    const issues = only(critique(doc('deck', [ground, route, ring, dot, rule, frame, ga, date, beta, under, framed])), 'crossing')
+    expect(issues.map((i) => i.ids).sort()).toEqual([['beta', 'dot'], ['date', 'ring'], ['ga', 'route']])
+    expect(issues.every((i) => i.severity === 'error')).toBe(true)
+    expect(issues.find((i) => i.ids[0] === 'ga')!.message).toMatch(/GENERAL AVAILABILITY/)
+  })
+
+  it('leftover flags a note to the maker and passes a frame label that names its content', () => {
+    const note = text({ id: 'note', text: 'Insert photo of the app in the field', x: 100, y: 100, width: 1200 })
+    const label = text({ id: 'label', text: 'Harbor Notes on a phone in the field', x: 100, y: 400, width: 1200 })
+    const issues = only(critique(doc('deck', [note, label])), 'leftover')
+    expect(issues.map((i) => [i.ids, i.severity])).toEqual([[['note'], 'error']])
+    expect(issues[0]!.message).toMatch(/Insert photo/)
   })
 
   // a two-line title whose last line runs under the price cards drawn after it (live check
