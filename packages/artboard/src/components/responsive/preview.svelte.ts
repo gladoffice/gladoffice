@@ -9,9 +9,21 @@ import { editor, findElement } from '../../store/editorStore.svelte'
 import { isRtlDocument } from '../../layout/direction'
 import type { ArtboardDocument, Page } from '../../types'
 import { estimateTextHeight } from './measure'
-import { innerHeight, innerWidth } from 'svelte/reactivity/window'
 
 export const MIN_PREVIEW = 320
+
+/** the browser window's size, for Fit to screen (kept here: svelte/reactivity/window also
+ * reads matchMedia when it loads, which test environments lack) */
+const windowSize = $state({ width: 0, height: 0 })
+if (typeof window !== 'undefined') {
+  const read = () => {
+    windowSize.width = window.innerWidth
+    windowSize.height = window.innerHeight
+  }
+  read()
+  window.addEventListener('resize', read)
+}
+
 export const MAX_PREVIEW = 1920
 
 /** a preview width in range, in whole px */
@@ -116,8 +128,8 @@ class Preview {
     return this.kind !== null
   }
   get presets(): Preset[] {
-    const w = innerWidth.current
-    const h = innerHeight.current
+    const w = windowSize.width
+    const h = windowSize.height
     const screen = w && h ? { width: w, height: h } : undefined
     return this.kind ? presetsFor(this.kind, editor.doc.width, screen) : []
   }
