@@ -16,9 +16,14 @@
   import { pageHeight } from '../../utils/pages'
   import Icon from '../ui/Icon.svelte'
   import IconBtn from '../ui/IconBtn.svelte'
+  import { MediaQuery } from 'svelte/reactivity'
   import { ui } from '../uiState.svelte'
 
   /** Slim footer: page indicator + zoom controls. */
+  const narrow = new MediaQuery('(max-width: 639px)')
+  /** a deck on a wide window folds its slide rail; elsewhere the page strip */
+  const railed = $derived(resolveKind(editor.doc) === 'deck' && !narrow.current)
+  const folded = $derived(railed ? ui.railCollapsed : ui.pagesCollapsed)
 </script>
 
 <div
@@ -26,10 +31,10 @@
 >
   <button
     type="button"
-    onclick={() => ui.togglePages()}
-    aria-pressed={!ui.pagesCollapsed}
-    title={ui.pagesCollapsed ? t('Show pages') : t('Hide pages')}
-    class="flex items-center gap-1.5 rounded-md px-1.5 py-1 font-medium transition-colors hover:bg-ink-100 {ui.pagesCollapsed
+    onclick={() => (railed ? ui.toggleRail() : ui.togglePages())}
+    aria-pressed={!folded}
+    title={folded ? t('Show pages') : t('Hide pages')}
+    class="flex items-center gap-1.5 rounded-md px-1.5 py-1 font-medium transition-colors hover:bg-ink-100 {folded
       ? 'text-ink-500'
       : 'text-brand-600'}"
   >

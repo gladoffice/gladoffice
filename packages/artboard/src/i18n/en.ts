@@ -458,6 +458,9 @@ export const en = {
   'Slide {n} of {count}': 'Slide {n} of {count}',
   'Elapsed time': 'Elapsed time',
   'Restart timer': 'Restart timer',
+  'Drag the audience window to the projector and press F there for full screen':
+    'Drag the audience window to the projector and press F there for full screen',
+  'Press F for full screen': 'Press F for full screen',
   'End show': 'End show',
   'Next slide': 'Next slide',
   'End of slides': 'End of slides',

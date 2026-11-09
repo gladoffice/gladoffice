@@ -43,6 +43,8 @@ import {
   shapeById,
   shapeGeometry,
   embedAsTextBox,
+  deriveTheme,
+  mastersForExport,
 } from '@gladoffice/artboard/model'
 import {
   addElement,
@@ -50,7 +52,11 @@ import {
   groupElements,
   addPicture,
   createBlankPptx,
+  deleteElement,
   editPictureSrcRect,
+  insertSlideWithLayout,
+  setSlideBgGraphicsHidden,
+  setSlideLayout,
   escapeXmlAttr,
   addChart,
   addMedia,
@@ -102,6 +108,7 @@ import type { PptxSource } from './import'
 import { recolorXml } from './recolor'
 import { FRAME_FILL, FRAME_LINE, frameDescr } from './frame'
 import { addSvgBlip, withSvgBlip } from './svg-blip'
+import { drawnKey, masterPackage, slotsFor } from './masters-export'
 import { writeTheme } from './theme'
 import { writeDefaultShape } from './defaults'
 import { writeGuides } from './guides'
@@ -1039,6 +1046,9 @@ function writtenParagraph(
 export interface PlaceholderSlot {
   type: string
   idx: string
+  /** the layout placeholder's font and colour (`#RRGGBB`), which runs in them inherit
+   * (only on a layout the export wrote itself: masters-export.ts) */
+  inherits?: { font?: string; color?: string }
 }
 
 function text(
@@ -1068,6 +1078,19 @@ function text(
       })
   // linked runs need their relationships before the box is written
   ensureRunLinkRels(opened, index, written)
+  // on a layout the export wrote, a first-level run in its placeholder's font or colour
+  // inherits it, so a change to the master's reaches the slide (a link keeps its colour)
+  const inherits = ph?.inherits
+  if (inherits)
+    for (const p of written)
+      if (!p.level)
+        p.runs = p.runs.map((r) => ({
+          ...r,
+          ...(r.fontFamily && r.fontFamily === inherits.font ? { fontImplicit: true } : {}),
+          ...(r.color && r.color === inherits.color && !r.hyperlink
+            ? { colorInherited: true }
+            : {}),
+        }))
   // a placeholder takes what the box does not say from its layout: say it all (no list,
   // indent or spacing; the top), and an empty one keeps no text for its prompt to show
   const own = ph
@@ -1565,22 +1588,45 @@ export async function exportPptx(
   const load = options.loadImage ?? loadDataUrl
   const notice: ExportNotice[] = []
   const source: PptxSource = { pages: {} }
-  const opened = await openPptx(await createBlankPptx())
-  // the blank deck is 16:9; size it before adding anything
-  setSlideSize(opened, emu(doc.width), emu(doc.height))
-  for (let i = 1; i < doc.pages.length; i++) insertBlankSlide(opened, i - 1)
+  // a deck with masters, its own or derived from its design, gets them as real parts and
+  // its slides go on their layouts (pptx-mapping.md, Slide master and layouts on export)
+  const deck = mastersForExport(doc)
+  const parts = deck && (await masterPackage(deck, deck.masters!, deriveTheme(doc), load, notice))
+  const opened = await openPptx(parts ? parts.bytes : await createBlankPptx())
+  if (parts) {
+    const first = [...parts.layouts.values()][0]!
+    const path = (page: Page) => (parts.layouts.get(page.layout ?? '') ?? first).path
+    // the package's blank slide is the first page's, the others follow on their layouts
+    if (opened.deck.slides[0]!.layoutPath !== path(deck.pages[0]!))
+      setSlideLayout(opened, 0, path(deck.pages[0]!))
+    deck.pages.slice(1).forEach((page, k) => insertSlideWithLayout(opened, k, path(page)))
+    // the empty placeholders a new slide brings: the page has its own
+    for (const slide of opened.deck.slides)
+      for (const el of [...slide.elements]) deleteElement(opened, slide, el.id)
+  } else {
+    // the blank deck is 16:9; size it before adding anything
+    setSlideSize(opened, emu(doc.width), emu(doc.height))
+    for (let i = 1; i < doc.pages.length; i++) insertBlankSlide(opened, i - 1)
+  }
 
-  for (const [index, page] of doc.pages.entries()) {
+  for (const [index, page] of (deck ?? doc).pages.entries()) {
     background(opened, opened.deck.slides[index]!, page.background)
     if (page.backgroundImage)
       await backgroundImage(opened, opened.deck.slides[index]!, page.backgroundImage, load)
+    // on its layout: the shapes the layout draws are left to it (else the slide writes its
+    // copies and hides the layout's), its placeholders are the layout's
+    const part = parts?.layouts.get(page.layout ?? '')
+    const copies = page.elements.filter((el) => el.master)
+    const fits = !!part && drawnKey(copies) === part.drawn
+    if (parts && !fits) setSlideBgGraphicsHidden(opened, opened.deck.slides[index]!, true)
     const written = await writeElements(
       opened,
       index,
-      page.elements,
+      parts && fits ? page.elements.filter((el) => !el.master) : page.elements,
       load,
       notice,
       doc.pages.map((p) => p.id),
+      part && slotsFor(page.elements, part),
     )
     writeLinks(opened, index, doc, written)
     const animated = [
@@ -1615,7 +1661,8 @@ export async function exportPptx(
     source.pages[page.id] = entry
   }
   writeSections(opened, doc)
-  if (doc.theme) writeTheme(opened, doc.theme)
+  // (with masters the theme is already written)
+  if (doc.theme && !parts) writeTheme(opened, doc.theme)
   if (doc.defaultShape) writeDefaultShape(opened, doc.defaultShape)
   if (doc.guides?.length) writeGuides(opened, doc.guides)
   if (doc.customShows?.length) writeCustomShows(opened, doc)

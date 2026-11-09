@@ -76,6 +76,17 @@ describe.each(variants)('$kind prompt (templates: $templates)', ({ kind, templat
     expect(REVIEW_SHEET.indexOf('Defects first')).toBeLessThan(REVIEW_SHEET.indexOf('Design'))
   })
 
+  it('the review sheet asks for real charts', () => {
+    // owner decision, 2026-11-09, after blind round 27: a meaningless progress bar for "11.3 t"
+    // and stranded labels over a stacked bar, where the best arms drew a waffle chart and a grid
+    const design = REVIEW_SHEET.slice(REVIEW_SHEET.indexOf('3. **Design**'), REVIEW_SHEET.indexOf('4. **Score'))
+    expect(design).toMatch(/charts \(three or more related numbers/)
+    expect(design).toMatch(/true proportions, labels on it and the key value highlighted/)
+    expect(design).toMatch(/no bar, progress bar or gauge whose length means nothing/)
+    expect(design).toMatch(/one big number may stand alone/)
+    expect(DESIGN_GUIDE).toMatch(/Three or more numbers become a chart \(section 11\)/)
+  })
+
   it('a removal tidies the space it leaves', () => {
     // owner decision, 2026-11-09, after blind round 24: deleted facts left empty boxes
     expect(REVIEW_SHEET).toMatch(/tidy its space with small moves/)

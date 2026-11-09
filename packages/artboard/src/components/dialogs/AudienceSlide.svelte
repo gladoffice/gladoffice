@@ -1,6 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   import { untrack } from 'svelte'
+  import { t } from '../../i18n'
   import type { ArtboardDocument } from '../../types'
   import { pageHeight } from '../../utils/pages'
   import PageRenderer from '../canvas/PageRenderer.svelte'
@@ -29,6 +30,27 @@
   const page = $derived(show.doc.pages[show.index]!)
   const height = $derived(pageHeight(show.doc, page))
   const scale = $derived(Math.min(size.w / show.doc.width, size.h / height))
+
+  /** "Press F for full screen": shown a few seconds on open and on pointer moves */
+  let fullscreen = $state(untrack(() => !!win.document.fullscreenElement))
+  let hint = $state(true)
+  let hintTimer: ReturnType<typeof setTimeout> | undefined
+  const showHint = () => {
+    hint = true
+    clearTimeout(hintTimer)
+    hintTimer = setTimeout(() => (hint = false), 3000)
+  }
+  $effect(() => {
+    showHint()
+    const onFullscreen = () => (fullscreen = !!win.document.fullscreenElement)
+    win.document.addEventListener('fullscreenchange', onFullscreen)
+    win.addEventListener('pointermove', showHint)
+    return () => {
+      clearTimeout(hintTimer)
+      win.document.removeEventListener('fullscreenchange', onFullscreen)
+      win.removeEventListener('pointermove', showHint)
+    }
+  })
 
   $effect(() => {
     const onResize = () => (size = { w: win.innerWidth, h: win.innerHeight })
@@ -66,5 +88,20 @@
       style="position:absolute;inset:0"
       style:background={tools.screen === 'black' ? 'black' : 'white'}
     ></div>
+  {/if}
+  {#if !fullscreen}
+    <!-- the stylesheet is scoped to .gladoffice-artboard; chrome, so never printed -->
+    <div class="gladoffice-artboard" style="display:contents">
+      <div
+        data-fullscreen-hint
+        data-shown={hint}
+        aria-hidden={!hint}
+        class="pointer-events-none absolute bottom-4 end-4 rounded-full bg-scrim/75 px-3 py-1 text-xs text-on-scrim motion-safe:transition-opacity motion-safe:duration-700 print:hidden {hint
+          ? 'opacity-100'
+          : 'opacity-0'}"
+      >
+        {t('Press F for full screen')}
+      </div>
+    </div>
   {/if}
 </div>

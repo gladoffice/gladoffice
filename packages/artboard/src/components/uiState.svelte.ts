@@ -20,6 +20,16 @@ type EditorDialog =
   | null
 
 const PAGES_KEY = 'artboard:pages-collapsed'
+/** a deck's slide rail, folded on its own: open by default whatever the window's height */
+const RAIL_KEY = 'artboard:rail-collapsed'
+
+function readRailCollapsed(): boolean {
+  try {
+    return localStorage.getItem(RAIL_KEY) === '1'
+  } catch {
+    return false
+  }
+}
 
 function readPagesCollapsed(): boolean {
   try {
@@ -68,6 +78,7 @@ class UiState {
   chartData = $state<string | null>(null)
   /** bottom page strip collapsed (persisted per browser) */
   pagesCollapsed = $state(readPagesCollapsed())
+  railCollapsed = $state(readRailCollapsed())
   /** the resizable panes' sizes (each Splitter reads and keeps its own per document kind) */
   railWidth = $state(RAIL.default)
   panelWidth = $state(SIDE_PANEL.default)
@@ -126,6 +137,14 @@ class UiState {
     this.pagesCollapsed = !this.pagesCollapsed
     try {
       localStorage.setItem(PAGES_KEY, this.pagesCollapsed ? '1' : '0')
+    } catch {
+      /* private mode */
+    }
+  }
+  toggleRail() {
+    this.railCollapsed = !this.railCollapsed
+    try {
+      localStorage.setItem(RAIL_KEY, this.railCollapsed ? '1' : '0')
     } catch {
       /* private mode */
     }

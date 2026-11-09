@@ -280,6 +280,9 @@ export default {
   'Slide {n} of {count}': 'Diapositive {n} sur {count}',
   'Elapsed time': 'Temps écoulé',
   'Restart timer': 'Réinitialiser le chronomètre',
+  'Drag the audience window to the projector and press F there for full screen':
+    'Faites glisser la fenêtre du public vers le projecteur, puis appuyez sur F dans cette fenêtre pour passer en plein écran',
+  'Press F for full screen': 'Appuyez sur F pour le plein écran',
   'End show': 'Terminer le diaporama',
   'Next slide': 'Diapositive suivante',
   'End of slides': 'Fin des diapositives',

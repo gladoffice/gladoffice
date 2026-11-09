@@ -278,6 +278,9 @@ export default {
   'Slide {n} of {count}': '第{n} / {count}张幻灯片',
   'Elapsed time': '已用时间',
   'Restart timer': '重新计时',
+  'Drag the audience window to the projector and press F there for full screen':
+    '把观众窗口拖到投影仪上，在该窗口按F键即可全屏显示',
+  'Press F for full screen': '按F键全屏显示',
   'End show': '结束放映',
   'Next slide': '下一张幻灯片',
   'End of slides': '幻灯片放映结束',
@@ -437,7 +440,7 @@ export default {
   'Zoom out': '缩小',
   'Reset zoom to 100%': '重置缩放为100%',
   'Zoom in': '放大',
-  'Fit page to screen': '适应屏幕',
+  'Fit page to screen': '适应页面',
   Fit: '适应',
   'Could not load template': '无法加载模板',
   'Pictures that could not be downloaded: {count}. Check your connection and open the template again.':

@@ -278,6 +278,9 @@ export default {
   'Slide {n} of {count}': 'שקופית {n} מתוך {count}',
   'Elapsed time': 'זמן שחלף',
   'Restart timer': 'הפעלה מחדש של הטיימר',
+  'Drag the audience window to the projector and press F there for full screen':
+    'גררו את חלון הקהל אל המקרן ולחצו שם על F למסך מלא',
+  'Press F for full screen': 'לחצו על F למסך מלא',
   'End show': 'סיום המצגת',
   'Next slide': 'השקופית הבאה',
   'End of slides': 'סוף השקופיות',

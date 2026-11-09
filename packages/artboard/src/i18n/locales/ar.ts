@@ -279,6 +279,9 @@ export default {
   'Slide {n} of {count}': 'الشريحة {n} من {count}',
   'Elapsed time': 'الوقت المنقضي',
   'Restart timer': 'إعادة تشغيل المؤقت',
+  'Drag the audience window to the projector and press F there for full screen':
+    'اسحب نافذة الجمهور إلى جهاز العرض ثم اضغط F هناك للعرض بملء الشاشة',
+  'Press F for full screen': 'اضغط F للعرض بملء الشاشة',
   'End show': 'إنهاء العرض',
   'Next slide': 'الشريحة التالية',
   'End of slides': 'نهاية الشرائح',

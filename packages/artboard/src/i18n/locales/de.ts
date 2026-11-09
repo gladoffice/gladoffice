@@ -279,6 +279,9 @@ export default {
   'Slide {n} of {count}': 'Folie {n} von {count}',
   'Elapsed time': 'Verstrichene Zeit',
   'Restart timer': 'Timer neu starten',
+  'Drag the audience window to the projector and press F there for full screen':
+    'Ziehen Sie das Publikumsfenster auf den Projektor und drücken Sie dort F für Vollbild',
+  'Press F for full screen': 'Drücken Sie F für Vollbild',
   'End show': 'Bildschirmpräsentation beenden',
   'Next slide': 'Nächste Folie',
   'End of slides': 'Ende der Folien',

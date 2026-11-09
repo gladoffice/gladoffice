@@ -475,7 +475,8 @@ describe('artboard agent template tools', () => {
     // in the prompt (2026-11-08, owner: the guide by default; providers cache the prefix);
     // 37,228 with the style prompts' guide merged into it (2026-11-08); 40,654 with the
     // ideas from open-design's prompts and the edit rule (2026-11-08); 41,894 with the review
-    // sheet as the guide's section 11 and the language rule (2026-11-09, owner decisions).
+    // sheet as the guide's section 11 and the language rule (2026-11-09, owner decisions);
+    // 42,493 with real charts in the review sheet, duplicated wording trimmed (2026-11-09).
     expect(bytes, `${bytes} UTF-8 bytes`).toBeLessThanOrEqual(42_500)
   })
 })
