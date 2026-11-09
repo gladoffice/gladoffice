@@ -50,9 +50,9 @@ describe.each(variants)('$kind prompt (templates: $templates)', ({ kind, templat
   })
 
   it('the rules and the guide carry the language rule', () => {
-    // owner decision, 2026-11-09
+    // owner decisions, 2026-11-09: the subject's country never switches the language (round 27)
     const rule =
-      "Write the piece's text in the language the user names; otherwise in the language of the copy they gave for it; otherwise in the language of their request. Never default to English."
+      "Write the piece's text in the language the user names, else that of the copy they gave, else that of their request, even for a subject abroad; never switch language on your own."
     expect(DESIGN_RULES).toContain(rule)
     expect(DESIGN_GUIDE).toContain(rule)
   })

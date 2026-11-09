@@ -650,10 +650,12 @@ agents read it on demand, as the MCP instructions say, with `guide design design
 design` points to it). It supersedes the style prompts' former translated guide
 (stylepick.md 8.1). On the styles site a style's prompt ends with it by default, or with
 `DESIGN_RULES` when the reader checks "Short design guide" (styles-site.md, Prompt).
-**Language** (owner decision, 2026-11-09). Both `DESIGN_RULES` and `DESIGN_GUIDE` (section 6,
-Copy) carry the same sentence: "Write the piece's text in the language the user names; otherwise
-in the language of the copy they gave for it; otherwise in the language of their request. Never
-default to English."
+**Language** (owner decisions, 2026-11-09). Both `DESIGN_RULES` and `DESIGN_GUIDE` (section 6,
+Copy) carry the same sentence: "Write the piece's text in the language the user names, else that
+of the copy they gave, else that of their request, even for a subject abroad; never switch
+language on your own." The subject's country never switches the language: in design bench round
+27 the earlier wording ("… Never default to English.") made two of three decks for an English
+brief about Lisbon come out in Portuguese.
 Acceptance (`packages/artboard/src/agent/surface-prompt.test.ts`): `the prompt carries the
 shared design rules for a new design`, `the prompt carries the full design guide after the rules`,
 `the rules and the guide carry the language rule`; (`packages/cli/tests/guide.test.ts`): `guide design design
@@ -711,7 +713,27 @@ agents), the styles-site prompt (styles-site.md, Prompt) and template making (th
   (`{page, type, value, context}`, page 0-based; numbers compared by value, page counters and
   list numbers left out); and the given prices, month-and-year dates, URLs, quoted names and
   listed items that appear on no page as `missing` (`{type, value}`). The scanner does not
-  decide: a listed item may be a fair rewording, which the model judges.
+  decide: a listed item may be a fair rewording, which the model judges. Since design bench
+  round 27 (owner decision, 2026-11-09):
+  - **Numbers are read, not spelled.** A number may group its thousands with a comma, a dot,
+    a space, a no-break or narrow no-break space or an apostrophe, and use a decimal comma or
+    point; a percent sign or unit may follow with or without a space, a currency symbol may
+    stand before or after. A space or apostrophe always groups. A lone comma or dot followed
+    by exactly three digits is ambiguous ("2,140", "45.000"): the text's own convention
+    decides (a text with an unambiguous decimal comma, "11,3", reads a dot as grouping and a
+    comma as decimal, and the other way round); without one, both readings count. The brief
+    and the pages each have their own convention. The brief's number words one to twelve
+    count as numbers. A number counts as part of a word only when a letter touches its first
+    digit.
+  - **Items split on list commas only**: a comma inside a number ("2,140 items repaired")
+    does not split an item. An item's numbers count as words of it.
+  - **Another language.** When the pages are written in another language than the given
+    text (detected cheaply: the dominant script, and for Latin script a vote of common words
+    of English, Portuguese, Spanish, French, German, Italian and Dutch; unsure means the same
+    language), only language-independent facts are compared: numbers, prices, years, URLs,
+    e-mails and quoted names; a listed item counts by its numbers, and an item without
+    numbers is skipped instead of reported missing; a given date counts when its year is
+    shown.
 - **Measures.** `reviewMeasures` gives `{errors, notInBrief, missing, badness}`, `badness =
   errors + notInBrief + 2 × missing` (errors are the validator's and the critic's errors).
 - **Keep the better: total badness decides** (owner decision, 2026-11-09; in round 23 a fix that
@@ -724,7 +746,11 @@ agents), the styles-site prompt (styles-site.md, Prompt) and template making (th
 - Acceptance (`packages/artboard/src/agent/design-review.test.ts`): `the fact check lists
   numbers, dates, platforms and offers not in the brief`, `the fact check lists given facts
   that appear on no page`, `the fact check matches values, not spellings, and skips page
-  counters`, `badness counts a missing fact twice`, `the lower total badness is kept, whatever
+  counters`, `the fact check reads grouped thousands, decimal commas, spaced
+  percents and trailing currencies`, `the fact check keeps a number with a thousands comma in
+  one brief item`, `the fact check of a page in another language compares only
+  language-independent facts`, `the fact check of the repair brief finds nothing on a faithful
+  English or Portuguese deck and still catches invented facts`, `badness counts a missing fact twice`, `the lower total badness is kept, whatever
   the errors`, `the vision preference decides only on equal badness`, `the leftover pattern
   flags notes to the maker and passes a frame label that names its content`, `the leftover
   pattern passes "todo" in Spanish and Portuguese and in capitals, and flags a TODO note`; (`packages/artboard/src/agent/surface-prompt.test.ts`):

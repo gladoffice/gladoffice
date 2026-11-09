@@ -101,7 +101,7 @@ When the user chose a style, the style decides colour, type and detail; this gui
 
 ### 6. Copy
 
-- Write the piece's text in the language the user names; otherwise in the language of the copy they gave for it; otherwise in the language of their request. Never default to English.
+- Write the piece's text in the language the user names, else that of the copy they gave, else that of their request, even for a subject abroad; never switch language on your own.
 - **Only the user's facts.** Use the facts, numbers, dates, platforms and offers the user gave; never add a stage, feature, testimonial, award, statistic or claim. Where a fact the piece needs is missing, leave a visible placeholder naming it ("[date]", "[venue]") and tell the user; never lorem ipsum, John or Jane Doe, Acme or "Your title here". Sample content the user asked for (a template, a mock-up) is plausible and local to the language and place.
 - **Specific.** A headline only this subject could carry; buttons that say what they do.
 - **Short and concrete.** Concrete verbs, Not elevate, seamless, unleash, next-gen, revolutionize, empower, supercharge, cutting-edge, world-class or game-changer.
