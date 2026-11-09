@@ -12,7 +12,7 @@ import { canvasImage, sheetCanvas } from '@gladoffice/platform/agent-render'
 import { AgentSurfaceError } from '@gladoffice/platform/agent-surface'
 import { loadTextFonts } from '../keep/measure'
 import type { ArtboardDocument, CanvasElement, Page, TextElement } from '../types'
-import { forEachElement, pageHeight } from '../utils/pages'
+import { pageHeight } from '../utils/pages'
 import {
   critiqueDesign,
   estimateLayouter,
@@ -22,7 +22,7 @@ import {
   type GroundSample,
   type TextLayouter,
 } from './critic'
-import { factCheck, reviewMeasures } from './design-review'
+import { factCheck, pageTexts, reviewMeasures } from './design-review'
 import { drawPage } from './render'
 import { checkDesign } from './validate'
 import { forEachPictureSource } from '../../../templates/scripts/picture-sources.mjs'
@@ -235,19 +235,6 @@ export function templatePictures(doc: ArtboardDocument) {
   return pictures.length
     ? { templatePictures: { pictures: pictures.slice(0, 12), hint: TEMPLATE_PICTURES_HINT } }
     : {}
-}
-
-/** Each page's visible text, for the fact check. */
-export function pageTexts(doc: ArtboardDocument): string[] {
-  return doc.pages.map((page) => {
-    const texts: string[] = []
-    forEachElement(page, (el) => {
-      if (el.hidden) return
-      if (el.type === 'text') texts.push(el.text)
-      if (el.type === 'table') for (const row of el.rows) for (const cell of row.cells) texts.push(cell.text)
-    })
-    return texts.join('\n')
-  })
 }
 
 /** Every page drawn small and numbered in one picture; undefined when it cannot be drawn. */

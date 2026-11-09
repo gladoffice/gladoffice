@@ -70,6 +70,7 @@ gladoffice design read launch.glad [--page 0] --json         # pages, elements w
 gladoffice design apply launch.glad --ops ops.json [--dry-run] [--out copy.glad]
 gladoffice design check launch.glad --json                   # the template validator CI runs, and layout findings
 gladoffice design check launch.glad --page 0 --overlay shots/  # a schematic of the page with the findings boxed
+gladoffice design check launch.glad --brief brief.txt --json   # the design review's fact check against the user's words, and its measures
 gladoffice design search "annual report" --kind deck [--category presentation] [--limit 8] --json   # template ids with page roles (repository checkout)
 gladoffice design pictures "coffee cup" [--orientation landscape] [--aspect 16:9] [--limit 8] [--previews] --json   # library pictures with local paths (checkout after assets:fetch)
 gladoffice design apply-template deck.glad --template <id> [--sample-content]   # keeps the content (a template of its kind)

@@ -7,7 +7,7 @@
  * No imports: the CLI bundles this file as it is.
  */
 
-export interface FactItem {
+interface FactItem {
   /** 0-based page */
   page: number
   type: string
@@ -15,15 +15,15 @@ export interface FactItem {
   /** the text around it */
   context: string
 }
-export interface MissingFact {
+interface MissingFact {
   type: string
   value: string
 }
-export interface FactCheck {
+interface FactCheck {
   notInBrief: FactItem[]
   missing: MissingFact[]
 }
-export interface ReviewMeasures {
+interface ReviewMeasures {
   errors: number
   notInBrief: number
   missing: number
@@ -261,6 +261,29 @@ export function factCheck(pages: readonly string[], given: string): FactCheck {
       missing.push({ type: fact.type, value: fact.value })
   }
   return { notInBrief, missing }
+}
+
+/** What `pageTexts` reads of an element: a text, a table's cells, a group's children. */
+interface TextHolder {
+  type: string
+  hidden?: boolean
+  text?: string
+  children?: TextHolder[]
+  rows?: { cells: { text: string }[] }[]
+}
+/** Each page's visible text, for the fact check. */
+export function pageTexts(doc: { pages: { elements: TextHolder[] }[] }): string[] {
+  const walk = (elements: TextHolder[], texts: string[]) => {
+    for (const el of elements) {
+      if (el.hidden) continue
+      if (el.type === 'text' && el.text) texts.push(el.text)
+      if (el.type === 'table')
+        for (const row of el.rows ?? []) for (const cell of row.cells) texts.push(cell.text)
+      if (el.type === 'group') walk(el.children ?? [], texts)
+    }
+    return texts
+  }
+  return doc.pages.map((page) => walk(page.elements, []).join('\n'))
 }
 
 /** The measures a review round is judged by (docs/spec/ai.md, Design review). */

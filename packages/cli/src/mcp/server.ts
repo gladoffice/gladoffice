@@ -42,6 +42,10 @@ const DESIGN = [
   DESIGN_RULES,
 ]
 
+/** the design review after the rules (docs/spec/ai.md, Outside agents: CLI and MCP, Design review) */
+const REVIEW =
+  "Review what you built as the design guide's section 11 says: copy the file, render it with grid (one contact sheet of every page) and look, and run design_check (slides_audit for a .pptx) with brief, the user's words (for an edit, with the file's text from before). Write the one Review line in your answer, fix in one batch only what the review names, check once more, and keep the copy if the measures (badness) or the look got worse. If you cannot see pictures, have a model that can look at the sheet, or keep to the text checks. Two rounds at most."
+
 /** The libraries a checkout has and the npm package does not (docs/spec/ai.md, Outside agents). */
 interface Libraries {
   templates: boolean
@@ -106,6 +110,7 @@ function localInstructions(libraries: Libraries): string {
     'Paths are absolute, or relative to the working directory the server was started in.',
     ...workflow(libraries),
     ...design(libraries),
+    REVIEW,
     ...missingLibraries(libraries),
   ].join('\n')
 }
@@ -119,6 +124,7 @@ function remoteInstructions(baseUrl: string, libraries: Libraries): string {
     'Omit out: the file a tool writes comes back in the result as output_url (download it with curl -o) and, when small, as an embedded resource with the bytes.',
     ...workflow(libraries),
     ...design(libraries),
+    REVIEW,
     ...missingLibraries(libraries),
   ].join('\n')
 }

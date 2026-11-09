@@ -375,7 +375,14 @@ export const TOOLS: ToolSpec[] = [
     description:
       'Layout audit of a .pptx: text overflow, out-of-bounds or fully off-slide elements, overlaps and stretched pictures (box aspect off the cropped source aspect by more than 5%) per slide, with the element ids and a suggested setTransform op for slides_apply. Heuristic glyph widths.',
     positionals: [{ key: 'file', description: 'path of the .pptx' }],
-    options: ['slide'],
+    options: [
+      'slide',
+      {
+        key: 'brief',
+        description:
+          "the user's words (text, or a text file path) for the design review's fact check: adds facts (notInBrief, missing) and measures {errors, notInBrief, missing, badness} to compare between rounds",
+      },
+    ],
   },
   {
     name: 'slides_check',
@@ -472,7 +479,15 @@ export const TOOLS: ToolSpec[] = [
     description:
       'Check a .glad design: the validator the template library uses in CI (errors, warnings) and layout and type issues (overflow, overlap, contrast, size, alignment, spacing, orphans, pictures), each with page px, ids and a fix (guide design check). Run it before calling a page done. overlay writes a schematic of each page with the issues boxed and numbered and returns it.',
     positionals: [{ key: 'file', description: 'path of the .glad' }],
-    options: ['page', { key: 'overlay', description: 'directory for the overlay PNGs' }],
+    options: [
+      'page',
+      { key: 'overlay', description: 'directory for the overlay PNGs' },
+      {
+        key: 'brief',
+        description:
+          "the user's words (text, or a text file path) for the design review's fact check: adds facts (notInBrief, missing) and measures {errors, notInBrief, missing, badness} to compare between rounds",
+      },
+    ],
   },
   {
     name: 'design_create',
