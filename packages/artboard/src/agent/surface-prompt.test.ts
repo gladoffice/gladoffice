@@ -84,7 +84,8 @@ describe.each(variants)('$kind prompt (templates: $templates)', ({ kind, templat
     expect(design).toMatch(/true proportions, labels on it and the key value highlighted/)
     expect(design).toMatch(/no bar, progress bar or gauge whose length means nothing/)
     expect(design).toMatch(/one big number may stand alone/)
-    expect(DESIGN_GUIDE).toMatch(/Three or more numbers become a chart \(section 11\)/)
+    // the P2 guide (2026-11-09) draws the user's numbers in the deck rule instead of pointing here
+    expect(DESIGN_GUIDE).toMatch(/The user's numbers are drawn large as the slide's picture, in true proportion/)
   })
 
   it('a removal tidies the space it leaves', () => {
@@ -101,11 +102,30 @@ describe.each(variants)('$kind prompt (templates: $templates)', ({ kind, templat
     expect(DESIGN_GUIDE).toContain('never leave an empty or placeholder picture frame')
     expect(DESIGN_GUIDE).toMatch(/type at poster scale, full colour fields, or a pattern or texture/)
     expect(REVIEW_SHEET).toContain('An empty or placeholder picture frame is a defect')
-    expect(DESIGN_RULES).toContain('nor leave an empty picture frame')
+    expect(DESIGN_RULES).toContain('Never leave an empty picture frame')
     expect(DESIGN_RULES).not.toContain('use a real picture or leave an empty picture frame')
-    // a frame only for a named real thing the user asked a frame for, labelled with its content
-    expect(DESIGN_GUIDE).toContain('only if the user asked for one a frame labelled with what belongs there, never an instruction')
+    // a named real thing: the user's picture or nothing (the P2 guide, 2026-11-09, has no frame for it)
+    expect(DESIGN_GUIDE).toContain("use the user's picture or leave it out and tell the user")
     expect(DESIGN_GUIDE).not.toContain('leave an empty picture frame the user fills')
+  })
+
+  it("the subject's object is drawn, never a token of basic shapes", () => {
+    // owner decision, 2026-11-09, blind rounds r34/r35: the P2 guide (draw the subject's object,
+    // a second mass beside every slide title, the numbers drawn large) beat the guide that banned
+    // pictures built from shapes, whose decks fell back to big type and a pattern
+    expect(DESIGN_GUIDE).toContain("**Draw the subject's object.**")
+    expect(DESIGN_GUIDE).toContain('Never a token made of a few basic shapes')
+    expect(DESIGN_GUIDE).not.toContain('No pictures built from shapes')
+    expect(DESIGN_GUIDE).toContain('Beside its title every slide carries a second mass')
+    expect(DESIGN_RULES).toContain("Draw the subject's main object as a real line illustration, never a token of a few basic shapes")
+    expect(DESIGN_RULES).toContain('every slide has a second mass beside its title')
+    expect(DESIGN_RULES).not.toContain('out of basic shapes')
+  })
+
+  it('a review fixes a crossing by moving or scaling, never by deleting the drawing', () => {
+    // owner decision, 2026-11-09 (design bench r34/r35, REVIEW_KEEP_ART)
+    expect(REVIEW_SHEET).toContain('never by deleting the drawing')
+    expect(REVIEW_SHEET).toMatch(/enlarge the main visual or the facts left so the area is used again/)
   })
 
   it('the design guide sends image prompts to the user in the answer, never onto the page', () => {

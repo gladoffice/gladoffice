@@ -476,8 +476,9 @@ describe('artboard agent template tools', () => {
     // 37,228 with the style prompts' guide merged into it (2026-11-08); 40,654 with the
     // ideas from open-design's prompts and the edit rule (2026-11-08); 41,894 with the review
     // sheet as the guide's section 11 and the language rule (2026-11-09, owner decisions);
-    // 42,493 with real charts in the review sheet, duplicated wording trimmed (2026-11-09).
-    expect(bytes, `${bytes} UTF-8 bytes`).toBeLessThanOrEqual(42_500)
+    // 42,493 with real charts in the review sheet, duplicated wording trimmed (2026-11-09);
+    // 37,767 with the design bench's P2 guide (2026-11-09, owner decision after r34/r35).
+    expect(bytes, `${bytes} UTF-8 bytes`).toBeLessThanOrEqual(39_300)
   })
 })
 

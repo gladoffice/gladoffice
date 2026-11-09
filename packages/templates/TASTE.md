@@ -2,7 +2,7 @@
 
 # TASTE.md: what makes an GladOffice template stunning
 
-<!-- A condensation of this file for anyone making a design (not a template) is DESIGN_GUIDE in packages/artboard/src/agent/design-guide.ts, which AIs read on demand (docs/spec/ai.md, Design rules): mirror design edits there. -->
+<!-- The guide for anyone making a design (not a template) is DESIGN_GUIDE in packages/artboard/src/agent/design-guide.ts (docs/spec/ai.md, Design rules). It began as a condensation of this file; since 2026-11-09 it is the design bench's arm P2 and changes through the bench (tools/design-bench), not by mirroring this file. -->
 
 The essence of two design skills, taste-skill (Leonxlnx) and Impeccable (Paul Bakaus).
 They target web front-ends. This file translates only the parts that matter for a static,
