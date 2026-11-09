@@ -41,6 +41,14 @@ decoration: applying another template replaces them.
   - Designs: optional; a single-page design needs none.
 - **Slides layouts:** a text box with a `placeholder` (layouts.ts) has the role of that
   placeholder (`title`, `subtitle`, `body`, …) unless it sets its own.
+- **Search.** The telling page kinds are search words of the template (its facets, `f`,
+  English): the deck pages `agenda`, `timeline`, `stats`, `quote`, `comparison`, `team`;
+  the site pages `about`, `services`, `pricing`, `blog`, `contact`; the site sections
+  `features`, `gallery`, `testimonial`, `pricing`, `team`, `faq`, `contact`; the app
+  screens `onboarding`, `profile`, `settings` (owner decision, 2026-11-09). Kinds most
+  templates of a kind have, or that say nothing on their own (`title`, `content`,
+  `closing`, `home`, `hero`, `nav`, `footer`, `other`…), are left out. Acceptance:
+  `a template's telling page kinds are search words` (`packages/templates/src/facets.test.ts`).
 - **Validator:** `role`, page `role` and `section` take only the values above; a group
   with role `collection` has at least two children with role `item`. Every template
   page has at least one element with a text or media role. Acceptance: `roles take only
@@ -241,7 +249,24 @@ first places and categories without templates` (`packages/templates/src/style-co
   names in the 24 other languages of the lexicon (`styles/i18n`, `looks/i18n`; Traditional
   Chinese is generated), so a style or a look is found by its name in any language. A
   template's catalogue entry lists its style and look ids; its search data carries the
-  English names of both, searched with the weight of tags (`s`). English has search terms
+  English names of both, searched with the weight of tags (`s`). A style's aliases (its
+  earlier ids, stylepick's `data/aliases.json`, hyphens as spaces) are English terms of its
+  concept too (owner decision, 2026-11-09). The words of a template's styles (stylepick's
+  English keywords of the style and the English words of its tags, `data/keywords/en.json`)
+  are searched too, with a low weight (0.5, below on-canvas text): each category's search
+  file holds them once per style its templates have (`styleWords`: style id → words), and
+  a query in another language reaches them through the lexicon's concepts (the Chinese for "funny" → funny).
+  A query word that names a style never matches them: a botanical style's keyword "botanical
+  watercolor" would pass for the watercolor style (`a word naming a style never matches another
+style's keywords`, `packages/artboard/src/search/templateSearch.test.ts`).
+  Other languages' names are not copied into every template: indexing every language's
+  names of each template's styles, looks and uses made the index take three to four times
+  as long to build (2026-11-09: 6 s → 23 s for 11,688 templates in Bun), while the lexicon
+  maps each of those names to the English name the index holds.
+  With 11,688 templates (2026-11-09) the style words, the uses' own field and the page kinds
+  took the category search files from 3,277 to 3,730 KiB Brotli (4,500 to 5,045 KiB gzip;
+  Presentation 831 to 925 KiB, within its 1,024 KiB ceiling) and the full index's build from
+  5.3 to 6.1 s in Bun. English has search terms
   beyond the name too (owner decision, 2026-10-28): `i18n/en.json` of either vocabulary
   (`{ "<id>": ["English name", "search term", …] }`; for styles stylepick's
   `data/names/en.json`, copied by `stylepick:vocabulary`) lists them, the label first, and
@@ -249,7 +274,9 @@ first places and categories without templates` (`packages/templates/src/style-co
   loads (`searchCatalog`, editors.md). It needs no coverage: only the styles and looks with
   other English words have an entry. Tests: `a look's or a style's name in any language
 finds templates with it`, `English and Chinese search terms beyond the names find the
-style or look` (`packages/templates/src/search.multilingual.test.ts`), `a Latin query
+style or look`, `a style's alias finds templates with the style` (`packages/templates/src/search.multilingual.test.ts`),
+`a style's keywords find its templates below a template that names the word`
+(`packages/artboard/src/search/templateSearch.test.ts`), `a Latin query
 loads the English shard of style and look terms`
   (`packages/artboard/src/gallery/catalogSearch.test.ts`).
 - **In the gallery** (shell.md, Home › Templates › Gallery filters): a Style filter (the
@@ -449,10 +476,13 @@ apply <output.jsonl>…` checks every line (known template, known ids, at most t
   `fun-and-memes` existed (Codex `gpt-6-astra` xhigh, with page text and thumbnails).
 - **Search.** As for occasions: the catalogue build adds every use case to the search lexicon
   as a concept (its English name lowercased) with its names and search terms in every
-  language, and a template's search data carries the English names of its use cases with
-  the weight of descriptions (`d`), lower than tags: a use case must not outrank the category
-  or the tags a query names ("flyer for a bakery" still finds a flyer first). The catalogue
-  entry lists the ids (`uses`).
+  language, and a template's search data carries the English names of its use cases in a
+  field of their own (`u`), with the weight of tags (owner decision, 2026-11-09; before, they
+  were folded into the descriptions, `d`), so a use case's name in any language finds its
+  templates as well as a tag does: the lexicon maps the name to the English one the index
+  holds. The catalogue entry lists the ids (`uses`). Acceptance: `a use case's name in any
+language finds its templates` (`packages/templates/src/search.multilingual.test.ts`), `a
+use case's name ranks its templates like a tag, above a description` (`packages/artboard/src/search/templateSearch.test.ts`).
 - **In the gallery** the names come from `search/uses.<lang>.json`
   (`{ "groups": { "<group>": "name" }, "uses": { "<id>": ["name", "<group>"] } }`, English
   where a language has no name), fetched when the Use filter first opens or an address names

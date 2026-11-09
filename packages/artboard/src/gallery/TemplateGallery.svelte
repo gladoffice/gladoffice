@@ -13,7 +13,7 @@
     filterByFacets,
     type TemplateView,
   } from './facets'
-  import { catalogCategories, loadCatalog, searchCatalog } from './catalogSearch'
+  import { catalogCategories, lexiconLoader, loadCatalog, searchCatalog } from './catalogSearch'
   import TemplateCard from './TemplateCard.svelte'
   import ChoiceFilter from './ChoiceFilter.svelte'
   import SizeFilter from './SizeFilter.svelte'
@@ -316,6 +316,8 @@
   // the style picker in filter mode, loaded on demand
   let Picker = $state.raw<typeof StylePickerView | null>(null)
   let pickerOpen = $state(false)
+  // the picker searches with the template search's lexicon too (editors.md, Style picker)
+  const pickerLexicon = $derived(lexiconLoader(library, () => locale.current))
   async function openPicker() {
     try {
       Picker ??= (await import('../stylepicker/StylePicker.svelte')).default
@@ -650,6 +652,7 @@
         ? { id: style, name: styleName?.id === style ? styleName.name : undefined }
         : undefined}
       counts={styleCounts}
+      lexicon={pickerLexicon}
       onPick={(choice) => {
         styleName = choice
         set({ style: choice?.id })

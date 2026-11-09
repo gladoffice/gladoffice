@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 import type { TemplateCatalog } from '../components/config'
 import { trackCategories } from '../i18n/template-names'
+import type { Lexicon } from '../search/expand'
 import { lexiconQueryShards } from '../search/lexicon-shards.mjs'
 import {
   lazyTemplateSearch,
@@ -50,7 +51,12 @@ export function getCatalogSearch(
         ),
       ),
     ]).then(([index, parts]) => {
-      const resources: SearchResources = { extras: {}, lexicon: {}, categoryTerms: {} }
+      const resources: SearchResources = {
+        extras: {},
+        lexicon: {},
+        categoryTerms: {},
+        styleWords: {},
+      }
       // categories usually share one lexicon and one synonym table: copy each once
       const copied = new Set<object>()
       const merge = (into: object, from: object | undefined) => {
@@ -59,6 +65,7 @@ export function getCatalogSearch(
       }
       for (const part of parts) {
         Object.assign(resources.extras!, part.extras)
+        Object.assign(resources.styleWords!, part.styleWords)
         merge(resources.lexicon!, part.lexicon)
         merge(resources.categoryTerms!, part.categoryTerms)
       }
@@ -85,6 +92,57 @@ const SCRIPT_LANGS: [RegExp, string[]][] = [
 const LATIN_LANGS = ['cs', 'de', 'es', 'fr', 'id', 'it', 'ms', 'nl', 'pl', 'pt', 'sv', 'tr', 'vi']
 const LATIN = /[a-zÀ-ɏ]/i
 
+/**
+ * The languages whose lexicon a query needs: the UI language's, English's for a Latin query
+ * (style and look terms beyond their names, template-semantics.md) and those of the
+ * query's writing systems.
+ */
+const queryLangs = (query: string, lang: string): string[] => [
+  lang,
+  ...(LATIN.test(query) ? ['en'] : []),
+  ...SCRIPT_LANGS.flatMap(([script, langs]) => (script.test(query) ? langs : [])),
+]
+
+/**
+ * The numbered lexicon buckets of `langs` that `query` needs and `done` does not hold yet
+ * (`<lang>.<n>`), loaded; each is added to `done` once loaded.
+ */
+async function lexiconTables(
+  library: TemplateCatalog,
+  langs: string[],
+  query: string,
+  done: Set<string>,
+): Promise<Lexicon[]> {
+  const wanted = [...new Set(langs)].flatMap((lang) => {
+    const count = library.lexiconShards?.[lang]
+    return count
+      ? lexiconQueryShards(query, count)
+          .map((n) => ({ lang, n, key: `${lang}.${n}` }))
+          .filter(({ key }) => !done.has(key))
+      : []
+  })
+  const tables = await Promise.all(wanted.map(({ lang, n }) => library.loadLexicon!(lang, n)))
+  return wanted.flatMap(({ key }, i) => {
+    if (done.has(key)) return []
+    done.add(key)
+    return [tables[i]!]
+  })
+}
+
+/**
+ * The style picker's lexicon (editors.md, Style picker › Search): for each query, the
+ * lexicon tables a template search of it loads (`queryLangs`) that it has not had yet.
+ * Undefined for a library without a lexicon loader.
+ */
+export function lexiconLoader(
+  library: TemplateCatalog,
+  lang: () => string,
+): ((query: string) => Promise<Lexicon[]>) | undefined {
+  if (!library.loadLexicon) return undefined
+  const done = new Set<string>()
+  return (query) => lexiconTables(library, queryLangs(query, lang()), query, done)
+}
+
 /** each engine's numbered lexicon buckets already added, by its pending build */
 const extended = new WeakMap<Promise<TemplateSearch>, Set<string>>()
 
@@ -97,23 +155,11 @@ async function addLexicons(
 ) {
   let done = extended.get(pending)
   if (!done) extended.set(pending, (done = new Set()))
-  const wanted = [...new Set(langs)].flatMap((lang) => {
-    const count = library.lexiconShards?.[lang]
-    return count
-      ? lexiconQueryShards(query, count)
-          .map((n) => ({ lang, n, key: `${lang}.${n}` }))
-          .filter(({ key }) => !done.has(key))
-      : []
-  })
   const [engine, tables] = await Promise.all([
     pending,
-    Promise.all(wanted.map(({ lang, n }) => library.loadLexicon!(lang, n))),
+    lexiconTables(library, langs, query, done),
   ])
-  wanted.forEach(({ key }, i) => {
-    if (done.has(key)) return
-    engine.extend(tables[i]!)
-    done.add(key)
-  })
+  for (const table of tables) engine.extend(table)
   return engine
 }
 
@@ -140,12 +186,7 @@ export async function searchCatalog(
     addLexicons(
       library,
       pending,
-      [
-        lang,
-        // English style and look terms beyond their names (template-semantics.md)
-        ...(LATIN.test(query) ? ['en'] : []),
-        ...SCRIPT_LANGS.flatMap(([script, langs]) => (script.test(query) ? langs : [])),
-      ],
+      queryLangs(query, lang),
       query,
     ),
     indexed,

@@ -1,20 +1,24 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
   // The style search (docs/spec/styles-site.md, Search): an index of names and other names,
-  // fetched once on first focus; the results are links to the style pages. In the top bar;
+  // and its synonyms, fetched once on first focus; the results are links to the style pages. In the top bar;
   // on a phone it is a magnifier until focused (CSS, site.css), and Esc leaves it.
-  import { fold, matches, type Entry } from '../lib/search-core'
+  import { fold, matches, queryExpansion, type Entry } from '../lib/search-core'
+  import type { Expansion } from '../../../../packages/artboard/src/search/expand'
 
   interface Props {
     lang: string
     home: string
     index: string
+    /** `synonyms-<lang>.json` */
+    synonyms: string
     strings: { label: string; placeholder: string; none: string; one: string; other: string }
   }
-  let { lang, home, index, strings }: Props = $props()
+  let { lang, home, index, synonyms, strings }: Props = $props()
 
   let query = $state('')
   let entries = $state.raw<Entry[]>([])
+  let expansion = $state.raw<Expansion | undefined>()
   let loading: Promise<void> | undefined
   let open = $state(false)
   let active = $state(0)
@@ -29,9 +33,15 @@
       .catch(() => {
         loading = undefined
       })
+    // without synonyms the search still answers as typed
+    if (!expansion)
+      fetch(synonyms)
+        .then((r) => (r.ok ? r.json() : {}))
+        .then((table) => (expansion = queryExpansion(table)))
+        .catch(() => {})
   }
 
-  const results = $derived(query.trim() ? matches(entries, fold(query)).slice(0, 12) : [])
+  const results = $derived(query.trim() ? matches(entries, fold(query), expansion).slice(0, 12) : [])
   const count = $derived(
     query.trim()
       ? (new Intl.PluralRules(lang).select(results.length) === 'one'

@@ -11,11 +11,13 @@ export const TEST_INDEX = readdirSync(join(here, 'catalog'))
   .flatMap((file) => read(`./catalog/${file}`)) as TemplateMeta[]
 TEST_INDEX.sort((a, b) => (a.id < b.id ? -1 : 1))
 // every lexicon shard, merged: the corpus tests search in all languages at once
-export const TEST_SEARCH: SearchResources = { extras: {}, lexicon: {} }
+export const TEST_SEARCH: SearchResources = { extras: {}, lexicon: {}, styleWords: {} }
 for (const file of readdirSync(join(here, 'search'))) {
   if (file.startsWith('looks.') || file.startsWith('uses.')) continue
   if (!file.startsWith('lexicon.')) {
-    Object.assign(TEST_SEARCH.extras!, read(`./search/${file}`).extras)
+    const { extras, styleWords } = read(`./search/${file}`)
+    Object.assign(TEST_SEARCH.extras!, extras)
+    Object.assign(TEST_SEARCH.styleWords!, styleWords)
     continue
   }
   for (const [concept, terms] of Object.entries(

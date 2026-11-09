@@ -951,11 +951,14 @@ written with the engine's (5.8.11), one pair per interface language (zh-TW gener
 - `styleNamesPath(lang)` → `<hash>/picker/style-names-<lang>.json` (≤ 32 KB gzip, checked):
   style id → name, the browse file's names alone, for a template preview's Style row
   (shell.md, Preview facts link to the gallery); generated with the rest, never in git.
-- `searchPath(lang)` → `<hash>/picker/search-<lang>.json` (≤ 120 KB gzip; fetched on the first
-  keystroke): per style its names in the language, its keywords in their order (where the file would
-  pass its budget, each style keeps its first keywords, as many as fit), then the English name
-  (other languages) or the aliases (English). `searchDocs(file)` → `{ id, terms }[]`, indexed by
-  the app.
+- `searchPath(lang)` → `<hash>/picker/search-<lang>.json` (≤ 320 KB gzip, checked; fetched on the
+  first keystroke): per style its names in the language, all its keywords in their order, the
+  words of its tags (`data/keywords/<lang>.json` `tags`) and the names of its family and
+  sub-category, then the English name, keywords, tag words and category names and the aliases
+  (owner decision, 2026-11-09: nothing cut; the budget was 120 KB while each style kept only its
+  first keywords, which left out Chinese keywords meaning "funny"). Sizes on 2026-11-09: 109 KiB
+  gzip (English) to 297 KiB (Russian), most languages 220–280 KiB (before: 98–113 KiB). `searchDocs(file)` →
+  `{ id, terms }[]`, indexed by the app.
 
 ```ts
 const p = browse(file)   // one language

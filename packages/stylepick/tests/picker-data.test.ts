@@ -44,6 +44,17 @@ describe('picker data', () => {
     expect(zh.terms).toContain(styles.find((s) => s.id === 'ukiyo-e')!.name.en)
   })
 
+  it('searches all keywords, tag words and category names, in the language and English', () => {
+    const zh = searchData('zh').find((d) => d.id === 'rage-comic')!
+    const en = searchData('en').find((d) => d.id === 'rage-comic')!
+    // every keyword: the Chinese 'funny face comic' was cut with the old budget (owner report, 2026-11-09)
+    expect(zh.terms).toEqual(expect.arrayContaining(['搞笑脸漫画', '整蛊漫画', 'troll comic']))
+    // a tag's words (intensity-exaggerated) and the category names, in both languages
+    expect(zh.terms).toEqual(expect.arrayContaining(['夸张', '网络美学', 'exaggerated']))
+    expect(en.terms).toEqual(expect.arrayContaining(['exaggerated', 'Digital and internet', 'Internet aesthetics']))
+    expect(zh.terms.indexOf('夸张')).toBeLessThan(zh.terms.indexOf('Rage comic'))
+  })
+
   it('gives the styles a synonym group names every word of the group (data/synonyms.json)', () => {
     const anime = searchData('en')
       .filter((d) => d.terms.some((t) => /\b(anime|manga)\b/i.test(t)))
@@ -67,7 +78,7 @@ describe('picker data', () => {
   it('stays within the budgets in every language', () => {
     for (const lang of LANGS) {
       expect(size(packBrowse(browseData(lang))), `browse ${lang}`).toBeLessThanOrEqual(80 * 1024)
-      expect(size(packSearch(searchData(lang))), `search ${lang}`).toBeLessThanOrEqual(120 * 1024)
+      expect(size(packSearch(searchData(lang))), `search ${lang}`).toBeLessThanOrEqual(320 * 1024)
     }
   })
 })

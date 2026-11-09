@@ -16,6 +16,7 @@ import {
   type PreviewRequest,
 } from './previews'
 import { buildStyleSearch } from './search'
+import { queryExpansion } from '../search/expand'
 import { STYLE_FAVOURITES_KEY as FAVOURITES_KEY } from '@gladoffice/ui/style-favourites'
 import { RECENT_KEY, RECENT_LIMIT, StyleLists } from './storage.svelte'
 import { testBrowse, testCards, testSearchDocs } from './test-picker'
@@ -63,6 +64,37 @@ describe('style search', () => {
     expect(search('oil')).toEqual(['oil-painting'])
     // no character matches anything else by itself
     expect(search('网格')).toEqual(['swiss-grid'])
+  })
+
+  // owner decision, 2026-11-09: one search across the gallery, the picker and the style site
+  const docs = [
+    // names, keywords, tag words and category names in Chinese, then the same in English
+    { id: 'rage-comic', terms: ['暴走漫画', '搞笑脸漫画', '夸张', '数字与网络', 'Rage comic', 'funny face comic', 'exaggerated', 'Digital & internet'] },
+    { id: 'pop-art', terms: ['波普艺术', '幽默', 'Pop art', 'humor'] },
+    { id: 'ink-wash', terms: ['水墨画', '写意', '艺术流派', 'Ink wash painting', 'Art movements'] },
+  ]
+  it('the picker finds a style by any of its keywords, tag words and category names', () => {
+    const search = buildStyleSearch(docs)
+    expect(search('搞笑')).toEqual(['rage-comic'])
+    expect(search('夸张')).toEqual(['rage-comic'])
+    expect(search('艺术流派')).toEqual(['ink-wash'])
+    expect(search('exaggerated')).toEqual(['rage-comic'])
+  })
+  it('a synonym from the lexicon finds a style whose data has only another word for it', () => {
+    const expansion = queryExpansion()
+    const search = buildStyleSearch(docs, expansion)
+    expect(search('滑稽')).toEqual([])
+    // the lexicon arrives later (the gallery loads its shards for the query)
+    expansion.extend({ funny: ['搞笑', '滑稽', 'lustig'] })
+    expect(search('滑稽')).toEqual(['rage-comic'])
+    expect(search('lustig')).toEqual(['rage-comic'])
+  })
+  it('exact hits rank above synonym hits', () => {
+    const expansion = queryExpansion({ humor: ['幽默', '搞笑'] })
+    const search = buildStyleSearch(docs, expansion)
+    // pop-art says the word for humor itself; rage-comic only says another word of the concept
+    expect(search('幽默')).toEqual(['pop-art', 'rage-comic'])
+    expect(search('搞笑')).toEqual(['rage-comic', 'pop-art'])
   })
 })
 

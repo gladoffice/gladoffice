@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // The picker adapter (docs/spec/editors.md, Style picker): stylepick's picker entry
 // over its static data, the files the build writes (tools/engine/build-static.ts).
+import { readFileSync } from 'node:fs'
 import { describe, expect, it, vi } from 'vitest'
 import {
   browsePath,
@@ -10,6 +11,7 @@ import {
 import { staticFiles } from '../../../packages/stylepick/tools/engine/build-static'
 import { categoryId, filterCards } from '../../../packages/artboard/src/stylepicker/filter'
 import { buildStyleSearch } from '../../../packages/artboard/src/stylepicker/search'
+import { queryExpansion } from '../../../packages/artboard/src/search/expand'
 import { createPicker } from '../src/stylepick-picker'
 
 const files = staticFiles()
@@ -98,5 +100,30 @@ describe('the picker adapter', () => {
     const zh = buildStyleSearch(await picker.searchDocs('zh'))
     expect(zh('风格')[0]).toBe('de-stijl')
     expect(zh('浮世')[0]).toBe('ukiyo-e')
+  })
+
+  // owner decision, 2026-11-09 (docs/spec/editors.md, Style picker › Search)
+  it('the Chinese for funny finds rage-comic in the picker', async () => {
+    const docs = await createPicker(read).searchDocs('zh')
+    expect(buildStyleSearch(docs)('搞笑')).toContain('rage-comic')
+    expect(buildStyleSearch(await createPicker(read).searchDocs('zh-TW'))('搞笑')).toContain(
+      'rage-comic',
+    )
+    // a synonym through the template search's Chinese lexicon
+    const shards = JSON.parse(
+      readFileSync(new URL('../../../packages/templates/src/lexicon-shards.json', import.meta.url), 'utf8'),
+    ) as Record<string, number>
+    const expansion = queryExpansion()
+    for (let n = 0; n < shards.zh!; n++)
+      expansion.extend(
+        JSON.parse(
+          readFileSync(
+            new URL(`../../../packages/templates/src/search/lexicon.zh.${n}.json`, import.meta.url),
+            'utf8',
+          ),
+        ),
+      )
+    const search = buildStyleSearch(docs, expansion)
+    expect(search('幽默')).toContain('rage-comic')
   })
 })

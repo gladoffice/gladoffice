@@ -13,6 +13,7 @@ import {
   artworkKinds,
   detectTemplateLanguage,
   imageCount,
+  pageKinds,
   photoCount,
   templateText,
 } from './detect-lang.mjs'
@@ -37,7 +38,7 @@ const manifest = JSON.parse(
 const styleNames = new Map(
   [...readStyles(), ...readLooks(), ...readOccasions()].map((s) => [s.id, s.en]),
 )
-// English names of the use cases, searched with the weight of descriptions (`d` below)
+// English names of the use cases, searched with the weight of tags (`u` below)
 const useNames = new Map(readUses().map((u) => [u.id, u.en]))
 
 const CJK = /[぀-ヿ㐀-䶿一-鿿豈-﫿가-힯]/
@@ -130,7 +131,10 @@ function colorFamily(hex) {
 
 const englishNames = new Intl.DisplayNames(['en'], { type: 'language' })
 
-/** Derived English keywords: orientation, pages, artwork, colour families, design language */
+/**
+ * Derived English keywords: orientation, pages, artwork, colour families, design language and
+ * the telling page kinds (template-semantics.md, Page roles › Search)
+ */
 function facets(t, meta) {
   const out = []
   const r = t.width / t.height
@@ -147,6 +151,7 @@ function facets(t, meta) {
     const f = colorFamily(c)
     if (f && !out.includes(f)) out.push(f)
   }
+  for (const kind of pageKinds(t)) if (!out.includes(kind)) out.push(kind)
   if (meta.lang && meta.lang !== 'und') {
     try {
       out.push(englishNames.of(meta.lang).toLowerCase())
@@ -244,10 +249,9 @@ for (const { t } of sources) {
     x,
     f: facets(t, meta),
   }
-  // a use case's name weighs like a description: it must not outrank the category or the
-  // tags a query names ("flyer for a bakery" wants a flyer)
+  // a use case's name weighs like a tag (template-semantics.md, Uses)
   const uses = (t.uses ?? []).map((id) => useNames.get(id)).filter(Boolean)
-  if (uses.length) search[t.id].d = [[...search[t.id].d, ...uses].join(' ')]
+  if (uses.length) search[t.id].u = uses
   const styles = [...(t.styles ?? []), ...(t.looks ?? []), ...(t.occasions ?? [])]
     .map((id) => styleNames.get(id))
     .filter(Boolean)

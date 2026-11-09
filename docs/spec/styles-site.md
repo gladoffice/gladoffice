@@ -338,7 +338,24 @@ and sharing data of Search engines, below.
   the page's language, and its English name, aliases and keywords on the other languages'
   pages, folded for case and accents, and shows the matches as links, each with its first
   alias (else its English name) beside it (owner report 2026-11-09: a Chinese keyword found nothing on the
-  Chinese pages; `search finds a style by its keywords and its tags in the page's language`). On a style page it sits in the top
+  Chinese pages; `search finds a style by its keywords and its tags in the page's language`).
+  Synonyms (owner decision, 2026-11-09): a query word or phrase also matches the words of the
+  concepts it stands for in the template search's lexicon (`packages/templates/lexicon`, the
+  shards in `packages/templates/src/search`), in the page's language and English, with the
+  template search's query expansion (`packages/artboard/src/search/expand.ts`); the Chinese for
+  "humor" finds a style whose words say only the Chinese for "funny". The lexicon comes in `synonyms-<lang>.json`, fetched with the
+  index on the first search, and holds only the concepts that can matter for styles: those
+  with a word that occurs in some style's search text in that language and at least one other
+  word (`styleSynonyms`, `src/lib/synonyms.ts`). Exact hits (every query word in the style's
+  text) come first, ranked as before; the hits only a synonym finds follow. Acceptance
+  (`tests/search.test.ts`): `a synonym from the lexicon finds a style whose words have only
+another word for it`, `exact hits rank above synonym hits`, `the synonyms file keeps only the
+concepts that can matter for styles`; with the real data (`tests/style-words.test.ts`): `the Chinese for funny finds
+rage-comic on the Chinese pages, and the Chinese for humor finds it through the lexicon`. Sizes on 2026-11-09
+(gzip): 3.9 KB of synonyms on the English pages (only the English terms of styles and looks
+beyond their names), 66–106 KB on the others (3,700–4,700 concepts), beside an index of
+110–290 KB; English has no synonym table of its own, so "humor" finds only what says humor
+there. On a style page it sits in the top
   bar; Enter opens the first match. On Home the browser's own search box takes its place;
   without JavaScript the bar's form sends `?q=` to Home, which the browser reads.
 - **Style page** (`/styles/<style-id>`): a breadcrumb (family › sub-category › the style),

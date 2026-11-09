@@ -4081,11 +4081,26 @@ English`, `every build has the picker service, its data loaded only when asked`.
   the gallery's empty result. The first choice, **Any style**,
   is the default and clears the filter (`onPick(undefined)`). The lists as tabs (Recommended, All
   styles, Favourites, Recently used), search over `searchDocs(locale)` (prefix and fuzzy,
-  names first as they are typed, the template search's tokenizer), the category tree and
+  names first as they are typed, the template search's tokenizer; Search, below), the category tree and
   the facets (era, region, use, complexity, the eight temperament axes), the style cards,
   Not sure?, and the per-viewer favourites and recently used lists (localStorage, every
   access in try/catch). Only the rows near the viewport are in the DOM
   (`stylepicker/virtual.ts`).
+- **Search** (owner decision, 2026-11-09: one search across the gallery, the picker and the
+  style site). A style's search document (stylepick.md §7.1) holds its names, all its
+  keywords, the words of its tags and the names of its family and sub-category in the
+  user's language, then the same in English and its aliases. A query expands through the
+  template search's lexicon the same way (`search/expand.ts`, shared with
+  `templateSearch.ts`): each query word or phrase also matches the English concepts it
+  stands for and their words in the languages loaded, so the Chinese for "humor" finds a style
+  whose data says only the Chinese for "funny". The gallery hands the picker its lexicon shards
+  (`lexicon(query)`, the same shards a template search of the query loads, `searchCatalog`);
+  without it the picker searches its documents as they are. Exact hits come first (the
+  names as typed, then the index's hits for the query as typed); the hits only a synonym
+  finds follow. Acceptance (`packages/artboard/src/stylepicker/search.test.ts`): `the
+picker finds a style by any of its keywords, tag words and category names`, `a synonym
+from the lexicon finds a style whose data has only another word for it`, `exact hits rank
+above synonym hits`; with the real data (apps/web): `the Chinese for funny finds rage-comic in the picker`.
 - **Style card** (owner decision, 2026-11-03: simpler cards; `StyleCardView.svelte`). Exactly
   three rows: the style's two or three pictures (drawn whole at 3:2, never cropped); its
   name; and a row of small controls: its number of templates, **More like this** (an icon

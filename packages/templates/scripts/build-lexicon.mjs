@@ -12,13 +12,20 @@
  * their English search terms beyond the name make an `en` language. Every occasion is one as
  * well (occasions/occasions.json and occasions/i18n), with the date of a fixed-date occasion
  * as every language writes it (scripts/occasion-names.mjs). Every use case is one too
- * (uses/uses.json and uses/i18n, scripts/use-names.mjs).
+ * (uses/uses.json and uses/i18n, scripts/use-names.mjs). A style's or look's aliases (its
+ * earlier ids) are English terms of its concept.
  */
 import { readFileSync, readdirSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { s2twp, toTraditional } from '../../../tools/zh-tw.mjs'
-import { readLookNames, readLooks, readStyleNames, readStyles } from './style-names.mjs'
+import {
+  readAliases,
+  readLookNames,
+  readLooks,
+  readStyleNames,
+  readStyles,
+} from './style-names.mjs'
 import { occasionDateTerms, readOccasionNames, readOccasions } from './occasion-names.mjs'
 import { readUseNames, readUses, writeUseLabels } from './use-names.mjs'
 
@@ -99,6 +106,12 @@ export function buildLexicon() {
       if (ratio < MIN_COVERAGE) failed = true
     }
   }
+
+  // a style's or look's earlier ids are English terms of it (template-semantics.md, Styles and
+  // looks): "acrylic painting" finds the style it became
+  const english = new Map([...readStyles(), ...readLooks()].map((row) => [row.id, row.en]))
+  for (const [alias, id] of Object.entries(readAliases()))
+    if (english.has(id)) add('en', english.get(id).toLowerCase(), [alias.replace(/-/g, ' ')])
 
   // the dates of fixed-date occasions in every language of the lexicon: the UI language's
   // shard always loads, so `12-25` is found whatever the UI language

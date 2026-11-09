@@ -2,7 +2,13 @@
 import { describe, expect, it, vi } from 'vitest'
 import type { TemplateLibrary } from '../components/config'
 import type { TemplateMeta } from '../types'
-import { catalogCategories, getCatalogSearch, loadCatalog, searchCatalog } from './catalogSearch'
+import {
+  catalogCategories,
+  getCatalogSearch,
+  lexiconLoader,
+  loadCatalog,
+  searchCatalog,
+} from './catalogSearch'
 import { lexiconBucket } from '../search/lexicon-shards.mjs'
 const meta: TemplateMeta = {
   id: 'a',
@@ -89,6 +95,17 @@ describe('searchCatalog', () => {
     const german = libraryWith()
     expect(await searchCatalog(german.library, 'lebenslauf', 'de')).toEqual(['a'])
     expect(german.loaded()).toEqual(['de'])
+  })
+
+  it("the picker's lexicon loads the shards a template search would, each once", async () => {
+    const { library, loaded } = libraryWith()
+    const lexicon = lexiconLoader(library, () => 'de')!
+    const tables = await lexicon('简历')
+    expect(tables).toHaveLength(5)
+    expect(tables).toEqual(expect.arrayContaining([shards.de, shards.zh, shards.ja]))
+    expect(loaded()).toEqual(['de', 'ja', 'ko', 'zh', 'zh-TW'])
+    expect(await lexicon('履歴書')).toEqual([])
+    expect(lexiconLoader({ ...library, loadLexicon: undefined }, () => 'de')).toBeUndefined()
   })
 
   it("loads the shards of the query's writing system", async () => {

@@ -54,12 +54,16 @@ it('searching in each added language finds a localized style and its page', asyn
     )
     vi.stubGlobal(
       'fetch',
-      vi.fn(async () => new Response(JSON.stringify(entries))),
+      vi.fn(
+        async (url: string) =>
+          new Response(JSON.stringify(url.includes('/synonyms-') ? {} : entries)),
+      ),
     )
     render(Search, {
       lang,
       home: pagePath(lang),
       index: `/styles/search-${lang}.json`,
+      synonyms: `/styles/synonyms-${lang}.json`,
       strings: {
         label: s.searchLabel,
         placeholder: s.searchPlaceholder,

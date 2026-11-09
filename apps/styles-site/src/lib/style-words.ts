@@ -1,13 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 // A style's words beyond its name (docs/spec/styles-site.md, Languages, Pages): its aliases,
 // keywords and tags, as the style page lists them, the JSON-LD names them and the search
-// index holds them. Pure.
+// index holds them (`searchEntries`). Pure.
 import type { BrowseDefs } from './browse'
+import { entryOf, type Entry } from './search-core'
 import type { SiteLang, Style, StyleTag } from './types'
 import { browseUrl } from './urls'
 
 /** a row under the style's name: its label's string key and its items, a tag's with a link */
-export interface WordRow {
+interface WordRow {
   key: 'alsoCalled' | 'keywordsLabel' | 'tagsLabel'
   items: { name: string; href?: string }[]
 }
@@ -17,13 +18,13 @@ export const listSeparator = (lang: SiteLang) =>
   lang === 'zh' || lang === 'zh-TW' || lang === 'ja' ? '、' : ', '
 
 /** a tag's name in the page's language: the mood filter's name of its pole */
-export function tagName(tag: StyleTag, axes: BrowseDefs['axes']): string {
+function tagName(tag: StyleTag, axes: BrowseDefs['axes']): string {
   const axis = axes.find((a) => a.id === tag.axis)
   return axis ? (tag.pole < 0 ? axis.low : axis.high) : tag.id
 }
 
 /** a tag's link: Home with the mood filter leaning to its pole, which every tagged style passes */
-export const tagLink = (lang: SiteLang, tag: StyleTag) =>
+const tagLink = (lang: SiteLang, tag: StyleTag) =>
   browseUrl(lang, { mood: { [tag.axis]: tag.pole }, page: 1 })
 
 const tagsOf = (style: Style, tags: Record<string, StyleTag>) =>
@@ -54,7 +55,7 @@ export const alternateNames = (style: Style, lang: SiteLang) => [
 ]
 
 /** the words search matches besides the name: aliases, keywords, then tag names and words */
-export function searchWords(
+function searchWords(
   style: Style,
   lang: SiteLang,
   tags: Record<string, StyleTag>,
@@ -64,3 +65,20 @@ export function searchWords(
   for (const t of tagsOf(style, tags)) words.push(tagName(t, axes), ...t.words[lang])
   return [...new Set(words)]
 }
+
+/** the search index of one language (`search-<lang>.json`): an entry per style */
+export const searchEntries = (
+  styles: readonly Style[],
+  lang: SiteLang,
+  tags: Record<string, StyleTag>,
+  axes: BrowseDefs['axes'],
+): Entry[] =>
+  styles.map((s) =>
+    entryOf(
+      s.id,
+      s.names[lang],
+      searchWords(s, lang, tags, axes),
+      lang === 'en' ? [] : [s.names.en, ...s.aliases.en, ...s.keywords.en],
+      s.aliases[lang][0],
+    ),
+  )

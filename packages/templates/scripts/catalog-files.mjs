@@ -5,6 +5,7 @@ import { brotliCompressSync, constants } from 'node:zlib'
 import { lexiconBucket } from '../../artboard/src/search/lexicon-shards.mjs'
 import { SHELF_CATEGORIES, SHELF_LANGS, SHELF_POOL, shelfPool } from './shelf-core.mjs'
 import { CATALOGUE_NAME_LANGS } from './translations-core.mjs'
+import { readStyleWords } from './style-names.mjs'
 
 /**
  * docs/spec/quality.md (Budgets): Brotli (quality 11) ceilings, in bytes, of the files the
@@ -126,6 +127,9 @@ export function writeCatalog(root, metas, extras, lexicon, names) {
   const curated = Object.values(
     JSON.parse(readFileSync(join(root, 'src/featured.json'), 'utf8')),
   ).flat()
+  // the words of the styles (template-semantics.md, Styles and looks), once per category
+  const words = readStyleWords()
+  const usedWords = {}
   for (const category of new Set(metas.map((m) => m.category))) {
     const index = metas.filter((m) => m.category === category)
     write(`catalog/${category}.json`, index)
@@ -136,7 +140,13 @@ export function writeCatalog(root, metas, extras, lexicon, names) {
       if (Object.keys(own).length) write(`catalog/${category}.${lang}.json`, own)
     }
     const data = Object.fromEntries(index.map((m) => [m.id, extras[m.id]]))
-    write(`search/${category}.json`, { extras: data })
+    const styleWords = Object.fromEntries(
+      [...new Set(index.flatMap((m) => m.styles ?? []))]
+        .sort()
+        .flatMap((id) => (words.has(id) ? [[id, words.get(id)]] : [])),
+    )
+    Object.assign(usedWords, styleWords)
+    write(`search/${category}.json`, { extras: data, styleWords })
     // Home's strip: every interface language's pool (shelf-core.mjs); Home never
     // loads category files.
     if (!SHELF_CATEGORIES.includes(category)) continue
@@ -149,7 +159,7 @@ export function writeCatalog(root, metas, extras, lexicon, names) {
   // The lexicon, numbered hash buckets per language for every category,
   // keeps only concepts whose English words all occur in the catalogue: a concept no
   // template can match (a style nobody uses yet) only costs bytes.
-  const text = JSON.stringify([metas, extras])
+  const text = JSON.stringify([metas, extras, usedWords])
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
