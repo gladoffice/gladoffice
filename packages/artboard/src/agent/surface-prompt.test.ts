@@ -67,6 +67,23 @@ describe.each(variants)('$kind prompt (templates: $templates)', ({ kind, templat
     expect(DESIGN_RULES).toMatch(/Review line/)
   })
 
+  it('the review sheet asks for defects first and small fixes', () => {
+    // owner decision, 2026-11-09, after blind round 23: big redesigns brought new collisions
+    expect(REVIEW_SHEET).toMatch(/Defects first/)
+    expect(REVIEW_SHEET).toMatch(/at most one small/)
+    expect(REVIEW_SHEET).toMatch(/[Nn]ever rebuild a page's layout or add new objects/)
+    expect(REVIEW_SHEET).toMatch(/timeline, chart, diagram or rule near text/)
+    expect(REVIEW_SHEET.indexOf('Defects first')).toBeLessThan(REVIEW_SHEET.indexOf('Design'))
+  })
+
+  it("an empty frame's label names its content, never an instruction", () => {
+    // owner decision, 2026-11-09: "Insert photo of ..." was punished as a leftover
+    for (const text of [DESIGN_GUIDE, REVIEW_SHEET]) {
+      expect(text).toContain("the bakery's sourdough on the counter")
+      expect(text).toMatch(/never an instruction/)
+    }
+  })
+
   it('the design guide sends image prompts to the user in the answer, never onto the page', () => {
     // owner decision, 2026-11-09: blind tests kept finding image prompts printed in frames
     expect(DESIGN_GUIDE).toContain('Image prompts go to the user in your answer, never on the page.')

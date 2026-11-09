@@ -61,7 +61,7 @@ describe('review before finishing', () => {
     )
     const turn = await review(1)
     expect(execute.mock.calls.map(([call]) => [call.name, call.input])).toEqual([
-      ['design_check', { brief: '', snapshot: true, sheet: true, overlay: true }],
+      ['design_check', { brief: '', snapshot: true, sheet: true, views: true }],
       ['render', { pages: [0] }],
     ])
     expect(turn?.images).toEqual([png('B')])
@@ -218,7 +218,7 @@ describe('design review in the dock', () => {
       brief: () => 'Harbor Notes',
     })
     const turn = await review(1)
-    expect(execute.mock.calls[0]![0].input).toMatchObject({ sheet: true, overlay: true })
+    expect(execute.mock.calls[0]![0].input).toMatchObject({ sheet: true, views: true })
     expect(look).toHaveBeenCalledOnce()
     const [prompt, images] = look.mock.calls[0]! as unknown as [string, unknown[]]
     expect(prompt).toContain('Harbor Notes')
@@ -250,13 +250,29 @@ describe('design review in the dock', () => {
     expect(names(execute)).toEqual(['design_check', 'design_check'])
   })
 
-  it('the blind comparison keeps the version the vision model prefers', async () => {
+  it('a fix that lowers the badness is kept with one more error', async () => {
+    // blind round 23, NEWREV2: 16 invented facts removed, one error added (17 -> 2)
+    const look = vi.fn(async (text: string) => (/A or B/.test(text) ? 'A' : ''))
+    const { review, execute } = setup(
+      { design_check: checks(measured(m(1, 16, 0), 'P'), measured(m(2, 0, 0), 'Q')) },
+      true,
+      false,
+      { look, random: () => 0 },
+    )
+    await review(1)
+    await review(3)
+    expect(names(execute)).toEqual(['design_check', 'design_check'])
+    // the badness decided: no blind comparison was asked
+    expect(look.mock.calls.some(([text]) => /A or B/.test(text as string))).toBe(false)
+  })
+
+  it('on equal badness the blind comparison keeps the version the vision model prefers', async () => {
     // random 0: A is the version before the fixes, B the one after
     const prefer = (letter: string) =>
       vi.fn(async (text: string) => (/A or B/.test(text) ? letter : ''))
     const lookAfter = prefer('B')
     const after = setup(
-      { design_check: checks(measured(m(0, 1, 0), 'P'), measured(m(0, 1, 0), 'Q')) },
+      { design_check: checks(measured(m(1, 0, 0), 'P'), measured(m(0, 1, 0), 'Q')) },
       true,
       false,
       { look: lookAfter, random: () => 0 },
@@ -268,7 +284,7 @@ describe('design review in the dock', () => {
     expect(question).toMatch(/A or B/)
     expect(pictures).toEqual([png('P'), png('Q')])
     const before = setup(
-      { design_check: checks(measured(m(0, 2, 0), 'P'), measured(m(0, 1, 0), 'Q')) },
+      { design_check: checks(measured(m(0, 1, 0), 'P'), measured(m(0, 1, 0), 'Q')) },
       true,
       false,
       { look: prefer('A'), random: () => 0 },
@@ -276,18 +292,47 @@ describe('design review in the dock', () => {
     await before.review(1)
     await before.review(3)
     expect(names(before.execute)).toEqual(['design_check', 'design_check', 'restore'])
+    // equal badness and no model that can look: the earlier version stays
+    const blind = setup(
+      { design_check: checks(measured(m(0, 1, 0)), measured(m(1, 0, 0))) },
+      false,
+    )
+    await blind.review(1)
+    await blind.review(3)
+    expect(names(blind.execute)).toEqual(['design_check', 'design_check', 'restore'])
   })
 
-  it('the measures veto a preferred version with more errors or missing facts', async () => {
-    const look = vi.fn(async (text: string) => (/A or B/.test(text) ? 'B' : ''))
-    const { review, execute } = setup(
-      { design_check: checks(measured(m(0, 0, 0), 'P'), measured(m(0, 0, 1), 'Q')) },
-      true,
-      false,
-      { look, random: () => 0 },
-    )
+  it('the vision sibling gets close views of pages with findings or lines near text', async () => {
+    const look = vi.fn(async () => 'Slide 5: the dashed route crosses "GENERAL AVAILABILITY".')
+    const views = (pictures: boolean) =>
+      setup(
+        {
+          design_check: () => ({
+            ...measured(m(1, 0, 0), 'S'),
+            images: [png('S'), png('T'), png('U'), png('V'), png('W'), png('X')],
+          }),
+        },
+        pictures,
+        false,
+        { look },
+      )
+    const blind = views(false)
+    const turn = await blind.review(1)
+    const [, images] = look.mock.calls[0]! as unknown as [string, unknown[]]
+    expect(images).toHaveLength(6)
+    expect(turn?.text).toContain('GENERAL AVAILABILITY')
+    // a model that reads pictures gets them as tool pictures, at most 4
+    const seeing = views(true)
+    expect((await seeing.review(1))?.images).toHaveLength(4)
+  })
+
+  it('the critique asks for defects first and at most one small move a page', async () => {
+    const look = vi.fn(async () => 'none')
+    const { review } = setup({ design_check: () => measured(m(0, 0, 0)) }, false, false, { look })
     await review(1)
-    await review(3)
-    expect(names(execute)).toEqual(['design_check', 'design_check', 'restore'])
+    const [prompt] = look.mock.calls[0]! as unknown as [string]
+    expect(prompt).toMatch(/defects/i)
+    expect(prompt).toMatch(/at most one small/i)
+    expect(prompt).toMatch(/never rebuild/i)
   })
 })
