@@ -10,7 +10,7 @@
 //     (at most 8), findings boxed and numbered, and writes the app's critique: defects first, then
 //     at most one small move a slide; a removed fact's space is tidied with small moves.
 //  3. fix: deepseek-v4-pro continues the draft's conversation (system: SYSTEM plus the arm's text,
-//     plus REVIEW_SHEET when the arm lacks it; user: the brief; assistant: the draft) with the
+//     plus REVIEW_SHEET when the arm has no section 11 of its own; user: the brief; assistant: the draft) with the
 //     app's round message, asking for the Review line and the complete fixed HTML deck.
 //  4. keep the better (keepFixes): the fixed deck is measured again and the lower total badness
 //     wins; only on equal badness deepseek-flash sees the two contact sheets as A and B in random
@@ -39,18 +39,25 @@ const MAX_ROUNDS = 2,
   MAX_FINDINGS = 8000,
   MAX_BRIEF = 4000,
   MAX_VIEWS = 8,
-  MAX_TOKENS = 32768
+  MAX_TOKENS = Number(process.env.MAX_TOKENS) || 393216
 const MIN_SLIDES = +(process.env.MIN_SLIDES || 6)
 const brief = readBrief()
 
 // The vision prompts of agent-review.ts (critique, comparison) and critiqueDefects, word for word.
+// REVIEW_KEEP_ART=1 (arm P2 on, rounds r34 and later) adds KEEP_ART to the critique and the round
+// message: a crossing is fixed by moving or scaling, never by deleting the drawing, and an emptied
+// area is used again. Without it the messages stay those of the earlier rounds.
+const KEEP_ART =
+  process.env.REVIEW_KEEP_ART === '1'
+    ? ' A line, drawing or shape crossing text is fixed by moving or scaling it or the text, never by deleting the drawing; when a fix empties an area, enlarge the main visual or the facts left to use it again.'
+    : ''
 const DEFECT_KINDS =
   'text crossed or touched by a line, rule, dot or shape or by other text, text clipped or off the page, leftovers and notes to the maker, placeholders and empty picture frames, unreadable text, a chart whose lengths do not match its numbers'
 const critiquePrompt = (previous) =>
   [
     'You are the eyes of a designer who cannot see pictures. The pictures show their design as drawn: first one contact sheet of every page, numbered from 1, for fill and variety; then close views of pages with findings or with lines near text, findings boxed and numbered.',
     `The user's words: ${brief.slice(0, MAX_BRIEF) || '(none)'}`,
-    `Review what you see as section 11 of the design guide says, in two parts. First a line "Defects:" and the concrete defects, page by page: ${DEFECT_KINDS}, facts not in the user's words or missing${previous ? ", and cards, rows or boxes the previous review's fixes emptied: the last picture is the contact sheet from before those fixes, and a card, row or box that held content there and is now empty or holds only a heading is a defect" : ''}. ${previous ? 'Any other' : 'A'} card, row or box with only a label or heading, or otherwise hollow, is a suggestion, not a defect. Quote the text you mean and give each one small fix. For a removed fact, tidy the space it leaves: shrink or remove the emptied card, row or box, let the rest share the space, enlarge the facts left. Type sizes, line breaks, spacing, colour and emphasis are not defects unless the text cannot be read. Write "Defects: none" alone on its line when there is none. Then a line "Suggestions:" and, only for a page without defects, at most one small design move. Never rebuild a page's layout or add new objects. Do not praise and do not invent a problem you cannot see. At most 12 short lines.`,
+    `Review what you see as section 11 of the design guide says, in two parts. First a line "Defects:" and the concrete defects, page by page: ${DEFECT_KINDS}, facts not in the user's words or missing${previous ? ", and cards, rows or boxes the previous review's fixes emptied: the last picture is the contact sheet from before those fixes, and a card, row or box that held content there and is now empty or holds only a heading is a defect" : ''}. ${previous ? 'Any other' : 'A'} card, row or box with only a label or heading, or otherwise hollow, is a suggestion, not a defect. Quote the text you mean and give each one small fix.${KEEP_ART} For a removed fact, tidy the space it leaves: shrink or remove the emptied card, row or box, let the rest share the space, enlarge the facts left. Type sizes, line breaks, spacing, colour and emphasis are not defects unless the text cannot be read. Write "Defects: none" alone on its line when there is none. Then a line "Suggestions:" and, only for a page without defects, at most one small design move. Never rebuild a page's layout or add new objects. Do not praise and do not invent a problem you cannot see. At most 12 short lines.`,
   ].join('\n\n')
 const comparisonPrompt = (defects) =>
   [
@@ -239,8 +246,10 @@ for (const draft of drafts) {
   mkdirSync(out, { recursive: true })
   const started = Date.now()
   const guide = await armText(arm)
-  // the review sheet is in the system prompt, as in the app; an arm without it gets it appended
-  const system = [SYSTEM, guide, guide.includes(REVIEW_SHEET) ? '' : REVIEW_SHEET]
+  // the review sheet is in the system prompt, as in the app; an arm without it gets it appended,
+  // and an arm with its own version of section 11 (P2) keeps that one
+  const ownSheet = guide.includes(REVIEW_SHEET) || /^### 11\. Review, then fix$/m.test(guide)
+  const system = [SYSTEM, guide, ownSheet ? '' : REVIEW_SHEET]
     .filter(Boolean)
     .join('\n\n')
   const draftHtml = readFileSync(join(draftDir, 'deck.html'), 'utf8')
@@ -258,7 +267,7 @@ for (const draft of drafts) {
       arm === 'OURS'
         ? 'the current DESIGN_GUIDE (the draft was made with an earlier one)'
         : `arms ${arm}`,
-    reviewSheetAppended: !guide.includes(REVIEW_SHEET),
+    reviewSheetAppended: !ownSheet,
     systemBytes: Buffer.byteLength(system),
     fixModel: MODEL,
     visionModel: VISION,
@@ -374,8 +383,8 @@ for (const draft of drafts) {
           ]
         : []),
       zero
-        ? `The check measured no defects (badness 0). Fix only the defects ${seen.text ? 'the second reviewer names' : 'the findings name'} that are concrete: ${DEFECT_KINDS}. Make no design moves and do not rearrange a page: a clean page stays as it is. Start your answer with the one Review line, then the complete fixed HTML file, fixing only those defects. When there is none, write the Review line and say the work is done, without the HTML.`
-        : "Review the result as section 11 of the design guide says (the review sheet): defects first, then at most one small move on a page without defects. Start your answer with the one Review line, then the complete fixed HTML file, fixing only what the review names; do not restyle what works, never rebuild a page's layout or add new objects. When you remove a fact, tidy the space it leaves with small moves: shrink or remove the emptied card, row or box, let the rest share the space, enlarge the facts left; never leave an empty card or row or a box with only a heading. When nothing needs fixing, write the Review line and say the work is done, without the HTML.",
+        ? `The check measured no defects (badness 0). Fix only the defects ${seen.text ? 'the second reviewer names' : 'the findings name'} that are concrete: ${DEFECT_KINDS}. Make no design moves and do not rearrange a page: a clean page stays as it is.${KEEP_ART} Start your answer with the one Review line, then the complete fixed HTML file, fixing only those defects. When there is none, write the Review line and say the work is done, without the HTML.`
+        : `Review the result as section 11 of the design guide says (the review sheet): defects first, then at most one small move on a page without defects. Start your answer with the one Review line, then the complete fixed HTML file, fixing only what the review names; do not restyle what works, never rebuild a page's layout or add new objects.${KEEP_ART} When you remove a fact, tidy the space it leaves with small moves: shrink or remove the emptied card, row or box, let the rest share the space, enlarge the facts left; never leave an empty card or row or a box with only a heading. When nothing needs fixing, write the Review line and say the work is done, without the HTML.`,
     ].join('\n\n')
     writeFileSync(join(dir, 'message.txt'), text)
     messages.push({ role: 'user', content: text })

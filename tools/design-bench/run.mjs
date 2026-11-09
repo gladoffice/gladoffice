@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // One generation slot: node run.mjs <round> <ARM> <n>
 // System message = SYSTEM plus the arm's text; user message = the brief (BRIEF, default
-// briefs/brief.txt). One DeepSeek call at max_tokens 32768; when the answer is not a complete
+// briefs/brief.txt). One DeepSeek call at max_tokens 393216 (the API maximum, as the app sends; MAX_TOKENS overrides); when the answer is not a complete
 // deck (fewer than MIN_SLIDES slides, default 6, or no </html>) the slot is tried once more.
 // Output: <round>/runs/<RUN>/{deck.html, raw-answer.txt, reasoning.txt, meta.json}
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
@@ -12,7 +12,7 @@ import { SYSTEM, armText, listArms, readBrief, roundDir, runId } from './arms.mj
 const [round, arm, n] = process.argv.slice(2)
 if (!round || !listArms().includes(arm) || !n)
   throw new Error(`usage: run.mjs <round> <${listArms().join('|')}> <n>`)
-const MAX_TOKENS = 32768
+const MAX_TOKENS = Number(process.env.MAX_TOKENS) || 393216
 const MIN_SLIDES = +(process.env.MIN_SLIDES || 6)
 const run = runId(arm, n)
 const out = join(roundDir(round), 'runs', run)
