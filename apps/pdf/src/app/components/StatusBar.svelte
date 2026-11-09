@@ -142,7 +142,6 @@
         zoomOut: t('ribbon.home.zoomOut'),
         zoomIn: t('ribbon.home.zoomIn'),
         zoomLevel: t('status.zoomLevel'),
-        reset: t('status.resetZoom'),
         fitWidth: t('status.fitWidth'),
         fitPage: t('status.fitWidthHeight'),
       }}

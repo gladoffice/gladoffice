@@ -136,7 +136,6 @@
       zoomOut: t('Zoom out'),
       zoomIn: t('Zoom in'),
       zoomLevel: t('Zoom level'),
-      reset: t('Reset zoom to 100%'),
       fitWidth: t('Fit width'),
       fitPage: t('Fit width & height'),
     }}
