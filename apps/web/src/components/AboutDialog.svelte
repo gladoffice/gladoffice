@@ -55,17 +55,37 @@
   $effect(() => {
     if (open && dialog && !dialog.open) dialog.showModal()
   })
+
+  // a click on the backdrop closes it; a press that starts inside (selecting text) does not
+  const outside = (event: MouseEvent) => {
+    const box = dialog?.getBoundingClientRect()
+    return (
+      event.target === dialog &&
+      !!box &&
+      (event.clientX < box.left ||
+        event.clientX > box.right ||
+        event.clientY < box.top ||
+        event.clientY > box.bottom)
+    )
+  }
+  let pressedOutside = false
   $effect(() => {
     if (open) void offlineFilesSize().then((bytes) => (offlineBytes = bytes))
   })
 </script>
 
+<!-- Escape closes it from the keyboard; the backdrop click is the pointer's way out -->
+<!-- svelte-ignore a11y_no_noninteractive_element_interactions, a11y_click_events_have_key_events -->
 <dialog
   id="about-dialog"
   class="shell-dialog about-dialog"
   aria-labelledby="about-title"
   bind:this={dialog}
   onclose={() => (open = false)}
+  onmousedown={(event) => (pressedOutside = outside(event))}
+  onclick={(event) => {
+    if (pressedOutside && outside(event)) dialog?.close()
+  }}
 >
   <div class="ai-dialog-heading">
     <h2 id="about-title">{text('aboutGladOffice')}</h2>

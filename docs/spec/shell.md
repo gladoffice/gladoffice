@@ -61,8 +61,9 @@ hidden bold copy so the bar never shifts (owner decision 2026-10-31). The static
 About dialog in place, without leaving the page (owner decision 2026-10-31): the build
 renders `AboutDialog.svelte` into each static page in the page language, with the
 build's version and links resolved from that page, and the page's own small script
-opens it on an unmodified primary click (`plainClick`). The dialog closes on Escape
-and its close button, as in the app; the app's install and offline-files entries
+opens it on an unmodified primary click (`plainClick`). The dialog closes on Escape,
+its close button and a click outside it, as in the app (owner decision, 2026-11-09;
+`a click outside the About dialog closes it, in the app and on a static page`); the app's install and offline-files entries
 belong to the app and are left out. The icon stays an `<a href>` to `#/about`, so a
 modified click (Ctrl, ⌘, Shift, middle) and a page without JavaScript still enter the
 app, where Home activates and opens the dialog on initial load or hash navigation.

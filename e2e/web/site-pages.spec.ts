@@ -613,6 +613,23 @@ test('static top bars share Home controls without AI and open About in place', a
   await expect(page.locator('#about-dialog')).toBeVisible()
 })
 
+test('a click outside the About dialog closes it, in the app and on a static page', async ({
+  page,
+}) => {
+  for (const path of ['/#/home', '/privacy']) {
+    await page.goto(path)
+    await page.locator('#about-button').click()
+    const about = page.locator('#about-dialog')
+    await expect(about).toBeVisible()
+    // a click inside keeps it open
+    await page.locator('#about-title').click()
+    await expect(about).toBeVisible()
+    // the backdrop: the top-left corner of the window, outside the centred dialog
+    await page.mouse.click(5, 5)
+    await expect(about).toBeHidden()
+  }
+})
+
 test('static site links have no underline, the current page is bold without shifting and body link underlines slide in on hover', async ({
   page,
 }) => {
