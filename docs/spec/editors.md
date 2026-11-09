@@ -1552,16 +1552,15 @@ Home › Zoom menu keeps its steps).
 
 - **Source:** the owner's design editor, as `packages/artboard`. Its home, gallery and
   document manager are folded into the GladOffice shell.
-- **Page toolbar:** Bulk create sits at the inline end (right in LTR, left in RTL)
-  in Design, Website & App and Slides, after any Make page responsive control.
-  On phones the bar scrolls horizontally to reveal the same end-aligned button.
-  Acceptance (Chromium, `e2e/web/bulk-create-alignment.spec.ts`):
-  `Website Bulk create stays at the inline end on desktop`,
-  `Website Bulk create stays at the inline end on phone`,
-  `Design Bulk create stays at the inline end on desktop`,
-  `Design Bulk create stays at the inline end on phone`,
-  `Slides Bulk create stays at the inline end on desktop`,
-  `Slides Bulk create stays at the inline end on phone`.
+- **Bulk create** (owner decision, 2026-11-09): offered in Design and Slides, never in
+  Website & App. It is always in the File menu and the command palette; the page toolbar
+  shows its button only while the page has `{{fields}}`, at the inline end (right in LTR,
+  left in RTL), after any Make page responsive control; on phones the bar scrolls
+  horizontally to reveal it (`the page toolbar shows Bulk create only on a design or deck
+  page with fields`). Acceptance (Chromium, `e2e/web/bulk-create-alignment.spec.ts`):
+  `Design Bulk create is in the File menu and on the toolbar once the page has fields`,
+  `Slides Bulk create is in the File menu and on the toolbar once the page has fields`,
+  `Website has no Bulk create`.
 - **Storage:** documents are files (`.glad`), with recovery like every other editor.
   The imported editor's own IndexedDB "My designs" store is removed.
   - A save marks the document saved when the shell confirms the write (`saved(file)`),

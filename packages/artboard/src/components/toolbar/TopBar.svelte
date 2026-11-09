@@ -12,6 +12,7 @@
   } from 'lucide'
   import { resolveKind } from '../../export/html/kind'
   import { canResize } from '../../data/presets'
+  import { canBulk } from '../../utils/bulk'
   import { platformShortcuts } from '@gladoffice/i18n'
   import FileMenu from '@gladoffice/ui/FileMenu.svelte'
   import { editor } from '../../store/editorStore.svelte'
@@ -72,6 +73,9 @@
         { label: t('Print…'), shortcut: '⌘P', onSelect: () => (ui.dialog = 'print') },
         ...(canResize(resolveKind(editor.doc))
           ? [{ label: t('Resize design'), onSelect: () => (ui.dialog = 'resize') }]
+          : []),
+        ...(canBulk(resolveKind(editor.doc))
+          ? [{ label: t('Bulk create'), onSelect: () => (ui.dialog = 'bulk') }]
           : []),
         { label: t('Commands'), shortcut: '⌘K', onSelect: () => (ui.dialog = 'commands') },
         // PowerPoint's Save as Template: the deck's style in My templates
