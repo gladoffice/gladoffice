@@ -16,4 +16,20 @@ if (dialog && buttons.length) {
       dialog.showModal()
     })
   dialog.querySelector('.ai-dialog-heading button').addEventListener('click', () => dialog.close())
+  // a click on the backdrop closes it, as in the app; a press that starts inside does not
+  const outside = (event) => {
+    const box = dialog.getBoundingClientRect()
+    return (
+      event.target === dialog &&
+      (event.clientX < box.left ||
+        event.clientX > box.right ||
+        event.clientY < box.top ||
+        event.clientY > box.bottom)
+    )
+  }
+  let pressedOutside = false
+  dialog.addEventListener('mousedown', (event) => (pressedOutside = outside(event)))
+  dialog.addEventListener('click', (event) => {
+    if (pressedOutside && outside(event)) dialog.close()
+  })
 }
