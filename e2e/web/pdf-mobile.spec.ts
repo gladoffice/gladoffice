@@ -11,7 +11,7 @@ import en from '../../apps/pdf/src/locales/en.json'
 import de from '../../apps/pdf/src/locales/de.json'
 import ar from '../../apps/pdf/src/locales/ar.json'
 import { dropFile, editor } from './helpers'
-import { inspectPdf } from './pdf-helpers'
+import { inspectPdf, setPdfZoom, zoomPercent } from './pdf-helpers'
 import {
   clickReachable,
   expectChromeRegion,
@@ -357,10 +357,8 @@ for (const profile of mobileProfiles) {
       await selectTab(frame, 'edit')
       // Fit-width text can be entirely inside the run's move-frame hit zone.
       // Use the real zoom control before typing, retaining the narrow app layout.
-      const zoom = frame.getByTestId('zoom-select')
-      await expectReachable(zoom)
-      await zoom.selectOption('1')
-      await expect(zoom).toHaveValue('1')
+      await expectReachable(zoomPercent(frame))
+      await setPdfZoom(frame, 100)
       const run = frame.locator('[data-testid^="pdf-editor-run-"]').first()
       await run.scrollIntoViewIfNeeded()
       await run.click()
@@ -404,9 +402,8 @@ for (const profile of mobileProfiles) {
       await frame.getByTestId('page-input').fill('2')
       await frame.getByTestId('page-input').press('Enter')
       await expect(frame.getByTestId('page-input')).toHaveValue('2')
-      await expectReachable(frame.getByTestId('zoom-select'))
-      await frame.getByTestId('zoom-select').selectOption('1.5')
-      await expect(frame.getByTestId('zoom-select')).toHaveValue('1.5')
+      await expectReachable(zoomPercent(frame))
+      await setPdfZoom(frame, 150)
       await expectMobileShell(page, frame)
       await page.setViewportSize({ width: 1280, height: 800 })
       await expectChromeRegion(status)

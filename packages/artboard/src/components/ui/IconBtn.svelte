@@ -4,6 +4,7 @@
 
   let {
     label,
+    title = label,
     active = false,
     disabled = false,
     onclick,
@@ -12,6 +13,8 @@
     ...hooks
   }: {
     label: string
+    /** the tooltip, when it says more than the name (a shortcut) */
+    title?: string
     active?: boolean
     disabled?: boolean
     onclick?: (e: MouseEvent) => void
@@ -24,7 +27,7 @@
 
 <button
   type="button"
-  title={label}
+  {title}
   aria-label={label}
   {disabled}
   {onclick}

@@ -224,7 +224,11 @@
     "signed": "Podepsáno",
     "encrypted": "Chráněno",
     "previousPage": "Předchozí stránka",
-    "nextPage": "Další stránka"
+    "nextPage": "Další stránka",
+    "zoomLevel": "Úroveň přiblížení",
+    "resetZoom": "Obnovit přiblížení na 100 %",
+    "fitWidth": "Přizpůsobit šířce",
+    "fitWidthHeight": "Přizpůsobit šířce a výšce"
   },
   "dialogs": {
     "password": {
@@ -927,7 +931,8 @@
     "pageLabel": "Stránka {{page}}",
     "copyImage": "Kopírovat obrázek",
     "saveImageAs": "Uložit obrázek jako…",
-    "imageCopied": "Obrázek byl zkopírován do schránky."
+    "imageCopied": "Obrázek byl zkopírován do schránky.",
+    "facingPagesNeedsTwo": "Protilehlé stránky vyžadují dvě nebo více stránek"
   },
   "ocrBar": {
     "text": "Tento soubor PDF vypadá jako naskenovaný, jeho text zatím nelze prohledávat ani kopírovat.",

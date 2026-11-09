@@ -224,7 +224,11 @@
     "signed": "署名済み",
     "encrypted": "保護されています",
     "previousPage": "前のページ",
-    "nextPage": "次のページ"
+    "nextPage": "次のページ",
+    "zoomLevel": "ズームレベル",
+    "resetZoom": "ズームを100%に戻す",
+    "fitWidth": "幅に合わせる",
+    "fitWidthHeight": "幅と高さに合わせる"
   },
   "dialogs": {
     "password": {
@@ -927,7 +931,8 @@
     "pageLabel": "{{page}}ページ",
     "copyImage": "画像をコピー",
     "saveImageAs": "名前を付けて画像を保存…",
-    "imageCopied": "画像をクリップボードにコピーしました。"
+    "imageCopied": "画像をクリップボードにコピーしました。",
+    "facingPagesNeedsTwo": "見開きには2ページ以上が必要です"
   },
   "ocrBar": {
     "text": "このPDFはスキャンされたもののようです。文字はまだ検索・コピーできません。",

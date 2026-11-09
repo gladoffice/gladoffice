@@ -224,7 +224,11 @@
     "signed": "Firmato",
     "encrypted": "Protetto",
     "previousPage": "Pagina precedente",
-    "nextPage": "Pagina successiva"
+    "nextPage": "Pagina successiva",
+    "zoomLevel": "Livello di zoom",
+    "resetZoom": "Reimposta lo zoom al 100%",
+    "fitWidth": "Adatta alla larghezza",
+    "fitWidthHeight": "Adatta a larghezza e altezza"
   },
   "dialogs": {
     "password": {
@@ -927,7 +931,8 @@
     "pageLabel": "Pagina {{page}}",
     "copyImage": "Copia immagine",
     "saveImageAs": "Salva immagine come…",
-    "imageCopied": "Immagine copiata negli appunti."
+    "imageCopied": "Immagine copiata negli appunti.",
+    "facingPagesNeedsTwo": "Le pagine affiancate richiedono due o più pagine"
   },
   "ocrBar": {
     "text": "Questo PDF sembra scansionato, quindi il testo non può ancora essere cercato o copiato.",

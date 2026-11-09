@@ -224,7 +224,11 @@
     "signed": "חתום",
     "encrypted": "מוגן",
     "previousPage": "העמוד הקודם",
-    "nextPage": "העמוד הבא"
+    "nextPage": "העמוד הבא",
+    "zoomLevel": "רמת זום",
+    "resetZoom": "איפוס הזום ל-100%",
+    "fitWidth": "התאמה לרוחב",
+    "fitWidthHeight": "התאמה לרוחב ולגובה"
   },
   "dialogs": {
     "password": {
@@ -927,7 +931,8 @@
     "pageLabel": "עמוד {{page}}",
     "copyImage": "העתק תמונה",
     "saveImageAs": "שמור תמונה בשם…",
-    "imageCopied": "התמונה הועתקה ללוח הגזירים."
+    "imageCopied": "התמונה הועתקה ללוח הגזירים.",
+    "facingPagesNeedsTwo": "עמודים זה מול זה דורשים שני עמודים או יותר"
   },
   "ocrBar": {
     "text": "נראה ש-PDF זה נסרק, ולכן עדיין אי אפשר לחפש בטקסט שלו או להעתיק אותו.",

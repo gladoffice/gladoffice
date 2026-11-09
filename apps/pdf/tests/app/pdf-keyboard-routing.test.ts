@@ -63,3 +63,28 @@ it('PDF global print retains its existing shortcut while a form field is focused
   fireEvent.keyDown(view.getByRole('textbox'), { key: 'p', ctrlKey: true });
   expect(uiStore.getState().dialog?.kind).toBe('print');
 });
+it('PDF Ctrl+0 fits width and height, Ctrl+Alt+0 fits the width and Ctrl+Alt+1 zooms to 100 %, by key code', () => {
+  const view = setup();
+  const stage = view.getByTestId('page-stage');
+  viewStore.setState({ zoom: 0.5, zoomMode: 'custom' });
+  fireEvent.keyDown(stage, { key: '0', code: 'Digit0', ctrlKey: true });
+  expect(viewStore.getState().zoomMode).toBe('fit-page');
+  // Alt+0 types another character on some layouts: the key code decides
+  fireEvent.keyDown(stage, { key: 'º', code: 'Digit0', ctrlKey: true, altKey: true });
+  expect(viewStore.getState().zoomMode).toBe('fit-width');
+  fireEvent.keyDown(stage, { key: '¡', code: 'Digit1', ctrlKey: true, altKey: true });
+  expect(viewStore.getState()).toMatchObject({ zoom: 1, zoomMode: 'custom' });
+  // Ctrl+1 is left to the browser
+  viewStore.setState({ zoom: 0.5 });
+  const plain = fireEvent.keyDown(stage, { key: '1', code: 'Digit1', ctrlKey: true });
+  expect(plain).toBe(true);
+  expect(viewStore.getState().zoom).toBe(0.5);
+  // not while typing in a field
+  fireEvent.keyDown(view.getByRole('textbox'), {
+    key: '0',
+    code: 'Digit0',
+    ctrlKey: true,
+    altKey: true,
+  });
+  expect(viewStore.getState().zoomMode).toBe('custom');
+});

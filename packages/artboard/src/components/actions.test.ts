@@ -7,7 +7,8 @@ import { builtinLayouts, layoutElements } from '../layouts/layouts'
 import { createDocument, createText } from '../utils/factory'
 import { cellId } from '../utils/table'
 import type { TextElement } from '../types'
-import { nextPlaceholder } from './actions'
+import { fitCanvas, nextPlaceholder } from './actions'
+import { preview } from './responsive/preview.svelte'
 
 const layouts = builtinLayouts(1920, 1080)
 function deck(layoutId: string) {
@@ -69,5 +70,25 @@ describe('next placeholder', () => {
     expect(nextPlaceholder()).toBe(false)
     expect(editor.doc.pages).toHaveLength(1)
     expect(editor.editingTextId).toBe(null)
+  })
+})
+
+describe('status bar fits (docs/spec/editors.md, Status bar zoom group)', () => {
+  it('the fits use the preview width at a preview width', () => {
+    editor.loadDoc({ ...createDocument({ width: 1440, height: 900 }), kind: 'site' as const })
+    editor.viewportSize = { width: 832, height: 1100 }
+    fitCanvas('width')
+    expect(editor.zoom).toBeCloseTo(0.5)
+    preview.set(360)
+    fitCanvas('width')
+    // 832 - 2 × 56 = 720 for a 360 px preview
+    expect(editor.zoom).toBeCloseTo(2)
+    expect(editor.pan).toEqual({ x: 56, y: 56 })
+    // with a phone frame the page fit fits the frame's height: (1100 - 112) / 640
+    preview.setHeight(640)
+    fitCanvas('page')
+    expect(editor.zoom).toBeCloseTo(988 / 640)
+    expect(editor.pan.x).toBeCloseTo((832 - 360 * editor.zoom) / 2)
+    preview.reset()
   })
 })

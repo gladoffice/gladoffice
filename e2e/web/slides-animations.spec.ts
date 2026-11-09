@@ -88,7 +88,7 @@ test('a by-paragraph build plays paragraph by paragraph in the show', async ({ p
   await panel.getByRole('button', { name: 'On click', exact: true }).click()
   await panel.locator('[data-sequence]').getByRole('button', { name: 'By paragraph' }).click()
 
-  await frame.getByRole('button', { name: 'Present', exact: true }).click()
+  await frame.getByRole('button', { name: 'Present', exact: true }).first().click()
   const para = (i: number) => frame.locator(`.artboard-tr [data-para-index="${i}"]`)
   await expect(para(0)).toHaveClass(/artboard-anim-hidden/)
   await expect(para(1)).toHaveClass(/artboard-anim-hidden/)

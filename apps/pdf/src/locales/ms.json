@@ -224,7 +224,11 @@
     "signed": "Ditandatangani",
     "encrypted": "Dilindungi",
     "previousPage": "Halaman sebelumnya",
-    "nextPage": "Halaman seterusnya"
+    "nextPage": "Halaman seterusnya",
+    "zoomLevel": "Tahap zum",
+    "resetZoom": "Tetapkan semula zum ke 100%",
+    "fitWidth": "Muat pada lebar",
+    "fitWidthHeight": "Muat pada lebar dan ketinggian"
   },
   "dialogs": {
     "password": {
@@ -927,7 +931,8 @@
     "pageLabel": "Halaman {{page}}",
     "copyImage": "Salin imej",
     "saveImageAs": "Simpan imej sebagai…",
-    "imageCopied": "Imej disalin ke papan keratan."
+    "imageCopied": "Imej disalin ke papan keratan.",
+    "facingPagesNeedsTwo": "Halaman berhadapan memerlukan dua halaman atau lebih"
   },
   "ocrBar": {
     "text": "PDF ini kelihatan seperti hasil imbasan, jadi teksnya belum boleh dicari atau disalin.",

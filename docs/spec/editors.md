@@ -1497,6 +1497,52 @@ element took.
   - `shell converts an Office file to PDF in a hidden editor` (apps/web unit)
   - `shell drop overlay lets a drop reach a file drop zone` (apps/web unit)
 
+### PDF status bar zoom group (owner request, 2026-11-09)
+
+The PDF status bar's zoom controls are the artboard editors' zoom group (Status bar zoom
+group, below), from the same shared component (`@gladoffice/ui/svelte/ZoomGroup.svelte`).
+After the facing-pages and night display buttons the bar reads **Zoom out**, **the zoom
+slider**, **Zoom in**, **the zoom percentage**, **Reset zoom to 100 %**, **Fit width** and
+**Fit width & height**; there is no Present button and no zoom drop-down any more (the
+Home › Zoom menu keeps its steps).
+
+- **Zoom out / Zoom in**, and the slider's arrow keys, step through the PDF zoom steps
+  (`ZOOM_STEPS`, 25 % to 800 %), as before.
+- **The slider** runs from the PDF minimum (10 %) at the left end to 100 % at the centre
+  tick and on to the PDF maximum (800 %) at the right end; Home and End go to 10 % and
+  800 %. Everything else (snap to 100 %, `role="slider"`, the editable percentage clamped to
+  10–800 %, Reset to 100 % disabled at 100 %) is as in the artboard editors.
+- **Fit width** and **Fit width & height** set the zoom mode `fit-width` and `fit-page`;
+  the button of the mode in force shows pressed (`aria-pressed`) and stays pressed while
+  the window resizes; any other zoom (a step, the slider, a typed percent, 100 %) makes the
+  mode custom and releases both.
+- Tooltips are the PDF editor's ScreenTips (`data-tip`), with the shortcut in
+  `data-tip-kbd` for the fits and 100 %. Below `sm` the slider is hidden, as in the
+  artboard editors; below 420 px Reset to 100 % and Fit width are hidden too, so the bar
+  still fits a 320 px window with page navigation, facing pages and night display (their
+  shortcuts keep working).
+- **Shortcuts** are the artboard editors' (owner decision, 2026-11-09): Ctrl/⌘+0 fit width
+  & height (it already was), Ctrl/⌘+Alt+0 fit width, Ctrl/⌘+Alt+1 100 %; the Alt ones match
+  `e.code` (`Digit0`, `Digit1`). The PDF editor's former Ctrl/⌘+1 (actual size) is
+  dropped, so 100 % has one shortcut in every editor and Ctrl/⌘+1 is left to the browser
+  (its first tab), as in the artboard editors. Ctrl/⌘+0 with Alt no longer fits the page.
+- **Facing pages** (owner decision, 2026-11-09) is disabled in a one-page PDF, its
+  tooltip saying "Facing pages needs two pages or more".
+
+- **Acceptance** (`apps/pdf/tests/app/pdf-status-zoom.test.ts`, unit):
+  - `PDF status bar zoom group reads zoom out, slider, zoom in, percentage, reset to 100 %, fit width, fit width & height`
+  - `PDF zoom slider runs from 10 % to 800 % with 100 % at the centre`
+  - `PDF zoom out and zoom in step through the zoom steps`
+  - `PDF zoom percentage is edited in place and clamped to 800 %`
+  - `PDF fit buttons set the zoom mode and show pressed while it holds`
+  - `PDF Reset zoom to 100% is disabled at 100 %`
+  - `PDF fit and 100 % tooltips show their shortcuts`
+  - `PDF facing pages is disabled for a one-page PDF with a tooltip`
+  - (`apps/pdf/tests/app/pdf-keyboard-routing.test.ts`) `PDF Ctrl+0 fits width and height,
+    Ctrl+Alt+0 fits the width and Ctrl+Alt+1 zooms to 100 %, by key code`
+  - E2E (`e2e/web/pdf-reading.spec.ts`, `pdf-open.spec.ts`, `pdf-mobile.spec.ts`) use the
+    percentage instead of the old drop-down.
+
 ## Design (`.glad`)
 
 - **Source:** the owner's design editor, as `packages/artboard`. Its home, gallery and
@@ -2810,6 +2856,79 @@ down leave the canvas where it is`, `Slides: edits after zooming in and scrollin
 the canvas where it is`; (`store/editorStore.test.ts`) `the canvas is fitted until a zoom or
 pan moves it`; (`e2e/web/slides-text.spec.ts`) `WordArt and Themes`;
 (`e2e/web/slides-master.spec.ts`) `slide master view edits a layout and the slides follow`.
+
+### Status bar zoom group (Design, Website & App, Slides)
+
+The group (all but Present) is the shared `@gladoffice/ui/svelte/ZoomGroup.svelte`, used by
+the PDF editor too (PDF status bar zoom group): the zoom, its limits, the labels, the
+tooltip attributes, the styling classes and the actions come in as props; Present comes in
+as a snippet. The slider's mapping is `packages/ui/src/zoom-slider.ts`.
+
+Owner request, 2026-11-09: the bottom right of the status bar reads, left to right,
+**Present**, **Zoom out**, **the zoom slider**, **Zoom in**, **the zoom percentage**,
+**Reset zoom to 100 %**, **Fit width** and **Fit page** ("Fit width & height"), like PowerPoint's.
+
+- **Present** (Play icon, icon only) does what the top bar's Present does (`ui.presenting`),
+  with the same tooltip "Present full screen (Ctrl+Alt+P)" and name "Present".
+- **Zoom out / Zoom in** step the zoom by 1.2 about the canvas centre, as before.
+- **The slider** is a short track (96 px) with a draggable thumb and a centre tick that
+  stands for 100 %. Like PowerPoint, the left half maps the minimum zoom (10 %) linearly up
+  to 100 % and the right half 100 % up to the maximum (500 %), so 100 % is always the
+  centre; a drag or click within 4 % of the track's width of the centre snaps to 100 %.
+  It is `role="slider"` with `aria-valuemin` 10, `aria-valuemax` 500, `aria-valuenow` the
+  zoom in whole percent and `aria-valuetext` "49%". ←/↓ and →/↑ step like Zoom out and
+  Zoom in, Home and End go to the minimum and the maximum; it takes the keys it handles
+  before the editor's shortcuts (an arrow on the slider never nudges the selection).
+- **The percentage** shows the zoom ("49%", tooltip "Zoom level"). A click turns it into a
+  small text field with the number selected; Enter applies the typed percent, clamped to
+  10–500 %; Escape, or leaving it unchanged or with no number, restores the label; leaving
+  it with a new number applies it. (A click on it no longer resets to 100 %: the button
+  after it does.)
+- **Reset zoom to 100 %** (owner addition, 2026-11-09; "100" in a circle, drawn in lucide's
+  style: a 24 × 24 box, the circle stroked at 2, the digits at 1.5; tooltip and name "Reset
+  zoom to 100%") zooms to 100 % about the canvas centre and is disabled while the zoom is
+  100 %.
+- **Fit width** (two vertical bars with a double arrow between them, "|<>|", drawn from
+  lucide's move-horizontal parts; tooltip and name "Fit width") zooms so the page's width
+  fills the visible canvas less the fit margin; the height may overflow and the canvas
+  scrolls to the top of the page.
+- **Fit page** (a square with four small arrows pointing out, drawn from lucide's move
+  parts; tooltip and name "Fit width & height", owner decision 2026-11-09, the same words
+  as Ctrl/⌘+0 in the Shortcuts dialog and the command palette) puts the page's width and
+  height inside the visible canvas, a long web page too (zoom no lower than 5 %). The fit a
+  page or document comes up with stays as it was: all of it, but a page more than 1.6 times
+  taller than the canvas's shape fits its width, from the top.
+- Both fits measure the visible canvas, so they hold with the slide rail collapsed, in
+  Slide Master view and at a Website & App preview width (where they fit the preview's
+  width and its frame or laid-out height, not the stored design's). Ctrl/⌘+= and
+  Ctrl/⌘+− keep working.
+- **Shortcuts** (owner decision, 2026-11-09): Fit width & height Ctrl+0 (⌘0), Fit width
+  Ctrl+Alt+0 (⌘⌥0), Reset zoom to 100% Ctrl+Alt+1 (⌘⌥1). The Alt ones match the key code
+  (`Digit0`, `Digit1`), as Alt+digit types a character on some layouts; none acts while
+  typing in a field or editing text. All three are in the Shortcuts dialog's View group
+  and the command palette, and the buttons' tooltips end with them in this system's key
+  names: "Fit width (Ctrl+Alt+0)", "Fit width & height (⌘0)". A still-fitted canvas keeps
+  its kind of fit (width or page) when it resizes.
+- Every control is a button (or the slider) with a pointer cursor, a focus ring, a name and
+  a tooltip. On a phone width (below `sm`) Present and the slider are hidden; Zoom out,
+  the percentage, Zoom in, Reset to 100 % and both fits stay.
+
+**Acceptance** (`components/panels/StatusBar.test.ts`): `the status bar zoom group reads
+Present, zoom out, slider, zoom in, percentage, reset to 100 %, fit width, fit page`, `Reset
+zoom to 100% goes to 100 % and is disabled there`, `the fit and 100 % tooltips show their
+shortcuts`, `Present in the status
+bar starts the show like the top bar`, `the zoom slider puts 100 % at its centre and snaps to
+it`, `the zoom slider steps with the arrow keys and goes to the ends with Home and End`, `the
+zoom percentage is edited in place and clamped`, `Escape restores the zoom percentage`;
+(`packages/ui/tests/zoom-slider.test.ts`) `the slider maps min..100 % to the left half and 100 %..max to
+the right half`; (`store/editorStore.test.ts`) `fit width fills the canvas width from the
+top of the page`, `fit page keeps the whole page in view`; (`components/actions.test.ts`)
+`the fits use the preview width at a preview width`; (`components/shortcuts.test.ts`)
+`Ctrl+0 fits width and height`, `Ctrl+Alt+0 fits the width, matched by key code`,
+`Ctrl+Alt+1 resets the zoom to 100 %, matched by key code`; E2E
+(`e2e/web/status-zoom.spec.ts`, Chromium): `Design: the status bar fits width and page and
+the slider zooms`, `Slides: the fits work with the rail collapsed and in Slide Master view`,
+`Website: the fits use the preview width`.
 
 ### Canvas navigation: a middle-button drag pans and never pastes (Design, Website & App, Slides, Whiteboard)
 

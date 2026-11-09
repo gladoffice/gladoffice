@@ -224,7 +224,11 @@
     "signed": "موقّع",
     "encrypted": "محمي",
     "previousPage": "الصفحة السابقة",
-    "nextPage": "الصفحة التالية"
+    "nextPage": "الصفحة التالية",
+    "zoomLevel": "مستوى التكبير/التصغير",
+    "resetZoom": "إعادة التكبير إلى 100%",
+    "fitWidth": "ملاءمة العرض",
+    "fitWidthHeight": "ملاءمة العرض والارتفاع"
   },
   "dialogs": {
     "password": {
@@ -927,7 +931,8 @@
     "pageLabel": "صفحة {{page}}",
     "copyImage": "نسخ الصورة",
     "saveImageAs": "حفظ الصورة باسم…",
-    "imageCopied": "تم نسخ الصورة إلى الحافظة."
+    "imageCopied": "تم نسخ الصورة إلى الحافظة.",
+    "facingPagesNeedsTwo": "تتطلب الصفحات المتقابلة صفحتين أو أكثر"
   },
   "ocrBar": {
     "text": "يبدو أن ملف PDF هذا ممسوح ضوئيًا، لذا لا يمكن البحث في نصه أو نسخه بعد.",

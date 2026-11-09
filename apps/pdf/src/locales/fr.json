@@ -224,7 +224,11 @@
     "signed": "Signé",
     "encrypted": "Protégé",
     "previousPage": "Page précédente",
-    "nextPage": "Page suivante"
+    "nextPage": "Page suivante",
+    "zoomLevel": "Niveau de zoom",
+    "resetZoom": "Réinitialiser le zoom à 100 %",
+    "fitWidth": "Ajuster à la largeur",
+    "fitWidthHeight": "Ajuster à la largeur et à la hauteur"
   },
   "dialogs": {
     "password": {
@@ -927,7 +931,8 @@
     "pageLabel": "Page {{page}}",
     "copyImage": "Copier l’image",
     "saveImageAs": "Enregistrer l’image sous…",
-    "imageCopied": "Image copiée dans le presse-papiers."
+    "imageCopied": "Image copiée dans le presse-papiers.",
+    "facingPagesNeedsTwo": "Les pages en vis-à-vis nécessitent au moins deux pages"
   },
   "ocrBar": {
     "text": "Ce PDF semble numérisé ; son texte ne peut pas encore être recherché ni copié.",

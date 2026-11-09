@@ -224,7 +224,11 @@
     "signed": "Đã ký",
     "encrypted": "Được bảo vệ",
     "previousPage": "Trang trước",
-    "nextPage": "Trang sau"
+    "nextPage": "Trang sau",
+    "zoomLevel": "Mức thu phóng",
+    "resetZoom": "Đặt lại thu phóng về 100%",
+    "fitWidth": "Vừa chiều rộng",
+    "fitWidthHeight": "Vừa chiều rộng và chiều cao"
   },
   "dialogs": {
     "password": {
@@ -927,7 +931,8 @@
     "pageLabel": "Trang {{page}}",
     "copyImage": "Sao chép hình ảnh",
     "saveImageAs": "Lưu hình ảnh dưới dạng…",
-    "imageCopied": "Đã sao chép hình ảnh vào bảng nhớ tạm."
+    "imageCopied": "Đã sao chép hình ảnh vào bảng nhớ tạm.",
+    "facingPagesNeedsTwo": "Trang đối diện cần có từ hai trang trở lên"
   },
   "ocrBar": {
     "text": "PDF này có vẻ là bản quét nên chưa thể tìm kiếm hoặc sao chép văn bản.",

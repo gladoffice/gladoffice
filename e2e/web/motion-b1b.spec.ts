@@ -268,7 +268,7 @@ test('text segments play in present mode and leave the text as it was', async ({
   })
   doc.pages[0]!.elements = [title, pic]
   const frame = await openDoc(page, doc)
-  await frame.getByRole('button', { name: 'Present', exact: true }).click()
+  await frame.getByRole('button', { name: 'Present', exact: true }).first().click()
   const shown = frame.locator(`.artboard-tr [data-el-id="${title.id}"]`)
   await expect(shown.locator('span[style*="inline-block"]')).toHaveCount(3)
   const picture = frame.locator(`.artboard-tr [data-el-id="${pic.id}"]`)

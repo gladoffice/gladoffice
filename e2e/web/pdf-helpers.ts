@@ -25,6 +25,18 @@ export async function openPdf(page: Page, path = samplePdf): Promise<FrameLocato
   return frame
 }
 
+/** the status bar's zoom percentage (docs/spec/editors.md, PDF status bar zoom group) */
+export const zoomPercent = (frame: FrameLocator) => frame.locator('[data-zoom-percent]')
+
+/** type a zoom into the status bar's percentage, as a user does */
+export async function setPdfZoom(frame: FrameLocator, percent: number) {
+  await zoomPercent(frame).click()
+  const field = frame.locator('[data-zoom-percent-field]')
+  await field.fill(String(percent))
+  await field.press('Enter')
+  await expect(zoomPercent(frame)).toHaveText(`${percent}%`)
+}
+
 export async function inspectPdf<T>(
   bytes: Uint8Array,
   inspect: (document: PdfDocument) => T,

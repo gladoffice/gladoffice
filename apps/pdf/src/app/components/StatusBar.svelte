@@ -1,19 +1,24 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <script lang="ts">
-  import { ChevronDown, ChevronUp, Columns2, Lock, Minus, Moon, Plus, ShieldCheck } from 'lucide';
+  import { ChevronDown, ChevronUp, Columns2, Lock, Moon, ShieldCheck } from 'lucide';
+  import { platformShortcuts, type Lang } from '@gladoffice/i18n';
+  import ZoomGroup from '@gladoffice/ui/svelte/ZoomGroup.svelte';
   import { isSigned } from '@/app/document/saveDocument';
   import { isEncrypted } from '@/engine/pdfium/security';
   import { documentStore } from '@/app/stores/documentStore';
-  import { viewStore, ZOOM_STEPS } from '@/app/stores/viewStore';
+  import { MAX_ZOOM, MIN_ZOOM, viewStore } from '@/app/stores/viewStore';
   import Icon from '@/web-svelte/Icon.svelte';
-  import { t, watch } from '@/web-svelte/reactive';
+  import { lang, t, watch } from '@/web-svelte/reactive';
 
   const document = watch(documentStore);
   const view = watch(viewStore);
   const pageCount = $derived(document.current.pages.length);
   const currentPage = $derived(view.current.currentPage);
   const zoom = $derived(view.current.zoom);
+  const zoomMode = $derived(view.current.zoomMode);
   const facing = $derived(view.current.facing);
+  /** facing pages needs two pages or more (owner decision, 2026-11-09) */
+  const canFace = $derived(pageCount > 1);
   const night = $derived(view.current.night);
   const iconButton =
     'flex h-5 w-5 cursor-pointer items-center justify-center rounded outline-none hover:bg-slate-200 focus-visible:ring-2 focus-visible:ring-blue-500 disabled:cursor-default disabled:opacity-40 disabled:hover:bg-transparent';
@@ -29,6 +34,11 @@
     } catch {
       return { signed: false, encrypted: false };
     }
+  });
+  /** ScreenTip attributes, with the shortcut in this system's key names */
+  const tip = (label: string, keys?: string) => ({
+    'data-tip': label,
+    ...(keys ? { 'data-tip-kbd': platformShortcuts(keys, lang() as Lang) } : {}),
   });
   let pageInput = $derived(String(currentPage + 1));
 
@@ -104,10 +114,11 @@
       <button
         type="button"
         aria-label={t('view.facingPages')}
-        data-tip={t('view.facingPages')}
-        aria-pressed={facing}
+        data-tip={canFace ? t('view.facingPages') : t('view.facingPagesNeedsTwo')}
+        aria-pressed={facing && canFace}
+        disabled={!canFace}
         data-testid="view-facing-pages"
-        class={toggleButton(facing)}
+        class={toggleButton(facing && canFace)}
         onclick={() => viewStore.getState().setFacing(!facing)}
         ><Icon icon={Columns2} size={14} /></button
       >
@@ -122,35 +133,33 @@
         ><Icon icon={Moon} size={14} /></button
       >
     </span>
-    <span class="flex shrink-0 items-center gap-1">
-      <button
-        type="button"
-        aria-label={t('ribbon.home.zoomOut')}
-        onclick={() => viewStore.getState().zoomOut()}
-        class={iconButton}><Icon icon={Minus} size={14} /></button
-      >
-      <select
-        aria-label={t('status.zoom')}
-        data-testid="zoom-select"
-        class="h-5 rounded border border-slate-300 bg-white px-1"
-        value={ZOOM_STEPS.includes(zoom) ? String(zoom) : 'custom'}
-        onchange={(e) =>
-          e.currentTarget.value !== 'custom' &&
-          viewStore.getState().setZoom(Number(e.currentTarget.value))}
-      >
-        {#if !ZOOM_STEPS.includes(zoom)}
-          <option value="custom">{Math.round(zoom * 100)}%</option>
-        {/if}
-        {#each ZOOM_STEPS as z (z)}
-          <option value={String(z)}>{Math.round(z * 100)}%</option>
-        {/each}
-      </select>
-      <button
-        type="button"
-        aria-label={t('ribbon.home.zoomIn')}
-        onclick={() => viewStore.getState().zoomIn()}
-        class={iconButton}><Icon icon={Plus} size={14} /></button
-      >
-    </span>
+    <ZoomGroup
+      {zoom}
+      min={MIN_ZOOM}
+      max={MAX_ZOOM}
+      labels={{
+        zoom: t('status.zoom'),
+        zoomOut: t('ribbon.home.zoomOut'),
+        zoomIn: t('ribbon.home.zoomIn'),
+        zoomLevel: t('status.zoomLevel'),
+        reset: t('status.resetZoom'),
+        fitWidth: t('status.fitWidth'),
+        fitPage: t('status.fitWidthHeight'),
+      }}
+      {tip}
+      fit={zoomMode === 'fit-width' ? 'width' : zoomMode === 'fit-page' ? 'page' : null}
+      onZoomTo={(z) => viewStore.getState().setZoom(z)}
+      onZoomOut={() => viewStore.getState().zoomOut()}
+      onZoomIn={() => viewStore.getState().zoomIn()}
+      onFitWidth={() => viewStore.getState().setZoomMode('fit-width')}
+      onFitPage={() => viewStore.getState().setZoomMode('fit-page')}
+      class="flex shrink-0 items-center gap-1"
+      buttonClass={iconButton}
+      pressedClass="bg-blue-100 text-blue-900 hover:bg-blue-100"
+      sliderClass="hidden sm:flex"
+      optionalClass="max-[419px]:hidden"
+      percentClass="h-5 w-11 cursor-pointer rounded text-center tabular-nums outline-none hover:bg-slate-200 focus-visible:ring-2 focus-visible:ring-blue-500"
+      fieldClass="h-5 w-11 rounded border border-slate-300 bg-white px-1 text-center tabular-nums"
+    />
   {/if}
 </div>

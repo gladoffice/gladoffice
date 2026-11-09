@@ -224,7 +224,11 @@
     "signed": "Signed",
     "encrypted": "Protected",
     "previousPage": "Previous page",
-    "nextPage": "Next page"
+    "nextPage": "Next page",
+    "zoomLevel": "Zoom level",
+    "resetZoom": "Reset zoom to 100%",
+    "fitWidth": "Fit width",
+    "fitWidthHeight": "Fit width & height"
   },
   "dialogs": {
     "password": {
@@ -927,7 +931,8 @@
     "pageLabel": "Page {{page}}",
     "copyImage": "Copy image",
     "saveImageAs": "Save image as…",
-    "imageCopied": "Image copied to the clipboard."
+    "imageCopied": "Image copied to the clipboard.",
+    "facingPagesNeedsTwo": "Facing pages needs two pages or more"
   },
   "ocrBar": {
     "text": "This PDF looks scanned, so its text can't be searched or copied yet.",

@@ -81,12 +81,22 @@ export function listenKeyboardShortcuts() {
     } else if (mod && e.key === '-' && hasDoc) {
       e.preventDefault();
       view.zoomOut();
-    } else if (mod && e.key === '0' && hasDoc) {
+    } else if (
+      // The artboard editors' zoom keys (docs/spec/editors.md, PDF status bar zoom group):
+      // Alt+digit types a character on some layouts, so the Alt ones match the key code.
+      mod &&
+      e.altKey &&
+      !e.shiftKey &&
+      (e.code === 'Digit0' || e.code === 'Digit1') &&
+      hasDoc &&
+      !isEditable(e.target)
+    ) {
+      e.preventDefault();
+      if (e.code === 'Digit0') view.setZoomMode('fit-width');
+      else view.setZoom(1);
+    } else if (mod && !e.altKey && e.key === '0' && hasDoc) {
       e.preventDefault();
       view.setZoomMode('fit-page');
-    } else if (mod && e.key === '1' && hasDoc) {
-      e.preventDefault();
-      view.setZoom(1);
     } else if (mod && e.key.toLowerCase() === 'f' && hasDoc) {
       e.preventDefault();
       annotationStore.getState().setFindOpen(true);

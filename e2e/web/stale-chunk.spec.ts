@@ -170,7 +170,7 @@ async function presentAfterReload(page: Page) {
 async function present(page: Page, then?: Release) {
   const frame = await newWebsite(page)
   if (then) release = then
-  await frame.getByRole('button', { name: 'Present', exact: true }).click()
+  await frame.getByRole('button', { name: 'Present', exact: true }).first().click()
   return frame
 }
 

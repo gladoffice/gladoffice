@@ -6,24 +6,47 @@
     Keyboard,
     LayoutGrid,
     ListTree,
-    Minus,
     PanelsTopLeft,
-    Plus,
+    Play,
   } from 'lucide'
+  import { platformShortcuts } from '@gladoffice/i18n'
+  import { locale } from '../../i18n/locale.svelte'
   import { resolveKind } from '../../export/html/kind'
-  import { editor } from '../../store/editorStore.svelte'
+  import { editor, MAX_ZOOM, MIN_ZOOM } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
   import { pageHeight } from '../../utils/pages'
   import Icon from '../ui/Icon.svelte'
   import IconBtn from '../ui/IconBtn.svelte'
-  import { MediaQuery } from 'svelte/reactivity'
   import { ui } from '../uiState.svelte'
+  import { fitCanvas } from '../actions'
+  import ZoomGroup from '@gladoffice/ui/svelte/ZoomGroup.svelte'
 
   /** Slim footer: page indicator + zoom controls. */
-  const narrow = new MediaQuery('(max-width: 639px)')
+  /** a phone-width window (the editor's own breakpoint); read from the width so test
+   * environments without matchMedia work */
+  let width = $state(typeof window === 'undefined' ? 1280 : window.innerWidth)
+  $effect(() => {
+    const read = () => (width = window.innerWidth)
+    window.addEventListener('resize', read)
+    return () => window.removeEventListener('resize', read)
+  })
+  const narrow = {
+    get current() {
+      return width < 640
+    },
+  }
   /** a deck on a wide window folds its slide rail; elsewhere the page strip */
   const railed = $derived(resolveKind(editor.doc) === 'deck' && !narrow.current)
   const folded = $derived(railed ? ui.railCollapsed : ui.pagesCollapsed)
+
+  /** IconBtn's look at the status bar's size (docs/spec/editors.md, Status bar zoom group) */
+  const BUTTON =
+    'flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-ink-700 transition-colors hover:bg-ink-100 disabled:pointer-events-none disabled:opacity-35'
+
+  /** a tooltip with its shortcut, in this system's key names: "Fit width (Ctrl+Alt+0)" */
+  const tip = (label: string, keys?: string) => ({
+    title: keys ? `${label} (${platformShortcuts(keys, locale.current)})` : label,
+  })
 </script>
 
 <div
@@ -104,28 +127,41 @@
     </IconBtn>
   </div>
 
-  <div class="ml-auto flex items-center gap-1 sm:ml-0">
-    <IconBtn label={t('Zoom out')} onclick={() => editor.zoomBy(1 / 1.2)} class="h-7 w-7">
-      <Icon icon={Minus} size={14} />
-    </IconBtn>
-    <button
-      type="button"
-      title={t('Reset zoom to 100%')}
-      onclick={() => editor.zoomBy(1 / editor.zoom)}
-      class="w-14 rounded-md py-1 text-center font-semibold text-ink-700 transition-colors hover:bg-ink-100"
-    >
-      {Math.round(editor.zoom * 100)}%
-    </button>
-    <IconBtn label={t('Zoom in')} onclick={() => editor.zoomBy(1.2)} class="h-7 w-7">
-      <Icon icon={Plus} size={14} />
-    </IconBtn>
-    <button
-      type="button"
-      title={t('Fit page to screen')}
-      onclick={() => editor.fit()}
-      class="rounded-md px-2 py-1 font-medium text-ink-700 transition-colors hover:bg-ink-100"
-    >
-      {t('Fit')}
-    </button>
-  </div>
+  <ZoomGroup
+    zoom={editor.zoom}
+    min={MIN_ZOOM}
+    max={MAX_ZOOM}
+    labels={{
+      zoom: t('Zoom'),
+      zoomOut: t('Zoom out'),
+      zoomIn: t('Zoom in'),
+      zoomLevel: t('Zoom level'),
+      reset: t('Reset zoom to 100%'),
+      fitWidth: t('Fit width'),
+      fitPage: t('Fit width & height'),
+    }}
+    {tip}
+    onZoomTo={(z) => editor.zoomTo(z)}
+    onZoomOut={() => editor.zoomBy(1 / 1.2)}
+    onZoomIn={() => editor.zoomBy(1.2)}
+    onFitWidth={() => fitCanvas('width')}
+    onFitPage={() => fitCanvas('page')}
+    class="ml-auto flex items-center gap-0.5 sm:ml-0"
+    buttonClass={BUTTON}
+    sliderClass="hidden sm:flex"
+    percentClass="w-12 rounded-md py-1 text-center font-semibold tabular-nums text-ink-700 transition-colors hover:bg-ink-100"
+    fieldClass="w-12 rounded-md border border-ink-200 bg-surface py-0.5 text-center font-semibold tabular-nums text-ink-800 outline-none focus:border-brand-400"
+  >
+    {#snippet before()}
+      <IconBtn
+        label={t('Present')}
+        title={t('Present full screen (Ctrl+Alt+P)')}
+        onclick={() => (ui.presenting = true)}
+        class="hidden h-7 w-7 sm:flex"
+        data-status-present
+      >
+        <Icon icon={Play} size={14} />
+      </IconBtn>
+    {/snippet}
+  </ZoomGroup>
 </div>

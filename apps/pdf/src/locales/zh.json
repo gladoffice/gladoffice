@@ -62,8 +62,8 @@
       "zoom": "缩放",
       "zoomIn": "放大",
       "zoomOut": "缩小",
-      "fitWidth": "适合宽度",
-      "fitPage": "适合页面",
+      "fitWidth": "适应宽度",
+      "fitPage": "适应宽高",
       "actualSize": "实际大小",
       "highlight": "高亮",
       "comment": "批注",
@@ -224,7 +224,11 @@
     "signed": "已签名",
     "encrypted": "已保护",
     "previousPage": "上一页",
-    "nextPage": "下一页"
+    "nextPage": "下一页",
+    "zoomLevel": "缩放级别",
+    "resetZoom": "重置缩放为100%",
+    "fitWidth": "适应宽度",
+    "fitWidthHeight": "适应宽高"
   },
   "dialogs": {
     "password": {
@@ -927,7 +931,8 @@
     "pageLabel": "第{{page}}页",
     "copyImage": "复制图像",
     "saveImageAs": "图像另存为…",
-    "imageCopied": "图像已复制到剪贴板。"
+    "imageCopied": "图像已复制到剪贴板。",
+    "facingPagesNeedsTwo": "对页需要两页或更多页"
   },
   "ocrBar": {
     "text": "此PDF似乎是扫描件，其中的文字暂时无法搜索或复制。",

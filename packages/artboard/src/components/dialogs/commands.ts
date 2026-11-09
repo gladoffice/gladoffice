@@ -12,6 +12,7 @@ import {
   deletePageWithUndo,
   deleteWithUndo,
   designScale,
+  fitCanvas,
   insertElements,
   pasteStyleAction,
   resetDesignAction,
@@ -401,12 +402,25 @@ export function buildCommands(): Command[] {
     },
     {
       id: 'fit',
-      label: 'Fit page to screen',
+      label: 'Fit width & height',
       group: 'View',
       shortcut: 'Ctrl+0',
-      run: () => editor.fit(),
+      run: () => fitCanvas('page'),
     },
-    { id: 'z100', label: 'Zoom to 100%', group: 'View', run: () => editor.zoomBy(1 / editor.zoom) },
+    {
+      id: 'fitw',
+      label: 'Fit width',
+      group: 'View',
+      shortcut: 'Ctrl+Alt+0',
+      run: () => fitCanvas('width'),
+    },
+    {
+      id: 'z100',
+      label: 'Reset zoom to 100%',
+      group: 'View',
+      shortcut: 'Ctrl+Alt+1',
+      run: () => editor.zoomTo(1),
+    },
   ]
 }
 

@@ -224,7 +224,11 @@
     "signed": "서명됨",
     "encrypted": "보호됨",
     "previousPage": "이전 페이지",
-    "nextPage": "다음 페이지"
+    "nextPage": "다음 페이지",
+    "zoomLevel": "확대/축소 수준",
+    "resetZoom": "확대/축소를 100%로 재설정",
+    "fitWidth": "너비에 맞추기",
+    "fitWidthHeight": "너비와 높이에 맞추기"
   },
   "dialogs": {
     "password": {
@@ -927,7 +931,8 @@
     "pageLabel": "{{page}}페이지",
     "copyImage": "이미지 복사",
     "saveImageAs": "이미지를 다른 이름으로 저장…",
-    "imageCopied": "이미지를 클립보드에 복사했습니다."
+    "imageCopied": "이미지를 클립보드에 복사했습니다.",
+    "facingPagesNeedsTwo": "마주 보는 페이지에는 두 페이지 이상이 필요합니다"
   },
   "ocrBar": {
     "text": "이 PDF는 스캔한 문서로 보이며, 아직 텍스트를 검색하거나 복사할 수 없습니다.",
