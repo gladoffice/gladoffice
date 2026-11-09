@@ -1019,11 +1019,29 @@ page read without JavaScript shows only the name and Use.
   truncates first. Use follows the choice: a
   translation opens the app in that language (`lang=<choice>`, so the app applies the same
   translation); the template's own text keeps the page-language link.
-- _Full screen._ The button puts the whole frame, bar and preview, into full screen (the
-  Fullscreen API on the frame); the preview fills the screen under the bar. In full screen
-  the button's tooltip and name read "Exit full screen" and its icon turns inward, and
+- _Full screen._ The button, "Full screen (resizable)" (owner request, 2026-11-09), puts the
+  whole frame, bar and preview, into full screen (the Fullscreen API on the frame). In full
+  screen the button's tooltip and name read "Exit full screen" and its icon turns inward, and
   leaving by Esc updates it too. Where the browser
   has no Fullscreen API for elements (Safari on iPhone) the button stays hidden.
+  _Resizable_ (owner request, 2026-11-09; as the website Present window, editors.md,
+  Present): under the bar the preview sits in a window that starts as large as the room
+  allows (16 px kept on each side), centred, its right border, bottom border and their
+  corner drawn as grips (the style's muted colour, its accent under the pointer, dragged or
+  focused) with the `ew-resize`, `ns-resize` and `nwse-resize` cursors. Dragging one changes
+  the preview's width, height or both; the window stays centred, so the size changes by twice
+  the pointer's travel and the edge follows the pointer. Width and height go from 320 px up
+  to the room under the bar. The right and bottom borders are sliders ("Preview width",
+  "Preview height", the value in px) in the tab order: the arrow keys step 10 px (Shift:
+  100 px), Home and End go to 320 px and the full size. A double-click on a border or the
+  corner restores the full size, as does entering full screen again. While a border is
+  dragged, under the pointer or focused, the size shows in the window's bottom corner
+  ("1280 × 800"). The borders stay physical (right and bottom) in Arabic and Hebrew; no
+  motion is involved. Where the room is narrower than 640 px or lower than 352 px (a phone),
+  the preview fills the screen under the bar without borders, as before. The colour-scheme
+  button and Esc work as outside it. The sizing rules are `PREVIEW_SIZE`
+  (`apps/styles-site/src/lib/scripts.ts`), part of the inline script, whose hash the build
+  puts in the CSP.
 
 ### Pictures lightbox
 
@@ -1227,6 +1245,10 @@ Unit (`apps/styles-site/tests/*.test.ts`):
 - `an old preview cache moves to the original's language folder`
 - `the previews go to their own site when it is set, else under preview/`
 - `the preview site's policy lets only the main site frame it`
+- `the full-screen preview starts at the room under the bar and keeps 320 px at least`
+- `a dragged border changes the size by twice the pointer's travel`
+- `the border sliders step 10 px, 100 px with Shift, and Home and End go to the limits`
+- `the borders are offered only where the room is 640 px wide and 352 px high`
 
 Today's style (`apps/styles-site/tests/today.test.ts`, `today-theme.test.ts`):
 
@@ -1298,6 +1320,8 @@ port 4263 at `/styles/`):
 - `long words never widen a page, in any language, from 390 to 1440 px`
 - `the preview bar switches the preview's colour scheme`
 - `the preview goes full screen with its bar and back`
+- `the full-screen preview resizes by its right and bottom borders`
+- `on a phone the full-screen preview has no borders`
 - `a top picture opens the lightbox; next, previous, Esc, ✕ and a click outside work`
 - `the preview language selector swaps the preview and keeps its scheme`
 - `a filter narrows the styles and Back restores them`

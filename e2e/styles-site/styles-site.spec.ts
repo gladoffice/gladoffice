@@ -383,25 +383,122 @@ test('the preview goes full screen with its bar and back', async ({ page }) => {
   const { frame } = await livePreview(page)
   const button = frame.locator('[data-preview-full]')
   await expect(button).toBeVisible()
-  await expect(button).toHaveAccessibleName('Full screen')
+  await expect(button).toHaveAccessibleName('Full screen (resizable)')
   await button.click()
   await expect
     .poll(() => page.evaluate(() => document.fullscreenElement?.className ?? ''))
     .toContain('frame')
   await expect(button).toHaveAccessibleName('Exit full screen')
   await expect(frame.locator('.frame-bar')).toBeVisible()
+  // the window starts as large as the room under the bar, 16 px kept on each side
   const size = page.viewportSize()!
+  const bar = (await frame.locator('.frame-bar').boundingBox())!
   const iframe = (await frame.locator('iframe').boundingBox())!
-  expect(iframe.width).toBeGreaterThanOrEqual(size.width - 1)
-  expect(iframe.y + iframe.height).toBeGreaterThanOrEqual(size.height - 1)
+  expect(Math.abs(iframe.width - (size.width - 32))).toBeLessThanOrEqual(1)
+  expect(Math.abs(iframe.y - (bar.y + bar.height + 16))).toBeLessThanOrEqual(1)
+  expect(Math.abs(iframe.y + iframe.height - (size.height - 16))).toBeLessThanOrEqual(1)
+  // the colour-scheme button keeps working
+  const scheme = frame.locator('[data-preview-scheme]')
+  const pressed = await scheme.getAttribute('aria-pressed')
+  await scheme.click()
+  await expect(scheme).not.toHaveAttribute('aria-pressed', pressed!)
   await button.click()
   await expect.poll(() => page.evaluate(() => document.fullscreenElement === null)).toBe(true)
-  await expect(button).toHaveAccessibleName('Full screen')
+  await expect(button).toHaveAccessibleName('Full screen (resizable)')
+  await expect(frame.locator('[data-preview-width]')).toBeHidden()
   // leaving another way (Esc in a real browser) updates the button too
   await button.click()
   await expect(button).toHaveAccessibleName('Exit full screen')
   await page.evaluate(() => document.exitFullscreen())
-  await expect(button).toHaveAccessibleName('Full screen')
+  await expect(button).toHaveAccessibleName('Full screen (resizable)')
+})
+
+test('the full-screen preview resizes by its right and bottom borders', async ({ page }) => {
+  await guard(page)
+  const { frame } = await livePreview(page)
+  await frame.locator('[data-preview-full]').click()
+  await expect.poll(() => page.evaluate(() => document.fullscreenElement !== null)).toBe(true)
+  const iframe = frame.locator('iframe')
+  const width = frame.getByRole('slider', { name: 'Preview width' })
+  const height = frame.getByRole('slider', { name: 'Preview height' })
+  const corner = frame.locator('[data-preview-corner]')
+  const sizeBadge = frame.locator('.frame-size')
+  await expect(width).toBeVisible()
+  await expect(height).toBeVisible()
+  await expect(width).toHaveCSS('cursor', 'ew-resize')
+  await expect(height).toHaveCSS('cursor', 'ns-resize')
+  await expect(corner).toHaveCSS('cursor', 'nwse-resize')
+  const full = (await iframe.boundingBox())!
+  const maxW = Number(await width.getAttribute('aria-valuemax'))
+  const maxH = Number(await height.getAttribute('aria-valuemax'))
+  expect(Number(await width.getAttribute('aria-valuenow'))).toBe(maxW)
+  expect(Math.abs(full.width - maxW)).toBeLessThanOrEqual(1)
+
+  // drag the right border 100 px in: the window stays centred, so it narrows by 200 px and
+  // the border follows the pointer
+  const edge = (await width.boundingBox())!
+  const [x0, y0] = [edge.x + edge.width / 2, edge.y + edge.height / 2]
+  await page.mouse.move(x0, y0)
+  await page.mouse.down()
+  await page.mouse.move(x0 - 50, y0, { steps: 3 })
+  await page.mouse.move(x0 - 100, y0, { steps: 3 })
+  await expect(sizeBadge).toBeVisible()
+  await expect(sizeBadge).toHaveText(`${maxW - 200} × ${maxH}`)
+  await page.mouse.up()
+  const narrow = (await iframe.boundingBox())!
+  expect(Math.abs(narrow.width - (full.width - 200))).toBeLessThanOrEqual(1)
+  expect(Math.abs(narrow.x - (full.x + 100))).toBeLessThanOrEqual(1)
+  const moved = (await width.boundingBox())!
+  expect(Math.abs(moved.x + moved.width / 2 - (x0 - 100))).toBeLessThanOrEqual(1)
+
+  // the corner changes both
+  const c = (await corner.boundingBox())!
+  await page.mouse.move(c.x + c.width / 2, c.y + c.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(c.x + c.width / 2 - 30, c.y + c.height / 2 - 40, { steps: 4 })
+  await page.mouse.up()
+  await expect(width).toHaveAttribute('aria-valuenow', String(maxW - 260))
+  await expect(height).toHaveAttribute('aria-valuenow', String(maxH - 80))
+
+  // the keyboard: 10 px, Shift 100 px, Home and End
+  await width.focus()
+  await expect(sizeBadge).toBeVisible()
+  await page.keyboard.press('ArrowLeft')
+  await expect(width).toHaveAttribute('aria-valuenow', String(maxW - 270))
+  await page.keyboard.press('Shift+ArrowRight')
+  await expect(width).toHaveAttribute('aria-valuenow', String(maxW - 170))
+  await page.keyboard.press('Home')
+  await expect(width).toHaveAttribute('aria-valuenow', '320')
+  await expect(width).toHaveAttribute('aria-valuetext', '320 px')
+  expect(Math.abs((await iframe.boundingBox())!.width - 320)).toBeLessThanOrEqual(1)
+  await height.focus()
+  await page.keyboard.press('End')
+  await expect(height).toHaveAttribute('aria-valuenow', String(maxH))
+  await page.keyboard.press('ArrowDown')
+  await expect(height).toHaveAttribute('aria-valuenow', String(maxH - 10))
+
+  // a double-click on a border restores the full size
+  await width.dblclick()
+  await expect(width).toHaveAttribute('aria-valuenow', String(maxW))
+  await expect(height).toHaveAttribute('aria-valuenow', String(maxH))
+  await page.evaluate(() => document.exitFullscreen())
+  await expect.poll(() => page.evaluate(() => document.fullscreenElement === null)).toBe(true)
+  expect(await frame.locator('.frame-box').evaluate((b) => (b as HTMLElement).style.width)).toBe('')
+})
+
+test('on a phone the full-screen preview has no borders', async ({ page }) => {
+  await guard(page)
+  await page.setViewportSize({ width: 390, height: 844 })
+  const { frame } = await livePreview(page)
+  await frame.locator('[data-preview-full]').click()
+  await expect.poll(() => page.evaluate(() => document.fullscreenElement !== null)).toBe(true)
+  await expect(frame.locator('[data-preview-width]')).toBeHidden()
+  await expect(frame.locator('[data-preview-height]')).toBeHidden()
+  await expect(frame.locator('[data-preview-corner]')).toBeHidden()
+  const iframe = (await frame.locator('iframe').boundingBox())!
+  expect(iframe.width).toBeGreaterThanOrEqual(389)
+  expect(iframe.y + iframe.height).toBeGreaterThanOrEqual(843)
+  await page.evaluate(() => document.exitFullscreen())
 })
 
 test('a top picture opens the lightbox; next, previous, Esc, ✕ and a click outside work', async ({
@@ -1992,8 +2089,8 @@ test('the preview bar shows icons with their words as tooltips', async ({ page }
   await guard(page)
   const { frame } = await livePreview(page, '/styles/art-nouveau')
   const full = frame.locator('[data-preview-full]')
-  await expect(full).toHaveAttribute('title', 'Full screen')
-  await expect(full).toHaveAccessibleName('Full screen')
+  await expect(full).toHaveAttribute('title', 'Full screen (resizable)')
+  await expect(full).toHaveAccessibleName('Full screen (resizable)')
   expect((await full.innerText()).trim()).toBe('')
   const use = frame.locator('.frame-use')
   await expect(use).toHaveAttribute('title', 'Use this website template in GladOffice')
