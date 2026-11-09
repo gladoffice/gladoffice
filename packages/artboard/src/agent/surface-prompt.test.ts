@@ -49,6 +49,12 @@ describe.each(variants)('$kind prompt (templates: $templates)', ({ kind, templat
     expect(DESIGN_RULES.length).toBeLessThan(3000)
   })
 
+  it('the design guide sends image prompts to the user in the answer, never onto the page', () => {
+    // owner decision, 2026-11-09: blind tests kept finding image prompts printed in frames
+    expect(DESIGN_GUIDE).toContain('Image prompts go to the user in your answer, never on the page.')
+    expect(DESIGN_GUIDE).not.toContain('label the frame with the prompt')
+  })
+
   it('the creation prompt asks once for only the missing five-element brief', async () => {
     const text = await prompt()
     expect(text).toContain('Before creating a design, page or deck')
