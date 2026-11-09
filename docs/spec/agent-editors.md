@@ -862,6 +862,10 @@ fix}`, `n` numbered from 1 in severity order (error, warn, info), page px; at mo
     error), at 1920 px wide for slides and 1× elsewhere. The source size is read from
     the picture's header (PNG, JPEG, WebP, GIF); vector and generated pictures are
     skipped.
+  - `empty-frame`: a picture element with no picture (warn; ai.md, Design review, No empty
+    picture frames, owner decision 2026-11-09). The fix: a real picture, or remove the frame
+    and carry the page with type, colour or pattern; keep it only where the user asked for a
+    frame. A warning, not an error, because a template's frames wait for the user's pictures.
 - **One page.** With `page`, only that page's findings are listed (the validator's
   findings of other pages too stay out) and the overlay is that page, drawn even when it
   has no findings (`design check with a page keeps to that page and draws its overlay`).
@@ -907,6 +911,7 @@ fixture per check):
 - `leftover passes Spanish and Portuguese "todo" and flags TODO in capitals`
 - `fonts and colors flag a page with too many of each`
 - `stretched and upscaled read the picture header`
+- `empty-frame flags a picture frame with no picture and passes a placed picture`
 - `findings are numbered by severity with page boxes and fixes`
 - `design_check returns findings and an overlay picture`
   (`packages/artboard/src/agent/render.test.ts`)

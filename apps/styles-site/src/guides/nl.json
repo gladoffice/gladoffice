@@ -2,8 +2,10 @@
   "source": {
     "guideTitle": "4a412722",
     "rulesTitle": "711ce724",
+    "review": "dd139b71",
     "label": "6dc2041d"
   },
   "guideTitle": "Ontwerpgids",
-  "rulesTitle": "Ontwerpregels"
+  "rulesTitle": "Ontwerpregels",
+  "review": "Render na het opleveren elke pagina als dat kan (lees anders je eigen bron), beoordeel het aan de hand van de woorden van de gebruiker en deze gids (afgesneden of gekruiste tekst, lege vlakken, restanten, feiten die de gebruiker niet gaf of die ontbreken), begin je volgende antwoord met de ene Review-regel en lever de herstelde versie op."
 }

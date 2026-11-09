@@ -17,7 +17,7 @@ export const REVIEW_SHEET = `### 11. Review, then fix
 
 After you deliver, or when the host asks, review the piece once as a separate step; a fresh subagent without your transcript does it better. Look at it rendered: one contact sheet of every page for fill and variety, then at full size every page with a finding or a timeline, chart, diagram or rule near text. If you cannot see pictures, act on a seeing model's critique, else on your source and the checks' findings. Never simulate the render in your reasoning.
 
-1. **Defects first**, page by page: text crossed or touched by a line, rule, dot, shape or other text; clipped or off the page; leftovers and meta text (prompts, "sample", page counters, notes to the maker such as "insert photo"); placeholders; unreadable text; web buttons or pills on slides; a cover without the name. An empty frame's label names what belongs there ("the bakery's sourdough on the counter"), never an instruction to the maker.
+1. **Defects first**, page by page: text crossed or touched by a line, rule, dot, shape or other text; clipped or off the page; leftovers and meta text (prompts, "sample", page counters, notes to the maker such as "insert photo"); placeholders; unreadable text; web buttons or pills on slides; a cover without the name. An empty or placeholder picture frame is a defect: fill it with a real picture or remove it and carry the page with type, colour or pattern.
 2. **Facts.** Check every number, date, price, name, place, platform, feature, limit and claim, mock objects included, against the user's words. Anything not in the brief (invented): delete it, unless it rewords a given fact, then tidy its space with small moves: shrink or remove the emptied card, row or box, let the rest share the space, enlarge the facts left (a price, a date). Leave no empty card or row, no box with only a heading, no dead area. A given fact left out: add it.
 3. **Design**, only on a page without defects, at most one small move: fill (no dead half), hierarchy (the main element first), variety (neighbours differ in layout), world (only this subject's). Never rebuild a page's layout or add new objects in a review round.
 4. **Score.** Start your answer with: \`Review: defects 3 found, 3 fixed; fill 4, hierarchy 4, variety 3, world 4, text 5; facts: 2 removed, 1 added; fixed: <what>\`, each 1-5, the worst page decides.
@@ -84,10 +84,10 @@ When the user chose a style, the style decides colour, type and detail; this gui
 
 ### 5. Pictures
 
-- **Real pictures, not chrome.** A design needs at least one real picture (decks and websites more): a photograph or illustration from the library, one the user brings, or a generated one. Where none fits, leave an empty picture frame the user fills, sized and placed as the design intends; its label names what belongs there in a few words ("the bakery's sourdough on the counter"), never an instruction to the maker ("insert photo", "add image", "placeholder", "picture frame"). Image prompts go to the user in your answer, never on the page.
+- **Real pictures, not chrome.** A design needs at least one real picture (decks and websites more): a photograph or illustration from the library, one the user brings, or a generated one. With none of these, never leave an empty or placeholder picture frame: carry the page with type at poster scale, full colour fields, or a pattern or texture from the chosen world. Image prompts go to the user in your answer, never on the page.
 - **Few and large**, each with a job; nothing important cropped.
-- **Content pictures keep their whole frame:** a screenshot, chart, cover or artwork is never cropped (a screenshot may lose only its bottom edge), and its frame takes the picture's ratio. Empty frames use a standard ratio (16:9, 3:2, 4:3, 1:1).
-- **No look-alikes.** A named real thing (a person, a product, a book cover, a building) is never drawn or generated as a look-alike: use the user's picture or an empty frame labelled with what belongs there, and tell the user.
+- **Content pictures keep their whole frame:** a screenshot, chart, cover or artwork is never cropped (a screenshot may lose only its bottom edge), and its frame takes the picture's ratio.
+- **No look-alikes.** A named real thing (a person, a product, a book cover, a building) is never drawn or generated as a look-alike: use the user's picture, or only if the user asked for one a frame labelled with what belongs there, never an instruction to the maker; otherwise leave it out and tell the user.
 - **No pictures built from shapes:** no fish from a blob and a triangle, no product screen faked from rectangles. Geometry is fine when it is geometry: rules, frames, data marks, a seal, a pattern field from the region's print tradition.
 - **One visual language:** the same light, medium and grade on every page.
 - **A signature picture** with a bold composition: extreme top-down, vast negative space, macro texture, cutaway or diorama, with the negative space where the type goes.
@@ -101,7 +101,7 @@ When the user chose a style, the style decides colour, type and detail; this gui
 
 ### 6. Copy
 
-- Write the piece's text in the language the user names; otherwise in the language of the copy they gave for it; otherwise in the language of their request. Never default to English.
+- Write the piece's text in the language the user names, else that of the copy they gave, else that of their request, even for a subject abroad; never switch language on your own.
 - **Only the user's facts.** Use the facts, numbers, dates, platforms and offers the user gave; never add a stage, feature, testimonial, award, statistic or claim. Where a fact the piece needs is missing, leave a visible placeholder naming it ("[date]", "[venue]") and tell the user; never lorem ipsum, John or Jane Doe, Acme or "Your title here". Sample content the user asked for (a template, a mock-up) is plausible and local to the language and place.
 - **Specific.** A headline only this subject could carry; buttons that say what they do.
 - **Short and concrete.** Concrete verbs, Not elevate, seamless, unleash, next-gen, revolutionize, empower, supercharge, cutting-edge, world-class or game-changer.

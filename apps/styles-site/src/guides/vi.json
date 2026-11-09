@@ -2,8 +2,10 @@
   "source": {
     "guideTitle": "4a412722",
     "rulesTitle": "711ce724",
+    "review": "dd139b71",
     "label": "6dc2041d"
   },
   "guideTitle": "Hướng dẫn thiết kế",
-  "rulesTitle": "Quy tắc thiết kế"
+  "rulesTitle": "Quy tắc thiết kế",
+  "review": "Khi đã giao sản phẩm, hãy kết xuất mọi trang nếu bạn có thể (nếu không thì đọc mã nguồn của chính bạn), rà soát nó đối chiếu với lời của người dùng và bản hướng dẫn này (chữ bị cắt xén hoặc bị cắt ngang, vùng trống, phần thừa, dữ kiện người dùng không đưa ra hoặc đã đưa mà bị bỏ sót), mở đầu câu trả lời kế tiếp bằng đúng một dòng Review và giao phiên bản đã sửa."
 }

@@ -2,8 +2,10 @@
   "source": {
     "guideTitle": "4a412722",
     "rulesTitle": "711ce724",
+    "review": "dd139b71",
     "label": "6dc2041d"
   },
   "guideTitle": "Guia de design",
-  "rulesTitle": "Regras de design"
+  "rulesTitle": "Regras de design",
+  "review": "Depois de entregar a peça, renderize cada página, se puder (do contrário, leia o seu próprio código-fonte), revise-a com base nas palavras do usuário e neste guia (texto cortado ou cruzado, áreas vazias, sobras, fatos que o usuário não deu ou que ficaram de fora), comece a sua próxima resposta com a linha Review e entregue a versão corrigida."
 }

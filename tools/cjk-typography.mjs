@@ -15,8 +15,12 @@ const CJK = '\\u3000-\\u30ff\\u3400-\\u4dbf\\u4e00-\\u9fff\\uf900-\\ufaff\\uff00
 const LATIN = '[A-Za-z0-9{}()\\[\\]%#@&+*/<>$.,!?:;\'"_~=|^-]'
 // (but not before a slash that has a space after it)
 const cjkThenLatin = new RegExp(`([${CJK}])[ \\u00a0]+(?=${LATIN})(?!/[ \\u00a0])`, 'g')
-// (but not after a half-width , ; : or a slash that has a space before it)
-const latinThenCjk = new RegExp(`(${LATIN})(?<![,;:]|[ \\u00a0]/)[ \\u00a0]+(?=[${CJK}])`, 'g')
+// (but not after a half-width , ; : or a slash that has a space before it, nor after a
+// Markdown list marker at the start of a line, also after a JSON \\n escape)
+const latinThenCjk = new RegExp(
+  `(${LATIN})(?<![,;:]|[ \\u00a0]/|(?:^|\\\\n|")[ \\t]*[-*+]|(?:^|\\\\n|")[ \\t]*\\d+[.)])[ \\u00a0]+(?=[${CJK}])`,
+  'gm',
+)
 const hasCjk = new RegExp(`[${CJK}]`)
 
 /** text without spaces between CJK and Latin, digits or placeholders */

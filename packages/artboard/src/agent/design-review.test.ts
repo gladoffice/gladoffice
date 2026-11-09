@@ -26,6 +26,8 @@ describe('design review fact check', () => {
         '2:offer:free',
       ]),
     )
+    // "first 50" is one offer, not also a number
+    expect(values.filter((v) => v.includes('50 teams') || v.endsWith(':50'))).toEqual([])
     // given prices and dates are not listed
     expect(values.some((v) => v.includes('$6') || v.includes('$10') || v.includes('march'))).toBe(
       false,
@@ -50,13 +52,104 @@ describe('design review fact check', () => {
   it('the fact check matches values, not spellings, and skips page counters', () => {
     const { notInBrief, missing } = factCheck(
       [
-        '02 / 06\nTeam: 10 dollars, $6 for Solo\nBeta from Mar 2027 on harbornotes.app',
+        'Slide 2 of 6\n02 / 06\nTeam: 10 dollars, $6 for Solo\nBeta from Mar 2027 on harbornotes.app',
         'Offline sync\nMap pins\nShared logs',
       ],
       BRIEF,
     )
     expect(notInBrief).toEqual([])
     expect(missing).toEqual([])
+  })
+
+  it('the fact check reads grouped thousands, decimal commas, spaced percents and trailing currencies', () => {
+    const brief =
+      'Our results for the year (revenue €1,250,000, growth 12.5%, 3,400 users, 2,140 items, 9 cities)'
+    const { notInBrief, missing } = factCheck(
+      ['Receita de 1 250 000 €\ncrescimento de 12,5 %\n3.400 utilizadores com a app\n2\u202f140 itens em 9 cidades'],
+      brief,
+    )
+    expect(notInBrief).toEqual([])
+    // another language: phrase items are skipped, their numbers are found
+    expect(missing).toEqual([])
+    for (const page of ["2'140 items", '2’140 items', '2 140 items', '2140 items'])
+      expect(factCheck([page], 'Totals (2,140 items)').notInBrief, page).toEqual([])
+    // without a convention in the text, "2,140" may be either reading
+    expect(factCheck(['2.14 t'], 'We moved 2,140 t.').notInBrief).toEqual([])
+    // a text with a decimal point reads "2,140" as two thousand one hundred and forty
+    expect(
+      factCheck(['2.14 t'], 'We moved 2,140 t and 11.3 t.').notInBrief.map((i) => i.value),
+    ).toEqual(['2.14 t'])
+    // a page with decimal commas reads "45.000" as forty-five thousand
+    expect(factCheck(['11,3 t\n€45.000'], 'We moved 11.3 t; we ask €45,000.')).toEqual({
+      notInBrief: [],
+      missing: [],
+    })
+  })
+
+  it('the fact check keeps a number with a thousands comma in one brief item', () => {
+    const { missing } = factCheck(['Lots of items repaired'], 'Our year (2,140 items repaired, 320 volunteers)')
+    expect(missing.map((m) => m.value)).toEqual(['2,140 items repaired', '320 volunteers'])
+    // a number right after a word and a space is still a number of the brief
+    expect(factCheck(['9 parishes'], 'once a month in 9 parishes').notInBrief).toEqual([])
+  })
+
+  it('the fact check of a page in another language compares only language-independent facts', () => {
+    const brief =
+      "A deck for 'Lanterna' with our results (volunteers repair small appliances, 320 volunteers, a 68% success rate). Contact ola@lanterna.app."
+    const page = 'Lanterna\nOs voluntários consertam electrodomésticos em Lisboa.\n320 voluntários\n68 % de sucesso\nola@lanterna.app'
+    expect(factCheck([page], brief)).toEqual({ notInBrief: [], missing: [] })
+    // a given number left out is still missing, an invented one still listed
+    const { notInBrief, missing } = factCheck(
+      ['Lanterna\nOs voluntários consertam electrodomésticos para 1 500 famílias em Lisboa.\n68 % de sucesso\nola@lanterna.app'],
+      brief,
+    )
+    expect(missing).toEqual([{ type: 'item', value: '320 volunteers' }])
+    expect(notInBrief.map((i) => i.value)).toEqual(['1 500'])
+    // in the brief's own language, a phrase item left out is still missing
+    expect(
+      factCheck(['Lanterna\n320 volunteers\n68% success rate\nola@lanterna.app'], brief).missing,
+    ).toEqual([{ type: 'item', value: 'volunteers repair small appliances' }])
+  })
+
+  it('the fact check of the repair brief finds nothing on a faithful English or Portuguese deck and still catches invented facts', () => {
+    // design bench round 27: brief-repair.txt; OURS1 in English, OURS2 and OURS3 in Portuguese
+    const brief =
+      "Create a 6-slide deck for 'Lanterna', a network of neighbourhood repair cafés in Lisbon, presenting its 2026 results to the city council. Slides: title; what we do (volunteers repair small appliances, clothes and bikes for free, one Saturday a month in 9 parishes); 2026 in numbers (2,140 items repaired, a 68% success rate, 11.3 tonnes kept out of landfill, 320 volunteers); what people brought (small appliances 41%, clothes 27%, bikes 18%, electronics 14%); our ask (a permanent workshop in Marvila and €45,000 for tools and insurance in 2027); and contact at ola@lanterna.example."
+    const english = [
+      'Lanterna\n\nNeighbourhood repair cafés in Lisbon\n\n2026 results for the Câmara Municipal de Lisboa',
+      'Free repairs, one Saturday a month\n\n9 parishes across Lisbon\n\nSmall appliances\nfree\nClothes\nfree\nBikes\nfree\n\nAll work by volunteers\n\nVolunteers repairing at a Saturday session',
+      '2,140\nitems repaired in 2026\n2026 in numbers\n68%\nrepair success rate\n11.3 t\nkept out of landfill\n320\nvolunteers',
+      'What people brought\n\nShare of the 2,140 items repaired in 2026\n\nSmall appliances 41%\nClothes 27%\nBikes 18%\nElectronics 14%',
+      'Our ask\nA permanent workshop\nin Marvila\n\n€45,000 for tools and insurance in 2027\n\n€45,000\nfor tools and insurance, 2027',
+      'Contact\nola@lanterna.example\n\nWrite to us about the 2027 workshop',
+    ]
+    const portuguese = [
+      'Resultados 2026, Câmara Municipal de Lisboa\nLANTERNA\n\nRede de cafés de reparação em Lisboa\n\n2026',
+      'O que fazemos\n\nVoluntários consertam pequenos electrodomésticos, roupa e bicicletas, de graça, numa manhã de sábado por mês, em nove freguesias de Lisboa.\n\nElectrodomésticos\nRoupa\nBicicletas\nDe graça\ntodas as sessões\n9\nfreguesias\n1 sábado\npor mês\nSessão de reparação, freguesia de Arroios, sábado de manhã\nGRÁTIS',
+      '2026 em números\n2 140\nitens consertados\n68%\ntaxa de sucesso\n11,3 t\nfora do aterro\n320\nvoluntários',
+      'O que as pessoas trouxeram\nPequenos electrodomésticos\n41%\nRoupa\n27%\nBicicletas\n18%\nElectrónica\n14%',
+      'O que pedimos à câmara\nOficina permanente\nMARVILA\n€45 000\n\npara ferramentas e seguros em 2027\n\n2027',
+      'Fale connosco\nola@lanterna.example\n\nLanterna, Lisboa',
+    ]
+    const otherPortuguese = [...portuguese]
+    otherPortuguese[4] = 'O que pedimos\nUm espaço permanente na Marvila\n\n45 000 € para ferramentas\ne seguros em 2027'
+    for (const deck of [english, portuguese, otherPortuguese])
+      expect(factCheck(deck, brief)).toEqual({ notInBrief: [], missing: [] })
+
+    const invented = (deck: string[], page: number, from: string, to: string) =>
+      deck.map((text, i) => (i === page ? text.replace(from, to) : text))
+    // English: an invented number and a left-out one
+    let facts = factCheck(invented(english, 2, '320\nvolunteers', '1,200 families\nserved'), brief)
+    expect(facts.notInBrief.map((i) => i.value)).toEqual(['1,200'])
+    expect(facts.missing).toEqual([{ type: 'item', value: '320 volunteers' }])
+    // Portuguese: the same
+    facts = factCheck(invented(portuguese, 2, '320\nvoluntários', '1 200\nfamílias'), brief)
+    expect(facts.notInBrief.map((i) => i.value)).toEqual(['1 200'])
+    expect(facts.missing).toEqual([{ type: 'item', value: '320 volunteers' }])
+    // a changed price is listed and the given one missing
+    facts = factCheck(invented(portuguese, 4, '€45 000', '€54 000'), brief)
+    expect(facts.notInBrief.map((i) => i.value)).toEqual(['€54 000'])
+    expect(facts.missing).toEqual([{ type: 'price', value: '€45,000' }])
   })
 
   it('badness counts a missing fact twice', () => {

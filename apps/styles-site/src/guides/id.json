@@ -2,8 +2,10 @@
   "source": {
     "guideTitle": "4a412722",
     "rulesTitle": "711ce724",
+    "review": "dd139b71",
     "label": "6dc2041d"
   },
   "guideTitle": "Panduan desain",
-  "rulesTitle": "Aturan desain"
+  "rulesTitle": "Aturan desain",
+  "review": "Setelah Anda menyerahkan karya, render setiap halaman jika bisa (jika tidak, baca sumber Anda sendiri), tinjau terhadap kata-kata pengguna dan panduan ini (teks terpotong atau dilintasi, area kosong, sisa, fakta yang tidak diberikan pengguna atau yang terlewat), mulai jawaban Anda berikutnya dengan satu baris Review, lalu serahkan versi yang sudah diperbaiki."
 }

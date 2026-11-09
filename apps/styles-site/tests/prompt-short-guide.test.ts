@@ -10,6 +10,7 @@ import { stylePrompt } from '../../../packages/stylepick/src/prompt'
 import { PROMPT_FR } from '../../../packages/stylepick/src/prompt/strings-fr'
 import { promptData } from '../../../packages/stylepick/tools/prompts/data'
 import StylePromptBox from '../src/components/StylePromptBox.svelte'
+import frGuide from '../src/guides/fr.json'
 import fr from '../src/i18n/fr'
 import { promptGuide, REVIEW_REQUEST } from '../src/lib/prompt-guide'
 
@@ -76,29 +77,24 @@ it('the prompt ends with the full design guide, or with the design rules when th
     },
   })
   const area = screen.getByRole('textbox') as HTMLTextAreaElement
-  // by default the full guide, in English, after everything in the prompt's language
-  const full = await stylePrompt({ memphis: data }, 'memphis', {
-    ...options,
-    guide: await promptGuide(false),
-  })
+  // by default the full guide, in the prompt's language where it is translated
+  const frFull = await promptGuide(false, 'fr')
+  const full = await stylePrompt({ memphis: data }, 'memphis', { ...options, guide: frFull })
   await waitFor(() => expect(area.value).toBe(full))
-  expect(
-    area.value.endsWith(`## Design guide\n\n${DESIGN_GUIDE.trim()}\n\n${REVIEW_REQUEST}\n`),
-  ).toBe(true)
+  expect(area.value.endsWith(`${frFull.text}\n`)).toBe(true)
+  // English only while the French guide is missing or stale (taken out of its file)
+  expect(area.value.includes(DESIGN_GUIDE.trim().slice(0, 80))).toBe(!('guide' in frGuide))
+  // a language without its translation gets the English guide under the English heading
+  expect((await promptGuide(false, 'xx')).text).toBe(`${DESIGN_GUIDE.trim()}\n\n${REVIEW_REQUEST}`)
   expect(area.value).toContain(`## ${PROMPT_FR.look}`)
   const box = screen.getByRole('checkbox', { name: fr.promptShortGuide }) as HTMLInputElement
   expect(box.checked).toBe(false)
   // checked: the short rules instead, without their pointer to a guide the prompt does not carry
   await fireEvent.click(box)
-  const short = await stylePrompt({ memphis: data }, 'memphis', {
-    ...options,
-    guide: await promptGuide(true),
-  })
+  const frShort = await promptGuide(true, 'fr')
+  const short = await stylePrompt({ memphis: data }, 'memphis', { ...options, guide: frShort })
   await waitFor(() => expect(area.value).toBe(short))
-  expect(area.value).toMatch(/## Design rules\n\n- First decide/)
-  expect(area.value.endsWith(`${DESIGN_RULES.split('\n').at(-1)}\n\n${REVIEW_REQUEST}\n`)).toBe(
-    true,
-  )
+  expect(area.value.endsWith(`${frShort.text}\n`)).toBe(true)
   expect(area.value).not.toContain(DESIGN_RULES.split('\n')[0])
   expect(area.value).not.toContain('## Design guide')
   await fireEvent.click(box)
