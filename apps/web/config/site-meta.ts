@@ -23,7 +23,7 @@ export function siteJsonLd(siteUrl: string): Record<string, unknown> {
     name: 'GladOffice',
     url: siteUrl,
     description:
-      'Free office suite directly in your browser: documents, spreadsheets, presentations, PDF, designs, websites and apps. No account, no tracking; works offline. Optional AI with your own key.',
+      'Free office suite in your browser: documents, spreadsheets, presentations, PDF, designs, websites and apps. No account, no tracking; works offline. Optional AI with your own key.',
     applicationCategory: 'BusinessApplication',
     operatingSystem: 'Any (web browser)',
     browserRequirements: 'Requires JavaScript and a current web browser.',
@@ -50,7 +50,7 @@ export function siteJsonLd(siteUrl: string): Record<string, unknown> {
 
 /** the app page's description for search results and link previews */
 const APP_DESCRIPTION =
-  'Free Office directly in your browser, no account, no tracking. Open-source, local, optional AI with your own key.'
+  'Free office suite in your browser, no account, no tracking. Open-source, local, optional AI with your own key.'
 
 /**
  * The app page's head tags: one address for every language (hash routes), so no

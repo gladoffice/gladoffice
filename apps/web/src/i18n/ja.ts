@@ -15,8 +15,8 @@ export default {
   aiSettingsTip: '自分のAPIキーで使うAI',
   github: 'GitHubのGladOffice',
   home: 'ホーム',
-  pageTitle: 'GladOffice：ブラウザーでそのまま使える無料のオフィス',
-  slogan: 'ブラウザーでそのまま使える無料のオフィス。アカウント不要、トラッキングなし',
+  pageTitle: 'GladOffice：ブラウザーで使える無料のオフィス、AIは任意',
+  slogan: 'ブラウザーで使える無料のオフィス。アカウント不要、トラッキングなし',
   sloganNote:
     'オープンソース、完全な静的構成でローカル動作。AIは任意で、自分のAPIキーか、MCP経由でClaude・CodexなどのAIサブスクリプションを利用できます',
   openFile: 'ファイルを開く',

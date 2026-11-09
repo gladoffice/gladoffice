@@ -300,8 +300,8 @@ tab` (`e2e/web/site-pages.spec.ts`).
 span the window on a wide screen`, `Templates show without scrolling on a laptop
 window` (`e2e/web/layout.spec.ts`).
 - **Heading:**
-  - The slogan as the page heading: "Free Office directly in your browser, no account,
-    no tracking"
+  - The slogan as the page heading: "Free office suite in your browser, no account,
+    no tracking" (owner decision, 2026-11-09)
   - Note: "Open-source, purely static & local. Optional AI with your own API key, or
     Claude / Codex / other AI subscription through MCP"
   - Neither the heading nor the note ends with a full stop, in any language (owner,
