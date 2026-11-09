@@ -2737,7 +2737,7 @@ pan moves it`; (`e2e/web/slides-text.spec.ts`) `WordArt and Themes`;
 
 Owner request, 2026-11-09: the bottom right of the status bar reads, left to right,
 **Present**, **Zoom out**, **the zoom slider**, **Zoom in**, **the zoom percentage**,
-**Reset zoom to 100 %**, **Fit width** and **Fit page**, like PowerPoint's.
+**Reset zoom to 100 %**, **Fit width** and **Fit page** ("Fit width & height"), like PowerPoint's.
 
 - **Present** (Play icon, icon only) does what the top bar's Present does (`ui.presenting`),
   with the same tooltip "Present full screen (Ctrl+Alt+P)" and name "Present".
@@ -2764,26 +2764,38 @@ Owner request, 2026-11-09: the bottom right of the status bar reads, left to rig
   fills the visible canvas less the fit margin; the height may overflow and the canvas
   scrolls to the top of the page.
 - **Fit page** (a square with four small arrows pointing out, drawn from lucide's move
-  parts; tooltip and name "Fit page to screen") is the fit the canvas has always done:
+  parts; tooltip and name "Fit width & height", owner decision 2026-11-09, the same words
+  as Ctrl/⌘+0 in the Shortcuts dialog and the command palette) is the fit the canvas has
+  always done:
   width and height inside the visible canvas (a very long web page fits its width).
 - Both fits measure the visible canvas, so they hold with the slide rail collapsed, in
   Slide Master view and at a Website & App preview width (where they fit the preview's
-  width and its frame or laid-out height, not the stored design's). Ctrl/⌘+=, Ctrl/⌘+−
-  and Ctrl/⌘+0 (Fit page) keep working.
+  width and its frame or laid-out height, not the stored design's). Ctrl/⌘+= and
+  Ctrl/⌘+− keep working.
+- **Shortcuts** (owner decision, 2026-11-09): Fit width & height Ctrl+0 (⌘0), Fit width
+  Ctrl+Alt+0 (⌘⌥0), Reset zoom to 100% Ctrl+Alt+1 (⌘⌥1). The Alt ones match the key code
+  (`Digit0`, `Digit1`), as Alt+digit types a character on some layouts; none acts while
+  typing in a field or editing text. All three are in the Shortcuts dialog's View group
+  and the command palette, and the buttons' tooltips end with them in this system's key
+  names: "Fit width (Ctrl+Alt+0)", "Fit width & height (⌘0)". A still-fitted canvas keeps
+  its kind of fit (width or page) when it resizes.
 - Every control is a button (or the slider) with a pointer cursor, a focus ring, a name and
   a tooltip. On a phone width (below `sm`) Present and the slider are hidden; Zoom out,
   the percentage, Zoom in, Reset to 100 % and both fits stay.
 
 **Acceptance** (`components/panels/StatusBar.test.ts`): `the status bar zoom group reads
 Present, zoom out, slider, zoom in, percentage, reset to 100 %, fit width, fit page`, `Reset
-zoom to 100% goes to 100 % and is disabled there`, `Present in the status
+zoom to 100% goes to 100 % and is disabled there`, `the fit and 100 % tooltips show their
+shortcuts`, `Present in the status
 bar starts the show like the top bar`, `the zoom slider puts 100 % at its centre and snaps to
 it`, `the zoom slider steps with the arrow keys and goes to the ends with Home and End`, `the
 zoom percentage is edited in place and clamped`, `Escape restores the zoom percentage`;
 (`utils/zoomSlider.test.ts`) `the slider maps min..100 % to the left half and 100 %..max to
 the right half`; (`store/editorStore.test.ts`) `fit width fills the canvas width from the
 top of the page`, `fit page keeps the whole page in view`; (`components/actions.test.ts`)
-`the fits use the preview width at a preview width`; E2E
+`the fits use the preview width at a preview width`; (`components/shortcuts.test.ts`)
+`Ctrl+0 fits width and height`, `Ctrl+Alt+0 fits the width, matched by key code`,
+`Ctrl+Alt+1 resets the zoom to 100 %, matched by key code`; E2E
 (`e2e/web/status-zoom.spec.ts`, Chromium): `Design: the status bar fits width and page and
 the slider zooms`, `Slides: the fits work with the rail collapsed and in Slide Master view`,
 `Website: the fits use the preview width`.

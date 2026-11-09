@@ -43,7 +43,7 @@ it('the status bar zoom group reads Present, zoom out, slider, zoom in, percenta
     'Zoom level',
     'Reset zoom to 100%',
     'Fit width',
-    'Fit page to screen',
+    'Fit width & height',
   ])
   for (const el of zoomGroup().querySelectorAll<HTMLElement>('button, [role="slider"]'))
     expect(el.title).not.toBe('')
@@ -149,4 +149,15 @@ it('Reset zoom to 100% goes to 100 % and is disabled there', async () => {
   expect(editor.zoom).toBe(1)
   expect(reset.disabled).toBe(true)
   expect(percent().textContent?.trim()).toBe('100%')
+})
+
+it('the fit and 100 % tooltips show their shortcuts', () => {
+  const title = (name: string) =>
+    [...zoomGroup().querySelectorAll('button')]
+      .find((b) => b.getAttribute('aria-label') === name)!
+      .getAttribute('title')
+  // jsdom is no Mac: Ctrl and Alt
+  expect(title('Fit width')).toBe('Fit width (Ctrl+Alt+0)')
+  expect(title('Fit width & height')).toBe('Fit width & height (Ctrl+0)')
+  expect(title('Reset zoom to 100%')).toBe('Reset zoom to 100% (Ctrl+Alt+1)')
 })

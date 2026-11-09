@@ -201,3 +201,40 @@ describe('shortcuts', () => {
     expect(size()).toBe(32)
   })
 })
+
+describe('zoom shortcuts (docs/spec/editors.md, Status bar zoom group)', () => {
+  function design() {
+    editor.loadDoc(createDocument({ width: 1000, height: 3000 }))
+    editor.viewportSize = { width: 1112, height: 912 }
+    const root = document.body.appendChild(document.createElement('div'))
+    unbind = bindShortcuts({}, root, false)
+    editor.setViewport(2, { x: 0, y: 0 })
+  }
+
+  it('Ctrl+0 fits width and height', () => {
+    design()
+    expect(keyOn(document.body, '0', { ctrlKey: true, code: 'Digit0' })).toBe(true)
+    expect(editor.fitMode).toBe('page')
+    expect(editor.isFitted()).toBe(true)
+  })
+
+  it('Ctrl+Alt+0 fits the width, matched by key code', () => {
+    design()
+    // Alt+0 types "}" on some layouts: the code still says Digit0
+    expect(keyOn(document.body, '}', { ctrlKey: true, altKey: true, code: 'Digit0' })).toBe(true)
+    expect(editor.fitMode).toBe('width')
+    expect(editor.zoom).toBeCloseTo(1)
+    expect(editor.pan.y).toBe(56)
+  })
+
+  it('Ctrl+Alt+1 resets the zoom to 100 %, matched by key code', () => {
+    design()
+    expect(keyOn(document.body, '¡', { metaKey: true, altKey: true, code: 'Digit1' })).toBe(true)
+    expect(editor.zoom).toBe(1)
+    // typing in a field leaves the zoom alone
+    editor.setViewport(2, { x: 0, y: 0 })
+    const input = document.body.appendChild(document.createElement('input'))
+    keyOn(input, '1', { ctrlKey: true, altKey: true, code: 'Digit1' })
+    expect(editor.zoom).toBe(2)
+  })
+})

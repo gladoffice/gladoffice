@@ -37,7 +37,7 @@ async function fitsWidth(frame: FrameLocator) {
 }
 
 async function fitsPage(frame: FrameLocator) {
-  await group(frame).getByRole('button', { name: 'Fit page to screen', exact: true }).click()
+  await group(frame).getByRole('button', { name: 'Fit width & height', exact: true }).click()
   await expect
     .poll(async () => {
       const { view, sheet } = await boxes(frame)
@@ -93,9 +93,7 @@ test('Design: the status bar fits width and page and the slider zooms', async ({
   await expect.poll(async () => Number(await slider.getAttribute('aria-valuenow'))).not.toBe(100)
 })
 
-test('Slides: the fits work with the rail collapsed and in Slide Master view', async ({
-  page,
-}) => {
+test('Slides: the fits work with the rail collapsed and in Slide Master view', async ({ page }) => {
   const frame = await open(page, 'New Slides', 'slides')
   await frame.getByRole('button', { name: /^Page 1 \// }).click()
   await fitsWidth(frame)
@@ -120,7 +118,7 @@ test('Website: the fits use the preview width', async ({ page }) => {
   await fitsWidth(frame)
   // a long page: Fit page fits its width too, from the top
   await group(frame).getByRole('button', { name: 'Zoom in', exact: true }).click()
-  await group(frame).getByRole('button', { name: 'Fit page to screen', exact: true }).click()
+  await group(frame).getByRole('button', { name: 'Fit width & height', exact: true }).click()
   await expect
     .poll(async () => {
       const { view, sheet } = await boxes(frame)

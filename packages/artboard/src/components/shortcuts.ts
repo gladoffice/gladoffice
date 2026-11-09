@@ -149,6 +149,15 @@ export function bindShortcuts(
       ui.presenting = true
       return
     }
+    // Ctrl/⌘+Alt+0 Fit width, Ctrl/⌘+Alt+1 100 %: by code, as Alt+digit types a character
+    // on some layouts
+    // (AltGr+0 is "}" in German: matched before the bracket keys below)
+    if (mod && e.altKey && !e.shiftKey && (e.code === 'Digit0' || e.code === 'Digit1')) {
+      e.preventDefault()
+      if (e.code === 'Digit0') fitCanvas('width')
+      else editor.zoomTo(1)
+      return
+    }
 
     // ── style painter (PowerPoint's Ctrl+Shift+C / Ctrl+Shift+V; Ctrl+Alt too)
     if (mod && (e.altKey || e.shiftKey) && e.code === 'KeyC') {
@@ -259,7 +268,7 @@ export function bindShortcuts(
       editor.zoomBy(1 / 1.25)
       return
     }
-    if (mod && e.key === '0') {
+    if (mod && !e.altKey && e.key === '0') {
       e.preventDefault()
       fitCanvas()
       return

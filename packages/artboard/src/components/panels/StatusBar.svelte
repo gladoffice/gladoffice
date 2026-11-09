@@ -13,6 +13,8 @@
     type IconNode,
   } from 'lucide'
   import { tick } from 'svelte'
+  import { platformShortcuts } from '@gladoffice/i18n'
+  import { locale } from '../../i18n/locale.svelte'
   import { resolveKind } from '../../export/html/kind'
   import { editor } from '../../store/editorStore.svelte'
   import { t } from '../../i18n'
@@ -53,6 +55,10 @@
     ['ellipse', { cx: '11.5', cy: '12', rx: '2', ry: '4', 'stroke-width': '1.5' }],
     ['ellipse', { cx: '17', cy: '12', rx: '2', ry: '4', 'stroke-width': '1.5' }],
   ]
+
+  /** a tooltip with its shortcut, in this system's key names: "Fit width (Ctrl+Alt+0)" */
+  const withKeys = (label: string, keys: string) =>
+    `${label} (${platformShortcuts(keys, locale.current)})`
 
   const percent = $derived(Math.round(editor.zoom * 100))
   /** the percentage being typed; null: the label shows */
@@ -205,16 +211,27 @@
     {/if}
     <IconBtn
       label={t('Reset zoom to 100%')}
+      title={withKeys(t('Reset zoom to 100%'), '⌥⌘1')}
       disabled={editor.zoom === 1}
       onclick={() => editor.zoomTo(1)}
       class="h-7 w-7"
     >
       <Icon icon={ZOOM_100} size={14} />
     </IconBtn>
-    <IconBtn label={t('Fit width')} onclick={() => fitCanvas('width')} class="h-7 w-7">
+    <IconBtn
+      label={t('Fit width')}
+      title={withKeys(t('Fit width'), '⌥⌘0')}
+      onclick={() => fitCanvas('width')}
+      class="h-7 w-7"
+    >
       <Icon icon={FIT_WIDTH} size={14} />
     </IconBtn>
-    <IconBtn label={t('Fit page to screen')} onclick={() => fitCanvas('page')} class="h-7 w-7">
+    <IconBtn
+      label={t('Fit width & height')}
+      title={withKeys(t('Fit width & height'), '⌘0')}
+      onclick={() => fitCanvas('page')}
+      class="h-7 w-7"
+    >
       <Icon icon={FIT_PAGE} size={14} />
     </IconBtn>
   </div>
