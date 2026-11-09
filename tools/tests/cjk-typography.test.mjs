@@ -59,3 +59,12 @@ test('the zh and ja dictionaries put no space between CJK and Latin, and zh quot
   })
   assert.deepEqual(off, [], 'run node tools/cjk-typography.mjs --write')
 })
+
+test('the space after a list marker stays', () => {
+  assert.equal(cjkSpacing('- 先确定方向\n- 再写页面'), '- 先确定方向\n- 再写页面')
+  assert.equal(cjkSpacing('* 作品\n1. 作品'), '* 作品\n1. 作品')
+  // in a JSON source the line break is the two characters \\n
+  assert.equal(cjkSpacing('- 先确定\\n- 再写'), '- 先确定\\n- 再写')
+  // a dash inside a line is still spaced as before
+  assert.equal(cjkSpacing('使用 - 作品'), '使用-作品')
+})

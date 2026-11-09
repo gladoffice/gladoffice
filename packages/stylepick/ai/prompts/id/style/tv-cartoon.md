@@ -1,7 +1,8 @@
 ---
 id: tv-cartoon
 dimension: style
-source: {"how":"26e01a2a","accent":"eb5d51ea","avoid":"fc09b72b","prompt":"13148130"}
+summary: "Garis luar hitam tebal yang sedikit bergoyang, warna datar jenuh, serta efek memipih dan memanjang yang dilebih-lebihkan."
+source: {"how":"26e01a2a","accent":"eb5d51ea","avoid":"fc09b72b","prompt":"13148130","summary":"7374392f"}
 ---
 
 ## How it works
