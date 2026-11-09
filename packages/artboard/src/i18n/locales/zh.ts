@@ -440,7 +440,7 @@ export default {
   'Zoom out': '缩小',
   'Reset zoom to 100%': '重置缩放为100%',
   'Zoom in': '放大',
-  'Fit page to screen': '适应屏幕',
+  'Fit page to screen': '适应页面',
   Fit: '适应',
   'Could not load template': '无法加载模板',
   'Pictures that could not be downloaded: {count}. Check your connection and open the template again.':
