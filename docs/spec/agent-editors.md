@@ -750,7 +750,8 @@ fix}`, `n` numbered from 1 in severity order (error, warn, info), page px; at mo
     or, when both are in one auto layout's flow, a move instead. Text over a shape, a card or a ground is by design and
     never reported.
   - `crossing`: a line, rule, connector, outline, dot or decorative shape whose drawn area
-    crosses or touches a text's glyphs, over or behind the text (error; owner decision,
+    crosses or touches a text's glyphs, over or behind the text (error, a warn with the CLI's
+    estimated text; owner decision,
     2026-11-09: the commonest defect of blind round 23 was a timeline's dashed line or end
     circle through "GENERAL AVAILABILITY", and the check did not see it). The geometry is
     what is drawn: a line's segment (turned by its rotation; a connector between its box's

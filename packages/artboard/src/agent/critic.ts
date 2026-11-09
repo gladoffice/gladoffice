@@ -16,10 +16,13 @@ import type {
   DocKind,
   Fill,
   ImageElement,
+  LineElement,
   Page,
+  ShapeElement,
   TextElement,
 } from '../types'
 import { designScaleOf, pageHeight } from '../utils/pages'
+import { LEFTOVER_TEXT } from './design-review'
 import { rectCenter, rotatePoint } from '../utils/geometry'
 
 export type Severity = 'error' | 'warn' | 'info'
@@ -28,6 +31,8 @@ export const CRITIC_CHECKS = [
   'letter-spacing',
   'off-page',
   'overlap',
+  'crossing',
+  'leftover',
   'text-on-picture',
   'contrast',
   'small-text',
@@ -467,7 +472,7 @@ function wcagSize(c: Ctx, size: number): number {
   return size
 }
 
-const MEASURED = new Set<CriticCheck>(['overflow', 'off-page', 'overlap', 'orphan'])
+const MEASURED = new Set<CriticCheck>(['overflow', 'off-page', 'overlap', 'crossing', 'orphan'])
 
 function push(c: Ctx, d: Omit<Draft, 'page'>): void {
   const guess = c.opts.estimate && MEASURED.has(d.check)
@@ -660,37 +665,180 @@ function coverFix(c: Ctx, text: Item, cover: Item): string {
 const inside = (a: Box, b: Box) =>
   a[0] >= b[0] - 1 && a[1] >= b[1] - 1 && a[0] + a[2] <= b[0] + b[2] + 1 && a[1] + a[3] <= b[1] + b[3] + 1
 
+/** a point on the page */
+type Pt = [number, number]
+
+const ELLIPSES = /^(ellipse|circle|oval|ring)$/i
+
+/** points every `step` px along a polyline */
+function sampled(points: Pt[], step = 2): Pt[] {
+  const out: Pt[] = []
+  for (let i = 1; i < points.length; i++) {
+    const [x0, y0] = points[i - 1]!
+    const [x1, y1] = points[i]!
+    const n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) / step))
+    for (let k = 0; k <= n; k++) out.push([x0 + ((x1 - x0) * k) / n, y0 + ((y1 - y0) * k) / n])
+  }
+  return out
+}
+
+/** points turned by `deg` about a centre */
+function turned(points: Pt[], deg: number, cx: number, cy: number): Pt[] {
+  if (!deg) return points
+  const a = (deg * Math.PI) / 180
+  const cos = Math.cos(a)
+  const sin = Math.sin(a)
+  return points.map(([x, y]) => [cx + (x - cx) * cos - (y - cy) * sin, cy + (x - cx) * sin + (y - cy) * cos])
+}
+
+/** the polylines a line element draws: a plain line through its box's centre, a connector between its corners */
+function linePaths(it: Item): Pt[][] {
+  const el = it.el as LineElement
+  const [x, y, w, h] = it.box
+  const cx = x + w / 2
+  const cy = y + h / 2
+  const c = el.connector
+  if (!c) return [turned([[x, cy], [x + w, cy]], el.rotation ?? 0, cx, cy)]
+  const x0 = c.flipH ? x + w : x
+  const x1 = c.flipH ? x : x + w
+  const y0 = c.flipV ? y + h : y
+  const y1 = c.flipV ? y : y + h
+  const path: Pt[] =
+    c.kind === 'straight'
+      ? [[x0, y0], [x1, y1]]
+      : c.vertical
+        ? [[x0, y0], [x0, cy], [x1, cy], [x1, y1]]
+        : [[x0, y0], [cx, y0], [cx, y1], [x1, y1]]
+  return [turned(path, el.rotation ?? 0, cx, cy)]
+}
+
+/** a shape's outline as polylines: a rectangle's four sides, an ellipse's curve; undefined for other outlines */
+function outlinePaths(it: Item): Pt[][] | undefined {
+  const el = it.el as ShapeElement
+  const [x, y, w, h] = it.box
+  const cx = x + w / 2
+  const cy = y + h / 2
+  if (el.path) return undefined
+  if (ELLIPSES.test(el.shapeId)) {
+    const pts: Pt[] = []
+    for (let k = 0; k <= 96; k++) {
+      const a = (k / 96) * 2 * Math.PI
+      pts.push([cx + (w / 2) * Math.cos(a), cy + (h / 2) * Math.sin(a)])
+    }
+    return [turned(pts, el.rotation ?? 0, cx, cy)]
+  }
+  if (RECT_SHAPES.test(el.shapeId))
+    return [turned([[x, y], [x + w, y], [x + w, y + h], [x, y + h], [x, y]], el.rotation ?? 0, cx, cy)]
+  return undefined
+}
+
+/** an axis-aligned ellipse in a box and a box: [touch, holds the whole box] */
+function ellipseVsBox(e: Box, b: Box): [boolean, boolean] {
+  const rx = e[2] / 2
+  const ry = e[3] / 2
+  const cx = e[0] + rx
+  const cy = e[1] + ry
+  const d = (x: number, y: number) => ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2
+  const nx = Math.min(Math.max(cx, b[0]), b[0] + b[2])
+  const ny = Math.min(Math.max(cy, b[1]), b[1] + b[3])
+  const corners = [d(b[0], b[1]), d(b[0] + b[2], b[1]), d(b[0], b[1] + b[3]), d(b[0] + b[2], b[1] + b[3])]
+  return [d(nx, ny) < 1, corners.every((v) => v <= 1)]
+}
+
+const quote = (s: string) => s.replace(/\s+/g, ' ').trim().slice(0, 40)
+
 /**
- * A visible shape that holds part of a text and not the rest (a wave band through a title,
- * a ring half over a heading): the text sits across its edge. A panel holding the whole
- * text, a highlight inside it and a template's marked decoration (`deco`) are not reported.
+ * A line, rule, connector, outline, dot or decorative shape whose drawn area crosses or
+ * touches a text's glyphs, over or behind it (docs/spec/agent-editors.md, Design critic,
+ * crossing). A shape holding the whole text, a highlight inside it, an underline as wide as
+ * it and a page-sized ground are by design.
  */
-function checkCrossed(c: Ctx, t: TextInfo): void {
+function checkCrossing(c: Ctx, t: TextInfo): void {
   if (t.item.turned || t.item.opacity < 0.5) return
   const glyphs = glyphBox(t)
   for (const it of c.items) {
     const el = it.el
-    // a template's marked decoration (a card, an accent) is its designer's choice
-    if (el.type !== 'shape' || it.chrome || el.deco) continue
-    const fill = fillColor(el.fill)
+    if ((el.type !== 'shape' && el.type !== 'line') || it === t.item || it.chrome) continue
+    // drawn turned by a group: its geometry is not measured here
+    if (it.turned && !rotated(el)) continue
+    if (el.deco === 'ground' || el.deco === 'texture' || (el.type === 'shape' && el.ink)) continue
     const stroke = el.strokeWidth ? parse(el.stroke) : undefined
-    const seen = Math.max(fill?.a ?? (el.fillImage?.src ? 1 : 0), stroke?.a ?? 0) * it.opacity
-    if (seen < 0.15 || area(it.box) >= 0.5 * c.W * c.H) continue
-    const core = paintedCore(it)
-    if (inside(glyphs, it.box) || inside(core, glyphs)) continue
-    const cut = intersect(core, glyphs)
-    if (cut[2] <= 0 || cut[3] <= 0 || area(cut) < 0.08 * area(glyphs)) continue
-    const over = it.order > t.item.order
+    const strokeSeen = (stroke?.a ?? 0) * it.opacity >= 0.15
+    let hits: Pt[]
+    let what: string
+    if (el.type === 'line') {
+      if (!strokeSeen) continue
+      const half = Math.max(1, el.strokeWidth / 2)
+      const near = (b: Box) => (p: Pt) =>
+        p[0] >= b[0] - half && p[0] <= b[0] + b[2] + half && p[1] >= b[1] - half && p[1] <= b[1] + b[3] + half
+      const paths = linePaths(it)
+      hits = paths.flatMap((p) => sampled(p)).filter(near(glyphs))
+      if (!hits.length) continue
+      // an underline: a level rule as wide as the text, in the lower part of its glyphs
+      const [a, b] = [paths[0]![0]!, paths[0]!.at(-1)!]
+      const level = Math.abs(a[1] - b[1]) < 1 && !el.connector
+      if (level && Math.abs(b[0] - a[0]) >= 0.9 * glyphs[2] && a[1] >= glyphs[1] + 0.7 * glyphs[3]) continue
+      what = `${el.strokeStyle !== 'solid' ? `${el.strokeStyle} ` : ''}line ${el.id}`
+    } else {
+      const fill = fillColor(el.fill)
+      const filled = Math.max(fill?.a ?? 0, el.fillImage?.src ? 1 : 0) * it.opacity >= 0.15
+      if (!filled && !strokeSeen) continue
+      if (filled) {
+        // a page-sized ground
+        if (area(it.box) >= 0.5 * c.W * c.H) continue
+        const ellipse = ELLIPSES.test(el.shapeId) && !el.path && !rotated(el)
+        const region = ellipse || (RECT_SHAPES.test(el.shapeId) && !el.path && !rotated(el)) ? it.box : paintedCore(it)
+        const [touch, holds] = ellipse
+          ? ellipseVsBox(region, glyphs)
+          : [intersect(region, glyphs)[2] > 0 && intersect(region, glyphs)[3] > 0, inside(glyphs, region)]
+        // its background, box or scrim; a highlight inside the text, behind it
+        if (!touch || holds || (inside(region, glyphs) && it.order < t.item.order)) continue
+        const cut = intersect(region, glyphs)
+        hits = [[cut[0], cut[1]], [cut[0] + Math.max(0, cut[2]), cut[1] + Math.max(0, cut[3])]]
+        what = `shape ${el.id}`
+      } else {
+        const paths = outlinePaths(it)
+        if (!paths) continue
+        const half = Math.max(1, el.strokeWidth / 2)
+        hits = paths
+          .flatMap((p) => sampled(p))
+          .filter(
+            (p) =>
+              p[0] >= glyphs[0] - half &&
+              p[0] <= glyphs[0] + glyphs[2] + half &&
+              p[1] >= glyphs[1] - half &&
+              p[1] <= glyphs[1] + glyphs[3] + half,
+          )
+        if (!hits.length) continue
+        what = `the outline of shape ${el.id}`
+      }
+    }
+    const xs = hits.map((p) => p[0])
+    const ys = hits.map((p) => p[1])
+    const box: Box = [Math.min(...xs), Math.min(...ys), Math.max(1, Math.max(...xs) - Math.min(...xs)), Math.max(1, Math.max(...ys) - Math.min(...ys))]
     push(c, {
-      check: 'overlap',
-      severity: 'warn',
+      check: 'crossing',
+      severity: 'error',
       ids: [t.el.id, el.id],
-      box: cut,
-      message: `text "${t.text.slice(0, 24)}" is crossed by the edge of shape ${el.id} (${over ? 'over' : 'behind'} it): part of the text is on it, part off`,
-      fix: `move or resize ${el.id} so it clears the text or holds all of it, or move the text`,
+      box,
+      message: `the ${what} ${it.order > t.item.order ? 'crosses' : 'runs behind'} the text "${quote(t.text)}"`,
+      fix: `move or shorten ${el.id} so it clears the text (end a line before the label, put a dot beside it), or move the text`,
     })
-    return
   }
+}
+
+/** visible text that is a note to the maker, not content */
+function checkLeftover(c: Ctx, t: TextInfo): void {
+  const m = LEFTOVER_TEXT.exec(t.text)
+  if (!m) return
+  push(c, {
+    check: 'leftover',
+    severity: 'error',
+    ids: [t.el.id],
+    box: t.ink,
+    message: `the text "${quote(t.text)}" contains "${m[0]}", a note to the maker, not content`,
+    fix: 'replace it with real content; an empty picture frame\'s label names what belongs there in a few words, and image prompts go to the user in your answer',
+  })
 }
 
 function checkOverlaps(c: Ctx, hidden: Set<TextInfo>): void {
@@ -1366,7 +1514,8 @@ export function critiqueDesign(doc: ArtboardDocument, opts: CriticOptions): Crit
         hidden.add(t)
         continue
       }
-      if (!covered) checkCrossed(c, t)
+      if (!covered) checkCrossing(c, t)
+      checkLeftover(c, t)
       checkContrast(c, t)
       checkSmall(c, t)
       checkOrphans(c, t, body)
@@ -1508,7 +1657,9 @@ export const CRITIC_GUIDE = [
   'design_check: the validator verdict (errors, warnings) plus the critic\'s issues: {n, check, severity, page, ids, box [x,y,w,h] page px, message, fix}. Run it before calling a page done; fix errors and warnings, read infos. overlay: true returns each page with issues drawn with rulers and every issue boxed and numbered (red error, orange warn, blue info).',
   'overflow: fixed-height text taller than its box, a no-wrap line wider than its box, a word stacked a letter or two a line (error), a word wider than its box (warn). Grow the box, shorten, or lower fontSize (measure_text first).',
   'off-page: text past the page edge (error). Move it inside.',
-  'overlap: text over text (error from 20 % of the smaller), texts whose lines touch (warn), text cut by a shape edge (warn). A list reaches to its bullets at the box\'s left. Text on a shape, card or ground is fine.',
+  'overlap: text over text (error from 20 % of the smaller), texts whose lines touch (warn), text hidden under a shape drawn above it (error). A list reaches to its bullets at the box\'s left. Text on a shape, card or ground is fine.',
+  'crossing: a line, rule, connector, outline, dot or shape edge through or touching a text, over or behind it (error). End the line before the label, move the dot beside it, or move the text; a shape holding the whole text, an underline and a page ground are fine.',
+  'leftover: a note to the maker on the page ("insert photo", "picture frame", "placeholder", an image prompt, lorem ipsum) (error). Write content; an empty frame\'s label names what belongs there.',
   'letter-spacing: over 0.5 em (warn): letterSpacing is in em, a share of the font size (0.1 = 10 %), not px.',
   'text-on-picture: text on a busy picture with no scrim (warn); "not measured" (info) where pixels are not available. Add a translucent shape between, move the text to a calm area or give it a shadow.',
   'contrast: WCAG AA against the real ground: 4.5:1 body, 3:1 large (24 px, 18.7 px bold; slides measured at 1280 wide). Below 2:1 is an error.',

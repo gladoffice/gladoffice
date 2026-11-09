@@ -8,7 +8,7 @@
  * contact sheet of every page.
  */
 import type { ToolExecution } from '@gladoffice/platform'
-import { canvasImage, sheetCanvas } from '@gladoffice/platform/agent-render'
+import { RENDER_LONG_SIDE, canvasImage, sheetCanvas } from '@gladoffice/platform/agent-render'
 import { AgentSurfaceError } from '@gladoffice/platform/agent-surface'
 import { loadTextFonts } from '../keep/measure'
 import type { ArtboardDocument, CanvasElement, Page, TextElement } from '../types'
@@ -31,6 +31,10 @@ import { forEachPictureSource } from '../../../templates/scripts/picture-sources
 const MAX_LISTED = 60
 /** overlay pictures a call returns (agent-core MAX_TOOL_IMAGES) */
 const MAX_OVERLAYS = 4
+/** close views the dock's review draws for its vision step */
+const MAX_VIEWS = 8
+/** the long side of a close view */
+const VIEW_LONG_SIDE = 1280
 /** pages whose ground is drawn for one check; the others are composited from their fills */
 const MAX_GROUNDS = 16
 /** the long side of a ground picture */
@@ -237,6 +241,39 @@ export function templatePictures(doc: ArtboardDocument) {
     : {}
 }
 
+/**
+ * The pages with a line, rule, outline, chart or diagram within a fifth of the short side of a
+ * text: where a crossing hides at contact-sheet size (docs/spec/agent-editors.md, Design critic, views).
+ */
+export function linedPages(doc: ArtboardDocument, pages: number[]): number[] {
+  const out: number[] = []
+  for (const index of pages) {
+    const page = doc.pages[index]!
+    const near = 0.2 * Math.min(doc.width, pageHeight(doc, page))
+    const texts: number[][] = []
+    const lines: number[][] = []
+    const walk = (els: CanvasElement[], dx: number, dy: number) => {
+      for (const el of els) {
+        if (!el || el.hidden) continue
+        const box = [el.x + dx, el.y + dy, el.width, el.height]
+        if (el.type === 'group') walk(el.children, el.x + dx, el.y + dy)
+        else if (el.type === 'text' && el.text?.trim()) texts.push(box)
+        else if (el.type === 'line' || el.type === 'chart') lines.push(box)
+        else if (el.type === 'shape') {
+          const fill = typeof el.fill === 'string' && el.fill !== 'transparent' && !/^#[0-9a-f]{6}00$/i.test(el.fill)
+          if (!fill && el.strokeWidth > 0) lines.push(box)
+          else if (Math.min(el.width, el.height) <= 8) lines.push(box)
+        }
+      }
+    }
+    walk(page.elements, 0, 0)
+    const gap = (a: number[], b: number[]) =>
+      Math.max(0, a[0]! - (b[0]! + b[2]!), b[0]! - (a[0]! + a[2]!), a[1]! - (b[1]! + b[3]!), b[1]! - (a[1]! + a[3]!))
+    if (lines.some((l) => texts.some((t) => gap(l, t) <= near))) out.push(index)
+  }
+  return out
+}
+
 /** Every page drawn small and numbered in one picture; undefined when it cannot be drawn. */
 async function contactSheet(doc: ArtboardDocument) {
   try {
@@ -266,7 +303,18 @@ export async function designCheck(
   const sheet = input.sheet === true ? await contactSheet(doc) : undefined
   if (sheet) images.push(sheet)
   const drawnPages: number[] = []
-  if (input.overlay === true) {
+  const viewed: number[] = []
+  if (input.views === true) {
+    // the dock's vision step: pages with findings, then pages where lines run near text
+    const byPage = new Map<number, CriticIssue[]>()
+    for (const i of issues) byPage.set(i.page, [...(byPage.get(i.page) ?? []), i])
+    const wanted = [...new Set([...pages.filter((p) => byPage.has(p)), ...linedPages(doc, pages)])]
+    for (const page of wanted.slice(0, MAX_VIEWS)) {
+      const marks = (byPage.get(page) ?? []).map((i) => ({ n: i.n, box: i.box, severity: i.severity }))
+      images.push(await canvasImage(await drawPage(doc, page, VIEW_LONG_SIDE / RENDER_LONG_SIDE, { marks })))
+      viewed.push(page)
+    }
+  } else if (input.overlay === true) {
     const byPage = new Map<number, CriticIssue[]>()
     for (const i of issues) byPage.set(i.page, [...(byPage.get(i.page) ?? []), i])
     for (const page of pages.filter((p) => byPage.has(p)).slice(0, MAX_OVERLAYS - images.length)) {
@@ -285,6 +333,9 @@ export async function designCheck(
     issues: listed,
     ...(issues.length > listed.length ? { truncated: `${issues.length - listed.length} more issue(s); check fewer pages` } : {}),
     ...(sheet ? { sheet: 'the first picture: every page, numbered from 1' } : {}),
+    ...(viewed.length
+      ? { views: `pictures ${sheet ? 2 : 1}-${viewed.length + (sheet ? 1 : 0)}: pages ${viewed.map((p) => p + 1).join(', ')} (numbered from 1), issues boxed and numbered, rulers in page px` }
+      : {}),
     ...(drawnPages.length ? { overlay: `pictures of pages ${drawnPages.join(', ')}: issues boxed and numbered, rulers in page px` } : {}),
     ...(facts
       ? { facts, measures: reviewMeasures({ errors: verdict.errors.length + counts.error, facts }) }

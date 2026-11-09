@@ -688,8 +688,9 @@ agents), the styles-site prompt (styles-site.md, Prompt) and template making (th
   a line or shape through text; two rounds at most; keep the version with fewer defects.
 - **Empty frames name their content** (owner decision, 2026-11-09: blind reviewers punished
   "Insert photo of …" as a leftover). The guide's "Real pictures" rule and the review sheet
-  say that an empty picture frame's label names what belongs there in a few words ("Harbor
-  Notes on a phone in the field"), never an instruction to the maker ("insert photo", "add
+  say that an empty picture frame's label names what belongs there in a few words ("the
+  bakery's sourdough on the counter"; the guide's example is not the design bench's subject,
+  so it does not prime the bench), never an instruction to the maker ("insert photo", "add
   image", "placeholder", "picture frame"). The critic's `leftover` check (agent-editors.md,
   Design critic) and the design bench's check flag such words with one pattern,
   `LEFTOVER_TEXT` (`design-review.ts`).
@@ -706,7 +707,8 @@ agents), the styles-site prompt (styles-site.md, Prompt) and template making (th
   errors + notInBrief + 2 × missing` (errors are the validator's and the critic's errors).
 - **Keep the better: total badness decides** (owner decision, 2026-11-09; in round 23 a fix that
   removed 15 invented facts, badness 17 → 2, was vetoed for one more error). `keepFixes(before,
-  after, prefer?)` (`design-review.ts`, shared by the app and the design bench) keeps the fixed
+  after, prefer?)` (`design-review.ts`; the design bench imports it, the dock's
+  `agent-review.ts` applies the same rule) keeps the fixed
   version when its `badness` is lower and the earlier one when it is higher; only on equal
   badness does `prefer`, the vision model's blind A/B, decide, and without it the earlier
   version stays.

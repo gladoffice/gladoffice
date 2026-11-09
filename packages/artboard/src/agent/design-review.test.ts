@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // docs/spec/ai.md, Design review: the measured fact check and the badness of a version.
 import { describe, expect, it } from 'vitest'
-import { factCheck, reviewMeasures } from './design-review'
+import { LEFTOVER_TEXT, factCheck, keepFixes, reviewMeasures } from './design-review'
 
 const BRIEF =
   'A launch deck for Harbor Notes, a field notebook app. Pricing: Solo $6 a month, Team $10 a month. Public beta opens March 2027 at harbornotes.app. Features (offline sync, map pins, shared logs).'
@@ -69,5 +69,44 @@ describe('design review fact check', () => {
         },
       }),
     ).toEqual({ errors: 2, notInBrief: 1, missing: 1, badness: 5 })
+  })
+
+  it('the lower total badness is kept, whatever the errors', () => {
+    // blind round 23, NEWREV2: the fixes removed 16 invented facts and added one error
+    const draft = { errors: 1, notInBrief: 16, missing: 0, badness: 17 }
+    const fixed = { errors: 2, notInBrief: 0, missing: 0, badness: 2 }
+    expect(keepFixes(draft, fixed)).toBe(true)
+    expect(keepFixes(draft, fixed, 'before')).toBe(true)
+    expect(keepFixes(fixed, draft, 'after')).toBe(false)
+  })
+
+  it('the vision preference decides only on equal badness', () => {
+    const a = { errors: 1, notInBrief: 0, missing: 0, badness: 1 }
+    const b = { errors: 0, notInBrief: 1, missing: 0, badness: 1 }
+    expect(keepFixes(a, b, 'after')).toBe(true)
+    expect(keepFixes(a, b, 'before')).toBe(false)
+    // without a preference the earlier version stays
+    expect(keepFixes(a, b)).toBe(false)
+  })
+
+  it('the leftover pattern flags notes to the maker and passes a frame label that names its content', () => {
+    for (const note of [
+      'Insert photo of the app in the field',
+      'PICTURE FRAME',
+      'Add image here',
+      'Image placeholder',
+      'Generate: a researcher at the tide line',
+      'Lorem ipsum dolor',
+      'Photo goes here',
+      '{{product}}',
+    ])
+      expect(LEFTOVER_TEXT.test(note), note).toBe(true)
+    for (const label of [
+      'Harbor Notes on a phone in the field',
+      'Add photos and map pins to every note',
+      'Pictures sync when you are back online',
+      'Join the beta',
+    ])
+      expect(LEFTOVER_TEXT.test(label), label).toBe(false)
   })
 })

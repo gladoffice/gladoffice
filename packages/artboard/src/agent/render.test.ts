@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Reply, ToolExecution } from '@gladoffice/platform'
 import { editor } from '../store/editorStore.svelte'
 import { ruledRatio } from '@gladoffice/platform/agent-render'
-import { createDocument, createPage, createShape, createText } from '../utils/factory'
+import { createDocument, createLine, createPage, createShape, createText } from '../utils/factory'
 import { createArtboardAgentSurface } from './surface'
 
 const drawn = vi.hoisted(() => [] as { number?: number; scale?: number; width: number }[])
@@ -214,6 +214,40 @@ describe('artboard render', () => {
     expect(sheets).toEqual([['1', '2']])
     expect(out.sheet).toBeTruthy()
     expect(result.images?.[0]).toEqual({ base64: btoa('w1568'), mime: 'image/png' })
+  })
+
+  it('design_check views draw pages with findings or lines near text', async () => {
+    // docs/spec/agent-editors.md, Design critic, the dock's inputs (views)
+    const doc = createDocument({ name: 'Deck', width: 1920, height: 1080 })
+    doc.kind = 'deck'
+    const big = (id: string, text: string, y: number) =>
+      Object.assign(createText({ text, fontSize: 64, x: 100, y, width: 1400 }), { id })
+    // page 1: a timeline rule under a label, clear of it; page 2: text alone; page 3: text over text
+    doc.pages[0]!.elements = [
+      big('label', 'General availability', 400),
+      Object.assign(createLine({ x: 100, y: 520, width: 1400, height: 8 }), { id: 'rule' }),
+    ]
+    const alone = createPage()
+    alone.elements = [big('alone', 'Field notes', 400)]
+    const clash = createPage()
+    clash.elements = [big('a', 'Offline first', 400), big('b', 'Offline first', 410)]
+    doc.pages.push(alone, clash)
+    editor.loadDoc(doc)
+    const agent = createArtboardAgentSurface()
+    value(await agent.beginRun({ runId: 'v', attachmentIds: [] }))
+    const result = value(
+      await agent.execute({
+        runId: 'v',
+        call: { id: 'c', name: 'design_check', input: { sheet: true, views: true } },
+      }),
+    )
+    const out = JSON.parse(result.output) as { views: string }
+    // the sheet, then the page with findings, then the page with a line near text
+    expect(out.views).toMatch(/pages 3, 1\b/)
+    expect(result.images).toHaveLength(3)
+    expect(ruled.map((r) => r.marks?.length ?? 0)[0]).toBeGreaterThan(0)
+    // drawn 1280 px on the long side
+    expect(drawn.at(-1)!.scale).toBeLessThanOrEqual(1280 / 1920)
   })
 
   it("design_check restores the run's snapshot as one undoable step", async () => {

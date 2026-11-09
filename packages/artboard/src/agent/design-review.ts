@@ -297,3 +297,25 @@ export function reviewMeasures(input: { errors: number; facts: FactCheck }): Rev
     badness: input.errors + notInBrief + 2 * missing,
   }
 }
+
+/**
+ * Keep the better version (docs/spec/ai.md, Design review): the lower total badness wins;
+ * only on equal badness does the vision model's blind preference decide, and without one the
+ * earlier version stays.
+ */
+export function keepFixes(
+  before: ReviewMeasures,
+  after: ReviewMeasures,
+  prefer?: 'before' | 'after',
+): boolean {
+  if (after.badness !== before.badness) return after.badness < before.badness
+  return prefer === 'after'
+}
+
+/**
+ * Visible text that is a note to the maker, not content (docs/spec/ai.md, Design review):
+ * "insert photo", "add image here", "picture frame", "placeholder", an image prompt, lorem
+ * ipsum, TODO, template braces. A frame's label names its content and passes.
+ */
+export const LEFTOVER_TEXT =
+  /\binsert\s+(?:\w+\s+){0,2}(?:photos?|images?|pictures?|logos?|screenshots?|illustrations?|graphics?|videos?|icons?|maps?|charts?)\b|\b(?:add|place|drop|put|paste|upload)\s+(?:an?\s+|the\s+|your\s+)?(?:photo|image|picture|logo|screenshot|illustration|graphic)\s+(?:here|of)\b|\b(?:photo|image|picture|logo|screenshot)\s+(?:frame|placeholder|goes\s+here|here)\b|\bplaceholder\b|\bgenerate:|\bimage\s+prompt\b|\blorem\b|\bipsum\b|\bTBD\b|\bTODO\b|\{\{|\}\}/i
