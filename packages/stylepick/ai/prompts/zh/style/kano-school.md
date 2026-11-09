@@ -7,6 +7,7 @@ swatch: ["#D4AF37", "#2B2B2B", "#3E7D5A", "#F2EEE4", "#8A6A3A"]
 winsBack: []
 finish: [metallic, matte]
 tier: short
+source: {"prompt":"9b9071bf"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 琳派那种不勾线的柔和形、云雾纵深、小而拘谨的母题、书法和印章、渐变的金色。
 
 ## 生图提示词模板
-`Kanō school folding screen painting of {subject}: massive pine trunks and rocks in bold angular ink contours, mineral green and white on a gold-leaf ground, gold clouds hiding the distance, panel seams visible. No text, no calligraphy, no seals, no logos, no faces.`
+`狩野派屏风画，描绘{subject}：粗壮的松干与岩石，以大胆的棱角分明的墨线勾勒，金箔底上的石绿和白色，金云遮住远景，可见屏风的扇面接缝。不要文字、书法、印章、标志、人脸。`

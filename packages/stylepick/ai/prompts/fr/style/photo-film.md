@@ -7,6 +7,7 @@ swatch: ["#EADBC0", "#C7894E", "#7D8F6A", "#3E5361"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6a92e1db"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que le grain fin et les ombres chaudes et relevées.
 Fausses fuites de lumière, vignetage lourd, dominantes de filtres, noirs bouchés, netteté numérique, poussières et rayures plaquées.
 
 ## Modèle de prompt d’image
-`35mm color negative film photograph of {subject}: warm natural tones, fine visible grain, slight halation around highlights, soft contrast, candid slightly imperfect framing. No text, no logos, no fake light leaks, no heavy vignette, no faces.`
+`Photographie sur pellicule négative couleur 35 mm montrant {subject} : tons naturels chauds, grain fin visible, léger halo autour des hautes lumières, contraste doux, cadrage spontané légèrement imparfait. Pas de texte, pas de logo, pas de fausses fuites de lumière, pas de vignettage marqué, pas de visage.`

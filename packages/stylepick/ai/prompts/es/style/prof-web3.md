@@ -7,6 +7,7 @@ swatch: ["#0D0E14", "#5B4BFF", "#29E0C2", "#F2F2F7"]
 winsBack: []
 finish: [iridescent, gradient]
 tier: short
+source: {"prompt":"f8626aa1"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo un objeto 3D iridiscente sobre un fondo casi negro.
 Retículas luminosas hasta el horizonte, cohetes y lunas, monedas girando, neón cian sobre negro, tarjetas de vidrio esmerilado apiladas, degradados de violeta a azul como papel tapiz.
 
 ## Plantilla de prompt de imagen
-`Web3 visual style showing {subject}: single smooth abstract 3D object with an iridescent holographic surface floating on a near-black ground, thin network line grid, soft studio reflections, clean wide composition. No text, no logos, no coins, no faces.`
+`Estilo visual de Web3 que muestra {subject}: un único objeto 3D abstracto y liso con una superficie holográfica iridiscente que flota sobre un fondo casi negro, fina cuadrícula de líneas de red, suaves reflejos de estudio, composición amplia y limpia. Sin texto, sin logotipos, sin monedas, sin rostros.`
 
 ## Más allá de lo convencional
 Dibuja el registro real, bloques, transacciones y direcciones como diagramas claros; usa un fondo de papel claro y tipografía de impresión para transmitir confianza; da a cada producto un material táctil en lugar de cromo genérico.

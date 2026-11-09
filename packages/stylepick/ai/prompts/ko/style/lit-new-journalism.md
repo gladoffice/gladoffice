@@ -7,6 +7,7 @@ swatch: ["#F2EDE2", "#D9412B", "#2D6A8E", "#E8B53A", "#1C1C1C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"dd489f54"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 말끔한 스톡 사진, 얌전한 중앙 정렬 배치, 세피아 향수.
 
 ## 이미지 프롬프트 템플릿
-`New Journalism mood showing {subject}: a late-1960s image-only magazine feature spread with blank caption areas, flash-lit snapshots of a motel pool, a convertible and a crowded press room, grainy high-contrast colour film, bold tight cropping and photos butting edge to edge, tomato red, pool blue and yellow. No text, no letters, no numerals, no logos, no faces.`
+`뉴저널리즘 분위기로 표현한 {subject}: 캡션 영역을 비워 둔 1960년대 후반 이미지 위주 잡지 특집 펼침면, 모텔 수영장, 컨버터블, 붐비는 기자실을 플래시로 찍은 스냅 사진, 거친 입자의 고대비 컬러 필름, 대담하게 바싹 자른 크롭과 가장자리끼리 맞붙은 사진들, 토마토 빨강, 수영장 파랑, 노랑. 텍스트, 글자, 숫자, 로고, 얼굴은 넣지 마세요.`
 
 ## 카피의 어조
 보도를 소설처럼 쓰세요. 장면별로 진행하고 대화를 전부 옮기며, 글쓴이가 현장에 있고 사회적 지위를 드러내는 세부를 포착하며, 문장부호로 소리를 만드세요. 통신사 기사의 중립적인 어조는 피하세요. 예: 모텔 수영장은 비어 있었고 간판은 두 가지 색으로 깜박였으며 직원들은 벌써 시간에 대해 거짓말을 하고 있었다.

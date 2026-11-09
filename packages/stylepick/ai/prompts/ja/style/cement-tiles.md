@@ -7,6 +7,7 @@ swatch: ["#EDE6D8", "#2B2B2B", "#C8853F", "#A84E3A", "#5B7186"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"29460279"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 光沢のある釉薬、刃物のように鋭いベクターの縁、1枚のタイルへの多色の詰め込み、摩耗のない清潔なデジタルタイル見本は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Encaustic cement tile floor showing {subject}: matte unglazed square tiles with inlaid colour patterns, rosettes and geometric repeats that join across tile edges, chalk white, black, ochre, terracotta and slate blue, slightly worn corners, a plain border row. No text, no logos, no faces.`
+`{subject}を見せるセメントタイルの床：象嵌した色の模様がある、つや消しの無釉の正方形タイル、タイルの縁をまたいでつながるロゼットと幾何学の反復、チョークの白、黒、黄土色、テラコッタ、スレートブルー、少し擦れた角、無地の縁取りの列。文字、ロゴ、顔は入れない。`

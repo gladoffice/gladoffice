@@ -7,6 +7,7 @@ swatch: ["#F1E9D2", "#1A1A1A", "#E2492F", "#F2C12E", "#4A8C5C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"bc6853bf"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une plage de hachures serrées à la plume avec un seul conto
 La caricature explicite ou haineuse, le trait numérique propre, l’anatomie lisse de super-héros, les bulles avec du texte.
 
 ## Modèle de prompt d’image
-`1960s-70s underground comix panel showing {subject}: dense pen-and-ink crosshatching, lumpy rubbery forms, grotesque exaggeration, cramped panel borders, black ink on cheap off-white newsprint with a few garish flat colours. No text, no speech balloons, no logos, no faces, no copyrighted characters, no hateful or stereotyped caricatures.`
+`Case de comix underground des années 1960-1970 montrant {subject} : hachures croisées denses à la plume et à l’encre, formes bosselées et caoutchouteuses, exagération grotesque, bordures de cases serrées, encre noire sur papier journal blanc cassé bon marché avec quelques aplats de couleurs criardes. Pas de texte, pas de bulle, pas de logo, pas de visage, pas de personnage protégé par le droit d’auteur, pas de caricature haineuse ou stéréotypée.`

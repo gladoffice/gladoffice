@@ -7,6 +7,7 @@ swatch: ["#E2C9A0", "#B5532F", "#4F7A5A", "#A9C9DC", "#F6F1E7"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"13db4261"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 장식으로 쓰는 폐허나 전쟁 피해 장면, 현대식 유리 타워, 과한 장식, 진부한 관광 이미지.
 
 ## 이미지 프롬프트 템플릿
-`{subject} in front of a Lebanese central-hall house: honey sandstone facade with a triple pointed-arch window on slim marble columns, red tiled hip roof, green wooden shutters, small coloured glass fanlights, bright Mediterranean light and bougainvillea. No text, no logos, no faces.`
+`레바논 중앙홀식 가옥 앞의 {subject}: 가는 대리석 기둥 위 삼중 뾰족 아치창이 있는 꿀빛 사암 정면, 붉은 기와 모임지붕, 초록 나무 덧문, 작은 색유리 부채꼴 창, 밝은 지중해의 빛과 부겐빌레아. 글자, 로고, 얼굴은 넣지 마세요.`

@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#1E7B3A", "#F2C200", "#E2412B", "#2B2B2B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6c589aa4"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 쇼핑 카트 아이콘, 꽉 찬 카트를 미는 웃는 가족, 모든 상품의 별 모양 배지, 얼굴 있는 과일, 복잡한 주간 전단.
 
 ## 이미지 프롬프트 템플릿
-`Grocery retail visual style showing {subject}: bright even store light on piled fresh produce and stacked packaged goods, vivid produce colours of greens, reds and yellows on clean white, orderly shelf-like rows. No text, no logos, no real grocery brands or packaging, no faces.`
+`식료품 소매점 비주얼 스타일로 표현한 {subject}: 쌓아 둔 신선 식품과 진열한 포장 상품 위에 비치는 밝고 고른 매장 조명, 깨끗한 흰색 위의 초록, 빨강, 노랑 등 선명한 농산물 색, 선반처럼 질서 정연하게 늘어선 줄. 텍스트, 로고, 실제 식료품 브랜드나 포장, 얼굴을 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 선반 라벨과 가격 카드를 핵심 체계로 설계하고 온라인에서도 재사용하세요. 계절별로 묶고 각 상품에 현지 원산지를 표시하세요. 시장 가판대처럼 농산물을 줄지어 놓고 정면에서 촬영하세요.

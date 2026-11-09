@@ -7,6 +7,7 @@ swatch: ["#9E1B22", "#1C1A1A", "#F3E9D6", "#E3A21A", "#2F6B3A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"251179b0"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 滑らかな曲線、印刷のように鮮明な輪郭、広い無地、パステル色、階段状の格子に従わない模様。
 
 ## 画像生成プロンプトのテンプレート
-`Patola double-ikat silk showing {subject}: motifs built from small stepped blocks on a fine diagonal grid, slightly feathered edges where warp and weft meet, deep red ground with black, white, saffron and green, dense repeating lattice. No text, no logos, no people, no faces.`
+`{subject}を表したパトラの経緯絣の絹織物：細かい斜めの格子の上に小さな段状のブロックで組んだ模様、経糸と緯糸が出会うところでわずかに羽毛状ににじむ縁、黒、白、サフラン、緑を配した深紅の地、密な繰り返しの格子。文字、ロゴ、人物、顔は入れないでください。`

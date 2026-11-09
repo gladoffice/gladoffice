@@ -7,6 +7,7 @@ swatch: ["#5A3A22", "#C8322F", "#2A5DA8", "#3E8F4E", "#E8B83A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"83462aa2"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 教堂花窗那样粗的铅条、玻璃里画图像、无规则的马赛克、粉彩的淡色玻璃。
 
 ## 生图提示词模板
-`{subject} seen through a shebeke window: dark wooden lattice of interlocking stars and polygons filled with small red, blue, green and yellow glass panes, strong sunlight casting coloured geometric light on the floor. No text, no logos, no faces, no religious figures.`
+`透过舍基木格彩窗看到的{subject}：深色木格栅由相互咬合的星形和多边形构成，嵌满红、蓝、绿、黄的小块玻璃，强烈的阳光在地面投下彩色的几何光斑。不要文字，不要标志，不要人脸，不要宗教人物。`

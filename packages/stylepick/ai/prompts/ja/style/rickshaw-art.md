@@ -7,6 +7,7 @@ swatch: ["#E63946", "#F1C40F", "#2A9D8F", "#1D3557", "#FFFFFF"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1d0446da"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 映画スターの肖像、読めるスローガン、くすんだ色、写実的な遠近法、平面的なエナメルを隠す陰影。
 
 ## 画像生成プロンプトのテンプレート
-`Bangladeshi rickshaw art showing {subject}: bright flat hand-painted enamel on tin panels, flowers, peacocks and river boats with bold outlines, dotted scalloped borders and tassels, red, yellow, green and pink, glossy surface. No readable text, no logos, no faces.`
+`{subject}を表したバングラデシュのリキシャアート：ブリキ板に手描きした鮮やかな平塗りのエナメル塗料、太い輪郭線の花、クジャク、川船、点を打ったスカラップ模様の縁取りと房飾り、赤、黄、緑、ピンク、つやのある表面。読める文字なし、ロゴなし、顔なし。`

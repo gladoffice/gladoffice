@@ -7,6 +7,7 @@ swatch: ["#B9784A", "#E8DCC4", "#4F6A7A", "#2E2A26", "#9AA66E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4fbd6281"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 매끈하게 혼합하고 다듬은 표면, 작고 지나치게 세세한 묘사, 윤곽선으로 두른 형태, 같은 자국을 반복하는 붓질 필터는 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Alla prima oil sketch of {subject}: small panel painted wet-into-wet in one sitting, warm earth toned ground showing between strokes, three to five big value masses, single decisive flat-brush strokes, thick highlights, unfinished edges. No text, no logos, no faces.`
+`{subject}의 알라 프리마 유화 스케치: 한 번에 젖은 물감 위에 물감을 올려 그린 작은 패널, 붓질 사이로 비치는 따뜻한 흙빛 바탕, 큰 명암 덩어리 세 개에서 다섯 개, 평붓으로 단번에 그은 결단력 있는 붓질, 두껍게 올린 하이라이트, 마무리하지 않은 가장자리. 텍스트, 로고, 얼굴은 넣지 마세요.`

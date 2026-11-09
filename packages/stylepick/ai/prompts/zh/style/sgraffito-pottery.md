@@ -7,6 +7,7 @@ swatch: ["#EADCC6", "#2E2620", "#7A3E2A", "#C9A77C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"5df6ee5d"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 用笔画的线代替刻线、超过两种泥色、平板代替弧形器身、细到一碰就掉的细节。
 
 ## 生图提示词模板
-`Sgraffito pottery depicting {subject}: dark brown slip scratched through to pale clay, crisp carved lines and cleared background areas, bold simple motifs wrapping around a curved vessel or plate, satin clear glaze, soft side light. No text, no logos, no faces.`
+`剔花陶器，描绘{subject}：深棕色化妆土被刮穿露出浅色陶泥，利落的刻线和清除掉的背景区域，粗犷简练的纹样环绕在弧形的器皿或盘子上，缎面质感的透明釉，柔和的侧光。不要文字，不要标志，不要人脸。`

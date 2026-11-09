@@ -7,6 +7,7 @@ swatch: ["#F2B84B", "#4FA36B", "#3A6FB0", "#C2553A", "#F5EBD7"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7e5fdb06"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 사진 같은 소재와 반사, 가늘고 사실적인 비례, 지저분하고 채도 낮은 색, 알려진 게임이나 캐릭터.
 
 ## 이미지 프롬프트 템플릿
-`Hand-painted stylized 3D game art showing {subject}: chunky exaggerated forms with hand-painted textures, painted highlights and soft painted shadows instead of realistic lighting, oversized props and thick silhouettes, saturated warm palette, bright readable scene. No text, no interface, no logos, no faces, no copyrighted characters.`
+`{subject}의 모습을 담은 핸드페인팅 방식의 양식화된 3D 게임 아트: 손으로 칠한 텍스처를 입힌 통통하고 과장된 형태, 사실적인 조명 대신 칠해 넣은 하이라이트와 부드럽게 칠한 그림자, 지나치게 큰 소품과 두꺼운 실루엣, 채도 높은 따뜻한 팔레트, 밝고 한눈에 읽히는 장면. 글자, 인터페이스, 로고, 얼굴, 저작권이 있는 캐릭터는 넣지 마세요.`

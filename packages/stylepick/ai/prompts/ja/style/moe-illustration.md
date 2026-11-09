@@ -7,6 +7,7 @@ swatch: ["#FFF7FB", "#3B3550", "#FF8FB1", "#8EC5FF", "#FFD98E"]
 winsBack: [svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"c2bad306"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 子どもに見えるキャラクター、扇情的なポーズや服装、既知のキャラクターの模倣、絵画的なエアブラシ表現、強いぼかし、ざらついた質感、濁った色。
 
 ## 画像生成プロンプトのテンプレート
-`Moe anime illustration of {subject}: cartoony light-novel and online illustration style, clean bold outlines, flat cel shading in two or three tones, simple rounded shapes and little painterly detail, pastel pink, sky blue and cream, a few floating petals and sparkles, a bright clear background with little blur, cute and luminous. Invented scene, no known characters. No text, no logos, no people.`
+`{subject}を描いた萌え系のアニメイラスト：ライトノベルやネットのイラストのような漫画調、くっきり太い輪郭線、2階調または3階調の平らなセル塗り、単純で丸みのある形と少ない絵画的ディテール、パステルピンク、空色、クリーム色、舞い散る少しの花びらときらめき、ぼかしの少ない明るく澄んだ背景、かわいらしく輝く。架空の場面とし、既存のキャラクターは入れないでください。文字、ロゴ、人物は入れないでください。`

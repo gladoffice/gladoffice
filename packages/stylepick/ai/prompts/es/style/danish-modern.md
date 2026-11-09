@@ -7,6 +7,7 @@ swatch: ["#F3EEE6", "#A0663B", "#D9C4A3", "#5E6B5A", "#2B2B2B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ab1daa68"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo el tono cálido de la teca o un borde de madera suavemente redondeado.
 Minimalismo blanco frío, superficies brillantes, estantes decorados y abarrotados, plantas en cada rincón y veta de madera falsa.
 
 ## Plantilla de prompt de imagen
-`Danish modern interior style showing {subject}: solid teak and oak furniture with softly rounded edges and tapered legs, wool and woven paper cord in oatmeal and olive, low warm daylight from one window, plain plaster walls, lots of empty floor. No text, no logos, no faces.`
+`Estilo de interior moderno danés que muestra {subject}: muebles de teca y roble macizos con bordes suavemente redondeados y patas cónicas, lana y cordón de papel trenzado en color avena y oliva, luz de día baja y cálida desde una ventana, paredes lisas de yeso, mucho suelo vacío. Sin texto, sin logotipos, sin rostros.`

@@ -7,6 +7,7 @@ swatch: ["#F4F0E6", "#1E3A6E", "#D94A2B", "#E8B83A", "#2B2B2B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"582b9ecf"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 알아볼 수 있는 윤곽선, 기하학 형태, 두껍게 굳어 붙은 물감, 화면 전체의 균일한 덮음, 지나친 혼색으로 탁해진 색.
 
 ## 이미지 프롬프트 템플릿
-`Tachiste abstract painting suggesting {subject}: spontaneous blots, dabs and splashes of colour on a pale ground, drips and spatters, loose clusters with open space between them, no drawn forms. No text, no logos, no faces.`
+`{subject}의 인상을 담은 타시슴 추상화: 연한 바탕 위에 즉흥적으로 번지고 찍고 튀긴 색 얼룩, 흘러내린 물감과 튄 자국, 사이사이 빈 공간을 둔 느슨한 무리, 그려진 형태는 없음. 글자, 로고, 얼굴은 넣지 마세요.`

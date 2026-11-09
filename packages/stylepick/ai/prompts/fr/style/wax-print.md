@@ -7,6 +7,7 @@ swatch: ["#F2A900", "#C1272D", "#00563F", "#1B3A6B", "#F5F0E1"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"5c9c03db"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un grand motif répété en deux couleurs contrastées.
 Scènes de costume ou de déguisement, clichés tribaux et masques, couleurs délavées, repérage parfait de numérique, mélange au hasard de motifs sans lien.
 
 ## Modèle de prompt d’image
-`African wax-print cotton textile showing {subject}: large bold repeating motifs in saturated contrasting orange, indigo, green and red, slightly off-register colours, fine crackle veins from wax resist, crisp edges, flat even light. No text, no logos, no faces.`
+`Textile en coton wax africain montrant {subject} : grands motifs audacieux répétés en orange, indigo, vert et rouge contrastés et saturés, couleurs légèrement mal repérées, fines veines de craquelures dues à la réserve à la cire, bords nets, lumière plate et égale. Pas de texte, pas de logo, pas de visage.`

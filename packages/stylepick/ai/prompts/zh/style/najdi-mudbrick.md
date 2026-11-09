@@ -7,6 +7,7 @@ swatch: ["#C49A6C", "#9A7048", "#E3CDA8", "#2F6E8E", "#7B2E2A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c3e7c3a7"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 沙漠旅游俗套、亮面抹灰、在墙上用颜色、混入摩尔式拱门或瓷砖。
 
 ## 生图提示词模板
-`{subject} set among Najdi mud-brick architecture: smooth ochre earth-plastered walls, rows of triangular crenellations and small triangular vents, palm-trunk beam ends, a wooden door painted with bright geometric triangles and stars, hard desert sun. No text, no logos, no faces.`
+`{subject}置身纳季德土坯建筑之间：光滑的赭色泥灰墙，成排的三角形垛口和小三角形通风孔，棕榈树干梁头，木门上漆着明亮的三角形和星形几何图案，强烈的沙漠阳光。不要文字、标志和人脸。`

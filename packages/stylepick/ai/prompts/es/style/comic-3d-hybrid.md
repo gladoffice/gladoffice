@@ -7,6 +7,7 @@ swatch: ["#1B1E3C", "#F2385A", "#F5D442", "#3ED6E8", "#F2F2F2"]
 winsBack: []
 finish: [matte, fluorescent]
 tier: short
+source: {"prompt":"b23f9837"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una zona de puntos de semitono con un ligero desajuste de registro de 
 3D fotorrealista suave, globos de diálogo y palabras de efectos sonoros, personajes conocidos y colores turbios y desaturados.
 
 ## Plantilla de prompt de imagen
-`Comic-book 3D hybrid animation frame showing {subject}: 3D scene printed like a comic page, halftone dots and hatching lines in the shadows, offset colour misregistration, hand-drawn ink outlines and graphic effect lines, stepped motion, vivid magenta, yellow and cyan with fluorescent accents. No text, no speech balloons, no logos, no faces, no copyrighted characters.`
+`Fotograma de animación híbrida de cómic y 3D que muestra {subject}: escena 3D impresa como una página de cómic, puntos de trama de semitono y líneas de rayado en las sombras, desajuste de registro del color como en el offset, contornos de tinta dibujados a mano y líneas gráficas de efecto, movimiento entrecortado, magenta, amarillo y cian vivos con acentos fluorescentes. Sin texto, sin bocadillos, sin logotipos, sin rostros, sin personajes protegidos por derechos de autor.`

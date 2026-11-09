@@ -7,6 +7,7 @@ swatch: ["#F3E6EE", "#E58FB5", "#1E2A4A", "#F7F4EF", "#6B7C9A"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"fbef2065"}
 ---
 
 ## 表現方法
@@ -22,7 +23,7 @@ tier: full
 赤外線の仕組みに沿わない無作為な色相変化、ネオンの輪郭、ポスタリゼーション、漫画の空、後処理で加えた光る縁。
 
 ## 画像生成プロンプトのテンプレート
-`Colour infrared photograph of {subject}: foliage turned white and pink, deep dark sky, dreamlike false colours, fine grain, bright daylight. No text, no logos, no people, no faces.`
+`{subject}のカラー赤外線写真：葉が白とピンクに変わり、深く暗い空、夢のような偽色、細かい粒子、明るい日中の光。文字、ロゴ、人物、顔は入れないでください。`
 
 ## コードに関する注意
 画像は必ずラスター写真にしてください。画像からパレットを作り、暗いネイビーか淡いピンクホワイトの背景に、マゼンタだけを差し色にしてください。UI要素は単純で平坦にし、写真の色の変化を主役にしてください。

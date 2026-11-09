@@ -7,6 +7,7 @@ swatch: ["#C62F2B", "#1F6B45", "#D6A83A", "#F2E8CF", "#1E2F5C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"65f61bf7"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une bordure à volutes autour d’un médaillon rouge et or.
 Le texte lisible ou les vraies marques, les dégradés lisses, la mise en page minimaliste moderne, les images religieuses.
 
 ## Modèle de prompt d’image
-`Thai retro packaging showing {subject}: mid-century offset-printed label and tin, flat red, green, gold and cream inks, ornate scroll border, animal mascot in a medallion, slight misregistration, faded paper and worn tin edges, text areas left as blank panels. No text, no logos, no brand names, no religious imagery, no faces.`
+`Emballage thaï rétro montrant {subject} : étiquette et boîte en fer-blanc imprimées en offset du milieu du siècle, encres plates rouge, vert, or et crème, bordure de volutes ornée, mascotte animale dans un médaillon, léger défaut de repérage, papier passé et bords de boîte usés, zones de texte laissées en panneaux vides. Pas de texte, pas de logo, pas de nom de marque, pas d’imagerie religieuse, pas de visage.`

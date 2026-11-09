@@ -7,6 +7,7 @@ swatch: ["#2B2621", "#6E5A43", "#8C9196", "#D9D4C8", "#4F6470"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"aae8cd4f"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 곡면 유리 덩어리, 다채로운 외장재, 장식적인 건물 꼭대기, 군중, 렌즈 플레어.
 
 ## 이미지 프롬프트 템플릿
-`Glass curtain-wall modernism showing {subject}: slab tower of bronze-tinted glass behind thin vertical steel mullions, strict repeating grid reflecting the sky, open travertine plaza, black, bronze and cool grey, clear daylight, low-angle view. No text, no logos, no people, no faces.`
+`{subject}의 모습을 담은 유리 커튼월 모더니즘: 얇은 수직 강철 멀리언 뒤의 청동빛 유리로 된 슬래브형 타워, 하늘을 비추는 엄격한 반복 격자, 트래버틴이 깔린 열린 플라자, 검정·청동·차가운 회색, 맑은 낮빛, 올려다보는 시점. 글자, 로고, 사람, 얼굴은 넣지 마세요.`

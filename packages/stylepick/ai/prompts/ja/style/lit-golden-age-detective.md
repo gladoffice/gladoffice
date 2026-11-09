@@ -7,6 +7,7 @@ swatch: ["#EFE6D2", "#3E5B47", "#7A2E2E", "#C2A15A", "#2B2A28"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6bb3b81d"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 血、ノワールの雨やネオン、虫眼鏡や鹿撃ち帽の定番表現。
 
 ## 画像生成プロンプトのテンプレート
-`Golden age detective fiction mood showing {subject}: a country-house library with a locked door, a stopped mantel clock and a cold teacup, a ground-floor plan of the house laid beside it, crisp 1930s book-jacket illustration with clean outlines and flat colour, muted green, cream and maroon. No text, no logos, no faces.`
+`{subject}を題材にした黄金時代の探偵小説の雰囲気：鍵のかかった扉のある田舎屋敷の書斎、止まったマントルピースの置き時計と冷めた紅茶のカップ、その脇に広げた屋敷の1階平面図、明快な輪郭線と平塗りの1930年代のブックジャケット風イラスト、くすんだ緑、クリーム、マルーン。テキストなし、ロゴなし、顔なし。`
 
 ## 文章の語り口
 軽快で洗練された三人称を使ってください。手がかりを公平に示し、丁寧な会話と乾いたユーモアを使い、穏やかな総括で全体を解決してください。露骨な流血や陰鬱な思索は避けてください。例：時計は四時十分で止まっていた。不思議なことに、誰もが五時の鐘を聞いたと証言していた。

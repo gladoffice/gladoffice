@@ -7,6 +7,7 @@ swatch: ["#D8BE8A", "#C2362F", "#5B2C6F", "#3C8A4A", "#E37B2D"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"586fe16f"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma un solo anillo concéntrico de zigzags de colores como insignia redonda.
 Color impreso liso, tejido suelto, tonos pastel, escenas de mercado abarrotadas.
 
 ## Plantilla de prompt de imagen
-`{subject} styled as Sudanese tabaq basketry: tightly coiled palm-leaf fibre, conical food covers and flat trays, dyed red, purple, green and orange in concentric zigzags and triangles on natural straw, close-up showing the stitched coils, soft daylight. No text, no logos, no faces.`
+`{subject} con el aspecto de la cestería tabaq sudanesa: fibra de hoja de palma enrollada en espirales muy apretadas, cubiertas cónicas para alimentos y bandejas planas, teñida de rojo, morado, verde y naranja en zigzags concéntricos y triángulos sobre paja natural, primer plano que muestra las espirales cosidas, luz de día suave. Sin texto, sin logotipos, sin rostros.`

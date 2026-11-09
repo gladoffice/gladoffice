@@ -7,6 +7,7 @@ swatch: ["#E4E8EE", "#FFFFFF", "#A3B1C6", "#5B6B82"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"df19a9ee"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 内容が見えなくなるほど低いコントラスト、複数のアクセントカラー、暗い地、鋭い角、硬い影の縁。
 
 ## 画像生成プロンプトのテンプレート
-`Neumorphic illustration showing {subject}: soft rounded shapes extruded from a same-colour pale grey background, paired white highlight and grey-blue shadow, gentle blur, generous spacing, one small accent. No text, no logos, no faces, no interface elements.`
+`{subject}を表したニューモーフィズムのイラスト：同色の淡いグレーの背景から押し出されたようなやわらかな丸い形、対になる白のハイライトと灰青の影、穏やかなぼかし、ゆったりした間隔、小さなアクセント1つ。文字、ロゴ、顔、インターフェース要素は入れないでください。`

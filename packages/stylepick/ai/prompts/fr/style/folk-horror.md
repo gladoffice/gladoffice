@@ -7,6 +7,7 @@ swatch: ["#C9B26B", "#6F7A45", "#A9B79A", "#E8E0C8", "#4A3B2A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f4c8c37d"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une chaise de ferme vide, seule dans un champ ensoleillé.
 Scènes de nuit, gore, sacrifices, personnages masqués, symboles occultes, rites religieux réels.
 
 ## Modèle de prompt d’image
-`Folk horror film still showing {subject}: bright overcast countryside, tall grass, leaning fence posts, empty wooden farm chairs and broken field gates, faded greens and wheat gold, 1970s colour film grain, eerie stillness. No text, no logos, no faces, no masks, no blood, no ritual objects, no religious symbols.`
+`Photogramme de film d’horreur folklorique représentant {subject} : campagne lumineuse sous un ciel couvert, hautes herbes, poteaux de clôture penchés, chaises de ferme en bois vides et barrières de champ brisées, verts fanés et or des blés, grain de pellicule couleur des années 1970, immobilité inquiétante. Sans texte, sans logo, sans visage, sans masque, sans sang, sans objet rituel, sans symbole religieux.`

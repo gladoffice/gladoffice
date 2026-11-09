@@ -7,6 +7,7 @@ swatch: ["#F1EDE4", "#D8D1C2", "#A39B8B", "#5E5A54", "#2F3B4C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1821edd4"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 添加物体或人物、鲜艳颜色、机械般完美的重复、电脑噪点滤镜、装饰性纹理。
 
 ## 生图提示词模板
-`Korean dansaekhwa monochrome painting style based on {subject}: one near-neutral colour covering the whole surface through repeated physical marks, pencil lines drawn into wet paint, oil pushed through hemp cloth or pressed mulberry paper layers, slightly irregular rhythm, off-white, oatmeal, grey or umber, no focal object. No text, no logos, no people, no faces.`
+`以{subject}为依据的韩国单色画风格：一种近乎中性的颜色，通过反复的身体性痕迹铺满整个表面，铅笔线条画入未干的颜料，油彩从麻布中压出或压入层叠的桑皮纸，略显不规则的节奏，米白、燕麦色、灰色或赭褐色，没有作为焦点的物体。不要文字，不要标志，不要人物，不要人脸。`

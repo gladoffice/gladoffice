@@ -7,6 +7,7 @@ swatch: ["#EDE3D1", "#B48A5A", "#8E8478", "#E05A3A", "#3E6EA8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"2526209b"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una forma de cartón recortada con el borde corrugado visible.
 Superficies limpias de CGI, gráficos de marcas en cajas, bordes perfectos de corte láser, pintura que cubra todo el cartón y fondos recargados.
 
 ## Plantilla de prompt de imagen
-`Cardboard craft diorama of {subject}: corrugated cardboard cut-outs with visible flutes on raw edges, kraft brown and grey chipboard, masking tape and glue marks, two or three flat painted accents, tabletop photo with soft shadow, plain background. No text, no logos, no brand prints, no faces.`
+`Diorama artesanal de cartón de {subject}: recortes de cartón ondulado con las ondas visibles en los bordes sin tratar, marrón kraft y cartón gris, marcas de cinta de carrocero y de pegamento, dos o tres acentos planos pintados, foto de sobremesa con sombra suave, fondo liso. Sin texto, sin logotipos, sin estampados de marcas, sin rostros.`

@@ -7,6 +7,7 @@ swatch: ["#FBF8F2", "#3E5C76", "#C96F4A", "#8BAA8A", "#E8C27A"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"4fbea83c"}
 ---
 
 ## 표현 방법
@@ -22,7 +23,7 @@ tier: full
 에어브러시처럼 매끈한 디지털 채움, 외곽선이 있는 만화 형태, 불투명 흰 물감, 지나치게 섞어 탁해진 부분, 균일한 텍스처 오버레이.
 
 ## 이미지 프롬프트 템플릿
-`Transparent watercolour of {subject} on cold-press cotton paper, wet-in-wet blooms and soft bleeding edges, white paper left unpainted for highlights, faint pencil underdrawing, limited palette of four or five pigments. No text, no logos, no people, no faces.`
+`냉압 면지에 그린 {subject}의 투명 수채화: 젖은 종이 위에서 퍼지는 번짐과 부드럽게 스미는 가장자리, 하이라이트를 위해 칠하지 않고 남겨 둔 흰 종이, 희미한 연필 밑그림, 네다섯 가지 안료의 제한된 팔레트. 글자, 로고, 사람, 얼굴은 넣지 마세요.`
 
 ## 코드 참고 사항
 삽화는 생성한 래스터 이미지여야 해요. SVG로 수채화를 그리거나 CSS 그라데이션으로 흉내 내지 마세요. 따뜻한 흰 종이색 바탕을 쓰고, 글자에는 남색이나 짙은 안료색을, 강조에는 그림에서 뽑은 색을 사용하세요. 딱딱한 틀 대신 부드러운 마스크로 이미지 가장자리를 바탕에 스며들게 하세요.

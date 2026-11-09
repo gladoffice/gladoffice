@@ -7,6 +7,7 @@ swatch: ["#FAF8F3", "#1A1A1A", "#E8B4A0", "#9DB7C9"]
 winsBack: ["svg-illustration"]
 finish: [matte]
 tier: short
+source: {"prompt":"7dce1eb8"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une ligne continue qui dessine un seul objet.
 Traits interrompus ou repris, épaisseur variable, ombres ou hachures, tant de boucles que cela tourne au gribouillis.
 
 ## Modèle de prompt d’image
-`Single continuous-line drawing of {subject}: one unbroken near-black line of even weight describes every shape without lifting the pen, minimal and playful, on a plain off-white ground with one or two soft flat color shapes behind. No text, no logos, no faces.`
+`Dessin au trait continu représentant {subject} : un seul trait ininterrompu presque noir, d’épaisseur régulière, décrit chaque forme sans lever le stylo, minimal et enjoué, sur un fond uni blanc cassé avec une ou deux formes de couleur plates et douces à l’arrière-plan. Aucun texte, aucun logo, aucun visage.`

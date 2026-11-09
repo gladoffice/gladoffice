@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#2B2B2B", "#FF8FA8", "#7FD3F7", "#FFE066"]
 winsBack: [basic-shape-clipart]
 finish: [matte]
 tier: short
+source: {"prompt":"6c22e7b9"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 物件上的点点脸、只用粉彩色、写实比例、工细刻画、草稿式线条。
 
 ## 生图提示词模板
-`Chibi super-deformed anime style of {subject}: every object squashed into short, round, top-heavy proportions, big simplified shapes on tiny bases, small details dropped, thick soft rounded outlines, flat bright cel colours with one simple white highlight each, bouncy and cute. No faces on objects, no text, no logos, no people.`
+`{subject}的Q版超变形动漫风：每个物体都压成矮短、圆润、上重下轻的比例，简化的大块形体立在小小的底座上，省去细小的细节，粗而柔和的圆角轮廓，明亮的平涂赛璐珞色，每处只有一个简单的白色高光，弹跳而可爱。物体上不要画脸，不要文字，不要标志，不要人物。`

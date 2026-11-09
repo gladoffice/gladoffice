@@ -7,6 +7,7 @@ swatch: ["#F6F2EA", "#1C1A18", "#8A5A3A", "#C9A27A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d8301ca9"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une ligne courbe qui s’enfle et s’effile, avec une petite
 Peinture corporelle, motifs denses couvrant tout, formes colorées remplies, traits mécaniques réguliers, imagerie de costume tribal, motifs rituels ou signes réservés.
 
 ## Modèle de prompt d’image
-`Nsukka school drawing of {subject}: spare lines and spirals using original non-symbolic curvilinear marks, swelling and tapering strokes, black ink or earth pigment on white, motifs floating in generous empty ground. No text, no logos, no body painting, no ritual designs, no restricted symbols, no faces.`
+`Dessin de l’école de Nsukka représentant {subject} : lignes sobres et spirales utilisant des tracés curvilignes originaux non symboliques, traits qui gonflent et s’effilent, encre noire ou pigment de terre sur fond blanc, motifs flottant dans un généreux fond vide. Pas de texte, pas de logo, pas de peinture corporelle, pas de motifs rituels, pas de symboles réservés, pas de visage.`

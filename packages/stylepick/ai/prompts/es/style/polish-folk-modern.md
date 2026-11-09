@@ -7,6 +7,7 @@ swatch: ["#F6F1E7", "#D7263D", "#1B998B", "#F4A300", "#2E294E"]
 winsBack: [saturation-cap, svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"8edd55d1"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una roseta o un gallo de papel recortado en capas de dos o tres colore
 Sombreado, texturas envejecidas, figuras con trajes tradicionales, motivos amontonados sin eje, paletas apagadas.
 
 ## Plantilla de prompt de imagen
-`Polish folk-modern paper-cut style showing {subject}: flat layered coloured-paper cut-outs, symmetrical bouquets, roosters and fan-tailed birds, scalloped and notched edges, saturated red, emerald, orange, violet and deep blue on white, clear central axis, crisp modern finish. No text, no logos, no people, no faces.`
+`Estilo de recortes de papel de folclore polaco contemporáneo que muestra {subject}: recortes planos de papel de colores en capas, ramos simétricos, gallos y aves de cola en abanico, bordes festoneados y con muescas, rojo saturado, esmeralda, naranja, violeta y azul profundo sobre blanco, eje central claro, acabado moderno y nítido. Sin texto, sin logotipos, sin personas, sin rostros.`

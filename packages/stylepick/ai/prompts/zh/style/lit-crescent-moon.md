@@ -7,6 +7,7 @@ swatch: ["#F1EEE6", "#B9C9D8", "#5C7A99", "#A8ADB3", "#2C3440"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"f959b6ee"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 浓墨重彩、红金喜庆、革命图像、杂乱。
 
 ## 生图提示词模板
-`Crescent Moon school mood showing {subject}: a thin crescent moon over a quiet willowed river and an arched stone bridge, evening calm, drawn as a slim 1920s book-cover illustration with fine Art Deco lines, pale blue, silver and cream, a wide plain margin. No text, no logos, no faces.`
+`展现{subject}的新月派氛围：一弯细月悬在安静的垂柳河面和一座拱形石桥上空，傍晚的宁静，画成一幅1920年代的纤细书籍封面插画，线条细腻的装饰艺术风格，淡蓝、银色和奶油色，宽阔朴素的留白边。不要文字、徽标、人脸。`
 
 ## 文案口吻
 诗节整齐，每行长短相近，押韵，讲究音乐性；温柔浪漫的第一人称，对爱人或某个地方说话，带一点西洋味。避免口号和粗粝。示范：船走得很慢，我不说话，河替我说了。

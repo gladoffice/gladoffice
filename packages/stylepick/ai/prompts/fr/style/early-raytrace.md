@@ -7,6 +7,7 @@ swatch: ["#1B4F9C", "#D7263D", "#F2F2F2", "#F5C518", "#7FB2E5"]
 winsBack: []
 finish: [chrome]
 tier: short
+source: {"prompt":"ef1106ea"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une sphère miroir posée sur un damier.
 Un éclairage global doux, des matières réalistes ou de la saleté, des modèles organiques complexes, de la profondeur de champ.
 
 ## Modèle de prompt d’image
-`Early 1980s ray-traced computer graphic of {subject}: perfect mirror and glass spheres and simple solids standing on an infinite red and white checkerboard plane, hard sharp shadows, flawless reflections, primary colours, empty blue gradient sky down to the horizon, slightly aliased edges. No text, no logos, no faces.`
+`Image de synthèse en ray tracing du début des années 1980 représentant {subject} : sphères parfaitement miroir et en verre et solides simples posés sur un plan infini en damier rouge et blanc, ombres dures et nettes, reflets impeccables, couleurs primaires, ciel vide en dégradé bleu jusqu’à l’horizon, bords légèrement crénelés. Sans texte, sans logo, sans visage.`

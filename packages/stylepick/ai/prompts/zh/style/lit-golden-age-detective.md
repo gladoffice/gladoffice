@@ -7,6 +7,7 @@ swatch: ["#EFE6D2", "#3E5B47", "#7A2E2E", "#C2A15A", "#2B2A28"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6bb3b81d"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 血迹、黑色电影的雨和霓虹、放大镜和猎鹿帽套路。
 
 ## 生图提示词模板
-`Golden age detective fiction mood showing {subject}: a country-house library with a locked door, a stopped mantel clock and a cold teacup, a ground-floor plan of the house laid beside it, crisp 1930s book-jacket illustration with clean outlines and flat colour, muted green, cream and maroon. No text, no logos, no faces.`
+`展现{subject}的黄金时代侦探小说氛围：一间乡间宅邸的书房，门上了锁，壁炉台上的钟停了，一只已凉的茶杯，旁边摊着房子的首层平面图，1930年代书籍护封插画风格，轮廓干净、色彩平涂，柔和的绿色、奶油色和栗色。不要文字、徽标、人脸。`
 
 ## 文案口吻
 轻快、世故的第三人称；线索公平摆出，对话客气，带冷幽默，最后在平静的总结中揭晓。避免血腥和阴郁。示范：钟停在四点十分，这就怪了，因为大家都说听见它敲了五下。

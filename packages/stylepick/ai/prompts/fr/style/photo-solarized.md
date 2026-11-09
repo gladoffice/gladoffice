@@ -7,6 +7,7 @@ swatch: ["#D8D8D4", "#8C8C88", "#3A3A3C", "#1C1C1E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b8bda1fc"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que le liseré pâle le long d’un contour sombre.
 L’inversion totale en négatif, la postérisation en couleur, les contours néon lumineux, les fonds chargés qui noient les liserés.
 
 ## Modèle de prompt d’image
-`Solarised black-and-white photograph of {subject}: partial tone reversal, thin pale halo lines tracing every edge, darkened highlights and deep shadows, cool metallic grey cast, clean outline on a plain background. No text, no logos, no faces.`
+`Photographie solarisée en noir et blanc montrant {subject} : inversion partielle des tons, fins halos clairs soulignant chaque bord, hautes lumières assombries et ombres profondes, dominante gris métallique froid, contour net sur un fond uni. Pas de texte, pas de logo, pas de visage.`

@@ -7,6 +7,7 @@ swatch: ["#F5F5F7", "#1D1D1F", "#8E9196", "#2F6FED"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9cbbe5e3"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 빛나는 고리 안에 떠 있는 기기, 파란 회로 기판 배경, 입자로 터지는 기기, 도시 스카이라인 앞에 들어 올린 휴대전화.
 
 ## 이미지 프롬프트 템플릿
-`Consumer-electronics visual style showing {subject}: product hero shot on a plain light grey paper sweep, precise soft reflections on glass and anodised aluminium, controlled studio lighting, crisp edges, neutral palette with one colour accent, minimal composition. No text, no logos, no interface screens, no faces.`
+`가전제품 비주얼 스타일로 표현한 {subject}: 무지의 밝은 회색 배경지 위에 놓은 제품 히어로 샷, 유리와 아노다이징 알루미늄에 비치는 정밀하고 부드러운 반사, 통제된 스튜디오 조명, 또렷한 모서리, 포인트 색 하나를 더한 중립 팔레트, 미니멀한 구도. 텍스트, 로고, 인터페이스 화면, 얼굴을 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 실제 케이블과 먼지가 있는 생활 공간에서 제품을 보여주세요. 수리할 수 있는 부품을 정확한 절개도로 그리고 마감 색마다 전체 페이지 섹션을 하나씩 주세요.

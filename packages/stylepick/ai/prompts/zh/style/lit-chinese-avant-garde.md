@@ -7,6 +7,7 @@ swatch: ["#C9CDCB", "#7D8A8E", "#3B4448", "#A8302A", "#E4E0D6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"16e81359"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 血腥、乡愁、给游客看的水乡风光、温暖夕阳。
 
 ## 生图提示词模板
-`Chinese avant-garde fiction mood showing {subject}: a damp small town in southern China under fog, whitewashed walls, two overlapping misaligned views of the same stone bridge, identical buildings but incompatible road endings, flat even light and surreal stillness, cold blue-grey with one small patch of red. No text, no logos, no gore, no faces.`
+`展现{subject}的先锋小说氛围：雾中潮湿的中国南方小镇，粉白的墙面，同一座石桥的两个重叠错位的视角，建筑一模一样，道路的尽头却彼此矛盾，平淡均匀的光线与超现实的静止，冷蓝灰色中有一小块红色。不要文字、徽标、血腥画面、人脸。`
 
 ## 文案口吻
 冷静、抽离地叙述怪异或暴力的事；时间循环，叙述者不可靠，句子反复出现，不作道德评判。避免解释和抒情。示范：他天亮时离开客栈，中午那条路又把他带回来，店主像招呼生人一样招呼他。

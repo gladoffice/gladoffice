@@ -7,6 +7,7 @@ swatch: ["#8E1B1B", "#C98A2E", "#1F3E8F", "#1A1A1A", "#E9DDC4"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"3466b8be"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 柔らかなパステルのウォッシュ、写真のような細部、宗教的な図像、貼り付けたような民芸模様、滑らかなデジタルの塗り。
 
 ## 画像生成プロンプトのテンプレート
-`Indian progressive modernist painting of {subject}: thick black contours, fractured cubist planes, heavy impasto in blood red, ochre, cobalt and black, village and city forms compressed into bold blocks. No text, no logos, no religious figures, no faces.`
+`{subject}を描いたインドのプログレッシブ・モダニズム絵画：太い黒の輪郭線、分断されたキュビスム的な面、血のような赤、オーカー、コバルト、黒の厚塗りのインパスト、村と都市の形を大胆な塊へ圧縮。文字なし、ロゴなし、宗教的な人物像なし、顔なし。`

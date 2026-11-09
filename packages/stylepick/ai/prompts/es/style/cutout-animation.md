@@ -7,6 +7,7 @@ swatch: ["#D9C9A3", "#9C3D2E", "#4E6E58", "#C68A3A", "#2F2A26"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0fb95b78"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una figura articulada de papel recortado con puntos de giro visibles.
 Aspecto de interpolación digital suave, colores brillantes de plástico, 3D lustroso, estereotipos folclóricos de vestuario y bordes vectoriales perfectamente limpios.
 
 ## Plantilla de prompt de imagen
-`1970s Eastern European cut-out animation style showing {subject}: jointed flat cut-paper pieces with visible pivot points, textured papers, card and fabric, muted brick red, bottle green and ochre, folk-flavoured patterned shapes, faint layer shadows. No text, no logos, no copyrighted characters.`
+`Estilo de animación de recortes de Europa del Este de los años 1970 que muestra {subject}: piezas planas de papel recortado articuladas con puntos de pivote visibles, papeles texturizados, cartulina y tela, rojo ladrillo apagado, verde botella y ocre, formas estampadas de aire folclórico, tenues sombras de las capas. Sin texto, sin logotipos, sin personajes protegidos por derechos de autor.`

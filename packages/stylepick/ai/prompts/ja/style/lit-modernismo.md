@@ -7,6 +7,7 @@ swatch: ["#F4EFE4", "#4F7FC0", "#A9C4E6", "#C8A54E", "#2F3550"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"c8d2df04"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 民族衣装の紋切り型、熱帯の絵はがき風の色、重く暗いゴシック調。
 
 ## 画像生成プロンプトのテンプレート
-`Hispanic modernismo mood showing {subject}: a white swan on an azure lake below a marble balustrade, lilies and strings of pearls, delicate gilded fin-de-siècle ornament, soft luminous painting in azure, ivory and gold, refined and dreamlike. No text, no logos, no faces.`
+`{subject}を題材にしたスペイン語圏のモデルニスモの雰囲気：大理石の欄干の下の紺碧の湖に浮かぶ白鳥、ユリと真珠の連なり、繊細な金彩の世紀末装飾、紺碧、象牙、金色の柔らかく輝く絵画、洗練されて夢のよう。テキストなし、ロゴなし、顔なし。`
 
 ## 文章の語り口
 音楽的で感覚に訴える詩を書いてください。珍しく雅な言葉、新しい韻律、特に「紺碧」などの色彩語、古典や異国への言及、洗練された憂愁を用いてください。平板な話し言葉や俗語は避けてください。例：紺碧とは、白鳥が湖を忘れ、己の白さだけを思い出す時刻。

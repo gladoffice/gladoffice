@@ -7,6 +7,7 @@ swatch: ["#F8F7F2", "#1D3F8F", "#5C7FC0", "#C3D0EA"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f8e73427"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 ほかの色、ウォッシュのない平坦なデジタルの青、端から端まで詰め込んだ場面、あらゆる面の風車。
 
 ## 画像生成プロンプトのテンプレート
-`Delft blue faience style showing {subject}: cobalt brush painting on white tin glaze, fine dark outlines with pale blue washes, square tile with small corner ornaments, soft glaze sheen and fine crazing. No text, no logos, no faces.`
+`{subject}を見せるデルフト陶器の青いスタイル：白い錫釉にコバルトの筆描き、淡い青のウォッシュを添えた細く濃い輪郭線、四隅に小さな装飾のある正方形のタイル、柔らかな釉の艶と細かな貫入。文字、ロゴ、顔は入れない。`

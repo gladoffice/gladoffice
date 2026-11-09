@@ -7,6 +7,7 @@ swatch: ["#111111", "#FF2BA6", "#FFE21F", "#2BD94A", "#FF6A13"]
 winsBack: []
 finish: [fluorescent]
 tier: short
+source: {"prompt":"ee9a2b5b"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un bloc de couleur fluo cerné d’un épais trait noir.
 Dégradés vectoriels propres, le rouge, or et vert de symboles religieux ou nationaux en décor, visages, palmiers de carte postale.
 
 ## Modèle de prompt d’image
-`Jamaican dancehall poster style showing {subject}: hand-painted flat shapes with thick black outlines, stacked sound-system speaker boxes, fluorescent pink, yellow, green and orange blocks on black, brushy edges on rough board. No text, no logos, no faces, no flags.`
+`Style d’affiche dancehall jamaïcain montrant {subject} : formes plates peintes à la main aux épais contours noirs, caissons de haut-parleurs de sound system empilés, blocs rose, jaune, vert et orange fluo sur noir, bords brossés sur panneau brut. Aucun texte, aucun logo, aucun visage, aucun drapeau.`

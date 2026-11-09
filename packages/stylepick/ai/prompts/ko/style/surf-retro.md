@@ -7,6 +7,7 @@ swatch: ["#3E9C9A", "#F08A6B", "#E9D8B4", "#F6F1E4", "#1F4E6B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"151e1b41"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 브랜드 로고, 번들거리는 액션 스포츠 사진, 네온, 티키 우상 같은 상투적인 열대 표현.
 
 ## 이미지 프롬프트 템플릿
-`Retro surf illustration showing {subject}: 1960s longboards with racing stripes and tinted resin, hand-painted curling wave, sun-faded teal, coral and sand palette, wax and salt-bleached wood textures, wide flat horizon, screen-print grain. No text, no logos, no faces, no tiki figures, no sacred or ritual objects.`
+`{subject}의 모습을 담은 레트로 서프 일러스트: 레이싱 스트라이프와 색을 입힌 레진의 1960년대 롱보드, 손으로 그린 말려 오르는 파도, 햇볕에 바랜 청록, 코랄, 모래색 팔레트, 왁스와 소금에 바랜 나무 질감, 넓고 평평한 수평선, 스크린 프린트 입자. 텍스트, 로고, 얼굴, 티키 조각상, 신성하거나 의례에 쓰는 물건은 넣지 마세요.`

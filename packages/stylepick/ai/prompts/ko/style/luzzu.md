@@ -7,6 +7,7 @@ swatch: ["#1C64B5", "#F2C433", "#D4352B", "#2E8A57", "#F4F1E8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1b1706f9"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 빛바랜 회색, 흔한 돛단배, 크루즈 항구의 화려함, 수호의 눈 문양.
 
 ## 이미지 프롬프트 템플릿
-`Maltese luzzu fishing boats showing {subject}: double-ended wooden boats with plain undecorated bows, horizontal bands of bright blue, yellow, red and green, tall prow posts, sunlit limestone harbour, clear turquoise water. No text, no logos, no people, no faces, no eye motifs, no religious symbols.`
+`몰타 루쯔 전통 어선으로 표현한 {subject}: 장식 없는 민무늬 뱃머리를 가진 양끝이 뾰족한 목조 배, 선명한 파랑, 노랑, 빨강, 초록의 가로 띠, 높은 뱃머리 기둥, 햇볕 드는 석회암 항구, 맑은 터키석색 물. 텍스트, 로고, 사람, 얼굴, 눈 모티프, 종교적 상징은 넣지 마세요.`

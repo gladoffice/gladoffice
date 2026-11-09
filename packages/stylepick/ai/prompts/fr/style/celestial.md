@@ -7,6 +7,7 @@ swatch: ["#0F1A3A", "#1F2E5C", "#D4AF5A", "#F1E4C0", "#7C8DB5"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"9b4c02b9"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un semis de petites étoiles dorées avec un croissant de lun
 Visages sur les soleils et les lunes, signes du zodiaque, cartes de tarot, photos de nébuleuses, halo néon.
 
 ## Modèle de prompt d’image
-`Celestial line-art design showing {subject}: fine gold line drawings of suns, crescent moons, small stars and constellation lines on deep midnight blue, thin orbit rings, dotted star-chart circles, delicate engraved detail. No text, no logos, no faces, no zodiac glyphs.`
+`Illustration céleste au trait montrant {subject} : fins dessins au trait d’or de soleils, de croissants de lune, de petites étoiles et de lignes de constellations sur un bleu nuit profond, fins anneaux d’orbite, cercles pointillés de carte du ciel, détails délicats de gravure. Aucun texte, aucun logo, aucun visage, aucun symbole du zodiaque.`

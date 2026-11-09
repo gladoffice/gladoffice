@@ -7,6 +7,7 @@ swatch: ["#EFE7D2", "#9AA58A", "#2E5E6B", "#C8A85A", "#2B2A26"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"d888b822"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 道德说教、塞满杂物的维多利亚客厅、鲜艳原色、以展示功能为主的产品目录式摆拍。
 
 ## 生图提示词模板
-`Aesthetic movement mood showing {subject}: a single lily in a blue-and-white porcelain vase, a peacock feather, a folding fan and gold-leaf wall panels, flat decorative arrangement with calm empty wall, harmony of sage green, peacock blue and pale gold. No text, no logos, no faces.`
+`展现{subject}的唯美主义氛围：青花瓷瓶里的一枝百合，一根孔雀羽毛，一把折扇和贴金箔的墙板，平面的装饰性布置，墙面留出安静的空白，鼠尾草绿、孔雀蓝和淡金色的和谐搭配。不要文字、徽标、人脸。`
 
 ## 文案口吻
 句子打磨得光滑，常落在一个悖论上；世故的第一人称，关心表面胜过教训。避免说教和强调实用价值的推销口吻。示范：茶杯是件小东西，正因如此，它才值得我们全神贯注。

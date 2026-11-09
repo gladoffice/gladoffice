@@ -7,6 +7,7 @@ swatch: ["#FBF3E6", "#E9C7A6", "#B7743A", "#5A3B26", "#F2D9D3"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"295fb160"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 밀 이삭과 밀대 아이콘, 요리사 모자, 곳곳의 깅엄 체크 테두리, 컵케이크 클립아트, 모든 제목의 필기체 글꼴.
 
 ## 이미지 프롬프트 템플릿
-`Bakery visual style showing {subject}: soft morning light on a floury wooden bench, golden crusts, scored loaves and pastry layers, cream, flour white, crust brown and a touch of pastel pink, warm relaxed composition, soft grain. No text, no logos, no wheat-sheaf icons, no faces.`
+`베이커리 비주얼 스타일로 표현한 {subject}: 밀가루가 묻은 나무 작업대 위로 내리는 부드러운 아침 빛, 황금빛 껍질, 칼집을 낸 빵과 겹겹이 쌓인 페이스트리, 크림색, 밀가루 흰색, 빵 껍질 갈색에 파스텔 핑크를 살짝 더한 팔레트, 따뜻하고 여유로운 구도, 부드러운 입자감. 텍스트, 로고, 밀단 아이콘, 얼굴을 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 새벽의 작업 과정, 부푸는 반죽, 열리는 오븐을 보여주세요. 굽는 시간표를 메인 그래픽으로 삼고 종이봉투, 끈, 가격표를 시각 체계로 쓰세요.

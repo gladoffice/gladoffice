@@ -7,6 +7,7 @@ swatch: ["#E9DCC0", "#B5532E", "#D9A441", "#2C5BA0", "#3F8C6E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"fe034c1a"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un registre horizontal bordé de filets, ou la palette ocre, 
 Des dieux ou divinités à tête d’animal, des symboles sacrés, des hiéroglyphes, l’ombrage ou la perspective, de l’or partout, le pastiche de déguisement.
 
 ## Modèle de prompt d’image
-`Ancient Egyptian tomb painting style showing {subject}: flat forms in strict profile, horizontal registers divided by ruled lines, flat red and yellow ochre, lapis blue, malachite green, black and white inside fine dark outlines, no shading, warm cream plaster with slight cracks. No hieroglyphs, no text, no deities, no religious symbols, no logos.`
+`Peinture funéraire de l’Égypte antique représentant {subject} : formes plates de profil strict, registres horizontaux séparés par des lignes tracées à la règle, ocres rouge et jaune en aplat, bleu lapis-lazuli, vert malachite, noir et blanc dans de fins contours sombres, sans ombrage, plâtre crème chaud légèrement fissuré. Sans hiéroglyphes, sans texte, sans divinité, sans symbole religieux, sans logo.`

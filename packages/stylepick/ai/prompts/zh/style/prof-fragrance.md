@@ -7,6 +7,7 @@ swatch: ["#EFE7DE", "#C49A7A", "#3B2A2C", "#A68BA6"]
 winsBack: []
 finish: [gradient]
 tier: short
+source: {"prompt":"c9081dad"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 丝绸床单和裸露的肩膀、慢动作液体飞溅、金色闪光、每张图都有烟雾。
 
 ## 生图提示词模板
-`Fragrance visual style showing {subject}: sculptural glass bottle with liquid reflections beside raw ingredients such as petals, cedar shavings and benzoin resin, soft gradient ground, low warm directional light, quiet atmospheric composition. No text, no logos, no labels, no faces.`
+`展现{subject}的香水视觉风格：雕塑感的玻璃瓶，液体折射出反光，旁边是花瓣、雪松木屑和安息香树脂等原料，柔和的渐变背景，低位的暖色定向光，安静而富有氛围的构图。不要文字，不要标志，不要标签，不要人脸。`
 
 ## 不落俗套的做法
 把香调画成植物图谱或原料地图；拍实验室里的原料、滴管和试香纸；每款香水取主原料的颜色，满饱和度地用。

@@ -7,6 +7,7 @@ swatch: ["#0F1115", "#1B1F27", "#E6E8EB", "#7EE787", "#8B949E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"93ae8c99"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 쏟아지는 녹색 문자, 빛나는 회로 기판, 후드티를 입은 해커, 제목과 본문의 고정폭 서체, 검정 위의 네온 시안.
 
 ## 이미지 프롬프트 템플릿
-`Developer-tool visual style showing {subject}: dark charcoal surfaces as abstract editor panes, crisp thin rules, off-white and grey palette with one terminal-green accent, precise grid, generous negative space. No text, no logos, no readable code, no glowing circuit boards, no faces.`
+`개발자 도구 비주얼 스타일로 표현한 {subject}: 추상적인 에디터 창으로 쓴 짙은 차콜 표면, 또렷한 가는 구분선, 터미널 초록 포인트 하나를 더한 오프화이트와 회색 팔레트, 정밀한 그리드, 넉넉한 여백. 텍스트, 로고, 읽을 수 있는 코드, 빛나는 회로 기판, 얼굴을 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 문서를 홈페이지로 삼고 작동하는 예제를 맨 앞에 놓으세요. 실제 벤치마크 수치를 단순한 표로 보여 주세요. 흔한 다크 테마 대신 신중하게 고른 구문 강조색을 적용한 라이트 테마를 제공하세요.

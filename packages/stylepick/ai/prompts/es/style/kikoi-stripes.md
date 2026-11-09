@@ -7,6 +7,7 @@ swatch: ["#F4EFE3", "#2C6E9B", "#E07A5F", "#D9C29C", "#1E3D59"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"fdfb0c3b"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una banda de rayas desiguales a lo largo de un borde.
 Rayas impresas sin hilos tejidos, límites de rayas borrosos, flecos unidos a los orillos largos.
 
 ## Plantilla de prompt de imagen
-`Kikoi woven cotton showing {subject}: handwoven stripe bands of sea blue, coral, sand and white along the edges, a plain open field, visible weave texture, twisted fringe, bright coastal daylight. No text, no logos, no faces.`
+`Algodón tejido kikoi que muestra {subject}: bandas de rayas tejidas a mano en azul mar, coral, arena y blanco a lo largo de los bordes, un campo liso y despejado, textura de tejido visible, flecos retorcidos, luz diurna brillante de costa. Sin texto, sin logotipos, sin rostros.`

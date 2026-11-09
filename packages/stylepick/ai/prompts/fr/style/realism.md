@@ -7,6 +7,7 @@ swatch: ["#5B4A36", "#8C7A5A", "#6B6F5A", "#C9BCA0", "#2E2A24"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"059c2a09"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une palette terreuse et sourde sous une lumière du jour ordi
 La beauté idéalisée, le projecteur dramatique, le détail brillant, la couleur saturée, la mise en scène sentimentale, les visages comme point focal.
 
 ## Modèle de prompt d’image
-`19th-century Realist oil painting of {subject}: an ordinary everyday scene at eye level, earthy umber, ochre and grey-green, plain overcast daylight, direct visible brushwork, worn materials. No text, no logos, no faces.`
+`Peinture à l’huile réaliste du XIXe siècle représentant {subject} : une scène ordinaire du quotidien à hauteur d’yeux, terre d’ombre, ocre et gris-vert terreux, simple lumière du jour sous un ciel couvert, touche directe visible, matières usées. Pas de texte, pas de logo, pas de visage.`

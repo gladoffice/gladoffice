@@ -7,6 +7,7 @@ swatch: ["#F2EFEA", "#C8A27A", "#8C6E54", "#6A6A66", "#D9C9A8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f1f530cd"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 工業製品のような精密な完璧さ、鮮やかな色、台座や額縁、装飾模様、デジタルレンダリング。
 
 ## 画像生成プロンプトのテンプレート
-`Post-minimalist sculpture of {subject}: drooping felt, latex and translucent fibreglass resin, hand-made repeated units that are slightly irregular, ropes hanging under gravity, muted pale latex brown and amber tones in a white room. No text, no logos, no faces.`
+`{subject}のポストミニマリズムの彫刻：垂れ下がるフェルト、ラテックス、半透明のガラス繊維樹脂、わずかに不揃いな手作りの繰り返し単位、重力で垂れるロープ、白い部屋の中でくすんだ淡いラテックスの茶色と琥珀色の色調。文字、ロゴ、顔は入れないでください。`

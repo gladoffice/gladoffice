@@ -7,6 +7,7 @@ swatch: ["#F3EEE6", "#A0663B", "#D9C4A3", "#5E6B5A", "#2B2B2B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ab1daa68"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que le ton chaud du teck ou une arête de bois adoucie.
 Minimalisme blanc et froid, surfaces brillantes, étagères surchargées de mise en scène, plantes dans chaque coin, faux veinage.
 
 ## Modèle de prompt d’image
-`Danish modern interior style showing {subject}: solid teak and oak furniture with softly rounded edges and tapered legs, wool and woven paper cord in oatmeal and olive, low warm daylight from one window, plain plaster walls, lots of empty floor. No text, no logos, no faces.`
+`Intérieur de design danois montrant {subject} : meubles en teck et en chêne massifs aux bords doucement arrondis et aux pieds fuselés, laine et cordon de papier tressé couleur avoine et olive, lumière du jour basse et chaude d’une seule fenêtre, murs en plâtre uni, beaucoup de sol dégagé. Aucun texte, aucun logo, aucun visage.`

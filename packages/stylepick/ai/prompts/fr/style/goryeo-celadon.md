@@ -7,6 +7,7 @@ swatch: ["#9DB8A4", "#C7D6C4", "#F2F0E6", "#2E3430", "#6F8A78"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f408b20d"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un médaillon de grue incrusté blanc et noir sur vert jade.
 Couleurs vives peintes sur glaçure, or, brillant plastique, motifs couvrant toute la surface.
 
 ## Modèle de prompt d’image
-`Goryeo inlaid celadon showing {subject}: translucent jade-green glaze over stoneware, motifs inlaid in white and black slip such as cranes among clouds, willows and chrysanthemums, fine crackle, gently swelling vessel forms, soft diffused light. No text, no logos, no faces.`
+`Céladon incrusté de Goryeo représentant {subject} : glaçure translucide vert jade sur grès, motifs incrustés en barbotine blanche et noire, comme des grues parmi les nuages, des saules et des chrysanthèmes, fin craquelé, formes de vases doucement renflées, lumière douce et diffuse. Sans texte, sans logo, sans visage.`

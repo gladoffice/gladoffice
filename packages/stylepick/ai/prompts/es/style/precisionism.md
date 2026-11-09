@@ -7,6 +7,7 @@ swatch: ["#E9E4D8", "#9DB3C4", "#6E6A63", "#C7623A", "#2E3138"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"5c9e286a"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una sombra diagonal nítida sobre un volumen liso y pálido.
 Pinceladas visibles, suciedad y humo, multitudes de trabajadores, dramatismo de un atardecer cálido, detalles recargados.
 
 ## Plantilla de prompt de imagen
-`Precisionist painting of {subject}: clean industrial architecture of silos, chimneys, water tanks and factory walls simplified into smooth hard-edged geometric volumes, crisp diagonal shadows, clear empty pale sky, smooth oil surface without brushmarks, pale grey, steel blue, cream and brick red, low viewpoint. No text, no logos, no people, no faces.`
+`Pintura precisionista de {subject}: arquitectura industrial limpia de silos, chimeneas, depósitos de agua y muros de fábrica simplificada en volúmenes geométricos lisos de aristas duras, sombras diagonales nítidas, cielo pálido, claro y vacío, superficie lisa de óleo sin pinceladas, gris pálido, azul acero, crema y rojo ladrillo, punto de vista bajo. Sin texto, sin logotipos, sin personas, sin rostros.`

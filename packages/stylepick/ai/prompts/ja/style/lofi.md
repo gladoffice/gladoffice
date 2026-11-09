@@ -7,6 +7,7 @@ swatch: ["#2E2A4A", "#6B5B95", "#E9A87C", "#F4D9B0", "#8FA8B8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"62b6cc33"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 机で勉強する人物、鋭い細部、明るい日光、強いコントラスト、込み入った構図。
 
 ## 画像生成プロンプトのテンプレート
-`Lo-fi anime illustration of {subject}: cozy room at dusk, simple clean anime shapes, a rainy window, warm lamp glow in one corner, muted purple and blue outside, soft flat shapes with gentle gradients, fine film grain, still and slightly blurry. No text, no logos, no people, no faces.`
+`{subject}を描いたローファイ・アニメ風のイラスト：夕暮れの居心地のよい部屋、シンプルで清潔なアニメ調の形、雨の窓、片隅の温かなランプの光、外は落ち着いた紫と青、穏やかなグラデーションを添えた柔らかな平面の形、細かなフィルムグレイン、静かでわずかにぼやけている。テキストなし、ロゴなし、人物なし、顔なし。`

@@ -7,6 +7,7 @@ swatch: ["#EDE6D8", "#2B2B2B", "#C8853F", "#A84E3A", "#5B7186"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"29460279"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 亮釉面、刀切般锐利的矢量边、一块砖里颜色太多、毫无磨损的数码样板图。
 
 ## 生图提示词模板
-`Encaustic cement tile floor showing {subject}: matte unglazed square tiles with inlaid colour patterns, rosettes and geometric repeats that join across tile edges, chalk white, black, ochre, terracotta and slate blue, slightly worn corners, a plain border row. No text, no logos, no faces.`
+`水泥花砖地面，画面呈现{subject}：哑光无釉的方砖，嵌入式彩色图案，玫瑰花饰和几何重复纹样跨越砖缝相连，粉笔白、黑、赭黄、赤陶和石板蓝，边角略有磨损，一圈素净的边框砖。不要文字，不要标志，不要人脸。`

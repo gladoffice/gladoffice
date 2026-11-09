@@ -7,6 +7,7 @@ swatch: ["#2C4A8C", "#B23A2E", "#E1A93A", "#F2E8D5", "#4A3A2C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e6b7baab"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 灰色のコンクリート、平坦な現代の窓、キャンディ風のパステルカラー、観光看板の乱雑さは避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Bulgarian Revival-period house showing {subject}: stone ground floor with a timber upper storey jutting out on curved brackets, symmetrical bay window, wide overhanging eaves, facade painted in deep blue, ox-blood, ochre and cream with painted garlands and false columns, cobbled street, warm daylight. No text, no logos, no people, no faces.`
+`{subject}を見せるブルガリア民族復興期の家屋：石造の1階と、湾曲した持ち送りで張り出す木造の2階、左右対称の出窓、深く張り出した軒、深い青、オックスブラッド、黄土色、クリーム色に塗られ、花綱と偽の円柱が描かれたファサード、石畳の通り、暖かな日中の光。文字、ロゴ、人物、顔は入れない。`

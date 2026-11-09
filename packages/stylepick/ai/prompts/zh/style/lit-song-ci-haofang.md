@@ -7,6 +7,7 @@ swatch: ["#ECE6D8", "#1E1E1E", "#5C5F5A", "#8A3A2A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7569f862"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 武侠片式的摆姿、盔甲和战场血腥、把书法印章当装饰、怯生生的淡墨。
 
 ## 生图提示词模板
-`Heroic Song-dynasty lyric mood for {subject}: a great river surging below towering cliffs, sweeping wind, waves breaking on rock, bold wet black ink with flying dry-brush strokes on paper, wide dramatic diagonal space. No text, no calligraphy, no seals, no logos, no faces.`
+`为{subject}营造的豪放宋词氛围：一条大江在高耸的悬崖下奔涌，长风浩荡，浪花拍碎在岩石上，纸上泼辣的湿黑墨与飞白枯笔，开阔而戏剧性的斜向空间。不要文字、书法、印章、徽标、人脸。`
 
 ## 文案口吻
 句子开阔，几拍之内从山河转到历史再转到自身；动词有力，多用大数字和远距离，对命运一笑。避免没有画面的空喊。示范（自拟）：江水已经带走了一千年，今夜我再敬它一杯。

@@ -7,6 +7,7 @@ swatch: ["#121014", "#7C1C2B", "#EDE4D3", "#D8B45C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7b84a1a1"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 喜劇と悲劇の仮面、何でも囲む赤い幕、金の装飾、笑顔の出演者の顔写真の列。
 
 ## 画像生成プロンプトのテンプレート
-`Theatre poster style showing {subject}: one hard pool of stage light on a dark bare stage, deep shadows, black-box and red-velvet textures, one strong theatrical gesture. No text, no logos, no theatre masks, no faces.`
+`{subject}を題材にした演劇・舞台のポスターのスタイル：暗く何もない舞台に落ちる硬いステージ照明のひと筋の光だまり、深い影、ブラックボックスと赤いベルベットの質感、力強い演劇的な身ぶり1つ。文字なし、ロゴなし、演劇の仮面なし、顔なし。`
 
 ## 定番から一歩進めるには
 シーズンごとに1つのグラフィック体系を保ち、画像だけを変えてください。稽古と、作業灯に照らされた空の舞台を撮影してください。手元に残したくなる折り畳みカレンダーとしてシーズンを印刷してください。

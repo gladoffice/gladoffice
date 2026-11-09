@@ -7,6 +7,7 @@ swatch: ["#8E1F24", "#1F2D55", "#E6D7B9", "#C98A3A", "#2E2A26"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"43be72ba"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un médaillon en escalier sur fond garance.
 Croix gammées ou crochetées, tapis floraux à courbes lisses, tons beige délavés, brillant synthétique.
 
 ## Modèle de prompt d’image
-`Armenian pile carpet style showing {subject}: large stepped medallions and stylised dragon-like and bird-like forms in a lattice, hooked and rosette borders, deep madder-red field with indigo, ivory and amber wool, slightly worn hand-knotted pile. No text, no logos, no faces, no hooked crosses.`
+`Style de tapis arménien à points noués montrant {subject} : grands médaillons en gradins et formes stylisées de dragons et d’oiseaux dans un treillis, bordures à crochets et à rosettes, champ rouge garance profond avec laine indigo, ivoire et ambre, velours noué à la main légèrement usé. Pas de texte, pas de logo, pas de visage, pas de croix gammées.`

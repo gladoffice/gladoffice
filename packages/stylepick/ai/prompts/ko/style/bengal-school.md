@@ -7,6 +7,7 @@ swatch: ["#EFE6D2", "#C9A66B", "#8A9A7B", "#B5684A", "#6F5B4B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b10f75f7"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 고채도 색, 유화 같은 딱딱한 가장자리, 깊고 세밀한 원근 표현, 신과 신화 속 인물, 화려한 금색 테두리는 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Bengal-school painting of {subject}: soft layered watercolour and tempera washes on paper, outlines half dissolved by repeated washing, muted ochre, sage green and earth red on cream, misty lyrical calm. No text, no logos, no religious figures, no faces.`
+`{subject}의 벵골 화파 회화: 종이 위에 부드럽게 겹친 수채와 템페라 담채, 거듭 씻어 윤곽이 반쯤 풀어지고, 크림색 바탕의 차분한 황토, 세이지 그린, 붉은 흙색, 안개 낀 서정적인 고요함. 텍스트, 로고, 종교적 인물, 얼굴은 넣지 마세요.`

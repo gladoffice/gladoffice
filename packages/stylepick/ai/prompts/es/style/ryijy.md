@@ -7,6 +7,7 @@ swatch: ["#8E2A2A", "#2C3E6B", "#C98B2E", "#4F6B3A", "#E7D7B5"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d0ed04ec"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un campo de color mezclado y de pelo largo como panel de fondo suave.
 Pelo corto y pulcro de moqueta, bordes vectoriales duros, colores planos únicos, detalles pequeños que el pelo ocultaría.
 
 ## Plantilla de prompt de imagen
-`Finnish ryijy rug showing {subject}: long shaggy hand-knotted wool pile, blended colour fields that melt into each other, stylised trees, flowers and concentric shapes in deep red, blue, ochre and moss green, soft raking light across the pile. No text, no logos, no faces.`
+`Alfombra ryijy finlandesa que muestra {subject}: pelo largo y desgreñado de lana anudada a mano, campos de color degradados que se funden entre sí, árboles, flores y formas concéntricas estilizados en rojo intenso, azul, ocre y verde musgo, luz suave rasante sobre el pelo. Sin texto, sin logotipos, sin rostros.`

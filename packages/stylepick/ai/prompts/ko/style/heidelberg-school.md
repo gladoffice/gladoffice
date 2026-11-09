@@ -7,6 +7,7 @@ swatch: ["#E9D6A3", "#C9A56A", "#A8A7C9", "#6F8A7A", "#8FB2D0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d48fce08"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 무성한 초록의 영국 풍경, 짙은 갈색 그림자, 매끈한 마감, 관광용 캥거루의 상투적 이미지, 극적인 일몰.
 
 ## 이미지 프롬프트 템플릿
-`Heidelberg School plein-air painting of {subject}: harsh bright sunlight on dry paddocks and gum trees, blond straw and lilac shadow, blue haze on far hills, quick square brushstrokes on a small wooden board. No text, no logos, no human faces.`
+`{subject}의 하이델베르크 화파 야외 사생 회화: 마른 목초지와 유칼립투스 나무에 내리쬐는 강렬하고 밝은 햇빛, 금빛 짚색과 연보라 그림자, 먼 언덕의 푸른 아지랑이, 작은 나무판에 빠르게 찍은 네모난 붓질. 글자, 로고, 사람 얼굴은 넣지 마세요.`

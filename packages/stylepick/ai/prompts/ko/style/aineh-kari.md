@@ -7,6 +7,7 @@ swatch: ["#F4F6F8", "#C9D3DC", "#8FA3B5", "#3E5566", "#E7D7B0"]
 winsBack: []
 finish: [chrome]
 tier: short
+source: {"prompt":"3a548acd"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 한 장의 매끈한 거울, 색유리, 네온 발광 효과, 읽을 수 있는 명문, 종교 비품.
 
 ## 이미지 프롬프트 템플릿
-`Iranian aineh-kari mirror mosaic showing {subject}: thousands of small cut mirror pieces set at slightly different angles in white plaster, eight-point stars, honeycomb cells and muqarnas vaults, light broken into countless glittering reflections, one soft light source. No text, no logos, no people, no faces, no inscriptions.`
+`이란 아이네카리 거울 모자이크에 담은 {subject}: 작게 자른 수천 개의 거울 조각을 흰 회반죽에 조금씩 다른 각도로 박고, 8각 별, 벌집 칸, 무카르나스 볼트, 무수히 반짝이는 반사광으로 쪼개진 빛, 부드러운 광원 하나. 텍스트, 로고, 사람, 얼굴, 글귀는 넣지 마세요.`

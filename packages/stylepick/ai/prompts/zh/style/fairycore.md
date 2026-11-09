@@ -7,6 +7,7 @@ swatch: ["#F6E9F2", "#D9C6EA", "#BFE3D0", "#F7D6C9", "#FFF8E1"]
 winsBack: [glow]
 finish: [iridescent]
 tier: short
+source: {"prompt":"6279fc3c"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 卡通仙子角色、厚重的亮片、饱和的彩虹色、发暗发脏的阴影。
 
 ## 生图提示词模板
-`Fairycore image of {subject}: dewdrops on petals, foxglove and unfurling ferns, translucent iridescent wing shapes, soft glowing motes in pale morning mist, backlit pastel blush, lilac, mint and cream, dreamy bokeh. No text, no logos, no faces.`
+`{subject}的仙子核图像：花瓣上的露珠，毛地黄和舒展的蕨叶，半透明的虹彩翅膀形状，苍白晨雾中柔和发光的微粒，逆光的粉彩，淡粉、淡紫、薄荷绿和奶油色，梦幻的焦外光斑。不要文字、标志、人脸。`

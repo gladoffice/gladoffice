@@ -7,6 +7,7 @@ swatch: ["#F7F5F0", "#22313F", "#E4572E", "#29A19C", "#F3A712"]
 winsBack: [basic-shape-clipart, svg-illustration]
 finish: [matte]
 tier: full
+source: {"prompt":"809a2243"}
 ---
 
 ## 표현 방법
@@ -22,7 +23,7 @@ tier: full
 팔다리가 긴 기업용 인물 스타일, 구름과 톱니 같은 범용 기술 아이콘, 그라데이션, 윤곽, 드롭 섀도, 5색을 넘는 배색은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Clean flat vector illustration of {subject} with simplified geometric shapes, no outlines, no gradients, a limited palette of five colours, balanced negative space and crisp edges. No text, no logos, no people, no faces.`
+`{subject}의 깔끔한 플랫 벡터 일러스트, 단순화한 기하학적 도형 사용, 윤곽선 없음, 그라디언트 없음, 다섯 가지 색의 제한된 팔레트, 균형 잡힌 여백, 선명한 가장자리. 텍스트 없음, 로고 없음, 사람 없음, 얼굴 없음.`
 
 ## 코드 참고 사항
 일러스트는 SVG로 그리세요. 페이지 팔레트의 평면 색만 쓰고 모서리 반경을 공유하며 형태는 50개 미만으로 하세요. 스트로크는 전체에 쓰는 경우에만 쓰세요. 렌더링한 뒤 SVG 품질 기준에 따라 점검하세요. 기하학적 산세리프, 평면 버튼, 단순하고 일관된 아이콘 세트를 사용하세요.

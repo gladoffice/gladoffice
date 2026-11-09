@@ -7,6 +7,7 @@ swatch: ["#B8BCC0", "#5E6469", "#E9E7E2", "#1F2326", "#B3462C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"98b3b0ba"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un plan incliné ou une seule entaille oblique qui coupe la g
 Les blobs mous et arrondis, les images d’effondrement ou de catastrophe, les effets de glitch, les formes de jouet colorées.
 
 ## Modèle de prompt d’image
-`Deconstructivist architecture showing {subject}: fractured tilted planes and shard-like volumes colliding, slashed windows, sheets of brushed steel, zinc and white plaster at unstable angles, harsh raking light, dramatic low viewpoint. No text, no logos, no people, no faces.`
+`Architecture déconstructiviste montrant {subject} : plans fracturés et inclinés et volumes en éclats qui s’entrechoquent, fenêtres en entailles, tôles d’acier brossé, de zinc et de plâtre blanc à des angles instables, lumière rasante crue, point de vue bas spectaculaire. Aucun texte, aucun logo, aucune personne, aucun visage.`

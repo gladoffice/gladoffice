@@ -7,6 +7,7 @@ swatch: ["#FFF7EC", "#1B1B1B", "#FF5C8A", "#3DB6F2", "#FFD23F"]
 winsBack: [basic-shape-clipart, svg-illustration]
 finish: [matte]
 tier: full
+source: {"prompt":"b1f1d3a7"}
 ---
 
 ## Technique
@@ -22,7 +23,7 @@ N’empruntez qu’un gribouillis, un motif de confettis ou un panneau terrazzo.
 Les dégradés, le réalisme, les tons terreux assourdis, le minimalisme subtil, une page si chargée que rien n’en est le centre.
 
 ## Modèle de prompt d’image
-`Memphis design illustration of {subject}: squiggles, confetti dots, terrazzo, black-and-white grids, clashing pastels and primaries, playful geometric objects with black outlines, flat colour. No text, no logos, no people, no faces.`
+`Illustration de design Memphis représentant {subject} : gribouillis, confettis, terrazzo, grilles noir et blanc, pastels et couleurs primaires qui jurent entre eux, objets géométriques ludiques aux contours noirs, couleurs en aplat. Pas de texte, pas de logo, pas de personne, pas de visage.`
 
 ## Notes pour le code
 Idéal pour le SVG et les motifs CSS : aplats, traits noirs d’une seule épaisseur, tuiles de motif réutilisables, moins de 60 formes par illustration, contrôlées après rendu. Utilisez une typographie géométrique grasse, des bordures épaisses et des panneaux pastel.

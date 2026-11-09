@@ -7,6 +7,7 @@ swatch: ["#F7F5F0", "#C8102E", "#1A1A1A", "#5E7F4F", "#8FB3D9"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"db201c32"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una franja simétrica de papel recortado rojo sobre blanco con abetos 
 Banderas y cruces blancas, clichés de queso y chocolate, kitsch de relojes de cuco, figuras con traje de canto tirolés, colores de tienda de recuerdos.
 
 ## Plantilla de prompt de imagen
-`Swiss alpine style showing {subject}: dark timber chalets with carved balconies and red geraniums, steep green meadows and snow peaks under clear cold light, or a symmetrical folk paper-cut silhouette in black or red on white with fir trees, cows and flowers joined in one lacy piece. No text, no logos, no flags, no faces.`
+`Estilo alpino suizo que muestra {subject}: chalés de madera oscura con balcones tallados y geranios rojos, prados verdes empinados y cumbres nevadas bajo una luz fría y clara, o una silueta simétrica de papel recortado popular, en negro o rojo sobre blanco, con abetos, vacas y flores unidos en una sola pieza de encaje. Sin texto, sin logotipos, sin banderas, sin rostros.`

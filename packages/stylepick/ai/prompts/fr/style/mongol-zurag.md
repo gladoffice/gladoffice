@@ -7,6 +7,7 @@ swatch: ["#7FB3D5", "#6E9A4E", "#D9B26A", "#C0392B", "#F2EAD8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"15c22fa7"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une bande de collines vertes semée de figures minuscules.
 Grands visages en gros plan, perspective à point de fuite unique, couleurs boueuses, figures religieuses.
 
 ## Modèle de prompt d’image
-`Mongol zurag painting style showing {subject}: wide panoramic steppe seen from slightly above, many tiny gers, horse herds and daily tasks spread evenly across rolling green hills, flat bright mineral colours with fine dark outlines, pale blue sky band, no single focal point. No text, no logos, no close-up faces, no religious figures.`
+`Style de peinture zurag mongol montrant {subject} : large panorama de la steppe vu légèrement d’en haut, de nombreux minuscules gers, troupeaux de chevaux et activités quotidiennes réparties régulièrement sur des collines vertes ondulantes, couleurs minérales vives et plates aux fins contours sombres, bande de ciel bleu pâle, aucun point focal unique. Pas de texte, pas de logo, pas de visages en gros plan, pas de figure religieuse.`

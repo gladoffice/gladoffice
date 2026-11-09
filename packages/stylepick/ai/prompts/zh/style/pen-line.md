@@ -7,6 +7,7 @@ swatch: ["#FAF7F0", "#1F1F1F", "#5E7FA3", "#D49A6A", "#9AA79C"]
 winsBack: [svg-illustration]
 finish: [matte]
 tier: full
+source: {"prompt":"b7d2d959"}
 ---
 
 ## 做法
@@ -22,7 +23,7 @@ tier: full
 完全等宽的机械线条、把颜色涂满到边、粗黑的卡通描边、抹掉所有抖动的数码平滑。
 
 ## 生图提示词模板
-`Fine-liner ink drawing of {subject} with confident lines and crosshatching for shadow, finished with a light two-colour watercolour wash, precise but clearly hand-drawn, white paper. No text, no logos, no people, no faces.`
+`{subject}的钢笔线描淡彩：用针管笔画出笃定的线条，用交叉排线表现阴影，最后罩一层淡淡的双色水彩，精准但明显出自手绘，白纸。不要文字、标志、人物和人脸。`
 
 ## 代码实现提示
 主插图应是生成的位图。小的线描插图可以用SVG，但要稀疏：一种线宽、圆头，只用墨色，少于40条路径，渲染后按SVG质检清单检查。底色用暖白，正文用近黑墨色。

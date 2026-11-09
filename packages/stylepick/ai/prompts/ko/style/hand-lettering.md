@@ -7,6 +7,7 @@ swatch: ["#FBF6EC", "#26221F", "#E2563F", "#2F7D74", "#F2B33D"]
 winsBack: [basic-shape-clipart, svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"8d17fc29"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 네 가지 이상의 글자 스타일, 완벽하게 맞춘 디지털 기준선, 단어를 가리는 장식, 이미지 속 읽을 수 있는 단어.
 
 ## 이미지 프롬프트 템플릿
-`Hand-lettering style illustration of {subject}: the subject surrounded by drawn ribbon banners, swashes, underlines, small stars, leaves and arrows in brush pen and marker strokes, slightly uneven lines, rounded joins, warm coral, teal and mustard on a cream ground. Lettering-like strokes without any readable letters. No text, no logos, no people.`
+`{subject}의 핸드 레터링 스타일 일러스트: 붓펜과 마커 획으로 그린 리본 배너, 스워시, 밑줄, 작은 별, 잎, 화살표가 피사체를 둘러싸고, 선은 약간 고르지 않고 이음새가 둥글며, 크림색 바탕에 따뜻한 코랄, 청록, 머스터드. 읽을 수 있는 글자는 없는 레터링 같은 획. 글자, 로고, 사람은 넣지 마세요.`

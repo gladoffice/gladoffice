@@ -7,6 +7,7 @@ swatch: ["#FF2E7E", "#FFC21A", "#00A3E0", "#6A2BB8", "#FFFFFF"]
 winsBack: []
 finish: [metallic, iridescent]
 tier: short
+source: {"prompt":"7cdb09c2"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 主題としての顔や身体、濁った混色、全体にかけるラメフィルター、旗、ありきたりな紙吹雪。
 
 ## 画像生成プロンプトのテンプレート
-`Caribbean carnival style showing {subject}: wire-framed feathered structures, sequins and rhinestones catching hard sunlight, fanned plumes in hot pink, gold, turquoise and violet, open blue sky behind. No text, no logos, no people, no faces.`
+`{subject}を表したカリブ海のカーニバル様式：ワイヤーフレームに羽根を付けた造形物、強い日差しをとらえるスパンコールとラインストーン、ホットピンク、金、ターコイズ、紫に広がる羽根飾り、背後に開けた青空。文字、ロゴ、人物、顔は入れない。`

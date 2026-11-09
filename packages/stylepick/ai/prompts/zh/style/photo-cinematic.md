@@ -7,6 +7,7 @@ swatch: ["#1B2630", "#3F5A66", "#C98B4E", "#E8D8B8", "#0E1114"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"408bdec9"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 浓重的橙青调色、在普通画幅上硬加黑边、满屏光晕、阴影里的HDR细节。
 
 ## 生图提示词模板
-`Cinematic film still of {subject}: 2.39:1 anamorphic widescreen frame, subject off-centre beside a large quiet area, light from practical lamps and windows in the scene, shallow focus with oval bokeh, one faint horizontal flare, restrained grade of cool shadows and warm light, fine grain. No text, no logos, no faces.`
+`{subject}的电影感剧照：2.39:1变形宽银幕画幅，主体偏离中心，旁边是一大片安静的区域，光线来自场景中的实际灯具和窗户，浅焦配椭圆形虚化光斑，一道淡淡的水平炫光，克制的调色，冷调阴影与暖调光线，细腻颗粒。不要文字、标志和人脸。`

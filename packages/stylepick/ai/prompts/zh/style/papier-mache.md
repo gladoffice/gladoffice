@@ -7,6 +7,7 @@ swatch: ["#F3E9D8", "#D6336C", "#F28C28", "#1FA5A0", "#F5C518"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"bcfbfccb"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 塑料般光滑的模制感、严格对称、喷枪渐变、写实细节、仪式面具或宗教人物。
 
 ## 生图提示词模板
-`Papier-mâché sculpture of {subject}: chunky lopsided forms of pasted torn paper strips, lumpy surface with visible strip edges, bright opaque paint in magenta, orange, turquoise and yellow, simple dots, stripes and zigzags, visible brush marks, plain table and flat wall. No text, no logos, no human faces.`
+`{subject}的纸浆塑型作品：粗壮歪斜的形体，由糊上去的撕碎纸条做成，表面凹凸不平，纸条边缘清晰可见，涂着品红、橙、绿松石色和黄色的鲜艳不透明颜料，装饰着简单的圆点、条纹和之字形，可见笔痕，背景是素净的桌面和平整的墙面。不要文字、标志和人脸。`

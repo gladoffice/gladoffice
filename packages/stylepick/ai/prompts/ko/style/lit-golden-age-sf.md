@@ -7,6 +7,7 @@ swatch: ["#0E1B3D", "#E8662A", "#F2D16B", "#7FB7C9", "#C7CDD3"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e83ae3d6"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 음울한 디스토피아의 때, 화면 인터페이스 홀로그램, 광선총 핀업의 상투적 표현, 현대의 사실적 CGI.
 
 ## 이미지 프롬프트 템플릿
-`Golden-age science-fiction paperback painting of {subject}: sleek finned silver rocket, bare alien rock spires, ringed planet in an optimistic deep blue sky warming to orange, smooth gouache and airbrush gradients. No text, no logos, no faces.`
+`{subject}의 황금기 SF 페이퍼백 회화: 날렵한 핀이 달린 은색 로켓, 헐벗은 외계의 바위 첨탑, 주황빛으로 따뜻해지는 낙관적인 짙은 푸른 하늘에 떠 있는 고리 달린 행성, 매끄러운 구아슈와 에어브러시 그라데이션. 텍스트, 로고, 얼굴은 넣지 마세요.`
 
 ## 카피의 어조
 경쾌하고 자신감 있는 3인칭 문장을 쓰세요. 명료한 기술 명사를 쓰고 기지로 문제를 풀며 경이는 평이하게 말하세요. 냉소와 전문용어 뒤섞기는 피하세요. 예: 세 번째 궤도에 이르자 기술자들은 연료 걱정을 멈추고 분화구에 이름을 붙이기 시작했다.

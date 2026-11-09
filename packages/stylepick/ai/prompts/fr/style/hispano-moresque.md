@@ -7,6 +7,7 @@ swatch: ["#F1E9D6", "#B07A2A", "#8A5520", "#24438A"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"aee65acc"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une frise de vigne or cuivré sur fond crème.
 La polychromie vive, un brun plat sans reflet, les bandeaux d’écriture, les scènes religieuses.
 
 ## Modèle de prompt d’image
-`Hispano-Moresque lustreware showing {subject}: creamy tin-glazed earthenware painted in metallic golden-copper lustre with cobalt blue accents, vine leaves, fine tendrils, dotted fields and concentric bands, soft metallic sheen catching the light. No text, no logos, no faces, no religious figures, no religious symbols.`
+`Faïence à reflets métalliques hispano-mauresque montrant {subject} : faïence stannifère crème peinte au lustre métallique cuivre doré avec des rehauts bleu cobalt, feuilles de vigne, vrilles fines, champs pointillés et bandes concentriques, doux éclat métallique accrochant la lumière. Aucun texte, aucun logo, aucun visage, aucune figure religieuse, aucun symbole religieux.`

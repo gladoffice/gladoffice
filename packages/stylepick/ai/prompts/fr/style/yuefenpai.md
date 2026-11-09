@@ -7,6 +7,7 @@ swatch: ["#F3E6CF", "#E6A6A1", "#7FA99B", "#C9A35B", "#6B4A3A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"3317cf77"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que le cadre doré à gradins autour d’une image pastel au model
 Contours durs, ombres portées tranchées, couleurs saturées, lettres dans l’image, personnages déguisés en costume d’époque.
 
 ## Modèle de prompt d’image
-`1930s Shanghai calendar-poster painting of {subject}: rubbed charcoal-powder modelling under thin watercolour washes, smooth porcelain-like gradations, pastel pink, jade and cream, gold Art Deco frame with corner fans, plain margin below. No text, no logos, no calendar grid, no people in period costume.`
+`Peinture d’affiche-calendrier de Shanghai des années 1930 de {subject} : modelé au charbon en poudre frotté sous de fins lavis d’aquarelle, gradations lisses comme de la porcelaine, rose pastel, jade et crème, cadre Art déco doré aux éventails d’angle, marge unie en bas. Pas de texte, pas de logo, pas de grille de calendrier, pas de personne en costume d’époque.`

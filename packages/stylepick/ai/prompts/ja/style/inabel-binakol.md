@@ -7,6 +7,7 @@ swatch: ["#F3F0E8", "#1E3566", "#B3262E", "#2A2A2A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"5f0fa39a"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 儀礼や加護に関わる場面、滑らかな曲線、3色以上の配色、グラデーションの陰影、ぼけた縁や印刷のような縁。
 
 ## 画像生成プロンプトのテンプレート
-`Ilocano inabel binakol handwoven cotton showing {subject}: optical whirlwind pattern of concentric squares and zigzag spirals that seem to rotate, indigo on white cotton, visible weave grid, shown as contemporary household cloth, flat even light. No text, no logos, no faces, no ceremonial or protective settings.`
+`{subject}を表した、イロコ人のイナベル・ビナコルの手織り綿布：回転して見える同心の四角形とジグザグの渦巻きによる錯視的な渦巻き模様、白い綿布に藍、織り目の格子が見え、現代の家庭用の布として見せる、平らで均一な光。文字なし、ロゴなし、顔なし、儀礼や守護の場面なし。`

@@ -7,6 +7,7 @@ swatch: ["#F2EADB", "#E23A2B", "#F2C12E", "#2456A6", "#1B1B1B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1992d4d5"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 丁寧すぎる素描、整った輪郭、くすんだ色、写実的な身体構造、デジタル的な清潔さ。
 
 ## 画像生成プロンプトのテンプレート
-`CoBrA-style painting of {subject}: childlike spontaneous creatures, beasts and birds with big eyes and wobbly limbs, thick bright oil paint straight from the tube, raw broken black outlines, red, yellow, blue and white smeared together, crowded joyful chaos. No text, no logos, no realistic faces.`
+`{subject}のコブラ派風の絵画：子どもっぽく自由奔放な生き物、大きな目とふらつく手足の獣や鳥、チューブから直接出した厚く鮮やかな油絵具、荒く途切れた黒い輪郭線、赤、黄、青、白をなすりつけて混ぜ、ぎっしり詰まった陽気な混沌。文字、ロゴ、写実的な顔は入れない。`

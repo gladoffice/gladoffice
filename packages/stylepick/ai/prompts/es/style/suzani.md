@@ -7,6 +7,7 @@ swatch: ["#F1E6CF", "#C0272D", "#E07A8B", "#3E7D4F", "#1F2C5C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d62ba81d"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un medallón rojo en forma de disco solar.
 Círculos vectoriales perfectos, rellenos impresos planos sin textura de puntadas, pasteles desvaídos, motivos apretados sin que se vea el fondo.
 
 ## Plantilla de prompt de imagen
-`Central Asian suzani embroidery style showing {subject}: large sun-like disc medallions and open flowers linked by leafy vines, dense silk chain and couching stitches on undyed cotton, red, pink, green and dark blue, hand-drawn irregular circles. No text, no logos, no faces.`
+`Estilo de bordado suzani de Asia Central que muestra {subject}: grandes medallones en forma de disco solar y flores abiertas unidos por vides frondosas, densas puntadas de cadeneta y de bordado tendido en seda sobre algodón sin teñir, rojo, rosa, verde y azul oscuro, círculos irregulares dibujados a mano. Sin texto, sin logotipos, sin rostros.`

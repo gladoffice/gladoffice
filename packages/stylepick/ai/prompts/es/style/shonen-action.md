@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#111111", "#E8242B", "#FFC21A", "#1E6FE0"]
 winsBack: [saturation-cap]
 finish: [matte]
 tier: short
+source: {"prompt":"5a81e8a8"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una ráfaga de líneas radiales de impacto alrededor de un objeto.
 Composición estática y tranquila, líneas finas y delicadas, colores pastel, solo tramas grises, letras de efectos sonoros.
 
 ## Plantilla de prompt de imagen
-`Shonen action manga style of {subject} as a full-colour manga cover: thick black ink outlines on everything, a dramatic low camera with extreme foreshortening so the nearest object looms huge, dense radiating speed lines and impact lines bursting from the centre, a crackling energy aura and flying debris around the main subject, hard two-tone cel shading in saturated red, yellow and blue, as if the scene were the climax of a fight; not a calm landscape. No text, no sound-effect lettering, no logos, no people, no faces.`
+`Manga de acción shonen de {subject} como portada de manga a todo color: gruesos contornos de tinta negra en todo, una cámara baja dramática con un escorzo extremo para que el objeto más cercano se alce enorme, densas líneas de velocidad y de impacto radiales que estallan desde el centro, un aura de energía crepitante y escombros volando alrededor del motivo principal, sombreado de celuloide duro a dos tonos en rojo, amarillo y azul saturados, como si la escena fuera el clímax de una pelea; no un paisaje tranquilo. Sin texto, sin letras de efectos de sonido, sin logotipos, sin personas, sin rostros.`

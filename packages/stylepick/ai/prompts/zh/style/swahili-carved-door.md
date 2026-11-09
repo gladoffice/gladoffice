@@ -7,6 +7,7 @@ swatch: ["#3B2416", "#6B4226", "#B8893A", "#EDE6D6", "#8C8478"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"b25de491"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 亮光清漆、木头上涂彩、浅刻没有阴影、带人物的雕刻场景、阿拉伯文字或铭文。
 
 ## 生图提示词模板
-`Swahili carved door showing {subject}: heavy dark hardwood door with deeply carved lintel and frame bands of lotus, fish-scale, chain and date-palm motifs, brass bosses, set in a whitewashed coral-stone wall, raking sunlight. No text, no logos, no people, no religious figures.`
+`斯瓦希里雕花木门，呈现{subject}：厚重的深色硬木门，门楣和门框条带上深雕莲花、鱼鳞、锁链和海枣树纹样，黄铜门钉，嵌在刷白的珊瑚石墙上，掠射的阳光。不要文字，不要标志，不要人物，不要宗教人物。`

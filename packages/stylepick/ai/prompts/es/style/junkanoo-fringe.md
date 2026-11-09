@@ -7,6 +7,7 @@ swatch: ["#E0218A", "#14B3C2", "#F2B705", "#F26B1D", "#1D3F9E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7e857f40"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo filas de textura de papel con flecos en dos colores saturados.
 Plumas reales y lentejuelas, color plano liso, multitudes de desfile y personas disfrazadas, paletas apagadas.
 
 ## Plantilla de prompt de imagen
-`Bahamian Junkanoo crepe-paper craft showing {subject}: cardboard and wire frames covered in thousands of tiny hand-cut fringed crepe-paper strips layered like feathers, bold geometric medallions, sunbursts and scrolls, magenta, turquoise, gold and orange, close-up texture with glinting foil accents. No text, no logos, no people, no faces.`
+`Artesanía bahameña de papel crepé de Junkanoo que muestra {subject}: armazones de cartón y alambre cubiertos de miles de diminutas tiras flecadas de papel crepé cortadas a mano y superpuestas como plumas, audaces medallones geométricos, rayos de sol y volutas, magenta, turquesa, dorado y naranja, textura en primer plano con destellos de láminas metálicas. Sin texto, sin logotipos, sin personas, sin rostros.`

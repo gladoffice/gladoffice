@@ -7,6 +7,7 @@ swatch: ["#F7F6F2", "#1E3F8A", "#3AA6B0", "#C8372D", "#4F8A55"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"014b6bb3"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 发浑的红、只有蓝白两色、没有釉光的平面色、书法或清真寺图像。
 
 ## 生图提示词模板
-`Iznik tile painting with {subject} worked into the design: tulips, carnations, hyacinths and long serrated saz leaves in cobalt, turquoise, sage green and raised tomato red on bright white glaze, fine dark outlines, vertical mirror symmetry, glazed sheen. No text, no calligraphy, no logos, no figures.`
+`伊兹尼克瓷砖彩绘，把{subject}融入设计中：郁金香、康乃馨、风信子和长长的锯齿状萨兹叶，以钴蓝、绿松石色、鼠尾草绿和凸起的番茄红画在亮白釉面上，深色细轮廓线，竖向镜像对称，釉面光泽。不要文字、书法、标志、人物形象。`

@@ -7,6 +7,7 @@ swatch: ["#F1EEE6", "#B9C9D8", "#5C7A99", "#A8ADB3", "#2C3440"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"f959b6ee"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez qu’un mince croissant d’argent sur un fond bleu pâle.
 Le drame à l’encre lourde, le rouge et or des fêtes, l’imagerie révolutionnaire, l’encombrement.
 
 ## Modèle de prompt d’image
-`Crescent Moon school mood showing {subject}: a thin crescent moon over a quiet willowed river and an arched stone bridge, evening calm, drawn as a slim 1920s book-cover illustration with fine Art Deco lines, pale blue, silver and cream, a wide plain margin. No text, no logos, no faces.`
+`Ambiance de l’école du Croissant montrant {subject} : un mince croissant de lune au-dessus d’une rivière paisible bordée de saules et d’un pont de pierre en arc, calme du soir, dessiné comme une fine illustration de couverture de livre des années 1920 aux traits Art déco délicats, bleu pâle, argent et crème, une large marge unie. Pas de texte, pas de logo, pas de visage.`
 
 ## Ton des textes
 Strophes régulières aux vers d’égale longueur, rimées et musicales ; une première personne tendre et romantique qui parle à l’aimée ou à un lieu, avec une légère touche occidentale. Évitez les slogans et la rudesse. Exemple : La barque avance lentement et je me tais ; la rivière parle pour moi.

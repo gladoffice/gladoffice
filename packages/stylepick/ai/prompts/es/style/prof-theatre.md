@@ -7,6 +7,7 @@ swatch: ["#121014", "#7C1C2B", "#EDE4D3", "#D8B45C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7b84a1a1"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo el foco duro único sobre un campo casi negro.
 Máscaras de comedia y tragedia, cortinas rojas enmarcando todo, adornos dorados, filas de retratos sonrientes del reparto.
 
 ## Plantilla de prompt de imagen
-`Theatre poster style showing {subject}: one hard pool of stage light on a dark bare stage, deep shadows, black-box and red-velvet textures, one strong theatrical gesture. No text, no logos, no theatre masks, no faces.`
+`Estilo de cartel de teatro que muestra {subject}: un único círculo de luz dura de escenario sobre un escenario oscuro y vacío, sombras profundas, texturas de caja negra y de terciopelo rojo, un gesto teatral contundente. Sin texto, sin logotipos, sin máscaras de teatro, sin rostros.`
 
 ## Más allá de lo convencional
 Mantén un sistema gráfico por temporada y cambia solo la imagen; fotografía ensayos y escenarios vacíos bajo luces de trabajo; imprime la temporada como un calendario plegado que la gente conserve.

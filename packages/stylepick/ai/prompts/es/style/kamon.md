@@ -7,6 +7,7 @@ swatch: ["#F5F1E8", "#1A1A1A", "#8E2A2A", "#C8B99A"]
 winsBack: [svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"c4bc7382"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un pequeño blasón trazado con compás en un único color.
 Degradados y 3D, contornos de grosores mezclados, demasiados detalles diminutos, copias de blasones de familias o empresas reales, rayos de sol naciente.
 
 ## Plantilla de prompt de imagen
-`Japanese kamon crest style showing {subject}: a flat single-colour emblem inside a thin circle, built from compass arcs and straight lines, strict mirror or rotational symmetry, consistent line weight, black or deep red on plain off-white ground, generous empty space. No text, no logos, no real family crests, no sun rays, no faces.`
+`Estilo de blasón kamon japonés que muestra {subject}: un emblema plano de un solo color dentro de un círculo fino, construido con arcos de compás y líneas rectas, estricta simetría especular o rotacional, grosor de línea constante, negro o rojo oscuro sobre fondo liso blanco roto, mucho espacio vacío. Sin texto, sin logotipos, sin blasones familiares reales, sin rayos de sol, sin rostros.`

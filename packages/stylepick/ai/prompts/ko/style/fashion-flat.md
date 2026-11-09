@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#111111", "#9A9A9A", "#D9D4CC"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0a733c97"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 인물이나 패션 포즈, 명암과 그라데이션, 스케치 같은 선, 사진 같은 원단 질감, 라벨이나 치수는 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Fashion technical flat drawing of {subject}: garment drawn flat with its actual cut preserved, front and back side by side, clean black outlines, fine dashed topstitching, seams and darts marked, flat white fill, no body, plain white background. No text, no logos, no people, no measurements.`
+`{subject}의 패션 테크니컬 플랫 도식화: 실제 재단을 그대로 살려 평면으로 그린 의복, 앞면과 뒷면을 나란히, 깔끔한 검은 윤곽선, 가는 점선 상침, 솔기와 다트 표시, 평면적인 흰색 채움, 몸 없음, 단순한 흰 배경. 텍스트 없음, 로고 없음, 사람 없음, 치수 표기 없음.`

@@ -7,6 +7,7 @@ swatch: ["#C8202F", "#F07A1F", "#141414", "#F2D21B", "#2E7DC0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"335e1fd4"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una forma contundente repetida en canales recortados paralelos en rojo
 Diseños sagrados o protectores y motivos de uso restringido, imitaciones impresas sin puntadas, degradados, fondo vacío, uso como disfraz, patrones tribales genéricos.
 
 ## Plantilla de prompt de imagen
-`Guna mola reverse appliqué showing {subject}: layers of red, orange, black and bright cotton cut away and hemmed by hand, the subject surrounded by maze-like parallel channels that echo its outline, tiny slits and triangles as filler, small visible stitches. No text, no logos, no people, no faces, no sacred or protective designs, no restricted motifs.`
+`Mola guna de aplicación inversa que muestra {subject}: capas de algodón rojo, naranja, negro y de colores vivos recortadas y rematadas a mano, con el sujeto rodeado de canales paralelos en forma de laberinto que repiten su contorno, diminutas hendiduras y triángulos como relleno, pequeñas puntadas visibles. Sin texto, sin logotipos, sin personas, sin rostros, sin diseños sagrados o protectores, sin motivos restringidos.`

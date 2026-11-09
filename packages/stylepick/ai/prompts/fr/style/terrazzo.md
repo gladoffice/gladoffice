@@ -7,6 +7,7 @@ swatch: ["#EEE9E1", "#D9826B", "#2F5D62", "#E8C27A", "#8E8A84"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"db10f0e7"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un fond clair parsemé d’éclats de trois tailles.
 Des confettis ronds au lieu d’éclats brisés, des éclats qui se chevauchent, des reflets brillants en 3D, un modelé à l’intérieur des zones.
 
 ## Modèle de prompt d’image
-`Terrazzo surface showing {subject}: polished pale cement ground with scattered angular chips of marble, glass and stone in three sizes, the subject's shape formed by zones of differently coloured ground and chips separated by thin brass divider strips, flat even light, top view. No text, no logos, no faces.`
+`Surface de terrazzo montrant {subject} : fond de ciment clair poli parsemé d’éclats anguleux de marbre, de verre et de pierre en trois tailles, la forme du sujet dessinée par des zones de fond et d’éclats de couleurs différentes séparées par de fines baguettes de laiton, lumière plate et égale, vue de dessus. Pas de texte, pas de logo, pas de visage.`

@@ -7,6 +7,7 @@ swatch: ["#0B0B12", "#FF2E88", "#00E0FF", "#F7E733", "#7CFC00"]
 winsBack: []
 finish: [fluorescent, gradient]
 tier: short
+source: {"prompt":"38eaed7a"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 実在の著名人やサッカー選手、既存のアニメキャラクター、ブランドロゴ、読めるスローガン、色あせた色やつや消し色、すっきりした単色のラッピング。
 
 ## 画像生成プロンプトのテンプレート
-`Kenyan matatu bus art showing {subject}: glossy minibus body with a continuous airbrushed mural of dramatic sky and city skyline, bold fluorescent pink, cyan and yellow graphic stripes, chrome rims, coloured interior lights. No readable text, no logos, no faces, no cartoon characters.`
+`{subject}を表したケニアのマタトゥアート：光沢のあるミニバスの車体に、劇的な空と都市のスカイラインをつなげてエアブラシで描いた壁画、鮮やかな蛍光ピンク、シアン、黄色の大胆なグラフィックストライプ、クロームのリム、色付きの室内灯。読める文字、ロゴ、顔、漫画のキャラクターは入れないでください。`

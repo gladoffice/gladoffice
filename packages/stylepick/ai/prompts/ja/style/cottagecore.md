@@ -7,6 +7,7 @@ swatch: ["#F7F1E5", "#4A3F35", "#C98B7A", "#9DB38A", "#E8CFA0"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"6d0fbea5"}
 ---
 
 ## 表現方法
@@ -22,7 +23,7 @@ tier: full
 光沢のある現代的な仕上げ、高彩度の色、プラスチック、ブランドの包装、演出された完璧さ。
 
 ## 画像生成プロンプトのテンプレート
-`Cottagecore scene of {subject}: wildflowers, linen and worn wood, a sunlit country kitchen or cottage garden, handmade bread and earthenware, soft warm golden light, faded colours. No text, no logos, no people, no faces.`
+`{subject}のコテージコアの場面：野の花、リネン、使い込んだ木、日が差す田舎のキッチンまたはコテージガーデン、手作りのパンと素焼きの器、柔らかく暖かな金色の光、褪せた色。文字、ロゴ、人物、顔は入れない。`
 
 ## コードに関する注意
 画像は、この雰囲気の生成された絵画や写真にできます。暖かなクリーム色の地（選んだスタイルで使用可能）、濃い茶色の文字、ダスティローズとセージのアクセント、穏やかなセリフ体か手書きの見出し書体を使ってください。

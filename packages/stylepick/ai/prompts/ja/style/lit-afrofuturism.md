@@ -7,6 +7,7 @@ swatch: ["#14122B", "#E0A526", "#C2452D", "#2A9D8F", "#6A4C93"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"2a8c5745"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 サファリや部族に関するステレオタイプ、装飾としての仮面や儀礼用の品、ありきたりなクロム調SF、貧困のイメージ。
 
 ## 画像生成プロンプトのテンプレート
-`Afrofuturist mood for {subject}: luminous future city whose towers and facades are patterned like strip-woven cloth and mud-cloth marks scaled up into architecture, beadwork color blocks as windows, deep violet-black cosmic sky with planets, gold, terracotta, teal and violet with warm metallic highlights. No text, no logos, no masks, no ritual objects, no faces.`
+`{subject}を題材にしたアフロフューチャリズムの雰囲気：塔やファサードが、細幅織りの布とマッドクロスの文様を建築の規模に拡大した模様で覆われた光り輝く未来都市、窓はビーズ細工の色ブロック、惑星が浮かぶ深い紫黒の宇宙の空、金色、テラコッタ、ティール、バイオレットに温かな金属のハイライト。テキストなし、ロゴなし、仮面なし、儀式用具なし、顔なし。`
 
 ## 文章の語り口
 祖先の記憶と高度な技術を結ぶ、自信と創意のある文章にしてください。一人称か人物に近い三人称で、技術用語の隣にことわざや語りのリズムを置き、人々自身の未来を描いてください。被害者として描く枠組みは避けてください。例：祖母の織機は今も軌道ステーションで動いている。今年織り出している模様は、故郷へ帰るための地図だ。

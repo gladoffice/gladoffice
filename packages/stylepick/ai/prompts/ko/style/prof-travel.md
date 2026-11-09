@@ -7,6 +7,7 @@ swatch: ["#FFF9EF", "#0F4C5C", "#F4A259", "#5B8E7D", "#E3D5B8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"731be907"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 스티커로 덮인 여행 가방, 어지럽게 쌓은 여권 도장, 비행기와 지구본 아이콘, 햇빛 가리개 모자를 쓴 여성의 뒷모습, 채도가 과한 열대 해변.
 
 ## 이미지 프롬프트 템플릿
-`Travel visual style showing {subject}: sweeping destination view in clear sunny light, local architecture, landscape and street textures, warm sand, sea teal and sunset apricot palette, wide open composition, subtle map-line details. No text, no logos, no passport stamps, no airplane icons, no faces.`
+`여행 비주얼 스타일로 표현한 {subject}: 맑고 화창한 빛 속에 펼쳐진 시원한 여행지 전경, 현지 건축, 풍경, 거리의 질감, 따뜻한 모래색, 바다 틸, 노을 살구색 팔레트, 탁 트인 넓은 구도, 은은한 지도 선 디테일. 텍스트, 로고, 여권 도장, 비행기 아이콘, 얼굴을 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 지역 간판과 재료에서 여행지마다 고유한 팔레트와 서체를 가져오세요. 경로를 시간이 적힌 손그림 여행 일정으로 보여주세요. 명소만큼 시장, 버스 정류장, 빨랫줄 같은 일상의 순간도 촬영하세요.

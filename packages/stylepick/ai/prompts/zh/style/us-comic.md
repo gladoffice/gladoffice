@@ -7,6 +7,7 @@ swatch: ["#E8DFC8", "#D62828", "#1D4E89", "#F7C548", "#111111"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"413949e6"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 知名角色或服装、对话框和拟声字、柔和的绘画渐变、均匀细线。
 
 ## 生图提示词模板
-`American comic-book art showing {subject}: heavy tapered black inks, solid black shadows, dramatic foreshortening and diagonal action lines, flat red, blue and yellow with Ben-Day dot screens, panel gutters. No text, no speech balloons, no logos, no copyrighted characters.`
+`美式漫画风格，呈现{subject}：粗重而两端收尖的黑色墨线，大块纯黑阴影，夸张的透视缩短和斜向动作线，平涂的红、蓝、黄配本戴网点，分格间隙。不要文字、对话气泡、标志，不要受版权保护的角色。`

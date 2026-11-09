@@ -7,6 +7,7 @@ swatch: ["#F2EEE6", "#1F1F1F", "#D9442B", "#F2C230", "#2F5FA8"]
 winsBack: [basic-shape-clipart, svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"2c95f68a"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 딱딱한 격자, 엄격한 대칭, 많은 작은 도형, 그라데이션, 번쩍이는 3D 렌더.
 
 ## 이미지 프롬프트 템플릿
-`Neo-concrete artwork of {subject}: a few flat planes of pure colour that fold, hinge and lift like cut painted sheet metal, soft cast shadows, slightly hand-cut edges, off-white ground, generous empty space. No text, no logos, no faces.`
+`{subject}의 신구체주의 작품: 잘라 칠한 금속판처럼 접히고, 경첩처럼 꺾이고, 들리는 순수한 색의 평면 몇 장, 부드럽게 드리운 그림자, 약간 손으로 자른 가장자리, 오프화이트 바탕, 넉넉한 빈 공간. 텍스트, 로고, 얼굴을 넣지 마세요.`

@@ -7,6 +7,7 @@ swatch: ["#C62F2B", "#1F6B45", "#D6A83A", "#F2E8CF", "#1E2F5C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"65f61bf7"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 可读的文字或真实品牌；平滑渐变；现代极简排版；宗教图像。
 
 ## 生图提示词模板
-`Thai retro packaging showing {subject}: mid-century offset-printed label and tin, flat red, green, gold and cream inks, ornate scroll border, animal mascot in a medallion, slight misregistration, faded paper and worn tin edges, text areas left as blank panels. No text, no logos, no brand names, no religious imagery, no faces.`
+`泰国复古包装，呈现{subject}：20世纪中叶胶印的标签和铁罐，平涂的红、绿、金和奶油色油墨，华丽的卷草边框，圆形徽章中的动物吉祥物，轻微的套印偏差，褪色的纸张和磨损的罐边，文字区域留作空白版面。不要文字、标志、品牌名称、宗教图像和人脸。`

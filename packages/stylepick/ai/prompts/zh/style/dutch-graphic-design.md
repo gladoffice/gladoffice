@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#FF5A1F", "#1A1A1A", "#2D5BFF", "#F2E600"]
 winsBack: []
 finish: [matte, fluorescent]
 tier: short
+source: {"prompt":"e29b7dc4"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 装饰性渐变、图库照片、底下没有网格的乱、拿郁金香风车木鞋当符号。
 
 ## 生图提示词模板
-`Contemporary Dutch graphic design poster showing {subject}: strict modular grid deliberately broken, oversized cropped non-letter geometric blocks, flat orange, blue, black and fluorescent yellow fields on white, a witty visual pun, crisp print. No text, no logos, no faces.`
+`展示{subject}的荷兰当代平面设计海报：严格的模块化网格被刻意打破，超大尺寸、被裁切的非字母几何块，白底上平涂的橙、蓝、黑和荧光黄色块，一个机智的视觉双关，利落的印刷效果。不要文字、标志、人脸。`

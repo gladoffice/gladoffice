@@ -7,6 +7,7 @@ swatch: ["#F2EEE4", "#B22A2A", "#7A1F1F", "#D8CDB8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e7f2c417"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 갈고리 달린 십자가나 만자 같은 십자가, 크고 대담한 메달리온, 많은 색, 실 질감 없는 매끈한 인쇄 선은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Baltic folk weaving style showing {subject}: fine geometric linen weave in red on white, small diamonds, eight-point stars, zigzags and sun-like rosettes in narrow repeating bands, visible thread grid, natural linen texture. No text, no logos, no faces, no hooked crosses.`
+`발트 전통 직조 스타일로 표현한 {subject}: 흰 바탕에 붉은색으로 짠 고운 기하학적 리넨 직물, 좁고 반복되는 띠 안의 작은 마름모, 8각 별, 지그재그, 태양을 닮은 로제트, 드러나는 실 격자, 자연스러운 리넨 질감. 텍스트, 로고, 얼굴, 갈고리 십자는 넣지 마세요.`

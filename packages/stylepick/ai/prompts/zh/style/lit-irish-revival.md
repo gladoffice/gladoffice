@@ -7,6 +7,7 @@ swatch: ["#D9DCD3", "#6F8462", "#5A4A3A", "#3C4A55", "#C4B48E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"81e8247e"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 三叶草、小矮妖、酒吧招牌绿、到处都是凯尔特结。
 
 ## 生图提示词模板
-`Irish Literary Revival mood showing {subject}: dry-stone walls and a thatched cottage on a windswept Atlantic island, bog and low grey cloud, a currach drawn up on the shingle, muted transparent watercolour, moss green, peat brown and slate grey. No text, no logos, no shamrocks, no faces.`
+`展现{subject}的爱尔兰文艺复兴氛围：风吹日晒的大西洋岛屿上的干砌石墙和茅草屋顶农舍，沼泽与低垂的灰云，一条柯拉科尔小艇拖上卵石滩，低饱和的透明水彩，苔藓绿、泥炭棕和板岩灰。不要文字、徽标、三叶草、人脸。`
 
 ## 文案口吻
 扎根于乡间口语的抒情散文和诗，带爱尔兰英语的节奏，古老神话和日常劳作并置，让普通人说出诗意的话。避免舞台化的爱尔兰漫画腔。示范：风从海上进来，带着整个西边，老人说它不会为谁停下。

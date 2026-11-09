@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#1E1F22", "#9DA3A8", "#C8CDD1", "#E5512B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"33322d74"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 照片级渲染；犹豫发抖的线；颜色太多；杂乱的背景；假文字标注。
 
 ## 生图提示词模板
-`Industrial product design sketch of {subject}: confident ballpoint perspective drawing with visible construction lines and ellipse guides, cool grey marker shading, one orange accent, white highlights along the edges, two or three views on white paper. No text, no logos, no brand marks.`
+`{subject}的工业产品设计手绘：自信的圆珠笔透视图，可见的构造线和椭圆辅助线，冷灰色马克笔排线上色，一处橙色点缀，沿边缘的白色高光，白纸上画两三个视图。不要文字、标志和品牌标记。`

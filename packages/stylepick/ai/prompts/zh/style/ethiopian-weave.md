@@ -7,6 +7,7 @@ swatch: ["#FAF8F2", "#D9B23A", "#2E7D4F", "#B8323A", "#2C4F9E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9bcc39ac"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 十字架或教堂纹样、颜色铺满整块布、粗厚的质感、没有织纹的印刷边。
 
 ## 生图提示词模板
-`Ethiopian handwoven cotton style showing {subject}: fine white gauzy cotton cloth with a narrow tibeb border of supplementary-weft geometric patterns in gold, green, red and blue, soft drape, visible weave, natural daylight. No text, no logos, no faces, no crosses.`
+`展示{subject}的埃塞俄比亚手织棉布风格：细白的薄纱般棉布，窄窄的织边（tibeb）以补充纬线织出金、绿、红、蓝的几何图案，柔软的垂坠，可见的织纹，自然日光。不要文字、标志、人脸、十字架。`

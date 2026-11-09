@@ -7,6 +7,7 @@ swatch: ["#C9B48A", "#7A4A2B", "#3E4A2E", "#B0632F", "#E9DFC9"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"cef9772a"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 鮮やかな合成色、完全に均一な印刷の縞、サファリや観光の定番表現、光沢の強いサテンのつや。
 
 ## 画像生成プロンプトのテンプレート
-`Malagasy lamba textile style showing {subject}: handwoven wild silk and raffia cloth in warp stripes of varied widths, earthy natural dyes of tan, rust, dark brown, olive and cream, slubby uneven threads, dull sheen, folded drape in daylight. No text, no logos, no faces.`
+`{subject}を表したマダガスカルのランバの織物：さまざまな幅の縦縞に織った手織りの野生絹とラフィアの布、黄褐色、さび色、焦げ茶、オリーブ、クリーム色の土っぽい天然染料、節のある不揃いな糸、鈍い光沢、昼光の中で折りたたまれたドレープ。文字、ロゴ、顔は入れないでください。`

@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#111111", "#BDBDBD", "#E53935", "#F5F5F5"]
 winsBack: [basic-shape-clipart]
 finish: [matte]
 tier: short
+source: {"prompt":"febc15de"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una cara de reacción tosca y descomunal, en líneas negras gruesas.
 Caras o personajes de meme conocidos, gestos groseros u ofensivos, líneas vectoriales pulidas, rellenos de color por todas partes, fondos detallados.
 
 ## Plantilla de prompt de imagen
-`Rage comic style of {subject}: drawn crudely with a computer mouse in thick shaky black outlines on white, flat grey shading patches, three or four crooked hand-drawn panels, the objects given crude exaggerated reaction faces with wild eyes and big teeth, one oversized reaction face in the last panel, deliberately ugly and funny. Newly invented faces only, not any known meme character. No logos, no people.`
+`Cómic de rage faces de {subject}: dibujado de forma tosca con el ratón del ordenador, con gruesos contornos negros temblorosos sobre blanco, manchas planas de sombreado gris, tres o cuatro viñetas torcidas dibujadas a mano, los objetos con caras de reacción toscas y exageradas, de ojos desorbitados y dientes grandes, una cara de reacción de tamaño desmesurado en la última viñeta, deliberadamente feo y gracioso. Solo caras de nueva invención, ningún personaje de meme conocido. Sin logotipos, sin personas.`

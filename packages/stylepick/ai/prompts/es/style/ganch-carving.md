@@ -7,6 +7,7 @@ swatch: ["#F4F1EA", "#D8D2C4", "#8FB3C9", "#C9A54A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"097307f2"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una roseta blanca tallada con luz lateral sobre fondo azul pálido.
 Ornamento pintado en plano, relieve poco profundo, color vivo en las superficies elevadas, escenas figurativas, iluminación frontal que aplaste las sombras.
 
 ## Plantilla de prompt de imagen
-`Ganch plaster carving showing {subject}: smooth white gypsum-and-clay plaster panel carved deep with steep walls, symmetrical scrolling vines, palmettes and rosettes, crisp shadow lines in the recesses, pale blue grounds and touches of gold on the ridges, raking side light. No text, no logos, no people, no faces.`
+`Yeso tallado ganch que muestra {subject}: panel liso de yeso y arcilla blancos tallado en profundidad con paredes abruptas, enredaderas en volutas simétricas, palmetas y rosetas, nítidas líneas de sombra en los huecos, fondos azul pálido y toques de oro en las crestas, luz lateral rasante. Sin texto, sin logotipos, sin personas, sin rostros.`

@@ -7,6 +7,7 @@ swatch: ["#F2C9C0", "#BFE0D2", "#F3E6C4", "#D9A86C", "#5C8C9A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"aefedb7a"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 검정과 금색의 화려함, 고층 빌딩, 크롬, 밤의 네온, 마오리 조각 패널.
 
 ## 이미지 프롬프트 템플릿
-`Napier Art Deco streetscape rendering {subject}: low two-storey stucco shopfronts in pastel pink, mint and cream, raised zigzag and sunburst reliefs, stepped parapets, fern-frond bands, bright coastal light and clear blue sky. No Māori-pattern panels, no text, no logos, no people, no faces.`
+`{subject}의 모습을 그린 네이피어 아르데코 거리 풍경: 분홍, 민트, 크림 파스텔의 낮은 2층 스투코 상점가, 돋을새김한 지그재그와 햇살 무늬 부조, 계단식 난간벽, 고사리 잎 띠, 밝은 해안의 빛과 맑은 푸른 하늘. 마오리 문양 패널, 텍스트, 로고, 사람, 얼굴을 넣지 마세요.`

@@ -7,6 +7,7 @@ swatch: ["#F1ECE2", "#1A1A1A", "#B3261E", "#1F6F78", "#D9A441"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6cb030ae"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un gran trazo derivado de la caligrafía en negro con una única tinta
 Escritura legible o pseudoescritura que parezca formar palabras, clichés de alfombras y cúpulas, símbolos religiosos o políticos, degradados, demasiados colores.
 
 ## Plantilla de prompt de imagen
-`Iranian contemporary poster style showing {subject}: one or two large abstract shapes derived from calligraphic strokes and dots, no readable letters, two or three flat inks of black with red, teal or ochre on off-white paper, slight screen-print texture, strong negative space, off-centre tension. No text, no readable script, no logos, no religious symbols, no faces.`
+`Estilo de cartel iraní contemporáneo que muestra {subject}: una o dos grandes formas abstractas derivadas de trazos y puntos caligráficos, sin letras legibles, dos o tres tintas planas de negro con rojo, verde azulado u ocre sobre papel blanco roto, ligera textura de serigrafía, fuerte espacio negativo, tensión descentrada. Sin texto, sin escritura legible, sin logotipos, sin símbolos religiosos, sin rostros.`

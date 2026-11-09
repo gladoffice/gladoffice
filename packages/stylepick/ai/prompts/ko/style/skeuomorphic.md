@@ -7,6 +7,7 @@ swatch: ["#6B4A2E", "#C9A27A", "#E9E4DA", "#3A3A3A", "#9FB7C9"]
 winsBack: []
 finish: [gradient]
 tier: short
+source: {"prompt":"cb4b450b"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 모든 재질을 한꺼번에 쓰는 것, 서로 다른 광원 방향의 그림자, 모든 것의 플라스틱 광택, 가짜 UI 텍스트가 있는 기기 화면.
 
 ## 이미지 프롬프트 템플릿
-`Skeuomorphic illustration showing {subject}: realistic stitched leather, grained wood and brushed metal textures, top-left light, soft drop shadows, bevelled edges and thin glossy highlights, a few tactile objects on one surface. No text, no logos, no faces, no interface screens.`
+`{subject}의 모습을 담은 스큐어모피즘 일러스트: 사실적인 박음질 가죽, 결이 있는 나무, 브러시드 메탈 질감, 왼쪽 위에서 오는 빛, 부드러운 드롭 섀도, 경사진 가장자리와 가는 광택 하이라이트, 한 표면 위의 만져질 듯한 사물 몇 개. 텍스트, 로고, 얼굴, 인터페이스 화면은 넣지 마세요.`

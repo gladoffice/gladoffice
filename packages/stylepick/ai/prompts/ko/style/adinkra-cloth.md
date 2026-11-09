@@ -7,6 +7,7 @@ swatch: ["#EDE3CF", "#1E1A17", "#8A6A3E", "#B23A2B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7c2328ca"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 깔끔한 벡터 기호, 무작위로 흩어진 기호, 색 채움, 한 칸에 여러 기호, 의미를 설명하는 캡션, 종교 기호와 장례 장면.
 
 ## 이미지 프롬프트 템플릿
-`Adinkra stamped cloth showing {subject}: plain cotton ruled into squares by comb-drawn black bands, each square filled with one carved-calabash stamp repeated in thick black bark dye, uneven ink density, hand-printed irregularity. No text, no logos, no faces, no religious symbols, no funerary scenes.`
+`아딘크라 날염 천에 담은 {subject}: 빗으로 그은 검은 띠로 정사각형 칸을 나눈 무지 면직물, 각 칸을 조각한 박 스탬프 하나가 짙은 나무껍질 염료로 굵은 검정을 반복해 채우고, 고르지 않은 잉크 농도, 손으로 찍은 불규칙함. 텍스트, 로고, 얼굴, 종교적 상징, 장례 장면은 넣지 마세요.`

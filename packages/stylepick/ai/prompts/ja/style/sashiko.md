@@ -7,6 +7,7 @@ swatch: ["#1E2B4A", "#2F4373", "#F4F1E8", "#C9C2B0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"8762465d"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 色糸、サテンステッチによる塗りつぶし、機械のように完璧な線、印刷で模した縫い目。
 
 ## 画像生成プロンプトのテンプレート
-`Sashiko embroidery showing {subject}: white cotton running stitches on deep indigo cloth, geometric hemp-leaf, wave and interlocking-circle patterns, even rice-grain stitch length, soft cotton texture, close flat view. No text, no logos, no faces.`
+`{subject}を表した刺し子：深い藍色の布に白い木綿糸の並縫い、麻の葉、波、七宝つなぎの幾何学模様、米粒のように揃った針目の長さ、やわらかな木綿の質感、近くから真正面に見た平面的な構図。文字なし、ロゴなし、顔なし。`

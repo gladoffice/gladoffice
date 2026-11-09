@@ -7,6 +7,7 @@ swatch: ["#1F8A3C", "#F7D117", "#E8452C", "#E46FB0", "#1D3F8F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"331716ba"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 明信片式海滩、狂欢节服装和刻板人物、国旗、灰暗或粉彩色、整齐网格。
 
 ## 生图提示词模板
-`Tropicália-style collage of {subject}: overlapping cut-paper leaves, flowers and birds, scraps of printed pattern, flat painted plywood colour panels and a slice of modernist concrete architecture, wavy psychedelic outlines, saturated leaf green, sun yellow, hot pink, orange and deep blue. No text, no logos, no flags, no faces.`
+`热带主义风格的拼贴，呈现{subject}：重叠的剪纸树叶、花朵和鸟，零散的印花图案碎片，平涂的彩色胶合板色块，以及一截现代主义混凝土建筑，波浪形的迷幻轮廓，饱和的叶绿、日光黄、艳粉、橙和深蓝。不要文字、标志、旗帜和人脸。`

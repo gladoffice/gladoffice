@@ -7,6 +7,7 @@ swatch: ["#F1EFE9", "#4A4E52", "#7E8C7A", "#A9B8A3", "#8A5E3B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"540c7f91"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 匾额和楹联文字、满处红灯笼、游客人群、高饱和色。
 
 ## 生图提示词模板
-`Jiangnan classical garden showing {subject}: white plaster walls and grey tiled roofs, a moon gate or patterned lattice window framing the view, eroded limestone rockery, still pond with lotus leaves, covered walkway, misty soft grey-green light. No text, no logos, no faces, no inscribed plaques.`
+`江南古典园林，呈现{subject}：白粉墙与灰瓦屋顶，月洞门或花窗框住景致，风化的湖石假山，浮着荷叶的静池，廊，朦胧柔和的灰绿色光线。不要文字、标志、人脸、题字匾额。`

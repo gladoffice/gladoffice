@@ -7,6 +7,7 @@ swatch: ["#3A3A36", "#8A8578", "#B07A3C", "#D8C9A3", "#5B2E22"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"8eaf9e75"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 スチームパンクの真鍮の歯車、清潔なクローム、鮮やかな高彩度の色、軍国主義の徽章やプロパガンダ。
 
 ## 画像生成プロンプトのテンプレート
-`Dieselpunk illustration of {subject}: heavy 1930s-40s riveted steel machinery, blunt streamlined forms, smoke and oil haze, low dramatic angle, sepia, gunmetal and oxidised red, grainy print finish. No text, no logos, no insignia, no faces.`
+`{subject}を描いたディーゼルパンクのイラスト：1930〜40年代の重厚なリベット留めの鋼鉄機械、ずんぐりした流線形、煙と油のかすみ、低く劇的なアングル、セピア、ガンメタル、酸化鉄のような赤、粒子の粗い印刷仕上げ。文字なし、ロゴなし、記章なし、顔なし。`

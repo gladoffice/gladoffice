@@ -7,6 +7,7 @@ swatch: ["#ECE7DA", "#A9B8B5", "#5E7F86", "#C4A574", "#3A4246"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b11f5f93"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 灾难片奇观、燃烧的地球、说教符号、反乌托邦的镀铬感。
 
 ## 生图提示词模板
-`Climate fiction mood showing {subject}: a flooded city street at noon, boats moored to lamp posts, salt-stained walls with old waterlines, rooftop gardens and shade sails, heat haze on the horizon, sober documentary realism, bleached sand, sea-glass green and grey. No text, no logos, no faces.`
+`展现{subject}的气候小说氛围：正午被水淹没的城市街道，小船系在路灯杆上，带盐渍的墙面留着旧水位线，屋顶花园和遮阳帆，地平线上热浪蒸腾，冷静的纪实写实风格，漂白的沙色、海玻璃绿和灰色。不要文字、徽标、人脸。`
 
 ## 文案口吻
 冷静的近未来写实；日常作息绕着高温和洪水调整，小事实一点点累积，几个普通人的视角。避免说教和末日腔。示范：每周二，去诊所的船从原来的公交站出发。

@@ -7,6 +7,7 @@ swatch: ["#8E1B2B", "#1E3A8A", "#E8EEF2", "#B9C6D0", "#2A2F36"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"2a884b9a"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 滑らかな吹きガラス、プラスチックの光沢、虹色のぎらつき、雑然とした背景、すりガラス風のUIパネルは避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Bohemian cut glass showing {subject}: heavy crystal with a ruby-red flashed layer cut through to clear in deep facets, star cuts and fine engraved leafy scrolls, sharp sparkles and coloured light refracting onto a dark table, single studio spotlight. No text, no logos, no faces.`
+`{subject}を表したボヘミアのカットガラス：ルビー赤の被せ層を深いファセットで透明まで削り、星形カットと細い彫刻の葉の渦巻きをあしらった重厚なクリスタル、鋭いきらめきと暗いテーブルに屈折する色のついた光、スタジオのスポットライト1灯。文字、ロゴ、顔は入れない。`

@@ -7,6 +7,7 @@ swatch: ["#0C0F12", "#3E4A52", "#9FB0BA", "#E8EEF2"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"da49f789"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 충격을 위한 골격이나 신체 부위, 네온처럼 빛나는 가장자리, 유색 착색, 내부를 가리는 불투명한 표면.
 
 ## 이미지 프롬프트 템플릿
-`X-ray radiograph of {subject}: translucent layered whites and greys on black, inner structure visible through the outer surface, dense parts brightest, overlaps adding up, faint cool blue cast as on a lightbox, single centred subject with wide black space. No text, no logos, no faces, no skeletons.`
+`{subject}의 엑스레이 방사선 사진: 검정 위에 반투명하게 겹친 흰색과 회색 층, 바깥 표면 너머로 비쳐 보이는 내부 구조, 가장 밝은 밀도 높은 부분, 겹침이 누적되는 효과, 라이트박스에서 보는 듯한 은은한 차가운 푸른 기운, 넓은 검은 여백 속 중앙의 단일 피사체. 글자, 로고, 얼굴, 해골은 넣지 마세요.`

@@ -7,6 +7,7 @@ swatch: ["#2B2D31", "#1F2C44", "#EDE7DA", "#A07A52"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d8324a73"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez qu’un trait de craie tiré sur une étoffe sombre.
 Homme qui ajuste ses boutons de manchette, icônes de ciseaux et d’aiguille, blasons dorés, fonds à fines rayures passe-partout.
 
 ## Modèle de prompt d’image
-`Bespoke tailoring visual style showing {subject}: tailor's chalk lines on wool cloth, brown paper patterns on hooks, cloth swatch books, tape measure and pins, charcoal, navy and chalk white under a warm work lamp. No text, no logos, no faces.`
+`Style visuel tailleur sur mesure montrant {subject} : traits de craie de tailleur sur un drap de laine, patrons en papier brun accrochés à des crochets, livres d’échantillons de tissu, mètre ruban et épingles, anthracite, bleu marine et blanc craie sous une chaude lampe de travail. Pas de texte, pas de logo, pas de visage.`
 
 ## Au-delà des codes
 Présentez le patron de chaque vêtement à côté de la pièce finie ; photographiez les essayages par étapes, du bâti à la finition ; prenez la fiche de commande du client, mesures et numéro d’étoffe, comme modèle de mise en page.

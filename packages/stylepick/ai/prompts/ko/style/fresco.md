@@ -7,6 +7,7 @@ swatch: ["#E9DFCC", "#C77B5A", "#8FA6A0", "#D9B56E", "#6E5A4A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"03800b00"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 광택 표면, 고채도나 네온색, 사진 같은 디테일, 종교 인물, 과도하게 꾸민 낡은 질감은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Fresco painting of {subject} on lime plaster: chalky matte earth colors, softly faded edges, hairline cracks and small patches of lost paint, visible plaster grain, broad mural-scale shapes. No text, no logos, no religious figures, no faces.`
+`석회 회반죽 위에 그린 {subject}의 프레스코화: 분필처럼 무광인 흙색, 부드럽게 바랜 가장자리, 머리카락처럼 가는 잔금과 안료가 떨어져 나간 작은 부분, 회반죽 결이 보임, 벽화 규모의 넓은 형태. 텍스트 없음, 로고 없음, 종교적 인물 없음, 얼굴 없음.`

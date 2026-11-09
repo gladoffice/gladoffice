@@ -7,6 +7,7 @@ swatch: ["#14161A", "#3B3F3A", "#6F726A", "#A39E8C", "#5A2A22"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"8d3fa8d1"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una fuente de luz tenue e irregular que proyecte sombras largas sobre 
 Sangre explícita, monstruos totalmente a la vista, rostros de susto repentino, gráficos rojos y negros de cine slasher, filtros de niebla baratos.
 
 ## Plantilla de prompt de imagen
-`Atmospheric horror image of {subject}: one dim flickering light source, long shadows over empty dark space, desaturated grey-green palette, one detail slightly wrong at the edge of the light, threat left out of frame. No text, no logos, no gore, no monsters, no faces.`
+`Imagen de terror atmosférico de {subject}: una sola fuente de luz tenue y parpadeante, largas sombras sobre un espacio oscuro y vacío, paleta desaturada gris verdosa, un detalle ligeramente fuera de lugar al borde de la luz, la amenaza fuera de cuadro. Sin texto, sin logotipos, sin gore, sin monstruos, sin rostros.`

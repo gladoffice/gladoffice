@@ -7,6 +7,7 @@ swatch: ["#3A342E", "#6B5E4E", "#A08A6A", "#C9B99A", "#7A3B2E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0cb95443"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 清潔な現代の街路、高彩度色、緻密な細部、感傷的な貧困の場面、顔のクローズアップは避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Ashcan-school painting of {subject}: gritty city streets, tenement fronts, fire escapes, washing lines, wet cobbles and an elevated railway, dark loose oil brushwork with thick dragged strokes, umber, soot grey and dirty ochre with a few warm lamp-lit highlights, overcast or night light. No text, no logos, no faces.`
+`{subject}を描いたアシュカン派の絵画：殺伐とした街路、安アパートの正面、非常階段、物干し綱、濡れた石畳、高架鉄道、太く引きずるような筆致の暗くおおらかな油彩、アンバー、煤けた灰色、くすんだ黄土色にランプに照らされた暖かなハイライトを少し、曇天か夜の光。文字、ロゴ、顔は入れない。`

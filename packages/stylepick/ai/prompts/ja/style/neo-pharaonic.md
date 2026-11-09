@@ -7,6 +7,7 @@ swatch: ["#D9C29A", "#1F4E8C", "#3FA7A0", "#C9A24A", "#1E1E1E"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"a138b077"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 神々、目、その他の聖なる象徴、ヒエログリフの文字、観光向けの寄せ集め、一面の金色。
 
 ## 画像生成プロンプトのテンプレート
-`{subject} in Neo-Pharaonic revival style: early twentieth-century Egyptian revival architecture and geometric graphic borders, stylised lotus and papyrus columns, flared cavetto cornices, stepped geometric friezes, sandstone with lapis blue, turquoise and gold accents, clean symmetrical composition. No text, no hieroglyphs, no logos, no faces, no deities, no sacred symbols or protective eye motifs.`
+`ネオファラオ様式で表した{subject}：20世紀初頭のエジプト復興建築と幾何学的なグラフィックの縁取り、様式化されたロータスとパピルスの柱、外に広がる凹曲面のコーニス、階段状の幾何学的なフリーズ、ラピスラズリの青、ターコイズ、金をアクセントにした砂岩、すっきりした左右対称の構図。文字、ヒエログリフ、ロゴ、顔、神々、神聖なシンボルや魔除けの目の文様は入れないでください。`

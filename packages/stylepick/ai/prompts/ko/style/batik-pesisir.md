@@ -7,6 +7,7 @@ swatch: ["#F4EBDD", "#C2364A", "#E59BB0", "#4F8A5B", "#7EA6CF"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"715235d3"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 궁정 바틱의 갈색 팔레트, 심한 균열 무늬, 인쇄한 벡터 꽃, 단색의 평평한 채움은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Pesisir coastal batik showing {subject}: fine hand-drawn wax-resist lines with dotted fills on a light cotton ground, bouquets, birds and butterflies, bright red, pink, green and soft blue dyes, a wide patterned border panel along one edge. No text, no logos, no faces.`
+`프시시르 해안 바틱에 담은 {subject}: 밝은 면직물 바탕에 점 채움이 들어간 가는 손그림 왁스 방염 선, 꽃다발, 새, 나비, 선명한 빨강, 분홍, 초록, 부드러운 파랑 염료, 한쪽 가장자리를 따라 이어지는 넓은 무늬 테두리 패널. 텍스트, 로고, 얼굴은 넣지 마세요.`

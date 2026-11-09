@@ -7,6 +7,7 @@ swatch: ["#F6F4EF", "#E6332A", "#1E5AA8", "#F5C518", "#1C1C1C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"66e9d346"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un estallido radial de vetas como marca focal.
 Mezclas turbias por demasiados colores, marcas de pincel, desenfoque radial digital perfectamente simétrico, blanco totalmente cubierto.
 
 ## Plantilla de prompt de imagen
-`Spin painting of {subject}: fluid paint dropped onto a fast-spinning surface, fine radial streaks flung outward ending in spatter at the rim, concentric rings where later drops landed, three to five saturated colours on white, clean centre. No text, no logos, no faces.`
+`Pintura centrífuga de {subject}: pintura fluida vertida sobre una superficie que gira a gran velocidad, finas estrías radiales lanzadas hacia fuera que terminan en salpicaduras en el borde, anillos concéntricos donde cayeron las gotas posteriores, de tres a cinco colores saturados sobre blanco, centro limpio. Sin texto, sin logotipos, sin rostros.`

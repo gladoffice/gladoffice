@@ -7,6 +7,7 @@ swatch: ["#1A1A1A", "#8C8C88", "#BDBAB3", "#4A4A48", "#D8D4CC"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ebc42a1c"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 彩色泡泡字涂鸦、字母和词、真实署名或团体标记、符文、立体效果、干净白墙、卡通角色。
 
 ## 生图提示词模板
-`São Paulo pixação showing {subject}: invented nonletter strokes, long verticals, angular hooks and short crossbars, as tall narrow black spray-paint and roller marks stacked in long rows up the full height of a grey concrete tower facade, drips, weathered walls and city haze, seen from street level. No text, no real tags, no crew names, no copied signatures, no runes, no political or hate symbols, no logos, no people, no faces.`
+`圣保罗皮夏桑，呈现{subject}：虚构的非文字笔画，长长的竖线、带角的钩和短横杠，化作又高又窄的黑色喷漆与滚涂痕迹，一排排自上而下堆满一座灰色混凝土塔楼立面的整个高度，有流淌的漆痕，风化的墙面和城市雾霾，从街道水平视角拍摄。不要文字、真实的涂鸦签名、团伙名称、照搬的签名、如尼文、政治或仇恨符号、标志、人物和人脸。`

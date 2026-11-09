@@ -7,6 +7,7 @@ swatch: ["#0E0B09", "#E8D3A8", "#8E1B1B", "#B8892E", "#3A2A1E"]
 winsBack: [pure-black]
 finish: [metallic]
 tier: full
+source: {"prompt":"3ba30587"}
 ---
 
 ## 표현 방법
@@ -22,7 +23,7 @@ tier: full
 고른 조명, 파스텔색, 평면 만화 형태, 종교 인물, 시대감을 깨는 현대 사물, 과도한 금색은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Baroque tenebrist oil painting of {subject}: a hard spotlight from one side, deep black background, rich crimson and gold, smooth glazed surfaces, theatrical drama. No text, no logos, no people, no faces, no signature.`
+`{subject}의 바로크 테네브리즘 유화: 한쪽에서 비추는 강한 스포트라이트, 깊은 검정 배경, 풍부한 진홍과 금색, 매끈하게 글레이즈한 표면, 연극적인 드라마. 텍스트, 로고, 사람, 얼굴, 서명은 넣지 마세요.`
 
 ## 코드 참고 사항
 이미지는 반드시 생성한 래스터 이미지로 만드세요. 따뜻한 거의 검은 바탕을 쓰고 여기서는 순수한 검정도 허용해요. 텍스트는 양피지색으로 하고 진홍색과 약간의 금속성 금색은 구분선과 제목에만 쓰세요. 획 대비가 큰 세리프가 어울려요. 나머지는 차분하고 어둡게 유지하세요.

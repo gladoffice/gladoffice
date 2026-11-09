@@ -7,6 +7,7 @@ swatch: ["#F4F7F9", "#0F3B5F", "#2E9CCA", "#5BAA4B", "#F2B705"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"68550d9a"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 안에 잎이 든 전구, 새싹을 감싸 쥔 손, 빛나는 지구, 번개, 모든 것을 덮는 녹색 색조.
 
 ## 이미지 프롬프트 템플릿
-`Energy-sector visual style showing {subject}: wide open landscape under a clear sky, wind turbines, solar arrays and grid infrastructure at real scale, bold sky blue and field green with one sun-yellow accent, low horizon, generous negative space. No text, no logos, no lightbulbs, no green leaves in hands, no faces.`
+`에너지 비주얼 스타일로 표현한 {subject}: 맑은 하늘 아래 펼쳐진 탁 트인 풍경 속에 실제 크기로 선 풍력 터빈, 태양광 어레이, 전력망 시설, 태양 노랑 포인트 하나를 더한 선명한 하늘색과 들판 초록, 낮은 지평선, 넉넉한 여백. 텍스트, 로고, 전구, 손에 올린 초록 잎, 얼굴을 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 발전소에서 가정까지 전력망을 깔끔한 선 지도로 그리세요. 블레이드, 케이블, 인버터 같은 장비를 실제 크기 비례에 맞춰 가까이 보여 주세요. 슬로건 대신 실제 시간별 발전량을 그래프로 나타내세요.

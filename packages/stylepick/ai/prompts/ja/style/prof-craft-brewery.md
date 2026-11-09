@@ -7,6 +7,7 @@ swatch: ["#F4EBD9", "#E2A12B", "#2D6A4F", "#C8442D", "#1E2A33"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9a8f985c"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 ホップの毬花だけのモチーフ、円の中の麦の穂、泡立つグラスの接写、髭とフランネルシャツのストック写真、何にでも付ける古び加工した質感。
 
 ## 画像生成プロンプトのテンプレート
-`Craft-brewery visual style showing {subject}: bold flat illustration in the manner of a beer-can label, thick outlines, limited screen-printed colours, hop and grain motifs, playful exaggerated forms, warm amber, green and red palette. No text, no logos, no faces.`
+`{subject}を題材にしたクラフトビール醸造所のビジュアルスタイル：ビール缶ラベル風の大胆でフラットなイラスト、太い輪郭線、スクリーン印刷の限られた色数、ホップと穀物のモチーフ、遊び心のある誇張した形、暖かなアンバー、緑、赤の配色。文字なし、ロゴなし、顔なし。`
 
 ## 定番から一歩進めるには
 番号付きのシリーズを通して1つのイラストの様式を発展させてください。日付と比重の測定値を含む醸造記録をデザイン要素にし、淡い麦わら色からほぼ黒まで、各ビールそのものから色を取ってください。

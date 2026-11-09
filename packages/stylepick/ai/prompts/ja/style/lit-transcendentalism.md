@@ -7,6 +7,7 @@ swatch: ["#F1EBDD", "#C4692E", "#5E7A52", "#7D99A8", "#3B342C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"94f8f457"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 ラスティックシックな装飾、木の小屋を見栄えよく演出する写真風の配置、励ましの名言カード。
 
 ## 画像生成プロンプトのテンプレート
-`Transcendentalist mood showing {subject}: a small plain cabin beside a clear pond in New England woods, autumn maples, a single chair and an open journal on the porch, crisp morning light, careful naturalist watercolour and pencil, maple orange, pine green and pond blue. No text, no logos, no faces.`
+`{subject}を題材にした超越主義の雰囲気：ニューイングランドの森の澄んだ池のそばに建つ質素な小屋、紅葉したカエデ、ポーチに椅子が1脚と開いた日記帳、凛とした朝の光、丁寧な博物画風の水彩と鉛筆、カエデのオレンジ、松の緑、池の青。テキストなし、ロゴなし、顔なし。`
 
 ## 文章の語り口
 警句を交えた随筆の文章にしてください。自然をつぶさに観察し、そこから原理を導く一人称、自立、平易な言葉、大胆な一般化を使います。専門用語やおずおずとした留保は避けてください。例：自分で柵を直す者は、法律を読むだけの者より法律をよく学ぶ。

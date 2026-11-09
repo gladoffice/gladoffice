@@ -7,6 +7,7 @@ swatch: ["#EFE7D6", "#1F1F1F", "#2F5D7C", "#C2502E", "#B9A27A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"af2480e1"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un aplat de couleur imprimé avec le fil du bois visible.
 Contours fins et dégradés lisses de l’estampe ukiyo-e commerciale, précision numérique, motifs de carte postale de montagne et de vague, encre brillante.
 
 ## Modèle de prompt d’image
-`Sōsaku-hanga creative woodblock print style showing {subject}: self-carved blocks with bold simplified forms, visible wood grain printed into flat colour, hand-rubbed uneven ink and slight misregistration, earthy ochre, rust, indigo and black on cream paper, large simple masses with paper showing between them. No text, no logos, no signatures, no faces.`
+`Style d’estampe sur bois créative sōsaku-hanga montrant {subject} : bois gravés par l’artiste lui-même aux formes audacieuses et simplifiées, grain du bois imprimé en aplat, encre frottée à la main et irrégulière avec léger défaut de repérage, ocre, rouille, indigo et noir terreux sur papier crème, grandes masses simples avec le papier visible entre elles. Pas de texte, pas de logo, pas de signature, pas de visage.`

@@ -7,6 +7,7 @@ swatch: ["#F4F0E8", "#B7C3A8", "#C9A98A", "#5C5A4F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9ff29b52"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 蓮の花やエネルギーセンターの図、夕日を背にポーズを取るシルエット、装飾としての聖なるシンボル、各見出しの背後の水彩のにじみ。
 
 ## 画像生成プロンプトのテンプレート
-`Yoga-and-meditation visual style showing {subject}: quiet studio with a pale wood floor, linen cushions, rolled mats and a plant, soft morning light through a window, sage and sand palette, wide empty composition. No text, no logos, no religious figures, no religious symbols, no faces.`
+`{subject}を題材にしたヨガ・瞑想のビジュアルスタイル：淡い木の床、リネンのクッション、丸めたマット、植物のある静かなスタジオ、窓から入る柔らかな朝の光、セージとサンドの配色、広く空いた構図。文字なし、ロゴなし、宗教的な人物像なし、宗教的なシンボルなし、顔なし。`
 
 ## 定番から一歩進めるには
 短いブロックの間に長い空白の間を置き、レイアウトに呼吸のリズムを与えてください。マットの表面やリネンのひだなど、質感を近くから撮影してください。一連の動きを穏やかな線図で描いてください。

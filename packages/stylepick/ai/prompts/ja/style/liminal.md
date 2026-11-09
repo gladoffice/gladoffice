@@ -7,6 +7,7 @@ swatch: ["#E8E2C8", "#D6CFA0", "#B8C2B4", "#9AA39A", "#F2F2EC"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7cefc221"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 人物、ホラーの怪物、劇的な照明、廃墟探索のようになる目立つ腐朽や汚れ。
 
 ## 画像生成プロンプトのテンプレート
-`Liminal space image of {subject}: empty transitional interior, flat overhead fluorescent light with a faint yellow-green cast, almost no shadows, wide centred slightly low camera, one proportion subtly wrong, eerie stillness. No text, no logos, no people, no faces.`
+`{subject}を写したリミナルスペースの画像：無人の通過空間のような室内、わずかに黄緑がかった平板な頭上の蛍光灯、影はほとんどなし、中央に据えたやや低い位置の広角カメラ、比率が1か所だけ微妙におかしい、不気味な静けさ。テキストなし、ロゴなし、人物なし、顔なし。`

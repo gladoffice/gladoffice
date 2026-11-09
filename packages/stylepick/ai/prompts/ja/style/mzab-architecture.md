@@ -7,6 +7,7 @@ swatch: ["#F2EEE6", "#A9C7DB", "#D7B27A", "#E3C2AE", "#8B7E70"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6ab8e251"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 機械で切ったような鋭い角、高彩度の色、装飾タイル、観光風景。
 
 ## 画像生成プロンプトのテンプレート
-`{subject} in a M'zab valley town: hand-shaped cubic houses in whitewash and pale blue, ochre and pink lime plaster stacked up a hillside, soft rounded edges, small irregular openings, narrow shaded lanes, hard desert light. No text, no logos, no faces, no religious buildings.`
+`ムザブの谷の町にある{subject}：白漆喰と淡い青の漆喰、黄土色とピンクの石灰漆喰で仕上げた手作りの立方体の家々が丘の斜面に積み重なる、柔らかく丸みを帯びた縁、不規則な小さな開口部、日陰の狭い路地、強烈な砂漠の光。文字、ロゴ、顔、宗教建築は入れないでください。`

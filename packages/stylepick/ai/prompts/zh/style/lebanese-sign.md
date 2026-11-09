@@ -7,6 +7,7 @@ swatch: ["#EADFC9", "#C97B63", "#7FA6A0", "#2F4858", "#E3B85B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e5d319d0"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 可读的字或仿阿拉伯文、把战争废墟当装饰、旗帜或党派标志、光鲜的翻新、泛泛的集市俗套。
 
 ## 生图提示词模板
-`Beirut vintage signage style showing {subject}: sun-worn pastel stucco façades in apricot, mint and faded pink, triple-arched windows, wooden shutters, curling wrought-iron balconies, hand-painted shop sign panels faded to colour bands and borders, flaking paint, warm afternoon light, straight-on façade view. No text, no readable lettering, no logos, no flags, no faces.`
+`贝鲁特老招牌风格，呈现{subject}：被日晒褪色的粉彩灰泥立面，杏色、薄荷绿和褪粉色，三联拱窗，木百叶窗，卷曲的锻铁阳台，手绘的店铺招牌板褪成色带与边框，油漆剥落，温暖的午后光线，正对立面的视角。不要文字、可辨认的字样、标志、旗帜、人脸。`

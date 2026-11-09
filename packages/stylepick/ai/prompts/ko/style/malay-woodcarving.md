@@ -7,6 +7,7 @@ swatch: ["#6B3F22", "#A86F3D", "#E9D9BC", "#2B1A10"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9e9fa530"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 동물이나 인물, 경직된 대칭의 클립아트 덩굴무늬, 채색, 조각을 가리는 짙은 바니시.
 
 ## 이미지 프롬프트 템플릿
-`Malay woodcarving showing {subject}: pierced and relief-carved warm brown hardwood panel, continuous curling vine and leaf tendrils filling the frame, light passing through the openwork, plant motifs only. No text, no logos, no animals, no human figures, no faces.`
+`{subject}의 모습을 담은 말레이 목조각: 투각과 부조로 새긴 따뜻한 갈색 경목 패널, 화면을 가득 채우며 이어지는 말린 덩굴과 잎 덩굴손, 투각 사이로 스며드는 빛, 식물 문양만 사용. 텍스트, 로고, 동물, 사람 형상, 얼굴을 넣지 마세요.`

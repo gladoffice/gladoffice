@@ -7,6 +7,7 @@ swatch: ["#8E3B2E", "#D8CFC0", "#4A5059", "#C08A3E", "#2A2622"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"cdaaeb0d"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo el arco apuntado como marco o una banda de ladrillo a rayas rojas y cr
 Santos y altares, abadías en ruinas, accesorios de terror, arcos de medio punto, revestimiento moderno liso.
 
 ## Plantilla de prompt de imagen
-`Gothic Revival architecture showing {subject}: civic building in polychrome red brick banded with pale stone, pointed lancet windows, steep slate roofs with pinnacles and iron cresting, encaustic tile patterns in red, ochre and black, overcast light. No text, no logos, no religious figures, no people, no faces.`
+`Arquitectura neogótica que muestra {subject}: edificio cívico de ladrillo rojo polícromo con bandas de piedra clara, ventanas apuntadas en forma de lanceta, empinados tejados de pizarra con pináculos y crestería de hierro, motivos de baldosas encáusticas en rojo, ocre y negro, luz nublada. Sin texto, sin logotipos, sin figuras religiosas, sin personas, sin rostros.`

@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#111111", "#FF3B30", "#FFD60A", "#8E8E93"]
 winsBack: [basic-shape-clipart, emoji-icons]
 finish: [matte]
 tier: short
+source: {"prompt":"218ea4da"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 真人的脸、已知贴纸或角色的复制品、精细插画、精致彩色、小号文字。
 
 ## 生图提示词模板
-`Ugly panda-head reaction sticker of {subject}: a figure gets a crude hand-drawn round panda head outline with two black ears in thick shaky black marker as its head, no panda eyes or eye patches, while an object or a building gets the face set straight into its surface; the face is only the facial features of a human face, eyebrows, eyes, nose and mouth, drawn photo-realistic in high-contrast black and white with a wildly exaggerated expression, cut tightly around the features with no hair, no ears and no outline of a human head; everything else is clumsy marker doodles; a slightly blurry over-compressed low-resolution look, black and white with one cheap red highlight. Crude, ugly and funny. The face is invented and resembles no real or famous person and no known meme face. No logos, no other people.`
+`丑陋的熊猫头反应贴纸，内容是{subject}：人物的头用粗而抖的黑色马克笔画成一个粗糙的手绘圆形熊猫头轮廓，带两只黑耳朵，没有熊猫眼睛，也没有黑眼圈；物体或建筑则把脸直接安在表面上；这张脸只有人脸的五官，即眉毛、眼睛、鼻子和嘴，用高对比黑白画成照片般写实的样子，表情夸张到离谱，紧贴五官裁切，没有头发，没有耳朵，也没有人头的轮廓；其余一切都是笨拙的马克笔涂鸦；略微模糊、过度压缩的低分辨率观感，黑白两色，加一处廉价的红色高光。粗糙，丑陋，好笑。这张脸是虚构的，不像任何真实人物或名人，也不像任何已知的表情包脸。不要标志，不要其他人物。`

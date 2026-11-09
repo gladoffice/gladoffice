@@ -7,6 +7,7 @@ swatch: ["#E9E4DA", "#1C1C1C", "#C8352B", "#8A8A84"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"dedc1bd2"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 形状内部的渐变、超过四种颜色、手绘勾线、没有连接桥的形状、过于精准的套准。
 
 ## 生图提示词模板
-`Stencil spray-paint art of {subject}: two or three hard-edged cut layers in flat colours, visible stencil bridges, slight misregistration, soft overspray halo and a few drips, on a bare concrete wall. No text, no logos, no graffiti lettering, no faces.`
+`{subject}的模版喷漆作品：两到三层硬边镂刻图层，平涂颜色，可见的模版连接桥，轻微套印错位，柔和的过喷光晕和几处流痕，喷在裸露的混凝土墙上。不要文字，不要标志，不要涂鸦字体，不要人脸。`

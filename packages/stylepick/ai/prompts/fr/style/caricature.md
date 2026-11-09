@@ -7,6 +7,7 @@ swatch: ["#FBF6EC", "#1E1B18", "#E8B07A", "#D9534F", "#6FA8DC"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d0871613"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un trait distinctif démesuré, dessiné d’une encre souple
 Personnes réelles reconnaissables, moqueries sur les corps ou les origines, trait raide et égal, exagération répartie partout.
 
 ## Modèle de prompt d’image
-`Caricature drawing of {subject}: its most distinctive feature wildly enlarged and the rest squashed, rubbery energetic ink lines, loose flat watercolor washes in three or four colors, comic exaggeration on a plain paper ground. No text, no logos, no real or recognisable people.`
+`Caricature dessinée représentant {subject} : son trait le plus caractéristique démesurément agrandi et le reste écrasé, lignes d’encre élastiques et énergiques, lavis d’aquarelle plats et libres en trois ou quatre couleurs, exagération comique sur un fond de papier uni. Aucun texte, aucun logo, aucune personne réelle ou reconnaissable.`

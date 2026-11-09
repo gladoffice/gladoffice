@@ -7,6 +7,7 @@ swatch: ["#F6F3EC", "#3A3A38", "#8DA3A6", "#C98B6B", "#D9D2C3"]
 winsBack: [svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"f5193ee4"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 강하고 검은 칼자국, 선전물 같은 기세, 선명한 색, 빽빽한 페이지, 큰 제목용 활자, 인위적인 그런지 효과.
 
 ## 이미지 프롬프트 템플릿
-`Quiet East Asian zine woodcut of {subject}: a small calm relief print with fine cut lines, printed in pale grey and one muted sea-green or terracotta ink, visible wood grain and soft uneven ink, placed small on a wide field of off-white paper, airy and still. No text, no seals, no logos, no people.`
+`{subject}의 차분한 동아시아 독립 잡지 목판화: 가는 칼자국이 보이는 작고 고요한 볼록판화를 옅은 회색과 톤 다운된 청록색 또는 테라코타색 잉크 한 가지로 찍으세요. 나뭇결이 드러나고 잉크가 부드럽게 고르지 않게 묻어 있어야 하며, 넓은 오프화이트 종이 위에 작게 배치해 여백이 많고 고요하게 표현하세요. 글자, 도장, 로고, 사람은 넣지 마세요.`

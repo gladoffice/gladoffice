@@ -7,6 +7,7 @@ swatch: ["#E0218A", "#14B3C2", "#F2B705", "#F26B1D", "#1D3F9E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7e857f40"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 本物の羽やスパンコール、滑らかなベタ色、パレードの群衆や衣装姿の人、くすんだパレット。
 
 ## 画像生成プロンプトのテンプレート
-`Bahamian Junkanoo crepe-paper craft showing {subject}: cardboard and wire frames covered in thousands of tiny hand-cut fringed crepe-paper strips layered like feathers, bold geometric medallions, sunbursts and scrolls, magenta, turquoise, gold and orange, close-up texture with glinting foil accents. No text, no logos, no people, no faces.`
+`{subject}を表したバハマのジャンカヌーのクレープ紙工芸：段ボールとワイヤーの骨組みを、羽根のように重ねた何千もの手切りの細いフリンジ状クレープ紙で覆い、大胆な幾何学的メダリオン、サンバースト、渦巻き装飾、マゼンタ、ターコイズ、金、オレンジ、きらめく箔のアクセントを添えたクローズアップの質感。文字なし、ロゴなし、人物なし、顔なし。`

@@ -7,6 +7,7 @@ swatch: ["#F3E6F0", "#BFD8F2", "#F5E7A8", "#D7B3D9", "#9FC7B0"]
 winsBack: [glow]
 finish: [gradient]
 tier: short
+source: {"prompt":"797aac9b"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 盯着人的眼睛和诡异人脸、血腥、清晰的现代摄影、杂乱的拼贴。
 
 ## 生图提示词模板
-`Dreamcore image of {subject}: ordinary nostalgic place with one quietly impossible element, hazy bloom, soft overexposed low-resolution photo quality, washed pastels with a faint sickly tint, empty and still. No text, no logos, no eyes, no faces.`
+`{subject}的梦核图像：寻常而怀旧的地方，藏着一个悄然违和的不可能元素，朦胧的光晕，柔和过曝的低分辨率照片质感，褪色的粉彩中带一丝病态的色调，空旷而静止。不要文字、标志、眼睛、人脸。`

@@ -7,6 +7,7 @@ swatch: ["#111111", "#EDEBE6", "#E4412B", "#6B6B6B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"540f66f6"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 헤드폰, 돌아가는 바이닐, 음파, 이퀄라이저 막대, 마이크, 모든 장르에 똑같이 쓰는 검은 바탕의 네온.
 
 ## 이미지 프롬프트 템플릿
-`Record-label visual style showing {subject}: square album-cover composition, grainy flash-lit film photograph, bold graphic shapes, near-black ground with one strong colour, vinyl sleeve and paper textures. No readable text, no logos, no faces.`
+`음반사 비주얼 스타일로 표현한 {subject}: 정사각형 앨범 커버 구도, 입자가 거친 플래시 필름 사진, 대담한 그래픽 형태, 강렬한 색 하나를 더한 거의 검정에 가까운 바탕, 비닐 슬리브와 종이 질감. 읽을 수 있는 텍스트, 로고, 얼굴을 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 카탈로그를 정체성으로 삼으세요. 끊기지 않는 일련번호와 발매작마다 변형할 수 있는 커버 체계를 만드세요. 테스트 프레싱, 재킷 교정쇄, 중앙 라벨을 보여주세요. 하위 레이블마다 색뿐 아니라 고유한 종이나 인쇄 공정을 주세요.

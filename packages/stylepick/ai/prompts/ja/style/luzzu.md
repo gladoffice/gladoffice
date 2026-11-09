@@ -7,6 +7,7 @@ swatch: ["#1C64B5", "#F2C433", "#D4352B", "#2E8A57", "#F4F1E8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1b1706f9"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 風化した灰色、ありきたりな帆船、クルーズ港の華やかさ、魔除けの目のモチーフ。
 
 ## 画像生成プロンプトのテンプレート
-`Maltese luzzu fishing boats showing {subject}: double-ended wooden boats with plain undecorated bows, horizontal bands of bright blue, yellow, red and green, tall prow posts, sunlit limestone harbour, clear turquoise water. No text, no logos, no people, no faces, no eye motifs, no religious symbols.`
+`{subject}を表現したマルタのルッツ（漁船）：飾りのない船首をもつ両端が尖った木造船、鮮やかな青、黄、赤、緑の水平な帯、背の高い船首の柱、日差しを浴びた石灰岩の港、澄んだターコイズの水。テキストなし、ロゴなし、人物なし、顔なし、目の模様なし、宗教的象徴なし。`

@@ -7,6 +7,7 @@ swatch: ["#0A0E1A", "#FF2E97", "#00E5FF", "#F5F7FA", "#3B4A6B"]
 winsBack: [cyan-neon-on-black, glow]
 finish: [fluorescent]
 tier: full
+source: {"prompt":"fd7a2639"}
 ---
 
 ## 表現方法
@@ -22,7 +23,7 @@ tier: full
 読める看板やブランド名、日中の光、清潔でミニマルなSF、残虐描写、人の顔。
 
 ## 画像生成プロンプトのテンプレート
-`Cyberpunk scene of {subject}: a rain-soaked night, glowing signage without readable text, magenta and cyan reflections on wet surfaces, dense tech clutter, haze and steam. No text, no letters, no logos, no people, no faces.`
+`{subject}のサイバーパンクの場面：雨に濡れた夜、読める文字のない光る看板、濡れた面に映るマゼンタとシアンの反射、ごちゃごちゃした機器の密集、靄と蒸気。テキスト、文字、ロゴ、人物、顔は入れない。`
 
 ## コードに関する注意
 画像は必ず生成したラスター画像にしてください。ここでは黒に近い地のネオンと発光を使えます。非常に暗い青の地、白い本文を使い、発光は見出しと強調箇所1つだけにしてください。幅の狭い技術的な見出し書体が適しています。等幅書体はデータだけに使ってください。

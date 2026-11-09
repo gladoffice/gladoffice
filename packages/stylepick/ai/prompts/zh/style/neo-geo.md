@@ -7,6 +7,7 @@ swatch: ["#9A9A9A", "#ECEAE6", "#FF4FA3", "#F7E94B", "#2A6FDB"]
 winsBack: [basic-shape-clipart]
 finish: [matte, fluorescent]
 tier: short
+source: {"prompt":"28f295d1"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 渐变和光晕、表现性笔触、有机曲线、品牌标识、单元加导管的图解、灯箱展柜。
 
 ## 生图提示词模板
-`Neo-geo mixed-media composition about {subject}: hard-edged geometric panels beside unbranded mass-produced objects, flat saturated and neutral colours, smooth synthetic surfaces, measured spacing and a detached showroom presentation. No text, no logos, no faces.`
+`新几何混合媒介作品，主题为{subject}：硬边几何面板与无品牌的量产物品并置，平涂的饱和色和中性色，光滑的合成材质表面，有节制的间距，以及抽离的展厅式陈列。不要文字、标志和人脸。`

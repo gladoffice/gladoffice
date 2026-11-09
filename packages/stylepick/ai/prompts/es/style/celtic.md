@@ -7,6 +7,7 @@ swatch: ["#EDE3CC", "#2F5A3E", "#A33A2B", "#C5A045", "#1F1A16"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"056e7150"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una banda estrecha de nudos como borde.
 Ritmo de cruces por encima y por debajo roto, clichés de diseños de tatuaje, tréboles, cruces y figuras religiosas y símbolos adoptados por extremistas.
 
 ## Plantilla de prompt de imagen
-`Celtic interlace ornament framing {subject}: endless knot bands with strands passing strictly over and under, triple spirals, elongated stylised animals biting their own tails, panels on vellum or carved stone, deep green, red, ochre and gold on cream. No text, no logos, no crosses, no religious figures.`
+`Ornamento de entrelazado celta que enmarca {subject}: bandas de nudos sin fin con hebras que pasan estrictamente por encima y por debajo, triples espirales, animales alargados y estilizados que se muerden la cola, paneles sobre vitela o piedra tallada, verde intenso, rojo, ocre y oro sobre crema. Sin texto, sin logotipos, sin cruces, sin figuras religiosas.`

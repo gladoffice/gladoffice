@@ -7,6 +7,7 @@ swatch: ["#2EB398", "#E74C3C", "#F1C40F", "#3498DB", "#2C3E50"]
 winsBack: [hard-offset-shadow, svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"3247e52e"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 柔らかくぼけた影、角度が混在する影、グラデーションや光沢のあるハイライト、細部や輪郭線のあるアイコン。
 
 ## 画像生成プロンプトのテンプレート
-`Long-shadow flat design showing {subject}: simple flat icon on a square or circular field of saturated colour, a long hard 45-degree shadow running off the edge in a darker shade of the field, no gradients, 2010s interface graphic, crisp vector. No text, no logos, no people, no faces.`
+`{subject}を表現したロングシャドウのフラットデザイン：彩度の高い正方形または円形の色面にのせたシンプルなフラットアイコン、地色より濃い色調で縁の外へ伸びる45度の長く硬い影、グラデーションなし、2010年代のインターフェースグラフィック、鮮明なベクター。テキストなし、ロゴなし、人物なし、顔なし。`

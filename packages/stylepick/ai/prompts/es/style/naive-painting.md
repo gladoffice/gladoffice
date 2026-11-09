@@ -7,6 +7,7 @@ swatch: ["#3E7A3A", "#F2D04A", "#4A7FC0", "#D9442E", "#F4EEDD"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"2b0e9c34"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una hilera de hojas o flores pintadas de manera uniforme con colores p
 Pinceladas sueltas, sombras proyectadas, bruma atmosférica, perspectiva sofisticada, aspecto de caricatura irónica.
 
 ## Plantilla de prompt de imagen
-`Naive painting of {subject}: flat bright colours, careful but untrained perspective, every leaf and flower painted individually, even light with no shadows, high horizon, storybook innocence. No text, no logos, no faces.`
+`Pintura naíf de {subject}: colores planos y brillantes, perspectiva cuidadosa pero sin formación académica, cada hoja y cada flor pintada una por una, luz uniforme sin sombras, horizonte alto, inocencia de cuento ilustrado. Sin texto, sin logotipos, sin rostros.`

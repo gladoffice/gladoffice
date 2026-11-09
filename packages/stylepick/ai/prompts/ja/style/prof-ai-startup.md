@@ -7,6 +7,7 @@ swatch: ["#FAFAF8", "#111111", "#F3B88C", "#C7D3F5", "#7A7A7A"]
 winsBack: []
 finish: [gradient]
 tier: short
+source: {"prompt":"8bdeb178"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 ロボットの頭、光る脳、回路基板の顔、黒地の紫青グラデーション、すべてのボタンのきらめきアイコン、製品が見えない抽象的な塊。
 
 ## 画像生成プロンプトのテンプレート
-`AI-startup visual style showing {subject}: clean product interface floating on a warm off-white ground, one soft blurred peach and sky gradient form behind it, gentle shadows, calm minimal composition. No readable text, no logos, no robots, no faces.`
+`{subject}を表したAIスタートアップのビジュアルスタイル：暖かいオフホワイトの地に浮かぶクリーンなプロダクトのインターフェース、背後にぼかしたピーチと空色の柔らかなグラデーションの形、穏やかな影、静かでミニマルな構図。読める文字、ロゴ、ロボット、顔は入れないでください。`
 
 ## 定番から一歩進めるには
 実際の入力と出力を並べ、乱雑な入力はそのまま見せてください。個性的なセリフ書体か暖色1色で差を出し、技術そのものではなく、契約書、スプレッドシート、現地報告書などの作業を図解してください。

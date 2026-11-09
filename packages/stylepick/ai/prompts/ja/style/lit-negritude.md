@@ -7,6 +7,7 @@ swatch: ["#1E1A18", "#2E3F73", "#C9752E", "#E8C46A", "#7A9A5A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ab168cd6"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 仮面や衣装、サファリの動物、異国趣味の紋切り型、色あせたパステルカラー。
 
 ## 画像生成プロンプトのテンプレート
-`Négritude mood showing {subject}: volcanic island cliffs and a laterite road under a huge low sun, a baobab and Atlantic surf, bold rhythmic mid-century modernist painting with repeated curved bands and strong outlines, ochre, indigo, leaf green and volcanic black. No text, no logos, no masks, no people, no faces.`
+`{subject}を題材にしたネグリチュードの雰囲気：巨大で低い太陽の下の火山島の断崖とラテライトの道、バオバブと大西洋の波しぶき、湾曲した帯の繰り返しと強い輪郭線による、力強くリズミカルな20世紀中期モダニズムの絵画、オーカー、インディゴ、葉の緑、火山の黒。テキストなし、ロゴなし、仮面なし、人物なし、顔なし。`
 
 ## 文章の語り口
 呪文のような長い詩行、頭語反復、身体・大地・歴史を勢いよく列挙する表現を使ってください。一人称は個人の経験から共有の記憶へ移り、それぞれの名を取り戻します。異国を珍しがる視線や礼儀正しい抑制は避けてください。例：私は川の名を呼ぶ、赤い大地の名を呼ぶ、祖母の手に残る塩の名を呼ぶ、そして名の一つ一つが立ち上がる。

@@ -7,6 +7,7 @@ swatch: ["#EFE6D2", "#C8A878", "#7E9C8A", "#4A4A42", "#9DB3B0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"8ee8d9e3"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 印章和题款、泼墨湿笔、浓艳颜色、险峻的山崖、塞满细节。
 
 ## 生图提示词模板
-`Wu school painting of {subject} as a tall hanging scroll: a scholar's garden and pine grove, fine dry ink outlines, pale ochre and blue-green washes, quiet pavilions and rocks, layered distance on paper. No text, no calligraphy, no seals, no logos, no human faces.`
+`吴门画派绘画，以立轴形式描绘{subject}：文人园林与松林，细致干笔的墨线勾勒，淡赭色与青绿色的淡彩，静谧的亭台与山石，纸面上层层推远的景深。不要文字、书法、印章、标志和人脸。`

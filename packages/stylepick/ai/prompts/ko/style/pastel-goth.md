@@ -7,6 +7,7 @@ swatch: ["#F7C6D9", "#CDB4F0", "#B8E3E0", "#2A2430", "#FFFFFF"]
 winsBack: [svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"7e624984"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 사실적인 유혈 표현, 역십자가와 오컬트 상징, 탁한 색, 전부 검은 레이아웃.
 
 ## 이미지 프롬프트 템플릿
-`Pastel goth illustration of {subject}: soft pink, lavender and mint with solid black outlines, spooky-cute rounded bats, small simple skulls, crescent moons, clean flat vector fills, two-thirds pastel to one-third black. No text, no logos, no gore, no occult symbols, no faces.`
+`{subject}의 파스텔 고스 일러스트: 부드러운 분홍, 라벤더, 민트에 단단한 검정 윤곽선, 으스스하면서도 귀여운 둥근 박쥐, 작고 단순한 해골, 초승달, 깔끔한 평면 벡터 채색, 파스텔 3분의 2에 검정 3분의 1. 글자, 로고, 잔혹한 유혈 묘사, 오컬트 상징, 얼굴은 넣지 마세요.`

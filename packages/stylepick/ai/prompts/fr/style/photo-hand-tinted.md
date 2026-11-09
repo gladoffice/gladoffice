@@ -7,6 +7,7 @@ swatch: ["#E7E1D6", "#D9A3A0", "#9FB8C9", "#9DB28A", "#5A5650"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4754d264"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une teinte pâle posée sur une photo grise.
 Une colorisation uniforme et saturée, de la couleur partout, l’effet numérique « un seul objet en couleur », une peinture opaque qui cache la photo.
 
 ## Modèle de prompt d’image
-`Hand-tinted black-and-white photograph of {subject}: soft grey print coloured by brush with thin transparent tints of pale rose, sky blue and leaf green on only a few areas, grey image showing through, tints slightly off the edges, wide pale margin. No text, no logos, no faces.`
+`Photographie en noir et blanc colorisée à la main montrant {subject} : tirage gris doux coloré au pinceau avec de fines teintes transparentes de rose pâle, de bleu ciel et de vert feuille sur quelques zones seulement, image grise visible par transparence, teintes qui débordent légèrement des bords, large marge pâle. Pas de texte, pas de logo, pas de visage.`

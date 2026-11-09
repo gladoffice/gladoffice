@@ -7,6 +7,7 @@ swatch: ["#D9534F", "#E3B04B", "#4F9A94", "#F2E8D5", "#5A4636"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7543ed2d"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que les tons directs passés, imprimés un peu hors repérage sur 
 Dégradés rose et violet vaporwave, néons de city pop, grunge appuyé, bords vectoriels trop propres.
 
 ## Modèle de prompt d’image
-`Showa-era Japanese retro illustration of {subject}, 1960s–70s: flat rounded shapes, three or four faded spot colours slightly off register, fine halftone dots, yellowed paper, everyday objects. No text, no logos, no neon, no faces.`
+`Illustration rétro de l’ère Shōwa au Japon de {subject}, années 1960-1970 : formes plates et arrondies, trois ou quatre tons directs passés légèrement décalés au repérage, fine trame de points, papier jauni, objets du quotidien. Pas de texte, pas de logo, pas de néon, pas de visage.`

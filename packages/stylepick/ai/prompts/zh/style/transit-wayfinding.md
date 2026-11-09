@@ -7,6 +7,7 @@ swatch: ["#1F2A44", "#FFFFFF", "#E03A2F", "#F2B705", "#0A8F5A"]
 winsBack: [svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"efffc9b4"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 装饰字体或纹饰、可爱插画图标、线宽混杂、层层叠叠的杂乱标牌、渐变。
 
 ## 生图提示词模板
-`Transit wayfinding design showing {subject}: colour-coded line bands, large arrows and pictograms on blank enamel sign panels, white on dark blue and black, tiled station walls, strict modular sign system, clear even light. No readable text, no letters, no numbers, no logos, no people, no faces.`
+`交通导视设计，呈现{subject}：按颜色编码的线路色带，大号箭头和图形符号，置于空白的搪瓷标牌上，深蓝色和黑色底上的白色，贴瓷砖的站台墙面，严谨的模块化标识系统，清晰均匀的光线。不要可辨认的文字、字母、数字、标志、人物和人脸。`

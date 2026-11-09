@@ -7,6 +7,7 @@ swatch: ["#EFE3CC", "#A83A24", "#1E1A17", "#C98B5A", "#6E4A33"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0e2679ab"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 상투적인 그리스식 뇌문, 번쩍이는 유약, 신상, 장례용 항아리와 고고학 복제품, 선명한 현대색, 기계처럼 완벽한 선.
 
 ## 이미지 프롬프트 템플릿
-`Contemporary Marajoara-inspired pottery showing {subject}: newly made earthenware bowls and plates painted and incised with labyrinthine geometric bands, spirals and stepped frets, red and black on cream slip, burnished surface, warm natural light. No text, no logos, no people, no faces, no burial urns, no archaeological replicas, no sacred or restricted motifs.`
+`{subject}의 모습을 담은 마라조아라풍 현대 도기: 미로 같은 기하학 띠, 나선, 계단 모양 문양을 그리고 새긴 새로 만든 토기 사발과 접시, 크림색 슬립 위의 빨강과 검정, 윤기를 낸 표면, 따뜻한 자연광. 텍스트, 로고, 사람, 얼굴, 매장용 항아리, 고고학 유물 복제품, 신성하거나 사용이 제한된 문양을 넣지 마세요.`

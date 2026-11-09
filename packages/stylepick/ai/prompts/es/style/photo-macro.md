@@ -7,6 +7,7 @@ swatch: ["#24361F", "#7FA34A", "#E8E1C6", "#B85A2E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a8fe8e89"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo la franja de enfoque finísima contra un campo desenfocado cremoso.
 Nitidez por apilado de enfoque en todas partes, ojos de insecto no solicitados, fondos recargados, reflejos de flash y sobresaturación.
 
 ## Plantilla de prompt de imagen
-`Extreme macro photograph of {subject}: surface texture enlarged to fill the frame, razor-thin plane of focus, soft creamy out-of-focus background, natural diffuse light. No text, no logos, no faces.`
+`Fotografía macro extrema de {subject}: textura de la superficie ampliada hasta llenar el encuadre, plano de enfoque finísimo, fondo suave y cremoso desenfocado, luz natural difusa. Sin texto, sin logotipos, sin rostros.`

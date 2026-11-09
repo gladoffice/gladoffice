@@ -7,6 +7,7 @@ swatch: ["#2A2620", "#6B7A4A", "#C9C2A8", "#8E3B3B", "#4E5B66"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1f05b8e3"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 血腥、天上的触手、光亮的怪物设计渲染、干净的奇幻城堡。
 
 ## 生图提示词模板
-`New Weird mood showing {subject}: a sprawling city where architecture and living tissue have grown together, fungal towers, ribbed bone-white bridges and pulsing engine-hearts, crowded markets, dense pen-and-ink hatching with sickly watercolour washes, moss green, bone and dried-blood red. No text, no logos, no gore, no faces.`
+`展现{subject}的新怪谭氛围：一座蔓延的城市，建筑与活体组织长在了一起，菌类塔楼，带肋的骨白色桥梁和搏动的引擎心脏，拥挤的集市，密集的钢笔排线加上病恹恹的水彩渲染，苔藓绿、骨白和干涸的血红色。不要文字、徽标、血腥画面、人脸。`
 
 ## 文案口吻
 句子繁密拥挤，满是自造词；用平常口吻写怪物，眼睛盯着买卖和城市政治。避免解释世界观，也避免靠突如其来的惊吓制造效果。示范：桥上的集市卖潮汐玻璃和嫁接的鸟，桥呼吸的时候，没人多看一眼。

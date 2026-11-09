@@ -7,6 +7,7 @@ swatch: ["#EDE6D8", "#2B2B2B", "#C8853F", "#A84E3A", "#5B7186"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"29460279"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 반짝이는 유약, 칼처럼 날카로운 벡터 가장자리, 타일 한 장에 너무 많은 색, 마모 없는 깨끗한 디지털 타일 미리보기는 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Encaustic cement tile floor showing {subject}: matte unglazed square tiles with inlaid colour patterns, rosettes and geometric repeats that join across tile edges, chalk white, black, ochre, terracotta and slate blue, slightly worn corners, a plain border row. No text, no logos, no faces.`
+`{subject}의 모습을 담은 문양 시멘트 타일 바닥: 상감한 색 무늬가 있는 무광 무유 정사각 타일, 타일 가장자리를 넘어 이어지는 로제트와 기하학적 반복 무늬, 백묵 흰색·검정·황토·테라코타·슬레이트 블루, 약간 닳은 모서리, 무늬 없는 테두리 줄. 글자, 로고, 얼굴은 넣지 마세요.`

@@ -7,6 +7,7 @@ swatch: ["#C8302A", "#F2B630", "#2E6B3A", "#F4EEDC", "#1F2A5A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"17e3497b"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 神祇和祭拜场景、照片般的大气模糊、明暗和纵深、粉彩色、拥挤的人物。
 
 ## 生图提示词模板
-`Rajput miniature painting of {subject}: flat saturated red, yellow and green grounds, stylized rounded trees, white pavilions, swirling dark monsoon clouds with thin gold rain lines, thick red border. No text, no logos, no deities, no religious figures, no faces.`
+`拉杰普特绘画，画的是{subject}：平涂的饱和红、黄、绿底色，风格化的圆形树木，白色亭阁，翻卷的深色季风云配细细的金色雨线，粗红边框。不要文字，不要标志，不要神祇，不要宗教人物，不要人脸。`

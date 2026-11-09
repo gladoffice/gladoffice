@@ -7,6 +7,7 @@ swatch: ["#F3E6C4", "#E9C77E", "#BFC7C2", "#7F8C8A", "#3F4A4C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"8a877be3"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 嵐、目立つ筆跡、混み合った前景、鮮やかすぎる色、波。
 
 ## 画像生成プロンプトのテンプレート
-`Mid-nineteenth-century American luminist landscape painting of {subject}: still glassy water, a low horizon under a vast hazy sky of pale gold, tiny distant boats or rocks, invisible brushwork, perfect stillness. No text, no logos, no human faces.`
+`{subject}を描いた19世紀中頃のアメリカ・ルミニズムの風景画：ガラスのように静かな水面、淡い金色の広く霞んだ空の下の低い地平線、遠くに小さく見える舟か岩、筆跡の見えない筆致、完全な静けさ。テキストなし、ロゴなし、人間の顔なし。`

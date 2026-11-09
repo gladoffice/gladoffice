@@ -7,6 +7,7 @@ swatch: ["#F2EDE3", "#141414", "#7A7A7A", "#C2BDB3"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"c09340aa"}
 ---
 
 ## 做法
@@ -22,7 +23,7 @@ tier: full
 有版权的卡通角色、颜色、尖锐的棱角线、写实人体、人脸。
 
 ## 生图提示词模板
-`1930s rubber-hose cartoon of {subject}: objects with bendy noodle limbs and pie-cut eyes, round even ink lines, squash and stretch, black-and-white film grain, soft vignette. No text, no logos, no copyrighted characters, no people, no human faces.`
+`20世纪30年代橡皮管卡通，画的是{subject}：物体长着软塌塌的面条状四肢和带扇形缺口的眼睛，圆润均匀的墨线，挤压与拉伸，黑白胶片颗粒，柔和的暗角。不要文字，不要标志，不要受版权保护的角色，不要人物，不要人脸。`
 
 ## 代码实现提示
 图像应是生成的位图，保留胶片质感。小线描插图可以用SVG，一种圆头线宽、灰色填充，少于40条路径，渲染后检查。配有弹性、圆润的展示字和轻柔的弹簧动效。

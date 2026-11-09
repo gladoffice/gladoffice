@@ -7,6 +7,7 @@ swatch: ["#5B1A2B", "#C9A24A", "#1F2F5A", "#E8DCC4"]
 winsBack: []
 finish: [metallic, matte]
 tier: short
+source: {"prompt":"947fadab"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 켄테식 맞물리는 블록, 무지개색, 솔기 없는 인쇄 줄무늬, 과도한 금색, 의상 장면은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Aso oke strip-woven cloth showing {subject}: narrow hand-loomed bands sewn edge to edge, fine warp pinstripes, rows of openwork eyelets, metallic threads glinting in wine, gold and indigo, crisp folds. No text, no logos, no faces.`
+`아소 오케 띠직물에 담은 {subject}: 가장자리를 맞대어 이은 좁은 수직기 직조 띠, 가는 날실 핀스트라이프, 투공 아일릿 줄, 와인색, 금색, 인디고 속에서 반짝이는 금속 실, 선명한 주름. 텍스트, 로고, 얼굴은 넣지 마세요.`

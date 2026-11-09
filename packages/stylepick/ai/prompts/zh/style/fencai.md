@@ -7,6 +7,7 @@ swatch: ["#FBF8F2", "#E7A3B4", "#A9C9A0", "#F0D27A", "#B9A3CF"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c4ae1025"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 浓重的钴蓝、深色底、平涂不晕染、年款或题字、满铺的纹样。
 
 ## 生图提示词模板
-`Famille rose porcelain painting showing {subject}: soft opaque overglaze enamels on glossy white porcelain, pink, pale green, yellow and lilac, peonies, butterflies and peaches with delicately shaded petals, fine black outlines, thin gold rim. No text, no logos, no faces, no reign marks.`
+`展示{subject}的粉彩瓷绘：亮白瓷面上柔和不透明的釉上彩，粉红、浅绿、黄和淡紫，牡丹、蝴蝶和寿桃，花瓣晕染细腻，细黑轮廓线，薄薄的金边。不要文字、标志、人脸、年号款。`

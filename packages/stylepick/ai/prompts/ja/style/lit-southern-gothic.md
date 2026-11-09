@@ -7,6 +7,7 @@ swatch: ["#2E2A24", "#6B6A4E", "#B9A77E", "#8C3F2B", "#D8CFB8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"69fcd24b"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 南部連合の象徴、田舎者の戯画、流血、ホラー映画の怪物、光沢のあるプランテーション婚礼写真。
 
 ## 画像生成プロンプトのテンプレート
-`Southern Gothic mood for {subject}: a decaying wooden porch with peeling paint, moss hanging from great oaks, heavy heat haze, overgrown yard, amber late-afternoon light sliding into dusk, unsettling stillness, faded documentary photograph. No text, no logos, no flags, no gore, no faces.`
+`{subject}を題材にした南部ゴシックの雰囲気：塗装が剥がれた朽ちかけの木造ポーチ、大きなオークの木から垂れ下がる苔、重たく立ち込める熱気のかげろう、荒れ果てた庭、夕暮れへと移ろう午後遅くの琥珀色の光、不穏な静けさ、色あせたドキュメンタリー写真。テキストなし、ロゴなし、旗なし、流血描写なし、顔なし。`
 
 ## 文章の語り口
 一人称か人物に寄り添う三人称で、土地の話し言葉と身体的な細部に満ちた、ゆっくり湿気を感じる文を書いてください。暴力と恩寵を並べ、グロテスクなものを乾いたユーモアで扱います。方言を笑いものにしたり、説教したりしないでください。例：熱気はどこかへ急ぐように道から立ちのぼり、母さんはまだ豆をむいていた。

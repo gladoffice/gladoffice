@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#111111", "#9B9B9B", "#EDEDED"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d73532e9"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez qu’une image à fond perdu avec une petite légende dans un coin
 Icônes d’appareil et d’objectif, logos en lamelles de diaphragme, filigranes, mosaïque de tout le travail, zoom au survol, signature manuscrite en guise de logo.
 
 ## Modèle de prompt d’image
-`Photographer-portfolio visual style showing {subject}: single full-bleed photograph with natural light and honest colour, sequenced like a printed photobook, plain white or grey surround, minimal interface space. No text, no logos, no watermarks, no faces.`
+`Style visuel portfolio de photographe montrant {subject} : une seule photographie pleine page en lumière naturelle et couleurs sincères, séquencée comme un livre photo imprimé, pourtour blanc ou gris uni, espace d’interface minimal. Pas de texte, pas de logo, pas de filigrane, pas de visage.`
 
 ## Au-delà des codes
 Rythmez une série comme un livre de photographie, avec doubles pages et respirations ; montrez planches-contacts, tirages d’essai ou mur de sélection en second niveau ; donnez à chaque série un fond proche d’un papier plutôt que du blanc partout.

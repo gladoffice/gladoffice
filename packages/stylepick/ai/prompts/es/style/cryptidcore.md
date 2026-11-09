@@ -7,6 +7,7 @@ swatch: ["#1E2A22", "#3F5240", "#7C8A6A", "#C77A3A", "#D9D3C0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"3f852d7a"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo la textura de bosque granulada con flash sobre los helechos.
 Una criatura nítida a plena vista, escenas sangrientas, paisajes HDR muy definidos, monstruos de caricatura y neón.
 
 ## Plantilla de prompt de imagen
-`Cryptidcore trail-camera photo showing {subject}: blurry night-vision or flash frame of a foggy pine forest at dusk, grainy flash on wet ferns, a vague dark shape far between the trees, muddy greens and faded orange, low resolution, slight motion blur. No text, no logos, no faces.`
+`Foto de cámara trampa cryptidcore que muestra {subject}: fotograma borroso de visión nocturna o con flash de un bosque de pinos con niebla al anochecer, flash granulado sobre helechos mojados, una vaga forma oscura a lo lejos entre los árboles, verdes turbios y naranja desvaído, baja resolución, ligero desenfoque de movimiento. Sin texto, sin logotipos, sin rostros.`

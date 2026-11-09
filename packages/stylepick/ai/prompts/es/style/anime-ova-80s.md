@@ -7,6 +7,7 @@ swatch: ["#07070D", "#E0262E", "#E23A9B", "#2BC4D9", "#F2E9D0"]
 winsBack: [glow, pure-black]
 finish: [fluorescent]
 tier: short
+source: {"prompt":"be8bee27"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una estela de neón rojo contra una sombra negra densa.
 Tonos pastel diurnos, degradados suaves, acabado digital moderno y limpio, formas redondeadas y tiernas.
 
 ## Plantilla de prompt de imagen
-`1980s Japanese OVA cyberpunk anime still of {subject}: night, hand-painted cels with heavy black shadows and hard-edged two-tone shading, saturated red, magenta and cyan neon glow, backlit glowing outlines and light trails, dense hand-drawn mechanical detail, slight film grain and colour bleed of an old video master. No text, no logos, no people, no faces.`
+`Fotograma de anime ciberpunk OVA japonés de los años 80 de {subject}: noche, acetatos pintados a mano con sombras negras intensas y sombreado de dos tonos de borde duro, resplandor de neón saturado en rojo, magenta y cian, contornos luminosos a contraluz y estelas de luz, denso detalle mecánico dibujado a mano, leve grano de película y sangrado de color de un viejo máster de vídeo. Sin texto, sin logotipos, sin personas, sin rostros.`

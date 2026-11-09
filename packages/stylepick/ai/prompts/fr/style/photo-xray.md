@@ -7,6 +7,7 @@ swatch: ["#0C0F12", "#3E4A52", "#9FB0BA", "#E8EEF2"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"da49f789"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une silhouette blanche translucide sur fond noir.
 Les squelettes ou parties du corps utilisés pour choquer, les contours néon lumineux, les teintes de couleur, les surfaces opaques qui cachent l’intérieur.
 
 ## Modèle de prompt d’image
-`X-ray radiograph of {subject}: translucent layered whites and greys on black, inner structure visible through the outer surface, dense parts brightest, overlaps adding up, faint cool blue cast as on a lightbox, single centred subject with wide black space. No text, no logos, no faces, no skeletons.`
+`Radiographie aux rayons X montrant {subject} : blancs et gris translucides en couches sur fond noir, structure intérieure visible à travers la surface extérieure, parties denses les plus claires, chevauchements qui s’additionnent, légère dominante bleu froid comme sur un négatoscope, sujet unique centré avec un large espace noir. Pas de texte, pas de logo, pas de visage, pas de squelette.`

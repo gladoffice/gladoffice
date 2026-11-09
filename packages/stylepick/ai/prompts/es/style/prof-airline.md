@@ -7,6 +7,7 @@ swatch: ["#F5F6F8", "#14315E", "#D2492A", "#9AA3B2"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"aadcd423"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo la forma recortada de la cola o la cuadrícula de campos de la tarjeta
 Aviones ante un atardecer, primeros planos de tripulaciones sonrientes, iconos de globo terráqueo con trazo curvo, degradados azul cielo detrás de todo.
 
 ## Plantilla de prompt de imagen
-`Airline visual style showing {subject}: white fuselage with one bold two-colour tail-fin livery, cabin fabric pattern, clear daylight, boarding-pass grid feel, thin route-map arcs. No text, no logos, no real airline liveries, no faces.`
+`Estilo visual de aerolínea que muestra {subject}: fuselaje blanco con una atrevida librea bicolor en la cola, estampado de tela de la cabina, luz de día clara, aire de cuadrícula de tarjeta de embarque, finos arcos de mapa de rutas. Sin texto, sin logotipos, sin libreas reales de aerolíneas, sin rostros.`
 
 ## Más allá de lo convencional
 Elige una forma del diseño exterior que siga siendo reconocible recortada en la cola de un avión o un icono de app; da protagonismo a los mapas de rutas reales; fotografía las costuras de la cabina y la luz a través de las persianas, no el cielo.

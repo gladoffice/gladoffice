@@ -7,6 +7,7 @@ swatch: ["#D9D4C7", "#A9A496", "#6E6A60", "#2F2E2B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b8d66446"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 夢のようなシュールなコラージュ、劇的な照明、どたばた喜劇の小道具、物で埋まった舞台装置。
 
 ## 画像生成プロンプトのテンプレート
-`Absurdist-theatre mood of {subject}: an almost empty bare stage, a country road and one leafless tree, a single chair, flat even shadowless light, wide frontal static framing, grey-beige floor and sky, deadpan stillness. No text, no logos, no faces.`
+`{subject}を題材にした不条理演劇の雰囲気：ほとんど何もない素の舞台、田舎道と葉のない木が1本、椅子が1脚、影のない平板で均一な光、正面から見た広角の静止した構図、灰色がかったベージュの床と空、無表情な静けさ。テキストなし、ロゴなし、顔なし。`
 
 ## 文章の語り口
 短く平板な文と、進展せずに循環する反復的なやり取りを使ってください。一人称複数か二人称、現在形で、普通の言葉を大真面目に語ってください。沈黙にも意味があるので、間を残してください。含み笑いの冗談や意味の説明は避けてください。例：私たちはまだ待っている。待つと言った。だから、まだ待っている。

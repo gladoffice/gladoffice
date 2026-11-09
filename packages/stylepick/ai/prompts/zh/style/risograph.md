@@ -7,6 +7,7 @@ swatch: ["#FFF9F0", "#FF48B0", "#0078BF", "#FFE800", "#3B2E5A"]
 winsBack: []
 finish: [fluorescent]
 tier: full
+source: {"prompt":"78f3adef"}
 ---
 
 ## 做法
@@ -22,7 +23,7 @@ tier: full
 平滑数码渐变、黑色描边、超过三种墨、完美套准、照片细节。
 
 ## 生图提示词模板
-`Risograph print of {subject} in three fluorescent spot inks (fluorescent pink, medium blue, yellow), grainy texture, slight misregistration between layers, overprinting where inks overlap to create new hues, flat shapes. No text, no logos, no people, no faces.`
+`{subject}的孔版印刷品，用三种荧光专色油墨（荧光粉、中蓝、黄）印制，颗粒质感，各层之间轻微错位，油墨重叠处叠印出新的色相，平面形状。不要文字，不要标志，不要人物，不要人脸。`
 
 ## 代码实现提示
 生成的位图最能保留颗粒。在界面里，用mix-blend-mode: multiply叠在平面形上模拟叠印，把一层偏移1到2 px模拟错版，再叠一层淡淡的颗粒位图。只用这几种墨；正文用深墨色，不用纯黑。

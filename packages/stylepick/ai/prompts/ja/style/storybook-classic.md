@@ -7,6 +7,7 @@ swatch: ["#F4ECD8", "#8C5A3C", "#6E8B6B", "#B85C4A", "#2E2A26"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"81bc50e6"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 鮮やかなデジタルカラー、太い輪郭線、威圧的なホラー、既知の童話キャラクターの模倣、主題が埋もれるほど密集した細部。
 
 ## 画像生成プロンプトのテンプレート
-`Classic fairy-tale storybook illustration showing {subject}: fine pen and ink with intricate cross-hatching, thin transparent watercolour washes, faded moss green, russet and parchment, vignetted edge, gentle whimsical light. No text, no logos, no copyrighted characters.`
+`{subject}を表した古典的な童話の挿絵：細いペンとインクによる緻密なクロスハッチング、薄く透明な水彩の淡彩、色あせた苔緑、赤褐色、羊皮紙色、周縁をぼかしたヴィネット、やさしく幻想的な光。文字なし、ロゴなし、著作権のあるキャラクターなし。`

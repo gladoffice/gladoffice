@@ -7,6 +7,7 @@ swatch: ["#EBDDBF", "#8B5A2B", "#4A2E1A", "#C49A6C", "#F6F0E2"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"3f2babf3"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un anillo radial de pequeños triángulos marrones sobre crema.
 Tintes sintéticos vivos, tejido abierto y suelto y pilas de cestas de tiendas turísticas.
 
 ## Plantilla de prompt de imagen
-`Botswana coiled basket showing {subject}: wide shallow open bowl of palm strips stitched over a grass or vine core, natural cream with chestnut and dark brown root- or bark-dyed zigzags, triangles and rings radiating from the centre, soft daylight on plain sand-coloured ground. No text, no logos, no faces.`
+`Cesta en espiral de Botsuana que muestra {subject}: cuenco abierto, ancho y poco profundo de tiras de palma cosidas sobre un alma de hierba o de enredadera, crema natural con zigzags, triángulos y anillos teñidos con raíz o corteza en castaño y marrón oscuro que irradian desde el centro, suave luz diurna sobre un fondo liso color arena. Sin texto, sin logotipos, sin rostros.`

@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#F3EEE6", "#2C3E50", "#C8A27A", "#7A8B6F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"20e6c867"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 家と鍵のアイコン、屋根の輪郭のロゴ、金色の鍵、玄関での握手、壁を歪める超広角レンズ、過度に加工したHDRの空。
 
 ## 画像生成プロンプトのテンプレート
-`Real-estate visual style showing {subject}: bright airy rooms and facades in warm natural daylight, light oak, linen and plaster textures, warm white and soft sand palette with one deep blue, wide level framing, generous negative space. No text, no logos, no for-sale signs, no faces.`
+`{subject}を題材にした不動産のビジュアルスタイル：暖かな自然光に包まれた明るく開放的な部屋と外観、明るいオーク、リネン、漆喰の質感、暖かな白と柔らかなサンドの配色に深い青1色、水平を保った広いフレーミング、たっぷりの余白。文字なし、ロゴなし、売り出し看板なし、顔なし。`
 
 ## 定番から一歩進めるには
 部屋と同じくらい丁寧に、近隣も見せてください。角の店、公共交通までの徒歩ルート、時間帯ごとの光を扱ってください。明快な間取り図をメイン画像にしてください。物件情報は平易で正確な文で書いてください。

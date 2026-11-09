@@ -7,6 +7,7 @@ swatch: ["#F3EFE6", "#3B2A20", "#A9C2B2", "#9E3B2E", "#2E2E2E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"35f9cbf6"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 至るところの龍、提灯、金色、皇帝の黄色、古物の複製の詰め込み、壁紙としての書、赤と金の祝祭装飾。
 
 ## 画像生成プロンプトのテンプレート
-`New Chinese style interior showing {subject}: calm modern space with dark wood lattice screens, a round moon opening, a single ink-wash painting, celadon ceramics and one muted red accent, off-white walls, soft even light. No text, no logos, no faces, no dragons.`
+`{subject}を表した新中式のインテリア：落ち着いたモダンな空間、濃い色の木の格子の衝立、丸い月洞門、水墨画1枚、青磁の陶器とくすんだ赤のアクセント1点、オフホワイトの壁、やわらかく均一な光。文字、ロゴ、顔、龍は入れないでください。`

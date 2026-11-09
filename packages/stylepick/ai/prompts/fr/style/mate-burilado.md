@@ -7,6 +7,7 @@ swatch: ["#D9A55B", "#B47A3C", "#5A3518", "#2B1A0E", "#F1E2C4"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"124e1247"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une bande de scènes minuscules aux incisions sombres, sur fo
 Couleurs peintes, grandes formes simples, surface plate comme du papier, zones vides, vernis brillant.
 
 ## Modèle de prompt d’image
-`Peruvian mate burilado showing {subject}: a dried gourd engraved all over with dense bands of tiny houses, terraced fields and animals, fine dark incisions and heat-toned brown areas on honey-gold skin, spiralling registers separated by zigzag borders, warm side light on the curved surface. No text, no logos, no faces.`
+`Mate burilado péruvien montrant {subject} : calebasse séchée gravée sur toute sa surface de bandes denses de minuscules maisons, de champs en terrasses et d’animaux, fines incisions sombres et zones brunes teintées par la chaleur sur une peau dorée comme le miel, registres en spirale séparés par des bordures en zigzag, lumière chaude venant du côté sur la surface bombée. Pas de texte, pas de logo, pas de visage.`

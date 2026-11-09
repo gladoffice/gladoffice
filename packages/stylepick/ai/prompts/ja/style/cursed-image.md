@@ -7,6 +7,7 @@ swatch: ["#0A0A0A", "#E6DFC8", "#9A8D62", "#56633A", "#B5482C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"dcbf06c1"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 残虐表現、人や人型、怪物、ファッション写真の洗練されたフラッシュ、整った構図、ホラー映画の照明。
 
 ## 画像生成プロンプトのテンプレート
-`Cursed image of {subject}: a badly taken amateur flash snapshot at night, the frame tilted about fifteen degrees and awkwardly cropped, harsh on-camera flash blasting the nearest surfaces flat and shiny while everything beyond falls into pitch black, low-resolution JPEG blur and blocky compression, a dull yellow-green cast, and two things plainly wrong without explanation: one object hovering a hand's width above the surface it should rest on, and one object at the wrong scale or filled with the wrong material, such as a cup full of soil or a door too small for its house. Banal and unsettling, not horror. No text, no logos, no people, no faces, no gore, no monsters.`
+`{subject}の呪われた画像：夜に下手に撮られたアマチュアのフラッシュ写真、フレームは約15度傾き、ぎこちなく切り取られ、強烈なカメラ内蔵フラッシュが最も手前の面をのっぺりとテカらせる一方、その先はすべて真っ暗に沈み、低解像度JPEGのぼやけとブロック状の圧縮ノイズ、くすんだ黄緑の色かぶり、そして説明のつかない明らかな異常が2つ：1つは置かれているはずの面から手のひらの幅ほど浮いている物体、もう1つは縮尺が違うか違う素材で満たされた物体で、たとえば土でいっぱいのカップや家に対して小さすぎるドア。ありふれていて不穏だが、ホラーではない。文字、ロゴ、人物、顔、流血表現、怪物は入れない。`

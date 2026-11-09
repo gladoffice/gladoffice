@@ -7,6 +7,7 @@ swatch: ["#9E3B22", "#1C1A18", "#EFE6D6", "#C27A4A"]
 winsBack: [basic-shape-clipart]
 finish: [matte]
 tier: short
+source: {"prompt":"1338f0c4"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une bande de triangles noirs et blancs sur terre rouge.
 Des couleurs synthétiques, des traits tirés à la règle, des motifs épars sans bandes, des personnages peints, les sanctuaires, les tombes et les symboles rituels, du désordre devant les murs.
 
 ## Modèle de prompt d’image
-`Kassena painted earth house showing {subject}: rounded mud walls covered in hand-painted geometric bands of triangles, chevrons and checkerboards in red laterite, black graphite and white kaolin, burnished surface, low relief lines, bright sun. No text, no logos, no people, no shrines, no tombs, no ritual symbols.`
+`Maison de terre peinte kasséna montrant {subject} : murs arrondis en terre couverts de bandes géométriques peintes à la main de triangles, de chevrons et de damiers en latérite rouge, graphite noir et kaolin blanc, surface brunie, lignes en bas-relief, plein soleil. Aucun texte, aucun logo, aucune personne, aucun sanctuaire, aucune tombe, aucun symbole rituel.`

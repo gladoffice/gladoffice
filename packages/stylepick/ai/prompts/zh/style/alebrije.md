@@ -7,6 +7,7 @@ swatch: ["#D81B60", "#00A6B4", "#F9C80E", "#F86624", "#662E9B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1b020694"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 糖骷髅和亡灵节套路、三维塑料感、潦草的纹样、暗淡颜色。
 
 ## 生图提示词模板
-`Oaxacan-style carved and painted wooden fantasy creature as {subject}: hybrid animal with bold carved facets, bright base colour covered in dense contrasting patterns of dots, stripes, zigzags and scales, matte acrylic finish, single figure on a plain background. No text, no logos, no skulls, no people.`
+`把{subject}做成瓦哈卡风格的雕刻彩绘木制奇幻生物：混合型动物，带有醒目的雕刻刀面，明亮的底色上覆满对比色的密集纹样，有圆点、条纹、锯齿和鳞片，哑光丙烯表面，素净背景上只放一个形象。不要文字、标志、骷髅、人物。`

@@ -7,6 +7,7 @@ swatch: ["#141414", "#C8282E", "#F2C12E", "#2E7D3A", "#F4F0E6"]
 winsBack: [svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"6adc947d"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una silueta contundente de tela recortada sobre fondo negro.
 Sombreado o degradados, escenas de batalla, deidades, insignias reales y composiciones rituales, composiciones abarrotadas, relleno acolchado.
 
 ## Plantilla de prompt de imagen
-`Abomey appliqué hanging showing {subject}: flat cut-cotton silhouettes in red, yellow, green and white sewn onto a black ground, widely spaced, visible stitched edges and slight puckering. No text, no logos, no faces, no deities, no royal insignia, no ritual symbols.`
+`Tapiz de aplicaciones de Abomey que muestra {subject}: siluetas planas de algodón recortado en rojo, amarillo, verde y blanco cosidas sobre un fondo negro, muy espaciadas, con bordes cosidos visibles y ligeros frunces. Sin texto, sin logotipos, sin rostros, sin deidades, sin insignias reales, sin símbolos rituales.`

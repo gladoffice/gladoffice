@@ -7,6 +7,7 @@ swatch: ["#EEE8DA", "#5F7257", "#2B2A27", "#A88B5E", "#C5C9C0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"5ac38f4b"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 整齐的宫廷场面、金色、浓重设色、穿古装摆姿势的文人。
 
 ## 生图提示词模板
-`Wei-Jin style mood showing {subject}: a bamboo grove with a seven-string zither left on a flat stone, an earthen wine jar and loosely rolled scrolls, mountain mist, free and unconstrained ink brushwork with pale ochre wash, much empty paper. No text, no logos, no seals, no faces.`
+`展现{subject}的魏晋风度氛围：竹林中，一张七弦琴搁在一块平石上，一只陶酒坛和松松卷起的书卷，山间薄雾，自由不拘的水墨笔触配淡淡的赭色渲染，大量留白的纸面。不要文字、徽标、印章、人脸。`
 
 ## 文案口吻
 短小的轶事和简省的对答；奇行异举照直记下，不加评论，机锋点到即止，带清谈的口语味。避免说教。示范：有人问他为何早早离席，他说月亮更好相处，不说话。

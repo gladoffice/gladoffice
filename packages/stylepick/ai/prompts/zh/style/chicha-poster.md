@@ -7,6 +7,7 @@ swatch: ["#000000", "#FF2BD6", "#FFF200", "#39FF14", "#FF6A00"]
 winsBack: []
 finish: [fluorescent]
 tier: short
+source: {"prompt":"8ab1fd4a"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 能读出来的乐队名和日期、粉彩或灰暗的颜色、渐变、照片、稀疏的版式。
 
 ## 生图提示词模板
-`Peruvian chicha poster showing {subject}: screen-printed fluorescent pink, yellow, green and orange inks on black, stacked rows of blocky hand-cut letter-like shapes with no readable words, simple stars and outlines, packed symmetric layout, slight misregistration. No readable text, no logos, no faces.`
+`秘鲁奇查海报，画面呈现{subject}：黑底上丝网印刷的荧光粉、黄、绿和橙色油墨，层层堆叠的手工刻切的方块状类字形，不构成任何可读的字词，简单的星星和轮廓线，密集对称的版面，轻微的套印错位。不要可辨认的文字，不要标志，不要人脸。`

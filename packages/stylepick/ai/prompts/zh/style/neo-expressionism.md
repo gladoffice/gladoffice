@@ -7,6 +7,7 @@ swatch: ["#D9362B", "#F2C23A", "#1F3E8A", "#1B1B1B", "#EFE6D2"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ea8a3a8e"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 工整的收尾、能读的字、仔细的透视、粉彩、可辨认的肖像。
 
 ## 生图提示词模板
-`Neo-expressionist painting of {subject}: crude raw simplified forms, thick black scribbled contours, clashing red, yellow and cobalt, drips, scratches and overpainted layers, deliberately rough, raw canvas patches. No text, no readable words, no logos, no faces.`
+`新表现主义绘画，描绘{subject}：粗犷原始的简化形体，粗黑的潦草轮廓，相互冲突的红、黄和钴蓝，滴溅、刮痕和层层覆盖的涂层，刻意粗糙，露出生帆布的块面。不要文字、可读的字词、标志和人脸。`

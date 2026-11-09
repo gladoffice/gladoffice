@@ -7,6 +7,7 @@ swatch: ["#F5F1EA", "#2C2A27", "#B9A48A", "#6E7B6C", "#E3D9CB"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"fc07f7b6"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 タオルの白鳥、ベッドの上のシャンパン、インフィニティプールの自撮り、ありきたりなロビー写真、金色のスクリプト体ロゴ、並んだ星のアイコン。
 
 ## 画像生成プロンプトのテンプレート
-`Hotel visual style showing {subject}: calm interior in soft natural light, linen, oak, plaster and brass details, neutral warm palette of sand, stone and taupe with a muted green, quiet symmetrical framing, generous negative space. No text, no logos, no real hotel brands, no faces.`
+`{subject}を題材にしたホテルのビジュアルスタイル：柔らかな自然光の穏やかな室内、リネン、オーク、漆喰、真鍮のディテール、サンド、ストーン、トープの暖かなニュートラルな配色にくすんだ緑を添えて、静かな左右対称のフレーミング、たっぷりの余白。文字なし、ロゴなし、実在のホテルブランドなし、顔なし。`
 
 ## 定番から一歩進めるには
 土地を主役にし、地元の素材、周辺地図、客室タイプごとの眺めを見せてください。鍵、スイッチ、文房具など、宿泊客が触れる小さな物を見せてください。部屋の説明は静かで正確な文で書いてください。

@@ -7,6 +7,7 @@ swatch: ["#0F1A3A", "#1F2E5C", "#D4AF5A", "#F1E4C0", "#7C8DB5"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"9b4c02b9"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo pequeñas estrellas doradas dispersas con una luna creciente.
 Rostros en soles y lunas, glifos zodiacales, cartas de tarot, fotografías de nebulosas y resplandor de neón.
 
 ## Plantilla de prompt de imagen
-`Celestial line-art design showing {subject}: fine gold line drawings of suns, crescent moons, small stars and constellation lines on deep midnight blue, thin orbit rings, dotted star-chart circles, delicate engraved detail. No text, no logos, no faces, no zodiac glyphs.`
+`Diseño celestial de arte lineal que muestra {subject}: finos dibujos de línea dorada de soles, lunas crecientes, pequeñas estrellas y líneas de constelaciones sobre azul medianoche intenso, finos anillos orbitales, círculos punteados de cartas estelares, delicado detalle grabado. Sin texto, sin logotipos, sin rostros, sin glifos zodiacales.`

@@ -7,6 +7,7 @@ swatch: ["#F6F3EA", "#1E3F8F", "#EDB82E", "#3F8A4C", "#D86A2B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"983ce670"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 印刷のように無機質な模様、滑らかなベクター塗り、多過ぎる色、ソンブレロや民族衣装の定型表現。
 
 ## 画像生成プロンプトのテンプレート
-`Talavera tin-glazed pottery painting with {subject} as the motif: milky white glaze, thick cobalt blue standing slightly raised, yellow, green and orange folk flowers, birds and rosettes, dotted borders, loose hand-painted strokes, soft glaze sheen. No text, no logos, no people.`
+`{subject}をモチーフにしたタラベラ焼の錫釉陶器の絵付け：乳白色の釉薬、わずかに盛り上がった厚いコバルトブルー、黄、緑、オレンジの素朴な花、鳥、ロゼット、点線の縁取り、のびのびした手描きの筆致、柔らかな釉薬の艶。文字、ロゴ、人物は入れない。`

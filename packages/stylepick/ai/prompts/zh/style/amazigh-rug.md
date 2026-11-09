@@ -7,6 +7,7 @@ swatch: ["#EEE6D6", "#2E2621", "#9A8F84", "#C49B66"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"87c7c58a"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 笔直整齐的线、鲜艳颜色、机织地毯的平板质感、刻意摆放的民族风道具。
 
 ## 生图提示词模板
-`{subject} with a Moroccan Middle Atlas wool rug: thick undyed cream wool pile, irregular hand-drawn dark brown lozenge grid and zigzag lines, shaggy uneven texture, soft daylight in a plain plaster room. No text, no logos, no faces.`
+`{subject}搭配一块摩洛哥中阿特拉斯羊毛绒毯：厚实的未染色奶白羊毛绒面，不规则的手绘感深褐色菱形格和折线，蓬松不匀的质感，素净灰泥房间里的柔和日光。不要文字、标志、人脸。`

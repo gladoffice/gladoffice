@@ -7,6 +7,7 @@ swatch: ["#F4F6FA", "#1C2236", "#5B6CFF", "#38C6D9", "#F27BC3"]
 winsBack: [svg-illustration, gradient-as-image]
 finish: [iridescent]
 tier: short
+source: {"prompt":"cb43286e"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 3Dレンダリングや三角形メッシュ、光沢のあるプラスチック、至る所に使う虹色のグラデーション、過剰なラメ、ぼやけた発光。
 
 ## 画像生成プロンプトのテンプレート
-`Flat 2D crystal facet illustration of {subject}: the subject drawn as a flat gemstone cutting diagram, each object divided into a few dozen large flat polygon facets with crisp straight edges and thin bright edge lines, each facet one flat tint with no gradient or 3D shading, light splitting into narrow prism bands of violet, cyan and pink along a few edges, a few small sparkles, clean light ground. Not a 3D render and not a low-poly mesh. No text, no logos, no people.`
+`{subject}の平面的な2Dクリスタルのファセットイラスト：題材を平らな宝石のカット図のように描き、各物体を数十の大きな平らな多角形のファセットに分け、くっきりした直線の縁と細く明るい縁線、各ファセットはグラデーションも3Dの陰影もない単色の平らな色味、いくつかの縁に沿って光が紫、シアン、ピンクの細いプリズムの帯に分かれ、小さなきらめきがいくつか、清潔な明るい地。3Dレンダリングでもローポリのメッシュでもない。文字、ロゴ、人物は入れない。`

@@ -7,6 +7,7 @@ swatch: ["#C9CCCF", "#8D9196", "#2A2B2E", "#F2A93B", "#6B4428"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"7f13972d"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une rangée de boutons moletés, ou un vumètre à lueur ambr
 Les marques ou étiquettes lisibles, le plastique noir brillant, les LED bleues, des boutons placés au hasard.
 
 ## Modèle de prompt d’image
-`1970s silver hi-fi design showing {subject}: brushed aluminium faceplates, rows of knurled knobs and toggle switches, backlit analogue meters glowing amber, walnut-veneer side panels, precise machined detail, product shot on a dark shelf. No text, no logos, no brand names, no people, no faces.`
+`Design hi-fi argenté des années 1970 montrant {subject} : façades en aluminium brossé, rangées de boutons moletés et d’interrupteurs à bascule, vumètres analogiques rétroéclairés d’un éclat ambré, flancs en placage de noyer, détails usinés précis, photo de produit sur une étagère sombre. Pas de texte, pas de logo, pas de nom de marque, pas de personne, pas de visage.`

@@ -7,6 +7,7 @@ swatch: ["#EEF0E8", "#3F5E4E", "#8DB38B", "#D98C5F", "#5A6B7A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ebc07ae6"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una aguada brumosa degradada tras una planta nítida en tinta y color.
 Modelado duro de pintura al óleo, fondos planos vacíos, contornos rígidos, paisajes templados del norte, inscripciones falsas.
 
 ## Plantilla de prompt de imagen
-`Lingnan-school painting style showing {subject}: Chinese ink brushwork fused with Western light and atmosphere, soft graded washes of mist or dusk, banana leaves, kapok blossoms or egrets, naturalistic colour with real light direction, distant forms dissolving into haze, misty grey-green, jade and kapok red-orange. No text, no calligraphy, no seals, no logos, no faces.`
+`Pintura al estilo de la escuela de Lingnan que muestra {subject}: pincelada de tinta china fusionada con la luz y la atmósfera occidentales, suaves aguadas graduadas de bruma o crepúsculo, hojas de plátano, flores de kapok o garcetas, color naturalista con una dirección de luz real, formas lejanas que se disuelven en la neblina, gris verdoso brumoso, jade y rojo anaranjado de kapok. Sin texto, sin caligrafía, sin sellos, sin logotipos, sin rostros.`

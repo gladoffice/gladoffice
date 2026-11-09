@@ -7,6 +7,7 @@ swatch: ["#0D0F12", "#2B2F36", "#C9CDD2", "#B0161E"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"b79ade81"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo la larga línea de brillo sobre una superficie pintada oscura.
 Automóviles con desenfoque de velocidad en carreteras de montaña al atardecer, humo de neumáticos, texto cromado, texturas de fibra de carbono como fondo, iconos de velocímetro.
 
 ## Plantilla de prompt de imagen
-`Automotive visual style showing {subject}: dark studio with long softbox reflections across painted metal, crisp highlight lines, graphite and black palette with one deep red, low three-quarter camera angle, generous negative space. No text, no logos, no real car brands or badges, no faces.`
+`Estilo visual de automoción que muestra {subject}: estudio oscuro con largos reflejos de softbox sobre metal pintado, líneas de brillo nítidas, paleta de grafito y negro con un rojo intenso, ángulo de cámara bajo en tres cuartos, amplio espacio negativo. Sin texto, sin logotipos, sin marcas ni insignias reales de coches, sin rostros.`
 
 ## Más allá de lo convencional
 Céntrate en detalles, una junta, un interruptor o un asiento cosido, fotografiados a escala macro; muestra el proceso de diseño con modelos de arcilla y dibujos con cinta; presenta las especificaciones como cifras grandes y tranquilas sobre un fondo claro.

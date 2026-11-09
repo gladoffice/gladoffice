@@ -7,6 +7,7 @@ swatch: ["#E8C98F", "#A9D3C1", "#E9B7AE", "#F4EFE6", "#3F7FB5"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"2bdd0e7b"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 旗帜、徽章或那个年代的宣传品、残破废墟的套路、玻璃高楼、灰色粗野主义混凝土。
 
 ## 生图提示词模板
-`Asmara modernist architecture showing {subject}: 1930s streamlined building with curved corners, cantilevered concrete wings, porthole windows and ribbon balconies, pastel ochre, mint and pink stucco, high sun and hard shadows on a palm-lined avenue. No text, no logos, no flags, no people.`
+`呈现{subject}的阿斯马拉现代主义建筑：20世纪30年代的流线型建筑，弧形转角，悬挑的混凝土翼板，舷窗和带状阳台，赭黄、薄荷绿和粉红色的灰泥，烈日与硬朗阴影下的棕榈林荫大道。不要文字、标志、旗帜、人物。`

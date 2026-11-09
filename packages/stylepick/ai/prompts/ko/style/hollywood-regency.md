@@ -7,6 +7,7 @@ swatch: ["#111111", "#F5F1EA", "#1E6B52", "#E9A3B5", "#C9A14A"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"a38f1b3c"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 투박한 나무, 무광 흙색, 두꺼운 판 형태의 황동, 군중이나 유명인 이미지, 저렴한 플라스틱 광택.
 
 ## 이미지 프롬프트 템플릿
-`Hollywood Regency interior showing {subject}: high-gloss black lacquer, mirrored furniture and polished brass, bold black-and-white floor, tufted velvet in emerald or pink, palm-leaf wallpaper, symmetrical room, glamorous soft lighting. No text, no logos, no people, no faces.`
+`{subject}의 모습을 담은 할리우드 리젠시 인테리어: 고광택 검정 옻칠, 거울 가구와 광낸 황동, 대담한 흑백 바닥, 에메랄드색 또는 분홍색 터프팅 벨벳, 야자잎 벽지, 좌우 대칭의 방, 화려하고 부드러운 조명. 글자, 로고, 사람, 얼굴은 넣지 마세요.`

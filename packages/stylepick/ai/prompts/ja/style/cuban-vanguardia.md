@@ -7,6 +7,7 @@ swatch: ["#2BB3B1", "#F2C230", "#E5674D", "#3C8D40", "#2A2A3A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"3e257d07"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 クラシックカーや葉巻の定型表現、政治的な図像、くすんだグレーのキュビスム、写真のような写実性、空白。
 
 ## 画像生成プロンプトのテンプレート
-`Cuban vanguardia painting of {subject}: tropical cubism with fragmented planes, half-moon stained-glass fanlights and curling wrought-iron grilles, palm fronds and fruit, saturated turquoise, yellow, coral and green, dark outlines. No text, no logos, no human faces.`
+`{subject}のキューバの前衛絵画：断片化した面による熱帯のキュビスム、半月形のステンドグラスの扇窓と渦巻く錬鉄の格子、ヤシの葉と果実、彩度の高いターコイズ、黄、コーラル、緑、濃い輪郭線。文字、ロゴ、人間の顔は入れない。`

@@ -7,6 +7,7 @@ swatch: ["#EDE3CF", "#C98A2B", "#6B7A3A", "#D8664E", "#1E1C1A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"55bf2414"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que deux encres terreuses superposées avec un léger décalage de
 Slogans et emblèmes politiques, encres fluorescentes, trames photographiques, calage d’une perfection numérique, clichés d’affiche touristique.
 
 ## Modèle de prompt d’image
-`Puerto Rican mid-century silkscreen poster showing {subject}: hand-cut stencil shapes in four to six flat overprinted inks, stylised palms, hills and fishing boats, earthy ochre, olive, coral and black on cream paper, slight registration shifts and screen texture, lettering areas left as blank blocks. No text, no lettering, no logos, no political slogans or party emblems, no human faces.`
+`Affiche sérigraphiée portoricaine du milieu du siècle montrant {subject} : formes de pochoir découpées à la main en quatre à six encres plates en surimpression, palmiers stylisés, collines et bateaux de pêche, ocre terreux, olive, corail et noir sur papier crème, légers décalages de repérage et texture de l’écran, zones de lettrage laissées en blocs vides. Pas de texte, pas de lettrage, pas de logo, pas de slogan politique ni d’emblème de parti, pas de visage humain.`

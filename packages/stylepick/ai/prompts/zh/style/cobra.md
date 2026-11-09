@@ -7,6 +7,7 @@ swatch: ["#F2EADB", "#E23A2B", "#F2C12E", "#2456A6", "#1B1B1B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1992d4d5"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 仔细的素描、整齐的轮廓、灰暗的颜色、写实的解剖、数字化的干净。
 
 ## 生图提示词模板
-`CoBrA-style painting of {subject}: childlike spontaneous creatures, beasts and birds with big eyes and wobbly limbs, thick bright oil paint straight from the tube, raw broken black outlines, red, yellow, blue and white smeared together, crowded joyful chaos. No text, no logos, no realistic faces.`
+`{subject}的眼镜蛇画派风格绘画：天真自发的生灵、野兽和飞鸟，大眼睛，肢体歪歪扭扭，直接从颜料管挤出的浓厚明亮油画颜料，粗粝断续的黑色轮廓线，红、黄、蓝、白涂抹混在一起，拥挤而欢快的混乱。不要文字，不要标志，不要写实的人脸。`

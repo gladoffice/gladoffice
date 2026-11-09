@@ -7,6 +7,7 @@ swatch: ["#8E2A2A", "#2C3E6B", "#C98B2E", "#4F6B3A", "#E7D7B5"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d0ed04ec"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 短く整ったカーペットの毛足、硬いベクターの縁、単色の平塗り、毛足に埋もれる細かい描写。
 
 ## 画像生成プロンプトのテンプレート
-`Finnish ryijy rug showing {subject}: long shaggy hand-knotted wool pile, blended colour fields that melt into each other, stylised trees, flowers and concentric shapes in deep red, blue, ochre and moss green, soft raking light across the pile. No text, no logos, no faces.`
+`{subject}を表したフィンランドのリュイユのラグ：手で結んだ長くふさふさした羊毛のパイル、互いに溶け合う色の面、深い赤、青、黄土色、苔緑で表した様式化された木、花、同心円の形、パイルを斜めに照らすやわらかな光。文字なし、ロゴなし、顔なし。`

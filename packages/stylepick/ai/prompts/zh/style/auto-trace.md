@@ -7,6 +7,7 @@ swatch: ["#F4F1EA", "#1F2933", "#C8553D", "#F28F3B", "#588B8B"]
 winsBack: [svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"1326ed95"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 干净的手绘曲线、渐变、超过八种颜色、颜色少到主体认不出来。
 
 ## 生图提示词模板
-`{subject} as a posterized auto-traced vector image: a photograph reduced to five to eight flat colour regions, blobby rounded contours where the tracer smoothed the edges, small islands and specks of colour, no gradients and no outlines, bold slightly crude look. No text, no logos, no faces.`
+`{subject}化作色块化的自动描摹矢量图：一张照片被压缩成五到八个平涂色区，描摹软件抹平边缘处留下鼓鼓囊囊的圆润轮廓，小色岛和碎点，没有渐变也没有描边，醒目而略显粗糙的观感。不要文字、标志、人脸。`

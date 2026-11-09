@@ -7,6 +7,7 @@ swatch: ["#C8102E", "#F2A900", "#00857C", "#5B2C83", "#1C1C1C"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"9351b8ff"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 宽檐帽、骷髅等戏服俗套，帮派标记，宗教圣像，灰暗粉彩，企业式扁平矢量。
 
 ## 生图提示词模板
-`Chicano art-style mural of {subject}: bold flat colour and flowing confident outlines painted on a stucco wall, lowrider craft details with fine curling pinstripes, deep candy paint and chrome trim, airbrushed sunset gradient, cut-paper banner borders, crimson, marigold, teal and violet. No text, no logos, no gang symbols, no religious figures, no faces.`
+`{subject}的奇卡诺艺术风格壁画：大胆的平涂色彩与流畅自信的轮廓线，绘在灰泥墙上，低底盘改装车的工艺细节配细密卷曲的拉花线，深邃的糖果漆与镀铬饰条，喷枪渐变的日落，剪纸旗帜边饰，绯红、万寿菊黄、青绿和紫罗兰。不要文字，不要标志，不要帮派符号，不要宗教人物，不要人脸。`

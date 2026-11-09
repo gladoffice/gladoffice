@@ -7,6 +7,7 @@ swatch: ["#FF2E88", "#FF9F1C", "#1FB5A8", "#7BC043", "#1A1A2E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d60ffada"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 영화배우와 유명인 얼굴, 장식으로 쓰는 신, 복사한 브랜드나 영화 포스터, 세피아 향수, 텅 빈 미니멀 레이아웃.
 
 ## 이미지 프롬프트 템플릿
-`Contemporary South Asian pop graphic showing {subject}: flat saturated hot pink, saffron, turquoise and parrot green fields, halftone photo-fragment collage, sign-painter scalloped borders and floral corners with drop shadows, slight ink misregistration, one clear central panel. No text, no logos, no faces, no religious figures, no film stars.`
+`{subject}의 모습을 담은 현대 남아시아 팝 그래픽: 평면적이고 채도 높은 핫 핑크, 사프란, 청록, 앵무새 초록의 색면, 하프톤 사진 조각 콜라주, 간판 화가 스타일의 물결 모양 테두리와 그림자가 진 꽃무늬 모서리 장식, 살짝 어긋난 잉크 인쇄, 중앙에 뚜렷한 패널 하나. 텍스트 없음, 로고 없음, 얼굴 없음, 종교적 인물 없음, 영화배우 없음.`

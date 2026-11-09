@@ -7,6 +7,7 @@ swatch: ["#14110D", "#5A4630", "#C9A05A", "#8E2A1E", "#E8E0CC"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f80a2a94"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 均一な照明、明るい背景、現代的な包装、漫画風の輪郭、積み上げた頭蓋骨、硬直した対称の列は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Dutch Golden Age still life of {subject}: objects on a table edge against a near-black brown background, single window light from the upper left, glistening fruit, reflective pewter and glass, meticulous oil glazing. No text, no logos, no people, no faces.`
+`{subject}を描いたオランダ黄金時代の静物画：ほぼ黒に近い茶色の背景を背にテーブルの端に置かれた物、左上からの単一の窓光、つややかな果物、光を反射するピューターとガラス、綿密な油彩のグレーズ。文字なし、ロゴなし、人物なし、顔なし。`

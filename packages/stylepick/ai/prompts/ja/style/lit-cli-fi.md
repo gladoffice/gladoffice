@@ -7,6 +7,7 @@ swatch: ["#ECE7DA", "#A9B8B5", "#5E7F86", "#C4A574", "#3A4246"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b11f5f93"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 災害映画の見世物、燃える惑星、説教じみた象徴、ディストピア的なクロム。
 
 ## 画像生成プロンプトのテンプレート
-`Climate fiction mood showing {subject}: a flooded city street at noon, boats moored to lamp posts, salt-stained walls with old waterlines, rooftop gardens and shade sails, heat haze on the horizon, sober documentary realism, bleached sand, sea-glass green and grey. No text, no logos, no faces.`
+`{subject}を題材にした気候変動フィクションの雰囲気：正午の水没した市街の通り、街灯柱につながれた舟、古い水位線が残る塩で白く汚れた壁、屋上庭園と日よけの帆布、地平線のかげろう、抑制の効いたドキュメンタリー・リアリズム、色あせた砂色、シーガラスグリーン、グレー。テキストなし、ロゴなし、顔なし。`
 
 ## 文章の語り口
 近未来を抑えた写実で描いてください。暑さや水に合わせて変わった習慣、小さな事実の積み重ね、複数の普通の人の視点を使ってください。説教や破滅の語り口は避けてください。例：火曜日、診療所行きの舟は、かつてバス停だった場所から出た。

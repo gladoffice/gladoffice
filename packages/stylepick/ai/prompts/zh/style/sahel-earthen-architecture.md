@@ -7,6 +7,7 @@ swatch: ["#C08A52", "#8E5B33", "#E9D3A8", "#F4EFE6", "#3A2A1E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"64ac6d54"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 锐利的混凝土棱角、鲜艳涂色、茂密绿植、套路沙丘、礼拜场景、俗气落日。
 
 ## 生图提示词模板
-`Sahelian earthen architecture showing {subject}: smooth hand-plastered ochre mud walls, rows of protruding palm-wood beams, tapering buttresses and cone-topped pinnacles, hard shadows from a low sun, pale sky. No text, no logos, no people, no religious figures.`
+`萨赫勒土坯建筑，呈现{subject}：手工抹平的赭色泥墙，一排排凸出的棕榈木梁，逐渐收窄的扶壁和锥顶小尖塔，低角度太阳投下的硬朗阴影，苍白的天空。不要文字，不要标志，不要人物，不要宗教人物。`

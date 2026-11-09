@@ -7,6 +7,7 @@ swatch: ["#F3EEE6", "#2B2A28", "#E2574C", "#3D8FC7", "#F2C14E"]
 winsBack: [real-imagery]
 finish: [matte]
 tier: short
+source: {"prompt":"675e097c"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 실제 크기의 현실 장소, 사람, 얼굴이 있는 피겨, 번들거리는 CGI 렌더링, 복잡하게 들어찬 장면, 브랜드 장난감.
 
 ## 이미지 프롬프트 템플릿
-`Toy diorama photograph of {subject}: the subject built as a small tabletop miniature from painted wooden blocks, simple plastic toys and handmade miniatures, slightly out of scale, cheerful toy colours, rounded edges and visible paint strokes, close-up with shallow depth of field so near and far edges blur, soft side light and soft shadows on a plain backdrop. No text, no logos, no people, no figurines with faces.`
+`{subject}의 장난감 디오라마 사진: 칠한 나무 블록, 단순한 플라스틱 장난감, 손으로 만든 미니어처로 작은 탁상 모형처럼 만든 주제, 크기가 약간 어긋남, 쾌활한 장난감 색, 둥근 모서리와 보이는 붓 자국, 가까운 가장자리와 먼 가장자리가 흐려지는 얕은 심도의 클로즈업, 무지 배경 위의 부드러운 측광과 부드러운 그림자. 글자, 로고, 사람, 얼굴이 있는 인형은 넣지 마세요.`

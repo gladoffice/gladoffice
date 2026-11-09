@@ -7,6 +7,7 @@ swatch: ["#F3EDE2", "#1D3557", "#E76F51", "#2A9D8F"]
 winsBack: [basic-shape-clipart, svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"700b47bf"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una franja de arcos de Truchet como borde o separador.
 Tamaños de baldosas mezclados sin regla, degradados o sombreado, caminos interrumpidos en los bordes de las baldosas, demasiados colores.
 
 ## Plantilla de prompt de imagen
-`{subject} built from Truchet tiles: a square grid of identical tiles with quarter-circle arcs, each tile rotated so the arcs join into continuous meandering paths, the subject's silhouette marked by a change of colour across the tiles, two or three flat colours. No text, no logos, no faces.`
+`{subject} construido con teselas de Truchet: una cuadrícula cuadrada de teselas idénticas con arcos de cuarto de círculo, cada tesela girada para que los arcos se unan en caminos continuos y sinuosos, la silueta del motivo marcada por un cambio de color entre las teselas, dos o tres colores planos. Sin texto, sin logotipos, sin rostros.`

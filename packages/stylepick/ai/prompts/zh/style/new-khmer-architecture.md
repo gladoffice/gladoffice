@@ -7,6 +7,7 @@ swatch: ["#EDE7DA", "#C9893B", "#7F7A70", "#2B2A27", "#6E8B5A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0860cc73"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 玻璃幕墙；阴天的灰光；粗重的粗野主义体块；寺庙屋顶的俗套。
 
 ## 生图提示词模板
-`New Khmer Architecture showing {subject}: 1960s tropical modernist concrete building with folded roof, deep brise-soleil sunscreens, raised floor on pilotis, shaded breezeway, white and ochre walls, harsh midday sun casting strong patterned shadows, palms. No text, no logos, no people, no faces.`
+`新高棉建筑，呈现{subject}：1960年代热带现代主义混凝土建筑，折板屋顶，深深的遮阳格栅，底层架空的柱廊，有遮蔽的通风走廊，白色和赭黄色墙面，正午烈日投下浓重的图案化阴影，棕榈树。不要文字、标志、人物和人脸。`

@@ -7,6 +7,7 @@ swatch: ["#E9E0CC", "#C0392B", "#1C1C1C", "#5B6E4F", "#D9A441"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b0c7b5b3"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 깔끔한 벡터 렌더링, 제목을 그대로 풀어낸 삽화, 여러 은유의 동시 사용, 충격을 위한 잔혹한 묘사, 매끈한 디지털 질감.
 
 ## 이미지 프롬프트 템플릿
-`Polish poster-school illustration showing {subject}: one surreal visual metaphor fusing two ideas into one form, hand-painted gouache and collage textures, red and black on a muted ground, large central form with quiet space around it. No text, no logos, no realistic faces.`
+`{subject}의 모습을 담은 폴란드 포스터 학파 일러스트: 두 아이디어를 하나의 형태로 융합한 초현실적 시각 은유 하나, 손으로 그린 과슈와 콜라주 질감, 차분한 바탕 위의 빨강과 검정, 주변에 고요한 여백을 둔 커다란 중심 형태. 글자, 로고, 사실적인 얼굴은 넣지 마세요.`

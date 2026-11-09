@@ -7,6 +7,7 @@ swatch: ["#26619C", "#D9472B", "#C9A04A", "#3D8C5A", "#F2E9D8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"edee51fe"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 西洋式の線遠近法、濁った色やくすんだ色、大まかな筆遣い、仮装の肖像画、書や宗教的人物。
 
 ## 画像生成プロンプトのテンプレート
-`Mughal miniature painting of {subject}: opaque watercolour with very fine brushwork on burnished paper, flat tilted perspective, lapis, vermilion and malachite with gold highlights, inner ruled frames and a wide floral border painted in gold. No text, no calligraphy, no logos, no religious figures, no people in costume.`
+`{subject}を描いたムガル細密画：磨いた紙に非常に細い筆づかいで描いた不透明水彩、平らに傾いた遠近法、ラピスラズリ、朱、マラカイトに金のハイライト、内側の罫線の枠と、金で描いた幅広の花柄の縁取り。文字、カリグラフィー、ロゴ、宗教的な人物、衣装をまとった人物は入れないでください。`

@@ -7,6 +7,7 @@ swatch: ["#EFE8D8", "#1E1E1E", "#8A8579", "#C9C0AC"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"09f89bac"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 灰色晕染、上色、漫画速度线和对话框、潦草的排线、没有机位感的平铺构图。
 
 ## 生图提示词模板
-`Chinese picture-story-book illustration of {subject}, 1960s–80s style: fine steel-pen lines, cross-hatched shadows in several densities, black ink on off-white paper, cinematic framing with a clear close-up or long shot. No text, no captions, no speech balloons, no logos, no colour.`
+`{subject}的中国连环画插图，20世纪60至80年代风格：细钢笔线条，多种密度的交叉排线阴影，米白纸上的黑墨，电影感取景，有清晰的特写或远景。不要文字、说明文字、对话气泡、标志、彩色。`

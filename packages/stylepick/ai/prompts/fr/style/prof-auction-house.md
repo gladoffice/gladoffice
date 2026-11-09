@@ -7,6 +7,7 @@ swatch: ["#ECEAE5", "#1F1F1F", "#2F4A3E", "#8C7B63"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0c8bd08e"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez que le grand numéro de lot à côté d’un objet photographié s
 Marteaux, cadres dorés partout, foules en tenue de soirée avec champagne, cordons de velours rouge.
 
 ## Modèle de prompt d’image
-`Auction-house catalogue style showing {subject}: a single object on a seamless grey sweep, soft directional studio light, catalogue-spread composition with a large empty margin, saleroom with dark green walls. No text, no logos, no faces.`
+`Style de catalogue de maison de ventes aux enchères montrant {subject} : un seul objet sur un fond continu gris, douce lumière directionnelle de studio, composition de double page de catalogue avec une large marge vide, salle des ventes aux murs vert foncé. Pas de texte, pas de logo, pas de visage.`
 
 ## Au-delà des codes
 Montrez l’état en gros plans, une égrenure, une marque d’atelier, une couture réparée ; présentez la vente en ligne comme un catalogue qu’on feuillette ; donnez à chaque vente sa couleur de mur.

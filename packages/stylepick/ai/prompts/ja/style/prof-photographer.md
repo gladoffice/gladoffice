@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#111111", "#9B9B9B", "#EDEDED"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d73532e9"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 カメラやレンズのアイコン、絞り羽根のロゴ、透かし、全作品を詰め込んだメイソンリーグリッド、ホバー時のズーム、手書き署名風のロゴ。
 
 ## 画像生成プロンプトのテンプレート
-`Photographer-portfolio visual style showing {subject}: single full-bleed photograph with natural light and honest colour, sequenced like a printed photobook, plain white or grey surround, minimal interface space. No text, no logos, no watermarks, no faces.`
+`{subject}を題材にした写真家のポートフォリオのビジュアルスタイル：自然光と素直な色の裁ち落としいっぱいの写真1枚、印刷された写真集のように順序立てた構成、無地の白かグレーの余白、インターフェース用の最小限のスペース。文字なし、ロゴなし、透かしなし、顔なし。`
 
 ## 定番から一歩進めるには
 プロジェクトに写真集のようなリズムをつけ、対になる写真と間を設けてください。コンタクトシート、試し刷り、セレクト用の壁を第2の層として見せてください。全体を白にする代わりに、シリーズごとに紙を思わせる独自の背景色を与えてください。

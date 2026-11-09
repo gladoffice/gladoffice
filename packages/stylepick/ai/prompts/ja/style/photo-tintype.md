@@ -7,6 +7,7 @@ swatch: ["#1C1A17", "#4B463F", "#8F8A7F", "#D3CDBF", "#6B5437"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"21321207"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 現代の写真のセピアフィルター、端から端までの鮮明さ、色、動き、デジタルの傷の重ね合わせ。
 
 ## 画像生成プロンプトのテンプレート
-`Wet-plate collodion tintype of {subject}: silvery grey tones on a dark lacquered metal plate, very shallow focus, swirling soft edges, irregular collodion pour marks at the borders, long-exposure stillness. No text, no logos, no color, no faces.`
+`{subject}の湿板コロジオン・ティンタイプ：暗い漆塗りの金属板に銀色がかったグレーの色調、非常に浅いピント、渦を巻くような柔らかい縁、縁にコロジオンを注いだ不規則な跡、長時間露光の静けさ。文字、ロゴ、色、顔は入れないでください。`

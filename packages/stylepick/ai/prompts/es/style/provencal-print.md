@@ -7,6 +7,7 @@ swatch: ["#E3A82B", "#B23A2E", "#6B7A3A", "#2F5D9E", "#F5EBD3"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"2a71ee46"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una banda de borde floral a rayas en azafrán y rojo granza.
 Flores grandes aisladas, aguadas pastel, fotografías de campos de lavanda, repeticiones digitales perfectas sin errores de estampación.
 
 ## Plantilla de prompt de imagen
-`Provençal printed cotton showing {subject}: small repeating block-printed paisleys, sprigs and olive branches in saffron yellow, madder red, olive green and deep blue, a striped floral border, visible cotton weave. No text, no logos, no faces.`
+`Algodón estampado provenzal que muestra {subject}: pequeños cachemires, ramitas y ramas de olivo estampados a bloque en repetición, en amarillo azafrán, rojo granza, verde oliva y azul profundo, una cenefa floral a rayas, trama de algodón visible. Sin texto, sin logotipos, sin rostros.`

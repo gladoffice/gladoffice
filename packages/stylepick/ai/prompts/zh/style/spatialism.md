@@ -7,6 +7,7 @@ swatch: ["#C8102E", "#F4F1EA", "#1A1A1A", "#2F5FA8", "#D9C8A0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"54870335"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 粗暴撕裂、多种颜色、画上去的图像、满铺肌理、排成图案的孔洞。
 
 ## 生图提示词模板
-`Spatialist artwork of {subject}: a flat monochrome canvas in one saturated colour opened by a few clean vertical slits or a scattered constellation of punctures, cut edges curling slightly inward, dark depth behind each opening, thin highlights and shadows along the cuts. No text, no logos, no faces.`
+`{subject}的空间主义作品：一块平整的单色画布，以一种饱和的颜色，被几道干净利落的竖向切口划开，或散布着星座般的穿孔，切开的边缘微微向内卷曲，每个开口后面是深邃的黑暗，切口沿线有细细的高光与阴影。不要文字，不要标志，不要人脸。`

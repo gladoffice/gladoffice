@@ -7,6 +7,7 @@ swatch: ["#EDE3D0", "#B4702F", "#4F6B4A", "#2E2B28", "#C9A24B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"00baf7d3"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une plante indigène stylisée, en une seule encre.
 Détail botanique, dégradés, plus de trois couleurs, clichés de souvenir kangourou, motifs de points.
 
 ## Modèle de prompt d’image
-`1940s–50s Australian modernist screen-printed textile showing {subject}: bold simplified native flowers, gum leaves, seed pods and shells in two or three flat inks, ochre, eucalyptus green and charcoal on oatmeal linen, visible slub and slight misregistration. No text, no logos, no people, no faces.`
+`Textile moderniste australien des années 1940-1950 imprimé à la sérigraphie montrant {subject} : fleurs indigènes, feuilles de gommier, gousses de graines et coquillages audacieusement simplifiés en deux ou trois encres plates, ocre, vert eucalyptus et anthracite sur lin couleur flocon d’avoine, irrégularités du fil visibles et léger défaut de repérage. Pas de texte, pas de logo, pas de personne, pas de visage.`

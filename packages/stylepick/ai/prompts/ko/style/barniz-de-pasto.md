@@ -7,6 +7,7 @@ swatch: ["#C8202F", "#2E8B57", "#2F5FA8", "#C0C0C0", "#1E1A17"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"48fa9ba4"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 붓 자국, 그라데이션, 두껍고 불투명한 물감, 무광 표면, 빽빽하고 무작위인 무늬는 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Colombian barniz de Pasto showing {subject}: a wooden box or bowl decorated with thin stretched films of coloured mopa-mopa resin, flat birds, flowers and geometric borders with sharp cut edges, glossy translucent red, green and blue layers over silver leaf, dark wood ground. No text, no logos, no people, no faces.`
+`콜롬비아 바르니스 데 파스토에 담은 {subject}: 얇게 늘인 색색의 모파모파 수지 막으로 장식한 나무 상자나 사발, 날카롭게 잘라 낸 가장자리의 평평한 새, 꽃, 기하학적 테두리, 어두운 나무 바탕의 은박 위에 겹친 윤기 나는 반투명 빨강, 초록, 파랑 층. 텍스트, 로고, 사람, 얼굴은 넣지 마세요.`

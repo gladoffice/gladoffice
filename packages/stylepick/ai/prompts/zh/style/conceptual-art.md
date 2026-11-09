@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#ECECEA", "#1A1A1A", "#8C8C8C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f7780b51"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 有表现力的笔触、装饰、戏剧性灯光、大小或间距不一、画面里的说明文字、只拍一张主图。
 
 ## 生图提示词模板
-`Conceptual art documentation about {subject}: four equally sized black-and-white photographs recording the same object rotated by a quarter-turn at each step, neutral light, plain white mounts and wide spacing. No text, no letters, no numbers, no logos, no faces.`
+`关于{subject}的观念艺术记录文献：四张等大的黑白照片，记录同一物体每次旋转四分之一圈的状态，中性光线，素白衬纸与宽阔的间距。不要文字，不要字母，不要数字，不要标志，不要人脸。`

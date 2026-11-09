@@ -7,6 +7,7 @@ swatch: ["#EADCC6", "#2E2620", "#7A3E2A", "#C9A77C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"5df6ee5d"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un motif gratté clair sur engobe sombre.
 Des traits peints au pinceau au lieu de gravés, plus de deux teintes de terre, une surface plane au lieu d’un volume courbe, un détail si fin qu’il s’effriterait.
 
 ## Modèle de prompt d’image
-`Sgraffito pottery depicting {subject}: dark brown slip scratched through to pale clay, crisp carved lines and cleared background areas, bold simple motifs wrapping around a curved vessel or plate, satin clear glaze, soft side light. No text, no logos, no faces.`
+`Céramique au sgraffito représentant {subject} : engobe brun foncé gratté jusqu’à l’argile claire, lignes gravées nettes et zones de fond dégagées, motifs simples et audacieux qui s’enroulent autour d’un récipient bombé ou d’une assiette, glaçure transparente satinée, lumière douce de côté. Pas de texte, pas de logo, pas de visage.`

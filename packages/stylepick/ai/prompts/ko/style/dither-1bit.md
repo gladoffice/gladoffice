@@ -7,6 +7,7 @@ swatch: ["#000000", "#FFFFFF", "#F0EEE6", "#2B2B2B"]
 winsBack: [pure-black]
 finish: [matte]
 tier: short
+source: {"prompt":"7a85e607"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 회색 픽셀이나 부드럽게 처리한 가장자리, 흐릿한 확대, 유색 틴트, 단색 회색처럼 보일 정도로 미세한 패턴은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`{subject} as a 1-bit dithered image: only black and white pixels, mid-tones built from ordered Bayer crosshatch patterns and error-diffusion speckle, crisp square pixels with no anti-aliasing, low resolution, strong contrast. No text, no logos, no faces.`
+`1비트 디더링 이미지로 표현한 {subject}: 검정과 흰색 픽셀만 사용, 중간 톤은 정렬된 베이어 크로스해치 패턴과 오차 확산 점무늬로 구성, 안티앨리어싱 없는 선명한 정사각형 픽셀, 낮은 해상도, 강한 대비. 텍스트 없음, 로고 없음, 얼굴 없음.`

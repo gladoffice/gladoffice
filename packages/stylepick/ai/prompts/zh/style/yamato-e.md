@@ -7,6 +7,7 @@ swatch: ["#F1E7D0", "#3F7A5A", "#C8452E", "#D9B24C", "#2A2622"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"84e6be8d"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 焦点透视、明暗、细致的面孔、书法、鲜艳的合成色。
 
 ## 生图提示词模板
-`Yamato-e handscroll painting of {subject}: bird's-eye view with the roofs removed, steep parallel diagonals, flat mineral green, vermilion and white, drifting gold cloud bands dividing the scenes, paper ground. No text, no calligraphy, no logos, no faces.`
+`大和绘手卷画，描绘{subject}：去掉屋顶的鸟瞰视角，陡峭平行的斜线，平涂的矿物绿、朱红和白色，飘浮的金色云带分隔各个场景，纸本底色。不要文字、书法、标志和人脸。`

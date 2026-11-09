@@ -7,6 +7,7 @@ swatch: ["#EFE6D2", "#2F2A24", "#B5452B", "#3F7C6B", "#C9A45C"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"83604ef0"}
 ---
 
 ## Technique
@@ -22,7 +23,7 @@ N’empruntez qu’un fin dessin à l’encre avec une seule couleur minérale d
 Les sceaux et la calligraphie, les touches épaisses, l’ombrage occidental avec ombres portées, les couleurs néon saturées, les fonds encombrés.
 
 ## Modèle de prompt d’image
-`Chinese gongbi fine-brush painting of {subject} on silk: precise ink outlines, layered mineral colours with delicate gradations, careful realistic detail, muted warm silk ground, generous empty space. No seals, no calligraphy, no text, no logos, no people, no faces.`
+`Peinture gongbi chinoise au pinceau fin représentant {subject} sur soie : contours à l’encre précis, couleurs minérales en couches aux dégradés délicats, détails réalistes soignés, fond de soie chaud et sourd, généreux espace vide. Sans sceau, sans calligraphie, sans texte, sans logo, sans personne, sans visage.`
 
 ## Notes pour le code
 Les images doivent être des bitmaps générés. Utilisez un fond soie chaud, un brun encre profond pour le texte et le cinabre comme accent. Associez une police chinoise de style Song ou Kai et un serif raffiné pour le latin ; gardez des bordures très fines et peu de décor.

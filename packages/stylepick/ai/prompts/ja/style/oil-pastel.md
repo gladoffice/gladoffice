@@ -7,6 +7,7 @@ swatch: ["#F7F4EE", "#E6392F", "#F5B700", "#1F7A8C", "#2E2A6B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"5b7652b6"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 滑らかで均一な塗り、微細な描写、ソフトパステルの粉っぽさ、混ぜすぎによる濁り。
 
 ## 画像生成プロンプトのテンプレート
-`Oil pastel drawing of {subject}: thick waxy strokes, smeared blending where colors overlap, bright saturated colors on white paper, thin lines scratched through the top layer, energetic marks. No text, no logos, no faces.`
+`{subject}を描いたオイルパステル画：厚みのあるろう状のストローク、色が重なるところは擦ってなじませ、白い紙に明るく彩度の高い色、上の層を引っかいて出した細い線、勢いのあるマーク。文字、ロゴ、顔は入れないでください。`

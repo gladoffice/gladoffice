@@ -7,6 +7,7 @@ swatch: ["#0E0E10", "#C2273A", "#F2E6D5", "#3E7A3C", "#C9A44A"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"afada43e"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une seule rose lumineuse et quelques feuilles sur noir.
 Les fonds blancs ou pastel, les fleurs vectorielles plates, un plateau rempli bord à bord, les rinceaux de baies rouge et or.
 
 ## Modèle de prompt d’image
-`Zhostovo painted tray showing {subject}: a lush bouquet of roses, peonies and small wild flowers in layered oil paint on glossy black lacquered metal, petals built from dark shadows to bright highlights, thin gold ornamental border, oval tray edge. No text, no logos, no faces.`
+`Plateau peint de Jostovo montrant {subject} : un luxuriant bouquet de roses, de pivoines et de petites fleurs sauvages en peinture à l’huile en couches sur métal laqué noir brillant, pétales construits des ombres sombres aux rehauts lumineux, fine bordure ornementale dorée, bord de plateau ovale. Pas de texte, pas de logo, pas de visage.`

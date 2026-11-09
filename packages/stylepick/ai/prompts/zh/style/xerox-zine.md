@@ -7,6 +7,7 @@ swatch: ["#F2F2EE", "#0A0A0A", "#8C8C8C", "#D7262E"]
 winsBack: [pure-black]
 finish: [matte]
 tier: full
+source: {"prompt":"0d38dd54"}
 ---
 
 ## 做法
@@ -22,7 +23,7 @@ tier: full
 平滑渐变、干净的矢量形、全彩、图里可读的文字、精致的数码拼贴。
 
 ## 生图提示词模板
-`Photocopied zine page showing {subject}: high-contrast black-and-white toner texture, speckles and streaks, cut-and-paste edges at slight angles, cheap white paper. No readable text, no logos, no people, no faces.`
+`复印小志页面，呈现{subject}：高对比的黑白碳粉质感，斑点与条纹，略带倾斜角度的剪贴边缘，廉价白纸。不要可辨认的文字，不要标志、人物和人脸。`
 
 ## 代码实现提示
 图像必须是位图。界面里用纯黑和米白，剪下来的色块用transform: rotate(-1deg) 稍稍转一下，再叠一层碳粉斑点位图。适合打字机字体或窄体怪诞无衬线；点缀最多一种红。

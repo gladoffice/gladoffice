@@ -7,6 +7,7 @@ swatch: ["#4B3222", "#1E1712", "#F1E2C2", "#D99A4E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"09a7b121"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 선반 가공 구슬이 없는 레이저 커팅 평판, 밝은 나무, 그림자 무늬 없는 강하고 평평한 조명.
 
 ## 이미지 프롬프트 템플릿
-`{subject} seen through a mashrabiya screen: dense lattice of lathe-turned dark wooden spindles and beads, small geometric panels set in the grid, bright sun outside breaking into a fine pattern of light dots on a cool shaded interior. No text, no logos, no faces.`
+`마슈라비야 격자 너머로 보이는 {subject}: 선반으로 깎은 짙은 색 나무 막대와 구슬로 이루어진 촘촘한 격자, 격자 사이에 끼운 작은 기하학 패널, 바깥의 밝은 햇빛이 시원하고 그늘진 실내에서 고운 빛 점 무늬로 부서짐. 텍스트, 로고, 얼굴을 넣지 마세요.`

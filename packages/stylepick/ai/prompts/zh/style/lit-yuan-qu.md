@@ -7,6 +7,7 @@ swatch: ["#EDE2C8", "#B8322A", "#2F5C6E", "#E0A43A", "#2A2522"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"575aa69a"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 文人式的清雅克制、淡墨、脸谱俗套、光亮渲染。
 
 ## 生图提示词模板
-`Yuan qu mood showing {subject}: an open-air theatre stage in a busy market town, red pillars and a painted cloth backdrop, lanterns, a teahouse and a wine shop with blank shop flags, lively multiblock colour woodcut with bold black outlines and slightly misregistered colour blocks, vermilion, indigo and yellow. No text, no logos, no faces.`
+`展现{subject}的元曲氛围：热闹集镇上的露天戏台，红柱子和彩绘布景，灯笼，茶馆和酒肆挑着空白的店幌，鲜活的多版套色木刻，粗黑轮廓线和略微套印不准的色块，朱红、靛蓝和黄色。不要文字、徽标、人脸。`
 
 ## 文案口吻
 口语入曲，雅俗混用，加衬字凑节奏，自嘲带笑，押韵能唱。避免庄重板正。示范：功名是一碗凉了的面，吃慢了，就坨成一团。

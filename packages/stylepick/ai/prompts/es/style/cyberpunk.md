@@ -7,6 +7,7 @@ swatch: ["#0A0E1A", "#FF2E97", "#00E5FF", "#F5F7FA", "#3B4A6B"]
 winsBack: [cyan-neon-on-black, glow]
 finish: [fluorescent]
 tier: full
+source: {"prompt":"fd7a2639"}
 ---
 
 ## Cómo funciona
@@ -22,7 +23,7 @@ Toma solo una luz de contorno neón o una superficie mojada y reflectante.
 Letreros o nombres de marca legibles, luz diurna, ciencia ficción limpia y minimalista, escenas sangrientas y rostros humanos.
 
 ## Plantilla de prompt de imagen
-`Cyberpunk scene of {subject}: a rain-soaked night, glowing signage without readable text, magenta and cyan reflections on wet surfaces, dense tech clutter, haze and steam. No text, no letters, no logos, no people, no faces.`
+`Escena ciberpunk de {subject}: una noche empapada de lluvia, letreros luminosos sin texto legible, reflejos magenta y cian en superficies mojadas, densa maraña tecnológica, bruma y vapor. Sin texto, sin letras, sin logotipos, sin personas, sin rostros.`
 
 ## Notas de código
 Las imágenes deben ser imágenes ráster generadas. Aquí se permiten el neón sobre casi negro y el resplandor: usa un fondo azul muy oscuro, cuerpo de texto blanco y resplandor solo en títulos y un elemento destacado. Funciona una tipografía de títulos técnica condensada; reserva la monoespaciada solo para datos.

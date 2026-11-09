@@ -7,6 +7,7 @@ swatch: ["#4FB3B0", "#F28C6B", "#F5DE6A", "#F7F5EF", "#6C7A80"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"2374cc83"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une frise de lambrequins blancs festonnés sur un mur pastel.
 Peinture neuve brillante, villas en béton, clichés de palmiers de brochure, lumière grise.
 
 ## Modèle de prompt d’image
-`Caribbean gingerbread fretwork showing {subject}: timber verandas and eaves with lacy sawn fretwork and balustrades, steep corrugated tin roofs, louvred jalousie shutters, painted in sun-faded turquoise, coral, lemon and white, bright tropical daylight. No text, no logos, no people, no faces.`
+`Boiseries ajourées gingerbread des Caraïbes montrant {subject} : vérandas et avant-toits en bois ornés de dentelles de bois découpées à la scie et de balustrades, toits raides en tôle ondulée, volets à jalousies, peints en turquoise, corail, citron et blanc passés au soleil, lumière tropicale vive. Aucun texte, aucun logo, aucune personne, aucun visage.`

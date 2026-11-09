@@ -7,6 +7,7 @@ swatch: ["#E9E1CF", "#B23A2E", "#2E5A9A", "#6E8B4E", "#3A3026"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9f7f4e7e"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 宗教的人物や場面、劇的な明暗対比、空気によるぼかし、厚塗り、甘すぎる色。
 
 ## 画像生成プロンプトのテンプレート
-`Nazarene painting of {subject}: crisp contour drawing, pure unbroken local colour under even daylight, fresco-like clarity, Italianate hill towns and orderly gardens, clear air without haze. No text, no logos, no religious figures, no faces.`
+`{subject}を描いたナザレ派の絵画：くっきりした輪郭線の描画、均一な昼光のもとでの混じりけのない固有色、フレスコのような明晰さ、イタリア風の丘の町と整然とした庭園、霞のない澄んだ空気。文字、ロゴ、宗教的な人物、顔は入れないでください。`

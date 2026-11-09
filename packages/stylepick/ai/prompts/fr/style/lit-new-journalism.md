@@ -7,6 +7,7 @@ swatch: ["#F2EDE2", "#D9412B", "#2D6A8E", "#E8B53A", "#1C1C1C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"dd489f54"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez qu’un instantané au flash, cadré serré.
 La photo de banque d’images propre, les mises en page sages et centrées, la nostalgie sépia.
 
 ## Modèle de prompt d’image
-`New Journalism mood showing {subject}: a late-1960s image-only magazine feature spread with blank caption areas, flash-lit snapshots of a motel pool, a convertible and a crowded press room, grainy high-contrast colour film, bold tight cropping and photos butting edge to edge, tomato red, pool blue and yellow. No text, no letters, no numerals, no logos, no faces.`
+`Ambiance du Nouveau journalisme montrant {subject} : une double page de reportage de magazine de la fin des années 1960 composée d’images seules, avec des zones de légende vides, instantanés au flash d’une piscine de motel, d’un cabriolet et d’une salle de presse bondée, pellicule couleur granuleuse très contrastée, cadrages serrés et audacieux, photos bord à bord, rouge tomate, bleu piscine et jaune. Pas de texte, pas de lettre, pas de chiffre, pas de logo, pas de visage.`
 
 ## Ton des textes
 Du reportage écrit comme un roman : scène après scène, dialogues complets, l’auteur présent dans la pièce, détails de statut social, ponctuation utilisée comme du son. Évitez le ton neutre de dépêche. Exemple : La piscine du motel était vide, l’enseigne clignotait en deux couleurs, et l’équipe mentait déjà sur l’heure.

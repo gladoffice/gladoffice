@@ -7,6 +7,7 @@ swatch: ["#EDE6D8", "#B5473A", "#3F6B5A", "#D9A441", "#2E3A59"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"2ff01d56"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 冒充刺绣的印花布、矢量平涂、针脚都朝一个方向、机绣般的整齐、把布面绣满。
 
 ## 生图提示词模板
-`Hand embroidery of {subject} on natural linen: satin and long-and-short stitch fills following the form, stem-stitch outlines, French knots, six to eight cotton and silk thread colours with a soft sheen, visible weave and slight puckering, mostly bare cloth. No text, no logos, no faces.`
+`天然亚麻布上手绣的{subject}：顺着形体走向的缎面绣和长短针绣填充，茎绣轮廓，法式结粒绣，六到八种带柔和光泽的棉线与丝线颜色，可见的布纹和轻微的起皱，大部分留作素布。不要文字、标志、人脸。`

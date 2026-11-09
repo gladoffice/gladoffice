@@ -7,6 +7,7 @@ swatch: ["#A4362A", "#2F6B45", "#D9A63A", "#1E1814", "#C8A57A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"389df8b4"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una banda de rombos de cuero recortado con un fleco corto.
 Brillo de cuero sintético, patrones impresos, repujado de montura del Oeste, demasiados colores, escenas de vestuario.
 
 ## Plantilla de prompt de imagen
-`Saharan leatherwork showing {subject}: goatskin dyed red, green, yellow and black, geometric cut-leather appliqué, fine incised and stamped lines, long fringes and small metal studs, warm side light on soft leather. No text, no logos, no faces.`
+`Marroquinería sahariana que muestra {subject}: piel de cabra teñida de rojo, verde, amarillo y negro, aplicaciones geométricas de cuero recortado, finas líneas incisas y estampadas, largos flecos y pequeños tachones metálicos, luz lateral cálida sobre cuero suave. Sin texto, sin logotipos, sin rostros.`

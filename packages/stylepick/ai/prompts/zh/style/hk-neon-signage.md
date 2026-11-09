@@ -7,6 +7,7 @@ swatch: ["#120F14", "#E8323C", "#1FA35B", "#F6C445", "#F4EDE4"]
 winsBack: ["glow"]
 finish: [fluorescent]
 tier: short
+source: {"prompt":"54ebbca9"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 能读出的字或乱码伪字、孤零零一块整齐招牌、赛博朋克紫青色、雨夜反乌托邦、拿灯笼和龙凑数。
 
 ## 生图提示词模板
-`Hong Kong street-signage scene showing {subject}: dense stacked neon tubes and painted enamel signboards projecting over a narrow night street, red and green dominant with warm white, soft glow in damp air, reflections on wet pavement. No readable text, no logos, no faces.`
+`香港招牌街景，呈现{subject}：层层叠叠的霓虹灯管与手绘搪瓷招牌挑出在狭窄的夜街上空，以红色和绿色为主，配暖白，潮湿空气中的柔和光晕，湿漉漉路面上的倒影。不要可辨认的文字、标志、人脸。`

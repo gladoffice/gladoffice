@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#111111", "#6B6B6B", "#BDBDBD"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b1e2c4e5"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 윤곽선, 해칭, 회색 워시나 흐림, 하프톤처럼 보이는 크기가 섞인 점, 복잡한 배경.
 
 ## 이미지 프롬프트 템플릿
-`Stipple dotwork ink drawing of {subject}: tone built only from thousands of fine black pen dots on bright white paper, dense in the shadows and thinning to bare paper in the light, no outlines, no hatching, generous white space. No text, no logos, no halftone grid.`
+`{subject}의 스티플링 점묘 잉크 드로잉: 밝은 흰 종이 위의 수천 개의 가는 검은 펜 점만으로 쌓은 톤, 그림자에서는 촘촘하고 빛이 드는 곳에서는 맨종이가 드러나도록 성기게, 윤곽선 없음, 해칭 없음, 넉넉한 여백. 텍스트, 로고, 망점 격자는 넣지 마세요.`

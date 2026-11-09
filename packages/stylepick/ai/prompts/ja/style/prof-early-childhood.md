@@ -7,6 +7,7 @@ swatch: ["#FFF8EE", "#F7C8B6", "#A9D6C2", "#F9E08B", "#4A3F55"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"701e83a5"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 何でも虹色にすること、クレヨン風フォント、アルファベット積み木のクリップアート、興奮した大きなアニメの目、鮮やかな原色の使いすぎ、赤ちゃんのストック写真。
 
 ## 画像生成プロンプトのテンプレート
-`Early-childhood visual style showing {subject}: soft pastel flat illustration with chunky rounded shapes, simple friendly animals, wooden toys and felt textures, peach, mint, butter yellow and lilac on warm cream, gentle uncluttered composition. No text, no logos, no real cartoon characters, no faces of real children.`
+`{subject}を題材にした幼児教育・保育のビジュアルスタイル：ずんぐりした丸い形のやわらかなパステルのフラットイラスト、シンプルで親しみやすい動物、木のおもちゃとフェルトの質感、暖かなクリーム色の上にピーチ、ミント、バターイエロー、ライラック、穏やかで雑多でない構図。文字なし、ロゴなし、既存の漫画・アニメのキャラクターなし、実在の子どもの顔なし。`
 
 ## 定番から一歩進めるには
 単純な切り紙やフェルトの形からキャラクターを作り、実際の質感が伝わるよう撮影してください。木、羊毛、葉などの自然素材を配色のもとにしてください。日々の生活習慣を穏やかな絵のタイムラインで示してください。

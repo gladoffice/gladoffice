@@ -7,6 +7,7 @@ swatch: ["#111111", "#EDEBE6", "#E4412B", "#6B6B6B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"540f66f6"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 耳机、旋转的黑胶、声波图、均衡器柱、话筒、不分曲风一律黑底霓虹。
 
 ## 生图提示词模板
-`Record-label visual style showing {subject}: square album-cover composition, grainy flash-lit film photograph, bold graphic shapes, near-black ground with one strong colour, vinyl sleeve and paper textures. No readable text, no logos, no faces.`
+`展现{subject}的唱片公司视觉风格：方形专辑封面构图，带颗粒的闪光灯胶片摄影，醒目的图形形状，近黑底色上一种强烈的颜色，黑胶唱片套与纸张的质感。不要可辨认的文字，不要标志，不要人脸。`
 
 ## 不落俗套的做法
 把目录当识别：一条连续的编号，加一套每张都能变形的封面规则；展示试压片、封套打样、唱片中标；每个子厂牌换一种纸张或印刷工艺。

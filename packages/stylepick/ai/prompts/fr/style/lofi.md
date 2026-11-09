@@ -7,6 +7,7 @@ swatch: ["#2E2A4A", "#6B5B95", "#E9A87C", "#F4D9B0", "#8FA8B8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"62b6cc33"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que la lampe chaude dans un coin d’une scène violet-bleu, avec 
 Un personnage qui étudie au bureau, les détails nets, la lumière vive du jour, le fort contraste, les compositions chargées.
 
 ## Modèle de prompt d’image
-`Lo-fi anime illustration of {subject}: cozy room at dusk, simple clean anime shapes, a rainy window, warm lamp glow in one corner, muted purple and blue outside, soft flat shapes with gentle gradients, fine film grain, still and slightly blurry. No text, no logos, no people, no faces.`
+`Illustration d’anime lo-fi représentant {subject} : pièce douillette au crépuscule, formes d’anime simples et nettes, une fenêtre sous la pluie, chaude lueur de lampe dans un coin, violet et bleu sourds dehors, formes douces et plates aux dégradés tendres, fin grain de pellicule, immobile et légèrement floue. Pas de texte, pas de logo, pas de personne, pas de visage.`

@@ -7,6 +7,7 @@ swatch: ["#F4F0E6", "#1C1C1C", "#6B6B66", "#A9A9A2", "#D9D4C7"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7eb83e1a"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 繁琐细节、用笔过多、彩色、漂亮的装饰性布局、疾速泼墨、印章题款。
 
 ## 生图提示词模板
-`Bada Shanren ink painting of {subject}: every object drawn with only three to five slow, round, blunt strokes of black and grey ink, no texture strokes and no shading; the shapes odd and top-heavy, a large rounded top balanced on a tiny point or edge, tilted as if about to roll, slightly comic and aloof; objects set far apart and floating on blank paper with almost no ground, at least two thirds of the sheet empty; a deliberately strange, sparse composition. No colour, no text, no seals, no calligraphy, no logos.`
+`{subject}的八大山人水墨画：每件物体只用三到五笔缓慢、圆润、钝厚的黑灰墨线画成，不用皴擦，不加明暗；形体古怪、头重脚轻，圆圆的大头压在极小的一点或一条边上，倾斜得仿佛随时要滚落，略带滑稽与孤高；物体彼此疏离，漂浮在空白的纸上，几乎没有地面，至少三分之二的纸面留白；刻意怪异而疏朗的构图。不要颜色、文字、印章、书法、标志。`

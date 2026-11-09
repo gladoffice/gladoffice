@@ -7,6 +7,7 @@ swatch: ["#0B2A4A", "#0F5E7A", "#2FA3A8", "#9FDCD6", "#E8F4EF"]
 winsBack: []
 finish: [gradient]
 tier: short
+source: {"prompt":"d177b1a0"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 만화 물고기, 빽빽하게 뒤엉킨 산호초, 날카롭고 딱딱한 가장자리, 탁한 갈색 물.
 
 ## 이미지 프롬프트 템플릿
-`Underwater dreamscape of {subject}: pale teal fading to deep blue, rippling caustic light nets, drifting particles and a few rising bubbles, soft light rays from above, low contrast, mostly open water. No text, no logos, no faces.`
+`{subject}의 몽환적 수중 풍경: 옅은 청록에서 깊은 파랑으로 이어짐, 일렁이는 코스틱 빛그물, 떠다니는 입자와 피어오르는 몇 개의 기포, 위에서 내리는 부드러운 빛줄기, 낮은 대비, 대부분 탁 트인 물. 글자, 로고, 얼굴은 넣지 마세요.`

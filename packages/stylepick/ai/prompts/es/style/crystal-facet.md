@@ -7,6 +7,7 @@ swatch: ["#F4F6FA", "#1C2236", "#5B6CFF", "#38C6D9", "#F27BC3"]
 winsBack: [svg-illustration, gradient-as-image]
 finish: [iridescent]
 tier: short
+source: {"prompt":"cb43286e"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una forma de gema facetada con un fino destello prismático en una ari
 Renders 3D y mallas triangulares, plástico brillante, degradados arcoíris por todas partes, exceso de purpurina, resplandor borroso.
 
 ## Plantilla de prompt de imagen
-`Flat 2D crystal facet illustration of {subject}: the subject drawn as a flat gemstone cutting diagram, each object divided into a few dozen large flat polygon facets with crisp straight edges and thin bright edge lines, each facet one flat tint with no gradient or 3D shading, light splitting into narrow prism bands of violet, cyan and pink along a few edges, a few small sparkles, clean light ground. Not a 3D render and not a low-poly mesh. No text, no logos, no people.`
+`Ilustración 2D plana de facetas de cristal de {subject}: el tema dibujado como un diagrama de talla de gema plano, cada objeto dividido en unas pocas docenas de grandes facetas poligonales planas con bordes rectos y nítidos y finas líneas de borde brillantes, cada faceta de un solo tinte plano sin degradado ni sombreado 3D, la luz descomponiéndose en estrechas bandas de prisma en violeta, cian y rosa a lo largo de unos pocos bordes, unos pocos destellos pequeños, fondo claro y limpio. No es un render 3D ni una malla low-poly. Sin texto, sin logotipos, sin personas.`

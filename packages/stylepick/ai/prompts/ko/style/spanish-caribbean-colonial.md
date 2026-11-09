@@ -7,6 +7,7 @@ swatch: ["#9CC3D5", "#F2D16B", "#E8A0A8", "#F3EEE4", "#5C4A3D"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4fd98ea3"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 빈티지 자동차 엽서의 진부함, 번쩍이게 복원한 정면, 유리 커튼월, 정오의 평평한 빛, 군중.
 
 ## 이미지 프롬프트 템플릿
-`Spanish Caribbean old-town architecture showing {subject}: two-storey stucco facades in peeling pastel blue, yellow and pink, arcaded porticoes with round arches, tall wooden doors, turned wooden window grilles and wrought-iron balconies, blue-grey cobblestones, warm late-afternoon light. No text, no logos, no people, no faces.`
+`{subject}의 모습을 담은 스페인계 카리브 구시가지 건축: 칠이 벗겨지는 파스텔 파랑, 노랑, 분홍의 2층 스투코 정면, 둥근 아치의 아케이드 주랑, 키 큰 나무 문, 선반 가공한 목재 창살과 연철 발코니, 청회색 자갈 포장, 따뜻한 늦은 오후의 빛. 텍스트, 로고, 사람, 얼굴은 넣지 마세요.`

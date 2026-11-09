@@ -7,6 +7,7 @@ swatch: ["#E2483D", "#F2A93B", "#2F6DB5", "#1E1E1E", "#F5EFE2"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9bc7ebdd"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 느슨한 대바늘뜨기 질감, 인쇄 모조품, 모델이 멘 가방, 탁한 색, 유기적인 곡선 무늬.
 
 ## 이미지 프롬프트 템플릿
-`Wayuu mochila crochet showing {subject}: tight single-crochet cotton with dense geometric patterns of diamonds, zigzags and stepped frets, multicolour or two-colour, round flat base and braided strap, close-up of the stitch texture in natural light. No text, no logos, no people, no faces.`
+`{subject}의 와유 모칠라 코바늘뜨기: 마름모, 지그재그, 계단형 그리스 키 무늬의 빽빽한 기하학 무늬를 넣은 촘촘한 짧은뜨기 면, 다색 또는 이색, 둥글고 평평한 바닥과 땋은 끈, 자연광에서 본 뜨개 질감 클로즈업. 글자, 로고, 사람, 얼굴은 넣지 마세요.`

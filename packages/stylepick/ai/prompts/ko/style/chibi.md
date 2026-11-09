@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#2B2B2B", "#FF8FA8", "#7FD3F7", "#FFE066"]
 winsBack: [basic-shape-clipart]
 finish: [matte]
 tier: short
+source: {"prompt":"6c22e7b9"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 물체에 점으로 그린 얼굴, 파스텔색만 쓰는 팔레트, 사실적인 비율, 정교한 세부, 스케치 같은 선.
 
 ## 이미지 프롬프트 템플릿
-`Chibi super-deformed anime style of {subject}: every object squashed into short, round, top-heavy proportions, big simplified shapes on tiny bases, small details dropped, thick soft rounded outlines, flat bright cel colours with one simple white highlight each, bouncy and cute. No faces on objects, no text, no logos, no people.`
+`{subject}의 치비 슈퍼 디포르메 애니메이션 스타일: 모든 사물을 짧고 둥글고 윗부분이 무거운 비율로 찌그러뜨림, 작은 밑동 위의 크고 단순화된 형태, 작은 디테일은 생략, 두껍고 부드러운 둥근 윤곽선, 각각 단순한 흰 하이라이트 하나가 있는 평평하고 밝은 셀 색, 통통 튀고 귀여움. 사물 위의 얼굴, 글자, 로고, 사람은 넣지 마세요.`

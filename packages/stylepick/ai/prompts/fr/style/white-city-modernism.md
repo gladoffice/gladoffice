@@ -7,6 +7,7 @@ swatch: ["#F5F2EA", "#DCD6C8", "#8FB4C7", "#3B3B3B", "#E9C46A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"72de3e2b"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un bandeau de balcon courbe et son ombre nette.
 Murs-rideaux de verre, ornement chargé, façades saturées, drapeaux ou symboles politiques.
 
 ## Modèle de prompt d’image
-`{subject} among White City modernist buildings: white and cream rendered apartment blocks with curved horizontal balconies, ribbon windows, narrow vertical stair windows, buildings raised on slim pilotis, hard Mediterranean sun, crisp shadows, palm fronds. No text, no logos, no faces.`
+`{subject} parmi les bâtiments modernistes de la Ville blanche : immeubles d’habitation enduits de blanc et de crème aux balcons horizontaux courbes, fenêtres en bandeau, fines fenêtres verticales de cage d’escalier, bâtiments surélevés sur de minces pilotis, soleil méditerranéen dur, ombres nettes, palmes. Pas de texte, pas de logo, pas de visage.`

@@ -7,6 +7,7 @@ swatch: ["#F6E7EC", "#E58FA6", "#7FB89A", "#3E6FA8", "#F2D16B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"89ba54a6"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un carreau pastel à fleur en relief.
 Costumes portés par des mannequins, pastels poussés au fluo, carreaux vectoriels plats sans relief, motifs sur toutes les surfaces.
 
 ## Modèle de prompt d’image
-`Peranakan style showing {subject}: embossed majolica tiles in pastel pink, mint green, cobalt and buttery yellow with raised floral centres, nyonya porcelain peony patterns on pink and green grounds, ornate shophouse pilasters and timber louvres, soft tropical light. No text, no logos, no faces.`
+`Style peranakan montrant {subject} : carreaux de majolique en relief rose pastel, vert menthe, bleu cobalt et jaune beurre avec des centres floraux en relief, motifs de pivoines en porcelaine nyonya sur des fonds roses et verts, pilastres ornés et persiennes de bois de maisons-boutiques, douce lumière tropicale. Pas de texte, pas de logo, pas de visage.`

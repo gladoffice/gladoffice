@@ -7,6 +7,7 @@ swatch: ["#F4F6FB", "#7FB2FF", "#FF9A8B", "#9FE3C9", "#1E2A44"]
 winsBack: [glassmorphism]
 finish: [gradient]
 tier: short
+source: {"prompt":"b692f09b"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 所有元素都做成玻璃、玻璃上内容对比太低、默认紫蓝色团、玻璃后面没有模糊。
 
 ## 生图提示词模板
-`Glassmorphism illustration showing {subject}: two to four translucent frosted-glass panels with rounded corners and thin light borders, floating over large softly blurred coral, sky-blue and mint blobs, gentle highlights. No text, no logos, no faces, no interface elements.`
+`展示{subject}的玻璃拟态插画：两到四块带圆角和细亮边的半透明磨砂玻璃面板，悬浮在柔和模糊的大块珊瑚色、天蓝色和薄荷绿色团上，柔和的高光。不要文字、标志、人脸、界面元素。`

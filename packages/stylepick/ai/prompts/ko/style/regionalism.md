@@ -7,6 +7,7 @@ swatch: ["#E7D29A", "#7E9A4B", "#B8733C", "#4F6E8C", "#5A3E2B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6faf0658"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 거친 사실주의, 강한 빛, 현대 농기계, 깃발과 애국 상징, 농촌 사람의 희화화.
 
 ## 이미지 프롬프트 템플릿
-`American Regionalist painting of {subject}: rolling farmland of rounded stylized hills, striped crop rows, plump ball-shaped trees, a barn for scale, warm wheat gold, ochre, sage green and barn red under a clear blue sky, smooth even brushwork, high horizon, rhythmic curves. No text, no logos, no flags, no faces.`
+`{subject}의 미국 지역주의 회화: 둥글게 양식화된 언덕이 이어지는 농지, 줄무늬 작물 이랑, 통통한 공 모양 나무, 크기를 가늠하게 하는 헛간, 맑은 푸른 하늘 아래 따뜻한 밀 금빛, 황토색, 세이지 그린, 헛간 빨강, 매끄럽고 고른 붓질, 높은 지평선, 리듬감 있는 곡선. 텍스트, 로고, 깃발, 얼굴은 넣지 마세요.`

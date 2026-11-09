@@ -7,6 +7,7 @@ swatch: ["#FBF7EF", "#3B3430", "#E58F7B", "#8FB8A9", "#F2C76E"]
 winsBack: [basic-shape-clipart, swatch-strips]
 finish: [matte]
 tier: short
+source: {"prompt":"96e1816d"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 어수선한 잡동사니, 모든 페이지에 반복되는 뻔한 여행 소재, 광택 나는 스톡 사진, 짙은 그림자, 세 가지를 넘는 테이프 무늬.
 
 ## 이미지 프롬프트 템플릿
-`Scrapbook journal spread of {subject}: the subject shown in small square photos held by paper corners and patterned washi tape, ticket stubs, pressed leaves and a few cute stickers on dotted journal paper, items overlapping slightly at angles, tidy groups, soft coral, sage and butter yellow. No text, no handwriting, no logos, no people.`
+`{subject}의 스크랩 다이어리 펼침면: 사진 코너와 무늬 있는 와시 테이프로 붙인 작은 정사각형 사진으로 보여 주는 주제, 티켓 조각, 누름 잎, 귀여운 스티커 몇 개를 점선 다이어리 종이 위에, 비스듬히 살짝 겹친 소품들, 깔끔한 묶음, 부드러운 코랄, 세이지, 버터 옐로. 텍스트, 손글씨, 로고, 사람은 넣지 마세요.`

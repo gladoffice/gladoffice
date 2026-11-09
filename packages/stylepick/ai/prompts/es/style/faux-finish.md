@@ -7,6 +7,7 @@ swatch: ["#E9E4DA", "#9A8F7E", "#5B6E66", "#7A4E2E", "#C9A27A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f98b09e1"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un panel de mármol pintado con vetas hechas con pluma.
 Texturas fotográficas de mármol pegadas en plano, patrones que se repitan a la perfección, brillo de plástico, vetas en líneas paralelas.
 
 ## Plantilla de prompt de imagen
-`Faux finish painting of {subject}: decorative painter's imitation marble and wood grain on flat surfaces, tinted glazes dragged, combed and feathered over a base coat, branching marble veins, panels with painted mouldings and a contrasting faux-stone border, satin varnish. No text, no logos, no faces.`
+`Pintura de acabado imitativo de {subject}: imitación de mármol y veta de madera de pintor decorador sobre superficies planas, veladuras teñidas arrastradas, peinadas y plumeadas sobre una capa de base, vetas de mármol ramificadas, paneles con molduras pintadas y una cenefa de falsa piedra en contraste, barniz satinado. Sin texto, sin logotipos, sin rostros.`

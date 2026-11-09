@@ -7,6 +7,7 @@ swatch: ["#3B2618", "#6A4128", "#A8432B", "#C9B79C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"18c751f8"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un panel de celosía tallada de marrón profundo contra rojo ladrillo.
 Figuras de deidades de los tornapuntas de templos, pintura viva sobre la madera, celosías lisas cortadas a máquina, madera nueva y limpia.
 
 ## Plantilla de prompt de imagen
-`Newar carved wooden window showing {subject}: dark weathered hardwood frame with stepped layers of carved floral bands, beaded mouldings and peacock-fan motifs, fine interlocking diagonal latticework, set in a plain narrow red brick wall. No text, no logos, no people, no faces, no religious figures.`
+`Ventana newar de madera tallada que muestra {subject}: marco de madera dura oscura desgastada por el tiempo con capas escalonadas de bandas florales talladas, molduras de perlas y motivos de abanico de pavo real, fina celosía diagonal entrelazada, encajada en un sencillo y estrecho muro de ladrillo rojo. Sin texto, sin logotipos, sin personas, sin rostros, sin figuras religiosas.`

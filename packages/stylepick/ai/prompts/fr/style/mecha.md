@@ -7,6 +7,7 @@ swatch: ["#E8E6E1", "#2F4B8C", "#C8362B", "#F2C230", "#3A3D42"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7e9cea05"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que des lignes de panneaux nettes et une bande de danger en diagon
 Copies de robots existants, formes organiques ou fondues, chrome miroir, câbles partout, absence d’échelle.
 
 ## Modèle de prompt d’image
-`Mecha illustration showing {subject}: giant piloted robot of hard-surface armour plates, crisp panel lines, hydraulic joints, thrusters, worn paint with hazard stripes and small stencil-painted triangles and bars, low heroic angle, wide sky, scale cues like tiny vehicles below. No text, no logos, no faces, no existing robot designs.`
+`Illustration mecha montrant {subject} : robot géant piloté en plaques de blindage rigides, lignes de panneaux nettes, articulations hydrauliques, propulseurs, peinture usée avec bandes de danger et petits triangles et barres peints au pochoir, angle héroïque en contre-plongée, grand ciel, repères d’échelle comme de minuscules véhicules en contrebas. Pas de texte, pas de logo, pas de visage, pas de design de robot existant.`

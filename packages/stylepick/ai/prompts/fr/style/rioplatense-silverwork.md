@@ -7,6 +7,7 @@ swatch: ["#C9CCCF", "#8A8F94", "#C9A245", "#3A2A1E", "#1C1A17"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"838b2b3e"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une bordure de volutes d’argent poli avec une petite rosace
 Chrome plat, clichés de western, cavaliers costumés, lumière de studio vive, formes sans relief.
 
 ## Modèle de prompt d’image
-`Rioplatense criollo silverwork showing {subject}: chased and repoussé silver on mate cups, belt coins, knife sheaths and stirrups, dense acanthus and floral scrolls, small gold accents, set on dark worn leather, polished highlights and darkened recesses. No text, no logos, no people, no faces.`
+`Argenterie criolla du Río de la Plata montrant {subject} : argent ciselé et repoussé sur des calebasses à maté, des pièces de ceinture, des fourreaux de couteau et des étriers, volutes denses d’acanthe et de fleurs, petits rehauts d’or, posé sur du cuir sombre patiné, reflets polis et creux assombris. Pas de texte, pas de logo, pas de personne, pas de visage.`

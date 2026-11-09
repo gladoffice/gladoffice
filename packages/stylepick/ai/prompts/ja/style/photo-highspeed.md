@@ -7,6 +7,7 @@ swatch: ["#F4F7FA", "#2C7FB8", "#E04E39", "#101418", "#BFD9EA"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e6cf622c"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 動体ブレ、絵に見える漫画風のしぶき、液体の平坦な白飛び、競合する複数のしぶき、散らかった小道具。
 
 ## 画像生成プロンプトのテンプレート
-`High-speed photograph of {subject}: liquid frozen mid-air by a microsecond flash, crown splash and round sharp droplets, glassy sheets of liquid backlit so edges shine, single clean backdrop colour, centred splash with even space around, one object only. No text, no logos, no faces.`
+`{subject}のハイスピード写真：マイクロ秒のフラッシュで空中に止めた液体、クラウン状のスプラッシュと丸く鋭い水滴、逆光で縁が光るガラスのような液体の膜、背景は清潔な単色、中央にスプラッシュを置いて周囲に均等な余白、被写体は1つだけ。文字、ロゴ、顔は入れないでください。`

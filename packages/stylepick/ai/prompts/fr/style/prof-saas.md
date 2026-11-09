@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#F4F5F7", "#111827", "#3B5BDB", "#9CA3AF"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"bcfcdc33"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez que l’extrait d’interface recadré avec une couleur de marque.
 Personnages isométriques sur ordinateurs flottants, dégradés violet-bleu, taches abstraites, cartes en verre, trois cartes identiques à icône.
 
 ## Modèle de prompt d’image
-`Software product visual style showing {subject}: clean light interface surfaces as abstract panels, soft daylight shadows, white and pale grey palette with one clear brand blue, orderly grid, generous negative space. No text, no logos, no real product UI, no isometric people, no faces.`
+`Style visuel logiciels montrant {subject} : surfaces d’interface claires et nettes en guise de panneaux abstraits, ombres douces de lumière du jour, palette blanc et gris pâle avec un seul bleu de marque franc, grille ordonnée, espace vide généreux. Pas de texte, pas de logo, pas d’interface de produit réelle, pas de personnage isométrique, pas de visage.`
 
 ## Au-delà des codes
 Montrez un vrai parcours pas à pas avec des extraits annotés ; donnez à la marque un caractère distinctif ou une couleur inattendue ; remplacez les icônes génériques par de petits morceaux de l’interface réelle.

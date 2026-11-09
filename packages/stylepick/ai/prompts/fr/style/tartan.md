@@ -7,6 +7,7 @@ swatch: ["#1F3B2C", "#1C2541", "#A3242B", "#121212", "#E2C04A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1dfa8016"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un coupon de tartan, en panneau de texture ou en bande de bor
 Les kilts, les cornemuses et les personnages costumés, le vichy bicolore, les rayures plates sans couleurs mêlées aux croisements.
 
 ## Modèle de prompt d’image
-`Woven wool tartan showing {subject}: a repeating sett of crossing stripes in deep green, navy, red and black with thin yellow and white lines, blended colours where warp and weft cross, diagonal twill texture, soft wool fibres. No text, no logos, no people, no faces.`
+`Tartan en laine tissée montrant {subject} : un rapport répété de rayures croisées en vert profond, bleu marine, rouge et noir avec de fines lignes jaunes et blanches, couleurs fondues là où chaîne et trame se croisent, texture de sergé en diagonale, fibres de laine douces. Pas de texte, pas de logo, pas de personne, pas de visage.`

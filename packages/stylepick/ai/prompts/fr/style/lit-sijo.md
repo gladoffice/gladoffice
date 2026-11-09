@@ -7,6 +7,7 @@ swatch: ["#F0EBDD", "#2C2B28", "#6E7F6A", "#C7646B", "#A9A08C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7135fbc8"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez qu’une branche de prunier sous la neige et beaucoup de papier vi
 Les couleurs et l’or de palais, les pastels de K-pop, le détail chargé.
 
 ## Modèle de prompt d’image
-`Korean sijo mood showing {subject}: a lone pine on a rocky hill, plum blossom in late snow, a bright moon over a small river pavilion, Joseon literati ink painting with pale colour on fibrous hanji paper, wide empty space. No text, no logos, no seals, no faces.`
+`Ambiance de sijo coréen montrant {subject} : un pin solitaire sur une colline rocheuse, une fleur de prunier dans la neige tardive, une lune brillante sur un pavillon au bord d’une petite rivière, peinture à l’encre de lettrés de Joseon aux couleurs pâles sur papier hanji fibreux, vaste espace vide. Pas de texte, pas de logo, pas de sceau, pas de visage.`
 
 ## Ton des textes
 Écrivez trois vers longs et rythmés : posez une scène, développez-la, puis concluez par une réflexion ou une question personnelle ; ménagez une pause dans chaque vers. Simple, méditatif, proche de la parole. Évitez l’ornement. Exemple en prose : La neige couvre la branche du prunier ; dessous, les bourgeons gonflent un à un ; moi aussi j’ai attendu tout l’hiver, alors pourquoi est-ce moi qui doute ?

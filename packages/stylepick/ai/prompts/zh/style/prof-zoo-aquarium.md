@@ -7,6 +7,7 @@ swatch: ["#0B3C5D", "#2E8B57", "#F2E8CF", "#F28C28", "#7CC6D6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c118558a"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 大眼睛笑脸卡通动物、到处是爪印小路、丛林风格的字体、戴帽子的动物。
 
 ## 生图提示词模板
-`Zoo and aquarium visual style showing {subject}: deep blue light through thick aquarium glass, planted enclosures with rope and timber, simple silhouette animal pictograms, illustrated park map in leafy greens. No text, no logos, no human faces.`
+`展现{subject}的动物园与水族馆视觉风格：深蓝色的光线透过厚厚的水族箱玻璃，种有植物的展区，配有绳索与木材，简洁的动物剪影象形图标，以枝叶般的绿色绘成的公园插画地图。不要文字，不要标志，不要真人的脸。`
 
 ## 不落俗套的做法
 按动物真实的轮廓和步态画每个图标；让各区颜色跟着栖息地走；把饲养员笔记和喂食时间表做进设计里。

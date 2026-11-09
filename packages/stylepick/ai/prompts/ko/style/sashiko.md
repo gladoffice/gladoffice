@@ -7,6 +7,7 @@ swatch: ["#1E2B4A", "#2F4373", "#F4F1E8", "#C9C2B0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"8762465d"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 색실, 새틴 스티치로 채우기, 기계처럼 완벽한 선, 인쇄로 흉내 낸 바늘땀.
 
 ## 이미지 프롬프트 템플릿
-`Sashiko embroidery showing {subject}: white cotton running stitches on deep indigo cloth, geometric hemp-leaf, wave and interlocking-circle patterns, even rice-grain stitch length, soft cotton texture, close flat view. No text, no logos, no faces.`
+`{subject}의 모습을 담은 사시코 자수: 짙은 남색 천 위의 흰 면사 홈질, 기하학적인 삼잎, 물결, 맞물린 원 무늬, 쌀알처럼 고른 땀 길이, 부드러운 면 질감, 가까이에서 본 평면 시점. 텍스트, 로고, 얼굴은 넣지 마세요.`

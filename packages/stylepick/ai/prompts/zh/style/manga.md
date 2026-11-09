@@ -7,6 +7,7 @@ swatch: ["#FAFAF7", "#111111", "#8A8A8A", "#C9C9C9"]
 winsBack: [pure-black]
 finish: [matte]
 tier: full
+source: {"prompt":"fcd55173"}
 ---
 
 ## 做法
@@ -22,7 +23,7 @@ tier: full
 对话气泡、拟声字、颜色、柔和的灰色笔刷、脸和角色。
 
 ## 生图提示词模板
-`Black-and-white manga panel art of {subject}: crisp ink lines of varied weight, screentone dots, speed lines, solid blacks, dramatic framing and perspective, no speech bubbles. No text, no lettering, no logos, no people, no faces.`
+`黑白日漫分格画，描绘{subject}：利落的墨线，粗细有变化，网点、速度线、实心黑块，戏剧性的构图和透视，没有对话气泡。不要文字、字样、标志、人物和人脸。`
 
 ## 代码实现提示
 图像必须是生成的位图。网点块可以用CSS radial-gradient在白底上画黑点。配纯白和纯黑（这里允许纯黑）、粗重的窄体展示字，以及2到3 px像分格框一样的分节边框。

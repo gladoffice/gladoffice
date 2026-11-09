@@ -7,6 +7,7 @@ swatch: ["#F2EEDC", "#8DAA6B", "#C9B26E", "#6E8FA8", "#5B6B3E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7aada423"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 农机写实、俗气的小木屋套路、过饱和的明信片绿、卡通绵羊。
 
 ## 生图提示词模板
-`Pastoral-poetry mood for {subject}: rolling meadows with a grazing flock, a slow stream under willows, a simple stone wall, soft golden afternoon light with long gentle shadows, low horizon and wide open sky, gentle oil or watercolor landscape. No text, no logos, no faces.`
+`为{subject}营造的田园诗氛围：起伏的草地上有吃草的羊群，一条缓缓流过垂柳下的小溪，一道简单的石墙，柔和的金色午后光线与长长的淡影，低低的地平线和辽阔开阔的天空，柔和的油画或水彩风景。不要文字、徽标、人脸。`
 
 ## 文案口吻
 柔和、有音乐感的诗行，现在时，常是牧人的口吻或对同伴说话；满怀爱意地点出季节、花、羊群和简单的快乐。避免反讽和城市噪音。示范：来溪边坐坐吧，羊群认得回家的路，不用我们领。

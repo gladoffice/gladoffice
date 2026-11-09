@@ -7,6 +7,7 @@ swatch: ["#D8C08E", "#A3262A", "#D98E2B", "#1E1A18", "#F2E7D0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"fc6dee10"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 隙間のない織物、滑らかなグラデーション、フリーハンドの曲線、鮮やかな合成色、横縞は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Kazakh and Kyrgyz chiy reed screen showing {subject}: thin upright steppe reeds side by side, each wrapped in coloured wool at precise heights so ram's-horn scrolls and lozenges emerge like pixels, fine vertical striping with light between reeds, red, ochre, black and cream on pale gold reed. No text, no logos, no people, no faces.`
+`{subject}を見せるカザフとキルギスのチイ（葦のすだれ）：細いステップの葦を直立させて並べ、それぞれの葦を正確な高さで色羊毛で巻いて、羊の角の渦巻き文様と菱形がピクセルのように浮かび上がり、葦の間から光が通る細かな縦縞、淡い金色の葦に赤、黄土色、黒、クリーム色。文字、ロゴ、人物、顔は入れない。`

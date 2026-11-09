@@ -7,6 +7,7 @@ swatch: ["#F1EEE8", "#2F3B45", "#8BA38A", "#C9B8A0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1391ab84"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una silueta rellena con una segunda textura.
 Recortes recargados, máscaras digitales duras, más de dos capas, color saturado y dos imágenes compitiendo con toda su intensidad.
 
 ## Plantilla de prompt de imagen
-`In-camera double exposure of {subject} blended with a second texture of leaves, forest or sky: the subject's silhouette filled by the second image, pale background, soft overlapping edges, muted tones. No text, no logos, no faces.`
+`Doble exposición en cámara de {subject} combinado con una segunda textura de hojas, bosque o cielo: la silueta del sujeto rellena con la segunda imagen, fondo pálido, bordes superpuestos suaves, tonos apagados. Sin texto, sin logotipos, sin rostros.`

@@ -7,6 +7,7 @@ swatch: ["#FAF6F0", "#E9A6A6", "#9CC5B4", "#F2C879", "#7E9BC9"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"558e540f"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que quelques volutes roulées, en bordure ou en coin.
 Des volutes imprimées à plat, un brillant plastique, des bandes couchées, un remplissage qui cache les spirales, plus de sept couleurs.
 
 ## Modèle de prompt d’image
-`Paper quilling of {subject}: narrow coloured paper strips glued on edge, tight and loose coils, teardrop and leaf shapes, open scrolls, pastel palette with white, low side light casting small shadows, plain backing card. No text, no logos, no faces.`
+`Paperolles de {subject} : fines bandes de papier coloré collées sur la tranche, spirales serrées et lâches, formes de goutte et de feuille, volutes ouvertes, palette pastel avec du blanc, lumière basse de côté projetant de petites ombres, carton de fond uni. Pas de texte, pas de logo, pas de visage.`

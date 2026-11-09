@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#111418", "#1F5FA8", "#EEF0F2", "#F5C400"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7c8ab9d1"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 装飾としての旗や紋章、笑顔の家族のストック写真、握手する公務員、街並みのシルエット、専門用語の見出し、低コントラストのグレー地にグレーの文字。
 
 ## 画像生成プロンプトのテンプレート
-`Public-service visual style showing {subject}: plain documentary photograph of a real local place, even daylight, uncluttered composition, white ground with one civic blue and a yellow highlight. No text, no logos, no flags, no emblems, no faces.`
+`{subject}を題材にした公共サービスのビジュアルスタイル：実在の地域の場所を写した飾り気のないドキュメンタリー写真、均一な昼の光、雑多でない構図、白地に公共の青1色と黄色のハイライト。文字なし、ロゴなし、旗なし、紋章なし、顔なし。`
 
 ## 定番から一歩進めるには
 各ページは、利用者が行おうとしている手続きから始めてください。書類、待ち行列、タイムラインなど、手順そのものを示す少数の図を描いてください。行政カラーを帯として使い、利用者が手続きのどこにいるかを示してください。

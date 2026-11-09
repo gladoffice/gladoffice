@@ -7,6 +7,7 @@ swatch: ["#141A2E", "#26345C", "#C8963E", "#E9D9B0", "#7A2E2A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"358e4a10"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo una vela con una polilla en índigo profundo.
 Ceremonias de derviches giróvagos, santuarios y caligrafía sagrada y clichés de bazares relucientes.
 
 ## Plantilla de prompt de imagen
-`Sufi poetry mood showing {subject}: a moth circling a single candle in a dark room, a reed flute and an empty wine cup on a worn carpet, a starry desert night through an arched window, soft glowing light, deep indigo, warm gold and faded madder. No text, no calligraphy, no logos, no religious figures, no faces.`
+`Ambiente de poesía sufí que muestra {subject}: una polilla que gira en torno a una sola vela en una habitación oscura, una flauta de caña y una copa de vino vacía sobre una alfombra gastada, una noche estrellada del desierto a través de una ventana en arco, suave luz resplandeciente, índigo profundo, oro cálido y rojo de rubia desvaído. Sin texto, sin caligrafía, sin logotipos, sin figuras religiosas, sin rostros.`
 
 ## Tono del texto
 Usa pareados extáticos y paradójicos dirigidos a un ser amado que pueda ser un amigo o lo divino; vino, taberna, caña y polilla como símbolos, el yo que se disuelve y un estribillo que regresa. Evita la doctrina y la argumentación seca. Ejemplo: Fui a la taberna a perderme, y el copero se rio, porque yo ya había llegado vacío.

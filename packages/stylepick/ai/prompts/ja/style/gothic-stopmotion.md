@@ -7,6 +7,7 @@ swatch: ["#1A1E26", "#9AA5B4", "#D8DEE6", "#5E4B6B", "#C9A24A"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"41f57c97"}
 ---
 
 ## 表現方法
@@ -22,7 +23,7 @@ tier: full
 流血表現、現実の恐怖を描く画像、キャラクターの顔、明るく陽気な色、滑らかなCG表面。
 
 ## 画像生成プロンプトのテンプレート
-`Gothic whimsical stop-motion set of {subject}: spindly handmade puppets and props, stripes, crooked architecture, moonlit blue-grey palette with one warm window light, low fog, visible handmade materials. No text, no logos, no people, no faces, no gore.`
+`{subject}を題材にしたゴシック調で風変わりなストップモーションのセット：ひょろ長い手作りの人形と小道具、縞模様、傾いた建築、月光に照らされた青灰色のパレットに暖かい窓明かり1つ、低く垂れこめる霧、手作りの素材感が見える。文字なし、ロゴなし、人物なし、顔なし、残酷な描写なし。`
 
 ## コードに関する注意
 画像は必ず生成したラスター画像にしてください。暗い青灰色の地と淡いグレーの文字を使い、暖色のアクセントは控えめにしてください。細長いかコンデンスした見出し書体と、少し傾けた要素が合います。本文はまっすぐに保ってください。

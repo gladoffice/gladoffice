@@ -7,6 +7,7 @@ swatch: ["#2BA5A5", "#1E4C9A", "#F4F3EE", "#C99A3B", "#1E5B4A"]
 winsBack: [asymmetry-first, svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"76cb0ebe"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 崩れた対称、不均一な敷き詰め、クリップアートの星、聖典を装飾に使うこと、モスクのシルエット。
 
 ## 画像生成プロンプトのテンプレート
-`Islamic geometric tilework for {subject}: interlacing star polygons and rosettes tessellated edge to edge on a compass grid, over-under strands, cut zellige tile pieces with thin grout lines, turquoise, cobalt, white and ochre. No text, no calligraphy, no logos, no figures.`
+`{subject}のためのイスラム幾何学文様のタイル装飾：コンパスで引いた格子の上に、星形多角形とロゼットが絡み合いながら端から端まで敷き詰められ、上下に交差する帯、細い目地のある切り出したゼリージュのタイル片、ターコイズ、コバルト、白、黄土色。文字なし、書道なし、ロゴなし、人物像なし。`

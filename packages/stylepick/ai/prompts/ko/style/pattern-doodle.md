@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#111111", "#5C5C5C", "#BFBFBF"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"79f00de4"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 무작위 낙서, 색 채우기, 컴퓨터처럼 완벽한 패턴, 배경으로 넘치는 패턴, 장식으로 쓴 종교 또는 의식 도식.
 
 ## 이미지 프롬프트 템플릿
-`Pattern-fill ink doodle of {subject}: outline divided into irregular sections, each filled with a different hand-drawn repeating black-ink pattern of scales, stripes, loops, checks and dots, soft pencil shading on one side, plain white background. No text, no logos, no colour, no religious or ritual diagrams.`
+`{subject}의 패턴 채우기 낙서: 윤곽선을 불규칙한 구획으로 나누고, 구획마다 비늘, 줄무늬, 고리, 체크, 점으로 손으로 그린 서로 다른 반복 무늬를 검은 잉크로 채우고, 한쪽에는 부드러운 연필 음영, 민무늬 흰 배경. 글자, 로고, 색깔, 종교적 도안이나 의례용 도안은 넣지 마세요.`

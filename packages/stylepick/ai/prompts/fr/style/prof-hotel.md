@@ -7,6 +7,7 @@ swatch: ["#F5F1EA", "#2C2A27", "#B9A48A", "#6E7B6C", "#E3D9CB"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"fc07f7b6"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez que la photo d’intérieur immobile en douce lumière du matin.
 Cygnes en serviettes, champagne sur le lit, selfies au bord de la piscine à débordement, halls génériques, logos en script doré, rangées d’étoiles.
 
 ## Modèle de prompt d’image
-`Hotel visual style showing {subject}: calm interior in soft natural light, linen, oak, plaster and brass details, neutral warm palette of sand, stone and taupe with a muted green, quiet symmetrical framing, generous negative space. No text, no logos, no real hotel brands, no faces.`
+`Style visuel hôtel montrant {subject} : intérieur calme en douce lumière naturelle, détails de lin, de chêne, de plâtre et de laiton, palette chaude et neutre de sable, de pierre et de taupe avec un vert sourd, cadrage symétrique et paisible, espace vide généreux. Pas de texte, pas de logo, pas de marque hôtelière réelle, pas de visage.`
 
 ## Au-delà des codes
 Laissez le lieu mener : matériaux locaux, plans du quartier, vue de chaque type de chambre ; montrez les petits objets que l’on touche, clés, interrupteurs, papeterie ; décrivez les chambres en phrases calmes et exactes.

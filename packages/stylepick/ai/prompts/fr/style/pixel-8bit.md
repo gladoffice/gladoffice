@@ -7,6 +7,7 @@ swatch: ["#101020", "#F8F8F0", "#E04830", "#3870E0", "#58C838"]
 winsBack: [hard-offset-shadow]
 finish: [matte]
 tier: short
+source: {"prompt":"8df5e371"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un gros sprite ou une rangée de tuiles en pixels carrés.
 Des pixels flous ou inégaux, des dégradés lisses, plus de quatre couleurs par sprite, des tailles de pixel mélangées, du détail haute résolution.
 
 ## Modèle de prompt d’image
-`8-bit pixel art of {subject}: very low resolution, chunky square pixels, three colours per sprite from a limited palette, no anti-aliasing, no dithering, flat colour background or simple tiles, readable silhouette. No text, no logos, no faces.`
+`Pixel art 8 bits représentant {subject} : très basse résolution, gros pixels carrés, trois couleurs par sprite tirées d’une palette limitée, pas d’anticrénelage, pas de tramage, fond uni ou tuiles simples, silhouette lisible. Pas de texte, pas de logo, pas de visage.`

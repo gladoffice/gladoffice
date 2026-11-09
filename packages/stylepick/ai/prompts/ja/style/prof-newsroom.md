@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#121212", "#5C5C5C", "#E3E3E3", "#C8102E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9c960751"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 回転する地球、新聞の山、マイクやカメラのアイコン、すべてに使う赤、取材写真を装ったストック写真。
 
 ## 画像生成プロンプトのテンプレート
-`News-media visual style showing {subject}: documentary photograph in natural available light, honest unposed framing, dense columns separated by thin black rules on white, one red signal accent. No readable text, no logos, no faces.`
+`{subject}を題材にした報道メディアのビジュアルスタイル：その場の自然光で撮ったドキュメンタリー写真、ポーズを取らない飾らないフレーミング、白地に細い黒の罫線で区切った密な段組み、赤の信号色のアクセント1色。読める文字なし、ロゴなし、顔なし。`
 
 ## 定番から一歩進めるには
 グリッド自体をブランドにし、段間の罫線と固定した見出しサイズにロゴの役割を担わせてください。ノート、注記入りの書類、ピンを刺した地図で取材を見せてください。媒体の配色のグラフに、写真と同じだけの空間を与えてください。

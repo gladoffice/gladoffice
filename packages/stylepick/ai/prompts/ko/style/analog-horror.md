@@ -7,6 +7,7 @@ swatch: ["#1A1B1F", "#3D4A5C", "#7A8C7E", "#C9C2A8", "#B3261E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"89983312"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 유혈 표현, 완전히 드러난 괴물, 깔끔한 디지털 글리치 아트, 밝고 채도 높은 색, 읽을 수 있는 경고문은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Analog horror VHS still showing {subject}: degraded videotape frame of an ordinary place, tracking lines, colour bleed, washed-out colours, heavy tape noise and slight vertical jitter, a blank on-screen info bar, one small unsettling detail half-hidden in the frame. No text, no logos, no faces, no gore.`
+`아날로그 호러 VHS 스틸로 표현한 {subject}: 평범한 장소를 담은 열화된 비디오테이프 프레임, 트래킹 라인, 번지는 색, 바랜 색감, 심한 테이프 노이즈와 약간의 세로 흔들림, 비어 있는 화면 정보 바, 프레임 안에 반쯤 숨은 불안한 디테일 하나. 텍스트, 로고, 얼굴, 유혈 표현은 넣지 마세요.`

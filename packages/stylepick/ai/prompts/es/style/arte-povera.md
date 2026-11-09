@@ -7,6 +7,7 @@ swatch: ["#D8D2C4", "#8B7E6A", "#5A5A55", "#C9B48A", "#3C3A36"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"db1e12e2"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un material en bruto, como tela doblada o piedra áspera, situado cont
 Los acabados pulidos, los colores vivos, la disposición decorativa, los focos teatrales de galería y el exceso de objetos.
 
 ## Plantilla de prompt de imagen
-`Arte Povera installation of {subject}: a few humble raw materials, rough stone, folded cloth, a heap of earth, wax, coal, rope, a pane of glass and bent iron, arranged simply on a bare concrete floor against a white wall, plain documentary photograph in daylight, muted grey, ochre, earth and rust. No text, no logos, no faces.`
+`Instalación de Arte povera de {subject}: unos pocos materiales humildes y en bruto, piedra tosca, tela doblada, un montón de tierra, cera, carbón, cuerda, un cristal y hierro doblado, dispuestos con sencillez sobre un suelo de hormigón desnudo contra una pared blanca, fotografía documental sencilla a la luz del día, gris apagado, ocre, tierra y óxido. Sin texto, sin logotipos, sin rostros.`

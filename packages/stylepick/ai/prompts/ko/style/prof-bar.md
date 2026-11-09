@@ -7,6 +7,7 @@ swatch: ["#1A1715", "#B5833F", "#25402F", "#6E1F23", "#E8DCC6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"119d0a99"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 건배하며 튀는 물방울, 그저 “칵테일”이라고만 쓰인 네온, 곳곳의 칠판 글씨, 모든 사진의 노출 필라멘트 전구.
 
 ## 이미지 프롬프트 템플릿
-`Bar visual style showing {subject}: dim interior with a long dark-wood counter, backlit shelves of bottles and glassware, low warm amber light, deep green and oxblood accents, moody intimate composition. No text, no logos, no labels, no faces.`
+`바 비주얼 스타일로 표현한 {subject}: 어두운 실내에 놓인 긴 짙은 색 목재 카운터, 뒤에서 조명을 받는 병과 유리잔 선반, 낮고 따뜻한 호박색 조명, 짙은 녹색과 암적색 포인트, 무드 있고 은밀한 구도. 텍스트, 로고, 라벨, 얼굴을 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 각 음료를 잔과 층이 보이는 평면 도식으로 그리세요. 개점 전 준비와 얼음이 있는 바를 촬영하고 대표적인 병 하나와 라벨 잉크에서 팔레트를 가져오세요.

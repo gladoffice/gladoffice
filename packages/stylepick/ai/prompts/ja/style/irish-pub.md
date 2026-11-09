@@ -7,6 +7,7 @@ swatch: ["#2A1C14", "#5C3A22", "#1F4D3A", "#C9A24A", "#E8C98A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"162472e5"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 シャムロックとレプラコーン、ビールブランドの鏡、読める看板、明るく冷たい照明、漫画のような酔っぱらい表現。
 
 ## 画像生成プロンプトのテンプレート
-`Irish pub style showing {subject}: low warm amber lamplight and a turf fire, dark varnished carved wood, brass rails and lamps, bevelled glass partitions, bottle-green painted shopfront with gold leaf ornament, deep brown shadows, snug close framing. No text, no readable signs, no logos, no shamrocks, no faces.`
+`{subject}を表したアイリッシュパブ風：低く暖かな琥珀色のランプの明かりと泥炭の火、ニスを塗った彫刻入りの黒っぽい木、真鍮の手すりとランプ、面取りガラスの間仕切り、金箔の装飾を施したボトルグリーンの塗装の店先、深い茶色の影、居心地のよい近接した構図。文字なし、読める看板なし、ロゴなし、シャムロックなし、顔なし。`

@@ -7,6 +7,7 @@ swatch: ["#8A3E22", "#C4733F", "#3B2418", "#D9A65A", "#E6D3B3"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"2d6b00f9"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 拉坯的规整对称、彩色釉、瓷白、博物馆展柜感。
 
 ## 生图提示词模板
-`Fijian village pottery showing {subject}: hand-built paddled earthenware in warm red-brown clay with dark fire clouds, coated while hot with tree resin for an amber gloss, incised and impressed bands near the rim. No text, no logos, no people, no faces.`
+`展示{subject}的斐济村落陶器：手工拍打成型的陶器，暖红棕色黏土，带深色火痕，趁热涂上树脂形成琥珀色光泽，近口沿处有刻划和压印的条带。不要文字、标志、人物、人脸。`

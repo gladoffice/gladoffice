@@ -7,6 +7,7 @@ swatch: ["#F4F2EE", "#2A2A2C", "#6E6E72", "#B9B8B5", "#B57C6E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c32c9725"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 血腥；饱和的颜色；卡通轮廓；人脸；生硬的黑色排线；杂乱的标注。
 
 ## 生图提示词模板
-`Carbon-dust medical illustration of {subject}: powdered carbon brushed onto textured paper, smooth velvety grey gradations, highlights lifted out, crisp pen contours on cut surfaces, light from the upper left, isolated on white, one faint muted tint. No text, no logos, no labels, no faces, no gore.`
+`{subject}的碳粉医学插画：碳粉刷在有纹理的纸上，平滑如天鹅绒的灰色渐变，用橡皮擦出的高光，剖面处用钢笔勾出清晰的轮廓，光线来自左上方，白底单独呈现，带一抹淡淡的柔和色调。不要文字，不要标志，不要标签，不要人脸，不要血腥画面。`

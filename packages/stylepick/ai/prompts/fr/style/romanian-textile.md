@@ -7,6 +7,7 @@ swatch: ["#F4F0E6", "#B5202E", "#1A1A1A", "#C9A44C", "#2E4A7D"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b0af262b"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une bande géométrique dense rouge et noire.
 Costumes portés par des mannequins, faux points imprimés, tons pastel, motifs éparpillés sans bandes.
 
 ## Modèle de prompt d’image
-`Romanian folk embroidery style showing {subject}: dense cross-stitch and satin-stitch geometric bands in red and black on white linen, stepped rhombuses, eight-point stars and stylised flowers, one wide band with narrow rows below, raised thread texture. No text, no logos, no faces.`
+`Broderie populaire roumaine montrant {subject} : bandes géométriques denses au point de croix et au point de satin, en rouge et noir sur lin blanc, losanges en escalier, étoiles à huit branches et fleurs stylisées, une large bande avec de fines rangées en dessous, texture de fil en relief. Pas de texte, pas de logo, pas de visage.`

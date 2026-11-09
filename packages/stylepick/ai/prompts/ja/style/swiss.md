@@ -7,6 +7,7 @@ swatch: ["#F5F5F2", "#111111", "#E1251B", "#8A8A8A"]
 winsBack: [section-numbers]
 finish: [matte]
 tier: full
+source: {"prompt":"7432b870"}
 ---
 
 ## 表現方法
@@ -22,7 +23,7 @@ tier: full
 中央そろえのレイアウト、装飾的なイラスト、3書体以上の使用、ドロップシャドウ、丸く親しみやすい形、色のグラデーション。
 
 ## 画像生成プロンプトのテンプレート
-`Swiss International Style composition of {subject}: strict grid, asymmetric balance, black-and-white photography cut into geometric blocks, one red accent block, cool restraint, flat surfaces. No text, no letters, no logos, no people, no faces.`
+`{subject}のスイス・スタイルの構成：厳格なグリッド、非対称のバランス、幾何学的なブロックに切り分けた白黒写真、赤いアクセントのブロックを1つ、冷静な抑制、平らな面。テキストなし、文字なし、ロゴなし、人物なし、顔なし。`
 
 ## コードに関する注意
 このスタイルは主にレイアウトと文字で作ってください。12列のCSSグリッド、2ウェイトのグロテスク系サンセリフ体、左そろえの本文を使い、順序自体が情報になる場合だけ節番号を付けてください。画像には長方形にトリミングしたラスター写真を使えます。白地、黒い文字、赤のアクセント1色を使ってください。

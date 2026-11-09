@@ -7,6 +7,7 @@ swatch: ["#8C9BAA", "#4E5D6C", "#C9CDD2", "#2B3138", "#B8A88A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6b09827d"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una amplia llanura vacía gris azulada con horizonte bajo y una peque�
 Eslóganes y símbolos políticos, colores pop vivos, calles bulliciosas, pinceladas expresivas sueltas, ambiente alegre.
 
 ## Plantilla de prompt de imagen
-`Chinese mid-1980s rationalist painting of {subject}: simplified sculptural forms in a spacious grey-blue landscape, measured intervals, restrained oil brushwork and long soft shadows. No text, no slogans, no political symbols, no religious figures, no logos, no faces.`
+`Pintura racionalista china de mediados de los años 80 de {subject}: formas escultóricas simplificadas en un amplio paisaje gris azulado, intervalos medidos, pincelada de óleo contenida y largas sombras suaves. Sin texto, sin lemas, sin símbolos políticos, sin figuras religiosas, sin logotipos, sin rostros.`

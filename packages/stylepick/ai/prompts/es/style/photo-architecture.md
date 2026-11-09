@@ -7,6 +7,7 @@ swatch: ["#E9E7E2", "#B9B5AC", "#5E6670", "#2D3238", "#9DB3C8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"27cd4bad"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo el encuadre de verticales rectas de una fachada.
 Paredes inclinadas por apuntar un gran angular hacia arriba, halos HDR, cielos tormentosos dramáticos, curvas de ojo de pez y automóviles o letreros que saturen el primer plano.
 
 ## Plantilla de prompt de imagen
-`Architectural photograph of {subject}: perspective-corrected straight verticals, square-on or clean two-point view, even overcast light or blue hour with warm windows, concrete, timber and glass rendered precisely, a third of the frame as sky, people absent. No text, no logos, no faces.`
+`Fotografía de arquitectura de {subject}: verticales rectas con la perspectiva corregida, vista frontal o limpia de dos puntos de fuga, luz uniforme de día nublado u hora azul con ventanas cálidas, hormigón, madera y vidrio representados con precisión, un tercio del encuadre de cielo, ausencia de personas. Sin texto, sin logotipos, sin rostros.`

@@ -7,6 +7,7 @@ swatch: ["#3FB8AF", "#F26B5B", "#F7F3E8", "#F2B134", "#2E4A62"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a659800d"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une ligne de toit relevée ou une seule étoile éclatée.
 Les enseignes lisibles, le néon nocturne, les fusées et les planètes, les intérieurs de diner chromés, les ruines rouillées.
 
 ## Modèle de prompt d’image
-`Googie architecture showing {subject}: roadside building with an upswept cantilevered roof, blank boomerang and starburst sign pylons, angled plate glass, terrazzo and stone walls, turquoise, coral, cream and mustard against a hard blue sky, low-angle view. No text, no letters on signs, no logos, no people, no faces.`
+`Architecture Googie représentant {subject} : bâtiment en bord de route à toit en porte-à-faux relevé, pylônes d’enseigne en boomerang et en étoile laissés vierges, grandes vitres inclinées, murs en terrazzo et en pierre, turquoise, corail, crème et moutarde sur un ciel bleu dur, vue en contre-plongée. Sans texte, sans lettres sur les enseignes, sans logo, sans personne, sans visage.`

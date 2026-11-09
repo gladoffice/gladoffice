@@ -7,6 +7,7 @@ swatch: ["#C98A4B", "#E8D3A9", "#7A4B2A", "#8FA3A6", "#3B2A1E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"5619bbac"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 アメリカ先住民の羽冠、儀礼服や仮装、主役に据えた銃、酒場の戯画、高彩度の漫画色。
 
 ## 画像生成プロンプトのテンプレート
-`Old West image of {subject}: open desert with mesas and sagebrush, weathered board-front frontier town, worn saddle leather and wagon wheels, hard high sunlight, sun-bleached tan and dusty orange, pale washed-out sky, wide low-horizon framing. No text, no logos, no weapons, no Native American regalia, no faces.`
+`{subject}を描いた西部開拓時代の画像：メサとセージブラッシュの広がる開けた砂漠、風化した板張りの正面を持つ開拓地の町、使い込んだ鞍の革と荷馬車の車輪、強い高い日差し、日に焼けた黄褐色とほこりっぽいオレンジ、色褪せた淡い空、低い地平線の広いフレーミング。文字、ロゴ、武器、ネイティブアメリカンの装束、顔は入れない。`

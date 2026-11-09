@@ -7,6 +7,7 @@ swatch: ["#E8E0C9", "#3A3835", "#7D7A72", "#BDB59F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9ec6a42a"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 カラー、滑らかな写真に見えるほど細かな網点、くっきりしたベクターの点、純白の紙、読める見出しや本文の段組み。
 
 ## 画像生成プロンプトのテンプレート
-`Coarse black halftone newspaper print of {subject}: large visible dots at 45 degrees, ink spread in the shadows, slight blur, thin yellowed newsprint with fibres and faint show-through, dark grey blacks. No readable text, no headlines, no logos, no faces.`
+`{subject}を表した、粗い黒の網点による新聞印刷：45度に並ぶ目に見える大きな点、影のにじみ、わずかなぼけ、繊維とかすかな裏写りのある薄く黄ばんだ新聞紙、濃い灰色の黒。読める文字、見出し、ロゴ、顔は入れないでください。`

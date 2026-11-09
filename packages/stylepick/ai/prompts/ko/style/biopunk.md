@@ -7,6 +7,7 @@ swatch: ["#1F2A22", "#7FA35A", "#C9D67A", "#8E3B4A", "#E8D9C4"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"cca5f8b6"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 고어, 벌어진 상처, 뒤틀린 인체, 사이버펑크의 네온과 크롬은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Biopunk image of {subject}: living tissue fused with lab equipment, veined glistening membranes, tubes that look grown, faintly glowing cultures in glass, sickly green and raw pink on clinical off-white, cold lab light. No text, no logos, no gore, no faces.`
+`{subject}의 바이오펑크 이미지: 실험 장비와 하나가 된 살아 있는 조직, 핏줄이 보이는 반짝이는 막, 길러 낸 것처럼 보이는 관, 유리 속에서 희미하게 빛나는 배양체, 임상적인 오프화이트 위의 병든 듯한 초록과 날것의 분홍, 차가운 실험실 조명. 텍스트, 로고, 유혈 표현, 얼굴은 넣지 마세요.`

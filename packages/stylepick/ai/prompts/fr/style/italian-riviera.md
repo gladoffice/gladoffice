@@ -7,6 +7,7 @@ swatch: ["#F4E9D2", "#F2C94C", "#E59866", "#2E7DAF", "#E8B7A8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"8ed812ec"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une rayure de parasol, jaune citron sur bleu mer.
 Clichés de scooter et de gondole, enseignes d’hôtels ou de marques réelles, filtres de carte postale sursaturés, le blanc et bleu grec.
 
 ## Modèle de prompt d’image
-`Italian Riviera style showing {subject}: pastel ochre, salmon, apricot and lemon facades stacked above a small harbour, green shutters, terracotta roofs, rows of striped beach umbrellas, lemons with leaves, deep blue sea, bright late-morning sun with warm shadows. No text, no logos, no signs, no faces.`
+`Style Riviera italienne montrant {subject} : façades pastel ocre, saumon, abricot et citron empilées au-dessus d’un petit port, volets verts, toits de terre cuite, rangées de parasols de plage rayés, citrons avec leurs feuilles, mer bleu profond, soleil vif de fin de matinée aux ombres chaudes. Aucun texte, aucun logo, aucune enseigne, aucun visage.`

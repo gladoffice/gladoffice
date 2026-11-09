@@ -7,6 +7,7 @@ swatch: ["#1E1E24", "#E2483D", "#F2C230", "#2F9C8F", "#F5F2EA"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"06abe1a2"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 빽빽하고 불투명한 천, 진부한 코바늘 도일리, 파스텔 신부 레이스, 흐릿한 실, 공포물의 거미줄.
 
 ## 이미지 프롬프트 템플릿
-`Paraguayan ñandutí lace showing {subject}: circular spiderweb needle-lace wheels worked on radiating threads, tiny geometric petals, knots and zigzags in concentric rings, joined into rosettes, bright multicolour or white cotton thread against a dark ground, macro detail. No text, no logos, no people, no faces.`
+`{subject}의 모습을 담은 파라과이 냔두티 레이스: 방사형 실 위에 뜬 거미줄 같은 원형 바늘 레이스 바퀴, 동심원을 이루는 작은 기하학 꽃잎, 매듭, 지그재그, 로제트로 이어짐, 어두운 바탕 위의 선명한 다색 또는 흰 면사, 접사 디테일. 텍스트, 로고, 사람, 얼굴을 넣지 마세요.`

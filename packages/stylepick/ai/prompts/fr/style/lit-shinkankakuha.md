@@ -7,6 +7,7 @@ swatch: ["#D9D7D0", "#7C7F84", "#1F2124", "#D4E04A", "#B23A2E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a098dc24"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez qu’une coupe oblique et nette entre une vue de ville et un très
 Les cerisiers et les temples, la nostalgie douce, les filtres sépia, les grilles sages.
 
 ## Modèle de prompt d’image
-`Shinkankakuha mood showing {subject}: 1920s Tokyo of streetcars, blank illuminated sign panels and department-store glass, cut into angled cinematic montage strips, sharp close-ups of light on metal and skin of fruit, silver-grey film tones with one acid yellow-green. No text, no letters, no numerals, no logos, no faces.`
+`Ambiance du néo-sensationnisme japonais montrant {subject} : le Tokyo des années 1920 de tramways, de panneaux d’enseigne lumineux vierges et de vitres de grands magasins, découpé en bandes de montage cinématographique en angle, gros plans nets de lumière sur le métal et de peau de fruit, tons de film gris argent avec un seul jaune-vert acide. Pas de texte, pas de lettre, pas de chiffre, pas de logo, pas de visage.`
 
 ## Ton des textes
 Phrases courtes bâties sur des métaphores sensorielles inattendues ; les objets et la ville agissent comme des êtres vivants, les scènes coupées comme au cinéma. Évitez l’explication et le réalisme plat. Exemple : Le tramway avala l’après-midi, et la ville recracha ses lumières une à une.

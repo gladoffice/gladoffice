@@ -7,6 +7,7 @@ swatch: ["#F5F1E8", "#5B1A24", "#1F3A5F", "#B89B5E", "#3A3A3A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"91253da5"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez que la couleur patrimoniale avec un titre en serif classique.
 Toques lancées en l’air, blason sur chaque page, bordures de lierre, étudiants riant sur une pelouse, icônes de globe et de livre.
 
 ## Modèle de prompt d’image
-`University visual style showing {subject}: weathered stone, oak shelving and old paper in soft daylight, deep heritage red and navy with muted gold, calm symmetrical framing, generous negative space. No text, no logos, no crests, no graduation caps, no faces.`
+`Style visuel universitaire montrant {subject} : pierre patinée, rayonnages de chêne et vieux papier sous une douce lumière du jour, rouge patrimonial profond et bleu marine avec de l’or sourd, cadrage symétrique calme, généreux espaces vides. Pas de texte, pas de logo, pas d’armoiries, pas de toque de diplômé, pas de visage.`
 
 ## Au-delà des codes
 Ouvrez sur la recherche elle-même, un spécimen ou une page de manuscrit vus de près ; utilisez les archives, anciens plans ou fiches de catalogue, comme texture ; donnez à chaque faculté une couleur discrète en gardant le serif.

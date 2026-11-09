@@ -7,6 +7,7 @@ swatch: ["#D9362B", "#F2C23A", "#1F3E8A", "#1B1B1B", "#EFE6D2"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ea8a3a8e"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un épais contour noir griffonné sur une plage de couleurs q
 La finition soignée, les mots lisibles, la perspective appliquée, les pastels, les portraits reconnaissables.
 
 ## Modèle de prompt d’image
-`Neo-expressionist painting of {subject}: crude raw simplified forms, thick black scribbled contours, clashing red, yellow and cobalt, drips, scratches and overpainted layers, deliberately rough, raw canvas patches. No text, no readable words, no logos, no faces.`
+`Peinture néo-expressionniste représentant {subject} : formes brutes, grossières et simplifiées, épais contours noirs griffonnés, rouge, jaune et cobalt qui jurent entre eux, coulures, éraflures et couches repeintes, volontairement rugueuse, plages de toile brute. Pas de texte, pas de mot lisible, pas de logo, pas de visage.`

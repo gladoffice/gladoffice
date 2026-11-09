@@ -7,6 +7,7 @@ swatch: ["#F4F1EA", "#1B1B1B", "#C8322B", "#2D4FA0", "#E7B934"]
 winsBack: [basic-shape-clipart, svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"71cc18fd"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 与画框对齐的网格（那是风格派）、拥挤的排布、渐变、具象细节、政治符号。
 
 ## 生图提示词模板
-`Suprematist composition of {subject}: the subject reduced to floating flat squares, bars and a circle in black, red, blue and yellow on a large white ground, diagonal tension, slightly overlapping shapes, faint hand-painted edges. No text, no logos, no faces, no political symbols.`
+`{subject}的至上主义构图：主体被简化为漂浮的平面方块、条形和一个圆，黑、红、蓝、黄，置于大片白色底上，对角线的张力，形状略有重叠，边缘带淡淡的手绘笔触。不要文字，不要标志，不要人脸，不要政治符号。`

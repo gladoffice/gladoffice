@@ -7,6 +7,7 @@ swatch: ["#F2EEE8", "#3A3632", "#A89F94", "#7C8B74", "#C9A27E"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"7875233f"}
 ---
 
 ## 做法
@@ -22,7 +23,7 @@ tier: full
 HDR、过饱和、图库式摆拍、大面积圆形光斑、镜头光晕、重暗角、从前到后全部清晰。
 
 ## 生图提示词模板
-`Editorial lifestyle photograph of {subject}. Soft window daylight from the left, late morning. 35mm lens at f/2, gentle shallow depth of field, natural slightly muted colours, real material textures, soft shadows. No text, no logos, no people, no faces.`
+`{subject}的生活方式编辑摄影。上午晚些时候，柔和的窗口日光从左侧射入。35mm镜头，f/2光圈，柔和的浅景深，自然而略显柔淡的色彩，真实的材质质感，柔和的阴影。不要文字、标志、人物和人脸。`
 
 ## 代码实现提示
 图像必须是真实或生成的照片，不要用CSS或SVG模仿。底色取照片里偏暖的浅中性色，正文用深暖灰，页边距宽裕。图片用object-fit: cover，安静的一侧贴着文字。

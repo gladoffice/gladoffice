@@ -7,6 +7,7 @@ swatch: ["#1E3A5F", "#C8452C", "#E8B44A", "#5E8A4F", "#F2E3C6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0eb5c0b9"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 くっきりした輪郭、デジタルの平塗り、全面にわたる細かな描写、背後の光を通さない濁った不透明な絵具。
 
 ## 画像生成プロンプトのテンプレート
-`Paint-on-glass animation frame showing {subject}: slow-drying oil paint pushed around on a lit glass sheet, visible brushstrokes and finger smears, forms melting into one another, glowing backlit translucent colour, deep blue, warm red and ochre. No text, no logos, no faces.`
+`{subject}を描いたガラス絵アニメーションのフレーム：光を当てたガラス板の上で押し動かした乾きの遅い油絵具、筆跡と指でこすった跡が見え、形が互いに溶け合い、背後から光る半透明の発色で、濃い青、暖かい赤、オーカー。文字、ロゴ、顔は入れないでください。`

@@ -7,6 +7,7 @@ swatch: ["#F3E6CF", "#E6A6A1", "#7FA99B", "#C9A35B", "#6B4A3A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"3317cf77"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 硬轮廓线、锐利的投影、高饱和色、画里的字、扮成旧时装束的人物。
 
 ## 生图提示词模板
-`1930s Shanghai calendar-poster painting of {subject}: rubbed charcoal-powder modelling under thin watercolour washes, smooth porcelain-like gradations, pastel pink, jade and cream, gold Art Deco frame with corner fans, plain margin below. No text, no logos, no calendar grid, no people in period costume.`
+`1930年代上海月份牌画，描绘{subject}：擦笔炭粉塑形，上覆薄薄的水彩渲染，瓷器般细腻平滑的渐变，粉彩粉色、翠绿和奶油色，带角隅扇形的金色装饰艺术风格画框，下方留有素净的空边。不要文字、标志、日历格，不要身穿旧时服装的人物。`

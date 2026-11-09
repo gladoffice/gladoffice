@@ -7,6 +7,7 @@ swatch: ["#C2452D", "#E2A93B", "#2F5D4E", "#3D6E9E", "#2A2A2A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0d7e0bf1"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una silueta oscura de pino doblado por el viento frente a colinas en f
 Clichés de estilo de vida de cabañas y cuadros, detalle fotográfico, mezclas suaves y brumosas, personas, colores pastel.
 
 ## Plantilla de prompt de imagen
-`Group of Seven landscape painting of {subject}: a wind-bent pine against rhythmic simplified hills, lake in flat bands of blue, thick decorative brushstrokes, autumn reds, golds and deep greens. No text, no logos, no human faces.`
+`Paisaje del Grupo de los Siete que representa {subject}: un pino doblado por el viento frente a colinas simplificadas y rítmicas, un lago en bandas planas de azul, gruesas pinceladas decorativas, rojos, dorados y verdes intensos de otoño. Sin texto, sin logotipos, sin rostros humanos.`

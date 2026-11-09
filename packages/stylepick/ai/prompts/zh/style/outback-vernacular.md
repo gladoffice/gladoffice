@@ -7,6 +7,7 @@ swatch: ["#B5532A", "#D9B27C", "#8A8D8F", "#2F6FA8", "#7E8A4E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b624d59c"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 沙丘、美国西部牛仔道具、夕阳俗套、拿原住民艺术当装饰、繁茂的绿色。
 
 ## 生图提示词模板
-`Australian outback vernacular showing {subject}: rusted corrugated-iron sheds and water tanks, a steel windmill, a sun-faded blank painted roadhouse sign board, red earth, spinifex and a hard blue sky, harsh midday sun. No text, no logos, no people, no faces.`
+`澳洲内陆乡土风格，呈现{subject}：生锈的波纹铁皮棚屋和水箱，一架钢制风车，一块被阳光晒褪色的空白手绘路边旅店招牌，红土地、硬叶草丛和湛蓝的天空，正午的烈日。不要文字、标志、人物和人脸。`

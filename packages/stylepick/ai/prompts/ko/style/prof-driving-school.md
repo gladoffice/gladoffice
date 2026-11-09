@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#E03C31", "#FFCD00", "#1F4E9C", "#2B2B2B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9ca5089e"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 핸들 아이콘, 손가락에 걸린 열쇠, 차 옆에서 엄지를 드는 모습, 곳곳의 연습 운전 표지, 모션 블러가 있는 과속 차량.
 
 ## 이미지 프롬프트 템플릿
-`Driving-school visual style showing {subject}: quiet suburban road with crisp lane markings and road signs, small hatchback, clear afternoon light, signal red, yellow and blue palette, bold graphic composition. No text, no logos, no number plates, no faces.`
+`운전학원 비주얼 스타일로 표현한 {subject}: 또렷한 차선 표시와 도로 표지판이 있는 조용한 교외 도로, 작은 해치백, 맑은 오후의 빛, 신호 빨강, 노랑, 파랑 팔레트, 대담한 그래픽 구도. 텍스트, 로고, 번호판, 얼굴을 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 점선, 화살표, 횡단보도를 레이아웃 요소로 쓰세요. 첫 수업부터 시험 날까지의 과정을 하나의 경로로 그리세요. 슬로건보다 차분한 연습 분위기를 잘 전하는 이른 아침의 빈 거리를 촬영하세요.

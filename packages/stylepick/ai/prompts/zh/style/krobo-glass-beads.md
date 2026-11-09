@@ -7,6 +7,7 @@ swatch: ["#F2C53D", "#2A8C82", "#D64C3B", "#F4EEE2", "#2C3E7A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"55ce6aa0"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 机器般完美的玻璃、刻面水晶光、塑料珠、荧光色、首饰广告式的亮光。
 
 ## 生图提示词模板
-`Krobo recycled-glass beads showing {subject}: opaque powder-glass and translucent fragment-glass beads with fired painted decoration of dots, stripes and spirals, strung in rows of slightly irregular sizes, soft glassy sheen in daylight. No text, no logos, no faces.`
+`克罗博再生玻璃珠，呈现{subject}：不透明的粉末玻璃珠和半透明的碎玻璃珠，带烧制彩绘的圆点、条纹和螺旋装饰，大小略有不齐地成排串起，日光下柔和的玻璃光泽。不要文字、标志、人脸。`

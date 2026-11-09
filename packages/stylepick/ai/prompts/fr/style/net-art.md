@@ -7,6 +7,7 @@ swatch: ["#000000", "#C0C0C0", "#0000EE", "#551A8B", "#00FF00"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ba580559"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une fenêtre découpée par des cadres en volets inégaux.
 Les fonds étoilés en mosaïque, les cliparts et boutons biseautés (le web des débuts), le faux texte lisible, les interfaces modernes lisses, les filtres de glitch décoratifs.
 
 ## Modèle de prompt d’image
-`Net art documentation of {subject}: three successive screenshots of a 1990s browser work, the window split by frames into unequal panes, cropped low-resolution image fragments, repeated tiles, a broken-image placeholder, link-blue and visited-purple borders, black and default grey grounds, visible pixels and JPEG artefacts, blank window bars. No text, no letters, no logos, no faces.`
+`Documentation de net art représentant {subject} : trois captures d’écran successives d’une œuvre de navigateur des années 1990, la fenêtre découpée par des cadres en volets inégaux, fragments d’image recadrés en basse résolution, vignettes répétées, une image cassée à la place d’une image, bordures bleu de lien et violet de lien visité, fonds noirs et gris par défaut, pixels et artefacts JPEG visibles, barres de fenêtre vides. Pas de texte, pas de lettres, pas de logo, pas de visage.`

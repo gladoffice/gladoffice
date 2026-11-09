@@ -7,6 +7,7 @@ swatch: ["#FF4F8B", "#FFD23F", "#2B2D8E", "#1FC2A6", "#F4EFE6"]
 winsBack: []
 finish: [fluorescent]
 tier: short
+source: {"prompt":"51eb7d2b"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 손을 든 관중 사진, 렌즈 플레어, 흔한 노을 그라데이션, 기본값처럼 쓰는 사이키델릭 소용돌이로 녹는 글자.
 
 ## 이미지 프롬프트 템플릿
-`Music-festival visual style showing {subject}: open field and stage rigging at dusk, saturated fluorescent colour blocks, bold flat shapes, fabric wristband and site-map details. No text, no logos, no band names, no faces.`
+`음악 축제 비주얼 스타일로 표현한 {subject}: 해 질 녘의 탁 트인 들판과 무대 트러스, 채도 높은 형광 색 블록, 대담한 플랫 형태, 천 손목 밴드와 행사장 지도 디테일. 텍스트, 로고, 밴드 이름, 얼굴을 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 그림 행사장 지도를 대표 이미지로 삼으세요. 무대마다 고유한 색을 주고 안내판과 팔찌까지 적용하세요. 새벽의 빈 행사장을 촬영하세요.

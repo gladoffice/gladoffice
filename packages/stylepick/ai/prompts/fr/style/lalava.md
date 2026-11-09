@@ -7,6 +7,7 @@ swatch: ["#B98E5A", "#2A211B", "#E2CBA0", "#6E4E32"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"3f2b78fa"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une bande de losanges ligaturés fauve et noir en bordure.
 Motifs réservés ou propres à une lignée, cordages et nœuds de macramé, clichés marins, toute troisième couleur, colle ou ferrures.
 
 ## Modèle de prompt d’image
-`Pacific sennit lashing showing {subject}: coconut-fibre cord bound around timber beams and posts in tight geometric patterns, diamonds, chevrons and stepped zigzags in natural tan and black-dyed cord, close view of the wrapped joints. No text, no logos, no people, no faces, no restricted or lineage-held patterns.`
+`Ligatures en sennit (cordage de fibre de coco) du Pacifique montrant {subject} : cordage de coco enroulé autour de poutres et de poteaux en bois selon des motifs géométriques serrés, losanges, chevrons et zigzags en gradins en cordage naturel brun clair et teint en noir, vue rapprochée des joints ligaturés. Aucun texte, aucun logo, aucune personne, aucun visage, aucun motif à usage restreint ni détenu par un lignage.`

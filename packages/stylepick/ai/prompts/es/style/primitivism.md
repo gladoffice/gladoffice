@@ -7,6 +7,7 @@ swatch: ["#B5653A", "#D7A54E", "#2A211C", "#E6D3B3", "#7A5A3C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a979f131"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un volumen romo de aspecto tallado en terracota y negro.
 Máscaras, figuras u objetos rituales copiados de culturas africanas, oceánicas o indígenas; trajes tribales; detalles finos; colores sintéticos vivos.
 
 ## Plantilla de prompt de imagen
-`Modernist primitivist painting of {subject}: heavy simplified volumes like carved wood, flattened planes, blunt cylinders and wedges, rough earth palette of terracotta, ochre and black, visible brushwork. No text, no logos, no masks, no ritual objects, no faces.`
+`Pintura primitivista modernista de {subject}: volúmenes pesados y simplificados como tallados en madera, planos aplanados, cilindros romos y cuñas, paleta tierra áspera de terracota, ocre y negro, pincelada visible. Sin texto, sin logotipos, sin máscaras, sin objetos rituales, sin rostros.`

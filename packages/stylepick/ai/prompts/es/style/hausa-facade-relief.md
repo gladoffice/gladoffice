@@ -7,6 +7,7 @@ swatch: ["#B98A5E", "#E8D9BF", "#2E6E8E", "#4C7A4A", "#6B4A30"]
 winsBack: [asymmetry-first]
 finish: [matte]
 tier: short
+source: {"prompt":"a6449c83"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un marco de entrelazado simétrico en bajorrelieve alrededor de una ab
 Patrones impresos planos sin relieve, paredes totalmente pintadas, aspecto de piedra tallada, caligrafía, escenas callejeras recargadas.
 
 ## Plantilla de prompt de imagen
-`Hausa earthen facade showing {subject}: mud-plastered house front with raised interlace, knot and arabesque relief modelled around the doorway, some ridges picked out in white, blue and green paint, raking side light. No text, no logos, no people, no religious figures.`
+`Fachada de adobe hausa que muestra {subject}: frente de casa enlucido con barro con relieves de entrelazados, nudos y arabescos modelados alrededor de la puerta, algunas molduras resaltadas con pintura blanca, azul y verde, luz lateral rasante. Sin texto, sin logotipos, sin personas, sin figuras religiosas.`

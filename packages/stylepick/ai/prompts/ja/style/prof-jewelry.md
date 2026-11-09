@@ -7,6 +7,7 @@ swatch: ["#F3EEE8", "#1D1A19", "#C6A15B", "#8E3B46"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"84934e8f"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 編集で加えた星形のきらめき、バラの花びらとシャンパン、金色のラメ背景、すべてに使うスクリプト体。
 
 ## 画像生成プロンプトのテンプレート
-`Jewellery visual style showing {subject}: macro still life of a ring or pendant on raw stone or folded silk, precise controlled sparkle, shallow depth of field, soft directional light, warm gold and deep neutral palette, spacious composition. No text, no logos, no faces.`
+`{subject}を題材にしたジュエリーのビジュアルスタイル：原石や折り畳んだシルクの上に置いた指輪かペンダントのマクロ静物、精密にコントロールした輝き、浅い被写界深度、柔らかな指向性の光、暖かな金と深いニュートラルカラーの配色、ゆとりのある構図。文字なし、ロゴなし、顔なし。`
 
 ## 定番から一歩進めるには
 完成品の横にワックスモデル、やすり、スケッチを置いた作業台を見せてください。スレートや氷など意外な素材の上でジュエリーを撮影してください。石自体の色をページ唯一の強い色にしてください。

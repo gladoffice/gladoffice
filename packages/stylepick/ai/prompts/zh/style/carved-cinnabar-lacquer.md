@@ -7,6 +7,7 @@ swatch: ["#B23A26", "#8E2A1C", "#D8603E", "#4A1E14", "#C94B32"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4dad0e61"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 平涂红色、塑料亮光、背景空着、红色及其阴影之外的颜色。
 
 ## 生图提示词模板
-`Carved cinnabar lacquer showing {subject}: deep relief carved through many layers of vermilion lacquer, dense peonies, scrolling clouds and fine diaper-pattern ground, crisp undercut edges, warm red with dark shadows in the recesses, soft raking light. No text, no logos, no faces.`
+`剔红雕漆，画面呈现{subject}：刻穿多层朱红漆的深浮雕，繁密的牡丹、卷云和细密的锦纹地，利落的内掏边缘，暖红色，凹处带深色阴影，柔和的掠射光。不要文字，不要标志，不要人脸。`

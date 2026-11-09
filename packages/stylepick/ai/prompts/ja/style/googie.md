@@ -7,6 +7,7 @@ swatch: ["#3FB8AF", "#F26B5B", "#F7F3E8", "#F2B134", "#2E4A62"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a659800d"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 読める看板、夜のネオンの光、ロケットや惑星、クロームで飾られたダイナーの内装、錆びた廃墟。
 
 ## 画像生成プロンプトのテンプレート
-`Googie architecture showing {subject}: roadside building with an upswept cantilevered roof, blank boomerang and starburst sign pylons, angled plate glass, terrazzo and stone walls, turquoise, coral, cream and mustard against a hard blue sky, low-angle view. No text, no letters on signs, no logos, no people, no faces.`
+`{subject}を表したグーギー建築：跳ね上がった片持ち屋根のロードサイドの建物、何も書かれていないブーメランとスターバーストの看板塔、斜めの板ガラス、テラゾーと石の壁、硬い青空を背にしたターコイズ、コーラル、クリーム、マスタード、ローアングル。文字なし、看板の文字なし、ロゴなし、人物なし、顔なし。`

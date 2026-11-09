@@ -7,6 +7,7 @@ swatch: ["#FBE3D2", "#F59E85", "#C9B3E6", "#A8CBEF", "#FFF4E8"]
 winsBack: [gradient-as-image]
 finish: [gradient]
 tier: short
+source: {"prompt":"8dcd4af7"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 硬い縁、定番の紫から青のグラデーション、バンディング、6色以上の色相、色面に置かれた煩雑な形やアイコン。
 
 ## 画像生成プロンプトのテンプレート
-`Soft gradient-mesh illustration of {subject}: large blurred colour fields in apricot, coral, lilac and pale blue melting into each other, one to three simple rounded glowing forms dissolving at the edges, faint film grain, a calm nearly flat area. No text, no logos, no faces.`
+`{subject}を描いたやわらかなグラデーションメッシュのイラスト：アプリコット、コーラル、ライラック、淡い青の大きくぼかした色面が溶け合い、縁で溶けていく丸く光る単純な形が1〜3つ、かすかなフィルムの粒子、穏やかでほぼ平らな領域。文字なし、ロゴなし、顔なし。`

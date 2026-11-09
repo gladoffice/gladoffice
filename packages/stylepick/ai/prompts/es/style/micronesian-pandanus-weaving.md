@@ -7,6 +7,7 @@ swatch: ["#E6D3A3", "#C2A06A", "#5A3A22", "#1E1A16", "#F5F0E4"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"05033742"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un borde tejido de rombos con una hilera de cauríes.
 El mimbre grueso, los tintes sintéticos vivos, los clichés de bolso de playa de rafia y las cuentas grandes de plástico.
 
 ## Plantilla de prompt de imagen
-`Micronesian fine pandanus weaving showing {subject}: narrow plaited pandanus strips in pale straw with dyed brown and black bands, tight checkerboard and diamond borders, small cowrie shells sewn along the edge, close view. No text, no logos, no people, no faces.`
+`Tejido micronesio fino de pandano que muestra {subject}: tiras estrechas de pandano trenzadas en paja pálida con bandas teñidas de marrón y negro, bordes apretados de damero y rombos, pequeñas conchas de cauri cosidas a lo largo del borde, vista cercana. Sin texto, sin logotipos, sin personas, sin rostros.`

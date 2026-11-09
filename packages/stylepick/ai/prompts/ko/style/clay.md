@@ -7,6 +7,7 @@ swatch: ["#F4E9D8", "#3B3029", "#E07B54", "#6FA37C", "#F2C14E"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"90dab3d8"}
 ---
 
 ## 표현 방법
@@ -22,7 +23,7 @@ tier: full
 매끄러운 CG 표면, 반짝이는 플라스틱 반사, 완벽한 대칭, 아주 작고 사실적인 세부 묘사, 강하고 딱딱한 조명.
 
 ## 이미지 프롬프트 템플릿
-`Plasticine stop-motion set of {subject}: handmade clay models with visible fingerprints and tool marks, soft studio lighting, miniature set scale, shallow depth of field. No text, no logos, no people, no faces.`
+`{subject}의 플라스티신 스톱모션 세트: 지문과 도구 자국이 보이는 손으로 빚은 점토 모형, 부드러운 스튜디오 조명, 미니어처 세트 스케일, 얕은 피사계 심도. 글자, 로고, 사람, 얼굴은 넣지 마세요.`
 
 ## 코드 참고 사항
 이미지는 반드시 생성한 래스터 이미지여야 해요. 따뜻한 크림색 바탕, 짙은 갈색 텍스트, 둥근 서체와 부드럽고 둥근 컴포넌트를 사용하세요. UI 그림자는 세트 조명처럼 부드럽고 짧아야 하며, 가장자리가 딱딱한 오프셋 그림자는 절대 쓰지 마세요.

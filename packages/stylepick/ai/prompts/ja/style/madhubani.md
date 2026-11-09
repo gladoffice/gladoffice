@@ -7,6 +7,7 @@ swatch: ["#F4E6C8", "#1E1A16", "#C8402E", "#2E6E4E", "#E5A93B"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"77a176d3"}
 ---
 
 ## 表現方法
@@ -22,7 +23,7 @@ tier: full
 グラデーション、西洋式の遠近法、装飾としての聖なる人物や神々、デジタルのネオンカラー、空白の背景。
 
 ## 画像生成プロンプトのテンプレート
-`Madhubani painting of {subject}: double-line outlines filled with fine hatching, fish, birds and vines filling every space, natural-dye colours of vermilion, turmeric, leaf green and black, decorative border. No text, no deities, no logos, no people, no faces.`
+`{subject}を描いたマドゥバニ画：細かなハッチングで埋めた二重線の輪郭、あらゆる隙間を満たす魚、鳥、つる草、朱色、ターメリックの黄、葉の緑、黒の天然染料の色、装飾的な縁取り。文字、神々、ロゴ、人物、顔は入れないでください。`
 
 ## コードに関する注意
 メイン画像は生成したラスター画像にしてください。縁取りには、二重線と単純な反復模様を持つSVGの帯を使えます。パスは60本未満にし、レンダリング後に確認してください。暖かい土色の地に、囲みパネル内の黒い文字と、朱色のアクセントを使ってください。

@@ -7,6 +7,7 @@ swatch: ["#F1ECE0", "#D2342A", "#F2C12E", "#1F4E9C", "#1A1A1A"]
 winsBack: [basic-shape-clipart, svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"d9054934"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 グラデーションや影、装飾的なセリフ体、中央揃えの対称な配置、パステル調の原色、装飾は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Bauhaus poster composition of {subject}: circle, square and triangle in red, yellow and blue with heavy black bars, asymmetric diagonal layout on off-white lithographic paper, flat ink, one black-and-white photomontage fragment or one small woven-grid patch. No text, no letters, no logos, no faces.`
+`{subject}を表したバウハウスのポスター構図：赤、黄、青の円、正方形、三角形に太い黒の棒、オフホワイトのリトグラフ紙に非対称の斜めのレイアウト、平らなインク、白黒のフォトモンタージュの断片1つ、または小さな織りの格子柄1つ。テキスト、文字、ロゴ、顔は入れない。`

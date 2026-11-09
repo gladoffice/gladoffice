@@ -7,6 +7,7 @@ swatch: ["#D4A017", "#C1272D", "#161210", "#3B6E3B"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"e02ca716"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 平面的なつや消しの金、硬い幾何学的な茎、冷たい銀色、多すぎる色。
 
 ## 画像生成プロンプトのテンプレート
-`Khokhloma lacquer painting with {subject} worked into the ornament: swirling rowan berries, strawberries, currants and curling grass stems painted in red, black and a little green over a warm gold ground, glossy lacquer finish on turned wood. No text, no logos, no people.`
+`{subject}を装飾文様に織り込んだホフロマ塗りの漆絵：暖かな金色の地に、赤、黒、少量の緑で描いた渦巻くナナカマドの実、イチゴ、スグリ、巻きひげのような草の茎、ろくろ挽きの木に光沢のある漆仕上げ。文字なし、ロゴなし、人物なし。`

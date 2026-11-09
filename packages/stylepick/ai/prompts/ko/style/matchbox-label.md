@@ -7,6 +7,7 @@ swatch: ["#F2E3C2", "#C8322B", "#1F4E79", "#E2A72E", "#1C1C1C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"14c9be65"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 그라데이션, 사진 이미지, 네 가지가 넘는 색, 글자와 브랜드명, 깨끗한 디지털 가장자리.
 
 ## 이미지 프롬프트 템플릿
-`Vintage Indian matchbox label showing {subject}: small horizontal printed rectangle, one centred emblem with simple outlines and flat fills, thin decorative frame, a plain colour band at the top or bottom, three or four flat offset-litho inks on cream paper with slight misregistration and worn corners. No text, no logos, no faces, no religious figures, no political symbols.`
+`{subject}의 모습을 담은 빈티지 인도 성냥갑 라벨: 작은 가로형 인쇄 직사각형, 단순한 윤곽선과 평평한 채색으로 그린 가운데 상징 하나, 가는 장식 테두리, 위나 아래의 단색 띠, 약간 어긋난 인쇄와 닳은 모서리가 있는 크림색 종이 위의 평면 오프셋 석판 인쇄 잉크 서너 가지. 텍스트, 로고, 얼굴, 종교적 인물, 정치적 상징을 넣지 마세요.`

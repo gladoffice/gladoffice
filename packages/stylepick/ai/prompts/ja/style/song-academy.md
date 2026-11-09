@@ -7,6 +7,7 @@ swatch: ["#D9C7A0", "#B59A6A", "#3B3328", "#6E8A6A", "#A8442E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"10dfabdb"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 印章や題字、画面を埋める混み合った構図、鮮やかな現代色、西洋風の陰影、白い紙。
 
 ## 画像生成プロンプトのテンプレート
-`Song court album painting of {subject} on aged silk: a round fan or square album leaf, precise fine-brush outline with mineral colour, a one-corner composition, misty empty silk filling the rest, warm brown silk tone. No text, no calligraphy, no seals, no logos, no human faces.`
+`{subject}を古びた絹に描いた宋代の院体画の画帖：円形の団扇または正方形の画帖の1葉、細い筆の正確な輪郭線と鉱物顔料の彩色、片隅に寄せた構図、残りを埋める霞んだ余白の絹、暖かな茶色の絹地の色調。文字なし、書道なし、印章なし、ロゴなし、人間の顔なし。`

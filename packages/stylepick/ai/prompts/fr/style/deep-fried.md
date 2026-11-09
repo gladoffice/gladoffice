@@ -7,6 +7,7 @@ swatch: ["#FF3B00", "#FFD400", "#18C21A", "#FF1FA8", "#2A1606"]
 winsBack: [saturation-cap]
 finish: [matte]
 tier: short
+source: {"prompt":"d25126ce"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une photo saturée et rongée par les blocs JPEG.
 Glitch propre (décalage RVB, tri de pixels), grain argentique soigné, sujet méconnaissable, légendes de mème lisibles.
 
 ## Modèle de prompt d’image
-`Deep-fried internet image of {subject}: a photo re-shared and recompressed many times, crushed oversaturated colours, blown contrast, blocky 8x8 JPEG artifacts with ringing around edges, green-tinted edge fringes, white sharpening halos, random lens-flare bursts, heavy coarse noise, soft blur from being screenshotted again and again with a faint darker band where an earlier screenshot was cropped, the subject still clearly recognisable. No text, no captions, no logos, no emoji, no people, no faces.`
+`Image internet surcompressée représentant {subject} : une photo repartagée et recompressée de nombreuses fois, couleurs écrasées et sursaturées, contraste cramé, artefacts JPEG en blocs de 8x8 avec des halos de ringing autour des bords, franges de bords teintées de vert, halos blancs d’accentuation, éclats de lens flare aléatoires, bruit épais et grossier, flou doux dû à de multiples captures d’écran successives avec une faible bande plus sombre là où une capture précédente a été recadrée, le sujet restant clairement reconnaissable. Aucun texte, aucune légende, aucun logo, aucun émoji, aucune personne, aucun visage.`

@@ -7,6 +7,7 @@ swatch: ["#C8743E", "#1E1A17", "#E8D2B0", "#8A4B2A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a94828a0"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une frise de méandres ou de zigzags comme séparateur.
 Scènes à figures rouges, dieux ou héros, colonnes de marbre blanc, traits vectoriels parfaits, doré.
 
 ## Modèle de prompt d’image
-`Ancient Greek Geometric pottery style showing {subject}: dark slip-painted bands on pale terracotta, meander keys, zigzags, hatched triangles and concentric circles in stacked horizontal friezes, a row of tiny silhouetted animals, curved vessel surface. No text, no logos, no faces.`
+`Style de poterie grecque antique de période géométrique représentant {subject} : bandes peintes à la barbotine sombre sur terre cuite pâle, clés grecques (méandres), zigzags, triangles hachurés et cercles concentriques en frises horizontales superposées, une rangée de minuscules animaux en silhouette, surface de vase incurvée. Sans texte, sans logo, sans visage.`

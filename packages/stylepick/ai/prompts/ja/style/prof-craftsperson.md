@@ -7,6 +7,7 @@ swatch: ["#EFE7DA", "#8A5A3C", "#3B3A36", "#A3A07A", "#D7C3A3"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a6d7ade8"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 何にでも使うクラフト紙と紐、偽の手書きフォント、ガラス瓶、矢印と月桂樹のバッジ、すべての製品の背後に置く古びた板。
 
 ## 画像生成プロンプトのテンプレート
-`Independent-maker visual style showing {subject}: hands and tools at a workbench in raking daylight, wood, clay, linen and unbleached paper, natural undyed palette, visible process marks, quiet honest composition. No text, no logos, no faces.`
+`{subject}を題材にした個人工房のビジュアルスタイル：斜めに差す昼の光の中、作業台の上の手と道具、木、粘土、リネン、無漂白の紙、染めていない自然な配色、見える制作の跡、静かで誠実な構図。文字なし、ロゴなし、顔なし。`
 
 ## 定番から一歩進めるには
 版物のように作品に番号を付け、各作品の制作時間を記録してください。完成品の隣に失敗作、端材、試作品を並べて撮影し、簡素なカードに料金表を手で印刷するかスタンプしてください。

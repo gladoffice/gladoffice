@@ -7,6 +7,7 @@ swatch: ["#CFC8BC", "#8A6F5A", "#3B3833", "#6F7559", "#EEE9DF"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ceed8aaf"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 叠石、竹子盆景套路，光亮完美的表面，纯白极简，对称摆拍。
 
 ## 生图提示词模板
-`Wabi-sabi still life of {subject}: handmade ceramic and weathered wood, crackle glaze, ash runs and worn edges, muted clay, ash and moss tones, soft side light, one object placed off-centre in wide empty space. No text, no logos, no stacked stones, no bamboo clichés.`
+`侘寂静物，描绘{subject}：手工陶器和风化的木头，开片釉、灰釉流痕和磨损的边缘，素雅的陶土、灰烬和苔藓色调，柔和的侧光，一件物品偏离中心摆放在大片留白中。不要文字、标志，不要叠石，不要竹子之类的俗套元素。`

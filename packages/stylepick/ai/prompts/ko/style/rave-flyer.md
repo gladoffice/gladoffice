@@ -7,6 +7,7 @@ swatch: ["#0B0B12", "#39FF14", "#FF2BD6", "#C0C6D0", "#FF7A00"]
 winsBack: [glow, saturation-cap]
 finish: [chrome, fluorescent]
 tier: short
+source: {"prompt":"49e13546"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 깔끔한 미니멀 레이아웃, 파스텔색, 평면 벡터 형태, 기본적인 보라에서 파랑 그라데이션, 약물 이미지.
 
 ## 이미지 프롬프트 템플릿
-`1990s rave flyer art showing {subject}: glossy chrome blobs and 3D shapes on black, psychedelic acid-green and magenta gradients, liquid swirls, fractal tunnel, hard specular highlights. No text, no logos, no faces.`
+`{subject}의 모습을 담은 1990년대 레이브 전단지 아트: 검은 바탕 위의 광택 크롬 덩어리와 3D 도형, 사이키델릭한 애시드 그린과 마젠타 그러데이션, 액체 같은 소용돌이, 프랙털 터널, 강한 정반사 하이라이트. 텍스트, 로고, 얼굴은 넣지 마세요.`

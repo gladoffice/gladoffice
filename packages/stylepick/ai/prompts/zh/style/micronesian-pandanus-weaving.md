@@ -7,6 +7,7 @@ swatch: ["#E6D3A3", "#C2A06A", "#5A3A22", "#1E1A16", "#F5F0E4"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"05033742"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 粗糙的藤编、鲜艳的化学染料、拉菲草沙滩包俗套、大颗塑料珠。
 
 ## 生图提示词模板
-`Micronesian fine pandanus weaving showing {subject}: narrow plaited pandanus strips in pale straw with dyed brown and black bands, tight checkerboard and diamond borders, small cowrie shells sewn along the edge, close view. No text, no logos, no people, no faces.`
+`密克罗尼西亚露兜叶编织，呈现{subject}：窄条露兜叶编成的织物，底色为浅稻草色，间以染成棕色和黑色的条带，紧密的棋盘格与菱形边饰，边缘缝着小宝贝壳，近景视角。不要文字、标志、人物和人脸。`

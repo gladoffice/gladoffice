@@ -7,6 +7,7 @@ swatch: ["#FF4F8B", "#FFD23F", "#2B2D8E", "#1FC2A6", "#F4EFE6"]
 winsBack: []
 finish: [fluorescent]
 tier: short
+source: {"prompt":"51eb7d2b"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 举手人群照、镜头光晕、千篇一律的夕阳渐变、默认就让字体融化成迷幻漩涡。
 
 ## 生图提示词模板
-`Music-festival visual style showing {subject}: open field and stage rigging at dusk, saturated fluorescent colour blocks, bold flat shapes, fabric wristband and site-map details. No text, no logos, no band names, no faces.`
+`展现{subject}的音乐节视觉风格：黄昏时分的开阔场地和舞台桁架，饱和的荧光色块，醒目的扁平形状，布质腕带和场地示意图细节。不要文字，不要标志，不要乐队名称，不要人脸。`
 
 ## 不落俗套的做法
 把场地地图画成主视觉；每个舞台一种颜色，一路用到指示牌和手环；拍清晨空无一人的场地。

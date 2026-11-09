@@ -7,6 +7,7 @@ swatch: ["#F6F3EC", "#1E1E24", "#D9483B", "#2F5DA8"]
 winsBack: [svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"2c4f514c"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 굵기가 달라지는 선이나 붓 자국, 단색 채움, 두 가지를 넘는 펜 색, 디지털 발광.
 
 ## 이미지 프롬프트 템플릿
-`Pen-plotter drawing of {subject}: thousands of thin uniform ink lines drawn by machine on off-white paper, tone built from parallel hatching, concentric contour offsets and wavy line fills, one black pen and one coloured pen, slight ink bleed at line ends. No text, no logos, no faces.`
+`{subject}의 펜 플로터 드로잉: 기계가 오프화이트 종이에 그린 가늘고 균일한 잉크 선 수천 개, 평행 해칭, 동심 윤곽 오프셋, 물결 선 채우기로 쌓은 톤, 검은 펜 하나와 색 펜 하나, 선 끝에 살짝 번진 잉크. 글자, 로고, 얼굴은 넣지 마세요.`

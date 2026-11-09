@@ -7,6 +7,7 @@ swatch: ["#C9A044", "#1F3F8A", "#F3E9D2", "#2A2A2A", "#B5463A"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"29f6a66d"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 두꺼운 윤곽선, 그라데이션 덩어리로 표현한 금, 빽빽한 중앙, 서예나 가짜 문자, 인물.
 
 ## 이미지 프롬프트 템플릿
-`Tezhip illumination framing {subject}: shell-gold and lapis-blue ornament of spiralling rumi and hatayi scrolls, hair-fine black outlines, small dotted fills, burnished cream paper with an empty central panel. No text, no calligraphy, no logos, no faces, no religious figures.`
+`{subject}의 테두리를 두른 테즈힙 채색 장식: 소용돌이치는 루미와 하타이 덩굴무늬로 이뤄진 셸 골드와 라피스 블루 장식, 머리카락처럼 가는 검정 윤곽선, 작은 점 채움, 광을 낸 크림색 종이와 비워 둔 중앙 패널. 글자, 서예, 로고, 얼굴, 종교적 인물은 넣지 마세요.`

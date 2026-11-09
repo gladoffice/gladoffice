@@ -7,6 +7,7 @@ swatch: ["#B5653A", "#D7A54E", "#2A211C", "#E6D3B3", "#7A5A3C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a979f131"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 照搬非洲、大洋洲或原住民文化的面具、人像和仪式器物，部落服饰扮演，精细刻画，鲜艳的合成色。
 
 ## 生图提示词模板
-`Modernist primitivist painting of {subject}: heavy simplified volumes like carved wood, flattened planes, blunt cylinders and wedges, rough earth palette of terracotta, ochre and black, visible brushwork. No text, no logos, no masks, no ritual objects, no faces.`
+`{subject}的现代主义原始主义绘画：厚重简化的体块如同雕刻的木头，压平的面，钝圆的圆柱与楔形，赤陶色、赭黄与黑色的粗犷大地色调，可见的笔触。不要文字、标志、面具、仪式物品和人脸。`

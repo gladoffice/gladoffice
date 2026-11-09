@@ -7,6 +7,7 @@ swatch: ["#24426B", "#B23A2E", "#EDE3CF", "#2A2522", "#7C7A4A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"94e480ca"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 完美的数码重复、渐变、超过三种颜色、东拼西凑的波西米亚混搭。
 
 ## 生图提示词模板
-`Hand block-printed cotton showing {subject} as a small repeating motif: carved wooden block impressions in indigo and madder red on ecru, half-drop repeat, slight misregistration and uneven ink density, printed border band, visible cotton weave. No text, no logos, no faces.`
+`呈现{subject}的手工木模印花棉布，以小型重复纹样表现：靛蓝和茜红的雕刻木模印迹印在本白色上，半错位重复，轻微的套色错位和不均匀的墨量，一道印花边带，可见的棉布织纹。不要文字、标志、人脸。`

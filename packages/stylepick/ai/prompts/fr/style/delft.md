@@ -7,6 +7,7 @@ swatch: ["#F8F7F2", "#1D3F8F", "#5C7FC0", "#C3D0EA"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f8e73427"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un carreau bleu et blanc aux coins ornés.
 Toute autre couleur, un bleu numérique uniforme sans lavis, des scènes pleines d’un bord à l’autre, des moulins sur toutes les surfaces.
 
 ## Modèle de prompt d’image
-`Delft blue faience style showing {subject}: cobalt brush painting on white tin glaze, fine dark outlines with pale blue washes, square tile with small corner ornaments, soft glaze sheen and fine crazing. No text, no logos, no faces.`
+`Style faïence bleue de Delft montrant {subject} : peinture au pinceau au cobalt sur émail stannifère blanc, contours sombres fins avec des lavis bleu pâle, carreau carré avec de petits ornements d’angle, léger reflet d’émail et fin craquelé. Aucun texte, aucun logo, aucun visage.`

@@ -7,6 +7,7 @@ swatch: ["#C8202F", "#F07A1F", "#141414", "#F2D21B", "#2E7DC0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"335e1fd4"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 神圣或护佑性图式及受限纹样、没有针脚的印刷仿品、渐变、空白背景、当服装穿着、笼统的部落纹样。
 
 ## 生图提示词模板
-`Guna mola reverse appliqué showing {subject}: layers of red, orange, black and bright cotton cut away and hemmed by hand, the subject surrounded by maze-like parallel channels that echo its outline, tiny slits and triangles as filler, small visible stitches. No text, no logos, no people, no faces, no sacred or protective designs, no restricted motifs.`
+`古纳莫拉布贴（反向贴布），呈现{subject}：红、橙、黑和亮色的多层棉布被剪去部分并手工缝边，主体被迷宫般的平行沟槽环绕并呼应其轮廓，以细小的切口和三角形作填充，可见细小的针脚。不要文字、标志、人物、人脸，不要神圣或具护佑意义的图案，不要受限制的纹样。`

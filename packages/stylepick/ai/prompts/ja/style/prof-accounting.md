@@ -7,6 +7,7 @@ swatch: ["#F7F7F5", "#2E3A46", "#8A939B", "#1F6E5A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7771fcf8"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 電卓や硬貨、上向き矢印のグラフ、グラフに重ねた虫眼鏡、握手の写真、青い光の中の書類の山。
 
 ## 画像生成プロンプトのテンプレート
-`Accounting-firm visual style showing {subject}: orderly desk in even daylight, ruled ledger paper, ring binders and a calculator tape, neutral greys with one steady green, strict grid, generous negative space. No text, no logos, no coins, no dollar signs, no faces.`
+`{subject}を表した会計事務所のビジュアルスタイル：均一な日光のもとの整頓された机、罫線入りの元帳用紙、リングバインダーと電卓の用紙ロール、ニュートラルなグレーに揺るがない緑を1色、厳格なグリッド、たっぷりの余白。文字、ロゴ、硬貨、ドル記号、顔は入れないでください。`
 
 ## 定番から一歩進めるには
 整った表をページの主役にしてください。帳簿用紙のような細い罫線のグリッドを見出しの背後に敷き、監査の手順を番号付きのタイムラインで示してください。

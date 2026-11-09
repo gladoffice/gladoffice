@@ -7,6 +7,7 @@ swatch: ["#B6542E", "#E3CBA8", "#7A7A45", "#F3EBDD", "#5B3A29"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1b8b788a"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 특정 문화의 성물을 장식으로 쓰는 것, 크롬과 유리, 차가운 흰빛, 네온색은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Boho interior showing {subject}: layered woven textiles and patterned rugs, macramé wall hanging, rattan chair and woven baskets, terracotta pots, dried pampas grass, trailing plants, warm rust, sand and olive, soft afternoon sunlight. No text, no logos, no faces, no sacred objects, no ritual objects, no religious symbols.`
+`보헤미안 인테리어로 표현한 {subject}: 겹겹이 놓인 직조 직물과 무늬 러그, 마크라메 벽걸이, 라탄 의자와 짠 바구니, 테라코타 화분, 말린 팜파스그래스, 늘어지는 식물, 따뜻한 러스트, 샌드, 올리브, 부드러운 오후 햇빛. 텍스트, 로고, 얼굴, 성스러운 물건, 의례용 물건, 종교적 상징은 넣지 마세요.`

@@ -7,6 +7,7 @@ swatch: ["#D8C7A3", "#6E8B5A", "#3B6E8F", "#B5633C", "#F0EBE0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"29742527"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 斜めの角度、広角の歪み、過密な配置、影を消す正午の光。
 
 ## 画像生成プロンプトのテンプレート
-`Straight top-down photograph of {subject}, flat lay for objects or drone view for places: camera pointing straight down, the scene reading as flat graphic patterns, long low-sun shadows, clean spacing. No text, no logos, no faces.`
+`{subject}を真上から撮った写真（物ならフラットレイ、場所ならドローン視点）：カメラは真下を向き、情景が平面的なグラフィック模様に見え、低い太陽が落とす長い影、すっきりした間隔。文字、ロゴ、顔は入れないでください。`

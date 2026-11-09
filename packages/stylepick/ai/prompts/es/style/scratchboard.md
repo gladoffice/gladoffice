@@ -7,6 +7,7 @@ swatch: ["#151515", "#F3F0E8", "#7A7A7A", "#B9452E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c3584674"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo finas tramas blancas grabadas sobre negro.
 Tonos grises, pinceladas suaves, contornos blancos sin tramas, líneas que ignoren la forma.
 
 ## Plantilla de prompt de imagen
-`Scratchboard illustration of {subject}: fine white lines scratched out of a black surface, engraved-style parallel hatching and stippling that follow the form, stark contrast, the subject emerging from a black background. No text, no logos, no faces.`
+`Ilustración scratchboard de {subject}: finas líneas blancas rascadas sobre una superficie negra, sombreado paralelo y punteado al estilo del grabado que siguen la forma, contraste marcado, el motivo emergiendo de un fondo negro. Sin texto, sin logotipos, sin rostros.`

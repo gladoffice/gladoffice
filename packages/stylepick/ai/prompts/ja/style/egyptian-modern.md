@@ -7,6 +7,7 @@ swatch: ["#2FA4A9", "#D9A23A", "#C8462C", "#F1E4C8", "#1D1D1D"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"30c305cf"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 ピラミッド、ファラオ、ヒエログリフを安易な記号として使うこと、きれいなベクターの平坦さ、砂漠の砂色の配色、アラビア文字風に装ったラテン文字は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Cairo street-graphic style showing {subject}: flat sign-painter illustration with firm black outlines and two-step shading, faded mid-century film-poster colours, sun-bleached turquoise, ochre, brick red and cream, cracked enamel paint over plaster and metal. No text, no logos, no faces.`
+`{subject}を表したカイロのストリートグラフィック風：太い黒の輪郭線と2段階の陰影を使った平らな看板絵師風イラスト、色あせた20世紀中頃の映画ポスターの色、日に褪せたターコイズ、黄土色、れんが色の赤、クリーム色、漆喰と金属の上のひび割れたエナメル塗料。文字なし、ロゴなし、顔なし。`

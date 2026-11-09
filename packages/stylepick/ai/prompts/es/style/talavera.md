@@ -7,6 +7,7 @@ swatch: ["#F6F3EA", "#1E3F8F", "#EDB82E", "#3F8A4C", "#D86A2B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"983ce670"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un borde de puntos cobalto sobre un fondo blanco lechoso.
 Motivos asépticos de aspecto impreso, rellenos vectoriales lisos, demasiados colores, clichés de sombreros y trajes típicos.
 
 ## Plantilla de prompt de imagen
-`Talavera tin-glazed pottery painting with {subject} as the motif: milky white glaze, thick cobalt blue standing slightly raised, yellow, green and orange folk flowers, birds and rosettes, dotted borders, loose hand-painted strokes, soft glaze sheen. No text, no logos, no people.`
+`Pintura sobre cerámica de Talavera, loza esmaltada con estaño, con {subject} como motivo: esmalte blanco lechoso, azul cobalto espeso que queda ligeramente en relieve, flores populares, pájaros y rosetas en amarillo, verde y naranja, orlas punteadas, trazos sueltos pintados a mano, suave brillo de esmalte. Sin texto, sin logotipos, sin personas.`

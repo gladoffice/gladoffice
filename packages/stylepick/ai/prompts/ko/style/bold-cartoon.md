@@ -7,6 +7,7 @@ swatch: ["#FFF8E7", "#1A1A1A", "#F24E3E", "#2F7DE1", "#FFC93C"]
 winsBack: [svg-illustration]
 finish: [matte]
 tier: full
+source: {"prompt":"ee843f71"}
 ---
 
 ## 표현 방법
@@ -22,7 +23,7 @@ tier: full
 그라데이션, 사실적인 인체, 팔다리가 길고 얼굴이 없는 기업용 인물 일러스트, 가늘거나 굵기가 변하는 윤곽선, 일곱 가지 이상의 색, 지나치게 자잘한 디테일은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Bold-outline cartoon illustration of {subject} with thick even black outlines, flat bright fills, simple one-step cel shading, clear-line clarity and rounded friendly shapes. No text, no logos, no people, no faces.`
+`{subject}의 굵은 윤곽선 만화 일러스트: 두껍고 고른 검은 윤곽선, 평평하고 밝은 채우기, 단순한 한 단계 셀 음영, 선명한 클리어 라인, 둥글고 친근한 형태. 텍스트, 로고, 사람, 얼굴은 넣지 마세요.`
 
 ## 코드 참고 사항
 이 스타일은 SVG에 잘 맞아요. 윤곽선 굵기는 하나로 유지하고(너비 1440 px에서 약 4 px), 접합부는 둥글게 하며 페이지 팔레트의 단색으로 채우세요. 삽화당 형태는 최대 40개로 하고 렌더링 후 SVG 품질 기준에 따라 확인하세요. 둥글거나 묵직한 제목용 글꼴과 같은 굵기의 테두리를 두른 버튼을 조합하세요.

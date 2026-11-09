@@ -7,6 +7,7 @@ swatch: ["#F2ECDD", "#2A2A2A", "#8A8A80", "#C77A6A", "#7FA08A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e4e1734d"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 印章和题款、规整对称的平衡、工笔细节、浓重色彩、云雾山水的纵深。
 
 ## 生图提示词模板
-`Yangzhou eccentric painting of {subject}: quirky ink plum, bamboo and orchid motifs with wiry dry strokes and blunt wet blots, odd cropping, pale washes of colour, wide empty paper. No text, no calligraphy, no seals, no logos, no human faces.`
+`扬州八怪风格的绘画，描绘{subject}：奇崛的墨梅、墨竹、墨兰题材，用瘦硬的枯笔和钝拙的湿墨块写成，不寻常的取景裁切，淡淡的设色，大片留白的纸面。不要文字、书法、印章、标志和人脸。`

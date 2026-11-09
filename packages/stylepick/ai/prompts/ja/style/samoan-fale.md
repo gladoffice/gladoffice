@@ -7,6 +7,7 @@ swatch: ["#C9A877", "#6B4F2E", "#E9E4DA", "#2A8C8C", "#4E6B2E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"2d4d2728"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 リゾートの高床式バンガロー、ティキトーチ、壁やガラス、鮮やかな塗装。
 
 ## 画像生成プロンプトのテンプレート
-`Samoan fale architecture showing {subject}: an open-sided oval house on a raised stone platform, a high domed thatched roof on timber posts, pale coral-gravel floor, woven blinds rolled up under the eaves, lagoon and palms beyond, soft tropical light. No text, no logos, no people, no faces.`
+`{subject}を表したサモアのファレ建築：石積みの高い基壇に建つ壁のない楕円形の家、木の柱に載った丸屋根の高い茅葺き屋根、淡い色のサンゴ砂利の床、軒下に巻き上げた編み込みのブラインド、その向こうにラグーンとヤシ、やわらかな熱帯の光。文字なし、ロゴなし、人物なし、顔なし。`

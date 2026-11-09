@@ -7,6 +7,7 @@ swatch: ["#E8D9BC", "#7A4A2A", "#3B2418", "#1A1410", "#B08A5E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"2fce66de"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 儀礼用や首長専用の意匠、鮮やかな色、くっきりしたベクターの縁、タトゥー模様やほかの太平洋の伝統の混在、踊り手や衣装の場面。
 
 ## 画像生成プロンプトのテンプレート
-`Pacific tapa bark cloth style showing {subject}: pale tan beaten bark cloth with visible fibres, large rectangular panels of stencilled or rubbed geometric patterns, triangles, diamonds, zigzags and small leaf shapes in rust brown and black, slightly soft dye edges. No text, no logos, no ceremonial designs, no tattoo motifs, no faces.`
+`{subject}を表した太平洋のタパ（樹皮布）様式：繊維が見える淡い黄褐色の叩いた樹皮布、ステンシルや摺りで施した幾何学模様の大きな長方形の区画、錆びた茶色と黒の三角形、ひし形、ジグザグ、小さな葉の形、やや柔らかくにじんだ染料の縁。文字、ロゴ、儀礼の意匠、入れ墨の文様、顔は入れない。`

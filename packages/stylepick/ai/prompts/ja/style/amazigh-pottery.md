@@ -7,6 +7,7 @@ swatch: ["#B0563A", "#EADAC0", "#22201E", "#C98E3A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"441f244a"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 光沢のある釉薬、ろくろで作ったような完璧な対称性、鮮やかな青の土産物陶器、品物で埋まった市場の屋台は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`{subject} as Maghreb hand-built pottery: coiled red earthenware, cream slip, fine black and red hand-painted geometric lines, triangles and lozenges, matte surface with smoke marks from open firing, plain background. No text, no logos, no faces.`
+`マグリブの手びねり陶器として表した{subject}：コイル成形の赤い土器、クリーム色の化粧土、細い黒と赤の手描きの幾何学線、三角形と菱形、野焼きによる燻し跡が残るつや消しの表面、無地の背景。文字、ロゴ、顔は入れない。`

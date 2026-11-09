@@ -7,6 +7,7 @@ swatch: ["#F5F3EF", "#F26B1D", "#2F3337", "#F2C230"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9d0d9657"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo el naranja de seguridad con un titular en slab serif.
 Técnicos de reparaciones de dibujos animados con una llave inglesa, iconos de martillo y llave cruzados, imágenes prediseñadas de cajas de herramientas, modelos sonrientes con ropa de trabajo impecable.
 
 ## Plantilla de prompt de imagen
-`Home-repair visual style showing {subject}: real work in progress in a house, worn hand tools, sawdust, a tape measure and paint tins on a dust sheet, warm work light, safety orange and charcoal palette, sturdy honest composition. No text, no logos, no faces.`
+`Estilo visual de reparaciones del hogar que muestra {subject}: trabajo real en curso en una casa, herramientas manuales desgastadas, serrín, un metro y botes de pintura sobre una lona protectora, cálida luz de trabajo, paleta de naranja de seguridad y carbón, composición robusta y honesta. Sin texto, sin logotipos, sin rostros.`
 
 ## Más allá de lo convencional
 Muestra de cerca una buena reparación, como una línea de silicona limpia o un cuadro eléctrico ordenado; usa cintas métricas, marcas de lápiz y cinta de enmascarar como gráficos; fotografía la furgoneta y el trabajo terminado con la misma luz honesta.

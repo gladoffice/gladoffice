@@ -7,6 +7,7 @@ swatch: ["#E9ECEF", "#3A6EA5", "#8FA3B8", "#2E3440", "#7FB685"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a4871f96"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un cuadro de detección fino y vacío alrededor de un objeto, sin etiq
 Etiquetas o texto de interfaz legible, hologramas luminosos de ciencia ficción, neón ciberpunk, separación RGB de glitch como efecto principal, logotipos de aplicaciones o mapas reales.
 
 ## Plantilla de prompt de imagen
-`New Aesthetic image of {subject}: the physical world seen through machine vision, satellite map tiles, blocky pixelated parts of a real object, thin empty detection boxes, dazzle camouflage patterns and render ghosts, flat digital blues and greys. No text, no labels, no logos, no faces.`
+`Imagen de la Nueva Estética de {subject}: el mundo físico visto a través de la visión artificial, teselas de mapa de satélite, partes pixeladas en bloques de un objeto real, finos recuadros de detección vacíos, patrones de camuflaje deslumbrante y fantasmas de render, azules y grises digitales planos. Sin texto, sin etiquetas, sin logotipos, sin rostros.`

@@ -7,6 +7,7 @@ swatch: ["#E7B9A8", "#D9A752", "#B9C98A", "#F3ECDD", "#5A4636"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b4742f67"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un fronton de fenêtre cintré avec ses persiennes.
 La grandeur des palais européens, les façades coloniales brésiliennes génériques, les clichés coloniaux, la foule.
 
 ## Modèle de prompt d’image
-`West African Afro-Brazilian (Aguda) townhouse showing {subject}: two-storey stucco facade in pink, ochre and lime, plaster pilasters and moulded window hoods, louvred wooden shutters, wrought-iron balcony, soft tropical daylight. No text, no logos, no people.`
+`Maison de ville afro-brésilienne (Aguda) d’Afrique de l’Ouest montrant {subject} : façade en stuc à deux étages rose, ocre et vert citron, pilastres de plâtre et corniches de fenêtres moulurées, volets de bois à persiennes, balcon en fer forgé, douce lumière tropicale du jour. Pas de texte, pas de logo, pas de personne.`

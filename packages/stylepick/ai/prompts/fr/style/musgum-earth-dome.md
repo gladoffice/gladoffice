@@ -7,6 +7,7 @@ swatch: ["#D8B07A", "#B07A45", "#EFE3CC", "#7FA7C9"]
 winsBack: [asymmetry-first]
 finish: [matte]
 tier: short
+source: {"prompt":"3b39a3de"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un champ de nervures en V renversé sur argile pâle.
 Les toits de chaume, les angles droits, les peintures vives, les villages entassés, les scènes touristiques mises en scène.
 
 ## Modèle de prompt d’image
-`Musgum earth dome showing {subject}: tall shell-shaped clay houses covered in raised inverted-V ribs, smooth parabolic curves, one keyhole doorway, pale ochre walls under flat bright light, dry grass and pale sky. No text, no logos, no people.`
+`Case musgum en terre montrant {subject} : hautes maisons d’argile en forme de coquille couvertes de nervures en V inversé en relief, courbes paraboliques lisses, une porte en trou de serrure, murs ocre pâle sous une lumière plate et vive, herbe sèche et ciel pâle. Pas de texte, pas de logo, pas de personne.`

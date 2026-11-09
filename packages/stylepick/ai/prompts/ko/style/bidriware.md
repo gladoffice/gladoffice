@@ -7,6 +7,7 @@ swatch: ["#1A1A1C", "#2C2C30", "#D9D9DC", "#A9A9AE"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"1e21f28b"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 유광 검정, 금색이나 유색 상감, 은 없는 새김선, 빽빽한 표면, 표면과 높이가 같은 금속 상감 대신 은색으로 그린 무늬는 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Bidriware metalwork showing {subject}: deep velvety matte black zinc-alloy surface inlaid with bright silver wire and sheet, poppy sprays, scrolling vines and chevron bands in horizontal registers, at least a third left plain black. No text, no logos, no people, no faces.`
+`비드리 금속 공예로 표현한 {subject}: 밝은 은선과 은판을 상감한 깊고 벨벳 같은 무광 검정 아연 합금 표면, 양귀비 가지, 소용돌이 덩굴, 수평 단으로 나눈 쉐브론 띠, 최소 3분의 1은 아무것도 없는 검정으로 남김. 텍스트, 로고, 사람, 얼굴은 넣지 마세요.`

@@ -7,6 +7,7 @@ swatch: ["#1F3F9E", "#F2C230", "#B5233A", "#3E8E5A", "#F4EEDD"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"8ff13599"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 자연 그대로의 색, 직선적이고 경계가 날카로운 기하학, 탁하게 섞인 색조, 회색 그림자, 두드러지는 원근법은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Der Blaue Reiter painting of {subject}: forms dissolved into prismatic interlocking planes, deep cobalt, yellow and crimson symbolic colour, curving rhythms near abstraction, glowing like reverse glass painting. No text, no logos, no human faces.`
+`{subject}의 청기사파 회화: 형태가 프리즘처럼 맞물린 면으로 흩어지고, 깊은 코발트, 노랑, 진홍의 상징적 색, 추상에 가까운 곡선의 리듬, 유리 뒷면 그림처럼 빛나는 느낌. 텍스트, 로고, 사람 얼굴은 넣지 마세요.`

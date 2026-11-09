@@ -7,6 +7,7 @@ swatch: ["#1C1F33", "#C62A3A", "#E8B23A", "#2F8F5B", "#E05A9A"]
 winsBack: [saturation-cap]
 finish: [matte]
 tier: short
+source: {"prompt":"b286306e"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 民族衣装や頭飾りの場面、糸の質感のない平面的なプリント、パステル色、写実的な動物。
 
 ## 画像生成プロンプトのテンプレート
-`Miao embroidery style showing {subject}: dense satin-stitch and braided-stitch needlework on near-black indigo cloth, flattened stylised butterflies, fish, birds and spirals mirrored around an axis, crimson, magenta, golden yellow and leaf green threads, visible thread sheen, almost no empty ground. No text, no logos, no people, no faces, no costumes.`
+`{subject}を表したミャオ族の刺繍：黒に近い藍染の布に密に刺したサテンステッチと組紐ステッチ、軸を挟んで左右対称に写した平たく様式化された蝶、魚、鳥、渦巻き、深紅、マゼンタ、黄金色、葉の緑の糸、はっきり見える糸の光沢、空白の地はほとんどない。文字、ロゴ、人物、顔、衣装は入れないでください。`

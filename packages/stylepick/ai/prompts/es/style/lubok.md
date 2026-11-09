@@ -7,6 +7,7 @@ swatch: ["#EFE6D2", "#C8372D", "#E8B33A", "#4A8A4A", "#1A1A1A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ca917e0e"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un contorno negro tosco con una coloración suelta en rojo y amarillo 
 Los iconos religiosos, el coloreado preciso dentro de las líneas, las imágenes de propaganda y la perspectiva realista.
 
 ## Plantilla de prompt de imagen
-`Russian lubok popular print of {subject}: crude black woodcut outlines on off-white paper, loose hand colouring in red, yellow and green that spills over the lines, flattened space, decorative fills, humorous folk feel. No text, no captions, no logos, no religious icons.`
+`Estampa popular rusa lubok de {subject}: toscos contornos negros de xilografía sobre papel blanco roto, coloreado a mano suelto en rojo, amarillo y verde que se sale de las líneas, espacio aplanado, rellenos decorativos, aire folclórico humorístico. Sin texto, sin leyendas, sin logotipos, sin iconos religiosos.`

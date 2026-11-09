@@ -7,6 +7,7 @@ swatch: ["#F2B5A7", "#9BD3C2", "#C8643B", "#F4EBD9", "#3D5A80"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f4c3f446"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 실제 고전 장식과 대리석, 회색 업무용 유리, 지저분한 질감, 한꺼번에 너무 많은 모티프.
 
 ## 이미지 프롬프트 템플릿
-`Postmodern architecture showing {subject}: oversized flattened classical columns, broken pediment and keystone arch as cut-out shapes, pink, mint and terracotta stucco, round windows and striped stone bands, bright flat sun and crisp shadows. No text, no logos, no people, no faces.`
+`{subject}의 모습을 담은 포스트모던 건축: 지나치게 크고 납작한 고전 기둥, 오려 낸 도형처럼 보이는 갈라진 페디먼트와 키스톤 아치, 분홍, 민트, 테라코타 스터코, 원형 창과 줄무늬 석재 띠, 밝고 평평한 햇빛과 또렷한 그림자. 글자, 로고, 사람, 얼굴은 넣지 마세요.`

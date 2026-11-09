@@ -7,6 +7,7 @@ swatch: ["#C8102E", "#F4F1EA", "#1A1A1A", "#2F5FA8", "#D9C8A0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"54870335"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un corte limpio o una línea de pequeñas perforaciones en un campo de
 Desgarros violentos e irregulares, varios colores, imágenes pintadas, textura por toda la superficie, agujeros dispuestos como decoración.
 
 ## Plantilla de prompt de imagen
-`Spatialist artwork of {subject}: a flat monochrome canvas in one saturated colour opened by a few clean vertical slits or a scattered constellation of punctures, cut edges curling slightly inward, dark depth behind each opening, thin highlights and shadows along the cuts. No text, no logos, no faces.`
+`Obra espacialista de {subject}: un lienzo plano monocromo en un único color saturado, abierto por unos pocos cortes verticales limpios o por una constelación dispersa de perforaciones, bordes cortados ligeramente curvados hacia dentro, profundidad oscura tras cada abertura, finos reflejos y sombras a lo largo de los cortes. Sin texto, sin logotipos, sin rostros.`

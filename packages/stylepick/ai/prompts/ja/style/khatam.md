@@ -7,6 +7,7 @@ swatch: ["#5A3A22", "#EDE3CF", "#B58A3C", "#2B1D14", "#2F6B5E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ba62c072"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 タイル大の大きなピース、描いた模造、色付きプラスチック、有機的な曲線模様、厚い光沢ニス。
 
 ## 画像生成プロンプトのテンプレート
-`Khatam marquetry showing {subject}: micro-mosaic of tiny triangles of dark and light wood, ivory-coloured bone and brass packed into repeating six-point stars and hexagons, narrow plain wood borders with thin metal lines, soft polished sheen. No text, no logos, no people, no faces.`
+`{subject}を表したハタムの寄木細工：暗色と明色の木、象牙色の骨、真鍮の小さな三角形を、繰り返す六芒星と六角形にぎっしり詰めた微細なモザイク、細い金属線の入った無地の木の狭い縁、柔らかな磨きの光沢。文字なし、ロゴなし、人物なし、顔なし。`

@@ -7,6 +7,7 @@ swatch: ["#E9DFC8", "#2A211B", "#6E4A2E", "#B39A74"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"8298a5b1"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 戴面具的人物、秘密社团徽记及护佑或仪式图式、彩色、细致写实、密集重叠、印花布般的整齐。
 
 ## 生图提示词模板
-`Korhogo painted cloth showing {subject}: undyed strip-woven cotton freehand-painted in fermented mud dye, flat black-brown silhouettes of birds, fish and antelopes in rows, hatched fills, borders of dots and dashes, visible strip seams. No text, no logos, no faces, no masks, no society emblems, no ritual symbols.`
+`科霍戈彩绘布，呈现{subject}：未染色的条带织棉布上，用发酵泥浆染料徒手绘制，鸟、鱼和羚羊成行的黑褐色平面剪影，影线填充，圆点和短横的边饰，可见的条带接缝。不要文字、标志、人脸、面具、社团徽记、仪式符号。`

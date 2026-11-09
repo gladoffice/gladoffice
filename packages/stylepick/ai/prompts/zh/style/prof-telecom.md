@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#E5202E", "#1C1C22", "#F1F1F3", "#FFB81C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9ef84bbc"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 发光线条缠绕的地球、信号格图标、举着手机跳跃的人、城市光轨、小字密布的相同套餐卡。
 
 ## 生图提示词模板
-`Telecom visual style showing {subject}: everyday street or home scene in bright daylight, one bold flat brand colour field, clean white surroundings, subtle line-and-dot connection motif, crisp friendly composition. No text, no logos, no faces, no glowing globes.`
+`展现{subject}的电信视觉风格：明亮日光下的日常街头或家中场景，一块醒目的扁平品牌色底，干净的白色环境，含蓄的线与点连接图案，利落友好的构图。不要文字，不要标志，不要人脸，不要发光的地球。`
 
 ## 不落俗套的做法
 在朴素的真实地图上标出覆盖；在日光下拍网络本身：基站、街边机柜、工程师；每个套餐写成一句话，只带一个数字。

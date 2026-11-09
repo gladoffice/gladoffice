@@ -7,6 +7,7 @@ swatch: ["#F4E7C5", "#D8352A", "#2F5DA8", "#F2C230", "#1E1E1E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b15eb1e6"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una trama Ben-Day en un color primario plano sobre papel de periódico
 Diálogos legibles, degradados digitales modernos, papel blanco brillante e impecable, personajes conocidos, caricaturas étnicas.
 
 ## Plantilla de prompt de imagen
-`Early-20th-century Sunday newspaper comic strip showing {subject}: two or three rows of full-colour panels, including one wide panoramic panel, confident brush inking, flat primary colours and Ben-Day dot tints slightly off register on yellowed newsprint, backgrounds of fanciful architecture. No text, no speech balloons, no logos, no faces, no copyrighted characters, no ethnic caricatures.`
+`Tira cómica dominical de periódico de principios del siglo XX que muestra {subject}: dos o tres filas de viñetas a todo color, incluida una viñeta panorámica ancha, entintado de pincel seguro, colores primarios planos y tramas de puntos Ben-Day ligeramente desregistradas sobre papel prensa amarillento, fondos de arquitectura fantasiosa. Sin texto, sin bocadillos, sin logotipos, sin rostros, sin personajes con derechos de autor, sin caricaturas étnicas.`

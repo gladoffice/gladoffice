@@ -7,6 +7,7 @@ swatch: ["#FAF8F3", "#1C1B1A", "#E8C9A0", "#B7C9C2", "#D9A3A0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"59366f80"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un rectángulo de color pálido detrás de líneas negras.
 Color saturado, color impreso como tinta, papel fino que cubra toda la hoja, líneas gruesas y capas recargadas.
 
 ## Plantilla de prompt de imagen
-`Chine-collé print of {subject}: fine black etched lines printed over a thin pale peach tissue rectangle bonded to heavy white paper, the tissue behind only part of the image, faint plate mark, wide white margins. No text, no logos, no signatures.`
+`Estampa chine-collé de {subject}: finas líneas negras grabadas al aguafuerte impresas sobre un rectángulo de papel de seda fino de color melocotón pálido adherido a un papel blanco grueso, con el papel de seda solo detrás de una parte de la imagen, tenue marca de plancha, amplios márgenes blancos. Sin texto, sin logotipos, sin firmas.`

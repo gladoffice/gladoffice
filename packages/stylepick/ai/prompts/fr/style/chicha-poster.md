@@ -7,6 +7,7 @@ swatch: ["#000000", "#FF2BD6", "#FFF200", "#39FF14", "#FF6A00"]
 winsBack: []
 finish: [fluorescent]
 tier: short
+source: {"prompt":"8ab1fd4a"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une rangée de blocs massifs fluo sur noir.
 Noms de groupes ou dates lisibles, couleurs pastel ou ternes, dégradés, photographies, mises en page clairsemées.
 
 ## Modèle de prompt d’image
-`Peruvian chicha poster showing {subject}: screen-printed fluorescent pink, yellow, green and orange inks on black, stacked rows of blocky hand-cut letter-like shapes with no readable words, simple stars and outlines, packed symmetric layout, slight misregistration. No readable text, no logos, no faces.`
+`Affiche péruvienne chicha montrant {subject} : encres fluo rose, jaune, vert et orange sérigraphiées sur du noir, rangées superposées de formes massives découpées à la main qui évoquent des lettres sans former de mots lisibles, étoiles et contours simples, composition symétrique dense, léger défaut de repérage. Aucun texte lisible, aucun logo, aucun visage.`

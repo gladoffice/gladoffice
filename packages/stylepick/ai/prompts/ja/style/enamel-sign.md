@@ -7,6 +7,7 @@ swatch: ["#F1ECDF", "#1C2430", "#1F4F8C", "#C8312B", "#F0C419"]
 winsBack: [svg-illustration]
 finish: [metallic]
 tier: short
+source: {"prompt":"f1e2121e"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 グラデーション、光沢と欠け以外の質感、細い文字、色を隠すほどひどいさび、画像内の読める言葉。
 
 ## 画像生成プロンプトのテンプレート
-`Vintage enamel sign of {subject}: the subject as a flat glossy picture in two to four solid colours, deep blue, red, cream and yellow, crisp edges and no gradients, on a steel plate with rounded corners, an inset contrasting border line, small mounting holes at the corners, a soft reflection on the gloss and a few chips near the edges showing dark metal. No text, no logos, no people.`
+`{subject}のヴィンテージのホーロー看板：主題を濃い青、赤、クリーム、黄色の2〜4色のべた塗りによる平らな光沢のある絵として表し、くっきりした縁でグラデーションなし、角の丸い鋼板に、内側に引いた対照色の縁取り線、四隅に小さな取り付け穴、光沢面に柔らかな映り込み、縁の近くには暗い金属がのぞく小さな欠けがいくつか。文字なし、ロゴなし、人物なし。`

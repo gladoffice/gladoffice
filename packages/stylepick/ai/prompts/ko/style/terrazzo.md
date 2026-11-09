@@ -7,6 +7,7 @@ swatch: ["#EEE9E1", "#D9826B", "#2F5D62", "#E8C27A", "#8E8A84"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"db10f0e7"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 깨진 조각 대신 둥근 색종이 점, 겹치는 조각, 번들거리는 3D 반사, 구역 안의 음영.
 
 ## 이미지 프롬프트 템플릿
-`Terrazzo surface showing {subject}: polished pale cement ground with scattered angular chips of marble, glass and stone in three sizes, the subject's shape formed by zones of differently coloured ground and chips separated by thin brass divider strips, flat even light, top view. No text, no logos, no faces.`
+`{subject}의 테라초 표면: 광택 낸 옅은 시멘트 바탕에 대리석, 유리, 돌의 각진 조각이 세 가지 크기로 흩어져 있음, 주제의 형태는 색이 다른 바탕과 조각의 구역으로 만들고 가는 황동 구분 띠로 나눔, 평평하고 고른 빛, 위에서 내려다본 시점. 글자, 로고, 얼굴은 넣지 마세요.`

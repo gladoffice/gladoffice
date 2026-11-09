@@ -7,6 +7,7 @@ swatch: ["#E9E0CC", "#C0392B", "#1C1C1C", "#5B6E4F", "#D9A441"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b0c7b5b3"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una metáfora visual pintada a mano en rojo y negro.
 Acabado vectorial pulcro, ilustración literal del título, varias metáforas a la vez, imágenes sangrientas para impactar, texturas digitales lisas.
 
 ## Plantilla de prompt de imagen
-`Polish poster-school illustration showing {subject}: one surreal visual metaphor fusing two ideas into one form, hand-painted gouache and collage textures, red and black on a muted ground, large central form with quiet space around it. No text, no logos, no realistic faces.`
+`Ilustración de la escuela polaca del cartel que muestra {subject}: una metáfora visual surrealista que fusiona dos ideas en una sola forma, gouache pintado a mano y texturas de collage, rojo y negro sobre un fondo apagado, gran forma central con espacio tranquilo a su alrededor. Sin texto, sin logotipos, sin rostros realistas.`

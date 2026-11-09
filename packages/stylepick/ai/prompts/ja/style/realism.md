@@ -7,6 +7,7 @@ swatch: ["#5B4A36", "#8C7A5A", "#6B6F5A", "#C9BCA0", "#2E2A24"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"059c2a09"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 理想化した美、劇的なスポットライト、光沢のある細部、鮮やかな色、感傷的な演出、顔を中心にする構図。
 
 ## 画像生成プロンプトのテンプレート
-`19th-century Realist oil painting of {subject}: an ordinary everyday scene at eye level, earthy umber, ochre and grey-green, plain overcast daylight, direct visible brushwork, worn materials. No text, no logos, no faces.`
+`{subject}を描いた19世紀の写実主義の油彩画：目の高さから見た何気ない日常の場面、土のようなアンバー、黄土色、灰緑色、飾り気のない曇りの日の光、そのまま見える筆づかい、使い古された素材。文字なし、ロゴなし、顔なし。`

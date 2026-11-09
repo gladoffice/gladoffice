@@ -7,6 +7,7 @@ swatch: ["#F6F1E7", "#1F1D1B", "#C8372D", "#2E4E7E", "#D9D2C3"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7824152d"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un filet ou un fleuron profondément foulé, d’une seule en
 L’encre numérique lisse, les dégradés, les photographies, les pleins parfaits, des mots inventés lisibles en guise de décor.
 
 ## Modèle de prompt d’image
-`Letterpress print of {subject}: built from metal ornaments, rules and blocky wood-type shapes pressed deep into thick soft cotton paper, visible bite and shadow, slightly uneven ink with salt-and-pepper gaps, two flat inks overprinting, strict grid. No text, no readable letters, no logos.`
+`Impression typographique représentant {subject} : construite à partir d’ornements en métal, de filets et de formes massives de caractères en bois pressés profondément dans un épais papier de coton doux, morsure et ombre visibles, encre légèrement irrégulière avec des manques en poivre et sel, deux encres plates en surimpression, grille stricte. Aucun texte, aucune lettre lisible, aucun logo.`

@@ -7,6 +7,7 @@ swatch: ["#EFE3C8", "#C9A23F", "#2B3F94", "#C8372D", "#3E6B3A"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"123bd90b"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 能读或假造的字母、宗教人物、深远透视、柔和渐变、过重的做旧滤镜、用平涂黄色冒充金箔。
 
 ## 生图提示词模板
-`Medieval illuminated manuscript miniature of {subject}: burnished gold leaf ground, ultramarine and vermilion tempera, flat stacked perspective, fine black outlines, climbing vine border with gold dots on vellum. No text, no lettering, no logos, no religious figures, no faces.`
+`{subject}的中世纪泥金手抄本细密画：打磨的金箔底，群青和朱红的蛋彩，扁平层叠的透视，细黑轮廓线，羊皮纸上带金点的攀援藤蔓边饰。不要文字、字母、标志、宗教人物、人脸。`

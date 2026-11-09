@@ -7,6 +7,7 @@ swatch: ["#5A1424", "#C9A24A", "#1F2F6B", "#E8D9A8", "#141414"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"97db39a0"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une bordure de triangles dorés sur une seule soie de couleur
 Une dorure imprimée à la place du fil tissé, des contours imprimés lisses sans flottés visibles, plus de deux couleurs de fond, les paillettes.
 
 ## Modèle de prompt d’image
-`Songket brocade showing {subject}: gold supplementary-weft threads floated over deep maroon silk, bamboo-shoot triangles, eight-petal flowers and scrolling stems on the weave grid with small thread steps along their edges, visible thread floats, symmetrical bands. No text, no logos, no faces.`
+`Brocart songket montrant {subject} : fils de trame supplémentaire dorés flottant sur de la soie bordeaux profond, triangles en pousse de bambou, fleurs à huit pétales et tiges en volutes sur la grille du tissage avec de petits décrochements de fil le long de leurs bords, flottés de fil visibles, bandes symétriques. Pas de texte, pas de logo, pas de visage.`

@@ -7,6 +7,7 @@ swatch: ["#F3EEE3", "#C98A8A", "#7D9471", "#B9C4CF", "#8C6A4F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"da28557e"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 国旗和红色电话亭、王室图案、样板间般光鲜、饱和颜色、穿戏服的田园扮演。
 
 ## 生图提示词模板
-`English country style showing {subject}: layered faded chintz and floral linen, painted pine dresser with mismatched china, climbing roses and lavender, soft grey diffuse rainy-day light with no hard shadows, faded rose, sage green, cream and duck-egg blue. No text, no logos, no flags, no faces.`
+`展示{subject}的英式乡村风格：层层叠叠褪色的印花棉布和花卉亚麻，涂漆松木餐具柜配不成套的瓷器，攀缘玫瑰与薰衣草，雨天柔和灰色的漫射光，没有硬阴影，褪色的玫瑰粉、鼠尾草绿、奶油色和鸭蛋青。不要文字、标志、旗帜、人脸。`

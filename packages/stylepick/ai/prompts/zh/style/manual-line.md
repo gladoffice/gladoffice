@@ -7,6 +7,7 @@ swatch: ["#FCFCFA", "#222222", "#D6D6D2", "#F2A93B"]
 winsBack: ["svg-illustration"]
 finish: [matte]
 tier: short
+source: {"prompt":"2cf0ff40"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 明暗和渐变、粗细变化的线、装饰细节、塞满的格子、画进图里的文字。
 
 ## 生图提示词模板
-`Instruction-manual line drawing of {subject}: uniform black outlines of equal weight, no shading, friendly simplified objects in a plain three-quarter view, one bold arrow showing the action, plenty of white space. No text, no numbers, no logos, no faces.`
+`说明书线图，描绘{subject}：统一的黑色轮廓线，粗细一致，无明暗，亲切的简化物体，朴素的四分之三视角，一个醒目的箭头标示动作，大量留白。不要文字、数字、标志和人脸。`

@@ -7,6 +7,7 @@ swatch: ["#F7F3E8", "#E4572E", "#2E86AB", "#F2C14E", "#3A3A3A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9d52d57c"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 折りやのりしろがなく浮いているパーツ、厚紙上の写真のような質感、5層を超える重なり、本が見えないこと。
 
 ## 画像生成プロンプトのテンプレート
-`Pop-up book spread showing {subject}: printed card pieces cut and folded into layered upright scenery rising from the centre fold of an open book, V-folds and paper tabs, crisp edges casting soft shadows on the pages, bright flat printed colours, soft studio light. No text, no logos, no faces.`
+`{subject}を表した飛び出す絵本の見開き：印刷した厚紙を切って折り、開いた本の中央の折り目から立ち上がる重層的な直立の背景にし、V字折りと紙のタブ、ページに柔らかな影を落とすくっきりした縁、明るく平らな印刷色、柔らかなスタジオ光。文字、ロゴ、顔は入れないでください。`

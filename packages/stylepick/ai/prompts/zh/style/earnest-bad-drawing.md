@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#1A1A1A", "#BDBDBD", "#F5F5F5", "#3A7BD5"]
 winsBack: [basic-shape-clipart]
 finish: [matte]
 tier: short
+source: {"prompt":"8d50d05e"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 熟练的线条、填色、阴影、有纹理的纸、可爱卡通风、恶意嘲讽、已知图像的复制品。
 
 ## 生图提示词模板
-`Hilariously bad drawing of {subject}: one thin black line on plain white, drawn as badly as possible, as if scribbled by a one-year-old, with a computer mouse that slips at every stroke, or by a right-hander using the left foot; wobbly broken outlines that overshoot and do not close, shapes barely recognisable, wildly wrong sizes and positions, things floating, no colour fill, no shading, no texture, lots of empty white. Laughably bad and funny. No logos, no people.`
+`{subject}的搞笑烂画：素白底上一条细细的黑线，画得越糟越好，仿佛是一岁小孩涂鸦的，或是用每画一笔就打滑的电脑鼠标画的，或是右撇子用左脚画的；摇晃断裂的轮廓，线条冲出头又不闭合，形状几乎认不出来，大小和位置错得离谱，东西飘在空中，没有色彩填充，没有明暗，没有质感，大片空白。烂得令人发笑，十分滑稽。不要标志、人物。`

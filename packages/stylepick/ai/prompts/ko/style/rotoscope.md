@@ -7,6 +7,7 @@ swatch: ["#E8E2D6", "#6B7F8E", "#C46A4A", "#2F3B45", "#D9B36C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0187c158"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 만화적 비례, 광택 나는 3D 음영, 비쳐 보이는 사진 질감, 알아볼 수 있는 실존 인물.
 
 ## 이미지 프롬프트 템플릿
-`Rotoscoped animation frame showing {subject}: figures and objects traced from live-action footage, lifelike motion and proportions, flat colour shapes with thin wavering outlines, two-tone shading, slightly boiling lines, muted naturalistic palette. No text, no logos, no faces, no recognisable real people.`
+`{subject}의 모습을 담은 로토스코프 애니메이션 프레임: 실사 영상을 따라 그린 인물과 사물, 실제 같은 움직임과 비율, 가늘게 흔들리는 윤곽선의 평평한 색면, 두 톤 음영, 살짝 끓어오르듯 떨리는 선, 차분한 자연주의 팔레트. 텍스트, 로고, 얼굴, 알아볼 수 있는 실존 인물은 넣지 마세요.`

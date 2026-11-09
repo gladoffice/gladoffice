@@ -7,6 +7,7 @@ swatch: ["#F4F4F2", "#141414", "#E23B2E", "#1F6FC4", "#F2B705"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"68924e60"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 平面的な白黒の錯覚だけにすること（それはオプアートです）、モーションブラー、スピード線、発光するグラデーション。
 
 ## 画像生成プロンプトのテンプレート
-`Kinetic artwork of {subject}: transparent acrylic strips and thin suspended metal rods layered a few centimetres in front of a finely striped panel, moiré interference and colour that shifts with viewpoint, red, blue and yellow strips on white, crisp side light with small sharp shadows. No text, no logos, no faces.`
+`{subject}のキネティックな作品：細い縞模様のパネルの数センチ手前に重ねた透明なアクリルの帯と細く吊るした金属棒、見る角度で変わるモアレの干渉と色、白地に赤、青、黄の帯、小さく鋭い影を作るくっきりした側光。文字なし、ロゴなし、顔なし。`

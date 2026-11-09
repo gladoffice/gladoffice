@@ -7,6 +7,7 @@ swatch: ["#EADBC0", "#C7894E", "#7D8F6A", "#3E5361"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6a92e1db"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 가짜 빛샘, 강한 비네팅, 필터 앱 색조, 뭉개진 검정, 디지털 선명도, 붙여 넣은 먼지와 흠집.
 
 ## 이미지 프롬프트 템플릿
-`35mm color negative film photograph of {subject}: warm natural tones, fine visible grain, slight halation around highlights, soft contrast, candid slightly imperfect framing. No text, no logos, no fake light leaks, no heavy vignette, no faces.`
+`{subject}의 35mm 컬러 네거티브 필름 사진: 따뜻하고 자연스러운 톤, 눈에 보이는 고운 그레인, 하이라이트 주변의 약한 헐레이션, 부드러운 대비, 꾸밈없이 약간 흐트러진 구도. 글자, 로고, 인위적인 라이트 리크, 짙은 비네팅, 얼굴은 넣지 마세요.`

@@ -7,6 +7,7 @@ swatch: ["#3A2A1E", "#F1EADB", "#C98E4E", "#9C3B2C", "#6E7B5A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"3c8a727a"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo la cuadrícula de vigas como una retícula oscura sobre un panel claro
 Vigas al azar sin estructura, fachadas suburbanas de imitación Tudor, dulzura de cuento de hadas, escenas navideñas de bola de nieve.
 
 ## Plantilla de prompt de imagen
-`Half-timbered Fachwerk architecture showing {subject}: dark oak beams forming crosses, diagonal braces and curved struts over pale plaster infill, jettied upper storeys, steep red tile roofs, crisp daylight. No text, no logos, no people, no faces.`
+`Arquitectura de entramado de madera Fachwerk que muestra {subject}: vigas de roble oscuro que forman cruces, tornapuntas diagonales y jabalcones curvos sobre un relleno de yeso claro, plantas superiores en voladizo, empinados tejados de teja roja, luz diurna nítida. Sin texto, sin logotipos, sin personas, sin rostros.`

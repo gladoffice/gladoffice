@@ -7,6 +7,7 @@ swatch: ["#141210", "#2A2522", "#EDE6DA", "#8C6A4A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c78dd6ae"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 一排星级标志、镊子摆盘特写、烟雾和干冰、金色餐具图标、花体字、每道菜都俯拍平铺。
 
 ## 生图提示词模板
-`Fine-dining visual style showing {subject}: dark moody tabletop with a single low side light, handmade ceramics, linen and stone, deep brown-black shadows and warm parchment highlights, one plate centred in vast dark space. No text, no logos, no cutlery icons, no faces.`
+`展现{subject}的高级餐厅视觉风格：昏暗幽深的餐桌，只有一盏低位侧光，手作陶器、亚麻与石材，深褐近黑的阴影和温暖的羊皮纸色高光，一只餐盘居中，周围是大片深色空间。不要文字，不要标志，不要餐具图标，不要人脸。`
 
 ## 不落俗套的做法
 展示生产者和原料：带泥的根茎、当天的渔获；菜单只印一串简短的食材名；拍开餐前空无一人的餐厅。

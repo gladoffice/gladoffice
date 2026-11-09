@@ -7,6 +7,7 @@ swatch: ["#F7F5EF", "#D2222D", "#F28E1C", "#2E8B3E", "#2C5AA0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"dee57deb"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una ramita de pinceladas en lágrima rojas y verdes sobre blanco.
 Contornos o líneas de boceto, precisión digital, pétalos vectoriales planos y préstamos de otros estilos populares.
 
 ## Plantilla de prompt de imagen
-`Petrykivka decorative painting with {subject} as the theme: flowers, leaves, berries and viburnum clusters built only from single brush strokes, seed, comb and teardrop strokes in vivid red, orange, green and blue on white, no outlines, bouquet growing from a central stem. No text, no logos, no people.`
+`Pintura decorativa de Petrykivka con {subject} como tema: flores, hojas, bayas y racimos de viburno construidos solo con pinceladas simples, pinceladas de semilla, de peine y de gota en rojo vivo, naranja, verde y azul sobre blanco, sin contornos, ramo que crece de un tallo central. Sin texto, sin logotipos, sin personas.`

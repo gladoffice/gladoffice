@@ -7,6 +7,7 @@ swatch: ["#000000", "#1A1A1A", "#FF3B30", "#FFB800", "#34C759"]
 winsBack: [glow, pure-black]
 finish: [fluorescent]
 tier: short
+source: {"prompt":"2c404058"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 정사각형 픽셀, 읽을 수 있는 스크롤 문구, 점 사이를 잇는 매끄러운 그라데이션, 격자가 사라질 만큼 강한 빛 번짐.
 
 ## 이미지 프롬프트 템플릿
-`{subject} shown on an LED dot-matrix display: a grid of round LEDs on a black panel, the subject drawn by lit dots in two or three bright colours, unlit diodes faintly visible as dark grey dots, soft bloom around each lit LED, panel seen slightly off-axis. No readable text, no logos, no faces.`
+`LED 도트 매트릭스 디스플레이에 표시한 {subject}: 검은 패널 위에 둥근 LED가 격자로 늘어서 있음, 두세 가지 밝은 색으로 켜진 점으로 그린 피사체, 꺼진 다이오드는 어두운 회색 점으로 희미하게 보임, 켜진 LED마다 부드러운 블룸, 패널을 약간 비스듬히 본 시점. 읽을 수 있는 글자, 로고, 얼굴은 넣지 마세요.`

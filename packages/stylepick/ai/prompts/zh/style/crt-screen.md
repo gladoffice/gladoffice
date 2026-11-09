@@ -7,6 +7,7 @@ swatch: ["#101214", "#E8443A", "#3FD16B", "#3C6EE8", "#F2E9D8"]
 winsBack: [glow]
 finish: [matte]
 tier: short
+source: {"prompt":"6ce83e9b"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 扫描线深到看不清画面、大幅撕裂的故障效果、锐利的扁平像素、现代平板屏边框。
 
 ## 生图提示词模板
-`{subject} displayed on a curved CRT screen: visible horizontal scanlines and RGB phosphor triads up close, soft bloom around bright areas, slight barrel distortion and darker rounded corners, faint colour fringing at hard edges, a faint reflection on the glass, dim room. No text, no logos, no faces.`
+`显示在弧面CRT屏幕上的{subject}：近看可见水平扫描线与RGB荧光粉三色点，亮部周围柔和的光晕，轻微的桶形畸变与较暗的圆角，硬边缘处淡淡的色彩边缘，玻璃上一层淡淡的反光，昏暗的房间。不要文字，不要标志，不要人脸。`

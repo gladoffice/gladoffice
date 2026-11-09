@@ -7,6 +7,7 @@ swatch: ["#F6F1E7", "#1F1D1B", "#C8372D", "#2E4E7E", "#D9D2C3"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7824152d"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un filete o un ornamento profundamente hundido, con una sola tinta.
 Tinta digital lisa, degradados, fotografías, masas de tinta perfectas, palabras inventadas legibles como decoración.
 
 ## Plantilla de prompt de imagen
-`Letterpress print of {subject}: built from metal ornaments, rules and blocky wood-type shapes pressed deep into thick soft cotton paper, visible bite and shadow, slightly uneven ink with salt-and-pepper gaps, two flat inks overprinting, strict grid. No text, no readable letters, no logos.`
+`Impresión tipográfica de {subject}: construida con adornos de metal, filetes y bloques de tipos de madera presionados a fondo sobre papel de algodón grueso y suave, con el hundimiento y la sombra visibles, tinta ligeramente despareja con huecos de sal y pimienta, dos tintas planas sobreimpresas, cuadrícula estricta. Sin texto, sin letras legibles, sin logotipos.`

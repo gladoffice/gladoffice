@@ -7,6 +7,7 @@ swatch: ["#2E2A26", "#6B5A48", "#A39A88", "#C7B07A", "#8A3A2A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b1bc894c"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une texture croûteuse et grattée en terre d’ombre et gris
 Géométrie nette, couleurs vives, surfaces lisses, figures lisibles, équilibre décoratif.
 
 ## Modèle de prompt d’image
-`Art Informel painting of {subject}: thick textured matter of paint mixed with sand, plaster and tar, troweled on then scraped, gouged and encrusted, gestural marks without recognisable form, earthy umber, ash grey, ochre and black with one rust red, raking side light on cracks and crusts. No text, no logos, no faces.`
+`Peinture Art informel représentant {subject} : épaisse matière texturée de peinture mêlée de sable, de plâtre et de goudron, appliquée à la truelle puis raclée, creusée et incrustée, traces gestuelles sans forme reconnaissable, terre d’ombre, gris cendre, ocre et noir avec un seul rouge rouille, lumière rasante latérale sur les fissures et les croûtes. Pas de texte, pas de logo, pas de visage.`

@@ -7,6 +7,7 @@ swatch: ["#F2E6CF", "#7A1F2B", "#1F4D3A", "#C9A445", "#2B2340"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"cfea3727"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un cadre doré à volutes ou une bordure de papier dentelle a
 Des fleurs vectorielles plates, un or qui fait plastique, des pastels façon campagne, l’imagerie funéraire en décor, les engrenages steampunk.
 
 ## Modèle de prompt d’image
-`Victorian chromolithograph ornament showing {subject}: embossed scrap flowers, ribbons and lace-paper border, gilded scrolled frame, garnet, bottle green and plum on cream. No text, no logos, no faces.`
+`Ornement de chromolithographie victorienne montrant {subject} : fleurs de chromos gaufrés, rubans et bordure de papier dentelle, cadre doré à volutes, grenat, vert bouteille et prune sur crème. Pas de texte, pas de logo, pas de visage.`

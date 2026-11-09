@@ -7,6 +7,7 @@ swatch: ["#2F3E36", "#F2F0E6", "#E8C76A", "#E79A9A", "#9CC7E0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0f19e4d5"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo trazos de tiza blanca sobre pizarra verde oscura.
 Líneas digitales nítidas, rellenos sólidos brillantes, reflejo lustroso de la pizarra y letras manuscritas por todas partes.
 
 ## Plantilla de prompt de imagen
-`Chalk drawing of {subject} on a dark green chalkboard: dusty strokes, side-of-chalk shading, soft finger smudges, faint ghost marks of erased drawings, white chalk with a few pastel chalk accents. No text, no letters, no logos, no faces.`
+`Dibujo con tiza de {subject} sobre una pizarra verde oscuro: trazos polvorientos, sombreado con el lateral de la tiza, suaves borrones de dedo, tenues marcas fantasma de dibujos borrados, tiza blanca con unos pocos acentos de tiza pastel. Sin texto, sin letras, sin logotipos, sin rostros.`

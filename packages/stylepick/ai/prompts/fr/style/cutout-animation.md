@@ -7,6 +7,7 @@ swatch: ["#D9C9A3", "#9C3D2E", "#4E6E58", "#C68A3A", "#2F2A26"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0fb95b78"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un personnage en papier découpé aux articulations visibles.
 L’interpolation numérique trop lisse, les couleurs plastiques vives, la 3D brillante, les clichés folkloriques costumés, des bords vectoriels trop nets.
 
 ## Modèle de prompt d’image
-`1970s Eastern European cut-out animation style showing {subject}: jointed flat cut-paper pieces with visible pivot points, textured papers, card and fabric, muted brick red, bottle green and ochre, folk-flavoured patterned shapes, faint layer shadows. No text, no logos, no copyrighted characters.`
+`Animation en papier découpé d’Europe de l’Est des années 1970 montrant {subject} : pièces articulées en papier découpé plat aux points de pivot visibles, papiers texturés, carton et tissu, rouge brique, vert bouteille et ocre atténués, formes à motifs d’inspiration folklorique, ombres de couches légères. Aucun texte, aucun logo, aucun personnage sous droit d’auteur.`

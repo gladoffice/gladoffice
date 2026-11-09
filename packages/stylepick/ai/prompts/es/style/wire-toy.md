@@ -7,6 +7,7 @@ swatch: ["#9EA3A8", "#5B6066", "#D93A2B", "#2C6FB7", "#F2C12E"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"87281a48"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un contorno de alambre doblado con uniones envueltas en colores.
 Carrocerías macizas, cromo pulido, perfección de fábrica, logotipos de marcas copiados en el juguete y encuadres de turismo de pobreza.
 
 ## Plantilla de prompt de imagen
-`Handmade wire toy vehicle shaped as {subject}: bent galvanised and recycled wire drawing the form like a line in the air, bottle-cap wheels, a long steering rod, coloured plastic strips wrapped on the joints, on bare earth in daylight. No text, no logos, no faces.`
+`Vehículo de juguete de alambre hecho a mano con la forma de {subject}: alambre galvanizado y reciclado doblado que dibuja la forma como una línea en el aire, ruedas de chapas de botella, una larga varilla de dirección, tiras de plástico de colores enrolladas en las uniones, sobre tierra desnuda a la luz del día. Sin texto, sin logotipos, sin rostros.`

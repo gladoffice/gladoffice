@@ -7,6 +7,7 @@ swatch: ["#C62828", "#F5F2EA", "#1F5FA8", "#F28C28", "#2E8B57"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"051c10de"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un anillo segmentado en bloques rojos, blancos y azules.
 Las personas que llevan las cuentas puestas, las escenas de guerreros o safaris, los colores pastel, los anillos pintados lisos sin textura de cuentas y las cuentas esparcidas al azar.
 
 ## Plantilla de prompt de imagen
-`Maasai beadwork pattern showing {subject}: glass seed beads strung into flat concentric disc collars and bands, blocks of red, white, blue, orange and green divided by thin lines, laid flat on tanned hide, top-down studio light. No text, no logos, no people, no faces.`
+`Motivo de abalorios masáis que muestra {subject}: cuentas de vidrio ensartadas en collares y bandas planas de discos concéntricos, bloques de rojo, blanco, azul, naranja y verde separados por líneas finas, dispuestos sobre una piel curtida, luz de estudio cenital. Sin texto, sin logotipos, sin personas, sin rostros.`

@@ -7,6 +7,7 @@ swatch: ["#1E2830", "#4A5A66", "#9AA7B0", "#E4E8EA", "#C98A3A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"08398d00"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez qu’une lumière ambre dans un crépuscule gris-bleu froid.
 Le gore, les clichés vikings, le hygge douillet, le néon.
 
 ## Modèle de prompt d’image
-`Nordic noir mood showing {subject}: a lone wooden house on a flat snowy coast in blue winter twilight, one lit window, a sodium streetlight on wet asphalt, bare birches, cold desaturated documentary photography, slate blue and grey with one amber light. No text, no logos, no gore, no faces.`
+`Ambiance de polar nordique montrant {subject} : une maison en bois isolée sur une côte plate et enneigée dans le crépuscule bleu de l’hiver, une fenêtre éclairée, un lampadaire au sodium sur l’asphalte mouillé, bouleaux nus, photographie documentaire froide et désaturée, bleu ardoise et gris avec une seule lumière ambrée. Pas de texte, pas de logo, pas de gore, pas de visage.`
 
 ## Ton des textes
 Phrases sobres de procédure ; troisième personne proche d’un enquêteur fatigué, météo et détails sociaux, noirceur sans mélodrame. Évitez les effets. Exemple : Au matin la neige avait recouvert les traces, ce que l’inspecteur nota, ainsi que le fait que personne n’avait signalé la voiture.

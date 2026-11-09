@@ -7,6 +7,7 @@ swatch: ["#F5F1E8", "#2F6FB3", "#E2A13B", "#C1583A", "#3DB2B0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7004983a"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 整然としたステンシル模様、パステル色、仮装した人物の写真、彩色のない砂色の壁。
 
 ## 画像生成プロンプトのテンプレート
-`{subject} in front of a Nubian painted house: whitewashed mud-brick walls and small domes painted in bright blue, ochre and terracotta, bold triangles, zigzag stripes and simple palm motifs around an arched doorway, hard sun, Nile-side sand. No text, no logos, no faces.`
+`ヌビアの彩色家屋の前にある{subject}：鮮やかな青、黄土色、テラコッタで塗られた、白く塗られた日干しレンガの壁と小さなドーム、アーチ型の戸口の周りの大胆な三角形、ジグザグの縞、単純なヤシの文様、強い日差し、ナイル川沿いの砂。文字、ロゴ、顔は入れないでください。`

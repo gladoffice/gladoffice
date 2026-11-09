@@ -7,6 +7,7 @@ swatch: ["#D9A08B", "#E8C2A0", "#9C5B4A", "#F3E6D8", "#5E6B73"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"73e940a5"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma el tono de piedra rosa albaricoque o una banda tallada en bajorrelieve.
 Hormigón gris, revestimientos brillantes, cruces y detalles de iglesias, luz apagada de cielo cubierto.
 
 ## Plantilla de prompt de imagen
-`{subject} in the setting of Yerevan tuff architecture: pink and apricot volcanic stone facades, deep arched loggias, shallow carved geometric and pomegranate friezes, hard mountain sunlight with sharp shadows. No text, no logos, no faces, no religious figures.`
+`{subject} en el entorno de la arquitectura de toba de Ereván: fachadas de piedra volcánica rosa y albaricoque, profundas logias arqueadas, frisos geométricos y de granada tallados en bajo relieve, sol de montaña duro con sombras marcadas. Sin texto, sin logotipos, sin rostros, sin figuras religiosas.`

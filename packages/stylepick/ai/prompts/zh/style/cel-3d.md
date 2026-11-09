@@ -7,6 +7,7 @@ swatch: ["#F7F3E8", "#FF6B3D", "#2E9BE6", "#FFD23F", "#1E1E2A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"80b9e67f"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 柔和的渐变明暗、写实纹理、细而断续的描线、浑浊发灰的颜色、授权角色。
 
 ## 生图提示词模板
-`Cel-shaded 3D render of {subject}: hard two-tone shading with crisp shadow edges, small sharp highlights, even dark ink outlines, saturated clean colours, smooth chunky geometry, simple flat sky background, clear silhouette. No text, no logos, no existing characters, no human faces.`
+`{subject}的卡通渲染3D画面：硬朗的双色调着色，阴影边缘清晰，小而锐利的高光，粗细均匀的深色描边，饱和而干净的色彩，光滑厚实的几何造型，简洁的平涂天空背景，轮廓清晰。不要文字，不要标志，不要已有的角色，不要人脸。`

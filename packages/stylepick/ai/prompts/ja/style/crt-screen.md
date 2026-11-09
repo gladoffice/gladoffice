@@ -7,6 +7,7 @@ swatch: ["#101214", "#E8443A", "#3FD16B", "#3C6EE8", "#F2E9D8"]
 winsBack: [glow]
 finish: [matte]
 tier: short
+source: {"prompt":"6ce83e9b"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 画像が見えなくなるほど暗い走査線、激しいグリッチの裂け、平面的で完全に鋭いピクセル、現代の薄型画面のベゼル。
 
 ## 画像生成プロンプトのテンプレート
-`{subject} displayed on a curved CRT screen: visible horizontal scanlines and RGB phosphor triads up close, soft bloom around bright areas, slight barrel distortion and darker rounded corners, faint colour fringing at hard edges, a faint reflection on the glass, dim room. No text, no logos, no faces.`
+`湾曲したブラウン管に映した{subject}：水平の走査線と、近づくと見えるRGBの蛍光体トライアド、明るい部分の周りの柔らかなブルーム、わずかな樽型歪みと暗い丸みのある四隅、くっきりした縁のかすかな色にじみ、ガラスに映るかすかな反射、薄暗い部屋。文字、ロゴ、顔は入れない。`

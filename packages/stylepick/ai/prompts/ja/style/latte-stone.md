@@ -7,6 +7,7 @@ swatch: ["#B8B2A7", "#6E6A63", "#2E6B4F", "#2C6E9E", "#E7E1D4"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"95eea555"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 考古遺跡、埋葬の場面、風化した古い石、公式の紋章、廃墟の神殿のような演出、ギリシャ式の柱。
 
 ## 画像生成プロンプトのテンプレート
-`Contemporary CHamoru architectural interpretation of {subject}: newly made cast-concrete columns with tapered shafts and broad hemispherical caps, flat side up, integrated into a new building, bright daylight. No archaeological sites, no burial settings, no official emblems, no text, no logos, no people, no faces.`
+`{subject}の、現代のチャモロ人による建築的な解釈：先細りの柱身と幅広い半球形の頭石を持つ、新たに造ったコンクリート鋳造の柱、平らな側を上にし、新しい建物に組み込み、明るい昼光。考古遺跡なし、埋葬の場面なし、公式の紋章なし、文字なし、ロゴなし、人物なし、顔なし。`

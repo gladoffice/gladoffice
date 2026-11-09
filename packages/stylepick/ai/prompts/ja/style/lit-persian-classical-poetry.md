@@ -7,6 +7,7 @@ swatch: ["#1E1414", "#5A1E22", "#C8475A", "#6E7B4A", "#C9A04A"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"8e5519c6"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 金の余白を伴う傾いた庭園図（それはペルシア細密画です）、宮廷の人物、装飾としての書、空飛ぶ絨毯の紋切り型。
 
 ## 画像生成プロンプトのテンプレート
-`Persian classical poetry mood showing {subject}: a single rose spray with one nightingale painted close up on a dark lacquered papier-mâché panel, translucent rose glazes with fine white highlights, muted green leaves and thin gold veining, plain dark border, warm glossy varnish with faint craquelure, oxblood, near-black, rose and gold. No text, no calligraphy, no logos, no religious figures, no faces.`
+`{subject}を題材にしたペルシア古典詩の雰囲気：暗い漆塗りの張り子のパネルに、1本のバラの枝と1羽のナイチンゲールをクローズアップで描く、細い白のハイライトを添えた半透明のバラ色のグレーズ、くすんだ緑の葉と細い金の葉脈、無地の暗い縁取り、かすかなクラクリュールの入った温かな光沢のワニス、牛血色、黒に近い色、バラ色、金色。テキストなし、書道なし、ロゴなし、宗教的人物なし、顔なし。`
 
 ## 文章の語り口
 ガザルに着想を得た語り口にしてください。各二行連句は独立させ、各連句の末尾で同じリフレインを繰り返し、憧れと機知を込めます。語り手は匿名のままにしてください。散文的なぶっきらぼうさは避けてください。例：薔薇が庭にとどまるのは一週間。ナイチンゲールは一年じゅう、その悲しみを稽古してきた。

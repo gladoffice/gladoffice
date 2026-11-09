@@ -7,6 +7,7 @@ swatch: ["#000000", "#1A1A1A", "#FF3B30", "#FFB800", "#34C759"]
 winsBack: [glow, pure-black]
 finish: [fluorescent]
 tier: short
+source: {"prompt":"2c404058"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 方形像素、能读出的滚动文字、跨灯的平滑渐变、光晕强到看不见网格。
 
 ## 生图提示词模板
-`{subject} shown on an LED dot-matrix display: a grid of round LEDs on a black panel, the subject drawn by lit dots in two or three bright colours, unlit diodes faintly visible as dark grey dots, soft bloom around each lit LED, panel seen slightly off-axis. No readable text, no logos, no faces.`
+`{subject}显示在LED点阵屏上：黑色面板上排成网格的圆形LED，主体由点亮的点以两三种明亮色彩绘出，未点亮的二极管如深灰色圆点隐约可见，每颗点亮的LED周围有柔和的辉光，面板略微偏轴观看。不要可辨认的文字、标志、人脸。`

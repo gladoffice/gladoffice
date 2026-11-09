@@ -7,6 +7,7 @@ swatch: ["#F2EFE8", "#3D3B38", "#7C7972", "#B5B0A6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c5338de6"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 平滑的素描调子；无视纹理另勾的轮廓；数码贴图纹理；颜色太多；对称整齐的布局。
 
 ## 生图提示词模板
-`Frottage rubbing drawing of {subject}: graphite rubbed over wood grain, leaves, string and coarse fabric on thin paper, the found textures assembled into a strange invented scene with abrupt edges, grey on off-white. No text, no logos, no faces.`
+`{subject}的拓印擦画：在薄纸上把石墨擦过木纹、树叶、细绳和粗布，这些现成的肌理被拼成一个奇异的虚构场景，边缘突兀，米白底上的灰色。不要文字、标志、人脸。`

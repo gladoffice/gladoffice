@@ -7,6 +7,7 @@ swatch: ["#8C1C1C", "#1F2D5A", "#F1E4C8", "#D9A03F", "#2F5D50"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"3f6da401"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 机印般的平整、合成艳色、缺少边框、不对称布局、狩猎或宫廷人物。
 
 ## 生图提示词模板
-`Persian carpet showing {subject}: hand-knotted wool pile, large central medallion with corner quarters, palmettes, rosettes and scrolling vines in mirror symmetry, wide main border with narrow guard stripes, madder red, indigo, ivory, saffron and green, soft pile and fringe. No text, no logos, no people, no faces.`
+`波斯地毯，呈现{subject}：手工打结的羊毛绒面，中央大圆形奖章纹带四角饰，棕榈叶纹、玫瑰花饰和卷曲藤蔓呈镜像对称，宽阔的主边饰配窄窄的护边条纹，茜草红、靛蓝、象牙白、藏红花黄和绿，柔软的绒面和流苏。不要文字、标志、人物和人脸。`

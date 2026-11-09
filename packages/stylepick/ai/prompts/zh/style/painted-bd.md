@@ -7,6 +7,7 @@ swatch: ["#3B3A36", "#7A6A55", "#B89C72", "#4E6B73", "#C2462E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"275b8bf2"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 清线式轮廓、卡通比例、光滑的数码喷枪感、对话气泡、知名角色。
 
 ## 生图提示词模板
-`Painted European comic album panel showing {subject}: fully painted in gouache and acrylic with visible brushwork, cinematic wide frame, moody atmospheric light, detailed environment, muted earth tones with one saturated red accent, realistic proportions. No text, no speech balloons, no logos, no faces, no copyrighted characters.`
+`欧洲彩绘漫画册的一格画面，呈现{subject}：全部用水粉和丙烯绘制，笔触清晰可见，电影感宽画幅，氛围浓郁的情绪化光线，细致的环境，低饱和的大地色调配一抹饱和的红色点缀，写实的比例。不要文字、对话气泡、标志、人脸和受版权保护的角色。`

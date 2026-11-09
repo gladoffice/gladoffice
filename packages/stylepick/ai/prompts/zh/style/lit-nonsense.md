@@ -7,6 +7,7 @@ swatch: ["#FAF6EC", "#1A1A1A", "#D9534F", "#5B8DB8", "#E8C547"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"871b6bcb"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 知名绘本里的角色、卡哇伊萌脸、光滑的矢量卡通、满屏涂鸦墙纸。
 
 ## 生图提示词模板
-`Nonsense-verse whimsy for {subject}: odd invented creatures and impossible contraptions in quick loose pen-and-ink drawing, a few flat watercolor dabs in red, blue and yellow, lots of white paper, deadpan old sketchbook feel. No text, no letters, no logos, no characters from well-known books or films.`
+`为{subject}营造的胡话诗式奇想：怪诞的杜撰生物和不可能的装置，用快速松散的钢笔线条画成，零星几点平涂的红、蓝、黄水彩，大量留白的纸面，不动声色的旧速写本质感。不要文字、字母、徽标、著名书籍或电影中的角色。`
 
 ## 文案口吻
 严格的格律和工整的押韵，装着十足的胡话；生造的词听起来像真的，逻辑一本正经，用庄重的语气说荒唐的事。避免瞎闹和对读者挤眼睛。示范：倒挂鸟每晚睡在茶里，醒来先把月亮擦一擦。

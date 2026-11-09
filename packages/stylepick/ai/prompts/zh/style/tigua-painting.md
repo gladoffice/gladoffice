@@ -7,6 +7,7 @@ swatch: ["#3E9B4F", "#F2C230", "#2F6DB5", "#D9452B", "#F5EFE2"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1114d810"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 仪式和萨满场面、柔和晕染的天空、写实透视、灰暗土色、大片空白。
 
 ## 生图提示词模板
-`Ecuadorian Tigua painting showing {subject}: bright enamel on stretched sheepskin in a painted wooden frame, steep patchwork Andean fields, a snow-capped volcano, farmhouses, llamas and condors in tiny detail, crisp outlines, horizon high near the top edge. No text, no logos, no human faces, no ritual or shamanic scenes, no sacred figures.`
+`厄瓜多尔蒂瓜羊皮画，呈现{subject}：绷紧的羊皮上用明亮的瓷漆彩绘，装在彩绘木框中，陡峭的安第斯拼块田野，一座白雪覆盖的火山，农舍、羊驼和神鹰以微小的细节绘出，利落的轮廓线，地平线高高靠近上边缘。不要文字、标志和人脸，不要仪式或萨满场景，不要神圣人物。`

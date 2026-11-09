@@ -7,6 +7,7 @@ swatch: ["#F2F0EA", "#C9CED6", "#3F4D73", "#B9A06A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"dc7d9a7e"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 불투명하고 무거운 천, 인쇄한 무늬, 채도가 높은 색, 전체를 빽빽하게 채우는 패턴, 반짝이는 새틴.
 
 ## 이미지 프롬프트 템플릿
-`Jamdani muslin showing {subject}: sheer translucent handloom cotton with small opaque floral sprigs and diagonal vines woven in by supplementary weft, light passing through the cloth, white, pale grey and soft indigo with muted gold. No text, no logos, no people, no faces.`
+`{subject}의 모습을 담은 잠다니 모슬린: 비치는 얇은 수직 면직물에 보조 씨실로 짜 넣은 작은 불투명 꽃가지와 사선 덩굴, 천을 통과하는 빛, 흰색, 옅은 회색, 부드러운 남색에 은은한 금색. 글자, 로고, 사람, 얼굴은 넣지 마세요.`

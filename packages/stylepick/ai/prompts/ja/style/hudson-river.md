@@ -7,6 +7,7 @@ swatch: ["#F1D9A0", "#C98B3E", "#4F6B3A", "#7A93A8", "#3B2F25"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"5c9bf53f"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 平面的または様式化した形、太く目立つ筆致、冷たい青の昼光、群衆、奥行きのない狭い切り取り。
 
 ## 画像生成プロンプトのテンプレート
-`Hudson River School landscape of {subject}: vast luminous valley seen from a high rocky ledge, finely detailed foreground rocks and broken tree trunk, glowing golden haze over a distant river and mountains, oil on canvas, fine invisible brushwork. No text, no logos, no faces.`
+`{subject}を描いたハドソン・リバー派の風景画：高い岩棚から見渡す広大で光に満ちた谷、細密に描いた手前の岩と折れた木の幹、遠くの川と山々にかかる輝く黄金色のかすみ、キャンバスに油彩、筆跡が見えない精緻な筆づかい。文字なし、ロゴなし、顔なし。`

@@ -7,6 +7,7 @@ swatch: ["#F7F4EE", "#264653", "#F4A261", "#E76F51", "#2A9D8F"]
 winsBack: [basic-shape-clipart, svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"657769b6"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un grupo de círculos empaquetados en una esquina.
 Círculos solapados, tamaños iguales por todas partes, degradados dentro de los círculos y cuadrículas de lunares.
 
 ## Plantilla de prompt de imagen
-`{subject} made by circle packing: the silhouette filled with non-overlapping flat circles of many sizes, large circles in open areas and tiny ones squeezing into edges and corners, a small even gap between circles, four or five flat colours, plain background. No text, no logos, no faces.`
+`{subject} hecho con empaquetamiento de círculos: la silueta rellena de círculos planos de muchos tamaños que no se solapan, círculos grandes en las zonas abiertas y diminutos que se cuelan en los bordes y las esquinas, un pequeño hueco uniforme entre los círculos, cuatro o cinco colores planos, fondo liso. Sin texto, sin logotipos, sin rostros.`

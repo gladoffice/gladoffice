@@ -7,6 +7,7 @@ swatch: ["#2C3338", "#5F6F73", "#A39A88", "#8A4B2F", "#D9D4C7"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0a53c95e"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 角のある兜、ルーンや紋章、蛮族戦士の紋切り型、流血、ファンタジー風の発光。
 
 ## 画像生成プロンプトのテンプレート
-`Norse-saga mood for {subject}: a steep fjord under a low stormy northern sky, a longship drawn up on a shingle beach, a turf-roofed farmhouse, carved wooden interlace on a prow, cold slate, sea grey, iron and weathered wood tones, plain sober realism. No text, no runes, no emblems, no logos, no faces.`
+`{subject}を題材にした北欧サガの雰囲気：低く嵐の気配が立ち込める北国の空の下の険しいフィヨルド、砂利浜に引き上げられたロングシップ、芝屋根の農家、船首の彫刻を施した木製の組紐文様、冷たいスレート、海の灰色、鉄、風化した木の色調、飾り気のない地味な写実。テキストなし、ルーン文字なし、エンブレムなし、ロゴなし、顔なし。`
 
 ## 文章の語り口
 行いを論評せずに記す、簡潔な三人称の文章にしてください。まず農場と家系を示し、次に行動を短文で描き、感情は人物の発言にだけ表します。淡々と控えめに述べ、抒情に浸らないでください。例：農夫は雪の前に馬で帰った。夕食では口数が少なく、春には船を売った。

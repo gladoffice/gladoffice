@@ -7,6 +7,7 @@ swatch: ["#C9A13B", "#1F3F73", "#7A1F2B", "#2F6B4F", "#EDE3C8"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"0627be61"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 圣徒、圣像等宗教人物，装饰用的十字架，没有颗粒的平滑金色，透视，粉彩色。
 
 ## 生图提示词模板
-`Byzantine ornament of {subject}: gold-ground glass mosaic of small slightly tilted tesserae in visible rows, interlaced borders, roundels, paired peacocks, vine scrolls and stylised acanthus, deep lapis blue, crimson, emerald and white marble, flat frontal symmetry, unevenly shimmering gold. No text, no logos, no religious figures, no crosses, no faces.`
+`{subject}的拜占庭装饰：金底玻璃马赛克，细小的镶嵌块略微倾斜，排成清晰可见的行，交织的边框、圆形饰章、成对的孔雀、藤蔓卷草和风格化的茛苕叶，深青金石蓝、绯红、祖母绿和白色大理石，平面正视的对称构图，参差闪烁的金色。不要文字，不要标志，不要宗教人物，不要十字架，不要人脸。`

@@ -7,6 +7,7 @@ swatch: ["#EFE3C8", "#2A2118", "#8B5A2B", "#5E6B4E", "#B08D57"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"163d73b9"}
 ---
 
 ## Cómo funciona
@@ -22,7 +23,7 @@ Toma solo la luz cálida ámbar y un fondo oscuro para una imagen o un panel.
 Pinceladas gruesas visibles, colores de dibujos animados, iluminación plana, dominantes azules frías, objetos modernos que rompan el carácter de época, marcos dorados falsos.
 
 ## Plantilla de prompt de imagen
-`Classical oil painting of {subject} built in thin glazes, smooth blended surfaces, warm amber varnish tone, soft directional light from the upper left, dark warm background, old-master finish. No text, no logos, no people, no faces, no signature.`
+`Óleo clásico de {subject} construido con finas veladuras, superficies lisas y fundidas, tono ámbar cálido de barniz, luz suave direccional desde arriba a la izquierda, fondo oscuro y cálido, acabado de maestro antiguo. Sin texto, sin logotipos, sin personas, sin rostros, sin firma.`
 
 ## Notas de código
 Las ilustraciones deben ser imágenes ráster generadas. Usa un fondo de pergamino cálido o de tierra de sombra oscura, texto marrón oscuro y un acento dorado apagado con moderación. Una tipografía con serifas refinada va bien para los títulos; mantén finos los elementos de interfaz para que la pintura siga siendo el elemento más rico.

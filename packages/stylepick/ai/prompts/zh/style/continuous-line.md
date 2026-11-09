@@ -7,6 +7,7 @@ swatch: ["#FAF8F3", "#1A1A1A", "#E8B4A0", "#9DB7C9"]
 winsBack: ["svg-illustration"]
 finish: [matte]
 tier: short
+source: {"prompt":"7dce1eb8"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 断开重起的笔画、粗细变化、阴影或排线、绕圈过多变成乱涂。
 
 ## 生图提示词模板
-`Single continuous-line drawing of {subject}: one unbroken near-black line of even weight describes every shape without lifting the pen, minimal and playful, on a plain off-white ground with one or two soft flat color shapes behind. No text, no logos, no faces.`
+`{subject}的一笔画：一条粗细均匀、近乎黑色的不间断线条，不抬笔地勾勒出每一个形状，极简而俏皮，在素净的米白底上，背后有一两块柔和的平涂色块。不要文字，不要标志，不要人脸。`

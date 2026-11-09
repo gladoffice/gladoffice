@@ -7,6 +7,7 @@ swatch: ["#0F6B4A", "#3FAE5A", "#FF5C8A", "#FFB627", "#F7F3E3"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"890a1957"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 티키 희화화, 이국적 구경거리로 표현한 사람이나 의상, 탁한 초록, 빈 배경이 많은 성긴 배치.
 
 ## 이미지 프롬프트 템플릿
-`Tropical image of {subject}: oversized monstera, banana and palm leaves overlapping edge to edge, heliconia and hibiscus, one bright bird, saturated deep-to-lime greens with hot pink, orange and yellow, hard noon sun with crisp leaf shadows. No text, no logos, no faces.`
+`{subject}의 열대 이미지: 가장자리까지 겹쳐 있는 거대한 몬스테라, 바나나, 야자 잎, 헬리코니아와 히비스커스, 밝은 새 한 마리, 진한 색에서 라임까지 이어지는 고채도 초록에 핫핑크, 주황, 노랑, 선명한 잎 그림자를 만드는 강한 정오의 햇빛. 글자, 로고, 얼굴은 넣지 마세요.`

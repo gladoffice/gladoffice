@@ -7,6 +7,7 @@ swatch: ["#F2C230", "#D6302B", "#1F6FB2", "#2E8B57", "#FFFFFF"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"5ff89f1c"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 読める名前や文句、宗教的な画像、色あせ、光沢のあるプラスチックの外観、観光ポスターの定型表現は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Colombian chiva bus painting showing {subject}: wooden panels painted in bright yellow, red, blue and green horizontal stripes, zigzag and diamond borders, small framed mountain-village landscapes, visible wood grain and brushwork, symmetrical. No readable text, no logos, no faces.`
+`{subject}を描いたコロンビアのチババスの車体アート：鮮やかな黄、赤、青、緑の水平の縞に塗った木のパネル、ジグザグと菱形の縁飾り、額縁に入った小さな山村の風景、木目と筆跡が見え、左右対称。読める文字、ロゴ、顔は入れない。`

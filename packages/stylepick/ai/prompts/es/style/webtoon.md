@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#FFB4A2", "#7FC8F8", "#FFE66D", "#2B2D42"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ddc20758"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo el dibujo lineal limpio y uniforme con un único tono suave de sombra 
 Retículas densas de viñetas propias de la impresión, tramado pesado, colores turbios, globos de diálogo con texto falso y copiar personajes conocidos.
 
 ## Plantilla de prompt de imagen
-`Vertical webtoon art showing {subject}: clean even-weight digital line art, soft cel shading with one shadow tone, bright screen-friendly colours, simple gradient backgrounds, tall vertical composition with generous gaps. No text, no speech balloons, no logos, no copyrighted characters.`
+`Arte de webtoon vertical que muestra {subject}: línea digital limpia y de grosor uniforme, sombreado cel suave con un solo tono de sombra, colores brillantes aptos para pantalla, fondos de degradado sencillos, composición vertical alargada con generosos espacios entre viñetas. Sin texto, sin bocadillos, sin logotipos, sin personajes con derechos de autor.`

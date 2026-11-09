@@ -7,6 +7,7 @@ swatch: ["#F2E6CC", "#C8102E", "#0F7B6C", "#F2A900", "#1B1B1B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"068eff72"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un objeto con contorno negro en un panel enmarcado, o la textura de pi
 Los sombreros y bigotes, las calaveras como decoración fácil, las fuentes falsamente rústicas por todas partes y las superficies nuevas y brillantes.
 
 ## Plantilla de prompt de imagen
-`Mexican cantina graphic style showing {subject}: bold black-outlined flat illustration like an old printed card game, papel-picado pink, turquoise, marigold and chilli red on cream, chipped enamel and paint worn to plaster, slight misregistration. No text, no logos, no faces, no religious figures.`
+`Estilo gráfico de cantina mexicana que muestra {subject}: ilustración plana de gruesos contornos negros como una baraja antigua impresa, rosa, turquesa, amarillo cempasúchil y rojo chile de papel picado sobre crema, esmalte desconchado y pintura desgastada hasta el yeso, ligero desajuste de registro. Sin texto, sin logotipos, sin rostros, sin figuras religiosas.`

@@ -7,6 +7,7 @@ swatch: ["#0B0A26", "#4B1170", "#C23B4E", "#F28C28", "#FFF3B0"]
 winsBack: []
 finish: [gradient]
 tier: short
+source: {"prompt":"857af262"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 초록이 들어간 무지개 팔레트, 선명한 사진 질감, 곳곳의 열점, 온도 눈금 막대, 화면 수치 표시.
 
 ## 이미지 프롬프트 템플릿
-`Thermal camera image of {subject}: false-colour heat map, cold areas deep indigo to near black, warm surfaces through violet, red and orange, hottest spots glowing yellow to white, soft edges without fine texture, one hot subject in a cool surround. No text, no logos, no faces, no scale bars or readouts.`
+`{subject}의 열화상 카메라 이미지: 의사 색상 열 지도, 차가운 영역은 깊은 남색에서 거의 검정, 따뜻한 표면은 보라, 빨강, 주황을 거치고, 가장 뜨거운 지점은 노랑에서 흰색으로 빛남, 세밀한 질감 없이 부드러운 가장자리, 차가운 주변 속의 뜨거운 피사체 하나. 글자, 로고, 얼굴, 축척 막대나 수치 표시는 넣지 마세요.`

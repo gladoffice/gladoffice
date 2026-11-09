@@ -7,6 +7,7 @@ swatch: ["#EFE3C6", "#B3261E", "#E2B33C", "#2F7D4F", "#24448C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"04cd5bf8"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una banda entrelazada como cabecera o borde.
 Santos, cruces, escrituras sagradas, motivos de ojos protectores, sellos talismánicos, composiciones copiadas de páginas devocionales, pan de oro, sombreado o degradados, nudos de estilo celta dibujados con demasiada suavidad.
 
 ## Plantilla de prompt de imagen
-`Ethiopian harag interlace ornament framing {subject}: painted ribbon bands woven over and under into knots and lattices, flat red, yellow, green and blue with firm black outlines on warm parchment, hand-ruled edges. No text, no logos, no script, no crosses, no protective-eye motifs, no talismanic seals, no religious figures, no faces.`
+`Ornamento de entrelazado harag etíope que enmarca {subject}: bandas de cinta pintadas que se entretejen por encima y por debajo formando nudos y celosías, rojo, amarillo, verde y azul planos con firmes contornos negros sobre pergamino cálido, bordes reglados a mano. Sin texto, sin logotipos, sin escritura, sin cruces, sin motivos de ojo protector, sin sellos talismánicos, sin figuras religiosas, sin rostros.`

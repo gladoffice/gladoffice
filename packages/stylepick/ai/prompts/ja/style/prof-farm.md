@@ -7,6 +7,7 @@ swatch: ["#F2EDE1", "#3F5B2E", "#8A6A44", "#D9A441", "#2B2B26"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"852d4ba0"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 赤い納屋と風車、円の中の麦の穂アイコン、白地に置いた磨きすぎの農産物、農場が見えないのに使う素朴な木目テクスチャ。
 
 ## 画像生成プロンプトのテンプレート
-`Farm and agriculture visual style showing {subject}: honest documentary daylight over fields, soil, crates and freshly picked produce, earthy greens, soil browns and straw yellow, natural uneven composition, light film grain. No text, no logos, no barn icons, no tractor clip art, no faces.`
+`{subject}を題材にした農業・農園のビジュアルスタイル：畑、土、木箱、収穫したばかりの作物を照らす飾らないドキュメンタリー調の昼の光、土っぽい緑、土の茶色、藁の黄色、自然で不揃いな構図、軽いフィルムグレイン。文字なし、ロゴなし、納屋のアイコンなし、トラクターのクリップアートなし、顔なし。`
 
 ## 定番から一歩進めるには
 すべてを季節と収穫日で整理してください。区画図、土壌検査、収量の数値をグラフィックにしてください。木箱や袋に使うような単純なスタンプとステンシルで印刷してください。

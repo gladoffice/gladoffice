@@ -7,6 +7,7 @@ swatch: ["#BFC2C4", "#4B4D50", "#C6463A", "#B5552B", "#3A9C9A"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"ee1ed3a2"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 明るく磨いたクローム、金、ファセットカットの宝石、モデルを使った衣装写真は避けてください。聖句を入れるケース、護符、守護の意味を持つ手や目の模様も避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`{subject} rendered as Arabian Bedouin silverwork: heavy oxidised silver bracelets and earrings with granulation and filigree, dangling small bells and chains, set with red coral, carnelian and turquoise beads, dark cloth background, low raking light. No text, no logos, no faces, no scripture cases, no amulets, no protective hand or eye symbols.`
+`アラビアのベドウィンの銀細工として表した{subject}：粒状装飾と線細工をあしらった、重厚な燻し銀の腕輪とイヤリング、揺れる小さな鈴と鎖、赤珊瑚、紅玉髄、トルコ石のビーズをあしらい、暗い布の背景、低い斜めの光。文字、ロゴ、顔、聖句入れ、お守り、魔除けの手や目の象徴は入れない。`

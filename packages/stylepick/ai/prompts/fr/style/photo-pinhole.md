@@ -7,6 +7,7 @@ swatch: ["#C8C2B4", "#8A8578", "#4B4840", "#22211E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"defc3cdc"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que le vignetage sombre, rond et doux.
 Un point net sur une faible profondeur de champ, du détail précis où que ce soit, les filtres de flou numérique aux bords propres.
 
 ## Modèle de prompt d’image
-`Pinhole camera photograph of {subject}: soft focus everywhere with no sharp plane, strong round dark vignette, long exposure turning water to mist and moving things to faint ghosts, low wide viewpoint near a foreground object, muted warm grey tones. No text, no logos, no faces.`
+`Photographie au sténopé montrant {subject} : flou doux partout sans aucun plan net, fort vignettage rond et sombre, longue pose qui transforme l’eau en brume et les choses en mouvement en faibles fantômes, point de vue bas et large près d’un objet au premier plan, tons gris chauds et sourds. Pas de texte, pas de logo, pas de visage.`

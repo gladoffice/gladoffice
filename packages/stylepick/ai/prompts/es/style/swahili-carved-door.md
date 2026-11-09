@@ -7,6 +7,7 @@ swatch: ["#3B2416", "#6B4226", "#B8893A", "#EDE6D6", "#8C8478"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"b25de491"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una franja de marco tallada con cadenas o lotos como borde.
 Barniz brillante, colores pintados sobre la madera, grabado superficial sin sombra, escenas talladas con figuras, escritura árabe o inscripciones.
 
 ## Plantilla de prompt de imagen
-`Swahili carved door showing {subject}: heavy dark hardwood door with deeply carved lintel and frame bands of lotus, fish-scale, chain and date-palm motifs, brass bosses, set in a whitewashed coral-stone wall, raking sunlight. No text, no logos, no people, no religious figures.`
+`Puerta suajili tallada que muestra {subject}: pesada puerta de madera dura oscura con dintel y bandas de marco profundamente tallados con motivos de loto, escamas de pez, cadena y palmera datilera, tachones de latón, en un muro de piedra coralina encalada, luz solar rasante. Sin texto, sin logotipos, sin personas, sin figuras religiosas.`

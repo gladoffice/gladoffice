@@ -7,6 +7,7 @@ swatch: ["#EEF0F2", "#2F3A44", "#7D8790", "#F2A900", "#1C2228"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"dbc90c6f"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 齿轮图标、发蓝光的全息机器、戴安全帽对着图纸指点、装饰性的火花。
 
 ## 生图提示词模板
-`Engineering and manufacturing visual style showing {subject}: workshop and factory light, machined steel, cast parts and blueprint linework, steel grey palette with one safety yellow accent, precise orthographic framing, generous negative space. No text, no logos, no gears clipart, no faces.`
+`展现{subject}的工程与制造视觉风格：车间与工厂的光线，机加工钢件、铸件与蓝图线稿，钢灰配色，加一处安全黄点缀，精准的正投影取景，留白充裕。不要文字，不要标志，不要齿轮剪贴画，不要人脸。`
 
 ## 不落俗套的做法
 用图纸的标题栏、尺寸线和剖面线做版式系统；把一个机加工零件按原大放在灰底上拍；把公差和测试数据放大，当作证据。

@@ -7,6 +7,7 @@ swatch: ["#F4C6D3", "#C9B6E4", "#F2E8DC", "#7A6A8F", "#2B2440"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c52ca8bd"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un velo rosa y lavanda con grano y una filtración de luz.
 Retoques nítidos y limpios, color saturado, negro gótico intenso, citas o letras de canciones legibles, personas y manos.
 
 ## Plantilla de prompt de imagen
-`Early-2010s blog-era soft grunge photo of {subject}: washed-out overexposed pastel pink and lavender tones, lifted grey blacks, a faint galaxy-print texture over part of the sky, heavy film grain, a warm orange-pink light leak along one edge, small white daisies scattered in the foreground, a few soft black accents. No text, no quotes, no logos, no people, no faces, no hands.`
+`Foto soft grunge de {subject} de la época de los blogs de principios de los años 2010: tonos pastel rosa y lavanda lavados y sobreexpuestos, negros levantados hacia el gris, una tenue textura de estampado de galaxia sobre parte del cielo, mucho grano de película, una fuga de luz cálida naranja rosada a lo largo de un borde, pequeñas margaritas blancas esparcidas en primer plano, unos pocos acentos negros suaves. Sin texto, sin citas, sin logotipos, sin personas, sin rostros, sin manos.`

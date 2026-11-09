@@ -7,6 +7,7 @@ swatch: ["#101214", "#E8443A", "#3FD16B", "#3C6EE8", "#F2E9D8"]
 winsBack: [glow]
 finish: [matte]
 tier: short
+source: {"prompt":"6ce83e9b"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 이미지가 사라질 만큼 어두운 주사선, 심한 글리치 찢김, 평평하고 완벽하게 선명한 픽셀, 현대식 평판 화면 베젤.
 
 ## 이미지 프롬프트 템플릿
-`{subject} displayed on a curved CRT screen: visible horizontal scanlines and RGB phosphor triads up close, soft bloom around bright areas, slight barrel distortion and darker rounded corners, faint colour fringing at hard edges, a faint reflection on the glass, dim room. No text, no logos, no faces.`
+`휘어진 CRT 화면에 표시된 {subject}: 가까이서 보이는 가로 주사선과 RGB 형광체 삼조, 밝은 부분 주위의 부드러운 블룸, 약간의 배럴 왜곡과 어두운 둥근 모서리, 또렷한 가장자리의 희미한 색 번짐, 유리에 비친 희미한 반사, 어두운 방. 글자, 로고, 얼굴은 넣지 마세요.`

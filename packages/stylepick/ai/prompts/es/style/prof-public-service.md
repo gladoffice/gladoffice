@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#111418", "#1F5FA8", "#EEF0F2", "#F5C400"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7c8ab9d1"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo el color institucional para los enlaces y un contorno de foco amarillo
 Banderas y escudos como decoración, familias sonrientes de banco de imágenes, funcionarios estrechándose la mano, siluetas urbanas, títulos con jerga, gris sobre gris con poco contraste.
 
 ## Plantilla de prompt de imagen
-`Public-service visual style showing {subject}: plain documentary photograph of a real local place, even daylight, uncluttered composition, white ground with one civic blue and a yellow highlight. No text, no logos, no flags, no emblems, no faces.`
+`Estilo visual de servicios públicos que muestra {subject}: fotografía documental sencilla de un lugar local real, luz diurna uniforme, composición despejada, fondo blanco con un azul cívico y un resalte amarillo. Sin texto, sin logotipos, sin banderas, sin emblemas, sin rostros.`
 
 ## Más allá de lo convencional
 Parte en cada página del trámite que la persona viene a realizar; dibuja un pequeño conjunto de diagramas del proceso en sí, formularios, colas y cronologías; usa el color institucional en una franja que muestre en qué punto del recorrido está la persona.

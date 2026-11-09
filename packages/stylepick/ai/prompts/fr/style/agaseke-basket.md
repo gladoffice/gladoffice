@@ -7,6 +7,7 @@ swatch: ["#E3CFA0", "#C2A56B", "#1C1A18", "#9A4A2C", "#F5EEDD"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"3d9d97db"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une fine bande de zigzag noir sur ton paille.
 Tressage lâche et ajouré, teintures vives, motifs trop gros, pile de paniers sur un étal, reflet plastique.
 
 ## Modèle de prompt d’image
-`Agaseke coiled basket showing {subject}: tall sisal and sweetgrass basket with a peaked conical lid, tight even coil stitches, fine black and rust zigzag and triangle bands on natural straw, soft daylight on a plain ground. No text, no logos, no faces.`
+`Panier agaseke en spirale montrant {subject} : haut panier en sisal et en herbe odorante à couvercle conique pointu, points de spirale serrés et réguliers, fines bandes noires et rouille en zigzag et en triangles sur paille naturelle, lumière douce du jour sur un fond uni. Pas de texte, pas de logo, pas de visage.`

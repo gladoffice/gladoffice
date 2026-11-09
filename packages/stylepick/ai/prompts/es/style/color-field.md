@@ -7,6 +7,7 @@ swatch: ["#C8462F", "#E07A3A", "#2D3A6B", "#6B2F4A", "#EFE3CF"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7188a87b"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un campo de color de bordes suaves detrás del contenido.
 Bordes geométricos duros, salpicaduras gestuales, muchos colores, detalles o figuras y degradados digitales pulidos.
 
 ## Plantilla de prompt de imagen
-`Colour field painting evoking {subject}: the whole canvas stained with two or three huge soft-edged fields of luminous colour, close in value, with feathered, breathing edges; each listed element of the subject reduced to one simple soft-edged colour shape, a rectangle, a round stain or a band, sitting inside or across the fields and recognisable only by its silhouette; no outlines, no texture, no perspective, no shading, no small detail; flat, meditative and abstract. No text, no logos, no faces.`
+`Pintura de campos de color que evoca {subject}: todo el lienzo teñido con dos o tres enormes campos de color luminoso de bordes suaves, de valor tonal cercano, con bordes difuminados que respiran; cada elemento mencionado del tema reducido a una forma de color sencilla de bordes suaves, un rectángulo, una mancha redonda o una banda, situada dentro de los campos o a través de ellos y reconocible solo por su silueta; sin contornos, sin textura, sin perspectiva, sin sombreado, sin pequeños detalles; plano, meditativo y abstracto. Sin texto, sin logotipos, sin rostros.`

@@ -7,6 +7,7 @@ swatch: ["#F3EBD9", "#3A3F2E", "#B8945A", "#8FA382", "#C9908A"]
 winsBack: []
 finish: [metallic]
 tier: full
+source: {"prompt":"15945b9e"}
 ---
 
 ## 表現方法
@@ -22,7 +23,7 @@ tier: full
 絵の中の文字やモノグラム、正面を向いた人の顔、刺激の強い高彩度色、硬い幾何学的な縁、写真のような奥行き、金のラメ効果は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Art Nouveau illustration of {subject} with flowing organic whiplash lines, an ornamental floral frame, muted gold, sage and dusty rose, decorative flatness with fine outlines. No text, no letters, no monograms, no logos, no people, no faces.`
+`{subject}を描いたアール・ヌーヴォーのイラスト：流れる有機的な鞭状の線、装飾的な花の枠、落ち着いた金、セージ、ダスティローズ、細い輪郭線を添えた装飾的な平面性。テキスト、文字、モノグラム、ロゴ、人物、顔は入れない。`
 
 ## コードに関する注意
 メイン画像には生成したラスター画像を使ってください。縁飾りや区切りは、線幅を1種類にし、パレットの色を平塗りしたSVGでも構いません。描画後に確認し、パス数は60未満にしてください。当時の優雅なディスプレイ書体と組み合わせ、金属の金は罫線と見出しにだけ使ってください。

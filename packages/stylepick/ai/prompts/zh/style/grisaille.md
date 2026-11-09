@@ -7,6 +7,7 @@ swatch: ["#E4E2DD", "#B5B2AB", "#7D7A74", "#4A4844", "#26241F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"01df2096"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 除极淡的冷暖倾向外的任何色相、照片颗粒、没有投影的平面明暗、宗教雕像。
 
 ## 生图提示词模板
-`Grisaille painting of {subject}: entirely in shades of grey, modelled like carved pale stone relief, single light from the upper left, crisp highlights on raised edges and soft cast shadows in recesses, set in a shallow painted niche with a moulding, plain mid-grey ground. No text, no logos, no faces, no religious figures.`
+`{subject}的灰调单色画：完全由灰色调构成，塑造得像雕刻的浅色石浮雕，唯一光源来自左上方，凸起边缘上高光清晰，凹处投影柔和，置于带线脚的浅画龛中，纯中灰底。不要文字、标志、人脸、宗教人物。`

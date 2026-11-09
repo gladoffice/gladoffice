@@ -7,6 +7,7 @@ swatch: ["#E8C98F", "#A9D3C1", "#E9B7AE", "#F4EFE6", "#3F7FB5"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"2bdd0e7b"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 旗、紋章、当時のプロパガンダ、崩れた廃墟の定型表現、ガラスの高層塔、グレーのブルータリズム建築のコンクリートは避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Asmara modernist architecture showing {subject}: 1930s streamlined building with curved corners, cantilevered concrete wings, porthole windows and ribbon balconies, pastel ochre, mint and pink stucco, high sun and hard shadows on a palm-lined avenue. No text, no logos, no flags, no people.`
+`{subject}を表したアスマラのモダニズム建築：角が丸く、片持ちのコンクリートの翼、丸窓、帯状のバルコニーを備えた1930年代の流線形の建物、パステルの黄土色、ミント、ピンクの漆喰、ヤシが並ぶ大通りに照りつける高い日差しと硬い影。文字、ロゴ、旗、人物は入れない。`

@@ -7,6 +7,7 @@ swatch: ["#EFE3C6", "#B3261E", "#E2B33C", "#2F7D4F", "#24448C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"04cd5bf8"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une bande d’entrelacs en en-tête ou en bordure.
 Saints, croix, écritures sacrées, motifs d’yeux protecteurs, sceaux talismaniques, mises en page de livres de dévotion, feuille d’or, modelé ou dégradés, nœuds celtiques trop lisses.
 
 ## Modèle de prompt d’image
-`Ethiopian harag interlace ornament framing {subject}: painted ribbon bands woven over and under into knots and lattices, flat red, yellow, green and blue with firm black outlines on warm parchment, hand-ruled edges. No text, no logos, no script, no crosses, no protective-eye motifs, no talismanic seals, no religious figures, no faces.`
+`Ornement d’entrelacs harag éthiopien encadrant {subject} : bandes de rubans peints tissées dessus-dessous en nœuds et en treillis, rouge, jaune, vert et bleu en aplat avec de fermes contours noirs sur un parchemin chaud, bords tracés à la main à la règle. Sans texte, sans logo, sans écriture, sans croix, sans motif d’œil protecteur, sans sceau talismanique, sans figure religieuse, sans visage.`

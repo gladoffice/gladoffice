@@ -7,6 +7,7 @@ swatch: ["#07080C", "#16181F", "#FF2E63", "#F5F5F5", "#FFD23F"]
 winsBack: [glow]
 finish: [matte, fluorescent]
 tier: short
+source: {"prompt":"c931eae4"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 默认的黑底青色霓虹、闪电符号、燃烧的标志、镀铬文字、所有元素同时倾斜。
 
 ## 生图提示词模板
-`Esports visual style showing {subject}: dark arena atmosphere with sharp stage lighting, angular cut shapes and diagonal light streaks, black and graphite palette with one hot pink-red and one yellow accent, aggressive diagonal composition. No text, no logos, no real team marks, no faces.`
+`展现{subject}的电竞视觉风格：昏暗赛场的氛围，锐利的舞台灯光，棱角分明的切割形状和斜向光束，黑色与石墨配色，加一抹炽热的粉红色和一处黄色点缀，咄咄逼人的斜向构图。不要文字，不要标志，不要真实的战队标志，不要人脸。`
 
 ## 不落俗套的做法
 把实时数据做成主图形，大而且会变；用每支战队自己的颜色和首字母设计一套切角体系；把直播画面的字幕条和比分角标当作版式栅格。

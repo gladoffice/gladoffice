@@ -7,6 +7,7 @@ swatch: ["#E8722C", "#C8352E", "#F2C230", "#F5F1E8", "#D8C3A0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0712f1f0"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 塑料游乐设施；粉嫩淡色；光滑的漆面；以儿童为主体。
 
 ## 生图提示词模板
-`Singapore mosaic playground showing {subject}: concrete play sculpture clad in small square ceramic mosaic tiles and terrazzo, bright orange, red, yellow and white bands, rounded forms with arches and ladders, sand pit below, strong tropical daylight. No text, no logos, no people, no faces.`
+`新加坡马赛克游乐场，呈现{subject}：混凝土游乐雕塑，外贴小块方形陶瓷马赛克和水磨石，亮橙、红、黄和白色条带，圆润的形体配有拱洞和梯子，下方是沙坑，强烈的热带日光。不要文字，不要标志，不要人物，不要人脸。`

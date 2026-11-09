@@ -7,6 +7,7 @@ swatch: ["#FAF8F4", "#D8C3A5", "#A7B8A8", "#E8C9C0", "#3A3F44"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f5ac0e76"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que le bois clair avec un pastel éteint sur fond blanc.
 L’encombrement, les couleurs saturées, les surfaces très brillantes, les clichés de chalet rustique, les motifs tricotés partout.
 
 ## Modèle de prompt d’image
-`Scandinavian minimal illustration showing {subject}: pale wood, white walls, linen and wool, simple soft-edged shapes, muted sage and dusty pink accents, one charcoal accent, soft window daylight, plenty of air. No text, no logos, no faces.`
+`Illustration minimaliste scandinave montrant {subject} : bois clair, murs blancs, lin et laine, formes simples aux bords doux, touches de vert sauge atténué et de vieux rose, un seul accent anthracite, lumière du jour douce entrant par la fenêtre, beaucoup d’air. Pas de texte, pas de logo, pas de visage.`

@@ -7,6 +7,7 @@ swatch: ["#F2EEE4", "#1E1E1E", "#3E6E8E", "#C2563A", "#9BA88A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6ac8880d"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 精霊やシャーマンの変身を描く図像、偽の音節文字、イグルーとパーカの定型表現、グラデーション、詰め込みすぎた構図。
 
 ## 画像生成プロンプトのテンプレート
-`Inuit stonecut and stencil print showing {subject}: flat silhouettes of Arctic animals and birds printed from a carved stone block and stencils, solid black with one or two soft colours, slightly mottled ink, wide blank margins of fibrous paper. No text, no logos, no people, no faces, no spirit figures.`
+`{subject}を表した、イヌイットのストーンカットとステンシルの版画：彫った石版とステンシルで刷った北極の動物や鳥の平坦なシルエット、ベタの黒に柔らかな色を1〜2色、わずかにむらのあるインク、繊維の見える紙の広い白い余白。文字なし、ロゴなし、人物なし、顔なし、精霊の姿なし。`

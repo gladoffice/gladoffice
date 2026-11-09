@@ -7,6 +7,7 @@ swatch: ["#2C7FB8", "#F2C12E", "#D9412B", "#2E8B57", "#1C1C1C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e5326847"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 真实政客或公众人物、可读的题字、柔和的绘画晕染、灰暗配色、画廊式抽象。
 
 ## 生图提示词模板
-`Congolese popular painting showing {subject}: acrylic on canvas, flat bright colours, firm dark outlines, crowded street, bar or river scene with satirical exaggeration, a painted caption panel left blank, sign-painter finish, painted frame border. No identifiable real people, no logos, no text, no party emblems or slogans.`
+`刚果大众绘画，画面呈现{subject}：布面丙烯，平涂的明亮色彩，坚实的深色轮廓线，拥挤的街道、酒吧或河边场景，带讽刺意味的夸张，留空的题字板，招牌画师般的完成度，绘制的画框边饰。不要可辨认身份的真实人物，不要标志，不要文字，不要政党标志或口号。`

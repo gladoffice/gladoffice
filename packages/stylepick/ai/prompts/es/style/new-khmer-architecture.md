@@ -7,6 +7,7 @@ swatch: ["#EDE7DA", "#C9893B", "#7F7A70", "#2B2A27", "#6E8B5A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0860cc73"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un patrón de sombras de parasol sobre una pared clara.
 Muros cortina de vidrio, luz gris de cielo cubierto, masa brutalista pesada, clichés de tejados de templo.
 
 ## Plantilla de prompt de imagen
-`New Khmer Architecture showing {subject}: 1960s tropical modernist concrete building with folded roof, deep brise-soleil sunscreens, raised floor on pilotis, shaded breezeway, white and ochre walls, harsh midday sun casting strong patterned shadows, palms. No text, no logos, no people, no faces.`
+`Nueva arquitectura jemer que muestra {subject}: edificio de hormigón modernista tropical de los años 60 con cubierta plegada, profundos parasoles brise-soleil, suelo elevado sobre pilotes, pasaje ventilado a la sombra, muros blancos y ocre, sol áspero del mediodía que proyecta fuertes sombras con patrones, palmeras. Sin texto, sin logotipos, sin personas, sin rostros.`

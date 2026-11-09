@@ -7,6 +7,7 @@ swatch: ["#EFE6D2", "#C8372D", "#E8B33A", "#4A8A4A", "#1A1A1A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ca917e0e"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un contour noir grossier avec un coloriage rouge et jaune qui
 Icônes religieuses, coloriage précis dans le trait, images de propagande, perspective réaliste.
 
 ## Modèle de prompt d’image
-`Russian lubok popular print of {subject}: crude black woodcut outlines on off-white paper, loose hand colouring in red, yellow and green that spills over the lines, flattened space, decorative fills, humorous folk feel. No text, no captions, no logos, no religious icons.`
+`Estampe populaire russe loubok représentant {subject} : grossiers contours noirs de gravure sur bois sur papier blanc cassé, coloration libre à la main en rouge, jaune et vert qui déborde des lignes, espace aplati, remplissages décoratifs, esprit populaire humoristique. Pas de texte, pas de légende, pas de logo, pas d’icône religieuse.`

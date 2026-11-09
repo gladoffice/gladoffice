@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#F2C230", "#E07A1F", "#B5221F", "#151515"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"2299c211"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 明暗、粉彩、卡通兔子、松散笔触、十字架、教堂、钩十字纹及其他宗教符号。
 
 ## 生图提示词模板
-`Central and Eastern European wax-resist egg decoration showing {subject}: fine wax-drawn lines over dyed layers from white to yellow, orange, red and black, the surface divided into bands and segments, eight-point stars, spirals, wheat ears and meanders, crisp white outlines, glossy finish. No text, no logos, no faces, no religious symbols, no crosses, no churches, no swastikas or hooked-cross motifs.`
+`中东欧蜡染彩蛋，图案是{subject}：用蜡画出的细线覆在层层染色之上，染色从白色到黄、橙、红、黑，蛋面分成条带和格段，有八角星、螺旋、麦穗和回纹，白色轮廓清晰，表面有光泽。不要文字，不要标志，不要人脸，不要宗教符号，不要十字架，不要教堂，不要万字符或钩十字纹样。`

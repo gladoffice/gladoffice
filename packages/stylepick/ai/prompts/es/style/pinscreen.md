@@ -7,6 +7,7 @@ swatch: ["#F2F0EB", "#B8B5AE", "#6E6B66", "#2E2C2A", "#121110"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"99deca78"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un degradado gris suave y de grano fino que se funda con el negro.
 Contornos, color, ruido digital de bordes nítidos, recorte tonal de alto contraste, escenas recargadas con muchos motivos.
 
 ## Plantilla de prompt de imagen
-`Pinscreen animation frame showing {subject}: image formed by the shadows of thousands of pins at different depths in a white board under raking side light, soft grainy grey tones like a mezzotint, velvety blacks, dreamlike monochrome, faint dot texture. No text, no logos, no faces.`
+`Fotograma de animación con pantalla de agujas que muestra {subject}: imagen formada por las sombras de miles de agujas a distintas profundidades en un tablero blanco bajo luz lateral rasante, tonos grises suaves y granulados como un mezzotinto, negros aterciopelados, monocromo onírico, tenue textura de puntos. Sin texto, sin logotipos, sin rostros.`

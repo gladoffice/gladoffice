@@ -7,6 +7,7 @@ swatch: ["#8A3E22", "#C4733F", "#3B2418", "#D9A65A", "#E6D3B3"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"2d6b00f9"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 ろくろの対称性、有色釉、磁器の白さ、博物館展示のような見せ方は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Fijian village pottery showing {subject}: hand-built paddled earthenware in warm red-brown clay with dark fire clouds, coated while hot with tree resin for an amber gloss, incised and impressed bands near the rim. No text, no logos, no people, no faces.`
+`{subject}を表したフィジーの村の陶器：叩き成形で手づくりした暖かい赤褐色の粘土の素焼き陶器、暗い火むら、熱いうちに樹脂を塗って琥珀色の光沢を出す、縁の近くに線刻と押し型の文様の帯。文字なし、ロゴなし、人物なし、顔なし。`

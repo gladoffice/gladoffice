@@ -7,6 +7,7 @@ swatch: ["#FAFAF7", "#1A1A1A", "#9A9893", "#D9D5CC", "#B23A2E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"2fb992eb"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo el bloque de pie de foto tipo cartela, pequeño bajo una imagen.
 Fachadas de columnas clásicas, marcos dorados decorativos, visitantes vistos de espaldas, texto sobre las obras, una fuente nueva por sección.
 
 ## Plantilla de prompt de imagen
-`Museum visual style showing {subject}: object photographed straight on under even gallery light, white walls, pale oak floor, wide empty margins, one flat accent colour block, quiet soft shadows. No text, no logos, no faces, no famous artworks.`
+`Estilo visual de museo que muestra {subject}: objeto fotografiado de frente bajo luz uniforme de galería, paredes blancas, suelo de roble pálido, amplios márgenes vacíos, un bloque de color de acento plano, sombras suaves y discretas. Sin texto, sin logotipos, sin rostros, sin obras de arte famosas.`
 
 ## Más allá de lo convencional
 Da a cada exposición su color y peso dentro de una retícula fija; usa números de inventario, códigos estarcidos de cajas y dimensiones de objetos como material gráfico; muestra reversos de obras, herramientas de conservación y estanterías de almacén.

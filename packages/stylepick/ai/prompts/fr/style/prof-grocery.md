@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#1E7B3A", "#F2C200", "#E2412B", "#2B2B2B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6c589aa4"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez que le grand prix bien lisible dans la couleur de marque.
 Icônes de caddie, familles souriantes au chariot plein, étoiles sur chaque produit, fruits à visage, prospectus hebdomadaires encombrés.
 
 ## Modèle de prompt d’image
-`Grocery retail visual style showing {subject}: bright even store light on piled fresh produce and stacked packaged goods, vivid produce colours of greens, reds and yellows on clean white, orderly shelf-like rows. No text, no logos, no real grocery brands or packaging, no faces.`
+`Style visuel commerce alimentaire montrant {subject} : lumière vive et uniforme de magasin sur des fruits et légumes frais empilés et des produits emballés rangés, couleurs vives de produits frais, verts, rouges et jaunes, sur du blanc net, rangées ordonnées comme des rayonnages. Pas de texte, pas de logo, pas de marque ni d’emballage d’épicerie réels, pas de visage.`
 
 ## Au-delà des codes
 Faites des étiquettes de gondole et des cartes de prix le système central, repris en ligne ; regroupez par saison avec l’origine locale de chaque produit ; photographiez les produits de face en rangées, comme un étal de marché.

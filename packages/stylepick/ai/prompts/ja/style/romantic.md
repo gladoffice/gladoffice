@@ -7,6 +7,7 @@ swatch: ["#2E3440", "#6B7A8F", "#D9B46A", "#4C5A3C", "#E8E1D2"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b48194fb"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 晴天の平坦な光、陽気で高彩度の色、大きな中央の人物、整った庭園、ファンタジーゲーム風の発光。
 
 ## 画像生成プロンプトのテンプレート
-`Romantic sublime landscape painting of {subject}: the subject small against a vast stormy sky, towering clouds and mist, one break of golden light, cliffs or rough sea, loose oil paint, dark foreground silhouettes. No text, no logos, no faces.`
+`{subject}を描いたロマン主義の崇高な風景画：広大な嵐の空の下で小さく見える主題、そびえ立つ雲と霧、雲間から差す一筋の金色の光、断崖または荒れた海、ゆるやかな油彩のタッチ、暗い前景のシルエット。文字なし、ロゴなし、顔なし。`

@@ -7,6 +7,7 @@ swatch: ["#C8662E", "#1A1512", "#E9DCC4", "#7A2A22", "#D99A62"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"93ce0049"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 黒地にオレンジの像を混ぜること、陰影やグラデーション、斜めからの眺め、細かな顔、光沢のある壺の3Dレンダリング。
 
 ## 画像生成プロンプトのテンプレート
-`Greek black-figure vase painting of {subject}: glossy black silhouettes with fine incised details on terracotta orange clay, small touches of purple-red and white, meander and palmette border bands, curved vase surface. No text, no logos, no faces, no religious figures.`
+`{subject}を描いたギリシャの黒絵式陶器画：テラコッタオレンジの粘土に光沢のある黒いシルエットと細い線刻のディテール、紫がかった赤と白のわずかなアクセント、メアンダーとパルメットの縁取りの帯、曲面の壺の表面。文字なし、ロゴなし、顔なし、宗教的人物なし。`

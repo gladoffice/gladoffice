@@ -7,6 +7,7 @@ swatch: ["#F5EFE4", "#1A1716", "#C8202F", "#D9A73A", "#2D5B9A"]
 winsBack: [svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"6b2527ed"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un motivo simétrico de volutas y cejas en rojo, negro y blanco.
 Rostros humanos, vestuario teatral, actores, escenas de ópera, asimetría aleatoria, colores turbios, pastiches de personajes tradicionales concretos.
 
 ## Plantilla de prompt de imagen
-`Lianpu pattern design of {subject}: Peking-opera face-paint ornament applied to the subject and a blank mask form, mirror-symmetric around a central axis, large flat fields of red, black and white, crisp black outlines, sweeping brow shapes and curling swirls, gold and blue accents, flat saturated lacquer-like colour. No human faces, no people, no text, no logos.`
+`Diseño de motivos de lianpu de {subject}: ornamento de maquillaje facial de la ópera de Pekín aplicado al sujeto y a una forma de máscara en blanco, simétrico respecto a un eje central, grandes campos planos de rojo, negro y blanco, contornos negros nítidos, formas de cejas amplias y volutas rizadas, acentos dorados y azules, color plano saturado como de laca. Sin rostros humanos, sin personas, sin texto, sin logotipos.`

@@ -7,6 +7,7 @@ swatch: ["#3A2A20", "#A8452B", "#C98A3E", "#1E1A17", "#D9C7A7"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b3a398c5"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 鲜艳的现代色、光滑墙面、卡通原始人或火柴人、照搬某处遗址、编造的仪式符号。
 
 ## 生图提示词模板
-`Prehistoric cave painting of {subject}: red and yellow ochre, charcoal and white clay on rough uneven rock, simplified animal-like silhouettes following the bulges of the wall, blown-pigment spots, warm flickering firelight fading to darkness, flaking surface. No text, no logos, no faces, no modern colours.`
+`{subject}的史前洞穴壁画：红赭石与黄赭石、木炭和白陶土画在粗糙不平的岩壁上，顺着岩壁凸起走势勾出的简化动物状剪影，喷吹颜料形成的斑点，温暖摇曳的火光渐隐入黑暗，剥落的岩面。不要文字，不要标志，不要人脸，不要现代色彩。`

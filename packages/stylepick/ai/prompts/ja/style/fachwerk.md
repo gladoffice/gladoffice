@@ -7,6 +7,7 @@ swatch: ["#3A2A1E", "#F1EADB", "#C98E4E", "#9C3B2C", "#6E7B5A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"3c8a727a"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 構造を無視して無作為に置く梁、郊外の模造チューダー風の外観、童話風の甘いかわいらしさ、スノードームのクリスマス風景は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Half-timbered Fachwerk architecture showing {subject}: dark oak beams forming crosses, diagonal braces and curved struts over pale plaster infill, jettied upper storeys, steep red tile roofs, crisp daylight. No text, no logos, no people, no faces.`
+`{subject}を表した木骨組みのファッハヴェルク建築：暗いオークの梁が十字、斜めの筋かい、曲線の方杖をなし、淡い漆喰の充填壁の上に、張り出した上階、急勾配の赤い瓦屋根、くっきりした昼光。文字なし、ロゴなし、人物なし、顔なし。`

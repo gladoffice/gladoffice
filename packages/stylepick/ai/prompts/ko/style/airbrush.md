@@ -7,6 +7,7 @@ swatch: ["#1B1F4B", "#E2558C", "#F6A04D", "#7FD1E8", "#D9DDE3"]
 winsBack: []
 finish: [gradient, chrome]
 tier: short
+source: {"prompt":"23befcd0"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 보이는 붓 질감, 평면 벡터 채움, 모든 것의 반짝임, 탁한 중간 톤, 텍스트 뒤의 발광.
 
 ## 이미지 프롬프트 템플릿
-`1970s-80s airbrush illustration of {subject}: ultra-smooth grain-free gradients, chrome reflections with a hard horizon line, small four-point star glints, soft glows, glossy idealized surfaces, indigo-to-sunset sky. No text, no logos, no faces.`
+`{subject}의 1970~80년대 에어브러시 일러스트: 입자 없이 극도로 매끈한 그라데이션, 뚜렷한 지평선이 있는 크롬 반사, 작은 4각 별 반짝임, 부드러운 글로, 윤기 나는 이상화된 표면, 인디고에서 노을빛으로 이어지는 하늘. 텍스트, 로고, 얼굴은 넣지 마세요.`

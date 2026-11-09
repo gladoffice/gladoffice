@@ -7,6 +7,7 @@ swatch: ["#C62F2B", "#1F6B45", "#D6A83A", "#F2E8CF", "#1E2F5C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"65f61bf7"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 읽을 수 있는 글자나 실제 브랜드, 매끄러운 그라데이션, 현대적인 미니멀 레이아웃, 종교 이미지.
 
 ## 이미지 프롬프트 템플릿
-`Thai retro packaging showing {subject}: mid-century offset-printed label and tin, flat red, green, gold and cream inks, ornate scroll border, animal mascot in a medallion, slight misregistration, faded paper and worn tin edges, text areas left as blank panels. No text, no logos, no brand names, no religious imagery, no faces.`
+`{subject}의 태국 레트로 패키지: 20세기 중반 오프셋 인쇄 라벨과 양철통, 평평한 빨강, 초록, 금색, 크림색 잉크, 화려한 소용돌이 테두리, 메달리온 속 동물 마스코트, 약간 어긋난 판 맞춤, 바랜 종이와 닳은 양철 가장자리, 글자 영역은 빈 패널로 남김. 글자, 로고, 브랜드명, 종교적 이미지, 얼굴은 넣지 마세요.`

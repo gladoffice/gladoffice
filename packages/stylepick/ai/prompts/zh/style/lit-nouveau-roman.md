@@ -7,6 +7,7 @@ swatch: ["#E4E1DA", "#9B9890", "#4F5257", "#C8B27A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"22bcbe84"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 人脸和情绪、戏剧化角度、温暖怀旧、象征意味。
 
 ## 生图提示词模板
-`Nouveau roman mood showing {subject}: seen straight from above or dead level, a coffee cup and its ring on a bare table, parallel slatted shadows falling across a tiled floor, flat neutral light, cool greys and one muted ochre, precise and emotionless like a surveyor's drawing. No text, no logos, no people, no faces.`
+`展现{subject}的新小说氛围：正俯视或完全平视，光秃的桌上一只咖啡杯和它留下的杯圈，平行的板条阴影落在瓷砖地面上，平淡的中性光线，冷灰色和一点低饱和的赭色，精确而毫无感情，像测量员的图纸。不要文字、徽标、人物、人脸。`
 
 ## 文案口吻
 现在时，不写心理，不用“我”；用位置、距离和角度描写物体，同一场景带着细小变化反复出现。避免比喻和直说感受。示范：柱子的影子现在落到离门第三块地砖上，杯子没有动过。

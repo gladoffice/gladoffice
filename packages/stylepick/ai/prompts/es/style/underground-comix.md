@@ -7,6 +7,7 @@ swatch: ["#F1E9D2", "#1A1A1A", "#E2492F", "#F2C12E", "#4A8C5C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"bc6853bf"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una zona de trama cruzada densa a plumilla con un contorno abultado y 
 Caricaturas explícitas o de odio, líneas digitales limpias, anatomía pulida de superhéroe y globos de diálogo con palabras.
 
 ## Plantilla de prompt de imagen
-`1960s-70s underground comix panel showing {subject}: dense pen-and-ink crosshatching, lumpy rubbery forms, grotesque exaggeration, cramped panel borders, black ink on cheap off-white newsprint with a few garish flat colours. No text, no speech balloons, no logos, no faces, no copyrighted characters, no hateful or stereotyped caricatures.`
+`Viñeta de cómic underground de los años 60 y 70 que muestra {subject}: denso sombreado de líneas cruzadas a pluma y tinta, formas abultadas y gomosas, exageración grotesca, bordes de viñeta apretados, tinta negra sobre papel de periódico barato blanco roto con unos pocos colores planos chillones. Sin texto, sin bocadillos, sin logotipos, sin rostros, sin personajes con derechos de autor, sin caricaturas de odio ni estereotipadas.`

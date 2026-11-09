@@ -7,6 +7,7 @@ swatch: ["#EAF2F8", "#7BBF6A", "#C9A26B", "#5B8FD9", "#4A4E5A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"763290b7"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 大小不一的方块、平滑曲面、面上贴写实纹理、出自知名游戏的方块或角色、生硬的黑色阴影。
 
 ## 生图提示词模板
-`Voxel art of {subject}: built from equal-sized cubes, each face one flat colour, eight to twelve colour palette with slight per-cube variation, soft ambient occlusion, gentle sunlight, isometric camera, floating ground block, plain gradient background. No text, no logos, no faces.`
+`体素艺术，描绘{subject}：由等大的立方体构成，每个面一种平涂颜色，八到十二色的调色板，每个立方体略有色差，柔和的环境光遮蔽，温柔的阳光，等轴测视角，悬浮的地面方块，素净的渐变背景。不要文字、标志和人脸。`

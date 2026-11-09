@@ -7,6 +7,7 @@ swatch: ["#E9E4DA", "#9A8F7E", "#5B6E66", "#7A4E2E", "#C9A27A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f98b09e1"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 平贴的照片大理石纹理、完全重复的图案、塑料般的亮面、平行排列的纹路。
 
 ## 生图提示词模板
-`Faux finish painting of {subject}: decorative painter's imitation marble and wood grain on flat surfaces, tinted glazes dragged, combed and feathered over a base coat, branching marble veins, panels with painted mouldings and a contrasting faux-stone border, satin varnish. No text, no logos, no faces.`
+`{subject}的仿石仿木彩绘：装饰画师在平整表面上仿绘大理石和木纹，着色釉料在底漆上拖拽、梳刮并扫出羽状纹，分叉的大理石纹脉，带彩绘线脚的镶板和对比色的仿石边饰，缎面清漆。不要文字、标志、人脸。`

@@ -7,6 +7,7 @@ swatch: ["#7FB3D5", "#6E9A4E", "#D9B26A", "#C0392B", "#F2EAD8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"15c22fa7"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 크게 확대한 얼굴, 소실점 하나의 깊은 원근법, 탁한 색, 종교 인물.
 
 ## 이미지 프롬프트 템플릿
-`Mongol zurag painting style showing {subject}: wide panoramic steppe seen from slightly above, many tiny gers, horse herds and daily tasks spread evenly across rolling green hills, flat bright mineral colours with fine dark outlines, pale blue sky band, no single focal point. No text, no logos, no close-up faces, no religious figures.`
+`{subject}의 모습을 담은 몽골 주라그 회화 스타일: 약간 위에서 내려다본 넓은 파노라마 초원, 구릉진 푸른 언덕에 고르게 흩어진 수많은 작은 게르, 말 떼, 일상의 일, 가는 짙은 윤곽선의 평평하고 선명한 광물 안료 색, 옅은 푸른 하늘 띠, 단일한 초점 없음. 텍스트, 로고, 가까이 본 얼굴, 종교적 인물을 넣지 마세요.`

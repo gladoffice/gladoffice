@@ -7,6 +7,7 @@ swatch: ["#7E1A1C", "#A8322D", "#1C2440", "#EDE3CF", "#2B1E1A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1b494437"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un médaillon gül écartelé sur fond rouge profond.
 Grands médaillons centraux, motifs floraux courbes, couleurs vives mêlées, rangées de güls qui se décalent.
 
 ## Modèle de prompt d’image
-`Turkmen pile carpet style showing {subject}: rows of repeated octagonal gul medallions quartered in contrasting colours, small diamond motifs between them, deep madder-red field with dark blue, ivory and near-black, fine dense hand-knotted pile, narrow geometric borders. No text, no logos, no faces.`
+`Style de tapis turkmène à velours noué montrant {subject} : rangées de médaillons gül octogonaux répétés, quartés en couleurs contrastées, petits motifs en losange entre eux, champ rouge garance profond avec bleu foncé, ivoire et presque noir, velours fin et dense noué à la main, bordures géométriques étroites. Pas de texte, pas de logo, pas de visage.`

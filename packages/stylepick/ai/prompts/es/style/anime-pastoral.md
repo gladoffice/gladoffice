@@ -7,6 +7,7 @@ swatch: ["#6E9B4A", "#A9C978", "#F5F1E4", "#8DB8D8", "#B5754A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"64b270eb"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una zona de hierba pintada con muchas pinceladas pequeñas de gouache 
 Colores neón o de saturación extrema, destellos de lente, degradados digitales duros, contornos de tinta en todo, superficies impecables y estériles.
 
 ## Plantilla de prompt de imagen
-`Hand-painted pastoral anime background art of {subject}: soft gouache and watercolour painting, lush green grass and leaves in many small varied brushstrokes, tall soft white clouds in a clear summer sky, warm natural sunlight, slightly weathered buildings and objects full of lived-in detail, gentle, calm and nostalgic. No text, no logos, no people, no faces.`
+`Fondo de anime campestre pintado a mano de {subject}: suave pintura de gouache y acuarela, hierba y hojas de un verde exuberante en muchas pequeñas pinceladas variadas, altas nubes blancas y suaves en un cielo despejado de verano, cálida luz solar natural, edificios y objetos algo desgastados llenos de detalles de vida cotidiana, suave, tranquilo y nostálgico. Sin texto, sin logotipos, sin personas, sin rostros.`

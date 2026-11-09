@@ -7,6 +7,7 @@ swatch: ["#141212", "#7A1420", "#D4AF4A", "#C9CCD1", "#2F6E5A"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"680ad813"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une bordure pailletée sur velours noir.
 Un brillant imprimé et plat, des paillettes sans relief, des motifs épars sans frise, les récits bouddhiques.
 
 ## Modèle de prompt d’image
-`Burmese kalaga tapestry showing {subject}: padded appliqué raised from black velvet, couched gold and silver thread outlines, dense sequins and glass beads, flowering trees and animals in a frieze, glittering under warm light. No text, no logos, no religious figures, no faces.`
+`Tapisserie birmane kalaga montrant {subject} : appliqué rembourré en relief sur du velours noir, contours en fil d’or et d’argent posé en couchure, paillettes et perles de verre denses, arbres en fleurs et animaux en frise, scintillant sous une lumière chaude. Aucun texte, aucun logo, aucune figure religieuse, aucun visage.`

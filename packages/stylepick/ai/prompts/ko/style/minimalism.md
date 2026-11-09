@@ -7,6 +7,7 @@ swatch: ["#F4F3EF", "#1E1E1E", "#9A9A96", "#B9B4A8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0b443c6e"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 장식, 질감 자체를 위한 질감, 많은 색, 극적인 원근법, 눈에 띄는 붓자국.
 
 ## 이미지 프롬프트 템플릿
-`Minimalist art of {subject}: one to three precise geometric forms, identical repeated units at equal spacing, flat single colours, industrial materials such as steel, plywood and concrete, vast empty white space. No text, no logos, no faces.`
+`{subject}의 미니멀리즘 작품: 정밀한 기하학 형태 한 개에서 세 개, 같은 간격으로 반복되는 동일한 단위, 평평한 단색, 강철, 합판, 콘크리트 같은 산업 재료, 광활한 빈 흰 공간. 텍스트, 로고, 얼굴을 넣지 마세요.`

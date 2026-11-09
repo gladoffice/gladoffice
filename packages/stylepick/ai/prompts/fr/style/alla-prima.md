@@ -7,6 +7,7 @@ swatch: ["#B9784A", "#E8DCC4", "#4F6A7A", "#2E2A26", "#9AA66E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4fbd6281"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que le fond chaud visible entre les touches plates.
 Les surfaces fondues et lissées, le petit détail tatillon, les formes cernées, les filtres « coup de pinceau » qui répètent la même marque.
 
 ## Modèle de prompt d’image
-`Alla prima oil sketch of {subject}: small panel painted wet-into-wet in one sitting, warm earth toned ground showing between strokes, three to five big value masses, single decisive flat-brush strokes, thick highlights, unfinished edges. No text, no logos, no faces.`
+`Esquisse à l’huile alla prima représentant {subject} : petit panneau peint en frais sur frais en une seule séance, fond chaud de ton terre qui affleure entre les touches, trois à cinq grandes masses de valeurs, touches uniques et décidées à la brosse plate, empâtements lumineux, bords inachevés. Pas de texte, pas de logo, pas de visage.`

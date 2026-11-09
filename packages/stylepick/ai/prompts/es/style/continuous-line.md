@@ -7,6 +7,7 @@ swatch: ["#FAF8F3", "#1A1A1A", "#E8B4A0", "#9DB7C9"]
 winsBack: ["svg-illustration"]
 finish: [matte]
 tier: short
+source: {"prompt":"7dce1eb8"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una línea ininterrumpida que dibuje un único objeto.
 Trazos interrumpidos o reiniciados, grosor variable, sombreado o rayado y tantos bucles que se convierta en un garabato.
 
 ## Plantilla de prompt de imagen
-`Single continuous-line drawing of {subject}: one unbroken near-black line of even weight describes every shape without lifting the pen, minimal and playful, on a plain off-white ground with one or two soft flat color shapes behind. No text, no logos, no faces.`
+`Dibujo de {subject} en una sola línea continua: una línea ininterrumpida casi negra y de grosor uniforme describe cada forma sin levantar el bolígrafo, minimalista y juguetón, sobre un fondo liso blanco roto con una o dos formas de color planas y suaves detrás. Sin texto, sin logotipos, sin rostros.`

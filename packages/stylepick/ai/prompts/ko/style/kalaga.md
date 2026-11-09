@@ -7,6 +7,7 @@ swatch: ["#141212", "#7A1420", "#D4AF4A", "#C9CCD1", "#2F6E5A"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"680ad813"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 인쇄된 평평한 광택, 부조 없는 스팽글, 프리즈 없이 흩어진 문양, 불교 설화.
 
 ## 이미지 프롬프트 템플릿
-`Burmese kalaga tapestry showing {subject}: padded appliqué raised from black velvet, couched gold and silver thread outlines, dense sequins and glass beads, flowering trees and animals in a frieze, glittering under warm light. No text, no logos, no religious figures, no faces.`
+`{subject}의 모습을 담은 미얀마 칼라가 자수 태피스트리: 검은 벨벳 위에 솜을 넣어 도드라지게 만든 아플리케, 금실과 은실로 떠서 고정한 윤곽선, 빽빽한 스팽글과 유리구슬, 프리즈처럼 이어진 꽃나무와 동물, 따뜻한 빛 아래 반짝임. 글자, 로고, 종교적 인물, 얼굴은 넣지 마세요.`

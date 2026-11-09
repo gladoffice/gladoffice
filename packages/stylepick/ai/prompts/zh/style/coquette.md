@@ -7,6 +7,7 @@ swatch: ["#F7E1E3", "#FBF6EE", "#E9B8C0", "#D7C3A8", "#B97C86"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"29df35a3"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 艳粉、闪粉和水钻、卡通爱心、深色背景、性感化的造型。
 
 ## 生图提示词模板
-`Coquette still life showing {subject}: satin bows and ribbons, lace trim, pearls, small hearts and tiny florals, blush pink, ivory and pale cream, soft diffused window light, delicate and airy. No text, no logos, no faces.`
+`少女蝴蝶结风静物，画面呈现{subject}：缎面蝴蝶结与丝带，蕾丝花边，珍珠，小爱心和细碎小花，腮红粉、象牙白与淡奶油色，柔和漫射的窗光，精致轻盈。不要文字，不要标志，不要人脸。`

@@ -7,6 +7,7 @@ swatch: ["#F2F2F0", "#FFFFFF", "#1C1C1E", "#8E8E93", "#FF6A3D"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"3a0e9a44"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 똑같은 타일을 줄지어 놓기, 중첩 카드, 짙은 그림자나 유리 흐림 효과, 두 가지 이상의 강조색, 빽빽한 타일은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Bento grid interface showing {subject}: a mosaic of rounded rectangular tiles in different sizes on a light grey canvas, each tile holding one product render, chart or simple icon, even gutters, soft neutral palette with one accent colour, clean flat screen layout. No readable text, no logos, no people, no faces.`
+`벤토 그리드 인터페이스로 표현한 {subject}: 연한 회색 캔버스 위에 크기가 서로 다른 둥근 직사각형 타일의 모자이크, 각 타일에 제품 렌더 하나, 차트 하나 또는 단순한 아이콘 하나, 고른 간격, 강조색 하나가 있는 부드러운 중간색 팔레트, 깔끔하고 평평한 화면 레이아웃. 읽을 수 있는 텍스트, 로고, 사람, 얼굴은 넣지 마세요.`

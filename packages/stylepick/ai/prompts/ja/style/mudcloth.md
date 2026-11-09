@@ -7,6 +7,7 @@ swatch: ["#3B2A1E", "#E9DFC9", "#8B5A3C", "#1E1A16"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"5fb89b84"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 完全に規則正しいベクター模様、金色のアクセントや流行のボーホー風の混成、鮮やかな色、仮装への使用。
 
 ## 画像生成プロンプトのテンプレート
-`Bògòlan mud-cloth-inspired textile as {subject}: handwoven cotton strips joined in seams, dark brown mud-dyed ground with hand-painted cream dots, crosses, zigzags and concentric squares in a grid of panels, irregular hand-drawn marks, coarse weave texture. No text, no logos, no people.`
+`{subject}を題材にしたボゴラン風の織物：縫い目で接いだ手織りの綿の細幅布、濃い茶色の泥染めの地に、パネルを格子状に並べて手描きしたクリーム色の点、十字、ジグザグ、同心の正方形、不規則な手描きの跡、粗い織り目の質感。文字、ロゴ、人物は入れないでください。`

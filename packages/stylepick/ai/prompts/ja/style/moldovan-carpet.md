@@ -7,6 +7,7 @@ swatch: ["#1A1512", "#9E1F2B", "#D96A7A", "#C99A3A", "#4E6B35"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"22aed1c7"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 つやのある描画の花、滑らかなベクター曲線、パイル絨毯の光沢、キリムの幾何学的なひし形。
 
 ## 画像生成プロンプトのテンプレート
-`Moldovan flat-woven floral carpet showing {subject}: wool tapestry weave with large roses, tulips and leafy garlands in deep red, pink, ochre and green on a black ground, stepped edges along the weave, wide floral border, soft wool texture, hung flat on a wall. No text, no logos, no faces.`
+`{subject}を表したモルドバの平織りの花柄絨毯：黒地に深紅、ピンク、黄土色、緑で大きなバラ、チューリップ、葉の花綱を織り出したウールの綴織、織り目に沿って階段状になる縁、幅広の花柄の縁取り、やわらかなウールの質感、壁に平らに掛けたもの。文字、ロゴ、顔は入れないでください。`

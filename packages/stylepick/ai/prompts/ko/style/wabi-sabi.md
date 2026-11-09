@@ -7,6 +7,7 @@ swatch: ["#CFC8BC", "#8A6F5A", "#3B3833", "#6F7559", "#EEE9DF"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ceed8aaf"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 쌓은 돌, 대나무와 분재의 상투적 표현, 완벽하게 반짝이는 표면, 순백색 미니멀리즘, 대칭적 연출.
 
 ## 이미지 프롬프트 템플릿
-`Wabi-sabi still life of {subject}: handmade ceramic and weathered wood, crackle glaze, ash runs and worn edges, muted clay, ash and moss tones, soft side light, one object placed off-centre in wide empty space. No text, no logos, no stacked stones, no bamboo clichés.`
+`{subject}의 와비사비 정물: 손으로 빚은 도자기와 풍화된 목재, 빙렬 유약, 재 유약이 흘러내린 자국, 닳은 가장자리, 차분한 점토색, 재색, 이끼색, 부드러운 측광, 넓은 빈 공간에 중심을 벗어나 놓인 사물 하나. 글자, 로고, 쌓은 돌, 대나무 같은 상투적 소재는 넣지 마세요.`

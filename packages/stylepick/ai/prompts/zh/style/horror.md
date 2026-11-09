@@ -7,6 +7,7 @@ swatch: ["#14161A", "#3B3F3A", "#6F726A", "#A39E8C", "#5A2A22"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"8d3fa8d1"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 血腥、完整露出的怪物、突然跳出的鬼脸、红黑配色的砍杀片图形、廉价的雾滤镜。
 
 ## 生图提示词模板
-`Atmospheric horror image of {subject}: one dim flickering light source, long shadows over empty dark space, desaturated grey-green palette, one detail slightly wrong at the edge of the light, threat left out of frame. No text, no logos, no gore, no monsters, no faces.`
+`{subject}的氛围恐怖图像：一个昏暗闪烁的光源，长长的阴影投在空旷的黑暗空间上，低饱和的灰绿色调，光线边缘有一处细节略微不对劲，威胁留在画面之外。不要文字、标志、血腥、怪物、人脸。`

@@ -7,6 +7,7 @@ swatch: ["#C9C6BD", "#6E6A62", "#2F2D2A", "#8E6B3A", "#5C6E8A"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"f7b29dfe"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 棕褐色调、胶片颗粒、动态模糊、饱和色彩、假的碎玻璃叠层、满版划痕。
 
 ## 生图提示词模板
-`Daguerreotype of {subject}: mirror-polished silvered plate, extremely fine detail in cool silver-grey tones, faint blue and amber tarnish rings at the edges, still frontal composition under soft side light, framed by an engraved brass mat with an arched window. No text, no logos, no faces.`
+`{subject}的银版摄影：镜面抛光的镀银板，冷银灰色调中极为精细的细节，边缘有淡淡的蓝色和琥珀色氧化环，柔和侧光下静止的正面构图，装在带拱形窗口的雕花黄铜垫框里。不要文字、标志和人脸。`

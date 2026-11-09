@@ -7,6 +7,7 @@ swatch: ["#C2185B", "#1B5E20", "#F9A825", "#0D47A1", "#F3E5D8"]
 winsBack: [one-dominant-move, saturation-cap]
 finish: [matte]
 tier: short
+source: {"prompt":"2b2acd00"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 颜色不重复的随意堆砌、物件一样大、米色式克制、把数码噪点当丰富。
 
 ## 生图提示词模板
-`Maximalist composition showing {subject}: every surface patterned, clashing florals, stripes and checks, abundant objects at many scales, at least five saturated colours repeated across the frame, one clear focal object. No text, no logos, no faces.`
+`极繁主义构图，展现{subject}：每个表面都有图案，花卉、条纹和格纹相互冲突，大小不一的物品繁多，至少五种饱和色在画面中反复出现，有一个清晰的视觉焦点物。不要文字、标志和人脸。`

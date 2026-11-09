@@ -7,6 +7,7 @@ swatch: ["#F4EFE6", "#D94B6A", "#F2B134", "#3F8F5A", "#6A4FA3"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"da915272"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 평면으로 인쇄한 꽃, 전체를 덮는 레이스, 흰 바탕 위 흰 신부 레이스, 기계처럼 완벽한 반복.
 
 ## 이미지 프롬프트 템플릿
-`Oya needle lace edging around {subject}: tiny three-dimensional knotted silk flowers, buds and leaves in a repeating scalloped row along a plain cotton edge, bright thread colours, macro photograph with soft daylight. No text, no logos, no faces.`
+`{subject} 주위에 두른 오야 니들 레이스 가장자리 장식: 작은 입체 매듭 비단 꽃, 봉오리, 잎이 무늬 없는 면 가장자리를 따라 스칼럽 모양으로 반복되고, 밝은 실 색, 부드러운 자연광에서 찍은 접사 사진. 텍스트, 로고, 얼굴을 넣지 마세요.`

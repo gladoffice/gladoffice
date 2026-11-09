@@ -7,6 +7,7 @@ swatch: ["#EDE3CC", "#C0392B", "#2E6B3F", "#E2B13C", "#1E1B18"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"fd69803c"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un animal rollizo impreso en rojo ladrillo y verde planos.
 Degradados y sombreado, colores sintéticos vivos, registro perfecto, fondos densos que oculten el papel.
 
 ## Plantilla de prompt de imagen
-`Vietnamese Đông Hồ woodblock print style showing {subject}: flat colour blocks printed from carved wooden boards on pearly scallop-shell-coated paper, natural pigments of brick red, leaf green, turmeric yellow and charcoal black, firm black key lines, plump rounded animals and simple village motifs, slight registration shifts, narrow border. No text, no logos, no close-up faces.`
+`Estilo de xilografía vietnamita de Đông Hồ que muestra {subject}: bloques de color plano impresos con tablas de madera talladas sobre papel recubierto de nácar de concha de vieira, pigmentos naturales de rojo ladrillo, verde hoja, amarillo cúrcuma y negro carbón, firmes líneas negras de contorno, animales redondeados y regordetes y motivos sencillos de aldea, ligeros desajustes de registro, borde estrecho. Sin texto, sin logotipos, sin rostros en primer plano.`

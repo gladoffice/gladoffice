@@ -7,6 +7,7 @@ swatch: ["#C8102E", "#0047AB", "#F2C230", "#2E8B57", "#F5E6D3"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"2c6b41d4"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 低饱和的现代调色、青橙色调、生硬的数码锐度、发浑的阴影。
 
 ## 生图提示词模板
-`1950s three-strip colour film still of {subject}: built studio set with painted backdrop, super-saturated cherry red, cobalt blue, canary yellow and emerald against creamy neutrals, bright glossy studio lighting with coloured gels, fine film grain, soft halation. No text, no logos, no faces.`
+`1950年代三带特艺彩色电影剧照，呈现{subject}：搭建的摄影棚布景和手绘背景，超饱和的樱桃红、钴蓝、金丝雀黄和祖母绿，衬以奶油色的中性色，明亮光洁的摄影棚灯光加彩色滤光片，细腻的胶片颗粒，柔和的光晕。不要文字、标志和人脸。`

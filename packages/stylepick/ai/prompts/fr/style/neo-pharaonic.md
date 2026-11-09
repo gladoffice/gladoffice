@@ -7,6 +7,7 @@ swatch: ["#D9C29A", "#1F4E8C", "#3FA7A0", "#C9A24A", "#1E1E1E"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"a138b077"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un chapiteau papyriforme stylisé, ou une ligne de corniche �
 Dieux, yeux et autres symboles sacrés, hiéroglyphes, pastiche touristique, or partout.
 
 ## Modèle de prompt d’image
-`{subject} in Neo-Pharaonic revival style: early twentieth-century Egyptian revival architecture and geometric graphic borders, stylised lotus and papyrus columns, flared cavetto cornices, stepped geometric friezes, sandstone with lapis blue, turquoise and gold accents, clean symmetrical composition. No text, no hieroglyphs, no logos, no faces, no deities, no sacred symbols or protective eye motifs.`
+`{subject} dans le style néo-pharaonique : architecture du renouveau égyptien du début du XXe siècle et bordures graphiques géométriques, colonnes stylisées à lotus et à papyrus, corniches à gorge égyptienne évasées, frises géométriques en gradins, grès avec des accents bleu lapis, turquoise et or, composition symétrique et épurée. Pas de texte, pas de hiéroglyphes, pas de logo, pas de visage, pas de divinité, pas de symboles sacrés ni de motifs d’œil protecteur.`

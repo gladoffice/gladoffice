@@ -7,6 +7,7 @@ swatch: ["#F2E3C6", "#E05A3A", "#2F6E73", "#F2B134", "#1E1E1E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"79a8d9d6"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un aplat décalé de son trait noir libre.
 Les décors détaillés, les personnages ronds et caoutchouteux, les dégradés, les fluos saturés modernes, les cadres encombrés.
 
 ## Modèle de prompt d’image
-`1950s limited-animation style showing {subject}: flat angular stylised shapes, thin loose black lines with colour fills offset from them, sparse backgrounds of one or two colour fields, tomato red, teal, mustard and beige, large plain areas. No text, no logos, no copyrighted characters.`
+`Style d’animation limitée des années 1950 montrant {subject} : formes plates, anguleuses et stylisées, lignes noires fines et libres avec des aplats de couleur décalés par rapport à elles, arrière-plans clairsemés d’un ou deux champs de couleur, rouge tomate, bleu sarcelle, moutarde et beige, grandes zones unies. Pas de texte, pas de logo, pas de personnage protégé par le droit d’auteur.`

@@ -7,6 +7,7 @@ swatch: ["#F2EADB", "#A8322D", "#2F3A33", "#9AA0A3", "#C4A574"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"fcf13764"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un tressage de rotin ou une rayure de store rouge et blanc.
 Monuments de carte postale et bérets, menus ou enseignes lisibles, nappes à carreaux rouges partout, clichés d’accordéon, aménagement neuf et brillant.
 
 ## Modèle de prompt d’image
-`French bistro style showing {subject}: zinc counter with soft grey sheen, woven rattan chairs, marble round tables, chalkboard with drawn shapes only, foxed mirrors, red-and-white striped awning, warm afternoon window light, cream, deep red, bottle green and zinc grey, eye-level view. No text, no readable menus, no logos, no landmarks, no faces.`
+`Style bistrot français représentant {subject} : comptoir en zinc au doux éclat gris, chaises en rotin tressé, tables rondes en marbre, ardoise avec seulement des formes dessinées, miroirs piqués, store-banne rayé rouge et blanc, lumière chaude d’après-midi par la fenêtre, crème, rouge profond, vert bouteille et gris zinc, vue à hauteur des yeux. Sans texte, sans menu lisible, sans logo, sans monument, sans visage.`

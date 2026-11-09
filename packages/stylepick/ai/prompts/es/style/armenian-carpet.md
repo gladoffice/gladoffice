@@ -7,6 +7,7 @@ swatch: ["#8E1F24", "#1F2D55", "#E6D7B9", "#C98A3A", "#2E2A26"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"43be72ba"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un medallón escalonado sobre fondo rojo granza.
 Las cruces parecidas a esvásticas o con ganchos, las alfombras florales de curvas suaves, los tonos beige desvaídos y el brillo sintético.
 
 ## Plantilla de prompt de imagen
-`Armenian pile carpet style showing {subject}: large stepped medallions and stylised dragon-like and bird-like forms in a lattice, hooked and rosette borders, deep madder-red field with indigo, ivory and amber wool, slightly worn hand-knotted pile. No text, no logos, no faces, no hooked crosses.`
+`Estilo de alfombra armenia de pelo que muestra {subject}: grandes medallones escalonados y formas estilizadas de dragón y de ave dentro de un enrejado, orlas de ganchos y rosetas, campo rojo de rubia intenso con lana índigo, marfil y ámbar, pelo anudado a mano algo desgastado. Sin texto, sin logotipos, sin rostros, sin cruces gamadas.`

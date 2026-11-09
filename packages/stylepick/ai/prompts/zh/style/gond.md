@@ -7,6 +7,7 @@ swatch: ["#F4EBD9", "#E2462B", "#F2B705", "#1E8C6E", "#1C4E9A"]
 winsBack: [saturation-cap]
 finish: [matte]
 tier: short
+source: {"prompt":"25a1e486"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 明暗或渐变、一个形体里混用多种填纹、满是花纹的背景、神灵或仪式图案、模仿某位画家的纹样。
 
 ## 生图提示词模板
-`Gond painting style showing {subject}: large flat silhouettes of animals, birds and trees, each filled with one repeated pattern of fine dots, dashes or fish-scale arcs, vermilion, yellow, emerald, blue and black on a plain cream ground, interlocking curving shapes, mostly empty background. No text, no logos, no deities, no faces.`
+`展示{subject}的贡德画风格：动物、鸟和树的大幅平涂剪影，每个剪影用细点、短划或鱼鳞弧线的单一重复图案填满，朱红、黄、翠绿、蓝和黑，铺在素净的奶油色底上，相互咬合的曲线形状，背景大多留空。不要文字、标志、神像、人脸。`

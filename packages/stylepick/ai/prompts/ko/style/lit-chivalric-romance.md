@@ -7,6 +7,7 @@ swatch: ["#2F4A3A", "#8E2C2A", "#C9A24A", "#E8DDC3", "#2E3A5C"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"7fe178e1"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 판타지 영화의 갑옷, 실제 가문 문장, 십자가와 성인, 번쩍이는 3D.
 
 ## 이미지 프롬프트 템플릿
-`Chivalric romance mood showing {subject}: a winding quest road through an enchanted forest to a turreted castle on a hill, pennants and painted shields, flat medieval space with a millefleur ground, woven wool tapestry with visible weft ribs and stepped colour boundaries, madder red, forest green and gold. No text, no logos, no real coats of arms, no religious figures, no faces.`
+`기사도 로맨스 분위기로 표현한 {subject}: 마법의 숲을 지나 언덕 위 뾰족탑 성으로 구불구불 이어지는 모험의 길, 깃발과 문장을 그린 방패, 밀플뢰르 바탕의 평평한 중세식 공간, 날실 골과 계단식 색 경계가 보이는 양모 직조 태피스트리, 꼭두서니 붉은색, 숲 녹색, 금색. 텍스트, 로고, 실제 가문 문장, 종교적 인물, 얼굴은 넣지 마세요.`
 
 ## 카피의 어조
 3인칭의 길고 느긋한 문장을 ‘그리고’와 ‘그런 다음’으로 이으세요. 궁정식 예절을 담고 색과 숫자는 후렴처럼 반복하세요. 반어와 속어는 피하세요. 예: 그리고 기사는 푸른 숲을 사흘 동안 달렸고, 사흘째 저녁에 아무도 켜지 않은 불빛을 보았다.

@@ -7,6 +7,7 @@ swatch: ["#5A4A3A", "#8C7A62", "#B9A98C", "#E6DCC8", "#3F4A44"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"fcf8b2f6"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez qu’un objet du quotidien observé de près, en hachures de plume
 La beauté idéalisée, l’éclairage théâtral, les éléments fantastiques ou symboliques.
 
 ## Modèle de prompt d’image
-`Nineteenth-century realist-novel illustration of {subject}: everyday interior or street drawn with observed detail, pen and engraving line, careful even hatching, true proportions, sober earthy tones, natural window daylight, eye-level unposed view. No text, no logos, no faces.`
+`Illustration de roman réaliste du XIXe siècle représentant {subject} : intérieur ou rue du quotidien dessinés avec un détail observé, trait à la plume et à la gravure, hachures soignées et régulières, proportions justes, tons terreux sobres, lumière naturelle de fenêtre, vue sans pose à hauteur des yeux. Pas de texte, pas de logo, pas de visage.`
 
 ## Ton des textes
 Phrases déclaratives de longueur moyenne, à la troisième personne et au passé, précises sur les prix, les pièces, le travail et l’argent. Le caractère se lit dans ce que les gens possèdent et font, pas dans le commentaire. Évitez le lyrisme et l’exclamation. Exemple : Les rideaux neufs lui avaient coûté trois semaines d’économies, et elle les tirait chaque soir un peu plus tôt qu’il ne fallait.

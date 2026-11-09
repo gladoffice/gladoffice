@@ -7,6 +7,7 @@ swatch: ["#C0C4C8", "#2F3A44", "#D84A3A", "#E9E4DA", "#6A8AA6"]
 winsBack: []
 finish: [chrome]
 tier: short
+source: {"prompt":"44e035b8"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 絵画的な筆跡、夢のようなぼかし、人の顔、実在するブランド名、CGIのプラスチックのような光沢。
 
 ## 画像生成プロンプトのテンプレート
-`Photorealist painting of {subject}: indistinguishable from a sharp photograph, glossy reflections in chrome and glass, layered street reflections, everyday commercial colour, close frontal crop, no visible brushstrokes. No text, no logos, no brand names, no faces.`
+`{subject}のフォトリアリズムの絵画：シャープな写真と見分けがつかない、クロームとガラスの光沢のある映り込み、重なる街の映り込み、日常的な商業色、正面からの接写の切り取り、筆跡は見えない。文字、ロゴ、ブランド名、顔は入れないでください。`

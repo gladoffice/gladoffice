@@ -7,6 +7,7 @@ swatch: ["#F4F0E8", "#B7C3A8", "#C9A98A", "#5C5A4F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9ff29b52"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo la paleta salvia y arena con amplios espacios vacíos.
 Flores de loto y diagramas de centros de energía, siluetas en posturas al atardecer, símbolos sagrados como decoración, manchas de acuarela detrás de cada título.
 
 ## Plantilla de prompt de imagen
-`Yoga-and-meditation visual style showing {subject}: quiet studio with a pale wood floor, linen cushions, rolled mats and a plant, soft morning light through a window, sage and sand palette, wide empty composition. No text, no logos, no religious figures, no religious symbols, no faces.`
+`Estilo visual de yoga y meditación que muestra {subject}: estudio tranquilo con suelo de madera clara, cojines de lino, esterillas enrolladas y una planta, suave luz matinal a través de una ventana, paleta de salvia y arena, composición amplia y vacía. Sin texto, sin logotipos, sin figuras religiosas, sin símbolos religiosos, sin rostros.`
 
 ## Más allá de lo convencional
 Da a la composición el ritmo de la respiración, con largas pausas de espacio vacío entre bloques cortos; fotografía texturas de cerca, como el grano de una esterilla o un pliegue de lino; dibuja secuencias como diagramas lineales serenos.

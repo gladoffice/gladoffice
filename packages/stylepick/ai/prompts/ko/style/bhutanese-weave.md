@@ -7,6 +7,7 @@ swatch: ["#B3202A", "#F2C230", "#1F6E43", "#141414", "#F4EFE4"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"95f9808f"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 민족 의상을 입은 사람, 의례 상징, 인쇄 모조품, 부드럽게 흐린 가장자리, 넓은 빈 면은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Bhutanese backstrap-woven textile showing {subject}: narrow panels joined edge to edge, bands of fine stripes alternating with dense raised supplementary-weft diamonds, stepped crosses and zigzags, bright red, golden yellow, green and black on white. No text, no logos, no people, no faces, no religious symbols.`
+`부탄 요대 직조 직물에 담은 {subject}: 가장자리를 맞대어 이은 좁은 패널, 촘촘하고 도드라진 보조 씨실 마름모, 계단식 십자, 지그재그와 번갈아 나오는 가는 줄무늬 띠, 흰 바탕의 선명한 빨강, 황금빛 노랑, 초록, 검정. 텍스트, 로고, 사람, 얼굴, 종교적 상징은 넣지 마세요.`

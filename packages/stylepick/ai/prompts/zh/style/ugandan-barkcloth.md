@@ -7,6 +7,7 @@ swatch: ["#8A4B2A", "#B5693C", "#5C3018", "#D9A273", "#1E1A17"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ee27722f"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 看起来像光滑皮革或纸、鲜艳染色、满幅密印、仪式或葬礼场面。
 
 ## 生图提示词模板
-`Ugandan barkcloth showing {subject}: mutuba fig inner bark beaten into a soft, nonwoven terracotta-brown sheet with visible fibres, fine mallet ridges, thin translucent patches and occasional stitched joins, soft side light. No text, no logos, no faces.`
+`乌干达树皮布，呈现{subject}：穆图巴无花果树的内层树皮捶打成柔软的无纺赤陶棕色片材，纤维清晰可见，木槌留下细密的棱纹，薄而半透明的部分以及偶尔的缝合接口，柔和的侧光。不要文字、标志和人脸。`

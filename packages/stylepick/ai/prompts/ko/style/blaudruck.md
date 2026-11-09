@@ -7,6 +7,7 @@ swatch: ["#1E2F5C", "#2E4A86", "#F3F0E6", "#8FA3C8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"3cc29153"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 세 번째 색, 매끈한 벡터 윤곽, 거대한 단독 무늬, 사진 같은 주름, 짙은 인디고 대신 바랜 데님 블루는 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Blaudruck indigo resist print showing {subject}: white motifs printed from carved wooden blocks with brass-pin dot fills on deep indigo linen, small repeating sprigs and borders, slight block misalignment, soft cloth texture. No text, no logos, no faces.`
+`블라우드루크 인디고 방염 날염에 담은 {subject}: 짙은 인디고 리넨 위에 조각한 목판과 황동 핀 점 채움으로 찍은 흰 모티프, 반복되는 작은 가지 무늬와 테두리, 약간의 판 어긋남, 부드러운 천 질감. 텍스트, 로고, 얼굴은 넣지 마세요.`

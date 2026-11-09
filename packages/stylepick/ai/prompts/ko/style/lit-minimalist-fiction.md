@@ -7,6 +7,7 @@ swatch: ["#ECEAE4", "#5B6066", "#A9B0B5", "#C7A27A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1a1e7a4e"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 분위기용 필터, 생활 잡지처럼 꾸민 소품, 상징성을 대놓고 강조하는 사물, 렌즈 플레어.
 
 ## 이미지 프롬프트 템플릿
-`Minimalist-fiction mood around {subject}: an ordinary kitchen table or a half-empty parking lot in plain flat daylight, straight-on eye-level framing, one everyday object, muted beige and grey, nothing extra in the frame. No text, no logos, no faces.`
+`{subject} 중심의 미니멀리즘 소설 분위기: 평범하고 평평한 낮의 빛 속 평범한 부엌 식탁 또는 반쯤 빈 주차장, 정면 눈높이 프레이밍, 일상적인 사물 하나, 차분한 베이지와 회색, 화면에 군더더기 없음. 텍스트, 로고, 얼굴은 넣지 마세요.`
 
 ## 카피의 어조
 쉬운 단어로 짧은 평서문을 쓰세요. 긴장감은 대화에 담고 아무것도 설명하지 말며 중요한 것은 말하지 않은 채 남기세요. 은유와 논평은 피하세요. 예: 그녀는 열쇠를 테이블 위에 놓았다. 그는 한동안 그것을 바라보았다.

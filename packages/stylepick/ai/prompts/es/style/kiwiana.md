@@ -7,6 +7,7 @@ swatch: ["#C8312B", "#2E8C8A", "#F2E2B8", "#3C5A3A", "#4A6FA5"]
 winsBack: []
 finish: [matte, iridescent]
 tier: short
+source: {"prompt":"bec933bc"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo el brillo de una concha de pāua o una ramita roja de pōhutukawa.
 Mascotas de marcas, bromas sobre ovejas, banderas, tallas maoríes o patrones de tā moko como decoración.
 
 ## Plantilla de prompt de imagen
-`Kiwiana mid-century New Zealand illustration showing {subject}: flat retro print colours, iridescent paua-shell blues and greens, red pohutukawa blossom, fern fronds, jandals, a pavlova and a small weatherboard beach hut, cheerful 1960s screen-print look. No text, no logos, no people, no faces.`
+`Ilustración kiwiana neozelandesa de mediados de siglo que muestra {subject}: colores planos de estampado retro, azules y verdes iridiscentes de concha de paua, flor roja de pohutukawa, frondas de helecho, chanclas jandal, una pavlova y una pequeña cabaña de playa de tablones, alegre aspecto de serigrafía de los años 60. Sin texto, sin logotipos, sin personas, sin rostros.`

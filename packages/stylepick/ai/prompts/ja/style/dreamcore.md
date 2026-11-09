@@ -7,6 +7,7 @@ swatch: ["#F3E6F0", "#BFD8F2", "#F5E7A8", "#D7B3D9", "#9FC7B0"]
 winsBack: [glow]
 finish: [gradient]
 tier: short
+source: {"prompt":"797aac9b"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 見つめる目や不気味な顔、流血表現、鮮明な現代写真、込み入ったコラージュは避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Dreamcore image of {subject}: ordinary nostalgic place with one quietly impossible element, hazy bloom, soft overexposed low-resolution photo quality, washed pastels with a faint sickly tint, empty and still. No text, no logos, no eyes, no faces.`
+`{subject}を写したドリームコアの画像：ごくありふれた懐かしい場所に、静かにありえない要素が1つ、かすんだブルーム、柔らかく露出オーバーで低解像度の写真のような質感、わずかに不健康な色味を帯びた色あせたパステル、人けがなく静止している。文字なし、ロゴなし、目なし、顔なし。`

@@ -7,6 +7,7 @@ swatch: ["#EAD9D0", "#D4B3A6", "#2A2523", "#B9A49A", "#F5EEEA"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e1242e09"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo líneas claras raspadas sobre una superficie negra.
 Vidriado brillante, brillo duro como el del mármol, pintura que oculte todo el detalle tallado, composiciones abarrotadas de estantería de recuerdos.
 
 ## Plantilla de prompt de imagen
-`Kisii soapstone carving showing {subject}: soft pink-white soapstone bowls and boxes polished smooth, incised geometric and leaf patterns, some surfaces dyed black and scratched through to pale stone, soft studio light on a plain ground. No text, no logos, no faces.`
+`Talla de esteatita de Kisii que muestra {subject}: cuencos y cajas de suave esteatita blanco rosada pulidos hasta quedar lisos, patrones geométricos y de hojas incisos, algunas superficies teñidas de negro y rascadas hasta dejar ver la piedra clara, luz suave de estudio sobre un fondo liso. Sin texto, sin logotipos, sin rostros.`

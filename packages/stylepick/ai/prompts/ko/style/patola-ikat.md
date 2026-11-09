@@ -7,6 +7,7 @@ swatch: ["#9E1B22", "#1C1A1A", "#F3E9D6", "#E3A21A", "#2F6B3A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"251179b0"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 매끄러운 곡선, 인쇄처럼 또렷한 가장자리, 넓은 단색 면, 파스텔색, 계단형 격자를 따르지 않는 문양.
 
 ## 이미지 프롬프트 템플릿
-`Patola double-ikat silk showing {subject}: motifs built from small stepped blocks on a fine diagonal grid, slightly feathered edges where warp and weft meet, deep red ground with black, white, saffron and green, dense repeating lattice. No text, no logos, no people, no faces.`
+`{subject}의 모습을 담은 파톨라 이중 이카트 비단: 가는 대각선 격자 위에 작은 계단식 블록으로 짠 문양, 날실과 씨실이 만나는 곳에서 살짝 번진 가장자리, 검정, 흰색, 샤프란, 초록을 곁들인 짙은 붉은 바탕, 촘촘하게 반복되는 격자. 글자, 로고, 사람, 얼굴은 넣지 마세요.`

@@ -7,6 +7,7 @@ swatch: ["#E9E4D6", "#1E1D1B", "#D6402E", "#2C6FB0", "#F1C232"]
 winsBack: [basic-shape-clipart]
 finish: [matte]
 tier: short
+source: {"prompt":"93353f21"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une forme dont le ton direct est légèrement décalé du con
 Photos en quadrichromie, dégradés, plus de trois encres, repérage parfait, aspect monochrome noir du journal ordinaire, pastels de risographie.
 
 ## Modèle de prompt d’image
-`Spot-colour newsprint illustration of {subject}: black line drawing plus two flat spot inks, red and blue, printed on grey-cream newsprint, each colour slightly out of register so it spills past the black lines, coarse halftone in large areas, a darker third colour where inks overlap, ink soaked softly into the paper. No text, no logos, no people.`
+`Illustration sur papier journal en tons directs de {subject} : dessin au trait noir plus deux encres directes plates, rouge et bleue, imprimées sur papier journal gris crème, chaque couleur légèrement décalée du repérage de sorte qu’elle déborde des traits noirs, trame grossière dans les grandes zones, une troisième couleur plus sombre là où les encres se chevauchent, encre doucement imbibée dans le papier. Pas de texte, pas de logo, pas de personne.`

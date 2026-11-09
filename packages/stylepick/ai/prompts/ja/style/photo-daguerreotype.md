@@ -7,6 +7,7 @@ swatch: ["#C9C6BD", "#6E6A62", "#2F2D2A", "#8E6B3A", "#5C6E8A"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"f7b29dfe"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 セピアブラウン、フィルム粒子、動体ブレ、高彩度色、偽の割れガラスの重ね合わせ、銀板全面の傷。
 
 ## 画像生成プロンプトのテンプレート
-`Daguerreotype of {subject}: mirror-polished silvered plate, extremely fine detail in cool silver-grey tones, faint blue and amber tarnish rings at the edges, still frontal composition under soft side light, framed by an engraved brass mat with an arched window. No text, no logos, no faces.`
+`{subject}のダゲレオタイプ：鏡のように磨いた銀めっき板、冷たい銀灰色の色調で極めて細かい細部、縁にかすかな青と琥珀色の曇りの輪、柔らかな側光のもとの静かな正面構図、アーチ形の窓を持つ彫刻入りの真鍮のマットで縁取る。文字、ロゴ、顔は入れないでください。`

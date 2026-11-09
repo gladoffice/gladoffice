@@ -7,6 +7,7 @@ swatch: ["#C7246E", "#1E8C8C", "#F2C230", "#F7EFE6", "#3A2A5A"]
 winsBack: []
 finish: [gradient]
 tier: short
+source: {"prompt":"a555092a"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 褐色调；冰裂纹效果；动物或人物纹样；生硬的矢量渐变。
 
 ## 生图提示词模板
-`Malaysian hand-painted batik showing {subject}: free-flowing wax outlines on silk, large hibiscus flowers, leaves and ferns, brushed dyes blending softly between magenta, teal and yellow, light wax lines left as pale outlines, no crackle. No text, no logos, no faces.`
+`马来西亚手绘蜡染，呈现{subject}：丝绸上自由流畅的蜡线轮廓，大朵扶桑花、叶片和蕨叶，刷染的染料在品红、青绿和黄色之间柔和交融，浅色蜡线留作淡淡的轮廓，不出现裂纹。不要文字、标志和人脸。`

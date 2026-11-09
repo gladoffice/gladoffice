@@ -7,6 +7,7 @@ swatch: ["#111111", "#FF3EA5", "#F6E94B", "#3B5BDB", "#EDEDED"]
 winsBack: []
 finish: [fluorescent]
 tier: short
+source: {"prompt":"4722799d"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 단정한 중앙 대칭, 부드러운 파스텔, 3D 렌더, 신스웨이브 일몰과 크롬, 소재가 사라질 만큼 많은 레이어.
 
 ## 이미지 프롬프트 템플릿
-`1980s new-wave graphic showing {subject}: layered flat colour fields, halftone strips and grid-paper textures, tilted overlapping blocks breaking the grid, small squiggles and triangles, hot pink and electric yellow accents on black. No text, no logos, no faces.`
+`{subject}의 모습을 담은 1980년대 뉴 웨이브 그래픽: 겹쳐 놓은 평면 색면, 하프톤 띠와 방안지 질감, 격자를 깨는 기울어진 겹침 블록, 작은 구불선과 삼각형, 검정 위에 핫핑크와 일렉트릭 옐로 포인트. 텍스트, 로고, 얼굴을 넣지 마세요.`

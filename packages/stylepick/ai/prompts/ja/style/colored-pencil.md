@@ -7,6 +7,7 @@ swatch: ["#FBF8F2", "#C25B4E", "#5E8C6A", "#4F6D9A", "#E3B85C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"5caa1807"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 高彩度の平塗り、太い黒の輪郭、蝋のクレヨンのような見た目、全面にわたる磨き上げた光沢。
 
 ## 画像生成プロンプトのテンプレート
-`Colored-pencil illustration of {subject}: built from fine layered strokes, soft realistic blending, visible paper texture in the mid-tones, background left mostly white. No text, no logos, no faces.`
+`{subject}の色鉛筆画：細い線を重ねて描き込み、柔らかく写実的なぼかし、中間調に見える紙の質感、背景はほぼ白のまま。文字、ロゴ、顔は入れない。`

@@ -7,6 +7,7 @@ swatch: ["#C08A52", "#8E5B33", "#E9D3A8", "#F4EFE6", "#3A2A1E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"64ac6d54"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo la textura del enlucido ocre con una fila de extremos de viga y sus so
 Esquinas afiladas de hormigón, pintura viva, vegetación exuberante, dunas de imagen de archivo, escenas de culto, atardeceres kitsch.
 
 ## Plantilla de prompt de imagen
-`Sahelian earthen architecture showing {subject}: smooth hand-plastered ochre mud walls, rows of protruding palm-wood beams, tapering buttresses and cone-topped pinnacles, hard shadows from a low sun, pale sky. No text, no logos, no people, no religious figures.`
+`Arquitectura de tierra del Sahel que muestra {subject}: muros lisos de barro ocre enlucidos a mano, hileras de vigas de madera de palmera que sobresalen, contrafuertes que se estrechan hacia arriba y pináculos rematados en cono, sombras duras de un sol bajo, cielo pálido. Sin texto, sin logotipos, sin personas, sin figuras religiosas.`

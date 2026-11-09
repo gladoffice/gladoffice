@@ -7,6 +7,7 @@ swatch: ["#F4D35E", "#2E86AB", "#E4572E", "#1B1B1B", "#76B041"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a3b51c11"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que des cernes noirs épais sur aplats et une bordure peinte à ra
 Figures religieuses et saints, inscriptions lisibles, modelé et dégradés, texture mate de toile, visages détaillés.
 
 ## Modèle de prompt d’image
-`Senegalese reverse-glass painting showing {subject}: flat bright colours behind bold black outlines seen through glossy glass, everyday market or village scene with simple flat figures, striped painted border, yellow, blue, orange-red and green. No text, no logos, no detailed faces, no religious figures.`
+`Peinture sous verre sénégalaise montrant {subject} : couleurs vives et plates derrière de forts contours noirs vus à travers un verre brillant, scène quotidienne de marché ou de village avec des personnages plats et simples, bordure peinte rayée, jaune, bleu, rouge orangé et vert. Pas de texte, pas de logo, pas de visage détaillé, pas de figure religieuse.`

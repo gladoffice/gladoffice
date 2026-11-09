@@ -7,6 +7,7 @@ swatch: ["#1A1A1A", "#F5F3EC", "#F2B90F", "#D2342B", "#2B6CB0"]
 winsBack: [asymmetry-first]
 finish: [matte]
 tier: short
+source: {"prompt":"85305d85"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 グラデーションや陰影、伝統衣装の人物、人に貼りつけたビーズ細工、サファリや部族にまつわるステレオタイプ。
 
 ## 画像生成プロンプトのテンプレート
-`Ndebele-inspired painted wall with {subject} as the theme: thick hand-painted black outlines dividing a white wall into stepped and chevron geometric fields, flat bright yellow, red, blue and green fills, mirror symmetry around a doorway axis, slight wobble in the straight edges. No text, no logos, no people.`
+`{subject}を主題にしたンデベレ風の絵が描かれた壁：太く手描きされた黒い輪郭が白い壁を階段状やシェブロンの幾何学的な区画に分け、平らな鮮やかな黄、赤、青、緑の塗り、戸口の軸を挟んだ鏡像の対称、直線の縁にわずかな揺れ。文字、ロゴ、人物は入れないでください。`

@@ -7,6 +7,7 @@ swatch: ["#0B0D12", "#2D6CDF", "#3FC1A5", "#F2D541", "#E9EEF2"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f3ec5570"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 음영이 있는 꽉 찬 표면, 완벽하게 균일한 간격, 점 사이의 빛나는 연결선, 시안색만 쓰는 팔레트.
 
 ## 이미지 프롬프트 템플릿
-`3D point-cloud scan of {subject}: millions of tiny dots sampled from surfaces by a laser scanner, surfaces hollow and slightly see-through, missing patches where the scanner could not see, a few stray points, colour mapped by height from blue to yellow, floating in a dark void, three-quarter view. No text, no logos, no faces.`
+`{subject}의 3D 포인트 클라우드 스캔: 레이저 스캐너가 표면에서 샘플링한 수백만 개의 작은 점, 속이 비어 약간 비쳐 보이는 표면, 스캐너가 보지 못해 비어 버린 부분, 흩어진 몇 개의 점, 높이에 따라 파랑에서 노랑으로 매핑한 색, 어두운 허공에 떠 있음, 3/4 시점. 글자, 로고, 얼굴은 넣지 마세요.`

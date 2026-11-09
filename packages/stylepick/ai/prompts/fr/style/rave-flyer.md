@@ -7,6 +7,7 @@ swatch: ["#0B0B12", "#39FF14", "#FF2BD6", "#C0C6D0", "#FF7A00"]
 winsBack: [glow, saturation-cap]
 finish: [chrome, fluorescent]
 tier: short
+source: {"prompt":"49e13546"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une goutte chromée avec un halo vert acide sur noir.
 Les mises en page minimales et propres, les pastels, les formes vectorielles plates, le dégradé violet-bleu par défaut, l’imagerie de drogue.
 
 ## Modèle de prompt d’image
-`1990s rave flyer art showing {subject}: glossy chrome blobs and 3D shapes on black, psychedelic acid-green and magenta gradients, liquid swirls, fractal tunnel, hard specular highlights. No text, no logos, no faces.`
+`Art de flyer de rave des années 1990 montrant {subject} : blobs chromés brillants et formes 3D sur fond noir, dégradés psychédéliques vert acide et magenta, tourbillons liquides, tunnel fractal, reflets spéculaires durs. Pas de texte, pas de logo, pas de visage.`

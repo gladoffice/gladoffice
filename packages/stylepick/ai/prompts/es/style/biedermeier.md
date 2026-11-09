@@ -7,6 +7,7 @@ swatch: ["#C98B5A", "#F2E6C8", "#A7B98C", "#E8C76A", "#2B2420"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9489f198"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo el tono de la veta de madera clara con un fino borde negro.
 Los dorados y los grandes palacios, la madera oscura pesada, la acumulación victoriana y el blanco moderno frío.
 
 ## Plantilla de prompt de imagen
-`Biedermeier interior showing {subject}: pale cherry and birch furniture with simple curved forms and ebonised accents, striped wallpaper, a few potted plants, soft green, butter yellow and cream, quiet domestic daylight through sheer curtains. No text, no logos, no people, no faces.`
+`Interior Biedermeier que muestra {subject}: muebles claros de cerezo y abedul de formas curvas sencillas y acentos ebonizados, papel pintado a rayas, unas pocas plantas en maceta, verde suave, amarillo mantequilla y crema, tranquila luz doméstica de día a través de visillos. Sin texto, sin logotipos, sin personas, sin rostros.`

@@ -7,6 +7,7 @@ swatch: ["#F5EFE3", "#C8102E", "#8E0E1F", "#1F1A17"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"193daee6"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 複数の色、立体的に重ねた層、切り離されて落ちてしまう部分、吉祥文字やその他の文字。
 
 ## 画像生成プロンプトのテンプレート
-`Traditional Chinese red paper cut of {subject}: a single sheet of red paper, symmetric folk composition, sawtooth and crescent cuts, fine connected lines, laid flat on a plain cream background with a subtle paper shadow. No text, no characters, no logos, no extra colours.`
+`{subject}を切り抜いた伝統的な中国の赤い切り紙：赤い紙1枚、左右対称の民間芸術の構図、鋸歯状と三日月形の切り込み、細くつながる線、無地のクリーム色の背景に平らに置き、紙のかすかな影を添える。文字なし、漢字なし、ロゴなし、余計な色なし。`

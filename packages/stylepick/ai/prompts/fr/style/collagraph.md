@@ -7,6 +7,7 @@ swatch: ["#EFE8DA", "#3A3530", "#8C6A4A", "#5F7266", "#C7B9A3"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d95d4842"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une forme gaufrée remplie d’une texture de tissu ou de sab
 Les aplats lisses, le dessin fin, les textures numériques en calque, les encres vives, un collage confus sans grandes formes.
 
 ## Modèle de prompt d’image
-`Collagraph print of {subject}: plate built from glued card, fabric, string, sand and leaves, each material printing its own texture, embossed relief edges, two or three earthy inks partly wiped back, large simple shapes on heavy soft paper. No text, no logos, no faces.`
+`Estampe de collagraphie représentant {subject} : plaque construite en carton, tissu, ficelle, sable et feuilles collés, chaque matériau imprimant sa propre texture, bords en relief gaufrés, deux ou trois encres terreuses en partie essuyées, grandes formes simples sur un papier épais et doux. Aucun texte, aucun logo, aucun visage.`

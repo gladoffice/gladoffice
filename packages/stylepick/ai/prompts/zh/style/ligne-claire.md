@@ -7,6 +7,7 @@ swatch: ["#FBF8F1", "#1F1F1F", "#2E6DB4", "#E2B53E", "#C8473A"]
 winsBack: [svg-illustration]
 finish: [matte]
 tier: full
+source: {"prompt":"fef4d9aa"}
 ---
 
 ## 做法
@@ -22,7 +23,7 @@ tier: full
 线宽变化、排线、渐变、暗而戏剧的阴影、对话气泡和文字。
 
 ## 生图提示词模板
-`European clear-line comic illustration of {subject}: uniform clean outlines, flat colours, no hatching, no shadows, detailed precise background, calm readable composition. No text, no speech bubbles, no logos, no people, no faces.`
+`以{subject}为主题的欧洲清线漫画插图：粗细均匀的干净轮廓线，平涂色彩，没有排线，没有阴影，背景细致精确，构图平静易读。不要文字、对话气泡、徽标、人物、人脸。`
 
 ## 代码实现提示
 小插图适合SVG：处处同一种描边宽度、平涂，最多60条路径，渲染后检查。大场景应是生成的位图。配浅底、近黑正文和清楚、扁平的按钮。

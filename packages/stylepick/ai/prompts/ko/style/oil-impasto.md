@@ -7,6 +7,7 @@ swatch: ["#F1E7D2", "#2C3E63", "#D7892E", "#4F7A4A", "#B33A2C"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"92ee6371"}
 ---
 
 ## 표현 방법
@@ -22,7 +23,7 @@ tier: full
 매끈한 디지털 페인팅, 사진 같은 세부, 플라스틱 하이라이트, 섞인 그라데이션, 가짜 붓 질감을 균일하게 씌운 필터.
 
 ## 이미지 프롬프트 템플릿
-`Oil painting of {subject} with thick impasto strokes, visible bristle marks and palette-knife ridges, rich layered colour, painterly light, canvas texture at the edges. No text, no logos, no people, no faces, no signature.`
+`두꺼운 임파스토 붓질로 그린 {subject}의 유화: 보이는 강모 붓 자국과 팔레트 나이프 융기, 풍부하게 겹친 색, 회화적인 빛, 가장자리에 드러난 캔버스 질감. 텍스트, 로고, 사람, 얼굴, 서명을 넣지 마세요.`
 
 ## 코드 참고 사항
 삽화는 반드시 생성한 래스터 이미지로 만드세요. 따뜻한 캔버스색 바탕에 짙은 파랑이나 엄버색 텍스트를 고르세요. 그림에서 가장 강한 두 색을 포인트로 쓰세요. 이미지 옆에는 또렷한 기하학 UI 장식을 피하세요. 조금 더 두꺼운 테두리와 세리프나 휴머니스트 서체가 더 잘 어울려요.

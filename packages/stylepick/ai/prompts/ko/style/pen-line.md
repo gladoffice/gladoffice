@@ -7,6 +7,7 @@ swatch: ["#FAF7F0", "#1F1F1F", "#5E7FA3", "#D49A6A", "#9AA79C"]
 winsBack: [svg-illustration]
 finish: [matte]
 tier: full
+source: {"prompt":"b7d2d959"}
 ---
 
 ## 표현 방법
@@ -22,7 +23,7 @@ tier: full
 완벽하게 일정한 기계적 선, 모든 가장자리까지 꽉 채운 단색, 굵은 만화 윤곽선, 흔들림을 모두 없앤 디지털 선 보정.
 
 ## 이미지 프롬프트 템플릿
-`Fine-liner ink drawing of {subject} with confident lines and crosshatching for shadow, finished with a light two-colour watercolour wash, precise but clearly hand-drawn, white paper. No text, no logos, no people, no faces.`
+`{subject}의 파인라이너 잉크 드로잉: 자신감 있는 선과 그림자를 위한 교차 해칭, 옅은 두 가지 색의 수채 워시로 마무리, 정밀하지만 손으로 그렸음이 분명하게 드러남, 흰 종이. 글자, 로고, 사람, 얼굴은 넣지 마세요.`
 
 ## 코드 참고 사항
 주요 삽화에는 생성한 래스터 이미지를 사용하세요. 작은 선화는 단순하게 유지하면 SVG로 만들 수 있어요. 선 굵기 하나, 둥근 끝, 잉크색만 사용하고 패스는 40개 미만으로 하며 렌더링 후 SVG 품질 기준에 따라 확인하세요. 따뜻한 흰 바탕에 글자는 거의 검은 잉크색을 쓰세요.

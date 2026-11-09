@@ -7,6 +7,7 @@ swatch: ["#C7392B", "#1E5AA8", "#E8B23A", "#EDE6D6", "#3C3C3C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"075ae70a"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un pan de texture de tesselles ou un grand motif d’orbite.
 Étoiles, marteaux, faucilles ou tout emblème, figures héroïques, dégradés numériques lisses, tesselles minuscules comme des pixels.
 
 ## Modèle de prompt d’image
-`Late-modernist mosaic mural showing {subject}: monumental flat geometric composition in smalti and ceramic tesserae, orbits, suns, waves and stylised plants, brick red, cobalt, ochre and off-white, visible grout on a concrete wall. No text, no logos, no people, no faces, no political symbols.`
+`Mosaïque murale du modernisme tardif montrant {subject} : composition géométrique plate monumentale en smalts et en tesselles de céramique, orbites, soleils, vagues et plantes stylisées, rouge brique, cobalt, ocre et blanc cassé, joints visibles sur un mur de béton. Pas de texte, pas de logo, pas de personne, pas de visage, pas de symbole politique.`

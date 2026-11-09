@@ -7,6 +7,7 @@ swatch: ["#B3202A", "#F2B01E", "#1F3B73", "#2E8B57", "#1C1A18"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d6d1efe6"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una banda estrecha de rombos escalonados en rojo y amarillo.
 Las curvas suaves imposibles de tejer en un telar, los clichés de llamas y trajes, el color plano impreso y los motivos sagrados usados como decoración.
 
 ## Plantilla de prompt de imagen
-`Andean warp-faced woven textile as {subject}: narrow bands of stepped diamonds, zigzags and small geometric animals between solid stripes, hand-spun wool with visible texture, cochineal red, sun yellow, deep blue, green and black, slightly uneven edges. No text, no logos, no people, no llama clichés.`
+`Textil andino tejido con la urdimbre dominante que representa {subject}: estrechas bandas de rombos escalonados, zigzags y pequeños animales geométricos entre rayas lisas, lana hilada a mano con textura visible, rojo cochinilla, amarillo sol, azul profundo, verde y negro, bordes algo irregulares. Sin texto, sin logotipos, sin personas, sin clichés de llamas.`

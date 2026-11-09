@@ -7,6 +7,7 @@ swatch: ["#D4A017", "#C1272D", "#161210", "#3B6E3B"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"e02ca716"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 哑光平涂的金、僵硬的几何茎、冷银色调、颜色过多。
 
 ## 生图提示词模板
-`Khokhloma lacquer painting with {subject} worked into the ornament: swirling rowan berries, strawberries, currants and curling grass stems painted in red, black and a little green over a warm gold ground, glossy lacquer finish on turned wood. No text, no logos, no people.`
+`霍赫洛玛漆绘，将{subject}融入纹饰：盘旋的花楸果、草莓、醋栗和卷曲的草茎，以红、黑和少许绿色画在暖金色底上，车削木器上的光亮漆面。不要文字、标志、人物。`

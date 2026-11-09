@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#121212", "#8C8C8C", "#D94F3D"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"634868a6"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una línea de rotulador de pincel que engrose y termine en pincel seco
 Líneas repasadas o uniformes, aguada gris, tramado, acabados minuciosos y varias tonalidades de acento.
 
 ## Plantilla de prompt de imagen
-`Brush-pen sketch of {subject}: quick black brush-pen strokes swelling from hairline to bold, dry-brush breaks at stroke ends, solid black shadow shapes, one flat red accent block slightly off the line, white paper, half the sheet empty. No text, no logos, no signatures.`
+`Boceto con rotulador pincel de {subject}: trazos rápidos de rotulador pincel negro que se ensanchan de línea finísima a trazo grueso, cortes de pincel seco al final de los trazos, formas de sombra en negro sólido, un bloque plano de acento rojo ligeramente desplazado respecto a la línea, papel blanco, la mitad de la hoja vacía. Sin texto, sin logotipos, sin firmas.`

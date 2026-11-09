@@ -7,6 +7,7 @@ swatch: ["#F5F5F2", "#1A1A1A", "#E8540E", "#5B6670"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4a5fbb89"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 飛行機が周回する地球、パズルのピース、トラックのスピード線、翼の付いた箱アイコン、パレット越しの握手。
 
 ## 画像生成プロンプトのテンプレート
-`Logistics visual style showing {subject}: container yards, warehouse racking, pallets and trucks in flat daylight, strong single orange against steel grey and off-white, clear directional composition along one axis. No text, no logos, no globe icons, no faces.`
+`{subject}を題材にした物流のビジュアルスタイル：フラットな昼の光に包まれたコンテナヤード、倉庫の棚、パレット、トラック、スチールグレーとオフホワイトに映える強烈なオレンジ1色、1本の軸に沿った明快な方向性のある構図。文字なし、ロゴなし、地球儀のアイコンなし、顔なし。`
 
 ## 定番から一歩進めるには
 実際の荷印、ステンシルのコード、コンテナ番号をグラフィックの言語にしてください。ネットワークは交通路線図風に描いてください。荷物1個の旅を時刻付きの連続場面で見せてください。

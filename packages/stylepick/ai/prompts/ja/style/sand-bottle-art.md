@@ -7,6 +7,7 @@ swatch: ["#C2573A", "#D9A45A", "#F0DEC0", "#6FA8C9", "#6B3B26"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"bc0c546a"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 滑らかなベクターのグラデーション、細密な顔や動物、ネオン色に染めた砂、瓶で埋まった棚。
 
 ## 画像生成プロンプトのテンプレート
-`{subject} drawn in layered coloured sand inside a small clear glass bottle: wavy strata of red, ochre, cream and blue sand forming dunes and sky, fine grain visible, soft reflections on the glass, warm light. No text, no logos, no faces.`
+`小さな透明のガラス瓶の中に色砂を層にして描いた{subject}：赤、黄土色、クリーム色、青の砂が波打つ地層となって砂丘と空を成し、細かい粒が見え、ガラスにやわらかな映り込み、暖かな光。文字なし、ロゴなし、顔なし。`

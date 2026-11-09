@@ -7,6 +7,7 @@ swatch: ["#EADBC0", "#B48A5E", "#6B4A3A", "#3A2A26", "#D9C7A7"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"5d6b7632"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 橙色的“复古滤镜”、重暗角、撕边、假划痕、现代广角畸变。
 
 ## 生图提示词模板
-`Albumen print photograph of {subject}: warm sepia and plum-brown tones, highlights faded to cream, fine detail on thin albumen-coated paper with a smooth, slightly glossy surface, pale blank sky, calm tripod-level composition, mounted on a cream card with a thin gilt line. No text, no logos, no faces.`
+`{subject}的蛋白相纸印相照片：暖棕褐色和梅子棕色调，高光褪成奶油色，细节精细，印在涂有蛋白的薄纸上，表面平滑、略带光泽，空白的淡色天空，平静的三脚架水平构图，裱在带一道细金线的奶油色卡纸上。不要文字、标志和人脸。`

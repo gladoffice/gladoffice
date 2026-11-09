@@ -7,6 +7,7 @@ swatch: ["#EFE7D6", "#1F1F1F", "#2F5D7C", "#C2502E", "#B9A27A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"af2480e1"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 商業的な浮世絵の細い主版線や滑らかなぼかし、デジタルの精密さ、絵葉書風の山と波のモチーフ、光沢のあるインク。
 
 ## 画像生成プロンプトのテンプレート
-`Sōsaku-hanga creative woodblock print style showing {subject}: self-carved blocks with bold simplified forms, visible wood grain printed into flat colour, hand-rubbed uneven ink and slight misregistration, earthy ochre, rust, indigo and black on cream paper, large simple masses with paper showing between them. No text, no logos, no signatures, no faces.`
+`{subject}を表した創作版画の木版画スタイル：自ら彫った版による大胆に単純化された形、平らな色面に刷り込まれた見える木目、手で摺ったムラのあるインクとわずかな見当ずれ、クリーム色の紙に土のような黄土色、錆色、藍色、黒、間に紙の地がのぞく大きく単純な塊。文字なし、ロゴなし、サインなし、顔なし。`

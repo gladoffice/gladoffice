@@ -7,6 +7,7 @@ swatch: ["#8A6A4A", "#1C1A17", "#F2C230", "#E8417A", "#2FA35A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e71f3c8c"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 매끈한 흰 종이, 명암과 그라데이션, 의례용 종이 오리기 인물상, 사실적인 원근법, 탁한 색은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Amate bark painting showing {subject}: flat bright birds, flowers and small village shapes outlined in black on rough brown bark paper, symmetrical floral border, every gap filled with small leaves and dots, hot pink, yellow, green and turquoise. No text, no logos, no people, no faces, no ritual paper cutouts, no sacred figures.`
+`아마테 수피화에 담은 {subject}: 거친 갈색 나무껍질 종이 위에 검은 윤곽선으로 그린 평평하고 선명한 새, 꽃, 작은 마을 모양, 대칭적인 꽃 테두리, 모든 빈틈을 채운 작은 잎과 점, 핫핑크, 노랑, 초록, 청록. 텍스트, 로고, 사람, 얼굴, 의례용 종이 오리기, 성스러운 인물은 넣지 마세요.`

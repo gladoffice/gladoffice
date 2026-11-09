@@ -7,6 +7,7 @@ swatch: ["#0E0E10", "#C2273A", "#F2E6D5", "#3E7A3C", "#C9A44A"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"afada43e"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 白底或粉彩底、矢量平面花、铺满整个托盘、红金浆果卷草。
 
 ## 生图提示词模板
-`Zhostovo painted tray showing {subject}: a lush bouquet of roses, peonies and small wild flowers in layered oil paint on glossy black lacquered metal, petals built from dark shadows to bright highlights, thin gold ornamental border, oval tray edge. No text, no logos, no faces.`
+`若斯托沃彩绘托盘，呈现{subject}：玫瑰、牡丹和小野花组成的繁茂花束，用层层油彩画在光亮的黑漆金属上，花瓣由暗部阴影一路画到明亮高光，纤细的金色装饰边，椭圆形托盘边缘。不要文字、标志和人脸。`

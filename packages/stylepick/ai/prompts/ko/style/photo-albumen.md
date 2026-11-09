@@ -7,6 +7,7 @@ swatch: ["#EADBC0", "#B48A5E", "#6B4A3A", "#3A2A26", "#D9C7A7"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"5d6b7632"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 주황색 빈티지 필터, 강한 비네팅, 찢긴 가장자리, 가짜 흠집, 현대적인 광각 왜곡.
 
 ## 이미지 프롬프트 템플릿
-`Albumen print photograph of {subject}: warm sepia and plum-brown tones, highlights faded to cream, fine detail on thin albumen-coated paper with a smooth, slightly glossy surface, pale blank sky, calm tripod-level composition, mounted on a cream card with a thin gilt line. No text, no logos, no faces.`
+`{subject}의 알부민 인화 사진: 따뜻한 세피아와 자줏빛 갈색 톤, 크림색으로 바랜 하이라이트, 매끄럽고 약간 광택이 도는 얇은 알부민 코팅 종이에 담은 섬세한 디테일, 비어 있는 옅은 하늘, 삼각대 높이에서 잡은 차분한 구도, 가는 금색 선을 두른 크림색 카드에 붙임. 글자, 로고, 얼굴은 넣지 마세요.`

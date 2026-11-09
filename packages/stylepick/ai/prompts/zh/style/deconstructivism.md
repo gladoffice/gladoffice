@@ -7,6 +7,7 @@ swatch: ["#B8BCC0", "#5E6469", "#E9E7E2", "#1F2326", "#B3462C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"98b3b0ba"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 柔软圆滚的异形、倒塌或灾难画面、故障特效、彩色玩具形体。
 
 ## 生图提示词模板
-`Deconstructivist architecture showing {subject}: fractured tilted planes and shard-like volumes colliding, slashed windows, sheets of brushed steel, zinc and white plaster at unstable angles, harsh raking light, dramatic low viewpoint. No text, no logos, no people, no faces.`
+`解构主义建筑，画面呈现{subject}：断裂倾斜的平面与碎片般的体块相互碰撞，斜切的窗，拉丝钢板、锌板和白色灰泥以不稳定的角度组合，刺眼的掠射光，戏剧性的低视点。不要文字，不要标志，不要人物，不要人脸。`

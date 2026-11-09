@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#111418", "#1F5FA8", "#EEF0F2", "#F5C400"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7c8ab9d1"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 拿国旗国徽当装饰、微笑的图库家庭、官员握手、天际线剪影、套话标题、灰底灰字。
 
 ## 生图提示词模板
-`Public-service visual style showing {subject}: plain documentary photograph of a real local place, even daylight, uncluttered composition, white ground with one civic blue and a yellow highlight. No text, no logos, no flags, no emblems, no faces.`
+`展现{subject}的公共服务视觉风格：真实本地场所的朴素纪实照片，均匀的日光，不杂乱的构图，白底上一种公共蓝加一处黄色高亮。不要文字，不要标志，不要旗帜，不要徽记，不要人脸。`
 
 ## 不落俗套的做法
 每页从用户要办的那件事开始；画一小套讲流程本身的示意图：表格、排队、办理时限；把公共色做成色带，标明用户走到了哪一步。

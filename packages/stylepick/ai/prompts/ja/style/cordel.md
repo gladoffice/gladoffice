@@ -7,6 +7,7 @@ swatch: ["#E6DDC8", "#1A1A1A", "#C9A774", "#B3412E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6462901c"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 滑らかなベクター線、グレーの階調やグラデーション、精密な写実描写、カウボーイや山賊の衣装のステレオタイプ。
 
 ## 画像生成プロンプトのテンプレート
-`Brazilian cordel woodcut of {subject}: rough black relief print on cheap off-white newsprint, bold gouge marks, white cut lines for detail, simplified frontal forms, sun, cactus, birds and small houses, uneven ink and wood grain. No text, no title, no logos, no realistic faces.`
+`{subject}のブラジルのコルデル木版画：安いオフホワイトの新聞用紙への粗い黒の凸版刷り、大胆な彫り跡、細部を表す白い彫り線、単純化した正面向きの形、太陽、サボテン、鳥、小さな家、むらのあるインクと木目。文字、タイトル、ロゴ、写実的な顔は入れない。`

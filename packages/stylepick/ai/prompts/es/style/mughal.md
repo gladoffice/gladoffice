@@ -7,6 +7,7 @@ swatch: ["#26619C", "#D9472B", "#C9A04A", "#3D8C5A", "#F2E9D8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"edee51fe"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo la cenefa ancha de pequeñas flores doradas enmarcada por líneas fina
 Perspectiva lineal occidental, colores turbios o apagados, pinceladas sueltas, retratos con trajes de época, caligrafía o figuras religiosas.
 
 ## Plantilla de prompt de imagen
-`Mughal miniature painting of {subject}: opaque watercolour with very fine brushwork on burnished paper, flat tilted perspective, lapis, vermilion and malachite with gold highlights, inner ruled frames and a wide floral border painted in gold. No text, no calligraphy, no logos, no religious figures, no people in costume.`
+`Miniatura mogola de {subject}: acuarela opaca con pincelada muy fina sobre papel bruñido, perspectiva plana e inclinada, lapislázuli, bermellón y malaquita con realces dorados, marcos interiores reglados y una ancha cenefa floral pintada en oro. Sin texto, sin caligrafía, sin logotipos, sin figuras religiosas, sin personas ataviadas con trajes de época.`

@@ -7,6 +7,7 @@ swatch: ["#5A1424", "#C9A24A", "#1F2F6B", "#E8D9A8", "#141414"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"97db39a0"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 用印刷金箔冒充织进去的线；没有浮线细节的平滑印花轮廓；超过两种底色；亮片闪粉。
 
 ## 生图提示词模板
-`Songket brocade showing {subject}: gold supplementary-weft threads floated over deep maroon silk, bamboo-shoot triangles, eight-petal flowers and scrolling stems on the weave grid with small thread steps along their edges, visible thread floats, symmetrical bands. No text, no logos, no faces.`
+`宋吉金线锦，呈现{subject}：金色的补纬线浮织在深栗色丝绸上，竹笋形三角、八瓣花和蔓生的枝茎沿织纹格排列，边缘带细小的线阶，浮线清晰可见，对称的条带。不要文字，不要标志，不要人脸。`

@@ -7,6 +7,7 @@ swatch: ["#B7D433", "#F06BA8", "#2EC4C9", "#F7D33C", "#F8F8F4"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6acc4557"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una hilera de bloques contiguos de colores saturados con molduras blan
 Turistas posando, colores suavizados a pastel, filtros grunge, distorsión de gran angular, letreros y nombres de tiendas.
 
 ## Plantilla de prompt de imagen
-`Bo-Kaap painted terraced houses showing {subject}: row of flat-roofed houses in saturated lime, pink, turquoise and yellow with white parapets and mouldings, cobbled street, hard midday sun and short shadows, deep blue sky. No text, no logos, no people, no faces.`
+`Casas adosadas pintadas de Bo-Kaap que muestran {subject}: hilera de casas de tejado plano en lima, rosa, turquesa y amarillo saturados con parapetos y molduras blancos, calle adoquinada, sol duro de mediodía y sombras cortas, cielo azul profundo. Sin texto, sin logotipos, sin personas, sin rostros.`

@@ -7,6 +7,7 @@ swatch: ["#7A1E22", "#2F5A3C", "#1F3B66", "#C7A04A", "#E9DCC1"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"5daf86fa"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 印刷般平面的纹饰、满处是金、明亮的粉彩、人物或经文板。
 
 ## 生图提示词模板
-`{subject} framed by Ajami painted woodwork: wooden panels with raised gesso relief, deep red, green and blue paint, gold leaf on the raised edges, dense floral sprays and scrolling cartouches, warm lamplight with soft gold glints. No text, no logos, no faces, no religious figures.`
+`被阿杰米彩绘木作环绕的{subject}：带凸起石膏浮雕的木板，深红、绿和蓝色颜料，凸起的边缘贴着金箔，密集的花枝与卷曲的涡卷饰框，温暖的灯光中闪着柔和的金色光点。不要文字，不要标志，不要人脸，不要宗教人物。`

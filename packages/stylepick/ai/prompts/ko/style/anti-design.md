@@ -7,6 +7,7 @@ swatch: ["#FF00FF", "#00FF00", "#0000FF", "#FFFF00", "#C0C0C0"]
 winsBack: [saturation-cap, one-dominant-move]
 finish: [matte]
 tier: short
+source: {"prompt":"c2565ff8"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 의도 없는 무작위 혼란, 슬그머니 돌아오는 얌전한 팔레트, 요소 하나만 기울인 단정한 격자, 읽을 수 없는 콘텐츠는 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Anti-design composition showing {subject}: clashing default-looking magenta, lime, blue and yellow on grey, awkward crops, stretched and stacked images at odd angles, hard pixel edges mixed with clumsy hand-drawn marks, broken alignment. No text, no logos, no faces.`
+`안티 디자인 구성으로 표현한 {subject}: 회색 바탕에 기본 설정처럼 보이는 충돌하는 마젠타, 라임, 파랑, 노랑, 어색한 크롭, 엇나간 각도로 늘이고 쌓은 이미지, 딱딱한 픽셀 가장자리와 서툰 손그림 흔적이 섞임, 어긋난 정렬. 텍스트, 로고, 얼굴은 넣지 마세요.`

@@ -7,6 +7,7 @@ swatch: ["#FFF5F8", "#F4B6C2", "#C9B6E4", "#FFFFFF", "#5A4A5E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"953f5fc7"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 굵은 검정 윤곽선, 채도 높은 원색, 선정적인 자세, 알려진 캐릭터 베끼기, 소재가 사라질 만큼 빽빽한 반짝임.
 
 ## 이미지 프롬프트 템플릿
-`Shoujo manga art showing {subject}: fine delicate pen lines, soft screentone gradients, floating flowers, petals and sparkles, pale blush pink, lilac and cream, backlit vertical composition. No text, no logos, no copyrighted characters.`
+`{subject}의 모습을 담은 소녀 만화 아트: 가늘고 섬세한 펜 선, 부드러운 스크린톤 그러데이션, 떠다니는 꽃, 꽃잎, 반짝임, 옅은 블러시 핑크, 라일락, 크림, 역광의 세로 구도. 텍스트, 로고, 저작권이 있는 캐릭터는 넣지 마세요.`

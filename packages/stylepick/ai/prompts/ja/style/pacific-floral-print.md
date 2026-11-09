@@ -7,6 +7,7 @@ swatch: ["#D62E3A", "#F7F2E6", "#1C6E5C", "#F2A93B", "#20345A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a0b385ab"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 写真のような花、ネオン色のグラデーション、オウムやカクテルグラス、3色を超える色数。
 
 ## 画像生成プロンプトのテンプレート
-`Pacific island floral print fabric showing {subject}: large screen-printed hibiscus, frangipani and breadfruit leaves with one or two plain contrasting border stripes, two or three bold flat colours on cotton, slight ink spread at the edges. No text, no logos, no people, no faces.`
+`{subject}を描いた太平洋諸島の花柄プリント生地：大きなハイビスカス、プルメリア、パンノキの葉のスクリーン印刷、無地で対照的な縁取りの縞が1〜2本、綿地に力強い平塗りの色が2〜3色、縁にわずかなインクのにじみ。文字、ロゴ、人物、顔は入れないでください。`

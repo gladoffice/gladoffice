@@ -7,6 +7,7 @@ swatch: ["#2B3A2A", "#5B6E3A", "#C98A3E", "#E8B45A", "#3A2E28"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"cca55b7a"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 宗教的人物、整備された公園、鮮やかな高彩度の緑、平面的な図形への単純化、大きく緩い筆遣い。
 
 ## 画像生成プロンプトのテンプレート
-`Danube school landscape of {subject}: dense wild forest of firs hung with trailing moss and lichen, twisting trees, a glowing sunset sky behind dark woods, fine detailed brushwork, old panel-painting tones. No text, no logos, no religious figures, no faces.`
+`{subject}のドナウ派の風景画：苔や地衣類が垂れ下がるモミの密生した野性的な森、ねじれた木々、暗い森の背後に輝く夕焼けの空、細密な筆致、古い板絵の色調。文字、ロゴ、宗教的な人物像、顔は入れない。`

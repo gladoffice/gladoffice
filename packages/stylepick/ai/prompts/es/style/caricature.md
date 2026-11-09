@@ -7,6 +7,7 @@ swatch: ["#FBF6EC", "#1E1B18", "#E8B07A", "#D9534F", "#6FA8DC"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d0871613"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un rasgo desmesuradamente ampliado y dibujado con una línea de tinta 
 Personas reales reconocibles, burlas del cuerpo o del origen étnico, líneas rígidas uniformes y exagerar todo por igual.
 
 ## Plantilla de prompt de imagen
-`Caricature drawing of {subject}: its most distinctive feature wildly enlarged and the rest squashed, rubbery energetic ink lines, loose flat watercolor washes in three or four colors, comic exaggeration on a plain paper ground. No text, no logos, no real or recognisable people.`
+`Dibujo de caricatura de {subject}: su rasgo más distintivo enormemente agrandado y el resto aplastado, líneas de tinta elásticas y enérgicas, aguadas de acuarela planas y sueltas en tres o cuatro colores, exageración cómica sobre un fondo de papel liso. Sin texto, sin logotipos, sin personas reales ni reconocibles.`

@@ -7,6 +7,7 @@ swatch: ["#F7F6F2", "#E4E2DC", "#C9C6BE", "#9A968C", "#5E5B55"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"20f4de3b"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un champ de petits reliefs répétés qui projettent des ombr
 Couleur, dégradés peints au lieu d’ombres portées, fouillis irrégulier, surfaces brillantes, fond sombre.
 
 ## Modèle de prompt d’image
-`ZERO-group artwork of {subject}: monochrome white relief of rows of driven nails, punched holes or raised dots repeated hundreds of times, small shifts in angle forming a slow wave, raking side light casting fine regular shadows, near-white surface with four or five grey shadow steps. No text, no logos, no faces.`
+`Œuvre du groupe ZERO représentant {subject} : relief blanc monochrome de rangées de clous plantés, de trous poinçonnés ou de points en relief répétés des centaines de fois, petits décalages d’angle formant une onde lente, lumière rasante de côté projetant de fines ombres régulières, surface presque blanche avec quatre ou cinq degrés d’ombre grise. Pas de texte, pas de logo, pas de visage.`

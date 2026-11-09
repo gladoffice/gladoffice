@@ -7,6 +7,7 @@ swatch: ["#6F6E6B", "#F2C14E", "#3FA7D6", "#E4572E", "#F5F1E8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1bb326d8"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 매끄러운 종이, 깔끔한 디지털 그라데이션, 바랜 색, 장면 속에서 포즈를 취하는 사람, 노면 숨기기.
 
 ## 이미지 프롬프트 템플릿
-`Pavement chalk art of {subject}: large chalk and soft-pastel drawing on rough grey asphalt, saturated colours blended by hand, stone grain showing through, cracks and kerb visible at the edges, slight anamorphic depth, seen from above at an angle. No text, no logos, no people, no faces.`
+`{subject}의 보도 초크 아트: 거친 회색 아스팔트 위에 그린 커다란 분필과 소프트 파스텔 그림, 손으로 번지게 한 채도 높은 색, 비쳐 보이는 돌결, 가장자리에 보이는 갈라진 틈과 연석, 약한 아나모픽 깊이감, 비스듬한 각도로 위에서 내려다본 시점. 글자, 로고, 사람, 얼굴은 넣지 마세요.`

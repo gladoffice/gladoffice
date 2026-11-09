@@ -7,6 +7,7 @@ swatch: ["#F4F1EC", "#6C8EBF", "#A7C4A0", "#F2B880", "#3B4A63"]
 winsBack: [svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"314d5d8b"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 遠近による歪み、異なる角度の混在、すべての形の輪郭線、面へのグラデーション、小さな部品が詰まった都市。
 
 ## 画像生成プロンプトのテンプレート
-`Isometric vector illustration of {subject}: 30-degree isometric projection, no perspective, each surface in three flat tones from one light, miniature diorama on a floating slab, clean edges without outlines, soft limited palette, plain background. No text, no logos, no faces.`
+`{subject}のアイソメトリックなベクターイラスト：30度のアイソメトリック投影、遠近法なし、1つの光源による3段階の平坦な色調で各面を表現、浮かぶ板の上のミニチュアジオラマ、輪郭線のないすっきりした縁、柔らかく抑えた配色、無地の背景。文字なし、ロゴなし、顔なし。`

@@ -7,6 +7,7 @@ swatch: ["#F2EEE6", "#A7322B", "#2E4A3A", "#3F6E8C", "#8A6B4E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1c4c557d"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo los cuadros rojos y negros sobre blanco de abedul y verde de pícea.
 Banderas de hoja de arce y alces de caricatura, motivos indígenas o tótems, alojamientos lujosos y brillantes y naranja otoñal sobresaturado.
 
 ## Plantilla de prompt de imagen
-`Canadian north style showing {subject}: boreal lake country with white birch trunks, dark spruce treelines and cold blue water, red-and-black plaid wool, oiled log cabin wood, low clear light, warm amber interior glow against cool outdoors, forest green, lake blue and snow white. No text, no logos, no flags, no Indigenous motifs, no faces.`
+`Estilo del norte canadiense que muestra {subject}: región de lagos boreales con troncos blancos de abedul, hileras de abetos oscuros y agua azul fría, lana a cuadros rojos y negros, madera aceitada de cabaña de troncos, luz baja y clara, cálido resplandor ámbar en el interior frente al exterior frío, verde bosque, azul lago y blanco nieve. Sin texto, sin logotipos, sin banderas, sin motivos indígenas, sin rostros.`

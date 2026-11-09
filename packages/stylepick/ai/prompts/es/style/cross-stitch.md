@@ -7,6 +7,7 @@ swatch: ["#F7F4EC", "#B23A48", "#2F6E5B", "#E3A83B", "#2A3550"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6809ef16"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un pequeño borde bordado o un motivo escalonado.
 Curvas suaves, degradados, rellenos de punto de satén, cruces orientadas en distintas direcciones y alfabetos o lemas legibles.
 
 ## Plantilla de prompt de imagen
-`Cross-stitch of {subject} on white Aida cloth: grid of tiny X stitches, stepped edges, six to ten flat cotton thread colours, dark back-stitch outlines, visible open weave, wide unstitched border. No text, no letters, no logos, no faces.`
+`Punto de cruz de {subject} sobre tela Aida blanca: cuadrícula de diminutas puntadas en X, bordes escalonados, de seis a diez colores planos de hilo de algodón, contornos oscuros en punto atrás, tejido abierto visible, amplio borde sin bordar. Sin texto, sin letras, sin logotipos, sin rostros.`

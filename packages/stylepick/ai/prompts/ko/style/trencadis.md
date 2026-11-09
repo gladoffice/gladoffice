@@ -7,6 +7,7 @@ swatch: ["#F4F0E6", "#2E7FC1", "#F2B51D", "#2E9E5B", "#D9472B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ee8a6d7b"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 격자로 놓인 정사각 모자이크 조각, 평평한 표면, 무지개 순서, 사이에 모르타르가 없는 조각.
 
 ## 이미지 프롬프트 템플릿
-`Catalan trencadís mosaic showing {subject}: irregular broken glazed tile and crockery shards set in white mortar over curving organic forms, bright blue, yellow, green and red fragments with a few patterned pieces, Mediterranean sunlight. No text, no logos, no faces.`
+`{subject}의 카탈루냐 트렌카디스 모자이크: 곡선의 유기적 형태 위에 흰 모르타르로 붙인 불규칙하게 깨진 유약 타일과 그릇 조각, 선명한 파랑, 노랑, 초록, 빨강 조각과 무늬 있는 몇몇 조각, 지중해 햇빛. 글자, 로고, 얼굴은 넣지 마세요.`

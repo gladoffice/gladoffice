@@ -7,6 +7,7 @@ swatch: ["#C8202A", "#1F4E9A", "#E8B723", "#14171C", "#F1EEE6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"87ed25d1"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 白っぽいパステル色、持ち上げた黒、粗い粒子、オレンジとティールのグレーディング、カラーネガの暖かい柔らかさ。
 
 ## 画像生成プロンプトのテンプレート
-`Colour slide film photograph of {subject}: saturated reds, blues and yellows, dense near-black shadows, fine grain, clean cool whites, hard sunlight, one or two large fields of colour, clear foreground and open sky. No text, no logos, no faces.`
+`{subject}のカラーリバーサルフィルム写真：彩度の高い赤、青、黄、ほぼ黒の濃い影、細かい粒子、すっきり冷たい白、強い日差し、大きな色の面が1〜2つ、はっきりした手前と開けた空。文字、ロゴ、顔は入れないでください。`

@@ -7,6 +7,7 @@ swatch: ["#C2185B", "#F2A900", "#0F7B5F", "#24306E", "#F4EFE6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"dfee0f1d"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 선명한 윤곽, 작고 복잡한 무늬, 가로 흐림, 탁한 흙빛, 평평한 인쇄 느낌.
 
 ## 이미지 프롬프트 템플릿
-`Central Asian abr ikat showing {subject}: warp-resist-dyed silk with large bold combs, pomegranates and ram's-horn shapes stacked in tall columns, every edge jagged with short vertical streaks along the warp, magenta, saffron, emerald, indigo and white, faint silk sheen. No text, no logos, no people, no faces.`
+`중앙아시아 아브르 이카트에 담은 {subject}: 날실 방염 염색한 비단에 큼직하고 굵은 빗살, 석류, 숫양 뿔 모양을 높은 세로 단으로 쌓고, 날실 방향의 짧은 세로 번짐 때문에 모든 가장자리가 들쭉날쭉하며, 마젠타, 사프란, 에메랄드, 인디고, 흰색, 은은한 비단 광택. 텍스트, 로고, 사람, 얼굴은 넣지 마세요.`

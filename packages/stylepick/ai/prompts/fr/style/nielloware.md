@@ -7,6 +7,7 @@ swatch: ["#141414", "#C9CCD1", "#8E9298", "#D9B45A"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"664139d4"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une frise de volutes argent sur noir comme cadre ou séparate
 Un métal gris et terne, un noir peint au lieu d’incrusté, une patine lourde, les émaux de couleur.
 
 ## Modèle de prompt d’image
-`Niello silverware showing {subject}: engraved silver bowl or box surface, fine floral scrolls left in bright polished silver against a fused glossy black niello background, small gilded accents, crisp studio light. No text, no logos, no faces.`
+`Argenterie niellée montrant {subject} : surface gravée d’un bol ou d’une boîte en argent, fins rinceaux floraux laissés en argent poli brillant sur un fond de niellure noire brillante fondue, petites touches dorées, lumière de studio nette. Pas de texte, pas de logo, pas de visage.`

@@ -7,6 +7,7 @@ swatch: ["#2A2A33", "#C9877F", "#C9A55A", "#5E6A7A", "#EFE4D0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c71acfa4"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 重い油彩の盛り上げ、民芸の鮮やかな色、現代の物、混み合った写実、強烈な色相の対比。
 
 ## 画像生成プロンプトのテンプレート
-`World of Art graphic painting of {subject}: a retrospective stage-like park scene, black silhouette cut-outs against a gouache dusk sky, fine ink ornament, theatrical curtains and clipped trees, muted rose, gold and slate. No text, no logos, no faces.`
+`{subject}を描いた芸術世界の絵画：回顧的な舞台のような公園の情景、グアッシュの夕暮れの空を背景にした黒いシルエットの切り抜き、細かなインクの装飾、劇場の幕と刈り込まれた木、くすんだバラ色、金、スレート色。文字、ロゴ、顔は入れないでください。`

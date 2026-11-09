@@ -7,6 +7,7 @@ swatch: ["#E7D8B8", "#B5562F", "#2F5D4A", "#D9A441", "#2A2420"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"48a122b6"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 노란 나비를 비롯한 마술적 사실주의의 손쉬운 기호, 솜브레로와 민속 의상, 정치 깃발.
 
 ## 이미지 프롬프트 템플릿
-`Latin American Boom mood showing {subject}: a labyrinthine colonial city seen slightly from above like a folded map, arcades, tiled roofs and a river, several eras layered in one street, an empty palace balcony, rain, dense woodcut lines filled with gouache, ochre, terracotta and deep green. No text, no logos, no flags, no faces.`
+`라틴아메리카 붐 문학 분위기로 표현한 {subject}: 접은 지도처럼 약간 위에서 내려다본 미로 같은 식민 도시, 아케이드, 기와지붕, 강, 한 거리에 겹쳐진 여러 시대, 텅 빈 궁전 발코니, 비, 구아슈로 채운 촘촘한 목판 선, 황토색, 테라코타색, 짙은 녹색. 텍스트, 로고, 깃발, 얼굴은 넣지 마세요.`
 
 ## 카피의 어조
 화자와 시대를 오가는 아주 긴 문장, 스스로 접혀 돌아가는 시간, 마을 전체를 휩쓰는 나열을 쓰세요. 가지런한 연대기는 피하세요. 예: 세 세대가 그 광장을 건넜고, 각 세대는 광장 위 시계가 서로 다른 방향으로 간다고 맹세했다.

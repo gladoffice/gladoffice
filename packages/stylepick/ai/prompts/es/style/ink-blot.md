@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#0F0F12", "#3B2F5C", "#9A97A0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"45b35fac"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una pequeña mancha con simetría especular como marca o separador.
 Simetría vectorial perfecta sin difusión de tinta, contornos añadidos, muchos colores, salpicaduras sin pliegue, presentación de lámina de prueba clínica.
 
 ## Plantilla de prompt de imagen
-`Symmetrical ink blot evoking {subject}: wet ink pressed between folded paper, mirror symmetry along a vertical axis, dark pooled centres, feathered capillary edges, a lighter second blot underneath, centred on a large white field. No text, no logos, no faces, no outlines.`
+`Mancha de tinta simétrica que evoca {subject}: tinta húmeda prensada entre papel doblado, simetría especular respecto a un eje vertical, centros oscuros y encharcados, bordes capilares difuminados, una segunda mancha más clara debajo, centrada sobre un gran campo blanco. Sin texto, sin logotipos, sin rostros, sin contornos.`

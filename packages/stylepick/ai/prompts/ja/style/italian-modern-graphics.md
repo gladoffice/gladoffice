@@ -7,6 +7,7 @@ swatch: ["#F2EDE3", "#D9381E", "#141414", "#D99A2B", "#2F5D8A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d7fa2441"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 スイス様式の写真グリッド、グラデーション、密な細部描写、リヴィエラの休暇の定型表現。
 
 ## 画像生成プロンプトのテンプレート
-`Mid-century Italian modernist poster showing {subject}: the subject abstracted into bold flat geometric shapes with a few witty overlaps, vermilion red, black and ochre on off-white paper, generous space, crisp offset printing. No text, no logos, no faces.`
+`{subject}を表した20世紀半ばのイタリアのモダニズム・ポスター：主題を力強く平坦な幾何学的形に抽象化し、機知に富んだ重なりをいくつか加え、オフホワイトの紙に朱赤、黒、黄土色、ゆったりとした余白、くっきりしたオフセット印刷。文字なし、ロゴなし、顔なし。`

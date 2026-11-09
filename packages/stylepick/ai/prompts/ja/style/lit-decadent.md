@@ -7,6 +7,7 @@ swatch: ["#120E10", "#3A1F2E", "#5C6B2E", "#B8963E", "#D9C2B0"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"062d860b"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 健やかな日光、新鮮な花、露骨な流血、安いハロウィーンの小道具。
 
 ## 画像生成プロンプトのテンプレート
-`Decadent movement mood showing {subject}: an airless interior of black velvet and gilt, hothouse orchids, overripe split fruit, a glass of green liqueur and loose gems on a lacquered table, one fringed lamp, heavy shadow, aubergine, absinthe green and old gold. No text, no logos, no faces.`
+`{subject}を題材にしたデカダンスの雰囲気：黒いベルベットと金彩に包まれた息詰まる室内、温室の蘭、熟れすぎて割れた果実、漆塗りのテーブルに置かれた緑のリキュールのグラスと散らばった宝石、房飾りのランプが1つ、濃い影、茄子紺、アブサングリーン、古い金色。テキストなし、ロゴなし、顔なし。`
 
 ## 文章の語り口
 珍しい語や香り立つ形容詞を使い、けだるく過剰な文にしてください。退屈した洗練された一人称で、自然より人工を好んでください。陽気さや平易な語りは避けてください。例：私はバラよりも蘭を好む。蘭は一度たりとも、自然であるふりをしたことがないからだ。

@@ -7,6 +7,7 @@ swatch: ["#FBF7F1", "#1E4A6B", "#E8A87C", "#7FA88E", "#5A5F66"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1a0e7a43"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 家族の上の傘、盾や南京錠、白いソファで笑う家族、貯金箱、密集したグレーの細かい文字。
 
 ## 画像生成プロンプトのテンプレート
-`Insurance visual style showing {subject}: soft morning daylight in a lived-in home, rounded forms, warm cream ground with calm deep blue and peach accents, gentle textures of fabric and wood, generous negative space. No text, no logos, no umbrellas, no shields, no faces.`
+`{subject}を題材にした保険のビジュアルスタイル：生活感のある家に差す柔らかな朝の光、丸みのある形、暖かなクリーム色の地に穏やかな深い青とピーチのアクセント、布と木のやさしい質感、たっぷりの余白。文字なし、ロゴなし、傘なし、盾なし、顔なし。`
 
 ## 定番から一歩進めるには
 家で撮影した実物を使って保障内容を説明し、各物の横に限度額を示してください。保険金請求を短いイラストのタイムラインで描いてください。既製のアイコンの代わりに、柔らかな手描きの線で図解してください。

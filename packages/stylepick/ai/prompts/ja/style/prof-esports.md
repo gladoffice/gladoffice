@@ -7,6 +7,7 @@ swatch: ["#07080C", "#16181F", "#FF2E63", "#F5F5F5", "#FFD23F"]
 winsBack: [glow]
 finish: [matte, fluorescent]
 tier: short
+source: {"prompt":"c931eae4"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 定番として使う黒地のネオンシアン、稲妻、燃えるロゴ、クローム文字、全要素を同時に傾けること。
 
 ## 画像生成プロンプトのテンプレート
-`Esports visual style showing {subject}: dark arena atmosphere with sharp stage lighting, angular cut shapes and diagonal light streaks, black and graphite palette with one hot pink-red and one yellow accent, aggressive diagonal composition. No text, no logos, no real team marks, no faces.`
+`{subject}を題材にしたeスポーツのビジュアルスタイル：鋭いステージ照明が走る暗いアリーナの空気感、角張った切り抜きの形と斜めの光の筋、黒とグラファイトの配色に鮮烈なピンクがかった赤1色と黄色1色のアクセント、攻撃的な斜めの構図。文字なし、ロゴなし、実在のチームのマークなし、顔なし。`
 
 ## 定番から一歩進めるには
 リアルタイムの統計を、大きく変化するメイングラフィックにしてください。チームごとに独自の色とイニシャルから角張ったシステムを設計してください。放送画面の枠、下部テロップ、スコア表示をレイアウトのグリッドにしてください。

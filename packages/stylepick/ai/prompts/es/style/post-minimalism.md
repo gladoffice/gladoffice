@@ -7,6 +7,7 @@ swatch: ["#F2EFEA", "#C8A27A", "#8C6E54", "#6A6A66", "#D9C9A8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f1f530cd"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una hilera de unidades artesanales repetidas y ligeramente irregulares
 Perfección industrial nítida, colores vivos, pedestales y marcos, patrones decorativos, renderizado digital.
 
 ## Plantilla de prompt de imagen
-`Post-minimalist sculpture of {subject}: drooping felt, latex and translucent fibreglass resin, hand-made repeated units that are slightly irregular, ropes hanging under gravity, muted pale latex brown and amber tones in a white room. No text, no logos, no faces.`
+`Escultura posminimalista de {subject}: fieltro caído, látex y resina de fibra de vidrio translúcida, unidades repetidas hechas a mano ligeramente irregulares, cuerdas colgando por la gravedad, tonos apagados de marrón látex pálido y ámbar en una sala blanca. Sin texto, sin logotipos, sin rostros.`

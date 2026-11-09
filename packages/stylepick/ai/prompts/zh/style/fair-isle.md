@@ -7,6 +7,7 @@ swatch: ["#2E3A55", "#B5562E", "#D9C7A1", "#6D7B3E", "#D9A53B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"105fa708"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 一行超过两色、竖条纹、光滑的矢量形、圣诞驯鹿毛衣式俗套。
 
 ## 生图提示词模板
-`Fair Isle knitted colourwork showing {subject}: stranded wool in horizontal bands of small peerie motifs and larger octagon-and-cross motifs, two colours per row, shading through navy, rust, moss green, oatmeal and gold, visible V-shaped stitches, soft wool halo. No text, no logos, no faces.`
+`展示{subject}的费尔岛提花针织配色：横向条带上的渡线羊毛，交替排列小型的皮里图案（peerie）和较大的八角形加十字图案，每行两种颜色，色彩在藏青、铁锈红、苔绿、燕麦色和金色之间渐变，可见的V形针迹，柔软的羊毛绒晕。不要文字、标志、人脸。`

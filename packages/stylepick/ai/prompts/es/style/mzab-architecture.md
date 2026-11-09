@@ -7,6 +7,7 @@ swatch: ["#F2EEE6", "#A9C7DB", "#D7B27A", "#E3C2AE", "#8B7E70"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6ab8e251"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma un grupo de cubos pálidos de aristas suaves, en azul y ocre.
 Aristas afiladas como cortadas a máquina, colores saturados, azulejos decorativos, escenas turísticas.
 
 ## Plantilla de prompt de imagen
-`{subject} in a M'zab valley town: hand-shaped cubic houses in whitewash and pale blue, ochre and pink lime plaster stacked up a hillside, soft rounded edges, small irregular openings, narrow shaded lanes, hard desert light. No text, no logos, no faces, no religious buildings.`
+`{subject} en una ciudad del valle del M'zab: casas cúbicas modeladas a mano en enjalbegado blanco y azul pálido, enlucido de cal ocre y rosa apilado ladera arriba, aristas suavemente redondeadas, pequeñas aberturas irregulares, callejones estrechos en sombra, luz dura del desierto. Sin texto, sin logotipos, sin rostros, sin edificios religiosos.`

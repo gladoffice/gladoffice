@@ -7,6 +7,7 @@ swatch: ["#FFD400", "#FF5A1F", "#2EC4F1", "#7ED957", "#111111"]
 winsBack: [saturation-cap]
 finish: [matte]
 tier: short
+source: {"prompt":"13148130"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 既知のキャラクターの模倣、柔らかなグラデーション、細く均一なベクター線、写実的な人体構造、くすんだ配色。
 
 ## 画像生成プロンプトのテンプレート
-`1990s TV cartoon style showing {subject}: thick wobbly black outlines, flat saturated colours with one hard shadow tone, squash-and-stretch exaggeration, simple tilted flat backgrounds, large close framing. No text, no logos, no copyrighted characters.`
+`{subject}を表した1990年代のテレビカートゥーン様式：太くゆらゆらした黒い輪郭線、濃い影の色が1つだけの平らで彩度の高い色、スクワッシュ・アンド・ストレッチの誇張、単純で傾いた平らな背景、大きく寄ったフレーミング。文字、ロゴ、著作権のあるキャラクターは入れない。`

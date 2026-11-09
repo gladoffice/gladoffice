@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#121212", "#5C5C5C", "#E3E3E3", "#C8102E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9c960751"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 회전하는 지구, 신문 더미, 마이크와 카메라 아이콘, 모든 곳의 빨강, 취재 사진으로 가장한 스톡 사진.
 
 ## 이미지 프롬프트 템플릿
-`News-media visual style showing {subject}: documentary photograph in natural available light, honest unposed framing, dense columns separated by thin black rules on white, one red signal accent. No readable text, no logos, no faces.`
+`뉴스 미디어 비주얼 스타일로 표현한 {subject}: 자연광 그대로 담은 다큐멘터리 사진, 꾸미지 않은 정직한 프레이밍, 흰 바탕에 가는 검은 괘선으로 나눈 촘촘한 단, 빨간 신호 포인트 하나. 읽을 수 있는 텍스트, 로고, 얼굴을 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 그리드 자체를 브랜드로 삼고 단 구분선과 고정된 제목 크기로 로고 역할을 하게 하세요. 수첩, 주석 단 문서, 핀을 꽂은 지도로 취재를 보여 주세요. 매체 팔레트의 차트에 사진만큼 공간을 주세요.

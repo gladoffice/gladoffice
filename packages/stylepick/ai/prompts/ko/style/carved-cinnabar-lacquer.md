@@ -7,6 +7,7 @@ swatch: ["#B23A26", "#8E2A1C", "#D8603E", "#4A1E14", "#C94B32"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4dad0e61"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 평평하게 칠한 빨강, 플라스틱 광택, 비어 있는 배경 영역, 빨강과 그 그림자 이외의 색은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Carved cinnabar lacquer showing {subject}: deep relief carved through many layers of vermilion lacquer, dense peonies, scrolling clouds and fine diaper-pattern ground, crisp undercut edges, warm red with dark shadows in the recesses, soft raking light. No text, no logos, no faces.`
+`{subject}의 모습을 담은 퇴주 칠기: 주홍 옻칠을 여러 겹 쌓아 그 사이를 깊이 깎은 부조, 빽빽한 모란, 소용돌이 구름, 촘촘한 마름모 연속무늬 바탕, 날카롭게 파 들어간 가장자리, 움푹한 곳에 짙은 그림자가 지는 따뜻한 붉은색, 부드러운 사광. 글자, 로고, 얼굴은 넣지 마세요.`

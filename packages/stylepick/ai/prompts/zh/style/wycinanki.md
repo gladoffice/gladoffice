@@ -7,6 +7,7 @@ swatch: ["#D7263D", "#2E9E4E", "#F4C430", "#2A6BB5", "#FAF8F2"]
 winsBack: [asymmetry-first]
 finish: [matte]
 tier: short
+source: {"prompt":"b221d917"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 激光般完美的边、渐变、不对称的版式、只有一层的单色平面。
 
 ## 生图提示词模板
-`Polish wycinanki paper cut with {subject} as the central motif: symmetric layered cut paper in red, green, yellow, blue and black, roosters, flowers and tree-of-life shapes, small layered pieces on a base silhouette, scissor-cut edges, slight paper shadows on a white ground. No text, no logos, no people.`
+`波兰剪纸，以{subject}为中心图案：对称的多层剪纸，用红、绿、黄、蓝、黑色，公鸡、花朵和生命树造型，小块多层纸片叠在底层剪影上，剪刀剪出的边缘，白底上有淡淡的纸影。不要文字、标志和人物。`

@@ -7,6 +7,7 @@ swatch: ["#F7F7F5", "#2D5BFF", "#FFC93C", "#14171F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"42a5b21b"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 握手、空椅子、简历上的放大镜、爬梯子的人、火箭发射。
 
 ## 生图提示词模板
-`Recruiting visual style showing {subject}: bright working scene in a real workplace, strong diagonal light, saturated cobalt and sunflower-yellow colour blocks, dynamic forward-leaning composition. No text, no logos, no handshakes, no suits, no faces.`
+`展现{subject}的招聘视觉风格：真实工作场所里明亮的工作场景，强烈的斜射光，饱和的钴蓝与向日葵黄色块，动感前倾的构图。不要文字，不要标志，不要握手，不要西装，不要人脸。`
 
 ## 不落俗套的做法
 展示具体的工作，比如后厨出餐线或清晨的仓库；把薪资和团队规模排成大字号的事实；给每个岗位画一个它自己工具的小插图。

@@ -7,6 +7,7 @@ swatch: ["#2C3A2A", "#6F7F5C", "#E8F0E0", "#4A3B5A", "#A39A8C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e86cf830"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 現代のスマートフォンの鮮明さ、フィルム粒子やフィルム調の色、VHSのトラッキング線、インターフェースの重ね表示、タイムスタンプ、顔。
 
 ## 画像生成プロンプトのテンプレート
-`Early-2000s 0.3-megapixel webcam capture of {subject}: a 640x480 frame blown up to full size, so every edge is a staircase of visible square pixels and 8x8 JPEG blocks, muddy low contrast, heavy red and green colour noise speckling the shadows, any window or sky burnt out to flat white with bloom, a strong green colour cast from bad white balance, one object doubled by a faint ghost from motion, fixed soft focus, low straight-on viewpoint. The degradation must be obvious even in a small thumbnail. No text, no timestamp, no interface, no logos, no people, no faces.`
+`2000年代初頭の0.3メガピクセルのウェブカメラで撮った{subject}：640x480のフレームを原寸大まで引き伸ばしたため、あらゆる縁が見える四角いピクセルと8x8のJPEGブロックの階段状になり、濁った低コントラスト、影に散る強い赤と緑のカラーノイズ、窓や空はブルーミングを伴って平らな白に飛び、ホワイトバランスの狂いによる強い緑かぶり、動きによるかすかなゴーストで二重になった物が1つ、固定された甘いピント、低い正面の視点。劣化は小さなサムネイルでもはっきりわかるようにしてください。文字、タイムスタンプ、インターフェース、ロゴ、人物、顔は入れないでください。`

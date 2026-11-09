@@ -7,6 +7,7 @@ swatch: ["#F7F5EF", "#D2222D", "#F28E1C", "#2E8B3E", "#2C5AA0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"dee57deb"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 勾线或起稿线、数码般的精确、平面矢量花瓣、混进其他地区的民间风格。
 
 ## 生图提示词模板
-`Petrykivka decorative painting with {subject} as the theme: flowers, leaves, berries and viburnum clusters built only from single brush strokes, seed, comb and teardrop strokes in vivid red, orange, green and blue on white, no outlines, bouquet growing from a central stem. No text, no logos, no people.`
+`彼得里基夫卡彩绘，以{subject}为主题：花朵、叶子、浆果和荚蒾果簇全部只用单笔笔触构成，有籽形、梳形和泪滴形笔触，白底上鲜红、橙、绿和蓝，无轮廓线，花束从中央一根茎上生长出来。不要文字、标志和人物。`

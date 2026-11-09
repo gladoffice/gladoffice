@@ -7,6 +7,7 @@ swatch: ["#1D4FA3", "#2FA3B5", "#3E8E4B", "#D58A2E", "#F2EFE8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0354dda1"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 완벽한 공장제 유리, 서리 낀 듯한 반투명 마감이나 불투명 마감, 한 작품 안의 무지개색, 깃발이나 구호.
 
 ## 이미지 프롬프트 템플릿
-`{subject} as hand-blown glass in the Hebron tradition: cobalt blue, turquoise, green and amber glass with trapped air bubbles, slightly uneven walls, thin hand-painted white or gold bands, backlit so the colour glows. No text, no logos, no faces.`
+`{subject} 모양으로 빚은 헤브론 전통 방식의 수공 취입 유리: 기포가 갇힌 코발트 블루, 터키석색, 초록, 호박색 유리, 약간 고르지 않은 벽면, 손으로 그린 가는 흰색 또는 금색 띠, 색이 환하게 빛나도록 뒤에서 비춘 역광. 글자, 로고, 얼굴은 넣지 마세요.`

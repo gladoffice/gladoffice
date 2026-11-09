@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#111111", "#BDBDBD", "#E53935", "#F5F5F5"]
 winsBack: [basic-shape-clipart]
 finish: [matte]
 tier: short
+source: {"prompt":"febc15de"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un seul visage de réaction grossier et surdimensionné, en t
 Les visages ou personnages de mèmes connus, les gestes grossiers ou offensants, les traits vectoriels léchés, les aplats de couleur partout, les fonds détaillés.
 
 ## Modèle de prompt d’image
-`Rage comic style of {subject}: drawn crudely with a computer mouse in thick shaky black outlines on white, flat grey shading patches, three or four crooked hand-drawn panels, the objects given crude exaggerated reaction faces with wild eyes and big teeth, one oversized reaction face in the last panel, deliberately ugly and funny. Newly invented faces only, not any known meme character. No logos, no people.`
+`Style rage comic de {subject} : dessiné grossièrement à la souris d’ordinateur en épais contours noirs tremblants sur fond blanc, plages d’ombrage gris uni, trois ou quatre cases de travers dessinées à la main, les objets dotés de visages de réaction grossiers et exagérés aux yeux fous et aux grandes dents, un visage de réaction surdimensionné dans la dernière case, volontairement moche et drôle. Uniquement des visages nouvellement inventés, aucun personnage de mème connu. Pas de logo, pas de personne.`

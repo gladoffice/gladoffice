@@ -7,6 +7,7 @@ swatch: ["#F6F2EA", "#1C1A18", "#8A5A3A", "#C9A27A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d8301ca9"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 보디 페인팅, 전체를 덮는 빽빽한 무늬, 색으로 채운 형태, 기계적으로 고른 선, 부족 복장 이미지, 의례용 디자인이나 사용이 제한된 상징.
 
 ## 이미지 프롬프트 템플릿
-`Nsukka school drawing of {subject}: spare lines and spirals using original non-symbolic curvilinear marks, swelling and tapering strokes, black ink or earth pigment on white, motifs floating in generous empty ground. No text, no logos, no body painting, no ritual designs, no restricted symbols, no faces.`
+`{subject}의 은수카 화파 드로잉: 상징을 담지 않은 독자적인 곡선 표식으로 그린 절제된 선과 나선, 굵어졌다 가늘어지는 획, 흰 바탕 위의 검은 잉크 또는 흙 안료, 넉넉한 빈 바탕에 떠 있는 문양. 텍스트, 로고, 보디 페인팅, 의례용 도안, 사용이 제한된 상징, 얼굴을 넣지 마세요.`

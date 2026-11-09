@@ -7,6 +7,7 @@ swatch: ["#F4F1EA", "#E0412B", "#1E4E9C", "#F2B41F", "#1A1A1A"]
 winsBack: [basic-shape-clipart, svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"87748b31"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une limite tranchante entre deux aplats saturés.
 Contours, textures, dégradés, multitude de petites formes, couleurs pastel ou boueuses.
 
 ## Modèle de prompt d’image
-`Hard-edge painting of {subject}: two to four large flat shapes of saturated colour meeting at razor-sharp edges, straight or single smooth curved boundaries, no outlines, no brush marks, no gradients, masked acrylic on canvas, calm bold simplicity. No text, no logos, no faces.`
+`Peinture hard-edge représentant {subject} : deux à quatre grandes formes plates de couleur saturée qui se rejoignent par des bords tranchants comme un rasoir, limites droites ou à une seule courbe lisse, sans contours, sans traces de pinceau, sans dégradés, acrylique masquée sur toile, simplicité audacieuse et calme. Aucun texte, aucun logo, aucun visage.`

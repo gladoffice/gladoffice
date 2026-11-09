@@ -7,6 +7,7 @@ swatch: ["#1A1A1A", "#8C8C88", "#BDBAB3", "#4A4A48", "#D8D4CC"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ebc42a1c"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une rangée de hauts tracés noirs inventés, sans lettres, s
 Graffiti en lettres bulles colorées, lettres ou mots, vraies signatures ou marques de groupes, runes, effets 3D, murs blancs propres, personnages de dessin animé.
 
 ## Modèle de prompt d’image
-`São Paulo pixação showing {subject}: invented nonletter strokes, long verticals, angular hooks and short crossbars, as tall narrow black spray-paint and roller marks stacked in long rows up the full height of a grey concrete tower facade, drips, weathered walls and city haze, seen from street level. No text, no real tags, no crew names, no copied signatures, no runes, no political or hate symbols, no logos, no people, no faces.`
+`Pixação de São Paulo montrant {subject} : traits inventés qui ne sont pas des lettres, longues verticales, crochets anguleux et courtes barres transversales, comme de hautes et étroites marques noires à la bombe et au rouleau empilées en longues rangées sur toute la hauteur de la façade d’une tour en béton gris, coulures, murs patinés et brume urbaine, vu depuis la rue. Pas de texte, pas de vrais tags, pas de nom de crew, pas de signature copiée, pas de runes, pas de symbole politique ou haineux, pas de logo, pas de personne, pas de visage.`

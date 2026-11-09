@@ -7,6 +7,7 @@ swatch: ["#FBF8F2", "#E7A3B4", "#A9C9A0", "#F0D27A", "#B9A3CF"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c4ae1025"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 重いコバルトブルー、暗い地、濃淡のない平塗り、年款や銘文、全面を埋める込み入った模様は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Famille rose porcelain painting showing {subject}: soft opaque overglaze enamels on glossy white porcelain, pink, pale green, yellow and lilac, peonies, butterflies and peaches with delicately shaded petals, fine black outlines, thin gold rim. No text, no logos, no faces, no reign marks.`
+`{subject}を表した粉彩（ファミーユ・ローズ）の磁器絵付け：光沢のある白磁の上に、柔らかく不透明な上絵付けのエナメル彩、ピンク、淡い緑、黄、ライラック、繊細に陰影を付けた花びらの牡丹、蝶、桃、細い黒の輪郭線、細い金縁。文字なし、ロゴなし、顔なし、年款なし。`

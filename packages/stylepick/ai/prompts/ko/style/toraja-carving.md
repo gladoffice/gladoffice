@@ -7,6 +7,7 @@ swatch: ["#8E2B1E", "#151413", "#F0EBDD", "#D6A53A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f53b9f9e"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 선명한 합성 페인트, 새김 없는 매끈한 곡선, 꾸며 낸 부족 문양, 물소 뿔과 태양 원반 무늬, 인물상이나 묘지 조각상.
 
 ## 이미지 프롬프트 템플릿
-`Toraja-style carved wooden panel showing {subject}: flat boards with shallow incised interlocking spirals and plain geometric bands, painted in red ochre, black, white and yellow earth pigments, square repeating units, slightly weathered surface. No text, no logos, no buffalo-horn or sun-disc motifs, no effigies, no human figures, no faces.`
+`{subject}의 토라자풍 목각 패널: 얕게 새긴 맞물린 소용돌이와 단순한 기하학 띠가 있는 평평한 판, 붉은 황토, 검정, 흰색, 노란 흙 안료로 채색, 정사각형 반복 단위, 약간 풍화된 표면. 글자, 로고, 물소 뿔이나 태양 원반 모티프, 형상, 인물, 얼굴은 넣지 마세요.`

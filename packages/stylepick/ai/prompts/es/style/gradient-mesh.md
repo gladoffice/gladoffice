@@ -7,6 +7,7 @@ swatch: ["#FBE3D2", "#F59E85", "#C9B3E6", "#A8CBEF", "#FFF4E8"]
 winsBack: [gradient-as-image]
 finish: [gradient]
 tier: short
+source: {"prompt":"8dcd4af7"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un campo suave de degradado multicolor detrás de una sección.
 Bordes duros, el degradado predeterminado de morado a azul, bandas de color, más de cinco tonos, formas o iconos recargados insertados en el campo.
 
 ## Plantilla de prompt de imagen
-`Soft gradient-mesh illustration of {subject}: large blurred colour fields in apricot, coral, lilac and pale blue melting into each other, one to three simple rounded glowing forms dissolving at the edges, faint film grain, a calm nearly flat area. No text, no logos, no faces.`
+`Ilustración suave de malla de degradado de {subject}: grandes campos de color desenfocados en albaricoque, coral, lila y azul pálido que se funden entre sí, de una a tres formas redondeadas y luminosas sencillas que se disuelven en los bordes, tenue grano de película, una zona tranquila casi plana. Sin texto, sin logotipos, sin rostros.`

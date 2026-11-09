@@ -7,6 +7,7 @@ swatch: ["#0F2A3D", "#C9A24A", "#1A1A1A", "#E8DCC2", "#2F5E4E"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"2a971db0"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 画像内の文字や字形、植物のような鞭状曲線、粗い質感、虹色、金の代わりの平坦な黄色は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Art Deco illustration of {subject}: strict geometric symmetry, sunburst rays, fans and stepped ziggurat forms, thin metallic gold lines on deep navy, black and jade fields, ivory accents, streamlined shapes. No text, no letters, no logos, no faces.`
+`{subject}を描いたアール・デコのイラスト：厳格な幾何学的左右対称、サンバースト状の光線、扇、階段状のジッグラトの形、深い紺、黒、翡翠色の面に引いた細い金属的な金の線、アイボリーのアクセント、流線形。テキスト、文字、ロゴ、顔は入れない。`

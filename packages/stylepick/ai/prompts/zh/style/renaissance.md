@@ -7,6 +7,7 @@ swatch: ["#8A6A44", "#C9A878", "#3E5A7A", "#6F7A4E", "#E6D7B8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"598452f9"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 宗教人物和光环、强硬聚光、高饱和色、扁平卡通形、拥挤或倾斜的构图、明显笔触。
 
 ## 生图提示词模板
-`High Renaissance oil painting of {subject}: balanced pyramidal composition, linear perspective to one vanishing point, soft sfumato modelling, earthy ochres and muted blue, hazy blue-grey landscape in the distance. No text, no logos, no religious figures, no halos, no faces.`
+`盛期文艺复兴油画，画的是{subject}：均衡的金字塔形构图，汇聚于同一个消失点的线性透视，柔和的晕涂法塑形，土赭色与柔和的蓝，远处是朦胧的蓝灰色风景。不要文字，不要标志，不要宗教人物，不要光环，不要人脸。`

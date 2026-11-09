@@ -7,6 +7,7 @@ swatch: ["#0B1026", "#E8ECF8", "#6C5CE7", "#2EC5CE", "#FFB86B"]
 winsBack: [glow]
 finish: [gradient]
 tier: full
+source: {"prompt":"44c227ec"}
 ---
 
 ## 做法
@@ -22,7 +23,7 @@ tier: full
 可爱圆润的黏土玩具和粉彩充气形体（那是软萌3D）、赛璐璐描边、CAD边线和灰色视口、扁平矢量式纵深、杂乱的镜头光晕、界面面板。
 
 ## 生图提示词模板
-`Immersive 3D render of {subject}: realistic rendered scene with real depth, floating island or platform suspended in vast atmospheric space, volumetric light and haze, soft glow from luminous accents, cinematic rim light, physically based materials, deep blue-violet and teal surroundings with warm highlights. No text, no logos, no faces.`
+`{subject}的3D沉浸式渲染：有真实纵深的写实渲染场景，浮岛或平台悬浮在浩瀚的大气空间中，体积光与雾霾，发光点缀处的柔和辉光，电影感轮廓光，基于物理的材质，深蓝紫和青色的环境配暖色高光。不要文字、标志、人脸。`
 
 ## 代码实现提示
 图像必须是生成的位图或真实的3D渲染；不要叠加CSS阴影来假装纵深。配深蓝紫底色、浅色文字、一个发光的强调色、宽裕留白，以及缓慢流畅的渐入效果。

@@ -7,6 +7,7 @@ swatch: ["#EFEAE0", "#7C8B5B", "#5B4636", "#A9C1B4", "#2E2A26"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"89217bb7"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez que le céladon avec une nature morte de tasse fumante.
 Accumulation de claustras et de lanternes rouges pour créer un décor stéréotypé, motifs de dragon, théières en dessin animé, vapeur en volutes parfaites, bordures de bambou.
 
 ## Modèle de prompt d’image
-`Tea-house visual style showing {subject}: still life of a clay teapot, small cups, loose dried leaves and rising steam on a dark wooden table, soft side light from a paper window, muted green, celadon and brown palette, quiet spacious composition. No text, no logos, no faces.`
+`Style visuel salon de thé montrant {subject} : nature morte d’une théière en terre cuite, de petites tasses, de feuilles séchées en vrac et de vapeur qui monte sur une table en bois sombre, douce lumière latérale d’une fenêtre en papier, palette vert sourd, céladon et brun, composition calme et spacieuse. Pas de texte, pas de logo, pas de visage.`
 
 ## Au-delà des codes
 Rangez les thés sur une échelle d’oxydation, du vert au sombre ; photographiez côte à côte feuilles sèches, infusées et épuisées ; tirez toute la palette des émaux des pièces.

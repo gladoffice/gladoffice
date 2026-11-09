@@ -7,6 +7,7 @@ swatch: ["#EFEAE3", "#B9A48C", "#4A4038", "#6F7F6A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9a48fbd1"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo un detalle de material junto a una fotografía de la habitación compl
 El mismo sofá gris y la misma higuera en maceta en cada foto, paneles de inspiración con habitaciones ajenas, renders presentados como fotos, oro y mármol por todas partes.
 
 ## Plantilla de prompt de imagen
-`Interior-design visual style showing {subject}: calm furnished room in soft side daylight, oak, linen, plaster and stone textures, warm neutral palette with one deep olive accent, straight verticals, editorial composition. No text, no logos, no clutter, no faces.`
+`Estilo visual de diseño de interiores que muestra {subject}: sala amueblada y serena con suave luz diurna lateral, texturas de roble, lino, yeso y piedra, paleta cálida y neutra con un acento verde oliva intenso, verticales rectas, composición editorial. Sin texto, sin logotipos, sin desorden, sin rostros.`
 
 ## Más allá de lo convencional
 Muestra la planta y la sección junto a la fotografía; construye una página con un tablero real de muestras fotografiado desde arriba; fotografía habitaciones habitadas, con un abrigo sobre una silla.

@@ -7,6 +7,7 @@ swatch: ["#1F3A5F", "#EDE6D6", "#8FA9C4", "#A2512E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b2075a39"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un motivo recortado con plantilla en crema sobre un campo índigo.
 Formas flotantes sin puentes de plantilla, degradados, más de tres colores, bordes vectoriales perfectamente limpios.
 
 ## Plantilla de prompt de imagen
-`Japanese katazome stencil-dyed cotton showing {subject} as a repeating motif: indigo ground with undyed cream shapes, crisp cut-paper edges with small stencil bridges, slight dye bleed, visible cotton weave, staggered repeat. No text, no logos, no faces.`
+`Algodón teñido con plantilla katazome japonés que muestra {subject} como motivo repetido: fondo índigo con formas crema sin teñir, bordes nítidos de papel recortado con pequeños puentes de plantilla, ligero sangrado del tinte, trama de algodón visible, repetición alternada. Sin texto, sin logotipos, sin rostros.`

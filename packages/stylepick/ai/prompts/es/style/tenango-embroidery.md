@@ -7,6 +7,7 @@ swatch: ["#FAF8F3", "#D2246B", "#1F8A70", "#F2A93B", "#3B4BA8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a275a77a"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una fila de siluetas de animales rellenas con puntadas cruzadas de Ten
 Animales de dibujos animados con contorno, sombreado, rellenos lisos de punto satén, cuadrículas de punto de cruz contado, copiar el dibujo de un taller concreto, personas con ropa bordada.
 
 ## Plantilla de prompt de imagen
-`Tenango embroidery showing {subject}: animals, birds and flowering plants on white cotton cloth, each motif filled with dense crossed Tenango filling stitches (pata de gallo) in one flat thread colour, shapes crowded edge to edge, single-colour or rainbow palette, no outlines. No text, no logos, no people, no faces.`
+`Bordado de Tenango que muestra {subject}: animales, pájaros y plantas en flor sobre tela de algodón blanca, cada motivo relleno de densas puntadas cruzadas de relleno de Tenango (pata de gallo) de un solo color de hilo plano, formas apretadas de borde a borde, paleta de un solo color o arcoíris, sin contornos. Sin texto, sin logotipos, sin personas, sin rostros.`

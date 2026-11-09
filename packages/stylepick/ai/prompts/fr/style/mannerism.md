@@ -7,6 +7,7 @@ swatch: ["#D86F8C", "#7FB3A3", "#E3C35A", "#4C5FA8", "#2A2630"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d66b0258"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une forme étirée et tordue dont la couleur vire d’un pli 
 Les corps et visages étirés, la composition calme et équilibrée, les palettes terreuses, le sfumato doux, les scènes religieuses.
 
 ## Modèle de prompt d’image
-`Mannerist painting of {subject}: elongated twisting forms in a serpentine curve, crowded shallow artificial space, tilted floor, acidic shot colours shifting from pink to sea green, smooth enamel-like finish, cool hard light. No text, no logos, no human figures, no faces, no religious figures.`
+`Peinture maniériste représentant {subject} : formes allongées et tordues en courbe serpentine, espace artificiel peu profond et encombré, sol incliné, couleurs acides changeantes passant du rose au vert d’eau, finition lisse comme un émail, lumière froide et dure. Pas de texte, pas de logo, pas de figure humaine, pas de visage, pas de figure religieuse.`

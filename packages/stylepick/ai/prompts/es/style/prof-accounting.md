@@ -7,6 +7,7 @@ swatch: ["#F7F7F5", "#2E3A46", "#8A939B", "#1F6E5A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7771fcf8"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo las líneas finas de libro mayor con cifras tabulares.
 Calculadoras y monedas, gráficos con flechas ascendentes, lupas sobre gráficos, fotos de apretones de manos, pilas de papel bajo luz azul.
 
 ## Plantilla de prompt de imagen
-`Accounting-firm visual style showing {subject}: orderly desk in even daylight, ruled ledger paper, ring binders and a calculator tape, neutral greys with one steady green, strict grid, generous negative space. No text, no logos, no coins, no dollar signs, no faces.`
+`Estilo visual de despacho de contabilidad que muestra {subject}: escritorio ordenado con luz de día uniforme, papel de libro mayor pautado, carpetas de anillas y una cinta de calculadora, grises neutros con un único verde constante, retícula estricta, abundante espacio negativo. Sin texto, sin logotipos, sin monedas, sin signos de dólar, sin rostros.`
 
 ## Más allá de lo convencional
 Haz de una tabla bien compuesta la protagonista de la página; coloca una cuadrícula de líneas finas detrás de los títulos, como papel de contabilidad; muestra los pasos de una auditoría en una cronología numerada.

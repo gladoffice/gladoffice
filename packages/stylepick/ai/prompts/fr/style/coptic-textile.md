@@ -7,6 +7,7 @@ swatch: ["#E6DCC8", "#4A2C4E", "#A44A3A", "#C79A4A", "#2B2522"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"abe13980"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un médaillon d’entrelacs pourpre sur lin écru.
 Couleurs vives et neuves, croix ou saints, modelé et perspective, tissu intact.
 
 ## Modèle de prompt d’image
-`{subject} woven as a late-antique Egyptian tapestry fragment: undyed linen ground with wool tapestry roundels and bands, purple, madder red and ochre, interlace knots, vine scrolls, small birds and hares, faded colours, frayed edges. No text, no logos, no faces, no crosses, no religious figures or sacred symbols.`
+`{subject} tissé comme un fragment de tapisserie égyptienne de l’Antiquité tardive : fond de lin écru avec des médaillons et des bandes de tapisserie de laine, pourpre, rouge garance et ocre, nœuds d’entrelacs, rinceaux de vigne, petits oiseaux et lièvres, couleurs passées, bords effilochés. Aucun texte, aucun logo, aucun visage, aucune croix, aucune figure religieuse ni symbole sacré.`

@@ -72,16 +72,17 @@ describe('style data translations', () => {
     expect(pendingUnits(map, 'zh').map((u) => Object.keys(u.en))).toEqual([['prompt']])
   })
 
-  it('jobs cover every style: the prose fields in a data-only language, the pattern elsewhere', () => {
+  it('jobs cover what is left: the prose fields in a data-only language, the pattern elsewhere', () => {
     const map = loadFragments(ROOT, DATA_LANGS)
     const styles = [...map.keys()].filter((k) => k.startsWith('en/style/')).length
     expect(styles).toBe(1106)
     for (const unit of pendingUnits(map, 'fr'))
       expect(Object.keys(unit.en), unit.id).toEqual(['prompt'])
+    // whatever is still untranslated (none, or fields a merge rejected) is a style's prose
+    // field or a layout, density or temperament text
     const de = pendingUnits(map, 'de')
-    expect(new Set(de.map((u) => u.id.split('/')[0]))).toEqual(
-      new Set(['density', 'layout', 'temperament', 'style']),
-    )
+    for (const unit of de)
+      expect(['density', 'layout', 'temperament', 'style']).toContain(unit.id.split('/')[0])
     for (const unit of de.filter((u) => u.id.startsWith('style/')))
       for (const field of Object.keys(unit.en))
         expect(['summary', 'how', 'accent', 'avoid', 'prompt']).toContain(field)

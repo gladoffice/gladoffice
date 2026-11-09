@@ -7,6 +7,7 @@ swatch: ["#070B14", "#0E1A2B", "#5CE1E6", "#E8F1F2", "#FF8A3D"]
 winsBack: [decorative-dots, glow, cyan-neon-on-black]
 finish: [matte]
 tier: short
+source: {"prompt":"328a8c10"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 能读出的假数据和文字、厚重拟物按钮、处处发光、超过三种颜色。
 
 ## 生图提示词模板
-`Sci-fi interface display analysing {subject}: thin line schematic of the subject on a dark navy screen, circular gauges, targeting brackets, tick-marked rulers and concentric data rings, one cool accent colour and one warm alert colour, tiny glyphs as texture only, flat screen graphic. No readable text, no logos, no faces.`
+`分析{subject}的科幻界面显示屏：深海军蓝屏幕上主体的细线示意图，圆形仪表，瞄准框，带刻度的标尺和同心数据环，一种冷色强调色和一种暖色警示色，细小的字形仅作肌理，平面的屏幕图形。不要可辨认的文字、标志、人脸。`

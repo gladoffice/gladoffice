@@ -7,6 +7,7 @@ swatch: ["#F1EFE9", "#4A4E52", "#7E8C7A", "#A9B8A3", "#8A5E3B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"540c7f91"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 文字を記した扁額や対聯、至るところにある赤い提灯、観光客の群れ、彩度の高い色。
 
 ## 画像生成プロンプトのテンプレート
-`Jiangnan classical garden showing {subject}: white plaster walls and grey tiled roofs, a moon gate or patterned lattice window framing the view, eroded limestone rockery, still pond with lotus leaves, covered walkway, misty soft grey-green light. No text, no logos, no faces, no inscribed plaques.`
+`{subject}を表した江南の古典庭園：白い漆喰の壁と灰色の瓦屋根、景色を切り取る月洞門か模様入りの格子窓、侵食された石灰岩の築山、蓮の葉の浮かぶ静かな池、屋根付きの回廊、靄がかかった柔らかな灰緑色の光。文字なし、ロゴなし、顔なし、銘のある扁額なし。`

@@ -7,6 +7,7 @@ swatch: ["#2B2F36", "#6C7A89", "#C98B4F", "#E8D8B8", "#3E5C4A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"3fdf12e4"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 곳곳의 균일한 디테일, 매끈한 실사 렌더링, 알려진 게임 세계나 캐릭터의 복제, 과도한 고채도, 복잡한 실루엣은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Painterly game concept art showing {subject}: loose confident digital brushwork, three clear depth planes with atmospheric haze, dramatic directional light, muted palette with one accent, detail only at the focal point. No text, no logos, no copyrighted characters.`
+`{subject}의 모습을 담은 회화적인 게임 콘셉트 아트: 자유롭고 자신감 있는 디지털 붓질, 대기 안개가 낀 뚜렷한 세 겹의 깊이 평면, 극적인 방향성 조명, 강조색 하나가 있는 톤다운 팔레트, 초점에만 디테일. 텍스트 없음, 로고 없음, 저작권이 있는 캐릭터 없음.`

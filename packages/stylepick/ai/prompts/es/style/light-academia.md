@@ -7,6 +7,7 @@ swatch: ["#F4EEE2", "#E2D3B8", "#B9B79A", "#8A7A62", "#5E5446"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6138dea6"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo el tono cálido de papel marfil con una flor prensada.
 Revestimientos de madera sombríos, luz de velas, acumulaciones de calaveras o relojes, colores saturados, muebles modernos brillantes.
 
 ## Plantilla de prompt de imagen
-`Light academia scene showing {subject}: sunlit study, cream linen, pale oak, open books and pressed flowers, plaster mouldings, warm ivory, beige and soft sage, soft morning window light. No text, no logos, no faces, no statues of people.`
+`Escena light academia que muestra {subject}: un estudio soleado, lino crema, roble claro, libros abiertos y flores prensadas, molduras de yeso, marfil cálido, beige y salvia suave, suave luz matinal de ventana. Sin texto, sin logotipos, sin rostros, sin estatuas de personas.`

@@ -7,6 +7,7 @@ swatch: ["#E8E6E1", "#2F4B8C", "#C8362B", "#F2C230", "#3A3D42"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7e9cea05"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 现成机甲造型、融化般的有机形体、镜面镀铬、杂乱电缆、缺少尺度参照。
 
 ## 生图提示词模板
-`Mecha illustration showing {subject}: giant piloted robot of hard-surface armour plates, crisp panel lines, hydraulic joints, thrusters, worn paint with hazard stripes and small stencil-painted triangles and bars, low heroic angle, wide sky, scale cues like tiny vehicles below. No text, no logos, no faces, no existing robot designs.`
+`机甲插画，展现{subject}：由硬表面装甲板构成的巨型驾驶机器人，利落的面板分割线，液压关节，推进器，磨损的涂装带有危险警示条纹和小块模板喷涂的三角形与横条，低角度英雄视角，开阔的天空，用下方的小型车辆等比例参照物衬托尺度。不要文字、标志、人脸和现有的机器人设计。`

@@ -7,6 +7,7 @@ swatch: ["#F1E9D8", "#C9A46A", "#6B7F4E", "#4A4038", "#9EB4C8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"89dabcc0"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 柔和过渡的塑形、印象派碎点、高饱和色、高窄竖幅、精细刻画。
 
 ## 生图提示词模板
-`Macchiaioli painting of {subject}: a small horizontal panel built from flat patches of sunlight and shadow, white walls, dusty roads and Tuscan fields, strong value contrast, no blended edges. No text, no logos, no human faces.`
+`斑痕画派画作，描绘{subject}：一幅横向小画板，由平涂的日照与阴影色块构成，白墙、尘土飞扬的道路和托斯卡纳田野，明暗对比强烈，边缘不做渐变融合。不要文字、标志和人脸。`

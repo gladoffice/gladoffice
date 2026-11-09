@@ -7,6 +7,7 @@ swatch: ["#2BB3B1", "#F2C230", "#E5674D", "#3C8D40", "#2A2A3A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"3e257d07"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un grupo de planos cubistas en turquesa, amarillo y coral con contorno
 Clichés de autos antiguos y puros, imágenes políticas, cubismo gris apagado, realismo fotográfico y espacio vacío.
 
 ## Plantilla de prompt de imagen
-`Cuban vanguardia painting of {subject}: tropical cubism with fragmented planes, half-moon stained-glass fanlights and curling wrought-iron grilles, palm fronds and fruit, saturated turquoise, yellow, coral and green, dark outlines. No text, no logos, no human faces.`
+`Pintura de la vanguardia cubana de {subject}: cubismo tropical con planos fragmentados, montantes de vitral en medio punto y rejas de hierro forjado rizadas, hojas de palma y fruta, turquesa, amarillo, coral y verde saturados, contornos oscuros. Sin texto, sin logotipos, sin rostros humanos.`

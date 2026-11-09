@@ -7,6 +7,7 @@ swatch: ["#3E9C9A", "#F08A6B", "#E9D8B4", "#F6F1E4", "#1F4E6B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"151e1b41"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una ola curva estilizada en verde azulado desvaído y blanco.
 Logotipos de marcas, fotografía brillante de deportes de acción, neón, clichés tropicales como ídolos tiki.
 
 ## Plantilla de prompt de imagen
-`Retro surf illustration showing {subject}: 1960s longboards with racing stripes and tinted resin, hand-painted curling wave, sun-faded teal, coral and sand palette, wax and salt-bleached wood textures, wide flat horizon, screen-print grain. No text, no logos, no faces, no tiki figures, no sacred or ritual objects.`
+`Ilustración de surf retro que muestra {subject}: tablas largas de los años 60 con franjas de competición y resina teñida, ola rizada pintada a mano, paleta de verde azulado, coral y arena desteñida por el sol, texturas de cera y de madera blanqueada por la sal, horizonte ancho y plano, grano de serigrafía. Sin texto, sin logotipos, sin rostros, sin figuras tiki, sin objetos sagrados ni rituales.`

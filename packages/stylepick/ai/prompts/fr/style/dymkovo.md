@@ -7,6 +7,7 @@ swatch: ["#FAF8F2", "#E23B2E", "#F2A428", "#2E63C4", "#3EA05A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c1865a8d"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que les cercles pointés et les ondulations vives sur blanc.
 L’anatomie réaliste, l’émail brillant, les pastels, les personnages habillés, les fonds encombrés.
 
 ## Modèle de prompt d’image
-`Dymkovo painted clay toy showing {subject}: a hand-moulded chunky clay animal figure, whitewashed in chalk, painted with bright circles, dots, rings, wavy lines and checks in red, orange, yellow, blue and green, small gold-leaf squares, plain light background. No text, no logos, no people, no faces.`
+`Jouet en argile peint de Dymkovo représentant {subject} : une figurine d’animal en argile massive modelée à la main, blanchie à la craie, peinte de cercles vifs, de points, d’anneaux, de lignes ondulées et de damiers rouges, orange, jaunes, bleus et verts, petits carrés de feuille d’or, fond clair uni. Sans texte, sans logo, sans personne, sans visage.`

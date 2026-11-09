@@ -7,6 +7,7 @@ swatch: ["#1E1E24", "#E2483D", "#F2C230", "#2F9C8F", "#F5F2EA"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"06abe1a2"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una rueda de encaje radial con anillos vivos sobre fondo oscuro.
 Tejido denso y opaco, clichés de tapetes de ganchillo, encaje nupcial pastel, hilo desenfocado, telarañas de terror.
 
 ## Plantilla de prompt de imagen
-`Paraguayan ñandutí lace showing {subject}: circular spiderweb needle-lace wheels worked on radiating threads, tiny geometric petals, knots and zigzags in concentric rings, joined into rosettes, bright multicolour or white cotton thread against a dark ground, macro detail. No text, no logos, no people, no faces.`
+`Encaje ñandutí paraguayo que muestra {subject}: ruedas circulares de encaje de aguja en forma de telaraña trabajadas sobre hilos radiales, diminutos pétalos geométricos, nudos y zigzags en anillos concéntricos, unidas en rosetas, hilo de algodón brillante multicolor o blanco sobre fondo oscuro, detalle macro. Sin texto, sin logotipos, sin personas, sin rostros.`

@@ -7,6 +7,7 @@ swatch: ["#9A9890", "#D8D4CA", "#5A5F63", "#C4482F", "#2E3236"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d88130f7"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 亮面科幻飞船、有机曲面、满眼彩色、温馨木作、废墟颓败。
 
 ## 生图提示词模板
-`Metabolist architecture showing {subject}: concrete megastructure core with prefabricated capsule units plugged onto it, round porthole windows, stacked modular cells, raw concrete and off-white steel panels, grey sky, 1960s utopian scale, architectural photograph. No text, no logos, no people, no faces.`
+`新陈代谢派建筑，呈现{subject}：混凝土巨构核心上插接着预制胶囊单元，圆形舷窗，层层叠放的模块化舱体，清水混凝土与米白色钢板，灰色天空，1960年代乌托邦式的尺度，建筑摄影。不要文字、标志、人物和人脸。`

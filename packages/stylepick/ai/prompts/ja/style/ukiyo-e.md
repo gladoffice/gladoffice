@@ -7,6 +7,7 @@ swatch: ["#F1E7D0", "#1F3A5F", "#C5562E", "#6B8F71", "#2B2622"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"9d52980d"}
 ---
 
 ## 表現方法
@@ -22,7 +23,7 @@ tier: full
 題箋や文字枠、印章、署名、有名な版画の模倣、写真のような陰影、ネオンカラー。
 
 ## 画像生成プロンプトのテンプレート
-`Japanese ukiyo-e woodblock print of {subject}: flat colour areas, bold contour lines, bokashi gradient in the sky, Prussian blue with muted earth tones, stylised clouds and water, washi paper texture. No text, no seals, no signatures, no logos, no people, no faces.`
+`{subject}を描いた日本の浮世絵木版画：平坦な色面、力強い輪郭線、空のぼかしのグラデーション、プルシアンブルーとくすんだ土色、様式化した雲と水、和紙の質感。文字、印、署名、ロゴ、人物、顔は入れない。`
 
 ## コードに関する注意
 画像は必ず生成したラスター画像にしてください。ぼかしの帯は、プルシアンブルーから紙の色へのCSSグラデーションで作れます。温かい紙色の背景、深い青の文字、一色の朱色のアクセントを使ってください。落ち着いたセリフ体や、日本語には明朝体が合います。

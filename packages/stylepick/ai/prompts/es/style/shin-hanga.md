@@ -7,6 +7,7 @@ swatch: ["#2B3A67", "#E39B5B", "#A9C3D9", "#F2F0EA", "#5E7A5A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b44398a2"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un cielo con degradado bokashi de índigo profundo a azul pálido.
 Contornos negros gruesos, degradados digitales suaves, escenas abarrotadas, color saturado, acción dramática.
 
 ## Plantilla de prompt de imagen
-`Shin-hanga Japanese woodblock print of {subject}: thin keyblock outlines, soft bokashi gradients in the sky, visible wood grain and baren texture, twilight, rain or snow atmosphere, indigo, dusk orange and pale blue. No text, no seals, no logos, no faces.`
+`Grabado japonés en madera shin-hanga de {subject}: finos contornos de la plancha de línea, suaves degradados bokashi en el cielo, veta de la madera y textura del baren visibles, atmósfera de crepúsculo, lluvia o nieve, índigo, naranja de atardecer y azul pálido. Sin texto, sin sellos, sin logotipos, sin rostros.`

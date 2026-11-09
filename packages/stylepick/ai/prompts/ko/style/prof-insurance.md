@@ -7,6 +7,7 @@ swatch: ["#FBF7F1", "#1E4A6B", "#E8A87C", "#7FA88E", "#5A5F66"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1a0e7a43"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 가족 위의 우산, 방패와 자물쇠, 흰 소파의 웃는 가족, 돼지 저금통, 빽빽한 회색 작은 글씨.
 
 ## 이미지 프롬프트 템플릿
-`Insurance visual style showing {subject}: soft morning daylight in a lived-in home, rounded forms, warm cream ground with calm deep blue and peach accents, gentle textures of fabric and wood, generous negative space. No text, no logos, no umbrellas, no shields, no faces.`
+`보험 비주얼 스타일로 표현한 {subject}: 생활감 있는 집 안의 부드러운 아침 빛, 둥근 형태, 따뜻한 크림색 바탕에 차분한 짙은 파랑과 피치 포인트, 천과 나무의 부드러운 질감, 넉넉한 여백. 텍스트, 로고, 우산, 방패, 얼굴을 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 집에서 촬영한 실제 물건으로 보장 내용을 설명하고 각각 옆에 한도를 표시하세요. 보험금 청구 과정을 짧은 그림 타임라인으로 그리세요. 스톡 아이콘 대신 부드러운 손그림 선으로 도식을 그리세요.

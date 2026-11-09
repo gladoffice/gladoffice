@@ -7,6 +7,7 @@ swatch: ["#F5F2EA", "#DCD6C8", "#8FB4C7", "#3B3B3B", "#E9C46A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"72de3e2b"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 ガラスのカーテンウォール、重厚な装飾、外壁の高彩度色、旗や政治的な象徴。
 
 ## 画像生成プロンプトのテンプレート
-`{subject} among White City modernist buildings: white and cream rendered apartment blocks with curved horizontal balconies, ribbon windows, narrow vertical stair windows, buildings raised on slim pilotis, hard Mediterranean sun, crisp shadows, palm fronds. No text, no logos, no faces.`
+`テルアビブのホワイトシティのモダニズム建築の中にある{subject}：曲線を描く水平のバルコニー、連続窓、細長い縦の階段窓を持つ、白とクリーム色のモルタル仕上げの集合住宅、細いピロティで持ち上げた建物、強い地中海の日差し、くっきりした影、ヤシの葉。文字、ロゴ、顔は入れない。`

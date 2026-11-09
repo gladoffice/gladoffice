@@ -7,6 +7,7 @@ swatch: ["#E6DCC6", "#2D3A4A", "#8C5A2B", "#B89A5E", "#5E6E78"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"628e6ef2"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 肌肉英雄、剑与魔法套路、电影海报式镜头光晕、脸部特写。
 
 ## 生图提示词模板
-`Epic-poem scale scene of {subject}: vast sea and mountain landscape under a towering sky, tiny distant ships or travellers in profile, long horizontal frieze-like composition, low raking sun, stone and bronze tones. No text, no logos, no faces.`
+`以{subject}为主题的史诗规模场景：广阔的海洋与山脉景观在巍峨的天空之下，远处渺小的船只或侧影中的旅人，如饰带浮雕般的长横向构图，低角度掠过的阳光，石头与青铜的色调。不要文字、徽标、人脸。`
 
 ## 文案口吻
 长句，节拍稳定，第三人称，用词庄重而朴素；多用地名与船队的罗列、取自海和天气的比喻。避免现代式的反讽。示范：他们顶着灰色的风划了九天，第十天，海岸像一口屏住的气一样升了起来。

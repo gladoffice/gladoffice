@@ -7,6 +7,7 @@ swatch: ["#F2E6CF", "#7A1F2B", "#1F4D3A", "#C9A445", "#2B2340"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"cfea3727"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un marco dorado con volutas o un borde de papel de encaje alrededor de
 Flores vectoriales planas, oro que parezca plástico, colores pastel campestres, imágenes de luto como decoración y engranajes steampunk.
 
 ## Plantilla de prompt de imagen
-`Victorian chromolithograph ornament showing {subject}: embossed scrap flowers, ribbons and lace-paper border, gilded scrolled frame, garnet, bottle green and plum on cream. No text, no logos, no faces.`
+`Ornamento cromolitográfico victoriano que muestra {subject}: flores de recortable en relieve, cintas y orla de papel de encaje, marco dorado con volutas, granate, verde botella y ciruela sobre crema. Sin texto, sin logotipos, sin rostros.`

@@ -7,6 +7,7 @@ swatch: ["#2F4A3A", "#8E2C2A", "#C9A24A", "#E8DDC3", "#2E3A5C"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"7fe178e1"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez qu’un semis de petites fleurs en mille-fleurs, ou un seul fanion
 Les armures de film de fantasy, les vraies armoiries, les croix et les saints, la 3D brillante.
 
 ## Modèle de prompt d’image
-`Chivalric romance mood showing {subject}: a winding quest road through an enchanted forest to a turreted castle on a hill, pennants and painted shields, flat medieval space with a millefleur ground, woven wool tapestry with visible weft ribs and stepped colour boundaries, madder red, forest green and gold. No text, no logos, no real coats of arms, no religious figures, no faces.`
+`Ambiance de roman de chevalerie montrant {subject} : une route de quête sinueuse à travers une forêt enchantée jusqu’à un château à tourelles sur une colline, fanions et boucliers peints, espace médiéval plat sur un fond de mille-fleurs, tapisserie de laine tissée aux côtes de trame visibles et aux limites de couleur en escalier, rouge garance, vert forêt et or. Pas de texte, pas de logo, pas de vraies armoiries, pas de figure religieuse, pas de visage.`
 
 ## Ton des textes
 Phrases longues et sans hâte, liées par « et » et « puis », à la troisième personne ; courtoisie, couleurs et nombres repris comme des refrains. Évitez l’ironie et l’argot. Exemple : Et le chevalier chevaucha trois jours par la forêt verte, et au troisième soir il vit une lumière que personne n’avait allumée.

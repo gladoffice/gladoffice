@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#0E2A4D", "#8FB8DE", "#C9D3DD", "#F2A900"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"5bb98740"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 夕焼けを背景にした航空機、地球儀と飛行機のアイコン、流線、装飾としての飛行機雲、意味のないありふれた青のグラデーション。
 
 ## 画像生成プロンプトのテンプレート
-`Aviation visual style showing {subject}: clean high-altitude light, soft sky gradient from pale blue to white, aluminium skin, rivets and wing edges, crisp white and navy palette with one amber wayfinding accent, precise horizontal composition, generous negative space. No text, no logos, no real airline liveries, no faces.`
+`{subject}を題材にした航空産業のビジュアルスタイル：高高度の澄んだ光、淡い青から白へ移る柔らかな空のグラデーション、アルミの機体表面、リベットと翼の縁、くっきりした白とネイビーの配色に案内表示のアンバーのアクセントを1色、精密な水平構図、たっぷりの余白。文字なし、ロゴなし、実在の航空会社の塗装なし、顔なし。`
 
 ## 定番から一歩進めるには
 航空図の規則に沿ったウェイポイント、針路、航空路をグラフィックの線に使ってください。アルミ外板、リベット、パネルの継ぎ目を接写し、飛行データを主要な文字要素にしてください。

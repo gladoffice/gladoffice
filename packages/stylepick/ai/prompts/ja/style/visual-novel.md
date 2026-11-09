@@ -7,6 +7,7 @@ swatch: ["#F7E9DC", "#F2B6A0", "#8DB7DD", "#55617E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4d95b0ef"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 場面内のキャラクターや顔、散らかった前景、硬い黒い輪郭線、汚れた質感。
 
 ## 画像生成プロンプトのテンプレート
-`Visual-novel background art of {subject}: empty eye-level scene, soft painted anime scenery, clean fine linework, warm glowing light, calm open lower third. No text, no logos, no characters, no faces.`
+`{subject}を描いたビジュアルノベルの背景画：人のいない目線の高さの場面、柔らかく描いたアニメ調の風景、すっきりした細い線画、暖かく輝く光、下3分の1は静かに開けておく。文字、ロゴ、キャラクター、顔は入れない。`

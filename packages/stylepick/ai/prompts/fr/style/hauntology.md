@@ -7,6 +7,7 @@ swatch: ["#C9A13B", "#2F6F6A", "#6B4A32", "#E6DCC3", "#3B3A36"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"eb5796d4"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un emblème géométrique moutarde et sarcelle délavé sur p
 Imagerie d’horreur explicite, défauts de VHS, néon, finition moderne brillante, personnes sur les photos.
 
 ## Modèle de prompt d’image
-`Hauntological print showing {subject}: faded 1970s educational booklet look, mustard, teal and brown, simple geometric emblem shapes, softly blurred photograph of an empty playground or concrete estate, worn paper, slight colour misregistration, eerie calm. No text, no logos, no faces.`
+`Impression hantologique montrant {subject} : aspect de livret éducatif des années 1970 passé, moutarde, bleu sarcelle et brun, emblèmes géométriques simples, photographie doucement floue d’une aire de jeux vide ou d’une cité de béton, papier usé, léger défaut de repérage des couleurs, calme étrange. Aucun texte, aucun logo, aucun visage.`

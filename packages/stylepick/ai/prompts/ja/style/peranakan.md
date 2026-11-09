@@ -7,6 +7,7 @@ swatch: ["#F6E7EC", "#E58FA6", "#7FB89A", "#3E6FA8", "#F2D16B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"89ba54a6"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 衣装を着たモデル、パステル色のネオン化、凹凸のない平坦なベクタータイル、すべての面を覆う模様。
 
 ## 画像生成プロンプトのテンプレート
-`Peranakan style showing {subject}: embossed majolica tiles in pastel pink, mint green, cobalt and buttery yellow with raised floral centres, nyonya porcelain peony patterns on pink and green grounds, ornate shophouse pilasters and timber louvres, soft tropical light. No text, no logos, no faces.`
+`{subject}を表したプラナカン様式：パステルピンク、ミントグリーン、コバルト、バターのような黄色の浮き彫りのマジョリカタイル、中央に盛り上がった花、ピンクと緑の地にニョニャ磁器の牡丹模様、ショップハウスの華麗な付け柱と木製のルーバー、柔らかな熱帯の光。文字、ロゴ、顔は入れないでください。`

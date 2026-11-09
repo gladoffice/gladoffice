@@ -7,6 +7,7 @@ swatch: ["#F6EFE3", "#E86A4F", "#F2C14E", "#4F8A8B", "#2E3A3F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a326926a"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 滑らかなベクターの塗り、光沢のある3D、多すぎる色、何にでも付けたかわいい顔、文字を置く余地がないほど詰め込んだ見開き。
 
 ## 画像生成プロンプトのテンプレート
-`Contemporary picture-book illustration showing {subject}: textured digital gouache with visible grain and dry-brush edges, playful simplified shapes, limited warm palette of coral, mustard, teal and cream, calm open space. No text, no logos, no copyrighted characters.`
+`{subject}を描いた現代の絵本イラスト：粒子と乾いた筆の縁が見えるテクスチャのあるデジタルグワッシュ、遊び心のある簡略化した形、コーラル、マスタード、ティール、クリームの限られた暖かなパレット、穏やかな余白。文字、ロゴ、著作権のあるキャラクターは入れないでください。`

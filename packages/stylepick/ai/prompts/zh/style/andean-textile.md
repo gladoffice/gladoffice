@@ -7,6 +7,7 @@ swatch: ["#B3202A", "#F2B01E", "#1F3B73", "#2E8B57", "#1C1A18"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d6d1efe6"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 织机织不出的曲线、羊驼和服饰套路、平面印刷色、拿神圣图案当装饰。
 
 ## 生图提示词模板
-`Andean warp-faced woven textile as {subject}: narrow bands of stepped diamonds, zigzags and small geometric animals between solid stripes, hand-spun wool with visible texture, cochineal red, sun yellow, deep blue, green and black, slightly uneven edges. No text, no logos, no people, no llama clichés.`
+`把{subject}织成安第斯经面织纹织物：纯色条纹之间夹着窄带，织有阶梯菱形、锯齿和小型几何动物，手纺羊毛的质感清晰可见，胭脂虫红、太阳黄、深蓝、绿和黑色，边缘略不整齐。不要文字、标志、人物、老套的羊驼形象。`

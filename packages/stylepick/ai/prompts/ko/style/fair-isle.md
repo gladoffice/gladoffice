@@ -7,6 +7,7 @@ swatch: ["#2E3A55", "#B5562E", "#D9C7A1", "#6D7B3E", "#D9A53B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"105fa708"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 한 단에 2색을 넘는 배색, 세로줄, 매끈한 벡터 형태, 장난스러운 순록 스웨터는 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Fair Isle knitted colourwork showing {subject}: stranded wool in horizontal bands of small peerie motifs and larger octagon-and-cross motifs, two colours per row, shading through navy, rust, moss green, oatmeal and gold, visible V-shaped stitches, soft wool halo. No text, no logos, no faces.`
+`{subject}의 모습을 담은 페어아일 배색 뜨개: 작은 피리 무늬와 큰 팔각형·십자 무늬가 가로 띠를 이루는 스트랜디드 울 편물, 한 단에 두 가지 색, 네이비, 러스트, 이끼 초록, 오트밀, 금색으로 이어지는 음영, 눈에 보이는 V자 코, 부드러운 울 솜털. 텍스트 없음, 로고 없음, 얼굴 없음.`

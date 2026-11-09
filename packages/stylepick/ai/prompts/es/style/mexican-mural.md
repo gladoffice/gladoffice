@@ -7,6 +7,7 @@ swatch: ["#EED9B7", "#3A2A1C", "#B4482A", "#2F6B5E", "#D9963A"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"9aeef834"}
 ---
 
 ## Cómo funciona
@@ -22,7 +23,7 @@ Toma solo una gran forma redondeada terracota o verde profundo como bloque de fo
 Los eslóganes o emblemas políticos, los retratos, el detalle fino, los colores pastel fríos y los elementos pequeños y recargados.
 
 ## Plantilla de prompt de imagen
-`Mexican muralism painting of {subject}: monumental rounded forms, earthy warm palette of terracotta, ochre and deep green, broad light and shade, matte plaster texture, epic mural composition. No text, no slogans, no emblems, no logos, no people, no faces.`
+`Pintura de muralismo mexicano de {subject}: formas monumentales redondeadas, paleta cálida y terrosa de terracota, ocre y verde profundo, amplios contrastes de luz y sombra, textura mate de yeso, composición mural épica. Sin texto, sin lemas, sin emblemas, sin logotipos, sin personas, sin rostros.`
 
 ## Notas de código
 Las imágenes deben ser imágenes rasterizadas generadas. Usa un fondo de yeso cálido, texto marrón oscuro y terracota como acento. La tipografía grande en una fuente slab robusta o condensada y los grandes paneles de color plano deben evocar la escala del mural.

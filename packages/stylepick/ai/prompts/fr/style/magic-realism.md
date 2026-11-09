@@ -7,6 +7,7 @@ swatch: ["#D8C9A8", "#6E8CA0", "#B5643E", "#3E4A3A", "#EFE9DC"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a148326d"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un petit détail impossible au sein d’une scène réaliste 
 Les lueurs de fantasy, plusieurs prodiges qui se disputent l’image, l’horreur, le flou rêveur, le surréalisme de dessin animé.
 
 ## Modèle de prompt d’image
-`Magic realist painting of {subject}: an ordinary realistic everyday scene with one quietly impossible element painted with the same precision, calm clear light, muted natural palette, smooth surfaces, still atmosphere. No text, no logos, no faces.`
+`Peinture de réalisme magique représentant {subject} : une scène quotidienne ordinaire et réaliste avec un seul élément discrètement impossible, peint avec la même précision, lumière calme et claire, palette naturelle sourde, surfaces lisses, atmosphère immobile. Pas de texte, pas de logo, pas de visage.`

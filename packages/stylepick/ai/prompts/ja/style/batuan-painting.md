@@ -7,6 +7,7 @@ swatch: ["#1E1F1A", "#4A4A3C", "#8A8670", "#D8CFB0", "#6E7B4E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"915e9f97"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 空白の空や余白、鮮やかな観光土産の色、中央の大きな1体の像、寺院や神の場面は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Balinese Batuan-style painting showing {subject}: ink and tempera on cloth, every inch filled with layered foliage, rice terraces and animals, many grey ink-wash layers building dark dense tones, small pale highlights, flat high viewpoint. No text, no logos, no deities, no temple scenes, no close-up faces.`
+`{subject}を表したバリのバトゥアン様式の絵画：布に墨とテンペラで描き、一寸の隙間もなく重なる葉、棚田、動物で埋めつくし、灰色の墨の淡彩を重ねて暗く濃い色調を築き、淡い小さなハイライト、平らな高い視点。文字、ロゴ、神々、寺院の場面、顔のアップは入れない。`

@@ -7,6 +7,7 @@ swatch: ["#FBFBF8", "#1F4FA3", "#D8D2C4", "#7FB2D9", "#C6623A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4662a317"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una forma de puerta azul profundo sobre un gran plano blanco.
 Cúpulas de iglesias, colores de postal al atardecer, demasiados colores de acento y paredes grises sucias.
 
 ## Plantilla de prompt de imagen
-`Cycladic island village showing {subject}: cubic houses thick with white limewash, rounded edges and stairs, deep blue doors and shutters, one terracotta pot, stark midday Aegean sun with crisp blue-grey shadows, sea and sky beyond. No text, no logos, no people, no faces, no churches.`
+`Pueblo de una isla de las Cícladas que muestra {subject}: casas cúbicas cubiertas de gruesa cal blanca, bordes y escaleras redondeados, puertas y contraventanas azul intenso, una maceta de terracota, sol crudo de mediodía del Egeo con nítidas sombras gris azulado, mar y cielo al fondo. Sin texto, sin logotipos, sin personas, sin rostros, sin iglesias.`

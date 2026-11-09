@@ -7,6 +7,7 @@ swatch: ["#6F7A5A", "#A79C86", "#3E4A3A", "#C9C4B8", "#8AA0B8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"98153c9d"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 整ったローポリやゲーム用モデル、地図インターフェース、ラベルとピン、ブランドマーク、正確でくっきりした形状。
 
 ## 画像生成プロンプトのテンプレート
-`Melted 3D photogrammetry map view of {subject}: a satellite-captured mesh gone wrong, seen from a high oblique angle, trees as lumpy fused green blobs, drooping roofs and melting thin parts, photo textures smeared down vertical surfaces in long streaks, holes in the mesh, a straight cut tile edge dropping into blank grey void, flat baked-in daylight. No text, no labels, no map pins, no interface, no logos, no people, no faces.`
+`{subject}の溶けた3Dフォトグラメトリーの地図ビュー：衛星で取得したメッシュが失敗したもの、高い斜め上の角度から、木々はでこぼこに融合した緑の塊、垂れ下がる屋根と溶ける細い部分、写真のテクスチャが垂直面を長い筋になって引きずられ、メッシュの穴、まっすぐに切れたタイルの縁が何もない灰色の虚空へ落ち込み、テクスチャに焼き込まれた平坦な日光。文字、ラベル、地図のピン、インターフェース、ロゴ、人物、顔は入れないでください。`

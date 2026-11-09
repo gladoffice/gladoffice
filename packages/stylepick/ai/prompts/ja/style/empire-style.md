@@ -7,6 +7,7 @@ swatch: ["#4A1F14", "#1E4D3A", "#9E1B23", "#C9A14A", "#EDE3CC"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"e8be8963"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 ロココの曲線やパステル色、全面を覆う金、軍の紋章や鷲、物の詰め込みは避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Empire style interior showing {subject}: dark mahogany furniture with gilt-bronze mounts, laurel wreaths, palmettes and winged-lion feet, draped silk in emerald and crimson, symmetrical wall panels, polished gold against deep green, candlelit glow. No text, no logos, no people, no faces, no portraits, no military emblems, no imperial insignia, no eagles.`
+`{subject}を表したアンピール様式のインテリア：金銅の飾り金具を付けた濃色のマホガニー家具、月桂冠、パルメット、有翼ライオンの脚、エメラルドとクリムゾンのドレープを寄せた絹、左右対称の壁パネル、深い緑を背にした磨かれた金、ろうそくの灯りの輝き。文字なし、ロゴなし、人物なし、顔なし、肖像なし、軍事的な紋章なし、帝国の記章なし、鷲なし。`

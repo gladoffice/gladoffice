@@ -7,6 +7,7 @@ swatch: ["#D9A458", "#2E4E5A", "#8E3B2A", "#E8D9B5", "#2A2420"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"280eb896"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une longue ombre rasante sur un sol ocre désert.
 Les foules, le détail foisonnant, la brume douce, la lumière gaie, le surréalisme de dessin animé.
 
 ## Modèle de prompt d’image
-`Metaphysical painting of {subject}: an empty arcaded town square, long raking late-afternoon shadows, steep inconsistent perspective, deep green-blue sky, warm ochre and brick, smooth faceless mannequin forms, eerie silence. No text, no logos, no people, no faces.`
+`Peinture métaphysique représentant {subject} : une place de ville vide bordée d’arcades, longues ombres rasantes de fin d’après-midi, perspective abrupte et incohérente, ciel vert-bleu profond, ocre chaud et brique, mannequins lisses sans visage, silence inquiétant. Pas de texte, pas de logo, pas de personne, pas de visage.`

@@ -7,6 +7,7 @@ swatch: ["#D9D7D0", "#7C7F84", "#1F2124", "#D4E04A", "#B23A2E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a098dc24"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 벚꽃과 사찰, 부드러운 향수, 세피아 필터, 반듯한 격자.
 
 ## 이미지 프롬프트 템플릿
-`Shinkankakuha mood showing {subject}: 1920s Tokyo of streetcars, blank illuminated sign panels and department-store glass, cut into angled cinematic montage strips, sharp close-ups of light on metal and skin of fruit, silver-grey film tones with one acid yellow-green. No text, no letters, no numerals, no logos, no faces.`
+`일본 신감각파 분위기로 표현한 {subject}: 전차, 불이 켜진 빈 간판 패널, 백화점 유리가 있는 1920년대 도쿄, 비스듬한 영화적 몽타주 띠로 자른 구성, 금속과 과일 껍질 위에 맺힌 빛의 선명한 클로즈업, 산성 황록색 하나를 더한 은회색 필름 색조. 텍스트, 글자, 숫자, 로고, 얼굴은 넣지 마세요.`
 
 ## 카피의 어조
 놀라운 감각적 은유를 바탕으로 짧은 문장을 쓰세요. 사물과 도시가 생물처럼 행동하고 장면은 영화처럼 잘리게 하세요. 설명과 평범한 사실주의는 피하세요. 예: 전차가 오후를 삼켰고 도시는 불빛을 하나씩 뱉어 냈다.

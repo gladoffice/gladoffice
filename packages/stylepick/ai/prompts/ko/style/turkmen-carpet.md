@@ -7,6 +7,7 @@ swatch: ["#7E1A1C", "#A8322D", "#1C2440", "#EDE3CF", "#2B1E1A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1b494437"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 커다란 중앙 메달리온, 곡선형 꽃무늬, 선명한 여러 색의 혼합, 줄이 어긋난 굴 무늬.
 
 ## 이미지 프롬프트 템플릿
-`Turkmen pile carpet style showing {subject}: rows of repeated octagonal gul medallions quartered in contrasting colours, small diamond motifs between them, deep madder-red field with dark blue, ivory and near-black, fine dense hand-knotted pile, narrow geometric borders. No text, no logos, no faces.`
+`{subject}의 투르크멘 파일 카펫 양식: 대비되는 색으로 사등분한 반복되는 팔각형 굴 메달리온 줄, 그 사이의 작은 마름모 모티프, 짙은 꼭두서니 붉은 바탕에 어두운 파랑, 아이보리, 검정에 가까운 색, 고운 손매듭 파일의 촘촘한 결, 좁은 기하학 테두리. 글자, 로고, 얼굴은 넣지 마세요.`

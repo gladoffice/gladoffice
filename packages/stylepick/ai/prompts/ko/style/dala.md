@@ -7,6 +7,7 @@ swatch: ["#C8321E", "#F0E2C0", "#2F6B9A", "#3E8A4A", "#E8B23A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ad5fa80d"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 장난감처럼 반짝이는 3D 말, 가는 벡터 선, 파스텔색, 기념품의 어수선한 나열.
 
 ## 이미지 프롬프트 템플릿
-`Swedish Dalecarlian folk painting style showing {subject}: opaque flat paint on red-orange or off-white wood, kurbits leafy scrolls and round flower bursts in green, blue, yellow and white, simple stout horse silhouettes, visible brush strokes. No text, no logos, no faces.`
+`{subject}의 모습을 담은 스웨덴 달라르나 민속회화 스타일: 붉은 주황 또는 오프화이트 나무 위의 불투명한 평면 물감, 초록·파랑·노랑·흰색의 쿠르비츠 잎 소용돌이무늬와 둥글게 피어나는 꽃, 단순하고 땅딸막한 말 실루엣, 붓질이 보임. 글자, 로고, 얼굴은 넣지 마세요.`

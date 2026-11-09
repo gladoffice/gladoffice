@@ -7,6 +7,7 @@ swatch: ["#B8BCC0", "#5E6469", "#E9E7E2", "#1F2326", "#B3462C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"98b3b0ba"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un plano inclinado o un único corte diagonal que atraviese la cuadrí
 Masas blandas redondeadas, imágenes de derrumbe o desastre, efectos glitch y formas de juguete de colores.
 
 ## Plantilla de prompt de imagen
-`Deconstructivist architecture showing {subject}: fractured tilted planes and shard-like volumes colliding, slashed windows, sheets of brushed steel, zinc and white plaster at unstable angles, harsh raking light, dramatic low viewpoint. No text, no logos, no people, no faces.`
+`Arquitectura deconstructivista que muestra {subject}: planos fracturados e inclinados y volúmenes como esquirlas que chocan, ventanas en forma de tajo, láminas de acero cepillado, zinc y yeso blanco en ángulos inestables, luz dura y rasante, punto de vista bajo y dramático. Sin texto, sin logotipos, sin personas, sin rostros.`

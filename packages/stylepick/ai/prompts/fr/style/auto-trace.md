@@ -7,6 +7,7 @@ swatch: ["#F4F1EA", "#1F2933", "#C8553D", "#F28F3B", "#588B8B"]
 winsBack: [svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"1326ed95"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une forme postérisée aux bords boursouflés.
 Des courbes nettes dessinées à la main, des dégradés, plus de huit couleurs, si peu de couleurs que le sujet disparaît.
 
 ## Modèle de prompt d’image
-`{subject} as a posterized auto-traced vector image: a photograph reduced to five to eight flat colour regions, blobby rounded contours where the tracer smoothed the edges, small islands and specks of colour, no gradients and no outlines, bold slightly crude look. No text, no logos, no faces.`
+`Image vectorielle postérisée, obtenue par vectorisation automatique, représentant {subject} : une photographie réduite à cinq à huit zones de couleur plates, contours arrondis et bosselés là où le logiciel de vectorisation a lissé les bords, petits îlots et taches de couleur, ni dégradés ni contours, aspect audacieux et un peu grossier. Pas de texte, pas de logo, pas de visage.`

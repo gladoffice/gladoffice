@@ -7,6 +7,7 @@ swatch: ["#FAF7F0", "#C1272D", "#2F7A4A", "#E8B53A", "#C5A55A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6ebaeb02"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 细细的模板线、粉彩色、昏暗的房间、沙漠俗套。
 
 ## 生图提示词模板
-`{subject} in a Ghadames painted interior: whitewashed walls with bold freehand red patterns of triangles, lozenges and lace-like borders around arched niches, touches of green and yellow, small round mirrors and brass plates hung on the wall, light from a high opening. No text, no logos, no faces.`
+`古达米斯彩绘室内中的{subject}：白灰刷的墙面上，围绕拱形壁龛有奔放的徒手红色图案，三角形、菱形和蕾丝般的边饰，点缀绿色和黄色，墙上挂着小圆镜和黄铜盘，光线来自高处的开口。不要文字、标志、人脸。`

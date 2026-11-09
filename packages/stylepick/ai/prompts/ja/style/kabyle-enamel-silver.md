@@ -7,6 +7,7 @@ swatch: ["#C4C6C8", "#2A6FB0", "#3A9A55", "#E6C23A", "#C8443A"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"0172a667"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 金、ファセットカットの石、パステル色のエナメル、民族衣装姿の肖像。
 
 ## 画像生成プロンプトのテンプレート
-`{subject} rendered as Kabyle enamelled silver jewellery: bright silver with cloisonné enamel cells in cobalt blue, green and yellow, domed red coral cabochons, rows of small hanging pendants, laid on dark cloth, soft studio light. No text, no logos, no faces.`
+`{subject}をカビールの七宝銀細工の装身具として表現：明るい銀にコバルトブルー、緑、黄のクロワゾネ七宝の区画、ドーム形の赤珊瑚のカボション、小さな垂れ飾りの列、暗い布の上に置き、柔らかなスタジオ光。文字なし、ロゴなし、顔なし。`

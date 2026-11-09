@@ -7,6 +7,7 @@ swatch: ["#FFF8EE", "#E07A3F", "#2F5D50", "#F2C14E", "#3A3A3A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1f44546d"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 悲情儿童照、捧着爱心或幼苗的手、手拉手图标、地球加小人标志、靠愧疚感的标题。
 
 ## 生图提示词模板
-`Nonprofit visual style showing {subject}: hopeful documentary photograph at eye level, warm natural light, cream and sand tones with an orange accent and deep green, everyday local setting, dignified framing. No text, no logos, no close-up faces, no pity imagery.`
+`展现{subject}的公益组织视觉风格：平视角度、充满希望的纪实照片，温暖的自然光，奶油色与沙色调，加一处橙色点缀和深绿，日常的本地场景，体现尊严的取景。不要文字，不要标志，不要人脸特写，不要博取怜悯的画面。`
 
 ## 不落俗套的做法
 让受助者用自己的话和照片发声；把钱讲成具体的东西，比如一个月的支持能换来什么；用一线的手绘或盖章图形代替光滑图标。

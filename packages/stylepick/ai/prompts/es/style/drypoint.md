@@ -7,6 +7,7 @@ swatch: ["#F5F2EA", "#1A1918", "#4E4A45", "#B9B2A6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"732683f8"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un grupo de líneas con rebaba y bordes suaves sobre un leve tono de p
 El rayado denso y uniforme del aguafuerte, líneas duras y nítidas, grandes negros sólidos, color, un fondo completamente trabajado.
 
 ## Plantilla de prompt de imagen
-`Drypoint print of {subject}: sparse searching lines scratched into a plate, each softened by a velvety furred burr, a few rich fuzzy dark clusters, thin film of grey plate tone wiped clean in the highlights, black ink on soft white paper, plate mark visible. No text, no logos, no signatures.`
+`Grabado a punta seca de {subject}: líneas escasas y tanteantes rayadas en una plancha, cada una suavizada por una rebaba aterciopelada y velluda, unos pocos racimos oscuros, ricos y difusos, una fina película de tono gris de plancha limpiada en las luces, tinta negra sobre papel blanco suave, huella de la plancha visible. Sin texto, sin logotipos, sin firmas.`

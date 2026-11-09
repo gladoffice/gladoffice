@@ -7,6 +7,7 @@ swatch: ["#2E1F17", "#C89B4E", "#E8DCC2", "#5E7A5A", "#9CB8A8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9471999f"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 円錐形の笠、衣装用の小道具、至るところにある赤い提灯、ホテルのロビーのような光沢仕上げ。
 
 ## 画像生成プロンプトのテンプレート
-`Indochine interior style showing {subject}: dark lacquered wood and woven rattan furniture, patterned cement floor tiles, louvred wooden shutters casting slatted light, ceiling fan, ochre walls, potted palms and celadon ceramics. No text, no logos, no people, no faces.`
+`{subject}を表したインドシナ様式のインテリア：黒っぽい漆塗りの木と籐編みの家具、模様入りのセメントタイルの床、日差しを縞状に落とす鎧戸、天井ファン、黄土色の壁、鉢植えのヤシと青磁の陶器。文字なし、ロゴなし、人物なし、顔なし。`

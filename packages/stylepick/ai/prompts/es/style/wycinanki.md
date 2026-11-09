@@ -7,6 +7,7 @@ swatch: ["#D7263D", "#2E9E4E", "#F4C430", "#2A6BB5", "#FAF8F2"]
 winsBack: [asymmetry-first]
 finish: [matte]
 tier: short
+source: {"prompt":"b221d917"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un pequeño medallón simétrico de papel recortado con capas de color
 Bordes perfectos de láser, degradados, composiciones asimétricas y un solo color plano sin capas.
 
 ## Plantilla de prompt de imagen
-`Polish wycinanki paper cut with {subject} as the central motif: symmetric layered cut paper in red, green, yellow, blue and black, roosters, flowers and tree-of-life shapes, small layered pieces on a base silhouette, scissor-cut edges, slight paper shadows on a white ground. No text, no logos, no people.`
+`Papel recortado polaco wycinanki con {subject} como motivo central: papel recortado simétrico en capas rojo, verde, amarillo, azul y negro, gallos, flores y formas de árbol de la vida, pequeñas piezas en capas sobre una silueta de base, bordes cortados con tijera, ligeras sombras de papel sobre un fondo blanco. Sin texto, sin logotipos, sin personas.`

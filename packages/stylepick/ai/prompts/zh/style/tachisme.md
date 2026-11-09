@@ -7,6 +7,7 @@ swatch: ["#F4F0E6", "#1E3A6E", "#D94A2B", "#E8B83A", "#2B2B2B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"582b9ecf"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 认得出的轮廓、几何形、厚重堆积的材质、满铺均匀、反复调和发浑。
 
 ## 生图提示词模板
-`Tachiste abstract painting suggesting {subject}: spontaneous blots, dabs and splashes of colour on a pale ground, drips and spatters, loose clusters with open space between them, no drawn forms. No text, no logos, no faces.`
+`塔希主义抽象画，暗示{subject}：浅色底上自发的墨渍、点触和泼溅的色彩，滴落与飞溅，松散的色团之间留有空白，不画出具体形体。不要文字、标志和人脸。`

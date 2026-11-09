@@ -7,6 +7,7 @@ swatch: ["#0B0B0B", "#FF2EA6", "#A6FF00", "#1F7BFF", "#FFE600"]
 winsBack: [cyan-neon-on-black, basic-shape-clipart]
 finish: [fluorescent]
 tier: short
+source: {"prompt":"f7088e74"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 パステルの柔らかさ、写実的な写真、悲しみや自傷の図像、読めるスローガン、ブランドのロゴ。
 
 ## 画像生成プロンプトのテンプレート
-`Scenecore graphic collage showing {subject}: late-2000s web aesthetic, neon rainbow zebra and leopard prints, pixel hearts and stars, black-and-white checkerboard, glitter sparkle graphics, plastic bead bracelets, hot pink, lime and electric blue on black. No text, no logos, no faces.`
+`{subject}を表したシーンコアのグラフィックコラージュ：2000年代後半のWeb美学、ネオンのレインボーのシマウマ柄とヒョウ柄、ピクセルのハートと星、白黒の市松模様、ラメのきらめきグラフィック、プラスチックビーズのブレスレット、黒地にホットピンク、ライムグリーン、エレクトリックブルー。文字なし、ロゴなし、顔なし。`

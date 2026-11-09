@@ -7,6 +7,7 @@ swatch: ["#F2C9C0", "#BFE0D2", "#F3E6C4", "#D9A86C", "#5C8C9A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"aefedb7a"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 黒と金の華やかさ、超高層ビル、クロム、夜のネオン、マオリの木彫りパネル。
 
 ## 画像生成プロンプトのテンプレート
-`Napier Art Deco streetscape rendering {subject}: low two-storey stucco shopfronts in pastel pink, mint and cream, raised zigzag and sunburst reliefs, stepped parapets, fern-frond bands, bright coastal light and clear blue sky. No Māori-pattern panels, no text, no logos, no people, no faces.`
+`{subject}を描いたネーピアのアールデコの街並み：パステルピンク、ミント、クリーム色の2階建て低層のスタッコ仕上げの店先、ジグザグと日の出の浮き彫り、階段状のパラペット、シダの葉の帯、明るい海岸の光と澄んだ青空。マオリ文様のパネル、文字、ロゴ、人物、顔は入れないでください。`

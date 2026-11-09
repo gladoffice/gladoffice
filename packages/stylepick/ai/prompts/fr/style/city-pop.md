@@ -7,6 +7,7 @@ swatch: ["#F7B7A3", "#7EC8E3", "#FFE29A", "#2B3A67", "#F2F2F2"]
 winsBack: []
 finish: [gradient]
 tier: short
+source: {"prompt":"8055d961"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un ciel à l’aérographe, du bleu pâle à la pêche.
 Grilles et statues vaporwave, rose et violet néon, effets de glitch, visages d’anime, scènes nocturnes encombrées.
 
 ## Modèle de prompt d’image
-`1980s Japanese city-pop album art showing {subject}: smooth airbrushed illustration with crisp masked edges, pastel blue-to-peach gradient sky, palm trees, swimming pool, white modern building, sharp flat shadows, sunny and empty. No text, no logos, no faces.`
+`Pochette d’album de city pop japonaise des années 1980 montrant {subject} : illustration lisse à l’aérographe aux bords masqués nets, ciel dégradé du bleu pastel à la pêche, palmiers, piscine, bâtiment moderne blanc, ombres plates et franches, ensoleillé et vide. Aucun texte, aucun logo, aucun visage.`

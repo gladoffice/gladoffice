@@ -7,6 +7,7 @@ swatch: ["#0F6B4A", "#3FAE5A", "#FF5C8A", "#FFB627", "#F7F3E3"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"890a1957"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo unas pocas hojas enormes de monstera o banano recortadas por el borde.
 Caricaturas tiki, personas o trajes exotizados, verdes turbios, composiciones dispersas con mucho fondo vacío.
 
 ## Plantilla de prompt de imagen
-`Tropical image of {subject}: oversized monstera, banana and palm leaves overlapping edge to edge, heliconia and hibiscus, one bright bird, saturated deep-to-lime greens with hot pink, orange and yellow, hard noon sun with crisp leaf shadows. No text, no logos, no faces.`
+`Imagen tropical de {subject}: hojas sobredimensionadas de monstera, plátano y palma que se superponen de borde a borde, heliconias e hibiscos, un ave de colores vivos, verdes saturados, del oscuro profundo al lima, con rosa intenso, naranja y amarillo, sol duro de mediodía con sombras nítidas de las hojas. Sin texto, sin logotipos, sin rostros.`

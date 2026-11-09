@@ -7,6 +7,7 @@ swatch: ["#F1ECE2", "#1A1A1A", "#B3261E", "#1F6F78", "#D9A441"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6cb030ae"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 읽을 수 있는 문자나 단어처럼 보이는 가짜 문자, 카펫과 돔의 상투적 표현, 종교적 또는 정치적 상징, 그라데이션, 너무 많은 색.
 
 ## 이미지 프롬프트 템플릿
-`Iranian contemporary poster style showing {subject}: one or two large abstract shapes derived from calligraphic strokes and dots, no readable letters, two or three flat inks of black with red, teal or ochre on off-white paper, slight screen-print texture, strong negative space, off-centre tension. No text, no readable script, no logos, no religious symbols, no faces.`
+`{subject}의 모습을 담은 이란 현대 포스터 스타일: 서예 획과 점에서 따온 크고 추상적인 형태 한두 개, 읽을 수 있는 글자는 없음, 미색 종이에 검정과 빨강, 청록 또는 황토색을 더한 평평한 잉크 두세 가지, 은은한 실크스크린 질감, 강한 여백, 중심에서 벗어난 긴장감. 글자, 읽을 수 있는 문자, 로고, 종교적 상징, 얼굴은 넣지 마세요.`

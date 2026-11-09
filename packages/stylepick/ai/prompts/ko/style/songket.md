@@ -7,6 +7,7 @@ swatch: ["#5A1424", "#C9A24A", "#1F2F6B", "#E8D9A8", "#141414"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"97db39a0"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 짠 실 대신 인쇄한 금박, 뜬 실이 보이지 않는 매끈한 인쇄 윤곽, 두 가지를 넘는 바탕색, 글리터.
 
 ## 이미지 프롬프트 템플릿
-`Songket brocade showing {subject}: gold supplementary-weft threads floated over deep maroon silk, bamboo-shoot triangles, eight-petal flowers and scrolling stems on the weave grid with small thread steps along their edges, visible thread floats, symmetrical bands. No text, no logos, no faces.`
+`{subject}의 모습을 담은 송켓 브로케이드: 짙은 적갈색 비단 위에 띄워 놓은 금빛 보조 씨실, 죽순 모양 삼각형, 여덟 꽃잎 꽃, 직조 격자 위에 가장자리마다 작은 실 계단이 생기는 덩굴 줄기, 보이는 실 띄움, 대칭 띠. 텍스트, 로고, 얼굴은 넣지 마세요.`

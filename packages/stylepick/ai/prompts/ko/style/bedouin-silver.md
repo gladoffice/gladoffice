@@ -7,6 +7,7 @@ swatch: ["#BFC2C4", "#4B4D50", "#C6463A", "#B5552B", "#3A9C9A"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"ee1ed3a2"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 밝게 광택 낸 크롬, 금, 면을 깎은 보석, 모델이 의상을 입은 촬영은 피하세요. 경전 보관함, 부적, 보호 의미의 손이나 눈 문양도 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`{subject} rendered as Arabian Bedouin silverwork: heavy oxidised silver bracelets and earrings with granulation and filigree, dangling small bells and chains, set with red coral, carnelian and turquoise beads, dark cloth background, low raking light. No text, no logos, no faces, no scripture cases, no amulets, no protective hand or eye symbols.`
+`아라비아 베두인 은공예로 표현한 {subject}: 입자 장식과 필리그리를 넣은 묵직한 산화 은 팔찌와 귀걸이, 매달린 작은 방울과 사슬, 붉은 산호, 카넬리언, 터키석 구슬을 박고, 어두운 천 배경, 낮게 스치는 빛. 텍스트, 로고, 얼굴, 경전함, 부적, 보호의 손이나 눈 모양 상징은 넣지 마세요.`

@@ -7,6 +7,7 @@ swatch: ["#D8C9A8", "#6E8CA0", "#B5643E", "#3E4A3A", "#EFE9DC"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a148326d"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 奇幻发光、好几个奇迹抢戏、恐怖、梦幻虚化、卡通式超现实。
 
 ## 生图提示词模板
-`Magic realist painting of {subject}: an ordinary realistic everyday scene with one quietly impossible element painted with the same precision, calm clear light, muted natural palette, smooth surfaces, still atmosphere. No text, no logos, no faces.`
+`魔幻现实画作，描绘{subject}：一个普通写实的日常场景，其中一个悄然出现的不可能元素，以同样的精度画出，平静清澈的光线，低饱和的自然色调，光滑的表面，静止的氛围。不要文字、标志和人脸。`

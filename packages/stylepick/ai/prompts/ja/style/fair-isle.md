@@ -7,6 +7,7 @@ swatch: ["#2E3A55", "#B5562E", "#D9C7A1", "#6D7B3E", "#D9A53B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"105fa708"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 1段に2色を超える配色、縦縞、滑らかなベクター形状、遊び心を狙ったトナカイのセーターは避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Fair Isle knitted colourwork showing {subject}: stranded wool in horizontal bands of small peerie motifs and larger octagon-and-cross motifs, two colours per row, shading through navy, rust, moss green, oatmeal and gold, visible V-shaped stitches, soft wool halo. No text, no logos, no faces.`
+`{subject}を表したフェアアイルの編み込み模様：小さなピーリー模様と大きな八角形と十字の模様を水平の帯にして、1段に2色の渡り糸で編んだウール、ネイビー、さび色、モスグリーン、オートミール、金色へと移り変わる、V字形の編み目が見える、柔らかなウールの毛羽。文字なし、ロゴなし、顔なし。`

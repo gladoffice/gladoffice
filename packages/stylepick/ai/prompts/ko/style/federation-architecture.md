@@ -7,6 +7,7 @@ swatch: ["#8E3B2A", "#E9DCC0", "#C0602F", "#2F4A3A", "#F4EFE4"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7f53a33b"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 현대적인 회색 벽돌, 조지언식 대칭, 유리 속 영국 장미, 캥거루·코알라의 상투적 표현, 바랜 사진 같은 사실성은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Australian Federation-era architecture rendering {subject}: red face brick with cream render bands, terracotta tile roof with ridge cresting, white timber fretwork verandah, leadlight windows with waratah and flannel-flower motifs, warm afternoon light. No text, no logos, no people, no faces.`
+`{subject}의 모습을 담은 호주 연방시대 건축: 크림색 회반죽 띠를 두른 붉은 노출 벽돌, 용마루 장식이 있는 테라코타 기와지붕, 흰 목재 격자 장식 베란다, 와라타와 플란넬꽃 문양의 납유리 창, 따뜻한 오후 햇살. 텍스트 없음, 로고 없음, 사람 없음, 얼굴 없음.`

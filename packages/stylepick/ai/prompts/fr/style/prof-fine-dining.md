@@ -7,6 +7,7 @@ swatch: ["#141210", "#2A2522", "#EDE6DA", "#8C6A4A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c78dd6ae"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez que l’assiette seule en lumière latérale basse sur ombre profo
 Rangées d’étoiles, gros plans de pinces de dressage, fumée et carboglace, icônes de couverts dorés, scriptes, chaque plat vu de dessus à plat.
 
 ## Modèle de prompt d’image
-`Fine-dining visual style showing {subject}: dark moody tabletop with a single low side light, handmade ceramics, linen and stone, deep brown-black shadows and warm parchment highlights, one plate centred in vast dark space. No text, no logos, no cutlery icons, no faces.`
+`Style visuel restaurant gastronomique montrant {subject} : table sombre et feutrée avec une seule lumière latérale basse, céramiques artisanales, lin et pierre, ombres brun-noir profondes et hautes lumières couleur parchemin chaud, une seule assiette centrée dans un vaste espace sombre. Pas de texte, pas de logo, pas d’icône de couverts, pas de visage.`
 
 ## Au-delà des codes
 Montrez les producteurs et les produits bruts, terre sur les racines, pêche du jour ; imprimez le menu comme une simple liste d’ingrédients ; photographiez la salle vide avant le service.

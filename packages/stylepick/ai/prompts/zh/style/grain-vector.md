@@ -7,6 +7,7 @@ swatch: ["#F1E9DB", "#E07A5F", "#3D405B", "#81B29A", "#F2CC8F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"59fa0b31"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 平滑渐变、像滤镜一样平铺全画面的颗粒、描边、细碎的细节。
 
 ## 生图提示词模板
-`Grainy vector illustration of {subject}: simplified flat shapes with no outlines, volume shown by fine noise grain that gathers toward the shadow side of each shape, five or six muted colours, calm editorial composition on a plain ground. No text, no logos, no faces.`
+`{subject}的颗粒感矢量插画：无轮廓的简化平面形状，体积由细密的噪点颗粒表现，噪点向每个形状的背光侧聚集，五到六种低饱和色，素底上沉静的编辑风构图。不要文字、标志、人脸。`

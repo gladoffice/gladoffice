@@ -7,6 +7,7 @@ swatch: ["#05060F", "#1B3B8C", "#B5179E", "#F7A541", "#FCE8C3"]
 winsBack: [glow, pure-black]
 finish: [gradient]
 tier: short
+source: {"prompt":"e25aeb9b"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 巻きのない硬い幾何学的な反復、虹色のノイズ、黒以外の背景、主題をそのまま具象的に描くことは避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Fractal flame artwork evoking {subject}: luminous wispy filaments folding into self-similar spirals and veils on a black background, smooth glowing colour transitions from deep blue through magenta to amber, intricate detail repeating at every scale. No text, no logos, no faces.`
+`{subject}を連想させるフラクタル・フレイムの作品：黒い背景に、自己相似の渦巻きとヴェールへと折りたたまれる光る細い糸、深い青からマゼンタを経て琥珀色へなめらかに光りながら移り変わる色、あらゆる尺度で繰り返される緻密な描き込み。文字なし、ロゴなし、顔なし。`

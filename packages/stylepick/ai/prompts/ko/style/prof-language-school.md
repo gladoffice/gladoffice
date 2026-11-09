@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#FF6B4A", "#3BA6FF", "#FFD447", "#21324A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"54870fb8"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 줄지은 국기, 명소 콜라주, 스무 가지 문자로 쓴 인사말, 학사모, 책에서 날아오는 글자.
 
 ## 이미지 프롬프트 템플릿
-`Language-school visual style showing {subject}: bright classroom or city-street scene, notebooks, flash cards and a folded city map, cheerful coral, sky-blue and yellow palette, soft daylight, lively layered composition. No text, no logos, no national flags, no famous landmarks, no faces.`
+`어학원 비주얼 스타일로 표현한 {subject}: 밝은 교실 또는 도시 거리 장면, 노트, 플래시 카드, 접어 둔 도시 지도, 명랑한 코랄, 하늘색, 노랑 팔레트, 부드러운 낮의 빛, 활기차고 층이 풍부한 구도. 텍스트, 로고, 국기, 유명 랜드마크, 얼굴을 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 해당 언어의 문자나 성조 기호 자체를 그래픽으로 쓰세요. 시장 가판대처럼 그 언어를 쓰는 일상적인 장소를 촬영하세요. 무지개 대신 하나의 색 척도로 레벨을 구분하세요.

@@ -7,6 +7,7 @@ swatch: ["#E2C9A0", "#B5532F", "#4F7A5A", "#A9C9DC", "#F6F1E7"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"13db4261"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 把废墟或战损当装饰、现代玻璃高楼、堆砌纹饰、旅游俗套。
 
 ## 生图提示词模板
-`{subject} in front of a Lebanese central-hall house: honey sandstone facade with a triple pointed-arch window on slim marble columns, red tiled hip roof, green wooden shutters, small coloured glass fanlights, bright Mediterranean light and bougainvillea. No text, no logos, no faces.`
+`{subject}位于黎巴嫩中厅式民居前：蜜色砂岩立面，纤细大理石柱上的三联尖拱窗，红瓦四坡屋顶，绿色木百叶窗，彩色玻璃小气窗，明亮的地中海光线与九重葛。不要文字、标志、人脸。`

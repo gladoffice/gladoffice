@@ -7,6 +7,7 @@ swatch: ["#F4F1EC", "#F2C6B4", "#B9C8E8", "#F2D49B", "#D9D2E6"]
 winsBack: [glow, gradient-as-image]
 finish: [gradient]
 tier: short
+source: {"prompt":"54ec64b1"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 可见的灯具或霓虹灯管、硬阴影、杂物、饱和色、黑底青色霓虹。
 
 ## 生图提示词模板
-`Light and Space installation of {subject}: an empty white room filled with soft coloured light, a single rectangular aperture or cast resin panel whose edges glow and blur, smooth gradient from pale peach into sky blue, no visible light source, minimal form, calm perceptual space. No text, no logos, no people, no faces.`
+`以{subject}为主题的光与空间装置：充满柔和彩色光的空荡白色房间，一个矩形开口或一块浇铸树脂板，边缘发光并虚化，从淡桃色平滑渐变到天蓝色，看不到光源，形式极简，宁静的知觉空间。不要文字、徽标、人物、人脸。`

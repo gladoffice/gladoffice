@@ -7,6 +7,7 @@ swatch: ["#EFE3CC", "#A83A24", "#1E1A17", "#C98B5A", "#6E4A33"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0e2679ab"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une bande de méandres rouges et noirs sur crème.
 Clichés de grecque antique, émail brillant, divinités, urnes funéraires et répliques archéologiques, couleurs modernes vives, lignes d’une perfection de machine.
 
 ## Modèle de prompt d’image
-`Contemporary Marajoara-inspired pottery showing {subject}: newly made earthenware bowls and plates painted and incised with labyrinthine geometric bands, spirals and stepped frets, red and black on cream slip, burnished surface, warm natural light. No text, no logos, no people, no faces, no burial urns, no archaeological replicas, no sacred or restricted motifs.`
+`Poterie contemporaine d’inspiration marajoara montrant {subject} : bols et assiettes en terre cuite fraîchement façonnés, peints et incisés de bandes géométriques labyrinthiques, de spirales et de grecques en gradins, rouge et noir sur engobe crème, surface brunie, lumière naturelle chaude. Pas de texte, pas de logo, pas de personne, pas de visage, pas d’urnes funéraires, pas de répliques archéologiques, pas de motifs sacrés ou réservés.`

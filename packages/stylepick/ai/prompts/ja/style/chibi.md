@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#2B2B2B", "#FF8FA8", "#7FD3F7", "#FFE066"]
 winsBack: [basic-shape-clipart]
 finish: [matte]
 tier: short
+source: {"prompt":"6c22e7b9"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 物に点で描いた顔、パステルカラーだけの配色、写実的な比率、細かな描き込み、ラフなスケッチ線。
 
 ## 画像生成プロンプトのテンプレート
-`Chibi super-deformed anime style of {subject}: every object squashed into short, round, top-heavy proportions, big simplified shapes on tiny bases, small details dropped, thick soft rounded outlines, flat bright cel colours with one simple white highlight each, bouncy and cute. No faces on objects, no text, no logos, no people.`
+`{subject}のちびキャラ・SD（スーパーデフォルメ）アニメスタイル：すべての物を短く丸い頭でっかちの比率にデフォルメし、小さな土台に大きく単純化した形、細部は省き、太く柔らかな丸みのある輪郭線、それぞれに単純な白いハイライトを1つ入れた平塗りの明るいセル調の色、弾むようでかわいい。物に顔は付けない。文字、ロゴ、人物は入れない。`

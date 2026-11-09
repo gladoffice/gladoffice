@@ -7,6 +7,7 @@ swatch: ["#D9A458", "#2E4E5A", "#8E3B2A", "#E8D9B5", "#2A2420"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"280eb896"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 人群、繁杂细节、柔和雾气、欢快光线、卡通式超现实。
 
 ## 生图提示词模板
-`Metaphysical painting of {subject}: an empty arcaded town square, long raking late-afternoon shadows, steep inconsistent perspective, deep green-blue sky, warm ochre and brick, smooth faceless mannequin forms, eerie silence. No text, no logos, no people, no faces.`
+`形而上画派绘画，描绘{subject}：空无一人的拱廊小镇广场，傍晚低斜的长长阴影，陡峭而不一致的透视，深蓝绿色的天空，暖赭色与砖红色，光滑无面孔的人体模型形体，诡异的寂静。不要文字、标志、人物和人脸。`

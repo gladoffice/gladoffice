@@ -7,6 +7,7 @@ swatch: ["#EFE4CC", "#8A5A2B", "#3E5C4A", "#B08D57", "#6B2E2A"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"5f276050"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 宗教的な象徴や儀礼用の物、読める文字、政治的な地図や紋章、鮮やかな現代色、金属やインクの質感がない平面的なベクター装飾。
 
 ## 画像生成プロンプトのテンプレート
-`Bezalel-school decorative style showing {subject}: early twentieth-century silver and brass filigree and repoussé, ink-and-wash border of interlaced vines, pomegranates, olive branches and wheat, symmetrical frame around a calm hill landscape, sand, olive, terracotta, faded turquoise and aged brass. No text, no lettering, no religious symbols, no logos, no faces.`
+`{subject}を表したベツァルエル派の装飾様式：20世紀初頭の銀と真鍮の線細工と打ち出し細工、絡み合う蔓、ザクロ、オリーブの枝、小麦を描いた墨と淡彩の縁飾り、穏やかな丘の風景を囲む左右対称の枠、砂色、オリーブ、テラコッタ、色あせたターコイズ、古びた真鍮。文字なし、レタリングなし、宗教的な象徴なし、ロゴなし、顔なし。`

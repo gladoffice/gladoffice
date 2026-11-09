@@ -7,6 +7,7 @@ swatch: ["#14121A", "#B3202A", "#F2C14E", "#EDE6DA"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"fea28867"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 필름 릴과 슬레이트, 팝콘 통 아이콘, 3D 안경, 모든 페이지를 두르는 빨간 커튼.
 
 ## 이미지 프롬프트 템플릿
-`Cinema visual style showing {subject}: dark auditorium with rows of red velvet seats, soft glow from the screen, warm marquee bulbs at the entrance, deep red and gold accents on near-black, symmetrical composition. No text, no logos, no film stills, no faces.`
+`영화관 비주얼 스타일로 표현한 {subject}: 붉은 벨벳 좌석이 줄지어 늘어선 어두운 객석, 스크린에서 번지는 은은한 빛, 입구의 따뜻한 극장 간판 전구, 거의 검정에 가까운 바탕 위의 짙은 빨강과 금색 포인트, 좌우 대칭 구도. 텍스트, 로고, 영화 스틸 컷, 얼굴을 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 프로그램을 엄격한 타이포그래피 격자의 인쇄 주간 안내지로 디자인하세요. 상영 전 영사실과 빈 좌석을 촬영하고 시즌마다 대표 영화에서 가져온 색 하나를 쓰세요.

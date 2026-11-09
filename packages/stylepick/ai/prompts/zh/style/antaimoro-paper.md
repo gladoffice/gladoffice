@@ -7,6 +7,7 @@ swatch: ["#F2E8D2", "#E0CDA4", "#C98B5A", "#9C6B8E", "#7C8B4E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4cfa51e1"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 鲜艳的新鲜花朵、粘在纸面上的花、光滑的机制纸、满幅密布的花草。
 
 ## 生图提示词模板
-`Antaimoro flower paper showing {subject}: handmade bark-fibre sheet with pressed dried flowers and leaves embedded in the pulp, soft deckle edges, cream and pale ochre with faded petal colours, gentle daylight. No text, no logos, no faces.`
+`呈现{subject}的安泰莫罗花草纸：手工树皮纤维纸，纸浆中压入干花和叶片，边缘是柔软的毛边，奶油色和淡赭色配以褪色的花瓣色彩，温和的日光。不要文字、标志、人脸。`

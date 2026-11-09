@@ -7,6 +7,7 @@ swatch: ["#1B1F4B", "#E2558C", "#F6A04D", "#7FD1E8", "#D9DDE3"]
 winsBack: []
 finish: [gradient, chrome]
 tier: short
+source: {"prompt":"23befcd0"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un degradado suave de atardecer con un reflejo cromado.
 Textura de pincel visible, rellenos vectoriales planos, destellos en todo, tonos medios turbios, resplandor detrás del texto.
 
 ## Plantilla de prompt de imagen
-`1970s-80s airbrush illustration of {subject}: ultra-smooth grain-free gradients, chrome reflections with a hard horizon line, small four-point star glints, soft glows, glossy idealized surfaces, indigo-to-sunset sky. No text, no logos, no faces.`
+`Ilustración a aerógrafo de los años 70-80 de {subject}: degradados ultralisos sin grano, reflejos cromados con una línea de horizonte nítida, pequeños destellos de estrella de cuatro puntas, resplandores suaves, superficies brillantes e idealizadas, cielo que va del índigo al atardecer. Sin texto, sin logotipos, sin rostros.`

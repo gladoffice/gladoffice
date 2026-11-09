@@ -7,6 +7,7 @@ swatch: ["#F5F2EC", "#1F4E8C", "#B5432E", "#3E7A5A", "#2A2A2A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"51aa5bc4"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un fino borde de enredaderas incrustadas en dos o tres colores de pied
 Sombras pintadas, relieves elevados, paneles abarrotados sin fondo blanco, aspecto plástico brillante y escenas figurativas.
 
 ## Plantilla de prompt de imagen
-`Parchin kari stone inlay showing {subject}: forms cut from lapis, carnelian, jade, malachite and onyx set flush into polished white marble, natural stone veining as shading, hairline joints, symmetrical panel with thin inlaid vine border. No text, no logos, no people, no faces.`
+`Taracea de piedra parchin kari que muestra {subject}: formas cortadas en lapislázuli, cornalina, jade, malaquita y ónice, incrustadas al ras en mármol blanco pulido, vetas naturales de la piedra como sombreado, juntas finísimas, panel simétrico con una fina cenefa de vid incrustada. Sin texto, sin logotipos, sin personas, sin rostros.`

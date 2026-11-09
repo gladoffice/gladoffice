@@ -7,6 +7,7 @@ swatch: ["#F3EBD9", "#3A3F2E", "#B8945A", "#8FA382", "#C9908A"]
 winsBack: []
 finish: [metallic]
 tier: full
+source: {"prompt":"15945b9e"}
 ---
 
 ## Cómo funciona
@@ -22,7 +23,7 @@ Toma solo una cenefa floral curvada o una única línea de látigo como separado
 Las letras o monogramas dentro del arte, los rostros humanos de frente, los colores saturados estridentes, los bordes geométricos duros, la profundidad fotográfica y los efectos de purpurina dorada.
 
 ## Plantilla de prompt de imagen
-`Art Nouveau illustration of {subject} with flowing organic whiplash lines, an ornamental floral frame, muted gold, sage and dusty rose, decorative flatness with fine outlines. No text, no letters, no monograms, no logos, no people, no faces.`
+`Ilustración Art nouveau de {subject} con fluidas líneas orgánicas en forma de látigo, un marco floral ornamental, oro apagado, verde salvia y rosa empolvado, planitud decorativa con contornos finos. Sin texto, sin letras, sin monogramas, sin logotipos, sin personas, sin rostros.`
 
 ## Notas de código
 La imagen principal debe ser una imagen ráster generada. Las cenefas y los separadores pueden ser SVG con un solo grosor de línea y rellenos planos de la paleta, revisados tras renderizarlos; mantenlos por debajo de 60 trazados. Combínalos con una tipografía de títulos elegante de la época y usa oro metálico solo en líneas y encabezados.

@@ -7,6 +7,7 @@ swatch: ["#F3EFE6", "#9DB8A0", "#8FA9B3", "#7B8C8E", "#E7B36A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"96f621e5"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 벽돌이나 콘크리트, 코티지 정원의 장미, 어둡고 무거운 색, 새 교외 주택의 번쩍이는 마감.
 
 ## 이미지 프롬프트 템플릿
-`Queenslander house rendering {subject}: timber house raised high on stumps, deep shaded verandahs with white balustrades and battened lattice under the floor, corrugated-iron roof, pastel weatherboards, mango and frangipani trees, subtropical sunlight. No text, no logos, no people, no faces.`
+`{subject}의 모습을 그린 퀸즐랜더 주택 렌더링: 높은 기둥 위에 올린 목조 주택, 흰 난간이 달린 깊고 그늘진 베란다와 마루 아래의 가는 판자 격자, 골함석 지붕, 파스텔빛 비늘판 외벽, 망고나무와 플루메리아, 아열대의 햇빛. 텍스트, 로고, 사람, 얼굴은 넣지 마세요.`

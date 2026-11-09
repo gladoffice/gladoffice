@@ -7,6 +7,7 @@ swatch: ["#F1E9DB", "#E07A5F", "#3D405B", "#81B29A", "#F2CC8F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"59fa0b31"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 매끈한 그라데이션, 필터처럼 전체에 고르게 뿌린 입자, 윤곽선, 빽빽한 디테일.
 
 ## 이미지 프롬프트 템플릿
-`Grainy vector illustration of {subject}: simplified flat shapes with no outlines, volume shown by fine noise grain that gathers toward the shadow side of each shape, five or six muted colours, calm editorial composition on a plain ground. No text, no logos, no faces.`
+`{subject}의 그레인 벡터 일러스트: 윤곽선 없는 단순화된 평면 형태, 각 형태의 그림자 쪽으로 모이는 고운 노이즈 그레인으로 표현한 입체감, 톤다운된 5~6색, 단순한 바탕 위의 차분한 에디토리얼 구도. 텍스트 없음, 로고 없음, 얼굴 없음.`

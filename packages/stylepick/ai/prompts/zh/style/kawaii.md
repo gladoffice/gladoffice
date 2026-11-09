@@ -7,6 +7,7 @@ swatch: ["#FFF4F7", "#4A3B4F", "#FFB3C7", "#A8E0D8", "#FFE29A"]
 winsBack: [emoji-icons, svg-illustration]
 finish: [matte]
 tier: full
+source: {"prompt":"3936dfbd"}
 ---
 
 ## 做法
@@ -22,7 +23,7 @@ tier: full
 尖角、暗或刺眼的颜色、写实细节、人的脸、塞满的装饰、只用emoji当图标而不配文字。
 
 ## 生图提示词模板
-`Kawaii illustration of {subject}: rounded chubby shapes, tiny dot faces on objects, pastel colours, a few small sparkles, soft clean surfaces. No text, no logos, no people, no human faces.`
+`{subject}的可爱系插画：圆润胖嘟嘟的形状，物体上有小小的圆点脸，粉彩色，几颗小闪光，柔和干净的表面。不要文字、标志、人物、人脸。`
 
 ## 代码实现提示
 很适合SVG：圆润的形、粉彩平涂、同色系细描边，少于40个形状，渲染后按SVG质检清单检查。配胶囊按钮、圆润展示字和柔和的短阴影。如果用emoji当图标，一定要配文字标签。

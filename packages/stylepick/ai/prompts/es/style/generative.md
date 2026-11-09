@@ -7,6 +7,7 @@ swatch: ["#F5F2EA", "#1B2A41", "#C2553A", "#9AA5B1"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"45f833b2"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una franja de líneas fluidas con semilla como textura de fondo.
 Aleatoriedad sin semilla que cambie en cada carga, trazos gruesos, ciclos de colores de arcoíris, un campo tan uniforme que no aparezca ninguna forma, un mapa de bits que imite las líneas.
 
 ## Plantilla de prompt de imagen
-`Generative flow-field drawing of {subject}: thousands of thin lines traced through a smooth noise field, line density forming the subject's silhouette, one or two ink colours on paper white, low-opacity overlaps, wide quiet margin. No text, no logos, no faces.`
+`Dibujo generativo de campo de flujo de {subject}: miles de líneas finas trazadas a través de un campo de ruido suave, la densidad de líneas forma la silueta del motivo, uno o dos colores de tinta sobre blanco papel, solapamientos de baja opacidad, un margen amplio y tranquilo. Sin texto, sin logotipos, sin rostros.`

@@ -7,6 +7,7 @@ swatch: ["#C9B48A", "#2F6DB5", "#E2483D", "#F2C230", "#3E8E4F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6f14f7a5"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une bordure de laine au point de feston autour de collines de
 Tissu imprimé lisse, platitude numérique, textures brillantes, ombres et perspective, slogans.
 
 ## Modèle de prompt d’image
-`Chilean arpillera showing {subject}: a small appliqué picture of coloured cloth scraps stitched onto burlap, layered mountains, houses, sun, trees and clotheslines, padded three-dimensional details, a blanket-stitched wool border, visible hand stitches and frayed edges. No text, no logos, no faces.`
+`Arpillera chilienne montrant {subject} : petit tableau appliqué de chutes de tissu colorées cousues sur de la toile de jute, montagnes, maisons, soleil, arbres et étendoirs en couches superposées, détails rembourrés en trois dimensions, bordure de laine au point de feston, points cousus à la main visibles et bords effilochés. Pas de texte, pas de logo, pas de visage.`

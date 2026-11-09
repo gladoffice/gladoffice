@@ -7,6 +7,7 @@ swatch: ["#151515", "#F3F0E8", "#7A7A7A", "#B9452E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c3584674"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 グレーの色調、柔らかな筆跡、ハッチングのない白い輪郭、形を無視した線。
 
 ## 画像生成プロンプトのテンプレート
-`Scratchboard illustration of {subject}: fine white lines scratched out of a black surface, engraved-style parallel hatching and stippling that follow the form, stark contrast, the subject emerging from a black background. No text, no logos, no faces.`
+`{subject}のスクラッチボードのイラスト：黒い面を引っかいて出した細い白い線、形に沿った銅版画のような平行ハッチングと点描、強烈なコントラスト、黒い背景から浮かび上がる主題。文字なし、ロゴなし、顔なし。`

@@ -7,6 +7,7 @@ swatch: ["#F5EFE3", "#C8102E", "#8E0E1F", "#1F1A17"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"193daee6"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un pequeño motivo simétrico de papel rojo recortado como adorno en u
 Varios colores, capas tridimensionales apiladas, piezas flotantes que se caerían, caracteres auspiciosos o cualquier texto.
 
 ## Plantilla de prompt de imagen
-`Traditional Chinese red paper cut of {subject}: a single sheet of red paper, symmetric folk composition, sawtooth and crescent cuts, fine connected lines, laid flat on a plain cream background with a subtle paper shadow. No text, no characters, no logos, no extra colours.`
+`Papel rojo recortado tradicional chino de {subject}: una sola hoja de papel rojo, composición popular simétrica, cortes en dientes de sierra y de media luna, líneas finas conectadas, extendida sobre un fondo liso crema con una sutil sombra de papel. Sin texto, sin caracteres, sin logotipos, sin colores adicionales.`

@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#ECECEA", "#1A1A1A", "#8C8C8C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f7780b51"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une courte suite d’images documentaires de même taille.
 Touche expressive, décoration, éclairage dramatique, formats ou intervalles inégaux, légendes ou texte lisible dans l’image, une seule photo vedette.
 
 ## Modèle de prompt d’image
-`Conceptual art documentation about {subject}: four equally sized black-and-white photographs recording the same object rotated by a quarter-turn at each step, neutral light, plain white mounts and wide spacing. No text, no letters, no numbers, no logos, no faces.`
+`Documentation d’art conceptuel consacrée à {subject} : quatre photographies en noir et blanc de même taille enregistrant le même objet pivoté d’un quart de tour à chaque étape, lumière neutre, passe-partout blancs unis et larges espacements. Aucun texte, aucune lettre, aucun chiffre, aucun logo, aucun visage.`

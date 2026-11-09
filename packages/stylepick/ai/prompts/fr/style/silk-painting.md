@@ -7,6 +7,7 @@ swatch: ["#F8F6F2", "#D63C6B", "#2E7FC0", "#F2B544", "#4FA36B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"93d25fe5"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que le fin cerne blanc qui enferme un dégradé doux.
 La peinture opaque, les cernes ouverts qui fuient, les superpositions boueuses, le craquelé de cire du batik, les motifs de tissu imprimé.
 
 ## Modèle de prompt d’image
-`Gutta silk painting of {subject}: luminous transparent dyes on stretched white silk, every shape enclosed by a thin continuous white or gold resist line, colours blending softly inside each shape, salt speckles on the background, light passing through the fabric. No text, no logos, no faces.`
+`Peinture sur soie à la gutta de {subject} : teintures translucides lumineuses sur soie blanche tendue, chaque forme cernée d’un mince trait de réserve continu, blanc ou doré, couleurs fondues en douceur à l’intérieur de chaque forme, taches de sel sur le fond, lumière traversant le tissu. Pas de texte, pas de logo, pas de visage.`

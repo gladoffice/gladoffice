@@ -7,6 +7,7 @@ swatch: ["#E3CFA0", "#C2A56B", "#1C1A18", "#9A4A2C", "#F5EEDD"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"3d9d97db"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 느슨하고 성긴 짜임, 선명한 염색, 대담하고 지나치게 큰 무늬, 시장 가판대의 바구니 더미, 플라스틱 광택.
 
 ## 이미지 프롬프트 템플릿
-`Agaseke coiled basket showing {subject}: tall sisal and sweetgrass basket with a peaked conical lid, tight even coil stitches, fine black and rust zigzag and triangle bands on natural straw, soft daylight on a plain ground. No text, no logos, no faces.`
+`아가세케 코일 바구니에 담은 {subject}: 뾰족한 원뿔형 뚜껑이 달린 키 큰 사이잘삼과 스위트그래스 바구니, 촘촘하고 고른 코일 스티치, 자연색 짚 위의 가는 검정과 녹슨 적갈색 지그재그 및 삼각형 띠, 단순한 바탕 위의 부드러운 자연광. 텍스트, 로고, 얼굴은 넣지 마세요.`

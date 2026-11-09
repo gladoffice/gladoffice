@@ -7,6 +7,7 @@ swatch: ["#F5F1E8", "#5B1A24", "#1F3A5F", "#B89B5E", "#3A3A3A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"91253da5"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 宙に投げた角帽、全ページの紋章、蔦の縁取り、芝生で笑う学生、地球儀や本のアイコン。
 
 ## 画像生成プロンプトのテンプレート
-`University visual style showing {subject}: weathered stone, oak shelving and old paper in soft daylight, deep heritage red and navy with muted gold, calm symmetrical framing, generous negative space. No text, no logos, no crests, no graduation caps, no faces.`
+`{subject}を表した大学のビジュアルスタイル：柔らかな日光のもとの風化した石、オークの書棚、古い紙、深い伝統の赤と紺にくすんだ金、落ち着いた左右対称の構図、たっぷりの余白。文字、ロゴ、紋章、角帽、顔は入れないでください。`
 
 ## 定番から一歩進めるには
 標本や手稿のページの接写など、研究そのものから始めてください。古い平面図や目録カードなどのアーカイブ資料を質感に使い、各学部に控えめな色を割り当て、セリフ書体は維持してください。

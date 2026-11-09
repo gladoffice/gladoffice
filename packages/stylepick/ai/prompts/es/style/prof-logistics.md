@@ -7,6 +7,7 @@ swatch: ["#F5F5F2", "#1A1A1A", "#E8540E", "#5B6670"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4a5fbb89"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo el color intenso en una línea de ruta gruesa.
 Globos terráqueos con aviones dando vueltas, piezas de puzle, líneas de velocidad en camiones, iconos de cajas con alas, apretones de manos sobre un palé.
 
 ## Plantilla de prompt de imagen
-`Logistics visual style showing {subject}: container yards, warehouse racking, pallets and trucks in flat daylight, strong single orange against steel grey and off-white, clear directional composition along one axis. No text, no logos, no globe icons, no faces.`
+`Estilo visual de logística que muestra {subject}: patios de contenedores, estanterías de almacén, palés y camiones bajo luz diurna plana, un único naranja intenso contra gris acero y blanco roto, composición direccional clara a lo largo de un solo eje. Sin texto, sin logotipos, sin iconos de globo terráqueo, sin rostros.`
 
 ## Más allá de lo convencional
 Usa marcas de envío reales, códigos estarcidos y numeración de contenedores como lenguaje gráfico; dibuja redes como mapas de transporte público; muestra el recorrido de un paquete en una secuencia con tiempos.

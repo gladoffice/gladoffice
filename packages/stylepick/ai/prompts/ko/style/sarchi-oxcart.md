@@ -7,6 +7,7 @@ swatch: ["#D9461F", "#F3C21B", "#1F4FA0", "#F7F2E8", "#1A1A1A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"af4c170d"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 손으로 비뚤게 그린 원형 띠, 차분한 색, 만화 소, 붓 질감 없는 평평한 벡터 대칭.
 
 ## 이미지 프롬프트 템플릿
-`Costa Rican Sarchí oxcart painting showing {subject}: solid wooden disc wheels painted with radiating rosettes and concentric rings, side panels with scrolling flowers and small framed landscapes, red-orange ground with yellow, blue, white and black, fine brush outlines and glossy varnish. No text, no logos, no people, no faces.`
+`{subject}의 모습을 담은 코스타리카 사르치 소달구지 채색: 방사형 로제트와 동심원을 그려 넣은 통나무 원판 바퀴, 소용돌이치는 꽃과 작은 액자형 풍경이 있는 측면 패널, 노랑, 파랑, 흰색, 검정을 더한 적주황 바탕, 가는 붓 윤곽선과 광택 바니시. 텍스트, 로고, 사람, 얼굴은 넣지 마세요.`

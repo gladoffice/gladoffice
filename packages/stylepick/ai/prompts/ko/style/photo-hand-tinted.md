@@ -7,6 +7,7 @@ swatch: ["#E7E1D6", "#D9A3A0", "#9FB8C9", "#9DB28A", "#5A5650"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4754d264"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 균일하고 완전히 포화된 컬러화, 모든 영역의 색, 선명한 물체 하나만 남기는 디지털 컬러 스플래시, 사진을 가리는 불투명한 물감.
 
 ## 이미지 프롬프트 템플릿
-`Hand-tinted black-and-white photograph of {subject}: soft grey print coloured by brush with thin transparent tints of pale rose, sky blue and leaf green on only a few areas, grey image showing through, tints slightly off the edges, wide pale margin. No text, no logos, no faces.`
+`{subject}의 손채색 흑백 사진: 부드러운 회색 프린트에 붓으로 연한 장밋빛, 하늘색, 잎 초록의 얇고 투명한 색을 몇 군데에만 입히고, 회색 이미지가 그대로 비쳐 보이며, 색이 가장자리를 살짝 벗어나고, 넓고 옅은 여백. 글자, 로고, 얼굴은 넣지 마세요.`

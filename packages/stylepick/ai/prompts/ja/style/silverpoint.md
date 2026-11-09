@@ -7,6 +7,7 @@ swatch: ["#EDE6D6", "#C9CDD2", "#8A8C8E", "#6E6352"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7018cd2f"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 深い黒、こすってぼかした濃淡、太い線や膨らむ線、鮮烈な白い紙、全面に詰め込んだ裁ち落としのレイアウト。
 
 ## 画像生成プロンプトのテンプレート
-`Silverpoint drawing of {subject}: hair-fine pale grey metal-stylus lines on paper coated with a fine abrasive cream metalpoint ground, delicate short parallel hatching, no deep blacks, faint warm tarnish in the lines, small study on a mostly empty sheet. No text, no logos, no signatures.`
+`{subject}のシルバーポイント素描：細かい研磨性のあるクリーム色のメタルポイント用地塗りを施した紙に、金属の尖筆で引いた髪の毛ほど細い淡い灰色の線、繊細で短い平行ハッチング、深い黒はなく、線にかすかに暖かな変色、ほとんど何も描かない紙面に置いた小さな習作。文字なし、ロゴなし、サインなし。`

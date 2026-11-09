@@ -7,6 +7,7 @@ swatch: ["#2BB3B1", "#F2C230", "#E5674D", "#3C8D40", "#2A2A3A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"3e257d07"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 클래식 자동차와 시가의 상투적 표현, 정치 이미지, 탁한 회색 입체주의, 사진 같은 사실성, 빈 공간.
 
 ## 이미지 프롬프트 템플릿
-`Cuban vanguardia painting of {subject}: tropical cubism with fragmented planes, half-moon stained-glass fanlights and curling wrought-iron grilles, palm fronds and fruit, saturated turquoise, yellow, coral and green, dark outlines. No text, no logos, no human faces.`
+`{subject}의 쿠바 방가르디아 회화: 조각난 면, 반달형 스테인드글라스 채광창, 말려 올라간 철제 격자를 지닌 열대 입체주의, 야자잎과 과일, 채도 높은 청록·노랑·산호·초록, 어두운 윤곽선. 글자, 로고, 사람 얼굴은 넣지 마세요.`

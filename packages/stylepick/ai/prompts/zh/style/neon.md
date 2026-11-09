@@ -7,6 +7,7 @@ swatch: ["#141215", "#FF3D8B", "#FFE3B0", "#3AD6FF", "#4A3A36"]
 winsBack: [glow]
 finish: [fluorescent]
 tier: short
+source: {"prompt":"0e8db9f9"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 灯管写成的字、超过三种颜色、填色形状、弯不出来的复杂轮廓、赛博朋克城市天际线。
 
 ## 生图提示词模板
-`Neon-tube sign of {subject}: a single continuous outline of bent glass tubing in one or two glowing colours, rounded corners, blacked-out crossover sections, small mounting clips, soft light bloom on a dark brick wall, rest of the frame dark. No lettering, no text, no logos, no faces.`
+`霓虹灯管招牌，表现{subject}：弯折玻璃管构成的一条连续轮廓线，一两种发光的颜色，圆角，涂黑的交叉段，小固定夹，柔和的光晕泛在深色砖墙上，画面其余部分一片黑暗。不要字样、文字、标志和人脸。`

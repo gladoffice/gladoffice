@@ -7,6 +7,7 @@ swatch: ["#E8D9B0", "#D2361F", "#1A1A1A", "#2F5DA8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b02cb37c"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 多个物件抢主角、渐变和写实明暗、繁杂背景、物件太小、装饰边框。
 
 ## 生图提示词模板
-`German Plakatstil object poster showing {subject}: one large flat-coloured object as a bold silhouette, two or three flat colours, single strong contrasting background, almost nothing else, empty band left for later lettering. No text, no logos, no faces.`
+`德国物件海报，呈现{subject}：一件大幅平涂色彩的物体，作为醒目的剪影，两三种平涂色，单一强烈对比的背景，几乎别无他物，留出一条空白带供日后加字。不要文字、标志和人脸。`

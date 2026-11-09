@@ -7,6 +7,7 @@ swatch: ["#3F4A5A", "#F2C6B4", "#A8C8D8", "#F6E3A1", "#C9A3C7"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"cef04804"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que les traits poudreux et doux sur un papier teinté.
 Fondus lisses partout comme à l’aérographe, contours durs, papier blanc sans teinte, primaires saturées.
 
 ## Modèle de prompt d’image
-`Soft pastel drawing of {subject} on toned mid-grey or blue-grey paper: powdery strokes, some edges blended with a finger while the paper tooth still shows, luminous light passages in pale warm colors. No text, no logos, no faces.`
+`Dessin au pastel sec représentant {subject} sur un papier teinté gris moyen ou gris bleuté : traits poudreux, certains bords estompés au doigt alors que le grain du papier reste visible, passages lumineux et clairs dans des couleurs chaudes pâles. Pas de texte, pas de logo, pas de visage.`

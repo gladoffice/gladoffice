@@ -7,6 +7,7 @@ swatch: ["#E7E0CF", "#B59B6A", "#7C7E62", "#5B4E3E", "#9AA3A1"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d57c47dc"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo la paleta apagada de ocre y verde grisáceo con rayado fino.
 Fondos de pan de oro, brillo de óleo, color saturado, degradados suaves fundidos, iluminación dramática.
 
 ## Plantilla de prompt de imagen
-`Egg tempera painting of {subject}: dry precise realism built from fine hatched strokes on a smooth gessoed panel, muted ochre, grey-green, umber and bone white, flat even slightly cool light, exact rendering of dry grass and weathered wood, wide empty fields, matte chalky surface. No text, no logos, no faces.`
+`Pintura al temple de huevo de {subject}: realismo seco y preciso construido con finos trazos cruzados sobre una tabla lisa con gesso, ocre, verde grisáceo, tierra de sombra y blanco hueso apagados, luz plana, uniforme y ligeramente fría, representación exacta de hierba seca y madera desgastada, campos amplios y vacíos, superficie mate y yesosa. Sin texto, sin logotipos, sin rostros.`

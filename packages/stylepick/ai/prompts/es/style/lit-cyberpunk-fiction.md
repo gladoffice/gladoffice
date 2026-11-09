@@ -7,6 +7,7 @@ swatch: ["#1A1C1E", "#2B3033", "#5E6B63", "#A7B0A8", "#C46A2D"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"49a4a02e"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo el brillo de una pantalla barata en una habitación gris y abarrotada.
 Neón magenta y cian por todas partes, héroes cromados, texto en carteles o pantallas, tecnología utópica impoluta.
 
 ## Plantilla de prompt de imagen
-`Cyberpunk fiction mood showing {subject}: a cramped rented room in an overcast megacity at grey dawn, tangled cables, second-hand hardware and one small blank terminal screen glowing, rain-streaked window over endless towers, airbrushed paperback-cover realism, concrete grey, grey-green and one sodium orange. No text, no letters, no numerals, no logos, no faces.`
+`Ambiente de ficción ciberpunk que muestra {subject}: una habitación de alquiler minúscula en una megalópolis nublada al amanecer gris, cables enmarañados, equipos de segunda mano y una pequeña pantalla de terminal en blanco que brilla, ventana surcada de lluvia sobre torres interminables, realismo de cubierta de libro de bolsillo pintada con aerógrafo, gris hormigón, gris verdoso y un único naranja de sodio. Sin texto, sin letras, sin números, sin logotipos, sin rostros.`
 
 ## Tono del texto
 Frases densas y cortantes, cargadas de jerga inventada que nunca se explica; tercera persona cercana y cínica. Evita explicar la tecnología y evita la esperanza. Ejemplo: Vendió el recuerdo de su primer apartamento por una semana de ancho de banda y aun así le pareció que le habían pagado de más.

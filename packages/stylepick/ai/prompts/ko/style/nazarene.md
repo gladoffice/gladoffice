@@ -7,6 +7,7 @@ swatch: ["#E9E1CF", "#B23A2E", "#2E5A9A", "#6E8B4E", "#3A3026"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9f7f4e7e"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 종교 인물과 장면, 극적인 명암 대비, 대기의 흐림, 두꺼운 임파스토, 지나치게 달콤한 색.
 
 ## 이미지 프롬프트 템플릿
-`Nazarene painting of {subject}: crisp contour drawing, pure unbroken local colour under even daylight, fresco-like clarity, Italianate hill towns and orderly gardens, clear air without haze. No text, no logos, no religious figures, no faces.`
+`{subject}의 나자렛파 회화: 또렷한 윤곽 소묘, 고른 낮 빛 아래 섞이지 않은 순수한 고유색, 프레스코 같은 선명함, 이탈리아풍 언덕 마을과 정돈된 정원, 안개 없는 맑은 공기. 텍스트, 로고, 종교적 인물, 얼굴을 넣지 마세요.`

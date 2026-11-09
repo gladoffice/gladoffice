@@ -7,6 +7,7 @@ swatch: ["#0F3B2A", "#1F7A4F", "#5FBF8C", "#B8E6CC", "#F2F0EA"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1f13966d"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 평평한 단일 녹색, 인쇄한 대리석 패턴, 금 받침 장식, 날카로운 각면, 어수선한 기념품 진열.
 
 ## 이미지 프롬프트 템플릿
-`Malachite carving showing {subject}: polished green stone with concentric bands from pale mint to near-black, carved into simple rounded forms, mirror-smooth surfaces where the rings curve around each shape, soft light on a pale ground. No text, no logos, no faces.`
+`{subject}의 모습을 담은 공작석 조각: 연한 민트색에서 거의 검정에 이르는 동심 띠가 있는 광택 낸 녹색 돌을 단순한 둥근 형태로 깎고, 고리 무늬가 각 형태를 따라 휘감기는 거울처럼 매끄러운 표면, 옅은 바탕 위의 부드러운 빛. 텍스트, 로고, 얼굴을 넣지 마세요.`

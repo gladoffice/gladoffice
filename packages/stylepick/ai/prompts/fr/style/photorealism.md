@@ -7,6 +7,7 @@ swatch: ["#C0C4C8", "#2F3A44", "#D84A3A", "#E9E4DA", "#6A8AA6"]
 winsBack: []
 finish: [chrome]
 tier: short
+source: {"prompt":"44e035b8"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une surface brillante et réfléchissante rendue avec une net
 La touche picturale, le flou rêveur, les visages, les vraies marques, l’éclat plastique des images de synthèse.
 
 ## Modèle de prompt d’image
-`Photorealist painting of {subject}: indistinguishable from a sharp photograph, glossy reflections in chrome and glass, layered street reflections, everyday commercial colour, close frontal crop, no visible brushstrokes. No text, no logos, no brand names, no faces.`
+`Peinture photoréaliste représentant {subject} : indiscernable d’une photographie nette, reflets brillants sur le chrome et le verre, reflets de rue en couches, couleurs commerciales du quotidien, cadrage serré de face, aucune touche de pinceau visible. Pas de texte, pas de logo, pas de nom de marque, pas de visage.`

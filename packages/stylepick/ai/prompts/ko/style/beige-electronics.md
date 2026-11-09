@@ -7,6 +7,7 @@ swatch: ["#D8CDB4", "#B9AF9A", "#8A8780", "#C93A2E", "#4B4A47"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d7a27607"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 읽을 수 있는 화면이나 브랜드명, 유광 표면, 네온과 신스웨이브 격자, 부서지거나 더러운 고물은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`1980s beige electronics showing {subject}: putty and warm-grey plastic housing with ribbed vents, chunky grey keys, small red LEDs, rounded-rectangle buttons, slight yellowing, soft studio light on an office desk, product photograph. No text, no logos, no brand names, no readable screens, no people, no faces.`
+`1980년대 베이지색 전자기기로 표현한 {subject}: 홈이 파인 통풍구가 있는 퍼티색과 따뜻한 회색 플라스틱 하우징, 굵직한 회색 키, 작은 빨간 LED, 둥근 직사각형 버튼, 약간 누렇게 변색됨, 사무실 책상 위 부드러운 스튜디오 조명, 제품 사진. 텍스트, 로고, 브랜드명, 읽을 수 있는 화면, 사람, 얼굴은 넣지 마세요.`

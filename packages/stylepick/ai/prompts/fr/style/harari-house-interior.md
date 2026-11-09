@@ -7,6 +7,7 @@ swatch: ["#F4F1EA", "#C8242F", "#E8A33D", "#2A7F62", "#2D4E8A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4047f502"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un mur symétrique d’assiettes et de vanneries rondes.
 Personnages en costume, murs minimalistes vides, fouillis sans symétrie, flash dur, mobilier moderne.
 
 ## Modèle de prompt d’image
-`Harari house interior showing {subject}: whitewashed room with stepped plaster platforms and wall niches, densely hung with colourful coiled grass baskets and enamel plates in symmetrical arrangements, red carpets on the benches, soft window light. No text, no logos, no people, no faces.`
+`Intérieur de maison harari montrant {subject} : pièce blanchie à la chaux avec des estrades de plâtre à gradins et des niches murales, densément ornée de paniers colorés en herbe spiralée et d’assiettes émaillées disposés symétriquement, tapis rouges sur les banquettes, lumière douce de fenêtre. Aucun texte, aucun logo, aucune personne, aucun visage.`

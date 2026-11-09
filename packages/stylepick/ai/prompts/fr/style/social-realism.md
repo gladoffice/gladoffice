@@ -7,6 +7,7 @@ swatch: ["#D8CFBE", "#5A5246", "#8A6A4A", "#3F4A52", "#A4473A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"bc2b689b"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que la palette terre d’ombre et ardoise avec des formes robustes
 Drapeaux, emblèmes de parti, slogans et poings levés, poses héroïques, couleurs saturées, fini brillant.
 
 ## Modèle de prompt d’image
-`Social-realist painting of {subject}: everyday work and city streets, workshops and docks rendered in sturdy simplified forms with firm outlines and broad planes like a mural, sober umber, grey, slate and ochre with one muted brick red, low even light, figures distant or seen from behind. No text, no logos, no flags, no political symbols, no faces.`
+`Peinture de réalisme social de {subject} : travail quotidien et rues de la ville, ateliers et docks rendus en formes robustes et simplifiées, aux contours fermes et aux larges plans comme une fresque murale, terre d’ombre sobre, gris, ardoise et ocre avec un seul rouge brique atténué, lumière basse et régulière, personnages distants ou vus de dos. Pas de texte, pas de logo, pas de drapeau, pas de symbole politique, pas de visage.`

@@ -7,6 +7,7 @@ swatch: ["#F2F0EB", "#B8B5AE", "#6E6B66", "#2E2C2A", "#121110"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"99deca78"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un dégradé gris doux et finement granuleux qui se fond dans
 Les contours, la couleur, le bruit numérique net, les noirs bouchés, les scènes chargées de sujets.
 
 ## Modèle de prompt d’image
-`Pinscreen animation frame showing {subject}: image formed by the shadows of thousands of pins at different depths in a white board under raking side light, soft grainy grey tones like a mezzotint, velvety blacks, dreamlike monochrome, faint dot texture. No text, no logos, no faces.`
+`Image d’une animation sur écran d’épingles montrant {subject} : image formée par les ombres de milliers d’épingles à différentes profondeurs dans un panneau blanc sous une lumière latérale rasante, tons gris doux et granuleux comme une manière noire, noirs veloutés, monochrome onirique, légère texture de points. Pas de texte, pas de logo, pas de visage.`

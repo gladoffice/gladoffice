@@ -7,6 +7,7 @@ swatch: ["#0D2B45", "#E8582A", "#C9D3DB", "#3A86B8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b5a72821"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 錨や舵輪のアイコン、コンパスローズ、弧で囲まれた地球、夕日を背にした船のシルエット。
 
 ## 画像生成プロンプトのテンプレート
-`Shipping-and-ports visual style showing {subject}: container terminal seen from above, stacked steel boxes in rust red, blue and grey, gantry cranes, calm water, low morning light, navy and signal orange palette, strong horizontal composition. No text, no logos, no faces.`
+`{subject}を題材にした海運・港湾のビジュアルスタイル：上空から見たコンテナターミナル、錆びた赤、青、グレーの積み上げたスチールコンテナ、ガントリークレーン、穏やかな水面、低い朝の光、ネイビーと信号オレンジの配色、力強い水平構図。文字なし、ロゴなし、顔なし。`
 
 ## 定番から一歩進めるには
 コンテナの寸法と積み方をページのグリッドに使ってください。国際信号旗の色でサービスを分類してください。ナトリウム灯の下で夜間作業する港を撮影してください。

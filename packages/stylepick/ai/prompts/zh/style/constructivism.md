@@ -7,6 +7,7 @@ swatch: ["#C8282A", "#1A1A1A", "#EFE6D2", "#8A8A84"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0077ef06"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 五角星、锤子、徽章、口号或领袖像，柔和的颜色，对称，做旧的颓废质感。
 
 ## 生图提示词模板
-`Constructivist poster composition of {subject}: red, black and cream only, bold diagonals, photomontage fragments in grey halftone cut into wedges and circles, stacked bars and arcs, geometric dynamism. No text, no logos, no political symbols, no stars, no faces.`
+`{subject}的构成主义海报构图：只用红、黑、奶油白三色，醒目的斜线，灰色半色调的照片蒙太奇碎片被剪成楔形和圆形，层叠的条块与弧线，几何的动感。不要文字，不要标志，不要政治符号，不要星星，不要人脸。`

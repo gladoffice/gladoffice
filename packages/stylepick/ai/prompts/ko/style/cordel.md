@@ -7,6 +7,7 @@ swatch: ["#E6DDC8", "#1A1A1A", "#C9A774", "#B3412E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6462901c"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 매끈한 벡터 선, 회색조나 그라데이션, 섬세한 사실적 묘사, 카우보이 도적 복장의 고정관념.
 
 ## 이미지 프롬프트 템플릿
-`Brazilian cordel woodcut of {subject}: rough black relief print on cheap off-white newsprint, bold gouge marks, white cut lines for detail, simplified frontal forms, sun, cactus, birds and small houses, uneven ink and wood grain. No text, no title, no logos, no realistic faces.`
+`{subject}의 브라질 코르델 목판화: 값싼 오프화이트 신문 용지에 찍은 거친 검은 부조 인쇄, 대담한 조각칼 자국, 디테일은 흰 도려낸 선, 단순화된 정면 형태, 해, 선인장, 새, 작은 집, 고르지 않은 잉크와 나뭇결. 글자, 제목, 로고, 사실적인 얼굴은 넣지 마세요.`

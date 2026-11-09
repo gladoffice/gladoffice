@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#FF4D6D", "#FFD23F", "#3BCEAC", "#1A1A1A"]
 winsBack: [emoji-icons, svg-illustration, saturation-cap]
 finish: [matte]
 tier: short
+source: {"prompt":"9ffc60e7"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que deux ou trois autocollants à bord blanc qui se chevauchent da
 De vrais autocollants de marques ou de groupes, des slogans lisibles, des autocollants tous de même taille ou orientation, des autocollants épars, des textures photographiques.
 
 ## Modèle de prompt d’image
-`Sticker-bomb collage showing {subject}: dozens of overlapping die-cut cartoon stickers with thick white borders and slight shadows, bold flat colours with black outlines, varied sizes and angles, some peeling corners, largest sticker at the centre. No text, no logos, no faces.`
+`Collage d’accumulation de stickers montrant {subject} : des dizaines de stickers de dessin animé prédécoupés qui se chevauchent, avec d’épaisses bordures blanches et de légères ombres, couleurs plates audacieuses aux contours noirs, tailles et angles variés, certains aux coins décollés, le plus grand sticker au centre. Pas de texte, pas de logo, pas de visage.`

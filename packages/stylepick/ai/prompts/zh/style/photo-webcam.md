@@ -7,6 +7,7 @@ swatch: ["#2C3A2A", "#6F7F5C", "#E8F0E0", "#4A3B5A", "#A39A8C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e86cf830"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 现代手机的清晰锐利、胶片颗粒或胶片色、录像带跟踪线、界面叠加、时间戳、人脸。
 
 ## 生图提示词模板
-`Early-2000s 0.3-megapixel webcam capture of {subject}: a 640x480 frame blown up to full size, so every edge is a staircase of visible square pixels and 8x8 JPEG blocks, muddy low contrast, heavy red and green colour noise speckling the shadows, any window or sky burnt out to flat white with bloom, a strong green colour cast from bad white balance, one object doubled by a faint ghost from motion, fixed soft focus, low straight-on viewpoint. The degradation must be obvious even in a small thumbnail. No text, no timestamp, no interface, no logos, no people, no faces.`
+`2000年代初0.3百万像素摄像头拍下的{subject}：一幅640x480的画面被放大到全尺寸，所以每条边缘都是一级级台阶般的可见方形像素和8x8 JPEG色块，浑浊的低对比度，阴影里布满浓重的红绿色彩噪点，任何窗户或天空都烧成带光晕的纯白，由于白平衡不佳整体严重偏绿，一件物体因运动留下淡淡的重影，固定的柔焦，低而正对的视角。画质劣化必须明显到连小缩略图里也能看出来。不要文字、时间戳、界面、标志、人物和人脸。`

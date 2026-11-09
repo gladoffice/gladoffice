@@ -7,6 +7,7 @@ swatch: ["#2E2438", "#5B4A6B", "#8A9A6B", "#C79A5B", "#EADBC4"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9f406232"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 五芒星などのオカルトの象徴、緑の顔の魔女の戯画、ハロウィンのオレンジと黒、ホラー風の照明。
 
 ## 画像生成プロンプトのテンプレート
-`Cozy witch illustration of {subject}: cottage workroom, bunches of dried herbs hanging from beams, glass bottles and jars, candles, mortar and pestle, crescent moon in the window, warm candle amber with dusky purple and sage, soft gouache texture. No text, no logos, no occult symbols, no pentagrams, no faces.`
+`{subject}を描いたほっこりした魔女のイラスト：コテージの作業部屋、梁から下がる乾燥ハーブの束、ガラスの瓶と壺、ろうそく、乳鉢と乳棒、窓辺の三日月、暖かなろうそくの琥珀色に夕暮れの紫とセージグリーン、柔らかなグアッシュの質感。文字、ロゴ、オカルトの記号、五芒星、顔は入れない。`

@@ -7,6 +7,7 @@ swatch: ["#FCFCFA", "#222222", "#D6D6D2", "#F2A93B"]
 winsBack: ["svg-illustration"]
 finish: [matte]
 tier: short
+source: {"prompt":"2cf0ff40"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo dibujos de contorno uniforme con una flecha de acción.
 El sombreado y los degradados, los grosores de línea variables, los detalles decorativos, los paneles abarrotados y las palabras dibujadas dentro de la imagen.
 
 ## Plantilla de prompt de imagen
-`Instruction-manual line drawing of {subject}: uniform black outlines of equal weight, no shading, friendly simplified objects in a plain three-quarter view, one bold arrow showing the action, plenty of white space. No text, no numbers, no logos, no faces.`
+`Dibujo de líneas de manual de instrucciones de {subject}: contornos negros uniformes de igual grosor, sin sombreado, objetos simplificados y amables en una vista simple de tres cuartos, una flecha gruesa que indica la acción, mucho espacio en blanco. Sin texto, sin números, sin logotipos, sin rostros.`

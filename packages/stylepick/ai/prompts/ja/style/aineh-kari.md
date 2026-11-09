@@ -7,6 +7,7 @@ swatch: ["#F4F6F8", "#C9D3DC", "#8FA3B5", "#3E5566", "#E7D7B0"]
 winsBack: []
 finish: [chrome]
 tier: short
+source: {"prompt":"3a548acd"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 1枚の滑らかな鏡、色ガラス、ネオン発光の効果、読める碑文、宗教的な調度品。
 
 ## 画像生成プロンプトのテンプレート
-`Iranian aineh-kari mirror mosaic showing {subject}: thousands of small cut mirror pieces set at slightly different angles in white plaster, eight-point stars, honeycomb cells and muqarnas vaults, light broken into countless glittering reflections, one soft light source. No text, no logos, no people, no faces, no inscriptions.`
+`{subject}を表したイランのアイネカーリー（鏡モザイク）：小さく切った鏡片を数千枚、わずかに角度を変えて白い漆喰に埋め込み、八芒星、蜂の巣状のセル、ムカルナスのヴォールトを構成し、光が無数のきらめく反射に砕ける、やわらかな光源は1つ。文字、ロゴ、人物、顔、碑文は入れない。`

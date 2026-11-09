@@ -7,6 +7,7 @@ swatch: ["#1F3B2C", "#1C2541", "#A3242B", "#121212", "#E2C04A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1dfa8016"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 キルト、バグパイプ、衣装姿の人物、2色のギンガム、交点に混色のない平面的な縞。
 
 ## 画像生成プロンプトのテンプレート
-`Woven wool tartan showing {subject}: a repeating sett of crossing stripes in deep green, navy, red and black with thin yellow and white lines, blended colours where warp and weft cross, diagonal twill texture, soft wool fibres. No text, no logos, no people, no faces.`
+`{subject}を表した織りのウール・タータン：深緑、ネイビー、赤、黒の交差する縞が細い黄色と白の線とともに繰り返す柄の単位、縦糸と横糸が交わるところで混ざる色、斜めの綾織りの質感、柔らかなウールの繊維。文字、ロゴ、人物、顔は入れない。`

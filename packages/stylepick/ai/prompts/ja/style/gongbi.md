@@ -7,6 +7,7 @@ swatch: ["#EFE6D2", "#2F2A24", "#B5452B", "#3F7C6B", "#C9A45C"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"83604ef0"}
 ---
 
 ## 表現方法
@@ -22,7 +23,7 @@ tier: full
 印章や書、太い筆致、落ちる影を伴う西洋的な陰影表現、高彩度のネオン色、混み合った背景。
 
 ## 画像生成プロンプトのテンプレート
-`Chinese gongbi fine-brush painting of {subject} on silk: precise ink outlines, layered mineral colours with delicate gradations, careful realistic detail, muted warm silk ground, generous empty space. No seals, no calligraphy, no text, no logos, no people, no faces.`
+`{subject}を絹本に描いた中国の工筆画：精密な墨の輪郭線、繊細なグラデーションをもつ鉱物性の色を重ねる、写実的で丁寧な描き込み、くすんだ暖色の絹地、ゆったりした余白。印章なし、書道なし、文字なし、ロゴなし、人物なし、顔なし。`
 
 ## コードに関する注意
 画像は必ず生成したラスター画像にしてください。暖かな絹色の地、深い墨褐色の文字、朱砂のアクセントを使ってください。中国語には宋体か楷体、ラテン文字には洗練されたセリフ書体を組み合わせ、境界線は極細、装飾は最小限にしてください。

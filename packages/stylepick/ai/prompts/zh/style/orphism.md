@@ -7,6 +7,7 @@ swatch: ["#E4572E", "#F2B33D", "#3F6FB5", "#5BA35B", "#B43E8F"]
 winsBack: [basic-shape-clipart, svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"cc5e7420"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 黑色轮廓、浑浊或土色、矢量般的硬精确、零散的小圆点、具象细节。
 
 ## 生图提示词模板
-`Orphist painting of {subject}: rhythmic overlapping discs, concentric rings and arcs split into segments of pure prismatic colour, complementary hues side by side, flat brushed oil with soft texture, bright and musical. No text, no logos, no faces.`
+`奥费主义绘画，描绘{subject}：有节奏地相互重叠的圆盘、同心圆环和弧线，被分割成纯净棱镜色的块段，互补色并置，平涂的油彩带柔和质感，明亮而富有音乐感。不要文字、标志和人脸。`

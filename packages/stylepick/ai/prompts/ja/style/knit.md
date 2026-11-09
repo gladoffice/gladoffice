@@ -7,6 +7,7 @@ swatch: ["#EFE7DA", "#A63D40", "#3D5A6C", "#D8B26E", "#7C8B6F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7612cd40"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 滑らかな表面に印刷したニット模様、6色以上の配色、奥行きのない編み目、異なる大きさの編み目、合成繊維の光沢。
 
 ## 画像生成プロンプトのテンプレート
-`Knitted textile of {subject}: chunky wool yarn in V-shaped stockinette stitches, colourwork motif in two to four soft wool colours, ribbed and cable bands, slight fibre halo, soft side light. No text, no logos, no faces.`
+`{subject}のニット地：V字形の天竺編みの目で編んだ太い毛糸、柔らかなウールの2〜4色の編み込み模様、リブとケーブルの帯、わずかな繊維のけば、柔らかな側光。文字なし、ロゴなし、顔なし。`

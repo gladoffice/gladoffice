@@ -7,6 +7,7 @@ swatch: ["#1B1F4B", "#E2558C", "#F6A04D", "#7FD1E8", "#D9DDE3"]
 winsBack: []
 finish: [gradient, chrome]
 tier: short
+source: {"prompt":"23befcd0"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un dégradé de couchant lisse avec un reflet chromé.
 Trace de pinceau visible, aplats vectoriels, étincelles partout, demi-teintes boueuses, halo derrière le texte.
 
 ## Modèle de prompt d’image
-`1970s-80s airbrush illustration of {subject}: ultra-smooth grain-free gradients, chrome reflections with a hard horizon line, small four-point star glints, soft glows, glossy idealized surfaces, indigo-to-sunset sky. No text, no logos, no faces.`
+`Illustration à l’aérographe des années 1970-1980 représentant {subject} : dégradés ultra lisses sans grain, reflets chromés avec une ligne d’horizon nette, petits éclats d’étoile à quatre branches, lueurs douces, surfaces brillantes idéalisées, ciel allant de l’indigo au coucher de soleil. Pas de texte, pas de logo, pas de visage.`

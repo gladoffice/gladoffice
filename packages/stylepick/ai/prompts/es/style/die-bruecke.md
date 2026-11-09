@@ -7,6 +7,7 @@ swatch: ["#1A1A1A", "#E8692A", "#9BC53D", "#6B3FA0", "#F2E6CF"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7335c817"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un contorno negro dentado de xilografía alrededor de una mancha de co
 Mezclas suaves, colores pastel discretos, perspectiva cuidada, líneas finas uniformes y belleza decorativa.
 
 ## Plantilla de prompt de imagen
-`Die Brücke expressionist painting and woodcut of {subject}: jagged angular forms, harsh black contours with splintered woodcut grain, acid green, orange and violet in flat clashing patches, raw unblended strokes. No text, no logos, no human faces.`
+`Pintura expresionista y xilografía de {subject} al estilo de El Puente (Die Brücke): formas angulosas y dentadas, contornos negros duros con veta de xilografía astillada, verde ácido, naranja y violeta en manchas planas que chocan entre sí, pinceladas crudas sin fundir. Sin texto, sin logotipos, sin rostros humanos.`

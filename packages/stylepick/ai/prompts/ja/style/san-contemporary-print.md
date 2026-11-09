@@ -7,6 +7,7 @@ swatch: ["#F7F4EC", "#E4572E", "#F3A712", "#29335C", "#669BBC"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"38bdc616"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 岩絵の複製、トランスや治癒の踊りの図像、民族誌的な対象としての人物、写実的な陰影、セピアだけの配色。
 
 ## 画像生成プロンプトのテンプレート
-`San contemporary print showing {subject}: contemporary linocut and lithograph look, flat silhouettes of animals, plants, insects and everyday objects, closely arranged, bright flat colour, no perspective, small carved texture marks, on white paper. No text, no logos, no people, no rock-art imagery, no trance or healing-dance imagery, no sacred or restricted motifs.`
+`{subject}を表したサン人の現代版画：現代のリノカットとリトグラフの見た目、動物、植物、昆虫、日用品の平らなシルエットを密に配置し、鮮やかな平塗りの色、遠近法なし、小さな彫りのテクスチャの跡、白い紙の上。文字なし、ロゴなし、人物なし、岩絵のイメージなし、トランスや癒やしの踊りのイメージなし、神聖なモチーフや使用が制限されたモチーフなし。`

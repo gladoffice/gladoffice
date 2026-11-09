@@ -7,6 +7,7 @@ swatch: ["#E9DFC9", "#7A4E2D", "#3E5A6B", "#B88A4A", "#2B2622"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a03bc3f5"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 넘쳐나는 금장식, 종교 장면, 어두운 테네브리즘 조명, 마법사 소품.
 
 ## 이미지 프롬프트 템플릿
-`Renaissance humanist mood showing {subject}: a scholar's study in clear side daylight, open folios, a globe, brass compasses and an armillary sphere, classical arches through the window in exact one-point perspective, oil on panel, walnut, ochre and slate blue. No text, no logos, no religious figures, no faces.`
+`르네상스 인문주의 분위기로 표현한 {subject}: 맑은 측면 자연광이 드는 학자의 서재, 펼쳐진 대형 책, 지구본, 놋쇠 컴퍼스와 혼천의, 정확한 일점 투시도법으로 창밖에 보이는 고전풍 아치, 패널에 그린 유화, 호두나무색, 황토색, 슬레이트 블루. 텍스트, 로고, 종교적 인물, 얼굴은 넣지 마세요.`
 
 ## 카피의 어조
 소리 내어 추론하는 1인칭으로 차분하고 잘 짜인 문장을 쓰세요. 균형 잡힌 절, 역사의 예를 쓰고 독자를 함께 공부하는 동료로 대하세요. 독단과 감탄은 피하세요. 예: 먼저 사물 그 자체를 살펴보고, 남들이 그것을 두고 한 말은 그다음에 보자.

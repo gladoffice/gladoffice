@@ -7,6 +7,7 @@ swatch: ["#F1ECE2", "#E8A7A1", "#8FB3C9", "#E9C97A", "#9C8DB8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"86d15e6a"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 厚い盛り上げ、硬い輪郭、激しく切りつけるような身振り、暗く濁った色、端から端まで埋めた画面。
 
 ## 画像生成プロンプトのテンプレート
-`Lyrical abstraction of {subject}: thinned paint poured and soaked into raw unprimed canvas, soft bleeding stained edges, translucent overlapping veils of rose, sky blue, pale gold and lilac, colour drifting off one side, large areas of bare canvas. No text, no logos, no faces.`
+`{subject}を表現した叙情的抽象：薄めた絵具を下塗りしていない生のキャンバスに流し込んで染み込ませる、にじんだ柔らかな染みの縁、バラ色、空色、淡い金、ライラックの半透明に重なる薄い覆い、色が片側に流れ出す、むき出しのキャンバスを大きく残す。テキストなし、ロゴなし、顔なし。`

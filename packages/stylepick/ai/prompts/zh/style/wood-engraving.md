@@ -7,6 +7,7 @@ swatch: ["#F7F4EC", "#0E0D0C", "#4A4743", "#C9C3B6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"cdd20c3e"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 麻胶版式的粗大刀痕；灰色晕染；海报尺寸；白底黑线勾轮廓；颜色太多。
 
 ## 生图提示词模板
-`Wood engraving of {subject}: fine white lines cut into end-grain boxwood and printed in dense black, tones from rows of parallel white lines and small flicks, lines following the form, small crisp vignette centred on white paper. No text, no logos, no signatures.`
+`木口木刻版画，描绘{subject}：纤细的白线刻在黄杨木端面上，以浓黑油墨印出，明暗由成排平行的白线和细小的短划构成，线条顺着形体走，白纸上居中的小幅精致装饰画。不要文字、标志和签名。`

@@ -7,6 +7,7 @@ swatch: ["#F4F0E6", "#1C1C1C", "#6B6B66", "#A9A9A2", "#D9D4C7"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7eb83e1a"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 細部の描き込み、多数の筆致、色彩、きれいに飾った配置、素早く飛び散る墨、落款や題字。
 
 ## 画像生成プロンプトのテンプレート
-`Bada Shanren ink painting of {subject}: every object drawn with only three to five slow, round, blunt strokes of black and grey ink, no texture strokes and no shading; the shapes odd and top-heavy, a large rounded top balanced on a tiny point or edge, tilted as if about to roll, slightly comic and aloof; objects set far apart and floating on blank paper with almost no ground, at least two thirds of the sheet empty; a deliberately strange, sparse composition. No colour, no text, no seals, no calligraphy, no logos.`
+`{subject}を描いた八大山人の水墨画：どの物も、ゆっくりとした丸く鈍い黒と灰色の墨の筆致を3〜5本だけで描き、肌理を表す皴も陰影も使わない；形は奇妙で頭でっかちで、大きく丸い上部が小さな一点や縁の上で釣り合い、今にも転がりそうに傾き、少しこっけいでよそよそしい；物は互いに遠く離して余白の紙に浮かせ、地面はほとんど描かず、紙面の少なくとも3分の2は空白とする；意図的に奇妙でまばらな構図。彩色、文字、印章、書、ロゴは入れない。`

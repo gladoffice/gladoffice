@@ -7,6 +7,7 @@ swatch: ["#B23A26", "#8E2A1C", "#D8603E", "#4A1E14", "#C94B32"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4dad0e61"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 平らな赤の塗装、プラスチックの光沢、空いた背景、赤とその陰影以外の色は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Carved cinnabar lacquer showing {subject}: deep relief carved through many layers of vermilion lacquer, dense peonies, scrolling clouds and fine diaper-pattern ground, crisp undercut edges, warm red with dark shadows in the recesses, soft raking light. No text, no logos, no faces.`
+`{subject}を見せる堆朱：朱漆を何層にも重ねて深く彫り抜いた高い浮き彫り、密な牡丹、渦巻く雲、細かな菱形文様の地、鮮明なアンダーカットの縁、窪みに濃い影が落ちる暖かな赤、柔らかな斜めからの光。文字、ロゴ、顔は入れない。`

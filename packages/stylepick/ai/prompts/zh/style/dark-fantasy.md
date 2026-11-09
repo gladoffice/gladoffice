@@ -7,6 +7,7 @@ swatch: ["#1A1C1E", "#3C4038", "#6B6A5C", "#8A8F94", "#6E2B24"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"892087f2"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 血腥和肢解、恶魔或宗教形象、鲜艳饱和的颜色、干净的英雄式打光。
 
 ## 生图提示词模板
-`Dark fantasy painting of {subject}: gloomy stone ruins, twisted dead trees, black water and cold fog under a low overcast sky, muted desaturated grey-green and ash with one dull ember red, weak diffuse light, heavy textured brushwork. No text, no logos, no gore, no religious figures, no faces.`
+`{subject}的黑暗奇幻绘画：阴沉的石头废墟，扭曲的枯树，低垂阴云下的黑水与寒雾，低饱和的灰绿与灰烬色，点缀一抹暗淡的余烬红，微弱的漫射光，厚重的肌理笔触。不要文字，不要标志，不要血腥画面，不要宗教人物，不要人脸。`

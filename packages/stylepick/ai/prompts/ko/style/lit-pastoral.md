@@ -7,6 +7,7 @@ swatch: ["#F2EEDC", "#8DAA6B", "#C9B26E", "#6E8FA8", "#5B6B3E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7aada423"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 농기계의 사실적 묘사, 키치한 시골집의 상투적 표현, 과포화된 엽서의 초록, 만화 양.
 
 ## 이미지 프롬프트 템플릿
-`Pastoral-poetry mood for {subject}: rolling meadows with a grazing flock, a slow stream under willows, a simple stone wall, soft golden afternoon light with long gentle shadows, low horizon and wide open sky, gentle oil or watercolor landscape. No text, no logos, no faces.`
+`{subject}에 어울리는 목가시 분위기: 풀을 뜯는 양 떼가 있는 완만한 초원, 버드나무 아래로 느리게 흐르는 개울, 소박한 돌담, 길고 부드러운 그림자를 드리우는 은은한 황금빛 오후의 빛, 낮은 지평선과 탁 트인 넓은 하늘, 부드러운 유화 또는 수채 풍경. 텍스트, 로고, 얼굴은 넣지 마세요.`
 
 ## 카피의 어조
 현재 시제의 부드럽고 음악적인 시구를 쓰세요. 목동의 목소리나 동료에게 건네는 말로 계절, 꽃, 가축 떼, 소박한 즐거움을 다정하게 부르세요. 아이러니와 도시 소음은 피하세요. 예: 시냇가에 와서 앉아라. 양들은 우리 없이도 집으로 가는 길을 안다.

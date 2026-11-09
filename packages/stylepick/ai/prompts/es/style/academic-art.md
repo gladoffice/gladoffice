@@ -7,6 +7,7 @@ swatch: ["#2B2621", "#EDE6DA", "#9C8F7E", "#5D6E7E", "#A33A2F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f70bd7ea"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una superficie de mármol pulido o seda representada con detalle exact
 Desnudos, pinceladas visibles, bordes de boceto, objetos modernos, color gráfico plano.
 
 ## Plantilla de prompt de imagen
-`Nineteenth-century French academic salon oil painting of {subject}, as it would hang in a museum: oil on canvas with an invisibly smooth, enamel-like finish, idealised and slightly theatrical staging in a balanced classical composition, one classical touch such as a marble balustrade or a bronze urn, cool silvery-grey daylight from the upper left with warm brown shadows, a muted palette of grey-blue, ivory, olive and umber, old golden varnish and faint fine craquelure over the whole surface; clearly a painting, never a photograph. No text, no logos, no frame, no nudity, no people, no faces.`
+`Óleo de salón académico francés del siglo XIX de {subject}, tal como colgaría en un museo: óleo sobre lienzo con un acabado invisiblemente liso, parecido al esmalte, puesta en escena idealizada y algo teatral en una composición clásica equilibrada, un toque clásico como una balaustrada de mármol o una urna de bronce, luz diurna fría de un gris plateado desde arriba a la izquierda con sombras marrones cálidas, paleta apagada de azul grisáceo, marfil, oliva y tierra de sombra, viejo barniz dorado y fina craquelación tenue sobre toda la superficie; claramente una pintura, nunca una fotografía. Sin texto, sin logotipos, sin marco, sin desnudos, sin personas, sin rostros.`

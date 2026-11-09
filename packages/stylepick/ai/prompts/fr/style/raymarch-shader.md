@@ -7,6 +7,7 @@ swatch: ["#101828", "#F2E9DC", "#E26D5A", "#6EC5B8", "#3C4C7A"]
 winsBack: []
 finish: [gradient]
 tier: short
+source: {"prompt":"e4ddab7d"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une forme aux fusions douces qui se perd dans le brouillard.
 Des textures photographiques, des arêtes polygonales dures, des scènes multicolores encombrées, du grain de film.
 
 ## Modèle de prompt d’image
-`Raymarched shader render of {subject}: smooth signed-distance forms that melt into one another, an infinite repeating field of the forms fading into coloured fog, soft shadows and ambient occlusion, matte surfaces with a small highlight, two- or three-colour palette, clean real-time computer-graphics look. No text, no logos, no faces.`
+`Rendu de shader en ray marching de {subject} : formes lisses à champ de distance signé qui fondent les unes dans les autres, champ infini de ces formes répétées s’estompant dans une brume colorée, ombres douces et occlusion ambiante, surfaces mates avec un petit reflet, palette de deux ou trois couleurs, aspect net d’image de synthèse en temps réel. Pas de texte, pas de logo, pas de visage.`

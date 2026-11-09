@@ -7,6 +7,7 @@ swatch: ["#FFF8E7", "#1A1A1A", "#F24E3E", "#2F7DE1", "#FFC93C"]
 winsBack: [svg-illustration]
 finish: [matte]
 tier: full
+source: {"prompt":"ee843f71"}
 ---
 
 ## 表現方法
@@ -22,7 +23,7 @@ tier: full
 グラデーション、写実的な人体、手足が長く顔のない企業向け人物イラスト、細い線や太さが変わる輪郭、7色以上、細かすぎる描写は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Bold-outline cartoon illustration of {subject} with thick even black outlines, flat bright fills, simple one-step cel shading, clear-line clarity and rounded friendly shapes. No text, no logos, no people, no faces.`
+`{subject}を描いた太い輪郭線のカートゥーンイラスト：太く均一な黒の輪郭線、平らな鮮やかな塗り、ワンステップの単純なセル影、クリアラインの明快さと丸みのある親しみやすい形。文字、ロゴ、人物、顔は入れない。`
 
 ## コードに関する注意
 このスタイルはSVGに適しています。輪郭は1種類の太さ（幅1440pxで約4px）、角の結合は丸く、塗りはページの配色から選んだ単色にし、1点のイラストを最大40形状にしてください。描画後にSVG品質基準で確認してください。丸みのある、または太くどっしりした見出し書体と、同じ太い枠線のボタンを組み合わせてください。

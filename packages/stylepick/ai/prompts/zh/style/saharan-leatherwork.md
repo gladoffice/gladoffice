@@ -7,6 +7,7 @@ swatch: ["#A4362A", "#2F6B45", "#D9A63A", "#1E1814", "#C8A57A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"389df8b4"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 人造革的亮光、印刷图案、西部马鞍雕花、颜色过多、服饰扮演场景。
 
 ## 生图提示词模板
-`Saharan leatherwork showing {subject}: goatskin dyed red, green, yellow and black, geometric cut-leather appliqué, fine incised and stamped lines, long fringes and small metal studs, warm side light on soft leather. No text, no logos, no faces.`
+`撒哈拉皮革工艺，呈现{subject}：染成红、绿、黄、黑的山羊皮，几何形的剪皮贴花，细密的刻线和压印线，长流苏和小金属铆钉，暖色侧光照在柔软的皮革上。不要文字，不要标志，不要人脸。`

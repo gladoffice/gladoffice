@@ -7,6 +7,7 @@ swatch: ["#D9B98C", "#A9825A", "#6B4E35", "#EFE3CF"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1f3bddd6"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 教会のファサード、十字架や聖人、奥行きのない平面的な線画、冷たい灰色の石、上下交互になっていない組紐。
 
 ## 画像生成プロンプトのテンプレート
-`Georgian carved stone ornament style showing {subject}: deep-cut interlace knots, braided bands and vine scrolls with grape clusters in warm sandstone relief, low raking sun casting sharp shadows in every groove, weathered edges. No text, no logos, no faces, no religious figures, no crosses.`
+`{subject}を表したジョージアの石彫装飾風：深く彫り込んだ組紐の結び目、編んだ帯、ぶどうの房を伴う蔓唐草を暖かな砂岩のレリーフで、低い斜めの日差しがすべての溝にくっきりした影を落とす、風化した縁。文字なし、ロゴなし、顔なし、宗教的人物なし、十字なし。`

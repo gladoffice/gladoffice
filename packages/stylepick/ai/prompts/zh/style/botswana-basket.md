@@ -7,6 +7,7 @@ swatch: ["#EBDDBF", "#8B5A2B", "#4A2E1A", "#C49A6C", "#F6F0E2"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"3f2babf3"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 鲜艳的合成染料、松散的镂空编法、旅游店里成摞的篮子。
 
 ## 生图提示词模板
-`Botswana coiled basket showing {subject}: wide shallow open bowl of palm strips stitched over a grass or vine core, natural cream with chestnut and dark brown root- or bark-dyed zigzags, triangles and rings radiating from the centre, soft daylight on plain sand-coloured ground. No text, no logos, no faces.`
+`呈现{subject}的博茨瓦纳盘绕编篮：宽而浅的敞口碗，用棕榈叶条缠缝在草束或藤芯上，奶油本色上用树根或树皮染成栗褐和深褐的锯齿、三角和环纹，从中心向外放射，素净沙色底上的柔和日光。不要文字、标志、人脸。`

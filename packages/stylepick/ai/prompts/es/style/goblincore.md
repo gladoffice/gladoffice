@@ -7,6 +7,7 @@ swatch: ["#4B3A26", "#6E7B3A", "#A7A35A", "#8A5A3C", "#C9B68C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"47157e1a"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un grupo de musgo, hongos y un pequeño objeto encontrado, visto a ras
 Estética de hadas pulida y adorable, colores pastel, personajes de duendes de dibujos animados, fondos de estudio limpios.
 
 ## Plantilla de prompt de imagen
-`Goblincore image of {subject}: ground-level forest floor, moss cushions, mushrooms, snails, wet leaves and small found treasures, shallow focus, mud brown, moss green and lichen yellow, damp dull surfaces. No text, no logos, no faces.`
+`Imagen goblincore de {subject}: suelo del bosque a ras de tierra, cojines de musgo, setas, caracoles, hojas mojadas y pequeños tesoros encontrados, enfoque poco profundo, marrón barro, verde musgo y amarillo liquen, superficies húmedas y apagadas. Sin texto, sin logotipos, sin rostros.`

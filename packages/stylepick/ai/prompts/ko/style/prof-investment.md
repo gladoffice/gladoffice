@@ -7,6 +7,7 @@ swatch: ["#0E3B34", "#F2F2EE", "#5F6A6A", "#9DB5A8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ee69986e"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 황소와 곰 조각상, 동전 더미, 상승 화살표, 빛나는 거래 화면, 전략을 뜻하는 체스 말.
 
 ## 이미지 프롬프트 템플릿
-`Investment-management visual style showing {subject}: quiet architectural detail, stone and glass in cool morning light, deep green and slate palette, long shadows, strict geometric composition, generous empty space. No text, no logos, no coins, no stock charts, no faces.`
+`투자 운용 비주얼 스타일로 표현한 {subject}: 차가운 아침 빛 속의 고요한 건축 디테일, 돌과 유리, 짙은 초록과 슬레이트 팔레트, 긴 그림자, 엄격한 기하학적 구도, 넉넉한 빈 공간. 텍스트, 로고, 동전, 주가 차트, 얼굴을 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 같은 나무나 돌담을 담은 기존의 날짜 있는 연속 사진을 동일하게 잘라 쓰세요. 스몰 멀티플로 읽을 가치가 있는 차트를 만드세요. 쉽게 쓰고 숫자로 자신감을 전하세요.

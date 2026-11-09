@@ -7,6 +7,7 @@ swatch: ["#1A1E26", "#9AA5B4", "#D8DEE6", "#5E4B6B", "#C9A24A"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"41f57c97"}
 ---
 
 ## Cómo funciona
@@ -22,7 +23,7 @@ Toma solo un patrón de rayas o una silueta torcida.
 Sangre explícita, imágenes de terror real, rostros de personajes, colores vivos y alegres, superficies de CG lisas.
 
 ## Plantilla de prompt de imagen
-`Gothic whimsical stop-motion set of {subject}: spindly handmade puppets and props, stripes, crooked architecture, moonlit blue-grey palette with one warm window light, low fog, visible handmade materials. No text, no logos, no people, no faces, no gore.`
+`Decorado gótico y caprichoso de stop motion de {subject}: marionetas y accesorios hechos a mano y larguiruchos, rayas, arquitectura torcida, paleta azul grisáceo a la luz de la luna con la luz cálida de una sola ventana, niebla baja, materiales artesanales visibles. Sin texto, sin logotipos, sin personas, sin rostros, sin escenas sangrientas.`
 
 ## Notas de código
 Las imágenes deben ser archivos ráster generados. Usa un fondo azul grisáceo oscuro, texto gris pálido y el acento cálido con moderación. Van bien una tipografía de títulos fina o condensada y elementos ligeramente inclinados; mantén recto el texto del cuerpo.

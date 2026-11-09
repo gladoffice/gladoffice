@@ -7,6 +7,7 @@ swatch: ["#1B2630", "#3F5A66", "#C98B4E", "#E8D8B8", "#0E1114"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"408bdec9"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo el recorte panorámico con una fuente de luz cálida dentro de la esce
 Etalonaje naranja y verde azulado excesivo, barras negras falsas sobre un encuadre normal, destellos por todas partes y detalle HDR en las sombras.
 
 ## Plantilla de prompt de imagen
-`Cinematic film still of {subject}: 2.39:1 anamorphic widescreen frame, subject off-centre beside a large quiet area, light from practical lamps and windows in the scene, shallow focus with oval bokeh, one faint horizontal flare, restrained grade of cool shadows and warm light, fine grain. No text, no logos, no faces.`
+`Fotograma cinematográfico de {subject}: encuadre panorámico anamórfico 2.39:1, sujeto descentrado junto a una gran zona tranquila, luz de lámparas y ventanas de la propia escena, enfoque poco profundo con bokeh ovalado, un tenue destello horizontal, corrección de color contenida de sombras frías y luz cálida, grano fino. Sin texto, sin logotipos, sin rostros.`

@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#F5F7FA", "#1D2B53", "#2BB673", "#FFB547"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c7262a9c"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo la barra de progreso verde con un botón claro para el siguiente paso.
 Birretes sobre portátiles, bombillas sobre cabezas, personas isométricas flotantes, filas de tarjetas de cursos idénticas con fotos de banco de imágenes, confeti de gamificación por todas partes.
 
 ## Plantilla de prompt de imagen
-`Online-learning visual style showing {subject}: cheerful flat illustration with clean geometric shapes, notebooks, screens and progress bars as simple forms, white and pale grey with deep navy, fresh green and warm amber, tidy grid, generous negative space. No text, no logos, no real platform UI, no faces.`
+`Estilo visual de educación en línea que muestra {subject}: ilustración plana alegre con formas geométricas limpias, cuadernos, pantallas y barras de progreso como formas sencillas, blanco y gris pálido con azul marino profundo, verde fresco y ámbar cálido, cuadrícula ordenada, amplio espacio negativo. Sin texto, sin logotipos, sin interfaces reales de plataformas, sin rostros.`
 
 ## Más allá de lo convencional
 Muestra material real de las lecciones, un ejemplo resuelto o una diapositiva anotada por el docente, como imagen principal; diseña un mapa del curso como una línea de transporte con estaciones; deja que cada materia tenga su propio color y estilo de ilustración.

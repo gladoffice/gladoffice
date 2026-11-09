@@ -7,6 +7,7 @@ swatch: ["#F7F5F0", "#22313F", "#E4572E", "#29A19C", "#F3A712"]
 winsBack: [basic-shape-clipart, svg-illustration]
 finish: [matte]
 tier: full
+source: {"prompt":"809a2243"}
 ---
 
 ## Cómo funciona
@@ -22,7 +23,7 @@ Toma solo uno o dos iconos pequeños y planos dibujados con las mismas formas y 
 El estilo de figuras corporativas de extremidades largas, iconos tecnológicos genéricos como nubes y engranajes, degradados, contornos, sombras paralelas, más de cinco colores.
 
 ## Plantilla de prompt de imagen
-`Clean flat vector illustration of {subject} with simplified geometric shapes, no outlines, no gradients, a limited palette of five colours, balanced negative space and crisp edges. No text, no logos, no people, no faces.`
+`Ilustración vectorial plana y limpia de {subject} con formas geométricas simplificadas, sin contornos, sin degradados, una paleta limitada de cinco colores, espacio negativo equilibrado y bordes nítidos. Sin texto, sin logotipos, sin personas, sin rostros.`
 
 ## Notas de código
 Dibuja las ilustraciones en SVG: rellenos planos solo de la paleta de la página, radios de esquina compartidos, menos de 50 formas y sin trazos salvo que se usen en todas partes. Renderiza y comprueba según el control de calidad SVG. Usa una sans geométrica, botones planos y una familia de iconos sencilla y coherente.

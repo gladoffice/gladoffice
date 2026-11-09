@@ -7,6 +7,7 @@ swatch: ["#1C8FA6", "#1E3F8A", "#F2EEE3", "#6B3E26", "#A7D3D8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9a5121ff"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una roseta radial cobalto y turquesa con contornos marrones sobre fond
 Superficies mate, formatos cuadrados, rojo o violeta, flores naturalistas amontonadas.
 
 ## Plantilla de prompt de imagen
-`Rishtan ceramics showing {subject}: round plate seen from above, white-slipped red earthenware, radiating design of a central rosette, pomegranates, almond shapes and leafy branches painted in cobalt and turquoise with fine dark-brown outlines, under a transparent ishkor alkaline glaze with slight pooling and fine crackle, leaf-band rim. No text, no logos, no people, no faces.`
+`Cerámica de Rishtan que muestra {subject}: plato redondo visto desde arriba, barro rojo con engobe blanco, diseño radial de una roseta central, granadas, formas de almendra y ramas con hojas pintadas en cobalto y turquesa con finos contornos marrón oscuro, bajo un vidriado alcalino transparente de ishkor con ligeras acumulaciones y un fino craquelado, borde de banda de hojas. Sin texto, sin logotipos, sin personas, sin rostros.`

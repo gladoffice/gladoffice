@@ -7,6 +7,7 @@ swatch: ["#E8E0C9", "#3A3835", "#7D7A72", "#BDB59F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9ec6a42a"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 컬러, 매끈한 사진처럼 보일 만큼 미세한 망점, 선명한 벡터 점, 순백 종이, 읽을 수 있는 제목이나 본문 단.
 
 ## 이미지 프롬프트 템플릿
-`Coarse black halftone newspaper print of {subject}: large visible dots at 45 degrees, ink spread in the shadows, slight blur, thin yellowed newsprint with fibres and faint show-through, dark grey blacks. No readable text, no headlines, no logos, no faces.`
+`{subject}의 굵은 검정 하프톤 신문 인쇄: 45도로 놓인 큰 점이 눈에 띄고, 그림자 부분에 잉크가 번지고, 약간 흐릿하며, 섬유가 보이고 뒷면이 희미하게 비치는 얇고 누렇게 바랜 신문지, 짙은 회색 검정. 읽을 수 있는 텍스트, 헤드라인, 로고, 얼굴을 넣지 마세요.`

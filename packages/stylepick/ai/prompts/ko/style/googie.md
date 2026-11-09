@@ -7,6 +7,7 @@ swatch: ["#3FB8AF", "#F26B5B", "#F7F3E8", "#F2B134", "#2E4A62"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a659800d"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 읽을 수 있는 간판, 밤의 네온 광채, 로켓과 행성, 크롬으로 꾸민 다이너 실내, 녹슨 폐허.
 
 ## 이미지 프롬프트 템플릿
-`Googie architecture showing {subject}: roadside building with an upswept cantilevered roof, blank boomerang and starburst sign pylons, angled plate glass, terrazzo and stone walls, turquoise, coral, cream and mustard against a hard blue sky, low-angle view. No text, no letters on signs, no logos, no people, no faces.`
+`{subject}의 모습을 담은 구기 건축: 위로 휜 캔틸레버 지붕이 있는 도로변 건물, 아무것도 적히지 않은 부메랑과 스타버스트 간판 기둥, 비스듬한 판유리, 테라초와 석재 벽, 강렬한 푸른 하늘을 배경으로 한 청록, 코랄, 크림, 머스터드, 로 앵글 시점. 텍스트 없음, 간판에 글자 없음, 로고 없음, 사람 없음, 얼굴 없음.`

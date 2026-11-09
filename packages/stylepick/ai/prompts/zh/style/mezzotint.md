@@ -7,6 +7,7 @@ swatch: ["#120F0D", "#3A322C", "#8C7F70", "#E8DFCC"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c7e43668"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 看得见的排线、硬轮廓、大面积亮白、上色、把照片压暗冒充。
 
 ## 生图提示词模板
-`Mezzotint print of {subject}: velvety deep black ground, forms scraped and burnished up toward the light, long soft tonal gradations, single warm black ink on cream paper, light from one side, most of the image in shadow. No text, no logos, no faces.`
+`美柔汀版画，描绘{subject}：丝绒般深邃的黑色底，形体由刮擦和打磨向光亮处显现，长而柔和的色调渐变，奶油色纸上单一的暖黑色油墨，光线来自一侧，画面大部分处于阴影中。不要文字、标志和人脸。`

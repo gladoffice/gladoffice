@@ -7,6 +7,7 @@ swatch: ["#EFE4CC", "#6B4423", "#9C6B3F", "#C9A57A", "#3A2615"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6b9dc110"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un lavis brun transparent sous quelques traits de plume rapid
 L’encre noire, les lavis colorés, les traits mécaniques, un modelé exhaustif, le papier blanc éclatant.
 
 ## Modèle de prompt d’image
-`Quill-pen and bistre wash drawing of {subject}: quick warm brown ink lines that swell and run dry, two or three transparent washes of the same brown, cream laid paper, light left as bare paper, background only suggested. No text, no logos, no signatures.`
+`Dessin à la plume d’oie et au lavis de bistre représentant {subject} : traits d’encre brune chaude, rapides, qui s’épaississent et s’assèchent, deux ou trois lavis transparents du même brun, papier vergé crème, lumière laissée en réserve sur le papier nu, fond seulement suggéré. Pas de texte, pas de logo, pas de signature.`

@@ -7,6 +7,7 @@ swatch: ["#FFF8EC", "#F2A541", "#E2574C", "#5BA4CF", "#7CB563"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"78a33885"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo los trazos de crayón de cera con el grano del papel visible a través
 Rellenos suaves como vectores, sombreado 3D, rostros de mascota de ojos grandes, color sólido que oculte el papel y tonos neón.
 
 ## Plantilla de prompt de imagen
-`Children's picture-book illustration of {subject} in colored pencil and wax crayon on toothy paper: visible strokes and paper grain, warm cheerful colors, gently naive proportions, cream paper showing through. No text, no logos, no vector smoothness, no 3D shading, no big-eyed mascot faces.`
+`Ilustración de álbum infantil de {subject} en lápiz de color y cera sobre papel con grano: trazos y grano del papel visibles, colores cálidos y alegres, proporciones suavemente ingenuas, el papel crema asomando. Sin texto, sin logotipos, sin suavidad vectorial, sin sombreado 3D, sin caras de mascota de ojos grandes.`

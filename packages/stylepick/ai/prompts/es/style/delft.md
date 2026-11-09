@@ -7,6 +7,7 @@ swatch: ["#F8F7F2", "#1D3F8F", "#5C7FC0", "#C3D0EA"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f8e73427"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un azulejo azul y blanco con adornos en las esquinas.
 Otros colores, azul digital plano sin aguadas, escenas apretadas de borde a borde y molinos en todas las superficies.
 
 ## Plantilla de prompt de imagen
-`Delft blue faience style showing {subject}: cobalt brush painting on white tin glaze, fine dark outlines with pale blue washes, square tile with small corner ornaments, soft glaze sheen and fine crazing. No text, no logos, no faces.`
+`Estilo de fayenza azul de Delft que muestra {subject}: pintura al pincel de cobalto sobre esmalte estannífero blanco, finos contornos oscuros con aguadas azul pálido, azulejo cuadrado con pequeños ornamentos en las esquinas, suave brillo del esmalte y fino cuarteado. Sin texto, sin logotipos, sin rostros.`

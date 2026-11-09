@@ -7,6 +7,7 @@ swatch: ["#0F0D12", "#3A0E16", "#7A1E2A", "#4A4652", "#D8D2C8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e1fe22db"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una forma de arco apuntado o un patrón de encaje negro con un acento 
 Sangre explícita, montones de calaveras, crucifijos y santos como decoración, naranja de Halloween, texturas de plástico barato.
 
 ## Plantilla de prompt de imagen
-`Gothic image of {subject}: pointed arches, tall narrow windows, wrought iron and black lace patterns, deep crimson and black, cold moonlight and warm candlelight on ornate edges, dark quiet centre. No text, no logos, no gore, no religious figures, no faces.`
+`Imagen gótica de {subject}: arcos apuntados, ventanas altas y estrechas, patrones de hierro forjado y encaje negro, carmesí intenso y negro, fría luz de luna y cálida luz de velas sobre bordes ornamentados, centro oscuro y silencioso. Sin texto, sin logotipos, sin escenas sangrientas, sin figuras religiosas, sin rostros.`

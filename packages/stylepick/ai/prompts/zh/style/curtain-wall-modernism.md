@@ -7,6 +7,7 @@ swatch: ["#2B2621", "#6E5A43", "#8C9196", "#D9D4C8", "#4F6470"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"aae8cd4f"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 曲面玻璃异形、彩色外墙板、装饰性楼冠、人群、镜头眩光。
 
 ## 生图提示词模板
-`Glass curtain-wall modernism showing {subject}: slab tower of bronze-tinted glass behind thin vertical steel mullions, strict repeating grid reflecting the sky, open travertine plaza, black, bronze and cool grey, clear daylight, low-angle view. No text, no logos, no people, no faces.`
+`玻璃幕墙现代主义，画面呈现{subject}：细长的垂直钢制竖梃后面是古铜色玻璃的板式塔楼，严整重复的网格映出天空，开阔的洞石广场，黑色、古铜色与冷灰色，晴朗的日光，低角度仰视。不要文字，不要标志，不要人物，不要人脸。`

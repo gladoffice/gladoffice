@@ -7,6 +7,7 @@ swatch: ["#4A1F14", "#1E4D3A", "#9E1B23", "#C9A14A", "#EDE3CC"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"e8be8963"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une couronne de laurier ou une palmette dorée en petit ornem
 Les courbes et les pastels rococo, l’or partout, les emblèmes militaires et les aigles, l’encombrement.
 
 ## Modèle de prompt d’image
-`Empire style interior showing {subject}: dark mahogany furniture with gilt-bronze mounts, laurel wreaths, palmettes and winged-lion feet, draped silk in emerald and crimson, symmetrical wall panels, polished gold against deep green, candlelit glow. No text, no logos, no people, no faces, no portraits, no military emblems, no imperial insignia, no eagles.`
+`Intérieur de style Empire représentant {subject} : meubles en acajou sombre à montures en bronze doré, couronnes de laurier, palmettes et pieds en forme de lion ailé, soies drapées émeraude et cramoisi, panneaux muraux symétriques, or poli sur vert profond, lueur de bougies. Sans texte, sans logo, sans personne, sans visage, sans portrait, sans emblème militaire, sans insigne impérial, sans aigle.`

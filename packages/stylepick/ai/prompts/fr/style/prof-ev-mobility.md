@@ -7,6 +7,7 @@ swatch: ["#F6F7F8", "#D9DDE1", "#1C1F24", "#21C7A8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"316e1c2f"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez que l’accent électrique sur un grand chiffre d’autonomie.
 Éclairs, prises qui se changent en feuilles, circuits bleus lumineux, voiture seule sur un lac salé.
 
 ## Modèle de prompt d’image
-`Electric-mobility visual style showing {subject}: clean bright city street, smooth vehicle forms in matte white, a charging cable at a kerbside post, flat even daylight, white and light grey palette with one electric teal accent, minimal composition. No text, no logos, no lightning bolts, no faces.`
+`Style visuel mobilité électrique montrant {subject} : rue de ville propre et lumineuse, formes de véhicules lisses en blanc mat, un câble de recharge à une borne en bordure de trottoir, lumière du jour plate et uniforme, palette blanc et gris clair avec un seul accent turquoise électrique, composition minimale. Pas de texte, pas de logo, pas d’éclair, pas de visage.`
 
 ## Au-delà des codes
 Faites d’un vrai plan de ville le graphisme principal, itinéraires dans la couleur d’accent ; montrez le moment calme d’une recharge au crépuscule ; mettez en titre l’autonomie et la durée du trajet plutôt que la puissance.

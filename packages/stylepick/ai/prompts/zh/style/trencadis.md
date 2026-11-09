@@ -7,6 +7,7 @@ swatch: ["#F4F0E6", "#2E7FC1", "#F2B51D", "#2E9E5B", "#D9472B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ee8a6d7b"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 方格网状的马赛克小块、平面、按彩虹顺序排色、碎片之间没有灰缝。
 
 ## 生图提示词模板
-`Catalan trencadís mosaic showing {subject}: irregular broken glazed tile and crockery shards set in white mortar over curving organic forms, bright blue, yellow, green and red fragments with a few patterned pieces, Mediterranean sunlight. No text, no logos, no faces.`
+`加泰罗尼亚碎瓷马赛克，呈现{subject}：不规则的上釉碎瓷砖和碎陶瓷片嵌在白色灰浆中，覆盖曲线起伏的有机造型，鲜艳的蓝、黄、绿、红碎片，夹杂几块带图案的碎片，地中海阳光。不要文字、标志和人脸。`

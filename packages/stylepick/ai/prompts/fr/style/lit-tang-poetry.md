@@ -7,6 +7,7 @@ swatch: ["#EFE7D6", "#2F3A3F", "#5E8C7A", "#B04A35", "#C9A35B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"340ecac0"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez qu’une lune au-dessus de crêtes en bleu-vert et encre.
 Calligraphie et sceaux en décor, costumes de série de palais, lanternes rouges partout, dégradés numériques lisses.
 
 ## Modèle de prompt d’image
-`Tang-poetry mood for {subject}: the moon over layered mountains, a lone boat on a wide river or a distant frontier pass, ink with blue-green mineral color on aged silk, long horizontal handscroll composition, generous empty mist. No text, no calligraphy, no seals, no logos, no faces.`
+`Ambiance de poésie des Tang pour {subject} : la lune au-dessus de montagnes étagées, une barque solitaire sur un large fleuve ou un col frontalier lointain, encre avec couleur minérale bleu-vert sur soie ancienne, longue composition horizontale en rouleau, généreuse brume vide. Pas de texte, pas de calligraphie, pas de sceau, pas de logo, pas de visage.`
 
 ## Ton des textes
 Vers compacts et équilibrés, en parallèles ; le paysage porte le sentiment, le dernier vers s’ouvre vers le lointain ou le temps. Mots simples, sans argot, sans explication. Exemple (inédit) : Givre sur la corde du bac, la lune déjà devant la barque.

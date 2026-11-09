@@ -7,6 +7,7 @@ swatch: ["#EDE3CC", "#C0392B", "#2E6B3F", "#E2B13C", "#1E1B18"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"fd69803c"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 グラデーションや陰影、鮮やかな合成色、完全な見当合わせ、紙を隠す密な背景は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Vietnamese Đông Hồ woodblock print style showing {subject}: flat colour blocks printed from carved wooden boards on pearly scallop-shell-coated paper, natural pigments of brick red, leaf green, turmeric yellow and charcoal black, firm black key lines, plump rounded animals and simple village motifs, slight registration shifts, narrow border. No text, no logos, no close-up faces.`
+`{subject}を表したベトナムのドンホー版画風：彫った木版で刷った平らな色面、真珠のような光沢のあるホタテ貝の貝殻粉を塗った紙、れんが色の赤、葉の緑、ウコンの黄、木炭の黒の天然顔料、しっかりした黒の主線、ふっくらと丸い動物と素朴な村のモチーフ、わずかな見当ずれ、細い縁取り。文字なし、ロゴなし、顔のアップなし。`

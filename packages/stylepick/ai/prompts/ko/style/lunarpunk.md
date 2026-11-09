@@ -7,6 +7,7 @@ swatch: ["#0E1430", "#243A6B", "#3FD1C4", "#9B6BE0", "#C9D4E8"]
 winsBack: [cyan-neon-on-black, glow]
 finish: [matte]
 tier: short
+source: {"prompt":"90684581"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 네온 간판, 딱딱한 SF 금속, 마젠타·시안 사이버펑크 배색, 대낮의 빛, 화면 전체를 덮는 과다 노출된 발광.
 
 ## 이미지 프롬프트 템플릿
-`Lunarpunk scene showing {subject}: moonlit eco-city, organic curved towers wrapped in vines, bioluminescent plants and mushrooms glowing soft teal and violet, silver moonlight reflected on still water, deep navy night. No text, no logos, no faces.`
+`루나펑크 장면으로 표현한 {subject}: 달빛이 비치는 생태 도시, 덩굴로 감싼 유기적 곡선 탑, 은은한 청록과 보라로 빛나는 발광 식물과 버섯, 고요한 물에 비친 은빛 달빛, 짙은 남색 밤. 텍스트, 로고, 얼굴은 넣지 마세요.`

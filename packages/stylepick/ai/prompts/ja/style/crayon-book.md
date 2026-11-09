@@ -7,6 +7,7 @@ swatch: ["#FFF8EC", "#F2A541", "#E2574C", "#5BA4CF", "#7CB563"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"78a33885"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 ベクターのように滑らかな塗り、3Dの陰影、大きな目のマスコット顔、紙を隠す不透明な単色、ネオン色。
 
 ## 画像生成プロンプトのテンプレート
-`Children's picture-book illustration of {subject} in colored pencil and wax crayon on toothy paper: visible strokes and paper grain, warm cheerful colors, gently naive proportions, cream paper showing through. No text, no logos, no vector smoothness, no 3D shading, no big-eyed mascot faces.`
+`色鉛筆とワックスクレヨンで凹凸のある紙に描いた{subject}の子ども向け絵本のイラスト：筆跡と紙の目が見え、暖かく楽しい色、素朴でやさしい比率、透けて見えるクリーム色の紙。文字、ロゴ、ベクターのなめらかさ、3Dシェーディング、目の大きなマスコットの顔は入れない。`

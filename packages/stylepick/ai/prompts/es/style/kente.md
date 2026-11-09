@@ -7,6 +7,7 @@ swatch: ["#E5B226", "#1F7A3D", "#C0272D", "#1B1B1B", "#2A4E9B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f009e1f2"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una tira tejida de bloques desplazados como banda estrecha.
 Imitaciones estampadas en trajes, escenas ceremoniales o de realeza, personas vestidas, color plano sin tejido.
 
 ## Plantilla de prompt de imagen
-`Kente-inspired woven textile as {subject}: narrow handwoven strips sewn edge to edge, alternating warp-faced stripes and weft-faced blocks offset into a checkerboard, gold, green, red, black and blue, visible weave texture, shown flat as a surface. No text, no logos, no people, no ceremony scenes.`
+`Textil tejido de inspiración kente como {subject}: estrechas tiras tejidas a mano cosidas de borde a borde, rayas de urdimbre y bloques de trama alternados y desplazados en tablero de ajedrez, dorado, verde, rojo, negro y azul, textura de tejido visible, mostrado plano como una superficie. Sin texto, sin logotipos, sin personas, sin escenas de ceremonias.`

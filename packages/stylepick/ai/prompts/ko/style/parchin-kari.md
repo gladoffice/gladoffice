@@ -7,6 +7,7 @@ swatch: ["#F5F2EC", "#1F4E8C", "#B5432E", "#3E7A5A", "#2A2A2A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"51aa5bc4"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 그려 넣은 음영, 튀어나온 부조, 흰 바탕 없이 빽빽한 패널, 번들거리는 플라스틱 느낌, 장면을 묘사한 그림.
 
 ## 이미지 프롬프트 템플릿
-`Parchin kari stone inlay showing {subject}: forms cut from lapis, carnelian, jade, malachite and onyx set flush into polished white marble, natural stone veining as shading, hairline joints, symmetrical panel with thin inlaid vine border. No text, no logos, no people, no faces.`
+`{subject}의 모습을 담은 파르친 카리 석재 상감: 청금석, 홍옥수, 옥, 공작석, 오닉스를 잘라 만든 형태를 광택 낸 흰 대리석 표면과 같은 높이로 끼워 넣은 것, 음영 역할을 하는 천연 돌결, 머리카락처럼 가는 이음매, 얇은 덩굴 상감 테두리를 두른 대칭형 패널. 글자, 로고, 사람, 얼굴은 넣지 마세요.`

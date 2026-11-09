@@ -7,6 +7,7 @@ swatch: ["#ECEAE4", "#5B6066", "#A9B0B5", "#C7A27A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1a1e7a4e"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 雰囲気を作るフィルター、生活雑誌風に配置した小道具、象徴性をあからさまに示す物、レンズフレア。
 
 ## 画像生成プロンプトのテンプレート
-`Minimalist-fiction mood around {subject}: an ordinary kitchen table or a half-empty parking lot in plain flat daylight, straight-on eye-level framing, one everyday object, muted beige and grey, nothing extra in the frame. No text, no logos, no faces.`
+`{subject}を中心にしたミニマリズム小説の雰囲気：飾りけのない平板な昼光の下の、ありふれた台所のテーブルか半分空いた駐車場、正面からの目線の高さの構図、日用品が1つ、落ち着いたベージュとグレー、画面に余計なものは何もない。テキストなし、ロゴなし、顔なし。`
 
 ## 文章の語り口
 平易な言葉で短い平叙文を書いてください。緊張は会話に託し、何も説明せず、大切なことは語らずに残してください。比喩や論評は避けてください。例：彼女は鍵をテーブルに置いた。彼はしばらくそれを見ていた。

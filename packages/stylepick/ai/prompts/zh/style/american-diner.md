@@ -7,6 +7,7 @@ swatch: ["#F4F1EA", "#C8102E", "#A8DCC8", "#1A1A1A", "#C0C4C8"]
 winsBack: []
 finish: [chrome]
 tier: short
+source: {"prompt":"d6bd4dd5"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 真实连锁店招牌、汽水标志、海报女郎、满屏霓虹、脏污破败感。
 
 ## 生图提示词模板
-`1950s American diner style showing {subject}: polished chrome trim and stools, red vinyl booths, black-and-white checkerboard floor, mint laminate counters with rounded corners, bright even ceiling light with hard metal reflections, cherry red, mint, white and chrome. No text, no logos, no brand signs, no faces.`
+`呈现{subject}的20世纪50年代美式餐馆风格：抛光的镀铬饰边和高脚凳，红色人造革卡座，黑白棋盘格地板，圆角的薄荷绿层压板台面，明亮均匀的顶灯与硬朗的金属反光，樱桃红、薄荷绿、白色和镀铬银。不要文字、标志、品牌招牌、人脸。`

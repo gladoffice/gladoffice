@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#F3F4F6", "#111111", "#FF5A1F", "#6B7280"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c8024cf4"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 到处是倒计时、闪烁的促销角标、虚假的库存紧张提示、杂乱的轮播图、礼盒和购物车图标。
 
 ## 生图提示词模板
-`E-commerce product visual style showing {subject}: clean product shot on a plain light sweep with soft shadow, consistent angle and scale, white and pale grey with one strong orange accent, orderly grid. No text, no logos, no real brands, no price badges, no faces.`
+`展现{subject}的电商产品视觉风格：产品图拍在素净的浅色无缝背景上，带柔和的阴影，角度与比例一致，白色与淡灰，加一处强烈的橙色点缀，井然有序的网格。不要文字，不要标志，不要真实品牌，不要价格角标，不要人脸。`
 
 ## 不落俗套的做法
 在白底图旁边加一张使用中的场景照；描述简短、写实，尺寸和材质放在最前；每行网格留一处编辑式的变化，一张大图或一段小故事。

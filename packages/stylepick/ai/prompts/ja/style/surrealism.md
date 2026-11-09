@@ -7,6 +7,7 @@ swatch: ["#E9DCC0", "#2D3A4A", "#C7783F", "#7FA0B8", "#3F3A33"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"274e2a18"}
 ---
 
 ## 表現方法
@@ -22,7 +23,7 @@ tier: full
 無作為な物体の混沌とした山、流血表現、グロテスクな身体、カートゥーン調、騒がしい質感、人物や顔。
 
 ## 画像生成プロンプトのテンプレート
-`Surrealist painting of {subject}: impossible juxtapositions, floating or melting objects, long sharp shadows across an empty plain, smooth precise rendering, clear low light and a deep blue-to-gold sky. No text, no logos, no people, no faces, no signature.`
+`{subject}を描いたシュルレアリスムの絵画：ありえない取り合わせ、宙に浮かぶ物や溶ける物、何もない平原に伸びる長く鋭い影、なめらかで精密な描写、澄んだ低い光、深い青から金色へ移る空。文字なし、ロゴなし、人物なし、顔なし、サインなし。`
 
 ## コードに関する注意
 画像には必ず生成したラスター画像を使ってください。十分な余白のある落ち着いた広々としたレイアウト、控えめなセリフ体、空から抽出した配色を使ってください。UIは動かさず、奇妙さは画像に担わせてください。

@@ -7,6 +7,7 @@ swatch: ["#F2E6CF", "#1F5F8B", "#E07A3F", "#2E3A4B", "#F4C95D"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4b065309"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 图里出现字母或海报标题、照片般的细节、超过五种颜色、数码般干净的边。
 
 ## 生图提示词模板
-`Vintage 1930s lithographic travel-poster illustration of {subject}: simplified bold shapes, smooth airbrushed gradient in the sky, a limited palette of five colors, strong graphic silhouettes, low dramatic viewpoint, slightly aged paper. No text, no letters, no title, no logos, no faces.`
+`以{subject}为主题的1930年代复古石版旅行海报插画：简化的大胆形体，天空中平滑的喷笔渐变，五色的有限色板，强烈的图形剪影，低矮而戏剧化的视点，略显老旧的纸张。不要文字、字母、标题、徽标、人脸。`

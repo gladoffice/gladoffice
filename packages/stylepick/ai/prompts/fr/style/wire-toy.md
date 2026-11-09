@@ -7,6 +7,7 @@ swatch: ["#9EA3A8", "#5B6066", "#D93A2B", "#2C6FB7", "#F2C12E"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"87281a48"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un contour en fil plié aux joints colorés.
 Carrosseries pleines, chrome poli, perfection industrielle, logos de marques copiés, cadrage misérabiliste.
 
 ## Modèle de prompt d’image
-`Handmade wire toy vehicle shaped as {subject}: bent galvanised and recycled wire drawing the form like a line in the air, bottle-cap wheels, a long steering rod, coloured plastic strips wrapped on the joints, on bare earth in daylight. No text, no logos, no faces.`
+`Jouet-véhicule en fil de fer fait main en forme de {subject} : fil galvanisé et de récupération plié qui dessine la forme comme un trait dans l’air, roues en capsules de bouteille, une longue tige de direction, bandes de plastique coloré enroulées sur les articulations, posé sur la terre nue en plein jour. Pas de texte, pas de logo, pas de visage.`

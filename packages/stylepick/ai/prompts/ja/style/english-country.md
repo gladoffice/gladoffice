@@ -7,6 +7,7 @@ swatch: ["#F3EEE3", "#C98A8A", "#7D9471", "#B9C4CF", "#8C6A4F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"da28557e"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 旗や赤い電話ボックス、王室のモチーフ、ショールームのような光沢と完璧さ、彩度の高い色、衣装で演じるような田園風の模倣は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`English country style showing {subject}: layered faded chintz and floral linen, painted pine dresser with mismatched china, climbing roses and lavender, soft grey diffuse rainy-day light with no hard shadows, faded rose, sage green, cream and duck-egg blue. No text, no logos, no flags, no faces.`
+`{subject}を表したイングリッシュカントリーのスタイル：重ねた色あせたチンツと花柄のリネン、不揃いな磁器の食器を並べた塗装の松材のドレッサー、つるバラとラベンダー、硬い影のない雨の日の灰色の柔らかな拡散光、色あせたローズ、セージグリーン、クリーム、ダックエッグブルー。文字なし、ロゴなし、旗なし、顔なし。`

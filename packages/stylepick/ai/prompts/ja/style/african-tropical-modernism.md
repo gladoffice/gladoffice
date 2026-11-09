@@ -7,6 +7,7 @@ swatch: ["#E9E4DA", "#9C9A94", "#B8562F", "#5C9BC4", "#2F3A33"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"55364e10"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 ガラスのカーテンウォール、つややかな現代のレンダリング、人混み、演出のための荒廃、コンクリートに付加した装飾。
 
 ## 画像生成プロンプトのテンプレート
-`African tropical modernism showing {subject}: 1950s to 70s concrete building with deep brise-soleil grids, perforated breeze-block screens, pilotis and wide overhangs, raw concrete and whitewash with panels of terracotta and sky blue, strong sun and sharp shadow, frangipani and palms. No text, no logos, no people.`
+`{subject}を表したアフリカの熱帯モダニズム：深いブリーズ・ソレイユの格子、穴あきブロックのスクリーン、ピロティ、大きく張り出した庇を備えた1950〜70年代のコンクリート建築、打放しコンクリートと白塗りの壁にテラコッタとスカイブルーのパネル、強い日差しとくっきりした影、プルメリアとヤシ。文字、ロゴ、人物は入れない。`

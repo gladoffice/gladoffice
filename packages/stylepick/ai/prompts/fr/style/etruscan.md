@@ -7,6 +7,7 @@ swatch: ["#EDE0C4", "#9A4A2C", "#C98A3E", "#4E8C80", "#2B2420"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"56bbbaef"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une bande de mer ondulée avec un dauphin bondissant.
 Symétrie appliquée, modelé, surfaces brillantes, silhouettes de vase à figures noires, mur surchargé.
 
 ## Modèle de prompt d’image
-`Etruscan tomb painting of {subject}: lively loose red-brown outlines on cream plaster, flat ochre, blue-green and terracotta fills, leaping dolphins, birds and slender trees, wavy sea bands. No text, no logos, no human faces.`
+`Peinture funéraire étrusque représentant {subject} : contours rouge-brun vifs et libres sur un enduit crème, aplats d’ocre, de bleu-vert et de terre cuite, dauphins bondissants, oiseaux et arbres élancés, bandes de mer ondulées. Sans texte, sans logo, sans visage humain.`

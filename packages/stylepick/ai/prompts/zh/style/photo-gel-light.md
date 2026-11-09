@@ -7,6 +7,7 @@ swatch: ["#D7307A", "#F29A2E", "#2B3A8C", "#2A2629", "#F4E3EC"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b6c65b76"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 纯黑底上的青色、烟雾和激光、超过两种颜色、抵消分色的平板正面光。
 
 ## 生图提示词模板
-`Studio photograph of {subject} lit by two hard lights through saturated colour gels, magenta from one side and amber from the other, coloured shadows and mixed hues where the beams overlap, glossy curved surfaces, dark charcoal backdrop, everything else neutral. No text, no logos, no faces.`
+`{subject}的摄影棚照片，两盏硬光透过饱和的彩色滤光片照亮，一侧品红、另一侧琥珀色，光束重叠处出现彩色阴影和混合色相，光滑的弧面，深炭灰色背景，其余一切保持中性色。不要文字、标志和人脸。`

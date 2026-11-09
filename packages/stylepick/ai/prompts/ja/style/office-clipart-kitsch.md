@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#1F1F1F", "#1E5BD8", "#F2A10F", "#2E9E44"]
 winsBack: [basic-shape-clipart, gradient-text, emoji-icons]
 finish: [gradient]
 tier: short
+source: {"prompt":"b3ab4181"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 実在のソフトのインターフェース、ロゴ、製品名、実在するクリップアートの模倣、現代的なフラットデザイン、控えめな上品さ。
 
 ## 画像生成プロンプトのテンプレート
-`Cheap homemade early-2000s office flyer showing {subject}: the subject as jaggy low-resolution clip art with white boxes left around each pasted picture, a warped and stretched rainbow-gradient ribbon swoosh in clashing colours, far too many hard drop shadows and bevels, a garish yellow-to-purple gradient background, crooked placement, everything slightly too big, tacky and funny, clearly made by an amateur. Not polished, not modern, not glossy 3D. Invented clip art only. No logos, no people.`
+`{subject}を表した、2000年代初頭の安っぽい手作りのオフィス用チラシ：主題はギザギザの低解像度のクリップアートで、貼り付けた各画像の周りに白い四角が残り、ゆがんで引き伸ばされた、ぶつかり合う色の虹色グラデーションのリボンのスウッシュ、ハードなドロップシャドウと面取りが多すぎ、けばけばしい黄色から紫へのグラデーションの背景、傾いた配置、すべてがわずかに大きすぎ、ダサくて笑える、明らかに素人が作ったもの。洗練されたものにも、モダンなものにも、光沢のある3Dにもしないでください。架空のクリップアートのみ。ロゴ、人物は入れないでください。`

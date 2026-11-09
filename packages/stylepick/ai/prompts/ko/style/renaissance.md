@@ -7,6 +7,7 @@ swatch: ["#8A6A44", "#C9A878", "#3E5A7A", "#6F7A4E", "#E6D7B8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"598452f9"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 종교 인물과 후광, 강한 스포트라이트, 채도 높은 색, 평면 만화 형태, 빽빽하거나 기울어진 구도, 눈에 띄는 붓질.
 
 ## 이미지 프롬프트 템플릿
-`High Renaissance oil painting of {subject}: balanced pyramidal composition, linear perspective to one vanishing point, soft sfumato modelling, earthy ochres and muted blue, hazy blue-grey landscape in the distance. No text, no logos, no religious figures, no halos, no faces.`
+`{subject}의 전성기 르네상스 유화: 균형 잡힌 피라미드형 구도, 하나의 소실점으로 모이는 선 원근법, 부드러운 스푸마토 모델링, 흙빛 황토와 차분한 파랑, 멀리 아련하게 보이는 청회색 풍경. 텍스트, 로고, 종교적 인물, 후광, 얼굴은 넣지 마세요.`

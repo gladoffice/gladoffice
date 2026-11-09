@@ -7,6 +7,7 @@ swatch: ["#0B0B0B", "#FF2EA6", "#A6FF00", "#1F7BFF", "#FFE600"]
 winsBack: [cyan-neon-on-black, basic-shape-clipart]
 finish: [fluorescent]
 tier: short
+source: {"prompt":"f7088e74"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une bande de zèbre fluo avec des cœurs en pixels.
 Douceur pastel, photographie réaliste, imagerie triste ou d’automutilation, slogans lisibles, logos de marque.
 
 ## Modèle de prompt d’image
-`Scenecore graphic collage showing {subject}: late-2000s web aesthetic, neon rainbow zebra and leopard prints, pixel hearts and stars, black-and-white checkerboard, glitter sparkle graphics, plastic bead bracelets, hot pink, lime and electric blue on black. No text, no logos, no faces.`
+`Collage graphique scenecore montrant {subject} : esthétique du web de la fin des années 2000, imprimés zèbre et léopard arc-en-ciel fluo, cœurs et étoiles en pixels, damier noir et blanc, graphismes à paillettes scintillantes, bracelets de perles en plastique, rose vif, vert citron et bleu électrique sur noir. Pas de texte, pas de logo, pas de visage.`

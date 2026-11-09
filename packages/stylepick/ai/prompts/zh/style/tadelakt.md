@@ -7,6 +7,7 @@ swatch: ["#C98F78", "#DCC2A2", "#B9824D", "#6E4A3A", "#EFE7DC"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"da7085e3"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 硬亮的高光、看得见的瓷砖缝、锐利的边角、堆满纪念品的装饰。
 
 ## 生图提示词模板
-`{subject} in a tadelakt interior: seamless stone-burnished, olive-soap-treated lime plaster in one rose-clay tone, soft sheen, faint cloudy variations, rounded edges and curved niches, diffuse warm light, minimal objects. No text, no logos, no faces.`
+`在摩洛哥抛光灰泥装饰的室内呈现{subject}：无缝的石灰灰泥，经石头压光并用橄榄皂处理，呈单一的玫瑰陶土色，柔和的光泽，隐约的云雾状变化，圆润的边角和弧形壁龛，漫射的暖光，物件极简。不要文字、标志和人脸。`

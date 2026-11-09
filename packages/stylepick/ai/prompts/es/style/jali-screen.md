@@ -7,6 +7,7 @@ swatch: ["#B4573A", "#E9DCC6", "#F7F3EA", "#3A2C24"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d8b34e2b"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una celosía geométrica calada como máscara o patrón de sombra proy
 Inscripciones legibles, color pintado, rejillas finas como alambre, iluminación plana sin sombra, varios patrones mezclados en una misma celosía.
 
 ## Plantilla de prompt de imagen
-`Carved stone jali screen showing {subject}: a single slab of red sandstone or white marble pierced in a repeating lattice of hexagons, stars and vine tracery, strong backlight casting sharp patterned shadows on the floor, plain border. No text, no logos, no people, no faces, no inscriptions.`
+`Celosía jali de piedra tallada que muestra {subject}: una sola losa de arenisca roja o mármol blanco calada con un enrejado repetido de hexágonos, estrellas y tracería de vides, fuerte contraluz que proyecta nítidas sombras con dibujo sobre el suelo, borde liso. Sin texto, sin logotipos, sin personas, sin rostros, sin inscripciones.`

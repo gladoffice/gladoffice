@@ -7,6 +7,7 @@ swatch: ["#EFE6D3", "#FAF8F2", "#C9B38E", "#D8D2C4", "#6E5B45"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"12f38fa8"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma una sola banda en zigzag de triángulos calados como borde.
 Hilos de colores, bordado floral, encaje a máquina, encaje cubriendo todo un interior.
 
 ## Plantilla de prompt de imagen
-`{subject} worked as Lefkara lace: white and ecru linen with drawn-thread cutwork, satin-stitch geometric triangles and zigzag bands around a central star motif, open hemstitched borders, laid flat in soft daylight. No text, no logos, no faces.`
+`{subject} trabajado como encaje de Lefkara: lino blanco y crudo con calados de hilos sacados, triángulos geométricos en punto de raso y bandas en zigzag alrededor de un motivo de estrella central, bordes abiertos con dobladillo calado, extendido en plano bajo luz natural suave. Sin texto, sin logotipos, sin rostros.`

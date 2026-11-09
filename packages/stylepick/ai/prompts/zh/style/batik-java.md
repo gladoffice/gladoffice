@@ -7,6 +7,7 @@ swatch: ["#F0E6D2", "#1F2E4D", "#7A4A26", "#B98A55", "#2B1D14"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f1c3d3a0"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 鲜艳的纪念品配色、没有冰裂和线条变化的印花蜡染、大片空白、一块布上混太多纹样。
 
 ## 生图提示词模板
-`Javanese batik style showing {subject}: wax-resist dyed cotton drawn with a fine canting, diagonal parang bands of interlocking S-shapes and small floral fills, indigo, soga brown and cream, fine crackle where dye seeped into cracked wax, even line weight. No text, no logos, no faces.`
+`呈现{subject}的爪哇蜡染风格：用细嘴蜡壶绘制的蜡防染棉布，斜向的帕朗纹带由相扣的S形和小花填充构成，靛蓝、索加褐和奶白，蜡裂处渗入染料形成细小裂纹，线条粗细均匀。不要文字、标志、人脸。`

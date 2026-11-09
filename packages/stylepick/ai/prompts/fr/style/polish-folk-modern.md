@@ -7,6 +7,7 @@ swatch: ["#F6F1E7", "#D7263D", "#1B998B", "#F4A300", "#2E294E"]
 winsBack: [saturation-cap, svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"8edd55d1"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une rosace ou un coq découpé en deux ou trois couleurs satu
 Modelé, textures vieillies, figures en costume folklorique, motifs entassés sans axe, palettes éteintes.
 
 ## Modèle de prompt d’image
-`Polish folk-modern paper-cut style showing {subject}: flat layered coloured-paper cut-outs, symmetrical bouquets, roosters and fan-tailed birds, scalloped and notched edges, saturated red, emerald, orange, violet and deep blue on white, clear central axis, crisp modern finish. No text, no logos, no people, no faces.`
+`Papiers découpés dans un style folklorique polonais moderne montrant {subject} : papiers de couleur découpés à plat et superposés en couches, bouquets symétriques, coqs et oiseaux à queue en éventail, bords festonnés et crantés, rouge, émeraude, orange, violet et bleu profond saturés sur blanc, axe central clair, finition moderne et nette. Pas de texte, pas de logo, pas de personne, pas de visage.`

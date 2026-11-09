@@ -7,6 +7,7 @@ swatch: ["#0B0B12", "#F2F2F2", "#FF2E63", "#08D9D6", "#7A5CFF"]
 winsBack: [cyan-neon-on-black]
 finish: [matte]
 tier: full
+source: {"prompt":"306e6f00"}
 ---
 
 ## 表現方法
@@ -22,7 +23,7 @@ tier: full
 主題が消えるまで全体を歪ませること、破損部分の読める文字、構造のないランダムノイズ、絶えず点滅するアニメーション。
 
 ## 画像生成プロンプトのテンプレート
-`Digital glitch art of {subject}: RGB channel splits, horizontal pixel sorting, datamosh blocks and fine scanlines over a recognisable image, dark background, a few calm undistorted bands. No text, no logos, no people, no faces.`
+`{subject}のデジタルグリッチアート：RGBチャンネルのずれ、水平方向のピクセルソート、データモッシュのブロック、細かな走査線を、見分けのつく画像に重ねる、暗い背景、歪みのない穏やかな帯がいくつか。文字なし、ロゴなし、人物なし、顔なし。`
 
 ## コードに関する注意
 メイン画像には生成したラスター画像を使ってください。小さな効果はCSSでも実装できます。テキストレイヤーを複製し、シアンとマゼンタで2pxずらし、`mix-blend-mode: screen`を使ってください。デフォルトでは決して点滅をアニメーション化せず、動きを減らす設定を尊重してください。等幅書体はデータ用に使えますが、装飾には使わないでください。

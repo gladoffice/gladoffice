@@ -7,6 +7,7 @@ swatch: ["#2E2A4A", "#6E5C8A", "#B79A5A", "#9DB0A8", "#E6D8C0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"79d2fb0c"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 밝은 대낮, 분주한 동작, 선명한 일상적 사실주의, 인물의 종교적 후광, 공포 이미지.
 
 ## 이미지 프롬프트 템플릿
-`Symbolist painting of {subject}: dreamlike twilight palette of indigo, violet and muted gold, mysterious stillness, a soft decorative halo of pale light around the subject, stylised lilies and poppies, smooth flat forms. No text, no logos, no faces, no religious figures.`
+`{subject}의 상징주의 회화: 인디고, 보라, 차분한 금색으로 이루어진 꿈결 같은 황혼 팔레트, 신비로운 정적, 주제 둘레에 은은하게 감도는 옅은 빛의 장식적 후광, 양식화한 백합과 양귀비, 매끈하고 평평한 형태. 글자, 로고, 얼굴, 종교적 인물은 넣지 마세요.`

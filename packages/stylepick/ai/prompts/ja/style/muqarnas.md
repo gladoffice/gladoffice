@@ -7,6 +7,7 @@ swatch: ["#EEE6D6", "#6F6A62", "#3E8E8A", "#C5A35A", "#2B4C8C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"5f38a9e4"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 影のない平面的な描写、ばらばらなセルの大きさ、碑文や祈りの場面、一面の金色。
 
 ## 画像生成プロンプトのテンプレート
-`{subject} beneath muqarnas vaulting: honeycomb tiers of small concave cells stepping upward into a dome, carved white plaster with touches of turquoise and gold, light from below creating many layers of shadow, symmetrical view looking up. No text, no inscriptions, no logos, no faces, no religious figures.`
+`ムカルナスのヴォールトの下にある{subject}：ドームへ階段状に上がる小さな凹形のセルの蜂の巣状の段、ターコイズと金をわずかにあしらった彫刻の白い漆喰、下から差す光が生む幾重もの影の層、見上げる左右対称の構図。文字、碑文、ロゴ、顔、宗教的な人物は入れないでください。`

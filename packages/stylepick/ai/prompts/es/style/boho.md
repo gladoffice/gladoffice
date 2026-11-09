@@ -7,6 +7,7 @@ swatch: ["#B6542E", "#E3CBA8", "#7A7A45", "#F3EBDD", "#5B3A29"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1b8b788a"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una textura de macramé o tejido en arena y óxido.
 Objetos sagrados de culturas específicas usados como decoración, cromo y vidrio, luz blanca fría y colores neón.
 
 ## Plantilla de prompt de imagen
-`Boho interior showing {subject}: layered woven textiles and patterned rugs, macramé wall hanging, rattan chair and woven baskets, terracotta pots, dried pampas grass, trailing plants, warm rust, sand and olive, soft afternoon sunlight. No text, no logos, no faces, no sacred objects, no ritual objects, no religious symbols.`
+`Interior boho que muestra {subject}: textiles tejidos en capas y alfombras estampadas, tapiz de macramé, silla de ratán y cestas tejidas, macetas de terracota, hierba de la pampa seca, plantas colgantes, óxido cálido, arena y oliva, suave luz solar de la tarde. Sin texto, sin logotipos, sin rostros, sin objetos sagrados, sin objetos rituales, sin símbolos religiosos.`

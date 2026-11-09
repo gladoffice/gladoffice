@@ -7,6 +7,7 @@ swatch: ["#F7F1E5", "#4A3F35", "#C98B7A", "#9DB38A", "#E8CFA0"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"6d0fbea5"}
 ---
 
 ## 做法
@@ -22,7 +23,7 @@ tier: full
 光亮的现代饰面、饱和色、塑料、品牌包装、摆拍出来的完美。
 
 ## 生图提示词模板
-`Cottagecore scene of {subject}: wildflowers, linen and worn wood, a sunlit country kitchen or cottage garden, handmade bread and earthenware, soft warm golden light, faded colours. No text, no logos, no people, no faces.`
+`{subject}的田园核场景：野花，亚麻布和磨旧的木头，阳光洒落的乡村厨房或小屋花园，手工面包与陶器，柔和温暖的金色光线，褪色的色彩。不要文字，不要标志，不要人物，不要人脸。`
 
 ## 代码实现提示
 图像可以是这种情绪的生成绘画或照片。配暖奶油底（所选风格可以用）、深棕正文、灰玫瑰和鼠尾草绿点缀，以及温柔的衬线或手写展示字。

@@ -7,6 +7,7 @@ swatch: ["#F2E3C2", "#C8322B", "#1F4E79", "#E2A72E", "#1C1C1C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"14c9be65"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 グラデーション、写真画像、4色を超える配色、文字やブランド名、きれいなデジタルの輪郭。
 
 ## 画像生成プロンプトのテンプレート
-`Vintage Indian matchbox label showing {subject}: small horizontal printed rectangle, one centred emblem with simple outlines and flat fills, thin decorative frame, a plain colour band at the top or bottom, three or four flat offset-litho inks on cream paper with slight misregistration and worn corners. No text, no logos, no faces, no religious figures, no political symbols.`
+`{subject}を表したインドの古いマッチラベル：小さな横長の印刷された長方形、単純な輪郭と平塗りの中央の紋章ひとつ、細い装飾枠、上か下に無地の色帯、クリーム色の紙にオフセット石版の平塗りインク3色または4色、わずかな版ずれと擦り切れた角。文字、ロゴ、顔、宗教的な人物、政治的なシンボルは入れないでください。`

@@ -7,6 +7,7 @@ swatch: ["#F1E6CF", "#C0272D", "#E07A8B", "#3E7D4F", "#1F2C5C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d62ba81d"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 完璧なベクターの円、縫い目の質感がない平面的な印刷の塗り、色あせたパステル、地が見えないほど詰めたモチーフ。
 
 ## 画像生成プロンプトのテンプレート
-`Central Asian suzani embroidery style showing {subject}: large sun-like disc medallions and open flowers linked by leafy vines, dense silk chain and couching stitches on undyed cotton, red, pink, green and dark blue, hand-drawn irregular circles. No text, no logos, no faces.`
+`{subject}を表した中央アジアのスザニ刺繍のスタイル：葉のついたつるでつながれた、太陽のような大きな円盤のメダリオンと開いた花、染めていない綿布に刺した密な絹のチェーンステッチとコーチングステッチ、赤、ピンク、緑、濃紺、手描きの不揃いな円。文字なし、ロゴなし、顔なし。`

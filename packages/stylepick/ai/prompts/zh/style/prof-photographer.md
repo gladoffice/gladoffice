@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#111111", "#9B9B9B", "#EDEDED"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d73532e9"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 相机和镜头图标、光圈叶片标志、水印、所有作品塞进瀑布流、悬停放大、手写签名式标志。
 
 ## 生图提示词模板
-`Photographer-portfolio visual style showing {subject}: single full-bleed photograph with natural light and honest colour, sequenced like a printed photobook, plain white or grey surround, minimal interface space. No text, no logos, no watermarks, no faces.`
+`展现{subject}的摄影师作品集视觉风格：一张满版出血的照片，自然光，如实的色彩，像印刷摄影集那样编排，周围是纯白或灰色，界面占用的空间极少。不要文字，不要标志，不要水印，不要人脸。`
 
 ## 不落俗套的做法
 像摄影书一样安排节奏，有对页、有停顿；把印样、试印或挑片墙当作第二层内容；每个系列选一种接近纸张的底色，而不是全站纯白。

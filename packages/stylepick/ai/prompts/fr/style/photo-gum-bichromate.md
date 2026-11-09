@@ -7,6 +7,7 @@ swatch: ["#E8DFCC", "#6F7A6B", "#A3613F", "#2E3540", "#C9B48C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"cb6d85c7"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que le bord irrégulier de la couche passée au pinceau.
 Le détail net du numérique, les couleurs saturées, un décalage excessif qui dédouble les contours, les filtres « peinture » qui étalent tout uniformément.
 
 ## Modèle de prompt d’image
-`Gum bichromate print of {subject}: photographic image rebuilt from two or three brushed pigment layers on rough watercolour paper, blue-grey shadows and warm earth midtones in close register, soft dissolving edges, visible brush marks at the uneven coated border, a third of the frame nearly empty. No text, no logos, no faces.`
+`Gomme bichromatée montrant {subject} : image photographique reconstruite à partir de deux ou trois couches de pigment appliquées au pinceau sur du papier aquarelle rugueux, ombres gris-bleu et demi-teintes terreuses chaudes en repérage serré, bords doux qui se dissolvent, traces de pinceau visibles sur la bordure enduite irrégulière, un tiers du cadre presque vide. Pas de texte, pas de logo, pas de visage.`

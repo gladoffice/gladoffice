@@ -7,6 +7,7 @@ swatch: ["#F6F3EA", "#1E3F8F", "#EDB82E", "#3F8A4C", "#D86A2B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"983ce670"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 인쇄한 듯 무미건조한 무늬, 매끈한 벡터 채움, 지나치게 많은 색, 솜브레로와 전통 의상의 상투적 표현.
 
 ## 이미지 프롬프트 템플릿
-`Talavera tin-glazed pottery painting with {subject} as the motif: milky white glaze, thick cobalt blue standing slightly raised, yellow, green and orange folk flowers, birds and rosettes, dotted borders, loose hand-painted strokes, soft glaze sheen. No text, no logos, no people.`
+`모티프가 {subject}인 탈라베라 주석 유약 도자기 그림: 우윳빛 유약, 살짝 도드라지게 앉은 진한 코발트 블루, 노랑, 초록, 주황의 민속풍 꽃, 새, 로제트, 점선 테두리, 느슨한 손그림 붓질, 부드러운 유약 광택. 글자, 로고, 사람은 넣지 마세요.`

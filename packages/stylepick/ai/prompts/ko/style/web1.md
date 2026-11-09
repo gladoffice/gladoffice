@@ -7,6 +7,7 @@ swatch: ["#000080", "#C0C0C0", "#FFFF00", "#00FFFF", "#FF00FF"]
 winsBack: [emoji-icons, hard-offset-shadow]
 finish: [matte]
 tier: short
+source: {"prompt":"2989639d"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 현대적인 매끈한 그라데이션과 흐림, 재현한 브라우저 창, 읽을 수 있는 가짜 페이지 글, 고해상도 세부, 실제 로고.
 
 ## 이미지 프롬프트 템플릿
-`Early-web aesthetic showing {subject}: tiled starry background, hard-edged clip-art objects, bevelled grey shapes, grooved horizontal rules, web-safe navy, silver, yellow, cyan and magenta, low-resolution dithered GIF look, glitter sparkles and twinkling star trails, a yellow-and-black striped under-construction sign shape without words, a small row of blank boxes like a visitor counter, centred column. No text, no logos, no faces, no browser windows.`
+`{subject}의 초기 웹 미학: 타일처럼 깔린 별 배경, 각이 선명한 클립아트 사물, 베벨 처리한 회색 도형, 홈이 파인 가로줄, 웹 세이프 네이비, 실버, 노랑, 시안, 마젠타, 저해상도 디더링 GIF 느낌, 반짝이는 글리터와 깜박이는 별 꼬리, 글자 없는 노랑·검정 줄무늬 공사 중 표지 모양, 방문자 카운터 같은 작은 빈 상자 줄, 가운데 정렬 단. 글자, 로고, 얼굴, 브라우저 창은 넣지 마세요.`

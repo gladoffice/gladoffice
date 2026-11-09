@@ -7,6 +7,7 @@ swatch: ["#0B0B12", "#F2F2F2", "#FF2E63", "#08D9D6", "#7A5CFF"]
 winsBack: [cyan-neon-on-black]
 finish: [matte]
 tier: full
+source: {"prompt":"306e6f00"}
 ---
 
 ## 做法
@@ -22,7 +23,7 @@ tier: full
 把一切都弄坏到看不出主体、损坏处出现可读文字、没有结构的随机噪点、默认就不停闪烁的动画。
 
 ## 生图提示词模板
-`Digital glitch art of {subject}: RGB channel splits, horizontal pixel sorting, datamosh blocks and fine scanlines over a recognisable image, dark background, a few calm undistorted bands. No text, no logos, no people, no faces.`
+`{subject}的数字故障艺术：RGB通道分离，横向像素排序，数据抹融（datamosh）色块，细密的扫描线叠在可辨认的图像上，深色背景，几条平静未失真的带。不要文字、标志、人物、人脸。`
 
 ## 代码实现提示
 主图用生成的位图。小效果可以用CSS：把文字复制两层，青和品红各偏移2 px，用mix-blend-mode: screen。默认不要做闪烁动画，并尊重减少动态效果设置。等宽字体只用于数据，不当装饰。

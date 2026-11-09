@@ -7,6 +7,7 @@ swatch: ["#D9461F", "#F3C21B", "#1F4FA0", "#F7F2E8", "#1A1A1A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"af4c170d"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un rosetón de rueda radiante en rojo anaranjado, amarillo y azul.
 Anillos torcidos a mano alzada, colores apagados, bueyes de caricatura, simetría vectorial plana sin textura de pincel.
 
 ## Plantilla de prompt de imagen
-`Costa Rican Sarchí oxcart painting showing {subject}: solid wooden disc wheels painted with radiating rosettes and concentric rings, side panels with scrolling flowers and small framed landscapes, red-orange ground with yellow, blue, white and black, fine brush outlines and glossy varnish. No text, no logos, no people, no faces.`
+`Pintura de carreta de Sarchí, en Costa Rica, que muestra {subject}: ruedas macizas de disco de madera pintadas con rosetones radiales y anillos concéntricos, paneles laterales con flores en volutas y pequeños paisajes enmarcados, fondo rojo anaranjado con amarillo, azul, blanco y negro, finos contornos de pincel y barniz brillante. Sin texto, sin logotipos, sin personas, sin rostros.`

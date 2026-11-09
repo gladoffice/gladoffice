@@ -7,6 +7,7 @@ swatch: ["#8C7F78", "#B59B8E", "#4E4A42", "#6F7A55", "#D9CFC2"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e43a9f15"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 神々、踊り手、寺院の物語、新しく滑らかな石、金の塗料、ジャングルの廃墟のありきたりな表現。
 
 ## 画像生成プロンプトのテンプレート
-`Khmer sandstone relief showing {subject}: deep-cut foliage scrolls, lotus buds and repeated rosettes on a lintel and pilasters, weathered grey-pink sandstone with lichen, raking late-afternoon sunlight. No text, no logos, no deities, no religious figures, no faces.`
+`{subject}を表したクメールの砂岩レリーフ：まぐさ石と付け柱に深く彫った葉の渦巻き文様、蓮のつぼみ、繰り返すロゼット、地衣類のついた風化した灰ピンクの砂岩、午後遅くの低い角度の日差し。文字なし、ロゴなし、神々なし、宗教的な人物なし、顔なし。`

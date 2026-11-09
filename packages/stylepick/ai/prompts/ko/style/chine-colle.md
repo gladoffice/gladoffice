@@ -7,6 +7,7 @@ swatch: ["#FAF8F3", "#1C1B1A", "#E8C9A0", "#B7C9C2", "#D9A3A0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"59366f80"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 고채도 색, 잉크로 찍은 색, 전체 종이를 덮는 얇은 색지, 굵은 선, 복잡한 겹은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Chine-collé print of {subject}: fine black etched lines printed over a thin pale peach tissue rectangle bonded to heavy white paper, the tissue behind only part of the image, faint plate mark, wide white margins. No text, no logos, no signatures.`
+`{subject}의 신콜레 판화: 두꺼운 흰 종이에 붙인 얇고 옅은 복숭아색 얇은 종이 직사각형 위에 찍은 가는 검은 에칭 선, 얇은 종이는 이미지의 일부 뒤에만 있음, 희미한 판 자국, 넓은 흰 여백. 글자, 로고, 서명은 넣지 마세요.`

@@ -7,6 +7,7 @@ swatch: ["#EADFC9", "#C97B63", "#7FA6A0", "#2F4858", "#E3B85B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e5d319d0"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 読める文字や偽のアラビア文字、装飾としての戦争の廃墟、旗や政党のシンボル、光沢のある修復、ありきたりなバザールの意匠。
 
 ## 画像生成プロンプトのテンプレート
-`Beirut vintage signage style showing {subject}: sun-worn pastel stucco façades in apricot, mint and faded pink, triple-arched windows, wooden shutters, curling wrought-iron balconies, hand-painted shop sign panels faded to colour bands and borders, flaking paint, warm afternoon light, straight-on façade view. No text, no readable lettering, no logos, no flags, no faces.`
+`{subject}を表したベイルートのヴィンテージ看板風：アプリコット、ミント、色あせたピンクの日に焼けたパステルのスタッコのファサード、3連アーチの窓、木の鎧戸、渦巻く錬鉄のバルコニー、色の帯と縁取りに薄れた手描きの店の看板パネル、剥がれかけた塗装、暖かな午後の光、ファサードを正面から見た図。文字なし、読めるレタリングなし、ロゴなし、旗なし、顔なし。`

@@ -7,6 +7,7 @@ swatch: ["#0F1012", "#2A2D31", "#5A5F66", "#A9AEB5", "#E04A2B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f5abdc70"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 军事徽章、武器、赛博朋克霓虹招牌、品牌标志、亮面皮革、五彩的户外配色。
 
 ## 生图提示词模板
-`Techwear still life showing {subject}: matte black technical garments and gear, waterproof shell fabric with taped seams, utility straps, magnetic buckles, modular pouches, wet concrete and city night, cold grey light, one small orange accent. No text, no logos, no brand labels, no faces, no weapons, no military insignia.`
+`机能风静物，呈现{subject}：哑光黑色的技术性服装与装备，贴胶缝的防水外壳面料，功能背带、磁吸扣、模块化小包，湿润的混凝土与城市夜景，冷灰色光线，一处小小的橙色点缀。不要文字、标志、品牌标签、人脸、武器和军事徽章。`

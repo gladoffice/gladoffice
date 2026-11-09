@@ -7,6 +7,7 @@ swatch: ["#C8102E", "#E8457C", "#F28C28", "#F2C230", "#1B5E5A"]
 winsBack: [saturation-cap]
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"1afe66e0"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 大块平板镜面、用亮片冒充镜片、叠加闪粉、灰暗的颜色、舞者或盛装人物场景。
 
 ## 生图提示词模板
-`Rajasthani mirror embroidery style showing {subject}: many small round mirror discs held by rings of buttonhole stitch on hot red, pink and orange cotton, chain-stitch scrolls and stitched petals around each mirror, bright small reflections, repeated in rows and a central medallion. No text, no logos, no people, no faces.`
+`拉贾斯坦镜绣风格，呈现{subject}：许多小圆镜片，用锁边针绣圈固定在艳红、粉红和橙色的棉布上，每面镜子周围是锁链绣涡卷和绣出的花瓣，闪着明亮的小小反光，排成一行行并围出中央的圆形主纹。不要文字，不要标志，不要人物，不要人脸。`

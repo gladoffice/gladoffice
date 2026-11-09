@@ -7,6 +7,7 @@ swatch: ["#C46A4A", "#8C8C88", "#EFE6D4", "#8FA7B8", "#3A3A3A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7f35c696"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo dos siluetas planas de botellas superpuestas que compartan un contorno
 Caos cubista fragmentado de múltiples ángulos, colores primarios vivos, pinceladas expresivas, ornamentación decorativa, profundidad de perspectiva.
 
 ## Plantilla de prompt de imagen
-`Purist still life of {subject}: bottles, glasses, pipes and guitars as flat interlocking machine-clean silhouettes sharing outlines, muted terracotta, grey, cream and soft blue, calm geometric order. No text, no logos, no faces.`
+`Bodegón purista de {subject}: botellas, copas, pipas y guitarras como siluetas planas y entrelazadas, de pulcritud mecánica, que comparten contornos, terracota apagado, gris, crema y azul suave, orden geométrico sereno. Sin texto, sin logotipos, sin rostros.`

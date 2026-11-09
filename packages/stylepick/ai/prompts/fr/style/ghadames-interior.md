@@ -7,6 +7,7 @@ swatch: ["#FAF7F0", "#C1272D", "#2F7A4A", "#E8B53A", "#C5A55A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6ebaeb02"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une bordure de triangles rouges peinte à main levée autour 
 Traits fins au pochoir, couleurs pastel, pièces sombres, clichés de désert.
 
 ## Modèle de prompt d’image
-`{subject} in a Ghadames painted interior: whitewashed walls with bold freehand red patterns of triangles, lozenges and lace-like borders around arched niches, touches of green and yellow, small round mirrors and brass plates hung on the wall, light from a high opening. No text, no logos, no faces.`
+`{subject} dans un intérieur peint de Ghadamès : murs blanchis à la chaux ornés de motifs rouges audacieux tracés à main levée, triangles, losanges et bordures dentelées autour de niches en arc, touches de vert et de jaune, petits miroirs ronds et plats en laiton accrochés au mur, lumière venant d’une ouverture haute. Sans texte, sans logo, sans visage.`

@@ -7,6 +7,7 @@ swatch: ["#EFE6DA", "#3A3A44", "#9C8E80", "#B66A5B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c90b118b"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 과장된 눈물, 자해 이미지, 읽을 수 있는 일기 내용, 번쩍이는 모델하우스 실내.
 
 ## 이미지 프롬프트 템플릿
-`Confessional-poetry mood around {subject}: an intimate domestic interior, an open diary on an unmade bed, soft grey window light from one side, close quiet framing, worn fabrics and muted tones. No text, no readable handwriting, no logos, no faces.`
+`{subject} 중심의 고백시 분위기: 친밀한 가정집 실내, 정리하지 않은 침대 위에 펼쳐진 일기장, 한쪽에서 들어오는 부드러운 회색 창빛, 가까이서 조용히 잡은 프레이밍, 낡은 천과 차분한 색조. 텍스트, 읽을 수 있는 손글씨, 로고, 얼굴은 넣지 마세요.`
 
 ## 카피의 어조
 1인칭으로 직접적이고 구체적으로 쓰고 가족과 집안 물건의 이름을 말하세요. 짧은 행이 평범한 사실에서 날것의 감정으로 갑자기 꺾이게 하세요. 자기 연민, 추상, 심리치료 용어는 피하세요. 예: 냉동실 라벨에는 아직 엄마의 글씨가 남아 있고, 나는 그 수프를 먹을 수 없다.

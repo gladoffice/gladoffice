@@ -7,6 +7,7 @@ swatch: ["#F4F4F2", "#D9DADB", "#9EA3A8", "#2F3A45", "#C9B79C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"fa6cc5b6"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 纹样无规律突变、外贴的装饰、高饱和色、科幻霓虹、融化的液体特效。
 
 ## 生图提示词模板
-`Parametric architecture showing {subject}: one continuous white shell of flowing curves, ribbed louvres that bend and thin across the surface, graded perforation, glossy white and pale grey, soft daylight. No text, no logos, no people, no faces.`
+`参数化建筑，呈现{subject}：一整块连续的白色外壳，曲线流动，带肋的百叶沿表面弯曲并渐渐变细，穿孔渐变，亮白与浅灰，柔和的日光。不要文字、标志、人物和人脸。`

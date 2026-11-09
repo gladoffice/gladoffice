@@ -7,6 +7,7 @@ swatch: ["#F2F0EA", "#C9CED6", "#3F4D73", "#B9A06A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"dc7d9a7e"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una capa translúcida salpicada de pequeñas ramitas tejidas.
 Tela opaca y pesada, motivos impresos, colores saturados, patrones densos por toda la superficie, satén brillante.
 
 ## Plantilla de prompt de imagen
-`Jamdani muslin showing {subject}: sheer translucent handloom cotton with small opaque floral sprigs and diagonal vines woven in by supplementary weft, light passing through the cloth, white, pale grey and soft indigo with muted gold. No text, no logos, no people, no faces.`
+`Muselina jamdani que muestra {subject}: algodón de telar manual transparente y translúcido con pequeños ramitos florales opacos y enredaderas diagonales tejidos con trama suplementaria, luz que atraviesa la tela, blanco, gris pálido y añil suave con dorado apagado. Sin texto, sin logotipos, sin personas, sin rostros.`

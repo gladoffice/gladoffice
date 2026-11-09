@@ -7,6 +7,7 @@ swatch: ["#1E2A22", "#3F5240", "#7C8A6A", "#C77A3A", "#D9D3C0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"3f852d7a"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 全身がはっきり見える生き物、残虐描写、鮮明なHDR風景、漫画風の怪物、ネオン。
 
 ## 画像生成プロンプトのテンプレート
-`Cryptidcore trail-camera photo showing {subject}: blurry night-vision or flash frame of a foggy pine forest at dusk, grainy flash on wet ferns, a vague dark shape far between the trees, muddy greens and faded orange, low resolution, slight motion blur. No text, no logos, no faces.`
+`{subject}を見せるクリプティッドコアのトレイルカメラ写真：夕暮れの霧のかかった松林を写したぼやけた暗視またはフラッシュのフレーム、濡れたシダにざらついたフラッシュ、木々の遠い間にぼんやり見える暗い影、泥っぽい緑と褪せたオレンジ、低解像度、わずかな動きブレ。文字、ロゴ、顔は入れない。`

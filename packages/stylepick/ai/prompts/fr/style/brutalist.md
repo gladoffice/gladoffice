@@ -7,6 +7,7 @@ swatch: ["#8E8C86", "#B5B2AA", "#5A5955", "#D9D6CF", "#3E4A3D"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f0a39612"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que la texture du béton banché et un retrait plongé dans l’om
 Le béton lisse et poli, la complaisance pour les ruines, les façades colorées, les murs-rideaux de verre.
 
 ## Modèle de prompt d’image
-`Brutalist architectural image of {subject}: raw board-marked concrete, massive repeated forms, cantilevers and deep window recesses, overcast light or low raking sun, concrete greys with rain staining, strict frontal geometry. No text, no logos, no people, no faces.`
+`Image d’architecture brutaliste représentant {subject} : béton brut marqué par les planches du coffrage, formes massives répétées, porte-à-faux et fenêtres profondément en retrait, lumière de ciel couvert ou soleil bas et rasant, gris de béton marqués par les traces de pluie, géométrie frontale stricte. Aucun texte, aucun logo, aucune personne, aucun visage.`

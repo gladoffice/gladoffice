@@ -7,6 +7,7 @@ swatch: ["#2E2438", "#5B4A6B", "#8A9A6B", "#C79A5B", "#EADBC4"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9f406232"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 五芒星等神秘学符号、绿脸女巫的漫画形象、万圣节橙黑配色、恐怖片式打光。
 
 ## 生图提示词模板
-`Cozy witch illustration of {subject}: cottage workroom, bunches of dried herbs hanging from beams, glass bottles and jars, candles, mortar and pestle, crescent moon in the window, warm candle amber with dusky purple and sage, soft gouache texture. No text, no logos, no occult symbols, no pentagrams, no faces.`
+`温馨的女巫插画，描绘{subject}：小屋工作间，梁上挂着成束的干草药，玻璃瓶和罐子，蜡烛，研钵和杵，窗中的弯月，温暖的烛光琥珀色配暮色紫与鼠尾草绿，柔和的水粉质感。不要文字、标志、神秘学符号、五芒星和人脸。`

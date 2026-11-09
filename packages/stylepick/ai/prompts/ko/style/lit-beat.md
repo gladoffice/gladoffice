@@ -7,6 +7,7 @@ swatch: ["#EDE8DD", "#1C1C1C", "#6E6A63", "#A8402E", "#C9A15B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"82dd585c"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 분장처럼 쓰는 베레모와 봉고, 깔끔한 레트로 필터, 연출한 향수, 단정하고 대칭적인 배치.
 
 ## 이미지 프롬프트 템플릿
-`Beat-generation mood around {subject}: grainy black-and-white snapshot, open highway at dusk, smoky late-night jazz-club light, typewriter pages with coffee rings, handheld tilted framing. No text, no readable words, no logos, no faces.`
+`{subject} 중심의 비트 제너레이션 분위기: 거친 입자의 흑백 스냅 사진, 해 질 녘 탁 트인 고속도로, 연기 자욱한 심야 재즈 클럽의 조명, 커피 자국이 남은 타자기 원고지, 손으로 든 채 기울어진 프레이밍. 텍스트, 읽을 수 있는 단어, 로고, 얼굴은 넣지 마세요.`
 
 ## 카피의 어조
 ‘그리고’와 대시로 이어지는 길고 숨 가쁜 문장을 쓰세요. 1인칭 현재형에 재즈 리듬을 주고 장소와 감각을 나열하세요. 쿨한 척하는 태도와 훈계는 피하세요. 예: 그리고 우리는 창문을 내리고 밤새 달린다 그리고 라디오는 우리 말고는 아무도 들을 수 없는 방송국에 반쯤 주파수를 맞춘 채다.

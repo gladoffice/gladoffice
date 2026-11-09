@@ -7,6 +7,7 @@ swatch: ["#EFE7DA", "#8A5A3C", "#3B3A36", "#A3A07A", "#D7C3A3"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a6d7ade8"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 모든 것의 크라프트 종이와 끈, 가짜 손글씨 글꼴, 유리병, 화살표와 월계수 배지, 모든 제품 뒤의 낡은 나무판.
 
 ## 이미지 프롬프트 템플릿
-`Independent-maker visual style showing {subject}: hands and tools at a workbench in raking daylight, wood, clay, linen and unbleached paper, natural undyed palette, visible process marks, quiet honest composition. No text, no logos, no faces.`
+`독립 공예가 비주얼 스타일로 표현한 {subject}: 비스듬히 들어오는 낮의 빛 아래 작업대 위의 손과 도구, 나무, 점토, 리넨, 표백하지 않은 종이, 염색하지 않은 자연색 팔레트, 눈에 보이는 작업의 흔적, 조용하고 꾸밈없는 구도. 텍스트, 로고, 얼굴을 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 에디션처럼 작품에 번호를 매기고 각각 걸린 시간을 기록하세요. 완성품 옆에 실패작, 자투리, 시험편을 놓아 촬영하고 단순한 카드에 가격표를 손으로 인쇄하거나 도장 찍으세요.

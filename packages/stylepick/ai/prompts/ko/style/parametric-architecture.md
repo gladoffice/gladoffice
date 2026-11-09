@@ -7,6 +7,7 @@ swatch: ["#F4F4F2", "#D9DADB", "#9EA3A8", "#2F3A45", "#C9B79C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"fa6cc5b6"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 패턴의 일관성 없는 변화, 덧붙인 장식, 고채도 색, SF 네온, 액체가 녹는 효과.
 
 ## 이미지 프롬프트 템플릿
-`Parametric architecture showing {subject}: one continuous white shell of flowing curves, ribbed louvres that bend and thin across the surface, graded perforation, glossy white and pale grey, soft daylight. No text, no logos, no people, no faces.`
+`{subject}의 모습을 담은 파라메트릭 건축: 유려한 곡선으로 이어지는 하나의 연속된 흰색 외피, 표면을 따라 휘어지며 점점 가늘어지는 리브형 루버, 단계적으로 변하는 타공, 광택 있는 흰색과 옅은 회색, 부드러운 자연광. 글자, 로고, 사람, 얼굴은 넣지 마세요.`

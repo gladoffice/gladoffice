@@ -7,6 +7,7 @@ swatch: ["#8E948A", "#B9A79A", "#5E6B5A", "#D8D2C6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a2b4e874"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 亮面大理石、锐利细节、上色、杂乱背景、玻璃般的透明感。
 
 ## 生图提示词模板
-`Mbigou soapstone carving showing {subject}: hand-polished soft stone in grey, green and rose with natural veins, simplified rounded forms, chisel and rasp marks left on the base, soft diffuse light on a plain ground. No text, no logos, no faces.`
+`姆比古皂石雕，呈现{subject}：手工抛光的软石，灰、绿、玫瑰色，带天然纹路，造型简化圆润，底部保留凿痕和锉痕，素色背景上柔和的漫射光。不要文字、标志和人脸。`

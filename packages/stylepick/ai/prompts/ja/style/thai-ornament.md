@@ -7,6 +7,7 @@ swatch: ["#1A1414", "#8E1B1B", "#D4A537", "#F0D58A", "#1F3B2E"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"8bf432ea"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 仏像、神々、寺院の守護者などあらゆる聖なる像、象の定型表現、金箔の代わりの黄色の平塗り、対称性のない散漫な唐草。
 
 ## 画像生成プロンプトのテンプレート
-`Thai lai thai ornament style showing {subject}: flame-like kranok scrolls and flowing vine tendrils in gold leaf on deep red or black lacquer, tight symmetrical repeats inside framed panels, fine crisp gold lines, soft lacquer gloss. No text, no logos, no faces, no religious figures, no deities.`
+`{subject}を表したタイのライ・タイ装飾様式：深紅または黒の漆の上に金箔で描いた炎のようなクラノックの渦巻きと流れる蔓のひげ、枠付きの区画内の密で左右対称な繰り返し、細くくっきりした金の線、柔らかな漆の艶。文字、ロゴ、顔、宗教的な人物、神々は入れない。`

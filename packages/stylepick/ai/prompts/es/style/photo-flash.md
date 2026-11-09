@@ -7,6 +7,7 @@ swatch: ["#0E0E10", "#F5F2EC", "#D9382E", "#E8C547", "#6A6A70"]
 winsBack: [pure-black]
 finish: [matte]
 tier: full
+source: {"prompt":"5367628c"}
 ---
 
 ## Cómo funciona
@@ -22,7 +23,7 @@ Toma solo la sombra dura de flash detrás de un objeto, una vez en toda la pági
 Iluminación suave de estudio, objetos retocados hasta parecer piel lisa, resplandor de beauty dish, destello de lente artificial y fondos iluminados uniformemente.
 
 ## Plantilla de prompt de imagen
-`Snapshot of {subject} lit by harsh direct on-camera flash, hard shadows behind objects, slightly overexposed foreground, near-black background, candid night-time energy. No text, no logos, no people, no faces.`
+`Instantánea de {subject} bajo un flash directo y duro montado en la cámara, sombras duras detrás de los objetos, primer plano ligeramente sobreexpuesto, fondo casi negro, energía espontánea de noche. Sin texto, sin logotipos, sin personas, sin rostros.`
 
 ## Notas de código
 Las imágenes deben ser fotografías ráster. Combínalas con fondo casi negro —este estilo permite negro puro— y texto blanco roto, con un acento intenso como rojo de señalización. Mantén composiciones compactas y algo irregulares; no redondees las esquinas de las fotos ni añadas resplandores.

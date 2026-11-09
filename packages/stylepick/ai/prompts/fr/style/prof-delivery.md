@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#FFC400", "#1E1E1E", "#00A86B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"998cdbbd"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez que la couleur unique très vive avec un trajet en pointillé.
 Traits de vitesse partout, icônes de fusée et d’éclair, livreurs hilares face caméra, colis à ailes de dessin animé.
 
 ## Modèle de prompt d’image
-`Delivery service visual style showing {subject}: insulated cube bag and taped parcel on a doorstep, scooter at the kerb, a simple map with one dotted route line, one loud saturated brand colour against white. No text, no logos, no faces.`
+`Style visuel service de livraison montrant {subject} : sac isotherme cubique et colis scotché sur un pas de porte, scooter le long du trottoir, un plan simple avec un seul itinéraire en pointillés, une seule couleur de marque saturée et éclatante sur du blanc. Pas de texte, pas de logo, pas de visage.`
 
 ## Au-delà des codes
 Faites de la forme du sac cube ou du ruban adhésif le motif principal ; photographiez les vraies rues du point de vue du livreur ; montrez l’attente comme une ligne de progression calme plutôt qu’un indicateur de chargement circulaire.

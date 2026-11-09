@@ -7,6 +7,7 @@ swatch: ["#2A1C14", "#5C3A22", "#1F4D3A", "#C9A24A", "#E8C98A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"162472e5"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 세잎클로버와 레프러콘, 맥주 브랜드 거울, 읽을 수 있는 간판, 밝고 차가운 조명, 만화 같은 술 취한 모습.
 
 ## 이미지 프롬프트 템플릿
-`Irish pub style showing {subject}: low warm amber lamplight and a turf fire, dark varnished carved wood, brass rails and lamps, bevelled glass partitions, bottle-green painted shopfront with gold leaf ornament, deep brown shadows, snug close framing. No text, no readable signs, no logos, no shamrocks, no faces.`
+`{subject}의 모습을 담은 아이리시 펍 스타일: 낮고 따뜻한 호박색 램프 빛과 이탄 불, 짙게 니스칠한 조각 목재, 황동 난간과 램프, 베벨 유리 칸막이, 금박 장식을 입힌 병 초록색 가게 전면, 깊은 갈색 그림자, 아늑하게 바짝 당긴 구도. 글자, 읽을 수 있는 간판, 로고, 샴록, 얼굴은 넣지 마세요.`

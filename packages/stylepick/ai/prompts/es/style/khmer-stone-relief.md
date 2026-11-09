@@ -7,6 +7,7 @@ swatch: ["#8C7F78", "#B59B8E", "#4E4A42", "#6F7A55", "#D9CFC2"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e43a9f15"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una banda de volutas de follaje talladas en piedra rosada.
 Deidades, bailarines o relatos de templos, piedra nueva y lisa, pintura dorada, clichés de ruinas en la selva.
 
 ## Plantilla de prompt de imagen
-`Khmer sandstone relief showing {subject}: deep-cut foliage scrolls, lotus buds and repeated rosettes on a lintel and pilasters, weathered grey-pink sandstone with lichen, raking late-afternoon sunlight. No text, no logos, no deities, no religious figures, no faces.`
+`Relieve jemer en arenisca que muestra {subject}: volutas de follaje de talla profunda, capullos de loto y rosetas repetidas en un dintel y pilastras, arenisca gris rosácea erosionada con líquenes, luz rasante de última hora de la tarde. Sin texto, sin logotipos, sin deidades, sin figuras religiosas, sin rostros.`

@@ -7,6 +7,7 @@ swatch: ["#C9A13B", "#8C2F28", "#2F4A7A", "#E8DCC0", "#5A4630"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"36205cb1"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un champ d’or bruni avec une bordure poinçonnée.
 Auréoles, saints ou toute figure sacrée, or qui ressemble à du jaune, fondus à l’huile, perspective réaliste.
 
 ## Modèle de prompt d’image
-`Egg tempera on a gessoed wooden panel showing {subject}: burnished gold-leaf background with a fine punched border, delicate hatched modelling in muted vermilion, ultramarine and earth colors, flat stylized space, fine craquelure. No text, no logos, no religious figures, no halos, no faces.`
+`Tempera à l’œuf sur panneau de bois préparé au gesso montrant {subject} : fond de feuille d’or bruni avec une fine bordure poinçonnée, modelé délicat en hachures dans des tons de vermillon sourd, d’outremer et de terres, espace plat et stylisé, fine craquelure. Pas de texte, pas de logo, pas de figure religieuse, pas d’auréole, pas de visage.`

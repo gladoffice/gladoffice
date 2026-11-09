@@ -7,6 +7,7 @@ swatch: ["#C8102E", "#E8457C", "#F28C28", "#F2C230", "#1B5E5A"]
 winsBack: [saturation-cap]
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"1afe66e0"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une rangée de petits miroirs cerclés de fil vif.
 Grands panneaux de miroir, paillettes à la place des miroirs, poudre scintillante ajoutée, couleurs ternes, scènes de danseuses ou de costumes.
 
 ## Modèle de prompt d’image
-`Rajasthani mirror embroidery style showing {subject}: many small round mirror discs held by rings of buttonhole stitch on hot red, pink and orange cotton, chain-stitch scrolls and stitched petals around each mirror, bright small reflections, repeated in rows and a central medallion. No text, no logos, no people, no faces.`
+`Broderie shisha du Rajasthan montrant {subject} : de nombreux petits miroirs ronds maintenus par des cercles de point de feston sur du coton rouge ardent, rose et orange, volutes au point de chaînette et pétales brodés autour de chaque miroir, petits reflets vifs, répétés en rangées autour d’un médaillon central. Pas de texte, pas de logo, pas de personne, pas de visage.`

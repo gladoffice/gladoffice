@@ -7,6 +7,7 @@ swatch: ["#16120F", "#3A2418", "#E8E4DA", "#B9D3CB", "#E3C6CF"]
 winsBack: []
 finish: [iridescent]
 tier: short
+source: {"prompt":"847dd6c6"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 用白漆代替贝片；纹样铺满全幅；塑料般的光泽；金箔抢了贝片的戏。
 
 ## 生图提示词模板
-`Vietnamese mother-of-pearl inlay showing {subject}: tiny cut pieces of iridescent shell set flush into black lacquered wood, fine engraved lines on the shell, pink-green sheen, deep dark ground, raking light. No text, no logos, no faces.`
+`越南螺钿镶嵌，呈现{subject}：细小的虹彩贝壳片平整地嵌入黑漆木面，贝壳上刻有细线，粉绿色的光泽，深暗的底色，掠射光。不要文字、标志和人脸。`

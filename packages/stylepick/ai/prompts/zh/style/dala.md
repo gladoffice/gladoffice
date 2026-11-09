@@ -7,6 +7,7 @@ swatch: ["#C8321E", "#F0E2C0", "#2F6B9A", "#3E8A4A", "#E8B23A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ad5fa80d"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 光亮的玩具式三维木马、细矢量线、粉彩色、纪念品式的堆砌。
 
 ## 生图提示词模板
-`Swedish Dalecarlian folk painting style showing {subject}: opaque flat paint on red-orange or off-white wood, kurbits leafy scrolls and round flower bursts in green, blue, yellow and white, simple stout horse silhouettes, visible brush strokes. No text, no logos, no faces.`
+`瑞典达拉纳民间绘画风格，画面呈现{subject}：红橙色或米白色木头上的不透明平涂颜料，绿、蓝、黄、白色的库尔比茨叶卷纹与圆形绽放的花朵，简单敦实的马的剪影，笔触清晰可见。不要文字，不要标志，不要人脸。`

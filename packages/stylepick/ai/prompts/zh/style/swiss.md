@@ -7,6 +7,7 @@ swatch: ["#F5F5F2", "#111111", "#E1251B", "#8A8A8A"]
 winsBack: [section-numbers]
 finish: [matte]
 tier: full
+source: {"prompt":"7432b870"}
 ---
 
 ## 做法
@@ -22,7 +23,7 @@ tier: full
 居中版式、装饰性插画、超过两种字体、投影、圆润可爱的形、颜色渐变。
 
 ## 生图提示词模板
-`Swiss International Style composition of {subject}: strict grid, asymmetric balance, black-and-white photography cut into geometric blocks, one red accent block, cool restraint, flat surfaces. No text, no letters, no logos, no people, no faces.`
+`瑞士国际主义风格构图，主题是{subject}：严格的网格，不对称的平衡，黑白摄影被切割成几何块面，一块红色点缀块，冷静克制，平整的表面。不要文字，不要字母，不要标志，不要人物，不要人脸。`
 
 ## 代码实现提示
 这个风格主要靠版式和字体：12栏CSS网格、两种字重的怪诞无衬线、左齐文字，只有顺序就是信息时才编号。图片可以是裁成矩形的位图照片。配白底、黑字和一种红色点缀。

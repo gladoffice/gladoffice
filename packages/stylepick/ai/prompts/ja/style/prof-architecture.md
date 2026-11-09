@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#111111", "#9A9893", "#D9D6D0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4a140cb7"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 レンズフレアのある光沢レンダリング、青空のドローン写真、青写真色の背景、製図用コンパスのアイコン、ビジョンを語る標語。
 
 ## 画像生成プロンプトのテンプレート
-`Architecture-practice visual style showing {subject}: raw concrete, timber and glass under raking daylight, black, white and concrete grey palette, strict orthogonal framing with corrected verticals, large calm planes, generous negative space. No text, no logos, no people, no faces.`
+`{subject}を表した建築設計事務所のビジュアルスタイル：低い角度の日光のもとの打ち放しコンクリート、木材、ガラス、黒、白、コンクリートグレーのパレット、垂直を補正した厳格な直交の構図、大きく静かな面、たっぷりの余白。文字、ロゴ、人物、顔は入れないでください。`
 
 ## 定番から一歩進めるには
 レンダリングの代わりに図面や実体模型から始めてください。コンクリート、レンガ、木材などの材料見本を実寸で見せ、各プロジェクトのページを建物自体のグリッドに合わせてください。

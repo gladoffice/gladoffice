@@ -7,6 +7,7 @@ swatch: ["#F5F5F3", "#BDBDBA", "#7A7A77", "#3A3A39", "#121212"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"77c42e15"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 탁한 회색 중간톤, 능선의 HDR 후광, 눈에 보이는 입자, 세피아 조색, 깊이 없는 작은 물체 중심 구도.
 
 ## 이미지 프롬프트 템플릿
-`Large-format black-and-white landscape photograph of {subject}: full tonal scale from true black to clean white with many distinct greys, sharp from textured foreground to distant horizon, darkened sky with sculpted white clouds, low level camera, no visible grain. No text, no logos, no faces.`
+`{subject}의 대형 포맷 흑백 풍경 사진: 완전한 검정에서 깨끗한 흰색까지 뚜렷하게 구분되는 수많은 회색을 아우르는 전체 톤 스케일, 질감이 살아 있는 전경에서 먼 지평선까지 선명, 조각 같은 흰 구름이 있는 어두워진 하늘, 낮은 카메라 위치, 눈에 보이는 그레인 없음. 글자, 로고, 얼굴은 넣지 마세요.`

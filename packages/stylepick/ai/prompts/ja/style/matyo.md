@@ -7,6 +7,7 @@ swatch: ["#151515", "#D62839", "#E86A92", "#2E5EAA", "#F2C230"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"acbab870"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 民族衣装を着た人物、ステッチの質感がない平面的な花のプリント、まばらな配置、パステル色の淡いにじみ。
 
 ## 画像生成プロンプトのテンプレート
-`Matyó-style folk embroidery with {subject} worked among the flowers: dense satin-stitch roses, peonies and tulips in bright red, pink, blue, yellow and green, symmetric bouquets filling the cloth, visible stitch direction, black or white cotton ground. No text, no logos, no people, no costumes.`
+`{subject}を花々の間に刺したマチョー刺繍：サテンステッチで密に刺したバラ、牡丹、チューリップ、鮮やかな赤、ピンク、青、黄、緑、布面を埋める左右対称の花束、はっきり見えるステッチの向き、黒か白の綿の地。文字、ロゴ、人物、衣装は入れないでください。`

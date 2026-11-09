@@ -7,6 +7,7 @@ swatch: ["#151313", "#E8DCC3", "#C1272D", "#F2B705", "#2E7D4F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"cafe2f16"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo el contorno negro grueso y uniforme con un relleno rojo plano.
 Calaveras y rosas por defecto, patrones tribales tomados de culturas indígenas, agujas goteando tinta, texturas grunge.
 
 ## Plantilla de prompt de imagen
-`Tattoo-studio visual style showing {subject}: flash-sheet look with bold black outlines and flat red, yellow and green fills on aged paper, dark studio with a clean steel workstation, ink caps and stencil paper. No text, no logos, no faces, no Indigenous or sacred designs.`
+`Estilo visual de estudio de tatuajes que muestra {subject}: aspecto de hoja de flash con contornos negros atrevidos y rellenos planos de rojo, amarillo y verde sobre papel envejecido, estudio oscuro con una estación de trabajo de acero limpia, vasitos de tinta y papel de transferencia. Sin texto, sin logotipos, sin rostros, sin diseños indígenas ni sagrados.`
 
 ## Más allá de lo convencional
 Incorpora la higiene a la estética, mostrando claramente paquetes sellados y acero limpio; imprime los diseños de cada artista como una lámina numerada; usa las líneas violetas del papel de transferencia como segundo color.

@@ -7,6 +7,7 @@ swatch: ["#F4F1E8", "#C8402E", "#2B4C7E", "#1E1E1E", "#7A9A4A"]
 winsBack: [basic-shape-clipart]
 finish: [matte]
 tier: short
+source: {"prompt":"08bddcf0"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 把符号放大来表示更多、描边和渐变、不计数的装饰图标、超过四种颜色、间距不均。
 
 ## 生图提示词模板
-`Isotype pictogram chart style showing {subject}: rows of identical flat silhouette pictograms, one symbol per unit, three or four flat colours on cream, strict grid alignment, equal spacing. No text, no numbers, no logos, no faces.`
+`图形统计式象形图表风格，呈现{subject}：成排的相同平面剪影象形图，一个符号代表一个单位，奶油色底上三四种平涂颜色，严格的网格对齐，间距相等。不要文字、数字、标志、人脸。`

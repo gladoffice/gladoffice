@@ -7,6 +7,7 @@ swatch: ["#0F1115", "#1B1F27", "#E6E8EB", "#7EE787", "#8B949E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"93ae8c99"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo un bloque breve de código real en un panel gris carbón oscuro.
 Lluvia de caracteres verdes, circuitos luminosos, hackers con sudadera y capucha, monoespaciada en títulos y texto, cian neón sobre negro.
 
 ## Plantilla de prompt de imagen
-`Developer-tool visual style showing {subject}: dark charcoal surfaces as abstract editor panes, crisp thin rules, off-white and grey palette with one terminal-green accent, precise grid, generous negative space. No text, no logos, no readable code, no glowing circuit boards, no faces.`
+`Estilo visual de herramientas para desarrolladores que muestra {subject}: superficies de carbón oscuro como paneles abstractos de editor, filetes finos y nítidos, paleta de blanco roto y gris con un acento verde terminal, cuadrícula precisa, amplio espacio negativo. Sin texto, sin logotipos, sin código legible, sin placas de circuitos brillantes, sin rostros.`
 
 ## Más allá de lo convencional
 Convierte la documentación en la página de inicio, con un ejemplo funcional al principio; muestra resultados reales de pruebas de rendimiento en una tabla sencilla; da al producto un tema claro con colores de sintaxis cuidados en lugar del oscuro habitual.

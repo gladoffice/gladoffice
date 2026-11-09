@@ -7,6 +7,7 @@ swatch: ["#E7E0CF", "#B59B6A", "#7C7E62", "#5B4E3E", "#9AA3A1"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d57c47dc"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que la palette ocre et vert gris éteinte, avec des hachures fines
 Les fonds d’or, le brillant de l’huile, la couleur saturée, les dégradés fondus et doux, l’éclairage dramatique.
 
 ## Modèle de prompt d’image
-`Egg tempera painting of {subject}: dry precise realism built from fine hatched strokes on a smooth gessoed panel, muted ochre, grey-green, umber and bone white, flat even slightly cool light, exact rendering of dry grass and weathered wood, wide empty fields, matte chalky surface. No text, no logos, no faces.`
+`Peinture à la tempera à l’œuf de {subject} : réalisme sec et précis construit de fines hachures sur un panneau lisse préparé au gesso, ocre, vert-gris, terre d’ombre et blanc d’os atténués, lumière plate, égale et légèrement froide, rendu exact de l’herbe sèche et du bois patiné, vastes champs vides, surface mate et crayeuse. Pas de texte, pas de logo, pas de visage.`

@@ -7,6 +7,7 @@ swatch: ["#0F1115", "#1B1F27", "#E6E8EB", "#7EE787", "#8B949E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"93ae8c99"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 降り注ぐ緑の文字、発光する回路基板、フード姿のハッカー、見出しや本文への等幅フォントの使用、黒地にネオンシアン。
 
 ## 画像生成プロンプトのテンプレート
-`Developer-tool visual style showing {subject}: dark charcoal surfaces as abstract editor panes, crisp thin rules, off-white and grey palette with one terminal-green accent, precise grid, generous negative space. No text, no logos, no readable code, no glowing circuit boards, no faces.`
+`{subject}を題材にした開発者向けツールのビジュアルスタイル：抽象的なエディタのペインに見立てた暗いチャコールの面、くっきりした細い罫線、オフホワイトとグレーの配色にターミナルグリーンのアクセント1色、精密なグリッド、たっぷりの余白。文字なし、ロゴなし、読めるコードなし、光る回路基板なし、顔なし。`
 
 ## 定番から一歩進めるには
 ドキュメントをホームページにし、最初に動くサンプルを置いてください。実際のベンチマーク数値を簡潔な表で示してください。定番のダークテーマの代わりに、シンタックスカラーを丁寧に設計したライトテーマを用意してください。

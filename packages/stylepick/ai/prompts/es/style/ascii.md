@@ -7,6 +7,7 @@ swatch: ["#0C0F0C", "#33FF66", "#1E8F3E", "#FFB000"]
 winsBack: [mono-costume]
 finish: [matte]
 tier: short
+source: {"prompt":"29c3261b"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una pequeña forma construida con caracteres o una franja de textura m
 Las palabras o el código legibles, las fuentes proporcionales, más de dos colores, los degradados detrás de los caracteres y una retícula tan fina que parezca una foto.
 
 ## Plantilla de prompt de imagen
-`ASCII art of {subject}: image built from monospaced characters on a coarse grid, glyph density as tone from dots to hashes, single green phosphor colour on a near-black screen, characters as texture only. No readable words, no text, no logos, no faces.`
+`Arte ASCII de {subject}: imagen construida con caracteres monoespaciados en una cuadrícula gruesa, la densidad del glifo como tono, de puntos a almohadillas, un único color verde fósforo sobre una pantalla casi negra, los caracteres solo como textura. Sin palabras legibles, sin texto, sin logotipos, sin rostros.`

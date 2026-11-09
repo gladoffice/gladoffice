@@ -7,6 +7,7 @@ swatch: ["#F4ECD8", "#8C5A3C", "#6E8B6B", "#B85C4A", "#2E2A26"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"81bc50e6"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 鲜艳的数码色、粗描边、阴森恐怖、照搬知名童话角色、细节密到看不清主体。
 
 ## 生图提示词模板
-`Classic fairy-tale storybook illustration showing {subject}: fine pen and ink with intricate cross-hatching, thin transparent watercolour washes, faded moss green, russet and parchment, vignetted edge, gentle whimsical light. No text, no logos, no copyrighted characters.`
+`经典童话插画，呈现{subject}：精细的钢笔墨线配繁复的交叉排线，薄薄的透明水彩淡彩，褪色的苔绿、赤褐和羊皮纸色，渐隐的暗角边缘，温和奇趣的光线。不要文字，不要标志，不要受版权保护的角色。`

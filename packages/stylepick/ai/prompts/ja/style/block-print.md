@@ -7,6 +7,7 @@ swatch: ["#24426B", "#B23A2E", "#EDE3CF", "#2A2522", "#7C7A4A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"94e480ca"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 完全に揃ったデジタルの反復、グラデーション、4色以上、無関係な柄を混ぜたボーホー風コラージュは避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Hand block-printed cotton showing {subject} as a small repeating motif: carved wooden block impressions in indigo and madder red on ecru, half-drop repeat, slight misregistration and uneven ink density, printed border band, visible cotton weave. No text, no logos, no faces.`
+`{subject}を小さな繰り返しのモチーフとして表した手刷りの木版プリント木綿：生成りの地に藍と茜の赤で押した彫り木版の刷り跡、ハーフドロップのリピート、わずかな見当ずれとインクの濃淡のむら、刷った縁取りの帯、見える木綿の織り目。文字、ロゴ、顔は入れない。`

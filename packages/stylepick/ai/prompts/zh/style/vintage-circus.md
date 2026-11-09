@@ -7,6 +7,7 @@ swatch: ["#B3202A", "#F3E6C8", "#D9A43A", "#1E3A6B", "#2B1F1A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"eae601a7"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 小丑的脸、关着或表演的动物、恐怖马戏团、亮面三维渲染。
 
 ## 生图提示词模板
-`Vintage circus illustration showing {subject}: striped red and cream big-top canvas, gold scrollwork border, marquee light bulbs, painted wooden wagon wheels, star-spangled drums, flat lithograph-poster colours with slight paper texture. No text, no logos, no faces, no clowns, no caged or performing animals.`
+`复古马戏团插画，呈现{subject}：红奶油相间条纹的大帐篷帆布，金色卷草边框，一排排灯泡，彩绘木马车轮，缀满星星的鼓，平涂的石印海报色彩，带轻微的纸张质感。不要文字、标志、人脸和小丑，不要笼中或表演的动物。`

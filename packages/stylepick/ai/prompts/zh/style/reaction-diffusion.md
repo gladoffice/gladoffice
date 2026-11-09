@@ -7,6 +7,7 @@ swatch: ["#F3EFE7", "#1F3A5F", "#E07A5F", "#0F1A2A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"59f6b7d9"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 机械规则的条纹、电视雪花般的噪点、超过三种颜色、无视剪影的纹样。
 
 ## 生图提示词模板
-`{subject} filled with a reaction-diffusion pattern: winding labyrinth stripes and splitting spots like coral and animal markings grown by simulation, two contrasting colours with soft edges, the pattern turning from spots to stripes across the form, clean plain background. No text, no logos, no faces.`
+`{subject}布满反应扩散纹样：蜿蜒的迷宫状条纹和分裂的斑点，像模拟生长出的珊瑚和动物斑纹，两种对比色，边缘柔和，纹样在形体上由斑点渐变成条纹，背景干净素净。不要文字，不要标志，不要人脸。`

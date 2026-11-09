@@ -7,6 +7,7 @@ swatch: ["#F4F4F2", "#D9DADB", "#9EA3A8", "#2F3A45", "#C9B79C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"fa6cc5b6"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un patrón de líneas o huecos que pase suavemente de denso a disperso
 Cambios incoherentes en el patrón, adornos pegados, colores saturados, neón de ciencia ficción y efectos de líquido derretido.
 
 ## Plantilla de prompt de imagen
-`Parametric architecture showing {subject}: one continuous white shell of flowing curves, ribbed louvres that bend and thin across the surface, graded perforation, glossy white and pale grey, soft daylight. No text, no logos, no people, no faces.`
+`Arquitectura paramétrica que muestra {subject}: una única cáscara blanca continua de curvas fluidas, lamas acanaladas que se curvan y se adelgazan por la superficie, perforación gradual, blanco brillante y gris pálido, luz de día suave. Sin texto, sin logotipos, sin personas, sin rostros.`

@@ -7,6 +7,7 @@ swatch: ["#D9A08B", "#E8C2A0", "#9C5B4A", "#F3E6D8", "#5E6B73"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"73e940a5"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 灰色のコンクリート、光沢のある外装、十字架や教会の細部、曇天の鈍い光。
 
 ## 画像生成プロンプトのテンプレート
-`{subject} in the setting of Yerevan tuff architecture: pink and apricot volcanic stone facades, deep arched loggias, shallow carved geometric and pomegranate friezes, hard mountain sunlight with sharp shadows. No text, no logos, no faces, no religious figures.`
+`エレバンの凝灰岩建築を背景にした{subject}：ピンクとアプリコット色の火山岩のファサード、深いアーチのロッジア、浅く彫った幾何学模様とザクロのフリーズ、鋭い影を作る強い山の日差し。文字、ロゴ、顔、宗教的な人物は入れない。`

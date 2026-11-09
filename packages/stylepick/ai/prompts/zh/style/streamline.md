@@ -7,6 +7,7 @@ swatch: ["#F1E9D8", "#C7CCD1", "#1F3B57", "#B5523B", "#2A2A2A"]
 winsBack: []
 finish: [chrome]
 tier: short
+source: {"prompt":"041bdb0b"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 尖锐的装饰艺术折线、机械堆砌、彩虹镀铬、飞船套路、处处反光。
 
 ## 生图提示词模板
-`Streamline Moderne illustration showing {subject}: aerodynamic horizontal curves, teardrop forms, triple speed lines, polished chrome bands with cream and navy, one rust-red accent, low wide composition. No text, no logos, no faces.`
+`流线型摩登插画，呈现{subject}：流线型的水平曲线，水滴形的造型，三道一组的速度线，抛光的铬色条带配奶油色和藏青色，再加一处锈红点缀，低而宽的构图。不要文字，不要标志，不要人脸。`

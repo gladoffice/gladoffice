@@ -7,6 +7,7 @@ swatch: ["#C98A2E", "#3F7A3A", "#EFE3C4", "#8A4E22", "#F4EEE0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7bbad610"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 鎮墓獣などの葬送用や宗教的な像、くっきり描いた輪郭線、マットな表面、均一な色面。
 
 ## 画像生成プロンプトのテンプレート
-`Tang sancai glazed earthenware showing {subject}: lead glaze in amber, green and cream running and pooling into each other, drips and splashes over moulded forms, glossy surface, unglazed pale clay showing at the base, plain neutral background. No text, no logos, no faces, no tomb guardian figures, no human figurines, no religious figures, no funerary figures.`
+`{subject}を表した唐三彩の釉薬陶器：琥珀色、緑、クリーム色の鉛釉が互いに流れ、溜まり合い、型で作った形の上に垂れてはねる、光沢のある表面、底に見える釉薬のかかっていない淡い色の素地、飾りのない中間色の背景。文字、ロゴ、顔、鎮墓像、人物の小像、宗教的な人物、副葬用の像は入れない。`

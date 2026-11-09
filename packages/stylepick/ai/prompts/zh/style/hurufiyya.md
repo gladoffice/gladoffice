@@ -7,6 +7,7 @@ swatch: ["#EDE3CF", "#2A2522", "#B8862F", "#8C4A2F", "#5E6B5A"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"5181302d"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 可读的词句或经文、拿真实字母当装饰、整齐的电脑书法、对称的圆形纹章、笔势互相争抢。
 
 ## 生图提示词模板
-`Hurufiyya-inspired abstract painting of {subject}: sweeping calligraphic brush gestures used as pure shapes, thick-to-thin letter-like strokes that spell nothing, layered over a scraped earth-toned ground with touches of gold leaf. No text, no readable letters or words, no scripture, no logos.`
+`受字母艺术启发的{subject}抽象画：挥洒的书法笔势被当作纯粹的形状，粗细变化的似字笔画，什么也拼不出，叠在刮擦过的大地色底上，点缀金箔。不要文字，不要可辨认的字母或单词，不要经文，不要标志。`

@@ -7,6 +7,7 @@ swatch: ["#F3EEE6", "#2B2A28", "#E2574C", "#3D8FC7", "#F2C14E"]
 winsBack: [real-imagery]
 finish: [matte]
 tier: short
+source: {"prompt":"675e097c"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 実物大の実在の場所、人物、顔のある人形、光沢の強いCGIレンダリング、物が多すぎる場面、ブランド物のおもちゃ。
 
 ## 画像生成プロンプトのテンプレート
-`Toy diorama photograph of {subject}: the subject built as a small tabletop miniature from painted wooden blocks, simple plastic toys and handmade miniatures, slightly out of scale, cheerful toy colours, rounded edges and visible paint strokes, close-up with shallow depth of field so near and far edges blur, soft side light and soft shadows on a plain backdrop. No text, no logos, no people, no figurines with faces.`
+`{subject}のおもちゃのジオラマ写真：主題を、塗装した木のブロック、簡素なプラスチックのおもちゃ、手作りのミニチュアで卓上の小さな模型として作り、縮尺は少しずれ、楽しげなおもちゃの色、丸みのある角と見える筆跡、近景と遠景の端がぼける浅い被写界深度のクローズアップ、無地の背景に柔らかな側光と柔らかな影。文字、ロゴ、人物、顔のあるフィギュアは入れない。`

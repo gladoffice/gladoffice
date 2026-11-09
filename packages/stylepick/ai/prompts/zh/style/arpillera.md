@@ -7,6 +7,7 @@ swatch: ["#C9B48A", "#2F6DB5", "#E2483D", "#F2C230", "#3E8E4F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6f14f7a5"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 光滑印花布、数字平面感、亮面质感、阴影与透视、标语。
 
 ## 生图提示词模板
-`Chilean arpillera showing {subject}: a small appliqué picture of coloured cloth scraps stitched onto burlap, layered mountains, houses, sun, trees and clotheslines, padded three-dimensional details, a blanket-stitched wool border, visible hand stitches and frayed edges. No text, no logos, no faces.`
+`呈现{subject}的智利阿皮耶拉布贴画：用彩色碎布缝在粗麻布上的小幅布贴画，层叠的山、房屋、太阳、树木和晾衣绳，填充出立体感的细节，毛线锁边的边框，清晰可见的手工针脚和毛边。不要文字、标志、人脸。`

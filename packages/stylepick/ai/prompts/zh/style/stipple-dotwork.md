@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#111111", "#6B6B6B", "#BDBDBD"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b1e2c4e5"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 勾轮廓；排线；灰色淡彩或模糊；大小不一、像印刷网点的点；塞满的背景。
 
 ## 生图提示词模板
-`Stipple dotwork ink drawing of {subject}: tone built only from thousands of fine black pen dots on bright white paper, dense in the shadows and thinning to bare paper in the light, no outlines, no hatching, generous white space. No text, no logos, no halftone grid.`
+`{subject}的针管笔点描墨水画：明暗完全由成千上万个细小的黑色笔点构成，画在明亮的白纸上，阴影处密集，向亮部渐疏直至露出白纸，没有轮廓线，没有排线，留出大片空白。不要文字，不要标志，不要半色调网格。`

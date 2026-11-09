@@ -7,6 +7,7 @@ swatch: ["#F2E6CC", "#C8102E", "#0F7B6C", "#F2A900", "#1B1B1B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"068eff72"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 宽边草帽和小胡子、随手拿骷髅当装饰、满版仿旧字体、崭新光亮的表面。
 
 ## 生图提示词模板
-`Mexican cantina graphic style showing {subject}: bold black-outlined flat illustration like an old printed card game, papel-picado pink, turquoise, marigold and chilli red on cream, chipped enamel and paint worn to plaster, slight misregistration. No text, no logos, no faces, no religious figures.`
+`墨西哥小酒馆图形风格，呈现{subject}：粗黑轮廓线的平面插画，如同老式印刷纸牌游戏，奶油底色上的剪纸粉红、青绿、万寿菊黄和辣椒红，掉瓷的搪瓷和磨到露出灰泥的油漆，轻微的套印偏差。不要文字、标志、人脸和宗教人物。`

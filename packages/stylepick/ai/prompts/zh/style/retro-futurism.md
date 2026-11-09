@@ -7,6 +7,7 @@ swatch: ["#F2E3C6", "#E8846B", "#5FB3B3", "#C7CCD1", "#2F4858"]
 winsBack: []
 finish: [chrome]
 tier: short
+source: {"prompt":"ad34b073"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 反乌托邦的脏乱、黑底霓虹、当代的玻璃幕墙、合成波式的紫蓝渐变。
 
 ## 生图提示词模板
-`1960s retro-futurism illustration of {subject}: chrome finned rockets, bubble domes, boomerang curves, sunny pastel peach-to-teal sky, clean gouache-like flats, crisp chrome highlights. No text, no logos, no faces.`
+`20世纪60年代复古未来插画，画的是{subject}：带尾翼的镀铬火箭，气泡穹顶，回旋镖曲线，阳光明媚的粉彩天空，从蜜桃色渐变到青绿色，干净的水粉式平涂，锐利的镀铬高光。不要文字，不要标志，不要人脸。`

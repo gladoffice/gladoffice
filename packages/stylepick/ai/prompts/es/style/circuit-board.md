@@ -7,6 +7,7 @@ swatch: ["#0F5132", "#1E7A4C", "#C8A25A", "#E8E4D8", "#2B2B2B"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"0f3d7ee8"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo unas pocas pistas angulares que terminen en pads redondos.
 Pistas de neón luminosas, trazados orgánicos curvos, cables superpuestos de forma caótica y números de pieza legibles.
 
 ## Plantilla de prompt de imagen
-`{subject} drawn as a printed circuit board: copper traces running in straight lines with 45-degree bends across a green solder-mask board, round vias and gold-plated pads, a few small surface-mount components, white silkscreen outlines without readable labels, flat top view, crisp macro detail. No readable text, no logos, no faces.`
+`{subject} dibujado como una placa de circuito impreso: pistas de cobre en líneas rectas con giros de 45 grados sobre una placa verde con máscara de soldadura, vías redondas y almohadillas chapadas en oro, algunos pequeños componentes de montaje superficial, contornos de serigrafía blancos sin rótulos legibles, vista cenital plana, detalle macro nítido. Sin texto legible, sin logotipos, sin rostros.`

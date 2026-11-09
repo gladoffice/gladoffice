@@ -7,6 +7,7 @@ swatch: ["#F3F0E8", "#1E3566", "#B3262E", "#2A2A2A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"5f0fa39a"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un bloque de cuadrados concéntricos que parezca girar como motivo.
 Contextos ceremoniales o protectores, curvas suaves, más de dos colores, sombreado con degradados, bordes borrosos o con aspecto de impresión.
 
 ## Plantilla de prompt de imagen
-`Ilocano inabel binakol handwoven cotton showing {subject}: optical whirlwind pattern of concentric squares and zigzag spirals that seem to rotate, indigo on white cotton, visible weave grid, shown as contemporary household cloth, flat even light. No text, no logos, no faces, no ceremonial or protective settings.`
+`Algodón tejido a mano inabel binakol ilocano que muestra {subject}: patrón de torbellino óptico de cuadrados concéntricos y espirales en zigzag que parecen girar, índigo sobre algodón blanco, trama del tejido visible, presentado como tela doméstica contemporánea, luz plana y uniforme. Sin texto, sin logotipos, sin rostros, sin contextos ceremoniales ni protectores.`

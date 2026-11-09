@@ -7,6 +7,7 @@ swatch: ["#1F1F2A", "#D9A23B", "#2E4FA0", "#3E7B4E", "#C2452F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f7c1a614"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 明暗和渐变、细或断开的轮廓、零碎细节、照搬自然的颜色、深远透视。
 
 ## 生图提示词模板
-`Cloisonnist painting of {subject}: flat areas of saturated colour enclosed by thick dark contours like cloisonné enamel, simplified shapes, no modelling, ochre fields, deep blue and deep grass green. No text, no logos, no human faces.`
+`{subject}的分隔主义绘画：饱和色彩的平涂色块被粗重的深色轮廓线围住，如同掐丝珐琅，简化的形体，不做明暗塑造，赭黄色块，深蓝与深草绿。不要文字，不要标志，不要人脸。`

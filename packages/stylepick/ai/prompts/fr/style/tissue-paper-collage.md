@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#2A2A2A", "#E2463A", "#2F7FC1", "#7CB342"]
 winsBack: [basic-shape-clipart, svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"16f8f582"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une forme simple déchirée dans du papier peint à la main, 
 Photos et découpes imprimées, ruban adhésif, trame, fonds sombres, détails fins, couleur numérique en aplat sans texture.
 
 ## Modèle de prompt d’image
-`Torn tissue paper collage of {subject}: each object built from a few large sheets of coloured tissue paper with torn, deckled edges, slightly translucent so the colour turns darker where sheets overlap, small glue wrinkles, a soft painted mottling inside each sheet, flat like paper, layered on a plain white ground, bright clear colours, classic picture-book style. No thick paint, no brushstroke painting, no impasto, no small mosaic pieces. No photos, no text, no logos, no people.`
+`Collage de papier de soie déchiré de {subject} : chaque objet composé de quelques grandes feuilles de papier de soie colorées aux bords déchirés et frangés, légèrement translucides, si bien que la couleur fonce là où les feuilles se chevauchent, petits plis de colle, un doux marbrage peint à l’intérieur de chaque feuille, plat comme du papier, en couches sur un fond blanc uni, couleurs vives et claires, style classique d’album illustré. Pas de peinture épaisse, pas de peinture à coups de pinceau, pas d’empâtement, pas de petites pièces de mosaïque. Pas de photo, pas de texte, pas de logo, pas de personne.`

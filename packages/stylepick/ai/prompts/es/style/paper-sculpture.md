@@ -7,6 +7,7 @@ swatch: ["#FAFAF7", "#E9E7E1", "#C9C6BE", "#8F8C86"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ee5e0098"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una curva de papel blanco marcado, iluminada de lado.
 Papeles de colores o capas de color apiladas, luz frontal plana que borre las sombras, acumulaciones de piezas diminutas y pegamento visible.
 
 ## Plantilla de prompt de imagen
-`White paper sculpture of {subject}: heavy white paper scored, curved and folded into a shallow relief on a white ground, raking side light giving soft graded shadows along every curve and crisp shadows at every fold, monochrome. No text, no logos, no faces.`
+`Escultura de papel blanco de {subject}: papel blanco grueso marcado, curvado y plegado en un relieve poco profundo sobre un fondo blanco, luz lateral rasante que da sombras suaves y graduadas a lo largo de cada curva y sombras nítidas en cada pliegue, monocromo. Sin texto, sin logotipos, sin rostros.`

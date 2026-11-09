@@ -7,6 +7,7 @@ swatch: ["#F2EFEA", "#D94F3D", "#2F5D8A", "#E8B647", "#BDB7AD"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"5b976ec7"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 切ったり貼ったりした形、有機的な曲面、印刷された紙、物で混み合った場面、光沢のあるプラスチック風のレンダリング。
 
 ## 画像生成プロンプトのテンプレート
-`Origami model of {subject}: folded from a single square sheet of solid-coloured paper, crisp mountain and valley creases, flat faceted planes, faint unfolded crease lines, soft side light, plain matte background with wide empty space. No text, no logos, no faces.`
+`{subject}を表した折り紙作品：単色の正方形の紙1枚から折り、くっきりした山折りと谷折りの折り線、平らな面の多面体、かすかに残る広げた折り目、やわらかな側光、広い余白を残した無地のマットな背景。文字、ロゴ、顔は入れないでください。`

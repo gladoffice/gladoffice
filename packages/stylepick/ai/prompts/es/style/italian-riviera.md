@@ -7,6 +7,7 @@ swatch: ["#F4E9D2", "#F2C94C", "#E59866", "#2E7DAF", "#E8B7A8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"8ed812ec"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una raya de sombrilla, amarillo limón contra azul mar.
 Clichés de motonetas y góndolas, letreros de hoteles o marcas reales, filtros de postal sobresaturados, blanco y azul griegos.
 
 ## Plantilla de prompt de imagen
-`Italian Riviera style showing {subject}: pastel ochre, salmon, apricot and lemon facades stacked above a small harbour, green shutters, terracotta roofs, rows of striped beach umbrellas, lemons with leaves, deep blue sea, bright late-morning sun with warm shadows. No text, no logos, no signs, no faces.`
+`Estilo de la Riviera italiana que muestra {subject}: fachadas pastel ocre, salmón, albaricoque y limón apiladas sobre un pequeño puerto, contraventanas verdes, tejados de terracota, filas de sombrillas de playa a rayas, limones con hojas, mar de un azul profundo, sol brillante de última hora de la mañana con sombras cálidas. Sin texto, sin logotipos, sin letreros, sin rostros.`

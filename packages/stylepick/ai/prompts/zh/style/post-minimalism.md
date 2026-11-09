@@ -7,6 +7,7 @@ swatch: ["#F2EFEA", "#C8A27A", "#8C6E54", "#6A6A66", "#D9C9A8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f1f530cd"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 工业化的精准完美、鲜艳颜色、底座和画框、装饰图案、数码渲染感。
 
 ## 生图提示词模板
-`Post-minimalist sculpture of {subject}: drooping felt, latex and translucent fibreglass resin, hand-made repeated units that are slightly irregular, ropes hanging under gravity, muted pale latex brown and amber tones in a white room. No text, no logos, no faces.`
+`{subject}的后极简主义雕塑：下垂的毛毡、乳胶和半透明玻璃纤维树脂，手工制作、略不规则的重复单元，在重力作用下垂挂的绳索，白色房间里柔淡的浅乳胶棕与琥珀色调。不要文字、标志和人脸。`

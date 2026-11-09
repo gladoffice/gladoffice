@@ -7,6 +7,7 @@ swatch: ["#F7F5F0", "#E2483D", "#F2C230", "#2F9C8F", "#3456A8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"8b1362ca"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 没有起伏的平面壁画、发灰的粉彩、灰石头、游客人群、繁复的巴洛克雕饰。
 
 ## 生图提示词模板
-`Colombian Guatapé zócalos showing {subject}: painted bas-relief panels along the base of old town houses, raised cement animals, fruit, boats and geometric frames, each element in bright contrasting colours, white walls above, saturated door and balcony frames, sunny street. No text, no logos, no people, no faces.`
+`展示{subject}的哥伦比亚瓜塔佩墙裙浮雕：老城房屋底部的彩绘浅浮雕板，凸起的水泥动物、水果、船和几何框，每个元素都用鲜亮的对比色，上方是白墙，饱和的门和阳台框，阳光明媚的街道。不要文字、标志、人物、人脸。`

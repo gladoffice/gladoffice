@@ -7,6 +7,7 @@ swatch: ["#E9E0CC", "#C0392B", "#1C1C1C", "#5B6E4F", "#D9A441"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b0c7b5b3"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 整ったベクター表現、題名を文字どおりに図解すること、複数のメタファーの同時使用、衝撃のための残虐描写、つるりとしたデジタルの質感。
 
 ## 画像生成プロンプトのテンプレート
-`Polish poster-school illustration showing {subject}: one surreal visual metaphor fusing two ideas into one form, hand-painted gouache and collage textures, red and black on a muted ground, large central form with quiet space around it. No text, no logos, no realistic faces.`
+`{subject}を表したポーランド派のポスター風イラスト：2つの発想を1つの形に融合した、シュールな視覚的メタファーが1つ、手描きのグワッシュとコラージュの質感、くすんだ地に赤と黒、周囲に静かな余白を持つ大きな中心の形。文字、ロゴ、写実的な顔は入れないでください。`

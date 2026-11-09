@@ -7,6 +7,7 @@ swatch: ["#B5121B", "#F2C230", "#1E6B3A", "#2A1A12", "#E9DCC0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f8024ed3"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 可辨认的演员或片名、精修数码画、场景里留白、伪文字和受版权保护的角色、照片拼贴。
 
 ## 生图提示词模板
-`Ghanaian hand-painted movie poster showing {subject}: oil paint on stitched flour-sack canvas, lurid saturated colours, exaggerated anatomy, invented monsters, lightning and blood-red sky crowded into one scene, visible seams and paint cracks, title area left unpainted. No text, no pseudo-lettering, no logos, no identifiable real people, no copyrighted characters.`
+`展示{subject}的加纳手绘电影海报：缝合的面粉袋帆布上的油画颜料，刺目的饱和色彩，夸张的人体，虚构的怪物，闪电和血红天空挤在同一个场景里，可见的接缝和颜料裂纹，标题区域留白不画。不要文字、仿字母、标志、可辨认的真人、受版权保护的角色。`

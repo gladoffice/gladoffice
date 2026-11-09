@@ -7,6 +7,7 @@ swatch: ["#F7F5EE", "#B8CFE6", "#E58A8A", "#1F3A93", "#0F1E57"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"24881811"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 黑墨水、干净的矢量线、能读的手写笔记、色块填充、灰色调子。
 
 ## 生图提示词模板
-`Blue ballpoint-pen sketch of {subject} on lined notebook paper: dense cross-hatching, pressure-varied lines, small ink blobs, doodles in the margin, pale blue rules and a red margin line. No text, no handwriting, no logos, no faces.`
+`横线笔记本纸上{subject}的蓝色圆珠笔速写：密集的交叉排线，随力度变化的线条，小小的墨点，页边的涂鸦，浅蓝横线和红色页边线。不要文字、手写字迹、标志、人脸。`

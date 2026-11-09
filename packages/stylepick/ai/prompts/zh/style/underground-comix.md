@@ -7,6 +7,7 @@ swatch: ["#F1E9D2", "#1A1A1A", "#E2492F", "#F2C12E", "#4A8C5C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"bc6853bf"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 露骨或带仇恨的丑化、干净的数码线、精修的超级英雄体格、写着字的对话气泡。
 
 ## 生图提示词模板
-`1960s-70s underground comix panel showing {subject}: dense pen-and-ink crosshatching, lumpy rubbery forms, grotesque exaggeration, cramped panel borders, black ink on cheap off-white newsprint with a few garish flat colours. No text, no speech balloons, no logos, no faces, no copyrighted characters, no hateful or stereotyped caricatures.`
+`20世纪60至70年代的地下漫画分格，呈现{subject}：密集的钢笔墨水交叉排线，鼓鼓囊囊、橡胶般的形体，怪诞的夸张，局促的分格边框，廉价泛白新闻纸上的黑色墨线，配几处刺眼的平涂色。不要文字、对话气泡、标志和人脸，不要受版权保护的角色，不要带仇恨或刻板印象的漫画形象。`

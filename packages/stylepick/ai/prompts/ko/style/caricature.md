@@ -7,6 +7,7 @@ swatch: ["#FBF6EC", "#1E1B18", "#E8B07A", "#D9534F", "#6FA8DC"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d0871613"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 알아볼 수 있는 실존 인물, 신체나 민족성에 대한 조롱, 뻣뻣하고 고른 선, 모든 부분을 똑같이 과장하는 것은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Caricature drawing of {subject}: its most distinctive feature wildly enlarged and the rest squashed, rubbery energetic ink lines, loose flat watercolor washes in three or four colors, comic exaggeration on a plain paper ground. No text, no logos, no real or recognisable people.`
+`{subject}의 캐리커처 드로잉: 가장 두드러진 특징은 터무니없이 키우고 나머지는 찌그러뜨림, 고무처럼 탄력 있는 힘찬 잉크 선, 서너 가지 색의 느슨한 평면 수채 번짐, 민무늬 종이 바탕 위의 코믹한 과장. 글자, 로고, 실존 인물이나 알아볼 수 있는 인물은 넣지 마세요.`

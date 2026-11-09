@@ -7,6 +7,7 @@ swatch: ["#2149C9", "#E4472F", "#F3EFE8", "#1E1E24"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"72fa745b"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 渐变或斑驳的背景、塑料般的油亮高光、柔光把影子打没、道具杂乱、两种背景色。
 
 ## 生图提示词模板
-`Studio photograph of {subject} on a seamless sweep of colored paper in one bold color such as cobalt blue or tomato red, hard direct light casting crisp graphic shadows, high clarity, two or three props at most. No text, no logos, no gradient backdrop, no faces.`
+`{subject}的摄影棚照片，置于一整幅无缝铺开的彩色纸背景上，只用一种醒目的颜色，如钴蓝或番茄红，硬直射光投下利落的图形化阴影，清晰度高，最多两三件道具。不要文字、标志、渐变背景和人脸。`

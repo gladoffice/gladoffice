@@ -7,6 +7,7 @@ swatch: ["#F4F1EA", "#1E1E1E", "#D6402F", "#2C5AA0", "#E9B730"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d98a50c0"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 無作為な文字の寄せ集め、読める偽の言葉、規則のない装飾、グラデーション。
 
 ## 画像生成プロンプトのテンプレート
-`Constrained-writing play as graphic structure for {subject}: word-game grids, combinatorial wheels and permutation diagrams drawn as abstract lattices of squares and lines, one rule applied with strict consistency, flat red, blue and yellow cells on off-white. No text, no letters, no readable words, no logos.`
+`{subject}のための、図形構造としての制約文学の言葉遊び：言葉遊びのグリッド、組み合わせの円盤、順列の図を四角と線の抽象的な格子として描く、1つの規則を厳密に一貫して適用、オフホワイトの地に赤、青、黄の平塗りのセル。テキストなし、文字なし、読める単語なし、ロゴなし。`
 
 ## 文章の語り口
 文字の禁止、固定の語数、回文、指定の頭文字など、明示した規則の下で書いてください。遊び心と正確さを持ち、仕掛けを誇ってください。決して規則をごまかしたり、冗談を説明したりしないでください。例（「の」を使わない）：怠けた猫は暖かな敷物に座り、ひと言も発しない。

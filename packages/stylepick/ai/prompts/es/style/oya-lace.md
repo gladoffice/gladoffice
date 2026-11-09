@@ -7,6 +7,7 @@ swatch: ["#F4EFE6", "#D94B6A", "#F2B134", "#3F8F5A", "#6A4FA3"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"da915272"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma una sola hilera festoneada de flores diminutas a lo largo de un borde.
 Flores impresas planas, encaje que cubra toda la superficie, encaje nupcial blanco sobre blanco, repeticiones perfectas de máquina.
 
 ## Plantilla de prompt de imagen
-`Oya needle lace edging around {subject}: tiny three-dimensional knotted silk flowers, buds and leaves in a repeating scalloped row along a plain cotton edge, bright thread colours, macro photograph with soft daylight. No text, no logos, no faces.`
+`Encaje de aguja oya alrededor de {subject}: diminutas flores, capullos y hojas de seda anudada en tres dimensiones en una hilera festoneada y repetida a lo largo de un borde liso de algodón, colores de hilo vivos, fotografía macro con luz suave de día. Sin texto, sin logotipos, sin rostros.`

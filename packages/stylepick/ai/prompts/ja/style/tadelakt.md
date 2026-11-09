@@ -7,6 +7,7 @@ swatch: ["#C98F78", "#DCC2A2", "#B9824D", "#6E4A3A", "#EFE7DC"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"da7085e3"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 硬い光沢、見えるタイルの目地、鋭い縁、土産物で混み合った装飾。
 
 ## 画像生成プロンプトのテンプレート
-`{subject} in a tadelakt interior: seamless stone-burnished, olive-soap-treated lime plaster in one rose-clay tone, soft sheen, faint cloudy variations, rounded edges and curved niches, diffuse warm light, minimal objects. No text, no logos, no faces.`
+`タデラクトの室内にある{subject}：石で磨き、オリーブ石けんで処理した継ぎ目のない石灰漆喰を、バラ色の粘土のような1色で仕上げ、柔らかな艶、かすかな雲状のむら、丸みのある縁と曲面の壁龕、拡散した暖かな光、最小限の物。文字、ロゴ、顔は入れない。`

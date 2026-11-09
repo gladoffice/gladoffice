@@ -7,6 +7,7 @@ swatch: ["#CFC8BC", "#8A6F5A", "#3B3833", "#6F7559", "#EEE9DF"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ceed8aaf"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 積み石、竹や盆栽の定型表現、光沢のある完璧な表面、純白のミニマリズム、対称的な演出。
 
 ## 画像生成プロンプトのテンプレート
-`Wabi-sabi still life of {subject}: handmade ceramic and weathered wood, crackle glaze, ash runs and worn edges, muted clay, ash and moss tones, soft side light, one object placed off-centre in wide empty space. No text, no logos, no stacked stones, no bamboo clichés.`
+`{subject}を表した侘び寂びの静物：手作りの陶器と風雨にさらされた木材、貫入釉、灰の流れ、擦れた縁、くすんだ粘土、灰、苔の色調、柔らかな側光、広い余白の中に中心からずらして置いた物1つ。文字、ロゴ、積み石や竹といった月並みな意匠は入れない。`

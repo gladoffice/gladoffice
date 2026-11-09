@@ -7,6 +7,7 @@ swatch: ["#000000", "#FFFFFF", "#F0EEE6", "#2B2B2B"]
 winsBack: [pure-black]
 finish: [matte]
 tier: short
+source: {"prompt":"7a85e607"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 灰色のピクセルや滑らかに処理した輪郭、ぼやけた拡大、色味、細かすぎて均一な灰色に見えるパターンは避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`{subject} as a 1-bit dithered image: only black and white pixels, mid-tones built from ordered Bayer crosshatch patterns and error-diffusion speckle, crisp square pixels with no anti-aliasing, low resolution, strong contrast. No text, no logos, no faces.`
+`{subject}を1ビットのディザリング画像で表現：黒と白のピクセルだけ、中間調は規則的なベイヤーのクロスハッチパターンと誤差拡散の粒で作る、アンチエイリアスなしのくっきりした正方形のピクセル、低解像度、強いコントラスト。文字なし、ロゴなし、顔なし。`

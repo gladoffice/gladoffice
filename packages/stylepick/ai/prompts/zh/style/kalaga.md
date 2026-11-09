@@ -7,6 +7,7 @@ swatch: ["#141212", "#7A1420", "#D4AF4A", "#C9CCD1", "#2F6E5A"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"680ad813"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 印刷出来的平面闪光；没有起鼓的亮片；纹样零散不成带；佛教故事题材。
 
 ## 生图提示词模板
-`Burmese kalaga tapestry showing {subject}: padded appliqué raised from black velvet, couched gold and silver thread outlines, dense sequins and glass beads, flowering trees and animals in a frieze, glittering under warm light. No text, no logos, no religious figures, no faces.`
+`缅甸卡拉加亮片绣挂毯，呈现{subject}：黑色天鹅绒上凸起的填絮贴布，盘绣的金银丝线轮廓，密集的亮片和玻璃珠，花树与动物排成饰带，在暖光下闪闪发亮。不要文字、标志、宗教人物、人脸。`

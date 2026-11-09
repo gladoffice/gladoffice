@@ -7,6 +7,7 @@ swatch: ["#EDE3D0", "#B4702F", "#4F6B4A", "#2E2B28", "#C9A24B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"00baf7d3"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una planta autóctona estilizada en una única tinta plana.
 El detalle botánico, los degradados, más de tres colores, los clichés de recuerdos de canguros y los patrones de puntos.
 
 ## Plantilla de prompt de imagen
-`1940s–50s Australian modernist screen-printed textile showing {subject}: bold simplified native flowers, gum leaves, seed pods and shells in two or three flat inks, ochre, eucalyptus green and charcoal on oatmeal linen, visible slub and slight misregistration. No text, no logos, no people, no faces.`
+`Textil modernista australiano de los años 40-50 estampado en serigrafía que muestra {subject}: audaces flores nativas simplificadas, hojas de gomero, vainas de semillas y conchas en dos o tres tintas planas, ocre, verde eucalipto y carbón sobre lino color avena, nudos del hilo visibles y leve desajuste de registro. Sin texto, sin logotipos, sin personas, sin rostros.`

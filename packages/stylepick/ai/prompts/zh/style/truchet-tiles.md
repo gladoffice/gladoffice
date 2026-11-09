@@ -7,6 +7,7 @@ swatch: ["#F3EDE2", "#1D3557", "#E76F51", "#2A9D8F"]
 winsBack: [basic-shape-clipart, svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"700b47bf"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 砖块大小没有规则地混用、渐变或明暗、路径在砖缝处断开、颜色太多。
 
 ## 生图提示词模板
-`{subject} built from Truchet tiles: a square grid of identical tiles with quarter-circle arcs, each tile rotated so the arcs join into continuous meandering paths, the subject's silhouette marked by a change of colour across the tiles, two or three flat colours. No text, no logos, no faces.`
+`{subject}由特吕谢拼砖构成：方形网格上排满完全相同的瓷砖，每块砖带有四分之一圆弧，每块都经过旋转，使圆弧连成连续蜿蜒的路径，主体的轮廓由砖面上的颜色变化勾出，两到三种平涂颜色。不要文字、标志和人脸。`

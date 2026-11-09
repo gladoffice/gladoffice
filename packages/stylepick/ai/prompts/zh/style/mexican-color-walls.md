@@ -7,6 +7,7 @@ swatch: ["#E5527A", "#D99A3E", "#6B4FA0", "#B5523B", "#EDE6DA"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"26311617"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 装饰瓷砖、剪纸彩旗和仙人掌俗套、阴天柔光、淡粉彩、杂乱陈设。
 
 ## 生图提示词模板
-`Mexican emotional architecture showing {subject}: tall, largely blank stucco walls around an enclosed courtyard, saturated colour planes in pink, ochre, violet and terracotta, a few controlled openings, a still water channel, hard sunlight casting deep shadows, no ornament. No text, no logos, no people, no faces.`
+`墨西哥情感建筑，呈现{subject}：围合庭院四周高耸而大面积空白的灰泥墙，饱和的色面有粉红、赭黄、紫罗兰和陶土色，少量克制的开口，一道静止的水渠，强烈的阳光投下深深的阴影，没有装饰。不要文字、标志、人物和人脸。`

@@ -7,6 +7,7 @@ swatch: ["#E9D9B8", "#C8AE82", "#8C6E4A", "#F7F3EA"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6ad420c0"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una banda de celosía de hojas de cáñamo en madera clara.
 Madera teñida oscura, curvas talladas, fijaciones metálicas, uniones aleatorias o desiguales, ornamentación pesada.
 
 ## Plantilla de prompt de imagen
-`Kumiko woodwork showing {subject}: precise lattice of thin pale hinoki strips fitted without nails, repeating hemp-leaf, star and diamond patterns, backlit through white paper, soft warm light, crisp fine shadows, calm symmetrical framing. No text, no logos, no faces.`
+`Carpintería kumiko que muestra {subject}: celosía precisa de finas tiras de hinoki claro ensambladas sin clavos, patrones repetidos de hoja de cáñamo, estrellas y rombos, retroiluminada a través de papel blanco, luz cálida y suave, sombras finas y nítidas, encuadre sereno y simétrico. Sin texto, sin logotipos, sin rostros.`

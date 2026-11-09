@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#111111", "#9A9893", "#D9D6D0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4a140cb7"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez que la photo de bâtiment à fond perdu avec une petite légende e
 Rendus brillants avec reflets d’objectif, vues de drone sur ciel bleu, fonds bleu calque, icônes de compas, slogans sur la vision.
 
 ## Modèle de prompt d’image
-`Architecture-practice visual style showing {subject}: raw concrete, timber and glass under raking daylight, black, white and concrete grey palette, strict orthogonal framing with corrected verticals, large calm planes, generous negative space. No text, no logos, no people, no faces.`
+`Style visuel d’agence d’architecture montrant {subject} : béton brut, bois et verre sous une lumière du jour rasante, palette noir, blanc et gris béton, cadrage strictement orthogonal avec verticales corrigées, grands plans calmes, généreux espaces vides. Pas de texte, pas de logo, pas de personne, pas de visage.`
 
 ## Au-delà des codes
 Ouvrez sur les dessins et les maquettes plutôt que sur des rendus ; montrez les échantillons de béton, brique ou bois à l’échelle réelle ; calez la grille de chaque projet sur la trame du bâtiment.

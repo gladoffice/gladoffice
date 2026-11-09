@@ -7,6 +7,7 @@ swatch: ["#E8722C", "#C8352E", "#F2C230", "#F5F1E8", "#D8C3A0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0712f1f0"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una banda de pequeños azulejos cuadrados naranjas y blancos.
 Juegos de plástico, colores pastel suaves, superficies pintadas lisas, niños como motivo principal.
 
 ## Plantilla de prompt de imagen
-`Singapore mosaic playground showing {subject}: concrete play sculpture clad in small square ceramic mosaic tiles and terrazzo, bright orange, red, yellow and white bands, rounded forms with arches and ladders, sand pit below, strong tropical daylight. No text, no logos, no people, no faces.`
+`Parque infantil de mosaico de Singapur que muestra {subject}: escultura de juego de hormigón revestida de pequeñas teselas cerámicas cuadradas y terrazo, bandas de naranja, rojo, amarillo y blanco vivos, formas redondeadas con arcos y escaleras, arenero debajo, intensa luz tropical de día. Sin texto, sin logotipos, sin personas, sin rostros.`

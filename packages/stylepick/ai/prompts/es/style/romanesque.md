@@ -7,6 +7,7 @@ swatch: ["#E8DCC4", "#A4472E", "#C99A3E", "#3E5C76", "#5B4A3A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7a9bf48f"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un arco de medio punto o una banda de chevrones en ocre rojo.
 Santos, ángeles y otras figuras sagradas, arcos ojivales góticos, perspectiva y modelado, colores modernos vivos, oro por todas partes.
 
 ## Plantilla de prompt de imagen
-`Romanesque-style ornament of {subject}: flat stylized forms with heavy dark outlines painted on rough lime plaster, round arches, bands of zigzag, chevron and interlace, fresco red ochre, yellow ochre, slate blue and earth green, frontal and symmetrical. No text, no logos, no religious figures, no faces.`
+`Ornamento de estilo románico de {subject}: formas planas y estilizadas con gruesos contornos oscuros pintadas sobre rugoso enlucido de cal, arcos de medio punto, bandas de zigzag, chevrón y entrelazo, ocre rojo de fresco, ocre amarillo, azul pizarra y verde tierra, frontal y simétrico. Sin texto, sin logotipos, sin figuras religiosas, sin rostros.`

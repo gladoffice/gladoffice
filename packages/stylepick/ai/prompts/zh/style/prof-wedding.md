@@ -7,6 +7,7 @@ swatch: ["#FBF7F2", "#E8C9C1", "#B7A58C", "#6E7B6C", "#3D3A36"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"63401056"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 套在一起的戒指、白鸽、碰杯的香槟、爱心、整段手写体、满屏烫金闪粉。
 
 ## 生图提示词模板
-`Wedding visual style showing {subject}: soft backlit garden florals and table setting, linen and handmade paper textures, ivory, blush and sage palette, golden-hour light, airy centred composition. No text, no logos, no faces, no rings, no doves.`
+`展现{subject}的婚礼视觉风格：柔和逆光下的花园花艺与餐桌布置，亚麻与手工纸质感，象牙白、腮红粉与鼠尾草绿配色，黄金时刻的光线，通透居中的构图。不要文字，不要标志，不要人脸，不要戒指，不要鸽子。`
 
 ## 不落俗套的做法
 从新人选定的一种真实花材或布料里取配色；用凸版印刷或毛边纸的质感代替数码金色；把当天的流程时间表认真排好，作为主图形。

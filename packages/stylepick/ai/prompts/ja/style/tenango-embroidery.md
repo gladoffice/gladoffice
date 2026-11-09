@@ -7,6 +7,7 @@ swatch: ["#FAF8F3", "#D2246B", "#1F8A70", "#F2A93B", "#3B4BA8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a275a77a"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 輪郭線のあるカートゥーン動物、陰影、滑らかなサテンステッチの塗り、カウントクロスステッチの格子、特定の工房の図案の模倣、刺繍服を着た人物。
 
 ## 画像生成プロンプトのテンプレート
-`Tenango embroidery showing {subject}: animals, birds and flowering plants on white cotton cloth, each motif filled with dense crossed Tenango filling stitches (pata de gallo) in one flat thread colour, shapes crowded edge to edge, single-colour or rainbow palette, no outlines. No text, no logos, no people, no faces.`
+`{subject}を表したテナンゴ刺繍：白い綿布に動物、鳥、花の咲く植物を置き、各モチーフを1色の糸によるテナンゴ特有の交差する密な埋め刺し（パタ・デ・ガジョ）で満たし、形を端から端まで詰め込む、単色または虹色の配色、輪郭線なし。文字、ロゴ、人物、顔は入れない。`

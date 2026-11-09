@@ -7,6 +7,7 @@ swatch: ["#E8D3A8", "#C08A4B", "#6B3F22", "#2A1C14", "#B57B4A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"3352d2b4"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un encadrement de mince filet de bois contrasté.
 Un veinage peint ou imprimé, un fil partout dans le même sens, des pièces minuscules et morcelées, un brillant de plastique.
 
 ## Modèle de prompt d’image
-`Pictorial marquetry panel depicting {subject}: picture assembled from cut wood veneers of different species and grain directions, pale maple, honey oak, walnut and ebony, shading made by scorching veneer edges in hot sand, thin inlaid border stringing, satin finish. No text, no logos, no faces.`
+`Panneau de marqueterie figurative représentant {subject} : image composée de placages de bois découpés, d’essences et de sens de fil différents, érable pâle, chêne miel, noyer et ébène, modelé obtenu en roussissant les bords des placages dans du sable chaud, mince filet incrusté en bordure, finition satinée. Pas de texte, pas de logo, pas de visage.`

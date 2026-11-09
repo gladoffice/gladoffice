@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#E2231A", "#1B1B1B", "#F6B400", "#2A6EBB"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4e43383a"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 細かな小花柄、陰影やグラデーション、植物図鑑のような細部、多すぎる色、細い輪郭線は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Finnish bold floral textile style showing {subject}: giant flat flowers and leaves in loose rounded shapes, three or four saturated colours screen-printed on generous white cotton, slight overlap where colours meet. No text, no logos, no faces.`
+`{subject}を表したフィンランドの大胆な花柄テキスタイル風：ゆるく丸みのある形の巨大でフラットな花と葉、たっぷりした白い綿布にスクリーン捺染した3〜4色の高彩度色、色が接するところでわずかに重なる。文字なし、ロゴなし、顔なし。`

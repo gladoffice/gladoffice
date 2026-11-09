@@ -7,6 +7,7 @@ swatch: ["#6B4A2E", "#C9A27A", "#E9E4DA", "#3A3A3A", "#9FB7C9"]
 winsBack: []
 finish: [gradient]
 tier: short
+source: {"prompt":"cb4b450b"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 すべての素材の同時使用、光の方向が食い違う影、何にでもプラスチックの光沢をつけること、偽のUIテキストを表示した機器の画面。
 
 ## 画像生成プロンプトのテンプレート
-`Skeuomorphic illustration showing {subject}: realistic stitched leather, grained wood and brushed metal textures, top-left light, soft drop shadows, bevelled edges and thin glossy highlights, a few tactile objects on one surface. No text, no logos, no faces, no interface screens.`
+`{subject}を表したスキューモーフィズムのイラスト：リアルなステッチ入りの革、木目のある木、ヘアライン仕上げの金属のテクスチャ、左上からの光、やわらかなドロップシャドウ、面取りされた縁と細くつやのあるハイライト、1つの面に置いた手触りのありそうな物がいくつか。文字なし、ロゴなし、顔なし、操作画面なし。`

@@ -7,6 +7,7 @@ swatch: ["#C9CCCF", "#8A8F94", "#C9A245", "#3A2A1E", "#1C1A17"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"838b2b3e"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 평평한 크롬, 서부 영화의 상투적 표현, 분장한 기수, 밝은 스튜디오 조명, 부조 없는 형태.
 
 ## 이미지 프롬프트 템플릿
-`Rioplatense criollo silverwork showing {subject}: chased and repoussé silver on mate cups, belt coins, knife sheaths and stirrups, dense acanthus and floral scrolls, small gold accents, set on dark worn leather, polished highlights and darkened recesses. No text, no logos, no people, no faces.`
+`{subject}의 모습을 담은 리오데라플라타 크리오요 은세공: 마테 잔, 허리띠 동전 장식, 칼집, 등자에 쪼아 새기고 두드려 올린 은, 빽빽한 아칸서스와 꽃 소용돌이 무늬, 작은 금 포인트, 낡은 짙은 가죽 위에 놓여, 광택 나는 하이라이트와 검게 그을린 오목한 부분. 텍스트, 로고, 사람, 얼굴은 넣지 마세요.`

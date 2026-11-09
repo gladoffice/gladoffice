@@ -7,6 +7,7 @@ swatch: ["#ECEAE5", "#1F1F1F", "#2F4A3E", "#8C7B63"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0c8bd08e"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 拍卖槌、到处是金色画框、香槟和晚礼服人群、红丝绒围栏。
 
 ## 生图提示词模板
-`Auction-house catalogue style showing {subject}: a single object on a seamless grey sweep, soft directional studio light, catalogue-spread composition with a large empty margin, saleroom with dark green walls. No text, no logos, no faces.`
+`拍卖行图录风格，呈现{subject}：无缝灰色背景上的单件物品，柔和的定向摄影棚光线，带大幅空白页边的图录跨页式构图，墨绿色墙面的拍卖厅。不要文字、标志和人脸。`
 
 ## 不落俗套的做法
 用特写呈现品相细节，比如缺口、款识或修补过的接缝；把线上拍卖做成可以一页页翻的图录；每场拍卖换一种墙色。

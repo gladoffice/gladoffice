@@ -7,6 +7,7 @@ swatch: ["#F4F0E6", "#1E3A6E", "#D94A2B", "#E8B83A", "#2B2B2B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"582b9ecf"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un amas lâche de taches et d’éclaboussures sur un fond cl
 Contours reconnaissables, formes géométriques, matière épaisse et incrustée, couverture uniforme, mélanges boueux.
 
 ## Modèle de prompt d’image
-`Tachiste abstract painting suggesting {subject}: spontaneous blots, dabs and splashes of colour on a pale ground, drips and spatters, loose clusters with open space between them, no drawn forms. No text, no logos, no faces.`
+`Peinture abstraite tachiste évoquant {subject} : taches, touches et éclaboussures de couleur spontanées sur un fond pâle, coulures et projections, groupes lâches séparés par de l’espace libre, aucune forme dessinée. Pas de texte, pas de logo, pas de visage.`

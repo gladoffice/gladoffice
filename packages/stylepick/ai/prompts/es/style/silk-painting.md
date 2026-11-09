@@ -7,6 +7,7 @@ swatch: ["#F8F6F2", "#D63C6B", "#2E7FC0", "#F2B544", "#4FA36B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"93d25fe5"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo la fina línea blanca de reserva que encierra una suave mezcla de colo
 Pintura opaca, contornos abiertos que dejen escapar el tinte, superposiciones turbias, craquelado de cera del batik, patrones de tela estampada.
 
 ## Plantilla de prompt de imagen
-`Gutta silk painting of {subject}: luminous transparent dyes on stretched white silk, every shape enclosed by a thin continuous white or gold resist line, colours blending softly inside each shape, salt speckles on the background, light passing through the fabric. No text, no logos, no faces.`
+`Pintura sobre seda con gutta de {subject}: tintes translúcidos luminosos sobre seda blanca tensada, cada forma encerrada por una fina línea continua de reserva blanca o dorada, colores que se funden suavemente dentro de cada forma, motas de sal en el fondo, luz que atraviesa la tela. Sin texto, sin logotipos, sin rostros.`

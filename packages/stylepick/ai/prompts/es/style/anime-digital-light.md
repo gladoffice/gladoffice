@@ -7,6 +7,7 @@ swatch: ["#0E3F8C", "#4FA3F0", "#FFFFFF", "#FFD27A", "#FF8A5B"]
 winsBack: [glow, saturation-cap]
 finish: [gradient]
 tier: short
+source: {"prompt":"4a396e01"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un borde luminoso a contraluz con un suave destello de lente.
 Sombreado cel plano, colores apagados o grises, contornos gruesos de tinta, textura de papel de acuarela, luz mortecina de cielo cubierto.
 
 ## Plantilla de prompt de imagen
-`Modern Japanese digital anime background art of {subject}: a hyper-saturated deep blue sky with towering sunlit cumulus clouds, strong backlight with lens flare, bloom and light rays, every edge rimmed with glowing light, crisp clean shapes with painterly digital gradients, sparkling specks of light in the air, polished and emotional. No text, no logos, no people, no faces.`
+`Fondo de anime digital japonés moderno de {subject}: un cielo azul intenso hipersaturado con imponentes cúmulos iluminados por el sol, fuerte contraluz con destello de lente, halo y rayos de luz, cada borde perfilado con luz brillante, formas nítidas y limpias con degradados digitales pictóricos, destellos de luz centelleantes en el aire, pulido y emotivo. Sin texto, sin logotipos, sin personas, sin rostros.`

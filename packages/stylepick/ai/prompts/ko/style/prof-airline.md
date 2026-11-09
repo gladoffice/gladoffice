@@ -7,6 +7,7 @@ swatch: ["#F5F6F8", "#14315E", "#D2492A", "#9AA3B2"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"aadcd423"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 석양 앞의 비행기, 웃는 승무원 클로즈업, 지구본과 곡선 아이콘, 모든 것 뒤의 하늘색 그라데이션.
 
 ## 이미지 프롬프트 템플릿
-`Airline visual style showing {subject}: white fuselage with one bold two-colour tail-fin livery, cabin fabric pattern, clear daylight, boarding-pass grid feel, thin route-map arcs. No text, no logos, no real airline liveries, no faces.`
+`{subject}의 모습을 담은 항공사 시각 스타일: 대담한 두 가지 색 꼬리날개 도장이 들어간 흰 동체, 객실 직물 무늬, 맑은 한낮의 빛, 탑승권 격자 느낌, 가는 항로 지도 호선. 글자, 로고, 실제 항공사의 도장, 얼굴은 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 꼬리날개나 앱 아이콘에서 잘려도 알아볼 수 있는 도장 형태 하나를 고르세요. 실제 노선도를 주인공으로 삼고 하늘 대신 객실의 바느질과 블라인드 사이로 들어오는 빛을 촬영하세요.

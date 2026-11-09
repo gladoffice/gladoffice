@@ -7,6 +7,7 @@ swatch: ["#FFF6E9", "#F29E4C", "#3E8E7E", "#2D3142", "#FFD6A5"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"692d4578"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 满屏爪印、戴听诊器的卡通狗、爱心加爪印的标志、骨头图标、猫狗并排摆在白底上。
 
 ## 生图提示词模板
-`Veterinary visual style showing {subject}: friendly animal photographed close at its own eye level, warm natural light, clean clinic setting, cream and peach tones with one orange or teal accent, rounded soft shapes. No text, no logos, no human faces, no paw-print patterns.`
+`展现{subject}的兽医视觉风格：友好的动物以它自己的视线高度近距离拍摄，温暖的自然光，干净的诊所环境，奶油色与蜜桃色调，加一处橙色或青绿色点缀，圆润柔和的形状。不要文字，不要标志，不要真人的脸，不要爪印图案。`
 
 ## 不落俗套的做法
 拍真实的诊所和工作中的医护：体重秤、术后保温毯、诊疗台；给猫狗以外的每种接诊动物画一张小线描；把急诊信息做成固定的高对比色带。

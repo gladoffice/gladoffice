@@ -7,6 +7,7 @@ swatch: ["#141A22", "#F2C230", "#3C4A5C", "#D9DEE4"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4904c726"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez que l’accent jaune de sécurité sur noir, en bande fine.
 Boucliers et cadenas, agents bras croisés, armes, camouflage militaire, lignes de scanner rouges lumineuses.
 
 ## Modèle de prompt d’image
-`Security-services visual style showing {subject}: keycard readers, turnstiles and dome cameras at a floodlit entrance at night, black and safety-yellow panels, reflective high-visibility fabric, steady even light. No text, no logos, no weapons, no insignia, no faces.`
+`Style visuel services de sécurité montrant {subject} : lecteurs de badges, tourniquets et caméras dômes à une entrée éclairée par des projecteurs la nuit, panneaux noirs et jaune sécurité, tissu réfléchissant haute visibilité, lumière stable et uniforme. Pas de texte, pas de logo, pas d’arme, pas d’insigne, pas de visage.`
 
 ## Au-delà des codes
 Montrez délais d’intervention et rondes sur une carte ou un schéma clair ; photographiez les sites de jour, calmes et bien éclairés ; réduisez la bande de danger jaune et noire à un filet précis.

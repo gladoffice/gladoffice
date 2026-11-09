@@ -7,6 +7,7 @@ swatch: ["#E9DFC6", "#2F5D50", "#D9A441", "#B5523B", "#5A7FA6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"343c2348"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 ファンタジー風の発光やきらめき、シュルレアリスムの溶けた時計、民族衣装、装飾としてのソンブレロやオウム。
 
 ## 画像生成プロンプトのテンプレート
-`Magic-realist scene of {subject}: a humid tropical town in flat afternoon light, faded lime-washed walls, one impossible event painted as calmly and precisely as the ordinary things around it, quiet realist oil painting. No text, no logos, no faces.`
+`{subject}を描いたマジックリアリズムの場面：平板な午後の光の下の蒸し暑い熱帯の町、色あせた石灰塗りの壁、周りのありふれたものと同じく静かに正確に描かれたありえない出来事が1つ、静謐な写実の油彩。テキストなし、ロゴなし、顔なし。`
 
 ## 文章の語り口
 三人称で、調子を変えず、ゆったりとした文を書いてください。奇跡も些事も同じ口調で、正確な数字と日付を添えて語ります。魔法の説明は決してしないでください。例：川が坂を上り始めた火曜日も、パン屋はいつもどおり六時に店を開けた。

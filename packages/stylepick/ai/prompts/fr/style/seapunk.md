@@ -7,6 +7,7 @@ swatch: ["#19E3D2", "#7FFFD4", "#39FF88", "#2A6BFF", "#F2F7FF"]
 winsBack: []
 finish: [iridescent]
 tier: short
+source: {"prompt":"5b520eff"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une texture d’eau turquoise en mosaïque répétée.
 Couchers de soleil rose et sarcelle de la vaporwave, bustes de marbre, photo d’océan réaliste, couleurs éteintes, fondus picturaux.
 
 ## Modèle de prompt d’image
-`Seapunk digital collage showing {subject}: early-2010s web aesthetic, rendered aqua water ripple textures, leaping dolphins, glossy 3D shells and pearls, turquoise, seafoam and neon green, tiled repeating background, iridescent sheen. No text, no logos, no faces, no marble busts.`
+`Collage numérique seapunk montrant {subject} : esthétique du web du début des années 2010, textures de rides d’eau bleu aqua en rendu 3D, dauphins bondissants, coquillages et perles 3D brillants, turquoise, vert d’eau et vert fluo, fond répété en mosaïque, reflets irisés. Pas de texte, pas de logo, pas de visage, pas de buste en marbre.`

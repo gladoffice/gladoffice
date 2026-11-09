@@ -7,6 +7,7 @@ swatch: ["#B7D433", "#F06BA8", "#2EC4C9", "#F7D33C", "#F8F8F4"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6acc4557"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 ポーズを取る観光客、パステル調に弱めた色、グランジフィルター、広角のゆがみ、看板や店名は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Bo-Kaap painted terraced houses showing {subject}: row of flat-roofed houses in saturated lime, pink, turquoise and yellow with white parapets and mouldings, cobbled street, hard midday sun and short shadows, deep blue sky. No text, no logos, no people, no faces.`
+`{subject}を表したボカープの色鮮やかなテラスハウス：鮮やかなライム、ピンク、ターコイズ、黄色に塗った、白いパラペットと繰形をもつ陸屋根の家並み、石畳の通り、真昼の強い日差しと短い影、深い青空。文字、ロゴ、人物、顔は入れない。`

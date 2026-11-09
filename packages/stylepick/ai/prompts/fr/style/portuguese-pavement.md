@@ -7,6 +7,7 @@ swatch: ["#EDEAE2", "#1E1E1E", "#BDB7AC", "#6E6A63"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"58774a5c"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une bande de vagues noir et blanc faite de petits cubes de pi
 Carreaux brillants ou rayures lisses de vecteur, couleurs autres que noir et blanc, pierres identiques, pavés trop gros pour lire le motif.
 
 ## Modèle de prompt d’image
-`Portuguese pavement style showing {subject}: mosaic of small hand-cut white limestone and black basalt cubes set in sand, thin grey joints, bold rolling wave and rope patterns seen from above, stones slightly irregular and worn smooth, black, white and grey only. No text, no logos, no people, no faces.`
+`Pavés à la portugaise montrant {subject} : mosaïque de petits cubes de calcaire blanc et de basalte noir taillés à la main, posés dans le sable, joints gris fins, motifs audacieux de vagues et de cordes vus d’en haut, pierres légèrement irrégulières et polies par l’usure, noir, blanc et gris seulement. Pas de texte, pas de logo, pas de personne, pas de visage.`

@@ -7,6 +7,7 @@ swatch: ["#EEF0F2", "#2F3A44", "#7D8790", "#F2A900", "#1C2228"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"dbc90c6f"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 기어와 톱니바퀴 아이콘, 파랗게 빛나는 홀로그램 기계, 안전모를 쓰고 도면을 가리키는 사람, 장식용 불꽃.
 
 ## 이미지 프롬프트 템플릿
-`Engineering and manufacturing visual style showing {subject}: workshop and factory light, machined steel, cast parts and blueprint linework, steel grey palette with one safety yellow accent, precise orthographic framing, generous negative space. No text, no logos, no gears clipart, no faces.`
+`엔지니어링·제조 비주얼 스타일로 표현한 {subject}: 작업장과 공장의 빛, 기계 가공한 강철, 주조 부품, 청사진 선화, 안전 노랑 포인트 하나를 더한 스틸 그레이 팔레트, 정밀한 정투영 프레이밍, 넉넉한 여백. 텍스트, 로고, 톱니바퀴 클립아트, 얼굴을 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 도면의 표제란, 치수선, 단면 해칭을 레이아웃 체계로 쓰세요. 가공 부품 하나를 회색 바탕에서 실물 크기로 촬영하세요. 공차와 시험 결과를 크게 보여 근거로 제시하세요.

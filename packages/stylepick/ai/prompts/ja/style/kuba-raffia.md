@@ -7,6 +7,7 @@ swatch: ["#D8C39A", "#9B4A22", "#3A2618", "#EADCC0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d7be9264"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 完璧な対称、規則的な反復、鮮やかな色、滑らかなプリント布、デジタルグリッドの見た目。
 
 ## 画像生成プロンプトのテンプレート
-`Kuba raffia cloth showing {subject}: woven palm-fibre panel in natural straw, rust and dark brown, cut-pile velvet embroidery and appliqué, interlocking lines and lozenges that shift and break off mid-pattern, soft fibre texture. No text, no logos, no faces.`
+`{subject}を表したクバのラフィア布：自然な藁色、錆色、焦げ茶の織ったヤシ繊維のパネル、カットパイルのベルベット刺繍とアップリケ、模様の途中でずれたり途切れたりする絡み合う線と菱形、柔らかな繊維の質感。文字なし、ロゴなし、顔なし。`

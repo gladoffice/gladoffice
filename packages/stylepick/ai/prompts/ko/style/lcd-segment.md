@@ -7,6 +7,7 @@ swatch: ["#B8C2A4", "#9AA68A", "#2B2F2A", "#5C6656"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"11528dd7"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 백라이트가 있는 컬러 화면, 고정 도형 대신 픽셀 격자 사용, 번쩍이는 반사광, 세그먼트의 그라데이션.
 
 ## 이미지 프롬프트 템플릿
-`{subject} shown on a segment LCD screen: fixed dark liquid-crystal shapes on a grey-green reflective panel, the subject drawn only by pre-shaped segments that are on or off, faint ghost outlines of the unlit segments, a slight shadow of each segment on the backing, inside a matte plastic bezel. No text, no numerals, no logos, no faces.`
+`세그먼트 LCD 화면에 표시한 {subject}: 회녹색 반사 패널 위에 고정된 어두운 액정 형태, 켜지거나 꺼지도록 미리 만들어진 세그먼트로만 그린 피사체, 꺼진 세그먼트의 희미한 잔상 윤곽, 바탕에 드리운 각 세그먼트의 옅은 그림자, 무광 플라스틱 베젤 안. 글자, 숫자, 로고, 얼굴은 넣지 마세요.`

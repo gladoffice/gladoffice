@@ -7,6 +7,7 @@ swatch: ["#1F5E4A", "#7A1F3D", "#2C3F7A", "#D8B04A", "#EFE6D2"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"8f671e6b"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un borde de hojas y flores dibujadas con nitidez en colores de piedras
 Enfoque suave, bruma atmosférica, paletas terrosas apagadas, pinceladas sueltas, rostros idealizados como foco, figuras religiosas.
 
 ## Plantilla de prompt de imagen
-`Pre-Raphaelite painting of {subject}: jewel-bright emerald, garnet and sapphire over a white ground, every leaf and petal in sharp botanical detail, clear even light, patterned medieval fabrics, romantic mood. No text, no logos, no faces, no religious figures.`
+`Pintura prerrafaelita de {subject}: esmeralda, granate y zafiro brillantes como joyas sobre un fondo blanco, cada hoja y cada pétalo con un nítido detalle botánico, luz clara y uniforme, telas medievales estampadas, ambiente romántico. Sin texto, sin logotipos, sin rostros, sin figuras religiosas.`

@@ -7,6 +7,7 @@ swatch: ["#F1EEE8", "#9A968F", "#4A4744", "#141414"]
 winsBack: [pure-black]
 finish: [matte]
 tier: short
+source: {"prompt":"cec443bb"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 カラー、フラッシュのぎらつき、自然な瞬間のスナップ、背景を隠すぼけ、灰色のシームレス背景紙、素材写真風の笑顔のポーズ。
 
 ## 画像生成プロンプトのテンプレート
-`West African studio portrait showing {subject}: medium-format black-and-white photograph, posed frontally in front of a boldly patterned cloth backdrop that clashes with a patterned floor mat, soft daylight, fine grain, square frame with a thin border. No text, no logos, no real people's likeness.`
+`{subject}を表した西アフリカのスタジオポートレート：中判の白黒写真、大胆な柄の布の背景の前に正面向きでポーズし、背景は柄のあるフロアマットとぶつかり合い、柔らかな昼光、細かな粒子、細い縁取りのある正方形のフレーム。文字、ロゴ、実在の人物に似せた姿は入れない。`

@@ -7,6 +7,7 @@ swatch: ["#1E2A3A", "#B22E2E", "#F1EBDD", "#8C6A4A", "#B8BCC2"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"3ad1af76"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez que la rayure bleu marine, rouge et crème comme bordure.
 Icônes de rasoirs croisés et de moustaches, logos à tête de mort, modèles d’écussons vieillis, des barbes partout.
 
 ## Modèle de prompt d’image
-`Barbershop visual style showing {subject}: vintage barbershop interior with a leather and chrome chair, straight razors, combs and a folded towel on a shelf, warm tungsten light, navy, red and cream palette, nostalgic composition. No text, no logos, no faces.`
+`Style visuel barbier montrant {subject} : intérieur de barbier à l’ancienne avec un fauteuil en cuir et chrome, rasoirs coupe-chou, peignes et une serviette pliée sur une étagère, lumière chaude au tungstène, palette bleu marine, rouge et crème, composition nostalgique. Pas de texte, pas de logo, pas de visage.`
 
 ## Au-delà des codes
 Faites de l’enseigne rayée un rythme abstrait de la page plutôt qu’une image ; photographiez les outils comme des pièces de musée sur feutre sombre ; présentez la carte des coupes comme un tableau technique des hauteurs de sabot.

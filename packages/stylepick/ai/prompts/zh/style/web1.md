@@ -7,6 +7,7 @@ swatch: ["#000080", "#C0C0C0", "#FFFF00", "#00FFFF", "#FF00FF"]
 winsBack: [emoji-icons, hard-offset-shadow]
 finish: [matte]
 tier: short
+source: {"prompt":"2989639d"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 现代平滑渐变和模糊、仿造浏览器窗口、能读的假网页文字、高分辨率细节、真实标志。
 
 ## 生图提示词模板
-`Early-web aesthetic showing {subject}: tiled starry background, hard-edged clip-art objects, bevelled grey shapes, grooved horizontal rules, web-safe navy, silver, yellow, cyan and magenta, low-resolution dithered GIF look, glitter sparkles and twinkling star trails, a yellow-and-black striped under-construction sign shape without words, a small row of blank boxes like a visitor counter, centred column. No text, no logos, no faces, no browser windows.`
+`早期网页美学，呈现{subject}：平铺的星空背景，硬边的剪贴画物件，带斜面的灰色形状，凹槽式水平分隔线，网页安全色的海军蓝、银、黄、青和品红，低分辨率抖动的GIF质感，闪粉亮点和闪烁的星星拖尾，一个黄黑条纹、不带文字的施工中标志形状，一小排空白方格像访客计数器，居中单栏。不要文字、标志、人脸和浏览器窗口。`

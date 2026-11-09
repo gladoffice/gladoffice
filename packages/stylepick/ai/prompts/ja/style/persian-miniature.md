@@ -7,6 +7,7 @@ swatch: ["#F3E9D2", "#1F3F7A", "#C9A24A", "#B5452B", "#4F7B5A"]
 winsBack: []
 finish: [metallic]
 tier: full
+source: {"prompt":"7eeee8de"}
 ---
 
 ## 表現方法
@@ -22,7 +23,7 @@ tier: full
 人の姿や顔、神聖な図像、西洋の一点透視図法、落ち影、書のパネル、全面の金。
 
 ## 画像生成プロンプトのテンプレート
-`Persian miniature painting of {subject}: tilted high perspective, intricate patterns on every surface, lapis blue and gold, delicate garden details, flat jewel-like colours, ruled borders. No text, no calligraphy, no logos, no people, no faces.`
+`{subject}のペルシア細密画：傾けた高い視点、あらゆる面の精緻な模様、ラピスラズリの青と金、繊細な庭の細部、宝石のような平塗りの色、罫線の縁取り。文字、書道、ロゴ、人物、顔は入れないでください。`
 
 ## コードに関する注意
 画像は必ず生成したラスター画像にしてください。象牙色の背景、深いラピス色の文字を使い、金は罫線と小さな装飾に限り、模様のある枠は60パス未満のSVGの帯で作ってください。ラテン文字には洗練されたセリフ体が合います。

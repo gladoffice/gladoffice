@@ -7,6 +7,7 @@ swatch: ["#FBF6EC", "#1E1B18", "#E8B07A", "#D9534F", "#6FA8DC"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d0871613"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 可辨认的真人、嘲弄身体或族群、僵硬均匀的线、处处平均夸张。
 
 ## 生图提示词模板
-`Caricature drawing of {subject}: its most distinctive feature wildly enlarged and the rest squashed, rubbery energetic ink lines, loose flat watercolor washes in three or four colors, comic exaggeration on a plain paper ground. No text, no logos, no real or recognisable people.`
+`{subject}的夸张漫画：最具辨识度的特征被大幅放大，其余部分被压扁，富有弹性、充满活力的墨线，三四种颜色的松散平涂水彩，漫画式夸张，画在素净的纸面上。不要文字，不要标志，不要真实或可辨认身份的人物。`

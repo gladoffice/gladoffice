@@ -7,6 +7,7 @@ swatch: ["#E9ECEF", "#B8BEC4", "#3A4048", "#E36414", "#4C6EF5"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e0364187"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 사진 같은 재질이나 반사, 유기적으로 조각한 형태, 도구 모음과 복잡한 UI, 읽을 수 있는 숫자는 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`CAD viewport render of {subject}: clean solid model in matte light grey with crisp dark edge lines on every face boundary, smooth flat shading, axonometric three-quarter view, one face cut away as a section in an accent colour, thin dimension lines without readable numbers, pale grey background. No text, no logos, no faces.`
+`{subject}의 CAD 뷰포트 렌더링: 무광 연회색의 깔끔한 솔리드 모델, 모든 면 경계에 또렷한 어두운 모서리선, 매끄러운 플랫 셰이딩, 축측 투영의 3/4 시점, 한 면을 잘라 내 강조색 단면으로 표시, 읽을 수 있는 숫자가 없는 얇은 치수선, 옅은 회색 배경. 글자, 로고, 얼굴은 넣지 마세요.`

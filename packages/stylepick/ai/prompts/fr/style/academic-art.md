@@ -7,6 +7,7 @@ swatch: ["#2B2621", "#EDE6DA", "#9C8F7E", "#5D6E7E", "#A33A2F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f70bd7ea"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une surface de marbre ou de soie polie, rendue avec exactitud
 Nus, touche visible, bords d’esquisse, objets modernes, couleur plate et graphique.
 
 ## Modèle de prompt d’image
-`Nineteenth-century French academic salon oil painting of {subject}, as it would hang in a museum: oil on canvas with an invisibly smooth, enamel-like finish, idealised and slightly theatrical staging in a balanced classical composition, one classical touch such as a marble balustrade or a bronze urn, cool silvery-grey daylight from the upper left with warm brown shadows, a muted palette of grey-blue, ivory, olive and umber, old golden varnish and faint fine craquelure over the whole surface; clearly a painting, never a photograph. No text, no logos, no frame, no nudity, no people, no faces.`
+`Peinture à l’huile de salon académique français du XIXe siècle représentant {subject}, telle qu’on l’accrocherait dans un musée : huile sur toile à la finition invisiblement lisse, comme émaillée, mise en scène idéalisée et légèrement théâtrale dans une composition classique équilibrée, une touche classique telle qu’une balustrade de marbre ou une urne de bronze, lumière du jour froide gris argenté venant du haut à gauche avec des ombres brunes chaudes, palette sourde de gris-bleu, ivoire, olive et terre d’ombre, vieux vernis doré et fine craquelure légère sur toute la surface ; clairement une peinture, jamais une photographie. Pas de texte, pas de logo, pas de cadre, pas de nu, pas de personne, pas de visage.`

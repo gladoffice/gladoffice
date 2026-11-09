@@ -7,6 +7,7 @@ swatch: ["#9E2B20", "#1C1A18", "#D9B65C", "#E9DFC9", "#4F6B4A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"caccdbc8"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un panneau rouge pompéien profond bordé d’un fin cadre pe
 Peinture brillante, panneaux chargés de personnages, ruines et colonnes brisées, feuille d’or, figures religieuses.
 
 ## Modèle de prompt d’image
-`Roman wall painting of {subject}: Pompeian red and black panels framed by painted columns and hairline candelabra, the subject as a small floating vignette, garlands, chalky fresco on lime plaster with faded cracks. No text, no logos, no religious figures, no human faces.`
+`Peinture murale romaine de {subject} : panneaux rouge pompéien et noirs encadrés de colonnes peintes et de candélabres filiformes, le sujet en petite vignette flottante, guirlandes, fresque crayeuse sur enduit de chaux aux fissures estompées. Pas de texte, pas de logo, pas de figure religieuse, pas de visage humain.`

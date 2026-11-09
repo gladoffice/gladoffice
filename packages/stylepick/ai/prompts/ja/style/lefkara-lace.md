@@ -7,6 +7,7 @@ swatch: ["#EFE6D3", "#FAF8F2", "#C9B38E", "#D8D2C4", "#6E5B45"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"12f38fa8"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 色糸、花の刺繍、機械製レース、室内全体を覆うレース。
 
 ## 画像生成プロンプトのテンプレート
-`{subject} worked as Lefkara lace: white and ecru linen with drawn-thread cutwork, satin-stitch geometric triangles and zigzag bands around a central star motif, open hemstitched borders, laid flat in soft daylight. No text, no logos, no faces.`
+`{subject}をレフカラレースとして表現：白とエクリュのリネンに引き抜きのカットワーク、中央の星のモチーフを囲むサテンステッチの幾何学的な三角形とジグザグの帯、透かしのヘムステッチの縁、柔らかな昼光の下に平らに置く。文字なし、ロゴなし、顔なし。`

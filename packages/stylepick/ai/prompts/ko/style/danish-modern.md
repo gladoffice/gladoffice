@@ -7,6 +7,7 @@ swatch: ["#F3EEE6", "#A0663B", "#D9C4A3", "#5E6B5A", "#2B2B2B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ab1daa68"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 차가운 흰색 미니멀리즘, 광택 표면, 연출물로 가득한 선반, 구석마다 놓인 식물, 가짜 나뭇결.
 
 ## 이미지 프롬프트 템플릿
-`Danish modern interior style showing {subject}: solid teak and oak furniture with softly rounded edges and tapered legs, wool and woven paper cord in oatmeal and olive, low warm daylight from one window, plain plaster walls, lots of empty floor. No text, no logos, no faces.`
+`{subject}의 모습을 담은 데니시 모던 인테리어 스타일: 부드럽게 둥근 모서리와 가늘어지는 다리를 지닌 원목 티크와 오크 가구, 오트밀색과 올리브색의 울과 종이 끈 직물, 창 하나로 드는 낮고 따뜻한 낮빛, 민무늬 회반죽 벽, 넓게 비워 둔 바닥. 글자, 로고, 얼굴은 넣지 마세요.`

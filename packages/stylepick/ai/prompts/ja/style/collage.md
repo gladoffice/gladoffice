@@ -7,6 +7,7 @@ swatch: ["#F1EADF", "#262626", "#D9502F", "#3C6E91", "#E9C46A"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"dcf6b333"}
 ---
 
 ## 表現方法
@@ -22,7 +23,7 @@ tier: full
 切れ端の読める単語や文字、実在する人の写真、ブランドマーク、完全にきれいなデジタル切り抜き、焦点のない雑然とした山。
 
 ## 画像生成プロンプトのテンプレート
-`Mixed-media collage of {subject} made of torn coloured paper, cut halftone magazine scraps with no readable text, gouache marks and strips of masking tape, pieces layered at slight angles, analog texture on plain card. No text, no letters, no logos, no people, no faces.`
+`{subject}のミクストメディア・コラージュ：ちぎった色紙、読める文字のない雑誌のハーフトーン切り抜き、ガッシュの筆跡とマスキングテープの帯でできており、パーツをわずかな角度で重ね、無地のカードの上のアナログな質感。テキスト、文字、ロゴ、人物、顔は入れない。`
 
 ## コードに関する注意
 画像は必ず生成したラスター画像にしてください。レイアウトでは1〜2度回転したブロック、破れた縁のマスク（ラスターの縁を使った`mask-image`）、テープの帯の画像1点でコラージュを反映してください。本文は回転させていないすっきりしたパネルに載せ、読みやすさを保ってください。

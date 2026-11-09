@@ -7,6 +7,7 @@ swatch: ["#7A1E22", "#C9A245", "#1F3D2E", "#F1E6C8", "#2B2420"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"597156be"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 実在するブランド名や肖像、印章やリボンの文字、平坦なデジタルの金色、現代的なサンセリフ体、まばらなレイアウト。
 
 ## 画像生成プロンプトのテンプレート
-`Cuban cigar-box label lithography showing {subject}: the subject as a small tropical vignette inside ornate gold-embossed filigree frames, blank ribbons and uninscribed ornamental medallions, coin-like seals, chromolithographic red, gold and deep green, fine stippled shading, symmetrical layout. No text, no lettering, no brand names, no logos, no portraits, no human faces.`
+`{subject}を見せるキューバの葉巻箱ラベルの石版画：題材を、金のエンボス加工の華やかな線細工の枠の中の小さな熱帯のヴィネットとして、空白のリボンと銘文のない装飾メダイヨン、硬貨のような印章、クロモリトグラフの赤、金、深緑、細かな点描の陰影、左右対称のレイアウト。文字、レタリング、ブランド名、ロゴ、肖像、人間の顔は入れない。`

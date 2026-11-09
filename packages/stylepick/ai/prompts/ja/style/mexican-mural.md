@@ -7,6 +7,7 @@ swatch: ["#EED9B7", "#3A2A1C", "#B4482A", "#2F6B5E", "#D9963A"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"9aeef834"}
 ---
 
 ## 表現方法
@@ -22,7 +23,7 @@ tier: full
 政治的スローガンや紋章、肖像、細密な描写、冷たいパステル色、細かく煩雑な要素。
 
 ## 画像生成プロンプトのテンプレート
-`Mexican muralism painting of {subject}: monumental rounded forms, earthy warm palette of terracotta, ochre and deep green, broad light and shade, matte plaster texture, epic mural composition. No text, no slogans, no emblems, no logos, no people, no faces.`
+`{subject}を描いたメキシコ壁画運動の絵画：記念碑的で丸みのある形、テラコッタ、黄土色、深緑の土っぽく暖かな色調、広い明暗、マットな漆喰の質感、壮大な壁画の構図。文字、スローガン、紋章、ロゴ、人物、顔は入れないでください。`
 
 ## コードに関する注意
 画像は生成したラスター画像にしてください。暖かな漆喰色の地、濃い茶色の文字、テラコッタのアクセントを使ってください。大きな文字を頑丈なスラブセリフかコンデンス書体にし、大きな平塗りのパネルと合わせて壁画の尺度を響かせてください。

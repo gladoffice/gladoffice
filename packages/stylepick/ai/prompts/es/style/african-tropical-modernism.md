@@ -7,6 +7,7 @@ swatch: ["#E9E4DA", "#9C9A94", "#B8562F", "#5C9BC4", "#2F3A33"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"55364e10"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un patrón de bloques calados que proyecte su sombra.
 Muros cortina de vidrio, renders actuales pulidos, multitudes, deterioro dramatizado, adornos añadidos al hormigón.
 
 ## Plantilla de prompt de imagen
-`African tropical modernism showing {subject}: 1950s to 70s concrete building with deep brise-soleil grids, perforated breeze-block screens, pilotis and wide overhangs, raw concrete and whitewash with panels of terracotta and sky blue, strong sun and sharp shadow, frangipani and palms. No text, no logos, no people.`
+`Modernismo tropical africano que muestra {subject}: edificio de hormigón de los años 50 a 70 con profundas rejillas de brise-soleil, celosías de bloques perforados, pilotis y amplios voladizos, hormigón visto y cal blanca con paneles de terracota y azul cielo, sol fuerte y sombra marcada, plumerias y palmeras. Sin texto, sin logotipos, sin personas.`

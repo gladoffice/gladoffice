@@ -7,6 +7,7 @@ swatch: ["#2F4A3A", "#7A9B6E", "#C9C1A3", "#3E5868", "#E6D9B8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"134a0f47"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo los trazos de color paralelos en una dirección.
 Sacudidas aleatorias en todas direcciones, zonas nítidas mezcladas con trazos, filtros digitales de desenfoque de movimiento y mezclas de color turbias.
 
 ## Plantilla de prompt de imagen
-`Intentional camera movement photograph of {subject}: camera swept in one direction during a slow exposure, scene stretched into soft parallel streaks of colour like brushed paint, a few large colour zones, light shapes against dark. No text, no logos, no faces.`
+`Fotografía de movimiento intencional de cámara de {subject}: cámara barrida en una dirección durante una exposición lenta, escena estirada en suaves vetas paralelas de color como pintura extendida con pincel, unas pocas grandes zonas de color, formas claras sobre fondo oscuro. Sin texto, sin logotipos, sin rostros.`

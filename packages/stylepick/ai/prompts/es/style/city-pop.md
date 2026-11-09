@@ -7,6 +7,7 @@ swatch: ["#F7B7A3", "#7EC8E3", "#FFE29A", "#2B3A67", "#F2F2F2"]
 winsBack: []
 finish: [gradient]
 tier: short
+source: {"prompt":"8055d961"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un degradado de cielo con aerógrafo, del azul pálido al durazno.
 Cuadrículas y estatuas vaporwave, rosa y violeta neón, efectos glitch, rostros de anime y escenas urbanas nocturnas recargadas.
 
 ## Plantilla de prompt de imagen
-`1980s Japanese city-pop album art showing {subject}: smooth airbrushed illustration with crisp masked edges, pastel blue-to-peach gradient sky, palm trees, swimming pool, white modern building, sharp flat shadows, sunny and empty. No text, no logos, no faces.`
+`Arte de portada de álbum de city pop japonés de los años 1980 que muestra {subject}: ilustración suave con aerógrafo y bordes nítidos enmascarados, cielo con degradado pastel de azul a melocotón, palmeras, piscina, edificio moderno blanco, sombras planas y marcadas, soleado y vacío. Sin texto, sin logotipos, sin rostros.`

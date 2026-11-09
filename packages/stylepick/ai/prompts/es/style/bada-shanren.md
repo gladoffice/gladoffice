@@ -7,6 +7,7 @@ swatch: ["#F4F0E6", "#1C1C1C", "#6B6B66", "#A9A9A2", "#D9D4C7"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7eb83e1a"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una forma solitaria, pesada en su parte superior, dibujada con pocos t
 Detalles recargados, muchos trazos, color, una composición bonita y decorativa, tinta rápida y salpicada, sellos e inscripciones.
 
 ## Plantilla de prompt de imagen
-`Bada Shanren ink painting of {subject}: every object drawn with only three to five slow, round, blunt strokes of black and grey ink, no texture strokes and no shading; the shapes odd and top-heavy, a large rounded top balanced on a tiny point or edge, tilted as if about to roll, slightly comic and aloof; objects set far apart and floating on blank paper with almost no ground, at least two thirds of the sheet empty; a deliberately strange, sparse composition. No colour, no text, no seals, no calligraphy, no logos.`
+`Pintura a tinta de Bada Shanren de {subject}: cada objeto dibujado con solo tres a cinco trazos lentos, redondos y romos de tinta negra y gris, sin trazos de textura y sin sombreado; las formas extrañas y con peso arriba, una gran parte superior redondeada en equilibrio sobre un punto o un borde diminuto, inclinadas como si fueran a rodar, algo cómicas y distantes; los objetos muy separados y flotando sobre papel en blanco casi sin suelo, al menos dos tercios de la hoja vacíos; una composición deliberadamente extraña y escasa. Sin color, sin texto, sin sellos, sin caligrafía, sin logotipos.`

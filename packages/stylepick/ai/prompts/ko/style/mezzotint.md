@@ -7,6 +7,7 @@ swatch: ["#120F0D", "#3A322C", "#8C7F70", "#E8DFCC"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c7e43668"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 눈에 띄는 해칭, 딱딱한 윤곽, 넓고 밝은 흰 영역, 컬러, 노출만 낮춘 사진.
 
 ## 이미지 프롬프트 템플릿
-`Mezzotint print of {subject}: velvety deep black ground, forms scraped and burnished up toward the light, long soft tonal gradations, single warm black ink on cream paper, light from one side, most of the image in shadow. No text, no logos, no faces.`
+`{subject}의 메조틴트 판화: 벨벳 같은 깊은 검은 바탕, 빛을 향해 긁고 문질러 끌어올린 형태, 길고 부드러운 톤 그러데이션, 크림색 종이 위의 따뜻한 검정 잉크 한 가지, 한쪽에서 오는 빛, 화면 대부분이 그림자. 텍스트, 로고, 얼굴을 넣지 마세요.`

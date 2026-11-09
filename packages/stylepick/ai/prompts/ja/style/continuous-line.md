@@ -7,6 +7,7 @@ swatch: ["#FAF8F3", "#1A1A1A", "#E8B4A0", "#9DB7C9"]
 winsBack: ["svg-illustration"]
 finish: [matte]
 tier: short
+source: {"prompt":"7dce1eb8"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 途切れたり引き直したりした線、変化する線幅、陰影やハッチング、落書きになるほど多すぎる輪。
 
 ## 画像生成プロンプトのテンプレート
-`Single continuous-line drawing of {subject}: one unbroken near-black line of even weight describes every shape without lifting the pen, minimal and playful, on a plain off-white ground with one or two soft flat color shapes behind. No text, no logos, no faces.`
+`{subject}の一筆描き：途切れない黒に近い一定の太さの線1本が、ペンを持ち上げずにすべての形を描き、ミニマルで遊び心があり、無地のオフホワイトの地に、背後に柔らかな平塗りの色の形が1〜2つ。文字、ロゴ、顔は入れない。`

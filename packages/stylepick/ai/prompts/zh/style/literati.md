@@ -7,6 +7,7 @@ swatch: ["#F1EAD8", "#2B2B2B", "#7A7A72", "#B9B2A0", "#A33B2B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4f07e6dd"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 浓重设色、满纸湿亮的墨、构图拥挤、假题款、旅游纪念品式的熊猫。
 
 ## 生图提示词模板
-`Chinese literati ink painting style showing {subject}: dry split-brush ink strokes on raw xuan paper showing texture, a few pale washes, spare rocks, bamboo or plum branch, three or four ink tones from charcoal to pale grey, faint ochre wash at most, more than half the sheet left empty. No text, no calligraphy, no seals, no logos, no faces.`
+`展现{subject}的中国文人画风格：生宣纸上的干裂飞白墨笔，质感分明，几处淡淡的渲染，疏朗的岩石、竹子或梅枝，从焦墨到淡灰的三四个墨色层次，至多一点淡淡的赭色渲染，超过一半的画面留白。不要文字、书法、印章、徽标、人脸。`

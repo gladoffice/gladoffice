@@ -7,6 +7,7 @@ swatch: ["#E9E6DF", "#8A857C", "#4A4A48", "#B08B62", "#2B2B2B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"69fabfa8"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 禅庭の定番表現、装飾的な配置や台座、磨いた彫刻、追加の色、劇的なスポットライト。
 
 ## 画像生成プロンプトのテンプレート
-`Mono-ha installation style showing {subject}: unworked natural stone, steel plate, timber or glass placed in quiet direct contact, weight and pressure visible, nothing carved or painted, plain concrete floor and white walls, soft even natural daylight, stone grey, rust and raw wood, most of the space empty. No text, no logos, no people, no faces.`
+`{subject}を表したもの派のインスタレーション：加工していない自然の石、鉄板、木材、ガラスを静かに直接触れ合わせて置き、重さと圧力が目に見え、彫ったり描いたりしたものはなく、素のコンクリートの床と白い壁、柔らかく均一な自然光、石の灰色、錆色、素木、空間の大半は空っぽ。文字、ロゴ、人物、顔は入れないでください。`

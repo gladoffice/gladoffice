@@ -7,6 +7,7 @@ swatch: ["#F3EEE1", "#B23A3A", "#2E4A7A", "#6E3B2E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"8e68060e"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 1枚の印刷の多色使い、カートゥーン風の平面的な陰影、間にクリーム色がない密集したモチーフ、主題としての衣装姿の人物。
 
 ## 画像生成プロンプトのテンプレート
-`Toile de Jouy textile print showing {subject}: single-colour engraved line vignettes repeated in a half-drop pattern on cream cotton, fine hatching and cross-hatching, wide cream gaps between scenes. No text, no logos, no faces.`
+`{subject}を表したトワル・ド・ジュイの布地プリント：クリーム色の綿布にハーフドロップの配置で繰り返す、1色の銅版画風の線によるヴィネット、細かなハッチングとクロスハッチング、場面と場面の間の広いクリーム色の余白。文字、ロゴ、顔は入れない。`

@@ -7,6 +7,7 @@ swatch: ["#F6F2E9", "#2B3A55", "#E4572E", "#7FB069", "#C9B79C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"efc736bf"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 老眼鏡を添えた古い革装本、フクロウ、ほこりっぽい暗い木、光を放つ開いた本。
 
 ## 画像生成プロンプトのテンプレート
-`Public-library visual style showing {subject}: daylit reading room with long tables and plywood shelving, blank spine labels, card-catalogue drawers with empty label holders, empty ruled due-date grids, colour-coded zone panels. No text, no lettering, no logos, no faces.`
+`{subject}を題材にした公共図書館のビジュアルスタイル：長いテーブルと合板の書架のある、昼の光が差す閲覧室、空白の背表紙ラベル、ラベル枠が空のカード目録の引き出し、空の罫線入り返却期限欄、色分けしたゾーンパネル。文字なし、レタリングなし、ロゴなし、顔なし。`
 
 ## 定番から一歩進めるには
 イベントプログラムを貸出カード風に印刷してください。ウェブサイトの節の目印には分類番号を使ってください。建物が日常的に活発に使われる様子を撮影してください。

@@ -7,6 +7,7 @@ swatch: ["#D9C08A", "#B5357A", "#2F6B3F", "#1E1A16", "#EADBB5"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"946ee005"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 曲線の文様、平面に印刷した模様、均一なプラスチックの帯、鮮やかなネオン色の染料。
 
 ## 画像生成プロンプトのテンプレート
-`Malay pandan leaf mat weaving showing {subject}: flat plaited strips of dried leaf in diagonal twill, stepped chevrons and diamonds in dyed magenta, green and black on natural straw colour, visible strip edges, soft daylight. No text, no logos, no faces.`
+`{subject}を描いたマレーのパンダンの葉のマット編み：乾燥させた葉の平らな帯を斜めの綾織りに編み、段状のシェブロンと菱形をマゼンタ、緑、黒の染めで自然な麦わら色の地に表し、帯の縁が見え、柔らかい日光。文字、ロゴ、顔は入れないでください。`

@@ -7,6 +7,7 @@ swatch: ["#E8D9B0", "#D2361F", "#1A1A1A", "#2F5DA8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b02cb37c"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un grand objet en aplats sur un fond uni contrasté.
 Plusieurs objets en concurrence, dégradés et modelé réaliste, fonds chargés, un objet trop petit perdu dans le vide, bordures décoratives.
 
 ## Modèle de prompt d’image
-`German Plakatstil object poster showing {subject}: one large flat-coloured object as a bold silhouette, two or three flat colours, single strong contrasting background, almost nothing else, empty band left for later lettering. No text, no logos, no faces.`
+`Affiche d’objet allemande Plakatstil montrant {subject} : un grand objet en aplat de couleur en silhouette marquée, deux ou trois couleurs en aplat, un seul fond fort et contrasté, presque rien d’autre, bande vide laissée pour un lettrage ultérieur. Pas de texte, pas de logo, pas de visage.`

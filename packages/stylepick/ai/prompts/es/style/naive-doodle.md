@@ -7,6 +7,7 @@ swatch: ["#FFFDF6", "#222222", "#FF6B5B", "#4DA3FF", "#FFD34E"]
 winsBack: [basic-shape-clipart, svg-illustration]
 finish: [matte]
 tier: full
+source: {"prompt":"b201fd9b"}
 ---
 
 ## Cómo funciona
@@ -22,7 +23,7 @@ Toma solo unas pocas líneas onduladas o estrellas dibujadas a mano cerca de los
 Precisión vectorial impecable, simetría perfecta, degradados suaves, sombreado realista, multitudes de adornos que llenen cada hueco.
 
 ## Plantilla de prompt de imagen
-`Naive doodle art of {subject} drawn with markers on plain paper: wobbly lines, imperfect perspective, scribbled fills, a few small doodled stars and squiggles around the subject, joyful and loose like a sketchbook page. No text, no logos, no people, no faces.`
+`Arte de garabato naíf de {subject} dibujado con rotuladores sobre papel liso: líneas temblorosas, perspectiva imperfecta, rellenos garabateados, unas pocas estrellitas y ondulaciones garabateadas alrededor del tema, alegre y suelto como una página de cuaderno de bocetos. Sin texto, sin logotipos, sin personas, sin rostros.`
 
 ## Notas de código
 Puedes dibujarlo en SVG: un solo grosor de trazo de marcador, trazados con ligeras variaciones controladas por semilla, sin aleatoriedad nueva en cada carga, extremos redondos, tres o cuatro colores y menos de 50 trazados. Renderiza y comprueba el resultado con el control de calidad de SVG; si queda rígido o desordenado, usa una imagen ráster generada. Encajan una tipografía de títulos manuscrita y bordes irregulares con rough.js.

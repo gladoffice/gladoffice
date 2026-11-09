@@ -7,6 +7,7 @@ swatch: ["#F1EEE8", "#9A968F", "#4A4744", "#141414"]
 winsBack: [pure-black]
 finish: [matte]
 tier: short
+source: {"prompt":"cec443bb"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 컬러, 플래시 눈부심, 자연스러운 순간 포착 사진, 배경을 가리는 흐림, 회색 무한 배경지, 스톡 사진 같은 웃는 자세.
 
 ## 이미지 프롬프트 템플릿
-`West African studio portrait showing {subject}: medium-format black-and-white photograph, posed frontally in front of a boldly patterned cloth backdrop that clashes with a patterned floor mat, soft daylight, fine grain, square frame with a thin border. No text, no logos, no real people's likeness.`
+`{subject}의 서아프리카 스튜디오 초상 사진: 중형 필름 흑백 사진, 정면으로 포즈를 취한 모습, 뒤에는 무늬가 과감한 천 배경, 무늬 있는 바닥 매트와 서로 부딪치는 무늬, 부드러운 자연광, 고운 입자, 가는 테두리가 있는 정사각형 프레임. 글자, 로고, 실존 인물의 모습은 넣지 마세요.`

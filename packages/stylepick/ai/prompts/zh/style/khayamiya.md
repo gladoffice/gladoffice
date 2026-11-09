@@ -7,6 +7,7 @@ swatch: ["#B8322A", "#D9A441", "#2F7F86", "#F1E7D2", "#222222"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"15a4cdf3"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 印刷仿品、渐变、绗缝起伏、书法面板、旅游骆驼图案。
 
 ## 生图提示词模板
-`{subject} composed as khayamiya appliqué: cut cotton shapes hand-stitched onto heavy canvas, symmetrical geometric stars, lotus and arabesque panels, red, ochre, teal, black and ivory, tiny visible stitches along every edge. No text, no calligraphy, no logos, no faces.`
+`{subject}构成的开罗帐篷贴布：剪好的棉布形状手缝在厚帆布上，对称的几何星形、莲花和阿拉伯花纹板块，红、赭黄、青绿、黑和象牙色，每条边缘都有细小可见的针脚。不要文字、书法、标志、人脸。`

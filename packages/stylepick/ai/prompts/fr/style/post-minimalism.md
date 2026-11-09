@@ -7,6 +7,7 @@ swatch: ["#F2EFEA", "#C8A27A", "#8C6E54", "#6A6A66", "#D9C9A8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f1f530cd"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une rangée d’unités faites main, un peu irrégulières.
 Perfection industrielle nette, couleurs vives, socles et cadres, motifs décoratifs, rendu numérique.
 
 ## Modèle de prompt d’image
-`Post-minimalist sculpture of {subject}: drooping felt, latex and translucent fibreglass resin, hand-made repeated units that are slightly irregular, ropes hanging under gravity, muted pale latex brown and amber tones in a white room. No text, no logos, no faces.`
+`Sculpture postminimaliste représentant {subject} : feutre, latex et résine de fibre de verre translucide qui s’affaissent, unités répétées faites à la main et légèrement irrégulières, cordes qui pendent sous l’effet de la gravité, tons sourds de latex pâle, de brun et d’ambre dans une pièce blanche. Pas de texte, pas de logo, pas de visage.`

@@ -7,6 +7,7 @@ swatch: ["#DA291C", "#FFC72C", "#FFFFFF", "#2B2B2B", "#F7E9D7"]
 winsBack: [saturation-cap]
 finish: [matte]
 tier: short
+source: {"prompt":"471aefa8"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 ハンバーガーの周囲に飛び散る食材、食べ物の背後の炎、アニメ風マスコット、何にでも付いた星形の価格バッジ。
 
 ## 画像生成プロンプトのテンプレート
-`Fast-food visual style showing {subject}: big appetizing close-up in bright even light, glossy sauces, crisp textures and steam, saturated red and yellow palette on white, chunky bold shapes, food filling the frame. No text, no logos, no real fast-food brands or mascots, no faces.`
+`{subject}を題材にしたファストフードのビジュアルスタイル：明るく均一な光で捉えた食欲をそそる大きなクローズアップ、つややかなソース、パリッとした質感と湯気、白を背景にした彩度の高い赤と黄の配色、ずんぐりと大胆な形、画面いっぱいの料理。文字なし、ロゴなし、実在のファストフードブランドやマスコットなし、顔なし。`
 
 ## 定番から一歩進めるには
 包み紙、箱、トレーなどの包装を主要なグラフィック面にしてください。各商品の力強いフラットイラストでメニューを描いてください。調理ラインの仕事を、素早く飾らず撮った連続写真で見せてください。

@@ -7,6 +7,7 @@ swatch: ["#E8D3A8", "#C08A4B", "#6B3F22", "#2A1C14", "#B57B4A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"3352d2b4"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un borde de fino filete de madera de contraste.
 La textura de madera pintada o impresa, la veta orientada igual en todas partes, las piezas diminutas y fragmentadas y el brillo de plástico.
 
 ## Plantilla de prompt de imagen
-`Pictorial marquetry panel depicting {subject}: picture assembled from cut wood veneers of different species and grain directions, pale maple, honey oak, walnut and ebony, shading made by scorching veneer edges in hot sand, thin inlaid border stringing, satin finish. No text, no logos, no faces.`
+`Panel de marquetería pictórica que representa {subject}: imagen compuesta con chapas de madera cortadas de distintas especies y direcciones de veta, arce pálido, roble miel, nogal y ébano, sombreado logrado chamuscando los bordes de la chapa en arena caliente, fino filete de borde incrustado, acabado satinado. Sin texto, sin logotipos, sin rostros.`

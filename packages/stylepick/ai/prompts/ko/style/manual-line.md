@@ -7,6 +7,7 @@ swatch: ["#FCFCFA", "#222222", "#D6D6D2", "#F2A93B"]
 winsBack: ["svg-illustration"]
 finish: [matte]
 tier: short
+source: {"prompt":"2cf0ff40"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 음영과 그라데이션, 굵기가 달라지는 선, 장식 디테일, 빽빽한 패널, 그림 안에 그려 넣은 단어.
 
 ## 이미지 프롬프트 템플릿
-`Instruction-manual line drawing of {subject}: uniform black outlines of equal weight, no shading, friendly simplified objects in a plain three-quarter view, one bold arrow showing the action, plenty of white space. No text, no numbers, no logos, no faces.`
+`{subject}의 설명서 선화: 굵기가 같은 균일한 검은 윤곽선, 음영 없음, 단순한 3/4 시점으로 그린 친근하고 단순화된 사물, 동작을 보여 주는 굵은 화살표 하나, 넉넉한 여백. 텍스트, 숫자, 로고, 얼굴을 넣지 마세요.`

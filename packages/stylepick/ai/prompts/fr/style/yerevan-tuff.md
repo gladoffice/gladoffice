@@ -7,6 +7,7 @@ swatch: ["#D9A08B", "#E8C2A0", "#9C5B4A", "#F3E6D8", "#5E6B73"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"73e940a5"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que la teinte de pierre rose abricot, ou une frise en faible relie
 Béton gris, bardage brillant, croix et détails d’église, lumière plate de ciel couvert.
 
 ## Modèle de prompt d’image
-`{subject} in the setting of Yerevan tuff architecture: pink and apricot volcanic stone facades, deep arched loggias, shallow carved geometric and pomegranate friezes, hard mountain sunlight with sharp shadows. No text, no logos, no faces, no religious figures.`
+`{subject} dans le cadre de l’architecture en tuf d’Erevan : façades en pierre volcanique rose et abricot, loggias profondément voûtées, frises peu profondes sculptées de motifs géométriques et de grenades, soleil de montagne dur aux ombres tranchantes. Pas de texte, pas de logo, pas de visage, pas de figure religieuse.`

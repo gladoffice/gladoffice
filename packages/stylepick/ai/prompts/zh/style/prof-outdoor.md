@@ -7,6 +7,7 @@ swatch: ["#F1EDE4", "#2F3B2F", "#7A6A4F", "#E8562A", "#9AA79B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a8eecec3"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 山顶举手的剪影、山峰形标志、指南针图标、完美蓝天航拍、刻意做旧的纹理。
 
 ## 生图提示词模板
-`Outdoor-gear visual style showing {subject}: mountain trail in changing weather, rock, moss, ripstop fabric and worn webbing textures, earthy olive, stone and bark palette with one bright orange accent, wide landscape framing. No text, no logos, no real outdoor brands, no faces.`
+`展现{subject}的户外装备视觉风格：天气多变的山间小径，岩石、苔藓、防撕裂尼龙布与磨旧织带的质感，大地般的橄榄绿、石色与树皮色，加一处明亮的橙色点缀，宽幅风景取景。不要文字，不要标志，不要真实的户外品牌，不要人脸。`
 
 ## 不落俗套的做法
 用等高线和路线剖面图做图形线条；展示修补过、磨损的装备；产品页按野外手册排版，写清重量、面料和适用条件。

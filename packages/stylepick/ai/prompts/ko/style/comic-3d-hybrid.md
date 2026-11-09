@@ -7,6 +7,7 @@ swatch: ["#1B1E3C", "#F2385A", "#F5D442", "#3ED6E8", "#F2F2F2"]
 winsBack: []
 finish: [matte, fluorescent]
 tier: short
+source: {"prompt":"b23f9837"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 매끄럽고 사진처럼 사실적인 3D, 말풍선과 효과음 글자, 잘 알려진 캐릭터, 탁하고 채도가 낮은 색.
 
 ## 이미지 프롬프트 템플릿
-`Comic-book 3D hybrid animation frame showing {subject}: 3D scene printed like a comic page, halftone dots and hatching lines in the shadows, offset colour misregistration, hand-drawn ink outlines and graphic effect lines, stepped motion, vivid magenta, yellow and cyan with fluorescent accents. No text, no speech balloons, no logos, no faces, no copyrighted characters.`
+`{subject}의 모습을 담은 코믹스·3D 하이브리드 애니메이션 프레임: 만화 페이지처럼 인쇄된 3D 장면, 그림자에 하프톤 점과 해칭 선, 오프셋 색 어긋남, 손으로 그린 잉크 윤곽선과 그래픽 효과선, 끊어 가는 움직임, 형광 포인트를 곁들인 선명한 마젠타·노랑·시안. 글자, 말풍선, 로고, 얼굴, 저작권이 있는 캐릭터는 넣지 마세요.`

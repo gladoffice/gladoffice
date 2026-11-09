@@ -7,6 +7,7 @@ swatch: ["#E8DFD2", "#B9A58A", "#2F4A54", "#6E8F7A", "#8A4B2F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4ebbc46b"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 均一な工場製の釉、完全に対称な鋳込み成形、ひびや目立つ修復跡、上へ流れる釉は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`{subject} interpreted as studio stoneware with a reactive drip glaze: speckled buff clay body, a thick glossy glaze in two contrasting colours running down and pooling just above an unglazed foot, iron flecks and colour variegation, visible throwing rings, soft window light on a plain table. No text, no logos, no faces.`
+`{subject}を、反応釉の流し掛けをした工房の炻器として解釈したもの：斑点のあるバフ色の素地、対照的な2色の厚く光沢のある釉薬が流れ落ち、無釉の高台のすぐ上にたまる、鉄粉の斑点と色の変化、ろくろ目が見える、無地のテーブルに窓の柔らかな光。文字なし、ロゴなし、顔なし。`

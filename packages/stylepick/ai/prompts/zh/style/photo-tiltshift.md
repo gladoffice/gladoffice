@@ -7,6 +7,7 @@ swatch: ["#5FA8D3", "#F2C14E", "#E2574C", "#7DBB5A", "#EDEAE3"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"041051e1"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 近景主体、平视角度、虚化随意切过物体、发灰的颜色。
 
 ## 生图提示词模板
-`Tilt-shift photograph of {subject} that makes the scene look like a tabletop miniature: high viewpoint looking down, narrow horizontal band of sharp focus, strong blur above and below, saturated toy-like colors, bright daylight. No text, no logos, no faces.`
+`{subject}的移轴摄影，让场景看起来像桌面上的微缩模型：高视点向下俯瞰，一条狭窄的水平清晰带，上下是强烈的模糊，饱和的玩具般色彩，明亮的日光。不要文字、标志和人脸。`

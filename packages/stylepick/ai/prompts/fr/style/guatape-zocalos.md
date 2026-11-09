@@ -7,6 +7,7 @@ swatch: ["#F7F5F0", "#E2483D", "#F2C230", "#2F9C8F", "#3456A8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"8b1362ca"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un panneau en relief encadré, peint en deux couleurs vives c
 Fresques plates sans relief, pastels ternes, pierre grise, foules de touristes, sculpture baroque chargée.
 
 ## Modèle de prompt d’image
-`Colombian Guatapé zócalos showing {subject}: painted bas-relief panels along the base of old town houses, raised cement animals, fruit, boats and geometric frames, each element in bright contrasting colours, white walls above, saturated door and balcony frames, sunny street. No text, no logos, no people, no faces.`
+`Zócalos colombiens de Guatapé représentant {subject} : panneaux en bas-relief peints le long de la base des maisons de la vieille ville, animaux, fruits, bateaux et cadres géométriques en ciment en relief, chaque élément dans de vives couleurs contrastées, murs blancs au-dessus, cadres de portes et de balcons saturés, rue ensoleillée. Sans texte, sans logo, sans personne, sans visage.`

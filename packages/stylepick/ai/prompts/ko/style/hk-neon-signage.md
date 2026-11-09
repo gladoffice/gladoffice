@@ -7,6 +7,7 @@ swatch: ["#120F14", "#E8323C", "#1FA35B", "#F6C445", "#F4EDE4"]
 winsBack: ["glow"]
 finish: [fluorescent]
 tier: short
+source: {"prompt":"54ebbca9"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 읽을 수 있는 글자나 뒤죽박죽 가짜 문자, 깔끔한 간판 하나, 사이버펑크 보라와 시안, 비에 젖은 디스토피아, 빈 곳을 메우는 등롱과 용.
 
 ## 이미지 프롬프트 템플릿
-`Hong Kong street-signage scene showing {subject}: dense stacked neon tubes and painted enamel signboards projecting over a narrow night street, red and green dominant with warm white, soft glow in damp air, reflections on wet pavement. No readable text, no logos, no faces.`
+`{subject}의 모습을 담은 홍콩 거리 간판 장면: 좁은 밤거리 위로 튀어나온 빼곡하게 쌓인 네온관과 에나멜로 칠한 간판, 빨강과 초록이 주를 이루고 따뜻한 흰색이 더해짐, 눅눅한 공기 속 부드러운 빛번짐, 젖은 보도에 비친 반사. 읽을 수 있는 글자, 로고, 얼굴은 넣지 마세요.`

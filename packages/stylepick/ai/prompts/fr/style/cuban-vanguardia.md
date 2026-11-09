@@ -7,6 +7,7 @@ swatch: ["#2BB3B1", "#F2C230", "#E5674D", "#3C8D40", "#2A2A3A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"3e257d07"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un groupe de plans cubistes turquoise, jaune et corail cerné
 Clichés de voitures anciennes et de cigares, imagerie politique, cubisme gris éteint, réalisme photographique, vide.
 
 ## Modèle de prompt d’image
-`Cuban vanguardia painting of {subject}: tropical cubism with fragmented planes, half-moon stained-glass fanlights and curling wrought-iron grilles, palm fronds and fruit, saturated turquoise, yellow, coral and green, dark outlines. No text, no logos, no human faces.`
+`Peinture de l’avant-garde cubaine représentant {subject} : cubisme tropical aux plans fragmentés, impostes en vitrail en demi-lune et grilles en fer forgé en volutes, palmes et fruits, turquoise, jaune, corail et vert saturés, contours sombres. Aucun texte, aucun logo, aucun visage humain.`

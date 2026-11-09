@@ -7,6 +7,7 @@ swatch: ["#F6F3EC", "#3A3A38", "#8DA3A6", "#C98B6B", "#D9D2C3"]
 winsBack: [svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"f5193ee4"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una pequeña estampa de tinta pálida que flote en un margen amplio co
 Tajos negros contundentes, tono propagandístico, colores vivos, páginas abarrotadas, tipografía de exhibición grande, grunge artificial.
 
 ## Plantilla de prompt de imagen
-`Quiet East Asian zine woodcut of {subject}: a small calm relief print with fine cut lines, printed in pale grey and one muted sea-green or terracotta ink, visible wood grain and soft uneven ink, placed small on a wide field of off-white paper, airy and still. No text, no seals, no logos, no people.`
+`Xilografía serena de fanzine de Asia oriental que muestra {subject}: una pequeña estampa en relieve, tranquila, con líneas de corte finas, impresa en gris pálido y en una sola tinta apagada, verde mar o terracota, con la veta de la madera visible y una tinta suave e irregular, colocada en pequeño sobre un amplio campo de papel blanco roto, aireada y quieta. Sin texto, sin sellos, sin logotipos, sin personas.`

@@ -7,6 +7,7 @@ swatch: ["#F7F5EE", "#8FBF8A", "#5FA3C7", "#E9D8A6", "#3E5641"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ff8d4d7b"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 無機質なクロームのSF、技術パンフレットの光沢、同じ制服の群衆、宣伝の図像。
 
 ## 画像生成プロンプトのテンプレート
-`Utopian-fiction mood for {subject}: a harmonious planned city among terraced gardens, low white buildings with planted roofs, canals and shaded walkways, orderly radial plan seen from slightly above, clean bright morning light, soft shadows. No text, no logos, no flags, no faces.`
+`{subject}を題材にしたユートピア小説の雰囲気：段々畑の庭園に囲まれた調和のとれた計画都市、屋上に植栽のある低層の白い建物、運河と木陰の歩道、やや上から見下ろした整然とした放射状の配置、清らかで明るい朝の光、柔らかな影。テキストなし、ロゴなし、旗なし、顔なし。`
 
 ## 文章の語り口
 穏やかに説明する文を書いてください。案内を受ける訪問者の一人称をよく使い、仕組み、数字、慣習を示し、ほのかな驚きを添えます。説教や曖昧な完全さは避けてください。例：パン屋にはレジがない。人々は必要なだけ取り、明日持ってくるものを紙に書いて残す。

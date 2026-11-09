@@ -7,6 +7,7 @@ swatch: ["#F1ECE0", "#111111", "#D2261E", "#8C8C86"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"226fdaea"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo una composición en diagonal pronunciada en negro y un rojo.
 Letras o eslóganes, banderas, imágenes de guerra, ciencia ficción cromada, degradados suaves, composiciones serenas y centradas.
 
 ## Plantilla de prompt de imagen
-`Futurist poetry-inspired composition showing {subject}: irregular black and red ink masses, thick rules, arrows and speed lines on off-white paper, steep diagonals and abrupt changes of scale radiating from one point, letterpress ink texture without letterforms. No text, no letters, no numerals, no logos, no flags, no political emblems, no war imagery, no faces.`
+`Composición inspirada en la poesía futurista que muestra {subject}: masas irregulares de tinta negra y roja, filetes gruesos, flechas y líneas de velocidad sobre papel blanco roto, diagonales pronunciadas y cambios bruscos de escala que irradian desde un punto, textura de tinta de impresión tipográfica sin formas de letras. Sin texto, sin letras, sin números, sin logotipos, sin banderas, sin emblemas políticos, sin imágenes de guerra, sin rostros.`
 
 ## Tono del texto
 Sustantivos y verbos en infinitivo, sin adjetivos ni puntuación, números y onomatopeyas; ritmo inmediato y acelerado a velocidad de máquina. Evita la nostalgia y la descripción suave. Ejemplo: motor rugir 200 km carretera disolver luz

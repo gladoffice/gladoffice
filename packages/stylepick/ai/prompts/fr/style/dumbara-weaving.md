@@ -7,6 +7,7 @@ swatch: ["#D8C49A", "#1E1A17", "#9A3B26", "#6E5A3C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"dc6314ff"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une bande en escalier de petits oiseaux noirs et rouges sur b
 Les courbes, les teintures vives, les tissus lisses, les animaux réalistes, plus de trois couleurs.
 
 ## Modèle de prompt d’image
-`Dumbara hand-loomed mat showing {subject}: hana leaf-fibre weave in natural beige, stepped birds, elephants and lozenges arranged in horizontal black and earthy-red bands, visible woven texture and hand-finished edges. No text, no logos, no people, no faces.`
+`Natte de Dumbara tissée à la main représentant {subject} : tissage de fibre de feuille de hana en beige naturel, oiseaux, éléphants et losanges en gradins disposés en bandes horizontales noires et rouge terreux, texture tissée visible et bords finis à la main. Sans texte, sans logo, sans personne, sans visage.`

@@ -7,6 +7,7 @@ swatch: ["#7A3B26", "#A0522D", "#F2EDE4", "#5A2A1A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6d508788"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une frise de petites figures triangulaires blanches ou d’ar
 D’autres couleurs, des visages réalistes, le carré rituel de mariage et sa déesse, des traits parfaits de vecteur, des gribouillis de crayon de cire.
 
 ## Modèle de prompt d’image
-`Warli painting style showing {subject}: white rice-paste lines and shapes on a red-brown mud-coloured ground, figures made of two joined triangles with circle heads and stick limbs, dot-leaf trees, triangle huts, flat composition with no perspective, slightly uneven hand-painted lines. No text, no logos, no deities, no realistic faces.`
+`Style de peinture warli montrant {subject} : lignes et formes en pâte de riz blanche sur un fond brun-rouge couleur de terre, personnages faits de deux triangles joints avec une tête ronde et des membres en bâtons, arbres aux feuilles en points, huttes triangulaires, composition plate sans perspective, lignes peintes à la main légèrement irrégulières. Pas de texte, pas de logo, pas de divinité, pas de visage réaliste.`

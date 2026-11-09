@@ -7,6 +7,7 @@ swatch: ["#3E7A3A", "#F2D04A", "#4A7FC0", "#D9442E", "#F4EEDD"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"2b0e9c34"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 松散笔触、投影、空气透视的雾化、老练的透视、带讽刺味的卡通感。
 
 ## 生图提示词模板
-`Naive painting of {subject}: flat bright colours, careful but untrained perspective, every leaf and flower painted individually, even light with no shadows, high horizon, storybook innocence. No text, no logos, no faces.`
+`素人画，描绘{subject}：平涂的明亮色彩，细致但未经训练的透视，每片叶子和每朵花都单独画出，光线均匀没有阴影，高地平线，童话书般的天真。不要文字、标志和人脸。`

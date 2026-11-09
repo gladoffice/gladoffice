@@ -7,6 +7,7 @@ swatch: ["#1A1715", "#B5833F", "#25402F", "#6E1F23", "#E8DCC6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"119d0a99"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 乾杯のグラスから飛ぶしぶき、ただ「カクテル」と書いたネオン、至る所の黒板文字、すべての写真の裸のフィラメント電球。
 
 ## 画像生成プロンプトのテンプレート
-`Bar visual style showing {subject}: dim interior with a long dark-wood counter, backlit shelves of bottles and glassware, low warm amber light, deep green and oxblood accents, moody intimate composition. No text, no logos, no labels, no faces.`
+`{subject}を題材にしたバーのビジュアルスタイル：長い濃色木材のカウンターがある薄暗い店内、背後から照らされた瓶とグラスの棚、低く暖かなアンバーの光、深い緑と牛血色のアクセント、陰影のある親密な構図。文字なし、ロゴなし、ラベルなし、顔なし。`
 
 ## 定番から一歩進めるには
 各ドリンクをグラスと層の平面的な図にしてください。開店前の仕込みや氷のあるバーを撮影し、看板のボトル1本とそのラベルのインクから色を取ってください。

@@ -7,6 +7,7 @@ swatch: ["#EDE8DE", "#8C8A84", "#8E2F2A", "#2F4A6B", "#3B332B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4d5ee281"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 自由で絵画的な筆触、軽薄なパステル色、巻き上がる装飾、急な斜線、顔や英雄的人物、一面の金色。
 
 ## 画像生成プロンプトのテンプレート
-`Neoclassical painting of {subject}: crisp contours, smooth invisible brushwork, frieze-like arrangement parallel to the picture plane, cool marble light, stone white and grey with muted red and deep blue, plain columns. No text, no logos, no faces, no people.`
+`{subject}を描いた新古典主義の絵画：くっきりした輪郭、筆跡の見えない滑らかな画面、画面と平行に並べたフリーズのような配置、冷たい大理石のような光、石の白と灰色にくすんだ赤と深い青、飾り気のない円柱。文字、ロゴ、顔、人物は入れないでください。`

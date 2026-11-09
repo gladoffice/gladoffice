@@ -7,6 +7,7 @@ swatch: ["#2A2522", "#7A4A2C", "#B5683A", "#E9E4DA", "#4A4A48"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"5ab75019"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una silueta de metal calado y su sombra proyectada sobre una pared cla
 Símbolos vèvè y figuras de espíritus, cromo nuevo brillante, bordes perfectos de corte láser, pintura de colores, fondo recargado.
 
 ## Plantilla de prompt de imagen
-`Haitian cut-steel art showing {subject}: a flattened oil-drum sheet hand-cut into a lacy silhouette of trees, birds, fish and suns, hammered relief and punched dot texture, rust-brown or black patina, hung on a pale wall with a soft cast shadow. No text, no logos, no religious symbols, no faces.`
+`Arte haitiano de metal recortado que muestra {subject}: una lámina de bidón de aceite aplanada, recortada a mano en una silueta de encaje de árboles, aves, peces y soles, relieve martillado y textura de puntos punzonados, pátina marrón óxido o negra, colgada en una pared clara con una suave sombra proyectada. Sin texto, sin logotipos, sin símbolos religiosos, sin rostros.`

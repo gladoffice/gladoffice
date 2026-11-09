@@ -7,6 +7,7 @@ swatch: ["#1C64B5", "#F2C433", "#D4352B", "#2E8A57", "#F4F1E8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1b1706f9"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que les bandes superposées bleu, jaune et rouge, en motif rayé.
 Les gris délavés, les voiliers génériques, le clinquant des ports de croisière, les motifs d’yeux protecteurs.
 
 ## Modèle de prompt d’image
-`Maltese luzzu fishing boats showing {subject}: double-ended wooden boats with plain undecorated bows, horizontal bands of bright blue, yellow, red and green, tall prow posts, sunlit limestone harbour, clear turquoise water. No text, no logos, no people, no faces, no eye motifs, no religious symbols.`
+`Barques de pêche maltaises luzzu montrant {subject} : bateaux en bois à double extrémité aux proues simples sans décor, bandes horizontales de bleu vif, de jaune, de rouge et de vert, hautes étraves, port de calcaire ensoleillé, eau turquoise limpide. Pas de texte, pas de logo, pas de personne, pas de visage, pas de motif d’œil, pas de symbole religieux.`

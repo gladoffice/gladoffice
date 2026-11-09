@@ -7,6 +7,7 @@ swatch: ["#F5F5F2", "#1A1A1A", "#E8540E", "#5B6670"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4a5fbb89"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez que la couleur forte sur un itinéraire en trait épais.
 Avions tournant autour d’un globe, pièces de puzzle, lignes de vitesse sur les camions, cartons à ailes, poignées de main devant une palette.
 
 ## Modèle de prompt d’image
-`Logistics visual style showing {subject}: container yards, warehouse racking, pallets and trucks in flat daylight, strong single orange against steel grey and off-white, clear directional composition along one axis. No text, no logos, no globe icons, no faces.`
+`Style visuel logistique montrant {subject} : parcs à conteneurs, rayonnages d’entrepôt, palettes et camions sous une lumière du jour plate, un seul orange vif contre un gris acier et du blanc cassé, composition directionnelle claire le long d’un seul axe. Pas de texte, pas de logo, pas d’icône de globe, pas de visage.`
 
 ## Au-delà des codes
 Prenez les vrais marquages d’expédition, codes au pochoir et numéros de conteneur comme langage graphique ; dessinez le réseau comme un plan de métro ; suivez le trajet d’un colis en séquence horodatée.

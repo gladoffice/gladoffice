@@ -7,6 +7,7 @@ swatch: ["#C8452D", "#3F8F6F", "#E0B04A", "#2F5D9A", "#F1E7D0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e75fd42d"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un motivo popular plano y perfilado, como una peonía, en rojo y verde
 El sombreado realista, la mezcla con convenciones de la pintura china o japonesa, las imágenes de rituales chamánicos y las personas con trajes tradicionales.
 
 ## Plantilla de prompt de imagen
-`Korean minhwa folk painting of {subject}: flat mineral colours on textured hanji paper, firm ink outlines, mixed viewpoints, peonies, magpies, fish or stacked books, playful exaggeration, decorative near-symmetric layout. No text, no seals, no logos, no religious figures, no people.`
+`Pintura popular coreana minhwa de {subject}: colores minerales planos sobre papel hanji texturado, firmes contornos de tinta, puntos de vista combinados, peonías, urracas, peces o libros apilados, exageración juguetona, composición decorativa casi simétrica. Sin texto, sin sellos, sin logotipos, sin figuras religiosas, sin personas.`

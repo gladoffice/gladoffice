@@ -7,6 +7,7 @@ swatch: ["#C8102E", "#F4F1EA", "#1A1A1A", "#2F5FA8", "#D9C8A0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"54870335"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 乱暴でぎざぎざの裂け目、複数の色、描いた図像、全面のテクスチャ、装飾として並べた穴。
 
 ## 画像生成プロンプトのテンプレート
-`Spatialist artwork of {subject}: a flat monochrome canvas in one saturated colour opened by a few clean vertical slits or a scattered constellation of punctures, cut edges curling slightly inward, dark depth behind each opening, thin highlights and shadows along the cuts. No text, no logos, no faces.`
+`{subject}を表した空間主義の作品：彩度の高い1色で塗った平らな単色のキャンバスに、数本のすっきりした縦の切り込み、または星座のように散らばった穴が開き、切り口の縁はわずかに内側へ巻き、各開口の奥には暗い奥行き、切り口に沿って細いハイライトと影。文字なし、ロゴなし、顔なし。`

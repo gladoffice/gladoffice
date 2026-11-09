@@ -7,6 +7,7 @@ swatch: ["#14375E", "#2E8C8A", "#F2E9DC", "#D9A441", "#B23A48"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b0232cfe"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 七彩俱全、混成泥色、笔触痕迹、均匀到像数码纹理的图案。
 
 ## 生图提示词模板
-`Acrylic pour painting of {subject}: fluid acrylics poured and tilted into long curved glossy bands following the subject's outline, round cells and fine lacing between colours, no brushwork, one dark, white and two accent colours, white or dark covering half the surface. No text, no logos, no faces.`
+`{subject}的丙烯流体画：流动的丙烯颜料倒出并倾斜，形成顺着主体轮廓的长长弧形光亮色带，色彩之间有圆形细胞和细密的蕾丝纹，没有笔触，一种深色、白色和两种点缀色，白色或深色占去一半画面。不要文字、标志、人脸。`

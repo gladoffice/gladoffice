@@ -7,6 +7,7 @@ swatch: ["#0D0F12", "#2B2F36", "#C9CDD2", "#B0161E"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"b79ade81"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 석양의 산길에서 속도감 있게 흐려진 차, 타이어 연기, 크롬 글자, 배경용 탄소섬유 질감, 속도계 아이콘.
 
 ## 이미지 프롬프트 템플릿
-`Automotive visual style showing {subject}: dark studio with long softbox reflections across painted metal, crisp highlight lines, graphite and black palette with one deep red, low three-quarter camera angle, generous negative space. No text, no logos, no real car brands or badges, no faces.`
+`자동차 비주얼 스타일로 표현한 {subject}: 칠한 금속 위로 긴 소프트박스 반사가 흐르는 어두운 스튜디오, 또렷한 하이라이트 선, 짙은 레드 하나를 더한 그래파이트와 블랙 팔레트, 낮은 쓰리쿼터 카메라 앵글, 넉넉한 여백. 텍스트, 로고, 실제 자동차 브랜드나 배지, 얼굴을 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 접합부, 스위치, 바느질한 좌석 같은 세부를 매크로로 촬영하세요. 클레이 모형과 테이프 드로잉으로 디자인 과정을 보여주고 밝은 바탕 위에 사양을 크고 차분한 숫자로 놓으세요.

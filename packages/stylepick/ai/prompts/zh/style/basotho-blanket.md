@@ -7,6 +7,7 @@ swatch: ["#6E1F2B", "#D9A62E", "#1F6F6B", "#1B1B1B", "#E8DCC4"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0e6d72d0"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 王冠、纹章或国家标志、把毯子当服装穿着的人物、薄抓绒印花感、不对称排布。
 
 ## 生图提示词模板
-`Basotho wool blanket design showing {subject}: thick brushed wool with large symmetrical motifs such as maize cobs and stars around a central field, four distinct vertical pinstripes, maroon, mustard, teal and black, shown hanging or folded as a textile, without a wearer, soft folds in daylight. No text, no logos, no crowns, no emblems, no people.`
+`呈现{subject}的巴索托毛毯图案：厚实的拉绒羊毛，大块对称纹样（如玉米穗和星星）围绕中央底面，四道醒目的竖向细条纹，酒红、芥黄、青绿和黑色，作为织物悬挂或折叠展示，无人穿着，日光下柔软的褶皱。不要文字、标志、王冠、徽记、人物。`

@@ -7,6 +7,7 @@ swatch: ["#141414", "#C8202F", "#F2C230", "#14805E", "#F6F1E4"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"fd4dd534"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 在空带里编造文字、渐变、超过四种颜色、画成蜡防印花的冰裂纹。
 
 ## 生图提示词模板
-`Kanga cloth design showing {subject}: printed cotton rectangle, wide patterned border enclosing a patterned central field or one bold medallion, flat saturated black, red, yellow and emerald, crisp screen-printed edges, an empty plain band below the field. No text, no logos, no faces.`
+`康加布设计，呈现{subject}：印花棉布长方形，宽阔的图案花边围着图案中心区或一枚醒目的圆章，平涂饱和的黑、红、黄和祖母绿，清晰的丝网印刷边缘，中心区下方留一条素净的空带。不要文字、标志、人脸。`

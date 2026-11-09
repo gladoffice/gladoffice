@@ -7,6 +7,7 @@ swatch: ["#141414", "#C8202F", "#F2C230", "#14805E", "#F6F1E4"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"fd4dd534"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 띠 안의 지어낸 글자나 가짜 문자, 그라데이션, 네 가지를 넘는 색상, 왁스 날염의 갈라진 무늬.
 
 ## 이미지 프롬프트 템플릿
-`Kanga cloth design showing {subject}: printed cotton rectangle, wide patterned border enclosing a patterned central field or one bold medallion, flat saturated black, red, yellow and emerald, crisp screen-printed edges, an empty plain band below the field. No text, no logos, no faces.`
+`{subject}의 모습을 담은 캉가 직물 디자인: 인쇄한 직사각형 면직물, 무늬가 있는 중앙 면 또는 대담한 메달리온 하나를 둘러싼 폭 넓은 무늬 테두리, 평평하고 채도 높은 검정, 빨강, 노랑, 에메랄드, 또렷한 스크린 인쇄 가장자리, 무늬 면 아래의 비어 있는 무지 띠. 글자, 로고, 얼굴은 넣지 마세요.`

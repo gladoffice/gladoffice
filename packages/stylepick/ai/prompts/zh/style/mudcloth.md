@@ -7,6 +7,7 @@ swatch: ["#3B2A1E", "#E9DFC9", "#8B5A3C", "#1E1A16"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"5fb89b84"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 完全规整的矢量记号、金色点缀和波西米亚混搭、鲜艳颜色、当作服饰扮演。
 
 ## 生图提示词模板
-`Bògòlan mud-cloth-inspired textile as {subject}: handwoven cotton strips joined in seams, dark brown mud-dyed ground with hand-painted cream dots, crosses, zigzags and concentric squares in a grid of panels, irregular hand-drawn marks, coarse weave texture. No text, no logos, no people.`
+`受泥染布（Bògòlan）启发的织物，表现{subject}：手工织成的棉布条缝合而成，深褐色泥染底，手绘奶油色圆点、十字、锯齿和同心方块，排成方格拼块，不规则的手绘痕迹，粗织纹理。不要文字、标志和人物。`

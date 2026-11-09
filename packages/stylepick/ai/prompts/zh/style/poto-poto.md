@@ -7,6 +7,7 @@ swatch: ["#E8792E", "#D9A441", "#2BA6A0", "#1A1A1A", "#F4EEDC"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a9e71173"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 面具和仪式器物、写实解剖、野生动物配落日的套路、明暗与纵深、灰暗颜色。
 
 ## 生图提示词模板
-`Poto-Poto school painting of {subject}: elongated stick-thin silhouettes of animals, trees and canoes in rhythmic rows, flat bright grounds of orange, ochre and turquoise, black and white linear patterns. No text, no logos, no masks, no faces.`
+`{subject}的波托波托画派绘画：细长如枝的动物、树木和独木舟剪影，排成有节奏的行列，橙、赭黄、绿松石色的平涂明亮底色，黑白线性图案。不要文字、标志、面具和人脸。`

@@ -7,6 +7,7 @@ swatch: ["#FAFAF8", "#5A3A22", "#B8865B", "#1F2A30", "#A9D4D8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"fe9bf147"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez que la grille ordonnée de montures sur un mur pâle.
 Lettres d’échelle d’acuité en décor, œil géant en icône, ville floue derrière des lunettes, bleu médical partout.
 
 ## Modèle de prompt d’image
-`Optician and eyewear visual style showing {subject}: eyeglass frames on clean white or pale tinted surfaces, tortoiseshell acetate and thin metal hinges in close-up, soft lens reflections, frames displayed in tidy rows. No text, no logos, no faces.`
+`Style visuel opticien et lunetterie montrant {subject} : montures de lunettes sur des surfaces blanches nettes ou pâlement teintées, acétate écaille et fines charnières métalliques en gros plan, doux reflets sur les verres, montures présentées en rangées bien ordonnées. Pas de texte, pas de logo, pas de visage.`
 
 ## Au-delà des codes
 Présentez chaque monture comme un petit objet de design, avec sa matière et son origine ; photographiez l’atelier où l’on taille et monte les verres ; utilisez la forme des verres, ronde, carrée ou ovale, comme cadre de recadrage des images.

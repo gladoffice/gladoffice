@@ -7,6 +7,7 @@ swatch: ["#F2EDE3", "#D9381E", "#141414", "#D99A2B", "#2F5D8A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d7fa2441"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 스위스풍 사진 격자, 그라데이션, 빽빽한 세부 묘사, 리비에라 휴가의 상투적 표현.
 
 ## 이미지 프롬프트 템플릿
-`Mid-century Italian modernist poster showing {subject}: the subject abstracted into bold flat geometric shapes with a few witty overlaps, vermilion red, black and ochre on off-white paper, generous space, crisp offset printing. No text, no logos, no faces.`
+`{subject}의 모습을 담은 20세기 중반 이탈리아 모더니즘 포스터: 피사체를 몇 군데 재치 있게 겹치는 대담하고 평평한 기하학적 형태로 추상화, 미색 종이에 주홍색, 검정, 황토색, 넉넉한 여백, 또렷한 오프셋 인쇄. 글자, 로고, 얼굴은 넣지 마세요.`

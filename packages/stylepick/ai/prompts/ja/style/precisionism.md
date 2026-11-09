@@ -7,6 +7,7 @@ swatch: ["#E9E4D8", "#9DB3C4", "#6E6A63", "#C7623A", "#2E3138"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"5c9e286a"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 目立つ筆跡、汚れや煙、労働者の群衆、暖かな夕日の劇的な演出、込み入った細部。
 
 ## 画像生成プロンプトのテンプレート
-`Precisionist painting of {subject}: clean industrial architecture of silos, chimneys, water tanks and factory walls simplified into smooth hard-edged geometric volumes, crisp diagonal shadows, clear empty pale sky, smooth oil surface without brushmarks, pale grey, steel blue, cream and brick red, low viewpoint. No text, no logos, no people, no faces.`
+`{subject}のプレシジョニズムの絵画：サイロ、煙突、貯水タンク、工場の壁といった清潔な産業建築を、なめらかでエッジの硬い幾何学的な量塊に簡略化、くっきりした斜めの影、澄んで何もない淡い空、筆跡のないなめらかな油彩の画面、淡いグレー、スチールブルー、クリーム、レンガ色、低い視点。文字、ロゴ、人物、顔は入れないでください。`

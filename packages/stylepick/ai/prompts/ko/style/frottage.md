@@ -7,6 +7,7 @@ swatch: ["#F2EFE8", "#3D3B38", "#7C7972", "#B5B0A6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c5338de6"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 매끈한 명암, 질감을 무시한 윤곽, 디지털 질감 오버레이, 많은 색, 단정한 대칭 레이아웃은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Frottage rubbing drawing of {subject}: graphite rubbed over wood grain, leaves, string and coarse fabric on thin paper, the found textures assembled into a strange invented scene with abrupt edges, grey on off-white. No text, no logos, no faces.`
+`{subject}의 프로타주 탁본 드로잉: 얇은 종이 위에서 나뭇결, 나뭇잎, 끈, 거친 천을 흑연으로 문질러 얻은 질감을 조합해 만든 낯설고 가공적인 장면, 갑작스러운 가장자리, 아이보리 바탕의 회색. 텍스트 없음, 로고 없음, 얼굴 없음.`

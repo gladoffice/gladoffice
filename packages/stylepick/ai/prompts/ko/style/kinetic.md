@@ -7,6 +7,7 @@ swatch: ["#F4F4F2", "#141414", "#E23B2E", "#1F6FC4", "#F2B705"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"68924e60"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 평면 흑백 착시만 사용하기(그것은 옵아트예요), 모션 블러, 속도선, 빛나는 그라데이션.
 
 ## 이미지 프롬프트 템플릿
-`Kinetic artwork of {subject}: transparent acrylic strips and thin suspended metal rods layered a few centimetres in front of a finely striped panel, moiré interference and colour that shifts with viewpoint, red, blue and yellow strips on white, crisp side light with small sharp shadows. No text, no logos, no faces.`
+`{subject}의 키네틱 아트 작품: 가는 줄무늬 패널 앞 몇 센티미터 거리에 겹쳐 둔 투명 아크릴 띠와 가늘게 매단 금속 막대, 보는 각도에 따라 변하는 모아레 간섭과 색, 흰 바탕에 빨강, 파랑, 노랑 띠, 작고 날카로운 그림자를 만드는 또렷한 측면광. 글자, 로고, 얼굴은 넣지 마세요.`

@@ -7,6 +7,7 @@ swatch: ["#0B2A4A", "#0F5E7A", "#2FA3A8", "#9FDCD6", "#E8F4EF"]
 winsBack: []
 finish: [gradient]
 tier: short
+source: {"prompt":"d177b1a0"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo la luz cáustica ondulante sobre un degradado de verde azulado a azul 
 Peces de dibujos animados, arrecifes de coral abarrotados, bordes duros y nítidos, agua marrón turbia.
 
 ## Plantilla de prompt de imagen
-`Underwater dreamscape of {subject}: pale teal fading to deep blue, rippling caustic light nets, drifting particles and a few rising bubbles, soft light rays from above, low contrast, mostly open water. No text, no logos, no faces.`
+`Paisaje submarino onírico de {subject}: verde azulado pálido que se funde en azul profundo, redes de luz cáustica ondulantes, partículas a la deriva y unas pocas burbujas ascendentes, suaves rayos de luz desde arriba, bajo contraste, sobre todo agua abierta. Sin texto, sin logotipos, sin rostros.`

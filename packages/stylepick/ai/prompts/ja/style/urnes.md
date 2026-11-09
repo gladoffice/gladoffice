@@ -7,6 +7,7 @@ swatch: ["#8B6B4A", "#3A2E25", "#1E1A17", "#B8AFA3"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"eba5bce9"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 ルーン文字、角付きの兜、過激派が使用する象徴、密に閉じた結び目、鮮やかな色。
 
 ## 画像生成プロンプトのテンプレート
-`Viking-age Urnes-style carved wood relief with {subject} drawn into the ornament: slender sinuous animal forms in open figure-eight loops, thick and thin ribbon bodies interlaced, a large animal entwined with thin snakes, weathered tarred wood, raking side light. No text, no runes, no logos, no emblems, no helmets.`
+`{subject}を装飾の中に取り込んだ、ヴァイキング時代のウルネス様式の木彫レリーフ：開いた8の字の輪になる細くしなやかな動物の形、太い帯と細い帯の体が絡み合い、大きな動物が細い蛇と絡み合う、風化したタール塗りの木材、斜めからの側光。文字、ルーン文字、ロゴ、紋章、兜は入れない。`

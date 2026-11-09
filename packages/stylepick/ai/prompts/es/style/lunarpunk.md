@@ -7,6 +7,7 @@ swatch: ["#0E1430", "#243A6B", "#3FD1C4", "#9B6BE0", "#C9D4E8"]
 winsBack: [cyan-neon-on-black, glow]
 finish: [matte]
 tier: short
+source: {"prompt":"90684581"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo pequeños grupos de brillo bioluminiscente verde azulado sobre un camp
 Los letreros de neón, el metal rígido de ciencia ficción, la paleta ciberpunk de magenta y cian, la luz diurna y el resplandor sobreexpuesto que lo cubre todo.
 
 ## Plantilla de prompt de imagen
-`Lunarpunk scene showing {subject}: moonlit eco-city, organic curved towers wrapped in vines, bioluminescent plants and mushrooms glowing soft teal and violet, silver moonlight reflected on still water, deep navy night. No text, no logos, no faces.`
+`Escena lunarpunk que muestra {subject}: ecociudad a la luz de la luna, torres orgánicas y curvas envueltas en enredaderas, plantas y hongos bioluminiscentes que brillan en verde azulado y violeta suaves, luz de luna plateada reflejada en aguas quietas, noche azul marino profundo. Sin texto, sin logotipos, sin rostros.`

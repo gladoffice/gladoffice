@@ -7,6 +7,7 @@ swatch: ["#EDE3CC", "#2F5A3E", "#A33A2B", "#C5A045", "#1F1A16"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"056e7150"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 위아래 교차 리듬이 깨지는 것, 상투적인 타투 도안, 세 잎 클로버, 십자가와 종교 인물, 극단주의자가 채택한 상징은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Celtic interlace ornament framing {subject}: endless knot bands with strands passing strictly over and under, triple spirals, elongated stylised animals biting their own tails, panels on vellum or carved stone, deep green, red, ochre and gold on cream. No text, no logos, no crosses, no religious figures.`
+`켈트 매듭무늬 장식이 감싼 {subject}: 가닥이 엄격하게 위아래로 번갈아 지나가며 끝없이 이어지는 매듭 띠, 삼중 나선, 제 꼬리를 문 길쭉한 양식화된 동물, 송아지 피지 또는 조각한 돌 위의 패널, 크림색 바탕에 짙은 초록·빨강·황토·금색. 글자, 로고, 십자가, 종교적 인물은 넣지 마세요.`

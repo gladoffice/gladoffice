@@ -7,6 +7,7 @@ swatch: ["#C7A15A", "#7E8B66", "#6B4A33", "#E9DFC8", "#A23E2A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a65992db"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un bandeau de vitrail géométrique, ou une longue ligne hori
 Les compositions verticales, les toits très pentus et les portiques classiques monumentaux, les couleurs plastiques vives, les formes courbes.
 
 ## Modèle de prompt d’image
-`Prairie School architecture showing {subject}: long low house hugging the ground, deep cantilevered eaves, bands of leaded art-glass windows with geometric patterns, thin Roman brick and oak trim, ochre, sage and brown, open grassland, horizontal composition. No text, no logos, no people, no faces.`
+`Architecture Prairie School montrant {subject} : longue maison basse collée au sol, avant-toits en porte-à-faux très profonds, bandeaux de fenêtres en vitrail plombé aux motifs géométriques, fine brique romaine et boiseries de chêne, ocre, sauge et brun, prairie ouverte, composition horizontale. Pas de texte, pas de logo, pas de personne, pas de visage.`

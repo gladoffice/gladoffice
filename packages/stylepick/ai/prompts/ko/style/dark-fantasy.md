@@ -7,6 +7,7 @@ swatch: ["#1A1C1E", "#3C4038", "#6B6A5C", "#8A8F94", "#6E2B24"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"892087f2"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 잔혹 묘사와 신체 훼손, 악마나 종교 이미지, 밝고 선명한 색, 깔끔한 영웅적 조명.
 
 ## 이미지 프롬프트 템플릿
-`Dark fantasy painting of {subject}: gloomy stone ruins, twisted dead trees, black water and cold fog under a low overcast sky, muted desaturated grey-green and ash with one dull ember red, weak diffuse light, heavy textured brushwork. No text, no logos, no gore, no religious figures, no faces.`
+`{subject}의 다크 판타지 회화: 음울한 돌 폐허, 뒤틀린 고사목, 낮게 드리운 흐린 하늘 아래의 검은 물과 차가운 안개, 한 줄기 칙칙한 잉걸불 빨강을 곁들인 차분하게 채도를 뺀 회녹색과 재색, 약하게 퍼지는 빛, 묵직한 질감의 붓질. 글자, 로고, 유혈 표현, 종교적 인물, 얼굴은 넣지 마세요.`

@@ -7,6 +7,7 @@ swatch: ["#F5F3EE", "#D7261E", "#1B1B1B", "#1F5FAE", "#F2C230"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0aff1cc5"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 욱일 문양, 과한 장식, 그라데이션, 앱 아이콘 같은 부드러운 둥근 형태, 흰 여백을 채우기.
 
 ## 이미지 프롬프트 템플릿
-`Japanese modernist poster showing {subject}: a few pure geometric shapes in flat saturated red, black, blue and yellow on white, precise asymmetric balance, more than half the space empty, crisp edges. No text, no logos, no faces, no rising-sun rays.`
+`{subject}의 모습을 담은 일본 모더니즘 포스터: 흰 바탕에 평평하고 채도 높은 빨강, 검정, 파랑, 노랑의 순수한 기하학적 도형 몇 개, 정밀한 비대칭 균형, 공간의 절반 이상은 비움, 또렷한 가장자리. 글자, 로고, 얼굴, 욱일 광선은 넣지 마세요.`

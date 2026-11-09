@@ -7,6 +7,7 @@ swatch: ["#1E1E24", "#E2483D", "#F2C230", "#2F9C8F", "#F5F2EA"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"06abe1a2"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 密で不透明な布、ありきたりなかぎ針編みのドイリー、パステル色の婚礼レース、ぼやけた糸、ホラー風の蜘蛛の巣。
 
 ## 画像生成プロンプトのテンプレート
-`Paraguayan ñandutí lace showing {subject}: circular spiderweb needle-lace wheels worked on radiating threads, tiny geometric petals, knots and zigzags in concentric rings, joined into rosettes, bright multicolour or white cotton thread against a dark ground, macro detail. No text, no logos, no people, no faces.`
+`{subject}を表したパラグアイのニャンドゥティ：放射状の糸に編んだ円形のクモの巣のようなニードルレースの輪、小さな幾何学的な花びら、結び目、ジグザグが同心円状に並び、つなぎ合わされてロゼットになる、暗い地に鮮やかなマルチカラーか白の綿糸、マクロのディテール。文字、ロゴ、人物、顔は入れないでください。`

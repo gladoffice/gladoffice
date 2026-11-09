@@ -7,6 +7,7 @@ swatch: ["#EDE3CC", "#2B2A22", "#6E6B45", "#A49D6A", "#F6F0DF"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e47d87d4"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 多种不相干的颜色；平滑渐变；利落的数码边缘；照片般的色调；错版造成的重影。
 
 ## 生图提示词模板
-`Chiaroscuro woodcut of {subject}: printed from three or four woodblocks in graded tones of olive green, a dark key block for contours, highlights cut away to bare paper, close registration with at most a hairline offset at a few edges, visible wood texture, cream laid paper. No text, no logos, no religious figures.`
+`{subject}的明暗套色木刻：用三四块木版套印，橄榄绿的渐变色调，一块深色主版负责轮廓，高光部分刻去，露出纸本色，套准精确，仅个别边缘有发丝般的错位，可见木纹，奶油色罗纹纸。不要文字，不要标志，不要宗教人物。`

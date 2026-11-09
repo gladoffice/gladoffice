@@ -7,6 +7,7 @@ swatch: ["#141214", "#F2C230", "#E8702A", "#C42B2B", "#F4F0E4"]
 winsBack: [pure-black]
 finish: [matte]
 tier: short
+source: {"prompt":"dda4481d"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 灰或藏青底、粉彩丝线、通篇缎面平绣、印花仿制、不成带的零散纹样、当作服装扮演的礼服。
 
 ## 生图提示词模板
-`Toghu embroidery showing {subject}: black cotton velvet embroidered in rows of visible chain stitches with bands of yellow, orange, red and white, zigzags, diamonds and broad borders in glossy thread, soft velvet pile between stitches. No text, no logos, no faces.`
+`托古刺绣，呈现{subject}：黑色棉绒布上一行行可见的锁链针绣，配以黄、橙、红、白色条带，锯齿纹、菱形和宽边饰，丝线光亮，针脚之间露出柔软的绒面。不要文字、标志和人脸。`

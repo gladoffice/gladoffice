@@ -7,6 +7,7 @@ swatch: ["#F3EEE8", "#1D1A19", "#C6A15B", "#8E3B46"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"84934e8f"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 后期加上的星芒闪光、玫瑰花瓣配香槟、金色亮片背景、通篇花体字。
 
 ## 生图提示词模板
-`Jewellery visual style showing {subject}: macro still life of a ring or pendant on raw stone or folded silk, precise controlled sparkle, shallow depth of field, soft directional light, warm gold and deep neutral palette, spacious composition. No text, no logos, no faces.`
+`展现{subject}的珠宝视觉风格：戒指或吊坠的微距静物，置于原石或折叠的丝绸上，精准可控的闪光，浅景深，柔和的定向光，温暖的金色与深沉的中性色，从容宽松的构图。不要文字，不要标志，不要人脸。`
 
 ## 不落俗套的做法
 展示工作台：蜡模、锉刀和草图放在成品旁边；把首饰放在意想不到的材料上拍，比如板岩或冰块；用宝石本身的颜色做全页唯一的强色。

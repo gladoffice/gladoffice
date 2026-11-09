@@ -7,6 +7,7 @@ swatch: ["#C8282E", "#F2C230", "#2E7D4F", "#244C9A", "#F5EFE2"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1e9d264e"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que le liseré de papier découpé superposé autour d’une fleur
 L’asymétrie, les dégradés doux, des aplats d’une seule couche, des photos de plage ou de fête.
 
 ## Modèle de prompt d’image
-`Malay wau bulan kite showing {subject}: crescent-moon kite shape, layers of cut glazed paper in red, yellow, green and blue stacked over each other, symmetrical floral and vine cutwork, thin bamboo frame, crisp shadows between paper layers. No text, no logos, no faces.`
+`Cerf-volant malais wau bulan montrant {subject} : cerf-volant en forme de croissant de lune, couches de papier glacé découpé rouge, jaune, vert et bleu superposées, découpes symétriques de fleurs et de vignes, fine armature de bambou, ombres nettes entre les couches de papier. Pas de texte, pas de logo, pas de visage.`

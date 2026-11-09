@@ -7,6 +7,7 @@ swatch: ["#D9362B", "#F2C23A", "#1F3E8A", "#1B1B1B", "#EFE6D2"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ea8a3a8e"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 整った仕上げ、読める言葉、丁寧な遠近法、パステル色、誰か判別できる肖像画。
 
 ## 画像生成プロンプトのテンプレート
-`Neo-expressionist painting of {subject}: crude raw simplified forms, thick black scribbled contours, clashing red, yellow and cobalt, drips, scratches and overpainted layers, deliberately rough, raw canvas patches. No text, no readable words, no logos, no faces.`
+`{subject}を描いた新表現主義の絵画：粗く生々しい単純化された形、太い黒の殴り描きの輪郭、ぶつかり合う赤、黄、コバルト、したたり、引っかき傷、塗り重ねた層、わざと荒く、生のキャンバスが見える部分。文字、読める言葉、ロゴ、顔は入れないでください。`

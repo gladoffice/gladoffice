@@ -7,6 +7,7 @@ swatch: ["#2FA4A9", "#D9A23A", "#C8462C", "#F1E4C8", "#1D1D1D"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"30c305cf"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 拿金字塔、法老和象形文字当符号、干净的矢量扁平、沙漠沙色调、装成阿拉伯字形的拉丁字体。
 
 ## 生图提示词模板
-`Cairo street-graphic style showing {subject}: flat sign-painter illustration with firm black outlines and two-step shading, faded mid-century film-poster colours, sun-bleached turquoise, ochre, brick red and cream, cracked enamel paint over plaster and metal. No text, no logos, no faces.`
+`展示{subject}的开罗街头图形风格：招牌画师式的平涂插画，黑色轮廓线坚实，两阶明暗，褪色的20世纪中叶电影海报色彩，被晒褪的绿松石色、赭色、砖红和奶油色，灰泥和金属上龟裂的搪瓷漆。不要文字、标志、人脸。`

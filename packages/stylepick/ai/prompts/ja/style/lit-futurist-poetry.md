@@ -7,6 +7,7 @@ swatch: ["#F1ECE0", "#111111", "#D2261E", "#8C8C86"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"226fdaea"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 文字やスローガン、旗、戦争の図像、クロム調SF、柔らかなグラデーション、穏やかな中央構図。
 
 ## 画像生成プロンプトのテンプレート
-`Futurist poetry-inspired composition showing {subject}: irregular black and red ink masses, thick rules, arrows and speed lines on off-white paper, steep diagonals and abrupt changes of scale radiating from one point, letterpress ink texture without letterforms. No text, no letters, no numerals, no logos, no flags, no political emblems, no war imagery, no faces.`
+`{subject}を表現した未来派の詩に着想を得た構図：オフホワイトの紙の上に不規則な黒と赤のインクの塊、太い罫線、矢印、スピード線、1点から放射する急な対角線と唐突な縮尺の変化、文字の形を持たない活版のインクの質感。テキストなし、文字なし、数字なし、ロゴなし、旗なし、政治的エンブレムなし、戦争の描写なし、顔なし。`
 
 ## 文章の語り口
 名詞と動作を直接示す辞書形の動詞を使い、形容詞と句読点を取り除き、数字と擬音語を入れてください。即座に加速し、機械の速度で進むリズムにしてください。郷愁や柔らかな描写は避けてください。例：エンジン轟く200km道路溶かす光

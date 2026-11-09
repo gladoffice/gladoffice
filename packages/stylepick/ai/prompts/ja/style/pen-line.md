@@ -7,6 +7,7 @@ swatch: ["#FAF7F0", "#1F1F1F", "#5E7FA3", "#D49A6A", "#9AA79C"]
 winsBack: [svg-illustration]
 finish: [matte]
 tier: full
+source: {"prompt":"b7d2d959"}
 ---
 
 ## 表現方法
@@ -22,7 +23,7 @@ tier: full
 完全に均一な機械的な線、縁まで埋め尽くすベタ塗り、太い漫画の輪郭、揺らぎをすべて消すデジタルの線補正。
 
 ## 画像生成プロンプトのテンプレート
-`Fine-liner ink drawing of {subject} with confident lines and crosshatching for shadow, finished with a light two-colour watercolour wash, precise but clearly hand-drawn, white paper. No text, no logos, no people, no faces.`
+`{subject}のファインライナーのインク画：自信のある線と影をつけるクロスハッチング、仕上げに2色の薄い水彩の淡彩を重ね、正確だがはっきり手描きとわかる、白い紙。文字、ロゴ、人物、顔は入れないでください。`
 
 ## コードに関する注意
 メインのイラストには生成したラスター画像を使ってください。小さな線画は簡素に保つならSVGにできます。線幅は1種類、線端は丸く、インク色だけで40パス未満とし、描画後にSVG品質基準で確認してください。背景は暖かい白、文字はほぼ黒のインク色にしてください。

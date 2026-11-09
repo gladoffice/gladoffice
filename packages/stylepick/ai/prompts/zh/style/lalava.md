@@ -7,6 +7,7 @@ swatch: ["#B98E5A", "#2A211B", "#E2CBA0", "#6E4E32"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"3f2b78fa"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 受限或家族传承的纹样、粗麻绳和编结绳结、航海俗套、第三种颜色、胶水或金属件。
 
 ## 生图提示词模板
-`Pacific sennit lashing showing {subject}: coconut-fibre cord bound around timber beams and posts in tight geometric patterns, diamonds, chevrons and stepped zigzags in natural tan and black-dyed cord, close view of the wrapped joints. No text, no logos, no people, no faces, no restricted or lineage-held patterns.`
+`太平洋椰棕绳绑扎纹，呈现{subject}：椰子纤维绳紧紧缠绕在木梁和木柱上，形成几何图案，菱形、人字纹和阶梯锯齿，用天然棕褐和黑染的绳子，近距离展示缠绕的接合处。不要文字、标志、人物、人脸，不要受限或由家族世系专有的图案。`

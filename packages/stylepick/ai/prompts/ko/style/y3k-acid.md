@@ -7,6 +7,7 @@ swatch: ["#0A0A0B", "#C6FF00", "#C0C4CC", "#F2F3F5", "#4E535A"]
 winsBack: [cyan-neon-on-black]
 finish: [chrome, fluorescent]
 tier: short
+source: {"prompt":"1ee9977f"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 Y2K의 진주빛 파스텔과 비눗방울, 라인스톤과 반짝이는 분홍, 따뜻한 색, 친근한 둥근 형태, 읽을 수 있는 글자.
 
 ## 이미지 프롬프트 템플릿
-`Y3K acid design showing {subject}: objects turned into melted liquid chrome with cold mirror reflections, wrapped in sharp spiky blackwork tattoo-style lines, palette of near-black, silver and acid lime, a hard lime glow behind one central mass, deep empty black around, hyperpop album-cover feel. No text, no letters, no logos, no people, no faces.`
+`{subject}의 Y3K 애시드 디자인: 차가운 거울 반사가 비치는 녹아내린 액체 크롬으로 변한 사물, 날카롭고 뾰족한 블랙워크 타투 스타일 선으로 감쌈, 검정에 가까운 색, 은색, 애시드 라임의 팔레트, 중심 덩어리 하나 뒤의 강한 라임빛 광채, 주변은 깊고 텅 빈 검정, 하이퍼팝 앨범 커버 느낌. 글자, 문자, 로고, 사람, 얼굴은 넣지 마세요.`

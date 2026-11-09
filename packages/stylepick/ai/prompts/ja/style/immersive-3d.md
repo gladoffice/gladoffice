@@ -7,6 +7,7 @@ swatch: ["#0B1026", "#E8ECF8", "#6C5CE7", "#2EC5CE", "#FFB86B"]
 winsBack: [glow]
 finish: [gradient]
 tier: full
+source: {"prompt":"44c227ec"}
 ---
 
 ## 表現方法
@@ -22,7 +23,7 @@ tier: full
 かわいく丸い粘土の玩具やパステルの膨らんだ形（それはソフト3Dです）、セルシェーディングの輪郭線、CADのエッジ線や灰色のビューポート、平面的なベクターによる奥行き表現、過剰なレンズフレア、インターフェースのパネル。
 
 ## 画像生成プロンプトのテンプレート
-`Immersive 3D render of {subject}: realistic rendered scene with real depth, floating island or platform suspended in vast atmospheric space, volumetric light and haze, soft glow from luminous accents, cinematic rim light, physically based materials, deep blue-violet and teal surroundings with warm highlights. No text, no logos, no faces.`
+`{subject}の没入型3Dレンダリング：実際の奥行きを持つ写実的にレンダリングした場面、広大な大気の空間に浮かぶ島や台座、ボリュームライトとかすみ、発光するアクセントからの柔らかな輝き、シネマティックなリムライト、物理ベースのマテリアル、周囲は深い青紫とティールで暖かなハイライト。文字なし、ロゴなし、顔なし。`
 
 ## コードに関する注意
 画像は必ず生成したラスター画像か実際の3Dレンダーにしてください。CSSの影を重ねて奥行きを偽装しないでください。深い青紫の地、明るい文字、光るアクセントカラーを1色、ゆったりした余白、ゆっくり滑らかな出現アニメーションを使ってください。

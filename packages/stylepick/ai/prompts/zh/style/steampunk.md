@@ -7,6 +7,7 @@ swatch: ["#B5873A", "#7A4A2A", "#2E2A26", "#C9B48A", "#5E7A6E"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"6b275966"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 毫无功能的装饰齿轮、处处都戴护目镜、光亮的镀铬、霓虹光。
 
 ## 生图提示词模板
-`Steampunk rendering of {subject}: working brass gears, riveted copper pipes, pressure gauges, leather straps and polished wood, warm gaslight, verdigris and steam haze. No text, no logos, no faces.`
+`{subject}的蒸汽朋克渲染：运转的黄铜齿轮，铆接的铜管，压力表，皮带和抛光的木头，温暖的煤气灯光，铜绿和蒸汽雾气。不要文字，不要标志，不要人脸。`

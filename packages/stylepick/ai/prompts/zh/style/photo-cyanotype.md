@@ -7,6 +7,7 @@ swatch: ["#123F7A", "#2D63A6", "#8FB2D9", "#F3F1EA"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ea4268b5"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 蓝白以外的颜色、照片般的纵深、均匀的电脑蓝填充、矢量般锐利的边。
 
 ## 生图提示词模板
-`Cyanotype sun print of {subject}: Prussian blue ground with white and pale blue silhouettes, soft photogram edges, visible brush strokes where the paper was coated, rough watercolor-paper margin. No text, no logos, no colors other than blue and white, no faces.`
+`{subject}的蓝晒日光印相：普鲁士蓝底色上有白色和淡蓝色的剪影，边缘是柔和的物影摄影质感，可见涂布感光液时留下的刷痕，粗糙的水彩纸边。不要文字、标志、蓝白以外的颜色和人脸。`

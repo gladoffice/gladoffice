@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#111111", "#E0362C", "#2A6FDB", "#E9E9E9"]
 winsBack: [basic-shape-clipart]
 finish: [matte]
 tier: short
+source: {"prompt":"7e4e3db5"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 細かい解剖学的描写、陰影、色の塗りつぶし、整ったベクター線、既知のウェブマンガやキャラクターの模倣。
 
 ## 画像生成プロンプトのテンプレート
-`Silly stick-figure comic of {subject}: drawn fast with one black marker in wobbly crooked lines, the objects given tiny stick arms and legs and shown doing something absurd, sweat drops, motion lines and shock marks, uneven hand-drawn panels, empty wobbly speech-bubble shapes, one red scribble, deliberately crude and funny, like a joke drawn in thirty seconds. Not neat, not a clean line illustration. No logos, no people.`
+`{subject}のばかばかしい棒人間コミック：黒いマーカー1本で素早く描いた、ふらつくゆがんだ線、物に小さな棒の手足を付けて不条理なことをさせ、汗のしずく、動きの線、衝撃のマーク、不揃いな手描きのコマ、中身が空のゆがんだ吹き出しの形、赤い走り書きが1つ、わざと粗く笑える、30秒で描いた冗談のような仕上がり。整っておらず、きれいな線のイラストではない。ロゴなし、人物なし。`

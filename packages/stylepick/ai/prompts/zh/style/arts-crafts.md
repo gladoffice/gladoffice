@@ -7,6 +7,7 @@ swatch: ["#2F4A3A", "#6E8B5A", "#2C3E6B", "#C9A86A", "#E9E1CC"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6a0b9dff"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 明暗、鲜艳的高饱和色、机器般完美的矢量边缘、稀疏的排布、田园风杂物堆砌。
 
 ## 生图提示词模板
-`Arts and Crafts block-printed wallpaper pattern of {subject}: interlaced twining plants, leaves and small birds in a dense flat repeat, confident outlines, muted greens, indigo and ochre on cream, slight hand-print texture. No text, no logos, no faces.`
+`{subject}的工艺美术运动木版印花壁纸图案：相互缠绕的藤蔓植物、叶片和小鸟，组成密集平整的连续纹样，笃定的轮廓，奶油底上柔和的绿、靛蓝和赭黄，略带手工印刷的质感。不要文字、标志、人脸。`

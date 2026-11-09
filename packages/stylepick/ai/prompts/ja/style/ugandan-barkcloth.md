@@ -7,6 +7,7 @@ swatch: ["#8A4B2A", "#B5693C", "#5C3018", "#D9A273", "#1E1A17"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ee27722f"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 滑らかな革や紙のような見た目、鮮やかな染色、全面を覆う密なプリント、儀式や葬儀の場面。
 
 ## 画像生成プロンプトのテンプレート
-`Ugandan barkcloth showing {subject}: mutuba fig inner bark beaten into a soft, nonwoven terracotta-brown sheet with visible fibres, fine mallet ridges, thin translucent patches and occasional stitched joins, soft side light. No text, no logos, no faces.`
+`{subject}を表したウガンダの樹皮布：ムトゥバ（イチジク）の内皮を叩いて作った、繊維の見える柔らかな不織の赤褐色（テラコッタ色）の布、細い木槌の筋、薄く透けた部分、ところどころの縫い継ぎ、柔らかな側光。文字、ロゴ、顔は入れない。`

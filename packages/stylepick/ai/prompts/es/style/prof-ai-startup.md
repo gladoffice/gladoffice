@@ -7,6 +7,7 @@ swatch: ["#FAFAF8", "#111111", "#F3B88C", "#C7D3F5", "#7A7A7A"]
 winsBack: []
 finish: [gradient]
 tier: short
+source: {"prompt":"8bdeb178"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo una forma de degradado suave y difuminado detrás de una captura real 
 Cabezas de robot, cerebros luminosos, rostros de circuitos impresos, degradados morado-azul sobre negro, iconos de destellos en cada botón, manchas abstractas sin producto a la vista.
 
 ## Plantilla de prompt de imagen
-`AI-startup visual style showing {subject}: clean product interface floating on a warm off-white ground, one soft blurred peach and sky gradient form behind it, gentle shadows, calm minimal composition. No readable text, no logos, no robots, no faces.`
+`Estilo visual de startup de IA que muestra {subject}: interfaz de producto limpia flotando sobre un fondo blanco roto cálido, una forma suave y desenfocada en degradado de melocotón y azul cielo detrás, sombras suaves, composición minimalista y serena. Sin texto legible, sin logotipos, sin robots, sin rostros.`
 
 ## Más allá de lo convencional
 Muestra entradas y salidas reales una junto a otra, dejando desordenada la entrada que lo esté; diferénciate con una serif distintiva o un color cálido; ilustra la tarea, un contrato, una hoja de cálculo o un informe de campo, en lugar de la tecnología.

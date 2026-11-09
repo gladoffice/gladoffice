@@ -7,6 +7,7 @@ swatch: ["#2C3E50", "#5E7D6B", "#C9A66B", "#E8D9B5", "#8BB4D9"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9f50c485"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un rayon d’or qui perce les nuages au-dessus d’un paysage
 Les runes lumineuses partout, les héros en armure qui posent, les ciels violets saturés, l’éclairage plat et égal.
 
 ## Modèle de prompt d’image
-`Epic fantasy matte painting of {subject}: vast scale, jagged mountains, waterfalls, a citadel on a cliff, forests fading into atmospheric blue, one shaft of golden light through cloud, rich detail with hazy depth planes. No text, no logos, no faces.`
+`Matte painting de fantasy épique de {subject} : échelle immense, montagnes déchiquetées, cascades, citadelle sur une falaise, forêts qui s’estompent dans un bleu atmosphérique, un rayon de lumière dorée à travers les nuages, riche en détails avec des plans de profondeur brumeux. Sans texte, sans logo, sans visage.`

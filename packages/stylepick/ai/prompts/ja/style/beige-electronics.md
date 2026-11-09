@@ -7,6 +7,7 @@ swatch: ["#D8CDB4", "#B9AF9A", "#8A8780", "#C93A2E", "#4B4A47"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d7a27607"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 読める画面やブランド名、光沢面、ネオンやシンセウェーブのグリッド、壊れたり汚れたりしたガラクタは避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`1980s beige electronics showing {subject}: putty and warm-grey plastic housing with ribbed vents, chunky grey keys, small red LEDs, rounded-rectangle buttons, slight yellowing, soft studio light on an office desk, product photograph. No text, no logos, no brand names, no readable screens, no people, no faces.`
+`{subject}を表した1980年代のベージュ家電：リブ付きの通気口を持つパテ色とウォームグレーのプラスチック筐体、がっしりしたグレーのキー、小さな赤いLED、角の丸い長方形のボタン、わずかな黄ばみ、事務机の上のやわらかなスタジオ光、製品写真。文字、ロゴ、ブランド名、判読できる画面、人物、顔は入れない。`

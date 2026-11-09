@@ -7,6 +7,7 @@ swatch: ["#F7F5EF", "#D2222D", "#F28E1C", "#2E8B3E", "#2C5AA0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"dee57deb"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 윤곽선이나 밑그림 선, 디지털 정밀함, 평평한 벡터 꽃잎, 다른 민속 양식의 차용.
 
 ## 이미지 프롬프트 템플릿
-`Petrykivka decorative painting with {subject} as the theme: flowers, leaves, berries and viburnum clusters built only from single brush strokes, seed, comb and teardrop strokes in vivid red, orange, green and blue on white, no outlines, bouquet growing from a central stem. No text, no logos, no people.`
+`주제가 {subject}인 페트리키우카 장식화: 붓을 한 번 눌러 그린 획, 씨앗 모양, 빗살 모양, 물방울 모양 획만으로 이루어진 꽃, 잎, 열매, 가막살나무 송이, 흰 바탕에 선명한 빨강, 주황, 초록, 파랑, 윤곽선 없음, 중앙 줄기에서 자라난 꽃다발. 글자, 로고, 사람은 넣지 마세요.`

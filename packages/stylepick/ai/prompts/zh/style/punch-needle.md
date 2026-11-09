@@ -7,6 +7,7 @@ swatch: ["#F4EEE3", "#E86A4A", "#F2B84B", "#4F8A8B", "#2C2C3A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0483aacc"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 比线圈还小的细节、印花地毯的扁平感、渐变、形状内部的写实明暗。
 
 ## 生图提示词模板
-`Tufted rug and punch-needle textile of {subject}: dense wool loop pile and cut pile filling flat colour areas, a slightly carved groove between colours, soft fuzzy surface, playful simplified shapes, the whole rug seen from above in soft daylight. No text, no logos, no faces.`
+`表现{subject}的簇绒地毯与戳绣织物：密实的羊毛毛圈绒与割绒填满平涂色块，色块之间有略微雕刻出的凹槽，柔软蓬松的表面，俏皮简化的形状，整块地毯在柔和日光下俯视拍摄。不要文字，不要标志，不要人脸。`

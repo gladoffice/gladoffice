@@ -7,6 +7,7 @@ swatch: ["#0E1410", "#7FA36B", "#2D3B2E", "#C9D6A3", "#4B3A5C"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"0791011d"}
 ---
 
 ## 表現方法
@@ -22,7 +23,7 @@ tier: full
 残虐描写、血、顔のある怪物、漫画風の触手、明るく陽気な色、人物。
 
 ## 画像生成プロンプトのテンプレート
-`Cosmic horror scene of {subject}: vast impossible shapes in a sickly green sky, tendril-like forms on the horizon, overwhelming scale, low haze, unsettling quiet, no gore. No text, no logos, no people, no faces.`
+`{subject}のコズミックホラーの場面：病的な緑の空に広がるありえない巨大な形、地平線に触手のような形、圧倒的なスケール、低く垂れこめる靄、不穏な静けさ、流血表現なし。文字、ロゴ、人物、顔は入れない。`
 
 ## コードに関する注意
 画像は必ず生成したラスター画像にしてください。黒に近い緑の地、淡い骨色の文字を使い、病的な緑を唯一のアクセントにしてください。見出し書体は幅の狭いものか、線の太さの差が大きいセリフ体が適しています。動きはゆっくりにするか、付けないでください。

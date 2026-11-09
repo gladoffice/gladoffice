@@ -7,6 +7,7 @@ swatch: ["#141414", "#F2F0EA", "#9A9894", "#4A4947"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"98b03cc9"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une silhouette d’objet blanche sur fond noir.
 La perspective ou les ombres portées d’un point de vue d’appareil, la couleur, le virage bleu du cyanotype, un remplissage jusqu’aux coins.
 
 ## Modèle de prompt d’image
-`Silver gelatin photogram of {subject}: objects laid flat on photographic paper, glowing white silhouettes on deep black, translucent parts in soft greys showing inner structure, overlapping shapes, top-down and life-size, at least half the sheet black. No text, no logos, no faces.`
+`Photogramme gélatino-argentique montrant {subject} : objets posés à plat sur du papier photographique, silhouettes blanches lumineuses sur noir profond, parties translucides en gris doux qui laissent voir la structure intérieure, formes qui se chevauchent, vu d’en haut et grandeur nature, au moins la moitié de la feuille en noir. Pas de texte, pas de logo, pas de visage.`

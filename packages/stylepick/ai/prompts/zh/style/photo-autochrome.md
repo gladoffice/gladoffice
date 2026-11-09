@@ -7,6 +7,7 @@ swatch: ["#C9B9A0", "#8C9A6A", "#B67C7E", "#6E6488", "#3B3530"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"2d5cbe10"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 干净的数码色、霓虹般的饱和、深黑、锐利的现代反差、用规则网点代替不规则颗粒。
 
 ## 生图提示词模板
-`Autochrome photograph of {subject}: early colour glass plate, fine irregular stipple of dyed starch grains, soft muted rose, moss green and violet, low contrast, brown-grey shadows, still daylight scene, uneven dark vignette at the plate edges. No text, no logos, no faces.`
+`{subject}的奥托克罗姆彩色干版照片：早期彩色玻璃干版，染色淀粉颗粒形成细密而不规则的点彩，柔淡的玫瑰色、苔绿色和紫色，低对比度，棕灰色的阴影，静谧的日光场景，干版边缘有不均匀的暗角。不要文字、标志和人脸。`

@@ -7,6 +7,7 @@ swatch: ["#101214", "#E8443A", "#3FD16B", "#3C6EE8", "#F2E9D8"]
 winsBack: [glow]
 finish: [matte]
 tier: short
+source: {"prompt":"6ce83e9b"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que de fines lignes de balayage sur une image.
 Des lignes de balayage si sombres que l’image disparaît, de fortes déchirures de glitch, des pixels plats parfaitement nets, des cadres d’écran plat modernes.
 
 ## Modèle de prompt d’image
-`{subject} displayed on a curved CRT screen: visible horizontal scanlines and RGB phosphor triads up close, soft bloom around bright areas, slight barrel distortion and darker rounded corners, faint colour fringing at hard edges, a faint reflection on the glass, dim room. No text, no logos, no faces.`
+`{subject} affiché sur un écran cathodique bombé : lignes de balayage horizontales visibles et triades de luminophores RVB vues de près, doux halo autour des zones lumineuses, légère distorsion en barillet et coins arrondis plus sombres, léger liseré coloré sur les bords nets, un faible reflet sur la vitre, pièce faiblement éclairée. Aucun texte, aucun logo, aucun visage.`

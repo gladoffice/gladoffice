@@ -7,6 +7,7 @@ swatch: ["#FBF4F1", "#E7B3AE", "#B98370", "#3A2F2D"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"12ce233d"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 가위와 빗 아이콘, 휘날리는 머리 실루엣, 분홍 반짝이, 강한 플래시의 전후 비교 그리드, 빽빽한 네일 아트 콜라주.
 
 ## 이미지 프롬프트 템플릿
-`Hair-and-nail-salon visual style showing {subject}: one close-up of finished hair seen from behind or manicured fingertips resting on pale stone, soft daylight, blush and pale nude tones, a single focal area with generous empty space. No text, no logos, no faces.`
+`헤어·네일 살롱 비주얼 스타일로 표현한 {subject}: 뒤에서 본 완성된 헤어스타일 또는 옅은 석재 위에 올려 둔 손질한 손끝 하나의 클로즈업, 부드러운 낮의 빛, 블러시와 옅은 누드 톤, 넉넉한 빈 공간 속 단일 초점 영역. 텍스트, 로고, 얼굴을 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 컬러 차트와 매니큐어 병을 디자인한 그리드로 배열하세요. 도구와 의자를 정물처럼 촬영하세요. 실제 염색약과 매니큐어 견본에서 색 체계를 만드세요.

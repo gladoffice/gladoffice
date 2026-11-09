@@ -7,6 +7,7 @@ swatch: ["#E9E6DF", "#B9B4A9", "#6D6A64", "#7E93A3", "#C98F6B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1fefce8b"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 整えられた俯瞰写真、ゴールデンアワーの輝き、劇的な照明、演出された散らかり。
 
 ## 画像生成プロンプトのテンプレート
-`Autofiction mood showing {subject}: an ordinary rented flat, a cluttered desk with a phone face down, an open notebook with blank pages and a half-eaten meal, a window onto an unremarkable street, flat daylight like a casual phone snapshot, slightly off-level framing, muted everyday colours. No text, no letters, no numerals, no logos, no faces.`
+`{subject}を題材にしたオートフィクションの雰囲気：ありふれた賃貸アパート、スマートフォンを伏せて置いた散らかった机、白紙のページを開いたノートと食べかけの食事、何でもない通りに面した窓、気軽に撮ったスマホ写真のような平板な昼光、わずかに水平がずれた構図、落ち着いた日常の色。テキストなし、文字なし、数字なし、ロゴなし、顔なし。`
 
 ## 文章の語り口
 作者にとても近い一人称で、現在形を使ってください。短い段落を随筆へ漂わせ、金、身体、疑いを率直に語り、ときには書く行為自体に言及してください。メロドラマや整ったどんでん返しは避けてください。例：これを台所のテーブルで書いている。机は、私が失敗する場所になってしまったからだ。

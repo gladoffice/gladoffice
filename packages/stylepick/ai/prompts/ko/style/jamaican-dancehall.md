@@ -7,6 +7,7 @@ swatch: ["#111111", "#FF2BA6", "#FFE21F", "#2BD94A", "#FF6A13"]
 winsBack: []
 finish: [fluorescent]
 tier: short
+source: {"prompt":"ee9a2b5b"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 깔끔한 벡터 그라데이션, 종교나 국가 상징의 빨강·금색·초록을 장식으로 사용하기, 얼굴, 야자수의 상투적 표현.
 
 ## 이미지 프롬프트 템플릿
-`Jamaican dancehall poster style showing {subject}: hand-painted flat shapes with thick black outlines, stacked sound-system speaker boxes, fluorescent pink, yellow, green and orange blocks on black, brushy edges on rough board. No text, no logos, no faces, no flags.`
+`{subject}의 모습을 담은 자메이카 댄스홀 포스터 스타일: 굵은 검은 윤곽선을 두른 손으로 칠한 평평한 형태, 쌓아 올린 사운드 시스템 스피커 박스, 검정 바탕에 형광 분홍, 노랑, 초록, 주황 색면, 거친 판자 위의 붓 자국이 남은 가장자리. 글자, 로고, 얼굴, 국기는 넣지 마세요.`

@@ -7,6 +7,7 @@ swatch: ["#E9D9B5", "#C46A3A", "#5E7C6B", "#2F3B4A", "#D8B44A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f6dc66bd"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 딱딱한 단색 면, 선명한 벡터 가장자리, 플라스틱 같은 광택, 새긴 선을 지워 버릴 만큼 과도한 가열은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Encaustic painting of {subject}: pigmented beeswax fused in translucent layers on a wooden panel, lower colours glowing through, scraped-back areas and incised lines filled with darker wax, soft edges, drips at the panel edge, satin waxy surface, a wide calm field of one colour. No text, no logos, no faces.`
+`{subject}의 엔카우스틱 회화: 나무 패널 위에 안료를 섞은 밀랍을 반투명한 층으로 녹여 붙임, 아래층 색이 비쳐 빛남, 긁어낸 부분과 더 짙은 밀랍으로 채운 새긴 선, 부드러운 가장자리, 패널 가장자리에 흘러내린 방울, 새틴 같은 밀랍 표면, 한 가지 색의 넓고 고요한 면. 텍스트 없음, 로고 없음, 얼굴 없음.`

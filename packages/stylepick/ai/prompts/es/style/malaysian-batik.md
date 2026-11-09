@@ -7,6 +7,7 @@ swatch: ["#C7246E", "#1E8C8C", "#F2C230", "#F7EFE6", "#3A2A5A"]
 winsBack: []
 finish: [gradient]
 tier: short
+source: {"prompt":"a555092a"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un gran hibisco perfilado con cera y con una transición suave de colo
 Las paletas marrones, los efectos de craquelado, los motivos animales o humanos y los degradados vectoriales duros.
 
 ## Plantilla de prompt de imagen
-`Malaysian hand-painted batik showing {subject}: free-flowing wax outlines on silk, large hibiscus flowers, leaves and ferns, brushed dyes blending softly between magenta, teal and yellow, light wax lines left as pale outlines, no crackle. No text, no logos, no faces.`
+`Batik malasio pintado a mano que muestra {subject}: contornos de cera fluidos sobre seda, grandes flores de hibisco, hojas y helechos, tintes aplicados con pincel que se funden suavemente entre magenta, verde azulado y amarillo, líneas de cera clara que quedan como contornos pálidos, sin craquelado. Sin texto, sin logotipos, sin rostros.`

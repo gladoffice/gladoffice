@@ -7,6 +7,7 @@ swatch: ["#B8B2A7", "#6E6A63", "#2E6B4F", "#2C6E9E", "#E7E1D4"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"95eea555"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 고고학 유적지, 매장지 배경, 풍화된 옛 돌, 공식 문장, 폐허가 된 신전 같은 극적 연출, 그리스식 기둥.
 
 ## 이미지 프롬프트 템플릿
-`Contemporary CHamoru architectural interpretation of {subject}: newly made cast-concrete columns with tapered shafts and broad hemispherical caps, flat side up, integrated into a new building, bright daylight. No archaeological sites, no burial settings, no official emblems, no text, no logos, no people, no faces.`
+`{subject}의 현대 차모로 건축 해석: 끝이 가늘어지는 기둥몸과 넓은 반구형 갓돌을 가진 새로 만든 현장 타설 콘크리트 기둥, 평평한 면이 위로 향함, 새 건물에 통합, 밝은 대낮의 빛. 고고학 유적, 매장 배경, 공식 문장, 글자, 로고, 사람, 얼굴은 넣지 마세요.`

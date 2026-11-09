@@ -7,6 +7,7 @@ swatch: ["#14110F", "#C9A24A", "#E8D9A8", "#7A1E1E", "#B8B6B0"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"6a4b0745"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 用哑光金漆代替金箔、有光泽的三维金色渲染、金属和衬底之外的颜色、拥挤的纹饰。
 
 ## 生图提示词模板
-`Verre églomisé panel of {subject}: gold leaf laid on the back of glass and engraved with fine needle lines, dark backing showing through the lines, black or deep red painted backing, flat linear design with a thin engraved border, mirror-bright gold seen through glass. No text, no logos, no faces, no religious figures.`
+`玻璃背面贴金画板，描绘{subject}：金箔贴在玻璃背面，用细针刻出纤细的线条，深色衬底从线条中透出，黑色或深红色的彩绘衬底，平面线性设计，带一道细细的刻线边框，透过玻璃看到镜面般明亮的金色。不要文字、标志、人脸和宗教人物。`

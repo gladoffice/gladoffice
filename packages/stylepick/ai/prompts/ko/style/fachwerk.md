@@ -7,6 +7,7 @@ swatch: ["#3A2A1E", "#F1EADB", "#C98E4E", "#9C3B2C", "#6E7B5A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"3c8a727a"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 구조 없이 무작위로 놓은 보, 교외의 모조 튜더식 외관, 동화 같은 귀여움, 스노볼 속 크리스마스 장면은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Half-timbered Fachwerk architecture showing {subject}: dark oak beams forming crosses, diagonal braces and curved struts over pale plaster infill, jettied upper storeys, steep red tile roofs, crisp daylight. No text, no logos, no people, no faces.`
+`{subject}의 모습을 담은 파흐베르크 반목조 건축: 옅은 회반죽 충전재 위로 십자, 사선 가새, 휜 버팀목을 이루는 어두운 오크 들보, 앞으로 튀어나온 위층, 가파른 붉은 기와지붕, 선명한 낮빛. 텍스트 없음, 로고 없음, 사람 없음, 얼굴 없음.`

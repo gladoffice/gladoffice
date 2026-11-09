@@ -7,6 +7,7 @@ swatch: ["#EBDDBF", "#8B5A2B", "#4A2E1A", "#C49A6C", "#F6F0E2"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"3f2babf3"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 鮮やかな合成染料、緩く開いた編み目、観光店の積み上げた籠は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Botswana coiled basket showing {subject}: wide shallow open bowl of palm strips stitched over a grass or vine core, natural cream with chestnut and dark brown root- or bark-dyed zigzags, triangles and rings radiating from the centre, soft daylight on plain sand-coloured ground. No text, no logos, no faces.`
+`{subject}を表したボツワナのコイル編みかご：草かつるの芯にヤシの細片を縫い付けた、幅広で浅い開いた鉢、自然なクリーム色に栗色と濃茶の、根や樹皮で染めたジグザグ、三角形、輪が中心から放射状に広がる、砂色の無地の地にやわらかな昼光。文字、ロゴ、顔は入れない。`

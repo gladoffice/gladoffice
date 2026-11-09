@@ -7,6 +7,7 @@ swatch: ["#F7F1E5", "#4A3F35", "#C98B7A", "#9DB38A", "#E8CFA0"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"6d0fbea5"}
 ---
 
 ## 표현 방법
@@ -22,7 +23,7 @@ tier: full
 광택 있는 현대적 마감, 고채도 색, 플라스틱, 브랜드 포장, 연출한 완벽함.
 
 ## 이미지 프롬프트 템플릿
-`Cottagecore scene of {subject}: wildflowers, linen and worn wood, a sunlit country kitchen or cottage garden, handmade bread and earthenware, soft warm golden light, faded colours. No text, no logos, no people, no faces.`
+`{subject}의 코티지코어 장면: 들꽃, 리넨, 낡은 나무, 햇빛 드는 시골 부엌 또는 코티지 정원, 손으로 만든 빵과 질그릇, 부드러운 따뜻한 금빛, 바랜 색. 글자, 로고, 사람, 얼굴은 넣지 마세요.`
 
 ## 코드 참고 사항
 이미지는 이 분위기의 생성된 그림이나 사진으로 할 수 있어요. 따뜻한 크림색 바탕(선택한 스타일에서 사용할 수 있어요), 짙은 갈색 텍스트, 더스티 로즈와 세이지 강조색, 부드러운 세리프나 손글씨 제목 서체를 사용하세요.

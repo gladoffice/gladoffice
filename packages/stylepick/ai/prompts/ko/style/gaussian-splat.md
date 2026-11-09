@@ -7,6 +7,7 @@ swatch: ["#101114", "#C9B79C", "#5E7A6A", "#B8C7D9", "#D9708F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7ed96cda"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 서로 떨어진 점, 와이어프레임, 깔끔한 누끼, 글리치 블록, 가장자리까지 고른 선명함.
 
 ## 이미지 프롬프트 템플릿
-`3D gaussian-splat capture of {subject}: photoreal and sharp in the centre, edges breaking into overlapping translucent coloured elliptical splats, stretched view-dependent smears where coverage is thin, stray floaters hanging in the air, the ground fading into a ragged disc, dark empty void beyond the captured area. No text, no interface, no logos, no people, no faces.`
+`{subject}의 3D 가우시안 스플랫 캡처: 중앙은 사진처럼 사실적이고 선명하며 가장자리는 겹치는 반투명 색 타원형 스플랫으로 부서짐, 커버리지가 얇은 곳에는 시점에 따라 늘어나는 번짐, 공중에 떠 있는 잡티(플로터), 해진 원반처럼 사라지는 지면, 캡처 영역 너머는 어둡고 텅 빈 공허. 텍스트 없음, 인터페이스 없음, 로고 없음, 사람 없음, 얼굴 없음.`

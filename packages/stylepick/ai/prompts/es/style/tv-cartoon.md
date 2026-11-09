@@ -7,6 +7,7 @@ swatch: ["#FFD400", "#FF5A1F", "#2EC4F1", "#7ED957", "#111111"]
 winsBack: [saturation-cap]
 finish: [matte]
 tier: short
+source: {"prompt":"13148130"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo el contorno negro grueso y tembloroso con relleno plano saturado.
 Copiar personajes conocidos, degradados suaves, líneas vectoriales finas y uniformes, anatomía realista y paletas apagadas.
 
 ## Plantilla de prompt de imagen
-`1990s TV cartoon style showing {subject}: thick wobbly black outlines, flat saturated colours with one hard shadow tone, squash-and-stretch exaggeration, simple tilted flat backgrounds, large close framing. No text, no logos, no copyrighted characters.`
+`Estilo de dibujos animados de televisión de los años 90 que muestra {subject}: gruesos contornos negros temblorosos, colores planos saturados con un solo tono de sombra duro, exageración de estirar y encoger (squash and stretch), fondos planos sencillos e inclinados, encuadres grandes y cercanos. Sin texto, sin logotipos, sin personajes con derechos de autor.`

@@ -7,6 +7,7 @@ swatch: ["#F1E7D0", "#1F3A5F", "#C5562E", "#6B8F71", "#2B2622"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"9d52980d"}
 ---
 
 ## Technique
@@ -22,7 +23,7 @@ N’empruntez qu’une bande de dégradé bleu bokashi ou un motif de vague styl
 Les cartouches et cadres de texte, les sceaux, les signatures, les copies d’estampes célèbres, l’ombrage photographique, les couleurs néon.
 
 ## Modèle de prompt d’image
-`Japanese ukiyo-e woodblock print of {subject}: flat colour areas, bold contour lines, bokashi gradient in the sky, Prussian blue with muted earth tones, stylised clouds and water, washi paper texture. No text, no seals, no signatures, no logos, no people, no faces.`
+`Estampe japonaise ukiyo-e sur bois de {subject} : aplats de couleur, lignes de contour franches, dégradé bokashi dans le ciel, bleu de Prusse avec des tons de terre atténués, nuages et eau stylisés, texture de papier washi. Pas de texte, pas de sceau, pas de signature, pas de logo, pas de personne, pas de visage.`
 
 ## Notes pour le code
 Les images doivent être des bitmaps générés. La bande bokashi peut être un dégradé CSS du bleu de Prusse vers la couleur du papier. Utilisez un fond papier chaud, un texte bleu profond et un seul accent vermillon ; un serif calme ou une police Mincho pour le japonais convient.

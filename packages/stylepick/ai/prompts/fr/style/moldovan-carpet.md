@@ -7,6 +7,7 @@ swatch: ["#1A1512", "#9E1F2B", "#D96A7A", "#C99A3A", "#4E6B35"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"22aed1c7"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un rameau de roses tissé aux bords en escalier sur fond noir
 Les fleurs peintes brillantes, les courbes vectorielles lisses, le lustre des tapis à velours, les losanges géométriques du kilim.
 
 ## Modèle de prompt d’image
-`Moldovan flat-woven floral carpet showing {subject}: wool tapestry weave with large roses, tulips and leafy garlands in deep red, pink, ochre and green on a black ground, stepped edges along the weave, wide floral border, soft wool texture, hung flat on a wall. No text, no logos, no faces.`
+`Tapis floral moldave tissé à plat montrant {subject} : tissage de tapisserie en laine avec de grandes roses, des tulipes et des guirlandes feuillues rouge profond, rose, ocre et vert sur fond noir, bords en gradins le long du tissage, large bordure florale, texture douce de la laine, accroché à plat sur un mur. Pas de texte, pas de logo, pas de visage.`

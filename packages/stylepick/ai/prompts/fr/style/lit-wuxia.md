@@ -7,6 +7,7 @@ swatch: ["#E8E2D3", "#2A2E2B", "#5E7A5A", "#8C3B2E", "#A9A28F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c766d541"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez que des bambous ou des feuilles balayés par une diagonale de vent
 Armures brillantes de jeu vidéo, étincelles et rayons d’énergie, gore, gros plans de costumes de série de palais.
 
 ## Modèle de prompt d’image
-`Wuxia mood for {subject}: wind through a bamboo forest, a lone roadside inn under misty peaks, leaves torn sideways mid-air, ink and muted green, rust and stone color, long diagonal lines of motion, stillness against speed. No text, no calligraphy, no logos, no gore, no faces.`
+`Ambiance wuxia pour {subject} : du vent dans une forêt de bambous, une auberge isolée au bord de la route sous des pics brumeux, des feuilles arrachées à l’horizontale en plein vol, encre et vert sourd, tons rouille et pierre, longues lignes diagonales de mouvement, l’immobilité face à la vitesse. Pas de texte, pas de calligraphie, pas de logo, pas de gore, pas de visage.`
 
 ## Ton des textes
 Narration vive à la troisième personne, verbes d’action nets, dialogues courts ; l’honneur, les vieilles dettes, la poussière des routes, en mots simples au parfum ancien. Évitez l’argot moderne et les combats coup par coup. Exemple : La pluie cessa à l’instant où il reposa sa tasse, et l’auberge devint très silencieuse.

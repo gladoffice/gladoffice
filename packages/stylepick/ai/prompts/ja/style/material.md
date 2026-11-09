@@ -7,6 +7,7 @@ swatch: ["#F7F7F5", "#2F6FDB", "#F2B632", "#E2E2DE", "#263238"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7a75e171"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 紙の粒子感、硬いオフセットシャドウ、4段階を超える奥行き、紙の上のグラデーション、カードの中にカードを入れる構成。
 
 ## 画像生成プロンプトのテンプレート
-`Material paper-layers illustration showing {subject}: flat coloured geometric sheets stacked at different heights, crisp edges, soft realistic drop shadows, one bold primary and one bright accent on white. No text, no logos, no faces, no interface elements.`
+`{subject}を表したマテリアルデザインの紙レイヤーのイラスト：異なる高さに重ねた、色付きの平らな幾何学的な紙片、くっきりした縁、柔らかく写実的なドロップシャドウ、白地に力強い原色1色と明るいアクセント色1色。文字、ロゴ、顔、インターフェース要素は入れないでください。`

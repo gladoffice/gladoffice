@@ -7,6 +7,7 @@ swatch: ["#141414", "#F24A2E", "#F2D43A", "#3AB5F2", "#7FE07A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"8f4405a9"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 滑らかなベクター線、純粋な#000の均一な地、デジタルグリッチのブロック、きれいな写真表現、パーフォレーションのあるフィルム帯の枠は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Direct-on-film animation frame showing {subject}: abstract marks scratched into black film emulsion and painted with translucent dyes, jittering lines, bursts and dots, dust and scratches, vivid red, yellow, cyan and green on near-black, seen as a single projected frame. No text, no logos, no faces, no film-strip border.`
+`{subject}を表したフィルム直接描画アニメーションの1コマ：黒いフィルム乳剤を引っかいたり半透明の染料で塗ったりした抽象的な痕跡、震える線、はじけるような形と点、ほこりと傷、ほぼ黒の地に鮮やかな赤、黄、シアン、緑、投影された1コマとして見せる。文字なし、ロゴなし、顔なし、フィルムストリップの縁取りなし。`

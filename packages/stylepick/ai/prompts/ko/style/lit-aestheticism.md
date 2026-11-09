@@ -7,6 +7,7 @@ swatch: ["#EFE7D2", "#9AA58A", "#2E5E6B", "#C8A85A", "#2B2A26"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"d888b822"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 도덕적 메시지, 어수선한 빅토리아 시대 응접실, 선명한 원색, 효용을 우선하는 카탈로그식 연출.
 
 ## 이미지 프롬프트 템플릿
-`Aesthetic movement mood showing {subject}: a single lily in a blue-and-white porcelain vase, a peacock feather, a folding fan and gold-leaf wall panels, flat decorative arrangement with calm empty wall, harmony of sage green, peacock blue and pale gold. No text, no logos, no faces.`
+`유미주의 분위기로 표현한 {subject}: 청백 자기 꽃병에 꽂은 백합 한 송이, 공작 깃털, 접부채, 금박 벽 패널, 조용히 비워 둔 벽과 함께 평평하게 배치한 장식적 구성, 세이지 그린, 공작 청색, 연한 금색의 조화. 텍스트, 로고, 얼굴은 넣지 마세요.`
 
 ## 카피의 어조
 역설을 축으로 하는 세련된 경구형 문장을 쓰세요. 세상 물정에 밝은 1인칭으로 교훈보다 표면에 더 관심을 두세요. 설교와 유용함을 내세운 판매 논리는 피하세요. 예: 찻잔은 작은 물건이다. 바로 그렇기에 우리의 온전한 관심을 받을 자격이 있다.

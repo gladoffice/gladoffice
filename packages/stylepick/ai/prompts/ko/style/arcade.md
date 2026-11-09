@@ -7,6 +7,7 @@ swatch: ["#000000", "#00E5FF", "#FF2E88", "#FFE600", "#39FF14"]
 winsBack: [glow, cyan-neon-on-black, pure-black]
 finish: [fluorescent]
 tier: short
+source: {"prompt":"d1027e0f"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 부드러운 고해상도 명암, 실제 게임 캐릭터나 게임기, 읽을 수 있는 점수, 신스웨이브의 석양과 야자수는 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`1980s arcade-game art showing {subject}: thin glowing neon vector lines or chunky pixel sprites on pure black, single-pixel starfield, simple grid floor, horizontal scanlines with faint phosphor bloom, cyan, magenta and yellow. No text, no score numbers, no logos, no copyrighted characters.`
+`1980년대 아케이드 게임 아트로 표현한 {subject}: 순수한 검정 바탕에 가늘게 빛나는 네온 벡터 선 또는 굵직한 픽셀 스프라이트, 한 픽셀짜리 별 무리, 단순한 격자 바닥, 희미한 형광체 블룸이 있는 가로 주사선, 시안, 마젠타, 노랑. 텍스트, 점수 숫자, 로고, 저작권이 있는 캐릭터는 넣지 마세요.`

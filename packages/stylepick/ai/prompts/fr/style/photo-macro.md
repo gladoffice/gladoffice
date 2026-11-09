@@ -7,6 +7,7 @@ swatch: ["#24361F", "#7FA34A", "#E8E1C6", "#B85A2E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a8fe8e89"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que la mince bande de netteté sur un fond flou et crémeux.
 Netteté partout par empilement, yeux d’insecte non demandés, fonds chargés, reflets de flash, couleurs saturées.
 
 ## Modèle de prompt d’image
-`Extreme macro photograph of {subject}: surface texture enlarged to fill the frame, razor-thin plane of focus, soft creamy out-of-focus background, natural diffuse light. No text, no logos, no faces.`
+`Photographie macro extrême montrant {subject} : texture de surface agrandie pour remplir le cadre, plan de netteté extrêmement mince, arrière-plan flou doux et crémeux, lumière naturelle diffuse. Pas de texte, pas de logo, pas de visage.`

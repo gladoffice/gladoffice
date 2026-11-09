@@ -7,6 +7,7 @@ swatch: ["#F5EFE2", "#2A2420", "#6E655C", "#B9AE9C"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"020d1a03"}
 ---
 
 ## 做法
@@ -22,7 +23,7 @@ tier: full
 灰色涂抹、数码笔刷、实心黑块、颜色、卡通化简化。
 
 ## 生图提示词模板
-`Fine-line etching of {subject} with dense parallel hatching and stippling, vintage scientific-illustration precision, warm black ink on off-white paper. No text, no logos, no people, no faces, no signature.`
+`{subject}的细线铜版蚀刻画，带密集的平行排线与点刻，复古科学插图般的精确，米白纸上的暖黑油墨。不要文字、标志、人物、人脸、签名。`
 
 ## 代码实现提示
 插图必须是生成的位图；这么细的排线用SVG不现实。底色用奶白纸色，正文用暖黑，配古典衬线。细线和宽页边能呼应老图版的感觉。

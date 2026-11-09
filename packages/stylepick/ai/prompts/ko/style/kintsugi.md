@@ -7,6 +7,7 @@ swatch: ["#2E2B28", "#C8A24A", "#6E2A22", "#8B857C"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"12a5ed72"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 균열을 따르지 않고 장식으로 그린 금선, 글리터나 크롬 금색, 사방의 균열, 밝은 흰 배경.
 
 ## 이미지 프롬프트 템플릿
-`Kintsugi repaired ceramic as {subject}: dark matte glaze broken along irregular branching fractures, seams filled with slightly raised gold lacquer, one chip rebuilt in gold, low warm side light on a dark ground. No text, no logos, no glitter, no decorative gold patterns.`
+`{subject} 형태의 킨츠기로 수리한 도자기: 어두운 무광 유약이 불규칙하게 갈라진 가지 모양 균열을 따라 깨졌고, 이음새는 살짝 도드라진 금 옻칠로 채움, 깨진 조각 하나는 금으로 복원, 어두운 바탕 위에 낮게 비치는 따뜻한 측면광. 글자, 로고, 글리터, 장식용 금 무늬는 넣지 마세요.`

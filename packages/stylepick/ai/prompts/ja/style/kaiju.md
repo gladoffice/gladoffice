@@ -7,6 +7,7 @@ swatch: ["#4A5A4E", "#7D8B91", "#E07A2E", "#2B2A2C", "#C9C6BD"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"dfe11464"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 既知の怪獣デザイン、フォトリアルなCGIの破壊、残酷描写、逃げ惑う群衆、洗練された現代的なカラーグレーディング。
 
 ## 画像生成プロンプトのテンプレート
-`Kaiju special-effects film still showing {subject}: towering creature suit among miniature model buildings, practical smoke and sparks, scaled-down power lines and toy-like tanks, flat studio stage lighting, visible model craft, 1960s colour film grain. No text, no logos, no faces, no existing monster designs.`
+`{subject}を表した怪獣特撮映画のスチル：ミニチュアの建物模型の間にそびえる着ぐるみの怪獣、実際に焚く煙と火花、縮尺を落とした電線と玩具のような戦車、平板なスタジオのステージ照明、模型の造作が見える、1960年代のカラーフィルムの粒子。文字なし、ロゴなし、顔なし、既存の怪獣デザインなし。`

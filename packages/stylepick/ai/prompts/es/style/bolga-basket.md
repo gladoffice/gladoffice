@@ -7,6 +7,7 @@ swatch: ["#D8B98A", "#C2306B", "#24508F", "#2E8A57", "#E8782A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"83a649ac"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una banda de entrelazado en zigzag magenta y paja.
 Brillo de plástico, color perfectamente uniforme, más de tres tintes, tejido de muebles de mimbre y solo beige rústico.
 
 ## Plantilla de prompt de imagen
-`Bolga basket showing {subject}: tightly twined elephant grass in bands of natural straw, magenta, indigo and orange, zigzags and stripes spiralling up a round bowl, plaited leather-wrapped handle, natural light. No text, no logos, no faces.`
+`Cesta de Bolga que muestra {subject}: hierba elefante muy apretada y trenzada en bandas de paja natural, magenta, índigo y naranja, zigzags y rayas que suben en espiral por un cuenco redondo, asa trenzada forrada de cuero, luz natural. Sin texto, sin logotipos, sin rostros.`

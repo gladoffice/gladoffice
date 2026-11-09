@@ -7,6 +7,7 @@ swatch: ["#3B2A1E", "#E9DFC9", "#8B5A3C", "#1E1A16"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"5fb89b84"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 완벽히 규칙적인 벡터 표식, 금색 포인트와 유행하는 보헤미안 스타일의 혼합, 선명한 색, 분장용 의상으로 쓰기.
 
 ## 이미지 프롬프트 템플릿
-`Bògòlan mud-cloth-inspired textile as {subject}: handwoven cotton strips joined in seams, dark brown mud-dyed ground with hand-painted cream dots, crosses, zigzags and concentric squares in a grid of panels, irregular hand-drawn marks, coarse weave texture. No text, no logos, no people.`
+`{subject}의 모습으로 만든 보골랑 머드클로스풍 직물: 이음선으로 이은 손으로 짠 면 띠, 짙은 갈색 진흙 염색 바탕 위에 손으로 그린 크림색 점, 십자, 지그재그, 동심 사각형이 격자형 패널을 이루고, 불규칙한 손그림 자국, 거친 직조 질감. 텍스트, 로고, 사람을 넣지 마세요.`

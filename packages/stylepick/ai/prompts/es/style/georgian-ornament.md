@@ -7,6 +7,7 @@ swatch: ["#D9B98C", "#A9825A", "#6B4E35", "#EFE3CF"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1f3bddd6"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una banda de entrelazado trenzado en relieve de arenisca.
 Fachadas de iglesias, cruces y santos, dibujo lineal plano sin profundidad, piedra gris fría, cabos que no alternan.
 
 ## Plantilla de prompt de imagen
-`Georgian carved stone ornament style showing {subject}: deep-cut interlace knots, braided bands and vine scrolls with grape clusters in warm sandstone relief, low raking sun casting sharp shadows in every groove, weathered edges. No text, no logos, no faces, no religious figures, no crosses.`
+`Estilo de ornamento georgiano en piedra tallada que muestra {subject}: nudos entrelazados de talla profunda, bandas trenzadas y volutas de vid con racimos de uvas en relieve de arenisca cálida, sol bajo y rasante que proyecta sombras nítidas en cada ranura, bordes desgastados. Sin texto, sin logotipos, sin rostros, sin figuras religiosas, sin cruces.`

@@ -7,6 +7,7 @@ swatch: ["#8E1F24", "#1F2D55", "#E6D7B9", "#C98A3A", "#2E2A26"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"43be72ba"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 卍字形或带钩的十字、平滑弯曲的花卉地毯、褪成米色的色调、化纤光泽。
 
 ## 生图提示词模板
-`Armenian pile carpet style showing {subject}: large stepped medallions and stylised dragon-like and bird-like forms in a lattice, hooked and rosette borders, deep madder-red field with indigo, ivory and amber wool, slightly worn hand-knotted pile. No text, no logos, no faces, no hooked crosses.`
+`呈现{subject}的亚美尼亚绒毯风格：大幅阶梯形团花与程式化的龙形、鸟形图案排成格架，钩形与玫瑰花形边饰，深茜红底色配靛蓝、象牙白和琥珀色羊毛，略有磨损的手工打结绒头。不要文字、标志、人脸、钩十字。`

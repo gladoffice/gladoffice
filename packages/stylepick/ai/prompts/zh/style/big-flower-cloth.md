@@ -7,6 +7,7 @@ swatch: ["#C8102E", "#1E7B4F", "#F28DB2", "#FFFFFF", "#1D4E9E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"69b63864"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 灰旧的复古色、细腻的植物画明暗、细碎小花、亮面绸缎。
 
 ## 生图提示词模板
-`Big-flower cotton print showing {subject}: oversized peonies and leaves printed flat on saturated red cotton, bold pink and white petals with simple dark outlines, green leaves, dense cheerful repeat pattern, visible cotton weave. No text, no logos, no faces.`
+`呈现{subject}的大花布印花：饱和红棉布上平涂印出的超大牡丹和叶子，醒目的粉色和白色花瓣勾着简单的深色轮廓，绿叶，密集欢快的连续图案，可见的棉布织纹。不要文字、标志、人脸。`

@@ -7,6 +7,7 @@ swatch: ["#E9DCC0", "#8C3B3B", "#5D6B3F", "#C79A4A", "#3B3A5A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1f39a87f"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un mosaico compacto de patrones apagados colocados uno junto a otro.
 Perspectiva profunda, modelado del volumen, colores saturados, rostros detallados, grandes paredes lisas.
 
 ## Plantilla de prompt de imagen
-`Nabis-style painting of {subject}: intimate lamp-lit interior flattened into side-by-side decorative patterns, striped wallpaper, checked cloth and floral curtain merging into one surface, muted plum, olive, ochre, dusty rose and slate blue, matte distemper on cardboard, tilted floor. No text, no logos, no faces.`
+`Pintura de estilo nabi de {subject}: interior íntimo iluminado por lámpara aplanado en patrones decorativos yuxtapuestos, papel pintado a rayas, mantel a cuadros y cortina floral que se funden en una sola superficie, ciruela apagado, oliva, ocre, rosa empolvado y azul pizarra, temple mate sobre cartón, suelo inclinado. Sin texto, sin logotipos, sin rostros.`

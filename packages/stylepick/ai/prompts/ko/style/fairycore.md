@@ -7,6 +7,7 @@ swatch: ["#F6E9F2", "#D9C6EA", "#BFE3D0", "#F7D6C9", "#FFF8E1"]
 winsBack: [glow]
 finish: [iridescent]
 tier: short
+source: {"prompt":"6279fc3c"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 만화 속 요정 캐릭터, 과도한 글리터, 고채도 무지개색, 어둡거나 탁한 그림자는 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Fairycore image of {subject}: dewdrops on petals, foxglove and unfurling ferns, translucent iridescent wing shapes, soft glowing motes in pale morning mist, backlit pastel blush, lilac, mint and cream, dreamy bokeh. No text, no logos, no faces.`
+`{subject}의 페어리코어 이미지: 꽃잎 위의 이슬방울, 폭스글러브와 펼쳐지는 고사리, 반투명하게 무지갯빛으로 반짝이는 날개 모양, 옅은 아침 안개 속에서 부드럽게 빛나는 티끌, 역광을 받은 파스텔 블러시, 라일락, 민트, 크림색, 몽환적인 보케. 텍스트 없음, 로고 없음, 얼굴 없음.`

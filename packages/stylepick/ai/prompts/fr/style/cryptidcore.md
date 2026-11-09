@@ -7,6 +7,7 @@ swatch: ["#1E2A22", "#3F5240", "#7C8A6A", "#C77A3A", "#D9D3C0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"3f852d7a"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que la texture de forêt granuleuse, flash sur les fougères.
 Créature nette et entière, gore, paysages HDR précis, monstres de dessin animé, néon.
 
 ## Modèle de prompt d’image
-`Cryptidcore trail-camera photo showing {subject}: blurry night-vision or flash frame of a foggy pine forest at dusk, grainy flash on wet ferns, a vague dark shape far between the trees, muddy greens and faded orange, low resolution, slight motion blur. No text, no logos, no faces.`
+`Photo de caméra de chasse cryptidcore montrant {subject} : image floue à vision nocturne ou au flash d’une forêt de pins embrumée au crépuscule, flash granuleux sur des fougères mouillées, une vague forme sombre au loin entre les arbres, verts boueux et orange fané, basse résolution, léger flou de bougé. Aucun texte, aucun logo, aucun visage.`

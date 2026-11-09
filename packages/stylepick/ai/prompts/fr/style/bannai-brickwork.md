@@ -7,6 +7,7 @@ swatch: ["#C9A77C", "#1FA3A8", "#1D3B78", "#F1E7D3", "#8A6A4A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"44dc2814"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un méandre en escalier de blocs turquoise sur brique sable.
 L’écriture lisible, les carreaux floraux en courbes, les murs lisses et brillants, la brique gris froid, les motifs diagonaux qui ignorent les assises.
 
 ## Modèle de prompt d’image
-`Banna'i glazed brickwork showing {subject}: unglazed sandy brick wall with glazed turquoise, dark blue and white bricks set into large stepped meanders, interlocking squares and lozenges on a right-angled grid, visible mortar lines, bright dry sky. No text, no readable script, no logos, no people, no faces.`
+`Briques émaillées banna’i montrant {subject} : mur de briques sableuses non émaillées avec des briques émaillées turquoise, bleu foncé et blanches posées en grands méandres en gradins, carrés et losanges emboîtés sur une grille à angles droits, joints de mortier visibles, ciel sec et lumineux. Pas de texte, pas d’écriture lisible, pas de logo, pas de personne, pas de visage.`

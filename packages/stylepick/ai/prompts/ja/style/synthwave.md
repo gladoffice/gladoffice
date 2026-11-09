@@ -7,6 +7,7 @@ swatch: ["#0D0221", "#FF2A6D", "#05D9E8", "#D1F7FF", "#7700A6"]
 winsBack: [cyan-neon-on-black, glow]
 finish: [chrome, gradient]
 tier: full
+source: {"prompt":"3830a62c"}
 ---
 
 ## 表現方法
@@ -22,7 +23,7 @@ tier: full
 昼の光、アースカラー、平坦な照明、場面内の読める文字、ブランドロゴ、混み合った都市風景。
 
 ## 画像生成プロンプトのテンプレート
-`Synthwave scene of {subject}: neon magenta and cyan rim light, chrome surfaces, a laser grid horizon, a striped sunset, deep violet night sky, faint scanlines. No text, no logos, no people, no faces.`
+`{subject}を表したシンセウェーブの情景：ネオンのマゼンタとシアンのリムライト、クロームの表面、レーザーグリッドの地平線、縞模様の夕日、深い紫の夜空、かすかな走査線。文字、ロゴ、人物、顔は入れない。`
 
 ## コードに関する注意
 画像には生成したラスター画像を使ってください。グリッドと縞模様の太陽はCSSグラデーションで作れます。このスタイルでは、ほぼ黒の地に発光やネオンを使えます。本文は暗い地に白で組み、発光は見出しかヒーロー要素だけに使ってください。

@@ -7,6 +7,7 @@ swatch: ["#F4F1E8", "#1A1A1A", "#D23B2F", "#E9C94B", "#9A8F7E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"87a220e2"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 文字、説明文やスローガン、高価な素材、洗練された博物館展示、デジタルインターフェース、仕切りのない散乱は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Fluxus kit about {subject}: a small cardboard box divided into compartments of cheap found objects, dice, folded paper and rubber-stamped scraps, blank white cards with black geometric stamp marks and one red mark, playful and homemade, seen from above. No text, no letters, no logos, no faces.`
+`{subject}についてのフルクサスのキット：安価な拾い物、サイコロ、折った紙、ゴム印を押した切れ端が仕切りごとに入った小さな段ボール箱、黒い幾何学的なスタンプ痕と1つの赤い印のある白紙のカード、遊び心があって手作り感があり、真上から見る。テキストなし、文字なし、ロゴなし、顔なし。`

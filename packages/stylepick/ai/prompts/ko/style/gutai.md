@@ -7,6 +7,7 @@ swatch: ["#F2EFE8", "#D62828", "#1A1A1A", "#F7B801", "#2F4F9F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"56104b83"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 정돈된 장식용 물감 튐, 디지털 브러시 프리셋, 고르게 균형 잡힌 구도, 행위 중인 작가의 형상, 유명 작가 작품의 복제.
 
 ## 이미지 프롬프트 템플릿
-`Gutai action-painting style showing {subject}: thick enamel paint thrown, poured, smeared and dripped onto canvas or torn paper, pooled and cracked surfaces, splash directions and drips running off the edge, bold red, black, yellow and blue straight from the can, raw unpainted patches. No text, no logos, no people, no faces.`
+`{subject}의 모습을 담은 구타이 액션 페인팅 양식: 두꺼운 에나멜 페인트를 캔버스나 찢은 종이 위에 던지고, 붓고, 문지르고, 흘린 것, 고이고 갈라진 표면, 여러 방향으로 튄 얼룩과 가장자리 밖으로 흘러내리는 물감 줄기, 통에서 곧바로 꺼낸 듯한 강렬한 빨강, 검정, 노랑, 파랑, 칠하지 않고 남겨 둔 생지 부분. 글자, 로고, 사람, 얼굴은 넣지 마세요.`

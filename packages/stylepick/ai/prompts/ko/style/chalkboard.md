@@ -7,6 +7,7 @@ swatch: ["#2F3E36", "#F2F0E6", "#E8C76A", "#E79A9A", "#9CC7E0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0f19e4d5"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 또렷한 디지털 선, 선명한 단색 채우기, 번들거리는 칠판 광택, 온통 가득한 손글씨는 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Chalk drawing of {subject} on a dark green chalkboard: dusty strokes, side-of-chalk shading, soft finger smudges, faint ghost marks of erased drawings, white chalk with a few pastel chalk accents. No text, no letters, no logos, no faces.`
+`짙은 초록색 칠판에 그린 {subject}의 분필 그림: 가루가 날리는 획, 분필 옆면으로 칠한 음영, 부드러운 손가락 번짐, 지운 그림의 희미한 잔상, 흰 분필에 파스텔 분필 포인트 몇 개. 글자, 문자, 로고, 얼굴은 넣지 마세요.`

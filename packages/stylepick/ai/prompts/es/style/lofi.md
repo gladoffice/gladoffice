@@ -7,6 +7,7 @@ swatch: ["#2E2A4A", "#6B5B95", "#E9A87C", "#F4D9B0", "#8FA8B8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"62b6cc33"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo luz cálida de lámpara en una esquina de una escena de crepúsculo vi
 Un personaje estudiando en el escritorio, detalle nítido, luz diurna brillante, alto contraste y composiciones recargadas.
 
 ## Plantilla de prompt de imagen
-`Lo-fi anime illustration of {subject}: cozy room at dusk, simple clean anime shapes, a rainy window, warm lamp glow in one corner, muted purple and blue outside, soft flat shapes with gentle gradients, fine film grain, still and slightly blurry. No text, no logos, no people, no faces.`
+`Ilustración anime lo-fi de {subject}: habitación acogedora al anochecer, formas de anime sencillas y limpias, una ventana con lluvia, cálido resplandor de lámpara en una esquina, morado y azul apagados en el exterior, formas planas y suaves con degradados delicados, fino grano de película, quieta y ligeramente desenfocada. Sin texto, sin logotipos, sin personas, sin rostros.`

@@ -7,6 +7,7 @@ swatch: ["#0B1026", "#E8ECF8", "#6C5CE7", "#2EC5CE", "#FFB86B"]
 winsBack: [glow]
 finish: [gradient]
 tier: full
+source: {"prompt":"44c227ec"}
 ---
 
 ## Technique
@@ -22,7 +23,7 @@ N’empruntez qu’un élément : un seul objet flottant lumineux ou un dégrad�
 Les adorables jouets en pâte aux formes arrondies et les volumes gonflés pastel (c’est de la 3D douce), les contours de cel-shading, les lignes d’arêtes de CAO et les vues de travail grises, la profondeur vectorielle plate, l’accumulation de halos optiques, les panneaux d’interface.
 
 ## Modèle de prompt d’image
-`Immersive 3D render of {subject}: realistic rendered scene with real depth, floating island or platform suspended in vast atmospheric space, volumetric light and haze, soft glow from luminous accents, cinematic rim light, physically based materials, deep blue-violet and teal surroundings with warm highlights. No text, no logos, no faces.`
+`Rendu 3D immersif représentant {subject} : scène réaliste rendue avec une vraie profondeur, île ou plateforme flottante suspendue dans un vaste espace atmosphérique, lumière volumétrique et brume, doux halo d’accents lumineux, lumière de contour cinématographique, matériaux physiquement réalistes, environnement bleu-violet profond et bleu sarcelle avec des rehauts chauds. Aucun texte, aucun logo, aucun visage.`
 
 ## Notes pour le code
 Les images doivent être des bitmaps générés ou de vrais rendus 3D ; ne simulez pas la profondeur en empilant des ombres CSS. Utilisez un fond bleu-violet profond, du texte clair, une seule couleur d’accent lumineuse, de grands espaces et des apparitions lentes et fluides.

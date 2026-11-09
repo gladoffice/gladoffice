@@ -7,6 +7,7 @@ swatch: ["#2B0F4C", "#FF6B35", "#F7C548", "#3EC1D3", "#E43F6F"]
 winsBack: []
 finish: [fluorescent]
 tier: full
+source: {"prompt":"58ce14b3"}
 ---
 
 ## Technique
@@ -22,7 +23,7 @@ N’empruntez qu’une bande ondulée de deux complémentaires qui vibrent.
 Le lettrage, les formes géométriques tranchantes, les couleurs assourdies ou pastel, l’ombrage réaliste, le bruit chaotique sans rythme.
 
 ## Modèle de prompt d’image
-`1960s psychedelic poster art of {subject}: melting liquid shapes, vibrating complementary colours, swirling concentric patterns, thick rounded outlines, flat colour areas, no lettering. No text, no letters, no logos, no people, no faces.`
+`Affiche psychédélique des années 1960 de {subject} : formes liquides qui fondent, couleurs complémentaires vibrantes, motifs concentriques tourbillonnants, épais contours arrondis, aplats de couleur, sans lettrage. Pas de texte, pas de lettre, pas de logo, pas de personne, pas de visage.`
 
 ## Notes pour le code
 Les images doivent être des bitmaps générés. Les séparateurs ondulés peuvent être en SVG avec des aplats de deux couleurs vibrantes, moins de 20 tracés. Utilisez un fond violet profond ou orange, une police de titrage ronde et lourde, et gardez le texte courant sur un panneau plat et calme pour le contraste.

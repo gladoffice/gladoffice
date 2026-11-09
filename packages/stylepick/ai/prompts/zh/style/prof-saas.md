@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#F4F5F7", "#111827", "#3B5BDB", "#9CA3AF"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"bcfcdc33"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 浮在笔记本上的等距小人、紫到蓝的渐变、抽象色团、玻璃卡片、三张一模一样的图标功能卡。
 
 ## 生图提示词模板
-`Software product visual style showing {subject}: clean light interface surfaces as abstract panels, soft daylight shadows, white and pale grey palette with one clear brand blue, orderly grid, generous negative space. No text, no logos, no real product UI, no isometric people, no faces.`
+`展现{subject}的软件产品视觉风格：干净明亮的界面表面抽象成面板，柔和的日光阴影，白色与浅灰，搭配一种清晰的品牌蓝，井然的网格，留白充裕。不要文字，不要标志，不要真实的产品界面，不要等距视角的人物，不要人脸。`
 
 ## 不落俗套的做法
 用带标注的截图一步步展示一个真实流程；给品牌一款有辨识度的字体或一种出人意料的颜色；用界面里的小部件代替通用图标。

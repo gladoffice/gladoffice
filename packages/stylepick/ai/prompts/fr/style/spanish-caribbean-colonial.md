@@ -7,6 +7,7 @@ swatch: ["#9CC3D5", "#F2D16B", "#E8A0A8", "#F3EEE4", "#5C4A3D"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4fd98ea3"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une haute porte de bois dans un mur pastel, avec un balcon de
 Clichés de cartes postales à vieilles voitures, façades restaurées trop lisses, murs-rideaux de verre, lumière plate de midi, foules.
 
 ## Modèle de prompt d’image
-`Spanish Caribbean old-town architecture showing {subject}: two-storey stucco facades in peeling pastel blue, yellow and pink, arcaded porticoes with round arches, tall wooden doors, turned wooden window grilles and wrought-iron balconies, blue-grey cobblestones, warm late-afternoon light. No text, no logos, no people, no faces.`
+`Architecture de vieille ville dans les Caraïbes espagnoles montrant {subject} : façades de stuc à deux niveaux en bleu, jaune et rose pastel écaillés, portiques à arcades en plein cintre, hautes portes en bois, grilles de fenêtres en bois tourné et balcons en fer forgé, pavés bleu-gris, lumière chaude de fin d’après-midi. Pas de texte, pas de logo, pas de personne, pas de visage.`

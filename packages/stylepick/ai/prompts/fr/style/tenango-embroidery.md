@@ -7,6 +7,7 @@ swatch: ["#FAF8F3", "#D2246B", "#1F8A70", "#F2A93B", "#3B4BA8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a275a77a"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une rangée d’animaux remplis de points croisés de Tenango
 Animaux de dessin animé cernés, ombres, passé plat lisse, grilles de point de croix, copie du dessin d’un atelier précis, personnages en vêtements brodés.
 
 ## Modèle de prompt d’image
-`Tenango embroidery showing {subject}: animals, birds and flowering plants on white cotton cloth, each motif filled with dense crossed Tenango filling stitches (pata de gallo) in one flat thread colour, shapes crowded edge to edge, single-colour or rainbow palette, no outlines. No text, no logos, no people, no faces.`
+`Broderie de Tenango montrant {subject} : animaux, oiseaux et plantes en fleurs sur toile de coton blanche, chaque motif rempli de points de remplissage Tenango croisés et serrés (pata de gallo) dans une seule couleur de fil unie, formes pressées bord à bord, palette monochrome ou arc-en-ciel, sans contours. Pas de texte, pas de logo, pas de personne, pas de visage.`

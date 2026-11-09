@@ -7,6 +7,7 @@ swatch: ["#F1E6CC", "#1F4E8C", "#B2342B", "#3E7A4A", "#C9A13B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4caefa18"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une rangée de minuscules cyprès en aplat sur papier crème.
 Calligraphie et inscriptions, figures religieuses, modelé et profondeur, or partout, flou atmosphérique qui masque les bâtiments.
 
 ## Modèle de prompt d’image
-`Ottoman topographic miniature of {subject}: a bird's-eye map-like view with domes, city walls, gardens and harbour on cream paper, flat unshaded colour, crisp outline, rows of tiny cypresses, ships drawn small. No text, no calligraphy, no figures, no logos, no faces.`
+`Miniature topographique ottomane représentant {subject} : une vue à vol d’oiseau semblable à une carte, avec dômes, remparts, jardins et port sur papier crème, couleurs plates sans ombrage, contour net, rangées de minuscules cyprès, navires dessinés en petit. Pas de texte, pas de calligraphie, pas de figure, pas de logo, pas de visage.`

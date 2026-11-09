@@ -7,6 +7,7 @@ swatch: ["#E7B9A8", "#D9A752", "#B9C98A", "#F3ECDD", "#5A4636"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b4742f67"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 欧洲宫殿式的排场、泛泛的巴西殖民地立面、套路化的殖民风、人群。
 
 ## 生图提示词模板
-`West African Afro-Brazilian (Aguda) townhouse showing {subject}: two-storey stucco facade in pink, ochre and lime, plaster pilasters and moulded window hoods, louvred wooden shutters, wrought-iron balcony, soft tropical daylight. No text, no logos, no people.`
+`呈现{subject}的西非非裔巴西式（阿古达）联排住宅：两层灰泥立面，粉红、赭黄和青柠绿，灰泥壁柱和有线脚的窗楣，百叶木窗板，铁艺阳台，柔和的热带日光。不要文字、标志、人物。`

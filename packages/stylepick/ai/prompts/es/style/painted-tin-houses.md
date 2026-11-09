@@ -7,6 +7,7 @@ swatch: ["#D23A2E", "#2753A6", "#E3B23C", "#3C8D5A", "#E9E6DF"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a8ff2cf6"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo las nervaduras verticales de chapa ondulada en un color saturado.
 Estuco liso, paletas pastel uniformes, encuadres de turismo de barrios marginales, luz cenital plana.
 
 ## Plantilla de prompt de imagen
-`Valparaíso painted corrugated-iron houses showing {subject}: houses clad in corrugated metal sheets, each painted a different saturated colour, red, cobalt, mustard and green, stacked up a steep hillside above a port, stairways and a funicular, salt-weathered paint and murals on retaining walls, clear coastal light. No text, no logos, no people, no faces.`
+`Casas de chapa ondulada pintadas de Valparaíso que muestran {subject}: casas revestidas de láminas de metal ondulado, cada una pintada de un color saturado distinto, rojo, cobalto, mostaza y verde, apiladas en una ladera empinada sobre un puerto, escaleras y un funicular, pintura curtida por la sal y murales en los muros de contención, luz costera clara. Sin texto, sin logotipos, sin personas, sin rostros.`

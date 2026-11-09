@@ -7,6 +7,7 @@ swatch: ["#C9B26B", "#6F7A45", "#A9B79A", "#E8E0C8", "#4A3B2A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f4c8c37d"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 夜景、流血表現、生贄、仮面の人物、オカルトの記号、実在の宗教儀礼は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Folk horror film still showing {subject}: bright overcast countryside, tall grass, leaning fence posts, empty wooden farm chairs and broken field gates, faded greens and wheat gold, 1970s colour film grain, eerie stillness. No text, no logos, no faces, no masks, no blood, no ritual objects, no religious symbols.`
+`{subject}を写したフォークホラー映画のスチル：明るい曇り空の田園、丈の高い草、傾いた柵の支柱、誰もいない木の農家の椅子、壊れた畑の門、色あせた緑と麦の金色、1970年代のカラーフィルムの粒子、不気味な静けさ。文字なし、ロゴなし、顔なし、仮面なし、血なし、儀式の道具なし、宗教的シンボルなし。`

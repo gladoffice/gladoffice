@@ -7,6 +7,7 @@ swatch: ["#E3CFA0", "#B98A4A", "#6B4A2E", "#1F1B17", "#9A9C8A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6a430fb2"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 見せ物としての民間儀礼、観光的な異国趣味、鮮やかな祭りの赤、滑らかなデジタルの陰影。
 
 ## 画像生成プロンプトのテンプレート
-`Roots-seeking literature mood showing {subject}: deep loess ravines and cave dwellings, an ancient gnarled tree at a village edge, a stone mill and a dry riverbed, rough black-and-colour woodcut print with visible gouge marks, earth yellow, ochre and black. No text, no logos, no rituals, no faces.`
+`{subject}を題材にした尋根文学の雰囲気：深い黄土の渓谷と窰洞、村はずれの節くれ立った古木、石臼と干上がった川床、彫り跡が見える黒と色の粗い木版画、土の黄色、オーカー、黒。テキストなし、ロゴなし、儀式なし、顔なし。`
 
 ## 文章の語り口
 方言、ことわざ、土地の伝説を交えた、土に根差す文章にしてください。ゆっくり重いリズムで、村を文化全体として扱います。観光客のような驚嘆は避けてください。例：うちの谷では井戸はすべての桶を覚えているという。だからここでは誰も水のそばで嘘をつかない。

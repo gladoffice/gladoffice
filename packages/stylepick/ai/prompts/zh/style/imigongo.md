@@ -7,6 +7,7 @@ swatch: ["#141414", "#F3EFE6", "#9E3B22", "#C98B3A", "#6B5E52"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"2de4750c"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 亮光漆、没有浮雕的平面印刷、弯曲的有机纹样、鲜艳的合成色、超过四种颜色。
 
 ## 生图提示词模板
-`Imigongo relief panel showing {subject}: cow-dung-and-ash paste moulded into raised geometric ridges on wood of spirals, zigzags and nested diamonds, matte earth paint in black, white, rust red and ochre, crisp ridge edges casting small shadows, square panel. No text, no logos, no faces.`
+`伊米贡戈浮雕画板，呈现{subject}：牛粪与草木灰调成的泥膏在木板上塑成凸起的几何脊线，有螺旋、锯齿和层层嵌套的菱形，黑、白、锈红和赭黄的哑光泥土漆，清晰的脊线边缘投下细小的阴影，方形画板。不要文字、标志、人脸。`

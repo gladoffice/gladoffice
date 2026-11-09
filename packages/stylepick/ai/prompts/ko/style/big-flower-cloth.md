@@ -7,6 +7,7 @@ swatch: ["#C8102E", "#1E7B4F", "#F28DB2", "#FFFFFF", "#1D4E9E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"69b63864"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 차분한 빈티지 색, 섬세한 식물화 명암, 자잘한 작은 꽃무늬, 반짝이는 새틴은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Big-flower cotton print showing {subject}: oversized peonies and leaves printed flat on saturated red cotton, bold pink and white petals with simple dark outlines, green leaves, dense cheerful repeat pattern, visible cotton weave. No text, no logos, no faces.`
+`큰 꽃무늬 면 프린트에 담은 {subject}: 채도 높은 빨간 면직물 위에 평평하게 찍은 초대형 모란과 잎, 단순한 어두운 윤곽선의 대담한 분홍과 흰 꽃잎, 초록 잎, 촘촘하고 경쾌한 반복 패턴, 드러나는 면직물 결. 텍스트, 로고, 얼굴은 넣지 마세요.`

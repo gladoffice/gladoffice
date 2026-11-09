@@ -7,6 +7,7 @@ swatch: ["#8DB8D9", "#4E8A3E", "#C9D88A", "#E8C277", "#5A6B7A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"62f52714"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un volcán cónico sobre arrozales verdes escalonados.
 Los cielos oscuros de tormenta, las pinceladas ásperas y expresivas, los mercados abarrotados, los clichés de trajes exóticos y los colores neón.
 
 ## Plantilla de prompt de imagen
-`Mooi Indië landscape painting of {subject}: a volcano rising over terraced green rice fields, coconut palms and a calm river, soft blue sky, golden morning light, smooth idealized oil. No text, no logos, no human faces.`
+`Pintura de paisaje Mooi Indië de {subject}: un volcán que se alza sobre arrozales verdes en terrazas, cocoteros y un río tranquilo, cielo azul suave, luz dorada de la mañana, óleo liso e idealizado. Sin texto, sin logotipos, sin rostros humanos.`

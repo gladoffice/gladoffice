@@ -7,6 +7,7 @@ swatch: ["#1A1C1E", "#2B3033", "#5E6B63", "#A7B0A8", "#C46A2D"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"49a4a02e"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 マゼンタとシアンのネオンの多用、クロムの英雄、看板や画面の文字、清潔なユートピア的技術。
 
 ## 画像生成プロンプトのテンプレート
-`Cyberpunk fiction mood showing {subject}: a cramped rented room in an overcast megacity at grey dawn, tangled cables, second-hand hardware and one small blank terminal screen glowing, rain-streaked window over endless towers, airbrushed paperback-cover realism, concrete grey, grey-green and one sodium orange. No text, no letters, no numerals, no logos, no faces.`
+`{subject}を題材にしたサイバーパンク小説の雰囲気：どんよりとしたメガシティの灰色の夜明け、窮屈な賃貸の部屋、絡み合うケーブル、中古のハードウェア、光る小さな空白の端末画面が1つ、果てしなく続く高層ビルを背に雨筋が流れる窓、エアブラシで描いたペーパーバックの表紙のようなリアリズム、コンクリートの灰色、灰緑、ナトリウム灯の橙色が1点。テキストなし、文字なし、数字なし、ロゴなし、顔なし。`
 
 ## 文章の語り口
 説明されることのない造語の専門用語を詰めた、密で短く切れる文を使ってください。皮肉な、人物に近い三人称にしてください。技術の説明と希望は避けてください。例：彼女は最初の部屋の記憶を一週間分の帯域幅と引き換えに売り、それでも貰いすぎだと感じた。

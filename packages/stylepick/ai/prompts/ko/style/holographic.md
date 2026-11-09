@@ -7,6 +7,7 @@ swatch: ["#E6E9EE", "#9FE7F5", "#F7A8D8", "#C7A8F2", "#F4E3A1"]
 winsBack: []
 finish: [iridescent]
 tier: short
+source: {"prompt":"9946f11f"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 금속 광택 없는 평면 무지개 그라데이션, 모든 요소의 포일, 기본적인 보라에서 파랑으로 이어지는 그라데이션, 어둡고 복잡한 배경, 반짝이 노이즈.
 
 ## 이미지 프롬프트 템플릿
-`Holographic foil rendering of {subject}: thin metallic foil with a rainbow sheen shifting from silver through cyan, pink, violet and gold across gentle creases and curves, bright specular streaks, plain pale grey background. No text, no logos, no faces.`
+`{subject}의 홀로그램 포일 렌더링: 은색에서 시안, 분홍, 보라, 금색으로 바뀌는 무지갯빛 광택을 띤 얇은 금속 포일, 완만한 주름과 곡면을 따라 흐름, 밝게 번쩍이는 반사광 줄기, 무늬 없는 옅은 회색 배경. 글자, 로고, 얼굴은 넣지 마세요.`

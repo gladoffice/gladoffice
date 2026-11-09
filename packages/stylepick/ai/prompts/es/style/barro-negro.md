@@ -7,6 +7,7 @@ swatch: ["#121212", "#2E2F31", "#5A5C5F", "#8E9093", "#D9D4CB"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1fb36dbd"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo el contraste de negro pulido y negro mate en una única forma.
 Los esmaltes de colores, el brillo de plástico, la iluminación intensa de estudio, los accesorios recargados y el negro plano sin bruñido.
 
 ## Plantilla de prompt de imagen
-`Oaxacan barro negro pottery showing {subject}: smoke-fired black clay forms with mirror-burnished bands beside matte zones, pierced openwork and incised floral bands, soft gunmetal sheen under low side light on a dark ground. No text, no logos, no people, no faces.`
+`Cerámica de barro negro oaxaqueña que muestra {subject}: formas de arcilla negra cocida con humo, con bandas bruñidas como un espejo junto a zonas mates, calados y bandas florales incisas, suave brillo de metal oscuro bajo una luz lateral baja sobre un fondo oscuro. Sin texto, sin logotipos, sin personas, sin rostros.`

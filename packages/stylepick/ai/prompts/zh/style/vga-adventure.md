@@ -7,6 +7,7 @@ swatch: ["#2B1E3F", "#5A7D4A", "#C97B3A", "#7FA6C9", "#E8D7A6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"43e8084a"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 没有抖动的干净现代像素画、高分辨率、界面栏或光标、知名游戏或角色。
 
 ## 生图提示词模板
-`Early-1990s point-and-click adventure game background showing {subject}: hand-painted scene reduced to a 256-colour VGA palette, visible ordered dithering and chunky square pixels, painterly lighting, side-on stage-like room or landscape with a walkable floor, low resolution. No text, no interface, no logos, no faces, no copyrighted characters.`
+`1990年代初点击冒险游戏背景，呈现{subject}：手绘场景压缩到256色VGA调色板，可见的有序抖动与粗大的方形像素，绘画感的光影，舞台般的侧视房间或风景，带可行走的地面，低分辨率。不要文字、界面、标志和人脸，不要受版权保护的角色。`

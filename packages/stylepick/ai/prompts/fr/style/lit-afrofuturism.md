@@ -7,6 +7,7 @@ swatch: ["#14122B", "#E0A526", "#C2452D", "#2A9D8F", "#6A4C93"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"2a8c5745"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez qu’un motif franc de tissage en bandes posé comme surface archi
 Clichés de safari et de « tribu », masques et objets rituels en décor, science-fiction chromée générique, images de misère.
 
 ## Modèle de prompt d’image
-`Afrofuturist mood for {subject}: luminous future city whose towers and facades are patterned like strip-woven cloth and mud-cloth marks scaled up into architecture, beadwork color blocks as windows, deep violet-black cosmic sky with planets, gold, terracotta, teal and violet with warm metallic highlights. No text, no logos, no masks, no ritual objects, no faces.`
+`Ambiance de fiction afrofuturiste pour {subject} : ville du futur lumineuse dont les tours et les façades sont ornées de motifs de tissu en bandes tissées et de marques de bogolan agrandies à l’échelle d’une architecture, blocs de couleur en perlage en guise de fenêtres, ciel cosmique d’un violet-noir profond avec des planètes, or, terre cuite, bleu sarcelle et violet avec des reflets métalliques chauds. Pas de texte, pas de logo, pas de masque, pas d’objet rituel, pas de visage.`
 
 ## Ton des textes
 Prose inventive et assurée qui relie mémoire des ancêtres et haute technologie ; première personne ou focalisation proche, proverbes et rythme oral à côté des termes techniques, un futur qui appartient aux siens. Évitez le récit victimaire. Exemple : Le métier à tisser de grand-mère tourne toujours dans la station orbitale, et cette année son motif est une carte du retour.

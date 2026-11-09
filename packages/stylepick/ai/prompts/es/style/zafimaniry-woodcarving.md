@@ -7,6 +7,7 @@ swatch: ["#B9B2A6", "#8C8274", "#5E564B", "#D8D1C4", "#3A342D"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"cd1c88d5"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un panel de círculos radiales o panal como textura.
 Madera pintada o barnizada, talla figurativa, motivos florales curvos y precisión de corte láser sin variación manual.
 
 ## Plantilla de prompt de imagen
-`Zafimaniry woodcarving showing {subject}: chip-carved geometric patterns of honeycombs, stars, radiating circles and interlocking squares on wooden panels and shutters, weathered silver-grey hardwood, raking light. No text, no logos, no faces.`
+`Talla de madera zafimaniry que muestra {subject}: patrones geométricos tallados a gubia de panales, estrellas, círculos radiales y cuadrados entrelazados en paneles y contraventanas de madera, madera dura envejecida gris plateado, luz rasante. Sin texto, sin logotipos, sin rostros.`

@@ -7,6 +7,7 @@ swatch: ["#07080B", "#F5F7FA", "#7C8CFF", "#3A3F4B", "#36E2C4"]
 winsBack: [glow, pure-black]
 finish: [gradient]
 tier: full
+source: {"prompt":"8b0acb30"}
 ---
 
 ## 표현 방법
@@ -22,7 +23,7 @@ tier: full
 네온 도시 풍경과 마젠타·시안이 뒤섞인 복잡한 화면(사이버펑크), 여러 색으로 흐릿하게 번진 그라데이션 덩어리(그라디언트 메시), 깊이 없는 평평한 순수 검정, 과도한 발광, 복잡한 대시보드, 스톡 이미지의 로봇과 뇌.
 
 ## 이미지 프롬프트 템플릿
-`Dark tech minimal render of {subject}: near-black background, subtle dark gradient, thin softly glowing lines and orbits in one cool accent colour, a faint radial glow behind the subject, clean and calm. No text, no logos, no faces.`
+`{subject}의 다크 테크 미니멀 렌더링: 거의 검은 배경, 은은한 어두운 그러데이션, 하나의 차가운 강조색으로 은은하게 빛나는 가는 선과 궤도, 주제 뒤의 희미한 방사형 빛, 깔끔하고 고요함. 글자, 로고, 얼굴은 넣지 마세요.`
 
 ## 코드 참고 사항
 검정에 가까운 배경, 흰색과 회색 텍스트, 가는 1px 선과 발광에 쓸 차가운 포인트 색 하나, 카드의 아주 가는 테두리, 은은한 방사형 그라데이션과 느린 페이드를 쓰세요. 지표와 차트는 작게 하고 드문드문 배치하세요.

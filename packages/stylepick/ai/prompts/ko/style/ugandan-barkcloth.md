@@ -7,6 +7,7 @@ swatch: ["#8A4B2A", "#B5693C", "#5C3018", "#D9A273", "#1E1A17"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ee27722f"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 매끈한 가죽이나 종이 같은 외관, 선명한 염색, 표면 전체를 빽빽하게 채운 인쇄, 의식이나 장례 장면.
 
 ## 이미지 프롬프트 템플릿
-`Ugandan barkcloth showing {subject}: mutuba fig inner bark beaten into a soft, nonwoven terracotta-brown sheet with visible fibres, fine mallet ridges, thin translucent patches and occasional stitched joins, soft side light. No text, no logos, no faces.`
+`{subject}의 우간다 수피포: 무툼바 무화과나무 속껍질을 두드려 만든, 섬유가 보이는 부드러운 부직 테라코타 갈색 천, 방망이 자국의 고운 이랑, 얇고 비치는 부분과 간간이 꿰맨 이음매, 부드러운 측광. 글자, 로고, 얼굴은 넣지 마세요.`

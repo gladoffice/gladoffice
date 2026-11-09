@@ -7,6 +7,7 @@ swatch: ["#E6DCC8", "#4A2C4E", "#A44A3A", "#C79A4A", "#2B2522"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"abe13980"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 새것처럼 선명한 색, 십자가나 성인, 음영과 원근법, 흠 없이 온전한 천.
 
 ## 이미지 프롬프트 템플릿
-`{subject} woven as a late-antique Egyptian tapestry fragment: undyed linen ground with wool tapestry roundels and bands, purple, madder red and ochre, interlace knots, vine scrolls, small birds and hares, faded colours, frayed edges. No text, no logos, no faces, no crosses, no religious figures or sacred symbols.`
+`후기 고대 이집트 태피스트리 조각처럼 짠 {subject}: 염색하지 않은 린넨 바탕에 양모 태피스트리 원형 문양과 띠, 자주색·꼭두서니 붉은색·황토색, 얽힌 매듭, 포도 덩굴 소용돌이무늬, 작은 새와 토끼, 바랜 색, 닳아 풀린 가장자리. 글자, 로고, 얼굴, 십자가, 종교적 인물이나 신성한 상징은 넣지 마세요.`

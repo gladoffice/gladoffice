@@ -7,6 +7,7 @@ swatch: ["#F1EFE6", "#5E7F4E", "#A5B58A", "#8C7A62", "#4C6E7A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"67055110"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez que le plan masse en couleur aux hachures douces.
 Rendus au couchant avec reflets d’objectif, silhouettes détourées en promenade, arbre isolé sur fond blanc, pelouses vert fluo.
 
 ## Modèle de prompt d’image
-`Landscape-architecture visual style showing {subject}: designed outdoor space with layered planting, gravel paths, timber decks and still water, soft overcast light, natural greens with stone and earth tones, wide calm composition. No text, no logos, no faces.`
+`Style visuel architecture paysagère montrant {subject} : espace extérieur dessiné avec des plantations étagées, des allées de gravier, des terrasses en bois et un plan d’eau immobile, douce lumière voilée, verts naturels avec des tons de pierre et de terre, composition large et calme. Pas de texte, pas de logo, pas de visage.`
 
 ## Au-delà des codes
 Montrez les plantations en planche botanique ou en coupe étagée ; bâtissez les pages autour d’un seul point de vue photographié toute l’année ; prenez la terre, la pierre ou la mousse du site comme texture sous le texte.

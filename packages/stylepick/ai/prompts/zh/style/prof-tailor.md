@@ -7,6 +7,7 @@ swatch: ["#2B2D31", "#1F2C44", "#EDE7DA", "#A07A52"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d8324a73"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 男人整理袖扣、剪刀加针的图标、金色徽章、泛滥的细条纹背景。
 
 ## 生图提示词模板
-`Bespoke tailoring visual style showing {subject}: tailor's chalk lines on wool cloth, brown paper patterns on hooks, cloth swatch books, tape measure and pins, charcoal, navy and chalk white under a warm work lamp. No text, no logos, no faces.`
+`展现{subject}的定制裁缝视觉风格：羊毛面料上的裁缝划粉线，挂在挂钩上的牛皮纸样板，布料样本册，卷尺和大头针，温暖的工作灯下炭灰、藏青与粉笔白。不要文字，不要标志，不要人脸。`
 
 ## 不落俗套的做法
 把每件衣服的纸样和成品并排展示；按疏缝到完成的阶段拍试衣过程；用记着尺寸和布号的客户订单卡做版式原型。

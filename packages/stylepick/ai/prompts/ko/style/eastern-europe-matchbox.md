@@ -7,6 +7,7 @@ swatch: ["#F1E7CF", "#D2382A", "#1F5BA8", "#1C1C1C", "#E8B42C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1cffcfa0"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 그라데이션, 작게 줄이면 사라질 디테일, 정치적 휘장이나 구호, 광택 마감은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`A sheet of four mid-century Eastern European matchbox labels featuring {subject}: each small offset-printed rectangle contains a flat geometric pictogram with a visual pun, two or three spot colours of red, blue and black on yellowed paper, slight misregistration and a thin border. No text, no logos, no faces, no political symbols.`
+`{subject}의 모습을 담은 20세기 중반 동유럽 성냥갑 라벨 네 장 한 시트: 오프셋 인쇄한 작은 직사각형마다 시각적 말장난이 담긴 평면적인 기하학 픽토그램, 누렇게 바랜 종이 위에 빨강, 파랑, 검정의 별색 두세 가지, 살짝 어긋난 겹침 인쇄, 가는 테두리. 텍스트 없음, 로고 없음, 얼굴 없음, 정치적 상징 없음.`

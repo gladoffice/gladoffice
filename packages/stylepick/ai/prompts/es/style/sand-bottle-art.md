@@ -7,6 +7,7 @@ swatch: ["#C2573A", "#D9A45A", "#F0DEC0", "#6FA8C9", "#6B3B26"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"bc0c546a"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma bandas onduladas superpuestas de rojo, ocre y crema como separador.
 Degradados vectoriales suaves, rostros o animales detallados, arena teñida de neón, estantes abarrotados de botellas.
 
 ## Plantilla de prompt de imagen
-`{subject} drawn in layered coloured sand inside a small clear glass bottle: wavy strata of red, ochre, cream and blue sand forming dunes and sky, fine grain visible, soft reflections on the glass, warm light. No text, no logos, no faces.`
+`{subject} dibujado con arena de colores en capas dentro de una pequeña botella de vidrio transparente: estratos ondulados de arena roja, ocre, crema y azul que forman dunas y cielo, grano fino visible, reflejos suaves en el vidrio, luz cálida. Sin texto, sin logotipos, sin rostros.`

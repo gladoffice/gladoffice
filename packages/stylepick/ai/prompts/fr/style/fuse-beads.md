@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#E94B3C", "#FFC93C", "#2D9CDB", "#27AE60"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"8e993216"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une courte rangée de perles rondes fondues, percées au cent
 Des pixels carrés plats sans forme de perle, des couleurs mélangées ou en dégradé, des pièces de plus de quarante cases de large, un plastique brillant de rendu 3D.
 
 ## Modèle de prompt d’image
-`Fuse-bead artwork of {subject}: small plastic tube beads arranged on a square grid and partly melted together with an iron, each bead a round cell with a visible centre hole and a soft glossy sheen, bright flat colours, pixel-like silhouette, lying on a white table, top view. No text, no logos, no faces.`
+`Œuvre en perles à repasser représentant {subject} : petites perles tubulaires en plastique disposées sur une grille carrée et en partie fondues ensemble au fer, chaque perle formant une cellule ronde avec un trou central visible et un doux lustre brillant, couleurs vives en aplat, silhouette façon pixels, posée sur une table blanche, vue de dessus. Sans texte, sans logo, sans visage.`

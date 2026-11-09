@@ -7,6 +7,7 @@ swatch: ["#C8202F", "#2E8B57", "#2F5FA8", "#C0C0C0", "#1E1A17"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"48fa9ba4"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 筆跡、グラデーション、不透明な厚塗り、マットな表面、詰め込んだ無作為な模様は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Colombian barniz de Pasto showing {subject}: a wooden box or bowl decorated with thin stretched films of coloured mopa-mopa resin, flat birds, flowers and geometric borders with sharp cut edges, glossy translucent red, green and blue layers over silver leaf, dark wood ground. No text, no logos, no people, no faces.`
+`{subject}を表したコロンビアのバルニス・デ・パスト：色付きのモパモパ樹脂を薄く引き伸ばした膜で飾った木箱か鉢、くっきり切り出した縁をもつ平らな鳥、花、幾何学的な縁取り、銀箔の上に重ねた、つやのある半透明の赤、緑、青の層、暗い木の地。文字、ロゴ、人物、顔は入れない。`

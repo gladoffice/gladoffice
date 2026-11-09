@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#D7262E", "#F4C20D", "#1F4FA0", "#1A1A1A"]
 winsBack: [basic-shape-clipart]
 finish: [matte]
 tier: short
+source: {"prompt":"c0776567"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 長方形の額、グラデーション、絵具の質感、対称性、パステル色やくすんだ色は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Arte Madí work about {subject}: an irregular shaped canvas with notched and angled edges, flat primary colour planes, articulated panels hinged together, playful geometry hung on a white wall. No text, no logos, no faces.`
+`{subject}を主題にしたマディの作品：切り込みや角度の付いた縁をもつ不規則な形のキャンバス、平らな原色の面、蝶番でつないだ可動のパネル、白い壁に掛けた遊び心のある幾何学。文字、ロゴ、顔は入れない。`

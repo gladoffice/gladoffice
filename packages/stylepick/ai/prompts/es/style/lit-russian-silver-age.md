@@ -7,6 +7,7 @@ swatch: ["#D9DCDF", "#8E949B", "#C79A9A", "#2A2A2E", "#B8A67A"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"6796b4ff"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo un pequeño objeto preciso bajo la luz gris plata de una noche blanca.
 Cúpulas bulbosas y clichés de matrioshkas, oro imperial y rojo propagandístico.
 
 ## Plantilla de prompt de imagen
-`Russian Silver Age mood showing {subject}: a pale white night over granite embankments and a still canal, a candlelit cabaret cellar with Art Nouveau mirrors, a single glove left on a café table, soft silver-grey light, dusty rose and black, fine pen line with grey wash. No text, no logos, no faces.`
+`Ambiente de la Edad de Plata rusa que muestra {subject}: una pálida noche blanca sobre muelles de granito y un canal en calma, un sótano de cabaret a la luz de las velas con espejos art nouveau, un solo guante olvidado en la mesa de un café, suave luz gris plata, rosa polvoriento y negro, fina línea de pluma con aguada gris. Sin texto, sin logotipos, sin rostros.`
 
 ## Tono del texto
 Usa lírica condensada y musical; el sentimiento llevado por un objeto exacto o una invocación simbolista, una primera persona íntima, calles y fechas reales. Evita expresar los sentimientos de forma explícita. Ejemplo: Dejé un guante en la mesa del café y solo lo advertí en el puente, donde el río ya tenía el color del estaño.

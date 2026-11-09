@@ -7,6 +7,7 @@ swatch: ["#EFE6D2", "#D8CBB0", "#A8977A", "#5C5244"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ece1f0aa"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 任何彩色、印上去的假针织纹、没有结构的粗毛线、绵羊和三叶草俗套。
 
 ## 生图提示词模板
-`Aran cable knitting showing {subject}: undyed cream wool in vertical panels of raised cables, honeycomb, diamonds and moss stitch, deep relief lit from a low side light, close-up texture. No text, no logos, no faces.`
+`呈现{subject}的阿兰绞花针织：未染色的奶白羊毛织成竖向花板，有凸起的麻花、蜂巢、菱形和桂花针，低角度侧光打出深深的浮雕感，近距离的质感特写。不要文字、标志、人脸。`

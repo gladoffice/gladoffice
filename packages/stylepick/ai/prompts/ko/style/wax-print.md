@@ -7,6 +7,7 @@ swatch: ["#F2A900", "#C1272D", "#00563F", "#1B3A6B", "#F5F0E1"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"5c9c03db"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 의상이나 분장 장면, 상투적인 부족 표현과 가면, 바랜 색, 디지털처럼 완벽한 핀 맞춤, 무관한 패턴을 무작위로 섞기.
 
 ## 이미지 프롬프트 템플릿
-`African wax-print cotton textile showing {subject}: large bold repeating motifs in saturated contrasting orange, indigo, green and red, slightly off-register colours, fine crackle veins from wax resist, crisp edges, flat even light. No text, no logos, no faces.`
+`{subject}의 아프리카 왁스 프린트 면직물: 대비되는 고채도 주황, 인디고, 초록, 빨강으로 이뤄진 크고 굵은 반복 모티프, 살짝 어긋난 색 맞춤, 왁스 방염에서 생기는 고운 크랙 줄기, 선명한 가장자리, 평평하고 고른 빛. 글자, 로고, 얼굴은 넣지 마세요.`

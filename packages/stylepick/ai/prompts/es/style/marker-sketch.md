@@ -7,6 +7,7 @@ swatch: ["#FBFAF6", "#2E2E2E", "#8FB8C9", "#E9A76B", "#B5C99A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"3c06aa4f"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo la línea suelta de pluma con un color de marcador que se salga de ell
 Las líneas vectoriales pulcras, el color en toda la página, la perspectiva perfecta trazada con regla y más de cinco colores.
 
 ## Plantilla de prompt de imagen
-`Loose urban sketch of {subject}: quick fountain-pen lines with alcohol-marker washes that spill slightly outside the lines, three or four marker colors plus warm grey, energetic unfinished edges, white paper showing through. No text, no logos, no faces.`
+`Boceto urbano suelto de {subject}: trazos rápidos de pluma estilográfica con aguadas de rotulador de alcohol que se salen un poco de las líneas, tres o cuatro colores de rotulador más gris cálido, bordes enérgicos e inacabados, el papel blanco asoma entre los trazos. Sin texto, sin logotipos, sin rostros.`

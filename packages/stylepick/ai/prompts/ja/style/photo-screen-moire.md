@@ -7,6 +7,7 @@ swatch: ["#16181D", "#3C5BD9", "#D94AC8", "#3FD66A", "#D9DDE3"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b90beaf0"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 インターフェースのウィンドウ、カーソル、読める文字、正面から見た傾きのない画面、CRTの走査線。
 
 ## 画像生成プロンプトのテンプレート
-`Phone photo of a computer monitor displaying a picture of {subject}: shot off-axis with slight keystone tilt, rainbow moiré waves across the screen, visible red-green-blue subpixel grid, a soft white glare patch, a strip of black monitor bezel along one edge with a hint of desk beyond, slight focus falloff. No text, no interface, no cursor, no windows, no logos, no people, no faces.`
+`{subject}の画像を表示したコンピューターのモニターをスマートフォンで撮った写真：斜めから撮り、わずかな台形の傾き、画面に広がる虹色のモアレ、赤緑青のサブピクセルの格子が見え、柔らかい白いグレア、片側の縁に黒いモニターのベゼルの帯とその向こうに机がわずかに見え、ピントが周辺でわずかに落ちる。文字、インターフェース、カーソル、ウィンドウ、ロゴ、人物、顔は入れないでください。`

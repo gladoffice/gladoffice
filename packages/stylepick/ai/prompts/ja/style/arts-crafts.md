@@ -7,6 +7,7 @@ swatch: ["#2F4A3A", "#6E8B5A", "#2C3E6B", "#C9A86A", "#E9E1CC"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6a0b9dff"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 陰影、鮮やかな高彩度色、機械のように完璧なベクターの縁、疎な配置、田舎風の小物の詰め込みは避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Arts and Crafts block-printed wallpaper pattern of {subject}: interlaced twining plants, leaves and small birds in a dense flat repeat, confident outlines, muted greens, indigo and ochre on cream, slight hand-print texture. No text, no logos, no faces.`
+`{subject}を表したアーツ・アンド・クラフツの木版刷り壁紙の柄：絡み合う蔓性の植物、葉、小鳥を密な平面のリピートにし、自信に満ちた輪郭線、クリーム地に抑えた緑、藍、黄土色、手刷りのわずかなテクスチャー。文字、ロゴ、顔は入れない。`

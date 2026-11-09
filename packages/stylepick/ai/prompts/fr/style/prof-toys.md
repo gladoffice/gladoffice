@@ -7,6 +7,7 @@ swatch: ["#FFFDF7", "#F0412E", "#FFC93C", "#2A6FDB", "#2DB36F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6b0294e5"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez qu’une tache ronde de couleur vive derrière un produit.
 Dégradés arc-en-ciel, lettres de dessin animé détourées avec ombre portée, tas de jouets en clipart, personnages 3D brillants aux grands yeux.
 
 ## Modèle de prompt d’image
-`Toy visual style showing {subject}: playful toy-scale scene with chunky wooden and plastic toys on a bright flat colour ground, bright red, yellow, blue and green, soft shadows, cheerful bouncy composition. No text, no logos, no franchise characters, no faces.`
+`Style visuel jouets montrant {subject} : scène ludique à l’échelle des jouets avec des jouets trapus en bois et en plastique sur un fond de couleur plate vive, rouge, jaune, bleu et vert vifs, ombres douces, composition joyeuse et pleine d’entrain. Pas de texte, pas de logo, pas de personnage de franchise, pas de visage.`
 
 ## Au-delà des codes
 Photographiez les jouets en pleine partie, avec éraflures et tours à moitié construites ; tirez la palette des jouets en bois peint plutôt que du plastique fluo ; montrez le mécanisme en vue éclatée simple, comme une notice.

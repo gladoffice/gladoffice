@@ -7,6 +7,7 @@ swatch: ["#C9B26B", "#6F7A45", "#A9B79A", "#E8E0C8", "#4A3B2A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f4c8c37d"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 夜景、血腥、献祭、戴面具的人、神秘学符号、真实的宗教仪式。
 
 ## 生图提示词模板
-`Folk horror film still showing {subject}: bright overcast countryside, tall grass, leaning fence posts, empty wooden farm chairs and broken field gates, faded greens and wheat gold, 1970s colour film grain, eerie stillness. No text, no logos, no faces, no masks, no blood, no ritual objects, no religious symbols.`
+`展示{subject}的民俗恐怖电影剧照：明亮的阴天乡野，高草，歪斜的栅栏桩，空荡的木制农场椅子和破损的田间门，褪色的绿色与麦金色，20世纪70年代彩色胶片颗粒，诡异的寂静。不要文字、标志、人脸、面具、血、仪式用具、宗教符号。`

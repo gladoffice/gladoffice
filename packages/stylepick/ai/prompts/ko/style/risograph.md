@@ -7,6 +7,7 @@ swatch: ["#FFF9F0", "#FF48B0", "#0078BF", "#FFE800", "#3B2E5A"]
 winsBack: []
 finish: [fluorescent]
 tier: full
+source: {"prompt":"78f3adef"}
 ---
 
 ## 표현 방법
@@ -22,7 +23,7 @@ tier: full
 매끈한 디지털 그라데이션, 검은 윤곽, 세 가지를 넘는 잉크, 완벽한 핀 맞춤, 사진 같은 디테일.
 
 ## 이미지 프롬프트 템플릿
-`Risograph print of {subject} in three fluorescent spot inks (fluorescent pink, medium blue, yellow), grainy texture, slight misregistration between layers, overprinting where inks overlap to create new hues, flat shapes. No text, no logos, no people, no faces.`
+`형광 별색 잉크 세 가지(형광 분홍, 중간 파랑, 노랑)로 찍은 {subject}의 리소그래프 인쇄: 입자감 있는 질감, 층 사이의 약간의 어긋남, 잉크가 겹치는 곳에서 새로운 색이 생기는 겹쳐 찍기, 평평한 형태. 텍스트, 로고, 사람, 얼굴은 넣지 마세요.`
 
 ## 코드 참고 사항
 생성한 래스터가 입자감을 가장 잘 유지해요. UI에서는 평면 형태에 `mix-blend-mode: multiply`를 적용해 겹쳐 찍기를 흉내 내고 한 층을 1~2px 옮겨 핀 어긋남을 만든 뒤 미묘한 입자 비트맵을 더하세요. 선택한 잉크만 쓰고 글자는 짙은 잉크 색으로 유지하며 절대 순수한 검정으로 쓰지 마세요.

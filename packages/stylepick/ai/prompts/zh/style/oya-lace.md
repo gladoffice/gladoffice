@@ -7,6 +7,7 @@ swatch: ["#F4EFE6", "#D94B6A", "#F2B134", "#3F8F5A", "#6A4FA3"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"da915272"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 印花的平面花朵、花边铺满整幅、白底白线的婚纱蕾丝、机器般整齐的重复。
 
 ## 生图提示词模板
-`Oya needle lace edging around {subject}: tiny three-dimensional knotted silk flowers, buds and leaves in a repeating scalloped row along a plain cotton edge, bright thread colours, macro photograph with soft daylight. No text, no logos, no faces.`
+`奥雅针绣花边环绕{subject}：微小的立体打结丝质花朵、花苞和叶片，在素色棉布边缘排成重复的扇形花边，鲜艳的线色，微距摄影，柔和日光。不要文字、标志和人脸。`

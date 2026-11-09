@@ -7,6 +7,7 @@ swatch: ["#07070D", "#E0262E", "#E23A9B", "#2BC4D9", "#F2E9D0"]
 winsBack: [glow, pure-black]
 finish: [fluorescent]
 tier: short
+source: {"prompt":"be8bee27"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une traînée de néon rouge devant une ombre noire épaisse.
 Pastels diurnes, dégradés doux, rendu numérique moderne et propre, formes rondes et mignonnes.
 
 ## Modèle de prompt d’image
-`1980s Japanese OVA cyberpunk anime still of {subject}: night, hand-painted cels with heavy black shadows and hard-edged two-tone shading, saturated red, magenta and cyan neon glow, backlit glowing outlines and light trails, dense hand-drawn mechanical detail, slight film grain and colour bleed of an old video master. No text, no logos, no people, no faces.`
+`Image fixe d’anime cyberpunk OVA japonais des années 1980 représentant {subject} : nuit, cellulos peints à la main avec de lourdes ombres noires et un ombrage à deux tons aux bords durs, lueur néon saturée rouge, magenta et cyan, contours lumineux en contre-jour et traînées de lumière, dense détail mécanique dessiné à la main, léger grain de pellicule et bavure de couleur d’un vieux master vidéo. Pas de texte, pas de logo, pas de personne, pas de visage.`

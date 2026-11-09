@@ -7,6 +7,7 @@ swatch: ["#D62E3A", "#F7F2E6", "#1C6E5C", "#F2A93B", "#20345A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a0b385ab"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 사진 같은 꽃, 네온 그라데이션, 앵무새와 칵테일 잔, 세 가지를 넘는 색.
 
 ## 이미지 프롬프트 템플릿
-`Pacific island floral print fabric showing {subject}: large screen-printed hibiscus, frangipani and breadfruit leaves with one or two plain contrasting border stripes, two or three bold flat colours on cotton, slight ink spread at the edges. No text, no logos, no people, no faces.`
+`{subject}의 모습을 담은 태평양 제도 꽃무늬 프린트 원단: 실크스크린으로 찍은 큰 히비스커스, 플루메리아, 빵나무 잎, 무늬 없는 대비색 테두리 줄무늬 한두 줄, 면 위에 쓴 굵고 평평한 색 두세 가지, 가장자리에 살짝 번진 잉크. 글자, 로고, 사람, 얼굴은 넣지 마세요.`

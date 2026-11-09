@@ -7,6 +7,7 @@ swatch: ["#F4FAF0", "#1F3B2D", "#5DAE5A", "#F2C14E", "#4FA3C7"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"de2144fc"}
 ---
 
 ## 表現方法
@@ -22,7 +23,7 @@ tier: full
 暗いディストピアの色調、汚れ、ネオン、無機質な白いSF、自動車や高速道路。
 
 ## 画像生成プロンプトのテンプレート
-`Solarpunk scene of {subject}: lush plants woven into clean curved solar architecture, terraces and gardens, bright optimistic daylight, timber, glass and ceramic, open sky. No text, no logos, no people, no faces.`
+`{subject}を描いたソーラーパンクの情景：清潔な曲線を描くソーラー建築に織り込まれた豊かな植物、テラスと庭園、明るく楽観的な日光、木材、ガラス、陶器、開けた空。文字なし、ロゴなし、人物なし、顔なし。`
 
 ## コードに関する注意
 画像は生成したラスター画像が適しています。淡い緑がかった白の地、深緑の文字、日なたの黄色のアクセントを使ってください。丸いヒューマニスト書体、柔らかな角、ゆったりした間隔が楽観的な雰囲気に合います。

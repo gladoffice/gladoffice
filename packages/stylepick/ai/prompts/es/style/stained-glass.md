@@ -7,6 +7,7 @@ swatch: ["#13161C", "#2A62B8", "#C8352B", "#E6B33A", "#3E8E5A"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"da6a2d9c"}
 ---
 
 ## Cómo funciona
@@ -22,7 +23,7 @@ Toma solo una banda de vidrios emplomados en dos o tres colores como separador.
 Figuras o iconografía religiosas, degradados dentro de una pieza, emplomado fino y tembloroso, colores opacos sin resplandor, más de siete matices.
 
 ## Plantilla de prompt de imagen
-`Stained-glass window depicting {subject}: jewel-coloured glass panes separated by dark lead lines, light shining through, slight texture and bubbles in the glass, simplified shapes. No text, no religious figures, no logos, no people, no faces.`
+`Vidriera que representa {subject}: vidrios de colores de joya separados por oscuras tiras de plomo, luz que brilla a través, ligera textura y burbujas en el vidrio, formas simplificadas. Sin texto, sin figuras religiosas, sin logotipos, sin personas, sin rostros.`
 
 ## Notas de código
 Conviene que las imágenes principales sean rásteres generados. Los separadores emplomados y paneles pequeños pueden ser SVG: vidrios planos en los colores de la paleta, un único grosor de línea de plomo y menos de 40 formas, comprobados tras renderizarlos. Usa un fondo muy oscuro para que los colores resplandezcan y texto claro.

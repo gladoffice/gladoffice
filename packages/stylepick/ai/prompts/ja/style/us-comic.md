@@ -7,6 +7,7 @@ swatch: ["#E8DFC8", "#D62828", "#1D4E89", "#F7C548", "#111111"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"413949e6"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 既知のキャラクターや衣装、吹き出しや擬音文字、柔らかな描画のグラデーション、細く均一な線。
 
 ## 画像生成プロンプトのテンプレート
-`American comic-book art showing {subject}: heavy tapered black inks, solid black shadows, dramatic foreshortening and diagonal action lines, flat red, blue and yellow with Ben-Day dot screens, panel gutters. No text, no speech balloons, no logos, no copyrighted characters.`
+`{subject}を表したアメリカンコミックの絵：先細りの太い黒インク、ベタの黒の影、劇的な短縮法と斜めのアクション線、ベンデイ・ドットの網点を使った平らな赤、青、黄、コマ間の余白。文字、吹き出し、ロゴ、著作権のあるキャラクターは入れない。`

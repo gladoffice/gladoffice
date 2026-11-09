@@ -7,6 +7,7 @@ swatch: ["#D8CFB8", "#8C8A80", "#3A3F3A", "#7CFF6B", "#F2A33A"]
 winsBack: [cyan-neon-on-black, mono-costume]
 finish: [matte]
 tier: short
+source: {"prompt":"5ce32f78"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 触摸屏、光滑玻璃、全息投影、霓虹街景、全彩界面、屏幕上可读的文字。
 
 ## 生图提示词模板
-`Cassette-futurism scene showing {subject}: retro sci-fi control room, chunky beige and grey consoles, monochrome green and amber CRT screens with abstract graphs, toggle switches, coiled cables, reel-to-reel tape drives, hazy fluorescent light, slight film grain. No text, no logos, no faces.`
+`卡带未来主义场景，画面呈现{subject}：复古科幻控制室，厚实的米色与灰色控制台，单色绿与琥珀色的CRT屏幕上显示着抽象图表，拨动开关，盘绕的线缆，开盘式磁带机，朦胧的荧光灯光，轻微的胶片颗粒。不要文字，不要标志，不要人脸。`

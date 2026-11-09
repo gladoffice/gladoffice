@@ -7,6 +7,7 @@ swatch: ["#151515", "#F3F0E8", "#7A7A7A", "#B9452E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c3584674"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 회색조, 부드러운 붓 자국, 해칭 없는 흰 윤곽선, 형태를 무시하는 선.
 
 ## 이미지 프롬프트 템플릿
-`Scratchboard illustration of {subject}: fine white lines scratched out of a black surface, engraved-style parallel hatching and stippling that follow the form, stark contrast, the subject emerging from a black background. No text, no logos, no faces.`
+`{subject}의 스크래치보드 일러스트: 검은 면을 긁어 낸 가는 흰 선, 형태를 따라가는 판화 같은 평행 해칭과 점묘, 강렬한 대비, 검은 배경에서 떠오르는 주제. 텍스트, 로고, 얼굴은 넣지 마세요.`

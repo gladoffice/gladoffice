@@ -7,6 +7,7 @@ swatch: ["#141414", "#F3EFE6", "#9E3B22", "#C98B3A", "#6B5E52"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"2de4750c"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una banda de crestas en zigzag en blanco y negro.
 Pintura brillante, impresión plana sin relieve, motivos orgánicos curvos, colores sintéticos vivos, más de cuatro colores.
 
 ## Plantilla de prompt de imagen
-`Imigongo relief panel showing {subject}: cow-dung-and-ash paste moulded into raised geometric ridges on wood of spirals, zigzags and nested diamonds, matte earth paint in black, white, rust red and ochre, crisp ridge edges casting small shadows, square panel. No text, no logos, no faces.`
+`Panel en relieve imigongo que muestra {subject}: pasta de estiércol de vaca y ceniza modelada en crestas geométricas en relieve sobre madera, con espirales, zigzags y rombos anidados, pintura mate de tierra en negro, blanco, rojo óxido y ocre, bordes de las crestas nítidos que proyectan pequeñas sombras, panel cuadrado. Sin texto, sin logotipos, sin rostros.`

@@ -7,6 +7,7 @@ swatch: ["#F2B84B", "#4FA36B", "#3A6FB0", "#C2553A", "#F5EBD7"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7e5fdb06"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un accesorio robusto con luces pintadas en el borde superior.
 Materiales y reflejos fotorrealistas, proporciones delgadas realistas, colores sucios y desaturados, juegos o personajes conocidos.
 
 ## Plantilla de prompt de imagen
-`Hand-painted stylized 3D game art showing {subject}: chunky exaggerated forms with hand-painted textures, painted highlights and soft painted shadows instead of realistic lighting, oversized props and thick silhouettes, saturated warm palette, bright readable scene. No text, no interface, no logos, no faces, no copyrighted characters.`
+`Arte de juego 3D estilizado y pintado a mano que muestra {subject}: formas robustas y exageradas con texturas pintadas a mano, luces y sombras suaves pintadas en lugar de iluminación realista, accesorios sobredimensionados y siluetas gruesas, paleta cálida saturada, escena luminosa y fácil de leer. Sin texto, sin interfaz, sin logotipos, sin rostros, sin personajes con derechos de autor.`

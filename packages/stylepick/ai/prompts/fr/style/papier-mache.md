@@ -7,6 +7,7 @@ swatch: ["#F3E9D8", "#D6336C", "#F28C28", "#1FA5A0", "#F5C518"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"bcfbfccb"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une forme bosselée peinte ou son décor de points et de rayu
 Un plastique moulé lisse, une symétrie précise, des dégradés à l’aérographe, des détails réalistes, des masques rituels ou des figures religieuses.
 
 ## Modèle de prompt d’image
-`Papier-mâché sculpture of {subject}: chunky lopsided forms of pasted torn paper strips, lumpy surface with visible strip edges, bright opaque paint in magenta, orange, turquoise and yellow, simple dots, stripes and zigzags, visible brush marks, plain table and flat wall. No text, no logos, no human faces.`
+`Sculpture en papier mâché représentant {subject} : formes épaisses et de travers faites de bandes de papier déchiré encollées, surface bosselée aux bords de bandes visibles, peinture opaque vive en magenta, orange, turquoise et jaune, points, rayures et zigzags simples, traces de pinceau visibles, table nue et mur plat. Pas de texte, pas de logo, pas de visage humain.`

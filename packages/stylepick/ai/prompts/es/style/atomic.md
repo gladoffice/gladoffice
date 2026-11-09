@@ -7,6 +7,7 @@ swatch: ["#F6EEDC", "#2B3A42", "#2FB5A9", "#F28C38", "#E8C547"]
 winsBack: [basic-shape-clipart, svg-illustration]
 finish: [matte]
 tier: full
+source: {"prompt":"9733a7b0"}
 ---
 
 ## Cómo funciona
@@ -22,7 +23,7 @@ Toma solo un motivo disperso de estrellas radiantes o una forma de bumerán.
 Las marcas reales o los anuncios de época, los degradados, el realismo fotográfico, los colores neón y la acumulación de estrellas radiantes.
 
 ## Plantilla de prompt de imagen
-`1950s atomic-age illustration of {subject}: boomerangs, starbursts and kidney shapes, turquoise, tangerine and mustard on warm cream, flat shapes with slight screen-print texture, tapered legs and forward-leaning optimism. No text, no logos, no people, no faces.`
+`Ilustración de la era atómica de los años 50 de {subject}: bumeranes, estallidos estelares y formas de riñón, turquesa, mandarina y mostaza sobre un crema cálido, formas planas con leve textura de serigrafía, patas cónicas y un optimismo inclinado hacia delante. Sin texto, sin logotipos, sin personas, sin rostros.`
 
 ## Notas de código
 Se presta al SVG: rellenos planos, unos pocos motivos de bumerán y estrella reutilizados, trazos finos carbón y menos de 50 formas, renderizadas y revisadas. Combínalo con una tipografía de títulos de aire retro y formas redondeadas asimétricas para los paneles.

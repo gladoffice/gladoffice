@@ -7,6 +7,7 @@ swatch: ["#F4EEE3", "#E86A4A", "#F2B84B", "#4F8A8B", "#2C2C3A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0483aacc"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 ループより小さな細部、平坦なプリントカーペットの見た目、グラデーション、形の内部の写実的な陰影。
 
 ## 画像生成プロンプトのテンプレート
-`Tufted rug and punch-needle textile of {subject}: dense wool loop pile and cut pile filling flat colour areas, a slightly carved groove between colours, soft fuzzy surface, playful simplified shapes, the whole rug seen from above in soft daylight. No text, no logos, no faces.`
+`{subject}を表したタフティングのラグとパンチニードルのテキスタイル：フラットな色面を埋める密なウールのループパイルとカットパイル、色と色の間にわずかに彫り込んだ溝、柔らかく毛羽立つ表面、遊び心のある単純化した形、柔らかな昼の光の中で真上から見たラグ全体。文字なし、ロゴなし、顔なし。`

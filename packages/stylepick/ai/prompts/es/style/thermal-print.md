@@ -7,6 +7,7 @@ swatch: ["#F9F9F6", "#1A1A1A", "#7D7D7D", "#E8E6DF"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a0a9cbe8"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una imagen negra con tramado grueso sobre una tira blanca estrecha.
 Tonos grises suaves, color, detalles nítidos de alta resolución, precios o texto de recibo legibles, formatos anchos.
 
 ## Plantilla de prompt de imagen
-`Thermal receipt print of {subject}: narrow strip of glossy white thermal paper, image in coarse black ordered dithering at low resolution, faint horizontal banding, black fading to grey near one edge, torn serrated end, slight curl. No text, no numbers, no logos, no barcodes.`
+`Impresión térmica de recibo de {subject}: tira estrecha de papel térmico blanco brillante, imagen en tramado ordenado negro grueso a baja resolución, leve bandeado horizontal, negro que se desvanece a gris cerca de un borde, extremo dentado rasgado, ligera curvatura. Sin texto, sin números, sin logotipos, sin códigos de barras.`

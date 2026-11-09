@@ -7,6 +7,7 @@ swatch: ["#F4F6F8", "#BFD8E6", "#E9D9A6", "#7FA8A0", "#3D5A73"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ba16d864"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 神々や宗教上の人物、ゲーム風の光る武器やエネルギー光線、彩度の高すぎる紫の空、密集した宮殿群。
 
 ## 画像生成プロンプトのテンプレート
-`Xianxia fantasy mood for {subject}: peaks floating above a sea of clouds, tiny pavilions on cliff tops linked by thin bridges, waterfalls falling into luminous mist, soft ink with pale blue-green, white and gold washes, vast vertical space. No text, no calligraphy, no deities, no religious figures, no logos, no faces.`
+`{subject}を題材にした仙侠ファンタジーの雰囲気：雲海の上に浮かぶ峰々、崖の上の小さな亭を細い橋でつなぐ、輝く霧の中へ落ちる滝、淡い青緑、白、金の淡彩を添えた柔らかな墨、広大な縦長の空間。テキストなし、書道なし、神々なし、宗教的人物なし、ロゴなし、顔なし。`
 
 ## 文章の語り口
 改まった、少し古風な語彙で三人称の語りにしてください。数百年の時を静かに語り、眺望には長文、決断には短文を使います。ゲーム用語や俗語は避けてください。例：山での三百年は彼女に忍耐を教えたが、海の忘れ方までは教えなかった。

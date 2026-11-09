@@ -7,6 +7,7 @@ swatch: ["#3B3550", "#6E5E8C", "#B7A9C9", "#E4DCE8", "#8A9A86"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0e3def19"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo un objeto emblemático, un lirio o un espejo, que se disuelva en bruma
 Narración literal, detalles nítidos, luz diurna intensa y figuras religiosas.
 
 ## Plantilla de prompt de imagen
-`Symbolist-poetry mood of {subject}: twilight, still water, a mirror, lilies and veils, soft-edged forms half-dissolved in hazy violet light, pale silvery highlights, pastel and tempera texture, frozen symmetrical composition. No text, no logos, no religious figures, no faces.`
+`Ambiente de poesía simbolista de {subject}: crepúsculo, aguas quietas, un espejo, lirios y velos, formas de bordes suaves medio disueltas en una luz violeta brumosa, toques de luz plateados pálidos, textura de pastel y temple, composición simétrica congelada. Sin texto, sin logotipos, sin figuras religiosas, sin rostros.`
 
 ## Tono del texto
 Usa frases sugerentes de longitud corta a media, en una primera persona que apenas hable de sí misma. Prefiere las correspondencias entre sentidos, sonido y color, y deja los significados sin decir. Mantén un ritmo lento y musical con vocales que resuenen. Evita explicar y afirmar directamente. Ejemplo: La campana de la tarde se hunde en el estanque y los lirios toman su color.

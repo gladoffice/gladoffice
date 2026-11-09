@@ -7,6 +7,7 @@ swatch: ["#F3EEE3", "#141414", "#B3261E", "#6E6A60"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"e94acd0b"}
 ---
 
 ## Cómo funciona
@@ -22,7 +23,7 @@ Toma solo una banda de marcas paralelas de gubia o una forma tallada como separa
 Degradados suaves, detalles fotográficos finos, contornos digitales de grosor uniforme, más de dos tintas y registro perfecto en toda la imagen.
 
 ## Plantilla de prompt de imagen
-`Linocut relief print of {subject} with bold carved black shapes, visible gouge marks, high contrast, slight ink unevenness and paper texture, black plus one spot colour such as deep red. No text, no logos, no people, no faces, no signature.`
+`Linograbado en relieve de {subject} con audaces formas negras talladas, marcas de gubia visibles, alto contraste, ligera irregularidad de la tinta y textura de papel, negro más un color directo como el rojo intenso. Sin texto, sin logotipos, sin personas, sin rostros, sin firma.`
 
 ## Notas de código
 Las ilustraciones deben ser imágenes de mapa de bits generadas; la textura tallada se pierde en un SVG limpio. Usa el color del papel como fondo, negro para el texto y la tinta plana como único acento. Para los títulos encaja una tipografía slab serif o una de titulares condensada.

@@ -7,6 +7,7 @@ swatch: ["#F4EFE3", "#C9A13B", "#1E1E1E", "#6E7B5A", "#B8B2A3"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"0c1b5fb1"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 아르누보의 채찍 곡선, 부드러운 그라데이션, 온통 금색인 화면, 사실적인 명암, 무지 면이 없는 장식.
 
 ## 이미지 프롬프트 템플릿
-`Vienna Secession graphic showing {subject}: flat gold leaf beside black and off-white, strict square grid, checkerboards and square spirals, stylised vertical stems, large plain fields. No text, no logos, no faces.`
+`{subject}의 빈 분리파 그래픽: 검정과 오프화이트 옆의 평평한 금박, 엄격한 정사각형 격자, 체크무늬와 사각 나선, 양식화한 수직 줄기, 넓은 무지 면. 글자, 로고, 얼굴은 넣지 마세요.`

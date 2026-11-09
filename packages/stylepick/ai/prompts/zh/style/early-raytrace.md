@@ -7,6 +7,7 @@ swatch: ["#1B4F9C", "#D7263D", "#F2F2F2", "#F5C518", "#7FB2E5"]
 winsBack: []
 finish: [chrome]
 tier: short
+source: {"prompt":"ef1106ea"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 柔和的全局光照、写实材质或脏污、复杂的有机模型、景深虚化。
 
 ## 生图提示词模板
-`Early 1980s ray-traced computer graphic of {subject}: perfect mirror and glass spheres and simple solids standing on an infinite red and white checkerboard plane, hard sharp shadows, flawless reflections, primary colours, empty blue gradient sky down to the horizon, slightly aliased edges. No text, no logos, no faces.`
+`{subject}的20世纪80年代初光线追踪计算机图形：完美的镜面球、玻璃球和简单实体立在无限延伸的红白棋盘格平面上，硬朗锐利的阴影，无瑕的倒影，三原色，空旷的蓝色渐变天空一直延伸到地平线，边缘略带锯齿。不要文字、标志、人脸。`

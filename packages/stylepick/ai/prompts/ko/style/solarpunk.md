@@ -7,6 +7,7 @@ swatch: ["#F4FAF0", "#1F3B2D", "#5DAE5A", "#F2C14E", "#4FA3C7"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"de2144fc"}
 ---
 
 ## 표현 방법
@@ -22,7 +23,7 @@ tier: full
 어두운 디스토피아 색조, 때, 네온, 무미건조한 흰색 SF, 자동차와 고속도로.
 
 ## 이미지 프롬프트 템플릿
-`Solarpunk scene of {subject}: lush plants woven into clean curved solar architecture, terraces and gardens, bright optimistic daylight, timber, glass and ceramic, open sky. No text, no logos, no people, no faces.`
+`{subject}의 솔라펑크 장면: 깨끗한 곡선형 태양광 건축에 엮여 든 무성한 식물, 테라스와 정원, 밝고 낙관적인 낮의 빛, 목재, 유리, 도자기, 탁 트인 하늘. 텍스트, 로고, 사람, 얼굴은 넣지 마세요.`
 
 ## 코드 참고 사항
 이미지는 생성한 래스터를 권장해요. 옅은 녹백색 바탕, 짙은 초록 텍스트와 햇살 같은 노랑 포인트를 쓰세요. 둥근 휴머니스트 서체, 부드러운 모서리와 넉넉한 간격이 낙관적 분위기에 어울려요.

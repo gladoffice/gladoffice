@@ -7,6 +7,7 @@ swatch: ["#2E2A24", "#6B6A4E", "#B9A77E", "#8C3F2B", "#D8CFB8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"69fcd24b"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 邦联符号、乡巴佬漫画、血腥、恐怖片怪物、光鲜的庄园婚礼图。
 
 ## 生图提示词模板
-`Southern Gothic mood for {subject}: a decaying wooden porch with peeling paint, moss hanging from great oaks, heavy heat haze, overgrown yard, amber late-afternoon light sliding into dusk, unsettling stillness, faded documentary photograph. No text, no logos, no flags, no gore, no faces.`
+`为{subject}营造的南方哥特氛围：油漆剥落的朽坏木门廊，大橡树上垂下的苔藓，沉重的热浪雾气，荒草丛生的院子，琥珀色的傍晚光线渐渐滑入黄昏，令人不安的静止，褪色的纪实照片。不要文字、徽标、旗帜、血腥画面、人脸。`
 
 ## 文案口吻
 缓慢湿热的句子，第一人称或贴身的第三人称，多用本地口语和身体感受；暴力与恩典并排，怪诞用冷幽默处理。不丑化方言，不说教。示范：热气从路面升起来，像赶着去哪儿，妈妈还在剥豆子。

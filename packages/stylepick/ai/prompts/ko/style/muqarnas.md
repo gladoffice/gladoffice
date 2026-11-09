@@ -7,6 +7,7 @@ swatch: ["#EEE6D6", "#6F6A62", "#3E8E8A", "#C5A35A", "#2B4C8C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"5f38a9e4"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 그림자 없는 평면 묘사, 제각각인 칸 크기, 비문이나 기도 장면, 온통 금색인 표현.
 
 ## 이미지 프롬프트 템플릿
-`{subject} beneath muqarnas vaulting: honeycomb tiers of small concave cells stepping upward into a dome, carved white plaster with touches of turquoise and gold, light from below creating many layers of shadow, symmetrical view looking up. No text, no inscriptions, no logos, no faces, no religious figures.`
+`무카르나스 볼트 아래의 {subject}: 위로 층층이 돔까지 올라가는 작은 오목한 방들의 벌집형 단, 청록과 금빛을 살짝 더한 조각한 흰 회반죽, 아래에서 들어오는 빛이 만드는 겹겹의 그림자, 올려다본 대칭 시점. 텍스트, 비문, 로고, 얼굴, 종교적 인물을 넣지 마세요.`

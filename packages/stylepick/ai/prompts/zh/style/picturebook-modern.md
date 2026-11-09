@@ -7,6 +7,7 @@ swatch: ["#F6EFE3", "#E86A4F", "#F2C14E", "#4F8A8B", "#2E3A3F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a326926a"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 光滑的矢量平涂、亮面三维、颜色太多、处处贴可爱脸、跨页挤满不留文字位置。
 
 ## 生图提示词模板
-`Contemporary picture-book illustration showing {subject}: textured digital gouache with visible grain and dry-brush edges, playful simplified shapes, limited warm palette of coral, mustard, teal and cream, calm open space. No text, no logos, no copyrighted characters.`
+`现代绘本插画，呈现{subject}：有颗粒感与枯笔边缘的肌理数码水粉，俏皮简化的形状，珊瑚色、芥黄、青绿与奶油色的有限暖调配色，平静开阔的留白。不要文字、标志和受版权保护的角色。`

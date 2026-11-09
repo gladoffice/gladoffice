@@ -7,6 +7,7 @@ swatch: ["#F2D16B", "#4E7FC0", "#E57A3C", "#6DAE5B", "#B58AC9"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"94dc623c"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una franja o un campo de puntos densos de color puro.
 Pinceladas o contornos, negro, puntos de tamaños desiguales, puntos de semitono mecánicos, colores turbios mezclados de antemano.
 
 ## Plantilla de prompt de imagen
-`Pointillist painting of {subject}: built entirely from small even dots of pure unmixed colour, complementary dots side by side, bright sunny palette, shadows made of blue and violet dots, simplified stiff forms, no outlines. No text, no logos, no faces.`
+`Pintura puntillista de {subject}: construida por completo con pequeños puntos uniformes de color puro sin mezclar, puntos complementarios uno junto a otro, paleta luminosa y soleada, sombras hechas de puntos azules y violetas, formas simplificadas y rígidas, sin contornos. Sin texto, sin logotipos, sin rostros.`

@@ -7,6 +7,7 @@ swatch: ["#E8E0CC", "#1A1A1A", "#C8361F", "#2C4A6E", "#D9A520"]
 winsBack: [basic-shape-clipart, svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"d8667ff3"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un faisceau de coins noirs acérés qui convergent vers un po
 Courbes et formes molles, dégradés, couleurs pastel, équilibre symétrique, fioritures décoratives.
 
 ## Modèle de prompt d’image
-`Vorticist composition of {subject}: hard angular machine-like planes and wedges radiating from a single off-centre vortex point, sharp diagonals, flat harsh black, vermilion, steel blue and ochre on raw cream, woodcut-like crisp edges. No text, no logos, no faces.`
+`Composition vorticiste de {subject} : plans et coins anguleux durs, semblables à des machines, rayonnant d’un unique point de tourbillon décentré, diagonales tranchantes, noir, vermillon, bleu acier et ocre plats et durs sur crème brut, arêtes nettes comme celles d’une gravure sur bois. Pas de texte, pas de logo, pas de visage.`

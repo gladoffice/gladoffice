@@ -7,6 +7,7 @@ swatch: ["#2C5AA0", "#E9E4D8", "#3E8A63", "#D4A530", "#9A8F7E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e6c76467"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 규칙적인 정사각형 테세라, 새것처럼 반짝이는 타일, 평면 인쇄 질감, 제단이나 신의 이미지.
 
 ## 이미지 프롬프트 템플릿
-`Vietnamese porcelain-shard mosaic showing {subject}: broken blue-and-white and coloured ceramic fragments pressed into weathered lime plaster, curling cloud and flower scrolls along a roof ridge, glossy shards catching sunlight, irregular gaps between pieces. No text, no logos, no religious figures, no faces.`
+`{subject}의 모습을 담은 베트남 도자기 조각 모자이크: 풍화된 석회 회반죽에 눌러 박은 깨진 청화 도자기와 색 도자기 파편, 지붕 용마루를 따라 이어지는 말려 올라간 구름과 꽃 덩굴 무늬, 햇빛을 받아 반짝이는 윤기 나는 조각, 조각 사이의 불규칙한 틈. 글자, 로고, 종교적 인물, 얼굴은 넣지 마세요.`

@@ -7,6 +7,7 @@ swatch: ["#F8FBFA", "#8FD3C6", "#2E5E66", "#DDE6EA"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d26a8bd7"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez que le fond menthe pâle avec un sans serif arrondi.
 Gros plans de dents parfaites, mascottes de dents en dessin animé, bleu d’hôpital froid, photos avant-après en guise de décor.
 
 ## Modèle de prompt d’image
-`Dental-clinic visual style showing {subject}: a reclining dental chair beneath an articulated examination light, a neatly arranged tray with a dental mirror, white ceramic and brushed steel, pale mint accents, soft diffuse daylight and generous empty space. No text, no logos, no open mouths, no close-ups of teeth, no faces.`
+`Style visuel cabinet dentaire montrant {subject} : un fauteuil dentaire inclinable sous un scialytique articulé, un plateau soigneusement rangé avec un miroir dentaire, céramique blanche et acier brossé, accents vert menthe pâle, lumière du jour douce et diffuse et grand espace vide. Pas de texte, pas de logo, pas de bouche ouverte, pas de gros plan de dents, pas de visage.`
 
 ## Au-delà des codes
 Montrez la douceur de la visite par les matières, lin, bois, plantes ; posez un accent abricot face à la menthe ; expliquez chaque soin par un schéma paisible.

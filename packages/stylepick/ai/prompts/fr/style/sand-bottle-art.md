@@ -7,6 +7,7 @@ swatch: ["#C2573A", "#D9A45A", "#F0DEC0", "#6FA8C9", "#6B3B26"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"bc0c546a"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que des bandes ondulées rouge, ocre et crème en séparateur.
 Dégradés vectoriels lisses, visages ou animaux détaillés, sable teint fluo, étagères surchargées.
 
 ## Modèle de prompt d’image
-`{subject} drawn in layered coloured sand inside a small clear glass bottle: wavy strata of red, ochre, cream and blue sand forming dunes and sky, fine grain visible, soft reflections on the glass, warm light. No text, no logos, no faces.`
+`Dessin de {subject} en sables colorés superposés dans une petite bouteille de verre transparent : strates de sable ondulées rouges, ocre, crème et bleues formant des dunes et un ciel, grain fin visible, reflets doux sur le verre, lumière chaude. Pas de texte, pas de logo, pas de visage.`

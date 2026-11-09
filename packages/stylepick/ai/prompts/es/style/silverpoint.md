@@ -7,6 +7,7 @@ swatch: ["#EDE6D6", "#C9CDD2", "#8A8C8E", "#6E6352"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7018cd2f"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo el fondo teñido pálido con unas pocas líneas grises finas como cabe
 Negros profundos, tonos difuminados, líneas gruesas o de grosor variable, papel blanco brillante, composiciones recargadas a sangre.
 
 ## Plantilla de prompt de imagen
-`Silverpoint drawing of {subject}: hair-fine pale grey metal-stylus lines on paper coated with a fine abrasive cream metalpoint ground, delicate short parallel hatching, no deep blacks, faint warm tarnish in the lines, small study on a mostly empty sheet. No text, no logos, no signatures.`
+`Dibujo a punta de plata de {subject}: líneas finísimas como un cabello, de un gris pálido, trazadas con un punzón de metal sobre papel cubierto con una fina imprimación cremosa y abrasiva para punta metálica, delicado sombreado paralelo corto, sin negros profundos, tenue pátina cálida en las líneas, pequeño estudio sobre una hoja casi vacía. Sin texto, sin logotipos, sin firmas.`

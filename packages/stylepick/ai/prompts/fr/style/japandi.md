@@ -7,6 +7,7 @@ swatch: ["#EFE9E1", "#B8A58C", "#6B5D4F", "#2F2C28", "#8A8F7A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"32160d4f"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un objet en grès ou en bois foncé posé dans un grand espac
 Les surfaces brillantes ou synthétiques, les couleurs vives, l’encombrement, les objets de temple en décor, les clichés de spa bambou et galets.
 
 ## Modèle de prompt d’image
-`Japandi illustration showing {subject}: low clean-lined forms, light oak and dark-stained wood, linen and unglazed stoneware, warm greige, clay and charcoal palette, soft indirect light, wide empty space, asymmetric balance. No text, no logos, no faces, no religious objects.`
+`Illustration Japandi montrant {subject} : formes basses aux lignes épurées, chêne clair et bois teinté foncé, lin et grès non émaillé, palette greige chaude, argile et charbon, lumière indirecte douce, grand espace vide, équilibre asymétrique. Aucun texte, aucun logo, aucun visage, aucun objet religieux.`

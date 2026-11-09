@@ -7,6 +7,7 @@ swatch: ["#F28A2E", "#3A6FD8", "#8CD43F", "#F2F2F0", "#B05FC9"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"dd14e564"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une couleur bonbon translucide avec un bord blanc givré.
 Le métal liquide chromé, le halo néon, les marques lisibles, plus de trois couleurs sur un objet, le plastique mat et plat.
 
 ## Modèle de prompt d’image
-`Late-1990s translucent blobject design showing {subject}: bulbous rounded housing in candy-coloured translucent plastic, visible internal parts, tangerine, blueberry and lime, glossy highlights, plain white studio sweep, product photograph. No text, no logos, no brand names, no people, no faces.`
+`Design blobject translucide de la fin des années 1990 montrant {subject} : boîtier bulbeux aux formes arrondies en plastique translucide aux couleurs bonbon, pièces internes visibles, mandarine, myrtille et citron vert, reflets brillants, cyclorama de studio blanc uni, photographie de produit. Pas de texte, pas de logo, pas de noms de marque, pas de personne, pas de visage.`

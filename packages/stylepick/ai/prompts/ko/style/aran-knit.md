@@ -7,6 +7,7 @@ swatch: ["#EFE6D2", "#D8CBB0", "#A8977A", "#5C5244"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ece1f0aa"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 색 사용, 평면으로 인쇄한 뜨개무늬, 구조 없는 굵은 실, 양과 토끼풀의 상투적 표현은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Aran cable knitting showing {subject}: undyed cream wool in vertical panels of raised cables, honeycomb, diamonds and moss stitch, deep relief lit from a low side light, close-up texture. No text, no logos, no faces.`
+`아란 케이블 니트에 담은 {subject}: 염색하지 않은 크림색 양모를 도드라진 케이블, 벌집, 다이아몬드, 모스 스티치의 세로 패널로 짜고, 낮은 측면 빛이 비추는 깊은 입체감, 가까이서 본 질감. 텍스트, 로고, 얼굴은 넣지 마세요.`

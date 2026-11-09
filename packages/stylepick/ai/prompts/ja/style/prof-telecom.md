@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#E5202E", "#1C1C22", "#F1F1F3", "#FFB81C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9ef84bbc"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 光る線に囲まれた地球、電波強度のバーアイコン、携帯電話を持って跳ぶ人、都市の上の光跡、小さな文字を詰めた同じプランカードの列。
 
 ## 画像生成プロンプトのテンプレート
-`Telecom visual style showing {subject}: everyday street or home scene in bright daylight, one bold flat brand colour field, clean white surroundings, subtle line-and-dot connection motif, crisp friendly composition. No text, no logos, no faces, no glowing globes.`
+`{subject}を題材にした通信業のビジュアルスタイル：明るい昼の光の下の日常の街角や家庭の情景、大胆でフラットなブランドカラーの色面1つ、清潔な白い周囲、控えめな線と点によるつながりのモチーフ、くっきりして親しみやすい構図。文字なし、ロゴなし、顔なし、光る地球儀なし。`
 
 ## 定番から一歩進めるには
 顧客の居住地域の簡素な実地図で通信エリアを示してください。アンテナ、路上の通信キャビネット、作業中の技術者など、ネットワークそのものを日光で撮影してください。各プランを、数字1つを含む平易な1文で書いてください。

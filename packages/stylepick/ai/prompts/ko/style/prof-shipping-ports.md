@@ -7,6 +7,7 @@ swatch: ["#0D2B45", "#E8582A", "#C9D3DB", "#3A86B8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b5a72821"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 닻과 배의 조타륜 아이콘, 방위도, 호로 감싼 지구본, 석양 속 배의 실루엣.
 
 ## 이미지 프롬프트 템플릿
-`Shipping-and-ports visual style showing {subject}: container terminal seen from above, stacked steel boxes in rust red, blue and grey, gantry cranes, calm water, low morning light, navy and signal orange palette, strong horizontal composition. No text, no logos, no faces.`
+`해운·항만 비주얼 스타일로 표현한 {subject}: 위에서 내려다본 컨테이너 터미널, 녹슨 빨강, 파랑, 회색으로 쌓인 강철 컨테이너, 겐트리 크레인, 잔잔한 물, 낮은 아침 빛, 네이비와 시그널 오렌지 팔레트, 강한 수평 구도. 텍스트, 로고, 얼굴을 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 컨테이너 크기와 적재 방식을 페이지 그리드로 쓰세요. 해상 신호기의 색으로 서비스를 구분하세요. 나트륨등 아래 밤에 작업하는 항구를 촬영하세요.

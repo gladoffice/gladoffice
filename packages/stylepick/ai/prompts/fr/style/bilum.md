@@ -7,6 +7,7 @@ swatch: ["#C8262E", "#F2C230", "#1F7A3D", "#1B1B1B", "#2B5DA8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"32a6548f"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une bande en zigzag de trois couleurs vives.
 Texture de tricot ou de crochet, rayures imprimées à plat, pastels, motifs de drapeau national.
 
 ## Modèle de prompt d’image
-`Papua New Guinea bilum showing {subject}: looped string-bag fabric in bright acrylic yarn, dense horizontal stripes, zigzags and diamond bands in red, yellow, green, black and blue, the looped mesh texture visible up close. No text, no logos, no people, no faces.`
+`Bilum de Papouasie-Nouvelle-Guinée montrant {subject} : tissu de sac en ficelle bouclée en fil acrylique vif, rayures horizontales denses, zigzags et bandes de losanges en rouge, jaune, vert, noir et bleu, texture de maille bouclée visible de près. Pas de texte, pas de logo, pas de personne, pas de visage.`

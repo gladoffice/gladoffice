@@ -7,6 +7,7 @@ swatch: ["#EFE7D6", "#2F3A3F", "#5E8C7A", "#B04A35", "#C9A35B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"340ecac0"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 장식용 서예와 낙관, 궁중극 의상, 사방의 붉은 등, 번들거리는 디지털 그라데이션.
 
 ## 이미지 프롬프트 템플릿
-`Tang-poetry mood for {subject}: the moon over layered mountains, a lone boat on a wide river or a distant frontier pass, ink with blue-green mineral color on aged silk, long horizontal handscroll composition, generous empty mist. No text, no calligraphy, no seals, no logos, no faces.`
+`{subject}에 어울리는 당시 분위기: 겹겹의 산 위에 뜬 달, 넓은 강 위의 외로운 배 또는 먼 변경의 관문, 오래된 비단 위에 먹과 청록의 광물성 채색, 길게 가로로 펼친 두루마리 구도, 넉넉한 여백의 안개. 텍스트, 서예, 인장, 로고, 얼굴은 넣지 마세요.`
 
 ## 카피의 어조
 간결하고 균형 잡힌 시구를 대구로 쓰세요. 풍경에 감정을 담고 마지막 행은 먼 곳이나 시간으로 열리게 하세요. 쉬운 단어를 쓰고 속어와 설명은 빼세요. 예(창작): 나룻배 밧줄에 서리 내리고, 달은 벌써 배 앞에 가 있다.

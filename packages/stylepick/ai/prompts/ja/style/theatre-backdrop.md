@@ -7,6 +7,7 @@ swatch: ["#C9B48A", "#6F8A7B", "#3C4B5A", "#B86B4A", "#EADFC6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"43978531"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 写真のような細部、硬いデジタルの縁、光沢のある色、全体を覆う深い黒、画面内の役者や観客。
 
 ## 画像生成プロンプトのテンプレート
-`Painted theatre backdrop of {subject}: huge scenic canvas in broad soft chalky distemper strokes, exaggerated forced perspective, simplified foliage and two-tone columns, warm footlight glow along the bottom fading to dark at the top, visible seams and a slight wrinkle in the cloth. No text, no logos, no faces, no actors.`
+`{subject}を描いた手描きの舞台背景：幅広く柔らかな粉っぽいディステンパーの筆致で描いた巨大な舞台画布、誇張した強制遠近法、単純化した葉と2トーンの円柱、下端に沿う暖かなフットライトの光が上に向かって暗く消える、布の継ぎ目とわずかな皺が見える。文字、ロゴ、顔、俳優は入れない。`

@@ -7,6 +7,7 @@ swatch: ["#FBF8F1", "#1F1F1F", "#2E6DB4", "#E2B53E", "#C8473A"]
 winsBack: [svg-illustration]
 finish: [matte]
 tier: full
+source: {"prompt":"fef4d9aa"}
 ---
 
 ## 表現方法
@@ -22,7 +23,7 @@ tier: full
 変化する線幅、ハッチング、グラデーション、暗く劇的な影、吹き出しや文字。
 
 ## 画像生成プロンプトのテンプレート
-`European clear-line comic illustration of {subject}: uniform clean outlines, flat colours, no hatching, no shadows, detailed precise background, calm readable composition. No text, no speech bubbles, no logos, no people, no faces.`
+`{subject}を描いたヨーロッパのリーニュ・クレール風コミックイラスト：均一で明快な輪郭線、平塗りの色、ハッチングなし、影なし、精密に描き込んだ背景、落ち着いて読み取りやすい構図。テキストなし、吹き出しなし、ロゴなし、人物なし、顔なし。`
 
 ## コードに関する注意
 小さな挿絵にはSVGが適しています。全体で線幅を1つにし、ベタ塗り、最大60パスで作り、レンダリングして確認してください。大きな場面は生成したラスター画像にしてください。明るい地、黒に近い文字、明快でフラットなボタンを使ってください。

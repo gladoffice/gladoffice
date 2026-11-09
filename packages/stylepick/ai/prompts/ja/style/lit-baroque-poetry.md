@@ -7,6 +7,7 @@ swatch: ["#1E1714", "#6B1E22", "#B08A3E", "#D8C7A3", "#3A3F2E"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"9ff75620"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 すべての絵に頭蓋骨を置くこと、ホラーの意匠、パステルのロココ、平坦でミニマルなレイアウト。
 
 ## 画像生成プロンプトのテンプレート
-`Baroque poetry mood showing {subject}: a vanitas still life with a guttering candle, an hourglass, a cut rose, a tilted mirror and heavy folded drapery, gilt scrollwork at the edges, dense dark ground, oil paint, crimson, bronze and ivory. No text, no logos, no skulls, no religious figures, no faces.`
+`{subject}を題材にしたバロック詩の雰囲気：燃え尽きかけてゆらぐろうそく、砂時計、切ったバラ、傾いた鏡、重く折り重なるドレープを配したヴァニタス静物、縁には金彩の渦巻き装飾、濃く暗い地、油彩、深紅、青銅色、象牙色。テキストなし、ロゴなし、頭蓋骨なし、宗教的人物なし、顔なし。`
 
 ## 文章の語り口
 逆説や意外に遠いもの同士の比喩を軸に、凝った文を作ってください。倒置と均衡した2つの半分からなる対句を使い、話者に時間や恋人と論争させてください。単純な言明は避けてください。例：この頁を照らすろうそくは、残る光の乏しさをあなたに示そうと、己を燃やし尽くしてゆく。

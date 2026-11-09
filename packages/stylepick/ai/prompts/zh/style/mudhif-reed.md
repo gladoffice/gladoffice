@@ -7,6 +7,7 @@ swatch: ["#D8B878", "#A88446", "#5E4A2C", "#9CB7B4", "#F2E6C9"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1aac0583"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 别处的竹子或茅草屋顶、鲜艳的饱和色、现代建材、穿民族服装摆拍的人物。
 
 ## 生图提示词模板
-`{subject} with marsh reed architecture: a long barrel-vaulted hall of thick bundled reed arches covered in woven reed mats, latticed end wall, warm low sunlight, still water and tall reed beds around. No text, no logos, no faces.`
+`{subject}与沼泽芦苇建筑：一座长长的筒拱形大厅，由粗大的芦苇束拱构成，外覆编织的芦苇席，格栅状的端墙，温暖低斜的阳光，四周是静水和高高的芦苇丛。不要文字、标志和人脸。`

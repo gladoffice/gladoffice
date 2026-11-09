@@ -7,6 +7,7 @@ swatch: ["#0F3B2A", "#1F7A4F", "#5FBF8C", "#B8E6CC", "#F2F0EA"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1f13966d"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 平板な単一の緑、印刷された大理石模様、金の台座、鋭い多面体、雑然とした土産物の陳列。
 
 ## 画像生成プロンプトのテンプレート
-`Malachite carving showing {subject}: polished green stone with concentric bands from pale mint to near-black, carved into simple rounded forms, mirror-smooth surfaces where the rings curve around each shape, soft light on a pale ground. No text, no logos, no faces.`
+`{subject}を表した孔雀石彫刻：淡いミントグリーンから黒に近い色まで同心円状の縞が入った磨き上げの緑の石を単純な丸みのある形に彫り、輪が各形を回りこむように曲がる鏡のようになめらかな面、淡い地に柔らかな光。文字、ロゴ、顔は入れないでください。`

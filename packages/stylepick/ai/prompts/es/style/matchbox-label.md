@@ -7,6 +7,7 @@ swatch: ["#F2E3C2", "#C8322B", "#1F4E79", "#E2A72E", "#1C1C1C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"14c9be65"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un emblema plano centrado dentro de un marco impreso fino sobre papel 
 Los degradados, las imágenes fotográficas, más de cuatro colores, las letras y nombres de marcas y los bordes digitales limpios.
 
 ## Plantilla de prompt de imagen
-`Vintage Indian matchbox label showing {subject}: small horizontal printed rectangle, one centred emblem with simple outlines and flat fills, thin decorative frame, a plain colour band at the top or bottom, three or four flat offset-litho inks on cream paper with slight misregistration and worn corners. No text, no logos, no faces, no religious figures, no political symbols.`
+`Etiqueta antigua india de caja de cerillas que muestra {subject}: pequeño rectángulo impreso horizontal, un emblema centrado de contornos simples y rellenos planos, marco decorativo fino, una banda de color liso arriba o abajo, tres o cuatro tintas planas de litografía offset sobre papel crema con ligero desajuste de registro y esquinas desgastadas. Sin texto, sin logotipos, sin rostros, sin figuras religiosas, sin símbolos políticos.`

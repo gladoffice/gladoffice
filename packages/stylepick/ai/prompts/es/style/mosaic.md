@@ -7,6 +7,7 @@ swatch: ["#E6D9C2", "#B5543A", "#C99A48", "#4E5A63", "#1E1C1A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"70786587"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una cenefa de teselas o unas hileras que sigan el contorno de una form
 Cuadrículas perfectamente regulares como en el pixel art, degradados dentro de una tesela, juntas invisibles, figuras religiosas, baldosas de plástico brillante.
 
 ## Plantilla de prompt de imagen
-`Ancient-style mosaic of {subject}: small cut stone and glass tesserae, visible grout lines, rows following the subject's contours, background in straight courses, terracotta, ochre, slate, cream and black with touches of blue glass, a few chipped pieces. No text, no logos, no religious figures, no faces.`
+`Mosaico de estilo antiguo de {subject}: pequeñas teselas de piedra y vidrio cortadas, líneas de junta visibles, hileras que siguen los contornos del tema, fondo en hiladas rectas, terracota, ocre, pizarra, crema y negro con toques de vidrio azul, unas pocas piezas desportilladas. Sin texto, sin logotipos, sin figuras religiosas, sin rostros.`

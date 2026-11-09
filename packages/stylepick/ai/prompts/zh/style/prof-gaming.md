@@ -7,6 +7,7 @@ swatch: ["#0B0D17", "#1E2240", "#F25C05", "#3DD6D0", "#F2F2F2"]
 winsBack: [glow]
 finish: [matte]
 tier: short
+source: {"prompt":"c0a98148"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 手柄和摇杆图标、金属倒角标题、满屏镜头光晕、千篇一律的摆拍战士、无缘无故的故障效果。
 
 ## 生图提示词模板
-`Video-game key-art visual style showing {subject}: dramatic painted scene with strong rim light and volumetric atmosphere, deep blue-black shadows with one hot orange and one cool teal, dynamic low-angle composition, rich environmental detail. No text, no logos, no real game characters, no faces.`
+`展现{subject}的电子游戏主视觉风格：戏剧性的绘制场景，强烈的轮廓光与体积氛围，深蓝黑的阴影中点缀一处炽热的橙色和一处冷青色，动感的低角度构图，丰富的环境细节。不要文字，不要标志，不要真实的游戏角色，不要人脸。`
 
 ## 不落俗套的做法
 用游戏世界自己的材质搭界面，如纸质地图、石头、像素格；展示概念草图和开发过程；让每款游戏拥有只属于它的配色和字体。

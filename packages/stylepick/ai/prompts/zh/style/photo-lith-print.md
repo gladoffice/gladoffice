@@ -7,6 +7,7 @@ swatch: ["#F1D9C4", "#D9A88A", "#7A5A4E", "#1E1A1A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4069e586"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 满画面中性灰的中间调、干净的数码噪点、整体套一层棕褐、平滑渐变。
 
 ## 生图提示词模板
-`Lith print photograph of {subject}: gritty coal-black shadows with coarse clumped grain, soft creamy highlights tinted peach and salmon, few midtones, strong shapes against light, large plain highlight areas. No text, no logos, no faces.`
+`{subject}的Lith印相照片：煤黑色的粗粝阴影配粗大成团的颗粒，柔和奶油般的高光染成桃色和鲑鱼粉色，中间调很少，强烈的形状衬在亮色之上，大片素净的高光区域。不要文字、标志和人脸。`

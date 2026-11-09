@@ -7,6 +7,7 @@ swatch: ["#1F5E4A", "#7A1F3D", "#2C3F7A", "#D8B04A", "#EFE6D2"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"8f671e6b"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une bordure de feuilles et de fleurs nettement dessinées en 
 Le flou, la brume atmosphérique, les palettes terreuses et éteintes, la touche lâche, les visages idéalisés comme point focal, les figures religieuses.
 
 ## Modèle de prompt d’image
-`Pre-Raphaelite painting of {subject}: jewel-bright emerald, garnet and sapphire over a white ground, every leaf and petal in sharp botanical detail, clear even light, patterned medieval fabrics, romantic mood. No text, no logos, no faces, no religious figures.`
+`Peinture préraphaélite représentant {subject} : émeraude, grenat et saphir éclatants comme des joyaux sur un fond blanc, chaque feuille et chaque pétale dans un détail botanique net, lumière claire et uniforme, tissus médiévaux à motifs, ambiance romantique. Pas de texte, pas de logo, pas de visage, pas de figure religieuse.`

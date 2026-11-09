@@ -7,6 +7,7 @@ swatch: ["#E9DCC0", "#2D3A4A", "#C7783F", "#7FA0B8", "#3F3A33"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"274e2a18"}
 ---
 
 ## 표현 방법
@@ -22,7 +23,7 @@ tier: full
 무작위 사물의 혼란스러운 더미, 유혈 표현, 기괴한 신체, 카툰 스타일, 복잡한 질감, 사람 형상이나 얼굴.
 
 ## 이미지 프롬프트 템플릿
-`Surrealist painting of {subject}: impossible juxtapositions, floating or melting objects, long sharp shadows across an empty plain, smooth precise rendering, clear low light and a deep blue-to-gold sky. No text, no logos, no people, no faces, no signature.`
+`{subject}의 초현실주의 회화: 있을 수 없는 병치, 떠 있거나 녹아내리는 사물, 텅 빈 평원을 가로지르는 길고 날카로운 그림자, 매끄럽고 정밀한 묘사, 맑고 낮은 빛과 깊은 파랑에서 금색으로 이어지는 하늘. 텍스트, 로고, 사람, 얼굴, 서명은 넣지 마세요.`
 
 ## 코드 참고 사항
 이미지는 반드시 생성한 래스터 이미지로 사용하세요. 여백이 충분한 차분하고 넉넉한 레이아웃, 조용한 세리프체, 하늘에서 추출한 팔레트를 사용하세요. UI는 움직이지 않게 하고, 기묘함은 이미지가 전달하게 하세요.

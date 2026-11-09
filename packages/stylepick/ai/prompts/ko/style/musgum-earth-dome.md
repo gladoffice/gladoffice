@@ -7,6 +7,7 @@ swatch: ["#D8B07A", "#B07A45", "#EFE3CC", "#7FA7C9"]
 winsBack: [asymmetry-first]
 finish: [matte]
 tier: short
+source: {"prompt":"3b39a3de"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 이엉지붕, 직각 모서리, 선명한 페인트, 화면 끝까지 빽빽한 마을, 연출한 관광 장면.
 
 ## 이미지 프롬프트 템플릿
-`Musgum earth dome showing {subject}: tall shell-shaped clay houses covered in raised inverted-V ribs, smooth parabolic curves, one keyhole doorway, pale ochre walls under flat bright light, dry grass and pale sky. No text, no logos, no people.`
+`{subject}의 모습을 담은 무스굼족 흙 돔: 솟아오른 역V자 리브가 덮인 조개껍데기 모양의 높은 점토 집, 매끄러운 포물선 곡선, 열쇠 구멍 모양 출입구 하나, 평평하고 밝은 빛 아래의 옅은 황토 벽, 마른 풀과 옅은 하늘. 텍스트, 로고, 사람을 넣지 마세요.`

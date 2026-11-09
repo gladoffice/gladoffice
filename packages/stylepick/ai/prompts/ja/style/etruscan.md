@@ -7,6 +7,7 @@ swatch: ["#EDE0C4", "#9A4A2C", "#C98A3E", "#4E8C80", "#2B2420"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"56bbbaef"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 念入りな対称性、陰影、光沢面、黒像式陶器のようなシルエット、詰め込んだ壁面は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Etruscan tomb painting of {subject}: lively loose red-brown outlines on cream plaster, flat ochre, blue-green and terracotta fills, leaping dolphins, birds and slender trees, wavy sea bands. No text, no logos, no human faces.`
+`{subject}を描いたエトルリアの墓室壁画：クリーム色の漆喰に生き生きとのびのびした赤褐色の輪郭線、平らな黄土色、青緑、テラコッタの塗り、跳ねるイルカ、鳥、すらりとした木、波打つ海の帯。文字なし、ロゴなし、人間の顔なし。`

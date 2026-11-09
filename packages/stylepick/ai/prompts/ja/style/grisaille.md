@@ -7,6 +7,7 @@ swatch: ["#E4E2DD", "#B5B2AB", "#7D7A74", "#4A4844", "#26241F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"01df2096"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 ごくわずかな暖色・寒色の傾きを超える色相、写真の粒子、落ちる影のない平坦な陰影、宗教彫像。
 
 ## 画像生成プロンプトのテンプレート
-`Grisaille painting of {subject}: entirely in shades of grey, modelled like carved pale stone relief, single light from the upper left, crisp highlights on raised edges and soft cast shadows in recesses, set in a shallow painted niche with a moulding, plain mid-grey ground. No text, no logos, no faces, no religious figures.`
+`{subject}を描いたグリザイユ画：全体を灰色の濃淡だけで、彫刻した淡い石のレリーフのように立体的に表現、左上からの単一の光、盛り上がった縁にくっきりしたハイライト、くぼみに柔らかい落ち影、縁取り付きの浅い描かれた壁龕の中に、無地の中間グレーの地。文字なし、ロゴなし、顔なし、宗教的人物なし。`

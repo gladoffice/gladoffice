@@ -7,6 +7,7 @@ swatch: ["#EFE3C8", "#2A2118", "#8B5A2B", "#5E6B4E", "#B08D57"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"163d73b9"}
 ---
 
 ## 표현 방법
@@ -22,7 +23,7 @@ tier: full
 눈에 띄는 두꺼운 붓 자국, 만화 색채, 평평한 조명, 차가운 푸른 기운, 시대감을 깨는 현대 물건, 가짜 금색 액자.
 
 ## 이미지 프롬프트 템플릿
-`Classical oil painting of {subject} built in thin glazes, smooth blended surfaces, warm amber varnish tone, soft directional light from the upper left, dark warm background, old-master finish. No text, no logos, no people, no faces, no signature.`
+`얇은 글레이즈를 겹쳐 그린 {subject}의 고전 유화: 매끄럽게 섞인 표면, 따뜻한 호박색 바니시 톤, 왼쪽 위에서 오는 부드러운 방향광, 어둡고 따뜻한 배경, 올드 마스터 마감. 텍스트, 로고, 사람, 얼굴, 서명을 넣지 마세요.`
 
 ## 코드 참고 사항
 삽화는 반드시 생성한 래스터 이미지로 만드세요. 따뜻한 양피지색이나 짙은 엄버색 바탕, 진한 갈색 텍스트를 쓰고 차분한 금색 포인트는 절제하세요. 세련된 세리프가 제목에 어울려요. 그림이 가장 풍부한 요소로 남도록 UI 장식과 선은 가늘게 유지하세요.

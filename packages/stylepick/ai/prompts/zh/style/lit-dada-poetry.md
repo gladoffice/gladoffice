@@ -7,6 +7,7 @@ swatch: ["#E6E1D3", "#1A1A1A", "#C0392B", "#9A968C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e3c79120"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 纸条上出现字母或词、整齐的网格、光亮的照片拼贴、一眼就明白的东西。
 
 ## 生图提示词模板
-`Dada poetry-inspired composition showing {subject}: randomly cut newsprint strips bearing nonalphabetic ink marks spill from an upturned hat onto a bare table, crooked abstract rubber-stamp shapes and one disconnected rule, half the table empty, flat light, black, red and newsprint grey. No text, no letters, no numerals, no logos, no faces.`
+`受达达诗歌启发、展现{subject}的构图：随机剪下的报纸纸条，印着非字母的墨迹，从一顶倒扣的帽子里散落到空桌子上，歪斜的抽象橡皮图章形状和一条游离的排版线，桌面一半留空，平淡的光线，黑色、红色和报纸灰。不要文字、字母、数字、徽标、人脸。`
 
 ## 文案口吻
 用公文腔说胡话；音节堆叠，词靠抽签，语法完整而意义脱落。避免认真解释。示范：椅子同意了雨伞的意见，没人问过汤。

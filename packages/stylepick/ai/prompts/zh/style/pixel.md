@@ -7,6 +7,7 @@ swatch: ["#1B1D2B", "#F4E9C8", "#E25A3C", "#3F8CD6", "#6FBF5B"]
 winsBack: [hard-offset-shadow]
 finish: [matte]
 tier: full
+source: {"prompt":"ed559e69"}
 ---
 
 ## 做法
@@ -22,7 +23,7 @@ tier: full
 边缘模糊或格子大小不一的假像素、超过十六种颜色、不抖动的渐变、一个画面里混用不同的像素大小。
 
 ## 生图提示词模板
-`16-bit pixel art of {subject} with a limited palette of 16 colours, visible square pixels, no anti-aliasing, dithering for gradients, one light direction. No text, no logos, no people, no faces.`
+`{subject}的16位像素画，使用16种颜色的有限调色板，可见方形像素，无抗锯齿，用抖动处理渐变，单一光源方向。不要文字、标志、人物和人脸。`
 
 ## 代码实现提示
 生成的图片会缩到256×171，量化为16色，再用最近邻放大6倍。用image-rendering: pixelated显示。界面可以用像素展示字、直角、2 px边框和2 px的像素硬投影。

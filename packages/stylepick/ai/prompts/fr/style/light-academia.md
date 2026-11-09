@@ -7,6 +7,7 @@ swatch: ["#F4EEE2", "#E2D3B8", "#B9B79A", "#8A7A62", "#5E5446"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6138dea6"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que le ton ivoire du papier avec une fleur séchée sous presse.
 Boiseries sombres, lumière de bougie, accumulations de crânes ou d’horloges, couleurs saturées, mobilier moderne brillant.
 
 ## Modèle de prompt d’image
-`Light academia scene showing {subject}: sunlit study, cream linen, pale oak, open books and pressed flowers, plaster mouldings, warm ivory, beige and soft sage, soft morning window light. No text, no logos, no faces, no statues of people.`
+`Scène light academia montrant {subject} : pièce d’étude ensoleillée, lin crème, chêne pâle, livres ouverts et fleurs pressées, moulures de plâtre, ivoire chaud, beige et vert sauge doux, douce lumière matinale de fenêtre. Aucun texte, aucun logo, aucun visage, aucune statue de personnes.`

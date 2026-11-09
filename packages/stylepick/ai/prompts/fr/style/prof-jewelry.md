@@ -7,6 +7,7 @@ swatch: ["#F3EEE8", "#1D1A19", "#C6A15B", "#8E3B46"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"84934e8f"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez que le détail macro du métal sur un fond neutre profond.
 Étoiles de scintillement ajoutées en retouche, pétales de rose et champagne, fonds pailletés dorés, typographie script partout.
 
 ## Modèle de prompt d’image
-`Jewellery visual style showing {subject}: macro still life of a ring or pendant on raw stone or folded silk, precise controlled sparkle, shallow depth of field, soft directional light, warm gold and deep neutral palette, spacious composition. No text, no logos, no faces.`
+`Style visuel bijouterie montrant {subject} : nature morte macro d’une bague ou d’un pendentif sur de la pierre brute ou de la soie pliée, éclat précis et maîtrisé, faible profondeur de champ, douce lumière directionnelle, or chaud et palette neutre profonde, composition spacieuse. Pas de texte, pas de logo, pas de visage.`
 
 ## Au-delà des codes
 Montrez l’établi, modèles en cire, limes et croquis à côté de la pièce finie ; photographiez les bijoux sur des matières inattendues, ardoise ou glace ; faites de la couleur de la pierre l’unique couleur forte de la page.

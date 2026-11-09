@@ -7,6 +7,7 @@ swatch: ["#E8741E", "#141414", "#F1E3C2", "#6B3E8E", "#A8B04A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"8273365e"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 유혈과 사실적인 공포, 해골 더미, 반짝이는 플라스틱 장식, 네온 초록 슬라임, 현대적인 벡터 클립 아트.
 
 ## 이미지 프롬프트 템플릿
-`Vintage Halloween decoration showing {subject}: 1930s-1950s die-cut paper decoration style, grinning jack-o-lanterns, arched black cats, bats and crescent moons, crepe-paper fringe, honeycomb tissue, flat orange and black printed on aged cream card, slight embossing and wear. No text, no logos, no human faces, no gore.`
+`{subject}의 빈티지 할로윈 장식: 1930~1950년대 다이컷 종이 장식 스타일, 씩 웃는 잭오랜턴, 등을 구부린 검은 고양이, 박쥐와 초승달, 크레이프 종이 술, 벌집 티슈, 낡은 크림색 카드에 인쇄한 평평한 주황과 검정, 약간의 엠보싱과 닳은 흔적. 글자, 로고, 사람 얼굴, 유혈 표현은 넣지 마세요.`

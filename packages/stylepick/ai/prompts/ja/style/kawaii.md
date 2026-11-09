@@ -7,6 +7,7 @@ swatch: ["#FFF4F7", "#4A3B4F", "#FFB3C7", "#A8E0D8", "#FFE29A"]
 winsBack: [emoji-icons, svg-illustration]
 finish: [matte]
 tier: full
+source: {"prompt":"3936dfbd"}
 ---
 
 ## 表現方法
@@ -22,7 +23,7 @@ tier: full
 尖った縁、暗い色や強すぎる色、写実的な細部、人間の顔、詰め込みすぎた装飾、代替テキストなしで絵文字だけをアイコンに使うこと。
 
 ## 画像生成プロンプトのテンプレート
-`Kawaii illustration of {subject}: rounded chubby shapes, tiny dot faces on objects, pastel colours, a few small sparkles, soft clean surfaces. No text, no logos, no people, no human faces.`
+`{subject}を描いた、かわいいイラスト：丸くぷっくりした形、物に付けた小さな点の顔、パステルカラー、小さなきらめきをいくつか、柔らかく清潔な表面。文字なし、ロゴなし、人物なし、人間の顔なし。`
 
 ## コードに関する注意
 SVGに適しています。丸い形、パステルのベタ塗り、色付きの細い輪郭、40個未満の図形で作り、レンダリングしてSVG品質基準で確認してください。ピル型ボタン、丸い見出し書体、柔らかく短い影を使ってください。絵文字をアイコンに使う場合は、必ずテキストラベルを添えてください。

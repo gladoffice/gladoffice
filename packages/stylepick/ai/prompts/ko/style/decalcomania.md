@@ -7,6 +7,7 @@ swatch: ["#1E2B2A", "#4E6B5C", "#B48A3C", "#8A3B2E", "#D9CFB4"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0752a766"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 반듯하고 대칭적인 잉크 얼룩, 디지털 프랙털 노이즈, 눌린 질감을 가리는 덧칠, 밝은 사탕색.
 
 ## 이미지 프롬프트 템플릿
-`Decalcomania painting of {subject}: wet paint pressed between two surfaces and peeled apart, branching fern-like ridges, spongy cavities and veined membranes in dark green, rust and ochre, read as rocks, coral or forest with only a few painted touches such as a horizon and sky. No text, no logos, no faces.`
+`{subject}의 데칼코마니 회화: 두 면 사이에 눌러 붙였다 떼어 낸 젖은 물감, 가지처럼 갈라진 고사리 같은 능선, 해면 같은 구멍과 맥이 보이는 막, 짙은 초록·녹슨 빛·황토색, 지평선과 하늘처럼 손댄 몇 군데만 칠해 바위, 산호, 숲으로 읽힘. 글자, 로고, 얼굴은 넣지 마세요.`

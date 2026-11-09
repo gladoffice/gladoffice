@@ -7,6 +7,7 @@ swatch: ["#E2483D", "#F2C230", "#F5F2EA", "#8E44AD", "#3E8E4F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"85fcd6ef"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un bloque de flores muy juntas de un solo color, bordeado de verde.
 Ramos sueltos, flores marchitas o de plástico, personas cargando el marco, suavidad de acuarela, degradados.
 
 ## Plantilla de prompt de imagen
-`Colombian silleta flower mosaic showing {subject}: a wooden back-frame packed with thousands of fresh flower heads forming a flat pictorial or geometric design, carnations, chrysanthemums, daisies and statice in crisp blocks of red, yellow, white and purple, framed by green foliage, bright daylight. No text, no logos, no people, no faces.`
+`Mosaico de flores de una silleta colombiana que muestra {subject}: un armazón trasero de madera cubierto con miles de cabezas de flores frescas que forman un diseño pictórico o geométrico plano, claveles, crisantemos, margaritas y limonios en bloques nítidos de rojo, amarillo, blanco y morado, enmarcados por follaje verde, luz de día intensa. Sin texto, sin logotipos, sin personas, sin rostros.`

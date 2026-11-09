@@ -7,6 +7,7 @@ swatch: ["#F5EFE3", "#D98E9A", "#E7B85A", "#7C8F5E", "#7A5FA0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"28966d90"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 立体的な生花、彩度の高いデジタルの色、紙が見えないほど密なコラージュ、架空の花びらの形。
 
 ## 画像生成プロンプトのテンプレート
-`Pressed-flower arrangement forming {subject}: real petals, small flowers, leaves and fern fronds flattened and dried, translucent veined petals in faded natural colours, arranged on textured cream cotton paper, flat top view under soft daylight. No text, no logos, no faces.`
+`{subject}を形づくった押し花のアレンジ：平らにして乾かした本物の花びら、小さな花、葉、シダの葉、色褪せた自然な色の透ける葉脈入りの花びら、質感のあるクリーム色のコットン紙の上に配置、柔らかな日光のもとの真上から見たフラットな構図。文字、ロゴ、顔は入れないでください。`

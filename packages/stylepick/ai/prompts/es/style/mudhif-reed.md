@@ -7,6 +7,7 @@ swatch: ["#D8B878", "#A88446", "#5E4A2C", "#9CB7B4", "#F2E6C9"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1aac0583"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma una hilera de arcos de haces de juncos o un patrón de celosía de juncos.
 Bambú o techos de paja de otras regiones, colores vivos y saturados, materiales modernos, personas con trajes tradicionales.
 
 ## Plantilla de prompt de imagen
-`{subject} with marsh reed architecture: a long barrel-vaulted hall of thick bundled reed arches covered in woven reed mats, latticed end wall, warm low sunlight, still water and tall reed beds around. No text, no logos, no faces.`
+`{subject} con arquitectura de juncos de marisma: un largo salón con bóveda de cañón de gruesos arcos de juncos atados cubiertos con esteras de junco tejidas, muro del fondo con celosía, luz cálida y baja, agua quieta y altos carrizales alrededor. Sin texto, sin logotipos, sin rostros.`

@@ -7,6 +7,7 @@ swatch: ["#F5EFE1", "#14110F", "#5A4632", "#B08D57"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"19024c13"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 均一な単線、震える曲線、クリップアート風の渦、詰め込んだ紙面、文字や単語。
 
 ## 画像生成プロンプトのテンプレート
-`Ornamental pen flourishing of {subject}: built from sweeping oval strokes of a flexible pointed pen, thick swelling downstrokes and hairline upstrokes, smaller looping ovals echoing the main curves, black ink on cream paper, wide empty margins. No text, no letters, no logos.`
+`{subject}の装飾的なペン書きのフローリッシュ：しなやかな先の尖ったペンの大きな楕円のストロークで構成、太く膨らむ下向きのストロークと髪の毛ほど細い上向きのストローク、主な曲線に呼応する小さな輪状の楕円、クリーム色の紙に黒インク、余白は広くあける。文字、字形、ロゴは入れないでください。`

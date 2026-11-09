@@ -7,6 +7,7 @@ swatch: ["#8E2A2A", "#2C3E6B", "#C98B2E", "#4F6B3A", "#E7D7B5"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d0ed04ec"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une plage de couleur mêlée et hirsute, en fond doux.
 Le poil ras et net de moquette, les bords vectoriels durs, les aplats unis, les petits détails que le poil avalerait.
 
 ## Modèle de prompt d’image
-`Finnish ryijy rug showing {subject}: long shaggy hand-knotted wool pile, blended colour fields that melt into each other, stylised trees, flowers and concentric shapes in deep red, blue, ochre and moss green, soft raking light across the pile. No text, no logos, no faces.`
+`Tapis ryijy finlandais montrant {subject} : long poil de laine hirsute noué à la main, champs de couleurs fondus qui se mêlent les uns aux autres, arbres, fleurs et formes concentriques stylisés en rouge profond, bleu, ocre et vert mousse, lumière rasante douce sur la laine. Pas de texte, pas de logo, pas de visage.`

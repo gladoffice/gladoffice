@@ -7,6 +7,7 @@ swatch: ["#F7F4EE", "#B65A4A", "#D9A6A0", "#4C5C7A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"172e642d"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 인쇄 모조품, 올을 세지 않는 자유 자수, 느슨한 실, 불규칙한 기하학 가장자리.
 
 ## 이미지 프롬프트 템플릿
-`Khamak embroidery showing {subject}: very fine counted satin stitches in a single silk colour on pale cotton, stepped geometric stars, nested triangles and small medallions in a symmetrical grid, smooth slightly shiny stitching on matte cloth, generous plain space. No text, no logos, no people, no faces.`
+`{subject}의 모습을 담은 카마크 자수: 옅은 면직물 위에 한 가지 실크 색으로 놓은 매우 고운 수 세는 새틴 스티치, 대칭 격자에 놓인 계단식 기하학 별, 겹삼각형, 작은 메달리온, 무광 천 위의 매끄럽고 살짝 윤기 나는 바느질, 넉넉한 빈 공간. 글자, 로고, 사람, 얼굴은 넣지 마세요.`

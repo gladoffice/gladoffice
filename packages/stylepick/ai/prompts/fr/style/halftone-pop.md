@@ -7,6 +7,7 @@ swatch: ["#FFF6E5", "#111111", "#E63A2E", "#1E5BD8", "#FFD23F"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"31259e87"}
 ---
 
 ## Technique
@@ -22,7 +23,7 @@ N’empruntez qu’une zone de gros points de trame derrière un titre ou une im
 Les bulles, le lettrage, les onomatopées, les dégradés lisses, le détail fin, les couleurs assourdies ou pastel.
 
 ## Modèle de prompt d’image
-`Pop-art screen print of {subject} with large visible halftone dots, flat bold colour areas, a thick black key line and slight registration offset, high-energy comic-print feel. No text, no lettering, no speech bubbles, no logos, no people, no faces.`
+`Sérigraphie pop art représentant {subject}, avec de grands points de trame bien visibles, des aplats de couleur francs, un épais trait de cerne noir et un léger décalage de repérage, ambiance de bande dessinée imprimée pleine d’énergie. Aucun texte, aucun lettrage, aucune bulle, aucun logo, aucune personne, aucun visage.`
 
 ## Notes pour le code
 Les champs de trame peuvent se faire en CSS avec un motif de points en radial-gradient ou des motifs SVG aux couleurs de la palette ; les illustrations principales doivent être des bitmaps générés. Associez-les à une police de titrage condensée et lourde et à des boutons plats très contrastés.

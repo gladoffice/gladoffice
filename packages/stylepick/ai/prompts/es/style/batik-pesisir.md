@@ -7,6 +7,7 @@ swatch: ["#F4EBDD", "#C2364A", "#E59BB0", "#4F8A5B", "#7EA6CF"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"715235d3"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un ave o un ramo con relleno de puntos en rojo y rosa.
 Las paletas marrones del batik cortesano, el craquelado marcado, las flores vectoriales impresas y los rellenos planos sólidos.
 
 ## Plantilla de prompt de imagen
-`Pesisir coastal batik showing {subject}: fine hand-drawn wax-resist lines with dotted fills on a light cotton ground, bouquets, birds and butterflies, bright red, pink, green and soft blue dyes, a wide patterned border panel along one edge. No text, no logos, no faces.`
+`Batik pesisir costero que muestra {subject}: finas líneas de reserva de cera dibujadas a mano con rellenos de puntos sobre un fondo de algodón claro, ramos, pájaros y mariposas, tintes rojo vivo, rosa, verde y azul suave, un ancho panel de orla estampada a lo largo de un borde. Sin texto, sin logotipos, sin rostros.`

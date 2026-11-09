@@ -7,6 +7,7 @@ swatch: ["#7A1E22", "#2F5A3C", "#1F3B66", "#C7A04A", "#E9DCC1"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"5daf86fa"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 平坦な印刷の装飾、一面の金、明るいパステルの塗装、人物や聖句のパネル。
 
 ## 画像生成プロンプトのテンプレート
-`{subject} framed by Ajami painted woodwork: wooden panels with raised gesso relief, deep red, green and blue paint, gold leaf on the raised edges, dense floral sprays and scrolling cartouches, warm lamplight with soft gold glints. No text, no logos, no faces, no religious figures.`
+`{subject}をアジャミの塗装木工で縁取る：浮き上がったジェッソの浮き彫りを施した木製パネル、深い赤、緑、青の塗装、盛り上がった縁の金箔、密な花の枝飾りと渦巻くカルトゥーシュ、柔らかな金の輝きを帯びた暖かなランプの光。文字、ロゴ、顔、宗教的な人物像は入れない。`

@@ -7,6 +7,7 @@ swatch: ["#D9A441", "#8A5A2B", "#3B2414", "#EFD9A6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"55efa9f6"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une bande concentrique de zigzags brûlés sur jaune miel.
 Un disque plat sans courbure, des peintures vives, un vernis brillant, une gravure mécanique parfaite, des scènes figuratives chargées.
 
 ## Modèle de prompt d’image
-`Engraved calabash showing {subject}: halved gourd bowl with geometric rosettes, zigzags and stylised birds scratched and pyro-engraved through the honey-yellow skin, dark burnt lines and fills, natural gourd sheen. No text, no logos, no faces.`
+`Calebasse gravée représentant {subject} : bol en calebasse coupée en deux avec rosaces géométriques, zigzags et oiseaux stylisés griffés et pyrogravés dans la peau jaune miel, lignes et remplissages brûlés sombres, brillant naturel de la gourde. Sans texte, sans logo, sans visage.`

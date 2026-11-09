@@ -7,6 +7,7 @@ swatch: ["#3B3550", "#6E5E8C", "#B7A9C9", "#E4DCE8", "#8A9A86"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0e3def19"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 直白地讲故事、锐利的细节、明亮的日光、宗教人物。
 
 ## 生图提示词模板
-`Symbolist-poetry mood of {subject}: twilight, still water, a mirror, lilies and veils, soft-edged forms half-dissolved in hazy violet light, pale silvery highlights, pastel and tempera texture, frozen symmetrical composition. No text, no logos, no religious figures, no faces.`
+`{subject}的象征主义诗歌氛围：黄昏，静水，一面镜子，百合与面纱，柔边的形体半溶在朦胧的紫色光线中，淡淡的银色高光，粉彩与蛋彩的质感，凝固的对称构图。不要文字、徽标、宗教人物、人脸。`
 
 ## 文案口吻
 中短句，以暗示为主，第一人称几乎不谈自己。多用通感，声音与颜色互相借用，意义不点破。节奏缓慢，有音乐性。避免解释和直陈。示范：黄昏的钟声沉进池塘，百合便染上了它的颜色。

@@ -7,6 +7,7 @@ swatch: ["#F3EEE2", "#1F4E8C", "#2E8B6E", "#15202A", "#C23B22"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"91156796"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 선명한 금색 윤곽선으로 두른 청록산수, 서양 수채화의 워시, 아크릴 푸어링의 셀 무늬, 네온색, 형태를 알아볼 수 없는 화면.
 
 ## 이미지 프롬프트 템플릿
-`Chinese splashed-colour painting of {subject}: more than half of the picture covered by large, bold pools of opaque mineral azurite blue and malachite green poured onto wet paper, running, pooling and bleeding into each other with soft blooms, dark ink seeping through the colour and tide lines where it dried; the forms half hidden inside these colour masses and revealed only by a few fine, precise dark ink lines and small exactly painted details; one small touch of vermilion; bare paper elsewhere. Not a watercolour sketch and not a drawing filled with colour. No text, no seals, no calligraphy, no logos.`
+`{subject}의 중국 발채 그림(스플래시 컬러 페인팅): 그림의 절반 이상을 덮은, 젖은 종이에 부은 불투명한 광물성 남동석 파랑과 공작석 초록의 크고 대담한 색 웅덩이가 서로 흘러들고 고이고 번지며 부드럽게 피어나고, 색 사이로 스며든 짙은 먹과 마르면서 생긴 물결 자국; 형태는 이 색 덩어리 속에 반쯤 숨어 있다가 몇 가닥의 가늘고 정확한 짙은 먹선과 정밀하게 그린 작은 세부로만 드러나고; 주홍색 한 점; 그 밖에는 종이를 그대로 남김. 수채 스케치나 색을 채운 드로잉처럼 그리지 마세요. 글자, 인장, 서예, 로고는 넣지 마세요.`

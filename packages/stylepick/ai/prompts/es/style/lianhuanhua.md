@@ -7,6 +7,7 @@ swatch: ["#EFE8D8", "#1E1E1E", "#8A8579", "#C9C0AC"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"09f89bac"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo las sombras de tramado cruzado denso sobre papel blanco roto desnudo.
 Aguadas grises, color, líneas de velocidad y globos de diálogo de manga, tramado suelto o irregular, encuadres planos sin ángulo de cámara.
 
 ## Plantilla de prompt de imagen
-`Chinese picture-story-book illustration of {subject}, 1960s–80s style: fine steel-pen lines, cross-hatched shadows in several densities, black ink on off-white paper, cinematic framing with a clear close-up or long shot. No text, no captions, no speech balloons, no logos, no colour.`
+`Ilustración de libro de relatos ilustrados chino (lianhuanhua) de {subject}, al estilo de las décadas de 1960 a 1980: finas líneas de pluma de acero, sombras con tramas cruzadas de varias densidades, tinta negra sobre papel blanco roto, encuadre cinematográfico con un primer plano o un plano general claro. Sin texto, sin leyendas, sin bocadillos, sin logotipos, sin color.`

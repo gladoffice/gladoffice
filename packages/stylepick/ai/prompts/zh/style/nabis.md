@@ -7,6 +7,7 @@ swatch: ["#E9DCC0", "#8C3B3B", "#5D6B3F", "#C79A4A", "#3B3A5A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1f39a87f"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 深远透视、明暗塑形、饱和艳色、细画的人脸、大片素墙。
 
 ## 生图提示词模板
-`Nabis-style painting of {subject}: intimate lamp-lit interior flattened into side-by-side decorative patterns, striped wallpaper, checked cloth and floral curtain merging into one surface, muted plum, olive, ochre, dusty rose and slate blue, matte distemper on cardboard, tilted floor. No text, no logos, no faces.`
+`纳比派风格绘画，描绘{subject}：灯光下的亲密室内空间被压平为并置的装饰图案，条纹壁纸、格纹布和花卉窗帘融为同一个平面，低饱和的梅紫、橄榄绿、赭黄、灰玫瑰和石板蓝，硬纸板上的哑光胶彩，倾斜的地面。不要文字、标志和人脸。`

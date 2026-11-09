@@ -7,6 +7,7 @@ swatch: ["#F1E8D4", "#1A1714", "#C8321E", "#A8243F", "#D9A53A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"70961404"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 가는 윤곽선과 평면 채색, 창백하고 소심한 색, 구조 없이 흩뿌린 젖은 먹, 인장과 제발, 서양식 음영, 빽빽하게 채운 종이.
 
 ## 이미지 프롬프트 템플릿
-`Shanghai-school metal-and-stone freehand painting of {subject} on raw xuan paper: thick, blunt, rough-edged brush lines like carved stone and ancient seal script, every form built from a few heavy black ink strokes, saturated vermilion and rouge-red patches set right against dense black ink, small touches of gamboge yellow and indigo, dry-brush scratches, rustic and clumsy-strong, wide empty paper. No text, no seals, no calligraphy, no logos.`
+`생선지 위에 상하이 화파의 금석 필법으로 그린 {subject}의 사의화: 돌에 새긴 듯, 고대 전서처럼 굵고 뭉툭하며 가장자리가 거친 붓선, 모든 형태를 굵은 먹 획 몇 개로 세움, 짙은 먹 바로 옆에 놓인 채도 높은 주홍과 연지색 얼룩, 등황색과 쪽빛을 조금씩 찍음, 갈필로 긁은 자국, 소박하고 서툰 듯 힘찬 느낌, 넓게 비워 둔 종이. 글자, 인장, 서예, 로고는 넣지 마세요.`

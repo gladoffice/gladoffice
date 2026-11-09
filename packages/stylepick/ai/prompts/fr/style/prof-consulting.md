@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#14284B", "#E4572E", "#6B7480", "#E9ECF0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b4dc899c"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez que les titres-conclusions avec un chiffre mis en avant.
 Pièces d’échecs, pièces de puzzle, ampoules, flèches dans une cible, sommets de montagne, gens désignant un tableau blanc.
 
 ## Modèle de prompt d’image
-`Management-consulting visual style showing {subject}: crisp daylight, glass and pale stone surfaces, navy and cool grey palette with one sharp orange accent, clean geometric composition, generous negative space. No text, no logos, no chess pieces, no puzzle pieces, no faces.`
+`Style visuel conseil en management montrant {subject} : lumière du jour nette, surfaces de verre et de pierre claire, palette bleu marine et gris froid avec un seul accent orange vif, composition géométrique épurée, espace vide généreux. Pas de texte, pas de logo, pas de pièces d’échecs, pas de pièces de puzzle, pas de visage.`
 
 ## Au-delà des codes
 Laissez un grand graphique bien légendé porter chaque page à la place des photos ; composez comme un rapport court aux constats numérotés ; montrez de vrais schémas esquissés ou des cartes de notes adhésives.

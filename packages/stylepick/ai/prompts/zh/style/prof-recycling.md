@@ -7,6 +7,7 @@ swatch: ["#EEEBE0", "#3F8F4F", "#A7C957", "#7A5C3E", "#2E4B5C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9b33ffe5"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 绿色地球、捧着幼苗的双手、满屏树叶图标、当装饰的回收箭头、冒充企业环保成绩的森林图库照。
 
 ## 生图提示词模板
-`Recycling visual style showing {subject}: close-up of sorted materials such as compressed paper bales, glass cullet and plastic flakes, raw daylight, uncoated recycled-paper texture, leaf green and earth palette, orderly composition. No text, no logos, no globes, no faces.`
+`展现{subject}的环保与回收视觉风格：分拣后的材料特写，如压缩的废纸捆、碎玻璃料和塑料碎片，不加修饰的日光，未涂布的再生纸质感，叶绿与大地色配色，井然有序的构图。不要文字，不要标志，不要地球仪，不要人脸。`
 
 ## 不落俗套的做法
 像拍珍贵物品一样拍材料；印在看得见再生纤维斑点的纸上；把真实数字，比如本月分拣多少吨，大大地刷在厂区墙上。

@@ -7,6 +7,7 @@ swatch: ["#F3EEE2", "#E4DCC8", "#4A2E1C", "#B89C78"]
 winsBack: []
 finish: [iridescent]
 tier: short
+source: {"prompt":"5b1ff9fa"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 透明玻璃；不透光的白瓷砖；冷蓝光；度假村式装饰。
 
 ## 生图提示词模板
-`Philippine capiz shell window showing {subject}: sliding dark hardwood frames with a grid of small square translucent capiz shell panes, soft pearly light diffusing through, faint iridescence, warm wooden interior. No text, no logos, no faces.`
+`菲律宾海月贝窗，画面呈现{subject}：可推拉的深色硬木窗框，嵌着网格状排列的小块方形半透明海月贝窗片，柔和的珍珠色光线从中透出，隐约的虹彩，温暖的木质室内。不要文字，不要标志，不要人脸。`

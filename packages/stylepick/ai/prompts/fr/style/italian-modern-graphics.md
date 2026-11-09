@@ -7,6 +7,7 @@ swatch: ["#F2EDE3", "#D9381E", "#141414", "#D99A2B", "#2F5D8A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d7fa2441"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un cercle ou un arc vermillon qui chevauche une barre noire.
 Les grilles photo à la suisse, les dégradés, le détail dense, les clichés de vacances sur la Riviera.
 
 ## Modèle de prompt d’image
-`Mid-century Italian modernist poster showing {subject}: the subject abstracted into bold flat geometric shapes with a few witty overlaps, vermilion red, black and ochre on off-white paper, generous space, crisp offset printing. No text, no logos, no faces.`
+`Affiche moderniste italienne du milieu du XXe siècle montrant {subject} : le sujet abstrait en formes géométriques plates et audacieuses avec quelques chevauchements pleins d’esprit, rouge vermillon, noir et ocre sur papier blanc cassé, espace généreux, impression offset nette. Aucun texte, aucun logo, aucun visage.`

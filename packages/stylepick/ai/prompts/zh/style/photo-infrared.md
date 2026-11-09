@@ -7,6 +7,7 @@ swatch: ["#F3E6EE", "#E58FB5", "#1E2A4A", "#F7F4EF", "#6B7C9A"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"fbef2065"}
 ---
 
 ## 做法
@@ -22,7 +23,7 @@ tier: full
 不符合红外规律的随意色相偏移、霓虹描边、色调分离、卡通天空、后期加上的发光边缘。
 
 ## 生图提示词模板
-`Colour infrared photograph of {subject}: foliage turned white and pink, deep dark sky, dreamlike false colours, fine grain, bright daylight. No text, no logos, no people, no faces.`
+`{subject}的彩色红外摄影：植被变成白色和粉色，天空深邃发暗，梦幻般的伪彩色，细腻颗粒，明亮的日光。不要文字、标志、人物和人脸。`
 
 ## 代码实现提示
 图像必须是位图照片。配色取自照片：深藏青底或浅粉白底，品红作唯一点缀。界面元素保持简单扁平，让照片里的颜色偏移成为主角。

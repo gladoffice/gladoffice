@@ -7,6 +7,7 @@ swatch: ["#D9CDB4", "#8B6A45", "#4A3B2C", "#EFE8DA", "#6E7B6A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a7cc4025"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 속임수를 드러내는 깊은 원근, 일관되지 않은 그림자, 카툰 윤곽선, 3D 렌더 광택.
 
 ## 이미지 프롬프트 템플릿
-`Trompe-l'oeil painting of {subject}: life-size objects on a flat painted surface, one consistent light with crisp cast shadows, a wooden board or a shallow niche, exact wood grain and paper texture, a painted frame edge breaking the border, shallow depth. No text, no logos, no faces.`
+`{subject}의 트롱프뢰유 회화: 평평한 그림 표면 위의 실물 크기 사물, 일관된 하나의 빛과 선명한 드리운 그림자, 나무판이나 얕은 벽감, 정확한 나뭇결과 종이 질감, 경계를 깨고 나오는 그려진 액자 가장자리, 얕은 깊이. 글자, 로고, 얼굴은 넣지 마세요.`

@@ -7,6 +7,7 @@ swatch: ["#F4F0E6", "#2E7FC1", "#F2B51D", "#2E9E5B", "#D9472B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ee8a6d7b"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une bande d’éclats émaillés dans du mortier blanc.
 Tesselles carrées en grille, surfaces planes, couleurs dans l’ordre de l’arc-en-ciel, éclats sans joints.
 
 ## Modèle de prompt d’image
-`Catalan trencadís mosaic showing {subject}: irregular broken glazed tile and crockery shards set in white mortar over curving organic forms, bright blue, yellow, green and red fragments with a few patterned pieces, Mediterranean sunlight. No text, no logos, no faces.`
+`Mosaïque trencadís catalane montrant {subject} : éclats irréguliers de carreaux émaillés et de vaisselle brisée, scellés dans un mortier blanc sur des formes organiques courbes, fragments bleus, jaunes, verts et rouges avec quelques pièces à motifs, soleil méditerranéen. Pas de texte, pas de logo, pas de visage.`

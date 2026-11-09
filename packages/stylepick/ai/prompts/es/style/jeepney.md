@@ -7,6 +7,7 @@ swatch: ["#C8102E", "#F4D03F", "#1F5AA6", "#D9D9D9", "#1E8449"]
 winsBack: []
 finish: [chrome]
 tier: short
+source: {"prompt":"c93689d5"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una banda de rayas esmaltadas con finos filetes y un borde cromado.
 Nombres y eslóganes legibles, figuras religiosas, colores pastel desvaídos, superficies mates, un autobús corriente con pegatinas.
 
 ## Plantilla de prompt de imagen
-`Philippine jeepney art showing {subject}: polished chrome and stainless panels, hand-painted enamel stripes, flames, stars and small landscape panels, chrome horse ornaments, saturated red, yellow, blue and green with pinstriping, bright daylight. No readable text, no logos, no faces, no religious figures.`
+`Arte de jeepney filipino que muestra {subject}: paneles de cromo pulido y acero inoxidable, franjas de esmalte pintadas a mano, llamas, estrellas y pequeños paneles con paisajes, adornos de caballos cromados, rojo, amarillo, azul y verde saturados con filetes finos, luz diurna brillante. Sin texto legible, sin logotipos, sin rostros, sin figuras religiosas.`

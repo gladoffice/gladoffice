@@ -7,6 +7,7 @@ swatch: ["#D8CFB8", "#8C8A80", "#3A3F3A", "#7CFF6B", "#F2A33A"]
 winsBack: [cyan-neon-on-black, mono-costume]
 finish: [matte]
 tier: short
+source: {"prompt":"5ce32f78"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 タッチスクリーン、洗練されたガラス、ホログラム、ネオンの街路、フルカラーUI、画面上の読める文字は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Cassette-futurism scene showing {subject}: retro sci-fi control room, chunky beige and grey consoles, monochrome green and amber CRT screens with abstract graphs, toggle switches, coiled cables, reel-to-reel tape drives, hazy fluorescent light, slight film grain. No text, no logos, no faces.`
+`{subject}を見せるカセットフューチャリズムの場面：レトロSFの制御室、ずんぐりしたベージュとグレーのコンソール、抽象的なグラフを映す緑とアンバーの単色CRT画面、トグルスイッチ、渦巻状のケーブル、オープンリール式のテープドライブ、かすんだ蛍光灯の光、わずかなフィルムグレイン。文字、ロゴ、顔は入れない。`

@@ -7,6 +7,7 @@ swatch: ["#F6EFE0", "#2A2320", "#C8322B", "#1F5A9E", "#E8B32C"]
 winsBack: [basic-shape-clipart]
 finish: [matte]
 tier: short
+source: {"prompt":"d80d7709"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un motif symétrique de fleurs et d’oiseaux ou une bande de
 Ombrage et perspective, dégradés, proportions réalistes, couleurs boueuses ou pastel, copie d’un motif régional protégé.
 
 ## Modèle de prompt d’image
-`Folk art painting of {subject}: flat hand-painted shapes in bright pure red, blue, yellow and green on a cream ground, symmetrical arrangement around a central motif, mirrored stylised flowers, leaves and birds, naive proportions, small dots and tendrils filling the space, a painted border band, visible brush strokes, no shading. No text, no logos, no people.`
+`Peinture d’art populaire représentant {subject} : formes plates peintes à la main en rouge, bleu, jaune et vert purs et vifs sur fond crème, disposition symétrique autour d’un motif central, fleurs, feuilles et oiseaux stylisés en miroir, proportions naïves, petits points et vrilles remplissant l’espace, une bande de bordure peinte, coups de pinceau visibles, sans ombrage. Sans texte, sans logo, sans personne.`

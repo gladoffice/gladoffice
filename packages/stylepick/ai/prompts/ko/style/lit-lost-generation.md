@@ -7,6 +7,7 @@ swatch: ["#F0E4C8", "#2F4B5C", "#B5523B", "#8D9A82", "#2A2723"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"276b9652"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 플래퍼 의상, 샴페인의 반짝임, 세피아 필터, 재즈 시대의 상투적 표현.
 
 ## 이미지 프롬프트 템플릿
-`Lost Generation mood showing {subject}: a 1920s café terrace table in hard afternoon sun, two half-finished drinks, folded unlettered newsprint and a blank railway-ticket slip, striped awning shadow, flat gouache like an old travel poster, sun-bleached cream, sea blue and terracotta. No text, no letters, no numerals, no logos, no faces.`
+`잃어버린 세대 분위기로 표현한 {subject}: 쨍한 오후 햇살 속 1920년대 카페 테라스 탁자, 반쯤 비운 음료 두 잔, 글자가 없는 접힌 신문지와 비어 있는 기차표 쪽지, 줄무늬 차양의 그림자, 오래된 여행 포스터 같은 평평한 구아슈, 햇볕에 바랜 크림색, 바다 파랑, 테라코타. 텍스트, 글자, 숫자, 로고, 얼굴은 넣지 마세요.`
 
 ## 카피의 어조
 쉬운 단어로 짧은 평서문을 쓰고 “그리고”로 이으세요. 감정은 대화로 전하고 화자는 절대 직접 이름 붙이지 않게 하세요. 부사와 감정을 명시하는 표현은 피하세요. 예: 우리는 두 잔 더 마셨고 그러고 나서 해가 졌고 날이 추웠다.

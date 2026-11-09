@@ -7,6 +7,7 @@ swatch: ["#FBF3E6", "#E9C7A6", "#B7743A", "#5A3B26", "#F2D9D3"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"295fb160"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo el fondo crema con un tono pastel y una palabra dibujada a mano.
 Iconos de espigas y rodillos de amasar, gorros de chef, bordes de cuadros vichy por todas partes, cupcakes de clip art, fuentes caligráficas en cada título.
 
 ## Plantilla de prompt de imagen
-`Bakery visual style showing {subject}: soft morning light on a floury wooden bench, golden crusts, scored loaves and pastry layers, cream, flour white, crust brown and a touch of pastel pink, warm relaxed composition, soft grain. No text, no logos, no wheat-sheaf icons, no faces.`
+`Estilo visual de panadería que muestra {subject}: suave luz de mañana sobre un banco de madera enharinado, cortezas doradas, hogazas con cortes y capas de hojaldre, crema, blanco harina, marrón corteza y un toque de rosa pastel, composición cálida y relajada, grano suave. Sin texto, sin logotipos, sin iconos de gavillas de trigo, sin rostros.`
 
 ## Más allá de lo convencional
 Muestra el proceso al amanecer, la masa que fermenta y los hornos que se abren; presenta el horario de horneado como gráfico principal; usa bolsas de papel, cordel y tarjetas de precios como sistema visual.

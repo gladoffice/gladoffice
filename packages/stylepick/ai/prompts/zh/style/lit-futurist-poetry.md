@@ -7,6 +7,7 @@ swatch: ["#F1ECE0", "#111111", "#D2261E", "#8C8C86"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"226fdaea"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 字母或口号、旗帜、战争图像、镀铬科幻、柔和渐变、平稳居中的版式。
 
 ## 生图提示词模板
-`Futurist poetry-inspired composition showing {subject}: irregular black and red ink masses, thick rules, arrows and speed lines on off-white paper, steep diagonals and abrupt changes of scale radiating from one point, letterpress ink texture without letterforms. No text, no letters, no numerals, no logos, no flags, no political emblems, no war imagery, no faces.`
+`受未来主义诗歌启发、展现{subject}的构图：不规则的黑色与红色墨块、粗线条、箭头和速度线落在米白纸上，陡峭的斜线和突兀的尺度变化从一点向外放射，凸版印刷的墨迹质感，但不出现字形。不要文字、字母、数字、徽标、旗帜、政治徽记、战争画面、人脸。`
 
 ## 文案口吻
 只留名词和直接表示动作的动词，删掉形容词和标点，夹进数字和象声词；节奏不断加速。避免怀旧和柔软的描写。示范：引擎 轰鸣 两百公里 道路 溶解 光

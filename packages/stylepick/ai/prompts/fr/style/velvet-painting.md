@@ -7,6 +7,7 @@ swatch: ["#0B0A0C", "#E8462E", "#F2B33D", "#2FA39A", "#F4EDE0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"874361b8"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une forme saturée et lumineuse sur un noir de velours.
 Les fonds noirs peints qui paraissent plats, les bords nets de vecteur, les portraits de célébrités, les scènes encombrées.
 
 ## Modèle de prompt d’image
-`Black velvet painting of {subject}: saturated oil colours laid in a few loaded strokes on black velvet, unpainted velvet as background and deepest shadow, glowing highlights, soft fuzzy edges from the pile, single centred subject. No text, no logos, no faces.`
+`Peinture sur velours noir de {subject} : huiles saturées posées en quelques touches chargées sur du velours noir, velours laissé nu comme fond et ombre la plus profonde, rehauts rayonnants, bords doux et duveteux dus au poil, un seul sujet centré. Pas de texte, pas de logo, pas de visage.`

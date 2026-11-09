@@ -7,6 +7,7 @@ swatch: ["#E6DCC6", "#2D3A4A", "#8C5A2B", "#B89A5E", "#5E6E78"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"628e6ef2"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez que la composition en longue frise horizontale.
 Héros bodybuildés, clichés d’heroic fantasy, reflets d’objectif d’affiche de cinéma, gros plans de visages.
 
 ## Modèle de prompt d’image
-`Epic-poem scale scene of {subject}: vast sea and mountain landscape under a towering sky, tiny distant ships or travellers in profile, long horizontal frieze-like composition, low raking sun, stone and bronze tones. No text, no logos, no faces.`
+`Scène à l’échelle d’un poème épique représentant {subject} : vaste paysage de mer et de montagne sous un ciel immense, minuscules navires ou voyageurs lointains de profil, longue composition horizontale en forme de frise, soleil bas et rasant, tons de pierre et de bronze. Pas de texte, pas de logo, pas de visage.`
 
 ## Ton des textes
 Longues phrases mesurées, au pas régulier, à la troisième personne, vocabulaire élevé mais simple ; énumérations de lieux et de navires, comparaisons tirées de la mer et du temps. Évitez l’ironie moderne. Exemple : Neuf jours ils ramèrent contre le vent gris, et le dixième la côte se leva comme un souffle retenu.

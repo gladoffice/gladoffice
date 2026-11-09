@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#FF6B4A", "#3BA6FF", "#FFD447", "#21324A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"54870fb8"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez que la bulle de dialogue, dans une seule couleur vive.
 Rangées de drapeaux, monuments en collage, « bonjour » dans vingt alphabets, toques de diplômés, lettres qui s’envolent des livres.
 
 ## Modèle de prompt d’image
-`Language-school visual style showing {subject}: bright classroom or city-street scene, notebooks, flash cards and a folded city map, cheerful coral, sky-blue and yellow palette, soft daylight, lively layered composition. No text, no logos, no national flags, no famous landmarks, no faces.`
+`Style visuel école de langues montrant {subject} : salle de classe lumineuse ou scène de rue en ville, cahiers, cartes mémoire et plan de ville plié, palette gaie de corail, bleu ciel et jaune, douce lumière du jour, composition vivante en plans superposés. Pas de texte, pas de logo, pas de drapeau national, pas de monument célèbre, pas de visage.`
 
 ## Au-delà des codes
 Servez-vous de l’écriture ou des signes de ton de la langue comme motifs ; photographiez les lieux ordinaires où on la parle, un étal de marché ; codez les niveaux sur une seule gamme de couleur.

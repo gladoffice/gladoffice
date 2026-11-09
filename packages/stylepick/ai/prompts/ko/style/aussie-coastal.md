@@ -7,6 +7,7 @@ swatch: ["#F5F0E6", "#D9CBB0", "#7E9C88", "#3E8EC4", "#E8A87C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6e7e8d7b"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 캥거루와 코알라의 상투적 표현, 호주 원주민 점무늬, 열대 야자수와 플라밍고, 네온 해변색, 네이비와 흰색의 요트 스타일은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Australian coastal style showing {subject}: hard bright midday light, sun-bleached grey timber, whitewashed walls, sand and linen, eucalyptus sage and gum leaves, clear hot blue sky, one faded coral accent, short crisp shadows, open airy composition. No text, no logos, no people, no faces, no dot painting.`
+`호주 코스탈 스타일로 표현한 {subject}: 강하고 밝은 한낮의 빛, 햇볕에 바랜 회색 목재, 회칠한 벽, 모래색과 리넨, 유칼립투스 세이지와 검 나뭇잎, 맑고 뜨거운 푸른 하늘, 바랜 코랄 포인트 하나, 짧고 선명한 그림자, 탁 트인 개방적인 구도. 텍스트, 로고, 사람, 얼굴, 도트 페인팅은 넣지 마세요.`

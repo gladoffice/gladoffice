@@ -7,6 +7,7 @@ swatch: ["#EDE8DE", "#8C8A84", "#8E2F2A", "#2F4A6B", "#3B332B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4d5ee281"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 느슨하고 회화적인 붓질, 가벼운 파스텔 분위기, 말리는 장식, 가파른 대각선, 얼굴과 영웅 인물, 온통 금색인 표현.
 
 ## 이미지 프롬프트 템플릿
-`Neoclassical painting of {subject}: crisp contours, smooth invisible brushwork, frieze-like arrangement parallel to the picture plane, cool marble light, stone white and grey with muted red and deep blue, plain columns. No text, no logos, no faces, no people.`
+`{subject}의 신고전주의 회화: 또렷한 윤곽, 붓 자국이 보이지 않는 매끈한 붓질, 화면과 평행한 프리즈 같은 배치, 차가운 대리석 빛, 돌 같은 흰색과 회색에 차분한 빨강과 짙은 파랑, 장식 없는 기둥. 텍스트, 로고, 얼굴, 사람을 넣지 마세요.`

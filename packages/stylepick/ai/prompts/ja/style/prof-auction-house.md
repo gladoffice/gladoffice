@@ -7,6 +7,7 @@ swatch: ["#ECEAE5", "#1F1F1F", "#2F4A3E", "#8C7B63"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0c8bd08e"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 競売の木槌、何にでも付ける金の額縁、シャンパンを持つ正装の群衆、赤いベルベットのロープ。
 
 ## 画像生成プロンプトのテンプレート
-`Auction-house catalogue style showing {subject}: a single object on a seamless grey sweep, soft directional studio light, catalogue-spread composition with a large empty margin, saleroom with dark green walls. No text, no logos, no faces.`
+`{subject}を表したオークションハウスのカタログ様式：継ぎ目のないグレーのバックに置いた単体の物、柔らかな指向性のスタジオ光、大きな余白を取ったカタログ見開きの構図、濃い緑の壁のセールルーム。文字、ロゴ、顔は入れないでください。`
 
 ## 定番から一歩進めるには
 欠け、作者や製造者の印、補修した縫い目など、状態の細部を接写で見せてください。オンライン販売はページをめくれる印刷図録のように構成し、各競売に独自の壁色を割り当ててください。

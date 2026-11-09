@@ -7,6 +7,7 @@ swatch: ["#F2C230", "#D6302B", "#1F6FB2", "#2E8B57", "#FFFFFF"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"5ff89f1c"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una banda de franjas vivas con borde en zigzag.
 Nombres y frases legibles, imágenes religiosas, colores desvaídos, aspecto de plástico brillante y clichés de cartel turístico.
 
 ## Plantilla de prompt de imagen
-`Colombian chiva bus painting showing {subject}: wooden panels painted in bright yellow, red, blue and green horizontal stripes, zigzag and diamond borders, small framed mountain-village landscapes, visible wood grain and brushwork, symmetrical. No readable text, no logos, no faces.`
+`Pintura de bus chiva colombiano que muestra {subject}: paneles de madera pintados con franjas horizontales de amarillo, rojo, azul y verde vivos, cenefas de zigzags y rombos, pequeños paisajes enmarcados de pueblos de montaña, veta de la madera y pinceladas visibles, simétrico. Sin texto legible, sin logotipos, sin rostros.`

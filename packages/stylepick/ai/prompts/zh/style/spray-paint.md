@@ -7,6 +7,7 @@ swatch: ["#2B2B2E", "#FF4F79", "#2FD3C6", "#FFD23F", "#8A8D91"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d97505f4"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 字母和签名涂鸦、完美的矢量边、光滑的电脑渐变、到处都是流痕。
 
 ## 生图提示词模板
-`Spray-paint artwork of {subject} on a rough concrete wall: soft overspray halos, a few paint drips, stencil-sharp edges in places, layered flat fills in three to five colors, wall texture showing through. No text, no lettering, no tags, no logos, no faces.`
+`{subject}的喷漆作品，喷在粗糙的混凝土墙上：柔和的过喷光晕，几处颜料流痕，部分地方有模版般锐利的边缘，三到五种颜色层层平涂，墙面质感透出来。不要文字，不要字母造型，不要涂鸦签名，不要标志，不要人脸。`

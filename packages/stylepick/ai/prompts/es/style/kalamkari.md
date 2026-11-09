@@ -7,6 +7,7 @@ swatch: ["#A8322A", "#2C3E66", "#D4A537", "#1E1A17", "#EADFC8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"95068dfc"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo el contorno negro dibujado a mano con relleno rojo de rubia, como bord
 Deidades y escenas narrativas de templos, líneas digitales pulcras, colores sintéticos de neón, grandes zonas vacías.
 
 ## Plantilla de prompt de imagen
-`Kalamkari hand-painted cotton textile showing {subject}: pen-drawn iron-black outlines, vegetable-dye madder red, indigo and mustard fills, dense flowering vines, trees and birds, patterned borders, unbleached cotton ground with slight dye bleed. No text, no logos, no deities, no religious scenes.`
+`Textil de algodón pintado a mano kalamkari que muestra {subject}: contornos negro hierro dibujados con pluma, rellenos de rojo de rubia, índigo y mostaza con tintes vegetales, densas enredaderas floridas, árboles y aves, bordes estampados, fondo de algodón sin blanquear con ligero sangrado del tinte. Sin texto, sin logotipos, sin deidades, sin escenas religiosas.`

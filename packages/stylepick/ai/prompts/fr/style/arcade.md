@@ -7,6 +7,7 @@ swatch: ["#000000", "#00E5FF", "#FF2E88", "#FFE600", "#39FF14"]
 winsBack: [glow, cyan-neon-on-black, pure-black]
 finish: [fluorescent]
 tier: short
+source: {"prompt":"d1027e0f"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que de légères lignes de balayage avec un contour vectoriel lumi
 Le modelé lisse haute résolution, de vrais personnages ou bornes de jeux, des scores lisibles, les couchers de soleil et palmiers synthwave.
 
 ## Modèle de prompt d’image
-`1980s arcade-game art showing {subject}: thin glowing neon vector lines or chunky pixel sprites on pure black, single-pixel starfield, simple grid floor, horizontal scanlines with faint phosphor bloom, cyan, magenta and yellow. No text, no score numbers, no logos, no copyrighted characters.`
+`Art de jeu d’arcade des années 1980 montrant {subject} : fines lignes vectorielles néon lumineuses ou gros sprites en pixels sur noir pur, champ d’étoiles d’un pixel, sol quadrillé simple, lignes de balayage horizontales avec une faible diffusion de phosphore, cyan, magenta et jaune. Pas de texte, pas de chiffres de score, pas de logo, pas de personnage protégé par le droit d’auteur.`

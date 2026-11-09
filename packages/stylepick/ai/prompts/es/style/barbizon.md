@@ -7,6 +7,7 @@ swatch: ["#C9C4B0", "#5E6B45", "#7A5A3A", "#3D3A2E", "#A9A48C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"aa16eb62"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo la paleta apagada de oliva y tierra de sombra bajo un cielo gris suave
 Los atardeceres dramáticos, los verdes saturados, las grandes montañas o ruinas pintorescas, el detalle fotográfico y las figuras sentimentales.
 
 ## Plantilla de prompt de imagen
-`Barbizon-school landscape of {subject}: forest edge, pond and open field under an overcast sky, low horizon, earthy olive, moss green, umber and warm grey, loose but careful oil brushwork painted outdoors, soft grey daylight. No text, no logos, no faces.`
+`Paisaje de la Escuela de Barbizon de {subject}: linde del bosque, estanque y campo abierto bajo un cielo cubierto, horizonte bajo, oliva terroso, verde musgo, tierra de sombra y gris cálido, pincelada al óleo suelta pero cuidada, pintada al aire libre, suave luz diurna gris. Sin texto, sin logotipos, sin rostros.`

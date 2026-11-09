@@ -7,6 +7,7 @@ swatch: ["#1A1414", "#8E1B1B", "#D4A537", "#F0D58A", "#1F3B2E"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"8bf432ea"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un borde estrecho de roleos de llamas doradas sobre rojo profundo o ne
 Budas, deidades, guardianes de templos o cualquier figura sagrada, clichés de elefantes, amarillo plano en lugar de pan de oro, roleos sueltos sin simetría.
 
 ## Plantilla de prompt de imagen
-`Thai lai thai ornament style showing {subject}: flame-like kranok scrolls and flowing vine tendrils in gold leaf on deep red or black lacquer, tight symmetrical repeats inside framed panels, fine crisp gold lines, soft lacquer gloss. No text, no logos, no faces, no religious figures, no deities.`
+`Estilo de ornamentación tailandesa lai thai que muestra {subject}: roleos kranok en forma de llama y zarcillos de enredadera fluidos en pan de oro sobre laca roja intensa o negra, repeticiones simétricas apretadas dentro de paneles enmarcados, líneas doradas finas y nítidas, suave brillo de laca. Sin texto, sin logotipos, sin rostros, sin figuras religiosas, sin deidades.`

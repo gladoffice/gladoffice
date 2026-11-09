@@ -7,6 +7,7 @@ swatch: ["#F4F1E8", "#C8402E", "#2B4C7E", "#1E1E1E", "#7A9A4A"]
 winsBack: [basic-shape-clipart]
 finish: [matte]
 tier: short
+source: {"prompt":"08bddcf0"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 수량이 많음을 나타내려고 기호를 키우기, 윤곽선과 그라데이션, 수량을 나타내지 않는 장식 아이콘, 네 가지를 넘는 색상, 불균등한 간격.
 
 ## 이미지 프롬프트 템플릿
-`Isotype pictogram chart style showing {subject}: rows of identical flat silhouette pictograms, one symbol per unit, three or four flat colours on cream, strict grid alignment, equal spacing. No text, no numbers, no logos, no faces.`
+`{subject}의 모습을 담은 아이소타이프 픽토그램 차트 스타일: 똑같은 평면 실루엣 픽토그램을 줄지어 늘어놓고 단위마다 기호 하나, 크림색 바탕에 평평한 세네 가지 색, 엄격한 격자 정렬, 같은 간격. 글자, 숫자, 로고, 얼굴은 넣지 마세요.`

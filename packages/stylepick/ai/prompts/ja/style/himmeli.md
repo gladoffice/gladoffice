@@ -7,6 +7,7 @@ swatch: ["#D9B76A", "#B8913F", "#F2EDE3", "#6B5A3A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0801a073"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 曲線、染色やラメ加工の藁、雑然とした背景、プラスチックや針金のような見た目。
 
 ## 画像生成プロンプトのテンプレート
-`Himmeli straw mobile showing {subject}: golden rye-straw tubes threaded into nested octahedra, diamonds and pyramids, suspended in front of a pale plaster wall, soft daylight, thin geometric shadows. No text, no logos, no faces.`
+`{subject}を表したヒンメリのわら飾り：金色のライ麦の藁の筒を糸に通して入れ子の八面体、菱形、ピラミッドに組み、淡い漆喰の壁の前に吊るし、柔らかな昼の光と細い幾何学的な影。文字なし、ロゴなし、顔なし。`

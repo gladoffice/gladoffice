@@ -7,6 +7,7 @@ swatch: ["#5B4636", "#8A7A68", "#3E4A3A", "#C9B79C", "#2B2A28"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d7d7389c"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que la brique recuite associée au bois teinté sombre.
 Enduit blanc, grandes boîtes de verre, pelouses tondues, peinture vive, un bâtiment posé sur le terrain au lieu d’y être ancré.
 
 ## Modèle de prompt d’image
-`Sydney School architecture rendering {subject}: clinker and recycled brick walls, dark-stained timber beams and clerestory windows, low roofs stepping down a bushland slope among eucalypts, earthy browns and greys, dappled light. No text, no logos, no people, no faces.`
+`Rendu d’architecture de l’école de Sydney représentant {subject} : murs en briques de clinker et de récupération, poutres en bois teinté foncé et fenêtres hautes en claire-voie, toits bas qui descendent en gradins une pente couverte de bush parmi les eucalyptus, bruns et gris terreux, lumière tachetée. Pas de texte, pas de logo, pas de personne, pas de visage.`

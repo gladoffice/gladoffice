@@ -7,6 +7,7 @@ swatch: ["#F5F5F3", "#BDBDBA", "#7A7A77", "#3A3A39", "#121212"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"77c42e15"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que le ciel sombre qui détache les nuages blancs.
 Les demi-teintes grises boueuses, les halos HDR le long des crêtes, le grain visible, le virage sépia, un petit objet pour sujet sans profondeur.
 
 ## Modèle de prompt d’image
-`Large-format black-and-white landscape photograph of {subject}: full tonal scale from true black to clean white with many distinct greys, sharp from textured foreground to distant horizon, darkened sky with sculpted white clouds, low level camera, no visible grain. No text, no logos, no faces.`
+`Photographie de paysage grand format en noir et blanc montrant {subject} : échelle tonale complète du vrai noir au blanc pur avec de nombreux gris distincts, nette du premier plan texturé jusqu’à l’horizon lointain, ciel assombri avec des nuages blancs sculptés, appareil placé bas, aucun grain visible. Pas de texte, pas de logo, pas de visage.`

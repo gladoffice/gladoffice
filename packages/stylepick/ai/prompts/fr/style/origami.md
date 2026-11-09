@@ -7,6 +7,7 @@ swatch: ["#F2EFEA", "#D94F3D", "#2F5D8A", "#E8B647", "#BDB7AD"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"5b976ec7"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une silhouette de papier plié ou un motif de plis à facette
 Des formes découpées ou collées, des surfaces courbes et organiques, du papier imprimé, des scènes encombrées, un rendu plastique brillant.
 
 ## Modèle de prompt d’image
-`Origami model of {subject}: folded from a single square sheet of solid-coloured paper, crisp mountain and valley creases, flat faceted planes, faint unfolded crease lines, soft side light, plain matte background with wide empty space. No text, no logos, no faces.`
+`Modèle d’origami représentant {subject} : plié dans une seule feuille de papier carrée de couleur unie, plis montagne et vallée nets, plans plats à facettes, faibles lignes de pliure laissées par le dépliage, douce lumière latérale, fond uni mat avec un large espace vide. Pas de texte, pas de logo, pas de visage.`

@@ -7,6 +7,7 @@ swatch: ["#6F6E6B", "#F2C14E", "#3FA7D6", "#E4572E", "#F5F1E8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1bb326d8"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une couleur de craie vive où perce le grain de l’asphalte.
 Le papier lisse, les dégradés numériques propres, les couleurs délavées, des personnes qui posent, un trottoir invisible.
 
 ## Modèle de prompt d’image
-`Pavement chalk art of {subject}: large chalk and soft-pastel drawing on rough grey asphalt, saturated colours blended by hand, stone grain showing through, cracks and kerb visible at the edges, slight anamorphic depth, seen from above at an angle. No text, no logos, no people, no faces.`
+`Dessin à la craie au sol représentant {subject} : grand dessin à la craie et au pastel tendre sur un asphalte gris rugueux, couleurs saturées estompées à la main, grain de la pierre qui transparaît, fissures et bordure de trottoir visibles sur les bords, légère profondeur anamorphique, vu d’en haut sous un angle. Pas de texte, pas de logo, pas de personne, pas de visage.`

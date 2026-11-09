@@ -7,6 +7,7 @@ swatch: ["#2C7FB8", "#F2C12E", "#D9412B", "#2E8B57", "#1C1C1C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e5326847"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que les cernes sombres et les aplats vifs pour une petite scène d
 Des hommes politiques ou personnalités réelles, des légendes lisibles, le fondu pictural, les palettes ternes, l’abstraction de galerie.
 
 ## Modèle de prompt d’image
-`Congolese popular painting showing {subject}: acrylic on canvas, flat bright colours, firm dark outlines, crowded street, bar or river scene with satirical exaggeration, a painted caption panel left blank, sign-painter finish, painted frame border. No identifiable real people, no logos, no text, no party emblems or slogans.`
+`Peinture populaire congolaise montrant {subject} : acrylique sur toile, couleurs vives en aplat, contours sombres et fermes, scène de rue, de bar ou de fleuve bondée avec une exagération satirique, un cartouche de légende peint laissé vide, finition de peintre en lettres, bordure de cadre peinte. Aucune personne réelle identifiable, aucun logo, aucun texte, aucun emblème ni slogan de parti.`

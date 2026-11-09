@@ -7,6 +7,7 @@ swatch: ["#123F7A", "#2D63A6", "#8FB2D9", "#F3F1EA"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ea4268b5"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 青と白以外の色、写真のような奥行き、均一なデジタルの青い塗り、鮮明なベクターの縁。
 
 ## 画像生成プロンプトのテンプレート
-`Cyanotype sun print of {subject}: Prussian blue ground with white and pale blue silhouettes, soft photogram edges, visible brush strokes where the paper was coated, rough watercolor-paper margin. No text, no logos, no colors other than blue and white, no faces.`
+`{subject}のサイアノタイプの日光焼き：プロシアンブルーの地に白と淡い青のシルエット、柔らかなフォトグラムの縁、紙に塗った刷毛跡が見え、ざらついた水彩紙の余白。文字、ロゴ、青と白以外の色、顔は入れないでください。`

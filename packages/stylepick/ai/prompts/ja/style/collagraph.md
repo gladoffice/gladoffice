@@ -7,6 +7,7 @@ swatch: ["#EFE8DA", "#3A3530", "#8C6A4A", "#5F7266", "#C7B9A3"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d95d4842"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 滑らかな単色面、細密な線描、デジタルのテクスチャの重ね合わせ、鮮やかなインク、大きな形のない雑然としたコラージュ。
 
 ## 画像生成プロンプトのテンプレート
-`Collagraph print of {subject}: plate built from glued card, fabric, string, sand and leaves, each material printing its own texture, embossed relief edges, two or three earthy inks partly wiped back, large simple shapes on heavy soft paper. No text, no logos, no faces.`
+`{subject}のコラグラフ版画：貼り合わせたカード、布、ひも、砂、葉で組み上げた版、素材それぞれが固有の質感を刷り出し、エンボスの浮き彫りの縁、2〜3色の土色のインクを一部拭き取り、厚手の柔らかな紙に大きな単純な形。文字、ロゴ、顔は入れない。`

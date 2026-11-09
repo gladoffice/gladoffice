@@ -7,6 +7,7 @@ swatch: ["#E9ECEE", "#C7302B", "#2A5DA8", "#F2C230", "#3A8C5C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"51e34611"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un élément de structure apparent peint d’un seul aplat de
 La rouille et la ruine, le laiton steampunk, la structure cachée sous un bardage lisse, des couleurs sans système.
 
 ## Modèle de prompt d’image
-`High-tech architecture showing {subject}: exposed steel truss frame, ducts, lifts and stairs on the outside, colour-coded pipes in red, blue, yellow and green, glass and grey-white steel, crisp engineering detail, clear daylight. No text, no logos, no people, no faces.`
+`Architecture high-tech montrant {subject} : ossature en treillis d’acier apparente, conduits, ascenseurs et escaliers à l’extérieur, tuyaux codés par couleur en rouge, bleu, jaune et vert, verre et acier gris-blanc, détails d’ingénierie nets, lumière du jour claire. Aucun texte, aucun logo, aucune personne, aucun visage.`

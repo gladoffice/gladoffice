@@ -7,6 +7,7 @@ swatch: ["#F4EBD9", "#E2462B", "#F2B705", "#1E8C6E", "#1C4E9A"]
 winsBack: [saturation-cap]
 finish: [matte]
 tier: short
+source: {"prompt":"25a1e486"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une marque répétée, points ou tirets, dans une silhouette 
 Modelé ou dégradés, plusieurs marques dans une même forme, fonds chargés de motifs, divinités ou motifs rituels, copie des motifs d’un peintre.
 
 ## Modèle de prompt d’image
-`Gond painting style showing {subject}: large flat silhouettes of animals, birds and trees, each filled with one repeated pattern of fine dots, dashes or fish-scale arcs, vermilion, yellow, emerald, blue and black on a plain cream ground, interlocking curving shapes, mostly empty background. No text, no logos, no deities, no faces.`
+`Style de peinture gond représentant {subject} : grandes silhouettes plates d’animaux, d’oiseaux et d’arbres, chacune remplie d’un motif répété de fins points, tirets ou arcs en écailles de poisson, vermillon, jaune, émeraude, bleu et noir sur fond crème uni, formes courbes imbriquées, arrière-plan surtout vide. Sans texte, sans logo, sans divinité, sans visage.`

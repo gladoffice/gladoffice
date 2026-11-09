@@ -7,6 +7,7 @@ swatch: ["#F6E9F2", "#D9C6EA", "#BFE3D0", "#F7D6C9", "#FFF8E1"]
 winsBack: [glow]
 finish: [iridescent]
 tier: short
+source: {"prompt":"6279fc3c"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 漫画風の妖精のキャラクター、大量のグリッター、彩度の高い虹色、暗く濁った影は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Fairycore image of {subject}: dewdrops on petals, foxglove and unfurling ferns, translucent iridescent wing shapes, soft glowing motes in pale morning mist, backlit pastel blush, lilac, mint and cream, dreamy bokeh. No text, no logos, no faces.`
+`{subject}を表したフェアリーコアの画像：花びらの露のしずく、ジギタリスと開きかけのシダ、透き通った虹色の羽の形、淡い朝霧の中の柔らかく光る粒、逆光を受けたパステルのブラッシュ、ライラック、ミント、クリーム、夢のようなボケ。文字なし、ロゴなし、顔なし。`

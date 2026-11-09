@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#111111", "#E8242B", "#FFC21A", "#1E6FE0"]
 winsBack: [saturation-cap]
 finish: [matte]
 tier: short
+source: {"prompt":"5a81e8a8"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 정적이고 차분한 구도, 섬세하고 가는 선, 파스텔색, 회색 스크린톤만 쓰는 표현, 효과음 글자.
 
 ## 이미지 프롬프트 템플릿
-`Shonen action manga style of {subject} as a full-colour manga cover: thick black ink outlines on everything, a dramatic low camera with extreme foreshortening so the nearest object looms huge, dense radiating speed lines and impact lines bursting from the centre, a crackling energy aura and flying debris around the main subject, hard two-tone cel shading in saturated red, yellow and blue, as if the scene were the climax of a fight; not a calm landscape. No text, no sound-effect lettering, no logos, no people, no faces.`
+`풀컬러 만화 표지로 그린 {subject}의 소년만화 액션 스타일: 모든 것에 굵은 검은 잉크 윤곽선, 극단적인 단축법으로 가장 가까운 사물이 거대하게 보이는 극적인 로 앵글, 중앙에서 터져 나오는 촘촘한 방사형 집중선과 충격선, 주된 대상 주위의 지직거리는 에너지 오라와 날아오르는 파편, 채도 높은 빨강, 노랑, 파랑의 강한 투 톤 셀 셰이딩, 마치 싸움의 클라이맥스 같은 장면; 차분한 풍경은 피하세요. 텍스트, 효과음 글자, 로고, 사람, 얼굴은 넣지 마세요.`

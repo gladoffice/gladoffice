@@ -7,6 +7,7 @@ swatch: ["#1A1C1E", "#3C4038", "#6B6A5C", "#8A8F94", "#6E2B24"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"892087f2"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 残虐描写や身体の切断、悪魔的または宗教的な図像、鮮やかな高彩度の色、明快で英雄的な照明。
 
 ## 画像生成プロンプトのテンプレート
-`Dark fantasy painting of {subject}: gloomy stone ruins, twisted dead trees, black water and cold fog under a low overcast sky, muted desaturated grey-green and ash with one dull ember red, weak diffuse light, heavy textured brushwork. No text, no logos, no gore, no religious figures, no faces.`
+`{subject}のダークファンタジーの絵画：陰鬱な石の廃墟、ねじれた枯れ木、黒い水、低く垂れこめた曇り空の下の冷たい霧、彩度を抑えたくすんだ灰緑と灰色に鈍い燠火の赤を1つ、弱く拡散した光、厚みのある筆致。文字、ロゴ、流血表現、宗教的な人物像、顔は入れない。`

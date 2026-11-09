@@ -7,6 +7,7 @@ swatch: ["#EFE6D2", "#C8372D", "#E8B33A", "#4A8A4A", "#1A1A1A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ca917e0e"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 宗教的イコン、線の内側に正確に収めた彩色、プロパガンダの図像、写実的な遠近法。
 
 ## 画像生成プロンプトのテンプレート
-`Russian lubok popular print of {subject}: crude black woodcut outlines on off-white paper, loose hand colouring in red, yellow and green that spills over the lines, flattened space, decorative fills, humorous folk feel. No text, no captions, no logos, no religious icons.`
+`{subject}を描いたロシアのルボーク（民衆版画）：オフホワイトの紙に粗い黒の木版の輪郭線、線からはみ出す赤、黄、緑のラフな手彩色、平坦化された空間、装飾的な塗りつぶし、ユーモラスな民俗の味わい。テキストなし、キャプションなし、ロゴなし、宗教的イコンなし。`

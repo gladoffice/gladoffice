@@ -7,6 +7,7 @@ swatch: ["#F2ECDD", "#2A2A2A", "#8A8A80", "#C77A6A", "#7FA08A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e4e1734d"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une branche à l’encre, bizarrement cadrée, qui entre par 
 Sceaux et inscriptions, équilibre symétrique soigné, détail gongbi, couleur lourde, profondeur de paysage brumeux.
 
 ## Modèle de prompt d’image
-`Yangzhou eccentric painting of {subject}: quirky ink plum, bamboo and orchid motifs with wiry dry strokes and blunt wet blots, odd cropping, pale washes of colour, wide empty paper. No text, no calligraphy, no seals, no logos, no human faces.`
+`Peinture des Excentriques de Yangzhou de {subject} : motifs d’encre insolites de prunier, de bambou et d’orchidée avec des traits secs et nerveux et des taches humides franches, cadrage étrange, lavis de couleur pâles, vaste papier vide. Pas de texte, pas de calligraphie, pas de sceau, pas de logo, pas de visage humain.`

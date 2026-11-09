@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#FF4D6D", "#FFD23F", "#3BCEAC", "#1A1A1A"]
 winsBack: [emoji-icons, svg-illustration, saturation-cap]
 finish: [matte]
 tier: short
+source: {"prompt":"9ffc60e7"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo dos o tres pegatinas superpuestas con bordes blancos en una esquina.
 Pegatinas de marcas o grupos musicales reales, eslóganes legibles, todas las pegatinas del mismo tamaño o ángulo, pegatinas separadas entre sí, texturas fotográficas.
 
 ## Plantilla de prompt de imagen
-`Sticker-bomb collage showing {subject}: dozens of overlapping die-cut cartoon stickers with thick white borders and slight shadows, bold flat colours with black outlines, varied sizes and angles, some peeling corners, largest sticker at the centre. No text, no logos, no faces.`
+`Collage de sticker bombing que muestra {subject}: decenas de pegatinas troqueladas de dibujos animados superpuestas, con gruesos bordes blancos y sombras ligeras, colores planos y vivos con contornos negros, tamaños y ángulos variados, algunas con las esquinas despegadas, la pegatina más grande en el centro. Sin texto, sin logotipos, sin rostros.`

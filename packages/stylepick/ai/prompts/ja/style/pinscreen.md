@@ -7,6 +7,7 @@ swatch: ["#F2F0EB", "#B8B5AE", "#6E6B66", "#2E2C2A", "#121110"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"99deca78"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 輪郭線、色、鋭いデジタルノイズ、強いコントラストによる白飛びや黒つぶれ、多くの被写体を詰め込んだ場面。
 
 ## 画像生成プロンプトのテンプレート
-`Pinscreen animation frame showing {subject}: image formed by the shadows of thousands of pins at different depths in a white board under raking side light, soft grainy grey tones like a mezzotint, velvety blacks, dreamlike monochrome, faint dot texture. No text, no logos, no faces.`
+`{subject}を表したピンスクリーンアニメーションのフレーム：低い斜めの光のもと、白い板に深さを違えて差した何千本ものピンの影が作る画像、メゾチントのような柔らかく粒状の灰色の調子、ビロードのような黒、夢のようなモノクロ、かすかな点の質感。文字、ロゴ、顔は入れないでください。`

@@ -7,6 +7,7 @@ swatch: ["#14161A", "#3B3F3A", "#6F726A", "#A39E8C", "#5A2A22"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"8d3fa8d1"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 유혈 표현, 완전히 드러난 괴물, 갑자기 놀라게 하는 얼굴, 빨강과 검정의 슬래셔 그래픽, 저렴한 안개 필터.
 
 ## 이미지 프롬프트 템플릿
-`Atmospheric horror image of {subject}: one dim flickering light source, long shadows over empty dark space, desaturated grey-green palette, one detail slightly wrong at the edge of the light, threat left out of frame. No text, no logos, no gore, no monsters, no faces.`
+`{subject}의 분위기 호러 이미지: 어슴푸레 깜박이는 광원 하나, 텅 빈 어둠 위로 길게 드리운 그림자, 채도를 뺀 회녹색 팔레트, 빛의 가장자리에서 어딘가 살짝 어긋난 디테일 하나, 위협은 프레임 밖에 남겨 둠. 글자, 로고, 유혈 장면, 괴물, 얼굴은 넣지 마세요.`

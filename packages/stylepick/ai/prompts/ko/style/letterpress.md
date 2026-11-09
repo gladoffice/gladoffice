@@ -7,6 +7,7 @@ swatch: ["#F6F1E7", "#1F1D1B", "#C8372D", "#2E4E7E", "#D9D2C3"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7824152d"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 매끈한 디지털 잉크, 그라데이션, 사진, 완벽하게 균일한 인쇄 면, 장식으로 쓰는 읽을 수 있는 가짜 단어.
 
 ## 이미지 프롬프트 템플릿
-`Letterpress print of {subject}: built from metal ornaments, rules and blocky wood-type shapes pressed deep into thick soft cotton paper, visible bite and shadow, slightly uneven ink with salt-and-pepper gaps, two flat inks overprinting, strict grid. No text, no readable letters, no logos.`
+`{subject}의 레터프레스 인쇄: 금속 장식물, 괘선, 블록처럼 두툼한 우드 타입 형태를 두껍고 부드러운 면 종이에 깊이 눌러 만든 것, 눌린 자국과 그림자가 보임, 소금과 후추를 뿌린 듯한 빈틈이 있는 약간 고르지 않은 잉크, 겹쳐 찍은 평평한 잉크 두 가지, 엄격한 격자. 글자, 읽을 수 있는 활자, 로고는 넣지 마세요.`

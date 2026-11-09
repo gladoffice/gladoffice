@@ -7,6 +7,7 @@ swatch: ["#1A1A1A", "#2F6FB3", "#E07A1F", "#6B4A2B", "#E9D9A8"]
 winsBack: []
 finish: [iridescent]
 tier: short
+source: {"prompt":"aa44d597"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 통째로 핀에 꽂은 나비 표본, 매끈하게 칠한 그라데이션, 미세한 디테일, 글리터, 파스텔 톤은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Butterfly-wing collage showing {subject}: picture built from small cut pieces of butterfly wing glued edge to edge like mosaic, shimmering blue, orange and brown scales, simple landscape forms, mounted on black card. No text, no logos, no faces.`
+`{subject}의 모습을 담은 나비 날개 콜라주: 잘게 자른 나비 날개 조각을 모자이크처럼 가장자리를 맞대어 붙여 만든 그림, 반짝이는 파랑·주황·갈색 비늘, 단순한 풍경 형태, 검은 카드지에 부착. 글자, 로고, 얼굴은 넣지 마세요.`

@@ -7,6 +7,7 @@ swatch: ["#E4572E", "#F2B33D", "#3F6FB5", "#5BA35B", "#B43E8F"]
 winsBack: [basic-shape-clipart, svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"cc5e7420"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un anneau découpé en segments de couleurs complémentaires.
 Contours noirs, couleurs boueuses ou terreuses, précision vectorielle, petits cercles éparpillés, détail figuratif.
 
 ## Modèle de prompt d’image
-`Orphist painting of {subject}: rhythmic overlapping discs, concentric rings and arcs split into segments of pure prismatic colour, complementary hues side by side, flat brushed oil with soft texture, bright and musical. No text, no logos, no faces.`
+`Peinture orphiste représentant {subject} : disques qui se chevauchent en rythme, anneaux concentriques et arcs découpés en segments de couleur prismatique pure, teintes complémentaires côte à côte, huile brossée en aplat à la texture douce, lumineux et musical. Pas de texte, pas de logo, pas de visage.`

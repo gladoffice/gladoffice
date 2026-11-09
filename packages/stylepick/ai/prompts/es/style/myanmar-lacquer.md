@@ -7,6 +7,7 @@ swatch: ["#141110", "#9B2A20", "#3C6B3A", "#D8A93A", "#5A3A22"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f77b1526"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una banda estrecha de finas líneas grabadas rojas y verdes sobre negr
 Escenas religiosas, líneas gruesas, color pintado plano sin grabado, aspecto de plástico brillante.
 
 ## Plantilla de prompt de imagen
-`Myanmar yun lacquerware style showing {subject}: black lacquer finely engraved and filled with red, green and yellow, dense stacked bands of scrolling vines, florets and small geometric motifs around a round bamboo vessel, soft worn polish with red-brown at the rims. No text, no logos, no faces, no religious figures.`
+`Laca yun de Myanmar que muestra {subject}: laca negra finamente grabada y rellena de rojo, verde y amarillo, densas bandas apiladas de enredaderas en volutas, florecillas y pequeños motivos geométricos alrededor de un recipiente redondo de bambú, pulido suave y desgastado con marrón rojizo en los bordes. Sin texto, sin logotipos, sin rostros, sin figuras religiosas.`

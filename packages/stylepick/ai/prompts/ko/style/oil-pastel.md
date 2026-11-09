@@ -7,6 +7,7 @@ swatch: ["#F7F4EE", "#E6392F", "#F5B700", "#1F7A8C", "#2E2A6B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"5b7652b6"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 매끈하고 고른 채우기, 미세한 세부, 소프트 파스텔의 가루 느낌, 지나치게 섞어 탁해진 색.
 
 ## 이미지 프롬프트 템플릿
-`Oil pastel drawing of {subject}: thick waxy strokes, smeared blending where colors overlap, bright saturated colors on white paper, thin lines scratched through the top layer, energetic marks. No text, no logos, no faces.`
+`{subject}의 오일 파스텔 드로잉: 두껍고 밀랍 같은 획, 색이 겹치는 곳의 문질러 섞은 부분, 흰 종이 위의 밝고 채도 높은 색, 맨 위 층을 긁어 낸 가는 선, 활기찬 표현. 텍스트, 로고, 얼굴을 넣지 마세요.`

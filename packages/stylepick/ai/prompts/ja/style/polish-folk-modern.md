@@ -7,6 +7,7 @@ swatch: ["#F6F1E7", "#D7263D", "#1B998B", "#F4A300", "#2E294E"]
 winsBack: [saturation-cap, svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"8edd55d1"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 陰影、古び加工した質感、民族衣装の人物、軸を持たずに積み重ねたモチーフ、くすんだパレット。
 
 ## 画像生成プロンプトのテンプレート
-`Polish folk-modern paper-cut style showing {subject}: flat layered coloured-paper cut-outs, symmetrical bouquets, roosters and fan-tailed birds, scalloped and notched edges, saturated red, emerald, orange, violet and deep blue on white, clear central axis, crisp modern finish. No text, no logos, no people, no faces.`
+`{subject}を表したポーランドの民芸モダン風の切り紙：平らに重ねた色紙の切り抜き、左右対称の花束、雄鶏、扇形の尾の鳥、波形の縁と切れ込み、白地に彩度の高い赤、エメラルド、オレンジ、バイオレット、濃い青、明快な中心軸、端正な現代的な仕上がり。文字、ロゴ、人物、顔は入れないでください。`

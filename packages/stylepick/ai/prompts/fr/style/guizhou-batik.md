@@ -7,6 +7,7 @@ swatch: ["#F3F1EA", "#1F3A6B", "#3D5C8C", "#9FB3CC"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"83932b08"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que la rosace en spirale bleu et blanc avec son craquelé.
 D’autres couleurs de teinture, des lignes épaisses et baveuses, un craquelé qui noie le dessin, des motifs de batik d’Asie du Sud-Est, des scènes en costume.
 
 ## Modèle de prompt d’image
-`Guizhou wax-resist indigo dyeing showing {subject}: fine even white wax-drawn lines on deep indigo cotton, spirals, vortex roundels, patterned birds, fish and small flowers in circular panels, hairline blue crackle over white areas, two or three blues and white only. No text, no logos, no people, no faces.`
+`Teinture à la cire sur indigo (batik) du Guizhou représentant {subject} : fines lignes blanches régulières tracées à la cire sur coton indigo profond, spirales, rosaces en tourbillon, oiseaux ornés, poissons et petites fleurs dans des panneaux circulaires, craquelures bleues très fines sur les zones blanches, seulement deux ou trois bleus et du blanc. Sans texte, sans logo, sans personne, sans visage.`

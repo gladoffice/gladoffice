@@ -7,6 +7,7 @@ swatch: ["#2A1B3D", "#FF8ED4", "#7DF9FF", "#F8F5FF", "#6B5BD6"]
 winsBack: [ai-purple, gradient-text]
 finish: [gradient, iridescent]
 tier: full
+source: {"prompt":"fadeee72"}
 ---
 
 ## 표현 방법
@@ -22,7 +23,7 @@ tier: full
 실제 브랜드, 일본어를 장식으로 쓰기, 어둡고 거친 색조, 사실적인 사진, 조각상의 얼굴을 대상으로 삼기.
 
 ## 이미지 프롬프트 템플릿
-`Vaporwave scene of {subject}: pastel pink and teal light, a perspective grid floor, a pink and violet sunset gradient, low-poly early 3D objects, a fragment of marble, mild scanlines. No text, no letters, no logos, no people, no faces.`
+`{subject}의 베이퍼웨이브 장면: 파스텔 핑크와 틸 빛, 원근 격자 바닥, 핑크에서 보라로 이어지는 석양 그라데이션, 로폴리 초기 3D 오브젝트, 대리석 조각, 옅은 주사선. 글자, 문자, 로고, 사람, 얼굴은 넣지 마세요.`
 
 ## 코드 참고 사항
 이미지는 생성한 래스터 이미지로 하세요. 격자 바닥과 그라데이션 하늘은 CSS로 만들 수 있어요. 이 스타일에서는 그라데이션과 그라데이션 글자를 사용할 수 있어요. 짙은 보라 바탕, 파스텔 강조색, 폭이 넓은 제목용 서체를 쓰고 본문은 읽기 쉽게 담백하게 두세요.

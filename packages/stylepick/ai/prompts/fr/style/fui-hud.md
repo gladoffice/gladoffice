@@ -7,6 +7,7 @@ swatch: ["#070B14", "#0E1A2B", "#5CE1E6", "#E8F1F2", "#FF8A3D"]
 winsBack: [decorative-dots, glow, cyan-neon-on-black]
 finish: [matte]
 tier: short
+source: {"prompt":"328a8c10"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une jauge circulaire fine ou un cadre à crochets d’angle.
 De fausses données ou des mots lisibles, de gros boutons skeuomorphes, de la lueur partout, plus de trois couleurs.
 
 ## Modèle de prompt d’image
-`Sci-fi interface display analysing {subject}: thin line schematic of the subject on a dark navy screen, circular gauges, targeting brackets, tick-marked rulers and concentric data rings, one cool accent colour and one warm alert colour, tiny glyphs as texture only, flat screen graphic. No readable text, no logos, no faces.`
+`Affichage d’interface de science-fiction analysant {subject} : schéma au trait fin du sujet sur un écran bleu marine sombre, jauges circulaires, crochets de visée, règles graduées et anneaux de données concentriques, une couleur d’accent froide et une couleur d’alerte chaude, minuscules glyphes servant uniquement de texture, graphisme d’écran plat. Sans texte lisible, sans logo, sans visage.`

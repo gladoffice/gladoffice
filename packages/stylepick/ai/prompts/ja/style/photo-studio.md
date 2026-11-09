@@ -7,6 +7,7 @@ swatch: ["#2149C9", "#E4472F", "#F3EFE8", "#1E1E24"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"72fa745b"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 グラデーションやまだらな背景、プラスチックの光沢、影を消す柔らかな光、散らかり、背景の2色使い。
 
 ## 画像生成プロンプトのテンプレート
-`Studio photograph of {subject} on a seamless sweep of colored paper in one bold color such as cobalt blue or tomato red, hard direct light casting crisp graphic shadows, high clarity, two or three props at most. No text, no logos, no gradient backdrop, no faces.`
+`{subject}のスタジオ写真、コバルトブルーやトマトレッドなど大胆な1色のシームレスな背景紙に載せ、硬い直射光がくっきりしたグラフィカルな影を落とし、高い明瞭度、小道具は多くても2〜3点。文字、ロゴ、グラデーションの背景、顔は入れないでください。`

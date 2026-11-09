@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#1F1F1F", "#1E5BD8", "#F2A10F", "#2E9E44"]
 winsBack: [basic-shape-clipart, gradient-text, emoji-icons]
 finish: [gradient]
 tier: short
+source: {"prompt":"b3ab4181"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 真实软件界面、标志、产品名，剪贴画复制品，现代扁平设计，含蓄克制。
 
 ## 生图提示词模板
-`Cheap homemade early-2000s office flyer showing {subject}: the subject as jaggy low-resolution clip art with white boxes left around each pasted picture, a warped and stretched rainbow-gradient ribbon swoosh in clashing colours, far too many hard drop shadows and bevels, a garish yellow-to-purple gradient background, crooked placement, everything slightly too big, tacky and funny, clearly made by an amateur. Not polished, not modern, not glossy 3D. Invented clip art only. No logos, no people.`
+`廉价的自制2000年代初办公室传单，展现{subject}：主体是锯齿状的低分辨率剪贴画，每张粘贴的图片周围都留有白框，一条扭曲拉伸的、色彩冲突的彩虹渐变丝带，多得过分的生硬投影和斜面效果，刺眼的黄到紫渐变背景，摆放歪斜，所有东西都稍微太大，俗气又好笑，一看就是外行做的。不精致，不现代，不要光亮的3D效果。只用虚构的剪贴画。不要标志和人物。`

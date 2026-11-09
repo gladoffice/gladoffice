@@ -7,6 +7,7 @@ swatch: ["#111111", "#D7263D", "#F4D35E", "#1B998B", "#8EC5E8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9e9f4974"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 読める格言、濃淡のない平塗り、パステルの地、タンゴダンサーの定型表現、デジタルのクリップアート風の唐草は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Buenos Aires filete porteño ornament showing {subject}: swirling acanthus scrolls, ribbons, flowers and small birds in bright red, yellow, green and light blue with brush-stroke shading and fine white highlights, symmetrical, on a glossy black ground. No readable text, no logos, no faces.`
+`{subject}を表したブエノスアイレスのフィレテアード・ポルテーニョの装飾：渦巻くアカンサスの唐草、リボン、花、小鳥を、鮮やかな赤、黄、緑、水色で、筆致による陰影と細い白のハイライトを添え、左右対称に、光沢のある黒地の上に。判読できる文字なし、ロゴなし、顔なし。`

@@ -7,6 +7,7 @@ swatch: ["#F9F9F6", "#1A1A1A", "#7D7D7D", "#E8E6DF"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a0a9cbe8"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une petite image noire grossièrement tramée sur une bande b
 Les gris lisses, la couleur, le détail net en haute résolution, des prix ou un texte de ticket lisibles, les formats larges.
 
 ## Modèle de prompt d’image
-`Thermal receipt print of {subject}: narrow strip of glossy white thermal paper, image in coarse black ordered dithering at low resolution, faint horizontal banding, black fading to grey near one edge, torn serrated end, slight curl. No text, no numbers, no logos, no barcodes.`
+`Impression sur ticket thermique de {subject} : bande étroite de papier thermique blanc brillant, image en tramage ordonné noir grossier à basse résolution, léger effet de bandes horizontales, noir qui passe au gris près d’un bord, extrémité déchirée et dentelée, léger enroulement. Pas de texte, pas de chiffre, pas de logo, pas de code-barres.`

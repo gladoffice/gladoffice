@@ -7,6 +7,7 @@ swatch: ["#E5527A", "#D99A3E", "#6B4FA0", "#B5523B", "#EDE6DA"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"26311617"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un plano rosa u ocre saturado frente a blanco liso.
 Los azulejos decorativos y ornamentos, los clichés de papel picado y cactus, la luz suave de cielo cubierto, las aguadas pastel y el mobiliario recargado.
 
 ## Plantilla de prompt de imagen
-`Mexican emotional architecture showing {subject}: tall, largely blank stucco walls around an enclosed courtyard, saturated colour planes in pink, ochre, violet and terracotta, a few controlled openings, a still water channel, hard sunlight casting deep shadows, no ornament. No text, no logos, no people, no faces.`
+`Arquitectura emocional mexicana que muestra {subject}: muros altos de estuco, en su mayoría lisos, alrededor de un patio cerrado, planos de color saturado en rosa, ocre, violeta y terracota, unas pocas aberturas controladas, un canal de agua quieta, sol duro que proyecta sombras profundas, sin ornamento. Sin texto, sin logotipos, sin personas, sin rostros.`

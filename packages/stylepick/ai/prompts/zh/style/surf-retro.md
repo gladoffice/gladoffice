@@ -7,6 +7,7 @@ swatch: ["#3E9C9A", "#F08A6B", "#E9D8B4", "#F6F1E4", "#1F4E6B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"151e1b41"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 品牌标志、光亮的极限运动摄影、荧光色、提基神像之类的热带俗套。
 
 ## 生图提示词模板
-`Retro surf illustration showing {subject}: 1960s longboards with racing stripes and tinted resin, hand-painted curling wave, sun-faded teal, coral and sand palette, wax and salt-bleached wood textures, wide flat horizon, screen-print grain. No text, no logos, no faces, no tiki figures, no sacred or ritual objects.`
+`复古冲浪插画，呈现{subject}：20世纪60年代的长板，带赛车条纹和有色树脂，手绘卷曲的海浪，被阳光晒褪色的青绿、珊瑚和沙色调，蜡与盐渍漂白的木头质感，宽阔平直的地平线，丝网印的颗粒感。不要文字，不要标志，不要人脸，不要提基雕像，不要神圣或仪式用品。`

@@ -7,6 +7,7 @@ swatch: ["#141414", "#F2F0EA", "#9A9894", "#4A4947"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"98b03cc9"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 カメラ角度に由来する遠近感や落ち影、色、サイアノタイプの青い調色、隅々まで埋める詰め込み。
 
 ## 画像生成プロンプトのテンプレート
-`Silver gelatin photogram of {subject}: objects laid flat on photographic paper, glowing white silhouettes on deep black, translucent parts in soft greys showing inner structure, overlapping shapes, top-down and life-size, at least half the sheet black. No text, no logos, no faces.`
+`{subject}のゼラチンシルバー・フォトグラム：印画紙の上に平らに置いた物、深い黒に光るような白いシルエット、内部構造が見える半透明部分は柔らかなグレー、重なり合う形、真上から実物大、印画紙の少なくとも半分は黒。文字、ロゴ、顔は入れないでください。`

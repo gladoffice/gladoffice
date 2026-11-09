@@ -7,6 +7,7 @@ swatch: ["#E02A2A", "#F6CE1F", "#141414", "#2A9D4B", "#F5F2EA"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4d43cc41"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo cuernos con lunares rojos y amarillos sobre negro.
 Máscaras puestas en personas, máscaras rituales de cáscara de coco, figuras religiosas o de antepasados, sangre de película de terror, colores apagados y acabado de plástico liso.
 
 ## Plantilla de prompt de imagen
-`Vejigante papier-mâché carnival masks showing {subject}: moulded papier-mâché masks bristling with many curved horns, painted with polka dots, stripes and zigzags in red, yellow, black and green, pointed teeth, displayed as objects on a plain wall. No text, no logos, no people wearing them, no ritual masks, no religious or ancestor figures.`
+`Máscaras de carnaval de vejigante de papel maché que muestran {subject}: máscaras moldeadas de papel maché erizadas de muchos cuernos curvos, pintadas con lunares, rayas y zigzags en rojo, amarillo, negro y verde, dientes puntiagudos, expuestas como objetos sobre una pared lisa. Sin texto, sin logotipos, sin personas que las lleven, sin máscaras rituales, sin figuras religiosas ni de antepasados.`

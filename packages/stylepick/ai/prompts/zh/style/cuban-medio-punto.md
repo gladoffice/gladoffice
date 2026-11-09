@@ -7,6 +7,7 @@ swatch: ["#F4F1EA", "#C8312B", "#2C5DA8", "#E3A12B", "#3E8A4E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ef68b057"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 教堂式铅条彩窗、宗教人物、玻璃上画场景、没有彩光的昏暗室内。
 
 ## 生图提示词模板
-`Cuban medio punto stained glass showing {subject}: a semicircular fanlight above a tall colonial doorway, radiating painted wooden mullions holding flat panes of red, blue, amber and green glass, coloured light falling across white walls and a tiled floor. No text, no logos, no religious figures, no people, no faces.`
+`古巴半圆彩窗，画面呈现{subject}：高大殖民地风格门洞之上的半圆形扇形窗，放射状的彩绘木窗棂中嵌着红、蓝、琥珀和绿色的平板玻璃，彩色光线洒在白墙和瓷砖地面上。不要文字，不要标志，不要宗教人物，不要人物，不要人脸。`

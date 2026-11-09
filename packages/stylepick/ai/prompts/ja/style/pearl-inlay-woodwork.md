@@ -7,6 +7,7 @@ swatch: ["#4A2F1E", "#EDE8DF", "#CFC8D8", "#D9CDB4", "#241812"]
 winsBack: []
 finish: [iridescent]
 tier: short
+source: {"prompt":"1ef56497"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 プラスチックの光沢、面全体の虹色、緩んだ小片や不揃いな小片、絵画的な場面描写。
 
 ## 画像生成プロンプトのテンプレート
-`{subject} rendered as Levantine mother-of-pearl inlay: dark walnut surface inlaid with tiny pieces of iridescent shell, bone and pale wood forming eight-pointed stars, chevrons and borders, close studio light catching the shell sheen. No text, no logos, no faces.`
+`{subject}をレバント風の螺鈿木工で表現したもの：濃色のクルミ材の表面に、虹色に光る貝、骨、淡色の木の小片を嵌め込んで八芒星、シェブロン、縁取りを作り、近づけたスタジオ光が貝の光沢をとらえる。文字、ロゴ、顔は入れないでください。`

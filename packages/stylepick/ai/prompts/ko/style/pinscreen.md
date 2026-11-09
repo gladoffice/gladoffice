@@ -7,6 +7,7 @@ swatch: ["#F2F0EB", "#B8B5AE", "#6E6B66", "#2E2C2A", "#121110"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"99deca78"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 윤곽선, 색, 날카로운 디지털 노이즈, 강한 대비로 인한 명암 잘림, 대상이 많고 복잡한 장면.
 
 ## 이미지 프롬프트 템플릿
-`Pinscreen animation frame showing {subject}: image formed by the shadows of thousands of pins at different depths in a white board under raking side light, soft grainy grey tones like a mezzotint, velvety blacks, dreamlike monochrome, faint dot texture. No text, no logos, no faces.`
+`{subject}의 모습을 담은 핀스크린 애니메이션 프레임: 흰 판에 서로 다른 깊이로 꽂힌 수천 개의 핀이 비스듬한 측광 아래 드리우는 그림자가 이루는 이미지, 메조틴트 같은 부드럽고 까슬까슬한 회색 톤, 벨벳 같은 검정, 꿈결 같은 단색, 희미한 점 질감. 글자, 로고, 얼굴은 넣지 마세요.`

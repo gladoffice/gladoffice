@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#1F1F1F", "#1E5BD8", "#F2A10F", "#2E9E44"]
 winsBack: [basic-shape-clipart, gradient-text, emoji-icons]
 finish: [gradient]
 tier: short
+source: {"prompt":"b3ab4181"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un título de texto artístico curvado en arcoíris con sombra paralel
 Interfaces, logotipos o nombres de productos reales, copias de clip art real, diseño plano moderno, contención sutil.
 
 ## Plantilla de prompt de imagen
-`Cheap homemade early-2000s office flyer showing {subject}: the subject as jaggy low-resolution clip art with white boxes left around each pasted picture, a warped and stretched rainbow-gradient ribbon swoosh in clashing colours, far too many hard drop shadows and bevels, a garish yellow-to-purple gradient background, crooked placement, everything slightly too big, tacky and funny, clearly made by an amateur. Not polished, not modern, not glossy 3D. Invented clip art only. No logos, no people.`
+`Folleto de oficina barato y casero de principios de los 2000 que muestra {subject}: el tema como clip art dentado y de baja resolución con recuadros blancos alrededor de cada imagen pegada, un lazo ondulado con degradado arcoíris deformado y estirado en colores chillones, muchísimas sombras proyectadas duras y biseles, un fondo chillón con degradado de amarillo a morado, colocación torcida, todo un poco demasiado grande, hortera y gracioso, claramente hecho por un aficionado. Que no sea pulido, ni moderno, ni 3D brillante. Solo clip art inventado. Sin logotipos, sin personas.`

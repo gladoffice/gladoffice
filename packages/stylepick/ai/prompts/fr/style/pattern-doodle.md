@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#111111", "#5C5C5C", "#BFBFBF"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"79f00de4"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une bande remplie d’un motif répété dessiné à la main.
 Le griffonnage sans répétition, la couleur, les motifs d’une perfection numérique, les motifs qui débordent sur le fond, les diagrammes religieux ou rituels utilisés comme décor.
 
 ## Modèle de prompt d’image
-`Pattern-fill ink doodle of {subject}: outline divided into irregular sections, each filled with a different hand-drawn repeating black-ink pattern of scales, stripes, loops, checks and dots, soft pencil shading on one side, plain white background. No text, no logos, no colour, no religious or ritual diagrams.`
+`Gribouillis à l’encre remplis de motifs représentant {subject} : contour divisé en sections irrégulières, chacune remplie d’un motif répété différent dessiné à la main à l’encre noire, écailles, rayures, boucles, damiers et points, ombrage doux au crayon d’un seul côté, fond blanc uni. Pas de texte, pas de logo, pas de couleur, pas de schéma religieux ou rituel.`

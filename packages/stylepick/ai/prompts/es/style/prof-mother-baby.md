@@ -7,6 +7,7 @@ swatch: ["#FFF9F4", "#F6CDBE", "#BFDCD1", "#F4E3A8", "#5E5650"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"39309dbf"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo el melocotón suave con tipografía redondeada.
 Cigüeñas con hatillos, rosa para niñas y azul para niños, bebés de dibujos animados con ojos enormes, imágenes prediseñadas de bloques con letras, pies diminutos entre manos en cada página.
 
 ## Plantilla de prompt de imagen
-`Mother-and-baby visual style showing {subject}: calm nursery in soft morning light, knitted blanket, wooden toys, cotton muslins and a crib, gentle pastel peach, mint and butter palette, rounded soft forms, quiet composition. No text, no logos, no faces.`
+`Estilo visual de maternidad y bebé que muestra {subject}: habitación infantil serena con suave luz matinal, manta de punto, juguetes de madera, muselinas de algodón y una cuna, paleta pastel suave de melocotón, menta y mantequilla, formas suaves y redondeadas, composición tranquila. Sin texto, sin logotipos, sin rostros.`
 
 ## Más allá de lo convencional
 Elige un color suave inesperado, como salvia o arcilla, y abandona la codificación de género; fotografía una muselina de algodón doblada lo bastante cerca para mostrar su trama y el borde suave del pliegue; dibuja las etapas de crecimiento como una cronología serena en lugar de iconos.

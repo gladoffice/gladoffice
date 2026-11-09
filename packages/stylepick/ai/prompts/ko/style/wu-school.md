@@ -7,6 +7,7 @@ swatch: ["#EFE6D2", "#C8A878", "#7E9C8A", "#4A4A42", "#9DB3B0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"8ee8d9e3"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 인장과 글씨, 튀긴 젖은 먹, 선명한 고채도 색, 극적인 절벽, 빽빽한 세부.
 
 ## 이미지 프롬프트 템플릿
-`Wu school painting of {subject} as a tall hanging scroll: a scholar's garden and pine grove, fine dry ink outlines, pale ochre and blue-green washes, quiet pavilions and rocks, layered distance on paper. No text, no calligraphy, no seals, no logos, no human faces.`
+`세로로 긴 족자로 그린 {subject}의 오파 회화: 문인의 정원과 소나무 숲, 가는 마른 먹 윤곽선, 옅은 황토색과 청록 담채, 고요한 정자와 바위, 종이 위에 겹겹이 펼쳐진 원경. 글자, 서예, 인장, 로고, 사람 얼굴은 넣지 마세요.`

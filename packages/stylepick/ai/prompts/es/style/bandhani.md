@@ -7,6 +7,7 @@ swatch: ["#C8102E", "#F2A900", "#B5175E", "#1E6B3C", "#FBEFD5"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6b8cd9ae"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un campo de pequeños puntos pálidos en filas sobre un único color s
 Los lunares impresos perfectamente redondos, las espirales de teñido por atado, las mezclas de color turbias y la tela plana sin arrugas.
 
 ## Plantilla de prompt de imagen
-`Bandhani tie-dyed cloth showing {subject}: thousands of tiny pale resist dots with coloured centres arranged in waves, diamonds and a central medallion, softly crinkled cotton, bright red, saffron, magenta and green dye fields. No text, no logos, no people, no faces.`
+`Tela bandhani teñida con nudos que muestra {subject}: miles de diminutos puntos pálidos de reserva con el centro de color dispuestos en ondas, rombos y un medallón central, algodón suavemente arrugado, campos de tinte rojo vivo, azafrán, magenta y verde. Sin texto, sin logotipos, sin personas, sin rostros.`

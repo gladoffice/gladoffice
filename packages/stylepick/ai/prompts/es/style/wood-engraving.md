@@ -7,6 +7,7 @@ swatch: ["#F7F4EC", "#0E0D0C", "#4A4743", "#C9C3B6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"cdd20c3e"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una pequeña viñeta negra con textura de finas líneas blancas.
 Marcas gruesas de gubia propias del linograbado, aguada gris, imágenes de tamaño de cartel, contornos negros sobre blanco y muchos colores.
 
 ## Plantilla de prompt de imagen
-`Wood engraving of {subject}: fine white lines cut into end-grain boxwood and printed in dense black, tones from rows of parallel white lines and small flicks, lines following the form, small crisp vignette centred on white paper. No text, no logos, no signatures.`
+`Xilografía a contrafibra de {subject}: finas líneas blancas talladas en boj de contrafibra e impresas en negro denso, tonos a partir de hileras de líneas blancas paralelas y pequeños toques, líneas que siguen la forma, pequeña viñeta nítida centrada sobre papel blanco. Sin texto, sin logotipos, sin firmas.`

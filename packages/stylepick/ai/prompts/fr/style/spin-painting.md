@@ -7,6 +7,7 @@ swatch: ["#F6F4EF", "#E6332A", "#1E5AA8", "#F5C518", "#1C1C1C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"66e9d346"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une gerbe de traînées rayonnantes, en point focal.
 Les mélanges boueux de trop de couleurs, les traces de pinceau, le flou radial numérique parfaitement symétrique, le blanc entièrement couvert.
 
 ## Modèle de prompt d’image
-`Spin painting of {subject}: fluid paint dropped onto a fast-spinning surface, fine radial streaks flung outward ending in spatter at the rim, concentric rings where later drops landed, three to five saturated colours on white, clean centre. No text, no logos, no faces.`
+`Peinture centrifuge de {subject} : peinture fluide déposée sur une surface en rotation rapide, fines traînées radiales projetées vers l’extérieur et se terminant en éclaboussures au bord, anneaux concentriques là où les gouttes suivantes sont tombées, trois à cinq couleurs saturées sur blanc, centre net. Pas de texte, pas de logo, pas de visage.`

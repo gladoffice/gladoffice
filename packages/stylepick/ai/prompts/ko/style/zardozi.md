@@ -7,6 +7,7 @@ swatch: ["#5A1424", "#C9A13B", "#E8D9A0", "#1F3B2C", "#B9B9C0"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"d0d199d2"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 평면으로 인쇄한 금색, 흰색이나 파스텔 바탕의 금색, 플라스틱 광택, 빈틈없이 금색으로 덮기, 실 대신 글리터 효과.
 
 ## 이미지 프롬프트 템플릿
-`Zardozi goldwork embroidery showing {subject}: raised padded gold and silver thread, coiled wire and couched metallic cord on deep maroon velvet, floral sprays, paisleys and scalloped borders with clustered sequins and seed beads, many small metallic highlights against soft velvet. No text, no logos, no people, no faces.`
+`{subject}의 자르도지 금사 자수: 짙은 적갈색 벨벳 위에 솟아오르게 속을 채운 금실과 은실, 코일 와이어, 눌러 붙인 금속 끈, 꽃가지와 페이즐리, 스팽글과 씨드 비즈가 모여 있는 물결 테두리, 부드러운 벨벳을 배경으로 한 많은 작은 금속 하이라이트. 글자, 로고, 사람, 얼굴은 넣지 마세요.`

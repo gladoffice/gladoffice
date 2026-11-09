@@ -7,6 +7,7 @@ swatch: ["#F4F0E6", "#FF6F59", "#2D5DA8", "#F2C14E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c925800d"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo el aspecto de folleto a dos tintas o el mapa local dibujado a mano.
 Manos unidas en círculo, iconos de personas de la mano, degradados de arcoíris, casas de clip art.
 
 ## Plantilla de prompt de imagen
-`Community-organisation visual style showing {subject}: two-colour stencil-duplicated flyer look with grainy ink, cork noticeboard, hand-drawn neighbourhood map, tear-off paper tabs, bright friendly colours on cheap paper. No text, no logos, no faces.`
+`Estilo visual de organización comunitaria que muestra {subject}: aspecto de octavilla reproducida a ciclostil en dos colores y con tinta granulosa, tablón de corcho, mapa del barrio dibujado a mano, tiras de papel recortables, colores vivos y amables sobre papel barato. Sin texto, sin logotipos, sin rostros.`
 
 ## Más allá de lo convencional
 Deja que los miembros dibujen el mapa y los iconos; imprime un cartel de calendario anual para los escaparates; usa los nombres de calles y los puntos de referencia de la zona como gráfico principal.

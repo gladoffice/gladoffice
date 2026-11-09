@@ -7,6 +7,7 @@ swatch: ["#C8743E", "#1E1A17", "#E8D2B0", "#8A4B2A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a94828a0"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 적회식 장면, 신이나 영웅, 흰 대리석 기둥, 완벽한 벡터 선, 금.
 
 ## 이미지 프롬프트 템플릿
-`Ancient Greek Geometric pottery style showing {subject}: dark slip-painted bands on pale terracotta, meander keys, zigzags, hatched triangles and concentric circles in stacked horizontal friezes, a row of tiny silhouetted animals, curved vessel surface. No text, no logos, no faces.`
+`{subject}의 모습을 담은 고대 그리스 기하학 양식 도기 스타일: 연한 테라코타 위에 슬립으로 그린 어두운 띠, 미앤더 키, 지그재그, 빗금 친 삼각형, 동심원이 층층이 쌓인 가로 프리즈, 작은 실루엣 동물 한 줄, 휘어진 그릇 표면. 텍스트 없음, 로고 없음, 얼굴 없음.`

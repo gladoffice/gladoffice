@@ -7,6 +7,7 @@ swatch: ["#F7F4EC", "#9CCFC4", "#F0B9A8", "#5F8F4E", "#B8473A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"50ea7aaa"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 人物のいるプランテーション風景、重厚なヴィクトリア朝の透かし木飾り、高彩度のネオン塗装、現代的なガラスの増築。
 
 ## 画像生成プロンプトのテンプレート
-`Creole lambrequin house showing {subject}: island timber house with a deep veranda, lace-like fretwork trim along the eaves, white and pastel paint, red corrugated roof, tropical greenery, bright humid daylight. No text, no logos, no people, no faces.`
+`{subject}を見せるクレオールのランブレキン装飾住宅：深いベランダのある島の木造住宅、軒に沿ったレースのような透かし彫りの飾り、白とパステルの塗装、赤い波形屋根、熱帯の緑、明るく湿った日中の光。文字、ロゴ、人物、顔は入れない。`

@@ -7,6 +7,7 @@ swatch: ["#EDE6D6", "#C9CDD2", "#8A8C8E", "#6E6352"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7018cd2f"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 浓黑；涂抹出的调子；粗线或粗细变化的线；纯白纸；满版构图。
 
 ## 生图提示词模板
-`Silverpoint drawing of {subject}: hair-fine pale grey metal-stylus lines on paper coated with a fine abrasive cream metalpoint ground, delicate short parallel hatching, no deep blacks, faint warm tarnish in the lines, small study on a mostly empty sheet. No text, no logos, no signatures.`
+`{subject}的银尖笔素描：发丝般纤细的浅灰色金属笔线，画在涂有细磨砂膏状金属笔底料的纸上，精致的短平行排线，没有深黑，线条里有淡淡的暖色氧化痕迹，一幅小习作，纸面大多留白。不要文字，不要标志，不要签名。`

@@ -7,6 +7,7 @@ swatch: ["#F4F0E6", "#2F4A35", "#6E7F4E", "#A89A74", "#7A3B2E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0a0fd28e"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une empreinte de feuille aux nervures bien lisibles.
 Les contours dessinés, les icônes de feuille vectorielles, les couleurs vives multiples, l’encrage uniforme, les cadres décoratifs.
 
 ## Modèle de prompt d’image
-`Nature print of {subject}: real leaves, ferns and grasses inked and pressed onto off-white paper, every vein, serrated edge and hair recorded at true size, deep green and rust ink applied unevenly, overlapping specimens in a loose spray, half the paper bare. No text, no logos.`
+`Impression naturelle représentant {subject} : vraies feuilles, fougères et herbes encrées et pressées sur du papier blanc cassé, chaque nervure, bord dentelé et poil enregistrés grandeur nature, encre vert profond et rouille appliquée inégalement, spécimens superposés en gerbe lâche, la moitié du papier nue. Pas de texte, pas de logo.`

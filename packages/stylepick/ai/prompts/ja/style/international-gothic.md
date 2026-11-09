@@ -7,6 +7,7 @@ swatch: ["#1E3C8C", "#C9A13B", "#B0302E", "#5E7A3A", "#F2E8D0"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"58cd26a7"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 宗教的な場面、重い影、一点透視、むき出しの何もない地面、粗い筆遣い。
 
 ## 画像生成プロンプトのテンプレート
-`International Gothic painting of {subject}: courtly calendar-page landscape with turreted castles, patterned fields and tiny stylized trees, flowing S-curves, ultramarine sky deepening upward, punched gold and millefleur detail. No text, no logos, no religious figures, no faces.`
+`{subject}を描いた国際ゴシック様式の絵画：小塔のある城、模様のような畑、小さく様式化した木々が並ぶ宮廷風の暦のページのような風景、流れるS字の曲線、上に向かって深まる群青の空、打ち出した金とミルフルール（千花模様）の細部。文字なし、ロゴなし、宗教的な人物なし、顔なし。`

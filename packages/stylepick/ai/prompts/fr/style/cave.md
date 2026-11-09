@@ -7,6 +7,7 @@ swatch: ["#3A2A20", "#A8452B", "#C98A3E", "#1E1A17", "#D9C7A7"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b3a398c5"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une silhouette animale à l’ocre ou une texture de roche au
 Des couleurs vives modernes, des parois lisses, des hommes des cavernes de dessin animé ou des chasseurs en bâtons, la copie d’un site précis, des symboles rituels inventés.
 
 ## Modèle de prompt d’image
-`Prehistoric cave painting of {subject}: red and yellow ochre, charcoal and white clay on rough uneven rock, simplified animal-like silhouettes following the bulges of the wall, blown-pigment spots, warm flickering firelight fading to darkness, flaking surface. No text, no logos, no faces, no modern colours.`
+`Peinture pariétale préhistorique représentant {subject} : ocres rouge et jaune, charbon de bois et argile blanche sur une roche rugueuse et irrégulière, silhouettes simplifiées d’allure animale épousant les bosses de la paroi, taches de pigment soufflé, lueur chaude et vacillante d’un feu qui s’éteint dans l’obscurité, surface qui s’écaille. Aucun texte, aucun logo, aucun visage, aucune couleur moderne.`

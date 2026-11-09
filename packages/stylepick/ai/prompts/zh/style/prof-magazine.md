@@ -7,6 +7,7 @@ swatch: ["#FAF7F2", "#111111", "#E0352B", "#B9B1A6"]
 winsBack: [pagination-labels]
 finish: [matte]
 tier: short
+source: {"prompt":"1d45a626"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 斜放在手机里的封面样机、每条封面标题一种字体、图库里的笑脸模特、标题加投影。
 
 ## 生图提示词模板
-`Magazine editorial style showing {subject}: full-bleed commissioned photograph with a large empty band at the top for a masthead, open double-page spread feel, glossy coated paper, strong crop. No text, no logos, no faces.`
+`展现{subject}的杂志大片风格：满版出血的委托拍摄照片，顶部留出一大条空白用于刊名，有翻开的双页跨版的感觉，亮面铜版纸，强烈的裁切。不要文字，不要标志，不要人脸。`
 
 ## 不落俗套的做法
 让每期主题打破网格的一条规则；每期只请一位摄影师或插画师；把页码和栏目名印大，当作导航。

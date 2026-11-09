@@ -7,6 +7,7 @@ swatch: ["#2A0F3D", "#E0457B", "#F28C28", "#E8C35A", "#C9CCD6"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"34e59b2c"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 冷たい青のクラブ照明、現代的なLEDテープ、安っぽいパーティー用クリップアート、光のない平坦な色は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Disco scene showing {subject}: 1970s nightclub, mirror ball scattering sharp spots of light, glowing coloured floor tiles, chrome and gold lamé surfaces, glitter, warm orange, magenta and gold against deep purple, soft haze. No text, no logos, no faces.`
+`{subject}を描いたディスコの場面：1970年代のナイトクラブ、鋭い光の点を散らすミラーボール、光るカラーのフロアタイル、クロームとゴールドのラメ素材の表面、グリッター、深い紫を背にした暖かいオレンジ、マゼンタ、金、柔らかなもや。文字なし、ロゴなし、顔なし。`

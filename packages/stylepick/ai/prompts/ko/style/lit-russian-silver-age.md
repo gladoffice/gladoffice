@@ -7,6 +7,7 @@ swatch: ["#D9DCDF", "#8E949B", "#C79A9A", "#2A2A2E", "#B8A67A"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"6796b4ff"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 양파형 돔과 마트료시카의 상투적 표현, 제국의 금색, 선전물의 빨강.
 
 ## 이미지 프롬프트 템플릿
-`Russian Silver Age mood showing {subject}: a pale white night over granite embankments and a still canal, a candlelit cabaret cellar with Art Nouveau mirrors, a single glove left on a café table, soft silver-grey light, dusty rose and black, fine pen line with grey wash. No text, no logos, no faces.`
+`러시아 은세기 문학 분위기로 표현한 {subject}: 화강암 제방과 고요한 운하 위의 희뿌연 백야, 아르누보 거울이 있는 촛불 켜진 카바레 지하 공간, 카페 탁자에 놓인 장갑 한 짝, 부드러운 은회색 빛, 더스티 로즈와 검정, 회색 담채를 곁들인 가는 펜선. 텍스트, 로고, 얼굴은 넣지 마세요.`
 
 ## 카피의 어조
 응축되고 음악적인 서정으로 쓰세요. 정확한 사물이나 상징주의의 주문 같은 말에 감정을 담고, 친밀한 1인칭과 실제 거리, 날짜를 쓰세요. 감상을 낱낱이 설명하는 것은 피하세요. 예: 카페 테이블에 장갑 한 짝을 놓고 왔다는 것을 다리에 와서야 알았고, 강은 벌써 주석 빛이었다.

@@ -7,6 +7,7 @@ swatch: ["#FBF8F1", "#4E6B3A", "#A3B86C", "#B8574A", "#5A4632"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1040ac7c"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un spécimen précis, à l’encre et à l’aquarelle transp
 Lavis libres et expressifs, fonds décoratifs, ombres portées, stylisation mignonne, anatomie inventée.
 
 ## Modèle de prompt d’image
-`Scientific natural-history illustration of {subject}: precise fine ink outlines and delicate transparent watercolor, specimen-style plate arrangement on white paper, details such as cross-sections and parts shown separately at smaller scale, even light with no cast shadows. No text, no labels, no logos, no faces.`
+`Illustration scientifique d’histoire naturelle représentant {subject} : contours à l’encre fins et précis, délicate aquarelle transparente, planche de spécimen disposée sur papier blanc, détails comme des coupes et des parties présentés séparément à plus petite échelle, lumière uniforme sans ombres portées. Pas de texte, pas d’étiquettes, pas de logo, pas de visage.`

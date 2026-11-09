@@ -7,6 +7,7 @@ swatch: ["#F4F6F8", "#C9D3DC", "#8FA3B5", "#3E5566", "#E7D7B0"]
 winsBack: []
 finish: [chrome]
 tier: short
+source: {"prompt":"3a548acd"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un petit motif d’étoiles en facettes de miroir comme textu
 Les grands miroirs lisses, le verre coloré, les effets de néon, les inscriptions lisibles, le mobilier religieux.
 
 ## Modèle de prompt d’image
-`Iranian aineh-kari mirror mosaic showing {subject}: thousands of small cut mirror pieces set at slightly different angles in white plaster, eight-point stars, honeycomb cells and muqarnas vaults, light broken into countless glittering reflections, one soft light source. No text, no logos, no people, no faces, no inscriptions.`
+`Mosaïque de miroirs aineh-kari iranienne montrant {subject} : des milliers de petits morceaux de miroir découpés, posés à des angles légèrement différents dans du plâtre blanc, étoiles à huit branches, alvéoles en nid d’abeille et voûtes à muqarnas, lumière brisée en d’innombrables reflets scintillants, une seule source de lumière douce. Pas de texte, pas de logo, pas de personne, pas de visage, pas d’inscription.`

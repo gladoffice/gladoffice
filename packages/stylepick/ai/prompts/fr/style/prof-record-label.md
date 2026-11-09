@@ -7,6 +7,7 @@ swatch: ["#111111", "#EDEBE6", "#E4412B", "#6B6B6B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"540f66f6"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez qu’une grande pochette carrée avec un numéro de catalogue en p
 Casques audio, vinyle qui tourne, ondes sonores, barres d’égaliseur, micros, néon sur noir quel que soit le genre.
 
 ## Modèle de prompt d’image
-`Record-label visual style showing {subject}: square album-cover composition, grainy flash-lit film photograph, bold graphic shapes, near-black ground with one strong colour, vinyl sleeve and paper textures. No readable text, no logos, no faces.`
+`Style visuel label discographique montrant {subject} : composition de pochette d’album carrée, photographie argentique granuleuse prise au flash, formes graphiques audacieuses, fond presque noir avec une seule couleur forte, textures de pochette vinyle et de papier. Pas de texte lisible, pas de logo, pas de visage.`
 
 ## Au-delà des codes
 Faites du catalogue l’identité : une suite continue de numéros et un système de pochette que chaque sortie déforme ; montrez disques test, épreuves de pochette, macarons ; donnez à chaque sous-label son papier ou son procédé d’impression, pas seulement sa couleur.

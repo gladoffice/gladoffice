@@ -7,6 +7,7 @@ swatch: ["#F7F6F2", "#1C1C1C", "#BDBAB3", "#8C8A85"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"08d76684"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 깊이 없는 평면 선화, 굵은 금속 막대, 색 철사, 복잡한 배경, 작은 철사 장난감 자동차.
 
 ## 이미지 프롬프트 템플릿
-`Wire line sculpture of {subject}: one continuous bent black steel wire forming a three-dimensional contour drawing in the air, hung slightly in front of a white wall, a crisp cast shadow repeating the lines, minimal and airy, single directional light. No text, no logos, no faces.`
+`{subject}의 철사 선 조각: 공중에 입체 윤곽 드로잉을 그리듯 휘어 만든 끊기지 않는 검정 철사 한 가닥, 흰 벽 약간 앞에 걸림, 선을 되풀이하는 선명한 그림자, 미니멀하고 가벼움, 단일 방향 조명. 글자, 로고, 얼굴은 넣지 마세요.`

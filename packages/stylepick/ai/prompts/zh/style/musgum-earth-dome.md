@@ -7,6 +7,7 @@ swatch: ["#D8B07A", "#B07A45", "#EFE3CC", "#7FA7C9"]
 winsBack: [asymmetry-first]
 finish: [matte]
 tier: short
+source: {"prompt":"3b39a3de"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 茅草屋顶、方正棱角、鲜艳涂色、塞满画面的村落、摆拍的观光场景。
 
 ## 生图提示词模板
-`Musgum earth dome showing {subject}: tall shell-shaped clay houses covered in raised inverted-V ribs, smooth parabolic curves, one keyhole doorway, pale ochre walls under flat bright light, dry grass and pale sky. No text, no logos, no people.`
+`穆斯古姆土屋，呈现{subject}：高耸的贝壳形黏土房屋，覆盖着凸起的倒V形肋纹，光滑的抛物线曲线，一个锁孔形门洞，淡赭色的墙壁沐浴在平直明亮的光线下，干草和淡色天空。不要文字、标志和人物。`

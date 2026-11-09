@@ -7,6 +7,7 @@ swatch: ["#5B1A2B", "#C9A24A", "#1F2F5A", "#E8DCC4"]
 winsBack: []
 finish: [metallic, matte]
 tier: short
+source: {"prompt":"947fadab"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 ケンテ風の噛み合うブロック、虹色、縫い目のないプリント縞、金の多用、衣装を着た場面は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Aso oke strip-woven cloth showing {subject}: narrow hand-loomed bands sewn edge to edge, fine warp pinstripes, rows of openwork eyelets, metallic threads glinting in wine, gold and indigo, crisp folds. No text, no logos, no faces.`
+`{subject}を表したアショケの細幅織り布：端と端を縫い合わせた手織りの細い帯、細い経糸のピンストライプ、透かしのアイレットの列、ワイン色、金、藍にきらめく金属糸、くっきりした折り目。文字、ロゴ、顔は入れない。`

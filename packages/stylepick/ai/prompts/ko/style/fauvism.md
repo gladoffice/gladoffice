@@ -7,6 +7,7 @@ swatch: ["#E23B2E", "#F2A93B", "#2E6FD1", "#3FA65A", "#D24FA0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"3e90d895"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 자연주의적 색, 치밀한 입체 표현, 회색과 갈색, 검은 그림자, 세밀한 묘사는 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Fauvist painting of {subject}: wild non-natural pure colours, wide flat brushstrokes, red, orange, cobalt blue and green side by side, coloured shadows, bits of bare canvas showing, simplified forms. No text, no logos, no faces.`
+`{subject}의 야수주의 회화: 자연색이 아닌 거친 순색, 넓고 평평한 붓질, 나란히 놓인 빨강, 주황, 코발트 블루, 초록, 색이 있는 그림자, 군데군데 드러난 맨 캔버스, 단순화된 형태. 텍스트 없음, 로고 없음, 얼굴 없음.`

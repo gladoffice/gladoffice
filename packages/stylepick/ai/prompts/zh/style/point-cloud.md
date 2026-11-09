@@ -7,6 +7,7 @@ swatch: ["#0B0D12", "#2D6CDF", "#3FC1A5", "#F2D541", "#E9EEF2"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f3ec5570"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 实心有明暗的表面、间距完全均匀、点与点之间的发光连线、只用青色。
 
 ## 生图提示词模板
-`3D point-cloud scan of {subject}: millions of tiny dots sampled from surfaces by a laser scanner, surfaces hollow and slightly see-through, missing patches where the scanner could not see, a few stray points, colour mapped by height from blue to yellow, floating in a dark void, three-quarter view. No text, no logos, no faces.`
+`{subject}的三维点云扫描：激光扫描仪从表面采样的数百万个微小点，表面空心、略显透明，扫描仪看不到的地方有缺块，零星几个游离点，颜色按高度从蓝映射到黄，悬浮在黑暗的虚空中，四分之三视角。不要文字、标志和人脸。`

@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#1E9E6A", "#E7F4EE", "#F2A541", "#253238"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4a564c3f"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo el verde fresco con pictogramas de categoría claros.
 Cápsulas voladoras, frascos de pastillas derramados por la página, cruces luminosas, diagramas moleculares, modelos sonrientes con un vaso de agua.
 
 ## Plantilla de prompt de imagen
-`Community-pharmacy visual style showing {subject}: bright shop interior with tidy shelves of plain boxes and bottles, white and fresh green palette with one warm accent, clean even light, orderly calm composition. No text, no logos, no brand packaging, no faces.`
+`Estilo visual de farmacia de barrio que muestra {subject}: interior de tienda luminoso con estantes ordenados de cajas y frascos lisos, paleta de blanco y verde fresco con un acento cálido, luz limpia y uniforme, composición ordenada y serena. Sin texto, sin logotipos, sin envases de marcas, sin rostros.`
 
 ## Más allá de lo convencional
 Muestra la conversación en el mostrador y la etiqueta de dosis manuscrita en lugar de productos; dibuja un calendario de necesidades estacionales, de alergias a resfriados; aplica un mismo verde exacto desde el rótulo hasta la bolsa.

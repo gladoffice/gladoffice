@@ -7,6 +7,7 @@ swatch: ["#7A3B26", "#A0522D", "#F2EDE4", "#5A2A1A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6d508788"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 追加の色、写実的な顔、女神を描く婚礼儀式の四角い枠、ベクターのように完璧な線、クレヨンの落書き風の線。
 
 ## 画像生成プロンプトのテンプレート
-`Warli painting style showing {subject}: white rice-paste lines and shapes on a red-brown mud-coloured ground, figures made of two joined triangles with circle heads and stick limbs, dot-leaf trees, triangle huts, flat composition with no perspective, slightly uneven hand-painted lines. No text, no logos, no deities, no realistic faces.`
+`{subject}を表したワルリ画の様式：赤褐色の泥色の地に白い米粉ペーストの線と形、2つの三角形を合わせた胴に丸い頭と棒状の手足の人物、点で表した葉の木、三角形の小屋、遠近法のない平面的な構図、やや不揃いな手描きの線。文字、ロゴ、神々、写実的な顔は入れない。`

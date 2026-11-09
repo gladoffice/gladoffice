@@ -7,6 +7,7 @@ swatch: ["#111111", "#F5F1EA", "#1E6B52", "#E9A3B5", "#C9A14A"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"a38f1b3c"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 粗犷原木、哑光大地色、大块黄铜、人群或明星形象、廉价塑料光泽。
 
 ## 生图提示词模板
-`Hollywood Regency interior showing {subject}: high-gloss black lacquer, mirrored furniture and polished brass, bold black-and-white floor, tufted velvet in emerald or pink, palm-leaf wallpaper, symmetrical room, glamorous soft lighting. No text, no logos, no people, no faces.`
+`好莱坞摄政风格室内，呈现{subject}：高光黑漆、镜面家具和抛光黄铜，醒目的黑白地面，翠绿或粉色的簇绒天鹅绒，棕榈叶墙纸，对称的房间，迷人的柔和灯光。不要文字、标志、人物、人脸。`

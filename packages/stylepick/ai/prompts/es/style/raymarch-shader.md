@@ -7,6 +7,7 @@ swatch: ["#101828", "#F2E9DC", "#E26D5A", "#6EC5B8", "#3C4C7A"]
 winsBack: []
 finish: [gradient]
 tier: short
+source: {"prompt":"e4ddab7d"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una forma de fusión suave que se desvanezca en la niebla.
 Texturas fotográficas, aristas poligonales duras, escenas multicolores recargadas, grano de película.
 
 ## Plantilla de prompt de imagen
-`Raymarched shader render of {subject}: smooth signed-distance forms that melt into one another, an infinite repeating field of the forms fading into coloured fog, soft shadows and ambient occlusion, matte surfaces with a small highlight, two- or three-colour palette, clean real-time computer-graphics look. No text, no logos, no faces.`
+`Render de shader con ray marching de {subject}: formas suaves de campos de distancia con signo que se funden unas con otras, un campo infinito y repetido de esas formas que se desvanece en una niebla de color, sombras suaves y oclusión ambiental, superficies mate con un pequeño brillo, paleta de dos o tres colores, aspecto limpio de gráficos por ordenador en tiempo real. Sin texto, sin logotipos, sin rostros.`

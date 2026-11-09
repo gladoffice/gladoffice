@@ -7,6 +7,7 @@ swatch: ["#E23B6A", "#2EB0D9", "#F2D43A", "#1B1B1B", "#9A4A34"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b375a273"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 読めるタグや単語、ギャングや憎悪のシンボル、きれいなベクター表現、実在するクルー名、くすんだ色。
 
 ## 画像生成プロンプトのテンプレート
-`Street-art mural of {subject}: bold spray-painted shapes with fat double outlines, drips and overspray haze, hot pink, cyan and yellow fills with soft spray fades, wildstyle arrows and 3D blocks as abstract shapes, brick wall texture. No text, no letters, no readable tags, no logos.`
+`{subject}を描いたストリートアートの壁画：太い二重の輪郭線のスプレー缶で描いた大胆な形、垂れたしずくとオーバースプレーのかすみ、ホットピンク、シアン、黄色の塗りに柔らかなスプレーのぼかし、抽象的な形としてのワイルドスタイルの矢印と3Dブロック、れんが壁の質感。テキストなし、文字なし、読めるタグなし、ロゴなし。`

@@ -7,6 +7,7 @@ swatch: ["#B0563A", "#EADAC0", "#22201E", "#C98E3A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"441f244a"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 亮面釉、拉坯般的完美对称、亮蓝色的旅游陶、挤满货摊的画面。
 
 ## 生图提示词模板
-`{subject} as Maghreb hand-built pottery: coiled red earthenware, cream slip, fine black and red hand-painted geometric lines, triangles and lozenges, matte surface with smoke marks from open firing, plain background. No text, no logos, no faces.`
+`{subject}以马格里布手捏陶器的形式呈现：盘筑的红陶，奶白色化妆土，细细的黑色和红色手绘几何线条、三角形与菱形，哑光表面，带有露天烧制留下的烟熏痕迹，素净背景。不要文字、标志、人脸。`

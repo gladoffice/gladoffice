@@ -7,6 +7,7 @@ swatch: ["#3E9B4F", "#F2C230", "#2F6DB5", "#D9452B", "#F5EFE2"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1114d810"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 의례와 샤먼 장면, 부드럽게 섞은 하늘, 사실적 원근법, 차분한 흙빛, 넓은 빈 영역.
 
 ## 이미지 프롬프트 템플릿
-`Ecuadorian Tigua painting showing {subject}: bright enamel on stretched sheepskin in a painted wooden frame, steep patchwork Andean fields, a snow-capped volcano, farmhouses, llamas and condors in tiny detail, crisp outlines, horizon high near the top edge. No text, no logos, no human faces, no ritual or shamanic scenes, no sacred figures.`
+`{subject}의 에콰도르 티구아 그림: 그림 그린 나무 틀에 팽팽하게 당긴 양가죽 위의 선명한 에나멜 물감, 가파르게 이어진 패치워크 안데스 밭, 눈 덮인 화산, 농가, 라마와 콘도르를 아주 작게 세밀하게, 또렷한 윤곽선, 위쪽 가장자리 가까이 높은 수평선. 글자, 로고, 사람 얼굴, 의례나 샤먼 장면, 성스러운 인물은 넣지 마세요.`

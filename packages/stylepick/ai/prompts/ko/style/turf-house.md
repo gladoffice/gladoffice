@@ -7,6 +7,7 @@ swatch: ["#5E7A3A", "#3E3427", "#F0EEE8", "#8E9AA3", "#2A2A2A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"46f95b93"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 둥근 동화 속 굴집, 고채도 초록, 맑고 파란 하늘, 통나무집 벽.
 
 ## 이미지 프롬프트 템플릿
-`North Atlantic turf houses showing {subject}: a row of low wooden gables set into thick walls of stacked turf and stone, grass-covered roofs merging with the hillside, white and tarred timber fronts, misty overcast northern light, open moorland. No text, no logos, no people, no faces.`
+`{subject}의 북대서양 잔디집: 쌓아 올린 잔디와 돌로 된 두꺼운 벽에 박힌 낮은 목조 박공이 줄지어 있음, 풀로 덮인 지붕이 언덕 비탈과 이어짐, 하얀 목재와 타르 칠한 목재 전면, 안개 낀 흐린 북쪽의 빛, 탁 트인 황야. 글자, 로고, 사람, 얼굴은 넣지 마세요.`

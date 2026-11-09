@@ -7,6 +7,7 @@ swatch: ["#5E6B45", "#B8B2A3", "#D2622A", "#2E3A3F", "#D8F03A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"2966a66a"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 ブランドロゴやラベル、山頂での英雄的な風景写真、全身黒のタクティカル風、ネオン色だらけの画面、プラスチック玩具のような見た目。
 
 ## 画像生成プロンプトのテンプレート
-`Gorpcore still life showing {subject}: technical outdoor gear, ripstop nylon, fleece, webbing straps, carabiners and cord locks, topographic contour-line pattern, olive, stone grey and burnt orange with one hi-vis yellow accent, crisp daylight on a concrete or rock surface. No text, no logos, no brand labels, no faces.`
+`{subject}を表したゴープコアの静物：テクニカルなアウトドア用品、リップストップナイロン、フリース、ウェビングストラップ、カラビナ、コードロック、地形の等高線パターン、オリーブ、ストーングレー、焦げたオレンジに高視認性イエローのアクセント1つ、コンクリートまたは岩の表面のくっきりした昼光。文字なし、ロゴなし、ブランドラベルなし、顔なし。`

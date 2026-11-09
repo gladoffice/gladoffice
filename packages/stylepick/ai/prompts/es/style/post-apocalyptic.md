@@ -7,6 +7,7 @@ swatch: ["#C9A46A", "#8A5A35", "#5D5A4E", "#9AA07A", "#E3D6B8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"2968b457"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una textura de metal ondulado oxidado bajo una bruma ocre.
 Explosiones, imágenes sangrientas, armas como decoración, montones de cráneos, colores saturados, materiales nuevos y limpios.
 
 ## Plantilla de prompt de imagen
-`Post-apocalyptic wasteland scene showing {subject}: ruined city reclaimed by weeds, rusted vehicles half-buried in dust, patched shelters of scrap metal and tarpaulin, hazy ochre sky, bleached sand and rust-brown palette, harsh diffuse light. No text, no logos, no faces, no gore, no weapons.`
+`Escena de páramo posapocalíptico que muestra {subject}: ciudad en ruinas reconquistada por la maleza, vehículos oxidados medio enterrados en polvo, refugios remendados de chatarra y lona, cielo ocre brumoso, paleta de arena blanqueada y marrón óxido, luz difusa y dura. Sin texto, sin logotipos, sin rostros, sin sangre ni vísceras, sin armas.`

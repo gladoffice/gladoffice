@@ -7,6 +7,7 @@ swatch: ["#FBF3E6", "#E9C7A6", "#B7743A", "#5A3B26", "#F2D9D3"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"295fb160"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez que le fond crème avec un pastel et un mot dessiné à la main.
 Icônes d’épi et de rouleau à pâtisserie, toques, bordures vichy partout, cupcakes en clip art, scriptes sur chaque titre.
 
 ## Modèle de prompt d’image
-`Bakery visual style showing {subject}: soft morning light on a floury wooden bench, golden crusts, scored loaves and pastry layers, cream, flour white, crust brown and a touch of pastel pink, warm relaxed composition, soft grain. No text, no logos, no wheat-sheaf icons, no faces.`
+`Style visuel boulangerie montrant {subject} : douce lumière du matin sur un plan de travail en bois fariné, croûtes dorées, pains scarifiés et couches de pâte feuilletée, crème, blanc farine, brun de croûte et une touche de rose pastel, composition chaleureuse et détendue, grain doux. Pas de texte, pas de logo, pas d’icône d’épi de blé, pas de visage.`
 
 ## Au-delà des codes
 Montrez le travail à l’aube, pâte qui lève, four qui s’ouvre ; faites des horaires de fournée le graphisme principal ; prenez sacs en papier, ficelle et étiquettes de prix comme système visuel.

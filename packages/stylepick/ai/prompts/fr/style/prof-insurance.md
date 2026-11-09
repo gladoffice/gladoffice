@@ -7,6 +7,7 @@ swatch: ["#FBF7F1", "#1E4A6B", "#E8A87C", "#7FA88E", "#5A5F66"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1a0e7a43"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’emprunter que le fond crème chaud avec un bleu calme.
 Parapluies au-dessus d’une famille, boucliers et cadenas, familles souriantes sur canapé blanc, tirelires, petits caractères gris serrés.
 
 ## Modèle de prompt d’image
-`Insurance visual style showing {subject}: soft morning daylight in a lived-in home, rounded forms, warm cream ground with calm deep blue and peach accents, gentle textures of fabric and wood, generous negative space. No text, no logos, no umbrellas, no shields, no faces.`
+`Style visuel assurance montrant {subject} : douce lumière du matin dans un foyer habité, formes arrondies, fond crème chaud avec des accents bleu profond calme et pêche, textures douces de tissu et de bois, espace vide généreux. Pas de texte, pas de logo, pas de parapluie, pas de bouclier, pas de visage.`
 
 ## Au-delà des codes
 Expliquer les garanties avec de vrais objets photographiés chez soi, le plafond indiqué à côté ; dessiner un sinistre en courte frise illustrée ; tracer les schémas d’un trait doux à la main plutôt qu’avec des icônes génériques.

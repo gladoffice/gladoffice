@@ -7,6 +7,7 @@ swatch: ["#F6EFE4", "#3E2C23", "#B07A4F", "#7E8C6A", "#E9DCC7"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ac40139e"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 每张照片都有拉花爱心、咖啡豆边框、蒸汽卷线、到处是黑板字体、毛衣袖子捧着杯子。
 
 ## 生图提示词模板
-`Neighbourhood cafe visual style showing {subject}: warm morning daylight through a window, wood counter, handmade ceramics and paper cups, cream, coffee brown and terracotta palette with a touch of sage, relaxed off-centre composition, soft grain. No text, no logos, no latte-art hearts, no faces.`
+`展现{subject}的街坊咖啡馆视觉风格：温暖的清晨日光透过窗子，木吧台，手作陶器和纸杯，奶油色、咖啡棕与赤陶色配色，加一抹鼠尾草绿，放松的偏心构图，柔和的颗粒感。不要文字，不要标志，不要拿铁拉花爱心，不要人脸。`
 
 ## 不落俗套的做法
 把菜单做成手写的板子，在店里实拍；展示烘豆机、磨豆机和标着产地、烘焙日期的豆袋；拍下同一天里不同时段的店。

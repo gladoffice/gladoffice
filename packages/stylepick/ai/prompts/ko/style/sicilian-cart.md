@@ -7,6 +7,7 @@ swatch: ["#D12A2A", "#F2C21B", "#1F5FB0", "#2E8B47", "#1A1A1A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1d7bb7d4"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 파스텔, 무광 워시, 빈 공간, 기념품 미니어처, 갑옷 입은 기사를 대상으로 삼는 것.
 
 ## 이미지 프롬프트 템플릿
-`Sicilian painted cart decoration showing {subject}: glossy enamel paint on carved wood, framed panels with bold black outlines, scrolls, stars and diamond borders in red, yellow, blue and green, painted spoked wheels, dense ornament on every surface. No text, no logos, no people, no faces.`
+`{subject}의 모습을 담은 시칠리아 마차 채색 장식: 조각한 나무 위의 광택 에나멜 페인트, 굵은 검은 윤곽선의 액자형 패널, 빨강, 노랑, 파랑, 초록의 소용돌이, 별, 마름모 테두리, 채색한 바큇살 바퀴, 모든 면을 채운 빽빽한 장식. 텍스트, 로고, 사람, 얼굴은 넣지 마세요.`

@@ -7,6 +7,7 @@ swatch: ["#F4F7F9", "#0F3B5F", "#2E9CCA", "#5BAA4B", "#F2B705"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"68550d9a"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 里面长叶子的灯泡、双手捧幼苗、发光的地球、闪电符号、整体泛绿的滤镜。
 
 ## 生图提示词模板
-`Energy-sector visual style showing {subject}: wide open landscape under a clear sky, wind turbines, solar arrays and grid infrastructure at real scale, bold sky blue and field green with one sun-yellow accent, low horizon, generous negative space. No text, no logos, no lightbulbs, no green leaves in hands, no faces.`
+`展现{subject}的能源行业视觉风格：晴空下辽阔开敞的原野，风力涡轮机、太阳能阵列与电网设施，以真实的比例呈现，鲜明的天蓝与田野绿，加一处太阳黄点缀，低地平线，留白充裕。不要文字，不要标志，不要灯泡，不要手捧绿叶，不要人脸。`
 
 ## 不落俗套的做法
 把电网画成干净的线路图，从电站到家里；按真实尺度近拍叶片、电缆、逆变器；用逐小时的真实发电曲线代替口号。

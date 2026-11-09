@@ -7,6 +7,7 @@ swatch: ["#EDE2C8", "#B8322A", "#2F5C6E", "#E0A43A", "#2A2522"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"575aa69a"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo un marco de escenario con pilares rojos o un bloque de color con liger
 Contención elegante de letrados, aguadas de tinta pálida, clichés de máscaras de ópera y renders brillantes.
 
 ## Plantilla de prompt de imagen
-`Yuan qu mood showing {subject}: an open-air theatre stage in a busy market town, red pillars and a painted cloth backdrop, lanterns, a teahouse and a wine shop with blank shop flags, lively multiblock colour woodcut with bold black outlines and slightly misregistered colour blocks, vermilion, indigo and yellow. No text, no logos, no faces.`
+`Ambiente de teatro y canción qu de los Yuan que muestra {subject}: el escenario de un teatro al aire libre en una animada ciudad mercantil, columnas rojas y un telón de fondo de tela pintada, faroles, una casa de té y una taberna con banderas de tienda en blanco, animada xilografía de color a varios bloques con contornos negros audaces y bloques de color ligeramente desalineados, bermellón, índigo y amarillo. Sin texto, sin logotipos, sin rostros.`
 
 ## Tono del texto
 Usa verso coloquial que mezcle lo elegante y lo vulgar, sílabas de relleno para el ritmo, humor autocrítico y rimas que se puedan cantar. Evita la solemnidad. Ejemplo: La fama es un cuenco de fideos fríos; si comes despacio se pega en un solo bloque.

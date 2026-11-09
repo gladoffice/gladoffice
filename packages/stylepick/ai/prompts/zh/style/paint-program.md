@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#000000", "#FF0000", "#0000FF", "#FFFF00"]
 winsBack: [saturation-cap]
 finish: [matte]
 tier: short
+source: {"prompt":"5b259c50"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 平滑的矢量线、柔边笔刷、渐变、熟练的写实明暗。
 
 ## 生图提示词模板
-`{subject} drawn in an early desktop paint program: wobbly aliased mouse-drawn lines, flat bucket fills in bright default palette colours, spray-can tool dot clouds, a few perfect rectangles and ellipses from the shape tools, jagged pixel edges, white canvas. No text, no logos, no faces.`
+`{subject}，用早期桌面画图软件画成：鼠标画出的歪歪扭扭、带锯齿的线条，用油漆桶平涂的明亮默认调色板颜色，喷枪工具喷出的点状云团，几个由形状工具画出的标准矩形和椭圆，锯齿状的像素边缘，白色画布。不要文字、标志和人脸。`

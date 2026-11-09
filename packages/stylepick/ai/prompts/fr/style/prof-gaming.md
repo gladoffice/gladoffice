@@ -7,6 +7,7 @@ swatch: ["#0B0D17", "#1E2240", "#F25C05", "#3DD6D0", "#F2F2F2"]
 winsBack: [glow]
 finish: [matte]
 tier: short
+source: {"prompt":"c0a98148"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez que la scène en contre-jour avec un accent chaud.
 Icônes de manette et de joystick, titres métalliques biseautés, reflets d’objectif partout, guerriers génériques qui posent, effets de glitch gratuits.
 
 ## Modèle de prompt d’image
-`Video-game key-art visual style showing {subject}: dramatic painted scene with strong rim light and volumetric atmosphere, deep blue-black shadows with one hot orange and one cool teal, dynamic low-angle composition, rich environmental detail. No text, no logos, no real game characters, no faces.`
+`Style visuel industrie du jeu vidéo (key art) montrant {subject} : scène peinte et dramatique avec une forte lumière de contour et une atmosphère volumétrique, ombres bleu-noir profondes avec un orange vif et un turquoise froid, composition dynamique en contre-plongée, riche détail de l’environnement. Pas de texte, pas de logo, pas de personnage de jeu réel, pas de visage.`
 
 ## Au-delà des codes
 Construisez l’interface avec les matières du jeu, cartes en papier, pierre, grilles de pixels ; montrez croquis de recherche et matériel de développement ; donnez à chaque titre une palette et un caractère qui n’appartiennent qu’à son monde.

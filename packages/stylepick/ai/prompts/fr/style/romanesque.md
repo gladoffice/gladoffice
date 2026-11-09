@@ -7,6 +7,7 @@ swatch: ["#E8DCC4", "#A4472E", "#C99A3E", "#3E5C76", "#5B4A3A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7a9bf48f"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un arc en plein cintre ou un bandeau de chevrons ocre rouge.
 Saints, anges et autres figures sacrées, arcs brisés gothiques, perspective et modelé, couleurs vives modernes, dorure partout.
 
 ## Modèle de prompt d’image
-`Romanesque-style ornament of {subject}: flat stylized forms with heavy dark outlines painted on rough lime plaster, round arches, bands of zigzag, chevron and interlace, fresco red ochre, yellow ochre, slate blue and earth green, frontal and symmetrical. No text, no logos, no religious figures, no faces.`
+`Ornement de style roman figurant {subject} : formes plates stylisées aux épais contours sombres peintes sur un enduit de chaux brut, arcs en plein cintre, bandes de zigzags, de chevrons et d’entrelacs, ocre rouge de fresque, ocre jaune, bleu ardoise et vert terre, frontal et symétrique. Pas de texte, pas de logo, pas de figure religieuse, pas de visage.`

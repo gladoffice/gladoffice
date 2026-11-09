@@ -7,6 +7,7 @@ swatch: ["#E4E8EE", "#FFFFFF", "#A3B1C6", "#5B6B82"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"df19a9ee"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una forma redondeada de relieve suave sobre un fondo del mismo color.
 Contraste tan bajo que desaparezca el contenido, más de un color de acento, fondos oscuros, esquinas puntiagudas, sombras de bordes duros.
 
 ## Plantilla de prompt de imagen
-`Neumorphic illustration showing {subject}: soft rounded shapes extruded from a same-colour pale grey background, paired white highlight and grey-blue shadow, gentle blur, generous spacing, one small accent. No text, no logos, no faces, no interface elements.`
+`Ilustración neumórfica que muestra {subject}: formas suaves y redondeadas extruidas de un fondo gris pálido del mismo color, pareja de luz blanca y sombra gris azulada, ligero desenfoque, espaciado generoso, un pequeño acento. Sin texto, sin logotipos, sin rostros, sin elementos de interfaz.`

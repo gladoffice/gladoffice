@@ -7,6 +7,7 @@ swatch: ["#C98B5A", "#F2E6C8", "#A7B98C", "#E8C76A", "#2B2420"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9489f198"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que le ton du bois clair avec un seul liseré noir.
 Les dorures et les palais, le bois sombre et lourd, l’entassement victorien, le blanc moderne froid.
 
 ## Modèle de prompt d’image
-`Biedermeier interior showing {subject}: pale cherry and birch furniture with simple curved forms and ebonised accents, striped wallpaper, a few potted plants, soft green, butter yellow and cream, quiet domestic daylight through sheer curtains. No text, no logos, no people, no faces.`
+`Intérieur Biedermeier montrant {subject} : meubles clairs en merisier et en bouleau aux formes simples et courbes avec des touches ébonisées, papier peint rayé, quelques plantes en pot, vert doux, jaune beurre et crème, lumière tranquille du jour domestique à travers des voilages. Pas de texte, pas de logo, pas de personne, pas de visage.`

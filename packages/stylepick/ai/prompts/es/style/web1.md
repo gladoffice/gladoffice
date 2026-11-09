@@ -7,6 +7,7 @@ swatch: ["#000080", "#C0C0C0", "#FFFF00", "#00FFFF", "#FF00FF"]
 winsBack: [emoji-icons, hard-offset-shadow]
 finish: [matte]
 tier: short
+source: {"prompt":"2989639d"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un fondo estrellado en mosaico o un botón gris biselado.
 Degradados modernos suaves y desenfoque, una ventana de navegador recreada, texto de página falso legible, detalles de alta resolución y logotipos reales.
 
 ## Plantilla de prompt de imagen
-`Early-web aesthetic showing {subject}: tiled starry background, hard-edged clip-art objects, bevelled grey shapes, grooved horizontal rules, web-safe navy, silver, yellow, cyan and magenta, low-resolution dithered GIF look, glitter sparkles and twinkling star trails, a yellow-and-black striped under-construction sign shape without words, a small row of blank boxes like a visitor counter, centred column. No text, no logos, no faces, no browser windows.`
+`Estética de la web primitiva que muestra {subject}: fondo estrellado en mosaico, objetos de clip art de bordes duros, formas grises biseladas, líneas horizontales ranuradas, azul marino, plata, amarillo, cian y magenta aptos para la web, aspecto de GIF de baja resolución con tramado, destellos de purpurina y estelas de estrellas centelleantes, la silueta de un cartel de «en construcción» a rayas amarillas y negras sin palabras, una pequeña hilera de casillas vacías como un contador de visitas, columna centrada. Sin texto, sin logotipos, sin rostros, sin ventanas de navegador.`

@@ -7,6 +7,7 @@ swatch: ["#4A5A4E", "#7D8B91", "#E07A2E", "#2B2A2C", "#C9C6BD"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"dfe11464"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 잘 알려진 괴수 디자인, 사실적인 CGI 파괴, 유혈 묘사, 공포에 질린 군중, 매끈한 현대 색보정.
 
 ## 이미지 프롬프트 템플릿
-`Kaiju special-effects film still showing {subject}: towering creature suit among miniature model buildings, practical smoke and sparks, scaled-down power lines and toy-like tanks, flat studio stage lighting, visible model craft, 1960s colour film grain. No text, no logos, no faces, no existing monster designs.`
+`{subject}의 모습을 담은 괴수 특촬 영화 스틸: 미니어처 모형 건물 사이에 우뚝 선 거대한 괴수 슈트, 실제로 피운 연기와 불꽃, 축소 제작한 전선과 장난감 같은 탱크, 평평한 스튜디오 무대 조명, 눈에 보이는 모형 제작의 손길, 1960년대 컬러 필름 입자. 글자, 로고, 얼굴, 기존 괴수 디자인은 넣지 마세요.`

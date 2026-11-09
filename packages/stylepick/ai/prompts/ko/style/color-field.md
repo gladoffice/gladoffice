@@ -7,6 +7,7 @@ swatch: ["#C8462F", "#E07A3A", "#2D3A6B", "#6B2F4A", "#EFE3CF"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7188a87b"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 딱딱한 기하학적 경계, 동작이 드러나는 물감 튀김, 너무 많은 색, 세부 묘사나 인물, 매끈한 디지털 그라데이션.
 
 ## 이미지 프롬프트 템플릿
-`Colour field painting evoking {subject}: the whole canvas stained with two or three huge soft-edged fields of luminous colour, close in value, with feathered, breathing edges; each listed element of the subject reduced to one simple soft-edged colour shape, a rectangle, a round stain or a band, sitting inside or across the fields and recognisable only by its silhouette; no outlines, no texture, no perspective, no shading, no small detail; flat, meditative and abstract. No text, no logos, no faces.`
+`{subject}의 분위기를 불러일으키는 색면회화: 캔버스 전체에 명도가 비슷한 두세 개의 거대하고 가장자리가 부드러운 빛나는 색면을 스며들게 하고, 가장자리는 깃털처럼 번져 숨 쉬듯 함; 주제에 나열된 각 요소는 사각형, 둥근 얼룩, 띠 같은 가장자리가 부드러운 단순한 색 형태 하나로 줄여 색면 안쪽이나 위를 가로질러 놓고, 실루엣만으로 알아볼 수 있게 함; 윤곽선, 질감, 원근, 음영, 작은 디테일은 없음; 평평하고 명상적이며 추상적. 글자, 로고, 얼굴은 넣지 마세요.`

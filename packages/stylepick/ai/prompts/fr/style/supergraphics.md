@@ -7,6 +7,7 @@ swatch: ["#F7F5F0", "#F26B1D", "#E0322B", "#F4C430", "#2456A6"]
 winsBack: [svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"cd331013"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une large bande de deux ou trois rayures parallèles qui tour
 Les lettres ou chiffres géants, les dégradés, les fines rayures, les petits tableaux encadrés, le halo néon.
 
 ## Modèle de prompt d’image
-`Supergraphics showing {subject}: giant painted stripes and arcs in bright orange, red, yellow and blue sweeping across walls, ceilings and stairwells of white architecture, flat paint, bands that wrap around corners, 1960s-70s, bright daylight. No text, no giant letters, no logos, no people, no faces.`
+`Supergraphisme montrant {subject} : rayures et arcs peints géants en orange vif, rouge, jaune et bleu balayant les murs, plafonds et cages d’escalier d’une architecture blanche, peinture en aplat, bandes qui contournent les angles, années 1960-1970, lumière vive du jour. Pas de texte, pas de lettres géantes, pas de logo, pas de personne, pas de visage.`

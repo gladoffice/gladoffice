@@ -7,6 +7,7 @@ swatch: ["#F3EEE3", "#1E1E1E", "#8C2F23", "#2E4A62", "#C9B994"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"94ee17de"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 積み重ねた革装本、光を放ちページが飛ぶ開いた本、本の隣のコーヒーカップ、羽根ペン、階層のない書影カルーセル。
 
 ## 画像生成プロンプトのテンプレート
-`Publishing-house visual style showing {subject}: books photographed flat and square-on, uncoated paper and cloth-bound textures, soft daylight, off-white ground, one ink colour, wide book-page margins. No readable text, no logos, no faces.`
+`{subject}を題材にした出版社のビジュアルスタイル：平置きで正面から撮影した本、無塗工紙とクロス装の質感、柔らかな昼の光、オフホワイトの地、インク色は1色、本のページらしい広い余白。読める文字なし、ロゴなし、顔なし。`
 
 ## 定番から一歩進めるには
 サイトを本の前付けのように、小扉、目次、奥付で構成してください。校正刷り、カラーバー、折り丁など、制作過程を見せてください。各出版レーベルにはロゴの色の代わりに独自の書体を与えてください。

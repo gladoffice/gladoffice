@@ -7,6 +7,7 @@ swatch: ["#0B0C10", "#1F2833", "#C5A572", "#8B1E1E", "#E8E2D0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"508e103e"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 필름 릴과 클래퍼보드, 팝콘, 금색 조각상, 탐조등, 빨간 벨벳 커튼, 모든 곳의 렌즈 플레어.
 
 ## 이미지 프롬프트 템플릿
-`Film-studio visual style showing {subject}: widescreen cinematic still in 2.39:1 framing, single hard key light, deep shadows, two-tone colour grade, haze and practical lights, fine film grain. No text, no logos, no faces, no film reels.`
+`영화 제작사 비주얼 스타일로 표현한 {subject}: 2.39:1 프레이밍의 와이드스크린 시네마틱 스틸, 단일 하드 키 라이트, 깊은 그림자, 투톤 색 보정, 옅은 안개와 화면 속 실제 조명, 고운 필름 그레인. 텍스트, 로고, 얼굴, 필름 릴을 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 촬영 일정표, 스토리보드 컷, 조명 배치도, 연속성 확인용 즉석 사진 같은 제작 자료로 정체성을 만드세요. 고정된 검은 스튜디오 프레임 안에서 각 영화 고유의 그레이딩을 유지하세요. 화면비 변화를 레이아웃이나 모션 장치로 쓰세요.

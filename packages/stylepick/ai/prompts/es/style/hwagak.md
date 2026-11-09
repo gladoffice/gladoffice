@@ -7,6 +7,7 @@ swatch: ["#C8322B", "#E9B92F", "#2F8B57", "#F4EEDC", "#2A2321"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a12258b9"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una cuadrícula de pequeños paneles vivos con lustre ámbar brillante
 Colores pastel apagados, una única imagen grande sin divisiones, sombreado realista, textura de papel mate.
 
 ## Plantilla de prompt de imagen
-`Hwagak ox-horn painting showing {subject}: thin translucent horn panels painted on the reverse in bright red, yellow, green and white, cranes, peonies, deer and clouds, panels set into a grid on a small wooden box, glossy surface with a slight amber glow. No text, no logos, no faces.`
+`Pintura hwagak sobre cuerno de buey que muestra {subject}: finas láminas translúcidas de cuerno pintadas por el reverso en rojo, amarillo, verde y blanco vivos, grullas, peonías, ciervos y nubes, láminas dispuestas en una cuadrícula sobre una pequeña caja de madera, superficie brillante con un ligero resplandor ámbar. Sin texto, sin logotipos, sin rostros.`

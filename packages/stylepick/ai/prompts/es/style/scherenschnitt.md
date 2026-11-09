@@ -7,6 +7,7 @@ swatch: ["#111111", "#FAF7F0", "#E8E1D0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b069893d"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una enredadera negra en espejo o una fila de animales como banda fina 
 Rellenos grises o de color, piezas sueltas flotantes, contornos gruesos y torpes, derivar hacia una ilustración de chalé en color.
 
 ## Plantilla de prompt de imagen
-`Alpine Scherenschnitt paper cut showing {subject}: one sheet of black paper cut with fine scissors, mirror-symmetric composition of fir trees, hearts, flower vines and a procession of small animals along the bottom, all shapes connected, mounted on white card. No text, no logos, no faces.`
+`Papel recortado alpino Scherenschnitt que muestra {subject}: una hoja de papel negro cortada con tijeras finas, composición simétrica en espejo de abetos, corazones, enredaderas de flores y una procesión de pequeños animales a lo largo de la parte inferior, todas las formas conectadas, montada sobre cartulina blanca. Sin texto, sin logotipos, sin rostros.`

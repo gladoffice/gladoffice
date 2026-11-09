@@ -7,6 +7,7 @@ swatch: ["#F4F4F0", "#111111", "#FF4F1F", "#BDBDB5"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"399e6c7d"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 전구와 연필 아이콘, 색상환, 비스듬히 떠 있는 휴대폰 목업, 경험을 만든다는 슬로건, 호버 시 확대되는 똑같은 타일.
 
 ## 이미지 프롬프트 템플릿
-`Design-studio visual style showing {subject}: printed and built design objects photographed on a plain studio table, crisp daylight, black, off-white and one bright colour, strict grid, generous white space. No readable text, no logos, no faces.`
+`디자인 스튜디오 비주얼 스타일로 표현한 {subject}: 무지 스튜디오 테이블 위에 놓고 촬영한 인쇄물과 실제로 만든 디자인 오브젝트, 또렷한 낮의 빛, 검정, 오프화이트, 선명한 색 하나, 엄격한 그리드, 넉넉한 여백. 읽을 수 있는 텍스트, 로고, 얼굴을 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 완성품 옆에 스케치, 폐기한 방향, 인쇄 테스트를 보여 주세요. 고정된 색인 그리드로 사이트의 통일성을 유지하면서 프로젝트마다 서체를 바꾸세요. 각 사례를 문제, 결정, 결과라는 세 가지 짧은 메모로 작성하세요.

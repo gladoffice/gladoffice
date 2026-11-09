@@ -7,6 +7,7 @@ swatch: ["#F7E9DC", "#F2B6A0", "#8DB7DD", "#55617E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4d95b0ef"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo la luz de contorno cálida en un fondo limpio a la altura de los ojos.
 Personajes o rostros en la escena, primeros planos abarrotados, contornos negros duros y texturas mugrientas.
 
 ## Plantilla de prompt de imagen
-`Visual-novel background art of {subject}: empty eye-level scene, soft painted anime scenery, clean fine linework, warm glowing light, calm open lower third. No text, no logos, no characters, no faces.`
+`Ilustración de fondo de novela visual de {subject}: escena vacía a la altura de los ojos, paisaje de anime pintado con suavidad, línea limpia y fina, luz cálida y radiante, tercio inferior tranquilo y despejado. Sin texto, sin logotipos, sin personajes, sin rostros.`

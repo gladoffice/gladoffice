@@ -7,6 +7,7 @@ swatch: ["#A8322D", "#2C3E6B", "#E9DFC8", "#3B2A20", "#C9973B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"45297359"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 매끄러운 곡선, 파일 카펫의 푹신함, 파스텔색, 갈고리 십자가, 기도용 벽감 구성, 양모 질감 없는 완벽한 디지털 대칭은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Balkan or Anatolian flat-woven kilim style showing {subject}: stepped diamonds, hooked lozenges, comb and tree-like motifs in slit-tapestry weave, madder red, indigo, saffron, undyed cream and dark brown wool, crisp stepped edges, fringed ends. No text, no logos, no faces, no hooked crosses, no prayer niche.`
+`발칸 또는 아나톨리아의 납작하게 짠 킬림 스타일로 표현한 {subject}: 슬릿 태피스트리 직조로 짠 계단식 마름모, 갈고리 모양 능형, 빗과 나무를 닮은 모티프, 꼭두서니 붉은색, 인디고, 사프란, 염색하지 않은 크림색, 짙은 갈색 양모, 또렷한 계단식 가장자리, 술 달린 끝단. 텍스트, 로고, 얼굴, 갈고리 십자, 기도 벽감은 넣지 마세요.`

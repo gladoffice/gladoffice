@@ -7,6 +7,7 @@ swatch: ["#C8102E", "#F2A900", "#B5175E", "#1E6B3C", "#FBEFD5"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6b8cd9ae"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un semis de petits points pâles en rangées sur une seule co
 Les pois imprimés parfaitement ronds, les spirales de tie-dye, les mélanges de couleurs boueux, un tissu plat sans froissage.
 
 ## Modèle de prompt d’image
-`Bandhani tie-dyed cloth showing {subject}: thousands of tiny pale resist dots with coloured centres arranged in waves, diamonds and a central medallion, softly crinkled cotton, bright red, saffron, magenta and green dye fields. No text, no logos, no people, no faces.`
+`Tissu bandhani teint par nouage montrant {subject} : des milliers de minuscules points pâles de réserve à centre coloré disposés en vagues, en losanges et en médaillon central, coton doucement froissé, champs de teinture rouge vif, safran, magenta et vert. Pas de texte, pas de logo, pas de personne, pas de visage.`

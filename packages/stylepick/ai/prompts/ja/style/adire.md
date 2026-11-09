@@ -7,6 +7,7 @@ swatch: ["#1B2A4A", "#2F4F86", "#A9BCD8", "#F1EEE6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"5484111c"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 深みのない平坦なネイビー、整ったデジタル反復、鮮烈な白の防染、インディゴ以外の色、放射状の絞り染め。
 
 ## 画像生成プロンプトのテンプレート
-`Adire eleko starch-resist cloth showing {subject}: cassava-starch resist painted and stencilled on white cotton, dyed deep indigo, pale blue-white lines, dots and leaf motifs in a square grid, soft crackle where dye seeped through. No text, no logos, no faces.`
+`{subject}を表したアディレ・エレコの糊防染布：白い木綿にキャッサバ澱粉の防染糊を描き、型紙で置き、濃い藍に染め、正方形の格子に並ぶ淡い青白の線、点、葉のモチーフ、染料がしみ込んだところにできるやわらかなひび割れ。文字、ロゴ、顔は入れない。`

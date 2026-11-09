@@ -7,6 +7,7 @@ swatch: ["#F4F1EA", "#C8312B", "#2C5DA8", "#E3A12B", "#3E8A4E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ef68b057"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 鉛線の大聖堂のステンドグラス、宗教的人物、ガラスに描かれた場面、色の光が投影されない暗い室内。
 
 ## 画像生成プロンプトのテンプレート
-`Cuban medio punto stained glass showing {subject}: a semicircular fanlight above a tall colonial doorway, radiating painted wooden mullions holding flat panes of red, blue, amber and green glass, coloured light falling across white walls and a tiled floor. No text, no logos, no religious figures, no people, no faces.`
+`{subject}を見せるキューバのメディオプントのステンドグラス：背の高いコロニアル様式の戸口の上の半円形の扇窓、放射状に並ぶ塗装した木の方立が赤、青、琥珀、緑の平らなガラスをはめ、白い壁とタイルの床に落ちる色付きの光。文字、ロゴ、宗教的な人物像、人物、顔は入れない。`

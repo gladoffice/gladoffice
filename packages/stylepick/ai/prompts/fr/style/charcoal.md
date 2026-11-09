@@ -7,6 +7,7 @@ swatch: ["#EDEAE3", "#1C1B1A", "#6B6763", "#A9A49D"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"d0e9e91f"}
 ---
 
 ## Technique
@@ -22,7 +23,7 @@ N’empruntez qu’un trait de fusain estompé comme séparateur ou derrière un
 Les lignes vectorielles propres, la couleur, le gris plat uniforme, les brosses crayon numériques à texture répétée, le détail surtravaillé partout.
 
 ## Modèle de prompt d’image
-`Charcoal drawing of {subject} with bold smudged darks, eraser-lifted highlights, dramatic contrast, dusty paper texture, loose unfinished edges, black and grey on off-white paper. No text, no logos, no people, no faces, no signature.`
+`Dessin au fusain représentant {subject} avec des noirs profonds estompés, des hautes lumières levées à la gomme, un contraste dramatique, une texture de papier poudreuse, des bords libres et inachevés, du noir et du gris sur un papier blanc cassé. Aucun texte, aucun logo, aucune personne, aucun visage, aucune signature.`
 
 ## Notes pour le code
 Les illustrations doivent être des images bitmap générées ; n’imitez pas le fusain avec des filtres SVG. Utilisez un fond papier blanc cassé, un texte presque noir et du gris pour le texte secondaire. S’il faut un accent de couleur, une seule terre assourdie, avec parcimonie.

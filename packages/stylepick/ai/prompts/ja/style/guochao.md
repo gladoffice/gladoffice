@@ -7,6 +7,7 @@ swatch: ["#C8102E", "#1F7A6B", "#F2B705", "#1A1A1A", "#F4EFE6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"47ef8576"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 龍や鳳凰のクリップアート、ベベル付きの金色グラデーション、偽の筆文字、墨の飛沫の定型表現、過剰な文様。
 
 ## 画像生成プロンプトのテンプレート
-`Contemporary Chinese guochao pop graphic of {subject}: one traditional motif such as auspicious clouds, sea waves or window lattice redrawn as bold flat vector shapes, saturated red, jade green and imperial yellow, streetwear poster layout with halftone and sticker blocks. No text, no logos, no dragons, no religious figures.`
+`{subject}の現代中国の国潮ポップグラフィック：吉祥雲、海の波、窓格子など伝統的なモチーフを1つ、力強い平坦なベクター図形に描き直し、彩度の高い赤、翡翠色の緑、皇帝の黄、ハーフトーンとステッカー風のブロックを使ったストリートウェア風のポスターレイアウト。文字なし、ロゴなし、龍なし、宗教的な人物なし。`

@@ -7,6 +7,7 @@ swatch: ["#7ED321", "#E0218A", "#F28C1E", "#D4AF37", "#1D1D2C"]
 winsBack: []
 finish: [matte, chrome]
 tier: short
+source: {"prompt":"a7805ec6"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 灰暗配色、前哥伦布遗址仿古、神像与宗教符号、米色玻璃大楼、粗朴质感。
 
 ## 生图提示词模板
-`Bolivian neo-Andean cholet architecture showing {subject}: a multi-storey facade of mirrored glass panels and chrome trim, large stepped Andean geometric motifs, zigzags and diamonds in acid green, fuchsia, orange and gold, rising from a plain brick street, high-altitude sunlight. No text, no logos, no people, no faces.`
+`玻利维亚新安第斯建筑，画面呈现{subject}：多层立面，镜面玻璃板与镀铬饰边，巨大的阶梯状安第斯几何纹样，酸绿、紫红、橙和金色的锯齿与菱形，从朴素的砖砌街道拔地而起，高海拔的阳光。不要文字，不要标志，不要人物，不要人脸。`

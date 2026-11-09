@@ -7,6 +7,7 @@ swatch: ["#3E9B4F", "#F2C230", "#2F6DB5", "#D9452B", "#F5EFE2"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1114d810"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un mosaico inclinado de pequeños campos en verdes y amarillos vivos.
 Escenas rituales y chamánicas, cielos suavemente fundidos, perspectiva realista, tonos tierra apagados, grandes zonas vacías.
 
 ## Plantilla de prompt de imagen
-`Ecuadorian Tigua painting showing {subject}: bright enamel on stretched sheepskin in a painted wooden frame, steep patchwork Andean fields, a snow-capped volcano, farmhouses, llamas and condors in tiny detail, crisp outlines, horizon high near the top edge. No text, no logos, no human faces, no ritual or shamanic scenes, no sacred figures.`
+`Pintura de Tigua ecuatoriana que muestra {subject}: esmalte brillante sobre piel de oveja tensada en un marco de madera pintado, campos andinos empinados como un patchwork, un volcán nevado, casas de campo, llamas y cóndores en diminuto detalle, contornos nítidos, horizonte alto cerca del borde superior. Sin texto, sin logotipos, sin rostros humanos, sin escenas rituales ni chamánicas, sin figuras sagradas.`

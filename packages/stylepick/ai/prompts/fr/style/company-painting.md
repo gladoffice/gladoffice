@@ -7,6 +7,7 @@ swatch: ["#F2EAD6", "#5E7A45", "#A8472F", "#C9A24A", "#3E4A6B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ff2a7c0c"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un oiseau ou une plante peints avec précision, isolés sur u
 Étiquettes et écriture, schémas scientifiques numérotés, fonds et paysages, empâtements épais et couleurs de spécimen inventées.
 
 ## Modèle de prompt d’image
-`Company-school natural-history painting of {subject}: one carefully observed specimen on plain cream paper, fine miniature brushwork, transparent watercolour with restrained opaque highlights, gentle tonal modelling and accurate local colour, wide empty margins. No text, no labels, no logos, no human faces.`
+`Peinture d’histoire naturelle de l’école de la Compagnie représentant {subject} : un spécimen observé avec soin sur un simple papier crème, fine touche de miniature, aquarelle transparente avec quelques rehauts opaques mesurés, modelé tonal doux et couleur locale exacte, larges marges vides. Aucun texte, aucune étiquette, aucun logo, aucun visage humain.`

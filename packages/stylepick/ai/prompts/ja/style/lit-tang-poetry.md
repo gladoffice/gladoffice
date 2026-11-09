@@ -7,6 +7,7 @@ swatch: ["#EFE7D6", "#2F3A3F", "#5E8C7A", "#B04A35", "#C9A35B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"340ecac0"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 装飾としての書や印、宮廷ドラマの衣装、至る所の赤い灯籠、光沢のあるデジタルグラデーション。
 
 ## 画像生成プロンプトのテンプレート
-`Tang-poetry mood for {subject}: the moon over layered mountains, a lone boat on a wide river or a distant frontier pass, ink with blue-green mineral color on aged silk, long horizontal handscroll composition, generous empty mist. No text, no calligraphy, no seals, no logos, no faces.`
+`{subject}を題材にした唐詩の雰囲気：重なる山々にかかる月、広い川にぽつんと浮かぶ舟か遠い辺境の関所、古びた絹に墨と青緑の鉱物顔料、横長の長い巻物の構図、たっぷりの余白の霧。テキストなし、書道なし、印章なし、ロゴなし、顔なし。`
 
 ## 文章の語り口
 簡潔で均整の取れた詩行を、対になる並行表現で書いてください。風景に感情を託し、最後の行は遠方か時間へと開きます。平易な言葉を使い、俗語や説明は入れないでください。例（創作）：渡しの綱に霜、月はもう舟の先。

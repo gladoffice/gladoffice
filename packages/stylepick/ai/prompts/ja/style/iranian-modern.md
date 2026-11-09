@@ -7,6 +7,7 @@ swatch: ["#F1ECE2", "#1A1A1A", "#B3261E", "#1F6F78", "#D9A441"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6cb030ae"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 読める文字や単語に見える疑似文字、絨毯やドームの定型表現、宗教や政治の象徴、グラデーション、多すぎる色。
 
 ## 画像生成プロンプトのテンプレート
-`Iranian contemporary poster style showing {subject}: one or two large abstract shapes derived from calligraphic strokes and dots, no readable letters, two or three flat inks of black with red, teal or ochre on off-white paper, slight screen-print texture, strong negative space, off-centre tension. No text, no readable script, no logos, no religious symbols, no faces.`
+`{subject}を表したイランの現代ポスター風：書道の筆致と点から導いた大きな抽象的な形を1〜2つ、読める文字はなし、オフホワイトの紙に黒と、赤、ティール、黄土色のいずれかを加えた平坦なインク2〜3色、わずかなスクリーン印刷の質感、強いネガティブスペース、中心を外した緊張感。文字なし、読める文字なし、ロゴなし、宗教的な象徴なし、顔なし。`

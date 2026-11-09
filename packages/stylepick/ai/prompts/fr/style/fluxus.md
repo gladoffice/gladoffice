@@ -7,6 +7,7 @@ swatch: ["#F4F1E8", "#1A1A1A", "#D23B2F", "#E9C94B", "#9A8F7E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"87a220e2"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une carte blanche coupée de travers, avec des empreintes gé
 Lettres, instructions ou slogans, matériaux précieux, présentation muséale léchée, interface numérique, fouillis sans compartiments.
 
 ## Modèle de prompt d’image
-`Fluxus kit about {subject}: a small cardboard box divided into compartments of cheap found objects, dice, folded paper and rubber-stamped scraps, blank white cards with black geometric stamp marks and one red mark, playful and homemade, seen from above. No text, no letters, no logos, no faces.`
+`Kit Fluxus sur le thème de {subject} : une petite boîte en carton divisée en compartiments contenant des objets trouvés bon marché, des dés, du papier plié et des bouts de papier tamponnés, des cartes blanches vierges avec des marques de tampon géométriques noires et une marque rouge, ludique et fait maison, vu de dessus. Sans texte, sans lettres, sans logo, sans visage.`

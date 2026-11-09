@@ -7,6 +7,7 @@ swatch: ["#0F1115", "#1B1F27", "#E6E8EB", "#7EE787", "#8B949E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"93ae8c99"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez qu’un court bloc de code réel sur un panneau anthracite.
 Pluie de caractères verts, circuits imprimés lumineux, pirates en capuche, chasse fixe pour titres et texte, cyan néon sur noir.
 
 ## Modèle de prompt d’image
-`Developer-tool visual style showing {subject}: dark charcoal surfaces as abstract editor panes, crisp thin rules, off-white and grey palette with one terminal-green accent, precise grid, generous negative space. No text, no logos, no readable code, no glowing circuit boards, no faces.`
+`Style visuel outil de développement montrant {subject} : surfaces anthracite sombres en guise de volets d’éditeur abstraits, filets fins et nets, palette blanc cassé et gris avec un seul accent vert terminal, grille précise, espace vide généreux. Pas de texte, pas de logo, pas de code lisible, pas de circuit imprimé lumineux, pas de visage.`
 
 ## Au-delà des codes
 Faites de la documentation la page d’accueil, un exemple fonctionnel en premier ; affichez de vrais résultats de mesure en tableau simple ; proposez un thème clair aux couleurs syntaxiques soignées plutôt que l’habituel thème sombre.

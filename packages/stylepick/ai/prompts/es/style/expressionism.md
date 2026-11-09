@@ -7,6 +7,7 @@ swatch: ["#1E1B2E", "#E8D44D", "#D0452F", "#2F6F8F", "#F2EDE4"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"6df5333a"}
 ---
 
 ## Cómo funciona
@@ -22,7 +23,7 @@ Toma solo una forma angulosa y áspera pintada a pincel en un color fuerte.
 Simetría comedida, pasteles suaves, realismo fotográfico, degradados digitales lisos, belleza decorativa.
 
 ## Plantilla de prompt de imagen
-`Expressionist painting of {subject}: distorted angular forms, jarring emotional colours, raw anxious brushwork, tilted perspective, dark dragged contours. No text, no logos, no people, no faces, no signature.`
+`Pintura expresionista de {subject}: formas angulosas distorsionadas, colores emocionales estridentes, pincelada cruda y angustiada, perspectiva inclinada, contornos oscuros arrastrados. Sin texto, sin logotipos, sin personas, sin rostros, sin firma.`
 
 ## Notas de código
 Las imágenes deben ser imágenes ráster generadas. En la composición, usa una tipografía de titulares pesada y algo irregular, bloques de color fuerte tomados de la pintura y bordes de sección inclinados con moderación, uno por página. Mantén el texto del cuerpo sobre paneles tranquilos de alto contraste.

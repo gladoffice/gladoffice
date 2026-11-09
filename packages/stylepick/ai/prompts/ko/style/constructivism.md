@@ -7,6 +7,7 @@ swatch: ["#C8282A", "#1A1A1A", "#EFE6D2", "#8A8A84"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0077ef06"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 별, 망치, 문장, 구호나 지도자, 부드러운 색, 대칭, 낡은 그런지 질감.
 
 ## 이미지 프롬프트 템플릿
-`Constructivist poster composition of {subject}: red, black and cream only, bold diagonals, photomontage fragments in grey halftone cut into wedges and circles, stacked bars and arcs, geometric dynamism. No text, no logos, no political symbols, no stars, no faces.`
+`{subject}의 구성주의 포스터 구성: 빨강, 검정, 크림색만 사용, 대담한 대각선, 쐐기와 원으로 오려 낸 회색 하프톤 포토몽타주 조각, 쌓은 막대와 호, 기하학적 역동성. 글자, 로고, 정치적 상징, 별, 얼굴은 넣지 마세요.`

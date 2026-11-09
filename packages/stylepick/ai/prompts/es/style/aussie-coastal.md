@@ -7,6 +7,7 @@ swatch: ["#F5F0E6", "#D9CBB0", "#7E9C88", "#3E8EC4", "#E8A87C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6e7e8d7b"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo verde salvia de eucalipto con azul intenso y despejado sobre blanco de
 Los clichés de canguros y koalas, los patrones aborígenes de puntos, las palmeras y flamencos tropicales, los colores de playa neón y el estilo de yate azul marino y blanco.
 
 ## Plantilla de prompt de imagen
-`Australian coastal style showing {subject}: hard bright midday light, sun-bleached grey timber, whitewashed walls, sand and linen, eucalyptus sage and gum leaves, clear hot blue sky, one faded coral accent, short crisp shadows, open airy composition. No text, no logos, no people, no faces, no dot painting.`
+`Estilo costero australiano que muestra {subject}: luz intensa y dura de mediodía, madera gris blanqueada por el sol, paredes encaladas, arena y lino, verde salvia de eucalipto y hojas de gomero, cielo azul claro y caluroso, un solo acento coral desvaído, sombras cortas y nítidas, composición abierta y aireada. Sin texto, sin logotipos, sin personas, sin rostros, sin pintura de puntos.`

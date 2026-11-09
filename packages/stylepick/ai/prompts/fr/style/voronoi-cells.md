@@ -7,6 +7,7 @@ swatch: ["#F2F0EB", "#264653", "#2A9D8F", "#E9C46A", "#E76F51"]
 winsBack: [svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"f5364d6a"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un champ de grandes cellules de Voronoï claires en fond.
 Des hexagones ou des triangles réguliers, des cellules toutes de même taille, des dégradés dans les cellules, des textures de boue craquelée.
 
 ## Modèle de prompt d’image
-`{subject} rendered as a Voronoi mosaic: the image divided into irregular convex polygon cells around scattered seed points, smaller cells along edges and details, larger cells in flat areas, each cell filled with one flat colour, thin pale gaps between cells. No text, no logos, no faces.`
+`{subject} rendu en mosaïque de Voronoï : l’image découpée en cellules polygonales convexes irrégulières autour de points germes dispersés, cellules plus petites le long des bords et des détails, plus grandes dans les zones plates, chaque cellule remplie d’une seule couleur plate, fins interstices pâles entre les cellules. Pas de texte, pas de logo, pas de visage.`

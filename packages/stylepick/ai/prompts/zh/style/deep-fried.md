@@ -7,6 +7,7 @@ swatch: ["#FF3B00", "#FFD400", "#18C21A", "#FF1FA8", "#2A1606"]
 winsBack: [saturation-cap]
 finish: [matte]
 tier: short
+source: {"prompt":"d25126ce"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 RGB分离、像素排序这类干净的故障效果，讲究的胶片颗粒，认不出的主体，表情包配字。
 
 ## 生图提示词模板
-`Deep-fried internet image of {subject}: a photo re-shared and recompressed many times, crushed oversaturated colours, blown contrast, blocky 8x8 JPEG artifacts with ringing around edges, green-tinted edge fringes, white sharpening halos, random lens-flare bursts, heavy coarse noise, soft blur from being screenshotted again and again with a faint darker band where an earlier screenshot was cropped, the subject still clearly recognisable. No text, no captions, no logos, no emoji, no people, no faces.`
+`{subject}的电子包浆网络图片：一张被反复转发、反复压缩的照片，被压垮的过饱和色彩，爆掉的对比度，块状的8x8 JPEG伪影，边缘周围有振铃效应，偏绿的边缘色边，白色的锐化光晕，随机爆出的镜头光斑，浓重粗糙的噪点，因一次次被截图而变得柔糊，并在之前截图被裁切的位置留有一条淡淡的深色带，主体依然清晰可辨。不要文字，不要说明文字，不要标志，不要表情符号，不要人物，不要人脸。`

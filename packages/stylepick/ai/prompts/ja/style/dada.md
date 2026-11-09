@@ -7,6 +7,7 @@ swatch: ["#E9E1CF", "#1C1C1C", "#C8372D", "#8A9A9E", "#D8B65A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"22c286bf"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 読める単語、文字、スローガン、整った格子、洗練されたデジタルコラージュ、実在するブランドの素材。
 
 ## 画像生成プロンプトのテンプレート
-`Dada photomontage of {subject}: absurd cut-up combinations of halftone photos, engravings and machine parts, mismatched scales, pasted at odd angles with visible cut edges, newsprint, black and red, fragments of print with no readable words. No text, no letters, no logos, no faces.`
+`{subject}のダダのフォトモンタージュ：ハーフトーンの写真、銅版画、機械部品をばかげた形で切り貼りした組み合わせ、縮尺のちぐはぐ、切り口が見える状態で妙な角度に貼り付け、新聞紙、黒と赤、読める単語のない印刷物の断片。テキスト、文字、ロゴ、顔は入れない。`

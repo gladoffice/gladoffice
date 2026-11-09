@@ -7,6 +7,7 @@ swatch: ["#F7F3E8", "#FF6B3D", "#2E9BE6", "#FFD23F", "#1E1E2A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"80b9e67f"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 부드러운 그라데이션 음영, 사실적 질감, 가늘고 끊긴 윤곽선, 탁하고 채도 낮은 색, 라이선스 캐릭터는 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Cel-shaded 3D render of {subject}: hard two-tone shading with crisp shadow edges, small sharp highlights, even dark ink outlines, saturated clean colours, smooth chunky geometry, simple flat sky background, clear silhouette. No text, no logos, no existing characters, no human faces.`
+`{subject}의 셀 셰이딩 3D 렌더링: 그림자 경계가 또렷한 딱딱한 2톤 셰이딩, 작고 날카로운 하이라이트, 고른 어두운 잉크 윤곽선, 채도 높고 깨끗한 색, 매끄럽고 두툼한 기하, 단순한 평면 하늘 배경, 분명한 실루엣. 글자, 로고, 기존 캐릭터, 사람 얼굴은 넣지 마세요.`

@@ -7,6 +7,7 @@ swatch: ["#C8102E", "#E8457C", "#F28C28", "#F2C230", "#1B5E5A"]
 winsBack: [saturation-cap]
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"1afe66e0"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 大きな平面の鏡パネル、鏡の代わりのスパンコール、重ねるラメ、くすんだ色、踊り手や衣装の場面。
 
 ## 画像生成プロンプトのテンプレート
-`Rajasthani mirror embroidery style showing {subject}: many small round mirror discs held by rings of buttonhole stitch on hot red, pink and orange cotton, chain-stitch scrolls and stitched petals around each mirror, bright small reflections, repeated in rows and a central medallion. No text, no logos, no people, no faces.`
+`{subject}を表したラージャスターンのミラーワーク刺繍：鮮やかな赤、ピンク、オレンジの綿布に、ボタンホールステッチの輪で留めた小さな丸い鏡片が多数、各鏡の周りにチェーンステッチの渦巻きと刺繍の花びら、小さく明るい反射、列を成して繰り返し、中央にメダリオン。文字なし、ロゴなし、人物なし、顔なし。`

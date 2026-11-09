@@ -7,6 +7,7 @@ swatch: ["#3A2A1E", "#F1EADB", "#C98E4E", "#9C3B2C", "#6E7B5A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"3c8a727a"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 没有结构逻辑的随意木梁、郊区仿都铎式门面、童话式卖萌、水晶球里的圣诞场景。
 
 ## 生图提示词模板
-`Half-timbered Fachwerk architecture showing {subject}: dark oak beams forming crosses, diagonal braces and curved struts over pale plaster infill, jettied upper storeys, steep red tile roofs, crisp daylight. No text, no logos, no people, no faces.`
+`展示{subject}的德式半木构架建筑：深色橡木梁构成十字、斜撑和弧形支撑，嵌在浅色灰泥填充墙之上，逐层外挑的上层，陡峭的红瓦屋顶，清晰的日光。不要文字、标志、人物、人脸。`

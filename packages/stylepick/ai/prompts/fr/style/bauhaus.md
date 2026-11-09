@@ -7,6 +7,7 @@ swatch: ["#F1ECE0", "#D2342A", "#F2C12E", "#1F4E9C", "#1A1A1A"]
 winsBack: [basic-shape-clipart, svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"d9054934"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une lourde barre noire qui traverse en diagonale un cercle de
 Dégradés et ombres, empattements décoratifs, mises en page centrées et symétriques, primaires adoucies en pastel, ornement.
 
 ## Modèle de prompt d’image
-`Bauhaus poster composition of {subject}: circle, square and triangle in red, yellow and blue with heavy black bars, asymmetric diagonal layout on off-white lithographic paper, flat ink, one black-and-white photomontage fragment or one small woven-grid patch. No text, no letters, no logos, no faces.`
+`Composition d’affiche Bauhaus représentant {subject} : cercle, carré et triangle en rouge, jaune et bleu avec de lourdes barres noires, disposition diagonale asymétrique sur papier lithographique blanc cassé, encre en aplat, un fragment de photomontage en noir et blanc ou une petite plage de grille tissée. Pas de texte, pas de lettres, pas de logo, pas de visage.`

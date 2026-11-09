@@ -7,6 +7,7 @@ swatch: ["#F1ECE2", "#E8A7A1", "#8FB3C9", "#E9C97A", "#9C8DB8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"86d15e6a"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una mancha translúcida que se difumine sobre el lienzo sin pintar.
 El empaste grueso, los bordes duros, los gestos violentos y cortantes, el color oscuro y turbio y las superficies llenas de borde a borde.
 
 ## Plantilla de prompt de imagen
-`Lyrical abstraction of {subject}: thinned paint poured and soaked into raw unprimed canvas, soft bleeding stained edges, translucent overlapping veils of rose, sky blue, pale gold and lilac, colour drifting off one side, large areas of bare canvas. No text, no logos, no faces.`
+`Abstracción lírica de {subject}: pintura diluida vertida y empapada en lienzo crudo sin imprimar, bordes suaves manchados que sangran, velos translúcidos superpuestos de rosa, azul cielo, oro pálido y lila, color que se desliza hacia un lado, grandes zonas de lienzo desnudo. Sin texto, sin logotipos, sin rostros.`

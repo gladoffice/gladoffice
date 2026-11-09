@@ -7,6 +7,7 @@ swatch: ["#B3202A", "#5B2A86", "#F2C12E", "#1E7B4F", "#F5EFE4"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"806066b7"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une bande horizontale de petits oiseaux et de losanges en gra
 Vêtements portés, motifs de textiles cérémoniels et motifs réservés, tissu imprimé lisse, courbes qui ignorent la grille du tissage, couleurs ternes, bric-à-brac de boutique de souvenirs.
 
 ## Modèle de prompt d’image
-`Guatemalan Maya backstrap-loom brocade showing {subject}: the subject woven as supplementary-weft motifs, birds, zigzags, diamonds and stars in horizontal rows on red cotton, bands of purple, yellow and green, raised weft floats and visible warp texture, shown as flat cloth. No text, no logos, no people, no faces, no ceremonial textile designs, no sacred or restricted motifs.`
+`Brocart maya guatémaltèque de métier à tisser à la ceinture montrant {subject} : le sujet tissé en motifs de trame supplémentaire, oiseaux, zigzags, losanges et étoiles en rangées horizontales sur coton rouge, bandes de violet, de jaune et de vert, flottés de trame en relief et texture de chaîne visible, présenté comme une étoffe à plat. Pas de texte, pas de logo, pas de personne, pas de visage, pas de motifs de textiles cérémoniels, pas de motifs sacrés ou réservés.`

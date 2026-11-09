@@ -7,6 +7,7 @@ swatch: ["#1C1F33", "#C62A3A", "#E8B23A", "#2F8F5B", "#E05A9A"]
 winsBack: [saturation-cap]
 finish: [matte]
 tier: short
+source: {"prompt":"b286306e"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une frise de papillons et de spirales brodés en miroir sur f
 Scènes de costumes ou de parures, aplats imprimés sans texture de fil, couleurs pastel, animaux réalistes.
 
 ## Modèle de prompt d’image
-`Miao embroidery style showing {subject}: dense satin-stitch and braided-stitch needlework on near-black indigo cloth, flattened stylised butterflies, fish, birds and spirals mirrored around an axis, crimson, magenta, golden yellow and leaf green threads, visible thread sheen, almost no empty ground. No text, no logos, no people, no faces, no costumes.`
+`Broderie miao montrant {subject} : travail d’aiguille dense au plumetis et au point tressé sur une étoffe indigo presque noire, papillons, poissons, oiseaux et spirales stylisés et aplatis, reflétés en miroir autour d’un axe, fils cramoisi, magenta, jaune doré et vert feuille, brillance visible des fils, presque aucun fond vide. Pas de texte, pas de logo, pas de personne, pas de visage, pas de costume.`

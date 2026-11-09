@@ -7,6 +7,7 @@ swatch: ["#5A3A22", "#C8322F", "#2A5DA8", "#3E8F4E", "#E8B83A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"83462aa2"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma una sola celda estrellada de vidrio rojo y azul dentro de un marco oscuro.
 Líneas gruesas de plomo como en vitrales de iglesia, imágenes en el vidrio, mosaico aleatorio, vidrio de tonos pastel suaves.
 
 ## Plantilla de prompt de imagen
-`{subject} seen through a shebeke window: dark wooden lattice of interlocking stars and polygons filled with small red, blue, green and yellow glass panes, strong sunlight casting coloured geometric light on the floor. No text, no logos, no faces, no religious figures.`
+`{subject} visto a través de una ventana shebeke: celosía de madera oscura de estrellas y polígonos entrelazados rellena de pequeños vidrios rojos, azules, verdes y amarillos, luz solar intensa que proyecta sobre el suelo una luz geométrica de colores. Sin texto, sin logotipos, sin rostros, sin figuras religiosas.`

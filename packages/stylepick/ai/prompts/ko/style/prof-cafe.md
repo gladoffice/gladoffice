@@ -7,6 +7,7 @@ swatch: ["#F6EFE4", "#3E2C23", "#B07A4F", "#7E8C6A", "#E9DCC7"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ac40139e"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 모든 사진의 하트 라테 아트, 커피콩 테두리, 소용돌이 증기, 곳곳의 칠판 글꼴, 스웨터 소매로 감싸 든 컵.
 
 ## 이미지 프롬프트 템플릿
-`Neighbourhood cafe visual style showing {subject}: warm morning daylight through a window, wood counter, handmade ceramics and paper cups, cream, coffee brown and terracotta palette with a touch of sage, relaxed off-centre composition, soft grain. No text, no logos, no latte-art hearts, no faces.`
+`동네 카페 비주얼 스타일로 표현한 {subject}: 창으로 들어오는 따뜻한 아침 햇살, 나무 카운터, 수제 도자기와 종이컵, 크림색, 커피 갈색, 테라코타 팔레트에 세이지 그린을 살짝 더함, 편안한 비대칭 구도, 부드러운 입자감. 텍스트, 로고, 라떼 아트 하트, 얼굴을 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 직접 만든 보드에 메뉴를 그리고 그 자리에서 촬영하세요. 로스터, 그라인더, 원산지와 로스팅 날짜가 있는 원두 봉투를 보여주고 같은 날의 서로 다른 시간대에 카페를 촬영하세요.

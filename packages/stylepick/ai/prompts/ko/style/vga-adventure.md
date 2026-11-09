@@ -7,6 +7,7 @@ swatch: ["#2B1E3F", "#5A7D4A", "#C97B3A", "#7FA6C9", "#E8D7A6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"43e8084a"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 디더링 없는 깔끔한 현대 픽셀 아트, 고해상도, 인터페이스 막대나 커서, 알려진 게임이나 캐릭터.
 
 ## 이미지 프롬프트 템플릿
-`Early-1990s point-and-click adventure game background showing {subject}: hand-painted scene reduced to a 256-colour VGA palette, visible ordered dithering and chunky square pixels, painterly lighting, side-on stage-like room or landscape with a walkable floor, low resolution. No text, no interface, no logos, no faces, no copyrighted characters.`
+`{subject}의 1990년대 초 포인트 앤 클릭 어드벤처 게임 배경: 256색 VGA 팔레트로 줄인 손그림 장면, 눈에 띄는 정렬 디더링과 뭉툭한 정사각형 픽셀, 회화적 조명, 걸어 다닐 수 있는 바닥이 있는 무대 같은 측면 시점의 방이나 풍경, 낮은 해상도. 글자, 인터페이스, 로고, 얼굴, 저작권이 있는 캐릭터는 넣지 마세요.`

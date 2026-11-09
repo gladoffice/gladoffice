@@ -7,6 +7,7 @@ swatch: ["#E9D9B8", "#C8AE82", "#8C6E4A", "#F7F3EA"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6ad420c0"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 深色染木、雕刻曲线、金属件、杂乱不齐的接缝、繁重的装饰。
 
 ## 生图提示词模板
-`Kumiko woodwork showing {subject}: precise lattice of thin pale hinoki strips fitted without nails, repeating hemp-leaf, star and diamond patterns, backlit through white paper, soft warm light, crisp fine shadows, calm symmetrical framing. No text, no logos, no faces.`
+`组子细工，呈现{subject}：以浅色桧木细条无钉榫合而成的精密格栅，重复的麻叶、星形和菱形纹样，透过白纸背光，柔和的暖光，清晰细密的阴影，平静对称的取景。不要文字、标志、人脸。`

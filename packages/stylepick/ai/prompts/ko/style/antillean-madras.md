@@ -7,6 +7,7 @@ swatch: ["#F2B705", "#E2541B", "#C81D3A", "#E77BA6", "#2E8B57"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"233735a4"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 모델이 쓴 머리 두건, 민속 의상 인형, 털이 많은 타탄 질감, 탁하거나 어두운 색조는 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Antillean madras check showing {subject}: lightweight cotton plaid in crossing stripes of saffron, orange, red, pink and green with thin white and blue lines, slightly bleeding dyes, shown as folded cloth, knots and flat swatches in bright daylight. No text, no logos, no people, no faces.`
+`앤틸리스 마드라스 체크에 담은 {subject}: 사프란, 주황, 빨강, 분홍, 초록이 교차하는 줄무늬에 가는 흰색과 파란색 선이 들어간 가벼운 면 격자무늬, 약간 번진 염료, 밝은 낮 햇빛 아래 접힌 천, 매듭, 평평한 스와치로 보여 줌. 텍스트, 로고, 사람, 얼굴은 넣지 마세요.`

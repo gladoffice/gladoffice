@@ -7,6 +7,7 @@ swatch: ["#D9A43B", "#7A7A3A", "#8B5A34", "#F2EBDD", "#3F6A75"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e745b8b6"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 满屏原子星芒、俗气的餐厅道具、仿古陡坡顶和装饰老虎窗、亮面塑料、昏暗室内。
 
 ## 生图提示词模板
-`Mid-century modern house showing {subject}: single-storey post-and-beam pavilion with a flat overhanging roof, floor-to-ceiling glass, walnut panelling, stone fireplace wall, low furniture, mustard, olive, teak and turquoise accents, bright afternoon sun and long shadows. No text, no logos, no people, no faces.`
+`世纪中叶现代住宅，呈现{subject}：单层的梁柱式亭阁，平屋顶挑檐深远，落地玻璃，胡桃木护墙板，石砌壁炉墙，低矮的家具，芥末黄、橄榄绿、柚木色和青绿色点缀，午后明亮的阳光与长长的影子。不要文字、标志、人物和人脸。`

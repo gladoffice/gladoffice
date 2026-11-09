@@ -7,6 +7,7 @@ swatch: ["#F3EBDD", "#E2D3B8", "#B89B72", "#7A5C3E", "#C97B4A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"dd6c30d1"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 광택 있는 합성 끈, 무지개색, 빈틈없는 경직된 대칭, 중력을 무시하는 끈.
 
 ## 이미지 프롬프트 템플릿
-`Macramé wall hanging depicting {subject}: natural cream cotton cord tied in square knots, half-hitch spirals and open diamond lattices, hanging from a wooden dowel, long combed fringe at the bottom, soft daylight on a warm plaster wall. No text, no logos, no faces.`
+`{subject}의 모습을 담은 마크라메 벽걸이: 자연스러운 크림색 면 끈을 사각 매듭, 반매듭 나선, 열린 마름모 격자로 엮어 나무 막대에 걸고, 아래쪽에는 곱게 빗은 긴 술을 늘어뜨리고, 따뜻한 회벽 위에 부드러운 낮의 빛. 텍스트, 로고, 얼굴을 넣지 마세요.`

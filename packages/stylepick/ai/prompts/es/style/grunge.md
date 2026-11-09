@@ -7,6 +7,7 @@ swatch: ["#1A1A18", "#5A5448", "#B9B2A1", "#8C2F1E", "#E3DCC8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"5a6511b2"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una textura de grano de fotocopia o un borde de papel rasgado sobre un
 Formas vectoriales limpias bajo un falso filtro de desgaste, colores vivos saturados, clichés de calaveras y bandas musicales, desgaste tan uniforme que nada se distinga.
 
 ## Plantilla de prompt de imagen
-`1990s grunge print showing {subject}: high-contrast photocopy texture with toner speckle, torn paper layers, tape and stencil marks, misregistered layers, dirty black, grey and newsprint with one rust accent. No text, no logos, no faces.`
+`Impresión grunge de los años noventa que muestra {subject}: textura de fotocopia de alto contraste con motas de tóner, capas de papel rasgado, marcas de cinta y de plantilla, capas con desajuste de registro, negro sucio, gris y papel prensa con un acento óxido. Sin texto, sin logotipos, sin rostros.`

@@ -7,6 +7,7 @@ swatch: ["#121212", "#2E2F31", "#5A5C5F", "#8E9093", "#D9D4CB"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1fb36dbd"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que le contraste entre noir poli et noir mat sur une seule forme.
 Émaux colorés, brillant de plastique, éclairage de studio vif, accessoires en trop, noir uniforme sans brunissage.
 
 ## Modèle de prompt d’image
-`Oaxacan barro negro pottery showing {subject}: smoke-fired black clay forms with mirror-burnished bands beside matte zones, pierced openwork and incised floral bands, soft gunmetal sheen under low side light on a dark ground. No text, no logos, no people, no faces.`
+`Poterie barro negro d’Oaxaca montrant {subject} : formes d’argile noire cuites à la fumée, avec des bandes brunies au poli miroir à côté de zones mates, ajours percés et bandes florales incisées, doux éclat gris métal sombre sous une lumière basse venue du côté sur fond sombre. Pas de texte, pas de logo, pas de personne, pas de visage.`

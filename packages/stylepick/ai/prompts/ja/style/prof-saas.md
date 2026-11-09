@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#F4F5F7", "#111827", "#3B5BDB", "#9CA3AF"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"bcfcdc33"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 浮かぶノートPCに乗ったアイソメトリックの人物、紫から青のグラデーション、抽象的な塊、ガラス風のカード、アイコン付きの同じ機能カード3枚。
 
 ## 画像生成プロンプトのテンプレート
-`Software product visual style showing {subject}: clean light interface surfaces as abstract panels, soft daylight shadows, white and pale grey palette with one clear brand blue, orderly grid, generous negative space. No text, no logos, no real product UI, no isometric people, no faces.`
+`{subject}を題材にしたソフトウェア製品のビジュアルスタイル：抽象的なパネルとして描いた明るくすっきりしたインターフェース面、昼の光のような柔らかい影、白と淡いグレーの配色にはっきりしたブランドの青1色、整ったグリッド、たっぷりの余白。文字なし、ロゴなし、実在の製品UIなし、アイソメトリックの人物なし、顔なし。`
 
 ## 定番から一歩進めるには
 実際のワークフローを、注釈付きの画面の切り抜きで順を追って見せてください。ブランドに個性のある書体か、意外性のある1色を与えてください。汎用アイコンを、実際のインターフェースの小さな一部に置き換えてください。

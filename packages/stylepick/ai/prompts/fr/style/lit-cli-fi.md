@@ -7,6 +7,7 @@ swatch: ["#ECE7DA", "#A9B8B5", "#5E7F86", "#C4A574", "#3A4246"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b11f5f93"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez qu’un détail quotidien adapté, comme une ancienne ligne d’ea
 Le spectacle de film catastrophe, les planètes en feu, les symboles moralisateurs, le chrome dystopique.
 
 ## Modèle de prompt d’image
-`Climate fiction mood showing {subject}: a flooded city street at noon, boats moored to lamp posts, salt-stained walls with old waterlines, rooftop gardens and shade sails, heat haze on the horizon, sober documentary realism, bleached sand, sea-glass green and grey. No text, no logos, no faces.`
+`Ambiance de fiction climatique montrant {subject} : une rue inondée de la ville à midi, des bateaux amarrés aux lampadaires, des murs rongés par le sel marqués d’anciennes lignes de crue, jardins sur les toits et voiles d’ombrage, brume de chaleur à l’horizon, réalisme documentaire sobre, sable blanchi, vert verre de mer et gris. Pas de texte, pas de logo, pas de visage.`
 
 ## Ton des textes
 Réalisme sobre d’un futur proche ; des habitudes quotidiennes réorganisées en fonction de la chaleur et de l’eau, de petits faits qui s’accumulent, plusieurs points de vue ordinaires. Évitez le sermon et la fin du monde. Exemple : Le mardi, le bateau pour le dispensaire partait de ce qui avait été l’arrêt de bus.

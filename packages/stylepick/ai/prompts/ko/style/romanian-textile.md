@@ -7,6 +7,7 @@ swatch: ["#F4F0E6", "#B5202E", "#1A1A1A", "#C9A44C", "#2E4A7D"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b0af262b"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 모델이 입은 민속 의상, 인쇄로 흉내 낸 바늘땀, 파스텔 색조, 띠 없이 흩어진 무늬.
 
 ## 이미지 프롬프트 템플릿
-`Romanian folk embroidery style showing {subject}: dense cross-stitch and satin-stitch geometric bands in red and black on white linen, stepped rhombuses, eight-point stars and stylised flowers, one wide band with narrow rows below, raised thread texture. No text, no logos, no faces.`
+`{subject}의 모습을 담은 루마니아 민속 자수 스타일: 흰 린넨 위에 빨강과 검정으로 촘촘하게 놓은 십자수와 새틴 스티치의 기하학적 띠, 계단형 마름모, 팔각 별, 양식화된 꽃, 아래에 좁은 줄이 이어지는 넓은 띠 하나, 도드라진 실 질감. 텍스트, 로고, 얼굴은 넣지 마세요.`

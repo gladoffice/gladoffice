@@ -7,6 +7,7 @@ swatch: ["#F5F1EA", "#2C2A27", "#B9A48A", "#6E7B6C", "#E3D9CB"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"fc07f7b6"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 毛巾叠的天鹅、床上的香槟、无边泳池自拍、千篇一律的大堂照、金色花体标志、一排星星图标。
 
 ## 生图提示词模板
-`Hotel visual style showing {subject}: calm interior in soft natural light, linen, oak, plaster and brass details, neutral warm palette of sand, stone and taupe with a muted green, quiet symmetrical framing, generous negative space. No text, no logos, no real hotel brands, no faces.`
+`展现{subject}的酒店视觉风格：柔和自然光下平静的室内，亚麻、橡木、灰泥与黄铜细节，沙色、石色与灰褐色的中性暖调，加一抹沉静的绿色，安静对称的取景，留白充裕。不要文字，不要标志，不要真实的酒店品牌，不要人脸。`
 
 ## 不落俗套的做法
 让地方本身说话：本地材料、街区地图、每种房型窗外的景色；展示住客会摸到的小物件，钥匙、开关、信纸；房间介绍写得安静、准确。

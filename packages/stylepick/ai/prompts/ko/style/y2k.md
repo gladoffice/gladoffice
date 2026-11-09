@@ -7,6 +7,7 @@ swatch: ["#E9EEF5", "#B9C6D8", "#C8B6F0", "#F4B6D6", "#7FD3F5"]
 winsBack: [ai-purple, glow]
 finish: [chrome, iridescent]
 tier: short
+source: {"prompt":"2b455722"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 사이버펑크 네온 도시, 읽을 수 있는 인터페이스 글, 거친 질감, 평면 무광 색, 수십 개의 흩어진 반짝임.
 
 ## 이미지 프롬프트 템플릿
-`Y2K-era 3D render of {subject}: liquid chrome surfaces, pearly iridescent gradients from ice blue to lilac and pink, glossy translucent plastic bubbles, a few four-point star sparkles, pale silver gradient ground with soft reflection. No text, no interface, no logos, no faces.`
+`{subject}의 Y2K 시대 3D 렌더: 액체 크롬 표면, 아이스 블루에서 라일락과 핑크로 이어지는 진주빛 무지갯빛 그라데이션, 윤기 나는 반투명 플라스틱 방울, 네 꼭짓점 별 반짝임 몇 개, 부드러운 반사가 비치는 옅은 은색 그라데이션 바탕. 글자, 인터페이스, 로고, 얼굴은 넣지 마세요.`

@@ -7,6 +7,7 @@ swatch: ["#F7F4EC", "#E4572E", "#F3A712", "#29335C", "#669BBC"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"38bdc616"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un friso denso de siluetas planas de animales y plantas.
 Copias de pinturas rupestres, imágenes de trance o danzas de sanación, personas como sujetos etnográficos, sombreado realista, paletas exclusivamente sepia.
 
 ## Plantilla de prompt de imagen
-`San contemporary print showing {subject}: contemporary linocut and lithograph look, flat silhouettes of animals, plants, insects and everyday objects, closely arranged, bright flat colour, no perspective, small carved texture marks, on white paper. No text, no logos, no people, no rock-art imagery, no trance or healing-dance imagery, no sacred or restricted motifs.`
+`Grabado san contemporáneo que muestra {subject}: aspecto de linograbado y litografía contemporáneos, siluetas planas de animales, plantas, insectos y objetos cotidianos, muy juntas, color plano y vivo, sin perspectiva, pequeñas marcas de textura talladas, sobre papel blanco. Sin texto, sin logotipos, sin personas, sin imágenes de arte rupestre, sin imágenes de trance ni de danzas curativas, sin motivos sagrados o restringidos.`

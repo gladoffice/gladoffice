@@ -7,6 +7,7 @@ swatch: ["#F8F4EE", "#2F2A33", "#D9A38F", "#6B8F71"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"de326042"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 乾杯するシャンパングラス、舞い散る紙吹雪、全ページのぼけた電飾、至る所のスクリプト体。
 
 ## 画像生成プロンプトのテンプレート
-`Event-planning visual style showing {subject}: overhead flat lay of a mood board with fabric swatches, a floor plan with round tables, place cards and ribbon, a dressed venue in warm evening light. No text, no logos, no faces.`
+`{subject}を題材にしたイベント企画のビジュアルスタイル：布のスウォッチ、丸テーブルの配席図、席札、リボンを並べたムードボードを真上から撮ったフラットレイ、暖かな夕方の光の中の飾り付けられた会場。文字なし、ロゴなし、顔なし。`
 
 ## 定番から一歩進めるには
 実際のイベントの平面図と進行表をポートフォリオとして公開してください。設営の各段階をタイムラプスで撮影してください。各イベントに、来場者が認識できる色・書体・質感の小さな印刷キットを用意してください。

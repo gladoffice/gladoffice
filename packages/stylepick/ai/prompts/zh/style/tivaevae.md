@@ -7,6 +7,7 @@ swatch: ["#D7262E", "#FFF4E0", "#F2B705", "#1F7A4D", "#E46AA5"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ee5310bd"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 印花碎布拼接、柔和的粉彩、照片式花朵、机缝般完美的边缘。
 
 ## 生图提示词模板
-`Cook Islands tīvaevae appliqué showing {subject}: large symmetrical appliqué of stylised hibiscus, frangipani, breadfruit leaves and vines cut from one bright cloth and hand-stitched onto a contrasting ground, saturated red, yellow, green and white, fine visible stitching. No text, no logos, no people, no faces.`
+`库克群岛提瓦埃瓦埃贴布绣，呈现{subject}：大幅对称的贴布绣，图案为风格化的木槿花、鸡蛋花、面包树叶和藤蔓，用同一块鲜艳的布料剪成，手工缝在对比色的底布上，饱和的红、黄、绿、白，细密可见的针脚。不要文字、标志、人物和人脸。`

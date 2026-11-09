@@ -7,6 +7,7 @@ swatch: ["#101828", "#F2E9DC", "#E26D5A", "#6EC5B8", "#3C4C7A"]
 winsBack: []
 finish: [gradient]
 tier: short
+source: {"prompt":"e4ddab7d"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 사진 질감, 단단한 폴리곤 모서리, 복잡한 다색 장면, 필름 입자.
 
 ## 이미지 프롬프트 템플릿
-`Raymarched shader render of {subject}: smooth signed-distance forms that melt into one another, an infinite repeating field of the forms fading into coloured fog, soft shadows and ambient occlusion, matte surfaces with a small highlight, two- or three-colour palette, clean real-time computer-graphics look. No text, no logos, no faces.`
+`{subject}의 레이마칭 셰이더 렌더: 서로 녹아드는 매끄러운 부호 있는 거리 함수 형태, 색을 띤 안개 속으로 사라지는 무한히 반복되는 형태의 장, 부드러운 그림자와 앰비언트 오클루전, 작은 하이라이트가 있는 무광 표면, 두세 가지 색의 팔레트, 깔끔한 실시간 컴퓨터 그래픽 느낌. 텍스트, 로고, 얼굴은 넣지 마세요.`

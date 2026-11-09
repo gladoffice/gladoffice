@@ -7,6 +7,7 @@ swatch: ["#0C0F0C", "#33FF66", "#1E8F3E", "#FFB000"]
 winsBack: [mono-costume]
 finish: [matte]
 tier: short
+source: {"prompt":"29c3261b"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 可读的单词或代码、比例字体、超过两种颜色、字符背后的渐变、细得像照片的网格。
 
 ## 生图提示词模板
-`ASCII art of {subject}: image built from monospaced characters on a coarse grid, glyph density as tone from dots to hashes, single green phosphor colour on a near-black screen, characters as texture only. No readable words, no text, no logos, no faces.`
+`{subject}的字符画：由等宽字符在粗网格上构成的图像，用字符的疏密表示明暗，从点到井号，近黑屏幕上的单一绿色磷光色，字符只作纹理。不要可读的字词、文字、标志、人脸。`

@@ -7,6 +7,7 @@ swatch: ["#1F5FAE", "#D7261E", "#F6C21C", "#E86FA4", "#2E8B57"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"48cf79c6"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une grande fleur cernée de noir sur un fond bleu saturé.
 Petites fleurs délicates, ombres d’aquarelle, tons vintage éteints, bords nets de vectoriel.
 
 ## Modèle de prompt d’image
-`Brazilian chita cotton print showing {subject}: plain-woven, starch-finished cotton with a visible coarse weave, covered edge to edge with oversized tropical flowers and leaves outlined in black, red, yellow, pink and green on a bright blue or red ground, slightly off-register colour, fabric folds visible. No text, no logos, no people, no faces.`
+`Imprimé brésilien en coton chita montrant {subject} : coton à armure toile apprêté à l’amidon, au tissage grossier visible, couvert d’un bord à l’autre de fleurs et de feuilles tropicales surdimensionnées cernées de noir, en rouge, jaune, rose et vert sur un fond bleu vif ou rouge, couleurs légèrement mal repérées, plis du tissu visibles. Aucun texte, aucun logo, aucune personne, aucun visage.`

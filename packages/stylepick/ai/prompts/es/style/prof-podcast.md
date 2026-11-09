@@ -7,6 +7,7 @@ swatch: ["#FF6B35", "#1D1D1F", "#F2EDE4", "#3A5BA0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f1defa77"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo el campo de color intenso con un objeto recortado.
 Micrófonos, auriculares, iconos de ondas sonoras, dos presentadores riéndose ante la cámara, resplandor de neón de estudio.
 
 ## Plantilla de prompt de imagen
-`Podcast cover-art style showing {subject}: square format, one flat bold colour field, a single cut-out object or simple graphic shape, strong silhouette readable at thumbnail size. No text, no logos, no microphones, no headphones, no faces.`
+`Estilo de portada de pódcast que muestra {subject}: formato cuadrado, un único campo de color plano y atrevido, un solo objeto recortado o una forma gráfica sencilla, silueta potente legible en tamaño miniatura. Sin texto, sin logotipos, sin micrófonos, sin auriculares, sin rostros.`
 
 ## Más allá de lo convencional
 Convierte el tema de cada episodio en un objeto fotografiado sobre el mismo color; extrae la forma de onda del audio real para usarla como textura; da a cada temporada su propio color.

@@ -7,6 +7,7 @@ swatch: ["#0D2B45", "#E8582A", "#C9D3DB", "#3A86B8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b5a72821"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez que la grille aérienne de conteneurs colorés.
 Ancres et barres à roue en icônes, roses des vents, globes entourés d’arcs, navires en silhouette au couchant.
 
 ## Modèle de prompt d’image
-`Shipping-and-ports visual style showing {subject}: container terminal seen from above, stacked steel boxes in rust red, blue and grey, gantry cranes, calm water, low morning light, navy and signal orange palette, strong horizontal composition. No text, no logos, no faces.`
+`Style visuel transport maritime et ports montrant {subject} : terminal à conteneurs vu d’en haut, boîtes d’acier empilées en rouge rouille, bleu et gris, portiques, eau calme, lumière basse du matin, palette bleu marine et orange de signalisation, forte composition horizontale. Pas de texte, pas de logo, pas de visage.`
 
 ## Au-delà des codes
 Faites des dimensions et de l’empilement des conteneurs la grille de la page ; codez les services avec les couleurs des pavillons de signalisation ; photographiez le port de nuit, en plein travail, sous les lampes au sodium.

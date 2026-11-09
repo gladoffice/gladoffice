@@ -7,6 +7,7 @@ swatch: ["#F4F0E6", "#8B5E3C", "#3E7CB1", "#C9B79C"]
 winsBack: [svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"a2933ed6"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une zone de courbes emboîtées comme texture de fond.
 Des gribouillis ondulés au hasard, des couches de couleur remplies, des lignes qui se croisent, une vraie carte avec des noms.
 
 ## Modèle de prompt d’image
-`{subject} described by topographic contour lines: nested closed lines of equal height, evenly stepped, tighter where the form is steep, every fifth line slightly heavier, thin brown and blue ink on a pale off-white ground, flat top view, no shading. No text, no logos, no faces.`
+`{subject} décrit par des courbes de niveau topographiques : lignes fermées imbriquées de même altitude, à intervalles réguliers, plus serrées là où la forme est abrupte, chaque cinquième ligne un peu plus épaisse, encre fine brune et bleue sur un fond blanc cassé pâle, vue de dessus à plat, aucun ombrage. Aucun texte, aucun logo, aucun visage.`

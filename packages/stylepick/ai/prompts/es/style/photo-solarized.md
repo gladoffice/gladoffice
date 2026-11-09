@@ -7,6 +7,7 @@ swatch: ["#D8D8D4", "#8C8C88", "#3A3A3C", "#1C1C1E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b8bda1fc"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo la línea de halo pálida a lo largo de un contorno oscuro.
 Inversión negativa completa, posterización de color, bordes neón luminosos y fondos recargados que ahoguen las líneas de halo.
 
 ## Plantilla de prompt de imagen
-`Solarised black-and-white photograph of {subject}: partial tone reversal, thin pale halo lines tracing every edge, darkened highlights and deep shadows, cool metallic grey cast, clean outline on a plain background. No text, no logos, no faces.`
+`Fotografía solarizada en blanco y negro de {subject}: inversión tonal parcial, finas líneas de halo pálido que recorren cada borde, luces oscurecidas y sombras profundas, tono gris metálico frío, contorno limpio sobre un fondo liso. Sin texto, sin logotipos, sin rostros.`

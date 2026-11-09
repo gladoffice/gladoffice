@@ -7,6 +7,7 @@ swatch: ["#0D2B45", "#E8582A", "#C9D3DB", "#3A86B8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b5a72821"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo la retícula de contenedores de colores vista desde el aire.
 Anclas y timones como iconos, rosas de los vientos, globos terráqueos rodeados de arcos, barcos en silueta al atardecer.
 
 ## Plantilla de prompt de imagen
-`Shipping-and-ports visual style showing {subject}: container terminal seen from above, stacked steel boxes in rust red, blue and grey, gantry cranes, calm water, low morning light, navy and signal orange palette, strong horizontal composition. No text, no logos, no faces.`
+`Estilo visual de transporte marítimo y puertos que muestra {subject}: terminal de contenedores vista desde arriba, cajas de acero apiladas en rojo óxido, azul y gris, grúas pórtico, aguas en calma, luz baja de mañana, paleta de azul marino y naranja de señal, composición horizontal contundente. Sin texto, sin logotipos, sin rostros.`
 
 ## Más allá de lo convencional
 Usa las dimensiones y el apilamiento de los contenedores como retícula de página; codifica los servicios con los colores de las banderas de señales marítimas; fotografía el puerto trabajando de noche bajo luz de sodio.

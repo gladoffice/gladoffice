@@ -7,6 +7,7 @@ swatch: ["#1B2238", "#2E3F66", "#B23A2A", "#D4A64A", "#E9DCC0"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"565b1050"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 무협의 날아다니는 싸움, 선협의 빛나는 마법, 장식용으로 쓰는 흔한 여우 요괴 마스코트와 공포의 유령, 무거운 금색.
 
 ## 이미지 프롬프트 템플릿
-`Tang chuanqi tale mood showing {subject}: a Tang-dynasty capital at night behind high ward walls, a lantern-lit courtyard pavilion, a dagger and a folded silk letter left on a lacquer table, fine flowing Tang line with gold and vermilion on deep indigo. No text, no logos, no religious figures, no faces.`
+`당대 전기소설 분위기로 표현한 {subject}: 구획의 높은 담장 너머로 보이는 밤의 당나라 수도, 등불이 켜진 안뜰의 정자, 칠기 탁자 위에 놓인 단검 한 자루와 접은 비단 편지, 짙은 인디고 바탕에 금색과 주홍색으로 그린 섬세하고 유려한 당나라풍 선. 텍스트, 로고, 종교적 인물, 얼굴은 넣지 마세요.`
 
 ## 카피의 어조
 간결한 고전적 3인칭 이야기로 쓰세요. 사랑, 대담함, 기이한 일을 사실처럼 기록하고 끝에는 누가 이야기를 전했는지 덧붙이세요. 현대적 심리 묘사는 피하세요. 예: 새벽 북이 울리기 전 여인은 떠났고, 탁자 위 단검만이 그녀가 왔음을 증명했다.

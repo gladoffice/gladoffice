@@ -7,6 +7,7 @@ swatch: ["#E6D9C2", "#B5543A", "#C99A48", "#4E5A63", "#1E1C1A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"70786587"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 ピクセルアートのように完全に規則正しい正方形の格子、1枚のテッセラ内のグラデーション、見えない目地、宗教的人物、光沢のあるプラスチックタイル。
 
 ## 画像生成プロンプトのテンプレート
-`Ancient-style mosaic of {subject}: small cut stone and glass tesserae, visible grout lines, rows following the subject's contours, background in straight courses, terracotta, ochre, slate, cream and black with touches of blue glass, a few chipped pieces. No text, no logos, no religious figures, no faces.`
+`{subject}を描いた古代風のモザイク：小さく切った石とガラスのテッセラ、見える目地、主題の輪郭に沿う列、直線的に並べた背景、テラコッタ、黄土色、スレート色、クリーム色、黒に青いガラスを少し、いくつかの欠けた破片。文字、ロゴ、宗教的な人物、顔は入れないでください。`

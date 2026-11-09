@@ -7,6 +7,7 @@ swatch: ["#F5F2EC", "#1F4E8C", "#B5432E", "#3E7A5A", "#2A2A2A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"51aa5bc4"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 画出来的明暗、浮雕凸起、不留白底的满画面、塑料般的亮光、叙事性场景。
 
 ## 生图提示词模板
-`Parchin kari stone inlay showing {subject}: forms cut from lapis, carnelian, jade, malachite and onyx set flush into polished white marble, natural stone veining as shading, hairline joints, symmetrical panel with thin inlaid vine border. No text, no logos, no people, no faces.`
+`白大理石宝石镶嵌，呈现{subject}：青金石、红玉髓、玉、孔雀石和缟玛瑙切成的形体与抛光的白色大理石齐平嵌入，以天然石纹作明暗，发丝般细的接缝，对称的嵌板，边缘镶有纤细的藤蔓边饰。不要文字、标志、人物和人脸。`

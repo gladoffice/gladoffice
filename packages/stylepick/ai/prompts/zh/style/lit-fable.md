@@ -7,6 +7,7 @@ swatch: ["#F1E9D8", "#2B2622", "#8A5A3C", "#6F7F4F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9e9cb42e"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 萌系卡通吉祥物、穿衣服的拟人动物、繁杂的背景、把寓意直接写在画上。
 
 ## 生图提示词模板
-`Fable illustration of {subject}: two or three simple animal characters in one clear moral situation, crisp woodcut-like black line with flat earth-tone fills, plain cream background, single centered scene. No text, no logos, no clothes on animals, no human faces.`
+`以{subject}为主题的寓言插图：两三个简单的动物角色处于一个明确的道德情境中，利落的木刻风黑线配平涂的大地色块，朴素的奶油色背景，单一居中的场景。不要文字、徽标，不要给动物穿衣服，不要人脸。`
 
 ## 文案口吻
 平实的短句，过去时，第三人称；起因、转折，最后一句暗示寓意而不说教。示范：山羊在山谷里筑起最高的篱笆，然后独自在里面过完了整个夏天。

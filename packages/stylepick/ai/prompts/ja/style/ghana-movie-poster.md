@@ -7,6 +7,7 @@ swatch: ["#B5121B", "#F2C230", "#1E6B3A", "#2A1A12", "#E9DCC0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f8024ed3"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 見分けのつく俳優や実在する作品名、磨き込んだデジタルペイント、場面内の余白、文字もどきや著作権で保護されたキャラクター、写真コラージュ。
 
 ## 画像生成プロンプトのテンプレート
-`Ghanaian hand-painted movie poster showing {subject}: oil paint on stitched flour-sack canvas, lurid saturated colours, exaggerated anatomy, invented monsters, lightning and blood-red sky crowded into one scene, visible seams and paint cracks, title area left unpainted. No text, no pseudo-lettering, no logos, no identifiable real people, no copyrighted characters.`
+`{subject}を表したガーナの手描き映画ポスター：縫い合わせた小麦粉袋のキャンバスに油絵具、どぎつい高彩度の色、誇張された解剖学的形態、創作の怪物、稲妻、血のように赤い空が1つの場面に詰め込まれる、縫い目と絵具のひび割れが見える、タイトル部分は描かずに空ける。文字なし、文字風の模様なし、ロゴなし、実在の人物と特定できる人なし、著作権のあるキャラクターなし。`

@@ -7,6 +7,7 @@ swatch: ["#8E1F24", "#1F2D55", "#E6D7B9", "#C98A3A", "#2E2A26"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"43be72ba"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 만자와 비슷하거나 끝이 꺾인 십자가, 매끄러운 곡선의 꽃무늬 카펫, 바랜 베이지색, 합성섬유 광택은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Armenian pile carpet style showing {subject}: large stepped medallions and stylised dragon-like and bird-like forms in a lattice, hooked and rosette borders, deep madder-red field with indigo, ivory and amber wool, slightly worn hand-knotted pile. No text, no logos, no faces, no hooked crosses.`
+`아르메니아 파일 카펫 스타일에 담은 {subject}: 격자 안에 큼직한 계단식 메달리온과 용과 새를 닮은 양식화된 형태, 갈고리 무늬와 로제트 테두리, 인디고, 아이보리, 호박색 양모와 어우러진 짙은 꼭두서니 붉은 바탕, 약간 닳은 손매듭 파일. 텍스트, 로고, 얼굴, 갈고리 십자는 넣지 마세요.`

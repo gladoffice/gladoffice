@@ -7,6 +7,7 @@ swatch: ["#4A5A4E", "#7D8B91", "#E07A2E", "#2B2A2C", "#C9C6BD"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"dfe11464"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 现成怪兽、写实电脑特效、血腥、惊慌人群、光鲜的现代调色。
 
 ## 生图提示词模板
-`Kaiju special-effects film still showing {subject}: towering creature suit among miniature model buildings, practical smoke and sparks, scaled-down power lines and toy-like tanks, flat studio stage lighting, visible model craft, 1960s colour film grain. No text, no logos, no faces, no existing monster designs.`
+`怪兽特摄电影剧照，呈现{subject}：高耸的怪兽人偶装站在微缩模型建筑之间，实拍烟雾和火花，缩小的电线和玩具般的坦克，平板的摄影棚舞台灯光，可见的模型工艺，20世纪60年代彩色胶片颗粒。不要文字、标志、人脸、现有的怪兽设计。`

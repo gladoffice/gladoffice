@@ -7,6 +7,7 @@ swatch: ["#C98B5A", "#F2E6C8", "#A7B98C", "#E8C76A", "#2B2420"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9489f198"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 금박과 웅장한 궁전, 무거운 짙은 목재, 빽빽한 빅토리아식 잡동사니, 차가운 현대적 흰색은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Biedermeier interior showing {subject}: pale cherry and birch furniture with simple curved forms and ebonised accents, striped wallpaper, a few potted plants, soft green, butter yellow and cream, quiet domestic daylight through sheer curtains. No text, no logos, no people, no faces.`
+`비더마이어 인테리어로 표현한 {subject}: 단순한 곡선 형태와 흑단 포인트의 옅은 체리와 자작나무 가구, 줄무늬 벽지, 몇 개의 화분, 부드러운 초록, 버터 옐로, 크림색, 얇은 커튼 사이로 들어오는 조용한 가정의 자연광. 텍스트, 로고, 사람, 얼굴은 넣지 마세요.`

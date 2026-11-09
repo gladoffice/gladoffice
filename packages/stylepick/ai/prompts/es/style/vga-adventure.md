@@ -7,6 +7,7 @@ swatch: ["#2B1E3F", "#5A7D4A", "#C97B3A", "#7FA6C9", "#E8D7A6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"43e8084a"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un degradado de cielo tramado con una paleta limitada.
 Pixel art moderno limpio y sin tramado, alta resolución, barras de interfaz o cursores, juegos o personajes conocidos.
 
 ## Plantilla de prompt de imagen
-`Early-1990s point-and-click adventure game background showing {subject}: hand-painted scene reduced to a 256-colour VGA palette, visible ordered dithering and chunky square pixels, painterly lighting, side-on stage-like room or landscape with a walkable floor, low resolution. No text, no interface, no logos, no faces, no copyrighted characters.`
+`Fondo de videojuego de aventura gráfica de apuntar y hacer clic de principios de los años 90 que muestra {subject}: escena pintada a mano reducida a una paleta VGA de 256 colores, tramado ordenado visible y píxeles cuadrados gruesos, iluminación pictórica, sala o paisaje de perfil como un escenario con un suelo transitable, baja resolución. Sin texto, sin interfaz, sin logotipos, sin rostros, sin personajes con derechos de autor.`

@@ -7,6 +7,7 @@ swatch: ["#A8322D", "#2C3E6B", "#E9DFC8", "#3B2A20", "#C9973B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"45297359"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una fila de rombos escalonados como cenefa.
 Las curvas suaves, la suavidad de las alfombras de pelo, los colores pastel, las cruces con ganchos, las composiciones de nicho de oración y la simetría digital perfecta sin textura de lana.
 
 ## Plantilla de prompt de imagen
-`Balkan or Anatolian flat-woven kilim style showing {subject}: stepped diamonds, hooked lozenges, comb and tree-like motifs in slit-tapestry weave, madder red, indigo, saffron, undyed cream and dark brown wool, crisp stepped edges, fringed ends. No text, no logos, no faces, no hooked crosses, no prayer niche.`
+`Estilo de kilim balcánico o anatolio de tejido plano que muestra {subject}: rombos escalonados, rombos con ganchos, peines y motivos de árbol en tejido de tapiz con hendiduras, lana rojo rubia, índigo, azafrán, crema sin teñir y marrón oscuro, bordes escalonados nítidos, extremos con flecos. Sin texto, sin logotipos, sin rostros, sin cruces gamadas, sin nicho de oración.`

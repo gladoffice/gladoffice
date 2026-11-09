@@ -7,6 +7,7 @@ swatch: ["#F1E7CF", "#D2382A", "#1F5BA8", "#1C1C1C", "#E8B42C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1cffcfa0"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 渐变、缩小后会消失的细节、政治徽记或标语、亮面效果。
 
 ## 生图提示词模板
-`A sheet of four mid-century Eastern European matchbox labels featuring {subject}: each small offset-printed rectangle contains a flat geometric pictogram with a visual pun, two or three spot colours of red, blue and black on yellowed paper, slight misregistration and a thin border. No text, no logos, no faces, no political symbols.`
+`一张含四枚20世纪中叶东欧火柴盒贴画的拼版，主题为{subject}：每个小小的胶印长方形里是一个带视觉双关的平面几何象形图，红、蓝、黑两到三种专色印在泛黄的纸上，轻微套印不准，细边框。不要文字、标志、人脸、政治符号。`

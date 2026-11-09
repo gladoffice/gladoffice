@@ -7,6 +7,7 @@ swatch: ["#F5F2EA", "#DCD6C8", "#8FB4C7", "#3B3B3B", "#E9C46A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"72de3e2b"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma una banda horizontal de balcón curvo que proyecte una sombra nítida.
 Muros cortina de vidrio, ornamentación recargada, colores saturados en las fachadas, banderas o símbolos políticos.
 
 ## Plantilla de prompt de imagen
-`{subject} among White City modernist buildings: white and cream rendered apartment blocks with curved horizontal balconies, ribbon windows, narrow vertical stair windows, buildings raised on slim pilotis, hard Mediterranean sun, crisp shadows, palm fronds. No text, no logos, no faces.`
+`{subject} entre edificios modernistas de la Ciudad Blanca de Tel Aviv: bloques de apartamentos revocados en blanco y crema con balcones horizontales curvos, ventanas corridas, estrechas ventanas verticales de escalera, edificios elevados sobre esbeltos pilotis, sol mediterráneo duro, sombras nítidas, hojas de palmera. Sin texto, sin logotipos, sin rostros.`

@@ -7,6 +7,7 @@ swatch: ["#F1E9D6", "#B07A2A", "#8A5520", "#24438A"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"aee65acc"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 鮮やかな多色使い、光沢のない平坦な茶の塗り、文字の帯、宗教的な場面。
 
 ## 画像生成プロンプトのテンプレート
-`Hispano-Moresque lustreware showing {subject}: creamy tin-glazed earthenware painted in metallic golden-copper lustre with cobalt blue accents, vine leaves, fine tendrils, dotted fields and concentric bands, soft metallic sheen catching the light. No text, no logos, no faces, no religious figures, no religious symbols.`
+`{subject}を表したイスパノ・モレスク様式のラスター彩陶器：クリーム色の錫釉の陶器に、金属的な金銅色のラスターとコバルトブルーの差し色で描いた蔓の葉、細い巻きひげ、点を打った地、同心の帯、光を受けて柔らかく輝く金属光沢。文字なし、ロゴなし、顔なし、宗教的な人物なし、宗教的な象徴なし。`

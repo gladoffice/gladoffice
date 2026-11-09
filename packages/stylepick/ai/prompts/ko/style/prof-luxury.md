@@ -7,6 +7,7 @@ swatch: ["#F4F0E8", "#14110F", "#3A2E25", "#A88B5A"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"854516c4"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 곳곳의 금박, 대리석과 샴페인, 검은 벨벳 위 다이아몬드, 필기체, 빽빽한 상품 그리드, 할인 배지.
 
 ## 이미지 프롬프트 템플릿
-`Luxury-goods visual style showing {subject}: single object in controlled studio light with soft falloff, fine leather, polished metal and grained paper textures, deep brown-black or stark ivory with a thin muted-gold detail, centred composition, vast negative space. No text, no logos, no real luxury brand marks or monograms, no faces.`
+`명품 비주얼 스타일로 표현한 {subject}: 부드럽게 빛이 잦아드는 통제된 스튜디오 조명 속의 오브제 하나, 고급 가죽, 광택 금속, 결이 있는 종이 질감, 짙은 갈색빛 검정 또는 강렬한 아이보리에 가는 차분한 금색 디테일, 중앙 구도, 광활한 여백. 텍스트, 로고, 실제 명품 브랜드 마크나 모노그램, 얼굴을 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 작업대, 도구, 미완성 솔기 등 장인 기술을 보여 주세요. 짧은 캡션으로 소재의 출처를 전하세요. 금색 대신 엠보싱과 자연스러운 거친 가장자리 같은 종이 및 인쇄 마감을 쓰세요.

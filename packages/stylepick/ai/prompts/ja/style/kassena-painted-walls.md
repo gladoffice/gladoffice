@@ -7,6 +7,7 @@ swatch: ["#9E3B22", "#1C1A18", "#EFE6D6", "#C27A4A"]
 winsBack: [basic-shape-clipart]
 finish: [matte]
 tier: short
+source: {"prompt":"1338f0c4"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 合成色、定規のように完璧な線、帯のない散在したモチーフ、描かれた人物、祠、墓、儀礼の象徴、壁の前の雑然とした物。
 
 ## 画像生成プロンプトのテンプレート
-`Kassena painted earth house showing {subject}: rounded mud walls covered in hand-painted geometric bands of triangles, chevrons and checkerboards in red laterite, black graphite and white kaolin, burnished surface, low relief lines, bright sun. No text, no logos, no people, no shrines, no tombs, no ritual symbols.`
+`{subject}を表したカッセーナの彩色した土の家：丸みのある泥壁を、赤いラテライト、黒い黒鉛、白いカオリンで手描きした三角形、シェブロン、市松模様の幾何学的な帯が覆い、磨いた表面、低いレリーフの線、明るい日差し。文字なし、ロゴなし、人物なし、祠なし、墓なし、儀礼の象徴なし。`

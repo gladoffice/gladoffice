@@ -7,6 +7,7 @@ swatch: ["#C7392B", "#1E5AA8", "#E8B23A", "#EDE6D6", "#3C3C3C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"075ae70a"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 별, 망치, 낫이나 어떤 표장, 영웅적 인물, 매끈한 디지털 그라데이션, 픽셀처럼 작은 타일.
 
 ## 이미지 프롬프트 템플릿
-`Late-modernist mosaic mural showing {subject}: monumental flat geometric composition in smalti and ceramic tesserae, orbits, suns, waves and stylised plants, brick red, cobalt, ochre and off-white, visible grout on a concrete wall. No text, no logos, no people, no faces, no political symbols.`
+`{subject}의 모습을 담은 후기 모더니즘 모자이크 벽화: 스말티와 세라믹 테세라로 만든 기념비적이고 평평한 기하학 구도, 궤도, 태양, 파도, 양식화된 식물, 벽돌 빨강, 코발트, 황토, 오프화이트, 콘크리트 벽에 드러난 줄눈. 텍스트, 로고, 사람, 얼굴, 정치적 상징은 넣지 마세요.`

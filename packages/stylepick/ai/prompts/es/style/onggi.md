@@ -7,6 +7,7 @@ swatch: ["#3B2418", "#6A4027", "#9C6B43", "#D9C7A8", "#5E6B4A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6c132a60"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un trazo de orquídea dibujado con el dedo en vidriado marrón.
 Decoración pintada brillante, simetría perfecta de torno industrial, porcelana pálida, accesorios amontonados.
 
 ## Plantilla de prompt de imagen
-`Onggi earthenware showing {subject}: round Korean storage jars in dark brown ash glaze with runs and rivulets, swift finger-drawn orchid and wave lines through the glaze, rows of crocks with lids in a sunny earthen courtyard, warm daylight. No text, no logos, no faces.`
+`Cerámica onggi que muestra {subject}: tinajas coreanas redondas de almacenaje con esmalte de ceniza marrón oscuro con chorreones y regueros, rápidas líneas de orquídeas y olas dibujadas con el dedo en el esmalte, filas de vasijas con tapa en un patio de tierra soleado, luz cálida de día. Sin texto, sin logotipos, sin rostros.`

@@ -7,6 +7,7 @@ swatch: ["#F5F2EC", "#1F4E8C", "#B5432E", "#3E7A5A", "#2A2A2A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"51aa5bc4"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 描いた陰影、盛り上がるレリーフ、白地のない過密なパネル、光沢のあるプラスチック感、絵画的な場面描写。
 
 ## 画像生成プロンプトのテンプレート
-`Parchin kari stone inlay showing {subject}: forms cut from lapis, carnelian, jade, malachite and onyx set flush into polished white marble, natural stone veining as shading, hairline joints, symmetrical panel with thin inlaid vine border. No text, no logos, no people, no faces.`
+`{subject}を表したパーチン・カリの石象嵌：ラピスラズリ、カーネリアン、翡翠、マラカイト、オニキスを切り出した形を、磨いた白大理石に面一で嵌め込み、石の自然な縞模様を陰影とし、髪の毛ほどの継ぎ目、細い蔓草の象嵌の縁取りをめぐらせた左右対称のパネル。文字、ロゴ、人物、顔は入れないでください。`

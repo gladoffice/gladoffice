@@ -7,6 +7,7 @@ swatch: ["#F2F0EC", "#5E6B66", "#2F3437", "#A89F91", "#C9D1CC"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"752ef040"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 비둘기, 구름 사이 햇살, 검정 위의 촛불, 기본값처럼 쓰는 백합, 우는 사람, 유족을 대신해 기본으로 고른 종교 상징.
 
 ## 이미지 프롬프트 템플릿
-`Funeral-service visual style showing {subject}: quiet nature at rest under soft overcast light, still water, grasses and trees, pale stone and muted sage palette, simple composition with wide empty space. No text, no logos, no faces, no religious symbols, no candles.`
+`장례 서비스 비주얼 스타일로 표현한 {subject}: 부드러운 흐린 날의 빛 아래 고요히 쉬는 자연, 잔잔한 물, 풀, 나무, 옅은 석재색과 차분한 세이지 팔레트, 넓은 빈 공간이 있는 단순한 구도. 텍스트, 로고, 얼굴, 종교적 상징, 양초를 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 다른 서비스와 마찬가지로 가격과 절차를 투명하게 공개하세요. 가족의 사진과 물건으로 개인의 이야기를 전하세요. 스톡 풍경 대신 종이, 리넨, 돌 중 실제 소재 하나의 질감을 쓰세요.

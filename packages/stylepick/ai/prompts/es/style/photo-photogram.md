@@ -7,6 +7,7 @@ swatch: ["#141414", "#F2F0EA", "#9A9894", "#4A4947"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"98b03cc9"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una silueta blanca de objeto sobre negro.
 Perspectiva o sombras proyectadas desde un ángulo de cámara, color, virado azul de cianotipia y acumulaciones que llenen todos los rincones.
 
 ## Plantilla de prompt de imagen
-`Silver gelatin photogram of {subject}: objects laid flat on photographic paper, glowing white silhouettes on deep black, translucent parts in soft greys showing inner structure, overlapping shapes, top-down and life-size, at least half the sheet black. No text, no logos, no faces.`
+`Fotograma en gelatina de plata de {subject}: objetos colocados planos sobre papel fotográfico, siluetas blancas brillantes sobre negro profundo, partes translúcidas en grises suaves que muestran la estructura interior, formas superpuestas, vista cenital y a tamaño real, al menos la mitad de la hoja en negro. Sin texto, sin logotipos, sin rostros.`

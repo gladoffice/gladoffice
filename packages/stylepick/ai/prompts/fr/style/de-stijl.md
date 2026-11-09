@@ -7,6 +7,7 @@ swatch: ["#F5F3EE", "#1A1A1A", "#D3262B", "#1F4FA0", "#F2C832"]
 winsBack: [basic-shape-clipart, svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"85b88b08"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une ligne noire de la grille qui rejoint un petit rectangle d
 Les diagonales, les courbes, les dégradés, les couleurs secondaires, des cases toutes de même taille, les ombres portées.
 
 ## Modèle de prompt d’image
-`De Stijl composition of {subject}: the subject reduced to rectangles divided by thick black horizontal and vertical lines, flat primary red, blue and yellow blocks, mostly white, asymmetric balance. No text, no logos, no diagonals, no curves, no faces.`
+`Composition De Stijl représentant {subject} : le sujet réduit à des rectangles divisés par d’épaisses lignes noires horizontales et verticales, blocs plats de rouge, de bleu et de jaune primaires, majoritairement blanc, équilibre asymétrique. Aucun texte, aucun logo, aucune diagonale, aucune courbe, aucun visage.`

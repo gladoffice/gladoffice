@@ -7,6 +7,7 @@ swatch: ["#F4F3EF", "#1E1E1E", "#9A9A96", "#B9B4A8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0b443c6e"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un espacio vacío generoso alrededor de una forma precisa.
 La decoración, la textura gratuita, los muchos colores, la perspectiva dramática y las marcas de pincel visibles.
 
 ## Plantilla de prompt de imagen
-`Minimalist art of {subject}: one to three precise geometric forms, identical repeated units at equal spacing, flat single colours, industrial materials such as steel, plywood and concrete, vast empty white space. No text, no logos, no faces.`
+`Arte minimalista de {subject}: de una a tres formas geométricas precisas, unidades idénticas repetidas a intervalos iguales, colores planos y lisos, materiales industriales como acero, contrachapado y hormigón, amplio espacio blanco vacío. Sin texto, sin logotipos, sin rostros.`

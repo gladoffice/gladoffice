@@ -7,6 +7,7 @@ swatch: ["#9E3B22", "#1C1A18", "#EFE6D6", "#C27A4A"]
 winsBack: [basic-shape-clipart]
 finish: [matte]
 tier: short
+source: {"prompt":"1338f0c4"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 化工色、尺子画的直线、不分带的零散纹样、画上人物、神龛、墓葬和仪式符号、墙前杂物。
 
 ## 生图提示词模板
-`Kassena painted earth house showing {subject}: rounded mud walls covered in hand-painted geometric bands of triangles, chevrons and checkerboards in red laterite, black graphite and white kaolin, burnished surface, low relief lines, bright sun. No text, no logos, no people, no shrines, no tombs, no ritual symbols.`
+`卡塞纳彩绘土屋，呈现{subject}：圆润的泥墙上布满手绘的几何条带，由红色红土、黑色石墨和白色高岭土绘成的三角形、人字纹和棋盘格，打磨过的表面，低浮雕线条，明亮的阳光。不要文字、标志、人物、神龛、墓葬、仪式符号。`

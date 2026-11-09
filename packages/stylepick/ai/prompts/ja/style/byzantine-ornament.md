@@ -7,6 +7,7 @@ swatch: ["#C9A13B", "#1F3F73", "#7A1F2B", "#2F6B4F", "#EDE3C8"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"0627be61"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 聖人、イコン、あらゆる聖なる人物、装飾としての十字架、テッセラのない滑らかな金、遠近法、パステルカラーは避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Byzantine ornament of {subject}: gold-ground glass mosaic of small slightly tilted tesserae in visible rows, interlaced borders, roundels, paired peacocks, vine scrolls and stylised acanthus, deep lapis blue, crimson, emerald and white marble, flat frontal symmetry, unevenly shimmering gold. No text, no logos, no religious figures, no crosses, no faces.`
+`{subject}のビザンティン装飾：金地のガラスモザイク、わずかに傾けた小さなテッセラを目に見える列に並べ、組紐状の縁取り、円形のメダイヨン、対になった孔雀、唐草、様式化したアカンサス、深いラピスラズリの青、深紅、エメラルド、白大理石、平面的な正面向きの対称性、むらにきらめく金。文字、ロゴ、宗教的な人物像、十字架、顔は入れない。`

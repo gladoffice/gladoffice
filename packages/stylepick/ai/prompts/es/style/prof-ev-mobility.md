@@ -7,6 +7,7 @@ swatch: ["#F6F7F8", "#D9DDE1", "#1C1F24", "#21C7A8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"316e1c2f"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo el acento eléctrico sobre una gran cifra de autonomía.
 Rayos, enchufes que se convierten en hojas, circuitos azules luminosos, automóviles solos sobre salares.
 
 ## Plantilla de prompt de imagen
-`Electric-mobility visual style showing {subject}: clean bright city street, smooth vehicle forms in matte white, a charging cable at a kerbside post, flat even daylight, white and light grey palette with one electric teal accent, minimal composition. No text, no logos, no lightning bolts, no faces.`
+`Estilo visual de movilidad eléctrica que muestra {subject}: calle de ciudad limpia y luminosa, formas de vehículo suaves en blanco mate, un cable de carga en un poste junto al bordillo, luz diurna plana y uniforme, paleta de blanco y gris claro con un acento verde azulado eléctrico, composición minimalista. Sin texto, sin logotipos, sin rayos, sin rostros.`
 
 ## Más allá de lo convencional
 Convierte un mapa real de la ciudad en el gráfico principal, con rutas dibujadas en el color de acento; muestra el momento tranquilo de recargar en un poste junto a la acera al anochecer; destaca la autonomía y el tiempo de viaje en lugar de la potencia.

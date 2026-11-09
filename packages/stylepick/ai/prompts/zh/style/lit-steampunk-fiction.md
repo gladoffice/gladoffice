@@ -7,6 +7,7 @@ swatch: ["#ECE3CF", "#2A2622", "#6E6458", "#A0743A", "#5B6E73"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"371f84f8"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 到处粘齿轮、礼帽护目镜装扮、光亮三维、鲜艳的奇幻色。
 
 ## 生图提示词模板
-`Steampunk fiction mood showing {subject}: a fog-bound Victorian city at dusk, airships moored to chimney stacks, gaslight, coal smoke and iron bridges, Victorian wood-engraving style with dense parallel lines and a sepia-brown tint, rare touches of brass. No text, no logos, no faces.`
+`展现{subject}的蒸汽朋克小说氛围：黄昏时雾气弥漫的维多利亚城市，飞艇系在烟囱上，煤气灯，煤烟和铁桥，维多利亚木刻版画风格，密集的平行线和深褐色调，偶有几抹黄铜色。不要文字、徽标、人脸。`
 
 ## 文案口吻
 正式的维多利亚式第一人称叙述，长句里夹着客气的插话，兴致勃勃地描写机器，每章结尾留个钩子。避免现代俚语。示范：我得承认，那台机器比图纸上看起来要大得多。

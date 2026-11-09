@@ -7,6 +7,7 @@ swatch: ["#1E2A26", "#E8DFD0", "#6F7F6A", "#B79A73", "#3A3A3C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ba5ca5ef"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una banda de encaje de hierro fundido como friso o marco.
 Volutas españolas de hierro forjado, colores modernos vivos, barandillas de cristal, una casa aislada.
 
 ## Plantilla de prompt de imagen
-`Victorian iron lace terrace rendering {subject}: narrow two-storey terrace houses, cast-iron lacework balconies in floral filigree, painted stucco parapets with urns, bluestone footpath, lace shadows on the wall behind. No text, no logos, no people, no faces.`
+`Casas victorianas con filigrana de hierro que representan {subject}: estrechas casas adosadas de dos plantas, balcones de encaje de hierro fundido con filigrana floral, parapetos de estuco pintado con urnas, acera de piedra azulada, sombras de encaje en la pared de detrás. Sin texto, sin logotipos, sin personas, sin rostros.`

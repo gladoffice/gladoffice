@@ -7,6 +7,7 @@ swatch: ["#FAFAF7", "#1C1C1C", "#8C8C8C", "#E6E3DA"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b58938c8"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 色、灰色のグラデーション、ラフな手描き線、誇張した遠近法、画像に焼き込まれた偽のラベルや数字。
 
 ## 画像生成プロンプトのテンプレート
-`Patent-drawing style illustration of {subject}: fine uniform black lines, stippled and surface-line shading, an exploded view with parts pulled apart along thin dashed axes, strict orthographic or isometric view, clinical white background. No text, no numbers, no labels, no logos, no faces.`
+`{subject}の特許図面風イラスト：均一で細い黒い線、点描と面の線による陰影、細い破線の軸に沿って部品を引き離した分解図、厳密な正投影図またはアイソメトリック図、無機質な白い背景。文字、数字、ラベル、ロゴ、顔は入れないでください。`

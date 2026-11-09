@@ -7,6 +7,7 @@ swatch: ["#D12A2A", "#F2C21B", "#1F5FB0", "#2E8B47", "#1A1A1A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1d7bb7d4"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une roue peinte rouge et jaune, ou une frise de volutes et de
 Les pastels, les lavis mats, les vides, les miniatures de boutique de souvenirs, les chevaliers en armure comme sujet.
 
 ## Modèle de prompt d’image
-`Sicilian painted cart decoration showing {subject}: glossy enamel paint on carved wood, framed panels with bold black outlines, scrolls, stars and diamond borders in red, yellow, blue and green, painted spoked wheels, dense ornament on every surface. No text, no logos, no people, no faces.`
+`Décor de charrette sicilienne peinte montrant {subject} : peinture émaillée brillante sur bois sculpté, panneaux encadrés aux contours noirs épais, volutes, étoiles et bordures en losanges en rouge, jaune, bleu et vert, roues à rayons peintes, ornement dense sur chaque surface. Pas de texte, pas de logo, pas de personne, pas de visage.`

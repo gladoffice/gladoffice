@@ -7,6 +7,7 @@ swatch: ["#1B2A4A", "#2F4F86", "#A9BCD8", "#F1EEE6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"5484111c"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une bande de carrés indigo à points et traits pâles en ré
 Un marine uniforme, des raccords numériques trop nets, une réserve blanc pur, d’autres couleurs que l’indigo, les éclats rayonnants de teinture ligaturée.
 
 ## Modèle de prompt d’image
-`Adire eleko starch-resist cloth showing {subject}: cassava-starch resist painted and stencilled on white cotton, dyed deep indigo, pale blue-white lines, dots and leaf motifs in a square grid, soft crackle where dye seeped through. No text, no logos, no faces.`
+`Tissu adire eleko à la réserve d’amidon montrant {subject} : réserve d’amidon de manioc peinte et pochée sur coton blanc, teint en indigo profond, lignes bleu pâle et blanches, points et motifs de feuilles dans une grille carrée, léger craquelé là où la teinture s’est infiltrée. Pas de texte, pas de logo, pas de visage.`

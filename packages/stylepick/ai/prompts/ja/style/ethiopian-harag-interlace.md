@@ -7,6 +7,7 @@ swatch: ["#EFE3C6", "#B3261E", "#E2B33C", "#2F7D4F", "#24448C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"04cd5bf8"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 聖人、十字架、聖典の文、魔除けの目の文様、護符の印、祈祷書のページ構成の模写、金箔、陰影やグラデーション、滑らかすぎるケルト風の結び目は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Ethiopian harag interlace ornament framing {subject}: painted ribbon bands woven over and under into knots and lattices, flat red, yellow, green and blue with firm black outlines on warm parchment, hand-ruled edges. No text, no logos, no script, no crosses, no protective-eye motifs, no talismanic seals, no religious figures, no faces.`
+`{subject}を囲むエチオピアのハラグの組紐装飾：リボン状の彩色した帯を交互に上下に編み込んで結び目と格子にし、温かな羊皮紙の上に、平らな赤、黄、緑、青を太い黒の輪郭線で、手で定規を当てて引いた縁。文字なし、ロゴなし、書き文字なし、十字なし、魔除けの目のモチーフなし、護符の印章なし、宗教的人物なし、顔なし。`

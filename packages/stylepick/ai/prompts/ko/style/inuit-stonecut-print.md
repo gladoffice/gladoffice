@@ -7,6 +7,7 @@ swatch: ["#F2EEE4", "#1E1E1E", "#3E6E8E", "#C2563A", "#9BA88A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6ac8880d"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 정령이나 샤먼의 변신 이미지, 가짜 음절 문자, 이글루와 파카의 상투적 표현, 그라데이션, 빽빽한 구도.
 
 ## 이미지 프롬프트 템플릿
-`Inuit stonecut and stencil print showing {subject}: flat silhouettes of Arctic animals and birds printed from a carved stone block and stencils, solid black with one or two soft colours, slightly mottled ink, wide blank margins of fibrous paper. No text, no logos, no people, no faces, no spirit figures.`
+`{subject}의 모습을 담은 이누이트 석각 및 스텐실 판화: 조각한 돌판과 스텐실로 찍은 북극 동물과 새의 평평한 실루엣, 단색 검정에 한두 가지 부드러운 색, 약간 얼룩덜룩한 잉크, 섬유질 종이의 넓은 여백. 글자, 로고, 사람, 얼굴, 정령 형상은 넣지 마세요.`

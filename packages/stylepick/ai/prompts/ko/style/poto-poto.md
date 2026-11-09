@@ -7,6 +7,7 @@ swatch: ["#E8792E", "#D9A441", "#2BA6A0", "#1A1A1A", "#F4EEDC"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a9e71173"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 가면과 의례용 물건, 사실적인 해부학, 사파리 석양의 진부한 표현, 음영과 깊이, 차분하게 죽인 색.
 
 ## 이미지 프롬프트 템플릿
-`Poto-Poto school painting of {subject}: elongated stick-thin silhouettes of animals, trees and canoes in rhythmic rows, flat bright grounds of orange, ochre and turquoise, black and white linear patterns. No text, no logos, no masks, no faces.`
+`{subject}의 포토포토 화파 회화: 리듬감 있게 줄지어 선 동물, 나무, 카누의 길쭉하고 막대처럼 가는 실루엣, 주황, 황토, 청록색의 평평하고 밝은 바탕, 검정과 흰색의 선형 무늬. 글자, 로고, 가면, 얼굴은 넣지 마세요.`

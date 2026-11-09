@@ -7,6 +7,7 @@ swatch: ["#E4572E", "#F2B33D", "#3F6FB5", "#5BA35B", "#B43E8F"]
 winsBack: [basic-shape-clipart, svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"cc5e7420"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 黒い輪郭、濁った色やアースカラー、硬いベクターの精密さ、散らばった小さな円、具象的な細部。
 
 ## 画像生成プロンプトのテンプレート
-`Orphist painting of {subject}: rhythmic overlapping discs, concentric rings and arcs split into segments of pure prismatic colour, complementary hues side by side, flat brushed oil with soft texture, bright and musical. No text, no logos, no faces.`
+`{subject}を描いたオルフィスムの絵画：リズミカルに重なる円盤、同心円、弧が、純粋なプリズム色の断片に分かれ、補色が隣り合い、やわらかな質感の平らな筆の油彩、明るく音楽的。文字、ロゴ、顔は入れないでください。`

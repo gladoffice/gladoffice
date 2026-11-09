@@ -7,6 +7,7 @@ swatch: ["#F6EFE6", "#F2A7A0", "#8FC1B5", "#F4D06F", "#6B7FB8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d29755c0"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 かぎ針編みの代わりの棒針の編み目、プラスチックのように滑らかな表面、6色を超える配色、滑らかな3Dレンダリングのような玩具。
 
 ## 画像生成プロンプトのテンプレート
-`Crochet amigurumi version of {subject}: tight single-crochet cotton yarn with visible V-shaped stitches, rounded stuffed forms, granny-square patches and picot edges as details, soft bright yarn colours, on a plain cotton surface in soft daylight. No text, no logos, no faces.`
+`{subject}をかぎ針編みのあみぐるみにしたもの：目の詰まった細編みの綿糸でVの字の編み目が見え、詰め物をした丸い形、モチーフつなぎのパッチとピコットの縁がディテール、柔らかく明るい糸の色、柔らかな日光の下の無地の綿の面の上。文字、ロゴ、顔は入れない。`

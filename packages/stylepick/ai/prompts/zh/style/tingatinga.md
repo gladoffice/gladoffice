@@ -7,6 +7,7 @@ swatch: ["#3BA7D9", "#F4C20D", "#EE7B22", "#3E9C35", "#1A1A1A"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"598f82ed"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 明暗与写实、日落草原剪影、丑化的人物、灰暗颜色、空背景。
 
 ## 生图提示词模板
-`Tingatinga painting of {subject}: glossy enamel paint on board, stylised animals and plants filling the frame, flat saturated background, dense decorative dots and stripes inside every shape, black outlines, no perspective. No text, no logos, no people, no sunset silhouettes.`
+`廷加廷加画，描绘{subject}：纤维板上的光亮瓷漆，风格化的动物和植物铺满画面，饱和的平涂背景，每个形体内部都布满装饰性的圆点和条纹，黑色轮廓线，没有透视。不要文字、标志和人物，不要日落剪影。`

@@ -7,6 +7,7 @@ swatch: ["#FBF6EC", "#26221F", "#E2563F", "#2F7D74", "#F2B33D"]
 winsBack: [basic-shape-clipart, svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"8d17fc29"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 超过三种字形、完美数码基线、遮字装饰、图中可读文字。
 
 ## 生图提示词模板
-`Hand-lettering style illustration of {subject}: the subject surrounded by drawn ribbon banners, swashes, underlines, small stars, leaves and arrows in brush pen and marker strokes, slightly uneven lines, rounded joins, warm coral, teal and mustard on a cream ground. Lettering-like strokes without any readable letters. No text, no logos, no people.`
+`手写字风格的{subject}插画：主体周围画着飘带横幅、花体笔画、下划线、小星星、叶子和箭头，用毛笔和马克笔的笔触绘成，线条略显不均，转角圆润，奶油色底上配暖珊瑚红、青绿和芥末黄。笔画似字，但没有任何可读的字母。不要文字、标志、人物。`

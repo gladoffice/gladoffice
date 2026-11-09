@@ -7,6 +7,7 @@ swatch: ["#F1EAD8", "#2B2B2B", "#7A7A72", "#B9B2A0", "#A33B2B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4f07e6dd"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 濃い色彩、画面いっぱいの光沢のある湿った墨、混み合う構図、偽の書の賛、お土産風のパンダ。
 
 ## 画像生成プロンプトのテンプレート
-`Chinese literati ink painting style showing {subject}: dry split-brush ink strokes on raw xuan paper showing texture, a few pale washes, spare rocks, bamboo or plum branch, three or four ink tones from charcoal to pale grey, faint ochre wash at most, more than half the sheet left empty. No text, no calligraphy, no seals, no logos, no faces.`
+`{subject}を表現した中国の文人画の様式：質感の出る生宣紙にかすれた割れ筆の墨線、数回の淡い淡彩、まばらな岩、竹か梅の枝、木炭のような濃い墨から淡い灰色までの3、4段階の墨色、せいぜいごく淡いオーカーの淡彩、画面の半分以上を余白に残す。テキストなし、書道なし、印章なし、ロゴなし、顔なし。`

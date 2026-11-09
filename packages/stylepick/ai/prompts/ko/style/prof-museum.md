@@ -7,6 +7,7 @@ swatch: ["#FAFAF7", "#1A1A1A", "#9A9893", "#D9D5CC", "#B23A2E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"2fb992eb"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 고전적인 기둥 정면, 장식용 금박 액자, 관람객 뒷모습, 작품 위에 겹친 글자, 섹션마다 새로운 서체.
 
 ## 이미지 프롬프트 템플릿
-`Museum visual style showing {subject}: object photographed straight on under even gallery light, white walls, pale oak floor, wide empty margins, one flat accent colour block, quiet soft shadows. No text, no logos, no faces, no famous artworks.`
+`박물관·갤러리 비주얼 스타일로 표현한 {subject}: 고른 전시장 조명 아래 정면에서 촬영한 오브제, 흰 벽, 옅은 오크 바닥, 넓은 빈 여백, 단색 포인트 블록 하나, 조용하고 부드러운 그림자. 텍스트, 로고, 얼굴, 유명 미술 작품을 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 하나의 고정 그리드 안에서 전시마다 고유한 색과 굵기를 주세요. 소장품 번호, 운송 상자의 스텐실, 물건 치수를 그래픽 소재로 쓰세요. 작품 뒷면, 보존 도구, 보관 선반을 보여 주세요.

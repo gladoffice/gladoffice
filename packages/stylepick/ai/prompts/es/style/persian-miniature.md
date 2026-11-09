@@ -7,6 +7,7 @@ swatch: ["#F3E9D2", "#1F3F7A", "#C9A24A", "#B5452B", "#4F7B5A"]
 winsBack: []
 finish: [metallic]
 tier: full
+source: {"prompt":"7eeee8de"}
 ---
 
 ## Cómo funciona
@@ -22,7 +23,7 @@ Toma solo una cenefa decorada o un pequeño motivo en oro y lapislázuli.
 Figuras o rostros humanos, imágenes sagradas, perspectiva occidental de un punto de fuga, sombras proyectadas, paneles de escritura y oro por todas partes.
 
 ## Plantilla de prompt de imagen
-`Persian miniature painting of {subject}: tilted high perspective, intricate patterns on every surface, lapis blue and gold, delicate garden details, flat jewel-like colours, ruled borders. No text, no calligraphy, no logos, no people, no faces.`
+`Pintura de miniatura persa de {subject}: perspectiva alta e inclinada, patrones intrincados en cada superficie, azul lapislázuli y oro, delicados detalles de jardín, colores planos como joyas, bordes de filetes trazados a regla. Sin texto, sin caligrafía, sin logotipos, sin personas, sin rostros.`
 
 ## Notas de código
 Las imágenes deben ser imágenes ráster generadas. Usa fondo marfil, texto azul lapislázuli profundo, oro solo en líneas y pequeños adornos, y bordes decorados como bandas SVG de menos de 60 trazados. Una serif refinada combina con el texto en alfabeto latino.

@@ -7,6 +7,7 @@ swatch: ["#F5F1E8", "#1A1A1A", "#8E2A2A", "#C8B99A"]
 winsBack: [svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"c4bc7382"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 グラデーションと3D、異なる太さの輪郭、細かすぎる多数のディテール、実在の家や企業の紋の複製、旭日の光線。
 
 ## 画像生成プロンプトのテンプレート
-`Japanese kamon crest style showing {subject}: a flat single-colour emblem inside a thin circle, built from compass arcs and straight lines, strict mirror or rotational symmetry, consistent line weight, black or deep red on plain off-white ground, generous empty space. No text, no logos, no real family crests, no sun rays, no faces.`
+`{subject}を表した日本の家紋風：細い円の中に収まる平坦な単色の紋、コンパスの円弧と直線で構成し、厳格な線対称か回転対称、一定の線の太さ、無地のオフホワイトの地に黒か深紅、ゆったりした余白。文字なし、ロゴなし、実在の家紋なし、日の光線なし、顔なし。`

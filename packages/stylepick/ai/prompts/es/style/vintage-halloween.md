@@ -7,6 +7,7 @@ swatch: ["#E8741E", "#141414", "#F1E3C2", "#6B3E8E", "#A8B04A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"8273365e"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una silueta troquelada de gato negro o calabaza en naranja y negro.
 Sangre y terror realista, montones de esqueletos, adornos de plástico brillante, baba verde neón y clip art vectorial moderno.
 
 ## Plantilla de prompt de imagen
-`Vintage Halloween decoration showing {subject}: 1930s-1950s die-cut paper decoration style, grinning jack-o-lanterns, arched black cats, bats and crescent moons, crepe-paper fringe, honeycomb tissue, flat orange and black printed on aged cream card, slight embossing and wear. No text, no logos, no human faces, no gore.`
+`Decoración de Halloween vintage que muestra {subject}: estilo de decoración de papel troquelado de los años 30 a 50, calabazas sonrientes, gatos negros arqueados, murciélagos y lunas crecientes, flecos de papel crepé, papel de seda de panal, naranja y negro planos impresos sobre cartulina crema envejecida, ligero relieve y desgaste. Sin texto, sin logotipos, sin rostros humanos, sin escenas sangrientas.`

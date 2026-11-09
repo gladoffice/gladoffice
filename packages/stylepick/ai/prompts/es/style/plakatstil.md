@@ -7,6 +7,7 @@ swatch: ["#E8D9B0", "#D2361F", "#1A1A1A", "#2F5DA8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b02cb37c"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un objeto grande de colores planos sobre un fondo sólido que contrast
 Varios objetos que compitan entre sí, degradados y sombreado realista, fondos recargados, un objeto pequeño perdido en el espacio, bordes decorativos.
 
 ## Plantilla de prompt de imagen
-`German Plakatstil object poster showing {subject}: one large flat-coloured object as a bold silhouette, two or three flat colours, single strong contrasting background, almost nothing else, empty band left for later lettering. No text, no logos, no faces.`
+`Cartel de objeto en Plakatstil alemán que muestra {subject}: un único objeto grande de color plano como silueta rotunda, dos o tres colores planos, un único fondo de fuerte contraste, casi nada más, una franja vacía reservada para un rotulado posterior. Sin texto, sin logotipos, sin rostros.`

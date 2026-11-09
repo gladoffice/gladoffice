@@ -7,6 +7,7 @@ swatch: ["#F2ECE2", "#A9714B", "#6E7F5C", "#3A342E", "#D9C3A0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1262c645"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 ホテル風の艶やかな広角の客室写真、並んだ設備アイコン、夕日のハンモック、毛布とろうそくのストック写真。
 
 ## 画像生成プロンプトのテンプレート
-`Guesthouse visual style showing {subject}: simple guest room with a wooden bed, linen and a window onto the countryside, breakfast tray with local produce, soft morning light, earthy warm palette, relaxed personal composition. No text, no logos, no faces.`
+`{subject}を題材にしたゲストハウスのビジュアルスタイル：木のベッド、リネン、田園に面した窓のあるシンプルな客室、地元の食材を載せた朝食のトレイ、柔らかな朝の光、土を思わせる暖かな配色、くつろいだ個人的な構図。文字なし、ロゴなし、顔なし。`
 
 ## 定番から一歩進めるには
 家とその周辺を1枚のイラストマップにしてください。同じ窓を異なる時刻や季節に撮影してください。織りの毛布や釉薬を掛けた皿など、地元の工芸品から配色を取ってください。

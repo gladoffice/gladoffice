@@ -7,6 +7,7 @@ swatch: ["#121014", "#7C1C2B", "#EDE4D3", "#D8B45C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7b84a1a1"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 悲喜剧面具、到处框着红幕布、金色花饰、一排演员笑脸证件照。
 
 ## 生图提示词模板
-`Theatre poster style showing {subject}: one hard pool of stage light on a dark bare stage, deep shadows, black-box and red-velvet textures, one strong theatrical gesture. No text, no logos, no theatre masks, no faces.`
+`展现{subject}的剧院海报风格：昏暗空旷的舞台上一束硬质的聚光，深沉的阴影，黑匣子剧场与红丝绒的质感，一个强烈的戏剧化姿态。不要文字，不要标志，不要戏剧面具，不要人脸。`
 
 ## 不落俗套的做法
 一季用一套图形系统，每部戏只换图；拍排练和工作灯下的空舞台；把演出季印成折页日历，让人愿意留着。

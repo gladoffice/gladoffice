@@ -7,6 +7,7 @@ swatch: ["#F7F4EE", "#151515", "#8C2F1F", "#6B6B66", "#D9D2C5"]
 winsBack: [asymmetry-first, real-imagery]
 finish: [matte]
 tier: full
+source: {"prompt":"bb49e7f3"}
 ---
 
 ## Cómo funciona
@@ -22,7 +23,7 @@ Toma solo una cosa: un titular en cursiva con serifa, acompañado de un filete f
 Portadas recargadas con muchos titulares, colores vivos y saturados, sombras paralelas y degradados, composiciones centradas y simétricas, sonrisas de banco de imágenes, clipart decorativo.
 
 ## Plantilla de prompt de imagen
-`Editorial magazine photograph of {subject} for a photo-led story: natural light, calm composed framing, restrained muted palette, real textures, space left for a headline. No text, no logos, no faces.`
+`Fotografía editorial de revista de {subject} para un reportaje centrado en la fotografía: luz natural, encuadre sereno y bien compuesto, paleta sobria y apagada, texturas reales, espacio reservado para un titular. Sin texto, sin logotipos, sin rostros.`
 
 ## Notas de código
 Usa una tipografía con serifa para títulos, en cursiva para los titulares, y una sans serif discreta para el texto; una retícula CSS de columnas con calles anchas, filetes finos, pies de foto pequeños y fotografías grandes. Limita el color a tinta, papel y un solo acento apagado.

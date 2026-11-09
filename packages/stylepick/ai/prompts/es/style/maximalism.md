@@ -7,6 +7,7 @@ swatch: ["#C2185B", "#1B5E20", "#F9A825", "#0D47A1", "#F3E5D8"]
 winsBack: [one-dominant-move, saturation-cap]
 finish: [matte]
 tier: short
+source: {"prompt":"2b2acd00"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un par de patrones que choquen, como flores contra rayas, detrás de u
 El desorden aleatorio sin colores repetidos, los objetos todos del mismo tamaño, la contención beige y el ruido digital presentado como riqueza.
 
 ## Plantilla de prompt de imagen
-`Maximalist composition showing {subject}: every surface patterned, clashing florals, stripes and checks, abundant objects at many scales, at least five saturated colours repeated across the frame, one clear focal object. No text, no logos, no faces.`
+`Composición maximalista que muestra {subject}: todas las superficies estampadas, flores, rayas y cuadros que chocan entre sí, abundancia de objetos a muchas escalas, al menos cinco colores saturados repetidos por todo el encuadre, un objeto focal claro. Sin texto, sin logotipos, sin rostros.`

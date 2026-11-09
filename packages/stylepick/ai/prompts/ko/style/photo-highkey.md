@@ -7,6 +7,7 @@ swatch: ["#FBFBF9", "#EFEDE8", "#D6D3CC", "#A9B4BC"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d6f0d14c"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 날아간 대상 디테일, 회색으로 탁한 흰색, 강한 그림자, 어지러운 소품, 차가운 파란 색조.
 
 ## 이미지 프롬프트 템플릿
-`High-key photograph of {subject}: bright white surroundings, soft wraparound light, almost no shadows, pale tones, airy and clean, subject detail kept in the mid-tones. No text, no logos, no faces.`
+`{subject}의 하이키 사진: 밝은 흰색 주변, 부드럽게 감싸는 빛, 거의 없는 그림자, 옅은 톤, 공기처럼 가볍고 깨끗함, 피사체의 디테일은 중간 톤에 유지. 글자, 로고, 얼굴은 넣지 마세요.`

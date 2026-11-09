@@ -7,6 +7,7 @@ swatch: ["#3A2A20", "#A8452B", "#C98A3E", "#1E1A17", "#D9C7A7"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b3a398c5"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 明るい現代色、滑らかで清潔な壁、漫画風の原始人や棒人間の狩人、特定の遺跡の模写、創作した儀礼の記号は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Prehistoric cave painting of {subject}: red and yellow ochre, charcoal and white clay on rough uneven rock, simplified animal-like silhouettes following the bulges of the wall, blown-pigment spots, warm flickering firelight fading to darkness, flaking surface. No text, no logos, no faces, no modern colours.`
+`{subject}の先史時代の洞窟壁画：ざらついた凹凸のある岩に赤と黄の黄土、木炭、白い粘土、壁のふくらみに沿った動物のような単純化したシルエット、吹き付けた顔料の点、闇へ消えていく暖かな揺らめく焚き火の光、剥落した表面。文字、ロゴ、顔、現代的な色は入れない。`

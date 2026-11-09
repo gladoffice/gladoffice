@@ -7,6 +7,7 @@ swatch: ["#0B0C10", "#1F2833", "#C5A572", "#8B1E1E", "#E8E2D0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"508e103e"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 胶片盘和场记板、爆米花、金色小人奖杯、探照灯、红丝绒幕布、处处镜头光晕。
 
 ## 生图提示词模板
-`Film-studio visual style showing {subject}: widescreen cinematic still in 2.39:1 framing, single hard key light, deep shadows, two-tone colour grade, haze and practical lights, fine film grain. No text, no logos, no faces, no film reels.`
+`展现{subject}的电影公司视觉风格：2.39:1画幅的宽银幕电影剧照，单一的硬质主光，深沉的阴影，双色调调色，薄雾与实景光源，细腻的胶片颗粒。不要文字，不要标志，不要人脸，不要电影胶片盘。`
 
 ## 不落俗套的做法
 用制作材料做识别：通告单、分镜格、灯位图、即显相片拍的连戏照；每部片保留自己的调色，公司外框固定为黑；把画幅比例的变化当作版式或动效手法。

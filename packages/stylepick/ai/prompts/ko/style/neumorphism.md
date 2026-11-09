@@ -7,6 +7,7 @@ swatch: ["#E4E8EE", "#FFFFFF", "#A3B1C6", "#5B6B82"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"df19a9ee"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 내용이 사라질 만큼 낮은 대비, 두 가지 이상의 강조색, 어두운 바탕, 날카로운 모서리, 딱딱한 그림자 경계.
 
 ## 이미지 프롬프트 템플릿
-`Neumorphic illustration showing {subject}: soft rounded shapes extruded from a same-colour pale grey background, paired white highlight and grey-blue shadow, gentle blur, generous spacing, one small accent. No text, no logos, no faces, no interface elements.`
+`{subject}의 모습을 담은 뉴모피즘 일러스트: 같은 색의 옅은 회색 배경에서 부풀어 나온 부드럽고 둥근 형태, 한 쌍을 이루는 흰 하이라이트와 회청색 그림자, 은은한 블러, 넉넉한 간격, 작은 포인트 하나. 텍스트, 로고, 얼굴, 인터페이스 요소를 넣지 마세요.`

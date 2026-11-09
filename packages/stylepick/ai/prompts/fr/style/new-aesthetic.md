@@ -7,6 +7,7 @@ swatch: ["#E9ECEF", "#3A6EA5", "#8FA3B8", "#2E3440", "#7FB685"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a4871f96"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un fin cadre de détection vide autour d’un objet, sans ét
 Étiquettes ou texte d’interface lisible, hologrammes lumineux de science-fiction, néons cyberpunk, glitch RVB comme effet principal, logos d’applications ou de cartes réelles.
 
 ## Modèle de prompt d’image
-`New Aesthetic image of {subject}: the physical world seen through machine vision, satellite map tiles, blocky pixelated parts of a real object, thin empty detection boxes, dazzle camouflage patterns and render ghosts, flat digital blues and greys. No text, no labels, no logos, no faces.`
+`Image New Aesthetic représentant {subject} : le monde physique vu par la vision artificielle, tuiles de cartes satellites, parties pixélisées en blocs d’un objet réel, fines boîtes de détection vides, motifs de camouflage dazzle et fantômes de rendu, bleus et gris numériques plats. Pas de texte, pas d’étiquette, pas de logo, pas de visage.`

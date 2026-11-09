@@ -7,6 +7,7 @@ swatch: ["#FBF8F2", "#E7A3B4", "#A9C9A0", "#F0D27A", "#B9A3CF"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c4ae1025"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una peonía rosa sombreada sobre esmalte blanco.
 Azul cobalto intenso, fondos oscuros, rellenos planos sin sombrear, marcas de reinado o inscripciones, motivos recargados por toda la superficie.
 
 ## Plantilla de prompt de imagen
-`Famille rose porcelain painting showing {subject}: soft opaque overglaze enamels on glossy white porcelain, pink, pale green, yellow and lilac, peonies, butterflies and peaches with delicately shaded petals, fine black outlines, thin gold rim. No text, no logos, no faces, no reign marks.`
+`Pintura sobre porcelana de familia rosa que muestra {subject}: suaves esmaltes opacos sobre cubierta en porcelana blanca brillante, rosa, verde pálido, amarillo y lila, peonías, mariposas y melocotones con pétalos delicadamente sombreados, finos contornos negros, un fino borde dorado. Sin texto, sin logotipos, sin rostros, sin marcas de reinado.`

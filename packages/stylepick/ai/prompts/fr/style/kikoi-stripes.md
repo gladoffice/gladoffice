@@ -7,6 +7,7 @@ swatch: ["#F4EFE3", "#2C6E9B", "#E07A5F", "#D9C29C", "#1E3D59"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"fdfb0c3b"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une bande de rayures inégales le long d’un bord.
 Rayures imprimées sans fils visibles, limites des bandes floues, franges fixées aux longues lisières.
 
 ## Modèle de prompt d’image
-`Kikoi woven cotton showing {subject}: handwoven stripe bands of sea blue, coral, sand and white along the edges, a plain open field, visible weave texture, twisted fringe, bright coastal daylight. No text, no logos, no faces.`
+`Coton tissé kikoi montrant {subject} : bandes rayées tissées à la main bleu mer, corail, sable et blanc le long des bords, champ uni et dégagé, texture de tissage visible, franges torsadées, plein jour côtier lumineux. Aucun texte, aucun logo, aucun visage.`

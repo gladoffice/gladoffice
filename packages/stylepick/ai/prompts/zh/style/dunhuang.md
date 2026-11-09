@@ -7,6 +7,7 @@ swatch: ["#3F7A6A", "#B5562E", "#D9B47A", "#2E4A7A", "#E9DCC2"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"3b9ada8f"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 佛像、菩萨、飞天或任何神佛人物，鲜亮的新颜色，光滑的数码质感。
 
 ## 生图提示词模板
-`Dunhuang cave-mural style ornament for {subject}: flowing ribbons and curling clouds, lotus and honeysuckle scroll borders, mineral malachite green, lapis blue, ochre red and earth yellow on cracked faded plaster. No text, no logos, no deities, no religious figures, no people, no faces.`
+`为{subject}而作的敦煌壁画风格纹饰：飘逸的彩带和卷曲的祥云，莲花与忍冬卷草边饰，龟裂褪色的灰泥墙面上的矿物颜料，孔雀石绿、青金石蓝、赭红和土黄。不要文字、标志、神像、宗教人物、人物、人脸。`

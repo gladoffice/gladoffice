@@ -7,6 +7,7 @@ swatch: ["#B22222", "#1B1B1B", "#F5F0E6", "#E8B923", "#2E7D4F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"175c3c76"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 날염 천, 파스텔 팔레트, 기계처럼 완벽한 조각 잇기, 그라데이션, 구상 장면.
 
 ## 이미지 프롬프트 템플릿
-`Ralli quilt showing {subject}: patchwork of small plain cotton squares and triangles with cut-through appliqué crosses and leaves, bold sawtooth borders, rows of visible running stitch, red, black, white, yellow and green. No text, no logos, no people, no faces.`
+`{subject}의 모습을 담은 랄리 퀼트: 작은 무지 면 정사각형과 삼각형을 이어 붙인 패치워크, 천을 잘라 내 아래 천이 드러나는 십자와 잎 모양 아플리케, 굵은 톱니 테두리, 줄지어 드러난 러닝 스티치, 빨강, 검정, 흰색, 노랑, 초록. 텍스트, 로고, 사람, 얼굴은 넣지 마세요.`

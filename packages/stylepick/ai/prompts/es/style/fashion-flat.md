@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#111111", "#9A9A9A", "#D9D4CC"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0a733c97"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo la línea discontinua de pespunte a lo largo de un borde.
 Figuras o poses de moda, sombreado y degradados, líneas de boceto, textura fotográfica de tela, etiquetas o medidas.
 
 ## Plantilla de prompt de imagen
-`Fashion technical flat drawing of {subject}: garment drawn flat with its actual cut preserved, front and back side by side, clean black outlines, fine dashed topstitching, seams and darts marked, flat white fill, no body, plain white background. No text, no logos, no people, no measurements.`
+`Dibujo técnico plano de moda de {subject}: prenda dibujada en plano conservando su corte real, delantero y trasero lado a lado, contornos negros limpios, pespuntes finos discontinuos, costuras y pinzas marcadas, relleno blanco liso, sin cuerpo, fondo blanco liso. Sin texto, sin logotipos, sin personas, sin medidas.`

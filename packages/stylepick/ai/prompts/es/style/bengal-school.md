@@ -7,6 +7,7 @@ swatch: ["#EFE6D2", "#C9A66B", "#8A9A7B", "#B5684A", "#6F5B4B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b10f75f7"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una aguada brumosa y disuelta sobre un fondo crema cálido.
 Los colores saturados, los bordes duros como al óleo, la perspectiva profunda y detallada, las deidades y figuras mitológicas y las cenefas doradas recargadas.
 
 ## Plantilla de prompt de imagen
-`Bengal-school painting of {subject}: soft layered watercolour and tempera washes on paper, outlines half dissolved by repeated washing, muted ochre, sage green and earth red on cream, misty lyrical calm. No text, no logos, no religious figures, no faces.`
+`Pintura de la Escuela de Bengala de {subject}: suaves aguadas de acuarela y temple en capas sobre papel, contornos medio disueltos por repetidos lavados, ocre apagado, verde salvia y rojo tierra sobre crema, calma lírica y brumosa. Sin texto, sin logotipos, sin figuras religiosas, sin rostros.`

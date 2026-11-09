@@ -7,6 +7,7 @@ swatch: ["#E9ECEF", "#B8BEC4", "#3A4048", "#E36414", "#4C6EF5"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e0364187"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 写真のような材質や反射、有機的に彫刻した形、ツールバーなどの雑多なUI、読める数字は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`CAD viewport render of {subject}: clean solid model in matte light grey with crisp dark edge lines on every face boundary, smooth flat shading, axonometric three-quarter view, one face cut away as a section in an accent colour, thin dimension lines without readable numbers, pale grey background. No text, no logos, no faces.`
+`{subject}のCADビューポートレンダリング：マットな明るいグレーのすっきりしたソリッドモデル、すべての面の境界に鮮明な濃い輪郭線、なめらかなフラットシェーディング、スリークォータービューの軸測投影、1つの面をアクセントカラーの断面として切り欠き、読める数字のない細い寸法線、淡いグレーの背景。文字、ロゴ、顔は入れない。`

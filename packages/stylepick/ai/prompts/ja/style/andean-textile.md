@@ -7,6 +7,7 @@ swatch: ["#B3202A", "#F2B01E", "#1F3B73", "#2E8B57", "#1C1A18"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d6d1efe6"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 織機では織れない滑らかな曲線、ラマや衣装の定型表現、平坦なプリント色、神聖な模様を装飾として扱うことは避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Andean warp-faced woven textile as {subject}: narrow bands of stepped diamonds, zigzags and small geometric animals between solid stripes, hand-spun wool with visible texture, cochineal red, sun yellow, deep blue, green and black, slightly uneven edges. No text, no logos, no people, no llama clichés.`
+`アンデスの経糸が表に出る織物として表した{subject}：無地の縞の間に、階段状の菱形、ジグザグ、小さな幾何学的な動物の細い帯を並べ、質感の見える手紡ぎのウール、コチニールの赤、太陽の黄、深い青、緑、黒、わずかに不揃いな縁。文字、ロゴ、人物、お決まりのリャマの図柄は入れない。`

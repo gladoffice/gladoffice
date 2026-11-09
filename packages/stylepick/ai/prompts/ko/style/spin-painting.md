@@ -7,6 +7,7 @@ swatch: ["#F6F4EF", "#E6332A", "#1E5AA8", "#F5C518", "#1C1C1C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"66e9d346"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 너무 많은 색이 섞인 탁함, 붓 자국, 완벽하게 대칭인 디지털 방사형 블러, 흰색을 완전히 덮는 것.
 
 ## 이미지 프롬프트 템플릿
-`Spin painting of {subject}: fluid paint dropped onto a fast-spinning surface, fine radial streaks flung outward ending in spatter at the rim, concentric rings where later drops landed, three to five saturated colours on white, clean centre. No text, no logos, no faces.`
+`{subject}의 스핀 페인팅: 빠르게 도는 면에 떨어뜨린 유동 물감, 바깥으로 흩뿌려져 가장자리의 튀김으로 끝나는 가는 방사형 줄무늬, 나중에 떨어진 방울이 만든 동심원, 흰 바탕의 채도 높은 세 가지에서 다섯 가지 색, 깨끗한 중심. 텍스트, 로고, 얼굴은 넣지 마세요.`

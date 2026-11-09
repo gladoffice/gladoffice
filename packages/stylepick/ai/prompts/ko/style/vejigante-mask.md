@@ -7,6 +7,7 @@ swatch: ["#E02A2A", "#F6CE1F", "#141414", "#2A9D4B", "#F5F2EA"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4d43cc41"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 사람이 쓴 가면, 코코넛 껍데기로 만든 의식용 가면, 종교나 조상의 형상, 공포 영화 같은 유혈 묘사, 차분한 색, 매끈한 플라스틱 마감.
 
 ## 이미지 프롬프트 템플릿
-`Vejigante papier-mâché carnival masks showing {subject}: moulded papier-mâché masks bristling with many curved horns, painted with polka dots, stripes and zigzags in red, yellow, black and green, pointed teeth, displayed as objects on a plain wall. No text, no logos, no people wearing them, no ritual masks, no religious or ancestor figures.`
+`{subject}의 베히간테 종이 반죽 카니발 가면: 많은 굽은 뿔이 삐죽 솟은 성형 종이 반죽 가면, 빨강, 노랑, 검정, 초록의 물방울무늬, 줄무늬, 지그재그를 칠함, 뾰족한 이빨, 무지 벽에 사물로 진열. 글자, 로고, 가면을 쓴 사람, 의례용 가면, 종교적 인물이나 조상상은 넣지 마세요.`

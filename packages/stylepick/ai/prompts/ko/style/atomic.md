@@ -7,6 +7,7 @@ swatch: ["#F6EEDC", "#2B3A42", "#2FB5A9", "#F28C38", "#E8C547"]
 winsBack: [basic-shape-clipart, svg-illustration]
 finish: [matte]
 tier: full
+source: {"prompt":"9733a7b0"}
 ---
 
 ## 표현 방법
@@ -22,7 +23,7 @@ tier: full
 실제 브랜드나 당시 광고, 그라데이션, 사진 같은 사실성, 네온색, 지나치게 빽빽한 방사형 별무늬는 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`1950s atomic-age illustration of {subject}: boomerangs, starbursts and kidney shapes, turquoise, tangerine and mustard on warm cream, flat shapes with slight screen-print texture, tapered legs and forward-leaning optimism. No text, no logos, no people, no faces.`
+`{subject}의 1950년대 아토믹 에이지 일러스트: 부메랑, 스타버스트, 콩팥 모양, 따뜻한 크림색 바탕의 청록, 탠저린, 머스터드, 약간의 스크린 인쇄 질감이 있는 평평한 형태, 끝이 가늘어지는 다리와 앞으로 기운 낙관주의. 텍스트, 로고, 사람, 얼굴은 넣지 마세요.`
 
 ## 코드 참고 사항
 SVG에 적합해요. 단색 채움, 재사용하는 소수의 부메랑과 방사형 별무늬 모티프, 가는 차콜 선을 쓰고 형태는 50개 미만으로 유지해 렌더링 후 확인하세요. 시대감 있는 디스플레이 서체와 둥글고 비대칭인 패널 형태를 조합하세요.

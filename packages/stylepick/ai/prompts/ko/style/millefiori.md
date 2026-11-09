@@ -7,6 +7,7 @@ swatch: ["#1D3E9E", "#D23A2F", "#F5F3EE", "#2BB3B1", "#F2C230"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"77c4e419"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 평평한 벡터 원, 무광 표면, 형체 없는 덩어리, 로제트 구조 없는 무작위 무지개색.
 
 ## 이미지 프롬프트 템플릿
-`Venetian millefiori glass showing {subject}: hundreds of tiny cross-sections of patterned glass canes, star and flower rosettes packed tightly and fused into a glossy domed surface, cobalt, red, white, turquoise and yellow, light glowing through. No text, no logos, no faces.`
+`{subject}의 모습을 담은 베네치아 밀레피오리 유리: 무늬가 든 유리 막대를 자른 수백 개의 작은 단면, 별과 꽃 모양 로제트가 빽빽이 들어차 하나로 녹아 윤나는 돔형 표면, 코발트, 빨강, 흰색, 청록, 노랑, 안쪽에서 비쳐 드는 빛. 텍스트, 로고, 얼굴을 넣지 마세요.`

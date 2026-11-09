@@ -7,6 +7,7 @@ swatch: ["#F4F6F8", "#1E3A5F", "#8A99A8", "#00A6A6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"14c62e1c"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez que la vue éclatée du produit sur fond gris pâle.
 Corps holographiques bleus et lumineux, hélices d’ADN en décor, chirurgiens masqués, tracés de pouls sous chaque titre.
 
 ## Modèle de prompt d’image
-`Medical-device visual style showing {subject}: precise studio product render on a pale grey sweep, soft even lighting, matte polymer and brushed steel, blue-grey palette with one teal signal colour, clean technical composition. No text, no logos, no blood, no surgical scenes, no faces.`
+`Style visuel dispositifs médicaux montrant {subject} : rendu de produit de studio précis sur un fond gris pâle, éclairage doux et uniforme, polymère mat et acier brossé, palette gris-bleu avec une seule couleur de signal turquoise, composition technique épurée. Pas de texte, pas de logo, pas de sang, pas de scène chirurgicale, pas de visage.`
 
 ## Au-delà des codes
 Dessinez l’appareil en schémas au trait fin, dignes d’un clinicien ; photographiez-le en usage sur un vrai plan de travail hospitalier, mains seules ; faites courir un même code couleur du produit à l’emballage et à l’interface.

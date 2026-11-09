@@ -7,6 +7,7 @@ swatch: ["#1E1414", "#5A1E22", "#C8475A", "#6E7B4A", "#C9A04A"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"8e5519c6"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez qu’une branche de rosier avec un petit oiseau sur fond de laque 
 Les jardins plongeants bordés d’or (c’est la miniature persane), les personnages de cour, la calligraphie en décor, les tapis volants.
 
 ## Modèle de prompt d’image
-`Persian classical poetry mood showing {subject}: a single rose spray with one nightingale painted close up on a dark lacquered papier-mâché panel, translucent rose glazes with fine white highlights, muted green leaves and thin gold veining, plain dark border, warm glossy varnish with faint craquelure, oxblood, near-black, rose and gold. No text, no calligraphy, no logos, no religious figures, no faces.`
+`Ambiance de poésie persane classique montrant {subject} : une seule branche de rose avec un rossignol peinte en gros plan sur un panneau de papier mâché laqué sombre, glacis de rose translucides aux fins rehauts blancs, feuilles d’un vert sourd et fines nervures d’or, bordure sombre unie, vernis chaud et brillant avec une légère craquelure, rouge sang de bœuf, presque noir, rose et or. Pas de texte, pas de calligraphie, pas de logo, pas de figure religieuse, pas de visage.`
 
 ## Ton des textes
 Inspirez-vous du ghazal : distiques autonomes, refrain repris en fin de distique, désir et esprit ; gardez la voix anonyme. Évitez la brutalité de la prose. Exemple : La rose reste une semaine au jardin ; le rossignol a répété son chagrin toute l’année.

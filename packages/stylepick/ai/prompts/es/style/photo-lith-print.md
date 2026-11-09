@@ -7,6 +7,7 @@ swatch: ["#F1D9C4", "#D9A88A", "#7A5A4E", "#1E1A1A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4069e586"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo las luces teñidas de melocotón contra negro con grano.
 Medios tonos grises neutros por todas partes, ruido digital limpio, sepia sobre toda la imagen y degradados suaves.
 
 ## Plantilla de prompt de imagen
-`Lith print photograph of {subject}: gritty coal-black shadows with coarse clumped grain, soft creamy highlights tinted peach and salmon, few midtones, strong shapes against light, large plain highlight areas. No text, no logos, no faces.`
+`Fotografía de copia lith de {subject}: sombras negro carbón arenosas con grano grueso y apelmazado, luces suaves y cremosas teñidas de melocotón y salmón, pocos medios tonos, formas fuertes contra la luz, grandes áreas de luces lisas. Sin texto, sin logotipos, sin rostros.`

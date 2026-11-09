@@ -7,6 +7,7 @@ swatch: ["#FAFAF7", "#4A4A4A", "#9A9A9A", "#2B4FA3"]
 winsBack: [basic-shape-clipart]
 finish: [matte]
 tier: short
+source: {"prompt":"f9e893b0"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 成人熟练的速写、流畅的曲线、正确的透视、明暗、笑脸太阳、多加颜色。
 
 ## 生图提示词模板
-`Young child's drawing of {subject}, made by a five-to-seven-year-old with one grey pencil on white printer paper: every object reduced to a simple symbol, houses as a square with a triangle roof, trees as lollipops, a sun in one top corner with straight ray lines, wobbly overshooting lines, corners that do not meet, wrong proportions, objects floating above a single ground line, mostly blank paper. No text, no letters, no numbers, no logos, no people, no faces, no colour.`
+`五到七岁的小孩用一支灰色铅笔在白色打印纸上画的{subject}：每个物体都简化成一个简单的符号，房子是带三角形屋顶的方块，树像棒棒糖，某个上角画着一个太阳，射出笔直的光线，歪歪扭扭、画过头的线条，对不上的拐角，比例失调，物体悬浮在唯一一条地面线之上，纸面大部分空白。不要文字，不要字母，不要数字，不要标志，不要人物，不要人脸，不要色彩。`

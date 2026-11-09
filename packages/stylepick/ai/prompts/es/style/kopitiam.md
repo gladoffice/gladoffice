@@ -7,6 +7,7 @@ swatch: ["#EFE8D6", "#9CC5A8", "#2F5D46", "#7A4A2A", "#D9D4CC"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"5d5347c5"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo el patrón de baldosas verdes y blancas con el color menta de las pare
 Accesorios de cafetería hipster, letreros legibles, estereotipos exóticos, luz azul fría.
 
 ## Plantilla de prompt de imagen
-`Kopitiam coffee shop showing {subject}: round white marble-top tables, dark bentwood chairs, green-and-white patterned floor tiles, thick porcelain cups, ceiling fans, worn mint and cream walls, warm morning light from an open shopfront. No text, no logos, no readable signs, no faces.`
+`Cafetería kopitiam que muestra {subject}: mesas redondas con tablero de mármol blanco, sillas oscuras de madera curvada, baldosas del suelo estampadas en verde y blanco, gruesas tazas de porcelana, ventiladores de techo, paredes desgastadas en menta y crema, cálida luz de la mañana desde un frente abierto. Sin texto, sin logotipos, sin letreros legibles, sin rostros.`

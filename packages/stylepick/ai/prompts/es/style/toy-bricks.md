@@ -7,6 +7,7 @@ swatch: ["#F4F4F2", "#D7261E", "#F6C21A", "#1F5FB4", "#2E8B3E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"92af88a2"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una forma construida con bloques o una fila de salientes como borde.
 Nombres de marca o logotipos en los salientes, personajes con licencia, minifiguras humanas, curvas orgánicas imposibles de construir con bloques, colores pastel.
 
 ## Plantilla de prompt de imagen
-`Scene of {subject} built from generic plastic toy bricks: studded tops, stepped curves, bright red, yellow, blue, green, white and black, soft plastic gloss, toy photography with a low camera and shallow depth of field, plain blurred backdrop. No text, no logos, no branded studs, no minifigures, no faces.`
+`Escena de {subject} construida con bloques de juguete de plástico genéricos: tapas con tetones, curvas escalonadas, rojo, amarillo, azul, verde, blanco y negro brillantes, suave brillo de plástico, fotografía de juguetes con cámara baja y poca profundidad de campo, fondo liso desenfocado. Sin texto, sin logotipos, sin tetones con marca, sin minifiguras, sin rostros.`

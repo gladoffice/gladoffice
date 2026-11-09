@@ -7,6 +7,7 @@ swatch: ["#B4573A", "#E9DCC6", "#F7F3EA", "#3A2C24"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d8b34e2b"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 읽을 수 있는 새김글, 칠한 색, 가는 철사 같은 격자, 그림자 없는 평평한 조명, 한 스크린에 섞인 여러 패턴.
 
 ## 이미지 프롬프트 템플릿
-`Carved stone jali screen showing {subject}: a single slab of red sandstone or white marble pierced in a repeating lattice of hexagons, stars and vine tracery, strong backlight casting sharp patterned shadows on the floor, plain border. No text, no logos, no people, no faces, no inscriptions.`
+`{subject}의 모습을 담은 조각한 석재 잘리 스크린: 붉은 사암 또는 흰 대리석 판 한 장에 육각형, 별, 덩굴 문양의 투각 격자를 반복해 뚫은 것, 강한 역광이 바닥에 또렷한 무늬 그림자를 드리움, 무늬 없는 테두리. 글자, 로고, 사람, 얼굴, 새긴 글귀는 넣지 마세요.`

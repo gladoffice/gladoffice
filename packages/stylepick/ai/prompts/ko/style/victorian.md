@@ -7,6 +7,7 @@ swatch: ["#F2E6CF", "#7A1F2B", "#1F4D3A", "#C9A445", "#2B2340"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"cfea3727"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 평면 벡터 꽃, 플라스틱처럼 보이는 금색, 전원풍 파스텔색, 애도 이미지를 장식으로 쓰기, 스팀펑크 톱니바퀴.
 
 ## 이미지 프롬프트 템플릿
-`Victorian chromolithograph ornament showing {subject}: embossed scrap flowers, ribbons and lace-paper border, gilded scrolled frame, garnet, bottle green and plum on cream. No text, no logos, no faces.`
+`{subject}의 빅토리아 시대 크로모리소그래프 장식: 엠보싱한 스크랩 꽃과 리본, 레이스 페이퍼 테두리, 금박을 입힌 소용돌이 액자, 크림색 바탕에 가넷, 병 초록, 자두색. 글자, 로고, 얼굴은 넣지 마세요.`

@@ -7,6 +7,7 @@ swatch: ["#EDE4D3", "#2C3E5C", "#8B5A3C", "#C9B48A", "#3B3B36"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"982b6bc1"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 매끈한 명품 제품 사진, 기계처럼 완벽한 대칭 형태, 기모노나 의상 소품, 과하게 연출한 어수선함, 유명 도예가의 대표 형태.
 
 ## 이미지 프롬프트 템플릿
-`Mingei folk-craft style showing {subject}: humble handmade stoneware with thick runny glazes and kiln marks, indigo-dyed stencilled cotton, lacquered wood and woven baskets, uneven hand-formed edges, soft side-window daylight, indigo, iron brown, ash grey and oatmeal, a few objects on a plain wooden table. No text, no logos, no people, no faces.`
+`{subject}의 모습을 담은 민예 공예 스타일: 두껍게 흘러내린 유약과 가마 자국이 남은 소박한 수제 석기, 인디고로 염색한 스텐실 면직물, 옻칠한 나무와 짠 바구니, 손으로 빚어 고르지 않은 가장자리, 창가에서 드는 부드러운 옆 자연광, 인디고, 철 갈색, 재 회색, 귀리색, 민무늬 나무 탁자 위의 몇 점의 물건. 텍스트, 로고, 사람, 얼굴을 넣지 마세요.`

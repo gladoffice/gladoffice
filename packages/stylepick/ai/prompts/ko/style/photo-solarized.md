@@ -7,6 +7,7 @@ swatch: ["#D8D8D4", "#8C8C88", "#3A3A3C", "#1C1C1E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b8bda1fc"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 완전한 네거티브 반전, 컬러 포스터화, 네온처럼 빛나는 가장자리, 후광 선을 묻히게 하는 복잡한 배경.
 
 ## 이미지 프롬프트 템플릿
-`Solarised black-and-white photograph of {subject}: partial tone reversal, thin pale halo lines tracing every edge, darkened highlights and deep shadows, cool metallic grey cast, clean outline on a plain background. No text, no logos, no faces.`
+`{subject}의 솔라리제이션 흑백 사진: 부분적인 톤 반전, 모든 가장자리를 따라 흐르는 가늘고 옅은 후광 선, 어두워진 하이라이트와 깊은 그림자, 차가운 금속성 회색 기운, 민무늬 배경 위의 깔끔한 윤곽. 글자, 로고, 얼굴은 넣지 마세요.`

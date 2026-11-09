@@ -7,6 +7,7 @@ swatch: ["#E63946", "#F4A261", "#F1DD5B", "#2A9D8F", "#3D5A98"]
 winsBack: [saturation-cap]
 finish: [matte]
 tier: short
+source: {"prompt":"21e2fd54"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 干净的矢量漩涡、完全均匀的颜色、染料叠太多变成的泥褐色、其他扎染传统里细密的绑点纹样。
 
 ## 生图提示词模板
-`{subject} rendered as spiral tie-dye on cotton: cloth twisted and bound, saturated rainbow dye wedges radiating from a spiral centre, white resist veins and soft bleeding edges where colours meet, slightly crumpled fabric texture, flat lay in daylight. No text, no logos, no faces.`
+`{subject}呈现为棉布上的螺旋扎染：布料被拧转扎紧，饱和的彩虹色染料楔形从螺旋中心向外放射，白色防染的脉络，颜色交汇处柔和渗开的边缘，略带皱褶的布面质感，日光下平铺拍摄。不要文字，不要标志，不要人脸。`

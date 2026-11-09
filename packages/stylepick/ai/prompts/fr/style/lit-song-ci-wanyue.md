@@ -7,6 +7,7 @@ swatch: ["#EEF0EA", "#4A5A58", "#9DB3A8", "#C9A9A6", "#2E3436"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b7adbe12"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez que la pluie sur les bananiers ou un store à demi baissé dans la
 Couleurs vives et saturées, costumes de série de palais, calligraphie et sceaux en décor, panoramas héroïques.
 
 ## Modèle de prompt d’image
-`Delicate Song-dynasty lyric mood for {subject}: misty willows, rain on broad banana leaves, a small walled courtyard with a half-drawn bamboo blind, pale ink and soft celadon washes on silk, grey evening light, quiet melancholy. No text, no calligraphy, no seals, no logos, no faces.`
+`Ambiance de ci délicat (wanyue) des Song pour {subject} : saules brumeux, pluie sur de larges feuilles de bananier, une petite cour fermée avec un store de bambou à demi tiré, encre pâle et doux lavis céladon sur soie, lumière grise du soir, mélancolie tranquille. Pas de texte, pas de calligraphie, pas de sceau, pas de logo, pas de visage.`
 
 ## Ton des textes
 Vers de longueurs inégales qui montent et retombent comme un air ; les petits objets et le temps qu’il fait portent un chagrin intime jamais nommé. Cadence douce et traînante, aucune grande déclaration. Exemple (inédit) : La mèche baisse ; dehors, la pluie compte encore les tuiles.

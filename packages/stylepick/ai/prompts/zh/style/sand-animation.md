@@ -7,6 +7,7 @@ swatch: ["#1C140E", "#5A3A22", "#C98A3E", "#F2C46D", "#FFF1C9"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a632f179"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 画面里出现手、彩色沙子、矢量般锐利的边缘、拿海滩场景代替这种技法。
 
 ## 生图提示词模板
-`Sand animation frame showing {subject}: image drawn with fingers in a thin layer of sand on a backlit glass table, warm amber light glowing through thin areas, dark grainy masses, soft morphing edges, visible sand grains, monochrome amber and brown. No text, no logos, no hands, no faces.`
+`沙画动画画面，呈现{subject}：用手指在背光玻璃台上的薄薄一层沙子里画出图像，暖琥珀色的光从薄处透出，深色的颗粒状大块，柔和变幻的边缘，沙粒清晰可见，琥珀色与棕色的单色调。不要文字，不要标志，不要手，不要人脸。`

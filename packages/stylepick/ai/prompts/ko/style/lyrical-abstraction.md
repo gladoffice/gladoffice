@@ -7,6 +7,7 @@ swatch: ["#F1ECE2", "#E8A7A1", "#8FB3C9", "#E9C97A", "#9C8DB8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"86d15e6a"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 두꺼운 임파스토, 딱딱한 경계, 거칠게 내리긋는 몸짓, 어둡고 탁한 색, 가장자리까지 빈틈없이 채운 화면.
 
 ## 이미지 프롬프트 템플릿
-`Lyrical abstraction of {subject}: thinned paint poured and soaked into raw unprimed canvas, soft bleeding stained edges, translucent overlapping veils of rose, sky blue, pale gold and lilac, colour drifting off one side, large areas of bare canvas. No text, no logos, no faces.`
+`{subject}의 서정적 추상: 묽게 푼 물감을 밑칠하지 않은 생캔버스에 붓고 스며들게 함, 부드럽게 번지는 얼룩진 가장자리, 장밋빛, 하늘색, 연한 금색, 연보라색의 반투명한 겹친 베일, 한쪽으로 흘러가는 색, 넓게 남긴 맨 캔버스. 텍스트, 로고, 얼굴은 넣지 마세요.`

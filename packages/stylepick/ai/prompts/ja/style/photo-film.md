@@ -7,6 +7,7 @@ swatch: ["#EADBC0", "#C7894E", "#7D8F6A", "#3E5361"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6a92e1db"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 偽の光漏れ、強い周辺減光、フィルターアプリの色かぶり、黒つぶれ、デジタルの鮮鋭さ、貼り付けた埃や傷。
 
 ## 画像生成プロンプトのテンプレート
-`35mm color negative film photograph of {subject}: warm natural tones, fine visible grain, slight halation around highlights, soft contrast, candid slightly imperfect framing. No text, no logos, no fake light leaks, no heavy vignette, no faces.`
+`{subject}の35mmカラーネガフィルム写真：暖かく自然な色調、細かく見える粒子、ハイライトの周りのわずかなハレーション、柔らかいコントラスト、さりげないやや不完全な構図。文字、ロゴ、作り物の光漏れ、強い周辺減光、顔は入れないでください。`

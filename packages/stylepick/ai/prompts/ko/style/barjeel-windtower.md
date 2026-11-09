@@ -7,6 +7,7 @@ swatch: ["#E6DCC6", "#F4EFE4", "#7A5A3A", "#4F9AA0", "#BFD8E6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"8665e932"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 배경의 유리 마천루, 모든 것을 모래색으로 처리하는 것, 화려한 아치, 관광 소품은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`{subject} in an old Gulf wind-tower quarter: square coral-stone and gypsum wind towers with tall vertical slot openings, plain pale plaster walls, narrow shaded lanes, carved teak doors, palm-rib shading, bright coastal light. No text, no logos, no faces.`
+`걸프 지역의 오래된 바람탑 마을 속 {subject}: 길쭉한 세로 슬롯 개구부가 있는 사각 산호석·석고 바람탑, 소박한 옅은 회반죽 벽, 그늘진 좁은 골목, 조각한 티크 문, 야자 잎줄기 차양, 밝은 해안의 빛. 텍스트, 로고, 얼굴은 넣지 마세요.`

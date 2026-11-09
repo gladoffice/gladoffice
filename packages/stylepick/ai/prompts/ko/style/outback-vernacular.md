@@ -7,6 +7,7 @@ swatch: ["#B5532A", "#D9B27C", "#8A8D8F", "#2F6FA8", "#7E8A4E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b624d59c"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 모래언덕, 서부 카우보이 소품, 진부한 일몰, 호주 원주민 미술을 장식으로 쓰기, 무성한 초록.
 
 ## 이미지 프롬프트 템플릿
-`Australian outback vernacular showing {subject}: rusted corrugated-iron sheds and water tanks, a steel windmill, a sun-faded blank painted roadhouse sign board, red earth, spinifex and a hard blue sky, harsh midday sun. No text, no logos, no people, no faces.`
+`{subject}의 모습을 담은 호주 아웃백 토속 건축: 녹슨 골함석 창고와 물탱크, 강철 풍차, 햇빛에 바랜 빈 로드하우스 간판, 붉은 흙, 스피니펙스 풀, 강한 푸른 하늘, 가혹한 한낮의 햇빛. 텍스트, 로고, 사람, 얼굴을 넣지 마세요.`

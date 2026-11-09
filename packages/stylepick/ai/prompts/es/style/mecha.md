@@ -7,6 +7,7 @@ swatch: ["#E8E6E1", "#2F4B8C", "#C8362B", "#F2C230", "#3A3D42"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7e9cea05"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo líneas de paneles nítidas y una franja de peligro diagonal.
 Las copias de diseños de robots conocidos, las formas orgánicas o derretidas, los acabados de cromo espejo, los cables enmarañados por todas partes y la falta de escala.
 
 ## Plantilla de prompt de imagen
-`Mecha illustration showing {subject}: giant piloted robot of hard-surface armour plates, crisp panel lines, hydraulic joints, thrusters, worn paint with hazard stripes and small stencil-painted triangles and bars, low heroic angle, wide sky, scale cues like tiny vehicles below. No text, no logos, no faces, no existing robot designs.`
+`Ilustración mecha que muestra {subject}: robot gigante pilotado de placas de blindaje de superficie dura, líneas de panel nítidas, articulaciones hidráulicas, propulsores, pintura desgastada con franjas de advertencia y pequeños triángulos y barras pintados con plantilla, ángulo bajo heroico, cielo amplio, indicios de escala como diminutos vehículos abajo. Sin texto, sin logotipos, sin rostros, sin diseños de robots existentes.`

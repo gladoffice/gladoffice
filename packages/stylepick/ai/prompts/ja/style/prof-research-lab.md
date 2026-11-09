@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#1B2733", "#2A7FBA", "#D8DEE4", "#E07A2E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b439b5a2"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 光るDNAらせん、青い分子球、保護眼鏡をかけて試験管を光にかざす人、抽象的な粒子の背景。
 
 ## 画像生成プロンプトのテンプレート
-`Research-institute visual style showing {subject}: clean white lab light, glass, steel and sample trays, precise scientific detail, cool white and slate palette with one blue and one orange data colour, generous negative space. No text, no logos, no DNA helix clichés, no faces.`
+`{subject}を題材にした研究機関のビジュアルスタイル：清潔な白い実験室の光、ガラス、スチール、試料トレイ、精密な科学的ディテール、クールホワイトとスレートの配色に青のデータカラー1色とオレンジのデータカラー1色、たっぷりの余白。文字なし、ロゴなし、DNAの二重らせんの紋切り型なし、顔なし。`
 
 ## 定番から一歩進めるには
 図を2色のデータ色で大きく描き直し、デザインそのものにしてください。機器と実験ノートをありのままに見せてください。スケールバーや図のラベルをグラフィック要素に使ってください。

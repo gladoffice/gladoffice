@@ -7,6 +7,7 @@ swatch: ["#D8E0C8", "#E9C9C2", "#A89A7E", "#6E8A70", "#F3EEE2"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"67b989fd"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 落款と書、彩度の高い色、厚く不透明な絵の具、漆黒、詰め込みすぎた構図。
 
 ## 画像生成プロンプトのテンプレート
-`Indochina school silk painting of {subject}: soft translucent washes on fine silk, muted pastel greens, pinks and pale umber, lotus ponds, bamboo and village lanes, delicate ink outlines, quiet diffused light. No text, no calligraphy, no seals, no logos, no human faces.`
+`{subject}を描いたインドシナ派の絹絵：細い絹に柔らかく透ける淡彩、抑えたパステルの緑、ピンク、淡い茶、蓮池、竹、村の小道、繊細な墨の輪郭線、静かな拡散光。文字なし、書道なし、印章なし、ロゴなし、人間の顔なし。`

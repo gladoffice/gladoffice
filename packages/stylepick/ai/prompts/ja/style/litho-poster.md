@@ -7,6 +7,7 @@ swatch: ["#F2E6CF", "#1F5F8B", "#E07A3F", "#2E3A4B", "#F4C95D"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4b065309"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 画像内の文字やポスターの題名、写真のような細部、5色を超える色、デジタル的に整いすぎた縁。
 
 ## 画像生成プロンプトのテンプレート
-`Vintage 1930s lithographic travel-poster illustration of {subject}: simplified bold shapes, smooth airbrushed gradient in the sky, a limited palette of five colors, strong graphic silhouettes, low dramatic viewpoint, slightly aged paper. No text, no letters, no title, no logos, no faces.`
+`{subject}を描いた1930年代のヴィンテージ・リトグラフ旅行ポスター風イラスト：単純化した大胆な形、空のなめらかなエアブラシのグラデーション、5色の限られた配色、力強いグラフィックのシルエット、低くドラマチックな視点、やや古びた紙。テキストなし、文字なし、タイトルなし、ロゴなし、顔なし。`

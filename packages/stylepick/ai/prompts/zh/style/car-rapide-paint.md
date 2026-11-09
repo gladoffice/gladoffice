@@ -7,6 +7,7 @@ swatch: ["#F4C21B", "#3A8FD0", "#E8EEF2", "#C62D2D", "#1E5E3A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"47a395ca"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 喷枪渐变、亮面车贴、可读标语、宗教名号和人像、展厅般干净的车。
 
 ## 生图提示词模板
-`Car rapide minibus painting showing {subject}: sunflower-yellow and sky-blue enamel bodywork, hand-painted borders of stripes, stars and flowers, small painted landscapes on side panels, ribbons and tassels, sunlit dusty street. No text, no logos, no faces, no religious figures.`
+`塞内加尔快车小巴彩绘，画面呈现{subject}：向日葵黄与天蓝色的瓷漆车身，手绘的条纹、星星和花朵边饰，侧板上的小幅彩绘风景，彩带与流苏，阳光照耀下尘土飞扬的街道。不要文字，不要标志，不要人脸，不要宗教人物。`

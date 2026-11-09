@@ -7,6 +7,7 @@ swatch: ["#1C1E22", "#3F454C", "#8A8F93", "#D8A25A", "#E6E1D6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"df820a79"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo una luz cálida en una gran extensión de sombra granulosa.
 Consignas y pancartas, colores vivos de propaganda e ilustración literal de un mensaje.
 
 ## Plantilla de prompt de imagen
-`Misty poetry mood showing {subject}: dusk over an empty space, one lit window in a dark wall, a small boat stranded on mud flats, a few symbolic objects isolated in shadow, grainy late-1970s photograph, deep blue-black and grey with one warm amber light. No text, no logos, no slogans, no faces.`
+`Ambiente de poesía nebulosa que muestra {subject}: crepúsculo sobre un espacio vacío, una ventana iluminada en un muro oscuro, una barca pequeña varada en marismas fangosas, unos pocos objetos simbólicos aislados en la sombra, fotografía granulada de finales de los años setenta, azul negruzco profundo y gris con una luz cálida ámbar. Sin texto, sin logotipos, sin eslóganes, sin rostros.`
 
 ## Tono del texto
 Usa versos libres cortos construidos con unas pocas imágenes cargadas de sentido: noche, ojos, muro, mar y luz, sin cerrar el significado; una primera persona que a menudo habla como «nosotros». Evita las consignas y las afirmaciones directas. Ejemplo: Llevo una lámpara que nadie encendió para mí hacia el muro que oculta el mar.

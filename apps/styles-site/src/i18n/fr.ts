@@ -105,7 +105,7 @@ export default {
   promptKindPicture: 'Image',
   promptKindCard: 'Carte',
   promptExamples: 'Inclure des liens d’exemple pour que l’AI les étudie',
-  promptShortGuide: 'Short design guide (English)',
+  promptShortGuide: 'Guide de design court',
   promptFonts: 'Polices',
   promptFontsGladoffice: 'Lier les polices de GladOffice',
   promptFontsGoogle: 'Lier Google Fonts',

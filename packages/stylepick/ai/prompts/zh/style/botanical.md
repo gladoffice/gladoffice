@@ -7,6 +7,7 @@ swatch: ["#FBF8F1", "#4E6B3A", "#A3B86C", "#B8574A", "#5A4632"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1040ac7c"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 松散写意的晕染、装饰性背景、投影、卖萌的风格化、凭空捏造的结构。
 
 ## 生图提示词模板
-`Scientific natural-history illustration of {subject}: precise fine ink outlines and delicate transparent watercolor, specimen-style plate arrangement on white paper, details such as cross-sections and parts shown separately at smaller scale, even light with no cast shadows. No text, no labels, no logos, no faces.`
+`{subject}的科学博物插画：精确的细墨线轮廓与细腻的透明水彩，白纸上标本图版式的排布，截面与分解的部分以较小比例单独展示，均匀光线，没有投影。不要文字、标签、标志、人脸。`

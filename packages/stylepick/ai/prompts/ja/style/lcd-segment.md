@@ -7,6 +7,7 @@ swatch: ["#B8C2A4", "#9AA68A", "#2B2F2A", "#5C6656"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"11528dd7"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 バックライト付きのカラースクリーン、固定形状の代わりのピクセル格子、強い光沢の反射、セグメント内のグラデーション。
 
 ## 画像生成プロンプトのテンプレート
-`{subject} shown on a segment LCD screen: fixed dark liquid-crystal shapes on a grey-green reflective panel, the subject drawn only by pre-shaped segments that are on or off, faint ghost outlines of the unlit segments, a slight shadow of each segment on the backing, inside a matte plastic bezel. No text, no numerals, no logos, no faces.`
+`{subject}をセグメント液晶画面に表示：灰緑色の反射パネルに固定された暗い液晶の形、あらかじめ形が決まったセグメントのオンとオフだけで描かれた主題、消えているセグメントのかすかな残像の輪郭、バックの面に落ちる各セグメントのわずかな影、つや消しプラスチックの枠の中。文字なし、数字なし、ロゴなし、顔なし。`

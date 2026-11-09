@@ -7,6 +7,7 @@ swatch: ["#1A0F0A", "#F2B25C", "#B23A25", "#2E6B5A", "#E8D7A8"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"c2c36bba"}
 ---
 
 ## 表現方法
@@ -22,7 +23,7 @@ tier: full
 写実的な3D、正面向きの人間の顔、文字や印章、1枚の部品内の滑らかなグラデーション、透けない不透明な部品。
 
 ## 画像生成プロンプトのテンプレート
-`Chinese shadow-puppetry scene of {subject}: translucent dyed-leather props with intricate punched patterns and visible joints, backlit through a warm glowing screen, coloured translucent fills, dark surround. No text, no seals, no logos, no people, no faces.`
+`{subject}を描いた中国の影絵人形劇の場面：精巧な透かし模様と見える関節を持つ半透明の染め革の人形、暖かく光るスクリーン越しの逆光、色のついた半透明の塗り、暗い周囲。文字なし、印章なし、ロゴなし、人物なし、顔なし。`
 
 ## コードに関する注意
 イラストは必ず生成したラスター画像にしてください。非常に暗い暖色の地を使い、画像の背後に暖かい光を添えてください。ここでは控えめな放射状グラデーションを使っても構いません。琥珀色と赤をアクセントにし、カリグラフィー風か古典的な見出し書体を合わせてください。UIの部品は平面にし、影をつけないでください。

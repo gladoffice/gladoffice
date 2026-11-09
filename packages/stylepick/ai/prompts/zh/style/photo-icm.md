@@ -7,6 +7,7 @@ swatch: ["#2F4A3A", "#7A9B6E", "#C9C1A3", "#3E5868", "#E6D9B8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"134a0f47"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 各个方向乱抖、清晰与拖影混杂、数码动态模糊滤镜、混成泥色的颜色。
 
 ## 生图提示词模板
-`Intentional camera movement photograph of {subject}: camera swept in one direction during a slow exposure, scene stretched into soft parallel streaks of colour like brushed paint, a few large colour zones, light shapes against dark. No text, no logos, no faces.`
+`{subject}的刻意晃动摄影：慢速曝光时相机朝一个方向横扫，场景被拉成柔和平行的彩色条纹，如同刷过的颜料，有几大块色域，浅色形状映在深色之上。不要文字、标志和人脸。`

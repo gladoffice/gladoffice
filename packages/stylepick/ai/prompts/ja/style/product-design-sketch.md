@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#1E1F22", "#9DA3A8", "#C8CDD1", "#E5512B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"33322d74"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 写真のようなレンダリング、ためらった震える線、多くの色、込み入った背景、偽の文字注釈。
 
 ## 画像生成プロンプトのテンプレート
-`Industrial product design sketch of {subject}: confident ballpoint perspective drawing with visible construction lines and ellipse guides, cool grey marker shading, one orange accent, white highlights along the edges, two or three views on white paper. No text, no logos, no brand marks.`
+`{subject}の工業製品デザインのスケッチ：構築線と楕円ガイドが見える、自信のあるボールペンのパース画、冷たいグレーのマーカーによる陰影、オレンジのアクセントが1色、縁に沿った白いハイライト、白い紙に2〜3つのビュー。文字、ロゴ、ブランドマークは入れないでください。`

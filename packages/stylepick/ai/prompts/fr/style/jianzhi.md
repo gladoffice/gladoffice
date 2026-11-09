@@ -7,6 +7,7 @@ swatch: ["#F5EFE3", "#C8102E", "#8E0E1F", "#1F1A17"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"193daee6"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un petit motif rouge symétrique, en coin ou au centre.
 Plusieurs couleurs, des couches superposées en relief, des éléments flottants qui tomberaient, des caractères de bon augure ou tout autre texte.
 
 ## Modèle de prompt d’image
-`Traditional Chinese red paper cut of {subject}: a single sheet of red paper, symmetric folk composition, sawtooth and crescent cuts, fine connected lines, laid flat on a plain cream background with a subtle paper shadow. No text, no characters, no logos, no extra colours.`
+`Papier découpé rouge chinois traditionnel représentant {subject} : une seule feuille de papier rouge, composition populaire symétrique, découpes en dents de scie et en croissant, fines lignes reliées, posée à plat sur un fond crème uni avec une légère ombre de papier. Aucun texte, aucun caractère, aucun logo, aucune autre couleur.`

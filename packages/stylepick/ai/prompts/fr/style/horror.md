@@ -7,6 +7,7 @@ swatch: ["#14161A", "#3B3F3A", "#6F726A", "#A39E8C", "#5A2A22"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"8d3fa8d1"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une source de lumière faible et inégale, avec de longues om
 Le gore, les monstres montrés en entier, les visages qui surgissent, le graphisme rouge et noir des films sanglants, les filtres de brouillard bon marché.
 
 ## Modèle de prompt d’image
-`Atmospheric horror image of {subject}: one dim flickering light source, long shadows over empty dark space, desaturated grey-green palette, one detail slightly wrong at the edge of the light, threat left out of frame. No text, no logos, no gore, no monsters, no faces.`
+`Image d’horreur atmosphérique représentant {subject} : une seule source de lumière faible et vacillante, longues ombres sur un espace sombre et vide, palette désaturée gris-vert, un détail légèrement faux au bord de la lumière, menace laissée hors champ. Aucun texte, aucun logo, aucun gore, aucun monstre, aucun visage.`

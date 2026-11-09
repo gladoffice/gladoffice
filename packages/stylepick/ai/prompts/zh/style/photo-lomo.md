@@ -7,6 +7,7 @@ swatch: ["#1E2B3A", "#E8C547", "#D9483B", "#3FA796", "#F2E6D0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"290c9336"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 每张都加漏光、数码般干净的锐度、一键滤镜的千篇一律、规整对称的构图。
 
 ## 生图提示词模板
-`Toy-camera photograph of {subject}: heavy dark vignetting, oversaturated cross-processed colors with yellow-green highlights and blue shadows, a warm light leak on one edge, soft plastic-lens blur toward the corners. No text, no logos, no faces.`
+`{subject}的玩具相机摄影：浓重的暗角，过饱和的交叉冲洗色彩，高光偏黄绿、阴影偏蓝，一侧边缘有暖色漏光，朝四角渐渐出现塑料镜头的柔和模糊。不要文字、标志和人脸。`

@@ -7,6 +7,7 @@ swatch: ["#141414", "#F24A2E", "#F2D43A", "#3AB5F2", "#7FE07A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"8f4405a9"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 매끈한 벡터 선, 순수한 #000 단색 바탕, 디지털 글리치 블록, 깨끗한 사진 이미지, 필름 구멍이 있는 필름 띠 테두리는 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Direct-on-film animation frame showing {subject}: abstract marks scratched into black film emulsion and painted with translucent dyes, jittering lines, bursts and dots, dust and scratches, vivid red, yellow, cyan and green on near-black, seen as a single projected frame. No text, no logos, no faces, no film-strip border.`
+`{subject}의 모습을 담은 필름 직접 작화 애니메이션 프레임: 검은 필름 유제를 긁어낸 추상적인 자국과 반투명 염료로 칠한 흔적, 떨리는 선, 터지는 형태와 점, 먼지와 긁힘, 거의 검은 바탕 위의 선명한 빨강, 노랑, 시안, 초록, 영사된 한 프레임처럼 보이는 화면. 텍스트 없음, 로고 없음, 얼굴 없음, 필름 스트립 테두리 없음.`

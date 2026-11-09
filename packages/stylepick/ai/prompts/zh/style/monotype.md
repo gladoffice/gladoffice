@@ -7,6 +7,7 @@ swatch: ["#F3EEE4", "#2A2622", "#5E6B78", "#A79F92"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"33b7c3b8"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 矢量般利落的边缘、均匀平涂、超过三种墨色、重复图案、平铺的数码笔刷纹理。
 
 ## 生图提示词模板
-`Monotype print of {subject}: one-off painterly ink transfer from a glass plate onto damp paper, wiped-out highlights, visible roller marks and brush drags, soft spreading edges, warm black and muted blue-grey ink, wide bare paper margin. No text, no logos, no signature, no faces.`
+`独幅版画，描绘{subject}：玻璃板上一次性的绘画性油墨转印到湿润的纸上，擦出的高光，可见的滚筒痕和笔刷拖痕，边缘柔和扩散，暖黑色和低饱和蓝灰色油墨，纸面四周留出宽阔的空白边。不要文字、标志、签名和人脸。`

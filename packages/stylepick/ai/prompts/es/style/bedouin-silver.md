@@ -7,6 +7,7 @@ swatch: ["#BFC2C4", "#4B4D50", "#C6463A", "#B5552B", "#3A9C9A"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"ee1ed3a2"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma un fleco de pequeños cascabeles de plata o una cuenta de coral sobre plata
 El cromo pulido brillante, el oro, las piedras facetadas y las tomas de vestuario sobre modelos. Los estuches de escrituras sagradas, los amuletos y los motivos protectores de manos u ojos.
 
 ## Plantilla de prompt de imagen
-`{subject} rendered as Arabian Bedouin silverwork: heavy oxidised silver bracelets and earrings with granulation and filigree, dangling small bells and chains, set with red coral, carnelian and turquoise beads, dark cloth background, low raking light. No text, no logos, no faces, no scripture cases, no amulets, no protective hand or eye symbols.`
+`{subject} representado como orfebrería de plata beduina de Arabia: pesadas pulseras y pendientes de plata oxidada con granulado y filigrana, pequeñas campanillas y cadenas colgantes, engastados con cuentas de coral rojo, cornalina y turquesa, fondo de tela oscura, luz rasante baja. Sin texto, sin logotipos, sin rostros, sin estuches de escrituras sagradas, sin amuletos, sin símbolos protectores de mano o de ojo.`

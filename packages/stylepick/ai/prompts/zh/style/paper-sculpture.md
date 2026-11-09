@@ -7,6 +7,7 @@ swatch: ["#FAFAF7", "#E9E7E1", "#C9C6BE", "#8F8C86"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ee5e0098"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 彩色纸或彩色叠层；正面平光把阴影抹平；碎小部件堆满画面；看得见胶水。
 
 ## 生图提示词模板
-`White paper sculpture of {subject}: heavy white paper scored, curved and folded into a shallow relief on a white ground, raking side light giving soft graded shadows along every curve and crisp shadows at every fold, monochrome. No text, no logos, no faces.`
+`{subject}的白纸浮雕：厚白纸经压痕、弯曲和折叠，在白色底面上塑成浅浮雕，侧向掠射光在每处曲线上形成柔和渐变的阴影，在每道折痕处形成利落的阴影，单色。不要文字、标志和人脸。`

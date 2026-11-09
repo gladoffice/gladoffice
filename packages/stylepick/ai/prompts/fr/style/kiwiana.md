@@ -7,6 +7,7 @@ swatch: ["#C8312B", "#2E8C8A", "#F2E2B8", "#3C5A3A", "#4A6FA5"]
 winsBack: []
 finish: [matte, iridescent]
 tier: short
+source: {"prompt":"bec933bc"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que le chatoiement du pāua, ou un brin de rouge pōhutukawa.
 Mascottes de marques, blagues de moutons, drapeaux, sculpture maorie ou motifs de tā moko en décor.
 
 ## Modèle de prompt d’image
-`Kiwiana mid-century New Zealand illustration showing {subject}: flat retro print colours, iridescent paua-shell blues and greens, red pohutukawa blossom, fern fronds, jandals, a pavlova and a small weatherboard beach hut, cheerful 1960s screen-print look. No text, no logos, no people, no faces.`
+`Illustration kiwiana néo-zélandaise du milieu du siècle montrant {subject} : couleurs d’impression rétro plates, bleus et verts irisés de coquille de paua, fleurs rouges de pohutukawa, frondes de fougère, tongs, une pavlova et une petite cabane de plage en planches à clin, allure joyeuse de sérigraphie des années 1960. Aucun texte, aucun logo, aucune personne, aucun visage.`

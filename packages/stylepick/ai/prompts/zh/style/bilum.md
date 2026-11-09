@@ -7,6 +7,7 @@ swatch: ["#C8262E", "#F2C230", "#1F7A3D", "#1B1B1B", "#2B5DA8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"32a6548f"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 棒针或钩针的织纹、平面印刷的条纹、粉彩色、国旗图案。
 
 ## 生图提示词模板
-`Papua New Guinea bilum showing {subject}: looped string-bag fabric in bright acrylic yarn, dense horizontal stripes, zigzags and diamond bands in red, yellow, green, black and blue, the looped mesh texture visible up close. No text, no logos, no people, no faces.`
+`呈现{subject}的巴布亚新几内亚比鲁姆网袋：用鲜艳腈纶毛线套环编成的织物，密集的水平条纹、锯齿和菱形带，红、黄、绿、黑、蓝，近看可见套环网眼的质感。不要文字、标志、人物、人脸。`

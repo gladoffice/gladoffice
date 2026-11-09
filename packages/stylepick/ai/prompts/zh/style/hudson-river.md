@@ -7,6 +7,7 @@ swatch: ["#F1D9A0", "#C98B3E", "#4F6B3A", "#7A93A8", "#3B2F25"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"5c9bf53f"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 平面化或风格化的形体、厚重笔触、冷蓝日光、人群、没有纵深的近景裁切。
 
 ## 生图提示词模板
-`Hudson River School landscape of {subject}: vast luminous valley seen from a high rocky ledge, finely detailed foreground rocks and broken tree trunk, glowing golden haze over a distant river and mountains, oil on canvas, fine invisible brushwork. No text, no logos, no faces.`
+`{subject}的哈德逊河画派风景画：从高处的岩石平台俯瞰辽阔明亮的山谷，前景的岩石和折断的树干刻画细腻，远处的河流与群山笼罩着发光的金色薄雾，布面油画，细腻到看不见的笔触。不要文字、标志、人脸。`

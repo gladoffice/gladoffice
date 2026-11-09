@@ -7,6 +7,7 @@ swatch: ["#F2F0EA", "#C9CED6", "#3F4D73", "#B9A06A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"dc7d9a7e"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 重く不透明な布、印刷のモチーフ、彩度の高い色、全面を埋める密な模様、光沢のあるサテン。
 
 ## 画像生成プロンプトのテンプレート
-`Jamdani muslin showing {subject}: sheer translucent handloom cotton with small opaque floral sprigs and diagonal vines woven in by supplementary weft, light passing through the cloth, white, pale grey and soft indigo with muted gold. No text, no logos, no people, no faces.`
+`{subject}を表したジャムダニ・モスリン：透けるほど薄い手織りの綿に、補助緯糸で織り込んだ小さな不透明の花の小枝と斜めの蔓、布を通る光、白、淡い灰色、柔らかな藍にくすんだ金。文字なし、ロゴなし、人物なし、顔なし。`

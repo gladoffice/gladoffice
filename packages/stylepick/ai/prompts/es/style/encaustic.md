@@ -7,6 +7,7 @@ swatch: ["#E9D9B5", "#C46A3A", "#5E7C6B", "#2F3B4A", "#D8B44A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f6dc66bd"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo la superposición translúcida de cera con una línea raspada.
 Color plano duro, bordes vectoriales nítidos, brillo de plástico, exceso de calor que borre las líneas incisas.
 
 ## Plantilla de prompt de imagen
-`Encaustic painting of {subject}: pigmented beeswax fused in translucent layers on a wooden panel, lower colours glowing through, scraped-back areas and incised lines filled with darker wax, soft edges, drips at the panel edge, satin waxy surface, a wide calm field of one colour. No text, no logos, no faces.`
+`Pintura a la encáustica de {subject}: cera de abeja pigmentada fundida en capas translúcidas sobre un panel de madera, con los colores inferiores brillando a través, zonas rascadas y líneas incisas rellenas de cera más oscura, bordes suaves, goteos en el borde del panel, superficie cérea satinada, un amplio campo sereno de un solo color. Sin texto, sin logotipos, sin rostros.`

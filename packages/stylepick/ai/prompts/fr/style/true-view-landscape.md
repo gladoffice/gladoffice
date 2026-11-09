@@ -7,6 +7,7 @@ swatch: ["#F1EADA", "#1E1E1E", "#6B6B66", "#A8B5A0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"086e059e"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un groupe de pics en traits verticaux au-dessus d’une bande
 Sceaux et inscriptions, collines idéalisées des lettrés chinois, couleur lourde, dégradés doux, perspective occidentale.
 
 ## Modèle de prompt d’image
-`Korean true-view landscape painting of {subject}: real granite peaks drawn with bold vertical ink strokes, dense dotted pines in dark wet ink, rising mist between ridges, pale washes on paper. No text, no calligraphy, no seals, no logos, no human faces.`
+`Peinture de paysage coréen d’après nature de {subject} : vrais pics de granit tracés de larges traits d’encre verticaux, pins denses en pointillé d’encre sombre et humide, brume qui monte entre les crêtes, lavis pâles sur papier. Pas de texte, pas de calligraphie, pas de sceau, pas de logo, pas de visage humain.`

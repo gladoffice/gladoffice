@@ -7,6 +7,7 @@ swatch: ["#F2E6D0", "#9FD3C1", "#E9A8A2", "#C2B59B", "#4F6D7A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a257548c"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 읽을 수 있는 간판, 새것 같은 광택 표면, 심한 때, 일반적인 네온 향수 표현, 빈 곳을 채우려고 가져온 다른 지역의 복고 무늬.
 
 ## 이미지 프롬프트 템플릿
-`Taiwanese retro interior showing {subject}: speckled terrazzo floor, patterned pressed glass and curling iron window grilles, faded mint, powder pink and cream paint worn at the edges, soft afternoon light through textured glass. No readable text, no logos, no faces.`
+`{subject}의 대만 레트로 인테리어: 얼룩덜룩한 테라초 바닥, 무늬 있는 프레스 유리와 곱슬곱슬한 철제 창살, 가장자리가 닳아 바랜 민트, 파우더 핑크, 크림색 페인트, 질감 유리를 통과하는 부드러운 오후 햇살. 읽을 수 있는 글자, 로고, 얼굴은 넣지 마세요.`

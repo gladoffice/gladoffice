@@ -7,6 +7,7 @@ swatch: ["#1A1A1A", "#2F6FB3", "#E07A1F", "#6B4A2B", "#E9D9A8"]
 winsBack: []
 finish: [iridescent]
 tier: short
+source: {"prompt":"aa44d597"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une bande bleu irisé assemblée de fragments d’ailes.
 Des papillons entiers épinglés en spécimens, des dégradés peints lisses, le détail minutieux, les paillettes, les tons pastel.
 
 ## Modèle de prompt d’image
-`Butterfly-wing collage showing {subject}: picture built from small cut pieces of butterfly wing glued edge to edge like mosaic, shimmering blue, orange and brown scales, simple landscape forms, mounted on black card. No text, no logos, no faces.`
+`Collage d’ailes de papillons montrant {subject} : image composée de petits morceaux découpés d’ailes de papillon collés bord à bord comme une mosaïque, écailles scintillantes bleues, orange et brunes, formes de paysage simples, montée sur un carton noir. Aucun texte, aucun logo, aucun visage.`

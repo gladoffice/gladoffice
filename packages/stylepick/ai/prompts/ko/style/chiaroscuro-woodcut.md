@@ -7,6 +7,7 @@ swatch: ["#EDE3CC", "#2B2A22", "#6E6B45", "#A49D6A", "#F6F0DF"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e47d87d4"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 서로 무관한 여러 색, 매끈한 그라데이션, 또렷한 디지털 가장자리, 사진 같은 명암, 윤곽이 이중으로 보이는 판 어긋남은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Chiaroscuro woodcut of {subject}: printed from three or four woodblocks in graded tones of olive green, a dark key block for contours, highlights cut away to bare paper, close registration with at most a hairline offset at a few edges, visible wood texture, cream laid paper. No text, no logos, no religious figures.`
+`{subject}의 키아로스쿠로 목판화: 올리브 그린의 단계별 색조로 목판 서너 장을 찍고, 윤곽용 어두운 주판, 하이라이트는 깎아 내 종이 바탕이 드러나게 하고, 몇몇 가장자리에서 머리카락 굵기 이내로만 어긋나는 정밀한 맞춤, 보이는 나뭇결, 크림색 레이드지. 글자, 로고, 종교적 인물은 넣지 마세요.`

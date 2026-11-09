@@ -7,6 +7,7 @@ swatch: ["#F4F6FB", "#7FB2FF", "#FF9A8B", "#9FE3C9", "#1E2A44"]
 winsBack: [glassmorphism]
 finish: [gradient]
 tier: short
+source: {"prompt":"b692f09b"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 모든 요소에 유리 효과 적용, 유리 위의 대비가 낮은 콘텐츠, 기본적인 보라에서 파랑으로 이어지는 색 덩어리, 뒤에 흐려질 대상이 없는 패널.
 
 ## 이미지 프롬프트 템플릿
-`Glassmorphism illustration showing {subject}: two to four translucent frosted-glass panels with rounded corners and thin light borders, floating over large softly blurred coral, sky-blue and mint blobs, gentle highlights. No text, no logos, no faces, no interface elements.`
+`{subject}의 모습을 담은 글래스모피즘 일러스트: 둥근 모서리와 얇은 밝은 테두리가 있는 반투명 간유리 패널 2~4장이 크게 부드럽게 흐려진 코랄, 하늘색, 민트 덩어리 위에 떠 있음, 은은한 하이라이트. 텍스트 없음, 로고 없음, 얼굴 없음, 인터페이스 요소 없음.`

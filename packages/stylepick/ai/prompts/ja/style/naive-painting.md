@@ -7,6 +7,7 @@ swatch: ["#3E7A3A", "#F2D04A", "#4A7FC0", "#D9442E", "#F4EEDD"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"2b0e9c34"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 大まかな筆遣い、落ち影、空気の霞、洗練された遠近法、皮肉のある漫画風の表現。
 
 ## 画像生成プロンプトのテンプレート
-`Naive painting of {subject}: flat bright colours, careful but untrained perspective, every leaf and flower painted individually, even light with no shadows, high horizon, storybook innocence. No text, no logos, no faces.`
+`{subject}を描いた素朴派絵画：平らな明るい色、丁寧だが訓練を受けていない遠近法、1枚1枚の葉と花を個別に描き、影のない均一な光、高い地平線、絵本のような無垢さ。文字、ロゴ、顔は入れないでください。`

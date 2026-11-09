@@ -7,6 +7,7 @@ swatch: ["#D62E3A", "#F7F2E6", "#1C6E5C", "#F2A93B", "#20345A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a0b385ab"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 照片式花卉、霓虹渐变、鹦鹉和鸡尾酒杯、超过三种颜色。
 
 ## 生图提示词模板
-`Pacific island floral print fabric showing {subject}: large screen-printed hibiscus, frangipani and breadfruit leaves with one or two plain contrasting border stripes, two or three bold flat colours on cotton, slight ink spread at the edges. No text, no logos, no people, no faces.`
+`太平洋花卉印花布，呈现{subject}：丝网印制的大朵木槿、鸡蛋花和面包树叶，配一两道素净的对比色边条，棉布上两三种醒目的平涂色，边缘有轻微的墨色晕散。不要文字、标志、人物和人脸。`

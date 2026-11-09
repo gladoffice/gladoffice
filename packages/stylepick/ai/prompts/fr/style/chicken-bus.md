@@ -7,6 +7,7 @@ swatch: ["#E32B2B", "#F7C52A", "#1E63C6", "#2DA44E", "#C9CED6"]
 winsBack: []
 finish: [matte, chrome]
 tier: short
+source: {"prompt":"4df27201"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une paire de longues bandes brillantes en virgule bordées de
 Portraits peints à l’aérographe, peinture mate, épaves rouillées, lettrage et slogans peints, logos de marques.
 
 ## Modèle de prompt d’image
-`Central American chicken bus showing {subject}: the subject painted on the side of a repainted retired school bus, glossy automotive stripes, swooshes and stars in red, yellow, blue and green, polished chrome grille, bumpers and roof rack, a blank curved colour band above the windshield. No text, no lettering, no logos, no people, no faces.`
+`Bus coloré d’Amérique centrale (chicken bus) montrant {subject} : le sujet peint sur le flanc d’un ancien bus scolaire repeint, bandes de carrosserie brillantes, virgules et étoiles en rouge, jaune, bleu et vert, calandre, pare-chocs et galerie de toit en chrome poli, une bande de couleur courbe vierge au-dessus du pare-brise. Aucun texte, aucune lettre, aucun logo, aucune personne, aucun visage.`

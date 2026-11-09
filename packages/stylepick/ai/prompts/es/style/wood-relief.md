@@ -7,6 +7,7 @@ swatch: ["#E2C9A6", "#B3875A", "#7A5233", "#3F2A1C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"2e519c02"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una textura de madera tallada en un panel o un borde trabajado con gub
 Suavidad de plástico lijado, colores pintados, escultura con socavados profundos, vetas que cambien de dirección y figuras religiosas.
 
 ## Plantilla de prompt de imagen
-`Carved wooden relief panel of {subject}: shallow relief cut from one plank of warm wood, visible gouge and chisel facets, straight grain across the panel, low raking side light with clear shadows, matte oiled finish, natural wood tones only. No text, no logos, no religious figures, no faces.`
+`Panel de relieve tallado en madera de {subject}: relieve poco profundo tallado en una sola tabla de madera cálida, facetas de gubia y escoplo visibles, veta recta a lo largo del panel, luz lateral rasante baja con sombras claras, acabado mate aceitado, solo tonos naturales de madera. Sin texto, sin logotipos, sin figuras religiosas, sin rostros.`

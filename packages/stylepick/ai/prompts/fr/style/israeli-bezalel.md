@@ -7,6 +7,7 @@ swatch: ["#EFE4CC", "#8A5A2B", "#3E5C4A", "#B08D57", "#6B2E2A"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"5f276050"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une bordure de vignes et de grenades en laiton vieilli et oli
 Symboles religieux ou objets rituels, lettres lisibles, cartes ou emblèmes politiques, couleurs vives modernes, ornement vectoriel plat sans texture de métal ni d’encre.
 
 ## Modèle de prompt d’image
-`Bezalel-school decorative style showing {subject}: early twentieth-century silver and brass filigree and repoussé, ink-and-wash border of interlaced vines, pomegranates, olive branches and wheat, symmetrical frame around a calm hill landscape, sand, olive, terracotta, faded turquoise and aged brass. No text, no lettering, no religious symbols, no logos, no faces.`
+`Style décoratif de l’école Bezalel montrant {subject} : filigrane et repoussé d’argent et de laiton du début du XXe siècle, bordure à l’encre et au lavis de vignes entrelacées, de grenades, de branches d’olivier et de blé, cadre symétrique autour d’un paysage de collines paisible, sable, olive, terre cuite, turquoise fané et laiton vieilli. Aucun texte, aucun lettrage, aucun symbole religieux, aucun logo, aucun visage.`

@@ -7,6 +7,7 @@ swatch: ["#5A3A22", "#EDE3CF", "#B58A3C", "#2B1D14", "#2F6B5E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ba62c072"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una banda estrecha de estrellas de seis puntas repetidas en marrón, m
 Piezas grandes del tamaño de azulejos, imitación pintada, plástico de colores, motivos orgánicos curvos, barniz brillante y espeso.
 
 ## Plantilla de prompt de imagen
-`Khatam marquetry showing {subject}: micro-mosaic of tiny triangles of dark and light wood, ivory-coloured bone and brass packed into repeating six-point stars and hexagons, narrow plain wood borders with thin metal lines, soft polished sheen. No text, no logos, no people, no faces.`
+`Taracea khatam que muestra {subject}: micromosaico de diminutos triángulos de madera oscura y clara, hueso color marfil y latón, dispuestos en estrellas de seis puntas y hexágonos repetidos, estrechos bordes de madera lisa con finas líneas de metal, suave brillo pulido. Sin texto, sin logotipos, sin personas, sin rostros.`

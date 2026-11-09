@@ -7,6 +7,7 @@ swatch: ["#C9A27A", "#8E6B4E", "#E9DFCF", "#7D7A73", "#A4532E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b49ab7c1"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 亮光漆、矢量般的精确、鲜艳的合成色、卷曲花饰、墙上画人物。
 
 ## 生图提示词模板
-`Litema wall pattern showing {subject}: mud-plastered wall combed and incised by hand into repeating fields of grooves, chevrons and ploughed-field lines, painted in earth ochre, grey and white, low sun raking across the grooves. No text, no logos, no people.`
+`展现{subject}的莱索托墙面刻纹：泥抹的墙面被手工梳刮刻划成重复的凹槽区块、人字纹和犁过的田垄线，涂以大地赭色、灰色和白色，低角度的阳光掠过凹槽。不要文字、徽标、人物。`

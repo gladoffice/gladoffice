@@ -7,6 +7,7 @@ swatch: ["#FFF9F4", "#F6CDBE", "#BFDCD1", "#F4E3A8", "#5E5650"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"39309dbf"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 叼着襁褓的鹳鸟、女孩粉男孩蓝、大眼睛卡通宝宝、字母积木剪贴画、每页都有被大手托着的小脚丫。
 
 ## 生图提示词模板
-`Mother-and-baby visual style showing {subject}: calm nursery in soft morning light, knitted blanket, wooden toys, cotton muslins and a crib, gentle pastel peach, mint and butter palette, rounded soft forms, quiet composition. No text, no logos, no faces.`
+`展现{subject}的母婴视觉风格：晨光柔和的安静婴儿房，针织毯、木制玩具、棉纱布巾和一张婴儿床，温柔的粉彩蜜桃色、薄荷绿与奶油黄，圆润柔软的造型，安静的构图。不要文字，不要标志，不要人脸。`
 
 ## 不落俗套的做法
 选一种意外的柔和色，比如鼠尾草绿或陶土色，放下性别配色；近拍折叠的棉纱布，露出织纹和柔软的折边；把成长阶段画成平静的时间线，不用图标。

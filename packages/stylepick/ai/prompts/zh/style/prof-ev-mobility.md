@@ -7,6 +7,7 @@ swatch: ["#F6F7F8", "#D9DDE1", "#1C1F24", "#21C7A8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"316e1c2f"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 闪电符号、插头变成树叶、发蓝光的电路纹理、盐湖上孤零零的汽车。
 
 ## 生图提示词模板
-`Electric-mobility visual style showing {subject}: clean bright city street, smooth vehicle forms in matte white, a charging cable at a kerbside post, flat even daylight, white and light grey palette with one electric teal accent, minimal composition. No text, no logos, no lightning bolts, no faces.`
+`展现{subject}的电动出行视觉风格：干净明亮的城市街道，哑光白色的流畅车身，路边立柱上的一根充电线，平整均匀的日光，白色与浅灰配色，加一抹电光青色点缀，极简构图。不要文字，不要标志，不要闪电符号，不要人脸。`
 
 ## 不落俗套的做法
 用真实城市地图做主图形，路线用强调色；拍黄昏路边充电桩前的安静时刻；标题数字写续航和通勤时间，不写马力。

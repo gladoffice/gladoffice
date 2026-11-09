@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#2B2B2B", "#9E9E9E", "#C9C9C9", "#D2453A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7bc34c42"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una fila de viñetas trazadas con regla y masas tonales de marcador gr
 Ilustraciones acabadas y detalladas, encuadres idénticos, diálogos o pies de imagen inventados, acabado a todo color, globos de diálogo.
 
 ## Plantilla de prompt de imagen
-`Storyboard sketch sheet showing {subject}: four to six ruled rectangular frames in sequence, quick pencil drawing with grey marker tonal blocking, varied shots from wide to close, strong perspective, red arrows for camera moves, white paper. No text, no captions, no logos, no detailed faces.`
+`Hoja de boceto de guion gráfico que muestra {subject}: de cuatro a seis recuadros rectangulares reglados en secuencia, dibujo rápido a lápiz con bloques tonales de rotulador gris, planos variados de general a primer plano, perspectiva marcada, flechas rojas para los movimientos de cámara, papel blanco. Sin texto, sin leyendas, sin logotipos, sin rostros detallados.`

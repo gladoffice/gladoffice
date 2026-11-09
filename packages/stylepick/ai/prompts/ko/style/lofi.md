@@ -7,6 +7,7 @@ swatch: ["#2E2A4A", "#6B5B95", "#E9A87C", "#F4D9B0", "#8FA8B8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"62b6cc33"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 책상에서 공부하는 캐릭터, 날카로운 세부, 밝은 낮빛, 강한 대비, 복잡한 구도.
 
 ## 이미지 프롬프트 템플릿
-`Lo-fi anime illustration of {subject}: cozy room at dusk, simple clean anime shapes, a rainy window, warm lamp glow in one corner, muted purple and blue outside, soft flat shapes with gentle gradients, fine film grain, still and slightly blurry. No text, no logos, no people, no faces.`
+`{subject}의 로파이 애니메이션 일러스트: 해 질 녘의 아늑한 방, 단순하고 깔끔한 애니메이션 형태, 비 내리는 창, 한쪽 구석의 따뜻한 램프 불빛, 바깥은 차분한 보라와 파랑, 은은한 그라데이션이 있는 부드럽고 평평한 형태, 고운 필름 그레인, 고요하고 약간 흐릿함. 텍스트, 로고, 사람, 얼굴은 넣지 마세요.`

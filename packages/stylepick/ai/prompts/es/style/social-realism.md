@@ -7,6 +7,7 @@ swatch: ["#D8CFBE", "#5A5246", "#8A6A4A", "#3F4A52", "#A4473A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"bc2b689b"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo la paleta sobria de tierra de sombra y pizarra con formas robustas per
 Banderas, emblemas de partidos, eslóganes y puños en alto, poses heroicas, color saturado, acabado brillante.
 
 ## Plantilla de prompt de imagen
-`Social-realist painting of {subject}: everyday work and city streets, workshops and docks rendered in sturdy simplified forms with firm outlines and broad planes like a mural, sober umber, grey, slate and ochre with one muted brick red, low even light, figures distant or seen from behind. No text, no logos, no flags, no political symbols, no faces.`
+`Pintura de realismo social de {subject}: trabajo cotidiano y calles de la ciudad, talleres y muelles representados con formas robustas y simplificadas, contornos firmes y planos amplios como en un mural, tonos sobrios de sombra, gris, pizarra y ocre con un único rojo ladrillo apagado, luz baja y uniforme, figuras lejanas o vistas de espaldas. Sin texto, sin logotipos, sin banderas, sin símbolos políticos, sin rostros.`

@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#2A2A2A", "#E2463A", "#2F7FC1", "#7CB342"]
 winsBack: [basic-shape-clipart, svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"16f8f582"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 照片与印刷碎片；胶带；网点；深色背景；精细描画；无肌理的数码平涂色。
 
 ## 生图提示词模板
-`Torn tissue paper collage of {subject}: each object built from a few large sheets of coloured tissue paper with torn, deckled edges, slightly translucent so the colour turns darker where sheets overlap, small glue wrinkles, a soft painted mottling inside each sheet, flat like paper, layered on a plain white ground, bright clear colours, classic picture-book style. No thick paint, no brushstroke painting, no impasto, no small mosaic pieces. No photos, no text, no logos, no people.`
+`撕贴彩色薄纸拼贴，描绘{subject}：每个物体由几大张彩色薄纸拼成，边缘撕裂而带毛边，略微透明，纸张叠加处颜色变深，带有细小的胶水褶皱，每张纸内有柔和的彩绘斑驳感，如纸般平整，层层叠放在素白底上，色彩明亮清澈，经典绘本风格。不要厚涂颜料，不要笔触绘画，不要厚堆笔触，不要细小的马赛克碎片。不要照片、文字、标志和人物。`

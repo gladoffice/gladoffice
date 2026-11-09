@@ -7,6 +7,7 @@ swatch: ["#F4C6D3", "#C9B6E4", "#F2E8DC", "#7A6A8F", "#2B2440"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c52ca8bd"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 鮮明できれいなレタッチ、高彩度の色、重いゴシック調の黒、読める引用文や歌詞、人や手。
 
 ## 画像生成プロンプトのテンプレート
-`Early-2010s blog-era soft grunge photo of {subject}: washed-out overexposed pastel pink and lavender tones, lifted grey blacks, a faint galaxy-print texture over part of the sky, heavy film grain, a warm orange-pink light leak along one edge, small white daisies scattered in the foreground, a few soft black accents. No text, no quotes, no logos, no people, no faces, no hands.`
+`{subject}を写した2010年代初頭のブログ全盛期のソフトグランジ写真：色あせた露出オーバー気味のパステルピンクとラベンダーの色調、持ち上げた灰色の黒、空の一部にうっすら重なる銀河柄のテクスチャ、強いフィルムグレイン、片端に沿った暖かなオレンジピンクのライトリーク、前景に散らばる小さな白いデイジー、やわらかな黒のアクセントがいくつか。文字なし、引用文なし、ロゴなし、人物なし、顔なし、手なし。`

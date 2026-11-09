@@ -7,6 +7,7 @@ swatch: ["#1D4FA3", "#2FA3B5", "#3E8E4B", "#D58A2E", "#F2EFE8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0354dda1"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 完璧な工場製ガラス、すりガラスや不透明な仕上げ、1つの作品内の虹色、旗やスローガン。
 
 ## 画像生成プロンプトのテンプレート
-`{subject} as hand-blown glass in the Hebron tradition: cobalt blue, turquoise, green and amber glass with trapped air bubbles, slightly uneven walls, thin hand-painted white or gold bands, backlit so the colour glows. No text, no logos, no faces.`
+`ヘブロンの伝統による手吹きガラスとしての{subject}：コバルトブルー、ターコイズ、緑、琥珀色のガラスに閉じ込められた気泡、わずかに不均一な器壁、細い手描きの白か金の帯、背後から光を当てて色が輝く。文字なし、ロゴなし、顔なし。`

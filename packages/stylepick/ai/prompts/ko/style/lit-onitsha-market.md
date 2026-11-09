@@ -7,6 +7,7 @@ swatch: ["#F0E3C2", "#E2462B", "#F2B92E", "#2E6B4E", "#1C1A18"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"60a177ef"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 사파리와 부족의 상투적 표현, 광택 나는 현대 인쇄, 장식용 얼굴.
 
 ## 이미지 프롬프트 템플릿
-`Onitsha market literature mood showing {subject}: stacks of cheap 1950s-60s letterpress pamphlets on a sunlit market stall, unlettered bright duotone covers using image silhouettes and thick printed rules, uneven ink and newsprint texture, tomato red, yellow and green on cream. No text, no letters, no numerals, no logos, no faces.`
+`오니차 시장 문학 분위기로 표현한 {subject}: 햇볕이 드는 시장 가판대에 쌓인 1950~60년대의 값싼 활판 인쇄 팸플릿 더미, 이미지 실루엣과 굵은 인쇄 괘선을 쓴 글자 없는 선명한 듀오톤 표지, 고르지 않은 잉크와 신문지 질감, 크림색 바탕의 토마토 빨강, 노랑, 초록. 텍스트, 글자, 숫자, 로고, 얼굴은 넣지 마세요.`
 
 ## 카피의 어조
 대중 소책자 문체를 쓰세요. 독자에게 직접 건네는 조언과 연애담, 속담과 도덕적인 소제목, 감탄, 여러 격식의 혼용을 쓰고 끝에는 분명한 교훈을 두세요. 학술적인 어조는 피하세요. 예: 젊은이, 아가씨에게 잘 보이려고 좋은 셔츠를 사기 전에 집세는 누가 낼지 먼저 생각해 보게!

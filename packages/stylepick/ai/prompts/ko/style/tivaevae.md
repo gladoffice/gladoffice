@@ -7,6 +7,7 @@ swatch: ["#D7262E", "#FFF4E0", "#F2B705", "#1F7A4D", "#E46AA5"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ee5310bd"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 프린트 조각천 패치워크, 부드러운 파스텔, 사진 같은 꽃, 기계처럼 완벽한 가장자리.
 
 ## 이미지 프롬프트 템플릿
-`Cook Islands tīvaevae appliqué showing {subject}: large symmetrical appliqué of stylised hibiscus, frangipani, breadfruit leaves and vines cut from one bright cloth and hand-stitched onto a contrasting ground, saturated red, yellow, green and white, fine visible stitching. No text, no logos, no people, no faces.`
+`{subject}의 쿡 제도 티바에바에 아플리케: 한 가지 선명한 천에서 오려 대비되는 바탕에 손바느질로 붙인 양식화한 히비스커스, 프랜지파니, 빵나무 잎, 덩굴의 커다란 대칭 아플리케, 고채도 빨강, 노랑, 초록, 흰색, 눈에 보이는 고운 바느질. 글자, 로고, 사람, 얼굴은 넣지 마세요.`

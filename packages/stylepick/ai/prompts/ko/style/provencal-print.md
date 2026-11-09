@@ -7,6 +7,7 @@ swatch: ["#E3A82B", "#B23A2E", "#6B7A3A", "#2F5D9E", "#F5EBD3"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"2a71ee46"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 따로 놓인 큰 꽃, 파스텔 워시, 라벤더 밭 사진, 찍힘 오차가 전혀 없는 완벽한 디지털 반복무늬.
 
 ## 이미지 프롬프트 템플릿
-`Provençal printed cotton showing {subject}: small repeating block-printed paisleys, sprigs and olive branches in saffron yellow, madder red, olive green and deep blue, a striped floral border, visible cotton weave. No text, no logos, no faces.`
+`프로방스 날염 면직물로 표현한 {subject}: 작게 반복되는 목판 날염 페이즐리, 잔가지, 올리브 가지를 사프란 옐로, 꼭두서니 레드, 올리브 그린, 짙은 파랑으로 표현, 줄무늬 꽃 테두리, 눈에 보이는 면 직조. 텍스트, 로고, 얼굴을 넣지 마세요.`

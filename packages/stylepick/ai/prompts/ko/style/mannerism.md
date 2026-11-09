@@ -7,6 +7,7 @@ swatch: ["#D86F8C", "#7FB3A3", "#E3C35A", "#4C5FA8", "#2A2630"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d66b0258"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 늘어난 인체와 얼굴, 차분하고 균형 잡힌 구도, 흙빛 배색, 부드러운 스푸마토, 종교 장면.
 
 ## 이미지 프롬프트 템플릿
-`Mannerist painting of {subject}: elongated twisting forms in a serpentine curve, crowded shallow artificial space, tilted floor, acidic shot colours shifting from pink to sea green, smooth enamel-like finish, cool hard light. No text, no logos, no human figures, no faces, no religious figures.`
+`{subject}의 매너리즘 회화: 뱀처럼 굽이치는 곡선을 이루며 길게 늘어나 비틀린 형태, 빽빽하고 얕은 인위적 공간, 기울어진 바닥, 분홍에서 바다 초록으로 바뀌는 날카로운 변색 색조, 에나멜처럼 매끈한 마감, 차갑고 단단한 빛. 텍스트, 로고, 사람 형상, 얼굴, 종교적 인물을 넣지 마세요.`

@@ -7,6 +7,7 @@ swatch: ["#FBF7EF", "#3B3430", "#E58F7B", "#8FB8A9", "#F2C76E"]
 winsBack: [basic-shape-clipart, swatch-strips]
 finish: [matte]
 tier: short
+source: {"prompt":"96e1816d"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une bande de masking tape retenant une petite photo ou une no
 Fouillis, clichés de voyage à chaque page, photos de banque d’images au fini brillant, ombres lourdes, plus de trois motifs de ruban.
 
 ## Modèle de prompt d’image
-`Scrapbook journal spread of {subject}: the subject shown in small square photos held by paper corners and patterned washi tape, ticket stubs, pressed leaves and a few cute stickers on dotted journal paper, items overlapping slightly at angles, tidy groups, soft coral, sage and butter yellow. No text, no handwriting, no logos, no people.`
+`Double page de journal en scrapbooking de {subject} : le sujet montré dans de petites photos carrées tenues par des coins de papier et du washi tape à motifs, des talons de tickets, des feuilles pressées et quelques autocollants mignons sur du papier de journal pointillé, éléments se chevauchant légèrement en biais, groupes bien rangés, corail doux, vert sauge et jaune beurre. Pas de texte, pas d’écriture manuscrite, pas de logo, pas de personne.`

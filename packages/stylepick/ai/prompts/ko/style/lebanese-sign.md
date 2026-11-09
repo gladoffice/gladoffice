@@ -7,6 +7,7 @@ swatch: ["#EADFC9", "#C97B63", "#7FA6A0", "#2F4858", "#E3B85B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e5d319d0"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 읽을 수 있는 글자나 가짜 아랍 문자, 장식으로 쓰는 전쟁 폐허, 깃발이나 정당 상징, 번쩍이는 복원, 진부하고 일반적인 바자르 이미지.
 
 ## 이미지 프롬프트 템플릿
-`Beirut vintage signage style showing {subject}: sun-worn pastel stucco façades in apricot, mint and faded pink, triple-arched windows, wooden shutters, curling wrought-iron balconies, hand-painted shop sign panels faded to colour bands and borders, flaking paint, warm afternoon light, straight-on façade view. No text, no readable lettering, no logos, no flags, no faces.`
+`{subject}의 모습을 담은 베이루트 빈티지 간판 스타일: 살구색, 민트색, 바랜 분홍의 햇볕에 바랜 파스텔 스투코 파사드, 삼중 아치 창, 나무 덧문, 휘감긴 연철 발코니, 색 띠와 테두리로 바랜 손으로 그린 가게 간판 패널, 벗겨지는 페인트, 따뜻한 오후 햇빛, 정면에서 본 파사드. 글자, 읽을 수 있는 레터링, 로고, 깃발, 얼굴은 넣지 마세요.`

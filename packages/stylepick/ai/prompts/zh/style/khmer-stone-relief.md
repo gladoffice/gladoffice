@@ -7,6 +7,7 @@ swatch: ["#8C7F78", "#B59B8E", "#4E4A42", "#6F7A55", "#D9CFC2"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e43a9f15"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 神像、天女或寺庙故事；崭新光滑的石头；金漆；“丛林废墟”的俗套。
 
 ## 生图提示词模板
-`Khmer sandstone relief showing {subject}: deep-cut foliage scrolls, lotus buds and repeated rosettes on a lintel and pilasters, weathered grey-pink sandstone with lichen, raking late-afternoon sunlight. No text, no logos, no deities, no religious figures, no faces.`
+`高棉砂岩浮雕，呈现{subject}：门楣与壁柱上深雕的卷草纹、莲花苞和重复的玫瑰花饰，风化的灰粉色砂岩带着地衣，午后斜射的掠射光。不要文字、标志、神祇、宗教人物、人脸。`

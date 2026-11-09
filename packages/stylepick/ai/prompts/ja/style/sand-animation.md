@@ -7,6 +7,7 @@ swatch: ["#1C140E", "#5A3A22", "#C98A3E", "#F2C46D", "#FFF1C9"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a632f179"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 画面内の手、色砂、くっきりしたベクターの縁、技法の代わりに置いた浜辺の情景。
 
 ## 画像生成プロンプトのテンプレート
-`Sand animation frame showing {subject}: image drawn with fingers in a thin layer of sand on a backlit glass table, warm amber light glowing through thin areas, dark grainy masses, soft morphing edges, visible sand grains, monochrome amber and brown. No text, no logos, no hands, no faces.`
+`{subject}を表したサンドアニメーションの1コマ：背面から光を当てたガラス台の上の薄い砂の層に指で描いた絵、薄い部分から透けて光る暖かな琥珀色の光、暗いざらついた塊、やわらかく変形する縁、見える砂粒、琥珀色と茶色のモノクロ。文字なし、ロゴなし、手なし、顔なし。`

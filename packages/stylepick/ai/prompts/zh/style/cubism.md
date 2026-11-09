@@ -7,6 +7,7 @@ swatch: ["#E9E1D0", "#2E2A26", "#A47E4E", "#7D7A70", "#5B6E6A"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"ee7d68bb"}
 ---
 
 ## 做法
@@ -22,7 +23,7 @@ tier: full
 明亮的饱和色、单一视点的平滑透视、卡通描边、画里的字母或报纸文字。
 
 ## 生图提示词模板
-`Analytic cubist painting of {subject}: the subject broken into overlapping geometric facets seen from several angles at once, muted ochres, browns and greys, flickering light and shade. No text, no letters, no logos, no people, no faces, no signature.`
+`{subject}的分析立体主义绘画：主体被拆解为相互重叠的几何切面，同时从多个角度观看，低饱和的赭黄、棕和灰，闪烁的光影。不要文字，不要字母，不要标志，不要人物，不要人脸，不要签名。`
 
 ## 代码实现提示
 图像必须是生成的位图。切面背景可以用几个CSS clip-path多边形，两三种低饱和色调。配低饱和的赭石或灰底、深棕正文，以及几何或怪诞无衬线展示字。

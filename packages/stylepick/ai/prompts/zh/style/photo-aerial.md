@@ -7,6 +7,7 @@ swatch: ["#D8C7A3", "#6E8B5A", "#3B6E8F", "#B5633C", "#F0EBE0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"29742527"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 斜拍角度、广角畸变、摆得太满、正午光让影子消失。
 
 ## 生图提示词模板
-`Straight top-down photograph of {subject}, flat lay for objects or drone view for places: camera pointing straight down, the scene reading as flat graphic patterns, long low-sun shadows, clean spacing. No text, no logos, no faces.`
+`{subject}的正俯视摄影，物体用平铺俯拍，场所用无人机视角：相机垂直向下，画面呈现为平面的图形图案，低角度阳光拉出长长的阴影，间距整洁。不要文字、标志和人脸。`

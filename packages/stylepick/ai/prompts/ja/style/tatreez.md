@@ -7,6 +7,7 @@ swatch: ["#1C1A1A", "#A3202A", "#E9E1D0", "#2F5D3A", "#C79A3B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"27b9f1a8"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 衣装を着たモデル、滑らかなベクター曲線、印刷の偽の縫い目、区画を作らず散らしたモチーフ、旗。
 
 ## 画像生成プロンプトのテンプレート
-`Tatreez cross-stitch embroidery style showing {subject}: dense geometric and floral panels in deep red silk cross-stitch on black or natural linen, eight-point stars, cypress trees, stepped diamonds and border bands, visible stitch grid. No text, no logos, no faces.`
+`{subject}を表したタトリーズのクロスステッチ刺繍様式：黒または生成りのリネンに深紅の絹糸のクロスステッチで刺した、密な幾何学模様と花模様の区画、八芒星、糸杉、階段状のひし形、縁取りの帯、見えるステッチの格子。文字、ロゴ、顔は入れない。`

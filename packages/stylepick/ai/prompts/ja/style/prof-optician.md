@@ -7,6 +7,7 @@ swatch: ["#FAFAF8", "#5A3A22", "#B8865B", "#1F2A30", "#A9D4D8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"fe9bf147"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 装飾として使う視力検査表の文字、巨大な目のアイコン、眼鏡の背後のぼけた街、至る所の医療的な青。
 
 ## 画像生成プロンプトのテンプレート
-`Optician and eyewear visual style showing {subject}: eyeglass frames on clean white or pale tinted surfaces, tortoiseshell acetate and thin metal hinges in close-up, soft lens reflections, frames displayed in tidy rows. No text, no logos, no faces.`
+`{subject}を題材にした眼鏡店のビジュアルスタイル：清潔な白または淡く色づいた面に置いた眼鏡フレーム、べっ甲柄アセテートと細い金属のヒンジのクローズアップ、レンズの柔らかな映り込み、きちんと並べて陳列したフレーム。文字なし、ロゴなし、顔なし。`
 
 ## 定番から一歩進めるには
 各フレームを素材と由来を持つ小さなデザイン作品として扱ってください。レンズを削り、取り付ける工房を撮影してください。円形、四角形、楕円形などのレンズ形状を画像の切り抜き枠にしてください。

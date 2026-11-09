@@ -7,6 +7,7 @@ swatch: ["#2B2E31", "#55595C", "#8E9294", "#C9C7BF", "#B33A2E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f833a7e1"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 真实的政党徽记和标语、军国主义符号、霓虹赛博朋克的炫酷、血腥和废墟猎奇。
 
 ## 生图提示词模板
-`Dystopian-fiction mood for {subject}: monolithic concrete architecture at oppressive scale, surveillance towers and rows of identical windows, grey uniform repetition, flat overcast light, one small red accent, rigid symmetrical low-angle composition. No text, no slogans, no emblems, no flags, no logos, no faces.`
+`为{subject}营造的反乌托邦氛围：压迫性巨大尺度的整块混凝土建筑，监视塔和成排一模一样的窗户，灰色的整齐重复，平淡的阴天光线，一小点红色强调，僵硬对称的低角度构图。不要文字、标语、徽记、旗帜、徽标、人脸。`
 
 ## 文案口吻
 平板克制的句子，常用被监视者的第一人称；官方词汇和委婉语与私人小细节并置，恐惧来自日常程序而不是喊叫。示范：配给处照旧七点开门，排队的人已经不再问为什么。

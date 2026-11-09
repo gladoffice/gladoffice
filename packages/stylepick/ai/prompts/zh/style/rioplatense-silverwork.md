@@ -7,6 +7,7 @@ swatch: ["#C9CCCF", "#8A8F94", "#C9A245", "#3A2A1E", "#1C1A17"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"838b2b3e"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 平板的镀铬、牛仔片俗套、扮装的骑手、明亮的影棚光、没有起伏的形。
 
 ## 生图提示词模板
-`Rioplatense criollo silverwork showing {subject}: chased and repoussé silver on mate cups, belt coins, knife sheaths and stirrups, dense acanthus and floral scrolls, small gold accents, set on dark worn leather, polished highlights and darkened recesses. No text, no logos, no people, no faces.`
+`拉普拉塔克里奥尔银器，呈现{subject}：錾刻与锤揲的银饰覆在马黛茶杯、腰带银币、刀鞘和马镫上，繁密的茛苕叶饰和花卉涡卷，点缀少许金色，放在暗沉磨旧的皮革上，抛光处闪亮，凹陷处发黑。不要文字，不要标志，不要人物，不要人脸。`

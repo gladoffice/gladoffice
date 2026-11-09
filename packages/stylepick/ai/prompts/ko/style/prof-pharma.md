@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#E9EEF2", "#1C4E80", "#3FA7B5", "#7A8793"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"8843ef9e"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 병에서 쏟아지는 알약, 빛나는 DNA 나선, 들판의 웃는 가족, 파란 분자 공, 육각형 벽지.
 
 ## 이미지 프롬프트 템플릿
-`Pharmaceutical visual style showing {subject}: white and cool grey surfaces, precise laboratory glassware, macro view of crystalline or cellular structure, clinical even lighting, exact grid composition with generous margins. No text, no logos, no pills spilling from bottles, no DNA helixes, no faces.`
+`제약 비주얼 스타일로 표현한 {subject}: 흰색과 차가운 회색 표면, 정밀한 실험실 유리 기구, 결정이나 세포 구조의 매크로 뷰, 임상적으로 고른 조명, 넉넉한 여백을 둔 정확한 그리드 구도. 텍스트, 로고, 병에서 쏟아지는 알약, DNA 이중 나선, 얼굴을 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 명확하고 솔직한 차트로 데이터를 주인공으로 삼으세요. 실제 연구나 생산 재료를 매크로로 촬영하세요. 화합물이나 그 원료에서 차분하고 예상 밖인 포인트 색 하나를 가져오세요.

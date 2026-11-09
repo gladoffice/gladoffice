@@ -7,6 +7,7 @@ swatch: ["#C62828", "#F5F2EA", "#1F5FA8", "#F28C28", "#2E8B57"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"051c10de"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 ビーズ細工を身に着けた人物、戦士やサファリの場面、パステルカラー、ビーズの質感がない滑らかな塗りの輪、無造作に散らばったビーズ。
 
 ## 画像生成プロンプトのテンプレート
-`Maasai beadwork pattern showing {subject}: glass seed beads strung into flat concentric disc collars and bands, blocks of red, white, blue, orange and green divided by thin lines, laid flat on tanned hide, top-down studio light. No text, no logos, no people, no faces.`
+`{subject}を表現したマサイのビーズ細工の文様：ガラスのシードビーズを平らな同心円の円盤状の首飾りと帯に編んだもの、赤、白、青、オレンジ、緑のブロックを細い線で区切る、なめした革の上に平置き、真上からのスタジオ照明。テキストなし、ロゴなし、人物なし、顔なし。`

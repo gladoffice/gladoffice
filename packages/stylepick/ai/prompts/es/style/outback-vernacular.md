@@ -7,6 +7,7 @@ swatch: ["#B5532A", "#D9B27C", "#8A8D8F", "#2F6FA8", "#7E8A4E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b624d59c"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo la combinación de tierra roja y azul intenso o una textura de chapa o
 Dunas de arena, accesorios de vaqueros del oeste, clichés de atardecer, arte aborigen como decoración, verde exuberante.
 
 ## Plantilla de prompt de imagen
-`Australian outback vernacular showing {subject}: rusted corrugated-iron sheds and water tanks, a steel windmill, a sun-faded blank painted roadhouse sign board, red earth, spinifex and a hard blue sky, harsh midday sun. No text, no logos, no people, no faces.`
+`Arquitectura popular del outback australiano que muestra {subject}: cobertizos y depósitos de agua de chapa ondulada oxidada, un molino de viento de acero, un panel de letrero de parador de carretera pintado, en blanco y descolorido por el sol, tierra roja, spinifex y un cielo azul intenso, sol áspero del mediodía. Sin texto, sin logotipos, sin personas, sin rostros.`

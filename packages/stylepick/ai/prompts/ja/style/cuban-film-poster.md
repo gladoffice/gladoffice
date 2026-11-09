@@ -7,6 +7,7 @@ swatch: ["#E63946", "#F1FAEE", "#1D3557", "#F4A261", "#111111"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"5c12e457"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 俳優の肖像、映画のスチルのコラージュ、読めるタイトル、グラデーション、5色を超える配色、政治的なスローガンや紋章。
 
 ## 画像生成プロンプトのテンプレート
-`1960s Cuban screen-printed film poster showing {subject}: one surprising visual metaphor in bold simplified flat shapes, three to five flat inks on a strong colour ground, hand-cut edges, subtle ink texture, empty band where a title would go. No readable text, no logos, no faces, no political emblems.`
+`{subject}を見せる1960年代のキューバのシルクスクリーン映画ポスター：大胆に単純化した平らな形による意表をつく視覚的メタファー1つ、強い色の地に3〜5色の平らなインク、手で切った縁、ほのかなインクの質感、タイトルを入れる場所として空けた帯。読める文字、ロゴ、顔、政治的な紋章は入れない。`

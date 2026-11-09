@@ -7,6 +7,7 @@ swatch: ["#3A2C22", "#F7F5EE", "#5E4836", "#8C8F86"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"31ba503e"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 유색 페인트, 꽃무늬, 매끈한 미장 벽, 완벽한 벡터 정밀도는 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Čičmany painted log houses showing {subject}: dark brown timber log walls covered with crisp white lime-painted geometric patterns, zigzags, triangles, stepped lines, rosettes and dotted rows following the log joints, small windows, wooden shingle roofs. No text, no logos, no people, no faces.`
+`{subject}의 모습을 담은 치치마니 문양 가옥: 짙은 갈색 통나무 벽이 통나무 이음매를 따라 흰 석회로 칠한 또렷한 기하학 무늬(지그재그, 삼각형, 계단선, 로제트, 점선 줄)로 뒤덮여 있고, 작은 창, 나무 지붕널 지붕. 글자, 로고, 사람, 얼굴은 넣지 마세요.`

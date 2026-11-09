@@ -7,6 +7,7 @@ swatch: ["#F7F6F2", "#E4E2DC", "#C9C6BE", "#9A968C", "#5E5B55"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"20f4de3b"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 颜色、画出来而非投出的渐变、杂乱、光亮表面、深色底。
 
 ## 生图提示词模板
-`ZERO-group artwork of {subject}: monochrome white relief of rows of driven nails, punched holes or raised dots repeated hundreds of times, small shifts in angle forming a slow wave, raking side light casting fine regular shadows, near-white surface with four or five grey shadow steps. No text, no logos, no faces.`
+`零派艺术作品，描绘{subject}：单色的白色浮雕，一排排钉入的钉子、冲孔或凸起的圆点重复数百次，角度的细微变化形成缓慢的波浪，掠射侧光投下细密规整的阴影，近白色的表面，四五级灰色阴影。不要文字、标志和人脸。`

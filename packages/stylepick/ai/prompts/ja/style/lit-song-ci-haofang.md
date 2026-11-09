@@ -7,6 +7,7 @@ swatch: ["#ECE6D8", "#1E1E1E", "#5C5F5A", "#8A3A2A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7569f862"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 武術映画のポーズ、鎧や戦闘の流血、装飾としての書や印、控えめすぎる淡い墨。
 
 ## 画像生成プロンプトのテンプレート
-`Heroic Song-dynasty lyric mood for {subject}: a great river surging below towering cliffs, sweeping wind, waves breaking on rock, bold wet black ink with flying dry-brush strokes on paper, wide dramatic diagonal space. No text, no calligraphy, no seals, no logos, no faces.`
+`{subject}を題材にした宋詞の豪放派の雰囲気：そびえ立つ断崖の下を奔流する大河、吹きすさぶ風、岩に砕ける波、紙に潤いのある力強い黒墨と飛白の筆、広く劇的な対角線の空間。テキストなし、書道なし、印章なし、ロゴなし、顔なし。`
 
 ## 文章の語り口
 大らかで開けた詩行を使い、数拍のうちに風景から歴史、そして自分へと移ってください。強い動詞、大きな数と距離、運命に向けた笑いを使います。情景のない大言壮語は避けてください。例（創作）：川は千年を運び去った。今夜、私はもう一杯を注ごう。

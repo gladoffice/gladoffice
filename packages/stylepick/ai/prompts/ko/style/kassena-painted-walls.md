@@ -7,6 +7,7 @@ swatch: ["#9E3B22", "#1C1A18", "#EFE6D6", "#C27A4A"]
 winsBack: [basic-shape-clipart]
 finish: [matte]
 tier: short
+source: {"prompt":"1338f0c4"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 합성 색상, 자로 그은 듯 완벽한 선, 띠 없이 흩어진 문양, 그려 넣은 사람, 성소, 무덤과 의례 상징, 벽 앞의 잡동사니.
 
 ## 이미지 프롬프트 템플릿
-`Kassena painted earth house showing {subject}: rounded mud walls covered in hand-painted geometric bands of triangles, chevrons and checkerboards in red laterite, black graphite and white kaolin, burnished surface, low relief lines, bright sun. No text, no logos, no people, no shrines, no tombs, no ritual symbols.`
+`{subject}의 모습을 담은 카세나 채색 흙집: 붉은 라테라이트, 검은 흑연, 흰 고령토로 손으로 그린 삼각형, 쉐브론, 체커보드의 기하학적 띠가 덮인 둥근 흙벽, 윤이 나게 문지른 표면, 낮은 부조 선, 밝은 햇빛. 글자, 로고, 사람, 얼굴, 사당, 무덤, 의례 상징은 넣지 마세요.`

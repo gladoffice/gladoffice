@@ -7,6 +7,7 @@ swatch: ["#2E2A24", "#6B6A4E", "#B9A77E", "#8C3F2B", "#D8CFB8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"69fcd24b"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo musgo colgante o un porche descascarado bajo la luz ámbar del crepús
 Símbolos confederados, caricaturas de campesinos ignorantes, sangre, monstruos de terror e imágenes brillantes de bodas en plantaciones.
 
 ## Plantilla de prompt de imagen
-`Southern Gothic mood for {subject}: a decaying wooden porch with peeling paint, moss hanging from great oaks, heavy heat haze, overgrown yard, amber late-afternoon light sliding into dusk, unsettling stillness, faded documentary photograph. No text, no logos, no flags, no gore, no faces.`
+`Ambiente de gótico sureño para {subject}: un porche de madera en descomposición con la pintura desconchada, musgo colgando de grandes robles, densa neblina de calor, jardín invadido por la maleza, luz ámbar de última hora de la tarde que se desliza hacia el crepúsculo, quietud inquietante, fotografía documental desvaída. Sin texto, sin logotipos, sin banderas, sin escenas sangrientas, sin rostros.`
 
 ## Tono del texto
 Usa frases lentas y húmedas en primera persona o tercera persona cercana, llenas de habla local y detalles corporales; violencia y gracia juntas, con lo grotesco tratado con humor seco. Evita burlarte del dialecto y predicar. Ejemplo: El calor subía del camino como si tuviera que ir a algún sitio, y mamá seguía desgranando guisantes.

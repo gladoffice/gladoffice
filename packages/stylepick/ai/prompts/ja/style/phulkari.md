@@ -7,6 +7,7 @@ swatch: ["#8E3B24", "#F2B705", "#E87A1E", "#F7F1E1", "#5A2318"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ae98a787"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 曲線的な花の刺繍、光沢のない毛糸、滑らかで細かな布、すべて同じ方向の針目。
 
 ## 画像生成プロンプトのテンプレート
-`Phulkari embroidery showing {subject}: long parallel darning stitches of glossy untwisted silk floss forming stepped lozenges and chevrons, stitch direction changing from block to block, golden yellow, orange and white on coarse rust-red cotton. No text, no logos, no people, no faces.`
+`{subject}を表したプルカリ刺繍：撚りのない光沢のある絹の刺繍糸の長い平行なダーニングステッチが段状の菱形とシェブロンを成し、ブロックごとにステッチの向きが変わり、粗い錆色の綿布に金黄色、オレンジ、白。文字、ロゴ、人物、顔は入れないでください。`

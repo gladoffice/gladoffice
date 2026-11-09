@@ -7,6 +7,7 @@ swatch: ["#F4EBD9", "#3E5C3A", "#B23A3A", "#2F3E66", "#D8B45A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ef22453d"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez que la bordure de rinceaux autour d’une image.
 Châteaux, princesses et personnages connus de dessin animé, paillettes roses, pastels sucrés partout.
 
 ## Modèle de prompt d’image
-`Fairy-tale storybook illustration of {subject}: a dark enchanted forest edge and a small cottage, gentle watercolor washes over fine ink line, ornamental vine border framing the picture, old picture-book paper. No text, no logos, no characters from well-known films or books, no faces.`
+`Illustration de livre de contes de fées représentant {subject} : la lisière d’une sombre forêt enchantée et une petite chaumière, doux lavis d’aquarelle sur un fin trait d’encre, bordure ornementale de vigne encadrant l’image, papier d’ancien livre d’images. Pas de texte, pas de logo, pas de personnage de films ou de livres célèbres, pas de visage.`
 
 ## Ton des textes
 Phrases simples au passé, à la troisième personne, avec des formules et des répétitions par trois ; des objets concrets, une morale jamais dite. Commencez loin dans le temps. Évitez l’ironie et l’argot. Exemple : Il y a bien longtemps, au bord du bois, vivait un meunier qui avait trois clés et seulement deux portes.

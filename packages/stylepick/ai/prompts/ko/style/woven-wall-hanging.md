@@ -7,6 +7,7 @@ swatch: ["#EFE6D8", "#D9A47E", "#9C6B4E", "#6F7D64", "#2F3A3F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a7c07f84"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 실이 표현할 수 있는 것보다 가는 세부, 인쇄 직물 같은 외관, 네온 합성섬유 실, 기계로 만든 듯 완벽히 곧은 가장자리.
 
 ## 이미지 프롬프트 템플릿
-`Contemporary woven wall hanging depicting {subject}: weft-faced tapestry woven on a frame loom, soumak braids, rya-knot pile and chunky wool roving, simplified shapes as colour blocks, visible warp threads and fringe, hanging from a wooden rod, soft daylight. No text, no logos, no faces.`
+`{subject}의 현대 직조 벽걸이: 프레임 직기로 짠 위사면 태피스트리, 수막 땋기, 리야 매듭 파일, 굵은 양모 로빙, 색 블록으로 단순화한 형태, 보이는 날실과 술, 나무 막대에 걸림, 부드러운 자연광. 글자, 로고, 얼굴은 넣지 마세요.`

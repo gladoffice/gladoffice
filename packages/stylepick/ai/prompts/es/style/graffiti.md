@@ -7,6 +7,7 @@ swatch: ["#E23B6A", "#2EB0D9", "#F2D43A", "#1B1B1B", "#9A4A34"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b375a273"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un contorno doble grueso con unos pocos goteos de pintura.
 Firmas o palabras legibles, símbolos de pandillas o de odio, aspecto vectorial limpio, nombres reales de colectivos de graffiti, colores apagados.
 
 ## Plantilla de prompt de imagen
-`Street-art mural of {subject}: bold spray-painted shapes with fat double outlines, drips and overspray haze, hot pink, cyan and yellow fills with soft spray fades, wildstyle arrows and 3D blocks as abstract shapes, brick wall texture. No text, no letters, no readable tags, no logos.`
+`Mural de arte urbano de {subject}: atrevidas formas pintadas con espray con gruesos contornos dobles, chorreones y bruma de pulverización, rellenos de rosa fucsia, cian y amarillo con suaves degradados de espray, flechas wildstyle y bloques 3D como formas abstractas, textura de pared de ladrillo. Sin texto, sin letras, sin tags legibles, sin logotipos.`

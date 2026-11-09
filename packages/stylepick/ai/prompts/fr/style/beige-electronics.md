@@ -7,6 +7,7 @@ swatch: ["#D8CDB4", "#B9AF9A", "#8A8780", "#C93A2E", "#4B4A47"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d7a27607"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que le duo beige mastic et gris chaud avec un petit point rouge.
 Les écrans ou marques lisibles, les surfaces brillantes, les grilles néon synthwave, le rebut cassé ou sale.
 
 ## Modèle de prompt d’image
-`1980s beige electronics showing {subject}: putty and warm-grey plastic housing with ribbed vents, chunky grey keys, small red LEDs, rounded-rectangle buttons, slight yellowing, soft studio light on an office desk, product photograph. No text, no logos, no brand names, no readable screens, no people, no faces.`
+`Électronique beige des années 1980 montrant {subject} : boîtier en plastique mastic et gris chaud avec évents nervurés, grosses touches grises, petites LED rouges, boutons en rectangles arrondis, léger jaunissement, douce lumière de studio sur un bureau, photographie de produit. Pas de texte, pas de logo, pas de noms de marque, pas d’écrans lisibles, pas de personne, pas de visage.`

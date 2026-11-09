@@ -7,6 +7,7 @@ swatch: ["#F7F4EE", "#E6392F", "#F5B700", "#1F7A8C", "#2E2A6B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"5b7652b6"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que les gros traits cireux et une ligne grattée.
 Remplissages lisses et uniformes, détail fin, aspect poudreux du pastel sec, mélanges boueux.
 
 ## Modèle de prompt d’image
-`Oil pastel drawing of {subject}: thick waxy strokes, smeared blending where colors overlap, bright saturated colors on white paper, thin lines scratched through the top layer, energetic marks. No text, no logos, no faces.`
+`Dessin au pastel à l’huile représentant {subject} : traits épais et cireux, fondus par frottement là où les couleurs se chevauchent, couleurs vives et saturées sur papier blanc, fines lignes grattées à travers la couche supérieure, traits énergiques. Pas de texte, pas de logo, pas de visage.`

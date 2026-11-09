@@ -7,6 +7,7 @@ swatch: ["#1A1A1C", "#2C2C30", "#D9D9DC", "#A9A9AE"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"1e21f28b"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un fin rinceau d’argent sur fond noir mat.
 Le noir brillant, l’or ou les incrustations colorées, les gravures sans argent, les surfaces surchargées, les motifs peints en argent à la place d’incrustations métalliques affleurantes.
 
 ## Modèle de prompt d’image
-`Bidriware metalwork showing {subject}: deep velvety matte black zinc-alloy surface inlaid with bright silver wire and sheet, poppy sprays, scrolling vines and chevron bands in horizontal registers, at least a third left plain black. No text, no logos, no people, no faces.`
+`Métal bidri montrant {subject} : surface en alliage de zinc d’un noir mat velouté profond incrustée de fil et de feuille d’argent éclatants, branches de pavot, vignes en volutes et bandes de chevrons en registres horizontaux, au moins un tiers laissé en noir uni. Pas de texte, pas de logo, pas de personne, pas de visage.`

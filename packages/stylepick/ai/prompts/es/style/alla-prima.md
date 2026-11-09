@@ -7,6 +7,7 @@ swatch: ["#B9784A", "#E8DCC4", "#4F6A7A", "#2E2A26", "#9AA66E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4fbd6281"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo el fondo cálido que asoma entre las pinceladas planas.
 Las superficies difuminadas y pulidas, los detalles pequeños y minuciosos, las formas contorneadas y los filtros de pinceladas que repiten la misma marca.
 
 ## Plantilla de prompt de imagen
-`Alla prima oil sketch of {subject}: small panel painted wet-into-wet in one sitting, warm earth toned ground showing between strokes, three to five big value masses, single decisive flat-brush strokes, thick highlights, unfinished edges. No text, no logos, no faces.`
+`Boceto al óleo alla prima de {subject}: pequeña tabla pintada húmedo sobre húmedo en una sola sesión, fondo cálido de tonos tierra que asoma entre las pinceladas, de tres a cinco grandes masas de valor, pinceladas únicas y decididas con pincel plano, realces gruesos, bordes sin acabar. Sin texto, sin logotipos, sin rostros.`

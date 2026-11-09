@@ -7,6 +7,7 @@ swatch: ["#EED9B7", "#3A2A1C", "#B4482A", "#2F6B5E", "#D9963A"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"9aeef834"}
 ---
 
 ## 做法
@@ -22,7 +23,7 @@ tier: full
 政治口号或徽章、肖像、细节、冷色粉彩、琐碎的小元素。
 
 ## 生图提示词模板
-`Mexican muralism painting of {subject}: monumental rounded forms, earthy warm palette of terracotta, ochre and deep green, broad light and shade, matte plaster texture, epic mural composition. No text, no slogans, no emblems, no logos, no people, no faces.`
+`墨西哥壁画运动绘画，描绘{subject}：纪念碑式的圆润形体，陶土色、赭黄和深绿的土质暖色调，大面积的明暗，哑光灰泥质感，史诗般的壁画构图。不要文字、标语、徽记、标志、人物和人脸。`
 
 ## 代码实现提示
 图像必须是生成的位图。配暖灰泥色底、深棕正文，陶红作点缀。大号文字用敦实的粗衬线或窄体字，加上大块平涂色板，呼应壁画的尺度。

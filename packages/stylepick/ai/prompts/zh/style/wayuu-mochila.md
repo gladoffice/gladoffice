@@ -7,6 +7,7 @@ swatch: ["#E2483D", "#F2A93B", "#2F6DB5", "#1E1E1E", "#F5EFE2"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9bc7ebdd"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 松垮的棒针质感、印刷仿品、模特背包、发浑的颜色、弯曲的有机纹样。
 
 ## 生图提示词模板
-`Wayuu mochila crochet showing {subject}: tight single-crochet cotton with dense geometric patterns of diamonds, zigzags and stepped frets, multicolour or two-colour, round flat base and braided strap, close-up of the stitch texture in natural light. No text, no logos, no people, no faces.`
+`瓦尤编织包钩编，呈现{subject}：紧密的单针钩织棉线，密集的几何图案由菱形、锯齿纹和阶梯回纹构成，多色或双色，圆形平底和编织背带，自然光下近景拍摄针脚质感。不要文字、标志、人物和人脸。`

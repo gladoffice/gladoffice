@@ -7,6 +7,7 @@ swatch: ["#6B4A2E", "#A57A4F", "#E9E2D2", "#3B2A1C", "#C8A06B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"21d8a56b"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un borde tallado de pequeños triángulos o una hilera de motivos en r
 Leyendas heredadas, deidades, figuras sagradas, talla escultórica profunda, rostros realistas, recubrimientos gruesos de aspecto plástico sobre los cortes.
 
 ## Plantilla de prompt de imagen
-`Palauan storyboard carving showing {subject}: an original everyday scene of canoes, fishing gear, houses and palm trees carved in low relief along a long hardwood plank, simplified figures without facial detail, natural brown wood with darker recessed details and a restrained polish, carved border of small triangles. No text, no logos, no realistic faces, no inherited legends, no deities or sacred figures.`
+`Talla de tabla narrativa de Palaos que muestra {subject}: una escena cotidiana original de canoas, aparejos de pesca, casas y palmeras tallada en bajorrelieve a lo largo de una larga tabla de madera dura, figuras simplificadas sin detalle en el rostro, madera marrón natural con los detalles hundidos más oscuros y un pulido discreto, borde tallado de pequeños triángulos. Sin texto, sin logotipos, sin rostros realistas, sin leyendas heredadas, sin deidades ni figuras sagradas.`

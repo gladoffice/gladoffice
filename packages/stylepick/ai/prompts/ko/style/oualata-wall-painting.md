@@ -7,6 +7,7 @@ swatch: ["#F2E8D5", "#A8432A", "#7A2E1E", "#D9B27C"]
 winsBack: [asymmetry-first]
 finish: [matte]
 tier: short
+source: {"prompt":"b8a64cbf"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 흙빛 빨강과 크림색 이외의 색, 비대칭, 전면을 덮는 무늬, 서예, 뻣뻣한 벡터 곡선.
 
 ## 이미지 프롬프트 템플릿
-`Oualata wall decoration showing {subject}: red-earth scrolls, rosettes and arabesques painted and modelled in low relief around a doorway on a whitewashed wall, strictly symmetrical, ochre and rust on cream, soft daylight. No text, no logos, no people, no religious figures.`
+`{subject}의 모습을 담은 왈라타 벽면 장식: 회칠한 벽의 출입구 둘레에 붉은 흙으로 칠하고 낮은 부조로 빚은 소용돌이, 로제트, 아라베스크, 엄격한 대칭, 크림색 위 황토색과 녹슨 적갈색, 부드러운 자연광. 텍스트, 로고, 사람, 종교적 인물을 넣지 마세요.`

@@ -7,6 +7,7 @@ swatch: ["#C0C0C0", "#008080", "#000080", "#FFFFFF", "#808080"]
 winsBack: [mono-costume]
 finish: [matte]
 tier: short
+source: {"prompt":"0b87cba3"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 仿造真实操作系统界面、能读的菜单或窗口文字、真实标志、平滑曲线、现代柔和投影。
 
 ## 生图提示词模板
-`1990s desktop-computer aesthetic showing {subject}: grey bevelled panels with one-pixel highlights, small pixel icons, dithered two-tone gradients, flat teal background, navy bar without words, crisp square pixels. No text, no logos, no faces, no readable interface.`
+`20世纪90年代桌面电脑美学，呈现{subject}：灰色斜面面板配一像素宽的高光，小巧的像素图标，抖动处理的双色渐变，纯青绿色背景，没有文字的藏青色标题栏，边缘分明的方形像素。不要文字，不要标志，不要人脸，不要可辨认的界面。`

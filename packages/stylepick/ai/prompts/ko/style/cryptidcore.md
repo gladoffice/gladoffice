@@ -7,6 +7,7 @@ swatch: ["#1E2A22", "#3F5240", "#7C8A6A", "#C77A3A", "#D9D3C0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"3f852d7a"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 모습 전체가 선명하게 드러난 생물, 잔혹 묘사, 또렷한 HDR 풍경, 만화 괴물, 네온.
 
 ## 이미지 프롬프트 템플릿
-`Cryptidcore trail-camera photo showing {subject}: blurry night-vision or flash frame of a foggy pine forest at dusk, grainy flash on wet ferns, a vague dark shape far between the trees, muddy greens and faded orange, low resolution, slight motion blur. No text, no logos, no faces.`
+`{subject}의 모습을 담은 크립티드코어 트레일 카메라 사진: 해 질 녘 안개 낀 소나무 숲을 담은 흐릿한 야간 투시 또는 플래시 프레임, 젖은 고사리에 터진 거친 플래시, 나무 사이 먼 곳에 보이는 흐릿한 검은 형체, 탁한 초록과 바랜 주황, 낮은 해상도, 약간의 모션 블러. 글자, 로고, 얼굴은 넣지 마세요.`

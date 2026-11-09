@@ -7,6 +7,7 @@ swatch: ["#2B1E16", "#4A3424", "#2F3D2C", "#8C6A43", "#E3D4B4"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b6adaca2"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 书页上能读出的文字、明亮的现代照明、干净的极简书桌、卡通骷髅。
 
 ## 生图提示词模板
-`Dark academia painting of {subject}: candlelit wood-panelled library, stacked clothbound books, brass lamp and inkwell, dust in a single beam of window light, deep browns and bottle greens, oil-paint texture. No text, no logos, no readable writing, no faces.`
+`{subject}的暗黑学院绘画：烛光照亮的木镶板图书馆，堆叠的布面精装书，黄铜台灯与墨水瓶，一束窗光里漂浮的灰尘，深棕与瓶绿，油画质感。不要文字，不要标志，不要可辨认的字迹，不要人脸。`

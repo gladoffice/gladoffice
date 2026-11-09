@@ -7,6 +7,7 @@ swatch: ["#F5F0E6", "#E94B3C", "#F6C12E", "#2F8FD1", "#3DAA5C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"8d2059b1"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 음영, 사실적 원근, 종교적 인물, 탁한 색, 가늘고 주저하는 윤곽선.
 
 ## 이미지 프롬프트 템플릿
-`Salvadoran La Palma folk painting showing {subject}: flat simplified houses, round hills, birds, suns and flowers in bright pure colours, every shape outlined in black, childlike geometry, painted on a small pine board with visible wood grain. No text, no logos, no religious figures, no faces.`
+`{subject}의 모습을 담은 엘살바도르 라팔마 민속회화: 밝고 순수한 색으로 그린 평평하고 단순화된 집, 둥근 언덕, 새, 해, 꽃, 모든 형태에 검은 윤곽선, 어린아이 같은 기하학, 나뭇결이 보이는 작은 소나무 판 위에 그림. 글자, 로고, 종교적 인물, 얼굴은 넣지 마세요.`

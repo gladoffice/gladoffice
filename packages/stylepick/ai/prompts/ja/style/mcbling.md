@@ -7,6 +7,7 @@ swatch: ["#FF4FA3", "#F8B8D8", "#E4E6EE", "#C0F0FF", "#FFFFFF"]
 winsBack: [glow]
 finish: [chrome, iridescent]
 tier: short
+source: {"prompt":"22f5a65c"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 くすんだ配色、つや消しの表面、ブランドのロゴやモノグラム、最小限で余白の多い配置。
 
 ## 画像生成プロンプトのテンプレート
-`Y2K McBling image of {subject}: rhinestones in rows, fine glitter, pink chrome hearts, butterfly clips, crystal-covered flip phone, velour and patent vinyl, hot pink and baby pink with silver, star-shaped sparkles and soft white glow. No text, no logos, no brand monograms, no faces.`
+`{subject}を表したY2K風のマクブリングの画像：ずらりと並んだラインストーン、細かなグリッター、ピンクのクロームのハート、蝶のヘアクリップ、クリスタルで覆われた折りたたみ式携帯電話、ベロアとパテントビニール、ホットピンクとベビーピンクにシルバー、星形のきらめきとやわらかな白い輝き。文字、ロゴ、ブランドのモノグラム、顔は入れないでください。`

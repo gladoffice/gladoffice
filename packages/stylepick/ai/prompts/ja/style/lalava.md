@@ -7,6 +7,7 @@ swatch: ["#B98E5A", "#2A211B", "#E2CBA0", "#6E4E32"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"3f2b78fa"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 使用が制限された模様や特定の家系に伝わる模様、ロープやマクラメの結び目、ありきたりなマリン調の意匠、3色目、接着剤や金属の留め具。
 
 ## 画像生成プロンプトのテンプレート
-`Pacific sennit lashing showing {subject}: coconut-fibre cord bound around timber beams and posts in tight geometric patterns, diamonds, chevrons and stepped zigzags in natural tan and black-dyed cord, close view of the wrapped joints. No text, no logos, no people, no faces, no restricted or lineage-held patterns.`
+`{subject}を表した太平洋のセニット縛り：ココヤシ繊維の縄を木の梁と柱に巻き付けた、ひし形、シェブロン、階段状ジグザグのきつい幾何学的な文様、自然な黄褐色と黒く染めた縄、巻いた接合部の接写。文字なし、ロゴなし、人物なし、顔なし、使用が制限された文様や特定の家系に属する文様なし。`

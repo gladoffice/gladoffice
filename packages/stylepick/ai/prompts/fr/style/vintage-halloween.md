@@ -7,6 +7,7 @@ swatch: ["#E8741E", "#141414", "#F1E3C2", "#6B3E8E", "#A8B04A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"8273365e"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une silhouette découpée de chat noir ou de citrouille en or
 Gore et horreur réaliste, tas de squelettes, décorations en plastique brillant, slime vert fluo, cliparts vectoriels modernes.
 
 ## Modèle de prompt d’image
-`Vintage Halloween decoration showing {subject}: 1930s-1950s die-cut paper decoration style, grinning jack-o-lanterns, arched black cats, bats and crescent moons, crepe-paper fringe, honeycomb tissue, flat orange and black printed on aged cream card, slight embossing and wear. No text, no logos, no human faces, no gore.`
+`Décoration d’Halloween rétro montrant {subject} : style de décoration en papier découpé à l’emporte-pièce des années 1930-1950, citrouilles grimaçantes, chats noirs arqués, chauves-souris et croissants de lune, franges en papier crépon, papier de soie en nid d’abeille, orange et noir plats imprimés sur carton crème vieilli, léger gaufrage et usure. Pas de texte, pas de logo, pas de visage humain, pas de gore.`

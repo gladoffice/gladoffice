@@ -7,6 +7,7 @@ swatch: ["#120F14", "#E8323C", "#1FA35B", "#F6C445", "#F4EDE4"]
 winsBack: ["glow"]
 finish: [fluorescent]
 tier: short
+source: {"prompt":"54ebbca9"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 読める文字や意味不明な偽文字、整然とした看板1枚だけの構成、サイバーパンクの紫とシアン、雨に濡れたディストピア、埋め草の提灯や龍。
 
 ## 画像生成プロンプトのテンプレート
-`Hong Kong street-signage scene showing {subject}: dense stacked neon tubes and painted enamel signboards projecting over a narrow night street, red and green dominant with warm white, soft glow in damp air, reflections on wet pavement. No readable text, no logos, no faces.`
+`{subject}を表した香港の街角の看板の場面：夜の狭い通りに突き出して密に重なるネオン管とエナメル塗りの看板、赤と緑を主色に暖かい白を添え、湿った空気に広がる柔らかな輝き、濡れた舗道への反射。読める文字なし、ロゴなし、顔なし。`

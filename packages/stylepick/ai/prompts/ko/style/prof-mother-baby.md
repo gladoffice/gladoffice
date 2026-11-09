@@ -7,6 +7,7 @@ swatch: ["#FFF9F4", "#F6CDBE", "#BFDCD1", "#F4E3A8", "#5E5650"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"39309dbf"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 보따리를 든 황새, 여아는 분홍 남아는 파랑이라는 구분, 눈이 큰 만화 아기, 알파벳 블록 클립아트, 모든 페이지의 손에 안긴 작은 발.
 
 ## 이미지 프롬프트 템플릿
-`Mother-and-baby visual style showing {subject}: calm nursery in soft morning light, knitted blanket, wooden toys, cotton muslins and a crib, gentle pastel peach, mint and butter palette, rounded soft forms, quiet composition. No text, no logos, no faces.`
+`출산·육아 비주얼 스타일로 표현한 {subject}: 부드러운 아침 빛이 드는 차분한 아기방, 니트 담요, 나무 장난감, 면 모슬린 천, 아기 침대, 은은한 파스텔 피치, 민트, 버터 팔레트, 둥글고 부드러운 형태, 고요한 구도. 텍스트, 로고, 얼굴을 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 세이지나 점토색처럼 예상 밖의 부드러운 색 하나를 고르고 성별 색 구분을 버리세요. 접은 면 모슬린의 직조와 부드러운 접힘 가장자리가 보이도록 가까이 촬영하세요. 성장 단계를 아이콘 대신 차분한 타임라인으로 그리세요.

@@ -7,6 +7,7 @@ swatch: ["#D8C9A8", "#6E8CA0", "#B5643E", "#3E4A3A", "#EFE9DC"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a148326d"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 ファンタジー風の発光、複数の奇跡が競い合う構図、ホラー、夢のようなぼかし、漫画的なシュルレアリスム。
 
 ## 画像生成プロンプトのテンプレート
-`Magic realist painting of {subject}: an ordinary realistic everyday scene with one quietly impossible element painted with the same precision, calm clear light, muted natural palette, smooth surfaces, still atmosphere. No text, no logos, no faces.`
+`{subject}を描いたマジック・リアリズムの絵画：ありふれた写実的な日常の場面に、同じ精密さで描かれたありえない要素がひとつだけ静かに紛れている、穏やかで澄んだ光、くすんだ自然な色調、滑らかな表面、静まり返った空気。文字、ロゴ、顔は入れないでください。`

@@ -7,6 +7,7 @@ swatch: ["#7FB3D5", "#6E9A4E", "#D9B26A", "#C0392B", "#F2EAD8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"15c22fa7"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 大きな顔のクローズアップ、消失点が1つの深い遠近法、濁った色、宗教的な人物。
 
 ## 画像生成プロンプトのテンプレート
-`Mongol zurag painting style showing {subject}: wide panoramic steppe seen from slightly above, many tiny gers, horse herds and daily tasks spread evenly across rolling green hills, flat bright mineral colours with fine dark outlines, pale blue sky band, no single focal point. No text, no logos, no close-up faces, no religious figures.`
+`{subject}を表したモンゴル・ズラグの絵画：やや上空から見たパノラマの広い草原、起伏する緑の丘一面に均等に散らされた無数の小さなゲル、馬の群れ、日々の営み、細く暗い輪郭の平らで鮮やかな鉱物性の色、淡い青の空の帯、単一の焦点はなし。文字、ロゴ、顔のアップ、宗教的な人物は入れないでください。`

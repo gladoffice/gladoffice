@@ -7,6 +7,7 @@ swatch: ["#1B1D2B", "#F4E9C8", "#E25A3C", "#3F8CD6", "#6FBF5B"]
 winsBack: [hard-offset-shadow]
 finish: [matte]
 tier: full
+source: {"prompt":"ed559e69"}
 ---
 
 ## 表現方法
@@ -22,7 +23,7 @@ tier: full
 輪郭がぼけたりグリッドサイズが不均一だったりする偽のピクセルアート、16色を超える色、ディザのないグラデーション、同じ場面での異なるピクセルサイズの混在。
 
 ## 画像生成プロンプトのテンプレート
-`16-bit pixel art of {subject} with a limited palette of 16 colours, visible square pixels, no anti-aliasing, dithering for gradients, one light direction. No text, no logos, no people, no faces.`
+`16色の限られたパレットで描いた{subject}の16ビットのドット絵：四角いピクセルが見え、アンチエイリアスなし、グラデーションにはディザリング、光の方向は1つ。文字、ロゴ、人物、顔は入れないでください。`
 
 ## コードに関する注意
 生成画像は256×171ピクセルに縮小し、16色に減色してからニアレストネイバー法で6倍に拡大してください。`image-rendering: pixelated`で表示してください。UIにはピクセルのディスプレイ書体、直角の角、2pxの枠線、2pxの硬いピクセルシャドウを使えます。

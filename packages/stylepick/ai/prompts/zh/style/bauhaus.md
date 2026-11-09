@@ -7,6 +7,7 @@ swatch: ["#F1ECE0", "#D2342A", "#F2C12E", "#1F4E9C", "#1A1A1A"]
 winsBack: [basic-shape-clipart, svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"d9054934"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 渐变和阴影、装饰性衬线、居中对称的版式、粉彩化的三原色、装饰纹样。
 
 ## 生图提示词模板
-`Bauhaus poster composition of {subject}: circle, square and triangle in red, yellow and blue with heavy black bars, asymmetric diagonal layout on off-white lithographic paper, flat ink, one black-and-white photomontage fragment or one small woven-grid patch. No text, no letters, no logos, no faces.`
+`{subject}的包豪斯海报构图：红、黄、蓝的圆形、方形和三角形配粗黑条，米白色石版印刷纸上的不对称对角布局，平涂油墨，一块黑白照片拼贴碎片或一小块织物网格纹理。不要文字、字母、标志、人脸。`

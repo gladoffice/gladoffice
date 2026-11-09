@@ -7,6 +7,7 @@ swatch: ["#F5F1E8", "#5B1A24", "#1F3A5F", "#B89B5E", "#3A3A3A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"91253da5"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 공중에 던진 학사모, 모든 페이지의 휘장, 담쟁이덩굴 테두리, 잔디에서 웃는 학생, 지구본과 책 아이콘.
 
 ## 이미지 프롬프트 템플릿
-`University visual style showing {subject}: weathered stone, oak shelving and old paper in soft daylight, deep heritage red and navy with muted gold, calm symmetrical framing, generous negative space. No text, no logos, no crests, no graduation caps, no faces.`
+`{subject}의 모습을 담은 대학 시각 스타일: 부드러운 자연광 속의 풍화된 돌, 오크 서가, 오래된 종이, 깊은 전통의 붉은색과 네이비에 차분한 금색, 고요한 대칭 구도, 넉넉한 여백. 글자, 로고, 교표, 학사모, 얼굴은 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 연구 자체로 시작해 표본이나 원고 페이지를 가까이서 보여주세요. 오래된 평면도나 목록 카드 같은 기록 자료를 질감으로 쓰고 각 학부에 차분한 색을 주되 세리프는 유지하세요.

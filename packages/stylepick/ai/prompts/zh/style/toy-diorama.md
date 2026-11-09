@@ -7,6 +7,7 @@ swatch: ["#F3EEE6", "#2B2A28", "#E2574C", "#3D8FC7", "#F2C14E"]
 winsBack: [real-imagery]
 finish: [matte]
 tier: short
+source: {"prompt":"675e097c"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 真实的全尺寸场所、人物、有脸人偶、亮面CGI渲染、杂乱场景、品牌玩具。
 
 ## 生图提示词模板
-`Toy diorama photograph of {subject}: the subject built as a small tabletop miniature from painted wooden blocks, simple plastic toys and handmade miniatures, slightly out of scale, cheerful toy colours, rounded edges and visible paint strokes, close-up with shallow depth of field so near and far edges blur, soft side light and soft shadows on a plain backdrop. No text, no logos, no people, no figurines with faces.`
+`玩具微缩场景摄影，呈现{subject}：用彩绘木块、简单的塑料玩具和手工微缩模型在桌面上搭成的小型模型，比例略有失调，欢快的玩具色彩，圆润的边角和可见的涂刷笔触，近距离浅景深拍摄，远近边缘虚化，柔和的侧光与柔和的阴影，背景素净。不要文字、标志和人物，不要带脸的小人偶。`

@@ -7,6 +7,7 @@ swatch: ["#F1ECE0", "#D2342A", "#F2C12E", "#1F4E9C", "#1A1A1A"]
 winsBack: [basic-shape-clipart, svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"d9054934"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 그라데이션과 그림자, 장식적 세리프, 중앙 대칭 배치, 파스텔 원색, 장식은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Bauhaus poster composition of {subject}: circle, square and triangle in red, yellow and blue with heavy black bars, asymmetric diagonal layout on off-white lithographic paper, flat ink, one black-and-white photomontage fragment or one small woven-grid patch. No text, no letters, no logos, no faces.`
+`{subject}의 바우하우스 포스터 구성: 빨강, 노랑, 파랑의 원, 정사각형, 삼각형과 굵은 검은 막대, 오프화이트 석판 인쇄 종이 위의 비대칭 사선 배치, 평평한 잉크, 흑백 포토몽타주 조각 하나 또는 작은 직조 격자 패치 하나. 텍스트, 글자, 로고, 얼굴은 넣지 마세요.`

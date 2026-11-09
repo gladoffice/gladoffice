@@ -7,6 +7,7 @@ swatch: ["#D8C7A3", "#6E8B5A", "#3B6E8F", "#B5633C", "#F0EBE0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"29742527"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 비스듬한 각도, 광각 왜곡, 빽빽한 배치, 그림자를 없애는 정오의 빛.
 
 ## 이미지 프롬프트 템플릿
-`Straight top-down photograph of {subject}, flat lay for objects or drone view for places: camera pointing straight down, the scene reading as flat graphic patterns, long low-sun shadows, clean spacing. No text, no logos, no faces.`
+`바로 위에서 내려다본 {subject} 사진, 사물은 플랫 레이로, 장소는 드론 시점으로: 카메라를 바로 아래로 향하게 하여 장면이 평면적인 그래픽 패턴처럼 읽히고, 낮게 뜬 해가 드리우는 긴 그림자, 깔끔한 간격. 글자, 로고, 얼굴은 넣지 마세요.`

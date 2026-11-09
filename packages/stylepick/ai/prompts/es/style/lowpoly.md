@@ -7,6 +7,7 @@ swatch: ["#F6D7C3", "#A9C6E8", "#5E8C6A", "#E59A6C", "#3C4F6B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1a8a887e"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una forma facetada o un fondo de degradado triangulado.
 El sombreado suave, los miles de polígonos diminutos, las caras con texturas, los contornos en las facetas y los mosaicos aleatorios de triángulos sin forma.
 
 ## Plantilla de prompt de imagen
-`Low-poly 3D render of {subject}: a few hundred large triangular facets, flat shading, sharp edges, one directional light, soft five-colour palette, smooth peach-to-pale-blue gradient sky, open space around the subject. No text, no logos, no faces.`
+`Render 3D low poly de {subject}: unos cientos de grandes facetas triangulares, sombreado plano, aristas vivas, una luz direccional, paleta suave de cinco colores, cielo con degradado suave del melocotón al azul pálido, espacio abierto alrededor del sujeto. Sin texto, sin logotipos, sin rostros.`

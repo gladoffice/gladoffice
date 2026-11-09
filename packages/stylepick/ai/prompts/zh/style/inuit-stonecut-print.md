@@ -7,6 +7,7 @@ swatch: ["#F2EEE4", "#1E1E1E", "#3E6E8E", "#C2563A", "#9BA88A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6ac8880d"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 萨满变形与灵性形象、假文字、冰屋和皮大衣俗套、渐变、满版拥挤。
 
 ## 生图提示词模板
-`Inuit stonecut and stencil print showing {subject}: flat silhouettes of Arctic animals and birds printed from a carved stone block and stencils, solid black with one or two soft colours, slightly mottled ink, wide blank margins of fibrous paper. No text, no logos, no people, no faces, no spirit figures.`
+`因纽特石刻版画与模版印刷，呈现{subject}：北极动物和飞鸟的平面剪影，由雕刻的石块和模版印出，纯黑加一两种柔和的颜色，墨色略带斑驳，纤维纸宽阔的空白边距。不要文字、标志、人物、人脸、精灵形象。`

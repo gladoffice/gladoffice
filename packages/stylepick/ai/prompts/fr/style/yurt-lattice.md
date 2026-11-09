@@ -7,6 +7,7 @@ swatch: ["#B3342B", "#E9DEC7", "#D99A2B", "#2A1F1A", "#8C6B4A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c32b2fe9"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que les perches rayonnantes et la couronne ronde comme cadre circu
 Les personnages en costume, les souvenirs touristiques, le mobilier moderne, l’éclairage artificiel, un sol encombré qui cache la structure.
 
 ## Modèle de prompt d’image
-`Central Asian yurt interior showing {subject}: red-painted criss-cross willow lattice wall, slender curved roof poles radiating up to a round wooden crown with a disc of daylight, woven bands with red, ochre and black zigzags, cream felt walls, open centre, low eye level. No text, no logos, no people, no faces.`
+`Intérieur de yourte d’Asie centrale montrant {subject} : mur de treillis croisé en saule peint en rouge, fines perches de toit courbes qui rayonnent jusqu’à une couronne de bois ronde avec un disque de lumière du jour, bandes tissées aux zigzags rouges, ocre et noirs, murs en feutre crème, centre dégagé, point de vue bas. Pas de texte, pas de logo, pas de personne, pas de visage.`

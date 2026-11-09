@@ -7,6 +7,7 @@ swatch: ["#EEE6D6", "#2E2621", "#9A8F84", "#C49B66"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"87c7c58a"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 完全に直線的な線、鮮やかな色、機械製ラグの平坦な質感、演出された民族風の小道具は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`{subject} with a Moroccan Middle Atlas wool rug: thick undyed cream wool pile, irregular hand-drawn dark brown lozenge grid and zigzag lines, shaggy uneven texture, soft daylight in a plain plaster room. No text, no logos, no faces.`
+`モロッコ中部アトラスのウール絨毯と組み合わせた{subject}：染めていない厚手のクリーム色のウールの毛足、不規則な手描き風の濃い茶色の菱形格子とジグザグ線、長くふぞろいな毛足の質感、飾り気のない漆喰の部屋にやわらかな昼光。文字、ロゴ、顔は入れない。`

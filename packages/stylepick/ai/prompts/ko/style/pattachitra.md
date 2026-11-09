@@ -7,6 +7,7 @@ swatch: ["#F2E3C2", "#B8321F", "#E3A72F", "#1E1E1E", "#2F6B4F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9e4316f9"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 신, 사원 장면이나 신화 인물, 음영과 원근법, 파스텔색, 가늘고 주저하는 윤곽선.
 
 ## 이미지 프롬프트 템플릿
-`Pattachitra cloth painting style showing {subject}: flat mineral red, yellow ochre, white and black on chalk-primed cloth, firm even black outlines, no shading, stylised trees, lotus, fish, birds and elephants, several nested ornate borders of flowers and creepers. No text, no logos, no deities, no religious figures, no faces.`
+`{subject}의 모습을 담은 파타치트라 천 그림 스타일: 백악 바탕칠을 한 천 위에 평평하게 칠한 광물성 빨강, 황토색 노랑, 흰색, 검정, 단단하고 고른 검은 윤곽선, 음영 없음, 양식화된 나무, 연꽃, 물고기, 새, 코끼리, 꽃과 덩굴로 이루어진 화려한 겹 테두리 여러 겹. 글자, 로고, 신, 종교적 인물, 얼굴은 넣지 마세요.`

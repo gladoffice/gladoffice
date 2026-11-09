@@ -7,6 +7,7 @@ swatch: ["#5A6470", "#8C8F7A", "#A65E3C", "#2F3D52", "#C9C2A8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"84af09a1"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 선명한 현대적 셰이딩, 고해상도 텍스처, 실시간 반사, 알아볼 수 있는 게임 캐릭터나 콘솔 브랜드, 안티앨리어싱으로 매끈해진 가장자리.
 
 ## 이미지 프롬프트 템플릿
-`Late-1990s home console 3D render of {subject}: low polygon count, small blurry warped textures, jittery vertices, ordered dithering, thick grey-blue distance fog, low resolution scaled up, flat vertex lighting. No text, no interface, no logos, no game characters, no faces.`
+`{subject}의 1990년대 후반 가정용 콘솔 3D 렌더: 낮은 폴리곤 수, 작고 흐릿하게 뒤틀린 텍스처, 떨리는 버텍스, 정렬 디더링, 짙은 회청색 원거리 안개, 낮은 해상도를 키운 화면, 평평한 버텍스 라이팅. 텍스트, 인터페이스, 로고, 게임 캐릭터, 얼굴은 넣지 마세요.`

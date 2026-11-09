@@ -7,6 +7,7 @@ swatch: ["#24426B", "#B23A2E", "#EDE3CF", "#2A2522", "#7C7A4A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"94e480ca"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un pequeño motivo estampado con tinta ligeramente desigual y repítel
 Repeticiones digitales perfectas, degradados, más de tres colores y collages boho que mezclen patrones sin relación.
 
 ## Plantilla de prompt de imagen
-`Hand block-printed cotton showing {subject} as a small repeating motif: carved wooden block impressions in indigo and madder red on ecru, half-drop repeat, slight misregistration and uneven ink density, printed border band, visible cotton weave. No text, no logos, no faces.`
+`Algodón estampado a mano con bloques que muestra {subject} como un pequeño motivo repetido: impresiones de bloque de madera tallado en índigo y rojo de rubia sobre crudo, repetición en media caída, leve desajuste de registro y densidad de tinta despareja, banda de orla estampada, trama de algodón visible. Sin texto, sin logotipos, sin rostros.`

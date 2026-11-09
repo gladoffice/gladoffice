@@ -7,6 +7,7 @@ swatch: ["#5E7A3A", "#3E3427", "#F0EEE8", "#8E9AA3", "#2A2A2A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"46f95b93"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 童話の丸い穴蔵、高彩度の緑、晴れた青空、丸太小屋の壁。
 
 ## 画像生成プロンプトのテンプレート
-`North Atlantic turf houses showing {subject}: a row of low wooden gables set into thick walls of stacked turf and stone, grass-covered roofs merging with the hillside, white and tarred timber fronts, misty overcast northern light, open moorland. No text, no logos, no people, no faces.`
+`{subject}を表した北大西洋の芝屋根の家：積み上げた芝と石の厚い壁に埋め込まれた低い木造の切妻の並び、丘の斜面に溶け込む草に覆われた屋根、白とタール塗りの木の正面、霧がかった曇り空の北国の光、開けた荒野。文字、ロゴ、人物、顔は入れない。`

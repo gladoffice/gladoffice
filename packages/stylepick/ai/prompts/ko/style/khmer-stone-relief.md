@@ -7,6 +7,7 @@ swatch: ["#8C7F78", "#B59B8E", "#4E4A42", "#6F7A55", "#D9CFC2"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e43a9f15"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 신상, 무용수나 사원 설화, 매끈한 새 돌, 금색 페인트, 정글 속 폐허의 상투적 표현.
 
 ## 이미지 프롬프트 템플릿
-`Khmer sandstone relief showing {subject}: deep-cut foliage scrolls, lotus buds and repeated rosettes on a lintel and pilasters, weathered grey-pink sandstone with lichen, raking late-afternoon sunlight. No text, no logos, no deities, no religious figures, no faces.`
+`{subject}의 모습을 담은 크메르 석조 부조: 인방과 벽기둥에 깊이 새긴 잎사귀 소용돌이, 연꽃 봉오리, 반복되는 로제트, 이끼가 낀 풍화된 회분홍 사암, 늦은 오후의 비스듬한 햇빛. 글자, 로고, 신, 종교적 인물, 얼굴은 넣지 마세요.`

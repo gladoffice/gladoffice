@@ -7,6 +7,7 @@ swatch: ["#111111", "#FF3EA5", "#F6E94B", "#3B5BDB", "#EDEDED"]
 winsBack: []
 finish: [fluorescent]
 tier: short
+source: {"prompt":"4722799d"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 整然とした中央対称、パステルの柔らかさ、3Dレンダリング、シンセウェーブ風の夕日やクロム、主題が消えるほど多いレイヤー。
 
 ## 画像生成プロンプトのテンプレート
-`1980s new-wave graphic showing {subject}: layered flat colour fields, halftone strips and grid-paper textures, tilted overlapping blocks breaking the grid, small squiggles and triangles, hot pink and electric yellow accents on black. No text, no logos, no faces.`
+`{subject}を表した1980年代のニューウェーブのグラフィック：重ねた平らな色面、ハーフトーンの帯と方眼紙の質感、グリッドを崩す傾いて重なるブロック、小さなうねり線と三角形、黒地にホットピンクとエレクトリックイエローのアクセント。文字、ロゴ、顔は入れないでください。`

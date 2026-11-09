@@ -7,6 +7,7 @@ swatch: ["#0E1A33", "#1F3A68", "#F2B441", "#E3463C", "#BFD3E6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"17c99f56"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 순수한 검은 하늘, 날아간 눈부심, 별빛 필터, 정지한 부분의 손떨림, HDR 후광.
 
 ## 이미지 프롬프트 템플릿
-`Long-exposure night photograph of {subject}: deep blue-hour sky, streaking light trails from moving lights, glassy smooth water, sharp static structures, tripod stillness. No text, no logos, no people, no faces.`
+`{subject}의 장노출 야경 사진: 깊은 블루 아워 하늘, 움직이는 불빛이 남긴 긴 빛줄기, 유리처럼 매끄러운 물, 선명하게 서 있는 구조물, 삼각대로 고정한 정적. 글자, 로고, 사람, 얼굴은 넣지 마세요.`

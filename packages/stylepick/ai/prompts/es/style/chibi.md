@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#2B2B2B", "#FF8FA8", "#7FD3F7", "#FFE066"]
 winsBack: [basic-shape-clipart]
 finish: [matte]
 tier: short
+source: {"prompt":"6c22e7b9"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un objeto comprimido en una forma baja y redonda con un contorno grues
 Caras hechas con puntos en los objetos, paleta solo pastel, proporciones realistas, detalles finos, líneas de boceto.
 
 ## Plantilla de prompt de imagen
-`Chibi super-deformed anime style of {subject}: every object squashed into short, round, top-heavy proportions, big simplified shapes on tiny bases, small details dropped, thick soft rounded outlines, flat bright cel colours with one simple white highlight each, bouncy and cute. No faces on objects, no text, no logos, no people.`
+`Estilo anime chibi superdeformado de {subject}: cada objeto aplastado en proporciones cortas, redondas y más pesadas arriba, formas grandes y simplificadas sobre bases diminutas, detalles pequeños eliminados, contornos gruesos, suaves y redondeados, colores de cel planos y vivos con un único brillo blanco sencillo cada uno, saltarín y adorable. Sin rostros en los objetos, sin texto, sin logotipos, sin personas.`

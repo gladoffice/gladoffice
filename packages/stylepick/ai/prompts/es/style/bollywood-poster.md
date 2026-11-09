@@ -7,6 +7,7 @@ swatch: ["#D62828", "#F28C28", "#1D3557", "#F6D743", "#141414"]
 winsBack: []
 finish: [matte, gradient]
 tier: short
+source: {"prompt":"8a209ac5"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo la iluminación de contorno dramática de dos colores, rojo intenso y 
 Letras pintadas dentro de la imagen, actores reales, sombreado digital plano y composiciones tranquilas o equilibradas.
 
 ## Plantilla de prompt de imagen
-`Hand-painted 1970s Indian cinema poster style showing {subject}: glossy enamel and oil paint, one large central scene with smaller vignettes at different scales, dramatic rim light in red and blue, airbrushed sky gradients, strong diagonals. No text, no title lettering, no logos, no real people.`
+`Estilo de cartel de cine indio pintado a mano de los años 70 que muestra {subject}: esmalte brillante y pintura al óleo, una gran escena central con viñetas más pequeñas a distintas escalas, dramática luz de contorno en rojo y azul, degradados de cielo a aerógrafo, fuertes diagonales. Sin texto, sin letras de título, sin logotipos, sin personas reales.`

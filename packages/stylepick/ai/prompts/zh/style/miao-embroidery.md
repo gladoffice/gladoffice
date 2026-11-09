@@ -7,6 +7,7 @@ swatch: ["#1C1F33", "#C62A3A", "#E8B23A", "#2F8F5B", "#E05A9A"]
 winsBack: [saturation-cap]
 finish: [matte]
 tier: short
+source: {"prompt":"b286306e"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 盛装或银饰人物、没有线迹的平涂、粉彩配色、写实动物。
 
 ## 生图提示词模板
-`Miao embroidery style showing {subject}: dense satin-stitch and braided-stitch needlework on near-black indigo cloth, flattened stylised butterflies, fish, birds and spirals mirrored around an axis, crimson, magenta, golden yellow and leaf green threads, visible thread sheen, almost no empty ground. No text, no logos, no people, no faces, no costumes.`
+`苗绣风格，呈现{subject}：近乎黑色的靛蓝布上密集的缎面绣和辫绣，扁平风格化的蝴蝶、鱼、鸟和螺旋纹绕轴镜像排布，深红、品红、金黄和叶绿色丝线，丝线光泽清晰可见，几乎没有留白。不要文字、标志、人物、人脸和服饰。`

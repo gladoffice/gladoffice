@@ -7,6 +7,7 @@ swatch: ["#F2ECDD", "#1E1E1E", "#7A7A72", "#B8432F", "#6E8A4A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"fd594bc6"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un trait d’encre hardi et mouillé qui finit en pinceau sec
 Les sceaux et inscriptions, le détail cerné puis rempli, la perspective occidentale, une texture de papier numérique, une feuille encombrée.
 
 ## Modèle de prompt d’image
-`Chinese xieyi freehand brush painting of {subject}: bold wet brushstrokes, splashed and bleeding ink on raw xuan paper, scorched black to pale grey washes, a few touches of vermilion and green, dry-brush streaks, more than half the paper empty. No text, no seals, no calligraphy, no logos.`
+`Peinture chinoise xieyi à main levée au pinceau de {subject} : coups de pinceau humides et audacieux, encre éclaboussée et qui bave sur du papier xuan brut, lavis du noir brûlé au gris pâle, quelques touches de vermillon et de vert, traînées de pinceau sec, plus de la moitié du papier vide. Pas de texte, pas de sceau, pas de calligraphie, pas de logo.`

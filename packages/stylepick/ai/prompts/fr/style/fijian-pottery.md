@@ -7,6 +7,7 @@ swatch: ["#8A3E22", "#C4733F", "#3B2418", "#D9A65A", "#E6D3B3"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"2d6b00f9"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que le lustre ambré de la résine sur l’argile enfumée.
 Symétrie de tournage, glaçures colorées, blanc porcelaine, air de vitrine de musée.
 
 ## Modèle de prompt d’image
-`Fijian village pottery showing {subject}: hand-built paddled earthenware in warm red-brown clay with dark fire clouds, coated while hot with tree resin for an amber gloss, incised and impressed bands near the rim. No text, no logos, no people, no faces.`
+`Poterie de village fidjienne représentant {subject} : terre cuite montée à la main et battue à la palette, argile brun-rouge chaude avec des nuages de feu sombres, enduite à chaud de résine d’arbre pour un brillant ambré, bandes incisées et imprimées près du bord. Sans texte, sans logo, sans personne, sans visage.`

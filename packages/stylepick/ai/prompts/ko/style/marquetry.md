@@ -7,6 +7,7 @@ swatch: ["#E8D3A8", "#C08A4B", "#6B3F22", "#2A1C14", "#B57B4A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"3352d2b4"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 그리거나 인쇄한 나무 질감, 모든 곳에서 같은 방향인 나뭇결, 잘게 부서진 작은 조각, 번쩍이는 플라스틱 광택.
 
 ## 이미지 프롬프트 템플릿
-`Pictorial marquetry panel depicting {subject}: picture assembled from cut wood veneers of different species and grain directions, pale maple, honey oak, walnut and ebony, shading made by scorching veneer edges in hot sand, thin inlaid border stringing, satin finish. No text, no logos, no faces.`
+`{subject}의 모습을 담은 회화적 마케트리 패널: 수종과 나뭇결 방향이 서로 다른 얇은 목재 단판을 잘라 맞춰 만든 그림, 연한 단풍나무, 꿀빛 참나무, 호두나무, 흑단, 뜨거운 모래에 단판 가장자리를 그을려 만든 음영, 가는 줄 상감 테두리, 새틴 마감. 텍스트, 로고, 얼굴을 넣지 마세요.`

@@ -7,6 +7,7 @@ swatch: ["#EDE7DA", "#C9893B", "#7F7A70", "#2B2A27", "#6E8B5A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0860cc73"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 유리 커튼월, 흐린 하늘의 회색빛, 무거운 브루탈리즘 덩어리, 진부한 사원 지붕.
 
 ## 이미지 프롬프트 템플릿
-`New Khmer Architecture showing {subject}: 1960s tropical modernist concrete building with folded roof, deep brise-soleil sunscreens, raised floor on pilotis, shaded breezeway, white and ochre walls, harsh midday sun casting strong patterned shadows, palms. No text, no logos, no people, no faces.`
+`{subject}의 모습을 담은 신크메르 건축: 접힌 지붕, 깊은 브리즈 솔레유 차양, 필로티 위로 띄운 바닥, 그늘진 바람길을 갖춘 1960년대 열대 모더니즘 콘크리트 건물, 흰색과 황토색 벽, 강한 한낮 햇빛이 드리우는 뚜렷한 무늬 그림자, 야자나무. 텍스트, 로고, 사람, 얼굴을 넣지 마세요.`

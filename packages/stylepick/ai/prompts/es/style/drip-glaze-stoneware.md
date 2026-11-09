@@ -7,6 +7,7 @@ swatch: ["#E8DFD2", "#B9A58A", "#2F4A54", "#6E8F7A", "#8A4B2F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4ebbc46b"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un borde de esmalte brillante que chorree sobre arcilla moteada.
 Esmalte industrial uniforme, formas de colada perfectamente simétricas, grietas y reparaciones visibles, esmalte que fluya hacia arriba.
 
 ## Plantilla de prompt de imagen
-`{subject} interpreted as studio stoneware with a reactive drip glaze: speckled buff clay body, a thick glossy glaze in two contrasting colours running down and pooling just above an unglazed foot, iron flecks and colour variegation, visible throwing rings, soft window light on a plain table. No text, no logos, no faces.`
+`{subject} interpretado como gres de estudio con esmalte chorreado reactivo: pasta de arcilla beige moteada, un esmalte grueso y brillante en dos colores contrastados que resbala y se acumula justo encima de un pie sin esmaltar, motas de hierro y variación de color, marcas de torno visibles, luz suave de ventana sobre una mesa lisa. Sin texto, sin logotipos, sin rostros.`

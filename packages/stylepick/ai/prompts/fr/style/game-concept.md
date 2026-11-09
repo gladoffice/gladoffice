@@ -7,6 +7,7 @@ swatch: ["#2B2F36", "#6C7A89", "#C98B4F", "#E8D8B8", "#3E5C4A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"3fdf12e4"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que la brume sur trois plans de profondeur avec une lumière drama
 Un détail uniforme partout, un rendu photoréaliste léché, la copie d’univers ou de personnages connus, les couleurs sursaturées, des silhouettes confuses.
 
 ## Modèle de prompt d’image
-`Painterly game concept art showing {subject}: loose confident digital brushwork, three clear depth planes with atmospheric haze, dramatic directional light, muted palette with one accent, detail only at the focal point. No text, no logos, no copyrighted characters.`
+`Concept art de jeu vidéo à l’aspect peint représentant {subject} : coup de pinceau numérique ample et assuré, trois plans de profondeur nets avec brume atmosphérique, lumière directionnelle spectaculaire, palette sourde avec un seul accent, détails seulement au point focal. Sans texte, sans logo, sans personnage protégé par le droit d’auteur.`

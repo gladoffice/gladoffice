@@ -7,6 +7,7 @@ swatch: ["#FAF7F0", "#E63B2E", "#F7C531", "#2B6CC4", "#3FA34D"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1f54a38d"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 精准的线条、毛笔笔触、混过头的脏棕色、老练的手法装作稚拙。
 
 ## 生图提示词模板
-`Finger painting of {subject} with thick poster paint on white paper: visible fingerprints and smudges, swirls where wet colors mixed, primary colors, chunky wobbly shapes, joyful mess. No text, no logos, no faces.`
+`白纸上用浓稠水粉颜料手指画出的{subject}：可见的指纹和涂抹痕，湿颜色混合处的漩涡，原色，粗壮摇晃的形状，快乐的一团混乱。不要文字、标志、人脸。`

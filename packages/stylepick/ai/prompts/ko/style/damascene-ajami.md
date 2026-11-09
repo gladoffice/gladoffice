@@ -7,6 +7,7 @@ swatch: ["#7A1E22", "#2F5A3C", "#1F3B66", "#C7A04A", "#E9DCC1"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"5daf86fa"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 평평한 인쇄 장식, 온통 금색인 표현, 밝은 파스텔 도장, 인물이나 경전 패널.
 
 ## 이미지 프롬프트 템플릿
-`{subject} framed by Ajami painted woodwork: wooden panels with raised gesso relief, deep red, green and blue paint, gold leaf on the raised edges, dense floral sprays and scrolling cartouches, warm lamplight with soft gold glints. No text, no logos, no faces, no religious figures.`
+`아자미 채색 목공으로 둘러싼 {subject}: 석고 부조가 돋은 나무 패널, 짙은 빨강·초록·파랑 칠, 돋은 가장자리에 금박, 빽빽한 꽃다발과 소용돌이 카르투슈, 부드러운 금빛 반짝임이 있는 따뜻한 램프 불빛. 글자, 로고, 얼굴, 종교적 인물은 넣지 마세요.`

@@ -7,6 +7,7 @@ swatch: ["#F3EBDD", "#6E8B74", "#C25B56", "#D9B37A", "#3B3A36"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"3fedf2b7"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 궁중극 의상 클로즈업, 온통 붉은 등과 금색으로 채우기, 장식용 서예와 인장, 번쩍이는 CGI.
 
 ## 이미지 프롬프트 템플릿
-`Classical Chinese novel-of-manners mood for {subject}: a refined walled garden with pavilions, moon gates, rockeries and a lotus pond, layered courtyards seen through openings, embroidered silk details, fine gongbi line and soft mineral color on silk. No text, no calligraphy, no seals, no logos, no faces.`
+`{subject}에 어울리는 중국 세정소설 분위기: 정자, 월문, 가산, 연꽃 연못이 있는 고아한 담장 정원, 트인 틈으로 보이는 겹겹의 안뜰, 수놓은 비단 디테일, 비단 위의 섬세한 공필 선과 부드러운 광물성 채색. 텍스트, 서예, 인장, 로고, 얼굴은 넣지 마세요.`
 
 ## 카피의 어조
 여유 있는 3인칭 서술에 음식, 옷감, 자리 배치, 누가 먼저 말하는지 같은 집안의 세부를 풍성하게 넣으세요. 대화에 신분과 감정을 담고 운명은 조용히 바뀌게 하세요. 현대 심리학 용어와 멜로드라마는 피하세요. 예: 그날 저녁 매실주는 두 번 데워졌지만, 여전히 누구도 그 빚을 입에 올리지 못했다.

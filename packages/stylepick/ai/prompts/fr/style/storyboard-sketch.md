@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#2B2B2B", "#9E9E9E", "#C9C9C9", "#D2453A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7bc34c42"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une rangée de cases tracées à la règle, avec des masses a
 L’illustration finie et détaillée, des cadrages identiques, les faux dialogues ou légendes, la couleur pleine, les bulles.
 
 ## Modèle de prompt d’image
-`Storyboard sketch sheet showing {subject}: four to six ruled rectangular frames in sequence, quick pencil drawing with grey marker tonal blocking, varied shots from wide to close, strong perspective, red arrows for camera moves, white paper. No text, no captions, no logos, no detailed faces.`
+`Planche de croquis de storyboard montrant {subject} : quatre à six cadres rectangulaires tracés à la règle, en séquence, dessin rapide au crayon avec aplats de valeurs au marqueur gris, plans variés du large au gros plan, perspective marquée, flèches rouges pour les mouvements de caméra, papier blanc. Pas de texte, pas de légende, pas de logo, pas de visage détaillé.`

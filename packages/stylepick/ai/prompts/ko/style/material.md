@@ -7,6 +7,7 @@ swatch: ["#F7F7F5", "#2F6FDB", "#F2B632", "#E2E2DE", "#263238"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7a75e171"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 종이 입자감, 딱딱하게 어긋난 그림자, 네 단계가 넘는 깊이, 종이 위 그라데이션, 카드 안의 카드.
 
 ## 이미지 프롬프트 템플릿
-`Material paper-layers illustration showing {subject}: flat coloured geometric sheets stacked at different heights, crisp edges, soft realistic drop shadows, one bold primary and one bright accent on white. No text, no logos, no faces, no interface elements.`
+`{subject}의 모습을 담은 머티리얼 종이 레이어 일러스트: 서로 다른 높이로 쌓은 평평한 색 기하학 종이, 선명한 모서리, 부드럽고 사실적인 드롭 섀도, 흰색 위에 굵은 원색 하나와 선명한 포인트 색 하나. 텍스트, 로고, 얼굴, 인터페이스 요소를 넣지 마세요.`

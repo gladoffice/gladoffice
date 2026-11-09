@@ -7,6 +7,7 @@ swatch: ["#05060F", "#1B3B8C", "#B5179E", "#F7A541", "#FCE8C3"]
 winsBack: [glow, pure-black]
 finish: [gradient]
 tier: short
+source: {"prompt":"e25aeb9b"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 휘감김 없는 딱딱한 기하학 반복, 무지개 노이즈, 검정 이외의 배경, 주제를 그대로 그린 묘사는 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Fractal flame artwork evoking {subject}: luminous wispy filaments folding into self-similar spirals and veils on a black background, smooth glowing colour transitions from deep blue through magenta to amber, intricate detail repeating at every scale. No text, no logos, no faces.`
+`{subject}에서 영감을 받은 프랙털 플레임 작품: 검은 배경 위에서 자기 유사적인 나선과 베일 모양으로 접히는 빛나는 가는 필라멘트, 짙은 파랑에서 마젠타를 거쳐 호박색으로 이어지는 매끄럽고 빛나는 색 전환, 모든 스케일에서 반복되는 정교한 디테일. 텍스트 없음, 로고 없음, 얼굴 없음.`

@@ -7,6 +7,7 @@ swatch: ["#EFE8D8", "#1E1E1E", "#8A8579", "#C9C0AC"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"09f89bac"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 회색 워시, 채색, 만화 속 속도선과 말풍선, 느슨하거나 불균일한 해칭, 카메라 각도감이 없는 평평한 구도.
 
 ## 이미지 프롬프트 템플릿
-`Chinese picture-story-book illustration of {subject}, 1960s–80s style: fine steel-pen lines, cross-hatched shadows in several densities, black ink on off-white paper, cinematic framing with a clear close-up or long shot. No text, no captions, no speech balloons, no logos, no colour.`
+`{subject}의 1960~80년대식 중국 연환화 삽화: 철필로 그은 가는 선, 여러 농도로 교차 해칭한 그림자, 미색 종이에 검은 잉크, 분명한 클로즈업 또는 롱샷의 영화 같은 구도. 글자, 캡션, 말풍선, 로고, 색은 넣지 마세요.`

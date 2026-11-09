@@ -7,6 +7,7 @@ swatch: ["#F7F6F2", "#1C1C1C", "#BDBAB3", "#8C8A85"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"08d76684"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 奥行きのない平面の線画、太い金属棒、色付きの針金、混み合った背景、小さな針金の玩具車。
 
 ## 画像生成プロンプトのテンプレート
-`Wire line sculpture of {subject}: one continuous bent black steel wire forming a three-dimensional contour drawing in the air, hung slightly in front of a white wall, a crisp cast shadow repeating the lines, minimal and airy, single directional light. No text, no logos, no faces.`
+`{subject}を表した針金による線の彫刻：1本続きの曲げた黒い鋼線が空中に立体的な輪郭線の絵を描き、白い壁のわずかに手前に吊るし、線を繰り返すくっきりした落ち影、ミニマルで軽やか、単一方向の光。文字、ロゴ、顔は入れない。`

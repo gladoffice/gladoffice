@@ -7,6 +7,7 @@ swatch: ["#F1E9D8", "#C9A46A", "#6B7F4E", "#4A4038", "#9EB4C8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"89dabcc0"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 柔らかくぼかした立体表現、印象派の細かく分割した筆触、彩度の高い色、背の高い縦長画面、細密な描写。
 
 ## 画像生成プロンプトのテンプレート
-`Macchiaioli painting of {subject}: a small horizontal panel built from flat patches of sunlight and shadow, white walls, dusty roads and Tuscan fields, strong value contrast, no blended edges. No text, no logos, no human faces.`
+`{subject}を描いたマッキアイオーリの絵画：陽光と影の平らな斑点で組み立てた小さな横長のパネル、白い壁、埃っぽい道、トスカーナの畑、強い明暗の対比、ぼかしのない縁。文字、ロゴ、人の顔は入れないでください。`

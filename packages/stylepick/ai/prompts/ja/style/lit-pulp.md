@@ -7,6 +7,7 @@ swatch: ["#F2E3C4", "#C8281E", "#F2B705", "#1E3A5F", "#2A2522"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c5f1f234"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 危機に陥る乙女の紋切り型、流血、整ったデジタルグラデーション、真っ白な紙、雑誌の題字の模倣。
 
 ## 画像生成プロンプトのテンプレート
-`Pulp-magazine cover painting of {subject}: lurid saturated oils, dramatic diagonal staging, hard rim light, cheap rough yellowed newsprint texture with slight ink misregistration. No text, no lettering, no logos, no faces.`
+`{subject}を描いたパルプ雑誌の表紙絵：どぎつく彩度の高い油彩、劇的な対角線の演出、硬いリムライト、わずかな版ずれを伴う安っぽく粗い黄ばんだ新聞用紙の質感。テキストなし、レタリングなし、ロゴなし、顔なし。`
 
 ## 文章の語り口
 三人称の短く力強い文を書いてください。強い動詞を使い、区切りごとに先を気にさせ、感嘆符は全文で1つにしてください。読者への目配せを保ち、冷笑はしません。例：四十三階の明かりが消え、下のほうで誰かが笑い始めた。

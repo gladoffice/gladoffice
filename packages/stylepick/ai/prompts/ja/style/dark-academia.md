@@ -7,6 +7,7 @@ swatch: ["#2B1E16", "#4A3424", "#2F3D2C", "#8C6A43", "#E3D4B4"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b6adaca2"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 ページの読める文字、明るい現代的な照明、清潔でミニマルな机、漫画風の頭蓋骨。
 
 ## 画像生成プロンプトのテンプレート
-`Dark academia painting of {subject}: candlelit wood-panelled library, stacked clothbound books, brass lamp and inkwell, dust in a single beam of window light, deep browns and bottle greens, oil-paint texture. No text, no logos, no readable writing, no faces.`
+`{subject}のダークアカデミアの絵画：蝋燭の灯る板張りの図書室、積み重ねた布装の本、真鍮のランプとインク壺、窓から差す一筋の光の中の埃、深い茶色とボトルグリーン、油絵具の質感。文字、ロゴ、読める文章、顔は入れない。`

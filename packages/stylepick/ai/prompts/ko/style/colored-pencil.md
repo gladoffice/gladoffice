@@ -7,6 +7,7 @@ swatch: ["#FBF8F2", "#C25B4E", "#5E8C6A", "#4F6D9A", "#E3B85C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"5caa1807"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 선명한 단색 채움, 두꺼운 검은 윤곽, 왁스 크레용 같은 질감, 온통 눌러 문질러 낸 광택.
 
 ## 이미지 프롬프트 템플릿
-`Colored-pencil illustration of {subject}: built from fine layered strokes, soft realistic blending, visible paper texture in the mid-tones, background left mostly white. No text, no logos, no faces.`
+`{subject}의 색연필화: 가는 획을 여러 겹 쌓아 만들고, 부드럽고 사실적인 블렌딩, 중간 톤에서 보이는 종이 질감, 배경은 대부분 흰색으로 남김. 글자, 로고, 얼굴은 넣지 마세요.`

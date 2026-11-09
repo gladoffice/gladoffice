@@ -7,6 +7,7 @@ swatch: ["#C8452D", "#3F8F6F", "#E0B04A", "#2F5D9A", "#F1E7D0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e75fd42d"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 写実的な陰影、中国画や日本画の作法を混ぜること、シャーマンの儀礼画像、民族衣装を着た人物。
 
 ## 画像生成プロンプトのテンプレート
-`Korean minhwa folk painting of {subject}: flat mineral colours on textured hanji paper, firm ink outlines, mixed viewpoints, peonies, magpies, fish or stacked books, playful exaggeration, decorative near-symmetric layout. No text, no seals, no logos, no religious figures, no people.`
+`{subject}を描いた韓国民画：質感のある韓紙に平らな鉱物性の色、しっかりした墨の輪郭、混在する視点、牡丹、カササギ、魚、積み重ねた本、遊び心のある誇張、装飾的でほぼ左右対称の配置。文字、印章、ロゴ、宗教的な人物、人物は入れないでください。`

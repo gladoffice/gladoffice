@@ -7,6 +7,7 @@ swatch: ["#F3EEE3", "#141414", "#B3261E", "#6E6A60"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"e94acd0b"}
 ---
 
 ## 표현 방법
@@ -22,7 +23,7 @@ tier: full
 매끈한 그라데이션, 미세한 사진 세부, 두께가 균일한 디지털 윤곽선, 두 가지를 넘는 잉크, 모든 곳에서 완벽한 핀 맞춤.
 
 ## 이미지 프롬프트 템플릿
-`Linocut relief print of {subject} with bold carved black shapes, visible gouge marks, high contrast, slight ink unevenness and paper texture, black plus one spot colour such as deep red. No text, no logos, no people, no faces, no signature.`
+`{subject}의 리놀륨 릴리프 판화: 굵게 파낸 검정 형태, 눈에 보이는 조각칼 자국, 높은 대비, 약간 고르지 않은 잉크와 종이 질감, 검정에 짙은 빨강 같은 별색 하나를 더함. 글자, 로고, 사람, 얼굴, 서명은 넣지 마세요.`
 
 ## 코드 참고 사항
 삽화는 생성한 래스터 이미지여야 해요. 깔끔한 SVG로는 파낸 질감을 살릴 수 없어요. 종이색을 바탕으로, 검정을 글자색으로 쓰고 별색 하나만 강조색으로 두세요. 제목에는 슬랩 세리프체나 폭이 좁은 디스플레이 서체가 어울려요.

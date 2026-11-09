@@ -7,6 +7,7 @@ swatch: ["#F3EBDD", "#2E4A5A", "#D9663B", "#E9B949", "#6F9A7A"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"82750e95"}
 ---
 
 ## Technique
@@ -22,7 +23,7 @@ N’empruntez qu’une forme opaque et plate de couleur forte derrière un titre
 Les contours, les dégradés, les reflets brillants, le détail photographique, plus de cinq couleurs, la perfection du vectoriel numérique.
 
 ## Modèle de prompt d’image
-`Gouache illustration of {subject} with flat opaque shapes and a matte finish, slight dry-brush texture at the edges, mid-century modern simplification, limited palette of four colours, clear silhouettes. No text, no logos, no people, no faces.`
+`Illustration à la gouache en aplats de {subject} avec des formes opaques et une finition mate, légère texture de pinceau sec sur les bords, simplification moderniste du milieu du siècle, palette limitée à quatre couleurs, silhouettes claires. Sans texte, sans logo, sans personne, sans visage.`
 
 ## Notes pour le code
 Les illustrations doivent être des bitmaps générés pour garder la texture de la brosse ; de simples formes décoratives peuvent être en SVG si elles restent plates, mates et dans les mêmes quatre couleurs. Prenez la couleur chaude du papier comme fond et le pigment le plus sombre pour le texte.

@@ -7,6 +7,7 @@ swatch: ["#111214", "#4A4C50", "#9A9C9E", "#E6E4DF"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d35bfb13"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 メロドラマ的な絶望のポーズ、窓の雨というありきたりな表現、暖かく居心地のよい色、装飾的な雑物。
 
 ## 画像生成プロンプトのテンプレート
-`Existentialist mood of {subject}: grey city cafe table by a window, empty street at dawn, stark black-and-white contrast, deep blacks and one cold light source, one empty seat as focus, large blank areas of wall and pavement. No text, no logos, no faces.`
+`{subject}を題材にした実存主義文学の雰囲気：窓辺の灰色の都市カフェのテーブル、夜明けの人けのない通り、白黒の強烈なコントラスト、深い黒と冷たい光源が1つ、焦点は空席が1つ、壁と舗道の大きな空白部分。テキストなし、ロゴなし、顔なし。`
 
 ## 文章の語り口
 一人称、現在形か直近の過去で、平明で明晰な文を使い、小さな行為や選択を装飾なしに記録してください。観察の後に一文か二文の思索を置き、そこで止めてください。自己憐憫、ポスター風の格言、大きな結論は避けてください。例：決めかねているうちにコーヒーは冷めた。結局決めたのは、ただ立ち上がるということだけだった。

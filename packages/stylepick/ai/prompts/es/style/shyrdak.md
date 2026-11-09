@@ -7,6 +7,7 @@ swatch: ["#B3262E", "#1F3A6E", "#F0E6D2", "#E3A21A", "#2A2A2A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9b6055fe"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una pareja de espirales de cuerno de carnero entrelazadas.
 Contornos sin relleno, más de cuatro colores, bordes vectoriales planos sin grosor de fieltro, composiciones asimétricas.
 
 ## Plantilla de prompt de imagen
-`Kyrgyz shyrdak felt style showing {subject}: interlocking ram's-horn spirals cut from two contrasting felts and fitted together, bold mirrored shapes outlined with thin stitched cord, red and dark blue or ochre and cream, thick soft felt texture, wide border. No text, no logos, no faces.`
+`Estilo de fieltro shyrdak kirguís que muestra {subject}: espirales entrelazadas de cuerno de carnero recortadas en dos fieltros contrastados y encajadas entre sí, formas atrevidas en espejo perfiladas con un fino cordón cosido, rojo y azul oscuro u ocre y crema, textura gruesa y suave de fieltro, borde ancho. Sin texto, sin logotipos, sin rostros.`

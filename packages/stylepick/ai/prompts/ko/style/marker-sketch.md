@@ -7,6 +7,7 @@ swatch: ["#FBFAF6", "#2E2E2E", "#8FB8C9", "#E9A76B", "#B5C99A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"3c06aa4f"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 정갈한 벡터 선, 페이지 전체 채색, 자로 그린 완벽한 원근법, 다섯 가지가 넘는 색.
 
 ## 이미지 프롬프트 템플릿
-`Loose urban sketch of {subject}: quick fountain-pen lines with alcohol-marker washes that spill slightly outside the lines, three or four marker colors plus warm grey, energetic unfinished edges, white paper showing through. No text, no logos, no faces.`
+`{subject}의 느슨한 어반 스케치: 빠르게 그은 만년필 선에 선 밖으로 살짝 번지는 알코올 마커 워시, 마커 색 서너 가지와 따뜻한 회색, 생동감 있고 덜 끝낸 가장자리, 비쳐 보이는 흰 종이. 텍스트, 로고, 얼굴을 넣지 마세요.`

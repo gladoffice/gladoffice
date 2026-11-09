@@ -7,6 +7,7 @@ swatch: ["#FF6B35", "#1D1D1F", "#F2EDE4", "#3A5BA0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f1defa77"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 マイク、ヘッドホン、音波アイコン、カメラに向かって笑う2人の司会者、スタジオのネオン光。
 
 ## 画像生成プロンプトのテンプレート
-`Podcast cover-art style showing {subject}: square format, one flat bold colour field, a single cut-out object or simple graphic shape, strong silhouette readable at thumbnail size. No text, no logos, no microphones, no headphones, no faces.`
+`{subject}を題材にしたポッドキャストのカバーアートのスタイル：正方形のフォーマット、大胆な単色のフラットな色面、切り抜いた物体1つかシンプルなグラフィック形状1つ、サムネイルサイズでも読み取れる強いシルエット。文字なし、ロゴなし、マイクなし、ヘッドフォンなし、顔なし。`
 
 ## 定番から一歩進めるには
 各エピソードのテーマを、同じ色の背景で撮影した1つの物で表してください。実際の音声から波形を描いてテクスチャにしてください。シーズンごとに独自の色を与えてください。

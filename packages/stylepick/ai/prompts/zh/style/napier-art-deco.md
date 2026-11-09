@@ -7,6 +7,7 @@ swatch: ["#F2C9C0", "#BFE0D2", "#F3E6C4", "#D9A86C", "#5C8C9A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"aefedb7a"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 黑金奢华、摩天楼、镀铬、夜间霓虹、毛利雕刻板。
 
 ## 生图提示词模板
-`Napier Art Deco streetscape rendering {subject}: low two-storey stucco shopfronts in pastel pink, mint and cream, raised zigzag and sunburst reliefs, stepped parapets, fern-frond bands, bright coastal light and clear blue sky. No Māori-pattern panels, no text, no logos, no people, no faces.`
+`纳皮尔装饰艺术街景，表现{subject}：低矮的两层灰泥店面，粉红、薄荷绿和奶油色，凸起的锯齿和旭日浮雕，阶梯式女儿墙，蕨叶纹带，明亮的海滨光线和晴朗的蓝天。不要毛利纹样的面板，不要文字、标志、人物和人脸。`

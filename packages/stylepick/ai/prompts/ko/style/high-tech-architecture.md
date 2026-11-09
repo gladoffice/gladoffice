@@ -7,6 +7,7 @@ swatch: ["#E9ECEE", "#C7302B", "#2A5DA8", "#F2C230", "#3A8C5C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"51e34611"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 녹과 부식, 스팀펑크 황동, 매끈한 외장 뒤에 숨긴 구조, 체계 없는 무작위 색.
 
 ## 이미지 프롬프트 템플릿
-`High-tech architecture showing {subject}: exposed steel truss frame, ducts, lifts and stairs on the outside, colour-coded pipes in red, blue, yellow and green, glass and grey-white steel, crisp engineering detail, clear daylight. No text, no logos, no people, no faces.`
+`{subject}의 모습을 담은 하이테크 건축: 건물 바깥으로 드러낸 강철 트러스 골조, 덕트, 엘리베이터, 계단, 빨강, 파랑, 노랑, 초록으로 색을 구분한 배관, 유리와 회백색 강철, 또렷한 엔지니어링 디테일, 맑은 대낮의 빛. 글자, 로고, 사람, 얼굴은 넣지 마세요.`

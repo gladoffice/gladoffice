@@ -7,6 +7,7 @@ swatch: ["#6B4A2E", "#A57A4F", "#E9E2D2", "#3B2A1C", "#C8A06B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"21d8a56b"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 전승된 전설, 신, 신성한 인물, 깊은 입체 조각, 사실적인 얼굴, 새김 위를 덮는 두꺼운 플라스틱 같은 코팅.
 
 ## 이미지 프롬프트 템플릿
-`Palauan storyboard carving showing {subject}: an original everyday scene of canoes, fishing gear, houses and palm trees carved in low relief along a long hardwood plank, simplified figures without facial detail, natural brown wood with darker recessed details and a restrained polish, carved border of small triangles. No text, no logos, no realistic faces, no inherited legends, no deities or sacred figures.`
+`{subject}의 모습을 담은 팔라우 스토리보드 조각: 카누, 어구, 집, 야자나무가 나오는 직접 구성한 일상 장면을 긴 단단한 목재 판을 따라 얕은 부조로 새긴 것, 얼굴 표현이 없는 단순한 인물, 움푹 들어간 세부가 더 어두운 자연 그대로의 갈색 나무와 절제된 광택, 작은 삼각형을 새긴 테두리. 글자, 로고, 사실적인 얼굴, 전승 설화, 신이나 신성한 인물은 넣지 마세요.`

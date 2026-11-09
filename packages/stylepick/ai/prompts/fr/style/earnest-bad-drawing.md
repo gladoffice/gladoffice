@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#1A1A1A", "#BDBDBD", "#F5F5F5", "#3A7BD5"]
 winsBack: [basic-shape-clipart]
 finish: [matte]
 tier: short
+source: {"prompt":"8d50d05e"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un dessin au trait fin, tremblé et à peine reconnaissable d
 Les traits habiles, les aplats de couleur, l’ombrage, le papier texturé, le style cartoon mignon, la moquerie cruelle, les copies d’images connues.
 
 ## Modèle de prompt d’image
-`Hilariously bad drawing of {subject}: one thin black line on plain white, drawn as badly as possible, as if scribbled by a one-year-old, with a computer mouse that slips at every stroke, or by a right-hander using the left foot; wobbly broken outlines that overshoot and do not close, shapes barely recognisable, wildly wrong sizes and positions, things floating, no colour fill, no shading, no texture, lots of empty white. Laughably bad and funny. No logos, no people.`
+`Dessin hilarant de nullité représentant {subject} : un seul trait noir fin sur fond blanc uni, dessiné aussi mal que possible, comme griffonné par un enfant d’un an, avec une souris d’ordinateur qui dérape à chaque trait, ou par un droitier utilisant son pied gauche ; contours tremblants et brisés qui dépassent et ne se ferment pas, formes à peine reconnaissables, tailles et positions complètement fausses, objets qui flottent, aucun remplissage de couleur, aucune ombre, aucune texture, beaucoup de blanc vide. Risiblement mauvais et drôle. Sans logo, sans personne.`

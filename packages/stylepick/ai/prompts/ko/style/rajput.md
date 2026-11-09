@@ -7,6 +7,7 @@ swatch: ["#C8302A", "#F2B630", "#2E6B3A", "#F4EEDC", "#1F2A5A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"17e3497b"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 신과 예배 장면, 사진 같은 대기 흐림, 명암과 깊이, 파스텔색, 빽빽한 인물.
 
 ## 이미지 프롬프트 템플릿
-`Rajput miniature painting of {subject}: flat saturated red, yellow and green grounds, stylized rounded trees, white pavilions, swirling dark monsoon clouds with thin gold rain lines, thick red border. No text, no logos, no deities, no religious figures, no faces.`
+`{subject}의 모습을 그린 라지푸트 회화풍 세밀화: 채도 높은 빨강, 노랑, 초록의 평평한 바탕, 양식화된 둥근 나무, 흰 정자, 가는 금빛 빗줄기가 섞인 소용돌이치는 어두운 몬순 구름, 굵은 빨간 테두리. 텍스트, 로고, 신, 종교적 인물, 얼굴은 넣지 마세요.`

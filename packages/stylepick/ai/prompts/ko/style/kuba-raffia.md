@@ -7,6 +7,7 @@ swatch: ["#D8C39A", "#9B4A22", "#3A2618", "#EADCC0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d7be9264"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 완벽한 대칭, 규칙적 반복, 선명한 색, 매끈한 인쇄 천, 디지털 격자 같은 모습.
 
 ## 이미지 프롬프트 템플릿
-`Kuba raffia cloth showing {subject}: woven palm-fibre panel in natural straw, rust and dark brown, cut-pile velvet embroidery and appliqué, interlocking lines and lozenges that shift and break off mid-pattern, soft fibre texture. No text, no logos, no faces.`
+`{subject}의 모습을 담은 쿠바 라피아 직물: 자연 짚색, 녹슨 붉은색, 짙은 갈색의 야자 섬유 직조 패널, 커트파일 벨벳 자수와 아플리케, 무늬 중간에서 어긋나고 끊기는 맞물린 선과 마름모, 부드러운 섬유 질감. 글자, 로고, 얼굴은 넣지 마세요.`

@@ -7,6 +7,7 @@ swatch: ["#F2EADB", "#A8322D", "#2F3A33", "#9AA0A3", "#C4A574"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"fcf13764"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 絵はがきの名所やベレー帽、読めるメニューや看板、至る所の赤いチェックのテーブルクロス、アコーディオンの定型表現、新品の光沢のある設備は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`French bistro style showing {subject}: zinc counter with soft grey sheen, woven rattan chairs, marble round tables, chalkboard with drawn shapes only, foxed mirrors, red-and-white striped awning, warm afternoon window light, cream, deep red, bottle green and zinc grey, eye-level view. No text, no readable menus, no logos, no landmarks, no faces.`
+`{subject}を表したフレンチビストロのスタイル：柔らかな灰色の光沢の亜鉛のカウンター、編み込んだラタンの椅子、大理石の丸テーブル、図形だけを描いた黒板、古びて斑点の浮いた鏡、赤と白のストライプの日よけ、午後の窓から入る暖かな光、クリーム、深紅、ボトルグリーン、亜鉛の灰色、目の高さの視点。文字なし、読めるメニューなし、ロゴなし、ランドマークなし、顔なし。`

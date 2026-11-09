@@ -7,6 +7,7 @@ swatch: ["#F2F2EE", "#0A0A0A", "#8C8C8C", "#D7262E"]
 winsBack: [pure-black]
 finish: [matte]
 tier: full
+source: {"prompt":"0d38dd54"}
 ---
 
 ## 표현 방법
@@ -22,7 +23,7 @@ tier: full
 매끈한 그라데이션, 깔끔한 벡터 형태, 풀컬러, 이미지 안의 읽을 수 있는 글, 세련된 디지털 콜라주.
 
 ## 이미지 프롬프트 템플릿
-`Photocopied zine page showing {subject}: high-contrast black-and-white toner texture, speckles and streaks, cut-and-paste edges at slight angles, cheap white paper. No readable text, no logos, no people, no faces.`
+`{subject}의 복사기로 찍은 진 페이지: 대비 높은 흑백 토너 질감, 얼룩과 줄무늬, 약간 비스듬히 오려 붙인 가장자리, 값싼 흰 종이. 읽을 수 있는 글자, 로고, 사람, 얼굴은 넣지 마세요.`
 
 ## 코드 참고 사항
 이미지는 래스터여야 해요. UI에는 순검정과 미색을 쓰고, 오린 블록을 `transform: rotate(-1deg)`로 회전시키며 토너 반점 비트맵을 겹치세요. 타자기 서체나 폭이 좁은 그로테스크체가 어울려요. 빨강 강조색은 최대 하나만 쓰세요.

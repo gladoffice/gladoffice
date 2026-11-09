@@ -7,6 +7,7 @@ swatch: ["#0D0221", "#FF2A6D", "#05D9E8", "#D1F7FF", "#7700A6"]
 winsBack: [cyan-neon-on-black, glow]
 finish: [chrome, gradient]
 tier: full
+source: {"prompt":"3830a62c"}
 ---
 
 ## 표현 방법
@@ -22,7 +23,7 @@ tier: full
 대낮, 흙빛 색, 평평한 조명, 장면 속 읽을 수 있는 텍스트, 브랜드 로고, 복잡한 도시 장면.
 
 ## 이미지 프롬프트 템플릿
-`Synthwave scene of {subject}: neon magenta and cyan rim light, chrome surfaces, a laser grid horizon, a striped sunset, deep violet night sky, faint scanlines. No text, no logos, no people, no faces.`
+`{subject}의 신스웨이브 장면: 네온 마젠타와 시안의 림 라이트, 크롬 표면, 레이저 격자 수평선, 줄무늬 석양, 깊은 보랏빛 밤하늘, 희미한 주사선. 글자, 로고, 사람, 얼굴은 넣지 마세요.`
 
 ## 코드 참고 사항
 이미지는 생성한 래스터 이미지를 사용하고, 그리드와 줄무늬 태양은 CSS 그라데이션으로 만들어도 좋아요. 여기서는 거의 검은 바탕 위 발광과 네온을 사용할 수 있어요. 본문은 어두운 바탕 위 흰색으로 유지하고 발광은 제목이나 히어로 요소에만 사용하세요.

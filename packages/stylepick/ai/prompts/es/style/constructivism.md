@@ -7,6 +7,7 @@ swatch: ["#C8282A", "#1A1A1A", "#EFE6D2", "#8A8A84"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0077ef06"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una barra roja diagonal que cruce la composición.
 Estrellas, martillos, emblemas, eslóganes o líderes, colores suaves, simetría y texturas grunge desgastadas.
 
 ## Plantilla de prompt de imagen
-`Constructivist poster composition of {subject}: red, black and cream only, bold diagonals, photomontage fragments in grey halftone cut into wedges and circles, stacked bars and arcs, geometric dynamism. No text, no logos, no political symbols, no stars, no faces.`
+`Composición de cartel constructivista de {subject}: solo rojo, negro y crema, diagonales atrevidas, fragmentos de fotomontaje en semitono gris recortados en cuñas y círculos, barras apiladas y arcos, dinamismo geométrico. Sin texto, sin logotipos, sin símbolos políticos, sin estrellas, sin rostros.`

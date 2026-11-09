@@ -7,6 +7,7 @@ swatch: ["#F4E9D8", "#3B3029", "#E07B54", "#6FA37C", "#F2C14E"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"90dab3d8"}
 ---
 
 ## Technique
@@ -22,7 +23,7 @@ N’empruntez qu’un petit objet en pâte ou une texture d’empreintes pour un
 Les surfaces lisses de synthèse, les reflets de plastique brillant, la symétrie parfaite, le détail réaliste minuscule, la lumière dure et crue.
 
 ## Modèle de prompt d’image
-`Plasticine stop-motion set of {subject}: handmade clay models with visible fingerprints and tool marks, soft studio lighting, miniature set scale, shallow depth of field. No text, no logos, no people, no faces.`
+`Décor d’animation en pâte à modeler représentant {subject} : modèles en argile faits à la main avec des empreintes de doigts et des traces d’outils visibles, douce lumière de studio, échelle de décor miniature, faible profondeur de champ. Aucun texte, aucun logo, aucune personne, aucun visage.`
 
 ## Notes pour le code
 Les images doivent être des bitmaps générés. Utilisez un fond crème chaud, un texte brun foncé, une typographie arrondie et des composants doux et arrondis. Les ombres de l’interface sont douces et courtes, comme l’éclairage du plateau, jamais des décalages durs.

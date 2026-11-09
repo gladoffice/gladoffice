@@ -7,6 +7,7 @@ swatch: ["#DA291C", "#FFC72C", "#FFFFFF", "#2B2B2B", "#F7E9D7"]
 winsBack: [saturation-cap]
 finish: [matte]
 tier: short
+source: {"prompt":"471aefa8"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo la pareja de rojo y amarillo saturados con un precio grueso.
 Ingredientes que explotan alrededor de una hamburguesa, llamas detrás de la comida, mascotas de dibujos animados, etiquetas de precio en estrella sobre todo.
 
 ## Plantilla de prompt de imagen
-`Fast-food visual style showing {subject}: big appetizing close-up in bright even light, glossy sauces, crisp textures and steam, saturated red and yellow palette on white, chunky bold shapes, food filling the frame. No text, no logos, no real fast-food brands or mascots, no faces.`
+`Estilo visual de comida rápida que muestra {subject}: gran primer plano apetitoso con luz brillante y uniforme, salsas relucientes, texturas crujientes y vapor, paleta saturada de rojo y amarillo sobre blanco, formas gruesas y atrevidas, comida que llena el encuadre. Sin texto, sin logotipos, sin marcas ni mascotas reales de comida rápida, sin rostros.`
 
 ## Más allá de lo convencional
 Usa el envase, envoltorios, cajas y bandejas, como superficie gráfica principal; dibuja el menú con ilustraciones planas y contundentes de cada producto; muestra la cocina en pleno trabajo con una serie de fotos rápidas y honestas.

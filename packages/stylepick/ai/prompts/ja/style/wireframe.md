@@ -7,6 +7,7 @@ swatch: ["#05080A", "#39FF88", "#1C7A4A", "#0E2A1E"]
 winsBack: [glow, cyan-neon-on-black]
 finish: [matte]
 tier: short
+source: {"prompt":"403d1691"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 塗りや陰影のある面、複数の線色、太い線、シンセウェーブの夕焼けやヤシ、密すぎてノイズになるメッシュ。
 
 ## 画像生成プロンプトのテンプレート
-`3D vector wireframe of {subject}: simple geometry drawn only as thin even edges, single green phosphor colour on a near-black screen, faint glow and slight bloom at crossings, optional perspective grid floor, empty surroundings. No text, no logos, no faces.`
+`{subject}の3Dベクター・ワイヤーフレーム：単純な形状を細く均一な辺だけで描き、ほぼ黒の画面に緑のリン光1色、交点にかすかな輝きとわずかなブルーム、必要に応じて遠近法のグリッドの床、空っぽの周囲。文字、ロゴ、顔は入れない。`

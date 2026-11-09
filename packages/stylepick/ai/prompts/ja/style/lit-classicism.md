@@ -7,6 +7,7 @@ swatch: ["#ECE6DA", "#B7B0A2", "#4A5A6A", "#B89A5A", "#2C2C2C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1fbef91a"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 廃墟や嵐、非対称そのものを目的にした構成、金の多用、ロココの渦巻き。
 
 ## 画像生成プロンプトのテンプレート
-`Literary classicism mood showing {subject}: a strictly symmetrical formal garden before a palace facade, clipped hedges, a still rectangular basin, columns and a pediment, even daylight, fine copperplate engraving with pale wash, cool stone grey and muted gold. No text, no logos, no faces.`
+`{subject}を題材にした古典主義文学の雰囲気：宮殿のファサードの前に広がる厳格な左右対称の整形庭園、刈り込まれた生け垣、静かな長方形の池、円柱と三角破風、均一な昼光、淡彩を施した精緻な銅版画、冷たい石の灰色と落ち着いた金色。テキストなし、ロゴなし、顔なし。`
 
 ## 文章の語り口
 長さが揃った明快で均衡の取れた文を、しばしば対で使ってください。現在形で一般的な真理を述べ、距離を置いた三人称で、1語も場違いにならないようにしてください。感情の噴出や俗語は避けてください。例：人知れず守られた約束は、人前で交わされた二つの約束に値する。

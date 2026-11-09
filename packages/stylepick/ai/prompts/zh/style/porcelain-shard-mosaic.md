@@ -7,6 +7,7 @@ swatch: ["#2C5AA0", "#E9E4D8", "#3E8A63", "#D4A530", "#9A8F7E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e6c76467"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 规整的方形马赛克；崭新发亮的瓷砖；平面印出来的纹理；神坛或神像题材。
 
 ## 生图提示词模板
-`Vietnamese porcelain-shard mosaic showing {subject}: broken blue-and-white and coloured ceramic fragments pressed into weathered lime plaster, curling cloud and flower scrolls along a roof ridge, glossy shards catching sunlight, irregular gaps between pieces. No text, no logos, no religious figures, no faces.`
+`越南碎瓷镶嵌，呈现{subject}：青花和彩色陶瓷碎片压进风化的石灰灰泥中，沿屋脊盘绕的云纹与花卉卷草，光亮的碎片映着阳光，碎片之间有不规则的缝隙。不要文字、标志、宗教人物和人脸。`

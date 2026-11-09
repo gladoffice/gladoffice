@@ -7,6 +7,7 @@ swatch: ["#2E2A4A", "#6E5C8A", "#B79A5A", "#9DB0A8", "#E6D8C0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"79d2fb0c"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una luz focal pálida dentro de un campo violeta tenue.
 Luz diurna intensa, acción agitada, realismo cotidiano nítido, aureolas religiosas sobre figuras, imágenes de terror.
 
 ## Plantilla de prompt de imagen
-`Symbolist painting of {subject}: dreamlike twilight palette of indigo, violet and muted gold, mysterious stillness, a soft decorative halo of pale light around the subject, stylised lilies and poppies, smooth flat forms. No text, no logos, no faces, no religious figures.`
+`Pintura simbolista de {subject}: paleta onírica de crepúsculo en añil, violeta y oro apagado, quietud misteriosa, un suave halo decorativo de luz pálida alrededor del motivo, azucenas y amapolas estilizadas, formas lisas y planas. Sin texto, sin logotipos, sin rostros, sin figuras religiosas.`

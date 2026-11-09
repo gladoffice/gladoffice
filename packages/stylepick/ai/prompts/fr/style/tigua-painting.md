@@ -7,6 +7,7 @@ swatch: ["#3E9B4F", "#F2C230", "#2F6DB5", "#D9452B", "#F5EFE2"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1114d810"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un patchwork incliné de petits champs verts et jaunes vifs.
 Scènes rituelles et chamaniques, ciels fondus, perspective réaliste, tons de terre ternes, grandes zones vides.
 
 ## Modèle de prompt d’image
-`Ecuadorian Tigua painting showing {subject}: bright enamel on stretched sheepskin in a painted wooden frame, steep patchwork Andean fields, a snow-capped volcano, farmhouses, llamas and condors in tiny detail, crisp outlines, horizon high near the top edge. No text, no logos, no human faces, no ritual or shamanic scenes, no sacred figures.`
+`Peinture de Tigua (Équateur) montrant {subject} : peinture émail vive sur peau de mouton tendue dans un cadre de bois peint, champs andins en patchwork escarpés, un volcan enneigé, des fermes, des lamas et des condors en minuscules détails, contours nets, horizon haut près du bord supérieur. Pas de texte, pas de logo, pas de visage humain, pas de scène rituelle ou chamanique, pas de figure sacrée.`

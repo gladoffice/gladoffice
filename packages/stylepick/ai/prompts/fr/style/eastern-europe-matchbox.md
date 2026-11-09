@@ -7,6 +7,7 @@ swatch: ["#F1E7CF", "#D2382A", "#1F5BA8", "#1C1C1C", "#E8B42C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1cffcfa0"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un pictogramme bicolore dans un petit rectangle à filet fin.
 Les dégradés, les détails qui disparaissent en petit format, les emblèmes ou slogans politiques, le fini brillant.
 
 ## Modèle de prompt d’image
-`A sheet of four mid-century Eastern European matchbox labels featuring {subject}: each small offset-printed rectangle contains a flat geometric pictogram with a visual pun, two or three spot colours of red, blue and black on yellowed paper, slight misregistration and a thin border. No text, no logos, no faces, no political symbols.`
+`Planche de quatre étiquettes de boîtes d’allumettes d’Europe de l’Est du milieu du XXe siècle sur le thème de {subject} : chaque petit rectangle imprimé en offset contient un pictogramme géométrique plat avec un jeu de mots visuel, deux ou trois tons directs rouge, bleu et noir sur papier jauni, léger défaut de repérage et mince bordure. Sans texte, sans logo, sans visage, sans symbole politique.`

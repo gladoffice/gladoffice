@@ -7,6 +7,7 @@ swatch: ["#FFFDF7", "#F0412E", "#FFC93C", "#2A6FDB", "#2DB36F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6b0294e5"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 무지개 그라데이션, 외곽선과 그림자가 있는 만화 서체, 장난감 클립 아트 더미, 눈이 크고 반짝이는 3D 캐릭터.
 
 ## 이미지 프롬프트 템플릿
-`Toy visual style showing {subject}: playful toy-scale scene with chunky wooden and plastic toys on a bright flat colour ground, bright red, yellow, blue and green, soft shadows, cheerful bouncy composition. No text, no logos, no franchise characters, no faces.`
+`장난감 비주얼 스타일로 표현한 {subject}: 밝은 단색 바탕 위에 통통한 나무와 플라스틱 장난감을 놓은 장난감 크기의 장난스러운 장면, 선명한 빨강, 노랑, 파랑, 초록, 부드러운 그림자, 명랑하고 통통 튀는 구도. 텍스트, 로고, 프랜차이즈 캐릭터, 얼굴을 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 흠집과 반쯤 쌓은 탑을 남겨 두고 놀이 중인 장난감을 촬영하세요. 네온색 플라스틱 대신 칠한 나무 장난감에서 색을 가져오세요. 설명서처럼 단순한 분해도로 작동 원리를 보여주세요.

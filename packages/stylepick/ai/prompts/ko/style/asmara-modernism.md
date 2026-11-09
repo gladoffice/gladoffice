@@ -7,6 +7,7 @@ swatch: ["#E8C98F", "#A9D3C1", "#E9B7AE", "#F4EFE6", "#3F7FB5"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"2bdd0e7b"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 깃발, 문장, 당시의 선전물, 무너진 폐허의 상투적 표현, 유리 고층 건물, 회색 브루탈리즘 콘크리트는 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Asmara modernist architecture showing {subject}: 1930s streamlined building with curved corners, cantilevered concrete wings, porthole windows and ribbon balconies, pastel ochre, mint and pink stucco, high sun and hard shadows on a palm-lined avenue. No text, no logos, no flags, no people.`
+`아스마라 모더니즘 건축으로 표현한 {subject}: 곡면 모서리, 캔틸레버 콘크리트 날개, 원형 창, 띠 모양 발코니를 갖춘 1930년대 유선형 건물, 파스텔 황토색, 민트색, 분홍색 스터코, 야자수가 늘어선 대로 위의 높은 해와 강한 그림자. 텍스트, 로고, 깃발, 사람은 넣지 마세요.`

@@ -7,6 +7,7 @@ swatch: ["#FFF8EC", "#F2A541", "#E2574C", "#5BA4CF", "#7CB563"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"78a33885"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 矢量般光滑的平涂、3D明暗、大眼吉祥物脸、盖死纸面的满涂、荧光色。
 
 ## 生图提示词模板
-`Children's picture-book illustration of {subject} in colored pencil and wax crayon on toothy paper: visible strokes and paper grain, warm cheerful colors, gently naive proportions, cream paper showing through. No text, no logos, no vector smoothness, no 3D shading, no big-eyed mascot faces.`
+`{subject}的儿童绘本插画，用彩色铅笔和蜡笔画在粗纹理纸上：笔触与纸纹清晰可见，温暖欢快的色彩，略带稚拙的比例，透出奶油色的纸底。不要文字，不要标志，不要矢量般的平滑，不要3D明暗，不要大眼睛的吉祥物脸孔。`

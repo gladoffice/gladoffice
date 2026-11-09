@@ -7,6 +7,7 @@ swatch: ["#4A2C2A", "#7A3B2E", "#B5652D", "#C9A46A", "#2F3A3A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4f5dd080"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un bandeau de brique à redents ou en zigzag comme bordure.
 Les enduits lisses, les couleurs vives et propres, les colonnes classiques, les colombages, les murs mous de dessin animé.
 
 ## Modèle de prompt d’image
-`Brick Expressionism showing {subject}: dark clinker brick laid in waves, zigzags and stepped bands, rounded corner towers, sculptural brick ornament, tall narrow windows with orange-red frames, purple-brown and ochre brick, low northern light. No text, no logos, no people, no faces.`
+`Expressionnisme de brique montrant {subject} : briques de clinker sombres posées en vagues, zigzags et bandes en gradins, tours d’angle arrondies, ornement sculptural de brique, hautes fenêtres étroites aux cadres rouge orangé, brique brun violacé et ocre, lumière basse du Nord. Pas de texte, pas de logo, pas de personne, pas de visage.`

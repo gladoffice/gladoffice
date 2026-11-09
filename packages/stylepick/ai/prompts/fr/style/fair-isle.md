@@ -7,6 +7,7 @@ swatch: ["#2E3A55", "#B5562E", "#D9C7A1", "#6D7B3E", "#D9A53B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"105fa708"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une bande étroite de petits motifs tricotés, en séparateur
 Plus de deux couleurs par rang, les rayures verticales, les formes vectorielles lisses, les pulls à rennes de fête.
 
 ## Modèle de prompt d’image
-`Fair Isle knitted colourwork showing {subject}: stranded wool in horizontal bands of small peerie motifs and larger octagon-and-cross motifs, two colours per row, shading through navy, rust, moss green, oatmeal and gold, visible V-shaped stitches, soft wool halo. No text, no logos, no faces.`
+`Tricot jacquard Fair Isle représentant {subject} : laine à fils flottants en bandes horizontales de petits motifs peerie et de plus grands motifs octogone et croix, deux couleurs par rang, dégradés de bleu marine, rouille, vert mousse, avoine et or, mailles en V visibles, léger halo de laine. Sans texte, sans logo, sans visage.`

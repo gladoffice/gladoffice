@@ -7,6 +7,7 @@ swatch: ["#F6C77A", "#E39A4B", "#B4673A", "#5B4636", "#F8E6C4"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"62a934c0"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 后期硬加的橙色偏色、满屏的太阳星芒、HDR天空、压成死黑的剪影。
 
 ## 生图提示词模板
-`Golden-hour backlit photograph of {subject}: low sun just above the horizon behind the subject, thin warm rim light on every edge, amber haze, long warm shadows toward the camera, sky burned to pale gold, one soft flare in a corner, simple uncluttered frame. No text, no logos, no faces.`
+`{subject}的黄金时刻逆光摄影：低低的太阳刚好位于主体身后的地平线之上，每条边缘都有一道薄薄的暖色轮廓光，琥珀色的薄雾，暖色的长影朝向镜头，天空过曝成淡金色，一角有一道柔和的光晕，画面简洁不杂乱。不要文字、标志和人脸。`

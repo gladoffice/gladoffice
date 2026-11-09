@@ -7,6 +7,7 @@ swatch: ["#5A6470", "#8C8F7A", "#A65E3C", "#2F3D52", "#C9C2A8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"84af09a1"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 鮮明な現代的シェーディング、高解像度テクスチャ、リアルタイム反射、識別可能なゲームキャラクターやゲーム機のブランド、滑らかにアンチエイリアス処理した縁。
 
 ## 画像生成プロンプトのテンプレート
-`Late-1990s home console 3D render of {subject}: low polygon count, small blurry warped textures, jittery vertices, ordered dithering, thick grey-blue distance fog, low resolution scaled up, flat vertex lighting. No text, no interface, no logos, no game characters, no faces.`
+`{subject}を描いた1990年代後半の家庭用ゲーム機風の3Dレンダリング：少ないポリゴン数、小さくぼやけてゆがんだテクスチャ、揺れる頂点、規則的なディザリング、濃い灰青色の遠景フォグ、拡大された低解像度、フラットな頂点ライティング。文字なし、インターフェースなし、ロゴなし、ゲームキャラクターなし、顔なし。`

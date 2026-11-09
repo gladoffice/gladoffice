@@ -7,6 +7,7 @@ swatch: ["#F0E6D2", "#1F2E4D", "#7A4A26", "#B98A55", "#2B1D14"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f1c3d3a0"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 鮮やかな土産物の配色、ひび模様や線の変化がないプリントバティック、広い空白、1枚に詰め込みすぎた模様は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Javanese batik style showing {subject}: wax-resist dyed cotton drawn with a fine canting, diagonal parang bands of interlocking S-shapes and small floral fills, indigo, soga brown and cream, fine crackle where dye seeped into cracked wax, even line weight. No text, no logos, no faces.`
+`{subject}を表したジャワ更紗風：細いチャンティンで描いた、ろうけつ染めの木綿、S字がかみ合う斜めのパラン文様の帯と小さな花の地模様、藍、ソガ茶、クリーム、ひび割れたろうに染料が入り込んでできた細かなひび割れ、均一な線の太さ。文字、ロゴ、顔は入れない。`

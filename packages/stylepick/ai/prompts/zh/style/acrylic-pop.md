@@ -7,6 +7,7 @@ swatch: ["#FF5A5F", "#FFC93C", "#2EC4B6", "#3A86FF", "#FDF6EC"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c0ffd687"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 渐变和过渡的明暗、调脏的混色、每块都描边、粉彩般的柔弱。
 
 ## 生图提示词模板
-`Flat acrylic painting of {subject}: bright opaque colors in flat areas, crisp masked edges, faint brush texture inside each shape, contemporary pop palette, simplified silhouettes, one flat background color. No text, no logos, no gradients, no faces.`
+`{subject}的丙烯平涂画：明亮不透明的颜色铺成平整的色块，边缘利落如贴过遮蔽胶带，每个形状里有淡淡的笔刷纹理，当代波普配色，简化的剪影，单一的平涂背景色。不要文字、标志、渐变、人脸。`

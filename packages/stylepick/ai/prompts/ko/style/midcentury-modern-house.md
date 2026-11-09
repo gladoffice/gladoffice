@@ -7,6 +7,7 @@ swatch: ["#D9A43B", "#7A7A3A", "#8B5A34", "#F2EBDD", "#3F6A75"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e745b8b6"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 사방의 원자 시대 별빛 문양, 촌스러운 미국식 다이너 소품, 가파른 역사주의 지붕과 장식 도머창, 광택 플라스틱, 어두운 실내.
 
 ## 이미지 프롬프트 템플릿
-`Mid-century modern house showing {subject}: single-storey post-and-beam pavilion with a flat overhanging roof, floor-to-ceiling glass, walnut panelling, stone fireplace wall, low furniture, mustard, olive, teak and turquoise accents, bright afternoon sun and long shadows. No text, no logos, no people, no faces.`
+`{subject}의 모습을 담은 미드센추리 모던 주택: 납작하게 길게 내민 지붕이 있는 단층 기둥보 구조 파빌리온, 바닥에서 천장까지 닿는 유리, 월넛 패널, 석재 벽난로 벽, 낮은 가구, 머스터드, 올리브, 티크, 청록 포인트, 밝은 오후 햇살과 긴 그림자. 텍스트, 로고, 사람, 얼굴을 넣지 마세요.`

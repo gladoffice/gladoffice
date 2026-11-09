@@ -7,6 +7,7 @@ swatch: ["#0A1628", "#13294B", "#2E6BE6", "#E8EDF4", "#F2B134"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"03d9b4d8"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 후드 쓴 해커, 회로 기판 위 자물쇠, 떨어지는 이진 코드, 빛나는 파란 지구본, 해골, 검은 바탕의 청록 네온, 모든 것에 붙인 방패.
 
 ## 이미지 프롬프트 템플릿
-`Cybersecurity visual style showing {subject}: clean flat network diagram of nodes and links on a dark navy ground, cool blue tones with one amber warning marker, crisp vector precision, calm orderly composition. No text, no logos, no padlocks, no hooded figures, no faces.`
+`사이버 보안 비주얼 스타일로 표현한 {subject}: 짙은 네이비 바탕 위에 노드와 링크를 그린 깔끔한 플랫 네트워크 다이어그램, 호박색 경고 마커 하나를 더한 차가운 파랑 톤, 또렷하고 정밀한 벡터, 차분하고 질서 있는 구도. 텍스트, 로고, 자물쇠, 후드를 쓴 인물, 얼굴을 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 실제 사고 타임라인과 로그를 명확하고 잘 디자인한 표로 만드세요. 보고서는 밝은 바탕에 놓고 어두운 바탕은 실시간 모니터링에만 남기세요. 추상적인 노드 구름 대신 조직의 실제 아키텍처를 단순한 지도로 그리세요.

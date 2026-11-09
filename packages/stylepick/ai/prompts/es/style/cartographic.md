@@ -7,6 +7,7 @@ swatch: ["#F2E8D2", "#8FB3A8", "#C9A46B", "#5A6B4A", "#3B3A36"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e6056379"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un camino punteado con curvas de nivel o una pequeña rosa de los vien
 Topónimos legibles o texto falso, realismo de satélite, demasiados hitos del mismo tamaño, clichés de mapas del tesoro y fronteras reales como decoración.
 
 ## Plantilla de prompt de imagen
-`Hand-drawn illustrated map showing {subject}: contour lines, hatched hills, dotted paths and wavy water, tiny landmark drawings, soft watercolour washes of sea green, ochre and moss on parchment, compass rose, simple border. No text, no labels, no logos, no faces.`
+`Mapa ilustrado dibujado a mano que muestra {subject}: curvas de nivel, colinas sombreadas con trazos, caminos punteados y agua ondulada, diminutos dibujos de puntos de referencia, suaves aguadas de acuarela en verde mar, ocre y musgo sobre pergamino, rosa de los vientos, borde sencillo. Sin texto, sin rótulos, sin logotipos, sin rostros.`

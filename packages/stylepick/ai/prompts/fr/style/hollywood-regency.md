@@ -7,6 +7,7 @@ swatch: ["#111111", "#F5F1EA", "#1E6B52", "#E9A3B5", "#C9A14A"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"a38f1b3c"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un motif de sol noir et blanc avec un seul filet de laiton.
 Le bois rustique, les tons terre mats, le laiton en grosses masses, les foules ou les célébrités, le brillant de plastique bon marché.
 
 ## Modèle de prompt d’image
-`Hollywood Regency interior showing {subject}: high-gloss black lacquer, mirrored furniture and polished brass, bold black-and-white floor, tufted velvet in emerald or pink, palm-leaf wallpaper, symmetrical room, glamorous soft lighting. No text, no logos, no people, no faces.`
+`Intérieur Hollywood Regency montrant {subject} : laque noire très brillante, meubles en miroir et laiton poli, sol audacieux noir et blanc, velours capitonné émeraude ou rose, papier peint à feuilles de palmier, pièce symétrique, éclairage doux et glamour. Aucun texte, aucun logo, aucune personne, aucun visage.`

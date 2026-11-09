@@ -7,6 +7,7 @@ swatch: ["#F1E9D8", "#1F3F7A", "#B33A3A", "#D9A441", "#3F7F6B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"218de8fd"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 光沢のあるデジタルの液体渦、ネオンカラー、泥のように濁った混色、鏡像対称の模様。
 
 ## 画像生成プロンプトのテンプレート
-`Turkish ebru marbling style showing {subject}: ground pigments floated on thickened water and lifted onto paper, combed waves and swirling veins, dropped-colour tulip shapes, indigo, madder red, ochre and green on cream. No text, no logos, no faces.`
+`{subject}を表したトルコのエブル（マーブル染め）様式：濃くした水に浮かべた顔料を紙に写し取り、櫛で描いた波と渦を巻く筋、落とした色によるチューリップの形、クリーム色の地に藍、茜赤、オークル、緑。文字、ロゴ、顔は入れない。`

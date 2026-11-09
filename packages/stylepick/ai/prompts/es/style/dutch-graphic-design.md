@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#FF5A1F", "#1A1A1A", "#2D5BFF", "#F2E600"]
 winsBack: []
 finish: [matte, fluorescent]
 tier: short
+source: {"prompt":"e29b7dc4"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una letra enorme recortada, compuesta como tipografía de la página, 
 Degradados decorativos, fotos de archivo, caos sin una cuadrícula subyacente, tulipanes, molinos o zuecos como atajo visual.
 
 ## Plantilla de prompt de imagen
-`Contemporary Dutch graphic design poster showing {subject}: strict modular grid deliberately broken, oversized cropped non-letter geometric blocks, flat orange, blue, black and fluorescent yellow fields on white, a witty visual pun, crisp print. No text, no logos, no faces.`
+`Cartel de diseño gráfico neerlandés contemporáneo que muestra {subject}: retícula modular estricta rota a propósito, bloques geométricos enormes y recortados que no son letras, campos planos de naranja, azul, negro y amarillo fluorescente sobre blanco, un ingenioso juego visual, impresión nítida. Sin texto, sin logotipos, sin rostros.`

@@ -7,6 +7,7 @@ swatch: ["#EDE3D0", "#B4702F", "#4F6B4A", "#2E2B28", "#C9A24B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"00baf7d3"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 植物図鑑のような細部、グラデーション、4色以上の使用、カンガルーの土産物の定型表現、ドット模様は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`1940s–50s Australian modernist screen-printed textile showing {subject}: bold simplified native flowers, gum leaves, seed pods and shells in two or three flat inks, ochre, eucalyptus green and charcoal on oatmeal linen, visible slub and slight misregistration. No text, no logos, no people, no faces.`
+`{subject}を表した1940〜50年代のオーストラリアのモダニズムのスクリーン捺染布：オートミール色のリネンに2〜3色の平らなインクで刷った、大胆に単純化した在来種の花、ユーカリの葉、種子の莢、貝、黄土色、ユーカリの緑、チャコール、目に見える節（スラブ）とわずかな見当ずれ。文字、ロゴ、人物、顔は入れない。`

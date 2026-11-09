@@ -7,6 +7,7 @@ swatch: ["#F3EEE6", "#A0663B", "#D9C4A3", "#5E6B5A", "#2B2B2B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ab1daa68"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 冷白极简、亮面材质、摆满的造型书架、每个角落都放绿植、假木纹。
 
 ## 生图提示词模板
-`Danish modern interior style showing {subject}: solid teak and oak furniture with softly rounded edges and tapered legs, wool and woven paper cord in oatmeal and olive, low warm daylight from one window, plain plaster walls, lots of empty floor. No text, no logos, no faces.`
+`丹麦现代室内风格，画面呈现{subject}：边缘柔和圆润、腿部向下收细的实心柚木和橡木家具，燕麦色和橄榄色的羊毛与编织纸绳，来自一扇窗的低角度暖光，素净的灰泥墙面，大片空旷的地面。不要文字，不要标志，不要人脸。`

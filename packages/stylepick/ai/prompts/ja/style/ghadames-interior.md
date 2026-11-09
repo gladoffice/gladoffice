@@ -7,6 +7,7 @@ swatch: ["#FAF7F0", "#C1272D", "#2F7A4A", "#E8B53A", "#C5A55A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6ebaeb02"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 ステンシルの細い線、パステルカラー、暗い部屋、砂漠の定型表現。
 
 ## 画像生成プロンプトのテンプレート
-`{subject} in a Ghadames painted interior: whitewashed walls with bold freehand red patterns of triangles, lozenges and lace-like borders around arched niches, touches of green and yellow, small round mirrors and brass plates hung on the wall, light from a high opening. No text, no logos, no faces.`
+`ガダミスの彩色内装の中の{subject}：白く塗った壁に、アーチ形の壁龕を囲む三角形、ひし形、レースのような縁取りの大胆な赤い手描き模様、緑と黄色のアクセント、壁に掛けた小さな丸い鏡と真鍮の皿、高い開口部から入る光。文字なし、ロゴなし、顔なし。`

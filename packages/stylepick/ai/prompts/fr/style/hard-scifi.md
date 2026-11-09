@@ -7,6 +7,7 @@ swatch: ["#EEF0F2", "#B9C0C7", "#4A535C", "#E5772E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ca97f85c"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que les joints de panneaux blancs et un marquage de sécurité ora
 Les liserés néon lumineux, la physique impossible, les arabesques organiques, une nébuleuse violette derrière chaque image.
 
 ## Modèle de prompt d’image
-`Hard science fiction rendering of {subject}: plausible white and light-grey hard-surface machinery, visible panel seams, radiators and handholds, one orange safety colour, cool even light with sharp shadows, documentary framing. No text, no logos, no faces.`
+`Rendu de hard science-fiction représentant {subject} : machinerie plausible à surfaces dures blanches et gris clair, joints de panneaux visibles, radiateurs et poignées, une seule couleur de sécurité orange, lumière froide et uniforme aux ombres nettes, cadrage documentaire. Aucun texte, aucun logo, aucun visage.`

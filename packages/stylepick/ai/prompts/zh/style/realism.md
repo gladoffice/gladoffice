@@ -7,6 +7,7 @@ swatch: ["#5B4A36", "#8C7A5A", "#6B6F5A", "#C9BCA0", "#2E2A24"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"059c2a09"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 理想化的美、戏剧性聚光、光滑细节、高饱和色、煽情的摆布、以人脸为焦点。
 
 ## 生图提示词模板
-`19th-century Realist oil painting of {subject}: an ordinary everyday scene at eye level, earthy umber, ochre and grey-green, plain overcast daylight, direct visible brushwork, worn materials. No text, no logos, no faces.`
+`19世纪现实主义油画，画的是{subject}：平视角度的日常寻常场景，棕土色、赭黄色和灰绿色，平淡的阴天日光，笔触直接可见，材料磨旧。不要文字，不要标志，不要人脸。`

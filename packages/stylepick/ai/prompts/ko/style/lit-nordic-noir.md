@@ -7,6 +7,7 @@ swatch: ["#1E2830", "#4A5A66", "#9AA7B0", "#E4E8EA", "#C98A3A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"08398d00"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 유혈 묘사, 바이킹의 상투적 표현, 포근한 휘게 연출, 네온.
 
 ## 이미지 프롬프트 템플릿
-`Nordic noir mood showing {subject}: a lone wooden house on a flat snowy coast in blue winter twilight, one lit window, a sodium streetlight on wet asphalt, bare birches, cold desaturated documentary photography, slate blue and grey with one amber light. No text, no logos, no gore, no faces.`
+`노르딕 누아르 분위기로 표현한 {subject}: 푸른 겨울 황혼 속 평평하고 눈 덮인 해안의 외딴 목조 주택, 불 켜진 창 하나, 젖은 아스팔트 위의 나트륨 가로등, 잎 진 자작나무, 차갑게 채도를 뺀 다큐멘터리 사진, 슬레이트 블루와 회색에 호박색 빛 하나. 텍스트, 로고, 잔혹한 묘사, 얼굴은 넣지 마세요.`
 
 ## 카피의 어조
 수사 절차를 따라가는 간결한 문장을 쓰세요. 지친 형사에 밀착한 3인칭으로 날씨와 사회적 세부를 담고, 멜로드라마 없이 암울함을 표현하세요. 화려한 수사는 피하세요. 예: 아침이 되자 눈이 바퀴 자국을 덮었고, 경감은 그 사실과 함께 아무도 그 차를 신고하지 않았다는 점을 적었다.

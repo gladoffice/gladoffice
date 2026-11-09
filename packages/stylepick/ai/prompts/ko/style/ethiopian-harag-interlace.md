@@ -7,6 +7,7 @@ swatch: ["#EFE3C6", "#B3261E", "#E2B33C", "#2F7D4F", "#24448C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"04cd5bf8"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 성인, 십자가, 경전, 수호의 눈 무늬, 부적 인장, 그대로 베낀 기도서 페이지 레이아웃, 금박, 명암이나 그라데이션, 지나치게 매끄러운 켈트식 매듭은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Ethiopian harag interlace ornament framing {subject}: painted ribbon bands woven over and under into knots and lattices, flat red, yellow, green and blue with firm black outlines on warm parchment, hand-ruled edges. No text, no logos, no script, no crosses, no protective-eye motifs, no talismanic seals, no religious figures, no faces.`
+`{subject} 주위를 감싸는 에티오피아 하라그 매듭 장식: 위아래로 엇갈려 짜여 매듭과 격자를 이루는 채색된 리본 띠, 따뜻한 양피지 위에 단단한 검은 윤곽선을 두른 평면적인 빨강, 노랑, 초록, 파랑, 손으로 자를 대고 그은 가장자리. 텍스트 없음, 로고 없음, 문자 없음, 십자가 없음, 보호의 눈 문양 없음, 부적 인장 없음, 종교적 인물 없음, 얼굴 없음.`

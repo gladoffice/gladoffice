@@ -7,6 +7,7 @@ swatch: ["#F7F6F2", "#1E8C93", "#C2185B", "#6A3FA0", "#D4A72C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e78c3275"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 マットで不透明な色、泥のような茶色に濁った重なり、左右対称の曼荼羅構図、すべての縁への金の装飾は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Alcohol ink painting of {subject}: transparent jewel-coloured inks spreading on slick synthetic paper, blooms drying with hard darker ring edges, overlapping like petals or rock strata, clear colours without mud, white paper gaps, optionally one ring traced in thin metallic gold. No text, no logos, no faces.`
+`{subject}を描いたアルコールインクアート：つるつるした合成紙の上に広がる宝石のような透明なインク、乾くときに濃い輪郭の縁ができる花のようなにじみ、花びらや地層のように重なり、濁りのない澄んだ色、紙の白い隙間、必要なら細い金属的な金で縁をなぞった輪を1つ。文字、ロゴ、顔は入れない。`

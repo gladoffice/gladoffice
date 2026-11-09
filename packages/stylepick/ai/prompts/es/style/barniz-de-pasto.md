@@ -7,6 +7,7 @@ swatch: ["#C8202F", "#2E8B57", "#2F5FA8", "#C0C0C0", "#1E1A17"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"48fa9ba4"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una flor plana de recorte nítido en color translúcido sobre plata.
 Las pinceladas, los degradados, la pintura espesa opaca, las superficies mates y los patrones recargados y aleatorios.
 
 ## Plantilla de prompt de imagen
-`Colombian barniz de Pasto showing {subject}: a wooden box or bowl decorated with thin stretched films of coloured mopa-mopa resin, flat birds, flowers and geometric borders with sharp cut edges, glossy translucent red, green and blue layers over silver leaf, dark wood ground. No text, no logos, no people, no faces.`
+`Barniz de Pasto colombiano que muestra {subject}: una caja o un cuenco de madera decorado con finas películas estiradas de resina mopa-mopa de colores, pájaros planos, flores y orlas geométricas con bordes cortados nítidos, capas translúcidas y brillantes de rojo, verde y azul sobre hoja de plata, fondo de madera oscura. Sin texto, sin logotipos, sin personas, sin rostros.`

@@ -7,6 +7,7 @@ swatch: ["#E4E1DA", "#9B9890", "#4F5257", "#C8B27A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"22bcbe84"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 顔や感情、劇的な角度、暖かな郷愁、象徴性。
 
 ## 画像生成プロンプトのテンプレート
-`Nouveau roman mood showing {subject}: seen straight from above or dead level, a coffee cup and its ring on a bare table, parallel slatted shadows falling across a tiled floor, flat neutral light, cool greys and one muted ochre, precise and emotionless like a surveyor's drawing. No text, no logos, no people, no faces.`
+`{subject}を題材にしたヌーヴォー・ロマンの雰囲気：真上から、または完全な水平で見る、何も置かれていない机の上のコーヒーカップとその輪じみ、タイル張りの床に落ちる平行なスラットの影、平板でニュートラルな光、冷たい灰色と落ち着いたオーカーが1色、測量士の図面のように精密で無感情。テキストなし、ロゴなし、人物なし、顔なし。`
 
 ## 文章の語り口
 現在形で、心理描写や「私」を使わずに書いてください。物は位置、距離、角度で描写し、わずかな変化を伴って場面を繰り返します。比喩や感情の直接的な表現は避けてください。例：柱の影は今、扉から三枚目のタイルに届く。カップは動いていない。

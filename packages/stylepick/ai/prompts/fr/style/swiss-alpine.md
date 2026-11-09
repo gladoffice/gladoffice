@@ -7,6 +7,7 @@ swatch: ["#F7F5F0", "#C8102E", "#1A1A1A", "#5E7F4F", "#8FB3D9"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"db201c32"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une frise découpée symétrique, rouge sur blanc, de sapins 
 Drapeaux et croix blanches, clichés de fromage et de chocolat, kitsch de coucou, figures costumées qui yodlent, couleurs de boutique de souvenirs.
 
 ## Modèle de prompt d’image
-`Swiss alpine style showing {subject}: dark timber chalets with carved balconies and red geraniums, steep green meadows and snow peaks under clear cold light, or a symmetrical folk paper-cut silhouette in black or red on white with fir trees, cows and flowers joined in one lacy piece. No text, no logos, no flags, no faces.`
+`Style alpin suisse montrant {subject} : chalets en bois sombre aux balcons sculptés et aux géraniums rouges, prairies vertes en pente raide et sommets enneigés sous une lumière claire et froide, ou une silhouette symétrique de découpage de papier populaire, noire ou rouge sur fond blanc, où sapins, vaches et fleurs se rejoignent en une seule pièce ajourée comme de la dentelle. Pas de texte, pas de logo, pas de drapeau, pas de visage.`

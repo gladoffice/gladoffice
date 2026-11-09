@@ -7,6 +7,7 @@ swatch: ["#E32B2B", "#F7C52A", "#1E63C6", "#2DA44E", "#C9CED6"]
 winsBack: []
 finish: [matte, chrome]
 tier: short
+source: {"prompt":"4df27201"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 喷绘人像壁画、哑光漆、生锈的废车、车身上的字和标语、品牌标志。
 
 ## 生图提示词模板
-`Central American chicken bus showing {subject}: the subject painted on the side of a repainted retired school bus, glossy automotive stripes, swooshes and stars in red, yellow, blue and green, polished chrome grille, bumpers and roof rack, a blank curved colour band above the windshield. No text, no lettering, no logos, no people, no faces.`
+`中美洲彩绘巴士，画面呈现{subject}：主体图案绘在一辆重新喷涂的退役校车的车身侧面，光亮的汽车漆条纹、飞扬的弧线与星星，红、黄、蓝、绿四色，擦亮的镀铬格栅、保险杠和车顶行李架，挡风玻璃上方有一条空白的弧形色带。不要文字，不要字样，不要标志，不要人物，不要人脸。`

@@ -7,6 +7,7 @@ swatch: ["#EFE3C8", "#C9A23F", "#2B3F94", "#C8372D", "#3E6B3A"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"123bd90b"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 読める文字や偽文字、宗教的人物、深い遠近法、柔らかなグラデーション、強い古紙フィルター、金を平坦な黄色で描くこと。
 
 ## 画像生成プロンプトのテンプレート
-`Medieval illuminated manuscript miniature of {subject}: burnished gold leaf ground, ultramarine and vermilion tempera, flat stacked perspective, fine black outlines, climbing vine border with gold dots on vellum. No text, no lettering, no logos, no religious figures, no faces.`
+`{subject}を表した中世の装飾写本のミニアチュール：磨いた金箔の地、ウルトラマリンと朱色のテンペラ、平坦に積み重ねた遠近、細い黒の輪郭線、羊皮紙に金の点を添えた蔓草の縁飾り。文字なし、レタリングなし、ロゴなし、宗教的な人物なし、顔なし。`

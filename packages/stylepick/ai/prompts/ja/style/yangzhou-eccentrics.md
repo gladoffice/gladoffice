@@ -7,6 +7,7 @@ swatch: ["#F2ECDD", "#2A2A2A", "#8A8A80", "#C77A6A", "#7FA08A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e4e1734d"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 印章や題記、整った対称的な均衡、工筆の細密描写、濃い色彩、霞む山水の奥行き。
 
 ## 画像生成プロンプトのテンプレート
-`Yangzhou eccentric painting of {subject}: quirky ink plum, bamboo and orchid motifs with wiry dry strokes and blunt wet blots, odd cropping, pale washes of colour, wide empty paper. No text, no calligraphy, no seals, no logos, no human faces.`
+`{subject}を描いた揚州八怪の絵画：針金のような渇筆と鈍くにじむ墨の染みで描いた風変わりな墨梅、竹、蘭のモチーフ、奇妙なトリミング、淡い色の淡彩、広い空白の紙。文字、書、印、ロゴ、人の顔は入れない。`

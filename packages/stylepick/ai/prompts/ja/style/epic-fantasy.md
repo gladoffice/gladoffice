@@ -7,6 +7,7 @@ swatch: ["#2C3E50", "#5E7D6B", "#C9A66B", "#E8D9B5", "#8BB4D9"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9f50c485"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 至る所で光るルーン、ポーズを取る鎧姿の英雄、彩度が高すぎる紫の空、平坦で均一な照明は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Epic fantasy matte painting of {subject}: vast scale, jagged mountains, waterfalls, a citadel on a cliff, forests fading into atmospheric blue, one shaft of golden light through cloud, rich detail with hazy depth planes. No text, no logos, no faces.`
+`{subject}を描いたエピックファンタジーのマットペイント：広大なスケール、ぎざぎざの山々、滝、崖の上の城塞、大気の青にかすむ森、雲間から差す一筋の金色の光、豊かな描き込みとかすんだ奥行きの層。文字なし、ロゴなし、顔なし。`

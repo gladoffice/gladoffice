@@ -7,6 +7,7 @@ swatch: ["#C8321E", "#F0E2C0", "#2F6B9A", "#3E8A4A", "#E8B23A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ad5fa80d"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une volute feuillue ou une silhouette de cheval rouge.
 Chevaux en 3D brillants façon jouet, traits vectoriels fins, couleurs pastel, accumulation de souvenirs.
 
 ## Modèle de prompt d’image
-`Swedish Dalecarlian folk painting style showing {subject}: opaque flat paint on red-orange or off-white wood, kurbits leafy scrolls and round flower bursts in green, blue, yellow and white, simple stout horse silhouettes, visible brush strokes. No text, no logos, no faces.`
+`Style de peinture populaire de Dalécarlie montrant {subject} : peinture opaque en aplat sur du bois rouge-orangé ou blanc cassé, volutes de feuillage kurbits et fleurs rondes en éclosion en vert, bleu, jaune et blanc, silhouettes simples de chevaux trapus, coups de pinceau visibles. Aucun texte, aucun logo, aucun visage.`

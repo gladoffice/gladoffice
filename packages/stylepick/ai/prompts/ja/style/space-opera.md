@@ -7,6 +7,7 @@ swatch: ["#0D1440", "#3B2A7A", "#2F7FD0", "#E7B44C", "#F2E9D8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7d7059f4"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 既知の船の模倣、白いハードサーフェスの写実表現、至る所の戦闘爆発、平坦なベクターの宇宙アイコン。
 
 ## 画像生成プロンプトのテンプレート
-`Space opera painting showing {subject}: colossal ornate starships with sweeping hulls, ringed planets, twin suns, painterly coloured nebulae, grand romantic scale, saturated blues, violets and gold, dramatic rim light. No text, no logos, no faces, no existing ship designs.`
+`{subject}を表したスペースオペラの絵画：流れるような船体を持つ巨大で華麗な宇宙船、輪を持つ惑星、2つの太陽、絵画的な色彩の星雲、壮大でロマンチックなスケール、彩度の高い青、紫、金、劇的なリムライト。文字なし、ロゴなし、顔なし、既存の宇宙船のデザインなし。`

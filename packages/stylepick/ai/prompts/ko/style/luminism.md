@@ -7,6 +7,7 @@ swatch: ["#F3E6C4", "#E9C77E", "#BFC7C2", "#7F8C8A", "#3F4A4C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"8a877be3"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 폭풍, 눈에 띄는 붓자국, 복잡한 전경, 채도 높은 색, 파도.
 
 ## 이미지 프롬프트 템플릿
-`Mid-nineteenth-century American luminist landscape painting of {subject}: still glassy water, a low horizon under a vast hazy sky of pale gold, tiny distant boats or rocks, invisible brushwork, perfect stillness. No text, no logos, no human faces.`
+`{subject}의 19세기 중반 미국 루미니즘 풍경화: 유리처럼 고요한 물, 연한 금빛의 광대하고 부연 하늘 아래 낮은 지평선, 멀리 작게 보이는 배나 바위, 보이지 않는 붓질, 완벽한 정적. 텍스트, 로고, 사람 얼굴은 넣지 마세요.`

@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#121212", "#8C8C8C", "#D94F3D"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"634868a6"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un trait de feutre pinceau modulé, à la queue sèche.
 Les traits repassés ou d’épaisseur égale, le lavis gris, les hachures, le rendu fini et appliqué, plusieurs couleurs d’accent.
 
 ## Modèle de prompt d’image
-`Brush-pen sketch of {subject}: quick black brush-pen strokes swelling from hairline to bold, dry-brush breaks at stroke ends, solid black shadow shapes, one flat red accent block slightly off the line, white paper, half the sheet empty. No text, no logos, no signatures.`
+`Croquis au feutre-pinceau représentant {subject} : traits rapides de feutre-pinceau noir passant du trait très fin au trait épais, ruptures de pinceau sec aux extrémités des traits, ombres en aplats de noir plein, un bloc d’accent rouge uni légèrement décalé par rapport au trait, papier blanc, la moitié de la feuille vide. Aucun texte, aucun logo, aucune signature.`

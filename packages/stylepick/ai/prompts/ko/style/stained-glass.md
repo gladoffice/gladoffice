@@ -7,6 +7,7 @@ swatch: ["#13161C", "#2A62B8", "#C8352B", "#E6B33A", "#3E8E5A"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"da6a2d9c"}
 ---
 
 ## 표현 방법
@@ -22,7 +23,7 @@ tier: full
 종교적 인물이나 도상, 한 유리 안의 그라데이션, 가늘고 흔들리는 납선, 빛나지 않는 불투명 색, 일곱 가지를 넘는 색상.
 
 ## 이미지 프롬프트 템플릿
-`Stained-glass window depicting {subject}: jewel-coloured glass panes separated by dark lead lines, light shining through, slight texture and bubbles in the glass, simplified shapes. No text, no religious figures, no logos, no people, no faces.`
+`{subject}의 모습을 그린 스테인드글라스 창: 어두운 납선으로 나뉜 보석빛 유리 조각, 통과해 비치는 빛, 유리 속의 은은한 질감과 기포, 단순화한 형태. 텍스트, 종교적 인물, 로고, 사람, 얼굴은 넣지 마세요.`
 
 ## 코드 참고 사항
 메인 이미지는 생성한 래스터를 권장해요. 납선 구분선과 작은 패널은 SVG로 만들 수 있어요. 팔레트 색의 평평한 유리, 한 가지 납선 굵기와 40개 미만의 도형을 쓰고 렌더링 후 확인하세요. 색이 빛나도록 아주 어두운 바탕과 밝은 텍스트를 쓰세요.

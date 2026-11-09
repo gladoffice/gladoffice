@@ -7,6 +7,7 @@ swatch: ["#1D2E4A", "#B23A33", "#EFE6D2", "#C8A96B", "#6F8A9A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"97bd713b"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que le bleu marine et le rouge, avec une glène de cordage.
 Les pirates de dessin animé, le bleu brillant des paquebots de croisière, les ancres en plastique, les surfaces neuves et parfaites.
 
 ## Modèle de prompt d’image
-`Vintage nautical image of {subject}: navy, signal red and sailcloth cream, coiled knotted rope, brass compass, striped canvas, weathered sea-chart linework, salt-faded paint and frayed fibres, strong horizontals. No text, no logos, no faces.`
+`Image de style marin ancien représentant {subject} : bleu marine, rouge de signalisation et crème de toile de voile, cordage noué enroulé, boussole en laiton, toile rayée, tracés de cartes marines patinés, peinture délavée par le sel et fibres effilochées, fortes horizontales. Pas de texte, pas de logo, pas de visage.`

@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#4C6EF5", "#FF8A65", "#FFD166", "#2D3142"]
 winsBack: [svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"2bd8e8c9"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un personnage ou un objet plat avec son unique ombre plus fon
 Les mêmes personnages sans visage dans chaque section, la palette violet-corail par défaut, les carnations fantaisie, les scènes chargées, les taches abstraites pour combler.
 
 ## Modèle de prompt d’image
-`Corporate flat illustration showing {subject}: simplified figures with long bendy limbs and small heads, flat cheerful colours with no outlines, one darker tint for shading, a few props on white, generous white space. No text, no logos, no facial features.`
+`Illustration corporate à plat montrant {subject} : personnages simplifiés aux membres longs et souples et aux petites têtes, couleurs gaies en aplat sans contours, une teinte plus foncée pour l’ombrage, quelques accessoires sur fond blanc, généreux espace blanc. Aucun texte, aucun logo, aucun trait du visage.`

@@ -7,6 +7,7 @@ swatch: ["#111111", "#FF2BA6", "#FFE21F", "#2BD94A", "#FF6A13"]
 winsBack: []
 finish: [fluorescent]
 tier: short
+source: {"prompt":"ee9a2b5b"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 整ったベクターグラデーション、宗教や国家の象徴に使う赤・金・緑を装飾に使うこと、顔、ヤシの木の定型表現。
 
 ## 画像生成プロンプトのテンプレート
-`Jamaican dancehall poster style showing {subject}: hand-painted flat shapes with thick black outlines, stacked sound-system speaker boxes, fluorescent pink, yellow, green and orange blocks on black, brushy edges on rough board. No text, no logos, no faces, no flags.`
+`{subject}を表したジャマイカのダンスホール・ポスター風：太い黒の輪郭線で手描きした平坦な形、積み重ねたサウンドシステムのスピーカーボックス、黒地に蛍光のピンク、黄、緑、オレンジのブロック、粗い板に刷毛跡の残る縁。文字なし、ロゴなし、顔なし、旗なし。`

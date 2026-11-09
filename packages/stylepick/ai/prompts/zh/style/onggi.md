@@ -7,6 +7,7 @@ swatch: ["#3B2418", "#6A4027", "#9C6B43", "#D9C7A8", "#5E6B4A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6c132a60"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 亮面彩绘装饰、机器拉坯般完美对称、白瓷、杂乱的道具。
 
 ## 生图提示词模板
-`Onggi earthenware showing {subject}: round Korean storage jars in dark brown ash glaze with runs and rivulets, swift finger-drawn orchid and wave lines through the glaze, rows of crocks with lids in a sunny earthen courtyard, warm daylight. No text, no logos, no faces.`
+`韩国瓮器，呈现{subject}：圆形的韩国储物罐，深棕色灰釉，釉面有流淌和细流，手指快速划出的兰草与波浪线透过釉面显露，阳光下泥土庭院里一排排带盖的陶缸，温暖的日光。不要文字、标志和人脸。`

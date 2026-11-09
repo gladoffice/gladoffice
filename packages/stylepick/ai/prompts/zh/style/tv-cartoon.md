@@ -7,6 +7,7 @@ swatch: ["#FFD400", "#FF5A1F", "#2EC4F1", "#7ED957", "#111111"]
 winsBack: [saturation-cap]
 finish: [matte]
 tier: short
+source: {"prompt":"13148130"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 照搬知名角色、柔和渐变、粗细均匀的细矢量线、写实解剖、灰暗配色。
 
 ## 生图提示词模板
-`1990s TV cartoon style showing {subject}: thick wobbly black outlines, flat saturated colours with one hard shadow tone, squash-and-stretch exaggeration, simple tilted flat backgrounds, large close framing. No text, no logos, no copyrighted characters.`
+`1990年代电视卡通风格，呈现{subject}：粗而抖动的黑色轮廓线，饱和的平涂色彩加一层硬朗的阴影色，挤压拉伸式的夸张，简洁倾斜的平面背景，大特写构图。不要文字、标志，不要受版权保护的角色。`

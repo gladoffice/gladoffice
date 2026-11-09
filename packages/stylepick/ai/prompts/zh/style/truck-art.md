@@ -7,6 +7,7 @@ swatch: ["#D6246E", "#F5C518", "#1E9E5A", "#2F9FD6", "#D7261E"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"c0728833"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 低饱和配色、留空、画得潦草、宗教书法、真人肖像。
 
 ## 生图提示词模板
-`South Asian truck art panel showing {subject}: dense hand-painted floral garlands and peacocks in saturated magenta, yellow, green and blue, framed panels with bright borders, white highlight strokes, reflective tape and mirror mosaic accents. No text, no logos, no calligraphy, no portraits.`
+`南亚卡车彩绘板，呈现{subject}：密集的手绘花环和孔雀，品红、黄、绿、蓝色饱和浓烈，镶有鲜艳边框的画板，白色的高光笔触，反光胶带和镜面马赛克点缀。不要文字、标志、书法和肖像。`

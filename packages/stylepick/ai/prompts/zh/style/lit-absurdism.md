@@ -7,6 +7,7 @@ swatch: ["#D9D4C7", "#A9A496", "#6E6A60", "#2F2E2B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b8d66446"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 梦境般的超现实拼贴、戏剧性打光、闹剧道具、塞满的布景。
 
 ## 生图提示词模板
-`Absurdist-theatre mood of {subject}: an almost empty bare stage, a country road and one leafless tree, a single chair, flat even shadowless light, wide frontal static framing, grey-beige floor and sky, deadpan stillness. No text, no logos, no faces.`
+`{subject}的荒诞派戏剧氛围：近乎空无一物的光秃舞台，一条乡间小路和一棵无叶的树，一把孤零零的椅子，均匀平淡的无影光线，宽阔正面的静止取景，灰米色的地面和天空，不动声色的静止。不要文字、徽标、人脸。`
 
 ## 文案口吻
 短而平的句子，对话重复绕圈，不前进。第一人称复数或第二人称，现在时，平常的词说得一本正经。留出停顿。避免挤眉弄眼和点破意义。示范：我们还在等。我们说过要等。所以我们还在等。

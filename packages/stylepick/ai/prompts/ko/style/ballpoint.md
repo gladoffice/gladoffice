@@ -7,6 +7,7 @@ swatch: ["#F7F5EE", "#B8CFE6", "#E58A8A", "#1F3A93", "#0F1E57"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"24881811"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 검은 잉크, 깔끔한 벡터 선, 읽을 수 있는 손글씨나 메모, 색면 채움, 회색 명암은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Blue ballpoint-pen sketch of {subject} on lined notebook paper: dense cross-hatching, pressure-varied lines, small ink blobs, doodles in the margin, pale blue rules and a red margin line. No text, no handwriting, no logos, no faces.`
+`줄 쳐진 공책 종이에 그린 {subject}의 파란 볼펜 스케치: 촘촘한 교차 해칭, 필압에 따라 달라지는 선, 작은 잉크 얼룩, 여백의 낙서, 연한 파란 줄과 빨간 여백선. 텍스트, 손글씨, 로고, 얼굴은 넣지 마세요.`

@@ -7,6 +7,7 @@ swatch: ["#EDE6D8", "#B5473A", "#3F6B5A", "#D9A441", "#2E3A59"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"2ff01d56"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 刺繍に見せかけたプリント布、平坦なベクター塗り、同じ方向ばかりの針目、機械のような均一さ、端から端まで埋まった布は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`Hand embroidery of {subject} on natural linen: satin and long-and-short stitch fills following the form, stem-stitch outlines, French knots, six to eight cotton and silk thread colours with a soft sheen, visible weave and slight puckering, mostly bare cloth. No text, no logos, no faces.`
+`{subject}の手刺繍をナチュラルなリネンに施したもの：形に沿ったサテンステッチとロング・アンド・ショート・ステッチの面、ステムステッチの輪郭、フレンチノット、柔らかな光沢のある綿糸と絹糸の6〜8色、織り目とわずかなつれが見える、布地の地を大部分そのまま残す。文字なし、ロゴなし、顔なし。`

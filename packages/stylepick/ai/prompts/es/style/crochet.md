@@ -7,6 +7,7 @@ swatch: ["#F6EFE6", "#F2A7A0", "#8FC1B5", "#F4D06F", "#6B7FB8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d29755c0"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un cuadrado de la abuela o un borde de punto de concha.
 Puntos de tejido con agujas en lugar de ganchillo, superficies lisas como plástico, más de seis colores y juguetes que parezcan renders 3D lisos.
 
 ## Plantilla de prompt de imagen
-`Crochet amigurumi version of {subject}: tight single-crochet cotton yarn with visible V-shaped stitches, rounded stuffed forms, granny-square patches and picot edges as details, soft bright yarn colours, on a plain cotton surface in soft daylight. No text, no logos, no faces.`
+`Versión amigurumi de ganchillo de {subject}: hilo de algodón en punto bajo apretado con puntos en V visibles, formas redondeadas y rellenas, parches de cuadrados de abuela (granny squares) y bordes de picot como detalles, colores suaves y vivos del hilo, sobre una superficie lisa de algodón con suave luz de día. Sin texto, sin logotipos, sin rostros.`

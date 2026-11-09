@@ -7,6 +7,7 @@ swatch: ["#C8312B", "#2E8C8A", "#F2E2B8", "#3C5A3A", "#4A6FA5"]
 winsBack: []
 finish: [matte, iridescent]
 tier: short
+source: {"prompt":"bec933bc"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 品牌吉祥物、绵羊笑话、国旗、拿毛利雕刻或面纹当装饰。
 
 ## 生图提示词模板
-`Kiwiana mid-century New Zealand illustration showing {subject}: flat retro print colours, iridescent paua-shell blues and greens, red pohutukawa blossom, fern fronds, jandals, a pavlova and a small weatherboard beach hut, cheerful 1960s screen-print look. No text, no logos, no people, no faces.`
+`新西兰怀旧风物，20世纪中叶新西兰插画，呈现{subject}：平涂的复古印刷色彩，闪着虹彩的鲍鱼壳蓝与绿，红色的新西兰圣诞树花，蕨叶，人字拖，帕芙洛娃蛋糕和一间小小的木板外墙海滩小屋，欢快的20世纪60年代丝网印刷质感。不要文字、标志、人物、人脸。`

@@ -7,6 +7,7 @@ swatch: ["#F4F4F0", "#2F5FA8", "#2E6B3E", "#D9D4C7", "#1E1E1E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"29944bd0"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un claustra de cobogó et l’ombre en résille qu’il proje
 Tours de bureaux en boîte de verre, enduit beige, verre miroir, décor historique, ciel couvert.
 
 ## Modèle de prompt d’image
-`Brazilian modernist architecture showing {subject}: free-curving white concrete slabs on slender pilotis, brise-soleil louvres and cobogó breeze-block screens casting patterned shade, blue-and-white tile murals, tropical gardens and wavy black-and-white pavement, strong tropical sun. No text, no logos, no people, no faces.`
+`Architecture moderniste brésilienne montrant {subject} : dalles de béton blanc aux courbes libres sur de fins pilotis, brise-soleil à lames et écrans de cobogós projetant une ombre à motifs, panneaux muraux de carreaux bleus et blancs, jardins tropicaux et trottoir ondulé noir et blanc, fort soleil tropical. Pas de texte, pas de logo, pas de personne, pas de visage.`

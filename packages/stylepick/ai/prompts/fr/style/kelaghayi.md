@@ -7,6 +7,7 @@ swatch: ["#8E1F2A", "#E0A43A", "#1E1B1C", "#F4EDE2", "#6E7F45"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"fc80f375"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une petite grille de buta d’une couleur sur fond rouge prof
 Grands cachemires tourbillonnants, pigment imprimé en surface au lieu de la réserve, répétitions numériques trop nettes, trop de couleurs, aspect de coton mat.
 
 ## Modèle de prompt d’image
-`Kelaghayi silk scarf pattern around {subject}: square silk decorated with block-applied wax-resist buta motifs and a narrow border, deep red, saffron and black dye colours, softly uneven motif edges, gentle folds and silk sheen. No text, no logos, no faces.`
+`Motif de foulard en soie kelaghayi autour de {subject} : soie carrée décorée de motifs buta à la réserve de cire appliquée au tampon et d’une bordure étroite, teintes rouge profond, safran et noir, bords de motifs légèrement irréguliers, plis doux et lustre de la soie. Aucun texte, aucun logo, aucun visage.`

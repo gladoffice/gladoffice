@@ -7,6 +7,7 @@ swatch: ["#EFEAE0", "#7C8B5B", "#5B4636", "#A9C1B4", "#2E2A26"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"89217bb7"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo el tono celadón con un bodegón de una taza humeante.
 Celosías y faroles rojos como disfraz, motivos de dragones, teteras de caricatura, vapor dibujado en rizos perfectos, bordes de bambú.
 
 ## Plantilla de prompt de imagen
-`Tea-house visual style showing {subject}: still life of a clay teapot, small cups, loose dried leaves and rising steam on a dark wooden table, soft side light from a paper window, muted green, celadon and brown palette, quiet spacious composition. No text, no logos, no faces.`
+`Estilo visual de casa de té que muestra {subject}: bodegón de una tetera de barro, tacitas, hojas secas sueltas y vapor ascendente sobre una mesa de madera oscura, suave luz lateral desde una ventana de papel, paleta de verde apagado, celadón y marrón, composición serena y espaciosa. Sin texto, sin logotipos, sin rostros.`
 
 ## Más allá de lo convencional
 Ordena los tés en una escala de oxidación del verde al oscuro; fotografía hojas secas, infusionadas y agotadas una junto a otra; extrae toda la paleta de los esmaltes de la vajilla.

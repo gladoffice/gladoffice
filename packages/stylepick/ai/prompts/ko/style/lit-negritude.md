@@ -7,6 +7,7 @@ swatch: ["#1E1A18", "#2E3F73", "#C9752E", "#E8C46A", "#7A9A5A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ab168cd6"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 가면과 의상, 사파리 동물, 이국 취향의 상투적 표현, 빛바랜 파스텔.
 
 ## 이미지 프롬프트 템플릿
-`Négritude mood showing {subject}: volcanic island cliffs and a laterite road under a huge low sun, a baobab and Atlantic surf, bold rhythmic mid-century modernist painting with repeated curved bands and strong outlines, ochre, indigo, leaf green and volcanic black. No text, no logos, no masks, no people, no faces.`
+`네그리튀드 분위기로 표현한 {subject}: 거대하고 낮게 뜬 해 아래의 화산섬 절벽과 라테라이트 길, 바오바브나무와 대서양의 파도, 반복되는 곡선 띠와 강한 윤곽선으로 리듬감을 준 대담한 20세기 중반 모더니즘 회화, 황토색, 인디고, 잎 녹색, 화산암 검정. 텍스트, 로고, 가면, 사람, 얼굴은 넣지 마세요.`
 
 ## 카피의 어조
 주문처럼 읊는 긴 시구, 첫머리 반복, 몸과 대지와 역사를 밀려들 듯 나열하는 표현을 쓰세요. 1인칭이 개인 경험에서 공동의 기억으로 나아가며 모든 이름을 되찾게 하세요. 이국적인 구경거리로 보는 시선과 점잖은 절제는 피하세요. 예: 나는 강을 부른다, 나는 붉은 흙을 부른다, 나는 할머니 손에 밴 소금을 부른다, 그러면 이름마다 일어선다.

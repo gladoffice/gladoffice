@@ -7,6 +7,7 @@ swatch: ["#E8DFC8", "#D62828", "#1D4E89", "#F7C548", "#111111"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"413949e6"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que la trame Ben-Day avec une ombre noire pleine.
 Les personnages ou costumes connus, les bulles et onomatopées, les dégradés peints doux, les traits fins et réguliers.
 
 ## Modèle de prompt d’image
-`American comic-book art showing {subject}: heavy tapered black inks, solid black shadows, dramatic foreshortening and diagonal action lines, flat red, blue and yellow with Ben-Day dot screens, panel gutters. No text, no speech balloons, no logos, no copyrighted characters.`
+`Illustration de comic book américain montrant {subject} : traits d’encre noire épais et effilés, ombres noires pleines, raccourcis dramatiques et lignes d’action diagonales, rouge, bleu et jaune plats avec des trames de points Ben-Day, gouttières entre les cases. Pas de texte, pas de bulle, pas de logo, pas de personnage protégé par le droit d’auteur.`

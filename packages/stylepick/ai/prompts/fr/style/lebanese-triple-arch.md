@@ -7,6 +7,7 @@ swatch: ["#E2C9A0", "#B5532F", "#4F7A5A", "#A9C9DC", "#F6F1E7"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"13db4261"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que la silhouette des trois arcs brisés, en cadre ou en pictogram
 Ruines ou traces de guerre en décor, tours de verre modernes, ornement chargé, clichés touristiques.
 
 ## Modèle de prompt d’image
-`{subject} in front of a Lebanese central-hall house: honey sandstone facade with a triple pointed-arch window on slim marble columns, red tiled hip roof, green wooden shutters, small coloured glass fanlights, bright Mediterranean light and bougainvillea. No text, no logos, no faces.`
+`{subject} devant une maison libanaise à hall central : façade de grès miel avec une fenêtre triple en arc brisé sur de fines colonnes de marbre, toit à quatre pans en tuiles rouges, volets en bois verts, petites impostes en verre coloré, lumière méditerranéenne vive et bougainvilliers. Aucun texte, aucun logo, aucun visage.`

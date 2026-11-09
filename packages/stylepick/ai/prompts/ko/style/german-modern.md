@@ -7,6 +7,7 @@ swatch: ["#F2F2EF", "#1A1A1A", "#8A8D8F", "#D52B1E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"59172244"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 장식, 여러 강조색, 알려진 제품군 모방, 맥주와 가죽 반바지 같은 상투적 이미지, 인위적인 인더스트리얼 그런지.
 
 ## 이미지 프롬프트 템플릿
-`German functionalist design style showing {subject}: strict modular grid, object in clean three-quarter view like a product catalogue, white and light grey plastic, brushed aluminium, black details, a single signal-red control, soft even studio light, no ornament, generous empty space. No text, no logos, no brand marks, no faces.`
+`{subject}의 모습을 담은 독일 기능주의 디자인 스타일: 엄격한 모듈형 그리드, 제품 카탈로그 같은 깔끔한 쓰리쿼터 뷰의 사물, 흰색과 연회색 플라스틱, 헤어라인 알루미늄, 검은 디테일, 신호 빨강 컨트롤 하나, 부드럽고 고른 스튜디오 조명, 장식 없음, 넉넉한 빈 공간. 텍스트 없음, 로고 없음, 브랜드 마크 없음, 얼굴 없음.`

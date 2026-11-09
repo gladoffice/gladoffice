@@ -7,6 +7,7 @@ swatch: ["#0A0E1A", "#FF2E97", "#00E5FF", "#F5F7FA", "#3B4A6B"]
 winsBack: [cyan-neon-on-black, glow]
 finish: [fluorescent]
 tier: full
+source: {"prompt":"fd7a2639"}
 ---
 
 ## Technique
@@ -22,7 +23,7 @@ N’empruntez qu’un éclairage néon de contour ou une surface mouillée et r�
 Les enseignes ou noms de marque lisibles, la lumière du jour, la science-fiction propre et minimale, le gore, les visages humains.
 
 ## Modèle de prompt d’image
-`Cyberpunk scene of {subject}: a rain-soaked night, glowing signage without readable text, magenta and cyan reflections on wet surfaces, dense tech clutter, haze and steam. No text, no letters, no logos, no people, no faces.`
+`Scène cyberpunk représentant {subject} : une nuit détrempée de pluie, enseignes lumineuses sans texte lisible, reflets magenta et cyan sur les surfaces mouillées, amas dense de technologie, brume et vapeur. Aucun texte, aucune lettre, aucun logo, aucune personne, aucun visage.`
 
 ## Notes pour le code
 Les images doivent être des bitmaps générés. Néon sur presque noir et lueurs sont permis ici : utilisez un fond bleu très sombre, un texte courant blanc, et la lueur seulement sur les titres et un point fort. Une police de titrage technique condensée convient ; gardez la chasse fixe pour les données.

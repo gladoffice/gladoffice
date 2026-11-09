@@ -7,6 +7,7 @@ swatch: ["#1E1F1A", "#4A4A3C", "#8A8670", "#D8CFB0", "#6E7B4E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"915e9f97"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una banda oscura de follaje densamente superpuesto como cenefa.
 El cielo vacío o las zonas en blanco, los colores vivos turísticos, una gran figura central y las escenas de templos o deidades.
 
 ## Plantilla de prompt de imagen
-`Balinese Batuan-style painting showing {subject}: ink and tempera on cloth, every inch filled with layered foliage, rice terraces and animals, many grey ink-wash layers building dark dense tones, small pale highlights, flat high viewpoint. No text, no logos, no deities, no temple scenes, no close-up faces.`
+`Pintura al estilo de Batuan, de Bali, que muestra {subject}: tinta y temple sobre tela, cada palmo lleno de follaje en capas, terrazas de arroz y animales, muchas capas de aguada de tinta gris que construyen tonos oscuros y densos, pequeños realces pálidos, punto de vista alto y plano. Sin texto, sin logotipos, sin deidades, sin escenas de templos, sin rostros en primer plano.`

@@ -7,6 +7,7 @@ swatch: ["#E4E2DD", "#B5B2AB", "#7D7A74", "#4A4844", "#26241F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"01df2096"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un panel en relieve gris piedra como inserto enmarcado.
 Cualquier matiz más allá de un tenue tinte cálido o frío, grano fotográfico, sombreado plano sin sombras proyectadas, estatuas religiosas.
 
 ## Plantilla de prompt de imagen
-`Grisaille painting of {subject}: entirely in shades of grey, modelled like carved pale stone relief, single light from the upper left, crisp highlights on raised edges and soft cast shadows in recesses, set in a shallow painted niche with a moulding, plain mid-grey ground. No text, no logos, no faces, no religious figures.`
+`Pintura en grisalla de {subject}: enteramente en tonos de gris, modelada como un relieve de piedra clara tallada, una sola luz desde arriba a la izquierda, luces nítidas en los bordes elevados y suaves sombras proyectadas en los huecos, dentro de una hornacina pintada poco profunda con una moldura, fondo liso de gris medio. Sin texto, sin logotipos, sin rostros, sin figuras religiosas.`

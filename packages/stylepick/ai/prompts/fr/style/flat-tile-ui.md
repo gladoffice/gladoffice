@@ -7,6 +7,7 @@ swatch: ["#0078D7", "#00A300", "#E3008C", "#FFB900", "#1D1D1D"]
 winsBack: [svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"3c79ac71"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un carré de couleur unie à angles vifs avec une fine icône
 Les angles arrondis, les ombres portées, les reflets brillants, les icônes épaisses ou pleines, les couleurs pastel.
 
 ## Modèle de prompt d’image
-`Flat tile interface showing {subject}: edge-to-edge square and wide rectangular tiles of solid colour in a tight grid, thin white line icons, no shadows and no rounded corners, dark background, early-2010s screen layout, crisp flat colour. No readable text, no logos, no people, no faces.`
+`Interface à tuiles plates représentant {subject} : tuiles carrées et rectangulaires larges de couleur unie, bord à bord, dans une grille serrée, fines icônes blanches au trait, sans ombres et sans angles arrondis, fond sombre, mise en page d’écran du début des années 2010, couleur plate nette. Sans texte lisible, sans logo, sans personne, sans visage.`

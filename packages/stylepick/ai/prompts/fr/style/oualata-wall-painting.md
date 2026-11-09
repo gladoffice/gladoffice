@@ -7,6 +7,7 @@ swatch: ["#F2E8D5", "#A8432A", "#7A2E1E", "#D9B27C"]
 winsBack: [asymmetry-first]
 finish: [matte]
 tier: short
+source: {"prompt":"b8a64cbf"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un motif de volutes rouges symétrique au-dessus d’une ouve
 D’autres couleurs que le rouge de terre et la crème, l’asymétrie, un motif couvrant, la calligraphie, des courbes vectorielles raides.
 
 ## Modèle de prompt d’image
-`Oualata wall decoration showing {subject}: red-earth scrolls, rosettes and arabesques painted and modelled in low relief around a doorway on a whitewashed wall, strictly symmetrical, ochre and rust on cream, soft daylight. No text, no logos, no people, no religious figures.`
+`Décor mural de Oualata montrant {subject} : volutes, rosaces et arabesques en terre rouge peintes et modelées en bas-relief autour d’une porte sur un mur chaulé, strictement symétriques, ocre et rouille sur crème, douce lumière du jour. Pas de texte, pas de logo, pas de personne, pas de figure religieuse.`

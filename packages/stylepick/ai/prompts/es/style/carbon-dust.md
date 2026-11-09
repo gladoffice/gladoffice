@@ -7,6 +7,7 @@ swatch: ["#F4F2EE", "#2A2A2C", "#6E6E72", "#B9B8B5", "#B57C6E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c32c9725"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un degradado suave de gris carbón con un borde nítido a pluma.
 Gore y sangre, colores saturados, contornos de caricatura, rostros, tramado negro duro y etiquetas recargadas.
 
 ## Plantilla de prompt de imagen
-`Carbon-dust medical illustration of {subject}: powdered carbon brushed onto textured paper, smooth velvety grey gradations, highlights lifted out, crisp pen contours on cut surfaces, light from the upper left, isolated on white, one faint muted tint. No text, no logos, no labels, no faces, no gore.`
+`Ilustración médica con polvo de carbón de {subject}: carbón en polvo aplicado con pincel sobre papel texturizado, gradaciones de gris suaves y aterciopeladas, luces recuperadas con goma, contornos nítidos a pluma en las superficies de corte, luz desde la parte superior izquierda, aislado sobre blanco, un tinte tenue y apagado. Sin texto, sin logotipos, sin rótulos, sin rostros, sin sangre explícita.`

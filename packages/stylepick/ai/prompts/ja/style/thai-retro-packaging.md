@@ -7,6 +7,7 @@ swatch: ["#C62F2B", "#1F6B45", "#D6A83A", "#F2E8CF", "#1E2F5C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"65f61bf7"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 読める文字や実在ブランド、滑らかなグラデーション、現代的なミニマルレイアウト、宗教的な画像。
 
 ## 画像生成プロンプトのテンプレート
-`Thai retro packaging showing {subject}: mid-century offset-printed label and tin, flat red, green, gold and cream inks, ornate scroll border, animal mascot in a medallion, slight misregistration, faded paper and worn tin edges, text areas left as blank panels. No text, no logos, no brand names, no religious imagery, no faces.`
+`{subject}を表したタイのレトロパッケージ：20世紀半ばのオフセット印刷のラベルと缶、平らな赤、緑、金、クリーム色のインク、凝った渦巻きの縁取り、メダリオンの中の動物のマスコット、わずかな見当ずれ、色褪せた紙と擦れた缶の縁、文字部分は空白のパネルのまま。文字、ロゴ、ブランド名、宗教的な図像、顔は入れない。`

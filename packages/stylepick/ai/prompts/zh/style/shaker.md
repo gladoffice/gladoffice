@@ -7,6 +7,7 @@ swatch: ["#B5643C", "#F1EADB", "#4C6A8A", "#8E2F25", "#D9C7A0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6daf42cd"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 乡村农舍风的俗套、做旧油漆、雕刻装饰、杂物堆积、穿古装的人物。
 
 ## 生图提示词模板
-`Shaker design showing {subject}: plain cherry and pine furniture with tapered legs, ladder-back chairs hung on a peg rail, oval bentwood boxes, whitewashed walls, milk-paint blue, red and buttermilk, bare even daylight, uncluttered room. No text, no logos, no people, no faces.`
+`震颤派设计，呈现{subject}：朴素的樱桃木和松木家具，腿部渐细，梯背椅挂在挂钉板上，椭圆形弯木盒，刷白的墙面，乳漆的蓝、红和酪乳黄，朴素均匀的日光，整洁不杂乱的房间。不要文字，不要标志，不要人物，不要人脸。`

@@ -7,6 +7,7 @@ swatch: ["#1B4F9C", "#D7263D", "#F2F2F2", "#F5C518", "#7FB2E5"]
 winsBack: []
 finish: [chrome]
 tier: short
+source: {"prompt":"ef1106ea"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 부드러운 전역 조명, 사실적인 재질이나 때, 복잡한 유기적 모델, 피사계 심도 효과는 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Early 1980s ray-traced computer graphic of {subject}: perfect mirror and glass spheres and simple solids standing on an infinite red and white checkerboard plane, hard sharp shadows, flawless reflections, primary colours, empty blue gradient sky down to the horizon, slightly aliased edges. No text, no logos, no faces.`
+`{subject}의 1980년대 초 레이 트레이싱 컴퓨터 그래픽: 무한히 펼쳐진 빨강과 흰색 체커보드 평면 위에 놓인 완벽한 거울 및 유리 구체와 단순한 입체, 날카롭고 선명한 그림자, 흠 없는 반사, 원색, 지평선까지 이어지는 텅 빈 파란 그라디언트 하늘, 살짝 계단 현상이 있는 가장자리. 텍스트 없음, 로고 없음, 얼굴 없음.`

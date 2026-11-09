@@ -7,6 +7,7 @@ swatch: ["#EFE7DA", "#8A5A3C", "#3B3A36", "#A3A07A", "#D7C3A3"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a6d7ade8"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 处处牛皮纸加麻绳、仿手写字体、玻璃罐、箭头加月桂的徽章、做旧木板背景。
 
 ## 生图提示词模板
-`Independent-maker visual style showing {subject}: hands and tools at a workbench in raking daylight, wood, clay, linen and unbleached paper, natural undyed palette, visible process marks, quiet honest composition. No text, no logos, no faces.`
+`展现{subject}的独立手艺人视觉风格：低角度日光下，工作台上的双手与工具，木头、黏土、亚麻和未漂白的纸，天然未染色的配色，可见的制作痕迹，安静质朴的构图。不要文字，不要标志，不要人脸。`
 
 ## 不落俗套的做法
 像版画一样给作品编号，记下每件花了几小时；把失败品、边角料和试片与成品放在一起拍；价目表用一张手工印制或盖章的朴素卡片。

@@ -7,6 +7,7 @@ swatch: ["#F3E6C8", "#7FA37A", "#4E6E8E", "#D98A5F", "#2E2A33"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"db852d6d"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un fondo de acuarela suave detrás de una forma de contorno limpio.
 Personajes o castillos conocidos, contornos negros duros, rellenos digitales planos, colores saturados estridentes y renderizado 3D.
 
 ## Plantilla de prompt de imagen
-`Classic hand-drawn feature animation still showing {subject}: soft ink-and-paint cel with thin coloured outlines over a lush watercolour and gouache background, multiplane depth with foreground foliage, gentle rim light, rounded appealing forms, 1930s-50s. No text, no logos, no faces, no copyrighted characters.`
+`Fotograma de animación clásica de largometraje dibujada a mano que muestra {subject}: acetato de tinta y pintura suave con finos contornos de color sobre un exuberante fondo de acuarela y gouache, profundidad multiplano con follaje en primer plano, suave luz de contorno, formas redondeadas y atractivas, años 1930 a 1950. Sin texto, sin logotipos, sin rostros, sin personajes protegidos por derechos de autor.`

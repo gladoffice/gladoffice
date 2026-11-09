@@ -7,6 +7,7 @@ swatch: ["#2C5AA0", "#E9E4D8", "#3E8A63", "#D4A530", "#9A8F7E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e6c76467"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una franja curva de fragmentos azules y blancos sobre enlucido gris.
 Teselas cuadradas regulares, azulejos nuevos y brillantes, textura impresa plana, imágenes de altares o deidades.
 
 ## Plantilla de prompt de imagen
-`Vietnamese porcelain-shard mosaic showing {subject}: broken blue-and-white and coloured ceramic fragments pressed into weathered lime plaster, curling cloud and flower scrolls along a roof ridge, glossy shards catching sunlight, irregular gaps between pieces. No text, no logos, no religious figures, no faces.`
+`Mosaico vietnamita de fragmentos de porcelana que muestra {subject}: fragmentos rotos de cerámica azul y blanca y de colores incrustados en yeso de cal desgastado, volutas de nubes y flores que se enroscan a lo largo de la cumbrera de un tejado, fragmentos brillantes que captan la luz del sol, huecos irregulares entre las piezas. Sin texto, sin logotipos, sin figuras religiosas, sin rostros.`

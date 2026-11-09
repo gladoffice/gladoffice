@@ -7,6 +7,7 @@ swatch: ["#F7F4EC", "#B23A48", "#2F6E5B", "#E3A83B", "#2A3550"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6809ef16"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une petite frise brodée ou un seul motif en escalier.
 Des courbes lisses, des dégradés, des remplissages au passé plat, des croix posées dans des sens différents, des alphabets ou devises lisibles.
 
 ## Modèle de prompt d’image
-`Cross-stitch of {subject} on white Aida cloth: grid of tiny X stitches, stepped edges, six to ten flat cotton thread colours, dark back-stitch outlines, visible open weave, wide unstitched border. No text, no letters, no logos, no faces.`
+`Point de croix représentant {subject} sur une toile d’Aida blanche : grille de minuscules points en X, bords en escalier, six à dix couleurs de fil de coton en aplat, contours en point arrière sombres, tissage ajouré visible, large bordure non brodée. Aucun texte, aucune lettre, aucun logo, aucun visage.`

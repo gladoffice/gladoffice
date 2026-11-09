@@ -7,6 +7,7 @@ swatch: ["#C9C4B0", "#5E6B45", "#7A5A3A", "#3D3A2E", "#A9A48C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"aa16eb62"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 戏剧化落日、饱和的绿、雄伟山峰或如画废墟、照片般的细节、煽情人物。
 
 ## 生图提示词模板
-`Barbizon-school landscape of {subject}: forest edge, pond and open field under an overcast sky, low horizon, earthy olive, moss green, umber and warm grey, loose but careful oil brushwork painted outdoors, soft grey daylight. No text, no logos, no faces.`
+`{subject}的巴比松画派风景画：森林边缘、池塘和开阔田野，阴天，地平线低，泥土般的橄榄绿、苔绿、赭褐和暖灰色，在户外画成的松动而细致的油画笔触，柔和的灰色日光。不要文字、标志、人脸。`

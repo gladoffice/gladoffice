@@ -7,6 +7,7 @@ swatch: ["#EDE7DA", "#C9893B", "#7F7A70", "#2B2A27", "#6E8B5A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0860cc73"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 ガラスのカーテンウォール、曇天の灰色の光、重いブルータリズムの量塊、ありきたりな寺院の屋根。
 
 ## 画像生成プロンプトのテンプレート
-`New Khmer Architecture showing {subject}: 1960s tropical modernist concrete building with folded roof, deep brise-soleil sunscreens, raised floor on pilotis, shaded breezeway, white and ochre walls, harsh midday sun casting strong patterned shadows, palms. No text, no logos, no people, no faces.`
+`{subject}を表した新クメール建築：折板屋根、深いブリーズ・ソレイユの日除け、ピロティで持ち上げた床、日陰になった風の通る廊下、白と黄土色の壁を備えた1960年代の熱帯モダニズムのコンクリート建築、強い模様の影を落とす真昼の厳しい日差し、ヤシ。文字、ロゴ、人物、顔は入れないでください。`

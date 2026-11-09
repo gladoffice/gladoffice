@@ -7,6 +7,7 @@ swatch: ["#F7F6F2", "#5B3E8E", "#8F7BB8", "#C9BFDD"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"76337369"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 보라 외의 모든 색, 또렷하고 날카로운 선, 복사기의 검정 토너 반점, 광택지, 정교하게 다듬은 삽화.
 
 ## 이미지 프롬프트 템플릿
-`Spirit duplicator print of {subject}: simple hand-drawn line art in soft violet aniline ink on cheap thin white paper, fuzzy blurred edges, streaky solids, print fading unevenly across the sheet, faint gaps in the lines, lots of white. No text, no logos, no readable words.`
+`{subject}의 알코올 등사 인쇄: 싸고 얇은 흰 종이 위에 부드러운 보라색 아닐린 잉크로 손으로 그린 단순한 선화, 흐릿하게 번진 가장자리, 줄이 간 면, 종이 전체에 고르지 않게 바래는 인쇄, 선에 생긴 희미한 끊김, 넉넉한 흰 여백. 텍스트, 로고, 읽을 수 있는 단어는 넣지 마세요.`

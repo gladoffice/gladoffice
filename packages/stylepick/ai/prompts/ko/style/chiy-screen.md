@@ -7,6 +7,7 @@ swatch: ["#D8C08E", "#A3262A", "#D98E2B", "#1E1A18", "#F2E7D0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"fc6dee10"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 촘촘한 직물, 매끈한 그라데이션, 자유롭게 그린 곡선, 선명한 합성색, 가로줄은 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Kazakh and Kyrgyz chiy reed screen showing {subject}: thin upright steppe reeds side by side, each wrapped in coloured wool at precise heights so ram's-horn scrolls and lozenges emerge like pixels, fine vertical striping with light between reeds, red, ochre, black and cream on pale gold reed. No text, no logos, no people, no faces.`
+`{subject}의 모습을 담은 카자흐·키르기스 치이 갈대 발: 가는 스텝 갈대를 곧게 나란히 세우고, 각 갈대를 정확한 높이마다 색 양모로 감아 양뿔 소용돌이무늬와 마름모가 픽셀처럼 떠오르게 함, 갈대 사이로 빛이 비치는 고운 세로 줄무늬, 옅은 금빛 갈대 위의 빨강·황토·검정·크림. 글자, 로고, 사람, 얼굴은 넣지 마세요.`

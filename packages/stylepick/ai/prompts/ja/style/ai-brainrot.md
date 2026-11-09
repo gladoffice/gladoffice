@@ -7,6 +7,7 @@ swatch: ["#1E5FD8", "#F2F3F6", "#FF7A1A", "#8AD8FF", "#1A1B24"]
 winsBack: []
 finish: [gradient]
 tier: short
+source: {"prompt":"a7287b2d"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 名前のあるキャラクターや著作権で保護されたキャラクター、顔と目、残虐表現、意図的な醜さ、手描きの質感、キャプション。
 
 ## 画像生成プロンプトのテンプレート
-`AI brainrot style image of {subject}: each object turned into an earnest absurd hybrid creature, for example a teapot with shark fins standing in sneakers or a house walking on long legs, glossy over-smooth plastic surfaces, perfect symmetry, dramatic studio rim lighting, centred heroic pose, plain gradient backdrop, viral AI-render look. No text, no logos, no named characters, no people, no faces, no eyes.`
+`{subject}を表したAIブレインロット風の画像：あらゆる物を、大真面目で不条理な合成生物に作り替える（たとえば、サメのひれを付けてスニーカーで立つティーポットや、長い脚で歩く家）、つやのある過度に滑らかなプラスチックの表面、完璧な左右対称、劇的なスタジオのリムライト、中央に置いた英雄的なポーズ、無地のグラデーション背景、SNSで拡散するAI生成画像の見た目。文字、ロゴ、名前のあるキャラクター、人物、顔、目は入れない。`

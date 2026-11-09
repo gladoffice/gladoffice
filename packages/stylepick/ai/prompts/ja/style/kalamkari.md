@@ -7,6 +7,7 @@ swatch: ["#A8322A", "#2C3E66", "#D4A537", "#1E1A17", "#EADFC8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"95068dfc"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 神々や寺院の物語場面、整ったデジタルの線、合成のネオン色、広い空白。
 
 ## 画像生成プロンプトのテンプレート
-`Kalamkari hand-painted cotton textile showing {subject}: pen-drawn iron-black outlines, vegetable-dye madder red, indigo and mustard fills, dense flowering vines, trees and birds, patterned borders, unbleached cotton ground with slight dye bleed. No text, no logos, no deities, no religious scenes.`
+`{subject}を表したカラムカリの手描き綿布：ペンで描いた鉄黒の輪郭線、植物染料のマダー赤、藍、マスタードの塗り、びっしり咲く蔓、木々と鳥、模様入りの縁、わずかに染料が滲む未漂白の綿の地。文字なし、ロゴなし、神々なし、宗教的な場面なし。`

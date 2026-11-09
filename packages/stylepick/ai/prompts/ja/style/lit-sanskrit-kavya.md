@@ -7,6 +7,7 @@ swatch: ["#2F3E5C", "#5B7A3A", "#D9A23A", "#B8432F", "#EAD9B5"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6f728850"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 神々や寺院の図像、装飾としての文字、光沢のあるボリウッドの色。
 
 ## 画像生成プロンプトのテンプレート
-`Sanskrit kavya mood showing {subject}: dark monsoon clouds massing over a palace garden, peacocks on a terrace, lotus ponds and mango trees with rain-dark leaves, rich flat mineral colours and fine outlines like a palm-leaf manuscript painting, slate blue, leaf green, saffron and vermilion. No text, no script, no logos, no deities, no religious figures, no faces.`
+`{subject}を題材にしたサンスクリットのカーヴィヤの雰囲気：宮殿の庭園に低く垂れ込める暗いモンスーンの雲、テラスのクジャク、雨に濡れて濃くなった葉の蓮池とマンゴーの木、貝葉写本の絵画のような豊かな平塗りの鉱物顔料と細い輪郭線、スレートブルー、葉の緑、サフラン、朱色。テキストなし、文字なし、ロゴなし、神々なし、宗教的人物なし、顔なし。`
 
 ## 文章の語り口
 長い複合語、幾重もの直喩、二重の意味を使った華麗な詩にしてください。季節ごとに心情を結び付け、自然と感情を映し合わせます。飾り気のない単純な断定は避けてください。例：雲は疲れた象のように丘に膝をつき、使者が出発するより先に、孔雀がその知らせを叫んだ。

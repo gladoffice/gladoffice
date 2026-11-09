@@ -7,6 +7,7 @@ swatch: ["#E4572E", "#F2B33D", "#3F6FB5", "#5BA35B", "#B43E8F"]
 winsBack: [basic-shape-clipart, svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"cc5e7420"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 검은 윤곽, 탁하거나 흙빛인 색, 딱딱한 벡터 정밀함, 흩어진 작은 원, 구상적 세부.
 
 ## 이미지 프롬프트 템플릿
-`Orphist painting of {subject}: rhythmic overlapping discs, concentric rings and arcs split into segments of pure prismatic colour, complementary hues side by side, flat brushed oil with soft texture, bright and musical. No text, no logos, no faces.`
+`{subject}의 오르피즘 회화: 리듬감 있게 겹친 원반, 동심원, 호가 순수한 프리즘 색 조각으로 나뉘고, 보색이 나란히 놓이고, 부드러운 질감으로 칠한 평평한 유화, 밝고 음악적임. 텍스트, 로고, 얼굴을 넣지 마세요.`

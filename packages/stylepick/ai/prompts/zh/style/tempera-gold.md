@@ -7,6 +7,7 @@ swatch: ["#C9A13B", "#8C2F28", "#2F4A7A", "#E8DCC0", "#5A4630"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"36205cb1"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 光环、圣徒及任何神圣人物、像黄颜料的假金、油画般的柔和过渡、写实透视。
 
 ## 生图提示词模板
-`Egg tempera on a gessoed wooden panel showing {subject}: burnished gold-leaf background with a fine punched border, delicate hatched modelling in muted vermilion, ultramarine and earth colors, flat stylized space, fine craquelure. No text, no logos, no religious figures, no halos, no faces.`
+`石膏底木板上的蛋彩画，呈现{subject}：抛光的金箔背景配精细的打孔边饰，用柔和的朱红、群青和土色细腻地排线塑形，平面化的程式化空间，细密的龟裂纹。不要文字、标志、宗教人物、光环和人脸。`

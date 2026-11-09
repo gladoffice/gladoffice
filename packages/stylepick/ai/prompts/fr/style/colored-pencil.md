@@ -7,6 +7,7 @@ swatch: ["#FBF8F2", "#C25B4E", "#5E8C6A", "#4F6D9A", "#E3B85C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"5caa1807"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que de fines couches de crayon en deux ou trois couleurs douces.
 Aplats saturés, gros contours noirs, aspect de crayon de cire, lustrage partout.
 
 ## Modèle de prompt d’image
-`Colored-pencil illustration of {subject}: built from fine layered strokes, soft realistic blending, visible paper texture in the mid-tones, background left mostly white. No text, no logos, no faces.`
+`Illustration au crayon de couleur représentant {subject} : construite en fines couches de traits, fondus doux et réalistes, texture du papier visible dans les tons moyens, fond laissé presque blanc. Aucun texte, aucun logo, aucun visage.`

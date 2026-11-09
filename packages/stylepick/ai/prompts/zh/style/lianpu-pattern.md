@@ -7,6 +7,7 @@ swatch: ["#F5EFE4", "#1A1716", "#C8202F", "#D9A73A", "#2D5B9A"]
 winsBack: [svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"6b2527ed"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 人脸；戏服；演员；戏曲舞台场景；随意不对称；浑浊颜色；仿作特定传统角色。
 
 ## 生图提示词模板
-`Lianpu pattern design of {subject}: Peking-opera face-paint ornament applied to the subject and a blank mask form, mirror-symmetric around a central axis, large flat fields of red, black and white, crisp black outlines, sweeping brow shapes and curling swirls, gold and blue accents, flat saturated lacquer-like colour. No human faces, no people, no text, no logos.`
+`{subject}的脸谱纹样设计：把京剧脸谱的装饰施用于主体和一个空白面具形上，沿中轴镜像对称，大面积平涂的红、黑、白，利落的黑色轮廓线，飞扬的眉形和卷曲的涡纹，金色和蓝色点缀，平涂饱和的漆般色彩。不要真人脸、人物、文字、标志。`

@@ -7,6 +7,7 @@ swatch: ["#2C4A8C", "#B23A2E", "#E1A93A", "#F2E8D5", "#4A3A2C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e6b7baab"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 灰色混凝土、平板现代窗、糖果般的粉彩、杂乱的旅游招牌。
 
 ## 生图提示词模板
-`Bulgarian Revival-period house showing {subject}: stone ground floor with a timber upper storey jutting out on curved brackets, symmetrical bay window, wide overhanging eaves, facade painted in deep blue, ox-blood, ochre and cream with painted garlands and false columns, cobbled street, warm daylight. No text, no logos, no people, no faces.`
+`保加利亚复兴时期民居，画面呈现{subject}：石砌底层，木构上层由弧形托架挑出，对称的凸窗，宽阔出挑的屋檐，立面涂成深蓝、牛血红、赭黄和奶油白，绘有花环与假柱，鹅卵石街道，温暖的日光。不要文字，不要标志，不要人物，不要人脸。`

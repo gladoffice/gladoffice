@@ -7,6 +7,7 @@ swatch: ["#1F1F2A", "#D9A23B", "#2E4FA0", "#3E7B4E", "#C2452F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f7c1a614"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 음영과 그라데이션, 가늘거나 끊긴 윤곽, 지나치게 세세한 묘사, 자연 그대로의 색, 깊은 원근감.
 
 ## 이미지 프롬프트 템플릿
-`Cloisonnist painting of {subject}: flat areas of saturated colour enclosed by thick dark contours like cloisonné enamel, simplified shapes, no modelling, ochre fields, deep blue and deep grass green. No text, no logos, no human faces.`
+`{subject}의 클루아조니즘 회화: 유선칠보 에나멜처럼 굵고 어두운 윤곽선으로 둘러싼 채도 높은 평평한 색면, 단순화된 형태, 입체감 없음, 황토빛 들판, 짙은 파랑과 깊은 풀빛 초록. 글자, 로고, 사람 얼굴은 넣지 마세요.`

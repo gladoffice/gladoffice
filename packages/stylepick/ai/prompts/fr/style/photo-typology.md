@@ -7,6 +7,7 @@ swatch: ["#F2F2F0", "#C9C9C6", "#7C7C79", "#2B2B2A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"be826f09"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que la grille régulière de vues frontales assorties.
 Des angles ou des recadrages variés, une lumière dramatique, des touches de couleur, une image vedette qui casse la grille, les cadres décoratifs.
 
 ## Modèle de prompt d’image
-`Deadpan typology contact sheet of variations of {subject}: a three-by-three grid of nine distinct examples of the same object or structure type, each centred and photographed frontally at a consistent scale under flat overcast light, black-and-white tones, pale plain backgrounds, identical crops and equal white gutters. No text, no logos, no faces.`
+`Planche-contact typologique impassible montrant des variations sur {subject} : une grille de trois par trois de neuf exemples distincts du même type d’objet ou de structure, chacun centré et photographié de face à échelle constante sous une lumière plate de ciel couvert, tons noir et blanc, fonds unis pâles, cadrages identiques et gouttières blanches égales. Pas de texte, pas de logo, pas de visage.`

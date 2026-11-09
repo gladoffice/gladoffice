@@ -7,6 +7,7 @@ swatch: ["#1F3A68", "#F2F2EE", "#7A4A2A", "#A3262A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"21ab3c2f"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un petit motif géométrique blanc sur indigo.
 Motifs à grande échelle, plusieurs couleurs sur une même étoffe, bords flous, scènes de costume, confusion avec le batik ou le wax.
 
 ## Modèle de prompt d’image
-`South African shweshwe cotton showing {subject}: tiny crisp geometric discharge-printed repeats in white on deep indigo, fine dots, diamonds and starbursts, stiff cotton with a slight sheen and sharp folds, even soft light. No text, no logos, no faces.`
+`Coton shweshwe sud-africain montrant {subject} : minuscules motifs géométriques répétés et nets, imprimés par enlevage en blanc sur indigo profond, fins points, losanges et éclats d’étoiles, coton raide à léger lustre et plis nets, lumière douce et régulière. Pas de texte, pas de logo, pas de visage.`

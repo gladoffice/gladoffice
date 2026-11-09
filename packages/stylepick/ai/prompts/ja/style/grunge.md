@@ -7,6 +7,7 @@ swatch: ["#1A1A18", "#5A5448", "#B9B2A1", "#8C2F1E", "#E3DCC8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"5a6511b2"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 きれいなベクター形状に偽のダメージフィルターをかけること、鮮やかな高彩度色、頭蓋骨やバンドの定型表現、何も読み取れなくなるほど均一なダメージ加工。
 
 ## 画像生成プロンプトのテンプレート
-`1990s grunge print showing {subject}: high-contrast photocopy texture with toner speckle, torn paper layers, tape and stencil marks, misregistered layers, dirty black, grey and newsprint with one rust accent. No text, no logos, no faces.`
+`{subject}を表した1990年代のグランジ印刷物：トナーの斑点を伴うハイコントラストのコピー機の質感、破れた紙の層、テープとステンシルの跡、見当のずれた層、汚れた黒、灰色、新聞紙の色にさび色のアクセント1つ。文字なし、ロゴなし、顔なし。`

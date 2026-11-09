@@ -7,6 +7,7 @@ swatch: ["#EFE7DA", "#A63D40", "#3D5A6C", "#D8B26E", "#7C8B6F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7612cd40"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 在光滑表面上印出来的针织花纹、超过五种颜色、没有厚度的针目、大小不一的针目、化纤光泽。
 
 ## 生图提示词模板
-`Knitted textile of {subject}: chunky wool yarn in V-shaped stockinette stitches, colourwork motif in two to four soft wool colours, ribbed and cable bands, slight fibre halo, soft side light. No text, no logos, no faces.`
+`{subject}的针织织物：粗羊毛线织出V形的平针线圈，两到四种柔和羊毛色的配色花样，罗纹和绞花带，纤维微微起毛，柔和的侧光。不要文字、标志、人脸。`

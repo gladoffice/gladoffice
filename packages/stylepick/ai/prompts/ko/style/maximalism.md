@@ -7,6 +7,7 @@ swatch: ["#C2185B", "#1B5E20", "#F9A825", "#0D47A1", "#F3E5D8"]
 winsBack: [one-dominant-move, saturation-cap]
 finish: [matte]
 tier: short
+source: {"prompt":"2b2acd00"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 색 반복 없는 무작위 잡동사니, 모두 같은 크기의 사물, 절제된 베이지색, 풍성함으로 포장한 디지털 노이즈.
 
 ## 이미지 프롬프트 템플릿
-`Maximalist composition showing {subject}: every surface patterned, clashing florals, stripes and checks, abundant objects at many scales, at least five saturated colours repeated across the frame, one clear focal object. No text, no logos, no faces.`
+`{subject}의 모습을 담은 맥시멀리즘 구성: 모든 면에 무늬가 있고, 서로 부딪히는 꽃무늬, 줄무늬, 체크, 다양한 크기로 넘쳐나는 사물, 화면 전체에 되풀이되는 채도 높은 색 최소 다섯 가지, 뚜렷한 초점 사물 하나. 텍스트, 로고, 얼굴을 넣지 마세요.`

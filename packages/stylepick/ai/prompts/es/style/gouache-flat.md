@@ -7,6 +7,7 @@ swatch: ["#F3EBDD", "#2E4A5A", "#D9663B", "#E9B949", "#6F9A7A"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"82750e95"}
 ---
 
 ## Cómo funciona
@@ -22,7 +23,7 @@ Toma solo una forma plana y opaca de color intenso detrás de un título o una s
 Líneas de contorno, degradados, brillos lustrosos, detalle fotográfico, más de cinco colores, perfección vectorial digital.
 
 ## Plantilla de prompt de imagen
-`Gouache illustration of {subject} with flat opaque shapes and a matte finish, slight dry-brush texture at the edges, mid-century modern simplification, limited palette of four colours, clear silhouettes. No text, no logos, no people, no faces.`
+`Ilustración en gouache de {subject} con formas planas y opacas y acabado mate, ligera textura de pincel seco en los bordes, simplificación moderna de mediados de siglo, paleta limitada de cuatro colores, siluetas claras. Sin texto, sin logotipos, sin personas, sin rostros.`
 
 ## Notas de código
 Conviene que las ilustraciones sean archivos ráster generados para conservar la textura del pincel; las formas decorativas sencillas pueden ser SVG si se mantienen planas, mates y en los mismos cuatro colores. Usa el color cálido del papel como fondo y el pigmento más oscuro para el texto.

@@ -7,6 +7,7 @@ swatch: ["#EDE8DE", "#8C8A84", "#8E2F2A", "#2F4A6B", "#3B332B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4d5ee281"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una columna o un pedestal sin adornos bajo una luz fría y lateral de 
 Pinceladas sueltas y pictóricas, frivolidad pastel, adornos curvos, diagonales pronunciadas, rostros y figuras heroicas, oro por todas partes.
 
 ## Plantilla de prompt de imagen
-`Neoclassical painting of {subject}: crisp contours, smooth invisible brushwork, frieze-like arrangement parallel to the picture plane, cool marble light, stone white and grey with muted red and deep blue, plain columns. No text, no logos, no faces, no people.`
+`Pintura neoclásica de {subject}: contornos nítidos, pincelada lisa e invisible, disposición en forma de friso paralela al plano del cuadro, fría luz de mármol, blanco y gris piedra con rojo apagado y azul profundo, columnas sencillas. Sin texto, sin logotipos, sin rostros, sin personas.`

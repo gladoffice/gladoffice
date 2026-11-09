@@ -7,6 +7,7 @@ swatch: ["#0C0F0C", "#33FF66", "#1E8F3E", "#FFB000"]
 winsBack: [mono-costume]
 finish: [matte]
 tier: short
+source: {"prompt":"29c3261b"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 読める単語やコード、プロポーショナルフォント、3色以上の使用、文字の背後のグラデーション、写真に見えるほど細かいグリッドは避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`ASCII art of {subject}: image built from monospaced characters on a coarse grid, glyph density as tone from dots to hashes, single green phosphor colour on a near-black screen, characters as texture only. No readable words, no text, no logos, no faces.`
+`{subject}を描いたアスキーアート：粗いグリッド上に等幅の文字で組み上げた画像、点からハッシュ記号までの文字の密度で表す階調、ほぼ黒の画面に緑色の蛍光体の1色、文字はテクスチャーとしてだけ使う。読める単語、テキスト、ロゴ、顔は入れない。`

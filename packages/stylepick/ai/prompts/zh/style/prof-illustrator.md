@@ -7,6 +7,7 @@ swatch: ["#F7F4EE", "#222222", "#F25C3B", "#9BB7D4"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"909e9d37"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 把作品统一裁成方形缩略图、笔记本电脑样机、泼溅颜料背景、挥手打招呼的卡通自画像。
 
 ## 生图提示词模板
-`Illustrator portfolio style showing {subject}: finished artwork shown uncropped on a pale wall-like ground, an open sketchbook and pencils beside it, hand-drawn marks, one bright accent colour. No text, no logos, no faces.`
+`展现{subject}的插画师作品集风格：完成的作品完整展示，不裁切，置于浅色的墙面般的背景上，旁边是一本打开的速写本和铅笔，手绘笔触，一种明亮的点缀色。不要文字，不要标志，不要人脸。`
 
 ## 不落俗套的做法
 每个系列一个长页面；草图和成品同尺寸并排；把商店页做成印刷品陈列架，展示实拍的纸张纹理。

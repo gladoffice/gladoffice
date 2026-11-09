@@ -7,6 +7,7 @@ swatch: ["#C8202F", "#F07A1F", "#141414", "#F2D21B", "#2E7DC0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"335e1fd4"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 神聖な意匠、守護の意匠、使用が制限された文様、縫い目のない印刷の模倣、グラデーション、空の背景、仮装として着ること、一般化されたトライバル柄。
 
 ## 画像生成プロンプトのテンプレート
-`Guna mola reverse appliqué showing {subject}: layers of red, orange, black and bright cotton cut away and hemmed by hand, the subject surrounded by maze-like parallel channels that echo its outline, tiny slits and triangles as filler, small visible stitches. No text, no logos, no people, no faces, no sacred or protective designs, no restricted motifs.`
+`{subject}を表した、グナ族のモラの逆アップリケ：赤、オレンジ、黒、明るい色の綿布を何層も重ねて切り抜き、手でかがり縫いをし、主題の輪郭に呼応する迷路のような平行の溝が主題を取り囲み、細かな切り込みと三角形を埋め草にし、小さな縫い目が見える。文字なし、ロゴなし、人物なし、顔なし、神聖な文様や守護の文様なし、使用が制限されたモチーフなし。`

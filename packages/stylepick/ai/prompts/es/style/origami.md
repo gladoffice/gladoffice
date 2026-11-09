@@ -7,6 +7,7 @@ swatch: ["#F2EFEA", "#D94F3D", "#2F5D8A", "#E8B647", "#BDB7AD"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"5b976ec7"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una silueta de papel plegado o un patrón de pliegues facetados.
 Formas cortadas o pegadas, superficies orgánicas curvas, papel estampado, escenas abarrotadas, renderizado de plástico brillante.
 
 ## Plantilla de prompt de imagen
-`Origami model of {subject}: folded from a single square sheet of solid-coloured paper, crisp mountain and valley creases, flat faceted planes, faint unfolded crease lines, soft side light, plain matte background with wide empty space. No text, no logos, no faces.`
+`Modelo de origami de {subject}: plegado a partir de una sola hoja cuadrada de papel de un solo color, pliegues nítidos de montaña y valle, planos facetados y lisos, tenues líneas de pliegue desplegadas, luz suave lateral, fondo mate liso con amplio espacio vacío. Sin texto, sin logotipos, sin rostros.`

@@ -7,6 +7,7 @@ swatch: ["#0E1A33", "#1F3A68", "#F2B441", "#E3463C", "#BFD3E6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"17c99f56"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que de fines traînées de lumière chaude sur un bleu profond.
 Ciel noir pur, éblouissements brûlés, filtres étoile, flou de bougé sur les parties fixes, halos HDR.
 
 ## Modèle de prompt d’image
-`Long-exposure night photograph of {subject}: deep blue-hour sky, streaking light trails from moving lights, glassy smooth water, sharp static structures, tripod stillness. No text, no logos, no people, no faces.`
+`Photographie de nuit en pose longue montrant {subject} : ciel profond de l’heure bleue, traînées de lumière filant depuis des lumières en mouvement, eau lisse comme du verre, structures fixes nettes, immobilité du trépied. Pas de texte, pas de logo, pas de personne, pas de visage.`

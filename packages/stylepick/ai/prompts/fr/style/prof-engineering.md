@@ -7,6 +7,7 @@ swatch: ["#EEF0F2", "#2F3A44", "#7D8790", "#F2A900", "#1C2228"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"dbc90c6f"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez que l’accent jaune sécurité avec un fin dessin technique au tr
 Icônes d’engrenages, machines holographiques bleues, casques de chantier désignant un plan, étincelles décoratives.
 
 ## Modèle de prompt d’image
-`Engineering and manufacturing visual style showing {subject}: workshop and factory light, machined steel, cast parts and blueprint linework, steel grey palette with one safety yellow accent, precise orthographic framing, generous negative space. No text, no logos, no gears clipart, no faces.`
+`Style visuel ingénierie et industrie montrant {subject} : lumière d’atelier et d’usine, acier usiné, pièces moulées et traits de plan technique, palette gris acier avec un seul accent jaune sécurité, cadrage orthographique précis, espace vide généreux. Pas de texte, pas de logo, pas de clipart d’engrenages, pas de visage.`
 
 ## Au-delà des codes
 Prenez le cartouche, les cotes et les hachures d’un plan comme système de mise en page ; photographiez une pièce usinée grandeur nature sur fond gris ; affichez en grand tolérances et résultats d’essais, comme preuve.

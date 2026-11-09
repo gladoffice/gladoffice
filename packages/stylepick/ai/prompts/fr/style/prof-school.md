@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#1F4E9C", "#F2B134", "#E4572E", "#4CAF7A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"112d69cc"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez qu’une couleur primaire par rubrique avec un trait griffonné.
 Icônes de pomme et de crayon, toques de diplômé pour de jeunes enfants, cubes ABC en clip art, enfants levant la main en photo d’illustration, typos de bande dessinée.
 
 ## Modèle de prompt d’image
-`School visual style showing {subject}: bright classroom daylight, pinboards, paper crafts, pencils and exercise books, clear primary blue, yellow, red and green on white, friendly rounded shapes, cheerful orderly composition. No text, no logos, no school crests, no faces.`
+`Style visuel école, collège et lycée montrant {subject} : lumière du jour vive dans une salle de classe, tableaux d’affichage, travaux en papier, crayons et cahiers d’exercices, bleu, jaune, rouge et vert primaires francs sur du blanc, formes arrondies et sympathiques, composition gaie et ordonnée. Pas de texte, pas de logo, pas d’écusson d’école, pas de visage.`
 
 ## Au-delà des codes
 Utilisez les vrais dessins et l’écriture des élèves comme illustrations et textures ; faites du calendrier scolaire le graphisme principal ; photographiez couloirs, portemanteaux et panneaux d’affichage tels qu’ils sont.

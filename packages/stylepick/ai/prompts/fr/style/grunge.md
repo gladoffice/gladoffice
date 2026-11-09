@@ -7,6 +7,7 @@ swatch: ["#1A1A18", "#5A5448", "#B9B2A1", "#8C2F1E", "#E3DCC8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"5a6511b2"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une texture de photocopie ou un bord de papier déchiré sur 
 Des formes vectorielles propres sous un faux filtre usé, des couleurs vives, les clichés de têtes de mort, une usure si uniforme que plus rien ne se lit.
 
 ## Modèle de prompt d’image
-`1990s grunge print showing {subject}: high-contrast photocopy texture with toner speckle, torn paper layers, tape and stencil marks, misregistered layers, dirty black, grey and newsprint with one rust accent. No text, no logos, no faces.`
+`Imprimé grunge des années 1990 représentant {subject} : texture de photocopie à fort contraste avec grains de toner, couches de papier déchiré, traces de ruban adhésif et de pochoir, couches mal repérées, noir sale, gris et papier journal avec un accent rouille. Sans texte, sans logo, sans visage.`

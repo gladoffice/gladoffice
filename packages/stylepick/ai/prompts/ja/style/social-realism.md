@@ -7,6 +7,7 @@ swatch: ["#D8CFBE", "#5A5246", "#8A6A4A", "#3F4A52", "#A4473A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"bc2b689b"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 旗、政党の紋章、スローガン、突き上げた拳、英雄的なポーズ、彩度の高い色、光沢仕上げ。
 
 ## 画像生成プロンプトのテンプレート
-`Social-realist painting of {subject}: everyday work and city streets, workshops and docks rendered in sturdy simplified forms with firm outlines and broad planes like a mural, sober umber, grey, slate and ochre with one muted brick red, low even light, figures distant or seen from behind. No text, no logos, no flags, no political symbols, no faces.`
+`{subject}を描いた社会的リアリズムの絵画：日常の労働と街の通り、作業場と波止場を、がっしりした単純化された形、しっかりした輪郭線、壁画のような広い面で表し、落ち着いたアンバー、灰色、スレート、黄土色にくすんだ煉瓦色を1つ加え、低く均一な光、人物は遠景か後ろ姿。文字なし、ロゴなし、旗なし、政治的シンボルなし、顔なし。`

@@ -7,6 +7,7 @@ swatch: ["#2D4E9A", "#E8B931", "#3F7D4A", "#D9622B", "#1E2A44"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0f57546b"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 매끄러운 색 혼합, 사진 같은 세부, 탁한 회색, 검은 그림자, 특정 화가의 대표 모티프 복제.
 
 ## 이미지 프롬프트 템플릿
-`Post-Impressionist painting of {subject}: thick directional swirling brushstrokes, dark-outlined forms, intense complementary colour, chrome yellow against ultramarine, slightly flattened tilted space, visible impasto ridges. No text, no logos, no faces.`
+`{subject}의 후기인상주의 회화: 방향성이 뚜렷하고 소용돌이치는 두꺼운 붓질, 어두운 윤곽선으로 둘러싼 형태, 강렬한 보색 대비, 울트라마린에 맞선 크롬 옐로, 약간 납작하고 기울어진 공간, 눈에 보이는 임파스토 두둑. 글자, 로고, 얼굴은 넣지 마세요.`

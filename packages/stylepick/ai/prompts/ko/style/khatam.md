@@ -7,6 +7,7 @@ swatch: ["#5A3A22", "#EDE3CF", "#B58A3C", "#2B1D14", "#2F6B5E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ba62c072"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 타일 크기의 큰 조각, 그려서 흉내 낸 표현, 유색 플라스틱, 유기적인 곡선 문양, 두꺼운 유광 바니시.
 
 ## 이미지 프롬프트 템플릿
-`Khatam marquetry showing {subject}: micro-mosaic of tiny triangles of dark and light wood, ivory-coloured bone and brass packed into repeating six-point stars and hexagons, narrow plain wood borders with thin metal lines, soft polished sheen. No text, no logos, no people, no faces.`
+`{subject}의 모습을 담은 카탐 카리 목상감: 어두운 목재와 밝은 목재, 상아색 뼈, 황동의 작은 삼각형 조각을 여섯 꼭짓점 별과 육각형 반복 무늬로 빼곡히 채운 마이크로 모자이크, 가는 금속선을 넣은 폭 좁은 무늬 없는 목재 테두리, 부드럽게 광낸 윤기. 글자, 로고, 사람, 얼굴은 넣지 마세요.`

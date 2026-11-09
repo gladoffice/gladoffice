@@ -7,6 +7,7 @@ swatch: ["#FFF6F2", "#F4B6C2", "#B9D8A9", "#F3D9A4", "#5A3E3B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"3c31fd7c"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 곳곳에 뿌린 무지개색 스프링클, 얼굴이 있는 만화 컵케이크, 반짝이 배경, 흘러내리는 글자, 모든 면을 뒤덮는 캔디 핑크.
 
 ## 이미지 프롬프트 템플릿
-`Dessert-shop visual style showing {subject}: glossy plated desserts with clean cut layers, mirror glaze, fresh berries and pistachio crumbs on pale ceramic, soft high-key daylight, pastel pink, pistachio and cream palette, airy composition. No text, no logos, no faces.`
+`디저트 가게 비주얼 스타일로 표현한 {subject}: 단면의 층이 깔끔하게 드러난 윤기 나는 플레이팅 디저트, 미러 글레이즈, 신선한 베리와 피스타치오 가루를 옅은 색 도자기 접시에 올림, 부드러운 하이키 낮의 빛, 파스텔 핑크, 피스타치오, 크림색 팔레트, 공기처럼 가벼운 구도. 텍스트, 로고, 얼굴을 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 각 디저트의 단면을 층이 정확하게 드러나는 도식으로 그리세요. 말차, 라즈베리, 태운 설탕 같은 실제 재료에서 팔레트를 만드세요. 각 맛과 어울리는 색의 종이 위에 놓고 위에서 촬영하세요.

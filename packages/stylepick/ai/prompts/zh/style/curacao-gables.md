@@ -7,6 +7,7 @@ swatch: ["#F4C430", "#F08A6C", "#9ED9C3", "#3D7CC9", "#F7F5F0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c6ef4643"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 邮轮和纪念品俗套、北欧灰砖、发灰的粉彩、阴天、玻璃高楼。
 
 ## 生图提示词模板
-`Curaçao waterfront architecture showing {subject}: narrow townhouses with curved and stepped Dutch gables, stucco in saturated yellow, coral, mint, ochre and blue with white trim and cornices, red clay-tile roofs, shuttered windows, reflections in still harbour water, clear tropical light. No text, no logos, no people, no faces.`
+`库拉索滨水建筑的山墙立面，画面呈现{subject}：带弧形和阶梯形荷兰式山墙的狭窄联排住宅，抹灰墙面是饱和的黄、珊瑚红、薄荷绿、赭黄和蓝色，配白色饰边与檐口，红色陶瓦屋顶，带百叶窗扇的窗，倒映在静止的港湾水面，清澈的热带光线。不要文字，不要标志，不要人物，不要人脸。`

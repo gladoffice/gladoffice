@@ -7,6 +7,7 @@ swatch: ["#7A1E1E", "#C99A2E", "#2F4F3A", "#1C1A17", "#E6D3A3"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"abf8c080"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 인쇄처럼 날카로운 가장자리, 커다란 단일 문양, 형광색, 광택 있는 새틴 마감.
 
 ## 이미지 프롬프트 템플릿
-`Cambodian hol weft-ikat silk showing {subject}: fine twill silk, small diamond and lattice motifs repeated in diagonal rows, slight thread-scale offsets along the pre-dyed weft boundaries, deep red, ochre, dark green and black, subtle sheen. No text, no logos, no faces.`
+`{subject}의 모습을 담은 캄보디아 홀 씨실 이카트 실크: 고운 능직 실크, 작은 마름모와 격자 모티프가 사선 줄로 반복되고, 미리 염색한 씨실 경계를 따라 실 한 올 단위로 살짝 어긋남, 진한 빨강, 황토색, 짙은 초록, 검정, 은은한 광택. 글자, 로고, 얼굴은 넣지 마세요.`

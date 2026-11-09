@@ -7,6 +7,7 @@ swatch: ["#F1ECDF", "#2E2B28", "#8D8A84", "#C6C0B4", "#A9B6BE"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4225b2c7"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo sombras nítidas proyectadas a 45 grados en una aguada gris suave.
 Las vistas en perspectiva, las líneas de boceto, los rellenos grises planos sin gradación, los colores vivos y las personas o automóviles detallados.
 
 ## Plantilla de prompt de imagen
-`Architectural wash rendering of {subject}: precise ruled ink elevation, shadows cast at forty-five degrees, five or more graded transparent grey washes, soft sky wash fading downward, cream drawing paper, wide margins. No text, no logos, no people, no dimensions or labels.`
+`Representación arquitectónica a la aguada de {subject}: alzado preciso a tinta trazado con regla, sombras proyectadas a cuarenta y cinco grados, cinco o más aguadas grises transparentes y graduadas, suave aguada de cielo que se desvanece hacia abajo, papel de dibujo crema, amplios márgenes. Sin texto, sin logotipos, sin personas, sin cotas ni etiquetas.`

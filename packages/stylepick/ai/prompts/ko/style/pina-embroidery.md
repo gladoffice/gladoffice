@@ -7,6 +7,7 @@ swatch: ["#F4EEDF", "#E3D7BC", "#FFFFFF", "#B9A98A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"78db6422"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 색실, 두껍고 불투명한 천, 파인애플 섬유 바탕을 가리는 균일한 기계 레이스 질감, 이 천을 입은 인물.
 
 ## 이미지 프롬프트 템플릿
-`Philippine piña cloth embroidery showing {subject}: sheer ivory pineapple-fibre fabric, white-on-white floral embroidery and openwork calado lattice, translucent overlapping layers, soft daylight from behind. No text, no logos, no faces.`
+`{subject}의 모습을 담은 필리핀 피냐 천 자수: 비치는 상아색 파인애플 섬유 직물, 흰색 위 흰색의 꽃 자수와 칼라도 투각 격자, 반투명하게 겹친 층, 뒤에서 들어오는 부드러운 자연광. 글자, 로고, 얼굴은 넣지 마세요.`

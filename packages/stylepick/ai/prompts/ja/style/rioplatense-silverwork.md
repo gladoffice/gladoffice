@@ -7,6 +7,7 @@ swatch: ["#C9CCCF", "#8A8F94", "#C9A245", "#3A2A1E", "#1C1A17"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"838b2b3e"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 平坦なクローム、西部劇の定型表現、衣装を着た騎手、明るいスタジオ光、浮き彫りのない形。
 
 ## 画像生成プロンプトのテンプレート
-`Rioplatense criollo silverwork showing {subject}: chased and repoussé silver on mate cups, belt coins, knife sheaths and stirrups, dense acanthus and floral scrolls, small gold accents, set on dark worn leather, polished highlights and darkened recesses. No text, no logos, no people, no faces.`
+`{subject}を表したラプラタ地域のクリオージョ銀細工：マテ茶の器、ベルトの飾り硬貨、ナイフの鞘、あぶみに施した彫金と打ち出しの銀、密に刻んだアカンサスと花の渦巻き、小さな金のアクセント、使い込まれた暗い革の上に置かれ、磨かれたハイライトと黒ずんだ凹み。文字なし、ロゴなし、人物なし、顔なし。`

@@ -7,6 +7,7 @@ swatch: ["#9E2B25", "#1E1A18", "#EEE7DA", "#D9792E", "#6A4A33"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"be126a00"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une bande étroite de petits triangles noirs et blancs à cô
 Couleurs fondues, grands médaillons centraux, fil fin et soyeux, chameaux ou tentes en décor.
 
 ## Modèle de prompt d’image
-`{subject} rendered as Al Sadu Bedouin weaving: warp-faced hand-spun wool in narrow horizontal bands, rows of small triangles, diamonds and comb motifs, red, black, white and orange, coarse visible yarn texture. No text, no logos, no faces.`
+`Tissage bédouin Al Sadu représentant {subject} : laine filée à la main à effet de chaîne en bandes horizontales étroites, rangées de petits triangles, losanges et motifs en peigne, rouge, noir, blanc et orange, texture de fil grossière bien visible. Pas de texte, pas de logo, pas de visage.`

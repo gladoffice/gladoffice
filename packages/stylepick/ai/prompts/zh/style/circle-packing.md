@@ -7,6 +7,7 @@ swatch: ["#F7F4EE", "#264653", "#F4A261", "#E76F51", "#2A9D8F"]
 winsBack: [basic-shape-clipart, svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"657769b6"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 圆互相重叠、大小都一样、圆内有渐变、排成波点网格。
 
 ## 生图提示词模板
-`{subject} made by circle packing: the silhouette filled with non-overlapping flat circles of many sizes, large circles in open areas and tiny ones squeezing into edges and corners, a small even gap between circles, four or five flat colours, plain background. No text, no logos, no faces.`
+`用圆形堆积画成的{subject}：轮廓内填满互不重叠的各种大小的平涂圆形，开阔处用大圆，边缘和角落挤进细小的圆，圆与圆之间留有均匀的小间隙，四五种平涂色，背景素净。不要文字，不要标志，不要人脸。`

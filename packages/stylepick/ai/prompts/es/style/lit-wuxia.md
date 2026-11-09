@@ -7,6 +7,7 @@ swatch: ["#E8E2D3", "#2A2E2B", "#5E7A5A", "#8C3B2E", "#A9A28F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"c766d541"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo bambú u hojas barridos por una diagonal tajante de viento.
 Armaduras brillantes de arte de videojuegos, chispas y rayos de energía, sangre y primeros planos de vestuario de dramas palaciegos.
 
 ## Plantilla de prompt de imagen
-`Wuxia mood for {subject}: wind through a bamboo forest, a lone roadside inn under misty peaks, leaves torn sideways mid-air, ink and muted green, rust and stone color, long diagonal lines of motion, stillness against speed. No text, no calligraphy, no logos, no gore, no faces.`
+`Ambiente de wuxia para {subject}: viento a través de un bosque de bambú, una posada solitaria junto al camino bajo picos brumosos, hojas arrancadas de lado en pleno aire, tinta y verde apagado, color óxido y piedra, largas líneas diagonales de movimiento, quietud frente a velocidad. Sin texto, sin caligrafía, sin logotipos, sin escenas sangrientas, sin rostros.`
 
 ## Tono del texto
 Usa narración ágil en tercera persona con verbos de acción precisos y diálogo corto; honor, viejas deudas y polvo del camino en palabras sencillas con sabor clásico. Evita la jerga moderna y los combates golpe a golpe. Ejemplo: La lluvia cesó en el instante en que dejó la taza, y la posada quedó en silencio.

@@ -7,6 +7,7 @@ swatch: ["#F1E6CC", "#1F4E8C", "#B2342B", "#3E7A4A", "#C9A13B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4caefa18"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 書や碑文、宗教的人物、陰影や遠近法による奥行き、一面の金色、個々の建物を隠す大気のぼかし。
 
 ## 画像生成プロンプトのテンプレート
-`Ottoman topographic miniature of {subject}: a bird's-eye map-like view with domes, city walls, gardens and harbour on cream paper, flat unshaded colour, crisp outline, rows of tiny cypresses, ships drawn small. No text, no calligraphy, no figures, no logos, no faces.`
+`{subject}を描いたオスマン細密画の地誌図：ドーム、城壁、庭園、港をクリーム色の紙に描いた鳥瞰の地図のような眺め、陰影のない平らな色、くっきりした輪郭、並ぶ小さな糸杉、小さく描かれた船。文字、カリグラフィー、人物、ロゴ、顔は入れないでください。`

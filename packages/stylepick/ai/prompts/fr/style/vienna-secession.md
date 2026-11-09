@@ -7,6 +7,7 @@ swatch: ["#F4EFE3", "#C9A13B", "#1E1E1E", "#6E7B5A", "#B8B2A3"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"0c1b5fb1"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une bande de damier noir et blanc ou de spirales carrées, av
 Les courbes en coup de fouet de l’Art nouveau, les dégradés doux, l’or partout, un modelé réaliste, un ornement sans champs unis.
 
 ## Modèle de prompt d’image
-`Vienna Secession graphic showing {subject}: flat gold leaf beside black and off-white, strict square grid, checkerboards and square spirals, stylised vertical stems, large plain fields. No text, no logos, no faces.`
+`Graphisme de la Sécession viennoise montrant {subject} : feuille d’or plate à côté de noir et de blanc cassé, grille carrée stricte, damiers et spirales carrées, tiges verticales stylisées, grandes zones unies. Pas de texte, pas de logo, pas de visage.`

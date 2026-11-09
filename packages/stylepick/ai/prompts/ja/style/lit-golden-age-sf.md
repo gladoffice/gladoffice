@@ -7,6 +7,7 @@ swatch: ["#0E1B3D", "#E8662A", "#F2D16B", "#7FB7C9", "#C7CDD3"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e83ae3d6"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 陰鬱なディストピアの汚れ、画面インターフェースのホログラム、光線銃を持つピンナップの定番表現、現代的で写実的なCGI。
 
 ## 画像生成プロンプトのテンプレート
-`Golden-age science-fiction paperback painting of {subject}: sleek finned silver rocket, bare alien rock spires, ringed planet in an optimistic deep blue sky warming to orange, smooth gouache and airbrush gradients. No text, no logos, no faces.`
+`{subject}を描いた黄金時代のSFペーパーバック風の絵画：流線形の尾翼をもつ銀色のロケット、むき出しの異星の岩の尖塔、輪のある惑星、楽観的な深い青からオレンジへと暖まる空、なめらかなガッシュとエアブラシのグラデーション。テキストなし、ロゴなし、顔なし。`
 
 ## 文章の語り口
 三人称で、軽快で自信のある文を使ってください。明確な技術名詞を使い、知恵で問題を解決し、驚異は率直に述べてください。冷笑や専門用語のごった煮は避けてください。例：三周目の軌道に入るころ、技師たちは燃料の心配をやめ、クレーターに名前を付け始めていた。

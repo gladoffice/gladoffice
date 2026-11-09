@@ -7,6 +7,7 @@ swatch: ["#C9A04A", "#8A6A2E", "#3B2E1F", "#E6CE8A"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"9234e8b1"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 镜面镀铬、机加工的光滑面、亮闪闪的镀金、贝宁王国式宫廷人物像、王室徽记、仪式或占卜器物、人脸。
 
 ## 生图提示词模板
-`Foumban lost-wax brass showing {subject}: cast yellow brass with granular beaded surfaces, twisted-cord ridges and spiral bands in high relief, dark patina in the recesses and polished highlights on raised edges, warm studio light. No text, no logos, no faces, no royal insignia, no ritual objects or divination symbols.`
+`展示{subject}的丰班失蜡铜器：铸造的黄铜，表面是颗粒状串珠纹，高浮雕的绞绳状凸脊和螺旋带，凹处有深色包浆，凸起的边缘抛光发亮，温暖的影棚光。不要文字、标志、人脸、王室徽记、仪式用具或占卜符号。`

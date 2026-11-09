@@ -7,6 +7,7 @@ swatch: ["#E9ECEE", "#C7302B", "#2A5DA8", "#F2C230", "#3A8C5C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"51e34611"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 錆や腐朽、スチームパンクの真鍮、滑らかな外装の裏に隠した構造、体系のない無作為な配色。
 
 ## 画像生成プロンプトのテンプレート
-`High-tech architecture showing {subject}: exposed steel truss frame, ducts, lifts and stairs on the outside, colour-coded pipes in red, blue, yellow and green, glass and grey-white steel, crisp engineering detail, clear daylight. No text, no logos, no people, no faces.`
+`{subject}を表したハイテク建築：むき出しの鉄骨トラス、ダクト、エレベーター、階段が外側に露出し、赤、青、黄、緑で色分けした配管、ガラスと灰白色の鉄骨、精緻な設計の細部、澄んだ昼光。文字なし、ロゴなし、人物なし、顔なし。`

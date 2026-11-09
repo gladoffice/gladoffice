@@ -7,6 +7,7 @@ swatch: ["#F1EAD8", "#2B2B2B", "#7A7A72", "#B9B2A0", "#A33B2B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"4f07e6dd"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une branche ou un rocher au pinceau sec, entouré d’un larg
 Couleur dense, encre humide et brillante partout, composition chargée, fausses inscriptions calligraphiées, pandas de boutique de souvenirs.
 
 ## Modèle de prompt d’image
-`Chinese literati ink painting style showing {subject}: dry split-brush ink strokes on raw xuan paper showing texture, a few pale washes, spare rocks, bamboo or plum branch, three or four ink tones from charcoal to pale grey, faint ochre wash at most, more than half the sheet left empty. No text, no calligraphy, no seals, no logos, no faces.`
+`Style de peinture à l’encre de lettrés chinois montrant {subject} : traits d’encre au pinceau sec fendu sur papier xuan brut laissant voir la texture, quelques lavis pâles, rochers épurés, bambou ou branche de prunier, trois ou quatre tons d’encre du charbon au gris pâle, au plus un faible lavis d’ocre, plus de la moitié de la feuille laissée vide. Pas de texte, pas de calligraphie, pas de sceau, pas de logo, pas de visage.`

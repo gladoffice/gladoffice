@@ -7,6 +7,7 @@ swatch: ["#0E0C0B", "#2A1B14", "#C9A04A", "#E6CF8A", "#B7B9B6"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"a0183de1"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 用平涂黄色冒充金属粉、均匀的数码闪粉、粗糙塑料质感。
 
 ## 生图提示词模板
-`Maki-e lacquerware showing {subject}: sprinkled gold and silver powder on glossy black lacquer, motifs of autumn grasses, waves and plum branches, gradation from dense gold to scattered flecks, slightly raised gold relief, deep mirror-like lacquer surface. No text, no logos, no faces.`
+`莳绘漆器，呈现{subject}：在光亮的黑漆上撒金银粉，图案为秋草、波浪和梅枝，金粉从密集渐变为零星散点，金色微微隆起成浮雕，漆面深邃如镜。不要文字、标志和人脸。`

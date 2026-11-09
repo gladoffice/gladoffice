@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#0F0F12", "#3B2F5C", "#9A97A0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"45b35fac"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 没有洇染、矢量般完美的对称；补画的轮廓；颜色太多；没有对折的泼溅；心理测验卡片的样子。
 
 ## 生图提示词模板
-`Symmetrical ink blot evoking {subject}: wet ink pressed between folded paper, mirror symmetry along a vertical axis, dark pooled centres, feathered capillary edges, a lighter second blot underneath, centred on a large white field. No text, no logos, no faces, no outlines.`
+`令人联想到{subject}的对称墨渍：湿墨压在对折的纸间，沿竖直轴线镜像对称，深色的墨在中心聚积，边缘有毛细渗出的羽状晕散，下方有一团较浅的第二处墨渍，居中置于大片白底上。不要文字、标志、人脸、轮廓线。`

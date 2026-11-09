@@ -7,6 +7,7 @@ swatch: ["#D8C08E", "#A3262A", "#D98E2B", "#1E1A18", "#F2E7D0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"fc6dee10"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une bande de motif à rayures verticales qui semble faite de 
 Le tissu plein, les dégradés lisses, les courbes à main levée, les couleurs synthétiques vives, les rayures horizontales.
 
 ## Modèle de prompt d’image
-`Kazakh and Kyrgyz chiy reed screen showing {subject}: thin upright steppe reeds side by side, each wrapped in coloured wool at precise heights so ram's-horn scrolls and lozenges emerge like pixels, fine vertical striping with light between reeds, red, ochre, black and cream on pale gold reed. No text, no logos, no people, no faces.`
+`Natte de roseaux chiy kazakhe et kirghize montrant {subject} : fins roseaux de la steppe dressés côte à côte, chacun enroulé de laine colorée à des hauteurs précises de sorte que des volutes en cornes de bélier et des losanges apparaissent comme des pixels, fines rayures verticales avec de la lumière entre les roseaux, rouge, ocre, noir et crème sur un roseau doré pâle. Aucun texte, aucun logo, aucune personne, aucun visage.`

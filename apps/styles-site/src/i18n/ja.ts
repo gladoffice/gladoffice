@@ -100,7 +100,7 @@ export default {
   promptKindPicture: '画像',
   promptKindCard: 'カード',
   promptExamples: 'AIが参考にする作例のリンクを含める',
-  promptShortGuide: 'Short design guide (English)',
+  promptShortGuide: '短いデザインガイド',
   promptFonts: 'フォント',
   promptFontsGladoffice: 'GladOfficeのフォントを読み込む',
   promptFontsGoogle: 'Google Fontsから読み込む',

@@ -7,6 +7,7 @@ swatch: ["#0C0C0C", "#EDEDED", "#6E6E6E", "#2A2A2A"]
 winsBack: [pure-black]
 finish: [matte]
 tier: full
+source: {"prompt":"3c704420"}
 ---
 
 ## 표현 방법
@@ -22,7 +23,7 @@ tier: full
 색채, 평평하고 고른 빛, 세피아, 사람 형상이나 얼굴, 시대감을 깨는 현대 물체는 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Film noir still of {subject}: high-contrast black and white, hard low-key light, slatted window-blind shadows, smoky night haze, wet glossy surfaces, film grain, slight dutch angle. No text, no logos, no people, no faces.`
+`{subject}의 필름 누아르 스틸: 고대비 흑백, 강한 로키 조명, 블라인드 살 모양 창 그림자, 연기 자욱한 밤안개, 젖어서 반짝이는 표면, 필름 그레인, 살짝 기울인 더치 앵글. 텍스트 없음, 로고 없음, 사람 없음, 얼굴 없음.`
 
 ## 코드 참고 사항
 이미지는 반드시 래스터여야 해요. 검정 바탕을 쓰고 여기서는 순수한 검정도 허용해요. 미색 텍스트와 좁고 획 대비가 높은 세리프 또는 압축된 산세리프를 사용하세요. 히어로 이미지 위에 CSS repeating-linear-gradient로 블라인드 그림자를 겹칠 수 있어요.

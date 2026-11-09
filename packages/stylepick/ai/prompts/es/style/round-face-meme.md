@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#111111", "#FF3B30", "#FFD60A", "#8E8E93"]
 winsBack: [basic-shape-clipart, emoji-icons]
 finish: [matte]
 tier: short
+source: {"prompt":"218ea4da"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un sticker de cabeza de panda con una cara exagerada junto a un títul
 Rostros de personas reales, copias de stickers o personajes conocidos, ilustración detallada, color pulido, letra pequeña.
 
 ## Plantilla de prompt de imagen
-`Ugly panda-head reaction sticker of {subject}: a figure gets a crude hand-drawn round panda head outline with two black ears in thick shaky black marker as its head, no panda eyes or eye patches, while an object or a building gets the face set straight into its surface; the face is only the facial features of a human face, eyebrows, eyes, nose and mouth, drawn photo-realistic in high-contrast black and white with a wildly exaggerated expression, cut tightly around the features with no hair, no ears and no outline of a human head; everything else is clumsy marker doodles; a slightly blurry over-compressed low-resolution look, black and white with one cheap red highlight. Crude, ugly and funny. The face is invented and resembles no real or famous person and no known meme face. No logos, no other people.`
+`Sticker de reacción feo con cabeza de panda de {subject}: una figura recibe como cabeza el tosco contorno dibujado a mano de una cabeza redonda de panda con dos orejas negras, en rotulador negro grueso y tembloroso, sin ojos de panda ni manchas oculares, mientras que a un objeto o a un edificio se le coloca la cara directamente sobre su superficie; la cara son solo los rasgos faciales de un rostro humano, cejas, ojos, nariz y boca, dibujados con aspecto fotorrealista en blanco y negro de alto contraste y con una expresión exageradísima, recortados al ras alrededor de los rasgos, sin pelo, sin orejas y sin el contorno de una cabeza humana; todo lo demás son torpes garabatos de rotulador; un aspecto ligeramente borroso, sobrecomprimido y de baja resolución, en blanco y negro con un único resalte rojo de aspecto barato. Tosco, feo y gracioso. La cara es inventada y no se parece a ninguna persona real ni famosa ni a ninguna cara de meme conocida. Sin logotipos, sin otras personas.`

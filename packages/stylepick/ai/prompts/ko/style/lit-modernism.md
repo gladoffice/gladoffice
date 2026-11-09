@@ -7,6 +7,7 @@ swatch: ["#1E1E1E", "#5C6670", "#B8B2A6", "#E8E3D8", "#A0522D"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6bc38d94"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 단일 시점의 선형적인 장면, 장식 자체가 목적인 장식, 부드럽고 향수 어린 세피아.
 
 ## 이미지 프롬프트 템플릿
-`Modernist-novel mood of {subject}: fragmented 1920s city views cut into overlapping angular planes like a stream of thought, hard-edged collage and flat gouache, angular shadows, greys and cream with one rust accent. No text, no logos, no faces.`
+`{subject}의 모더니즘 문학 분위기: 의식의 흐름처럼 겹쳐진 각진 면으로 잘라 낸 파편화된 1920년대 도시 풍경, 경계가 또렷한 콜라주와 평평한 구아슈, 각진 그림자, 녹슨 색 포인트 하나를 더한 회색과 크림색. 텍스트, 로고, 얼굴은 넣지 마세요.`
 
 ## 카피의 어조
 생각을 따라 길게 이어지는 문장에서 짧게 끊긴 조각으로 문장 길이를 급격히 바꾸세요. 자유간접화법의 3인칭이나 내면의 1인칭으로 현재 순간에 머무르며 감각적 세부가 문장의 흐름에 끼어들게 하세요. 깔끔한 요약과 감정 설명은 피하세요. 예: 전차 유리 위의 비, 또 그 시계, 그리고 그녀는 생각했다, 아직은, 아직은 아니야, 문이 닫히는 동안.

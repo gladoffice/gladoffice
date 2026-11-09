@@ -7,6 +7,7 @@ swatch: ["#1C1E22", "#3F454C", "#8A8F93", "#D8A25A", "#E6E1D6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"df820a79"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 标语横幅、鲜艳的宣传色、把意思直接画出来。
 
 ## 生图提示词模板
-`Misty poetry mood showing {subject}: dusk over an empty space, one lit window in a dark wall, a small boat stranded on mud flats, a few symbolic objects isolated in shadow, grainy late-1970s photograph, deep blue-black and grey with one warm amber light. No text, no logos, no slogans, no faces.`
+`展现{subject}的朦胧诗氛围：黄昏笼罩下的空荡处，暗墙上亮着一扇窗，一条小船搁浅在滩涂上，几件象征性的物件孤立在阴影里，1970年代末颗粒感的照片，深蓝黑和灰色，只有一点暖琥珀色的灯光。不要文字、徽标、标语、人脸。`
 
 ## 文案口吻
 短行自由诗，由几个沉甸甸的意象构成：黑夜、眼睛、墙、海、光，意义不说破；第一人称常说成“我们”。避免口号和直白陈述。示范：我提着一盏没人为我点的灯，走向那堵挡住大海的墙。

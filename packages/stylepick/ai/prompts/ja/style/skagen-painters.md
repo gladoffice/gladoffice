@@ -7,6 +7,7 @@ swatch: ["#9DB7D5", "#C9D6E3", "#E8DDC6", "#5E7FA8", "#F2EEE6"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7953b8d0"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 夕日や橙色の光、嵐の海、強いコントラスト、彩度の高いターコイズ、混み合った浜辺。
 
 ## 画像生成プロンプトのテンプレート
-`Skagen school painting of {subject}: blue-hour beach light where sea and sky merge into one milky blue, long low dunes, pale sand, soft reflections on wet shore, Nordic summer evening calm. No text, no logos, no human faces.`
+`{subject}を描いたスケーエン派の絵画：海と空が乳白色を帯びた1つの青に溶け合うブルーアワーの浜辺の光、長く低い砂丘、淡い砂、濡れた波打ち際のやわらかな映り込み、北欧の夏の夕方の静けさ。文字なし、ロゴなし、人間の顔なし。`

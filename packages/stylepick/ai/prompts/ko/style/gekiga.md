@@ -7,6 +7,7 @@ swatch: ["#F0EBE0", "#141414", "#5C5C5C", "#A8A39A", "#8A2A22"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"82d22b3d"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 크고 반짝이는 눈, 귀여운 비례, 깨끗한 스크린톤 그라데이션, 한 가지를 넘는 강조색, 알려진 캐릭터는 피하세요.
 
 ## 이미지 프롬프트 템플릿
-`Gekiga comic panel showing {subject}: 1960s-70s Japanese dramatic comics, heavy black brush ink, realistic proportions, rough dry-brush shading and dense hatching, gritty urban street at night, rain, cinematic low-angle framing, black and white with one dull red. No text, no speech balloons, no logos, no faces, no copyrighted characters.`
+`{subject}의 모습을 담은 극화 만화 컷: 1960~70년대 일본 극화 만화, 굵은 검은 붓 잉크, 사실적인 비례, 거칠고 건조한 붓 음영과 촘촘한 해칭, 거친 밤의 도시 거리, 비, 영화 같은 로 앵글 프레이밍, 흑백에 칙칙한 붉은색 하나. 텍스트 없음, 말풍선 없음, 로고 없음, 얼굴 없음, 저작권이 있는 캐릭터 없음.`

@@ -7,6 +7,7 @@ swatch: ["#121014", "#7C1C2B", "#EDE4D3", "#D8B45C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7b84a1a1"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez que la poursuite dure sur un fond presque entièrement noir.
 Masques de la comédie et de la tragédie, rideaux rouges en cadre, volutes dorées, rangées de portraits souriants de la troupe.
 
 ## Modèle de prompt d’image
-`Theatre poster style showing {subject}: one hard pool of stage light on a dark bare stage, deep shadows, black-box and red-velvet textures, one strong theatrical gesture. No text, no logos, no theatre masks, no faces.`
+`Style affiche de théâtre montrant {subject} : un seul cercle de lumière dure sur une scène nue et sombre, ombres profondes, textures de boîte noire et de velours rouge, un seul geste théâtral fort. Pas de texte, pas de logo, pas de masque de théâtre, pas de visage.`
 
 ## Au-delà des codes
 Gardez un seul système graphique par saison et ne changez que l’image d’un spectacle à l’autre ; photographiez les répétitions et la scène vide sous la lumière de service ; imprimez la saison en calendrier plié.

@@ -7,6 +7,7 @@ swatch: ["#EFE4CC", "#8A5A2B", "#3E5C4A", "#B08D57", "#6B2E2A"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"5f276050"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un borde ornamentado de vides y granadas en latón envejecido y oliva.
 Símbolos religiosos u objetos rituales, letras legibles, mapas o emblemas políticos, colores modernos vivos, ornamentación vectorial plana sin textura de metal ni tinta.
 
 ## Plantilla de prompt de imagen
-`Bezalel-school decorative style showing {subject}: early twentieth-century silver and brass filigree and repoussé, ink-and-wash border of interlaced vines, pomegranates, olive branches and wheat, symmetrical frame around a calm hill landscape, sand, olive, terracotta, faded turquoise and aged brass. No text, no lettering, no religious symbols, no logos, no faces.`
+`Estilo decorativo de la escuela de Bezalel que muestra {subject}: filigrana y repujado de plata y latón de principios del siglo XX, orla de tinta y aguada de vides entrelazadas, granadas, ramas de olivo y trigo, marco simétrico alrededor de un tranquilo paisaje de colinas, arena, oliva, terracota, turquesa desvaído y latón envejecido. Sin texto, sin rotulación, sin símbolos religiosos, sin logotipos, sin rostros.`

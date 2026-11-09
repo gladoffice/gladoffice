@@ -7,6 +7,7 @@ swatch: ["#EADBC0", "#B48A5E", "#6B4A3A", "#3A2A26", "#D9C7A7"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"5d6b7632"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo la tonalidad cálida entre sepia y ciruela.
 Tinte naranja de filtro vintage, viñetas intensas, bordes rasgados, arañazos falsos y distorsión moderna de gran angular.
 
 ## Plantilla de prompt de imagen
-`Albumen print photograph of {subject}: warm sepia and plum-brown tones, highlights faded to cream, fine detail on thin albumen-coated paper with a smooth, slightly glossy surface, pale blank sky, calm tripod-level composition, mounted on a cream card with a thin gilt line. No text, no logos, no faces.`
+`Fotografía de copia a la albúmina de {subject}: tonos cálidos de sepia y marrón ciruela, luces desvanecidas hacia el crema, detalle fino sobre papel delgado recubierto de albúmina con superficie lisa y ligeramente brillante, cielo pálido y vacío, composición serena a la altura del trípode, montada sobre un cartón crema con una fina línea dorada. Sin texto, sin logotipos, sin rostros.`

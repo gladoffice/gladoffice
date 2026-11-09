@@ -7,6 +7,7 @@ swatch: ["#C8462F", "#E07A3A", "#2D3A6B", "#6B2F4A", "#EFE3CF"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7188a87b"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un champ de couleur aux bords doux derrière le contenu.
 Les bords géométriques nets, les éclaboussures gestuelles, trop de couleurs, le détail ou les figures, les dégradés numériques lisses.
 
 ## Modèle de prompt d’image
-`Colour field painting evoking {subject}: the whole canvas stained with two or three huge soft-edged fields of luminous colour, close in value, with feathered, breathing edges; each listed element of the subject reduced to one simple soft-edged colour shape, a rectangle, a round stain or a band, sitting inside or across the fields and recognisable only by its silhouette; no outlines, no texture, no perspective, no shading, no small detail; flat, meditative and abstract. No text, no logos, no faces.`
+`Peinture color field évoquant {subject} : toute la toile imbibée de deux ou trois immenses champs de couleur lumineuse aux bords doux, de valeur proche, aux bords estompés qui respirent ; chaque élément énuméré du sujet réduit à une simple forme de couleur aux bords doux, un rectangle, une tache ronde ou une bande, placée à l’intérieur des champs ou à travers eux et reconnaissable seulement à sa silhouette ; aucun contour, aucune texture, aucune perspective, aucun ombrage, aucun petit détail ; plate, méditative et abstraite. Aucun texte, aucun logo, aucun visage.`

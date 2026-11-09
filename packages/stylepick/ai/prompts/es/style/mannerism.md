@@ -7,6 +7,7 @@ swatch: ["#D86F8C", "#7FB3A3", "#E3C35A", "#4C5FA8", "#2A2630"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d66b0258"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una forma alargada y retorcida cuyo color cambie entre los pliegues.
 Los cuerpos y rostros humanos alargados, la composición serena y equilibrada, las paletas tierra, el esfumado suave y las escenas religiosas.
 
 ## Plantilla de prompt de imagen
-`Mannerist painting of {subject}: elongated twisting forms in a serpentine curve, crowded shallow artificial space, tilted floor, acidic shot colours shifting from pink to sea green, smooth enamel-like finish, cool hard light. No text, no logos, no human figures, no faces, no religious figures.`
+`Pintura manierista de {subject}: formas alargadas y retorcidas en una curva serpentina, espacio poco profundo, artificial y abarrotado, suelo inclinado, colores ácidos tornasolados que pasan del rosa al verde mar, acabado liso como de esmalte, luz fría y dura. Sin texto, sin logotipos, sin figuras humanas, sin rostros, sin figuras religiosas.`

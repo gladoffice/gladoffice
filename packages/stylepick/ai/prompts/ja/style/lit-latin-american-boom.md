@@ -7,6 +7,7 @@ swatch: ["#E7D8B8", "#B5562F", "#2F5D4A", "#D9A441", "#2A2420"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"48a122b6"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 黄色い蝶などの魔術的リアリズムの安易な記号、ソンブレロや民族衣装、政治の旗。
 
 ## 画像生成プロンプトのテンプレート
-`Latin American Boom mood showing {subject}: a labyrinthine colonial city seen slightly from above like a folded map, arcades, tiled roofs and a river, several eras layered in one street, an empty palace balcony, rain, dense woodcut lines filled with gouache, ochre, terracotta and deep green. No text, no logos, no flags, no faces.`
+`{subject}を題材にしたラテンアメリカ文学ブームの雰囲気：折り畳んだ地図のようにやや上から見下ろした迷宮のような植民地時代の都市、アーケード、瓦屋根、川、1本の通りに幾つもの時代が重なる、人けのない宮殿のバルコニー、雨、ガッシュで彩色した密な木版の線、オーカー、テラコッタ、深緑。テキストなし、ロゴなし、旗なし、顔なし。`
 
 ## 文章の語り口
 語り手や年代を行き来する非常に長い文を使い、時間を幾重にも折り返し、町全体を巻き込む列挙を盛り込んでください。整った年代順は避けてください。例：三世代があの広場を横切り、どの世代も、広場の上の時計は別々の向きに進むのだと言い張っていた。

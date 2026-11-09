@@ -7,6 +7,7 @@ swatch: ["#F6F3EC", "#1F2F4F", "#E2662B", "#F3C548"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"6d8795fc"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 飘扬的旗帜、拿星条当填充、拳头图标、政党标志和竞选口号、照搬真实政党的配色、讲台前欢呼的人群。
 
 ## 生图提示词模板
-`Political-campaign print style showing {subject}: lawn signs on wire stakes, round pin-back buttons and door hangers, two or three solid colours, a heavy blank name band and a date strip, plain daylight. No text, no logos, no party emblems, no campaign slogans, no flags, no real candidates, no faces.`
+`展现{subject}的政治竞选印刷品风格：插在钢丝杆上的草坪标牌、圆形别针徽章和门把手挂牌，两三种纯色，一条醒目的空白姓名带和一条日期条，平淡的日光。不要文字，不要标志，不要政党徽记，不要竞选口号，不要旗帜，不要真实的候选人，不要人脸。`
 
 ## 不落俗套的做法
 用选区自己的地图或天际线做识别；把投票日期和地点排得最大，不放竞选口号；用单色印在便宜纸上，坦白地省钱。

@@ -7,6 +7,7 @@ swatch: ["#EDE3CF", "#1E1A17", "#8A6A3E", "#B23A2B"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7c2328ca"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una triple línea trazada con peine y una fila de estampas negras repe
 Símbolos vectoriales limpios, símbolos dispersos al azar, rellenos de color, varios símbolos en un cuadrado, textos que expliquen los significados, signos religiosos y escenas funerarias.
 
 ## Plantilla de prompt de imagen
-`Adinkra stamped cloth showing {subject}: plain cotton ruled into squares by comb-drawn black bands, each square filled with one carved-calabash stamp repeated in thick black bark dye, uneven ink density, hand-printed irregularity. No text, no logos, no faces, no religious symbols, no funerary scenes.`
+`Tela estampada adinkra que muestra {subject}: algodón liso dividido en cuadrados por bandas negras trazadas con peine, cada cuadrado relleno con un solo sello de calabaza tallada repetido en espeso tinte negro de corteza, densidad de tinta despareja, irregularidad propia del estampado a mano. Sin texto, sin logotipos, sin rostros, sin símbolos religiosos, sin escenas funerarias.`

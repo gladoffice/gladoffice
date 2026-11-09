@@ -7,6 +7,7 @@ swatch: ["#0F2A3D", "#C9A24A", "#1A1A1A", "#E8DCC2", "#2F5E4E"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"2a971db0"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 画面里的字母和字形、植物般的鞭形曲线、粗糙质感、彩虹色、用平涂黄冒充金色。
 
 ## 生图提示词模板
-`Art Deco illustration of {subject}: strict geometric symmetry, sunburst rays, fans and stepped ziggurat forms, thin metallic gold lines on deep navy, black and jade fields, ivory accents, streamlined shapes. No text, no letters, no logos, no faces.`
+`{subject}的装饰艺术插画：严格的几何对称，放射状光芒、扇形和阶梯状塔庙造型，深海军蓝、黑色和玉绿底上细细的金属金线，象牙白点缀，流线造型。不要文字、字母、标志、人脸。`

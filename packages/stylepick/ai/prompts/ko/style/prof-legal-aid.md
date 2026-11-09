@@ -7,6 +7,7 @@ swatch: ["#F5F3EE", "#24343B", "#3F6E5E", "#B23A2E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a8b519f7"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 판사봉, 정의의 저울, 대리석 기둥, 악수 사진, 로펌에서 베낀 네이비와 금색.
 
 ## 이미지 프롬프트 템플릿
-`Legal-aid and notary visual style showing {subject}: blank ruled forms on off-white paper, an unlettered abstract blind-embossed circle, a rubber stamp and ink pad, a fountain pen, calm daylight on a desk, one sober civic colour. No text, no lettering, no logos, no gavels, no scales of justice, no faces.`
+`법률 지원·공증 비주얼 스타일로 표현한 {subject}: 오프화이트 종이 위의 빈 괘선 서식, 글자 없이 눌러 새긴 추상적인 원형 엠보싱, 고무 도장과 스탬프 패드, 만년필, 책상 위의 차분한 낮의 빛, 절제된 공공 기관풍 색 하나. 텍스트, 레터링, 로고, 법봉, 정의의 저울, 얼굴을 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 각 절차를 한 페이지의 그림 체크리스트로 만드세요. 실제 창구와 대기실을 자연광으로 촬영하세요. 양각 인장의 질감만 유일한 장식으로 쓰세요.

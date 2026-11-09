@@ -7,6 +7,7 @@ swatch: ["#F4F0E6", "#1C1C1C", "#6B6B66", "#A9A9A2", "#D9D4C7"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"7eb83e1a"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 번잡한 세부 묘사, 많은 붓질, 색채, 예쁘게 꾸민 배치, 빠르게 흩뿌린 먹, 인장과 제발.
 
 ## 이미지 프롬프트 템플릿
-`Bada Shanren ink painting of {subject}: every object drawn with only three to five slow, round, blunt strokes of black and grey ink, no texture strokes and no shading; the shapes odd and top-heavy, a large rounded top balanced on a tiny point or edge, tilted as if about to roll, slightly comic and aloof; objects set far apart and floating on blank paper with almost no ground, at least two thirds of the sheet empty; a deliberately strange, sparse composition. No colour, no text, no seals, no calligraphy, no logos.`
+`{subject}의 팔대산인 수묵화: 모든 사물을 검정과 회색 먹으로 느리고 둥글고 뭉툭한 서너 번에서 다섯 번의 붓질만으로 그리고 질감 붓질과 음영은 없음; 형태는 기이하고 위쪽이 무거워, 큼직하게 둥근 윗부분이 작은 점이나 모서리 위에서 균형을 잡고 굴러떨어질 듯 기울어 있어 약간 익살스럽고 도도함; 사물은 멀찍이 떨어져 거의 바닥 없이 빈 종이에 떠 있고 화면의 최소 3분의 2가 비어 있음; 의도적으로 낯설고 성긴 구도. 채색, 텍스트, 인장, 서예, 로고는 넣지 마세요.`

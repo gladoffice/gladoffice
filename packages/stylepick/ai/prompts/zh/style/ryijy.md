@@ -7,6 +7,7 @@ swatch: ["#8E2A2A", "#2C3E6B", "#C98B2E", "#4F6B3A", "#E7D7B5"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"d0ed04ec"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 短而齐的地毯绒、硬朗的矢量边、单色平涂、会被绒毛吞掉的细碎细节。
 
 ## 生图提示词模板
-`Finnish ryijy rug showing {subject}: long shaggy hand-knotted wool pile, blended colour fields that melt into each other, stylised trees, flowers and concentric shapes in deep red, blue, ochre and moss green, soft raking light across the pile. No text, no logos, no faces.`
+`芬兰长绒挂毯，呈现{subject}：长长蓬松的手工打结羊毛绒面，彼此交融的色块，风格化的树木、花朵和同心图形，深红、蓝、赭黄和苔绿，柔和的掠射光扫过绒面。不要文字，不要标志，不要人脸。`

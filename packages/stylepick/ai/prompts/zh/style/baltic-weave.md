@@ -7,6 +7,7 @@ swatch: ["#F2EEE4", "#B22A2A", "#7A1F1F", "#D8CDB8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e7f2c417"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 带钩或卍字形的十字、大而粗的团花、颜色太多、没有织线质感的平滑印刷线。
 
 ## 生图提示词模板
-`Baltic folk weaving style showing {subject}: fine geometric linen weave in red on white, small diamonds, eight-point stars, zigzags and sun-like rosettes in narrow repeating bands, visible thread grid, natural linen texture. No text, no logos, no faces, no hooked crosses.`
+`呈现{subject}的波罗的海民间织纹风格：白底红色的细密几何亚麻织纹，窄带里重复排列着小菱形、八角星、折线和太阳般的花环，可见线格，天然亚麻质感。不要文字、标志、人脸、钩十字。`

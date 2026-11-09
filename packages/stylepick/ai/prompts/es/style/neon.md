@@ -7,6 +7,7 @@ swatch: ["#141215", "#FF3D8B", "#FFE3B0", "#3AD6FF", "#4A3A36"]
 winsBack: [glow]
 finish: [fluorescent]
 tier: short
+source: {"prompt":"0e8db9f9"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un contorno de tubo luminoso alrededor de una sola forma.
 Letras hechas con tubos, más de tres colores, formas rellenas, contornos demasiado complejos para doblarlos, un horizonte urbano ciberpunk.
 
 ## Plantilla de prompt de imagen
-`Neon-tube sign of {subject}: a single continuous outline of bent glass tubing in one or two glowing colours, rounded corners, blacked-out crossover sections, small mounting clips, soft light bloom on a dark brick wall, rest of the frame dark. No lettering, no text, no logos, no faces.`
+`Rótulo de tubos de neón de {subject}: un único contorno continuo de tubo de vidrio curvado en uno o dos colores brillantes, esquinas redondeadas, tramos de cruce tapados en negro, pequeñas abrazaderas de montaje, suave halo de luz sobre un muro de ladrillo oscuro, el resto del encuadre oscuro. Sin rotulación, sin texto, sin logotipos, sin rostros.`

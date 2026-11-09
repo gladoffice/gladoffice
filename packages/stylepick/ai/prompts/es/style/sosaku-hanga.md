@@ -7,6 +7,7 @@ swatch: ["#EFE7D6", "#1F1F1F", "#2F5D7C", "#C2502E", "#B9A27A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"af2480e1"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una zona de color plano impresa con la veta de madera visible.
 Contornos finos de plancha de línea y gradaciones suaves del ukiyo-e comercial, precisión digital, motivos de montaña y ola de postal, tinta brillante.
 
 ## Plantilla de prompt de imagen
-`Sōsaku-hanga creative woodblock print style showing {subject}: self-carved blocks with bold simplified forms, visible wood grain printed into flat colour, hand-rubbed uneven ink and slight misregistration, earthy ochre, rust, indigo and black on cream paper, large simple masses with paper showing between them. No text, no logos, no signatures, no faces.`
+`Estilo de grabado creativo en madera sōsaku-hanga que muestra {subject}: planchas talladas por el propio artista con formas atrevidas y simplificadas, veta de la madera impresa en color plano, tinta frotada a mano y despareja y ligero desajuste de registro, ocre terroso, óxido, índigo y negro sobre papel crema, grandes masas sencillas con el papel visible entre ellas. Sin texto, sin logotipos, sin firmas, sin rostros.`

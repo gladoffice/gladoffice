@@ -7,6 +7,7 @@ swatch: ["#F4F1EA", "#C8102E", "#A8DCC8", "#1A1A1A", "#C0C4C8"]
 winsBack: []
 finish: [chrome]
 tier: short
+source: {"prompt":"d6bd4dd5"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 実在のチェーン店のブランド表現、炭酸飲料のロゴ、ピンナップ人物、ネオンの多用、汚れや廃墟感は避けてください。
 
 ## 画像生成プロンプトのテンプレート
-`1950s American diner style showing {subject}: polished chrome trim and stools, red vinyl booths, black-and-white checkerboard floor, mint laminate counters with rounded corners, bright even ceiling light with hard metal reflections, cherry red, mint, white and chrome. No text, no logos, no brand signs, no faces.`
+`{subject}を表した1950年代のアメリカンダイナー風：磨いたクロームの縁飾りとスツール、赤いビニール張りのボックス席、白黒のチェッカー柄の床、角の丸いミント色のラミネートのカウンター、明るく均一な天井の光と金属の硬い反射、チェリーレッド、ミント、白、クローム。文字、ロゴ、ブランド看板、顔は入れない。`

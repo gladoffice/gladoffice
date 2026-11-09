@@ -7,6 +7,7 @@ swatch: ["#C9A877", "#6B4F2E", "#E9E4DA", "#2A8C8C", "#4E6B2E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"2d4d2728"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 度假村水上高脚屋、提基火把、墙和玻璃、鲜艳油漆。
 
 ## 生图提示词模板
-`Samoan fale architecture showing {subject}: an open-sided oval house on a raised stone platform, a high domed thatched roof on timber posts, pale coral-gravel floor, woven blinds rolled up under the eaves, lagoon and palms beyond, soft tropical light. No text, no logos, no people, no faces.`
+`萨摩亚法雷屋建筑，呈现{subject}：建在高起的石台上的四面敞开的椭圆形房屋，木柱撑起高高的圆顶茅草屋顶，浅色珊瑚砾石地面，屋檐下卷起的编织帘子，远处是潟湖和棕榈树，柔和的热带光线。不要文字，不要标志，不要人物，不要人脸。`

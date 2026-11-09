@@ -7,6 +7,7 @@ swatch: ["#E9E1D0", "#2E2A26", "#A47E4E", "#7D7A70", "#5B6E6A"]
 winsBack: []
 finish: [matte]
 tier: full
+source: {"prompt":"ee7d68bb"}
 ---
 
 ## Cómo funciona
@@ -22,7 +23,7 @@ Toma solo unas pocas facetas angulosas superpuestas de colores apagados detrás 
 Colores vivos y saturados, perspectiva suave desde un único punto de vista, contornos de caricatura y letras o texto de periódico en la pintura.
 
 ## Plantilla de prompt de imagen
-`Analytic cubist painting of {subject}: the subject broken into overlapping geometric facets seen from several angles at once, muted ochres, browns and greys, flickering light and shade. No text, no letters, no logos, no people, no faces, no signature.`
+`Pintura cubista analítica de {subject}: el tema descompuesto en facetas geométricas superpuestas vistas desde varios ángulos a la vez, ocres, marrones y grises apagados, luz y sombra titilantes. Sin texto, sin letras, sin logotipos, sin personas, sin rostros, sin firma.`
 
 ## Notas de código
 Las imágenes deben ser imágenes ráster generadas. Los fondos facetados pueden construirse con unos pocos polígonos CSS clip-path en dos o tres tonos apagados. Usa un fondo ocre o gris apagado, texto marrón oscuro y una tipografía de títulos geométrica o grotesca.

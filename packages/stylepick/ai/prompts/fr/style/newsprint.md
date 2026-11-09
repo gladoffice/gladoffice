@@ -7,6 +7,7 @@ swatch: ["#E8E0C9", "#3A3835", "#7D7A72", "#BDB59F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9ec6a42a"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une trame grossière sur une seule photo, ou un filet pointil
 La couleur, une trame si fine qu’elle paraît photographique, des points vectoriels trop réguliers, un papier blanc pur, des titres ou colonnes lisibles.
 
 ## Modèle de prompt d’image
-`Coarse black halftone newspaper print of {subject}: large visible dots at 45 degrees, ink spread in the shadows, slight blur, thin yellowed newsprint with fibres and faint show-through, dark grey blacks. No readable text, no headlines, no logos, no faces.`
+`Impression de journal en grosse trame noire représentant {subject} : gros points visibles à 45 degrés, encre qui s’étale dans les ombres, léger flou, papier journal fin et jauni avec fibres et faible transparence, noirs gris foncé. Pas de texte lisible, pas de titre, pas de logo, pas de visage.`

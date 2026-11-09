@@ -7,6 +7,7 @@ swatch: ["#ECEAE5", "#1F1F1F", "#2F4A3E", "#8C7B63"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"0c8bd08e"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo el gran número de lote junto a un único objeto fotografiado.
 Martillos de subasta, marcos dorados alrededor de todo, multitudes de etiqueta con champán, cordones de terciopelo rojo.
 
 ## Plantilla de prompt de imagen
-`Auction-house catalogue style showing {subject}: a single object on a seamless grey sweep, soft directional studio light, catalogue-spread composition with a large empty margin, saleroom with dark green walls. No text, no logos, no faces.`
+`Estilo de catálogo de casa de subastas que muestra {subject}: un único objeto sobre un fondo continuo gris, luz de estudio direccional suave, composición de doble página de catálogo con un amplio margen vacío, sala de subastas con paredes verde oscuro. Sin texto, sin logotipos, sin rostros.`
 
 ## Más allá de lo convencional
 Muestra en primer plano detalles del estado, como un desconchado, una marca de fabricante o una costura reparada; organiza la venta en línea como un catálogo impreso que se pueda hojear; da a cada subasta su propio color de pared.

@@ -7,6 +7,7 @@ swatch: ["#F2E6D0", "#E3A9A2", "#8DB3A5", "#5E7FA6", "#C9A15A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"84614f49"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 月份牌美女、旗袍扮演、革命红、硬朗的现代图形。
 
 ## 生图提示词模板
-`Mandarin Ducks and Butterflies mood showing {subject}: a 1920s Shanghai popular-magazine cover, a pair of mandarin ducks on a lotus pond, butterflies, a moon gate and weeping willows, soft lithographic pastels with fine dot screen, a decorative Art Nouveau-meets-Chinese border, blank title panel. No text, no logos, no faces.`
+`展现{subject}的鸳鸯蝴蝶派氛围：1920年代上海通俗杂志封面，荷塘上的一对鸳鸯，蝴蝶，月洞门和垂柳，带细网点的柔和石版印刷粉彩色，新艺术运动与中国风相遇的装饰边框，空白的刊名栏。不要文字、徽标、人脸。`
 
 ## 文案口吻
 缠绵的连载小说腔，半文半白；多用四字辞藻，眼泪与命运，每期在悬念处断开。避免冷嘲。示范：同一轮月下，两封信在邮路上错过，哪一封都来不及了。

@@ -7,6 +7,7 @@ swatch: ["#F5F3EE", "#14365C", "#1F4D3A", "#5C6670", "#C9B47C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ca243c46"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 握手照、存钱罐、硬币堆、锁和盾牌图标、仰拍摩天楼、满屏同一种中蓝。
 
 ## 生图提示词模板
-`Retail-banking visual style showing {subject}: calm daylight, stone, glass and brushed steel textures, steady deep blue and dark green palette, orderly grid, generous negative space. No text, no logos, no coins, no piggy banks, no handshakes, no faces.`
+`展现{subject}的零售银行视觉风格：平静的日光，石材、玻璃与拉丝钢的质感，沉稳的深蓝与墨绿配色，井然有序的网格，留白充裕。不要文字，不要标志，不要硬币，不要储蓄罐，不要握手，不要人脸。`
 
 ## 不落俗套的做法
 把数字本身当主视觉，排得大而精确；用当地的石材或瓷砖做质感；如实拍柜台、排队和门口。

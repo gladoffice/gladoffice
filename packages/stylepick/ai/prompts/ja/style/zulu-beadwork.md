@@ -7,6 +7,7 @@ swatch: ["#F7F6F2", "#D62828", "#1D3557", "#F4A261", "#2A9D8F"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"adfb0abc"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 衣装やビーズを身に着けた人、曲線的で有機的な形、滑らかな絵具の色、他の伝統の赤を主体とする円盤状の首飾り。
 
 ## 画像生成プロンプトのテンプレート
-`Zulu beadwork panel showing {subject}: flat rectangular and triangular panels of glass seed beads in a tight grid, sharp triangles, diamonds and stripes in bright colour blocks on a white bead ground, laid flat, even top-down light. No text, no logos, no people, no faces.`
+`{subject}を表したズールーのビーズ細工のパネル：ガラスのシードビーズを細かな格子状に並べた、平らな長方形と三角形のパネル。白いビーズの地に、鋭い三角形、菱形、縞模様を鮮やかな色面で配し、平置きにして、真上から均一な光を当てた画面。文字、ロゴ、人物、顔は入れないでください。`

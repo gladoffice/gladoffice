@@ -7,6 +7,7 @@ swatch: ["#FFFFFF", "#1B1B1B", "#E8262A", "#1F6FE5", "#FFD400"]
 winsBack: [emoji-icons, basic-shape-clipart, svg-illustration]
 finish: [matte]
 tier: full
+source: {"prompt":"673478dc"}
 ---
 
 ## Technique
@@ -22,7 +23,7 @@ N’empruntez que quelques formes d’autocollants ou un gribouillis au crayon p
 Les palettes assourdies ou pastel, la retenue sophistiquée, les vraies marques ou personnages de jouets, les tons sombres.
 
 ## Modèle de prompt d’image
-`Kidcore scene of {subject}: primary-colour plastic toys and blocks, crayon scribbles, star stickers, rainbow stripes, bright 1990s childhood energy, one clear main object. No text, no logos, no brands, no people, no faces.`
+`Scène kidcore représentant {subject} : jouets et cubes en plastique de couleurs primaires, gribouillis de crayon, autocollants d’étoiles, rayures arc-en-ciel, vive énergie d’enfance des années 1990, un seul objet principal bien lisible. Aucun texte, aucun logo, aucune marque, aucune personne, aucun visage.`
 
 ## Notes pour le code
 Les petites illustrations conviennent au SVG : formes trapues et arrondies, aplats primaires, moins de 40 formes, contrôlées après rendu. Utilisez un fond blanc, une typographie ronde et trapue et des boutons vifs ; les emoji ne servent que de décor, avec un libellé à côté.

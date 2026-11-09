@@ -7,6 +7,7 @@ swatch: ["#F3E9D2", "#B23A2E", "#D9A43B", "#3F6B3A", "#1F1D1A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e6315398"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 德文花体字和经文、亮面招牌漆、格子布加鹅的乡村俗套、透视与阴影。
 
 ## 生图提示词模板
-`Pennsylvania German folk art showing {subject}: fraktur-style ink and watercolour drawing with symmetrical tulips, hearts and paired distelfink birds, a round barn-star hex sign, red, mustard, green and black on cream laid paper. No text, no lettering, no logos, no people, no faces.`
+`宾夕法尼亚德裔民间艺术，呈现{subject}：弗拉克图尔风格的墨水水彩画，对称的郁金香、心形和成对的金翅雀，一枚圆形的谷仓星纹饰，罗纹纸上的红、芥黄、绿和黑。不要文字、字母、标志、人物和人脸。`

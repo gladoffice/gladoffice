@@ -7,6 +7,7 @@ swatch: ["#C8202F", "#2E8B57", "#2F5FA8", "#C0C0C0", "#1E1A17"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"48fa9ba4"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une fleur plate découpée net, en couleur translucide sur ar
 Traces de pinceau, dégradés, peinture épaisse et opaque, surfaces mates, motifs semés au hasard.
 
 ## Modèle de prompt d’image
-`Colombian barniz de Pasto showing {subject}: a wooden box or bowl decorated with thin stretched films of coloured mopa-mopa resin, flat birds, flowers and geometric borders with sharp cut edges, glossy translucent red, green and blue layers over silver leaf, dark wood ground. No text, no logos, no people, no faces.`
+`Barniz de Pasto colombien montrant {subject} : une boîte ou un bol en bois décoré de minces films étirés de résine mopa-mopa colorée, oiseaux plats, fleurs et bordures géométriques aux bords découpés nets, couches translucides brillantes rouges, vertes et bleues sur feuille d’argent, fond de bois sombre. Pas de texte, pas de logo, pas de personne, pas de visage.`

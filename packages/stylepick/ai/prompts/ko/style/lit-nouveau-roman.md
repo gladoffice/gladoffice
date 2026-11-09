@@ -7,6 +7,7 @@ swatch: ["#E4E1DA", "#9B9890", "#4F5257", "#C8B27A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"22bcbe84"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 얼굴과 감정, 극적인 각도, 따뜻한 향수, 상징주의.
 
 ## 이미지 프롬프트 템플릿
-`Nouveau roman mood showing {subject}: seen straight from above or dead level, a coffee cup and its ring on a bare table, parallel slatted shadows falling across a tiled floor, flat neutral light, cool greys and one muted ochre, precise and emotionless like a surveyor's drawing. No text, no logos, no people, no faces.`
+`누보로망 분위기로 표현한 {subject}: 바로 위에서 또는 정확히 수평으로 본, 맨 탁자 위의 커피잔과 그 아래 남은 동그란 자국, 타일 바닥을 가로지르는 평행한 널 그림자, 평평하고 중립적인 빛, 차가운 회색과 차분한 황토색 하나, 측량사의 도면처럼 정확하고 감정이 없음. 텍스트, 로고, 사람, 얼굴은 넣지 마세요.`
 
 ## 카피의 어조
 현재 시제로 쓰고 심리 묘사와 “나”는 빼세요. 사물을 위치, 거리, 각도로 묘사하고 장면은 조금씩 변형하며 반복하세요. 은유와 감정을 명시하는 표현은 피하세요. 예: 기둥의 그림자는 이제 문에서 세 번째 타일까지 닿는다. 찻잔은 움직이지 않았다.

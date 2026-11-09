@@ -7,6 +7,7 @@ swatch: ["#F6EFE4", "#3E2C23", "#B07A4F", "#7E8C6A", "#E9DCC7"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"ac40139e"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 すべての写真のハートのラテアート、コーヒー豆の縁取り、渦巻く湯気、至る所の黒板風フォント、セーターの袖で包んで持つカップ。
 
 ## 画像生成プロンプトのテンプレート
-`Neighbourhood cafe visual style showing {subject}: warm morning daylight through a window, wood counter, handmade ceramics and paper cups, cream, coffee brown and terracotta palette with a touch of sage, relaxed off-centre composition, soft grain. No text, no logos, no latte-art hearts, no faces.`
+`{subject}を題材にした街角のカフェのビジュアルスタイル：窓から差し込む暖かな朝の光、木のカウンター、手作りの陶器と紙コップ、クリーム色、コーヒーブラウン、テラコッタの配色にセージを少し加えた、くつろいだ中心をずらした構図、やわらかな粒状感。文字なし、ロゴなし、ラテアートのハートなし、顔なし。`
 
 ## 定番から一歩進めるには
 手作りのボードにメニューを描き、その場で撮影してください。焙煎機、グラインダー、産地と焙煎日を記した豆の袋を見せ、同じ日の異なる時間帯のカフェを撮影してください。

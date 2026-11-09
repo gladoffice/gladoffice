@@ -7,6 +7,7 @@ swatch: ["#FAFAF8", "#111111", "#F3B88C", "#C7D3F5", "#7A7A7A"]
 winsBack: []
 finish: [gradient]
 tier: short
+source: {"prompt":"8bdeb178"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 로봇 머리, 빛나는 뇌, 회로 기판 얼굴, 검은 바탕의 보라·파랑 그라데이션, 모든 버튼의 반짝임 아이콘, 제품이 보이지 않는 추상 덩어리.
 
 ## 이미지 프롬프트 템플릿
-`AI-startup visual style showing {subject}: clean product interface floating on a warm off-white ground, one soft blurred peach and sky gradient form behind it, gentle shadows, calm minimal composition. No readable text, no logos, no robots, no faces.`
+`{subject}의 모습을 담은 AI 스타트업 시각 스타일: 따뜻한 오프화이트 바탕 위에 떠 있는 깔끔한 제품 인터페이스, 그 뒤에 복숭아색과 하늘색이 부드럽게 번진 그라데이션 형태 하나, 은은한 그림자, 차분하고 미니멀한 구도. 읽을 수 있는 글자, 로고, 로봇, 얼굴은 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 실제 입력과 출력을 나란히 보여주고 어수선한 입력은 그대로 두세요. 개성 있는 세리프나 따뜻한 색 하나로 차별화하세요. 기술 대신 계약서, 스프레드시트, 현장 보고서 같은 작업 자체를 시각화하세요.

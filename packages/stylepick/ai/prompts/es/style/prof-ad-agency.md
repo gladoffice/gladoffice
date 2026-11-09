@@ -7,6 +7,7 @@ swatch: ["#FFE600", "#111111", "#FFFFFF", "#FF3B30", "#2D5BFF"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"71517523"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo una frase sobredimensionada sobre un campo plano de color intenso.
 Bombillas, cohetes, megáfonos, sesiones de ideas cubiertas de notas adhesivas, estanterías de premios como imagen principal, títulos llenos de palabras de moda, fotos de archivo de equipos riendo ante un portátil.
 
 ## Plantilla de prompt de imagen
-`Advertising-agency visual style showing {subject}: bold flat colour fields in saturated yellow, red and blue, large campaign-still photography, punchy graphic composition, crisp studio light. No readable text, no logos, no faces.`
+`Estilo visual de agencia de publicidad que muestra {subject}: campos de color plano atrevidos en amarillo, rojo y azul saturados, fotografía de campaña a gran escala, composición gráfica contundente, luz de estudio nítida. Sin texto legible, sin logotipos, sin rostros.`
 
 ## Más allá de lo convencional
 Fotografía el trabajo en el mundo real, en carteles, pantallas y envases reales; deja que cada caso adopte los colores del cliente dentro de un marco fijo de la agencia; sustituye el manifiesto por un resultado concreto por proyecto.

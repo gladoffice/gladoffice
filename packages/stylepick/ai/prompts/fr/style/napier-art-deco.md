@@ -7,6 +7,7 @@ swatch: ["#F2C9C0", "#BFE0D2", "#F3E6C4", "#D9A86C", "#5C8C9A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"aefedb7a"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez que le profil d’un acrotère à gradins, ou une façade pastel a
 Glamour noir et or, gratte-ciel, chrome, néons de nuit, panneaux sculptés maoris.
 
 ## Modèle de prompt d’image
-`Napier Art Deco streetscape rendering {subject}: low two-storey stucco shopfronts in pastel pink, mint and cream, raised zigzag and sunburst reliefs, stepped parapets, fern-frond bands, bright coastal light and clear blue sky. No Māori-pattern panels, no text, no logos, no people, no faces.`
+`Rue Art déco de Napier montrant {subject} : devantures de magasin basses à deux niveaux en stuc rose pastel, menthe et crème, reliefs en zigzag et en soleil levant en saillie, parapets en gradins, bandes de frondes de fougère, vive lumière côtière et ciel bleu clair. Pas de panneaux à motifs māori, pas de texte, pas de logo, pas de personne, pas de visage.`

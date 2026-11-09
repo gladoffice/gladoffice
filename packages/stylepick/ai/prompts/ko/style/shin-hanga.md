@@ -7,6 +7,7 @@ swatch: ["#2B3A67", "#E39B5B", "#A9C3D9", "#F2F0EA", "#5E7A5A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"b44398a2"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 굵은 검정 윤곽선, 매끈한 디지털 그라데이션, 빽빽한 장면, 채도 높은 색, 극적인 동작.
 
 ## 이미지 프롬프트 템플릿
-`Shin-hanga Japanese woodblock print of {subject}: thin keyblock outlines, soft bokashi gradients in the sky, visible wood grain and baren texture, twilight, rain or snow atmosphere, indigo, dusk orange and pale blue. No text, no seals, no logos, no faces.`
+`{subject}의 신판화 일본 목판화: 가는 키블록 윤곽선, 하늘의 부드러운 보카시 그러데이션, 보이는 나뭇결과 바렌 질감, 황혼, 비 또는 눈의 분위기, 남색, 황혼빛 주황, 옅은 파랑. 텍스트, 낙관, 로고, 얼굴은 넣지 마세요.`

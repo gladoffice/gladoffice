@@ -7,6 +7,7 @@ swatch: ["#D9DCDF", "#8E949B", "#C79A9A", "#2A2A2E", "#B8A67A"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"6796b4ff"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez qu’un petit objet précis dans la lumière gris argent d’une n
 Les bulbes et les clichés de matriochkas, l’or impérial, le rouge de propagande.
 
 ## Modèle de prompt d’image
-`Russian Silver Age mood showing {subject}: a pale white night over granite embankments and a still canal, a candlelit cabaret cellar with Art Nouveau mirrors, a single glove left on a café table, soft silver-grey light, dusty rose and black, fine pen line with grey wash. No text, no logos, no faces.`
+`Ambiance de l’âge d’argent russe montrant {subject} : une pâle nuit blanche sur des quais de granit et un canal immobile, une cave de cabaret à la lueur des bougies avec des miroirs Art nouveau, un seul gant oublié sur la table d’un café, douce lumière gris argent, rose poussiéreux et noir, fin trait de plume avec lavis gris. Pas de texte, pas de logo, pas de visage.`
 
 ## Ton des textes
 Lyrisme dense et musical ; l’émotion portée par un objet exact ou par l’incantation symboliste, une première personne intime, des rues et des dates réelles. Évitez le sentiment expliqué. Exemple : J’ai laissé un gant sur la table du café et ne m’en suis aperçue que sur le pont, où le fleuve avait déjà la couleur de l’étain.

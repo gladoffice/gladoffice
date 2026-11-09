@@ -7,6 +7,7 @@ swatch: ["#0D0E14", "#5B4BFF", "#29E0C2", "#F2F2F7"]
 winsBack: []
 finish: [iridescent, gradient]
 tier: short
+source: {"prompt":"f8626aa1"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez qu’un objet 3D irisé sur fond presque noir.
 Grilles lumineuses jusqu’à l’horizon, fusées et lunes, pièces qui tournent, néon cyan sur noir, cartes en verre dépoli empilées, dégradés violet-bleu en papier peint.
 
 ## Modèle de prompt d’image
-`Web3 visual style showing {subject}: single smooth abstract 3D object with an iridescent holographic surface floating on a near-black ground, thin network line grid, soft studio reflections, clean wide composition. No text, no logos, no coins, no faces.`
+`Style visuel Web3 montrant {subject} : un seul objet 3D abstrait et lisse à la surface holographique irisée flottant sur un fond presque noir, fine grille de lignes de réseau, doux reflets de studio, composition large et épurée. Pas de texte, pas de logo, pas de pièces, pas de visage.`
 
 ## Au-delà des codes
 Montrez le registre lui-même, blocs, transactions, adresses, en schémas clairs ; adoptez un fond papier clair et une typographie d’imprimé pour inspirer confiance ; donnez à chaque produit une matière qu’on croirait toucher plutôt qu’un chrome générique.

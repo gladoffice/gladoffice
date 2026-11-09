@@ -7,6 +7,7 @@ swatch: ["#FAF8F3", "#D2246B", "#1F8A70", "#F2A93B", "#3B4BA8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a275a77a"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 윤곽선 있는 카툰 동물, 음영, 매끈한 새틴 스티치 채움, 수를 세는 십자수 격자, 특정 공방 도안 복사, 자수 옷을 입은 사람.
 
 ## 이미지 프롬프트 템플릿
-`Tenango embroidery showing {subject}: animals, birds and flowering plants on white cotton cloth, each motif filled with dense crossed Tenango filling stitches (pata de gallo) in one flat thread colour, shapes crowded edge to edge, single-colour or rainbow palette, no outlines. No text, no logos, no people, no faces.`
+`{subject}의 테낭고 자수: 흰 면천 위의 동물, 새, 꽃 핀 식물, 각 모티프를 한 가지 실 색의 빽빽하게 교차하는 테낭고 채움 바늘땀(pata de gallo)으로 채움, 형태가 가장자리까지 빼곡함, 단색 또는 무지개 팔레트, 윤곽선 없음. 글자, 로고, 사람, 얼굴은 넣지 마세요.`

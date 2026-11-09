@@ -7,6 +7,7 @@ swatch: ["#5A3A22", "#C8322F", "#2A5DA8", "#3E8F4E", "#E8B83A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"83462aa2"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une cellule en étoile, verre rouge et bleu, dans un cadre so
 Plombs épais de vitrail d’église, images peintes dans le verre, mosaïque au hasard, verres pastel.
 
 ## Modèle de prompt d’image
-`{subject} seen through a shebeke window: dark wooden lattice of interlocking stars and polygons filled with small red, blue, green and yellow glass panes, strong sunlight casting coloured geometric light on the floor. No text, no logos, no faces, no religious figures.`
+`Fenêtre chébéké à travers laquelle on voit {subject} : treillis de bois sombre d’étoiles et de polygones imbriqués, garni de petits panneaux de verre rouges, bleus, verts et jaunes, un soleil éclatant projetant sur le sol une lumière colorée géométrique. Pas de texte, pas de logo, pas de visage, pas de figure religieuse.`

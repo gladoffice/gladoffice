@@ -7,6 +7,7 @@ swatch: ["#1A1A1A", "#F5F3EC", "#F2B90F", "#D2342B", "#2B6CB0"]
 winsBack: [asymmetry-first]
 finish: [matte]
 tier: short
+source: {"prompt":"85305d85"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 渐变或明暗、穿传统服饰的人物、把珠饰贴到人身上、猎奇或部落刻板印象。
 
 ## 生图提示词模板
-`Ndebele-inspired painted wall with {subject} as the theme: thick hand-painted black outlines dividing a white wall into stepped and chevron geometric fields, flat bright yellow, red, blue and green fills, mirror symmetry around a doorway axis, slight wobble in the straight edges. No text, no logos, no people.`
+`恩德贝勒风格彩绘墙，以{subject}为主题：手绘的粗黑轮廓线把白墙分割成阶梯形和人字形的几何区块，平涂的明亮黄、红、蓝、绿色，以门口轴线为中心镜像对称，笔直的边线略有抖动。不要文字、标志和人物。`

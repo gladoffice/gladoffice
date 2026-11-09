@@ -7,6 +7,7 @@ swatch: ["#FBF7F1", "#1E4A6B", "#E8A87C", "#7FA88E", "#5A5F66"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1a0e7a43"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 一家人头顶撑伞、盾牌和锁的图标、白沙发上的全家福、存钱罐、密密麻麻的灰色小字。
 
 ## 生图提示词模板
-`Insurance visual style showing {subject}: soft morning daylight in a lived-in home, rounded forms, warm cream ground with calm deep blue and peach accents, gentle textures of fabric and wood, generous negative space. No text, no logos, no umbrellas, no shields, no faces.`
+`展现{subject}的保险视觉风格：有生活气息的家中柔和的晨光，圆润的造型，温暖的奶油色底上点缀沉静的深蓝与蜜桃色，布料与木头的柔和质感，留白充裕。不要文字，不要标志，不要雨伞，不要盾牌，不要人脸。`
 
 ## 不落俗套的做法
 在家里实拍真实物件来讲保障范围，旁边标出保额；把理赔画成一条简短的插图时间线；示意图用柔和的手绘线代替素材图标。

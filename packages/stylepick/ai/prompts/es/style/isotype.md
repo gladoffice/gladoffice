@@ -7,6 +7,7 @@ swatch: ["#F4F1E8", "#C8402E", "#2B4C7E", "#1E1E1E", "#7A9A4A"]
 winsBack: [basic-shape-clipart]
 finish: [matte]
 tier: short
+source: {"prompt":"08bddcf0"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una fila de pictogramas planos idénticos que cuente algo.
 Agrandar un símbolo para indicar más cantidad, contornos y degradados, iconos decorativos que no cuentan nada, más de cuatro colores, espaciado irregular.
 
 ## Plantilla de prompt de imagen
-`Isotype pictogram chart style showing {subject}: rows of identical flat silhouette pictograms, one symbol per unit, three or four flat colours on cream, strict grid alignment, equal spacing. No text, no numbers, no logos, no faces.`
+`Estilo de gráfico de pictogramas ISOTYPE que muestra {subject}: filas de pictogramas de silueta plana idénticos, un símbolo por unidad, tres o cuatro colores planos sobre crema, alineación estricta en cuadrícula, espaciado uniforme. Sin texto, sin números, sin logotipos, sin rostros.`

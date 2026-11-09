@@ -7,6 +7,7 @@ swatch: ["#D23A2E", "#2753A6", "#E3B23C", "#3C8D5A", "#E9E6DF"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a8ff2cf6"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 光滑灰泥墙、统一的粉彩、贫民窟猎奇视角、头顶平光。
 
 ## 生图提示词模板
-`Valparaíso painted corrugated-iron houses showing {subject}: houses clad in corrugated metal sheets, each painted a different saturated colour, red, cobalt, mustard and green, stacked up a steep hillside above a port, stairways and a funicular, salt-weathered paint and murals on retaining walls, clear coastal light. No text, no logos, no people, no faces.`
+`瓦尔帕莱索彩漆铁皮屋，呈现{subject}：房屋外墙包着波纹铁皮板，每栋涂成不同的饱和色，红、钴蓝、芥黄和绿，沿陡峭的山坡层层叠叠堆在港口上方，有阶梯和缆索铁路，挡土墙上有被海盐侵蚀的油漆和壁画，澄澈的海岸光线。不要文字、标志、人物和人脸。`

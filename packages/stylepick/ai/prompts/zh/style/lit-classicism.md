@@ -7,6 +7,7 @@ swatch: ["#ECE6DA", "#B7B0A2", "#4A5A6A", "#B89A5A", "#2C2C2C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1fbef91a"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 废墟和暴风雨、为不对称而不对称、满眼金色、洛可可卷饰。
 
 ## 生图提示词模板
-`Literary classicism mood showing {subject}: a strictly symmetrical formal garden before a palace facade, clipped hedges, a still rectangular basin, columns and a pediment, even daylight, fine copperplate engraving with pale wash, cool stone grey and muted gold. No text, no logos, no faces.`
+`展现{subject}的古典主义文学氛围：宫殿正立面前严格对称的规整花园，修剪过的树篱，一方静止的矩形水池，柱子与三角形山花，均匀的日光，精细的铜版雕刻线加淡彩渲染，冷调的石灰色与柔和的金色。不要文字、徽标、人脸。`
 
 ## 文案口吻
 句子清楚匀称，长短相近，常两两成对；用现在时陈述普遍道理，第三人称保持距离，用词一个不多。避免情感泛滥和俚语。示范：私下守住的诺言，抵得上当众许下的两个。

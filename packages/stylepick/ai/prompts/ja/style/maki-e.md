@@ -7,6 +7,7 @@ swatch: ["#0E0C0B", "#2A1B14", "#C9A04A", "#E6CF8A", "#B7B9B6"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"a0183de1"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 金属粉に見せかけた黄色の平塗り、均一なデジタルのラメ、粗いプラスチックの質感。
 
 ## 画像生成プロンプトのテンプレート
-`Maki-e lacquerware showing {subject}: sprinkled gold and silver powder on glossy black lacquer, motifs of autumn grasses, waves and plum branches, gradation from dense gold to scattered flecks, slightly raised gold relief, deep mirror-like lacquer surface. No text, no logos, no faces.`
+`{subject}を表した蒔絵の漆器：つややかな黒漆に蒔いた金銀の粉、秋草、波、梅の枝の文様、金が密な部分からまばらな粒へ移るグラデーション、わずかに盛り上がった金の高蒔絵、鏡のように深い漆の面。文字、ロゴ、顔は入れないでください。`

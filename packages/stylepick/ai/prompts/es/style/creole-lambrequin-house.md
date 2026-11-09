@@ -7,6 +7,7 @@ swatch: ["#F7F4EC", "#9CCFC4", "#F0B9A8", "#5F8F4E", "#B8473A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"50ea7aaa"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un borde de lambrequín como encaje en la parte superior de un bloque.
 Escenas de plantación con personas, ornamentación victoriana pesada de madera calada, pintura neón saturada y ampliaciones modernas de vidrio.
 
 ## Plantilla de prompt de imagen
-`Creole lambrequin house showing {subject}: island timber house with a deep veranda, lace-like fretwork trim along the eaves, white and pastel paint, red corrugated roof, tropical greenery, bright humid daylight. No text, no logos, no people, no faces.`
+`Casa criolla con lambrequines que muestra {subject}: casa isleña de madera con una amplia galería, guarnición de calados como de encaje a lo largo de los aleros, pintura blanca y pastel, tejado rojo de chapa ondulada, vegetación tropical, luz de día brillante y húmeda. Sin texto, sin logotipos, sin personas, sin rostros.`

@@ -7,6 +7,7 @@ swatch: ["#F7F4EC", "#E4572E", "#F3A712", "#29335C", "#669BBC"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"38bdc616"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 照搬岩画、出神或疗愈舞蹈的图像、把人当民族志对象来画、写实明暗、只用棕褐土色。
 
 ## 生图提示词模板
-`San contemporary print showing {subject}: contemporary linocut and lithograph look, flat silhouettes of animals, plants, insects and everyday objects, closely arranged, bright flat colour, no perspective, small carved texture marks, on white paper. No text, no logos, no people, no rock-art imagery, no trance or healing-dance imagery, no sacred or restricted motifs.`
+`桑人当代版画，呈现{subject}：当代的油毡版画与石版画效果，动物、植物、昆虫和日常物件的平面剪影，排列紧凑，色彩明亮平涂，没有透视，带有细小的刻刀纹理痕迹，印在白纸上。不要文字，不要标志，不要人物，不要岩画图像，不要出神之舞或治疗之舞的图像，不要神圣或受限的纹样。`

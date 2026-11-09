@@ -7,6 +7,7 @@ swatch: ["#3B2416", "#6B4226", "#B8893A", "#EDE6D6", "#8C8478"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"b25de491"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 반짝이는 바니시, 목재에 칠한 색, 그림자 없는 얕은 새김, 인물이 있는 조각 장면, 아랍 문자나 비문.
 
 ## 이미지 프롬프트 템플릿
-`Swahili carved door showing {subject}: heavy dark hardwood door with deeply carved lintel and frame bands of lotus, fish-scale, chain and date-palm motifs, brass bosses, set in a whitewashed coral-stone wall, raking sunlight. No text, no logos, no people, no religious figures.`
+`{subject}의 모습을 담은 스와힐리 목각 문: 연꽃, 물고기 비늘, 사슬, 대추야자 문양의 상인방과 문틀 띠를 깊게 새긴 묵직한 짙은 경목 문, 놋쇠 돌기 장식, 흰 회칠한 산호석 벽에 낀 모습, 비스듬히 스치는 햇빛. 텍스트, 로고, 사람, 종교적 인물은 넣지 마세요.`

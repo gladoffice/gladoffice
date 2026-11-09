@@ -7,6 +7,7 @@ swatch: ["#E6E2D8", "#B9B3A6", "#6E6A60", "#5F7148", "#A88A62"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"52c4c9ba"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo anillos concéntricos rastrillados alrededor de una única piedra.
 Edificios de templos, estatuas y objetos rituales, flores de colores vivos, elementos de agua, rocas dispuestas simétricamente.
 
 ## Plantilla de prompt de imagen
-`Karesansui dry garden showing {subject}: raked white gravel in parallel lines and concentric rings around a few weathered rocks, low moss islands, plain clay wall, seen from a wooden veranda, even overcast light, calm and spare. No text, no logos, no faces, no statues, no religious objects, no temple buildings.`
+`Jardín seco karesansui que muestra {subject}: grava blanca rastrillada en líneas paralelas y anillos concéntricos alrededor de unas pocas rocas erosionadas, bajas islas de musgo, muro liso de arcilla, visto desde una veranda de madera, luz pareja de cielo nublado, sereno y austero. Sin texto, sin logotipos, sin rostros, sin estatuas, sin objetos religiosos, sin edificios de templos.`

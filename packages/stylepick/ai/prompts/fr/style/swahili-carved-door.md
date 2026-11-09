@@ -7,6 +7,7 @@ swatch: ["#3B2416", "#6B4226", "#B8893A", "#EDE6D6", "#8C8478"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"b25de491"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’une bande sculptée de chaîne ou de lotus en bordure.
 Vernis brillant, bois peint, gravure plate sans ombre, scènes sculptées avec personnages, écriture arabe ou inscriptions.
 
 ## Modèle de prompt d’image
-`Swahili carved door showing {subject}: heavy dark hardwood door with deeply carved lintel and frame bands of lotus, fish-scale, chain and date-palm motifs, brass bosses, set in a whitewashed coral-stone wall, raking sunlight. No text, no logos, no people, no religious figures.`
+`Porte swahilie sculptée montrant {subject} : lourde porte en bois dur sombre, linteau et bandes d’encadrement profondément sculptés de motifs de lotus, d’écailles de poisson, de chaînes et de palmiers dattiers, bossages en laiton, dans un mur de pierre de corail blanchi à la chaux, lumière rasante du soleil. Pas de texte, pas de logo, pas de personne, pas de figure religieuse.`

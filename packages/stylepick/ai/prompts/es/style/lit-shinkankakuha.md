@@ -7,6 +7,7 @@ swatch: ["#D9D7D0", "#7C7F84", "#1F2124", "#D4E04A", "#B23A2E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"a098dc24"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo un corte oblicuo y tajante entre una vista urbana y un primerísimo pl
 Cerezos y templos, nostalgia suave, filtros sepia y retículas ordenadas.
 
 ## Plantilla de prompt de imagen
-`Shinkankakuha mood showing {subject}: 1920s Tokyo of streetcars, blank illuminated sign panels and department-store glass, cut into angled cinematic montage strips, sharp close-ups of light on metal and skin of fruit, silver-grey film tones with one acid yellow-green. No text, no letters, no numerals, no logos, no faces.`
+`Ambiente de neosensacionismo japonés que muestra {subject}: el Tokio de los años veinte de tranvías, paneles de letreros iluminados en blanco y cristal de grandes almacenes, cortado en tiras de montaje cinematográfico en ángulo, primeros planos nítidos de luz sobre metal y sobre la piel de una fruta, tonos de película gris plata con un amarillo verdoso ácido. Sin texto, sin letras, sin números, sin logotipos, sin rostros.`
 
 ## Tono del texto
 Usa frases cortas construidas sobre metáforas sensoriales sorprendentes; los objetos y la ciudad actúan como seres vivos y las escenas se cortan como en una película. Evita las explicaciones y el realismo llano. Ejemplo: El tranvía se tragó la tarde y la ciudad escupió sus luces una por una.

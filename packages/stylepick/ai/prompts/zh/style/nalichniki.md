@@ -7,6 +7,7 @@ swatch: ["#F5F3EE", "#5C8FC4", "#3D6B4A", "#4A3A2C", "#2B2420"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"71581a7d"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 车床旋制的姜饼屋装饰、金箔、卡通小屋、楣板里的宗教符号。
 
 ## 生图提示词模板
-`Carved wooden window surrounds on a log house showing {subject}: lacy fretwork pediment with scrolls, suns, stylised birds and drop pendants, painted white and sky blue, symmetrical, against dark weathered log walls, soft winter daylight. No text, no logos, no people, no faces, no religious symbols.`
+`原木屋上的木刻窗饰，呈现{subject}：花边般的镂空山花，饰有卷草、太阳、风格化的鸟和垂饰，漆成白色和天蓝色，对称，映衬着深色风化的原木墙，冬日柔和的日光。不要文字、标志、人物、人脸和宗教符号。`

@@ -7,6 +7,7 @@ swatch: ["#F1E7CF", "#D2382A", "#1F5BA8", "#1C1C1C", "#E8B42C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"1cffcfa0"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un pictograma de dos colores dentro de un pequeño rectángulo con bor
 Degradados, detalles que desaparezcan a tamaño pequeño, emblemas o lemas políticos, acabado brillante.
 
 ## Plantilla de prompt de imagen
-`A sheet of four mid-century Eastern European matchbox labels featuring {subject}: each small offset-printed rectangle contains a flat geometric pictogram with a visual pun, two or three spot colours of red, blue and black on yellowed paper, slight misregistration and a thin border. No text, no logos, no faces, no political symbols.`
+`Una hoja con cuatro etiquetas de cajas de cerillas de Europa del Este de mediados del siglo XX con {subject}: cada pequeño rectángulo impreso en offset contiene un pictograma geométrico plano con un juego visual, dos o tres tintas planas de rojo, azul y negro sobre papel amarillento, ligero desajuste de registro y un borde fino. Sin texto, sin logotipos, sin rostros, sin símbolos políticos.`

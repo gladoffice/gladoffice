@@ -7,6 +7,7 @@ swatch: ["#D7263D", "#2E9E4E", "#F4C430", "#2A6BB5", "#FAF8F2"]
 winsBack: [asymmetry-first]
 finish: [matte]
 tier: short
+source: {"prompt":"b221d917"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 레이저로 자른 듯 완벽한 가장자리, 그라데이션, 비대칭 배치, 층 없는 한 가지 단색.
 
 ## 이미지 프롬프트 템플릿
-`Polish wycinanki paper cut with {subject} as the central motif: symmetric layered cut paper in red, green, yellow, blue and black, roosters, flowers and tree-of-life shapes, small layered pieces on a base silhouette, scissor-cut edges, slight paper shadows on a white ground. No text, no logos, no people.`
+`중심 모티프가 {subject}인 폴란드 비치난카 종이 오리기: 빨강, 초록, 노랑, 파랑, 검정의 대칭을 이루는 겹친 오린 종이, 수탉, 꽃, 생명의 나무 모양, 바탕 실루엣 위에 겹쳐 붙인 작은 조각, 가위로 오린 가장자리, 흰 바탕 위의 은은한 종이 그림자. 글자, 로고, 사람은 넣지 마세요.`

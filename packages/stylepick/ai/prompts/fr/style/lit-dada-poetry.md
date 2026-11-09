@@ -7,6 +7,7 @@ swatch: ["#E6E1D3", "#1A1A1A", "#C0392B", "#9A968C"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"e3c79120"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez qu’un semis aléatoire de bandes de papier inégales portant des
 Les lettres ou les mots sur les bandes, les grilles sages, le photomontage brillant, tout ce qui se comprend du premier coup.
 
 ## Modèle de prompt d’image
-`Dada poetry-inspired composition showing {subject}: randomly cut newsprint strips bearing nonalphabetic ink marks spill from an upturned hat onto a bare table, crooked abstract rubber-stamp shapes and one disconnected rule, half the table empty, flat light, black, red and newsprint grey. No text, no letters, no numerals, no logos, no faces.`
+`Composition d’inspiration poésie dada montrant {subject} : des bandes de papier journal découpées au hasard, portant des marques d’encre non alphabétiques, s’échappent d’un chapeau renversé sur une table nue, formes abstraites de tampons de travers et un filet isolé, la moitié de la table vide, lumière plate, noir, rouge et gris papier journal. Pas de texte, pas de lettre, pas de chiffre, pas de logo, pas de visage.`
 
 ## Ton des textes
 Non-sens débité sur le ton d’un avis officiel ; syllabes sonores, mots tirés au sort, une logique qui garde la grammaire et perd le sens. Évitez l’explication sérieuse. Exemple : La chaise est d’accord avec le parapluie ; personne n’a consulté la soupe.

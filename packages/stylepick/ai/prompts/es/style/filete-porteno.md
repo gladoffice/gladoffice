@@ -7,6 +7,7 @@ swatch: ["#111111", "#D7263D", "#F4D35E", "#1B998B", "#8EC5E8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"9e9f4974"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un roleo de acanto sombreado que se enrosque en una esquina.
 Dichos legibles, color plano sin sombrear, fondos pastel, clichés de bailarines de tango, roleos de imágenes prediseñadas digitales.
 
 ## Plantilla de prompt de imagen
-`Buenos Aires filete porteño ornament showing {subject}: swirling acanthus scrolls, ribbons, flowers and small birds in bright red, yellow, green and light blue with brush-stroke shading and fine white highlights, symmetrical, on a glossy black ground. No readable text, no logos, no faces.`
+`Ornamento de fileteado porteño de Buenos Aires que muestra {subject}: volutas de acanto, cintas, flores y pequeñas aves en rojo, amarillo, verde y azul claro vivos con sombreado a pincelada y finos brillos blancos, simétrico, sobre un fondo negro brillante. Sin texto legible, sin logotipos, sin rostros.`

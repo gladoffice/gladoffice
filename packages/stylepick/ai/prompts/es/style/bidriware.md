@@ -7,6 +7,7 @@ swatch: ["#1A1A1C", "#2C2C30", "#D9D9DC", "#A9A9AE"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"1e21f28b"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una fina línea de enredadera plateada sobre fondo negro mate.
 El negro brillante, las incrustaciones doradas o de colores, las líneas grabadas sin plata, las superficies recargadas y los patrones pintados en plata en vez de incrustaciones metálicas a ras.
 
 ## Plantilla de prompt de imagen
-`Bidriware metalwork showing {subject}: deep velvety matte black zinc-alloy surface inlaid with bright silver wire and sheet, poppy sprays, scrolling vines and chevron bands in horizontal registers, at least a third left plain black. No text, no logos, no people, no faces.`
+`Metalistería bidri que muestra {subject}: superficie de aleación de zinc de un negro mate intenso y aterciopelado con incrustaciones de hilo y lámina de plata brillante, ramilletes de amapola, enredaderas en volutas y bandas de galones en registros horizontales, al menos un tercio dejado en negro liso. Sin texto, sin logotipos, sin personas, sin rostros.`

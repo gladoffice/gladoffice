@@ -7,6 +7,7 @@ swatch: ["#F6F4EF", "#1F2A44", "#4A4F57", "#B8A67E"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"f86be3b9"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 握手の写真、天秤や裁判官の木槌のアイコン、大理石の柱のストック画像、至る所の金色。
 
 ## 画像生成プロンプトのテンプレート
-`Law-firm visual style showing {subject}: quiet office light, walnut, laid paper and stone textures, deep navy and charcoal palette, generous negative space. No text, no logos, no gavels, no scales of justice, no faces.`
+`{subject}を題材にした法律事務所のビジュアルスタイル：静かな事務所の光、ウォルナット、レイドペーパー、石の質感、深いネイビーとチャコールの配色、たっぷりの余白。文字なし、ロゴなし、木槌なし、正義の天秤なし、顔なし。`
 
 ## 定番から一歩進めるには
 スローガンの代わりに案件の種類を明確に整理してください。個性あるセリフ体1種類と十分な余白を組み合わせてください。手書きの余白メモや折り畳んだ書類などの細部を使ってください。

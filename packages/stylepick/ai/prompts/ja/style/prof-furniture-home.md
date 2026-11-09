@@ -7,6 +7,7 @@ swatch: ["#F3F0EA", "#C8A27C", "#3E4A3D", "#D8CFC4", "#2A2A2A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"324ea006"}
 ---
 
 ## 表現方法
@@ -19,7 +20,7 @@ tier: short
 誰も暮らしていない完璧なショールーム、ベージュにベージュを重ねること、言葉を印刷したクッション、ありえない光のレンダリング、散らした装飾小物。
 
 ## 画像生成プロンプトのテンプレート
-`Furniture-and-home visual style showing {subject}: lived-in room set with a sofa, side table and lamp, warm afternoon daylight, oak, wool and ceramic textures, warm neutrals with one deep green accent, straight-on catalogue composition. No text, no logos, no faces.`
+`{subject}を題材にした家具・インテリア用品のビジュアルスタイル：ソファ、サイドテーブル、ランプを置いた生活感のある部屋のセット、暖かな午後の光、オーク、ウール、陶器の質感、深い緑のアクセント1色を添えた暖かなニュートラルカラー、正面から捉えたカタログ的な構図。文字なし、ロゴなし、顔なし。`
 
 ## 定番から一歩進めるには
 接合部、生地見本、椅子の裏側で家具の作り方を見せてください。実際の家で、使用の跡がある家具を撮影してください。寸法図をグラフィックにし、手や本と比べて縮尺を示してください。

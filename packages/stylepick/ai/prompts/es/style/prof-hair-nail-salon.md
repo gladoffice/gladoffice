@@ -7,6 +7,7 @@ swatch: ["#FBF4F1", "#E7B3AE", "#B98370", "#3A2F2D"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"12ce233d"}
 ---
 
 ## Cómo funciona
@@ -19,7 +20,7 @@ Toma solo el tono rubor con un primer plano de textura.
 Iconos de tijeras y peine, siluetas de cabello ondulante, purpurina rosa, retículas de antes y después con flash duro, collages de decoración de uñas abarrotados.
 
 ## Plantilla de prompt de imagen
-`Hair-and-nail-salon visual style showing {subject}: one close-up of finished hair seen from behind or manicured fingertips resting on pale stone, soft daylight, blush and pale nude tones, a single focal area with generous empty space. No text, no logos, no faces.`
+`Estilo visual de salón de peluquería y uñas que muestra {subject}: un primer plano de un peinado terminado visto de espaldas o de yemas de los dedos manicuradas apoyadas sobre piedra pálida, suave luz diurna, tonos rubor y nude pálido, un único punto focal con abundante espacio vacío. Sin texto, sin logotipos, sin rostros.`
 
 ## Más allá de lo convencional
 Organiza cartas de color y frascos de esmalte en una retícula diseñada; fotografía herramientas y sillones como naturalezas muertas; construye el sistema de color con muestras reales de tintes y esmaltes.

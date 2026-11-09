@@ -7,6 +7,7 @@ swatch: ["#EFE3C8", "#C9A23F", "#2B3F94", "#C8372D", "#3E6B3A"]
 winsBack: []
 finish: [metallic]
 tier: short
+source: {"prompt":"123bd90b"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 읽을 수 있거나 가짜인 글자, 종교 인물, 깊은 원근, 부드러운 그라데이션, 과도한 낡은 종이 필터, 금을 평평한 노랑으로 칠하기.
 
 ## 이미지 프롬프트 템플릿
-`Medieval illuminated manuscript miniature of {subject}: burnished gold leaf ground, ultramarine and vermilion tempera, flat stacked perspective, fine black outlines, climbing vine border with gold dots on vellum. No text, no lettering, no logos, no religious figures, no faces.`
+`{subject}의 중세 채식 필사본 세밀화: 문질러 광을 낸 금박 바탕, 울트라마린과 주홍 템페라, 평평하게 쌓아 올린 원근, 가는 검은 윤곽선, 양피지 위 금 점을 박은 덩굴 테두리. 글자, 레터링, 로고, 종교적 인물, 얼굴은 넣지 마세요.`

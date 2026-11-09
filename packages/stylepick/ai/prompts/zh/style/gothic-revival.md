@@ -7,6 +7,7 @@ swatch: ["#8E3B2E", "#D8CFC0", "#4A5059", "#C08A3E", "#2A2622"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"cdaaeb0d"}
 ---
 
 ## 做法
@@ -19,4 +20,4 @@ tier: short
 圣像和祭坛、废墟修道院、恐怖道具、半圆拱、光滑的现代抹灰。
 
 ## 生图提示词模板
-`Gothic Revival architecture showing {subject}: civic building in polychrome red brick banded with pale stone, pointed lancet windows, steep slate roofs with pinnacles and iron cresting, encaustic tile patterns in red, ochre and black, overcast light. No text, no logos, no religious figures, no people, no faces.`
+`展示{subject}的哥特复兴建筑：红砖与浅色石材条带相间的多色市政建筑，尖顶柳叶窗，带尖塔和铁饰脊的陡峭石板屋顶，红、赭和黑色的嵌花地砖图案，阴天光线。不要文字、标志、宗教人物、人物、人脸。`

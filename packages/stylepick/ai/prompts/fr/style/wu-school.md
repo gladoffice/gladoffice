@@ -7,6 +7,7 @@ swatch: ["#EFE6D2", "#C8A878", "#7E9C8A", "#4A4A42", "#9DB3B0"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"8ee8d9e3"}
 ---
 
 ## Technique
@@ -19,4 +20,4 @@ N’empruntez qu’un format haut et étroit avec des lavis pâles d’ocre et d
 Sceaux et inscriptions, encre éclaboussée, couleurs saturées, falaises dramatiques, détail surchargé.
 
 ## Modèle de prompt d’image
-`Wu school painting of {subject} as a tall hanging scroll: a scholar's garden and pine grove, fine dry ink outlines, pale ochre and blue-green washes, quiet pavilions and rocks, layered distance on paper. No text, no calligraphy, no seals, no logos, no human faces.`
+`Peinture de l’école de Wu de {subject} en grand rouleau suspendu : jardin de lettré et bosquet de pins, fins contours à l’encre sèche, lavis ocre pâle et bleu-vert, pavillons tranquilles et rochers, lointains en couches sur papier. Pas de texte, pas de calligraphie, pas de sceau, pas de logo, pas de visage humain.`

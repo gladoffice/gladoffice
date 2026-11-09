@@ -7,6 +7,7 @@ swatch: ["#EDE6D6", "#141414", "#5A5048", "#A33A2A"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"74c36b6d"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo el rayado áspero de gubia en negro con líneas talladas blancas.
 Los eslóganes, pancartas y emblemas de partidos, los clichés de carteles con puños alzados, los bordes vectoriales lisos, los degradados grises y la ternura sentimental.
 
 ## Plantilla de prompt de imagen
-`1930s Chinese modern woodcut style showing {subject}: black-and-white relief print carved with V-gouge and knife, large black masses, white cut lines and gouged parallel hatching, rough visible cut marks, scenes of everyday work, tools, boats and crowded lanes, tight diagonal composition, thin off-white paper. No text, no slogans, no banners, no emblems, no logos.`
+`Estilo de xilografía moderna china de los años 30 que muestra {subject}: grabado en relieve en blanco y negro tallado con gubia en V y cuchillo, grandes masas negras, líneas blancas cortadas y rayado paralelo vaciado con gubia, marcas de corte ásperas a la vista, escenas de trabajo cotidiano, herramientas, barcas y callejones abarrotados, composición diagonal apretada, papel fino blanco roto. Sin texto, sin lemas, sin pancartas, sin emblemas, sin logotipos.`

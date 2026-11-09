@@ -7,6 +7,7 @@ swatch: ["#DA291C", "#FFC72C", "#FFFFFF", "#2B2B2B", "#F7E9D7"]
 winsBack: [saturation-cap]
 finish: [matte]
 tier: short
+source: {"prompt":"471aefa8"}
 ---
 
 ## Technique
@@ -19,7 +20,7 @@ N’empruntez que le couple rouge et jaune saturé avec un prix massif.
 Ingrédients qui explosent autour d’un burger, flammes derrière la nourriture, mascottes de dessin animé, pastilles étoilées de prix partout.
 
 ## Modèle de prompt d’image
-`Fast-food visual style showing {subject}: big appetizing close-up in bright even light, glossy sauces, crisp textures and steam, saturated red and yellow palette on white, chunky bold shapes, food filling the frame. No text, no logos, no real fast-food brands or mascots, no faces.`
+`Style visuel restauration rapide montrant {subject} : gros plan appétissant sous une lumière vive et uniforme, sauces brillantes, textures croustillantes et vapeur, palette saturée de rouge et de jaune sur blanc, formes épaisses et audacieuses, nourriture remplissant le cadre. Pas de texte, pas de logo, pas de marque ni de mascotte de restauration rapide réelle, pas de visage.`
 
 ## Au-delà des codes
 Faites de l’emballage, papiers, boîtes, plateaux, la surface graphique principale ; dessinez la carte en illustrations plates et franches de chaque produit ; montrez la cuisine en plein service dans une série de photos rapides et franches.

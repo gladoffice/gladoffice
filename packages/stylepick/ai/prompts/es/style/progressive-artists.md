@@ -7,6 +7,7 @@ swatch: ["#8E1B1B", "#C98A2E", "#1F3E8F", "#1A1A1A", "#E9DDC4"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"3466b8be"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo un contorno negro grueso alrededor de un bloque de empaste denso rojo 
 Aguadas pastel suaves, detalle fotográfico, iconos religiosos, patrones populares decorativos pegados encima, rellenos digitales lisos.
 
 ## Plantilla de prompt de imagen
-`Indian progressive modernist painting of {subject}: thick black contours, fractured cubist planes, heavy impasto in blood red, ochre, cobalt and black, village and city forms compressed into bold blocks. No text, no logos, no religious figures, no faces.`
+`Pintura modernista progresista india de {subject}: contornos negros gruesos, planos cubistas fracturados, empaste denso en rojo sangre, ocre, cobalto y negro, formas de aldea y de ciudad comprimidas en bloques atrevidos. Sin texto, sin logotipos, sin figuras religiosas, sin rostros.`

@@ -7,6 +7,7 @@ swatch: ["#FAFAF8", "#5A3A22", "#B8865B", "#1F2A30", "#A9D4D8"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"fe9bf147"}
 ---
 
 ## 표현 방법
@@ -19,7 +20,7 @@ tier: short
 장식용 시력표 문자, 거대한 눈 아이콘, 안경 뒤의 흐릿한 도시, 곳곳의 의료용 파랑.
 
 ## 이미지 프롬프트 템플릿
-`Optician and eyewear visual style showing {subject}: eyeglass frames on clean white or pale tinted surfaces, tortoiseshell acetate and thin metal hinges in close-up, soft lens reflections, frames displayed in tidy rows. No text, no logos, no faces.`
+`안경원·안경 비주얼 스타일로 표현한 {subject}: 깨끗한 흰색 또는 옅은 색조의 표면 위에 놓인 안경테, 대모 무늬 아세테이트와 가는 금속 경첩 클로즈업, 은은한 렌즈 반사, 가지런히 줄지어 진열한 안경테. 텍스트, 로고, 얼굴을 넣지 마세요.`
 
 ## 관습에서 벗어나는 방법
 각 안경테를 소재와 출처가 있는 작은 디자인 작품으로 다루세요. 렌즈를 깎고 맞추는 작업장을 촬영하세요. 원형, 사각형, 타원형 렌즈 모양을 이미지 크롭 틀로 쓰세요.

@@ -7,6 +7,7 @@ swatch: ["#F7F5F0", "#F26B1D", "#E0322B", "#F4C430", "#2456A6"]
 winsBack: [svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"cd331013"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 巨大な文字や数字、グラデーション、細いピンストライプ、壁の小さな額装作品、ネオンの発光。
 
 ## 画像生成プロンプトのテンプレート
-`Supergraphics showing {subject}: giant painted stripes and arcs in bright orange, red, yellow and blue sweeping across walls, ceilings and stairwells of white architecture, flat paint, bands that wrap around corners, 1960s-70s, bright daylight. No text, no giant letters, no logos, no people, no faces.`
+`{subject}を表したスーパーグラフィックス：白い建築の壁、天井、階段室を駆け抜ける、鮮やかなオレンジ、赤、黄、青の巨大な塗装のストライプと弧、平塗りの塗料、角を回り込む帯、1960〜70年代、明るい日光。文字なし、巨大な文字なし、ロゴなし、人物なし、顔なし。`

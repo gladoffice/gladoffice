@@ -7,6 +7,7 @@ swatch: ["#D9A08B", "#E8C2A0", "#9C5B4A", "#F3E6D8", "#5E6B73"]
 winsBack: []
 finish: [matte]
 tier: short
+source: {"prompt":"73e940a5"}
 ---
 
 ## 표현 방법
@@ -19,4 +20,4 @@ tier: short
 회색 콘크리트, 광택 외장재, 십자가와 교회 세부, 흐린 날의 둔한 빛.
 
 ## 이미지 프롬프트 템플릿
-`{subject} in the setting of Yerevan tuff architecture: pink and apricot volcanic stone facades, deep arched loggias, shallow carved geometric and pomegranate friezes, hard mountain sunlight with sharp shadows. No text, no logos, no faces, no religious figures.`
+`예레반 응회암 건축을 배경으로 한 {subject}: 분홍빛과 살구빛 화산암 파사드, 깊은 아치형 로지아, 얕게 새긴 기하 무늬와 석류 프리즈, 선명한 그림자가 지는 강한 산악 햇빛. 글자, 로고, 얼굴, 종교적 인물은 넣지 마세요.`

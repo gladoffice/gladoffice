@@ -7,6 +7,7 @@ swatch: ["#C0C4C8", "#2F3A44", "#D84A3A", "#E9E4DA", "#6A8AA6"]
 winsBack: []
 finish: [chrome]
 tier: short
+source: {"prompt":"44e035b8"}
 ---
 
 ## Cómo funciona
@@ -19,4 +20,4 @@ Toma solo una superficie brillante y reflectante representada con gran nitidez.
 Pinceladas expresivas, desenfoque onírico, rostros de personas, nombres de marcas reales, brillo plástico de CGI.
 
 ## Plantilla de prompt de imagen
-`Photorealist painting of {subject}: indistinguishable from a sharp photograph, glossy reflections in chrome and glass, layered street reflections, everyday commercial colour, close frontal crop, no visible brushstrokes. No text, no logos, no brand names, no faces.`
+`Pintura fotorrealista de {subject}: indistinguible de una fotografía nítida, reflejos brillantes en cromo y vidrio, reflejos de calle en capas, color comercial cotidiano, recorte frontal cercano, sin pinceladas visibles. Sin texto, sin logotipos, sin nombres de marca, sin rostros.`

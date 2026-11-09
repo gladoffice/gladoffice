@@ -7,6 +7,7 @@ swatch: ["#F6F3EC", "#1E1E24", "#D9483B", "#2F5DA8"]
 winsBack: [svg-illustration]
 finish: [matte]
 tier: short
+source: {"prompt":"2c4f514c"}
 ---
 
 ## 表現方法
@@ -19,4 +20,4 @@ tier: short
 太さの変わる線や筆跡、ベタ塗り、2色を超えるペンの色、デジタルの発光。
 
 ## 画像生成プロンプトのテンプレート
-`Pen-plotter drawing of {subject}: thousands of thin uniform ink lines drawn by machine on off-white paper, tone built from parallel hatching, concentric contour offsets and wavy line fills, one black pen and one coloured pen, slight ink bleed at line ends. No text, no logos, no faces.`
+`{subject}のペンプロッター画：生成り色の紙に機械で引いた、細く均一なインクの線が何千本、平行なハッチング、同心円状の等高線のオフセット、波線の塗りで調子をつくり、黒のペン1本と色のペン1本、線の端にわずかなインクのにじみ。文字、ロゴ、顔は入れないでください。`

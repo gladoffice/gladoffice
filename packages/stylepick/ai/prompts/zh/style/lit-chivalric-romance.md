@@ -7,6 +7,7 @@ swatch: ["#2F4A3A", "#8E2C2A", "#C9A24A", "#E8DDC3", "#2E3A5C"]
 winsBack: []
 finish: [matte, metallic]
 tier: short
+source: {"prompt":"7fe178e1"}
 ---
 
 ## 做法
@@ -19,7 +20,7 @@ tier: short
 奇幻电影盔甲、真实纹章、十字架和圣徒、光亮三维渲染。
 
 ## 生图提示词模板
-`Chivalric romance mood showing {subject}: a winding quest road through an enchanted forest to a turreted castle on a hill, pennants and painted shields, flat medieval space with a millefleur ground, woven wool tapestry with visible weft ribs and stepped colour boundaries, madder red, forest green and gold. No text, no logos, no real coats of arms, no religious figures, no faces.`
+`展现{subject}的骑士文学氛围：一条蜿蜒的探险之路穿过魔法森林，通向山丘上有塔楼的城堡，旗帜和彩绘盾牌，平面的中世纪空间配以千花底纹，羊毛织成的挂毯，清晰可见的纬线凸纹和阶梯状的色块边界，茜草红、森林绿和金色。不要文字、徽标、真实存在的纹章、宗教人物、人脸。`
 
 ## 文案口吻
 长句从容铺开，用“于是”“然后”串联；第三人称，措辞讲礼数，颜色和数字像副歌一样反复。避免反讽和俚语。示范：骑士在绿林里走了三天，第三天傍晚，他看见一盏没有人点过的灯。
