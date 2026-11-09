@@ -1684,6 +1684,13 @@ button.check-item:hover {
   display: flex;
 }
 
+/* as in the artboard and PDF editors, a phone-width bar has no slider */
+@media (max-width: 639px) {
+  .status-zoom-slider {
+    display: none;
+  }
+}
+
 .status-zoom-percent,
 .status-zoom-field {
   width: 48px;

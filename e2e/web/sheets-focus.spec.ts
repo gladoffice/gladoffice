@@ -108,7 +108,7 @@ test('the status bar checklist opens only from the status bar and closes on an o
   await page.goto('/')
   await page.getByRole('link', { name: 'New Sheet', exact: true }).click()
   const frame = await editor(page, 'sheets')
-  const canvas = frame.locator('#univer-container canvas').first()
+  const canvas = frame.locator('#univer-container canvas[id^="univer-sheet-main-canvas"]')
   await expect(canvas).toBeVisible()
   const checklist = frame.locator('.status-stats-menu')
   // a cell's right-click opens Univer's menu, never the status bar checklist

@@ -176,11 +176,11 @@
     .status-right {
       flex: 1 1 100%;
       min-width: 0;
+      flex-wrap: wrap;
     }
+    /* as in the artboard and PDF editors, the phone row has no slider */
     .status-right :global(.status-zoom-slider) {
-      flex: 1 1 40px;
-      width: auto;
-      min-width: 40px;
+      display: none;
     }
   }
 </style>

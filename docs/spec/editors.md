@@ -1560,6 +1560,8 @@ Home › Zoom menu keeps its steps).
   **Fit width & height** (one whole page, as View › One Page). Sheets reads Zoom out, slider,
   Zoom in and the percentage only, with no fit buttons (owner decision): the fits are
   optional props of the component and a group without them shows none.
+  Below 640 px the slider is hidden in both, as in the artboard and PDF editors, so Docs'
+  phone row (views, Zoom out, Zoom in, percentage, both fits) fits a 320 px window.
 - **Shortcuts.** Sheets: Ctrl/⌘+Alt+1 zooms to 100 % (by key code `Digit1`), not while
   editing a cell or typing in a field; Ctrl/⌘+0 stays Excel's Hide Columns. Docs keeps its
   shortcuts for now, as each of the shared ones is taken (reported to the owner,

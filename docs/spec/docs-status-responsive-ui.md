@@ -5,9 +5,10 @@
 Below 640px, the status bar uses content-sized rows instead of squeezing the
 Page/Word Count/Track Changes controls behind the fixed view/zoom strip. The
 left controls and status message wrap within the viewport. The view/zoom controls
-use a separate row, with the slider taking the remaining width. Every native
+use a separate row, which may wrap; the zoom slider is hidden there, as in the
+artboard and PDF editors (Zoom out, Zoom in and the percentage remain). Every other
 button and input stays visible, keyboard reachable and center-point clickable.
-Long translated labels may wrap; no controls are hidden to make the bar fit.
+Long translated labels may wrap.
 
 Desktop keeps a single row, 32px tall since the status bar icons and zoom group
 (editors.md, Docs and Sheets status bar icons and zoom group) took 28px buttons. Viewing,
