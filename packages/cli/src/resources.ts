@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Modified by GladOffice.
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
@@ -83,6 +83,35 @@ export function mcpSchemasPath(): string | null {
 export function templatesDir(): string | null {
   const root = workspaceRoot()
   return firstExisting([root ? join(root, 'packages', 'templates', 'templates') : null])
+}
+
+/** The checkout's picture library (docs/spec/ai.md, Outside agents, Library pictures). */
+export interface PictureLibraryFiles {
+  /** the pictures (`packages/templates/assets/img`, filled by `bun run assets:fetch`) */
+  img: string
+  /** the browser index (`packages/templates/src/library`) */
+  index: string
+  /** the picture records with their subject sentences (`packages/templates/assets/library.json`) */
+  records: string
+  /** the picture subjects (`packages/stylepick/data/subjects.json`) */
+  subjects: string
+}
+
+/** The picture library, when the checkout has its index and its pictures are fetched; else null. */
+export function pictureLibrary(): PictureLibraryFiles | null {
+  const root = workspaceRoot()
+  if (!root) return null
+  const templates = join(root, 'packages', 'templates')
+  const files = {
+    img: join(templates, 'assets', 'img'),
+    index: join(templates, 'src', 'library'),
+    records: join(templates, 'assets', 'library.json'),
+    subjects: join(root, 'packages', 'stylepick', 'data', 'subjects.json'),
+  }
+  if (![join(files.index, 'index.json'), files.records, files.subjects, files.img].every(existsSync))
+    return null
+  // a checkout before `bun run assets:fetch` has the folder with only its .gitkeep
+  return readdirSync(files.img).some((name) => /\.(webp|svg|png|jpg)$/.test(name)) ? files : null
 }
 
 /** The music synthesizer's data files: `dist/music-models/` beside the bundle, or `packages/music-core/models`. */

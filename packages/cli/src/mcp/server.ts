@@ -22,7 +22,7 @@ import {
   type McpContext,
   type Outcome,
 } from './run'
-import { musicLibraryDir, templatesDir } from '../resources'
+import { musicLibraryDir, pictureLibrary, templatesDir } from '../resources'
 import { buildArgv, resolveTools, toolShape, type ResolvedTool } from './tools'
 import { rivalParameters, strictInput, unknownParameters } from './strict'
 import { mcpEnvelope, mcpErrorTerms, mcpWording } from './wording'
@@ -46,11 +46,13 @@ const DESIGN = [
 interface Libraries {
   templates: boolean
   music: boolean
+  pictures: boolean
 }
 
 /** The tools that only work with a library, by the library they need. */
 const LIBRARY_TOOLS: Record<keyof Libraries, readonly string[]> = {
   templates: ['template_search'],
+  pictures: ['picture_search'],
   music: ['music_library_search', 'music_library_open'],
 }
 
@@ -61,6 +63,11 @@ function missingLibraries(libraries: Libraries): string[] {
       ? []
       : [
           'This installation has no template library (it ships only in a checkout of the GladOffice repository): there is no template_search, and design_create, apply_template and write_content take a template .json file path, not a library id; write_content without a template lays the content out with the file\'s own design.',
+        ]),
+    ...(libraries.pictures
+      ? []
+      : [
+          "This installation has no picture library: there is no picture_search; pictures come from the user's own files.",
         ]),
     ...(libraries.music
       ? []
@@ -81,13 +88,24 @@ function workflow(libraries: Libraries): string[] {
       )
 }
 
+/** the design lines, with the picture line where there is a picture library */
+function design(libraries: Libraries): string[] {
+  return libraries.pictures
+    ? [
+        ...DESIGN.slice(0, -1),
+        'For a picture, use picture_search for a real GladOffice library picture before leaving a frame empty; pass its path to slides_apply addPicture or as an image src in design_apply.',
+        ...DESIGN.slice(-1),
+      ]
+    : DESIGN
+}
+
 /** What the client shows the model about this server before any tool is called. */
 function localInstructions(libraries: Libraries): string {
   return [
     ABOUT,
     'Paths are absolute, or relative to the working directory the server was started in.',
     ...workflow(libraries),
-    ...DESIGN,
+    ...design(libraries),
     ...missingLibraries(libraries),
   ].join('\n')
 }
@@ -100,7 +118,7 @@ function remoteInstructions(baseUrl: string, libraries: Libraries): string {
     `This server runs on another machine: paths you know are not visible to it. To work on a file you have, upload it first (curl -T report.docx ${base}/files/ — the reply carries its url) and pass that url wherever a tool takes a file; any other http(s) URL the server can reach works too. Relative paths and deck folders live in a private scratch directory of this session.`,
     'Omit out: the file a tool writes comes back in the result as output_url (download it with curl -o) and, when small, as an embedded resource with the bytes.',
     ...workflow(libraries),
-    ...DESIGN,
+    ...design(libraries),
     ...missingLibraries(libraries),
   ].join('\n')
 }
@@ -181,6 +199,7 @@ export async function createMcpServer(
   const libraries = opts.libraries ?? {
     templates: templatesDir() !== null,
     music: musicLibraryDir(ctx.env) !== null,
+    pictures: pictureLibrary() !== null,
   }
   const server = new McpServer(
     { name: 'gladoffice', version: VERSION },

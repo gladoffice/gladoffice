@@ -39,6 +39,30 @@ export function subjectOf(text: string, data: SubjectData): string | null {
   return best
 }
 
+/** Lower-case words of any script. */
+const anyWords = (text: string) => text.toLowerCase().match(/[\p{L}\p{M}\p{N}]+/gu) ?? []
+
+/**
+ * The subjects a text names by their name in any language, in list order: the text holds a
+ * whole name (a Chinese name inside a longer phrase), or a word of four or more letters of one
+ * ("Berge" in "Berge im Winter"). Lets a topic in another language find pictures by subject.
+ */
+export function subjectsNamed(text: string, data: SubjectData): string[] {
+  const lower = text.toLowerCase()
+  const own = new Set(anyWords(text))
+  if (!own.size) return []
+  return data.groups.flatMap((g) =>
+    g.subjects
+      .filter((s) =>
+        Object.values(s.name).some((name) => {
+          const n = name.toLowerCase()
+          return lower.includes(n) || anyWords(n).some((w) => w.length >= 4 && own.has(w))
+        }),
+      )
+      .map((s) => s.id),
+  )
+}
+
 /** The other subjects of the same group, in list order: the ranking's "similar subject" tier. */
 export function similarSubjects(id: string, data: SubjectData): string[] {
   const group = data.groups.find((g) => g.subjects.some((s) => s.id === id))

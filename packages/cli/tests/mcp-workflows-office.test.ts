@@ -2,14 +2,15 @@
 // End-to-end workflows over the real MCP server, one per office editor (Sheets, Slides,
 // Design), with the calls an outside agent made in the MCP test pass of 2026-10-28:
 // fixed inputs, read-back assertions, no pixels.
-import { readFileSync, writeFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { basename, isAbsolute, join } from 'node:path'
 import { Client } from '@modelcontextprotocol/sdk/client/index.js'
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { defaultRegistry } from '../src/cli'
 import { createContext, disposeContext, type McpContext } from '../src/mcp/run'
 import { createMcpServer } from '../src/mcp/server'
+import { pictureLibrary } from '../src/resources'
 import { tempDir } from './helpers'
 
 // a 4 x 3 PNG (red), enough for a picture's header and bytes
@@ -375,5 +376,89 @@ describe('Design over MCP', () => {
     for (const t of ['Today', 'What we changed', 'The numbers', 'Next steps', 'Two more shops']) {
       expect(agenda).toContain(t)
     }
+  }, 60_000)
+})
+
+describe.skipIf(!pictureLibrary())('Library pictures over MCP', () => {
+  type Hit = { id: string; path: string; kind: string; aspect: number; description?: string }
+
+  it('picture search lists library pictures with existing local paths', async () => {
+    const found = await client.callTool({
+      name: 'picture_search',
+      arguments: { query: 'coffee cup', orientation: 'landscape', limit: 3, previews: true },
+    })
+    expect(found.isError).not.toBe(true)
+    const content = found.content as { type: string; text?: string; mimeType?: string }[]
+    const hits: Hit[] = JSON.parse(content.find((c) => c.type === 'text')!.text!).detail.pictures
+    expect(hits).toHaveLength(3)
+    for (const hit of hits) {
+      expect(isAbsolute(hit.path) && existsSync(hit.path), hit.path).toBe(true)
+      expect(basename(hit.path)).toBe(hit.id)
+      expect(hit.aspect).toBeGreaterThan(1.1)
+      expect(['photo', 'illustration', 'cut-out']).toContain(hit.kind)
+    }
+    expect(hits.some((h) => /coffee|cup|drink|tea/i.test(h.description ?? ''))).toBe(true)
+    // the previews come back as images a model can look at
+    expect(content.filter((c) => c.type === 'image').length).toBeGreaterThan(0)
+  }, 60_000)
+
+  it('picture search finds pictures for a topic in another language', async () => {
+    const hits: Hit[] = (await ok('picture_search', { query: '宠物', limit: 5 })).detail.pictures
+    expect(hits.length).toBeGreaterThan(0)
+    expect(hits.every((h) => existsSync(h.path))).toBe(true)
+  }, 60_000)
+
+  it('a library picture path goes into a deck with addPicture and into a design as an image src', async () => {
+    const [hit] = (await ok('picture_search', { query: 'flowers', limit: 1 })).detail.pictures as Hit[]
+    expect(hit).toBeDefined()
+
+    const pptx = join(dir, 'pictures.pptx')
+    await ok('create_pptx', {
+      ops: [{ op: 'addBlankSlide', target: { slide: 0 } }],
+      out: pptx,
+    })
+    await ok('slides_apply', {
+      file: pptx,
+      ops: [
+        {
+          op: 'addPicture',
+          target: { slide: 1 },
+          bytes: hit!.path,
+          offset: { x: '1in', y: '1in', cx: '4in', cy: `${(4 / hit!.aspect).toFixed(2)}in` },
+        },
+      ],
+    })
+    const slide = (await ok('slides_read', { file: pptx })).detail.pages[1]
+    expect(slide.elements.map((e: { type: string }) => e.type)).toContain('picture')
+
+    // a .glad image takes the path, or the picture id, and embeds the file
+    const glad = join(dir, 'pictures.glad')
+    await ok('design_create', { blank: '1080x1080', out: glad })
+    await ok('design_apply', {
+      file: glad,
+      ops: [
+        {
+          op: 'addElement',
+          page: 0,
+          element: { type: 'image', id: 'byPath', src: hit!.path, width: 400, height: 300 },
+        },
+        { op: 'addElement', page: 0, element: { type: 'image', id: 'byId', width: 400, height: 300 } },
+        { op: 'updateElement', id: 'byId', set: { src: hit!.id } },
+      ],
+    })
+    const els = (await ok('design_read', { file: glad })).detail.pages[0].elements as {
+      id: string
+      src?: string
+    }[]
+    for (const id of ['byPath', 'byId'])
+      expect(els.find((e) => e.id === id)?.src).toMatch(/^image\/(webp|svg\+xml|png|jpeg) data URL/)
+
+    // anything else is refused with the op's index, and the file is left alone
+    const bad = await call('design_apply', {
+      file: glad,
+      ops: [{ op: 'updateElement', id: 'byId', set: { src: join(dir, 'missing.webp') } }],
+    })
+    expect(bad.isError).toBe(true)
+    expect(bad.text).toContain('missing.webp')
   }, 60_000)
 })

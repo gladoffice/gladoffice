@@ -6,14 +6,14 @@
 // the ranking over them. Loaded on first use, never with the catalogue index.
 import type {
   PictureChoice,
-  PictureHit,
   PictureLibrary,
   PictureOptions,
   PictureSlot,
 } from '@gladoffice/artboard'
-import { INDEX_FLAGS, type IndexHead, type IndexRow } from '../scripts/picture-records.mjs'
+import type { IndexHead, IndexRow } from '../scripts/picture-records.mjs'
 import { filesBase, pictureUrl } from './pictures'
 import { choosePictures, rankPictures, type PictureEntry, type RankSlot } from './picture-rank'
+import { choice, decode, searchPictures } from './picture-search'
 
 /** how many similar styles' shards a ranking loads */
 const SIMILAR = 24
@@ -42,21 +42,6 @@ function once<T>(load: () => Promise<T>): () => Promise<T> {
 
 const head = once(() => readIndexFile<IndexHead>('index.json'))
 const shards = new Map<string, () => Promise<PictureEntry[]>>()
-
-function decode(row: IndexRow, index: IndexHead): PictureEntry {
-  const [name, styles, aspect, side, flags, subject] = row
-  const entry: PictureEntry = {
-    name,
-    styles: styles.map((i) => index.styles[i]!),
-    aspect: aspect / 100,
-    textSide: index.sides[side] ?? 'none',
-    cutout: !!(flags & INDEX_FLAGS.cutout),
-    flags: flags & INDEX_FLAGS.cropSquareTight ? ['crop-square-tight'] : [],
-    thumb: !!(flags & INDEX_FLAGS.thumb),
-  }
-  if (subject >= 0) entry.subject = index.subjects[subject]
-  return entry
-}
 
 function shard(name: string, index: IndexHead): Promise<PictureEntry[]> {
   let load = shards.get(name)
@@ -99,13 +84,6 @@ async function indexSimilarSubjects(): Promise<(subject: string) => string[]> {
   }
 }
 
-const choice = ({ name, aspect, textSide, thumb }: PictureEntry): PictureChoice => ({
-  name,
-  aspect,
-  textSide,
-  thumb,
-})
-
 async function prepare(slots: PictureSlot[], style: string, options: PictureOptions) {
   const similar = options.similar?.(style).slice(0, SIMILAR) ?? []
   const entries = await picturesFor([style, ...similar, ...slots.flatMap((s) => s.styles ?? [])])
@@ -135,56 +113,6 @@ async function allPictures(): Promise<PictureEntry[]> {
   for (const list of await Promise.all(index.shards.map((name) => shard(name, index))))
     for (const entry of list) if (!out.has(entry.name)) out.set(entry.name, entry)
   return [...out.values()]
-}
-
-const words = (text: string) =>
-  text
-    .toLowerCase()
-    .split(/[^\p{L}\p{N}]+/u)
-    .filter(Boolean)
-
-/**
- * How well a picture matches the query words: its name exactly, a word of its subject
- * (`business/finance`), a word of one of its styles.
- */
-function pictureScore(entry: PictureEntry, query: string): number {
-  if (entry.name === query.trim()) return 100
-  const subject = new Set(words(entry.subject ?? ''))
-  const styles = new Set(entry.styles.flatMap(words))
-  let score = 0
-  for (const word of words(query)) {
-    if (subject.has(word)) score += 3
-    else if ([...subject].some((s) => s.startsWith(word) && word.length >= 3)) score += 2
-    if (styles.has(word)) score += 1
-  }
-  return score
-}
-
-/** Pictures matching `query`, best first; a slot's shape breaks ties (pure, for tests). */
-export function searchPictures(
-  entries: Iterable<PictureEntry>,
-  query: string,
-  options: { n: number; slot?: { width: number; height: number }; exclude?: string[] },
-): PictureHit[] {
-  const exclude = new Set(options.exclude ?? [])
-  const aspect = options.slot ? options.slot.width / Math.max(1, options.slot.height) : undefined
-  const off = (e: PictureEntry) => (aspect ? Math.abs(Math.log(e.aspect / aspect)) : 0)
-  return [...entries]
-    .filter((e) => !exclude.has(e.name))
-    .map((entry) => ({ entry, score: pictureScore(entry, query) }))
-    .filter((hit) => hit.score > 0)
-    .sort(
-      (a, b) =>
-        b.score - a.score ||
-        off(a.entry) - off(b.entry) ||
-        a.entry.name.localeCompare(b.entry.name),
-    )
-    .slice(0, options.n)
-    .map(({ entry }) => ({
-      ...choice(entry),
-      ...(entry.subject ? { subject: entry.subject } : {}),
-      styles: entry.styles.slice(0, 3),
-    }))
 }
 
 /** The picture library over the browser index (`TemplateLibrary.pictures`). */

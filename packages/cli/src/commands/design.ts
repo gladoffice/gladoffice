@@ -6,9 +6,9 @@ export const KINDS = ['design', 'deck', 'site', 'app'] as const
 export const designCommand: CommandDef = {
   name: 'design',
   summary:
-    'Read, edit, check or create a GladOffice design (.glad: the Design, Website & App and Slides documents): pages, elements with ids, geometry and text; a small op set; the template validator; search and apply templates; write a deck, design, website or app as content by role.',
+    'Read, edit, check or create a GladOffice design (.glad: the Design, Website & App and Slides documents): pages, elements with ids, geometry and text; a small op set; the template validator; search and apply templates; search the picture library; write a deck, design, website or app as content by role.',
   usage:
-    'design read <file.glad> [--page n] | design apply <file.glad> --ops <file|-> [--dry-run] [--out <path>] [--force] | design check <file.glad> [--page n] [--overlay <dir>] | design create (--template <id|file.json> | --blank <WxH>) [--name <name>] [--kind <kind>] [--style <style-id>] --out <file.glad> [--force] | design search <query> [--category c] [--kind k] [--limit n] | design apply-template <file.glad> --template <id|file.json> [--sample-content] [--out <path>] [--force] | design write <file.glad> --content <file|-> [--template <id|file.json>] [--out <path>] [--force]',
+    'design read <file.glad> [--page n] | design apply <file.glad> --ops <file|-> [--dry-run] [--out <path>] [--force] | design check <file.glad> [--page n] [--overlay <dir>] | design create (--template <id|file.json> | --blank <WxH>) [--name <name>] [--kind <kind>] [--style <style-id>] --out <file.glad> [--force] | design search <query> [--category c] [--kind k] [--limit n] | design pictures <query> [--orientation o] [--aspect r] [--limit n] [--previews] | design apply-template <file.glad> --template <id|file.json> [--sample-content] [--out <path>] [--force] | design write <file.glad> --content <file|-> [--template <id|file.json>] [--out <path>] [--force]',
   options: [
     { name: 'page', value: 'n', description: 'read/check: only this 0-based page' },
     {
@@ -46,7 +46,21 @@ export const designCommand: CommandDef = {
     {
       name: 'limit',
       value: 'n',
-      description: 'search: at most this many hits, 1 to 20 (default 8)',
+      description: 'search/pictures: at most this many hits, 1 to 20 (default 8)',
+    },
+    {
+      name: 'orientation',
+      value: 'o',
+      description: 'pictures: only landscape, portrait or square pictures',
+    },
+    {
+      name: 'aspect',
+      value: 'r',
+      description: 'pictures: the frame width/height (1.5, 16:9): pictures of that shape first',
+    },
+    {
+      name: 'previews',
+      description: 'pictures: list each hit\'s thumbnail (detail.previews; MCP attaches them as images)',
     },
     {
       name: 'blank',

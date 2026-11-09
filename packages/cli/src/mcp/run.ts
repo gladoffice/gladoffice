@@ -114,14 +114,23 @@ export async function runWithInline(
 interface ImageBlock {
   type: 'image'
   data: string
-  mimeType: 'image/png'
+  mimeType: 'image/png' | 'image/webp' | 'image/jpeg' | 'image/gif'
 }
 
 const MAX_IMAGES = 12
 const MAX_IMAGE_BYTES = 6 * 1024 * 1024
 
+/** The type of a WebP, JPEG or GIF file; undefined for a PNG and anything else. */
+function otherImageType(bytes: Buffer): Exclude<ImageBlock['mimeType'], 'image/png'> | undefined {
+  if (bytes.toString('latin1', 0, 4) === 'RIFF' && bytes.toString('latin1', 8, 12) === 'WEBP')
+    return 'image/webp'
+  if (bytes[0] === 0xff && bytes[1] === 0xd8) return 'image/jpeg'
+  if (bytes.toString('latin1', 0, 3) === 'GIF') return 'image/gif'
+  return undefined
+}
+
 /**
- * The rendered PNGs a result lists (`detail.files[].path` and
+ * The rendered PNGs (and picture previews) a result lists (`detail.files[].path` and
  * `detail.previews[].path`), as image content within a size budget.
  * `detail.files` also carries plain page-file names for deck-spec directory
  * builds, so only object entries with a path count.
@@ -154,14 +163,21 @@ export async function imageBlocks(
       omitted++
       continue
     }
-    const compact = compactPng(readFileSync(f.path))
+    const file = readFileSync(f.path)
+    // a library picture's preview is WebP or JPEG: sent as it is (they are small)
+    const other = otherImageType(file)
+    const compact = other ? { png: file, scaled: false } : compactPng(file)
     if (bytes + compact.png.byteLength > MAX_IMAGE_BYTES) {
       omitted++
       continue
     }
     if (compact.scaled) scaled++
     bytes += compact.png.byteLength
-    images.push({ type: 'image', data: compact.png.toString('base64'), mimeType: 'image/png' })
+    images.push({
+      type: 'image',
+      data: compact.png.toString('base64'),
+      mimeType: other ?? 'image/png',
+    })
   }
   return { images, omitted, scaled }
 }
