@@ -14,6 +14,13 @@ the files across two Cloudflare Pages projects. The thumbnails stay on their
 own site (`thumb0`) and the live previews on theirs (`preview0`). Pages wear the main site's
 top bar (Pages, below), and the theme choice is shared with the app, being one origin now.
 
+Names (owner decision, 2026-11-09): the site stays at `/styles/` and is called GladOffice
+Styles; a style's prompt is a GladOffice style prompt; the full design guide
+(`DESIGN_GUIDE`, ai.md, Design rules) is the GladOffice design guide; a stand-alone Agent
+Skill that carries the guide for any harness is the GladOffice design skill
+(`skills/gladoffice-design/`). "Design" alone stays the name of the Design editor and of
+`.glad` files, so the site is not renamed to `/design/`.
+
 ## Build and hosting
 
 - **App and output.** `apps/styles-site` (`@gladoffice/styles-site`), an Astro site with
