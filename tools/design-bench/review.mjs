@@ -8,7 +8,7 @@
 //  2. vision proxy: deepseek-flash, with the run's system prompt, sees one numbered contact sheet
 //     and close views (1280 wide) of the slides with findings, then of those with lines near text
 //     (at most 8), findings boxed and numbered, and writes the app's critique: defects first, then
-//     at most one small move a slide.
+//     at most one small move a slide; a removed fact's space is tidied with small moves.
 //  3. fix: deepseek-v4-pro continues the draft's conversation (system: SYSTEM plus the arm's text,
 //     plus REVIEW_SHEET when the arm lacks it; user: the brief; assistant: the draft) with the
 //     app's round message, asking for the Review line and the complete fixed HTML deck.
@@ -47,7 +47,7 @@ const brief = readBrief()
 const critiquePrompt = [
   'You are the eyes of a designer who cannot see pictures. The pictures show their design as drawn: first one contact sheet of every page, numbered from 1, for fill and variety; then close views of pages with findings or with lines near text, findings boxed and numbered.',
   `The user's words: ${brief.slice(0, MAX_BRIEF) || '(none)'}`,
-  "Review what you see as section 11 of the design guide says. First list the defects, page by page: text crossed or touched by a line, rule, dot or shape or by other text, text clipped or off the page, leftovers and notes to the maker, placeholders, unreadable text, facts not in the user's words or missing. Quote the text you mean and give each one small fix. Only for a page without defects, suggest at most one small design move. Never rebuild a page's layout or add new objects. Do not praise and do not invent a problem you cannot see. At most 12 short lines; \"none\" if nothing.",
+  "Review what you see as section 11 of the design guide says. First list the defects, page by page: text crossed or touched by a line, rule, dot or shape or by other text, text clipped or off the page, leftovers and notes to the maker, placeholders, unreadable text, facts not in the user's words or missing, cards, rows or boxes left empty or with only a heading. Quote the text you mean and give each one small fix. For a removed fact, tidy the space it leaves: shrink or remove the emptied card, row or box, let the rest share the space, enlarge the facts left. Only for a page without defects, suggest at most one small design move. Never rebuild a page's layout or add new objects. Do not praise and do not invent a problem you cannot see. At most 12 short lines; \"none\" if nothing.",
 ].join('\n\n')
 const comparisonPrompt = [
   'Two versions of the same design, each drawn as one contact sheet of every page: the first picture is A, the second is B.',
@@ -322,7 +322,7 @@ for (const draft of drafts) {
             `A second reviewer that can see looked at the pages for you; it can be wrong, so check each point against the findings and your document:\n${seen.text}`,
           ]
         : []),
-      "Review the result as section 11 of the design guide says (the review sheet): defects first, then at most one small move on a page without defects. Start your answer with the one Review line, then the complete fixed HTML file, fixing only what the review names; do not restyle what works, never rebuild a page's layout or add new objects. When nothing needs fixing, write the Review line and say the work is done, without the HTML.",
+      "Review the result as section 11 of the design guide says (the review sheet): defects first, then at most one small move on a page without defects. Start your answer with the one Review line, then the complete fixed HTML file, fixing only what the review names; do not restyle what works, never rebuild a page's layout or add new objects. When you remove a fact, tidy the space it leaves with small moves: shrink or remove the emptied card, row or box, let the rest share the space, enlarge the facts left; never leave an empty card or row or a box with only a heading. When nothing needs fixing, write the Review line and say the work is done, without the HTML.",
     ].join('\n\n')
     writeFileSync(join(dir, 'message.txt'), text)
     messages.push({ role: 'user', content: text })

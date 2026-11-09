@@ -113,11 +113,12 @@ Per draft and round (at most 2): `check.mjs` renders the deck and measures it (t
 slide, clipped or out of its box, text over text, lines, rules, SVG strokes (sampled along
 their length, dashes and gaps alike), dots and shapes crossing or touching text over or behind
 it, leftovers and notes to the maker (`LEFTOVER_TEXT`), contrast, small text, web buttons, the
-cover's name, an empty lower half, missing fonts);
+cover's name, hollow cards and boxes, an empty lower half, missing fonts; tested by
+`TMPDIR=~/.cache/gladoffice-e2e-tmp node --test tools/tests/design-bench-check.test.mjs`);
 `factCheck` and `reviewMeasures` from `packages/artboard/src/agent/design-review.ts` give the
 facts and `badness`. `deepseek-flash` sees a numbered contact sheet and close views (1280 wide, at
 most 8) of the slides with findings and of those with lines near text, findings boxed, and
-writes the app's critique (defects first, then at most one small move a slide); `deepseek-v4-pro` continues the
+writes the app's critique (defects first, a removed fact's space tidied with small moves, then at most one small move a slide); `deepseek-v4-pro` continues the
 draft's conversation with the app's round message (the arm's text in the system message, plus
 `REVIEW_SHEET` when the arm lacks it) and answers with the Review line and the whole fixed
 deck. The fixed deck is measured again and the lower `badness` wins (`keepFixes`); only on

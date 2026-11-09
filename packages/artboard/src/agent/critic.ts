@@ -41,6 +41,7 @@ export const CRITIC_CHECKS = [
   'misaligned',
   'uneven-gaps',
   'empty-area',
+  'hollow-box',
   'fonts',
   'colors',
   'stretched',
@@ -747,6 +748,9 @@ function ellipseVsBox(e: Box, b: Box): [boolean, boolean] {
 
 const quote = (s: string) => s.replace(/\s+/g, ' ').trim().slice(0, 40)
 
+/** a stroke this opaque reads as a line (round 24: a 15 % grey curve behind a title) */
+const STROKE_SEEN = 0.12
+
 /**
  * A line, rule, connector, outline, dot or decorative shape whose drawn area crosses or
  * touches a text's glyphs, over or behind it (docs/spec/agent-editors.md, Design critic,
@@ -763,7 +767,7 @@ function checkCrossing(c: Ctx, t: TextInfo): void {
     if (it.turned && !rotated(el)) continue
     if (el.deco === 'ground' || el.deco === 'texture' || (el.type === 'shape' && el.ink)) continue
     const stroke = el.strokeWidth ? parse(el.stroke) : undefined
-    const strokeSeen = (stroke?.a ?? 0) * it.opacity >= 0.15
+    const strokeSeen = (stroke?.a ?? 0) * it.opacity >= STROKE_SEEN
     let hits: Pt[]
     let what: string
     if (el.type === 'line') {
@@ -1375,6 +1379,59 @@ function checkEmpty(c: Ctx, textOf: Map<Item, TextInfo>): void {
   }
 }
 
+/**
+ * A card of a row or grid (beside a shape of its size) left with only a short heading, mostly
+ * empty, or empty while its neighbours hold text (docs/spec/agent-editors.md, Design critic, hollow-box): what a review leaves
+ * when it deletes facts without tidying their slots.
+ */
+function checkHollow(c: Ctx, textOf: Map<Item, TextInfo>): void {
+  const screen = c.W * Math.min(c.H, Math.max(c.doc.height, 1))
+  const cards: { it: Item; words: number; parts: number; why: string }[] = []
+  for (const it of c.items) {
+    const el = it.el
+    if (el.type !== 'shape' || it.chrome || it.turned || el.path || el.ink || el.fillImage?.src) continue
+    if (!RECT_SHAPES.test(el.shapeId) || (el.deco && GROUND_DECO.has(el.deco))) continue
+    const [, , w, h] = it.box
+    if (Math.min(w, h) < 160 * c.s || w * h < 0.02 * screen || w * h > 0.45 * screen) continue
+    const filled = (fillColor(el.fill)?.a ?? 0) * it.opacity >= 0.15
+    const ruled = el.strokeWidth > 0 && (parse(el.stroke)?.a ?? 0) * it.opacity >= STROKE_SEEN
+    if (!filled && !ruled) continue
+    const held = c.items.filter((o) => o.order > it.order && o.el.type !== 'group' && inside(o.box, it.box))
+    // a picture inside makes it a frame
+    if (held.some((o) => (o.el.type === 'image' || (o.el.type === 'shape' && o.el.fillImage?.src)) && area(o.box) >= 0.05 * w * h)) continue
+    const texts = held.map((o) => textOf.get(o)).filter((t) => !!t)
+    const others = held.filter((o) => o.el.type !== 'text')
+    const boxes = [...texts.map((t) => t.ink), ...others.map((o) => o.box)]
+    // a CJK character counts as half a word
+    const words = texts.reduce((n, t) => n + t.text.split(/\s+/).filter(Boolean).length + [...t.text].filter((ch) => CJK_RE.test(ch)).length / 2, 0)
+    let why = ''
+    if (boxes.length) {
+      const content = union(boxes)
+      const gap = Math.max(content[1] - it.box[1], it.box[1] + h - content[1] - content[3]) / h
+      const ink = boxes.reduce((n, b) => n + area(b), 0) / (w * h)
+      if (!others.length && words <= 6 && ink < 0.08) why = `it holds only "${quote(texts.map((t) => t.text).join(' '))}"`
+      else if (gap >= 0.45) why = `${Math.round(gap * 100)} % of its height is empty`
+    }
+    cards.push({ it, words, parts: boxes.length, why })
+  }
+  const like = (a: Box, b: Box) => Math.abs(a[2] - b[2]) <= 0.15 * b[2] && Math.abs(a[3] - b[3]) <= 0.15 * b[3]
+  for (const card of cards) {
+    // only a card of a row or grid: a lone panel, band or bar is a design's own choice
+    const row = cards.filter((o) => o !== card && like(card.it.box, o.it.box))
+    if (!row.length) continue
+    if (!card.parts && row.some((o) => o.words)) card.why = 'it is empty while shapes of its size hold text'
+    if (!card.why || cards.some((o) => o !== card && o.why && o.it.order < card.it.order && inside(card.it.box, o.it.box))) continue
+    push(c, {
+      check: 'hollow-box',
+      severity: 'warn',
+      ids: [card.it.el.id],
+      box: card.it.box,
+      message: `the box ${card.it.el.id} is hollow: ${card.why}`,
+      fix: `shrink or remove ${card.it.el.id}, let the remaining items share the space, or enlarge its real facts (a price, a date); never fill it with invented text`,
+    })
+  }
+}
+
 /** a colour's family: neutral, or its hue in 30° steps */
 function family([r, g, b]: Rgb): string {
   const max = Math.max(r, g, b)
@@ -1525,6 +1582,7 @@ export function critiqueDesign(doc: ArtboardDocument, opts: CriticOptions): Crit
     checkAlignment(c, textOf)
     checkGaps(c)
     checkEmpty(c, textOf)
+    checkHollow(c, textOf)
     checkFontsAndColors(c)
     checkPictures(c)
   }
@@ -1669,6 +1727,7 @@ export const CRITIC_GUIDE = [
   'misaligned: edges or centres of nearby elements 1 to 4 px apart. Move the named element by the named px (or apart by 8 px or more).',
   'uneven-gaps: 3+ similar items in a row or column with unequal gaps. The arrange op with the named gap fixes it.',
   'empty-area: a large empty region while the rest is crowded. Spread or rebalance the content.',
+  'hollow-box: a card or box with only a short heading, mostly empty, or empty beside cards that hold text (warn). Shrink or remove it, let the rest share the space, or enlarge its real facts; never invent text to fill it.',
   'fonts: more than 3 families on a page. colors: more than 6 distinct colours (8 warn).',
   'stretched: a picture drawn out of its aspect (warn 5 %, error 15 %). upscaled: drawn larger than its source by 1.5× (3× error; slides at 1920 wide). Use a larger picture or show it smaller.',
 ].join('\n')

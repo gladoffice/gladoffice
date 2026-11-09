@@ -761,7 +761,9 @@ fix}`, `n` numbered from 1 in severity order (error, warn, info), page px; at mo
     its box). Not reported: a shape that holds the whole text (its background, box or scrim),
     a highlight inside the text, a rule under the text as wide as it (an underline), a
     page-sized ground (half the page or more, or `deco` `ground` or `texture`), chrome, a text
-    under 50 % opacity or turned, and what `overlap` already reports as hiding the text. The
+    under 50 % opacity or turned, and what `overlap` already reports as hiding the text. A
+    stroke counts from 12 % opacity (its colour's alpha times the element's; round 24 missed a
+    15 % grey curve behind "STARTS SOON."), a fill from 15 %. The
     message quotes the crossed text (a wave band through a title, a ring half over a heading
     and a dashed route through a label, real-model designs 09-11 and round 23).
   - `leftover`: visible text that is a note to the maker, not content: "insert photo",
@@ -817,6 +819,17 @@ fix}`, `n` numbered from 1 in severity order (error, warn, info), page px; at mo
     a row or a column, with nothing else between them, whose gaps differ by more than
     4 px and 15 % of the mean (warn); the fix gives the median gap. More than eight are
     a chart's bars or a pattern.
+  - `hollow-box`: a card of a row or grid (a rectangular shape, filled from 15 % or outlined
+    from 12 % opacity, 2-45 % of the page or screen, not decoration, beside another such shape
+    of its size within 15 %) that holds no picture and whose content is only a short heading
+    (at most 6 words, a CJK character half a word, under 8 % of its area), or leaves 45 % or
+    more of its height empty above or below it, or that is empty while its neighbours hold
+    text (warn; owner decision, 2026-11-09: round 24's review deleted invented facts and left
+    "mostly empty boxes and bare space"). A lone panel, band or bar is a design's choice and
+    passes. The fix: shrink or remove it, let the remaining items share the space, or enlarge
+    its real facts. On a sample of 585 templates (1,872 pages, estimated text) it warned on 37
+    pages, mostly cards whose lower half is empty. The design bench's check reports the same
+    on HTML decks.
   - `empty-area`: a free rectangle of at least 30 % of the page (of each screen-high
     band of a tall web page) while the rest is at least 45 % covered (info; warn
     from 45 %). Pictures and non-ground shapes count as content.
@@ -866,6 +879,8 @@ fixture per check):
 - `misaligned flags edges 1 to 4 px apart and passes exact or distant ones`
 - `uneven-gaps flags a row of cards with uneven gaps and passes even ones`
 - `empty-area flags a crowded half beside an empty half and passes a calm title page`
+- `hollow-box flags a card with only a heading, a mostly empty card and an empty one in a row, and passes a full card, a colour block and a picture frame`
+- `crossing counts a faint stroke from 12 % opacity`
 - `fonts and colors flag a page with too many of each`
 - `stretched and upscaled read the picture header`
 - `findings are numbered by severity with page boxes and fixes`

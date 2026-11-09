@@ -12,7 +12,9 @@
 // (LEFTOVER_TEXT from packages/artboard/src/agent/design-review.ts), contrast, small
 // text and missing fonts are errors as in the critic (contrast under 2:1, text under 18 px);
 // lower contrast, small text, web buttons on a slide, a cover whose largest text is not the
-// product's name and an empty lower half are warnings.
+// product's name, a hollow card of a row or grid (only a heading, mostly empty, or empty while
+// boxes of its size hold text; the critic's hollow-box) and an empty lower half are warnings. A
+// stroke counts from 12 % opacity, as in the critic.
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { ROOT } from './arms.mjs'
@@ -231,6 +233,8 @@ function inspectSlide({ index, W, H, productName, leftover }) {
 
   // ---- a line, shape or picture through or over text ----
   const drawn = []
+  // a stroke this opaque reads as a line through text (r24: a 0.15 grey curve behind a title)
+  const LINE_SEEN = 0.12
   const isThin = (r) => Math.min(r.width, r.height) <= 8
   const bgVisible = (s) => (parseColor(s.backgroundColor)?.a ?? 0) * (+s.opacity || 1) >= 0.2
   const hasBgImage = (s) => s.backgroundImage && s.backgroundImage !== 'none'
@@ -276,7 +280,7 @@ function inspectSlide({ index, W, H, productName, leftover }) {
             (parseColor(s.fill)?.a ?? 1) * +s.fillOpacity > 0.15
           const stroke =
             s.stroke !== 'none' &&
-            (parseColor(s.stroke)?.a ?? 1) * +s.strokeOpacity > 0.15 &&
+            (parseColor(s.stroke)?.a ?? 1) * +s.strokeOpacity >= LINE_SEEN &&
             parseFloat(s.strokeWidth) > 0
           if (fill || stroke)
             drawn.push({
@@ -640,6 +644,73 @@ function inspectSlide({ index, W, H, productName, leftover }) {
           `The largest text on the cover is '${short(topText)}' (${Math.round(max)} px), not the product's name '${productName}'.`,
         )
     }
+  }
+
+  // ---- hollow boxes: a card or box left with only a heading, or mostly empty space ----
+  // (what a review leaves when it deletes invented facts without tidying their slots)
+  const media = (e) => /^(img|canvas|video|svg)$/.test(e.tagName.toLowerCase())
+  const cards = []
+  for (const el of slide.querySelectorAll('*')) {
+    if (el instanceof SVGElement || media(el) || !visibleEl(el) || opacityChain(el) < 0.25) continue
+    const s = cs(el)
+    const b = el.getBoundingClientRect()
+    const box = R(b.left, b.top, b.right, b.bottom)
+    if (box.width < 160 || box.height < 160) continue
+    const a = box.width * box.height
+    if (a < 0.02 * W * H || a > 0.45 * W * H) continue
+    const ruled = ['Top', 'Right', 'Bottom', 'Left'].every(
+      (k) =>
+        parseFloat(s[`border${k}Width`]) > 0 &&
+        !/none|hidden/.test(s[`border${k}Style`]) &&
+        (parseColor(s[`border${k}Color`])?.a ?? 0) >= LINE_SEEN,
+    )
+    if (bgVisible(s) || ruled) cards.push({ el, box })
+  }
+  for (const card of cards) {
+    const { el, box } = card
+    // a picture or drawing inside makes it a frame or an illustration, not a card
+    if (
+      [...el.querySelectorAll('img,canvas,video,svg')].some((m) => {
+        const r = m.getBoundingClientRect()
+        return visibleEl(m) && r.width * r.height >= 0.05 * box.width * box.height
+      })
+    )
+      continue
+    const texts = solid.filter((t) => el.contains(t.el) && t.rects.every((r) => contains(box, r)))
+    const inner = cards.filter((c) => c !== card && el.contains(c.el)).map((c) => c.box)
+    // a CJK character counts as half a word, as in the critic
+    card.words = texts.reduce(
+      (n, t) => n + wordsOf(t.node.data) + (t.node.data.match(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/gu) || []).length / 2,
+      0,
+    )
+    const parts = [...texts.flatMap((t) => t.rects), ...inner]
+    if (!parts.length) continue
+    const content = union(parts)
+    const gap = Math.max(content.top - box.top, box.bottom - content.bottom) / box.height
+    const ink = parts.reduce((n, r) => n + r.width * r.height, 0) / (box.width * box.height)
+    card.hollow =
+      !inner.length && card.words <= 6 && ink < 0.08
+        ? `it holds only '${short(texts.map((t) => t.node.data).join(' '))}'`
+        : gap >= 0.45
+          ? `its content ends ${Math.round((1 - gap) * 100)} % of the way down and leaves ${Math.round(gap * 100)} % of it empty`
+          : ''
+  }
+  // only a card of a row or grid (beside a box of its size): a lone panel or band is a choice
+  const like = (a, b) =>
+    Math.abs(a.width - b.width) <= 0.15 * b.width && Math.abs(a.height - b.height) <= 0.15 * b.height
+  for (const card of cards) {
+    if (card.words === undefined) continue
+    const row = cards.filter((c) => c !== card && c.words !== undefined && like(card.box, c.box))
+    if (!row.length) continue
+    if (!card.hollow && !card.words && row.some((c) => c.words))
+      card.hollow = 'it is empty while boxes of its size hold text'
+    if (!card.hollow || cards.some((c) => c !== card && c.hollow && c.el.contains(card.el))) continue
+    push(
+      'warn',
+      'hollow-box',
+      `The box ${desc(card.el)} (${Math.round(card.box.width)}×${Math.round(card.box.height)} px) is hollow: ${card.hollow}. Shrink or remove it, let the remaining items share the space, or enlarge its real facts.`,
+      card.box,
+    )
   }
 
   // ---- empty lower half ----

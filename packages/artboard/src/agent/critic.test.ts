@@ -374,6 +374,41 @@ describe('design critic', () => {
     expect(only(critique(doc('deck', calm)), 'empty-area')).toEqual([])
   })
 
+  // blind round 24: the review deleted invented facts and left "mostly empty boxes and bare space"
+  it('hollow-box flags a card with only a heading, a mostly empty card and an empty one in a row, and passes a full card, a colour block and a picture frame', () => {
+    const card = (id: string, x: number, width = 500) => createShape({ id, x, y: 200, width, height: 700, fill: '#eeeeee' })
+    const hollow = only(
+      critique(
+        doc('deck', [
+          card('solo', 100),
+          text({ id: 'soloName', text: 'Solo', x: 140, y: 240, width: 400 }),
+          card('team', 700),
+          text({ id: 'teamName', text: 'Team', x: 740, y: 240, width: 400 }),
+          text({ id: 'teamBody', text: 'Shared notebooks for the whole field crew, synced offline.', x: 740, y: 300, width: 400 }),
+          card('third', 1300),
+        ]),
+      ),
+      'hollow-box',
+    )
+    expect(hollow.map((i) => i.ids[0]).sort()).toEqual(['solo', 'team', 'third'])
+    expect(hollow.every((i) => i.severity === 'warn')).toBe(true)
+    expect(hollow.find((i) => i.ids[0] === 'solo')!.message).toMatch(/only "Solo"/)
+    expect(hollow.find((i) => i.ids[0] === 'third')!.message).toMatch(/empty while/)
+    const lines = Array.from({ length: 8 }, (_, i) =>
+      text({ id: `line${i}`, text: `Offline sync for line ${i + 1}.`, x: 140, y: 240 + i * 80, width: 400 }),
+    )
+    const frame = createImage({ id: 'photo', src: png(420, 560), x: 1340, y: 240, width: 420, height: 560 })
+    const fine = [card('full', 100), ...lines, card('block', 700, 300), card('frame', 1300), frame]
+    expect(only(critique(doc('deck', fine)), 'hollow-box')).toEqual([])
+  })
+
+  // blind round 24: a 0.15 grey curve behind "STARTS SOON." was not reported
+  it('crossing counts a faint stroke from 12 % opacity', () => {
+    const title = text({ id: 'title', text: 'THE EXPEDITION STARTS SOON.', fontSize: 80, x: 100, y: 100, width: 1600 })
+    const curve = createLine({ id: 'curve', x: 0, y: 140, width: 1920, height: 8, strokeWidth: 12, stroke: 'rgba(26, 31, 26, 0.13)' })
+    expect(only(critique(doc('deck', [curve, title])), 'crossing').map((i) => i.ids)).toEqual([['title', 'curve']])
+  })
+
   it('fonts and colors flag a page with too many of each', () => {
     const fonts = ['Inter', 'Lora', 'Oswald', 'Roboto'].map((f, i) =>
       text({ id: `f${i}`, text: f, fontFamily: f, y: 100 + i * 120 }),

@@ -679,6 +679,11 @@ agents), the styles-site prompt (styles-site.md, Prompt) and template making (th
   counters, notes to the maker such as "insert photo"), placeholders, unreadable text, and
   the **fact check**: the pages' text against the user's words, facts not in the brief
   (invented features, limits, numbers, dates, platforms, claims) and given facts missing;
+  **a removal tidies its space** (owner decision, 2026-11-09, after blind round 24: deleted
+  facts left "mostly empty boxes and bare space", layout 6.2 → 5.7) with small moves only:
+  shrink or remove the emptied card, row or box, let the rest share the space, enlarge the
+  facts left (a price, a date); no empty card or row, no box with only a heading, no dead
+  area; never a rebuilt page, a new object or invented text;
   (c) **then design**: only on a page without defects, at most one small move (fill,
   hierarchy, variety, the chosen world); never rebuild a page's layout or add new objects in
   a review round. Then **one score line** in the answer (`Review: defects 3 found, 3 fixed;
@@ -720,7 +725,7 @@ agents), the styles-site prompt (styles-site.md, Prompt) and template making (th
   flags notes to the maker and passes a frame label that names its content`; (`packages/artboard/src/agent/surface-prompt.test.ts`):
   `the guide's section 11 is the review sheet and the rules point to it`, `the review sheet
   asks for defects first and small fixes`, `an empty frame's label names its content, never an
-  instruction`.
+  instruction`, `a removal tidies the space it leaves`.
 
 ## Style and self-review in the dock (Design, Website & App, Slides)
 
@@ -767,6 +772,8 @@ and, like every AI control, only while a provider is configured.
     Pictures), the vision critique when there is one, and the request to review the result
     as section 11 of the design guide says (the review sheet, Design review above), to start
     the answer with the one Review line and to fix in one batch only what the review names,
+    tidying the space a removed fact leaves with small moves (no empty card, row or
+    heading-only box),
     or to write the Review line and say the work is done. The message does not repeat the
     review sheet: the guide is in the system prompt. The model's answers stay in the
     transcript, so the user sees the Review line; the round shows as one **Review** step in
@@ -778,7 +785,8 @@ and, like every AI control, only while a provider is configured.
     model, with the same key, endpoint and the run's system prompt, one request with the
     contact sheet, the close views and the user's words, asking first for each page's defects
     (collisions, clipping, leftovers and meta text, placeholders, unreadable text, invented or
-    missing facts) and only then, for a page without defects, at most one small design move,
+    missing facts, cards, rows and boxes a removal left empty or holding only a heading, to be
+    tidied with small moves) and only then, for a page without defects, at most one small design move,
     never a rebuilt layout or a new object (Design review above), and puts its short critique
     in the round's message, marked as a second reviewer's that may be wrong. Without such a
     model the round keeps the text checks (findings and facts) and has no visual part. A
@@ -820,7 +828,8 @@ and, like every AI control, only while a provider is configured.
   the badness is restored`, `a round whose fixes lower the badness is kept`, `a fix that lowers
   the badness is kept with one more error`, `on equal badness the blind comparison keeps the
   version the vision model prefers`, `the vision sibling gets close views of pages with findings
-  or lines near text`, `the critique asks for defects first and at most one small move a page`; (`packages/ai-web/tests/provider-settings.test.ts`):
+  or lines near text`, `the critique asks for defects first and at most one small move a page`, `the round and the
+  critique ask to tidy the space a removal leaves`; (`packages/ai-web/tests/provider-settings.test.ts`):
   `a text-only DeepSeek model has a vision sibling`; (`packages/ai-web/tests/run-budget.test.ts`): `a review round restarts the count
   in build mode`; (`packages/ai-web/tests/agent-style-review.test.ts`): `the review setting
   is on by default and persists`, `a review-on Send in a visual editor reviews and shows a
