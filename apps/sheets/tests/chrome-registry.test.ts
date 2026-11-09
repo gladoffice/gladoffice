@@ -162,7 +162,7 @@ describe('Sheets chrome follows language and theme live', () => {
       'Données',
     )
     expect(document.querySelector('[aria-label="Trier et filtrer"]')).not.toBeNull()
-    expect(document.querySelector('.zoom-btn')!.getAttribute('aria-label')).toBe(
+    expect(document.querySelector('[data-zoom-group] button')!.getAttribute('aria-label')).toBe(
       translator('fr')('appZoomOut'),
     )
   })

@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /**
  * The document-level contextmenu decision (#1816): a grid right-click must
  * cancel the DOM event — Univer shows its own menu and never cancels it, so
@@ -100,5 +102,20 @@ describe('sheet context menu action', () => {
       statsMenu: false,
       suppressNativeMenu: false,
     })
+  })
+  it('a cell right-click never opens the status bar checklist', () => {
+    // Univer's grid area is a section[data-range-selector] too (its first child is not
+    // the canvas): only the footer, which has no canvas, is the status bar
+    const container = document.createElement('div')
+    container.setAttribute('id', 'univer-container')
+    const content = document.createElement('section')
+    content.setAttribute('data-range-selector', '')
+    const layer = document.createElement('div')
+    content.append(document.createElement('div'), layer)
+    const canvas = document.createElement('canvas')
+    layer.append(canvas)
+    container.append(content)
+    expect(sheetContextMenuAction(canvas)).toEqual({ statsMenu: false, suppressNativeMenu: true })
+    expect(sheetContextMenuAction(layer)).toEqual({ statsMenu: false, suppressNativeMenu: true })
   })
 })

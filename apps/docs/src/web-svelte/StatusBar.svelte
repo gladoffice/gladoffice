@@ -3,9 +3,17 @@
 <script lang="ts">
   import type { Lang } from '@gladoffice/i18n'
   import { translate, type TFunc } from '@gladoffice/docs-core/i18n/locale'
+  import { BookOpen, FileText, Globe, ListTree } from 'lucide'
+  import Icon from '@gladoffice/ui/svelte/Icon.svelte'
+  import ZoomGroup from '@gladoffice/ui/svelte/ZoomGroup.svelte'
   import type { ViewMode } from '../renderer/doc-state'
-  import { stepDocsZoom, DOCS_ZOOM_MAX, DOCS_ZOOM_MIN } from '../renderer/wheel-zoom'
-  import Icon from './ViewIcon.svelte'
+  import {
+    clampDocsZoom,
+    stepDocsZoom,
+    DOCS_ZOOM_MAX,
+    DOCS_ZOOM_MIN,
+    type ZoomFitMode,
+  } from '../renderer/wheel-zoom'
   let {
     hasDoc,
     pageInfo,
@@ -22,7 +30,7 @@
     onViewMode,
     onReadMode,
     onZoom,
-    onZoomDialog,
+    onZoomFit,
     lang,
   }: {
     hasDoc: boolean
@@ -40,10 +48,13 @@
     onViewMode(mode: ViewMode): void
     onReadMode(value: boolean): void
     onZoom(value: number): void
-    onZoomDialog(): void
+    onZoomFit(mode: ZoomFitMode): void
     lang: Lang
   } = $props()
   const t: TFunc = (key, values) => translate(lang, key, values)
+  /** ScreenTips with no shortcut: Docs' Ctrl+0 (100 %) and Ctrl+Alt+0 (Normal style) are
+   *  taken (docs/spec/editors.md, Docs and Sheets status bar icons and zoom group) */
+  const tip = (label: string) => ({ 'data-tip': label })
 </script>
 
 <footer class="status-bar">
@@ -76,64 +87,62 @@
     {#if hasDoc}
       <div class="status-views" role="group" aria-label={t('ribbonGroupViews')}>
         <button
-          class={`status-view-btn${viewMode === 'print' && !readMode ? ' on' : ''}`}
+          class="status-icon-btn"
           data-tip={t('ribbonPrintLayout')}
           aria-label={t('ribbonPrintLayout')}
           aria-pressed={viewMode === 'print' && !readMode}
           onclick={() => {
             onViewMode('print')
             onReadMode(false)
-          }}><Icon kind="PrintLayout" size={14} /></button
+          }}><Icon icon={FileText} /></button
         >
         <button
-          class={`status-view-btn${viewMode === 'web' ? ' on' : ''}`}
+          class="status-icon-btn"
           data-tip={t('ribbonWebLayout')}
           aria-label={t('ribbonWebLayout')}
           aria-pressed={viewMode === 'web'}
-          onclick={() => onViewMode('web')}><Icon kind="WebLayout" size={14} /></button
+          onclick={() => onViewMode('web')}><Icon icon={Globe} /></button
         >
         <button
-          class={`status-view-btn${viewMode === 'outline' ? ' on' : ''}`}
+          class="status-icon-btn"
           data-tip={t('ribbonOutlineView')}
           aria-label={t('ribbonOutlineView')}
           aria-pressed={viewMode === 'outline'}
-          onclick={() => onViewMode('outline')}><Icon kind="OutlineView" size={14} /></button
+          onclick={() => onViewMode('outline')}><Icon icon={ListTree} /></button
         >
         <button
-          class={`status-view-btn${readMode ? ' on' : ''}`}
+          class="status-icon-btn"
           data-tip={t('ribbonReadMode')}
           aria-label={t('ribbonReadMode')}
           aria-pressed={readMode}
-          onclick={() => onReadMode(!readMode)}><Icon kind="ReadMode" size={14} /></button
+          onclick={() => onReadMode(!readMode)}><Icon icon={BookOpen} /></button
         >
       </div>
+      <ZoomGroup
+        zoom={zoom / 100}
+        min={DOCS_ZOOM_MIN / 100}
+        max={DOCS_ZOOM_MAX / 100}
+        labels={{
+          zoom: t('ribbonZoomDialog'),
+          zoomOut: t('ribbonZoomOut'),
+          zoomIn: t('ribbonZoomIn'),
+          zoomLevel: t('ribbonZoomLevel'),
+          fitWidth: t('ribbonFitWidth'),
+          fitPage: t('ribbonFitWidthHeight'),
+        }}
+        {tip}
+        onZoomTo={(value) => onZoom(clampDocsZoom(Math.round(value * 100)))}
+        onZoomOut={() => onZoom(stepDocsZoom(zoom, -1))}
+        onZoomIn={() => onZoom(stepDocsZoom(zoom, 1))}
+        onFitWidth={() => onZoomFit('width')}
+        onFitPage={() => onZoomFit('page')}
+        class="status-zoom"
+        buttonClass="status-icon-btn"
+        sliderClass="status-zoom-slider"
+        percentClass="status-zoom-percent"
+        fieldClass="status-zoom-field"
+      />
     {/if}
-    <button
-      class="zoom-btn"
-      aria-label={t('ribbonZoomOut')}
-      onclick={() => onZoom(stepDocsZoom(zoom, -1))}>−</button
-    >
-    <input
-      class="zoom-slider"
-      type="range"
-      aria-label={t('ribbonZoomPercent')}
-      min={DOCS_ZOOM_MIN}
-      max={DOCS_ZOOM_MAX}
-      step={10}
-      value={Math.round(zoom)}
-      oninput={(event) => onZoom(Number(event.currentTarget.value))}
-    />
-    <button
-      class="zoom-btn"
-      aria-label={t('ribbonZoomIn')}
-      onclick={() => onZoom(stepDocsZoom(zoom, 1))}>+</button
-    >
-    <button
-      class="zoom-value"
-      data-tip={t('ribbonZoomDialog')}
-      disabled={!hasDoc}
-      onclick={onZoomDialog}>{Math.round(zoom)}%</button
-    >
   </div>
 </footer>
 
@@ -168,7 +177,7 @@
       flex: 1 1 100%;
       min-width: 0;
     }
-    .zoom-slider {
+    .status-right :global(.status-zoom-slider) {
       flex: 1 1 40px;
       width: auto;
       min-width: 40px;

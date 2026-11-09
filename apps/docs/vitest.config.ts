@@ -29,6 +29,10 @@ export default defineConfig({
         find: /^@gladoffice\/ui\/(.+\.css)$/,
         replacement: local('../../packages/ui/src/$1'),
       },
+      {
+        find: /^@gladoffice\/ui\/(svelte\/[\w-]+\.svelte)$/,
+        replacement: local('../../packages/ui/src/$1'),
+      },
       // plain module subpaths (`@gladoffice/ui/shape-library`) map to src/<name>.ts
       {
         find: /^@gladoffice\/ui\/([\w-]+)$/,

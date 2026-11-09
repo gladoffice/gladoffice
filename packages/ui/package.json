@@ -34,6 +34,7 @@
     "./svelte/ColorPicker.svelte": "./src/svelte/ColorPicker.svelte",
     "./svelte/Dropdown.svelte": "./src/svelte/Dropdown.svelte",
     "./svelte/EditableMenuSelect.svelte": "./src/svelte/EditableMenuSelect.svelte",
+    "./svelte/Icon.svelte": "./src/svelte/Icon.svelte",
     "./svelte/MenuSelect.svelte": "./src/svelte/MenuSelect.svelte",
     "./svelte/ZoomGroup.svelte": "./src/svelte/ZoomGroup.svelte",
     "./svelte/component-props": "./src/svelte/component-props.svelte.ts",

@@ -834,6 +834,9 @@ export const it = {
   ribbonZoomOut: 'Riduci',
   ribbonZoomIn: 'Ingrandisci',
   ribbonZoom100Tip: 'Zoom al 100%',
+  ribbonZoomLevel: 'Zoom level',
+  ribbonFitWidth: 'Fit width',
+  ribbonFitWidthHeight: 'Fit width & height',
   ribbonPageWidth: 'Larghezza pagina',
   ribbonPageWidthTip:
     'Esegui lo zoom in modo che la larghezza della pagina corrisponda a quella della finestra',

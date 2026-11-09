@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /**
  * Window-level Excel chords: routing per command, mac-only variants, and the
  * guards (text field, in-cell edit, open modal, already-handled key). Nothing
@@ -211,5 +213,25 @@ describe('number-format and border shortcuts', () => {
     expect(resolveGlobalShortcut(percent, { ...GRID, gridTarget: false })).toBeNull()
     expect(resolveGlobalShortcut(percent, { ...GRID, cellEditing: true })).toBeNull()
     expect(resolveGlobalShortcut(outline, { ...GRID, modalOpen: true })).toBeNull()
+  })
+})
+
+describe('zoom shortcuts (docs/spec/editors.md, Docs and Sheets status bar)', () => {
+  it('Ctrl+Alt+1 zooms to 100 %, matched by key code', () => {
+    const reset = cmd('zoom-reset')
+    expect(resolveGlobalShortcut(keyEvent('Digit1', { ctrlKey: true, altKey: true }), GRID)).toEqual(
+      reset,
+    )
+    expect(resolveGlobalShortcut(keyEvent('Digit1', { metaKey: true, altKey: true }), MAC)).toEqual(
+      reset,
+    )
+    // not while typing in a field or editing a cell; Ctrl+1 stays Format Cells
+    expect(
+      resolveGlobalShortcut(keyEvent('Digit1', { ctrlKey: true, altKey: true }), TEXT_FIELD),
+    ).toBeNull()
+    expect(
+      resolveGlobalShortcut(keyEvent('Digit1', { ctrlKey: true, altKey: true }), EDITING),
+    ).toBeNull()
+    expect(resolveGlobalShortcut(keyEvent('Digit1', ctrl), GRID)).toEqual(FORMAT_CELLS)
   })
 })

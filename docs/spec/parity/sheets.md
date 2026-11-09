@@ -262,7 +262,7 @@ Legend
 | Status bar  | Status message                                                         | ES:774                                           | present | none                                                         |                                                                   |
 | Status bar  | Footer statistics (Univer statistic bar; streamed-file aware)          | Univer `statisticBar`, `statusbar-file-stats.ts` | present | `T/statusbar-file-stats.test.ts › visibleRowBands`           |                                                                   |
 | Status bar  | Normal / Page Break Preview view switch (radiogroup)                   | ES:779                                           | present | none                                                         |                                                                   |
-| Status bar  | Zoom − / slider / + and zoom % button (opens the Zoom dialog)          | ES:809–840                                       | present | `T/zoom-range.test.ts › zoom range`                          | The slider now applies on `input` (live) instead of `change`.     |
+| Status bar  | Zoom − / slider / + and zoom % (shared zoom group; % edited in place)  | ES:809–840                                       | present | `T/zoom-range.test.ts › zoom range`                          | The slider now applies on `input` (live) instead of `change`.     |
 | Status bar  | Ctrl/⌘ + wheel zoom                                                    | `wheel-zoom.ts`                                  | present | `T/wheel-zoom.test.ts › createWheelZoomStepper`              |                                                                   |
 
 ## Keyboard shortcuts

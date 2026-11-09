@@ -32,7 +32,6 @@
   --sheets-statusbar-bg: #f3f4f6;
   --sheets-statusbar-border: #e1e4e8;
   --sheets-statusbar-hover: rgb(0 0 0 / 8%);
-  --sheets-zoom-slider: #8a8886;
   --sheets-focus-ring: rgb(35 36 37 / 20%);
   --sheets-shimmer-base: #666666;
   --sheets-shimmer-hi: #d9d9d9;
@@ -120,7 +119,6 @@
   --sheets-statusbar-bg: #252525;
   --sheets-statusbar-border: #3a3a3a;
   --sheets-statusbar-hover: rgb(255 255 255 / 10%);
-  --sheets-zoom-slider: #777;
   --sheets-focus-ring: rgb(228 228 228 / 25%);
   --sheets-shimmer-base: #8a8a8a;
   --sheets-shimmer-hi: #d0d0d0;
@@ -152,7 +150,6 @@
     --sheets-statusbar-bg: #252525;
     --sheets-statusbar-border: #3a3a3a;
     --sheets-statusbar-hover: rgb(255 255 255 / 10%);
-    --sheets-zoom-slider: #777;
     --sheets-focus-ring: rgb(228 228 228 / 25%);
     --sheets-shimmer-base: #8a8a8a;
     --sheets-shimmer-hi: #d0d0d0;
@@ -1609,7 +1606,7 @@ button.check-item:hover {
   justify-content: space-between;
   align-items: center;
   padding: 0 12px;
-  height: 24px;
+  height: 32px;
   font-size: 11.5px;
   color: var(--text-dim);
   background: var(--sheets-statusbar-bg);
@@ -1641,63 +1638,76 @@ button.check-item:hover {
   flex-shrink: 0;
 }
 
-.zoom-btn {
+/* The status bar's icon buttons and zoom group, drawn like the artboard editors' (lucide
+   14 px in 28 px buttons) and the same in Docs and Sheets (docs/spec/editors.md, Docs and
+   Sheets status bar icons and zoom group). */
+.status-icon-btn {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
   border: none;
+  border-radius: 8px;
   background: none;
-  color: inherit;
-  font-size: 14px;
+  color: var(--text-secondary);
   cursor: pointer;
-  width: 20px;
-  height: 20px;
-  border-radius: 3px;
-  line-height: 1;
+  transition: background-color 0.15s;
 }
 
-.zoom-btn:hover {
+.status-icon-btn:hover,
+.status-zoom-percent:hover {
   background: var(--sheets-statusbar-hover);
 }
 
-.zoom-slider {
-  width: 110px;
-  accent-color: var(--sheets-zoom-slider);
-  height: 3px;
-}
-
-.zoom-value {
-  min-width: 38px;
-  text-align: right;
-  border: none;
-  background: none;
-  color: inherit;
-  font: inherit;
-  padding: 0 4px;
-  height: 20px;
-  border-radius: 3px;
-  cursor: pointer;
-}
-
-.zoom-value:hover,
-.view-btn:hover {
-  background: var(--sheets-statusbar-hover);
-}
-
-.view-btn {
-  border: none;
-  background: none;
-  color: inherit;
-  font-size: 12px;
-  cursor: pointer;
-  width: 22px;
-  height: 20px;
-  border-radius: 3px;
-  line-height: 1;
-}
-
-.view-btn[aria-checked='true'] {
+.status-icon-btn[aria-pressed='true'],
+.status-icon-btn[aria-checked='true'] {
   background: var(--accent-soft);
   color: var(--accent);
 }
 
+.status-icon-btn:focus-visible,
+.status-zoom-percent:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.status-zoom {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.status-zoom-slider {
+  display: flex;
+}
+
+.status-zoom-percent,
+.status-zoom-field {
+  width: 48px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: none;
+  color: var(--text-primary);
+  font: inherit;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  cursor: pointer;
+}
+
+.status-zoom-field {
+  border: 1px solid var(--accent);
+  background: var(--surface);
+  cursor: text;
+  outline: none;
+}
+
+/* Excel's status bar view switcher, left of the zoom group */
 .view-switch {
   display: flex;
   gap: 2px;

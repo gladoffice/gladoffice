@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: Apache-2.0
+// Modified by GladOffice.
 /**
  * Decision for a right-click inside the sheets document: whether our status
  * stats menu should open, and whether the event must be preventDefault()ed.
@@ -21,7 +23,11 @@ interface SheetContextMenuAction {
 
 export function sheetContextMenuAction(target: EventTarget | null): SheetContextMenuAction {
   if (!(target instanceof Element)) return { statsMenu: false, suppressNativeMenu: false }
-  const footer = target.closest('#univer-container section[data-range-selector]')
+  // Univer's grid area is a section[data-range-selector] too: the footer is the one with
+  // no canvas, so a cell right-click never opens the checklist (docs/spec/editors.md, Docs
+  // and Sheets status bar).
+  const section = target.closest('#univer-container section[data-range-selector]')
+  const footer = section && !section.querySelector('canvas') ? section : null
   // Univer owns the footer; right-clicking it outside the tab strip opens ours.
   if (footer && !footer.firstElementChild?.contains(target))
     return { statsMenu: true, suppressNativeMenu: true }

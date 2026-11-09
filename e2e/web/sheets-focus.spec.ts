@@ -100,3 +100,33 @@ test('an uncommitted Sheets cell draft marks the tab unsaved and protects reload
     )
     .toBe('draft before Enter')
 })
+
+test('the status bar checklist opens only from the status bar and closes on an outside click', async ({
+  page,
+}) => {
+  await fallbackFileApis(page)
+  await page.goto('/')
+  await page.getByRole('link', { name: 'New Sheet', exact: true }).click()
+  const frame = await editor(page, 'sheets')
+  const canvas = frame.locator('#univer-container canvas').first()
+  await expect(canvas).toBeVisible()
+  const checklist = frame.locator('.status-stats-menu')
+  // a cell's right-click opens Univer's menu, never the status bar checklist
+  await canvas.click({ button: 'right', position: { x: 160, y: 80 } })
+  await expect(checklist).toHaveCount(0)
+  await page.keyboard.press('Escape')
+  // the status bar's own right-click opens it; a click on a cell closes it
+  await frame.locator('.status-bar .status-left').click({ button: 'right' })
+  await expect(checklist).toBeVisible()
+  await expect(checklist.getByRole('menuitemcheckbox')).toHaveCount(6)
+  await canvas.click({ position: { x: 160, y: 80 } })
+  await expect(checklist).toHaveCount(0)
+  // the zoom group: no fit buttons, and Ctrl+Alt+1 is 100 %
+  const group = frame.locator('.status-bar [data-zoom-group]')
+  await expect(group.getByRole('button')).toHaveCount(3)
+  await group.getByRole('button', { name: 'Zoom in', exact: true }).click()
+  await expect(group.locator('[data-zoom-percent]')).toHaveText('110%')
+  await canvas.click({ position: { x: 160, y: 80 } })
+  await page.keyboard.press('Control+Alt+Digit1')
+  await expect(group.locator('[data-zoom-percent]')).toHaveText('100%')
+})

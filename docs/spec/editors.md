@@ -1542,6 +1542,49 @@ Home › Zoom menu keeps its steps).
   - E2E (`e2e/web/pdf-reading.spec.ts`, `pdf-open.spec.ts`, `pdf-mobile.spec.ts`) use the
     percentage instead of the old drop-down.
 
+### Docs and Sheets status bar icons and zoom group (owner request, 2026-11-09)
+
+- **View icons.** The view switchers left of the zoom group are drawn like the artboard
+  editors' status bar icons, the same in both editors: lucide icons at 14 px (stroke 2) in
+  28 × 28 px buttons with a rounded hover background, 2 px apart; the view in force shows
+  pressed (the accent on its soft background). The bar is 32 px tall on a wide window.
+  Docs: Print Layout (FileText), Web Layout (Globe), Outline (ListTree), Read Mode
+  (BookOpen). Sheets: Normal (Grid3x3), Page Break Preview (PanelTopBottomDashed). What
+  each does, its name, tooltip and pressed or checked state stay as they were.
+- **Zoom group.** Both editors use the shared `@gladoffice/ui/svelte/ZoomGroup.svelte` (Status
+  bar zoom group, below) in place of their −, range input, + and percentage button, with
+  their own limits and steps: Docs 10–500 %, ten points per Zoom out / Zoom in; Sheets
+  10–400 %, ten points per step. The slider puts 100 % at its centre tick; the percentage is
+  edited in place (clamped); the Zoom dialog stays on the View tab. Docs reads Zoom out,
+  slider, Zoom in, percentage, **Fit width** (fit the page width, as View › Page Width) and
+  **Fit width & height** (one whole page, as View › One Page). Sheets reads Zoom out, slider,
+  Zoom in and the percentage only, with no fit buttons (owner decision): the fits are
+  optional props of the component and a group without them shows none.
+- **Shortcuts.** Sheets: Ctrl/⌘+Alt+1 zooms to 100 % (by key code `Digit1`), not while
+  editing a cell or typing in a field; Ctrl/⌘+0 stays Excel's Hide Columns. Docs keeps its
+  shortcuts for now, as each of the shared ones is taken (reported to the owner,
+  2026-11-09): Ctrl/⌘+0 is Zoom to 100 %, Ctrl/⌘+Alt+0 the Normal style and Ctrl/⌘+Alt+1
+  Heading 1 (Word's), so Docs' fit tooltips show no shortcut.
+- **Status bar checklist (Sheets).** The statistics checklist (Average, Count, Numerical
+  Count, Min, Max, Sum) opens only from a right-click, the context-menu key or Shift+F10
+  on the status bar itself (ours, or Univer's statistics strip right of the sheet tabs),
+  never from a cell or anything else in the grid (Univer's grid area is a
+  `section[data-range-selector]` too, so the footer is the one with no canvas). It closes
+  on a press outside it (pointer, captured before the grid can cancel it), Escape or any
+  other context menu; Escape gives focus back where it was. Its choices still set the
+  aggregates shown and their stored setting.
+- **Acceptance:**
+  - (`apps/docs/tests/svelte-status-bar.test.ts`) `Docs status bar view icons are lucide icons in 28 px buttons with the pressed view`,
+    `Docs status bar zoom group reads zoom out, slider, zoom in, percentage, fit width, fit width & height`,
+    `Docs status bar zoom steps ten points and the percentage is edited in place within 10–500 %`,
+    `Docs status bar fit buttons fit the page width and the whole page`
+  - (`apps/sheets/tests/chrome-a11y.test.ts`) `Sheets status bar view icons are lucide icons in 28 px buttons with the checked view`,
+    `Sheets status bar zoom group reads zoom out, slider, zoom in, percentage and no fits`,
+    `the zoom slider is named and reads its value as a percentage in the app language`,
+    `the status bar checklist opens only from the status bar and closes on an outside click`
+  - (`apps/sheets/tests/global-shortcuts.test.ts`) `Ctrl+Alt+1 zooms to 100 %, matched by key code`
+  - (`apps/sheets/tests/sheet-context-menu.test.ts`) `a cell right-click never opens the status bar checklist`
+
 ## Design (`.glad`)
 
 - **Source:** the owner's design editor, as `packages/artboard`. Its home, gallery and

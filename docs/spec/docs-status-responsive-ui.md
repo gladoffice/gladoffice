@@ -9,7 +9,8 @@ use a separate row, with the slider taking the remaining width. Every native
 button and input stays visible, keyboard reachable and center-point clickable.
 Long translated labels may wrap; no controls are hidden to make the bar fit.
 
-Desktop retains its existing 24px single-row layout and 110px slider. Viewing,
+Desktop keeps a single row, 32px tall since the status bar icons and zoom group
+(editors.md, Docs and Sheets status bar icons and zoom group) took 28px buttons. Viewing,
 zoom, navigation, Word Count and protected tracking callbacks remain unchanged.
 The document viewport may become shorter to accommodate the phone status rows;
 this changes no document content, saved preferences or export geometry.

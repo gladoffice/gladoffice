@@ -830,6 +830,9 @@ export const es = {
   ribbonZoomOut: 'Alejar',
   ribbonZoomIn: 'Acercar',
   ribbonZoom100Tip: 'Zoom al 100 %',
+  ribbonZoomLevel: 'Zoom level',
+  ribbonFitWidth: 'Fit width',
+  ribbonFitWidthHeight: 'Fit width & height',
   ribbonPageWidth: 'Ancho de página',
   ribbonPageWidthTip:
     'Ajustar el zoom para que el ancho de la página coincida con el de la ventana',

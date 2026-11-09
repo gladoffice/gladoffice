@@ -26,6 +26,7 @@
     "csstype": "^3.2.3",
     "fflate": "^0.8.3",
     "jsdom": "^28.0.0",
+    "lucide": "^1.48.0",
     "opentype.js": "^2.0.0",
     "svelte-check": "^4.7.6",
     "typescript": "^5.9.3",
