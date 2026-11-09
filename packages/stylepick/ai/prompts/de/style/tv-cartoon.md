@@ -1,7 +1,8 @@
 ---
 id: tv-cartoon
 dimension: style
-source: {"how":"26e01a2a","accent":"eb5d51ea","avoid":"fc09b72b","prompt":"13148130"}
+summary: "Dicke, leicht wackelige schwarze Umrisse, flache gesättigte Farben und übertriebenes Stauchen und Dehnen."
+source: {"how":"26e01a2a","accent":"eb5d51ea","avoid":"fc09b72b","prompt":"13148130","summary":"7374392f"}
 ---
 
 ## How it works
