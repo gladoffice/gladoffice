@@ -218,9 +218,10 @@ export function createDocumentReview(options: DocumentReviewOptions) {
       summary: '',
     })
     if (skip) return null
+    const measures = check ? measuresOf(check.output) : undefined
     pending = {
       round,
-      ...(check ? { measures: measuresOf(check.output) } : {}),
+      ...(measures ? { measures } : {}),
       ...(sheet ? { sheet } : {}),
     }
     const text = [
