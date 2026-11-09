@@ -39,7 +39,7 @@ const MAX_ROUNDS = 2,
   MAX_FINDINGS = 8000,
   MAX_BRIEF = 4000,
   MAX_VIEWS = 8,
-  MAX_TOKENS = 32768
+  MAX_TOKENS = Number(process.env.MAX_TOKENS) || 393216
 const MIN_SLIDES = +(process.env.MIN_SLIDES || 6)
 const brief = readBrief()
 

@@ -13,7 +13,7 @@ whatever these files are; `node arms.mjs` prints it.
 1. **Same brief, one shot.** Every arm gets the same system message (`SYSTEM`, a bare
    "answer with one self-contained HTML file, each slide a 1920×1080 `<section class="slide">`,
    no JavaScript") plus its text, and the same brief as the user message. One call to DeepSeek
-   `deepseek-v4-pro` at `max_tokens` 32768, no follow-up turn. A slot whose answer is not a
+   `deepseek-v4-pro` at `max_tokens` 393216 (the API maximum, as the app sends since 2026-11-09; rounds before r27 used 32768), no follow-up turn. A slot whose answer is not a
    complete deck (too few slides or no `</html>`) is tried once more; `meta.json` records both.
 2. **Render.** Each slide is rendered in Chromium at 1920×1080 to a PNG, plus a 3-column
    contact sheet of the whole deck.
